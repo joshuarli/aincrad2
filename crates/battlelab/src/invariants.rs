@@ -89,9 +89,9 @@ pub fn audit(pack: &BattlePack, setup: &Setup) -> Result<(), String> {
                 let actor = state.actors.iter().position(|fighter| fighter.id == request.actor).ok_or("a choice was requested from nobody")?;
                 if state.actors[actor].life != LifeState::Active { return Err(format!("actor {}: asked to act while {:?}", request.actor.0, state.actors[actor].life)); }
                 let hands = usable_hands(pack, state, actor);
-                for legal in &request.view.legal {
+                for legal in request.view.legal.iter() {
                     let def = &pack.abilities[legal.ability.index()];
-                    let via = state.actors[actor].abilities.iter().find(|known| known.ability == legal.ability).and_then(|known| known.via);
+                    let via = state.actors[actor].abilities[legal.instance.index()].via;
                     let weapon_hands = via.and_then(|gear| match &pack.equipment[state.actors[actor].gear[usize::from(gear)].def.index()] { def if !def.natural => match &def.kind { EquipKind::Weapon(weapon) => Some(usize::from(weapon.hands)), EquipKind::Armor(_) => None }, _ => None }).unwrap_or(0);
                     if usize::from(def.hands).max(weapon_hands) > hands { return Err(format!("actor {}: offered {} needing more hands than the {hands} that work", request.actor.0, def.name)); }
                 }

@@ -1,4 +1,3 @@
-// Imported from content cards.
 // The breath weapon, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
 
 battle {
@@ -28,7 +27,7 @@ battle {
         cooldown 300
     }
 
-    // A narrow sustained blast that shares its first tell with the wider gout.
+    // A narrow blast that shares its first tell with the wider gout.
     ability "fire-breath-line" tags="melee heavy fire natural" {
         intent "damage" "single"
         phases startup=30 resolve=2 recovery=40

@@ -237,3 +237,7 @@ Depths to Illfang's Chamber, which would skip the levels written between them.
 `check-cards` names where these cards differ from the files kept by hand (the
 first floor's tiers, the chests of the shortened climbs) as superseded, not as
 problems.
+
+The corrected Floor 3 bestiary names `mist-moth-wing-buffet` a "buffeting wing-beat".
+The received `parts/` JSON retains "blinding wing-beat" for provenance; the move
+promises impact and has no eye-destruction or blinding mechanism.

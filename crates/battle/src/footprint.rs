@@ -15,7 +15,7 @@ trait Heap {
 macro_rules! inline_only {
     ($($ty:ty),* $(,)?) => { $(impl Heap for $ty { fn heap(&self) -> u64 { 0 } })* };
 }
-inline_only!(u8, u16, u32, i8, i16, i32, bool, [u8; 32], crate::ids::AbilityId, crate::ids::StatusId, crate::ids::TagId, crate::ids::GaugeId, crate::ids::StatId, crate::ids::ChannelId,
+inline_only!(u8, u16, u32, i8, i16, i32, bool, [u8; 32], crate::ids::ActorId, crate::ids::AbilityInstanceId, crate::ids::SourceGeneration, crate::ids::InjuryInstanceId, crate::ids::DamageOriginId, crate::ids::AbilityId, crate::ids::StatusId, crate::ids::TagId, crate::ids::GaugeId, crate::ids::StatId, crate::ids::ChannelId,
     crate::ids::CapacityId, crate::ids::EquipSlot, crate::ids::EquipmentId, crate::ids::AttributeId, crate::ids::SpecNodeId,
     crate::ids::FamilyId, crate::ids::ItemRef, crate::setup::HeldNode, crate::setup::Equipped, crate::setup::Injury, crate::setup::KnowledgeFact, crate::setup::Order,
     crate::setup::Bond, crate::setup::NerveEntry, crate::setup::ScopedOrder, Modifier, GaugeThreshold, Telegraph, StatTerm, IntentKind, Bias, TriggerKind);
@@ -68,7 +68,7 @@ owns!(WoundDef { tissues, impairs, name, channels, part_tags, treat_tags });
 owns!(FamilyDef { name, abilities });
 owns!(ItemDef { name, mirrors });
 owns!(AbilityDef { name, tags, intents, costs, requires, target_requires, shape, effects, telegraph });
-owns!(StatusDef { name, tags, modifiers, seals, periodic, triggers, bias, treat_tags, mirrors });
+owns!(StatusDef { impairs,name, tags, modifiers, seals, periodic, triggers, bias, treat_tags, mirrors });
 owns!(StanceDef { name, modifiers });
 owns!(CueDef { name });
 owns!(FactDef { name });
@@ -104,7 +104,7 @@ impl BattlePack {
 owns!(crate::setup::ZoneDef { features, states });
 owns!(crate::setup::SideSetup { orders });
 owns!(crate::setup::Build { nodes, abilities, proficiency });
-owns!(crate::setup::CombatantSetup { orders, attributes, build, equipment, consumables, qualities, injuries, start_shares, start_gauges, start_statuses, knowledge, bonds, nerve });
+owns!(crate::setup::CombatantSetup {origins, orders, attributes, build, equipment, consumables, qualities, injuries, start_shares, start_gauges, start_statuses, knowledge, bonds, nerve });
 owns!(crate::setup::NerveSetup { levels });
 owns!(crate::setup::NerveLevel { entries });
 impl Heap for crate::setup::ScriptStep {

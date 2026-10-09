@@ -151,9 +151,10 @@ impl World {
         let days=if def.needs_treatment {mul_div(i64::from(def.heal_days),i64::from(bridge.untreated_heal),1000)} else {i64::from(def.heal_days)};
         let mends=(!def.permanent).then(||SimTime(self.time.0.saturating_add(u32::try_from(days).expect("heal days fit").saturating_mul(MINUTES_PER_DAY))));
         let mut made=Wounding::fresh(part,Some(wound),def.severity,def.permanent,false,self.time,mends);
+        made.origin=Some(crate::bridge::WoundOrigin {source:crate::bridge::WorldDamageSource::Environment,episode:self.players[victim.index()].activity.as_ref().map_or(EpisodeId(self.next_episode),|activity|activity.id),index:0});
         self.open_wound(&mut made,self.foul_at(location,0),0);
         let lasting=made.lasting(&self.battle);
-        self.players[victim.index()].fighting.injuries.push(made);
+        self.add_wounding(victim,made);
         if lasting {self.record(Receipt::LastingInjury {injured:victim,injury:made.chronicle_value()},location);}
         // A trap cannot erase active impairment or earlier injury history.
     }

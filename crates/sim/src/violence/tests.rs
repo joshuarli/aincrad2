@@ -51,6 +51,52 @@ fn an_agreed_first_blood_duel_leaves_real_harm_and_no_mark() {
 }
 
 #[test]
+fn delayed_bleed_keeps_original_law_context_and_only_teaches_joint_witnesses() {
+    for dead_source in [false,true] {
+        let mut world=world_with_population(4);let (killer,victim,current,unbriefed)=(PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3));
+        let field=world.players[0].body.location;let remote=world.content.locations.iter().find(|location|location.id!=field).unwrap().id;
+        world.players[unbriefed.index()].body.location=remote;evil(&mut world,killer);evil(&mut world,current);
+        let pack=std::sync::Arc::make_mut(&mut world.battle);
+        for wound in &mut pack.wounds {if wound.name=="deep-cut" {wound.channels.clear();wound.part_tags.clear();wound.depth_min=0;wound.depth_max=1000;} else {wound.depth_min=10000;wound.depth_max=10000;}}
+        world.battle_fp=world.battle.fingerprint();world.setup_external(killer,0).unwrap();world.players[killer.index()].policy.fights=a2_protocol::FightMode::ByHand;
+        world.attack_player(killer,victim,AttackSituation::Evil).unwrap();
+        let idle=a2_battle::DoctrineId(world.battle.doctrines.iter().position(|doctrine|doctrine.name=="idle").unwrap() as u16);
+        let first=world.violence.pending.as_mut().unwrap();for side in &mut first.battle.setup.sides {side.objective=a2_battle::Objective::FirstBlood;}first.battle.setup.combatants[1].doctrine=idle;
+        finish_with_offered_choices(&mut world,true);
+        assert!(world.players[victim.index()].is_alive());assert!(!world.players[victim.index()].fighting.injuries.is_empty(),"first contact actions: {:?}",world.fights[0].resolve(&world.battle,a2_battle::Recorder::Log).log.events.iter().filter(|event|matches!(event.kind,a2_battle::EventKind::ActionStarted {..}|a2_battle::EventKind::ActionResolved {..}|a2_battle::EventKind::AttackResolved {..}|a2_battle::EventKind::ActionInterrupted {..}|a2_battle::EventKind::DamageApplied {..})).take(20).collect::<Vec<_>>());
+        assert_eq!(world.players[killer.index()].renown.mark,Mark::Orange);
+        let source_episode=world.violence.fights[0].episode;
+        world.players[killer.index()].body.location=remote;
+        if dead_source {world.players[killer.index()].body.hp=0;world.die(killer,remote,&[],&[],&[],crate::state::DeathCause::Unknown);}
+        let saved=world.snapshot();let restored=World::restore(&world.content,&world.battle,&saved).unwrap();assert_eq!(restored.snapshot(),saved);world=restored;
+        world.players[unbriefed.index()].body.location=field;world.players[killer.index()].policy.fights=a2_protocol::FightMode::Habit;
+        world.setup_external(current,1).unwrap();world.players[current.index()].policy.fights=a2_protocol::FightMode::ByHand;
+        world.attack_player(current,victim,AttackSituation::Evil).unwrap();
+        let pending=world.violence.pending.as_mut().unwrap();for actor in &mut pending.battle.setup.combatants {actor.doctrine=idle;actor.retreat_below=0;}pending.battle.setup.combatants[0].start_gauges.push((world.battle.core.blood.unwrap(),1));
+        finish_with_offered_choices(&mut world,false);
+        assert!(!world.players[victim.index()].is_alive());assert_eq!(world.players[killer.index()].renown.mark,Mark::Red);
+        assert_eq!(world.players[current.index()].renown.mark,Mark::Clear,"the current opponent caused no injury");
+        let latest=world.violence.fights.last().unwrap();assert_eq!(latest.killers[0],Some(killer));assert_ne!(latest.episode,source_episode);
+        let killed=world.content.runtime.fact(FactName::PlayerKilled).unwrap();let key=FactKey {kind:killed,a:victim.0,b:killer.0};
+        assert!(world.knowledge_of(current,&key).is_some(),"the witness saw both the original harm and the later fall");
+        assert!(world.knowledge_of(unbriefed,&key).is_none(),"seeing only the later bleed cannot reveal its hidden source");
+    }
+}
+
+fn finish_with_offered_choices(world:&mut World,attack:bool) {
+    for _ in 0..10000 {
+        if world.violence.pending.is_none() {return;}
+        let waiting=world.pending_battle.take().unwrap();
+        let legal=(attack.then(||waiting.view.legal.iter().find(|legal|legal.target.is_some_and(|target|waiting.view.enemy(target).is_some())&&world.battle.abilities[legal.ability.index()].effects.iter().any(|effect|matches!(effect,a2_battle::pack::Effect::Damage(_))))).flatten())
+            .or_else(||attack.then(||waiting.view.legal.iter().find(|legal|world.battle.abilities[legal.ability.index()].name=="advance")).flatten())
+            .or_else(||waiting.view.legal.iter().find(|legal|world.battle.abilities[legal.ability.index()].name=="wait")).expect("the controlled attacker closes distance before striking, while idle sources wait");
+        let intent=a2_battle::ActionIntent {instance:legal.instance,generation:legal.generation,ability:legal.ability,targets:legal.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target])),aim:None,stance:None};
+        world.battle_inputs.push(crate::state::BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent});world.resume_player_violence();
+    }
+    panic!("the bounded player fight must finish");
+}
+
+#[test]
 fn by_hand_player_fights_wait_without_applying_a_blow_twice() {
     let mut world=world();evil(&mut world,PlayerId(0));
     world.setup_external(PlayerId(0),0).unwrap();world.players[0].policy.fights=a2_protocol::FightMode::ByHand;
@@ -70,6 +116,18 @@ fn by_hand_player_fights_wait_without_applying_a_blow_twice() {
 }
 
 #[test]
+fn malformed_factorized_pending_offers_reject_before_world_resume() {
+    let mut world=world();evil(&mut world,PlayerId(0));world.setup_external(PlayerId(0),0).unwrap();world.players[0].policy.fights=a2_protocol::FightMode::ByHand;
+    world.attack_player(PlayerId(0),PlayerId(1),AttackSituation::Evil).unwrap();
+    let mut corrupt=world.clone();corrupt.pending_battle.as_mut().unwrap().view.legal.sources[0].group=u32::MAX;
+    assert!(World::restore(&corrupt.content,&corrupt.battle,&corrupt.snapshot()).unwrap_err().contains("pending battle view: invalid subjective battle offer layout"));
+    let mut corrupt=world.clone();corrupt.pending_battle.as_mut().unwrap().actor=u16::MAX;
+    assert_eq!(World::restore(&corrupt.content,&corrupt.battle,&corrupt.snapshot()).unwrap_err(),"pending battle identity violated");
+    let mut corrupt=world.clone();corrupt.pending_battle.as_mut().unwrap().party[0]=PlayerId(u32::MAX);
+    assert_eq!(World::restore(&corrupt.content,&corrupt.battle,&corrupt.snapshot()).unwrap_err(),"pending battle identity violated");
+}
+
+#[test]
 fn a_resumed_fatal_attack_keeps_its_guilds_and_only_teaches_its_frozen_witnesses() {
     let mut world=world_with_population(4);let (victim,attacker,witness,absent)=(PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3));
     for (founder,member) in [(victim,witness),(attacker,absent)] {
@@ -81,19 +139,17 @@ fn a_resumed_fatal_attack_keeps_its_guilds_and_only_teaches_its_frozen_witnesses
     world.setup_external(attacker,0).unwrap();world.players[attacker.index()].policy.fights=a2_protocol::FightMode::ByHand;
     world.attack_player(attacker,victim,AttackSituation::Evil).unwrap();let pending=world.violence.pending.as_ref().unwrap();
     assert_eq!(pending.groups,[Some(victim_group),Some(attacker_group)]);assert!(!pending.witnesses.contains(&absent));
-    // The fatal engine effect follows the first requested choice, so the
-    // snapshot retains both guild identities before either body is settled.
-    let fatal_at=world.pending_battle.as_ref().unwrap().view.now+1;let vitality=world.battle.core.vitality;let blood=world.battle.core.blood.unwrap();
-    world.violence.pending.as_mut().unwrap().battle.setup.script.push(a2_battle::ScriptStep {when:a2_battle::ScriptWhen::At(fatal_at),action:a2_battle::ScriptAction::Effect(a2_battle::ActorId(0),a2_battle::pack::Effect::Repeat {times:1,effects:vec![
-        a2_battle::pack::Effect::Gauge {gauge:vitality,amount:a2_battle::expr::Quantity::Const(-1000),share:true,who:a2_battle::pack::Who::Target},
-        a2_battle::pack::Effect::Gauge {gauge:blood,amount:a2_battle::expr::Quantity::Const(-1000),share:true,who:a2_battle::pack::Who::Target},
-    ]})});
-    let bytes=world.snapshot();world=World::restore(&world.content,&world.battle,&bytes).unwrap();assert_eq!(world.snapshot(),bytes);
-    for _ in 0..10_000 {
-        if world.violence.pending.is_none() {break;}
-        let waiting=world.pending_battle.take().unwrap();let intent=a2_battle::Decider::choose(&mut a2_battle::Doctrine::new(&world.battle),&waiting.view);
-        world.battle_inputs.push(crate::state::BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent});world.resume_player_violence();
+    // An actual attacker-owned blow follows admission so the saved pending attack
+    // retains both guild identities before the victim's body is settled.
+    let idle=a2_battle::DoctrineId(world.battle.doctrines.iter().position(|doctrine|doctrine.name=="idle").unwrap() as u16);
+    world.violence.pending.as_mut().unwrap().battle.setup.combatants[0].doctrine=idle;
+    let pack=std::sync::Arc::make_mut(&mut world.battle);
+    for ability in &mut pack.abilities {
+        for effect in &mut ability.effects {if let a2_battle::pack::Effect::Damage(hit)=effect {hit.power=a2_battle::pack::Power::Fixed(10000);hit.unavoidable=true;}}
     }
+    world.battle_fp=world.battle.fingerprint();
+    let bytes=world.snapshot();world=World::restore(&world.content,&world.battle,&bytes).unwrap();assert_eq!(world.snapshot(),bytes);
+    finish_with_offered_choices(&mut world,true);
     assert!(world.violence.pending.is_none());assert!(!world.players[victim.index()].is_alive());assert!(world.players[victim.index()].group.is_none());
     let fact=world.content.facts.iter().find(|fact|fact.name=="guild-attacked").unwrap().id;let key=FactKey {kind:fact,a:victim_group.0,b:attacker_group.0};
     assert!(world.knowledge_of(witness,&key).is_some());assert!(world.knowledge_of(absent,&key).is_none());

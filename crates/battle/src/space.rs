@@ -55,12 +55,6 @@ impl Battle<'_> {
         for other in std::mem::take(&mut self.st.actors[actor].engaged) { self.disengage(usize::from(other), actor); }
     }
 
-    /// Whether `target` may be the primary target of `ability` used by `actor` now.
-    pub(crate) fn targetable(&self, actor: usize, ability: AbilityId, target: usize) -> bool {
-        let via = self.st.actors[actor].abilities.iter().find(|known| known.ability == ability).and_then(|known| known.via);
-        self.targetable_via(actor, ability, via, target)
-    }
-
     pub(crate) fn targetable_via(&self, actor: usize, ability: AbilityId, via: Option<u8>, target: usize) -> bool {
         let pack = self.pack;
         let def = &pack.abilities[ability.index()];
@@ -70,7 +64,7 @@ impl Battle<'_> {
         if def.effects.iter().any(|effect|matches!(effect,Effect::Cover {..}))&&(target==actor||other.life!=LifeState::Downed||me.protecting.is_some_and(|(ward,until)|usize::from(ward)==target&&until>self.st.now)) {return false;}
         if def.effects.iter().any(|effect|matches!(effect,Effect::Switch))&&(target==actor||other.life!=LifeState::Active||self.helpless(target)||!self.switch_ready(target)||!self.st.actors.iter().any(|enemy|enemy.side!=me.side&&enemy.life==LifeState::Active&&enemy.band==me.band&&enemy.statuses.iter().any(|status|self.pack.statuses[status.status.index()].open&&status.until>self.st.now))) {return false;}
         if def.target==TargetKind::Ally&&def.effects.iter().all(|effect|matches!(effect,Effect::Ease {..}))&&target==actor {return false;}
-        if def.restricted.is_some() && self.eligible_parts(actor,target,ability).is_empty() {return false;}
+        if def.restricted.is_some() && self.eligible_parts_via(actor,target,ability,via).is_empty() {return false;}
         let reach = self.reach(actor, ability, via);
         if me.band.abs_diff(other.band) > reach { return false; }
         if !matches!(def.target_requires, crate::expr::Predicate::True) && !crate::expr::holds(&def.target_requires, &crate::stats::TruthLens { battle: self, who: target, actor }) { return false; }
@@ -90,15 +84,18 @@ impl Battle<'_> {
     }
 
     /// Why `actor` cannot begin `ability` now, if it cannot.
-    pub(crate) fn unusable(&self, actor: usize, clock: u8, ability: AbilityId) -> Option<LegalityReason> {
+    pub(crate) fn unusable(&self, actor: usize, clock: u8, instance: AbilityInstanceId) -> Option<LegalityReason> {
         let pack = self.pack;
         let fighter = &self.st.actors[actor];
+        let Some(known)=fighter.abilities.get(instance.index()) else {return Some(LegalityReason::UnknownInstance);};
+        let ability=known.ability;
         if Some(ability)==pack.core.flee&&!self.st.tempo.escape {return Some(LegalityReason::Requirement);}
-        let known = fighter.abilities.iter().filter(|known| known.ability == ability).find(|known| known.clock.is_none_or(|only|only==clock) && known.via.is_none_or(|via|fighter.gear[usize::from(via)].usable)).or_else(||fighter.abilities.iter().find(|known|known.ability==ability))?;
         let def = &pack.abilities[ability.index()];
+        if def.effects.iter().any(|effect|matches!(effect,Effect::ReportDefeat {..}))&&!self.has_defeat_report(actor) {return Some(LegalityReason::Requirement);}
         if known.clock.is_some_and(|only| only != clock) { return Some(LegalityReason::WrongClock); }
+        if effects_require_weapon(pack,&def.effects,0)&&known.via.is_none_or(|via|!matches!(pack.equipment[fighter.gear[usize::from(via)].def.index()].kind,EquipKind::Weapon(_))) {return Some(LegalityReason::NoWeapon);}
         // A clock that belongs to a part acts only with what that part carries, or waits.
-        if known.clock.is_none() && fighter.clocks[usize::from(clock)].part.is_some() && ability != pack.core.wait { return Some(LegalityReason::WrongClock); }
+        if known.clock.is_none() && fighter.clocks[usize::from(clock)].part.is_some() && clock!=0&&ability != pack.core.wait { return Some(LegalityReason::WrongClock); }
         if known.ready_at > self.st.now { return Some(LegalityReason::Cooldown); }
         if def.charges > 0 && known.uses >= def.charges { return Some(LegalityReason::Spent); }
         if let Some(item) = known.item && fighter.items.iter().find(|held| held.0 == item).is_none_or(|held| held.2 >= held.1) { return Some(LegalityReason::Spent); }
@@ -108,35 +105,66 @@ impl Battle<'_> {
             let equipment = &pack.equipment[gear.def.index()];
             if !gear.usable { return Some(LegalityReason::NoWeapon); }
             if let EquipKind::Weapon(weapon) = &equipment.kind {
-                if !equipment.natural && self.usable_hands(actor).saturating_sub(fighter.gear.iter().enumerate().filter(|(index,_)|*index!=usize::from(known.via.expect("via"))).fold(0u64,|used,(_,gear)|used|gear.grips).count_ones() as u8) < weapon.hands.max(def.hands) { return Some(LegalityReason::NoGrip); }
+
                 if def.proficiency > 0 && self.proficiency(actor, weapon.family) < def.proficiency { return Some(LegalityReason::Unskilled); }
             }
-        } else if def.hands > 0 && self.usable_hands(actor).saturating_sub(fighter.gear.iter().fold(0u64,|used,gear|used|gear.grips).count_ones() as u8) < def.hands { return Some(LegalityReason::NoGrip); }
+        }
+        if self.allocate_grips(actor,clock,known,def.hands).is_none() {return Some(LegalityReason::NoGrip);}
+
         for status in &fighter.statuses {
+            let source=known.via.and_then(|via|fighter.gear[usize::from(via)].part).or(fighter.clocks[usize::from(clock)].part);
+            if !self.scope_applies(actor,status.scope,source)&&!self.scope_applies(actor,status.scope,fighter.clocks[usize::from(clock)].part) {continue;}
             let held = &pack.statuses[status.status.index()];
+            if held.no_act {return Some(LegalityReason::Sealed);}
             if held.seals.iter().any(|tag| def.tags.contains(tag)) { return Some(LegalityReason::Sealed); }
             if held.no_move && def.intents.contains(&IntentKind::Mobility) { return Some(LegalityReason::Sealed); }
         }
-        if !matches!(def.requires, crate::expr::Predicate::True) && !crate::expr::holds(&def.requires, &crate::stats::TruthLens { battle: self, who: actor, actor }) { return Some(LegalityReason::Requirement); }
+
         None
+    }
+
+    pub(crate) fn allocate_grips(&self,actor:usize,clock:u8,known:&crate::state::Known,hands:u8)->Option<u64> {
+        let fighter=&self.st.actors[actor];let body=&self.pack.bodies[fighter.body.index()];
+        let mut grips=known.via.map_or(0,|via|fighter.gear[usize::from(via)].grips);
+        let demand=known.via.map_or(hands,|via|match &self.pack.equipment[fighter.gear[usize::from(via)].def.index()].kind {EquipKind::Weapon(weapon)=>hands.max(weapon.hands),_=>hands});
+        if demand==0 {return Some(grips);}
+        let occupied=fighter.gear.iter().enumerate().filter(|(index,_)|Some(*index as u8)!=known.via).fold(0u64,|bits,(_,gear)|bits|gear.grips)|fighter.clocks.iter().enumerate().filter(|(index,state)|*index!=usize::from(clock)&&matches!(state.phase,crate::state::Phase::Startup|crate::state::Phase::Active)).filter_map(|(_,state)|state.action.filter(|action|!matches!(self.pack.abilities[action.ability.index()].delivery,crate::pack::Delivery::Projectile {..}))).fold(0u64,|bits,action|bits|action.grips);
+        if let Some(via)=known.via {
+            let gear=&fighter.gear[usize::from(via)];
+            if self.pack.equipment[gear.def.index()].natural&&demand>0 {
+                let part=gear.part?;let grip=self.pack.core.grip?;let bit=1u64<<part.0;
+                if occupied&bit!=0||crate::stats::effective(self.pack,body,&fighter.parts,part.index())>=crate::record::Condition::Crippled||crate::stats::local_capacity(self.pack,fighter,part.index(),grip)<=0 {return None;}
+                grips|=bit;
+            }
+        }
+        if grips&occupied!=0 {return None;}
+        let grip=self.pack.core.grip?;
+        for part in 0..body.parts.len() {
+            if grips.count_ones()>=u32::from(demand) {break;}
+            let bit=1u64<<part;
+            if (occupied|grips)&bit==0&&crate::stats::effective(self.pack,body,&fighter.parts,part)<crate::record::Condition::Crippled&&crate::stats::local_capacity(self.pack,fighter,part,grip)>0 {grips|=bit;}
+        }
+        (grips.count_ones()>=u32::from(demand)).then_some(grips)
     }
 
     /// Everyone an ability lands on, given its primary target: the primary first, then
     /// the rest in ascending id. A primary target that is gone or out of reach fizzles.
     pub(crate) fn expand_targets(&self, actor: usize, ability: AbilityId, via: Option<u8>, primary: Option<usize>, out: &mut Vec<usize>) {
+        self.expand_targets_at(actor,ability,primary,self.st.actors[actor].band,self.reach(actor,ability,via),out)
+    }
+    pub(crate) fn expand_targets_at(&self,actor:usize,ability:AbilityId,primary:Option<usize>,origin:u8,reach:u8,out:&mut Vec<usize>) {
         let def = &self.pack.abilities[ability.index()];
         let me = &self.st.actors[actor];
         let present = |index: usize| matches!(self.st.actors[index].life, LifeState::Active | LifeState::Downed);
-        let reach = self.reach(actor, ability, via);
         if matches!(def.target, TargetKind::Own) && !matches!(def.shape, Selector::Allies | Selector::Enemies) { out.push(actor); return; }
         if let TargetKind::Zone = def.target { return; }
-        let primary = primary.filter(|&target| present(target) && self.distance(actor, target) <= reach);
+        let primary = primary.filter(|&target| present(target) && origin.abs_diff(self.st.actors[target].band) <= reach);
         let others = |keep: &dyn Fn(usize) -> bool, out: &mut Vec<usize>| {
-            for index in 0..self.st.actors.len() { if Some(index) != primary && index != actor && present(index) && self.distance(actor,index)<=reach && keep(index) { out.push(index); } }
+            for index in 0..self.st.actors.len() { if Some(index) != primary && index != actor && present(index) && origin.abs_diff(self.st.actors[index].band)<=reach && keep(index) { out.push(index); } }
         };
         match &def.shape {
-            Selector::Allies => { for index in 0..self.st.actors.len() { if present(index) && self.st.actors[index].side == me.side && self.distance(actor, index) <= reach { out.push(index); } } }
-            Selector::Enemies => { for index in 0..self.st.actors.len() { if present(index) && self.st.actors[index].side != me.side && self.distance(actor, index) <= reach { out.push(index); } } }
+            Selector::Allies => { for index in 0..self.st.actors.len() { if present(index) && self.st.actors[index].side == me.side && origin.abs_diff(self.st.actors[index].band) <= reach { out.push(index); } } }
+            Selector::Enemies => { for index in 0..self.st.actors.len() { if present(index) && self.st.actors[index].side != me.side && origin.abs_diff(self.st.actors[index].band) <= reach { out.push(index); } } }
             shape => {
                 let Some(first) = primary else { return; };
                 if matches!(def.shape,Selector::Row(slot) if self.st.actors[first].slot!=slot) {return;}
@@ -146,18 +174,18 @@ impl Battle<'_> {
                     Selector::Row(slot) => others(&|index| self.st.actors[index].side == target.side && self.st.actors[index].slot == *slot, out),
                     Selector::Lane(_) => others(&|index| self.st.actors[index].band == target.band, out),
                     Selector::Cone(width) => {
-                        let (near, far) = if target.band >= me.band { (target.band, target.band.saturating_add(*width)) } else { (target.band.saturating_sub(*width), target.band) };
+                        let (near, far) = if target.band >= origin { (target.band, target.band.saturating_add(*width)) } else { (target.band.saturating_sub(*width), target.band) };
                         others(&|index| (near..=far).contains(&self.st.actors[index].band), out);
                     }
                     Selector::Line => {
-                        let (low, high) = (me.band.min(target.band), me.band.max(target.band));
+                        let (low, high) = (origin.min(target.band), origin.max(target.band));
                         // The actor's own band is behind the blow; everything from the next band to the target is in it.
-                        others(&|index| { let band = self.st.actors[index].band; band != me.band && (low..=high).contains(&band) }, out);
+                        others(&|index| { let band = self.st.actors[index].band; band != origin && (low..=high).contains(&band) }, out);
                     }
                     Selector::Chain(hops) => {
                         let mut last = first;
                         for _ in 0..*hops {
-                            let next = (0..self.st.actors.len()).filter(|&index| present(index) && self.distance(actor,index)<=reach && index != actor && !out.contains(&index) && self.st.actors[index].side == target.side)
+                            let next = (0..self.st.actors.len()).filter(|&index| present(index) && origin.abs_diff(self.st.actors[index].band)<=reach && index != actor && !out.contains(&index) && self.st.actors[index].side == target.side)
                                 .min_by_key(|&index| (self.distance(last, index), index));
                             let Some(next) = next else { break; };
                             out.push(next);
@@ -283,4 +311,14 @@ impl Battle<'_> {
             _ => if u16::from(me.band) * 2 < u16::from(self.st.bands) { -1 } else { 1 },
         }
     }
+}
+
+fn effects_require_weapon(pack:&BattlePack,effects:&[Effect],depth:u8)->bool {
+    effects.iter().any(|effect|match effect {
+        Effect::Damage(spec)=>matches!(spec.power,Power::Weapon)||effects_require_weapon(pack,&spec.on_hit,depth)||effects_require_weapon(pack,&spec.on_contact,depth)||effects_require_weapon(pack,&spec.on_guard,depth),
+        Effect::If {then,otherwise,..}=>effects_require_weapon(pack,then,depth)||effects_require_weapon(pack,otherwise,depth),
+        Effect::Repeat {effects,..}=>effects_require_weapon(pack,effects,depth),
+        Effect::Trigger {ability} if depth<crate::engine::TRIGGER_DEPTH=>effects_require_weapon(pack,&pack.abilities[ability.index()].effects,depth+1),
+        _=>false,
+    })
 }

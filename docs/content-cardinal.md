@@ -624,7 +624,7 @@ instant (any number per turn; its minutes are normally 0).
 | `reply(proposal, accept / refuse)` | creates or declines a commitment |
 | `withdraw(commitment)` | early exit from an obligation |
 | `leave-party` | |
-| `battle-move(option, aim)` | the choice a fight waiting on a person asks for; stands where the action stands in a turn ([BATTLE.md §9](BATTLE.md#a-fight-played-by-hand)) |
+| `battle-move(option, instance, target, aim)` | the choice a fight waiting on a person asks for; stands where the action stands in a turn ([BATTLE.md §9](BATTLE.md#a-fight-played-by-hand)) |
 | home and store | `rent`, `move-out`, `furnish`, `stow`, `take`, `collect`, `name-heir`, `belt`, `light` |
 | counters | `open-counter(kind, menu)`, `post-menu(menu)`, `close-counter`, and `order(keeper, kind, grade)`, which buys a serving at a counter being kept here and eats or drinks it there (`counters.kdl`) |
 | the tavern | `keep-tavern`, `leave-tavern`, `tavern-credit`, `run-tab`, `tavern-guild` (`verbs-tavern.kdl`; [agents.md](agents.md#taverns)) |

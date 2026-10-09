@@ -95,7 +95,7 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "review"=>Command::Act(Act::Review{keeper:player(view,world,arg(1,"keeper")?)?}),
         "rest-to-heal"=>Command::Action(Action::RestToHeal{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         // In a fight: the number of one of the options shown, and where to aim if it can be aimed.
-        "battle-move"|"move"=>Command::Action(Action::BattleMove{option:number(arg(1,"option")?,"option")?,aim:words.get(2).map(|aim|(*aim).to_owned())}),
+        "battle-move"|"move"=>Command::Action(Action::BattleMove{option:number(arg(1,"option")?,"option")?,instance:number(arg(2,"source")?,"source")?,target:match arg(3,"target or self")? {"self"=>None,target=>Some(number(target,"target")?)},aim:words.get(4).map(|aim|(*aim).to_owned())}),
         "write-guide"=>Command::Action(Action::WriteGuide{facts:serde_json::from_str(json_tail(1)?)?}),
         "copy-guide"=>Command::Action(Action::CopyGuide{item:ItemId(number(arg(1,"item ID")?,"item ID")?)}),
         "buy"|"sell"=>{

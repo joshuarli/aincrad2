@@ -11,18 +11,17 @@ floor 1 (5 monsters, 7 weapons, 4 armor pieces, 8 items, 3 quests, 1 vendor).
 
 ## Where it went
 
-`a2-cards import-cards content/cards/pack-01 --into content` writes it into the
-tree as ordinary source, 162 files, each starting with `// Imported from content
-cards.`:
+The original `a2-cards import-cards content/cards/pack-01 --into content` import
+wrote 162 ordinary source files carrying `// Imported from content cards.`:
 
 - `content/arsenal/<type>.kdl` and `content/arsenal/natural/<type>.kdl`: one per
   weapon type, with its techniques, tells, a plain weapon of the kind and its words.
   These are built into the packs now.
 - `content/rules/statuses.kdl`, `content/rules/battle/body-plans.kdl`: built now.
 - `content/floors/2/` to `content/floors/10/`: `world.kdl`, `items.kdl`, `quests.kdl`,
-  `boss.kdl` and `bestiary/<creature>.kdl`. **Not built**: `content/pack.kdl` lists
-  floor 1 only. A test compiles the tree with every floor enabled, so they stay
-  compilable.
+  `boss.kdl` and `bestiary/<creature>.kdl`. All ten floors are now listed in
+  `content/pack.kdl`. Mechanically reviewed body, status and weapon files have
+  transferred to manual ownership, so reimport preserves their authored changes.
 
 Importing again replaces a file only while it still carries the mark; remove the
 mark from a file to keep it as yours. `IMPORT-NOTES.txt` lists everything the import
@@ -50,9 +49,10 @@ left out or changed and why.
 - Boss pattern names repeat across floors, so all but the first are told apart by the
   boss's name.
 
-## State of the content
+## State at the original import
 
-It compiles, fights and is narrated, and it is not ready to be played:
+The following observations describe the original imported pack. Current production
+review and qualification are tracked in `docs/battle/STATUS.md`:
 
 - **Not calibrated.** Three level-10 adventurers kill two level-10 Trembling Oxen in
   200 of 200 fights without a death. Creature numbers are derived by rule from the
@@ -68,3 +68,15 @@ It compiles, fights and is narrated, and it is not ready to be played:
   them a held weapon of that type.
 - The world simulation ends when the first floor's boss dies. Nothing yet carries
   players up a floor, so floors beyond the first are reachable only in `battlelab`.
+
+## Mechanical wording review
+
+The received JSON remains archival. The importer reports exact named wording
+corrections for six move labels and four cues which asserted two-hand allocation
+without a technique grip requirement. Each correction replaces that specific
+received label/cue with the corresponding hewing, placed, overhead or giving-ground
+wording; it changes no timing, power or effect. Unknown functional claims still
+reach Cardinal and must prove their own contract. Two-hand weapon-type and equipment
+terms emit a typed claim backed by the card's actual hand demand. The concrete
+conversion table is in `crates/cards/src/import.rs`, and emitted corrections are
+recorded in the import notes.

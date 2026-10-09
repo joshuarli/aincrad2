@@ -47,9 +47,9 @@ phrase "part-condition-changed" when="condition=crippled part-tag=torso" {
     text "Every breath {actor} took after that cost something."
 }
 phrase "part-condition-changed" when="condition=crippled part-tag=head" {
-    text "{actor} could no longer see straight."
-    text "{actor}'s head hung; blood was running into {actor.their} eyes."
-    text "{actor} was fighting by guesswork now, eyes swimming."
+    text "{actor}'s {part} no longer answered."
+    text "{actor} could not make the {part} respond."
+    text "{actor}'s {part} had stopped working."
 }
 // A place that was already hurt when the blow that finished it came.
 phrase "part-condition-changed" when="condition=crippled part-was=wounded part-tag=leg" {
@@ -69,8 +69,8 @@ phrase "part-condition-changed" when="condition=crippled part-was=wounded part-t
 }
 phrase "part-condition-changed" when="condition=crippled part-was=wounded part-tag=head" {
     text "{actor} had been shaking off blows to the head; this one stayed."
-    text "After that one {actor}'s eyes would not clear."
-    text "One blow too many to the head: {actor} was fighting blind and dazed."
+    text "After that one, {actor}'s {part} would not answer."
+    text "One blow too many to the head: {actor} reeled from the impact."
 }
 phrase "part-condition-changed" when="condition=gone" {
     text "{actor}'s {part} was ruined past any use."
@@ -217,11 +217,43 @@ phrase "boss-defeated" {
 phrase "phase-entered" {
     text "{actor} changes its fighting form."
 }
-phrase "part-destroyed" {
+phrase "part-destroyed" claims="destroyed" {
     text "{victim}'s {part} is destroyed."
 }
 
 weight "weapon-drawn" 500
 phrase "weapon-drawn" {
     text "{actor} draws {item}."
+}
+
+weight "anatomy-changed" 400
+weight "anatomy-observed" 0
+phrase "anatomy-changed" {
+    text "{actor} had {live-heads} and {live-eyes} left; {working-heads} and {working-eyes} still worked."
+}
+phrase "anatomy-observed" {
+    text "{actor}'s condition was apparent."
+}
+phrase "anatomy-changed" when="sight=false" claims="blinded" {
+    text "{actor} could not see."
+}
+phrase "anatomy-observed" when="sight=false" claims="blinded" {
+    text "{actor} could not see."
+}
+phrase "action-interrupted" when="source-known=true interruption=source-lost" {
+    text "{actor}'s {source-part} could not finish {actor.their} {ability}."
+}
+
+phrase "anatomy-observed" when="anatomy-change=true participant=true" {
+    text "{actor} had {live-heads} and {live-eyes} still attached."
+    text "{actor} had {live-heads} still attached."
+    text "{actor} had {live-eyes} still attached."
+}
+weight "action-launched" 100
+weight "defeat-reported" 400
+phrase "defeat-reported" {
+    text "{actor} reported the fall of {victim}."
+}
+phrase "action-launched" {
+    text "{actor} released {ability}."
 }

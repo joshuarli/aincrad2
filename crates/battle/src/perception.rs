@@ -27,7 +27,7 @@ pub struct CombatView {
     pub facts: Vec<KnowledgeFact>,
     /// What the viewer has watched each opponent do, most-watched first.
     pub patterns: Vec<crate::state::Pattern>,
-    pub legal: Vec<LegalIntent>,
+    pub legal: LegalChoices,
     /// Factored live anatomical choices; never truncates ability/actor legality.
     pub anatomy: Vec<AnatomicalChoice>,
 }
@@ -35,7 +35,8 @@ pub struct CombatView {
 /// The decider's own exact state.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct SelfState {
-    pub incoming_switch: Option<ActorId>,
+    pub body:BodyPlanId,
+    pub part_statuses:Vec<PartStatus>,    pub incoming_switch: Option<ActorId>,
     pub switch_enemy: Option<ActorId>,
     pub id: ActorId,
     pub side: SideId,
@@ -71,6 +72,9 @@ pub struct SelfState {
     pub weapon_abilities: Vec<AbilityId>,
 }
 
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct PartStatus {pub status:StatusId,pub part:PartId,pub stacks:u8,pub until:u32}
+
 /// Another combatant at the viewer's precision.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct Perceived {
@@ -91,6 +95,7 @@ pub struct Perceived {
     pub pressed_by: u8,
     /// Parts visibly not sound.
     pub injuries: Vec<(PartId, Condition)>,
+    pub concealed: Vec<PartId>,
     /// Parts with no working armor over them.
     pub exposed: Vec<PartId>,
     pub weapon: Option<EquipmentId>,
@@ -110,9 +115,9 @@ pub type PerceivedEnemy = Perceived;
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct ObservedIntent {
     pub source: ActorId,
-    /// Which of the source's action clocks the blow is on: a body that acts in two places
-    /// at once is read in two places at once.
-    pub clock: u8,
+    pub detail: Option<crate::record::ObservedActionSource>,
+    /// Distinguishes independently acting sources only when their posture is visible.
+    pub clock: Option<u8>,
     pub cue: CueId,
     pub specificity: u8,
     /// Known only when the reading named the technique.
@@ -123,6 +128,13 @@ pub struct ObservedIntent {
     /// Tick from which the watcher has believed that landing time.
     pub timed: u32,
     pub seen: u32,
+}
+
+/// Exact tracking identity stays inside the engine when the emitting source is concealed.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct TrackedIntent {
+    pub clock: u8,
+    pub observed: ObservedIntent,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -137,15 +149,100 @@ pub struct ZoneTag {
 /// One thing the decider may do now: an ability and a primary target.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub struct LegalIntent {
+    pub instance: AbilityInstanceId,
+    pub generation: SourceGeneration,
+    pub source:crate::record::ActionSource,
     pub ability: AbilityId,
     pub target: Option<ActorId>,
 }
 
-// Legal choices are complete; presentation may paginate without changing legality.
+/// Identical subjective target sets share one list across granted techniques.
+/// Sources reference it instead of allocating their Cartesian product.
+#[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct LegalGroup {pub targets:Vec<Option<ActorId>>}
+
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct LegalSource {pub ability:AbilityId,pub source:crate::record::ActionSource,pub group:u32,pub anatomy:Option<u32>}
+
+#[derive(Clone,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
+pub struct LegalChoices {pub groups:Vec<LegalGroup>,pub sources:Vec<LegalSource>}
+
+impl LegalChoices {
+    pub fn clear(&mut self) {self.groups.clear();self.sources.clear();}
+    /// At most u32 source slots times u16 actor choices, so the count fits u64.
+    pub fn len(&self)->u64 {self.sources.iter().map(|source|self.groups[source.group as usize].targets.len() as u64).sum()}
+    pub fn is_empty(&self)->bool {self.sources.is_empty()}
+    pub fn iter(&self)->impl Iterator<Item=LegalIntent>+'_ {
+        self.sources.iter().flat_map(|choice| {let group=&self.groups[choice.group as usize];let source=choice.source;group.targets.iter().map(move |target|LegalIntent {instance:source.instance,generation:source.generation,source,ability:choice.ability,target:*target})})
+    }
+    pub fn first(&self)->Option<LegalIntent> {self.iter().next()}
+    pub(crate) fn offer(&mut self,ability:AbilityId,source:crate::record::ActionSource,mut targets:Vec<Option<ActorId>>) {
+        targets.sort();targets.dedup();if targets.is_empty() {return;}
+        let group=match self.groups.iter().position(|group|group.targets==targets) {Some(group)=>group,None=>{self.groups.push(LegalGroup {targets});self.groups.len()-1}};
+        self.sources.push(LegalSource {ability,source,group:u32::try_from(group).expect("target groups cannot exceed source slots"),anatomy:None});
+    }
+    pub(crate) fn selected(&self,instance:AbilityInstanceId,generation:SourceGeneration,ability:AbilityId,target:Option<ActorId>)->Option<LegalIntent> {
+        let choice=self.sources.binary_search_by_key(&instance,|choice|choice.source.instance).ok().map(|at|self.sources[at])?;let group=&self.groups[choice.group as usize];let source=choice.source;
+        (source.generation==generation&&choice.ability==ability&&group.targets.binary_search(&target).is_ok()).then_some(LegalIntent {instance,generation,source,ability,target})
+    }
+    /// Compulsion filters abilities and targets equally for every source in a group.
+    pub(crate) fn retain_targets(&mut self,keep:impl Fn(&LegalIntent)->bool) {
+        let old=std::mem::take(self);
+        for choice in old.sources {let source=choice.source;let targets=old.groups[choice.group as usize].targets.iter().copied().filter(|target|keep(&LegalIntent {instance:source.instance,generation:source.generation,source,ability:choice.ability,target:*target})).collect();self.offer(choice.ability,source,targets);}
+    }
+}
+
+impl TryFrom<Vec<LegalIntent>> for LegalChoices {
+    type Error=&'static str;
+    fn try_from(mut intents:Vec<LegalIntent>)->Result<Self,Self::Error> {
+        intents.sort_by_key(|intent|(intent.instance,intent.target));let mut out=Self::default();let mut at=0;
+        while at<intents.len() {
+            let first=intents[at];if first.source.instance!=first.instance||first.source.generation!=first.generation {return Err("offer source identity differs from its instance");}
+            let mut end=at+1;while end<intents.len()&&intents[end].instance==first.instance {end+=1;}
+            if intents[at..end].iter().any(|intent|intent.source!=first.source||intent.ability!=first.ability||intent.generation!=first.generation) {return Err("one offer instance has conflicting source metadata");}
+            out.offer(first.ability,first.source,intents[at..end].iter().map(|intent|intent.target).collect());at=end;
+        }
+        Ok(out)
+    }
+}
 
 impl CombatView {
-    /// Side commands keep full weight; delivered commands use this recipient's
-    /// regard. Matching commands reinforce by strongest authority, never by count.
+    /// Rejects malformed cached projection indexes before a controller reads them.
+    pub fn validate(&self,pack:&crate::pack::BattlePack)->Result<(),String> {
+        let invalid=||Err("invalid subjective battle offer layout".into());
+        let Some(body)=pack.bodies.get(self.me.body.index()) else {return invalid();};let Some(species)=pack.species.get(self.me.species.index()) else {return invalid();};let clocks=species.sources.len().max(1);
+        if usize::from(self.me.clock)>=clocks||self.me.parts.len()!=body.parts.len()||self.me.gauges.len()!=pack.gauges.len()||self.me.capacities.len()!=pack.capacities.len()||self.me.stats.len()!=pack.stats.len()||self.me.doctrine.index()>=pack.doctrines.len() {return invalid();}
+        if self.me.statuses.iter().any(|(status,_)|status.index()>=pack.statuses.len())||self.me.part_statuses.iter().any(|status|status.status.index()>=pack.statuses.len()||status.part.index()>=body.parts.len())||self.me.tags.iter().any(|tag|tag.index()>=pack.tags.len())||self.me.items.iter().any(|(item,_)|item.index()>=pack.items.len()) {return invalid();}
+        let others:Vec<_>=self.allies.iter().chain(&self.enemies).collect();
+        let mut by_actor=std::collections::BTreeMap::new();
+        for seen in &others {if seen.id==self.me.id||seen.species.index()>=pack.species.len()||by_actor.insert(seen.id,*seen).is_some() {return invalid();}}
+        for seen in &others {
+            let species=&pack.species[seen.species.index()];let parts=pack.bodies[species.body.index()].parts.len();
+            if seen.injuries.iter().any(|(part,_)|part.index()>=parts)||seen.exposed.iter().chain(&seen.concealed).any(|part|part.index()>=parts)||seen.postures.iter().any(|(clock,part,_)|usize::from(*clock)>=species.sources.len().max(1)||part.is_some_and(|part|part.index()>=parts))||seen.weapon.is_some_and(|equipment|equipment.index()>=pack.equipment.len())||seen.armor.iter().any(|equipment|equipment.index()>=pack.equipment.len()) {return invalid();}
+        }
+        let actor_ok=|actor:ActorId|actor==self.me.id||by_actor.contains_key(&actor);
+        if self.legal.sources.len()>258*65536||!self.legal.sources.windows(2).all(|pair|pair[0].source.instance<pair[1].source.instance) {return invalid();}
+        if self.legal.groups.iter().any(|group|group.targets.len()>65537||!group.targets.windows(2).all(|pair|pair[0]<pair[1])||group.targets.iter().flatten().any(|target|!actor_ok(*target))) {return invalid();}
+        if self.legal.sources.iter().any(|choice|choice.ability.index()>=pack.abilities.len()||choice.source.instance.0>=258*65536||choice.source.generation!=SourceGeneration(0)||choice.source.clock!=self.me.clock||choice.source.hands>64||choice.group as usize>=self.legal.groups.len()||choice.anatomy.is_some_and(|index|index as usize>=self.anatomy.len())||choice.source.part.is_some_and(|part|part.index()>=body.parts.len())) {return invalid();}
+        if self.intents.iter().any(|intent|!actor_ok(intent.source)||intent.clock.is_some_and(|clock|by_actor.get(&intent.source).is_none_or(|seen|!seen.visible||!seen.postures.iter().any(|(known,_,_)|*known==clock)))||intent.cue.index()>=pack.cues.len()||intent.ability.is_some_and(|ability|ability.index()>=pack.abilities.len())||intent.detail.is_some_and(|detail|Some(detail.clock)!=intent.clock||detail.hands>64||detail.part.is_some_and(|part|by_actor.get(&intent.source).is_none_or(|seen|part.index()>=pack.bodies[pack.species[seen.species.index()].body.index()].parts.len())))) {return invalid();}
+        for group in &self.anatomy {
+            if !group.targets.windows(2).all(|pair|pair[0].actor<pair[1].actor) {return invalid();}
+            for choice in &group.targets {let body=if choice.actor==self.me.id {self.me.body}else {let Some(seen)=by_actor.get(&choice.actor) else {return invalid();};pack.species[seen.species.index()].body};
+                if choice.parts.iter().any(|part|part.index()>=pack.bodies[body.index()].parts.len())||!choice.parts.windows(2).all(|pair|pair[0]<pair[1]) {return invalid();}
+            }
+        }
+        Ok(())
+    }
+    pub fn legal_intent(&self,instance:AbilityInstanceId,target:Option<ActorId>)->Option<LegalIntent> {
+        let at=self.legal.sources.binary_search_by_key(&instance,|choice|choice.source.instance).ok()?;let choice=self.legal.sources[at];
+        self.legal.selected(instance,choice.source.generation,choice.ability,target)
+    }
+    pub fn part_choices(&self,instance:AbilityInstanceId,target:ActorId)->&[PartId] {
+        let Some(choice)=self.legal.sources.binary_search_by_key(&instance,|choice|choice.source.instance).ok().map(|at|self.legal.sources[at]) else {return &[];};
+        choice.anatomy.and_then(|index|self.anatomy[index as usize].targets.iter().find(|choice|choice.actor==target)).map_or(&[],|choice|choice.parts.as_slice())
+    }
+    /// Side commands keep full weight; delivered commands use the recipient's regard.
+    /// Matching commands reinforce by strongest authority, never by count.
     pub fn order_authority(&self,matches:impl Fn(&Order)->bool)->i32 {
         if self.me.orders.iter().any(&matches) {1000} else {self.me.scoped_orders.iter().filter(|command|matches(&command.order)).map(|command|command.authority).max().unwrap_or(0)}
     }
@@ -168,7 +265,7 @@ impl Battle<'_> {
         let own = &mut view.me;
         own.id = me.id;
         own.side = self.st.sides[usize::from(me.side)].id;
-        own.species = me.species;
+        own.species = me.species;own.body=me.body;
         own.clock = clock;
         own.doctrine = me.doctrine;
         own.retreat_below = me.retreat_below;
@@ -183,13 +280,14 @@ impl Battle<'_> {
         own.parts.clear();
         own.parts.extend(me.parts.iter().map(|part| part.condition));
         own.statuses.clear();
-        own.statuses.extend(me.statuses.iter().map(|status| (status.status, status.stacks)));
+        own.statuses.extend(me.statuses.iter().filter(|status|status.scope==crate::state::ControlScope::Body).map(|status| (status.status, status.stacks)));
+        own.part_statuses.clear();own.part_statuses.extend(me.statuses.iter().filter_map(|status|match status.scope {crate::state::ControlScope::Body=>None,crate::state::ControlScope::Part(part)=>Some(PartStatus {status:status.status,part,stacks:status.stacks,until:status.until})}));
         own.weapon_abilities.clear();
         for known in &me.abilities {if known.clock.is_none_or(|source|source==clock)&&known.via.is_some_and(|via| {let gear=&me.gear[usize::from(via)];gear.usable&&!pack.equipment[gear.def.index()].natural}) {own.weapon_abilities.push(known.ability);}}
         own.weapon_abilities.sort_unstable();own.weapon_abilities.dedup();
         own.tags.clear();
         own.tags.extend_from_slice(&pack.species[me.species.index()].tags);
-        for status in &me.statuses { own.tags.extend_from_slice(&pack.statuses[status.status.index()].tags); }
+        for status in me.statuses.iter().filter(|status|status.scope==crate::state::ControlScope::Body) { own.tags.extend_from_slice(&pack.statuses[status.status.index()].tags); }
         for gear in me.gear.iter().filter(|gear| !gear.lost) { own.tags.extend_from_slice(&pack.equipment[gear.def.index()].tags); }
         if let Some(tag) = pack.core.tag_bleeding && crate::stats::bleeding(pack, me) { own.tags.push(tag); }
         own.tags.sort_unstable();
@@ -226,7 +324,14 @@ impl Battle<'_> {
             if other.side == me.side { view.allies.push(perceived); } else { view.enemies.push(perceived); }
         }
         view.intents.clear();
-        if self.visual(a) {view.intents.extend_from_slice(&me.intents);}
+        if self.visual(a) {
+            view.intents.extend(me.intents.iter().map(|tracked| {
+                let mut intent=tracked.observed;
+                let visible_clock=view.allies.iter().chain(&view.enemies).find(|seen|seen.id==intent.source).is_some_and(|seen|seen.visible&&seen.postures.iter().any(|(clock,_,_)|*clock==tracked.clock));
+                if !visible_clock {intent.clock=None;intent.detail=None;}
+                intent
+            }));
+        }
         view.environment.clear();
         for zone in &self.st.zones {
             if !self.visual(a)&&!(zone.def.from..=zone.def.to).contains(&me.band) {continue;}
@@ -237,16 +342,26 @@ impl Battle<'_> {
         view.facts.extend_from_slice(&me.facts);
         view.patterns.clear();
         view.patterns.extend_from_slice(&me.patterns);
-        view.legal.clear();
-        self.legal(a, clock, &mut view.legal);
+        let mut legal=std::mem::take(&mut view.legal);legal.clear();
+        self.legal(a, clock, view,&mut legal);view.legal=legal;
         view.anatomy.clear();
-        for legal in &view.legal {if let Some(id)=legal.target && (pack.abilities[legal.ability.index()].aimable||pack.abilities[legal.ability.index()].restricted.is_some()) {
-            if let Some(target)=self.index_of(id) {view.anatomy.push(AnatomicalChoice {ability:legal.ability,actor:id,parts:self.eligible_parts(a,target,legal.ability)});}
-        }}
+        let mut anatomy_keys:Vec<(u32,Option<PartTag>,Option<u8>,bool)>=Vec::new();
+        for source_index in 0..view.legal.sources.len() {
+            let choice=view.legal.sources[source_index];let def=&pack.abilities[choice.ability.index()];
+            if !def.aimable&&def.restricted.is_none() {continue;}
+            let known=&me.abilities[choice.source.instance.index()];
+            let key=(choice.group,def.restricted,def.height,self.reach(a,known.ability,known.via)>0);
+            let anatomy=if let Some(index)=anatomy_keys.iter().position(|found|*found==key) {index} else {
+                let targets=view.legal.groups[choice.group as usize].targets.iter().filter_map(|target|*target).filter_map(|id|view.other(id).map(|seen|(id,seen))).map(|(id,seen)|AnatomicalTarget {actor:id,parts:(0..pack.bodies[pack.species[seen.species.index()].body.index()].parts.len()).map(|part|PartId(part as u8)).filter(|part|self.sensed_part_reason(a,choice.source.instance,seen,*part).is_none()).collect()}).collect();
+                anatomy_keys.push(key);view.anatomy.push(AnatomicalChoice {targets});view.anatomy.len()-1
+            };
+            view.legal.sources[source_index].anatomy=Some(u32::try_from(anatomy).expect("anatomical groups cannot exceed source slots"));
+        }
+
     }
 
     /// What `viewer` can see of `index`: bands, posture, visible gear and injuries.
-    fn perceive(&self, viewer: usize, index: usize, out: &mut Perceived) {
+    pub(crate) fn perceive(&self, viewer: usize, index: usize, out: &mut Perceived) {
         let pack = self.pack;
         let (me, other) = (&self.st.actors[viewer], &self.st.actors[index]);
         let bands = i32::from(pack.rules.health_bands.max(1));
@@ -257,9 +372,13 @@ impl Battle<'_> {
             u8::try_from((i64::from(vitality.cur) * i64::from(bands) + i64::from(vitality.max) - 1) / i64::from(vitality.max)).expect("band fits")
         };
         out.injuries.clear();
-        out.exposed.clear();
+        out.exposed.clear();out.concealed.clear();
+        for part in 0..other.parts.len() {
+            if other.gear.iter().any(|gear|!gear.lost&&gear.integrity>0&&!gear.visor_open&&crate::stats::mount_covers(pack,other,gear,part)&&matches!(&pack.equipment[gear.def.index()].kind,EquipKind::Armor(armor) if armor.occludes.iter().any(|tag|pack.bodies[other.body.index()].parts[part].tags.contains(tag)))) {out.concealed.push(PartId(part as u8));}
+        }
         for (part, state) in other.parts.iter().enumerate() {
             let id = PartId(part as u8);
+            if out.concealed.contains(&id) {continue;}
             if state.condition != Condition::Sound { out.injuries.push((id, state.condition)); }
             if state.condition != Condition::Gone && !self.armored(index, part) { out.exposed.push(id); }
         }
@@ -273,15 +392,15 @@ impl Battle<'_> {
                 _ => {}
             }
         }
-        let flag = |test: fn(&crate::pack::StatusDef) -> bool| other.statuses.iter().any(|status| test(&pack.statuses[status.status.index()]));
+        let flag = |test: fn(&crate::pack::StatusDef) -> bool| other.statuses.iter().any(|status| status.scope==crate::state::ControlScope::Body&&test(&pack.statuses[status.status.index()]));
         let pressed_by = other.engaged.iter().filter(|&&engager| self.st.actors[usize::from(engager)].side == me.side && usize::from(engager) != viewer).count();
         out.id = other.id;
         out.side = self.st.sides[usize::from(other.side)].id;
         out.species = other.species;
         out.life = Some(other.life);
-        out.postures.clear();out.postures.extend(other.clocks.iter().enumerate().map(|(clock,state)|(clock as u8,state.part,state.phase)));
+        out.postures.clear();out.postures.extend(other.clocks.iter().enumerate().filter(|(_,state)|state.part.is_none_or(|part|!out.concealed.contains(&part))).map(|(clock,state)|(clock as u8,state.part,state.phase)));
         out.visible=self.visual(viewer);
-        out.posture=other.clocks.iter().find(|clock|clock.phase==Phase::Startup).or_else(||other.clocks.first()).map_or(Phase::Idle,|clock|clock.phase);
+        out.posture=out.postures.iter().find(|(_,_,phase)|*phase==Phase::Startup).or_else(||out.postures.first()).map_or(Phase::Idle,|(_,_,phase)|*phase);
         out.band = other.band;
         out.slot = other.slot;
         out.distance = me.band.abs_diff(other.band);
@@ -293,7 +412,7 @@ impl Battle<'_> {
         out.morale = other.morale;
         out.leader = other.leader;
         if !out.visible {
-            out.health=0;out.life=None;out.posture=Phase::Idle;out.postures.clear();out.injuries.clear();out.exposed.clear();out.weapon=None;out.armor.clear();out.guarding=false;out.open=false;out.helpless=false;out.morale=MoraleState::Steady;out.leader=false;out.pressed_by=0;out.slot=0;
+            out.health=0;out.life=None;out.posture=Phase::Idle;out.postures.clear();out.injuries.clear();out.exposed.clear();out.concealed.clear();out.weapon=None;out.armor.clear();out.guarding=false;out.open=false;out.helpless=false;out.morale=MoraleState::Steady;out.leader=false;out.pressed_by=0;out.slot=0;
             // Contact supplies proximity, never a visual inventory or exact telegraph.
             out.band=me.band;out.distance=if out.engaged_with_me {0} else {u8::MAX};
         }
@@ -410,13 +529,19 @@ impl Lens for ViewLens<'_> {
 }
 
 impl Battle<'_> {
+    fn perception_stat(&self,actor:usize)->i32 {
+        let fighter=&self.st.actors[actor];let body=&self.pack.bodies[fighter.body.index()];
+        let Some(vision)=self.pack.capacities.iter().position(|capacity|capacity=="vision") else {return self.stat(actor,self.pack.core.perception);};
+        body.parts.iter().enumerate().filter(|(part,_)|crate::stats::local_capacity(self.pack,fighter,*part,CapacityId(vision as u8))>0).map(|(part,_)|self.source_stat(actor,Some(PartId(part as u8)),self.pack.core.perception)).max().unwrap_or(0)
+    }
+
     /// How specifically `observer` can read a telegraph of `ability`: its perception,
     /// sharpened by how well it knows that technique's signature.
     fn reading(&self, observer: usize, ability: AbilityId) -> u8 {
         if !self.visual(observer) {return 0;}
         let pack = self.pack;
         let known = pack.core.signature.map_or(0, |key| i32::from(crate::knowledge::confidence(&self.st.actors[observer], key, Subject::Ability(ability))));
-        let perception = self.stat(observer, pack.core.perception) + pack.rules.signature_read * known / 255;
+        let perception = self.perception_stat(observer) + pack.rules.signature_read * known / 255;
         (pack.rules.read_thresholds.iter().take_while(|threshold| perception >= **threshold).count() as u8).saturating_sub(u8::from(self.on_ground(observer,crate::tempo::Ground::Dim)))
     }
 
@@ -428,7 +553,7 @@ impl Battle<'_> {
         let seen = self.st.actors[observer].patterns.iter().find(|pattern| pattern.source == Subject::Actor(source) && pattern.ability == ability).map_or(0, |pattern| i32::from(pattern.seen));
         if seen == 0 || pack.rules.pattern_read == 0 { return self.reading(observer, ability); }
         let known = pack.core.signature.map_or(0, |key| i32::from(crate::knowledge::confidence(&self.st.actors[observer], key, Subject::Ability(ability))));
-        let perception = self.stat(observer, pack.core.perception) + pack.rules.signature_read * known / 255 + pack.rules.pattern_read * seen.min(pack.rules.pattern_cap);
+        let perception = self.perception_stat(observer) + pack.rules.signature_read * known / 255 + pack.rules.pattern_read * seen.min(pack.rules.pattern_cap);
         (pack.rules.read_thresholds.iter().take_while(|threshold| perception >= **threshold).count() as u8).saturating_sub(u8::from(self.on_ground(observer,crate::tempo::Ground::Dim)))
     }
 
@@ -463,9 +588,6 @@ impl Battle<'_> {
         let Some(action) = self.st.actors[actor].clocks[usize::from(clock)].action else { return; };
         let telegraph = pack.abilities[action.ability.index()].telegraph[index];
         let (source, side) = (self.st.actors[actor].id, self.st.actors[actor].side);
-        // A blow is coming at everyone it would land on as things stand, not only at whoever it was begun against.
-        let mut swept = Vec::new();
-        self.expand_targets(actor, action.ability, action.via, action.target.map(usize::from), &mut swept);
         for observer in 0..self.st.actors.len() {
             if self.st.actors[observer].side == side || self.st.actors[observer].life != LifeState::Active || self.helpless(observer) { continue; }
             let mut specificity = telegraph.specificity.min(self.reading_of(observer, source, action.ability));
@@ -478,29 +600,57 @@ impl Battle<'_> {
                 (specificity, taken_for, lands, mistaken) = (read, other, self.st.now + remaining, true);
             }
             if specificity == 0 { continue; }
+            let visible_clock = self.observed_source_clock(observer, actor, clock);
             let intent = ObservedIntent {
-                source, clock, cue: telegraph.cue, specificity,
+                source, detail: (visible_clock.is_some() && specificity >= 3 && !mistaken).then(|| self.observed_action_source(observer, actor, self.action_source(actor, clock, &action).observed())), clock: visible_clock, cue: telegraph.cue, specificity,
                 ability: (specificity >= 3).then_some(taken_for),
-                at_me: swept.contains(&observer) || action.target.is_some_and(|target| usize::from(target) == observer),
+                at_me: self.observed_threat_at_me(observer, taken_for, action.target, specificity),
                 eta: (specificity >= 2).then_some(lands),
                 timed: self.st.now,
                 seen: self.st.now,
             };
             let fighter = &mut self.st.actors[observer];
             // One reading per source: a later, sharper cue replaces the vaguer one.
-            match fighter.intents.iter_mut().find(|known| known.source == source && known.clock == clock) {
+            match fighter.intents.iter_mut().find(|known| known.observed.source == source && known.clock == clock) {
                 // A sharper reading replaces the vaguer one, but the blow was first seen when it was first seen.
                 // The timing has been believed since it was first read as it is read now. A
                 // watcher already set for a moment is not moved off it by more of the same mistake.
-                Some(known) => { if intent.specificity >= known.specificity {
-                    let settled = mistaken && known.eta.is_some();
-                    *known = ObservedIntent { seen: known.seen, eta: if settled { known.eta } else { intent.eta }, timed: if settled || known.eta == intent.eta { known.timed } else { intent.timed }, ..intent };
+                Some(known) => { if intent.specificity >= known.observed.specificity {
+                    let previous = known.observed;
+                    let settled = mistaken && previous.eta.is_some();
+                    known.observed = ObservedIntent { seen: previous.seen, eta: if settled { previous.eta } else { intent.eta }, timed: if settled || previous.eta == intent.eta { previous.timed } else { intent.timed }, ..intent };
                 } }
-                None => fighter.intents.push(intent),
+                None => fighter.intents.push(TrackedIntent {clock, observed:intent}),
             }
             let observer_id = fighter.id;
-            self.emit(crate::record::EventKind::ActionIntentObserved { observer: observer_id, source, cue: telegraph.cue, specificity, ability: intent.ability, eta: intent.eta }, Some(action.event));
+            self.emit(crate::record::EventKind::ActionIntentObserved { observer: observer_id, source, cue: telegraph.cue, specificity, ability: intent.ability, eta: intent.eta, detail: intent.detail, started: action.event }, Some(action.event));
         }
+    }
+
+    /// A concealed source has no public clock identity, even when its cue is recognizable.
+    pub(crate) fn observed_source_clock(&self, observer: usize, actor: usize, clock: u8) -> Option<u8> {
+        let mut perceived = Perceived::default();
+        self.perceive(observer, actor, &mut perceived);
+        (perceived.visible && perceived.postures.iter().any(|(seen, _, _)| *seen == clock)).then_some(clock)
+    }
+
+    /// A visible source can be distinguished while armor still hides its anatomical mount.
+    pub(crate) fn observed_action_source(&self, observer: usize, actor: usize, mut source: crate::record::ObservedActionSource) -> crate::record::ObservedActionSource {
+        let mut perceived = Perceived::default();
+        self.perceive(observer, actor, &mut perceived);
+        source.part = source.part.filter(|part| perceived.visible && !perceived.concealed.contains(part));
+        source
+    }
+
+    /// An ambiguous or spreading cue is a possible threat to the watcher. Exact absence
+    /// requires a named single-target technique visibly directed at someone else.
+    pub(crate) fn observed_threat_at_me(&self, observer: usize, ability: AbilityId, target: Option<u16>, specificity: u8) -> bool {
+        if specificity < 3 || !self.visual(observer) || matches!(self.pack.abilities[ability.index()].shape, Selector::Allies | Selector::Enemies | Selector::Row(_) | Selector::Lane(_) | Selector::Cone(_) | Selector::Line | Selector::Chain(_) | Selector::Zone(_)) { return true; }
+        let Some(target) = target else { return true; };
+        if usize::from(target) == observer { return true; }
+        let mut perceived = Perceived::default();
+        self.perceive(observer, usize::from(target), &mut perceived);
+        !perceived.visible
     }
 
     /// An action resolved or was cancelled: nobody is watching it come any more. Those
@@ -510,7 +660,7 @@ impl Battle<'_> {
         let ability = self.index_of(source).and_then(|actor| self.st.actors[actor].clocks.get(usize::from(clock)).and_then(|clock| clock.action.as_ref().map(|action| action.ability)));
         for observer in 0..self.st.actors.len() {
             let fighter = &mut self.st.actors[observer];
-            let Some(at) = fighter.intents.iter().position(|intent| intent.source == source && intent.clock == clock) else { continue; };
+            let Some(at) = fighter.intents.iter().position(|intent| intent.observed.source == source && intent.clock == clock) else { continue; };
             fighter.intents.remove(at);
             // What this opponent was just watched doing joins the short list of its habits.
             if let Some(ability) = ability {
@@ -544,7 +694,7 @@ impl Battle<'_> {
         for other in 0..self.st.actors.len() {
             if self.st.actors[other].side == side || self.st.actors[other].life != LifeState::Active { continue; }
             // Only what the reactor has actually read can set it off.
-            if !self.st.actors[other].intents.iter().any(|intent| intent.source == self.st.actors[actor].id) { continue; }
+            if !self.st.actors[other].intents.iter().any(|intent| intent.observed.source == self.st.actors[actor].id) { continue; }
             self.fire(crate::pack::TriggerKind::ActionBegun, other, Some(actor), Some(tags), cause, 0);
         }
     }
@@ -573,4 +723,63 @@ mod physics_tests {
 }
 
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub struct AnatomicalChoice {pub ability:AbilityId,pub actor:ActorId,pub parts:Vec<PartId>}
+pub struct AnatomicalChoice {pub targets:Vec<AnatomicalTarget>}
+
+#[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct AnatomicalTarget {pub actor:ActorId,pub parts:Vec<PartId>}
+
+// Missing private facts permit an attempt; they never become an oracle in offers.
+pub(crate) fn sensed_requirement(predicate:&crate::expr::Predicate,lens:&ViewLens<'_>)->Option<bool> {
+    use crate::expr::{Predicate as P,Quantity as Q};
+    let other=lens.other?;
+    let known=|q:&Q|match q {Q::Const(_)|Q::OfActor(_)|Q::KnownConfidence(_)|Q::Threat|Q::Tide=>true,Q::Gauge(id)|Q::GaugeShare(id)=>other.visible&&*id==lens.pack.core.vitality,Q::Distance=>other.distance!=u8::MAX,Q::PartCondition(tag)|Q::PartIntegrityShare(tag)=>other.visible&&!other.concealed.iter().any(|part|lens.pack.bodies[lens.pack.species[other.species.index()].body.index()].parts[part.index()].tags.contains(tag)),_=>false};
+    match predicate {
+        P::True=>Some(true),
+        P::Not(p)=>sensed_requirement(p,lens).map(|value|!value),
+        P::And(parts)=>{let mut unknown=false;for p in parts {match sensed_requirement(p,lens) {Some(false)=>return Some(false),None=>unknown=true,_=>{}}}if unknown {None}else{Some(true)}},
+        P::Or(parts)=>{let mut unknown=false;for p in parts {match sensed_requirement(p,lens) {Some(true)=>return Some(true),None=>unknown=true,_=>{}}}if unknown {None}else{Some(false)}},
+        P::Cmp(a,_,b) if known(a)&&known(b)=>Some(crate::expr::holds(predicate,lens)),
+        P::HasTag(tag)=>{
+            if lens.pack.species[other.species.index()].tags.contains(tag) {Some(true)}
+            else if lens.pack.core.downed.is_some_and(|id|lens.pack.statuses[id.index()].tags.contains(tag)) {other.life.map(|life|life==crate::setup::LifeState::Downed)}
+            else if lens.pack.statuses.iter().any(|status|status.tags.contains(tag))||lens.pack.equipment.iter().any(|gear|gear.tags.contains(tag)) {None}
+            else {Some(false)}
+        },
+        P::Known(_)|P::Believes(_,_)|P::Expects(_)=>Some(crate::expr::holds(predicate,lens)),
+        P::Leads if other.visible=>Some(other.leader),
+        P::Exposed(_) if other.visible=>Some(crate::expr::holds(predicate,lens)),
+        _=>None,
+    }
+}
+
+#[cfg(test)]
+mod offer_bounds_tests {
+    use super::*;
+    #[test]
+    fn factored_offers_exceed_u32_pairs_without_cartesian_storage_or_selection_truncation() {
+        let targets=(0..=u16::MAX).map(|id|Some(ActorId(id))).collect();
+        let sources=(0..65538u32).map(|instance|LegalSource {ability:AbilityId(0),source:crate::record::ActionSource {instance:AbilityInstanceId(instance),generation:SourceGeneration(0),clock:0,part:None,hands:0},group:0,anatomy:None}).collect();
+        let choices=LegalChoices {groups:vec![LegalGroup {targets}],sources};
+        assert_eq!(choices.len(),65538u64*65536);
+        assert!(choices.len()>u64::from(u32::MAX));
+        assert_eq!(choices.groups.len(),1);assert_eq!(choices.sources.len(),65538);
+        let selected=choices.selected(AbilityInstanceId(65537),SourceGeneration(0),AbilityId(0),Some(ActorId(u16::MAX))).unwrap();
+        assert_eq!(selected.instance,AbilityInstanceId(65537));assert_eq!(selected.target,Some(ActorId(u16::MAX)));
+        assert_eq!(choices.iter().take(2).map(|choice|choice.target).collect::<Vec<_>>(),vec![Some(ActorId(0)),Some(ActorId(1))]);
+        assert!(choices.selected(AbilityInstanceId(65537),SourceGeneration(1),AbilityId(0),Some(ActorId(u16::MAX))).is_none());
+    }
+}
+
+#[cfg(test)]
+mod canonical_offer_tests {
+    use super::*;
+    #[test]
+    fn reordered_multi_target_input_keeps_one_exact_source_and_rejects_conflicting_metadata() {
+        let source=crate::record::ActionSource {instance:AbilityInstanceId(9),generation:SourceGeneration(0),clock:1,part:Some(PartId(0)),hands:0};
+        let make=|target|LegalIntent {instance:source.instance,generation:source.generation,source,ability:AbilityId(0),target:Some(ActorId(target))};
+        let choices=LegalChoices::try_from(vec![make(4),make(2),make(4)]).unwrap();
+        assert_eq!(choices.sources.len(),1);assert_eq!(choices.len(),2);
+        assert!(choices.selected(source.instance,source.generation,AbilityId(0),Some(ActorId(2))).is_some());assert!(choices.selected(source.instance,source.generation,AbilityId(0),Some(ActorId(4))).is_some());
+        let mut bad=make(2);bad.source.clock=2;assert!(LegalChoices::try_from(vec![make(4),bad]).is_err());
+    }
+}

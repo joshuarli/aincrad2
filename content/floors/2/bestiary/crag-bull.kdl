@@ -43,9 +43,9 @@ battle {
         phases startup=14 resolve=2 recovery=26
         cost stamina=15
         selector "enemy"
-        effect "damage" scale=1700 channel="blunt" {
+        effect "damage" local-tags="leg" local-tissues="tendon" scale=1700 channel="blunt" {
             on-hit {
-                effect "apply-status" "hamstrung" ticks=24
+                effect "apply-status" "hamstrung" ticks=24 scope="contact"
             }
         }
         telegraph at=0 cue="crag-bull-rearing" specificity=1

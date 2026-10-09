@@ -12,6 +12,9 @@ use crate::error::{Error, Result};
 use super::{At, PackNames, read_pack};
 use crate::source::{SourceNode, write_lock};
 
+#[path = "text_claims.rs"]
+mod claims;
+
 const CATEGORIES: &[&str] = &["verbs", "storylet"];
 const SINGLETONS: &[&str] = &["settings", "weight", "term", "phrase"];
 /// Phrase keys that are not event kinds: moments the composer itself recognizes.
@@ -70,6 +73,19 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
             "killed" => Cond::Killed(truth(at, value)?),
             "dropped" => Cond::Dropped(truth(at, value)?),
             "part-was" => Cond::PartWas(condition(at, value)?),
+            "interruption" => Cond::Interruption(match value {
+                "source-lost" => a2_battle::record::InterruptionReason::SourceLost,
+                "target-lost" => a2_battle::record::InterruptionReason::TargetLost,
+                "control-body" => a2_battle::record::InterruptionReason::Control(a2_battle::state::ControlScope::Body),
+                "interrupted" => a2_battle::record::InterruptionReason::Interrupted,
+                other => return Err(at.error(format!("unknown interruption reason {other}"))),
+            }),
+            "anatomy-change" => Cond::AnatomyChange(truth(at, value)?),
+            "source-known" => Cond::SourceKnown(truth(at, value)?),
+            "item-weapon" => Cond::ItemWeapon(truth(at, value)?),
+            "destroyed" => Cond::Destroyed(truth(at, value)?),
+            "sight" => Cond::Sight(truth(at, value)?),
+            "source-hands-at-least" => Cond::SourceHandsAtLeast(value.parse().map_err(|_| at.error("source-hands-at-least needs a number"))?),
             "ending" => Cond::Ending(match value { "killed" => Ending::Killed, "routed" => Ending::Routed, "yielded" => Ending::Yielded, "spared" => Ending::Spared, "stalemate" => Ending::Stalemate, other => return Err(at.error(format!("unknown ending {other}"))) }),
             other => return Err(at.error(format!("unknown condition {other}"))),
         });
@@ -78,7 +94,7 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
 }
 
 /// Names a template can never use for a person, because they are holes of their own.
-const HOLES: &[&str] = &["part", "weapon", "item", "consumable", "prosthetic", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact", "maker", "mender", "damage", "amount", "channel", "degree", "ward", "states", "reached", "missed", "hurt-parts", "morale", "from", "to", "shape"];
+const HOLES: &[&str] = &["source-part", "source-clock", "live-heads", "working-heads", "live-eyes", "working-eyes", "part", "weapon", "item", "consumable", "prosthetic", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact", "maker", "mender", "damage", "amount", "channel", "degree", "ward", "states", "reached", "missed", "hurt-parts", "morale", "from", "to", "shape"];
 
 /// Compiles one template. `people` are the person holes the key offers: an event kind's
 /// role table, or the roles of the storylets a `present` key realizes.
@@ -99,6 +115,9 @@ fn template(at: At<'_>, key: &str, people: &[(&str, Role)], text: &str) -> Resul
             None => {
                 if form.is_some() { return Err(at.error(format!("`{{{inner}}}`: only people take a form, and `{name}` is not a role of {key}"))); }
                 match name {
+                    "source-part" => Hole::SourcePart, "source-clock" => Hole::SourceClock,
+                    "live-heads" => Hole::LiveHeads, "working-heads" => Hole::WorkingHeads,
+                    "live-eyes" => Hole::LiveEyes, "working-eyes" => Hole::WorkingEyes,
                     "shape" => Hole::Shape, "part" => Hole::Part, "weapon" => Hole::Weapon, "item" => Hole::Item, "consumable" => Hole::Consumable, "prosthetic" => Hole::Prosthetic, "armor" => Hole::Armor, "ability" => Hole::Ability, "status" => Hole::Status, "wound" => Hole::Wound,
                     "verb" => Hole::Verb, "cue" => Hole::Cue, "count" => Hole::Count, "parties" => Hole::Parties, "winners" => Hole::Winners, "losers" => Hole::Losers, "gauge" => Hole::Gauge, "fact" => Hole::Fact, "maker" => Hole::Maker, "mender" => Hole::Mender,
                     "damage" => Hole::Damage, "amount" => Hole::Amount, "channel" => Hole::Channel, "degree" => Hole::Degree, "ward" => Hole::Ward, "states" => Hole::States, "reached" => Hole::Reached, "missed" => Hole::Missed, "hurt-parts" => Hole::HurtParts, "morale" => Hole::Morale,
@@ -335,7 +354,7 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
 
     for source in of("term") {
         let at = At::top(source);
-        at.allow(&["known", "plural", "note"], &[])?;
+        at.allow(&["known", "plural", "note", "claims"], &[])?;
         let (kind, name) = (at.arg_str(0)?, at.arg_str(1)?);
         let find = |what: &str, position: Option<usize>| position.map(|index| index as u16).ok_or_else(|| at.error(format!("unknown {what} {name}")));
         let (kind, id) = match kind {
@@ -356,15 +375,15 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
             other => return Err(at.error(format!("unknown term kind {other}"))),
         };
         if text.terms.iter().any(|term| term.kind == kind && term.id == id) { return Err(at.error("duplicate term")); }
-        text.terms.push(Term { note:at.prop_str("note").map(str::to_owned), kind, id, text: at.arg_str(2)?.to_owned(), known: at.prop_str("known").map(str::to_owned), plural: at.prop_str("plural").map(str::to_owned) });
+        text.terms.push(Term { claims: claims::declared(at)?, note:at.prop_str("note").map(str::to_owned), kind, id, text: at.arg_str(2)?.to_owned(), known: at.prop_str("known").map(str::to_owned), plural: at.prop_str("plural").map(str::to_owned) });
     }
 
     let mut lock = String::from("// generated by cardinal; dense IDs follow source order\n");
     for source in of("verbs") {
         let at = At::top(source);
-        at.allow(&["family", "channel", "ability"], &["tier", "finisher"])?;
+        at.allow(&["family", "channel", "ability", "claims"], &["tier", "finisher"])?;
         let split = |name: &str| at.prop_str(name).unwrap_or("").split_whitespace().map(str::to_owned).collect::<Vec<_>>();
-        let mut table = VerbTable { name: source.name()?.to_owned(), families: Vec::new(), channels: Vec::new(), abilities: Vec::new(), tiers: Default::default(), finishers: Vec::new() };
+        let mut table = VerbTable { name: source.name()?.to_owned(), families: Vec::new(), channels: Vec::new(), abilities: Vec::new(), tiers: Default::default(), finishers: Vec::new(), claims: claims::declared(at)? };
         for family in split("family") { table.families.push(names.family(at, &family)?); }
         for channel in split("channel") { table.channels.push(a2_battle::ChannelId(pack.channels.iter().position(|def| def.name == channel).ok_or_else(|| at.error(format!("unknown channel {channel}")))? as u8)); }
         for ability in split("ability") { table.abilities.push(names.ability(at, &ability)?); }
@@ -378,6 +397,7 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
         lock.push_str(&format!("verbs {:?} {}\n", table.name, text.verbs.len()));
         text.verbs.push(table);
     }
+    claims::definitions(&text, pack, &nodes)?;
     if text.verbs.is_empty() { return Err(Error::new(format!("{}: at least one verbs table is required", dir.display()))); }
 
     // Storylets come first: their roles are the people a `present` phrase may name.
@@ -395,7 +415,7 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
     };
     for source in of("phrase") {
         let at = At::top(source);
-        at.allow(&["when"], &["text"])?;
+        at.allow(&["when", "claims"], &["text"])?;
         let key = at.arg_str(0)?;
         let presented = drafts.iter().find(|draft| draft.present == key);
         if !EVENT_KEYS.contains(&key) && !COMPOSED_KEYS.contains(&key) && !CLAUSE_KEYS.contains(&key) && presented.is_none() { return Err(at.error(format!("unknown phrase key {key}: it is neither an event kind nor the `present` key of a storylet"))); }
@@ -406,8 +426,10 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
         let when = conditions(at, &names, at.prop_str("when").unwrap_or(""))?;
         let texts = at.named("text").map(|line| template(line, key, &people, line.arg_str(0)?)).collect::<Result<Vec<_>>>()?;
         if texts.is_empty() { return Err(at.error("a phrase needs at least one text")); }
+        let asserted = claims::declared(at)?;
+        claims::phrase(at, &names, key, &when, &texts, &asserted, presented.map(|draft| &draft.storylet))?;
         let key = key_of(&mut text, key);
-        text.phrases.push(Phrase { key, when, texts });
+        text.phrases.push(Phrase { key, when, texts, claims: asserted });
     }
     for (index, key) in text.keys.iter().enumerate() { lock.push_str(&format!("key {key:?} {index}\n")); }
     let replaced = drafts.iter().enumerate().map(|(index, draft)| draft.supersedes.iter().map(|name| {
@@ -519,6 +541,16 @@ mod tests {
     }
 
     #[test]
+    fn observer_count_holes_are_not_unconditional_fallbacks() {
+        let (mut text,_)=compile_text_unlocked(&root().join("content"),&battle()).unwrap();
+        let observed=text.key("anatomy-observed").unwrap();
+        text.phrases.retain(|phrase|phrase.key!=observed||!phrase.when.is_empty());
+        text.phrases.push(Phrase {key:observed,when:Vec::new(),texts:vec![Template {pieces:vec![Piece::Hole(Hole::Person(Role::Actor,Form::Name)),Piece::Text(" had ".into()),Piece::Hole(Hole::LiveEyes)]}],claims:Vec::new()});
+        let error=check(&text,&[],Path::new("content")).unwrap_err().to_string();
+        assert!(error.contains("`anatomy-observed` has no fallback template"),"a concealed inventory remains optional: {error}");
+    }
+
+    #[test]
     fn a_strike_and_its_clauses_need_an_unconditional_wording_for_everything_there_can_be_to_say() {
         let pack = battle();
         let (shipped, _) = compile_text_unlocked(&root().join("content"), &pack).unwrap();
@@ -553,6 +585,52 @@ mod tests {
             assert!(error.contains(expected), "wanted `{expected}` in {error}");
             let _ = std::fs::remove_dir_all(dir);
         }
+    }
+
+    #[test]
+    fn functional_wording_requires_typed_claims_and_specific_event_evidence() {
+        for (wording, claim) in [("severed", "severed"), ("decapitating", "severed"), ("beheaded", "severed"), ("shattered", "destroyed"), ("destroying", "destroyed"), ("blinded", "blinded"), ("could no longer see", "blinded"), ("disarmed", "disarmed"), ("used both hands", "two-handed")] {
+            let extra = format!("phrase \"action-started\" {{\n text \"{{actor}} {wording}.\"\n}}\n");
+            let error = rejection(&format!("claim-missing-{claim}"), &extra);
+            assert!(error.contains(&format!("asserts {claim}")), "{error}");
+            let extra = format!("phrase \"action-started\" claims=\"{claim}\" {{\n text \"{{actor}} {wording}.\"\n}}\n");
+            let error = rejection(&format!("claim-unproven-{claim}"), &extra);
+            assert!(error.contains("unsupported by action-started"), "{error}");
+        }
+        for extra in [
+            "phrase \"part-severed\" claims=\"severed\" { text \"{victim}'s {part} was severed.\" }\n",
+            "phrase \"attack-resolved\" when=\"severed=true\" claims=\"severed\" { text \"{victim}'s {part} was severed.\" }\n",
+            "phrase \"part-destroyed\" claims=\"destroyed\" { text \"{victim}'s {part} was shattered.\" }\n",
+            "phrase \"anatomy-observed\" when=\"sight=false\" claims=\"blinded\" { text \"{actor} was blinded.\" }\n",
+            "phrase \"item-dropped\" when=\"item-weapon=true\" claims=\"disarmed\" { text \"{actor} was disarmed.\" }\n",
+            "phrase \"action-started\" when=\"source-hands-at-least=2\" claims=\"two-handed\" { text \"{actor} began the two-handed action.\" }\n",
+        ] {
+            assert!(rejection("claim-positive", extra).is_empty(), "{extra}");
+        }
+        for (extra, expected) in [
+            ("phrase \"item-dropped\" claims=\"disarmed\" { text \"{actor} was disarmed.\" }\n", "unsupported by item-dropped"),
+            ("phrase \"attack-resolved\" when=\"severity=grave part-tag=head\" claims=\"blinded\" { text \"{victim} was blinded.\" }\n", "unsupported by attack-resolved"),
+            ("verbs \"claim-probe\" ability=\"slash\" { tier 3 \"shattered\" }\n", "asserts destroyed"),
+            ("verbs \"claim-probe\" ability=\"slash\" claims=\"destroyed\" { tier 3 \"shattered\" }\n", "unsupported by verb tiers"),
+            ("verbs \"claim-probe\" ability=\"slash\" { tier 1 \"struck\"; finisher \"shattered\"; }\n", "asserts destroyed"),
+            ("phrase \"died\" claims=\"unknown\" { text \"{actor} died.\" }\n", "unknown mechanical claim"),
+        ] {
+            let error = rejection("claim-negative", extra);
+            assert!(error.contains(expected), "wanted {expected}: {error}");
+        }
+    }
+
+    #[test]
+    fn term_variants_and_notes_require_definition_evidence_for_functional_wording() {
+        for variant in ["known=\"Blinding Slash\"", "plural=\"blinded fighters\"", "note=\"This leaves its target blinded.\""] {
+            let extra = format!("term \"ability\" \"slash\" \"cut\" {variant}\n");
+            let (dir, error) = with_extra("claim-term-missing", &extra, Some("term \"ability\" \"slash\""));
+            assert!(error.contains("asserts blinded"), "{error}");
+            let _ = std::fs::remove_dir_all(dir);
+        }
+        let (dir, error) = with_extra("claim-term-invalid", "term \"ability\" \"slash\" \"blinding cut\" claims=\"blinded\"\n", Some("term \"ability\" \"slash\""));
+        assert!(error.contains("unsupported by this Ability term"), "{error}");
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

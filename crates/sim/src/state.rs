@@ -158,7 +158,7 @@ pub struct Message { pub id:MessageId, pub from:PlayerId, pub to:PlayerId, pub c
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct LocationState { pub pool:u16, pub replenished:SimTime, pub discovered:bool }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct BossState {pub guards:Vec<a2_battle::CombatantSetup>,pub killer:Option<PlayerId>,pub equipment_kept:bool,pub injuries:Vec<a2_battle::Injury>,pub gear:Vec<a2_battle::Equipped>,pub extracted:Vec<a2_battle::PartId>, pub hp:u32, pub phase:u16, pub engaged_by:Option<PlayerId>, pub attempts:u32,
+pub struct BossState {pub life:a2_battle::LifeState,pub blood:Option<i32>,pub stabilized_ticks:u32,pub contribution:Vec<(PlayerId,u32)>,pub origins:Vec<crate::bridge::WoundOrigin>,pub next_injury:u32,pub injured_at:SimTime,pub guards:Vec<a2_battle::CombatantSetup>,pub killer:Option<PlayerId>,pub equipment_kept:bool,pub injuries:Vec<a2_battle::Injury>,pub gear:Vec<a2_battle::Equipped>,pub extracted:Vec<a2_battle::PartId>, pub hp:u32, pub phase:u16, pub engaged_by:Option<PlayerId>, pub attempts:u32,
     /// When it fell and by whose blow. A fallen boss stays fallen: it is not fought again and never recovers.
     pub fallen:Option<(SimTime,PlayerId)> }
 /// When something first happened, and who did it; nobody, for what was so from the start.

@@ -86,6 +86,25 @@ pub(crate) struct Importer<'a> {
 }
 
 impl Importer<'_> {
+    /// These received labels asserted hand allocation without an action contract.
+    /// The exact reviewed wording correction is reported; unfamiliar claims still
+    /// reach the compiler and must establish their own mechanical evidence.
+    pub(crate) fn reviewed_word(&mut self,id:&str,word:&str)->String {
+        let replacement=match (id,word) {
+            ("greatsword-hewing-cut","two-handed hewing cut")=>Some("hewing cut"),
+            ("greatsword-placed-hew","placed two-handed cut")=>Some("placed cut"),
+            ("greataxe-hew","two-handed axe hew")=>Some("axe hew"),
+            ("rooted-thrust","two-hand body thrust")=>Some("body thrust"),
+            ("katana-cut","clean two-handed cut")=>Some("clean cut"),
+            ("katana-placed-cut","placed two-handed cut")=>Some("placed cut"),
+            ("greatsword-overhead-set","both hands raising the sword straight overhead")=>Some("the sword rising straight overhead"),
+            ("rooted-thrust-drive","the back foot stamping as both hands extend")=>Some("the back foot stamping as the staff extends"),
+            ("greatsword-giving-ground","the two-handed sword giving ground behind its guard")=>Some("the sword giving ground behind its guard"),
+            ("greataxe-giving-ground","the two-handed axe giving ground behind its guard")=>Some("the axe giving ground behind its guard"),
+            _=>None,
+        };
+        if let Some(replacement)=replacement {self.notes.push(format!("{id}: reviewed wording {word:?} became {replacement:?}; the action does not declare two-grip allocation"));replacement.to_owned()}else{word.to_owned()}
+    }
     fn controls(&self, status: &str) -> bool {
         self.statuses.iter().any(|card| card.id == status && card.control) || matches!(status, "stunned" | "netted")
     }
@@ -174,7 +193,8 @@ impl Importer<'_> {
             for tell in &card.tells {
                 if self.have.has(Kind::Cue, &tell.cue) || !self.cues.insert(tell.cue.clone()) { continue; }
                 let _ = writeln!(battle, "    cue {:?}", tell.cue);
-                let _ = writeln!(terms, "    term \"cue\" {:?} {:?}", tell.cue, tell.looks_like);
+                let wording=self.reviewed_word(&tell.cue,&tell.looks_like);
+                let _ = writeln!(terms, "    term \"cue\" {:?} {:?}", tell.cue, wording);
             }
         }
         if !battle.is_empty() { battle.push('\n'); }
@@ -190,7 +210,8 @@ impl Importer<'_> {
             self.ability(card, kind, natural, &mut battle);
         }
         let mut text = String::new();
-        let _ = writeln!(text, "    term \"family\" {:?} {:?}", kind.id, kind.name);
+        let claims=if kind.hands>=2 {" claims=\"two-handed\""}else{""};
+        let _ = writeln!(text, "    term \"family\" {:?} {:?}{claims}", kind.id, kind.name);
         if !natural {
             // A plain weapon of the kind, so the type can be held before any named piece exists.
             // Its numbers follow from how the basic attack is timed and are a place to start.
@@ -199,10 +220,11 @@ impl Importer<'_> {
             let (reach, block) = match kind.reach { Reach::Short => (0, 4), Reach::Medium => (0, 7), Reach::Long => (1, 5) };
             let _ = write!(battle, "\n    // The plain {}: numbers derived from the timing of its basic attack.\n    equipment {:?} slot=\"main-hand\" integrity={} encumbrance={} {{\n        weapon family={:?} power={power} channel={:?} penetration={penetration} reach={reach} hands={} block={block}\n    }}\n",
                 kind.name, kind.id, if kind.hands == 2 { 140 } else { 120 }, if kind.hands == 2 { 15 } else { 5 }, kind.id, channel(first), kind.hands);
-            let _ = writeln!(text, "    term \"equipment\" {:?} {:?}", kind.id, kind.name);
+            let _ = writeln!(text, "    term \"equipment\" {:?} {:?}{claims}", kind.id, kind.name);
         }
         for card in &ordered {
-            match &card.known_as { Some(known) => { let _ = writeln!(text, "    term \"ability\" {:?} {:?} known={known:?}", card.id, card.name); } None => { let _ = writeln!(text, "    term \"ability\" {:?} {:?}", card.id, card.name); } }
+            let wording=self.reviewed_word(&card.id,&card.name);
+            match &card.known_as { Some(known) => { let _ = writeln!(text, "    term \"ability\" {:?} {:?} known={known:?}", card.id, wording); } None => { let _ = writeln!(text, "    term \"ability\" {:?} {:?}", card.id, wording); } }
         }
         text.push_str(&terms);
         // Words for a blow landing: the weapon's own for most, and each technique's for itself.
@@ -269,6 +291,9 @@ impl Importer<'_> {
             if movers.is_empty() { movers = vec![root]; }
             let stance = if tagged("leg").is_empty() { movers.clone() } else { tagged("leg") };
             let (eyes, arms) = (tagged("sense"), tagged("arm"));
+            // A unique head is the imported template's physical main-clock controller.
+            // Source binding does not invent tissue or an additional clock.
+            let heads=tagged("head");let controller=if heads.len()==1 {heads.first().copied()}else{None};
             let share = |parts: &[usize], index: usize| if parts.contains(&index) { 1000 / parts.len().max(1) } else { 0 };
             // Where its weapons sit: the first part of each kind carries the slot for it.
             let mount = |tag: &str, slot: &'static str| tagged(tag).first().map(|&index| (index, slot));
@@ -277,9 +302,10 @@ impl Importer<'_> {
             let _ = writeln!(battle, "// {}", plan.notes);
             let _ = writeln!(battle, "body-plan {:?} engage={} {{", plan.id, (plan.parts.len() / 2).clamp(2, 4));
             for (index, part) in plan.parts.iter().enumerate() {
+                let controller=if controller==Some(index) {" source=0"}else{""};
                 let parent = part.parent.as_ref().map(|parent| format!(" parent={parent:?}")).unwrap_or_default();
                 let side = if part.id.starts_with("left-") { " side=\"left\"" } else if part.id.starts_with("right-") { " side=\"right\"" } else { "" };
-                let _ = writeln!(battle, "    part {:?}{parent} weight={} integrity={} tags={:?}{} vital-share={}{side} {{", part.id, part.weight, part.integrity, part.tags.join(" "), if part.severable { " severable=#true" } else { "" }, part.vital_share);
+                let _ = writeln!(battle, "    part {:?}{controller}{parent} weight={} integrity={} tags={:?}{} vital-share={}{side} {{", part.id, part.weight, part.integrity, part.tags.join(" "), if part.severable { " severable=#true" } else { "" }, part.vital_share);
                 if index == root { let _ = writeln!(battle, "        capacity \"breath\" 1000"); }
                 for (name, amount) in [("vision", share(&eyes, index)), ("mobility", share(&movers, index)), ("balance", share(&stance, index)), ("grip", share(&arms, index))] {
                     if amount > 0 { let _ = writeln!(battle, "        capacity {name:?} {amount}"); }

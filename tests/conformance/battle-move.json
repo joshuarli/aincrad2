@@ -1,4 +1,4 @@
 {
   "acts": [],
-  "action": { "battle-move": { "option": 2, "aim": "limb" } }
+  "action": { "battle-move": { "option": 2, "instance": 5, "target": 1, "aim": "limb" } }
 }

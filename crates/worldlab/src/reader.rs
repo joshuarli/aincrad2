@@ -415,8 +415,14 @@ impl Reader<'_> {
         if !battle.allies.is_empty() {lines.push("Allies:".into());lines.extend(battle.allies.iter().map(other));}
         lines.push("Enemies:".into());lines.extend(battle.enemies.iter().map(other));
         lines.extend(battle.intents.iter().map(|intent|format!("  {} shows {}{}{}{}",intent.source,intent.cue,intent.ability.as_ref().map_or(String::new(),|ability|format!(" ({ability})")),intent.lands_in.map_or(String::new(),|ticks|format!(", landing in {ticks} ticks")),if intent.at_me {", at you"} else {""})));
-        lines.push("Options (battle-move <number> [aim]):".into());
-        lines.extend(battle.options.iter().enumerate().map(|(index,option)|format!("  {index}: {}{}{}",option.ability,option.target.map_or(String::new(),|target|format!(" at {target}")),if option.aims.is_empty() {String::new()} else {format!(" (aims: {})",option.aims.join(", "))})));
+        for (index,targets) in battle.target_groups.iter().enumerate() {
+            lines.push(format!("Target list {index}:"));
+            lines.extend(targets.iter().map(|target|format!("    at {}{}",target.actor.map_or_else(||"self".into(),|actor|actor.to_string()),if target.aims.is_empty() {String::new()} else {format!(" (aims: {})",target.aims.join(", "))})));
+        }
+        lines.push("Options (battle-move <option> <source> <target or self> [aim]):".into());
+        for (index,option) in battle.options.iter().enumerate() {
+            lines.push(format!("  {index}: {} (sources: {}; target list {})",option.ability,option.sources.iter().map(|source|format!("{} [clock {}{}, {} hand{}]",source.instance,source.clock,source.part_name.as_ref().map_or_else(String::new,|part|format!(", {part}")),source.hands,if source.hands==1 {""}else{"s"})).collect::<Vec<_>>().join(", "),option.target_group));
+        }
         lines
     }
     fn look(&self)->Vec<String> {
@@ -463,6 +469,16 @@ mod tests {
         world.players[0].proficiency.insert(skill,Permille::new(312));
         world.players[0].body.hp=world.players[0].body.hp_max/3;
         world
+    }
+
+    #[test]
+    fn battle_reader_names_exact_sources_and_shows_shared_targets_once() {
+        let world=world();let view=world.observe(PlayerId(0));
+        let source=BattleAbilitySource {instance:76799,generation:0,clock:1,part:Some(3),part_name:Some("left hand".into()),hands:1};
+        let thrust=BattleAbilitySource {instance:76800,..source.clone()};
+        let request=BattleRequest {encounter:0,actor:0,tick:10,me:BattleSelf {clock:1,order_scope:BattleOrderScope::Side,orders:Vec::new(),incoming_switch:None,switch_enemy:None,gauges:Vec::new(),statuses:Vec::new(),part_statuses:Vec::new(),hurt_parts:Vec::new(),morale:"steady".into(),band:0},allies:Vec::new(),enemies:vec![BattleOther {visible:true,postures:Vec::new(),actor:u16::MAX,name:String::new(),kind:"opponent".into(),health:4,health_bands:4,out:false,distance:0,engaged_with_me:false,guarding:false,open:false,hurt_parts:Vec::new()}],intents:Vec::new(),target_groups:vec![vec![BattleOptionTarget {actor:Some(u16::MAX),parts:Vec::new(),aims:vec!["head".into()]}]],options:vec![BattleOption {ability:"cut".into(),sources:vec![source.clone()],target_group:0},BattleOption {ability:"thrust".into(),sources:vec![thrust],target_group:0}]};
+        let lines=Reader {view:&view,world:&world}.battle(&request);assert_eq!(lines.iter().filter(|line|line.contains("at 65535")).count(),1);
+        assert!(lines.iter().any(|line|line.contains("76799 [clock 1, left hand, 1 hand]")));assert_eq!(lines.iter().filter(|line|line.contains("target list 0)")).count(),2);
     }
 
     #[test]

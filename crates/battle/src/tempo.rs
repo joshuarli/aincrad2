@@ -1,5 +1,6 @@
 //! The opening and witnessed deeds move nerve without modifying a blow's dice.
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 use crate::{engine::Battle, ids::*, num::{pm, share, scaled, stream, RngTag}, record::{EventKind, MoraleState}, setup::{LifeState, SocialEvent, SocialKind}};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -46,6 +47,10 @@ pub struct Tempo {
     pub turn: Option<(ActorId, EventId, i8)>,
     pub largest_lift: Option<(i32, ActorId, ActorId, EventId)>,
     pub first_broken: Option<(ActorId, EventId, i32)>,
+    /// Sorted speaker/defeated pairs prevent repeating a call about the same death.
+    pub reported_defeats: BTreeSet<(ActorId,ActorId)>,
+    /// Sorted listener/defeated pairs keep a later caller from awarding the same news twice.
+    pub informed_defeats: BTreeSet<(ActorId,ActorId)>,
 }
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub enum Preparation { Opening, Hunters, Switch { until: u32 } }
@@ -169,7 +174,7 @@ impl Battle<'_> {
             for clock in 0..self.st.actors[actor].clocks.len() {if prepared||matches!(kind,Meeting::Drop(ahead)|Meeting::Ambush(ahead) if usize::from(ahead)==side) {self.st.tempo.prepared.push(Prepared {actor:id,clock:clock as u8,kind:if matches!(kind,Meeting::Drop(_)|Meeting::Ambush(_))&&self.standard(actor,crate::guild::Standard::Hunters) {Preparation::Hunters} else {Preparation::Opening}});}self.reset_clock(actor,clock as u8,at);}
         }
     }
-    fn sees_deed(&self,watcher:usize,target:usize)->bool {
+    pub(crate) fn sees_deed(&self,watcher:usize,target:usize)->bool {
         if !self.visual(watcher) {return false;}
         let me=&self.st.actors[watcher];
         let toward=i16::from(self.st.actors[target].band)-i16::from(me.band);
@@ -212,6 +217,7 @@ impl Battle<'_> {
         if actor==victim||weight<=0 {return;}
         // A kill following a downing is one fall, and periodic damage remains the same deed's consequence.
         if matches!(kind,Deed::FoeFelled) {
+            if !matches!(self.st.actors[victim].life,LifeState::Downed|LifeState::Dead) {return;}
             if self.st.actors[actor].side==self.st.actors[victim].side {return;}
             if self.st.tempo.fallen.contains(&target) {return;}
             self.st.tempo.fallen.push(target);
@@ -404,7 +410,7 @@ mod first_blood_tests {
         Setup {
             seed:7,limits:Limits {max_events:100,max_ticks:100},arena:Arena {bands:1,..Default::default()},
             sides:(0..2).map(|side|SideSetup {id:SideId(side),objective:Objective::FirstBlood,orders:Vec::new()}).collect(),
-            combatants:(0..count).map(|raw|CombatantSetup {
+            combatants:(0..count).map(|raw|CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
                 order_scope:OrderScope::Side,orders:Vec::new(),company:None,
                 id:ActorId(u16::try_from(raw).unwrap()),side:SideId(if raw==1 {1} else {0}),species:SpeciesId(0),body:BodyPlanId(0),
                 attributes:Vec::new(),build:Default::default(),equipment:Vec::new(),consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),
@@ -441,7 +447,7 @@ mod first_blood_tests {
                     let (ability,targets)=if request.actor==ActorId(0) {
                         (AbilityId(1),TargetSpec::Actors(vec![ActorId(1)]))
                     } else {(AbilityId(0),TargetSpec::SelfOnly)};
-                    battle.submit(request.actor,ActionIntent {ability,targets,aim:None,stance:None}).unwrap();
+                    battle.submit(request.actor,ActionIntent {instance:request.view.legal.iter().find(|legal|legal.ability==ability).unwrap().instance,generation:SourceGeneration(0),ability,targets,aim:None,stance:None}).unwrap();
                 }
             }
         }

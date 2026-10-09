@@ -76,9 +76,9 @@ battle {
         phases startup=24 resolve=2 recovery=34
         cost stamina=16
         selector "enemy"
-        effect "damage" scale=3000 channel="pierce" {
+        effect "damage" local-tags="leg" local-tissues="tendon" scale=3000 channel="pierce" {
             on-hit {
-                effect "apply-status" "hamstrung" ticks=35
+                effect "apply-status" "hamstrung" ticks=35 scope="contact"
             }
         }
         telegraph at=0 cue="bullbous-bow-horns-scraping" specificity=1

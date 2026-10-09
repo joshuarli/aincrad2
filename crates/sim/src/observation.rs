@@ -12,17 +12,17 @@ impl World {
     /// The fight that is waiting, as the one who must choose sees it: their own state
     /// exactly, everyone else as they perceive them, and what they may do, all by name.
     /// Built from the view the engine gave their decision and from nothing else.
-    fn battle_request(&self,waiting:&PendingBattle)->BattleRequest {
+    pub(crate) fn battle_request(&self,waiting:&PendingBattle)->BattleRequest {
         let (pack,view)=(&self.battle,&*waiting.view);
         // People hold the first seats of a fight; anyone beyond them is what was met.
         let name=|actor:a2_battle::ActorId|waiting.party.get(usize::from(actor.0)).map_or_else(String::new,|id|self.player_name(*id).to_owned());
-        let parts=|species:a2_battle::SpeciesId,hurt:&mut dyn Iterator<Item=(usize,a2_battle::Condition)>|{
-            let body=&pack.bodies[pack.species[species.index()].body.index()];
+        let parts=|body:a2_battle::BodyPlanId,hurt:&mut dyn Iterator<Item=(usize,a2_battle::Condition)>|{
+            let body=&pack.bodies[body.index()];
             hurt.filter_map(|(part,condition)|{let condition=match condition {a2_battle::Condition::Sound=>return None,a2_battle::Condition::Wounded=>BattleCondition::Wounded,a2_battle::Condition::Crippled=>BattleCondition::Crippled,a2_battle::Condition::Gone=>BattleCondition::Gone};Some(BattlePart {name:body.parts[part].name.clone(),condition})}).collect::<Vec<_>>()
         };
         let other=|seen:&a2_battle::perception::Perceived|BattleOther {visible:seen.visible,postures:seen.postures.iter().map(|(clock,part,phase)|BattleSourcePosture {clock:*clock,part:part.map(|part|part.0),phase:format!("{phase:?}").to_lowercase()}).collect(),actor:seen.id.0,name:name(seen.id),kind:pack.species[seen.species.index()].name.clone(),health:seen.health,health_bands:pack.rules.health_bands,
             out:seen.life.is_some_and(|life|life!=a2_battle::LifeState::Active),distance:seen.distance,engaged_with_me:seen.engaged_with_me,guarding:seen.guarding,open:seen.open||seen.helpless,
-            hurt_parts:parts(seen.species,&mut seen.injuries.iter().map(|(part,condition)|(part.index(),*condition)))};
+            hurt_parts:parts(pack.species[seen.species.index()].body,&mut seen.injuries.iter().map(|(part,condition)|(part.index(),*condition)))};
         let order_kind=|order|match order {a2_battle::Order::FocusTarget(actor)=>a2_protocol::BattleOrderKind::FocusTarget(actor.0),a2_battle::Order::FocusPart(tag)=>a2_protocol::BattleOrderKind::FocusPart(pack.tags[tag.index()].clone()),a2_battle::Order::RetreatAt(share)=>a2_protocol::BattleOrderKind::RetreatAt(share),a2_battle::Order::HoldRear=>a2_protocol::BattleOrderKind::HoldRear};
         let me=BattleSelf {clock:view.me.clock,
             order_scope:match view.me.order_scope {a2_battle::OrderScope::Side=>a2_protocol::BattleOrderScope::Side,a2_battle::OrderScope::Recipients=>a2_protocol::BattleOrderScope::Recipients},
@@ -30,11 +30,31 @@ impl World {
             incoming_switch:view.me.incoming_switch.map(|actor|actor.0),switch_enemy:view.me.switch_enemy.map(|actor|actor.0),
             gauges:view.me.gauges.iter().enumerate().filter(|(_,(_,max))|*max>0).map(|(gauge,&(current,maximum))|BattleGauge {name:pack.gauges[gauge].name.clone(),current,maximum}).collect(),
             statuses:view.me.statuses.iter().map(|(status,_)|pack.statuses[status.index()].name.clone()).collect(),
-            hurt_parts:parts(view.me.species,&mut view.me.parts.iter().copied().enumerate()),
+            part_statuses:view.me.part_statuses.iter().map(|status|BattlePartStatus {name:pack.statuses[status.status.index()].name.clone(),part:status.part.0,part_name:pack.bodies[view.me.body.index()].parts[status.part.index()].name.clone(),stacks:status.stacks,ends_in:(status.until!=0).then(||status.until.saturating_sub(view.now))}).collect(),
+            hurt_parts:parts(view.me.body,&mut view.me.parts.iter().copied().enumerate()),
             morale:format!("{:?}",view.me.morale).to_lowercase(),band:view.me.band};
-        let options=view.legal.iter().map(|legal|BattleOption {parts:view.anatomy.iter().filter(|choice|choice.ability==legal.ability&&Some(choice.actor)==legal.target).flat_map(|choice|choice.parts.iter().map(move |part|BattleTargetPart {id:part.0,name:pack.bodies[pack.species[view.other(choice.actor).expect("anatomy target is perceived").species.index()].body.index()].parts[part.index()].name.clone()})).collect(),ability:pack.abilities[legal.ability.index()].name.clone(),target:legal.target.map(|target|target.0),aims:self.battle_aims(view,*legal).into_iter().map(|tag|pack.tags[tag.index()].clone()).collect()}).collect();
-        let intents=view.intents.iter().map(|intent|BattleIntent {clock:intent.clock,source:intent.source.0,cue:pack.cues[intent.cue.index()].name.clone(),specificity:intent.specificity,ability:intent.ability.map(|ability|pack.abilities[ability.index()].name.clone()),lands_in:intent.eta.map(|eta|eta.saturating_sub(view.now)),at_me:intent.at_me}).collect();
-        BattleRequest {encounter:waiting.index,actor:waiting.actor,tick:view.now,me,allies:view.allies.iter().map(other).collect(),enemies:view.enemies.iter().map(other).collect(),intents,options}
+        let mut options:Vec<BattleOption>=Vec::new();
+        let mut option_keys:std::collections::BTreeMap<(a2_battle::AbilityId,u32,Option<u32>),usize>=std::collections::BTreeMap::new();
+        let mut target_keys:std::collections::BTreeMap<(u32,Option<u32>,bool),u32>=std::collections::BTreeMap::new();
+        let mut target_groups:Vec<Vec<BattleOptionTarget>>=Vec::new();
+        for choice in &view.legal.sources {
+            let source=choice.source;
+            let detail=a2_protocol::BattleAbilitySource {instance:source.instance.0,generation:source.generation.0,clock:source.clock,part:source.part.map(|part|part.0),part_name:source.part.map(|part|pack.bodies[view.me.body.index()].parts[part.index()].name.clone()),hands:source.hands};
+            let key=(choice.ability,choice.group,choice.anatomy);
+            if let Some(&index)=option_keys.get(&key) {options[index].sources.push(detail);continue;}
+            let target_key=(choice.group,choice.anatomy,pack.abilities[choice.ability.index()].aimable);
+            let target_group=if let Some(&group)=target_keys.get(&target_key) {group}else {
+            let targets=view.legal.groups[choice.group as usize].targets.iter().map(|target| {
+                let legal=a2_battle::LegalIntent {instance:source.instance,generation:source.generation,source,ability:choice.ability,target:*target};
+                BattleOptionTarget {actor:target.map(|target|target.0),parts:target.into_iter().flat_map(|actor|view.part_choices(source.instance,*actor).iter().map(move |part|BattleTargetPart {id:part.0,name:pack.bodies[pack.species[view.other(*actor).expect("anatomy target is perceived").species.index()].body.index()].parts[part.index()].name.clone()})).collect(),aims:self.battle_aims(view,legal).into_iter().map(|tag|pack.tags[tag.index()].clone()).collect()}
+            }).collect();
+            let group=u32::try_from(target_groups.len()).expect("target groups cannot exceed the bounded source domain");target_groups.push(targets);target_keys.insert(target_key,group);group
+            };
+            option_keys.insert(key,options.len());options.push(BattleOption {ability:pack.abilities[choice.ability.index()].name.clone(),sources:vec![detail],target_group});
+        }
+
+        let intents=view.intents.iter().map(|intent|BattleIntent {detail:intent.detail.map(|source|a2_protocol::BattleObservedActionSource {clock:source.clock,part:source.part.map(|part|part.0),hands:source.hands}),clock:intent.clock,source:intent.source.0,cue:pack.cues[intent.cue.index()].name.clone(),specificity:intent.specificity,ability:intent.ability.map(|ability|pack.abilities[ability.index()].name.clone()),lands_in:intent.eta.map(|eta|eta.saturating_sub(view.now)),at_me:intent.at_me}).collect();
+        BattleRequest {encounter:waiting.index,actor:waiting.actor,tick:view.now,me,allies:view.allies.iter().map(other).collect(),enemies:view.enemies.iter().map(other).collect(),intents,target_groups,options}
     }
     /// A person's own injuries in the battle pack's words: the body is theirs to know.
     fn injury_statuses(&self,player:&Player)->Vec<InjuryStatus> {
@@ -372,6 +392,76 @@ impl World {
 mod tests {
     use super::*;
     use a2_base::SimTime;
+
+    #[test]
+    fn battle_projection_preserves_local_status_and_observed_source_boundaries() {
+        use a2_battle::{AbilityId, AbilityInstanceId, ActorId, BodyPlanId, CueId, SourceGeneration, PartId, StatusId};
+        use a2_battle::perception::{CombatView, LegalIntent, ObservedIntent, PartStatus};
+        use a2_battle::record::{ActionSource, Condition};
+        let mut world=crate::combat::tests::fixture(1);
+        let species=world.battle.bridge.as_ref().unwrap().player_species;
+        let mut body=world.battle.bodies[world.battle.species[species.index()].body.index()].clone();
+        body.parts[0].name="own mounted part".into();
+        let actual_body=BodyPlanId(u16::try_from(world.battle.bodies.len()).unwrap());
+        std::sync::Arc::make_mut(&mut world.battle).bodies.push(body.clone());
+        let source=ActionSource {instance:AbilityInstanceId(7),generation:SourceGeneration(0),clock:2,part:Some(PartId(0)),hands:2};
+        let mut view=CombatView {now:10,..CombatView::default()};
+        view.me.species=species;view.me.body=actual_body;
+        view.me.parts=vec![Condition::Sound;body.parts.len()];view.me.parts[0]=Condition::Wounded;
+        view.me.part_statuses=vec![PartStatus {status:StatusId(0),part:PartId(0),stacks:2,until:17},PartStatus {status:StatusId(0),part:PartId(1),stacks:1,until:0}];
+        view.legal=vec![LegalIntent {instance:source.instance,generation:source.generation,source,ability:AbilityId(0),target:None}].try_into().unwrap();
+        let observed=ObservedIntent {source:ActorId(1),detail:Some(source.observed()),clock:Some(source.clock),cue:CueId(0),specificity:3,ability:Some(AbilityId(0)),at_me:true,eta:Some(20),timed:10,seen:10};
+        view.intents=vec![observed,ObservedIntent {detail:Some(a2_battle::record::ObservedActionSource {part:None,..source.observed()}),..observed},ObservedIntent {detail:None,clock:None,specificity:1,ability:None,..observed}];
+        let waiting=PendingBattle {player:PlayerId(0),episode:EpisodeId(0),index:0,actor:0,view:Box::new(view),party:vec![PlayerId(0)]};
+        let request=world.battle_request(&waiting);
+        assert!(request.me.statuses.is_empty(),"local status facts stay out of body status predicates");
+        assert_eq!((request.me.part_statuses[0].part_name.as_str(),request.me.part_statuses[0].stacks,request.me.part_statuses[0].ends_in),("own mounted part",2,Some(7)));
+        assert_eq!(request.me.part_statuses[1].ends_in,None);
+        assert_eq!(request.me.hurt_parts[0].name,"own mounted part");
+        let own=&request.options[0].sources[0];
+        assert_eq!((own.instance,own.generation,own.clock,own.part,own.hands),(7,0,2,Some(0),2));
+        assert_eq!(own.part_name.as_deref(),Some("own mounted part"));
+        let remote=request.intents[0].detail.as_ref().unwrap();
+        // Exhaustive projection shape: adding a private inventory field breaks this check.
+        let a2_protocol::BattleObservedActionSource {clock,part,hands}=remote;
+        assert_eq!((*clock,*part,*hands),(2,Some(0),2));
+        assert_eq!(request.intents[1].detail.as_ref().unwrap().part,None);
+        assert_eq!(request.intents[2].detail,None,"causal identity cannot recover an unread source");
+        assert_eq!(request.intents[2].clock,None,"a concealed source has no public clock identity");
+    }
+
+    #[test]
+    fn maximum_owned_offers_share_targets_and_submit_the_exact_large_instance() {
+        use a2_battle::{ids::*,pack::*,setup::*,Battle,Step,TargetSpec};
+        use a2_battle::perception::{LegalGroup,Perceived};
+        let mut world=crate::combat::tests::fixture(2);
+        let species=world.battle.bridge.as_ref().unwrap().player_species;let body=world.battle.species[species.index()].body;
+        let mounted=world.battle.bodies[body.index()].parts.iter().position(|part|!part.slots.is_empty()).unwrap();let slot=world.battle.bodies[body.index()].parts[mounted].slots[0];
+        let pack=std::sync::Arc::make_mut(&mut world.battle);pack.rules.opening_ticks=0;pack.core.flee=None;pack.core.surrender=None;pack.species[species.index()].equipment.clear();pack.species[species.index()].abilities.clear();
+        let family=FamilyId(u8::try_from(pack.families.len()).unwrap());let first=u16::try_from(pack.abilities.len()).unwrap();
+        let abilities:Vec<_>=(0..300).map(|at|AbilityId(first+at)).collect();
+        for (at,&id) in abilities.iter().enumerate() {assert_eq!(id.index(),pack.abilities.len());pack.abilities.push(AbilityDef {name:format!("bounded-source-{at}"),target:TargetKind::Enemy,startup:1,recovery:100,cooldown:100,charges:3,effects:vec![Effect::Damage(DamageSpec {power:Power::Weapon,scale:1000,accuracy:10000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new()})],..Default::default()});}
+        pack.families.push(FamilyDef {name:"bounded-source-family".into(),abilities});let equipment=EquipmentId(u16::try_from(pack.equipment.len()).unwrap());
+        pack.equipment.push(EquipmentDef {name:"bounded-source-piece".into(),slot,kind:EquipKind::Weapon(WeaponDef {family,power:100,hands:0,channel:ChannelId(0),..Default::default()}),integrity:100,natural:true,encumbrance:0,abilities:Vec::new(),modifiers:Vec::new(),tags:Vec::new(),mirrors:None});
+        world.battle_fp=world.battle.fingerprint();
+        let mut actors:Vec<_>=(0..2).map(|raw|{let mut actor=world.combatant(PlayerId(raw),ActorId(raw as u16),false,&[]);actor.side=SideId(raw as u8);actor}).collect();
+        for actor in &mut actors {actor.equipment.clear();actor.build=Build::default();actor.consumables.clear();actor.qualities.clear();}
+        actors[0].equipment=(0..256).map(|raw|Equipped {equipment,slot,part:Some(PartId(mounted as u8)),quality:if raw==255 {1500}else{500},integrity:100,provenance:raw,visor_open:false}).collect();
+        let setup=Setup {seed:7,limits:Limits {max_events:5000,max_ticks:3},arena:Arena {bands:1,..Default::default()},sides:vec![SideSetup {id:SideId(0),objective:Objective::Kill,orders:Vec::new()},SideSetup {id:SideId(1),objective:Objective::Kill,orders:Vec::new()}],combatants:actors,script:Vec::new(),opening:None};
+        let mut battle=Battle::try_new(&world.battle,&setup,Recorder::Log).unwrap();let Step::Need(choice)=battle.advance() else {panic!("first actor chooses");};assert_eq!(choice.actor,ActorId(0));
+        let selected=choice.view.legal_intent(AbilityInstanceId(76799),Some(ActorId(1))).unwrap();assert_eq!(battle.state().actors[0].abilities[selected.instance.index()].via,Some(255));
+        let power=world.battle.core.power.map_or(1000,|stat|battle.state().actors[0].stats[stat.index()]);let expected_force=a2_battle::num::pm(a2_battle::num::pm(150,power),world.battle.species[species.index()].damage_scale);
+        let native_snapshot=battle.snapshot();let mut view=choice.view;
+        view.anatomy.clear();for source in &mut view.legal.sources {source.group=if source.ability==world.battle.core.wait {1}else{0};source.anatomy=None;}
+        view.legal.groups=vec![LegalGroup {targets:(1..=u16::MAX).map(|raw|Some(ActorId(raw))).collect()},LegalGroup {targets:vec![None]}];
+        let other=view.enemies[0].clone();view.enemies=(1..=u16::MAX).map(|raw|Perceived {id:ActorId(raw),..other.clone()}).collect();view.allies.clear();view.validate(&world.battle).unwrap();assert!(view.legal.len()>u64::from(u32::MAX));
+        world.pending_battle=Some(PendingBattle {player:PlayerId(0),episode:EpisodeId(0),index:0,actor:0,view:Box::new(view),party:vec![PlayerId(0),PlayerId(1)]});
+        let request=world.battle_request(world.pending_battle.as_ref().unwrap());assert_eq!(request.target_groups.len(),2);assert_eq!(request.target_groups.iter().map(Vec::len).sum::<usize>(),usize::from(u16::MAX)+1);assert_eq!(request.options.iter().map(|option|option.sources.len()).sum::<usize>(),76801);
+        let option=request.options.iter().position(|option|option.sources.iter().any(|source|source.instance==76799)).unwrap();
+        assert_eq!(world.battle_move(u32::try_from(option).unwrap(),76799,Some(1),None),Ok(()));let input=world.battle_inputs.last().unwrap();assert_eq!(input.intent.instance,selected.instance);assert_eq!(input.intent.targets,TargetSpec::Actors(vec![ActorId(1)]));
+        let mut resumed=Battle::restore(&world.battle,&native_snapshot);resumed.submit(ActorId(0),input.intent.clone()).unwrap();assert_eq!(resumed.state().actors[0].abilities[selected.instance.index()].ready_at,100);
+        let outcome=resumed.run(&mut a2_battle::Doctrine::new(&world.battle));assert_eq!(outcome.impacts[0].force,expected_force,"the submitted large selector retains its actual equipment power and the person's strength");
+    }
 
     fn shipped_kind_with(name:&str)->a2_content::ChronicleKindDef {
         a2_content::ChronicleKindDef {id:a2_base::ids::ChronicleKindId(0),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:Vec::new()}

@@ -10,6 +10,18 @@ use crate::record::{Condition, Degree, Detail, EventKind};
 use crate::setup::LifeState;
 
 impl Battle<'_> {
+    pub(crate) fn rebind_origins(&mut self) {
+        let ids:Vec<_>=self.st.actors.iter().map(|actor|actor.id).collect();
+        let origins=&self.st.origins;
+        let by=|origin:Option<DamageOriginId>|origin.and_then(|origin|origins.binary_search_by_key(&origin,|(id,_)|*id).ok().and_then(|at|origins[at].1)).and_then(|id|ids.iter().position(|known|*known==id)).map(|index|u16::try_from(index).expect("actor index fits"));
+        for actor in &mut self.st.actors {
+            for wound in &mut actor.wounds {if wound.origin.is_some() {wound.by=by(wound.origin);}}
+            for part in &mut actor.parts {if part.origin.is_some() {part.by=by(part.origin);}}
+        }
+    }
+
+    pub(crate) fn allocate_injury(&mut self,actor:usize)->InjuryInstanceId {let next=&mut self.st.actors[actor].next_injury;let id=InjuryInstanceId(*next);*next=next.checked_add(1).expect("injury identity fits");id}
+
     /// Applies damage that got past every defense. Returns the vitality lost.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn wound(&mut self, target: usize, part: Option<usize>, delivered: i32, transfer: i32, channel: ChannelId, degree: Degree, by: Option<usize>, cause: EventId, ctx: Ctx, force: i32) -> i32 {
@@ -34,6 +46,8 @@ impl Battle<'_> {
             let def = &body.parts[part];
             let integrity = pm(def.integrity, self.st.actors[target].bulk).max(1);
             let integrity = made.map_or(integrity, |made| pm(integrity, pack.prosthetics[made.index()].integrity).max(1));
+            if self.st.actors[target].parts[part].injury.is_none() {let injury=self.allocate_injury(target);self.st.actors[target].parts[part].injury=Some(injury);}
+            self.st.actors[target].parts[part].origin=by.and_then(|by|self.st.actors[by].damage_origin);self.st.actors[target].parts[part].origin_event=Some(event);
             self.st.actors[target].parts[part].damage += delivered;
             // The wound is chosen by how deep this one blow went into the part.
             let depth = share(delivered, integrity);
@@ -58,7 +72,8 @@ impl Battle<'_> {
                 cripples = wound.cripples;
                 destroys = wound.destroys;
                 shock += wound.shock;
-                self.st.actors[target].wounds.push(crate::state::WoundState {cause:Some(event),care:0,by:by.map(|by|by as u16), part: PartId(part as u8), wound: WoundId(chosen as u8), severity: wound.severity, treated: false, bled: 0 });
+                let injury=self.allocate_injury(target);let origin=by.and_then(|by|self.st.actors[by].damage_origin);
+                self.st.actors[target].wounds.push(crate::state::WoundState {id:injury,origin,origin_event:Some(event),cause:Some(event),care:0,by:by.map(|by|by as u16), part: PartId(part as u8), wound: WoundId(chosen as u8), severity: wound.severity, treated: false, bled: 0 });
                 // Only a wound that impairs the part changes what the body can do.
                 if wound.penalty != 0 { self.st.actors[target].dirty = true; }
                 let wound_event = self.emit(EventKind::WoundCreated { target: target_id, part: PartId(part as u8), kind: WoundId(chosen as u8), severity: wound.severity }, Some(event));
@@ -84,6 +99,7 @@ impl Battle<'_> {
         if let Some(gauge) = pack.core.morale { self.change_gauge(target, gauge, -pm(share(lost, vitality_max), rules.morale_hurt), event, false); }
         if let Some(gauge) = pack.core.rage { self.change_gauge(target, gauge, pm(lost, rules.rage_hurt), event, false); }
         if let Some(gauge) = pack.core.stress { self.change_gauge(target, gauge, pm(share(lost, vitality_max), rules.stress_hurt), event, false); }
+        self.st.actors[target].last_origin=by.and_then(|by|self.st.actors[by].damage_origin);self.st.actors[target].last_attacker=by.filter(|by|*by!=target).map(|by|by as u16);
         if let Some(by) = by && by != target {
             self.st.actors[by].dealt += lost;
             let fighter = &mut self.st.actors[target];
@@ -105,6 +121,9 @@ impl Battle<'_> {
         if to <= from { return; }
         let id = self.st.actors[actor].id;
         let before: Vec<i32> = if self.tracing() { self.st.actors[actor].capacities.clone() } else { Vec::new() };
+        if self.st.actors[actor].parts[part].injury.is_none() {let injury=self.allocate_injury(actor);self.st.actors[actor].parts[part].injury=Some(injury);}
+        self.st.actors[actor].parts[part].origin=by.and_then(|by|self.st.actors[by].damage_origin);self.st.actors[actor].parts[part].origin_event=Some(cause);
+        if to==Condition::Gone {self.st.actors[actor].last_origin=by.and_then(|by|self.st.actors[by].damage_origin);self.st.actors[actor].last_attacker=by.filter(|by|*by!=actor).map(|by|by as u16);}
         self.st.actors[actor].parts[part].condition = to;
         self.st.actors[actor].parts[part].by=by.map(|by|by as u16);self.st.actors[actor].parts[part].cause=Some(cause);
         if to == Condition::Gone && pack.core.tag_vital.is_some_and(|vital| body.parts[part].tags.contains(&vital)) { self.st.actors[actor].vital_lost = true; }
@@ -219,12 +238,14 @@ impl Battle<'_> {
     }
 
     /// Takes a combatant off the timeline and out of every engagement.
-    fn remove_from_fight(&mut self, actor: usize) {
+    fn remove_from_fight(&mut self, actor: usize,cause:EventId) {
+        self.visual_audience=None;
         self.st.recount = true;
         let id = self.st.actors[actor].id;
         // Whatever was being watched from any part of it is over, and counts as watched.
         for clock in 0..self.st.actors[actor].clocks.len() { self.forget_intents(id, clock as u8); }
-        for clock in &mut self.st.actors[actor].clocks {if !clock.action.is_some_and(|action|action.released&&action.resolve_at==self.st.now) {clock.generation += 1;clock.action=None;clock.phase=crate::state::Phase::Idle;}}
+        for clock in 0..self.st.actors[actor].clocks.len() {if self.st.actors[actor].clocks[clock].phase==crate::state::Phase::Startup&&self.st.actors[actor].clocks[clock].action.is_some_and(|action|!action.released) {self.cancel_source(actor,clock as u8,cause);}}
+        for clock in &mut self.st.actors[actor].clocks {if !clock.action.is_some_and(|action|action.released&&action.resolve_at==self.st.now) {clock.generation += 1;clock.action=None;clock.reaction_delay=0;clock.phase=crate::state::Phase::Idle;}}
         if self.st.pending.is_some_and(|(pending, _)| usize::from(pending) == actor) { self.st.pending = None; }
         self.disengage_all(actor);
         self.st.actors[actor].protecting = None;
@@ -253,20 +274,23 @@ impl Battle<'_> {
 
     pub(crate) fn die(&mut self, actor: usize, cause: EventId) {
         if self.st.actors[actor].life == LifeState::Dead { return; }
+        let witnesses=if self.pack.core.defeat.is_some()&&self.pack.species[self.st.actors[actor].species.index()].decisive {self.st.actors.iter().enumerate().filter(|(who,fighter)|*who!=actor&&fighter.life==LifeState::Active&&!self.surprised(*who)&&self.sees_deed(*who,actor)).map(|(who,_)|who).collect()}else {Vec::new()};
         let was_down = self.st.actors[actor].life == LifeState::Downed;
         self.st.actors[actor].life = LifeState::Dead;
         let id = self.st.actors[actor].id;
         let killer = self.st.actors[actor].last_attacker.map(usize::from);
         let event = self.emit(EventKind::Died { actor: id, by: killer.map(|killer| self.st.actors[killer].id) }, Some(cause));
-        self.st.deaths.push(crate::setup::DeathRecord {target:id,by:killer.map(|killer|self.st.actors[killer].id),cause:event});
+        self.st.deaths.push(crate::setup::DeathRecord {target:id,by:killer.map(|killer|self.st.actors[killer].id),origin:self.st.actors[actor].last_origin,cause:event});
+        self.record_anatomy(actor);
         if self.pack.species[self.st.actors[actor].species.index()].decisive&&self.st.actors[actor].vitality_start>0 {
             let side=self.st.actors[actor].side;
             let milestone=self.emit(EventKind::BossDefeated {actor:id,by:killer.map(|killer|self.st.actors[killer].id),side:self.st.sides[usize::from(side)].id},Some(event));
+            if self.pack.core.defeat.is_some() {self.observe_defeat(actor,&witnesses,event);}
             // Encounter significance is objective, independent of witnesses and attribution.
             let sign=match side {0=>-1,1=>1,_=>0};
             if sign!=0 {let relative=self.st.tempo.tide*sign;let after=(relative+self.pack.rules.tempo_tide_step).max(self.pack.rules.tempo_tide_surging).min(self.pack.rules.tempo_tide_bound);self.move_tide((after-relative)*sign,id,milestone);}
         }
-        self.remove_from_fight(actor);
+        self.remove_from_fight(actor,event);
         if let Some(killer) = killer && self.st.actors[killer].side!=self.st.actors[actor].side {
             self.st.actors[killer].kills += 1;
             self.st.actors[killer].last_hit = true;
@@ -282,7 +306,7 @@ impl Battle<'_> {
         let id = self.st.actors[actor].id;
         let by = self.st.actors[actor].last_attacker.map(usize::from);
         let event = self.emit(EventKind::Downed { actor: id, by: by.map(|by| self.st.actors[by].id) }, Some(cause));
-        self.remove_from_fight(actor);
+        self.remove_from_fight(actor,event);
         if let Some(downed) = self.pack.core.downed { self.apply_status(actor, crate::statuses::Applying { held: true, ..crate::statuses::Applying::new(downed, by) }, event); }
         self.allies_see_fall(actor, self.pack.rules.morale_ally_fell, event, by);
     }
@@ -298,7 +322,7 @@ impl Battle<'_> {
             for member in 0..self.st.actors.len() {if self.st.actors[member].company==self.st.actors[actor].company&&self.st.actors[member].side==self.st.actors[actor].side&&self.st.actors[member].life!=LifeState::Dead {self.change_gauge(member,stress,pack.rules.guild_abandon_strain,event,true);}}
         }
         if how == Leave::Surrender { self.st.social.push(crate::setup::SocialEvent { kind: crate::setup::SocialKind::Surrendered, subject: id, object: None, cause: event }); }
-        self.remove_from_fight(actor);
+        self.remove_from_fight(actor,event);
         let side = self.st.actors[actor].side;
         // Seeing an ally leave is itself an event.
         if let Some(morale) = pack.core.morale {

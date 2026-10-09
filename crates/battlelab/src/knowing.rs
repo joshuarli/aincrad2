@@ -24,7 +24,7 @@ fn first_use_broken(outcome: &Outcome, who: ActorId, ability: a2_battle::Ability
     let started = events.iter().position(|event| matches!(event.kind, EventKind::ActionStarted { actor, ability: used, .. } if actor == who && used == ability))?;
     events[started..].iter().find_map(|event| match event.kind {
         EventKind::ActionInterrupted { actor, ability: lost, .. } if actor == who && lost == ability => Some(true),
-        EventKind::ActionResolved { actor, ability: done } if actor == who && done == ability => Some(false),
+        EventKind::ActionResolved { actor, ability: done, .. } if actor == who && done == ability => Some(false),
         _ => None,
     })
 }

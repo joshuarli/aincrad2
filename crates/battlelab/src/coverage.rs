@@ -136,6 +136,19 @@ fn cond_text(lab: &Lab, cond: &Cond) -> String {
         Cond::Dropped(value) => format!("dropped={}", truth(value)),
         Cond::Ending(ending) => format!("ending={}", match ending { Ending::Killed => "killed", Ending::Routed => "routed", Ending::Yielded => "yielded", Ending::Spared => "spared", Ending::Stalemate => "stalemate" }),
         Cond::PartWas(condition) => format!("part-was={}", condition_text(condition)),
+        Cond::Destroyed(value) => format!("destroyed={}", truth(value)),
+        Cond::Sight(value) => format!("sight={}", truth(value)),
+        Cond::SourceKnown(value) => format!("source-known={}", truth(value)),
+        Cond::ItemWeapon(value) => format!("item-weapon={}", truth(value)),
+        Cond::SourceHandsAtLeast(hands) => format!("source-hands-at-least={hands}"),
+        Cond::AnatomyChange(value) => format!("anatomy-change={}", truth(value)),
+        Cond::Interruption(reason) => format!("interruption={}", match reason {
+            a2_battle::record::InterruptionReason::SourceLost => "source-lost".into(),
+            a2_battle::record::InterruptionReason::TargetLost => "target-lost".into(),
+            a2_battle::record::InterruptionReason::Interrupted => "interrupted".into(),
+            a2_battle::record::InterruptionReason::Control(a2_battle::state::ControlScope::Body) => "control-body".into(),
+            a2_battle::record::InterruptionReason::Control(a2_battle::state::ControlScope::Part(part)) => format!("control-part-{}", part.0),
+        }),
     }
 }
 

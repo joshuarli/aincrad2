@@ -24,7 +24,7 @@ fn wound(lab: &Lab, name: &str) -> a2_battle::WoundId { a2_battle::WoundId(lab.p
 
 /// Applies a status to a combatant from the game layer at a tick.
 fn afflict(lab: &Lab, who: u16, name: &str, at: u32, ticks: u32) -> ScriptStep {
-    ScriptStep { when: ScriptWhen::At(at), action: ScriptAction::Effect(ActorId(who), a2_battle::pack::Effect::ApplyStatus { status: status(lab, name), ticks, stacks: 1, who: a2_battle::pack::Who::Target }) }
+    ScriptStep { when: ScriptWhen::At(at), action: ScriptAction::Effect(ActorId(who), a2_battle::pack::Effect::ApplyStatus { scope:a2_battle::pack::StatusScope::Body,status: status(lab, name), ticks, stacks: 1, who: a2_battle::pack::Who::Target }) }
 }
 
 #[test]
@@ -64,7 +64,7 @@ fn a_stun_cancels_what_was_being_wound_up_and_holds_off_the_next_decision() {
     let applied = events.iter().find(|event| matches!(event.kind, EventKind::StatusApplied { actor, status, .. } if actor.0 == 0 && status == stunned)).expect("the stun lands");
     assert_eq!(applied.tick, 15);
     assert!(events.iter().any(|event| event.cause == Some(applied.id) && matches!(event.kind, EventKind::ActionInterrupted { actor, .. } if actor.0 == 0)), "the cut being wound up is lost to the stun");
-    let lifted = events.iter().find(|event| matches!(event.kind, EventKind::StatusExpired { actor, status } if actor.0 == 0 && status == stunned)).expect("the stun ends").tick;
+    let lifted = events.iter().find(|event| matches!(event.kind, EventKind::StatusExpired { actor, status, .. } if actor.0 == 0 && status == stunned)).expect("the stun ends").tick;
     assert_eq!(lifted, 15 + lab.pack.statuses[stunned.index()].duration);
     assert!(!events.iter().any(|event| (applied.tick..lifted).contains(&event.tick) && event.id > applied.id && matches!(event.kind, EventKind::ActionStarted { actor, .. } | EventKind::ActionResolved { actor, .. } if actor.0 == 0)), "nothing is begun or finished while stunned");
     assert!(events.iter().any(|event| event.tick >= lifted && matches!(event.kind, EventKind::ActionStarted { actor, .. } if actor.0 == 0)), "the fighter acts again once it lifts");
@@ -133,12 +133,12 @@ fn silence_seals_spells_and_nothing_else() {
             assert_eq!(spells, 0, "a silenced caster is offered no spell");
             for name in ["guard", "flee", "wait"] { assert!(request.view.legal.iter().any(|legal| legal.ability == ability(&lab, name)), "silence leaves {name} alone"); }
             // Asking anyway is refused with the reason.
-            let refused = battle.submit(request.actor, intent(ability(&lab, "ward"), None));
+            let refused = battle.submit(request.actor, intent(&battle,request.actor,ability(&lab, "ward"), None));
             assert_eq!(refused, Err(a2_battle::Reject::IllegalIntent(a2_battle::LegalityReason::Sealed)));
             seen += 1;
             if seen >= 3 { break; }
         }
-        battle.submit(request.actor, intent(lab.pack.core.wait, None)).unwrap();
+        battle.submit(request.actor, intent(&battle,request.actor,lab.pack.core.wait, None)).unwrap();
     }
     assert!(seen > 0);
     // Unsilenced, the same caster is offered its spells.
@@ -146,7 +146,7 @@ fn silence_seals_spells_and_nothing_else() {
     loop {
         let Step::Need(request) = free.advance() else { panic!("the fight ended before the caster chose") };
         if request.actor.0 == 0 { assert!(request.view.legal.iter().any(|legal| lab.pack.abilities[legal.ability.index()].tags.contains(&spell))); break; }
-        free.submit(request.actor, intent(lab.pack.core.wait, None)).unwrap();
+        free.submit(request.actor, intent(&free,request.actor,lab.pack.core.wait, None)).unwrap();
     }
 }
 
@@ -173,7 +173,7 @@ fn stuns_cannot_be_chained_past_the_immunity_that_follows_each_one() {
                     open = Some(event.tick);
                     stuns += 1;
                 }
-                EventKind::StatusExpired { actor, status } if actor.0 == 1 && status == stunned => {
+                EventKind::StatusExpired { actor, status, .. } if actor.0 == 1 && status == stunned => {
                     let began = open.take().expect("an expiry follows an application");
                     assert_eq!(event.tick - began, duration);
                     total_stunned += u64::from(event.tick - began);
@@ -201,8 +201,8 @@ fn a_draught_restores_strength_and_never_structure() {
         drinker.consumables = vec![(draught, 1)];
         drinker.start_gauges = vec![(lab.pack.core.vitality, 30)];
         drinker.injuries = vec![
-            a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: part("left-arm"), wound: Some(wound(&lab, "fracture")), severity: 2, permanent: false, treated: false, prosthetic: None },
-            a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: part("left-hand"), wound: None, severity: 3, permanent: true, treated: false, prosthetic: None },
+            a2_battle::Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: part("left-arm"), wound: Some(wound(&lab, "fracture")), severity: 2, permanent: false, treated: false, prosthetic: None },
+            a2_battle::Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: part("left-hand"), wound: None, severity: 3, permanent: true, treated: false, prosthetic: None },
         ];
         // The other fighter stands far off and idle: nothing interrupts the drinking.
         let mut bystander = human(&lab, 1, 1);
@@ -216,7 +216,7 @@ fn a_draught_restores_strength_and_never_structure() {
         let outcome = loop {
             match battle.advance() {
                 Step::Done(outcome) => break outcome,
-                Step::Need(request) => { let choice = if request.actor.0 == 0 { drinks.choose(&request.view) } else { intent(lab.pack.core.wait, None) }; battle.submit(request.actor, choice).unwrap(); }
+                Step::Need(request) => { let choice = if request.actor.0 == 0 { drinks.choose(&request.view) } else { intent(&battle,request.actor,lab.pack.core.wait, None) }; battle.submit(request.actor, choice).unwrap(); }
             }
         };
         let after = outcome.carryover.iter().find(|carry| carry.actor.0 == 0).unwrap();
@@ -235,7 +235,7 @@ fn a_bandage_stops_the_bleeding_it_is_put_on() {
     let (bandage, blood) = (item(&lab, "bandage"), lab.pack.core.blood.unwrap());
     let mut bleeder = human(&lab, 0, 0);
     bleeder.consumables = vec![(bandage, 1)];
-    bleeder.injuries = vec![a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: a2_battle::PartId(0), wound: Some(wound(&lab, "deep-cut")), severity: 2, permanent: false, treated: false, prosthetic: None }];
+    bleeder.injuries = vec![a2_battle::Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: a2_battle::PartId(0), wound: Some(wound(&lab, "deep-cut")), severity: 2, permanent: false, treated: false, prosthetic: None }];
     let mut bystander = human(&lab, 1, 1);
     bystander.doctrine = doctrine(&lab, "idle");
     bystander.placement.band = 3;
@@ -252,7 +252,7 @@ fn a_bandage_stops_the_bleeding_it_is_put_on() {
                 let fighter = &battle.state().actors[0];
                 if fighter.wounds[0].treated { after.push(fighter.gauges[blood.index()].cur); } else { before.push(fighter.gauges[blood.index()].cur); }
                 // Wait a few moments first so the wound is seen to bleed.
-                let choice = if request.actor.0 == 0 && request.view.now >= 40 { binds.choose(&request.view) } else { intent(lab.pack.core.wait, None) };
+                let choice = if request.actor.0 == 0 && request.view.now >= 40 { binds.choose(&request.view) } else { intent(&battle,request.actor,lab.pack.core.wait, None) };
                 battle.submit(request.actor, choice).unwrap();
             }
         }
@@ -397,11 +397,11 @@ fn a_coated_blade_poisons_what_it_cuts_and_a_sidearm_must_be_drawn_before_it_is_
                 let offered = |wanted| request.view.legal.iter().any(|legal| legal.ability == wanted);
                 if step == 0 { assert!(offered(slash) && !offered(stab), "the dagger at the belt is carried, not wielded"); }
                 if step == 2 { assert!(offered(stab) && !offered(slash), "drawn, the dagger is in hand and the sword is at the belt"); }
-                let choice = match step { 0 => intent(coat, None), 1 => intent(draw, None), _ => intent(stab, Some(1)) };
+                let choice = match step { 0 => intent(&battle,request.actor,coat, None), 1 => intent(&battle,request.actor,draw, None), _ => intent(&battle,request.actor,stab, Some(1)) };
                 step += 1;
                 battle.submit(request.actor, choice).unwrap();
             }
-            Step::Need(request) => battle.submit(request.actor, intent(lab.pack.core.wait, None)).unwrap(),
+            Step::Need(request) => battle.submit(request.actor, intent(&battle,request.actor,lab.pack.core.wait, None)).unwrap(),
         }
     };
     assert!(outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::WeaponDrawn { actor, equipment, .. } if actor.0 == 0 && equipment.index() == dagger)), "drawing the sidearm is recorded");
@@ -423,7 +423,7 @@ fn fire_on_oiled_ground_sets_it_alight_and_catches_everyone_standing_there() {
     let mut thrown = false;
     let mut alight = false;
     while let Step::Need(request) = battle.advance() {
-        let choice = if request.actor.0 == 0 && !thrown { thrown = true; intent(ability(&lab, "throw-flask"), Some(1)) } else { intent(lab.pack.core.wait, None) };
+        let choice = if request.actor.0 == 0 && !thrown { thrown = true; intent(&battle,request.actor,ability(&lab, "throw-flask"), Some(1)) } else { intent(&battle,request.actor,lab.pack.core.wait, None) };
         battle.submit(request.actor, choice).unwrap();
         let zone = &battle.state().zones[0];
         if zone.states.contains(&state("burning-ground")) { alight = true; assert!(!zone.states.contains(&state("oil")), "the oil has become the fire"); }
@@ -516,7 +516,7 @@ fn a_made_hand_closes_on_a_hilt_again_but_not_as_a_hand_does_and_can_be_knocked_
     let hand = a2_battle::PartId(body.parts.iter().position(|part| part.name == "left-hand").unwrap() as u8);
     let grip = lab.pack.core.grip.unwrap();
     let iron = a2_battle::ids::ProstheticId(lab.pack.prosthetics.iter().position(|def| def.name == "iron-hand").unwrap() as u8);
-    let lost = |prosthetic| a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: hand, wound: None, severity: 3, permanent: true, treated: true, prosthetic };
+    let lost = |prosthetic| a2_battle::Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: hand, wound: None, severity: 3, permanent: true, treated: true, prosthetic };
     let with = |injury: Option<a2_battle::Injury>| { let mut fighter = human(&lab, 0, 0); fighter.injuries = injury.into_iter().collect(); fighter };
     let closes = |fighter: a2_battle::CombatantSetup| Battle::new(&lab.pack, &setup(vec![fighter, human(&lab, 1, 1)], 1), Recorder::Off).state().actors[0].capacities[grip.index()];
     let (whole, fitted, bare) = (closes(with(None)), closes(with(Some(lost(Some(iron))))), closes(with(Some(lost(None)))));
@@ -575,9 +575,9 @@ fn what_a_combatant_walks_in_with_is_on_them_from_the_first_tick_and_wears_off_b
     assert!(after.stats[wind] < before.stats[wind] && after.stats[rate] < before.stats[rate], "and already telling");
     assert!(after.clocks[0].ready_at >= before.clocks[0].ready_at, "the first decision is timed by the fighter as they are");
     let outcome = a2_battle::resolve(&lab.pack, &carried, &mut Doctrine::new(&lab.pack), Recorder::Log);
-    let on: Vec<_> = outcome.log.events.iter().filter_map(|event| match event.kind { EventKind::StatusApplied { actor: ActorId(0), status, stacks, by } => Some((event.tick, status, stacks, by)), _ => None }).filter(|(_, status, ..)| [rough, hungry].contains(status)).collect();
+    let on: Vec<_> = outcome.log.events.iter().filter_map(|event| match event.kind { EventKind::StatusApplied { actor: ActorId(0), status, stacks, by, .. } => Some((event.tick, status, stacks, by)), _ => None }).filter(|(_, status, ..)| [rough, hungry].contains(status)).collect();
     assert_eq!(on, [(0, rough, 1, Some(ActorId(0))), (0, hungry, 1, Some(ActorId(0)))]);
-    let off: Vec<_> = outcome.log.events.iter().filter_map(|event| match event.kind { EventKind::StatusExpired { actor: ActorId(0), status } => Some((event.tick, status)), _ => None }).filter(|(_, status)| [rough, hungry].contains(status)).collect();
+    let off: Vec<_> = outcome.log.events.iter().filter_map(|event| match event.kind { EventKind::StatusExpired { actor: ActorId(0), status, .. } => Some((event.tick, status)), _ => None }).filter(|(_, status)| [rough, hungry].contains(status)).collect();
     assert_eq!(off, [(lasts, rough)], "the stiffness works itself out; the hunger does not");
     assert_eq!(a2_battle::resolve(&lab.pack, &carried, &mut Doctrine::new(&lab.pack), Recorder::Off).state_digest, outcome.state_digest, "the same fight twice");
     // Control protection soaks what is done to a fighter in a fight. What they brought in is not done to them.

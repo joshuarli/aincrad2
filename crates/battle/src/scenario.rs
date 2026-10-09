@@ -11,7 +11,7 @@ use crate::ids::*;
 use crate::pack::{BattlePack, LoadError, frame, unframe};
 use crate::setup::*;
 
-pub const SCENARIO_FORMAT: u32 = 6;
+pub const SCENARIO_FORMAT: u32 = 7;
 pub const SCENARIO_MAGIC: [u8; 4] = *b"A2BS";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -256,7 +256,7 @@ impl Scenario {
                     next += 1;
                     actors.push((if count > 1 { format!("{}-{}", template.name, copy + 1) } else { template.name.clone() }, id));
                     bonds.push((id,combatant.bonds.clone()));
-                    combatants.push(CombatantSetup {
+                    combatants.push(CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
                         order_scope:crate::setup::OrderScope::Side,orders:Vec::new(),company:combatant.company,
                         id, side: SideId(side_index as u8), species: combatant.species, body: pack.species[combatant.species.index()].body,
                         attributes: combatant.attributes.clone(), build: combatant.build.clone(),

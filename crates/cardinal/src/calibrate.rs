@@ -691,6 +691,14 @@ impl Calibrator<'_> {
             }
             "ability" => self.battle_effects(node,vitality_gauge,stress_gauge,1000)?,
             "status" => {
+                if node.arg(0).and_then(Value::as_string)==Some("stabilized") {
+                    if let Some(duration)=node.ensure_children().iter_mut().find(|child|child.name()=="duration") {
+                        let value=duration.arg_mut(0).ok_or_else(||Error::new("stabilized duration requires an integer"))?;
+                        *value=Value::Integer(i64::from(a2_base::calibration::STABILIZATION_TICKS));
+                    } else {
+                        let mut duration=Node::new("duration");duration.push(Value::Integer(i64::from(a2_base::calibration::STABILIZATION_TICKS)));node.ensure_children().push(duration);
+                    }
+                }
                 children(node,&["duration"],self.conditions.duration,U32,Duration)?;
                 scale_modifiers(node,self.conditions.strength,I32)?;
                 self.battle_effects(node,vitality_gauge,stress_gauge,self.conditions.strength)?;
@@ -1074,7 +1082,12 @@ species "guard" { scale "hp" 2000; }
         calibrated.meta.sources.clear();
         assert_eq!(calibrated, raw);
         let battle = fixture.battle(&neutral);
-        assert!(battle.species.iter().all(|species| species.damage_scale == 1000 && species.modifiers.is_empty()));
+        let authored=source::read_facet(&fixture.directory,Facet::Battle).unwrap();
+        for species in &battle.species {
+            let definition=authored.iter().flat_map(|file|&file.nodes).find(|source|source.category()=="species"&&source.name().ok()==Some(species.name.as_str())).unwrap();
+            assert_eq!(i64::from(species.damage_scale),definition.node.prop("damage-scale").and_then(Value::as_integer).unwrap_or(1000));
+            assert_eq!(species.modifiers.len(),definition.node.children().unwrap_or(&[]).iter().filter(|child|child.name()=="modifier").count());
+        }
     }
 
     #[test]
@@ -1273,7 +1286,7 @@ species "guard" { scale "hp" 2000; }
             let legal=if request.actor==boss {
                 request.view.legal.iter().find(|legal|pack.abilities[legal.ability.index()].intents.contains(&a2_battle::pack::IntentKind::Damage))
             } else {None}.or_else(||request.view.legal.iter().find(|legal|legal.ability==pack.core.wait)).or_else(||request.view.legal.iter().find(|legal|pack.abilities[legal.ability.index()].intents.contains(&a2_battle::pack::IntentKind::Idle))).or_else(||request.view.legal.first()).expect("every choice has a legal intent");
-            let intent=a2_battle::ActionIntent {ability:legal.ability,targets:legal.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target])),aim:None,stance:None};
+            let intent=a2_battle::ActionIntent {instance:legal.instance,generation:legal.generation,ability:legal.ability,targets:legal.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target])),aim:None,stance:None};
             battle.submit(request.actor,intent).unwrap();
         }
         panic!("the boss never delivered the controlled first blow");
@@ -1288,6 +1301,16 @@ species "guard" { scale "hp" 2000; }
         assert_eq!(battle[0].node.children().unwrap()[0].arg(0).and_then(Value::as_integer),Some(2));
         let durations=battle[1].node.children().unwrap().iter().map(|node|node.prop("ticks").unwrap().as_integer().unwrap()).collect::<Vec<_>>();
         assert_eq!(durations,vec![3,4,5]);
+    }
+
+    #[test]
+    fn stabilization_duration_is_packed_from_the_central_safety_window() {
+        for (factor,expected) in [(1000,120),(500,60),(2000,240)] {
+            let mut battle=nodes("status \"stabilized\"\n");let mut profile=CALIBRATION;profile.conditions.duration=factor;
+            Calibrator::new(&profile).battle(&mut battle,&BTreeMap::new()).unwrap();
+            let duration=battle[0].node.children().unwrap().iter().find(|child|child.name()=="duration").unwrap().arg(0).and_then(Value::as_integer);
+            assert_eq!(duration,Some(expected));
+        }
     }
 
     #[test]

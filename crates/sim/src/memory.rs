@@ -91,7 +91,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + ledger.backing()
         + decision_scratch.backing()
         + observer_allocation_bound(world)
-        + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
+        + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.contribution)+vec_backing(&boss.origins)+vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + vec_backing(game) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + crate::life::making::apprenticeship::terms_backing(apprenticeships) + vec_backing(songs) + vec_backing(first_made) + vec_backing(lots) + table(cook_offs, |cook_off| vec_backing(&cook_off.entries)) + crate::life::home::dwellings_backing(dwellings) + garden.backing() + table(taverns,crate::life::Tavern::backing) + patronage.backing()
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events)
         + vec_backing(propagation)
@@ -197,7 +197,7 @@ fn tree_node_bound(entries: usize) -> usize {
 fn player_backing(player: &Player) -> u64 {
     let Player {
         id: _, name: _, gender: _, controller: _, life: _, body: _, activity,
-        episode_damage: _, episode_remedies: _, fighting:crate::state::FightingCarry {injuries,build}, nerve:crate::life::leisure::Nerve {stress:_,leisure,course},
+        episode_damage: _, episode_remedies: _, fighting:crate::state::FightingCarry {life:_,blood:_,stabilized_ticks:_,stabilization_checked:_,next_injury:_,injuries,build,equipment}, nerve:crate::life::leisure::Nerve {stress:_,leisure,course},
         wake_gen: _, group: _, party: _, raid: _, expedition: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, romance, renown, beliefs, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
@@ -217,7 +217,7 @@ fn player_backing(player: &Player) -> u64 {
         + vec_backing(explored_locations) + vec_backing(failures)
         + mind_backing(mind) + last_outcome.as_ref().map_or(0, outcome_backing)
         + cognition_backing(cognition)
-        + vec_backing(injuries) + build_backing(build)
+        + vec_backing(injuries) + build_backing(build) + vec_backing(equipment)
         + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
         + vec_backing(&whimsy.journal) + vec_backing(&whimsy.ways)
         + making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.losses)+vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
@@ -1195,7 +1195,7 @@ mod tests {
     fn kept_fights_include_record_setup_and_nested_backing() {
         use a2_battle::{ActorId,Arena,Build,CombatantSetup,Limits,Placement,Setup,SideId};
         let mut world=world();let before=state_allocation_bound(&world);
-        let combatant=CombatantSetup {order_scope:a2_battle::OrderScope::Side,orders:Vec::with_capacity(3),company:None,id:ActorId(0),side:SideId(0),species:a2_battle::SpeciesId(0),body:a2_battle::BodyPlanId(0),attributes:Vec::with_capacity(6),build:Build::default(),
+        let combatant=CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,order_scope:a2_battle::OrderScope::Side,orders:Vec::with_capacity(3),company:None,id:ActorId(0),side:SideId(0),species:a2_battle::SpeciesId(0),body:a2_battle::BodyPlanId(0),attributes:Vec::with_capacity(6),build:Build::default(),
             equipment:Vec::with_capacity(2),consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,
             doctrine:a2_battle::DoctrineId(0),placement:Placement::default(),leader:false,retreat_below:0,potion_below:0};
         let mut combatants=Vec::with_capacity(4);combatants.push(combatant);

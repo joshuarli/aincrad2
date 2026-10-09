@@ -25,6 +25,17 @@ fn walk<'a>(effects: &'a [Effect], visit: &mut dyn FnMut(&'a Effect)) {
     }
 }
 
+/// Triggered techniques inherit their caller's source, within the same runtime depth bound.
+fn needs_weapon(pack:&BattlePack,effects:&[Effect],depth:u8)->bool {
+    effects.iter().any(|effect|match effect {
+        Effect::Damage(spec)=>matches!(spec.power,Power::Weapon)||needs_weapon(pack,&spec.on_hit,depth)||needs_weapon(pack,&spec.on_contact,depth)||needs_weapon(pack,&spec.on_guard,depth),
+        Effect::If {then,otherwise,..}=>needs_weapon(pack,then,depth)||needs_weapon(pack,otherwise,depth),
+        Effect::Repeat {effects,..}=>needs_weapon(pack,effects,depth),
+        Effect::Trigger {ability} if depth<a2_battle::engine::TRIGGER_DEPTH=>needs_weapon(pack,&pack.abilities[ability.index()].effects,depth+1),
+        _=>false,
+    })
+}
+
 /// Every effect list a status carries.
 fn status_effects(status: &StatusDef) -> impl Iterator<Item = &[Effect]> {
     std::iter::once(status.periodic.as_slice()).chain(status.triggers.iter().map(|(_, effects)| effects.as_slice()))
@@ -35,7 +46,186 @@ fn spontaneous(status: &StatusDef) -> impl Iterator<Item = &[Effect]> {
     std::iter::once(status.periodic.as_slice()).chain(status.triggers.iter().filter(|(kind, _)| matches!(kind, TriggerKind::Applied | TriggerKind::Expired)).map(|(_, effects)| effects.as_slice()))
 }
 
+fn matching_part(part:&PartDef,tags:&[TagId],tissues:&[TagId])->bool {
+    tags.iter().all(|tag|part.tags.contains(tag))&&tissues.iter().all(|tissue|part.tissues.contains(tissue))
+}
+
+fn subtree_supplies(body:&BodyPlanDef,root:usize,capacity:CapacityId)->bool {
+    body.parts.iter().enumerate().any(|(index,part)| {
+        if !part.capacities.iter().any(|(given,amount)|*given==capacity&&*amount>0) {return false;}
+        let mut at=Some(index);
+        while let Some(index)=at {if index==root {return true;}at=body.parts[index].parent.map(PartId::index);}
+        false
+    })
+}
+
+fn gripping_parts(pack:&BattlePack,body:&BodyPlanDef)->usize {
+    pack.core.grip.map_or(0,|grip|body.parts.iter().filter(|part|part.capacities.iter().any(|(capacity,amount)|*capacity==grip&&*amount>0)).count())
+}
+
+fn holding_mount(pack:&BattlePack,body:&BodyPlanDef,slot:Option<EquipSlot>)->bool {
+    pack.core.grip.is_some_and(|grip|body.parts.iter().any(|part|part.capacities.iter().any(|(capacity,amount)|*capacity==grip&&*amount>0)&&part.slots.iter().any(|mount|slot.map_or_else(||matches!(pack.slots[mount.index()].as_str(),"main-hand"|"off-hand"),|slot|*mount==slot))))
+}
+
+fn target_quantity(quantity:&a2_battle::expr::Quantity)->bool {
+    use a2_battle::expr::Quantity;
+    matches!(quantity,Quantity::Const(_)|Quantity::Stat(_)|Quantity::Gauge(_)|Quantity::GaugeShare(_)|Quantity::StatusStacks(_)|Quantity::PartCondition(_)|Quantity::PartIntegrityShare(_)|Quantity::Capacity(_))
+}
+
+fn target_predicate(predicate:&a2_battle::expr::Predicate)->bool {
+    use a2_battle::expr::Predicate;
+    match predicate {
+        Predicate::True|Predicate::HasTag(_)|Predicate::Exposed(_)=>true,
+        Predicate::Cmp(left,_,right)=>target_quantity(left)&&target_quantity(right),
+        Predicate::Not(predicate)=>target_predicate(predicate),
+        Predicate::And(predicates)|Predicate::Or(predicates)=>predicates.iter().all(target_predicate),
+        _=>false,
+    }
+}
+
+/// Contact restrictions accumulate through nested follow-ups. A wound must have at
+/// least one possible material-bearing contact; current injuries remain runtime facts.
+fn effect_semantics(pack:&BattlePack,effects:&[Effect],tags:&[TagId],tissues:&[TagId],contact:bool)->std::result::Result<(),String> {
+    for effect in effects {
+        match effect {
+            Effect::Stabilize if !pack.core.stabilized.is_some_and(|status|pack.statuses[status.index()].duration>0)=>return Err("stabilize requires a core stabilized status with a positive safety duration".into()),
+            Effect::Damage(spec)=>{
+                let mut local_tags=tags.to_vec();local_tags.extend(&spec.local_tags);
+                let mut local_tissues=tissues.to_vec();local_tissues.extend(&spec.local_tissues);
+                if (!spec.local_tags.is_empty()||!spec.local_tissues.is_empty())&&!pack.bodies.iter().any(|body|body.parts.iter().any(|part|matching_part(part,&local_tags,&local_tissues))) {return Err("damage local-tags/local-tissues admit no anatomical contact".into());}
+                effect_semantics(pack,&spec.on_hit,&local_tags,&local_tissues,true)?;
+                effect_semantics(pack,&spec.on_contact,&local_tags,&local_tissues,true)?;
+                effect_semantics(pack,&spec.on_guard,tags,tissues,false)?;
+            }
+            Effect::Wound {wound,part}=>{
+                let wound=&pack.wounds[wound.index()];
+                if !pack.bodies.iter().any(|body|body.parts.iter().any(|candidate|candidate.tags.contains(part)&&matching_part(candidate,tags,tissues)&&matching_part(candidate,&wound.part_tags,&wound.tissues))) {return Err(format!("wound {} cannot affect any part admitted by its contact constraints",wound.name));}
+            }
+            Effect::ApplyStatus {scope:StatusScope::Contact,who,status,..}=>{
+                if !contact||*who!=Who::Target {return Err("apply-status scope=contact needs a target body-contact follow-up".into());}
+                for (capacity,_) in &pack.statuses[status.index()].impairs {
+                    if !pack.bodies.iter().any(|body|body.parts.iter().enumerate().any(|(index,part)|matching_part(part,tags,tissues)&&subtree_supplies(body,index,*capacity))) {return Err(format!("contact status {} impairs {} but admitted contact subtree has no such capacity",pack.statuses[status.index()].name,pack.capacities[capacity.index()]));}
+                }
+            }
+            Effect::If {then,otherwise,..}=>{effect_semantics(pack,then,tags,tissues,contact)?;effect_semantics(pack,otherwise,tags,tissues,contact)?;}
+            Effect::Repeat {effects,..}=>effect_semantics(pack,effects,tags,tissues,contact)?,
+            _=>{}
+        }
+    }
+    Ok(())
+}
+
+fn semantic_checks(pack:&BattlePack,nodes:&[SourceNode])->Result<()> {
+    let blood=pack.tag("blood");let eye=pack.tag("eye");let brain=pack.tag("brain");
+    let vision=pack.capacities.iter().position(|capacity|capacity=="vision").map(|index|CapacityId(index as u8));
+    if let Some(stabilized)=pack.core.stabilized {
+        if pack.statuses[stabilized.index()].duration==0 {return Err(node(nodes,"status",stabilized.index()).error("stabilized duration must be a positive safety window"));}
+    }
+    for (index,wound) in pack.wounds.iter().enumerate() {
+        let source=node(nodes,"wound",index);
+        if wound.bleed>0&&!blood.is_some_and(|blood|wound.tissues.contains(&blood)) {return Err(source.error("bleed requires blood tissue; role tags do not establish circulating physiology"));}
+        if wound.destroys&&vision.is_some_and(|vision|wound.impairs.contains(&vision))&&!eye.is_some_and(|eye|wound.part_tags.contains(&eye)) {return Err(source.error("vision destruction requires an eye part; a head is not an individual eye inventory"));}
+        let eligible:Vec<_>=pack.bodies.iter().flat_map(|body|body.parts.iter().enumerate().map(move |(index,part)|(body,index,part))).filter(|(_,_,part)|matching_part(part,&wound.part_tags,&wound.tissues)).collect();
+        if eligible.is_empty() {return Err(source.error("wound tissues and part-tags match no anatomical part"));}
+        for capacity in &wound.impairs {
+            if !eligible.iter().any(|(body,index,_)|subtree_supplies(body,*index,*capacity)) {return Err(source.error(format!("impairs {} but no tissue-compatible eligible part subtree supplies that capacity",pack.capacities[capacity.index()])));}
+        }
+        if wound.cripples&&!wound.tissues.iter().any(|tissue|matches!(pack.tags[tissue.index()].as_str(),"bone"|"rigid"|"stone"|"metal"|"wood"|"chitin")) {return Err(source.error("cripples requires an explicit rigid tissue such as bone, stone, metal, wood or chitin"));}
+    }
+    for (index,body) in pack.bodies.iter().enumerate() {
+        let source=node(nodes,"body-plan",index);
+        let controllers:Vec<_>=body.parts.iter().filter(|part|brain.is_some_and(|brain|part.tissues.contains(&brain))).collect();
+        if controllers.len()==1&&controllers[0].source!=Some(0) {return Err(source.error(format!("brain part {} requires source=0 so the main body clock depends on its physical controller",controllers[0].name)));}
+        for part in &body.parts {
+            if part.capacities.iter().any(|(_,amount)|*amount<0) {return Err(source.error(format!("part {} capacity contribution must not be negative",part.name)));}
+            if eye.is_some_and(|eye|part.tags.contains(&eye))&&!vision.is_some_and(|vision|part.capacities.iter().any(|(capacity,amount)|*capacity==vision&&*amount>0)) {return Err(source.error(format!("part {} eye inventory needs a positive vision contribution; tissue may explicitly describe an inorganic sensor",part.name)));}
+        }
+        if body.stump_bleed>0&&body.parts.iter().filter(|part|part.severable).any(|part|!blood.is_some_and(|blood|part.tissues.contains(&blood))) {return Err(source.error("stump-bleed requires blood tissue on every severable part"));}
+    }
+    for (index,ability) in pack.abilities.iter().enumerate() {
+        let source=node(nodes,"ability",index);
+        let tags:Vec<_>=ability.restricted.into_iter().collect();
+        effect_semantics(pack,&ability.effects,&tags,&[],false).map_err(|message|source.error(message))?;
+        if ability.hands>0&&pack.core.grip.is_none() {return Err(source.error("hands requirement needs a core grip capacity"));}
+        if ability.startup.checked_add(ability.active).and_then(|ticks|ticks.checked_add(ability.recovery)).is_none() {return Err(source.error("action phases exceed the supported tick range"));}
+        if ability.restricted.is_some_and(|tag|!pack.bodies.iter().any(|body|body.parts.iter().any(|part|part.tags.contains(&tag)))) {return Err(source.error("restricted anatomy matches no body part"));}
+        match ability.delivery {
+            Delivery::Contact=>{},
+            Delivery::Projectile {travel_ticks}=>{
+                if travel_ticks==0 {return Err(source.error("projectile travel-ticks must be positive"));}
+                if ability.startup.checked_add(travel_ticks).is_none() {return Err(source.error("projectile travel-ticks and startup exceed the supported tick range"));}
+                if ability.reaction.is_some() {return Err(source.error("projectile delivery does not support reactions"));}
+                let mut unsupported=None;
+                walk(&ability.effects,&mut |effect| {
+                    let supported=match effect {
+                        Effect::Damage(_)|Effect::ApplyStatus {who:Who::Target,..}|Effect::Wound {..}|Effect::Sever {..}|Effect::Repeat {..}=>true,
+                        Effect::Gauge {amount:a2_battle::expr::Quantity::Const(_),who:Who::Target,..}=>true,
+                        Effect::If {when,..}=>target_predicate(when),
+                        _=>false,
+                    };
+                    if !supported {unsupported=Some(effect);}
+                });
+                if let Some(effect)=unsupported {return Err(source.error(format!("projectile delivery cannot freeze source-mutating effect {effect:?}")));}
+            }
+            Delivery::Sustained {interval_ticks}=>{
+                if interval_ticks==0||ability.active==0 {return Err(source.error("sustained delivery needs positive interval-ticks and active duration"));}
+                if ability.reaction.is_some() {return Err(source.error("sustained delivery does not support reactions"));}
+                let mut unsupported=None;let mut callback_status=None;
+                walk(&ability.effects,&mut |effect| {
+                    if let Effect::ApplyStatus {status,..}=effect {
+                        let status=&pack.statuses[status.index()];
+                        if !status.periodic.is_empty()||status.triggers.iter().any(|(_,effects)|!effects.is_empty()) {callback_status=Some(status.name.as_str());}
+                    }
+                    if !matches!(effect,Effect::Damage(_)|Effect::Gauge {..}|Effect::ApplyStatus {..}|Effect::If {..}|Effect::Repeat {..}) {unsupported=Some(effect);}
+                });
+                if let Some(status)=callback_status {return Err(source.error(format!("sustained apply-status {status} cannot own periodic or trigger effects; callbacks can create persistent mutations")));}
+                if let Some(effect)=unsupported {return Err(source.error(format!("sustained delivery cannot own unsupported persistent effect {effect:?}")));}
+            }
+        }
+    }
+    for (index,status) in pack.statuses.iter().enumerate() {for effects in status_effects(status) {
+        // Status callbacks start in their recipient's context without an equipment source.
+        if needs_weapon(pack,effects,1) {return Err(node(nodes,"status",index).error(format!("status {} callback uses weapon power without a physical equipment source; declare explicit power",status.name)));}
+        effect_semantics(pack,effects,&[],&[],false).map_err(|message|node(nodes,"status",index).error(message))?;
+    }}
+    for (index,reaction) in pack.reactions.iter().enumerate() {effect_semantics(pack,&reaction.effects,&[],&[],false).map_err(|message|node(nodes,"reaction",index).error(message))?;}
+    for (index,species) in pack.species.iter().enumerate() {
+        let source=node(nodes,"species",index);let body=&pack.bodies[species.body.index()];let hands=gripping_parts(pack,body);
+        for (given,&gear) in species.equipment.iter().enumerate() {
+            if species.equipment[..given].contains(&gear) {return Err(source.error(format!("natural {} is granted twice; matching body mounts already create its finite source instances",pack.equipment[gear.index()].name)));}
+        }
+        for &ability in &species.abilities {
+            let ability=&pack.abilities[ability.index()];
+            if needs_weapon(pack,&ability.effects,0) {return Err(source.error(format!("ability {} uses weapon power but its species grant has no physical equipment source; grant it through the weapon or declare explicit power",ability.name)));}
+            if ability.hands>0&&(hands<usize::from(ability.hands)||!holding_mount(pack,body,None)) {return Err(source.error(format!("ability {} hands requirement needs a gripping holding mount and {} functional grips",ability.name,ability.hands)));}
+        }
+        for &gear in &species.loadout {
+            let def=&pack.equipment[gear.index()];let EquipKind::Weapon(weapon)=&def.kind else {continue;};
+            if def.natural {return Err(source.error(format!("carried loadout {} is natural equipment; author it as a natural grant",def.name)));}
+            let stowed=pack.slots[def.slot.index()]=="belt";
+            if !holding_mount(pack,body,if stowed {None}else{Some(def.slot)}) {return Err(source.error(format!("carried weapon {} needs a gripping holding mount; stowing does not provide a grip",def.name)));}
+            if hands<usize::from(weapon.hands.max(1)) {return Err(source.error(format!("carried weapon {} needs {} functional grips but body {} supplies {hands}",def.name,weapon.hands.max(1),body.name)));}
+        }
+        for &gear in &species.equipment {
+            let def=&pack.equipment[gear.index()];
+            let mounts:Vec<_>=body.parts.iter().filter(|part|part.slots.contains(&def.slot)).collect();
+            let mut abilities=def.abilities.clone();
+            let weapon_hands=if let EquipKind::Weapon(weapon)=&def.kind {abilities.extend(&pack.families[weapon.family.index()].abilities);weapon.hands}else{0};
+            for mount in mounts {
+                let mounted_grip=pack.core.grip.is_some_and(|grip|mount.capacities.iter().any(|(capacity,amount)|*capacity==grip&&*amount>0));
+                if weapon_hands>0&&(!mounted_grip||hands<usize::from(weapon_hands)) {return Err(source.error(format!("natural weapon {} hands requirement has no viable grip at mounted source {}",def.name,mount.name)));}
+                for &ability in &abilities {
+                    let ability=&pack.abilities[ability.index()];
+                    if ability.hands>0&&(!mounted_grip||hands<usize::from(ability.hands)) {return Err(source.error(format!("natural ability {} hands requirement has no viable grip at mounted source {}",ability.name,mount.name)));}
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 pub(crate) fn check(pack: &BattlePack, nodes: &[SourceNode]) -> Result<()> {
+    semantic_checks(pack,nodes)?;
     for (index,wound) in pack.wounds.iter().enumerate() {if wound.treat_tags.len()>64||wound.treat_tags.iter().enumerate().any(|(i,tag)|wound.treat_tags[..i].contains(tag)) {return Err(node(nodes,"wound",index).error("wound treatment dimensions must be unique and bounded to 64"));}}
     let ability_node = |index: usize| node(nodes, "ability", index);
     let status_node = |index: usize| node(nodes, "status", index);
@@ -255,4 +445,229 @@ pub fn budget_report(pack: &BattlePack) -> Vec<String> {
     let median = sorted.get(sorted.len() / 2).copied().unwrap_or(0).max(1);
     rows.sort_by_key(|(name, rate)| (std::cmp::Reverse(*rate), name.clone()));
     rows.into_iter().map(|(name, rate)| format!("{name}: {}.{:03} damage per tick{}", rate / 1000, rate % 1000, if rate > median * 2 { "  <-- more than twice the median" } else { "" })).collect()
+}
+
+#[cfg(test)]
+mod semantic_tests {
+    use std::path::PathBuf;
+    use crate::battle::{compile_battle_unlocked, export_facet};
+
+    struct Fixture { dir: PathBuf }
+    impl Fixture {
+        fn new(name: &str) -> Self {
+            let root=PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap().to_path_buf();
+            let dir=std::env::temp_dir().join(format!("a2-semantic-{name}-{}",std::process::id()));
+            if dir.exists() {std::fs::remove_dir_all(&dir).unwrap();}
+            std::fs::create_dir_all(&dir).unwrap();
+            export_facet(&root.join("content"),"battle",&dir).unwrap();
+            Self {dir}
+        }
+        fn append(&self, text:&str) {std::fs::write(self.dir.join("zz-semantic.kdl"),text).unwrap();}
+        fn replace(&self, path:&str, from:&str, to:&str) {
+            let path=self.dir.join(path);let source=std::fs::read_to_string(&path).unwrap();
+            assert!(source.contains(from),"fixture edit must match its source");
+            std::fs::write(path,source.replacen(from,to,1)).unwrap();
+        }
+        fn error(&self)->String {match compile_battle_unlocked(&self.dir) {Ok(_)=>panic!("invalid semantic fixture compiled successfully"),Err(error)=>error.to_string()}}
+    }
+    impl Drop for Fixture {fn drop(&mut self) {std::fs::remove_dir_all(&self.dir).unwrap();}}
+
+    #[test]
+    fn semantic_stabilize_requires_a_bounded_core_status() {
+        let fixture=Fixture::new("bounded-stabilization");
+        fixture.replace("rules/battle/rules.kdl","stabilized \"stabilized\"","");
+        assert!(fixture.error().contains("stabilize requires a core stabilized status with a positive safety duration"));
+    }
+
+    #[test]
+    fn semantic_bleeding_requires_blood_tissue() {
+        let fixture=Fixture::new("bleed");
+        fixture.append("wound \"dry-bleed\" {\n tissues \"stone\"\n depth 1 1000\n bleed 1\n}\n");
+        let error=fixture.error();assert!(error.contains("bleed requires blood tissue"),"{error}");assert!(error.contains("zz-semantic.kdl:"),"{error}");
+    }
+
+    #[test]
+    fn semantic_wound_requires_compatible_anatomy() {
+        let fixture=Fixture::new("wound");
+        fixture.append("wound \"impossible-fracture\" {\n tissues \"bone\"\n part-tags \"vine\"\n depth 1 1000\n cripples\n}\n");
+        let error=fixture.error();assert!(error.contains("tissues and part-tags match no anatomical part"),"{error}");
+    }
+
+    #[test]
+    fn semantic_fracture_without_rigid_tissue_rejects() {
+        let fixture=Fixture::new("flesh-fracture");
+        fixture.append("wound \"flesh-fracture\" {\n tissues \"flesh\"\n part-tags \"limb\"\n depth 1 1000\n cripples\n}\n");
+        assert!(fixture.error().contains("cripples requires an explicit rigid tissue"));
+    }
+
+    #[test]
+    fn semantic_direct_wound_respects_contact_constraints() {
+        let fixture=Fixture::new("contact");
+        fixture.append("ability \"fracture-vine\" {\n intent \"damage\"\n restricted \"vine\"\n selector \"enemy\"\n effect \"damage\" channel=\"blunt\" local-tissues=\"wood\" {\n on-contact {\n effect \"wound\" wound=\"fracture\" part=\"limb\"\n }\n }\n}\nfamily \"fracture-vine\" {\n ability \"fracture-vine\"\n}\n");
+        let error=fixture.error();assert!(error.contains("wound fracture cannot affect any part admitted by its contact constraints"),"{error}");
+    }
+
+    #[test]
+    fn semantic_eye_destruction_requires_an_eye_inventory() {
+        let fixture=Fixture::new("eyes");
+        fixture.append("wound \"head-eye\" {\n tissues \"brain\"\n part-tags \"head\"\n depth 1 1000\n impairs \"vision\"\n destroys\n}\n");
+        let error=fixture.error();assert!(error.contains("vision destruction requires an eye part"),"{error}");
+    }
+
+    #[test]
+    fn semantic_carried_weapon_requires_gripping_mount() {
+        let fixture=Fixture::new("grip");
+        fixture.append("species \"ungripping\" body=\"ooze\" doctrine=\"adventurer\" {\n carries \"longsword\"\n}\n");
+        let error=fixture.error();assert!(error.contains("gripping holding mount"),"{error}");
+    }
+
+    #[test]
+    fn semantic_two_hand_natural_technique_requires_a_gripping_source() {
+        let fixture=Fixture::new("natural-hands");
+        fixture.append("ability \"jaw-hilt\" {\n intent \"damage\"\n hands 2\n}\nfamily \"jaw-hilt\" {\n ability \"jaw-hilt\"\n}\nequipment \"jaw-hilt\" slot=\"jaws\" natural=#true {\n weapon family=\"jaw-hilt\" power=1 channel=\"blunt\" hands=0\n}\nspecies \"jaw-hilt\" body=\"quadruped\" doctrine=\"adventurer\" {\n natural \"jaw-hilt\"\n}\n");
+        let error=fixture.error();assert!(error.contains("hands requirement")&&error.contains("grip"),"{error}");
+    }
+
+    #[test]
+    fn semantic_natural_hand_weapon_requires_its_exact_mounted_grip() {
+        let fixture=Fixture::new("natural-weapon-grip");
+        fixture.append("equipment \"false-fist\" slot=\"jaws\" natural=#true {\n weapon family=\"bite\" power=1 channel=\"blunt\" hands=1\n}\nspecies \"false-fist\" body=\"humanoid\" doctrine=\"adventurer\" {\n natural \"false-fist\"\n}\n");
+        let error=fixture.error();assert!(error.contains("natural weapon false-fist hands requirement has no viable grip at mounted source head"),"{error}");
+    }
+
+    #[test]
+    fn semantic_source_contract_rejects_unbound_weapon_power_grant() {
+        let fixture=Fixture::new("unbound-weapon-power");
+        fixture.append("ability \"body-strike\" {\n intent \"damage\"\n selector \"enemy\"\n effect \"damage\" scale=1000\n}\nspecies \"body-strike\" body=\"humanoid\" doctrine=\"swing\" {\n natural \"fists\"\n ability \"body-strike\"\n}\n");
+        assert!(fixture.error().contains("ability body-strike uses weapon power but its species grant has no physical equipment source"));
+        let explicit=Fixture::new("fixed-body-power");
+        explicit.append("ability \"body-strike\" {\n intent \"damage\"\n selector \"enemy\"\n effect \"damage\" power=4 channel=\"blunt\"\n}\nspecies \"body-strike\" body=\"humanoid\" doctrine=\"swing\" {\n ability \"body-strike\"\n}\n");
+        compile_battle_unlocked(&explicit.dir).unwrap();
+    }
+
+    #[test]
+    fn semantic_source_contract_rejects_transitive_unbound_weapon_power() {
+        let fixture=Fixture::new("transitive-unbound-weapon");
+        fixture.append("ability \"body-trigger\" {\n intent \"damage\"\n selector \"enemy\"\n effect \"trigger\" ability=\"punch\"\n}\nspecies \"body-trigger\" body=\"humanoid\" doctrine=\"swing\" {\n natural \"fists\"\n ability \"body-trigger\"\n}\n");
+        assert!(fixture.error().contains("ability body-trigger uses weapon power but its species grant has no physical equipment source"));
+    }
+
+    #[test]
+    fn semantic_status_callbacks_require_explicit_power_without_a_weapon_source() {
+        for (name,callback) in [("periodic-weapon","every 1 { effect \"damage\" scale=1000 }"),("applied-trigger","on \"applied\" { effect \"trigger\" ability=\"punch\" }")] {
+            let fixture=Fixture::new(name);
+            fixture.append(&format!("status \"unsourced-status\" {{\n duration 10\n {callback}\n}}\nability \"status-seed\" {{\n intent \"support\"\n effect \"apply-status\" \"unsourced-status\" who=\"actor\"\n}}\nspecies \"status-seed\" body=\"humanoid\" doctrine=\"swing\" {{\n ability \"status-seed\"\n}}\n"));
+            assert!(fixture.error().contains("status unsourced-status callback uses weapon power without a physical equipment source; declare explicit power"));
+        }
+    }
+
+    #[test]
+    fn semantic_single_brain_requires_its_main_clock_controller() {
+        let fixture=Fixture::new("unanchored-brain");
+        fixture.replace("rules/battle/body-plans.kdl","part \"head\" source=0 parent=\"body\"","part \"head\" parent=\"body\"");
+        assert!(fixture.error().contains("brain part head requires source=0 so the main body clock depends on its physical controller"));
+    }
+
+    #[test]
+    fn semantic_source_contract_rejects_duplicate_natural_mounts() {
+        let fixture=Fixture::new("duplicate-natural-source");
+        fixture.append("species \"four-phantom-fists\" body=\"humanoid\" doctrine=\"swing\" {\n natural \"fists\"\n natural \"fists\"\n}\n");
+        assert!(fixture.error().contains("natural fists is granted twice; matching body mounts already create its finite source instances"));
+    }
+
+    #[test]
+    fn semantic_natural_grant_requires_an_actual_mount() {
+        let fixture=Fixture::new("natural-mount");
+        fixture.append("equipment \"unmounted\" slot=\"main-hand\" natural=#true {\n weapon family=\"sword\" power=1 channel=\"blunt\" hands=0\n}\nspecies \"unmounted\" body=\"quadruped\" doctrine=\"adventurer\" {\n natural \"unmounted\"\n}\n");
+        let error=fixture.error();assert!(error.contains("has no part with the slot"),"{error}");
+    }
+
+    #[test]
+    fn semantic_invalid_phase_draw_rejects() {
+        let fixture=Fixture::new("phase-draw");
+        fixture.replace("floors/1/boss.kdl","draw=\"lord-nodachi\"","draw=\"longsword\"");
+        assert!(fixture.error().contains("phase must draw a carried weapon"));
+    }
+
+    #[test]
+    fn semantic_stowed_weapon_and_authored_calcified_plant_are_valid() {
+        let fixture=Fixture::new("exceptions");
+        fixture.append("body-plan \"calcified-plant\" {\n part \"vine\" weight=100 integrity=100 tags=\"limb vine\" tissues=\"wood bone\" {\n capacity \"mobility\" 1000\n }\n}\n");
+        let (pack,_)=compile_battle_unlocked(&fixture.dir).unwrap();
+        let plant=pack.bodies.iter().find(|body|body.name=="calcified-plant").unwrap();
+        let fracture=pack.wounds.iter().find(|wound|wound.name=="fracture").unwrap();
+        assert!(fracture.tissues.iter().all(|tissue|plant.parts[0].tissues.contains(tissue)));
+        let lord=pack.species.iter().find(|species|species.name=="illfang").unwrap();
+        assert!(lord.loadout.iter().any(|gear|pack.slots[pack.equipment[gear.index()].slot.index()]=="belt"));
+    }
+
+    fn delivery_fixture(name:&str,fields:&str,effects:&str)->Fixture {
+        let fixture=Fixture::new(name);
+        fixture.append(&format!("ability \"semantic-delivery\" {{\n intent \"damage\"\n selector \"enemy\"\n {fields}\n {effects}\n}}\nfamily \"semantic-delivery\" {{\n ability \"semantic-delivery\"\n}}\n"));fixture
+    }
+    #[test]
+    fn semantic_projectile_zero_travel_rejects() {
+        let fixture=delivery_fixture("zero-travel","delivery \"projectile\" travel-ticks=0","effect \"damage\" power=10 channel=\"blunt\"");
+        assert!(fixture.error().contains("projectile travel-ticks must be positive"));
+    }
+    #[test]
+    fn semantic_projectile_travel_and_startup_must_fit_the_tick_range() {
+        let fixture=delivery_fixture("travel-overflow","phases startup=1\n delivery \"projectile\" travel-ticks=4294967295","effect \"damage\" power=10 channel=\"blunt\"");
+        assert!(fixture.error().contains("projectile travel-ticks and startup exceed the supported tick range"));
+        let boundary=delivery_fixture("travel-boundary","phases startup=1\n delivery \"projectile\" travel-ticks=4294967294","effect \"damage\" power=10 channel=\"blunt\"");
+        compile_battle_unlocked(&boundary.dir).unwrap();
+    }
+    #[test]
+    fn semantic_projectile_source_mutation_rejects() {
+        let fixture=delivery_fixture("shot-draw","delivery \"projectile\" travel-ticks=3","effect \"draw\" equipment=\"longsword\"");
+        assert!(fixture.error().contains("projectile delivery cannot freeze source-mutating effect"));
+    }
+    #[test]
+    fn semantic_projectile_dynamic_gauge_and_source_condition_reject() {
+        for (name,effect) in [("shot-gauge","effect \"restore\" gauge=\"vitality\" quantity=\"stat(power)\""),("shot-condition","effect \"if\" when=\"cmp(of-actor(stat(power)), gt, const(1))\" {\n then {\n effect \"damage\" power=10 channel=\"blunt\"\n }\n}")] {
+            let fixture=delivery_fixture(name,"delivery \"projectile\" travel-ticks=3",effect);
+            assert!(fixture.error().contains("projectile delivery cannot freeze source-mutating effect"));
+        }
+    }
+    #[test]
+    fn semantic_sustained_duration_interval_and_owned_effects_reject() {
+        for (name,fields,effect,message) in [
+            ("sustain-zero","delivery \"sustained\" interval-ticks=0\n phases active=10","effect \"damage\" power=10 channel=\"blunt\"","positive interval-ticks and active"),
+            ("sustain-instant","delivery \"sustained\" interval-ticks=3","effect \"damage\" power=10 channel=\"blunt\"","positive interval-ticks and active"),
+            ("sustain-zone","delivery \"sustained\" interval-ticks=3\n phases active=10","effect \"zone\" state=\"oil\"","cannot own unsupported persistent effect"),
+        ] {let fixture=delivery_fixture(name,fields,effect);assert!(fixture.error().contains(message));}
+    }
+    #[test]
+    fn semantic_sustained_owned_status_rejects_persistent_callbacks() {
+        for callback in ["every 2 {\n effect \"heal\" amount=1\n}","on \"expired\" {\n effect \"heal\" amount=1\n}","on \"applied\" {\n effect \"heal\" amount=1\n}"] {
+            let fixture=Fixture::new(if callback.starts_with("every") {"owned-periodic"}else{"owned-expiry"});
+            fixture.append(&format!("status \"callback-state\" {{\n duration 10\n {callback}\n}}\nability \"semantic-delivery\" {{\n intent \"damage\"\n selector \"enemy\"\n delivery \"sustained\" interval-ticks=2\n phases active=10\n effect \"apply-status\" \"callback-state\"\n}}\nfamily \"semantic-delivery\" {{\n ability \"semantic-delivery\"\n}}\n"));
+            assert!(fixture.error().contains("sustained apply-status callback-state cannot own periodic or trigger effects"));
+        }
+    }
+
+    #[test]
+    fn semantic_unsupported_source_replacement_rejects_explicitly() {
+        for kind in ["regrow","replace-source","regenerate-source"] {
+            let fixture=delivery_fixture(kind,"",&format!("effect \"{kind}\""));assert!(fixture.error().contains("source regrowth and replacement are unsupported"));
+        }
+    }
+    #[test]
+    fn semantic_contact_scope_requires_actual_target_contact() {
+        let fixture=delivery_fixture("contact-outside","","effect \"apply-status\" \"stunned\" scope=\"contact\"");assert!(fixture.error().contains("target body-contact follow-up"));
+    }
+    #[test]
+    fn semantic_contact_scope_impairment_reaches_descendant_sensors() {
+        let fixture=Fixture::new("contact-descendants");
+        fixture.append("status \"sensor-fog\" {\n duration 10\n impairs \"vision\" share=500\n}\nability \"sensor-fog\" {\n intent \"damage\"\n selector \"enemy\"\n effect \"damage\" local-tags=\"head\" local-tissues=\"brain\" {\n on-contact {\n effect \"apply-status\" \"sensor-fog\" scope=\"contact\"\n }\n }\n}\nfamily \"sensor-fog\" {\n ability \"sensor-fog\"\n}\n");
+        compile_battle_unlocked(&fixture.dir).unwrap();
+    }
+
+    #[test]
+    fn semantic_supported_delivery_and_local_impairment_compile() {
+        for (name,fields,effects) in [
+            ("supported-shot","delivery \"projectile\" travel-ticks=3","effect \"damage\" power=10 channel=\"blunt\""),
+            ("supported-channel","delivery \"sustained\" interval-ticks=3\n phases active=10","effect \"damage\" power=10 channel=\"blunt\" {\n on-contact {\n effect \"apply-status\" \"stunned\" ticks=3 scope=\"contact\"\n }\n}"),
+        ] {let fixture=delivery_fixture(name,fields,effects);compile_battle_unlocked(&fixture.dir).unwrap();}
+    }
 }

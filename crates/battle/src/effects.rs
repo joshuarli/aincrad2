@@ -7,13 +7,13 @@ use crate::ids::*;
 use crate::num::{RngTag, pm, stream};
 use crate::pack::*;
 use crate::record::{Condition, Degree, EventKind};
-use crate::perception::ObservedIntent;
+use crate::perception::{ObservedIntent,TrackedIntent};
 use crate::setup::{KnowledgeFact, LifeState, Order, Provenance, SocialEvent, SocialKind, Subject};
 use crate::stats::TruthLens;
 
 impl Battle<'_> {
     pub(crate) fn apply_effects(&mut self, effects: &[Effect], ctx: Ctx, target: usize) {
-        for (hit,effect) in effects.iter().enumerate() { self.apply_effect(effect, Ctx {counter:a2_base::rng::stream_key(ctx.counter,0x686974,hit as u64,0),..ctx}, target); }
+        for (hit,effect) in effects.iter().enumerate() {if self.st.over {return;}self.apply_effect(effect, Ctx {counter:a2_base::rng::stream_key(ctx.counter,0x686974,hit as u64,0),..ctx}, target);}
     }
 
     pub(crate) fn apply_effect(&mut self, effect: &Effect, ctx: Ctx, target: usize) {
@@ -53,6 +53,11 @@ impl Battle<'_> {
                 let value = if value > 0 { pm(value, ctx.quality) } else { value };
                 // Restoring vitality never raises the fallen: that takes stabilization.
                 if *gauge == pack.core.vitality && value > 0 && self.st.actors[subject].life != LifeState::Active { return; }
+                if value<0&&(*gauge==pack.core.vitality||Some(*gauge)==pack.core.blood) {
+                    let owned=ctx.ability.is_some()||ctx.owner.is_some()||ctx.actor!=subject;
+                    self.st.actors[subject].last_attacker=owned.then_some(ctx.actor).filter(|actor|*actor!=subject).map(|actor|actor as u16);
+                    self.st.actors[subject].last_origin=owned.then_some(ctx.actor).and_then(|actor|self.st.actors[actor].damage_origin);
+                }
                 let gained = self.change_gauge(subject, *gauge, value, ctx.cause, true);
                 if *gauge == pack.core.vitality && gained > 0 { self.mended(ctx.actor, subject, gained); }
                 if Some(*gauge)==pack.core.morale {
@@ -94,9 +99,10 @@ impl Battle<'_> {
                 }
                 if tended && subject != ctx.actor { self.st.actors[ctx.actor].tended += 1; }
             }
-            Effect::ApplyStatus { status, ticks, stacks, who } => {
+            Effect::ApplyStatus { status, ticks, stacks, who,scope } => {
                 let subject = pick(who);
-                self.apply_status(subject, crate::statuses::Applying { status: *status, ticks: pm(*ticks as i32, ctx.quality).max(0) as u32, stacks: (*stacks).max(1), by: Some(ctx.actor), held: false, carried: false }, ctx.cause);
+                let scope=match scope {StatusScope::Body=>crate::state::ControlScope::Body,StatusScope::Contact=>{let Some(part)=ctx.contact else {return;};if subject!=target {return;}crate::state::ControlScope::Part(part)}};
+                self.apply_status(subject, crate::statuses::Applying { owner:ctx.owner,scope,status: *status, ticks: pm(*ticks as i32, ctx.quality).max(0) as u32, stacks: (*stacks).max(1), by: Some(ctx.actor), held: false, carried: false }, ctx.cause);
             }
             Effect::RemoveStatus { tag, who } => {
                 let subject = pick(who);
@@ -110,7 +116,8 @@ impl Battle<'_> {
                 let Some(part) = ctx.contact.or(ctx.part).map(|contact|contact.index()).filter(|&index|body.parts[index].tags.contains(part)).or_else(||if ctx.contact.or(ctx.part).is_none() {(0..body.parts.len()).find(|&index|body.parts[index].tags.contains(part)&&self.st.actors[target].parts[index].condition!=Condition::Gone)} else {None}) else {return;};
                 let def = &pack.wounds[wound.index()];
                 if self.st.actors[target].parts[part].condition==Condition::Gone || self.st.actors[target].parts[part].prosthetic.is_some() || !def.tissues.iter().all(|tag|body.parts[part].tissues.contains(tag))||!def.part_tags.iter().all(|tag|body.parts[part].tags.contains(tag)) {return;}
-                self.st.actors[target].wounds.push(crate::state::WoundState {cause:Some(ctx.cause),care:0,by:Some(ctx.actor as u16), part: PartId(part as u8), wound: *wound, severity: def.severity, treated: false, bled: 0 });
+                let injury=self.allocate_injury(target);let origin=self.st.actors[ctx.actor].damage_origin;
+                self.st.actors[target].wounds.push(crate::state::WoundState {id:injury,origin,origin_event:Some(ctx.cause),cause:Some(ctx.cause),care:0,by:Some(ctx.actor as u16), part: PartId(part as u8), wound: *wound, severity: def.severity, treated: false, bled: 0 });
                 self.st.actors[target].dirty = true;
                 let id = self.st.actors[target].id;
                 let event = self.emit(EventKind::WoundCreated { target: id, part: PartId(part as u8), kind: *wound, severity: def.severity }, Some(ctx.cause));
@@ -157,8 +164,9 @@ impl Battle<'_> {
                 let (side, placement) = { let me = &self.st.actors[ctx.actor]; (self.st.sides[usize::from(me.side)].id, crate::setup::Placement { band: me.band, slot: me.slot, zone: None }) };
                 let by = self.st.actors[ctx.actor].id;
                 for _ in 0..*count {
-                    let id = ActorId(self.st.actors.last().map_or(0, |last| last.id.0) + 1);
-                    let setup = crate::setup::CombatantSetup {
+                    let Some(next)=self.st.actors.last().map_or(Some(0),|last|last.id.0.checked_add(1)) else {self.finish_battle(true);return;};
+                    let id = ActorId(next);
+                    let setup = crate::setup::CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
                         id, side, species: *species, body: def.body, attributes: Vec::new(), build: Default::default(), equipment: Vec::new(), consumables: Vec::new(), qualities: Vec::new(),
                         injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:crate::setup::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: def.doctrine, placement, leader: false, retreat_below: 0, potion_below: 0,
                     };
@@ -191,10 +199,12 @@ impl Battle<'_> {
             Effect::Leave(how) => self.leave(ctx, *how),
             Effect::Stabilize => {
                 if self.st.actors[target].life != LifeState::Downed || self.st.actors[target].stable { return; }
+                let status=pack.core.stabilized.expect("stabilization requires its authored status");
+                assert!(pack.statuses[status.index()].duration>0,"stabilization requires a finite safety window");
                 self.st.actors[target].stable = true;
                 let (id, by) = (self.st.actors[target].id, self.st.actors[ctx.actor].id);
                 let event = self.emit(EventKind::Stabilized { actor: id, by }, Some(ctx.cause));
-                if let Some(status) = pack.core.stabilized { self.apply_status(target, crate::statuses::Applying { held: true, ..crate::statuses::Applying::new(status, Some(ctx.actor)) }, event); }
+                self.apply_status(target, crate::statuses::Applying::new(status, Some(ctx.actor)), event);
                 if target != ctx.actor {
                     self.st.actors[ctx.actor].rescues += 1;
                     self.st.actors[ctx.actor].tended += 1;
@@ -220,6 +230,7 @@ impl Battle<'_> {
                 if self.st.actors[target].life != LifeState::Downed || !self.st.actors[target].stable { return; }
                 let fighter = &mut self.st.actors[target];
                 fighter.life = LifeState::Active;
+                self.visual_audience=None;
                 fighter.downed_for = 0;
                 let gauge = &mut fighter.gauges[pack.core.vitality.index()];
                 let (from, to) = (gauge.cur, pm(*vitality, ctx.quality).clamp(1, gauge.max.max(1)));
@@ -257,6 +268,7 @@ impl Battle<'_> {
                 self.shift_time(target, -i32::MAX);
             }
             Effect::Warn => self.warn(ctx, target),
+            Effect::ReportDefeat {share}=>{self.report_defeats(ctx.actor,*share,ctx.cause);},
             Effect::Tell { share } => {
                 if target == ctx.actor || self.st.actors[target].life != LifeState::Active || self.helpless(target) { return; }
                 let side = self.st.actors[ctx.actor].side;
@@ -298,20 +310,22 @@ impl Battle<'_> {
     fn warn(&mut self, ctx: Ctx, listener: usize) {
         if listener == ctx.actor || self.st.actors[listener].life != LifeState::Active || self.helpless(listener) { return; }
         let now = self.st.now;
-        for told in self.st.actors[ctx.actor].intents.clone() {
+        for tracked in self.st.actors[ctx.actor].intents.clone() {
+            let told = tracked.observed;
             let Some(source) = self.index_of(told.source) else { continue; };
             // Nobody is warned about their own side, or of a blow that has already landed.
             if self.st.actors[source].side == self.st.actors[listener].side { continue; }
-            let Some(action) = self.st.actors[source].clocks.get(usize::from(told.clock)).and_then(|clock| clock.action) else { continue; };
-            let reading = ObservedIntent { at_me: action.target.is_some_and(|target| usize::from(target) == listener), seen: now, ..told };
+            let Some(action) = self.st.actors[source].clocks.get(usize::from(tracked.clock)).and_then(|clock| clock.action) else { continue; };
+            let clock = self.observed_source_clock(listener, source, tracked.clock);
+            let reading = ObservedIntent { clock, detail: if clock.is_some() { told.detail.map(|detail| self.observed_action_source(listener, source, detail)) } else { None }, at_me: told.ability.is_none_or(|ability| self.observed_threat_at_me(listener, ability, action.target, told.specificity)), seen: now, ..told };
             let fighter = &mut self.st.actors[listener];
-            match fighter.intents.iter_mut().find(|known| known.source == told.source && known.clock == told.clock) {
-                Some(known) if known.specificity >= reading.specificity => continue,
-                Some(known) => *known = ObservedIntent { seen: known.seen, ..reading },
-                None => fighter.intents.push(reading),
+            match fighter.intents.iter_mut().find(|known| known.observed.source == told.source && known.clock == tracked.clock) {
+                Some(known) if known.observed.specificity >= reading.specificity => continue,
+                Some(known) => known.observed = ObservedIntent { seen: known.observed.seen, ..reading },
+                None => fighter.intents.push(TrackedIntent {clock:tracked.clock, observed:reading}),
             }
             let observer = fighter.id;
-            self.emit(EventKind::ActionIntentObserved { observer, source: told.source, cue: told.cue, specificity: told.specificity, ability: told.ability, eta: told.eta }, Some(ctx.cause));
+            self.emit(EventKind::ActionIntentObserved { observer, source: told.source, cue: told.cue, specificity: told.specificity, ability: told.ability, eta: told.eta, detail: reading.detail, started: action.event }, Some(ctx.cause));
         }
     }
 

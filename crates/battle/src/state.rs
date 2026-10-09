@@ -8,12 +8,16 @@ use serde::{Deserialize, Serialize};
 
 use crate::expr::MOMENTS;
 use crate::ids::*;
-use crate::perception::ObservedIntent;
+use crate::pack::BattlePack;
+use crate::perception::TrackedIntent;
 use crate::record::{Condition, Log, MoraleState, Trace};
 use crate::setup::*;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct PartState {
+    pub injury:Option<InjuryInstanceId>,
+    pub origin:Option<DamageOriginId>,
+    pub origin_event:Option<EventId>,
     pub by:Option<u16>,
     pub cause:Option<EventId>,
     /// Gone can mean destroyed in place or physically detached.
@@ -29,6 +33,9 @@ pub struct PartState {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct WoundState {
+    pub id:InjuryInstanceId,
+    pub origin:Option<DamageOriginId>,
+    pub origin_event:Option<EventId>,
     pub cause:Option<EventId>,
     pub care: u64,
     pub by: Option<u16>,
@@ -36,7 +43,7 @@ pub struct WoundState {
     pub wound: WoundId,
     pub severity: u8,
     pub treated: bool,
-    /// Upkeeps this wound has bled for.
+    /// Elapsed upkeep time for natural clotting, retained across stabilization and encounters.
     pub bled: u16,
 }
 
@@ -49,6 +56,8 @@ pub struct GaugeState {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct StatusState {
+    pub scope: ControlScope,
+    pub owner:Option<u32>,
     pub status: StatusId,
     pub stacks: u8,
     /// Tick it ends at; 0 lasts until removed.
@@ -60,6 +69,13 @@ pub struct StatusState {
     pub uid: u32,
     /// Held by a gauge threshold rather than a duration.
     pub held: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Default, Serialize, Deserialize)]
+pub enum ControlScope {
+    #[default]
+    Body,
+    Part(PartId),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -84,6 +100,7 @@ pub struct Gear {
 /// An ability a combatant can use, and what grants it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Known {
+    pub generation: SourceGeneration,
     pub ability: AbilityId,
     /// Index of the gear that grants it and supplies its power.
     pub via: Option<u8>,
@@ -92,6 +109,15 @@ pub struct Known {
     pub clock: Option<u8>,
     pub ready_at: u32,
     pub uses: u8,
+}
+
+impl Known {
+    /// Grant order assigns immutable instance slots. Retained gear keeps this key
+    /// unchanged when it is dropped, broken or moved to another hand.
+    pub(crate) fn slot_key(&self,pack:&BattlePack,gear:&[Gear])->(u8,AbilityId,Option<u8>,Option<ItemRef>) {
+        let order=self.via.map_or(2,|piece|u8::from(pack.equipment[gear[usize::from(piece)].def.index()].natural));
+        (order,self.ability,self.via,self.item)
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -109,7 +135,13 @@ pub const MAX_COSTS: usize = 3;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Action {
+    pub hands: u8,
+    pub grips:u64,
+    pub source_part: Option<PartId>,
+    pub instance: AbilityInstanceId,
+    pub generation: SourceGeneration,
     pub released:bool,
+    pub offense:Option<FrozenOffense>,
     pub part: Option<PartId>,
     pub ability: AbilityId,
     pub via: Option<u8>,
@@ -129,9 +161,34 @@ pub struct Action {
     pub counter: u32,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct FrozenOffense {
+    pub gear: Option<Gear>,
+    pub worth: i32,
+    pub power: i32,
+    pub accuracy: i32,
+    pub tuned_power: i32,
+    pub tuned_accuracy: i32,
+    pub damage_scale: i32,
+    pub quality: i32,
+    pub reach: u8,
+    pub height: u8,
+    pub band: u8,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ReleasedWork {
+    pub actor: u16,
+    pub clock: u8,
+    pub action: Action,
+    pub until: u32,
+    pub source_generation: u32,
+}
+
 /// An independent action clock: the combatant itself, or one acting part of a large body.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct Clock {
+    pub reaction_delay:u32,
     /// Bumped whenever queued occurrences for this clock become stale.
     pub generation: u32,
     pub phase: Phase,
@@ -154,12 +211,16 @@ pub struct Pattern {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Fighter {
+    pub anatomy_ready:bool,
+    pub next_injury:u32,
+    pub damage_origin:Option<DamageOriginId>,
+    pub last_origin:Option<DamageOriginId>,
     pub order_scope:crate::setup::OrderScope,
     pub orders: Vec<crate::setup::ScopedOrder>,
     pub company: Option<CompanyId>,
     pub bonds: Vec<Bond>,
     pub nerve: Option<NerveSetup>,
-    pub nerve_reprieve_until: u32,
+    pub nerve_reprieve_until: u64,
     pub nerve_counter: u32,
     pub frozen_until: u32,
     pub nerve_running: bool,
@@ -193,6 +254,7 @@ pub struct Fighter {
     /// Raw capacity sums over working parts.
     pub capacities: Vec<i32>,
     pub parts: Vec<PartState>,
+    pub anatomy: Option<(u8,u8,u8,u8,bool)>,
     pub wounds: Vec<WoundState>,
     pub gauges: Vec<GaugeState>,
     /// Gauges this combatant has that move by themselves each upkeep.
@@ -219,7 +281,7 @@ pub struct Fighter {
     pub family_uses: Vec<(FamilyId, u16)>,
     pub facts: Vec<KnowledgeFact>,
     pub fact_capacity: u16,
-    pub intents: Vec<ObservedIntent>,
+    pub intents: Vec<TrackedIntent>,
     pub patterns: Vec<Pattern>,
     /// Tick + 1 of each `Moment`; 0 is never.
     pub moments: [u32; MOMENTS],
@@ -240,6 +302,7 @@ pub struct Fighter {
     pub stable: bool,
     /// Control effects cannot be applied before this tick.
     pub immune_until: u32,
+    pub part_immunity: Vec<(PartId, u32)>,
     /// Index of the combatant whose blows this one steps in front of, and until when.
     pub protecting: Option<(u16, u32)>,
     /// Who last hurt this combatant, for kill and rescue accounting.
@@ -283,6 +346,7 @@ pub enum What {
     Upkeep { actor: u16 },
     Cue { actor: u16, clock: u8, generation: u32, index: u8 },
     Resolve { actor: u16, clock: u8, generation: u32 },
+    Work(u32),
     /// The active interval of an action ends and recovery begins.
     Finish { actor: u16, clock: u8, generation: u32 },
     Ready { actor: u16, clock: u8, generation: u32 },
@@ -307,7 +371,9 @@ pub struct ZoneState {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct State {
-    pub impacts:Vec<crate::record::ImpactRecord>,
+    pub origins:Vec<(DamageOriginId,Option<ActorId>)>,
+    pub work:Vec<Option<ReleasedWork>>,
+    pub active_work:Vec<u32>,    pub impacts:Vec<crate::record::ImpactRecord>,
     pub deaths: Vec<DeathRecord>,
     pub phases: Vec<PhaseRecord>,
     pub tempo: crate::tempo::Tempo,

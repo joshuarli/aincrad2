@@ -22,7 +22,7 @@ fn setup() -> Setup {
     Setup {
         seed:7,limits:Limits {max_events:100,max_ticks:100},arena:Arena {bands:1,..Default::default()},
         sides:(0..2).map(|raw|SideSetup {id:SideId(raw),objective:Objective::Kill,orders:Vec::new()}).collect(),
-        combatants:(0..2).map(|raw|CombatantSetup {
+        combatants:(0..2).map(|raw|CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
             order_scope:Default::default(),orders:Vec::new(),company:None,id:ActorId(u16::from(raw)),side:SideId(raw),species:SpeciesId(0),body:BodyPlanId(0),attributes:Vec::new(),build:Default::default(),
             equipment:if raw==1 {vec![Equipped {visor_open:false,part:None,slot:EquipSlot(0),equipment:EquipmentId(0),integrity:50,quality:1000,provenance:0}]} else {Vec::new()},
             consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),start_shares:Vec::new(),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,
@@ -31,7 +31,29 @@ fn setup() -> Setup {
     }
 }
 fn context(battle:&Battle<'_>) -> Ctx {
-    Ctx {actor:0,ability:None,via:None,aim:None,part:None,contact:None,cause:battle.st.root,depth:0,counter:0,quality:1000}
+    Ctx {source_part:None,offense:None,owner:None,actor:0,ability:None,via:None,aim:None,part:None,contact:None,cause:battle.st.root,depth:0,counter:0,quality:1000}
+}
+
+#[test]
+fn nerve_reprieve_remains_exact_beyond_the_final_native_u32_tick() {
+    let pack=pack();let mut setup=setup();setup.limits.max_ticks=u32::MAX;
+    setup.combatants[0].nerve=Some(NerveSetup {armed:1,strain_share:1000,reprieve_ticks:10,reprieve_remaining:0,levels:vec![NerveLevel {level:1,threshold:5,rearm_below:0,hold_permille:1000,entries:vec![NerveEntry {entry:0,mark:0,weight:1,held:true,effect:NerveEffect::Hold}]}]});
+    let mut battle=Battle::new(&pack,&setup,crate::Recorder::Log);battle.st.queue.clear();battle.st.now=u32::MAX;let root=battle.st.root;
+    assert_eq!(battle.change_gauge(0,GaugeId(1),10,root,false),10);
+    assert_eq!(u64::from(battle.st.actors[0].nerve_reprieve_until),u64::from(u32::MAX)+10);
+    assert_eq!(battle.change_gauge(0,GaugeId(1),1,root,false),0,"the real window still blocks strain at the final native tick");
+    let restored=Battle::try_restore(&pack,&battle.snapshot()).unwrap();assert_eq!(u64::from(restored.st.actors[0].nerve_reprieve_until),u64::from(u32::MAX)+10);
+}
+
+#[test]
+fn nerve_reprieve_validates_the_full_world_clock_product_and_absolute_deadline() {
+    let pack=pack();let mut setup=setup();let maximum=MAX_NERVE_REPRIEVE_TICKS;
+    setup.combatants[0].nerve=Some(NerveSetup {armed:0,strain_share:1000,levels:Vec::new(),reprieve_ticks:maximum,reprieve_remaining:maximum});
+    let battle=Battle::try_new(&pack,&setup,crate::Recorder::Off).unwrap();assert_eq!(battle.state().actors[0].nerve_reprieve_until,maximum);
+    let mut invalid=setup.clone();invalid.combatants[0].nerve.as_mut().unwrap().reprieve_ticks=maximum+1;
+    assert!(Battle::try_new(&pack,&invalid,crate::Recorder::Off).err().unwrap().contains("nerve reprieve duration"));
+    let mut state=battle.state().clone();state.actors[0].nerve_reprieve_until=maximum+u64::from(u32::MAX)+1;
+    let frame=postcard::to_extend(&state,battle.snapshot()[..40].to_vec()).unwrap();assert!(Battle::try_restore(&pack,&frame).err().unwrap().contains("state nerve reprieve"));
 }
 
 #[test]
@@ -91,9 +113,9 @@ fn packed_narrow_capacity_changes_whether_another_melee_attacker_can_join() {
         if narrow {setup.arena.zones.push(ZoneDef {id:ZoneId(0),from:0,to:0,features:Vec::new(),states:vec![0]});}
         let mut battle=Battle::new(pack,&setup,Recorder::Log);
         battle.engage(0,1,battle.st.root);
-        let mut legal=Vec::new();battle.legal(2,0,&mut legal);
+        let mut view=crate::CombatView::default();let mut spare=Vec::new();battle.build_view(2,0,&mut view,&mut spare);let mut legal=view.legal;
         let joins=legal.iter().any(|intent|intent.ability==AbilityId(1)&&intent.target==Some(ActorId(1)));
-        legal.clear();battle.legal(0,0,&mut legal);
+        let mut view=crate::CombatView::default();battle.build_view(0,0,&mut view,&mut spare);legal=view.legal;
         let stays=legal.iter().any(|intent|intent.ability==AbilityId(1)&&intent.target==Some(ActorId(1)));
         (joins,stays)
     };
@@ -104,4 +126,415 @@ fn packed_narrow_capacity_changes_whether_another_melee_attacker_can_join() {
     assert_eq!(target_is_legal(&pack,true),(true,true));
     pack.bodies[0].engage=1;
     assert_eq!(target_is_legal(&pack,true),(false,true));
+}
+
+
+#[cfg(test)]
+mod completion {
+    use super::*;
+    use crate::{ActionIntent,TargetSpec,Step};
+    use crate::record::{EventKind,InterruptionReason};
+
+    pub(super) fn weapons(delivery:Delivery)->(BattlePack,Setup) {
+        let mut pack=pack();pack.rules.opening_ticks=0;let mut setup=setup();setup.limits.max_events=5000;setup.limits.max_ticks=30;
+        for actor in &mut setup.combatants {actor.equipment.clear();}
+        pack.families.push(FamilyDef {name:"test-blade".into(),abilities:vec![AbilityId(1)]});
+        pack.equipment.push(EquipmentDef {name:"test-blade".into(),slot:EquipSlot(0),kind:EquipKind::Weapon(WeaponDef {family:FamilyId(0),power:100,hands:0,channel:ChannelId(0),..Default::default()}),integrity:100,natural:true,encumbrance:0,abilities:Vec::new(),modifiers:Vec::new(),tags:Vec::new(),mirrors:None});
+        pack.abilities.push(AbilityDef {name:"test-strike".into(),delivery,target:TargetKind::Enemy,aimable:true,startup:1,recovery:20,cooldown:100,charges:3,interrupt:Interrupt {refund:true,..Default::default()},costs:vec![(GaugeId(0),10)],effects:vec![Effect::Damage(DamageSpec {power:Power::Weapon,scale:1000,accuracy:10000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new()})],..Default::default()});
+        setup.combatants[0].equipment=vec![Equipped {visor_open:false,part:Some(PartId(0)),slot:EquipSlot(0),equipment:EquipmentId(1),integrity:100,quality:500,provenance:1},Equipped {visor_open:false,part:Some(PartId(0)),slot:EquipSlot(0),equipment:EquipmentId(1),integrity:100,quality:1500,provenance:2}];
+        (pack,setup)
+    }
+    fn offered(battle:&mut Battle<'_>)->crate::ChoiceRequest {let Step::Need(request)=battle.advance() else {panic!("fixture awaits a decision")};request}
+    fn choose(legal:crate::LegalIntent)->ActionIntent {ActionIntent {instance:legal.instance,generation:legal.generation,ability:legal.ability,targets:legal.target.map_or(TargetSpec::SelfOnly,|actor|TargetSpec::Actors(vec![actor])),aim:None,stance:None}}
+    fn wait(battle:&mut Battle<'_>,request:crate::ChoiceRequest) {let legal=request.view.legal.iter().find(|legal|legal.ability==AbilityId(0)).unwrap();battle.submit(request.actor,choose(legal)).unwrap();}
+    fn finish(battle:&mut Battle<'_>)->Outcome {loop {match battle.advance() {Step::Need(request)=>wait(battle,request),Step::Done(outcome)=>return *outcome}}}
+
+    #[test]
+    fn exact_same_clock_source_pays_resolves_and_refunds_only_its_reservation() {
+        let (pack,setup)=weapons(Delivery::Contact);let mut battle=Battle::new(&pack,&setup,Recorder::Full);let request=offered(&mut battle);
+        let choices:Vec<_>=request.view.legal.iter().filter(|legal|legal.ability==AbilityId(1)).collect();assert_eq!(choices.len(),2);assert_ne!(choices[0].instance,choices[1].instance);
+        battle.submit(request.actor,choose(choices[1])).unwrap();assert_eq!(battle.st.actors[0].abilities[choices[0].instance.index()].uses,0);assert_eq!(battle.st.actors[0].abilities[choices[1].instance.index()].uses,1);
+        let restored=Battle::restore(&pack,&battle.snapshot());assert_eq!(restored.st.actors[0].clocks[0].action.unwrap().instance,choices[1].instance);
+        battle.cancel_source(0,0,battle.st.root);assert_eq!(battle.st.actors[0].abilities[choices[0].instance.index()].ready_at,0);assert_eq!(battle.st.actors[0].abilities[choices[1].instance.index()].uses,0);assert_eq!(battle.st.actors[0].gauges[0].cur,1000);
+        assert!(battle.log().events.iter().any(|event|matches!(event.kind,EventKind::ActionInterrupted {source,reason:InterruptionReason::SourceLost,..} if source.instance==choices[1].instance)));
+        let mut battle=Battle::new(&pack,&setup,Recorder::Off);let request=offered(&mut battle);battle.submit(request.actor,choose(choices[1])).unwrap();let outcome=finish(&mut battle);assert_eq!(outcome.impacts.len(),1);assert_eq!(outcome.impacts[0].force,150);
+    }
+
+    #[test]
+    fn invalid_or_stale_source_selection_rejects_without_consuming_the_decision() {
+        let (pack,setup)=weapons(Delivery::Contact);let mut battle=Battle::new(&pack,&setup,Recorder::Log);let request=offered(&mut battle);
+        let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();let valid=choose(selected);let before=battle.snapshot();
+        let mut cases=Vec::new();
+        let mut bad=valid.clone();bad.instance=AbilityInstanceId(u32::MAX);cases.push((bad,crate::LegalityReason::UnknownInstance));
+        let mut bad=valid.clone();bad.generation=SourceGeneration(1);cases.push((bad,crate::LegalityReason::StaleSource));
+        let mut bad=valid.clone();bad.ability=AbilityId(0);cases.push((bad,crate::LegalityReason::UnknownAbility));
+        let mut bad=valid.clone();bad.stance=Some(StanceId(u8::MAX));cases.push((bad,crate::LegalityReason::BadStance));
+        let mut bad=valid.clone();bad.targets=TargetSpec::Zone(ZoneId(u8::MAX));cases.push((bad,crate::LegalityReason::BadZone));
+        let mut bad=valid.clone();bad.targets=TargetSpec::Actors(vec![ActorId(u16::MAX)]);cases.push((bad,crate::LegalityReason::BadTarget));
+        let mut bad=valid.clone();bad.targets=TargetSpec::Actors(vec![ActorId(1),ActorId(1)]);cases.push((bad,crate::LegalityReason::BadTarget));
+        for (bad,reason) in cases {assert_eq!(battle.submit(request.actor,bad),Err(crate::Reject::IllegalIntent(reason)));assert_eq!(battle.snapshot(),before);}
+        battle.submit(request.actor,valid).unwrap();assert_eq!(battle.st.actors[0].clocks[0].action.unwrap().instance,selected.instance);
+    }
+
+    #[test]
+    fn restricted_startup_cancels_on_target_death_or_the_selected_parts_loss() {
+        for death in [false,true] {
+            let (mut pack,mut setup)=weapons(Delivery::Contact);pack.abilities[1].restricted=Some(TagId(0));pack.abilities[1].startup=3;pack.bodies[0].parts[0].severable=true;
+            let mut remaining=setup.combatants[1].clone();remaining.id=ActorId(2);setup.combatants.push(remaining);
+            setup.script.push(ScriptStep {when:ScriptWhen::At(1),action:if death {ScriptAction::Remove(ActorId(1))}else {ScriptAction::Effect(ActorId(1),Effect::Sever {part:TagId(0)})}});
+            let mut battle=Battle::new(&pack,&setup,Recorder::Full);let request=offered(&mut battle);let selected=request.view.legal_intent(AbilityInstanceId(0),Some(ActorId(1))).unwrap();let mut intent=choose(selected);intent.targets=TargetSpec::Part {actor:ActorId(1),part:PartId(0)};battle.submit(request.actor,intent).unwrap();
+            let outcome=finish(&mut battle);assert!(outcome.impacts.is_empty());assert_eq!(battle.st.actors[0].abilities[selected.instance.index()].uses,0);assert_eq!(battle.st.actors[0].gauges[0].cur,1000);
+            assert!(outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::ActionInterrupted {source,reason:InterruptionReason::TargetLost,..} if source.instance==selected.instance)),"death={death}, events={:?}",outcome.log.events.iter().filter(|event|matches!(event.kind,EventKind::ActionInterrupted {..}|EventKind::ActionStarted {..}|EventKind::ActionResolved {..})).collect::<Vec<_>>());
+        }
+    }
+
+    #[test]
+    fn a_restricted_head_call_hits_the_protectors_arm_without_applying_head_control() {
+        let (mut pack,mut setup)=weapons(Delivery::Contact);pack.tags.extend(["head".into(),"arm".into()]);let mut head=pack.bodies[0].parts[0].clone();head.tags=vec![TagId(1)];pack.bodies[0].parts.push(head);pack.abilities[1].restricted=Some(TagId(1));
+        pack.statuses.push(StatusDef {name:"head-contact-control".into(),no_act:true,duration:100,..Default::default()});
+        let Effect::Damage(damage)=&mut pack.abilities[1].effects[0] else {panic!("damage")};damage.local_tags=vec![TagId(1)];damage.on_hit.push(Effect::ApplyStatus {status:StatusId(0),ticks:100,stacks:1,who:Who::Target,scope:StatusScope::Contact});
+        let mut arm_body=pack.bodies[0].clone();arm_body.parts.truncate(1);arm_body.parts[0].tags.push(TagId(2));pack.bodies.push(arm_body);let mut guard_species=pack.species[0].clone();guard_species.body=BodyPlanId(1);pack.species.push(guard_species);
+        let mut protector=setup.combatants[1].clone();protector.id=ActorId(2);protector.body=BodyPlanId(1);protector.species=SpeciesId(1);setup.combatants.push(protector);
+        let mut battle=Battle::new(&pack,&setup,Recorder::Log);battle.st.actors[2].protecting=Some((1,100));battle.st.actors[2].covering=true;let request=offered(&mut battle);let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)&&legal.target==Some(ActorId(1))).unwrap();let mut intent=choose(selected);intent.targets=TargetSpec::Part {actor:ActorId(1),part:PartId(1)};battle.submit(request.actor,intent).unwrap();let outcome=finish(&mut battle);
+        assert_eq!(outcome.impacts.len(),1);let impact=&outcome.impacts[0];assert_eq!((impact.intended,impact.intended_part,impact.target,impact.part),(ActorId(1),Some(PartId(1)),ActorId(2),Some(PartId(0))));assert_eq!(outcome.carryover[1].vitality,1000);assert!(outcome.carryover[2].vitality<1000);assert!(battle.st.actors.iter().all(|actor|actor.statuses.iter().all(|status|status.status!=StatusId(0))));
+    }
+
+    #[test]
+    fn an_observed_closed_head_guard_rejects_the_restricted_call_and_the_doctrine_waits_legally() {
+        let (mut pack,mut setup)=weapons(Delivery::Contact);pack.tags.push("head".into());let mut head=pack.bodies[0].parts[0].clone();head.tags=vec![TagId(1)];pack.bodies[0].parts.push(head);pack.abilities[1].restricted=Some(TagId(1));
+        let EquipKind::Armor(armor)=&mut pack.equipment[0].kind else {panic!("armor")};armor.covers=vec![(TagId(1),1000)];armor.occludes=vec![TagId(1)];setup.combatants[1].equipment.push(Equipped {visor_open:false,part:Some(PartId(1)),slot:EquipSlot(0),equipment:EquipmentId(0),integrity:100,quality:1000,provenance:1});
+        pack.doctrines[0].rules.push(Rule {when:crate::expr::Predicate::True,ability:AbilityRef::Id(AbilityId(1)),target:crate::expr::Selector::Enemies,aim:None});
+        let mut battle=Battle::new(&pack,&setup,Recorder::Log);let request=offered(&mut battle);assert!(!request.view.legal.iter().any(|legal|legal.ability==AbilityId(1)));let before=battle.snapshot();
+        let invalid=ActionIntent {instance:AbilityInstanceId(0),generation:SourceGeneration(0),ability:AbilityId(1),targets:TargetSpec::Part {actor:ActorId(1),part:PartId(1)},aim:None,stance:None};assert!(battle.submit(request.actor,invalid).is_err());assert_eq!(battle.snapshot(),before);
+        let mut doctrine=crate::Doctrine::new(&pack);let intent=crate::Decider::choose(&mut doctrine,&request.view);assert_eq!(intent.ability,AbilityId(0));battle.submit(request.actor,intent).unwrap();assert!(!battle.log().events.iter().any(|event|matches!(event.kind,EventKind::IntentRejected {..})));
+    }
+
+    #[test]
+    fn cooling_first_source_does_not_hide_ready_second_source_or_lend_its_reach() {
+        let (mut pack,mut setup)=weapons(Delivery::Contact);let mut longer=pack.equipment[1].clone();let EquipKind::Weapon(weapon)=&mut longer.kind else {panic!("weapon")};weapon.reach=1;pack.equipment.push(longer);setup.combatants[0].equipment[1].equipment=EquipmentId(2);setup.arena.bands=2;setup.combatants[1].placement.band=1;
+        let mut battle=Battle::new(&pack,&setup,Recorder::Off);let request=offered(&mut battle);let choices:Vec<_>=request.view.legal.iter().filter(|legal|legal.ability==AbilityId(1)).collect();assert_eq!(choices.len(),1);assert_eq!(battle.st.actors[0].abilities[choices[0].instance.index()].via,Some(1));
+        let first=battle.st.actors[0].abilities.iter().position(|known|known.ability==AbilityId(1)&&known.via==Some(0)).unwrap();let mut wrong=choose(choices[0]);wrong.instance=AbilityInstanceId(first as u32);assert!(battle.submit(request.actor,wrong).is_err());
+        battle.st.actors[1].band=0;battle.st.actors[0].abilities[first].ready_at=100;let mut view=crate::CombatView::default();let mut spare=Vec::new();battle.build_view(0,0,&mut view,&mut spare);assert!(view.legal.iter().any(|legal|legal.instance==choices[0].instance));assert!(!view.legal.iter().any(|legal|legal.instance==AbilityInstanceId(first as u32)));
+    }
+
+    #[test]
+    fn launched_projectile_survives_source_death_with_frozen_power_and_snapshot_work() {
+        let (pack,mut setup)=weapons(Delivery::Projectile {travel_ticks:3});setup.script.push(ScriptStep {when:ScriptWhen::At(2),action:ScriptAction::Remove(ActorId(0))});
+        let mut digest=None;
+        for recorder in [Recorder::Off,Recorder::Log,Recorder::Full] {
+            let mut battle=Battle::new(&pack,&setup,recorder);let request=offered(&mut battle);let choice=request.view.legal.iter().filter(|legal|legal.ability==AbilityId(1)).last().unwrap();battle.submit(request.actor,choose(choice)).unwrap();
+            while battle.now()<1 {let request=offered(&mut battle);wait(&mut battle,request);}
+            assert_eq!(battle.st.active_work.len(),1);let mut restored=Battle::restore(&pack,&battle.snapshot());
+            let outcome=finish(&mut battle);let resumed=finish(&mut restored);assert_eq!(outcome.state_digest,resumed.state_digest);assert_eq!(outcome.duration,4);assert_eq!(outcome.impacts.len(),1);assert_eq!(outcome.impacts[0].force,150);assert!(!outcome.carryover[0].alive);assert!(battle.st.active_work.is_empty());assert!(battle.st.queue.is_empty());
+            if let Some(before)=digest {assert_eq!(before,outcome.state_digest);}digest=Some(outcome.state_digest);
+        }
+    }
+
+    #[test]
+    fn delivery_clock_bounds_reject_unrepresentable_travel_and_bound_sustain_interval() {
+        for sustained in [false,true] {
+            let (mut pack,setup)=weapons(if sustained {Delivery::Sustained {interval_ticks:u32::MAX}}else {Delivery::Projectile {travel_ticks:u32::MAX}});if sustained {pack.abilities[1].active=3;}
+            let mut battle=Battle::new(&pack,&setup,Recorder::Log);let request=offered(&mut battle);let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();battle.submit(request.actor,choose(selected)).unwrap();
+            let outcome=finish(&mut battle);assert!(outcome.stalled);assert_eq!(outcome.impacts.len(),usize::from(sustained));assert!(battle.st.queue.is_empty());assert!(battle.st.active_work.is_empty());
+            if !sustained {assert!(outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::BattleEnded {stalled:true})));}
+        }
+    }
+
+    #[test]
+    fn source_loss_on_the_release_tick_before_the_batch_never_launches_or_pulses() {
+        for delivery in [Delivery::Contact,Delivery::Projectile {travel_ticks:3},Delivery::Sustained {interval_ticks:2}] {
+            let (mut pack,mut setup)=weapons(delivery);if matches!(delivery,Delivery::Sustained {..}) {pack.abilities[1].active=10;}
+            setup.script.push(ScriptStep {when:ScriptWhen::At(1),action:ScriptAction::Remove(ActorId(0))});
+            let mut battle=Battle::new(&pack,&setup,Recorder::Log);let request=offered(&mut battle);let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();battle.submit(request.actor,choose(selected)).unwrap();let outcome=finish(&mut battle);
+            assert!(outcome.impacts.is_empty());assert!(battle.st.active_work.is_empty());assert!(battle.st.queue.is_empty());assert_eq!(battle.st.actors[0].life,LifeState::Dead);assert_eq!(battle.st.actors[0].abilities[selected.instance.index()].uses,0);
+            assert!(!outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::ActionLaunched {..}|EventKind::ActionResolved {ability:AbilityId(1),..})));
+            assert!(outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::ActionInterrupted {source,reason:InterruptionReason::SourceLost,..} if source.instance==selected.instance)));
+        }
+    }
+
+    #[test]
+    fn sustained_source_loss_stops_pulses_and_removes_only_owned_statuses() {
+        let (mut pack,mut setup)=weapons(Delivery::Sustained {interval_ticks:2});pack.abilities[1].active=20;
+        if let Effect::Damage(spec)=&mut pack.abilities[1].effects[0] {spec.power=Power::Fixed(1);}
+        pack.statuses.push(StatusDef {name:"owned-control".into(),duration:100,lasting:true,..Default::default()});pack.abilities[1].effects.push(Effect::ApplyStatus {status:StatusId(0),ticks:100,stacks:1,who:Who::Target,scope:StatusScope::Body});setup.combatants[1].start_statuses.push((StatusId(0),100));setup.script.push(ScriptStep {when:ScriptWhen::At(5),action:ScriptAction::Remove(ActorId(0))});
+        let mut battle=Battle::new(&pack,&setup,Recorder::Full);let request=offered(&mut battle);let choice=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();battle.submit(request.actor,choose(choice)).unwrap();let outcome=finish(&mut battle);
+        assert_eq!(outcome.impacts.len(),2);assert!(battle.st.active_work.is_empty());assert!(battle.st.actors[1].statuses.iter().all(|status|status.owner.is_none()));assert_eq!(battle.st.actors[1].statuses.iter().filter(|status|status.status==StatusId(0)).count(),1);assert_eq!(outcome.carryover[1].statuses,vec![StatusId(0)]);assert!(battle.st.queue.is_empty());
+    }
+    #[test]
+    fn full_gear_domain_offers_and_submits_an_instance_above_u16() {
+        let (mut pack,mut setup)=weapons(Delivery::Contact);
+        let prototype=pack.abilities[1].clone();
+        pack.abilities.truncate(1);
+        for id in 1..=300 {let mut ability=prototype.clone();ability.name=format!("source-{id}");ability.costs.clear();ability.charges=0;pack.abilities.push(ability);}
+        pack.families[0].abilities=(1..=300).map(AbilityId).collect();
+        pack.equipment[1].abilities.clear();
+        let mut piece=setup.combatants[0].equipment[0];piece.quality=1000;
+        setup.combatants[0].equipment=(0..256).map(|provenance|Equipped {provenance,quality:if provenance==255 {1500}else{500},..piece}).collect();
+        let mut battle=Battle::new(&pack,&setup,Recorder::Log);let request=offered(&mut battle);
+        assert_eq!(request.view.legal.sources.len(),76801);
+        assert_eq!(request.view.legal.groups.len(),2,"actor and self target sets are stored once");
+        let selected=request.view.legal_intent(AbilityInstanceId(76799),Some(ActorId(1))).unwrap();
+        assert!(selected.instance.0>u32::from(u16::MAX));
+        let snapshot=battle.snapshot();let mut restored=Battle::restore(&pack,&snapshot);
+        let mut invalidated=Battle::restore(&pack,&snapshot);invalidated.st.actors[0].gear[255].usable=false;
+        assert_eq!(invalidated.submit(request.actor,choose(selected)),Err(crate::Reject::IllegalIntent(crate::LegalityReason::NoWeapon)),"losing the selected source cannot substitute an equal surviving piece");
+        restored.submit(request.actor,choose(selected)).unwrap();
+        assert_eq!(restored.st.actors[0].clocks[0].action.unwrap().instance,selected.instance);
+        assert_eq!(restored.st.actors[0].abilities[selected.instance.index()].uses,1);
+        assert_eq!(restored.st.actors[0].abilities[selected.instance.index()].ready_at,100);
+        assert!(restored.log().events.iter().any(|event|matches!(event.kind,EventKind::ActionStarted {source,..} if source.instance==selected.instance)));
+        let outcome=finish(&mut restored);assert_eq!(outcome.impacts[0].force,150,"the last mounted piece supplies the actual power");
+    }
+
+    #[test]
+    fn local_control_cancels_only_its_contact_clock_and_body_control_cancels_the_other() {
+        let (mut pack,mut setup)=weapons(Delivery::Contact);
+        pack.capacities=vec!["vision".into()];
+        let mut other=pack.bodies[0].parts[0].clone();other.source=Some(1);other.capacities=vec![(CapacityId(0),1000)];
+        pack.bodies[0].parts[0].source=Some(0);pack.bodies[0].parts[0].capacities=vec![(CapacityId(0),1000)];pack.bodies[0].parts.push(other);pack.bodies[0].capacity_full=vec![2000];pack.species[0].sources=vec!["first".into(),"second".into()];
+        setup.combatants[0].equipment[1].part=Some(PartId(1));pack.abilities[1].startup=10;
+        pack.statuses.push(StatusDef {name:"source-control".into(),no_act:true,duration:100,impairs:vec![(CapacityId(0),1000)],..Default::default()});
+        let mut battle=Battle::new(&pack,&setup,Recorder::Full);
+        for clock in 0..2 {let request=offered(&mut battle);assert_eq!((request.actor,request.view.me.clock),(ActorId(0),clock));let choice=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();assert_eq!(choice.source.part,Some(PartId(clock)));battle.submit(request.actor,choose(choice)).unwrap();}
+        battle.apply_status(0,crate::statuses::Applying {scope:crate::state::ControlScope::Part(PartId(0)),..crate::statuses::Applying::new(StatusId(0),Some(1))},battle.st.root);
+        assert!(battle.st.actors[0].clocks[0].action.is_none());assert_eq!(battle.st.actors[0].clocks[1].phase,crate::state::Phase::Startup);
+        assert_eq!(battle.st.actors[0].capacities[0],1000);assert!(battle.visual(0));
+        assert!(battle.log().events.iter().any(|event|matches!(event.kind,EventKind::ActionInterrupted {reason:InterruptionReason::Control(crate::state::ControlScope::Part(PartId(0))),source,..} if source.part==Some(PartId(0)))));
+        battle.apply_status(0,crate::statuses::Applying::new(StatusId(0),Some(1)),battle.st.root);
+        assert!(battle.st.actors[0].clocks[1].action.is_none());assert_eq!(battle.st.actors[0].capacities[0],0);assert!(!battle.visual(0));
+        assert_eq!(battle.st.actors[0].gauges[0].cur,1000,"each exact reservation is refunded once");
+    }
+
+    #[test]
+    fn reaction_uses_the_ready_exact_source_and_delays_only_its_clock() {
+        let (mut pack,setup)=weapons(Delivery::Contact);pack.species[0].sources=vec!["first".into(),"other".into()];
+        pack.abilities[1].reaction=Some(Reaction {on:TriggerKind::ActionBegun,tag:None,delay:4});
+        let mut battle=Battle::new(&pack,&setup,Recorder::Full);
+        let slots:Vec<_>=battle.st.actors[0].abilities.iter().enumerate().filter(|(_,known)|known.ability==AbilityId(1)).map(|(index,_)|index).collect();battle.st.actors[0].abilities[slots[0]].ready_at=100;
+        battle.fire(TriggerKind::ActionBegun,0,Some(1),None,battle.st.root,0);
+        assert_eq!(battle.st.actors[0].abilities[slots[0]].uses,0);assert_eq!(battle.st.actors[0].abilities[slots[1]].uses,1);
+        assert_eq!(battle.st.actors[0].clocks[0].ready_at,4);assert_eq!(battle.st.actors[0].clocks[1].ready_at,0);
+        assert_eq!(battle.st.impacts[0].force,150);
+        assert!(battle.log().events.iter().any(|event|matches!(event.kind,EventKind::Reacted {source,..} if source.instance==AbilityInstanceId(slots[1] as u32))));
+    }
+    #[test]
+    fn reaction_consumes_its_exact_item_and_cannot_reuse_a_spent_held_dose() {
+        let (mut pack,mut setup)=weapons(Delivery::Contact);setup.combatants[0].equipment.clear();
+        pack.items.push(ItemDef {name:"reaction-dose".into(),ability:AbilityId(1),mirrors:None});setup.combatants[0].consumables=vec![(ItemRef(0),1)];
+        pack.abilities[1].reaction=Some(Reaction {on:TriggerKind::ActionBegun,tag:None,delay:4});pack.abilities[1].cooldown=0;
+        if let Effect::Damage(spec)=&mut pack.abilities[1].effects[0] {spec.power=Power::Fixed(10);}
+        let mut battle=Battle::new(&pack,&setup,Recorder::Full);battle.fire(TriggerKind::ActionBegun,0,Some(1),None,battle.st.root,0);
+        assert_eq!(battle.st.actors[0].items[0].2,1);assert_eq!(battle.st.impacts.len(),1);
+        battle.fire(TriggerKind::ActionBegun,0,Some(1),None,battle.st.root,0);assert_eq!(battle.st.impacts.len(),1);
+        assert!(battle.log().events.iter().any(|event|matches!(event.kind,EventKind::ItemUsed {actor:ActorId(0),item:ItemRef(0)})));
+    }
+
+    #[test]
+    fn sustained_zero_hand_source_stops_when_its_physical_part_is_controlled() {
+        let (mut pack,setup)=weapons(Delivery::Sustained {interval_ticks:2});pack.abilities[1].active=20;pack.statuses.push(StatusDef {name:"physical-control".into(),no_act:true,duration:100,..Default::default()});
+        let mut battle=Battle::new(&pack,&setup,Recorder::Full);let request=offered(&mut battle);let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();battle.submit(request.actor,choose(selected)).unwrap();
+        while battle.now()<1 {let request=offered(&mut battle);wait(&mut battle,request);}
+        assert_eq!(battle.st.impacts.len(),1);assert_eq!(battle.st.actors[0].clocks[0].part,None,"the physical mounted part differs from the generic clock anchor");
+        battle.apply_status(0,crate::statuses::Applying {scope:crate::state::ControlScope::Part(PartId(0)),..crate::statuses::Applying::new(StatusId(0),Some(1))},battle.st.root);
+        let outcome=finish(&mut battle);assert_eq!(outcome.impacts.len(),1,"control of the actual source stops later pulses");assert!(battle.st.active_work.is_empty());
+    }
+
+    #[test]
+    fn local_power_modifier_follows_only_the_selected_physical_source() {
+        let (mut pack,mut setup)=weapons(Delivery::Contact);pack.stats.push(StatDef {base:1000,min:1,max:2000,..Default::default()});pack.stat_order.push(StatId(1));pack.core.power=Some(StatId(1));pack.species[0].sources=vec!["first".into(),"second".into()];
+        pack.bodies[0].parts[0].source=Some(0);let mut second=pack.bodies[0].parts[0].clone();second.source=Some(1);pack.bodies[0].parts.push(second);
+        setup.combatants[0].equipment[0].quality=1000;setup.combatants[0].equipment[1].quality=1000;setup.combatants[0].equipment[1].part=Some(PartId(1));
+        pack.statuses.push(StatusDef {name:"weak-source".into(),duration:100,modifiers:vec![Modifier {stat:StatId(1),kind:ModKind::Flat,amount:-500,category:0,per_stack:false}],..Default::default()});
+        let mut battle=Battle::new(&pack,&setup,Recorder::Full);battle.apply_status(0,crate::statuses::Applying {scope:crate::state::ControlScope::Part(PartId(0)),..crate::statuses::Applying::new(StatusId(0),Some(1))},battle.st.root);
+        assert_eq!(battle.st.actors[0].stats[1],1000,"a local modifier does not change the other source's body stat");
+        for clock in 0..2 {let request=offered(&mut battle);assert_eq!(request.view.me.clock,clock);let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();battle.submit(request.actor,choose(selected)).unwrap();}
+        let outcome=finish(&mut battle);assert_eq!(outcome.impacts.iter().map(|impact|impact.force).collect::<Vec<_>>(),vec![50,100]);
+    }
+
+    #[test]
+    fn local_stat_dependencies_follow_the_selected_source_without_affecting_its_sibling() {
+        let (mut pack,mut setup)=weapons(Delivery::Contact);pack.species[0].sources=vec!["first".into(),"second".into()];pack.bodies[0].parts[0].source=Some(0);
+        let mut second=pack.bodies[0].parts[0].clone();second.source=Some(1);pack.bodies[0].parts.push(second);setup.combatants[0].equipment[1].part=Some(PartId(1));
+        pack.stats.push(StatDef {base:0,min:0,max:2000,terms:vec![StatTerm {source:StatSource::Stat(StatId(0)),permille:1000}],..Default::default()});pack.stat_order.push(StatId(1));pack.core.power=Some(StatId(1));
+        pack.statuses.push(StatusDef {name:"scoped-input".into(),duration:100,modifiers:vec![Modifier {stat:StatId(0),kind:ModKind::Flat,amount:-500,category:0,per_stack:false}],..Default::default()});
+        let mut battle=Battle::new(&pack,&setup,Recorder::Log);battle.apply_status(0,crate::statuses::Applying {scope:crate::state::ControlScope::Part(PartId(0)),..crate::statuses::Applying::new(StatusId(0),Some(1))},battle.st.root);
+        for _ in 0..2 {let request=offered(&mut battle);let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();battle.submit(request.actor,choose(selected)).unwrap();}
+        let outcome=finish(&mut battle);assert_eq!(outcome.impacts.iter().find(|impact|impact.source==Some(PartId(0))).unwrap().force,25);assert_eq!(outcome.impacts.iter().find(|impact|impact.source==Some(PartId(1))).unwrap().force,150);
+    }
+
+    #[test]
+    fn mounted_descendant_uses_its_nearest_authored_source_clock() {
+        let (mut pack,mut setup)=weapons(Delivery::Contact);pack.species[0].sources=vec!["main".into(),"head".into()];pack.bodies[0].parts[0].source=Some(1);
+        let mut child=pack.bodies[0].parts[0].clone();child.parent=Some(PartId(0));child.source=None;pack.bodies[0].parts.push(child);setup.combatants[0].equipment.truncate(1);setup.combatants[0].equipment[0].part=Some(PartId(1));
+        let mut battle=Battle::new(&pack,&setup,Recorder::Off);let first=offered(&mut battle);assert_eq!(first.view.me.clock,0);assert!(!first.view.legal.iter().any(|legal|legal.ability==AbilityId(1)));wait(&mut battle,first);
+        let second=offered(&mut battle);assert_eq!(second.view.me.clock,1);let selected=second.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();assert_eq!((selected.source.clock,selected.source.part),(1,Some(PartId(1))));battle.submit(second.actor,choose(selected)).unwrap();
+    }
+    #[test]
+    fn local_rate_modifier_changes_only_its_sources_startup_and_recovery() {
+        let (mut pack,mut setup)=weapons(Delivery::Contact);pack.species[0].sources=vec!["first".into(),"second".into()];pack.bodies[0].parts[0].source=Some(0);
+        let mut second=pack.bodies[0].parts[0].clone();second.source=Some(1);pack.bodies[0].parts.push(second);setup.combatants[0].equipment[1].part=Some(PartId(1));
+        pack.statuses.push(StatusDef {name:"slow-source".into(),duration:100,modifiers:vec![Modifier {stat:StatId(0),kind:ModKind::Flat,amount:-500,category:0,per_stack:false}],..Default::default()});
+        let mut battle=Battle::new(&pack,&setup,Recorder::Full);battle.apply_status(0,crate::statuses::Applying {scope:crate::state::ControlScope::Part(PartId(0)),..crate::statuses::Applying::new(StatusId(0),Some(1))},battle.st.root);
+        for clock in 0..2 {let request=offered(&mut battle);assert_eq!(request.view.me.clock,clock);let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();battle.submit(request.actor,choose(selected)).unwrap();}
+        assert_eq!(battle.st.actors[0].clocks[0].action.unwrap().resolve_at,2);assert_eq!(battle.st.actors[0].clocks[1].action.unwrap().resolve_at,1);
+        let outcome=finish(&mut battle);assert_eq!(battle.st.actors[0].clocks[0].ready_at,42);assert!(outcome.log.events.iter().any(|event|event.tick==1&&matches!(event.kind,EventKind::ActionResolved {source,..} if source.clock==1)),"events={:?}",outcome.log.events.iter().filter(|event|matches!(event.kind,EventKind::ActionInterrupted {..}|EventKind::ActionStarted {..}|EventKind::ActionResolved {..})).collect::<Vec<_>>());
+    }
+
+}
+
+#[test]
+fn carried_vitality_modifiers_do_not_satisfy_first_blood_until_actual_harm() {
+    let mut pack=pack();pack.gauges[0].max_base=0;pack.gauges[0].max_stat=Some(StatId(0));
+    pack.statuses.push(StatusDef {name:"lowered-vitality".into(),duration:1000,max_stacks:1,modifiers:vec![Modifier {stat:StatId(0),kind:ModKind::Flat,amount:-500,category:0,per_stack:false}],..Default::default()});
+    let mut setup=setup();for side in &mut setup.sides {side.objective=Objective::FirstBlood;}setup.combatants[0].start_statuses.push((StatusId(0),1));
+    let mut battle=Battle::new(&pack,&setup,Recorder::Log);
+    assert!(!battle.state().over,"carried physiology does not satisfy the objective before any harm");
+    assert_eq!((battle.state().actors[0].vitality_start,battle.state().actors[0].gauges[0].cur),(500,500));
+    let mut ctx=context(&battle);ctx.actor=1;
+    battle.wound(0,Some(0),1,0,ChannelId(0),crate::record::Degree::Hit,Some(1),ctx.cause,ctx,1);
+    let crate::Step::Done(outcome)=battle.advance() else {panic!("actual contact satisfies first blood");};
+    assert_eq!(outcome.results,vec![(SideId(0),SideResult::Lost),(SideId(1),SideResult::Won)]);
+    assert_eq!(outcome.carryover[0].vitality,499);
+}
+
+#[test]
+fn an_unbound_weapon_power_grant_cannot_offer_or_borrow_another_pieces_weapon() {
+    let (mut pack,mut setup)=completion::weapons(Delivery::Contact);
+    setup.combatants[0].equipment.clear();setup.combatants[0].build.abilities=vec![AbilityId(1)];
+    let mut battle=Battle::new(&pack,&setup,crate::Recorder::Off);
+    let crate::Step::Need(request)=battle.advance() else {panic!("actor chooses")};
+    assert!(!request.view.legal.iter().any(|legal|legal.ability==AbilityId(1)),"weapon power needs an exact granting weapon");
+    let instance=battle.st.actors[0].abilities.iter().position(|known|known.ability==AbilityId(1)).unwrap();
+    assert_eq!(battle.unusable(0,0,AbilityInstanceId(instance as u32)),Some(crate::LegalityReason::NoWeapon));
+    pack.abilities[1].effects.clear();let mut fixed=Battle::new(&pack,&setup,crate::Recorder::Off);let crate::Step::Need(request)=fixed.advance() else {panic!("actor chooses")};assert!(request.view.legal.iter().any(|legal|legal.ability==AbilityId(1)),"unbound non-weapon techniques remain real grants");
+}
+
+#[test]
+fn initialization_rejects_its_event_budget_before_returning_partial_observations() {
+    let pack=pack();let mut setup=setup();setup.limits.max_events=1000;
+    let events=Battle::try_new(&pack,&setup,Recorder::Log).unwrap().state().next_event;
+    for recorder in [Recorder::Off,Recorder::Log,Recorder::Full] {
+        for limit in [0,1,events-1] {
+            setup.limits.max_events=limit;
+            let result=Battle::try_new(&pack,&setup,recorder);
+            assert!(matches!(result,Err(ref error) if error.contains("initialization exceeds event limit")),"a rejected initialization cannot expose a partial audience or actor roster");
+        }
+        setup.limits.max_events=events;
+        assert_eq!(Battle::try_new(&pack,&setup,recorder).unwrap().state().next_event,events);
+    }
+}
+
+#[test]
+fn initial_anatomy_uses_one_shared_cohort_and_preserves_full_actor_identity() {
+    let pack=pack();let mut setup=setup();let template=setup.combatants[0].clone();setup.combatants.clear();setup.limits.max_events=1000;
+    for raw in 0..32 {let mut actor=template.clone();actor.id=ActorId(if raw==31 {u16::MAX}else {raw});actor.side=SideId((raw%2) as u8);setup.combatants.push(actor);}
+    let off=Battle::try_new(&pack,&setup,Recorder::Off).unwrap();let log=Battle::try_new(&pack,&setup,Recorder::Log).unwrap();let full=Battle::try_new(&pack,&setup,Recorder::Full).unwrap();
+    assert_eq!(off.state().next_event,log.state().next_event);assert_eq!(log.state().next_event,full.state().next_event);assert_eq!(log.log(),full.log());
+    assert!(off.log().audiences.is_empty());assert_eq!(log.log().audiences.len(),1);assert_eq!(log.log().audiences[0].len(),32);assert_eq!(log.log().audiences[0].last(),Some(&ActorId(u16::MAX)));
+    let observations=log.log().events.iter().filter(|event|matches!(event.kind,crate::record::EventKind::AnatomyObserved {..})).count();assert_eq!(observations,64,"public and private observations grow once per subject");
+    let restored=Battle::try_restore(&pack,&log.snapshot()).unwrap();assert_eq!(restored.log(),log.log());
+}
+
+#[test]
+fn summoning_after_the_last_actor_identity_records_a_limit_instead_of_overflowing() {
+    let pack=pack();let mut setup=setup();setup.combatants[1].id=ActorId(u16::MAX);
+    let mut battle=Battle::try_new(&pack,&setup,Recorder::Log).unwrap();battle.apply_effect(&Effect::Summon {species:SpeciesId(0),count:1},context(&battle),0);
+    assert!(battle.state().over&&battle.state().stalled);assert_eq!(battle.state().actors.len(),2);assert!(battle.log().events.iter().any(|event|event.cause.is_none()&&matches!(event.kind,crate::record::EventKind::BattleEnded {stalled:true})));
+    assert!(battle.state().queue.is_empty());
+}
+
+#[test]
+fn anatomy_audience_changes_when_a_seeing_actor_falls_rouses_or_leaves() {
+    let pack=pack();let mut battle=Battle::new(&pack,&setup(),Recorder::Log);
+    let latest=|battle:&Battle<'_>|battle.log().events.iter().rev().find_map(|event|match event.kind {crate::record::EventKind::AnatomyObserved {audience:crate::record::ObservationAudience::Set(id),..}=>Some(id),_=>None}).unwrap();
+    assert!(battle.log().observes(crate::record::ObservationAudience::Set(latest(&battle)),ActorId(0)));
+    battle.down(0,battle.st.root);battle.observe_anatomy(1);let down=latest(&battle);
+    assert!(!battle.log().observes(crate::record::ObservationAudience::Set(down),ActorId(0)));assert!(battle.st.actors[0].anatomy.unwrap().4,"falling need not change sight capacity");
+    battle.st.actors[0].stable=true;battle.apply_effect(&Effect::Rouse {vitality:100},context(&battle),0);battle.observe_anatomy(1);let roused=latest(&battle);assert!(battle.log().observes(crate::record::ObservationAudience::Set(roused),ActorId(0)));
+    battle.depart(0,Leave::Flee,battle.st.root);battle.observe_anatomy(1);assert!(!battle.log().observes(crate::record::ObservationAudience::Set(latest(&battle)),ActorId(0)));
+    assert!(battle.log().observes(crate::record::ObservationAudience::Set(roused),ActorId(0)),"later departure cannot rewrite the historical audience");
+}
+
+fn contact_fixture()->(BattlePack,Setup,DamageSpec) {
+    let mut pack=pack();pack.tags.push("head".into());let mut head=pack.bodies[0].parts[0].clone();head.vital_share=0;head.tags.push(TagId(1));pack.bodies[0].parts.push(head);pack.rules.graze_band=10;pack.rules.graze_damage=500;
+    for name in ["contact-marker","head-hit-marker","guard-marker"] {pack.statuses.push(StatusDef {name:name.into(),duration:100,..Default::default()});}
+    let apply=|status,scope|Effect::ApplyStatus {status:StatusId(status),ticks:100,stacks:1,who:Who::Target,scope};
+    let damage=DamageSpec {power:Power::Fixed(100),scale:1000,accuracy:1000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:100,local_tissues:Vec::new(),local_tags:vec![TagId(1)],on_hit:vec![apply(1,StatusScope::Contact)],on_contact:vec![apply(0,StatusScope::Contact)],on_guard:vec![apply(2,StatusScope::Body)]};
+    let mut setup=setup();setup.limits.max_events=1000;setup.combatants[1].equipment.clear();(pack,setup,damage)
+}
+
+#[test]
+fn local_followups_distinguish_torso_head_graze_armor_and_transferred_force() {
+    for case in 0..5 {
+        let (mut pack,mut setup,mut damage)=contact_fixture();let part=PartId(if case==0 {0}else {1});
+        if case>=3 {let EquipKind::Armor(armor)=&mut pack.equipment[0].kind else {panic!("armor")};armor.protection[0].1=1000;setup.combatants[1].equipment.push(Equipped {visor_open:false,part:None,slot:EquipSlot(0),equipment:EquipmentId(0),integrity:100,quality:1000,provenance:1});}
+        if case==2 {damage.accuracy=-1;}if case==4 {pack.channels[0].transfer=1000;}
+        let mut battle=Battle::new(&pack,&setup,Recorder::Full);let ctx=Ctx {part:Some(part),..context(&battle)};battle.apply_effect(&Effect::Damage(damage),ctx,1);
+        let impact=&battle.st.impacts[0];assert_eq!(impact.part,Some(part));assert_eq!(impact.structural,if case>=3 {0}else if case==2 {50}else {100});assert_eq!(impact.vitality,if case==0||case==4 {100}else {0});
+        assert!(battle.st.actors[1].statuses.iter().any(|status|status.status==StatusId(0)&&status.scope==crate::state::ControlScope::Part(part)));
+        assert_eq!(battle.st.actors[1].statuses.iter().any(|status|status.status==StatusId(1)),case==1||case==4,"only a head hit with transmitted force receives the head followup");
+        assert!(!battle.st.actors[1].statuses.iter().any(|status|status.status==StatusId(2)));assert_eq!(impact.transfer,if case==4 {100}else {0});
+    }
+}
+
+#[test]
+fn shield_breaking_requires_actual_guard_contact_and_never_invents_a_body_hit() {
+    let (mut pack,setup,damage)=contact_fixture();pack.stats.push(StatDef {base:100,min:100,max:100,..Default::default()});pack.stat_order.push(StatId(1));pack.core.guard=Some(StatId(1));
+    pack.families.push(FamilyDef::default());pack.equipment.push(EquipmentDef {name:"held-shield".into(),slot:EquipSlot(0),kind:EquipKind::Weapon(WeaponDef {family:FamilyId(0),block:1000,hands:0,channel:ChannelId(0),..Default::default()}),integrity:100,natural:false,encumbrance:0,abilities:Vec::new(),modifiers:Vec::new(),tags:Vec::new(),mirrors:None});
+    pack.statuses.push(StatusDef {name:"held-block".into(),duration:100,defend:Some(Defend {kind:GuardKind::Block,bonus:0,stamina:0,poise:0}),..Default::default()});
+    for shield in [false,true] {
+        let mut setup=setup.clone();setup.combatants[1].start_statuses.push((StatusId(3),100));if shield {setup.combatants[1].equipment.push(Equipped {visor_open:false,part:Some(PartId(0)),slot:EquipSlot(0),equipment:EquipmentId(1),integrity:100,quality:1000,provenance:1});}
+        let mut battle=Battle::new(&pack,&setup,Recorder::Log);battle.apply_effect(&Effect::Damage(damage.clone()),Ctx {part:Some(PartId(1)),..context(&battle)},1);let impact=&battle.st.impacts[0];
+        assert_eq!(impact.guarded,shield);assert_eq!(battle.log().events.iter().any(|event|matches!(event.kind,crate::record::EventKind::ArmorDamaged {equipment:EquipmentId(1),broken:true,..})),shield);
+        assert_eq!(battle.st.actors[1].statuses.iter().any(|status|status.status==StatusId(2)),shield);
+        if shield {assert_eq!((impact.part,impact.structural,impact.vitality),(None,0,0));assert!(!battle.st.actors[1].statuses.iter().any(|status|status.status==StatusId(0)||status.status==StatusId(1)));}else {assert_eq!(impact.part,Some(PartId(1)));assert_eq!(impact.structural,100);}
+    }
+}
+
+#[test]
+fn interception_redirects_local_wounds_and_control_to_the_actual_contact() {
+    let (mut pack,mut setup,mut damage)=contact_fixture();let mut body=pack.bodies[0].clone();body.parts.truncate(1);pack.bodies.push(body);let mut protector=setup.combatants[1].clone();protector.id=ActorId(2);protector.body=BodyPlanId(1);setup.combatants.push(protector);
+    pack.wounds.push(WoundDef {name:"contact-wound".into(),part_tags:vec![TagId(0)],severity:1,..Default::default()});damage.on_contact.push(Effect::Wound {wound:WoundId(0),part:TagId(0)});
+    let mut battle=Battle::new(&pack,&setup,Recorder::Log);battle.st.actors[2].protecting=Some((1,100));battle.st.actors[2].covering=true;
+    battle.apply_effect(&Effect::Damage(damage),Ctx {part:Some(PartId(1)),..context(&battle)},1);let impact=&battle.st.impacts[0];assert_eq!((impact.intended,impact.intended_part,impact.target,impact.part),(ActorId(1),Some(PartId(1)),ActorId(2),Some(PartId(0))));
+    assert!(battle.st.actors[1].statuses.is_empty());assert!(battle.st.actors[1].wounds.is_empty());assert_eq!(battle.st.actors[2].wounds[0].part,PartId(0));assert_eq!(battle.st.actors[2].wounds[0].by,Some(0));
+    assert!(battle.st.actors[2].statuses.iter().any(|status|status.status==StatusId(0)&&status.scope==crate::state::ControlScope::Part(PartId(0))));assert!(!battle.st.actors[2].statuses.iter().any(|status|status.status==StatusId(1)));
+    let wound=battle.log().events.iter().find(|event|matches!(event.kind,crate::record::EventKind::WoundCreated {target:ActorId(2),part:PartId(0),..})).unwrap();assert_eq!(wound.cause,Some(impact.cause));
+}
+
+#[test]
+fn every_eligible_armor_layer_absorbs_and_wears_after_the_fourth_layer() {
+    let mut pack=pack();let EquipKind::Armor(armor)=&mut pack.equipment[0].kind else {panic!("armor")};armor.protection[0].1=10;pack.channels[0].ablation=1000;
+    let mut setup=setup();setup.limits.max_events=1000;setup.combatants[1].equipment=(0..8).map(|raw|Equipped {visor_open:false,part:Some(PartId(0)),slot:EquipSlot(0),equipment:EquipmentId(0),integrity:100,quality:1000,provenance:raw}).collect();
+    let mut battle=Battle::new(&pack,&setup,Recorder::Full);let damage=DamageSpec {power:Power::Fixed(100),scale:1000,accuracy:1000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new()};battle.apply_effect(&Effect::Damage(damage),Ctx {part:Some(PartId(0)),..context(&battle)},1);
+    assert_eq!((battle.st.impacts[0].penetration,battle.st.impacts[0].vitality),(20,20));assert!(battle.st.actors[1].gear.iter().all(|gear|gear.integrity==90));assert_eq!(battle.log().events.iter().filter(|event|matches!(event.kind,crate::record::EventKind::ArmorDamaged {amount:10,..})).count(),8);
+}
+
+#[test]
+fn eligible_wounds_use_the_full_u8_definition_domain() {
+    let mut pack=pack();pack.wounds=(0..=u8::MAX).map(|raw|WoundDef {name:format!("eligible-wound-{raw}"),weight:1,depth_min:0,depth_max:1000,severity:1,part_tags:vec![TagId(0)],..Default::default()}).collect();let mut late=false;
+    for seed in 1..=32 {
+        let mut setup=setup();setup.seed=seed;let mut battle=Battle::new(&pack,&setup,Recorder::Log);let ctx=context(&battle);battle.wound(1,Some(0),100,0,ChannelId(0),crate::record::Degree::Hit,Some(0),ctx.cause,ctx,100);
+        let selected=battle.st.actors[1].wounds[0].wound;late|=selected.0>=200;
+        assert!(battle.log().events.iter().any(|event|matches!(event.kind,crate::record::EventKind::WoundCreated {target:ActorId(1),part:PartId(0),kind,..} if kind==selected)));
+        let restored=Battle::restore(&pack,&battle.snapshot());assert_eq!(restored.st.actors[1].wounds,battle.st.actors[1].wounds);
+    }
+    assert!(late,"eligible definitions beyond a small candidate buffer remain selectable");
+}
+
+#[test]
+fn attack_trace_uses_the_physical_sources_accuracy_and_its_actual_contributors() {
+    let mut pack=pack();pack.core.accuracy=Some(StatId(0));
+    pack.statuses.push(StatusDef {name:"impaired-source".into(),duration:100,modifiers:vec![Modifier {stat:StatId(0),kind:ModKind::Flat,amount:-500,category:0,per_stack:false}],..Default::default()});
+    let mut battle=Battle::new(&pack,&setup(),Recorder::Full);battle.apply_status(0,crate::statuses::Applying {scope:crate::state::ControlScope::Part(PartId(0)),..crate::statuses::Applying::new(StatusId(0),Some(1))},battle.st.root);
+    let spec=DamageSpec {power:Power::Fixed(100),scale:1000,accuracy:1000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:0,local_tags:Vec::new(),local_tissues:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new()};
+    battle.strike(&spec,Ctx {source_part:Some(PartId(0)),..context(&battle)},1);
+    assert_eq!(battle.st.actors[0].stats[0],1000,"body aggregate remains unchanged");
+    let detail=battle.st.trace.records.iter().find_map(|record|match &record.detail {crate::record::Detail::Stat {actor:ActorId(0),stat:StatId(0),value,parts}=>Some((*value,parts)),_=>None}).expect("full trace describes attack accuracy");
+    assert_eq!(detail.0,500);assert!(detail.1.contains(&crate::record::StatPart::Status(StatusId(0),-500)));
+    let frozen=crate::state::FrozenOffense {gear:None,worth:1000,power:1000,accuracy:500,tuned_power:0,tuned_accuracy:0,damage_scale:1000,quality:1000,reach:0,height:0,band:0};
+    battle.st.actors[0].statuses.clear();battle.st.actors[0].mods_dirty=true;battle.refresh(0);
+    battle.strike(&spec,Ctx {source_part:Some(PartId(0)),offense:Some(frozen),..context(&battle)},1);
+    let detail=battle.st.trace.records.iter().rev().find_map(|record|match &record.detail {crate::record::Detail::Stat {actor:ActorId(0),stat:StatId(0),value,parts}=>Some((*value,parts)),_=>None}).unwrap();
+    assert_eq!(detail.0,500,"a released payload retains its measured accuracy");assert!(detail.1.is_empty(),"current modifiers cannot explain a previous release snapshot");
 }

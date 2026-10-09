@@ -49,8 +49,10 @@ Commands:
   check [--full] [--docs] [--only <SUITE>]
       Run the health suites; nonzero exit on any failure. --full includes the heavy sweeps,
       --docs checks that every crate is in the layout blocks instead of running the engine, --only runs a single suite by name.
-  audit
-      Export the complete versioned anatomical, physical, source and narration inventory as JSON.
+  audit [--check] [--review <JSON>]
+      Export the versioned inventory and named production contracts as JSON. --check validates
+      every production semantic review field against its contract and required fixture.
+      --review defaults to docs/battle/semantic-review.json.
   help
       Print this help.
 
@@ -73,7 +75,7 @@ struct Cli {
 }
 
 enum Cmd {
-    Audit,
+    Audit { check:bool, review:PathBuf },
     Run { scenario: String, seed: u64, recorder: String, cell: usize, out: Option<PathBuf> },
     Digests { seed: u64 },
     Sweep { scenario: String, seeds: Option<String>, json: bool },
@@ -118,8 +120,8 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     let mut values = Vec::new();
     let (mut seed, mut cell, mut fights, mut seed_count, mut event) = (None::<u64>, None::<usize>, None::<u64>, None::<u32>, None::<u32>);
     let (mut recorder_mode, mut tier, mut viewpoint, mut seeds, mut only) = (None, None, None, None, None);
-    let (mut out, mut dashboard) = (None::<PathBuf>, None::<PathBuf>);
-    let (mut json, mut explain, mut full, mut docs) = (false, false, false, false);
+    let (mut out, mut dashboard, mut review) = (None::<PathBuf>, None::<PathBuf>, None::<PathBuf>);
+    let (mut json, mut explain, mut full, mut docs, mut audit_check) = (false, false, false, false, false);
     while let Some(arg) = parser.next()? {
         // Sources and help are accepted anywhere: before the command they set the defaults for it, after it they override.
         let command = name.as_deref();
@@ -152,6 +154,8 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             (Some("check"), Long("full")) => full = true,
             (Some("check"), Long("docs")) => docs = true,
             (Some("check" | "tournament"), Long("only")) => only = Some(text(&mut parser)?),
+            (Some("audit"),Long("check"))=>audit_check=true,
+            (Some("audit"),Long("review"))=>review=Some(path(&mut parser)?),
             (_, arg) => return Err(arg.unexpected().into()),
         }
     }
@@ -168,7 +172,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "trace-diff" => { let [a, b] = positionals(values, ["A", "B"])?; Cmd::TraceDiff { a: a.into(), b: b.into() } }
         "bench" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Bench { scenario, fights: fights.unwrap_or(2000) } }
         "tournament" => { positionals(values, [])?; Cmd::Tournament { seeds: seed_count.unwrap_or(a2_battlelab::bounds::TOURNAMENT_SEEDS), only, dashboard, json } }
-        "audit" => {positionals(values,[])?;Cmd::Audit}
+        "audit" => {positionals(values,[])?;Cmd::Audit {check:audit_check,review:review.unwrap_or_else(||"docs/battle/semantic-review.json".into())}}
         "check" => { positionals(values, [])?; Cmd::Check { full, docs, only } }
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
@@ -268,7 +272,17 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let scenario = lab.scenario(&scenario)?;
             print!("{}", bench::table(&scenario.name, fights, &bench::measure(&lab, scenario, fights)));
         }
-        Cmd::Audit => {let lab=Lab::load(&cli.sources)?;println!("{}",serde_json::to_string_pretty(&a2_battlelab::audit::inventory(&lab))?);}
+        Cmd::Audit {check,review} => {
+            if check {
+                let entries=a2_battlelab::audit::check(&cli.sources.content,&review,&a2_battlelab::lab::root())?;
+                println!("{entries} production mechanical contracts have complete current semantic review evidence");
+            } else {
+                let (pack,text)=Lab::load_packs(&cli.sources)?;let mut inventory=a2_battlelab::audit::inventory(&pack,&text);
+                inventory["production_fingerprint"]=serde_json::to_value(a2_cardinal::battle::compile_battle_unlocked(&cli.sources.content)?.0.fingerprint())?;
+                inventory["production_contracts"]=serde_json::to_value(a2_battlelab::audit::contracts(&cli.sources.content)?)?;
+                println!("{}",serde_json::to_string_pretty(&inventory)?);
+            }
+        }
         Cmd::Check { full, docs, only } => {
             if docs {
                 return Ok(match check::docs() {

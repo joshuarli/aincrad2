@@ -1,4 +1,3 @@
-// Imported from content cards.
 // States a pack of cards brought, and how each reads on someone.
 
 battle {
@@ -28,8 +27,8 @@ battle {
 
     status "hamstrung" tags="leg mobility" {
         duration 220
-        modifier stat="fleet" kind="permille" amount=-350 category="leg"
-        modifier stat="evasion" kind="permille" amount=-160 category="leg"
+        impairs "mobility" share=350
+        impairs "balance" share=160
     }
 
     status "braced" tags="stance" {

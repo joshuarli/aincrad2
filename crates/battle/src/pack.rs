@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 15;
+pub const BATTLE_PACK_FORMAT: u32 = 16;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -157,13 +157,13 @@ impl BossBridge {
             let when = || ScriptWhen::Once(boss, Predicate::And(vec![Predicate::Cmp(Quantity::GaugeShare(pack.core.vitality),Op::Gt,Quantity::Const(0)),Predicate::Cmp(Quantity::GaugeShare(pack.core.vitality), Op::Lt, Quantity::Const(phase.below))]));
             steps.push(ScriptStep { when: when(), action: ScriptAction::Doctrine(boss, phase.doctrine) });
             if let Some(equipment)=phase.draw {steps.push(ScriptStep {when:when(),action:ScriptAction::Effect(boss,Effect::Draw {equipment})});}
-            if let Some(status) = phase.status { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::ApplyStatus { status, ticks: 0, stacks: 1, who: Who::Target }) }); }
+            if let Some(status) = phase.status { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::ApplyStatus { status, ticks: 0, stacks: 1, who: Who::Target, scope:StatusScope::Body }) }); }
             let Some(sentinel) = self.sentinel else { continue; };
             let species = &pack.species[sentinel.index()];
             let arrive = if phase.adds_per == 0 { usize::from(phase.adds) } else { usize::from(phase.adds) * (against / usize::from(phase.adds_per)) };
             for _ in 0..arrive {
                 let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped {visor_open:false,part:None, slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
-                steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(CombatantSetup {
+                steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
                     id: ActorId(arriving), side, species: sentinel, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), qualities: Vec::new(), injuries: Vec::new(),
                     start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:crate::setup::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
                 })) });
@@ -433,6 +433,7 @@ pub struct Core {
     pub mobility: Option<CapacityId>,
     /// The fact kind that records how well a technique's telegraph is known.
     pub signature: Option<FactKey>,
+    pub defeat: Option<FactKey>,
 }
 
 /// A derived stat: `clamp((base + Σ source × permille) × Π capacity share)`.
@@ -725,6 +726,7 @@ pub enum IntentKind {
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct AbilityDef {
+    pub delivery: Delivery,
     /// A body hit must contact a selected live part with this role.
     pub restricted: Option<PartTag>,
     /// Surface height crossed by this action; prone bodies expose all surfaces low.
@@ -760,6 +762,21 @@ pub struct AbilityDef {
     /// May be aimed at a part.
     pub aimable: bool,
     pub stance: Option<StanceId>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum Delivery {
+    #[default]
+    Contact,
+    Projectile { travel_ticks: u32 },
+    Sustained { interval_ticks: u32 },
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum StatusScope {
+    #[default]
+    Body,
+    Contact,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -869,7 +886,7 @@ pub enum Effect {
     Gauge { gauge: GaugeId, amount: Quantity, share: bool, who: Who },
     /// Closes wounds and removes statuses that answer to the treatment class. Never restores a gauge.
     Treat { class: TagId, who: Who },
-    ApplyStatus { status: StatusId, ticks: u32, stacks: u8, who: Who },
+    ApplyStatus { status: StatusId, ticks: u32, stacks: u8, who: Who, scope: StatusScope },
     RemoveStatus { tag: TagId, who: Who },
     Wound { wound: WoundId, part: TagId },
     Sever { part: TagId },
@@ -908,6 +925,8 @@ pub enum Effect {
     /// The target hears what the actor is sure of about the enemies still fighting, and
     /// holds it as a briefing at this share of the actor's confidence, permille.
     Tell { share: i32 },
+    /// A confident account of a witnessed decisive death, heard by nearby allies.
+    ReportDefeat { share: i32 },
     /// A leader's word to the whole side: go for the target, or for a part when one is
     /// named. It replaces the earlier order of its kind; from anyone else it is only noise.
     Order { part: Option<PartTag> },
@@ -957,6 +976,7 @@ pub enum Bias {
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct StatusDef {
+    pub impairs: Vec<(CapacityId, i32)>,
     pub name: String,
     pub tags: Vec<TagId>,
     pub stacking: Stacking,

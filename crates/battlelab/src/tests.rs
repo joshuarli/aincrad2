@@ -449,7 +449,7 @@ impl a2_battle::Decider for Single {
             .or_else(|| view.legal.iter().find(|legal| legal.ability == self.wait))
             .or_else(|| view.legal.first())
             .expect("a battle decision has a legal action");
-        a2_battle::ActionIntent { ability: legal.ability, targets: legal.target.map_or(a2_battle::TargetSpec::SelfOnly, |target| a2_battle::TargetSpec::Actors(vec![target])), aim: None, stance: None }
+        a2_battle::ActionIntent { instance:legal.instance,generation:legal.generation,ability: legal.ability, targets: legal.target.map_or(a2_battle::TargetSpec::SelfOnly, |target| a2_battle::TargetSpec::Actors(vec![target])), aim: None, stance: None }
     }
 }
 
@@ -458,7 +458,7 @@ pub(crate) fn ability(lab: &Lab, name: &str) -> a2_battle::AbilityId { a2_battle
 pub(crate) fn human(lab: &Lab, id: u16, side: u8) -> a2_battle::CombatantSetup {
     let species = lab.pack.species.iter().position(|def| def.name == "human").unwrap();
     let sword = lab.pack.equipment.iter().position(|def| def.name == "longsword").unwrap();
-    a2_battle::CombatantSetup {
+    a2_battle::CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
         id: a2_battle::ActorId(id), side: a2_battle::SideId(side), species: a2_battle::SpeciesId(species as u16), body: lab.pack.species[species].body, attributes: vec![], build: Default::default(),
         equipment: vec![a2_battle::Equipped {visor_open:false,part:None, slot: lab.pack.equipment[sword].slot, equipment: a2_battle::EquipmentId(sword as u16), integrity: 100, quality: 1000, provenance: 0 }], consumables: vec![], qualities: vec![], injuries: vec![], start_shares: Vec::new(), start_gauges: vec![], start_statuses: vec![],
         order_scope:a2_battle::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: vec![], doctrine: lab.pack.species[species].doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
@@ -482,7 +482,7 @@ fn stabilization_halts_blood_loss_without_restoring_the_fallen() {
     // One fighter starts a breath from collapse and bleeding; their ally only ever tends the fallen.
     let mut hurt = human(&lab, 0, 0);
     hurt.start_gauges = vec![(lab.pack.core.vitality, 1)];
-    hurt.injuries = vec![a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: a2_battle::PartId(0), wound: Some(deep_cut), severity: 2, permanent: false, treated: false, prosthetic: None }];
+    hurt.injuries = vec![a2_battle::Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: a2_battle::PartId(0), wound: Some(deep_cut), severity: 2, permanent: false, treated: false, prosthetic: None }];
     let battle_setup = setup(vec![hurt, human(&lab, 1, 0), human(&lab, 2, 1)], 11);
     let mut battle = Battle::new(&lab.pack, &battle_setup, Recorder::Log);
     let mut medic = Single { want: ability(&lab, "stabilize"), wait: lab.pack.core.wait };
@@ -520,7 +520,7 @@ fn stabilize_is_only_offered_for_someone_who_is_down() {
     let Step::Need(request) = battle.advance() else { panic!("a fresh fight needs a choice") };
     let stabilize = ability(&lab, "stabilize");
     assert!(request.view.legal.iter().all(|legal| legal.ability != stabilize));
-    let intent = a2_battle::ActionIntent { ability: stabilize, targets: a2_battle::TargetSpec::Actors(vec![a2_battle::ActorId(1)]), aim: None, stance: None };
+    let intent = a2_battle::ActionIntent {instance:crate::tests::intent(&battle,request.actor,stabilize,None).instance,generation:a2_battle::SourceGeneration(0),ability: stabilize, targets: a2_battle::TargetSpec::Actors(vec![a2_battle::ActorId(1)]), aim: None, stance: None };
     assert_eq!(battle.submit(request.actor, intent), Err(a2_battle::Reject::IllegalIntent(a2_battle::LegalityReason::BadTarget)));
 }
 
@@ -554,13 +554,13 @@ fn a_two_handed_weapon_cannot_be_used_or_taken_back_up_with_one_working_hand() {
     // The left hand was lost in an earlier fight.
     let body = &lab.pack.bodies[spearman.body.index()];
     let left_hand = body.parts.iter().position(|part| part.name == "left-hand").unwrap();
-    spearman.injuries = vec![a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: a2_battle::PartId(left_hand as u8), wound: None, severity: 3, permanent: true, treated: true, prosthetic: None }];
+    spearman.injuries = vec![a2_battle::Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: a2_battle::PartId(left_hand as u8), wound: None, severity: 3, permanent: true, treated: true, prosthetic: None }];
     let mut battle = Battle::new(&lab.pack, &setup(vec![spearman, human(&lab, 1, 1)], 5), Recorder::Off);
     // The burdened spearman is a little slower to the first decision; let the other fighter wait.
     let request = loop {
         let Step::Need(request) = battle.advance() else { panic!("the fight ended before the spearman chose") };
         if request.actor.0 == 0 { break request; }
-        battle.submit(request.actor, a2_battle::ActionIntent { ability: lab.pack.core.wait, targets: a2_battle::TargetSpec::SelfOnly, aim: None, stance: None }).unwrap();
+        battle.submit(request.actor, a2_battle::ActionIntent {instance:request.view.legal.iter().find(|legal|legal.ability==lab.pack.core.wait).unwrap().instance,generation:a2_battle::SourceGeneration(0),ability: lab.pack.core.wait, targets: a2_battle::TargetSpec::SelfOnly, aim: None, stance: None }).unwrap();
     };
     assert_eq!(battle.state().actors[0].parts[left_hand].condition, Condition::Gone);
     let (thrust, punch, recover) = (ability(&lab, "thrust"), ability(&lab, "punch"), ability(&lab, "recover-weapon"));
@@ -633,17 +633,18 @@ fn a_decision_weighs_the_complete_offer_however_many_abilities_exist() {
     let request = loop {
         let Step::Need(request) = battle.advance() else { panic!("the fight ended early") };
         if request.actor.0 == 0 { break request; }
-        battle.submit(request.actor, a2_battle::ActionIntent { ability: lab.pack.core.wait, targets: a2_battle::TargetSpec::SelfOnly, aim: None, stance: None }).unwrap();
+        battle.submit(request.actor, a2_battle::ActionIntent {instance:request.view.legal.iter().find(|legal|legal.ability==lab.pack.core.wait).unwrap().instance,generation:a2_battle::SourceGeneration(0),ability: lab.pack.core.wait, targets: a2_battle::TargetSpec::SelfOnly, aim: None, stance: None }).unwrap();
     };
     assert!(request.view.legal.len()>=80,"all forty techniques against both opponents remain legal");
-    let mut sorted = request.view.legal.clone();
+    let choices:Vec<_>=request.view.legal.iter().collect();
+    let mut sorted = choices.clone();
     sorted.sort();
-    assert_eq!(sorted, request.view.legal, "candidates come in ascending (ability, target) order");
+    assert_eq!(sorted, choices, "candidates come in ascending (instance, target) order");
     let mut first = a2_battle::Doctrine::new(&lab.pack);
     let chosen = first.choose(&request.view);
-    assert_eq!(first.last.2 as usize,request.view.legal.len(),"the doctrine weighed the complete offer");
+    assert_eq!(first.last.2,request.view.legal.len(),"the doctrine weighed the complete offer");
     assert_eq!(chosen, a2_battle::Doctrine::new(&lab.pack).choose(&request.view), "the same view draws the same choice");
-    assert!(request.view.legal.contains(&a2_battle::LegalIntent { ability: chosen.ability, target: match &chosen.targets { a2_battle::TargetSpec::Actors(ids) => ids.first().copied(), _ => None } }));
+    assert!(request.view.legal.iter().any(|legal|legal.instance==chosen.instance&&legal.generation==chosen.generation&&legal.ability==chosen.ability&&legal.target==match &chosen.targets {a2_battle::TargetSpec::Actors(ids)=>ids.first().copied(),_=>None}));
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -948,8 +949,12 @@ fn a_possessive_stays_outside_the_name_it_follows_and_hostile_names_are_escaped_
     assert!(seen.borrow().iter().all(|(mention, label)| match mention { Mention::Combatant(actor) => *label == format!("X<{}&co>", actor.0), _ => true }));
 }
 
-pub(crate) fn intent(ability: a2_battle::AbilityId, target: Option<u16>) -> a2_battle::ActionIntent {
-    a2_battle::ActionIntent { ability, targets: target.map_or(a2_battle::TargetSpec::SelfOnly, |target| a2_battle::TargetSpec::Actors(vec![a2_battle::ActorId(target)])), aim: None, stance: None }
+pub(crate) fn intent(battle:&a2_battle::Battle<'_>,actor:a2_battle::ActorId,ability: a2_battle::AbilityId, target: Option<u16>) -> a2_battle::ActionIntent {
+    let fighter=battle.state().actors.iter().find(|fighter|fighter.id==actor).expect("fixture actor");
+    let slot=fighter.abilities.iter().position(|known|known.ability==ability);
+    let instance=slot.map_or(a2_battle::AbilityInstanceId(u32::MAX),|slot|a2_battle::AbilityInstanceId(slot as u32));
+    let generation=slot.map_or(a2_battle::SourceGeneration(0),|slot|fighter.abilities[slot].generation);
+    a2_battle::ActionIntent { instance,generation,ability, targets: target.map_or(a2_battle::TargetSpec::SelfOnly, |target| a2_battle::TargetSpec::Actors(vec![a2_battle::ActorId(target)])), aim: None, stance: None }
 }
 
 #[test]
@@ -983,13 +988,13 @@ fn turning_away_from_an_enemy_in_reach_draws_a_reaction_from_everyone_able_to_gi
                 // Each watcher strikes once to lock on, then alternates between standing ready and being caught mid-motion.
                 let engaged = !state.actors[usize::from(who)].engaged.is_empty();
                 let striking = !engaged || (seed + u64::from(who) + u64::from(request.view.now)) % 3 == 0;
-                let choice = if striking { intent(slash, Some(0)) } else if seed % 2 == 0 { intent(watch, None) } else { intent(guard, None) };
-                if battle.submit(request.actor, choice).is_err() { battle.submit(request.actor, intent(wait, None)).unwrap(); }
+                let choice = if striking { intent(&battle,request.actor,slash, Some(0)) } else if seed % 2 == 0 { intent(&battle,request.actor,watch, None) } else { intent(&battle,request.actor,guard, None) };
+                if battle.submit(request.actor, choice).is_err() { battle.submit(request.actor, intent(&battle,request.actor,wait, None)).unwrap(); }
                 continue;
             }
             let locked: Vec<u16> = state.actors[0].engaged.clone();
             if left || locked.len() < usize::from(watchers) {
-                let choice = intent(wait, None);
+                let choice = intent(&battle,request.actor,wait, None);
                 let statuses: Vec<String> = state.actors[0].statuses.iter().map(|status| lab.pack.statuses[status.status.index()].name.clone()).collect();
                 battle.submit(request.actor, choice).unwrap_or_else(|error| {
                     panic!("seed {seed}: runner could not wait ({error:?}); statuses {statuses:?}; legal {:?}", request.view.legal);
@@ -998,10 +1003,10 @@ fn turning_away_from_an_enemy_in_reach_draws_a_reaction_from_everyone_able_to_gi
             }
             // Everyone has hold of the runner. Who could answer if it turned its back now?
             let ready: Vec<u16> = locked.iter().copied().filter(|other| battle.would_react(a2_battle::ActorId(*other), TriggerKind::LeavesReach, a2_battle::ActorId(0))).collect();
-            if ready.is_empty() && patience > 0 { patience -= 1; battle.submit(request.actor, intent(wait, None)).unwrap(); continue; }
+            if ready.is_empty() && patience > 0 { patience -= 1; battle.submit(request.actor, intent(&battle,request.actor,wait, None)).unwrap(); continue; }
             let careful = seed % 5 == 0;
             let before = battle.log().events.len();
-            battle.submit(request.actor, intent(if careful { slip } else { bolt }, None)).unwrap();
+            battle.submit(request.actor, intent(&battle,request.actor,if careful { slip } else { bolt }, None)).unwrap();
             left = true;
             // The departure resolves on this tick: advance once more and read what it caused.
             let next = battle.advance();
@@ -1021,8 +1026,8 @@ fn turning_away_from_an_enemy_in_reach_draws_a_reaction_from_everyone_able_to_gi
             }
             if let Step::Done(outcome) = next { break outcome; }
             if let Step::Need(request) = next {
-                let choice = if request.actor.0 == 0 { intent(wait, None) } else { intent(watch, None) };
-                if battle.submit(request.actor, choice).is_err() { battle.submit(request.actor, intent(wait, None)).unwrap(); }
+                let choice = if request.actor.0 == 0 { intent(&battle,request.actor,wait, None) } else { intent(&battle,request.actor,watch, None) };
+                if battle.submit(request.actor, choice).is_err() { battle.submit(request.actor, intent(&battle,request.actor,wait, None)).unwrap(); }
             }
             if battle.state().actors[0].life != LifeState::Active { continue; }
         };
@@ -1048,8 +1053,8 @@ fn area_shapes_land_on_exactly_who_the_line_of_bands_puts_in_them_friend_or_foe(
         let mut battle = Battle::new(&lab.pack, &fight, Recorder::Log);
         loop {
             let Step::Need(request) = battle.advance() else { panic!("the fight ended before the caster acted") };
-            if request.actor.0 != 0 { battle.submit(request.actor, intent(lab.pack.core.wait, None)).unwrap(); continue; }
-            battle.submit(request.actor, intent(ability(&lab, name), Some(primary))).unwrap();
+            if request.actor.0 != 0 { battle.submit(request.actor, intent(&battle,request.actor,lab.pack.core.wait, None)).unwrap(); continue; }
+            battle.submit(request.actor, intent(&battle,request.actor,ability(&lab, name), Some(primary))).unwrap();
             let _ = battle.advance();
             let mut struck: Vec<u16> = battle.log().events.iter().filter_map(|event| match event.kind { EventKind::DamageApplied { target, by: Some(by), .. } if by.0 == 0 => Some(target.0), _ => None }).collect();
             struck.sort();
@@ -1081,8 +1086,8 @@ fn blows_that_land_on_a_friend_are_recorded_as_friendly_fire_once_each_with_thei
     let mut battle = Battle::new(&lab.pack, &fight, Recorder::Log);
     loop {
         let Step::Need(request) = battle.advance() else { panic!("the fight ended early") };
-        if request.actor.0 != 0 { battle.submit(request.actor, intent(lab.pack.core.wait, None)).unwrap(); continue; }
-        battle.submit(request.actor, intent(ability(&lab, "lance"), Some(2))).unwrap();
+        if request.actor.0 != 0 { battle.submit(request.actor, intent(&battle,request.actor,lab.pack.core.wait, None)).unwrap(); continue; }
+        battle.submit(request.actor, intent(&battle,request.actor,ability(&lab, "lance"), Some(2))).unwrap();
         let _ = battle.advance();
         break;
     }
@@ -1170,7 +1175,7 @@ fn a_timed_parry_turns_the_blow_and_draws_the_answering_cut() {
             let paid = trace.for_event(event.id).find_map(|detail| match detail { a2_battle::record::Detail::Guard { stamina, .. } => Some(*stamina), _ => None }).unwrap();
             assert!(paid > 0, "seed {seed}: a blow was turned for nothing");
             // The answer follows as a reaction caused by the parry itself.
-            assert!(outcome.log.events[index..].iter().any(|later| later.cause == Some(event.id) && matches!(later.kind, EventKind::Reacted { actor, ability, against } if actor.0 == 1 && ability == counter && against.0 == 0)), "seed {seed}: no answering cut after a held parry");
+            assert!(outcome.log.events[index..].iter().any(|later| later.cause == Some(event.id) && matches!(later.kind, EventKind::Reacted { actor, ability, against, .. } if actor.0 == 1 && ability == counter && against.0 == 0)), "seed {seed}: no answering cut after a held parry");
             turned += 1;
         }
     }
@@ -1241,7 +1246,7 @@ fn a_medic_stabilizes_once_and_can_get_the_fallen_back_up_when_nothing_is_near()
                         Single { want: wanted, wait: lab.pack.core.wait }.choose(&request.view)
                     }
                     2 => enemy.choose(&request.view),
-                    _ => intent(lab.pack.core.wait, None),
+                    _ => intent(&battle,request.actor,lab.pack.core.wait, None),
                 };
                 battle.submit(request.actor, choice).unwrap();
             }
@@ -1476,14 +1481,14 @@ fn tempo_company_voices_rescues_abandonment_and_phase_expectations_gain_no_suppo
         let mut state=company_first_blood(&pack,2,false, |_|{});
         if wanted==Deed::Rescued {
             state.actors[2].life=LifeState::Downed;state.actors[2].gauges[pack.core.vitality.index()].cur=0;
-            state.actors[2].statuses.push(a2_battle::state::StatusState {status:pack.core.downed.unwrap(),stacks:1,until:0,by:None,next_tick:0,uid:state.next_uid,held:true});state.next_uid+=1;
+            state.actors[2].statuses.push(a2_battle::state::StatusState {owner:None,scope:a2_battle::state::ControlScope::Body,status:pack.core.downed.unwrap(),stacks:1,until:0,by:None,next_tick:0,uid:state.next_uid,held:true});state.next_uid+=1;
         }
         let mut battle=Battle::restore(&pack,&state_bytes(&pack,&state));
         let Step::Need(request)=battle.advance() else {panic!("the doer can help a companion");};assert_eq!(request.actor,ActorId(0));
         let ability=ability(&lab,name);let target=if wanted==Deed::Rallied {None} else {Some(ActorId(2))};
         assert!(request.view.legal.iter().any(|choice|choice.ability==ability&&choice.target==target));
         let targets=target.map_or(a2_battle::TargetSpec::SelfOnly,|actor|a2_battle::TargetSpec::Actors(vec![actor]));
-        battle.submit(ActorId(0),a2_battle::ActionIntent {ability,targets,aim:None,stance:None}).unwrap();
+        battle.submit(ActorId(0),a2_battle::ActionIntent {instance:request.view.legal.iter().find(|legal|legal.ability==ability).unwrap().instance,generation:a2_battle::SourceGeneration(0),ability,targets,aim:None,stance:None}).unwrap();
         let _=battle.advance();
         let deed=battle.log().events.iter().find(|event|matches!(event.kind,EventKind::Deed {kind,..} if kind==wanted)).expect("the action produces its existing deed").id;
         let state=battle.state();
@@ -1675,7 +1680,7 @@ fn teamwork_shared_fights_advance_the_switch_and_its_first_blow_keeps_the_call_a
         let mut caller=human(&lab,0,0);caller.placement.slot=0;
         let mut partner=human(&lab,1,0);partner.placement.slot=2;partner.bonds=vec![Bond {other:ActorId(0),strength:500,fights}];
         let mut fight=setup(vec![caller,partner,human(&lab,2,1)],3);fight.limits.max_ticks=80;
-        fight.script=vec![ScriptStep {when:ScriptWhen::At(0),action:ScriptAction::Effect(ActorId(2),Effect::ApplyStatus {status:lab.pack.core.staggered.unwrap(),ticks:34,stacks:1,who:Who::Target})}];
+        fight.script=vec![ScriptStep {when:ScriptWhen::At(0),action:ScriptAction::Effect(ActorId(2),Effect::ApplyStatus {scope:a2_battle::pack::StatusScope::Body,status:lab.pack.core.staggered.unwrap(),ticks:34,stacks:1,who:Who::Target})}];
         let mut battle=Battle::new(&lab.pack,&fight,Recorder::Log);let mut submitted=false;
         loop {match battle.advance() {
             Step::Done(outcome)=>break *outcome,
@@ -1684,7 +1689,7 @@ fn teamwork_shared_fights_advance_the_switch_and_its_first_blow_keeps_the_call_a
                 let want=if request.actor==ActorId(0)&&!submitted {switch} else if request.actor==ActorId(1)&&called {basic} else {lab.pack.core.wait};
                 let choice=request.view.legal.iter().find(|legal|legal.ability==want).or_else(||request.view.legal.iter().find(|legal|legal.ability==lab.pack.core.wait)).unwrap();
                 if choice.ability==switch {submitted=true;}
-                let intent=a2_battle::ActionIntent {ability:choice.ability,targets:choice.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target])),aim:None,stance:None};
+                let intent=a2_battle::ActionIntent {instance:choice.instance,generation:choice.generation,ability:choice.ability,targets:choice.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target])),aim:None,stance:None};
                 battle.submit(request.actor,intent).unwrap();
             }
         }}
@@ -1706,7 +1711,7 @@ fn teamwork_cover_intercepts_while_the_defender_is_committed_and_keeps_a_cornere
     let lab=lab();let mut fight=setup(vec![human(&lab,0,0),human(&lab,1,0),human(&lab,2,1)],5);fight.limits.max_ticks=100;
     let battle=Battle::new(&lab.pack,&fight,Recorder::Log);let mut state=battle.state().clone();
     state.actors[1].life=LifeState::Downed;state.actors[1].gauges[lab.pack.core.vitality.index()].cur=0;state.actors[1].stable=true;
-    state.actors[1].statuses.push(a2_battle::state::StatusState {status:lab.pack.core.downed.unwrap(),stacks:1,until:0,by:None,next_tick:0,uid:state.next_uid,held:true});state.next_uid+=1;
+    state.actors[1].statuses.push(a2_battle::state::StatusState {owner:None,scope:a2_battle::state::ControlScope::Body,status:lab.pack.core.downed.unwrap(),stacks:1,until:0,by:None,next_tick:0,uid:state.next_uid,held:true});state.next_uid+=1;
     state.tempo.tide=-80;
     let mut battle=Battle::restore(&lab.pack,&state_bytes(&lab.pack,&state));let cover=ability(&lab,"cover");let cut=ability(&lab,"slash");let mut covered=false;
     loop {match battle.advance() {
@@ -1715,7 +1720,7 @@ fn teamwork_cover_intercepts_while_the_defender_is_committed_and_keeps_a_cornere
             let want=if request.actor==ActorId(0)&&!covered {cover} else if request.actor==ActorId(2) {cut} else {lab.pack.core.wait};
             let choice=request.view.legal.iter().find(|legal|legal.ability==want&&(request.actor!=ActorId(2)||legal.target==Some(ActorId(1)))).or_else(||request.view.legal.iter().find(|legal|legal.ability==lab.pack.core.wait)).unwrap();
             if choice.ability==cover {covered=true;}
-            battle.submit(request.actor,a2_battle::ActionIntent {ability:choice.ability,targets:choice.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target])),aim:None,stance:None}).unwrap();
+            battle.submit(request.actor,a2_battle::ActionIntent {instance:choice.instance,generation:choice.generation,ability:choice.ability,targets:choice.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target])),aim:None,stance:None}).unwrap();
         }
     }}
 }

@@ -73,7 +73,7 @@ mod tests {
         if routed {events.push(Event {id:EventId(events.len() as u32),tick:10,cause:None,kind:EventKind::Routed {actor:ActorId(1)}});}
         if ambushed {events.push(Event {id:EventId(events.len() as u32),tick:10,cause:None,kind:EventKind::Opening {kind:Meeting::Ambush(1),distance:1,notice:[0,0],parts:[a2_battle::tempo::NoticeParts {watch:0,stealth:0,approach:0,hidden:0,ground:0,perturbation:0,margin:0};2],approaches:[a2_battle::tempo::Approach::Arrayed;2]}});}
         events.push(Event {id:EventId(events.len() as u32),tick:10,cause:None,kind:EventKind::SideResolved {side:SideId(winner),result:a2_battle::SideResult::Won}});
-        let log=Log {events};let text=NarrationPack::default();let dossier=Dossier::default();
+        let log=Log {audiences:Vec::new(),events};let text=NarrationPack::default();let dossier=Dossier::default();
         let source=Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None};
         (shape(source),turns(source))
     }

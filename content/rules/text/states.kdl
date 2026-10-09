@@ -87,7 +87,7 @@ phrase "status-applied" when="status=parrying" {
 }
 phrase "status-applied" when="status=binding" {
     text "{actor} set the haft across what was coming."
-    text "{actor} waited on the blow with both hands wide on the wood."
+    text "{actor} waited on the blow with the haft braced across the line."
 }
 phrase "status-applied" when="status=beating" {
     text "{actor} cocked the weapon's head to knock the blow aside."

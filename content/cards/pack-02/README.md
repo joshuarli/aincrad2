@@ -8,6 +8,15 @@ into the content tree, which is every kind but the cast: the cast's files under
 `content/cast/` are written and kept by hand, and their cards are only checked. What
 the import writes, and by what rules, is under "What the import writes".
 
+The current tree keeps every floor's `library.kdl`, floor 1's `larder.kdl`,
+`town.kdl` and `waters.kdl`, and `rules/world/traits.kdl` by hand. The libraries
+retain authored chest locations. The larder and tavern retain the
+participation campaign's prices: Sardines on Toast costs 150 and sells for 65;
+Fisherman's Chowder costs 120 and sells for 45. Fish retain their tuned prices;
+traits retain the authored nerve modifiers and rank wording. Original card data
+remains unchanged here. Reimport reports these fourteen files as kept and preserves their
+exact source, while files still carrying the import mark are regenerated.
+
 ## What is here
 
 Four parts of thirteen: `shared-rules` (166 cards in two files, as it arrived),

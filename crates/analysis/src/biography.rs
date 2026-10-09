@@ -1106,19 +1106,19 @@ mod tests {
         let mut world=crate::test_run::told_world(&content,&pack,1);world.chronicle.clear();
         let body=&pack.bodies[pack.species[pack.bridge.as_ref().unwrap().player_species.index()].body.index()];
         let hand=u8::try_from(body.parts.iter().position(|part|part.name=="right-hand").unwrap()).unwrap();
-        let finger=u8::try_from(pack.wounds.iter().position(|wound|wound.name=="lost-finger").unwrap()).unwrap();
+        let scar=u8::try_from(pack.wounds.iter().position(|wound|wound.name=="scarred-hand").unwrap()).unwrap();
         let injury=|wound|a2_sim::bridge::Wounding::fresh(hand,wound,2,true,false,SimTime(10),None).chronicle_value();
-        world.chronicle.push(recorded(&content,0,10,"lasting-injury",&[0],injury(Some(finger))));
+        world.chronicle.push(recorded(&content,0,10,"lasting-injury",&[0],injury(Some(scar))));
         world.chronicle.push(recorded(&content,1,20,"lasting-injury",&[1],injury(None)));
         world.chronicle.push(recorded(&content,2,30,"abandoned",&[2,3],0));
         let lives=index(&world,&content);let place=&content.locations[0].name;
         let told=|player:u32|lives.lines(PlayerId(player)).iter().map(|line|line.text.clone()).collect::<Vec<_>>();
-        assert!(told(0).contains(&format!("Came away from {place} with a lost finger in the right hand.")),"{:?}",told(0));
+        assert!(told(0).contains(&format!("Came away from {place} with a scarred hand in the right hand.")),"{:?}",told(0));
         assert!(told(1).contains(&format!("Came away from {place} with the loss of the right hand.")),"{:?}",told(1));
         assert!(told(2).iter().any(|line|line.starts_with("Was left on the ground")&&line.contains(history::player_name(&world,&content,PlayerId(3)))));
         assert!(told(3).iter().any(|line|line.starts_with("Ran from a fight")&&line.contains(history::player_name(&world,&content,PlayerId(2)))));
         let event=&world.chronicle[0];
-        assert!(history::render(&world,&content,event).contains("with a lost finger in the right hand"),"the chronicle names the injury the same way");
+        assert!(history::render(&world,&content,event).contains("with a scarred hand in the right hand"),"the chronicle names the injury the same way");
     }
     #[test]
     fn gifted_keepsake_biographies_name_the_unique_item_in_both_lives() {

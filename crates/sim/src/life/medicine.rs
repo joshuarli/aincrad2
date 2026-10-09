@@ -10,7 +10,7 @@ use crate::tuning_trace::SkillLearningSource;
 
 use crate::receipt::Receipt;
 use a2_base::ids::*;
-use a2_base::fixed::mul_div;
+use a2_base::fixed::{ceil_div,mul_div};
 use a2_base::{Permille, SimTime};
 use a2_battle::ids::SpeciesId;
 use a2_battle::{BattlePack, Carryover};
@@ -149,19 +149,34 @@ impl World {
         counts[at]=counts[at].saturating_add(wounds);
         if fight {tally.fight_dressed=tally.fight_dressed.saturating_add(wounds);}
     }
+    /// Detached tissue has no active blood supply; only a real severable stump bleeds.
+    /// Skin closure stops blood loss without completing unrelated treatment dimensions.
+    fn bleeding_rate(&self,wound:&Wounding)->i32 {
+        if wound.treated||wound.prosthetic.is_some()||wound.open_until.is_some_and(|until|until<=self.time) {return 0;}
+        match wound.wound {
+            Some(kind) if wound.condition!=a2_battle::Condition::Gone=>{
+                let def=&self.battle.wounds[usize::from(kind)];
+                if def.treat_tags.iter().enumerate().any(|(dimension,tag)|self.battle.tags[tag.index()]=="treat:bleed"&&wound.care&(1u64<<dimension)!=0) {return 0;}
+                if def.clots>0&&wound.bled.saturating_add(crate::bridge::elapsed_blood_upkeeps(self.time.0.saturating_sub(wound.blood_checked.0),&self.battle))>=def.clots {0}else{def.bleed}
+            }
+            None if wound.condition==a2_battle::Condition::Gone=>self.battle.bridge.as_ref().map_or(0,|bridge|{let body=&self.battle.bodies[self.battle.species[bridge.player_species.index()].body.index()];if body.parts[usize::from(wound.part)].severable {body.stump_bleed}else{0}}),
+            _=>0,
+        }
+    }
+    fn needs_bleeding_rescue(&self,wound:&Wounding)->bool {
+        let bleed=self.bleeding_rate(wound);bleed>0&&wound.wound.is_none_or(|kind|self.battle.wounds[usize::from(kind)].clots==0&&self.content.medicine.heavy_bleed>0&&bleed>=i32::from(self.content.medicine.heavy_bleed))
+    }
+
     /// Someone has come out of a fight alive. With a part cut off and its stump unbound,
     /// or a wound that runs and will not clot left open, they are bleeding out: for a
     /// time by the blood they have left, and then they die of it.
     pub(crate) fn after_fight_bleeding(&mut self,id:PlayerId,fresh:&[Wounding],carry:&Carryover) {
         let rules=&self.content.medicine;
         let Some(condition)=rules.bleeding_out.filter(|_|rules.on()) else {return;};
-        let runs=|wound:&Wounding|!wound.treated&&match wound.wound {
-            None=>wound.prosthetic.is_none(),
-            Some(kind)=>{let def=&self.battle.wounds[usize::from(kind)];rules.heavy_bleed>0&&def.bleed>=i32::from(rules.heavy_bleed)&&def.clots==0},
-        };
-        if !fresh.iter().any(runs) {return;}
+        if !fresh.iter().chain(self.players[id.index()].fighting.injuries.iter()).any(|wound|self.needs_bleeding_rescue(wound)) {return;}
         let whole=self.battle.core.blood.map_or(0,|blood|i64::from(self.battle.gauges[blood.index()].max_base)).max(1);
-        let minutes=mul_div(i64::from(rules.bleed_minutes),i64::from(carry.blood.max(0)).min(whole),whole).max(i64::from(rules.bleed_floor)).max(1);
+        let safety=ceil_div(i64::from(carry.stabilized_ticks),i64::from(self.battle.rules.nerve_ticks_per_minute.max(1)));
+        let minutes=safety+mul_div(i64::from(rules.bleed_minutes),i64::from(carry.blood.max(0)).min(whole),whole).max(i64::from(rules.bleed_floor)).max(1);
         // Someone already bleeding out has no more time for a second wound.
         let left=self.players[id.index()].conditions.iter().find(|held|held.kind==condition).map(|held|i64::from(held.until.0-self.time.0));
         let minutes=u32::try_from(left.map_or(minutes,|left|left.min(minutes)).max(1)).expect("a bleed's time fits");
@@ -181,6 +196,7 @@ impl World {
         if !rules.on()||!self.players[id.index()].is_alive() {return false;}
         let bleed=rules.bleeding_out==Some(condition);
         let Some(stage)=rules.stage(condition).or(bleed.then_some(0)) else {return false;};
+        if bleed&&!self.players[id.index()].fighting.injuries.iter().any(|wound|self.needs_bleeding_rescue(wound)) {return true;}
         let last=bleed||stage+1==rules.stages.len();
         if !bleed {
             // The body may throw an infection off unaided, the likelier the faster it mends.
@@ -245,7 +261,7 @@ impl World {
         loss.dressing=quality;loss.open_until=Some(self.time);
         loss.open_until=Some(self.healing(&loss,quality,None).1);
         let value=loss.chronicle_value();
-        self.players[id.index()].fighting.injuries.push(loss);
+        self.add_wounding(id,loss);
         let counts=&mut self.combat_metrics.injuries;counts.permanent=counts.permanent.saturating_add(1);
         value
     }
@@ -260,11 +276,18 @@ impl World {
         let witnesses=i32::try_from(heirs.len()).expect("a company fits");
         let receipt=match told {ChronicleName::BledOut=>Receipt::BledOut {deceased:id,heirs_present:witnesses},ChronicleName::DiedOfInfection=>Receipt::DiedOfInfection {deceased:id,heirs_present:witnesses},_=>unreachable!("medical deaths are bleeding or infection")};
         let event=self.record(receipt,location);
+        let (cause,wound_origin)=if matches!(cause,DeathCause::Bleeding) {
+            self.players[id.index()].fighting.injuries.iter().filter_map(|wound|{
+                let origin=wound.origin?;let bleed=self.bleeding_rate(wound);
+                (bleed>0).then_some((bleed,std::cmp::Reverse(wound.id),origin))
+            }).max_by_key(|(bleed,id,_)|(*bleed,*id)).map_or((cause,None),|(_,_,origin)|(World::death_cause_from_source(origin.source),Some(origin)))
+        } else {(cause,None)};
         // What the dead was leading their company in: its end is theirs to bring, and dies with them.
         let led=self.players[id.index()].activity.as_ref().filter(|_|self.group_leader(id)==Some(id)).map(|activity|(activity.id,activity.ends));
         self.players[id.index()].body.hp=0;
         let outing=self.players[id.index()].expedition;
         self.die(id,location,&by,&heirs,&[Reason {reference:ReasonRef::Event(event),weight:1000}],cause);
+        if let Some(origin)=wound_origin {let crate::state::Life::Dead {event,..}=self.players[id.index()].life else {unreachable!("death receipt just recorded");};self.delayed_player_killing(id,origin,event,&by);}
         // No fight is waiting to be logged: the outing they were on can be judged over now.
         if let Some(outing)=outing {self.expedition_settle(outing);}
         let mut waiting=Vec::new();
@@ -692,6 +715,17 @@ impl World {
     pub(crate) fn validate_medicine(&self)->Result<(),String> {
         let rules=&self.content.medicine;
         for player in &self.players {
+            let carry=&player.fighting;
+            if player.fighting.injuries.iter().enumerate().any(|(i,wound)|wound.id.0>=player.fighting.next_injury||player.fighting.injuries[..i].iter().any(|known|known.id==wound.id)||wound.blood_checked>self.time||wound.origin.is_some_and(|origin|match origin.source {crate::bridge::WorldDamageSource::Player(id)=>id.index()>=self.players.len(),crate::bridge::WorldDamageSource::Boss(id)=>id.index()>=self.bosses.len(),crate::bridge::WorldDamageSource::Monster {monster,..}=>monster.index()>=self.content.monsters.len(),_=>false})) {return Err("persistent injury identity or origin violated".into());}
+            // The admitted maximum reads injury care and made parts, so validate those
+            // references before building the retained body's physiology.
+            let body=self.battle.bridge.as_ref().map(|bridge|&self.battle.bodies[self.battle.species[bridge.player_species.index()].body.index()]);
+            if carry.injuries.iter().any(|wound|wound.damage<0||body.is_some_and(|body|usize::from(wound.part)>=body.parts.len())||wound.wound.is_some_and(|kind|usize::from(kind)>=self.battle.wounds.len())||wound.prosthetic.is_some_and(|id|self.items.get(id.index()).is_none_or(|item|item.owner!=crate::state::ItemOwner::Player(player.id)||self.links.prosthetics.get(item.kind.index()).copied().flatten().is_none_or(|made|body.is_some_and(|body|self.battle.prosthetics[made.index()].part_tags.iter().any(|tag|!body.parts[usize::from(wound.part)].tags.contains(tag))))))) {return Err("persistent injury anatomy or prosthetic violated".into());}
+            let blood_valid=carry.blood.is_none_or(|blood|blood>=0)&&self.battle.bridge.as_ref().is_none_or(|bridge|self.carried_blood_valid(carry.blood,bridge.player_species,||self.combatant(player.id,a2_battle::ActorId(0),false,&[])));
+            let safety=self.battle.core.stabilized.map_or(0,|status|self.battle.statuses[status.index()].duration);
+            // A world death can precede any battle measurement; a living retained life
+            // state always has measured blood and must never regain it through admission.
+            if !blood_valid||carry.blood.is_some()&&carry.life.is_none()||carry.life.is_some_and(|life|life!=a2_battle::LifeState::Dead)&&carry.blood.is_none()||carry.life==Some(a2_battle::LifeState::Dead)&&player.is_alive()||carry.stabilization_checked>self.time||carry.stabilized_ticks>safety||carry.stabilized_ticks>0&&carry.life!=Some(a2_battle::LifeState::Downed) {return Err("persistent battle physiology violated".into());}
             if player.fighting.injuries.iter().any(|wound|wound.dressing>5||usize::from(wound.foul)>rules.fouls.len()||wound.tended>self.time) {return Err("wound dressing violated".into());}
             if player.fighting.injuries.iter().filter(|wound|wound.infected).count()>1 {return Err("more than one wound holds the infection".into());}
             if player.is_alive()&&player.fighting.injuries.iter().any(|wound|wound.infected)&&self.infection_stage(player).is_none() {return Err("an infected wound with no infection".into());}
@@ -787,7 +821,7 @@ pub(crate) mod tests {
         let (severity,permanent,days)=def.map_or((3,true,0),|at|{let def=&world.battle.wounds[at];(def.severity,def.permanent,u32::from(def.heal_days)*if def.needs_treatment&&bound==0 {u32::try_from(unset).unwrap()} else {1000}/1000)});
         let mut wound=Wounding::fresh(part(world,on),def.map(|at|u8::try_from(at).unwrap()),severity,permanent,bound>0,world.time,(!permanent).then(||SimTime(world.time.0+days*DAY)));
         world.open_wound(&mut wound,0,bound);
-        world.players[id.index()].fighting.injuries.push(wound);
+        world.add_wounding(id,wound);
         world.players[id.index()].fighting.injuries.len()-1
     }
     fn begin(world:&mut World,id:PlayerId,action:Action)->Result<(),Failure> {
@@ -1205,7 +1239,7 @@ pub(crate) mod tests {
     #[test]
     fn an_unbound_severed_part_kills_in_the_stated_time_and_a_bound_one_does_not() {
         let whole=i32::from(battle_pack().gauges[battle_pack().core.blood.unwrap().index()].max_base);
-        let carry=|blood:i32|Carryover {equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
+        let carry=|blood:i32|Carryover {lost_equipment:Vec::new(),stabilized_ticks:0,next_injury:0,equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
         let bleeding=|world:&World,id:PlayerId|world.bleeding_out(&world.players[id.index()]);
         // An arm cut off and nobody to bind it: three hours with all their blood, and dead at the end of them.
         let mut world=clinic(2);
@@ -1290,7 +1324,7 @@ pub(crate) mod tests {
     #[test]
     fn a_company_whose_leader_bleeds_out_as_they_set_off_still_arrives() {
         let whole=i32::from(battle_pack().gauges[battle_pack().core.blood.unwrap().index()].max_base);
-        let carry=Carryover {equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood:whole,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
+        let carry=Carryover {lost_equipment:Vec::new(),stabilized_ticks:0,next_injury:0,equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood:whole,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
         let mut world=clinic(2);
         {let content=std::sync::Arc::make_mut(&mut world.content);
             for name in ["party-formed","travel","travel-arrived"] {if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}}
@@ -1323,7 +1357,7 @@ pub(crate) mod tests {
         // The same fight entered with the arm already gone: once with its stump bound, once not.
         let entered=|bound:bool|{
             let mut setup=world.encounter_setup(&[ME],MonsterId(0),1,EpisodeId(0),0);
-            setup.combatants[0].injuries=vec![Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:arm,wound:None,severity:3,permanent:true,treated:bound,prosthetic:None}];
+            setup.combatants[0].injuries=vec![Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:arm,wound:None,severity:3,permanent:true,treated:bound,prosthetic:None}];
             setup.combatants[0].consumables.clear();
             setup
         };

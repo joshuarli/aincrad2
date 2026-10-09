@@ -38,6 +38,12 @@ define_id!(
     ItemRef(u16)
 );
 define_id!(AbilityId(u16));
+// Slots remain stable after setup. The supported gear and definition bounds allow
+// more than 65,536 grants on one actor, so a definition ID cannot identify a grant.
+define_id!(AbilityInstanceId(u32));
+define_id!(SourceGeneration(u32));
+define_id!(InjuryInstanceId(u32));
+define_id!(DamageOriginId(u32));
 define_id!(StatusId(u16));
 define_id!(StanceId(u8));
 define_id!(CueId(u16));
@@ -52,3 +58,5 @@ define_id!(EventId(u32));
 
 /// Part tags are ordinary tags; the alias marks where a tag must name body parts.
 pub type PartTag = TagId;
+
+define_id!(ObservationAudienceId(u32));

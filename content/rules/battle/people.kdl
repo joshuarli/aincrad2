@@ -30,6 +30,7 @@ doctrine "adventurer" {
     rule do="switch" target="highest(gauge-share(stamina))" when="opening(engaged)"
     rule do="steady" target="highest(gauge(stress))"
     rule do="call-out" target="self" when="known(signature)"
+    rule do="report-defeat" target="self" when="known(decisive-defeat)"
     rule do="order" target="lowest(gauge-share(vitality))" when="leads"
     rule do="warning" target="self" when="and(cmp(watched-read, ge, const(2)), cmp(threat-eta, gt, const(10)))"
     rule do="tag:fire-flask" target="nearest" when="and(cmp(count(enemies), ge, const(2)), cmp(count(allies), eq, const(0)))"
@@ -77,5 +78,6 @@ species "human" body="humanoid" doctrine="swing" downed=#true tags="humanoid per
     ability "taunt"
     ability "warning"
     ability "call-out"
+    ability "report-defeat"
     ability "order"
 }

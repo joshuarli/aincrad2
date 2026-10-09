@@ -1,0 +1,1194 @@
+{
+  "schema": 1,
+  "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+  "scope": "Compiler semantic diagnostics, named review checker and classified archived fixtures; runtime qualification remains separate.",
+  "records": [
+    {
+      "subcase": "semantic_bleeding_requires_blood_tissue",
+      "test": "semantic_bleeding_requires_blood_tissue",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_wound_requires_compatible_anatomy",
+      "test": "semantic_wound_requires_compatible_anatomy",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_fracture_without_rigid_tissue_rejects",
+      "test": "semantic_fracture_without_rigid_tissue_rejects",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_direct_wound_respects_contact_constraints",
+      "test": "semantic_direct_wound_respects_contact_constraints",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_eye_destruction_requires_an_eye_inventory",
+      "test": "semantic_eye_destruction_requires_an_eye_inventory",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_carried_weapon_requires_gripping_mount",
+      "test": "semantic_carried_weapon_requires_gripping_mount",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_two_hand_natural_technique_requires_a_gripping_source",
+      "test": "semantic_two_hand_natural_technique_requires_a_gripping_source",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_natural_grant_requires_an_actual_mount",
+      "test": "semantic_natural_grant_requires_an_actual_mount",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_invalid_phase_draw_rejects",
+      "test": "semantic_invalid_phase_draw_rejects",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_stowed_weapon_and_authored_calcified_plant_are_valid",
+      "test": "semantic_stowed_weapon_and_authored_calcified_plant_are_valid",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_projectile_zero_travel_rejects",
+      "test": "semantic_projectile_zero_travel_rejects",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_projectile_source_mutation_rejects",
+      "test": "semantic_projectile_source_mutation_rejects",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_projectile_dynamic_gauge_and_source_condition_reject",
+      "test": "semantic_projectile_dynamic_gauge_and_source_condition_reject",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_sustained_duration_interval_and_owned_effects_reject",
+      "test": "semantic_sustained_duration_interval_and_owned_effects_reject",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_unsupported_source_replacement_rejects_explicitly",
+      "test": "semantic_unsupported_source_replacement_rejects_explicitly",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_contact_scope_requires_actual_target_contact",
+      "test": "semantic_contact_scope_requires_actual_target_contact",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_supported_delivery_and_local_impairment_compile",
+      "test": "semantic_supported_delivery_and_local_impairment_compile",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "projectile-source-condition",
+      "test": "semantic_projectile_dynamic_gauge_and_source_condition_reject",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "parameters": {
+        "fixture": "shot-condition"
+      },
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "projectile-dynamic-gauge",
+      "test": "semantic_projectile_dynamic_gauge_and_source_condition_reject",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "parameters": {
+        "fixture": "shot-gauge"
+      },
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "sustained-zero-interval",
+      "test": "semantic_sustained_duration_interval_and_owned_effects_reject",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "parameters": {
+        "fixture": "sustain-zero"
+      },
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "sustained-no-active-window",
+      "test": "semantic_sustained_duration_interval_and_owned_effects_reject",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "parameters": {
+        "fixture": "sustain-instant"
+      },
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "sustained-owned-zone-rejected",
+      "test": "semantic_sustained_duration_interval_and_owned_effects_reject",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "parameters": {
+        "fixture": "sustain-zone"
+      },
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "unsupported-regrow",
+      "test": "semantic_unsupported_source_replacement_rejects_explicitly",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "parameters": {
+        "effect": "regrow"
+      },
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "unsupported-replace-source",
+      "test": "semantic_unsupported_source_replacement_rejects_explicitly",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "parameters": {
+        "effect": "replace-source"
+      },
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "unsupported-regenerate-source",
+      "test": "semantic_unsupported_source_replacement_rejects_explicitly",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "parameters": {
+        "effect": "regenerate-source"
+      },
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "supported-frozen-projectile",
+      "test": "semantic_supported_delivery_and_local_impairment_compile",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "parameters": {
+        "fixture": "supported-shot"
+      },
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "supported-source-owned-contact-control",
+      "test": "semantic_supported_delivery_and_local_impairment_compile",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib semantic_",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "parameters": {
+        "fixture": "supported-channel"
+      },
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "normalized_contracts_ignore_comments_locations_and_property_order",
+      "test": "normalized_contracts_ignore_comments_locations_and_property_order",
+      "layer": "battlelab",
+      "command": "cargo test --profile iteration-test -p a2-battlelab --lib audit::tests",
+      "result": "passed",
+      "transcript": ".work/compiler-review/audit-tests.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "review_rejects_missing_stale_and_impossible_evidence",
+      "test": "review_rejects_missing_stale_and_impossible_evidence",
+      "layer": "battlelab",
+      "command": "cargo test --profile iteration-test -p a2-battlelab --lib audit::tests",
+      "result": "passed",
+      "transcript": ".work/compiler-review/audit-tests.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "review_rejects_field_omission_missing_disposition_and_impossible_fixtures",
+      "test": "review_rejects_field_omission_missing_disposition_and_impossible_fixtures",
+      "layer": "battlelab",
+      "command": "cargo test --profile iteration-test -p a2-battlelab --lib audit::tests",
+      "result": "passed",
+      "transcript": ".work/compiler-review/audit-tests.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "production-semantic-review",
+      "test": "audit --check",
+      "layer": "battlelab",
+      "command": "target/iteration-test/battlelab audit --check",
+      "result": "passed",
+      "transcript": ".work/compiler-review/review-check.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "stabilization-central-window",
+      "test": "stabilization_duration_is_packed_from_the_central_safety_window",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 calibrate::tests::stabilization_duration_is_packed_from_the_central_safety_window --exact --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/stabilization-green.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "world-pack-armor-roundtrip",
+      "test": "armor_slots_are_required_only_for_armor_when_loading",
+      "layer": "repository fixture",
+      "command": "cargo test --profile iteration-test -p a2-content --lib armor_slots_are_required_only_for_armor_when_loading",
+      "result": "passed",
+      "transcript": ".work/compiler-review/content-green.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "obsolete-test: compared a resolved runtime index to an unresolved hand-built fixture; keep armor-slot rejection assertions",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "missing-required-hp-field",
+      "test": "invalid_curves_unknown_fields_and_missing_tuning_fail",
+      "layer": "repository fixture",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 tests::invalid_curves_unknown_fields_and_missing_tuning_fail --exact --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/cardinal-fixture-green.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "obsolete-test: removed an old literal hp-base200 which is now160; remove the domain field independent of its current tuning",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "complete-monster-mechanisms",
+      "test": "no_two_monsters_of_the_built_floors_and_no_two_armors_of_the_first_are_one_thing_twice",
+      "layer": "repository fixture",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 battle::tests::no_two_monsters_of_the_built_floors_and_no_two_armors_of_the_first_are_one_thing_twice --exact --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/uniqueness-green.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "obsolete-test: species carried loadouts were omitted from mechanism identity; sharing a body/doctrine does not imply identical grants",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-battle::tests::no_two_monsters_of_the_built_floors_and_no_two_armors_of_the_first_are_one_thing_twice",
+      "test": "battle::tests::no_two_monsters_of_the_built_floors_and_no_two_armors_of_the_first_are_one_thing_twice",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 battle::tests::no_two_monsters_of_the_built_floors_and_no_two_armors_of_the_first_are_one_thing_twice --exact --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/archived-battle-tests-no_two_monsters_of_the_built_floors_and_no_two_armors_of_the_first_are_one_thing_twice.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-battle::tests::shipped_species_can_grip_their_carried_weapons",
+      "test": "battle::tests::shipped_species_can_grip_their_carried_weapons",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 battle::tests::shipped_species_can_grip_their_carried_weapons --exact --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/archived-battle-tests-shipped_species_can_grip_their_carried_weapons.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-calibrate::tests::neutral_profile_preserves_all_compiled_world_values",
+      "test": "calibrate::tests::neutral_profile_preserves_all_compiled_world_values",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 calibrate::tests::neutral_profile_preserves_all_compiled_world_values --exact --nocapture",
+      "result": "failed",
+      "transcript": ".work/compiler-review/archived-calibrate-tests-neutral_profile_preserves_all_compiled_world_values.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-fighting::tests::the_shipped_styles_are_read_in_order_with_what_each_asks",
+      "test": "fighting::tests::the_shipped_styles_are_read_in_order_with_what_each_asks",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 fighting::tests::the_shipped_styles_are_read_in_order_with_what_each_asks --exact --nocapture",
+      "result": "failed",
+      "transcript": ".work/compiler-review/archived-fighting-tests-the_shipped_styles_are_read_in_order_with_what_each_asks.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-life::leisure::tests::the_shipped_tree_says_how_leisure_runs_what_each_pastime_is_and_how_each_way_of_life_is_earned",
+      "test": "life::leisure::tests::the_shipped_tree_says_how_leisure_runs_what_each_pastime_is_and_how_each_way_of_life_is_earned",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 life::leisure::tests::the_shipped_tree_says_how_leisure_runs_what_each_pastime_is_and_how_each_way_of_life_is_earned --exact --nocapture",
+      "result": "failed",
+      "transcript": ".work/compiler-review/archived-life-leisure-tests-the_shipped_tree_says_how_leisure_runs_what_each_pastime_is_and_how_each_way_of_life_is_earned.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-tests::an_overlay_patches_one_modifier_or_rung_and_leaves_the_others",
+      "test": "tests::an_overlay_patches_one_modifier_or_rung_and_leaves_the_others",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 tests::an_overlay_patches_one_modifier_or_rung_and_leaves_the_others --exact --nocapture",
+      "result": "failed",
+      "transcript": ".work/compiler-review/archived-tests-an_overlay_patches_one_modifier_or_rung_and_leaves_the_others.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-tests::conditions_habits_and_scales_compile_from_their_declarations",
+      "test": "tests::conditions_habits_and_scales_compile_from_their_declarations",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 tests::conditions_habits_and_scales_compile_from_their_declarations --exact --nocapture",
+      "result": "failed",
+      "transcript": ".work/compiler-review/archived-tests-conditions_habits_and_scales_compile_from_their_declarations.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-tests::floor_pack_roundtrip_and_stable_ids",
+      "test": "tests::floor_pack_roundtrip_and_stable_ids",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 tests::floor_pack_roundtrip_and_stable_ids --exact --nocapture",
+      "result": "failed",
+      "transcript": ".work/compiler-review/archived-tests-floor_pack_roundtrip_and_stable_ids.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-tests::invalid_conditions_habits_and_scales_are_refused_where_they_are_written",
+      "test": "tests::invalid_conditions_habits_and_scales_are_refused_where_they_are_written",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 tests::invalid_conditions_habits_and_scales_are_refused_where_they_are_written --exact --nocapture",
+      "result": "failed",
+      "transcript": ".work/compiler-review/archived-tests-invalid_conditions_habits_and_scales_are_refused_where_they_are_written.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-tests::invalid_curves_unknown_fields_and_missing_tuning_fail",
+      "test": "tests::invalid_curves_unknown_fields_and_missing_tuning_fail",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 tests::invalid_curves_unknown_fields_and_missing_tuning_fail --exact --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/archived-tests-invalid_curves_unknown_fields_and_missing_tuning_fail.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-tests::overlay_changes_values_and_fingerprint_without_renumbering",
+      "test": "tests::overlay_changes_values_and_fingerprint_without_renumbering",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 tests::overlay_changes_values_and_fingerprint_without_renumbering --exact --nocapture",
+      "result": "failed",
+      "transcript": ".work/compiler-review/archived-tests-overlay_changes_values_and_fingerprint_without_renumbering.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-tests::the_shipped_tree_holds_the_scales_conditions_and_habits_and_roundtrips_them",
+      "test": "tests::the_shipped_tree_holds_the_scales_conditions_and_habits_and_roundtrips_them",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 tests::the_shipped_tree_holds_the_scales_conditions_and_habits_and_roundtrips_them --exact --nocapture",
+      "result": "failed",
+      "transcript": ".work/compiler-review/archived-tests-the_shipped_tree_holds_the_scales_conditions_and_habits_and_roundtrips_them.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "archived-tests::the_shipped_tree_holds_what_a_sheet_is_dealt_from",
+      "test": "tests::the_shipped_tree_holds_what_a_sheet_is_dealt_from",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 tests::the_shipped_tree_holds_what_a_sheet_is_dealt_from --exact --nocapture",
+      "result": "failed",
+      "transcript": ".work/compiler-review/archived-tests-the_shipped_tree_holds_what_a_sheet_is_dealt_from.log",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "classification": "changed-common: current candidate reproduction; corrected reruns pending for failed cases",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "production_layer_alias_loads_the_production_pack_once",
+      "test": "production_layer_alias_loads_the_production_pack_once",
+      "layer": "battlelab",
+      "command": "cargo test --profile iteration-test -p a2-battlelab --lib audit::tests",
+      "result": "unexecuted",
+      "transcript": "pending final checker/alias run",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "reviewed_production_contracts_match_their_fields_and_acceptance_fixtures",
+      "test": "reviewed_production_contracts_match_their_fields_and_acceptance_fixtures",
+      "layer": "battlelab",
+      "command": "cargo test --profile iteration-test -p a2-battlelab --lib audit::tests",
+      "result": "unexecuted",
+      "transcript": "pending final checker/alias run",
+      "source_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+      "production_contract_digests": "c5c79c244fb8fba60abf283167ec7887bb8f451e5ee9871e9712f399bc9e5bd8",
+      "working_tree": "Uncommitted shared integration; final frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_natural_hand_weapon_requires_its_exact_mounted_grip",
+      "test": "semantic_natural_hand_weapon_requires_its_exact_mounted_grip",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 battle::lint::semantic_tests:: --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "working_tree": "Shared uncommitted integration; frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "semantic_stabilize_requires_a_bounded_core_status",
+      "test": "semantic_stabilize_requires_a_bounded_core_status",
+      "layer": "Cardinal",
+      "command": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148 battle::lint::semantic_tests:: --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "working_tree": "Shared uncommitted integration; frozen revision rerun required.",
+      "pack_fingerprint": null
+    },
+    {
+      "subcase": "both_lost_hands_still_punch_baseline",
+      "test": "audit_fists_require_a_surviving_free_mounted_hand",
+      "layer": "Frozen baseline CLI",
+      "command": "baseline-tools/battlelab run phantom-fists --content .work/compiler-review/phantom-fists-baseline --layer .work/compiler-review/nonexistent-layer --text .work/compiler-review/phantom-fists-baseline --scenarios .work/compiler-review/phantom-fists-scenarios --recorder full -o .work/compiler-review/phantom-fists-baseline-outcome.json",
+      "result": "reproduced defect: both lost hands retained; four Punch impacts in80ticks",
+      "transcript": ".work/compiler-review/phantom-fists-baseline.log",
+      "outcome": ".work/compiler-review/phantom-fists-baseline-outcome.json",
+      "source_revision": "Frozen898 baseline executable and copied baseline content; main only read for executable",
+      "pack_fingerprint": [
+        83,
+        41,
+        200,
+        62,
+        139,
+        23,
+        210,
+        62,
+        191,
+        45,
+        4,
+        155,
+        188,
+        169,
+        121,
+        12,
+        135,
+        104,
+        212,
+        189,
+        122,
+        112,
+        192,
+        176,
+        141,
+        62,
+        6,
+        71,
+        10,
+        122,
+        8,
+        118
+      ],
+      "input_scenario": "scenario \"phantom-fists\" {\n    limits ticks=80 events=2000\n    side \"attacker\" objective=\"kill\" {\n        combatant \"handless\" species=\"human\" doctrine=\"swing\" {\n            injury part=\"left-hand\" treated=#true\n            injury part=\"right-hand\" treated=#true\n        }\n    }\n    side \"target\" objective=\"kill\" {\n        combatant \"victim\" species=\"human\" doctrine=\"idle\"\n    }\n}\n",
+      "ability_identity": {
+        "name": "punch",
+        "baseline_id": 163
+      }
+    },
+    {
+      "subcase": "current_named_production_review",
+      "test": "reviewed_production_contracts_match_their_fields_and_acceptance_fixtures",
+      "layer": "battlelab CLI",
+      "command": "target/iteration-test/battlelab audit --check",
+      "result": "passed",
+      "transcript": ".work/compiler-review/current-review-check.log",
+      "production_contract_digests": "e40a737b390d55cba5f634d0ecfcdabd425090380df43d46da67bf2f0b1a7034",
+      "pack_fingerprint": "1edcd4c2efa7a0994bca2ade7c266b7f433cec1cb9df59427b9509796abd9ed6",
+      "working_tree": "Shared uncommitted integration; final frozen revision rerun required."
+    },
+    {
+      "subcase": "exact_same_clock_source_pays_resolves_and_refunds_only_its_reservation",
+      "test": "exact_same_clock_source_pays_resolves_and_refunds_only_its_reservation",
+      "layer": "Native battle runtime synthetic pack",
+      "command": "frozen native934d test artifact physics_tests:: --nocapture",
+      "result": "passed",
+      "transcript": ".work/battle-completion/native-physics_tests.log",
+      "source_revision": "Shared integrated native test artifact934d; final frozen gate pending",
+      "pack_fingerprint": null,
+      "qualification": "Synthetic bounded pack proves engine mechanism, not per-production-entry exercise."
+    },
+    {
+      "subcase": "cooling_first_source_does_not_hide_ready_second_source_or_lend_its_reach",
+      "test": "cooling_first_source_does_not_hide_ready_second_source_or_lend_its_reach",
+      "layer": "Native battle runtime synthetic pack",
+      "command": "frozen native934d test artifact physics_tests:: --nocapture",
+      "result": "passed",
+      "transcript": ".work/battle-completion/native-physics_tests.log",
+      "source_revision": "Shared integrated native test artifact934d; final frozen gate pending",
+      "pack_fingerprint": null,
+      "qualification": "Synthetic bounded pack proves engine mechanism, not per-production-entry exercise."
+    },
+    {
+      "subcase": "launched_projectile_survives_source_death_with_frozen_power_and_snapshot_work",
+      "test": "launched_projectile_survives_source_death_with_frozen_power_and_snapshot_work",
+      "layer": "Native battle runtime synthetic pack",
+      "command": "frozen native934d test artifact physics_tests:: --nocapture",
+      "result": "passed",
+      "transcript": ".work/battle-completion/native-physics_tests.log",
+      "source_revision": "Shared integrated native test artifact934d; final frozen gate pending",
+      "pack_fingerprint": null,
+      "qualification": "Synthetic bounded pack proves engine mechanism, not per-production-entry exercise."
+    },
+    {
+      "subcase": "sustained_source_loss_stops_pulses_and_removes_only_owned_statuses",
+      "test": "sustained_source_loss_stops_pulses_and_removes_only_owned_statuses",
+      "layer": "Native battle runtime synthetic pack",
+      "command": "frozen native934d test artifact physics_tests:: --nocapture",
+      "result": "passed",
+      "transcript": ".work/battle-completion/native-physics_tests.log",
+      "source_revision": "Shared integrated native test artifact934d; final frozen gate pending",
+      "pack_fingerprint": null,
+      "qualification": "Synthetic bounded pack proves engine mechanism, not per-production-entry exercise."
+    },
+    {
+      "subcase": "full_gear_domain_offers_and_submits_an_instance_above_u16",
+      "test": "full_gear_domain_offers_and_submits_an_instance_above_u16",
+      "layer": "Native battle runtime synthetic pack",
+      "command": "frozen native934d test artifact physics_tests:: --nocapture",
+      "result": "passed",
+      "transcript": ".work/battle-completion/native-physics_tests.log",
+      "source_revision": "Shared integrated native test artifact934d; final frozen gate pending",
+      "pack_fingerprint": null,
+      "qualification": "Synthetic bounded pack proves engine mechanism, not per-production-entry exercise."
+    },
+    {
+      "subcase": "local_control_cancels_only_its_contact_clock_and_body_control_cancels_the_other",
+      "test": "local_control_cancels_only_its_contact_clock_and_body_control_cancels_the_other",
+      "layer": "Native battle runtime synthetic pack",
+      "command": "frozen native934d test artifact physics_tests:: --nocapture",
+      "result": "passed",
+      "transcript": ".work/battle-completion/native-physics_tests.log",
+      "source_revision": "Shared integrated native test artifact934d; final frozen gate pending",
+      "pack_fingerprint": null,
+      "qualification": "Synthetic bounded pack proves engine mechanism, not per-production-entry exercise."
+    },
+    {
+      "subcase": "both_lost_hands_offer_no_punch_current_cli",
+      "test": "audit_fists_require_a_surviving_free_mounted_hand",
+      "layer": "Current production CLI",
+      "command": "target/iteration-test/battlelab run phantom-fists --content content --layer .work/compiler-review/nonexistent-layer --text content --scenarios .work/compiler-review/phantom-fists-scenarios --recorder full -o .work/compiler-review/phantom-fists-current-outcome.json",
+      "result": "passed: zero impacts; both lost hands remain Gone in carryover",
+      "transcript": ".work/compiler-review/phantom-fists-current.log",
+      "outcome": ".work/compiler-review/phantom-fists-current-outcome.json",
+      "pack_fingerprint": "1edcd4c2efa7a0994bca2ade7c266b7f433cec1cb9df59427b9509796abd9ed6",
+      "working_tree": "Shared uncommitted integration and current iteration CLI; final frozen replay still required."
+    },
+    {
+      "subcase": "semantic_contact_scope_impairment_reaches_descendant_sensors",
+      "test": "semantic_contact_scope_impairment_reaches_descendant_sensors",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib battle::lint::semantic_tests:: -- --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "pack_fingerprint": null,
+      "working_tree": "Shared integration before final frozen commit; compilation fixture proves the diagnostic."
+    },
+    {
+      "subcase": "semantic_sustained_owned_status_rejects_persistent_callbacks",
+      "test": "semantic_sustained_owned_status_rejects_persistent_callbacks",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib battle::lint::semantic_tests:: -- --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "pack_fingerprint": null,
+      "working_tree": "Shared integration before final frozen commit; compilation fixture proves the diagnostic."
+    },
+    {
+      "subcase": "semantic_source_contract_rejects_unbound_weapon_power_grant",
+      "test": "semantic_source_contract_rejects_unbound_weapon_power_grant",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib battle::lint::semantic_tests:: -- --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "pack_fingerprint": null,
+      "working_tree": "Shared integration before final frozen commit; compilation fixture proves the diagnostic."
+    },
+    {
+      "subcase": "semantic_source_contract_rejects_duplicate_natural_mounts",
+      "test": "semantic_source_contract_rejects_duplicate_natural_mounts",
+      "layer": "Cardinal",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib battle::lint::semantic_tests:: -- --nocapture",
+      "result": "passed",
+      "transcript": ".work/compiler-review/final-semantic-source-contracts.log",
+      "pack_fingerprint": null,
+      "working_tree": "Shared integration before final frozen commit; compilation fixture proves the diagnostic."
+    },
+    {
+      "subcase": "current_four_card_import_tests",
+      "test": "import::tests::",
+      "layer": "Cards production reimport and scoped sample",
+      "command": "cargo test --profile iteration-test -p a2-cards import::tests:: -- --nocapture",
+      "result": "passed4/4",
+      "transcript": ".work/compiler-review/final-cards-latest-text.log",
+      "pack_fingerprint": null,
+      "qualification": "Includes all-built-floor bridge/narration compilation, authoring examples and exact production reimport equality."
+    },
+    {
+      "subcase": "classified_archived_cardinal_suite",
+      "test": "13 exact archived Cardinal cases",
+      "layer": "Cardinal archived failure classification",
+      "command": "fresh Cardinal test binary --exact <each archived named test> --nocapture",
+      "result": "passed13/13",
+      "transcript": ".work/compiler-review/final-archived-cardinal-results.json",
+      "pack_fingerprint": null,
+      "qualification": "Original failed transcripts remain beside exact fixed reruns; no source count or test deletion substitutes for the invariant."
+    },
+    {
+      "subcase": "production_anatomical_source_runtime",
+      "test": "audit_tests::audit_",
+      "layer": "Production battlelab runtime with controlled fixtures",
+      "command": "cargo test --profile iteration-test -p a2-battlelab --lib audit_ -- --nocapture",
+      "result": "passed37/37",
+      "transcript": ".work/compiler-review/final-audit-runtime-source-contracts.log",
+      "pack_fingerprint": null,
+      "qualification": "Actual production definitions plus controlled fixture mutations, before later grouped audience integration; final frozen candidate still required."
+    },
+    {
+      "subcase": "carried_vitality_modifiers_do_not_satisfy_first_blood_until_actual_harm",
+      "test": "carried_vitality_modifiers_do_not_satisfy_first_blood_until_actual_harm",
+      "layer": "Native source/causal synthetic regression",
+      "command": "cargo test --profile iteration-test -p a2-battle --lib physics_tests:: -- --nocapture",
+      "result": "reproduced before fix; passed after fix in17/17batch",
+      "before": ".work/battle-completion/native-new-causal-before-all.log",
+      "transcript": ".work/battle-completion/native-new-causal-after.log",
+      "pack_fingerprint": null,
+      "qualification": "Synthetic pack proves exact causal invariant; shipping exercise and final freeze remain separate."
+    },
+    {
+      "subcase": "an_unbound_weapon_power_grant_cannot_offer_or_borrow_another_pieces_weapon",
+      "test": "an_unbound_weapon_power_grant_cannot_offer_or_borrow_another_pieces_weapon",
+      "layer": "Native source/causal synthetic regression",
+      "command": "cargo test --profile iteration-test -p a2-battle --lib physics_tests:: -- --nocapture",
+      "result": "reproduced before fix; passed after fix in17/17batch",
+      "before": ".work/battle-completion/native-new-causal-before-all.log",
+      "transcript": ".work/battle-completion/native-new-causal-after.log",
+      "pack_fingerprint": null,
+      "qualification": "Synthetic pack proves exact causal invariant; shipping exercise and final freeze remain separate."
+    },
+    {
+      "subcase": "sustained_zero_hand_source_stops_when_its_physical_part_is_controlled",
+      "test": "sustained_zero_hand_source_stops_when_its_physical_part_is_controlled",
+      "layer": "Native source/causal synthetic regression",
+      "command": "cargo test --profile iteration-test -p a2-battle --lib physics_tests:: -- --nocapture",
+      "result": "reproduced before fix; passed after fix in17/17batch",
+      "before": ".work/battle-completion/native-new-causal-before-all.log",
+      "transcript": ".work/battle-completion/native-new-causal-after.log",
+      "pack_fingerprint": null,
+      "qualification": "Synthetic pack proves exact causal invariant; shipping exercise and final freeze remain separate."
+    },
+    {
+      "subcase": "local_power_modifier_follows_only_the_selected_physical_source",
+      "test": "local_power_modifier_follows_only_the_selected_physical_source",
+      "layer": "Native source/causal synthetic regression",
+      "command": "cargo test --profile iteration-test -p a2-battle --lib physics_tests:: -- --nocapture",
+      "result": "reproduced before fix; passed after fix in17/17batch",
+      "before": ".work/battle-completion/native-new-causal-before-all.log",
+      "transcript": ".work/battle-completion/native-new-causal-after.log",
+      "pack_fingerprint": null,
+      "qualification": "Synthetic pack proves exact causal invariant; shipping exercise and final freeze remain separate."
+    },
+    {
+      "subcase": "semantic_single_brain_requires_its_main_clock_controller",
+      "test": "semantic_single_brain_requires_its_main_clock_controller",
+      "layer": "Cardinal semantic invalid fixture",
+      "command": "cargo test --profile iteration-test -p a2-cardinal --lib battle::lint::semantic_tests:: -- --nocapture",
+      "result": "invalid definition compiled before validator; rejected after validator in24/24batch",
+      "before": ".work/compiler-review/brain-controller-before.log",
+      "transcript": ".work/compiler-review/current-semantic24-grouped.log",
+      "pack_fingerprint": null,
+      "qualification": "Synthetic invalid pack proves the compiler diagnostic; shipping body anchors and final frozen candidate require their own checked digest."
+    },
+    {
+      "subcase": "production_review_rejects_changed_brain_anchor",
+      "layer": "Production semantic review checker",
+      "command": "target/iteration-test/battlelab audit --check",
+      "result": "expected rejection: ability:advance stale normalized mechanical digest",
+      "transcript": ".work/compiler-review/review-stale-brain-after.log",
+      "qualification": "Existing checker executable reads current authored production declarations; changed brain anchors invalidate dependent ability context. Regeneration with current coherent CLI remains pending."
+    },
+    {
+      "subcase": "current_review_after_unique_brain_anchor",
+      "layer": "Production named mechanical review",
+      "command": "target/iteration-test/battlelab audit --check",
+      "result": "passed:2080contracts/14605fieldsubjects",
+      "transcript": ".work/compiler-review/current-review-brain-grouped-check.log",
+      "production_fingerprint": "da37899c22feaa3bb8e48625d653e805f486bbe8d2cb32ea9101987c65852b45",
+      "review_sha256": "94cd93da21e6bc88261ae9fba2ef03834ad9ac95d51a08b4148eb7120403ef37",
+      "qualification": "Exact per-entry digest, claim, disposition, field evidence and existing fixture reference validation; execution of referenced fixtures remains a separate gate."
+    },
+    {
+      "subcase": "transitive_unbound_species_source_before",
+      "layer": "Current CLI Cardinal semantic compilation",
+      "command": "target/iteration-test/battlelab audit --content .work/compiler-review/transitive-source-before/species --check",
+      "result": "invalid source compiled and reached missing semantic review for body-trigger",
+      "transcript": ".work/compiler-review/transitive-species-before.log",
+      "input": ".work/compiler-review/transitive-source-before/species/zz-semantic.kdl",
+      "qualification": "Compiler failure reproduced with a current coherent CLI before the transitive source validator; runtime already refuses such admission. Focused new fixture execution pending Cargo slot."
+    },
+    {
+      "subcase": "sourceless_status_callback_before",
+      "layer": "Current CLI Cardinal semantic compilation",
+      "command": "target/iteration-test/battlelab audit --content .work/compiler-review/transitive-source-before/status --check; equivalent status-applied pack",
+      "result": "periodic weapon power and applied Trigger-to-Punch each compiled and reached missing review for status-seed",
+      "transcripts": [
+        ".work/compiler-review/transitive-status-before.log",
+        ".work/compiler-review/transitive-status-applied-before.log"
+      ],
+      "inputs": [
+        ".work/compiler-review/transitive-source-before/status/zz-semantic.kdl",
+        ".work/compiler-review/transitive-source-before/status-applied/zz-semantic.kdl"
+      ],
+      "qualification": "Status callbacks construct no equipment source. Fixed-power shipping status damage remains valid. No shipping authored effect-trigger exists; negative fixture execution pending Cargo slot."
+    },
+    {
+      "subcase": "semantic_source_contract_rejects_transitive_unbound_weapon_power",
+      "test": "semantic_source_contract_rejects_transitive_unbound_weapon_power",
+      "layer": "Cardinal semantic invalid source fixture",
+      "command": "fresh Cardinal333b93 test artifact battle::lint::semantic_tests:: --nocapture",
+      "result": "passed in26/26batch",
+      "transcript": ".work/compiler-review/current-semantic26-final-scanner.log",
+      "pack_fingerprint": null,
+      "qualification": "Compiler negative fixture after equivalent current CLI before-rejection reproduction. Shipping mechanical contracts unchanged; final frozen gate pending."
+    },
+    {
+      "subcase": "semantic_status_callbacks_require_explicit_power_without_a_weapon_source",
+      "test": "semantic_status_callbacks_require_explicit_power_without_a_weapon_source",
+      "layer": "Cardinal semantic invalid source fixture",
+      "command": "fresh Cardinal333b93 test artifact battle::lint::semantic_tests:: --nocapture",
+      "result": "passed in26/26batch",
+      "transcript": ".work/compiler-review/current-semantic26-final-scanner.log",
+      "pack_fingerprint": null,
+      "qualification": "Compiler negative fixture after equivalent current CLI before-rejection reproduction. Shipping mechanical contracts unchanged; final frozen gate pending."
+    },
+    {
+      "subcase": "projectile_startup_plus_travel_overflow",
+      "layer": "Current CLI Cardinal semantic compilation",
+      "command": "target/iteration-test/battlelab audit --content .work/compiler-review/transitive-source-before/travel --check",
+      "result": "invalid overflowing launch compiled and reached missing semantic review for semantic-delivery before validator",
+      "transcript": ".work/compiler-review/travel-overflow-before.log",
+      "input": ".work/compiler-review/transitive-source-before/travel/zz-semantic.kdl",
+      "qualification": "New exact compiler fixture rejects startup1+travelu32MAX and accepts startup1+travelu32MAX-1. Runtime absolute-deadline handling remains runtime-owner scope;27testbatch pending."
+    },
+    {
+      "subcase": "scarred_grip_biography_preserves_maiming_and_abandonment_observations",
+      "test": "biography::tests::a_maiming_and_an_abandonment_are_told_in_the_lives_of_those_they_happened_to",
+      "layer": "Analysis biography truthful injury fixture",
+      "command": "cargo test --profile iteration-test -p a2-analysis --lib a_maiming_and_an_abandonment_are_told_in_the_lives_of_those_they_happened_to -- --nocapture",
+      "result": "passed1/1",
+      "transcript": ".work/compiler-review/current-biography-final.log",
+      "qualification": "The authored scarred-hand label replaces unsupported finite-finger loss while the hand-loss and abandonment narrative assertions remain."
+    },
+    {
+      "subcase": "archived_life_import_cause_correction",
+      "layer": "Cards importer causal classification",
+      "result": "Initial proposed stale-trait-ownership cause withdrawn; owner96c reveals importer always rejected StatError::Cause even when world defines fear. Actual fix uses Inventory.stress_causes and conditional unheld lookup. Original trait import MARK restored.",
+      "transcript": ".work/compiler-review/current-archived-cards-import_life-tests-importing_the_shipped_life_pack_into_the_shipped_tree_changes_nothing.log",
+      "owner_revision": "96c52e75",
+      "qualification": "Preserves carded trait declarations and strict rejection of unsupported causes. Fresh rerun pending shared slot."
+    },
+    {
+      "subcase": "unused_ooze_template_static_disposition",
+      "layer": "production mechanical review",
+      "body_plan": "ooze",
+      "template_index": 17,
+      "result": "static-reviewed; no production species binds this template, so no runtime species row is fabricated",
+      "mechanics": "Gel body/core/pseudopods carry no bone, tendon, blood or finite eye inventory. No brain controller or grip is invented. Capacity and wound eligibility contracts remain checked against actual authored parts.",
+      "review_digest": "952c70a5ac0ef8aafc2e19e619cf45b1251e25b2014d81c2c396a8e7b5ee05c9",
+      "qualification": "The anatomy runtime matrix uses the 24 real representative species. An unused body template contributes static compiler/review coverage only."
+    },
+    {
+      "subcase": "current_semantics_and_typed_narration_after_report",
+      "layer": "Cardinal compiler",
+      "result": "semantic27/27 PASS9.51s; functional wording1/1 PASS12.82s; shipping narration lock1/1 PASS0.25s",
+      "artifact": "target/iteration-test/build/a2-cardinal/333b93fc978f3148/out/a2_cardinal-333b93fc978f3148",
+      "transcripts": [
+        ".work/compiler-review/current-semantic27-report.log",
+        ".work/compiler-review/current-functional-claims-report.log",
+        ".work/compiler-review/current-shipping-text-report.log"
+      ],
+      "qualification": "Fresh artifact built20:30:32 after owned compiler source edits; current production report/text additions loaded from source. Final integration freeze remains separate."
+    },
+    {
+      "subcase": "ability_effect_tree_review_is_explicit",
+      "layer": "semantic review contract",
+      "result": "Every production ability records its full ordered effect tree and per-kind mechanical semantics; new unknown effect kinds fail the generator. Required effects subject omission negative fixture added, checker7 pending.",
+      "fixture": "crates/battlelab/src/audit.rs::ability_review_requires_its_complete_effect_tree_subject",
+      "qualification": "Current review row digests remain unchanged because no gameplay content changed; fresh linked validator run required after required-subject schema change."
+    },
+    {
+      "subcase": "material_and_truthful_injury_matrix",
+      "layer": "production battlelab runtime and narration",
+      "result": "3/3 PASS,12 exact material subcases; each focused test0.54s",
+      "artifact": "target/iteration-test/build/a2-battlelab/463989676582cfd3/out/a2_battlelab-463989676582cfd3",
+      "transcripts": [
+        ".work/compiler-review/current-material-plant.log",
+        ".work/compiler-review/current-material-wing.log",
+        ".work/compiler-review/current-material-undead.log"
+      ],
+      "cases": [
+        "wood/sap vine rejects organic cut and bone fracture, admits burn; explicitly added bone permits calcified vine fracture",
+        "bony bird wing admits fracture; chitin wing and carapace reject bone fracture while their actual flesh admits bruising",
+        "bone-only skeleton admits fracture and rejects flesh cut; explicitly authored flesh/blood undead admits cut and loses actual blood"
+      ],
+      "assertions": [
+        "exact WoundCreated target/part/kind count",
+        "carryover injury and retained recorded origin",
+        "actual wound-created narration names established injury term and contact part",
+        "positive bleeding only when the eligible wound definition bleeds"
+      ],
+      "qualification": "Uses a fresh native test artifact with current report/privacy contracts. Full final audit batch remains pending; no fictional production species was added."
+    },
+    {
+      "subcase": "current_full_campaign_audit",
+      "layer": "production-layer battlelab runtime",
+      "result": "40/40 PASS0.85s",
+      "artifact": "target/iteration-test/build/a2-battlelab/463989676582cfd3/out/a2_battlelab-463989676582cfd3",
+      "transcript": ".work/compiler-review/current-audit40-report.log",
+      "qualification": "Lead approved artifact reuse after latest trace-only numeric correction, which cannot change wound or event semantics. Full source-frozen matrix/world evidence is separate."
+    },
+    {
+      "subcase": "actual_tuned_larder_ownership_defect",
+      "layer": "Cards reimport ownership",
+      "cause": "Owner campaign2dcaf633 deliberately changed production dish prices while leaving generated import MARK. Reimport rewrote those values from archived card prices. Exact shipped no-change fixture exposed this after manual library assertions were corrected.",
+      "repair": "Root authorized promotion of exactly floors/1/larder.kdl to manual ownership; remove MARK only, preserve every authored value and received JSON. Original world traits MARK remains unchanged.",
+      "manual_paths": [
+        "floors/1/larder.kdl",
+        "floors/1/library.kdl",
+        "floors/10/library.kdl",
+        "floors/2/library.kdl",
+        "floors/3/library.kdl",
+        "floors/4/library.kdl",
+        "floors/5/library.kdl",
+        "floors/6/library.kdl",
+        "floors/7/library.kdl",
+        "floors/8/library.kdl",
+        "floors/9/library.kdl"
+      ],
+      "before_transcript": ".work/compiler-review/current-cards-life-owner96c-after.log",
+      "qualification": "Fresh reimport/transaction/dry-run focused rerun pending; cardinal production battle fingerprint unchanged by the ownership comment."
+    }
+  ],
+  "current_integration": {
+    "revision": "898521c03b201d73004c5d9cadbef4e8da273f88 + shared uncommitted changes",
+    "semantic_compiler": "27/27 PASS9.51s on freshly built Cardinal333 artifact, current-semantic27-report.log; final source-frozen gate pending.",
+    "cards_import": "4/4 passed with current linked narration compiler. Sample old-floor dependencies cleaned only in fixture; production reimport preserves hand-authored mechanics and original received JSON.",
+    "runtime_source": "40/40 full campaign audit regressions PASS0.85s on current report/privacy native artifact; current-audit40-report.log. Includes exact mounted fists, local grip, finite gel source, giant brain dependency,12 material subcases, carryover and actual injury prose. Runtime owner latest trace-only numeric correction cannot change these source/wound/events semantics; final frozen qualification remains pending.",
+    "final_frozen_gate": "pending",
+    "production_review": {
+      "contracts": 2081,
+      "field_subjects": 15302,
+      "production_fingerprint": "3180e358015fda7a9b44533f4c0cb58dfaeb5addc90c57dc2d31282fcd9822a1",
+      "review_sha256": "0074cb84c6933fcf33be7332c40256bdd1ebff77db6b00e273029f1e9c32b529",
+      "command": "target/iteration-test/battlelab audit --layer content; python3 .work/compiler-review/review.py; target/iteration-test/battlelab audit --layer content --check",
+      "result": "report/fact policy check passed before adding complete required ability.effects subject; current15302subject review awaits fresh validator CLI/check",
+      "transcript": ".work/compiler-review/current-review-report-check.log",
+      "scope": "Every named production contract and required field includes its actual mechanism, disposition, evidence and checked fixture reference. Fixture presence does not establish runtime execution; final focused results are recorded separately."
+    },
+    "native_source_delivery_control": "Runtime owner final native75/75 GREEN, including38physics/root19/cardinality restore/foreign-body rejection; .work/battle-completion/native-current-all-final.log. Native stats/pipeline source frozen; production matrix qualification pending.",
+    "unique_brain_policy": "15 further single-brain production bodies explicitly anchor mainclock0 on their controller; multihead and tail clocks preserved. Missing-controller compiler RED reproduced and validator GREEN in24testbatch. Reviewed importer emits source0 for its unique head template without inventing tissue; latest Cards rerun pending Cargo slot.",
+    "transitive_source_diagnostics": "26/26 final-scanner semantic batch PASS. Species Trigger-to-weapon and sourceless periodic/applied status callbacks reject; native TRIGGER_DEPTH policy preserved. Environment reactions retain their real incoming context.",
+    "delivery_tick_range": "Authored projectile startup+travel overflow negative and representable maximum positive passed within27 semantic batch; runtime later deadline limits are tested by native owner.",
+    "biography": "Truthful scarred-hand/hand-loss/abandonment focused fixture PASS1/1, current-biography-final.log0.56s.",
+    "archived_cards": "Fresh import4 PASS and11 exact archived frontier/life RED transcripts retained. Owner96c Cards closure adopted by per-file3way: supported stress cause registry, explicit superseded manual declarations, narrow deepen shortcut removal and actual3-tier/visible-climb fixtures. New15case rerun pending; no generic stripping or ownership fallback.",
+    "material_acceptance": "Mandatory material3/3 with12 exact subcases PASS and included in fullaudit40/40 PASS; current-audit40-report.log plus focused current-material-{plant,wing,undead}.log."
+  },
+  "classified_archived_causes": [
+    {
+      "tests": [
+        "floor_pack_roundtrip_and_stable_ids",
+        "the_shipped_tree_holds_what_a_sheet_is_dealt_from",
+        "conditions_habits_and_scales_compile_from_their_declarations",
+        "the_shipped_tree_holds_the_scales_conditions_and_habits_and_roundtrips_them"
+      ],
+      "cause": "Fixed floor/name counts and first-seven-trait ID assumptions diverged from authored dense source order. Tests now compare named declarations and typed runtime axes; sheet follow-up rerun passed."
+    },
+    {
+      "tests": [
+        "overlay_changes_values_and_fingerprint_without_renumbering",
+        "invalid_conditions_habits_and_scales_are_refused_where_they_are_written"
+      ],
+      "cause": "Fixture basename conditions.kdl became ambiguous between world and battle facets; fixture prefers the world path. Reruns passed."
+    },
+    {
+      "tests": [
+        "an_overlay_patches_one_modifier_or_rung_and_leaves_the_others"
+      ],
+      "cause": "Unpatched baseline curve knot was hard-coded to an older authored value. Compare unchanged knots to compiled baseline and still require patched knots. Rerun passed."
+    },
+    {
+      "tests": [
+        "neutral_profile_preserves_all_compiled_world_values"
+      ],
+      "cause": "Fixture used non-neutral production calibration and then compared packed neutral encounter policy with production default. Test uses neutral calibration and explicitly sets expected packed application policy; follow-up rerun passed."
+    },
+    {
+      "tests": [
+        "the_shipped_styles_are_read_in_order_with_what_each_asks"
+      ],
+      "cause": "Old fixture authored chronicle templates after sentences moved to the telling facet. Remove unsupported test-only chronicle field. Rerun passed."
+    },
+    {
+      "tests": [
+        "the_shipped_tree_says_how_leisure_runs_what_each_pastime_is_and_how_each_way_of_life_is_earned"
+      ],
+      "cause": "Two violence stress causes lacked explicit leisure weights; runtime already applies graded strain, so authored weights are zero. Invariant also omitted journal way-of-life earn rules for collector/cultured/gourmand/naturalist/rambler; include their actual existing producers. Follow-up rerun passed."
+    },
+    {
+      "tests": [
+        "tests::armor_slots_are_required_only_for_armor_when_loading"
+      ],
+      "cause": "Round-trip compares decoded resolved RuntimeTables to unresolved manually constructed cache. Resolve original cache before equality; invalid slot assertions retained. Focused rerun passed."
+    },
+    {
+      "tests": [
+        "no_two_monsters_of_the_built_floors_and_no_two_armors_of_the_first_are_one_thing_twice"
+      ],
+      "cause": "Mechanical grant tuple omitted carried loadout; same body/doctrine with different weapons was falsely called a clone. Include actual loadout. Focused rerun passed."
+    },
+    {
+      "tests": [
+        "the_shipped_arsenal_pack_goes_into_the_shipped_tree_and_changes_nothing"
+      ],
+      "cause": "Received pack-01 action/cue wording asserted unsupported two-grip allocation, while family/equipment declarations lacked typed hand claims. Exact reviewed wording conversions plus actual hands metadata preserve original received JSON; production reimport passed with refreshed current qualifier parser."
+    },
+    {
+      "tests": [
+        "a_checked_pack_becomes_source_that_compiles_as_all_three_packs"
+      ],
+      "cause": "Sample fixture intentionally replaces floors but retained hand-authored labyrinth/field-boss dependencies on removed bosses. Explicit sample-fixture dependency cleanup preserves production importer refusal behavior. Follow-up rerun passed."
+    }
+  ]
+}

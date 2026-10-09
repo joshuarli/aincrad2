@@ -48,17 +48,18 @@ works is in [../BATTLE.md](../BATTLE.md); how to add to it is in [AUTHORING.md](
 - **A fight can be played by hand** through the same protocol as everything else, by a
   person whose policy says so; habit is the default for every controller.
 - **Content** is one tree. Sixteen weapon types, the twelve monsters, three swords, three
-  coats and the lord of Floor 1 are built. Floors 2 to 10 are in the tree and not built.
+  coats and the lord of Floor 1 are built. All ten floors are built. Upper-floor balance qualification remains pending.
   `a2-cardinal` lints every battle pack and checks that every world monster, weapon,
   armor and potion has one battle counterpart.
 - **Tools** (`battlelab`): `run`, `sweep`, `narrate`, `coverage`, `explain`, `html`,
-  `trace-diff`, `bench`, `tournament`, `check`. The history report (`make run`) shows fights
+  `trace-diff`, `bench`, `tournament`, `check`, `audit`. The history report (`make run`) shows fights
   in stacked dialogs with an explanation of every term built from the packs.
 
-## Numbers that hold
+## Published reference measurements
 
-Measured on the current tree in a release build. Each names the command that reproduces
-it; the suites are described in BATTLE.md §10.
+These release measurements predate the battle-completion changes. Each names its
+original reproduction command; the suites are described in BATTLE.md §10. Current
+candidate qualification is tracked in the completion status below.
 
 `cargo run -q --release -p a2-battlelab -- check` passes every suite (about 27 s);
 `check --full` adds `no-stalls` (0 of 10,008 duels end at a structural limit) and
@@ -172,144 +173,41 @@ spear ends every fight in the same state as no knack at all.
 - Armor and weapons are mended: 154 pieces by a player smith and 2,146 by a shop.
   14 players lost a part in forty worlds and one prosthetic was made.
 
-## Known gaps
+## Reconciled gaps
 
-Each says what is not as intended, why it was left and what would close it.
+Source review on the battle-completion branch keeps the earlier measurements above as
+history. Static conversion and fixture presence do not establish current world use or
+balance. The qualification record retains the outstanding execution evidence.
 
-**Three knacks have no style that uses their technique in an ordinary world fight.** No
-style of the seven holds a plain guard while it has a weapon in hand that can turn a blow
-(`cautious` guards only disarmed), so `knack-guard` is measured with `guard-when-low`. No
-style places its blows without an order to go for a part: `opportunist`'s rule for a
-measured blow sits behind a rule that always fires first for a weapon that can parry, so
-`knack-aimed-blow` is measured under such an order. And a blow that closes the distance
-needs distance: only the sword family has one (`sonic-leap`), only `bold` uses it, and
-world fights now start at the place’s distance, with approaches, notice and ground. To close it, give
-`cautious` a guard for when it has no breath left to parry, move `opportunist`'s measured
-blow ahead of its pause, and re-run the tournament and a
-world batch for each: all three change how a style fights with every weapon.
+| Earlier entry | Current disposition | Current mechanism or evidence still required |
+|---|---|---|
+| Guard, aim and closing-distance knacks lack ordinary world use | Still open in qualification | All techniques and style bindings exist; record actual uses in the joint battle matrix and world census before changing style rules. |
+| Style pairing rhythm and defensive parry price cliffs | Historical measurement; current qualification open | Preserve the old tables above. Judge current preparation, weapons, armor and doctrine jointly; no new price or style redesign follows from old rates alone. |
+| Everyone fights as adventurer | Fixed wiring; use remains to measure | `Links::styles` and `World::fighting_style` choose authored doctrines from each player's actual traits and proficiency. Current world fight counts determine diversity. |
+| Everyone carries a sword | Fixed wiring; use remains to measure | World weapon types, starting kits, aptitude and carried family feed ordinary battle setups. Record families actually used in fights. |
+| Raids have no orders, preparation or voices | Fixed wiring; use remains to measure | Squad and company command authority, retreat/focus orders, briefings, supplies and speech enter ordinary fights. Qualify issued and acted-on commands, not only sheet fields. |
+| About one world in ten does not clear | Historical measurement | The forty-world Floor 1 result predates the current built ten-floor pack. Current screening uses the roadmap's 200-player, three-floor stage and recorded seeds. |
+| Dropped gear returns after retreat | Fixed mechanism; round-trip qualification pending | Ground location, dropped ownership receipts, held/stowed mount and visor state now travel through the world bridge. Focused persistence results and final frozen gate remain in the qualification record. |
+| Prosthetics are rarely exercised and injuries per death are low | Historical measurement; current qualification open | Runtime care, prosthetic replacement and injury retention exist. Recheck organ loss, care dimensions and recovery in real world fights before quoting a new distribution. |
+| Party voices are absent | Fixed mechanism | Native warning, rally, switch, command and cover speech is shipped. Their current use and participant telling remain part of the exercise. |
+| Feints and conditioning never occur | Fixed wiring; use remains to measure | Shipped doctrine rules include feint and expects predicates. Current use requires observed fight counters; declarations alone do not establish it. |
+| Fight knowledge leaves as one fact | Still open outside anatomical conversion | Current phase witness and report ledgers prevent phantom knowledge; broader resistance/technique-learning export is a separate knowledge contract. |
+| Loot uses rotation | Outside this anatomical campaign | The existing social loot rule remains explicit; target-specific boss death attribution and detached-instance extraction are reviewed separately. |
+| Fists originate from the torso after hand loss | Corrected source; production before/after case passes | The frozen baseline lands four Punch impacts in 80 ticks after both hands are lost; current production lands none and retains both losses. Fist mounts demand the exact free functional hand. Gel attacks use a finite handless pseudopod; local-grip isolation and final frozen tests remain in the acceptance ledger. |
+| Narration makes unsupported claims | Compiler and content conversion; qualification ongoing | Typed mechanical claims, actual-contact terms and source facts constrain functional prose. Perspective and recorded narration acceptance are required before closing the whole row. |
+| Floors 2–10 are not built or reviewed | Fixed build/review claim; balance remains open | All ten floors are built. The named semantic review artifact covers their actual abilities, natural grants, bodies, species, wounds, statuses and boss phases; their joint balance is still a qualification task. |
+| PvP balance is relational rather than tuned for feel | Outside this anatomical campaign | Historical armor and rate results are retained. A product balance redesign needs its own measured justification. |
 
-**The style tables hold as measured and not by much.** A duel between two fixed ways of
-fighting settles into a rhythm, and a tick more or less of recovery on one technique can
-move a pairing by twenty points. The numbers of each family's return blow, turn and false
-start (`content/arsenal/`) were found by search against that family's own table, so a
-change to a style's rules or to a shared action (`guard`, `dodge`, `watch`) moves all
-fourteen tables at once. The rapier's widest pairing sits exactly on the bound, and with a
-warhammer, which nobody is handed, `duelist` beats `cautious` nine times in ten. To close
-it, a style needs some spread in when it acts, so that two of them do not lock step.
+`battlelab audit --check` validates the checked-in semantic review against current named
+mechanical contracts and exact evidence/fixture references. It rejects missing fields,
+missing mechanisms, stale digests and impossible references. It does not execute those
+fixtures or claim world qualification from a row count.
 
-**The defensive styles stand on the price of a parry.** A held parry costs its bearer the
-blow's force in stamina (`parrying`, `content/rules/battle/statuses.kdl`) and `cautious`
-parries only above 55% of its breath, so it turns the first two or three blows of a duel
-and then one in several. Those are few and large events, and the stamina arithmetic behind
-them moves in steps: with the price a tenth lower `cautious` wins 63.3% of its fights and
-beats `honorable` and `adventurer` 83%; a tenth higher, 47.9%. `knack-parry` shows the same
-step: the first point of breath it saves on a parried cut is worth nine duels in a hundred. A fighter with more
-endurance than the ordinary ten sits on a different step. It was left because a parry
-turns a blow whole or not at all, and nothing in content makes it turn part of one. No
-world fight parries, ripostes or feints, so pricing the parry moved nothing in a world
-(ten seeds, every metric the same). To close it, let a parry fail by degrees or cost
-footing as a guard does, so that a duel does not hang on three of them, and re-run the
-tournament.
-
-**The styles are tuned as duels between people, not against a pack.** Nobody in a world
-fights by any of them but `adventurer` yet. Alone against two hill wolves at the fourth
-level (`floor1-hill-wolf-pair` with the hunter's doctrine as a `matrix` axis, one
-draught, sword proficiency 600 and a retreat threshold of 300; 200 seeds) `adventurer`
-wins 47% and dies in 8%; `cautious` 56% and 5%; `honorable` 50% and 3%; `skilled` 49% and
-8%; `duelist` 39% and 8%; `opportunist` 19% and 9%, leaving 71% of the time, because
-slipping one blow and answering it cannot keep pace with two quick biters; and `bold` wins
-46% and dies in 54%, since it has no rule for leaving and ignores the retreat threshold a
-person carries. To close it, judge each style with such a matrix over the `floor1-*`
-scenarios and a world batch before it is handed out, and give `bold` out, if at all,
-knowing what it costs.
-
-**Everyone on Floor 1 carries a sword.** The battle pack has sixteen weapon types and
-measures them against each other, but every weapon a person can buy or win on the floor is
-a sword. Which weapon a person carries has to come from the person (an aptitude, a
-preference kept when they buy), and the world has none; adding weapons to the smith's
-shelf would send everyone to the cheapest. The character sheet gives each person a
-weapon type, and world weapons declare their types.
-
-**Raids are small and unprepared, so raid roles and orders are engine vocabulary that
-no world raid uses.** World raids are two to six people, and most attempts on the lord
-are made by two. Orders (focus a target or a part, retreat at a share, hold the rear),
-per-member retreat thresholds and knowledge carried from a failed attempt exist and are
-used by the scenarios (`boss-floor1-tail` exercises a focus-part order end to end); every
-raider fights by the `adventurer` doctrine and no world raid issues an order. Raiders go
-in as they are, with one draught each and worn gear; nobody prepares for the lord as for
-something different from a hunt. No hazard is authored for the lord's fight: scripts bring
-reinforcements, change a doctrine and put on a status. Roles need raids of six or more to
-have anyone to assign.
-
-**About one world in ten does not clear the floor** (36 of 40 above; the seeds that fail
-change with any content change). A stalled world has one organizer calling a raid, over
-and over (302 announced and 16 formed in seed 21), that nobody joins, and its run takes ten
-times as long and three times the memory of a world that clears. When last compared it happened at
-the same rate with the battle system's newer behaviors switched off, and nothing in `crates/battle`
-or the bridge decides it. Raid recruitment (who hears a call and why they do not come) is
-where to look.
-
-**Dropped gear now stays at the encounter location.** The bridge transfers a dropped
-item out of its former owner's inventory; retreat cannot restore it on reentry.
-Battle recovery checks the item's range band and a free functional hand. Player
-mount and visor state across world reentry remain unfinished; see the
-[audit completion review](AUDIT-COMPLETION-REVIEW.md).
-
-**Made parts are exercised more by tests than by worlds.** Prosthetics are complete in the
-engine, the bridge, the verb and the agents, with tests at each level, but 14 players lost
-a part in forty worlds and one was fitted. Floor 1 monsters bite, gore and thrust, and
-severing needs an edged blow through a whole limb's integrity; the lord's blade and the
-sentinels' poleaxes do it (536 limbs severed over 1,000 fights of `boss-floor1-veterans`).
-Making monsters sever more would move the injury calibration. The cause of how few are
-fitted before a run ends was not investigated.
-
-**Injuries per death are under the target.** 11.0 serious temporary injuries per death
-against a target of 15 to 30; permanent injuries (2.0) are inside 2 to 4. Wound weights
-and the heavy attacks aimed at limbs in `content/floors/1/` set it, and a change there
-moves the death rates by level band as well.
-
-**Party voices are shipped.** Adventurers warn, rally, steady, call switches and
-cover the fallen. A read technique can be called out at rumour confidence; it does
-not teach a sighting's certainty. Leaders can issue orders. Wolves howl to strain a
-party and sentinels bark to steady kobolds. Earlier three-adventurer call-out
-measurements remain historical calibration data; no new balance rates are claimed.
-
-**Feints and conditioning have no use in a Floor 1 world.** The `feint` ability is in the
-rules and the swords, and `duel-feint` and `duel-conditioning` exercise both, but no
-Floor 1 creature feints and no shipped player doctrine answers a skill's first sign early
-(`expects`). Closing it means giving an elite creature the `duelist` doctrine and the
-`adventurer` an `expects` rule.
-
-**What a fight teaches leaves it only as one fact.** The belief a fighter takes away is
-one confidence for all of a monster kind's techniques, and a resistance learned in a
-fight (`resists`) is not exported: no Floor 1 creature has a hide that teaches one. A
-second argument on the fact kind and a `monster-resists` kind would close it when
-content needs them.
-
-**Loot goes by rotation.** A fallen item records who did most to win it and a grudge
-follows when it goes to someone else, but dividing by anything but turns needs parties to
-choose a rule, which is social-layer work. A `LootRule` on `Party` honored by `loot_owner`
-would close it.
-
-**Some of the narration is thin.** Twelve of 23 storylets fire in the four-scenario
-corpus; the rest (including `rescue-interposed` and `friendly-fire`, which need an
-interception beside an area attack) are covered by fixtures. A corpus scenario with an
-area attack beside a guarded ally would show them. Some strike phrases add manner ("turned
-the wrist", "got in close") that no event records. Narration ideas not built are in
-BATTLE.md Appendix B.
-
-**Floors 2 to 10 are in the tree and not built.** They compile, fight and are narrated,
-and are neither calibrated nor properly written (most of the writing is one template with
-the names changed; `content/cards/pack-01/README.md` says so). Floor 1's additions from
-the card pack are not in, and the world still ends when the first floor's boss dies.
-Many of their creatures name `bold`, `cautious` or `guard-when-low`, and the first two are
-written for a person with a sword (they close the distance, `bold` turns to its heaviest
-technique when hurt, `cautious` looks for a parry before it guards); those creatures need
-doctrines of their own before their floors are built.
-
-**Balance of person against person is relational, not tuned for feel.** Armor is very
-strong (a longsword wins 1.7% against mail), a sword does almost nothing to it, and a 20%
-rate advantage wins 85% of duels. The authored numbers are in `content/rules/battle/`.
+Current focused native engine evidence passes 77 of 77 tests, including 38 physics
+cases for exact sources, local control and modifiers, delivery, restricted contact,
+privacy and retained admission. The transcript is
+`.work/battle-completion/native-current-all-frozen.log`. This evidence covers that native
+artifact; production matrix and world qualification remain separate gates.
 
 ## What to look at first
 

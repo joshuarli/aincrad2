@@ -348,7 +348,7 @@ text {
         tier 0 "clipped" "glanced off" "brushed"
         tier 1 "struck" "thumped" "battered" "hammered" "clubbed" "caught"
         tier 2 "smashed" "cracked" "pounded" "drove into"
-        tier 3 "crushed" "shattered" "broke"
+        tier 3 "crushed" "hammered" "broke"
         finisher "struck down" "beat down" "finished"
     }
 }

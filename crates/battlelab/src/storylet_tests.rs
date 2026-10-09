@@ -15,7 +15,7 @@ use crate::tests::lab;
 fn human(lab: &Lab, id: u16, side: u8) -> CombatantSetup {
     let species = lab.pack.species.iter().position(|def| def.name == "human").unwrap();
     let sword = sword(lab);
-    CombatantSetup {
+    CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
         id: ActorId(id), side: SideId(side), species: a2_battle::SpeciesId(species as u16), body: lab.pack.species[species].body, attributes: vec![], build: Default::default(),
         equipment: vec![a2_battle::Equipped {visor_open:false,part:None, slot: lab.pack.equipment[sword.index()].slot, equipment: sword, integrity: 100, quality: 1000, provenance: 0 }], consumables: vec![], qualities: vec![], injuries: vec![], start_shares: vec![], start_gauges: vec![], start_statuses: vec![],
         order_scope:a2_battle::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: vec![], doctrine: lab.pack.species[species].doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
@@ -77,7 +77,7 @@ impl Script {
     fn end(mut self, tick: u32, sides: &[u8]) -> Log {
         for (index, side) in sides.iter().enumerate() { self.at(tick, None, EventKind::SideResolved { side: SideId(*side), result: if index == 0 { SideResult::Won } else { SideResult::Lost } }); }
         self.at(tick, None, EventKind::BattleEnded { stalled: false });
-        Log { events: self.events }
+        Log { audiences:Vec::new(), events: self.events }
     }
 }
 
@@ -246,18 +246,47 @@ fn a_telegraph_is_punished_when_whoever_read_it_interrupts_it_in_time() {
     let lab = lab();
     let fight = setup(&lab, &[(0, 0), (1, 1), (2, 0)]);
     let slant = AbilityId(lab.pack.abilities.iter().position(|def| def.name == "slant").unwrap() as u16);
-    let punished = |observer: u16, interrupted_at: u32| {
+    let punished = |observer: u16, interrupted_at: u32, same_action:bool| {
         let mut script = Script::new();
-        let started = script.at(10, None, EventKind::ActionStarted { actor: ActorId(1), ability: slant, target: Some(ActorId(0)), aim: None });
-        script.at(10, Some(started), EventKind::ActionIntentObserved { observer: ActorId(observer), source: ActorId(1), cue: a2_battle::CueId(0), specificity: 2, ability: Some(slant), eta: Some(25) });
+        let started = script.at(10, None, EventKind::ActionStarted { actor: ActorId(1), ability: slant, target: Some(ActorId(0)), aim: None, source: a2_battle::record::ActionSource { instance: a2_battle::AbilityInstanceId(0), generation: a2_battle::SourceGeneration(0), clock: 0, part: None, hands: 0 } });
+        script.at(10, Some(started), EventKind::ActionIntentObserved { observer: ActorId(observer), source: ActorId(1), cue: a2_battle::CueId(0), specificity: 2, ability: Some(slant), eta: Some(25), detail: None, started: EventId(started) });
+        let interrupted_start=if same_action {started}else {
+            script.at(11,Some(started),EventKind::ActionResolved {actor:ActorId(1),ability:slant,source:a2_battle::record::ActionSource {instance:a2_battle::AbilityInstanceId(0),generation:a2_battle::SourceGeneration(0),clock:0,part:None,hands:0}});
+            script.at(12,None,EventKind::ActionStarted {actor:ActorId(1),ability:slant,target:Some(ActorId(0)),aim:None,source:a2_battle::record::ActionSource {instance:a2_battle::AbilityInstanceId(0),generation:a2_battle::SourceGeneration(0),clock:0,part:None,hands:0}})
+        };
         let damage = script.wound(interrupted_at, 0, 1, 5);
-        script.at(interrupted_at, Some(damage), EventKind::ActionInterrupted { actor: ActorId(1), ability: slant, by: Some(ActorId(0)), refund: false });
+        script.at(interrupted_at, Some(damage), EventKind::ActionInterrupted { actor: ActorId(1), ability: slant, by: Some(ActorId(0)), refund: false, source: a2_battle::record::ActionSource { instance: a2_battle::AbilityInstanceId(0), generation: a2_battle::SourceGeneration(0), clock: 0, part: None, hands: 0 }, started: EventId(interrupted_start), reason: a2_battle::record::InterruptionReason::Interrupted });
         recognized(&lab, &fight, &script.end(interrupted_at + 10, &[0, 1]))
     };
-    assert_eq!(casts(&punished(0, 20), "telegraph-punished"), [vec![0, 1]], "punisher then caught");
+    assert_eq!(casts(&punished(0, 20,true), "telegraph-punished"), [vec![0, 1]], "punisher then caught");
     // Someone else saw the tell, or the answer came long after it: an interruption, not a reading.
-    assert!(casts(&punished(2, 20), "telegraph-punished").is_empty());
-    assert!(casts(&punished(0, 200), "telegraph-punished").is_empty());
+    assert!(casts(&punished(2, 20,true), "telegraph-punished").is_empty());
+    assert!(casts(&punished(0, 200,true), "telegraph-punished").is_empty());
+    assert!(casts(&punished(0,20,false),"telegraph-punished").is_empty(),"another startup of the same technique is not the observed action");
+}
+
+#[test]
+fn private_reading_storylets_are_only_told_to_the_reader() {
+    let lab=lab();let fight=setup(&lab,&[(0,0),(1,1),(2,0)]);let slant=ability(&lab,"slant");
+    let mut script=Script::new();
+    let started=script.at(10,None,EventKind::ActionStarted {actor:ActorId(1),ability:slant,target:Some(ActorId(0)),aim:None,source:a2_battle::record::ActionSource {instance:a2_battle::AbilityInstanceId(0),generation:a2_battle::SourceGeneration(0),clock:0,part:None,hands:0}});
+    script.at(11,Some(started),EventKind::ActionIntentObserved {observer:ActorId(0),source:ActorId(1),cue:a2_battle::CueId(0),specificity:2,ability:Some(slant),eta:Some(25),detail:None,started:EventId(started)});
+    let damage=script.wound(20,0,1,5);
+    script.at(20,Some(damage),EventKind::ActionInterrupted {actor:ActorId(1),ability:slant,by:Some(ActorId(0)),refund:false,source:a2_battle::record::ActionSource {instance:a2_battle::AbilityInstanceId(0),generation:a2_battle::SourceGeneration(0),clock:0,part:None,hands:0},started:EventId(started),reason:a2_battle::record::InterruptionReason::Interrupted});
+    let log=script.end(30,&[0,1]);let dossier=dossier(&fight);
+    let reading=Reading::new(Source {pack:&lab.pack,text:&lab.text,setup:&fight,dossier:&dossier,log:&log,trace:None});
+    let id=lab.text.storylets.iter().position(|shape|shape.name=="telegraph-punished").unwrap() as u16;
+    for (viewpoint,told) in [(Viewpoint::Omniscient,true),(Viewpoint::Participant(ActorId(0)),true),(Viewpoint::Participant(ActorId(2)),false)] {
+        assert_eq!(narrate(&reading,Tier::Full,viewpoint).sentences.iter().any(|sentence|sentence.storylet==Some(id)),told,"a foreign private cue cannot establish what another participant read");
+    }
+    let mut script=Script::new();let fact=|name:&str|a2_battle::FactKey(lab.pack.facts.iter().position(|fact|fact.name==name).unwrap() as u16);
+    script.at(10,None,EventKind::FactLearned {actor:ActorId(0),fact:fact("resists"),subject:a2_battle::Subject::Species(fight.combatants[1].species),value:1,overturned:Some(fact("weak-to"))});
+    let log=script.end(30,&[0,1]);
+    let reading=Reading::new(Source {pack:&lab.pack,text:&lab.text,setup:&fight,dossier:&dossier,log:&log,trace:None});
+    let id=lab.text.storylets.iter().position(|shape|shape.name=="wrong-briefing").unwrap() as u16;
+    for (viewpoint,told) in [(Viewpoint::Omniscient,true),(Viewpoint::Participant(ActorId(0)),true),(Viewpoint::Participant(ActorId(2)),false)] {
+        assert_eq!(narrate(&reading,Tier::Full,viewpoint).sentences.iter().any(|sentence|sentence.storylet==Some(id)),told,"another participant's changed belief remains private");
+    }
 }
 
 fn ability(lab: &Lab, name: &str) -> AbilityId { AbilityId(lab.pack.abilities.iter().position(|def| def.name == name).unwrap() as u16) }
@@ -278,10 +307,10 @@ fn a_tell_is_recognized_when_whoever_stopped_the_technique_knew_its_look_and_had
         if briefed { fight.combatants[0].knowledge.push(knows_the_look(&lab, slant)); }
         let mut script = Script::new();
         if learned { script.at(5, None, EventKind::FactLearned { actor: ActorId(0), fact: signature, subject: a2_battle::Subject::Ability(slant), value: 1, overturned: None }); }
-        let started = script.at(10, None, EventKind::ActionStarted { actor: ActorId(1), ability: slant, target: Some(ActorId(0)), aim: None });
-        script.at(16, Some(started), EventKind::ActionIntentObserved { observer: ActorId(0), source: ActorId(1), cue: a2_battle::CueId(0), specificity: if timed { 2 } else { 1 }, ability: None, eta: timed.then_some(24) });
+        let started = script.at(10, None, EventKind::ActionStarted { actor: ActorId(1), ability: slant, target: Some(ActorId(0)), aim: None, source: a2_battle::record::ActionSource { instance: a2_battle::AbilityInstanceId(0), generation: a2_battle::SourceGeneration(0), clock: 0, part: None, hands: 0 } });
+        script.at(16, Some(started), EventKind::ActionIntentObserved { observer: ActorId(0), source: ActorId(1), cue: a2_battle::CueId(0), specificity: if timed { 2 } else { 1 }, ability: None, eta: timed.then_some(24), detail: None, started: EventId(started) });
         let damage = script.wound(20, 0, 1, 5);
-        script.at(20, Some(damage), EventKind::ActionInterrupted { actor: ActorId(1), ability: slant, by: Some(ActorId(0)), refund: false });
+        script.at(20, Some(damage), EventKind::ActionInterrupted { actor: ActorId(1), ability: slant, by: Some(ActorId(0)), refund: false, source: a2_battle::record::ActionSource { instance: a2_battle::AbilityInstanceId(0), generation: a2_battle::SourceGeneration(0), clock: 0, part: None, hands: 0 }, started: EventId(started), reason: a2_battle::record::InterruptionReason::Interrupted });
         recognized(&lab, &fight, &script.end(30, &[0, 1]))
     };
     for found in [stopped(true, false, true), stopped(false, true, true)] {
@@ -328,9 +357,9 @@ fn a_pattern_is_exploited_when_the_third_of_the_same_technique_is_timed_and_slip
     // The habit throws `earlier` and then a slant at 90 that is `timed` or not and ends in `degree`.
     let slipped = |earlier: [AbilityId; 2], timed: bool, degree: Degree| {
         let mut script = Script::new();
-        for (index, used) in earlier.into_iter().enumerate() { script.at(10 + 40 * index as u32, None, EventKind::ActionStarted { actor: ActorId(1), ability: used, target: Some(ActorId(0)), aim: None }); }
-        let started = script.at(90, None, EventKind::ActionStarted { actor: ActorId(1), ability: slant, target: Some(ActorId(0)), aim: None });
-        script.at(96, Some(started), EventKind::ActionIntentObserved { observer: ActorId(0), source: ActorId(1), cue: a2_battle::CueId(0), specificity: if timed { 2 } else { 1 }, ability: None, eta: timed.then_some(106) });
+        for (index, used) in earlier.into_iter().enumerate() { script.at(10 + 40 * index as u32, None, EventKind::ActionStarted { actor: ActorId(1), ability: used, target: Some(ActorId(0)), aim: None, source: a2_battle::record::ActionSource { instance: a2_battle::AbilityInstanceId(0), generation: a2_battle::SourceGeneration(0), clock: 0, part: None, hands: 0 } }); }
+        let started = script.at(90, None, EventKind::ActionStarted { actor: ActorId(1), ability: slant, target: Some(ActorId(0)), aim: None, source: a2_battle::record::ActionSource { instance: a2_battle::AbilityInstanceId(0), generation: a2_battle::SourceGeneration(0), clock: 0, part: None, hands: 0 } });
+        script.at(96, Some(started), EventKind::ActionIntentObserved { observer: ActorId(0), source: ActorId(1), cue: a2_battle::CueId(0), specificity: if timed { 2 } else { 1 }, ability: None, eta: timed.then_some(106), detail: None, started: EventId(started) });
         script.at(106, Some(started), EventKind::AttackResolved { attacker: ActorId(1), target: ActorId(0), ability: slant, location: None, margin: -20, degree });
         recognized(&lab, &fight, &script.end(120, &[0, 1]))
     };
@@ -351,10 +380,10 @@ fn a_conditioned_counter_is_a_feint_that_staggers_someone_taught_to_expect_the_s
     // Two openers, then `last`, which staggers whoever it was thrown at.
     let wrong_footed = |openers: [AbilityId; 2], last: AbilityId| {
         let mut script = Script::new();
-        for (index, used) in openers.into_iter().enumerate() { script.at(10 + 40 * index as u32, None, EventKind::ActionStarted { actor: ActorId(1), ability: used, target: Some(ActorId(0)), aim: None }); }
-        let started = script.at(90, None, EventKind::ActionStarted { actor: ActorId(1), ability: last, target: Some(ActorId(0)), aim: None });
-        let resolved = script.at(99, Some(started), EventKind::ActionResolved { actor: ActorId(1), ability: last });
-        script.at(99, Some(resolved), EventKind::StatusApplied { actor: ActorId(0), status: staggered, stacks: 1, by: Some(ActorId(1)) });
+        for (index, used) in openers.into_iter().enumerate() { script.at(10 + 40 * index as u32, None, EventKind::ActionStarted { actor: ActorId(1), ability: used, target: Some(ActorId(0)), aim: None, source: a2_battle::record::ActionSource { instance: a2_battle::AbilityInstanceId(0), generation: a2_battle::SourceGeneration(0), clock: 0, part: None, hands: 0 } }); }
+        let started = script.at(90, None, EventKind::ActionStarted { actor: ActorId(1), ability: last, target: Some(ActorId(0)), aim: None, source: a2_battle::record::ActionSource { instance: a2_battle::AbilityInstanceId(0), generation: a2_battle::SourceGeneration(0), clock: 0, part: None, hands: 0 } });
+        let resolved = script.at(99, Some(started), EventKind::ActionResolved { actor: ActorId(1), ability: last, source: a2_battle::record::ActionSource { instance: a2_battle::AbilityInstanceId(0), generation: a2_battle::SourceGeneration(0), clock: 0, part: None, hands: 0 } });
+        script.at(99, Some(resolved), EventKind::StatusApplied { actor: ActorId(0), status: staggered, stacks: 1, by: Some(ActorId(1)), scope: a2_battle::state::ControlScope::Body, until: 0 });
         recognized(&lab, &fight, &script.end(120, &[1, 0]))
     };
     assert_eq!(casts(&wrong_footed([slant, slant], feint), "conditioned-counter"), [vec![0, 1]], "fooled then feinter");
@@ -747,13 +776,13 @@ fn tempo_storylets_each_have_a_positive_and_a_near_miss() {
     let mut yes=Script::new();yes.at(1,None,tide(0,-pressing,2));let deed=yes.at(2,None,EventKind::Deed {actor:ActorId(0),target:ActorId(2),kind:Deed::FoeFelled});yes.at(2,Some(deed),EventKind::GaugeChanged {actor:ActorId(1),gauge:morale,from:10,to:30});yes.at(2,Some(deed),tide(-pressing,pressing,0));
     let mut no=Script {events:yes.events.clone()};no.at(3,None,tide(pressing,-pressing,2));
     fixtures.push(("the-turn",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the lead did not stay"));
-    let mut yes=Script::new();yes.at(1,None,EventKind::StatusApplied {actor:ActorId(0),status:shaken,by:None,stacks:1});let deed=yes.at(2,None,EventKind::Deed {actor:ActorId(1),target:ActorId(2),kind:Deed::TellingBlow});yes.at(2,Some(deed),EventKind::GaugeChanged {actor:ActorId(0),gauge:morale,from:10,to:30});yes.at(3,None,EventKind::Deed {actor:ActorId(0),target:ActorId(2),kind:Deed::TellingBlow});
+    let mut yes=Script::new();yes.at(1,None,EventKind::StatusApplied {actor:ActorId(0),status:shaken,by:None,stacks:1, scope: a2_battle::state::ControlScope::Body, until: 0 });let deed=yes.at(2,None,EventKind::Deed {actor:ActorId(1),target:ActorId(2),kind:Deed::TellingBlow});yes.at(2,Some(deed),EventKind::GaugeChanged {actor:ActorId(0),gauge:morale,from:10,to:30});yes.at(3,None,EventKind::Deed {actor:ActorId(0),target:ActorId(2),kind:Deed::TellingBlow});
     let mut no=Script {events:yes.events.clone()};no.events[3].cause=None;
     fixtures.push(("heart-put-back",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the lift was not caused by a companion's deed"));
     let mut yes=Script::new();yes.at(1,None,EventKind::MoraleStateChanged {actor:ActorId(0),state:MoraleState::Exultant});yes.at(3,None,EventKind::Downed {actor:ActorId(0),by:Some(ActorId(2))});
     let mut no=Script::new();no.at(1,None,EventKind::MoraleStateChanged {actor:ActorId(0),state:MoraleState::Exultant});no.at(2,None,EventKind::MoraleStateChanged {actor:ActorId(0),state:MoraleState::Steady});no.at(3,None,EventKind::Downed {actor:ActorId(0),by:Some(ActorId(2))});
     fixtures.push(("overreached",yes.end(20,&[1,0]),no.end(20,&[1,0]),"exultation had ended before the fall"));
-    let mut yes=Script::new();yes.at(1,None,EventKind::StatusApplied {actor:ActorId(0),status:cornered,by:None,stacks:1});yes.at(3,None,tide(-pressing,pressing,0));
+    let mut yes=Script::new();yes.at(1,None,EventKind::StatusApplied {actor:ActorId(0),status:cornered,by:None,stacks:1, scope: a2_battle::state::ControlScope::Body, until: 0 });yes.at(3,None,tide(-pressing,pressing,0));
     let mut no=Script {events:yes.events.clone()};no.at(4,None,EventKind::Fled {actor:ActorId(0)});
     fixtures.push(("backs-to-the-wall",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the cornered fighter fled"));
     let mut yes=Script::new();yes.at(1,None,EventKind::Downed {actor:ActorId(1),by:Some(ActorId(2))});yes.at(2,None,EventKind::Covered {actor:ActorId(0),target:ActorId(1),until:20});

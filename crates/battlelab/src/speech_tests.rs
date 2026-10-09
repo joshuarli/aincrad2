@@ -60,7 +60,7 @@ fn caused_by(log: &Log, root: EventId) -> Vec<&Event> {
 
 /// The resolutions of `ability` by `actor`, in order.
 fn resolved(log: &Log, actor: u16, ability: AbilityId) -> Vec<&Event> {
-    log.events.iter().filter(|event| matches!(event.kind, EventKind::ActionResolved { actor: by, ability: done } if by.0 == actor && done == ability)).collect()
+    log.events.iter().filter(|event| matches!(event.kind, EventKind::ActionResolved { actor: by, ability: done, .. } if by.0 == actor && done == ability)).collect()
 }
 
 /// What a word must leave alone in whoever heard it: body, breath, footing, gear.
@@ -113,7 +113,7 @@ fn a_rally_lifts_morale_and_eases_stress_for_everyone_in_earshot() {
                     assert!(listener.side == with.actors[0].side && listener.band.abs_diff(with.actors[0].band) <= earshot, "seed {seed}: rally recorded an out-of-range listener");
                 }
                 EventKind::TideChanged { .. } => {}
-                EventKind::StatusApplied { actor, status, .. } | EventKind::StatusExpired { actor, status } => {
+                EventKind::StatusApplied { actor, status, .. } | EventKind::StatusExpired { actor, status, .. } => {
                     assert!(Some(status) == lab.pack.core.heartened || Some(status) == lab.pack.core.exultant, "seed {seed}: rally changed unrelated status {}", lab.pack.statuses[status.index()].name);
                     let listener = &with.actors[usize::from(actor.0)];
                     assert!(listener.side == with.actors[0].side && listener.band.abs_diff(with.actors[0].band) <= earshot, "seed {seed}: rally changed an out-of-range morale state");
@@ -275,7 +275,7 @@ fn speech_acts_are_chosen_by_doctrine_like_anything_else() {
             assert_eq!(actor.0, expected[at].1, "seed {seed}: `{name}` came from someone whose doctrine does not say it");
             // A word is an action like any other: begun on the speaker's own clock, then resolved.
             let done = outcome.log.get(event.cause.unwrap()).unwrap();
-            assert!(matches!(done.kind, EventKind::ActionResolved { actor: by, ability: what } if by == actor && what == ability));
+            assert!(matches!(done.kind, EventKind::ActionResolved { actor: by, ability: what, .. } if by == actor && what == ability));
             assert!(matches!(outcome.log.get(done.cause.unwrap()).unwrap().kind, EventKind::ActionStarted { actor: by, ability: what, .. } if by == actor && what == ability));
             heard[at] += 1;
         }

@@ -36,7 +36,7 @@ pub(crate) struct Fought {pub won:bool,pub broke_off:bool}
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Met {Monsters {monster:MonsterId,count:u16},Boss(BossId)}
 /// How a meeting came out, and for a boss what the fight left, for whoever settles the attempt.
-pub(crate) struct Engaged {pub fought:Fought,pub outcome:Option<Box<a2_battle::Outcome>>,pub party:Vec<PlayerId>}
+pub(crate) struct Engaged {pub origins:Vec<crate::bridge::WoundOrigin>,pub fought:Fought,pub outcome:Option<Box<a2_battle::Outcome>>,pub party:Vec<PlayerId>}
 
 /// The experience someone who left a fight their side went on to win has of it. `full` is
 /// what each who stayed earned, `effort` their own share of everything the party did
@@ -178,6 +178,7 @@ impl World {
         // Whoever fears what they have met takes that into the fight with them.
         let frightened=self.frighten(&party,location,met);
         let mut setup=match met {Met::Monsters {monster,count}=>self.encounter_setup(&party,monster,count,episode,index),Met::Boss(boss)=>self.boss_setup(&party,boss,episode,index)};
+        let origins=self.prepare_damage_origins(&mut setup,&party,match met {Met::Boss(boss)=>Some(boss),_=>None},episode,index);
         self.prepare_opening(&mut setup,&party,matches!(met,Met::Boss(_)),location);
         if let (Some(opening),Some((monster,_,definition)))=(&setup.opening,&hunted) {
             let reading=opening.reading(&self.battle,setup.seed);
@@ -189,7 +190,7 @@ impl World {
                     if avoid {
                         self.combat_metrics.tempo.declined+=1;
                         self.record(Receipt::SlippedPast {who:party.iter().copied().collect(),monster:*monster},location);
-                        return Engaged {fought:Fought {won:false,broke_off:false},outcome:None,party};
+                        return Engaged {origins:Vec::new(),fought:Fought {won:false,broke_off:false},outcome:None,party};
                     }
                 }
             }
@@ -212,7 +213,7 @@ impl World {
                 // The fight cannot go on without a choice. Nothing of it is applied: the caller is
                 // working on a copy of the world, and will throw it away on seeing the question.
                 self.pending_battle=Some(crate::state::PendingBattle {player:party[usize::from(actor.0)],episode,index,actor:actor.0,view:Box::new(view),party:party.clone()});
-                return Engaged {fought:Fought {won:false,broke_off:true},outcome:None,party};
+                return Engaged {origins:Vec::new(),fought:Fought {won:false,broke_off:true},outcome:None,party};
             }
             outcome
         };
@@ -248,7 +249,7 @@ impl World {
         for (slot,&id) in party.iter().enumerate() {
             let (carry,entered)=(&outcome.carryover[slot],&setup.combatants[slot]);
             assert_eq!(carry.actor,entered.id,"carryover follows the order combatants entered in");
-            let aftermath=self.aftermath(id,carry,entered);
+            let aftermath=self.aftermath(id,carry,entered,&origins);
             if self.tuning_trace.is_some() {crate::tuning_trace::observer(|| {traced_wounds[slot]=aftermath.fresh.iter().map(|wound|WoundTrace {part:wound.part,wound:wound.wound,severity:wound.severity,permanent:wound.permanent}).collect();});}
             self.record_combat_belief_harm(id,aftermath.harm,!carry.alive,misled);
             let ending=crate::life::apothecary::Ending {fled:carry.status==LifeState::Fled,won:carry.alive&&matches!(carry.status,LifeState::Active|LifeState::Downed)&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won),foes:u16::try_from(setup.combatants.len().saturating_sub(party.len())).expect("an encounter fits")};
@@ -271,7 +272,7 @@ impl World {
             if entered.nerve.is_none()&&let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.nerve.stress=u16::try_from(stress_after(entered,stress,*value,stress_gain[slot],if self.content.nerve.levels.len()==5 {stress_limit.min(100)} else {stress_limit})).expect("stress fits");}
             if !carry.alive {self.trim_beliefs(id);continue;}
             if entered.nerve.is_none()&&let Some(cause)=self.content.stress_causes.iter().find(|row|row.name=="fight").map(|row|row.id) {self.nerve_changed(id,nerve_before,Some(cause));}
-            self.retain_carried_injuries(id,carry);
+            self.retain_carried_injuries(id,carry,&origins);
             let fresh=aftermath.fresh.clone();
             for mut wound in aftermath.fresh {
                 self.open_wound(&mut wound,foul,bindings[slot].0);
@@ -320,7 +321,10 @@ impl World {
             let won=carry.alive&&matches!(carry.status,LifeState::Active|LifeState::Downed)&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won);
             self.count_fared(&setup.combatants[slot],fear.is_some(),crate::fighting::Fared {died:!carry.alive,fled,won});
             if carry.alive {continue;}
-            self.die(id,location,members,&held,&zone_reasons,DeathCause::Combatant(combatant));
+            self.die(id,location,members,&held,&zone_reasons,World::battle_death_cause(carry.actor,&outcome,&origins));
+            if let Some(origin)=outcome.deaths.iter().find(|death|death.target==carry.actor).and_then(|death|death.origin).map(|origin|origins[origin.index()]) {
+                let Life::Dead {event,..}=self.players[id.index()].life else {unreachable!("death receipt just recorded");};self.delayed_player_killing(id,origin,event,&party);
+            }
             if let Some((_,_,definition))=&hunted {
                 let counts=self.combat_metrics.bands.get_mut(&(i32::from(level)-i32::from(definition.level),party_size)).expect("combat attempt recorded");
                 counts.deaths=counts.deaths.checked_add(1).expect("combat deaths fit");
@@ -459,7 +463,7 @@ impl World {
         let kept=self.fights.iter().any(|kept|kept.id==fight);
         self.expedition_fought(&outings,crate::expedition::Fought {fight,place:location,monster,count,boss,result,harm:harm_done,remedies,xp,col,kept});
         let fought=Fought {won,broke_off:!won&&!survivors.is_empty()};
-        Engaged {fought,outcome:boss.map(|_|Box::new(outcome)),party}
+        Engaged {origins,fought,outcome:boss.map(|_|Box::new(outcome)),party}
     }
 
     pub(crate) fn loot_owner(&mut self,members:&[PlayerId],accept:impl Fn(&Player)->bool)->Option<PlayerId> {
@@ -532,7 +536,7 @@ impl World {
         if let Some(harm)=self.players[id.index()].activity.as_ref().and_then(|activity|activity.attribution.harm) {causes.push(Reason {reference:ReasonRef::Event(harm),weight:1000});}
         let event=self.record_with_causes(Receipt::Death {who:id,cause,danger:(danger).map(|value|value),believed_danger:believed},location,None,causes,None);
         let fame_before=self.held_fame(id);
-        self.players[id.index()].life=Life::Dead {at:self.time,event};self.update_held_fame(id,fame_before);self.death_romance(id);self.tuning_nerve_state(id);
+        self.players[id.index()].fighting.life=Some(a2_battle::LifeState::Dead);self.players[id.index()].fighting.stabilized_ticks=0;self.players[id.index()].life=Life::Dead {at:self.time,event};self.update_held_fame(id,fame_before);self.death_romance(id);self.tuning_nerve_state(id);
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.tuning_current_episode_ended(id,EpisodeEnd::Death);
         self.cancel_picnic_on_death(id);
@@ -692,15 +696,13 @@ pub(crate) mod tests {
         let body=&pack.bodies[pack.species[world.bridge().player_species.index()].body.index()];
         let part=a2_battle::PartId(u8::try_from(body.parts.iter().position(|def|def.name==part).unwrap()).unwrap());
         let wound=wound.map(|name|a2_battle::WoundId(u8::try_from(pack.wounds.iter().position(|def|def.name==name).unwrap()).unwrap()));
-        // A part lost outright is gone, as the engine carries a loss out of a fight; a wound leaves it standing.
-        let condition=if wound.is_none() {a2_battle::record::Condition::Gone} else {a2_battle::record::Condition::Sound};
-        let injury=a2_battle::Injury {condition,damage:0,detached:false,care:0,part,wound,severity:wound.map_or(3,|wound|pack.wounds[wound.index()].severity),permanent:wound.is_none_or(|wound|pack.wounds[wound.index()].permanent),treated:false,prosthetic:None};
+        let injury=a2_battle::Injury {id:a2_battle::InjuryInstanceId(world.players[id.index()].fighting.next_injury),origin:None,origin_event:None,bled:0,condition:if wound.is_none() {a2_battle::record::Condition::Gone}else{a2_battle::record::Condition::Sound},damage:0,detached:false,care:0,part,wound,severity:wound.map_or(3,|wound|pack.wounds[wound.index()].severity),permanent:wound.is_none_or(|wound|pack.wounds[wound.index()].permanent),treated:false,prosthetic:None};
         let entered=world.combatant(id,ActorId(0),false,&[]);
         let mut carry=a2_battle::resolve(pack,&world.encounter_setup(&[id],BOAR,1,EpisodeId(0),0),&mut a2_battle::Doctrine::new(pack),a2_battle::Recorder::Off).carryover.remove(0);
         carry.injuries=entered.injuries.iter().copied().chain([injury]).collect();
-        let fresh=world.aftermath(id,&carry,&entered).fresh;
+        let fresh=world.aftermath(id,&carry,&entered,&[]).fresh;
         assert_eq!(fresh.len(),1,"one new injury");
-        world.players[id.index()].fighting.injuries.push(fresh[0]);
+        world.players[id.index()].fighting.next_injury=fresh[0].id.0+1;world.players[id.index()].fighting.injuries.push(fresh[0]);
         fresh[0]
     }
     fn act(world:&mut World,id:PlayerId,action:Action) {
@@ -1237,9 +1239,14 @@ pub(crate) mod tests {
         let bridge=battle.bridge.as_ref().unwrap();
         let (_,base,growth)=bridge.attributes.iter().find(|entry|entry.0==experience).copied().unwrap();
         assert_eq!((base,growth),(1,4000));
+        let mason=content.monsters.iter().find(|monster|monster.name=="Quarry Seam Mason").expect("the authored experience override").id;
+        let mason_source=std::fs::read_to_string(root.join("floors/6/bestiary/quarry-seam-mason.kdl")).expect("the mason's declaration");
+        assert!(mason_source.lines().any(|line|line.trim()==r#"attribute "experience" 18"#),"the combat experience exception is explicitly authored");
         for monster in &content.monsters {
             let species=links.monsters[monster.id.index()].expect("monster has a battle counterpart");
-            let expected=base+i32::try_from(a2_base::fixed::mul_div(i64::from(monster.level)-1,i64::from(growth),1000)).unwrap();
+            // The mason lowers its authored experience so a disabled one remains
+            // hittable by the level-six reference. Other creatures use the common scale.
+            let expected=if monster.id==mason {18}else{base+i32::try_from(a2_base::fixed::mul_div(i64::from(monster.level)-1,i64::from(growth),1000)).unwrap()};
             assert_eq!(battle.species[species.index()].attributes[experience.index()],expected,"{}",monster.name);
         }
         assert_eq!(content.floors.len(),10);
@@ -1305,8 +1312,9 @@ pub(crate) mod tests {
     fn pick(request:&a2_protocol::BattleRequest,asked:usize)->Action {
         let enemies:Vec<u16>=request.enemies.iter().map(|enemy|enemy.actor).collect();
         let guard=request.options.iter().position(|option|option.ability=="guard").filter(|_|asked%3==2);
-        let cut=request.options.iter().position(|option|option.ability=="slash"&&option.target.is_some_and(|target|enemies.contains(&target)));
-        Action::BattleMove {option:u32::try_from(guard.or(cut).unwrap_or(0)).unwrap(),aim:None}
+        let cut=request.options.iter().position(|option|option.ability=="slash"&&request.target_groups[option.target_group as usize].iter().any(|target|target.actor.is_some_and(|target|enemies.contains(&target))));
+        let option=guard.or(cut).unwrap_or(0);let selected=&request.options[option];let target=request.target_groups[selected.target_group as usize].iter().find(|target|target.actor.is_some_and(|target|enemies.contains(&target))).unwrap_or(&request.target_groups[selected.target_group as usize][0]).actor;
+        Action::BattleMove {option:u32::try_from(option).unwrap(),instance:selected.sources[0].instance,target,aim:None}
     }
 
     #[test]
@@ -1322,13 +1330,13 @@ pub(crate) mod tests {
             assert!(world.fights.is_empty()&&world.chronicle.is_empty(),"a fight that is waiting has not happened yet");
             let view=world.observe(PlayerId(0));let request=view.battle.expect("the one asked sees the question");
             assert!(world.observe(PlayerId(1)).battle.is_none(),"and nobody else does");
-            assert_eq!((request.actor,request.options.len(),request.allies.len(),request.enemies.len()),(0,waiting.view.legal.len(),1,2));
+            assert_eq!((request.actor,request.options.len(),request.allies.len(),request.enemies.len()),(0,usize::try_from(waiting.view.legal.len()).unwrap(),1,2));
             assert_eq!(request.allies[0].name,world.observe(PlayerId(1)).me.name);
             assert!(request.enemies.iter().all(|enemy|enemy.name.is_empty()&&enemy.kind=="frenzy-boar"),"what was met is known by its kind");
             // What is offered is exactly what the engine offers, by name.
-            for (option,legal) in request.options.iter().zip(&waiting.view.legal) {assert_eq!((option.ability.as_str(),option.target),(world.battle.abilities[legal.ability.index()].name.as_str(),legal.target.map(|target|target.0)));}
-            let Action::BattleMove {option,aim}=pick(&request,asked) else {unreachable!()};
-            world.battle_move(option,aim.as_deref()).unwrap();
+            for legal in waiting.view.legal.iter() {assert!(request.options.iter().any(|option|option.ability==world.battle.abilities[legal.ability.index()].name&&option.sources.iter().any(|source|source.instance==legal.instance.0)&&request.target_groups[option.target_group as usize].iter().any(|target|target.actor==legal.target.map(|target|target.0))));}
+            let Action::BattleMove {option,instance,target,aim}=pick(&request,asked) else {unreachable!()};
+            world.battle_move(option,instance,target,aim.as_deref()).unwrap();
             asked+=1;
             assert!(asked<2000,"the fight ends");
         };
@@ -1359,7 +1367,7 @@ pub(crate) mod tests {
         world.setup_external(me,0).unwrap();
         assert_eq!(world.advance_until_external(),Some(me));
         assert!(world.observe(me).battle.is_none());
-        assert_eq!(world.submit_external(me,turn(Action::BattleMove {option:0,aim:None})).action_failure,Some(Failure::NotAllowedHere),"there is no fight to move in");
+        assert_eq!(world.submit_external(me,turn(Action::BattleMove {option:0,instance:0,target:None,aim:None})).action_failure,Some(Failure::NotAllowedHere),"there is no fight to move in");
         // Fighting by hand is a policy anyone may set; until it is set, habit fights and nothing waits.
         let by_hand=a2_protocol::Policy {fights:a2_protocol::FightMode::ByHand,..world.players[0].policy.clone()};
         let hunt=world.submit_external(me,a2_protocol::Turn {acts:vec![a2_protocol::Act::SetPolicy {policy:by_hand}],action:Action::Hunt {hours:1}});
@@ -1374,7 +1382,7 @@ pub(crate) mod tests {
                 let hash=world.hash();
                 let hold=world.submit_external(me,a2_protocol::Turn {acts:vec![a2_protocol::Act::LeaveParty],action:Action::Wait {minutes:30}});
                 assert_eq!((hold.act_failures,hold.action_failure),(vec![(0,Failure::NotAllowedHere)],Some(Failure::NotAllowedHere)));
-                assert_eq!(world.submit_external(me,turn(Action::BattleMove {option:999,aim:None})).action_failure,Some(Failure::InvalidParams));
+                assert_eq!(world.submit_external(me,turn(Action::BattleMove {option:999,instance:0,target:None,aim:None})).action_failure,Some(Failure::InvalidParams));
                 assert_eq!(world.pending_battle(),Some(&waiting),"a refused answer leaves the question standing");
                 assert_ne!(world.hash(),hash,"but it was said, and the log has it");
                 // The world can be put away and taken out again in the middle of the fight.
@@ -1486,7 +1494,7 @@ pub(crate) mod tests {
         std::sync::Arc::make_mut(&mut world.content).facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
         std::sync::Arc::make_mut(&mut world.content).patterns=(0..3).map(|id|PatternDef {id:PatternId(id),name:format!("pattern-{id}")}).collect();
         std::sync::Arc::make_mut(&mut world.content).bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:0});
-        world.bosses.push(BossState {guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1,fallen:None});
+        world.bosses.push(BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1,fallen:None});
         world.tallies=crate::instrumentation::Tallies::new(world.bosses.len());
         world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:vec![(1,0,Permille::ONE),(2,1,Permille::ONE),(3,2,Permille::ONE)],loot_cursor:0});
         for player in &mut world.players {player.raid=Some(RaidId(0));}
@@ -1598,15 +1606,33 @@ pub(crate) mod tests {
         world.players[0].body.hp=world.players[0].body.hp_max;
         let setup=world.encounter_setup(&[PlayerId(0)],BOAR,1,EpisodeId(900),0);
         let carried=setup.combatants[0].injuries.iter().find(|carried|carried.part.0==injury.part&&carried.wound.map(|wound|wound.0)==injury.wound).expect("the injury enters the fight");
-        assert!(carried.treated,"an old wound has closed: it limits, it does not bleed");
+        let blood=world.battle.core.blood.expect("the body retains its blood measurement");
+        let initial=a2_battle::Battle::new(&world.battle,&setup,Recorder::Off).state().actors[0].gauges[blood.index()].cur;
+        let mut quiet=setup.clone();let idle=a2_battle::DoctrineId(world.battle.doctrines.iter().position(|doctrine|doctrine.name=="idle").unwrap() as u16);for actor in &mut quiet.combatants {actor.doctrine=idle;}quiet.limits.max_ticks=world.battle.rules.upkeep_ticks+1;
+        let quiet=a2_battle::resolve(&world.battle,&quiet,&mut a2_battle::Doctrine::new(&world.battle),Recorder::Off);
+        assert_eq!(quiet.carryover[0].blood,initial,"the closed old injury causes no blood loss on a real upkeep");
+        assert!(quiet.carryover[0].injuries.iter().any(|known|known.id==carried.id&&known.permanent),"its permanent injury identity remains while the bleeding stays closed");
         let outcome=a2_battle::resolve(&world.battle,&setup,&mut a2_battle::Doctrine::new(&world.battle),Recorder::Log);
         assert!(outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::EnteredHurt {actor,part,..} if actor==ActorId(0)&&part.0==injury.part)));
         let whole=a2_battle::Battle::new(&world.battle,&{let mut sound=setup.clone();sound.combatants[0].injuries.clear();sound},Recorder::Off);
         let hurt=a2_battle::Battle::new(&world.battle,&setup,Recorder::Off);
         assert!(hurt.state().actors[0].capacities.iter().zip(&whole.state().actors[0].capacities).any(|(hurt,whole)|hurt<whole),"what was lost shows in what the body can do");
-        // The old wound is the same wound afterwards, not a new one.
+        // A clean win adds no categorical wound or functional loss. Plain structural
+        // scuffs remain exact receipts, and every old injury keeps its identity and source.
         let before=world.players[0].fighting.injuries.iter().filter(|carried|carried.permanent).count();
-        let (after,_)=(900..1300).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,1,EpisodeId(episode),0,None);(fought.won&&trial.players[0].fighting.injuries.len()==world.players[0].fighting.injuries.len()).then_some((trial,episode))}).expect("a clean win over a boar");
+        let mut rejected_wounding_win=false;
+        let (after,_)=(900..1300).find_map(|episode| {
+            let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,1,EpisodeId(episode),0,None);
+            let old=&world.players[0].fighting.injuries;let carried=&trial.players[0].fighting.injuries;
+            let same_old=old.iter().all(|known|carried.iter().any(|after|after.id==known.id&&after.origin==known.origin&&after.origin_event==known.origin_event));
+            let clean=carried.iter().filter(|after|!old.iter().any(|known|known.id==after.id)).all(|after|after.wound.is_none()&&after.condition==a2_battle::Condition::Sound&&!after.permanent);
+            if fought.won&&carried.iter().any(|after|after.wound.is_some()&&!old.iter().any(|known|known.id==after.id)) {assert!(!clean,"a new categorical wound must fail the clinical criterion");rejected_wounding_win=true;}
+            (fought.won&&same_old&&clean).then_some((trial,episode))
+        }).expect("a win without a new wound or impaired part");
+        assert!(rejected_wounding_win,"an actual win with a new categorical wound is rejected before accepting a sound structural scuff");
+        for known in &world.players[0].fighting.injuries {assert!(after.players[0].fighting.injuries.iter().any(|carried|carried.id==known.id&&carried.origin==known.origin&&carried.origin_event==known.origin_event),"the old injury keeps its exact identity, source and historic event");}
+        let new:Vec<_>=after.players[0].fighting.injuries.iter().filter(|carried|!world.players[0].fighting.injuries.iter().any(|known|known.id==carried.id)).collect();
+        assert!(!new.is_empty(),"a raw structural scuff is retained even though it leaves the part sound");assert!(new.iter().all(|carried|carried.wound.is_none()&&carried.condition==a2_battle::Condition::Sound&&!carried.permanent));
         assert_eq!(after.players[0].fighting.injuries.iter().filter(|carried|carried.permanent).count(),before);
     }
 
@@ -1654,8 +1680,8 @@ pub(crate) mod tests {
     #[test]
     fn wounds_mend_on_their_day_and_stress_eases_while_what_is_permanent_stays() {
         let mut world=fixture(1);let now=world.time;
-        let wound=|mends,permanent|crate::bridge::Wounding {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:1,wound:Some(0),severity:1,permanent,treated:false,since:now,mends,prosthetic:None,dressing:0,open_until:None,tended:a2_base::SimTime(0),foul:0,infected:false};
-        world.players[0].fighting.injuries=vec![wound(Some(SimTime(now.0+1440)),false),wound(Some(SimTime(now.0+3*1440)),false),wound(None,true)];
+        let wound=|mends,permanent|crate::bridge::Wounding {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,blood_checked:now,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:1,wound:Some(0),severity:1,permanent,treated:false,since:now,mends,prosthetic:None,dressing:0,open_until:None,tended:a2_base::SimTime(0),foul:0,infected:false};
+        world.players[0].fighting.injuries=vec![wound(Some(SimTime(now.0+1440)),false),wound(Some(SimTime(now.0+3*1440)),false),wound(None,true)];for (index,injury) in world.players[0].fighting.injuries.iter_mut().enumerate() {injury.id=a2_battle::InjuryInstanceId(index as u32);}world.players[0].fighting.next_injury=3;
         world.players[0].nerve.stress=25;let fade=u16::try_from(world.bridge().stress_fade).unwrap();
         world.time=SimTime(now.0+1440);world.mend();
         assert_eq!(world.players[0].fighting.injuries.len(),2);assert_eq!(world.players[0].nerve.stress,25-fade);

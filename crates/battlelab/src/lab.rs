@@ -34,12 +34,16 @@ pub struct Lab {
 }
 
 impl Lab {
-    pub fn load(sources: &Sources) -> Result<Lab> {
+    pub fn load_packs(sources:&Sources)->Result<(BattlePack,NarrationPack)> {
         // Compiling the base alone keeps its own lock current; the layered pack is what tools use.
         a2_cardinal::battle::compile_battle(&sources.content)?;
-        let pack = if sources.layer.is_dir() { a2_cardinal::battle::compile_battle_layers(&[&sources.content, &sources.layer])? } else { a2_cardinal::battle::compile_battle(&sources.content)? };
-        let scenarios = a2_cardinal::battle::compile_scenarios(&sources.scenarios, &pack)?;
+        let pack = if sources.layer.is_dir() && sources.layer!=sources.content { a2_cardinal::battle::compile_battle_layers(&[&sources.content, &sources.layer])? } else { a2_cardinal::battle::compile_battle(&sources.content)? };
         let text = a2_cardinal::battle::text::compile_text(&sources.text, &pack)?;
+        Ok((pack,text))
+    }
+    pub fn load(sources: &Sources) -> Result<Lab> {
+        let (pack,text)=Self::load_packs(sources)?;
+        let scenarios = a2_cardinal::battle::compile_scenarios(&sources.scenarios, &pack)?;
         Ok(Lab { pack, scenarios, text })
     }
 

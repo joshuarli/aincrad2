@@ -4,7 +4,7 @@
 
 use a2_battle::ids::*;
 use a2_battle::pack::{BattlePack, EquipKind, GuardKind, Leave};
-use a2_battle::record::{Condition, Degree, Event, EventKind, Log, Trace};
+use a2_battle::record::{ActionSource, Condition, Degree, Event, EventKind, Log, ObservationAudience, ObservedActionSource, Trace};
 use a2_battle::setup::{CombatantSetup, ScriptAction, Setup, SideResult, Subject};
 use a2_battle::{Battle, Recorder};
 
@@ -31,8 +31,20 @@ pub enum Viewpoint {
     Participant(ActorId),
 }
 
+/// Own and omniscient source identity is exact; another actor's inventory remains
+/// private even when a participant distinguished the physical emitting source.
+#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+pub enum SourceDetail {Exact(ActionSource),Observed(ObservedActionSource)}
+
+impl SourceDetail {
+    pub fn clock(self)->u8 {match self {Self::Exact(source)=>source.clock,Self::Observed(source)=>source.clock}}
+    pub fn part(self)->Option<PartId> {match self {Self::Exact(source)=>source.part,Self::Observed(source)=>source.part}}
+    pub fn hands(self)->u8 {match self {Self::Exact(source)=>source.hands,Self::Observed(source)=>source.hands}}
+    pub fn exact(self)->Option<ActionSource> {match self {Self::Exact(source)=>Some(source),Self::Observed(_)=>None}}
+}
+
 /// What can be said of a beat, for template conditions and holes.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct Features {
     pub deed: Option<a2_battle::tempo::Deed>,
     pub tide: Option<a2_battle::tempo::TideBand>,
@@ -51,6 +63,20 @@ pub struct Features {
     /// A fourth person: only a storylet's cast reaches this far.
     pub fourth: Option<ActorId>,
     pub ability: Option<AbilityId>,
+    pub source: Option<SourceDetail>,
+    pub source_owner: Option<ActorId>,
+    pub source_action: Option<EventId>,
+    pub interruption: Option<a2_battle::record::InterruptionReason>,
+    pub source_part: Option<PartId>,
+    pub source_clock: Option<u8>,
+    pub anatomy_of: Option<ActorId>,
+    pub anatomy_change: bool,
+    pub live_heads: Option<u8>,
+    pub working_heads: Option<u8>,
+    pub live_eyes: Option<u8>,
+    pub working_eyes: Option<u8>,
+    pub sight: Option<bool>,
+    pub destroyed: bool,
     pub channel: Option<ChannelId>,
     /// The acting combatant's weapon at that moment.
     pub weapon: Option<EquipmentId>,
@@ -126,7 +152,6 @@ pub struct Beat<'a> {
 struct Holding {
     actor: ActorId,
     weapon: Option<(EquipmentId, u32, Option<PartId>)>,
-    naturals: Vec<EquipmentId>,
     vitality: i32,
     vitality_max: i32,
 }
@@ -188,7 +213,7 @@ fn weapon_family(pack: &BattlePack, equipment: EquipmentId) -> Option<FamilyId> 
 
 /// Event kinds that open a beat of their own rather than joining the beat that caused them.
 fn opens(kind: &EventKind) -> bool {
-    matches!(kind, EventKind::BossDefeated {..} | EventKind::PhaseEntered {..} | EventKind::PartDestroyed {..} | EventKind::WeaponDrawn {..} | EventKind::NerveTest {..} | EventKind::Switched {..} | EventKind::Covered {..} | EventKind::Opening {..} | EventKind::SecondWind {..} | EventKind::Deed {..} | EventKind::BattleStarted | EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::AttackResolved { .. } | EventKind::ScriptEvent { .. }
+    matches!(kind, EventKind::DefeatReported {..} | EventKind::ActionLaunched {..} | EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..} | EventKind::BossDefeated {..} | EventKind::PhaseEntered {..} | EventKind::PartDestroyed {..} | EventKind::WeaponDrawn {..} | EventKind::NerveTest {..} | EventKind::Switched {..} | EventKind::Covered {..} | EventKind::Opening {..} | EventKind::SecondWind {..} | EventKind::Deed {..} | EventKind::BattleStarted | EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::AttackResolved { .. } | EventKind::ScriptEvent { .. }
         | EventKind::BattleEnded { .. } | EventKind::SideResolved { .. } | EventKind::ObjectiveMet { .. })
 }
 
@@ -198,10 +223,13 @@ impl<'a> Reading<'a> {
         let events = &source.log.events;
         let opening = source.opening();
         let mut holdings: Vec<Holding> = opening.state().actors.iter().map(|fighter| {
-            let weapon = fighter.gear.iter().find(|gear| !gear.lost && !pack.equipment[gear.def.index()].natural && weapon_family(pack, gear.def).is_some()).map(|gear| (gear.def, gear.provenance, gear.part));
-            let naturals = fighter.gear.iter().filter(|gear| pack.equipment[gear.def.index()].natural && weapon_family(pack, gear.def).is_some()).map(|gear| gear.def).collect();
+            let weapon = fighter.gear.iter().find(|gear| gear.usable && gear.grips != 0 && !gear.lost && !pack.equipment[gear.def.index()].natural && weapon_family(pack, gear.def).is_some()).map(|gear| (gear.def, gear.provenance, gear.part));
             let vitality = fighter.gauges[pack.core.vitality.index()];
-            Holding { actor: fighter.id, weapon, naturals, vitality: vitality.cur, vitality_max: vitality.max.max(1) }
+            Holding { actor: fighter.id, weapon, vitality: vitality.cur, vitality_max: vitality.max.max(1) }
+        }).collect();
+        // Ability slots and carried gear slots are stable throughout the encounter.
+        let source_weapons: Vec<(ActorId, AbilityInstanceId, EquipmentId, u32)> = opening.state().actors.iter().flat_map(|fighter| {
+            fighter.abilities.iter().enumerate().filter_map(move |(instance, known)| known.via.and_then(|via| fighter.gear.get(usize::from(via))).filter(|gear| weapon_family(pack, gear.def).is_some()).map(|gear| (fighter.id, AbilityInstanceId(instance as u32), gear.def, gear.provenance)))
         }).collect();
         let vitals: Vec<(ActorId, i32, i32)> = opening.state().actors.iter().map(|fighter| { let vitality = fighter.gauges[pack.core.vitality.index()]; (fighter.id, vitality.cur, vitality.max) }).collect();
         // What each part has come to so far, for telling a blow to a place already hurt.
@@ -247,16 +275,12 @@ impl<'a> Reading<'a> {
                     features.part = location;
                     features.part_of = Some(target);
                     features.part_was = location.map(|part| worn.iter().find(|(owner, known, _)| *owner == target && *known == part).map_or(Condition::Sound, |entry| entry.2));
-                    if let Some(at) = hold(attacker) {
-                        // The weapon is the one the technique belongs to: a creature with an axe in its hand still sweeps with its tail.
-                        let grants = |equipment: EquipmentId| weapon_family(pack, equipment).is_some_and(|family| pack.families[family.index()].abilities.contains(&ability));
-                        let held = holdings[at].weapon.map(|(equipment, provenance, _)| (equipment, provenance));
-                        let natural = |wanted: &dyn Fn(EquipmentId) -> bool| holdings[at].naturals.iter().copied().find(|equipment| wanted(*equipment)).map(|equipment| (equipment, 0));
-                        let wielded = held.filter(|(equipment, _)| grants(*equipment)).or_else(|| natural(&grants)).or(held).or_else(|| natural(&|_| true));
-                        if let Some((equipment, provenance)) = wielded {
-                            features.weapon = Some(equipment);
-                            features.weapon_provenance = provenance;
-                            features.family = weapon_family(pack, equipment);
+                    features.source = event.cause.and_then(|cause| source.log.get(cause)).and_then(|parent| match parent.kind { EventKind::ActionResolved { source, .. } | EventKind::ActionLaunched { source, .. } | EventKind::Reacted { source, .. } => Some(SourceDetail::Exact(source)), _ => None });
+                    features.source_owner = features.source.map(|_| attacker);
+                    if let Some(action_source) = features.source.and_then(SourceDetail::exact) {
+                        if let Some((_, _, equipment, provenance)) = source_weapons.iter().find(|(owner, instance, _, _)| *owner == attacker && *instance == action_source.instance) {
+                            features.weapon = Some(*equipment); features.weapon_provenance = *provenance;
+                            features.family = weapon_family(pack, *equipment);
                             if let EquipKind::Weapon(weapon) = &pack.equipment[equipment.index()].kind { features.channel = Some(weapon.channel); }
                         }
                     }
@@ -329,7 +353,7 @@ impl<'a> Reading<'a> {
                         features.part = Some(part);
                         features.part_of = Some(actor);
                         features.wound = wound;
-                        features.severed = source.setup.combatants.iter().find(|combatant|combatant.id==actor).is_some_and(|combatant|combatant.injuries.iter().any(|injury|injury.part==part&&injury.detached))&&prosthetic.is_none();
+                        features.severed = source.entrant(actor).is_some_and(|combatant|combatant.injuries.iter().any(|injury|injury.part==part&&injury.detached))&&prosthetic.is_none();
                         features.made = prosthetic.is_some();
                         features.prosthetic = prosthetic;
                     }
@@ -344,7 +368,7 @@ impl<'a> Reading<'a> {
                     let own_telling = [core.downed, core.disarmed, core.stabilized].contains(&Some(status));
                     if features.degree.is_some() && landing && features.target == Some(actor) && !renewed[index] && !own_telling && !features.left.contains(&status) { features.left.push(status); }
                 }
-                EventKind::StatusExpired { actor, status } => { if features.actor.is_none() { features.actor = Some(actor); features.status = Some(status); } }
+                EventKind::StatusExpired { actor, status, .. } => { if features.actor.is_none() { features.actor = Some(actor); features.status = Some(status); } }
                 EventKind::GaugeChanged { actor, gauge, to, .. } => {
                     features.gauge = Some(gauge);
                     if gauge == pack.core.vitality && let Some(at) = hold(actor) { holdings[at].vitality = to.max(0); }
@@ -357,10 +381,10 @@ impl<'a> Reading<'a> {
                     // Someone already down who dies was finished or faded, not struck dead on their feet.
                     if features.actor.is_none() { features.actor = Some(actor); features.target = by; features.desperate = hold(actor).is_some_and(|at| holdings[at].vitality == 0); }
                 }
-                EventKind::ActionStarted { actor, ability, target, .. } => { features.actor = Some(actor); features.target = target; features.ability = Some(ability); }
+                EventKind::ActionStarted { actor, ability, target, source: action_source, .. } => { features.actor = Some(actor); features.target = target; features.ability = Some(ability); features.source = Some(SourceDetail::Exact(action_source)); features.source_owner = Some(actor); features.source_action = Some(event.id); }
                 EventKind::ActionIntentObserved { cue, .. } => { if features.cue.is_none() { features.cue = Some(cue); } }
-                EventKind::ActionResolved { actor, ability } => { features.actor = Some(actor); features.ability = Some(ability); }
-                EventKind::ActionInterrupted { actor, ability, by, .. } => { if features.actor.is_none() { features.actor = Some(actor); features.target = by; features.ability = Some(ability); } }
+                EventKind::ActionResolved { actor, ability, source: action_source } | EventKind::ActionLaunched { actor, ability, source: action_source, .. } => { features.actor = Some(actor); features.ability = Some(ability); features.source = Some(SourceDetail::Exact(action_source)); features.source_owner = Some(actor); features.source_action = event.cause; }
+                EventKind::ActionInterrupted { actor, ability, by, source: action_source, started, reason, .. } => { if features.actor.is_none() { features.actor = Some(actor); features.target = by; features.ability = Some(ability); features.source = Some(SourceDetail::Exact(action_source)); features.source_owner = Some(actor); features.source_action = Some(started); features.interruption = Some(reason); } }
                 EventKind::Intercepted { protector, protected, attacker } => { features.other = Some(attacker); if features.actor.is_none() { features.actor = Some(protector); features.target = Some(protected); } }
                 EventKind::Fled { actor } | EventKind::Routed { actor } | EventKind::Surrendered { actor } | EventKind::Left { actor, how: Leave::Flee | Leave::Surrender }
                 | EventKind::TriggerCapped { actor } | EventKind::IntentRejected { actor, .. } => { if features.actor.is_none() { features.actor = Some(actor); } }
@@ -380,7 +404,7 @@ impl<'a> Reading<'a> {
                     features.count = count;
                 }
                 EventKind::SpeechAct { actor, ability, target } => { features.actor = Some(actor); features.target = target; features.ability = Some(ability); }
-                EventKind::Reacted { actor, ability, against } => { if features.actor.is_none() { features.actor = Some(actor); features.target = Some(against); features.ability = Some(ability); } }
+                EventKind::Reacted { actor, ability, against, source: action_source } => { if features.actor.is_none() { features.actor = Some(actor); features.target = Some(against); features.ability = Some(ability); features.source = Some(SourceDetail::Exact(action_source)); features.source_owner = Some(actor); } }
                 EventKind::Engaged { actor, with } => { if features.actor.is_none() { features.actor = Some(actor); features.target = Some(with); } }
                 EventKind::Disengaged { actor, from } => { if features.actor.is_none() { features.actor = Some(actor); features.target = Some(from); } }
                 EventKind::Summoned { actor, by } => { if features.actor.is_none() { features.actor = Some(actor); features.target = by; } }
@@ -406,14 +430,61 @@ impl<'a> Reading<'a> {
                 EventKind::Deed {actor,target,kind} => {features.actor=Some(actor);features.target=Some(target);features.deed=Some(kind);}
                 EventKind::SecondWind {actor,..} | EventKind::FirstMove {actor,..} => features.actor=Some(actor),
                 EventKind::BossDefeated {actor,by,..} => {features.actor=Some(actor);features.target=by;}
+                EventKind::DefeatReported {actor,defeated,defeat,..}=>{
+                    let receipt=source.log.get(defeat).expect("a defeat report must retain its death receipt");
+                    assert!(receipt.id<event.id&&receipt.tick<=event.tick&&matches!(receipt.kind,EventKind::Died {actor,..} if actor==defeated),"a defeat report must name an earlier death of its subject");
+                    features.actor=Some(actor);features.target=Some(defeated);
+                }
                 EventKind::PhaseEntered {actor,..}=>features.actor=Some(actor),
-                EventKind::PartDestroyed {actor,part,by}=>{features.actor=by;features.target=Some(actor);features.part=Some(part);features.part_of=Some(actor);}
+                EventKind::PartDestroyed {actor,part,by}=>{features.destroyed=true;features.actor=by;features.target=Some(actor);features.part=Some(part);features.part_of=Some(actor);}
                 EventKind::TideChanged {by,..} => features.actor=by,
                 EventKind::Opening {kind,..} => features.opening=Some(match kind {a2_battle::tempo::Meeting::Meeting=>crate::pack::OpeningKind::Meeting,a2_battle::tempo::Meeting::Drop(_)=>crate::pack::OpeningKind::Drop,a2_battle::tempo::Meeting::Ambush(_)=>crate::pack::OpeningKind::Ambush,a2_battle::tempo::Meeting::Blunder=>crate::pack::OpeningKind::Blunder}),
+                EventKind::AnatomyChanged { actor, live_heads, working_heads, live_eyes, working_eyes, sight } => {
+                    features.anatomy_change = events[..index].iter().rev().find_map(|prior| match prior.kind {
+                        EventKind::AnatomyChanged { actor: known, live_heads: heads, working_heads: working, live_eyes: eyes, working_eyes: seeing, sight: sees } if known == actor => Some((heads, working, eyes, seeing, sees)), _ => None,
+                    }).is_some_and(|before| before != (live_heads, working_heads, live_eyes, working_eyes, sight));
+                    features.actor = Some(actor); features.anatomy_of = Some(actor);
+                    features.live_heads = Some(live_heads); features.working_heads = Some(working_heads);
+                    features.live_eyes = Some(live_eyes); features.working_eyes = Some(working_eyes); features.sight = Some(sight);
+                }
+                EventKind::AnatomyObserved { audience, actor, live_heads, working_heads, live_eyes, working_eyes, sight } => {
+                    // Cohort membership can change while a subject remains unchanged.
+                    // Keep later public facts available; each participant compares their own history.
+                    features.anatomy_change = match audience {
+                        ObservationAudience::Set(_) => events[..index].iter().any(|prior|matches!(prior.kind,EventKind::AnatomyObserved {audience:ObservationAudience::Set(_),actor:known,..} if known==actor)),
+                        ObservationAudience::One(observer) => events[..index].iter().rev().find_map(|prior|match prior.kind {
+                            EventKind::AnatomyObserved {audience:ObservationAudience::One(seen_by),actor:known,live_heads:heads,working_heads:working,live_eyes:eyes,working_eyes:seeing,sight:sees} if known==actor&&observer==seen_by=>Some((heads,working,eyes,seeing,sees)),_=>None,
+                        }).is_some_and(|before| live_heads.is_some() && before.0 != live_heads || working_heads.is_some() && before.1 != working_heads || live_eyes.is_some() && before.2 != live_eyes || working_eyes.is_some() && before.3 != working_eyes || sight.is_some() && before.4 != sight),
+                    };
+                    features.actor = Some(actor); features.anatomy_of = Some(actor);
+                    features.live_heads = live_heads; features.working_heads = working_heads;
+                    features.live_eyes = live_eyes; features.working_eyes = working_eyes; features.sight = sight;
+                }
                 EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::ZoneChanged { .. } => {}
             }
         }
         for beat in &mut beats {
+            if beat.features.source_action.is_none() {
+                beat.features.source_action = events[beat.root].cause.and_then(|cause| source.log.get(cause)).and_then(|parent| match parent.kind {
+                    EventKind::ActionStarted {..} => Some(parent.id), EventKind::ActionResolved {..} | EventKind::ActionLaunched {..} => parent.cause, _ => None,
+                });
+            }
+            if beat.features.source.is_none() && let Some((actor, action_source)) = events[beat.root].cause.and_then(|cause| source.log.get(cause)).and_then(|parent| match parent.kind {
+                EventKind::ActionResolved { actor, source, .. } | EventKind::ActionStarted { actor, source, .. } | EventKind::ActionLaunched { actor, source, .. } | EventKind::Reacted { actor, source, .. } => Some((actor, source)), _ => None,
+            }) {
+                beat.features.source = Some(SourceDetail::Exact(action_source)); beat.features.source_owner = Some(actor);
+            }
+            if beat.features.anatomy_of.is_none() { beat.features.anatomy_of = beat.features.part_of.or(beat.features.actor); }
+            if beat.features.live_heads.is_none() && let Some(actor) = beat.features.anatomy_of {
+                if let Some((heads, working_heads, eyes, working_eyes, sight)) = events[..=beat.lead].iter().rev().find_map(|event| match event.kind {
+                    EventKind::AnatomyChanged { actor: known, live_heads, working_heads, live_eyes, working_eyes, sight } if known == actor => Some((live_heads, working_heads, live_eyes, working_eyes, sight)), _ => None,
+                }) {
+                    beat.features.live_heads = Some(heads); beat.features.working_heads = Some(working_heads);
+                    beat.features.live_eyes = Some(eyes); beat.features.working_eyes = Some(working_eyes); beat.features.sight = Some(sight);
+                }
+            }
+            beat.features.source_part = beat.features.source.and_then(SourceDetail::part);
+            beat.features.source_clock = beat.features.source.map(SourceDetail::clock);
             beat.features.tide = Some(crate::tempo::band(source, beat.features.actor, beat.root));
             beat.features.turn = beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| crate::tempo::turned(source, event));
         }
@@ -433,7 +504,7 @@ impl<'a> Reading<'a> {
         let mut moves: hashbrown::HashMap<(EventId,Option<ActorId>,Option<AbilityId>), Vec<u32>> = hashbrown::HashMap::new();
         for beat in &beats {
             let Some(action) = events[beat.root].cause.and_then(|cause| source.log.get(cause)) else { continue; };
-            if matches!(events[beat.root].kind, EventKind::AttackResolved { .. }) && matches!(action.kind, EventKind::ActionResolved { .. }) { moves.entry((action.id,beat.features.actor,beat.features.ability)).or_default().push(beat.id); }
+            if matches!(events[beat.root].kind, EventKind::AttackResolved { .. }) && matches!(action.kind, EventKind::ActionResolved { .. } | EventKind::ActionLaunched {..}) { moves.entry((action.id,beat.features.actor,beat.features.ability)).or_default().push(beat.id); }
         }
         // Each action owns disjoint beats; only its chronicle-ordered blows fix their sweep.
         for blows in moves.values().filter(|blows| blows.len() > 1) { for id in blows { beats[*id as usize].sweep = Some(blows[0]); } }
@@ -464,7 +535,10 @@ impl<'a> Reading<'a> {
                     EventKind::WoundCreated { target, part, kind, severity } => { features.part = Some(part); features.part_of = Some(target); features.wound = Some(kind); features.severity = severity; }
                     EventKind::PartSevered { actor, part, .. } | EventKind::PartConditionChanged { actor, part, .. } => { features.part = Some(part); features.part_of = Some(actor); }
                     EventKind::ItemDropped { equipment, .. } => features.item = Some(equipment),
-                    EventKind::ActionInterrupted { ability, .. } => features.ability = Some(ability),
+                    EventKind::ActionInterrupted { actor, ability, source: action_source, started, reason, .. } => {
+                        features.ability = Some(ability); features.source = Some(SourceDetail::Exact(action_source)); features.source_owner = Some(actor); features.weapon = None; features.weapon_provenance = 0; features.family = None;
+                        features.source_action = Some(started); features.source_part = action_source.part; features.source_clock = Some(action_source.clock); features.interruption = Some(reason);
+                    }
                     EventKind::StatusApplied { status, .. } => features.status = Some(status),
                     _ => {}
                 }
@@ -478,17 +552,57 @@ impl<'a> Reading<'a> {
         self.order = (0..moments as u32).flat_map(|id| std::iter::once(id).chain(after[id as usize].iter().copied())).collect();
     }
 
+    /// Projects source identity and anatomical function from the observer's records only.
+    /// An authoritative causal parent cannot fill a participant's missing observation.
+    pub fn projected_features(&self, features: &Features, viewpoint: Viewpoint, upto: usize) -> Features {
+        let mut projected = features.clone();
+        let Viewpoint::Participant(viewer) = viewpoint else { return projected; };
+        let events = &self.source.log.events[..upto.saturating_add(1).min(self.source.log.events.len())];
+        if features.source_owner != Some(viewer) {
+            projected.source = events.iter().rev().find_map(|event| match event.kind {
+                EventKind::ActionIntentObserved { observer, source, detail, started, .. } if observer == viewer && Some(source) == features.source_owner && Some(started) == features.source_action => detail.map(SourceDetail::Observed),
+                _ => None,
+            });
+        }
+        projected.source_part = projected.source.and_then(SourceDetail::part);
+        projected.source_clock = projected.source.map(SourceDetail::clock);
+        if features.source_owner != Some(viewer) {
+            projected.weapon = None; projected.weapon_provenance = 0; projected.family = None;
+        }
+        if let Some(actor) = features.anatomy_of {
+            projected.live_heads = None; projected.working_heads = None;
+            projected.live_eyes = None; projected.working_eyes = None; projected.sight = None;
+            if let Some((live_heads, working_heads, live_eyes, working_eyes, sight)) = events.iter().rev().find_map(|event| match event.kind {
+                EventKind::AnatomyChanged { actor: known, live_heads, working_heads, live_eyes, working_eyes, sight } if known == actor && viewer == actor => Some((Some(live_heads), Some(working_heads), Some(live_eyes), Some(working_eyes), Some(sight))),
+                EventKind::AnatomyObserved { audience, actor: known, live_heads, working_heads, live_eyes, working_eyes, sight } if known == actor && self.source.log.observes(audience,viewer) && (actor!=viewer||audience==ObservationAudience::One(viewer)) => Some((live_heads, working_heads, live_eyes, working_eyes, sight)), _ => None,
+            }) {
+                projected.live_heads = live_heads; projected.working_heads = working_heads;
+                projected.live_eyes = live_eyes; projected.working_eyes = working_eyes; projected.sight = sight;
+            }
+        }
+        if let Some(Event {kind:EventKind::AnatomyObserved {audience,actor,live_heads,working_heads,live_eyes,working_eyes,sight},..})=self.source.log.events.get(upto) {
+            let previous=self.source.log.events[..upto].iter().rev().find_map(|event|match event.kind {
+                EventKind::AnatomyObserved {audience:known,actor:subject,live_heads:heads,working_heads:working,live_eyes:eyes,working_eyes:seeing,sight:sees} if subject==*actor&&self.source.log.observes(known,viewer)&&(viewer!=subject||known==ObservationAudience::One(viewer))=>Some((heads,working,eyes,seeing,sees)),_=>None,
+            });
+            projected.anatomy_change=self.source.log.observes(*audience,viewer)&&previous.is_some_and(|before|live_heads.is_some()&&before.0!=*live_heads||working_heads.is_some()&&before.1!=*working_heads||live_eyes.is_some()&&before.2!=*live_eyes||working_eyes.is_some()&&before.3!=*working_eyes||sight.is_some()&&before.4!=*sight);
+        }
+        projected
+    }
+
     /// Names each beat for its heaviest event and weighs it.
     fn weigh(&mut self) {
         let source = self.source;
         let events = &source.log.events;
         let renewed = renewals(source);
+        let anatomy_weight = source.text.weight(a2_battle::record::EVENT_KEYS.iter().position(|key| *key == "anatomy-changed").expect("anatomy event kind"));
         for beat in &mut self.beats {
             let positions: Vec<usize> = beat.evidence.iter().filter_map(|id| source.index_of(*id)).collect();
             let weight = |index: usize| -> i32 {
                 let event: &Event = &events[index];
                 let base = source.text.weight(event.kind.index());
                 match event.kind {
+                    EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..} if !beat.features.anatomy_change => 0,
+                    EventKind::AnatomyObserved {..} => anatomy_weight,
                     EventKind::StatusApplied { .. } if renewed[index] => 0,
                     // A wound weighs by how grave it is; a ladder step by how far down it went.
                     EventKind::WoundCreated { severity, .. } => base * i32::from(severity.clamp(1, 3)) / 2,
@@ -523,10 +637,10 @@ impl<'a> Reading<'a> {
 /// a time (a venom, a fire) is news the first time it takes hold, not each time it is
 /// renewed after lapsing.
 fn renewals(source: Source<'_>) -> Vec<bool> {
-    let mut carrying: Vec<(ActorId, a2_battle::StatusId)> = Vec::new();
+    let mut carrying: Vec<(ActorId, a2_battle::StatusId, a2_battle::state::ControlScope)> = Vec::new();
     source.log.events.iter().map(|event| match event.kind {
-        EventKind::StatusApplied { actor, status, .. } => { let known = carrying.contains(&(actor, status)); if !known { carrying.push((actor, status)); } known }
-        EventKind::StatusExpired { actor, status } => { if source.pack.statuses[status.index()].periodic.is_empty() { carrying.retain(|entry| *entry != (actor, status)); } false }
+        EventKind::StatusApplied { actor, status, scope, .. } => { let known = carrying.contains(&(actor, status, scope)); if !known { carrying.push((actor, status, scope)); } known }
+        EventKind::StatusExpired { actor, status, scope } => { if source.pack.statuses[status.index()].periodic.is_empty() { carrying.retain(|entry| *entry != (actor, status, scope)); } false }
         _ => false,
     }).collect()
 }
@@ -552,13 +666,121 @@ mod tests {
     use a2_battle::record::MoraleState;
     use a2_battle::setup::{Arena, Limits};
 
+    fn empty_setup() -> Setup {
+        Setup { seed: 1, limits: Limits { max_events: 100, max_ticks: 100 }, arena: Arena::default(), sides: Vec::new(), combatants: Vec::new(), script: Vec::new(), opening: None }
+    }
+
+    fn action_source(part: Option<PartId>) -> ActionSource {
+        ActionSource { instance: AbilityInstanceId(3), generation: SourceGeneration(0), clock: 1, part, hands: 2 }
+    }
+
+    #[test]
+    fn participant_sources_require_an_observation_of_the_exact_action() {
+        let pack = BattlePack::default();
+        let text = NarrationPack { weights: vec![400; a2_battle::record::EVENT_KINDS], ..NarrationPack::default() };
+        let setup = empty_setup();
+        let dossier = Dossier::default();
+        let source = action_source(Some(PartId(4)));
+        let redacted = action_source(None);
+        let log = Log { audiences:Vec::new(), events: vec![
+            Event { id: EventId(0), tick: 0, cause: None, kind: EventKind::BattleStarted },
+            Event { id: EventId(1), tick: 1, cause: Some(EventId(0)), kind: EventKind::ActionStarted { actor: ActorId(1), ability: AbilityId(0), target: None, aim: None, source } },
+            Event { id: EventId(2), tick: 2, cause: Some(EventId(1)), kind: EventKind::ActionIntentObserved { observer: ActorId(0), source: ActorId(1), cue: CueId(0), specificity: 3, ability: Some(AbilityId(0)), eta: Some(4), detail: Some(redacted.observed()), started: EventId(1) } },
+            Event { id: EventId(3), tick: 3, cause: Some(EventId(0)), kind: EventKind::PartDestroyed { actor: ActorId(1), part: PartId(4), by: None } },
+            Event { id: EventId(4), tick: 3, cause: Some(EventId(3)), kind: EventKind::ActionInterrupted { actor: ActorId(1), ability: AbilityId(0), by: None, refund: true, source, started: EventId(1), reason: a2_battle::record::InterruptionReason::SourceLost } },
+            Event { id: EventId(5), tick: 5, cause: Some(EventId(0)), kind: EventKind::ActionStarted { actor: ActorId(1), ability: AbilityId(0), target: None, aim: None, source } },
+            Event { id: EventId(6), tick: 6, cause: Some(EventId(5)), kind: EventKind::ActionResolved { actor: ActorId(1), ability: AbilityId(0), source } },
+        ] };
+        let reading = Reading::new(Source { pack: &pack, text: &text, setup: &setup, dossier: &dossier, log: &log, trace: None });
+        let interrupted = Features { actor: Some(ActorId(1)), source_owner: Some(ActorId(1)), source: Some(SourceDetail::Exact(source)), source_action: Some(EventId(1)),weapon:Some(EquipmentId(1)),weapon_provenance:9,family:Some(FamilyId(0)), ..Features::default() };
+        let participant = reading.projected_features(&interrupted, Viewpoint::Participant(ActorId(0)), 4);
+        assert_eq!(participant.source,Some(SourceDetail::Observed(redacted.observed())));
+        assert_eq!(participant.source.and_then(SourceDetail::exact),None,"an observed gesture has no private ability slot");
+        assert_eq!((participant.weapon,participant.weapon_provenance,participant.family),(None,0,None),"physical source detail does not identify private granting gear");
+        assert_eq!(participant.source_clock, Some(1));
+        assert_eq!(participant.source_part, None, "a causal parent cannot reveal an unobserved part");
+        let unseen = Features { source_action: Some(EventId(5)), ..interrupted.clone() };
+        assert_eq!(reading.projected_features(&unseen, Viewpoint::Participant(ActorId(0)), 6).source, None, "an earlier action's cue does not reveal this action's source");
+        assert_eq!(reading.projected_features(&interrupted, Viewpoint::Participant(ActorId(1)), 4).source, Some(SourceDetail::Exact(source)));
+        assert_eq!(reading.projected_features(&interrupted, Viewpoint::Omniscient, 4).source, Some(SourceDetail::Exact(source)));
+        let recast = Features { actor: Some(ActorId(0)), source_action: Some(EventId(5)), ..interrupted };
+        assert_eq!(reading.projected_features(&recast, Viewpoint::Participant(ActorId(0)), 6).source, None, "a storylet's first actor does not own the action source");
+    }
+
+    #[test]
+    fn a_launched_impact_retains_its_observed_startup_identity() {
+        let pack=BattlePack::default();
+        let text=NarrationPack {weights:vec![400;a2_battle::record::EVENT_KINDS],..NarrationPack::default()};
+        let setup=empty_setup();let dossier=Dossier::default();let source=action_source(None);
+        let log=Log {audiences:Vec::new(),events:vec![
+            Event {id:EventId(0),tick:0,cause:None,kind:EventKind::ActionStarted {actor:ActorId(1),ability:AbilityId(0),target:Some(ActorId(0)),aim:None,source}},
+            Event {id:EventId(1),tick:1,cause:Some(EventId(0)),kind:EventKind::ActionIntentObserved {observer:ActorId(0),source:ActorId(1),cue:CueId(0),specificity:3,ability:Some(AbilityId(0)),eta:Some(5),detail:Some(source.observed()),started:EventId(0)}},
+            Event {id:EventId(2),tick:2,cause:Some(EventId(0)),kind:EventKind::ActionLaunched {actor:ActorId(1),ability:AbilityId(0),source,impact_at:5}},
+            Event {id:EventId(3),tick:5,cause:Some(EventId(2)),kind:EventKind::AttackResolved {attacker:ActorId(1),target:ActorId(0),ability:AbilityId(0),location:None,margin:0,degree:Degree::Miss}},
+        ]};
+        let reading=Reading::new(Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None});
+        let features=&reading.beats[reading.owner[3].unwrap() as usize].features;
+        assert_eq!(features.source_action,Some(EventId(0)));
+        assert_eq!(reading.projected_features(features,Viewpoint::Participant(ActorId(0)),3).source,Some(SourceDetail::Observed(source.observed())));
+    }
+
+    #[test]
+    fn event_only_anatomy_distinguishes_observed_structure_from_known_function() {
+        let pack = BattlePack::default();
+        let text = NarrationPack { weights: vec![400; a2_battle::record::EVENT_KINDS], ..NarrationPack::default() };
+        let setup = empty_setup();
+        let dossier = Dossier::default();
+        let log = Log { audiences:Vec::new(), events: vec![
+            Event { id: EventId(0), tick: 0, cause: None, kind: EventKind::BattleStarted },
+            Event { id: EventId(1), tick: 1, cause: Some(EventId(0)), kind: EventKind::AnatomyChanged { actor: ActorId(1), live_heads: 2, working_heads: 1, live_eyes: 4, working_eyes: 2, sight: true } },
+            Event { id: EventId(2), tick: 1, cause: Some(EventId(1)), kind: EventKind::AnatomyObserved { audience:ObservationAudience::One(ActorId(0)), actor: ActorId(1), live_heads: Some(2), working_heads: None, live_eyes: Some(4), working_eyes: None, sight: None } },
+            Event { id: EventId(3), tick: 2, cause: Some(EventId(0)), kind: EventKind::AnatomyChanged { actor: ActorId(1), live_heads: 1, working_heads: 0, live_eyes: 2, working_eyes: 0, sight: false } },
+        ] };
+        let trace = Trace { records: vec![a2_battle::record::TraceRecord { event: EventId(3), detail: a2_battle::record::Detail::Threshold { part: PartId(0), share: 1000, threshold: 900 } }] };
+        let source = Source { pack: &pack, text: &text, setup: &setup, dossier: &dossier, log: &log, trace: None };
+        let reading = Reading::new(source);
+        let full = Reading::new(Source { trace: Some(&trace), ..source });
+        assert_eq!(reading.beats.iter().map(|beat| &beat.features).collect::<Vec<_>>(), full.beats.iter().map(|beat| &beat.features).collect::<Vec<_>>());
+        let features = &reading.beats[reading.owner[3].unwrap() as usize].features;
+        assert_eq!((features.live_heads, features.working_heads, features.live_eyes, features.working_eyes, features.sight), (Some(1), Some(0), Some(2), Some(0), Some(false)));
+        let remote = reading.projected_features(features, Viewpoint::Participant(ActorId(0)), 3);
+        assert_eq!((remote.live_heads, remote.working_heads, remote.live_eyes, remote.working_eyes, remote.sight), (Some(2), None, Some(4), None, None));
+        let owner = reading.projected_features(features, Viewpoint::Participant(ActorId(1)), 3);
+        assert_eq!(owner.sight, Some(false));
+        assert_eq!(owner.working_heads, Some(0));
+        let unknown = reading.projected_features(features, Viewpoint::Participant(ActorId(2)), 3);
+        assert_eq!((unknown.live_heads, unknown.live_eyes, unknown.sight), (None, None, None));
+    }
+
+    #[test]
+    fn shared_audiences_compare_each_viewers_history_and_preserve_private_own_function() {
+        let pack=BattlePack::default();let text=NarrationPack {weights:vec![400;a2_battle::record::EVENT_KINDS],..NarrationPack::default()};
+        let setup=empty_setup();let dossier=Dossier::default();
+        let changed=|eyes|EventKind::AnatomyChanged {actor:ActorId(2),live_heads:2,working_heads:2,live_eyes:eyes,working_eyes:eyes,sight:true};
+        let public=|audience,eyes|EventKind::AnatomyObserved {audience:ObservationAudience::Set(ObservationAudienceId(audience)),actor:ActorId(2),live_heads:Some(2),working_heads:None,live_eyes:Some(eyes),working_eyes:None,sight:None};
+        let private=|eyes|EventKind::AnatomyObserved {audience:ObservationAudience::One(ActorId(2)),actor:ActorId(2),live_heads:Some(2),working_heads:Some(2),live_eyes:Some(eyes),working_eyes:Some(eyes),sight:Some(true)};
+        let kinds=vec![changed(2),public(0,2),private(2),changed(1),public(1,1),private(1),public(0,1),private(1)];
+        let log=Log {audiences:vec![vec![ActorId(0),ActorId(1),ActorId(2)],vec![ActorId(1),ActorId(2)]],events:kinds.into_iter().enumerate().map(|(id,kind)|Event {id:EventId(id as u32),tick:id as u32,cause:None,kind}).collect()};
+        let reading=Reading::new(Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None});
+        let features=&reading.beats[reading.owner[6].unwrap() as usize].features;
+        let regained=reading.projected_features(features,Viewpoint::Participant(ActorId(0)),6);
+        assert!(regained.anatomy_change,"the returning viewer's prior observation still had two eyes");
+        assert_eq!((regained.live_eyes,regained.working_eyes,regained.sight),(Some(1),None,None));
+        assert!(!reading.projected_features(features,Viewpoint::Participant(ActorId(1)),6).anatomy_change,"the continuing viewer already observed the loss");
+        let private=reading.projected_features(features,Viewpoint::Participant(ActorId(2)),6);
+        assert_eq!((private.working_heads,private.working_eyes,private.sight),(Some(2),Some(1),Some(true)),"the cohort's partial tuple does not erase the owner's exact function");
+        let masked=reading.projected_features(&reading.beats[reading.owner[4].unwrap() as usize].features,Viewpoint::Participant(ActorId(0)),4);
+        assert_eq!(masked.live_eyes,Some(2),"a cohort that excluded the viewer cannot disclose the new eye count");
+        assert!(log.observes(ObservationAudience::Set(ObservationAudienceId(0)),ActorId(2)),"the immutable cohort includes its subject");
+    }
+
     #[test]
     fn a_witness_reaction_preserves_the_blow_and_deed_participants() {
         let pack=BattlePack::default();
         let text=NarrationPack {weights:vec![400;a2_battle::record::EVENT_KINDS],..NarrationPack::default()};
         let setup=Setup {seed:1,limits:Limits {max_events:100,max_ticks:100},arena:Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new(),opening:None};
         let dossier=Dossier::default();
-        let log=Log {events:vec![
+        let log=Log {audiences:Vec::new(),events:vec![
             Event {id:EventId(0),tick:0,cause:None,kind:EventKind::BattleStarted},
             Event {id:EventId(1),tick:1,cause:Some(EventId(0)),kind:EventKind::AttackResolved {attacker:ActorId(0),target:ActorId(1),ability:AbilityId(0),location:None,margin:0,degree:Degree::Hit}},
             Event {id:EventId(2),tick:1,cause:Some(EventId(1)),kind:EventKind::MoraleStateChanged {actor:ActorId(1),state:MoraleState::Shaken}},

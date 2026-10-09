@@ -255,6 +255,7 @@ impl World {
         let dulled=sick.is_some_and(|sick|self.players[id.index()].conditions.iter().any(|held|held.kind==sick));
         let share=if dulled {i64::from(content.apothecary.sick_share)}else{1000};
         let scaled=|amount:u16|u32::try_from(mul_div(mul_div(i64::from(amount),quality,1000),share,1000)).expect("a remedy's good fits");
+        let before=self.players[id.index()].body.hp;
         let player=&mut self.players[id.index()];
         player.body.hp=player.body.hp.saturating_add(scaled(remedy.heals)).min(player.body.hp_max);
         self.ease_nerve_from(id,u16::try_from(scaled(remedy.eases)).unwrap_or(u16::MAX),self.cause_named("remedy"));
@@ -269,6 +270,7 @@ impl World {
         if let Some(condition)=remedy.condition {self.apply_condition(id,condition,grade);}
         if let Some(sick)=sick {self.apply_condition(id,sick,1);}
         if remedy.kind==RemedyKind::SleepingDraught && let Some(habit)=content.apothecary.sleep_habit {self.use_habit(id,habit);}
+        self.awaken_after_vitality_recovery(id,before);
         let shelf=&mut self.players[by.index()].apothecary.shelf;
         shelf.used_out[remedy.kind.index()]=shelf.used_out[remedy.kind.index()].saturating_add(1);
         if id!=by {shelf.aided_out=shelf.aided_out.saturating_add(1);}
@@ -634,7 +636,7 @@ pub(crate) mod tests {
             world.links.consumables[tool.index()]=Some(a2_battle::ItemRef(0));
             world.add_graded(me,tool,PLAIN,1,Some(crate::ledger::Source::Birth)).unwrap();
             world.players[me.index()].apothecary.belt=vec![(tool,PLAIN)];
-            let carry=Carryover {equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:600,vitality_max:1000,vitality_start:1000,blood:0,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:vec![(a2_battle::ItemRef(0),1)],proficiency:Vec::new(),alive:true,status:LifeState::Active,statuses:Vec::new(),kills:0};
+            let carry=Carryover {lost_equipment:Vec::new(),stabilized_ticks:0,next_injury:0,equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:600,vitality_max:1000,vitality_start:1000,blood:0,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:vec![(a2_battle::ItemRef(0),1)],proficiency:Vec::new(),alive:true,status:LifeState::Active,statuses:Vec::new(),kills:0};
             world.settle_belt(me,LocationId(0),&carry,Ending {fled:false,won:true,foes:2});
             world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::ToolTurnedFight))
         };

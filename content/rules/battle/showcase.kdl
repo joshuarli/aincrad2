@@ -40,7 +40,7 @@ body-plan "cyclops" engage=3 {
         capacity "mobility" 1000
         capacity "balance" 1000
     }
-    part "head" parent="body" weight=10 integrity=70 tags="head vital" tissues="flesh blood bone brain" height=2 severable=#true {
+    part "head" source=0 parent="body" weight=10 integrity=70 tags="head vital" tissues="flesh blood bone brain" height=2 severable=#true {
         slot "jaws"
     }
     part "eye" parent="head" weight=1 integrity=20 tags="eye sense" tissues="flesh blood eye" height=2 vital-share=0 inherit-protection=#true {
@@ -64,6 +64,9 @@ body-plan "headless-gel" engage=3 {
         capacity "tremorsense" 1000
         slot "natural"
     }
+    part "pseudopod" parent="core" weight=10 integrity=50 tags="limb pseudopod" tissues="gel" vital-share=0 severable=#true {
+        slot "pseudopod"
+    }
 }
 species "headless-gel" body="headless-gel" doctrine="swing" bulk=2000 tags="ooze" {
     attribute "might" 10
@@ -72,7 +75,7 @@ species "headless-gel" body="headless-gel" doctrine="swing" bulk=2000 tags="ooze
     attribute "perception" 10
     attribute "will" 10
     gauges "stamina" "poise"
-    natural "fists"
+    natural "gel-pseudopod"
 }
 
 // Construct and skeletal bodies cannot acquire organic physiology by role alone.
@@ -91,10 +94,12 @@ body-plan "stone-giant" engage=3 {
     part "left-arm" parent="torso" weight=12 integrity=95 tags="arm limb" severable=#true vital-share=300 side="left" tissues="stone" height=1 {
         slot "arms"
         capacity "grip" 500
+        slot "fist"
         slot "off-hand"
     }
     part "right-arm" parent="torso" weight=12 integrity=95 tags="arm limb" severable=#true vital-share=300 side="right" tissues="stone" height=1 {
         capacity "grip" 500
+        slot "fist"
         slot "main-hand"
     }
     part "left-leg" parent="torso" weight=11 integrity=120 tags="leg limb" vital-share=450 side="left" tissues="stone" height=0 {
@@ -114,7 +119,7 @@ body-plan "stone-giant" engage=3 {
         capacity "vision" 500
     }
 }
-body-plan "skeletal-humanoid" engage=3 stump-bleed=10 stump-treat="bleed" {
+body-plan "skeletal-humanoid" engage=3 {
     part "torso" weight=34 integrity=110 tags="vital torso" vital-share=1000 tissues="bone" height=1 {
         slot "torso"
         slot "hide"
@@ -133,11 +138,13 @@ body-plan "skeletal-humanoid" engage=3 stump-bleed=10 stump-treat="bleed" {
     }
     part "left-hand" parent="left-arm" weight=4 integrity=25 tags="limb arm hand" severable=#true vital-share=300 side="left" tissues="bone" height=1 {
         capacity "grip" 1000
+        slot "fist"
         slot "off-hand"
     }
     part "right-arm" parent="torso" weight=9 integrity=45 tags="limb arm" severable=#true vital-share=500 side="right" tissues="bone" height=1
     part "right-hand" parent="right-arm" weight=4 integrity=25 tags="limb arm hand" severable=#true vital-share=300 side="right" tissues="bone" height=1 {
         capacity "grip" 1000
+        slot "fist"
         slot "main-hand"
     }
     part "left-leg" parent="torso" weight=14 integrity=60 tags="limb leg" severable=#true vital-share=600 side="left" tissues="bone" height=0 {
