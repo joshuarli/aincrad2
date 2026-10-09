@@ -655,6 +655,8 @@ impl World {
         if !colocated||!at {return;}
         match &c.proposal {
             Proposal::Exchange {give,want,..}=> {
+                // An order of something gathered is met by as good as was asked, or better.
+                let (give,want)=(&self.order_goods(&c,c.created_by,give),&self.order_goods(&c,c.recipient,want));
                 if self.validate_bundle(c.created_by,give).is_err()||self.validate_bundle(c.recipient,want).is_err()||!self.bundle_fits(c.recipient,give,Some(want))||!self.bundle_fits(c.created_by,want,Some(give))||!self.cooked_hand_over_ok(c.created_by,c.recipient,give)||!self.cooked_hand_over_ok(c.recipient,c.created_by,want){return;}
                 let offered=self.players[c.created_by.index()].beliefs.clone();let requested=self.players[c.recipient.index()].beliefs.clone();
                 let (gave,wanted)=(self.debit_bundle(c.created_by,give),self.debit_bundle(c.recipient,want));
@@ -665,6 +667,7 @@ impl World {
                 let col:u64=give.goods.iter().chain(&want.goods).filter_map(|good|if let Good::Col {amount}=good {Some(u64::from(*amount))}else{None}).sum();
                 let event=self.record(Receipt::FairTrade {proposer:c.created_by,recipient:c.recipient,trade:id,payment:i32::try_from(col).unwrap_or(i32::MAX)},self.players[c.created_by.index()].body.location);
                 self.relation_effect(c.created_by,c.recipient,RelRuleName::FairTrade,event,Some(id));self.relation_effect(c.recipient,c.created_by,RelRuleName::FairTrade,event,Some(id));
+                self.record_ingredient_brought(&c,give,want);
             },
             Proposal::Commission {..}=> {
                 if c.obligations[0].status==OStatus::Pending {
@@ -737,7 +740,8 @@ impl World {
                 // What was never lent is not owed back.
                 ||matches!(c.proposal,Proposal::Loan {..})&&i==1&&c.obligations[0].status!=OStatus::Met;
             let status=if dependency_void||!self.players[o.who.index()].is_alive()||!self.players[other.index()].is_alive(){OStatus::Void}else{
-                let reason=match &o.duty {Duty::Make {..}|Duty::Deliver=>BreakReason::GoodsUnavailable,Duty::Pay(n) if self.players[o.who.index()].wallet<*n=>BreakReason::InsufficientCol,Duty::Give(bundle) if self.validate_bundle(o.who,bundle).is_err()||!self.cooked_hand_over_ok(o.who,other,bundle)||!self.bundle_fits(other,bundle,match &c.proposal {Proposal::Exchange {give,want,..}=>Some(if o.who==c.created_by{want}else{give}),_=>None})=>BreakReason::GoodsUnavailable,_=>BreakReason::NoShow};
+                let met=|bundle:&Bundle|self.order_goods(&c,o.who,bundle);
+                let reason=match &o.duty {Duty::Make {..}|Duty::Deliver=>BreakReason::GoodsUnavailable,Duty::Pay(n) if self.players[o.who.index()].wallet<*n=>BreakReason::InsufficientCol,Duty::Give(bundle) if {let bundle=&met(bundle);self.validate_bundle(o.who,bundle).is_err()||!self.cooked_hand_over_ok(o.who,other,bundle)||!self.bundle_fits(other,bundle,match &c.proposal {Proposal::Exchange {give,want,..}=>Some(if o.who==c.created_by{want}else{give}),_=>None})}=>BreakReason::GoodsUnavailable,_=>BreakReason::NoShow};
                 if meeting.is_none()||reason!=BreakReason::NoShow {OStatus::Broken(reason)}
                 else if !anyone {OStatus::Void}
                 else if !came[i] {OStatus::Broken(reason)}
@@ -896,11 +900,53 @@ impl World {
     }
 
     /// Whether what is asked of `to` is an order: they hold everything asked of them but
-    /// some key, which is still to be found.
+    /// some key, or some gathered ingredient (a fish, a find, game, produce), which is still
+    /// to be found, caught or grown. Nothing a shop sells is ever awaited, and an ingredient
+    /// only in a pack whose houses ask gatherers for them (its patronage rules).
     fn is_order(&self,to:PlayerId,want:&Bundle)->bool {
         let held=|kind:&ItemKindId|self.players[to.index()].inventory.get(kind).copied().unwrap_or(0);
-        let (awaited,rest):(Vec<Good>,Vec<Good>)=want.goods.iter().cloned().partition(|good|matches!(good,Good::Items {kind,qty} if held(kind)<*qty&&self.content.key(*kind).is_some()));
+        let graded=|kind:ItemKindId,grade:u8|self.players[to.index()].larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|held.qty);
+        let (awaited,rest):(Vec<Good>,Vec<Good>)=want.goods.iter().cloned().partition(|good|match good {
+            Good::Items {kind,qty}=>held(kind)<*qty&&self.content.key(*kind).is_some(),
+            Good::Graded {kind,grade,qty}=>self.content.patronage.want_days>0&&(1..=5).contains(grade)&&*qty>0&&self.content.gathered(*kind)&&graded(*kind,*grade)<*qty,
+            _=>false,
+        });
         !awaited.is_empty()&&self.validate_bundle(to,&Bundle {goods:rest}).is_ok()
+    }
+
+    /// What `giver` hands over under an order of something gathered: an ingredient asked for
+    /// at a grade they do not hold enough of is met by the same kind at that grade or better,
+    /// the lowest grades first, so that what is better than asked stays theirs where it can.
+    /// Anything else, and anything owed under an agreement that is not an order (one whose
+    /// window began as it was made), is handed over as it was agreed.
+    pub(crate) fn order_goods(&self,c:&Commitment,giver:PlayerId,bundle:&Bundle)->Bundle {
+        if self.content.patronage.want_days==0||c.window.start<=c.created||!matches!(c.proposal,Proposal::Exchange {..}) {return bundle.clone();}
+        let pantry=&self.players[giver.index()].larder.pantry;
+        let mut goods=Vec::with_capacity(bundle.goods.len());
+        for good in &bundle.goods {
+            let Good::Graded {kind,grade,qty}=*good else {goods.push(good.clone());continue;};
+            let exact=pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|held.qty);
+            if !self.content.gathered(kind)||exact>=qty {goods.push(good.clone());continue;}
+            let mut reaching:Vec<(u8,u16)>=pantry.iter().filter(|held|held.kind==kind&&held.grade>=grade).map(|held|(held.grade,held.qty)).collect();
+            reaching.sort_unstable();
+            if reaching.iter().map(|(_,held)|u32::from(*held)).sum::<u32>()<u32::from(qty) {goods.push(good.clone());continue;}
+            let mut left=qty;
+            for (held_grade,held) in reaching {
+                if left==0 {break;}
+                let taken=held.min(left);left-=taken;
+                goods.push(Good::Graded {kind,grade:held_grade,qty:taken});
+            }
+        }
+        Bundle {goods}
+    }
+
+    /// An order of a gathered ingredient has been brought and paid for: told, with what the
+    /// one who asked for it paid.
+    fn record_ingredient_brought(&mut self,c:&Commitment,give:&Bundle,want:&Bundle) {
+        if self.content.patronage.want_days==0||c.window.start<=c.created {return;}
+        let Some(kind)=want.goods.iter().find_map(|good|match good {Good::Graded {kind,..} if self.content.gathered(*kind)=>Some(*kind),_=>None}) else {return;};
+        let price:u64=give.goods.iter().filter_map(|good|if let Good::Col {amount}=good {Some(u64::from(*amount))}else{None}).sum();
+        self.record(Receipt::IngredientBrought {gatherer:c.recipient,orderer:c.created_by,ingredient_kind:kind,price:i32::try_from(price).unwrap_or(i32::MAX)},self.players[c.created_by.index()].body.location);
     }
 
     // A paid transaction is one sale even when several facts and guides change hands together.

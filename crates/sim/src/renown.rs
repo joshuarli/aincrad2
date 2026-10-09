@@ -226,6 +226,7 @@ impl World {
     }
     pub(crate) fn read_registry(&mut self,person:PlayerId) {
         self.read_crime_board(person);
+        self.read_reviews(person);
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return;};
         let Some(board)=self.posted_registry(self.players[person.index()].body.location) else{return;};
         let receipt=self.players[person.index()].renown.read_boards.binary_search_by_key(&board.location,|receipt|receipt.0);

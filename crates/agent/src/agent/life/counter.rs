@@ -4,15 +4,16 @@
 //! pack's markup for the work; a mixer holding drink opens the town's bar in the evening. A
 //! keeper cooks for the counter while its stock is short of an hour's diners and keeps it
 //! while there is something to serve, in the working day (a bar's in the evening), weighing
-//! the time against what they meant to do like any work. The price follows the cost. A keeper
-//! whose craft has left its slot closes. Someone hard up whose plan earns nothing may pitch a
+//! the time against what they meant to do like any work. The price follows the cost. What is
+//! left of the day's cooking by evening a keeper who is not grasping gives away, at no price.
+//! A keeper whose craft has left its slot closes. Someone hard up whose plan earns nothing may pitch a
 //! street stall of plain fare for their keep, cook or not, and closes it once it has kept them.
 //! A bartender also mixes to order what they do not stock: their menu offers what their makings
 //! make, and a bar run dry lays in the makings of an hour's rounds. All of it is read from the
 //! person's own view: what they hold, what the shops here sell and what they know of their own counter.
 
 use a2_base::ids::ItemKindId;
-use a2_content::runtime::SkillName;
+use a2_content::runtime::{SkillName, TraitName};
 use a2_content::{Content, IngredientNeed, ItemKind, RecipeDef};
 use a2_protocol::{Act, Action, CounterKind, CounterStatus, Graded, MenuLine};
 use super::{hours, means, outweighs, work_left, Candidate, Hours};
@@ -269,6 +270,17 @@ fn keep(view: &Deliberation, content: &Content, counter: &CounterStatus) -> Vec<
         offered.push(Candidate { score: 0, acts: vec![Act::PostMenu { menu }], action: None });
     }
     let tired = content.tuning.fatigue_penalty_at > 0 && view.me.fatigue >= content.tuning.fatigue_penalty_at;
+    // What the day's cooking has left by evening is given away rather than lost, by a keeper who
+    // is not grasping: the dishes still held are posted at no price, and the counter is kept an
+    // hour more for whoever is in want of them.
+    if counter.kind != CounterKind::Bar && hours(view, content) == Hours::Evening && held > 0 && !tired
+        && crate::agent::trait_value(view, content, TraitName::Greed) < i32::from(content.materials_rules.leaning) {
+        let free: Vec<MenuLine> = counter.menu.iter().map(|line| MenuLine { kind: line.kind, price: if content.cooked_dish(line.kind) { 0 } else { line.price } }).collect();
+        if free != counter.menu { offered.push(Candidate { score: 0, acts: vec![Act::PostMenu { menu: free }], action: None }); }
+        let action = Action::KeepCounter { hours: 1 };
+        if outweighs(view, content, score, &action) { offered.push(Candidate { score, acts: Vec::new(), action: Some(action) }); }
+        return offered;
+    }
     if !open_hours(view, content, counter.kind) || tired { return offered; }
     let want = u32::from(content.counters.diners_per_hour);
     if held < want && let Some((cooking, _)) = cooking.filter(|(cooking, _)| counter.menu.iter().any(|line| line.kind == cooking.dish)) {

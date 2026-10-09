@@ -34,6 +34,7 @@ pub mod served;
 pub mod houses;
 pub mod bad_servings;
 pub use counter::{Counter, CounterTally};
+pub mod patronage;
 pub use medicine::{Casebook, Medicine};
 pub use making::{Batch, ChestState, Dealings, Making, ITEM_KINDS};
 pub use larder::{Graded, Larder, Tally, WaterState, MAX_PANTRY};
@@ -59,6 +60,7 @@ impl World {
         self.day_whimsy();
         self.day_counters();
         self.day_feasts();
+        self.day_patronage();
     }
     /// What daily life gives a person as they enter the world, once everyone is in it.
     pub(crate) fn life_spawn(&mut self,player:PlayerId) {
@@ -92,7 +94,7 @@ impl World {
     /// Whether today is the first day of a calendar week.
     pub fn week_begins(&self)->bool {self.time.day()==calendar_week(self.time)*7}
     /// What daily life shows of a place to someone standing in it.
-    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player),market:self.observe_market(player),housing:self.observe_housing(player),stations:self.observe_stations(player),leisure:self.observe_leisure_here(player),care:self.observe_care_here(player),game:self.observe_game(player),counters:self.observe_counters_here(player),tavern:self.observe_tavern_here(player),songs:self.observe_songs_here(player)}}
+    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player),market:self.observe_market(player),housing:self.observe_housing(player),stations:self.observe_stations(player),leisure:self.observe_leisure_here(player),care:self.observe_care_here(player),game:self.observe_game(player),counters:self.observe_counters_here(player),tavern:self.observe_tavern_here(player),songs:self.observe_songs_here(player),soup_kitchens:self.observe_soup_kitchens(player)}}
     pub(crate) fn validate_life(&self)->Result<(),String> {
         self.validate_making()?;
         self.validate_crafting()?;
@@ -113,6 +115,7 @@ impl World {
         self.validate_served()?;
         self.validate_houses()?;
         self.validate_bad_servings()?;
+        self.validate_patronage()?;
         self.validate_whimsy()?;
         self.validate_leisure()
     }

@@ -172,6 +172,8 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
         let mut sold: Vec<(ItemKindId, u32)> = Vec::new();
         for entry in view.me.larder.pantry.iter().filter(|entry| is_game_meat(content, entry.kind) || is_cured_game(content, entry.kind)) {
             if view.me.inventory.iter().any(|loose| loose.kind == entry.kind) { continue; }
+            // What was promised to someone is kept for them.
+            if super::wants::promised(view, entry.kind) > 0 { continue; }
             match sold.last_mut() { Some(lot) if lot.0 == entry.kind => lot.1 += u32::from(entry.qty), _ => sold.push((entry.kind, u32::from(entry.qty))) }
         }
         sold.truncate(usize::from(content.agent_scoring.fish_sale_lots));

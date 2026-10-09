@@ -60,7 +60,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
-        moments, waters, game, chests, batches, apprenticeships, songs, dwellings, garden, taverns, weather: _, weather_history: _, weather_day: _, first_made, lots, cook_offs, traps, rooms,
+        moments, waters, game, chests, batches, apprenticeships, songs, dwellings, garden, taverns, weather: _, weather_history: _, weather_day: _, first_made, lots, cook_offs, traps, rooms, patronage,
     } = world;
     bytes(1, size_of::<World>())
         + table(&work.records,|record|record.setup.heap_bytes()) + vec_backing(&work.attempted)
@@ -92,7 +92,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + decision_scratch.backing()
         + observer_allocation_bound(world)
         + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
-        + crate::life::larder::waters_backing(waters) + vec_backing(game) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + crate::life::making::apprenticeship::terms_backing(apprenticeships) + vec_backing(songs) + vec_backing(first_made) + vec_backing(lots) + table(cook_offs, |cook_off| vec_backing(&cook_off.entries)) + crate::life::home::dwellings_backing(dwellings) + garden.backing() + table(taverns,crate::life::Tavern::backing)
+        + crate::life::larder::waters_backing(waters) + vec_backing(game) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + crate::life::making::apprenticeship::terms_backing(apprenticeships) + vec_backing(songs) + vec_backing(first_made) + vec_backing(lots) + table(cook_offs, |cook_off| vec_backing(&cook_off.entries)) + crate::life::home::dwellings_backing(dwellings) + garden.backing() + table(taverns,crate::life::Tavern::backing) + patronage.backing()
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events)
         + vec_backing(propagation)
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
@@ -327,7 +327,7 @@ fn act_backing(act: &Act) -> u64 {
         Act::GroupStow {goods} | Act::GroupTake {goods} | Act::Stow {goods} | Act::Take {goods} => bundle_backing(goods),
         Act::Belt {places} => vec_backing(places),
         Act::OpenCounter {menu,..} | Act::PostMenu {menu} => vec_backing(menu),
-        Act::CloseCounter | Act::Order {..} | Act::BuyRumour {..} => 0,
+        Act::CloseCounter | Act::Order {..} | Act::BuyRumour {..} | Act::Review {..} => 0,
         Act::PostRumours {rumours} => vec_backing(rumours),
         Act::MakeSong {..} => 0,
         Act::Buy {..} | Act::Sell {..} | Act::TakeQuest {..} | Act::TurnIn {..}
@@ -380,6 +380,9 @@ fn content_backing(content: &Content) -> u64 {
         // What brewing runs by is inline; what a cellar says is its own.
         brewing: _, cellars,
         moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, guilds, relationships: _, stress_causes, nerve, nerve_entries, garden,
+        // What a house's dealings beyond its menu run by: numbers, all inline.
+        patronage: _,
+        in_season,
     } = content;
     vec_backing(&crime.accusation_deeds)+vec_backing(&guilds.levels)+table(&guilds.works,|work|string_backing(&work.name))+table(&guilds.standards,|standard|string_backing(&standard.name))+table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
         + vec_backing(remedies)
@@ -401,6 +404,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(items, item_kind_def_backing)
         + vec_backing(&crafting.stations)
         + table(cellars, |cellar| string_backing(&cellar.says))
+        + table(in_season, |row| vec_backing(&row.seasons))
         + table(vendors, vendor_def_backing)
         + table(quests, quest_def_backing)
         + table(public_briefings, |briefing| vec_backing(&briefing.teaches))

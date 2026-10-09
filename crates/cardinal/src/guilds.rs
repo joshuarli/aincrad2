@@ -40,7 +40,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     if let Some(second)=nodes.iter().filter(|source|owns(source.category())).nth(1){return Err(second.error("a pack has one guilds block"));}
     let Some(source)=nodes.iter().find(|source|owns(source.category())) else{return Ok(());};
     let rules=&pack.guilds;
-    let work_names=["mess","dormitory","bathhouse","infirmary","forge","workshop","kitchen","still-room","library","yard","vault","war-room","memorial","trophy-hall","cellar"];
+    let work_names=["mess","dormitory","bathhouse","infirmary","forge","workshop","kitchen","still-room","library","yard","vault","war-room","memorial","trophy-hall","cellar","soup-kitchen"];
     let standard_names=["shield-wall","switch-drill","no-one-left-behind","scouts-eyes","one-voice","quartermaster","iron-discipline","fellowship","hunters","long-road","open-hand","blood-oath"];
     if rules.levels.len()!=6||rules.levels.iter().enumerate().any(|(level,row)|row.members==0||row.members>48||row.officers>6||row.standards>5||row.works>10||level==0&&(row.members!=6||row.officers!=0||row.standards!=0||row.works!=0))||rules.levels.windows(2).any(|rows|rows[0].members>=rows[1].members||rows[0].prestige>rows[1].prestige)||rules.registration_members<2||rules.registration_members>6||rules.pool_capacity==0||rules.pool_capacity>64||rules.meeting_minutes==0||rules.mess_minute>=1440 {return Err(source.error("invalid guild bounds"));}
     if rules.works.iter().map(|row|row.name.as_str()).collect::<Vec<_>>()!=work_names||rules.standards.iter().map(|row|row.name.as_str()).collect::<Vec<_>>()!=standard_names {return Err(source.error("guild works and standards require the domain declaration order"));}

@@ -74,7 +74,7 @@ belief does: told in taverns, written in a guide, held on someone's word at one 
 hop, forgotten if nobody repeats it. The `deed` fact holds at most 24 a head; its
 eagerness and decay are each deed kind's own.
 
-Thirty-one kinds are authored:
+Thirty-four kinds are authored:
 
 | Admired | Feared or despised |
 |---|---|
@@ -83,7 +83,7 @@ Thirty-one kinds are authored:
 | `discovered`, `named-catch`, `crafted-finest` | `thief`, `robber`, `briber` |
 | `kept-word`, `taught-craft`, `mended-wounds` | `false-witness`, `false-accuser` |
 | `duel-won`, `guild-founder`, `guild-open-hand` | `duel-lost`, `duel-refused`, `refused-help` |
-| `faithful-care`, `named-dish` | `admitted-betrayal`, `served-bad-meal` |
+| `faithful-care`, `named-dish`, `fed-the-hungry`, `well-reviewed` | `admitted-betrayal`, `served-bad-meal`, `ill-reviewed` |
 
 A broken promise for lack of col or goods (the person could not, rather than would
 not) carries no `broken-word` deed and no karma.
@@ -161,6 +161,13 @@ The castle is a game, and games keep score.
   later board drops them.
 - The Registry registers guilds ([GUILDS.md](GUILDS.md) §3.2) and keeps bounties,
   accusations and postings (§4.5, §5.4). It is run by the game and takes no bribe.
+- A town's notice board also carries **reviews**: anyone who ate at a counter may, within
+  the patronage rules' `review-days`, post a rating of its keeper there (`review`), its
+  stars the meal's grade; one review a house on each board, the latest, standing
+  `review-stands` days. Stars at or above `praise-stars` are the keeper's `well-reviewed`
+  deed, at or below `pan-stars` their `ill-reviewed` deed: those present learn it when it is
+  posted, and readers at their daily review at `board-confidence`, from the board. A review
+  is the critic's own word, not the Registry's tally, so it can say any house, known or not.
 
 The report shows the figure as a level: **Citizen** below 1,500; **Established** from
 1,500 (the cost threshold); **Distinguished** from 5,000; **Illustrious** from

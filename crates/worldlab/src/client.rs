@@ -92,6 +92,7 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
             let deed=content.deeds.iter().find(|deed|deed.name==name).ok_or_else(||format!("unknown deed {name}"))?.id;
             Command::Act(Act::MakeSong{subject,deed})
         }
+        "review"=>Command::Act(Act::Review{keeper:player(view,world,arg(1,"keeper")?)?}),
         "rest-to-heal"=>Command::Action(Action::RestToHeal{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         // In a fight: the number of one of the options shown, and where to aim if it can be aimed.
         "battle-move"|"move"=>Command::Action(Action::BattleMove{option:number(arg(1,"option")?,"option")?,aim:words.get(2).map(|aim|(*aim).to_owned())}),

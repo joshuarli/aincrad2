@@ -1711,6 +1711,19 @@ world_policy!(CounterPolicy {
     regular_visits: u16 => policy_child_value("regular-visits", 0),
 });
 
+world_policy!(PatronagePolicy {
+    want_days: u8 => policy_child_value("want-days", 0),
+    want_markup: u16 => policy_child_value("want-markup", 0),
+    alms_below: u16 => policy_child_value("alms-below", 0),
+    alms_wait: u16 => policy_child_value("alms-wait", 0),
+    out_of_season: u16 => policy_child_value("out-of-season", 0),
+    review_days: u8 => policy_child_value("review-days", 0),
+    review_stands: u16 => policy_child_value("review-stands", 0),
+    praise_stars: u8 => policy_child_value("praise-stars", 0),
+    pan_stars: u8 => policy_child_value("pan-stars", 0),
+    critic_curiosity: u16 => policy_child_value("critic-curiosity", 0),
+});
+
 world_policy!(MedicinePolicy {
     quality_hand: u8 => policy_property_value("quality", "hand"),
     quality_step: u8 => policy_property_value("quality", "step"),
@@ -1967,6 +1980,7 @@ impl WorldPolicyApplication for WorldPolicies {
             "leisure" => self.leisure.apply(node),
             "fighting" => self.fighting.apply(node),
             "population" => self.population.apply(node),
+            "patronage" => self.patronage.apply(node),
             _ => Ok(()),
         }
     }
@@ -1991,6 +2005,7 @@ impl WorldPolicyApplication for WorldPolicies {
         if self.leisure.active() && !nodes.iter().any(|source| source.category() == "leisure") { return Err(Error::new("active leisure policy requires its authored category")); }
         if self.fighting.active() && !nodes.iter().any(|source| source.category() == "fighting") { return Err(Error::new("active fighting policy requires its authored category")); }
         if self.population.active() && !nodes.iter().any(|source| source.category() == "population") { return Err(Error::new("active population policy requires its authored category")); }
+        if self.patronage.active() && !nodes.iter().any(|source| source.category() == "patronage") { return Err(Error::new("active patronage policy requires its authored category")); }
         Ok(())
     }
 }

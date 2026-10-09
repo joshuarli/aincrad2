@@ -10,7 +10,7 @@ use a2_base::ids::*;
 pub(super) const NAMED:&[&str]=&["water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","moment","soil","crop","plot"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","counter","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule","stalking","garden","brewing","cellar","bar"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","counter","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule","stalking","garden","brewing","cellar","bar","patronage"];
 mod leisure;
 mod nerve;
 mod relationships;
@@ -19,6 +19,7 @@ mod medicine;
 mod dungeon;
 mod whimsy;
 mod garden;
+mod patronage;
 use crate::origins;
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
@@ -53,7 +54,7 @@ const QTY:&[(&str,Is,bool)]=&[("qty",Is::Whole,true)];
 const MATERIAL:&[Field]=&[req("stock",T),req("worth",W)];
 const KEY:&[Field]=&[FROM,opt("harvest",&[]).with(&[("part",Is::Text,true),("state",Is::Text,true)]),req("chance",W)];
 const RAW_RISK:Field=opt("raw-risk",T).with(&[("chance",Is::Whole,false)]);
-const INGREDIENT:&[Field]=&[req("group",T),FROM,RAW_RISK,opt("prepare",T)];
+const INGREDIENT:&[Field]=&[req("group",T),FROM,RAW_RISK,opt("prepare",T),many("season",T)];
 const FISH:&[Field]=&[opt("named",F),opt("strength",W),opt("lore",T),RAW_RISK,opt("prepare",T)];
 const WATER:&[Field]=&[req("location",T),opt("hidden",F),req("describe",T),req("stock-per-day",W),opt("named-fish",T),
     many("catch",T).with(&[("weight",Is::Whole,true),("min-proficiency",Is::Whole,true),("from-hour",Is::Whole,false),("to-hour",Is::Whole,false),("weather",Is::Text,false),("bait",Is::Text,false)])];
@@ -104,7 +105,7 @@ fn shape(category:&str)->Option<&'static [Field]> {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"game"=>GAME,"stalking"=>STALKING,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
         "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,"counter"=>COUNTER,"bar"=>BAR,"brewing"=>BREWING,"cellar"=>CELLAR,
-        other=>return relationships::shape(other).or_else(||nerve::shape(other)).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)).or_else(||garden::shape(other)),
+        other=>return relationships::shape(other).or_else(||nerve::shape(other)).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)).or_else(||garden::shape(other)).or_else(||patronage::shape(other)),
     })
 }
 
@@ -219,6 +220,11 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         "ingredient"=>{
             pack.ingredients.push(IngredientDef {item:d.item(&name)?,group:d.listed("food group",&d.text("group"),FoodGroup::parse)?,from:d.from()?});
             pack.hazards.extend(d.hazard()?);
+            // The seasons it is in, by the garden calendar; written once each, and never all four.
+            let mut seasons=d.all("season").map(|node|d.listed("season",value(node,0),Season::parse)).collect::<Result<Vec<_>>>()?;
+            seasons.sort_unstable();
+            if seasons.windows(2).any(|pair|pair[0]==pair[1])||seasons.len()==Season::ALL.len() {return Err(source.error("an ingredient names each of its seasons once, and not every season: one in season all year names none"));}
+            if !seasons.is_empty() {let item=d.item(&name)?;let at=pack.in_season.partition_point(|row|row.item<item);pack.in_season.insert(at,SeasonalDef {item,seasons});}
         }
         "fish"=>{
             pack.fish.push(FishDef {item:d.item(&name)?,named:d.flag("named"),strength:d.opt_whole("strength")?,lore:d.opt_text("lore")});
@@ -482,6 +488,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         category if whimsy::owns(category)=>whimsy::compile(&d,&name,pack)?,
         category if garden::owns(category)=>garden::compile(&d,&name,pack)?,
         category if dungeon::owns(category)=>dungeon::compile(&d,&name,pack)?,
+        category if patronage::owns(category)=>patronage::compile(&d,&name,pack)?,
         _=>return Err(source.error("unsupported category")),
     }
     Ok(())

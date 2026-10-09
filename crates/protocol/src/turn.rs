@@ -228,6 +228,9 @@ contract! {
         /// Make a song, in the town where the actor stands, of a deed of `subject`'s they hold:
         /// it is sung at every session of the town's tavern.
         MakeSong { subject: PlayerId, deed: DeedKindId },
+        /// Post on the notice board of the town where the actor stands a rating of `keeper`'s
+        /// counter, by the meal the actor last had at it.
+        Review { keeper: PlayerId },
     }
 
     #[derive(Copy)]
@@ -476,7 +479,7 @@ mod tests {
         for &stock in Stock::ALL { assert_eq!(serde_json::to_value(stock).unwrap(), serde_json::json!(stock.name())); }
         for &part in Part::ALL { assert_eq!(serde_json::to_value(part).unwrap(), serde_json::json!(part.name())); }
         for &weather in a2_base::Weather::ALL {
-            let shown = serde_json::to_value(crate::LocalLife {tavern:None, weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default(), care: Default::default(), game: vec![crate::GameHere { game: a2_base::ids::GameId(1), head: 7 }], counters: Vec::new(), songs: Vec::new() }).unwrap();
+            let shown = serde_json::to_value(crate::LocalLife {tavern:None, soup_kitchens: Vec::new(), weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default(), care: Default::default(), game: vec![crate::GameHere { game: a2_base::ids::GameId(1), head: 7 }], counters: Vec::new(), songs: Vec::new() }).unwrap();
             assert_eq!((&shown["weather"], &shown["waters"], &shown["market"], &shown["housing"], &shown["stations"], &shown["game"]), (&serde_json::json!(weather.name()), &serde_json::json!([{"water": 2, "stock": 40}]), &serde_json::Value::Null, &serde_json::json!({"beds": [], "dwellings": [], "estate": []}), &serde_json::json!([]), &serde_json::json!([{"game": 1, "head": 7}])));
             // A place's life written before game was seen in it reads as a place with none.
             let mut older = shown.clone(); older.as_object_mut().unwrap().remove("game");

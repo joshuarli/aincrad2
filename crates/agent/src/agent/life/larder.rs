@@ -40,9 +40,12 @@ fn servings(view: &AgentView<'_>, content: &Content, fare: &FareDef, wanted: &dy
     let held = view.me.larder.pantry.iter().filter(|held| wanted(held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, keeper: None, qty: held.qty });
     let sold = view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().filter(|stock| wanted(stock.kind))
         .map(|stock| Serving { kind: stock.kind, grade: sold_grade(content, fare, view.here.location, stock.kind), price: stock.buy_price, vendor: Some(vendor.vendor), keeper: None, qty: u16::MAX }));
+    // What a counter gives away is for those in want of it: someone whose purse covers their
+    // days of bed and board leaves it to them.
+    let in_want = super::means(view, content).hard_up();
     // A counter serves as many as its keeper has, and no more diners than its shift has places for;
     // nobody orders where they were made ill, or from a keeper of ill name.
-    let served = view.here.life.counters.iter().filter(|counter| !shunned(view, content, counter.keeper)).flat_map(|counter| counter.servings.iter().filter(|serving| wanted(serving.kind) && !knows_harm(view, content, serving.kind))
+    let served = view.here.life.counters.iter().filter(|counter| !shunned(view, content, counter.keeper)).flat_map(|counter| counter.servings.iter().filter(|serving| wanted(serving.kind) && !knows_harm(view, content, serving.kind) && (serving.price > 0 || in_want))
         .map(|serving| Serving { kind: serving.kind, grade: serving.grade, price: serving.price, vendor: None, keeper: Some(counter.keeper), qty: serving.qty.min(counter.places) }))
         .filter(|serving| serving.qty > 0);
     held.chain(sold).chain(served).collect()
@@ -179,12 +182,24 @@ fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spar
     // their house serves them, the usual.
     let home = |serving: &Serving| content.dishes.iter().find(|dish| dish.item == serving.kind).and_then(|dish| dish.home_food) == Some(view.me.sheet.comfort_food())
         && (homesick && serving.grade >= fare.comfort_grade || serving.keeper.is_some_and(|keeper| regular_at(view, content, keeper)));
-    let chosen = best(&dishes, |serving| (content.cooked_dish(serving.kind), soothes_me(view, content, serving.kind), remembers(view, serving.kind), home(serving), draw(view, content, serving), !recent.contains(&serving.kind), serving.grade), share(spare, fare.meal_budget), free, left == 0);
+    // A house's name is worth a grade to whoever has heard it: praised, the better; panned, the worse.
+    let chosen = best(&dishes, |serving| (content.cooked_dish(serving.kind), soothes_me(view, content, serving.kind), remembers(view, serving.kind), home(serving), draw(view, content, serving), !recent.contains(&serving.kind), i32::from(serving.grade) + super::critics::reviewed(view, content, serving.keeper)), share(spare, fare.meal_budget), free, left == 0);
     chosen.or_else(|| {
         if held.map(|held| held.kind) != Some(fare.floor) { return None; }
         // Seasoning and bait are nobody's supper, however hungry.
         view.me.larder.pantry.iter().find(|held| safe_raw(view, content, held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, keeper: None, qty: held.qty })
     })
+}
+
+/// Whether a soup kitchen where the person stands lays its places within the pack's
+/// `alms-wait`, they are not yet hungry, and they would be fed there: they are hard up, or the
+/// day is cold (its weather is one of the garden rules' frosts), when a kitchen feeds whoever
+/// comes in. They hold off buying or cooking a meal and are fed there for nothing.
+fn waits_for_alms(view: &AgentView<'_>, content: &Content, fare: &FareDef) -> bool {
+    let meal = u32::from(content.guilds.mess_minute);
+    !view.here.life.soup_kitchens.is_empty() && !holds(view, fare.floor) && view.time.minute_of_day < meal
+        && meal - view.time.minute_of_day <= u32::from(content.patronage.alms_wait)
+        && (content.garden.frost.contains(&view.here.life.weather) || super::means(view, content).hard_up())
 }
 
 /// Whether the last turn failed in a way that cooking, or buying what it needs, may have: a person
@@ -198,7 +213,7 @@ fn cooking_failed(view: &AgentView<'_>) -> bool {
 /// who is hungry does not rest or wait on their feet. Its purchases are added to `acts`.
 pub(in crate::agent) fn cook_first(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
     let fare = content.fare.as_ref()?;
-    if view.me.nerve.unfed_until.is_some() || cooking_failed(view) || meal_offered(view, content) { return None; }
+    if view.me.nerve.unfed_until.is_some() || cooking_failed(view) || meal_offered(view, content) || waits_for_alms(view, content, fare) { return None; }
     let purse = means(view, content);
     let (free, spare) = (purse.free, purse.spare());
     if !want_a_meal(view, content, fare).1 { return None; }
@@ -238,7 +253,12 @@ fn hall_table(view: &Deliberation, content: &Content, spare: u32) -> Option<Cand
     let score = i32::from(content.crafting.cook_urgency);
     let pot = view.me.larder.pantry.iter().any(|held| content.cooked_dish(held.kind) && !knows_harm(view, content, held.kind));
     let (acts, action) = if pot { (Vec::new(), Action::Wait { minutes: u16::try_from(until).expect("the meal is within the day") }) } else {
-        let table = u32::try_from(present).expect("people present fit") + 1;
+        // A hall that keeps a soup kitchen lays its places for those outside the guild who are here too.
+        let outsiders = if hall_keeps(view, content, a2_protocol::GuildWork::SoupKitchen) {
+            let places = content.guilds.works.get(a2_protocol::GuildWork::SoupKitchen as usize).map_or(0, |def| usize::try_from(def.effect.max(0)).expect("places fit"));
+            view.here.players.iter().filter(|seen| seen.player != view.me.id && !group.members.contains(&seen.player)).count().min(places)
+        } else { 0 };
+        let table = u32::try_from(present + outsiders).expect("people present fit") + 1;
         let cook = super::making::cookings(view, content, spare, &|recipe| super::making::makes_dish(content, recipe, false)).into_iter()
             .filter(|cooking| cooking.minutes <= until && until <= cooking.minutes + a2_base::time::MINUTES_PER_HOUR)
             .min_by_key(|cooking| (std::cmp::Reverse(cooking.servings.min(table)), cooking.cost))?;
@@ -336,8 +356,12 @@ pub(in crate::agent) fn meal_invitation_value(view: &AgentView<'_>, content: &Co
 /// day's meal there (an hour's cooking and an hour to spare).
 pub(in crate::agent) fn hall_pot(view: &AgentView<'_>, content: &Content) -> bool {
     let meal = u32::from(content.guilds.mess_minute);
-    view.time.minute_of_day < meal && meal - view.time.minute_of_day <= 2 * a2_base::time::MINUTES_PER_HOUR && view.me.group.as_ref().is_some_and(|group| group.guild.level > 0
-        && group.guild.works.iter().any(|work| work.kind == a2_protocol::GuildWork::Mess && work.lit && content.dwellings[work.hall.index()].location == view.me.location))
+    view.time.minute_of_day < meal && meal - view.time.minute_of_day <= 2 * a2_base::time::MINUTES_PER_HOUR && hall_keeps(view, content, a2_protocol::GuildWork::Mess)
+}
+/// Whether the person stands in the hall of a guild of theirs that keeps a lit work of a kind.
+fn hall_keeps(view: &AgentView<'_>, content: &Content, kind: a2_protocol::GuildWork) -> bool {
+    view.me.group.as_ref().is_some_and(|group| group.guild.level > 0
+        && group.guild.works.iter().any(|work| work.kind == kind && work.lit && content.dwellings[work.hall.index()].location == view.me.location))
 }
 
 /// The meals at a table the person's tie with `person` remembers, at either one's table: being
@@ -422,8 +446,9 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     let (mut free, mut spare) = (purse.free, purse.spare());
     let spend = |price: u32, free: &mut u32, spare: &mut u32| { *free = free.saturating_sub(price); *spare = spare.saturating_sub(price); };
     let (mut acts, mut score) = (Vec::new(), 0);
-    // Someone offered a meal at a table here sits down to it instead of seeing to their own.
-    let invited = meal_offered(view, content);
+    // Someone offered a meal at a table here sits down to it instead of seeing to their own, and
+    // someone hard up waits for the soup kitchen's meal when it is near.
+    let invited = meal_offered(view, content) || waits_for_alms(view, content, fare);
     // Someone with a meal to eat and none to be had cooks one, if they can lay in the makings and have a fire.
     // A meal that has worn off is not put off for a plan, whatever the plan is worth, though a promise is kept
     // unless the person is already hungry: someone who has gone without that long does not wait on a promise to eat.

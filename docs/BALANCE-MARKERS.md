@@ -234,6 +234,9 @@ Counted from the day the floor opens (day 0 for the first).
 | Drinks poured over a counter, of drinks drunk | at least 1% | at least 3% | at least 5% |
 | **Col food takes out of the world (shop makings, cooking fees, stall pitches), of all col taken out** | at least 3% | at least 3% | at least 3% |
 | Drinks mixed to order, of drinks poured over a counter | n/a | at least 5% | at least 10% |
+| Meals given for nothing at counters and soup kitchens in the week | n/a | at least 1 | at least 1 |
+| Houses whose menu changed with the season | listed | listed | listed |
+| Reviews of counters posted on the towns' notice boards | n/a | at least 1 | at least 1 |
 
 **The fresh-meal share** is the share of every serving of food eaten in the seven days to
 the day that was a dish a person cooked for a sitting, eaten at its table, by its cook or by
@@ -294,6 +297,30 @@ least 3%) is the one the cooking overhaul fixed from its baseline, where shop fo
 of all sinks. Its other half, all the col in the world on day 180 within a fifth of the
 baseline run's, compares two runs and so is not a band here: it is read with `worldlab
 compare` on the run metric `ledger.col.held` against the baseline batch.
+
+Meals given for nothing is a watch row read from the chronicle (`meal-given`) over the seven
+days to the day: a counter's leftovers ordered free and the places guilds' soup kitchens laid.
+Its `given` details split them by where, count the givers and the fed, and say how many of the
+poorest tenth of the living on the day (by the col they hold) were among the fed, which is how
+charity reaches the poorest-tenth guard. Soup kitchens can be turned away from everyone by an
+overlay setting the patronage rules' `alms-below` to 0; the guard read against such a batch
+says what the kitchens are worth to it. Its `cold_snaps` details set the soup-kitchen meals of
+cold days (frost weather, the day's sky told again from the seed) against those of other days
+over the run so far: a cold snap fills the soup kitchens when the first mean is the higher.
+
+Houses whose menu changed with the season is a watch row read from the chronicle
+(`menu-posted`, by the first line's dish and price) over the run so far: the keepers whose
+menus differ between two seasons of the garden calendar. A run begins in winter and reaches
+spring on day 104, so the registry's days 7, 14 and 30 read none; the row is read at the end
+of the longevity scenario, where its details also count the keepers who posted in two seasons
+and the menus posted in each.
+
+Reviews of counters is a watch row read from the chronicle (`counter-reviewed`) over the run so
+far: the ratings posted on towns' notice boards by people who ate at a counter. Its `reviews`
+details split them into praises, pans and middling ones by the patronage rules' stars and count
+the critics, the houses reviewed and the reviews still standing. Whether ratings change where
+diners go is the paired agent test's to show; the batch shows that critics post and houses are
+rated.
 
 ## Cohesion
 
@@ -651,6 +678,7 @@ first aid.
 | Apprentices in training, graduations and masters with pupils, by craft | listed | listed | listed |
 | Brewers with a brewery: a drink of theirs laid down to stand | n/a | at least 1 | at least 1 |
 | Vintages laid down that were later sold or came to an heir | n/a | n/a | at least 1 |
+| Ingredients houses asked gatherers for that were brought | n/a | at least 1 | at least 1 |
 
 Apprenticeship is meant to be used and not to distort who does what. Its row reads the
 share of the living in an open term and lists, per craft, the terms opened, those in
@@ -672,6 +700,15 @@ The registry reads them at days 7, 14 and 30 only; whether a brewer and a sold v
 exist in most worlds is judged on the longevity scenario beside the standard runs, from
 the chronicle of the whole run (`worldlab chronicle RUN --kind brewery-opened`,
 `vintage-laid`, `batch-spoiled`, `lot-sold`).
+
+Ingredients houses asked gatherers for is a watch row. A keeper's want is an order, an
+exchange agreed before the thing exists that awaits a gathered ingredient (a fish, a find,
+game, produce); the row counts those brought to the house and paid for by the day read
+(`ingredient-brought`). Its `orders` details count the orders asked, agreed, given back,
+broken and still open, what was brought by how it is gathered (fish, game, forage, garden),
+the named fish among it and the col paid. Whether gatherers act on posted wants in most
+worlds, and whether a named fish ever finds a house, is judged on the longevity scenario
+beside the standard runs from the chronicle (`worldlab chronicle RUN --kind ingredient-brought`).
 
 ## Quests
 

@@ -378,12 +378,49 @@ makings they hold make, priced at what those makings cost at the shelves here wi
 shop's price for the drink; a mixer in a town's evening with nothing to pour lays in, out of what is spare, the makings
 of an hour's rounds of the cheapest such drink the shelves here make possible and opens the bar to mix it, and a bar
 run dry lays them in again and keeps on. Someone too drunk to work mixes nothing. A
-cook values a shopfront in a home as they value a kitchen. Someone without cooking slotted who is hard up, whose plan
+cook values a shopfront in a home as they value a kitchen. The shops quote an ingredient out of its season dearer
+(the garden calendar), so the cheapest meal, and with it a counter's menu and price, follows the seasons with no
+rule of its own. Someone without cooking slotted who is hard up, whose plan
 earns nothing, with three hours of the working day ahead and not too tired to work, may pitch a street stall for their
 keep: plain fare needs no craft, so the menu is the plain fare they can cook there most cheaply, priced as a cook's
 would be, and the pitch comes with the first pot as one choice that takes their time, out of what is free. Daily life
 asks a line or a stalk for their keep first, so a stall is the keep of someone with neither to hand. They keep the
 stall as a cook would while it keeps them, and close it once their purse covers their keep again.
+
+**Wants.** A keeper of a house or a stall, standing at it in a town, with no want out, looks among the cooked meals
+they can follow and have a fire for there for one whose every line they hold or a shop here sells but one, and that
+one a gathered ingredient (a fish, a find, game, produce) no shop here sells; the rarest and hardest such dish wins.
+They ask it, for the recipe's line, of the person here they trust most of those they hold to gather that kind (by the
+trade they follow or the craft they are said to practise: fishing, stalking, foraging or gardening), as an order
+brought to the counter from `want-days` days on, at what a shop pays for it at the plain grade and the pack's
+`want-markup`, out of what is spare; it is asked at the lowest grade, since an order is met by what was asked or
+better. An order of a gathered ingredient not in hand is worth taking only to someone who knows where it is to be had
+and would go (a water they know whose line of that fish they can work, a field they know with that game in season
+that their tools can take, a place they know it is found) or has it growing. Whoever has taken one goes after it
+there, walking out and fishing, stalking or foraging, until there is no longer time to bring it back by its day, and
+then gives the promise back before that day; with it in hand, the ordinary attendance of promises takes them to the
+counter. What is promised is kept out of every sale and offer of a catch, a kill, makings or produce.
+
+**Charity.** A keeper of a house or a stall who is not grasping (greed below the pack's `leaning`), in the evening,
+with cooked servings of the menu still held, posts them at no price and keeps the counter an hour more if that
+outweighs their evening: what the day's cooking left is given away rather than lost. A free serving at a counter is
+one of the meals on offer only to someone hard up, so what is given goes to those in want; anyone else leaves it.
+Someone hard up and not yet hungry, where a guild keeps a lit soup kitchen (`here.life.soup_kitchens`), holds off
+buying or cooking a meal in the patronage rules' `alms-wait` minutes before the guild meal, and is fed there; on a
+cold day (its weather one of the garden rules' frosts) anyone does, since a kitchen then feeds whoever comes in. A
+guild's steward builds a soup kitchen only once it keeps a mess, scored by how far below grasping they are; a member
+cooking for the hall's table counts those outside the guild present, as far as the kitchen's places, among those
+the pot is to feed.
+
+**Critics.** The curious (curiosity at least the patronage rules' `critic-curiosity`) review what they eat: standing
+in a town with no crime mark, with a meal at a counter still fresh enough to review (`self.larder.last_counter`,
+within `review-days`) and no review of their own of that keeper on the town's board (`self.registry.reviews`), they
+post one in passing (`review`). Nobody seeks a house out to rate it; a curious person's career takes them about, so
+their ratings land on the boards of the towns they pass through. A diner weighs a serving at a counter one grade
+better for a keeper they hold `well-reviewed` more often than `ill-reviewed`, and one grade worse the other way, so of
+two counters alike the praised one is chosen, even at a higher price, and a panned one is passed by. What they hold
+came from the posting they saw, the board they read or what they were told.
+
 
 **Rumours.** A bartender posts for sale over the counter the dearest of what they know surely enough
 (`guide-facts`: beliefs held at `assumption-confidence` or more with a price, and what their map shows), at most the

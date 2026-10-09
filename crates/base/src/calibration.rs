@@ -375,6 +375,19 @@ world_policy!(CounterPolicy {
     regular_visits: u16,
 });
 
+world_policy!(PatronagePolicy {
+    want_days: u8,
+    want_markup: u16,
+    alms_below: u16,
+    alms_wait: u16,
+    out_of_season: u16,
+    review_days: u8,
+    review_stands: u16,
+    praise_stars: u8,
+    pan_stars: u8,
+    critic_curiosity: u16,
+});
+
 world_policy!(MedicinePolicy {
     quality_hand: u8,
     quality_step: u8,
@@ -629,6 +642,7 @@ pub struct WorldPolicies {
     pub leisure: LeisurePolicy,
     pub fighting: FightingPolicy,
     pub population: PopulationPolicy,
+    pub patronage: PatronagePolicy,
 }
 impl WorldPolicies {
     pub const NONE: Self = Self {
@@ -652,6 +666,7 @@ impl WorldPolicies {
         leisure: LeisurePolicy::NONE,
         fighting: FightingPolicy::NONE,
         population: PopulationPolicy::NONE,
+        patronage: PatronagePolicy::NONE,
     };
     fn write_identity(&self, bytes: &mut Vec<u8>) {
         self.fare.write_identity(bytes);
@@ -674,6 +689,7 @@ impl WorldPolicies {
         self.leisure.write_identity(bytes);
         self.fighting.write_identity(bytes);
         self.population.write_identity(bytes);
+        self.patronage.write_identity(bytes);
     }
 }
 
@@ -922,6 +938,9 @@ pub const CALIBRATION: Calibration = Calibration {
         master_proficiency: 100,
         master_lead: 50,
         table_friend_meals: 3,
+        place_ingredient_order_priority: 390,
+        fill_ingredient_order_priority: 500,
+        critic_review_priority: 300,
         guild_cohesion: GuildCohesionScoring {
             loyalty_weight: 800,
             sociability_weight: 600,
@@ -1264,6 +1283,12 @@ pub struct AgentScoring {
     /// How many meals at a table (either one's) a person's tie with someone must remember
     /// before they offer that person friendship.
     pub table_friend_meals: u8,
+    /// Asking a gatherer for an ingredient a counter's finer dish needs, and going after one
+    /// promised: a promise to bring something is kept like the promise of a key.
+    pub place_ingredient_order_priority: i32,
+    pub fill_ingredient_order_priority: i32,
+    /// Posting a review of a counter meal, in passing.
+    pub critic_review_priority: i32,
     pub guild_cohesion: GuildCohesionScoring,
 }
 impl Default for AgentScoring { fn default() -> Self { CALIBRATION.agent_scoring } }
@@ -1345,6 +1370,9 @@ impl AgentScoring {
         bytes.extend_from_slice(&self.master_proficiency.to_le_bytes());
         bytes.extend_from_slice(&self.master_lead.to_le_bytes());
         bytes.extend_from_slice(&self.table_friend_meals.to_le_bytes());
+        bytes.extend_from_slice(&self.place_ingredient_order_priority.to_le_bytes());
+        bytes.extend_from_slice(&self.fill_ingredient_order_priority.to_le_bytes());
+        bytes.extend_from_slice(&self.critic_review_priority.to_le_bytes());
         self.guild_cohesion.write_identity(bytes);
     }
 }

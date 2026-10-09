@@ -363,39 +363,42 @@ impl World {
             let mess=self.guild_work_effect(who,GuildWork::Mess).max(0);
             let wants=!self.players[raw].larder.ate_today||fed.is_some_and(|fed|!self.players[raw].conditions.iter().any(|held|held.kind==fed));
             if mess>0&&wants&&self.time.day()>=self.players[raw].nerve.course.unfed_until {
-                if self.serve_from_hall_pot(who,member.group) {
+                if self.serve_from_hall_pot(who,member.group).is_some()||self.serve_from_store(who,member.group,who).is_some() {
                     if self.groups[member.group.index()].members.iter().any(|&other|other!=who&&self.players[other.index()].body.location==self.players[raw].body.location) {self.ease_nerve(who,u16::try_from(mess).expect("meal ease fits"));}
-                    continue;
-                }
-                let meal=self.groups[member.group.index()].store.iter().find_map(|lot|match lot.good {
-                    a2_protocol::Good::Graded {kind,grade,qty} if qty>0&&self.content.items[kind.index()].kind==a2_content::ItemKind::Food
-                        // The mess serves nothing its member knows to harm, so eating what it serves cannot be refused.
-                        &&self.refuse_harmful_food(who,kind).is_ok()&&self.refuse_harm_to_company(who,kind).is_ok()=>Some((kind,grade)),
-                    _=>None,
-                });
-                if let Some((kind,grade))=meal {
-                    let good=a2_protocol::Good::Graded {kind,grade,qty:1};
-                    let pantry=&self.players[raw].larder.pantry;
-                    let room=pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(pantry.len()<crate::life::larder::MAX_PANTRY,|held|held.qty<u16::MAX);
-                    // The serving is eaten here before this transaction ends. It
-                    // leaves no carried food, so a full pack cannot block supper.
-                    if room {
-                        let mut store=self.groups[member.group.index()].store.clone();
-                        let drawn=crate::life::home::draw(&mut store,who,&good).expect("the meal is in the store");
-                        self.receive(who,&good).expect("the meal fits");
-                        self.groups[member.group.index()].store=store;
-                        for (of,good) in drawn {
-                            self.tuning_store_take(who,crate::tuning_trace::TraceStore::Group(member.group),of,&good);
-                            let group=&mut self.groups[member.group.index()];
-                            group.note(self.time,who,crate::guilds::LedgerKind::Taken,0,None);
-                            let entry=group.ledger.last_mut().expect("the meal has a taking");entry.counterparty=Some(of);entry.good=Some(good);
-                        }
-                        self.eat_or_drink(who,kind,grade).expect("a serving of food is edible");
-                        if self.groups[member.group.index()].members.iter().any(|&other|other!=who&&self.players[other.index()].body.location==self.players[raw].body.location) {self.ease_nerve(who,u16::try_from(mess).expect("meal ease fits"));}
-                    }
                 }
             }
         }
+        // The members fed, a soup kitchen lays its places for those outside the guild in want.
+        self.soup_kitchens();
+    }
+    /// One serving of the common store's food (which keeps) handed by `server` to `diner` at the
+    /// hall and eaten there, if there is a serving neither knows to harm and room for it. The
+    /// serving is eaten before this ends, so it leaves no carried food and a full pack cannot
+    /// block supper. Says what was eaten.
+    pub(crate) fn serve_from_store(&mut self,diner:PlayerId,group:GroupId,server:PlayerId)->Option<ItemKindId> {
+        let meal=self.groups[group.index()].store.iter().find_map(|lot|match lot.good {
+            a2_protocol::Good::Graded {kind,grade,qty} if qty>0&&self.content.items[kind.index()].kind==a2_content::ItemKind::Food
+                // Nothing is served that the one serving or the one fed knows to harm, so eating it cannot be refused.
+                &&self.refuse_harmful_food(server,kind).is_ok()&&self.refuse_harmful_food(diner,kind).is_ok()&&self.refuse_harm_to_company(diner,kind).is_ok()=>Some((kind,grade)),
+            _=>None,
+        })?;
+        let (kind,grade)=meal;
+        let good=a2_protocol::Good::Graded {kind,grade,qty:1};
+        let pantry=&self.players[diner.index()].larder.pantry;
+        let room=pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(pantry.len()<crate::life::larder::MAX_PANTRY,|held|held.qty<u16::MAX);
+        if !room {return None;}
+        let mut store=self.groups[group.index()].store.clone();
+        let drawn=crate::life::home::draw(&mut store,diner,&good).expect("the meal is in the store");
+        self.receive(diner,&good).expect("the meal fits");
+        self.groups[group.index()].store=store;
+        for (of,good) in drawn {
+            self.tuning_store_take(diner,crate::tuning_trace::TraceStore::Group(group),of,&good);
+            let held=&mut self.groups[group.index()];
+            held.note(self.time,diner,crate::guilds::LedgerKind::Taken,0,None);
+            let entry=held.ledger.last_mut().expect("the meal has a taking");entry.counterparty=Some(of);entry.good=Some(good);
+        }
+        self.eat_or_drink(diner,kind,grade).expect("a serving of food is edible");
+        Some(kind)
     }
     /// Each guild is counted separately: an outsider never activates a lone member's
     /// standard, while two members can benefit beside people from other guilds.

@@ -187,13 +187,17 @@ impl World {
     pub(crate) fn spawn_leisure(&mut self,_player:PlayerId) {}
 
     /// One draw a day from the floor's shares. A pack that says nothing of its weather keeps the sky it has.
-    fn drawn_weather(&self)->Weather {
-        let Some(life)=self.content.floor_lives.first() else {return self.weather;};
+    fn drawn_weather(&self)->Weather {self.weather_of_day(self.time.day()).unwrap_or(self.weather)}
+    /// The sky of a day of the run: one draw from the first floor's shares, keyed by the day,
+    /// so that any day's weather can be told again from the seed. None in a pack that says
+    /// nothing of its weather.
+    pub fn weather_of_day(&self,day:u32)->Option<Weather> {
+        let life=self.content.floor_lives.first()?;
         let total:u32=life.weather.iter().map(|(_,share)|u32::from(*share)).sum();
-        if total==0 {return self.weather;}
-        let roll=stream(self.seed,RngTag::Weather,u64::from(self.time.day()),u64::from(life.floor)).range(0,total);
+        if total==0 {return None;}
+        let roll=stream(self.seed,RngTag::Weather,u64::from(day),u64::from(life.floor)).range(0,total);
         let mut reached=0;
-        life.weather.iter().find(|(_,share)|{reached+=u32::from(*share);roll<reached}).map(|(kind,_)|*kind).expect("a roll below the whole falls in a share")
+        Some(life.weather.iter().find(|(_,share)|{reached+=u32::from(*share);roll<reached}).map(|(kind,_)|*kind).expect("a roll below the whole falls in a share"))
     }
     /// Whether today is market day in a town: the day of the week its square fills.
     pub fn is_market_day(&self,location:LocationId)->bool {self.content.town(location).and_then(|town|town.market_day).is_some_and(|day|self.time.day()%7==u32::from(day))}

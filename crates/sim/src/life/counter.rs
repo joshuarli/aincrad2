@@ -117,6 +117,7 @@ impl World {
         self.tuning_pitch(id, fee);
         self.players[id.index()].counter = Some(Counter { at, kind, menu, shift: 0, opened: self.time.day(), tally: CounterTally::default(), rumours: Vec::new() });
         self.record(Receipt::CounterOpened { keeper: id, counter: kind as i32 }, at);
+        self.menu_posted(id);
         Ok(())
     }
     /// Posts a new menu at the counter the actor keeps, where they stand.
@@ -124,7 +125,9 @@ impl World {
         let Some(counter) = self.players[id.index()].counter.as_ref() else { return Err(Failure::InvalidParams); };
         if counter.at != self.players[id.index()].body.location { return Err(Failure::NotAtLocation); }
         let menu = self.checked_menu(id, counter.kind, menu)?;
+        let changed = counter.menu != menu;
         self.players[id.index()].counter.as_mut().expect("checked above").menu = menu;
+        if changed { self.menu_posted(id); }
         Ok(())
     }
     /// The actor closes the counter they keep.
@@ -256,6 +259,10 @@ impl World {
             self.served_meal_eaten(keeper, diner, kind, grade, harmed);
             if regular && !harmed { self.served_the_usual(keeper, diner, kind); }
         }
+        // A dish the keeper asks nothing for is a meal given away: what the counter had left.
+        if !drink && price == 0 { self.meal_given(keeper, diner, kind, false, at); }
+        // A dish had at a counter is the diner's to review for a few days.
+        if !drink { self.note_visit(diner, keeper, kind, grade); }
         let fine = self.content.fare.as_ref().map_or(u8::MAX, |fare| fare.fine_grade);
         // A fine dish is a meal remembered, and the one who served it with it; not one that made its diner ill.
         if !drink && grade >= fine && !harmed {

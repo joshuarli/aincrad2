@@ -9,7 +9,7 @@ macro_rules! choices {($name:ident {$($variant:ident),*})=>{
 choices!(GuildPower {Treasurer,Quartermaster,Recruiter,Marshal,Loremaster,Steward});
 choices!(GuildRank {Leader,Officer,Captain,Member,Recruit});
 choices!(GuildRule {Founder,Council,Assembly,Blade});
-choices!(GuildWork {Mess,Dormitory,Bathhouse,Infirmary,Forge,Workshop,Kitchen,StillRoom,Library,Yard,Vault,WarRoom,Memorial,TrophyHall,Cellar});
+choices!(GuildWork {Mess,Dormitory,Bathhouse,Infirmary,Forge,Workshop,Kitchen,StillRoom,Library,Yard,Vault,WarRoom,Memorial,TrophyHall,Cellar,SoupKitchen});
 choices!(GuildStandard {ShieldWall,SwitchDrill,NoOneLeftBehind,ScoutsEyes,OneVoice,Quartermaster,IronDiscipline,Fellowship,Hunters,LongRoad,OpenHand,BloodOath});
 choices!(GuildStance {Neutral,Pact,Feud,Merger});
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
@@ -66,5 +66,14 @@ pub struct GuildCombatCommand {pub issuer:PlayerId,pub order:GuildCombatOrder,pu
         assert_eq!(serde_json::from_str::<crate::Act>(&encoded).unwrap(),act);
         assert_eq!(serde_json::to_string(&GuildRank::Captain).unwrap(),r#""captain""#);
         assert!(serde_json::from_str::<crate::Act>(r#"{"guild-bounty":{"target":7,"amount":25,"treasurer":true}}"#).is_err());
+    }
+    #[test] fn a_soup_kitchen_is_built_like_any_work_and_where_one_is_kept_is_seen_here() {
+        let act=crate::Act::BuildWork {work:GuildWork::SoupKitchen,hall:DwellingId(2)};
+        assert_eq!(serde_json::to_value(&act).unwrap(),serde_json::json!({"build-work":{"work":"soup-kitchen","hall":2}}));
+        let life=serde_json::json!({"weather":"clear","waters":[],"market":null,"housing":{"beds":[],"dwellings":[],"estate":[]},"stations":[],"leisure":{"market_day":false,"feast":null,"pastimes":[],"at_leisure":[],"withdrawn":[]},"soup_kitchens":[4]});
+        assert_eq!(serde_json::from_value::<crate::LocalLife>(life.clone()).unwrap().soup_kitchens,[GroupId(4)]);
+        // A place seen before soup kitchens were kept reads as a place with none.
+        let mut older=life;older.as_object_mut().unwrap().remove("soup_kitchens");
+        assert!(serde_json::from_value::<crate::LocalLife>(older).unwrap().soup_kitchens.is_empty());
     }
 }

@@ -682,7 +682,14 @@ Other proposals create commitments for the systems that own them: `Membership`,
 `Marriage`, `Intimacy` and `Reconcile` ([RELATIONSHIPS.md](RELATIONSHIPS.md));
 `Lesson`, `Apprenticeship`, `Outing`, `Spar`, `Tenancy` and `Loan`. A tavern's tab is a `Pay` the world opens when a keeper
 stands a regular col (`run-tab`, [agents.md](agents.md#taverns)), owed from the next morning. An `Exchange` agreed for a later day may
-ask for goods the other does not hold yet: an order.
+ask for goods the other does not hold yet: an order. What an order may await is a key, or a
+graded *gathered* ingredient (a fish, a find of the countryside or of foraging, game, or the
+produce of a garden); nothing a shop sells is awaited. A gathered ingredient ordered is met
+at the grade asked **or better**: when the giver does not hold the asked grade, their lowest
+grades of that kind that reach it are handed over instead. This is how a house asks a
+gatherer for an ingredient no shop sells, and the settlement of such an order is told
+`ingredient-brought` (gatherer, orderer, the ingredient, the col) beside its `fair-trade`.
+
 
 ### Lessons and apprenticeships
 

@@ -629,11 +629,12 @@ instant (any number per turn; its minutes are normally 0).
 | counters | `open-counter(kind, menu)`, `post-menu(menu)`, `close-counter`, and `order(keeper, kind, grade)`, which buys a serving at a counter being kept here and eats or drinks it there (`counters.kdl`) |
 | the tavern | `keep-tavern`, `leave-tavern`, `tavern-credit`, `run-tab`, `tavern-guild` (`verbs-tavern.kdl`; [agents.md](agents.md#taverns)) |
 | bars | `post-rumours(rumours)`, the facts a bar's keeper sells over its counter and their prices; `buy-rumour(keeper, fact)`, which buys one and is told it; and `make-song(subject, deed)`, a song of a deed the maker holds, sung at the town's tavern sessions (`bar.kdl`) |
+| patronage | `review(keeper)`, which posts on the notice board of the town where the actor stands a rating of a counter by the meal they last had at it (`patronage.kdl`) |
 | bands and guilds | `found-band`, `leave-group`, `group-policy`, `give-purse`, `pay-from-purse`, `group-stow`, `group-take`, and the guild acts of `guilds.kdl` ([GUILDS.md](GUILDS.md)) |
 | crime, relationships, whimsy | the acts of `crime.kdl`, `violence.kdl`, `verbs-relationships.kdl`, `whimsy.kdl`, `rituals.kdl` and `content/whimsy/` |
 
-There are 24 actions and 94 acts, one resolver each (the registry's `RESOLVERS` lists
-the same 118). `attend` (used in methods) is a step macro over `travel` + `wait`, not
+There are 24 actions and 95 acts, one resolver each (the registry's `RESOLVERS` lists
+the same 119). `attend` (used in methods) is a step macro over `travel` + `wait`, not
 a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
 comes from the verb declarations ([protocol.md](protocol.md)).
 
@@ -779,6 +780,17 @@ for other behavior and adds no per-agent state.
   (`location` a town, and a `rent` for one crop); `area` is 1..8 beds. Every dwelling with the
   `garden` feature has its plot. A pack that grows anything has the `garden` verb, the
   `gardening` skill and the `crop-harvested` and `crop-lost` chronicle kinds.
+- **Patronage.** At most one `patronage "rules"` block; `want-days` is at least 1, `alms-wait`
+  is minutes of one day and `out-of-season` is at least 1000 per mille. A pack whose houses ask
+  gatherers for ingredients has the `ingredient-brought` chronicle kind; one with counters has
+  `meal-given` and `menu-posted`, and one with guild works `meal-given`. `review-days` is at
+  least 1; `pan-stars` and `praise-stars` are stars (1 to 5), a pan below a praise;
+  `praise-deed` and `pan-deed` name authored deeds; `critic-curiosity` is a temperament
+  (0..1000). A pack with counters has the `review` verb, the `counter-reviewed` chronicle kind
+  and both deeds.
+- **Seasons of an ingredient.** An `ingredient`'s `season` lines name each season once and not
+  all four (an ingredient in season all year names none); they go to the side table
+  `Content.in_season`, ascending by item.
 - A world storylet is an offer (`kind "offer"`): every role is reachable from the
   deciding person through an indexed relation, it references only view-level
   predicates (never truth), and it carries an offer verb; at most 4 people in all.

@@ -1663,6 +1663,28 @@ macro_rules! native_chronicles {
                 diner: PlayerId => actor("diner", Person, false, 0),
                 dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
             }
+            IngredientBrought("ingredient-brought", false, None) {
+                gatherer: PlayerId => actor("gatherer", Person, false, 0),
+                orderer: PlayerId => actor("orderer", Person, false, 0),
+                ingredient_kind: ItemKindId => value("ingredient-kind", ItemKind, false, 0),
+                price: i32 => second("price", Number, false, 0),
+            }
+            MealGiven("meal-given", false, None) {
+                giver: PlayerId => actor("giver", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+                kitchen: i32 => second("kitchen", Number, false, 0),
+            }
+            MenuPosted("menu-posted", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+                price: i32 => second("price", Number, false, 0),
+            }
+            CounterReviewed("counter-reviewed", false, None) {
+                critic: PlayerId => actor("critic", Person, false, 0),
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                stars: i32 => value("stars", Number, false, 0),
+            }
         }
     };
 }

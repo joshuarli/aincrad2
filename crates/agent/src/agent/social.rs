@@ -364,6 +364,11 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
         // An order for a key that is not in hand is only worth taking by someone who knows where to get one.
         Proposal::Exchange { want, .. } if want.goods.iter().any(|good| matches!(good, Good::Items { kind, qty } if content.key(*kind).is_some()
             && view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() < u32::from(*qty) && !super::life::could_hunt(view, content, *kind))) => i32::from(content.tuning.proposal_threshold) + 1000,
+        // So is an order for a gathered ingredient not in hand at the grade asked or better: only
+        // by someone who knows where it is to be had, or has it growing.
+        Proposal::Exchange { want, .. } if want.goods.iter().any(|good| matches!(good, Good::Graded { kind, grade, qty } if content.gathered(*kind)
+            && view.me.larder.pantry.iter().filter(|held| held.kind == *kind && held.grade >= *grade).map(|held| u32::from(held.qty)).sum::<u32>() < u32::from(*qty)
+            && !super::life::wants::could_gather(view, content, *kind))) => i32::from(content.tuning.proposal_threshold) + 1000,
         _ => 0,
     };
     if let Proposal::Exchange { want, .. } = proposal
@@ -560,7 +565,7 @@ mod tests {
         super::super::cohesion::tests::attached(&mut actor,&mut content);
         actor.here.players.push(PerceivedPlayer {player:sender,group:Some(GroupId(1)),rank:Some(GuildRank::Officer),spouse:None,mark:Mark::Clear,gender:a2_base::Gender::Man,age:20,nerve_band:0,asked_turnback:false,level:3,weapon:None,missing_parts:Vec::new(),party:None,raid:None,hurt:Hurt::default()});
         actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:sender,affinity:200,trust:300,respect:0,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
-        actor.me.registry=Some(RegistryStatus {day:0,names:Vec::new(),guilds:vec![GuildRegistryEntry {leader:Some(sender),group:GroupId(1),name:"Other".into(),level:1,prestige:100_000_000,red:false}]});
+        actor.me.registry=Some(RegistryStatus {reviews:Vec::new(),day:0,names:Vec::new(),guilds:vec![GuildRegistryEntry {leader:Some(sender),group:GroupId(1),name:"Other".into(),level:1,prestige:100_000_000,red:false}]});
         let offer=InboxMessage {id:MessageId(0),from:sender,time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Membership),via:None,appeal:0};
         let accepts=|actor:&Observation,content:&mut Content| {let held=subjective(actor,content);proposal_score(&Deliberation::new(&held,content),content,&offer,&Proposal::Membership).accept};
         assert!(!accepts(&actor,&mut content));

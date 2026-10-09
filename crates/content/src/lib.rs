@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 63;
+pub const PACK_FORMAT: u32 = 64;
 
 #[macro_use]
 pub mod stats;
@@ -46,6 +46,8 @@ pub mod codex;
 pub mod telling;
 mod garden;
 pub use garden::{CropDef, CropLoss, GardenDef, PlotDef, PlotHolder, Season, SoilDef, StrayDef, MAX_PLOT_AREA};
+mod patronage;
+pub use patronage::{PatronageDef, SeasonalDef};
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {
@@ -206,6 +208,10 @@ pub struct Content {
     pub registry_refs: RegistryRefs,
     /// What gardens grow by, the kinds of ground, the crops and the plots.
     pub garden: GardenDef,
+    /// What a house's dealings beyond its menu run by: the ingredients it asks gatherers for.
+    pub patronage: PatronageDef,
+    /// The ingredients that are in season only some of the year, ascending by item.
+    pub in_season: Vec<SeasonalDef>,
 }
 
 /// Every pack starts with `MAGIC` followed by `PACK_FORMAT` as little-endian
@@ -362,6 +368,8 @@ impl Content {
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),
             garden: GardenDef::default(),
+            patronage: PatronageDef::default(),
+            in_season: Vec::new(),
         }
     }
 

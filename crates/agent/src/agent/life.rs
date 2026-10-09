@@ -48,6 +48,8 @@ mod medicine;
 mod garden;
 mod counter;
 mod bar;
+pub(in crate::agent) mod wants;
+mod critics;
 pub(super) use apothecary::{pack, wanted_remedy};
 pub(super) use medicine::urgent as tend_urgently;
 pub(super) use home::{lodging, tenancy_value};
@@ -416,7 +418,9 @@ fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act
         .chain(garden::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(super::romance::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(counter::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
-        .chain(bar::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate))).collect();
+        .chain(bar::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
+        .chain(wants::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
+        .chain(critics::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate))).collect();
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum()).saturating_sub(reserved);
     let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),
         |action,chosen|action_cost(view,content,action,&acts.iter().chain(chosen).cloned().collect::<Vec<_>>()),
@@ -693,3 +697,6 @@ mod tests {
 
 #[cfg(test)]
 mod fixtures;
+
+#[cfg(test)]
+mod patronage_tests;

@@ -3,7 +3,7 @@ use a2_content::{Content,runtime::TraitName};
 use a2_protocol::{Act,GuildAim,GuildPower,GuildStandard,GuildWork,Proposal,Window,MAX_ACTS_PER_TURN};
 use super::{Deliberation,trait_value,now,social::can_propose};
 
-const WORKS:[GuildWork;15]=[GuildWork::Mess,GuildWork::Dormitory,GuildWork::Bathhouse,GuildWork::Infirmary,GuildWork::Forge,GuildWork::Workshop,GuildWork::Kitchen,GuildWork::StillRoom,GuildWork::Library,GuildWork::Yard,GuildWork::Vault,GuildWork::WarRoom,GuildWork::Memorial,GuildWork::TrophyHall,GuildWork::Cellar];
+const WORKS:[GuildWork;16]=[GuildWork::Mess,GuildWork::Dormitory,GuildWork::Bathhouse,GuildWork::Infirmary,GuildWork::Forge,GuildWork::Workshop,GuildWork::Kitchen,GuildWork::StillRoom,GuildWork::Library,GuildWork::Yard,GuildWork::Vault,GuildWork::WarRoom,GuildWork::Memorial,GuildWork::TrophyHall,GuildWork::Cellar,GuildWork::SoupKitchen];
 const STANDARDS:[GuildStandard;12]=[GuildStandard::ShieldWall,GuildStandard::SwitchDrill,GuildStandard::NoOneLeftBehind,GuildStandard::ScoutsEyes,GuildStandard::OneVoice,GuildStandard::Quartermaster,GuildStandard::IronDiscipline,GuildStandard::Fellowship,GuildStandard::Hunters,GuildStandard::LongRoad,GuildStandard::OpenHand,GuildStandard::BloodOath];
 
 pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
@@ -15,7 +15,9 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     let Some(level)=content.guilds.levels.get(usize::from(guild.level)) else {return;};
     if power(GuildPower::Steward)&&guild.works.len()<usize::from(level.works) {
         if let Some(&hall)=guild.halls.iter().find(|hall|content.dwellings[hall.index()].location==view.me.location) {
-            let best=WORKS.iter().copied().filter(|work|!guild.works.iter().any(|held|held.kind==*work)).filter(|work|content.guilds.works.get(*work as usize).is_some_and(|def|def.cost<=group.purse)).max_by_key(|work|(work_score(view,content,*work),std::cmp::Reverse(*work as usize)));
+            // A soup kitchen feeds others from the hall's table and store, so it follows a mess.
+            let mess=guild.works.iter().any(|held|held.kind==GuildWork::Mess);
+            let best=WORKS.iter().copied().filter(|work|!guild.works.iter().any(|held|held.kind==*work)&&(*work!=GuildWork::SoupKitchen||mess)).filter(|work|content.guilds.works.get(*work as usize).is_some_and(|def|def.cost<=group.purse)).max_by_key(|work|(work_score(view,content,*work),std::cmp::Reverse(*work as usize)));
             if let Some(work)=best {acts.push(Act::BuildWork {work,hall});return;}
         }
     }
@@ -48,6 +50,8 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
 }
 
 fn work_score(view:&Deliberation,content:&Content,work:GuildWork)->i32 {
+    // Feeding those in want is the open-handed steward's choice: the less grasping, the sooner.
+    if work==GuildWork::SoupKitchen {return 1000-trait_value(view,content,TraitName::Greed);}
     let trait_kind=match work {GuildWork::Forge|GuildWork::Workshop|GuildWork::Vault=>TraitName::Greed,GuildWork::Library|GuildWork::WarRoom=>TraitName::Curiosity,GuildWork::Yard|GuildWork::TrophyHall=>TraitName::Ambition,GuildWork::Infirmary|GuildWork::Memorial=>TraitName::Loyalty,_=>TraitName::Sociability};
     let craft=content.guilds.works[work as usize].station.map_or(0,|station|view.me.skills.iter().filter(|held|content.recipes.iter().any(|recipe|recipe.craft==held.skill&&recipe.station==station)).map(|held|i32::from(held.proficiency.get())).max().unwrap_or(0));
     trait_value(view,content,trait_kind)+craft
@@ -204,5 +208,17 @@ fn standard_score(view:&Deliberation,content:&Content,standard:GuildStandard)->i
         actor.me.skills.push(a2_protocol::SkillStatus {slot:1,skill:SkillId(1),proficiency:Permille::new(600)});
         let held=subjective(&actor,&mut content);let deliberation=Deliberation::new(&held,&content);
         assert!(work_score(&deliberation,&content,GuildWork::Forge)>work_score(&deliberation,&content,GuildWork::Workshop));
+    }
+    #[test] fn a_steward_who_is_not_grasping_puts_a_soup_kitchen_before_a_dormitory_and_a_grasping_one_after() {
+        let mut content=pack();
+        content.guilds.works=(0..16).map(|_|a2_content::guilds::GuildWorkDef::default()).collect();
+        let greed=content.traits.iter().find(|held|held.name=="greed").expect("the pack weighs greed").id;
+        for (value,first) in [(200,true),(800,false)] {
+            let mut actor=view();
+            actor.mind.traits.push(a2_protocol::TraitStatus {kind:greed,value:Permille::new(value)});
+            let held=subjective(&actor,&mut content);let deliberation=Deliberation::new(&held,&content);
+            // The dormitory is weighed by sociability, which the actor holds at the middle.
+            assert_eq!(work_score(&deliberation,&content,GuildWork::SoupKitchen)>work_score(&deliberation,&content,GuildWork::Dormitory),first);
+        }
     }
 }

@@ -1,0 +1,84 @@
+pack "world"
+
+// A house's dealings beyond its menu. A keeper who could cook a finer dish but for one
+// gathered ingredient no shop sells asks a gatherer to bring it: an order, an exchange agreed
+// before the thing exists, paid when it is brought to the counter.
+patronage "rules" {
+    // What is asked for is brought from the day after next, while the keeper keeps the counter.
+    want-days 2
+    // The keeper offers half as much again as a shop would pay for it at the plain grade.
+    want-markup 1500
+    // A soup kitchen feeds those outside its guild who hold less than ten col.
+    alms-below 10
+    // Someone hard up holds off buying or cooking a meal in the three hours before a soup
+    // kitchen's meal where one is kept.
+    alms-wait 180
+    // Out of its season an ingredient is dear at a shop: half as much again.
+    out-of-season 1500
+    // A meal at a counter may be reviewed for three days after, and a review stands on the
+    // town's notice board for a month. Four stars or five praise a house; one pans it.
+    review-days 3
+    review-stands 30
+    praise-stars 4
+    pan-stars 1
+    praise-deed "well-reviewed"
+    pan-deed "ill-reviewed"
+    // The curious review what they eat.
+    critic-curiosity 800
+}
+
+// Feeding someone for nothing is remembered of whoever did it: three meals given to a deed.
+deed "fed-the-hungry" { witness "all-present"; unit "event"; every 3; describe "Fed the hungry for nothing."; weight 120; regard 500; news 600; decay-per-day 4; }
+
+// A meal given for nothing: what a counter had left at the end of the day, ordered free
+// (`kitchen` 0), or a place laid at a guild's soup kitchen (`kitchen` 1).
+chronicle "meal-given" {
+    significance 60
+    actor "giver"
+    actor "diner"
+    value "dish-kind" type="item-kind"
+    second "kitchen" type="number"
+    deed "giver" "fed-the-hungry"
+}
+
+// What a review on a notice board says of a house's keeper: praised, or panned.
+deed "well-reviewed" { witness "all-present"; unit "event"; every 1; describe "Kept a house a critic praised."; weight 150; regard 600; news 700; decay-per-day 2; }
+deed "ill-reviewed" { witness "all-present"; unit "event"; every 1; describe "Kept a house a critic panned."; weight 100; regard -400; news 700; decay-per-day 3; }
+
+// A rating posted on a town's notice board by someone who ate at a counter, of its keeper,
+// by the stars of the meal. The reviewer's story: told, and noticed.
+chronicle "counter-reviewed" {
+    significance 200
+    actor "critic"
+    actor "keeper"
+    value "stars" type="number"
+}
+
+verb "review" {
+    kind "act"
+    resolver "review"
+    describe "Post on the notice board of the town where you stand a rating of a counter, by the meal you last had at it."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns "deed"
+    chronicle "counter-reviewed"
+}
+
+// A menu a keeper posted at their counter, told by its first line's dish and price: how a
+// house's menu follows the seasons is read from these. Routine, so of no significance.
+chronicle "menu-posted" {
+    significance 0
+    actor "keeper"
+    value "dish-kind" type="item-kind"
+    second "price" type="number"
+}
+
+// An ingredient a house asked a gatherer for, brought to its counter and paid for.
+chronicle "ingredient-brought" {
+    significance 150
+    actor "gatherer"
+    actor "orderer"
+    value "ingredient-kind" type="item-kind"
+    second "price" type="number"
+}

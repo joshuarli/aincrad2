@@ -40,18 +40,18 @@ verb "open-counter" {
     max-minutes 0
     fatigue-per-hour 0
     learns
-    chronicle "counter-opened" "counter-closed"
+    chronicle "counter-opened" "counter-closed" "menu-posted"
 }
 
 verb "post-menu" {
     kind "act"
     resolver "post-menu"
-    describe "Post a new menu, with its prices, at the counter you keep."
+    describe "Post a new menu, with its prices, at the counter you keep: a dish at no price is given away."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
     learns
-    chronicle
+    chronicle "menu-posted"
 }
 
 verb "close-counter" {
@@ -84,7 +84,7 @@ verb "order" {
     max-minutes 0
     fatigue-per-hour 0
     learns
-    chronicle "counter-meal"
+    chronicle "counter-meal" "meal-given"
 }
 
 // A fine dish served at a counter is remembered, and the one who served it: liked for it,

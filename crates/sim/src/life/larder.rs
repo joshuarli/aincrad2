@@ -123,7 +123,7 @@ impl World {
         if self.content.cooked_dish(kind)&&self.cooked_held(id)==0 {self.players[id.index()].larder.sitting=None;}
         Ok(())
     }
-    pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today,remembered:player.larder.remembered.iter().flatten().cloned().collect(),signature:player.larder.signature,houses:player.larder.houses.clone()}}
+    pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today,remembered:player.larder.remembered.iter().flatten().cloned().collect(),signature:player.larder.signature,houses:player.larder.houses.clone(),last_counter:self.observe_visit(player)}}
     /// Someone sets out from a safe place: counted, with whether they go fed and whether they pack food that keeps.
     pub(crate) fn departed_fed(&mut self,id:PlayerId) {
         let Some(fare)=self.content.fare.as_ref() else {return;};
@@ -344,7 +344,7 @@ impl World {
         let location=self.players[id.index()].body.location;
         if shop.location!=location {return Err(Failure::NotAtLocation);}
         let price=shop.stock.iter().find(|stock|stock.item==item).ok_or(Failure::MissingItems)?.price;
-        let cost=self.vendor_charge(id,u32::from(price)).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
+        let cost=self.vendor_charge(id,self.shelf_price(item,u32::from(price))).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         if self.players[id.index()].wallet<cost {return Err(Failure::InsufficientCol);}
         self.add_graded(id,item,sold_grade(&content,fare,location,item),qty, Some(crate::ledger::Source::Bought))?;
         let player=&mut self.players[id.index()];

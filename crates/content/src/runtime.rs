@@ -378,6 +378,7 @@ names!(VerbName {
     Wait => "wait",
     Withdraw => "withdraw",
     WriteGuide => "write-guide",
+    Review => "review",
 });
 
 names!(Input {
@@ -637,6 +638,7 @@ names!(Resolver {
     Reply => "reply",
     Rest => "rest",
     RestToHeal => "rest-to-heal",
+    Review => "review",
     Rob => "rob",
     RunTab => "run-tab",
     Sell => "sell",
@@ -1113,6 +1115,12 @@ impl Content {
             for name in [ChronicleName::CropHarvested,ChronicleName::CropLost] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}
             if self.runtime.verb(VerbName::Garden).is_none()||self.runtime.skill(SkillName::Gardening).is_none() {return Err("gardens require the garden verb and the gardening skill".into());}
         }
+        // A pack whose houses ask gatherers for ingredients tells what is brought, and one with
+        // counters or guild works tells a meal given away at a counter or a soup kitchen.
+        if self.patronage.want_days>0&&self.runtime.chronicle(ChronicleName::IngredientBrought).is_none() {return Err(format!("missing runtime chronicle {}",ChronicleName::IngredientBrought.name()));}
+        if (self.counters.diners_per_hour>0||!self.guilds.works.is_empty())&&self.runtime.chronicle(ChronicleName::MealGiven).is_none() {return Err(format!("missing runtime chronicle {}",ChronicleName::MealGiven.name()));}
+        if self.counters.diners_per_hour>0&&self.runtime.chronicle(ChronicleName::MenuPosted).is_none() {return Err(format!("missing runtime chronicle {}",ChronicleName::MenuPosted.name()));}
+        if self.counters.diners_per_hour>0&&(self.runtime.chronicle(ChronicleName::CounterReviewed).is_none()||self.runtime.verb(VerbName::Review).is_none()||self.patronage.praise_deed.is_none()||self.patronage.pan_deed.is_none()) {return Err("a pack with counters has the review verb, the counter-reviewed chronicle kind and the deeds a review praises and pans by".into());}
         // What stands in a cask is drawn off by the cup, so a pack that lays drinks down says how many.
         if self.brewing.cask_cups==0&&self.recipes.iter().any(|recipe|recipe.needs_cask&&recipe.batch_days>0) {return Err("a pack that lays drinks down in casks says how many cups a cask gives (brewing cask-cups)".into());}
         if !self.countryside.finds.is_empty() {
