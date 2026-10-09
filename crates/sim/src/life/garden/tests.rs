@@ -185,7 +185,7 @@ fn a_knowing_gardener_makes_medicine_of_a_poison_and_never_food() {
     let salve=content.recipes.iter().find(|recipe|recipe.name=="crocus-salve").unwrap().id;
     assert!(world.begin_make(P,salve,None,None,None).is_ok(),"a remedy of the crocus is made by someone who knows what it is");
     let broth=content.recipes.iter().find(|recipe|recipe.ingredients.iter().any(|(need,_)|*need==a2_content::IngredientNeed::Item(crocus))&&content.made_to_swallow(recipe.id)).expect("the crocus has a dish").id;
-    assert_eq!(world.begin_make(P,broth,None,None,None),Err(Failure::NotAllowedHere),"and nothing to eat is made of it");
+    assert_eq!(world.begin_make(P,broth,None,None,None),Err(Failure::HarmfulFood),"and nothing to eat is made of it");
 }
 
 #[test]

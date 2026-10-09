@@ -41,7 +41,7 @@ fn told(world: &World, name: &str) -> Vec<(Vec<PlayerId>, i32)> {
 }
 fn porridge(world: &World) -> ItemKindId { kind(&world.content, "Barley Porridge") }
 fn menu(kind: ItemKindId, price: u32) -> Vec<MenuLine> { vec![MenuLine { kind, price }] }
-/// P has cooked a pot of porridge in the town's kitchen, two servings at a beginner's grade.
+/// P has cooked a pot of porridge in the town's kitchen, four servings at a beginner's grade.
 fn cooked() -> World {
     let mut world = world();
     give(&mut world, P, "Barley", 2, 2);
@@ -78,11 +78,11 @@ fn a_stall_opens_in_a_town_for_its_pitch_and_serves_a_diner_only_while_it_is_kep
     assert!(world.observe(Q).here.life.counters.is_empty());
     shift(&mut world, 1);
     let quote = world.observe(Q).here.life.counters;
-    assert_eq!(quote, [CounterQuote { keeper: P, kind: CounterKind::Stall, servings: vec![CounterServing { kind: dish, grade: 1, qty: 2, price: 4 }], places: rules.diners_per_hour }]);
+    assert_eq!(quote, [CounterQuote { keeper: P, kind: CounterKind::Stall, servings: vec![CounterServing { kind: dish, grade: 1, qty: 4, price: 4 }], places: rules.diners_per_hour }]);
     let (keeper_wallet, diner_wallet) = (world.players[P.index()].wallet, world.players[Q.index()].wallet);
     order(&mut world, Q, dish, 1).unwrap();
     assert_eq!((world.players[P.index()].wallet, world.players[Q.index()].wallet), (keeper_wallet + 4, diner_wallet - 4), "paid on the spot, diner to keeper");
-    assert_eq!(held(&world, P, "Barley Porridge"), [(1, 1)]);
+    assert_eq!(held(&world, P, "Barley Porridge"), [(1, 3)]);
     assert!(held(&world, Q, "Barley Porridge").is_empty(), "eaten at once: nothing ordered is held");
     assert_eq!(world.players[Q.index()].larder.tally.meals, 1);
     let status = world.observe(P).me.counter.expect("P keeps it");
@@ -104,7 +104,8 @@ fn a_stall_opens_in_a_town_for_its_pitch_and_serves_a_diner_only_while_it_is_kep
 fn the_last_portion_goes_to_whoever_orders_first_and_the_next_pays_nothing() {
     let mut world = stall();
     let dish = porridge(&world);
-    world.take_graded(P, dish, 1, 1, Some(crate::ledger::Loss::Discarded)).unwrap();
+    // All of the pot but its last serving is gone.
+    world.take_graded(P, dish, 1, 3, Some(crate::ledger::Loss::Discarded)).unwrap();
     let wallet = world.players[R.index()].wallet;
     order(&mut world, Q, dish, 1).unwrap();
     assert_eq!(order(&mut world, R, dish, 1), Err(Failure::MissingItems), "sold out");
@@ -124,7 +125,7 @@ fn a_shift_serves_only_the_diners_its_hours_buy() {
     shift(&mut world, 1);
     order(&mut world, Q, dish, 1).unwrap();
     assert_eq!(order(&mut world, R, dish, 1), Err(Failure::TargetUnavailable), "one keeper's hour served its one diner");
-    assert_eq!(held(&world, P, "Barley Porridge"), [(1, 1)]);
+    assert_eq!(held(&world, P, "Barley Porridge"), [(1, 3)]);
     world.validate_invariants().unwrap();
 }
 
@@ -163,7 +164,7 @@ fn a_keeper_who_cooks_sleeps_or_leaves_serves_nobody_and_what_they_cooked_goes_w
     world.players[P.index()].activity = None;
     assert_eq!(world.apply(P, Turn { acts: Vec::new(), action: Action::Rest { hours: 1 } }).action_failure, None);
     assert_eq!(world.cooked_held(P), 0);
-    assert_eq!(world.players[P.index()].larder.tally.wasted, 2);
+    assert_eq!(world.players[P.index()].larder.tally.wasted, 4);
     assert!(world.players[P.index()].counter.is_some());
     assert_eq!(order(&mut world, Q, dish, 1), Err(Failure::TargetUnavailable));
     world.validate_invariants().unwrap();
@@ -286,6 +287,8 @@ fn a_keeper_who_knows_a_dish_harms_cannot_post_or_serve_it_whoever_controls_them
 fn many_diners_for_few_servings_are_each_served_once_in_the_order_their_turns_come() {
     let mut world = stall();
     let dish = porridge(&world);
+    // Two of the pot's four servings are already gone: two are left for the crowd.
+    world.take_graded(P, dish, 1, 2, Some(crate::ledger::Loss::Discarded)).unwrap();
     let diners: Vec<PlayerId> = (1..world.players.len()).map(|raw| PlayerId(u32::try_from(raw).unwrap())).filter(|id| world.players[id.index()].body.location == world.players[P.index()].body.location).take(5).collect();
     assert!(diners.len() >= 3, "a crowd at the stall");
     let results: Vec<_> = diners.iter().map(|&id| order(&mut world, id, dish, 1)).collect();
