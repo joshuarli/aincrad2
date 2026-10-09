@@ -97,7 +97,8 @@ impl World {
         if self.bosses.len()!=self.content.bosses.len() {return Err("boss carry roster differs from content".into());}
         for (index,state) in self.bosses.iter().enumerate() {
             let id=BossId(index as u16);let authored=&self.content.bosses[index];
-            if state.hp>authored.phases.iter().map(|phase|phase.hp).sum()||usize::from(state.phase)>=authored.phases.len()||state.killer.is_some_and(|id|id.index()>=self.players.len()) {return Err("invalid boss vitality, phase or killer".into());}
+            // The world pack may author a boss with no phases; it stands at phase 0, the only one it has.
+            if state.hp>authored.phases.iter().map(|phase|phase.hp).sum()||usize::from(state.phase)>=authored.phases.len().max(1)||state.killer.is_some_and(|id|id.index()>=self.players.len()) {return Err("invalid boss vitality, phase or killer".into());}
             let Some(mapping)=self.links.bosses.get(index).copied().flatten() else {
                 if state.equipment_kept||!state.injuries.is_empty()||!state.gear.is_empty()||!state.guards.is_empty()||!state.extracted.is_empty()||state.killer.is_some() {return Err("unmapped boss retains battle carry".into());}
                 continue;

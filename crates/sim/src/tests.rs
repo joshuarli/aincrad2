@@ -221,6 +221,15 @@ fn living_activity_may_end_now_but_cannot_be_overdue() {
 }
 
 #[test]
+fn a_boss_authored_without_phases_stands_valid_at_its_only_phase() {
+    let mut c=fixture();
+    c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
+    let w=World::new(&c,&a2_battle::BattlePack::default(),1);
+    assert_eq!(w.bosses[0].phase,0);
+    w.validate_invariants().unwrap();
+}
+
+#[test]
 fn invalid_act_has_no_effect_and_later_acts_continue() {
     let c=fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),2);
     let turn=Turn {acts:vec![Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:100},Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:1}],action:Action::Wait {minutes:10}};
