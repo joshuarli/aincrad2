@@ -27,13 +27,16 @@ pub(in crate::agent) fn slot_for(view:&AgentView<'_>,content:&Content,skill:Skil
     let spoken=wanted.and_then(|_|free.iter().copied().find(|slot|*slot<2));
     free.into_iter().find(|slot|Some(*slot)!=spoken).map(Some)
 }
-/// What a term is worth to whoever is offered it: something if they are free to be
-/// someone's apprentice, could learn the skill and could pay for the lessons that make a
-/// graduate, and a refusal otherwise.
-pub(in crate::agent) fn apprenticeship_value(view:&AgentView<'_>,content:&Content,skill:SkillId,fee:u32)->i32 {
-    let refused=content.agent_scoring.lesson_refused_value;
+/// Whether whoever is offered a term could take it at all: free to be someone's apprentice,
+/// able to learn the skill and able to pay for the lessons that make a graduate.
+pub(in crate::agent) fn could_take_apprenticeship(view:&AgentView<'_>,content:&Content,skill:SkillId,fee:u32)->bool {
     let lessons=u64::from(fee)*u64::from(content.materials_rules.apprenticeship.graduation_lessons);
-    if as_apprentice(view).is_some()||slot_for(view,content,skill).is_none()||lessons>u64::from(uncommitted_col(view)) {return refused;}
+    as_apprentice(view).is_none()&&slot_for(view,content,skill).is_some()&&lessons<=u64::from(uncommitted_col(view))
+}
+/// What a term is worth to whoever is offered it: something if they could take it, and a
+/// refusal otherwise.
+pub(in crate::agent) fn apprenticeship_value(view:&AgentView<'_>,content:&Content,skill:SkillId,fee:u32)->i32 {
+    if !could_take_apprenticeship(view,content,skill,fee) {return content.agent_scoring.lesson_refused_value;}
     content.agent_scoring.apprenticeship_value
 }
 
@@ -186,6 +189,23 @@ mod tests {
         smith(&mut scene,PUPIL,40);
         scene.observers[PUPIL.index()].me.skills.push(SkillStatus {slot:2,skill:SEARCHING,proficiency:Permille::new(10)});
         assert_eq!(value(&scene,PUPIL),VALUE);
+    }
+
+    /// A term nobody could open is refused, not weighed: the world voids it the moment it is
+    /// taken, the master sees no refusal and offers it again, and the two, sharing a wait,
+    /// woke each other with offer and acceptance for as long as the minute lasted.
+    #[test]
+    fn someone_already_an_apprentice_refuses_another_term_however_warm_they_are_to_who_offers_it() {
+        let mut scene=scene();
+        let elsewhere=ApprenticeshipStatus {master:PlayerId(2),..term(&scene,None)};
+        scene.observers[PUPIL.index()].me.making.apprenticeships=vec![elsewhere];
+        scene.observers[PUPIL.index()].relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:MASTER,affinity:1000,trust:1000,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        let proposal=Proposal::Apprenticeship {skill:SMITHING,fee:20,days:14,at:TOWN,window:Window {start:scene.time,end:scene.time.plus_minutes(60)}};
+        scene.offered_lesson(MASTER,PUPIL,proposal.clone());
+        let seen=scene.observation(PUPIL);let view=AgentView::from_observation(&seen);
+        let score=crate::agent::social::proposal_score(&Deliberation::new(&view,&scene.content),&scene.content,&view.inbox[0],&proposal);
+        assert!(score.utility>=i32::from(scene.content.tuning.proposal_threshold),"warmth alone would carry it: {}",score.utility);
+        assert!(!score.accept,"they cannot be two masters' apprentice");
     }
 
     #[test]
