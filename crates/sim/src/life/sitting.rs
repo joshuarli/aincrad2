@@ -73,9 +73,9 @@ impl World {
         self.tuning_served(cook, diner, dish, grade);
         self.pass_lots(cook, diner, &cut, under);
         self.pass_bad(cook, diner, &bad);
-        let harms = self.harms_suffered(diner);
+        let doubles = self.doubles_suffered(diner);
         self.eat_or_drink(diner, dish, grade).expect("a cooked serving at the table can be eaten");
-        self.served_meal_eaten(cook, diner, dish, grade, self.harms_suffered(diner) > harms);
+        self.served_meal_eaten(cook, diner, dish, grade, !bad.is_empty() || self.doubles_suffered(diner) > doubles);
     }
     /// The grade of the best serving of a cooked dish someone holds, if they hold one.
     fn served_grade(&self, host: PlayerId, dish: ItemKindId) -> Option<u8> {

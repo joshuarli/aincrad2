@@ -220,9 +220,9 @@ impl World {
         counter.tally.served = counter.tally.served.saturating_add(1);
         counter.tally.takings = counter.tally.takings.saturating_add(price);
         if self.tuning_trace.is_some() { self.tuning_event(crate::tuning_trace::TuningEvent::Served { time: self.time, keeper, diner, location: at, item: kind, grade, price, counter: counter_kind }); }
-        let harms = self.harms_suffered(diner);
+        let doubles = self.doubles_suffered(diner);
         self.eat_or_drink(diner, kind, grade).expect("what could be eaten was checked");
-        let harmed = self.harms_suffered(diner) > harms;
+        let harmed = !bad.is_empty() || self.doubles_suffered(diner) > doubles;
         // A visit to the keeper's house, whatever was served; and what a meal served leaves behind.
         let regular = self.visit_house(diner, keeper, harmed);
         if !drink {

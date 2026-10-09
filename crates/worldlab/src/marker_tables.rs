@@ -96,7 +96,8 @@ fn bad_meals(world: &World, day: u32) -> Value {
     let mut keepers = BTreeMap::<a2_base::ids::LocationId, usize>::new();
     for counter in living.iter().filter_map(|player| player.counter.as_ref()).filter(|counter| counter.kind != a2_protocol::CounterKind::Bar) { *keepers.entry(counter.at).or_default() += 1; }
     let mut row = fraction(ROWS[3], day, i64::try_from(left).expect("a count fits"), i64::try_from(living.len()).expect("a count fits"));
-    row["details"] = json!({"living_who_left_a_house": left, "living": living.len(), "bad_meals": meals.len(), "who_served_them": servers.len(),
+    let eaten: u64 = world.players.iter().map(|player| u64::from(player.larder.tally.sickened)).sum();
+    row["details"] = json!({"living_who_left_a_house": left, "living": living.len(), "bad_meals": meals.len(), "who_served_them": servers.len(), "bad_servings_eaten": eaten,
         "places_with_rival_houses": keepers.values().filter(|count| **count >= 2).count(), "food_counters_standing": keepers.values().sum::<usize>(),
         "meaning": "the living who left a house after a meal there made them ill, of the living; the details count bad-meal entries to the day, and places where two or more houses or stalls stand at once"});
     row

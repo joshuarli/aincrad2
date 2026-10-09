@@ -21,11 +21,11 @@ pub struct Praise { pub dish: ItemKindId, pub count: u16 }
 pub const MAX_PRAISED: usize = 4;
 
 impl World {
-    /// How many times what someone ate has made them ill: a look-alike double's dish, or a
-    /// serving that was bad. Compared before and after a meal, it says whether that meal did.
-    pub(crate) fn harms_suffered(&self, id: PlayerId) -> u32 {
-        let larder = &self.players[id.index()].larder;
-        larder.countryside.tally.harmed + u32::from(larder.tally.sickened)
+    /// How many times a look-alike double someone ate has made them ill. Compared before and after
+    /// a meal served them, it says whether the dish was one; whether the serving handed over was a
+    /// bad one is known from its mark.
+    pub(crate) fn doubles_suffered(&self, id: PlayerId) -> u32 {
+        self.players[id.index()].larder.countryside.tally.harmed
     }
 
     /// A meal `server` served `diner` (ordered at their counter, eaten at their table, or from
