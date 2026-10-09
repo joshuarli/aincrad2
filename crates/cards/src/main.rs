@@ -203,17 +203,21 @@ fn run(cmd: Cmd) -> Result<()> {
                 Ok(own)
             };
             let authored = |owns: fn(&str) -> bool| -> Result<cards::Inventory> { Ok(inventory.clone().without(&brought(owns)?)) };
-            let (parts, cards, problems, allowed) = match pack {
-                pack::Pack::Arsenal(parts, rewrites) if rewrites.is_empty() => (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), cards::check(&parts, &authored(import::owns)?), Vec::new()),
+            let (parts, cards, problems, allowed, superseded) = match pack {
+                pack::Pack::Arsenal(parts, rewrites) if rewrites.is_empty() => (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), cards::check(&parts, &authored(import::owns)?), Vec::new(), Vec::new()),
                 // The arsenal parts beside a frontier pack are what it is written against: they are read, and checked by themselves.
-                pack::Pack::Arsenal(parts, rewrites) => { let own = brought(import::owns)?; let checked = frontier_check::check(&rewrites, &parts, &inventory, &inventory.clone().without(&own), &compiled, &own); (rewrites.len(), rewrites.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed) }
-                pack::Pack::Life(parts) => { let checked = life_check::check(&parts, &authored(import_life::owns)?); (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed) }
+                pack::Pack::Arsenal(parts, rewrites) => { let own = brought(import::owns)?; let checked = frontier_check::check(&rewrites, &parts, &inventory, &inventory.clone().without(&own), &compiled, &own, &import::taken_over(world, import::any_path)?); (rewrites.len(), rewrites.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed, checked.superseded) }
+                pack::Pack::Life(parts) => { let checked = life_check::check(&parts, &authored(import_life::owns)?, &import::taken_over(world, import_life::owns)?); (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed, checked.superseded) }
             };
             #[allow(clippy::print_stdout)]
             {
                 for allowance in &allowed { println!("allowed: {allowance}"); }
+                for card in &superseded { println!("superseded by what the tree keeps by hand: {card}"); }
                 for problem in &problems { println!("{problem}"); }
-                println!("{parts} parts, {cards} cards, {} problems{}", problems.len(), if allowed.is_empty() { String::new() } else { format!(", {} allowed", allowed.len()) });
+                let mut tally = String::new();
+                if !allowed.is_empty() { tally.push_str(&format!(", {} allowed", allowed.len())); }
+                if !superseded.is_empty() { tally.push_str(&format!(", {} superseded", superseded.len())); }
+                println!("{parts} parts, {cards} cards, {} problems{tally}", problems.len());
             }
             if problems.is_empty() { Ok(()) } else { Err(format!("the pack has {} problems", problems.len()).into()) }
         }

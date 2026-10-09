@@ -71,6 +71,21 @@ pub(crate) fn stock_power(kind: &WeaponTypeCard, moves: &[&MoveCard]) -> u32 {
     10 + swing / 7 + u32::from(kind.hands == 2)
 }
 
+/// Every way between two of a floor's zones once, as the import writes it: each pair of
+/// ids in order, with the minutes of whichever zone names it first, in the order the
+/// zones and their ways are written.
+pub(crate) fn ways<'a>(zones: &[&'a ZoneCard]) -> Vec<((&'a str, &'a str), u16)> {
+    let mut seen: BTreeSet<(&str, &str)> = BTreeSet::new();
+    let mut out = Vec::new();
+    for zone in zones {
+        for way in &zone.connects {
+            let pair = if zone.id.as_str() <= way.to.as_str() { (zone.id.as_str(), way.to.as_str()) } else { (way.to.as_str(), zone.id.as_str()) };
+            if seen.insert(pair) { out.push((pair, way.minutes)); }
+        }
+    }
+    out
+}
+
 pub(crate) struct Writer<'a, 'b> {
     pub(crate) importer: &'b mut Importer<'a>,
     pub(crate) names: Names<'a>,
@@ -294,23 +309,17 @@ impl<'a> Writer<'a, '_> {
             if wild { let _ = writeln!(out, "    encounter-table {:?}", zone.name); }
             let _ = writeln!(out, "}}\n");
         }
-        // Every way between two places once, whichever of them names it.
-        let mut ways: BTreeSet<(&str, &str)> = BTreeSet::new();
         let mut route = 0;
-        for zone in &floor.zones {
-            for way in &zone.connects {
-                let pair = if zone.id.as_str() <= way.to.as_str() { (zone.id.as_str(), way.to.as_str()) } else { (way.to.as_str(), zone.id.as_str()) };
-                if !ways.insert(pair) { continue; }
-                let hidden = floor.zones.iter().any(|other| (other.id == pair.0 || other.id == pair.1) && other.hidden);
-                // A way that touches a level is the door into the first or the stair on from one: it has a name
-                // the labyrinth can say, and a stair has to be found.
-                let (name, hidden) = match crate::import_frontier::way(levels, pair.0, pair.1) {
-                    Some(crate::import_frontier::Way::Door) => (crate::import_frontier::door(number), hidden),
-                    Some(crate::import_frontier::Way::Stair(order)) => (crate::import_frontier::stair(number, order), true),
-                    None => { route += 1; (format!("floor-{number}-route-{}", route - 1), hidden) }
-                };
-                let _ = writeln!(out, "edge {name:?} {{\n    from {:?}\n    to {:?}\n    minutes {}\n    hidden #{hidden}\n    encounter-rate 0\n}}\n", self.names.of(&[Kind::Zone], pair.0), self.names.of(&[Kind::Zone], pair.1), way.minutes);
-            }
+        for (pair, minutes) in ways(&floor.zones) {
+            let hidden = floor.zones.iter().any(|other| (other.id == pair.0 || other.id == pair.1) && other.hidden);
+            // A way that touches a level is the door into the first or the stair on from one: it has a name
+            // the labyrinth can say, and a stair has to be found.
+            let (name, hidden) = match crate::import_frontier::way(levels, pair.0, pair.1) {
+                Some(crate::import_frontier::Way::Door) => (crate::import_frontier::door(number), hidden),
+                Some(crate::import_frontier::Way::Stair(order)) => (crate::import_frontier::stair(number, order), true),
+                None => { route += 1; (format!("floor-{number}-route-{}", route - 1), hidden) }
+            };
+            let _ = writeln!(out, "edge {name:?} {{\n    from {:?}\n    to {:?}\n    minutes {minutes}\n    hidden #{hidden}\n    encounter-rate 0\n}}\n", self.names.of(&[Kind::Zone], pair.0), self.names.of(&[Kind::Zone], pair.1));
         }
         // The stair up from the floor below: its boss's room opens onto this floor's first town.
         if let (Some(below), Some(town)) = (below, floor.card.and_then(|card| card.towns.first())) {
