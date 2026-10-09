@@ -18,10 +18,12 @@ Design stance ([D8](DECISIONS.md), [D54](DECISIONS.md)):
 
 ## 1. Layout
 
-One tree feeds three packs: the world pack (what exists and how people live), the
-battle pack (how anything fights) and the narration pack (the words fights are told
-in). The tree is organised by what a thing is and where it belongs, not by which
-compiler reads it.
+One tree feeds six packs: the world pack (what exists and how people live), the
+battle pack (how anything fights), the narration pack (the words fights are told in),
+the story pack (the patterns observers recognise, [STORY.md](STORY.md)), the codex
+pack (what is said of things, and their icons) and the telling pack (the words the
+world is told in). The tree is organised by what a thing is and where it belongs, not
+by which compiler reads it.
 
 ```
 content/
@@ -31,28 +33,38 @@ content/
   text.ids.lock            the same for the narration pack
   rules/
     world/                 tuning, verbs, goals, methods, careers, considerations, traits,
-                           facts, social, skills, chronicle, biographies, storylets, population,
-                           conditions, habits, scales
-    battle/                rules, statuses, bodies, body plans, doctrines, actions, cues, armor,
-                           consumables, people, stock creatures, the bridge
+                           facts, social, skills, chronicle kinds, storylets, population,
+                           conditions, habits, scales, crafting, guilds, nerve ...
+    battle/                rules, statuses, bodies, body plans, doctrines, actions, cues,
+                           armor, people, stock creatures, the bridge
     text/                  settings, strikes, consequences, endings, states, storylets,
                            and the terms and verbs that belong to no one thing
+    story/                 observer patterns (pack "story")
+    telling/               sentences, templates and biographies (pack "telling")
+    codex/                 words for things that belong to no floor (pack "codex")
     statuses.kdl           statuses shared by the packs
   arsenal/
     sword.kdl ...          one file per weapon type: its techniques and tells, the plain
                            weapon of the kind, and the words for it
     natural/               weapons creatures are born with
+  apothecary/  larder/     remedies, tools and food that belong to no floor, with their codex
+  cast/                    the authored people, one file each
+  whimsy/                  conditions and chronicle kinds of the whimsy layer
+  icons/                   palette.kdl and shapes/*.svg (ICONS.md)
   floors/
-    1/
+    1/ ... 10/
       world.kdl            locations, edges, vendors, encounter tables
-      items.kdl            the floor's items, and what each carried piece is in a fight
-      quests.kdl
+      labyrinth.kdl        the labyrinth's levels and the ground of each place (not floor 1)
+      field-boss.kdl       the boss that bars the labyrinth (not floor 1)
       boss.kdl             the floor's boss: world, fight, bridge entry and telling
-      bestiary/
-        wolves.kdl ...     one file per creature family
-    4/ ... 10/             in the tree, not built (pack.kdl lists the built floors)
+      bestiary/            one file per creature or creature family
+      items.kdl  quests.kdl  town.kdl  dwellings.kdl  lodgings.kdl  workshop.kdl
+      larder.kdl  waters.kdl  library.kdl  making.kdl  shelf.kdl  dungeon.kdl
+      moments.kdl  whimsy-larder.kdl
+      codex.kdl  whimsy-codex.kdl   what is said of the floor's things (pack "codex")
   cards/
-    pack-01/ pack-02/      content-card packs as received (JSON); not compiled
+    pack-01/ ... pack-05/  content-card packs as received (JSON); not compiled
+    whimsy/                the whimsy larder's cards and their Python checker
 experiments/
   cautious-frontier.kdl    overlays for A/B runs, and the helpers that judge a batch
 ```
@@ -64,8 +76,8 @@ A file says so in one of two ways.
 A file that is all one pack's starts with `pack "world"`, `pack "battle"` or
 `pack "text"`. Everything under `rules/` is written this way.
 
-Two packs are only ever written this way, in files of their own: `pack "story"` and
-`pack "codex"`. A file's hash enters every pack it gives a declaration to, so a
+Three packs are only ever written this way, in files of their own: `pack "story"`,
+`pack "codex"` and `pack "telling"`. A file's hash enters every pack it gives a declaration to, so a
 description beside a world declaration would change the world fingerprint each time
 it was reworded.
 
@@ -107,8 +119,8 @@ knows of a creature, how it fights and what it is called are read together:
 // content/floors/1/bestiary/wolves.kdl
 world {
     monster "Dire Wolf" {
-        level 3
-        drop "Wolf Fang" chance=700 quantity=1
+        level 1
+        drop "Wolf Fang" chance=700 quantity=5
         // ...
     }
 }
@@ -138,7 +150,7 @@ floor 10. `pack.kdl` names the packs and lists the floors that are built:
 
 ```kdl
 name "aincrad"
-floors 1 2 3
+floors 1 2 3 4 5 6 7 8 9 10
 ```
 
 Floors not listed may sit in the tree: nothing under `floors/<n>/` is read unless
@@ -157,13 +169,14 @@ them. `build` compiles the world pack (with `--overlay`, §8), `build-battle` th
 battle pack (each `--with` layers a further directory on top, as the battle tests'
 rules layer does), `build-battle-text` the narration pack against a compiled battle
 pack, `build-scenarios` the scenario files, `check-bridge` the pairing of world and
-battle entries, and `inventory` prints what the packs define as JSON.
-`build-codex` compiles the codex pack, and `codex-gaps` lists every item, place and
-creature it leaves unsaid, every described creature with no sign, and every one
-outside the food web.
-The separate `a2-cards` binary provides `cards-schema`, `pack-prompt`,
-`check-cards` and `import-cards` (below). `make content` and `make battle-content`
-run the builds into
+battle entries, `build-story` the story pack (`story-explain` says why a pattern
+matched or missed), and `build-telling` the telling pack against the world pack of the
+same tree. `build-codex` compiles the codex pack, and `codex-gaps` lists every item,
+place and creature it leaves unsaid, every described creature with no sign, every one
+outside the food web, and, once there are shapes, every item and creature with no icon.
+The separate `a2-cards` binary provides `inventory` (what the packs define, as JSON),
+`cards-schema`, `pack-prompt`, `check-cards` and `import-cards` (below). `make content`
+and `make battle-content` run the builds into
 `target/content/`. `worldlab` and `battlelab` compile from a tree directly, and
 `worldlab` runs the bridge check before it starts a world.
 
@@ -204,9 +217,9 @@ no line.
 
 A large pack written outside the repository arrives as content cards: strict JSON,
 one part per file, every number on a documented scale and every reference by id. A
-field no card kind has is refused, and so is a card kind nobody knows. There are two
-kinds of pack, and they share no kind of card, so the cards in a directory say which
-it is. A directory holds one pack; parts of both kinds together are an error.
+field no card kind has is refused, and so is a card kind nobody knows. The arsenal and
+life packs share no kind of card, so the cards in a directory say which it is; a
+directory holds one pack, and parts of both kinds together are an error.
 
 - An **arsenal pack** says how the floors are fought: floors, zones, weapon types,
   techniques, statuses, body plans, creatures, bosses, items, quests and vendors
@@ -227,9 +240,16 @@ it is. A directory holds one pack; parts of both kinds together are an error.
   block's `favourite-odds` give, chosen at random. Whoever eats the one that is their
   own comfort food gets `favourite-multiple` times the ease, fullness and savour of a
   meal. Every comfort food a background names must have one.
+- A **frontier pack** rewrites floors of an arsenal pack and adds what they lack to be
+  climbed: labyrinth levels, the ground of each place, creature kinds, remedies, field
+  tools and dwellings beside rewritten creatures, bosses and gear
+  (`crates/cards/src/frontier.rs`). Half its kinds of card are the arsenal's own, so
+  its parts are told by their names (`floor-02-bestiary`, `-country`, `-places`), and
+  it is read beside the arsenal pack it rewrites as one pack in two directories.
 
-`a2-cards pack-prompt` prints the request for an arsenal pack (use `--template
-docs/content/pack-prompt.template.md --examples tests/cards/sample`), `a2-cards check-cards`
+`a2-cards pack-prompt` prints the request for an arsenal pack (`--world content
+--battle content --template docs/content/pack-prompt.template.md --examples
+tests/cards/sample`), `a2-cards check-cards`
 lists everything wrong with a pack of either kind one line each, as
 `part / kind id: what`, and `a2-cards import-cards` writes a pack into the tree as source.
 Both take every directory a pack lies in and read them as one pack. A life pack is
@@ -240,10 +260,9 @@ tree is touched: as the tree builds, and with every floor the tree holds.
 The request for an arsenal pack is printed, not kept: it is built from the template
 and from what the tree defines at that moment (`inventory`), so it is never stale.
 `--examples` is a directory of example parts the prompt shows; they must pass the
-check themselves (`tests/cards/sample` does). The requests for the life packs and for
-the frontier pack are no longer kept: packs 02 to 04 answered them, and their text is
-in the history of `docs/content/`. The requests that are out are listed in
-[FRONTIER.md](FRONTIER.md) §11.
+check themselves (`tests/cards/sample` does). The requests for the life and frontier
+packs are not kept: packs 02 to 05 answered them, and each pack's README says what it
+was asked for and what was corrected.
 
 A life pack is checked (`crates/cards/src/life_check.rs`) for: ids well formed, unique
 within their kind and not those of things that exist; every reference resolving in
@@ -272,9 +291,14 @@ that comes with its `floor` card into `floors/<n>/`. It never touches a floor th
 already has by hand. Imported floors are not built until `pack.kdl` lists them, which
 should follow tuning with `battlelab sweep`, not precede it.
 
-Of a life pack it writes the three kinds the game has: scales into
-`rules/world/scales.kdl`, conditions into `rules/world/conditions.kdl` and habits into
-`rules/world/habits.kdl`, in the cards' order. Three rules apply, each said in a note:
+Of a life pack it writes every kind the world pack has a table for. The rules of how
+people live (scales, conditions, habits, traits, backgrounds and pastimes) each become
+one file of `rules/world/`, in the cards' order (`import_life.rs`); the things people
+gather, make, eat and live in become the shared files of `larder/` and `rules/world/`
+and each floor's `larder.kdl`, `waters.kdl`, `workshop.kdl`, `library.kdl`,
+`dwellings.kdl` and `town.kdl` (`import_goods.rs`). The cast is checked and left to the
+files kept by hand. An import writes the whole of its kind of pack, so what the pack
+leaves out is removed from the tree. Three rules apply, each said in a note:
 
 - the `stress` scale's rungs are written on 0 to 1000 and stress is carried on 0 to
   100, so each rung is written at `(at + 50) / 10`;
@@ -285,8 +309,7 @@ Of a life pack it writes the three kinds the game has: scales into
   has the thing writes the modifier.
 
 Nothing else is rescaled or capped. A modifier that grows with a grade is written as
-it is: the game bounds what one source may add to a fight attribute. Every other kind
-of life card is checked and left where it is, with one note per kind.
+it is: the game bounds what one source may add to a fight attribute.
 
 Every file an import writes carries the line `// Imported from content cards.` in its
 first lines; importing again replaces a file only while that line stands, so removing
@@ -307,20 +330,19 @@ Packs as received are kept under `content/cards/`:
 - `pack-02`: a life pack: its shared rules, larder and cast and its first floor
   (469 cards). Imported, but for the cast, whose files are kept by hand.
 - `pack-03`: a second answer to the request pack 02 answered, whole (1,695 cards).
-  Its floors 2 to 10 are imported, corrected (`corrected/`, 1,243 cards); floors 2
-  and 3 are built and floors 4 to 10 remain unbuilt. Its shared parts and its floor 1 are another version of pack 02's
-  and are kept as received, not imported. `pack-02` and `pack-03/corrected` are one
-  life pack in two directories, checked and imported together: it checks clean, with
-  thirty-three allowances.
-
-
+  Its floors 2 to 10 are imported, corrected (`corrected/`, 1,243 cards). Its shared
+  parts and its floor 1 are another version of pack 02's and are kept as received,
+  not imported. `pack-02` and `pack-03/corrected` are one life pack in two
+  directories, checked and imported together: it checks clean, with thirty-three
+  allowances.
 - `pack-04`: the frontier rewrite of floors 1 to 3 (238 cards). Floors 2 and 3
   are imported whole; floor 1 takes its additional lodgings, with its deeper
   labyrinth and field boss kept for an explicit `--deepen 1` import.
 - `pack-05`: the frontier rewrite of floors 4 to 10 (716 cards, 21 parts).
   Originals are in `parts/`, accepted corrections in `corrected/`; its README
-  records the corrections and matching changes to pack 03. These floors are
-  imported and compile together, but remain unbuilt until calibration.
+  records the corrections and matching changes to pack 03.
+- `whimsy/`: the whimsy larder's cards for floors 1 to 3 (`w1.json`), checked by
+  `python3 content/cards/whimsy/check.py` against the KDL written from them.
 
 The arsenal and both frontier rewrites are one import. Omitting a rewrite would
 restore those floors to the arsenal's original draft:
@@ -345,9 +367,19 @@ places, items and creatures. What the files do not say:
 - A **location** has `kind`, `safe`, `level-min`/`level-max`, `inn-price`,
   `encounters-per-hour`, `spawn-pool`, `respawn-per-hour` and `encounter-table`;
   `hidden #true` with `difficulty` makes it a Searching check; `tavern-session`
-  takes minutes of the day. An **edge** names `from`, `to`, `minutes`, `hidden` and
-  `encounter-rate`. A **monster** has no XP field: XP comes from danger
-  ([floor1.md §5](floor1.md#5-combat)).
+  takes minutes of the day; `monument` marks the Monument of Life. An **edge** names
+  `from`, `to`, `minutes`, `hidden` and `encounter-rate`, and may carry a `difficulty`
+  and `barred-by` a boss until it falls. A **monster** has no XP field: XP comes from
+  danger ([floor1.md §5](floor1.md#5-combat)).
+- A **labyrinth** (`labyrinth.kdl`) names its `entrance` edge and lists its `level`s
+  in climbing order, each a location with the `stair` up from it and that stair's
+  `difficulty`, which may not fall as the levels climb. `barred-by` on the first level
+  shuts the entrance until the named field boss has fallen. A floor's **hub** is its
+  first safe location in source order. The edge `floor-<n>-stair` from the boss room
+  below to floor *n*'s hub stays shut until the lower floor's boss falls. When
+  `gate-fee` is above zero, Cardinal adds a visible, 0-minute gate between every pair
+  of hubs, open once both floors are, and refuses an authored route between two hubs
+  (`crates/cardinal/src/lib.rs`, `labyrinth.rs`).
 - Every **item** states one `rarity` (`poor`, `common`, `uncommon`, `rare`, `epic`,
   `legendary`), used by presentation only; combat and economy use the authored stats
   and prices. A **quest** may `teach` facts when it is taken.
@@ -384,7 +416,7 @@ method "commission-known-smith" {
 ```kdl
 condition "well-fed" {
     title "Well fed"
-    slot "meal"                 // optional: meal, drink, stimulant, mood or sleep
+    slot "meal"                 // optional: meal, drink, stimulant, mood, sleep, bleeding or infection
     describe "A proper meal has settled hunger ..."
     lasts-minutes 600           // 1 to 10080
     graded #true                // optional: held at a grade from 1 to 5
@@ -408,7 +440,7 @@ scale "skill-proficiency" {
     quantity "skill proficiency"
     describe "..."
     below "Untrained"           // the word for anything under the first rung
-    better "higher"             // which end is to a person's good: higher, lower or neither
+    better "neither"            // which end is to a person's good: higher, lower or neither
     rung 1 "Novice" rank="I"    // from this value up to the next rung's; rank optional
     rung 200 "Journeyman" rank="II"
 }
@@ -417,16 +449,19 @@ scale "skill-proficiency" {
   A person holds one condition per `slot` (a new one replaces the old) and up to
   three that have no slot. A `modifier` changes one **person stat**, a closed set
   defined in Rust (`a2_content::stats::Stat`), spelled as one string: `fatigue-rate`,
-  `rest-rate`, `mending-rate`, `hp-recovery`, `stress-gain`, `stress-gain:<cause>`,
-  `stress-fade`, `shaken-at`, `leisure-need`, `warmth-gain`, `persuasion`,
-  `comfort-need`, `speed:<skill>`, `habit-gain:<habit>`, and the fight attributes
-  `might`, `agility`, `endurance`, `perception` and `will`. The stress causes are
-  `friend-died`, `saw-death`, `near-death`, `betrayed`, `debt`, `slept-rough`, `unfed`,
-  `craving`, `homesick` and `fear`. `kind` is `flat` (points) or `scale` (permille of
+  `rest-rate`, `mending-rate`, `hp-recovery`, `stress-gain`, `stress-fade`,
+  `shaken-at`, `steadiness`, `leisure-need`, `warmth-gain`, `trust-gain`,
+  `proposal-value`, `duty-weight`, `plain-food`, `persuasion`, `comfort-need`,
+  `xp-gain`, `carry`, `belief-capacity`, `haggle`, `alcohol-tolerance`, `notice`;
+  the families `stress-gain:<cause>`, `speed:<skill>`, `proficiency-gain:<skill>`,
+  `reach:<skill>`, `yield:<skill>`, `habit-gain:<habit>`, `family-gain:<weapon type>`
+  and `enjoys:<pastime or food group>`; and the fight attributes `might`, `agility`,
+  `endurance`, `perception` and `will`. A stress cause is a `stress-cause` the pack
+  declares (`rules/world/nerve.kdl`). `kind` is `flat` (points) or `scale` (permille of
   the stat); `per-level=#true` takes the amount once per grade of the condition. A
-  stat's value is `floor((base + flats) × max(0, 1000 + scales) / 1000)`; one
-  condition moves a fight attribute by two points at most. Thirteen scales are named
-  by the runtime (§10) and must be present.
+  stat's value is `floor((base + flats) × max(0, 1000 + scales) / 1000)`; one source
+  moves a fight attribute by at most the calibration's `fight_attribute_step` (2)
+  points. Sixteen scales are named by the runtime (§10) and must be present.
 - An authored `cast` member may carry `combat-multiplier 5` (a positive integer;
   omitted means 1). This multiplies world maximum HP at birth and level gain,
   and the five battle attributes after ordinary personal modifiers: might, agility,
@@ -471,7 +506,7 @@ status "hungry" tags="carried" mirrors-condition="hungry" { ... }
 ```
 
 `a2-cardinal check-bridge content content` fails unless every world
-monster, weapon, armor and healing consumable has exactly one counterpart, every
+monster, weapon, armor, remedy and field tool has exactly one counterpart, every
 `mirrors` names something the world pack defines, no condition is mirrored twice,
 every condition with an `in-a-fight` line either modifies a fight attribute or
 `shaken-at` or has its one mirroring status, every fight attribute a condition
@@ -481,12 +516,16 @@ durability carry over, and which fights are worth keeping). `worldlab` runs
 the same check before starting a world. The words for verbs per weapon, monster and
 boss pattern in the battle log are the narration pack's, not a world table.
 
-## 3. The verb set (MVP)
+<a id="3-the-verb-set-mvp"></a>
+
+## 3. Verbs
 
 Each verb is declared once and drives: the heuristic planner (as an operator),
 the human text client (as a command, including its
 description), validation in `apply`, the resolver, and chronicle templates. The
-declarations are in `content/rules/world/verbs.kdl`:
+core declarations are in `content/rules/world/verbs.kdl`; the verbs of a subsystem sit
+beside its rules (`bands.kdl`, `guilds.kdl`, `crime.kdl`, `medicine.kdl`,
+`verbs-materials.kdl`, `verbs-relationships.kdl` and others):
 
 ```kdl
 verb "hunt" {
@@ -494,7 +533,7 @@ verb "hunt" {
     resolver "hunt"
     describe "Fight substantial encounters for XP, col and materials. Death here is permanent."
     min-minutes 60
-    max-minutes 240              // chosen by the actor within range
+    max-minutes 60               // chosen by the actor within range
     fatigue-per-hour 200
     learns "zone-danger" "zone-material" "location-exists"
     chronicle "hunt" "party-hunt" "death" "saved" "retreated" "loot-after-death"
@@ -502,19 +541,20 @@ verb "hunt" {
 ```
 
 `kind "action"` is a time-consuming verb (exactly one per turn); `kind "act"` is
-instant (any number per turn, with `min-minutes`, `max-minutes` and
-`fatigue-per-hour` all 0).
+instant (any number per turn; its minutes are normally 0).
 
 ### Actions (time-consuming; exactly one per turn)
 
 | Verb | Duration | Where | Resolver does |
 |---|---|---|---|
-| `travel(to)` | edge minutes | along a known route | moves; an edge with an encounter rate rolls encounters from the destination's table |
-| `rest(hours)` | 1–6 h | safe town | fatigue/HP recovery; inn fee once per stay (a rest started within 12 h of a paid one is free) |
-| `hunt(hours)` | 1–4 h | field, labyrinth | encounters, loot, XP, deaths, observations |
-| `explore` | 2 h | field, labyrinth | encounters + discovery rolls |
+| `travel(to)` | edge minutes | along a known route | moves; an edge with an encounter rate rolls encounters from the destination's table; a gate charges its fare |
+| `rest(hours)` | 1–6 h | safe place | fatigue/HP recovery; a bed away from home is paid once for the night ([floor1.md §3](floor1.md#3-daily-rhythm-fatigue-and-rest)) |
+| `hunt` | 1 h | field, labyrinth | encounters, loot, XP, deaths, observations |
+| `explore` | 2 h in a field, 1 h in a labyrinth | field, labyrinth | encounters + discovery rolls |
+| `forage(hours)` | 1–6 h | field | what grows there; fewer encounters than a hunt |
+| `fish(hours)` | 1–6 h | a water of the place | catch |
 | `hang-out(session)` | ≤ 4 h, to session end | tavern | gossip session (bulk) |
-| `upgrade(item, plus)` | 60 min | safe town, Smithing | success roll, proficiency, provenance; may be bound to a commission |
+| `make(recipe)` | the recipe's minutes | a station for its craft | a thing, parts, a meal, a batch, one more plus on a weapon, a limb for someone who lost one; taking a made thing apart to learn it |
 | `repair(item)` | 20 min | safe town, Smithing | durability restore (own or a customer's item in custody) |
 | `write-guide(facts)` | 60 min | safe town | creates a guide item from own beliefs |
 | `copy-guide(item)` | 30 min | safe town | duplicates a guide |
@@ -522,30 +562,36 @@ instant (any number per turn, with `min-minutes`, `max-minutes` and
 | `wait(until)` | ≤ 6 h; woken early by a counterparty's arrival, a message, or a window opening | anywhere | nothing |
 | `treat(patient)` | 45 min | safe place | sets and dresses wounds |
 | `rest-to-heal(hours)` | 4–6 h | inn | rest, with wounds mending faster |
-| `craft-prosthetic(patient, part)` | 2 h | safe place, Smithing | makes and fits a lost part |
+| `relax(hours)` | 1–6 h | where the pastime is | a pastime, to ease |
+| `picnic` | 1 h | a view at its hour | shared food with a friend |
+| `confide`, `keep-wake` | ≤ 1 h | with the friend | ease another's nerve |
+| `relationship`, `care-for-spouse` | ≤ 6 h | agreed place | an agreed date, wedding or reconciliation; staying with a spouse |
 
 ### Acts (instant; any number per turn)
 
 | Act | Effect |
 |---|---|
-| `buy(vendor, item, qty)` / `sell(vendor, item, qty)` | system vendor trade (co-located) |
+| `buy(vendor, item, qty)` / `sell(vendor, item, qty)` | system vendor trade (co-located); `buy-stock` / `sell-stock` for bulk |
 | `take-quest(quest)` / `turn-in(quest)` | system quest giver (co-located) |
-| `equip(item)` / `use(kind)` / `read(guide)` | equip/read use unique item IDs; use consumes one owned stackable consumable by item-kind ID |
+| `equip(item)` / `use(kind)` / `read(guide)` / `consume` | equip/read use unique item IDs; use consumes one owned stackable consumable by item-kind ID |
 | `set-skill-slot(slot, skill)` | resets the replaced skill's proficiency |
 | `set-policy(policy)` | reflex thresholds, tavern behavior and whether fights are by hand ([protocol.md §8](protocol.md#8-reflexes-and-policy)) |
-| `npc-service(vendor, upgrade \| repair, item)` | the system NPC smith in Tolbana: fixed fee, 60% of base upgrade success; expensive repair |
+| `npc-service(vendor, upgrade \| repair, item)` | the shop smith: fixed fee, 60% of base tempering success, no rare work; repair |
 | `tell(to, facts)` | send beliefs (friends anywhere, others co-located); may be false |
-| `propose(to, proposal)` | exchange · commission · pay · meet · escort · party-invite · friend · raid-sign-up |
+| `propose(to, proposal)` | exchange · commission · pay · meet · escort · party-invite · friend · raid-sign-up and the other proposal kinds |
 | `announce-raid(boss, at, window)` | establishes an organizer's meeting and sign-up commitment; the announcement spreads as ordinary beliefs |
 | `reply(proposal, accept / refuse)` | creates or declines a commitment |
 | `withdraw(commitment)` | early exit from an obligation |
 | `leave-party` | |
 | `battle-move(option, aim)` | the choice a fight waiting on a person asks for; stands where the action stands in a turn ([BATTLE.md §9](BATTLE.md#a-fight-played-by-hand)) |
+| home and store | `rent`, `move-out`, `furnish`, `stow`, `take`, `collect`, `name-heir`, `belt`, `light` |
+| bands and guilds | `found-band`, `leave-group`, `group-policy`, `give-purse`, `pay-from-purse`, `group-stow`, `group-take`, and the guild acts of `guilds.kdl` ([GUILDS.md](GUILDS.md)) |
+| crime, relationships, whimsy | the acts of `crime.kdl`, `violence.kdl`, `verbs-relationships.kdl`, `whimsy.kdl`, `rituals.kdl` and `content/whimsy/` |
 
-Fourteen actions and seventeen acts, one resolver each (the registry lists the same
-31). `attend` (used in methods) is a step macro over `travel` + `wait`, not a verb
-([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
-comes from this table ([protocol.md](protocol.md)).
+There are 21 actions and 80 acts, one resolver each (the registry's `RESOLVERS` lists
+the same 101). `attend` (used in methods) is a step macro over `travel` + `wait`, not
+a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
+comes from the verb declarations ([protocol.md](protocol.md)).
 
 ## 4. The Rust function registry
 
@@ -616,9 +662,10 @@ Cardinal generates the Cartesian set in family-major, given-minor authored
 order, stores it in the ordinary name table, and rejects empty or duplicate
 components, duplicate complete names and name ID capacity overflow. The set
 must contain at least as many names as spawned players. Full-name declarations
-are rejected by normal compilation. Floor 1 authors 40 given names and 25
-family names, producing 1,000 candidates without special canonical identities.
-At spawn, the keyed `Names` random stream shuffles the candidates and
+are rejected by normal compilation. `rules/world/population.kdl` authors 40 given
+names and 25 family names, producing 1,000 candidates. The authored cast takes the
+population's first places (`cast #true`; the extended cast only from
+`cast-extended-from` people). At spawn, the keyed `Names` random stream shuffles the candidates and
 selects without replacement; equal seeds reproduce names, and different seeds
 can select different combinations. Naming uses no simulation RNG stream used
 for other behavior and adds no per-agent state.
@@ -647,8 +694,7 @@ for other behavior and adds no per-agent state.
 - Dangerous locations have encounters and a finite spawn pool; encounter tables
   have positive weights and 1 to 4 monsters per group; level bands are valid.
 - Weapons have positive attack, durability and max-plus; armor has positive
-  defense; consumables positive healing; upgrades have distinct positive targets
-  and materials; a boss has phases with descending thresholds and a reachable room.
+  defense; a boss has phases with descending thresholds and a reachable room.
 - Population distributions have valid ranges and every trait has one; generated
   distinct names ≥ population size.
 - A dwelling has at most 64 beds: the native `household-formed` receipt holds one
@@ -682,12 +728,11 @@ for other behavior and adds no per-agent state.
 
 ## 7. The compiled pack
 
-`Content` (`crates/content/src/lib.rs`) holds one direct-indexed table per category:
-tuning and population, locations, edges, monsters, encounter tables, patterns,
-bosses, items, upgrades, vendors, quests, skills, facts, traits, drift rules, curves,
-considerations, careers, goals, methods, verbs, relationship rules, memory kinds,
-commitment kinds, chronicle kinds, storylets, conditions, habits, scales,
-names and the registry names used. A table's index is its ID. None of the words a
+`Content` (`crates/content/src/lib.rs`) holds one direct-indexed table per category
+(locations, edges, monsters, bosses, items, vendors, quests, recipes, dwellings, cast,
+skills, facts, traits, goals, methods, verbs, conditions, scales and the rest), the
+tuning and population, the names and the registry names used. A table's index is its
+ID. None of the words a
 reader sees are in it: sentences and templates are the telling pack's
 (`crates/content/src/telling.rs`, compiled by `a2-cardinal build-telling DIR -o OUT`
 against the world pack of the same tree), which carries the world pack's fingerprint
@@ -697,10 +742,9 @@ and is outside it. Rewording leaves the world's fingerprint as it was.
   little-endian `u32`; **fingerprint = blake3(pack bytes)**. Any other format is
   rejected before decoding and the pack must be rebuilt from KDL.
 - The battle pack (`A2BP`, `BATTLE_PACK_FORMAT`), the narration pack (`A2BN`,
-  `NARRATION_FORMAT`) and the scenario pack (`SCENARIO_FORMAT`) are framed the same
-  way. The current values are `PACK_FORMAT` 53, `BATTLE_PACK_FORMAT` 14,
-  `NARRATION_FORMAT` 12 and `SCENARIO_FORMAT` 5; [STRUCTURE.md](STRUCTURE.md#4-the-contracts)
-  owns the table of formats and versions.
+  `NARRATION_FORMAT`) and the scenario pack (`A2BS`, `SCENARIO_FORMAT`) are framed the
+  same way. The current values are the constants in each crate;
+  [STRUCTURE.md](STRUCTURE.md#4-the-contracts) owns the table of formats and versions.
 - Native tools compile in-process from KDL, or load a compiled pack file.
 - The fingerprint is recorded in every run's `meta.json` and checked on load. Old
   run artifacts need their original pack.

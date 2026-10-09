@@ -159,39 +159,35 @@ shelf.
 ### The tower
 
 The Black Crown Tree is the largest tree on the floor, and it is living. Its
-crown is black; part of its trunk is charred hollow. It is climbed in six
+crown is black; part of its trunk is charred hollow. It is climbed in three
 levels.
 
 **Black Crown Tree.** A hollow chamber round a living root whose bark has
 been worn smooth by palms. Rain falls through a hole far above. The root
-forks round a hidden stair, and its right fork is slick with resin.
+forks round a hidden stair, and its right fork is slick with resin. Off it a
+hanging bridge runs between two branches across a dark drop. Its middle plank
+has been replaced with pale wood that bends more than the others, and covers a
+rope loop.
 
-**Black Crown Tree Level 2.** A hanging bridge between two branches across a
-dark drop. Its middle plank has been replaced with pale wood that bends more
-than the others, and covers a rope loop.
-
-**Black Crown Tree Level 3.** A flooded bowl at the meeting of three roots.
+**Black Crown Tree Level 2.** A flooded bowl at the meeting of three roots.
 A dead leaf turns slowly in an eddy, and the eddy stops above a dry
-knot-hole where a party can stand.
+knot-hole where a party can stand. Off it a shelf runs round a central hollow,
+with nests built into the upper curve. The wood gives a low hollow knock. A
+section of bark below the lowest nest lifts away on a stair cut between living
+and dead wood.
 
-**Black Crown Tree Level 4.** A shelf running round a central hollow, with
-nests built into the upper curve. The wood gives a low hollow knock. A
-section of bark below the lowest nest lifts away on a stair cut between
-living and dead wood.
-
-**Black Crown Tree Level 5.** A climb through a charred cavity, where old
-resin has hardened into clear steps. Small wings click behind the bark. The
-air is cold here, as it is nowhere else on the floor.
-
-**Black Crown Tree Level 6.** Five limbs meet round a live column with sap
-moving under its skin. The boughs tremble though no wind reaches them.
+**Black Crown Tree Level 3.** Five limbs meet round a live column with sap
+moving under its skin. The boughs tremble though no wind reaches them. Off it
+a climb goes through a charred cavity, where old resin has hardened into clear
+steps. Small wings click behind the bark. The air is cold here, as it is
+nowhere else on the floor.
 
 **Crown Heart.** A wide chamber where the five main limbs join about the
 living column.
 
 **What the tower gives away.** Cold. The rain that falls down the tower's
-hollow has not had the length of a trunk to warm in, and the top two levels
-are cold enough for breath to show. A grey spider there strings a low web
+hollow has not had the length of a trunk to warm in, and the top level
+is cold enough for breath to show. A grey spider there strings a low web
 between dead nest posts, not between living branches, and reels its strand
 tight as if it were short of silk; and a black centipede with a crest of
 white hairs lives in the knot holes. The true thing a scout learns is that
@@ -285,7 +281,7 @@ fear of the height and no sense of when it is beaten, and bridge keepers
 say the only safe place to meet one is on a bough too thick to move.
 
 **Red-Faced Ape.** A broader, quieter ape with a rust-coloured face and
-grey hands, found only on the lower levels of the tower. It lives on the
+grey hands, found only on the first level of the tower. It lives on the
 sweet inner bark of the black crown tree, on mushrooms and on grubs, and
 the sign of it is bark peeled from the trunk in long ladders, with the
 strips left lying. It will not close with anything it has not first

@@ -158,31 +158,27 @@ dawn without finding where the pool ended.
 ### The tower
 
 The Black Keep is the castle's own inner tower, and the people of this
-floor's tower are at home in it. It is climbed in six levels.
+floor's tower are at home in it. It is climbed in three levels.
 
 **Black Keep.** A square guard court paved in black stone, with a line of
 iron pegs along one wall and wind in the holes where pegs are missing. The
-second peg is loose and lifts a slab.
+second peg is loose and lifts a slab. Off it a stair turns round a narrow shaft
+with an opening at each landing. Cold air rises carrying the smell of wet wool.
+One opening is a dead drop; the way on has three old claw marks on its sill.
 
-**Black Keep Level 2.** A stair turning round a narrow shaft with an
-opening at each landing. Cold air rises carrying the smell of wet wool. One
-opening is a dead drop; the way on has three old claw marks on its sill.
-
-**Black Keep Level 3.** A narrow bailey between black walls, with a broken
+**Black Keep Level 2.** A narrow bailey between black walls, with a broken
 shield rack at the far end that rocks when the crosswind passes. Its shadow
-falls on a door seam at the middle of the day, and at no other time.
+falls on a door seam at the middle of the day, and at no other time. Off it
+two short towers are joined by a covered bridge whose floor slopes toward the
+keep. Sleet taps the tiles. A short iron chain under the rail marks the side
+passage.
 
-**Black Keep Level 4.** Two short towers joined by a covered bridge whose
-floor slopes toward the keep. Sleet taps the tiles. A short iron chain
-under the rail marks the side passage.
-
-**Black Keep Level 5.** A cold store: racks of wool, rows of empty oil
-jars, one sealed inner door with frost in a line under its hinge. The jars
-smell of an oil that is pressed from no seed on this floor.
-
-**Black Keep Level 6.** A roofed court where chains hang from the beams
+**Black Keep Level 3.** A roofed court where chains hang from the beams
 above a black dais, and every chain turns toward the same draught. The
-chain nearest the north wall points at a false door.
+chain nearest the north wall points at a false door. Off it is a cold store:
+racks of wool, rows of empty oil jars, one sealed inner door with frost in a
+line under its hinge. The jars smell of an oil that is pressed from no seed on
+this floor.
 
 **Iron Audience.** A roofed court with a central dais and chains hanging
 from high beams.
@@ -401,7 +397,7 @@ up.
 
 **Keep Door Bearer.** A porter in iron shoulder plates whose charge is
 the bar of a door, a squared beam painted blue at one end. It is found on
-the top levels of the keep and nowhere else. It sets the bar across the
+the top level of the keep and nowhere else. It sets the bar across the
 stair and drives it, end on, into whoever has hurt the guard nearest it;
 and when the fight goes against the household it turns its plated back to
 the enemy and holds the door shut with its body. It has been given one
@@ -1023,9 +1019,7 @@ had first seen the lights.
   in a cold country.
 - **Canon.** Taken: that the dark elves' queen keeps her castle on this
   floor. The source gives little more, and the rest is ours.
-- **Against the castle document.** The stratum sketch had Karn burn peat
-  and dung; the content tree gives it coal stairs and coal stoves, and the book
-  follows it. The floor boss breathes fire, which the castle's
+- **Against the castle document.** The floor boss breathes fire, which the castle's
   lineage table keeps for the dragons far above; it is written as a
   thing of great age and not of kind. The ram is placed with the
   castle's cattle and goats.

@@ -149,34 +149,28 @@ between living roots, and it rises through stone that the tree has grown into.
 every joint and the chalk marks of both elf patrols show through the damp. Glass
 chimes hang in the fog where the first passage forks, and a living root has been
 trained into a loop across the path. The stair hides behind a root shutter that
-shows only when the fog thins after midday.
-
-**Fogbound Ascent.** A ramp of split logs climbing through open shutter bays
-where the mist pours in and out with the wind. One tread is fog over nothing. A
-landing halfway up stays clear and is the only place on the rise where a lamp
-carries more than ten paces.
+shows only when the fog thins after midday. Off it a ramp of split logs climbs
+through open shutter bays where the mist pours in and out with the wind. One
+tread is fog over nothing. A landing halfway up stays clear and is the only place
+on the rise where a lamp carries more than ten paces.
 
 **Root Hall.** Great roots pass straight through the stonework and carry the
 roof, with platforms built round them like shelves. The two patrols cross in
 this hall and neither will fight near the cut marks on the main root. A hollow
 under that root is dry and has room for six to lie down. The way on is a bore no
-wider than a man's shoulders.
-
-**Frontier Chapel.** A plain stone chapel the elves use by turns, with benches
-pushed into a barricade along one wall and tallow stubs under a smoke hole. A
-hair-fine wire runs from the door to the one cracked bell. Something nests in
-the roof beams and comes down only when steel is drawn. The vestry behind a
-swollen panel still holds what its keeper was offered.
-
-**Webbed Belfry.** Hung with old grey web from beam to beam, too thick to see
-through. The bell rope is not rope any more, and dry egg sacs are packed under
-floorboards that give. The sound boards face the queen's cave, so a still party
-hears the brood before it comes.
+wider than a man's shoulders. Off it is a plain stone chapel the elves use by
+turns, with benches pushed into a barricade along one wall and tallow stubs under
+a smoke hole. A hair-fine wire runs from the door to the one cracked bell.
+Something nests in the roof beams and comes down only when steel is drawn. The
+vestry behind a swollen panel still holds what its keeper was offered.
 
 **Sanctum Stair.** A straight stone stair out of the fog into cold air.
 Sentinel shields line the parapet, and a watch post grown over with bark beside
 the stair is manned. The sanctum door sticks in wet weather and opens without a
-sound if it is lifted by its iron edge.
+sound if it is lifted by its iron edge. Off it is a belfry hung with old grey web
+from beam to beam, too thick to see through. The bell rope is not rope any more,
+and dry egg sacs are packed under floorboards that give. The sound boards face
+the queen's cave, so a still party hears the brood before it comes.
 
 **Treant Sanctum.** A roofless round court built about a black-rooted stump.
 
@@ -901,7 +895,7 @@ in a workbox lying on its side under a collapsed cocoon rack.
 
 **The Dry Thread.** A book of hood seams, each drawn from the inside. It
 was in a sewing case slid between a plank wall and the stone behind it,
-on the tower's second level.
+on the tower's first level.
 
 **Grain beneath the Hand.** The dressing of a staff grip with a comb,
 and the winding of a rod tip from a knotless spool. It was in a chest
@@ -1018,7 +1012,7 @@ with thread.
 
 ## The First Company
 
-Nine cuts in the great root of the tower's third level, the Root Hall, one above
+Nine cuts in the great root of the tower's second level, the Root Hall, one above
 another. They are what people make on a door frame to see who is tallest. The
 root has grown since, and the lowest mark is now higher than a tall man can
 reach with a spear.

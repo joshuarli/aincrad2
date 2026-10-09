@@ -1,10 +1,8 @@
 # The castle
 
-> **Approved.** Section 12 lists what is still open.
-
 This is the one document every floor is written from. It says what kind of place
 Aincrad is, the rules that make a hundred floors one castle, what each floor is in a
-line, and the families of living things that climb it. A floor's brief, its ecology,
+line, and the families of living things that climb it. A floor's book, its ecology,
 its cards and its descriptions are each written from the layer above and may not
 contradict it.
 
@@ -25,7 +23,7 @@ Every rule below follows from that.
 
 ## 2. The six laws
 
-A floor that breaks a law has to say why in its brief. A canon anchor is a reason.
+A floor that breaks a law has to say why in its book. A canon anchor is a reason.
 
 1. **Drainage.** Water falls. What a floor loses, the floor below inherits: its
    rivers leave over the rim or go down through the stone, and come out below as
@@ -60,8 +58,7 @@ A floor that breaks a law has to say why in its brief. A canon anchor is a reaso
 
 ## 3. What every floor must answer
 
-A floor's brief is one page and answers these, in this order, before any card is
-written:
+A floor's book answers these before any card or KDL is written:
 
 - **Ground and water.** What the rock is, where the water comes from (law 1) and
   where it goes.
@@ -277,7 +274,7 @@ stratum meets on its crown floor the end of everything they learned there.
 ## 5. Lineages
 
 These are the families already in the tree. Each new floor takes most of its
-creatures from them, changed by its country, and adds a few of its own. A brief
+creatures from them, changed by its country, and adds a few of its own. A book
 names which branch it holds and what the country did to it.
 
 | Lineage | Begins | What stays | What the country changes |
@@ -336,7 +333,7 @@ materials share a character, so that gear says where it was made:
 
 ## 7. The voice
 
-The voice rules of [CONTENT.md](CONTENT.md) §3 hold
+The voice rules of [CONTENT.md §3](CONTENT.md#3-voice) hold
 for every floor: plain fantasy, no magic in people's hands, no machines, concrete
 names, nothing declared. Two are worth repeating because they are what keeps a
 hundred floors from being one floor a hundred times:
@@ -348,7 +345,7 @@ hundred floors from being one floor a hundred times:
   does with it.
 
 Strange is allowed above floor 75; unexplained is not. An island floor's oddity is
-a consequence of its size, its isolation or its weather, and the brief says which.
+a consequence of its size, its isolation or its weather, and the book says which.
 
 A third rule gives the castle its age:
 
@@ -396,7 +393,7 @@ Three rules keep this from becoming a plot:
 
 - **It is uneven, and mostly wrong.** Each floor tells it as that floor heard it.
   Names differ, numbers differ, two floors claim the same grave. Nowhere is the
-  whole of it written down, and the brief for a floor says what that floor has
+  whole of it written down, and the book for a floor says what that floor has
   wrong. A person who has read three floors' books holds three accounts.
 - **It rewards nothing.** No quest chain follows it and nothing drops for knowing
   it. It reaches people through things the world already has: a monument, a book in
@@ -411,12 +408,12 @@ castle remembers of a person is what they did after they stopped.
 The elves were here for it. Where a floor has elves, one of them may speak of the
 company as someone who met them, and thinks of it as recent.
 
-What the Crown holds of them is left to the brief for the last stratum.
+What the Crown holds of them is left to the books of the last stratum.
 
 ## 9. What makes it beautiful
 
 The laws make the castle coherent. These five make it somewhere a person would want
-to stand. Each adds one or two lines to a floor's brief and no rule to the world.
+to stand. Each adds one or two lines to a floor's book and no rule to the world.
 
 **Something falls from above.** Drainage is not only water. Every floor receives one
 thing over its rim from the floor above, and it arrives before anyone has climbed:
@@ -427,20 +424,20 @@ is the first true thing anyone learns about the next floor, and nobody told them
 
 **Every floor has an edge.** The rim is open, and from it there is the sky, the
 cloud below, and the castle's own flank going down. Each floor has one place where
-people go to look out, and the brief says what is seen from it and at what hour it
-is worth the walk. With it the brief gives the floor's light, its one sound that
+people go to look out, and the book says what is seen from it and at what hour it
+is worth the walk. With it the book gives the floor's light, its one sound that
 never stops, and what is underfoot. A floor is remembered by these before it is
 remembered by anything that lived on it.
 
 **Every floor has a night and a day of the year.** What is abroad after dark is not
-what is abroad at noon, and the brief names both. And once a year the country does
+what is abroad at noon, and the book names both. And once a year the country does
 something: the fish run, the heath burns, the bloom comes, the salt is raked, the
 lake freezes hard enough to cross. That day has a custom attached, kept by whoever
 lives there, and it is the one day the floor is unlike itself.
 
 **Some things are left without a name.** The world already lets the first finder
 name what they find. So every floor leaves things unnamed on purpose: a peak, a
-pool, a fish nobody has landed, the floor's one flower. The brief lists them and the
+pool, a fish nobody has landed, the floor's one flower. The book lists them and the
 content gives them no name at all. A hundred floors written to the last noun leave
 the people in them nothing to do but read. The First Company is the castle's old
 memory; this is where its new one goes.
@@ -509,10 +506,12 @@ have nothing in the source and are ours.
 
 ## 12. Open
 
-1. **The level ladder past floor 10** is settled in direction and not yet in the
-   tree: about one level a floor after floor 10, so that the front is near level 90
-   on floor 75 as in the source and a person's level stays within eight bits. No
-   band above floor 10 is written down yet.
-2. **"A day of the year"** (section 9) assumes the world keeps a calendar with
-   seasons, which has not been checked against the simulation.
+1. **The level ladder past floor 10.** Floors 1 to 10 hold creatures of about their
+   own number of levels (floor 10's are 10 and 11). Above floor 10 only the direction
+   is settled: a little over a level a floor, so that the front is near level 90 on
+   floor 75 as in the source and a person's level stays within eight bits. No band
+   above floor 10 is written.
+2. **"A day of the year"** (section 9). The world keeps one 365-day year with five
+   feast days shared by every floor (`calendar.kdl`) and no seasons. A floor's own day
+   of the year lives in its book and its moments, and nothing in the world marks it.
 3. **Themes marked †** are from memory of the source and unchecked.

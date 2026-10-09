@@ -142,35 +142,31 @@ den. Still, cold and dark, and a dropped pebble makes a note in it.
 ### The tower
 
 The Lapis Labyrinth is the inside of the largest mesa, cut by the bull-men into
-ramps wide enough for cattle. It is climbed in six levels.
+ramps wide enough for cattle. It is climbed in three levels.
 
 **Lapis Labyrinth.** A wide ramp of blue-veined stone rising straight from the
 cave mouth, broad enough for a yoke of oxen. Wind pours down it all day carrying
 dust and the far lowing of the herds. A hollow behind the first horned pillar
 holds dry straw and a water jar that herders left, and beside it a herder's noose
-is still set.
-
-**Blue Ramp Approach.** A narrower ramp switchbacking up the mesa flank with its
-outer edge open to the air. A cracked slab halfway up lifts on a shallow hole
-where climbers left rope against the wind taking theirs.
+is still set. Off it a narrower ramp switchbacks up the mesa flank with its outer
+edge open to the air. A cracked slab halfway up lifts on a shallow hole where
+climbers left rope against the wind taking theirs.
 
 **Horned Gallery.** A long still gallery lined with paired horns set into the
 walls like the ribs of a great beast. Every footstep comes back doubled. A low
-niche behind the third pair looks like a place to hide and is not.
-
-**Wind Shaft Stairs.** A shaft cut through the mesa cap lets the sky in, with
-stairs winding round its walls past juniper roots. Gusts climb it without warning.
-A ledge curtained by roots halfway up is the only safe rest. The walls here are
-damp, which nothing else on the floor is.
-
-**Ring Court.** A round court strewn with thrown iron rings half buried in red
-dust, where the ringhurlers practise. The wind moves in circles. A loose pillar
-base on the east side turns on a crawlspace that something has made a den.
+niche behind the third pair looks like a place to hide and is not. Off it a
+shaft cut through the mesa cap lets the sky in, with stairs winding round its
+walls past juniper roots. Gusts climb it without warning. A ledge curtained by
+roots halfway up is the only safe rest. The walls here are damp, which nothing
+else on the floor is.
 
 **Throne Approach.** A steep stair of dark blue stone between tall pillars, the
 veins in the walls thick as ropes. The air cools, and the hoof-scored floor rings
 like a bell under iron. A blind turn below the last flight has a shelf of old
-bandages and horn shavings.
+bandages and horn shavings. Off it lies a round court strewn with thrown iron
+rings half buried in red dust, where the ringhurlers practise. The wind moves in
+circles. A loose pillar base on the east side turns on a crawlspace that something
+has made a den.
 
 **Taurus Throne.** A round hall of pillars and deep hoof-scored grooves.
 
@@ -1046,8 +1042,7 @@ was cut later by someone who thought a town should have one.
   to splitting rock.
 - **Against the castle document.** The tower's upper levels hold bull-men and one
   stray serpent whose kin live two floors up, not one; what they show of floor 3
-  is its damp. The stratum sketch called the vein tender a wet-country stray and
-  it is a bull-man at its trade.
+  is its damp.
 
 ## Held twice in the content tree
 

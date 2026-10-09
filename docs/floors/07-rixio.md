@@ -153,32 +153,27 @@ cove and hides its deep red stone bottom from passing boats.
 ### The tower
 
 The Wyrm Labyrinth is built into the black headland and is warm to the hand
-from the foot up. It is climbed in six levels.
+from the foot up. It is climbed in three levels.
 
 **Wyrm Labyrinth.** A warm entry court with four dry gutters cut toward a
 drain in the middle. Brown river water laps at the outer channel and does
-not cross the sill. The drain lip is hollow on its southern side.
+not cross the sill. The drain lip is hollow on its southern side. Off it a
+sloped passage carries sea air inward over a line of damp black stones, each
+polished where feet have slipped. A palm-sized shell wedged at the top marks
+the safe edge of the stair.
 
-**Wyrm Labyrinth Level 2.** A sloped passage carrying sea air inward over a
-line of damp black stones, each polished where feet have slipped. A
-palm-sized shell wedged at the top marks the safe edge of the stair.
-
-**Wyrm Labyrinth Level 3.** A round room with channels cut toward four wall
+**Wyrm Labyrinth Level 2.** A round room with channels cut toward four wall
 vents, their mouths crusted white with salt. Standing water covers the
 outline of a hatch under the east wall. A stranded boat lies here, a long
-way from any water that could have carried it.
+way from any water that could have carried it. Off it an inner ramp circles a
+warm stone pillar, broad enough for two except where a crack divides the outer
+edge. The stone hums faintly.
 
-**Wyrm Labyrinth Level 4.** An inner ramp circling a warm stone pillar,
-broad enough for two except where a crack divides the outer edge. The stone
-hums faintly.
-
-**Wyrm Labyrinth Level 5.** A landing over a trough of hot water fed from
-the tower's deep wall. White mineral rings climb above the present water
-mark. A raised plug at the north end cuts the trough.
-
-**Wyrm Labyrinth Level 6.** Four dry channels leading toward the crucible
+**Wyrm Labyrinth Level 3.** Four dry channels leading toward the crucible
 door. Warmth rises through three of them and dries the floor unevenly; the
-one that stays cool is the way on.
+one that stays cool is the way on. Off it a landing looks over a trough of hot
+water fed from the tower's deep wall. White mineral rings climb above the
+present water mark. A raised plug at the north end cuts the trough.
 
 **Wyrm Crucible.** A black circular hall cut by four dry channels, with a
 mound of stone at its centre.
@@ -995,7 +990,7 @@ of the tower behind a board blackened on its outer face only.
 
 **Palmwood under Strain.** Three drawings to a page: the grain of the palm,
 the run of a cloth's weave, and the hand below the joint. It was in a long
-box inside the hollow stern of the boat stranded on the tower's third
+box inside the hollow stern of the boat stranded on the tower's second
 level.
 
 **At the Wyrm's Rest.** A single sealed folio of ironwork, left on a dry
@@ -1116,9 +1111,7 @@ to.
 - **Against the castle document.** The lord of this floor is winged, two
   floors below where the castle's table has the wyverns begin; it is written
   here as a lizard grown great and not as their kin. The jackal lineage of
-  floor 5 has a branch here that the table does not list. The stratum
-  sketch put the grave above the cove; the book puts it on the dune, where
-  it can be walked to.
+  floor 5 has a branch here that the table does not list.
 
 ## Held twice in the content tree
 
