@@ -2625,4 +2625,8 @@ species "work-worker" body="humanoid" doctrine="idle" tags="work-worker" {
     ability "work-turn-the-fish"
     ability "work-lift-the-rod"
     ability "work-wait-out-the-sulk"
+    ability "work-keep-downwind"
+    ability "work-freeze"
+    ability "work-loose"
+    ability "work-dress-clean"
 }

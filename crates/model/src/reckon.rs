@@ -78,6 +78,30 @@ pub fn bites_at(line:&CatchDef,hour:u32)->bool {
 pub fn has_a_secret(line:&CatchDef)->bool {line.hours.is_some()||line.weather.is_some()||line.bait.is_some()}
 /// Whether a fish is one no bare line can hold: some rod says it is what holds it.
 pub fn wants_a_rod(content:&Content,fish:ItemKindId)->bool {content.tools.iter().any(|tool|tool.kind==ToolKind::Rod&&tool.opens.contains(&fish))}
+/// Whether a game is one only a tool takes: some tool of game says it is what takes its meat.
+pub fn wants_a_game_tool(content:&Content,meat:ItemKindId)->bool {content.tools.iter().any(|tool|tool.kind==ToolKind::Game&&tool.opens.contains(&meat))}
+/// Whether a game is in its place at all on a day of the world: it has no seasons, or the day is in one of them.
+pub fn game_in_season(game:&a2_content::GameDef,day:u32)->bool {game.seasons.is_empty()||game.seasons.contains(&a2_content::Season::of_day(day))}
+/// Whether a game is about to be come on at `hour` of `day` under `weather`: in season, at
+/// its hours (the first may be the later, across midnight) and under its sky.
+pub fn game_about(game:&a2_content::GameDef,day:u32,hour:u32,weather:a2_base::Weather)->bool {
+    game_in_season(game,day)&&game.weather.is_none_or(|wanted|wanted==weather)
+        &&game.hours.is_none_or(|(from,to)|{let (from,to)=(u32::from(from),u32::from(to));if from<=to {(from..=to).contains(&hour)} else {hour>=from||hour<=to}})
+}
+/// The chance, permille, that an hour of stalking comes on game at full stock: from the
+/// novice's to the master's by stalking reach, raised by notice.
+pub fn stalk_find(content:&Content,reach:u16,notice:i32)->i64 {
+    let rules=&content.stalking;
+    let skilled=i64::from(rules.find_at_novice)+mul_div(i64::from(rules.find_at_master)-i64::from(rules.find_at_novice),i64::from(reach),1000);
+    mul_div(skilled,(1000+i64::from(notice)*i64::from(rules.notice_step)).max(0),1000).clamp(0,1000)
+}
+/// The skill a stalking bout is read at: reach, the best tool's pull and notice, against
+/// the game's wariness, from even.
+pub fn stalk_contest(content:&Content,reach:u16,tool_shift:u8,notice:i32,wariness:u16)->u16 {
+    let rules=&content.stalking;
+    let pull=i64::from(reach)+i64::from(tool_shift)*i64::from(rules.tool_pull)+i64::from(notice)*i64::from(rules.notice_pull);
+    u16::try_from((pull+i64::from(rules.contest_even)-i64::from(wariness)).clamp(0,1000)).expect("a contest reach fits")
+}
 /// The most kind-and-grade entries one pantry holds.
 pub const MAX_PANTRY:usize=24;
 

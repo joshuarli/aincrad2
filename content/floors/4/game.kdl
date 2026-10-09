@@ -1,0 +1,33 @@
+pack "world"
+
+// The game of floor 4: what lives on the canals, lakes and reed marsh and is stalked, not
+// fought, with where, when and in what season each is about.
+
+game "Canal Mallard" {
+    location "Canal Reach"
+    meat "Game Bird"
+    stock 14
+    regrow 3
+    wariness 160
+}
+
+game "Water Deer" {
+    location "Reed Marsh"
+    meat "Venison"
+    stock 7
+    regrow 2
+    wariness 350
+    hide 2
+    bone 1
+}
+
+// The grey geese come in to roost on the lake only in the cold months, and fly north again
+// with the first warm days.
+game "Caldera Goose" {
+    location "Caldera Lake"
+    meat "Game Bird"
+    stock 12
+    regrow 3
+    wariness 220
+    season "winter"
+}

@@ -39,6 +39,7 @@ pub(super) use making::{book_worth, could_hunt, lesson_value, loan_value};
 pub(super) mod larder;
 pub(in crate::agent) use larder::cook_first;
 pub(in crate::agent) mod water;
+pub(in crate::agent) mod game;
 mod home;
 mod leisure;
 mod apothecary;
@@ -394,6 +395,7 @@ fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act
     let offered=leisure::light_candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)).chain(making::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
         .chain(larder::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(water::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
+        .chain(game::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(home::candidates(view,content).into_iter().map(|candidate|(Stage::HousingChoice,candidate)))
         .chain(leisure::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(apothecary::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))

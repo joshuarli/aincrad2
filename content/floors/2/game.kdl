@@ -1,0 +1,39 @@
+pack "world"
+
+// The game of floor 2: what lives on the pastures and ledges of the Table Mountains and is
+// stalked, not fought, with where, when and in what season each is about.
+
+game "Pasture Hare" {
+    location "South Pasture"
+    meat "Field Hare"
+    stock 16
+    regrow 4
+    wariness 120
+    hide 1
+}
+
+// The coveys lie up in the long grass through the windy day and run out onto the clover
+// to feed only in the first hours of light.
+game "Mesa Partridge" {
+    location "North Table"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 170
+    from-hour 5
+    to-hour 9
+}
+
+// The chamois summer on the bare mesa tops, out of any stalker's reach, and come down onto
+// the Shelf only when the cold drives them.
+game "Windcut Chamois" {
+    location "Windcut Shelf"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 360
+    hide 3
+    bone 2
+    season "autumn"
+    season "winter"
+}

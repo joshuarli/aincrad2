@@ -181,6 +181,19 @@ fn poison(world:&World,events:Option<&[TuningEvent]>,trace_from:Option<u32>)->Va
     value["run"]=json!({"doubles_taken_for_their_twins":tally(|t|t.mistakes),"doubles_spotted":tally(|t|t.doubles_spotted),"doubles_that_made_their_eater_ill":tally(|t|t.harmed),"steps_gone_wrong":tally(|t|t.slipped),"harms_by_week_of_the_whole_capture":weekly});
     value
 }
+/// Whether stalking strips the land: the share of game places that stand hunted out (under the
+/// pack's share of their stock at the day's turn) for more than three days running now, with
+/// what was taken of each place, and how many places ever stood so long hunted out.
+fn game_places(world:&World)->Value {
+    let places=world.game.len();
+    let out=world.game.iter().filter(|state|state.low_days>3).count();
+    let mut taken:Vec<u32>=world.game.iter().map(|state|state.taken).collect();taken.sort_unstable();
+    let mut value=share(out,places);
+    value["definition"]=json!("game places whose run of days hunted out at the day's turn is longer than three, of all game places");
+    value["taken"]=json!({"total":taken.iter().map(|n|u64::from(*n)).sum::<u64>(),"median_per_place":taken.get(taken.len()/2).copied().unwrap_or(0),"most_from_one_place":taken.last().copied().unwrap_or(0),"places_taken_from":taken.iter().filter(|n|**n>0).count()});
+    value["hunted_out"]=json!({"places_ever_over_three_days":world.game.iter().filter(|state|state.longest_low>3).count(),"longest_run_days":world.game.iter().map(|state|state.longest_low).max().unwrap_or(0),"stalking_bouts":world.work.stalking});
+    value
+}
 fn costs(world:&World)->Value {
     let living=world.players.iter().filter(|player|player.is_alive()).collect::<Vec<_>>();
     let permanent=living.iter().filter(|player|player.fighting.injuries.iter().any(|wound|wound.permanent)).map(|player|player.id.0).collect::<Vec<_>>();
@@ -416,6 +429,7 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
         add("What it costs","Dead, of the initial 1,000",costs.as_ref().map(|costs|costs["deaths_initial"].clone()).unwrap_or_else(||absent.clone()));
         add("What it costs","Living with a permanent injury",costs.as_ref().map(|costs|costs["permanent_injury_living"].clone()).unwrap_or_else(||absent.clone()));
         add("What it costs","Deaths in a place two or more levels above the one who died",world.map(death_danger).unwrap_or_else(||absent.clone()));
+        add("The economy","Game taken per place, and places hunted out for more than a few days",world.map(game_places).unwrap_or_else(||absent.clone()));
         add("What it costs","Poisonous raw ingredients eaten by mistake, and who",world.map(|world|poison(world,context.events,context.trace_from_minute)).unwrap_or_else(||absent.clone()));
         let recent=world.map(|world|{
             let first=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0<=7*DAY)).count();

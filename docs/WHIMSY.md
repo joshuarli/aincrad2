@@ -119,6 +119,11 @@ The same engine runs a **bout** where the other side is not a creature.
   telling reads like one: who let the onions go a breath too long and caught it.
 - **The line.** A named fish fights with runs, dives and sulks under a log; the angler
   gives line, strikes and turns it.
+- **The stalk.** Game is the other side: it never fights back, it only notices, startles
+  and runs. A hare's run along the hedge, a head coming up from grazing, the moment a flank
+  turns broadside, and the dressing of the kill are its phases; the stalker keeps downwind,
+  freezes, looses and dresses clean. A sign read late leaves the kill bolted, winded or
+  tainted, and the bout's grade is the kill's.
 
 Cooking and all six named fish use the existing battle resolver with twelve
 dedicated authored work profiles. Three phases reveal increasingly clear signs;
@@ -142,6 +147,14 @@ fight count, and replacement preserves the last cooking and fishing record.
 
 A named fish is landed when its bout reaches the calibrated success grade. Both sides
 of a bout are played by the engine's work deciders; no controller is asked inside one.
+
+Every head of game is taken in a bout: three stalking profiles (`kind="stalk"`: small
+game, deer, boar) list the game they take, and `check-bridge` requires each game of the
+world in exactly one. The worker's skill is their stalking reach, a hundred more for each
+grade their best tool of game adds and ten for each point of notice, against the game's
+wariness, from four hundred (`stalking` rules). A kill under `spoiled-below` (grade 2) was
+botched in the taking or the dressing: its meat is spoiled, and its hide and bone are still
+had. Stalking bouts are retained as cooking and fishing bouts are, and counted apart.
 
 ## 4. A larder and a countryside with personality
 
@@ -214,6 +227,39 @@ grade at most once, capped at superb. Lantern Berry extends the real light
 expiry. A shared Giggle Cap warms its actual company; Gloom Cap leaves that
 company worn down. Soft remedial fares use the same Consume act as food.
 
+### Game
+
+The fields hold game: wild animals that flee and do not hunt people, which are stalked
+and never fought. Game is not a monster and the Hunter career, `Hunt` and "hunting" in the
+code keep meaning fighting monsters; the craft of game is `stalking`, and "hunting" is said
+of it only in telling and codex lines. Each floor's `game.kdl` declares two to four game
+(29 in the ten floors): a field, the meat a dressed kill gives (`Field Hare`, `Game Bird`,
+`Venison` or `Wild Pork`, shared by every game of the kind), the head the place holds
+(`stock`), how many come back a day (`regrow`), `wariness`, the units of hide and bone a
+kill gives to the bulk stocks tailoring and smithing already burn, and optional hours, sky
+and seasons. The seasons are the real calendar's (winter from midwinter, the fourteenth day
+of the year; spring from the hundred and fourth; summer from the hundred and ninety-sixth;
+autumn from the two hundred and ninetieth): a third of the game is out of its place in some
+season, as deer in spring, grouse in summer and quail in winter.
+
+Each place's head is world state. A stalk (`stalk`, one to six hours, in an unsafe field
+with game) meets the place's creatures at a third of a hunter's rate; then, for each whole
+hour, each stalker of the company draws whether they come on game (a fifth of hours for a
+novice to three fifths for a master, raised by notice, times the head left against the
+stock), which game (by head), and takes it in its bout. Every kill is one head fewer. At
+each day's turn a game in season that stands under a quarter of its stock counts a day
+hunted out, and then comes back by `regrow` up to its stock; out of season it neither
+comes back nor is taken. A tool of game (`tool kind "game"`: the Wire Snare, the Hunting
+Bow, the Boar Spear) adds to the grade, and the game whose meat a tool `opens` (deer,
+boar) is taken only by someone holding one.
+
+Game meat is dangerous raw (`violent-sickness`, 400 per mille) until cooked through or
+cured. Smoked game is made over a field fire by anyone (plain fare that keeps), game jerky
+on a curing rack by a cook, and a spit-roast, a game stew and a roast game are its meals
+(`content/larder/game.kdl`). A stalker smokes the take where it was taken once the bag is
+full and sells meat, cured game, hide and bone in town; a cook buys none of it from a
+shop, since no shop sells game.
+
 `throw-treat` spends exactly one carried serving and leaves an offering for the next
 actual matching encounter at that place. A loved treat lets the party leave without a
 fight, loot or practice; an offering the creature neither loves nor hates is wasted. A
@@ -268,7 +314,10 @@ a moment's place, journal firsts, picnics, gifts, cooking and fishing bouts and 
 bouts, and the countryside tallies (`whimsy.named_found`, `whimsy.timed_finds`,
 `whimsy.lookalike_mistakes`, `whimsy.lookalikes_spotted`, `whimsy.named_food_consumed`,
 `whimsy.treats_taken`, `whimsy.treats_wasted`, `whimsy.creatures_driven_off`,
-`whimsy.creatures_enraged`). Moments a week are reported for the tenth of people with
+`whimsy.creatures_enraged`), and what stalking came to (`game.taken`, `game.spoiled`,
+`game.places_taken_from`, `game.hunted_out_over_three_days_now` and `_ever`,
+`game.longest_hunted_out_days`, `game.stalking_bouts`, `game.stalkers`, `game.stalked`,
+`game.meat_sold`, `game.cured_sold`, `game.hide_sold`, `game.earned`, `game.sellers`). Moments a week are reported for the tenth of people with
 the most completed travel and the tenth with the least, over each person's actual lived
 minutes, and inspiration's share of all stress relief as
 `whimsy.inspiration_relief_share_permille`.

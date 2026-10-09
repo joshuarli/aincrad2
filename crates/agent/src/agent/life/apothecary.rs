@@ -191,7 +191,7 @@ fn packing_destination(view:&Deliberation,content:&Content,first:LocationId)->Op
     let target=match intention.steps.get(usize::from(intention.step))? {
         BoundStep::Action(Action::Travel {to})|BoundStep::Repeat {action:Action::Travel {to},..}=>Some(*to),
         BoundStep::Action(action)|BoundStep::Repeat {action,..}
-            if matches!(action,Action::Hunt {..}|Action::Explore|Action::Forage {..}|Action::Fish {..})=>
+            if matches!(action,Action::Hunt {..}|Action::Explore|Action::Forage {..}|Action::Fish {..}|Action::Stalk {..})=>
                 intention.steps.iter().take(usize::from(intention.step)).rev().find_map(|step|match step {
                     BoundStep::Action(Action::Travel {to})=>Some(*to),_=>None,
                 }),

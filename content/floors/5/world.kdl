@@ -302,6 +302,8 @@ vendor "karluin-general" {
     location "Karluin"
     smith #false
     stock "Dust Draught" price=492
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
 }
 
 vendor "karluin-apothecary" {

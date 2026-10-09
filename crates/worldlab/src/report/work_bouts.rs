@@ -73,6 +73,7 @@ impl Ctx<'_> {
         let content=&self.saved.content;
         match subject {
             Subject::Fish(kind)=>self.mention(Ref::Kind(kind)),
+            Subject::Game(game)=>{let mut text=String::new();escape_into(&mut text,&content.game[game.index()].name).expect("a string takes text");text},
             Subject::Recipe(id)=>{
                 let recipe=&content.recipes[id.index()];
                 let name=self.work_subject_name(subject);
@@ -108,6 +109,7 @@ impl Ctx<'_> {
         match subject {
             Subject::Recipe(id)=>self.saved.content.recipes[id.index()].name.replace('-'," "),
             Subject::Fish(kind)=>self.saved.content.items[kind.index()].name.clone(),
+            Subject::Game(game)=>self.saved.content.game[game.index()].name.clone(),
         }
     }
 

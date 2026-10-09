@@ -302,6 +302,8 @@ vendor "rovia-general" {
     location "Rovia"
     smith #false
     stock "Canal Draught" price=306
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
 }
 
 vendor "rovia-apothecary" {

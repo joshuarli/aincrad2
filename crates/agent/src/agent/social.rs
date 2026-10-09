@@ -21,7 +21,7 @@ fn offered_value(view: &AgentView<'_>, content: &Content, kind: ItemKindId, plus
         ItemKind::Weapon => takes_weapon(view, content, kind, plus, durability) && view.me.weapon.as_ref().is_none_or(|held| weapon_attack(content, kind, plus, durability) > weapon_attack(content, held.kind, held.plus, held.durability)),
         ItemKind::Armor => equipment_works(content,kind,durability) && item.defense > owned_armor_defense(view, content,item.armor_slot.expect("armor has a slot")),
         // A tool is wanted by someone with the skill it serves who has none like it, and a furnishing by someone with a home to put it in.
-        ItemKind::Tool => !view.me.inventory.iter().any(|entry| entry.kind == kind) && content.tools.iter().any(|tool| tool.item == kind && match tool.kind { a2_content::ToolKind::Light=>true, a2_content::ToolKind::Rod => skill_id(content, SkillName::Fishing).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill == skill)) }),
+        ItemKind::Tool => !view.me.inventory.iter().any(|entry| entry.kind == kind) && content.tools.iter().any(|tool| tool.item == kind && match tool.kind { a2_content::ToolKind::Light=>true, a2_content::ToolKind::Rod => skill_id(content, SkillName::Fishing).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill == skill)), a2_content::ToolKind::Game => skill_id(content, SkillName::Stalking).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill == skill)) }),
         ItemKind::Furnishing => view.me.home.is_some() && !view.me.inventory.iter().any(|entry| entry.kind == kind),
         _ => true,
     };

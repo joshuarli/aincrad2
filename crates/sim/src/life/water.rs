@@ -252,6 +252,7 @@ impl World {
         self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);self.ledger.money_source(crate::ledger::MoneySource::ItemSales,u64::from(price));self.ledger.item_sold(item,u64::from(price));self.note_group_earnings(id,price);
         self.tallies.note_amount(crate::instrumentation::Stage::ItemsSold,None,Ok(()),u64::from(qty));
         self.note_earned(id,self.content.items[item.index()].kind,price);
+        self.note_game_sold(id,item,qty,price);
         if self.content.fish.iter().any(|fish|fish.item==item) {
             let angling=&mut self.players[id.index()].larder.angling;
             angling.sold=angling.sold.saturating_add(qty);angling.earned=angling.earned.saturating_add(price);

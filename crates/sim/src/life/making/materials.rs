@@ -214,6 +214,7 @@ impl World {
         self.spend_stock(id,stock,amount, Some(crate::ledger::Loss::Sold))?;
         self.players[id.index()].wallet=balance;self.money_sources+=u64::from(paid);self.ledger.money_source(crate::ledger::MoneySource::StockSales,u64::from(paid));self.ledger.stock_sold(stock,u64::from(paid));self.note_group_earnings(id,paid);
         self.note_earned(id,ItemKind::Material,paid);
+        self.note_hide_sold(id,stock,amount,paid);
         self.remember_price(id,location,stock);
         self.record(Receipt::Sell {seller:id,sale:None,price:i32::try_from(paid).expect("price fits")},location);
         Ok(())
@@ -403,6 +404,7 @@ impl World {
             Origin::Forage(location)|Origin::Find(location)=>Some(location),
             Origin::BossPart(boss)=>Some(self.content.bosses[boss.index()].location),
             Origin::Fish(water)=>Some(self.content.waters[water.index()].location),
+            Origin::Game(game)=>Some(self.content.game[game.index()].location),
             Origin::Quest(errand)=>Some(self.content.errands[errand.index()].giver),
             Origin::Chest(chest)=>Some(self.content.chests[chest.index()].location),
             Origin::Shop(vendor)=>vendor.map(|vendor|self.content.vendors[vendor.index()].location),

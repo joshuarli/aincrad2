@@ -46,7 +46,8 @@ spelled!(
         Fortune => "fortune", FortuneKind => "fortune-kind", FortuneChoice => "fortune-choice",
         Moment => "moment",
         NerveHold => "nerve-hold", NerveEntry => "nerve-entry",
-        CrimeNotice => "crime-notice", BribeSilence => "bribe-silence"
+        CrimeNotice => "crime-notice", BribeSilence => "bribe-silence",
+        StalkFind => "stalk-find", StalkKind => "stalk-kind", StalkGrade => "stalk-grade"
     }
 );
 spelled!(

@@ -33,3 +33,9 @@ skill "first-aid" {
 // and medkits are made from. In a slot like any other skill.
 skill "foraging" {
 }
+
+// Coming on the game of the fields unseen and taking it cleanly, then dressing it where it
+// fell. Not fighting: game flees, and the contest is the stalker's own. In a slot like any
+// other skill.
+skill "stalking" {
+}

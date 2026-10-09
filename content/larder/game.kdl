@@ -1,0 +1,165 @@
+pack "world"
+
+// The meat of game, which every floor's stalkers bring in, and what is made of it. Game
+// meat is dangerous raw, as wild meat is: cooking it through, smoking it over a fire or
+// curing it on a rack takes the danger out. A stalker smokes the take where it fell, so it
+// keeps on the walk to town; a cook cures it on a rack, or roasts it fresh for the table.
+
+item "Game Bird" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 6
+}
+
+ingredient "Game Bird" {
+    group "game"
+    from how="game" id="Hedge Pheasant"
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Venison" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 36
+    sell-price 12
+}
+
+ingredient "Venison" {
+    group "game"
+    from how="game" id="Roe Deer"
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Wild Pork" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 30
+    sell-price 10
+}
+
+ingredient "Wild Pork" {
+    group "game"
+    from how="game" id="Mast Boar"
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Smoked Game" {
+    rarity "common"
+    kind "food"
+    buy-price 24
+    sell-price 8
+}
+
+dish "Smoked Game" {
+    savour "red-meat"
+    keeps #true
+}
+
+// Strips of any game hung over the smoke of a field fire until they are dark and dry: food
+// that keeps, and the stalker's own road food. Anyone with the meat and a fire can do it.
+recipe "smoked-game" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Smoked Game" qty=1
+    difficulty 0
+    minutes 90
+    ingredient-of "game" 2
+    servings 3
+}
+
+item "Game Jerky" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 36
+    sell-price 11
+}
+
+dish "Game Jerky" {
+    savour "red-meat"
+    keeps #true
+}
+
+// Salted strips dried on a rack: the finer ration, and a cook's work.
+recipe "game-jerky" {
+    craft "cooking"
+    station "curing-rack"
+    tier "uncommon"
+    makes "Game Jerky" qty=1
+    difficulty 150
+    minutes 120
+    ingredient-of "game" 2
+    ingredient "Salt" 1
+    servings 5
+}
+
+item "Spit-Roasted Game" {
+    rarity "common"
+    kind "food"
+    buy-price 12
+    sell-price 0
+}
+
+dish "Spit-Roasted Game" {
+    savour "red-meat"
+}
+
+// A field supper: the take turned on a stick over the fire it was smoked on.
+recipe "spit-roasted-game" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Spit-Roasted Game" qty=1
+    difficulty 0
+    minutes 30
+    ingredient-of "game" 1
+    servings 2
+}
+
+item "Game Stew" {
+    rarity "common"
+    kind "food"
+    buy-price 14
+    sell-price 0
+}
+
+dish "Game Stew" {
+    savour "red-meat"
+}
+
+recipe "game-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Game Stew" qty=1
+    difficulty 0
+    minutes 60
+    ingredient-of "game" 2
+    ingredient "Barley" 1
+    ingredient "Salt" 1
+    servings 5
+}
+
+item "Roast Game" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 30
+    sell-price 0
+}
+
+dish "Roast Game" {
+    savour "red-meat"
+}
+
+recipe "roast-game" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Roast Game" qty=1
+    difficulty 200
+    minutes 90
+    ingredient-of "game" 2
+    ingredient "Salt" 1
+    servings 4
+}

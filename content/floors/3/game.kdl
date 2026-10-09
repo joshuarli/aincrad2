@@ -1,0 +1,53 @@
+pack "world"
+
+// The game of floor 3: what lives in the misty forest and is stalked, not fought, with
+// where, when and in what season each is about, and the spear a boar is taken with.
+
+// A small dark deer that breeds the year round, so the wood is never closed to it.
+game "Mistwood Muntjac" {
+    location "South Mistwood"
+    meat "Venison"
+    stock 9
+    regrow 2
+    wariness 360
+    hide 2
+    bone 1
+}
+
+// The boar lie up in the fern hollows by day and come out to root the mast from dusk until
+// first light.
+game "Mast Boar" {
+    location "Rootway"
+    meat "Wild Pork"
+    stock 7
+    regrow 1
+    wariness 430
+    hide 3
+    bone 2
+    from-hour 18
+    to-hour 5
+}
+
+// Woodcock drop into the wet leaf litter with the autumn fogs and are gone again by spring.
+game "Mist Woodcock" {
+    location "South Mistwood"
+    meat "Game Bird"
+    stock 10
+    regrow 3
+    wariness 210
+    season "autumn"
+    season "winter"
+}
+
+item "Boar Spear" {
+    rarity "uncommon"
+    kind "tool"
+    buy-price 160
+    sell-price 40
+}
+
+tool "Boar Spear" {
+    kind "game"
+    grade-shift 2
+    opens "Wild Pork"
+}

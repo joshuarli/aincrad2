@@ -1,0 +1,39 @@
+pack "world"
+
+// The game of floor 5: what lives in the dry hills about the ruins and is stalked, not
+// fought, with where, when and in what season each is about.
+
+game "Ash Hare" {
+    location "Ash Hills"
+    meat "Field Hare"
+    stock 13
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+// Quail come up from the south to breed in the dry grass each spring, and are gone before
+// the first cold.
+game "Dust Quail" {
+    location "Ash Hills"
+    meat "Game Bird"
+    stock 12
+    regrow 3
+    wariness 170
+    season "spring"
+    season "summer"
+}
+
+// The gazelles lie up in the shade of the banks through the heat and come down the wash to
+// graze only once it has gone off the stones.
+game "Wash Gazelle" {
+    location "Dry Wash"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 400
+    hide 2
+    bone 1
+    from-hour 17
+    to-hour 21
+}

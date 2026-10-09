@@ -1,0 +1,37 @@
+pack "world"
+
+// The game of floor 7: what lives on the river plain and the warm coast and is stalked,
+// not fought, with where, when and in what season each is about.
+
+game "Levee Hare" {
+    location "River Levee"
+    meat "Field Hare"
+    stock 15
+    regrow 4
+    wariness 160
+    hide 1
+}
+
+// The hogs keep to the reed beds and come out to wallow in the levee mud only when the heat
+// drives them.
+game "Reed Hog" {
+    location "River Levee"
+    meat "Wild Pork"
+    stock 8
+    regrow 2
+    wariness 470
+    hide 3
+    bone 2
+    weather "heat"
+}
+
+// Teal come down the coast to winter on the brackish pools and leave again in spring.
+game "Marsh Teal" {
+    location "Salt Marsh"
+    meat "Game Bird"
+    stock 12
+    regrow 3
+    wariness 200
+    season "autumn"
+    season "winter"
+}

@@ -161,6 +161,10 @@ item "Field Torch" "A pitch-dipped brand of split oak that burns for one long pa
 icon "Field Torch" shape="torch" a="oak" b="amber" c="boar-brown"
 item "Field Lantern" "A tin lamp with a horn window and a wire bail, made to be set down on a tunnel floor without going out. One flask of oil sees it through a whole day underground."
 icon "Field Lantern" shape="lantern" a="bog-iron" b="horn" c="amber"
+item "Wire Snare" "A coil of soft brass wire with a running noose at one end and a peg at the other, set across a hare run at the height of a fist. A morning walking a line of them takes more than a day of chasing."
+icon "Wire Snare" shape="hank" a="bronze" b="oak"
+item "Hunting Bow" "A short ash bow strung with gut, light enough to draw kneeling in bracken. Nobody fights with one; it is for a deer at forty paces that does not know it is seen."
+icon "Hunting Bow" shape="staff" a="ash" b="cord"
 
 // Gear.
 item "Recruit's Practice Blade" "A straight sword with a cord-bound ash grip. The edge is left a hair blunt at the dealer's own wish, since most are swung first at a fence post."

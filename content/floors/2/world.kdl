@@ -302,6 +302,8 @@ vendor "urbus-general" {
     location "Urbus"
     smith #false
     stock "Highland Draught" price=120
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
 }
 
 vendor "urbus-apothecary" {

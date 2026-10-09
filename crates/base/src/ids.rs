@@ -68,6 +68,7 @@ define_id!(WeaponTypeId(u16));
 define_id!(ComfortFoodId(u16));
 define_id!(CastId(u16));
 define_id!(WaterId(u16));
+define_id!(GameId(u16));
 define_id!(RecipeId(u16));
 define_id!(ChestId(u16));
 define_id!(

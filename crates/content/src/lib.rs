@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 54;
+pub const PACK_FORMAT: u32 = 55;
 
 #[macro_use]
 pub mod stats;
@@ -130,6 +130,8 @@ pub struct Content {
     pub recipe_steps: Vec<RecipeStepDef>,
     pub fish: Vec<FishDef>,
     pub waters: Vec<WaterDef>,
+    /// The wild animals of the fields that are stalked, in id order.
+    pub game: Vec<GameDef>,
     pub recipes: Vec<RecipeDef>,
     pub dishes: Vec<DishDef>,
     pub drinks: Vec<DrinkDef>,
@@ -169,6 +171,7 @@ pub struct Content {
     /// The fighting styles, in the order they are tried.
     pub styles: Vec<StyleDef>,
     pub angling: AnglingDef,
+    pub stalking: StalkingDef,
     /// What eating and drinking do; without it nothing is eaten or drunk.
     pub fare: Option<FareDef>,
     pub stock_markets: Vec<StockMarketDef>,
@@ -294,6 +297,7 @@ impl Content {
             recipe_steps: Vec::new(),
             fish: Vec::new(),
             waters: Vec::new(),
+            game: Vec::new(),
             recipes: Vec::new(),
             dishes: Vec::new(),
             drinks: Vec::new(),
@@ -323,6 +327,7 @@ impl Content {
             fighting: FightingDef::default(),
             styles: Vec::new(),
             angling: AnglingDef::default(),
+            stalking: StalkingDef::default(),
             fare: None,
             stock_markets: Vec::new(),
             materials_rules: MaterialsDef::default(),
@@ -398,6 +403,11 @@ impl Content {
         if angling.empty_at_master>angling.empty_at_novice||angling.empty_at_novice>1000||angling.contest_floor>angling.contest_cap||angling.contest_cap>1000||angling.grade_luck>1000 {
             return Err("angling chances must be in 0..1000, with master emptiness no greater than novice emptiness and contest floor no greater than cap".into());
         }
+        let stalking=&self.stalking;
+        if stalking.find_at_novice>stalking.find_at_master||stalking.find_at_master>1000||stalking.hunted_out>1000||stalking.encounters>1000||stalking.spoiled_below>5 {
+            return Err("stalking chances must be in 0..1000, with a novice's chance of finding game no greater than a master's, and spoiled-below a grade".into());
+        }
+        if self.game.iter().any(|game|game.regrow>game.stock||game.stock==0) {return Err("a game holds some head and regrows no more than it holds in a day".into());}
         for water in &self.waters {
             let total=water.catches.iter().try_fold(0u32,|sum,line|sum.checked_add(u32::from(line.weight)));
             if total!=Some(1000) {return Err(format!("water {}: catch weights must add to 1000",water.name));}

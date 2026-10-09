@@ -126,6 +126,7 @@ Players have **three skill slots**; the third opens at `third-slot-level` (level
 | **Fishing** | fishing; the Angler's slot |
 | **First Aid** | tending people: binding, setting, dosing |
 | **Foraging** | knowing what grows where and what it is good for |
+| **Stalking** | coming on game in the fields unseen, taking it in a bout and dressing it; the Stalker's slot. Not fighting: a fighter is no better at it for being one |
 
 Slotting a skill is an instant act (`set-skill-slot`). Removing a skill from a
 slot **resets its proficiency to zero** (as in canon). That one rule turns
@@ -175,12 +176,14 @@ A career is a set of weighted goals, an optional skill, and considerations that 
 | **Cook** | Practice Craft 900, Earn Col 500, Keep Company 400 | Cooking |
 | **Brewer** | Practice Craft 900, Earn Col 600 | Mixing |
 | **Angler** | Work the Water 900, Keep Company 300 | Fishing |
+| **Stalker** | Work the Land 900, Keep Company 300 | Stalking |
 
 Each career is scored by the matching trait considerations (Frontliner and Hunter `bold`, Scout `curious`,
 Merchant `greedy`, Townie `timid`, Frontliner `longs-for-outside`, the settled careers `at-home-here`,
 and so on). Each craft career has the gates `can-slot-<craft>` and `<career>-interest` (its axis at 800
 or more, §2) plus motivation, a second temperament term, experience and slot-cost terms. The Angler is
-gated on knowing a water to fish.
+gated on knowing a water to fish, and the Stalker on knowing a field with game in it it would dare (its
+terms are timidity, keeping to oneself, its own skill and the slot cost; nothing in it reads fighting).
 
 A goal's weight is the priority it gets while the career holds it. A career with more
 than three goals gets its three heaviest; the rest are adopted when a slot frees.
@@ -234,7 +237,7 @@ intention that served it.
 
 ### Goal catalog
 
-Every goal kind is content (`goals.kdl`, and Work the Water in `careers-water.kdl`): a
+Every goal kind is content (`goals.kdl`, Work the Water in `careers-water.kdl`, Work the Land in `stalking.kdl`): a
 completion test, abandon conditions and the methods that serve it (listed there).
 Targets are set when a goal is adopted: Level Up the next level, Upgrade Weapon the next
 plus, Earn Col and Trade for Profit the current wallet plus the starting wallet, Discover
@@ -255,6 +258,7 @@ reward (else a remedy the person's belt lacks).
 | **Keep Company** | never (ongoing) | `friend-unavailable`: the friend is believed dead or no longer a friend with positive affinity |
 | **Stay Safe** | never (ongoing) | — |
 | **Work the Water** | never (ongoing) | — |
+| **Work the Land** | never (ongoing) | — |
 
 Paid knowledge progress counts one completed paid `Exchange` selling facts or
 a guide, even if it transfers multiple fact keys. Gifts do not count. The
@@ -282,6 +286,18 @@ wounds, a slotted smith makes a prosthetic for itself and then for anyone presen
 bed rest (`rest-to-heal`) when stress is at the shaken level or a serious injury is mending. It repairs a broken
 weapon itself (Smithing slotted) or at a shop it can afford, travelling for it; worn-out armor is mended when
 the road passes a smith. A leader does not hold a company for its own body.
+
+**Game.** The Stalker's method walks to the field most worth stalking now (`stalking-ground`: the expected
+col an hour of the game about there that the person could take, at the head they see where they stand and
+at the head a place holds at most elsewhere, against the walk), stalks bout after bout until the bag is
+full (`game-bag-full`: six kills' meat, a full pantry, nothing worth it left here, or the end of the working
+day), and goes to the nearest town. In daily life a stalker in the field with a full bag smokes the take
+over a fire (plain fare that keeps); whoever carries game sells meat and cured game at a vendor unless they
+cook; a stalker who works no hide or bone sells those at the town's market; a stalker buys a tool of game
+they lack out of what they have to spare (one that takes game of a known place they could not take
+without it, or a better grade); and someone hard up whose plan earns nothing stalks for their keep, taking
+the skill up in a free slot, where it would bring more an hour than the best water they know. All of it
+reads the authored game, the place's observed head (`LocalLife.game`), their tools and skill.
 
 **Food.** There are three tiers of food, and an agent treats them so (`fare` in the rules; `docs/COOKING-OVERHAUL.md`).
 A meal cooked to be eaten at once belongs to the sitting it was made for and is lost when its holder leaves the
@@ -491,7 +507,7 @@ recruitable company could make safe), whether a new training zone or frontier tr
 `boss-pattern-confidence`, `boss-navigation-needed`, armor and weapon availability and gain, upgrade
 material deficit and source availability. Work and trade: `can-make`, `craft-material-needed`,
 `craft-supplies-known`, `has-wares`, `stock-dearer-elsewhere`, `fishing-water-known`,
-`named-fish-within-reach`, `catch-buyer-known`, `catch-for-buyer`, `unsearched-place-known`.
+`named-fish-within-reach`, `catch-buyer-known`, `catch-for-buyer`, `unsearched-place-known`, `stalking-ground-known`.
 Raids: `raid-level-gap`, `raid-level-ready`, `formed-raid-member`, `guild-raid-resolve`.
 Social: `trust`, `affinity`, `known-reliability` (of the best known smith, else a friend),
 `friends-in-occupation(o)`, `party-size`. Commitments: `minutes-until-next-obligation`, `obligation-value`.
@@ -606,7 +622,7 @@ at each wake, for a heuristic player (an external player gets only the daily rev
 ```
 
 Daily life (`crates/agent/src/agent/life/`) offers scored candidates (lights, making, the
-larder, fishing, home, leisure, remedies and treatment, courtship), chosen in a fixed order
+larder, fishing, game, home, leisure, remedies and treatment, courtship), chosen in a fixed order
 within the purse not already committed this turn. At step 8 it may choose the turn's
 action; elsewhere (resting, following) it adds only instant acts in passing.
 

@@ -180,6 +180,9 @@ contract! {
     /// A water of the place that the person could fish, and what is left in it of the day's fish.
     pub struct WaterHere { pub water: WaterId, pub stock: u16 }
 
+    /// A game of the place that is about in this season, and how many head of it the place holds now.
+    pub struct GameHere { pub game: GameId, pub head: u16 }
+
     /// What daily life finds at a place: the day's weather, and the waters there that the
     /// person could fish, ascending. A hidden water is among them only for someone who
     /// has found it or been told of it.
@@ -187,7 +190,9 @@ contract! {
         /// What the shops here charge this person for a unit of each stock and pay them
         /// for one, where the place trades in bulk.
         pub market: Option<StockQuotes>, pub housing: LocalHousing, pub stations: Vec<StationQuote>, pub leisure: LocalLeisure,
-        #[serde(default)] pub care: LocalCare }
+        #[serde(default)] pub care: LocalCare,
+        /// The game of the place in season, ascending, with what is left of each.
+        #[serde(default)] pub game: Vec<GameHere> }
 
     /// A town's prices for bulk by the unit, each in the order of the stocks.
     pub struct StockQuotes { pub buy: [u32; 5], pub sell: [u32; 5] }

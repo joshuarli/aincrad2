@@ -511,6 +511,7 @@ impl<'a> Ctx<'a> {
             Origin::Forage(place)=>format!("foraged at {}",self.mention(Ref::Location(place))),
             Origin::Find(place)=>format!("found at {}",self.mention(Ref::Location(place))),
             Origin::Fish(water)=>format!("left by the great fish of {}",escape(&content.waters[water.index()].name)),
+            Origin::Game(game)=>format!("taken from the {} of {}",escape(&content.game[game.index()].name),self.mention(Ref::Location(content.game[game.index()].location))),
             Origin::Chest(chest)=>format!("kept in {}",escape(&a2_sim::life::making::chest_words(content,chest))),
             Origin::Quest(errand)=>format!("given for {}",escape(&content.errands[errand.index()].title)),
             Origin::Shop(_)=>"sold in a shop".into(),

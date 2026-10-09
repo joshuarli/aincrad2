@@ -1,0 +1,24 @@
+pack "world"
+
+// The game of floor 8: what lives along the limbs and bridges of the giant trees and is
+// stalked, not fought, with where and when each is about.
+
+game "Bough Pigeon" {
+    location "Canopy Road"
+    meat "Game Bird"
+    stock 14
+    regrow 3
+    wariness 200
+}
+
+// The guans call and feed in the crowns only at first light, and sit silent and unseen
+// through the rest of the day.
+game "Crested Guan" {
+    location "Bridge Grove"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 260
+    from-hour 4
+    to-hour 9
+}

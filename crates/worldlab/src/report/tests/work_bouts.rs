@@ -11,6 +11,7 @@ fn bout(saved:&SavedRun,id:u32,player:u32,subject:Subject,skill:u16)->Record {
     let (at,profile)=pack.work.iter().enumerate().find(|(_,profile)|match subject {
         Subject::Recipe(recipe)=>profile.kind==Kind::Cooking&&profile.recipes.contains(&saved.content.recipes[recipe.index()].name),
         Subject::Fish(fish)=>profile.kind==Kind::Line&&profile.fish.as_ref()==Some(&saved.content.items[fish.index()].name),
+        Subject::Game(game)=>profile.kind==Kind::Stalk&&profile.game.contains(&saved.content.game[game.index()].name),
     }).expect("the subject has a work profile");
     let setup=a2_battle::work::setup(pack,profile,u64::from(id)+7,skill,0);
     let outcome=a2_battle::work::resolve(pack,profile,&setup,skill,Recorder::Off);

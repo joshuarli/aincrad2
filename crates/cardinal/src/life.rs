@@ -7,10 +7,10 @@ use a2_base::fixed::Permille;
 use a2_base::ids::*;
 
 /// The categories whose declarations get dense ids of their own.
-pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","moment"];
+pub(super) const NAMED:&[&str]=&["water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","moment"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule","stalking"];
 mod leisure;
 mod nerve;
 mod relationships;
@@ -56,6 +56,8 @@ const INGREDIENT:&[Field]=&[req("group",T),FROM,RAW_RISK,opt("prepare",T)];
 const FISH:&[Field]=&[opt("named",F),opt("strength",W),opt("lore",T),RAW_RISK,opt("prepare",T)];
 const WATER:&[Field]=&[req("location",T),opt("hidden",F),req("describe",T),req("stock-per-day",W),opt("named-fish",T),
     many("catch",T).with(&[("weight",Is::Whole,true),("min-proficiency",Is::Whole,true),("from-hour",Is::Whole,false),("to-hour",Is::Whole,false),("weather",Is::Text,false),("bait",Is::Text,false)])];
+const GAME:&[Field]=&[req("location",T),req("meat",T),req("stock",W),req("regrow",W),req("wariness",W),opt("hide",W),opt("bone",W),opt("from-hour",W),opt("to-hour",W),opt("weather",T),many("season",T)];
+const STALKING:&[Field]=&[req("find-at-novice",W),req("find-at-master",W),req("notice-step",W),req("spoiled-below",W),req("tool-pull",W),req("notice-pull",W),req("contest-even",W),req("skill-gain",W),req("encounters",W),req("hunted-out",W),req("bag",W)];
 const RECIPE:&[Field]=&[req("craft",T),req("station",T),req("tier",T),opt("makes",T).with(QTY),opt("makes-part",T).with(QTY),opt("tempers",W).with(&[("success",Is::Whole,true)]),req("difficulty",W),req("minutes",W),
     many("fuel",TW),many("part",TW),many("key",TW),many("ingredient",TW),many("ingredient-of",TW),many("step",T),opt("servings",W),opt("batch-days",W),opt("ages",F),opt("needs-cask",F),opt("in-book",T)];
 const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T),opt("genuine",F),opt("keeps",F)];
@@ -91,7 +93,7 @@ const HOUSEHOLD:&[Field]=&[many("bed",T).with(&[("comfort",Is::Whole,true),("pri
 
 fn shape(category:&str)->Option<&'static [Field]> {
     Some(match category {
-        "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
+        "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"game"=>GAME,"stalking"=>STALKING,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
         "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,
         other=>return relationships::shape(other).or_else(||nerve::shape(other)).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)),
@@ -185,6 +187,7 @@ impl Decl<'_> {
             OriginHow::BossPart=>Origin::BossPart(BossId(named("boss")?)),
             OriginHow::Quest=>Origin::Quest(ErrandId(named("errand")?)),
             OriginHow::Chest=>Origin::Chest(ChestId(named("chest")?)),
+            OriginHow::Game=>Origin::Game(GameId(named("game")?)),
         })
     }
 }
@@ -223,6 +226,24 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                     weather:named("weather").map(|kind|d.listed("weather",kind,Weather::parse)).transpose()?,bait:named("bait").map(|bait|d.item(bait)).transpose()?})
             }).collect::<Result<_>>()?;
             pack.waters.push(WaterDef {id:WaterId(d.own()?),name,location:d.location("location")?,hidden:d.flag("hidden"),describe:d.text("describe"),stock_per_day:d.whole("stock-per-day")?,named_fish:d.opt_item("named-fish")?,catches});
+        }
+        "game"=>{
+            let hours=match (d.opt_whole::<u8>("from-hour")?,d.opt_whole::<u8>("to-hour")?) {
+                (Some(from),Some(to)) if from<24 && to<24=>Some((from,to)),(None,None)=>None,
+                _=>return Err(source.error("a game gives from-hour and to-hour together, each 0..23")),
+            };
+            let mut seasons=d.all("season").map(|node|d.listed("season",value(node,0),Season::parse)).collect::<Result<Vec<_>>>()?;
+            seasons.sort_unstable();
+            if seasons.windows(2).any(|pair|pair[0]==pair[1]) {return Err(source.error("a game names each of its seasons once"));}
+            pack.game.push(GameDef {id:GameId(d.own()?),name,location:d.location("location")?,meat:d.item(&d.text("meat"))?,stock:d.whole("stock")?,regrow:d.whole("regrow")?,wariness:d.whole("wariness")?,
+                hide:d.opt_whole("hide")?.unwrap_or(0),bone:d.opt_whole("bone")?.unwrap_or(0),hours,weather:d.opt_text("weather").map(|kind|d.listed("weather",&kind,Weather::parse)).transpose()?,seasons});
+        }
+        "stalking"=>{
+            // What stalking is belongs to the skill it is the practice of, and a pack says it once.
+            d.id("skill",&name)?;
+            if pack.stalking!=StalkingDef::default() {return Err(source.error("a pack has one stalking block"));}
+            pack.stalking=StalkingDef {find_at_novice:d.whole("find-at-novice")?,find_at_master:d.whole("find-at-master")?,notice_step:d.whole("notice-step")?,spoiled_below:d.whole("spoiled-below")?,tool_pull:d.whole("tool-pull")?,notice_pull:d.whole("notice-pull")?,
+                contest_even:d.whole("contest-even")?,skill_gain:d.whole("skill-gain")?,encounters:d.whole("encounters")?,hunted_out:d.whole("hunted-out")?,bag:d.whole("bag")?};
         }
         "recipe"=>{
             let made=|field:&str|d.one(field).map(|node|Ok::<_,Error>((value(node,0),d.need::<u16>(node,"qty")?))).transpose();
@@ -400,7 +421,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
 /// Puts each table that has ids of its own in id order, which is how it is indexed.
 pub(super) fn finish(pack:&mut Content) {
     macro_rules! sort {($($field:ident),*)=>{$(pack.$field.sort_by_key(|def|def.id);)*};}
-    sort!(waters,recipes,chests,dwellings,vistas,feast_days,errands,pastimes);
+    sort!(waters,game,recipes,chests,dwellings,vistas,feast_days,errands,pastimes);
     leisure::finish(pack);
 }
 
@@ -409,8 +430,9 @@ pub(super) fn finish(pack:&mut Content) {
 /// shares of a catch table and of a floor's weather come to the whole.
 pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     macro_rules! dense {($($field:ident),*)=>{$(if pack.$field.iter().enumerate().any(|(index,def)|def.id.index()!=index) {return Err(Error::new(concat!("content: ",stringify!($field)," IDs must form a dense table")));})*};}
-    dense!(waters,recipes,chests,dwellings,vistas,feast_days,errands,pastimes);
+    dense!(waters,game,recipes,chests,dwellings,vistas,feast_days,errands,pastimes);
     if !pack.waters.is_empty() && pack.angling==AnglingDef::default() {return Err(Error::new("content: a pack with waters says what fishing is in an angling block"));}
+    if !pack.game.is_empty() && pack.stalking==StalkingDef::default() {return Err(Error::new("content: a pack with game says what stalking is in a stalking block"));}
     if !pack.dwellings.is_empty() && pack.household.tenures.is_empty() {return Err(Error::new("content: a pack with dwellings needs a household block to say how they are held"));}
     // A week under one roof is no one event, so there is none for a memory of it to point at.
     if pack.household.warm.iter().chain(pack.household.grates.iter().map(|grate|&grate.rule)).any(|rule|pack.rel_rules[rule.index()].memory) {return Err(Error::new("content: the relationship rules a household block names say memory #false"));}
@@ -443,6 +465,15 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 }
                 if water.catches.iter().map(|line|u32::from(line.weight)).sum::<u32>()!=1000 {return refuse("its catch weights add to 1000".into());}
             }
+            "game"=>{
+                let game=pack.game.iter().find(|def|def.name==name).expect("compiled game");
+                let place=&pack.locations[game.location.index()];
+                // Game lives in the open country, and a town is no place to go after it.
+                if place.safe || place.kind!=LocationKind::Field {return refuse(format!("it lives at {}, which is no field",place.name));}
+                if game.regrow==0 || game.regrow>game.stock {return refuse("it regrows at least one head a day and no more than it holds".into());}
+                let Some(meat)=pack.ingredients.iter().find(|def|def.item==game.meat) else {return refuse(format!("its meat {} is no ingredient",called(game.meat)));};
+                if meat.group!=FoodGroup::Game || !matches!(meat.from,Origin::Game(_)) {return refuse(format!("its meat {} is game: of the game group, and from how=\"game\"",called(game.meat)));}
+            }
             "recipe"=>{
                 let recipe=pack.recipes.iter().find(|def|def.name==name).expect("compiled recipe");
                 if let Some((key,_))=recipe.keys.iter().find(|(key,_)|keys.binary_search(key).is_err()) {return refuse(format!("it asks for the key {}, which is not a key",called(*key)));}
@@ -465,7 +496,10 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 let tool=pack.tools.iter().find(|def|called(def.item)==name).expect("compiled tool");
                 if (tool.kind==ToolKind::Light)!=(tool.burn_minutes>0)||tool.kind!=ToolKind::Light&&tool.fuel.is_some() {return refuse("only lights have positive burn minutes or fuel".into());}
                 if tool.fuel.is_some_and(|fuel|fuel==tool.item) {return refuse("a reusable lamp cannot burn itself as fuel".into());}
-                if let Some(opened)=tool.opens.iter().find(|opened|fish.binary_search(opened).is_err()) {return refuse(format!("it opens {}, which is not a fish",called(*opened)));}
+                // A rod opens fish; a tool of game opens the meat of the game it takes.
+                if tool.kind==ToolKind::Game {
+                    if let Some(opened)=tool.opens.iter().find(|opened|!pack.game.iter().any(|game|game.meat==**opened)) {return refuse(format!("it opens {}, which is the meat of no game",called(*opened)));}
+                } else if let Some(opened)=tool.opens.iter().find(|opened|fish.binary_search(opened).is_err()) {return refuse(format!("it opens {}, which is not a fish",called(*opened)));}
             }
             "chest"=>{
                 let chest=pack.chests.iter().find(|def|def.name==name).expect("compiled chest");

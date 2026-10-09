@@ -68,3 +68,5 @@ sentence "practice-opened" "{healer} opened a practice at {loc}."
 sentence "practice-closed" "{healer} closed the practice they kept at {loc}."
 sentence "forage" "{foragers} went off the path at {loc} after what grows there."
 sentence "forage-found" "Off the path after herbs, {finder} came on a way to {loc} that nobody had shown them."
+
+sentence "stalk" "{stalkers} went quietly after the game at {loc}."

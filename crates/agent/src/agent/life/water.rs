@@ -68,7 +68,7 @@ fn within_reach(view: &Deliberation, content: &Content, line: &CatchDef, hour: u
 /// reachable now. A local stock quote discounts bites; a remote water's current
 /// depletion is unknown, so its authored full stock is the planning estimate.
 /// Grade payouts round before expectations, as the actual vendor payment does.
-fn hour_worth(view: &Deliberation, content: &Content, water: &WaterDef) -> i64 {
+pub(in crate::agent) fn hour_worth(view: &Deliberation, content: &Content, water: &WaterDef) -> i64 {
     let rules=&content.angling;
     let reached=i64::from(proficiency(view,content));
     let shift=content.tools.iter().filter(|tool|tool.kind==ToolKind::Rod&&view.me.inventory.iter().any(|held|held.kind==tool.item)).map(|tool|tool.grade_shift).max().unwrap_or(0);
@@ -244,12 +244,12 @@ fn bait_for_an_angler(view: &Deliberation, content: &Content) -> Option<Act> {
 
 /// Whether what the person means to do is work that brings something in: a hunt, a line,
 /// a search, something made or mended.
-fn plan_earns(view: &Deliberation, content: &Content) -> bool {
+pub(in crate::agent) fn plan_earns(view: &Deliberation, content: &Content) -> bool {
     view.mind.intention.as_ref().is_some_and(|intention| intention.steps.iter().skip(usize::from(intention.step)).any(|step| match step {
-        BoundStep::Action(action) | BoundStep::Repeat { action, .. } => matches!(action, Action::Hunt { .. } | Action::Fish { .. } | Action::Explore | Action::FightBoss | Action::Make { .. } | Action::Repair { .. } | Action::WriteGuide { .. } | Action::CopyGuide { .. }),
+        BoundStep::Action(action) | BoundStep::Repeat { action, .. } => matches!(action, Action::Hunt { .. } | Action::Fish { .. } | Action::Stalk { .. } | Action::Explore | Action::FightBoss | Action::Make { .. } | Action::Repair { .. } | Action::WriteGuide { .. } | Action::CopyGuide { .. }),
         // Deferred work still describes what the route is for; binding it later does not make the plan idle.
         BoundStep::Pending {method,step,..}=>match content.methods[method.index()].steps[usize::from(*step)].operator {
-            a2_content::StepOperator::Verb(verb)=>matches!(content.runtime.verb_name(verb),Some(VerbName::Hunt|VerbName::Fish|VerbName::Explore|VerbName::FightBoss|VerbName::Make|VerbName::Repair|VerbName::WriteGuide|VerbName::CopyGuide)),
+            a2_content::StepOperator::Verb(verb)=>matches!(content.runtime.verb_name(verb),Some(VerbName::Hunt|VerbName::Fish|VerbName::Stalk|VerbName::Explore|VerbName::FightBoss|VerbName::Make|VerbName::Repair|VerbName::WriteGuide|VerbName::CopyGuide)),
             _=>false,
         },
         _=>false,

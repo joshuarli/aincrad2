@@ -15,7 +15,7 @@ pub struct MomentState { pub first_finder:Option<PlayerId>, pub found:Option<Sim
 
 pub(in crate::life) fn at_hour(hour:u8,hours:(u8,u8))->bool {if hours.0<=hours.1 {(hours.0..=hours.1).contains(&hour)}else{hour>=hours.0||hour<=hours.1}}
 fn occasion(content:&Content,action:&Action)->Option<MomentOccasion> {
-    Some(match action {Action::Travel {..}=>MomentOccasion::Walk,Action::Forage {..}=>MomentOccasion::Forage,Action::Fish {..}=>MomentOccasion::Fish,Action::HangOut {..}=>MomentOccasion::Evening,
+    Some(match action {Action::Travel {..}=>MomentOccasion::Walk,Action::Forage {..}|Action::Stalk {..}=>MomentOccasion::Forage,Action::Fish {..}=>MomentOccasion::Fish,Action::HangOut {..}=>MomentOccasion::Evening,
         Action::Relax {pastime,..}=>match content.pastimes[pastime.index()].needs {Some(a2_content::PastimeNeed::Vista)=>MomentOccasion::Vista,_=>MomentOccasion::Evening},_=>return None})
 }
 impl World {

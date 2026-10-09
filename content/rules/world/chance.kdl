@@ -213,3 +213,18 @@ chance-draw "nerve-entry" { lean 0; stream "break"; good "choice"; }
 
 chance-draw "crime-notice" { lean 20; stream "crime"; good "higher"; }
 chance-draw "bribe-silence" { lean 20; stream "crime"; good "failure"; }
+chance-draw "stalk-find" {
+    stream "stalking"
+    good "success"
+    lean 50
+}
+chance-draw "stalk-kind" {
+    stream "stalking"
+    good "choice"
+    lean 0
+}
+chance-draw "stalk-grade" {
+    stream "stalking"
+    good "higher"
+    lean 50
+}

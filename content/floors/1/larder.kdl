@@ -50,8 +50,8 @@ item "Field Hare" {
 }
 
 ingredient "Field Hare" {
-    group "red-meat"
-    from how="forage" id="West Field"
+    group "game"
+    from how="game" id="Field Hare"
     raw-risk "violent-sickness" chance=400
 }
 
