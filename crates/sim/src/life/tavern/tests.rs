@@ -41,7 +41,15 @@ fn sleep(world:&mut World,id:PlayerId) {
     world.players[id.index()].policy.lodging=Lodging::Bunk;
     let report=world.apply(id,Turn {acts:Vec::new(),action:Action::Rest {hours:6}});
     assert_eq!(report.action_failure,None);
+    // The bed is paid for as the rest begins, which is all that is under test: nobody is
+    // left abed, and nothing of the night is left to run once the clock is moved.
+    world.players[id.index()].activity=None;world.queue.clear();
 }
+/// `minute` of `day` on the clock, which starts at the evening of day 0.
+fn clock(day:u32,minute:u32)->SimTime {SimTime(day*a2_base::time::MINUTES_PER_DAY+minute-a2_base::time::T0_MINUTE_OF_DAY)}
+/// The fixtures move the clock by hand rather than through the days' turning, so each day
+/// passed this way is given its fame sample before the invariants are checked.
+fn sound(world:&mut World) {world.sync_fame_fixture();world.validate_invariants().unwrap();}
 
 #[test]
 fn a_house_nobody_keeps_is_taken_on_for_a_weeks_rent_by_one_keeper_at_a_time() {
@@ -81,7 +89,7 @@ fn a_week_closes_its_takings_and_a_keeper_who_cannot_pay_the_next_rent_loses_the
     world.time=SimTime(14*1440);world.day_taverns();
     assert_eq!((world.taverns[index].keeper,told(&world,"tavern-lost")),(None,vec![vec![A]]));
     assert_eq!(world.players[A.index()].wallet,rent-1,"a rent that cannot be paid is not taken in part");
-    world.validate_invariants().unwrap();
+    sound(&mut world);
 }
 
 #[test]
@@ -109,7 +117,7 @@ fn a_tavern_with_rooms_is_the_towns_inn_and_its_beds_pay_its_keeper_while_the_ke
     sleep(&mut world,PlayerId(3));
     assert_eq!((world.players[A.index()].wallet,world.money_sinks),(keeper+fee,sinks+u64::from(fee)));
     world.players[A.index()].body.location=town(&world);
-    world.validate_invariants().unwrap();
+    sound(&mut world);
 }
 
 #[test]
@@ -137,7 +145,7 @@ fn an_evening_counts_its_crowd_moves_the_houses_standing_and_shows_it_to_whoever
     for dead in [B,A] {world.players[dead.index()].body.hp=0;world.die(dead,at,&[],&[],&[],crate::state::DeathCause::Unknown);}
     assert!(world.taverns[index].regulars.iter().all(|regular|regular.patron!=B));
     assert_eq!(world.taverns[index].keeper,None);
-    world.validate_invariants().unwrap();
+    sound(&mut world);
 }
 
 #[test]
@@ -201,7 +209,7 @@ fn a_keeper_stands_a_trusted_regular_a_tab_owed_from_the_next_morning_and_paid_b
     assert_eq!(status(&world,tab),OStatus::Met);
     assert_eq!((world.players[A.index()].wallet,world.players[B.index()].wallet),(keeper,patron));
     assert!(!told(&world,"commitment-kept").is_empty());
-    world.validate_invariants().unwrap();
+    sound(&mut world);
 }
 
 #[test]
@@ -221,7 +229,7 @@ fn a_tab_left_unpaid_is_a_broken_promise_that_costs_the_debtor_with_the_keeper()
         assert!(tie.reliability[3]<0,"the keeper holds the debtor's word as worth less");
         if !spent {assert!(tie.memories.iter().any(|memory|memory.commitment==Some(tab)),"a debtor who could have paid and stayed away is remembered for it");}
         assert_eq!(world.observe(B).here.life.tavern.map(|house|house.credit),None,"away from the town there is no house to run a tab at");
-        world.validate_invariants().unwrap();
+        sound(&mut world);
     }
 }
 
@@ -235,15 +243,15 @@ fn a_house_holds_the_nights_event_on_its_evening_session_on_schedule_and_the_fea
     let at=town(&world);
     assert_eq!(act(&mut world,A,Act::KeepTavern),None);
     let singing=pastime(&content,"singing");
-    world.time=SimTime(ordinary(&content,1,2)*1440+1200);
+    world.time=clock(ordinary(&content,1,2),1200);
     assert_eq!((world.house_event(at,0),world.house_event(at,1),world.house_event(at,2)),(None,Some(singing),None),"the night is held at the evening session alone");
     assert_eq!(world.observe(B).here.life.tavern.unwrap().events,[HouseEventHere {slot:1,pastime:singing}]);
-    world.time=SimTime(ordinary(&content,1,0)*1440+1200);
+    world.time=clock(ordinary(&content,1,0),1200);
     assert_eq!(world.house_event(at,1),Some(pastime(&content,"dice")),"cards and dice on the first night of the week");
-    world.time=SimTime(ordinary(&content,1,1)*1440+1200);
+    world.time=clock(ordinary(&content,1,1),1200);
     assert_eq!(world.house_event(at,1),None,"a night with no event");
     let feast=content.feast_days.first().expect("the pack keeps feast days");
-    world.time=SimTime(u32::from(feast.day_of_year)*1440+1200);
+    world.time=clock(u32::from(feast.day_of_year),1200);
     assert_eq!(world.house_event(at,1),Some(pastime(&content,"feasting")));
     // A house nobody keeps shows no nights.
     assert_eq!(act(&mut world,A,Act::LeaveTavern),None);
@@ -260,7 +268,7 @@ fn a_night_is_held_only_when_the_keeper_sits_in_and_then_the_room_has_it_and_pay
         let mut world=world(&content);
         let at=town(&world);let index=tavern(&world);
         assert_eq!(act(&mut world,A,Act::KeepTavern),None);
-        world.time=SimTime(ordinary(&content,1,2)*1440+1260);
+        world.time=clock(ordinary(&content,1,2),1260);
         let (keeper,patron)=(world.players[A.index()].wallet,world.players[B.index()].wallet);
         let start=world.taverns[index].standing;
         let room:Vec<PlayerId>=if keeper_in {vec![A,B,C]} else {vec![B,C]};
@@ -278,23 +286,26 @@ fn a_night_is_held_only_when_the_keeper_sits_in_and_then_the_room_has_it_and_pay
             assert!(!had(&world,B),"no keeper, no night");
             assert_eq!(world.players[B.index()].wallet,patron);
         }
-        world.validate_invariants().unwrap();
+        sound(&mut world);
     }
 }
 
-/// A and B in one guild, C and D in another, both of the fourth level; with `feud`, the
-/// second has declared a feud on the first.
+/// A and B in one guild, C and D in another, both registered and of the fourth level; with
+/// `feud`, the second has declared a feud on the first.
 fn two_guilds(content:&Content,feud:bool)->(World,GroupId,GroupId) {
     let mut world=world(content);
     for (from,to) in [(A,B),(C,PlayerId(3))] {crate::guilds::tests::accept(&mut world,from,to);}
     let (first,second)=(world.players[A.index()].group.unwrap().group,world.players[C.index()].group.unwrap().group);
-    for group in [first,second] {world.groups[group.index()].guild.level=4;}
+    // A guild of any level is a registered one, which has a rule.
+    for group in [first,second] {let guild=&mut world.groups[group.index()].guild;guild.level=4;guild.rule=Some(a2_protocol::GuildRule::Founder);}
     if feud {world.groups[second.index()].guild.stances.push(a2_protocol::GuildRelation {group:first,stance:a2_protocol::GuildStance::Feud,until:SimTime(1_000_000),promise:None});}
     world.queue.clear();
     (world,first,second)
 }
+/// Has someone sit in at the first town's noon session the next day, from twenty minutes
+/// before it begins.
 fn sit_in(world:&mut World,id:PlayerId)->Option<Failure> {
-    world.time=SimTime(world.time.day()*1440+700);
+    world.time=clock(world.time.day()+1,700);
     let failure=world.apply(id,Turn {acts:Vec::new(),action:Action::HangOut {slot:0}}).action_failure;
     world.players[id.index()].activity=None;world.queue.clear();
     failure
@@ -317,7 +328,7 @@ fn a_keeper_gives_the_house_to_their_guild_and_it_turns_away_whoever_belongs_to_
         assert_eq!(act(&mut world,A,Act::TavernGuild {guild:false}),None);
         assert_eq!(told(&world,"tavern-made-neutral"),[vec![A]]);
         assert_eq!(sit_in(&mut world,C),None,"neutral ground turns nobody away");
-        world.validate_invariants().unwrap();
+        sound(&mut world);
     }
     // Only a keeper who belongs to a guild gives the house to one.
     let content=shipped();let mut world=world(&content);
@@ -354,5 +365,5 @@ fn a_house_is_a_guilds_only_while_its_keeper_belongs_to_that_guild() {
     world.leave_group(A,a2_protocol::GroupLeaveReason::Company).unwrap();
     world.time=SimTime(world.time.day()*1440+1440);world.day_taverns();
     assert_eq!(world.taverns[index].guild,None);
-    world.validate_invariants().unwrap();
+    sound(&mut world);
 }
