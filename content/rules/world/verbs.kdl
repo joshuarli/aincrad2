@@ -242,6 +242,17 @@ verb "propose" {
     chronicle "commitment-proposed"
 }
 
+verb "end-apprenticeship" {
+    kind "act"
+    resolver "end-apprenticeship"
+    describe "End your apprenticeship with someone: as their apprentice you leave it, as their master you release them."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle "apprentice-left" "apprentice-released"
+}
+
 verb "reply" {
     kind "act"
     resolver "reply"

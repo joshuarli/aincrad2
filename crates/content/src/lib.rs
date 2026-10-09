@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 56;
+pub const PACK_FORMAT: u32 = 57;
 
 #[macro_use]
 pub mod stats;
@@ -41,7 +41,7 @@ pub mod making;
 pub mod runtime;
 pub mod sheet;
 mod materials;
-pub use materials::{MaterialsDef, Need, StockMarketDef};
+pub use materials::{ApprenticeshipDef, MaterialsDef, Need, StockMarketDef};
 pub mod codex;
 pub mod telling;
 mod garden;

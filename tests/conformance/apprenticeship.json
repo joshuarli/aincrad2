@@ -1,0 +1,32 @@
+{
+  "acts": [
+    {
+      "propose": {
+        "to": 23,
+        "proposal": {
+          "apprenticeship": {
+            "skill": 5,
+            "fee": 20,
+            "days": 14,
+            "at": 0,
+            "window": {
+              "start": 600,
+              "end": 660
+            }
+          }
+        },
+        "via": null
+      }
+    },
+    {
+      "end-apprenticeship": {
+        "with": 41
+      }
+    }
+  ],
+  "action": {
+    "wait": {
+      "minutes": 60
+    }
+  }
+}

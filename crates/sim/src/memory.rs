@@ -60,7 +60,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
-        moments, waters, game, chests, batches, dwellings, garden, weather: _, weather_history: _, weather_day: _, first_made, lots, traps, rooms,
+        moments, waters, game, chests, batches, apprenticeships, dwellings, garden, weather: _, weather_history: _, weather_day: _, first_made, lots, traps, rooms,
     } = world;
     bytes(1, size_of::<World>())
         + table(&work.records,|record|record.setup.heap_bytes()) + vec_backing(&work.attempted)
@@ -92,7 +92,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + decision_scratch.backing()
         + observer_allocation_bound(world)
         + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
-        + crate::life::larder::waters_backing(waters) + vec_backing(game) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings) + garden.backing()
+        + crate::life::larder::waters_backing(waters) + vec_backing(game) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + crate::life::making::apprenticeship::terms_backing(apprenticeships) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings) + garden.backing()
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events)
         + vec_backing(propagation)
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
@@ -330,7 +330,7 @@ fn act_backing(act: &Act) -> u64 {
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
         | Act::AnnounceRaid {..} | Act::NpcService {..}
         | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..}
-        | Act::FoundBand {..} | Act::LeaveGroup {..} | Act::GroupPolicy {..} | Act::GivePurse {..} | Act::PayFromPurse {..} | Act::BuyStock {..} | Act::SellStock {..} | Act::Practise {..}|Act::Light {..}|Act::AskTurnBack | Act::Accuse {..} | Act::AttackPlayer {..} | Act::PostBounty {..} => 0,
+        | Act::FoundBand {..} | Act::LeaveGroup {..} | Act::GroupPolicy {..} | Act::GivePurse {..} | Act::PayFromPurse {..} | Act::BuyStock {..} | Act::SellStock {..} | Act::Practise {..}|Act::EndApprenticeship {..}|Act::Light {..}|Act::AskTurnBack | Act::Accuse {..} | Act::AttackPlayer {..} | Act::PostBounty {..} => 0,
     }
 }
 
@@ -343,7 +343,7 @@ fn proposal_backing(proposal: &Proposal) -> u64 {
         Proposal::Escort {payment,..} => bundle_backing(payment),
         Proposal::GuildAttackOrder {..}|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}|Proposal::GuildOrder {..}|Proposal::Membership | Proposal::Pay {..} | Proposal::Meet {..} | Proposal::PartyInvite | Proposal::Friend
         | Proposal::RaidSignup {..} | Proposal::Duel {..} | Proposal::Bribe {..}
-        | Proposal::Date {..}|Proposal::Marriage {..}|Proposal::Intimacy {..}|Proposal::Reconcile {..}| Proposal::Lesson {..} | Proposal::Outing {..} | Proposal::Spar {..} | Proposal::Tenancy {..} | Proposal::Loan {..} | Proposal::Meal {..} => 0,
+        | Proposal::Date {..}|Proposal::Marriage {..}|Proposal::Intimacy {..}|Proposal::Reconcile {..}| Proposal::Lesson {..} | Proposal::Apprenticeship {..} | Proposal::Outing {..} | Proposal::Spar {..} | Proposal::Tenancy {..} | Proposal::Loan {..} | Proposal::Meal {..} => 0,
     }
 }
 

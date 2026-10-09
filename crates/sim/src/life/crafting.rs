@@ -236,8 +236,9 @@ impl World {
     }
 
     /// Checks that `id` can begin this work now and says how many minutes it takes.
+    /// An apprentice at hand takes time off it; the station is still paid for the work's hours.
     pub(crate) fn begin_make(&self,id:PlayerId,recipe:RecipeId,item:Option<ItemId>,patient:Option<PlayerId>,commission:Option<CommitmentId>)->Result<u32,Failure> {
-        self.plan_make(id,recipe,item,patient,commission).map(|plan|plan.minutes)
+        self.plan_make(id,recipe,item,patient,commission).map(|plan|self.with_apprentice_labour(id,plan.craft,plan.minutes))
     }
 
     /// Does the work: pays for the station, spends what the recipe asks, and puts what
@@ -279,13 +280,18 @@ impl World {
         }
         let produced_grade=if self.players[id.index()].nerve.course.next_grade_loss {grade.saturating_sub(1).max(1)}else{grade};
         match plan.work {
-            Work::Temper {item,plus,success}=>return self.temper(id,item,plus,success,commission,Some(id)),
+            Work::Temper {item,plus,success}=>{
+                self.temper(id,item,plus,success,commission,Some(id))?;
+                self.apprentice_lesson(id,plan.craft,&def,self.training_tier(&def));
+                return Ok(());
+            }
             Work::Limb {patient,part}=>self.fit_limb(id,patient,part,&def,plan.grade,location,figures),
             Work::Make {unknown}=>self.put_made(id,&def,grade,unknown,commission,location,figures)?,
             Work::TakeApart {..}=>unreachable!("returned above"),
         }
         if let Some(mut bout)=bout {if let Some(Output::Graded(kind))=self.content.output(&def) {bout.product=Some(Graded {kind,grade:produced_grade,qty:self.output_count(id,&def)});}self.keep_work_record(bout);}
         self.practise(id,plan.craft,&def,grade);
+        self.apprentice_lesson(id,plan.craft,&def,self.training_tier(&def));
         Ok(())
     }
 
@@ -307,9 +313,14 @@ impl World {
         }
         None
     }
+    /// How far work of a training tier can take anyone in its craft.
+    pub(crate) fn craft_ceiling(&self,tier:ItemRarity)->u16 {
+        let ceiling=self.content.curves[self.content.runtime.curve(CurveName::CraftTrainingCeilingByTier).expect("craft training curve exists").index()].curve.eval(tier as i32);
+        u16::try_from(ceiling).ok().filter(|ceiling|*ceiling<=1000).expect("craft ceiling is a proficiency")
+    }
     /// The item's rarity bounds its recipe's training tier. Parts use the authored
     /// work tier; tempering also checks the existing piece before learning.
-    fn training_tier(&self,def:&RecipeDef)->ItemRarity {match self.content.output(def).expect("a making has a validated output") {Output::Unique(kind)|Output::Graded(kind)=>def.tier.min(self.content.items[kind.index()].rarity),Output::Part(_)|Output::Tempering {..}=>def.tier}}
+    pub(crate) fn training_tier(&self,def:&RecipeDef)->ItemRarity {match self.content.output(def).expect("a making has a validated output") {Output::Unique(kind)|Output::Graded(kind)=>def.tier.min(self.content.items[kind.index()].rarity),Output::Part(_)|Output::Tempering {..}=>def.tier}}
     /// Cheap work teaches beginners but cannot replace advanced practice. Only new
     /// learning is bounded: a skilled maker never loses proficiency by doing simple
     /// work. Shared fractional rounding still lets a beginner learn from a small gain.
@@ -535,32 +546,32 @@ impl World {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use a2_content::{Content, IngredientNeed, DrinkDef, DrinkKind, FloorLifeDef, FoodGroup, IngredientDef, ItemKindDef, MaterialDef, Origin, SkillDef};
     use a2_protocol::{Act, Action, NpcService, Proposal, Turn, Window};
 
-    const TOWN:LocationId=LocationId(0);
-    const FIELD:LocationId=LocationId(1);
-    const SMITHING:SkillId=SkillId(1);
-    const COOKING:SkillId=SkillId(3);
-    const MIXING:SkillId=SkillId(4);
-    const ME:PlayerId=PlayerId(0);
-    const OTHER:PlayerId=PlayerId(1);
-    const POTION:ItemKindId=ItemKindId(1);
-    const SPEAR:ItemKindId=ItemKindId(2);
-    const RAPIER:ItemKindId=ItemKindId(3);
-    const AMBER:ItemKindId=ItemKindId(4);
-    const ORE:ItemKindId=ItemKindId(5);
-    const TROUT:ItemKindId=ItemKindId(6);
-    const GREENS:ItemKindId=ItemKindId(7);
-    const STEW:ItemKindId=ItemKindId(8);
-    const ALE:ItemKindId=ItemKindId(9);
+    pub(crate) const TOWN:LocationId=LocationId(0);
+    pub(crate) const FIELD:LocationId=LocationId(1);
+    pub(crate) const SMITHING:SkillId=SkillId(1);
+    pub(crate) const COOKING:SkillId=SkillId(3);
+    pub(crate) const MIXING:SkillId=SkillId(4);
+    pub(crate) const ME:PlayerId=PlayerId(0);
+    pub(crate) const OTHER:PlayerId=PlayerId(1);
+    pub(crate) const POTION:ItemKindId=ItemKindId(1);
+    pub(crate) const SPEAR:ItemKindId=ItemKindId(2);
+    pub(crate) const RAPIER:ItemKindId=ItemKindId(3);
+    pub(crate) const AMBER:ItemKindId=ItemKindId(4);
+    pub(crate) const ORE:ItemKindId=ItemKindId(5);
+    pub(crate) const TROUT:ItemKindId=ItemKindId(6);
+    pub(crate) const GREENS:ItemKindId=ItemKindId(7);
+    pub(crate) const STEW:ItemKindId=ItemKindId(8);
+    pub(crate) const ALE:ItemKindId=ItemKindId(9);
 
     /// One recipe of each kind of thing that is made: a spear and a rare rapier, hafts, a
     /// stew and a skewer for the fire, an ale that stands and ages, a draught, and two
     /// temperings, the second of them rare work. Every station is free in the town.
-    fn pack()->Content {
+    pub(crate) fn pack()->Content {
         let mut c=crate::tests::fixture();
         crate::tests::workshop(&mut c,TOWN);
         c.vendors[0].smith=true;
@@ -602,21 +613,21 @@ mod tests {
     }
     /// A world of two in the town in which nobody decides anything, and the first of them
     /// follows `craft` at `proficiency` and knows every recipe.
-    fn world(craft:SkillId,proficiency:i32)->World {
+    pub(crate) fn world(craft:SkillId,proficiency:i32)->World {
         let mut world=World::new(&pack(),&a2_battle::BattlePack::default(),7);
         world.queue.clear();
         follow(&mut world,ME,craft,proficiency);
         for recipe in 0..world.content.recipes.len() {world.learn_recipe(ME,RecipeId(u16::try_from(recipe).unwrap()));}
         world
     }
-    fn follow(world:&mut World,id:PlayerId,craft:SkillId,proficiency:i32) {
+    pub(crate) fn follow(world:&mut World,id:PlayerId,craft:SkillId,proficiency:i32) {
         let player=&mut world.players[id.index()];
         player.slots[1]=Some(craft);player.proficiency.insert(craft,Permille::new(proficiency));
     }
-    fn recipe(world:&World,name:&str)->RecipeId {world.content.recipes.iter().find(|recipe|recipe.name==name).unwrap().id}
-    fn make(recipe:RecipeId)->Action {Action::Make {recipe,item:None,patient:None,commission:None}}
+    pub(crate) fn recipe(world:&World,name:&str)->RecipeId {world.content.recipes.iter().find(|recipe|recipe.name==name).unwrap().id}
+    pub(crate) fn make(recipe:RecipeId)->Action {Action::Make {recipe,item:None,patient:None,commission:None}}
     /// Begins a piece of work and sees it through, or says why it could not be begun.
-    fn work(world:&mut World,id:PlayerId,action:Action)->Result<(),Failure> {
+    pub(crate) fn work(world:&mut World,id:PlayerId,action:Action)->Result<(),Failure> {
         let report=world.apply(id,Turn {acts:Vec::new(),action});
         if let Some(failure)=report.action_failure {return Err(failure);}
         let ends=world.players[id.index()].activity.as_ref().expect("the work began").ends;
@@ -625,7 +636,7 @@ mod tests {
         world.validate_invariants().unwrap();
         Ok(())
     }
-    fn events<'a>(world:&'a World,name:&str)->Vec<&'a ChronicleEvent> {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).collect()}
+    pub(crate) fn events<'a>(world:&'a World,name:&str)->Vec<&'a ChronicleEvent> {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).collect()}
     fn pantry(world:&World,id:PlayerId)->Vec<(ItemKindId,u8,u16)> {world.players[id.index()].larder.pantry.iter().map(|held|(held.kind,held.grade,held.qty)).collect()}
     fn made_pieces(world:&World,kind:ItemKindId)->Vec<&ItemInstance> {world.items.iter().filter(|item|item.kind==kind&&item.grade>0).collect()}
 

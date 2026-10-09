@@ -62,6 +62,8 @@ impl World {
     pub(crate) fn life_death(&mut self,dead:PlayerId) {
         // The table is left empty: a cooked serving goes to no heir.
         self.end_sitting(dead);
+        // A term ends before anything of the dead is settled: nothing of either is held in it.
+        self.apprenticeships_after_death(dead);
         if self.players[dead.index()].group.is_some() {self.leave_group(dead,a2_protocol::GroupLeaveReason::Death).expect("death ends membership");}
         self.death_home(dead);
         self.death_making(dead);

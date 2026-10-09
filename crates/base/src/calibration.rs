@@ -261,6 +261,13 @@ world_policy!(MaterialsRulesPolicy {
     hunt_hours: u8,
     leaning: u16,
     errand_grade: u8,
+    apprentice_fee: u16,
+    apprentice_days: u16,
+    apprentice_max_days: u16,
+    apprentice_labour: u16,
+    apprentice_lesson_gain: u16,
+    graduation_lessons: u16,
+    pupils_for_name: u16,
 });
 
 world_policy!(CrimePolicy {
@@ -874,6 +881,11 @@ pub const CALIBRATION: Calibration = Calibration {
         vengeance_nerve_level: 4,
         guild_attack_without_oath_value: -1000,
         tenancy_refusal_margin: 1000,
+        offer_apprenticeship_priority: 340,
+        apprentice_work_priority: 1000,
+        apprenticeship_value: 600,
+        master_proficiency: 100,
+        master_lead: 50,
         guild_cohesion: GuildCohesionScoring {
             loyalty_weight: 800,
             sociability_weight: 600,
@@ -1197,6 +1209,16 @@ pub struct AgentScoring {
     pub vengeance_nerve_level: u8,
     pub guild_attack_without_oath_value: i32,
     pub tenancy_refusal_margin: u16,
+    /// Offering a term, and ending one, beside the other things done in passing.
+    pub offer_apprenticeship_priority: i32,
+    /// An apprentice's working day beside their master, against what else they meant to do.
+    pub apprentice_work_priority: i32,
+    /// What a term is worth to whoever is free to take it.
+    pub apprenticeship_value: i32,
+    /// The least proficiency at which someone offers terms, and how far below theirs they
+    /// believe a pupil must be to learn from them.
+    pub master_proficiency: u16,
+    pub master_lead: u16,
     pub guild_cohesion: GuildCohesionScoring,
 }
 impl Default for AgentScoring { fn default() -> Self { CALIBRATION.agent_scoring } }
@@ -1269,6 +1291,11 @@ impl AgentScoring {
         bytes.extend_from_slice(&self.vengeance_nerve_level.to_le_bytes());
         bytes.extend_from_slice(&self.guild_attack_without_oath_value.to_le_bytes());
         bytes.extend_from_slice(&self.tenancy_refusal_margin.to_le_bytes());
+        bytes.extend_from_slice(&self.offer_apprenticeship_priority.to_le_bytes());
+        bytes.extend_from_slice(&self.apprentice_work_priority.to_le_bytes());
+        bytes.extend_from_slice(&self.apprenticeship_value.to_le_bytes());
+        bytes.extend_from_slice(&self.master_proficiency.to_le_bytes());
+        bytes.extend_from_slice(&self.master_lead.to_le_bytes());
         self.guild_cohesion.write_identity(bytes);
     }
 }

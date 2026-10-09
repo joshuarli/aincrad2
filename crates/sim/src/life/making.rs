@@ -11,14 +11,16 @@ use crate::World;
 
 pub mod materials;
 pub mod books;
+pub mod apprenticeship;
 
 /// Bulk holdings by stock and made parts by part, each indexed as its list is, and the
 /// recipes known, ascending. `taken` is the bulk that fell to them in the episode they
 /// are in, by the name each piece had and how many: it is all that is left of the names,
 /// kept so that the episode can be told, and emptied when the next one begins.
-/// `dealings` is what they have paid shops and had from them.
+/// `dealings` is what they have paid shops and had from them, and `graduates` how many
+/// apprentices have finished a term under them.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub taken:Vec<(ItemKindId,u16)>, pub works:crate::life::crafting::Works, pub dealings:Dealings }
+pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub taken:Vec<(ItemKindId,u16)>, pub works:crate::life::crafting::Works, pub dealings:Dealings, pub graduates:u16 }
 /// How many kinds of item there are: a tally by kind holds one count for each.
 pub const ITEM_KINDS:usize=a2_content::ItemKind::ALL.len();
 /// The col a person has paid shops and the col shops have paid them, by the kind of thing
@@ -33,7 +35,7 @@ impl Dealings {
 }
 impl Making {
     pub(crate) fn backing(&self)->u64 {
-        let Making {stocks:_,parts:_,recipes,taken,works:_,dealings:_}=self;
+        let Making {stocks:_,parts:_,recipes,taken,works:_,dealings:_,graduates:_}=self;
         crate::memory::vec_backing(recipes)+crate::memory::vec_backing(taken)
     }
 }
@@ -112,7 +114,7 @@ impl World {
         match known.binary_search(&recipe) {Ok(_)=>false,Err(at)=>{known.insert(at,recipe);true}}
     }
     pub(crate) fn observe_making(&self,player:&Player)->MakingStatus {
-        MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone(),batches:self.observe_batches(player),plots:self.observe_plots(player)}
+        MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone(),batches:self.observe_batches(player),plots:self.observe_plots(player),apprenticeships:self.observe_apprenticeships(player.id)}
     }
     /// Fills in what a chronicle template says of making: `{held}` is the one item the
     /// event is about, and `{thing}`, `{chest}` and `{recipe}` the kind of item, the chest
@@ -132,7 +134,7 @@ impl World {
         if text.contains("{recipe}") {text=text.replace("{recipe}",recipe_words(&self.content,RecipeId(u16::try_from(named("{recipe}")).expect("a recipe fits an id"))));}
         text
     }
-    pub(crate) fn day_making(&mut self) {self.smiths_say_what_a_tempering_needs();}
+    pub(crate) fn day_making(&mut self) {self.smiths_say_what_a_tempering_needs();self.day_apprenticeships();}
     pub(crate) fn spawn_making(&mut self,_player:PlayerId) {}
     pub(crate) fn death_making(&mut self,dead:PlayerId) {self.books_after_death(dead);self.batches_after_death(dead);}
     /// The chests a search of the place may find, and whatever else lies about it.
@@ -145,7 +147,7 @@ impl World {
         }
         if self.chests.len()!=self.content.chests.len()||self.chests.iter().any(|chest|chest.opened_by.is_some_and(|finder|finder.index()>=self.players.len())) {return Err("chest state violated".into());}
         if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)) {return Err("batch state violated".into());}
-        Ok(())
+        self.validate_apprenticeships()
     }
     /// Checks that `id` can begin making now and says how many minutes it takes.
     pub(crate) fn start_make(&self,id:PlayerId,recipe:RecipeId,item:Option<ItemId>,patient:Option<PlayerId>,commission:Option<CommitmentId>)->Result<u32,Failure> {self.begin_make(id,recipe,item,patient,commission)}

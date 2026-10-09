@@ -76,7 +76,8 @@ const ERRAND:&[Field]=&[req("title",T),req("giver",T),req("summary",T),many("nee
 // A town's price for a unit of each stock, and the numbers bulk, keys, books and chests run on.
 const STOCK_MARKET:&[Field]=&[many("price",TW)];
 const MATERIALS_RULES:&[Field]=&[req("stock-spread",W),req("stock-swing",W),many("game-grade",W),req("third-slot-level",W),req("chest-notice",W),
-    req("lesson-minutes",W),req("lesson-fee",W),req("loan-minutes",W),req("order-days",W),req("order-markup",W),req("order-offer",W),req("book-resale",W),req("purchase-share",W),req("hunt-hours",W),req("leaning",W),req("errand-grade",W)];
+    req("lesson-minutes",W),req("lesson-fee",W),req("loan-minutes",W),req("order-days",W),req("order-markup",W),req("order-offer",W),req("book-resale",W),req("purchase-share",W),req("hunt-hours",W),req("leaning",W),req("errand-grade",W),
+    req("apprentice-fee",W),req("apprentice-days",W),req("apprentice-max-days",W),req("apprentice-labour",W),req("apprentice-lesson-gain",W),req("graduation-lessons",W),req("pupils-for-name",W),many("apprentice-craft",T)];
 const CRAFTING:&[Field]=&[req("grade-step",W),req("input-bonus",W),req("quality-per-grade",W),req("practice-gain",W),req("age-days",W),req("age-cap",W),req("work-out-margin",W),req("work-out-minutes",W),
     req("take-apart-base",W),req("take-apart-floor",W),opt("npc-tier",T),req("maker-discount",W),req("stock-pieces",W),req("collect-urgency",W),req("cook-urgency",W),req("campfire-cap",W),req("public-kitchen-cap",W),req("home-kitchen-cap",W),many("station",T).with(&[("at",Is::Text,true),("fee",Is::Whole,false)])];
 const PASTIME:&[Field]=&[req("title",T),req("describe",T),opt("needs",T),req("fee",W),req("eases-per-hour",W),opt("leaves",T),req("company",T),many("liked-by",T).with(&[("amount",Is::Whole,true)]),opt("also-gives-skill",T),opt("also-gives-habit",T)];
@@ -351,7 +352,15 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             pack.materials_rules=MaterialsDef {stock_spread:permille("stock-spread")?,stock_swing:permille("stock-swing")?,game_grades,
                 third_slot_level:d.whole("third-slot-level")?,chest_notice:permille("chest-notice")?,lesson_minutes:d.whole("lesson-minutes")?,lesson_fee:d.whole("lesson-fee")?,loan_minutes:d.whole("loan-minutes")?,
                 order_days:d.whole("order-days")?,order_markup:d.whole("order-markup")?,order_offer:d.whole("order-offer")?,book_resale:permille("book-resale")?,purchase_share:permille("purchase-share")?,hunt_hours:d.whole("hunt-hours")?,leaning:permille("leaning")?,
-                errand_grade:{let grade:u8=d.whole("errand-grade")?;if !(1..=5).contains(&grade) {return Err(source.error("errand-grade must be 1..5"));}grade}};
+                errand_grade:{let grade:u8=d.whole("errand-grade")?;if !(1..=5).contains(&grade) {return Err(source.error("errand-grade must be 1..5"));}grade},
+                apprenticeship:{
+                    let (days,max_days):(u16,u16)=(d.whole("apprentice-days")?,d.whole("apprentice-max-days")?);
+                    if days==0||days>max_days {return Err(source.error("apprentice-days is at least one day and no more than apprentice-max-days"));}
+                    let mut crafts:Vec<SkillId>=d.all("apprentice-craft").map(|node|d.id("skill",value(node,0)).map(SkillId)).collect::<Result<_>>()?;
+                    crafts.sort_unstable();
+                    if crafts.windows(2).any(|pair|pair[0]==pair[1]) {return Err(source.error("an apprentice-craft is named once"));}
+                    ApprenticeshipDef {fee:d.whole("apprentice-fee")?,days,max_days,labour:permille("apprentice-labour")?,lesson_gain:d.whole("apprentice-lesson-gain")?,graduation_lessons:d.whole("graduation-lessons")?,pupils_for_name:d.whole("pupils-for-name")?,crafts}
+                }};
         }
         "household"=>{
             // A pack keeps house one way, so the one block has the one name.

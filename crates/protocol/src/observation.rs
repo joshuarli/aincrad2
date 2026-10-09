@@ -84,7 +84,10 @@ contract! {
         pub batches: Vec<BatchStatus>,
         /// The garden plots the person may work: their home's, their guild hall's, every
         /// one their crop stands in, and the town allotments where they stand.
-        pub plots: Vec<PlotStatus> }
+        pub plots: Vec<PlotStatus>,
+        /// The apprenticeships the person is in, as master or as apprentice: at most one
+        /// of each.
+        pub apprenticeships: Vec<ApprenticeshipStatus> }
 
     /// A garden plot: where, how many beds, its soil, what a day of an allotment costs
     /// (0 for a garden of one's own), and the crop standing in it, if any.
@@ -93,6 +96,11 @@ contract! {
     /// A crop standing in a plot: what it is and whose; when it was sown, when it is
     /// ripe and when it was last tended; and how well it has been kept (permille).
     pub struct CropStatus { pub crop: CropId, pub owner: PlayerId, pub sown: SimTime, pub ready: SimTime, pub tended: SimTime, pub care: Permille }
+
+    /// An apprenticeship as either of its two sees it: `term` is the agreement that
+    /// opened it, `fee` what each lesson costs the apprentice, `ends` when its days are
+    /// out, `lessons` how many have been given and `last_lesson_day` the day of the last.
+    pub struct ApprenticeshipStatus { pub term: CommitmentId, pub master: PlayerId, pub apprentice: PlayerId, pub skill: SkillId, pub fee: u32, pub began: SimTime, pub ends: SimTime, pub lessons: u16, pub last_lesson_day: Option<u32> }
 
     /// Something of the person's that stands until `ready`. `batch` is what `collect`
     /// names it by; `grade` is what it would be taken at now.

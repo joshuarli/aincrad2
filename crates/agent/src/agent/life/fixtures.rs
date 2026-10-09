@@ -142,7 +142,7 @@ pub(crate) mod fixture {
         content.errands.push(ErrandDef {id:ErrandId(0),name:"hides".into(),title:"Hides for the Tanner".into(),giver:TOWN,summary:String::new(),needs:vec![(HIDE,10)],reward_book:Some(PRIMER),reward_ingredient:None,reward_key:None,reward_col:40});
         content.stock_markets.push(StockMarketDef {location:TOWN,prices:[20,34,10,26,32]});
         content.materials_rules=MaterialsDef {stock_spread:750,stock_swing:150,game_grades:[0,1000,0,0,0],third_slot_level:6,chest_notice:1000,lesson_minutes:60,lesson_fee:60,loan_minutes:120,
-            order_days:2,order_markup:3000,order_offer:300,book_resale:600,purchase_share:500,hunt_hours:2,leaning:600,errand_grade:3};
+            order_days:2,order_markup:3000,order_offer:300,book_resale:600,purchase_share:500,hunt_hours:2,leaning:600,errand_grade:3,apprenticeship:Default::default()};
         // The first tempering: four hides and a bar of iron, as so much of their stocks.
         content.recipes.push(RecipeDef {makes:Made::Tempering {plus:1,success:Permille::ONE},fuel:vec![(Stock::Hide,4),(Stock::Metal,4)],..recipe(TEMPER,"a first tempering",Vec::new())});
         for (name,args,value) in [("stock-price",vec![FactType::Location,FactType::Stock],FactType::Col),("key-source",vec![FactType::Item],FactType::Location),("chest-unopened",vec![FactType::Chest],FactType::Bool),("player-skill",vec![FactType::Player,FactType::Skill],FactType::Proficiency)] {

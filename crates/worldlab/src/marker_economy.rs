@@ -33,7 +33,7 @@ const ECONOMY_ROWS: [&str; 22] = [
     "Bulk prices against their authored start",
     "Spread of a material's price between towns",
 ];
-const TRADE_ROWS: [&str; 9] = [
+const TRADE_ROWS: [&str; 10] = [
     "Living practitioners of each of the eight",
     "A practitioner's working hours spent working, not waiting for stuff or custom",
     "Fishing hours that caught nothing",
@@ -43,6 +43,7 @@ const TRADE_ROWS: [&str; 9] = [
     "Repairs done by a player",
     "Makers who sold to or made for at least three different people that week",
     "Those who took up a trade and dropped it within a week",
+    "Apprentices in training, graduations and masters with pupils, by craft",
 ];
 const SKILLS: [SkillName; 8] = [SkillName::Smithing, SkillName::Tailoring, SkillName::Carpentry,
     SkillName::Cooking, SkillName::Mixing, SkillName::Fishing, SkillName::Foraging, SkillName::FirstAid];
@@ -64,6 +65,33 @@ fn fraction(section: &str, marker: &str, day: u32, numerator: i64, denominator: 
 }
 fn count(section: &str, marker: &str, day: u32, value: i64) -> Value {
     fraction(section, marker, day, value, 1)
+}
+/// Apprenticeship by craft: the share of the living in training now, and per craft the
+/// terms opened and how they ended to the day, the masters with a graduate and those known
+/// for their pupils, and how far the living who were ever apprenticed in a craft have come
+/// against its other practitioners: the skill pace a term gives.
+fn apprenticeships(world: &World, day: u32) -> Value {
+    let living=world.players.iter().filter(|player|player.is_alive()).count();
+    let mut row=fraction(TRADES,TRADE_ROWS[9],day,world.apprenticeships.len() as i64,living as i64);
+    let median=|mut values:Vec<u16>|{values.sort_unstable();values.get(values.len()/2).copied()};
+    let mut crafts=Vec::new();
+    for skill in &world.content.skills {
+        let of=|kind:&str|world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==kind&&event.value==i32::from(skill.id.0)).collect::<Vec<_>>();
+        let apprenticed:BTreeSet<PlayerId>=of("apprenticed").iter().filter_map(|event|event.actors.get(1).copied()).collect();
+        if apprenticed.is_empty() {continue;}
+        let masters:BTreeSet<PlayerId>=of("apprentice-graduated").iter().filter_map(|event|event.actors.first().copied()).collect();
+        let (mut taught,mut others)=(Vec::new(),Vec::new());
+        for player in world.players.iter().filter(|player|player.is_alive()&&player.slots.contains(&Some(skill.id))) {
+            let held=player.proficiency.get(&skill.id).map_or(0,|held|held.get());
+            if apprenticed.contains(&player.id) {taught.push(held);} else {others.push(held);}
+        }
+        crafts.push(json!({"craft":skill.name,"in_training":world.apprenticeships.iter().filter(|term|term.skill==skill.id).count(),"apprenticed":apprenticed.len(),
+            "graduated":of("apprentice-graduated").len(),"left":of("apprentice-left").len(),"released":of("apprentice-released").len(),
+            "masters_with_graduates":masters.len(),"masters_known_for_pupils":of("master-of-pupils").len(),
+            "apprenticed_practitioners":taught.len(),"apprenticed_median_proficiency":median(taught),"other_practitioners_median_proficiency":median(others)}));
+    }
+    row["details"]=json!({"per_craft":crafts,"cohort":"open terms against the living; per craft, terms opened and ended to the day, and the median proficiency of the living with the craft slotted who were ever apprenticed in it against those who were not"});
+    row
 }
 pub(super) fn has_skill(world: &World, player: &Player, skill: SkillId) -> bool {
     player.slots.contains(&Some(skill)) || player.mind.career.is_some_and(|career|world.content.careers[career.index()].slot==Some(skill))
@@ -320,6 +348,7 @@ pub(super) fn observe(context: &super::balance_markers::Context<'_>) -> Result<V
             (7,"ordinary graded sales do not retain maker attribution; fulfilled commissions and unique sales cover only part of maker clientele"),
             (8,"trade adoption and abandonment across skill slots and careers have no complete shared lifecycle record"),
         ] {trades[index]=missing(TRADES,TRADE_ROWS[index],day,reason);}
+        trades[9]=apprenticeships(world,day);
         economy.remove(6); output.extend(economy); output.extend(trades);
     }
     for floor in [1,2,3] {

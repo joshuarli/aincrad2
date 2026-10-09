@@ -100,3 +100,50 @@ chronicle "last-reader-died" {
     actor "reader"
     value "book-kind" type="item-kind"
 }
+
+// A master takes an apprentice for a term; the lessons in it are told as any lesson is.
+// Its end is told by how it ended: graduated, left by the apprentice, or released by the
+// master or by whatever took the master away.
+chronicle "apprenticed" {
+    significance 500
+    actor "master"
+    actor "apprentice"
+    commitment "term"
+    value "skill" type="skill"
+}
+
+chronicle "apprentice-graduated" {
+    significance 650
+    actor "master"
+    actor "apprentice"
+    commitment "term"
+    value "skill" type="skill"
+    second "lessons" type="number"
+    deed "master" "taught-craft"
+}
+
+chronicle "apprentice-left" {
+    significance 350
+    actor "master"
+    actor "apprentice"
+    commitment "term"
+    value "skill" type="skill"
+    second "lessons" type="number"
+}
+
+chronicle "apprentice-released" {
+    significance 400
+    actor "master"
+    actor "apprentice"
+    commitment "term"
+    value "skill" type="skill"
+    second "lessons" type="number"
+}
+
+chronicle "master-of-pupils" {
+    significance 750
+    actor "master"
+    value "skill" type="skill"
+    second "pupils" type="number"
+    deed "master" "taught-craft"
+}

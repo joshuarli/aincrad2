@@ -35,6 +35,21 @@ pub struct MaterialsDef {
     pub stock_spread:u16, pub stock_swing:u16, pub game_grades:[u16;5],
     pub third_slot_level:u8, pub chest_notice:u16, pub lesson_minutes:u16, pub lesson_fee:u16, pub loan_minutes:u16,
     pub order_days:u8, pub order_markup:u16, pub order_offer:u16, pub book_resale:u16, pub purchase_share:u16, pub hunt_hours:u8, pub leaning:u16, pub errand_grade:u8,
+    pub apprenticeship:ApprenticeshipDef,
+}
+
+/// What an apprenticeship runs on. A master asks `fee` a lesson, below a one-off
+/// lesson's, for a term of `days`; no term is longer than `max_days`. A master's work
+/// begun with the apprentice at hand takes `labour` permille less time, and a lesson
+/// teaches the apprentice `lesson_gain` points of the skill, before their own learning
+/// rate and the room left to learn, as far as the master's work can take anyone. A
+/// term whose days run out with `graduation_lessons` lessons given is graduated, and a
+/// master is known for their pupils once `pupils_for_name` have graduated. `crafts` are
+/// the skills whose masters take apprentices of their own accord, ascending: the
+/// arrangement itself serves any skill.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct ApprenticeshipDef {
+    pub fee:u16, pub days:u16, pub max_days:u16, pub labour:u16, pub lesson_gain:u16, pub graduation_lessons:u16, pub pupils_for_name:u16, pub crafts:Vec<a2_base::ids::SkillId>,
 }
 
 /// What a need for some count of an item comes to: so much of a stock, where the item
