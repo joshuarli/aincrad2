@@ -693,20 +693,21 @@ mod tests {
     }
     #[test]
     fn legacy_disabled_gossip_does_not_require_active_topic_bonus_curves() {
-        let fixture=Fixture::new();
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 2","gossip-facts 0");
         for name in ["gossip-worth-by-price","gossip-stake-by-relevance"] {fixture.replace("tuning.kdl",&format!("curve {name:?} {{"),&format!("curve {name:?} retired=#true {{"));}
-        let content=compile_legacy(&fixture.dir).unwrap();assert_eq!(content.tuning.gossip_facts,0);
+        let mut disabled=calibration::CALIBRATION;disabled.gossip_facts=Some(0);
+        let content=compile_using_ids(&fixture.dir,&[],IdPolicy::LegacyAppendOnly,&disabled).unwrap();assert_eq!(content.tuning.gossip_facts,0);
     }
     #[test]
     fn gossip_ranking_requires_active_nonnegative_bonus_curves() {
         for name in ["gossip-worth-by-price","gossip-stake-by-relevance"] {
-            let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 0","gossip-facts 3");fixture.replace("tuning.kdl",&format!("curve {name:?} {{"),&format!("curve \"unused-{name}\" {{"));
+            let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 2","gossip-facts 3");fixture.replace("tuning.kdl",&format!("curve {name:?} {{"),&format!("curve \"unused-{name}\" {{"));
             let error=compile(&fixture.dir).expect_err("playable gossip requires both authored bonus curves").to_string();
             assert!(error.contains("tuning.kdl:"));assert!(error.contains(&format!("missing active gossip curve {name}")));
         }
-        let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 0","gossip-facts 3");fixture.replace("tuning.kdl","curve \"gossip-worth-by-price\" {","curve \"gossip-worth-by-price\" retired=#true {");
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 2","gossip-facts 3");fixture.replace("tuning.kdl","curve \"gossip-worth-by-price\" {","curve \"gossip-worth-by-price\" retired=#true {");
         assert!(compile_legacy(&fixture.dir).unwrap_err().to_string().contains("missing active gossip curve gossip-worth-by-price"));
-        let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 0","gossip-facts 3");fixture.replace("tuning.kdl","point 120 6000","point 120 -1");
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 2","gossip-facts 3");fixture.replace("tuning.kdl","point 120 6000","point 120 -1");
         assert!(compile(&fixture.dir).unwrap_err().to_string().contains("gossip bonuses must start at zero and remain nonnegative and nondecreasing"));
     }
     #[test]
