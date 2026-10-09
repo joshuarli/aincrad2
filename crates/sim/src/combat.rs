@@ -916,7 +916,8 @@ pub(crate) mod tests {
         assert!(bare<fitted,"it closes on a hilt again: {bare} < {fitted}");
         world.validate_invariants().unwrap();
         // Carried through fights, it stays until some blow takes it; then the loss is bare again and the thing is gone.
-        world.players[1].body.location=LocationId(0);veteran(&mut world,patient);
+        // A fighter of the hill wolves' own level, whom a pair of them can hurt.
+        world.players[1].body.location=LocationId(0);world.players[1].body.level=2;
         let (kept,_)=episode_where(&world,&[patient],BOAR,1,|_,fought|fought.won);
         assert_eq!(kept.players[1].fighting.injuries[0].prosthetic,Some(item),"a fight it came through leaves it where it was");
         // Iron outlasts any one fight here, so this one is made brittle to see what losing it does.

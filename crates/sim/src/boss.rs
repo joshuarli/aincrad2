@@ -320,6 +320,9 @@ pub(crate) mod tests {
         for player in &mut world.players {player.raid=Some(RaidId(0));}
     }
     pub(crate) const TRUE_PLAN:[(u16,i32);3]=[(1,0),(2,1),(3,2)];
+    /// Everyone in the chamber at `level`. The chamber's own fighters are far past a lord
+    /// who asks for level 2; near his level, how a fight goes turns on who comes and what they know.
+    fn at_level(world:&mut World,level:u8) {for player in &mut world.players {player.body.level=level;}}
     pub(crate) fn living(world:&World)->usize {world.players.iter().filter(|player|player.is_alive()).count()}
     fn attribution_episode(world:&mut World) {
         for player in &mut world.players {player.activity=Some(Activity {id:EpisodeId(0),action:Action::FightBoss,started:SimTime::ZERO,ends:SimTime(60),attribution:EpisodeAttribution::default(),expedition:None});}
@@ -368,10 +371,11 @@ pub(crate) mod tests {
 
     #[test]
     fn a_raid_fights_on_the_plan_it_agreed_and_a_stale_plan_costs_it() {
-        let mut sound=chamber(2);raid(&mut sound,&TRUE_PLAN);
+        // One fighter three levels past what the lord asks: whether they come home turns on the plan.
+        let mut sound=chamber(1);at_level(&mut sound,5);raid(&mut sound,&TRUE_PLAN);
         // The plan was agreed when the raid formed: what its members have learned since does not change it.
-        let mut stale=chamber(2);raid(&mut stale,&[(1,3),(2,1),(3,3)]);briefed(&mut stale);
-        let knows=|world:&World|world.boss_setup(&[PlayerId(0),PlayerId(1)],LORD,EpisodeId(0),0).combatants[0].knowledge.clone();
+        let mut stale=chamber(1);at_level(&mut stale,5);raid(&mut stale,&[(1,3),(2,1),(3,3)]);briefed(&mut stale);
+        let knows=|world:&World|world.boss_setup(&[PlayerId(0)],LORD,EpisodeId(0),0).combatants[0].knowledge.clone();
         assert!(!knows(&sound).is_empty());assert_ne!(knows(&sound),knows(&stale));
         let (sound_clears,sound_deaths)=tally(&sound,40);let (stale_clears,stale_deaths)=tally(&stale,40);
         assert!(sound_clears>=stale_clears+8&&stale_deaths>sound_deaths,"a true plan clears {sound_clears}/40 losing {sound_deaths}; a stale one {stale_clears}/40 losing {stale_deaths}");
@@ -390,7 +394,8 @@ pub(crate) mod tests {
 
     #[test]
     fn a_failed_attempt_teaches_only_the_phases_it_reached_and_leaves_the_lord_hurt_until_he_is_left_alone() {
-        let world=chamber(1);
+        // Two of the lord's own level, who can hurt him and can be driven off by him.
+        let mut world=chamber(2);at_level(&mut world,2);company(&mut world);
         let after=attempt_where(&world,|world|!cleared(world)&&living(world)>0&&world.bosses[0].phase==0&&world.bosses[0].hp<2500);
         assert_eq!(after.ended,None);
         assert!(after.bosses[0].hp>1250,"he never fell below half: {}",after.bosses[0].hp);
@@ -418,19 +423,21 @@ pub(crate) mod tests {
 
     #[test]
     fn what_a_failed_attempt_taught_raises_the_odds_of_the_next() {
-        let mut fresh=chamber(2);company(&mut fresh);
-        assert!(fresh.boss_preparation(LORD,&[PlayerId(0),PlayerId(1)]).is_empty());
+        // Three of the level the lord asks, as a company that has not been told anything.
+        let mut fresh=chamber(3);at_level(&mut fresh,2);company(&mut fresh);
+        let members=[PlayerId(0),PlayerId(1),PlayerId(2)];
+        assert!(fresh.boss_preparation(LORD,&members).is_empty());
         // Someone comes back from a fight that got as far as his last phase...
         let after=attempt_where(&fresh,|world|!cleared(world)&&living(world)>0&&world.bosses[0].phase==2);
         let witness=after.players.iter().find(|player|player.is_alive()).unwrap();
         let seen:Vec<Belief>=witness.beliefs.iter().filter(|belief|belief.key.kind==FactKindId(0)).cloned().collect();
         assert_eq!(seen.iter().map(|belief|(belief.key.b,belief.value)).collect::<Vec<_>>(),vec![(1,0),(2,1),(3,2)]);
-        // ...and tells the next pair what they saw. The lord is whole again; only what they know has changed.
+        // ...and tells the next company what they saw. The lord is whole again; only what they know has changed.
         let mut told=fresh.clone();
-        for listener in [PlayerId(0),PlayerId(1)] {
+        for listener in members {
             for belief in &seen {told.learn(listener,Belief {source:Source::Told(witness.id),hops:1,learned:SimTime::ZERO,..belief.clone()});}
         }
-        assert_eq!(told.boss_preparation(LORD,&[PlayerId(0),PlayerId(1)]).len(),3);
+        assert_eq!(told.boss_preparation(LORD,&members).len(),3);
         let ((before,lost_before),(next,lost_next))=(tally(&fresh,60),tally(&told,60));
         assert!(next>=before+10&&lost_next<lost_before,"told nothing they clear {before}/60 losing {lost_before}; told what the last attempt saw, {next}/60 losing {lost_next}");
     }
@@ -549,7 +556,8 @@ pub(crate) mod tests {
 
     #[test]
     fn harm_taken_on_a_wrong_plan_is_laid_to_the_plan_and_having_no_plan_is_not_being_misled() {
-        let mut stale=chamber(2);raid(&mut stale,&[(1,3),(2,1),(3,2)]);attribution_episode(&mut stale);
+        // Fighters two levels past what the lord asks: near enough to him to be hurt.
+        let mut stale=chamber(2);at_level(&mut stale,4);raid(&mut stale,&[(1,3),(2,1),(3,2)]);attribution_episode(&mut stale);
         stale.attempt_boss(PlayerId(0),EpisodeId(0));
         let hurt=stale.misinformation_metrics.injured_episodes;
         assert!(hurt>0);
@@ -559,10 +567,10 @@ pub(crate) mod tests {
         assert!(uses[0].fact.is_some_and(|fact|fact.kind==FactKindId(0)&&fact.b==1));
         for harm in events(&stale,"misinformation-harm") {assert!(harm.reasons.iter().any(|reason|uses.iter().any(|event|reason.reference==ReasonRef::Event(event.id))));}
         // A plan wrong about a phase the fight never got to misled nobody.
-        let mut later=chamber(1);raid(&mut later,&[(1,0),(2,1),(3,3)]);attribution_episode(&mut later);
+        let mut later=chamber(1);at_level(&mut later,4);raid(&mut later,&[(1,0),(2,1),(3,3)]);attribution_episode(&mut later);
         let later=attempt_where(&later,|world|world.bosses[0].phase<2&&world.misinformation_metrics.injured_episodes>0);
         assert_eq!(later.misinformation_metrics.attributed_harms,0);
-        let mut blank=chamber(2);raid(&mut blank,&[]);attribution_episode(&mut blank);
+        let mut blank=chamber(2);at_level(&mut blank,4);raid(&mut blank,&[]);attribution_episode(&mut blank);
         blank.attempt_boss(PlayerId(0),EpisodeId(0));
         let hurt=blank.misinformation_metrics.injured_episodes;
         assert!(hurt>0);
