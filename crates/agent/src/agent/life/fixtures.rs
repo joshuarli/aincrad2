@@ -63,7 +63,7 @@ pub(crate) mod fixture {
         content.hazards.extend(risk.map(|condition|a2_content::HazardDef {item:loin,condition,chance:None,prepare:None}));
         let tavern=VendorId(u16::try_from(content.vendors.len()).unwrap());
         content.vendors.push(VendorDef {id:tavern,name:"Tavern".into(),location:at,smith:false,stock:PRICES.iter().map(|&(index,price)|VendorStockDef {item:item(index),price}).collect()});
-        content.towns.push(TownDef {location:at,tavern:"The Table".into(),describe:String::new(),house_dish:chowder,house_drink:cider,bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
+        content.towns.push(TownDef {location:at,tavern:"The Table".into(),describe:String::new(),house_dish:chowder,house_drink:cider,bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new(),rooms:0});
         Served {bread,chowder,coffee,ale,cider,loin,cress,beer,tavern}
     }
 

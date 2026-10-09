@@ -79,12 +79,15 @@ pub enum TuningEvent {
     SleepingState { time:SimTime, player:PlayerId, sleeping:bool },
     Slept { time:SimTime, player:PlayerId, location:LocationId, bed:bool },
     SupportUsed { time:SimTime, provider:PlayerId, recipient:PlayerId, source_event:Option<EventId>, provider_action_at:SimTime, kind:SupportKind },
+    /// A tavern's bed let for the night, the price going to its keeper. `home` is the guest's own
+    /// home's town, if they have one. Measurement only.
+    RoomLet { time:SimTime, keeper:PlayerId, guest:PlayerId, location:LocationId, fee:u32, home:Option<LocationId> },
 }
 
 impl TuningEvent {
     pub fn time(&self)->SimTime {match self {
         Self::Episode {end,..}=>*end,Self::EpisodeStarted {observed_from,..}=>*observed_from,
-        Self::SkillGain {time,..}|Self::SkillSlotChanged {time,..}|Self::XpGain {time,..}|Self::Encounter {time,..}|Self::Consumed {time,..}|Self::Eaten {time,..}|Self::Harmed {time,..}|Self::SkillLost {time,..}|Self::NerveState {time,..}|Self::DecisionMade {time,..}|Self::WaitingState {time,..}|Self::SleepingState {time,..}|Self::Slept {time,..}|Self::SupportUsed {time,..}=>*time,
+        Self::SkillGain {time,..}|Self::SkillSlotChanged {time,..}|Self::XpGain {time,..}|Self::Encounter {time,..}|Self::Consumed {time,..}|Self::Eaten {time,..}|Self::Harmed {time,..}|Self::SkillLost {time,..}|Self::NerveState {time,..}|Self::DecisionMade {time,..}|Self::WaitingState {time,..}|Self::SleepingState {time,..}|Self::Slept {time,..}|Self::SupportUsed {time,..}|Self::RoomLet {time,..}=>*time,
     }}
 }
 
@@ -175,6 +178,7 @@ impl World {
         let events=self.take_tuning_trace();self.tuning_trace=Default::default();events
     })}
     pub(crate) fn tuning_harmed(&mut self,player:PlayerId,item:ItemKindId,cause:HarmCause,knew:bool) {observer(|| {if self.tuning_trace.is_some() {let time=self.time;self.tuning_event(TuningEvent::Harmed {time,player,item,cause,knew});}})}
+    pub(crate) fn tuning_room_let(&mut self,keeper:PlayerId,guest:PlayerId,fee:u32) {observer(|| {if self.tuning_trace.is_some() {let (time,location)=(self.time,self.players[guest.index()].body.location);let home=self.players[guest.index()].home.dwelling.map(|dwelling|self.dwelling_place(dwelling));self.tuning_event(TuningEvent::RoomLet {time,keeper,guest,location,fee,home});}})}
     pub(crate) fn tuning_event(&mut self,event:TuningEvent) {observer(|| {if let Some(trace)=self.tuning_trace.as_mut() {trace.events.push(event);}})}
     pub(crate) fn tuning_nerve_state(&mut self,player:PlayerId) {observer(|| {
         if self.tuning_trace.is_none() {return;}

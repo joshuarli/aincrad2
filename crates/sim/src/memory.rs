@@ -60,7 +60,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
-        moments, waters, chests, batches, dwellings, weather: _, weather_history: _, weather_day: _, first_made, lots, traps, rooms,
+        moments, waters, chests, batches, dwellings, taverns, weather: _, weather_history: _, weather_day: _, first_made, lots, traps, rooms,
     } = world;
     bytes(1, size_of::<World>())
         + table(&work.records,|record|record.setup.heap_bytes()) + vec_backing(&work.attempted)
@@ -92,7 +92,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + decision_scratch.backing()
         + observer_allocation_bound(world)
         + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
-        + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings)
+        + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings) + table(taverns,crate::life::Tavern::backing)
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events)
         + vec_backing(propagation)
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
@@ -329,7 +329,7 @@ fn act_backing(act: &Act) -> u64 {
         | Act::Equip {..} | Act::Use {..} | Act::Read {..} | Act::SetSkillSlot {..}
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
         | Act::AnnounceRaid {..} | Act::NpcService {..}
-        | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..}
+        | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::KeepTavern | Act::LeaveTavern | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..}
         | Act::FoundBand {..} | Act::LeaveGroup {..} | Act::GroupPolicy {..} | Act::GivePurse {..} | Act::PayFromPurse {..} | Act::BuyStock {..} | Act::SellStock {..} | Act::Practise {..}|Act::Light {..}|Act::AskTurnBack | Act::Accuse {..} | Act::AttackPlayer {..} | Act::PostBounty {..} => 0,
     }
 }
@@ -675,7 +675,7 @@ fn vista_def_backing(value: &a2_content::VistaDef) -> u64 {
 fn town_def_backing(value: &a2_content::TownDef) -> u64 {
     let a2_content::TownDef {
         location: _, tavern, describe, house_dish: _, house_drink: _, bathhouse_fee: _, brewhouse: _,
-        kitchen_fee: _, market_day: _, grocer_lacks,
+        kitchen_fee: _, market_day: _, grocer_lacks, rooms: _,
     } = value;
     string_backing(tavern) + string_backing(describe) + vec_backing(grocer_lacks)
 }

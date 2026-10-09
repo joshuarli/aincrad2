@@ -813,3 +813,32 @@ receipt. Confiding and equally priced medical offers prefer care reliability and
 existing personal regard before numeric identity. Medical eligibility still uses
 actual offered qualifications. Gossip partner and initiator priorities share keyed
 jitter; final ties remain ascending IDs.
+
+## Taverns
+
+Each town's tavern is a house with a character: its name, look, dish and drink are the
+town's in content (`town.kdl`); what a run makes of it is kept by the world
+(`crates/sim/src/life/tavern.rs`), one `Tavern` to a town.
+
+- **A keeper.** Nobody keeps a house at first. Someone who lives in the town, is sociable
+  (`keep-sociability`, 650) and holds `keep-reserve-weeks` (3) of its rent beside the
+  days of bed and board they keep back takes it on with `keep-tavern`, paying the town the
+  week's rent: `tavern-rent-nights` (10) nights of the town's bunk. Each week the keeper
+  pays again or loses the house (`tavern-lost`); a week whose takings fell short of the
+  rent is counted, and a keeper `keep-loss-weeks` (2) short weeks in a row gives the house
+  up (`leave-tavern`, `tavern-given-up`). A keeper's death ends the keeping.
+- **Its crowd and its standing.** When a session ends, everyone who sat in it counts an
+  evening among the house's regulars (`tavern-regulars`, 8, kept; one evening a day), and
+  the evening moves the house's standing (per mille, from `tavern-standing-start`, 400)
+  a `tavern-standing-weight` (200 per mille) share of the way toward what it was:
+  `tavern-standing-patron` (60) for each patron and `tavern-standing-keeper` (200) when
+  the keeper sat in. Whoever was there sees how it stands: a `tavern-standing` belief,
+  which everyone in the town also sees each day and which travels by gossip.
+- **Patrons favour a house by its name.** The `tavern` selector picks the known tavern
+  whose travel minutes, less `tavern-walk-per-standing` (10) minutes for each hundred of
+  standing the person believes it has above an unknown house's, are fewest: an evening at
+  a house that stood well draws them further, one that stood badly sends them elsewhere.
+- **Rooms.** A tavern with `rooms` is the town's inn. While its keeper is in the town, the
+  price of each inn bed paid there, up to its rooms a night, goes to the keeper instead of
+  the town (the keeper's takings); beyond its rooms, or with its keeper away, the town's
+  lodging takes it as before. Inn rest and recovery are unchanged.

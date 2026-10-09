@@ -23,7 +23,7 @@ const LEISURE:&[Field]=&[many("strain",TW),many("daily",T).with(&[("cause",Is::T
     props("seek",&[("relax-from",WHOLE,true),("urge-per-stress",WHOLE,true),("evening-from",WHOLE,true),("evening-urge",WHOLE,true),("hours",WHOLE,true),("daily-minutes",WHOLE,true),("travel-from",WHOLE,true),("walk-minutes",WHOLE,true)]),
     props("outing",&[("notice-minutes",WHOLE,true),("window-minutes",WHOLE,true)]),opt("spar-below",W),opt("returns-days",W),
     props("day",&[("wake",WHOLE,true),("night-from",WHOLE,true),("late-per-level",WHOLE,true),("night-urge",WHOLE,true),("work-urge",WHOLE,true),("keep-days",WHOLE,true),("meals",WHOLE,true)])];
-const PASTIME_TASTE:&[Field]=&[many("liked-by-temperament",T).with(&[("end",Is::Text,true),("amount",WHOLE,true)]),many("wants",T),opt("outdoors",F),opt("rests",F),opt("feast",F),opt("min-age",W)];
+const PASTIME_TASTE:&[Field]=&[many("liked-by-temperament",T).with(&[("end",Is::Text,true),("amount",WHOLE,true)]),many("wants",T),opt("outdoors",F),opt("rests",F),opt("feast",F),opt("min-age",W),opt("house-night",W),opt("gathering",F)];
 const LIFESTYLE:&[Field]=&[opt("pastime",T),opt("event",T),req("counts",T),req("first",W),req("each",W),opt("fades",F),opt("lost-by",T)];
 
 pub(super) fn shape(category:&str)->Option<&'static [Field]> {Some(match category {"leisure"=>LEISURE,"pastime-taste"=>PASTIME_TASTE,"lifestyle"=>LIFESTYLE,_=>return None})}
@@ -61,7 +61,7 @@ pub(super) fn compile(d:&Decl,name:&str,pack:&mut Content)->Result<()> {
                 Ok((TraitId(d.id("trait",value(node,0))?),high,d.need(node,"amount")?))
             }).collect::<Result<_>>()?;
             pack.pastime_tastes.push(PastimeTasteDef {pastime:PastimeId(d.id("pastime",name)?),temperament,wants:d.all("wants").map(|node|d.listed("pastime want",value(node,0),PastimeWant::parse)).collect::<Result<_>>()?,
-                outdoors:d.flag("outdoors"),rests:d.flag("rests"),feast:d.flag("feast"),min_age:d.opt_whole("min-age")?.unwrap_or(0)});
+                outdoors:d.flag("outdoors"),rests:d.flag("rests"),feast:d.flag("feast"),min_age:d.opt_whole("min-age")?.unwrap_or(0),house_night:d.opt_whole("house-night")?,gathering:d.flag("gathering")});
         }
         "lifestyle"=>{
             let watched=match (d.opt_text("pastime"),d.opt_text("event")) {
@@ -83,11 +83,24 @@ pub(super) fn finish(pack:&mut Content) {
     pack.lifestyles.sort_by_key(|rule|rule.earns);
 }
 
+fn at_taste<'a>(nodes:&'a [SourceNode],pack:&Content,taste:&PastimeTasteDef)->&'a SourceNode {
+    nodes.iter().find(|source|source.category()=="pastime-taste"&&source.name().is_ok_and(|name|name==pack.pastimes[taste.pastime.index()].name)).expect("compiled declaration")
+}
+
 pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     let at=|category:&str,found:&dyn Fn(&str)->bool|nodes.iter().find(|source|source.category()==category && source.name().is_ok_and(found)).expect("compiled declaration");
     for taste in &pack.pastime_tastes {
         let source=at("pastime-taste",&|name|name==pack.pastimes[taste.pastime.index()].name);
         if let Some((axis,..))=taste.temperament.iter().find(|(axis,..)|pack.traits[axis.index()].family!=TraitFamily::Temperament) {return Err(source.error(format!("{} is not a temperament axis",pack.traits[axis.index()].name)));}
+        if taste.house_night.is_some_and(|day|day>6) {return Err(source.error("a house night is a day of the week, 0..6"));}
+        let tavern=matches!(pack.pastimes[taste.pastime.index()].needs,Some(PastimeNeed::Tavern|PastimeNeed::HouseEvent));
+        if (taste.house_night.is_some()||taste.gathering)&&!tavern {return Err(source.error("only a pastime had at a tavern is held as its house event"));}
+        if pack.pastimes[taste.pastime.index()].needs==Some(PastimeNeed::HouseEvent)&&taste.house_night.is_none()&&!taste.gathering {return Err(source.error("a pastime had only as a house event is held on a house night or as the feast-day gathering"));}
+    }
+    // Each night of the week holds at most one event, and the feast day one gathering.
+    for (at,taste) in pack.pastime_tastes.iter().enumerate() {
+        let twice=pack.pastime_tastes[..at].iter().any(|earlier|earlier.house_night.is_some()&&earlier.house_night==taste.house_night||earlier.gathering&&taste.gathering);
+        if twice {return Err(at_taste(nodes,pack,taste).error("another house event is already held that night"));}
     }
     for rule in &pack.lifestyles {
         let earned=&pack.traits[rule.earns.index()];

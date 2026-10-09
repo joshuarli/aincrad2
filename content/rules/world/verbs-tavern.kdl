@@ -1,0 +1,25 @@
+pack "world"
+
+// What a keeper does with a town's tavern.
+
+verb "keep-tavern" {
+    kind "act"
+    resolver "keep-tavern"
+    describe "Take on the tavern of the town you are in, which nobody keeps, and pay the town its first week's rent."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "tavern-kept"
+}
+
+verb "leave-tavern" {
+    kind "act"
+    resolver "leave-tavern"
+    describe "Give up the tavern you keep."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "tavern-given-up"
+}

@@ -21,6 +21,8 @@ pub mod nerve;
 pub mod apothecary;
 pub mod lots;
 pub mod sitting;
+pub mod tavern;
+pub use tavern::{Regular, Tavern};
 pub use sitting::Sitting;
 pub use apothecary::{Apothecary, Shelf};
 pub mod medicine;
@@ -40,6 +42,7 @@ impl World {
         self.day_larder();
         self.day_water();
         self.day_home();
+        self.day_taverns();
         self.day_leisure();
         self.day_medicine();
         self.day_whimsy();
@@ -59,6 +62,7 @@ impl World {
         self.end_sitting(dead);
         if self.players[dead.index()].group.is_some() {self.leave_group(dead,a2_protocol::GroupLeaveReason::Death).expect("death ends membership");}
         self.death_home(dead);
+        self.death_tavern(dead);
         self.death_making(dead);
     }
     /// What exploring a place turns up for daily life, for one living member of the
@@ -71,7 +75,7 @@ impl World {
     /// Whether today is the first day of a calendar week.
     pub fn week_begins(&self)->bool {self.time.day()==calendar_week(self.time)*7}
     /// What daily life shows of a place to someone standing in it.
-    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player),market:self.observe_market(player),housing:self.observe_housing(player),stations:self.observe_stations(player),leisure:self.observe_leisure_here(player),care:self.observe_care_here(player)}}
+    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player),market:self.observe_market(player),housing:self.observe_housing(player),stations:self.observe_stations(player),leisure:self.observe_leisure_here(player),care:self.observe_care_here(player),tavern:self.observe_tavern_here(player)}}
     pub(crate) fn validate_life(&self)->Result<(),String> {
         self.validate_making()?;
         self.validate_crafting()?;
@@ -80,6 +84,7 @@ impl World {
         self.validate_countryside_state()?;
         self.validate_water()?;
         self.validate_home()?;
+        self.validate_taverns()?;
         self.validate_apothecary()?;
         self.validate_lots()?;
         self.validate_medicine()?;

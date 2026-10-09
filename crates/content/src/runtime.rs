@@ -61,6 +61,8 @@ names!(FactName {
     IngredientHarm => "ingredient-harm",
     // Who lives in a named place.
     DwellingHolder => "dwelling-holder",
+    // How a town's tavern stands: what its evenings have made of it.
+    TavernStanding => "tavern-standing",
     Vista => "vista",
 });
 
@@ -285,10 +287,12 @@ names!(VerbName {
     GuildVote => "guild-vote",
     HangOut => "hang-out",
     Hunt => "hunt",
+    KeepTavern => "keep-tavern",
     KeepWake => "keep-wake",
     LeaseHall => "lease-hall",
     LeaveGroup => "leave-group",
     LeaveParty => "leave-party",
+    LeaveTavern => "leave-tavern",
     LetGo => "let-go",
     Lift => "lift",
     Light => "light",
@@ -497,6 +501,7 @@ names!(Truth {
     RaidMeetingLocation => "raid-meeting-location",
     Route => "route",
     StockPrice => "stock-price",
+    TavernStanding => "tavern-standing",
     TrapSet => "trap-set",
     VendorPrice => "vendor-price",
     ZoneDanger => "zone-danger",
@@ -552,10 +557,12 @@ names!(Resolver {
     GuildVote => "guild-vote",
     HangOut => "hang-out",
     Hunt => "hunt",
+    KeepTavern => "keep-tavern",
     KeepWake => "keep-wake",
     LeaseHall => "lease-hall",
     LeaveGroup => "leave-group",
     LeaveParty => "leave-party",
+    LeaveTavern => "leave-tavern",
     LetGo => "let-go",
     Lift => "lift",
     Light => "light",

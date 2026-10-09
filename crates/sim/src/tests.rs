@@ -81,7 +81,7 @@ pub(crate) fn workshop(c:&mut Content,town:LocationId) {
     use a2_content::{CraftingDef,Station,StationPlace,StationRule,TownDef};
     c.crafting=CraftingDef {grade_step:150,input_bonus:1,quality_per_grade:60,practice_gain:20,age_days:3,age_cap:4,work_out_margin:300,work_out_minutes:3000,take_apart_base:300,take_apart_floor:50,npc_tier:None,maker_discount:800,stock_pieces:3,collect_urgency:400,cook_urgency:300,campfire_cap:5,public_kitchen_cap:5,home_kitchen_cap:5,
         stations:Station::ALL.iter().map(|&station|if station==Station::Campfire {StationRule {station,place:StationPlace::Wild,fee:None}}else{StationRule {station,place:StationPlace::Town,fee:Some(0)}}).collect()};
-    c.towns.push(TownDef {location:town,tavern:String::new(),describe:String::new(),house_dish:ItemKindId(0),house_drink:ItemKindId(0),bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
+    c.towns.push(TownDef {location:town,tavern:String::new(),describe:String::new(),house_dish:ItemKindId(0),house_drink:ItemKindId(0),bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new(),rooms:0});
     for name in ["upgrade","npc-upgrade","repair","prosthetic-made","recipe-first","made-rare","masterwork","made-to-order","batch-laid","batch-opened","recipe-worked-out","taken-apart","finest-yet"] {
         if !c.chronicle_kinds.iter().any(|kind|kind.name==name) {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
     }

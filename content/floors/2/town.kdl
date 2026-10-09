@@ -24,6 +24,7 @@ town "Urbus" {
     bathhouse-fee 32
     brewhouse #true
     kitchen-fee 2
+    rooms 4
     market-day 1
 }
 
@@ -34,6 +35,7 @@ town "Taran" {
     house-drink "Taran Clover Milk"
     brewhouse #true
     kitchen-fee 3
+    rooms 2
     market-day 3
     grocer-lacks "Coffee Beans"
 }

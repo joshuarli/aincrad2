@@ -202,7 +202,7 @@ mod tests {
         for (id, name, needs, eases_per_hour, company) in [(BATH, "bath", None, 14, Company::Either), (DRINKING, "drinking", Some(PastimeNeed::Tavern), 12, Company::Together), (SPARRING, "sparring", Some(PastimeNeed::Partner), 7, Company::Together), (WALK, "walk", None, 9, Company::Either), (CARDS, "cards", None, 8, Company::Alone)] {
             content.pastimes.push(PastimeDef { id, name: name.into(), title: name.into(), describe: String::new(), needs, fee: 0, eases_per_hour, leaves: None, company, liked_by: Vec::new(), also_gives: None });
         }
-        let taste = |pastime, temperament, outdoors| PastimeTasteDef { pastime, temperament, wants: Vec::new(), outdoors, rests: false, feast: false, min_age: 0 };
+        let taste = |pastime, temperament, outdoors| PastimeTasteDef { pastime, temperament, wants: Vec::new(), outdoors, rests: false, feast: false, min_age: 0, house_night: None, gathering: false };
         content.pastime_tastes = vec![taste(DRINKING, vec![(SOCIABILITY, true, 60)], false), taste(SPARRING, vec![(BOLDNESS, true, 60)], false), taste(WALK, Vec::new(), true)];
         content.leisure = LeisureDef { stale_per_repeat: 150, fresh_days: 3, stale_floor: 400, company_from: 300, company_bonus: 250, comfort_step: 40, town_comfort: 2, rain_indoors: 300,
             relax_from: 40, urge_per_stress: 20, evening_from: 1080, evening_urge: 600, session_hours: 2, daily_minutes: 180, travel_from: 80, outing_notice_minutes: 30, outing_window_minutes: 180, spar_below: 40, ..LeisureDef::default() };

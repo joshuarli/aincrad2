@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`27`), bumped on any breaking change; every observation
+constant in the crate (`28`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -118,7 +118,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 27,
+  "protocol": 28,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -259,6 +259,18 @@ says whether the person will be confided in (refusing is no betrayal), and
 and `second_spouse`, independent of gender. A `reconcile` proposal names the
 accusation `incident` it is about, and agreeing to it supplies contact;
 `forgive-incident` is a separate, one-sided judgment.
+
+A town's tavern ([agents.md](agents.md), *Taverns*) shows to anyone in the town as
+`here.life.tavern`: its `keeper`, the `guild` it belongs to (none is neutral ground), the
+weekly `rent` asked of a keeper, its `standing` (per mille), its `rooms` and how many are
+still to be let tonight (`rooms_free`), the `events` of today's sessions (`slot`,
+`pastime`), what this person may run up on the tab here now (`credit`) and whether the
+house turns them away (`barred`). A keeper sees the house they keep as `self.keeps`: town,
+since when, rent and the day it is paid to, two weeks of `takings`, the `short_weeks`
+behind them, whom they let run a tab (`credit`) and the regular crowd with their
+evenings. `keep-tavern` takes on the house of the town the actor stands in when nobody
+keeps it, paying the first week's rent (`target-unavailable` if it is kept,
+`invalid-params` for someone who keeps one already); `leave-tavern` gives it up.
 
 ## 4. Input log and replay
 

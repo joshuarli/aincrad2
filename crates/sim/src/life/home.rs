@@ -55,7 +55,7 @@ impl Home {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Night(std::num::NonZeroU16);
 /// The night a moment belongs to.
-fn night_of(time:SimTime)->Night {
+pub(crate) fn night_of(time:SimTime)->Night {
     let ends=time.day()+u32::from(time.minute_of_day()>=MINUTES_PER_DAY/2);
     Night(u16::try_from(ends+1).ok().and_then(std::num::NonZeroU16::new).expect("a world's nights fit"))
 }
@@ -192,7 +192,7 @@ pub(crate) fn draw(store:&mut Vec<Lot>,taker:PlayerId,good:&Good)->Result<Vec<(P
 
 impl World {
     fn tenure(&self,def:&DwellingDef)->Option<&TenureDef> {self.content.household.tenure(def.rung)}
-    fn dwelling_place(&self,dwelling:DwellingId)->LocationId {self.content.dwellings[dwelling.index()].location}
+    pub(crate) fn dwelling_place(&self,dwelling:DwellingId)->LocationId {self.content.dwellings[dwelling.index()].location}
     /// One tenant's share of a week's rent when `count` people live in the place.
     fn share(&self,dwelling:DwellingId,count:usize)->u32 {
         let def=&self.content.dwellings[dwelling.index()];
@@ -358,7 +358,14 @@ impl World {
             let person=&mut self.players[member.index()];
             person.wallet-=fee;person.home.inn_paid=person.home.inn_paid.saturating_add(fee);person.home.bed=bed;
             if matches!(bed,Bed::Bunk|Bed::Room)&&fresh {person.last_inn=Some(self.time);}
-            self.money_sinks+=u64::from(fee);self.ledger.money_sink(crate::ledger::MoneySink::Beds,u64::from(fee));self.ledger.service(crate::ledger::Service::Beds,u64::from(fee));
+            self.ledger.service(crate::ledger::Service::Beds,u64::from(fee));
+            // A tavern with rooms is the town's inn: while its keeper is in the town to let
+            // them, what its beds are paid goes to the keeper and not to the town.
+            let location=self.players[member.index()].body.location;
+            match self.room_keeper(location,*member).filter(|_|fee>0&&matches!(bed,Bed::Bunk|Bed::Room)) {
+                Some(tavern)=>self.let_room(tavern,*member,fee),
+                None=>{self.money_sinks+=u64::from(fee);self.ledger.money_sink(crate::ledger::MoneySink::Beds,u64::from(fee));},
+            }
         }
         Ok(())
     }

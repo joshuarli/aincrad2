@@ -235,9 +235,18 @@ pub(super) fn information_supply(view: &Deliberation, content: &Content) -> Opti
 pub(super) fn safe_town(view: &Deliberation, content: &Content, tavern: bool) -> Option<LocationId> {
     *view.safe_town[usize::from(tavern)].get_or_init(|| {
         content.locations.iter().filter(|l| !content.is_retired(l.id) && l.safe && (!tavern || !l.tavern_sessions.is_empty()) && knows_location(view, content, l.id))
-            .filter_map(|l| route(view, content, l.id).map(|(_, distance)| (distance, l.id)))
+            .filter_map(|l| route(view, content, l.id).map(|(_, distance)| (i64::from(distance) - if tavern { standing_pull(view, content, l.id) } else { 0 }, l.id)))
             .min().map(|(_, id)| id)
     })
+}
+
+/// How many minutes further someone walks to a tavern for the standing they believe it
+/// has, against a house nobody has told them of: what they saw in it or heard of it. A
+/// house that stands worse than an unknown one is that much further away to them.
+pub(super) fn standing_pull(view: &AgentView<'_>, content: &Content, location: LocationId) -> i64 {
+    let physics = content.world_physics;
+    let believed = fact_kind(content, FactName::TavernStanding).and_then(|kind| view.beliefs.of_kind(kind).find(|held| held.fact.a == u32::from(location.0)).map(|held| i64::from(held.value)));
+    believed.map_or(0, |standing| mul_div(standing - i64::from(physics.tavern_standing_start), i64::from(physics.tavern_walk_per_standing), 100))
 }
 
 /// How many levels more dangerous than it is believed to be a place seems to someone

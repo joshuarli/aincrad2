@@ -1095,6 +1095,15 @@ macro_rules! native_chronicles {
                 diner: PlayerId => actor("diner", Person, false, 0),
                 dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
             }
+            TavernKept("tavern-kept", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+            }
+            TavernGivenUp("tavern-given-up", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+            }
+            TavernLost("tavern-lost", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+            }
             HomeTaken("home-taken", false, None) {
                 tenant: PlayerId => actor("tenant", Person, false, 0),
                 dwelling: DwellingId => value("dwelling", Dwelling, false, 0),

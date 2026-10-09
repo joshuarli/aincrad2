@@ -17,3 +17,20 @@ fact "dwelling-holder" {
     lie-allowed #false
     track #false
 }
+
+// How a town's tavern stands: what its evenings have made of it, per mille. Whoever
+// spends an evening there sees it; it is what a town says of its houses, so it travels,
+// and it goes stale as the house has better or worse evenings.
+fact "tavern-standing" {
+    args "location"
+    value "proficiency"
+    truth "tavern-standing"
+    secrecy 0
+    news 250
+    floor 100
+    cap 8
+    decay-per-day 20
+    price 0
+    lie-allowed #false
+    track #false
+}

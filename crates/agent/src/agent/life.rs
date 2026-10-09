@@ -40,6 +40,7 @@ pub(super) mod larder;
 pub(in crate::agent) use larder::cook_first;
 pub(in crate::agent) mod water;
 mod home;
+mod tavern;
 mod leisure;
 mod apothecary;
 mod medicine;
@@ -208,6 +209,7 @@ pub(super) fn cost(view: &AgentView<'_>, act: &Act) -> u64 {
         },
         Act::BuyStock { stock, amount, .. } => view.here.life.market.as_ref().map(|market|u64::from(market.buy[stock.index()])*u64::from(*amount)).expect("queued bulk purchase requires its observed market"),
         Act::Rent { dwelling } => view.here.life.housing.dwellings.iter().find(|quote|quote.dwelling==*dwelling).map(|quote|u64::from(quote.due)).expect("queued rental entry requires its observed quote"),
+        Act::KeepTavern => view.here.life.tavern.as_ref().map(|tavern| u64::from(tavern.rent)).expect("taking on a tavern requires its observed rent"),
         Act::NpcService {vendor,service,item} => view.here.vendors.iter().find(|quote|quote.vendor==*vendor).and_then(|vendor|vendor.services.iter().find_map(|quote|match (service,quote) {
             (a2_protocol::NpcService::Repair,a2_protocol::NpcServiceQuote::Repair {item:quoted,fee}) if item==quoted=>Some(u64::from(*fee)),
             (a2_protocol::NpcService::Upgrade {plus},a2_protocol::NpcServiceQuote::Upgrade {item:quoted,plus:quoted_plus,fee,..}) if item==quoted&&plus==quoted_plus=>Some(u64::from(*fee)),_=>None,
@@ -395,6 +397,7 @@ fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act
         .chain(larder::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(water::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(home::candidates(view,content).into_iter().map(|candidate|(Stage::HousingChoice,candidate)))
+        .chain(tavern::candidates(view,content).into_iter().map(|candidate|(Stage::HousingChoice,candidate)))
         .chain(leisure::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(apothecary::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
         .chain(medicine::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))

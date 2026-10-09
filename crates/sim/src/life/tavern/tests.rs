@@ -1,0 +1,147 @@
+//! A town's tavern and its keeper, on the shipped pack: four strangers in the first town,
+//! whose tavern lets beds.
+
+use std::sync::OnceLock;
+use a2_base::Lodging;
+use a2_battle::BattlePack;
+use a2_protocol::{Act, Action, Failure, Turn};
+use super::*;
+
+const A:PlayerId=PlayerId(0);
+const B:PlayerId=PlayerId(1);
+const C:PlayerId=PlayerId(2);
+
+fn shipped()->Content {
+    static SHIPPED:OnceLock<Content>=OnceLock::new();
+    let mut content=SHIPPED.get_or_init(||a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap()).clone();
+    content.population.count=4;content.population.wallet=1000;content.population.cast=false;content.fare=None;content.leisure=Default::default();content.nerve=Default::default();content.nerve_entries.clear();
+    content
+}
+/// Four strangers in the first town, with nothing scheduled and a purse each.
+fn world(content:&Content)->World {
+    let mut world=World::new(content,&BattlePack::default(),7);
+    world.queue.clear();
+    for player in &mut world.players {player.relations.clear();}
+    world
+}
+fn town(world:&World)->LocationId {world.players[A.index()].body.location}
+fn tavern(world:&World)->usize {world.tavern_at(town(world)).expect("the first town has a tavern")}
+fn told(world:&World,name:&str)->Vec<Vec<PlayerId>> {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).map(|event|event.actors.clone()).collect()}
+fn act(world:&mut World,id:PlayerId,act:Act)->Option<Failure> {
+    let report=world.apply(id,Turn {acts:vec![act],action:Action::Wait {minutes:1}});
+    // The wait only carries the act: nobody is left busy for the next one.
+    world.players[id.index()].activity=None;world.queue.clear();
+    report.act_failures.first().map(|(_,failure)|failure.clone())
+}
+/// Has someone take a bunk where they stand for six hours.
+fn sleep(world:&mut World,id:PlayerId) {
+    world.players[id.index()].policy.lodging=Lodging::Bunk;
+    let report=world.apply(id,Turn {acts:Vec::new(),action:Action::Rest {hours:6}});
+    assert_eq!(report.action_failure,None);
+}
+
+#[test]
+fn a_house_nobody_keeps_is_taken_on_for_a_weeks_rent_by_one_keeper_at_a_time() {
+    let content=shipped();let mut world=world(&content);
+    let index=tavern(&world);let rent=world.tavern_rent(index);
+    assert!(rent>0,"the first town's tavern asks a rent");
+    let seen=world.observe(B).here.life.tavern.expect("someone in a town sees its tavern");
+    assert_eq!((seen.keeper,seen.rent,seen.rooms),(None,rent,content.towns[index].rooms));
+    assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+    assert_eq!(world.players[A.index()].wallet,1000-rent);
+    assert_eq!(told(&world,"tavern-kept"),[vec![A]]);
+    assert_eq!(act(&mut world,B,Act::KeepTavern),Some(Failure::TargetUnavailable),"a kept house is not taken from its keeper");
+    assert_eq!(act(&mut world,A,Act::KeepTavern),Some(Failure::InvalidParams),"a keeper keeps one house");
+    let kept=world.observe(A).me.keeps.expect("a keeper knows the house");
+    assert_eq!((kept.town,kept.rent,kept.paid_through_day),(town(&world),rent,6));
+    assert_eq!(world.observe(B).here.life.tavern.unwrap().keeper,Some(A));
+    world.validate_invariants().unwrap();
+    assert_eq!(act(&mut world,A,Act::LeaveTavern),None);
+    assert_eq!((world.taverns[index].keeper,told(&world,"tavern-given-up")),(None,vec![vec![A]]));
+    assert_eq!(act(&mut world,A,Act::LeaveTavern),Some(Failure::InvalidParams),"nobody gives up a house they do not keep");
+    // Nowhere but a town with a tavern can one be kept.
+    let field=content.locations.iter().find(|location|!location.safe).unwrap().id;
+    world.players[C.index()].body.location=field;
+    assert_eq!(act(&mut world,C,Act::KeepTavern),Some(Failure::NotAllowedHere));
+}
+
+#[test]
+fn a_week_closes_its_takings_and_a_keeper_who_cannot_pay_the_next_rent_loses_the_house() {
+    let content=shipped();let mut world=world(&content);
+    let index=tavern(&world);let rent=world.tavern_rent(index);
+    assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+    world.taverns[index].takings[0]=rent+1;
+    world.time=SimTime(7*1440);world.day_taverns();
+    assert_eq!((world.taverns[index].takings,world.taverns[index].short_weeks,world.taverns[index].paid_through_day),([0,rent+1],0,13),"a week that paid its rent is not short");
+    assert_eq!(world.players[A.index()].wallet,1000-2*rent);
+    let spend=world.players[A.index()].wallet-(rent-1);world.pay_sink(A,spend,crate::ledger::MoneySink::Lost).unwrap();
+    world.time=SimTime(14*1440);world.day_taverns();
+    assert_eq!((world.taverns[index].keeper,told(&world,"tavern-lost")),(None,vec![vec![A]]));
+    assert_eq!(world.players[A.index()].wallet,rent-1,"a rent that cannot be paid is not taken in part");
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_tavern_with_rooms_is_the_towns_inn_and_its_beds_pay_its_keeper_while_the_keeper_is_in_town() {
+    let mut content=shipped();
+    let index=content.towns.iter().position(|town|town.location==content.population.start).unwrap();
+    content.towns[index].rooms=1;
+    let mut world=world(&content);
+    assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+    let (keeper,sinks)=(world.players[A.index()].wallet,world.money_sinks);
+    let fee=world.lodging_quote(&world.players[B.index()]).map(|quote|quote.fee);
+    sleep(&mut world,B);
+    let fee=fee.expect("a town has an inn");
+    assert!(fee>0);
+    assert_eq!((world.players[A.index()].wallet,world.money_sinks,world.taverns[index].takings[0]),(keeper+fee,sinks,fee),"the bed's price went to the keeper, not the town");
+    assert_eq!(world.observe(C).here.life.tavern.unwrap().rooms_free,0);
+    // The house's one bed is let tonight: the next sleeper's price goes to the town.
+    sleep(&mut world,C);
+    assert_eq!((world.players[A.index()].wallet,world.money_sinks),(keeper+fee,sinks+u64::from(fee)));
+    // Nor does a keeper who is away from the town take anything, the next night.
+    world.time=world.time.plus_minutes(1440);
+    let field=content.locations.iter().find(|location|!location.safe).unwrap().id;
+    world.players[A.index()].body.location=field;
+    let sinks=world.money_sinks;
+    sleep(&mut world,PlayerId(3));
+    assert_eq!((world.players[A.index()].wallet,world.money_sinks),(keeper+fee,sinks+u64::from(fee)));
+    world.players[A.index()].body.location=town(&world);
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn an_evening_counts_its_crowd_moves_the_houses_standing_and_shows_it_to_whoever_sat_in_it() {
+    let content=shipped();let mut world=world(&content);
+    let index=tavern(&world);let start=world.taverns[index].standing;
+    let at=town(&world);
+    let physics=content.world_physics;
+    assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+    world.tavern_evening(at,&[A,B,C]);
+    let made=2*i64::from(physics.tavern_standing_patron)+i64::from(physics.tavern_standing_keeper);
+    let expected=i64::from(start)+mul_div(made-i64::from(start),i64::from(physics.tavern_standing_weight),1000);
+    assert_eq!(i64::from(world.taverns[index].standing),expected);
+    assert_eq!(world.taverns[index].regulars.iter().map(|regular|(regular.patron,regular.evenings)).collect::<Vec<_>>(),[(B,1),(C,1)],"the keeper is not their own regular");
+    // A second session the same day is the same evening to the crowd.
+    world.tavern_evening(at,&[B]);
+    assert_eq!(world.taverns[index].regulars[0].evenings,1);
+    world.time=world.time.plus_minutes(1440);world.tavern_evening(at,&[B]);
+    assert_eq!(world.taverns[index].regulars[0].evenings,2);
+    let kind=content.runtime.fact(FactName::TavernStanding).unwrap();
+    let held=|world:&World,id:PlayerId|world.players[id.index()].beliefs.iter().find(|belief|belief.key.kind==kind).map(|belief|belief.value);
+    assert_eq!(held(&world,B),Some(i32::from(world.taverns[index].standing)),"whoever sat in it sees how it stands");
+    assert_eq!(world.truth(&FactKey {kind,a:u32::from(at.0),b:0}),Some(i32::from(world.taverns[index].standing)));
+    // The crowd forgets the dead, and a dead keeper's house is nobody's.
+    for dead in [B,A] {world.players[dead.index()].body.hp=0;world.die(dead,at,&[],&[],&[],crate::state::DeathCause::Unknown);}
+    assert!(world.taverns[index].regulars.iter().all(|regular|regular.patron!=B));
+    assert_eq!(world.taverns[index].keeper,None);
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_snapshot_keeps_the_houses_and_what_they_were_made() {
+    let content=shipped();let mut world=world(&content);
+    assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+    let at=town(&world);world.tavern_evening(at,&[A,B]);
+    let restored=World::restore(&content,&BattlePack::default(),&world.snapshot()).unwrap();
+    assert_eq!((restored.taverns.clone(),restored.hash()),(world.taverns.clone(),world.hash()));
+}

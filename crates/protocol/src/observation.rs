@@ -187,7 +187,55 @@ contract! {
         /// What the shops here charge this person for a unit of each stock and pay them
         /// for one, where the place trades in bulk.
         pub market: Option<StockQuotes>, pub housing: LocalHousing, pub stations: Vec<StationQuote>, pub leisure: LocalLeisure,
-        #[serde(default)] pub care: LocalCare }
+        #[serde(default)] pub care: LocalCare,
+        /// The town's tavern, where the place has one.
+        #[serde(default)] pub tavern: Option<TavernHere> }
+
+    /// The tavern of the town someone stands in, as anyone there sees it.
+    pub struct TavernHere {
+        /// Who keeps the house, if anyone does.
+        pub keeper: Option<PlayerId>,
+        /// The guild the house belongs to; a house of no guild is neutral ground.
+        pub guild: Option<GroupId>,
+        /// What the town asks each week of whoever keeps the house.
+        pub rent: u32,
+        /// How the house stands, per mille: what its evenings have made of it.
+        pub standing: u16,
+        /// The beds the house lets by the night, and how many are still to be let tonight.
+        pub rooms: u8,
+        pub rooms_free: u8,
+        /// The house event of each of today's sessions that has one, by the session's
+        /// index; held only if the keeper sits in on it.
+        pub events: Vec<HouseEventHere>,
+        /// What this person may run up on the tab here now: nothing unless the keeper is
+        /// here, lets them, and they owe the house nothing yet.
+        pub credit: u32,
+        /// The house turns this person away: their guild feuds with the house's guild.
+        pub barred: bool,
+    }
+
+    /// A house event: the session it is held at, and the pastime it is.
+    pub struct HouseEventHere { pub slot: u8, pub pastime: PastimeId }
+
+    /// The tavern a person keeps, as its keeper knows it.
+    pub struct KeptTavern {
+        pub town: LocationId,
+        pub since: SimTime,
+        /// The town's weekly rent for the house, and the last day it is paid for.
+        pub rent: u32,
+        pub paid_through_day: u32,
+        /// What its rooms and house events brought the keeper this week and the week before.
+        pub takings: [u32; 2],
+        /// Weeks in a row its takings have fallen short of its rent.
+        pub short_weeks: u8,
+        /// Whom the keeper lets run a tab.
+        pub credit: Vec<PlayerId>,
+        /// The regular crowd as the keeper knows it, most evenings first.
+        pub regulars: Vec<RegularStatus>,
+    }
+
+    /// One of a house's regulars, and the evenings they have spent in it.
+    pub struct RegularStatus { pub patron: PlayerId, pub evenings: u8 }
 
     /// A town's prices for bulk by the unit, each in the order of the stocks.
     pub struct StockQuotes { pub buy: [u32; 5], pub sell: [u32; 5] }
@@ -288,6 +336,9 @@ contract! {
         pub leisure: LeisureStatus,
         pub medicine: MedicineStatus,
         pub whimsy: WhimsyStatus,
+        /// The tavern this person keeps.
+        #[serde(default)]
+        pub keeps: Option<KeptTavern>,
     }
 
     pub struct TraitStatus { pub kind: TraitId, pub value: Permille }

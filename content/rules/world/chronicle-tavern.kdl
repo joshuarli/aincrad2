@@ -1,0 +1,21 @@
+pack "world"
+
+// A town's tavern and the person who keeps it.
+
+// Someone took on the keeping of the town's tavern, and its first week's rent.
+chronicle "tavern-kept" {
+    significance 300
+    actor "keeper"
+}
+
+// The keeper gave the house up.
+chronicle "tavern-given-up" {
+    significance 250
+    actor "keeper"
+}
+
+// The keeper could not pay the town its week's rent and lost the house.
+chronicle "tavern-lost" {
+    significance 400
+    actor "keeper"
+}

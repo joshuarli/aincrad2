@@ -230,6 +230,8 @@ impl World {
             Act::Consume {kind,grade}=>self.eat_or_drink(id,kind,grade)?,
             Act::Rent {dwelling}=>self.rent(id,dwelling)?,
             Act::MoveOut=>self.move_out(id)?,
+            Act::KeepTavern=>self.keep_tavern(id)?,
+            Act::LeaveTavern=>self.leave_tavern(id)?,
             Act::Furnish {item}=>self.furnish(id,item)?,
             Act::Stow {goods}=>self.stow(id,&goods)?,
             Act::Take {goods}=>self.take_stowed(id,&goods)?,
