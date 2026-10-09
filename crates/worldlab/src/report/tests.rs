@@ -779,7 +779,9 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     let (mut figures,mut between)=(0usize,0usize);
     let mut kinds=BTreeSet::new();
     for seed in [1,2,3,4] {
-        let world=corpus(seed).clone();
+        // Few people die in the first eight days now, so each world is let run on for deaths to tell.
+        let mut world=corpus(seed).clone();
+        world.run_until(SimTime(16*1440));
         world.validate_invariants().unwrap();
         assert!(world.fights.len()>=10,"seed {seed} kept only {} fights",world.fights.len());
         let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
