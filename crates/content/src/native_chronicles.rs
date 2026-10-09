@@ -1562,6 +1562,11 @@ macro_rules! native_chronicles {
                 diner: PlayerId => actor("diner", Person, false, 0),
                 dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
             }
+            MealReturned("meal-returned", false, None) {
+                host: PlayerId => actor("host", Person, false, 0),
+                guest: PlayerId => actor("guest", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
         }
     };
 }

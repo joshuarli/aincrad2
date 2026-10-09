@@ -159,3 +159,69 @@ fn a_diner_who_ate_a_cooks_named_dish_seeks_it_out_over_a_like_counter() {
     assert_eq!(orders_at(&fed, D), [R], "sought out the named dish");
     assert_eq!(orders_at(&never, D), [Q], "two like stalls, and nothing to choose between them");
 }
+
+fn tie(world: &World, from: PlayerId, to: PlayerId) -> Option<crate::state::Relationship> { world.players[from.index()].relations.iter().find(|tie| tie.to == to).cloned() }
+
+#[test]
+fn a_meal_at_someones_table_warms_the_guest_more_than_the_host_and_a_meal_owed_is_told_returned() {
+    use a2_content::runtime::MemoryName;
+    let mut world = world();
+    here_together(&mut world, &[Q]);
+    let dish = porridge(&world);
+    let (fed_them, fed_me) = (world.content.runtime.memory(MemoryName::HostedMeal).unwrap(), world.content.runtime.memory(MemoryName::HostedMe).unwrap());
+    let respect = |world: &World, from, to| tie(world, from, to).map_or(0, |tie| tie.respect.get());
+    let before = (respect(&world, P, Q), respect(&world, Q, P));
+    cooked(&mut world, P, dish, 1, 1);
+    host(&mut world, P, Q, dish);
+    let (host_side, guest_side) = (tie(&world, P, Q).unwrap(), tie(&world, Q, P).unwrap());
+    assert!(host_side.memories.iter().any(|memory| memory.kind == fed_them) && !host_side.memories.iter().any(|memory| memory.kind == fed_me), "the host remembers feeding the guest");
+    assert!(guest_side.memories.iter().any(|memory| memory.kind == fed_me) && !guest_side.memories.iter().any(|memory| memory.kind == fed_them), "the guest remembers being fed");
+    assert!(respect(&world, Q, P) > before.1 && respect(&world, P, Q) == before.0, "the guest thinks the better of the host for it");
+    assert_eq!(told(&world, "hosted-meal"), [vec![P, Q]]);
+    // Q owes P a meal and gives it back: a meal returned, and now P owes one.
+    assert!(world.owes_a_meal(Q, P) && !world.owes_a_meal(P, Q));
+    cooked(&mut world, Q, dish, 1, 2);
+    host(&mut world, Q, P, dish);
+    assert_eq!(told(&world, "meal-returned"), [vec![Q, P]]);
+    assert!(!world.owes_a_meal(Q, P) && world.owes_a_meal(P, Q));
+    // Another meal at Q's table is a meal given, not returned; every one is counted as hosted.
+    host(&mut world, Q, P, dish);
+    assert_eq!((told(&world, "meal-returned").len(), told(&world, "hosted-meal").len()), (1, 2));
+    assert_eq!((world.players[P.index()].larder.tally.hosted, world.players[Q.index()].larder.tally.hosted), (1, 2));
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_guest_who_was_hosted_offers_their_host_the_first_meal_at_their_own_table() {
+    // Two worlds alike in every way but one meal: in one, P sat Q down to a meal at P's table.
+    let (mut fed, mut never) = (world(), world());
+    let dish = porridge(&fed);
+    for world in [&mut fed, &mut never] {
+        here_together(world, &[Q, R]);
+        // Q is fond of R, and knows P a little.
+        for (to, affinity) in [(R, 1000), (P, 20)] {
+            let at = world.ensure_relationship(Q, to).unwrap();
+            world.players[Q.index()].relations[at].affinity = a2_base::Signed::new(affinity);
+        }
+    }
+    cooked(&mut fed, P, dish, 1, 1);
+    host(&mut fed, P, Q, dish);
+    // Later, fed, Q holds a pot of their own at the table with a serving to spare.
+    for world in [&mut fed, &mut never] {
+        let fed_condition = world.content.fare.as_ref().unwrap().fed;
+        world.players[Q.index()].conditions.clear();
+        world.apply_condition(Q, fed_condition, 2);
+        cooked(world, Q, dish, 1, 1);
+    }
+    let first_offer = |world: &World| a2_agent::decide(&world.observe(Q), &world.content).acts.iter().find_map(|act| match act { Act::Propose { to, proposal: Proposal::Meal { .. }, .. } => Some(*to), _ => None });
+    assert_eq!(first_offer(&fed), Some(P), "the meal owed is the first given");
+    assert!(first_offer(&never).is_some_and(|to| to != P), "owing nobody, the warmest tie at the table is asked");
+    // P sits down to it: a meal returned.
+    let at = fed.players[Q.index()].body.location;
+    let window = Window { start: fed.time, end: fed.time.plus_minutes(60) };
+    fed.propose(Q, P, Proposal::Meal { dish, at, window }, None).unwrap();
+    let message = *fed.players[P.index()].standing.inbox.last().unwrap();
+    fed.reply(P, message, true).unwrap();
+    assert_eq!(told(&fed, "meal-returned"), [vec![Q, P]]);
+    fed.validate_invariants().unwrap();
+}

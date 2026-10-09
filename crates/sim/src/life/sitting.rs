@@ -102,21 +102,36 @@ impl World {
         self.commit_proposal(host, guest, a2_protocol::Proposal::Meal { dish, at, window: window.clone() }, (window.clone(), Some(at), vec![present(host), present(guest)]), None)
     }
     /// An agreed meal is served at once: the host's best serving of the dish passes to the guest
-    /// across the table, which seats them there, and the guest eats it. It warms both and is told.
+    /// across the table, which seats them there, and the guest eats it. It is told, as a meal
+    /// returned where the host owed the guest one; the host remembers having fed the guest and
+    /// the guest, warmer, having been fed.
     pub(crate) fn settle_meal(&mut self, id: a2_base::ids::CommitmentId) {
+        use a2_content::runtime::RelRuleName;
         let commitment = self.standing.commitments[id.index()].clone();
         let a2_protocol::Proposal::Meal { dish, at, .. } = commitment.proposal else { unreachable!("only a meal is served here") };
         let (host, guest) = (commitment.created_by, commitment.recipient);
         if self.meal_can_be_served(host, guest, dish, at).is_err() { return; }
         let grade = self.served_grade(host, dish).expect("a meal that can be served is held");
+        let returned = self.owes_a_meal(host, guest);
         self.serve_across_table(host, guest, dish, grade, Some(id));
         for index in 0..commitment.obligations.len() { self.terminal_obligation(id, index, crate::state::OStatus::Met); }
         let tally = &mut self.players[host.index()].larder.tally; tally.hosted = tally.hosted.saturating_add(1);
         let tally = &mut self.players[guest.index()].larder.tally; tally.guested = tally.guested.saturating_add(1);
-        let event = self.record(crate::receipt::Receipt::HostedMeal { host, guest, dish_kind: dish }, at);
-        if self.content.runtime.rel_rule(a2_content::runtime::RelRuleName::HostedMeal).is_some() {
-            for (from, to) in [(host, guest), (guest, host)] { self.relation_effect(from, to, a2_content::runtime::RelRuleName::HostedMeal, event, Some(id)); }
+        let receipt = if returned { crate::receipt::Receipt::MealReturned { host, guest, dish_kind: dish } } else { crate::receipt::Receipt::HostedMeal { host, guest, dish_kind: dish } };
+        let event = self.record(receipt, at);
+        if self.content.runtime.rel_rule(RelRuleName::HostedMeal).is_some() {
+            self.relation_effect(host, guest, RelRuleName::HostedMeal, event, Some(id));
+            self.relation_effect(guest, host, RelRuleName::HostedMe, event, Some(id));
         }
+    }
+    /// Whether `host` owes `guest` a meal: their tie remembers being fed at the guest's table more
+    /// lately than they last fed the guest at their own.
+    pub(crate) fn owes_a_meal(&self, host: PlayerId, guest: PlayerId) -> bool {
+        use a2_content::runtime::MemoryName;
+        let (Some(fed_me), Some(fed_them)) = (self.content.runtime.memory(MemoryName::HostedMe), self.content.runtime.memory(MemoryName::HostedMeal)) else { return false; };
+        let Some(tie) = self.players[host.index()].relations.iter().find(|tie| tie.to == guest) else { return false; };
+        let last = |kind| tie.memories.iter().filter(|memory| memory.kind == kind).map(|memory| memory.event).max();
+        last(fed_me).is_some_and(|fed| last(fed_them).is_none_or(|fed_back| fed > fed_back))
     }
     /// Serves a member at their hall's table from a pot another member of their company cooked
     /// for it and holds there: the lowest-numbered cook's best serving of a dish neither of them

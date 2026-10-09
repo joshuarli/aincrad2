@@ -328,7 +328,7 @@ and move into the registry when the campaign closes.
 |---|---|---|
 | **Fresh-meal share**: dishes a person cooked for a sitting, of every serving of food eaten (food that keeps, raw and favourites in the denominator), trailing seven days | gate: at least 50% with no restaurant; the ramp (20 / 45 / 65 / 80% at days 7 / 14 / 30 / 60 and after) | `meals.ramp[].fresh_meal_share`, by class in `meals.ramp[].by_source`; a meal served at another's table counts as `cooked-by-other` |
 | **Food time**: cooking, of waking actor-minutes (every episode but sleep and bed rest) | gate: at most 8% | `meals.food_time.share`; eating, buying the makings and sitting down to a served meal take no time of their own |
-| **Hosted meals**, and guests who sat down to one more than once | gate: hosted meals occur, and guests accept a second time | `meals.tables.hosted_meals` (each told as a `hosted-meal` chronicle entry), `guests_hosted_twice_or_more`, `pairs_hosted_twice_or_more` (the same host and guest) |
+| **Hosted meals**, and guests who sat down to one more than once | gate: hosted meals occur, and guests accept a second time | `meals.tables.hosted_meals` (each told as a `hosted-meal` chronicle entry, or as `meal-returned` where the host owed the guest one, counted in `meals_returned`), `guests_hosted_twice_or_more`, `pairs_hosted_twice_or_more` (the same host and guest) |
 | **Hall tables serve** | gate: meals are laid from a member's pot at guild halls with a lit mess | `meals.tables.hall_meals`, `people_fed_at_a_hall_table` |
 | **Cooked food held outside an active sitting** | gate | zero in the final world and at every daily checkpoint (`meals.carry`) |
 | **Hunger adequacy** | gate | the fed share of person-days and the share hungry at each checkpoint day, no worse than the campaign's recorded baseline (`meals.hunger`) |
@@ -340,13 +340,15 @@ and move into the registry when the campaign closes.
 
 ## Houses and tables
 
-What meals served to others leave behind: a cook's name on a dish, and a house's regulars. Every row is a watch row,
+What meals served to others leave behind: a cook's name on a dish, a house's regulars, and the
+friendships of the table. Every row is a watch row,
 read from the day's state and the chronicle up to it (`marker_tables.rs`).
 
 | Marker | Day 7 | Day 14 | Day 30 |
 |---|---:|---:|---:|
 | Cooks known by a named dish, and the diners served one | n/a | at least 1 | at least 1 |
 | Diners who are a house's regular, and the usuals served them | n/a | at least 1% | at least 3% |
+| Pairs who shared meals at a table and became friends, and meals returned | n/a | at least 10% | at least 20% |
 
 **Cooks known by a named dish** counts the living whose cooking is called by a dish's name
 (`self.larder.signature`: a dish they served others at a counter or a table, at the pack's
@@ -364,6 +366,13 @@ counter (served there `regular-visits` times and not gone from it after a bad me
 (what keepers have learned), and `usual-served` entries (a keeper serving a regular the dish of
 home they learned) with the regulars served one. That returning diners choose the house they
 know is judged by the paired scenario `of_two_like_counters_a_diner_goes_back_to_the_one_they_know`.
+
+**Pairs who shared meals at a table and became friends** is, of the pairs who have shared the
+agents' `table-friend-meals` meals at a table (`hosted-meal` and `meal-returned` entries, either
+one hosting), the share who are friends on the day. Its `details` count the hosted meals told,
+the meals returned (a host who owed the guest one), and the pairs who hosted each other both
+ways. That a guest who was hosted hosts back is judged by the paired scenario
+`a_guest_who_was_hosted_offers_their_host_the_first_meal_at_their_own_table`.
 
 ## Home and leisure
 

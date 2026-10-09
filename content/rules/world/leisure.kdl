@@ -169,12 +169,13 @@ rel-rule "outing" {
 memory "outing" {
 }
 
-// A meal cooked by one and eaten at their table by the other warms both, and is remembered.
+// A host who sat someone down to a meal of their own cooking knows them the better for it, and
+// remembers it; the guest's side of the same meal is `hosted-me` (`tables.kdl`).
 rel-rule "hosted-meal" {
     trust 5
     affinity 40
     respect 0
-    familiarity 25
+    familiarity 50
     memory #true
 }
 

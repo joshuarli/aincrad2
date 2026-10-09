@@ -325,9 +325,15 @@ plan step leaves it), a person eats a meal cooked there if less than `departure-
 of `reserve-meals` servings of food that keeps or ingredients safe raw, cooks food that keeps to pack. Raw food is for
 the hungry with nothing else, and never what might turn on them.
 A pot of plain fare feeds a table (four servings), and a cook prefers the pot that covers everyone they would seat.
-Servings they will not eat now are offered, one each, to the people at the table with a `meal` proposal: housemates
-first, then fellow members of their company, then by affinity and ascending id, only people they know or live or
-belong with, never twice while an offer stands. A guest values a meal they would eat now at the proposal threshold
+Servings they will not eat now are offered, one each, to the people at the table with a `meal` proposal: first whoever
+they owe a meal (their tie remembers being fed at that person's table, `hosted-me`, more lately than feeding them,
+`hosted-meal`), then housemates, then fellow members of their company, then by affinity and ascending id, only people
+they know or live or belong with, never twice while an offer stands. A keeper offers none of what they cooked for
+their counter here. A hungry person who owes a meal to someone at the table, and could cook here, cooks a pot for the
+table rather than buy themselves a serving off a shelf or a counter. A person at a table with someone their tie
+remembers `table-friend-meals` meals with (at either one's table), who is not yet a friend, is familiar enough to
+befriend by the pack's `friendship-eligibility` curve and has not turned down a proposal of theirs they still
+remember, proposes friendship in passing. A guest values a meal they would eat now at the proposal threshold
 plus their sociability, so only distrust or a remembered wrong refuses it, and one they would not eat now at their
 sociability alone, so the warmth an earlier meal at that table left is what seats a fed guest; a hungry person with a
 meal offered in their inbox cooks nothing that turn. A member in the hall of a guild that keeps a lit mess, with

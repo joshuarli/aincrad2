@@ -1,9 +1,9 @@
 pack "world"
 
 // What a meal one person serves another leaves behind, at a counter or across a table: the
-// dish a cook's name comes to be on and what diners say of it, and the house a diner keeps
-// going back to. Nothing here is an act of its own; it is what the serving and the eating
-// leave in the people who were there.
+// dish a cook's name comes to be on and what diners say of it, the house a diner keeps going
+// back to, and the meal a guest owes their host. Nothing here is an act of its own; it is what
+// the serving and the eating leave in the people who were there.
 
 // A cook whose dish is called by their name: admired, and spoken of.
 deed "named-dish" {
@@ -83,6 +83,27 @@ chronicle "became-regular" {
     significance 250
     actor "diner"
     actor "keeper"
+}
+
+// A guest sat down to a meal at someone's table is warmer toward the host than the host toward
+// them, thinks a little better of them, and remembers it: a meal owed.
+rel-rule "hosted-me" {
+    trust 10
+    affinity 60
+    respect 10
+    familiarity 50
+    memory #true
+}
+
+memory "hosted-me" {
+}
+
+// Someone who had been fed at another's table sat them down at their own: a meal returned.
+chronicle "meal-returned" {
+    significance 200
+    actor "host"
+    actor "guest"
+    value "dish-kind" type="item-kind"
 }
 
 // A keeper served a regular of theirs the dish they had learned would taste of home to them.

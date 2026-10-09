@@ -308,9 +308,27 @@ pub(in crate::agent) fn hall_pot(view: &AgentView<'_>, content: &Content) -> boo
         && group.guild.works.iter().any(|work| work.kind == a2_protocol::GuildWork::Mess && work.lit && content.dwellings[work.hall.index()].location == view.me.location))
 }
 
-/// The people at the table the person would seat, best first: those they live with, then fellow
-/// members of their company, then the warmer ties, then ascending ids. Only someone known, or
-/// someone they live or belong with, is asked; nobody the person holds to be dead.
+/// The meals at a table the person's tie with `person` remembers, at either one's table: being
+/// fed by them (`hosted-me`) and feeding them (`hosted-meal`), latest last by the event.
+fn meals_remembered(view: &AgentView<'_>, person: PlayerId) -> Vec<(bool, EventId)> {
+    use a2_content::runtime::MemoryName;
+    let Some(tie) = view.relationships.with(person) else { return Vec::new(); };
+    let mut meals: Vec<(bool, EventId)> = tie.memories.iter().filter_map(|memory| {
+        if memory.kind == MemoryName::HostedMe.name() { Some((true, memory.event)) } else if memory.kind == MemoryName::HostedMeal.name() { Some((false, memory.event)) } else { None }
+    }).collect();
+    meals.sort_by_key(|(_, event)| *event);
+    meals
+}
+/// Whether the person owes `person` a meal: they remember being fed at that person's table more
+/// lately than they last fed them at their own.
+pub(in crate::agent) fn owes_a_meal(view: &AgentView<'_>, person: PlayerId) -> bool {
+    meals_remembered(view, person).last().is_some_and(|(fed_me, _)| *fed_me)
+}
+
+/// The people at the table the person would seat, best first: whoever they owe a meal, then
+/// those they live with, then fellow members of their company, then the warmer ties, then
+/// ascending ids. Only someone known, or someone they live or belong with, is asked; nobody the
+/// person holds to be dead.
 fn table_guests(view: &AgentView<'_>) -> Vec<PlayerId> {
     let housemates: &[PlayerId] = view.me.home.as_deref().map_or(&[], |home| home.housemates.as_slice());
     let fellows: &[PlayerId] = view.me.group.as_ref().map_or(&[], |group| group.members.as_slice());
@@ -319,7 +337,7 @@ fn table_guests(view: &AgentView<'_>) -> Vec<PlayerId> {
         let (housemate, fellow) = (housemates.contains(&player), fellows.contains(&player));
         let affinity = tie.as_ref().map_or(0, |tie| tie.affinity);
         if !(housemate || fellow || tie.is_some() && affinity >= 0) { return None; }
-        Some(((!housemate, !fellow, Reverse(affinity), Reverse(tie.map_or(0, |tie| tie.familiarity.get()))), player))
+        Some(((!owes_a_meal(view, player), !housemate, !fellow, Reverse(affinity), Reverse(tie.map_or(0, |tie| tie.familiarity.get()))), player))
     }).collect();
     guests.sort();
     guests.into_iter().map(|(_, player)| player).collect()
@@ -327,10 +345,12 @@ fn table_guests(view: &AgentView<'_>) -> Vec<PlayerId> {
 
 /// Servings of a meal cooked to be eaten at once that the person will not eat now are offered to
 /// the people at the table before they are lost: one each, the best of the guests first, nobody
-/// asked twice while an offer stands. A pot cooked for the guild's table is kept for it.
+/// asked twice while an offer stands. A pot cooked for the guild's table is kept for it, and what
+/// a keeper cooked for their counter here is the counter's.
 fn host(view: &Deliberation, content: &Content, eating: Option<Serving>) -> Option<Candidate> {
     if hall_pot(view, content) { return None; }
-    let mut spare: Vec<(ItemKindId, u16)> = view.me.larder.pantry.iter().filter(|held| content.cooked_dish(held.kind) && !knows_harm(view, content, held.kind))
+    let for_the_counter = |kind: ItemKindId| view.me.counter.as_deref().is_some_and(|counter| counter.at == view.me.location && counter.menu.iter().any(|line| line.kind == kind));
+    let mut spare: Vec<(ItemKindId, u16)> = view.me.larder.pantry.iter().filter(|held| content.cooked_dish(held.kind) && !knows_harm(view, content, held.kind) && !for_the_counter(held.kind))
         .map(|held| (held.kind, held.qty - u16::from(eating.is_some_and(|dish| dish.vendor.is_none() && (dish.kind, dish.grade) == (held.kind, held.grade))))).filter(|(_, qty)| *qty > 0).collect();
     if spare.is_empty() { return None; }
     let now = super::super::now(view);
@@ -344,6 +364,21 @@ fn host(view: &Deliberation, content: &Content, eating: Option<Serving>) -> Opti
         acts.push(Act::Propose { to: guest, proposal, via: None });
     }
     (!acts.is_empty()).then(|| Candidate { score: i32::from(content.crafting.cook_urgency), acts, action: None })
+}
+
+/// Friendship offered, in passing, to someone at the table with whom the person has shared the
+/// pack's count of meals at a table (theirs or the other's, as their tie remembers), who is not
+/// yet a friend, whom they know well enough to befriend by the pack's own measure, and who has not
+/// turned a proposal of theirs down that they still remember.
+fn table_friend(view: &Deliberation, content: &Content) -> Option<Candidate> {
+    let needed = usize::from(content.agent_scoring.table_friend_meals);
+    let curve = &content.curves[content.runtime.curve(a2_content::runtime::CurveName::FriendshipEligibility)?.index()].curve;
+    if needed == 0 { return None; }
+    let friend = view.here.players.iter().map(|seen| seen.player).filter(|&player| player != view.me.id).find(|&player| {
+        view.relationships.with(player).is_some_and(|tie| !tie.friend && !tie.dead && curve.eval(i32::from(tie.familiarity.get())) > 0 && !tie.memories.iter().any(|memory| memory.class.refused_my_proposal))
+            && meals_remembered(view, player).len() >= needed && crate::agent::social::can_propose(view, content, player, &a2_protocol::Proposal::Friend)
+    })?;
+    Some(Candidate { score: i32::from(content.crafting.cook_urgency), acts: vec![Act::Propose { to: friend, proposal: a2_protocol::Proposal::Friend, via: None }], action: None })
 }
 
 /// What the larder offers a decision: what is eaten and drunk in passing, and beside it
@@ -364,13 +399,17 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     let cooking = if cooking_failed(view) || invited { None } else { cook_a_meal(view, content, fare, free, spare) }.filter(|(cook, score, worn)| {
         if *worn { holds(view, fare.floor) || super::may_interrupt(view, content, &cook.action) } else { outweighs(view, content, *score, &cook.action) }
     });
-    let eaten = if invited { None } else { meal(view, content, fare, free, spare, cooking.is_some()) };
+    // Someone who owes a meal to a person at the table, and could cook here, cooks a pot for the
+    // table rather than buy themselves a serving off a shelf or a counter.
+    let hosting_back = cooking.is_some() && table_guests(view).first().is_some_and(|&guest| owes_a_meal(view, guest));
+    let eaten = if invited { None } else { meal(view, content, fare, free, spare, cooking.is_some()).filter(|dish| !hosting_back || dish.vendor.is_none() && dish.keeper.is_none()) };
     if let Some(dish) = eaten { dish.take(1, &mut acts); spend(dish.price, &mut free, &mut spare); score = i32::from(fare.eat_score); }
     let hosting = host(view, content, eaten);
     if let Some(drink) = cup(view, content, fare, free, spare) { drink.take(1, &mut acts); spend(drink.price, &mut free, &mut spare); score = score.max(i32::from(fare.cup_score)); }
     let mut found = Vec::new();
     if !acts.is_empty() { found.push(Candidate { score, acts, action: None }); }
     found.extend(hosting);
+    found.extend(table_friend(view, content));
     if !cooking_failed(view) { found.extend(hall_table(view, content, spare)); }
     if eaten.is_none() && let Some((cook, score, _)) = cooking {
         let action = cook.action.clone();
@@ -1207,5 +1246,83 @@ mod tests {
         assert_eq!(offered(&actor, &content)[0].acts, order(first, table.bread));
         actor.me.larder.houses = vec![visits(first, content.counters.regular_visits, false)];
         assert_eq!(offered(&actor, &content)[0].acts, order(first, table.chowder), "the usual");
+    }
+
+    /// A tie's memory of a meal at a table: `hosted-me` of being fed, `hosted-meal` of feeding.
+    fn meal_memory(kind: &str, event: u32) -> MemoryStatus { MemoryStatus { kind: kind.into(), event: EventId(event), time: SimTime::ZERO, weight: 40, text: kind.into() } }
+    /// The meals offered at the table, in the order they are offered.
+    fn meals_offered(actor: &Observation, content: &Content) -> Option<Vec<Act>> {
+        offered(actor, content).into_iter().find(|candidate| candidate.acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::Meal { .. }, .. }))).map(|candidate| candidate.acts)
+    }
+
+    #[test]
+    fn whoever_was_hosted_offers_their_host_a_meal_first() {
+        let (content, table) = laid();
+        let mut actor = at_supper(&content, &table);
+        assert_eq!(meals_offered(&actor, &content), Some(vec![meal_for(4, table.chowder, &actor, &content), meal_for(2, table.chowder, &actor, &content)]));
+        // Fed at the acquaintance's table, they owe them a meal, and ask them first.
+        actor.relationships[1].memories = vec![meal_memory("hosted-me", 3)];
+        assert_eq!(meals_offered(&actor, &content), Some(vec![meal_for(3, table.chowder, &actor, &content), meal_for(4, table.chowder, &actor, &content)]));
+        // A meal given back since settles it.
+        actor.relationships[1].memories.push(meal_memory("hosted-meal", 5));
+        assert_eq!(meals_offered(&actor, &content), Some(vec![meal_for(4, table.chowder, &actor, &content), meal_for(2, table.chowder, &actor, &content)]));
+    }
+
+    #[test]
+    fn someone_who_owes_a_meal_cooks_for_the_table_rather_than_buy_one() {
+        let (content, table) = laid();
+        let (mut content, mut actor, flour, [bannock, _]) = with_a_fire(&content, &table);
+        with_counters(&mut content);
+        let keeper = counter_here(&mut actor, &table, 3, 6);
+        actor.here.players = vec![seen(9)];
+        actor.relationships = vec![known(9, 60)];
+        // Owing nobody, they eat at the counter.
+        let candidates = offered(&actor, &content);
+        assert_eq!(candidates[0].acts, [Act::Order { keeper, kind: table.bread, grade: 2 }]);
+        assert!(candidates.iter().all(|candidate| candidate.action.is_none()));
+        // Fed at 9's table before, with 9 here: a pot for the table.
+        actor.relationships[0].memories = vec![meal_memory("hosted-me", 3)];
+        let grocer = actor.here.vendors[0].vendor;
+        let candidates = offered(&actor, &content);
+        assert!(candidates.iter().any(|candidate| candidate.action == make(bannock) && candidate.acts == [Act::Buy { vendor: grocer, item: flour, qty: 2 }]), "{candidates:?}");
+        assert!(!candidates.iter().any(|candidate| candidate.acts.iter().any(|act| matches!(act, Act::Order { .. }))), "nothing bought to be eaten alone");
+    }
+
+    #[test]
+    fn people_who_have_shared_meals_offer_each_other_friendship() {
+        let (mut content, table) = laid();
+        content.curves.push(a2_content::CurveDef { id: CurveId(u16::try_from(content.curves.len()).unwrap()), name: "friendship-eligibility".into(), curve: a2_base::Curve::new(&[(0, 0), (299, 0), (300, 1000), (1000, 1000)]).unwrap() });
+        let needed = u32::from(content.agent_scoring.table_friend_meals);
+        let mut actor = view();
+        actor.me.conditions = vec![holding(table.fed, 500)];
+        actor.here.players = vec![seen(9)];
+        let mut tie = known(9, 120);
+        tie.familiarity = Permille::new(400);
+        tie.memories = (1..needed).map(|at| meal_memory(if at % 2 == 0 { "hosted-me" } else { "hosted-meal" }, at)).collect();
+        actor.relationships = vec![tie];
+        let befriends = |actor: &Observation| offered(actor, &content).iter().any(|candidate| candidate.acts == [Act::Propose { to: PlayerId(9), proposal: Proposal::Friend, via: None }]);
+        assert!(!befriends(&actor), "a meal short of it");
+        actor.relationships[0].memories.push(meal_memory("hosted-me", needed));
+        assert!(befriends(&actor), "the meals they have shared make a friend of them");
+        // Nobody they know too little, nor a friend already, nor someone who turned them down.
+        actor.relationships[0].familiarity = Permille::new(200);
+        assert!(!befriends(&actor));
+        actor.relationships[0].familiarity = Permille::new(400);
+        actor.relationships[0].friend = true;
+        assert!(!befriends(&actor));
+        actor.relationships[0].friend = false;
+        actor.relationships[0].memories.push(MemoryStatus { kind: "refused-my-proposal".into(), event: EventId(20), time: SimTime::ZERO, weight: 10, text: "declined".into() });
+        assert!(!befriends(&actor));
+    }
+
+    #[test]
+    fn a_keeper_offers_none_of_the_counters_stock_at_the_table() {
+        let (content, table) = laid();
+        let mut actor = at_supper(&content, &table);
+        assert!(meals_offered(&actor, &content).is_some());
+        actor.me.counter = Some(kept_counter(CounterKind::House, table.chowder, 9));
+        assert_eq!(meals_offered(&actor, &content), None, "the counter's stock is for the counter");
+        actor.me.counter = Some(kept_counter(CounterKind::House, table.bread, 9));
+        assert!(meals_offered(&actor, &content).is_some(), "what is not on its menu is anyone's");
     }
 }

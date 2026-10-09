@@ -254,8 +254,10 @@ lie if Haru doesn't believe the Hollow's danger is 9.
   food that keeps (`invalid-params`) or one not held (`missing-items`). It can be agreed to
   only while both are still at that table and the serving is still held; otherwise the reply
   fails `target-unavailable` and the offer lapses at the end of its window, wronging nobody.
-  Agreed, the serving passes to the guest and is eaten there at once, and both are warmed by
-  it. A guild hall's table needs no proposal: its mess serves members a member's pot there.
+  Agreed, the serving passes to the guest and is eaten there at once: the host remembers having
+  fed the guest (`hosted-meal`) and the guest, the warmer of the two, having been fed
+  (`hosted-me`); a meal the host owed the guest is told as `meal-returned` instead of
+  `hosted-meal`. A guild hall's table needs no proposal: its mess serves members a member's pot there.
 - `propose` and `tell` may carry `via`: the offer storylet that produced them
   ([STORYLETS.md](STORYLETS.md)). It identifies the authored offer behind
   the message and consumes its cooldown after successful application. `apply`
