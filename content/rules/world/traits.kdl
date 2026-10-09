@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand: the ways of life a tavern's house events earn are traits no card describes.
 // Who a person can be: the temperament axes everyone stands somewhere on, the gifts, flaws, fears, aptitudes and knacks a character sheet is bought from, and the ways of living a person comes by.
 
 trait "boldness" {

@@ -736,10 +736,11 @@
       "beds": 3,
       "comfort": 4,
       "features": [
-        "bench"
+        "bench",
+        "garden"
       ],
       "furnish_slots": 5,
-      "describe": "A lock keeper rents the dry room behind the gear shed, close to the smith and the towpath.",
+      "describe": "A lock keeper rents the dry room behind the gear shed, close to the smith and the towpath, with leave to dig the bank beside the shed.",
       "drawback": "The lock bell sounds at every change in water level."
     },
     {
@@ -870,10 +871,11 @@
       "comfort": 3,
       "features": [
         "shopfront",
-        "bath"
+        "bath",
+        "garden"
       ],
       "furnish_slots": 6,
-      "describe": "The old lock keeper’s house has a shopfront and a bath room facing the towpath.",
+      "describe": "The old lock keeper’s house has a shopfront and a bath room facing the towpath, and a strip of garden on the lock bank behind.",
       "drawback": "The sluice crew can ask for the front room at any hour."
     },
     {
@@ -890,10 +892,11 @@
       "features": [
         "kitchen",
         "dock",
-        "curing-rack"
+        "curing-rack",
+        "garden"
       ],
       "furnish_slots": 6,
-      "describe": "A long house beside the reed racks has a kitchen and covered dock for boats and shared stores.",
+      "describe": "A long house beside the reed racks has a kitchen and covered dock for boats and shared stores, and reed-walled beds of dredged silt along the yard.",
       "drawback": "Drying reeds fill the yard and the smell follows the wind into the bedrooms."
     }
   ]

@@ -3092,10 +3092,11 @@
       "features": [
         "kitchen",
         "cellar",
-        "larder"
+        "larder",
+        "garden"
       ],
       "furnish_slots": 6,
-      "describe": "Covered fermenting jars occupy a cool cellar beneath a kitchen designed around a wide washing shelf.",
+      "describe": "Covered fermenting jars occupy a cool cellar beneath a kitchen designed around a wide washing shelf, with a walled bean garden behind.",
       "drawback": "The household must keep strong-smelling ferments separate from bedding stored above the cellar stair."
     },
     {

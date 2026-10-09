@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand: a tavern's house events (song, quiz and storytelling nights and the feast-day gathering) are pastimes no card describes.
 // The ways to spend an hour that ease the nerves, and who enjoys which.
 
 pastime "fishing" {

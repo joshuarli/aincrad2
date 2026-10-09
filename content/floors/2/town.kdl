@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand: a tavern's rooms to let, a town's cellar and the seed its shops sell are nothing a card describes.
 // The life of floor 2: its weather, what each town has, its views and errands, and who sells what.
 
 floor-life "2" {

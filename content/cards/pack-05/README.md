@@ -128,3 +128,11 @@ explicit deepen operation and is not the current playable first floor.
 `check-cards` names where these cards differ from the files kept by hand (the
 first floor's tiers, the chests of the shortened climbs) as superseded, not as
 problems.
+
+Gardening later gave nine of these homes a garden to dig: Rovia Lockside Room,
+Rovia Old Lock House and Usco Cutters Common House (floor 4), Gosukai Seep
+Cellar Lease (floor 6), Sluve Upper Cask House and Frieven Iron Landing House
+(floor 8), Veld Bilberry Room and Karn Sheltered Wall House (floor 9) and
+Sazanka Terrace Window Room (floor 10). Their corrected cards carry the
+`garden` feature and the describe the lodgings files hold, so an ordinary
+reimport keeps the gardens their plots are dug in. The raw parts are untouched.

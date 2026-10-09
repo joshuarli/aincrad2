@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand: the seed its shops sell is nothing a card describes.
 // The life of floor 10: its weather, what each town has, its views and errands, and who sells what.
 
 floor-life "10" {

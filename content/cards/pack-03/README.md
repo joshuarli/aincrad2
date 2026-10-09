@@ -253,3 +253,9 @@ hand, and every floor's library was taken over by hand when the climbs were halv
 The check now reports no problems, 46 allowances (thirteen of them for the opened
 hidden places: their hidden waters and the keys in their chests) and 112 book and
 chest cards superseded by the libraries kept by hand.
+
+Stalking and gardening became skills after the pack was written; their aptitudes
+are not carded, and the check allows each by name, so it reports 48 allowances.
+Gardening gave floor 10's Bean Cellar House a walled bean garden: its corrected card
+carries the `garden` feature and the describe the dwellings file holds, so an ordinary
+reimport keeps the garden its plot is dug in.
