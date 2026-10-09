@@ -27,7 +27,9 @@ pub(super) fn without(content:&Arc<Content>,disabled:&[Subsystem])->Result<Arc<C
     if disabled.is_empty() {return Ok(Arc::clone(content));}
     let mut pack=content.as_ref().clone();
     for subsystem in disabled {match subsystem {
-        Subsystem::Eating=>pack.fare=None,
+        // A countryside food's rule says what eating it does, and its finds are of foods with
+        // a rule: without eating, neither has anything left to do.
+        Subsystem::Eating=>{pack.fare=None;pack.countryside.rules.clear();pack.countryside.finds.clear();},
         Subsystem::Leisure=>{
             pack.leisure=Default::default();pack.pastimes.clear();pack.pastime_tastes.clear();pack.lifestyles.clear();
             // Enjoyment modifiers refer to removed pastime IDs; all other traits and
