@@ -1214,10 +1214,60 @@ alternatives you considered, and why. Entries recorded by the planner are below.
 | P11 | The old food sources are removed only after the replacement path works (C1a before C1b). | Removing first and repairing after hides a starvation period inside the phase. |
 | P12 | Logged exceptions cannot satisfy locked requirements; there are three outcomes (§0.6) and a bounded tuning budget (§0.5). | The first draft let a campaign claim success with a thorough log and an unmet locked endpoint. |
 | P13 | The 80% endpoint is a gate marker, not a watch marker. | It is a locked decision; the existing "meals eaten that a player cooked" row was a watch marker. |
+| C1a.1 | **Tiers and plain fare.** A nonperishable is a `DishDef` with `keeps`, still an `ItemKind::Food`, rather than a new `ItemKind`. Eating it feeds for `ration-fed` (600 per mille) of a meal's time at no better than `ration-grade` (3) and gives its savour at `ration-savour` (500 per mille); raw stays `peckish` (240 minutes, no savour). Plain fare is derived, not flagged: a dish recipe at a kitchen or campfire that is the craft's own trade (no book), common tier or below, no harder than `plain-difficulty` (0), standing for no days. `plan_make` lets an unslotted person follow it at a beginner's hand and `grow_craft` still needs the craft slotted, so unslotted cooking teaches nothing; `can_follow` in `a2-model` carries the same rule to the agent. A kitchen caps the grade of what it makes (`campfire-cap` 2, `public-kitchen-cap` 3, `home-kitchen-cap` 4; a restaurant's is C3), derived from where the cook stands. Tests: `larder/provisions.rs` (plain fare unslotted at kitchen and campfire, finer dish refused, caps, tier ordering over every authored item, ration feeding). Alternatives: a new `ItemKind::Ration` (touches every `ItemKind` match, the ledger, the icons and the codex for nothing the flag does not do); a `plain` flag on `RecipeDef` (a second place to keep in step with the book and difficulty). Also here: five new ration and plain recipes in `larder/provisions.kdl`, plain recipes made cheaper (salt dropped from porridge and eggs), and the town kitchens made cheap at every floor (3 to 8 col an hour; they ran from 6 to 481, which priced cooking out of every town above the third floor). | A flag keeps `buy_fare`, `eat_or_drink`, the codex and the Eaten tally unchanged. Deriving plain fare means a book or a harder recipe is never plain by accident. |
 
 ## 15. Campaign log
 
 Append as you go: date, phase, what was done, evidence (test names, batch directories, key
 numbers), exceptions and their reasons. The final report (§0.7) goes at the end.
 
-*(empty)*
+### C0 (orchestrator): measure — 2026-10-09
+
+Tree at 9f3db14 (meal-provenance capture, meal_share reader, longevity overlay). Runs:
+`batches/c0-200` (seeds 1..3, 200 people, exercise profile, `experiments/longevity.kdl`, day cap 180;
+all three reach day 180 as `Stalled`, i.e. the cap), `batches/bench-c0.json` (bench, seed 42, 60 days),
+`batches/c0-1000` (seed 1, 1,000 people, same profile; see below). Batches are not committed.
+
+**Baseline, 200 people, seed 1 (health.json `meals`; seeds 2 and 3 completed but their health
+reports were not rendered, the figures below are seed 1 and are the reference for the paired C1a
+comparison):**
+
+| Reading | Value |
+|---|---|
+| Fresh-meal share (person-cooked servings / all food servings), trailing week | day 7 **14‰** (36 of 2,567), day 14 **8‰**, day 30 **0‰**, day 60 and after **0‰** |
+| Whole run | 59 of 37,112 servings person-cooked (**1.6‰**); 36,870 bought cooked (99.4%); 183 raw; 0 favourites; **0 maker-unknown** |
+| Cooked by eater / by other | 44 / 15 (the 15 changed hands in a paid exchange) |
+| People with cooking slotted | 5 of 186 living at the horizon; median proficiency 3‰, max 6‰ |
+| Cook time | 830 minutes of 48.2 M observed actor-minutes (**0‰**) |
+| Empty pantries | 6% on day 1, 17.5% by day 14, rising to about a third later |
+| Hunger | share of person-days ended fed **562‰**; hungry at checkpoint: day 7 170‰, day 14 ~200‰, day 30 **317‰**; 677‰ hungry at the horizon |
+| Money | food is 770,554 of 6.86 M col of sinks (**11.2%**); drink 49,727 (0.7%); beds 14.5%, rent 50%; sources: monsters 16.4 M, shop stock sales 1.25 M |
+| Drinks | 5,183 bought, 4 made, 0 other (no counter exists) |
+| Poorest tenth slept in a bed and ate (existing gate) | day 7 350‰, day 14 200‰, day 30 **50‰** — already far under its 85-90% band on this tree; "no regression" below means no worse than this |
+
+**Verdict on the historical estimate.** The "about 1%" figure is confirmed in order of magnitude
+and understated for the early game: 1.4% on day 7, falling to zero by day 30. Meals are
+overwhelmingly shop-bought. The instrument classifies every serving (maker-unknown is zero).
+
+**Performance baseline** (bench, seed 42, native, 60 days; measured while a build was running on
+the same four cores, so noisy): 200 people **70.4 s**, 1,000 people **377.7 s** (≈6.3 s per
+simulated day), snapshot 65.5 MB and 255.6 MB. Proposed budget: a 1,000-person 60-day run at most
+**1.3 x** the baseline (≈490 s) on an idle machine, re-measured alone in C4 and C9.
+
+**Thresholds fixed at C0 (proposals; the owner may revise):**
+
+- Hunger adequacy (gate from C1a): share of person-days ended fed no lower than **562‰**, and
+  the day-30 hungry share no higher than **317‰**, on the paired 200-person seeds through C2;
+  from C3 on, fed person-days at least **700‰** (restaurants and stalls exist). The "cooked meal
+  within a bounded wait" reading is taken at the shop/kitchen level in C1a: the bound is one
+  waking day.
+- Money flow (gate from C4): total col supply within **±20%** of the C0 run at day 180, and food
+  col removed from the economy (ingredients, fuel, fees) at least **3%** of sinks so food is
+  still a sink, not only a transfer.
+- Food time (gate from C2): cooking, eating, waiting for a meal and obtaining ingredients at most
+  **8%** of waking actor-minutes (baseline cooking is 0.02%).
+- Early ramp points (§11.1): the day-7 start is 1.4%, so 20 / 45 / 65 / 80 stays; no change.
+- Drinks (§8.3): baseline is 5,183 bought to 4 made per seed-1 run, 0 over a counter; no share
+  marker until C3 has measured one.
+
+*(The 1,000-person batch result is appended below when it finishes.)*
