@@ -1,0 +1,33 @@
+pack "story"
+
+// After a cook's dish came to be called by their name, eight different people were served it
+// by them, at their counter or across their table.
+storylet "the-cook-everyone-waits-for" {
+    kind "observe"
+    stage "named" { kind "signature-dish"; bind "cook" "c"; bind "dish-kind" "d"; }
+    stage "served" { kind "signature-meal"; bind "cook" "c"; bind "diner" "p"; bind "dish-kind" "d"; where "ne(p, c)"; }
+    per "c"
+    distinct "p"
+    at-least 8
+    cast "c"
+    weight 800
+    told "c" "Became the cook people waited for: eight different people came for the dish that carried their name."
+    history "work" "By day {last-day}, eight different people had come to {c} for the dish that carried {c}'s name."
+}
+
+fixture "the-cook-everyone-waits-for" {
+    event "named" kind="signature-dish" day=1 { cook 1; dish-kind 5; }
+    event "p1" kind="signature-meal" day=2 { cook 1; diner 11; dish-kind 5; }
+    event "p2" kind="signature-meal" day=3 { cook 1; diner 12; dish-kind 5; }
+    event "p3" kind="signature-meal" day=4 { cook 1; diner 13; dish-kind 5; }
+    event "p4" kind="signature-meal" day=5 { cook 1; diner 14; dish-kind 5; }
+    event "p5" kind="signature-meal" day=6 { cook 1; diner 15; dish-kind 5; }
+    event "p6" kind="signature-meal" day=7 { cook 1; diner 16; dish-kind 5; }
+    event "p7" kind="signature-meal" day=8 { cook 1; diner 17; dish-kind 5; }
+    event "back" kind="signature-meal" day=9 { cook 1; diner 17; dish-kind 5; }
+    event "unnamed" kind="signature-meal" day=10 { cook 2; diner 18; dish-kind 5; }
+    event "p8" kind="signature-meal" day=11 { cook 1; diner 18; dish-kind 5; }
+    expect "p8" 1
+    miss "back" at="tally"
+    miss "unnamed" at="named"
+}

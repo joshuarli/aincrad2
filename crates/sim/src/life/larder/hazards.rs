@@ -65,16 +65,23 @@ fn cassava_cook(proficiency: Permille) -> World {
 }
 
 #[test]
-fn a_step_of_preparation_that_goes_wrong_spoils_the_batch_and_sickens_the_cook() {
+fn a_step_of_preparation_that_goes_wrong_leaves_a_pot_that_looks_sound_and_sickens_whoever_eats_it() {
     // Someone whose craft reaches nowhere is as likely to fail the step as the thing is to harm: here, every time.
     let mut world = cassava_cook(Permille::ZERO);
     set_chance(&mut world, "Bitter Cassava", 1000);
     let bake = recipe(&world.content, "cassava-bake");
     cook(&mut world, P, bake).unwrap();
-    assert!(held(&world, P, "Cassava Bake").is_empty(), "no dish came of it");
+    let made = held(&world, P, "Cassava Bake");
+    assert_eq!(made.iter().map(|(_, qty)| u32::from(*qty)).sum::<u32>(), 2, "the bake is made, and looks like any other");
     assert!(held(&world, P, "Bitter Cassava").is_empty() && held(&world, P, "Salt").is_empty(), "the makings are spent");
-    assert!(world.holds(P, condition(&world, "poisoning")));
+    assert!(!world.holds(P, condition(&world, "poisoning")), "the cook does not know, and is not ill");
     assert_eq!(world.players[P.index()].larder.countryside.tally.slipped, 1);
+    assert_eq!(world.players[P.index()].larder.bad.iter().map(|bad| bad.qty).sum::<u16>(), 2, "every serving of it is bad");
+    world.validate_invariants().unwrap();
+    // Whoever eats a serving of it is poisoned, the cook as much as anyone.
+    world.eat_or_drink(P, kind(&world.content, "Cassava Bake"), made[0].0).unwrap();
+    assert!(world.holds(P, condition(&world, "poisoning")));
+    world.validate_invariants().unwrap();
 }
 
 #[test]

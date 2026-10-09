@@ -370,6 +370,9 @@ world_policy!(CounterPolicy {
     stall_fee: u16,
     restaurant_kitchen_cap: u8,
     markup: u16,
+    signature_grade: u8,
+    signature_praise: u16,
+    regular_visits: u16,
 });
 
 world_policy!(MedicinePolicy {
@@ -918,6 +921,7 @@ pub const CALIBRATION: Calibration = Calibration {
         apprenticeship_value: 600,
         master_proficiency: 100,
         master_lead: 50,
+        table_friend_meals: 3,
         guild_cohesion: GuildCohesionScoring {
             loyalty_weight: 800,
             sociability_weight: 600,
@@ -1257,6 +1261,9 @@ pub struct AgentScoring {
     /// believe a pupil must be to learn from them.
     pub master_proficiency: u16,
     pub master_lead: u16,
+    /// How many meals at a table (either one's) a person's tie with someone must remember
+    /// before they offer that person friendship.
+    pub table_friend_meals: u8,
     pub guild_cohesion: GuildCohesionScoring,
 }
 impl Default for AgentScoring { fn default() -> Self { CALIBRATION.agent_scoring } }
@@ -1337,6 +1344,7 @@ impl AgentScoring {
         bytes.extend_from_slice(&self.apprenticeship_value.to_le_bytes());
         bytes.extend_from_slice(&self.master_proficiency.to_le_bytes());
         bytes.extend_from_slice(&self.master_lead.to_le_bytes());
+        bytes.extend_from_slice(&self.table_friend_meals.to_le_bytes());
         self.guild_cohesion.write_identity(bytes);
     }
 }

@@ -102,7 +102,8 @@ ingredients sold by exchange); `held_by_people` is all the col in the world. The
 out" reads the same over the trailing seven days, with the transfers and the col in the world
 at both ends of the week in its details.
 The tuning trace records a `harmed` event whenever someone is made ill by a double, a raw thing that carries a
-hazard, or a step of preparation gone wrong (who, what, whether they held the harm as knowledge, and which of the
+hazard, or a step of preparation gone wrong (food that keeps or a drink, at its making, for its maker; a bad serving of
+a dish, for whoever eats it) (who, what, whether they held the harm as knowledge, and which of the
 three it was). The balance reader "Poisonous raw ingredients eaten by mistake, and who" (section What it costs,
 days 7, 14 and 30) reads those over the trailing week with the beliefs at the day and the run's tallies: a mistake
 is a double eaten by someone who did not hold its harm, or a step gone wrong; a double eaten knowingly and a raw

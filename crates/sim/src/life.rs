@@ -30,6 +30,9 @@ pub use apothecary::{Apothecary, Shelf};
 pub mod medicine;
 pub mod counter;
 pub mod songs;
+pub mod served;
+pub mod houses;
+pub mod bad_servings;
 pub use counter::{Counter, CounterTally};
 pub use medicine::{Casebook, Medicine};
 pub use making::{Batch, ChestState, Dealings, Making, ITEM_KINDS};
@@ -107,6 +110,9 @@ impl World {
         self.validate_medicine()?;
         self.validate_counters()?;
         self.validate_songs()?;
+        self.validate_served()?;
+        self.validate_houses()?;
+        self.validate_bad_servings()?;
         self.validate_whimsy()?;
         self.validate_leisure()
     }

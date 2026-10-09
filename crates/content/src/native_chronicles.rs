@@ -1635,6 +1635,34 @@ macro_rules! native_chronicles {
                 keeper: PlayerId => actor("keeper", Person, false, 0),
                 what: FactKey => fact("what", Fact, false, 0),
             }
+            SignatureDish("signature-dish", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            SignatureMeal("signature-meal", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            BecameRegular("became-regular", false, None) {
+                diner: PlayerId => actor("diner", Person, false, 0),
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+            }
+            UsualServed("usual-served", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            MealReturned("meal-returned", false, None) {
+                host: PlayerId => actor("host", Person, false, 0),
+                guest: PlayerId => actor("guest", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            BadMeal("bad-meal", false, None) {
+                server: PlayerId => actor("server", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
         }
     };
 }

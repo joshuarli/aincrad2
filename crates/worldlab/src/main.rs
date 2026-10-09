@@ -20,6 +20,7 @@ mod marker_combat;
 mod marker_knowledge;
 mod marker_mind;
 mod marker_tavern;
+mod marker_tables;
 mod subsystem_health;
 mod meal_share;
 mod gardens;

@@ -333,9 +333,15 @@ plan step leaves it), a person eats a meal cooked there if less than `departure-
 of `reserve-meals` servings of food that keeps or ingredients safe raw, cooks food that keeps to pack. Raw food is for
 the hungry with nothing else, and never what might turn on them.
 A pot of plain fare feeds a table (four servings), and a cook prefers the pot that covers everyone they would seat.
-Servings they will not eat now are offered, one each, to the people at the table with a `meal` proposal: housemates
-first, then fellow members of their company, then by affinity and ascending id, only people they know or live or
-belong with, never twice while an offer stands. A guest values a meal they would eat now at the proposal threshold
+Servings they will not eat now are offered, one each, to the people at the table with a `meal` proposal: first whoever
+they owe a meal (their tie remembers being fed at that person's table, `hosted-me`, more lately than feeding them,
+`hosted-meal`), then housemates, then fellow members of their company, then by affinity and ascending id, only people
+they know or live or belong with, never twice while an offer stands. A keeper offers none of what they cooked for
+their counter here. A hungry person who owes a meal to someone at the table, and could cook here, cooks a pot for the
+table rather than buy themselves a serving off a shelf or a counter. A person at a table with someone their tie
+remembers `table-friend-meals` meals with (at either one's table), who is not yet a friend, is familiar enough to
+befriend by the pack's `friendship-eligibility` curve and has not turned down a proposal of theirs they still
+remember, proposes friendship in passing. A guest values a meal they would eat now at the proposal threshold
 plus their sociability, so only distrust or a remembered wrong refuses it, and one they would not eat now at their
 sociability alone, so the warmth an earlier meal at that table left is what seats a fed guest; a hungry person with a
 meal offered in their inbox cooks nothing that turn. A member in the hall of a guild that keeps a lit mess, with
@@ -396,6 +402,23 @@ beyond the share policy each has set.
 **Songs.** The keeper of a bar in a town whose tavern holds sessions makes a song, in passing, of the loudest admired deed
 (regard above nought) they hold at `assumption-confidence` or more of someone else that weighs at least `song-weight` and
 is not sung there yet (`here.life.songs`), when none of the songs there is theirs and younger than `song-days`.
+
+**Named dishes.** A cook whose dish diners have praised enough is known by it (`self.larder.signature`), and a keeper
+who can cook that dish here cooks and posts it rather than the cheapest. A diner who holds a `signature-dish` belief
+about a keeper (served it by them, or told it) takes that keeper's serving of the dish over any other counter's of the
+same kind of meal, after the dish of home for the homesick: the cook's name draws them.
+
+**Regulars.** A counter the person has been served at before and not left (`self.larder.houses`) draws them over
+one they do not know, after a named dish; and a regular of a house (served there the pack's `regular-visits` times)
+takes their dish of home there as the homesick take it anywhere: the usual. A keeper who holds a `home-dish` belief
+about someone at the counter, and can cook that dish here, cooks and posts it before the cheapest dish.
+
+**Bad meals and rivals.** A diner never orders at a counter they left after a meal there made them ill
+(`self.larder.houses[].left`), nor from a keeper whose name, from the deeds they hold of them (a `served-bad-meal`
+told them is one), stands below nought; and refuses a meal offered at the table of someone whose house they left. A
+keeper whose dish another counter here sells for less matches that price while it still covers what a serving costs
+them to make, even with stock in hand; and when the stock is out, a dish a rival undersells below that cost gives way
+to one no rival here undersells.
 
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
 only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a

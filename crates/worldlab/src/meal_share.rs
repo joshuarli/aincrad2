@@ -216,18 +216,22 @@ fn carry(world: &World, days: &[(u32, World)]) -> Value {
 }
 
 /// Meals served at another's table: the hosted meals (a host's own cooking, offered, agreed to
-/// and eaten there), the guests who sat down to one more than once (to anyone's, and to the same
-/// host's), and the meals laid at guild hall tables from a member's pot. Hosted meals are read
-/// from their chronicle entries; every count is over the whole run, the dead included.
+/// and eaten there; a meal the host owed the guest is told as returned), the guests who sat down
+/// to one more than once (to anyone's, and to the same host's), and the meals laid at guild hall
+/// tables from a member's pot. Hosted meals are read from their chronicle entries; every count is
+/// over the whole run, the dead included.
 fn tables(world: &World) -> Value {
+    use a2_content::runtime::ChronicleName;
     let tally = |pick: &dyn Fn(&a2_sim::life::Tally) -> u16| world.players.iter().map(|player| u64::from(pick(&player.larder.tally))).sum::<u64>();
     let people = |pick: &dyn Fn(&a2_sim::life::Tally) -> bool| world.players.iter().filter(|player| pick(&player.larder.tally)).count();
-    let hosted_kind = world.content.runtime.chronicle(a2_content::runtime::ChronicleName::HostedMeal);
+    let (hosted_kind, returned_kind) = (world.content.runtime.chronicle(ChronicleName::HostedMeal), world.content.runtime.chronicle(ChronicleName::MealReturned));
     let mut pairs = BTreeMap::<(u32, u32), u64>::new();
-    for event in world.chronicle.iter().filter(|event| Some(event.kind) == hosted_kind) {
+    let mut returned = 0u64;
+    for event in world.chronicle.iter().filter(|event| Some(event.kind) == hosted_kind || Some(event.kind) == returned_kind) {
+        returned += u64::from(Some(event.kind) == returned_kind);
         if let [host, guest, ..] = event.actors.as_slice() { *pairs.entry((host.0, guest.0)).or_default() += 1; }
     }
-    json!({"hosted_meals": tally(&|t| t.hosted), "hosted_meals_told": pairs.values().sum::<u64>(),
+    json!({"hosted_meals": tally(&|t| t.hosted), "hosted_meals_told": pairs.values().sum::<u64>(), "meals_returned": returned,
         "hosts": people(&|t| t.hosted > 0), "guests": people(&|t| t.guested > 0), "guests_hosted_twice_or_more": people(&|t| t.guested >= 2),
         "pairs_hosted_twice_or_more": pairs.values().filter(|count| **count >= 2).count(),
         "hall_meals": tally(&|t| t.hall_meals), "people_fed_at_a_hall_table": people(&|t| t.hall_meals > 0)})

@@ -125,7 +125,13 @@ contract! {
     #[derive(Default)]
     pub struct LarderStatus { pub pantry: Vec<Graded>, pub last_meals: Vec<ItemKindId>, pub drunk_today: u16,
         /// The few meals the person remembers, the newest first.
-        pub remembered: Vec<RememberedMeal> }
+        pub remembered: Vec<RememberedMeal>,
+        /// The dish the person's own cooking is called by, once diners have praised one enough.
+        #[serde(default)]
+        pub signature: Option<ItemKindId>,
+        /// The counters the person has been served at, ascending by keeper, at most four.
+        #[serde(default)]
+        pub houses: Vec<crate::HouseVisits> }
 
     /// What made a meal one to remember, fixed when it was cooked: someone loved was at the
     /// table, it was the first the cook made after a boss they fought fell, or it won a feast's

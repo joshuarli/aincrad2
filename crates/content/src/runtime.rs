@@ -66,6 +66,10 @@ names!(FactName {
     // The guild a town's tavern belongs to.
     TavernGuild => "tavern-guild",
     Vista => "vista",
+    // The dish a cook's name is on.
+    SignatureDish => "signature-dish",
+    // The dish that would taste of home to someone: what a keeper learns of a regular.
+    HomeDish => "home-dish",
 });
 
 pub use crate::native_chronicles::ChronicleName;
@@ -130,6 +134,11 @@ names!(MemoryName {
     TaughtMe => "taught-me",
     TreatedMe => "treated-me",
     FedMe => "fed-me",
+    Regular => "regular",
+    // The two sides of a meal at a table: the host's of the guest, and the guest's of the host.
+    HostedMeal => "hosted-meal",
+    HostedMe => "hosted-me",
+    BadMeal => "bad-meal",
 });
 
 names!(DriftName {
@@ -183,6 +192,9 @@ names!(RelRuleName {
     Spar => "spar",
     HostedMeal => "hosted-meal",
     FedMe => "fed-me",
+    Regular => "regular",
+    HostedMe => "hosted-me",
+    BadMeal => "bad-meal",
 });
 
 names!(GoalName {
@@ -1157,6 +1169,13 @@ impl Content {
             for name in &[ChronicleName::MedicSaved, ChronicleName::RemedySaved, ChronicleName::RemedyRanOut, ChronicleName::ToolTurnedFight, ChronicleName::LeftBehind, ChronicleName::PackFull] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
             if self.runtime.fact(FactName::ZoneVenom).is_none() { return Err(format!("missing runtime fact {}", FactName::ZoneVenom.name())); }
             for name in &[VerbName::Belt, VerbName::Use] { if self.runtime.verb(*name).is_none() { return Err(format!("missing runtime verb {}", name.name())); } }
+        }
+        // A pack with counters tells what a meal served to another leaves behind: a cook's named
+        // dish, a regular and the dish of home their keeper learns, a meal returned and a bad meal.
+        if self.counters.diners_per_hour > 0 {
+            for name in &[FactName::SignatureDish, FactName::HomeDish] { if self.runtime.fact(*name).is_none() { return Err(format!("missing runtime fact {}", name.name())); } }
+            for name in &[ChronicleName::SignatureDish, ChronicleName::SignatureMeal, ChronicleName::BecameRegular, ChronicleName::UsualServed, ChronicleName::MealReturned, ChronicleName::BadMeal] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
+            for name in &[RelRuleName::Regular, RelRuleName::HostedMe, RelRuleName::BadMeal] { if self.runtime.rel_rule(*name).is_none() { return Err(format!("missing runtime relationship rule {}", name.name())); } }
         }
         Ok(())
     }

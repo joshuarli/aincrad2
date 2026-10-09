@@ -309,7 +309,7 @@ impl World {
         self.garden.making=None;taken?;
         for &(kind,qty) in &plan.stacks {self.consume(keeper,kind,qty, Some(crate::ledger::Loss::Recipe))?;}
         let grade=self.countryside_grade(&plan.taken,plan.grade);
-        self.put_made(keeper,&def,grade,unknown,None,location,figures,false)?;
+        self.put_made(keeper,&def,grade,unknown,None,location,figures,false,None)?;
         self.practise(keeper,plan.craft,&def,grade);
         self.apprentice_lesson(keeper,plan.craft,&def,self.training_tier(&def));
         self.tuning_recipe_used(keeper,recipe);
@@ -404,12 +404,18 @@ impl World {
         let taken=plan.taken.iter().try_for_each(|held|self.take_graded(id,held.kind,held.grade,held.qty, Some(crate::ledger::Loss::Recipe)));
         self.garden.making=None;taken?;
         for &(kind,qty) in &plan.stacks {self.consume(id,kind,qty, Some(crate::ledger::Loss::Recipe))?;}
-        // A step of preparation gone wrong spoils the batch and sickens the cook: the work was done and spent.
+        // A step of preparation gone wrong. What keeps and what is drunk shows it at the making: the
+        // batch is spoiled and the cook sickened, the work done and spent. A pot to be eaten at once
+        // looks as it should, and every serving of it is bad: whoever eats one is made ill.
+        let mut bad=None;
         if matches!(plan.work,Work::Make {..})&&let Some((kind,condition))=self.preparation_slips(id,&def,&plan) {
-            self.apply_condition(id,condition,1);
             self.players[id.index()].larder.countryside.tally.slipped+=1;
-            self.tuning_harmed(id,kind,crate::tuning_trace::HarmCause::Slip,false);
-            return Ok(());
+            if !matches!(self.content.output(&def),Some(Output::Graded(made)) if self.content.cooked_dish(made)) {
+                self.apply_condition(id,condition,1);
+                self.tuning_harmed(id,kind,crate::tuning_trace::HarmCause::Slip,false);
+                return Ok(());
+            }
+            bad=Some(condition);
         }
         let produced_grade=if self.players[id.index()].nerve.course.next_grade_loss {grade.saturating_sub(1).max(1)}else{grade};
         match plan.work {
@@ -419,7 +425,7 @@ impl World {
                 return Ok(());
             }
             Work::Limb {patient,part}=>self.fit_limb(id,patient,part,&def,plan.grade,location,figures),
-            Work::Make {unknown}=>self.put_made(id,&def,grade,unknown,commission,location,figures,plan.cask==Some(Cask::Carried))?,
+            Work::Make {unknown}=>self.put_made(id,&def,grade,unknown,commission,location,figures,plan.cask==Some(Cask::Carried),bad)?,
             Work::TakeApart {..}=>unreachable!("returned above"),
         }
         if let Some(mut bout)=bout {if let Some(Output::Graded(kind))=self.content.output(&def) {bout.product=Some(Graded {kind,grade:produced_grade,qty:self.output_count(id,&def)});}self.keep_work_record(bout);}
@@ -485,7 +491,9 @@ impl World {
     /// Puts what an ordinary making made where it is kept, tells what of it is worth
     /// telling, and hands on what was made to order.
     #[allow(clippy::too_many_arguments)]
-    fn put_made(&mut self,id:PlayerId,def:&RecipeDef,grade:u8,unknown:bool,commission:Option<CommitmentId>,location:LocationId,figures:Figures,own_cask:bool)->Result<(),Failure> {
+    /// `bad` is the condition every serving of a pot brings on whoever eats it, when its step of
+    /// preparation went wrong.
+    fn put_made(&mut self,id:PlayerId,def:&RecipeDef,grade:u8,unknown:bool,commission:Option<CommitmentId>,location:LocationId,figures:Figures,own_cask:bool,bad:Option<ConditionId>)->Result<(),Failure> {
         let grade=if std::mem::take(&mut self.players[id.index()].nerve.course.next_grade_loss) {grade.saturating_sub(1).max(1)} else {grade};
         let output=self.content.output(def).expect("planned work makes something");
         let count=self.output_count(id,def);
@@ -513,7 +521,11 @@ impl World {
                     self.note_made(id,customer,location,Some(made),commission,def.id,figures);
                     first.get_or_insert(made);
                 },
-                Output::Graded(kind)=>{self.add_graded(id,kind,grade,count, Some(crate::ledger::Source::Made))?;if self.content.cooked_dish(kind) {self.tag_meal(id);self.cooked_handed_down(id,def.id);}self.made_count(id,customer,location,commission,def.id,Graded {kind,grade,qty:count},figures);delivered=Some(Good::Graded {kind,grade,qty:count});}
+                Output::Graded(kind)=>{
+                    self.add_graded(id,kind,grade,count, Some(crate::ledger::Source::Made))?;if self.content.cooked_dish(kind) {self.tag_meal(id);self.cooked_handed_down(id,def.id);}
+                    if let Some(condition)=bad {self.mark_bad(id,kind,grade,count,condition);}
+                    self.made_count(id,customer,location,commission,def.id,Graded {kind,grade,qty:count},figures);delivered=Some(Good::Graded {kind,grade,qty:count});
+                }
                 Output::Part(part)=>{let qty=u8::try_from(count).map_err(|_|Failure::InvalidParams)?;self.add_parts(id,part,qty, Some(crate::ledger::Source::Made))?;delivered=Some(Good::Parts {part,qty});}
                 Output::Tempering {..}=>unreachable!("tempering is its own work"),
             }

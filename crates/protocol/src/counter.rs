@@ -51,6 +51,11 @@ contract! {
     /// deed, who made it and on what day.
     #[derive(Copy)]
     pub struct SongHere { pub subject: PlayerId, pub deed: DeedKindId, pub maker: PlayerId, pub made: u32 }
+
+    /// A counter the person has been served at: whose, how many servings they have ordered
+    /// there, the day of the last, and whether they left it after a meal there made them ill.
+    #[derive(Copy)]
+    pub struct HouseVisits { pub keeper: PlayerId, pub visits: u16, pub last_day: u32, pub left: bool }
 }
 
 impl CounterKind {
@@ -95,6 +100,19 @@ mod tests {
         ] { assert_eq!(serde_json::to_value(&act).unwrap(), value); assert_eq!(serde_json::from_value::<Act>(value).unwrap(), act); }
         let song = SongHere { subject: PlayerId(4), deed: DeedKindId(1), maker: PlayerId(3), made: 12 };
         assert_eq!(serde_json::to_value(song).unwrap(), serde_json::json!({"subject":4,"deed":1,"maker":3,"made":12}));
+    }
+
+    #[test]
+    fn the_houses_a_person_eats_at_and_the_dish_they_are_known_by_are_in_their_larder() {
+        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/larder.json")).unwrap();
+        let larder: crate::LarderStatus = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(larder.signature, Some(ItemKindId(12)));
+        assert_eq!(larder.houses, [HouseVisits { keeper: PlayerId(5), visits: 3, last_day: 14, left: false }, HouseVisits { keeper: PlayerId(9), visits: 1, last_day: 15, left: true }]);
+        assert_eq!(serde_json::to_value(&larder).unwrap(), value);
+        // A larder from before either is read with neither.
+        let older: crate::LarderStatus = serde_json::from_value(serde_json::json!({"pantry": [], "last_meals": [], "drunk_today": 0})).unwrap();
+        assert_eq!((older.signature, older.houses.len()), (None, 0));
+        assert!(serde_json::from_value::<HouseVisits>(serde_json::json!({"keeper": 5, "visits": 3, "last_day": 14, "left": false, "usual": 4})).is_err(), "nothing more is said of a house than this");
     }
 
     #[test]

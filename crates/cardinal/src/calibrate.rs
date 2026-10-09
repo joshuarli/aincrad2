@@ -1706,6 +1706,9 @@ world_policy!(CounterPolicy {
     stall_fee: u16 => policy_child_value("stall-fee", 0),
     restaurant_kitchen_cap: u8 => policy_child_value("restaurant-kitchen-cap", 0),
     markup: u16 => policy_child_value("markup", 0),
+    signature_grade: u8 => policy_child_value("signature-grade", 0),
+    signature_praise: u16 => policy_child_value("signature-praise", 0),
+    regular_visits: u16 => policy_child_value("regular-visits", 0),
 });
 
 world_policy!(MedicinePolicy {

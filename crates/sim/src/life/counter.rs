@@ -226,11 +226,12 @@ impl World {
         self.players[keeper.index()].wallet.checked_add(price).ok_or(Failure::InvalidParams)?;
         if let Some(recipe) = mixed { self.mix_to_order(keeper, recipe)?; }
         // Across the counter: the serving, what is known of who cooked it, and the col.
-        let cut = self.lots_cut(keeper, kind, grade, 1);
+        let (cut, bad) = (self.lots_cut(keeper, kind, grade, 1), self.bad_cut(keeper, kind, grade, 1));
         self.tuning_transfer_begin(keeper);
         self.take_graded(keeper, kind, grade, 1, None).expect("the serving was checked");
         self.add_graded(diner, kind, grade, 1, None).expect("a counter stands where there is a seat");
         self.pass_lots(keeper, diner, &cut, None);
+        self.pass_bad(keeper, diner, &bad);
         self.tuning_served_received(keeper, diner, kind, grade);
         let drink = self.content.items[kind.index()].kind == ItemKind::Drink;
         let diner_tally = &mut self.players[diner.index()].larder.tally;
@@ -246,10 +247,18 @@ impl World {
         counter.tally.served = counter.tally.served.saturating_add(1);
         counter.tally.takings = counter.tally.takings.saturating_add(price);
         if self.tuning_trace.is_some() { self.tuning_event(crate::tuning_trace::TuningEvent::Served { time: self.time, keeper, diner, location: at, item: kind, grade, price, counter: counter_kind, mixed: mixed.is_some() }); }
+        let doubles = self.doubles_suffered(diner);
         self.eat_or_drink(diner, kind, grade).expect("what could be eaten was checked");
+        let harmed = !bad.is_empty() || self.doubles_suffered(diner) > doubles;
+        // A visit to the keeper's house, whatever was served; and what a meal served leaves behind.
+        let regular = self.visit_house(diner, keeper, harmed);
+        if !drink {
+            self.served_meal_eaten(keeper, diner, kind, grade, harmed);
+            if regular && !harmed { self.served_the_usual(keeper, diner, kind); }
+        }
         let fine = self.content.fare.as_ref().map_or(u8::MAX, |fare| fare.fine_grade);
-        // A fine dish is a meal remembered, and the one who served it with it.
-        if !drink && grade >= fine {
+        // A fine dish is a meal remembered, and the one who served it with it; not one that made its diner ill.
+        if !drink && grade >= fine && !harmed {
             let event = self.record(Receipt::CounterMeal { keeper, diner, dish_kind: kind }, at);
             if let Some(rule) = self.content.runtime.rel_rule(a2_content::runtime::RelRuleName::FedMe) { self.relation_effect_id(diner, keeper, rule, event, None); }
         }

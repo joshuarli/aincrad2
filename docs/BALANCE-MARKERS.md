@@ -406,7 +406,7 @@ and move into the registry when the campaign closes.
 |---|---|---|
 | **Fresh-meal share**: dishes a person cooked for a sitting, of every serving of food eaten (food that keeps, raw and favourites in the denominator), trailing seven days | gate: at least 50% with no restaurant; the ramp (20 / 45 / 65 / 80% at days 7 / 14 / 30 / 60 and after) | the economy gate row of the same name for days 7, 14 and 30; `meals.ramp[].fresh_meal_share` for those and for days 60 and after, by class in `meals.ramp[].by_source`; a meal served at another's table counts as `cooked-by-other` |
 | **Food time**: cooking, of waking actor-minutes (every episode but sleep and bed rest) | gate: at most 8% | `meals.food_time.share`; eating, buying the makings and sitting down to a served meal take no time of their own |
-| **Hosted meals**, and guests who sat down to one more than once | gate: hosted meals occur, and guests accept a second time | `meals.tables.hosted_meals` (each told as a `hosted-meal` chronicle entry), `guests_hosted_twice_or_more`, `pairs_hosted_twice_or_more` (the same host and guest) |
+| **Hosted meals**, and guests who sat down to one more than once | gate: hosted meals occur, and guests accept a second time | `meals.tables.hosted_meals` (each told as a `hosted-meal` chronicle entry, or as `meal-returned` where the host owed the guest one, counted in `meals_returned`), `guests_hosted_twice_or_more`, `pairs_hosted_twice_or_more` (the same host and guest) |
 | **Hall tables serve** | gate: meals are laid from a member's pot at guild halls with a lit mess | `meals.tables.hall_meals`, `people_fed_at_a_hall_table` |
 | **Cooked food held outside an active sitting** | gate | zero in the final world and at every daily checkpoint (`meals.carry`) |
 | **Hunger adequacy** | gate | the fed share of person-days and the share hungry at each checkpoint day, no worse than the campaign's recorded baseline (`meals.hunger`) |
@@ -415,6 +415,52 @@ and move into the registry when the campaign closes.
 | Cooked servings lost uneaten | watch | `meals.carry.cooked_servings_lost_uneaten` |
 | No shop sells a cooked dish, and no ingredient or fish is unjudged | gate | the compiler refuses a shelf, drop or reward that is a dish; `docs/ingredient-judgement.tsv` is checked against the content |
 | Plots planted, harvests, blights survived | watch | `gardens`: the share of gardens of lived-in dwellings and guild halls sown in the last thirty days (most, by the campaign's exit); harvests and produce brought in; crops lost by cause, and those who brought in a harvest after losing a crop to blight (`crops.blights_survived`); where the produce went (`produce_went`, `reached`: cooks, brewers, apothecaries) |
+
+## Houses and tables
+
+What meals served to others leave behind: a cook's name on a dish, a house's regulars, the
+friendships of the table, and the bad meal that sends a diner to a rival. Every row is a watch row,
+read from the day's state and the chronicle up to it (`marker_tables.rs`).
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Cooks known by a named dish, and the diners served one | n/a | at least 1 | at least 1 |
+| Diners who are a house's regular, and the usuals served them | n/a | at least 1% | at least 3% |
+| Pairs who shared meals at a table and became friends, and meals returned | n/a | at least 10% | at least 20% |
+| Diners who left a house after a bad meal there, and rival houses | at most 5% | at most 5% | at most 5% |
+
+**Cooks known by a named dish** counts the living whose cooking is called by a dish's name
+(`self.larder.signature`: a dish they served others at a counter or a table, at the pack's
+`signature-grade` or better and doing no harm, praised `signature-praise` times and more than
+any other of theirs). Its `details` count the `signature-dish` entries (dishes named), the
+`signature-meal` entries (a named dish served by its cook), and the different diners served one
+and cooks who served theirs. A stall, capped below the grade, earns no name. Whether diners seek
+a named dish out is judged by the paired scenario
+`a_diner_who_heard_of_a_cooks_named_dish_seeks_it_out_over_a_like_counter`; whether a cook's name
+carries into a story, by `the-cook-everyone-waits-for` matches (`worldlab stories RUN`).
+
+**Diners who are a house's regular** is the share of the living who are the regular of some
+counter (served there `regular-visits` times and not gone from it after a bad meal). Its
+`details` count `became-regular` entries, the `home-dish` beliefs the living hold of regulars
+(what keepers have learned), and `usual-served` entries (a keeper serving a regular the dish of
+home they learned) with the regulars served one. That returning diners choose the house they
+know is judged by the paired scenario `of_two_like_counters_a_diner_goes_back_to_the_one_they_know`.
+
+**Pairs who shared meals at a table and became friends** is, of the pairs who have shared the
+agents' `table-friend-meals` meals at a table (`hosted-meal` and `meal-returned` entries, either
+one hosting), the share who are friends on the day. Its `details` count the hosted meals told,
+the meals returned (a host who owed the guest one), and the pairs who hosted each other both
+ways. That a guest who was hosted hosts back is judged by the paired scenario
+`a_guest_who_was_hosted_offers_their_host_the_first_meal_at_their_own_table`.
+
+**Diners who left a house after a bad meal there** is the share of the living who left a
+counter or a table for good after a meal served there made them ill (a pot whose step of
+preparation went wrong, or a look-alike's dish nobody knew for what it was). A bad meal is a live
+risk and rare. Its `details` count `bad-meal` entries and the people who served them, and the
+places where two or more houses or stalls stand at once (rival houses). That a diner made ill at
+one house goes to its rival is judged by the paired scenario
+`a_diner_made_ill_at_one_house_goes_to_its_rival`; that rivals adjust prices or menus, by
+`a_keeper_matches_a_rival_who_sells_their_dish_for_less_or_changes_dish`.
 
 ## Home and leisure
 
