@@ -352,7 +352,13 @@ fn teach(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     // Someone whose own offer of a lesson is waiting on an answer is answered, not offered one in the same breath:
     // two who could each teach the other would otherwise wake each other with offers for as long as both refused.
     let offering=|player:PlayerId|view.inbox.iter().any(|message|message.from==player&&matches!(message.content,a2_protocol::MessageContent::Proposal(Proposal::Lesson {..})));
-    for pupil in view.here.players.iter().map(|player|player.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player)&&!offering(*player)) {
+    // Whoever has just refused a lesson is not offered another in the next breath. The memory of a
+    // refusal is the lasting guard, but a relationship keeps only its strongest few memories and a
+    // refusal is among the weakest, so among warmer ones it is not kept; the refused offer itself is
+    // still among the teacher's commitments. Offered one recipe after another to someone sharing
+    // their wait, each offer woke them both and each refusal was answered with the next recipe.
+    let refused_a_lesson=|player:PlayerId|view.commitments.iter().any(|commitment|commitment.recipient==player&&commitment.state==CommitmentState::Refused&&matches!(commitment.proposal,Proposal::Lesson {..}));
+    for pupil in view.here.players.iter().map(|player|player.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player)&&!refused_a_lesson(*player)&&!offering(*player)) {
         let Some(&recipe)=view.me.making.recipes.iter().filter(|recipe|rare(recipe)).find(|recipe|{let floor=content.book_of(**recipe).map_or(0,|book|book.min_proficiency);practises(view,content,pupil,content.recipes[recipe.index()].craft,floor)&&!taught(pupil,**recipe)}) else {continue;};
         let fee=if friend(view,pupil) {0} else {u32::from(content.materials_rules.lesson_fee)};
         let proposal=Proposal::Lesson {recipe,fee,at:view.me.location,window:Window {start:now(view),end:now(view).plus_minutes(u32::from(content.materials_rules.lesson_minutes))}};
@@ -463,6 +469,21 @@ mod tests {
         // The other has just offered them one. It is theirs to answer; they offer nothing back while it waits.
         scene.offered_lesson(other,me,Proposal::Lesson {recipe:FALCHION,fee:60,at:LocationId(0),window:Window {start:scene.time,end:scene.time.plus_minutes(60)}});
         assert!(!offers_a_lesson(&scene));
+    }
+
+    #[test]
+    fn whoever_refused_a_lesson_is_not_offered_another_though_the_refusal_is_not_remembered() {
+        let mut scene=scene();let (me,other)=(PlayerId(0),PlayerId(1));
+        smith(&mut scene,me,500);smith(&mut scene,other,500);scene.learn_recipe(me,FALCHION);scene.learn_recipe(me,BLADE);
+        // Neither recipe is in a book a shop sells: both are the teacher's to offer.
+        scene.content.books.iter_mut().for_each(|book|book.price=None);
+        believe(&mut scene,me,FactName::PlayerSkill,other.0,u32::from(SMITHING.0),500);
+        let offers_a_lesson=|scene:&Scene|offered(scene,me).iter().any(|candidate|matches!(&candidate.acts[..],[Act::Propose {to,proposal:Proposal::Lesson {..},..}] if *to==other));
+        assert!(offers_a_lesson(&scene));
+        // One recipe offered and refused, and the relationship too full of warmer memories to keep the refusal.
+        let refused=Proposal::Lesson {recipe:FALCHION,fee:60,at:LocationId(0),window:Window {start:scene.time,end:scene.time.plus_minutes(60)}};
+        scene.observers[me.index()].commitments=vec![CommitmentStatus {id:CommitmentId(0),proposer:me,recipient:other,proposal:refused,state:CommitmentState::Refused,obligations:Vec::new(),offered_items:Vec::new(),window:None,location:Some(LocationId(0))}];
+        assert!(!offers_a_lesson(&scene),"the other recipe is not offered in its place");
     }
 
     /// The fixture with a hunter's career and the facts by which one is known.
