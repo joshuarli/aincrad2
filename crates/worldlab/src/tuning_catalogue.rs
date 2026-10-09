@@ -711,7 +711,7 @@ mod tests {
         assert!(numbers.iter().any(|number|number.category=="crafting"));
         assert!(numbers.iter().any(|number|number.category=="boss" && number.selector.contains("raid-min-size")));
         assert_eq!(resolve_parameter(&root.join("content"),"hp-base").unwrap().selector,"tuning.hp-base.arg[0]");
-        assert_eq!(resolve_parameter(&root.join("content"),"tuning.party-xp.arg[5]").unwrap().value,400);
+        assert_eq!(resolve_parameter(&root.join("content"),"tuning.party-xp.arg[5]").unwrap().value,i64::from(a2_cardinal::compile(&root.join("content")).unwrap().tuning.party_xp[5]));
         assert!(resolve_parameter(&root.join("content"),"party-xp").is_err());
         assert!(resolve_parameter(&root.join("content"),"raid-min-size").unwrap_err().to_string().contains("ambiguous"));
         let types=Types::load(&root).unwrap();
@@ -727,7 +727,9 @@ mod tests {
         let context=root.join("context.kdl");std::fs::write(&context,"patch tuning {npc-upgrade-fee 333}").unwrap();
         let changed=compile_variant_with_overlays(&repository.join("content"),&root.join("changed"),"hp-base",220,&[context.clone()]).unwrap();
         assert_eq!(changed.tuning.hp_base,220);assert_eq!(changed.tuning.npc_upgrade_fee,333);
-        let unchanged=compile_variant_with_overlays(&repository.join("content"),&root.join("unchanged"),"hp-base",200,&[context.clone()]).unwrap();
+        // A variant at the value the tree authors is the baseline under the same overlays.
+        let authored=resolve_parameter(&repository.join("content"),"hp-base").unwrap().value;assert_ne!(authored,220);
+        let unchanged=compile_variant_with_overlays(&repository.join("content"),&root.join("unchanged"),"hp-base",authored,&[context.clone()]).unwrap();
         let baseline=a2_cardinal::compile_with_overlays(&root.join("changed/world"),&[root.join("changed/baseline-overlays/0/context.kdl")]).unwrap();
         assert_eq!(unchanged.fingerprint(),baseline.fingerprint());
         let masking=root.join("mask.kdl");std::fs::write(&masking,"patch tuning {hp-base 250}").unwrap();

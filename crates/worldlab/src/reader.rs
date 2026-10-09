@@ -451,7 +451,8 @@ mod tests {
         static PACK:std::sync::OnceLock<a2_battle::BattlePack>=std::sync::OnceLock::new();
         let pack=PACK.get_or_init(||a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap().0);
         let content=crate::test_support::content().clone();
-        let mut world=World::new(&content,pack,1);
+        // Journals are told in the shipped words, as a world a run saves is.
+        let mut world=crate::test_support::told_world(&content,pack,1);
         world.run_until(SimTime(600));
         let graded=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition").id;
         world.apply_condition(PlayerId(0),graded,3);

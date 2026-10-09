@@ -364,8 +364,11 @@ mod tests {
         assert_eq!(value["behavioral_review_candidates"][0]["evidence"]["weak_encounter_xp"],140);
         let (world,events)=captured_hunts(14,10,1,false);
         assert!(!has_farming(&report(&world,Some(&events)).unwrap()));
-        // The bare creature can be weak while its authored group adjustment makes the encounter dangerous.
-        let (world,events)=captured_hunts(14,10,6,false);
+        // The bare creature can be weak while its authored group adjustment makes the encounter dangerous:
+        // two levels below the hunter, in a group of six the tuning lifts above that.
+        let tuning=&crate::test_support::content().tuning;
+        let lift=6u16.saturating_sub(tuning.encounter_group_danger_after).min(tuning.encounter_group_danger_cap);assert!(lift>0);
+        let (world,events)=captured_hunts(14,8+i32::from(lift),6,false);
         let monster=events.iter().find_map(|event|match event {TuningEvent::Encounter {monster,..}=>*monster,_=>None}).unwrap();
         assert!(weak_encounter(10,Some(i32::from(world.content.monsters[monster.index()].level))));
         assert!(!has_farming(&report(&world,Some(&events)).unwrap()));
