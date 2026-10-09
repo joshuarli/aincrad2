@@ -1068,11 +1068,16 @@ species "guard" { scale "hp" 2000; }
         }
         crate::expand_names(&mut authored).unwrap();
         let ids = source::assign_dense_ids(&authored, crate::CATEGORIES).unwrap().0;
-        let raw = crate::compile_tables(&fixture.directory, &authored, &placed, &ids, crate::IdPolicy::Dense).unwrap();
-        let mut calibrated = fixture.world(&CALIBRATION);
+        let mut raw = crate::compile_tables(&fixture.directory, &authored, &placed, &ids, crate::IdPolicy::Dense).unwrap();
+        // The shipped profile is tuned away from neutral; the neutral one is the default. The
+        // pack records the encounter frequency of the profile it was compiled under, which is no
+        // authored value and which the raw tables cannot know.
+        let neutral = Calibration::default();
+        raw.encounter_frequency = neutral.supplies.encounter_frequency;
+        let mut calibrated = fixture.world(&neutral);
         calibrated.meta.sources.clear();
         assert_eq!(calibrated, raw);
-        let battle = fixture.battle(&CALIBRATION);
+        let battle = fixture.battle(&neutral);
         assert!(battle.species.iter().all(|species| species.damage_scale == 1000 && species.modifiers.is_empty()));
     }
 

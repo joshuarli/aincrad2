@@ -354,9 +354,10 @@ mod tests {
             for entry in std::fs::read_dir(dir.join("floors")).unwrap() {let path=entry.unwrap().path();if path.file_name().is_some_and(|name|name!="1") {std::fs::remove_dir_all(path).unwrap();}}
             Self {root,dir}
         }
-        /// The one file of that name, wherever in the pack it lies.
+        /// The one file of that name, wherever in the pack it lies. A name with a directory in
+        /// it is matched by its last components, for a file name more than one directory uses.
         fn file(&self,name:&str)->PathBuf {
-            let found:Vec<_>=source::source_files(&self.dir).unwrap().into_iter().filter(|path|path.file_name().is_some_and(|file|file==name)).collect();
+            let found:Vec<_>=source::source_files(&self.dir).unwrap().into_iter().filter(|path|path.ends_with(name)).collect();
             assert_eq!(found.len(),1,"one file named {name}");
             found.into_iter().next().unwrap()
         }
@@ -522,7 +523,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),25);assert_eq!(first.verbs.len(),45);
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),10);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),35);assert_eq!(first.verbs.len(),101);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
         let death=&first.chronicle_kinds.iter().find(|kind|kind.name=="death").unwrap().schema;
@@ -723,14 +724,17 @@ mod tests {
         let patched=compile_with_overlays(&fixture.dir,&[overlay]).unwrap();let original=base.monsters.iter().find(|monster|monster.name=="Dire Wolf").unwrap();let changed=&patched.monsters[original.id.index()];
         assert_eq!(changed.level,99);assert_eq!(changed.id,original.id);assert_ne!(base.fingerprint(),patched.fingerprint());
         let uncertainty=patched.curves.iter().find(|curve|curve.name=="uncertainty-danger-by-travel-minutes").unwrap();
-        for (minutes,levels) in [(20,1),(60,2),(90,5),(240,6)] {assert_eq!(uncertainty.curve.eval(minutes),levels);}
+        // The points the overlay names take its values; the ones it does not are the pack's as authored.
+        let authored=base.curves.iter().find(|curve|curve.name=="uncertainty-danger-by-travel-minutes").unwrap();
+        for minutes in [20,60] {assert_eq!(uncertainty.curve.eval(minutes),authored.curve.eval(minutes));}
+        for (minutes,levels) in [(90,5),(240,6)] {assert_eq!(uncertainty.curve.eval(minutes),levels);}
         assert_eq!(patched.curves.iter().find(|curve|curve.name=="risk-acceptance").unwrap().curve.eval(200),50);
     }
     #[test]
     fn invalid_curves_unknown_fields_and_missing_tuning_fail() {
         let fixture=Fixture::new();fixture.replace("tuning.kdl","point 200 100","point 0 100");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("strictly ascending"));
         let fixture=Fixture::new();fixture.replace("world.kdl","inn-price 10","inn-price 10\n    typo 7");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unknown field typo"));
-        let fixture=Fixture::new();fixture.replace("tuning.kdl","    hp-base 200\n","");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("missing integer hp-base"));
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","    hp-base 160\n","");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("missing integer hp-base"));
         let fixture=Fixture::new();fixture.replace("items.kdl","attack 20","attack \"invalid\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("attack must be an integer"));
         let fixture=Fixture::new();fixture.replace("careers.kdl","gate=#true","gate=1");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("invalid property type gate"));
         let fixture=Fixture::new();fixture.replace("tuning.kdl","wealth-loss-threshold 500","wealth-loss-threshold 1001");let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("tuning.kdl:"));assert!(error.contains("shock thresholds"));
@@ -847,6 +851,8 @@ mod tests {
         /// Adds declarations to the end of one of the pack's files.
         fn declare(&self,file:&str,text:&str) {let path=self.file(file);let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,format!("{source}\n{text}\n")).unwrap();}
     }
+    /// The world rules' conditions; the whimsy tree has a conditions file of its own.
+    const CONDITIONS:&str="world/conditions.kdl";
     const TEST_CONDITION:&str="condition \"test-warm\" {\n    title \"Warm\"\n    slot \"mood\"\n    describe \"Warm for now.\"\n    lasts-minutes 90\n    graded #true\n    modifier stat=\"fatigue-rate\" kind=\"scale\" amount=-17 per-level=#true\n    modifier stat=\"will\" kind=\"flat\" amount=1\n    modifier stat=\"speed:searching\" kind=\"scale\" amount=21\n    modifier stat=\"habit-gain:test-tea\" kind=\"scale\" amount=-100\n    modifier stat=\"stress-gain:fear\" kind=\"scale\" amount=41\n    in-a-fight \"Steadier.\"\n    then \"test-cold\"\n}\ncondition \"test-cold\" {\n    title \"Cold\"\n    describe \"Cold again.\"\n    lasts-minutes 10080\n}";
     const TEST_HABIT:&str="habit \"test-tea\" {\n    title \"Tea\"\n    describe \"A cup at the same hour.\"\n    gain-per-use 30\n    fade-per-day 5\n    tolerance-at 310\n    dependence-at 610\n    without \"test-cold\"\n    dry-days-to-clear 9\n}";
     const TEST_SCALE:&str="scale \"test-depth\" {\n    better \"higher\"\n    quantity \"depth\"\n    describe \"How far down.\"\n    below \"dry\"\n    rung -5 \"damp\"\n    rung 10 \"deep\" rank=\"II\"\n}";
@@ -857,7 +863,7 @@ mod tests {
         use a2_content::stats::{ConditionSlot,FightAttribute,ModifierDef,ModifierKind,Stat,StressCauseName};
         let fixture=Fixture::new();
         // The habit is declared after the condition that names it and before the one it names: references resolve in any order.
-        fixture.declare("conditions.kdl",TEST_CONDITION);fixture.declare("habits.kdl",TEST_HABIT);fixture.declare("scales.kdl",TEST_SCALE);
+        fixture.declare(CONDITIONS,TEST_CONDITION);fixture.declare("habits.kdl",TEST_HABIT);fixture.declare("scales.kdl",TEST_SCALE);
         let pack=compile(&fixture.dir).unwrap();
         let warm=pack.conditions.iter().find(|condition|condition.name=="test-warm").unwrap();let cold=pack.conditions.iter().find(|condition|condition.name=="test-cold").unwrap();
         let tea=pack.habits.iter().find(|habit|habit.name=="test-tea").unwrap();let searching=pack.skills.iter().find(|skill|skill.name=="searching").unwrap().id;
@@ -1036,13 +1042,15 @@ mod tests {
     fn the_shipped_tree_holds_what_a_sheet_is_dealt_from() {
         use a2_content::runtime::{ScaleName,TraitName};
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(100,16,15,36));
+        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(128,16,15,36));
         assert_eq!(pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).max().unwrap().index(),35,"the dishes of the backgrounds come first, whoever else names one");
         let count=|family:TraitFamily|pack.traits.iter().filter(|def|def.family==family).count();
-        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle,TraitFamily::Innate].map(count),[7,16,14,5,24,8,2,2,18,4]);
+        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle,TraitFamily::Innate].map(count),[7,16,14,5,24,8,2,2,46,4]);
         // The axes decision code reads keep their names, in the order they are drawn; longing is drawn last.
-        assert_eq!(pack.traits[..7].iter().map(|def|def.name.as_str()).collect::<Vec<_>>(),["boldness","ambition","curiosity","sociability","loyalty","greed","longing"]);
-        assert_eq!(pack.population.trait_ranges.iter().map(|range|range.0).collect::<Vec<_>>(),pack.traits[..7].iter().map(|def|def.id).collect::<Vec<_>>());
+        // Files are read by path, so traits written in files before the traits file come first.
+        let axes:Vec<&TraitDef>=pack.traits.iter().filter(|def|def.family==TraitFamily::Temperament).collect();
+        assert_eq!(axes.iter().map(|def|def.name.as_str()).collect::<Vec<_>>(),["boldness","ambition","curiosity","sociability","loyalty","greed","longing"]);
+        assert_eq!(pack.population.trait_ranges.iter().map(|range|range.0).collect::<Vec<_>>(),axes.iter().map(|def|def.id).collect::<Vec<_>>());
         let boldness=&pack.traits[pack.runtime.trait_kind(TraitName::Boldness).unwrap().index()];
         assert_eq!((boldness.title.as_str(),boldness.low[4].as_str(),boldness.levels[1].as_str()),("Courage","Craven","Brave"));
         assert!(pack.runtime.trait_kind(TraitName::Longing).is_some());
@@ -1116,7 +1124,7 @@ mod tests {
         use a2_content::runtime::ScaleName;
         use a2_content::stats::Stat;
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(16,41,4));
+        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(16,62,4));
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
         for &name in ScaleName::ALL {assert_eq!(pack.scales[pack.runtime.scale(name).unwrap().index()].name,name.name());}
         // Stress is carried on 0..100 and nerve is shaken at 60: the scale's word for 60 has to be that one.
@@ -1134,7 +1142,7 @@ mod tests {
 
     #[test]
     fn invalid_conditions_habits_and_scales_are_refused_where_they_are_written() {
-        let refused=|file:&str,from:&str,to:&str|{let fixture=Fixture::new();fixture.declare("conditions.kdl",TEST_CONDITION);fixture.declare("habits.kdl",TEST_HABIT);fixture.declare("scales.kdl",TEST_SCALE);fixture.replace(file,from,to);let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains(&format!("{file}:")),"{error}");assert!(!fixture.root.join("ids.lock").exists());error};
+        let refused=|file:&str,from:&str,to:&str|{let fixture=Fixture::new();fixture.declare(CONDITIONS,TEST_CONDITION);fixture.declare("habits.kdl",TEST_HABIT);fixture.declare("scales.kdl",TEST_SCALE);fixture.replace(file,from,to);let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains(&format!("{file}:")),"{error}");assert!(!fixture.root.join("ids.lock").exists());error};
         for (from,to,message) in [
             ("lasts-minutes 90","lasts-minutes 0","lasts-minutes must be within 1..10080"),
             ("lasts-minutes 10080","lasts-minutes 10081","lasts-minutes must be within 1..10080"),
@@ -1155,7 +1163,7 @@ mod tests {
             ("amount=-17 per-level=#true","amount=-17 per-grade=1","unknown property per-grade on modifier"),
             ("    title \"Warm\"\n","","missing string title"),
             ("lasts-minutes 90","lasts-minutes 90\n    grades 5","unknown field grades"),
-        ] {let error=refused("conditions.kdl",from,to);assert!(error.contains(message),"{message}: {error}");}
+        ] {let error=refused(CONDITIONS,from,to);assert!(error.contains(message),"{message}: {error}");}
         for (from,to,message) in [
             ("tolerance-at 310","tolerance-at 0","habit thresholds require 0 < tolerance-at < dependence-at <= 1000"),
             ("tolerance-at 310","tolerance-at 610","habit thresholds require"),
@@ -1181,7 +1189,7 @@ mod tests {
     #[test]
     fn an_overlay_patches_one_modifier_or_rung_and_leaves_the_others() {
         use a2_content::stats::{ModifierKind,Stat};
-        let fixture=Fixture::new();fixture.declare("conditions.kdl",TEST_CONDITION);fixture.declare("habits.kdl",TEST_HABIT);fixture.declare("scales.kdl",TEST_SCALE);
+        let fixture=Fixture::new();fixture.declare(CONDITIONS,TEST_CONDITION);fixture.declare("habits.kdl",TEST_HABIT);fixture.declare("scales.kdl",TEST_SCALE);
         let base=compile(&fixture.dir).unwrap();
         let overlay=fixture.root.join("warmer.kdl");
         std::fs::write(&overlay,"patch condition \"test-warm\" {\n    lasts-minutes 120\n    modifier stat=\"fatigue-rate\" kind=\"scale\" amount=-40 per-level=#true\n    modifier stat=\"rest-rate\" kind=\"scale\" amount=25\n}\npatch scale \"test-depth\" {\n    rung 10 \"deeper\"\n    rung 3 \"wet\"\n}\npatch habit \"test-tea\" { gain-per-use 44 }\n").unwrap();
