@@ -63,9 +63,11 @@
   },
   "present": {
     "spouse": 1,
+    "mark": "clear",
     "gender": "woman",
     "age": 22,
     "group": null,
+    "rank": null,
     "nerve_band": 0,
     "asked_turnback": false,
     "player": 2,

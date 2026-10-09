@@ -25,7 +25,7 @@ item "Sunscale Carp" "A carp with copper scales that keeps to the one place in t
 icon "Sunscale Carp" shape="fish-deep" a="bronze" b="limestone" c="bronze"
 item "Clay Bream" "A bream that roots in red silt, which gathers along its lower fin and brushes off in the creel. Its flesh is clean in spite of it."
 icon "Clay Bream" shape="fish-deep" a="dust" b="grave-cloth" c="red-sand"
-item "Well Barbel" "A small barbel with short white feelers that searches the rubble thrown into the old well. Shiyaya has been throwing rubble in for a long time, and the barbel have done well by it."
+item "Well Barbel" "A small barbel with short white feelers that searches the rubble thrown into the old well. Shiyaya has been throwing rubble in for a long time, and the barbel have done well by it. Barbel flesh is good, but its roe and gut are poisonous and must be removed and the fish cooked."
 icon "Well Barbel" shape="fish-bottom" a="grave-cloth" b="shell" c="dust"
 item "Stone Perch" "A perch whose broken dark bars match stone and shadow under the well's edge. It is caught by lowering a bait past the shadow line and waiting for the shadow to move."
 icon "Stone Perch" shape="fish-deep" a="stone" b="cinder" c="stone"
@@ -33,7 +33,7 @@ item "Cistern Catfish" "A catfish with a head flattened to slide beneath the low
 icon "Cistern Catfish" shape="fish-bottom" a="cinder" b="grave-cloth" c="cinder"
 item "Longfin Well Loach" "A loach with paired fins as long as its body, with which it feels round a stone before trusting itself past. It is the commoner of the two loaches and the less strange to eat."
 icon "Longfin Well Loach" shape="fish-bottom" a="dust" b="chalk" c="dust"
-item "Bone White Eel" "An eel of the lightless sump, white from end to end. It has never seen anything and does not shy from a lamp."
+item "Bone White Eel" "An eel of the lightless sump, white from end to end. It has never seen anything and does not shy from a lamp. Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw."
 icon "Bone White Eel" shape="eel" a="chalk" b="bone" c="bone"
 item "Oldhead Pike" "A pike from the cold bottom of the forum cistern, with a squared jaw and a scar across one gill cover. There are perhaps a dozen in all that water, and each is the lord of a corner."
 icon "Oldhead Pike" shape="fish-long" a="cinder" b="grave-cloth" c="wolf-grey"
@@ -41,7 +41,7 @@ item "Marbled Catfish" "A pale catfish marked with brown islands, each outlined 
 icon "Marbled Catfish" shape="fish-bottom" a="limestone" b="shell" c="bark"
 item "The Stonemason" "A massive catfish of the forum cistern that can rest its whole chin on the worn edge of a step. Searchers say a fresh scrape on a dressed block means it has moved another stone in the night."
 icon "The Stonemason" shape="fish-bottom" a="wolf-grey" b="stone" c="cinder"
-item "The Widow" "A long white eel of the ossuary sump with a dark ring round her head and no other mark from jaw to tail. The water is said to rise a finger's width when she uncoils beneath the lowest stair."
+item "The Widow" "A long white eel of the ossuary sump with a dark ring round her head and no other mark from jaw to tail. The water is said to rise a finger's width when she uncoils beneath the lowest stair. Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw."
 icon "The Widow" shape="eel" a="chalk" b="shell" c="chalk"
 
 // Materials.
@@ -81,11 +81,11 @@ item "Ossuary Tablet" "A clay tablet from a sealed niche, closely written in the
 icon "Ossuary Tablet" shape="tablet" a="clay" b="dust"
 
 // What the floor gives the pot.
-item "Ruin Jackal Haunch" "The haunch of a hill jackal, hard from running, under a tough outer skin that is peeled off before the meat is diced. It is lean and a little sweet from the figs."
+item "Ruin Jackal Haunch" "The haunch of a hill jackal, hard from running, under a tough outer skin that is peeled off before the meat is diced. It is lean and a little sweet from the figs. Wild dog-kin flesh carries trichinella and tapeworm cysts and must be cooked through."
 icon "Ruin Jackal Haunch" shape="joint" a="flesh" b="bone" c="horn"
-item "Ash Scorpion Meat" "Small white portions from inside the body casing, kept well apart from the bitter scraps round the sting. It is the nearest thing the floor has to shellfish."
+item "Ash Scorpion Meat" "Small white portions from inside the body casing, kept well apart from the bitter scraps round the sting. It is the nearest thing the floor has to shellfish. Raw arthropod flesh can hold venom traces and gut germs and is cooked through."
 icon "Ash Scorpion Meat" shape="flakes" a="shell" b="cinder"
-item "Tomb Beetle Grub" "The one fat pale grub from under a beetle's carried shell. Toasted, it tastes of nuts, and nobody in Karluin thinks about what the beetle ate."
+item "Tomb Beetle Grub" "The one fat pale grub from under a beetle's carried shell. Toasted, it tastes of nuts, and nobody in Karluin thinks about what the beetle ate. Raw arthropod flesh can hold venom traces and gut germs and is cooked through."
 icon "Tomb Beetle Grub" shape="grub" a="shell" b="cinder"
 item "Hill Lentils" "Flat pods from low dusty plants on the Ash Hills, gathered by people who know to look at their feet. They are the floor's bread and its meat on most days."
 icon "Hill Lentils" shape="pod" a="dust" b="clay"

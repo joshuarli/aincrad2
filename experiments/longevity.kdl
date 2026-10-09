@@ -1,0 +1,4 @@
+// Does the economy hold once it has settled? The normal run ends when the highest floor's boss
+// falls, about day 30 at 200 people, so nothing after that can be read. This keeps the world
+// going to its day cap. Judge long-horizon gates (day 60 and after) on a run with this overlay.
+patch tuning { final-boss-ends-run 0; stall-days-first 180; stall-days 180; }

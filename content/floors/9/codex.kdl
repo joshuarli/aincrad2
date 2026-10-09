@@ -81,11 +81,11 @@ item "Queen's Road Seal" "A disc of dark wax on a cord, pressed with the mark th
 icon "Queen's Road Seal" shape="seal" a="cinder" b="cord"
 
 // What the floor gives the pot.
-item "Black Hound Shoulder" "A lean dark shoulder from a moor hound, coarse in the grain. It is cut small and cooked a long time, and is eaten in Karn without remark and in Veld with an apology."
+item "Black Hound Shoulder" "A lean dark shoulder from a moor hound, coarse in the grain. It is cut small and cooked a long time, and is eaten in Karn without remark and in Veld with an apology. Wild dog-kin flesh carries trichinella and tapeworm cysts and must be cooked through."
 icon "Black Hound Shoulder" shape="joint" a="rust" b="bone" c="horn"
-item "Basalt Ram Neck" "A heavy neck joint, more sinew than meat, which gives a broth that sets to jelly in the bowl overnight. It is the base of most winter cooking on the floor."
+item "Basalt Ram Neck" "A heavy neck joint, more sinew than meat, which gives a broth that sets to jelly in the bowl overnight. It is the base of most winter cooking on the floor. Uncured meat carries gut germs and must be cooked through, or cured."
 icon "Basalt Ram Neck" shape="joint" a="flesh" b="bone" c="horn"
-item "Ridge Vulture Breast" "Dark, firm and strong. It dries to leather in an open pan and is only good shut under a lid with something sour."
+item "Ridge Vulture Breast" "Dark, firm and strong. It dries to leather in an open pan and is only good shut under a lid with something sour. Carrion birds carry botulism and anthrax germs in their meat, and it must be cooked through."
 icon "Ridge Vulture Breast" shape="slab" a="rust" c="wet-wool"
 item "Moor Oats" "Oats that grow short, with their heads bent near the wet ground under the wind. The grain is small and takes long cooking, and it is the bread of the highlands, since wheat will not ripen here."
 icon "Moor Oats" shape="grain" a="dust" b="reed"
@@ -101,7 +101,7 @@ item "Black Heather Tips" "The soft ends of the dark heather, taken from shelter
 icon "Black Heather Tips" shape="sprig" a="vine" b="heather"
 item "Oat Bait Paste" "A stiff paste of oatmeal that can ride in a covered pocket to the bank without crumbling, and softens slowly enough in cold water to last a long wait."
 icon "Oat Bait Paste" shape="lump" a="dust"
-item "Ram Fat Bait" "White cubes of clean neck fat. In the loch they soften by degrees and draw burbot from the bed; over a hearth they render in moments, and half of every batch goes that way."
+item "Ram Fat Bait" "White cubes of clean neck fat. In the loch they soften by degrees and draw burbot from the bed; over a hearth they render in moments, and half of every batch goes that way. Raw animal fat carries gut germs and is not eaten uncooked."
 icon "Ram Fat Bait" shape="lump" a="chalk"
 item "Veld Stoneground Oatmeal" "Moor oats picked over and ground twice at Veld's mill, as smooth as flour. The mill household keeps it back from the market sacks for its own winter cakes and for those who bring it oats and milk."
 icon "Veld Stoneground Oatmeal" shape="pouch" a="shell" b="wet-wool"

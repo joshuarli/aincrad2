@@ -90,6 +90,8 @@ item "Fern Fiddle" {
 ingredient "Fern Fiddle" {
     group "greens"
     from how="forage" id="Flooded Roots"
+    raw-risk "food-poisoned"
+    prepare "boil"
 }
 
 item "Bracken Tip" {
@@ -108,7 +110,7 @@ find "Fern Fiddle" {
     location "Flooded Roots"
     hours 0 23
     rule "settles-stomach"
-    look-alike "Bracken Tip" cooked-as="Bracken Tip Fritters" difficulty=600 chance=350 harm="food-poisoned" trained="A Fern Fiddle is smooth and bright; a Bracken Tip is hairy and its stalk is thicker and grey-green."
+    look-alike "Bracken Tip" cooked-as="Bracken Tip Fritters" difficulty=600 chance=350 harm="violent-sickness" trained="A Fern Fiddle is smooth and bright; a Bracken Tip is hairy and its stalk is thicker and grey-green."
 }
 
 item "Milk Walnut" {
@@ -193,7 +195,7 @@ find "Sleep Shelf" {
     location "Resin Glade"
     hours 0 23
     rule "sound-sleep" condition="sound-sleep"
-    look-alike "Wake Shelf" cooked-as="Wake Shelf Fritters" difficulty=550 chance=350 harm="sleepless" trained="Sleep Shelf is cream-white and sticks to a finger; Wake Shelf is grey and dry, with a thin red edge."
+    look-alike "Wake Shelf" cooked-as="Wake Shelf Fritters" difficulty=550 chance=350 harm="food-poisoned" trained="Sleep Shelf is cream-white and sticks to a finger; Wake Shelf is grey and dry, with a thin red edge."
 }
 
 item "Tree Pepper" {
@@ -321,6 +323,7 @@ recipe "fern-fiddle-pot" {
     minutes 60
     ingredient "Fern Fiddle" 1
     ingredient "Green Breadfruit" 1
+    step "boil"
     servings 2
 }
 

@@ -51,6 +51,7 @@ item "Canal Eel" {
 }
 
 fish "Canal Eel" {
+    raw-risk "violent-sickness" chance=400
 }
 
 item "Reed Bream" {
@@ -81,6 +82,8 @@ item "Gold Barbel" {
 }
 
 fish "Gold Barbel" {
+    raw-risk "food-poisoned"
+    prepare "dress"
 }
 
 item "Chapel Tench" {
@@ -111,6 +114,7 @@ item "Pear Orchard Eel" {
 }
 
 fish "Pear Orchard Eel" {
+    raw-risk "violent-sickness" chance=400
 }
 
 item "Caldera Grandfather" {

@@ -362,7 +362,7 @@ fn content_backing(content: &Content) -> u64 {
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, crime, violence:_, storylets, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
-        materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
+        materials, keys, ingredients, hazards, recipe_steps, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, labyrinths, grounds, medicine,
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
         // How much of its outings a run keeps: counts and weights, all inline.
@@ -424,6 +424,8 @@ fn content_backing(content: &Content) -> u64 {
         + table(materials, material_def_backing)
         + table(keys, key_def_backing)
         + table(ingredients, ingredient_def_backing)
+        + table(hazards, |_| 0)
+        + table(recipe_steps, |_| 0)
         + table(fish, fish_def_backing)
         + table(waters, water_def_backing)
         + table(recipes, recipe_def_backing)
@@ -470,7 +472,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, npc_success_multiplier: _, npc_upgrade_fee: _,
         npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
-        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, stall_days_first: _, stall_days: _, gate_fee: _,
+        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, stall_days_first: _, stall_days: _, final_boss_ends_run: _, gate_fee: _,
         career_reviews: _, assumption_confidence: _, emergency_hp: _, emergency_fatigue: _, offer_threshold: _, proposal_threshold: _,
         obligation_base: _, obligation_loyalty_weight: _, obligation_relationship_weight: _, offer_trait_threshold: _, raid_grace_minutes: _, raid_notice_minutes: _,
         hop_decay: _, relationship_familiarity_decay: _, relationship_trust_decay: _, relationship_affinity_decay: _, last_attack_envy_divisor: _,
@@ -601,7 +603,7 @@ fn key_def_backing(value: &a2_content::KeyDef) -> u64 {
 
 fn ingredient_def_backing(value: &a2_content::IngredientDef) -> u64 {
     // An ingredient holds nothing of its own on the heap.
-    let a2_content::IngredientDef {item: _, group: _, from: _, raw_risk: _} = value;
+    let a2_content::IngredientDef {item: _, group: _, from: _} = value;
     0
 }
 
@@ -626,7 +628,7 @@ fn recipe_def_backing(value: &a2_content::RecipeDef) -> u64 {
 
 fn dish_def_backing(value: &a2_content::DishDef) -> u64 {
     // A dish holds nothing of its own on the heap.
-    let a2_content::DishDef {item: _, savour: _, price: _, home_food: _, genuine: _} = value;
+    let a2_content::DishDef {item: _, savour: _, price: _, home_food: _, genuine: _, keeps: _} = value;
     0
 }
 
@@ -1280,7 +1282,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3784,240,192,36,144,112,2,6,4,8,20),"a native player is 3,784 B inline, including 68 B of optional membership, 112 B of romance, 40 B of armor slots and the 192 B larder with 56 B of countryside state; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3808,240,216,36,144,112,2,6,4,8,20),"a native player is 3,808 B inline, including 68 B of optional membership, 112 B of romance, 40 B of armor slots and the 216 B larder with 64 B of countryside state and 8 B of sitting; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
     }
 
     #[test]

@@ -21,9 +21,11 @@ const MAX_SLIP_WITNESSES:usize=4;
 
 /// What a person's eating and drinking have come to, counted for the telling and never
 /// read by any rule: proper meals and the days that had one of the days lived, cups,
-/// drinks and the days that ended drunk, and what was paid for food and for drink.
+/// drinks and the days that ended drunk, the cooked servings lost uneaten, the departures from
+/// a safe place and how many of them were fed or carried food that keeps, and what was paid
+/// for food and for drink.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Tally { pub meals:u16, pub fed_days:u16, pub days:u16, pub cups:u16, pub drinks:u16, pub drunk_days:u16, pub spent_food:u32, pub spent_drink:u32 }
+pub struct Tally { pub meals:u16, pub fed_days:u16, pub days:u16, pub cups:u16, pub drinks:u16, pub drunk_days:u16, pub wasted:u16, pub departures:u16, pub departed_fed:u16, pub departed_packed:u16, pub spent_food:u32, pub spent_drink:u32 }
 
 /// `pantry` is ascending by kind and then grade, one entry for each pair, none of them
 /// empty. `last_meals` are the dishes of the last meals, the latest first. `drunk_today`
@@ -41,10 +43,12 @@ pub struct Larder {
     pub tally:Tally,
     pub lots:Vec<super::lots::LotHeld>,
     pub countryside:super::countryside::Countryside,
+    /// The table where the cooked servings in the pantry were made or served, if there are any.
+    pub sitting:Option<super::sitting::Sitting>,
 }
 impl Larder {
     pub(crate) fn backing(&self)->u64 {
-        let Larder {pantry,angling,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_}=self;
+        let Larder {pantry,angling,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_,sitting:_}=self;
         crate::memory::vec_backing(pantry)+angling.backing()+crate::memory::vec_backing(lots)
     }
 }
@@ -73,12 +77,16 @@ impl World {
     /// would not fit.
     pub fn add_graded(&mut self,id:PlayerId,kind:ItemKindId,grade:u8,qty:u16,source:Option<crate::ledger::Source>)->Result<(),Failure> {
         if !(1..=5).contains(&grade)||qty==0||kind.index()>=self.content.items.len() {return Err(Failure::InvalidParams);}
+        // A cooked serving is made for a sitting: it is held only while one is open where its holder stands.
+        let cooked=self.content.cooked_dish(kind);
+        if cooked&&!self.content.seat_at(self.players[id.index()].body.location) {return Err(Failure::NotAllowedHere);}
         let pantry=&mut self.players[id.index()].larder.pantry;
         match pantry.binary_search_by_key(&(kind,grade),|held|(held.kind,held.grade)) {
             Ok(at)=>pantry[at].qty=pantry[at].qty.checked_add(qty).ok_or(Failure::InvalidParams)?,
             Err(_) if pantry.len()>=MAX_PANTRY=>return Err(Failure::InvalidParams),
             Err(at)=>pantry.insert(at,Graded {kind,grade,qty}),
         }
+        if cooked {self.open_sitting(id).expect("the seat was checked");}
         self.tuning_good_added(id,crate::tuning_trace::TraceGood::Graded(kind,grade),qty,source);
         if let Some(source)=source {self.ledger.item_source(kind,source,u64::from(qty));}Ok(())
     }
@@ -92,9 +100,19 @@ impl World {
         self.tuning_good_removed(id,crate::tuning_trace::TraceGood::Graded(kind,grade),qty,loss);
         self.trim_lots(id,kind,grade);
         if let Some(loss)=loss {self.ledger.item_loss(kind,loss,u64::from(qty));}
+        // The last cooked serving gone, there is no sitting.
+        if self.content.cooked_dish(kind)&&self.cooked_held(id)==0 {self.players[id.index()].larder.sitting=None;}
         Ok(())
     }
     pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today}}
+    /// Someone sets out from a safe place: counted, with whether they go fed and whether they pack food that keeps.
+    pub(crate) fn departed_fed(&mut self,id:PlayerId) {
+        let Some(fare)=self.content.fare.as_ref() else {return;};
+        let fed=self.players[id.index()].conditions.iter().any(|held|held.kind==fare.fed&&held.until>self.time);
+        let packed=self.players[id.index()].larder.pantry.iter().any(|held|self.content.nonperishable(held.kind));
+        let tally=&mut self.players[id.index()].larder.tally;
+        tally.departures=tally.departures.saturating_add(1);tally.departed_fed=tally.departed_fed.saturating_add(u16::from(fed));tally.departed_packed=tally.departed_packed.saturating_add(u16::from(packed));
+    }
     /// Midnight. Yesterday is counted, whoever ate nothing proper in it feels it, whoever
     /// has gone without is hungry and stays hungry, and a habit that has lifted is told.
     pub(crate) fn day_larder(&mut self) {
@@ -103,6 +121,8 @@ impl World {
         for raw in 0..self.players.len() {
             if !self.players[raw].is_alive() {continue;}
             let id=self.players[raw].id;
+            // Nothing cooked outlasts the day it was cooked for.
+            self.end_sitting(id);
             let larder=&mut self.players[raw].larder;
             let ate=std::mem::take(&mut larder.ate_today);
             larder.drunk_today=0;
@@ -170,12 +190,13 @@ impl World {
             }
             ItemKind::Ingredient=>{
                 self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Eaten))?;
-                let risk=content.ingredients.iter().find(|ingredient|ingredient.item==kind).and_then(|ingredient|ingredient.raw_risk);
+                let risk=content.hazard(kind);
                 // One draw for each serving: what is left of the kind and grade tells two eaten in a minute apart.
                 let left=self.players[id.index()].larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|held.qty);
                 let mut rng=self.chance_stream(RngTag::Fare,u64::from(id.0)<<32|u64::from(kind.0)<<16|u64::from(left),u64::from(self.time.0)<<8|u64::from(grade));
-                let struck=risk.filter(|_|rng.range(self,DrawKind::RawRisk,id,0,1000)<u32::from(fare.raw_risk));
-                self.apply_condition(id,struck.unwrap_or(fare.raw),1);
+                let struck=risk.filter(|hazard|rng.range(self,DrawKind::RawRisk,id,0,1000)<u32::from(content.hazard_chance(hazard)));
+                self.apply_condition(id,struck.map_or(fare.raw,|hazard|hazard.condition),1);
+                if struck.is_some() {self.tuning_harmed(id,kind,crate::tuning_trace::HarmCause::Raw,true);}
             }
             ItemKind::Drink=>{
                 let drink=content.drinks.iter().find(|drink|drink.item==kind).ok_or(Failure::InvalidParams)?;
@@ -195,7 +216,10 @@ impl World {
         // Their own favourite, the genuine dish of home, is worth many times an ordinary meal.
         let loved=dish.genuine&&dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade;
         let times=if loved {u32::from(fare.favourite_multiple)} else {1};
+        // A dish that keeps feeds for less of a meal's time, and no better than the pack's best ration.
+        let grade=if dish.keeps {grade.min(fare.ration_grade)} else {grade};
         let fed_for=if grade==1 {u32::try_from(mul_div(i64::from(self.content.conditions[fare.fed.index()].lasts_minutes),self.rate(id,Stat::PlainFood),1000)).expect("meal duration fits")} else {u32::from(self.content.conditions[fare.fed.index()].lasts_minutes)};
+        let fed_for=if dish.keeps {u32::try_from(mul_div(i64::from(fed_for),i64::from(fare.ration_fed),1000)).expect("ration duration fits")} else {fed_for};
         self.apply_condition_lasting(id,fare.fed,grade,fed_for.checked_mul(times).expect("meal duration fits"));
         let location=self.players[id.index()].body.location;
         let larder=&mut self.players[id.index()].larder;
@@ -206,6 +230,7 @@ impl World {
         if company&&grade>=fare.fine_grade {self.ease_nerve_from(id,self.content.nerve.camp_eases,self.cause_named("meal"));}
         if dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade {self.ease_nerve_from(id,self.content.nerve.camp_eases.saturating_mul(u16::try_from(times).unwrap_or(u16::MAX)),self.cause_named("meal"));}
         let tasted=u8::try_from(mul_div(i64::from(grade),self.rate(id,Stat::EnjoysFood(dish.savour)),1000).clamp(1,5)).expect("savour grade fits");
+        let tasted=if dish.keeps {u8::try_from(mul_div(i64::from(tasted),i64::from(fare.ration_savour),1000)).expect("ration savour fits")} else {tasted};
         let savoured=if repeated {fare.repeated_grade(tasted)}else{tasted};
         if savoured>0&&let Some(savour)=fare.savour(dish.savour) {
             let lasts=u32::from(self.content.conditions[savour.index()].lasts_minutes);
@@ -343,6 +368,11 @@ impl World {
 /// Whether this habit of the cup has had the person dependent and has not yet lifted.
 fn hooked<'a>(larder:&'a mut Larder,fare:&FareDef,habit:HabitId)->&'a mut bool {if habit==fare.alcohol {&mut larder.hooked_on_drink}else{&mut larder.hooked_on_cups}}
 
+#[cfg(test)]
+pub(crate) mod provisions;
+#[cfg(test)]
+mod hazards;
+
 /// A table laid on any small pack: a meal chain, the cup's conditions and habits, a few
 /// dishes, drinks and ingredients, and a tavern in the first place that sells them.
 #[cfg(test)]
@@ -377,9 +407,10 @@ pub(crate) mod fixture {
         let item=|index:u16|ItemKindId(first+index);
         let (bread,chowder,feast,coffee,ale,cider,loin,cress,beer)=(item(0),item(1),item(2),item(3),item(4),item(5),item(6),item(7),item(8));
         if content.comfort_foods.is_empty() {content.comfort_foods.push("rice".into());}
-        content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,genuine:false}));
+        content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,genuine:false,keeps:false}));
         content.drinks.extend([(coffee,DrinkKind::Stimulant,0),(ale,DrinkKind::Ale,250),(cider,DrinkKind::Cider,300),(beer,DrinkKind::Ale,100)].map(|(item,kind,strength)|DrinkDef {item,kind,strength,heals:None}));
-        content.ingredients.extend([(loin,FoodGroup::RedMeat,risk),(cress,FoodGroup::Greens,None)].map(|(item,group,raw_risk)|IngredientDef {item,group,from:Origin::Shop(None),raw_risk}));
+        content.ingredients.extend([(loin,FoodGroup::RedMeat),(cress,FoodGroup::Greens)].map(|(item,group)|IngredientDef {item,group,from:Origin::Shop(None)}));
+        content.hazards.extend(risk.map(|condition|a2_content::HazardDef {item:loin,condition,chance:None,prepare:None}));
         let tavern=VendorId(u16::try_from(content.vendors.len()).unwrap());
         content.vendors.push(VendorDef {id:tavern,name:"Tavern".into(),location:at,smith:false,stock:PRICES.iter().map(|&(index,price)|VendorStockDef {item:item(index),price}).collect()});
         content.towns.push(TownDef {location:at,tavern:"The Table".into(),describe:String::new(),house_dish:chowder,house_drink:cider,bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
@@ -414,9 +445,9 @@ pub(crate) mod fixture {
         let alcohol=habit("alcohol",50,craving,3);
         let caffeine=habit("caffeine",100,withdrawal,3);
         let Served {bread,chowder,feast,coffee,ale,cider,loin,cress,beer,tavern}=serve(content,LocationId(0),Some(poisoned));
-        content.fare=Some(FareDef {fed,arrive_grade:2,floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
+        content.fare=Some(FareDef {fed,arrive_grade:2,ration_fed:600,ration_grade:3,ration_savour:500,plain_difficulty:0,seats:vec![a2_content::SeatPlace::Town,a2_content::SeatPlace::Home,a2_content::SeatPlace::Wild],floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
             alert,jittery,caffeine,tipsy,drunk,alcohol,drinking_age:20,tolerance:1000,tipsy_share:250,habit_tolerance:1500,slip_chance:1000,loose_proposals:200,
-            eat_score:600,cup_score:300,drink_score:400,fed_margin:120,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
+            eat_score:600,cup_score:300,drink_score:400,fed_margin:120,departure_margin:480,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
         for name in ["fine-meal","taste-of-home","first-drunk","secret-slipped","drunk-promise","became-dependent","got-out"] {
             let id=ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
             content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
@@ -744,6 +775,8 @@ mod table_tests {
         world.players[1].sheet.comfort_food=ComfortFoodId(1);world.eat_or_drink(Q,table.chowder,3).unwrap();
         assert_eq!(told(&world,"taste-of-home").len(),1);assert!(held(&world,Q).contains(&(table.homesick,1)));
         // The end the lifted condition had scheduled comes and goes.
+        // The sitting is over before the day turns.
+        for id in [P,Q] {world.end_sitting(id);}
         world.validate_invariants().unwrap();world.run_until(SimTime(720));world.validate_invariants().unwrap();
         world.add_graded(P,table.feast,2,2, Some(crate::ledger::Source::Birth)).unwrap();
         world.eat_or_drink(P,table.feast,2).unwrap();world.eat_or_drink(P,table.feast,2).unwrap();
@@ -856,7 +889,7 @@ mod table_tests {
         let content=a2_cardinal::compile(&directory).unwrap();
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let town=content.locations.iter().find(|location|location.name=="Town of Beginnings").unwrap().id;
-        let toast=content.items.iter().find(|item|item.name=="Sardines on Toast").unwrap().id;
+        let pepper=content.items.iter().find(|item|item.name=="Black Pepper").unwrap().id;
         let fish_names=["Mud Minnow","Pond Loach","Silver Sardine","River Dace","Brown Perch","Pond Carp","Crayfish"];
         let ordinary:Vec<_>=content.items.iter().filter(|item|fish_names.contains(&item.name.as_str())).map(|item|item.id).collect();
         assert_eq!(ordinary.len(),fish_names.len());
@@ -864,15 +897,16 @@ mod table_tests {
         let mut world=World::new(&content,&battle,1);
         let neutral=world.players.iter().find(|player|player.body.location==town&&world.stat(player.id,a2_content::stats::Stat::Haggle,0)==0).unwrap().id;
         let observed=world.observe(neutral);
-        let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.items[quote.kind.index()].kind==ItemKind::Food&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
+        // No shop sells a cooked dish: what can be eaten for the least is the plainest thing a grocer sells to be cooked.
+        let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.ingredient(quote.kind).is_some_and(|raw|!matches!(raw.group,a2_content::FoodGroup::Bait|a2_content::FoodGroup::Spice))&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
         assert_eq!(cheapest,3,"basic food remains at its actual public price");
         assert_eq!(cheapest*2+observed.here.inn.as_ref().unwrap().fee,16);
         for place in content.towns.iter().filter(|place|content.runtime.floor_of(place.location)==1) {
             world.players[neutral.index()].body.location=place.location;
             let observed=world.observe(neutral);
             assert!(observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).all(|quote|!ordinary.contains(&quote.kind)),"no local quote manufactures a raw-fish shelf");
-            let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.items[quote.kind.index()].kind==ItemKind::Food&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
-            assert_eq!(cheapest,3,"each first-floor town retains the basic public meal");
+            let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.ingredient(quote.kind).is_some_and(|raw|!matches!(raw.group,a2_content::FoodGroup::Bait|a2_content::FoodGroup::Spice))&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
+            assert_eq!(cheapest,3,"each first-floor town retains the basic public makings of a meal");
         }
         world.players[neutral.index()].body.location=town;
         let sharp=content.traits.iter().find(|trait_|trait_.name=="sharp-dealer").unwrap().id;
@@ -895,17 +929,18 @@ mod table_tests {
         player.nerve.leisure.earning.sort_by_key(|entry|entry.rule);
         assert_eq!(world.stat(trader,a2_content::stats::Stat::Haggle,0),10,"both authored positive modifiers at their legal maximum");
         let observed=world.observe(trader);
-        let (vendor,quote)=observed.here.vendors.iter().find_map(|vendor|vendor.stock.iter().find(|quote|quote.kind==toast).map(|quote|(vendor.vendor,quote))).unwrap();
-        assert_eq!(quote.buy_price,120);
+        let (vendor,quote)=observed.here.vendors.iter().find_map(|vendor|vendor.stock.iter().find(|quote|quote.kind==pepper).map(|quote|(vendor.vendor,quote))).unwrap();
+        let listed=content.vendors[vendor.index()].stock.iter().find(|stock|stock.item==pepper).unwrap().price;
+        assert!(quote.buy_price<u32::from(listed),"a sharp dealer is quoted under the listed price");
         let before=world.players[trader.index()].wallet;
-        act(&mut world,trader,Act::Buy {vendor,item:toast,qty:1}).unwrap();
-        let bought=world.players[trader.index()].larder.pantry.iter().find(|held|held.kind==toast).unwrap();
-        assert_eq!((bought.grade,bought.qty),(3,1),"the actual house purchase is grade III, never a crafted trophy");
+        act(&mut world,trader,Act::Buy {vendor,item:pepper,qty:1}).unwrap();
+        let bought=world.players[trader.index()].larder.pantry.iter().find(|held|held.kind==pepper).unwrap();
+        assert_eq!((bought.grade,bought.qty),(content.fare.as_ref().unwrap().shop_grade,1),"the purchase is at the shop's plain grade, never a crafted trophy");
         let after_buy=world.players[trader.index()].wallet;
         assert_eq!(before-after_buy,quote.buy_price);
-        act(&mut world,trader,Act::Sell {vendor,item:toast,qty:1}).unwrap();
+        act(&mut world,trader,Act::Sell {vendor,item:pepper,qty:1}).unwrap();
         let after_sell=world.players[trader.index()].wallet;
-        assert_eq!(after_sell-after_buy,100);
+        assert!(after_sell-after_buy<quote.buy_price);
         assert!(after_sell<=before,"buying and immediately reselling cannot mint col");
         world.validate_invariants().unwrap();
     }

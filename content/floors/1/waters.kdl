@@ -71,6 +71,7 @@ item "Crayfish" {
 }
 
 fish "Crayfish" {
+    raw-risk "food-poisoned"
 }
 
 item "Rainbow Trout" {
@@ -111,6 +112,7 @@ item "River Eel" {
 }
 
 fish "River Eel" {
+    raw-risk "violent-sickness" chance=400
 }
 
 item "Golden Koi" {

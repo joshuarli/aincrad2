@@ -81,6 +81,8 @@ item "Mangrove Jack" {
 }
 
 fish "Mangrove Jack" {
+    raw-risk "violent-sickness" chance=400
+    prepare "dress"
 }
 
 item "Black Cove Drum" {
@@ -111,6 +113,8 @@ item "Deep Cove Grouper" {
 }
 
 fish "Deep Cove Grouper" {
+    raw-risk "violent-sickness" chance=400
+    prepare "dress"
 }
 
 item "Old Harbour" {
@@ -137,6 +141,8 @@ fish "Red Wake" {
     named #true
     strength 849
     lore "People who fish the cove say its wake looks red only because nobody notices it before sunset."
+    raw-risk "violent-sickness" chance=400
+    prepare "dress"
 }
 
 water "Red Dune River Mouth" {

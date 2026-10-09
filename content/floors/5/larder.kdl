@@ -12,7 +12,7 @@ world {
     ingredient "Ruin Jackal Haunch" {
         group "red-meat"
         from how="drop" id="Ruin Jackal"
-        raw-risk "food-poisoned"
+        raw-risk "violent-sickness" chance=400
     }
 
     item "Ash Scorpion Meat" {
@@ -159,7 +159,6 @@ world {
     ingredient "Salted Mesa Goat" {
         group "red-meat"
         from how="shop" id="karluin-general"
-        raw-risk "food-poisoned"
     }
 
     item "Jackal and Caper Pot" {
@@ -292,6 +291,7 @@ world {
         ingredient "Stone Perch" 1
         ingredient "Hill Lentils" 3
         ingredient "Grave Marjoram" 1
+        step "dress"
         servings 4
         in-book "The Dry Kitchen"
     }

@@ -10,7 +10,7 @@ use a2_base::ids::*;
 use a2_content::runtime::TraitName;
 use a2_content::stats::{ConditionSlot, Stat};
 use a2_content::{Content, DrinkKind, FareDef, FoodGroup, ItemKind};
-use a2_protocol::{Act, Action, BoundStep, Reason, ReasonRef};
+use a2_protocol::{Act, Action, BoundStep, Failure, Reason, ReasonRef};
 use super::{ease_urge, means, outweighs, Candidate};
 use crate::agent::Deliberation;
 use a2_model::reckon::{drunk_at, sold_grade};
@@ -51,6 +51,34 @@ fn holds(view: &AgentView<'_>, condition: ConditionId) -> bool { view.me.conditi
 fn in_slot(view: &AgentView<'_>, content: &Content, slot: ConditionSlot) -> Option<ConditionId> { view.me.conditions.iter().find(|held| content.conditions[held.kind.index()].slot == Some(slot)).map(|held| held.kind) }
 fn habit_level(view: &AgentView<'_>, habit: HabitId) -> u16 { view.me.habits.iter().find(|known| known.kind == habit).map_or(0, |known| known.level) }
 fn is_dish(content: &Content, kind: ItemKindId) -> bool { content.items[kind.index()].kind == ItemKind::Food }
+/// An ingredient that is safe to eat as it is: nothing it carries turns on the eater, and it is
+/// no seasoning or bait.
+fn safe_raw(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> bool {
+    content.items[kind.index()].kind == ItemKind::Ingredient && content.hazard(kind).is_none() && !knows_harm(view, content, kind)
+        && content.ingredients.iter().any(|raw| raw.item == kind && !matches!(raw.group, FoodGroup::Spice | FoodGroup::Bait))
+}
+/// Whether the person holds that eating a thing harms: it is a double of something harmless, or a
+/// dish cooked of one, and they have been made ill by it or told so, and are sure enough to act on it.
+/// Having taken it for the harmless thing is not knowing otherwise.
+pub(in crate::agent) fn knows_harm(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> bool {
+    let Some(double) = content.countryside.finds.iter().filter_map(|find| find.lookalike.as_ref()).find(|double| double.item == kind || double.cooked_as == kind) else { return false; };
+    super::super::belief(view, content, a2_content::runtime::FactName::IngredientHarm, u32::from(double.item.0), 0)
+        .is_some_and(|held| held.value == 1 && held.confidence.get() >= content.tuning.assumption_confidence)
+}
+/// How many servings of food that travels a person has by them: dishes that keep, and
+/// ingredients that are safe eaten raw. A meal cooked to be eaten at once is not among them.
+pub(in crate::agent) fn carried_food(view: &AgentView<'_>, content: &Content) -> u32 {
+    view.me.larder.pantry.iter().filter(|held| content.nonperishable(held.kind) || safe_raw(view, content, held.kind)).map(|held| u32::from(held.qty)).sum()
+}
+/// Whether the person is about to leave a safe place for the wild: the next step of their plan,
+/// or of their company's, goes out of it.
+pub(in crate::agent) fn departing(view: &AgentView<'_>, content: &Content) -> bool {
+    if !content.locations[view.me.location.index()].safe { return false; }
+    let out = |action: &Action| matches!(action, Action::Travel { to } if !content.locations[to.index()].safe);
+    view.mind.intention.as_ref().and_then(|intention| intention.steps.get(usize::from(intention.step))).is_some_and(|step| matches!(step, BoundStep::Action(action) | BoundStep::Repeat { action, .. } if out(action)))
+        || view.me.party.as_ref().and_then(|party| party.next_action.as_ref()).is_some_and(out)
+        || view.me.raid.as_ref().and_then(|raid| raid.next_action.as_ref()).is_some_and(out)
+}
 
 /// Whether the person is with others to fight, or the next thing they mean to do may
 /// come to one.
@@ -59,44 +87,80 @@ fn fight_ahead(view: &AgentView<'_>) -> bool {
         .is_some_and(|step| matches!(step, BoundStep::Action(action) | BoundStep::Repeat { action, .. } if matches!(action, Action::Hunt { .. } | Action::FightBoss | Action::Explore)))
 }
 
-/// What to eat now, if the meal has worn off or will before a fight is over. A dish that
-/// is home comes first for the homesick, then one not eaten lately, then the better,
-/// among those a share of what is `spare` covers; someone with nothing in them eats the
-/// cheapest all they have `free` will buy. With no dish to be had, someone hungry eats
-/// something raw that carries no risk.
-fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spare: u32) -> Option<Serving> {
+/// How much of the last meal is left, in minutes; whether it has worn off, or will before a
+/// fight is over; and whether the person is about to set out and a meal that cannot go with
+/// them would not otherwise be wasted.
+fn want_a_meal(view: &AgentView<'_>, content: &Content, fare: &FareDef) -> (u32, bool, bool) {
     let now = super::super::now(view);
     let held = view.me.conditions.iter().find(|held| content.conditions[held.kind.index()].slot == Some(ConditionSlot::Meal));
     let left = held.filter(|held| held.kind == fare.fed).map_or(0, |held| held.until.0.saturating_sub(now.0));
-    if left > 0 && !(fight_ahead(view) && left <= u32::from(fare.fed_margin)) { return None; }
-    let dishes = servings(view, content, fare, &|kind| is_dish(content, kind));
+    let worn = left == 0 || fight_ahead(view) && left <= u32::from(fare.fed_margin);
+    (left, worn, !worn && left <= u32::from(fare.departure_margin) && departing(view, content))
+}
+
+/// What to eat now, if the meal has worn off or will before a fight is over, or if the person is
+/// about to set out and a meal cooked to be eaten at once would not otherwise be wasted. A meal
+/// cooked to be eaten at once comes before one that keeps; a dish that is home comes first for
+/// the homesick, then one not eaten lately, then the better, among those a share of what is
+/// `spare` covers; someone with nothing in them eats the cheapest all they have `free` will
+/// buy. With no dish to be had, someone hungry eats something raw that carries no risk.
+fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spare: u32, cooking: bool) -> Option<Serving> {
+    let held = view.me.conditions.iter().find(|held| content.conditions[held.kind.index()].slot == Some(ConditionSlot::Meal));
+    let (left, worn, top_up) = want_a_meal(view, content, fare);
+    if !worn && !top_up { return None; }
+    // Someone who is going to cook keeps what keeps for the road; food that keeps is also what is eaten when setting out is the only time that remains.
+    let dishes = servings(view, content, fare, &|kind| is_dish(content, kind) && (!(top_up || cooking) || content.cooked_dish(kind)));
     let homesick = holds(view, fare.homesick);
     let recent = &view.me.larder.last_meals[..view.me.larder.last_meals.len().min(usize::from(fare.last_meals))];
     let home = |serving: &Serving| homesick && serving.grade >= fare.comfort_grade
         && content.dishes.iter().find(|dish| dish.item == serving.kind).and_then(|dish| dish.home_food) == Some(view.me.sheet.comfort_food());
-    let chosen = best(&dishes, |serving| (home(serving), !recent.contains(&serving.kind), serving.grade), share(spare, fare.meal_budget), free, left == 0);
+    let chosen = best(&dishes, |serving| (content.cooked_dish(serving.kind), home(serving), !recent.contains(&serving.kind), serving.grade), share(spare, fare.meal_budget), free, left == 0);
     chosen.or_else(|| {
         if held.map(|held| held.kind) != Some(fare.floor) { return None; }
         // Seasoning and bait are nobody's supper, however hungry.
-        let safe = |kind: ItemKindId| content.items[kind.index()].kind == ItemKind::Ingredient
-            && content.ingredients.iter().any(|raw| raw.item == kind && raw.raw_risk.is_none() && !matches!(raw.group, FoodGroup::Spice | FoodGroup::Bait));
-        view.me.larder.pantry.iter().find(|held| safe(held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, qty: held.qty })
+        view.me.larder.pantry.iter().find(|held| safe_raw(view, content, held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, qty: held.qty })
     })
 }
 
-/// The cheapest dish for sale here and how many to buy, when fewer servings are kept by
-/// than a person keeps for the road, out of what they have to `spare`. `eaten` is a
-/// serving of the pantry's that is about to be eaten.
-fn provisions(view: &AgentView<'_>, content: &Content, fare: &FareDef, spare: u32, eaten: u16) -> Option<(Serving, u16)> {
-    if view.here.vendors.is_empty() { return None; }
-    let kept = view.me.larder.pantry.iter().filter(|held| is_dish(content, held.kind)).map(|held| u32::from(held.qty)).sum::<u32>().saturating_sub(u32::from(eaten));
-    let short = u32::from(fare.reserve_meals).saturating_sub(kept);
-    if short == 0 { return None; }
-    let allowance = share(spare, fare.meal_budget);
-    let cheapest = view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().map(move |stock| (stock, vendor.vendor)))
-        .filter(|(stock, _)| is_dish(content, stock.kind) && stock.buy_price > 0 && stock.buy_price <= allowance).min_by_key(|(stock, vendor)| (stock.buy_price, stock.kind, *vendor))?;
-    let qty = u16::try_from(short.min(spare / cheapest.0.buy_price)).expect("a reserve is a few servings");
-    (qty > 0).then(|| (Serving { kind: cheapest.0.kind, grade: sold_grade(content, fare, view.here.location, cheapest.0.kind), price: cheapest.0.buy_price, vendor: Some(cheapest.1), qty: u16::MAX }, qty))
+/// Whether the last turn failed in a way that cooking, or buying what it needs, may have: a person
+/// does not try again at once what they could not do.
+fn cooking_failed(view: &AgentView<'_>) -> bool {
+    view.failures.iter().any(|failure| matches!(failure, Failure::MissingItems | Failure::InsufficientCol | Failure::NoRoom | Failure::NotAllowedHere | Failure::MissingSkill | Failure::InvalidParams | Failure::NotAtLocation))
+}
+
+/// For a person whose last meal has worn off and who can be sold none, but could cook one: the
+/// cooking, to be done before anything that is not an emergency, rest included, since a person
+/// who is hungry does not rest or wait on their feet. Its purchases are added to `acts`.
+pub(in crate::agent) fn cook_first(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
+    let fare = content.fare.as_ref()?;
+    if view.me.nerve.unfed_until.is_some() || cooking_failed(view) { return None; }
+    let purse = means(view, content);
+    let (free, spare) = (purse.free, purse.spare());
+    if !want_a_meal(view, content, fare).1 { return None; }
+    let (cook, ..) = cook_a_meal(view, content, fare, free, spare)?;
+    if meal(view, content, fare, free, spare, true).is_some() || acts.len() + cook.acts.len() > a2_protocol::MAX_ACTS_PER_TURN { return None; }
+    acts.extend(cook.acts);
+    Some(cook.action)
+}
+
+/// The cheapest meal cooked to be eaten at once that this person can lay in the makings for and
+/// cook where they stand, for a hungry person with none to be had, with how much it matters: as
+/// much as a meal, or as little as stocking up when they only mean to eat before setting out.
+fn cook_a_meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spare: u32) -> Option<(super::making::Cooking, i32, bool)> {
+    let (_, worn, top_up) = want_a_meal(view, content, fare);
+    if !worn && !top_up { return None; }
+    let allowance = if worn { free } else { share(spare, fare.meal_budget) };
+    let cook = super::making::cookings(view, content, allowance, &|recipe| super::making::makes_dish(content, recipe, false)).into_iter()
+        .min_by_key(|cooking| (view.me.larder.last_meals.iter().take(usize::from(fare.last_meals)).any(|meal| *meal == cooking.dish), cooking.cost, std::cmp::Reverse(cooking.servings)))?;
+    Some((cook, i32::from(if worn { fare.eat_score } else { fare.cup_score }), worn))
+}
+/// Food that keeps, cooked to be taken: for someone setting out with fewer servings of food that
+/// travels than they keep for the road, the cheapest by the serving that they can make here out of
+/// what they have to spare.
+fn pack_rations(view: &AgentView<'_>, content: &Content, fare: &FareDef, spare: u32) -> Option<super::making::Cooking> {
+    if !departing(view, content) || carried_food(view, content) >= u32::from(fare.reserve_meals) { return None; }
+    super::making::cookings(view, content, spare, &|recipe| super::making::makes_dish(content, recipe, true)).into_iter()
+        .min_by_key(|cooking| (cooking.cost.div_ceil(cooking.servings.max(1)), std::cmp::Reverse(cooking.servings), cooking.cost))
 }
 
 /// A cup, for someone not already alert: whoever is in want of one at any hour, and in
@@ -165,33 +229,41 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     let (mut free, mut spare) = (purse.free, purse.spare());
     let spend = |price: u32, free: &mut u32, spare: &mut u32| { *free = free.saturating_sub(price); *spare = spare.saturating_sub(price); };
     let (mut acts, mut score) = (Vec::new(), 0);
-    let eaten = meal(view, content, fare, free, spare);
+    // Someone with a meal to eat and none to be had cooks one, if they can lay in the makings and have a fire.
+    // A meal that has worn off is not put off for a plan, whatever the plan is worth, though a promise is kept
+    // unless the person is already hungry: someone who has gone without that long does not wait on a promise to eat.
+    // If the cooking cannot be done now, what keeps is eaten instead.
+    let cooking = if cooking_failed(view) { None } else { cook_a_meal(view, content, fare, free, spare) }.filter(|(cook, score, worn)| {
+        if *worn { holds(view, fare.floor) || super::may_interrupt(view, content, &cook.action) } else { outweighs(view, content, *score, &cook.action) }
+    });
+    let eaten = meal(view, content, fare, free, spare, cooking.is_some());
     if let Some(dish) = eaten { dish.take(1, &mut acts); spend(dish.price, &mut free, &mut spare); score = i32::from(fare.eat_score); }
-    if let Some((dish, qty)) = provisions(view, content, fare, spare, u16::from(eaten.is_some_and(|dish| dish.vendor.is_none() && is_dish(content, dish.kind)))) {
-        // More of what is being bought to eat now is one purchase.
-        match acts.first_mut() {
-            Some(Act::Buy { vendor, item, qty: bought }) if Some(*vendor) == dish.vendor && *item == dish.kind => *bought += qty,
-            _ => acts.push(Act::Buy { vendor: dish.vendor.expect("provisions are bought"), item: dish.kind, qty }),
-        }
-        spend(dish.price * u32::from(qty), &mut free, &mut spare);
-        // Stocking up is done in passing, and matters as little as a cup does.
-        score = score.max(i32::from(fare.cup_score));
-    }
     if let Some(drink) = cup(view, content, fare, free, spare) { drink.take(1, &mut acts); spend(drink.price, &mut free, &mut spare); score = score.max(i32::from(fare.cup_score)); }
     let mut found = Vec::new();
     if !acts.is_empty() { found.push(Candidate { score, acts, action: None }); }
+    if eaten.is_none() && let Some((cook, score, _)) = cooking {
+        let action = cook.action.clone();
+        found.push(Candidate { score, acts: cook.acts, action: Some(action) });
+    }
+    // Setting out short of food that keeps, someone cooks some to take.
+    if !cooking_failed(view) && let Some(cook) = pack_rations(view, content, fare, spare) {
+        let (score, action) = (i32::from(fare.eat_score), cook.action.clone());
+        if outweighs(view, content, score, &action) { found.push(Candidate { score, acts: cook.acts, action: Some(action) }); }
+    }
     found.extend(evening(view, content, fare, free, spare));
     found
 }
 
 /// How many more servings of a thing to eat or drink the person would keep by them if
-/// they were to be had: dishes up to what is kept for the road, and one cup for someone
-/// who takes a cup of a morning and has none by. Nothing else is bought to be kept.
+/// they were to be had: food that keeps and ingredients safe to eat raw up to what is kept
+/// for the road, and one cup for someone who takes a cup of a morning and has none by. A meal
+/// cooked to be eaten at once is not kept by anyone, and nothing else is bought to be kept.
 pub(in crate::agent) fn would_keep(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> u32 {
     let Some(fare) = content.fare.as_ref() else { return 0; };
     let kept = |class: ItemKind| view.me.larder.pantry.iter().filter(|held| content.items[held.kind.index()].kind == class).map(|held| u32::from(held.qty)).sum::<u32>();
     match content.items[kind.index()].kind {
-        ItemKind::Food => u32::from(fare.reserve_meals).saturating_sub(kept(ItemKind::Food)),
+        ItemKind::Food if content.nonperishable(kind) => u32::from(fare.reserve_meals).saturating_sub(carried_food(view, content)),
+        ItemKind::Ingredient if safe_raw(view, content, kind) => u32::from(fare.reserve_meals).saturating_sub(carried_food(view, content)),
         ItemKind::Drink if content.drinks.iter().any(|drink| drink.item == kind && drink.kind == DrinkKind::Stimulant) => {
             let takes = habit_level(view, fare.caffeine) >= fare.cup_habit || super::super::trait_value(view, content, TraitName::Ambition) >= i32::from(fare.cup_ambition);
             u32::from(takes && kept(ItemKind::Drink) == 0)
@@ -201,13 +273,16 @@ pub(in crate::agent) fn would_keep(view: &AgentView<'_>, content: &Content, kind
 }
 
 /// What dishes served to the person by someone else are worth to them: what a shop would
-/// charge for as many of a dish that good as they would put by and eat, and nothing for
-/// the rest or to someone who already keeps that many as good. A cook's dish is chosen
-/// over the shop's when it is asked less for.
+/// charge for as many of a dish that good as they would eat, and nothing for the rest. A meal
+/// cooked to be eaten at once is one serving at the table it was served at; food that keeps is
+/// as many as they would put by and eat. A cook's dish is chosen over the shop's when it is
+/// asked less for.
 pub(in crate::agent) fn served_value(view: &AgentView<'_>, content: &Content, kind: ItemKindId, grade: u8, qty: u16) -> i64 {
     let Some(fare) = content.fare.as_ref() else { return 0; };
-    let kept: u32 = view.me.larder.pantry.iter().filter(|held| is_dish(content, held.kind) && held.grade >= grade).map(|held| u32::from(held.qty)).sum();
-    let wanted = (u32::from(fare.reserve_meals) + 1).saturating_sub(kept).min(u32::from(qty));
+    let wanted = if content.cooked_dish(kind) { u32::from(qty).min(1) } else {
+        let kept: u32 = view.me.larder.pantry.iter().filter(|held| content.nonperishable(held.kind) && held.grade >= grade).map(|held| u32::from(held.qty)).sum();
+        (u32::from(fare.reserve_meals) + 1).saturating_sub(kept).min(u32::from(qty))
+    };
     let share = content.angling.worth_by_grade[usize::from(grade.clamp(1, 5)) - 1];
     mul_div(i64::from(content.items[kind.index()].buy_price) * i64::from(wanted), i64::from(share), 1000)
 }
@@ -280,18 +355,18 @@ mod tests {
     }
 
     #[test]
-    fn whoever_has_nothing_in_them_eats_the_best_they_can_sensibly_afford_and_buys_for_the_road() {
+    fn whoever_has_nothing_in_them_eats_the_best_they_can_sensibly_afford_and_buys_nothing_to_keep() {
         let (content, table) = laid();
-        // A twentieth of a hundred col buys the bread, and two more of it are kept by.
+        // A twentieth of a hundred col buys the bread, and a meal cooked to be eaten at once is not kept by.
         let poor = at_the_table(&content, &table);
-        assert_eq!(offered(&poor, &content), [Candidate { score: 600, acts: vec![buy(&table, table.bread, 3), eat(table.bread, 2)], action: None }]);
-        // With a thousand the house's chowder is within reach; bread is still what goes in the pack.
+        assert_eq!(offered(&poor, &content), [Candidate { score: 600, acts: vec![buy(&table, table.bread, 1), eat(table.bread, 2)], action: None }]);
+        // With a thousand the house's chowder is within reach; nothing is bought to put by.
         let mut rich = at_the_table(&content, &table);
         rich.me.col = 1000;
-        assert_eq!(offered(&rich, &content)[0].acts, [buy(&table, table.chowder, 1), eat(table.chowder, 3), buy(&table, table.bread, 2)]);
+        assert_eq!(offered(&rich, &content)[0].acts, [buy(&table, table.chowder, 1), eat(table.chowder, 3)]);
         // Eaten at the last meal, it gives way to something else, unless it is the dish of home to someone homesick.
         rich.me.larder.last_meals = vec![table.chowder];
-        assert_eq!(offered(&rich, &content)[0].acts, [buy(&table, table.bread, 3), eat(table.bread, 2)]);
+        assert_eq!(offered(&rich, &content)[0].acts, [buy(&table, table.bread, 1), eat(table.bread, 2)]);
         rich.me.conditions = vec![holding(table.homesick, 300)];
         assert_eq!(offered(&rich, &content)[0].acts[..2], [buy(&table, table.chowder, 1), eat(table.chowder, 3)]);
         // Nothing is paid for that an agreement already made needs.
@@ -299,7 +374,7 @@ mod tests {
         rich.me.larder.last_meals.clear();
         rich.commitments = vec![CommitmentStatus { id: CommitmentId(0), proposer: PlayerId(1), recipient: rich.me.id, proposal: Proposal::Friend, state: CommitmentState::Accepted,
             obligations: vec![ObligationStatus { player: rich.me.id, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 900 }] } }, state: ObligationState::Pending }], offered_items: Vec::new(), window: None, location: None }];
-        assert_eq!(offered(&rich, &content)[0].acts, [buy(&table, table.bread, 3), eat(table.bread, 2)], "a hundred col are free");
+        assert_eq!(offered(&rich, &content)[0].acts, [buy(&table, table.bread, 1), eat(table.bread, 2)], "a hundred col are free");
         rich.me.col = 902;
         assert_eq!(offered(&rich, &content), [], "and with two free there is nothing to be had");
         // Supper comes before a bed: all that is free buys it, whatever a night here costs.
@@ -315,7 +390,7 @@ mod tests {
         careful.me.col = 114;
         assert_eq!(offered(&careful, &kept)[0].acts, [buy(&table, table.bread, 1), eat(table.bread, 2)], "nothing to spare: plain fare, and nothing put by");
         careful.me.col = 1114;
-        assert_eq!(offered(&careful, &kept)[0].acts, [buy(&table, table.chowder, 1), eat(table.chowder, 3), buy(&table, table.bread, 2)], "a thousand to spare");
+        assert_eq!(offered(&careful, &kept)[0].acts, [buy(&table, table.chowder, 1), eat(table.chowder, 3)], "a thousand to spare");
     }
 
     #[test]
@@ -343,10 +418,156 @@ mod tests {
         assert_eq!(offered(&actor, &content)[0].acts[..1], [eat(table.bread, 2)]);
         actor.me.conditions = vec![holding(table.fed, 121)];
         assert_eq!(offered(&actor, &content), [], "more than the margin left");
-        // Short of provisions at a shop, someone fed only stocks up.
+        // A meal that cannot be taken away is not bought to be kept by: someone fed, at a shop, buys nothing.
         let mut fed = at_the_table(&content, &table);
         fed.me.conditions = vec![holding(table.fed, 500)];
-        assert_eq!(offered(&fed, &content), [Candidate { score: 300, acts: vec![buy(&table, table.bread, 2)], action: None }]);
+        assert_eq!(offered(&fed, &content), []);
+    }
+
+    /// Where nobody sells a meal: a grocer's flour, a fire with no fee, a plain recipe for bread and a
+    /// ration that keeps, and the town's tavern with nothing cooked on its shelves.
+    fn with_a_fire(content: &Content, table: &Table) -> (Content, Observation, ItemKindId, [RecipeId; 2]) {
+        use a2_content::{DishDef, FoodGroup, IngredientDef, IngredientNeed, Made, Origin, RecipeDef, Station};
+        let mut content = content.clone();
+        let add = |content: &mut Content, name: &str, kind: ItemKind| {
+            let id = ItemKindId(u16::try_from(content.items.len()).unwrap());
+            content.items.push(a2_content::ItemKindDef { id, name: name.into(), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 4, sell_price: 1, weapon_type: None, armor_slot: None });
+            id
+        };
+        let flour = add(&mut content, "Flour", ItemKind::Ingredient);
+        content.ingredients.push(IngredientDef { item: flour, group: FoodGroup::Grain, from: Origin::Shop(None) });
+        content.hazards.push(a2_content::HazardDef { item: flour, condition: table.hungry, chance: None, prepare: None });
+        let rusk = add(&mut content, "Rusk", ItemKind::Food);
+        content.dishes.push(DishDef { item: rusk, savour: FoodGroup::Grain, price: None, home_food: None, genuine: false, keeps: true });
+        content.skills.push(a2_content::SkillDef { id: SkillId(3), name: "cooking".into() });
+        let mut recipes = [RecipeId(0); 2];
+        for (at, (name, makes, minutes)) in [("bannock", table.bread, 30), ("rusks", rusk, 60)].into_iter().enumerate() {
+            recipes[at] = RecipeId(u16::try_from(content.recipes.len()).unwrap());
+            content.recipes.push(RecipeDef { id: recipes[at], name: name.into(), craft: SkillId(3), station: Station::Campfire, tier: a2_content::ItemRarity::Common, makes: Made::Item(makes), quantity: 1, difficulty: 0, minutes, fuel: Vec::new(), parts: Vec::new(), keys: Vec::new(),
+                ingredients: vec![(IngredientNeed::Item(flour), 2)], servings: Some(3), batch_days: 0, ages: false, needs_cask: false });
+        }
+        content.vendors[table.tavern.index()].stock.retain(|stock| stock.item != table.bread && stock.item != table.chowder);
+        let mut actor = view();
+        let grocer = VendorId(u16::try_from(content.vendors.len()).unwrap());
+        actor.here.vendors = vec![VendorStatus { vendor: grocer, stock: vec![VendorStock { kind: flour, buy_price: 4, sell_price: 1 }], buyback: Vec::new(), services: Vec::new() }];
+        actor.here.life.stations = vec![StationQuote { station: a2_base::Station::Campfire, fee: 0, shift: 0 }];
+        (content, actor, flour, recipes)
+    }
+    fn make(recipe: RecipeId) -> Option<Action> { Some(Action::Make { recipe, item: None, patient: None, commission: None }) }
+    /// A plan whose next step is a walk to somewhere out of the town's safety.
+    fn setting_out(content: &mut Content, actor: &mut Observation) {
+        content.locations[1].safe = false;
+        content.fare.as_mut().unwrap().eat_score = 5000;
+        actor.mind.intention = Some(IntentionStatus { goal: 0, method: MethodId(0), step: 0, steps: [BoundStep::Action(Action::Travel { to: LocationId(1) })].into(), last_step_at: SimTime::ZERO, assumptions: [].into(), utility: 2000, started: SimTime::ZERO, protected_until: SimTime::ZERO, failures: 0, reasons: [].into() });
+    }
+
+    #[test]
+    fn a_hungry_person_with_no_meal_to_be_had_buys_the_makings_and_cooks_plain_fare_whoever_they_are() {
+        let (content, table) = laid();
+        let (content, actor, flour, [bannock, _]) = with_a_fire(&content, &table);
+        let grocer = actor.here.vendors[0].vendor;
+        assert_eq!(offered(&actor, &content), [Candidate { score: 600, acts: vec![Act::Buy { vendor: grocer, item: flour, qty: 2 }], action: make(bannock) }], "buy the flour and cook the bannock, craft or no");
+        // What they hold is not bought again, and what they cannot pay for is not tried.
+        let mut stocked = actor.clone();
+        stocked.me.larder.pantry = vec![kept(flour, 2, 1)];
+        assert_eq!(offered(&stocked, &content)[0].acts, [Act::Buy { vendor: grocer, item: flour, qty: 1 }]);
+        stocked.me.larder.pantry = vec![kept(flour, 2, 2)];
+        assert_eq!(offered(&stocked, &content)[0].acts, []);
+        let mut broke = actor.clone();
+        broke.me.col = 7;
+        assert_eq!(offered(&broke, &content), [], "eight col of flour to a person with seven");
+        // Having eaten, they do not; and where the fire is not theirs to use there is nothing to cook at.
+        let mut fed = actor.clone();
+        fed.me.conditions = vec![holding(table.fed, 500)];
+        assert_eq!(offered(&fed, &content), []);
+        let mut cold = actor.clone();
+        cold.here.life.stations.clear();
+        assert_eq!(offered(&cold, &content), []);
+        // After a failure they do not try the same thing again.
+        let mut failed = actor.clone();
+        failed.failures = vec![Failure::MissingItems];
+        assert_eq!(offered(&failed, &content), []);
+    }
+
+    #[test]
+    fn nobody_cooks_what_a_shop_would_sell_them_for_less_trouble() {
+        let (content, table) = laid();
+        let (content, mut actor, ..) = with_a_fire(&content, &table);
+        let mut shop = content.clone();
+        shop.vendors[table.tavern.index()].stock.push(a2_content::VendorStockDef { item: table.bread, price: 4 });
+        let tavern = at_the_table(&shop, &table);
+        actor.here.vendors.extend(tavern.here.vendors);
+        let candidates = offered(&actor, &shop);
+        assert!(candidates.iter().all(|candidate| candidate.action.is_none()), "{candidates:?}");
+        assert_eq!(candidates[0].acts, [buy(&table, table.bread, 1), eat(table.bread, 2)]);
+    }
+
+    #[test]
+    fn setting_out_a_meal_that_cannot_go_along_is_eaten_first_and_food_that_keeps_is_packed() {
+        let (content, table) = laid();
+        let (mut content, mut actor, flour, [_, rusks]) = with_a_fire(&content, &table);
+        setting_out(&mut content, &mut actor);
+        let grocer = actor.here.vendors[0].vendor;
+        actor.me.conditions = vec![holding(table.fed, 300)];
+        // Fed for five hours and short of food for the road: the rusks are cooked first.
+        assert_eq!(offered(&actor, &content), [Candidate { score: 5000, acts: vec![Act::Buy { vendor: grocer, item: flour, qty: 2 }], action: make(rusks) }]);
+        // With two servings that keep, there is nothing to cook; the meal held is eaten, and not the ration.
+        let rusk = ItemKindId(u16::try_from(content.items.len()).unwrap() - 1);
+        actor.me.larder.pantry = vec![kept(table.bread, 2, 2), kept(rusk, 2, 2)];
+        assert_eq!(offered(&actor, &content), [Candidate { score: 5000, acts: vec![eat(table.bread, 2)], action: None }]);
+        // More than eight hours of the last meal left, they set out on it.
+        actor.me.conditions = vec![holding(table.fed, 500)];
+        assert_eq!(offered(&actor, &content), []);
+        // And a plan that goes nowhere does not call for either.
+        let mut staying = actor.clone();
+        staying.mind.intention = None;
+        staying.me.conditions = vec![holding(table.fed, 300)];
+        assert_eq!(offered(&staying, &content), []);
+    }
+
+    #[test]
+    fn a_hungry_person_cooks_before_they_rest_and_not_when_a_meal_can_be_bought() {
+        let (content, table) = laid();
+        let (content, actor, flour, [bannock, _]) = with_a_fire(&content, &table);
+        let grocer = actor.here.vendors[0].vendor;
+        let first = |actor: &Observation| { let mut content = content.clone(); let subject = subjective(actor, &mut content); let mut acts = Vec::new(); let action = cook_first(&Deliberation::new(&subject, &content), &content, &mut acts); (action, acts) };
+        assert_eq!(first(&actor), (make(bannock), vec![Act::Buy { vendor: grocer, item: flour, qty: 2 }]), "the meal first and the bed after");
+        let mut fed = actor.clone();
+        fed.me.conditions = vec![holding(table.fed, 500)];
+        assert_eq!(first(&fed), (None, Vec::new()));
+        let mut failed = actor.clone();
+        failed.failures = vec![Failure::MissingItems];
+        assert_eq!(first(&failed), (None, Vec::new()), "not again at once");
+        // A failure that has nothing to do with a meal does not keep a person hungry.
+        let mut refused = actor.clone();
+        refused.failures = vec![Failure::PartyFull];
+        assert_eq!(first(&refused).0, make(bannock));
+        // A meal at the shop is bought, not cooked.
+        let mut shop = actor.clone();
+        let mut sells = content.clone();
+        sells.vendors[table.tavern.index()].stock.push(a2_content::VendorStockDef { item: table.bread, price: 4 });
+        shop.here.vendors.extend(at_the_table(&sells, &table).here.vendors);
+        let subject = subjective(&shop, &mut sells);
+        assert_eq!(cook_first(&Deliberation::new(&subject, &sells), &sells, &mut Vec::new()), None);
+    }
+
+    #[test]
+    fn a_plan_is_not_put_off_for_cooking_unless_the_person_is_hungry_and_what_keeps_is_eaten_meanwhile() {
+        let (content, table) = laid();
+        let (content, mut actor, flour, [bannock, _]) = with_a_fire(&content, &table);
+        let grocer = actor.here.vendors[0].vendor;
+        let step = BoundStep::Act(Act::Consume { kind: table.bread, grade: 2 });
+        actor.mind.intention = Some(IntentionStatus { goal: 0, method: MethodId(0), step: 0, steps: [step].into(), last_step_at: SimTime::ZERO, assumptions: [].into(), utility: 2000, started: SimTime::ZERO, protected_until: SimTime::ZERO, failures: 0, reasons: [].into() });
+        // The plan's step is for this instant: someone whose meal has only worn off lets the cooking wait.
+        assert_eq!(offered(&actor, &content), []);
+        // Someone who has gone hungry does not.
+        let mut hungry = actor.clone();
+        hungry.me.conditions = vec![holding(table.hungry, 100)];
+        assert_eq!(offered(&hungry, &content), [Candidate { score: 600, acts: vec![Act::Buy { vendor: grocer, item: flour, qty: 2 }], action: make(bannock) }]);
+        // With food that keeps in the pantry and the cooking put off, that is eaten rather than nothing.
+        let rusk = ItemKindId(u16::try_from(content.items.len()).unwrap() - 1);
+        actor.me.larder.pantry = vec![kept(rusk, 2, 1)];
+        assert_eq!(offered(&actor, &content), [Candidate { score: 600, acts: vec![eat(rusk, 2)], action: None }]);
     }
 
     #[test]
@@ -532,10 +753,10 @@ mod tests {
         let worth = |actor: &Observation, grade: u8, qty: u16| { let mut content = content.clone(); served_value(&subjective(actor, &mut content), &content, table.chowder, grade, qty) };
         let mut actor = view();
         assert_eq!((worth(&actor, 2, 1), worth(&actor, 4, 1)), (20, 34), "the shop's price, by how good it is");
-        assert_eq!(worth(&actor, 2, 5), 60, "three are eaten and put by; the rest are nothing to them");
-        // Someone who keeps as good by them wants none; plain bread in the pack does not stand in for a good stew.
+        assert_eq!(worth(&actor, 2, 5), 20, "one is eaten at the table; the rest are nothing to them, since a meal is not taken away");
+        // Bread in the pack does not stand in for a good stew eaten at the table.
         actor.me.larder.pantry = vec![kept(table.bread, 2, 3)];
-        assert_eq!((worth(&actor, 2, 1), worth(&actor, 3, 1)), (0, 26));
+        assert_eq!((worth(&actor, 2, 1), worth(&actor, 3, 1)), (20, 26));
         // An exchange that asks less than the shop does is one the eater gains by.
         let offer = |price: u32| Proposal::Exchange { give: Bundle { goods: vec![Good::Graded { kind: table.chowder, grade: 3, qty: 1 }] }, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: LocationId(0), window: Window { start: SimTime::ZERO, end: SimTime(60) } };
         let gain = |price: u32| { let mut content = content.clone(); crate::agent::proposal_value(&subjective(&actor, &mut content), &content, &offer(price)) };

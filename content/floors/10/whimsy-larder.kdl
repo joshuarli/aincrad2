@@ -46,7 +46,7 @@ find "Kudzu Flower" {
     location "Bamboo Hills"
     hours 6 18
     rule "ends-hangover"
-    look-alike "Wisteria Bloom" cooked-as="Wisteria Bloom Fritters" difficulty=570 chance=350 harm="hungover" trained="Kudzu Flower is short-stemmed and smells of grape; Wisteria Bloom hangs in a long drooping chain and smells of nothing."
+    look-alike "Wisteria Bloom" cooked-as="Wisteria Bloom Fritters" difficulty=570 chance=350 harm="violent-sickness" trained="Kudzu Flower is short-stemmed and smells of grape; Wisteria Bloom hangs in a long drooping chain and smells of nothing."
 }
 
 item "Ginger Bud" {
@@ -139,7 +139,7 @@ find "Hill Tea Leaf" {
     location "Stone Terraces"
     hours 0 23
     rule "steadies-nerve" condition="steadied"
-    look-alike "Hedge Leaf" cooked-as="Hedge Leaf Fritters" difficulty=580 chance=350 harm="worn-down" trained="Hill Tea Leaf is serrated and smells of hay when torn; Hedge Leaf is smooth-edged and has no smell."
+    look-alike "Hedge Leaf" cooked-as="Hedge Leaf Fritters" difficulty=580 chance=350 harm="violent-sickness" trained="Hill Tea Leaf is serrated and smells of hay when torn; Hedge Leaf is smooth-edged and has no smell."
 }
 
 item "Numbing Pepper" {
@@ -188,6 +188,7 @@ item "Fan Nut" {
 ingredient "Fan Nut" {
     group "grain"
     from how="forage" id="Red Gate Pass"
+    raw-risk "violent-sickness" chance=400
 }
 
 find "Fan Nut" {

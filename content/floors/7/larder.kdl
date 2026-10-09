@@ -25,7 +25,7 @@ world {
     ingredient "Tide Crab Flesh" {
         group "fish"
         from how="drop" id="Tide Crab"
-        raw-risk "food-poisoned"
+        raw-risk "violent-sickness" chance=400
     }
 
     item "Surf Turtle Meat" {
@@ -38,7 +38,7 @@ world {
     ingredient "Surf Turtle Meat" {
         group "red-meat"
         from how="drop" id="Surf Turtle"
-        raw-risk "food-poisoned"
+        raw-risk "violent-sickness" chance=400
     }
 
     item "River Cucumber" {
@@ -307,6 +307,7 @@ world {
         ingredient "Black Cove Drum" 1
         ingredient "Shore Coconut" 2
         ingredient "Shore Ginger" 1
+        step "dress"
         servings 6
         in-book "Fish at the River Mouth"
     }
@@ -334,6 +335,7 @@ world {
         ingredient "Deep Cove Grouper" 1
         ingredient "Salt" 3
         ingredient "Coast Lime" 2
+        step "dress"
         servings 6
         in-book "Fish at the River Mouth"
     }
@@ -362,6 +364,7 @@ world {
         ingredient "Shore Coconut" 3
         ingredient "River Papaya" 3
         ingredient "Rice" 5
+        step "dress"
         servings 12
         in-book "Fish at the River Mouth"
     }

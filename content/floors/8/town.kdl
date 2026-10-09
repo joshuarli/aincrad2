@@ -24,7 +24,7 @@ town "Frieven" {
     house-drink "Frieven Breadfruit Ale"
     bathhouse-fee 752
     brewhouse #true
-    kitchen-fee 161
+    kitchen-fee 4
     market-day 6
 }
 
@@ -33,7 +33,7 @@ town "Sluve" {
     describe "A covered bridge leads to the walnut bowls, and the household keeps the smoked meal dry on a high shelf behind the serving window."
     house-dish "Sluve Walnut Milk Bowl"
     house-drink "Sluve Smoked Nut Milk"
-    kitchen-fee 107
+    kitchen-fee 5
     market-day 2
     grocer-lacks "Coffee Beans"
 }
@@ -83,13 +83,6 @@ errand "meal-above-the-smoke" {
 vendor "frieven-tavern" {
     location "Frieven"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -100,7 +93,6 @@ vendor "frieven-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Frieven Breadfruit Pot" price=1074
     stock "Frieven Breadfruit Ale" price=429
 }
 
@@ -135,13 +127,6 @@ vendor "frieven-grocer" {
 vendor "sluve-tavern" {
     location "Sluve"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -152,7 +137,6 @@ vendor "sluve-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Sluve Walnut Milk Bowl" price=966
     stock "Sluve Smoked Nut Milk" price=215
 }
 

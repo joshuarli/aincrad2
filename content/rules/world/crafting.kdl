@@ -28,6 +28,12 @@ crafting "rules" {
     // Among the small things of a day: taking a ready batch, and cooking when nothing is cooked.
     collect-urgency 400
     cook-urgency 300
+    // A kitchen caps the grade of the meal it turns out, however good the cook: an open
+    // fire makes plain fare, a town's public kitchen a good meal, and a home's kitchen a
+    // finer one.
+    campfire-cap 2
+    public-kitchen-cap 3
+    home-kitchen-cap 4
     // The stations that are nobody's own, and what an hour at one costs. A town says what its own kitchen costs.
     station "forge" at="town" fee=10
     station "bench" at="town" fee=10

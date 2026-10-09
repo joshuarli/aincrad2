@@ -66,6 +66,9 @@ tuning {
     // a later one this many days since the way up to it opened.
     stall-days-first 120
     stall-days 75
+    // One lets the fall of the highest floor's boss end the run. Zero keeps the world going to
+    // its day cap, which is how a settled economy is observed.
+    final-boss-ends-run 1
     // Stepping through the gate between two floors' towns, once it has opened.
     gate-fee 5
     // Career review count; assumed confidence and emergency HP/fatigue thresholds in permille.

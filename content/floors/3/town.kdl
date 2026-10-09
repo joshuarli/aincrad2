@@ -22,7 +22,7 @@ town "Zumfut" {
     house-drink "Zumfut Nut Ale"
     bathhouse-fee 56
     brewhouse #true
-    kitchen-fee 13
+    kitchen-fee 3
     market-day 2
 }
 
@@ -31,7 +31,7 @@ town "Dessel" {
     describe "A single window lights the milk cakes stacked on the counter, with a clear red rowan cup set beside each order."
     house-dish "Dessel Rowan Milk Cakes"
     house-drink "Dessel Rowan Cup"
-    kitchen-fee 10
+    kitchen-fee 4
     market-day 5
     grocer-lacks "Coffee Beans"
 }
@@ -81,13 +81,6 @@ errand "three-changes-of-water" {
 vendor "zumfut-tavern" {
     location "Zumfut"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -98,7 +91,6 @@ vendor "zumfut-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Zumfut Chestnut Supper" price=92
     stock "Zumfut Nut Ale" price=36
 }
 
@@ -133,13 +125,6 @@ vendor "zumfut-grocer" {
 vendor "dessel-tavern" {
     location "Dessel"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -150,7 +135,6 @@ vendor "dessel-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Dessel Rowan Milk Cakes" price=77
     stock "Dessel Rowan Cup" price=18
 }
 

@@ -245,3 +245,20 @@ fact "luck" {
     lie-allowed #true
     track #true
 }
+
+// Whether eating a thing as it is brings harm: that a plant is the poisonous twin of a harmless
+// one. A person made ill by it knows it from then on, knows it at a glance in the field, and
+// can say so; nobody may say otherwise.
+fact "ingredient-harm" {
+    args "item"
+    value "bool"
+    truth "ingredient-harm"
+    secrecy 0
+    news 500
+    floor 100
+    cap 24
+    decay-per-day 0
+    price 20
+    lie-allowed #false
+    track #true
+}

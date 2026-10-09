@@ -113,7 +113,7 @@ find "Dune Chili" {
     location "Red-Dune Estuary"
     hours 0 23
     rule "warms" amount=300 condition="warmed-through"
-    look-alike "Dune Bittersweet" cooked-as="Dune Bittersweet Fritters" difficulty=560 chance=350 harm="hungover" trained="A Dune Chili is thin-skinned and shiny; Dune Bittersweet berries are the same red, with a dull skin and a green cap."
+    look-alike "Dune Bittersweet" cooked-as="Dune Bittersweet Fritters" difficulty=560 chance=350 harm="violent-sickness" trained="A Dune Chili is thin-skinned and shiny; Dune Bittersweet berries are the same red, with a dull skin and a green cap."
 }
 
 item "Bitter Cassava" {
@@ -126,6 +126,8 @@ item "Bitter Cassava" {
 ingredient "Bitter Cassava" {
     group "grain"
     from how="forage" id="Red-Dune Estuary"
+    raw-risk "poisoning" chance=500
+    prepare "soak"
 }
 
 find "Bitter Cassava" {
@@ -293,6 +295,7 @@ recipe "cassava-bake" {
     minutes 60
     ingredient "Bitter Cassava" 1
     ingredient "Salt" 1
+    step "soak"
     servings 2
 }
 

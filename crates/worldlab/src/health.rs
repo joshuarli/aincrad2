@@ -104,6 +104,7 @@ fn observe(saved:&SavedRun)->Result<Value> {
     let subsystem_delivery=subsystem_health::report(world,events)?;
     let anomaly_report=anomalies::report(world,events)?;
     let days=balance_markers::load_days(saved)?;
+    let meals=meal_share::report(world,events,evidence.as_ref().map(tuning::Evidence::from_minute),&days)?;
     let balance=balance_markers::observe(&balance_markers::Context {saved,events,
         trace_from_minute:evidence.as_ref().map(tuning::Evidence::from_minute),
         passive_gate_records:evidence.as_ref().is_some_and(tuning::Evidence::passive_gate_records),
@@ -129,7 +130,7 @@ fn observe(saved:&SavedRun)->Result<Value> {
             "classification":if canonical_configuration {"canonical configuration; overlay and starting-condition provenance unavailable"} else {"noncanonical"}},
         "terminal_reason":saved.meta.end_reason,"observed_horizon_minute":world.time.0,"invariant_error":world.validate_invariants().err(),
         "floors":floors,"horizon_burden":burden(world),"horizon_ranks":ranks(world),"progression":progression(world),"fishing":fishing(&measured,world.time.0),"anomalies":anomalies,
-        "passive_trace_available":evidence.is_some(),"learning_history":learning_history,"progression_history":progression_history,"subsystem_delivery":subsystem_delivery,"anomaly_report":anomaly_report,"balance":balance,"narrative":narrative(world,&saved.content)}))
+        "passive_trace_available":evidence.is_some(),"learning_history":learning_history,"progression_history":progression_history,"subsystem_delivery":subsystem_delivery,"meals":meals,"anomaly_report":anomaly_report,"balance":balance,"narrative":narrative(world,&saved.content)}))
 }
 
 /// How readable the world's record is: how often an event says why it happened, and whether

@@ -133,12 +133,13 @@ pub fn ingredients_from(content:&a2_content::Content,held:&[Graded],carried:&dyn
             if carried(kind)<pledged(&stacks,kind).checked_add(qty).ok_or(Failure::InvalidParams)? {return Err(Failure::MissingItems);}
             stacks.push((kind,qty));continue;
         }
-        let fits=|kind:ItemKindId|match need {IngredientNeed::Item(asked)=>kind==asked,IngredientNeed::AnyOf(group)=>content.food_group(kind)==Some(group)};
+        // An ingredient that has to be prepared is not taken for a line of any recipe that does not prepare it.
+        let fits=|kind:ItemKindId|match need {IngredientNeed::Item(asked)=>kind==asked,IngredientNeed::AnyOf(group)=>content.food_group(kind)==Some(group)&&content.sound_in(recipe.id,kind)};
         // What is carried of the kinds this line takes, lowest kind first.
         let grouped:Vec<ItemKindId>;
         let loose:&[ItemKindId]=match &need {
             IngredientNeed::Item(kind)=>std::slice::from_ref(kind),
-            IngredientNeed::AnyOf(group)=>{grouped=content.ingredients.iter().filter(|def|def.group==*group).map(|def|def.item).collect();&grouped},
+            IngredientNeed::AnyOf(group)=>{grouped=content.ingredients.iter().filter(|def|def.group==*group&&content.sound_in(recipe.id,def.item)).map(|def|def.item).collect();&grouped},
         };
         let mut left=qty;
         while left>0 {
@@ -171,7 +172,7 @@ mod ingredient_tests {
         for raw in 0..4 {
             let id=ItemKindId(raw);
             content.items.push(ItemKindDef {id,name:format!("ingredient-{raw}"),kind:if raw==2 {ItemKind::Key}else{ItemKind::Ingredient},rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None, armor_slot:None});
-            if raw!=2 {content.ingredients.push(IngredientDef {item:id,group:FoodGroup::Greens,from:Origin::Shop(None),raw_risk:None});}
+            if raw!=2 {content.ingredients.push(IngredientDef {item:id,group:FoodGroup::Greens,from:Origin::Shop(None)});}
         }
         content
     }

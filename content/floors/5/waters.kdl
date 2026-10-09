@@ -51,6 +51,8 @@ item "Well Barbel" {
 }
 
 fish "Well Barbel" {
+    raw-risk "food-poisoned"
+    prepare "dress"
 }
 
 item "Stone Perch" {
@@ -91,6 +93,7 @@ item "Bone White Eel" {
 }
 
 fish "Bone White Eel" {
+    raw-risk "violent-sickness" chance=400
 }
 
 item "Oldhead Pike" {
@@ -137,6 +140,7 @@ fish "The Widow" {
     named #true
     strength 771
     lore "The ossuary water is said to rise by a finger's width when she uncoils beneath the lowest stair."
+    raw-risk "violent-sickness" chance=400
 }
 
 water "Forum Cistern Mouth" {

@@ -101,6 +101,7 @@ item "Long Root Eel" {
 }
 
 fish "Long Root Eel" {
+    raw-risk "violent-sickness" chance=400
 }
 
 item "Bronze Back Bream" {

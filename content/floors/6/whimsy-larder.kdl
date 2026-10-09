@@ -59,7 +59,7 @@ find "Quarry Fennel" {
     location "Sun Quarry"
     hours 0 23
     rule "settles-stomach"
-    look-alike "Spike Hemlock" cooked-as="Spike Hemlock Fritters" difficulty=620 chance=350 harm="food-poisoned" trained="Quarry Fennel smells of aniseed when rubbed; Spike Hemlock smells of mice and has purple blotches low on the stem."
+    look-alike "Spike Hemlock" cooked-as="Spike Hemlock Fritters" difficulty=620 chance=350 harm="poisoning" trained="Quarry Fennel smells of aniseed when rubbed; Spike Hemlock smells of mice and has purple blotches low on the stem."
 }
 
 item "Ledge Garlic" {
@@ -74,10 +74,23 @@ ingredient "Ledge Garlic" {
     from how="forage" id="Red Canyon"
 }
 
+item "Ledge Bell" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 14
+    sell-price 2
+}
+
+ingredient "Ledge Bell" {
+    group "greens"
+    from how="forage" id="Red Canyon"
+}
+
 find "Ledge Garlic" {
     location "Red Canyon"
     hours 0 23
     rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Ledge Bell" cooked-as="Ledge Bell Pot" difficulty=430 chance=350 harm="violent-sickness" trained="Ledge Garlic gives up its smell when a leaf is torn; the ledge bell has two broad leaves from the root and no smell at all."
 }
 
 item "Quarry Sorrel" {
@@ -699,5 +712,28 @@ recipe "wasp-comb-fritters" {
     minutes 45
     ingredient "Wasp Comb" 1
     ingredient "Flour" 1
+    servings 2
+}
+
+item "Ledge Bell Pot" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Ledge Bell Pot" {
+    savour "greens"
+}
+
+recipe "ledge-bell-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ledge Bell Pot" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Ledge Bell" 1
+    ingredient "Salt" 1
     servings 2
 }

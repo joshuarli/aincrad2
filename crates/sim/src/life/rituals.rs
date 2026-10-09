@@ -80,6 +80,7 @@ impl World {
             Gift::Food {kind,grade}=>{
                 if !self.content.items.get(kind.index()).is_some_and(|def|matches!(def.kind,ItemKind::Food|ItemKind::Ingredient|ItemKind::Drink))||!(1..=5).contains(&grade) {return Err(Failure::InvalidParams);}
                 if !self.players[id.index()].larder.pantry.iter().any(|held|(held.kind,held.grade)==(kind,grade)&&held.qty>0) {return Err(Failure::MissingItems);}
+                self.refuse_harmful_food(id,kind)?;
                 let pantry=&receiver.larder.pantry;
                 if !super::apothecary::fits(&self.content,receiver,&Good::Graded {kind,grade,qty:1})
                     ||match pantry.binary_search_by_key(&(kind,grade),|held|(held.kind,held.grade)) {Ok(at)=>pantry[at].qty==u16::MAX,Err(_)=>pantry.len()>=super::larder::MAX_PANTRY} {return Err(Failure::NoRoom);}

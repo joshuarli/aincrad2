@@ -26,6 +26,7 @@ mod bands;
 mod guilds;
 mod expeditions;
 mod life;
+mod origins;
 mod source;
 mod tables;
 
@@ -227,6 +228,11 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
                 let candidates:Vec<_>=target_children.iter().enumerate().filter(|(_,field)|field.name()==key && (!repeated || field.arg(0)==change.arg(0)) && (key!="group" || field.prop("count")==change.prop("count")) && (key!="step" || change.prop("selector").is_none() || field.prop("selector")==change.prop("selector")) && (key!="modifier" || (field.prop("stat")==change.prop("stat") && field.prop("kind")==change.prop("kind")))).map(|(index,_)|index).collect();
                 if candidates.len()>1 {return Err(source.error(format!("ambiguous patch field {key}")));}
                 let matching=candidates.first().copied();
+                // `remove=#true` on a line of a repeated field takes the line it names out.
+                if change.prop("remove").and_then(|value|value.as_bool())==Some(true) {
+                    let index=matching.filter(|_|repeated).ok_or_else(||source.error(format!("cannot remove {key}: no such line, or the field is not repeated")))?;
+                    target_children.remove(index);continue;
+                }
                 if let Some(index)=matching {target_children[index]=change.clone();} else {
                     // Curve points and scale rungs are keyed by input and must remain ordered when an overlay adds an interior one.
                     let insertion=if matches!(key,"point"|"rung") {integer(change,0).and_then(|input|target_children.iter().position(|field|field.name()==key && integer(field,0).is_some_and(|existing|existing>input)))}else{None};
@@ -354,7 +360,7 @@ mod tests {
             assert_eq!(found.len(),1,"one file named {name}");
             found.into_iter().next().unwrap()
         }
-        fn replace(&self,file:&str,from:&str,to:&str) {let path=self.file(file);let text=std::fs::read_to_string(&path).unwrap();assert!(text.contains(from));std::fs::write(path,text.replace(from,to)).unwrap();}
+        pub(crate) fn replace(&self,file:&str,from:&str,to:&str) {let path=self.file(file);let text=std::fs::read_to_string(&path).unwrap();assert!(text.contains(from));std::fs::write(path,text.replace(from,to)).unwrap();}
     }
     impl Drop for Fixture {fn drop(&mut self){std::fs::remove_dir_all(&self.root).unwrap();}}
 

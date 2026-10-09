@@ -81,6 +81,7 @@ item "Moss Eel" {
 }
 
 fish "Moss Eel" {
+    raw-risk "violent-sickness" chance=400
 }
 
 item "Beech Bream" {
@@ -101,6 +102,8 @@ item "Long Barbel" {
 }
 
 fish "Long Barbel" {
+    raw-risk "food-poisoned"
+    prepare "dress"
 }
 
 item "Black Pool Char" {
@@ -124,6 +127,8 @@ fish "Rootfather" {
     named #true
     strength 678
     lore "The oldest camp cook claims the branch grows another leaf whenever Rootfather throws a hook."
+    raw-risk "food-poisoned"
+    prepare "dress"
 }
 
 item "Needle Rain" {

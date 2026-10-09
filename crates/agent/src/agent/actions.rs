@@ -1310,6 +1310,12 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         return finish_decision(view, content, acts, action, capture, false);
     }
     if group_follower(view) && !acts.contains(&Act::LeaveParty) {
+        // A follower cannot cook on the company's time, so one whose meal is long gone, in a place with a fire, leaves it to eat.
+        if content.locations[view.me.location.index()].safe && !health_emergency(view, content) {
+            let mut leaving = acts.clone();
+            leaving.push(Act::LeaveParty);
+            if let Some(action) = super::life::cook_first(view, content, &mut leaving) { return finish_decision(view, content, leaving, action, capture, false); }
+        }
         // Someone who follows still sees to themself in passing, and does what their own plan
         // has them do where they stand before it next takes them anywhere: a purchase or an
         // offer waits on nobody. Where they go is the leader's to say.
@@ -1321,6 +1327,8 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         return finish_decision(view, content, acts, Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, capture, false);
     }
     if emergency(view, content) || needs_rest {
+        // Whoever is hungry and can cook does it first: the rest comes after a meal.
+        if !health_emergency(view, content) && let Some(action) = super::life::cook_first(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
         let action = if content.locations[view.me.location.index()].safe
             && view.here.inn.as_ref().is_some_and(|quote| fund_inn(view, content, &mut acts, quote.fee)) {
             if view.me.party.is_some() && view.failures.contains(&Failure::InsufficientCol) && !acts.contains(&Act::LeaveParty) {

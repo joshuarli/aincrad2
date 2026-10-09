@@ -97,6 +97,21 @@ look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
 | Giggle Cap | a mushroom that lifts the mood of a table; the Gloom Cap looks just like it |
 | Moon Milk | drawn only at night; anything cooked with it comes out a grade gentler |
 
+- **Named foods and the three tiers.** Found raw, a named food feeds as food that keeps (a short
+  fed, a modest grade), whatever it fills or needs no kitchen for; cooked, a hearty dish still
+  stretches the meal eaten at its table, and the effects (light, sleep, nerve, a hangover) travel
+  as the fed condition does. A cooked dish is eaten where it was cooked. See the carry rule in
+  [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md).
+- **A look-alike is a belief that fails.** A double is a real ingredient with its own name, harmless to the eye of
+  one who has not met it. The person who takes it for its twin holds it as harmless (an `ingredient-harm` belief of
+  0, held loosely) and acts on that; eaten, raw or in its dish, it sickens or poisons them, and they hold it as
+  harmful from then on, spot it at once in the field, leave it out of what they eat, cook or hand on, and may say so,
+  so that others hold it too. Nothing else about a double changes: it harms with the condition its `harm=` names
+  (a mild sickness, a day's violent one, two days' poison), and heat does not take it out. Raw things that are not
+  doubles carry a `raw-risk` instead, cooking removes it, and a few want a step as well (soak, boil, dress) which a
+  skilled cook seldom fails. The judgement of every ingredient is in `docs/ingredient-judgement.tsv`. No one may
+  poison another: a person who knows a thing harms cannot give, sell, trade or cook it, and one who does not
+  know can and does, by accident.
 - **Creatures have tastes.** A boar will leave a fight for a Big Apple. A treat thrown is
   a field tool; a treat left out is how an animal comes to trust someone.
 - **The country changes.** Mushrooms after rain, fireflies on warm clear nights, blooms
@@ -229,7 +244,7 @@ consequences. Echoes carry no first-discovery judgment.
 ## W1–W3 implementation
 
 The countryside now has twelve finds and ten true fares on each built floor,
-twelve honest doubles, and tastes for all twenty-five eligible creatures.
+twelve honest doubles (and four more, on the second, third, fourth and sixth floors, from the poison judgement), and tastes for all twenty-five eligible creatures.
 Each find and fare has one typed authored rule. Actual saved weather history,
 location and inclusive overnight hours constrain acquisition; identifying a
 double reads foraging skill and subjective notice. A double remains its own

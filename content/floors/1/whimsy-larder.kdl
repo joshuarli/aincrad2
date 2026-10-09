@@ -133,7 +133,7 @@ find "Dry Cap" {
     location "Horunka Forest"
     hours 0 23
     rule "settles-stomach"
-    look-alike "Wet Cap" cooked-as="Wet Cap Fritters" difficulty=380 chance=350 harm="nothing" trained="A Dry Cap sheds drops from its ridges; the double keeps a slick surface."
+    look-alike "Wet Cap" cooked-as="Wet Cap Fritters" difficulty=380 chance=350 harm="violent-sickness" trained="A Dry Cap sheds drops from its ridges; the double keeps a slick surface."
 }
 
 item "Clear Cress" {

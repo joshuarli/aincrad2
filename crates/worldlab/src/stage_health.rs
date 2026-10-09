@@ -1,7 +1,7 @@
 //! Bounded observations of first-floor balance over saved evidence.
 use std::collections::{BTreeMap,BTreeSet};
 use a2_base::{SimTime,ids::*};
-use a2_sim::{World,state::Life,tuning_trace::TuningEvent};
+use a2_sim::{World,state::{Life,Source},tuning_trace::{HarmCause,TuningEvent}};
 use serde_json::{Value,json};
 use crate::{Result,storage};
 
@@ -135,6 +135,46 @@ fn seven_careers(world:&World)->Value {
         counts.insert(name,living.iter().filter(|player|player.mind.career==Some(career.id)).count());
     }
     let mut value=share(*counts.values().min().expect("seven career counts"),living.len());value["roster"]=json!(roster);value["counts"]=json!(counts);value["definition"]=json!("the smallest share among the seven core careers; all additional authored careers are reported separately");value
+}
+/// Who was made ill by a poisonous thing eaten or cooked by mistake, in the week before the day, and what they
+/// knew: a double taken for its harmless twin, or a step of preparation gone wrong in a cook's hands. A raw thing
+/// known to carry a risk and eaten anyway is counted apart, as a choice. The reading is of people (of the living),
+/// and rare is the point; the details say whether it fell on the unknowing, and whether it fell off as the word spread.
+fn poison(world:&World,events:Option<&[TuningEvent]>,trace_from:Option<u32>)->Value {
+    let from=world.time.0.saturating_sub(7*DAY);
+    let Some(events)=events.filter(|_|super::meal_share::covers(trace_from,from)) else {return unread("poison capture does not cover the preceding week");};
+    let living=world.players.iter().filter(|player|player.is_alive()).count();
+    let (mut recent,mut by_mistake)=(BTreeSet::new(),BTreeSet::new());
+    let (mut doubles,mut slips,mut raw,mut unknowing,mut knowing)=(0usize,0usize,0usize,0usize,0usize);
+    let mut again=BTreeSet::new();let mut seen=BTreeSet::new();
+    let mut weekly=BTreeMap::<u32,usize>::new();
+    for event in events {
+        let TuningEvent::Harmed {time,player,item,cause,knew}=event else {continue;};
+        // The whole capture, whatever the day: how it fell off, and who was harmed again by what had harmed them.
+        if *cause!=HarmCause::Raw {*weekly.entry(time.0.saturating_sub(trace_from.unwrap_or(0))/(7*DAY)).or_default()+=1;}
+        if *cause==HarmCause::Double && !seen.insert((*player,*item)) {again.insert(*player);}
+        if time.0>world.time.0 || time.0<=from {continue;}
+        recent.insert(*player);
+        match cause {
+            HarmCause::Double=>{doubles+=1;by_mistake.insert(*player);if *knew {knowing+=1;} else {unknowing+=1;}},
+            HarmCause::Slip=>{slips+=1;by_mistake.insert(*player);},
+            HarmCause::Raw=>raw+=1,
+        }
+    }
+    let warning=world.content.runtime.fact(a2_content::runtime::FactName::IngredientHarm);
+    let (mut learned,mut told)=(0usize,0usize);
+    if let Some(kind)=warning {for player in world.players.iter().filter(|player|player.is_alive()) {
+        let holds=player.beliefs.iter().filter(|belief|belief.key.kind==kind&&belief.value==1&&belief.confidence.get()>=world.content.tuning.assumption_confidence).map(|belief|&belief.source).collect::<Vec<_>>();
+        if holds.is_empty() {continue;}
+        if holds.iter().any(|source|matches!(source,Source::Observed)) {learned+=1;} else {told+=1;}
+    }}
+    let tally=|f:fn(&a2_sim::life::countryside::CountrysideTally)->u32|world.players.iter().map(|player|u64::from(f(&player.larder.countryside.tally))).sum::<u64>();
+    let mut value=share(by_mistake.len(),living);
+    value["definition"]=json!("living people made ill in the week by a double taken for its harmless twin or by a step of preparation gone wrong; a raw thing known to carry a risk and eaten anyway is counted apart");
+    value["week"]=json!({"doubles_eaten_by_mistake":doubles,"preparation_slips":slips,"raw_risks_taken":raw,"harmed_unknowing":unknowing,"harmed_knowing":knowing,"people_harmed_any_way":recent.len()});
+    value["who"]=json!({"people_who_know_a_double_harms_having_been_harmed":learned,"people_who_know_having_only_been_told":told,"people_harmed_twice_by_the_same_double_in_the_capture":again.len()});
+    value["run"]=json!({"doubles_taken_for_their_twins":tally(|t|t.mistakes),"doubles_spotted":tally(|t|t.doubles_spotted),"doubles_that_made_their_eater_ill":tally(|t|t.harmed),"steps_gone_wrong":tally(|t|t.slipped),"harms_by_week_of_the_whole_capture":weekly});
+    value
 }
 fn costs(world:&World)->Value {
     let living=world.players.iter().filter(|player|player.is_alive()).collect::<Vec<_>>();
@@ -371,6 +411,7 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
         add("What it costs","Dead, of the initial 1,000",costs.as_ref().map(|costs|costs["deaths_initial"].clone()).unwrap_or_else(||absent.clone()));
         add("What it costs","Living with a permanent injury",costs.as_ref().map(|costs|costs["permanent_injury_living"].clone()).unwrap_or_else(||absent.clone()));
         add("What it costs","Deaths in a place two or more levels above the one who died",world.map(death_danger).unwrap_or_else(||absent.clone()));
+        add("What it costs","Poisonous raw ingredients eaten by mistake, and who",world.map(|world|poison(world,context.events,context.trace_from_minute)).unwrap_or_else(||absent.clone()));
         let recent=world.map(|world|{
             let first=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0<=7*DAY)).count();
             let recent=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0>world.time.0.saturating_sub(7*DAY)&&at<=world.time)).count();share(recent,first)

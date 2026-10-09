@@ -26,7 +26,7 @@ fn a_sheet_says_what_someone_did_for_a_living_and_what_living_cost_them() {
     person.mind.career=Some(angler.id);person.mind.career_since=SimTime(2*1440);
     person.larder.angling=a2_sim::life::Angling {hours:30,caught:12,traded:0,to_cooks:0,sold:5,earned:80,records:vec![a2_sim::life::Record {fish,grade:5}]};
     person.making.stocks[Stock::Metal.index()]=18;person.making.recipes=vec![content.recipes[0].id];
-    person.larder.tally=a2_sim::life::Tally {meals:21,fed_days:9,days:10,cups:2,drinks:1,drunk_days:0,spent_food:140,spent_drink:6};
+    person.larder.tally=a2_sim::life::Tally {meals:21,fed_days:9,days:10,cups:2,drinks:1,drunk_days:0,wasted:0,departures:0,departed_fed:0,departed_packed:0,spent_food:140,spent_drink:6};
     person.home.nights=[1,4,0,5];person.home.rent_paid=300;person.home.inn_paid=40;
     person.body.xp=50;
     // What one person earned and spent is part of all that the world did.

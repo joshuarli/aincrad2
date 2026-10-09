@@ -3,7 +3,7 @@
 //! a food of, and how good a thing a given hand can make.
 
 use a2_base::fixed::mul_div;
-use a2_base::ids::{ItemKindId, LocationId};
+use a2_base::ids::{ItemKindId, LocationId, RecipeId};
 use crate::{Content, FoodGroup, ItemKind, ItemRarity, Made, RecipeDef, Station, StationPlace};
 
 /// Where what a recipe makes is kept once it is made.
@@ -26,6 +26,23 @@ impl Content {
     pub fn food_group(&self, item: ItemKindId) -> Option<FoodGroup> {
         self.ingredients.iter().find(|def| def.item == item).map(|def| def.group).or_else(|| self.fish.iter().any(|def| def.item == item).then_some(FoodGroup::Fish))
     }
+    /// What eating the item raw may bring on, if it may bring anything.
+    pub fn hazard(&self, item: ItemKindId) -> Option<&crate::HazardDef> { self.hazards.iter().find(|def| def.item == item) }
+    /// The chance, in permille, that a serving of the item eaten raw brings on its hazard.
+    pub fn hazard_chance(&self, hazard: &crate::HazardDef) -> u16 { hazard.chance.unwrap_or_else(|| self.fare.as_ref().map_or(0, |fare| fare.raw_risk)) }
+    /// Whether a recipe performs a preparation step.
+    pub fn performs(&self, recipe: RecipeId, step: crate::Preparation) -> bool { self.recipe_steps.iter().any(|row| row.recipe == recipe && row.step == step) }
+    /// Whether an ingredient may be put into a recipe at all: one that needs a preparation step
+    /// is cooked only in a recipe that performs it, and is left out of any other.
+    pub fn sound_in(&self, recipe: RecipeId, item: ItemKindId) -> bool {
+        let Some(step) = self.hazard(item).and_then(|hazard| hazard.prepare) else { return true };
+        !self.made_to_swallow(recipe) || self.performs(recipe, step)
+    }
+    /// Whether a recipe makes something to be eaten or drunk, which is what a hazard in an
+    /// ingredient matters to: a net woven of shoots or a salve is not swallowed.
+    pub fn made_to_swallow(&self, recipe: RecipeId) -> bool {
+        self.recipes.get(recipe.index()).is_some_and(|def| matches!(def.makes, Made::Item(kind) if self.items.get(kind.index()).is_some_and(|item| matches!(item.kind, ItemKind::Food | ItemKind::Drink))))
+    }
     /// What an hour at a station nobody owns costs at a place, if the place has one.
     /// A kitchen serves for a campfire wherever there is a kitchen.
     pub fn public_station(&self, location: LocationId, station: Station) -> Option<u32> {
@@ -36,6 +53,43 @@ impl Content {
             StationPlace::Wild => town.is_none(),
         }).map(|rule| rule.fee.map_or_else(|| town.map_or(0, |town| u32::from(town.kitchen_fee)), u32::from));
         offered(station).or_else(|| if station == Station::Campfire { offered(Station::Kitchen) } else { None })
+    }
+    /// The dish an item is, if it is one.
+    pub fn dish(&self, item: ItemKindId) -> Option<&crate::DishDef> {
+        // The runtime table answers in one step; a pack edited since it was resolved is read the long way.
+        if let Some(found) = self.runtime.dish_position(item) && self.runtime.dish_table_len() == Some(self.items.len()) && found.is_none_or(|at| self.dishes.get(at).is_some_and(|dish| dish.item == item)) {
+            return found.map(|at| &self.dishes[at]);
+        }
+        self.dishes.iter().find(|dish| dish.item == item)
+    }
+    /// Whether an item is a dish cooked to be eaten at the sitting it was made for: a food
+    /// that neither keeps nor is the genuine dish of someone's home, which is only found.
+    pub fn cooked_dish(&self, item: ItemKindId) -> bool {
+        self.items.get(item.index()).is_some_and(|def| def.kind == ItemKind::Food) && self.dish(item).is_some_and(|dish| !dish.keeps && !dish.genuine)
+    }
+    /// Whether an item is a dish that keeps, so that it travels.
+    pub fn nonperishable(&self, item: ItemKindId) -> bool {
+        self.items.get(item.index()).is_some_and(|def| def.kind == ItemKind::Food) && self.dish(item).is_some_and(|dish| dish.keeps)
+    }
+    /// Whether a recipe is plain fare, which anyone who has what it asks for and a fire to
+    /// cook it at may make without the craft slotted: a dish that is the craft's own trade
+    /// (no book teaches it), of the common tier or below, and no harder than the pack's
+    /// plain difficulty. It stands for a day's work, not a batch left to stand.
+    pub fn plain_fare(&self, recipe: &RecipeDef) -> bool {
+        let Some(fare) = self.fare.as_ref() else { return false; };
+        matches!(recipe.makes, Made::Item(kind) if self.items[kind.index()].kind == ItemKind::Food && self.dish(kind).is_some_and(|dish| !dish.genuine))
+            && matches!(recipe.station, Station::Kitchen | Station::Campfire) && recipe.batch_days == 0
+            && recipe.tier <= ItemRarity::Common && recipe.difficulty <= fare.plain_difficulty && self.trade_recipe(recipe)
+    }
+    /// Whether a cooked meal may be eaten at a place: there is a long table by the public
+    /// kitchen of a town, a table in a home, or a fire in the open, as the pack's seats say.
+    pub fn seat_at(&self, location: LocationId) -> bool {
+        let Some(fare) = self.fare.as_ref() else { return true; };
+        fare.seats.iter().any(|seat| match seat {
+            crate::SeatPlace::Town => self.town(location).is_some(),
+            crate::SeatPlace::Home => self.dwellings.iter().any(|dwelling| dwelling.location == location),
+            crate::SeatPlace::Wild => self.town(location).is_none(),
+        })
     }
     /// Where what a recipe makes is kept, or nothing for a thing that is never made.
     pub fn output(&self, recipe: &RecipeDef) -> Option<Output> {

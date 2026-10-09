@@ -25,7 +25,7 @@ world {
     ingredient "Cliff Vulture Thigh" {
         group "fowl"
         from how="drop" id="Cliff Vulture"
-        raw-risk "food-poisoned"
+        raw-risk "violent-sickness" chance=400
     }
 
     item "Scree Centipede Meat" {
@@ -51,6 +51,7 @@ world {
     ingredient "Canyon Chickpeas" {
         group "grain"
         from how="forage" id="Red Canyon"
+        raw-risk "food-poisoned"
     }
 
     item "Wild Cumin Seed" {
@@ -308,6 +309,7 @@ world {
         ingredient "Cleft Char" 1
         ingredient "Canyon Thyme" 1
         ingredient-of "greens" 2
+        step "dress"
         servings 6
         in-book "Supper in the Shade"
     }

@@ -58,6 +58,9 @@ definition!(#[derive(Default)] TuningDef {
     // A run ends as stalled when the first floor has stood uncleared this many days, or a
     // later one this many since the way up to it opened. Zero never ends a run.
     stall_days_first: u16, stall_days: u16,
+    // One lets the fall of the highest floor's boss end the run; zero keeps the world going to
+    // its day cap, to observe a settled economy.
+    final_boss_ends_run: u16,
     // The col each traveler pays for instant travel between unlocked floor hubs.
     // Zero is a kernel pack without gates.
     gate_fee: u16,
@@ -493,8 +496,21 @@ definition!(
     /// harvest condition is met.
     KeyDef { item:ItemKindId, from:Origin, harvest:Option<HarvestDef>, chance:Permille });
 definition!(
-    /// `raw_risk` is the condition eating it uncooked may bring on.
-    IngredientDef { item:ItemKindId, group:FoodGroup, from:Origin, raw_risk:Option<ConditionId> });
+    /// Whether something is food that is gathered, caught or bought raw, and what it is a food of.
+    IngredientDef { item:ItemKindId, group:FoodGroup, from:Origin });
+spelled!(
+    /// A step of preparing food that takes a hazard out of it which plain cooking does not:
+    /// left in water, boiled in changes of it, or gutted and dressed.
+    Preparation { Soak => "soak", Boil => "boil", Dress => "dress" });
+definition!(
+    /// What eating an ingredient or a fish raw may bring on: the `condition`, with the chance
+    /// of it for each serving in permille (the pack's shared raw-risk chance where absent).
+    /// A thing that is `prepare`d stays dangerous even cooked, unless a recipe performs that
+    /// step on it; a thing with no step is made safe by cooking alone.
+    HazardDef { item:ItemKindId, condition:ConditionId, chance:Option<u16>, prepare:Option<Preparation> });
+definition!(
+    /// A recipe performs this step on the ingredients that need it.
+    RecipeStepDef { recipe:RecipeId, step:Preparation });
 definition!(
     /// A fish is an ingredient of the fish group that comes from the waters whose catch
     /// tables list it. A named one is the single legend of its water.
@@ -537,8 +553,10 @@ definition!(
     /// `price` is what a tavern that serves it charges; `home_food` the dish of home it is
     /// an attempt at, or, where `genuine`, the dish of home itself: whoever it is the favourite
     /// of gets far more from it than from an attempt. The recipe whose `makes` is this item is
-    /// how it is cooked; a genuine dish has none, and is only ever found.
-    DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u16>, home_food:Option<ComfortFoodId>, genuine:bool });
+    /// how it is cooked; a genuine dish has none, and is only ever found. A dish that
+    /// `keeps` is cured, dried, smoked or baked hard: it travels, and feeds for less than a
+    /// meal cooked to be eaten at once.
+    DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u16>, home_food:Option<ComfortFoodId>, genuine:bool, keeps:bool });
 definition!(DrinkDef { item:ItemKindId, kind:DrinkKind, strength:u16, heals:Option<u16> });
 definition!(
     /// `opens` are the fish nothing weaker than this can hold.
@@ -660,6 +678,12 @@ impl DwellingFeature {
     pub const fn station(self)->Option<Station> { match self {DwellingFeature::Kitchen=>Some(Station::Kitchen),DwellingFeature::Cellar=>Some(Station::Cellar),DwellingFeature::Forge=>Some(Station::Forge),DwellingFeature::Bench=>Some(Station::Bench),DwellingFeature::Loom=>Some(Station::Loom),DwellingFeature::Still=>Some(Station::Still),DwellingFeature::CuringRack=>Some(Station::CuringRack),_=>None} }
 }
 spelled!(
+    /// Where a cooked meal may be eaten, which is not the same as where it may be cooked: at
+    /// the long table by a town's public kitchen and the tavern's tables, at a table in
+    /// a home, or at the fire it was cooked on wherever there is no town.
+    SeatPlace { Town => "town", Home => "home", Wild => "wild" }
+);
+spelled!(
     /// Where a station stands for anyone to use: in every town, in a town that has a
     /// brewhouse, or wherever there is no town.
     StationPlace { Town => "town", Brewhouse => "brewhouse", Wild => "wild" }
@@ -685,9 +709,12 @@ definition!(
     /// things a maker keeps to sell before making no more. `collect_urgency` and
     /// `cook_urgency` are how much it matters to someone, among the small things of a
     /// day, to take a ready batch where they stand and to cook when they have nothing cooked.
+    /// A kitchen caps the grade of the meal it turns out, however good the cook: the open
+    /// fire at `campfire_cap`, a town's public kitchen at `public_kitchen_cap` and a
+    /// kitchen of a home or a guild hall at `home_kitchen_cap`.
     #[derive(Default)] CraftingDef { grade_step:u16, input_bonus:u8, quality_per_grade:u16, practice_gain:u16, age_days:u8, age_cap:u8,
     work_out_margin:u16, work_out_minutes:u16, take_apart_base:u16, take_apart_floor:u16, npc_tier:Option<ItemRarity>,
-    maker_discount:u16, stock_pieces:u8, collect_urgency:u16, cook_urgency:u16, stations:Vec<StationRule> });
+    maker_discount:u16, stock_pieces:u8, collect_urgency:u16, cook_urgency:u16, campfire_cap:u8, public_kitchen_cap:u8, home_kitchen_cap:u8, stations:Vec<StationRule> });
 // ── Nerve and leisure: what stress costs, what eases it, and what a person comes to be known for ──
 spelled!(
     /// Something a pastime cannot be had without that is not a thing found at a place:

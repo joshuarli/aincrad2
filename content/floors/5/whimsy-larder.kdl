@@ -64,7 +64,7 @@ find "Wall Purslane" {
     location "Broken Forum"
     hours 0 23
     rule "settles-stomach"
-    look-alike "Wall Spurge" cooked-as="Wall Spurge Fritters" difficulty=560 chance=350 harm="jittery" trained="Wall Purslane is fleshy and bends without a sound; Wall Spurge snaps thin and bleeds a white sap."
+    look-alike "Wall Spurge" cooked-as="Wall Spurge Fritters" difficulty=560 chance=350 harm="violent-sickness" trained="Wall Purslane is fleshy and bends without a sound; Wall Spurge snaps thin and bleeds a white sap."
 }
 
 item "Rain Poppy" {
@@ -96,7 +96,7 @@ find "Rain Poppy" {
     hours 0 23
     after "rain"
     rule "sound-sleep" condition="sound-sleep"
-    look-alike "Horned Poppy" cooked-as="Horned Poppy Fritters" difficulty=540 chance=350 harm="sleepless" trained="A Rain Poppy head is round and smooth; a Horned Poppy's has a curved horn on top like a thorn."
+    look-alike "Horned Poppy" cooked-as="Horned Poppy Fritters" difficulty=540 chance=350 harm="violent-sickness" trained="A Rain Poppy head is round and smooth; a Horned Poppy's has a curved horn on top like a thorn."
 }
 
 item "Hearth Cumin" {

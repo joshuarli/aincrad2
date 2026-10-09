@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 52;
+pub const PACK_FORMAT: u32 = 54;
 
 #[macro_use]
 pub mod stats;
@@ -124,6 +124,10 @@ pub struct Content {
     pub materials: Vec<MaterialDef>,
     pub keys: Vec<KeyDef>,
     pub ingredients: Vec<IngredientDef>,
+    /// What eating an ingredient or a fish raw may bring on, in source order.
+    pub hazards: Vec<HazardDef>,
+    /// The preparation steps recipes perform, in source order.
+    pub recipe_steps: Vec<RecipeStepDef>,
     pub fish: Vec<FishDef>,
     pub waters: Vec<WaterDef>,
     pub recipes: Vec<RecipeDef>,
@@ -286,6 +290,8 @@ impl Content {
             materials: Vec::new(),
             keys: Vec::new(),
             ingredients: Vec::new(),
+            hazards: Vec::new(),
+            recipe_steps: Vec::new(),
             fish: Vec::new(),
             waters: Vec::new(),
             recipes: Vec::new(),
@@ -456,6 +462,7 @@ mod tests {
     fn armor_slots_are_required_only_for_armor_when_loading() {
         let mut content=Content::empty("armor-slots");
         content.items.push(ItemKindDef {id:a2_base::ids::ItemKindId(0),name:"Coat".into(),kind:ItemKind::Armor,rarity:ItemRarity::Common,attack:0,defense:10,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0,weapon_type:None,armor_slot:Some(ArmorSlot::Torso)});
+        content.resolve_runtime().unwrap();
         assert_eq!(Content::from_bytes(&content.to_bytes()).unwrap(),content);
         content.items[0].armor_slot=None;
         assert!(Content::from_bytes(&content.to_bytes()).unwrap_err().to_string().contains("every armor item requires an armor slot"));

@@ -667,6 +667,14 @@ for other behavior and adds no per-agent state.
   `dry-days-to-clear` is positive. A scale has 1 to 8 rungs in strictly ascending
   order. An unknown condition named by `then` or `without` is reported as an
   unknown person condition, apart from the goal conditions of the registry (§4).
+- **Where food may come from.** No vendor stocks, no creature drops, no boss, quest or errand gives, and
+  no key, ingredient or book table names as a find a cooked dish or any food-kind item; the single exception
+  is a `genuine` favourite from a chest. A broken boss part in the battle pack that yields a dish fails
+  `check-bridge`. (`crates/cardinal/src/origins.rs`.)
+- **Hazards.** `raw-risk "<condition>"` (optionally `chance=0..1000`) and `prepare "soak"|"boil"|"dress"`
+  on an ingredient or a fish; `prepare` needs `raw-risk`. A food or drink recipe that names a prepared
+  ingredient carries the same `step`; a `step` must prepare something the recipe asks for, and only a
+  food or drink recipe has one. A pack with look-alike doubles has the `ingredient-harm` fact.
 - A world storylet is an offer (`kind "offer"`): every role is reachable from the
   deciding person through an indexed relation, it references only view-level
   predicates (never truth), and it carries an offer verb; at most 4 people in all.
@@ -690,8 +698,8 @@ and is outside it. Rewording leaves the world's fingerprint as it was.
   rejected before decoding and the pack must be rebuilt from KDL.
 - The battle pack (`A2BP`, `BATTLE_PACK_FORMAT`), the narration pack (`A2BN`,
   `NARRATION_FORMAT`) and the scenario pack (`SCENARIO_FORMAT`) are framed the same
-  way. The current values are `PACK_FORMAT` 11, `BATTLE_PACK_FORMAT` 8,
-  `NARRATION_FORMAT` 6 and `SCENARIO_FORMAT` 3; [STRUCTURE.md](STRUCTURE.md#4-the-contracts)
+  way. The current values are `PACK_FORMAT` 53, `BATTLE_PACK_FORMAT` 14,
+  `NARRATION_FORMAT` 12 and `SCENARIO_FORMAT` 5; [STRUCTURE.md](STRUCTURE.md#4-the-contracts)
   owns the table of formats and versions.
 - Native tools compile in-process from KDL, or load a compiled pack file.
 - The fingerprint is recorded in every run's `meta.json` and checked on load. Old
@@ -719,7 +727,10 @@ patch curve "uncertainty-danger-by-travel-minutes" { point 90 5 }
   scale rung added between two others is inserted in order. A patch on a
   declaration that does not exist, or one that matches a field ambiguously, is an
   error. `patch` is allowed only in an overlay.
-- An overlay may also declare new entities; it may not delete.
+- An overlay may also declare new entities; it may not delete a declaration. Inside a
+  patch, a line of a repeated field is taken out with `remove=#true`
+  (`stock "Black Bread" remove=#true`); a line that is not there, or a field that is not
+  repeated, is an error.
 - Overlays are applied in the order given and are recorded as `overlay/<file>` in
   the pack's sources, so the fingerprint covers base + overlays and runs are never
   confused. IDs are not renumbered by a patch.

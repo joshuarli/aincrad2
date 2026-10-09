@@ -125,7 +125,9 @@ pub(crate) struct GuildBattleSupport {
     #[test] fn the_mess_uses_real_store_food_and_feeds_only_members_at_the_hall() {
         let mut world=hall();
         let content=std::sync::Arc::make_mut(&mut world.content);
-        let table=crate::life::larder::fixture::lay(content);content.resolve_runtime().unwrap();
+        let table=crate::life::larder::fixture::lay(content);
+        // What the common table is laid with keeps: no cooked serving is stored.
+        content.dishes.iter_mut().find(|dish|dish.item==table.bread).unwrap().keeps=true;content.resolve_runtime().unwrap();
         world=World::new(&world.content,&a2_battle::BattlePack::default(),7);
         crate::guilds::tests::accept(&mut world,LEADER,MEMBER);
         world.groups[0].guild.level=3;world.groups[0].guild.halls.push(DwellingId(0));world.groups[0].purse=100;
@@ -148,7 +150,9 @@ pub(crate) struct GuildBattleSupport {
         let mut world=hall();
         let content=std::sync::Arc::make_mut(&mut world.content);
         content.household.places.stack=10;
-        let table=crate::life::larder::fixture::lay(content);content.resolve_runtime().unwrap();
+        let table=crate::life::larder::fixture::lay(content);
+        // What the common table is laid with keeps: no cooked serving is stored.
+        content.dishes.iter_mut().find(|dish|dish.item==table.bread).unwrap().keeps=true;content.resolve_runtime().unwrap();
         world=World::new(&world.content,&a2_battle::BattlePack::default(),7);
         crate::guilds::tests::accept(&mut world,LEADER,MEMBER);
         world.groups[0].guild.level=3;world.groups[0].guild.halls.push(DwellingId(0));

@@ -6,6 +6,8 @@ fn world()->World {
     let battle=a2_cardinal::battle::compile_battle(&root).unwrap();
     let mut world=World::new(&content,&battle,42);world.queue.retain(|_,event|!matches!(event,crate::state::EventKind::Wake {..}|crate::state::EventKind::DayStart));world.decision_queue.clear();world
 }
+/// The condition eating a double brings on, as the content says.
+fn harm_of(world:&World,double:ItemKindId)->ConditionId {world.content.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).find(|row|row.item==double).and_then(|row|row.harm).expect("a double that harms")}
 fn time_at(day:u32,hour:u8)->SimTime {SimTime(day*1440+u32::from(hour)*60-a2_base::time::T0_MINUTE_OF_DAY)}
 fn item(world:&World,name:&str)->ItemKindId {world.content.items.iter().find(|item|item.name==name).unwrap().id}
 #[test]
@@ -60,7 +62,7 @@ fn a_throw_consumes_one_and_only_a_real_matching_encounter_is_avoided() {
 }
 #[test]
 fn a_double_sickens_after_it_has_passed_through_the_same_pantry() {
-    let mut world=world();let me=PlayerId(0);let cap=item(&world,"Gloom Cap");let poisoned=world.content.conditions.iter().find(|row|row.name=="worn-down").unwrap().id;
+    let mut world=world();let me=PlayerId(0);let cap=item(&world,"Gloom Cap");let poisoned=harm_of(&world,cap);
     world.add_graded(me,cap,2,1,Some(crate::ledger::Source::Birth)).unwrap();world.eat_or_drink(me,cap,2).unwrap();assert!(world.holds(me,poisoned));
 }
 #[test]
@@ -92,7 +94,7 @@ fn cooking_an_ordinary_group_recipe_cannot_remove_a_doubles_harm() {
     world.finish_make(me,soup,None,None,None).unwrap();
     let made=item(&world,"Gloom Cap Fritters");let held=world.players[0].larder.pantry.iter().find(|held|held.kind==made).unwrap().clone();
     assert!(!world.players[0].larder.pantry.iter().any(|held|held.kind==gloom));
-    world.eat_or_drink(me,made,held.grade).unwrap();let harm=world.content.conditions.iter().find(|condition|condition.name=="worn-down").unwrap().id;assert!(world.holds(me,harm));
+    world.eat_or_drink(me,made,held.grade).unwrap();let harm=harm_of(&world,gloom);assert!(world.holds(me,harm));
 }
 #[test]
 fn moon_milk_improves_a_recipe_once_and_stops_at_superb() {
@@ -122,4 +124,40 @@ fn an_enraging_offering_marks_only_the_actual_encounter_for_the_bridge() {
 fn a_big_apple_bake_counts_two_meals_instead_of_counting_the_base_dish_twice() {
     let mut world=world();let me=PlayerId(0);let apple=item(&world,"Big Apple Bake");let before=world.players[0].larder.tally.meals;
     world.add_graded(me,apple,2,1,Some(crate::ledger::Source::Birth)).unwrap();world.eat_or_drink(me,apple,2).unwrap();assert_eq!(world.players[0].larder.tally.meals,before+2);
+}
+/// How long a named food leaves its eater fed, and at what grade, in a world with no meal in it.
+fn fed_by(world:&World,name:&str,grade:u8)->Option<(u32,u8)> {
+    let mut world=world.clone();let me=PlayerId(0);let kind=item(&world,name);
+    world.players[0].conditions.clear();
+    world.add_graded(me,kind,grade,1,Some(crate::ledger::Source::Birth)).unwrap();world.eat_or_drink(me,kind,grade).unwrap();
+    let fed=world.content.fare.as_ref().unwrap().fed;
+    world.players[0].conditions.iter().find(|held|held.kind==fed).map(|held|(held.until.0-world.time.0,held.grade))
+}
+#[test]
+fn a_named_food_eaten_raw_feeds_as_food_that_keeps_and_a_cooked_one_keeps_its_rule() {
+    let world=world();let fare=world.content.fare.clone().unwrap();
+    let meal=u32::from(world.content.conditions[fare.fed.index()].lasts_minutes);let ration=meal*u32::from(fare.ration_fed)/1000;
+    // Found raw, whatever it fills or needs no kitchen for, it feeds on a ration's terms: not for two meals, not at a cooked grade.
+    assert_eq!(fed_by(&world,"Peeled Chestnut",5),Some((ration,fare.ration_grade)),"no kitchen");
+    assert_eq!(fed_by(&world,"Heavy Beech Nut",5),Some((ration,fare.ration_grade)),"fills more");
+    // Cooked, a hearty dish stretches the meal eaten at its table, and a kitchenless one is a meal as any other.
+    assert_eq!(fed_by(&world,"Heavy Beech Nut Bake",4),Some((meal*2,4)));
+    assert_eq!(fed_by(&world,"Peeled Chestnut Roast",4),Some((meal,4)));
+    // And no raw find of either rule is better fed than something that keeps, nor a cooked dish worse than a meal.
+    for rule in world.content.countryside.rules.iter().filter(|rule|matches!(rule.kind,SmallRuleKind::FillsMore|SmallRuleKind::NoKitchen)) {
+        let name=world.content.items[rule.item.index()].name.clone();
+        let (minutes,grade)=fed_by(&world,&name,5).unwrap_or_else(||panic!("{name} feeds"));
+        if world.content.items[rule.item.index()].kind==a2_content::ItemKind::Ingredient {assert!(minutes<=ration&&grade<=fare.ration_grade,"{name}: {minutes} minutes at grade {grade}");}
+        else {assert!(minutes>=meal,"{name}");}
+    }
+}
+#[test]
+fn a_named_cooked_dish_is_eaten_at_its_table_and_lost_with_it() {
+    let mut world=world();let me=PlayerId(0);let bake=item(&world,"Heavy Beech Nut Bake");
+    world.add_graded(me,bake,3,2,Some(crate::ledger::Source::Birth)).unwrap();
+    assert_eq!(world.cooked_held(me),2);assert!(world.players[0].larder.sitting.is_some());
+    world.end_sitting(me);assert_eq!(world.cooked_held(me),0);
+    // A raw find, which is food that keeps, is carried.
+    let nut=item(&world,"Heavy Beech Nut");world.add_graded(me,nut,2,1,Some(crate::ledger::Source::Birth)).unwrap();world.end_sitting(me);
+    assert_eq!(world.players[0].larder.pantry.iter().filter(|held|held.kind==nut).count(),1);
 }

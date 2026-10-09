@@ -81,6 +81,8 @@ item "Ravine Barbel" {
 }
 
 fish "Ravine Barbel" {
+    raw-risk "food-poisoned"
+    prepare "dress"
 }
 
 item "Cleft Char" {
@@ -111,6 +113,7 @@ item "Long Quarry Eel" {
 }
 
 fish "Long Quarry Eel" {
+    raw-risk "violent-sickness" chance=400
 }
 
 item "Quarry Sleeper" {
@@ -137,6 +140,7 @@ fish "Pale Mouth" {
     named #true
     strength 810
     lore "A bait that vanishes without moving the float is called a greeting from Pale Mouth, though most are merely stolen by char."
+    raw-risk "violent-sickness" chance=400
 }
 
 water "Flooded Quarry Steps" {

@@ -23,7 +23,7 @@ town "Urbus" {
     house-drink "Urbus Cream Tea"
     bathhouse-fee 32
     brewhouse #true
-    kitchen-fee 8
+    kitchen-fee 2
     market-day 1
 }
 
@@ -33,7 +33,7 @@ town "Taran" {
     house-dish "Taran Leek Pie"
     house-drink "Taran Clover Milk"
     brewhouse #true
-    kitchen-fee 6
+    kitchen-fee 3
     market-day 3
     grocer-lacks "Coffee Beans"
 }
@@ -83,13 +83,6 @@ errand "a-bowl-that-holds" {
 vendor "urbus-tavern" {
     location "Urbus"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -100,7 +93,6 @@ vendor "urbus-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Tremble Shortcake" price=192
     stock "Urbus Cream Tea" price=27
 }
 
@@ -135,13 +127,6 @@ vendor "urbus-grocer" {
 vendor "taran-tavern" {
     location "Taran"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -152,7 +137,6 @@ vendor "taran-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Taran Leek Pie" price=50
     stock "Taran Clover Milk" price=10
 }
 

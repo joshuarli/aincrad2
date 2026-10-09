@@ -19,10 +19,10 @@ pub fn own_craft(view: &AgentView<'_>, content: &Content) -> Option<SkillId> {
     (!content.runtime.recipes_for_skill(craft).is_empty()).then_some(craft)
 }
 
-/// Whether the person may follow a recipe: its craft is slotted, and they know it or it
-/// is the craft's own trade.
+/// Whether the person may follow a recipe: its craft is slotted, or it is plain fare, which
+/// needs no slotted craft; and they know it or it is the craft's own trade.
 pub fn can_follow(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> bool {
-    craft_proficiency(view, recipe.craft).is_some() && (view.me.making.recipes.binary_search(&recipe.id).is_ok() || content.trade_recipe(recipe))
+    (craft_proficiency(view, recipe.craft).is_some() || content.plain_fare(recipe)) && (view.me.making.recipes.binary_search(&recipe.id).is_ok() || content.trade_recipe(recipe))
 }
 
 /// The recipe that would temper the weapon in hand once more, if it can take more.
@@ -85,6 +85,24 @@ mod tests {
         content.books.push(BookDef {item:ItemKindId(1),craft:Some(SkillId(0)),teaches:vec![RecipeId(2),RecipeId(5)],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(None),copies:None,price:None});
         content.retired.push(RetiredId::Item(ItemKindId(1)));
         content
+    }
+
+    #[test]
+    fn plain_fare_can_be_followed_without_the_craft_and_a_finer_dish_cannot() {
+        let mut content=Content::empty("plain-fare");
+        content.skills.push(SkillDef {id:SkillId(0),name:"cooking".into()});
+        for (raw,name) in [(0,"Porridge"),(1,"Fine Stew"),(2,"Primer")] {content.items.push(ItemKindDef {id:ItemKindId(raw),name:name.into(),kind:if raw==2 {ItemKind::Book}else{ItemKind::Food},rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None,armor_slot:None});}
+        for raw in 0..2 {content.dishes.push(DishDef {item:ItemKindId(raw),savour:FoodGroup::Grain,price:None,home_food:None,genuine:false,keeps:false});}
+        for (raw,difficulty) in [(0,0),(1,0),(2,60)] {content.recipes.push(RecipeDef {id:RecipeId(raw),name:format!("recipe-{raw}"),craft:SkillId(0),station:Station::Campfire,tier:ItemRarity::Common,makes:Made::Item(ItemKindId(u16::from(raw!=0))),quantity:1,difficulty,minutes:30,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:Some(2),batch_days:0,ages:false,needs_cask:false});}
+        content.books.push(BookDef {item:ItemKindId(2),craft:Some(SkillId(0)),teaches:vec![RecipeId(1)],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(None),copies:None,price:None});
+        content.fare=Some(FareDef {fed:ConditionId(0),arrive_grade:2,ration_fed:600,ration_grade:3,ration_savour:500,plain_difficulty:0,seats:vec![a2_content::SeatPlace::Town,a2_content::SeatPlace::Home,a2_content::SeatPlace::Wild],floor:ConditionId(0),raw:ConditionId(0),savours:Vec::new(),last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick:ConditionId(0),comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
+            alert:ConditionId(0),jittery:ConditionId(0),caffeine:HabitId(0),tipsy:ConditionId(0),drunk:ConditionId(0),alcohol:HabitId(0),drinking_age:20,tolerance:1000,tipsy_share:250,habit_tolerance:1500,slip_chance:500,loose_proposals:200,eat_score:5000,cup_score:1000,drink_score:4000,fed_margin:120,departure_margin:480,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
+        content.retired.push(RetiredId::Item(ItemKindId(2)));
+        let observed=observed();let view=AgentView::from_observation(&observed);
+        let [porridge,stew,pie]=[0,1,2].map(|raw|&content.recipes[raw]);
+        // Nobody here holds the craft: plain fare is open to them and nothing else is.
+        assert!(can_follow(&view,&content,porridge)&&!can_follow(&view,&content,stew)&&!can_follow(&view,&content,pie));
+        assert!(content.plain_fare(porridge)&&!content.plain_fare(stew)&&!content.plain_fare(pie),"a recipe a book teaches, or a hard one, is not plain fare");
     }
 
     fn scan_own_craft(view:&AgentView<'_>,content:&Content)->Option<SkillId> {

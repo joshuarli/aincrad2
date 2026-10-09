@@ -9,6 +9,21 @@ fare {
     // a plain meal; whoever goes without ends hungry and stays there.
     fed "well-fed"
     arrive-grade 2
+    // Something that keeps (dried, cured, hard-baked) is food for the road. It leaves a
+    // person fed for three-fifths of the time a meal cooked to be eaten at once does, at
+    // no better than a good grade, and tastes half as much of its savour.
+    ration-fed 600
+    ration-grade 3
+    ration-savour 500
+    // Anyone with the ingredients and a fire may cook the craft's own common dishes that
+    // need no skill at all: nothing harder than this.
+    plain-difficulty 0
+    // A cooked meal is made for a sitting and eaten at it, and a sitting is held only where
+    // there is a table: the long table by a town's public kitchen and the tavern's tables, a
+    // home's table, or the open fire a meal was cooked at where there is no town.
+    seat "town"
+    seat "home"
+    seat "wild"
     floor "hungry"
     // Something eaten raw stops the hunger and gives nothing; one time in four a raw
     // thing that carries a risk brings it on.
@@ -66,6 +81,9 @@ fare {
     cup-score 1000
     // With a fight planned, a person eats again when two hours of the meal are left.
     fed-margin 120
+    // Setting out from a safe place, a person eats a meal cooked there, which cannot go
+    // with them, once less than eight hours of the last one are left.
+    departure-margin 480
     // Of what a person has beyond their keep, a meal may cost a twentieth, a cup a
     // fiftieth and an evening's drink for the company a tenth; two servings are kept for
     // the road. Someone with nothing in them eats the cheapest thing all they have will

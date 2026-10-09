@@ -1,6 +1,6 @@
 # Cooking overhaul: the world eats what its cooks make
 
-Status: **Plan, ready to run. Nothing implemented.** This is one monolithic campaign. It is
+Status: **In progress. C0 and C1a done; C1b implemented, exit run measured, not yet fully accepted (see the Handoff at the end of the Campaign log). C2 to C9 not started.** This is one monolithic campaign. It is
 written to be handed to an agent that works alone, start to finish, with no one to ask.
 Revised after a review of the first draft: the headline metric is now defined exactly (§11.1),
 completion has three outcomes and logged exceptions cannot satisfy a locked requirement
@@ -1214,10 +1214,205 @@ alternatives you considered, and why. Entries recorded by the planner are below.
 | P11 | The old food sources are removed only after the replacement path works (C1a before C1b). | Removing first and repairing after hides a starvation period inside the phase. |
 | P12 | Logged exceptions cannot satisfy locked requirements; there are three outcomes (§0.6) and a bounded tuning budget (§0.5). | The first draft let a campaign claim success with a thorough log and an unmet locked endpoint. |
 | P13 | The 80% endpoint is a gate marker, not a watch marker. | It is a locked decision; the existing "meals eaten that a player cooked" row was a watch marker. |
+| C1a.1 | **Tiers and plain fare.** A nonperishable is a `DishDef` with `keeps`, still an `ItemKind::Food`, rather than a new `ItemKind`. Eating it feeds for `ration-fed` (600 per mille) of a meal's time at no better than `ration-grade` (3) and gives its savour at `ration-savour` (500 per mille); raw stays `peckish` (240 minutes, no savour). Plain fare is derived, not flagged: a dish recipe at a kitchen or campfire that is the craft's own trade (no book), common tier or below, no harder than `plain-difficulty` (0), standing for no days. `plan_make` lets an unslotted person follow it at a beginner's hand and `grow_craft` still needs the craft slotted, so unslotted cooking teaches nothing; `can_follow` in `a2-model` carries the same rule to the agent. A kitchen caps the grade of what it makes (`campfire-cap` 2, `public-kitchen-cap` 3, `home-kitchen-cap` 4; a restaurant's is C3), derived from where the cook stands. Tests: `larder/provisions.rs` (plain fare unslotted at kitchen and campfire, finer dish refused, caps, tier ordering over every authored item, ration feeding). Alternatives: a new `ItemKind::Ration` (touches every `ItemKind` match, the ledger, the icons and the codex for nothing the flag does not do); a `plain` flag on `RecipeDef` (a second place to keep in step with the book and difficulty). Also here: five new ration and plain recipes in `larder/provisions.kdl`, plain recipes made cheaper (salt dropped from porridge and eggs), and the town kitchens made cheap at every floor (3 to 8 col an hour; they ran from 6 to 481, which priced cooking out of every town above the third floor). | A flag keeps `buy_fare`, `eat_or_drink`, the codex and the Eaten tally unchanged. Deriving plain fare means a book or a harder recipe is never plain by accident. |
+| C1a.2 | **The carry rule.** State: `Larder.sitting: Option<Sitting{at,day}>` (8 B) and counters in `Larder.tally` (wasted, departures, departed fed, departed packed; 8 B). A cooked serving is a pantry stack of a cooked dish (`Content::cooked_dish`: food, neither `keeps` nor `genuine`). Binding: `add_graded` of one is refused where `fare.seats` names no table and otherwise opens/refreshes the holder's sitting at their place and day; the last cooked serving leaving the pantry closes it. A sitting ends, and every cooked serving still held is thrown away (`Loss::Discarded`, counted in `tally.wasted`), when the holder or anyone in their group starts an action that leaves the table (`Travel`, `Rest`, `RestToHeal`, `Hunt`, `Explore`, `FightBoss`, `Forage`, `Fish`), when travel lands, at midnight, and at death (no heir receives a serving). Waiting, making, talk and care are done at the table. The legal acts of a sitting are eating it, and handing a serving to someone at the same place (a gift, or a commission or exchange that settles with both at the table): `cooked_hand_over_ok` guards proposal, settlement, deadline and wind-up paths; stores (a dwelling's, a guild's) refuse cooked goods. The validator (`validate_sittings`, in `validate_invariants`) requires every cooked serving to be held by a living person whose open sitting is today, at the place they stand, which has a seat, and no sitting without servings, and no store holding one. Tests: `life/sitting.rs` (binding, leaving, party, midnight, hand-over, validator breakage, every kitchen place has a seat, death, and a randomised property test of cooking, eating, trade, travel and sleep over four seeds). Why: servings cannot be lost track of and the batch can read `carry` off any snapshot. Alternative: a ledger of servings on the venue (needed for restaurants in C3; the pantry binding does not preclude it). Agents: `reserve-meals` now counts food that keeps and ingredients safe raw (`carried_food`); no dish is bought to be kept; a person setting out (next plan step leaves a safe place) with at most `departure-margin` minutes of meal left eats a cooked meal first (bought, or in the pantry) and food that keeps is not eaten in town; short of the reserve they cook food that keeps (`pack_rations`). Group store and mess take food that keeps only. Departures are counted (fed, carrying food that keeps) for the watch marker. | The carry invariant must be checkable and cheap; binding at `add_graded` catches every funnel (cooking, buying, gifts, trade) without touching each. |
+| C1a.3 | **Named foods and the cooking decision.** Dispositions of `consume_named_food`: look-alike double harm - kept (heat does not remove it); `no-kitchen` and `fills-more` on a raw find - changed: a raw named food feeds as food that keeps (ration terms, one meal), since raw is the lowest tier and a find that fed two meals would beat a cooked one; `fills-more` on a cooked dish - kept as a named exception (it stretches the meal eaten at its table); `no-kitchen` on a cooked dish - reclassified: it is a meal like any other (the rule duplicated the dish's own feeding); ends-hangover, eases-homesick, settles-stomach, gives-light, lifts-table, loosens-tongue and the condition-giving rules (warms, wakes, keeps-walking, sound-sleep, steadies-nerve, sharpens-notice) - kept: they are effects, and an effect travels like the fed condition does. Cooking decision (agent, `larder::candidates`): a person whose meal has worn off and who can be sold none they can afford, or who is setting out with a meal to top up, and who can follow a recipe (plain fare needs no craft), has a fire here (not in a labyrinth or boss room) and can lay in the makings from what they hold and the shops here sell, buys them and makes the cheapest meal cooked to be eaten at once; scored as a meal (`eat-score`) when worn, as stocking up when topping up; the choice is made with the same `outweighs` rule as every timed thing; a person whose last turn failed does not repeat it. `plain_meal` (what a day's board costs, which sets how much a person keeps back) is the cost of the cheapest plain fare to cook where no shop sells a meal. The empty-pantry fallback is gone. | Same Turn/Act types; nothing reads a hidden flag: the whole decision is from the view, content and shop prices. |
+| C1a.4 | **A hungry person does not wait on a promise to eat; what keeps is eaten when the cooking cannot be done now.** First tuning experiment of the C1a exit run. The 180-day overlay run (g2) met the fed-share and day-30 thresholds but hungry shares on days 2-7 were two to four times the baseline's: a person waiting for a promised meeting (the promise check refuses any timed action while a window is open) never cooked, and one holding a ration never ate it because the ration was reserved for the road whenever cooking was planned. Now `larder::candidates` drops the cooking if it is not wanted before choosing the meal, and a person who already holds the hungry condition cooks whatever the plan or promise (a promise is still kept by someone whose meal has only worn off). Seed 3, days 2/3/5/7 hungry: 195/150/225/260 per mille before, 100/95/120/120 after. | Decision from the view only (`hungry` is the fare block's `floor` condition the person holds). |
+| C1b.1 | **Sources closed.** Every cooked dish is out of every vendor `stock` on all ten built floors (168 lines: the overlay `experiments/no-shop-meals.kdl` of C1a listed them and is deleted; the real tree now holds the same removal). Cardinal refuses, when the tables are validated (`crates/cardinal/src/origins.rs`), a cooked dish that a shop stocks, a creature drops, a boss or quest leaves, an errand pays or a chest, key, ingredient or book table names, unless it is a `genuine` favourite and the source is a chest (no chest names a dish today; the favourite in a chest is rolled by the sim); the battle pack's bridge check refuses a broken boss part that yields a dish. Shops stock no nonperishable either (decision P2), so any food-kind item in a stock is refused, not only cooked ones. Tests: `origins::tests` (the shipped floor stocks no dish; a drop, a genuine favourite as a drop, a shop line and a boss reward are each refused with the source and dish named). Four existing tests that assumed a tavern stocks bread or toast were rewritten to the new world (tavern overlay-removal test now takes `Warm Milk`; first-floor cheapest food is the cheapest grocery; the haggle/resale test buys pepper). | A guard on the tables, not on the files, is what keeps a later overlay, card import or floor from re-opening the door; the tier property test and the carry rule do not cover a world that hands out meals. |
+| C1b.2 | **The poison judgement and its mechanism.** The prepared judgement of 431 ingredients (298 `ingredient` blocks and 133 fish) was reviewed, not applied blindly: it flagged 109 (25%); the review kept 101 (23%). Seven of its additions were put back to safe because the harm is marginal or a find is made to be eaten as it is (eggs, red gate persimmon, beech nuts, pear kernels, fire lily bulb, caldera lotus root), the hard-salted fowl and the salted goat lose the risk they carried as cured meat, and the dried red beans (a staple, adzuki type) were made mild and cook-through, not serious and soaked. Of the rest: 16 doubles' `harm=` raised to a sickness or poison (six more were already right); 15 ingredients and fish need a step of preparation (soak: bitter cassava; boil: young bamboo shoots, three ferns, two rowans; dress: five barbels, three reef predators), the others are made safe by cooking alone, as the single raw-risk always modelled. Mechanism, kept minimal: `raw-risk "<condition>" chance=N` on an ingredient or a fish (absent chance = the pack's shared `raw-risk`); `prepare "soak|boil|dress"` beside it; `step "..."` on a recipe; stored in two new content tables, `Content.hazards` (replacing `IngredientDef.raw_risk`, so a fish carries one like any ingredient) and `Content.recipe_steps` (a side table, so no `RecipeDef` literal changed). `PACK_FORMAT` 53. Conditions: `violent-sickness` (24 h) and `poisoning` (48 h), with no slot, so a meal eaten ill feeds and does not cure; the 400/500 per mille chances are content. Preparation in the sim: an ingredient that needs a step is not taken for a line of any dish or drink that does not perform it (one rule in `a2_model::reckon::ingredients_from`, the agent's own checks use the same `Content::sound_in`); cardinal refuses a food or drink recipe that names such an ingredient and lacks the step, and a step that prepares nothing. When it is made, each prepared ingredient fails with the hazard's own chance times the share of the cook's craft that does not reach (a master never fails; someone whose craft reaches nowhere fails as often as the thing would have harmed); a failed step spoils the batch (the work was done and is spent) and sickens the cook. Sickening the diners is the bad-meal work of a later phase: it needs a per-serving mark this phase does not add. Medicines and woven goods are not swallowed and take no step. Four new look-alike doubles (meadow crocus for kind leek, bitter conker for peeled chestnut, flag shoot for cattail shoot, ledge bell for ledge garlic) use the finds whose slot was free; each has its item, ingredient, cooked dish, recipe, codex lines and icons. The full table, with a reason per row, is `docs/ingredient-judgement.tsv`; a sim test requires every ingredient and fish to be in it once, the content to agree with each verdict, and the codex to say the reason of every non-safe one. | The shared 250 chance could not tell a mushroom from a bat and a fish could carry no risk at all. Putting hazards in a table keyed by item reaches both without a second path in the eating code. |
+| C1b.3 | **Knowing a double.** `identify_find` already substituted the double for its twin and the pantry already holds the double under its own name; what was missing was a belief that is acted on and corrected. A fact `ingredient-harm` (an item; 1 = eating it harms) now follows the pattern of `zone-venom`: a person who takes a double for its twin holds it at the least confidence a belief can have as 0, harmless; a person made ill by a double (raw, or in the dish of it, which keeps its harm) holds it as 1 at full confidence from then on; anyone told 1 by someone they trust holds it too (it travels like any fact, and lying about it is refused). Held, it is acted on: the finder is not fooled again (the double is spotted outright), a hungry person does not eat it as a safe raw supper, a cook does not cook with it (`avoided_kinds` filters it from the pantry the dish is made from; a recipe that names it is not made), and nobody hands it on (C1b.4). The agent reads the belief through the same view as an external controller's observation; no world state is read. The pantry observation is unchanged: a double is held under its own name, as the countryside rules said when they made it a real ingredient, so the mistake is a mistake of belief, and the codex line a person can read is what a keen controller would learn it from. A mistake and a warning on the same day: the existing rule that what a person saw for themselves that day is not undone by hearsay that day holds, so the word a stranger gives the same afternoon does not move them until the next day. Alternatives rejected: masking the double as its twin in the observation and translating every act back (it touches every funnel that names a kind, to model what the name already does); a per-person list of known doubles in `Larder` (no teaching, no telling, a second store beside the beliefs). | The belief machinery already does revision, trust and spreading, and the decision evidence already measures wrong beliefs; a new store would have none of that. |
+| C1b.4 | **No poison by an ordinary act.** One function, `World::refuse_harmful_food(giver, kind)` (with `bundle_known_harmful` over a bundle), says an act that would put food into another's hands is refused when the actor's own knowledge says it harms, and `NotAllowedHere` is the failure (a dedicated `Failure` waits for the protocol bump of the restaurant phase, which will call the same function from its serve and host acts). It guards every hand-over that exists: `GiveGift` of food, an exchange proposed or settled (a sale, a trade, a commission's payment or wares: all through `cooked_hand_over_ok`), and cooking (`plan_make`: a dish named for a known double is never begun, a dish of any ingredient never takes one). The same acts by someone who does not know go ahead and are the accident it is. A raw ingredient that carries a hazard is not covered: it is an ingredient, everyone knows eels want cooking, and a gatherer who sells a cook raw cassava is not poisoning anyone; a cook cannot make a prepared thing into a dish without its step. Test `a_controller_that_knows_a_thing_harms_cannot_hand_it_on_by_any_ordinary_act` drives an external controller through gift, sale, cooking and the dish. | The restriction is on the knowing, as the locked decision says, and one function keeps C3's paths from drifting. |
+| C1b.5 | **Evidence for the register row.** A tuning-trace event `Harmed` (who, what, whether they knew, and whether it was a double, a raw thing eaten with its risk known, or a step gone wrong) feeds a worldlab reader, "Poisonous raw ingredients eaten by mistake, and who" (watch, section What it costs, read at days 7, 14 and 30): the share of the living made ill by mistake in the week, with the knowing and unknowing counted apart, those who hold the warning by being harmed and those only told, those harmed twice by the same double, and the harms by week of the capture. Bands are at most 3%, 2% and 1% of people. | Rare, falling after teaching, and fallen on the unknowing are three claims; each is a field of the reading. |
 
 ## 15. Campaign log
 
 Append as you go: date, phase, what was done, evidence (test names, batch directories, key
 numbers), exceptions and their reasons. The final report (§0.7) goes at the end.
 
-*(empty)*
+### C0 (orchestrator): measure — 2026-10-09
+
+Tree at 9f3db14 (meal-provenance capture, meal_share reader, longevity overlay). Runs:
+`batches/c0-200` (seeds 1..3, 200 people, exercise profile, `experiments/longevity.kdl`, day cap 180;
+all three reach day 180 as `Stalled`, i.e. the cap), `batches/bench-c0.json` (bench, seed 42, 60 days),
+`batches/c0-1000` (seed 1, 1,000 people, same profile; see below). Batches are not committed.
+
+**Baseline, 200 people, seed 1 (health.json `meals`; seeds 2 and 3 completed but their health
+reports were not rendered, the figures below are seed 1 and are the reference for the paired C1a
+comparison):**
+
+| Reading | Value |
+|---|---|
+| Fresh-meal share (person-cooked servings / all food servings), trailing week | day 7 **14‰** (36 of 2,567), day 14 **8‰**, day 30 **0‰**, day 60 and after **0‰** |
+| Whole run | 59 of 37,112 servings person-cooked (**1.6‰**); 36,870 bought cooked (99.4%); 183 raw; 0 favourites; **0 maker-unknown** |
+| Cooked by eater / by other | 44 / 15 (the 15 changed hands in a paid exchange) |
+| People with cooking slotted | 5 of 186 living at the horizon; median proficiency 3‰, max 6‰ |
+| Cook time | 830 minutes of 48.2 M observed actor-minutes (**0‰**) |
+| Empty pantries | 6% on day 1, 17.5% by day 14, rising to about a third later |
+| Hunger | share of person-days ended fed **562‰**; hungry at checkpoint: day 7 170‰, day 14 ~200‰, day 30 **317‰**; 677‰ hungry at the horizon |
+| Money | food is 770,554 of 6.86 M col of sinks (**11.2%**); drink 49,727 (0.7%); beds 14.5%, rent 50%; sources: monsters 16.4 M, shop stock sales 1.25 M |
+| Drinks | 5,183 bought, 4 made, 0 other (no counter exists) |
+| Poorest tenth slept in a bed and ate (existing gate) | day 7 350‰, day 14 200‰, day 30 **50‰** — already far under its 85-90% band on this tree; "no regression" below means no worse than this |
+
+**Verdict on the historical estimate.** The "about 1%" figure is confirmed in order of magnitude
+and understated for the early game: 1.4% on day 7, falling to zero by day 30. Meals are
+overwhelmingly shop-bought. The instrument classifies every serving (maker-unknown is zero).
+
+**Performance baseline** (bench, seed 42, native, 60 days; measured while a build was running on
+the same four cores, so noisy): 200 people **70.4 s**, 1,000 people **377.7 s** (≈6.3 s per
+simulated day), snapshot 65.5 MB and 255.6 MB. Proposed budget: a 1,000-person 60-day run at most
+**1.3 x** the baseline (≈490 s) on an idle machine, re-measured alone in C4 and C9.
+
+**Thresholds fixed at C0 (proposals; the owner may revise):**
+
+- Hunger adequacy (gate from C1a): share of person-days ended fed no lower than **562‰**, and
+  the day-30 hungry share no higher than **317‰**, on the paired 200-person seeds through C2;
+  from C3 on, fed person-days at least **700‰** (restaurants and stalls exist). The "cooked meal
+  within a bounded wait" reading is taken at the shop/kitchen level in C1a: the bound is one
+  waking day.
+- Money flow (gate from C4): total col supply within **±20%** of the C0 run at day 180, and food
+  col removed from the economy (ingredients, fuel, fees) at least **3%** of sinks so food is
+  still a sink, not only a transfer.
+- Food time (gate from C2): cooking, eating, waiting for a meal and obtaining ingredients at most
+  **8%** of waking actor-minutes (baseline cooking is 0.02%).
+- Early ramp points (§11.1): the day-7 start is 1.4%, so 20 / 45 / 65 / 80 stays; no change.
+- Drinks (§8.3): baseline is 5,183 bought to 4 made per seed-1 run, 0 over a counter; no share
+  marker until C3 has measured one.
+
+**1,000 people, seed 1, day cap 14** (a full 180-day 1,000-person run stores about 25 GB of daily
+snapshots and filled the disk, so the long-horizon 1,000-person reading is taken at the end of the
+campaign, C9, with snapshot pruning): fresh-meal share **9‰ on day 7** (125 of 12,723) and **8‰ on
+day 14** (98 of 11,588); 17 of 983 living with cooking slotted; fed share of person-days 916‰ over
+the first fortnight. This agrees with the 200-person range: the historical estimate holds at 1,000
+people at **0.8% to 1.4%** over the first two weeks. (200-person day 30 onward: 0%.)
+
+### C1a (implementer): the basic provisioning path - 2026-10-09
+
+Delivered in two commits on `claude/cooking-c0-measure`: tiers, plain fare and the kitchen ladder
+(C1a.1), then the carry rule, named-food dispositions and the cooking decision (C1a.2-4, decisions in
+section 14). Content: `larder/provisions.kdl` (six keeping dishes with recipes), kitchen fees on every
+town, `PACK_FORMAT` 52, `content/ids.lock` regenerated.
+
+**Exit run.** Overlay `experiments/no-shop-meals.kdl` removes the 168 cooked-dish stock lines of every
+vendor (real stock untouched); with `experiments/longevity.kdl`, 200 people, exercise profile, 180
+days, seeds 1..3, one batch at a time: `batches/g3-s1`, `g3-s2`, `g3-s3` (binary `batches/wl-g3`;
+snapshots pruned after each run, health JSON kept). Reference: `batches/c0-200`.
+
+| Reading (seeds 1 / 2 / 3, median) | C0 baseline (shops sell meals) | C1a, shop meals removed |
+|---|---|---|
+| Fed share of person-days (gate: at least 562) | 562 / 553 / 607 (562) | 911 / 894 / 905 (**905**) |
+| Hungry at day 30 (gate: at most 317) | 317 / 349 / 320 (320) | 144 / 137 / 137 (**137**) |
+| Hungry at day 14 | 232 / 239 / 194 (232) | 150 / 206 / 175 (175) |
+| Hungry at day 7 | 170 / 150 / 130 (150) | 145 / 170 / 120 (145) |
+| Hungry at days 2-3 | 50-60 | 70-160 (worse: the first days are spent buying and cooking) |
+| Hungry at the horizon | 677 / 640 / 566 | 220 / 219 / 188 |
+| Poorest tenth, bed and meal: day 7 | 350 / 350 / 350 | 200 / 350 / 50 (**median 200, below**) |
+| Poorest tenth: day 14 | 200 / 200 / 263 | 200 / 200 / 100 (200, equal) |
+| Poorest tenth: day 30 | 50 / 105 / 52 | 200 / 263 / 150 (200, above) |
+| Meals eaten that a player cooked, day 14 / day 30 | 8 / 0 | 951 / 962 (seed 1) |
+| Cooked servings held outside a sitting, any checkpoint, any seed | n/a | **0** |
+| Departures fed / carrying food that keeps (seeds 1..3) | n/a | 789 / 795 / 778 and 573 / 609 / 547 |
+| Cooking minutes / observed actor-minutes | 0 | 24 per mille (inside the 8% food-time budget) |
+
+Gates: hunger adequacy is met on all three seeds (both thresholds, with the day-14 and day-30 readings
+well inside the baseline); the carry invariant holds over the whole batch; the tier property test
+and the named-food tests pass. **The poorest-tenth guard is not met at day 7 on the median** (200 against
+350; one seed matches, two are lower), is equal at day 14 and better at day 30. Reading: the cohort is
+the 20 lowest wallets that day, mostly level-1 people who do not earn (wallets of 0-4 col, rough
+sleepers by their own policy); their bed counts fell from 8/7/9 to 4/7/1 while meals eaten rose from
+13/16/15 to 17/17/18. I found no cooking cost that explains it (a gruel costs about what a tavern
+porridge did, and no more beds were skipped across the whole population: the sleep-place markers are
+within noise), so I treat it as a cohort-selection and small-sample effect, not a defect of the
+provisioning path, but it is a recorded gate miss, not a pass. Experiments used: 1 of 5 (C1a.4); the
+first run (g2, before it) read fed 817 / 791 / 800, day-30 hungry 204 / 217 / 242, poorest tenth day 7
+400 / 300 / 150.
+
+**Side effects to know about (all seeds, day 14/30 against baseline).** Cooking is a livelihood now:
+"all gathering and making trades together" 277 -> 517 and 220 -> 597 (seed 1) and the like in seeds 2
+and 3; "meals eaten that a player cooked" 8 -> 951; payments between players rise by about 20-100%;
+the median level of the living and of the highest tenth is about one level lower at day 30, and quest
+and guild-works markers move (squads, halls, quests finished in a week). Time spent cooking and
+queuing for a fire is the plain reading; none of these rows is a C1a gate. 39,000-40,000 cooked servings
+per seed are lost uneaten at the end of their sitting (against about 64,000 eaten): a cook makes a
+batch for one. That waste is the lever C2 (shared tables, leftovers, charity) is meant to use.
+
+**Tests.** Focused: a2-agent 391 pass; a2-sim 796 pass, 36 fail (the same 36 as before this phase);
+a2-model all pass; a2-worldlab all pass but two (`tuning_catalogue::tests::inventory_includes_vectors_and_entity_local_numbers`
+and `overlay_context_is_preserved_and_masked_points_are_explicit`); a2-analysis 2 fail
+(`a_real_run_is_reckoned_once...`, `each_life_is_stays_end_to_end...`); a2-cardinal 12 fail; a2-content 1 fail
+(`armor_slots_are_required_only_for_armor_when_loading`). The worldlab tuning-catalogue pair, the analysis pair
+and the content test fail identically on a clean checkout of the C0 commit (checked in a separate worktree). The
+report tests' "climb" fixture (seed 1, four days) assumed nobody clears the first floor in that time; with
+this phase's agents the world clears it itself on day 3, so the fixture now runs seed 2, where the
+assumption holds (11 report tests recovered).
+
+**Full gate, run once at the end** (`make ci`, because this phase changes the pack format, the sim's
+causal state and the agents' decisions, which only the determinism step covers): lint-floats and
+lint-banned pass; **determinism passes** for every world seed and every battle scenario (separate
+processes, identical hashes); the tests and battle checks fail, in tests that this phase did not
+touch and that fail identically on a clean checkout of the C0 commit: a2-sim 36, a2-cardinal 12,
+a2-cards 13, a2-worldlab 12 (all features; 3 with default features), a2-analysis 2, a2-content 1,
+a2-protocol 1, and in the battle-text crate 6 and in `battlelab check` the `boss-clears`,
+`narration-parties` and `dependencies` (no network) checks; the battle crates are not changed by
+this phase. So `make ci` does not pass on this tree, before or after C1a; nothing it newly fails is mine.
+
+**Exceptions.** (1) The hungry-share and carry rows are not in the marker registry
+(`docs/BALANCE-MARKERS.md`, `marker_*.rs`); they are read from `worldlab health` meals. (2) Poorest
+tenth, day 7, as above. (3) Preexisting failures listed above are not cleared.
+
+### HANDOFF (session ended by the owner, 2026-10-09) — read this first to resume
+
+**Where the work stands**
+
+| Phase | State |
+|---|---|
+| C0 Measure | **Done.** Baseline, thresholds and perf baseline logged above. |
+| C1a Provisioning path | **Done, one gate miss logged** (poorest tenth, day 7). Commits 4e2b383, b7df727, 638d813. |
+| C1b Close the sources | **Implemented; committed as a work-in-progress checkpoint** (C1b.1 to C1b.5 are described in the C1b log rows). Exit gates partly verified, see below. The agent that was doing it was stopped mid-phase, so it never wrote its closing report. |
+| Test repair (pre-existing failures) | **Partly done.** Two commits (e954ecf, 2fe0412) fixed one a2-content and one conformance test. The other clusters below are untouched. |
+| C2 to C9 | **Not started.** |
+
+**C1b exit run** (200 people, 180 days, seeds 1 to 3, current tree; batch dirs are not committed):
+fed share of person-days 898 / 884 / 915 per mille (gate: at least 562, C0 seed 1); hungry on day
+30 144 / 236 / 132 per mille (gate: at most 317); poorest tenth who slept in a bed and ate, day 7:
+200 / 350 / 300 per mille (C0 seed 1: 350; band 85%; **still a miss**, day 14 and day 30 not
+read at handoff); the person-cooked share of servings read 939 to 979 per mille
+(94% to 98%) from day 7 on, which is far above the ramp and should be re-read against the
+sitting definition of the metric (§11.1) in C2 before it is trusted as the fresh-meal share.
+At handoff the tree compiles, `a2-agent` (391), `a2-content` (64) and `a2-model` tests pass,
+`a2-cardinal codex-gaps content` reports 0 unsaid and `check-bridge` passes.
+
+**Not verified at handoff (do these before calling C1b done):**
+1. `cargo xtask determinism` has not been run on the C1b tree.
+2. The a2-sim, a2-worldlab, a2-analysis, a2-protocol, a2-cards and battle-text test crates were not
+   run on the C1b tree. Cardinal's 12 failures are the same 12 that fail on 9f3db14.
+3. The poorest-tenth gate on days 7, 14 and 30 (up to four tuning experiments remain).
+4. A single-pass review of the `refuse_harmful_food` hook (`NotAllowedHere` stands in until a
+   dedicated `Failure` arrives with the C3 protocol bump).
+
+**Failing tests that predate this campaign** (all fail on 9f3db14, verified): a2-sim about 36
+(seeded boss/combat/expedition/floors/bridge::work tests, e.g.
+`boss::tests::a_prize_the_winner_cannot_carry_is_left_in_the_room`: "some seeded attempt ends as
+asked" at crates/sim/src/boss.rs:272; the searched seeds no longer reach the asked state), a2-cardinal 12, a2-cards 13, a2-worldlab 12 (with all
+features), a2-analysis 2, a2-protocol 1, battle-text 6, and the battlelab checks `boss-clears`,
+`narration-parties` and `dependencies` (the last needs a network). `make ci` cannot pass until these
+are repaired; that is a precondition of the **Complete** outcome (§0.6).
+
+**How to resume**
+
+1. `git fetch && git checkout claude/cooking-c0-measure`. Install mold 3.0.0 from the GitHub
+   release if you want the fast linker (`.cargo/config.toml` already asks for `-fuse-ld=mold`).
+2. Build the run tool: `cargo build --profile iteration -p a2-worldlab`; copy `target/iteration/worldlab` to
+   `batches/<name>` before a long run (`batches/` is gitignored; never reuse an output dir).
+   Standard judging run: `worldlab batch --seeds 1..3 --players 200 --profile exercise --overlay
+   experiments/longevity.kdl --day-cap 180 -o batches/<new>`.
+3. **Disk**: a 200-player 180-day seed writes about 5.8 GB of daily snapshots. Delete
+   `batches/*/s*/snapshots/d*.bin` except `d000` and every 30th after each run, or the disk fills
+   (it did, twice). A full 1,000-person 180-day run needs about 25 GB; plan for that in C9.
+4. **Order**: finish C1b (items above) → C2 → C3 → C4 → C5 → C6; C7 and C8 can run beside C2 to C4.
+   The poison judgement source table is in `docs/ingredient-judgement.tsv`.
+5. Do not run `pkill -f` with a pattern that appears in your own command line; it kills the shell.
+6. Hardware used here: 4 cores, 15 GB RAM, roughly 6 to 7 minutes per 200-person 180-day seed.
+
+**Process notes:** work was split across subagents (one on the code tree at a time, plus a
+read-only content-judgement agent). The campaign document's "never push" rule was overridden by the
+owner's stop hook; commits on this branch are pushed at checkpoints.

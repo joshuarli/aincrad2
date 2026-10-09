@@ -158,7 +158,7 @@ Current versions (social/psychological campaign):
 | Constant | Value | Defined in |
 |---|---|---|
 | `PROTOCOL_VERSION` | 27 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 52 | `crates/content/src/lib.rs` |
+| `PACK_FORMAT` | 54 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 14 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 12 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 4 | `crates/story/src/lib.rs` |

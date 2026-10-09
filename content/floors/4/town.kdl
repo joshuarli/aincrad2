@@ -24,7 +24,7 @@ town "Rovia" {
     house-drink "Rovia Mint Rice Cup"
     bathhouse-fee 98
     brewhouse #true
-    kitchen-fee 25
+    kitchen-fee 3
     market-day 3
 }
 
@@ -35,7 +35,7 @@ town "Usco" {
     house-drink "Usco Pear Cider"
     bathhouse-fee 74
     brewhouse #true
-    kitchen-fee 16
+    kitchen-fee 4
     market-day 6
     grocer-lacks "Coffee Beans"
 }
@@ -86,13 +86,6 @@ errand "a-taste-nearly-remembered" {
 vendor "rovia-tavern" {
     location "Rovia"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -103,7 +96,6 @@ vendor "rovia-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Rovia Boatman's Rice" price=156
     stock "Rovia Mint Rice Cup" price=29
 }
 
@@ -138,13 +130,6 @@ vendor "rovia-grocer" {
 vendor "usco-tavern" {
     location "Usco"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -155,7 +140,6 @@ vendor "usco-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Usco Pear Curd" price=131
     stock "Usco Pear Cider" price=74
 }
 

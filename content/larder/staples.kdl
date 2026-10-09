@@ -133,6 +133,7 @@ item "Dried Red Beans" {
 ingredient "Dried Red Beans" {
     group "grain"
     from how="shop"
+    raw-risk "food-poisoned"
 }
 
 item "Coffee Beans" {

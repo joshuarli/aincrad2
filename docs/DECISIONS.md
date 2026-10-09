@@ -1553,3 +1553,28 @@ existing memory, storage and CPU budgets. An archive container or save-layout
 change needs its own format update and rejection of incompatible histories.
 Dependency approval does not establish a compressed candidate's acceptance;
 the dependency declaration itself changes no history format or simulation rule.
+
+### D83 — The world eats what its cooks make (cooking overhaul)
+
+**Decision.** Food has three tiers (raw, food that keeps, a meal cooked to be eaten at once). A
+cooked meal belongs to a sitting at a table and is lost with it; what travels is the fed condition
+and food that keeps. Plain fare needs no slotted craft and teaches nothing unslotted. Shops will
+sell raw ingredients only. The decisions made along the way are in the decision log of
+[COOKING-OVERHAUL.md](COOKING-OVERHAUL.md) (rows P1-P13 and C1a.1 onward).
+
+**Why.** Shop meals at a few col made cooking pointless, and a meal carried round the world
+made the table nothing. Binding a serving to a checkable sitting keeps the rule an invariant and
+not a habit.
+
+**Constraints.** The carry invariant is validated in every world and property-tested.
+`PACK_FORMAT` 52; content fingerprints changed.
+
+**Closing the sources (C1b).** No shop stocks a dish and Cardinal refuses a table in which anything but a
+cook's making hands one out (a `genuine` favourite in a chest is the one exception). Raw hazards moved
+into a table keyed by item (`Content.hazards`, so a fish carries one like an ingredient) with a chance
+of its own, and a dish or drink that needs a step of preparation (soak, boil, dress) names it; the
+judgement of every ingredient is `docs/ingredient-judgement.tsv`. What a person knows of a look-alike
+double is a belief (`ingredient-harm`), learned by being made ill and carried in talk, and one rule
+(`World::refuse_harmful_food`) says no ordinary act delivers food the actor knows harms. `PACK_FORMAT` 53.
+Rejected: masking the double as its twin in the pantry observation and translating every act back;
+a per-person list of known doubles beside the beliefs.

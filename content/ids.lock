@@ -702,84 +702,87 @@ item "Clear Root" 302
 item "False Root" 303
 item "Bright Honey" 304
 item "Kind Leek" 305
-item "Home Spice" 306
-item "Long Grass" 307
-item "Moon Milk Pudding" 308
+item "Meadow Crocus" 306
+item "Home Spice" 307
+item "Long Grass" 308
+item "Moon Milk Pudding" 309
 recipe "moon-milk-pudding" 120
-item "Kind Leek Stew" 309
+item "Kind Leek Stew" 310
 recipe "kind-leek-stew" 121
-item "Open Almond Roast" 310
+item "Open Almond Roast" 311
 recipe "open-almond-roast" 122
-item "Wake Leaf Fritters" 311
+item "Wake Leaf Fritters" 312
 recipe "wake-leaf-fritters" 123
-item "Drowsy Fig Preserve" 312
+item "Drowsy Fig Preserve" 313
 recipe "drowsy-fig-preserve" 124
-item "Warm Ginger Cup" 313
+item "Warm Ginger Cup" 314
 recipe "warm-ginger-cup" 125
-item "Bright Honey Milk" 314
+item "Bright Honey Milk" 315
 recipe "bright-honey-milk" 126
-item "Home Spice Tea" 315
+item "Home Spice Tea" 316
 recipe "home-spice-tea" 127
-item "Clear Seed Tea" 316
+item "Clear Seed Tea" 317
 recipe "clear-seed-tea" 128
-item "Clear Root Tonic" 317
+item "Clear Root Tonic" 318
 recipe "clear-root-tonic" 129
-item "Twitch Leaf Fritters" 318
+item "Twitch Leaf Fritters" 319
 recipe "twitch-leaf-fritters" 130
-item "Hollow Rye Fritters" 319
+item "Hollow Rye Fritters" 320
 recipe "hollow-rye-fritters" 131
-item "Wakeful Fig Fritters" 320
+item "Wakeful Fig Fritters" 321
 recipe "wakeful-fig-fritters" 132
-item "False Root Fritters" 321
+item "False Root Fritters" 322
 recipe "false-root-fritters" 133
-item "Uncracked Ox Horn" 322
-item "Storm Hornet Wing Rib" 323
-item "Broadback Gill Bar" 324
-item "Copper Bell Otolith" 325
-item "Redstone Cooper Pin" 326
-item "Lapis Rivet Die" 327
-item "Herd Ledger Seal" 328
-item "Horn Ferrule Spear" 329
-recipe "make-horn-ferrule-spear" 134
-item "Wing Rib Fleuret" 330
-recipe "make-wing-rib-fleuret" 135
-item "Cooper's Cap" 331
-recipe "make-cooper-s-cap" 136
-item "Square Rivet Jerkin" 332
-recipe "make-square-rivet-jerkin" 137
-item "Seal Head Staff" 333
-recipe "make-seal-head-staff" 138
-item "Bullbous Hook Axe" 334
-recipe "make-bullbous-hook-axe" 139
-item "Broadback War Pick" 335
-recipe "make-broadback-war-pick" 140
-item "Herd King Greataxe" 336
-recipe "make-herd-king-greataxe" 141
-item "Pasture Switch Rod" 337
-recipe "make-pasture-switch-rod" 142
-item "Copper Ring Rod" 338
-recipe "make-copper-ring-rod" 143
-item "Urbus Cream Cupboard" 339
-recipe "make-urbus-cream-cupboard" 144
-item "Taran Hide Rug" 340
-recipe "make-taran-hide-rug" 145
-item "Mesa Window Bench" 341
-recipe "make-mesa-window-bench" 146
-recipe "make-mesa-fleuret" 147
-recipe "make-wind-hook" 148
-recipe "make-herdsman-mace" 149
-recipe "make-redstone-spear" 150
-recipe "make-ur-broadblade" 151
-recipe "make-taurus-pick" 152
-recipe "make-windward-cap" 153
-recipe "make-highland-jerkin" 154
-recipe "make-taurus-mail-sleeves" 155
-recipe "make-redstone-greaves" 156
-recipe "make-mesa-guard" 157
-recipe "make-gale-staff" 158
-recipe "make-kingbreaker-axe" 159
-recipe "shape-mesa-haft" 160
-recipe "fit-mesa-rivets" 161
+item "Crocus Broth" 323
+recipe "crocus-broth" 134
+item "Uncracked Ox Horn" 324
+item "Storm Hornet Wing Rib" 325
+item "Broadback Gill Bar" 326
+item "Copper Bell Otolith" 327
+item "Redstone Cooper Pin" 328
+item "Lapis Rivet Die" 329
+item "Herd Ledger Seal" 330
+item "Horn Ferrule Spear" 331
+recipe "make-horn-ferrule-spear" 135
+item "Wing Rib Fleuret" 332
+recipe "make-wing-rib-fleuret" 136
+item "Cooper's Cap" 333
+recipe "make-cooper-s-cap" 137
+item "Square Rivet Jerkin" 334
+recipe "make-square-rivet-jerkin" 138
+item "Seal Head Staff" 335
+recipe "make-seal-head-staff" 139
+item "Bullbous Hook Axe" 336
+recipe "make-bullbous-hook-axe" 140
+item "Broadback War Pick" 337
+recipe "make-broadback-war-pick" 141
+item "Herd King Greataxe" 338
+recipe "make-herd-king-greataxe" 142
+item "Pasture Switch Rod" 339
+recipe "make-pasture-switch-rod" 143
+item "Copper Ring Rod" 340
+recipe "make-copper-ring-rod" 144
+item "Urbus Cream Cupboard" 341
+recipe "make-urbus-cream-cupboard" 145
+item "Taran Hide Rug" 342
+recipe "make-taran-hide-rug" 146
+item "Mesa Window Bench" 343
+recipe "make-mesa-window-bench" 147
+recipe "make-mesa-fleuret" 148
+recipe "make-wind-hook" 149
+recipe "make-herdsman-mace" 150
+recipe "make-redstone-spear" 151
+recipe "make-ur-broadblade" 152
+recipe "make-taurus-pick" 153
+recipe "make-windward-cap" 154
+recipe "make-highland-jerkin" 155
+recipe "make-taurus-mail-sleeves" 156
+recipe "make-redstone-greaves" 157
+recipe "make-mesa-guard" 158
+recipe "make-gale-staff" 159
+recipe "make-kingbreaker-axe" 160
+recipe "shape-mesa-haft" 161
+recipe "fit-mesa-rivets" 162
 location "Urbus" 10
 location "Taran" 11
 location "South Pasture" 12
@@ -864,102 +867,102 @@ pattern "Silk and Patience" 15
 pattern "The Brood Answers" 16
 pattern "The Queen's Descent" 17
 boss "Nephila Regina" 4
-item "Mist Wolf Pelt" 342
-item "Greyback Fang" 343
-item "Glassweb Silk" 344
-item "Spider Venom Sac" 345
-item "Ironbark Knot" 346
-item "Elf-Tempered Rivet" 347
-item "Mist Draught" 348
-item "Split Banner Token" 349
-item "Regina Silk Heart" 350
-item "Nerius Black Heartwood" 351
-item "Fog Needle" 352
-item "Root Crescent" 353
-item "Mistwood Staff" 354
-item "Silk Cutter" 355
-item "Elf Pike" 356
-item "Blackbark Maul" 357
-item "Sentinel Greatsword" 358
-item "Nerius Cleaver" 359
-item "Regina Fang Blade" 360
-item "Fogbound Sword" 361
-item "Mist Thorn Knife" 362
-item "Root Knob Mace" 363
-item "Mistfall Greatsword" 364
-item "Fogsplit Greataxe" 365
-item "Mist Glade Halberd" 366
-item "Grove Thorn War Pick" 367
-item "Mist Hood" 368
-item "Wolfhide Coat" 369
-item "Glassweb Bracers" 370
-item "Elf Mail Chausses" 371
-item "Barkward Cloak" 372
-item "Fog Cured Bracers" 373
-item "Root Hide Leggings" 374
-item "Mist Wolf Rib" 375
-item "Fog Bat Breast" 376
-item "Brood Spider Leg Meat" 377
-item "Forest Chestnut" 378
-item "Velvet Mushroom" 379
-item "Rowan Fruit" 380
-item "Fern Crozier" 381
-item "Rain Nettle" 382
-item "Beech Nut" 383
-item "Chestnut Paste Bait" 384
-item "Silk Nest Grub" 385
-item "Dessel Acorn Meal" 386
-item "Wolf Ribs with Chestnuts" 387
-recipe "wolf-ribs-with-chestnuts" 162
-item "Bat Breast with Rowan" 388
-recipe "bat-breast-with-rowan" 163
-item "Spider Leg Cream Pan" 389
-recipe "spider-leg-cream-pan" 164
-item "Beech Reach Fish Loaf" 390
-recipe "beech-reach-fish-loaf" 165
-item "Root Run Fry" 391
-recipe "root-run-fry" 166
-item "Forest Three-Fish Pot" 392
-recipe "forest-three-fish-pot" 167
-item "Char and Barbel under Leaves" 393
-recipe "char-and-barbel-under-leaves" 168
-item "The Beech Feast" 394
-recipe "the-beech-feast" 169
-item "Nettle Root Broth" 395
-recipe "nettle-root-broth" 170
-item "Rowan Nut Tart" 396
-recipe "rowan-nut-tart" 171
-item "Dessel Mushroom Noodles" 397
-recipe "dessel-mushroom-noodles" 172
-item "Forest Dumpling Skewers" 398
-recipe "forest-dumpling-skewers" 173
-item "Zumfut Chestnut Supper" 399
-recipe "zumfut-chestnut-supper" 174
-item "Dessel Rowan Milk Cakes" 400
-recipe "dessel-rowan-milk-cakes" 175
-item "Zumfut Nut Ale" 401
-recipe "zumfut-nut-ale" 176
-item "Dessel Rowan Cup" 402
-recipe "dessel-rowan-cup" 177
-item "Beech Milk Tea" 403
-recipe "beech-milk-tea" 178
-item "Rowan Cellar Wine" 404
-recipe "rowan-cellar-wine" 179
-item "Rain Nettle Draught" 405
-recipe "rain-nettle-draught" 180
-item "Strong Rain Nettle Draught" 406
-recipe "strong-rain-nettle-draught" 181
-item "Warm Chestnut Milk" 407
-recipe "warm-chestnut-milk" 182
-item "Bark, Rivet and Seam" 408
-item "A Mistwood Forester's Table" 409
-item "Under a Low Cellar Roof" 410
-item "The Frontier Blade" 411
-item "Iron around Living Wood" 412
-item "The Dry Thread" 413
-item "Grain beneath the Hand" 414
-item "Nerius Cut Open" 415
-item "Where the Beech Falls" 416
+item "Mist Wolf Pelt" 344
+item "Greyback Fang" 345
+item "Glassweb Silk" 346
+item "Spider Venom Sac" 347
+item "Ironbark Knot" 348
+item "Elf-Tempered Rivet" 349
+item "Mist Draught" 350
+item "Split Banner Token" 351
+item "Regina Silk Heart" 352
+item "Nerius Black Heartwood" 353
+item "Fog Needle" 354
+item "Root Crescent" 355
+item "Mistwood Staff" 356
+item "Silk Cutter" 357
+item "Elf Pike" 358
+item "Blackbark Maul" 359
+item "Sentinel Greatsword" 360
+item "Nerius Cleaver" 361
+item "Regina Fang Blade" 362
+item "Fogbound Sword" 363
+item "Mist Thorn Knife" 364
+item "Root Knob Mace" 365
+item "Mistfall Greatsword" 366
+item "Fogsplit Greataxe" 367
+item "Mist Glade Halberd" 368
+item "Grove Thorn War Pick" 369
+item "Mist Hood" 370
+item "Wolfhide Coat" 371
+item "Glassweb Bracers" 372
+item "Elf Mail Chausses" 373
+item "Barkward Cloak" 374
+item "Fog Cured Bracers" 375
+item "Root Hide Leggings" 376
+item "Mist Wolf Rib" 377
+item "Fog Bat Breast" 378
+item "Brood Spider Leg Meat" 379
+item "Forest Chestnut" 380
+item "Velvet Mushroom" 381
+item "Rowan Fruit" 382
+item "Fern Crozier" 383
+item "Rain Nettle" 384
+item "Beech Nut" 385
+item "Chestnut Paste Bait" 386
+item "Silk Nest Grub" 387
+item "Dessel Acorn Meal" 388
+item "Wolf Ribs with Chestnuts" 389
+recipe "wolf-ribs-with-chestnuts" 163
+item "Bat Breast with Rowan" 390
+recipe "bat-breast-with-rowan" 164
+item "Spider Leg Cream Pan" 391
+recipe "spider-leg-cream-pan" 165
+item "Beech Reach Fish Loaf" 392
+recipe "beech-reach-fish-loaf" 166
+item "Root Run Fry" 393
+recipe "root-run-fry" 167
+item "Forest Three-Fish Pot" 394
+recipe "forest-three-fish-pot" 168
+item "Char and Barbel under Leaves" 395
+recipe "char-and-barbel-under-leaves" 169
+item "The Beech Feast" 396
+recipe "the-beech-feast" 170
+item "Nettle Root Broth" 397
+recipe "nettle-root-broth" 171
+item "Rowan Nut Tart" 398
+recipe "rowan-nut-tart" 172
+item "Dessel Mushroom Noodles" 399
+recipe "dessel-mushroom-noodles" 173
+item "Forest Dumpling Skewers" 400
+recipe "forest-dumpling-skewers" 174
+item "Zumfut Chestnut Supper" 401
+recipe "zumfut-chestnut-supper" 175
+item "Dessel Rowan Milk Cakes" 402
+recipe "dessel-rowan-milk-cakes" 176
+item "Zumfut Nut Ale" 403
+recipe "zumfut-nut-ale" 177
+item "Dessel Rowan Cup" 404
+recipe "dessel-rowan-cup" 178
+item "Beech Milk Tea" 405
+recipe "beech-milk-tea" 179
+item "Rowan Cellar Wine" 406
+recipe "rowan-cellar-wine" 180
+item "Rain Nettle Draught" 407
+recipe "rain-nettle-draught" 181
+item "Strong Rain Nettle Draught" 408
+recipe "strong-rain-nettle-draught" 182
+item "Warm Chestnut Milk" 409
+recipe "warm-chestnut-milk" 183
+item "Bark, Rivet and Seam" 410
+item "A Mistwood Forester's Table" 411
+item "Under a Low Cellar Roof" 412
+item "The Frontier Blade" 413
+item "Iron around Living Wood" 414
+item "The Dry Thread" 415
+item "Grain beneath the Hand" 416
+item "Nerius Cut Open" 417
+item "Where the Beech Falls" 418
 chest "queen-cave-workbox" 14
 chest "mistwall-sewing-case" 15
 chest "root-hanger-chest" 16
@@ -978,62 +981,62 @@ dwelling "The Rowan Berth" 65
 dwelling "The Beech Mast Garret" 66
 dwelling "The Root Bridge House" 67
 dwelling "The Grove Edge House" 68
-recipe "antivenom-paste" 183
-recipe "clear-sight-tonic" 184
-recipe "mistwood-draught" 185
-recipe "spiderweb-dressing" 186
-recipe "mist-snare-net" 187
-recipe "fog-veil-pot" 188
-recipe "make-fogbound-sword" 189
-recipe "make-mist-thorn-knife" 190
-recipe "make-root-knob-mace" 191
-recipe "make-mistfall-greatsword" 192
-recipe "make-fogsplit-greataxe" 193
-recipe "make-mist-glade-halberd" 194
-recipe "make-grove-thorn-war-pick" 195
-recipe "make-fog-cured-bracers" 196
-recipe "make-root-hide-leggings" 197
+recipe "antivenom-paste" 184
+recipe "clear-sight-tonic" 185
+recipe "mistwood-draught" 186
+recipe "spiderweb-dressing" 187
+recipe "mist-snare-net" 188
+recipe "fog-veil-pot" 189
+recipe "make-fogbound-sword" 190
+recipe "make-mist-thorn-knife" 191
+recipe "make-root-knob-mace" 192
+recipe "make-mistfall-greatsword" 193
+recipe "make-fogsplit-greataxe" 194
+recipe "make-mist-glade-halberd" 195
+recipe "make-grove-thorn-war-pick" 196
+recipe "make-fog-cured-bracers" 197
+recipe "make-root-hide-leggings" 198
 moment "Light under the roots" 48
-item "Green-light sketch" 417
+item "Green-light sketch" 419
 moment "The forest exhales" 49
 moment "A bridge of joined fingers" 50
 moment "The old tree's new branch" 51
-item "Moonroot leaf" 418
+item "Moonroot leaf" 420
 moment "Water beads on a web" 52
-item "Web bead sketch" 419
+item "Web bead sketch" 421
 moment "A bench built around a root" 53
 moment "The foxgloves lean together" 54
-item "Pressed foxglove" 420
+item "Pressed foxglove" 422
 moment "The amber ant road" 55
 moment "A hat on a fence post" 56
 moment "The fern uncurls" 57
-item "Fern rubbing" 421
+item "Fern rubbing" 423
 moment "The last drip lasts" 58
 moment "Moths at the green door" 59
 moment "Wood sorrel's folded hands" 60
-item "Wood sorrel leaf" 422
+item "Wood sorrel leaf" 424
 moment "A mushroom makes a roof" 61
 moment "The berry left for a bird" 62
-item "Berry-stained leaf" 423
+item "Berry-stained leaf" 425
 moment "Silver on the underside" 63
-item "Silver-backed leaf" 424
+item "Silver-backed leaf" 426
 moment "The branch chooses the current" 64
 moment "A trout between roots" 65
 moment "The black pool gives a moon" 66
 moment "Pale trunks without ends" 67
-item "Pale trunk charcoal" 425
+item "Pale trunk charcoal" 427
 moment "Rain beyond the frontier" 68
 moment "The clearing holds a birdcall" 69
 moment "A fiddle mended with thread" 70
-item "Blue bow thread" 426
+item "Blue bow thread" 428
 moment "A story told to the fire" 71
 quest "Silk for the Weaver" 2
-item "Antivenom Paste" 427
-item "Clear-Sight Tonic" 428
-item "Mistwood Draught" 429
-item "Spiderweb Dressing" 430
-item "Mist Snare Net" 431
-item "Fog Veil Pot" 432
+item "Antivenom Paste" 429
+item "Clear-Sight Tonic" 430
+item "Mistwood Draught" 431
+item "Spiderweb Dressing" 432
+item "Mist Snare Net" 433
+item "Fog Veil Pot" 434
 vista "The Pale Trunk Clearing" 4
 vista "The Frontier Rain Gap" 5
 errand "cloth-for-a-straight-blade" 6
@@ -1043,114 +1046,117 @@ vendor "zumfut-tavern" 18
 vendor "zumfut-grocer" 19
 vendor "dessel-tavern" 20
 vendor "dessel-grocer" 21
-item "Leaf Minnow" 433
-item "Root Gudgeon" 434
-item "Mist Roach" 435
-item "Woodland Chub" 436
-item "Dessel Dace" 437
-item "Russet Perch" 438
-item "Rain Trout" 439
-item "Moss Eel" 440
-item "Beech Bream" 441
-item "Long Barbel" 442
-item "Black Pool Char" 443
-item "Rootfather" 444
-item "Needle Rain" 445
+item "Leaf Minnow" 435
+item "Root Gudgeon" 436
+item "Mist Roach" 437
+item "Woodland Chub" 438
+item "Dessel Dace" 439
+item "Russet Perch" 440
+item "Rain Trout" 441
+item "Moss Eel" 442
+item "Beech Bream" 443
+item "Long Barbel" 444
+item "Black Pool Char" 445
+item "Rootfather" 446
+item "Needle Rain" 447
 water "Fallen Beech Reach" 7
 water "Dessel Root Run" 8
 water "Moonroot Black Pool" 9
-item "Giggle Cap" 446
-item "Gloom Cap" 447
-item "Peeled Chestnut" 448
-item "Lantern Berry" 449
-item "Sharp Mint" 450
-item "Dull Mint" 451
-item "Loose Berry" 452
-item "Long Root" 453
-item "Warm Acorn" 454
-item "Cold Acorn" 455
-item "Wake Nut" 456
-item "Quiet Fern" 457
-item "Clear Moss" 458
-item "Sour Moss" 459
-item "Heavy Beech Nut" 460
-item "Home Rowan" 461
-item "Giggle Cap Fritters" 462
-recipe "giggle-cap-fritters" 198
-item "Peeled Chestnut Roast" 463
-recipe "peeled-chestnut-roast" 199
-item "Heavy Beech Nut Bake" 464
-recipe "heavy-beech-nut-bake" 200
-item "Home Rowan Preserve" 465
-recipe "home-rowan-preserve" 201
-item "Quiet Fern Stew" 466
-recipe "quiet-fern-stew" 202
-item "Lantern Berry Juice" 467
-recipe "lantern-berry-juice" 203
-item "Wake Nut Milk" 468
-recipe "wake-nut-milk" 204
-item "Loose Berry Cup" 469
-recipe "loose-berry-cup" 205
-item "Clear Moss Tea" 470
-recipe "clear-moss-tea" 206
-item "Sharp Mint Tonic" 471
-recipe "sharp-mint-tonic" 207
-item "Gloom Cap Fritters" 472
-recipe "gloom-cap-fritters" 208
-item "Dull Mint Fritters" 473
-recipe "dull-mint-fritters" 209
-item "Cold Acorn Fritters" 474
-recipe "cold-acorn-fritters" 210
-item "Sour Moss Fritters" 475
-recipe "sour-moss-fritters" 211
-item "Ironbark Root Crook" 476
-item "Elf Sleeve Rivet" 477
-item "Rootfather Jaw Fork" 478
-item "Needle Rain Fin Ray" 479
-item "Moonroot Spool" 480
-item "Frontier Shear Plate" 481
-item "Dessel Weaver's Comb" 482
-item "Root Crook Hammer" 483
-recipe "make-root-crook-hammer" 212
-item "Sleeve Rivet Sword" 484
-recipe "make-sleeve-rivet-sword" 213
-item "Moonroot Silk Hood" 485
-recipe "make-moonroot-silk-hood" 214
-item "Shear Plate Bracers" 486
-recipe "make-shear-plate-bracers" 215
-item "Weaver's Beech Staff" 487
-recipe "make-weaver-s-beech-staff" 216
-item "Regina Thread Rapier" 488
-recipe "make-regina-thread-rapier" 217
-item "Rootfather Splitter" 489
-recipe "make-rootfather-splitter" 218
-item "Grove Silk Greatsword" 490
-recipe "make-grove-silk-greatsword" 219
-item "Beech Run Rod" 491
-recipe "make-beech-run-rod" 220
-item "Needle Rain Rod" 492
-recipe "make-needle-rain-rod" 221
-item "Rootway Drip Shelf" 493
-recipe "make-rootway-drip-shelf" 222
-item "Zumfut Silk Curtain" 494
-recipe "make-zumfut-silk-curtain" 223
-item "Dessel Chestnut Bed" 495
-recipe "make-dessel-chestnut-bed" 224
-recipe "make-fog-needle" 225
-recipe "make-root-crescent" 226
-recipe "make-mistwood-staff" 227
-recipe "make-silk-cutter" 228
-recipe "make-elf-pike" 229
-recipe "make-blackbark-maul" 230
-recipe "make-mist-hood" 231
-recipe "make-wolfhide-coat" 232
-recipe "make-glassweb-bracers" 233
-recipe "make-elf-mail-chausses" 234
-recipe "make-barkward-cloak" 235
-recipe "make-sentinel-greatsword" 236
-recipe "make-nerius-cleaver" 237
-recipe "shape-mistwood-haft" 238
-recipe "fit-mistwood-rivets" 239
+item "Giggle Cap" 448
+item "Gloom Cap" 449
+item "Peeled Chestnut" 450
+item "Bitter Conker" 451
+item "Lantern Berry" 452
+item "Sharp Mint" 453
+item "Dull Mint" 454
+item "Loose Berry" 455
+item "Long Root" 456
+item "Warm Acorn" 457
+item "Cold Acorn" 458
+item "Wake Nut" 459
+item "Quiet Fern" 460
+item "Clear Moss" 461
+item "Sour Moss" 462
+item "Heavy Beech Nut" 463
+item "Home Rowan" 464
+item "Giggle Cap Fritters" 465
+recipe "giggle-cap-fritters" 199
+item "Peeled Chestnut Roast" 466
+recipe "peeled-chestnut-roast" 200
+item "Heavy Beech Nut Bake" 467
+recipe "heavy-beech-nut-bake" 201
+item "Home Rowan Preserve" 468
+recipe "home-rowan-preserve" 202
+item "Quiet Fern Stew" 469
+recipe "quiet-fern-stew" 203
+item "Lantern Berry Juice" 470
+recipe "lantern-berry-juice" 204
+item "Wake Nut Milk" 471
+recipe "wake-nut-milk" 205
+item "Loose Berry Cup" 472
+recipe "loose-berry-cup" 206
+item "Clear Moss Tea" 473
+recipe "clear-moss-tea" 207
+item "Sharp Mint Tonic" 474
+recipe "sharp-mint-tonic" 208
+item "Gloom Cap Fritters" 475
+recipe "gloom-cap-fritters" 209
+item "Dull Mint Fritters" 476
+recipe "dull-mint-fritters" 210
+item "Cold Acorn Fritters" 477
+recipe "cold-acorn-fritters" 211
+item "Sour Moss Fritters" 478
+recipe "sour-moss-fritters" 212
+item "Conker Roast" 479
+recipe "conker-roast" 213
+item "Ironbark Root Crook" 480
+item "Elf Sleeve Rivet" 481
+item "Rootfather Jaw Fork" 482
+item "Needle Rain Fin Ray" 483
+item "Moonroot Spool" 484
+item "Frontier Shear Plate" 485
+item "Dessel Weaver's Comb" 486
+item "Root Crook Hammer" 487
+recipe "make-root-crook-hammer" 214
+item "Sleeve Rivet Sword" 488
+recipe "make-sleeve-rivet-sword" 215
+item "Moonroot Silk Hood" 489
+recipe "make-moonroot-silk-hood" 216
+item "Shear Plate Bracers" 490
+recipe "make-shear-plate-bracers" 217
+item "Weaver's Beech Staff" 491
+recipe "make-weaver-s-beech-staff" 218
+item "Regina Thread Rapier" 492
+recipe "make-regina-thread-rapier" 219
+item "Rootfather Splitter" 493
+recipe "make-rootfather-splitter" 220
+item "Grove Silk Greatsword" 494
+recipe "make-grove-silk-greatsword" 221
+item "Beech Run Rod" 495
+recipe "make-beech-run-rod" 222
+item "Needle Rain Rod" 496
+recipe "make-needle-rain-rod" 223
+item "Rootway Drip Shelf" 497
+recipe "make-rootway-drip-shelf" 224
+item "Zumfut Silk Curtain" 498
+recipe "make-zumfut-silk-curtain" 225
+item "Dessel Chestnut Bed" 499
+recipe "make-dessel-chestnut-bed" 226
+recipe "make-fog-needle" 227
+recipe "make-root-crescent" 228
+recipe "make-mistwood-staff" 229
+recipe "make-silk-cutter" 230
+recipe "make-elf-pike" 231
+recipe "make-blackbark-maul" 232
+recipe "make-mist-hood" 233
+recipe "make-wolfhide-coat" 234
+recipe "make-glassweb-bracers" 235
+recipe "make-elf-mail-chausses" 236
+recipe "make-barkward-cloak" 237
+recipe "make-sentinel-greatsword" 238
+recipe "make-nerius-cleaver" 239
+recipe "shape-mistwood-haft" 240
+recipe "fit-mistwood-rivets" 241
 location "Zumfut" 22
 location "Dessel" 23
 location "South Mistwood" 24
@@ -1237,102 +1243,102 @@ pattern "Shell Across the Nave" 22
 pattern "Keel Turn" 23
 pattern "The Dry Altar Turn" 24
 boss "Great Shellback" 6
-item "Reed Crab Shell" 496
-item "Iron-Shell Plate" 497
-item "Marsh Serpent Scale" 498
-item "Lake Serpent Fang" 499
-item "Fishman Cord" 500
-item "Marsh Oil" 501
-item "Canal Draught" 502
-item "Floodgate Key Tooth" 503
-item "Shellback Keel" 504
-item "Wythege Fin Spine" 505
-item "Rovia Rapier" 506
-item "Reed Sabre" 507
-item "Boat-Hook Axe" 508
-item "Floodgate Mace" 509
-item "Long-Channel Spear" 510
-item "Shell Pick" 511
-item "Quay Halberd" 512
-item "Hippocampus Glaive" 513
-item "Shellback Altar Maul" 514
-item "Rovia Plain Sword" 515
-item "Rovia Plain Knife" 516
-item "Rovia Plain Hammer" 517
-item "Rovia Plain Staff" 518
-item "Rovia Plain Greataxe" 519
-item "Rovia Plain Greatsword" 520
-item "Rovia Plain Halberd" 521
-item "Reed Cap" 522
-item "Shell Lamellar" 523
-item "Canal Mail Sleeves" 524
-item "Boatman's Leggings" 525
-item "Floodgate Buckler" 526
-item "Rovia Plain Armguards" 527
-item "Rovia Plain Leggings" 528
-item "Reed Crab Meat" 529
-item "Marsh Serpent Cut" 530
-item "Heron Breast" 531
-item "River Rice" 532
-item "Canal Watercress" 533
-item "Drowned Orchard Pear" 534
-item "Reed Hearts" 535
-item "Canal Watermint" 536
-item "Lake Water Chestnut" 537
-item "Rice Paste Bait" 538
-item "Crab Offcut Bait" 539
-item "Canal Soy Sauce" 540
-item "Crab and Reed Heart Pot" 541
-recipe "crab-and-reed-heart-pot" 240
-item "Serpent with Watercress" 542
-recipe "serpent-with-watercress" 241
-item "Pear-Braised Heron" 543
-recipe "pear-braised-heron" 242
-item "Mooring Fish Cutlets" 544
-recipe "mooring-fish-cutlets" 243
-item "Canal Eel and Bream Rice" 545
-recipe "canal-eel-and-bream-rice" 244
-item "Lake, Bend and Chapel Soup" 546
-recipe "lake-bend-and-chapel-soup" 245
-item "Deep Fish in Pear Glaze" 547
-recipe "deep-fish-in-pear-glaze" 246
-item "The Chapel Wedding Table" 548
-recipe "the-chapel-wedding-table" 247
-item "Reed Bank Clear Broth" 549
-recipe "reed-bank-clear-broth" 248
-item "Pear and Chestnut Custard" 550
-recipe "pear-and-chestnut-custard" 249
-item "Canal Glazed Fish Bowl" 551
-recipe "canal-glazed-fish-bowl" 250
-item "Crab Bait Rice Cakes" 552
-recipe "crab-bait-rice-cakes" 251
-item "Rovia Boatman's Rice" 553
-recipe "rovia-boatman-s-rice" 252
-item "Usco Pear Curd" 554
-recipe "usco-pear-curd" 253
-item "Rovia Mint Rice Cup" 555
-recipe "rovia-mint-rice-cup" 254
-item "Usco Pear Cider" 556
-recipe "usco-pear-cider" 255
-item "Reed Bank Green Tea" 557
-recipe "reed-bank-green-tea" 256
-item "Lake Rice Ale" 558
-recipe "lake-rice-ale" 257
-item "Watercress Draught" 559
-recipe "watercress-draught" 258
-item "Strong Watercress Draught" 560
-recipe "strong-watercress-draught" 259
-item "Chilled Pear Water" 561
-recipe "chilled-pear-water" 260
-item "The Quay Workshop" 562
-item "Caldera Lake and Pan" 563
-item "Cups at the Boat Steps" 564
-item "The Boatwright's Long Edge" 565
-item "Iron above Water" 566
-item "Folds That Drain" 567
-item "Peg, Scale and Grain" 568
-item "The Basin Armourer" 569
-item "The Mooring and the Hidden Step" 570
+item "Reed Crab Shell" 500
+item "Iron-Shell Plate" 501
+item "Marsh Serpent Scale" 502
+item "Lake Serpent Fang" 503
+item "Fishman Cord" 504
+item "Marsh Oil" 505
+item "Canal Draught" 506
+item "Floodgate Key Tooth" 507
+item "Shellback Keel" 508
+item "Wythege Fin Spine" 509
+item "Rovia Rapier" 510
+item "Reed Sabre" 511
+item "Boat-Hook Axe" 512
+item "Floodgate Mace" 513
+item "Long-Channel Spear" 514
+item "Shell Pick" 515
+item "Quay Halberd" 516
+item "Hippocampus Glaive" 517
+item "Shellback Altar Maul" 518
+item "Rovia Plain Sword" 519
+item "Rovia Plain Knife" 520
+item "Rovia Plain Hammer" 521
+item "Rovia Plain Staff" 522
+item "Rovia Plain Greataxe" 523
+item "Rovia Plain Greatsword" 524
+item "Rovia Plain Halberd" 525
+item "Reed Cap" 526
+item "Shell Lamellar" 527
+item "Canal Mail Sleeves" 528
+item "Boatman's Leggings" 529
+item "Floodgate Buckler" 530
+item "Rovia Plain Armguards" 531
+item "Rovia Plain Leggings" 532
+item "Reed Crab Meat" 533
+item "Marsh Serpent Cut" 534
+item "Heron Breast" 535
+item "River Rice" 536
+item "Canal Watercress" 537
+item "Drowned Orchard Pear" 538
+item "Reed Hearts" 539
+item "Canal Watermint" 540
+item "Lake Water Chestnut" 541
+item "Rice Paste Bait" 542
+item "Crab Offcut Bait" 543
+item "Canal Soy Sauce" 544
+item "Crab and Reed Heart Pot" 545
+recipe "crab-and-reed-heart-pot" 242
+item "Serpent with Watercress" 546
+recipe "serpent-with-watercress" 243
+item "Pear-Braised Heron" 547
+recipe "pear-braised-heron" 244
+item "Mooring Fish Cutlets" 548
+recipe "mooring-fish-cutlets" 245
+item "Canal Eel and Bream Rice" 549
+recipe "canal-eel-and-bream-rice" 246
+item "Lake, Bend and Chapel Soup" 550
+recipe "lake-bend-and-chapel-soup" 247
+item "Deep Fish in Pear Glaze" 551
+recipe "deep-fish-in-pear-glaze" 248
+item "The Chapel Wedding Table" 552
+recipe "the-chapel-wedding-table" 249
+item "Reed Bank Clear Broth" 553
+recipe "reed-bank-clear-broth" 250
+item "Pear and Chestnut Custard" 554
+recipe "pear-and-chestnut-custard" 251
+item "Canal Glazed Fish Bowl" 555
+recipe "canal-glazed-fish-bowl" 252
+item "Crab Bait Rice Cakes" 556
+recipe "crab-bait-rice-cakes" 253
+item "Rovia Boatman's Rice" 557
+recipe "rovia-boatman-s-rice" 254
+item "Usco Pear Curd" 558
+recipe "usco-pear-curd" 255
+item "Rovia Mint Rice Cup" 559
+recipe "rovia-mint-rice-cup" 256
+item "Usco Pear Cider" 560
+recipe "usco-pear-cider" 257
+item "Reed Bank Green Tea" 561
+recipe "reed-bank-green-tea" 258
+item "Lake Rice Ale" 562
+recipe "lake-rice-ale" 259
+item "Watercress Draught" 563
+recipe "watercress-draught" 260
+item "Strong Watercress Draught" 564
+recipe "strong-watercress-draught" 261
+item "Chilled Pear Water" 565
+recipe "chilled-pear-water" 262
+item "The Quay Workshop" 566
+item "Caldera Lake and Pan" 567
+item "Cups at the Boat Steps" 568
+item "The Boatwright's Long Edge" 569
+item "Iron above Water" 570
+item "Folds That Drain" 571
+item "Peg, Scale and Grain" 572
+item "The Basin Armourer" 573
+item "The Mooring and the Hidden Step" 574
 chest "grotto-tool-locker" 20
 chest "floodgate-oilcloth-case" 21
 chest "grotto-boatwright-box" 22
@@ -1351,25 +1357,25 @@ dwelling "Rovia Three Moorings House" 87
 dwelling "Usco Pear Cellar Lease" 88
 dwelling "Rovia Old Lock House" 89
 dwelling "Usco Cutters Common House" 90
-recipe "marsh-antivenom" 261
-recipe "boatmans-tonic" 262
-recipe "floodgate-slow-draught" 263
-recipe "rovia-reed-bandage" 264
-recipe "rovia-flood-net" 265
-recipe "rovia-reed-smoke-pot" 266
-recipe "make-rovia-plain-sword" 267
-recipe "make-rovia-plain-knife" 268
-recipe "make-rovia-plain-hammer" 269
-recipe "make-rovia-plain-staff" 270
-recipe "make-rovia-plain-greataxe" 271
-recipe "make-rovia-plain-greatsword" 272
-recipe "make-rovia-plain-halberd" 273
-recipe "make-rovia-plain-armguards" 274
-recipe "make-rovia-plain-leggings" 275
+recipe "marsh-antivenom" 263
+recipe "boatmans-tonic" 264
+recipe "floodgate-slow-draught" 265
+recipe "rovia-reed-bandage" 266
+recipe "rovia-flood-net" 267
+recipe "rovia-reed-smoke-pot" 268
+recipe "make-rovia-plain-sword" 269
+recipe "make-rovia-plain-knife" 270
+recipe "make-rovia-plain-hammer" 271
+recipe "make-rovia-plain-staff" 272
+recipe "make-rovia-plain-greataxe" 273
+recipe "make-rovia-plain-greatsword" 274
+recipe "make-rovia-plain-halberd" 275
+recipe "make-rovia-plain-armguards" 276
+recipe "make-rovia-plain-leggings" 277
 moment "Pears turning together" 72
-item "Flood-line pear leaf" 571
+item "Flood-line pear leaf" 575
 moment "The flower that closes" 73
-item "Upright seed pod" 572
+item "Upright seed pod" 576
 moment "Gobies on their stems" 74
 moment "Two orchards in one row" 75
 moment "A pole held clear" 76
@@ -1378,34 +1384,34 @@ moment "The edge at first light" 78
 moment "The altar drips" 79
 moment "The jug on a string" 80
 moment "The spoon answers the bell" 81
-item "Wooden rice spoon" 573
+item "Wooden rice spoon" 577
 moment "The window in the water" 82
-item "Pale-arch rubbing" 574
+item "Pale-arch rubbing" 578
 moment "Reed bundles on the water" 83
 moment "Mint on warm stone" 84
-item "Pressed watermint" 575
+item "Pressed watermint" 579
 moment "A pear that never softens" 85
 moment "The spoon of dark sauce" 86
 moment "Chestnut mats" 87
-item "Water chestnut horn" 576
+item "Water chestnut horn" 580
 moment "The chain let down" 88
 moment "The sluice turns" 89
 moment "The line goes down to the blue" 90
 moment "The long pole" 91
 moment "Reed laid for a roof" 92
-item "Reed-bundle tie" 577
+item "Reed-bundle tie" 581
 moment "The unearned peg" 93
-item "Boatwright's rejected peg" 578
+item "Boatwright's rejected peg" 582
 moment "Reed hearts snap" 94
 moment "The float" 95
-item "Pale shell net weight" 579
+item "Pale shell net weight" 583
 quest "Shells for the Quay" 3
-item "Marsh Antivenom" 580
-item "Boatman's Tonic" 581
-item "Floodgate Slow Draught" 582
-item "Rovia Reed Bandage" 583
-item "Rovia Flood Net" 584
-item "Rovia Reed Smoke Pot" 585
+item "Marsh Antivenom" 584
+item "Boatman's Tonic" 585
+item "Floodgate Slow Draught" 586
+item "Rovia Reed Bandage" 587
+item "Rovia Flood Net" 588
+item "Rovia Reed Smoke Pot" 589
 vista "The Gondola Turn" 6
 vista "The Drowned Pear Row" 7
 errand "room-for-the-long-blade" 9
@@ -1415,114 +1421,117 @@ vendor "rovia-tavern" 26
 vendor "rovia-grocer" 27
 vendor "usco-tavern" 28
 vendor "usco-grocer" 29
-item "Canal Sprat" 586
-item "Reed Goby" 587
-item "Lake Mullet" 588
-item "Caldera Roach" 589
-item "Canal Eel" 590
-item "Reed Bream" 591
-item "Blue Gill Bass" 592
-item "Gold Barbel" 593
-item "Chapel Tench" 594
-item "Deep Lake Pike" 595
-item "Pear Orchard Eel" 596
-item "Caldera Grandfather" 597
-item "Chapel Bride" 598
+item "Canal Sprat" 590
+item "Reed Goby" 591
+item "Lake Mullet" 592
+item "Caldera Roach" 593
+item "Canal Eel" 594
+item "Reed Bream" 595
+item "Blue Gill Bass" 596
+item "Gold Barbel" 597
+item "Chapel Tench" 598
+item "Deep Lake Pike" 599
+item "Pear Orchard Eel" 600
+item "Caldera Grandfather" 601
+item "Chapel Bride" 602
 water "Caldera Mooring Water" 10
 water "Canal Reed Bend" 11
 water "Chapel Step Pool" 12
-item "Cattail Shoot" 599
-item "Water Pepper" 600
-item "Mud Arrowhead" 601
-item "Cradle Rush" 602
-item "Waking Rush" 603
-item "Pearwood Ear" 604
-item "Blackwater Ear" 605
-item "Sweet Flag Root" 606
-item "Yellow Flag Root" 607
-item "Glassweed" 608
-item "Cloudweed" 609
-item "Nave Moss" 610
-item "Caldera Lotus Root" 611
-item "Pear Kernel" 612
-item "Candle Duckweed" 613
-item "Quay Sorrel" 614
-item "Arrowhead Rice Bake" 615
-recipe "arrowhead-rice-bake" 276
-item "Pearwood Ear Soup" 616
-recipe "pearwood-ear-soup" 277
-item "Nave Moss Broth" 617
-recipe "nave-moss-broth" 278
-item "Lotus Root Roast" 618
-recipe "lotus-root-roast" 279
-item "Cattail Shoot Salad" 619
-recipe "cattail-shoot-salad" 280
-item "Cradle Rush Tea" 620
-recipe "cradle-rush-tea" 281
-item "Sweet Flag Tea" 621
-recipe "sweet-flag-tea" 282
-item "Pear Kernel Cup" 622
-recipe "pear-kernel-cup" 283
-item "Glassweed Cordial" 623
-recipe "glassweed-cordial" 284
-item "Water Pepper Cup" 624
-recipe "water-pepper-cup" 285
-item "Waking Rush Fritters" 625
-recipe "waking-rush-fritters" 286
-item "Blackwater Ear Fritters" 626
-recipe "blackwater-ear-fritters" 287
-item "Yellow Flag Mash" 627
-recipe "yellow-flag-mash" 288
-item "Cloudweed Fritters" 628
-recipe "cloudweed-fritters" 289
-item "Lake Serpent Throat Plate" 629
-item "Captain's Net Ring" 630
-item "Caldera Grandfather Tooth" 631
-item "Chapel Bride Scale" 632
-item "Chapel Bronze Staple" 633
-item "Floodgate Hinge Leaf" 634
-item "Usco Boatwright's Peg" 635
-item "Throat Plate Sabre" 636
-recipe "make-throat-plate-sabre" 290
-item "Net Ring Quay Knife" 637
-recipe "make-net-ring-quay-knife" 291
-item "Bronze Staple Cap" 638
-recipe "make-bronze-staple-cap" 292
-item "Floodgate Fold Sleeves" 639
-recipe "make-floodgate-fold-sleeves" 293
-item "Boatwright's Channel Staff" 640
-recipe "make-boatwright-s-channel-staff" 294
-item "Shellback Quay Mace" 641
-recipe "make-shellback-quay-mace" 295
-item "Grandfather Glaive" 642
-recipe "make-grandfather-glaive" 296
-item "Chapel Keel Greatsword" 643
-recipe "make-chapel-keel-greatsword" 297
-item "Reed Bend Rod" 644
-recipe "make-reed-bend-rod" 298
-item "Chapel Scale Rod" 645
-recipe "make-chapel-scale-rod" 299
-item "Rovia Boat Chest" 646
-recipe "make-rovia-boat-chest" 300
-item "Usco Reed Mat" 647
-recipe "make-usco-reed-mat" 301
-item "Pearwood Bath Tub" 648
-recipe "make-pearwood-bath-tub" 302
-recipe "make-rovia-rapier" 303
-recipe "make-reed-sabre" 304
-recipe "make-boat-hook-axe" 305
-recipe "make-floodgate-mace" 306
-recipe "make-long-channel-spear" 307
-recipe "make-shell-pick" 308
-recipe "make-reed-cap" 309
-recipe "make-shell-lamellar" 310
-recipe "make-canal-mail-sleeves" 311
-recipe "make-boatmans-leggings" 312
-recipe "make-floodgate-buckler" 313
-recipe "make-quay-halberd" 314
-recipe "make-hippocampus-glaive" 315
-recipe "shape-canal-haft" 316
-recipe "fit-canal-rivets" 317
+item "Cattail Shoot" 603
+item "Flag Shoot" 604
+item "Water Pepper" 605
+item "Mud Arrowhead" 606
+item "Cradle Rush" 607
+item "Waking Rush" 608
+item "Pearwood Ear" 609
+item "Blackwater Ear" 610
+item "Sweet Flag Root" 611
+item "Yellow Flag Root" 612
+item "Glassweed" 613
+item "Cloudweed" 614
+item "Nave Moss" 615
+item "Caldera Lotus Root" 616
+item "Pear Kernel" 617
+item "Candle Duckweed" 618
+item "Quay Sorrel" 619
+item "Arrowhead Rice Bake" 620
+recipe "arrowhead-rice-bake" 278
+item "Pearwood Ear Soup" 621
+recipe "pearwood-ear-soup" 279
+item "Nave Moss Broth" 622
+recipe "nave-moss-broth" 280
+item "Lotus Root Roast" 623
+recipe "lotus-root-roast" 281
+item "Cattail Shoot Salad" 624
+recipe "cattail-shoot-salad" 282
+item "Cradle Rush Tea" 625
+recipe "cradle-rush-tea" 283
+item "Sweet Flag Tea" 626
+recipe "sweet-flag-tea" 284
+item "Pear Kernel Cup" 627
+recipe "pear-kernel-cup" 285
+item "Glassweed Cordial" 628
+recipe "glassweed-cordial" 286
+item "Water Pepper Cup" 629
+recipe "water-pepper-cup" 287
+item "Waking Rush Fritters" 630
+recipe "waking-rush-fritters" 288
+item "Blackwater Ear Fritters" 631
+recipe "blackwater-ear-fritters" 289
+item "Yellow Flag Mash" 632
+recipe "yellow-flag-mash" 290
+item "Cloudweed Fritters" 633
+recipe "cloudweed-fritters" 291
+item "Flag Shoot Saute" 634
+recipe "flag-shoot-saute" 292
+item "Lake Serpent Throat Plate" 635
+item "Captain's Net Ring" 636
+item "Caldera Grandfather Tooth" 637
+item "Chapel Bride Scale" 638
+item "Chapel Bronze Staple" 639
+item "Floodgate Hinge Leaf" 640
+item "Usco Boatwright's Peg" 641
+item "Throat Plate Sabre" 642
+recipe "make-throat-plate-sabre" 293
+item "Net Ring Quay Knife" 643
+recipe "make-net-ring-quay-knife" 294
+item "Bronze Staple Cap" 644
+recipe "make-bronze-staple-cap" 295
+item "Floodgate Fold Sleeves" 645
+recipe "make-floodgate-fold-sleeves" 296
+item "Boatwright's Channel Staff" 646
+recipe "make-boatwright-s-channel-staff" 297
+item "Shellback Quay Mace" 647
+recipe "make-shellback-quay-mace" 298
+item "Grandfather Glaive" 648
+recipe "make-grandfather-glaive" 299
+item "Chapel Keel Greatsword" 649
+recipe "make-chapel-keel-greatsword" 300
+item "Reed Bend Rod" 650
+recipe "make-reed-bend-rod" 301
+item "Chapel Scale Rod" 651
+recipe "make-chapel-scale-rod" 302
+item "Rovia Boat Chest" 652
+recipe "make-rovia-boat-chest" 303
+item "Usco Reed Mat" 653
+recipe "make-usco-reed-mat" 304
+item "Pearwood Bath Tub" 654
+recipe "make-pearwood-bath-tub" 305
+recipe "make-rovia-rapier" 306
+recipe "make-reed-sabre" 307
+recipe "make-boat-hook-axe" 308
+recipe "make-floodgate-mace" 309
+recipe "make-long-channel-spear" 310
+recipe "make-shell-pick" 311
+recipe "make-reed-cap" 312
+recipe "make-shell-lamellar" 313
+recipe "make-canal-mail-sleeves" 314
+recipe "make-boatmans-leggings" 315
+recipe "make-floodgate-buckler" 316
+recipe "make-quay-halberd" 317
+recipe "make-hippocampus-glaive" 318
+recipe "shape-canal-haft" 319
+recipe "fit-canal-rivets" 320
 location "Rovia" 34
 location "Usco" 35
 location "Canal Reach" 36
@@ -1609,103 +1618,103 @@ pattern "Ossuary March" 29
 pattern "Crest Under Stone" 30
 pattern "The White Niche Charge" 31
 boss "The Buried Centurion" 8
-item "Grave Bone" 649
-item "Old Bronze Clasp" 650
-item "Gargoyle Stone" 651
-item "Guardian Core" 652
-item "Ash Scorpion Stinger" 653
-item "Reaver Buckle" 654
-item "Dust Draught" 655
-item "Ossuary Tablet" 656
-item "Centurion Crested Helm" 657
-item "Fuscus Empty Mask" 658
-item "Karluin Pick" 659
-item "Grave Mace" 660
-item "Reaver Sabre" 661
-item "Bronze-Leaf Spear" 662
-item "Catacomb Greatsword" 663
-item "Ash Halberd" 664
-item "Ossuary Hammer" 665
-item "Vacant Edge" 666
-item "Centurion Crest Hammer" 667
-item "Karluin Plain Sword" 668
-item "Karluin Plain Rapier" 669
-item "Karluin Plain Knife" 670
-item "Karluin Plain Hammer" 671
-item "Karluin Plain Staff" 672
-item "Karluin Plain Hand Axe" 673
-item "Karluin Plain Greataxe" 674
-item "Dust Veil" 675
-item "Grave Mail" 676
-item "Stoneguard Vambraces" 677
-item "Reaver Greaves" 678
-item "Ossuary Shield" 679
-item "Karluin Plain Armguards" 680
-item "Karluin Plain Leggings" 681
-item "Ruin Jackal Haunch" 682
-item "Ash Scorpion Meat" 683
-item "Tomb Beetle Grub" 684
-item "Hill Lentils" 685
-item "Wash Dates" 686
-item "Ruin Fig" 687
-item "Grave Marjoram" 688
-item "Wall Capers" 689
-item "Dry Shallot" 690
-item "Date Paste Bait" 691
-item "Lentil Dough Bait" 692
-item "Sieved Lentil Meal" 693
-item "Salted Mesa Goat" 694
-item "Jackal and Caper Pot" 695
-recipe "jackal-and-caper-pot" 318
-item "Scorpion with Fig Vinegar" 696
-recipe "scorpion-with-fig-vinegar" 319
-item "Toasted Tomb Grubs" 697
-recipe "toasted-tomb-grubs" 320
-item "Cistern Fish Flatbread" 698
-recipe "cistern-fish-flatbread" 321
-item "Well Fish with Lentils" 699
-recipe "well-fish-with-lentils" 322
-item "The Three Depths Pot" 700
-recipe "the-three-depths-pot" 323
-item "Pike and Marble under Salt" 701
-recipe "pike-and-marble-under-salt" 324
-item "The Cistern Feast" 702
-recipe "the-cistern-feast" 325
-item "Shallot and Well Broth" 703
-recipe "shallot-and-well-broth" 326
-item "Fig and Date Slab" 704
-recipe "fig-and-date-slab" 327
-item "Lentil Supper Curry" 705
-recipe "lentil-supper-curry" 328
-item "Two-Paste Griddle Bread" 706
-recipe "two-paste-griddle-bread" 329
-item "Karluin Goat and Lentils" 707
-recipe "karluin-goat-and-lentils" 330
-item "Shiyaya Thin Bread" 708
-recipe "shiyaya-thin-bread" 331
-item "Karluin Date Wine" 709
-recipe "karluin-date-wine" 332
-item "Shiyaya Fig Water" 710
-recipe "shiyaya-fig-water" 333
-item "Dust Road Coffee" 711
-recipe "dust-road-coffee" 334
-item "Dry Fig Spirit" 712
-recipe "dry-fig-spirit" 335
-item "Marjoram Draught" 713
-recipe "marjoram-draught" 336
-item "Strong Marjoram Draught" 714
-recipe "strong-marjoram-draught" 337
-item "Cooled Lentil Water" 715
-recipe "cooled-lentil-water" 338
-item "Tools for Old Stone" 716
-item "The Dry Kitchen" 717
-item "Wine beneath the Paving" 718
-item "The Mason's Heavy Hand" 719
-item "Bronze at the Grip" 720
-item "Keeping Dust outside" 721
-item "Down the Cistern Mouth" 722
-item "The Empty Court Forge" 723
-item "Water under Karluin" 724
+item "Grave Bone" 655
+item "Old Bronze Clasp" 656
+item "Gargoyle Stone" 657
+item "Guardian Core" 658
+item "Ash Scorpion Stinger" 659
+item "Reaver Buckle" 660
+item "Dust Draught" 661
+item "Ossuary Tablet" 662
+item "Centurion Crested Helm" 663
+item "Fuscus Empty Mask" 664
+item "Karluin Pick" 665
+item "Grave Mace" 666
+item "Reaver Sabre" 667
+item "Bronze-Leaf Spear" 668
+item "Catacomb Greatsword" 669
+item "Ash Halberd" 670
+item "Ossuary Hammer" 671
+item "Vacant Edge" 672
+item "Centurion Crest Hammer" 673
+item "Karluin Plain Sword" 674
+item "Karluin Plain Rapier" 675
+item "Karluin Plain Knife" 676
+item "Karluin Plain Hammer" 677
+item "Karluin Plain Staff" 678
+item "Karluin Plain Hand Axe" 679
+item "Karluin Plain Greataxe" 680
+item "Dust Veil" 681
+item "Grave Mail" 682
+item "Stoneguard Vambraces" 683
+item "Reaver Greaves" 684
+item "Ossuary Shield" 685
+item "Karluin Plain Armguards" 686
+item "Karluin Plain Leggings" 687
+item "Ruin Jackal Haunch" 688
+item "Ash Scorpion Meat" 689
+item "Tomb Beetle Grub" 690
+item "Hill Lentils" 691
+item "Wash Dates" 692
+item "Ruin Fig" 693
+item "Grave Marjoram" 694
+item "Wall Capers" 695
+item "Dry Shallot" 696
+item "Date Paste Bait" 697
+item "Lentil Dough Bait" 698
+item "Sieved Lentil Meal" 699
+item "Salted Mesa Goat" 700
+item "Jackal and Caper Pot" 701
+recipe "jackal-and-caper-pot" 321
+item "Scorpion with Fig Vinegar" 702
+recipe "scorpion-with-fig-vinegar" 322
+item "Toasted Tomb Grubs" 703
+recipe "toasted-tomb-grubs" 323
+item "Cistern Fish Flatbread" 704
+recipe "cistern-fish-flatbread" 324
+item "Well Fish with Lentils" 705
+recipe "well-fish-with-lentils" 325
+item "The Three Depths Pot" 706
+recipe "the-three-depths-pot" 326
+item "Pike and Marble under Salt" 707
+recipe "pike-and-marble-under-salt" 327
+item "The Cistern Feast" 708
+recipe "the-cistern-feast" 328
+item "Shallot and Well Broth" 709
+recipe "shallot-and-well-broth" 329
+item "Fig and Date Slab" 710
+recipe "fig-and-date-slab" 330
+item "Lentil Supper Curry" 711
+recipe "lentil-supper-curry" 331
+item "Two-Paste Griddle Bread" 712
+recipe "two-paste-griddle-bread" 332
+item "Karluin Goat and Lentils" 713
+recipe "karluin-goat-and-lentils" 333
+item "Shiyaya Thin Bread" 714
+recipe "shiyaya-thin-bread" 334
+item "Karluin Date Wine" 715
+recipe "karluin-date-wine" 335
+item "Shiyaya Fig Water" 716
+recipe "shiyaya-fig-water" 336
+item "Dust Road Coffee" 717
+recipe "dust-road-coffee" 337
+item "Dry Fig Spirit" 718
+recipe "dry-fig-spirit" 338
+item "Marjoram Draught" 719
+recipe "marjoram-draught" 339
+item "Strong Marjoram Draught" 720
+recipe "strong-marjoram-draught" 340
+item "Cooled Lentil Water" 721
+recipe "cooled-lentil-water" 341
+item "Tools for Old Stone" 722
+item "The Dry Kitchen" 723
+item "Wine beneath the Paving" 724
+item "The Mason's Heavy Hand" 725
+item "Bronze at the Grip" 726
+item "Keeping Dust outside" 727
+item "Down the Cistern Mouth" 728
+item "The Empty Court Forge" 729
+item "Water under Karluin" 730
 chest "lower-catacomb-tool-chest" 26
 chest "labyrinth-linen-case" 27
 chest "cistern-sounder-s-box" 28
@@ -1724,61 +1733,61 @@ dwelling "Karluin Broken Arch House" 109
 dwelling "Shiyaya Date Cellar Lease" 110
 dwelling "Karluin Bronze Court House" 111
 dwelling "Shiyaya Mason Yard House" 112
-recipe "shock-salts" 339
-recipe "stoneguard-tonic" 340
-recipe "catacomb-slow-draught" 341
-recipe "karluin-caper-antidote" 342
-recipe "karluin-ash-smoke-pot" 343
-recipe "karluin-fig-fire-flask" 344
-recipe "make-karluin-plain-sword" 345
-recipe "make-karluin-plain-rapier" 346
-recipe "make-karluin-plain-knife" 347
-recipe "make-karluin-plain-hammer" 348
-recipe "make-karluin-plain-staff" 349
-recipe "make-karluin-plain-hand-axe" 350
-recipe "make-karluin-plain-greataxe" 351
-recipe "make-karluin-plain-armguards" 352
-recipe "make-karluin-plain-leggings" 353
+recipe "shock-salts" 342
+recipe "stoneguard-tonic" 343
+recipe "catacomb-slow-draught" 344
+recipe "karluin-caper-antidote" 345
+recipe "karluin-ash-smoke-pot" 346
+recipe "karluin-fig-fire-flask" 347
+recipe "make-karluin-plain-sword" 348
+recipe "make-karluin-plain-rapier" 349
+recipe "make-karluin-plain-knife" 350
+recipe "make-karluin-plain-hammer" 351
+recipe "make-karluin-plain-staff" 352
+recipe "make-karluin-plain-hand-axe" 353
+recipe "make-karluin-plain-greataxe" 354
+recipe "make-karluin-plain-armguards" 355
+recipe "make-karluin-plain-leggings" 356
 moment "Letters that flower" 96
-item "Four-letter rubbing" 725
+item "Four-letter rubbing" 731
 moment "Watching the flour" 97
-item "White dust twist" 726
+item "White dust twist" 732
 moment "The square of light" 98
 moment "A column of dust walks" 99
 moment "The shadow line" 100
 moment "The last wet stone" 101
-item "Wet-stone pebble" 727
+item "Wet-stone pebble" 733
 moment "A lamp in a niche" 102
-item "Candle stub" 728
+item "Candle stub" 734
 moment "A boat with no sail" 103
-item "Faded linen strip" 729
+item "Faded linen strip" 735
 moment "The wet finger" 104
 moment "Jars set out on a dry day" 105
 moment "Bread against the wall" 106
 moment "The press runs late" 107
-item "Polished date stone" 730
+item "Polished date stone" 736
 moment "A fig from a fallen drum" 108
 moment "Lentils at your feet" 109
-item "Flat lentil pod" 731
+item "Flat lentil pod" 737
 moment "Date wine, poured slowly" 110
 moment "Marjoram between the slabs" 111
-item "Grave marjoram sprig" 732
+item "Grave marjoram sprig" 738
 moment "A reaver takes off a boot" 112
 moment "The narrow door" 113
 moment "The sump" 114
 moment "The gates are shut" 115
 moment "The archive shelf" 116
 moment "Sorting the clasps" 117
-item "Mended bronze clasp" 733
+item "Mended bronze clasp" 739
 moment "Capers in salt" 118
 moment "Date paste for the cistern" 119
 quest "Names on the Tablet" 4
-item "Shock Salts" 734
-item "Stoneguard Tonic" 735
-item "Catacomb Slow Draught" 736
-item "Karluin Caper Antidote" 737
-item "Karluin Ash Smoke Pot" 738
-item "Karluin Fig Fire Flask" 739
+item "Shock Salts" 740
+item "Stoneguard Tonic" 741
+item "Catacomb Slow Draught" 742
+item "Karluin Caper Antidote" 743
+item "Karluin Ash Smoke Pot" 744
+item "Karluin Fig Fire Flask" 745
 vista "The Forum Shadow Line" 8
 vista "The Last Wet Stone" 9
 errand "square-faces" 12
@@ -1788,114 +1797,114 @@ vendor "karluin-tavern" 34
 vendor "karluin-grocer" 35
 vendor "shiyaya-tavern" 36
 vendor "shiyaya-grocer" 37
-item "Dust Minnow" 740
-item "Blind Well Loach" 741
-item "Sunscale Carp" 742
-item "Clay Bream" 743
-item "Well Barbel" 744
-item "Stone Perch" 745
-item "Cistern Catfish" 746
-item "Longfin Well Loach" 747
-item "Bone White Eel" 748
-item "Oldhead Pike" 749
-item "Marbled Catfish" 750
-item "The Stonemason" 751
-item "The Widow" 752
+item "Dust Minnow" 746
+item "Blind Well Loach" 747
+item "Sunscale Carp" 748
+item "Clay Bream" 749
+item "Well Barbel" 750
+item "Stone Perch" 751
+item "Cistern Catfish" 752
+item "Longfin Well Loach" 753
+item "Bone White Eel" 754
+item "Oldhead Pike" 755
+item "Marbled Catfish" 756
+item "The Stonemason" 757
+item "The Widow" 758
 water "Forum Cistern Mouth" 13
 water "Wash Well Pool" 14
 water "Ossuary Sump" 15
-item "Wash Rush" 753
-item "Cistern Fern" 754
-item "Wall Purslane" 755
-item "Wall Spurge" 756
-item "Rain Poppy" 757
-item "Horned Poppy" 758
-item "Hearth Cumin" 759
-item "Dust Wormwood" 760
-item "Barrow Barley" 761
-item "Grave Thyme" 762
-item "Ghost Thyme" 763
-item "Tamarisk Manna" 764
-item "Caper Blossom" 765
-item "Dust Truffle" 766
-item "Pale Earthball" 767
-item "Tomb Lichen" 768
-item "Barrow Barley Flatbread" 769
-recipe "barrow-barley-flatbread" 354
-item "Rush Pith Cakes" 770
-recipe "rush-pith-cakes" 355
-item "Truffled Lentil Pottage" 771
-recipe "truffled-lentil-pottage" 356
-item "Purslane and Lentils" 772
-recipe "purslane-and-lentils" 357
-item "Grave Thyme Stew" 773
-recipe "grave-thyme-stew" 358
-item "Wormwood Water" 774
-recipe "wormwood-water" 359
-item "Cistern Fern Water" 775
-recipe "cistern-fern-water" 360
-item "Cumin Tea" 776
-recipe "cumin-tea" 361
-item "Rain Poppy Milk" 777
-recipe "rain-poppy-milk" 362
-item "Caper Blossom Water" 778
-recipe "caper-blossom-water" 363
-item "Wall Spurge Fritters" 779
-recipe "wall-spurge-fritters" 364
-item "Horned Poppy Fritters" 780
-recipe "horned-poppy-fritters" 365
-item "Ghost Thyme Fritters" 781
-recipe "ghost-thyme-fritters" 366
-item "Pale Earthball Fritters" 782
-recipe "pale-earthball-fritters" 367
-item "Scorpion Amber Barb" 783
-item "Reaver Thumb Guard" 784
-item "Stonemason Cheek Bone" 785
-item "Widow Spine Segment" 786
-item "Ossuary Linen Roll" 787
-item "Catacomb Bronze Eye" 788
-item "Karluin Mason's Square" 789
-item "Amber Barb Pick" 790
-recipe "make-amber-barb-pick" 368
-item "Reaver Guard Sabre" 791
-recipe "make-reaver-guard-sabre" 369
-item "Ossuary Linen Veil" 792
-recipe "make-ossuary-linen-veil" 370
-item "Bronze Eye Sleeves" 793
-recipe "make-bronze-eye-sleeves" 371
-item "Mason's Square Staff" 794
-recipe "make-mason-s-square-staff" 372
-item "Crest Channel Mace" 795
-recipe "make-crest-channel-mace" 373
-item "Stonemason Greatblade" 796
-recipe "make-stonemason-greatblade" 374
-item "Linen Crest Hammer" 797
-recipe "make-linen-crest-hammer" 375
-item "Cistern Drop Rod" 798
-recipe "make-cistern-drop-rod" 376
-item "Widow Bore Rod" 799
-recipe "make-widow-bore-rod" 377
-item "Karluin Shade Curtain" 800
-recipe "make-karluin-shade-curtain" 378
-item "Shiyaya Bread Table" 801
-recipe "make-shiyaya-bread-table" 379
-item "Catacomb Bronze Lamp" 802
-recipe "make-catacomb-bronze-lamp" 380
-recipe "make-karluin-pick" 381
-recipe "make-grave-mace" 382
-recipe "make-reaver-sabre" 383
-recipe "make-bronze-leaf-spear" 384
-recipe "make-catacomb-greatsword" 385
-recipe "make-ash-halberd" 386
-recipe "make-dust-veil" 387
-recipe "make-grave-mail" 388
-recipe "make-stoneguard-vambraces" 389
-recipe "make-reaver-greaves" 390
-recipe "make-ossuary-shield" 391
-recipe "make-ossuary-hammer" 392
-recipe "make-vacant-edge" 393
-recipe "shape-ruins-haft" 394
-recipe "fit-ruins-rivets" 395
+item "Wash Rush" 759
+item "Cistern Fern" 760
+item "Wall Purslane" 761
+item "Wall Spurge" 762
+item "Rain Poppy" 763
+item "Horned Poppy" 764
+item "Hearth Cumin" 765
+item "Dust Wormwood" 766
+item "Barrow Barley" 767
+item "Grave Thyme" 768
+item "Ghost Thyme" 769
+item "Tamarisk Manna" 770
+item "Caper Blossom" 771
+item "Dust Truffle" 772
+item "Pale Earthball" 773
+item "Tomb Lichen" 774
+item "Barrow Barley Flatbread" 775
+recipe "barrow-barley-flatbread" 357
+item "Rush Pith Cakes" 776
+recipe "rush-pith-cakes" 358
+item "Truffled Lentil Pottage" 777
+recipe "truffled-lentil-pottage" 359
+item "Purslane and Lentils" 778
+recipe "purslane-and-lentils" 360
+item "Grave Thyme Stew" 779
+recipe "grave-thyme-stew" 361
+item "Wormwood Water" 780
+recipe "wormwood-water" 362
+item "Cistern Fern Water" 781
+recipe "cistern-fern-water" 363
+item "Cumin Tea" 782
+recipe "cumin-tea" 364
+item "Rain Poppy Milk" 783
+recipe "rain-poppy-milk" 365
+item "Caper Blossom Water" 784
+recipe "caper-blossom-water" 366
+item "Wall Spurge Fritters" 785
+recipe "wall-spurge-fritters" 367
+item "Horned Poppy Fritters" 786
+recipe "horned-poppy-fritters" 368
+item "Ghost Thyme Fritters" 787
+recipe "ghost-thyme-fritters" 369
+item "Pale Earthball Fritters" 788
+recipe "pale-earthball-fritters" 370
+item "Scorpion Amber Barb" 789
+item "Reaver Thumb Guard" 790
+item "Stonemason Cheek Bone" 791
+item "Widow Spine Segment" 792
+item "Ossuary Linen Roll" 793
+item "Catacomb Bronze Eye" 794
+item "Karluin Mason's Square" 795
+item "Amber Barb Pick" 796
+recipe "make-amber-barb-pick" 371
+item "Reaver Guard Sabre" 797
+recipe "make-reaver-guard-sabre" 372
+item "Ossuary Linen Veil" 798
+recipe "make-ossuary-linen-veil" 373
+item "Bronze Eye Sleeves" 799
+recipe "make-bronze-eye-sleeves" 374
+item "Mason's Square Staff" 800
+recipe "make-mason-s-square-staff" 375
+item "Crest Channel Mace" 801
+recipe "make-crest-channel-mace" 376
+item "Stonemason Greatblade" 802
+recipe "make-stonemason-greatblade" 377
+item "Linen Crest Hammer" 803
+recipe "make-linen-crest-hammer" 378
+item "Cistern Drop Rod" 804
+recipe "make-cistern-drop-rod" 379
+item "Widow Bore Rod" 805
+recipe "make-widow-bore-rod" 380
+item "Karluin Shade Curtain" 806
+recipe "make-karluin-shade-curtain" 381
+item "Shiyaya Bread Table" 807
+recipe "make-shiyaya-bread-table" 382
+item "Catacomb Bronze Lamp" 808
+recipe "make-catacomb-bronze-lamp" 383
+recipe "make-karluin-pick" 384
+recipe "make-grave-mace" 385
+recipe "make-reaver-sabre" 386
+recipe "make-bronze-leaf-spear" 387
+recipe "make-catacomb-greatsword" 388
+recipe "make-ash-halberd" 389
+recipe "make-dust-veil" 390
+recipe "make-grave-mail" 391
+recipe "make-stoneguard-vambraces" 392
+recipe "make-reaver-greaves" 393
+recipe "make-ossuary-shield" 394
+recipe "make-ossuary-hammer" 395
+recipe "make-vacant-edge" 396
+recipe "shape-ruins-haft" 397
+recipe "fit-ruins-rivets" 398
 location "Karluin" 46
 location "Shiyaya" 47
 location "Ash Hills" 48
@@ -1982,102 +1991,102 @@ pattern "Cleft Headwall" 36
 pattern "Stoneback Lunge" 37
 pattern "The Crowned Retreat" 38
 boss "Great Stoneback" 10
-item "Quarry Scale" 803
-item "Redscale Plate" 804
-item "Cliff Vulture Quill" 805
-item "Golem Chiselstone" 806
-item "Warden Joint Pin" 807
-item "Scree Chitin" 808
-item "Quarry Draught" 809
-item "Mason Mark" 810
-item "Stoneback Crown Scale" 811
-item "Irrational Cornerstone" 812
-item "Stachion War Pick" 813
-item "Quarry Maul" 814
-item "Redscale Sabre" 815
-item "Cliff Pike" 816
-item "Mason Staff" 817
-item "Block Halberd" 818
-item "Golem Splitter" 819
-item "Right-Angle Blade" 820
-item "Stoneback Crown Axe" 821
-item "Stachion Plain Sword" 822
-item "Stachion Plain Rapier" 823
-item "Stachion Plain Knife" 824
-item "Stachion Plain Mace" 825
-item "Stachion Plain Hand Axe" 826
-item "Stachion Plain Greataxe" 827
-item "Stachion Plain Greatsword" 828
-item "Quarry Helm" 829
-item "Redscale Vest" 830
-item "Mason Bracers" 831
-item "Cliffwalker Greaves" 832
-item "Block-Ward Shield" 833
-item "Stachion Plain Armguards" 834
-item "Stachion Plain Leggings" 835
-item "Quarry Lizard Loin" 836
-item "Cliff Vulture Thigh" 837
-item "Scree Centipede Meat" 838
-item "Canyon Chickpeas" 839
-item "Wild Cumin Seed" 840
-item "Mountain Spinach" 841
-item "Cliff Apricot" 842
-item "Canyon Thyme" 843
-item "Rock Melon" 844
-item "Chickpea Bait Paste" 845
-item "Lizard Fat Bait" 846
-item "Gosukai Apricot Preserve" 847
-item "Cumin Lizard Loin" 848
-recipe "cumin-lizard-loin" 396
-item "Vulture and Chickpea Pot" 849
-recipe "vulture-and-chickpea-pot" 397
-item "Scree Meat Skillet" 850
-recipe "scree-meat-skillet" 398
-item "Quarry Fish with Spinach" 851
-recipe "quarry-fish-with-spinach" 399
-item "Ravine Fish Cakes" 852
-recipe "ravine-fish-cakes" 400
-item "Three Cold Waters Stew" 853
-recipe "three-cold-waters-stew" 401
-item "Slatejaw and Long Eel Roast" 854
-recipe "slatejaw-and-long-eel-roast" 402
-item "The Quarry Rest Feast" 855
-recipe "the-quarry-rest-feast" 403
-item "Shadow Greens Broth" 856
-recipe "shadow-greens-broth" 404
-item "Apricot Stone Pan Cake" 857
-recipe "apricot-stone-pan-cake" 405
-item "Quarry Cutlet Rice" 858
-recipe "quarry-cutlet-rice" 406
-item "Chickpea Fat Cakes" 859
-recipe "chickpea-fat-cakes" 407
-item "Stachion Split Pea Supper" 860
-recipe "stachion-split-pea-supper" 408
-item "Gosukai Melon Curd" 861
-recipe "gosukai-melon-curd" 409
-item "Stachion Cumin Ale" 862
-recipe "stachion-cumin-ale" 410
-item "Gosukai Melon Cup" 863
-recipe "gosukai-melon-cup" 411
-item "Canyon Apricot Wine" 864
-recipe "canyon-apricot-wine" 412
-item "Quarry Black Tea" 865
-recipe "quarry-black-tea" 413
-item "Canyon Thyme Draught" 866
-recipe "canyon-thyme-draught" 414
-item "Strong Canyon Thyme Draught" 867
-recipe "strong-canyon-thyme-draught" 415
-item "Cold Chickpea Water" 868
-recipe "cold-chickpea-water" 416
-item "The Quarry Bench" 869
-item "Supper in the Shade" 870
-item "The Cool Side of the Wall" 871
-item "A Splitter Kept Square" 872
-item "Spar and Socket" 873
-item "Leather off the Stone" 874
-item "The Plumb Line and the Rod" 875
-item "Corners from the Cube Court" 876
-item "Pools below the Sun Line" 877
+item "Quarry Scale" 809
+item "Redscale Plate" 810
+item "Cliff Vulture Quill" 811
+item "Golem Chiselstone" 812
+item "Warden Joint Pin" 813
+item "Scree Chitin" 814
+item "Quarry Draught" 815
+item "Mason Mark" 816
+item "Stoneback Crown Scale" 817
+item "Irrational Cornerstone" 818
+item "Stachion War Pick" 819
+item "Quarry Maul" 820
+item "Redscale Sabre" 821
+item "Cliff Pike" 822
+item "Mason Staff" 823
+item "Block Halberd" 824
+item "Golem Splitter" 825
+item "Right-Angle Blade" 826
+item "Stoneback Crown Axe" 827
+item "Stachion Plain Sword" 828
+item "Stachion Plain Rapier" 829
+item "Stachion Plain Knife" 830
+item "Stachion Plain Mace" 831
+item "Stachion Plain Hand Axe" 832
+item "Stachion Plain Greataxe" 833
+item "Stachion Plain Greatsword" 834
+item "Quarry Helm" 835
+item "Redscale Vest" 836
+item "Mason Bracers" 837
+item "Cliffwalker Greaves" 838
+item "Block-Ward Shield" 839
+item "Stachion Plain Armguards" 840
+item "Stachion Plain Leggings" 841
+item "Quarry Lizard Loin" 842
+item "Cliff Vulture Thigh" 843
+item "Scree Centipede Meat" 844
+item "Canyon Chickpeas" 845
+item "Wild Cumin Seed" 846
+item "Mountain Spinach" 847
+item "Cliff Apricot" 848
+item "Canyon Thyme" 849
+item "Rock Melon" 850
+item "Chickpea Bait Paste" 851
+item "Lizard Fat Bait" 852
+item "Gosukai Apricot Preserve" 853
+item "Cumin Lizard Loin" 854
+recipe "cumin-lizard-loin" 399
+item "Vulture and Chickpea Pot" 855
+recipe "vulture-and-chickpea-pot" 400
+item "Scree Meat Skillet" 856
+recipe "scree-meat-skillet" 401
+item "Quarry Fish with Spinach" 857
+recipe "quarry-fish-with-spinach" 402
+item "Ravine Fish Cakes" 858
+recipe "ravine-fish-cakes" 403
+item "Three Cold Waters Stew" 859
+recipe "three-cold-waters-stew" 404
+item "Slatejaw and Long Eel Roast" 860
+recipe "slatejaw-and-long-eel-roast" 405
+item "The Quarry Rest Feast" 861
+recipe "the-quarry-rest-feast" 406
+item "Shadow Greens Broth" 862
+recipe "shadow-greens-broth" 407
+item "Apricot Stone Pan Cake" 863
+recipe "apricot-stone-pan-cake" 408
+item "Quarry Cutlet Rice" 864
+recipe "quarry-cutlet-rice" 409
+item "Chickpea Fat Cakes" 865
+recipe "chickpea-fat-cakes" 410
+item "Stachion Split Pea Supper" 866
+recipe "stachion-split-pea-supper" 411
+item "Gosukai Melon Curd" 867
+recipe "gosukai-melon-curd" 412
+item "Stachion Cumin Ale" 868
+recipe "stachion-cumin-ale" 413
+item "Gosukai Melon Cup" 869
+recipe "gosukai-melon-cup" 414
+item "Canyon Apricot Wine" 870
+recipe "canyon-apricot-wine" 415
+item "Quarry Black Tea" 871
+recipe "quarry-black-tea" 416
+item "Canyon Thyme Draught" 872
+recipe "canyon-thyme-draught" 417
+item "Strong Canyon Thyme Draught" 873
+recipe "strong-canyon-thyme-draught" 418
+item "Cold Chickpea Water" 874
+recipe "cold-chickpea-water" 419
+item "The Quarry Bench" 875
+item "Supper in the Shade" 876
+item "The Cool Side of the Wall" 877
+item "A Splitter Kept Square" 878
+item "Spar and Socket" 879
+item "Leather off the Stone" 880
+item "The Plumb Line and the Rod" 881
+item "Corners from the Cube Court" 882
+item "Pools below the Sun Line" 883
 chest "mason-vault-socket-chest" 32
 chest "pentagon-leather-case" 33
 chest "vault-line-box" 34
@@ -2096,40 +2105,40 @@ dwelling "Stachion True Edge House" 131
 dwelling "Gosukai Seep Cellar Lease" 132
 dwelling "Stachion Square Gauge House" 133
 dwelling "Gosukai Stone Amphitheater House" 134
-recipe "dust-eye-wash" 417
-recipe "surefoot-tonic" 418
-recipe "pentagon-slow-draught" 419
-recipe "stachion-linen-bandage" 420
-recipe "stachion-scree-net" 421
-recipe "stachion-cumin-fire-flask" 422
-recipe "make-stachion-plain-sword" 423
-recipe "make-stachion-plain-rapier" 424
-recipe "make-stachion-plain-knife" 425
-recipe "make-stachion-plain-mace" 426
-recipe "make-stachion-plain-hand-axe" 427
-recipe "make-stachion-plain-greataxe" 428
-recipe "make-stachion-plain-greatsword" 429
-recipe "make-stachion-plain-armguards" 430
-recipe "make-stachion-plain-leggings" 431
+recipe "dust-eye-wash" 420
+recipe "surefoot-tonic" 421
+recipe "pentagon-slow-draught" 422
+recipe "stachion-linen-bandage" 423
+recipe "stachion-scree-net" 424
+recipe "stachion-cumin-fire-flask" 425
+recipe "make-stachion-plain-sword" 426
+recipe "make-stachion-plain-rapier" 427
+recipe "make-stachion-plain-knife" 428
+recipe "make-stachion-plain-mace" 429
+recipe "make-stachion-plain-hand-axe" 430
+recipe "make-stachion-plain-greataxe" 431
+recipe "make-stachion-plain-greatsword" 432
+recipe "make-stachion-plain-armguards" 433
+recipe "make-stachion-plain-leggings" 434
 moment "The dry rain" 120
-item "Grey frond sliver" 878
+item "Grey frond sliver" 884
 moment "Blue in the drill holes" 121
-item "Pressed drill-hole flower" 879
+item "Pressed drill-hole flower" 885
 moment "The pool you lie down to" 122
 moment "The face ticks" 123
 moment "The moving sun line" 124
 moment "The flooded steps" 125
 moment "A hat over a lizard" 126
 moment "Chalk numbers, uncollected" 127
-item "Chalk-numbered chip" 880
+item "Chalk-numbered chip" 886
 moment "A measure shouted across the cut" 128
 moment "The melon comes up" 129
 moment "Featherwood by the armful" 130
-item "Featherwood wand" 881
+item "Featherwood wand" 887
 moment "The ninth figure" 131
 moment "A melon behind a block" 132
 moment "Apricots on the road" 133
-item "Split apricot stone" 882
+item "Split apricot stone" 888
 moment "Split chickpeas" 134
 moment "Thyme stripped into a cloth" 135
 moment "The cross-wind" 136
@@ -2137,17 +2146,17 @@ moment "The vault's clean lines" 137
 moment "The gust before the seam" 138
 moment "One cart wide" 139
 moment "A rule against a rule" 140
-item "Offcut with one true corner" 883
+item "Offcut with one true corner" 889
 moment "Wedge and feather" 141
 moment "Cut to the grain" 142
 moment "Lizard fat on the hook" 143
 quest "Marks of the Masons" 5
-item "Dust Eye Wash" 884
-item "Surefoot Tonic" 885
-item "Pentagon Slow Draught" 886
-item "Stachion Linen Bandage" 887
-item "Stachion Scree Net" 888
-item "Stachion Cumin Fire Flask" 889
+item "Dust Eye Wash" 890
+item "Surefoot Tonic" 891
+item "Pentagon Slow Draught" 892
+item "Stachion Linen Bandage" 893
+item "Stachion Scree Net" 894
+item "Stachion Cumin Fire Flask" 895
 vista "The Moving Sun Line" 10
 vista "The Abandoned Cut" 11
 errand "an-edge-for-the-measuring-crew" 15
@@ -2157,114 +2166,117 @@ vendor "stachion-tavern" 42
 vendor "stachion-grocer" 43
 vendor "gosukai-tavern" 44
 vendor "gosukai-grocer" 45
-item "Quarry Pool Minnow" 890
-item "Seep Loach" 891
-item "Ochre Carp" 892
-item "Splitfin Bream" 893
-item "Shadow Dace" 894
-item "Pebble Chub" 895
-item "Cold Step Trout" 896
-item "Ravine Barbel" 897
-item "Cleft Char" 898
-item "Slatejaw Catfish" 899
-item "Long Quarry Eel" 900
-item "Quarry Sleeper" 901
-item "Pale Mouth" 902
+item "Quarry Pool Minnow" 896
+item "Seep Loach" 897
+item "Ochre Carp" 898
+item "Splitfin Bream" 899
+item "Shadow Dace" 900
+item "Pebble Chub" 901
+item "Cold Step Trout" 902
+item "Ravine Barbel" 903
+item "Cleft Char" 904
+item "Slatejaw Catfish" 905
+item "Long Quarry Eel" 906
+item "Quarry Sleeper" 907
+item "Pale Mouth" 908
 water "Flooded Quarry Steps" 16
 water "Split Ravine Seep" 17
 water "Gale Cleft Underpool" 18
-item "Wall Hyssop" 903
-item "Dead Hyssop" 904
-item "Quarry Fennel" 905
-item "Spike Hemlock" 906
-item "Ledge Garlic" 907
-item "Quarry Sorrel" 908
-item "Ravine Mustard" 909
-item "Ravine Rocket" 910
-item "Ledge Pepper" 911
-item "Drill-Hole Honey" 912
-item "Wasp Comb" 913
-item "Ravine Currant" 914
-item "Ravine Borage" 915
-item "Sweet Violet" 916
-item "Lantern Lichen" 917
-item "Cleft Millet" 918
-item "Cleft Millet Bread" 919
-recipe "cleft-millet-bread" 432
-item "Ledge Garlic Cakes" 920
-recipe "ledge-garlic-cakes" 433
-item "Honeyed Chickpeas" 921
-recipe "honeyed-chickpeas" 434
-item "Fennel Chickpea Pot" 922
-recipe "fennel-chickpea-pot" 435
-item "Currant Curd" 923
-recipe "currant-curd" 436
-item "Hyssop Tea" 924
-recipe "hyssop-tea" 437
-item "Ledge Pepper Cup" 925
-recipe "ledge-pepper-cup" 438
-item "Sorrel Water" 926
-recipe "sorrel-water" 439
-item "Mustard Seed Cup" 927
-recipe "mustard-seed-cup" 440
-item "Violet Water" 928
-recipe "violet-water" 441
-item "Dead Hyssop Fritters" 929
-recipe "dead-hyssop-fritters" 442
-item "Spike Hemlock Fritters" 930
-recipe "spike-hemlock-fritters" 443
-item "Ravine Rocket Fritters" 931
-recipe "ravine-rocket-fritters" 444
-item "Wasp Comb Fritters" 932
-recipe "wasp-comb-fritters" 445
-item "Redscale Tail Collar" 933
-item "Kite Wing Spar" 934
-item "Quarry Sleeper Head Plate" 935
-item "Pale Mouth Tooth" 936
-item "Gale Cleft Cedar Block" 937
-item "Vault Angle Pin" 938
-item "Stachion Gauge Plate" 939
-item "Tail Collar Maul" 940
-recipe "make-tail-collar-maul" 446
-item "Kite Spar Pike" 941
-recipe "make-kite-spar-pike" 447
-item "Cedar Brow Guard" 942
-recipe "make-cedar-brow-guard" 448
-item "Angle Pin Greaves" 943
-recipe "make-angle-pin-greaves" 449
-item "Gauge Edge Staff" 944
-recipe "make-gauge-edge-staff" 450
-item "Stoneback Socket Pick" 945
-recipe "make-stoneback-socket-pick" 451
-item "Quarry Sleeper Greatsword" 946
-recipe "make-quarry-sleeper-greatsword" 452
-item "Cleft Crown Greataxe" 947
-recipe "make-cleft-crown-greataxe" 453
-item "Quarry Shaft Rod" 948
-recipe "make-quarry-shaft-rod" 454
-item "Pale Tooth Rod" 949
-recipe "make-pale-tooth-rod" 455
-item "Stachion Stonefoot Table" 950
-recipe "make-stachion-stonefoot-table" 456
-item "Gosukai Shade Bedding" 951
-recipe "make-gosukai-shade-bedding" 457
-item "Canyon Hood Stove" 952
-recipe "make-canyon-hood-stove" 458
-recipe "make-stachion-war-pick" 459
-recipe "make-quarry-maul" 460
-recipe "make-redscale-sabre" 461
-recipe "make-cliff-pike" 462
-recipe "make-mason-staff" 463
-recipe "make-block-halberd" 464
-recipe "make-quarry-helm" 465
-recipe "make-redscale-vest" 466
-recipe "make-mason-bracers" 467
-recipe "make-cliffwalker-greaves" 468
-recipe "make-block-ward-shield" 469
-recipe "make-golem-splitter" 470
-recipe "make-right-angle-blade" 471
-recipe "shape-quarry-haft" 472
-recipe "fit-quarry-rivets" 473
+item "Wall Hyssop" 909
+item "Dead Hyssop" 910
+item "Quarry Fennel" 911
+item "Spike Hemlock" 912
+item "Ledge Garlic" 913
+item "Ledge Bell" 914
+item "Quarry Sorrel" 915
+item "Ravine Mustard" 916
+item "Ravine Rocket" 917
+item "Ledge Pepper" 918
+item "Drill-Hole Honey" 919
+item "Wasp Comb" 920
+item "Ravine Currant" 921
+item "Ravine Borage" 922
+item "Sweet Violet" 923
+item "Lantern Lichen" 924
+item "Cleft Millet" 925
+item "Cleft Millet Bread" 926
+recipe "cleft-millet-bread" 435
+item "Ledge Garlic Cakes" 927
+recipe "ledge-garlic-cakes" 436
+item "Honeyed Chickpeas" 928
+recipe "honeyed-chickpeas" 437
+item "Fennel Chickpea Pot" 929
+recipe "fennel-chickpea-pot" 438
+item "Currant Curd" 930
+recipe "currant-curd" 439
+item "Hyssop Tea" 931
+recipe "hyssop-tea" 440
+item "Ledge Pepper Cup" 932
+recipe "ledge-pepper-cup" 441
+item "Sorrel Water" 933
+recipe "sorrel-water" 442
+item "Mustard Seed Cup" 934
+recipe "mustard-seed-cup" 443
+item "Violet Water" 935
+recipe "violet-water" 444
+item "Dead Hyssop Fritters" 936
+recipe "dead-hyssop-fritters" 445
+item "Spike Hemlock Fritters" 937
+recipe "spike-hemlock-fritters" 446
+item "Ravine Rocket Fritters" 938
+recipe "ravine-rocket-fritters" 447
+item "Wasp Comb Fritters" 939
+recipe "wasp-comb-fritters" 448
+item "Ledge Bell Pot" 940
+recipe "ledge-bell-pot" 449
+item "Redscale Tail Collar" 941
+item "Kite Wing Spar" 942
+item "Quarry Sleeper Head Plate" 943
+item "Pale Mouth Tooth" 944
+item "Gale Cleft Cedar Block" 945
+item "Vault Angle Pin" 946
+item "Stachion Gauge Plate" 947
+item "Tail Collar Maul" 948
+recipe "make-tail-collar-maul" 450
+item "Kite Spar Pike" 949
+recipe "make-kite-spar-pike" 451
+item "Cedar Brow Guard" 950
+recipe "make-cedar-brow-guard" 452
+item "Angle Pin Greaves" 951
+recipe "make-angle-pin-greaves" 453
+item "Gauge Edge Staff" 952
+recipe "make-gauge-edge-staff" 454
+item "Stoneback Socket Pick" 953
+recipe "make-stoneback-socket-pick" 455
+item "Quarry Sleeper Greatsword" 954
+recipe "make-quarry-sleeper-greatsword" 456
+item "Cleft Crown Greataxe" 955
+recipe "make-cleft-crown-greataxe" 457
+item "Quarry Shaft Rod" 956
+recipe "make-quarry-shaft-rod" 458
+item "Pale Tooth Rod" 957
+recipe "make-pale-tooth-rod" 459
+item "Stachion Stonefoot Table" 958
+recipe "make-stachion-stonefoot-table" 460
+item "Gosukai Shade Bedding" 959
+recipe "make-gosukai-shade-bedding" 461
+item "Canyon Hood Stove" 960
+recipe "make-canyon-hood-stove" 462
+recipe "make-stachion-war-pick" 463
+recipe "make-quarry-maul" 464
+recipe "make-redscale-sabre" 465
+recipe "make-cliff-pike" 466
+recipe "make-mason-staff" 467
+recipe "make-block-halberd" 468
+recipe "make-quarry-helm" 469
+recipe "make-redscale-vest" 470
+recipe "make-mason-bracers" 471
+recipe "make-cliffwalker-greaves" 472
+recipe "make-block-ward-shield" 473
+recipe "make-golem-splitter" 474
+recipe "make-right-angle-blade" 475
+recipe "shape-quarry-haft" 476
+recipe "fit-quarry-rivets" 477
 location "Stachion" 58
 location "Gosukai" 59
 location "Sun Quarry" 60
@@ -2351,102 +2363,102 @@ pattern "Cove Mouth" 43
 pattern "Sandbar Roll" 44
 pattern "The Sunlit Jaw Lift" 45
 boss "Sunscale Crocodile" 12
-item "Lizardman Scale" 953
-item "Shieldbearer Rivet" 954
-item "Palm Ape Sinew" 955
-item "Crocodile Tooth" 956
-item "Tide Shell" 957
-item "Red-Dune Hide" 958
-item "Coast Draught" 959
-item "Volupta Gaming Token" 960
-item "Sunscale Jawplate" 961
-item "Aghiera Ember Scale" 962
-item "Rixio Sabre" 963
-item "River Pike" 964
-item "Volupta Rapier" 965
-item "Tide Mace" 966
-item "Crocodile Pick" 967
-item "Palmwood Staff" 968
-item "Estuary Halberd" 969
-item "Igneous Greatblade" 970
-item "Sunscale Cove Maul" 971
-item "Rixio Plain Sword" 972
-item "Rixio Plain Knife" 973
-item "Rixio Plain Hammer" 974
-item "Rixio Plain Hand Axe" 975
-item "Rixio Plain Greataxe" 976
-item "Rixio Plain Greatsword" 977
-item "Rixio Plain Halberd" 978
-item "Riverguard Helm" 979
-item "Lizard Scale Coat" 980
-item "Tide Bracers" 981
-item "Dune Greaves" 982
-item "Sunscale Shield" 983
-item "Rixio Plain Armguards" 984
-item "Rixio Plain Leggings" 985
-item "River Crocodile Cut" 986
-item "Tide Crab Flesh" 987
-item "Surf Turtle Meat" 988
-item "River Cucumber" 989
-item "Shore Coconut" 990
-item "Coast Lime" 991
-item "River Papaya" 992
-item "Salt Glasswort" 993
-item "Shore Ginger" 994
-item "Coconut Bait Paste" 995
-item "Crab Roe Bait" 996
-item "Volupta Brown Sugar" 997
-item "Ginger Crocodile Strips" 998
-recipe "ginger-crocodile-strips" 474
-item "Tide Crab Coconut Pot" 999
-recipe "tide-crab-coconut-pot" 475
-item "Turtle and Green Papaya" 1000
-recipe "turtle-and-green-papaya" 476
-item "River Mouth Fish with Lime" 1001
-recipe "river-mouth-fish-with-lime" 477
-item "Shore Fish Rice Pan" 1002
-recipe "shore-fish-rice-pan" 478
-item "Three-Water Coconut Soup" 1003
-recipe "three-water-coconut-soup" 479
-item "Tarpon and Grouper under Salt" 1004
-recipe "tarpon-and-grouper-under-salt" 480
-item "The Harbour Return Feast" 1005
-recipe "the-harbour-return-feast" 481
-item "Glasswort Shore Broth" 1006
-recipe "glasswort-shore-broth" 482
-item "Brown Sugar Papaya" 1007
-recipe "brown-sugar-papaya" 483
-item "Coast Crocodile Rice Bowl" 1008
-recipe "coast-crocodile-rice-bowl" 484
-item "Roe and Coconut Cakes" 1009
-recipe "roe-and-coconut-cakes" 485
-item "Rixio Crab Supper Rice" 1010
-recipe "rixio-crab-supper-rice" 486
-item "Volupta Lime Cream Cake" 1011
-recipe "volupta-lime-cream-cake" 487
-item "Rixio Toasted Coconut Milk" 1012
-recipe "rixio-toasted-coconut-milk" 488
-item "Volupta Lime Crush" 1013
-recipe "volupta-lime-crush" 489
-item "Shore Ginger Ale" 1014
-recipe "shore-ginger-ale" 490
-item "Papaya Cellar Wine" 1015
-recipe "papaya-cellar-wine" 491
-item "Glasswort Herb Draught" 1016
-recipe "glasswort-herb-draught" 492
-item "Strong Glasswort Herb Draught" 1017
-recipe "strong-glasswort-herb-draught" 493
-item "Coast Lime Tea" 1018
-recipe "coast-lime-tea" 494
-item "The Salt Road Workshop" 1019
-item "Fish at the River Mouth" 1020
-item "Cool Cups, Warm Casks" 1021
-item "The Netmaker's Long Tool" 1022
-item "The Guard against the Salt" 1023
-item "Sailcloth on the Brow" 1024
-item "Palmwood under Strain" 1025
-item "At the Wyrm's Rest" 1026
-item "The Fresh and Salt Seam" 1027
+item "Lizardman Scale" 961
+item "Shieldbearer Rivet" 962
+item "Palm Ape Sinew" 963
+item "Crocodile Tooth" 964
+item "Tide Shell" 965
+item "Red-Dune Hide" 966
+item "Coast Draught" 967
+item "Volupta Gaming Token" 968
+item "Sunscale Jawplate" 969
+item "Aghiera Ember Scale" 970
+item "Rixio Sabre" 971
+item "River Pike" 972
+item "Volupta Rapier" 973
+item "Tide Mace" 974
+item "Crocodile Pick" 975
+item "Palmwood Staff" 976
+item "Estuary Halberd" 977
+item "Igneous Greatblade" 978
+item "Sunscale Cove Maul" 979
+item "Rixio Plain Sword" 980
+item "Rixio Plain Knife" 981
+item "Rixio Plain Hammer" 982
+item "Rixio Plain Hand Axe" 983
+item "Rixio Plain Greataxe" 984
+item "Rixio Plain Greatsword" 985
+item "Rixio Plain Halberd" 986
+item "Riverguard Helm" 987
+item "Lizard Scale Coat" 988
+item "Tide Bracers" 989
+item "Dune Greaves" 990
+item "Sunscale Shield" 991
+item "Rixio Plain Armguards" 992
+item "Rixio Plain Leggings" 993
+item "River Crocodile Cut" 994
+item "Tide Crab Flesh" 995
+item "Surf Turtle Meat" 996
+item "River Cucumber" 997
+item "Shore Coconut" 998
+item "Coast Lime" 999
+item "River Papaya" 1000
+item "Salt Glasswort" 1001
+item "Shore Ginger" 1002
+item "Coconut Bait Paste" 1003
+item "Crab Roe Bait" 1004
+item "Volupta Brown Sugar" 1005
+item "Ginger Crocodile Strips" 1006
+recipe "ginger-crocodile-strips" 478
+item "Tide Crab Coconut Pot" 1007
+recipe "tide-crab-coconut-pot" 479
+item "Turtle and Green Papaya" 1008
+recipe "turtle-and-green-papaya" 480
+item "River Mouth Fish with Lime" 1009
+recipe "river-mouth-fish-with-lime" 481
+item "Shore Fish Rice Pan" 1010
+recipe "shore-fish-rice-pan" 482
+item "Three-Water Coconut Soup" 1011
+recipe "three-water-coconut-soup" 483
+item "Tarpon and Grouper under Salt" 1012
+recipe "tarpon-and-grouper-under-salt" 484
+item "The Harbour Return Feast" 1013
+recipe "the-harbour-return-feast" 485
+item "Glasswort Shore Broth" 1014
+recipe "glasswort-shore-broth" 486
+item "Brown Sugar Papaya" 1015
+recipe "brown-sugar-papaya" 487
+item "Coast Crocodile Rice Bowl" 1016
+recipe "coast-crocodile-rice-bowl" 488
+item "Roe and Coconut Cakes" 1017
+recipe "roe-and-coconut-cakes" 489
+item "Rixio Crab Supper Rice" 1018
+recipe "rixio-crab-supper-rice" 490
+item "Volupta Lime Cream Cake" 1019
+recipe "volupta-lime-cream-cake" 491
+item "Rixio Toasted Coconut Milk" 1020
+recipe "rixio-toasted-coconut-milk" 492
+item "Volupta Lime Crush" 1021
+recipe "volupta-lime-crush" 493
+item "Shore Ginger Ale" 1022
+recipe "shore-ginger-ale" 494
+item "Papaya Cellar Wine" 1023
+recipe "papaya-cellar-wine" 495
+item "Glasswort Herb Draught" 1024
+recipe "glasswort-herb-draught" 496
+item "Strong Glasswort Herb Draught" 1025
+recipe "strong-glasswort-herb-draught" 497
+item "Coast Lime Tea" 1026
+recipe "coast-lime-tea" 498
+item "The Salt Road Workshop" 1027
+item "Fish at the River Mouth" 1028
+item "Cool Cups, Warm Casks" 1029
+item "The Netmaker's Long Tool" 1030
+item "The Guard against the Salt" 1031
+item "Sailcloth on the Brow" 1032
+item "Palmwood under Strain" 1033
+item "At the Wyrm's Rest" 1034
+item "The Fresh and Salt Seam" 1035
 chest "tide-cave-guard-chest" 38
 chest "wyrm-passage-cloth-case" 39
 chest "tide-cave-rod-box" 40
@@ -2465,37 +2477,37 @@ dwelling "Rixio River Breeze House" 153
 dwelling "Volupta Lime Court House" 154
 dwelling "Rixio Salt Quay House" 155
 dwelling "Volupta Brown Sugar House" 156
-recipe "salt-bite-salve" 495
-recipe "riverwind-tonic" 496
-recipe "tide-cave-slow-draught" 497
-recipe "rixio-nerve-draught" 498
-recipe "rixio-estuary-net" 499
-recipe "rixio-ginger-venom-phial" 500
-recipe "make-rixio-plain-sword" 501
-recipe "make-rixio-plain-knife" 502
-recipe "make-rixio-plain-hammer" 503
-recipe "make-rixio-plain-hand-axe" 504
-recipe "make-rixio-plain-greataxe" 505
-recipe "make-rixio-plain-greatsword" 506
-recipe "make-rixio-plain-halberd" 507
-recipe "make-rixio-plain-armguards" 508
-recipe "make-rixio-plain-leggings" 509
+recipe "salt-bite-salve" 499
+recipe "riverwind-tonic" 500
+recipe "tide-cave-slow-draught" 501
+recipe "rixio-nerve-draught" 502
+recipe "rixio-estuary-net" 503
+recipe "rixio-ginger-venom-phial" 504
+recipe "make-rixio-plain-sword" 505
+recipe "make-rixio-plain-knife" 506
+recipe "make-rixio-plain-hammer" 507
+recipe "make-rixio-plain-hand-axe" 508
+recipe "make-rixio-plain-greataxe" 509
+recipe "make-rixio-plain-greatsword" 510
+recipe "make-rixio-plain-halberd" 511
+recipe "make-rixio-plain-armguards" 512
+recipe "make-rixio-plain-leggings" 513
 moment "A spinner caught" 144
-item "Dried spinner" 1028
+item "Dried spinner" 1036
 moment "The two-coloured water" 145
 moment "Yellow star on a seam" 146
-item "Seam flower" 1029
+item "Seam flower" 1037
 moment "Fish follow the seam" 147
 moment "The Unlit Shore" 148
 moment "Facing the sun" 149
 moment "Boots in the surf" 150
-item "Shell counter" 1030
+item "Shell counter" 1038
 moment "Shade under the pilings" 151
 moment "A child on the scales" 152
 moment "The Lime Court" 153
 moment "The awnings go up" 154
 moment "Coconut boats" 155
-item "Coconut-shell cup" 1031
+item "Coconut-shell cup" 1039
 moment "Crab rice at the River Spoon" 156
 moment "A coconut where it landed" 157
 moment "Limes above the salt" 158
@@ -2505,19 +2517,19 @@ moment "Dark water under the bank" 161
 moment "The mouth of the cave" 162
 moment "One approach between walls" 163
 moment "The heap behind the river mouth" 164
-item "Keel sliver" 1032
+item "Keel sliver" 1040
 moment "The long-eyed needle" 165
-item "Long-eyed needle" 1033
+item "Long-eyed needle" 1041
 moment "Coir twisted on the knee" 166
-item "Coir twist" 1034
+item "Coir twist" 1042
 moment "Roe for the cove" 167
 quest "Tokens on the Water" 6
-item "Salt-Bite Salve" 1035
-item "Riverwind Tonic" 1036
-item "Tide Cave Slow Draught" 1037
-item "Rixio Nerve Draught" 1038
-item "Rixio Estuary Net" 1039
-item "Rixio Ginger Venom Phial" 1040
+item "Salt-Bite Salve" 1043
+item "Riverwind Tonic" 1044
+item "Tide Cave Slow Draught" 1045
+item "Rixio Nerve Draught" 1046
+item "Rixio Estuary Net" 1047
+item "Rixio Ginger Venom Phial" 1048
 vista "The Two-Coloured Water" 12
 vista "The Unlit Shore" 13
 errand "a-needle-for-the-long-net" 18
@@ -2527,114 +2539,114 @@ vendor "rixio-tavern" 50
 vendor "rixio-grocer" 51
 vendor "volupta-tavern" 52
 vendor "volupta-grocer" 53
-item "Glass Estuary Goby" 1041
-item "Sand Anchovy" 1042
-item "Coast Mullet" 1043
-item "River Mouth Bream" 1044
-item "Striped Shore Grunt" 1045
-item "Pale Whiting" 1046
-item "Silver Snook" 1047
-item "Mangrove Jack" 1048
-item "Black Cove Drum" 1049
-item "Estuary Tarpon" 1050
-item "Deep Cove Grouper" 1051
-item "Old Harbour" 1052
-item "Red Wake" 1053
+item "Glass Estuary Goby" 1049
+item "Sand Anchovy" 1050
+item "Coast Mullet" 1051
+item "River Mouth Bream" 1052
+item "Striped Shore Grunt" 1053
+item "Pale Whiting" 1054
+item "Silver Snook" 1055
+item "Mangrove Jack" 1056
+item "Black Cove Drum" 1057
+item "Estuary Tarpon" 1058
+item "Deep Cove Grouper" 1059
+item "Old Harbour" 1060
+item "Red Wake" 1061
 water "Red Dune River Mouth" 19
 water "Palm Shore Landing" 20
 water "Smugglers' Red Pool" 21
-item "Levee Tamarind" 1054
-item "Sea Grape" 1055
-item "Lemongrass" 1056
-item "Rank Grass" 1057
-item "Cane Joint" 1058
-item "Dune Chili" 1059
-item "Dune Bittersweet" 1060
-item "Bitter Cassava" 1061
-item "Mangrove Honey" 1062
-item "Dawn Hibiscus" 1063
-item "Night Jasmine" 1064
-item "Day Jasmine" 1065
-item "Palm Sap" 1066
-item "Sour Sap" 1067
-item "Sea Sparkle" 1068
-item "Marsh Sage" 1069
-item "Cassava Bake" 1070
-recipe "cassava-bake" 510
-item "Cane Joint Bars" 1071
-recipe "cane-joint-bars" 511
-item "Lemongrass Crab Pot" 1072
-recipe "lemongrass-crab-pot" 512
-item "Honey Rice Cake" 1073
-recipe "honey-rice-cake" 513
-item "Marsh Sage Broth" 1074
-recipe "marsh-sage-broth" 514
-item "Tamarind Water" 1075
-recipe "tamarind-water" 515
-item "Hibiscus Cup" 1076
-recipe "hibiscus-cup" 516
-item "Jasmine Tea" 1077
-recipe "jasmine-tea" 517
-item "Palm Sap Cup" 1078
-recipe "palm-sap-cup" 518
-item "Chili Ginger Tea" 1079
-recipe "chili-ginger-tea" 519
-item "Rank Grass Fritters" 1080
-recipe "rank-grass-fritters" 520
-item "Dune Bittersweet Fritters" 1081
-recipe "dune-bittersweet-fritters" 521
-item "Day Jasmine Fritters" 1082
-recipe "day-jasmine-fritters" 522
-item "Sour Sap Fritters" 1083
-recipe "sour-sap-fritters" 523
-item "Mudjaw Tail Ridge" 1084
-item "Shieldbearer Arm Loop" 1085
-item "Old Harbour Gill Bone" 1086
-item "Red Wake Tooth" 1087
-item "Cove Sailcloth Fold" 1088
-item "Tide Bronze Swivel" 1089
-item "Rixio Netmaker's Needle" 1090
-item "Tail Ridge Halberd" 1091
-recipe "make-tail-ridge-halberd" 524
-item "Arm Loop Rapier" 1092
-recipe "make-arm-loop-rapier" 525
-item "Sailcloth Brow Cap" 1093
-recipe "make-sailcloth-brow-cap" 526
-item "Swivel Tie Bracers" 1094
-recipe "make-swivel-tie-bracers" 527
-item "Netmaker's Palm Staff" 1095
-recipe "make-netmaker-s-palm-staff" 528
-item "Sunscale Jaw Mace" 1096
-recipe "make-sunscale-jaw-mace" 529
-item "Harbour Gill Greatblade" 1097
-recipe "make-harbour-gill-greatblade" 530
-item "Cove Jaw Greataxe" 1098
-recipe "make-cove-jaw-greataxe" 531
-item "Estuary Palm Rod" 1099
-recipe "make-estuary-palm-rod" 532
-item "Red Root Rod" 1100
-recipe "make-red-root-rod" 533
-item "Rixio Slatted Bed" 1101
-recipe "make-rixio-slatted-bed" 534
-item "Volupta Plain Screen Curtains" 1102
-recipe "make-volupta-plain-screen-curtains" 535
-item "Shore Washing Tub" 1103
-recipe "make-shore-washing-tub" 536
-recipe "make-rixio-sabre" 537
-recipe "make-river-pike" 538
-recipe "make-volupta-rapier" 539
-recipe "make-tide-mace" 540
-recipe "make-crocodile-pick" 541
-recipe "make-palmwood-staff" 542
-recipe "make-riverguard-helm" 543
-recipe "make-lizard-scale-coat" 544
-recipe "make-tide-bracers" 545
-recipe "make-dune-greaves" 546
-recipe "make-sunscale-shield" 547
-recipe "make-estuary-halberd" 548
-recipe "make-igneous-greatblade" 549
-recipe "shape-coast-haft" 550
-recipe "fit-coast-rivets" 551
+item "Levee Tamarind" 1062
+item "Sea Grape" 1063
+item "Lemongrass" 1064
+item "Rank Grass" 1065
+item "Cane Joint" 1066
+item "Dune Chili" 1067
+item "Dune Bittersweet" 1068
+item "Bitter Cassava" 1069
+item "Mangrove Honey" 1070
+item "Dawn Hibiscus" 1071
+item "Night Jasmine" 1072
+item "Day Jasmine" 1073
+item "Palm Sap" 1074
+item "Sour Sap" 1075
+item "Sea Sparkle" 1076
+item "Marsh Sage" 1077
+item "Cassava Bake" 1078
+recipe "cassava-bake" 514
+item "Cane Joint Bars" 1079
+recipe "cane-joint-bars" 515
+item "Lemongrass Crab Pot" 1080
+recipe "lemongrass-crab-pot" 516
+item "Honey Rice Cake" 1081
+recipe "honey-rice-cake" 517
+item "Marsh Sage Broth" 1082
+recipe "marsh-sage-broth" 518
+item "Tamarind Water" 1083
+recipe "tamarind-water" 519
+item "Hibiscus Cup" 1084
+recipe "hibiscus-cup" 520
+item "Jasmine Tea" 1085
+recipe "jasmine-tea" 521
+item "Palm Sap Cup" 1086
+recipe "palm-sap-cup" 522
+item "Chili Ginger Tea" 1087
+recipe "chili-ginger-tea" 523
+item "Rank Grass Fritters" 1088
+recipe "rank-grass-fritters" 524
+item "Dune Bittersweet Fritters" 1089
+recipe "dune-bittersweet-fritters" 525
+item "Day Jasmine Fritters" 1090
+recipe "day-jasmine-fritters" 526
+item "Sour Sap Fritters" 1091
+recipe "sour-sap-fritters" 527
+item "Mudjaw Tail Ridge" 1092
+item "Shieldbearer Arm Loop" 1093
+item "Old Harbour Gill Bone" 1094
+item "Red Wake Tooth" 1095
+item "Cove Sailcloth Fold" 1096
+item "Tide Bronze Swivel" 1097
+item "Rixio Netmaker's Needle" 1098
+item "Tail Ridge Halberd" 1099
+recipe "make-tail-ridge-halberd" 528
+item "Arm Loop Rapier" 1100
+recipe "make-arm-loop-rapier" 529
+item "Sailcloth Brow Cap" 1101
+recipe "make-sailcloth-brow-cap" 530
+item "Swivel Tie Bracers" 1102
+recipe "make-swivel-tie-bracers" 531
+item "Netmaker's Palm Staff" 1103
+recipe "make-netmaker-s-palm-staff" 532
+item "Sunscale Jaw Mace" 1104
+recipe "make-sunscale-jaw-mace" 533
+item "Harbour Gill Greatblade" 1105
+recipe "make-harbour-gill-greatblade" 534
+item "Cove Jaw Greataxe" 1106
+recipe "make-cove-jaw-greataxe" 535
+item "Estuary Palm Rod" 1107
+recipe "make-estuary-palm-rod" 536
+item "Red Root Rod" 1108
+recipe "make-red-root-rod" 537
+item "Rixio Slatted Bed" 1109
+recipe "make-rixio-slatted-bed" 538
+item "Volupta Plain Screen Curtains" 1110
+recipe "make-volupta-plain-screen-curtains" 539
+item "Shore Washing Tub" 1111
+recipe "make-shore-washing-tub" 540
+recipe "make-rixio-sabre" 541
+recipe "make-river-pike" 542
+recipe "make-volupta-rapier" 543
+recipe "make-tide-mace" 544
+recipe "make-crocodile-pick" 545
+recipe "make-palmwood-staff" 546
+recipe "make-riverguard-helm" 547
+recipe "make-lizard-scale-coat" 548
+recipe "make-tide-bracers" 549
+recipe "make-dune-greaves" 550
+recipe "make-sunscale-shield" 551
+recipe "make-estuary-halberd" 552
+recipe "make-igneous-greatblade" 553
+recipe "shape-coast-haft" 554
+recipe "fit-coast-rivets" 555
 location "Rixio" 70
 location "Volupta" 71
 location "River Levee" 72
@@ -2721,102 +2733,102 @@ pattern "Nest Web" 50
 pattern "Silk Drop" 51
 pattern "The High Thread Fall" 52
 boss "Silk Matron" 14
-item "Ape Sinew" 1104
-item "Ironarm Knuckle" 1105
-item "Resin Shell" 1106
-item "Mantis Blade" 1107
-item "Tree Serpent Scale" 1108
-item "Canopy Feather" 1109
-item "Canopy Draught" 1110
-item "Sluve Bridge Mark" 1111
-item "Matron Silk Bundle" 1112
-item "Orun Crown Tooth" 1113
-item "Frieven Fleuret" 1114
-item "Branch Sabre" 1115
-item "Resin Mace" 1116
-item "Mantis Pick" 1117
-item "Canopy Spear" 1118
-item "Ironarm Staff" 1119
-item "Crown Halberd" 1120
-item "Canopy King's Axe" 1121
-item "Matron Spinneret Halberd" 1122
-item "Frieven Plain Sword" 1123
-item "Frieven Plain Knife" 1124
-item "Frieven Plain Hammer" 1125
-item "Frieven Plain Hand Axe" 1126
-item "Frieven Plain Greataxe" 1127
-item "Frieven Plain Greatsword" 1128
-item "Frieven Plain Halberd" 1129
-item "Canopy Cap" 1130
-item "Resin-Shell Vest" 1131
-item "Ironarm Bracers" 1132
-item "Bridgewalker Greaves" 1133
-item "Barkcloak" 1134
-item "Frieven Plain Armguards" 1135
-item "Frieven Plain Leggings" 1136
-item "Branch Ape Shoulder" 1137
-item "Hornbill Breast" 1138
-item "Root Turtle Cut" 1139
-item "Canopy Walnut" 1140
-item "Green Breadfruit" 1141
-item "Rose Apple" 1142
-item "Trunk Oyster Mushroom" 1143
-item "Flood Fern Tips" 1144
-item "Tree Lemongrass" 1145
-item "Resin Beetle Larva" 1146
-item "Rose Fruit Bait" 1147
-item "Sluve Smoked Nut Meal" 1148
-item "Ape Shoulder and Walnuts" 1149
-recipe "ape-shoulder-and-walnuts" 552
-item "Hornbill on Breadfruit" 1150
-recipe "hornbill-on-breadfruit" 553
-item "Root Turtle Fern Pot" 1151
-recipe "root-turtle-fern-pot" 554
-item "Flood Fish Nut Crust" 1152
-recipe "flood-fish-nut-crust" 555
-item "Log Pool Fish Broth" 1153
-recipe "log-pool-fish-broth" 556
-item "Three Roots Supper Pot" 1154
-recipe "three-roots-supper-pot" 557
-item "Eel and Bronze Back Bake" 1155
-recipe "eel-and-bronze-back-bake" 558
-item "The Bridge Hanging Feast" 1156
-recipe "the-bridge-hanging-feast" 559
-item "Fern and Oyster Broth" 1157
-recipe "fern-and-oyster-broth" 560
-item "Rose Apple Nut Crumble" 1158
-recipe "rose-apple-nut-crumble" 561
-item "Smoked Walnut Rice" 1159
-recipe "smoked-walnut-rice" 562
-item "Larva and Fruit Pan Cakes" 1160
-recipe "larva-and-fruit-pan-cakes" 563
-item "Frieven Breadfruit Pot" 1161
-recipe "frieven-breadfruit-pot" 564
-item "Sluve Walnut Milk Bowl" 1162
-recipe "sluve-walnut-milk-bowl" 565
-item "Frieven Breadfruit Ale" 1163
-recipe "frieven-breadfruit-ale" 566
-item "Sluve Smoked Nut Milk" 1164
-recipe "sluve-smoked-nut-milk" 567
-item "Rose Apple Wine" 1165
-recipe "rose-apple-wine" 568
-item "Bridge Lemongrass Tea" 1166
-recipe "bridge-lemongrass-tea" 569
-item "Canopy Leaf Draught" 1167
-recipe "canopy-leaf-draught" 570
-item "Strong Canopy Leaf Draught" 1168
-recipe "strong-canopy-leaf-draught" 571
-item "Rose Apple Rain Cup" 1169
-recipe "rose-apple-rain-cup" 572
-item "The Bridge House Bench" 1170
-item "Nuts over Water" 1171
-item "Casks above the Roots" 1172
-item "The Bridge Carpenter's Blade" 1173
-item "Iron in a Narrow Crown" 1174
-item "Cloth Kept High" 1175
-item "Wedges and Long Fins" 1176
-item "The Canopy King's Arm Brace" 1177
-item "Below the Bridge Shadows" 1178
+item "Ape Sinew" 1112
+item "Ironarm Knuckle" 1113
+item "Resin Shell" 1114
+item "Mantis Blade" 1115
+item "Tree Serpent Scale" 1116
+item "Canopy Feather" 1117
+item "Canopy Draught" 1118
+item "Sluve Bridge Mark" 1119
+item "Matron Silk Bundle" 1120
+item "Orun Crown Tooth" 1121
+item "Frieven Fleuret" 1122
+item "Branch Sabre" 1123
+item "Resin Mace" 1124
+item "Mantis Pick" 1125
+item "Canopy Spear" 1126
+item "Ironarm Staff" 1127
+item "Crown Halberd" 1128
+item "Canopy King's Axe" 1129
+item "Matron Spinneret Halberd" 1130
+item "Frieven Plain Sword" 1131
+item "Frieven Plain Knife" 1132
+item "Frieven Plain Hammer" 1133
+item "Frieven Plain Hand Axe" 1134
+item "Frieven Plain Greataxe" 1135
+item "Frieven Plain Greatsword" 1136
+item "Frieven Plain Halberd" 1137
+item "Canopy Cap" 1138
+item "Resin-Shell Vest" 1139
+item "Ironarm Bracers" 1140
+item "Bridgewalker Greaves" 1141
+item "Barkcloak" 1142
+item "Frieven Plain Armguards" 1143
+item "Frieven Plain Leggings" 1144
+item "Branch Ape Shoulder" 1145
+item "Hornbill Breast" 1146
+item "Root Turtle Cut" 1147
+item "Canopy Walnut" 1148
+item "Green Breadfruit" 1149
+item "Rose Apple" 1150
+item "Trunk Oyster Mushroom" 1151
+item "Flood Fern Tips" 1152
+item "Tree Lemongrass" 1153
+item "Resin Beetle Larva" 1154
+item "Rose Fruit Bait" 1155
+item "Sluve Smoked Nut Meal" 1156
+item "Ape Shoulder and Walnuts" 1157
+recipe "ape-shoulder-and-walnuts" 556
+item "Hornbill on Breadfruit" 1158
+recipe "hornbill-on-breadfruit" 557
+item "Root Turtle Fern Pot" 1159
+recipe "root-turtle-fern-pot" 558
+item "Flood Fish Nut Crust" 1160
+recipe "flood-fish-nut-crust" 559
+item "Log Pool Fish Broth" 1161
+recipe "log-pool-fish-broth" 560
+item "Three Roots Supper Pot" 1162
+recipe "three-roots-supper-pot" 561
+item "Eel and Bronze Back Bake" 1163
+recipe "eel-and-bronze-back-bake" 562
+item "The Bridge Hanging Feast" 1164
+recipe "the-bridge-hanging-feast" 563
+item "Fern and Oyster Broth" 1165
+recipe "fern-and-oyster-broth" 564
+item "Rose Apple Nut Crumble" 1166
+recipe "rose-apple-nut-crumble" 565
+item "Smoked Walnut Rice" 1167
+recipe "smoked-walnut-rice" 566
+item "Larva and Fruit Pan Cakes" 1168
+recipe "larva-and-fruit-pan-cakes" 567
+item "Frieven Breadfruit Pot" 1169
+recipe "frieven-breadfruit-pot" 568
+item "Sluve Walnut Milk Bowl" 1170
+recipe "sluve-walnut-milk-bowl" 569
+item "Frieven Breadfruit Ale" 1171
+recipe "frieven-breadfruit-ale" 570
+item "Sluve Smoked Nut Milk" 1172
+recipe "sluve-smoked-nut-milk" 571
+item "Rose Apple Wine" 1173
+recipe "rose-apple-wine" 572
+item "Bridge Lemongrass Tea" 1174
+recipe "bridge-lemongrass-tea" 573
+item "Canopy Leaf Draught" 1175
+recipe "canopy-leaf-draught" 574
+item "Strong Canopy Leaf Draught" 1176
+recipe "strong-canopy-leaf-draught" 575
+item "Rose Apple Rain Cup" 1177
+recipe "rose-apple-rain-cup" 576
+item "The Bridge House Bench" 1178
+item "Nuts over Water" 1179
+item "Casks above the Roots" 1180
+item "The Bridge Carpenter's Blade" 1181
+item "Iron in a Narrow Crown" 1182
+item "Cloth Kept High" 1183
+item "Wedges and Long Fins" 1184
+item "The Canopy King's Arm Brace" 1185
+item "Below the Bridge Shadows" 1186
 chest "hollow-trunk-iron-box" 44
 chest "black-crown-cloth-case" 45
 chest "trunk-wedge-chest" 46
@@ -2835,59 +2847,59 @@ dwelling "Frieven Three Bough House" 175
 dwelling "Sluve Upper Cask House" 176
 dwelling "Frieven Iron Landing House" 177
 dwelling "Sluve Resin Court House" 178
-recipe "venom-leaf-paste" 573
-recipe "bridgewalker-tonic" 574
-recipe "crown-tree-slow-draught" 575
-recipe "frieven-resin-bandage" 576
-recipe "frieven-bridge-net" 577
-recipe "frieven-fern-smoke-pot" 578
-recipe "make-frieven-plain-sword" 579
-recipe "make-frieven-plain-knife" 580
-recipe "make-frieven-plain-hammer" 581
-recipe "make-frieven-plain-hand-axe" 582
-recipe "make-frieven-plain-greataxe" 583
-recipe "make-frieven-plain-greatsword" 584
-recipe "make-frieven-plain-halberd" 585
-recipe "make-frieven-plain-armguards" 586
-recipe "make-frieven-plain-leggings" 587
+recipe "venom-leaf-paste" 577
+recipe "bridgewalker-tonic" 578
+recipe "crown-tree-slow-draught" 579
+recipe "frieven-resin-bandage" 580
+recipe "frieven-bridge-net" 581
+recipe "frieven-fern-smoke-pot" 582
+recipe "make-frieven-plain-sword" 583
+recipe "make-frieven-plain-knife" 584
+recipe "make-frieven-plain-hammer" 585
+recipe "make-frieven-plain-hand-axe" 586
+recipe "make-frieven-plain-greataxe" 587
+recipe "make-frieven-plain-greatsword" 588
+recipe "make-frieven-plain-halberd" 589
+recipe "make-frieven-plain-armguards" 590
+recipe "make-frieven-plain-leggings" 591
 moment "White rain" 168
 moment "The open slot" 169
 moment "The backwater behind the shelf" 170
 moment "The cold flower" 171
-item "Hail-thread flower" 1179
+item "Hail-thread flower" 1187
 moment "The hand on the rope" 172
-item "Rope-end whipping" 1180
+item "Rope-end whipping" 1188
 moment "After the shower" 173
 moment "The low bridge reflection" 174
 moment "Mist on the black lake" 175
 moment "A pot passed across a gap" 176
 moment "Cicada skins on the rail" 177
-item "Cicada skin" 1181
+item "Cicada skin" 1189
 moment "The breadfruit pot" 178
 moment "Rose apples on the bridge" 179
 moment "Smoked nuts at the window" 180
 moment "A rose apple, eaten at once" 181
 moment "Walnuts in the lashings" 182
-item "Split walnut shell" 1182
+item "Split walnut shell" 1190
 moment "Mushrooms on the kitchen sill" 183
 moment "The low rail" 184
 moment "The covered bridge at first light" 185
 moment "The hollow climb" 186
 moment "A boat far below" 187
 moment "A bridge mark, untied" 188
-item "Bridge mark" 1183
+item "Bridge mark" 1191
 moment "Tapping the pale trunks" 189
-item "Bark resin cup" 1184
+item "Bark resin cup" 1192
 moment "The notches, cut again" 190
-item "Post notch chip" 1185
+item "Post notch chip" 1193
 moment "Fruit paste on the hook" 191
 quest "Marks on the Bridges" 7
-item "Venom-Leaf Paste" 1186
-item "Bridgewalker Tonic" 1187
-item "Crown Tree Slow Draught" 1188
-item "Frieven Resin Bandage" 1189
-item "Frieven Bridge Net" 1190
-item "Frieven Fern Smoke Pot" 1191
+item "Venom-Leaf Paste" 1194
+item "Bridgewalker Tonic" 1195
+item "Crown Tree Slow Draught" 1196
+item "Frieven Resin Bandage" 1197
+item "Frieven Bridge Net" 1198
+item "Frieven Fern Smoke Pot" 1199
 vista "The Open Canopy Slot" 14
 vista "The Low Bridge Reflection" 15
 errand "a-straight-support" 21
@@ -2897,114 +2909,114 @@ vendor "frieven-tavern" 58
 vendor "frieven-grocer" 59
 vendor "sluve-tavern" 60
 vendor "sluve-grocer" 61
-item "Root Glassfish" 1192
-item "Log Pool Rasbora" 1193
-item "Flood Carp" 1194
-item "Red Tail Bream" 1195
-item "Branch Perch" 1196
-item "Root Gourami" 1197
-item "Nutwater Pacu" 1198
-item "Flooded Grove Snakehead" 1199
-item "Trunk Catfish" 1200
-item "Long Root Eel" 1201
-item "Bronze Back Bream" 1202
-item "Bowlback" 1203
-item "The Fallen Bough" 1204
+item "Root Glassfish" 1200
+item "Log Pool Rasbora" 1201
+item "Flood Carp" 1202
+item "Red Tail Bream" 1203
+item "Branch Perch" 1204
+item "Root Gourami" 1205
+item "Nutwater Pacu" 1206
+item "Flooded Grove Snakehead" 1207
+item "Trunk Catfish" 1208
+item "Long Root Eel" 1209
+item "Bronze Back Bream" 1210
+item "Bowlback" 1211
+item "The Fallen Bough" 1212
 water "Floodroot Nut Reach" 22
 water "Bridge Grove Log Pool" 23
 water "Hollow Trunk Backwater" 24
-item "Bridge Lichen" 1205
-item "Dead Bark Lichen" 1206
-item "Rose-Tree Bud" 1207
-item "Rose Gall" 1208
-item "Amber Chew" 1209
-item "Fern Fiddle" 1210
-item "Bracken Tip" 1211
-item "Milk Walnut" 1212
-item "Rope Orchid" 1213
-item "Black Water Cress" 1214
-item "Sleep Shelf" 1215
-item "Wake Shelf" 1216
-item "Tree Pepper" 1217
-item "Bridge Fig" 1218
-item "Trunk Honey" 1219
-item "Foxfire Shelf" 1220
-item "Milk Walnut Paste" 1221
-recipe "milk-walnut-paste" 588
-item "Fern Fiddle Pot" 1222
-recipe "fern-fiddle-pot" 589
-item "Rose-Tree Bud Salad" 1223
-recipe "rose-tree-bud-salad" 590
-item "Amber Chew Cakes" 1224
-recipe "amber-chew-cakes" 591
-item "Trunk Honey Loaf" 1225
-recipe "trunk-honey-loaf" 592
-item "Lichen Tea" 1226
-recipe "lichen-tea" 593
-item "Orchid Water" 1227
-recipe "orchid-water" 594
-item "Cress Cup" 1228
-recipe "cress-cup" 595
-item "Tree Pepper Tea" 1229
-recipe "tree-pepper-tea" 596
-item "Bridge Fig Cordial" 1230
-recipe "bridge-fig-cordial" 597
-item "Dead Bark Lichen Fritters" 1231
-recipe "dead-bark-lichen-fritters" 598
-item "Rose Gall Fritters" 1232
-recipe "rose-gall-fritters" 599
-item "Bracken Tip Fritters" 1233
-recipe "bracken-tip-fritters" 600
-item "Wake Shelf Fritters" 1234
-recipe "wake-shelf-fritters" 601
-item "Ironarm Joint Crown" 1235
-item "Tree Serpent Tail Sheath" 1236
-item "Bowlback Cheek Shield" 1237
-item "Fallen Bough Fin Strut" 1238
-item "High Nest Dry Silk" 1239
-item "Trunk Keeper's Bronze Loop" 1240
-item "Sluve Bridge Wedge" 1241
-item "Ironarm Crown Mace" 1242
-recipe "make-ironarm-crown-mace" 602
-item "Tail Sheath Spear" 1243
-recipe "make-tail-sheath-spear" 603
-item "High Nest Silk Cap" 1244
-recipe "make-high-nest-silk-cap" 604
-item "Trunk Loop Vest" 1245
-recipe "make-trunk-loop-vest" 605
-item "Bridge Wedge Staff" 1246
-recipe "make-bridge-wedge-staff" 606
-item "Matron Bound Halberd" 1247
-recipe "make-matron-bound-halberd" 607
-item "Bowlback Crown Axe" 1248
-recipe "make-bowlback-crown-axe" 608
-item "High Nest Silk Greatsword" 1249
-recipe "make-high-nest-silk-greatsword" 609
-item "Floodroot Short Rod" 1250
-recipe "make-floodroot-short-rod" 610
-item "Fallen Bough Rod" 1251
-recipe "make-fallen-bough-rod" 611
-item "Frieven Hanging Shelf" 1252
-recipe "make-frieven-hanging-shelf" 612
-item "Sluve Dry Silk Bedding" 1253
-recipe "make-sluve-dry-silk-bedding" 613
-item "Canopy Lash Table" 1254
-recipe "make-canopy-lash-table" 614
-recipe "make-frieven-fleuret" 615
-recipe "make-branch-sabre" 616
-recipe "make-resin-mace" 617
-recipe "make-mantis-pick" 618
-recipe "make-canopy-spear" 619
-recipe "make-ironarm-staff" 620
-recipe "make-canopy-cap" 621
-recipe "make-resin-shell-vest" 622
-recipe "make-ironarm-bracers" 623
-recipe "make-bridgewalker-greaves" 624
-recipe "make-barkcloak" 625
-recipe "make-crown-halberd" 626
-recipe "make-canopy-kings-axe" 627
-recipe "shape-canopy-haft" 628
-recipe "fit-canopy-rivets" 629
+item "Bridge Lichen" 1213
+item "Dead Bark Lichen" 1214
+item "Rose-Tree Bud" 1215
+item "Rose Gall" 1216
+item "Amber Chew" 1217
+item "Fern Fiddle" 1218
+item "Bracken Tip" 1219
+item "Milk Walnut" 1220
+item "Rope Orchid" 1221
+item "Black Water Cress" 1222
+item "Sleep Shelf" 1223
+item "Wake Shelf" 1224
+item "Tree Pepper" 1225
+item "Bridge Fig" 1226
+item "Trunk Honey" 1227
+item "Foxfire Shelf" 1228
+item "Milk Walnut Paste" 1229
+recipe "milk-walnut-paste" 592
+item "Fern Fiddle Pot" 1230
+recipe "fern-fiddle-pot" 593
+item "Rose-Tree Bud Salad" 1231
+recipe "rose-tree-bud-salad" 594
+item "Amber Chew Cakes" 1232
+recipe "amber-chew-cakes" 595
+item "Trunk Honey Loaf" 1233
+recipe "trunk-honey-loaf" 596
+item "Lichen Tea" 1234
+recipe "lichen-tea" 597
+item "Orchid Water" 1235
+recipe "orchid-water" 598
+item "Cress Cup" 1236
+recipe "cress-cup" 599
+item "Tree Pepper Tea" 1237
+recipe "tree-pepper-tea" 600
+item "Bridge Fig Cordial" 1238
+recipe "bridge-fig-cordial" 601
+item "Dead Bark Lichen Fritters" 1239
+recipe "dead-bark-lichen-fritters" 602
+item "Rose Gall Fritters" 1240
+recipe "rose-gall-fritters" 603
+item "Bracken Tip Fritters" 1241
+recipe "bracken-tip-fritters" 604
+item "Wake Shelf Fritters" 1242
+recipe "wake-shelf-fritters" 605
+item "Ironarm Joint Crown" 1243
+item "Tree Serpent Tail Sheath" 1244
+item "Bowlback Cheek Shield" 1245
+item "Fallen Bough Fin Strut" 1246
+item "High Nest Dry Silk" 1247
+item "Trunk Keeper's Bronze Loop" 1248
+item "Sluve Bridge Wedge" 1249
+item "Ironarm Crown Mace" 1250
+recipe "make-ironarm-crown-mace" 606
+item "Tail Sheath Spear" 1251
+recipe "make-tail-sheath-spear" 607
+item "High Nest Silk Cap" 1252
+recipe "make-high-nest-silk-cap" 608
+item "Trunk Loop Vest" 1253
+recipe "make-trunk-loop-vest" 609
+item "Bridge Wedge Staff" 1254
+recipe "make-bridge-wedge-staff" 610
+item "Matron Bound Halberd" 1255
+recipe "make-matron-bound-halberd" 611
+item "Bowlback Crown Axe" 1256
+recipe "make-bowlback-crown-axe" 612
+item "High Nest Silk Greatsword" 1257
+recipe "make-high-nest-silk-greatsword" 613
+item "Floodroot Short Rod" 1258
+recipe "make-floodroot-short-rod" 614
+item "Fallen Bough Rod" 1259
+recipe "make-fallen-bough-rod" 615
+item "Frieven Hanging Shelf" 1260
+recipe "make-frieven-hanging-shelf" 616
+item "Sluve Dry Silk Bedding" 1261
+recipe "make-sluve-dry-silk-bedding" 617
+item "Canopy Lash Table" 1262
+recipe "make-canopy-lash-table" 618
+recipe "make-frieven-fleuret" 619
+recipe "make-branch-sabre" 620
+recipe "make-resin-mace" 621
+recipe "make-mantis-pick" 622
+recipe "make-canopy-spear" 623
+recipe "make-ironarm-staff" 624
+recipe "make-canopy-cap" 625
+recipe "make-resin-shell-vest" 626
+recipe "make-ironarm-bracers" 627
+recipe "make-bridgewalker-greaves" 628
+recipe "make-barkcloak" 629
+recipe "make-crown-halberd" 630
+recipe "make-canopy-kings-axe" 631
+recipe "shape-canopy-haft" 632
+recipe "fit-canopy-rivets" 633
 location "Frieven" 82
 location "Sluve" 83
 location "Canopy Road" 84
@@ -3091,102 +3103,102 @@ pattern "Paved Road Dive" 57
 pattern "Keel and Claw" 58
 pattern "The Right Wing Pass" 59
 boss "Blackfang Wyvern" 16
-item "Black Hound Hide" 1255
-item "Iron-Jaw Fang" 1256
-item "Wyvern Membrane" 1257
-item "Ash-Wing Talon" 1258
-item "Dark Elf Rivet" 1259
-item "Basalt Horn" 1260
-item "Blackland Draught" 1261
-item "Queen's Road Seal" 1262
-item "Blackfang Keelbone" 1263
-item "Varang Wing Spur" 1264
-item "Karn Greatsword" 1265
-item "Blackland Pick" 1266
-item "Dark Elf Rapier" 1267
-item "Castle Halberd" 1268
-item "Hound Mace" 1269
-item "Basalt Axe" 1270
-item "Ridge Spear" 1271
-item "Wyvern Blackblade" 1272
-item "Blackfang Wing Pick" 1273
-item "Karn Plain Sword" 1274
-item "Karn Plain Curved Sword" 1275
-item "Karn Plain Knife" 1276
-item "Karn Plain Spear" 1277
-item "Karn Plain Hammer" 1278
-item "Karn Plain Staff" 1279
-item "Karn Plain Hand Axe" 1280
-item "Black-Iron Coif" 1281
-item "Dark Elf Cuirass" 1282
-item "Ridge Vambraces" 1283
-item "Houndskin Greaves" 1284
-item "Queen's Road Cloak" 1285
-item "Karn Plain Armguards" 1286
-item "Karn Plain Leggings" 1287
-item "Black Hound Shoulder" 1288
-item "Basalt Ram Neck" 1289
-item "Ridge Vulture Breast" 1290
-item "Moor Oats" 1291
-item "Highland Bilberry" 1292
-item "Bog Myrtle Tips" 1293
-item "Ridge Kale" 1294
-item "Yellow Cloudberry" 1295
-item "Black Heather Tips" 1296
-item "Oat Bait Paste" 1297
-item "Ram Fat Bait" 1298
-item "Veld Stoneground Oatmeal" 1299
-item "Hound Shoulder Oat Pot" 1300
-recipe "hound-shoulder-oat-pot" 630
-item "Ram Neck and Kale" 1301
-recipe "ram-neck-and-kale" 631
-item "Bilberry Vulture Breast" 1302
-recipe "bilberry-vulture-breast" 632
-item "Moor Fish Oat Crust" 1303
-recipe "moor-fish-oat-crust" 633
-item "Step Fish with Melted Butter" 1304
-recipe "step-fish-with-melted-butter" 634
-item "Three Highland Waters Chowder" 1305
-recipe "three-highland-waters-chowder" 635
-item "Burbot and Crown Trout Pie" 1306
-recipe "burbot-and-crown-trout-pie" 636
-item "The Long Night Fish Table" 1307
-recipe "the-long-night-fish-table" 637
-item "Kale and Heather Broth" 1308
-recipe "kale-and-heather-broth" 638
-item "Cloudberry Oat Shortbread" 1309
-recipe "cloudberry-oat-shortbread" 639
-item "Veld Winter Rice Porridge" 1310
-recipe "veld-winter-rice-porridge" 640
-item "Oat and Ram Fat Cakes" 1311
-recipe "oat-and-ram-fat-cakes" 641
-item "Karn Hearth Oat Supper" 1312
-recipe "karn-hearth-oat-supper" 642
-item "Veld Bilberry Milk Pudding" 1313
-recipe "veld-bilberry-milk-pudding" 643
-item "Karn Dark Oat Ale" 1314
-recipe "karn-dark-oat-ale" 644
-item "Veld Bilberry Milk" 1315
-recipe "veld-bilberry-milk" 645
-item "Cloudberry Mead" 1316
-recipe "cloudberry-mead" 646
-item "Black Moor Strong Tea" 1317
-recipe "black-moor-strong-tea" 647
-item "Heather Leaf Draught" 1318
-recipe "heather-leaf-draught" 648
-item "Strong Heather Leaf Draught" 1319
-recipe "strong-heather-leaf-draught" 649
-item "Cloudberry Warm Water" 1320
-recipe "cloudberry-warm-water" 650
-item "Work beside the Hearth" 1321
-item "The Highland Winter Table" 1322
-item "Casks behind Thick Walls" 1323
-item "The Old Road Spear" 1324
-item "Fang, Keel and Long Rivet" 1325
-item "Hands Too Cold for Pins" 1326
-item "A Grip through Wool" 1327
-item "The Iron Audience Armourer" 1328
-item "The Loch and the Sheltered Road" 1329
+item "Black Hound Hide" 1263
+item "Iron-Jaw Fang" 1264
+item "Wyvern Membrane" 1265
+item "Ash-Wing Talon" 1266
+item "Dark Elf Rivet" 1267
+item "Basalt Horn" 1268
+item "Blackland Draught" 1269
+item "Queen's Road Seal" 1270
+item "Blackfang Keelbone" 1271
+item "Varang Wing Spur" 1272
+item "Karn Greatsword" 1273
+item "Blackland Pick" 1274
+item "Dark Elf Rapier" 1275
+item "Castle Halberd" 1276
+item "Hound Mace" 1277
+item "Basalt Axe" 1278
+item "Ridge Spear" 1279
+item "Wyvern Blackblade" 1280
+item "Blackfang Wing Pick" 1281
+item "Karn Plain Sword" 1282
+item "Karn Plain Curved Sword" 1283
+item "Karn Plain Knife" 1284
+item "Karn Plain Spear" 1285
+item "Karn Plain Hammer" 1286
+item "Karn Plain Staff" 1287
+item "Karn Plain Hand Axe" 1288
+item "Black-Iron Coif" 1289
+item "Dark Elf Cuirass" 1290
+item "Ridge Vambraces" 1291
+item "Houndskin Greaves" 1292
+item "Queen's Road Cloak" 1293
+item "Karn Plain Armguards" 1294
+item "Karn Plain Leggings" 1295
+item "Black Hound Shoulder" 1296
+item "Basalt Ram Neck" 1297
+item "Ridge Vulture Breast" 1298
+item "Moor Oats" 1299
+item "Highland Bilberry" 1300
+item "Bog Myrtle Tips" 1301
+item "Ridge Kale" 1302
+item "Yellow Cloudberry" 1303
+item "Black Heather Tips" 1304
+item "Oat Bait Paste" 1305
+item "Ram Fat Bait" 1306
+item "Veld Stoneground Oatmeal" 1307
+item "Hound Shoulder Oat Pot" 1308
+recipe "hound-shoulder-oat-pot" 634
+item "Ram Neck and Kale" 1309
+recipe "ram-neck-and-kale" 635
+item "Bilberry Vulture Breast" 1310
+recipe "bilberry-vulture-breast" 636
+item "Moor Fish Oat Crust" 1311
+recipe "moor-fish-oat-crust" 637
+item "Step Fish with Melted Butter" 1312
+recipe "step-fish-with-melted-butter" 638
+item "Three Highland Waters Chowder" 1313
+recipe "three-highland-waters-chowder" 639
+item "Burbot and Crown Trout Pie" 1314
+recipe "burbot-and-crown-trout-pie" 640
+item "The Long Night Fish Table" 1315
+recipe "the-long-night-fish-table" 641
+item "Kale and Heather Broth" 1316
+recipe "kale-and-heather-broth" 642
+item "Cloudberry Oat Shortbread" 1317
+recipe "cloudberry-oat-shortbread" 643
+item "Veld Winter Rice Porridge" 1318
+recipe "veld-winter-rice-porridge" 644
+item "Oat and Ram Fat Cakes" 1319
+recipe "oat-and-ram-fat-cakes" 645
+item "Karn Hearth Oat Supper" 1320
+recipe "karn-hearth-oat-supper" 646
+item "Veld Bilberry Milk Pudding" 1321
+recipe "veld-bilberry-milk-pudding" 647
+item "Karn Dark Oat Ale" 1322
+recipe "karn-dark-oat-ale" 648
+item "Veld Bilberry Milk" 1323
+recipe "veld-bilberry-milk" 649
+item "Cloudberry Mead" 1324
+recipe "cloudberry-mead" 650
+item "Black Moor Strong Tea" 1325
+recipe "black-moor-strong-tea" 651
+item "Heather Leaf Draught" 1326
+recipe "heather-leaf-draught" 652
+item "Strong Heather Leaf Draught" 1327
+recipe "strong-heather-leaf-draught" 653
+item "Cloudberry Warm Water" 1328
+recipe "cloudberry-warm-water" 654
+item "Work beside the Hearth" 1329
+item "The Highland Winter Table" 1330
+item "Casks behind Thick Walls" 1331
+item "The Old Road Spear" 1332
+item "Fang, Keel and Long Rivet" 1333
+item "Hands Too Cold for Pins" 1334
+item "A Grip through Wool" 1335
+item "The Iron Audience Armourer" 1336
+item "The Loch and the Sheltered Road" 1337
 chest "watch-fort-rivet-chest" 50
 chest "black-keep-wool-case" 51
 chest "fort-angler-s-box" 52
@@ -3205,34 +3217,34 @@ dwelling "Karn Sheltered Wall House" 197
 dwelling "Veld Oat Cellar House" 198
 dwelling "Karn Rivet Square House" 199
 dwelling "Veld South Pasture House" 200
-recipe "wyvern-burn-salve" 651
-recipe "ridge-tonic" 652
-recipe "karn-nerve-draught" 653
-recipe "karn-ash-antidote" 654
-recipe "karn-wool-smoke-pot" 655
-recipe "karn-bilberry-fire-flask" 656
-recipe "make-karn-plain-sword" 657
-recipe "make-karn-plain-curved-sword" 658
-recipe "make-karn-plain-knife" 659
-recipe "make-karn-plain-spear" 660
-recipe "make-karn-plain-hammer" 661
-recipe "make-karn-plain-staff" 662
-recipe "make-karn-plain-hand-axe" 663
-recipe "make-karn-plain-armguards" 664
-recipe "make-karn-plain-leggings" 665
+recipe "wyvern-burn-salve" 655
+recipe "ridge-tonic" 656
+recipe "karn-nerve-draught" 657
+recipe "karn-ash-antidote" 658
+recipe "karn-wool-smoke-pot" 659
+recipe "karn-bilberry-fire-flask" 660
+recipe "make-karn-plain-sword" 661
+recipe "make-karn-plain-curved-sword" 662
+recipe "make-karn-plain-knife" 663
+recipe "make-karn-plain-spear" 664
+recipe "make-karn-plain-hammer" 665
+recipe "make-karn-plain-staff" 666
+recipe "make-karn-plain-hand-axe" 667
+recipe "make-karn-plain-armguards" 668
+recipe "make-karn-plain-leggings" 669
 moment "One red petal" 192
-item "Pressed winter petal" 1330
+item "Pressed winter petal" 1338
 moment "Red on black" 193
 moment "Steam on the black ground" 194
 moment "A fin along the road" 195
 moment "The Last Castle Light" 196
 moment "The wind in the wall" 197
-item "Wall-top wool tuft" 1331
+item "Wall-top wool tuft" 1339
 moment "The long watch at the loch" 198
 moment "A bell going away" 199
-item "Clapperless hound bell" 1332
+item "Clapperless hound bell" 1340
 moment "The bilberry day" 200
-item "Bilberry-stained cloth" 1333
+item "Bilberry-stained cloth" 1341
 moment "Blue hands in a basin" 201
 moment "The second helping" 202
 moment "Milk with bilberry" 203
@@ -3242,21 +3254,21 @@ moment "Kale after frost" 206
 moment "Heather tips from a crack" 207
 moment "A name said back" 208
 moment "The cairn" 209
-item "Six-sided basalt chip" 1334
+item "Six-sided basalt chip" 1342
 moment "A road nobody sweeps" 210
 moment "The wall mended overnight" 211
 moment "Weavers in the lofts" 212
 moment "A rivet for both towns" 213
-item "Stove rivet" 1335
+item "Stove rivet" 1343
 moment "The mill that grinds twice" 214
 moment "Fat on the hook" 215
 quest "Seals on the Old Road" 8
-item "Wyvern Burn Salve" 1336
-item "Ridge Tonic" 1337
-item "Karn Nerve Draught" 1338
-item "Karn Ash Antidote" 1339
-item "Karn Wool Smoke Pot" 1340
-item "Karn Bilberry Fire Flask" 1341
+item "Wyvern Burn Salve" 1344
+item "Ridge Tonic" 1345
+item "Karn Nerve Draught" 1346
+item "Karn Ash Antidote" 1347
+item "Karn Wool Smoke Pot" 1348
+item "Karn Bilberry Fire Flask" 1349
 vista "The White Water Gap" 16
 vista "The Last Castle Light" 17
 errand "the-road-hearth-repair" 24
@@ -3266,114 +3278,114 @@ vendor "karn-tavern" 66
 vendor "karn-grocer" 67
 vendor "veld-tavern" 68
 vendor "veld-grocer" 69
-item "Moor Minnow" 1342
-item "Basalt Loach" 1343
-item "Black Moor Roach" 1344
-item "Highland Whitefish" 1345
-item "Ridge Dace" 1346
-item "Coldwater Perch" 1347
-item "Moor Brown Trout" 1348
-item "Black Step Char" 1349
-item "Road Pool Grayling" 1350
-item "Long Moor Burbot" 1351
-item "Silver Crown Trout" 1352
-item "Black Bell" 1353
-item "Ash Fin" 1354
+item "Moor Minnow" 1350
+item "Basalt Loach" 1351
+item "Black Moor Roach" 1352
+item "Highland Whitefish" 1353
+item "Ridge Dace" 1354
+item "Coldwater Perch" 1355
+item "Moor Brown Trout" 1356
+item "Black Step Char" 1357
+item "Road Pool Grayling" 1358
+item "Long Moor Burbot" 1359
+item "Silver Crown Trout" 1360
+item "Black Bell" 1361
+item "Ash Fin" 1362
 water "Black Moor Loch" 25
 water "Basalt Step Pool" 26
 water "Queen's Road Water" 27
-item "Iceland Moss" 1355
-item "Slate Lichen" 1356
-item "Crowberry" 1357
-item "Cowberry" 1358
-item "Sweet Gale Catkin" 1359
-item "Marsh Rosemary" 1360
-item "Heath Thyme" 1361
-item "Steam Flower" 1362
-item "Frost Flower" 1363
-item "Sundew Leaf" 1364
-item "Wall Rye" 1365
-item "Meadowsweet" 1366
-item "Bitter Meadow" 1367
-item "Mountain Sorrel" 1368
-item "Winter Petal" 1369
-item "Ember Moss" 1370
-item "Wall Rye Oat Cake" 1371
-recipe "wall-rye-oat-cake" 666
-item "Crowberry Oat Bars" 1372
-recipe "crowberry-oat-bars" 667
-item "Iceland Moss Jelly" 1373
-recipe "iceland-moss-jelly" 668
-item "Meadowsweet Pudding" 1374
-recipe "meadowsweet-pudding" 669
-item "Sorrel and Kale" 1375
-recipe "sorrel-and-kale" 670
-item "Sweet Gale Tea" 1376
-recipe "sweet-gale-tea" 671
-item "Cowberry Water" 1377
-recipe "cowberry-water" 672
-item "Heath Thyme Tea" 1378
-recipe "heath-thyme-tea" 673
-item "Sundew Cup" 1379
-recipe "sundew-cup" 674
-item "Winter Petal Tea" 1380
-recipe "winter-petal-tea" 675
-item "Slate Lichen Fritters" 1381
-recipe "slate-lichen-fritters" 676
-item "Marsh Rosemary Fritters" 1382
-recipe "marsh-rosemary-fritters" 677
-item "Frost Flower Fritters" 1383
-recipe "frost-flower-fritters" 678
-item "Bitter Meadow Fritters" 1384
-recipe "bitter-meadow-fritters" 679
-item "Iron Jaw Socket Fang" 1385
-item "Knight's Guard Rivet" 1386
-item "Black Bell Jaw Stone" 1387
-item "Ash Fin Leading Ray" 1388
-item "Queen's Way Wool Fold" 1389
-item "Watch Fort Iron Clasp" 1390
-item "Karn Hearthmaker's Rivet" 1391
-item "Socket Fang Spear" 1392
-recipe "make-socket-fang-spear" 680
-item "Guard Rivet Greatsword" 1393
-recipe "make-guard-rivet-greatsword" 681
-item "Queen's Wool Hood" 1394
-recipe "make-queen-s-wool-hood" 682
-item "Watch Clasp Leggings" 1395
-recipe "make-watch-clasp-leggings" 683
-item "Hearth Rivet Staff" 1396
-recipe "make-hearth-rivet-staff" 684
-item "Blackfang Keel Pick" 1397
-recipe "make-blackfang-keel-pick" 685
-item "Black Bell Wing Greatblade" 1398
-recipe "make-black-bell-wing-greatblade" 686
-item "Queen's Keel Axe" 1399
-recipe "make-queen-s-keel-axe" 687
-item "Moor Bank Rod" 1400
-recipe "make-moor-bank-rod" 688
-item "Ash Fin Rod" 1401
-recipe "make-ash-fin-rod" 689
-item "Karn Draught Curtain" 1402
-recipe "make-karn-draught-curtain" 690
-item "Veld Hearth Bed" 1403
-recipe "make-veld-hearth-bed" 691
-item "Black Keep Coal Stove" 1404
-recipe "make-black-keep-coal-stove" 692
-recipe "make-karn-greatsword" 693
-recipe "make-blackland-pick" 694
-recipe "make-dark-elf-rapier" 695
-recipe "make-castle-halberd" 696
-recipe "make-hound-mace" 697
-recipe "make-basalt-axe" 698
-recipe "make-black-iron-coif" 699
-recipe "make-dark-elf-cuirass" 700
-recipe "make-ridge-vambraces" 701
-recipe "make-houndskin-greaves" 702
-recipe "make-queens-road-cloak" 703
-recipe "make-ridge-spear" 704
-recipe "make-wyvern-blackblade" 705
-recipe "shape-blackland-haft" 706
-recipe "fit-blackland-rivets" 707
+item "Iceland Moss" 1363
+item "Slate Lichen" 1364
+item "Crowberry" 1365
+item "Cowberry" 1366
+item "Sweet Gale Catkin" 1367
+item "Marsh Rosemary" 1368
+item "Heath Thyme" 1369
+item "Steam Flower" 1370
+item "Frost Flower" 1371
+item "Sundew Leaf" 1372
+item "Wall Rye" 1373
+item "Meadowsweet" 1374
+item "Bitter Meadow" 1375
+item "Mountain Sorrel" 1376
+item "Winter Petal" 1377
+item "Ember Moss" 1378
+item "Wall Rye Oat Cake" 1379
+recipe "wall-rye-oat-cake" 670
+item "Crowberry Oat Bars" 1380
+recipe "crowberry-oat-bars" 671
+item "Iceland Moss Jelly" 1381
+recipe "iceland-moss-jelly" 672
+item "Meadowsweet Pudding" 1382
+recipe "meadowsweet-pudding" 673
+item "Sorrel and Kale" 1383
+recipe "sorrel-and-kale" 674
+item "Sweet Gale Tea" 1384
+recipe "sweet-gale-tea" 675
+item "Cowberry Water" 1385
+recipe "cowberry-water" 676
+item "Heath Thyme Tea" 1386
+recipe "heath-thyme-tea" 677
+item "Sundew Cup" 1387
+recipe "sundew-cup" 678
+item "Winter Petal Tea" 1388
+recipe "winter-petal-tea" 679
+item "Slate Lichen Fritters" 1389
+recipe "slate-lichen-fritters" 680
+item "Marsh Rosemary Fritters" 1390
+recipe "marsh-rosemary-fritters" 681
+item "Frost Flower Fritters" 1391
+recipe "frost-flower-fritters" 682
+item "Bitter Meadow Fritters" 1392
+recipe "bitter-meadow-fritters" 683
+item "Iron Jaw Socket Fang" 1393
+item "Knight's Guard Rivet" 1394
+item "Black Bell Jaw Stone" 1395
+item "Ash Fin Leading Ray" 1396
+item "Queen's Way Wool Fold" 1397
+item "Watch Fort Iron Clasp" 1398
+item "Karn Hearthmaker's Rivet" 1399
+item "Socket Fang Spear" 1400
+recipe "make-socket-fang-spear" 684
+item "Guard Rivet Greatsword" 1401
+recipe "make-guard-rivet-greatsword" 685
+item "Queen's Wool Hood" 1402
+recipe "make-queen-s-wool-hood" 686
+item "Watch Clasp Leggings" 1403
+recipe "make-watch-clasp-leggings" 687
+item "Hearth Rivet Staff" 1404
+recipe "make-hearth-rivet-staff" 688
+item "Blackfang Keel Pick" 1405
+recipe "make-blackfang-keel-pick" 689
+item "Black Bell Wing Greatblade" 1406
+recipe "make-black-bell-wing-greatblade" 690
+item "Queen's Keel Axe" 1407
+recipe "make-queen-s-keel-axe" 691
+item "Moor Bank Rod" 1408
+recipe "make-moor-bank-rod" 692
+item "Ash Fin Rod" 1409
+recipe "make-ash-fin-rod" 693
+item "Karn Draught Curtain" 1410
+recipe "make-karn-draught-curtain" 694
+item "Veld Hearth Bed" 1411
+recipe "make-veld-hearth-bed" 695
+item "Black Keep Coal Stove" 1412
+recipe "make-black-keep-coal-stove" 696
+recipe "make-karn-greatsword" 697
+recipe "make-blackland-pick" 698
+recipe "make-dark-elf-rapier" 699
+recipe "make-castle-halberd" 700
+recipe "make-hound-mace" 701
+recipe "make-basalt-axe" 702
+recipe "make-black-iron-coif" 703
+recipe "make-dark-elf-cuirass" 704
+recipe "make-ridge-vambraces" 705
+recipe "make-houndskin-greaves" 706
+recipe "make-queens-road-cloak" 707
+recipe "make-ridge-spear" 708
+recipe "make-wyvern-blackblade" 709
+recipe "shape-blackland-haft" 710
+recipe "fit-blackland-rivets" 711
 location "Karn" 94
 location "Veld" 95
 location "Black Moor" 96
@@ -3460,104 +3472,104 @@ pattern "Forge Door" 64
 pattern "Crest and Spear" 65
 pattern "The Crest-Broken Retreat" 66
 boss "White-Coil General" 18
-item "Green-Scale Plate" 1405
-item "White-Coil Fang" 1406
-item "Castle Rivet" 1407
-item "Samurai Mask Shard" 1408
-item "Bamboo Viper Venom" 1409
-item "Razorback Tusk" 1410
-item "Eastern Draught" 1411
-item "Hidden Forge Seal" 1412
-item "White-Coil Crest" 1413
-item "Kagachi Serpent Crest" 1414
-item "Sazanka Rapier" 1415
-item "Kuroe Spear" 1416
-item "Serpent-Guard Mace" 1417
-item "Red-Gate Halberd" 1418
-item "Hidden Forge Katana" 1419
-item "Iron-Mask Katana" 1420
-item "White-Coil Nodachi" 1421
-item "Kagachi Katana" 1422
-item "White Coil Crest Spear" 1423
-item "Sazanka Plain Sword" 1424
-item "Sazanka Plain Curved Sword" 1425
-item "Sazanka Plain Knife" 1426
-item "Sazanka Plain Hammer" 1427
-item "Sazanka Plain Staff" 1428
-item "Sazanka Plain Hand Axe" 1429
-item "Sazanka Plain Greataxe" 1430
-item "Sazanka Plain Greatsword" 1431
-item "Sazanka Plain War Pick" 1432
-item "Sazanka Headguard" 1433
-item "Serpent Scale Do" 1434
-item "Castle Kote" 1435
-item "Hill Traveler Greaves" 1436
-item "White-Coil Cloak" 1437
-item "Sazanka Plain Armguards" 1438
-item "Sazanka Plain Leggings" 1439
-item "Hill Boar Loin" 1440
-item "Bamboo Serpent Cut" 1441
-item "Castle Salted Fowl" 1442
-item "Terrace Buckwheat" 1443
-item "Young Bamboo Shoots" 1444
-item "Hill Maitake" 1445
-item "Red Gate Persimmon" 1446
-item "Road Mugwort" 1447
-item "Mountain Adzuki" 1448
-item "Millet Rice Bait" 1449
-item "Boar Fat Bait" 1450
-item "Sazanka White Miso" 1451
-item "Boar and Bamboo Pot" 1452
-recipe "boar-and-bamboo-pot" 708
-item "Serpent with Mugwort" 1453
-recipe "serpent-with-mugwort" 709
-item "Castle Fowl Mushroom Rice" 1454
-recipe "castle-fowl-mushroom-rice" 710
-item "Weir Fish Salt Grill" 1455
-recipe "weir-fish-salt-grill" 711
-item "Bamboo Run Fish Pot" 1456
-recipe "bamboo-run-fish-pot" 712
-item "Three Hill Fish Broth" 1457
-recipe "three-hill-fish-broth" 713
-item "Eel and Salmon Glaze" 1458
-recipe "eel-and-salmon-glaze" 714
-item "The Terrace Homecoming Table" 1459
-recipe "the-terrace-homecoming-table" 715
-item "Mugwort and Shoot Broth" 1460
-recipe "mugwort-and-shoot-broth" 716
-item "Persimmon Bean Cakes" 1461
-recipe "persimmon-bean-cakes" 717
-item "Sazanka Boar Cutlet Bowl" 1462
-recipe "sazanka-boar-cutlet-bowl" 718
-item "Millet Cakes in Boar Fat" 1463
-recipe "millet-cakes-in-boar-fat" 719
-item "Sazanka Buckwheat Supper" 1464
-recipe "sazanka-buckwheat-supper" 720
-item "Kuroe Bean Milk Bowl" 1465
-recipe "kuroe-bean-milk-bowl" 721
-item "Sazanka Roasted Grain Tea" 1466
-recipe "sazanka-roasted-grain-tea" 722
-item "Kuroe Warm Bean Milk" 1467
-recipe "kuroe-warm-bean-milk" 723
-item "Terrace Rice Wine" 1468
-recipe "terrace-rice-wine" 724
-item "Bamboo Hill Green Tea" 1469
-recipe "bamboo-hill-green-tea" 725
-item "Road Mugwort Draught" 1470
-recipe "road-mugwort-draught" 726
-item "Strong Road Mugwort Draught" 1471
-recipe "strong-road-mugwort-draught" 727
-item "Ripe Persimmon Water" 1472
-recipe "ripe-persimmon-water" 728
-item "The Hill Workshop" 1473
-item "A Table Almost Remembered" 1474
-item "Grain in the Cup" 1475
-item "The Fitter's Long Blade" 1476
-item "Beneath the Sword Guard" 1477
-item "The Unscorched Fold" 1478
-item "Bamboo without a Raised Joint" 1479
-item "The Serpent Banner Armourer" 1480
-item "Water before the Forge" 1481
+item "Green-Scale Plate" 1413
+item "White-Coil Fang" 1414
+item "Castle Rivet" 1415
+item "Samurai Mask Shard" 1416
+item "Bamboo Viper Venom" 1417
+item "Razorback Tusk" 1418
+item "Eastern Draught" 1419
+item "Hidden Forge Seal" 1420
+item "White-Coil Crest" 1421
+item "Kagachi Serpent Crest" 1422
+item "Sazanka Rapier" 1423
+item "Kuroe Spear" 1424
+item "Serpent-Guard Mace" 1425
+item "Red-Gate Halberd" 1426
+item "Hidden Forge Katana" 1427
+item "Iron-Mask Katana" 1428
+item "White-Coil Nodachi" 1429
+item "Kagachi Katana" 1430
+item "White Coil Crest Spear" 1431
+item "Sazanka Plain Sword" 1432
+item "Sazanka Plain Curved Sword" 1433
+item "Sazanka Plain Knife" 1434
+item "Sazanka Plain Hammer" 1435
+item "Sazanka Plain Staff" 1436
+item "Sazanka Plain Hand Axe" 1437
+item "Sazanka Plain Greataxe" 1438
+item "Sazanka Plain Greatsword" 1439
+item "Sazanka Plain War Pick" 1440
+item "Sazanka Headguard" 1441
+item "Serpent Scale Do" 1442
+item "Castle Kote" 1443
+item "Hill Traveler Greaves" 1444
+item "White-Coil Cloak" 1445
+item "Sazanka Plain Armguards" 1446
+item "Sazanka Plain Leggings" 1447
+item "Hill Boar Loin" 1448
+item "Bamboo Serpent Cut" 1449
+item "Castle Salted Fowl" 1450
+item "Terrace Buckwheat" 1451
+item "Young Bamboo Shoots" 1452
+item "Hill Maitake" 1453
+item "Red Gate Persimmon" 1454
+item "Road Mugwort" 1455
+item "Mountain Adzuki" 1456
+item "Millet Rice Bait" 1457
+item "Boar Fat Bait" 1458
+item "Sazanka White Miso" 1459
+item "Boar and Bamboo Pot" 1460
+recipe "boar-and-bamboo-pot" 712
+item "Serpent with Mugwort" 1461
+recipe "serpent-with-mugwort" 713
+item "Castle Fowl Mushroom Rice" 1462
+recipe "castle-fowl-mushroom-rice" 714
+item "Weir Fish Salt Grill" 1463
+recipe "weir-fish-salt-grill" 715
+item "Bamboo Run Fish Pot" 1464
+recipe "bamboo-run-fish-pot" 716
+item "Three Hill Fish Broth" 1465
+recipe "three-hill-fish-broth" 717
+item "Eel and Salmon Glaze" 1466
+recipe "eel-and-salmon-glaze" 718
+item "The Terrace Homecoming Table" 1467
+recipe "the-terrace-homecoming-table" 719
+item "Mugwort and Shoot Broth" 1468
+recipe "mugwort-and-shoot-broth" 720
+item "Persimmon Bean Cakes" 1469
+recipe "persimmon-bean-cakes" 721
+item "Sazanka Boar Cutlet Bowl" 1470
+recipe "sazanka-boar-cutlet-bowl" 722
+item "Millet Cakes in Boar Fat" 1471
+recipe "millet-cakes-in-boar-fat" 723
+item "Sazanka Buckwheat Supper" 1472
+recipe "sazanka-buckwheat-supper" 724
+item "Kuroe Bean Milk Bowl" 1473
+recipe "kuroe-bean-milk-bowl" 725
+item "Sazanka Roasted Grain Tea" 1474
+recipe "sazanka-roasted-grain-tea" 726
+item "Kuroe Warm Bean Milk" 1475
+recipe "kuroe-warm-bean-milk" 727
+item "Terrace Rice Wine" 1476
+recipe "terrace-rice-wine" 728
+item "Bamboo Hill Green Tea" 1477
+recipe "bamboo-hill-green-tea" 729
+item "Road Mugwort Draught" 1478
+recipe "road-mugwort-draught" 730
+item "Strong Road Mugwort Draught" 1479
+recipe "strong-road-mugwort-draught" 731
+item "Ripe Persimmon Water" 1480
+recipe "ripe-persimmon-water" 732
+item "The Hill Workshop" 1481
+item "A Table Almost Remembered" 1482
+item "Grain in the Cup" 1483
+item "The Fitter's Long Blade" 1484
+item "Beneath the Sword Guard" 1485
+item "The Unscorched Fold" 1486
+item "Bamboo without a Raised Joint" 1487
+item "The Serpent Banner Armourer" 1488
+item "Water before the Forge" 1489
 chest "ronin-shrine-guard-box" 56
 chest "snake-castle-linen-case" 57
 chest "shrine-bamboo-chest" 58
@@ -3576,28 +3588,28 @@ dwelling "Sazanka Terrace Edge House" 219
 dwelling "Kuroe Bean Cellar House" 220
 dwelling "Sazanka Copper Gate House" 221
 dwelling "Kuroe Fitter Yard House" 222
-recipe "viper-antidote" 729
-recipe "steady-hand-tonic" 730
-recipe "banner-hall-slow-draught" 731
-recipe "sazanka-bamboo-bandage" 732
-recipe "sazanka-bamboo-net" 733
-recipe "sazanka-mugwort-venom-phial" 734
-recipe "make-sazanka-plain-sword" 735
-recipe "make-sazanka-plain-curved-sword" 736
-recipe "make-sazanka-plain-knife" 737
-recipe "make-sazanka-plain-hammer" 738
-recipe "make-sazanka-plain-staff" 739
-recipe "make-sazanka-plain-hand-axe" 740
-recipe "make-sazanka-plain-greataxe" 741
-recipe "make-sazanka-plain-greatsword" 742
-recipe "make-sazanka-plain-war-pick" 743
-recipe "make-sazanka-plain-armguards" 744
-recipe "make-sazanka-plain-leggings" 745
+recipe "viper-antidote" 733
+recipe "steady-hand-tonic" 734
+recipe "banner-hall-slow-draught" 735
+recipe "sazanka-bamboo-bandage" 736
+recipe "sazanka-bamboo-net" 737
+recipe "sazanka-mugwort-venom-phial" 738
+recipe "make-sazanka-plain-sword" 739
+recipe "make-sazanka-plain-curved-sword" 740
+recipe "make-sazanka-plain-knife" 741
+recipe "make-sazanka-plain-hammer" 742
+recipe "make-sazanka-plain-staff" 743
+recipe "make-sazanka-plain-hand-axe" 744
+recipe "make-sazanka-plain-greataxe" 745
+recipe "make-sazanka-plain-greatsword" 746
+recipe "make-sazanka-plain-war-pick" 747
+recipe "make-sazanka-plain-armguards" 748
+recipe "make-sazanka-plain-leggings" 749
 moment "The stair of mirrors" 216
 moment "Wool in the bamboo" 217
-item "Hill cotton tuft" 1482
+item "Hill cotton tuft" 1490
 moment "A violet in the cup" 218
-item "Violet petal" 1483
+item "Violet petal" 1491
 moment "The top of the cloud" 219
 moment "The clapper fills and falls" 220
 moment "The weir boards" 221
@@ -3608,28 +3620,28 @@ moment "A bowl on the step" 225
 moment "Beans decided at serving" 226
 moment "The bow, returned" 227
 moment "Persimmons on strings" 228
-item "Persimmon string knot" 1484
+item "Persimmon string knot" 1492
 moment "Maitake at the foot of an old tree" 229
 moment "Shoots a day old" 230
 moment "Mugwort cakes" 231
 moment "The last place to turn back" 232
 moment "A blade practised late" 233
 moment "The exposed turns" 234
-item "Viper's cast skin" 1485
+item "Viper's cast skin" 1493
 moment "Lamps along the gallery" 235
 moment "A fingertip down a seam" 236
-item "Fitter's test slip" 1486
+item "Fitter's test slip" 1494
 moment "Pellets of millet and rice" 237
 moment "The copper gate" 238
-item "Red hedge petal" 1487
+item "Red hedge petal" 1495
 moment "Boar fat on the hook" 239
 quest "Seal of the Hidden Forge" 9
-item "Viper Antidote" 1488
-item "Steady-Hand Tonic" 1489
-item "Banner Hall Slow Draught" 1490
-item "Sazanka Bamboo Bandage" 1491
-item "Sazanka Bamboo Net" 1492
-item "Sazanka Mugwort Venom Phial" 1493
+item "Viper Antidote" 1496
+item "Steady-Hand Tonic" 1497
+item "Banner Hall Slow Draught" 1498
+item "Sazanka Bamboo Bandage" 1499
+item "Sazanka Bamboo Net" 1500
+item "Sazanka Mugwort Venom Phial" 1501
 vista "The Bamboo Wind Gap" 18
 vista "The Red Gate Terraces" 19
 errand "the-long-blade-s-fit" 27
@@ -3639,114 +3651,114 @@ vendor "sazanka-tavern" 74
 vendor "sazanka-grocer" 75
 vendor "kuroe-tavern" 76
 vendor "kuroe-grocer" 77
-item "Terrace Minnow" 1494
-item "Stone Spined Goby" 1495
-item "Silver Hill Dace" 1496
-item "Ricefield Carp" 1497
-item "Bamboo Loach" 1498
-item "Redfin Crucian" 1499
-item "Hill Ayu" 1500
-item "Spotted Bamboo Char" 1501
-item "Sazanka Spring Trout" 1502
-item "Long River Eel" 1503
-item "Red Gate Salmon" 1504
-item "Old White Whisker" 1505
-item "Red Sleeve" 1506
+item "Terrace Minnow" 1502
+item "Stone Spined Goby" 1503
+item "Silver Hill Dace" 1504
+item "Ricefield Carp" 1505
+item "Bamboo Loach" 1506
+item "Redfin Crucian" 1507
+item "Hill Ayu" 1508
+item "Spotted Bamboo Char" 1509
+item "Sazanka Spring Trout" 1510
+item "Long River Eel" 1511
+item "Red Gate Salmon" 1512
+item "Old White Whisker" 1513
+item "Red Sleeve" 1514
 water "Terrace Weir Reach" 28
 water "Bamboo Root Run" 29
 water "Hidden Forge Spring Pool" 30
-item "Boar Chestnut" 1507
-item "Kudzu Flower" 1508
-item "Wisteria Bloom" 1509
-item "Ginger Bud" 1510
-item "Torch Bud" 1511
-item "Red Leaf" 1512
-item "Red Nettle" 1513
-item "Hill Tea Leaf" 1514
-item "Hedge Leaf" 1515
-item "Numbing Pepper" 1516
-item "Hill Plum" 1517
-item "Fan Nut" 1518
-item "Camellia Petal" 1519
-item "Shrine Foxfire" 1520
-item "Spring Horseradish" 1521
-item "Fire Lily Bulb" 1522
-item "Fan Nut Rice" 1523
-recipe "fan-nut-rice" 746
-item "Chestnut Rice Balls" 1524
-recipe "chestnut-rice-balls" 747
-item "Red Leaf Miso Soup" 1525
-recipe "red-leaf-miso-soup" 748
-item "Plum Pickle" 1526
-recipe "plum-pickle" 749
-item "Fire Lily Congee" 1527
-recipe "fire-lily-congee" 750
-item "Cold Spring Cup" 1528
-recipe "cold-spring-cup" 751
-item "Ginger Bud Tea" 1529
-recipe "ginger-bud-tea" 752
-item "Terrace Tea" 1530
-recipe "terrace-tea" 753
-item "Camellia Petal Water" 1531
-recipe "camellia-petal-water" 754
-item "Kudzu Flower Water" 1532
-recipe "kudzu-flower-water" 755
-item "Wisteria Bloom Fritters" 1533
-recipe "wisteria-bloom-fritters" 756
-item "Torch Bud Fritters" 1534
-recipe "torch-bud-fritters" 757
-item "Red Nettle Fritters" 1535
-recipe "red-nettle-fritters" 758
-item "Hedge Leaf Fritters" 1536
-recipe "hedge-leaf-fritters" 759
-item "Razorback Root Tusk" 1537
-item "Duelist's Palm Washer" 1538
-item "White Whisker Jaw Bar" 1539
-item "Red Sleeve Shoulder Scale" 1540
-item "Forge Linen Wrapping" 1541
-item "Shrine Copper Washer" 1542
-item "Kuroe Fitter's Slip" 1543
-item "Root Tusk Katana" 1544
-recipe "make-root-tusk-katana" 760
-item "Palm Washer Fleuret" 1545
-recipe "make-palm-washer-fleuret" 761
-item "Forge Linen Head Wrap" 1546
-recipe "make-forge-linen-head-wrap" 762
-item "Copper Seat Arm Wraps" 1547
-recipe "make-copper-seat-arm-wraps" 763
-item "Fitter's Bamboo Staff" 1548
-recipe "make-fitter-s-bamboo-staff" 764
-item "White Coil Guard Spear" 1549
-recipe "make-white-coil-guard-spear" 765
-item "White Whisker Nodachi" 1550
-recipe "make-white-whisker-nodachi" 766
-item "Linen Coil Katana" 1551
-recipe "make-linen-coil-katana" 767
-item "Terrace Bamboo Rod" 1552
-recipe "make-terrace-bamboo-rod" 768
-item "Red Sleeve Rod" 1553
-recipe "make-red-sleeve-rod" 769
-item "Sazanka Low Supper Table" 1554
-recipe "make-sazanka-low-supper-table" 770
-item "Kuroe Layered Coverlet" 1555
-recipe "make-kuroe-layered-coverlet" 771
-item "Hidden Forge Copper Lamp" 1556
-recipe "make-hidden-forge-copper-lamp" 772
-recipe "make-sazanka-rapier" 773
-recipe "make-kuroe-spear" 774
-recipe "make-serpent-guard-mace" 775
-recipe "make-red-gate-halberd" 776
-recipe "make-hidden-forge-katana" 777
-recipe "make-iron-mask-katana" 778
-recipe "make-sazanka-headguard" 779
-recipe "make-serpent-scale-do" 780
-recipe "make-castle-kote" 781
-recipe "make-hill-traveler-greaves" 782
-recipe "make-white-coil-cloak" 783
-recipe "make-white-coil-nodachi" 784
-recipe "make-kagachi-katana" 785
-recipe "shape-eastern-haft" 786
-recipe "fit-eastern-rivets" 787
+item "Boar Chestnut" 1515
+item "Kudzu Flower" 1516
+item "Wisteria Bloom" 1517
+item "Ginger Bud" 1518
+item "Torch Bud" 1519
+item "Red Leaf" 1520
+item "Red Nettle" 1521
+item "Hill Tea Leaf" 1522
+item "Hedge Leaf" 1523
+item "Numbing Pepper" 1524
+item "Hill Plum" 1525
+item "Fan Nut" 1526
+item "Camellia Petal" 1527
+item "Shrine Foxfire" 1528
+item "Spring Horseradish" 1529
+item "Fire Lily Bulb" 1530
+item "Fan Nut Rice" 1531
+recipe "fan-nut-rice" 750
+item "Chestnut Rice Balls" 1532
+recipe "chestnut-rice-balls" 751
+item "Red Leaf Miso Soup" 1533
+recipe "red-leaf-miso-soup" 752
+item "Plum Pickle" 1534
+recipe "plum-pickle" 753
+item "Fire Lily Congee" 1535
+recipe "fire-lily-congee" 754
+item "Cold Spring Cup" 1536
+recipe "cold-spring-cup" 755
+item "Ginger Bud Tea" 1537
+recipe "ginger-bud-tea" 756
+item "Terrace Tea" 1538
+recipe "terrace-tea" 757
+item "Camellia Petal Water" 1539
+recipe "camellia-petal-water" 758
+item "Kudzu Flower Water" 1540
+recipe "kudzu-flower-water" 759
+item "Wisteria Bloom Fritters" 1541
+recipe "wisteria-bloom-fritters" 760
+item "Torch Bud Fritters" 1542
+recipe "torch-bud-fritters" 761
+item "Red Nettle Fritters" 1543
+recipe "red-nettle-fritters" 762
+item "Hedge Leaf Fritters" 1544
+recipe "hedge-leaf-fritters" 763
+item "Razorback Root Tusk" 1545
+item "Duelist's Palm Washer" 1546
+item "White Whisker Jaw Bar" 1547
+item "Red Sleeve Shoulder Scale" 1548
+item "Forge Linen Wrapping" 1549
+item "Shrine Copper Washer" 1550
+item "Kuroe Fitter's Slip" 1551
+item "Root Tusk Katana" 1552
+recipe "make-root-tusk-katana" 764
+item "Palm Washer Fleuret" 1553
+recipe "make-palm-washer-fleuret" 765
+item "Forge Linen Head Wrap" 1554
+recipe "make-forge-linen-head-wrap" 766
+item "Copper Seat Arm Wraps" 1555
+recipe "make-copper-seat-arm-wraps" 767
+item "Fitter's Bamboo Staff" 1556
+recipe "make-fitter-s-bamboo-staff" 768
+item "White Coil Guard Spear" 1557
+recipe "make-white-coil-guard-spear" 769
+item "White Whisker Nodachi" 1558
+recipe "make-white-whisker-nodachi" 770
+item "Linen Coil Katana" 1559
+recipe "make-linen-coil-katana" 771
+item "Terrace Bamboo Rod" 1560
+recipe "make-terrace-bamboo-rod" 772
+item "Red Sleeve Rod" 1561
+recipe "make-red-sleeve-rod" 773
+item "Sazanka Low Supper Table" 1562
+recipe "make-sazanka-low-supper-table" 774
+item "Kuroe Layered Coverlet" 1563
+recipe "make-kuroe-layered-coverlet" 775
+item "Hidden Forge Copper Lamp" 1564
+recipe "make-hidden-forge-copper-lamp" 776
+recipe "make-sazanka-rapier" 777
+recipe "make-kuroe-spear" 778
+recipe "make-serpent-guard-mace" 779
+recipe "make-red-gate-halberd" 780
+recipe "make-hidden-forge-katana" 781
+recipe "make-iron-mask-katana" 782
+recipe "make-sazanka-headguard" 783
+recipe "make-serpent-scale-do" 784
+recipe "make-castle-kote" 785
+recipe "make-hill-traveler-greaves" 786
+recipe "make-white-coil-cloak" 787
+recipe "make-white-coil-nodachi" 788
+recipe "make-kagachi-katana" 789
+recipe "shape-eastern-haft" 790
+recipe "fit-eastern-rivets" 791
 location "Sazanka" 106
 location "Kuroe" 107
 location "Bamboo Hills" 108
@@ -3785,140 +3797,152 @@ encounter-table "Hidden Forge" 83
 encounter-table "Thousand Snake Castle" 84
 encounter-table "Thousand Snake Castle Level 2" 85
 encounter-table "Thousand Snake Castle Level 3" 86
-item "Black Bread" 1557
-recipe "black-bread" 788
-item "Barley Porridge" 1558
-recipe "porridge" 789
-item "Boiled Eggs" 1559
-recipe "boiled-eggs" 790
-item "Plain Stew" 1560
-recipe "plain-stew" 791
-item "Fish on a Stick" 1561
-recipe "fish-on-a-stick" 792
-item "Butter and Sugar Toast" 1562
-recipe "sugar-toast" 793
-item "Rice Balls" 1563
-recipe "rice-balls" 794
-item "Tea over Rice" 1564
-recipe "tea-over-rice" 795
-item "Sweet Bean Buns" 1565
-recipe "sweet-bean-buns" 796
-item "Egg Fried Rice" 1566
-recipe "egg-fried-rice" 797
-item "Midwinter Cream Cake" 1567
-recipe "cream-cake" 798
-item "Rice Cake Soup" 1568
-recipe "rice-cake-soup" 799
-item "Three-Colour Dumplings" 1569
-recipe "three-colour-dumplings" 800
-item "Red Bean Rice" 1570
-recipe "red-bean-rice" 801
-item "Warm Milk" 1571
-recipe "warm-milk" 802
-item "Pressed Fruit Juice" 1572
-recipe "pressed-fruit" 803
-item "Green Tea" 1573
-recipe "green-tea" 804
-item "Strong Black Tea" 1574
-recipe "black-tea" 805
-item "Coffee" 1575
-recipe "coffee" 806
-item "Milk Coffee" 1576
-recipe "milk-coffee" 807
-item "Chilled Barley Tea" 1577
-recipe "chilled-barley-tea" 808
-item "Small Beer" 1578
-recipe "small-beer" 809
-item "Barley Ale" 1579
-recipe "barley-ale" 810
-item "Rough Cider" 1580
-recipe "rough-cider" 811
-item "Table Wine" 1581
-recipe "table-wine" 812
-recipe "herbal-draught" 813
-item "Strong Draught" 1582
-recipe "strong-draught" 814
-item "Baked Beans on Thick Toast" 1583
-item "Baked Cheesecake" 1584
-item "Beef Bowl with Extra Meat" 1585
-item "Convenience-Store Onigiri" 1586
-item "Cream Stew with Bread" 1587
-item "Cup Noodles" 1588
-item "Cup Noodles with an Egg" 1589
-item "Curry Bread" 1590
-item "Curry Rice" 1591
-item "Curry Rice, Hot Enough to Sting" 1592
-item "Delivery Pizza with a Ginger Ale" 1593
-item "Eel on Rice" 1594
-item "Egg Sandwiches" 1595
-item "Fried Chicken" 1596
-item "Fried Chicken and a Large Bowl of Rice" 1597
-item "Fried Rice" 1598
-item "Fried Rice with Gyoza" 1599
-item "Green Tea with Sweets" 1600
-item "Grilled Chicken" 1601
-item "Grilled Fish" 1602
-item "Grilled Mackerel" 1603
-item "Grilled Seasonal Fish" 1604
-item "Gyudon" 1605
-item "Gyudon with a Raw Egg" 1606
-item "Hamburg Steak" 1607
-item "Hamburg Steak with a Fried Egg on Top" 1608
-item "Instant Ramen" 1609
-item "Instant Ramen at a Desk" 1610
-item "Instant Yakisoba at the Keyboard" 1611
-item "Canteen Katsu Curry" 1612
-item "Mentaiko Cream Pasta" 1613
-item "Miso Soup" 1614
-item "Nikujaga" 1615
-item "Nikujaga, the Way She Makes It" 1616
-item "Ochazuke" 1617
-item "Okonomiyaki off a Hot Plate" 1618
-item "Omelette Rice" 1619
-item "Omurice" 1620
-item "Pickled Vegetables" 1621
-item "Pickles" 1622
-item "Pizza Toast" 1623
-item "Pork Cutlet" 1624
-item "Pork Cutlet on Rice" 1625
-item "Pork Cutlet, Rice and Pickles" 1626
-item "Ramen" 1627
-item "A Bowl of Plain White Rice" 1628
-item "Rice and Miso Soup" 1629
-item "Rice and Pickles" 1630
-item "Rice Balls Like Home's" 1631
-item "Rice Bowls" 1632
-item "Shoyu Ramen" 1633
-item "Simmered Fish" 1634
-item "Soba" 1635
-item "Staff Curry" 1636
-item "Kitchen Staff Curry" 1637
-item "Sweet Bean Buns Like Home's" 1638
-item "The Housekeeper's Miso Soup" 1639
-item "Tonkatsu" 1640
-item "Tonkatsu with Shredded Cabbage" 1641
-item "Udon" 1642
-item "White Fish Simmered in Soy" 1643
-item "Yakisoba" 1644
-item "School-Shop Yakisoba Bread" 1645
-item "Zaru Soba" 1646
-item "Flour" 1647
-item "Salt" 1648
-item "Butter" 1649
-item "Eggs" 1650
-item "Milk" 1651
-item "Cream" 1652
-item "Rice" 1653
-item "Sugar" 1654
-item "Cooking Oil" 1655
-item "Vinegar" 1656
-item "Dried Red Beans" 1657
-item "Coffee Beans" 1658
-item "Tea Leaf" 1659
-item "Hops" 1660
-item "Barley" 1661
-item "Leaven" 1662
-item "Black Pepper" 1663
+item "Black Bread" 1565
+recipe "black-bread" 792
+item "Barley Porridge" 1566
+recipe "porridge" 793
+item "Boiled Eggs" 1567
+recipe "boiled-eggs" 794
+item "Plain Stew" 1568
+recipe "plain-stew" 795
+item "Fish on a Stick" 1569
+recipe "fish-on-a-stick" 796
+item "Butter and Sugar Toast" 1570
+recipe "sugar-toast" 797
+item "Rice Balls" 1571
+recipe "rice-balls" 798
+item "Tea over Rice" 1572
+recipe "tea-over-rice" 799
+item "Sweet Bean Buns" 1573
+recipe "sweet-bean-buns" 800
+item "Egg Fried Rice" 1574
+recipe "egg-fried-rice" 801
+item "Midwinter Cream Cake" 1575
+recipe "cream-cake" 802
+item "Rice Cake Soup" 1576
+recipe "rice-cake-soup" 803
+item "Three-Colour Dumplings" 1577
+recipe "three-colour-dumplings" 804
+item "Red Bean Rice" 1578
+recipe "red-bean-rice" 805
+item "Warm Milk" 1579
+recipe "warm-milk" 806
+item "Pressed Fruit Juice" 1580
+recipe "pressed-fruit" 807
+item "Green Tea" 1581
+recipe "green-tea" 808
+item "Strong Black Tea" 1582
+recipe "black-tea" 809
+item "Coffee" 1583
+recipe "coffee" 810
+item "Milk Coffee" 1584
+recipe "milk-coffee" 811
+item "Chilled Barley Tea" 1585
+recipe "chilled-barley-tea" 812
+item "Small Beer" 1586
+recipe "small-beer" 813
+item "Barley Ale" 1587
+recipe "barley-ale" 814
+item "Rough Cider" 1588
+recipe "rough-cider" 815
+item "Table Wine" 1589
+recipe "table-wine" 816
+recipe "herbal-draught" 817
+item "Strong Draught" 1590
+recipe "strong-draught" 818
+item "Baked Beans on Thick Toast" 1591
+item "Baked Cheesecake" 1592
+item "Beef Bowl with Extra Meat" 1593
+item "Convenience-Store Onigiri" 1594
+item "Cream Stew with Bread" 1595
+item "Cup Noodles" 1596
+item "Cup Noodles with an Egg" 1597
+item "Curry Bread" 1598
+item "Curry Rice" 1599
+item "Curry Rice, Hot Enough to Sting" 1600
+item "Delivery Pizza with a Ginger Ale" 1601
+item "Eel on Rice" 1602
+item "Egg Sandwiches" 1603
+item "Fried Chicken" 1604
+item "Fried Chicken and a Large Bowl of Rice" 1605
+item "Fried Rice" 1606
+item "Fried Rice with Gyoza" 1607
+item "Green Tea with Sweets" 1608
+item "Grilled Chicken" 1609
+item "Grilled Fish" 1610
+item "Grilled Mackerel" 1611
+item "Grilled Seasonal Fish" 1612
+item "Gyudon" 1613
+item "Gyudon with a Raw Egg" 1614
+item "Hamburg Steak" 1615
+item "Hamburg Steak with a Fried Egg on Top" 1616
+item "Instant Ramen" 1617
+item "Instant Ramen at a Desk" 1618
+item "Instant Yakisoba at the Keyboard" 1619
+item "Canteen Katsu Curry" 1620
+item "Mentaiko Cream Pasta" 1621
+item "Miso Soup" 1622
+item "Nikujaga" 1623
+item "Nikujaga, the Way She Makes It" 1624
+item "Ochazuke" 1625
+item "Okonomiyaki off a Hot Plate" 1626
+item "Omelette Rice" 1627
+item "Omurice" 1628
+item "Pickled Vegetables" 1629
+item "Pickles" 1630
+item "Pizza Toast" 1631
+item "Pork Cutlet" 1632
+item "Pork Cutlet on Rice" 1633
+item "Pork Cutlet, Rice and Pickles" 1634
+item "Ramen" 1635
+item "A Bowl of Plain White Rice" 1636
+item "Rice and Miso Soup" 1637
+item "Rice and Pickles" 1638
+item "Rice Balls Like Home's" 1639
+item "Rice Bowls" 1640
+item "Shoyu Ramen" 1641
+item "Simmered Fish" 1642
+item "Soba" 1643
+item "Staff Curry" 1644
+item "Kitchen Staff Curry" 1645
+item "Sweet Bean Buns Like Home's" 1646
+item "The Housekeeper's Miso Soup" 1647
+item "Tonkatsu" 1648
+item "Tonkatsu with Shredded Cabbage" 1649
+item "Udon" 1650
+item "White Fish Simmered in Soy" 1651
+item "Yakisoba" 1652
+item "School-Shop Yakisoba Bread" 1653
+item "Zaru Soba" 1654
+item "Barley Gruel" 1655
+recipe "barley-gruel" 819
+item "Griddle Bread" 1656
+recipe "griddle-bread" 820
+item "Hardtack" 1657
+recipe "hardtack" 821
+item "Barley Rusks" 1658
+recipe "barley-rusks" 822
+item "Pressed Rice Cake" 1659
+recipe "pressed-rice-cake" 823
+item "Bean Cake" 1660
+recipe "bean-cake" 824
+item "Flour" 1661
+item "Salt" 1662
+item "Butter" 1663
+item "Eggs" 1664
+item "Milk" 1665
+item "Cream" 1666
+item "Rice" 1667
+item "Sugar" 1668
+item "Cooking Oil" 1669
+item "Vinegar" 1670
+item "Dried Red Beans" 1671
+item "Coffee Beans" 1672
+item "Tea Leaf" 1673
+item "Hops" 1674
+item "Barley" 1675
+item "Leaven" 1676
+item "Black Pepper" 1677
 condition "draught-sick" 0
 condition "dressed" 1
 condition "salved" 2
@@ -4189,8 +4213,10 @@ condition "slept-well" 29
 condition "slept-badly" 30
 condition "slept-rough" 31
 condition "food-poisoned" 32
-condition "warmed-through" 33
-condition "refreshed" 34
+condition "violent-sickness" 33
+condition "poisoning" 34
+condition "warmed-through" 35
+condition "refreshed" 36
 consideration "can-slot-tailoring" 10
 consideration "tailor-interest" 11
 consideration "tailor-motivation" 12
@@ -4265,18 +4291,18 @@ consideration "formed-raid-member" 80
 consideration "guild-raid-resolve" 81
 curve "craft-practice-by-tier" 0
 curve "craft-training-ceiling-by-tier" 1
-recipe "temper-1" 815
-recipe "temper-2" 816
-recipe "temper-3" 817
-recipe "temper-4" 818
-recipe "temper-5" 819
-recipe "temper-6" 820
-recipe "temper-7" 821
-recipe "temper-8" 822
-recipe "temper-9" 823
-recipe "make-iron-hand" 824
-recipe "make-braced-arm" 825
-recipe "make-peg-leg" 826
+recipe "temper-1" 825
+recipe "temper-2" 826
+recipe "temper-3" 827
+recipe "temper-4" 828
+recipe "temper-5" 829
+recipe "temper-6" 830
+recipe "temper-7" 831
+recipe "temper-8" 832
+recipe "temper-9" 833
+recipe "make-iron-hand" 834
+recipe "make-braced-arm" 835
+recipe "make-peg-leg" 836
 deed "thief" 0
 deed "robber" 1
 deed "briber" 2
@@ -4310,7 +4336,7 @@ drift "betrayed" 2
 drift "saved" 3
 drift "wealth-loss" 4
 drift "party-member-died" 5
-condition "gas-sick" 35
+condition "gas-sick" 37
 fact "trap-set" 2
 fact "hidden-room" 3
 chronicle "trap-spotted" 194
@@ -4347,52 +4373,53 @@ fact "monster-technique" 23
 fact "boss-fallen" 24
 fact "deed" 25
 fact "luck" 26
-condition "afraid" 36
+fact "ingredient-harm" 27
+condition "afraid" 38
 chronicle "overcome-by-fear" 205
-item "Plank Bed" 1664
-recipe "make-plank-bed" 827
-item "Box Bed" 1665
-recipe "make-box-bed" 828
-item "Straw Tick" 1666
-recipe "make-straw-tick" 829
-item "Quilt and Bolster" 1667
-recipe "make-quilt-and-bolster" 830
-item "Trestle Table" 1668
-recipe "make-trestle-table" 831
-item "Joined Table" 1669
-recipe "make-joined-table" 832
-item "Three-Legged Stools" 1670
-recipe "make-stools" 833
-item "Ladder-Back Chairs" 1671
-recipe "make-ladder-back-chairs" 834
-item "Tallow Lamp" 1672
-recipe "make-tallow-lamp" 835
-item "Horn Lantern" 1673
-recipe "make-horn-lantern" 836
-item "Rag Rug" 1674
-recipe "make-rag-rug" 837
-item "Hide Rug" 1675
-recipe "make-hide-rug" 838
-item "Wall Shelf" 1676
-recipe "make-wall-shelf" 839
-item "Standing Bookcase" 1677
-recipe "make-standing-bookcase" 840
-item "Iron Brazier" 1678
-recipe "make-iron-brazier" 841
-item "Box Stove" 1679
-recipe "make-box-stove" 842
-item "Washtub" 1680
-recipe "make-washtub" 843
-item "Soaking Tub" 1681
-recipe "make-soaking-tub" 844
-item "Sacking Curtains" 1682
-recipe "make-sacking-curtains" 845
-item "Plank Chest" 1683
-recipe "make-plank-chest" 846
-item "Iron-Bound Chest" 1684
-recipe "make-iron-bound-chest" 847
-item "Mantel Shelf" 1685
-recipe "make-mantel-shelf" 848
+item "Plank Bed" 1678
+recipe "make-plank-bed" 837
+item "Box Bed" 1679
+recipe "make-box-bed" 838
+item "Straw Tick" 1680
+recipe "make-straw-tick" 839
+item "Quilt and Bolster" 1681
+recipe "make-quilt-and-bolster" 840
+item "Trestle Table" 1682
+recipe "make-trestle-table" 841
+item "Joined Table" 1683
+recipe "make-joined-table" 842
+item "Three-Legged Stools" 1684
+recipe "make-stools" 843
+item "Ladder-Back Chairs" 1685
+recipe "make-ladder-back-chairs" 844
+item "Tallow Lamp" 1686
+recipe "make-tallow-lamp" 845
+item "Horn Lantern" 1687
+recipe "make-horn-lantern" 846
+item "Rag Rug" 1688
+recipe "make-rag-rug" 847
+item "Hide Rug" 1689
+recipe "make-hide-rug" 848
+item "Wall Shelf" 1690
+recipe "make-wall-shelf" 849
+item "Standing Bookcase" 1691
+recipe "make-standing-bookcase" 850
+item "Iron Brazier" 1692
+recipe "make-iron-brazier" 851
+item "Box Stove" 1693
+recipe "make-box-stove" 852
+item "Washtub" 1694
+recipe "make-washtub" 853
+item "Soaking Tub" 1695
+recipe "make-soaking-tub" 854
+item "Sacking Curtains" 1696
+recipe "make-sacking-curtains" 855
+item "Plank Chest" 1697
+recipe "make-plank-chest" 856
+item "Iron-Bound Chest" 1698
+recipe "make-iron-bound-chest" 857
+item "Mantel Shelf" 1699
+recipe "make-mantel-shelf" 858
 goal "level-up" 1
 goal "upgrade-weapon" 2
 goal "acquire-item" 3
@@ -4404,15 +4431,15 @@ goal "sell-knowledge" 8
 goal "trade-for-profit" 9
 goal "keep-company" 10
 goal "stay-safe" 11
-condition "guild-shield-wall" 37
-condition "guild-switch-drill" 38
-condition "guild-no-one-left-behind" 39
-condition "guild-scouts-eyes" 40
-condition "guild-one-voice" 41
-condition "guild-iron-discipline" 42
-condition "guild-fellowship" 43
-condition "guild-hunters" 44
-fact "plot" 27
+condition "guild-shield-wall" 39
+condition "guild-switch-drill" 40
+condition "guild-no-one-left-behind" 41
+condition "guild-scouts-eyes" 42
+condition "guild-one-voice" 43
+condition "guild-iron-discipline" 44
+condition "guild-fellowship" 45
+condition "guild-hunters" 46
+fact "plot" 28
 chronicle "guild-registered" 206
 chronicle "guild-level-raised" 207
 chronicle "guild-level-lost" 208
@@ -4470,13 +4497,13 @@ deed "guild-founder" 5
 chronicle "guild-constitution-changed" 240
 verb "guild-constitution" 33
 verb "guild-attack-order" 34
-fact "guild-deed" 28
+fact "guild-deed" 29
 deed "guild-open-hand" 6
 verb "set-guild-combat-order" 35
 chronicle "guild-grievance" 241
 chronicle "guild-bounty-posted" 242
 verb "guild-bounty" 36
-fact "guild-attacked" 29
+fact "guild-attacked" 30
 habit "alcohol" 1
 habit "caffeine" 2
 habit "dice" 3
@@ -4484,7 +4511,7 @@ rel-rule "housemates" 0
 rel-rule "housemate-noise" 1
 rel-rule "housemate-clutter" 2
 rel-rule "housemate-drink" 3
-fact "vista" 30
+fact "vista" 31
 rel-rule "outing" 4
 memory "outing" 0
 rel-rule "spar" 5
@@ -4507,16 +4534,16 @@ chronicle "feast-alone" 251
 chronicle "grief" 252
 chronicle "vista-found" 253
 scale "temperament-level" 0
-item "Hoops and Hinges" 1686
-item "Straight Seams" 1687
-item "The Joiner's Rule" 1688
-item "The Common Pot" 1689
-item "Small Beer and Better" 1690
-item "On Keeping House" 1691
-condition "bleeding-out" 45
-condition "inflamed" 46
-condition "fevered" 47
-condition "septic" 48
+item "Hoops and Hinges" 1700
+item "Straight Seams" 1701
+item "The Joiner's Rule" 1702
+item "The Common Pot" 1703
+item "Small Beer and Better" 1704
+item "On Keeping House" 1705
+condition "bleeding-out" 47
+condition "inflamed" 48
+condition "fevered" 49
+condition "septic" 50
 verb "forage" 37
 verb "practise" 38
 chronicle "wound-infected" 254
@@ -4692,15 +4719,15 @@ stress-cause "evening-in" 40
 stress-cause "tending-plot" 41
 stress-cause "cooking-at-home" 42
 stress-cause "market-browsing" 43
-recipe "make-ash-haft" 849
-recipe "make-riven-hafts" 850
-recipe "make-cask" 851
-recipe "make-firkins" 852
-recipe "make-cord-grip" 853
-recipe "make-leather-grips" 854
-recipe "make-plain-fittings" 855
-recipe "make-fittings-by-the-set" 856
-recipe "make-pot" 857
+recipe "make-ash-haft" 859
+recipe "make-riven-hafts" 860
+recipe "make-cask" 861
+recipe "make-firkins" 862
+recipe "make-cord-grip" 863
+recipe "make-leather-grips" 864
+recipe "make-plain-fittings" 865
+recipe "make-fittings-by-the-set" 866
+recipe "make-pot" 867
 pastime "fishing" 0
 pastime "meal-out" 1
 pastime "evening-drinking" 2
@@ -4740,7 +4767,7 @@ deed "mended-wounds" 20
 deed "led-boss-clear" 21
 deed "turned-fight" 22
 deed "held-nerve" 23
-condition "inspired-resolve" 49
+condition "inspired-resolve" 51
 verb "picnic" 39
 verb "give-gift" 40
 chronicle "picnic" 272
@@ -5009,8 +5036,8 @@ verb "keep-wake" 92
 verb "light" 93
 verb "ask-turn-back" 94
 stress-cause "having-done-harm" 44
-fact "player-attacked" 31
-fact "player-killed" 32
+fact "player-attacked" 32
+fact "player-killed" 33
 verb "attack-player" 95
 deed "attacked-player" 24
 deed "killed-player" 25
@@ -5049,10 +5076,10 @@ trait "naturalist" 124
 trait "gourmand" 125
 trait "rambler" 126
 trait "collector" 127
-condition "inspired-wonder" 50
-condition "inspired-stillness" 51
-condition "inspired-delight" 52
-fact "moment-place" 33
+condition "inspired-wonder" 52
+condition "inspired-stillness" 53
+condition "inspired-delight" 54
+fact "moment-place" 34
 verb "name-moment" 96
 verb "give-keepsake" 97
 chronicle "moment-found" 281
@@ -5066,8 +5093,8 @@ rel-rule "moment-shared" 36
 memory "moment-shared" 24
 rel-rule "keepsake-given" 37
 memory "keepsake-given" 25
-condition "inspired-appetite" 53
-condition "inspired-craft" 54
+condition "inspired-appetite" 55
+condition "inspired-craft" 56
 chronicle "support-availability-changed" 288
 chronicle "romantic-preference-changed" 289
 verb "set-support-availability" 98
@@ -5080,11 +5107,11 @@ chronicle "treat-taken" 293
 chronicle "treat-wasted" 294
 chronicle "creature-driven-off" 295
 chronicle "creature-enraged" 296
-condition "sound-sleep" 55
-condition "lantern-light" 56
-condition "keen-notice" 57
-condition "dulled-notice" 58
-condition "long-stride" 59
+condition "sound-sleep" 57
+condition "lantern-light" 58
+condition "keen-notice" 59
+condition "dulled-notice" 60
+condition "long-stride" 61
 name "Haruto Sato" 0
 name "Yuto Sato" 1
 name "Sota Sato" 2
