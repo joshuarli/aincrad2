@@ -2,6 +2,7 @@ pack "telling"
 
 sentence "fine-meal" "{diner} sat down in {loc} to a meal they would still be describing a week later."
 sentence "taste-of-home" "{diner} ate something in {loc} that tasted nearly like home."
+sentence "soothed" "{diner} ate {dish-kind} at a table in {loc}, and it eased what the last bad spell had left: {entry}." family="nerve"
 sentence "first-drunk" "{drinker} got drunk in {loc}, for the first time since the gates closed."
 sentence "secret-slipped" "{speaker}, drunk at a table in {loc}, said in front of {listeners} what they had meant to keep." stakes=400
 sentence "drunk-promise" "{promiser}, drunk in {loc}, gave {recipient} their word."

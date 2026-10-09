@@ -362,7 +362,7 @@ fn content_backing(content: &Content) -> u64 {
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, crime, violence:_, storylets, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
-        materials, keys, ingredients, hazards, recipe_steps, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
+        materials, keys, ingredients, hazards, recipe_steps, soothing, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, labyrinths, grounds, medicine,
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
         // How much of its outings a run keeps: counts and weights, all inline.
@@ -426,6 +426,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(ingredients, ingredient_def_backing)
         + table(hazards, |_| 0)
         + table(recipe_steps, |_| 0)
+        + table(soothing, |_| 0)
         + table(fish, fish_def_backing)
         + table(waters, water_def_backing)
         + table(recipes, recipe_def_backing)

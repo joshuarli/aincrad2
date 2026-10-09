@@ -435,6 +435,35 @@ fn a_hazard_carries_its_own_chance_and_a_step_that_takes_it_out_of_a_cooked_dish
 }
 
 #[test]
+fn a_dish_soothes_passing_responses_with_its_own_ease_and_only_a_meal_eaten_at_its_table_soothes() {
+    let fixture=Fixture::new();
+    let pack=crate::compile(&fixture.dir).unwrap();
+    let item=|name:&str|pack.items.iter().find(|def|def.name==name).unwrap().id;
+    let mark=|name:&str|pack.traits.iter().find(|def|def.name==name).unwrap().id;
+    let rows=|dish:&str|pack.soothes(item(dish)).map(|row|(row.mark,row.eases)).collect::<Vec<_>>();
+    assert_eq!(rows("Barley Porridge"),[(mark("light-sleeper"),4)]);
+    assert_eq!(rows("Butter and Sugar Toast"),[(mark("short-tempered"),6),(mark("unsteady"),6)]);
+    assert_eq!(rows("Mushroom Soup"),[(mark("dreams-of-it"),8)]);
+    assert!(rows("Black Bread").is_empty());
+    // A dish that keeps travels and is eaten anywhere: it is no comfort of the table.
+    let error=changed("provisions.kdl","    keeps #true\n","    keeps #true\n    soothes \"light-sleeper\" eases=4\n").unwrap_err();
+    assert!(error.contains("only a dish cooked to be eaten at its table soothes"),"{error}");
+    // A lasting mark is not a meal's to end; a gift of holding is not a mark at all.
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"a-leaver\" eases=4\n").unwrap_err();
+    assert!(error.contains("a-leaver")&&error.contains("no passing nerve response"),"{error}");
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"clear-headed\" eases=4\n").unwrap_err();
+    assert!(error.contains("no passing nerve response"),"{error}");
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"light-sleeper\" eases=0\n").unwrap_err();
+    assert!(error.contains("eases= at least 1"),"{error}");
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"light-sleeper\"\n").unwrap_err();
+    assert!(error.contains("eases"),"{error}");
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"light-sleeper\" eases=4\n    soothes \"light-sleeper\" eases=5\n").unwrap_err();
+    assert!(error.contains("duplicate soothes light-sleeper"),"{error}");
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"no-such-mark\" eases=4\n").unwrap_err();
+    assert!(error.contains("no-such-mark"),"{error}");
+}
+
+#[test]
 fn a_step_must_prepare_something_and_a_hazard_must_be_written_whole() {
     let error=changed("staples.kdl","ingredient \"Barley\" {\n    group \"grain\"\n    from how=\"shop\"\n","ingredient \"Barley\" {\n    group \"grain\"\n    from how=\"shop\"\n    prepare \"soak\"\n").unwrap_err();
     assert!(error.contains("prepare asks for a raw-risk"),"{error}");

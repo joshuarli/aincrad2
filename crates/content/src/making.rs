@@ -91,6 +91,11 @@ impl Content {
             crate::SeatPlace::Wild => self.town(location).is_none(),
         })
     }
+    /// Whether a meal eaten at a place may be a comfort: a town's table, under a roof among
+    /// people, and not a fire in the open.
+    pub fn comfort_table(&self, location: LocationId) -> bool { self.town(location).is_some() }
+    /// The nerve responses a dish soothes, by their marks, with what each eases.
+    pub fn soothes(&self, dish: ItemKindId) -> impl Iterator<Item = &crate::SoothingDef> + '_ { self.soothing.iter().filter(move |row| row.dish == dish) }
     /// Where what a recipe makes is kept, or nothing for a thing that is never made.
     pub fn output(&self, recipe: &RecipeDef) -> Option<Output> {
         Some(match recipe.makes {

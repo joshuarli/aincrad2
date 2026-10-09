@@ -271,11 +271,18 @@ volunteering at worn down and cannot muster at broken, which no fight tuning rep
 | **Days for someone who reached shaken to be back below strained, median** | at most 2 | at most 2 | at most 2 |
 | The same, for the slowest tenth | at most 5 | at most 5 | at most 5 |
 | Took some relief within a day of reaching shaken | at least 70% | at least 75% | at least 80% |
+| Passing responses a comfort meal soothes, soothed by one | at least 20% | at least 20% | at least 20% |
 | Largest single source of relief (bed and home, bath, drink, company, pastimes, meals, being inspired), of all stress lifted | at most 45% | at most 40% | at most 40% |
 | Each of those sources, of all stress lifted | at least 3% | at least 5% | at least 5% |
 | **Front person-days at worn down or broken** | at most 8% | at most 8% | at most 8% |
 | Carrying a lasting mark | at most 2% | at most 5% | at most 10% |
 | Deaths within a day of a break | at most 5% of deaths | at most 5% | at most 5% |
+
+A comfort meal is part of recovering from a bad fight: the right dish eaten at a town's table ends
+the passing response it soothes. The comfort row reads, of the passing responses some dish soothes
+that began in the trailing week, the share a comfort meal ended (each `soothed` event names the
+break it ended); its details give how many people were soothed in the week and by which dishes. It
+is a watch row; its bands are a proposal until a world batch has read it.
 
 ## Body, food and medicine
 

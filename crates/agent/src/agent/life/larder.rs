@@ -70,6 +70,11 @@ pub(in crate::agent) fn knows_harm(view: &AgentView<'_>, content: &Content, kind
 pub(in crate::agent) fn carried_food(view: &AgentView<'_>, content: &Content) -> u32 {
     view.me.larder.pantry.iter().filter(|held| content.nonperishable(held.kind) || safe_raw(view, content, held.kind)).map(|held| u32::from(held.qty)).sum()
 }
+/// Whether eating a dish where the person stands would soothe a passing response they hold: it is
+/// a comfort for one of their marks, and this is a town's table.
+pub(in crate::agent) fn soothes_me(view: &AgentView<'_>, content: &Content, dish: ItemKindId) -> bool {
+    content.comfort_table(view.me.location) && content.soothes(dish).any(|row| view.me.nerve.marks.iter().any(|mark| mark.kind == row.mark))
+}
 /// Whether the person is about to leave a safe place for the wild: the next step of their plan,
 /// or of their company's, goes out of it.
 pub(in crate::agent) fn departing(view: &AgentView<'_>, content: &Content) -> bool {
@@ -100,8 +105,9 @@ fn want_a_meal(view: &AgentView<'_>, content: &Content, fare: &FareDef) -> (u32,
 
 /// What to eat now, if the meal has worn off or will before a fight is over, or if the person is
 /// about to set out and a meal cooked to be eaten at once would not otherwise be wasted. A meal
-/// cooked to be eaten at once comes before one that keeps; a dish that is home comes first for
-/// the homesick, then one not eaten lately, then the better, among those a share of what is
+/// cooked to be eaten at once comes before one that keeps; a dish that soothes a mark the person
+/// holds comes first at a town's table, then a dish that is home for the homesick, then one not
+/// eaten lately, then the better, among those a share of what is
 /// `spare` covers; someone with nothing in them eats the cheapest all they have `free` will
 /// buy. With no dish to be had, someone hungry eats something raw that carries no risk. Nothing
 /// the person holds to harm is eaten, raw or cooked.
@@ -116,7 +122,7 @@ fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spar
     let recent = &view.me.larder.last_meals[..view.me.larder.last_meals.len().min(usize::from(fare.last_meals))];
     let home = |serving: &Serving| homesick && serving.grade >= fare.comfort_grade
         && content.dishes.iter().find(|dish| dish.item == serving.kind).and_then(|dish| dish.home_food) == Some(view.me.sheet.comfort_food());
-    let chosen = best(&dishes, |serving| (content.cooked_dish(serving.kind), home(serving), !recent.contains(&serving.kind), serving.grade), share(spare, fare.meal_budget), free, left == 0);
+    let chosen = best(&dishes, |serving| (content.cooked_dish(serving.kind), soothes_me(view, content, serving.kind), home(serving), !recent.contains(&serving.kind), serving.grade), share(spare, fare.meal_budget), free, left == 0);
     chosen.or_else(|| {
         if held.map(|held| held.kind) != Some(fare.floor) { return None; }
         // Seasoning and bait are nobody's supper, however hungry.
@@ -146,14 +152,15 @@ pub(in crate::agent) fn cook_first(view: &Deliberation, content: &Content, acts:
 }
 
 /// The cheapest meal cooked to be eaten at once that this person can lay in the makings for and
-/// cook where they stand, for a hungry person with none to be had, with how much it matters: as
+/// cook where they stand, for a hungry person with none to be had (one that soothes a mark they hold
+/// before any other, and one not eaten lately before the cheapest), with how much it matters: as
 /// much as a meal, or as little as stocking up when they only mean to eat before setting out.
 fn cook_a_meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spare: u32) -> Option<(super::making::Cooking, i32, bool)> {
     let (_, worn, top_up) = want_a_meal(view, content, fare);
     if !worn && !top_up { return None; }
     let allowance = if worn { free } else { share(spare, fare.meal_budget) };
     let cook = super::making::cookings(view, content, allowance, &|recipe| super::making::makes_dish(content, recipe, false)).into_iter()
-        .min_by_key(|cooking| (view.me.larder.last_meals.iter().take(usize::from(fare.last_meals)).any(|meal| *meal == cooking.dish), cooking.cost, std::cmp::Reverse(cooking.servings)))?;
+        .min_by_key(|cooking| (!soothes_me(view, content, cooking.dish), view.me.larder.last_meals.iter().take(usize::from(fare.last_meals)).any(|meal| *meal == cooking.dish), cooking.cost, std::cmp::Reverse(cooking.servings)))?;
     Some((cook, i32::from(if worn { fare.eat_score } else { fare.cup_score }), worn))
 }
 /// Food that keeps, cooked to be taken: for someone setting out with fewer servings of food that
@@ -489,6 +496,38 @@ mod tests {
         let mut failed = actor.clone();
         failed.failures = vec![Failure::MissingItems];
         assert_eq!(offered(&failed, &content), []);
+    }
+
+    #[test]
+    fn two_alike_but_for_a_passing_mark_cook_and_eat_differently_and_only_the_marked_take_the_comfort() {
+        use a2_content::{DishDef, FoodGroup, IngredientNeed, Made, RecipeDef, SoothingDef, Station};
+        let (content, table) = laid();
+        let (mut content, actor, flour, [bannock, _]) = with_a_fire(&content, &table);
+        let toast = ItemKindId(u16::try_from(content.items.len()).unwrap());
+        content.items.push(a2_content::ItemKindDef { id: toast, name: "Sweet Toast".into(), kind: ItemKind::Food, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 6, sell_price: 1, weapon_type: None, armor_slot: None });
+        content.dishes.push(DishDef { item: toast, savour: FoodGroup::Sweet, price: None, home_food: None, genuine: false, keeps: false });
+        let toasting = RecipeId(u16::try_from(content.recipes.len()).unwrap());
+        content.recipes.push(RecipeDef { id: toasting, name: "toast".into(), craft: SkillId(3), station: Station::Campfire, tier: a2_content::ItemRarity::Common, makes: Made::Item(toast), quantity: 1, difficulty: 0, minutes: 30, fuel: Vec::new(), parts: Vec::new(), keys: Vec::new(),
+            ingredients: vec![(IngredientNeed::Item(flour), 3)], servings: Some(2), batch_days: 0, ages: false, needs_cask: false });
+        let temper = TraitId(0);
+        content.soothing.push(SoothingDef { dish: toast, mark: temper, eases: 6 });
+        let grocer = actor.here.vendors[0].vendor;
+        // Alike in all but the mark a bad spell left: the one without it cooks the cheapest, the one with it the dish that soothes it.
+        assert_eq!(offered(&actor, &content), [Candidate { score: 600, acts: vec![Act::Buy { vendor: grocer, item: flour, qty: 2 }], action: make(bannock) }]);
+        let mut marked = actor.clone();
+        marked.me.nerve.marks = vec![SheetTrait { kind: temper, level: 1 }];
+        assert_eq!(offered(&marked, &content), [Candidate { score: 600, acts: vec![Act::Buy { vendor: grocer, item: flour, qty: 3 }], action: make(toasting) }]);
+        // Out of a town it is no comfort: the cheapest again.
+        content.towns.clear();
+        assert_eq!(offered(&marked, &content)[0].action, make(bannock));
+        content.towns = laid().0.towns;
+        // With both in the pantry, the marked one eats the comfort and the other the plainer dish.
+        let mut held = marked.clone();
+        held.here.vendors.clear();
+        held.me.larder.pantry = vec![kept(table.bread, 2, 1), kept(toast, 2, 1)];
+        assert_eq!(offered(&held, &content)[0].acts, [eat(toast, 2)]);
+        held.me.nerve.marks.clear();
+        assert_eq!(offered(&held, &content)[0].acts, [eat(table.bread, 2)]);
     }
 
     #[test]

@@ -78,6 +78,7 @@ pub(super) const SPECS:&[Spec]=&[
     Spec {section:"Nerve",marker:"Days for someone who reached shaken to be back below strained, median",gate:true,kind:CheckpointKind::Day,bands:["at most 2","at most 2","at most 2"]},
     Spec {section:"Nerve",marker:"The same, for the slowest tenth",gate:false,kind:CheckpointKind::Day,bands:["at most 5","at most 5","at most 5"]},
     Spec {section:"Nerve",marker:"Took some relief within a day of reaching shaken",gate:false,kind:CheckpointKind::Day,bands:["at least 70%","at least 75%","at least 80%"]},
+    Spec {section:"Nerve",marker:"Passing responses a comfort meal soothes, soothed by one",gate:false,kind:CheckpointKind::Day,bands:["at least 20%","at least 20%","at least 20%"]},
     Spec {section:"Nerve",marker:"Largest single source of relief (bed and home, bath, drink, company, pastimes, meals, being inspired), of all stress lifted",gate:false,kind:CheckpointKind::Day,bands:["at most 45%","at most 40%","at most 40%"]},
     Spec {section:"Nerve",marker:"Each of those sources, of all stress lifted",gate:false,kind:CheckpointKind::Day,bands:["at least 3%","at least 5%","at least 5%"]},
     Spec {section:"Nerve",marker:"Front person-days at worn down or broken",gate:true,kind:CheckpointKind::Day,bands:["at most 8%","at most 8%","at most 8%"]},

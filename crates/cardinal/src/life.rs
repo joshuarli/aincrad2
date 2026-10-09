@@ -58,7 +58,7 @@ const WATER:&[Field]=&[req("location",T),opt("hidden",F),req("describe",T),req("
     many("catch",T).with(&[("weight",Is::Whole,true),("min-proficiency",Is::Whole,true),("from-hour",Is::Whole,false),("to-hour",Is::Whole,false),("weather",Is::Text,false),("bait",Is::Text,false)])];
 const RECIPE:&[Field]=&[req("craft",T),req("station",T),req("tier",T),opt("makes",T).with(QTY),opt("makes-part",T).with(QTY),opt("tempers",W).with(&[("success",Is::Whole,true)]),req("difficulty",W),req("minutes",W),
     many("fuel",TW),many("part",TW),many("key",TW),many("ingredient",TW),many("ingredient-of",TW),many("step",T),opt("servings",W),opt("batch-days",W),opt("ages",F),opt("needs-cask",F),opt("in-book",T)];
-const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T),opt("genuine",F),opt("keeps",F)];
+const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T),opt("genuine",F),opt("keeps",F),many("soothes",T).with(&[("eases",Is::Whole,true)])];
 const DRINK:&[Field]=&[req("kind",T),req("strength",W),opt("heals",W)];
 const TOOL:&[Field]=&[opt("fuel",T),opt("burn-minutes",W),req("kind",T),req("grade-shift",W),many("opens",T)];
 const FURNISHING:&[Field]=&[req("kind",T),req("comfort",W)];
@@ -259,7 +259,16 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 let at=match pack.comfort_foods.iter().position(|known|*known==dish) {Some(at)=>at,None=>{pack.comfort_foods.push(dish);pack.comfort_foods.len()-1}};
                 u16::try_from(at).map(ComfortFoodId).map_err(|_|source.error("comfort food capacity exhausted"))
             }).transpose()?;
-            pack.dishes.push(DishDef {item:d.item(&name)?,savour:d.listed("savour",&d.text("savour"),|savour|FoodGroup::parse(savour).filter(|group|group.is_savour()))?,price:d.opt_whole("price")?,home_food,genuine:d.flag("genuine"),keeps:d.flag("keeps")});
+            let dish=DishDef {item:d.item(&name)?,savour:d.listed("savour",&d.text("savour"),|savour|FoodGroup::parse(savour).filter(|group|group.is_savour()))?,price:d.opt_whole("price")?,home_food,genuine:d.flag("genuine"),keeps:d.flag("keeps")};
+            for node in d.all("soothes") {
+                // A comfort is a meal eaten at its table: a dish that keeps or is only ever found is none.
+                if dish.keeps||dish.genuine {return Err(source.error("only a dish cooked to be eaten at its table soothes"));}
+                let (mark,eases)=(TraitId(d.id("trait",value(node,0))?),d.need::<u16>(node,"eases")?);
+                if eases==0 {return Err(source.error("soothes eases= at least 1"));}
+                if pack.soothing.iter().any(|row|row.dish==dish.item&&row.mark==mark) {return Err(source.error(format!("duplicate soothes {}",value(node,0))));}
+                pack.soothing.push(SoothingDef {dish:dish.item,mark,eases});
+            }
+            pack.dishes.push(dish);
         }
         "drink"=>pack.drinks.push(DrinkDef {item:d.item(&name)?,kind:d.listed("drink kind",&d.text("kind"),DrinkKind::parse)?,strength:d.whole("strength")?,heals:d.opt_whole("heals")?}),
         "tool"=>pack.tools.push(ToolDef {item:d.item(&name)?,fuel:d.opt_item("fuel")?,burn_minutes:d.opt_whole("burn-minutes")?.unwrap_or(0),kind:d.listed("tool kind",&d.text("kind"),ToolKind::parse)?,grade_shift:d.whole("grade-shift")?,opens:d.items("opens")?}),
@@ -494,6 +503,11 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 if let Some(book)=errand.reward_book && books.binary_search(&book).is_err() {return refuse(format!("its reward-book {} is not a book",called(book)));}
                 if let Some(given)=errand.reward_ingredient && ingredients.binary_search(&given).is_err() && fish.binary_search(&given).is_err() {return refuse(format!("its reward-ingredient {} is not an ingredient",called(given)));}
                 if let Some(key)=errand.reward_key && keys.binary_search(&key).is_err() {return refuse(format!("its reward-key {} is not a key",called(key)));}
+            }
+            "dish"=>{
+                // A dish soothes a response that passes: a lasting mark is not eased by a meal.
+                let item=own.expect("a dish is keyed by its item").id;
+                if let Some(row)=pack.soothes(item).find(|row|!pack.nerve_entries.iter().any(|entry|entry.mark==row.mark&&!entry.held&&!entry.persistent)) {return refuse(format!("it soothes {}, which is the mark of no passing nerve response",pack.traits[row.mark.index()].name));}
             }
             _=>{}
         }

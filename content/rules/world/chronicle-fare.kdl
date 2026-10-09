@@ -16,6 +16,14 @@ chronicle "taste-of-home" {
     value "dish-kind" type="item-kind"
 }
 
+chronicle "soothed" {
+    significance 250
+    actor "diner"
+    value "entry" type="nerve-entry"
+    second "dish-kind" type="item-kind"
+    caused
+}
+
 chronicle "first-drunk" {
     significance 150
     actor "drinker"

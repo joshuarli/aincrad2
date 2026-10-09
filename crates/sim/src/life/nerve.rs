@@ -159,6 +159,35 @@ impl World {
         if sick&&let Some(cause)=self.cause_named("sickness") {self.strain_by(id,cause,i64::from(self.content.leisure.strain_of(cause)));}
         if self.time.day()<self.players[id.index()].nerve.course.unfed_until {if let Some(condition)=self.content.leisure.unfed.first().copied() {self.apply_condition(id,condition,1);}}
     }
+    /// A comfort meal: each passing response the dish soothes that the person holds ends now, as
+    /// it would have at its horizon, with whatever it stood in the way of, and stress eases by what
+    /// the dish gives. A lasting response is not a meal's to end.
+    pub(crate) fn soothe(&mut self,id:PlayerId,dish:ItemKindId) {
+        let content=self.content.clone();
+        let location=self.players[id.index()].body.location;
+        for row in content.soothes(dish) {
+            let of_mark=|mark:&MarkGrade|content.nerve_entries[mark.entry.index()].mark==row.mark;
+            let passing:Vec<MarkGrade>=self.players[id.index()].nerve.course.marks.iter().filter(|mark|of_mark(mark)&&mark.until.is_some()).copied().collect();
+            let Some(deepest)=passing.iter().max_by_key(|mark|(mark.grade,mark.day,mark.entry)).copied() else {continue;};
+            self.players[id.index()].nerve.course.marks.retain(|mark|!(of_mark(mark)&&mark.until.is_some()));
+            let kept=self.players[id.index()].nerve.course.marks.iter().filter(|mark|of_mark(mark)).map(|mark|mark.grade).max();
+            let lifestyle=&mut self.players[id.index()].nerve.leisure.lifestyle;
+            if let Some(at)=lifestyle.iter().position(|held|held.0==row.mark) {if let Some(grade)=kept {lifestyle[at].1=grade;} else {lifestyle.remove(at);}}
+            for mark in &passing {
+                let course=&mut self.players[id.index()].nerve.course;
+                match content.nerve_entries[mark.entry.index()].effect {
+                    NerveEffect::BadNight=>course.no_rest_until=course.no_rest_until.min(self.time),
+                    NerveEffect::Dreams=>course.poor_sleep_until=course.poor_sleep_until.min(self.time.day()),
+                    NerveEffect::ShakingHand=>course.next_grade_loss=false,
+                    _=>{}
+                }
+            }
+            let causes=deepest.event.map(|event|vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}]).unwrap_or_default();
+            let event=self.record_with_causes(Receipt::Soothed {diner:id,entry:deepest.entry,dish_kind:dish},location,Some(Vec::new()),causes,None);
+            self.ease_nerve_caused(id,row.eases,self.cause_named("meal"),Some(event));
+            self.tuning_nerve_state(id);
+        }
+    }
     pub(crate) fn can_confide(&self,id:PlayerId,to:PlayerId)->Result<(),a2_protocol::Failure> {
         let a=&self.players[id.index()];let b=self.players.get(to.index()).ok_or(a2_protocol::Failure::TargetUnavailable)?;
         if id==to||!b.nerve.course.support_available||!b.is_alive()||a.body.location!=b.body.location||!self.content.locations[a.body.location.index()].safe||b.activity.as_ref().is_some_and(|activity|!matches!(activity.action,a2_protocol::Action::Relax {..}|a2_protocol::Action::Rest {..}|a2_protocol::Action::HangOut {..}|a2_protocol::Action::Wait {..})) {return Err(a2_protocol::Failure::NotAllowedHere);}

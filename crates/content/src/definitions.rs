@@ -512,6 +512,10 @@ definition!(
     /// A recipe performs this step on the ingredients that need it.
     RecipeStepDef { recipe:RecipeId, step:Preparation });
 definition!(
+    /// A cooked dish that is a comfort for one acute nerve response: eaten at a town's table by
+    /// someone holding `mark`, it ends the response and eases stress by `eases`.
+    SoothingDef { dish:ItemKindId, mark:TraitId, eases:u16 });
+definition!(
     /// A fish is an ingredient of the fish group that comes from the waters whose catch
     /// tables list it. A named one is the single legend of its water.
     FishDef { item:ItemKindId, named:bool, strength:Option<u16>, lore:Option<String> });

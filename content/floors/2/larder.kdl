@@ -161,6 +161,7 @@ world {
     dish "Herder's Milk Stew" {
         savour "dairy"
         price 54
+        soothes "light-sleeper" eases=6
     }
 
     recipe "herder-s-milk-stew" {
