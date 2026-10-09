@@ -1502,8 +1502,9 @@ tests and kept the workspace compiling (`cargo check --profile iteration-test --
 The eleven resolver lifecycle tests in `life::counter::tests` were run and passed before that
 instruction (commit 6c27feaf); every test added after it is authored and unrun. Decisions C3.1 to
 C3.4 in section 14. Branch commits: 06d7d678 (design), 6c27feaf (mechanism, protocol, resolver
-tests), 9c5e8268 (agents, readers, client), ea789591 (cookshops, `fed-me`, cold start, docs) and the
-commit that adds this entry.
+tests), 9c5e8268 (agents, readers, client), ea789591 (cookshops, `fed-me`, cold start, docs), fa442ba2
+(this entry), 21778ec8 and c283af73 (review fixes: pantry room for an order, repricing between pots, no company
+leader keeps a counter).
 
 **Built.** One serve-at-a-counter (`order`) for houses, stalls and bars, food and drink, heuristic and
 external alike; `open-counter`, `post-menu`, `close-counter` and the `keep-counter` action; counter
@@ -1538,7 +1539,7 @@ appended. The balance-marker registry has a twenty-ninth gate.
 `many_diners_for_few_servings_are_each_served_once_in_the_order_their_turns_come` (simultaneous demand);
 `a2-protocol` all 23 (with `counter_acts_and_quotes_are_kebab_case_on_the_wire` and `the_shared_counter_fixture_roundtrips`);
 `life::countryside::chain` all 10. Authored and unrun: `life::counter::tests::a_new_town_with_no_cook_feeds_everyone_with_col_from_its_shops_its_kitchen_and_a_stall`
-(cold start, a 12-person world run for a day and a half) and `a_fine_dish_served_at_a_counter_is_told_and_the_diner_remembers_who_served_it`;
+(cold start, a 12-person world run for a day and a half), `a_fine_dish_served_at_a_counter_is_told_and_the_diner_remembers_who_served_it` and `a_diner_whose_pantry_has_no_place_is_refused_before_anything_moves`;
 agent `life::larder::tests::` `a_hungry_person_at_a_counter_being_kept_orders_there_and_eats_it_rather_than_cooking`,
 `a_cook_in_a_town_opens_a_stall_with_the_dish_they_can_cook_cheapest_priced_at_its_cost_and_markup`,
 `a_keeper_cooks_while_the_stock_is_short_then_keeps_the_counter_and_closes_when_the_craft_has_gone`;
