@@ -183,3 +183,80 @@ fn a_soup_kitchen_lays_no_more_places_than_it_has_and_none_with_nobody_of_the_gu
     assert!(!ate(&world, poorer) && !ate(&world, poor), "nobody to serve, nothing laid");
     assert!(told(&world, "meal-given").is_empty());
 }
+
+/// The paired case of the cold snap: the same kitchen, the same people, the same supper, and
+/// only the sky differs. On a mild day it feeds those in want; on a day of frost it feeds
+/// whoever comes in wanting a meal.
+#[test]
+fn a_soup_kitchen_feeds_whoever_comes_in_on_a_cold_day_and_only_those_in_want_on_a_mild_one() {
+    for (weather, comfortable_fed) in [(a2_base::Weather::Clear, false), (a2_base::Weather::Snow, true)] {
+        let Kitchen { mut world, table, comfortable, poor, poorer } = kitchen(8);
+        std::sync::Arc::make_mut(&mut world.content).garden.frost = vec![a2_base::Weather::Snow];
+        world.weather = weather;
+        // Enough in the store for everyone.
+        world.add_graded(LEADER, table.bread, 2, 2, Some(crate::ledger::Source::Birth)).unwrap();
+        world.group_stow(LEADER, &Bundle { goods: vec![Good::Graded { kind: table.bread, grade: 2, qty: 2 }] }).unwrap();
+        assert_eq!(world.cold_day(), comfortable_fed);
+        world.daily_guild_halls();
+        assert!(ate(&world, poorer) && ate(&world, poor));
+        assert_eq!(ate(&world, comfortable), comfortable_fed, "weather {weather:?}");
+    }
+}
+
+/// The grocer in the town where the shipped world begins, and the price it lists eggs at.
+fn grocer(world: &World) -> (VendorId, u32) {
+    let eggs = kind(&world.content, "Eggs");
+    let here = world.players[P.index()].body.location;
+    world.content.vendors.iter().filter(|vendor| vendor.location == here).find_map(|vendor| vendor.stock.iter().find(|stock| stock.item == eggs).map(|stock| (vendor.id, u32::from(stock.price)))).expect("the town's grocer sells eggs")
+}
+
+#[test]
+fn a_shop_asks_more_for_eggs_out_of_their_season_at_the_quote_and_at_the_counter() {
+    let mut world = world();
+    let eggs = kind(&world.content, "Eggs");
+    let (grocer, listed) = grocer(&world);
+    let quoted = |world: &World| world.observe(P).here.vendors.iter().find(|vendor| vendor.vendor == grocer).and_then(|vendor| vendor.stock.iter().find(|stock| stock.kind == eggs)).unwrap().buy_price;
+    // A run begins in winter, when hens lay little.
+    assert!(!world.content.in_season(eggs, world.time.day()));
+    let dear = world.shelf_price(eggs, listed);
+    assert_eq!(dear, listed * u32::from(world.content.patronage.out_of_season) / 1000);
+    assert!(dear > listed);
+    assert_eq!(quoted(&world), world.vendor_charge(P, dear));
+    let wallet = world.players[P.index()].wallet;
+    world.players[P.index()].activity = None;
+    let report = world.apply(P, a2_protocol::Turn { acts: vec![a2_protocol::Act::Buy { vendor: grocer, item: eggs, qty: 1 }], action: a2_protocol::Action::Wait { minutes: 1 } });
+    assert!(report.act_failures.is_empty());
+    assert_eq!(world.players[P.index()].wallet, wallet - world.vendor_charge(P, dear), "charged what was quoted");
+    // In spring they are at their listed price again; salt never had a season.
+    world.time = SimTime(110 * a2_base::time::MINUTES_PER_DAY);
+    assert_eq!(world.shelf_price(eggs, listed), listed);
+    assert_eq!(quoted(&world), world.vendor_charge(P, listed));
+    let salt = kind(&world.content, "Salt");
+    world.time = SimTime::ZERO;
+    assert_eq!(world.shelf_price(salt, 3), 3);
+}
+
+#[test]
+fn the_countryside_yields_nothing_out_of_its_season() {
+    let mut world = world();
+    let mushroom = kind(&world.content, "Brown Cap Mushroom");
+    let at = world.content.ingredients.iter().find(|raw| raw.item == mushroom).and_then(|raw| match raw.from { a2_content::Origin::Forage(at) => Some(at), _ => None }).expect("foraged");
+    assert!(!world.countryside_forageable(at).contains(&mushroom), "no mushrooms in winter");
+    world.time = SimTime(250 * a2_base::time::MINUTES_PER_DAY);
+    assert_eq!(world.content.season(world.time.day()), Some(a2_content::Season::Summer));
+    assert!(world.countryside_forageable(at).contains(&mushroom), "and plenty in summer");
+}
+
+#[test]
+fn a_menu_posted_is_told_by_its_first_line_and_one_unchanged_is_not() {
+    let (mut world, dish) = leftovers();
+    assert_eq!(told(&world, "menu-posted"), [(vec![P], i32::from(dish.0), Some(0))], "the menu it opened with");
+    let post = |world: &mut World, price: u32| {
+        world.players[P.index()].activity = None;
+        let report = world.apply(P, a2_protocol::Turn { acts: vec![a2_protocol::Act::PostMenu { menu: vec![a2_protocol::MenuLine { kind: dish, price }] }], action: a2_protocol::Action::Wait { minutes: 1 } });
+        assert!(report.act_failures.is_empty());
+    };
+    post(&mut world, 5);
+    post(&mut world, 5);
+    assert_eq!(told(&world, "menu-posted"), [(vec![P], i32::from(dish.0), Some(0)), (vec![P], i32::from(dish.0), Some(5))]);
+}

@@ -132,7 +132,7 @@ something that already exists in the world, for members physically present:
 | **Memorial** | a wake kept here eases more | wakes |
 | **Trophy hall** | members fighting together start heartened while the guild has prestige | fight-start morale |
 | **Cellar** | drink kept without counting against store capacity | the store |
-| **Soup kitchen** | at the guild meal, after the mess, places laid for people outside the guild who are in want (holding less than the patronage rules' `alms-below` col) and want a meal: the poorest first, as many as its places, from a member's pot at the hall and then the store, served by a member who is there; each meal is told `meal-given` and is the server's `fed-the-hungry` deed, which the guild shares | fed conditions; the guild's name |
+| **Soup kitchen** | at the guild meal, after the mess, places laid for people outside the guild who are in want (holding less than the patronage rules' `alms-below` col, or anyone on a cold day, its weather one of the garden rules' frosts) and want a meal: the poorest first, as many as its places, from a member's pot at the hall and then the store, served by a member who is there; each meal is told `meal-given` and is the server's `fed-the-hungry` deed, which the guild shares | fed conditions; the guild's name |
 
 Sixteen works and ten places at most, so two guilds of one level are not the same
 guild. The soup kitchen is the one work that serves people outside the guild: what members

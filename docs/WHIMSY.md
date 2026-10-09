@@ -231,7 +231,10 @@ available at night, Thunder Plum only in the morning after a recorded storm,
 and Giggle Cap after rain. Actual daily weather history is bounded to two days
 and is saved; a storm is rain following rain or wind.
 
-Foraging filters eligibility before choosing a kind. A beginner may take a real
+Foraging filters eligibility before choosing a kind. A plain forage ingredient
+may be in season only part of the year (its `season` lines, by the garden
+calendar), and out of season it is not there to be found; the named finds keep
+no season. A beginner may take a real
 double; foraging reach plus the person's notice can distinguish it first.
 Both outcomes are chronicled. The actual item remains in the same graded pantry
 through gifts, shops, stores and cooking. Each double has a cooked counterpart;

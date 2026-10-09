@@ -217,6 +217,7 @@ Counted from the day the floor opens (day 0 for the first).
 | Counters standing: houses, stalls and bars | at least 1 | at least 3 | at least 5 |
 | Drinks poured over a counter, of drinks drunk | at least 1% | at least 3% | at least 5% |
 | Meals given for nothing at counters and soup kitchens in the week | n/a | at least 1 | at least 1 |
+| Houses whose menu changed with the season | listed | listed | listed |
 
 At 200 players about 1% of meals eaten were player-cooked and about 1% of fish caught
 went into a recipe. Those two rows are where the economy is known to be idle today.
@@ -245,7 +246,16 @@ Its `given` details split them by where, count the givers and the fed, and say h
 poorest tenth of the living on the day (by the col they hold) were among the fed, which is how
 charity reaches the poorest-tenth guard. Soup kitchens can be turned away from everyone by an
 overlay setting the patronage rules' `alms-below` to 0; the guard read against such a batch
-says what the kitchens are worth to it.
+says what the kitchens are worth to it. Its `cold_snaps` details set the soup-kitchen meals of
+cold days (frost weather, the day's sky told again from the seed) against those of other days
+over the run so far: a cold snap fills the soup kitchens when the first mean is the higher.
+
+Houses whose menu changed with the season is a watch row read from the chronicle
+(`menu-posted`, by the first line's dish and price) over the run so far: the keepers whose
+menus differ between two seasons of the garden calendar. A run begins in winter and reaches
+spring on day 104, so the registry's days 7, 14 and 30 read none; the row is read at the end
+of the longevity scenario, where its details also count the keepers who posted in two seasons
+and the menus posted in each.
 
 ## Cohesion
 

@@ -114,6 +114,7 @@ impl World {
         self.pay_sink(id, fee, crate::ledger::MoneySink::Service).expect("the pitch was checked");
         self.players[id.index()].counter = Some(Counter { at, kind, menu, shift: 0, opened: self.time.day(), tally: CounterTally::default() });
         self.record(Receipt::CounterOpened { keeper: id, counter: kind as i32 }, at);
+        self.menu_posted(id);
         Ok(())
     }
     /// Posts a new menu at the counter the actor keeps, where they stand.
@@ -121,7 +122,9 @@ impl World {
         let Some(counter) = self.players[id.index()].counter.as_ref() else { return Err(Failure::InvalidParams); };
         if counter.at != self.players[id.index()].body.location { return Err(Failure::NotAtLocation); }
         let menu = self.checked_menu(id, counter.kind, menu)?;
+        let changed = counter.menu != menu;
         self.players[id.index()].counter.as_mut().expect("checked above").menu = menu;
+        if changed { self.menu_posted(id); }
         Ok(())
     }
     /// The actor closes the counter they keep.

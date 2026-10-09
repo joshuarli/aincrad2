@@ -71,5 +71,50 @@ pub(super) fn meals_given(world: &World) -> Value {
     let poorest_fed = living.iter().take(tenth).filter(|(_, id)| fed.contains(id)).count();
     json!({"status":"measured","value":i64::try_from(at_counters + at_kitchens).expect("a count fits"),
         "definition":"meals given for nothing in the seven days to the day read: a counter's leftovers ordered free, and places laid at a guild's soup kitchen",
-        "given":{"at_counters":at_counters,"at_soup_kitchens":at_kitchens,"givers":givers.len(),"fed":fed.len(),"poorest_tenth":tenth,"poorest_tenth_fed":poorest_fed}})
+        "given":{"at_counters":at_counters,"at_soup_kitchens":at_kitchens,"givers":givers.len(),"fed":fed.len(),"poorest_tenth":tenth,"poorest_tenth_fed":poorest_fed},
+        "cold_snaps":cold_snaps(world)})
+}
+
+/// Soup-kitchen meals on cold days against other days, over the whole run to the day read: a
+/// day is cold when the weather it was drawn (told again from the seed) is one of the garden
+/// rules' frosts. Each day counts once, whatever kitchens there were; the per-day means are
+/// in milli-meals.
+fn cold_snaps(world: &World) -> Value {
+    let given = world.content.runtime.chronicle(ChronicleName::MealGiven);
+    let days = world.time.day() + 1;
+    let mut by_day = vec![0u64; usize::try_from(days).expect("days fit")];
+    for event in world.chronicle.iter().filter(|event| Some(event.kind) == given && event.second == Some(1) && event.time <= world.time) {
+        by_day[usize::try_from(event.time.day()).expect("a day fits")] += 1;
+    }
+    let (mut cold, mut mild) = ((0u64, 0u64), (0u64, 0u64));
+    for (day, meals) in by_day.iter().enumerate() {
+        let frosty = world.weather_of_day(u32::try_from(day).expect("a day fits")).is_some_and(|weather| world.content.garden.frost.contains(&weather));
+        let tally = if frosty { &mut cold } else { &mut mild };
+        tally.0 += 1; tally.1 += meals;
+    }
+    let mean = |(days, meals): (u64, u64)| (days > 0).then(|| meals * 1000 / days);
+    json!({"cold_days":cold.0,"meals_on_cold_days":cold.1,"milli_meals_a_cold_day":mean(cold),"other_days":mild.0,"meals_on_other_days":mild.1,"milli_meals_another_day":mean(mild)})
+}
+
+/// Houses whose menu changed with the season: keepers whose posted menus (`menu-posted`, by
+/// the first line's dish and price) differ between two seasons of the garden calendar, over
+/// the whole run to the day read. The value is those keepers; the details count the keepers
+/// who posted menus in two seasons or more, and the menus posted in each season. A run that
+/// has not yet turned a season reads none.
+pub(super) fn seasonal_menus(world: &World) -> Value {
+    let content = &world.content;
+    let posted = content.runtime.chronicle(ChronicleName::MenuPosted);
+    let mut menus = std::collections::BTreeMap::<a2_base::ids::PlayerId, std::collections::BTreeMap<&str, std::collections::BTreeSet<(i32, Option<i32>)>>>::new();
+    let mut per_season = std::collections::BTreeMap::<&str, usize>::new();
+    for event in world.chronicle.iter().filter(|event| Some(event.kind) == posted && event.time <= world.time) {
+        let Some(season) = content.season(event.time.day()) else { continue; };
+        let Some(&keeper) = event.actors.first() else { continue; };
+        menus.entry(keeper).or_default().entry(season.name()).or_default().insert((event.value, event.second));
+        *per_season.entry(season.name()).or_default() += 1;
+    }
+    let across = menus.values().filter(|seasons| seasons.len() >= 2).count();
+    let changed = menus.values().filter(|seasons| seasons.len() >= 2 && seasons.values().collect::<std::collections::BTreeSet<_>>().len() >= 2).count();
+    json!({"status":"measured","value":i64::try_from(changed).expect("a count fits"),
+        "definition":"keepers whose posted menus (first line's dish and price) differ between two seasons, over the run to the day read",
+        "menus":{"keepers_posting":menus.len(),"keepers_posting_in_two_seasons":across,"posted_by_season":per_season}})
 }

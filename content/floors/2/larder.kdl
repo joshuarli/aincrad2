@@ -51,6 +51,7 @@ world {
     ingredient "Highland Leek" {
         group "greens"
         from how="forage" id="South Pasture"
+        season "spring"
     }
 
     item "Rock Cress" {
@@ -63,6 +64,8 @@ world {
     ingredient "Rock Cress" {
         group "greens"
         from how="forage" id="Redstone Gully"
+        season "spring"
+        season "summer"
     }
 
     item "Mesa Juniper Berry" {
@@ -75,6 +78,8 @@ world {
     ingredient "Mesa Juniper Berry" {
         group "spice"
         from how="forage" id="Windcut Shelf"
+        season "autumn"
+        season "winter"
     }
 
     item "Puffball Buttons" {
@@ -88,6 +93,8 @@ world {
         group "mushroom"
         from how="forage" id="North Table"
         raw-risk "food-poisoned"
+        season "summer"
+        season "autumn"
     }
 
     item "Wild Rye Heads" {
@@ -100,6 +107,7 @@ world {
     ingredient "Wild Rye Heads" {
         group "grain"
         from how="forage" id="South Pasture"
+        season "summer"
     }
 
     item "White Clover Tips" {
@@ -112,6 +120,8 @@ world {
     ingredient "White Clover Tips" {
         group "greens"
         from how="forage" id="North Table"
+        season "spring"
+        season "summer"
     }
 
     item "Curd Bait" {

@@ -134,13 +134,15 @@ fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spar
     })
 }
 
-/// Whether the person is hard up and a soup kitchen where they stand lays its places within the
-/// pack's `alms-wait`, and they are not yet hungry: they hold off buying or cooking a meal and
-/// are fed there for nothing.
+/// Whether a soup kitchen where the person stands lays its places within the pack's
+/// `alms-wait`, they are not yet hungry, and they would be fed there: they are hard up, or the
+/// day is cold (its weather is one of the garden rules' frosts), when a kitchen feeds whoever
+/// comes in. They hold off buying or cooking a meal and are fed there for nothing.
 fn waits_for_alms(view: &AgentView<'_>, content: &Content, fare: &FareDef) -> bool {
     let meal = u32::from(content.guilds.mess_minute);
     !view.here.life.soup_kitchens.is_empty() && !holds(view, fare.floor) && view.time.minute_of_day < meal
-        && meal - view.time.minute_of_day <= u32::from(content.patronage.alms_wait) && super::means(view, content).hard_up()
+        && meal - view.time.minute_of_day <= u32::from(content.patronage.alms_wait)
+        && (content.garden.frost.contains(&view.here.life.weather) || super::means(view, content).hard_up())
 }
 
 /// Whether the last turn failed in a way that cooking, or buying what it needs, may have: a person

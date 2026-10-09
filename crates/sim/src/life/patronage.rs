@@ -13,6 +13,12 @@
 //! the guild meal for those outside the guild who are in want, from a member's pot at the
 //! hall and then the common store, served by a member who is there. Every meal given carries
 //! the giver's `fed-the-hungry` deed, which a member's guild shares.
+//!
+//! **Seasons.** An ingredient follows the garden calendar: out of its seasons a shop asks
+//! more for it (`World::shelf_price`) and the countryside does not yield it, so a keeper's
+//! cheapest dish, and with it the menu and its price, changes as the year turns; each menu
+//! posted is told `menu-posted`. On a cold day (frost weather) a soup kitchen feeds anyone who
+//! comes in wanting a meal.
 
 use a2_base::ids::{GroupId, ItemKindId, LocationId, PlayerId};
 use a2_protocol::GuildWork;
@@ -32,13 +38,31 @@ impl World {
     }
 
     /// Whether someone outside a guild is to be fed at its soup kitchen at `at`: alive and
-    /// there, not refusing food, with no meal in them today or their last worn off, and in want.
+    /// there, not refusing food, with no meal in them today or their last worn off, and in want,
+    /// or anyone at all on a cold day.
     fn fed_at_kitchen(&self, person: &Player, group: GroupId, at: LocationId) -> bool {
         let fed = self.content.fare.as_ref().map(|fare| fare.fed);
         person.is_alive() && person.body.location == at && !person.group.is_some_and(|member| member.group == group)
             && self.time.day() >= person.nerve.course.unfed_until
             && (!person.larder.ate_today || fed.is_some_and(|fed| !person.conditions.iter().any(|held| held.kind == fed)))
-            && person.wallet < u32::from(self.content.patronage.alms_below)
+            && (person.wallet < u32::from(self.content.patronage.alms_below) || self.cold_day())
+    }
+    /// Whether today is cold: its weather is one of the frosts of the garden rules.
+    pub fn cold_day(&self) -> bool { self.content.garden.frost.contains(&self.weather) }
+
+    /// What a shop asks for a thing it stocks at `listed` col today: an ingredient out of its
+    /// season is dear by the pack's out-of-season share.
+    pub(crate) fn shelf_price(&self, item: ItemKindId, listed: u32) -> u32 {
+        let dear = u32::from(self.content.patronage.out_of_season);
+        if dear == 0 || self.content.in_season(item, self.time.day()) { return listed; }
+        u32::try_from(a2_base::fixed::mul_div(i64::from(listed), i64::from(dear), 1000)).expect("a price fits")
+    }
+
+    /// The menu a keeper has posted at their counter, told by its first line.
+    pub(crate) fn menu_posted(&mut self, keeper: PlayerId) {
+        let Some(counter) = self.players[keeper.index()].counter.as_ref() else { return; };
+        let (Some(line), at) = (counter.menu.first().copied(), counter.at) else { return; };
+        self.record(Receipt::MenuPosted { keeper, dish_kind: line.kind, price: i32::try_from(line.price).unwrap_or(i32::MAX) }, at);
     }
 
     /// The guild meal at each lit soup kitchen: those outside the guild who are in want and

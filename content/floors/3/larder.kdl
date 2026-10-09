@@ -51,6 +51,7 @@ world {
     ingredient "Forest Chestnut" {
         group "grain"
         from how="forage" id="South Mistwood"
+        season "autumn"
     }
 
     item "Velvet Mushroom" {
@@ -64,6 +65,8 @@ world {
         group "mushroom"
         from how="forage" id="Rootway"
         raw-risk "food-poisoned"
+        season "autumn"
+        season "winter"
     }
 
     item "Rowan Fruit" {
@@ -78,6 +81,7 @@ world {
         from how="forage" id="Elf Frontier"
         raw-risk "food-poisoned"
         prepare "boil"
+        season "autumn"
     }
 
     item "Fern Crozier" {
@@ -92,6 +96,7 @@ world {
         from how="forage" id="Rootway"
         raw-risk "food-poisoned"
         prepare "boil"
+        season "spring"
     }
 
     item "Rain Nettle" {
@@ -105,6 +110,8 @@ world {
         group "greens"
         from how="forage" id="Spider Glade"
         raw-risk "food-poisoned"
+        season "spring"
+        season "summer"
     }
 
     item "Beech Nut" {
@@ -117,6 +124,7 @@ world {
     ingredient "Beech Nut" {
         group "grain"
         from how="forage" id="Moonroot Grove"
+        season "autumn"
     }
 
     item "Chestnut Paste Bait" {

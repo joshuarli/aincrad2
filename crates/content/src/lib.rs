@@ -47,7 +47,7 @@ pub mod telling;
 mod garden;
 pub use garden::{CropDef, CropLoss, GardenDef, PlotDef, PlotHolder, Season, SoilDef, StrayDef, MAX_PLOT_AREA};
 mod patronage;
-pub use patronage::PatronageDef;
+pub use patronage::{PatronageDef, SeasonalDef};
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {
@@ -206,6 +206,8 @@ pub struct Content {
     pub garden: GardenDef,
     /// What a house's dealings beyond its menu run by: the ingredients it asks gatherers for.
     pub patronage: PatronageDef,
+    /// The ingredients that are in season only some of the year, ascending by item.
+    pub in_season: Vec<SeasonalDef>,
 }
 
 /// Every pack starts with `MAGIC` followed by `PACK_FORMAT` as little-endian
@@ -361,6 +363,7 @@ impl Content {
             registry_refs: RegistryRefs::default(),
             garden: GardenDef::default(),
             patronage: PatronageDef::default(),
+            in_season: Vec::new(),
         }
     }
 

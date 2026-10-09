@@ -377,6 +377,7 @@ world_policy!(PatronagePolicy {
     want_markup: u16,
     alms_below: u16,
     alms_wait: u16,
+    out_of_season: u16,
 });
 
 world_policy!(MedicinePolicy {

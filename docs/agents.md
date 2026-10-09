@@ -359,7 +359,9 @@ cook there most cheaply a serving, priced at that serving's share of the makings
 `markup` for the work (a stall's capped). A keeper cooks for the counter while it holds less than an hour's diners,
 keeps it for an hour or two while there is something to serve, sets the price again when the stock is out, and closes it when
 the craft leaves their slot; a mixer holding drink opens the town's bar of an evening, pouring at the shops' price. A
-cook values a shopfront in a home as they value a kitchen.
+cook values a shopfront in a home as they value a kitchen. The shops quote an ingredient out of its season dearer
+(the garden calendar), so the cheapest meal, and with it a counter's menu and price, follows the seasons with no
+rule of its own.
 
 **Wants.** A keeper of a house or a stall, standing at it in a town, with no want out, looks among the cooked meals
 they can follow and have a fire for there for one whose every line they hold or a shop here sells but one, and that
@@ -380,7 +382,8 @@ with cooked servings of the menu still held, posts them at no price and keeps th
 outweighs their evening: what the day's cooking left is given away rather than lost. A free serving at a counter is
 one of the meals on offer only to someone hard up, so what is given goes to those in want; anyone else leaves it.
 Someone hard up and not yet hungry, where a guild keeps a lit soup kitchen (`here.life.soup_kitchens`), holds off
-buying or cooking a meal in the patronage rules' `alms-wait` minutes before the guild meal, and is fed there. A
+buying or cooking a meal in the patronage rules' `alms-wait` minutes before the guild meal, and is fed there; on a
+cold day (its weather one of the garden rules' frosts) anyone does, since a kitchen then feeds whoever comes in. A
 guild's steward builds a soup kitchen only once it keeps a mess, scored by how far below grasping they are; a member
 cooking for the hall's table counts those outside the guild present, as far as the kitchen's places, among those
 the pot is to feed.

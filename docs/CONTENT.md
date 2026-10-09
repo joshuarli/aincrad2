@@ -179,6 +179,13 @@ of a cooked meal names by name. The same block says who a guild's soup kitchen f
 `fed-the-hungry` deed and the `meal-given` chronicle kind that tells a meal given away. The soup kitchen itself is a guild
 work, `work "soup-kitchen"` in `guilds.kdl`, whose `effect` is the places it lays.
 
+An `ingredient` that is to be had only part of the year says so with a `season "spring"` line for each season it is in,
+by the garden calendar (`garden.kdl`); one that is in season all year names none. Out of its seasons a shop asks the
+patronage rules' `out-of-season` per mille of its price for it, and the countryside does not yield it to a forager. A
+keeper's menu, the cheapest meal they can cook at the prices the shops ask, follows; every menu posted is told
+`menu-posted`. The staples, the first three floors' forage and the dairy and eggs have seasons; hill thyme, the other
+staples and the countryside's named finds have none.
+
 #### What harms raw
 
 An ingredient or a fish that harms eaten raw says so beside its other fields:

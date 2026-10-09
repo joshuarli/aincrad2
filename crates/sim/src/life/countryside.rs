@@ -30,6 +30,8 @@ impl World {
         let hour=u8::try_from(mul_div(i64::from(self.time.minute_of_day()),1,60)).expect("hour fits");
         Self::forageable(&self.content,location).into_iter().filter(|kind| {
             if self.content.countryside.finds.iter().any(|find|find.lookalike.as_ref().is_some_and(|double|double.item==*kind)) {return false;}
+            // What is out of its season is not there to be found.
+            if !self.content.in_season(*kind,self.time.day()) {return false;}
             self.content.countryside.finds.iter().find(|find|find.item==*kind).is_none_or(|find|at_hour(hour,find.hours)&&find.weather.is_none_or(|weather|weather==self.weather)&&find.after.is_none_or(|after|self.after_weather(after)))
         }).collect()
     }

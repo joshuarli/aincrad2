@@ -196,7 +196,7 @@ impl World {
         }
         // A shop's books are for sale beside what it stocks.
         let shelves=vendor.stock.iter().map(|stock|(stock.item,stock.price)).chain(self.content.books_sold(vendor.id).filter(|(book,_)|!vendor.stock.iter().any(|stock|stock.item==book.item)).map(|(book,price)|(book.item,price)));
-        VendorStatus {vendor:vendor.id,stock:shelves.map(|(item,price)|VendorStock {kind:item,buy_price:quote(u32::from(price),-1),sell_price:self.npc_sale_unit_price(player.id,item)}).collect(),buyback,services}
+        VendorStatus {vendor:vendor.id,stock:shelves.map(|(item,price)|VendorStock {kind:item,buy_price:quote(self.shelf_price(item,u32::from(price)),-1),sell_price:self.npc_sale_unit_price(player.id,item)}).collect(),buyback,services}
     }
     /// Whether a person has any notion of a way between two places: it is on their map, or they believe in one.
     pub(crate) fn knows_route(&self,player:PlayerId,from:LocationId,to:LocationId)->bool {if self.edge_between(from,to).is_some_and(|edge|self.players[player.index()].map.has_way(edge.id)){return true;}let Some(kind)=self.content.runtime.fact(FactName::Route) else{return false;};self.players[player.index()].beliefs.iter().any(|b|b.key.kind==kind&&((b.key.a==u32::from(from.0)&&b.key.b==u32::from(to.0))||(b.key.b==u32::from(from.0)&&b.key.a==u32::from(to.0)))&&b.confidence>a2_base::Permille::ZERO)}
@@ -434,7 +434,7 @@ mod tests {
                     for quote in quotes.stock {
                         let price=vendor.stock.iter().find(|stock|stock.item==quote.kind).map(|stock|stock.price)
                             .or_else(||world.content.books_sold(vendor.id).find(|(book,_)|book.item==quote.kind).map(|(_,price)|price)).unwrap();
-                        assert_eq!(quote.buy_price,world.vendor_charge(player.id,u32::from(price)));
+                        assert_eq!(quote.buy_price,world.vendor_charge(player.id,world.shelf_price(quote.kind,u32::from(price))));
                         assert_eq!(quote.sell_price,world.vendor_payment(player.id,u32::from(world.content.items[quote.kind.index()].sell_price)));
                     }
                 }

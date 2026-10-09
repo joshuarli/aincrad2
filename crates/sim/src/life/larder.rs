@@ -310,7 +310,7 @@ impl World {
         let location=self.players[id.index()].body.location;
         if shop.location!=location {return Err(Failure::NotAtLocation);}
         let price=shop.stock.iter().find(|stock|stock.item==item).ok_or(Failure::MissingItems)?.price;
-        let cost=self.vendor_charge(id,u32::from(price)).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
+        let cost=self.vendor_charge(id,self.shelf_price(item,u32::from(price))).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         if self.players[id.index()].wallet<cost {return Err(Failure::InsufficientCol);}
         self.add_graded(id,item,sold_grade(&content,fare,location,item),qty, Some(crate::ledger::Source::Bought))?;
         let player=&mut self.players[id.index()];

@@ -26,7 +26,7 @@ fn laid() -> (Content, Table) {
     content.locations[0].inn_price = 10;
     content.materials_rules.leaning = 600;
     content.guilds.mess_minute = 1080;
-    content.patronage = PatronageDef { want_days: 2, want_markup: 1500, alms_below: 10, alms_wait: 180 };
+    content.patronage = PatronageDef { want_days: 2, want_markup: 1500, alms_below: 10, alms_wait: 180, out_of_season: 1500 };
     (content, table)
 }
 fn decided<F: Fn(&Deliberation, &Content) -> Vec<Candidate>>(actor: &Observation, content: &Content, by: F) -> Vec<Candidate> {
@@ -113,4 +113,64 @@ fn someone_hard_up_holds_off_buying_supper_when_a_soup_kitchen_lays_its_places_s
     at(&mut actor, 1000);
     actor.me.conditions = vec![ConditionStatus { kind: table.hungry, grade: 1, until: a2_base::SimTime(100_000) }];
     assert!(bought(&decided(&actor, &content, super::larder::candidates)));
+}
+
+#[test]
+fn on_a_cold_day_anyone_waits_for_the_soup_kitchen_and_on_a_mild_one_only_the_hard_up() {
+    let (mut content, table) = laid();
+    content.garden.frost = vec![a2_base::Weather::Snow];
+    let bought = |offers: &[Candidate]| offers.iter().flat_map(|offer| &offer.acts).any(|act| matches!(act, Act::Buy { item, .. } if *item == table.bread));
+    let mut actor = hard_up_at_the_tavern(&content, &table);
+    actor.me.col = 1000;
+    actor.here.life.soup_kitchens = vec![GroupId(0)];
+    at(&mut actor, 1000);
+    assert!(bought(&decided(&actor, &content, super::larder::candidates)), "someone with their keep buys their supper on a mild day");
+    actor.here.life.weather = a2_base::Weather::Snow;
+    assert!(!bought(&decided(&actor, &content, super::larder::candidates)), "and on a day of snow comes in to the kitchen");
+}
+
+/// Two plain suppers a cook can make at the town's kitchen: barley gruel, of barley, and a
+/// milk sop, of milk. Says the gruel, the sop and the barley and milk they are made of.
+fn two_suppers(content: &mut Content) -> [ItemKindId; 4] {
+    let add = |content: &mut Content, name: &str, kind: ItemKind| {
+        let id = ItemKindId(u16::try_from(content.items.len()).unwrap());
+        content.items.push(ItemKindDef { id, name: name.into(), kind, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 4, sell_price: 1, weapon_type: None, armor_slot: None });
+        id
+    };
+    let (gruel, sop, barley, milk) = (add(content, "Barley Gruel", ItemKind::Food), add(content, "Milk Sop", ItemKind::Food), add(content, "Barley", ItemKind::Ingredient), add(content, "Milk", ItemKind::Ingredient));
+    for dish in [gruel, sop] { content.dishes.push(DishDef { item: dish, savour: FoodGroup::Grain, price: None, home_food: None, genuine: false, keeps: false }); }
+    content.ingredients.push(IngredientDef { item: barley, group: FoodGroup::Grain, from: Origin::Shop(None) });
+    content.ingredients.push(IngredientDef { item: milk, group: FoodGroup::Dairy, from: Origin::Shop(None) });
+    for (name, makes, makings) in [("gruel", gruel, barley), ("sop", sop, milk)] {
+        let id = RecipeId(u16::try_from(content.recipes.len()).unwrap());
+        content.recipes.push(RecipeDef { id, name: name.into(), craft: COOKING, station: Station::Kitchen, tier: ItemRarity::Common, makes: Made::Item(makes), quantity: 1, difficulty: 0, minutes: 60,
+            fuel: Vec::new(), parts: Vec::new(), keys: Vec::new(), ingredients: vec![(IngredientNeed::Item(makings), 2)], servings: Some(4), batch_days: 0, ages: false, needs_cask: false });
+    }
+    [gruel, sop, barley, milk]
+}
+
+/// The paired case of seasonal menus: one keeper, the same kitchen and the same grocer, whose
+/// milk is dear in winter and plain-priced in spring, as the shops quote it. With nothing left
+/// to serve, the keeper posts the supper they can cook most cheaply a serving: the gruel in
+/// winter, the sop in spring, each at its cost and markup.
+#[test]
+fn the_same_keeper_at_the_same_shelves_posts_another_menu_as_the_seasons_turn() {
+    let (mut content, _) = laid();
+    let [gruel, sop, barley, milk] = two_suppers(&mut content);
+    let mut keeper = view();
+    keeper.me.skills.push(SkillStatus { slot: 1, skill: COOKING, proficiency: Permille::new(200) });
+    keeper.me.counter = Some(CounterStatus { at: LocationId(0), kind: CounterKind::Stall, menu: vec![MenuLine { kind: gruel, price: 9 }], shift: 0, served: 0, takings: 0 });
+    keeper.here.life.stations = vec![StationQuote { station: a2_base::Station::Kitchen, fee: 0, shift: 0 }];
+    at(&mut keeper, 600);
+    let shelves = |milk_price: u32| VendorStatus { vendor: VendorId(9), stock: vec![VendorStock { kind: barley, buy_price: 4, sell_price: 0 }, VendorStock { kind: milk, buy_price: milk_price, sell_price: 0 }], buyback: Vec::new(), services: Vec::new() };
+    let posted = |keeper: &Observation| decided(keeper, &content, super::counter::candidates).into_iter().find_map(|offer| offer.acts.into_iter().find_map(|act| match act { Act::PostMenu { menu } => Some(menu), _ => None }));
+    // Winter: the grocer's milk is dear, so the gruel is the cheaper supper.
+    let mut winter = keeper.clone();
+    winter.here.vendors = vec![shelves(9)];
+    winter.me.counter.as_mut().unwrap().menu = vec![MenuLine { kind: sop, price: 1 }];
+    assert_eq!(posted(&winter), Some(vec![MenuLine { kind: gruel, price: 3 }]), "two barley at four for four servings, and half again for the work");
+    // Spring: milk is plentiful and cheap, so the sop is.
+    let mut spring = keeper;
+    spring.here.vendors = vec![shelves(2)];
+    assert_eq!(posted(&spring), Some(vec![MenuLine { kind: sop, price: 2 }]));
 }

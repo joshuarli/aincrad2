@@ -1556,6 +1556,11 @@ macro_rules! native_chronicles {
                 dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
                 kitchen: i32 => second("kitchen", Number, false, 0),
             }
+            MenuPosted("menu-posted", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+                price: i32 => second("price", Number, false, 0),
+            }
         }
     };
 }

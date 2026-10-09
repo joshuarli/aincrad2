@@ -54,7 +54,7 @@ const QTY:&[(&str,Is,bool)]=&[("qty",Is::Whole,true)];
 const MATERIAL:&[Field]=&[req("stock",T),req("worth",W)];
 const KEY:&[Field]=&[FROM,opt("harvest",&[]).with(&[("part",Is::Text,true),("state",Is::Text,true)]),req("chance",W)];
 const RAW_RISK:Field=opt("raw-risk",T).with(&[("chance",Is::Whole,false)]);
-const INGREDIENT:&[Field]=&[req("group",T),FROM,RAW_RISK,opt("prepare",T)];
+const INGREDIENT:&[Field]=&[req("group",T),FROM,RAW_RISK,opt("prepare",T),many("season",T)];
 const FISH:&[Field]=&[opt("named",F),opt("strength",W),opt("lore",T),RAW_RISK,opt("prepare",T)];
 const WATER:&[Field]=&[req("location",T),opt("hidden",F),req("describe",T),req("stock-per-day",W),opt("named-fish",T),
     many("catch",T).with(&[("weight",Is::Whole,true),("min-proficiency",Is::Whole,true),("from-hour",Is::Whole,false),("to-hour",Is::Whole,false),("weather",Is::Text,false),("bait",Is::Text,false)])];
@@ -218,6 +218,11 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         "ingredient"=>{
             pack.ingredients.push(IngredientDef {item:d.item(&name)?,group:d.listed("food group",&d.text("group"),FoodGroup::parse)?,from:d.from()?});
             pack.hazards.extend(d.hazard()?);
+            // The seasons it is in, by the garden calendar; written once each, and never all four.
+            let mut seasons=d.all("season").map(|node|d.listed("season",value(node,0),Season::parse)).collect::<Result<Vec<_>>>()?;
+            seasons.sort_unstable();
+            if seasons.windows(2).any(|pair|pair[0]==pair[1])||seasons.len()==Season::ALL.len() {return Err(source.error("an ingredient names each of its seasons once, and not every season: one in season all year names none"));}
+            if !seasons.is_empty() {let item=d.item(&name)?;let at=pack.in_season.partition_point(|row|row.item<item);pack.in_season.insert(at,SeasonalDef {item,seasons});}
         }
         "fish"=>{
             pack.fish.push(FishDef {item:d.item(&name)?,named:d.flag("named"),strength:d.opt_whole("strength")?,lore:d.opt_text("lore")});

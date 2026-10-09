@@ -485,6 +485,7 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
         add("Trades","Vintages laid down that were later sold or came to an heir",vintages);
         add("Trades","Ingredients houses asked gatherers for that were brought",world.map(super::marker_patronage::ingredient_orders).unwrap_or_else(||absent.clone()));
         add("The economy","Meals given for nothing at counters and soup kitchens in the week",world.map(super::marker_patronage::meals_given).unwrap_or_else(||absent.clone()));
+        add("The economy","Houses whose menu changed with the season",world.map(super::marker_patronage::seasonal_menus).unwrap_or_else(||absent.clone()));
         let recent=world.map(|world|{
             let first=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0<=7*DAY)).count();
             let recent=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0>world.time.0.saturating_sub(7*DAY)&&at<=world.time)).count();share(recent,first)

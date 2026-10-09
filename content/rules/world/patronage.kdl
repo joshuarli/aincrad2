@@ -13,6 +13,8 @@ patronage "rules" {
     // Someone hard up holds off buying or cooking a meal in the three hours before a soup
     // kitchen's meal where one is kept.
     alms-wait 180
+    // Out of its season an ingredient is dear at a shop: half as much again.
+    out-of-season 1500
 }
 
 // Feeding someone for nothing is remembered of whoever did it: three meals given to a deed.
@@ -27,6 +29,15 @@ chronicle "meal-given" {
     value "dish-kind" type="item-kind"
     second "kitchen" type="number"
     deed "giver" "fed-the-hungry"
+}
+
+// A menu a keeper posted at their counter, told by its first line's dish and price: how a
+// house's menu follows the seasons is read from these. Routine, so of no significance.
+chronicle "menu-posted" {
+    significance 0
+    actor "keeper"
+    value "dish-kind" type="item-kind"
+    second "price" type="number"
 }
 
 // An ingredient a house asked a gatherer for, brought to its counter and paid for.

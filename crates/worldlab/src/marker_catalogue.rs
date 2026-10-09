@@ -61,6 +61,7 @@ pub(super) const SPECS:&[Spec]=&[
     Spec {section:"The economy",marker:"Counters standing: houses, stalls and bars",gate:false,kind:CheckpointKind::Day,bands:["at least 1","at least 3","at least 5"]},
     Spec {section:"The economy",marker:"Drinks poured over a counter, of drinks drunk",gate:false,kind:CheckpointKind::Day,bands:["at least 1%","at least 3%","at least 5%"]},
     Spec {section:"The economy",marker:"Meals given for nothing at counters and soup kitchens in the week",gate:false,kind:CheckpointKind::Day,bands:["n/a","at least 1","at least 1"]},
+    Spec {section:"The economy",marker:"Houses whose menu changed with the season",gate:false,kind:CheckpointKind::Day,bands:["listed","listed","listed"]},
     Spec {section:"Cohesion",marker:"Field hours spent in a group of two or more",gate:false,kind:CheckpointKind::Day,bands:["at least 50%","at least 60%","at least 65%"]},
     Spec {section:"Cohesion",marker:"Death rate per fight alone, against in a group, at the same level difference",gate:true,kind:CheckpointKind::Day,bands:["at least twice","at least twice","at least twice"]},
     Spec {section:"Cohesion",marker:"Have at least one friend",gate:false,kind:CheckpointKind::Day,bands:["at least 50%","at least 65%","at least 75%"]},

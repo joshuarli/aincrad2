@@ -1,4 +1,5 @@
 pack "telling"
 
+sentence "menu-posted" "{keeper} put {dish-kind} on the menu in {loc} at {price} col."
 sentence "meal-given" "{giver} gave {diner} a meal of {dish-kind} at {loc}, and asked nothing for it."
 sentence "ingredient-brought" "{gatherer} brought {orderer} the {ingredient-kind} they had asked for at {loc}, and was paid {price} col for it."
