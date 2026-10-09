@@ -163,10 +163,16 @@ fn labyrinth<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u
                 None => { let _ = writeln!(out, "edge {:?} {{\n    from {here:?}\n    to {next:?}\n    minutes {STAIR_MINUTES}\n    hidden #true\n    encounter-rate 0\n}}\n", stairs[order]); }
             }
         }
-        // The last level the tree has was joined to the boss room, and no longer is.
-        if let (Some(room), Some(last)) = (&room, levels.iter().rev().find(|level| known(&level.id))) && levels.last().is_some_and(|deepest| deepest.id != last.id) && let Some(stale) = joining(&called(writer, &last.id), room) {
-            writer.importer.notes.push(format!("floor {number}: the way {stale:?} from {} to {room} is kept by hand and is taken out of the file that declares it: the boss room is reached from {} now", called(writer, &last.id), levels.last().map_or_else(String::new, |deepest| deepest.name.clone())));
-            writer.importer.removes.push(stale);
+        // A way the tree keeps by hand between two places of the climb that no longer follow
+        // one another (two levels it has, or its last level and the boss room) would let the
+        // levels written between them be walked past: each is taken out of the file that declares it.
+        let chain: Vec<String> = levels.iter().map(|level| called(writer, &level.id)).chain(room.clone()).collect();
+        for (at, from) in chain.iter().enumerate() {
+            for (later, to) in chain.iter().enumerate().skip(at + 2) {
+                let Some(stale) = joining(from, to) else { continue; };
+                writer.importer.notes.push(format!("floor {number}: the way {stale:?} from {from} to {to} is kept by hand and is taken out of the file that declares it: {} lie between them now", chain[at + 1..later].join(", ")));
+                writer.importer.removes.push(stale);
+            }
         }
         for level in levels.iter().filter(|level| !known(&level.id)) {
             let names = &writer.names;
@@ -317,17 +323,19 @@ mod tests {
             (2, "Lapis Labyrinth", "Lapis Labyrinth", "Throne Approach", "Taurus Throne", "Bullbous Bow", "Asterius The Taurus King", "Bullbous Den"),
             (3, "Mist Labyrinth", "Mist Labyrinth", "Sanctum Stair", "Treant Sanctum", "Nephila Regina", "Nerius The Evil Treant", "Queen Spider Cave"),
         ] {
+            // The shipped climb is kept by hand at half the depth the cards asked: the entrance,
+            // a middle level and the final approach.
             let tower = world.labyrinth(floor).unwrap_or_else(|| panic!("floor {floor} has a labyrinth"));
-            assert_eq!((tower.name.as_str(), tower.levels.len(), tower.levels[0].location, tower.levels[5].location), (name, 6, place(first), place(last)));
+            assert_eq!((tower.name.as_str(), tower.levels.len(), tower.levels[0].location, tower.levels[2].location), (name, 3, place(first), place(last)));
             // The field boss bars the door, is met in the country, and leaves the floor its own boss.
-            assert_eq!(tower.levels.iter().map(|level| level.barred_by).collect::<Vec<_>>(), [Some(boss(field_boss)), None, None, None, None, None]);
+            assert_eq!(tower.levels.iter().map(|level| level.barred_by).collect::<Vec<_>>(), [Some(boss(field_boss)), None, None]);
             assert_eq!((world.bars(boss(field_boss)), world.bars(boss(lord))), (Some(tower.entrance), None));
             assert_eq!((world.bosses[boss(field_boss).index()].location, world.bosses[boss(lord).index()].location), (place(den), place(room)));
             assert_eq!(world.floors[usize::from(floor) - 1].boss, Some(boss(lord)));
-            // Every stair is hidden and found harder than the one before; the last ends in the boss room.
-            assert!(tower.levels.iter().all(|level| world.edges[level.stair.index()].hidden) && !world.edges[tower.entrance.index()].hidden);
+            // The way up is visible all the way, each stair found harder than the one before; the last ends in the boss room.
+            assert!(tower.levels.iter().all(|level| !world.edges[level.stair.index()].hidden) && !world.edges[tower.entrance.index()].hidden);
             assert!(tower.levels.windows(2).all(|pair| pair[1].stair_difficulty > pair[0].stair_difficulty));
-            let top = &world.edges[tower.levels[5].stair.index()];
+            let top = &world.edges[tower.levels[2].stair.index()];
             assert!([top.from, top.to].contains(&place(room)));
             assert!(tower.levels.iter().all(|level| !world.ground(level.location).is_empty() && world.locations[level.location.index()].encounter_table.is_some()));
         }
@@ -360,13 +368,23 @@ mod tests {
         let (parts, frontier) = packs();
         let (imported, _) = crate::import::into(&dir, &parts, &frontier, &[1], false).unwrap_or_else(|error| panic!("the import lands: {error}"));
         for path in ["floors/1/field-boss.kdl", "floors/1/trophy.kdl", "floors/1/labyrinth.kdl", "floors/1/bestiary/gutter-mastiff.kdl", "floors/1/bestiary/drowned-weaver.kdl", "floors/1/lodgings.kdl"] { assert!(imported.files.iter().any(|file| file.path == path), "{path} is written"); }
-        // The way from the fourth tier to the boss room is kept by hand, and is the one thing of a file kept by hand the import takes out.
-        assert!(imported.notes.iter().any(|note| note.contains("the way \"route-11\" from Burrow Depths to Illfang's Chamber is kept by hand and is taken out")), "{:#?}", imported.notes.iter().filter(|note| note.starts_with("floor 1")).collect::<Vec<_>>());
-        assert_eq!(imported.removes, ["route-11"]);
+        // The shipped floor keeps two of the cards' tiers by hand, joined to each other and the
+        // second to the boss room. Both ways would walk past the levels now written between
+        // them, and are the one thing of a file kept by hand the import takes out.
+        let floor_one: Vec<&String> = imported.notes.iter().filter(|note| note.starts_with("floor 1")).collect();
+        for way in ["the way \"route-8\" from Town Watch Beat to Burrow Depths is kept by hand and is taken out", "the way \"route-11\" from Burrow Depths to Illfang's Chamber is kept by hand and is taken out"] {
+            assert!(floor_one.iter().any(|note| note.contains(way)), "`{way}` among {floor_one:#?}");
+        }
+        assert_eq!(imported.removes, ["route-8", "route-11"]);
         let shipped = std::fs::read_to_string(root().join("content/floors/1/world.kdl")).unwrap();
-        let stale = "edge \"route-11\" {\n    from \"Burrow Depths\"\n    to \"Illfang's Chamber\"\n    minutes 30\n    hidden #true\n    encounter-rate 1\n}\n\n";
-        assert!(shipped.contains(stale));
-        assert_eq!(std::fs::read_to_string(dir.join("floors/1/world.kdl")).unwrap(), shipped.replace(stale, ""));
+        let block = |name: &str, from: &str, to: &str| {
+            let start = shipped.find(&format!("edge {name:?} {{\n")).unwrap_or_else(|| panic!("the shipped floor declares {name}"));
+            let end = start + shipped[start..].find("\n}\n\n").unwrap() + 4;
+            assert!(shipped[start..end].contains(&format!("from {from:?}\n    to {to:?}\n")), "{name} joins {from} to {to}");
+            shipped[start..end].to_owned()
+        };
+        let stale = [block("route-8", "Town Watch Beat", "Burrow Depths"), block("route-11", "Burrow Depths", "Illfang's Chamber")];
+        assert_eq!(std::fs::read_to_string(dir.join("floors/1/world.kdl")).unwrap(), shipped.replace(&stale[0], "").replace(&stale[1], ""));
         builds(&dir, "1");
         let world = a2_cardinal::compile(&dir).unwrap();
         let place = |name: &str| world.locations.iter().find(|def| def.name == name).unwrap_or_else(|| panic!("the place {name}")).id;
@@ -396,8 +414,9 @@ mod tests {
         for number in 4..=10 {
             let authored = &cards[&number];
             let floor = world.floors.iter().find(|floor| floor.number == number).unwrap();
+            // The climb is kept by hand at three of the six levels the cards describe.
             let labyrinth = world.labyrinth(number).unwrap();
-            assert_eq!(labyrinth.levels.len(), 6);
+            assert_eq!(labyrinth.levels.len(), 3);
             let field = labyrinth.levels[0].barred_by.expect("the field boss bars the entrance");
             assert_ne!(floor.boss, Some(field));
             assert_eq!(world.bars(field), Some(labyrinth.entrance));
@@ -405,11 +424,11 @@ mod tests {
             let key = world.keys.iter().find(|key| key.from == a2_content::Origin::BossPart(field)).expect("the field boss yields its key");
             assert_eq!(key.chance.get(), 1000);
             assert_eq!(key.harvest.as_ref().unwrap().state, a2_content::HarvestState::Broken);
-            for level in &authored.levels {
-                let location = world.locations.iter().find(|place| place.name == level.name).unwrap();
-                for chest in &level.chests {
-                    assert_eq!(world.chests.iter().find(|found| found.name == *chest).unwrap().location, location.id);
-                }
+            // A chest of a level taken out stands on a level that was kept: every chest the
+            // cards put in the climb is still in it.
+            for chest in authored.levels.iter().flat_map(|level| &level.chests) {
+                let stands = world.chests.iter().find(|found| found.name == *chest).unwrap_or_else(|| panic!("floor {number} has the chest {chest}")).location;
+                assert!(labyrinth.levels.iter().any(|level| level.location == stands), "floor {number}: the chest {chest} stands on a level of the climb");
             }
             let dwellings: Vec<_> = world.dwellings.iter().filter(|dwelling| authored.dwellings.iter().any(|card| card.name == dwelling.name)).collect();
             assert_eq!(dwellings.len(), 12);

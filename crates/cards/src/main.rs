@@ -42,8 +42,8 @@ Commands:
       A frontier pack (parts named floor-NN-bestiary, -country, -places) is given beside the arsenal
       pack whose floors it rewrites, and the two are written as one. A floor the tree keeps by hand
       gets only its new places to live, unless --deepen names it: then its field boss, new creatures
-      and labyrinth levels are written too, in files of their own, and the way from the last level
-      the floor had to its boss room is taken out of the file kept by hand that declares it.
+      and labyrinth levels are written too, in files of their own, and every way kept by hand that
+      would skip the levels now written between two places of its climb is taken out of its file.
   check-cards <DIR>... --world <WORLD> --battle <BATTLE>
       Check a pack of content-card parts (`*.json`) against themselves and against what the packs already define.
       A frontier pack is given beside the arsenal pack whose floors it rewrites: the arsenal parts

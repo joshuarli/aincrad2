@@ -505,8 +505,8 @@ pub fn apply(tree: &std::path::Path, imported: &Imported, owns: fn(&str) -> bool
 
 /// Takes ways between places out of the files that declare them. This is the one thing
 /// an import does to a file kept by hand, and only where it was asked to deepen a floor
-/// kept by hand: the way from the last level the floor had to its boss room cannot stand
-/// beside the levels that now lie between them.
+/// kept by hand: a way between two places of its climb (two levels the floor had, or its
+/// last level and the boss room) cannot stand beside the levels that now lie between them.
 fn take_out(tree: &std::path::Path, ways: &[String]) -> crate::Result<()> {
     if ways.is_empty() { return Ok(()); }
     let declared = a2_cardinal::declarations(tree)?;
