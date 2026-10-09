@@ -96,14 +96,16 @@ fn sleep(world:&mut World,id:PlayerId) {
     world.players[id.index()].conditions.clear();
     let report=world.apply(id,Turn {acts:Vec::new(),action:Action::Rest {hours:6}});
     assert_eq!(report.action_failure,None);
-    world.time=world.time.plus_minutes(360);world.complete_episode(id);
+    let woken=world.time.plus_minutes(360);world.move_clock(woken);world.complete_episode(id);
 }
 /// Moves the world on a day, to the same hour of the next night.
-fn next_night(world:&mut World) {world.time=world.time.plus_minutes(1440);}
+fn next_night(world:&mut World) {let next=world.time.plus_minutes(1440);world.move_clock(next);}
 
 #[test]
 fn a_rest_is_slept_in_the_bed_the_sleeper_can_pay_for() {
-    let fixture=fixture();let mut world=world(&fixture);
+    // Rest slow enough that six hours on the ground or in a bunk leaves some tiredness either
+    // way, so how much each bed restores can be compared.
+    let mut fixture=fixture();fixture.content.tuning.rest_fatigue_per_hour=100;let mut world=world(&fixture);
     let price=u32::from(world.content.locations[world.players[0].body.location.index()].inn_price);
     assert!(price>0,"the first town's inn is not free");
     fund(&mut world,A,10_000);
@@ -152,24 +154,24 @@ fn a_night_is_one_a_day_and_a_bed_is_paid_for_once_for_it_and_a_rest_by_day_is_n
     let at=|day:u32,minute:u32|SimTime(day*1440+minute-a2_base::time::T0_MINUTE_OF_DAY);
     let kept=|world:&World|(world.players[0].home.nights,10_000-world.players[0].wallet);
     // Eleven at night till five: a night in a bunk, paid for.
-    world.time=at(0,1380);sleep(&mut world,A);
+    world.move_clock(at(0,1380));sleep(&mut world,A);
     assert_eq!((world.time,kept(&world)),(at(1,300),([0,1,0,0],price)));
     // Lying on till eleven is the same night and the same bed.
     sleep(&mut world,A);
     assert_eq!(kept(&world),([0,1,0,0],price));
     // An afternoon's rest is no night. Last night's bed was theirs till noon: this is the bed for the night to come, taken early.
-    world.time=at(1,780);sleep(&mut world,A);
+    world.move_clock(at(1,780));sleep(&mut world,A);
     assert_eq!(kept(&world),([0,1,0,0],2*price),"one in the afternoon till seven");
     // That night is another night, in the bed already paid for.
-    world.time=at(1,1380);sleep(&mut world,A);
+    world.move_clock(at(1,1380));sleep(&mut world,A);
     assert_eq!(kept(&world),([0,2,0,0],2*price));
     // Two long rests in one dark are one night and one night's bed.
-    world.time=at(2,1140);sleep(&mut world,A);sleep(&mut world,A);
+    world.move_clock(at(2,1140));sleep(&mut world,A);sleep(&mut world,A);
     assert_eq!((world.time,kept(&world)),(at(3,420),([0,3,0,0],3*price)),"seven till one and one till seven");
     // Out of doors it is the same: one night a day, and one night's hardship.
     let mut rough=self::world(&fixture);
     rough.players[0].policy.lodging=Lodging::Rough;
-    rough.time=at(0,1140);sleep(&mut rough,A);
+    rough.move_clock(at(0,1140));sleep(&mut rough,A);
     let after=rough.players[0].nerve.stress;
     rough.players[0].conditions.clear();sleep(&mut rough,A);
     assert_eq!((rough.players[0].home.nights,rough.players[0].nerve.stress),([1,0,0,0],after));
@@ -227,7 +229,7 @@ fn renting_takes_a_vacant_bed_for_a_week_paid_now() {
     assert_eq!(world.rent(A,DORMITORY),Err(Failure::InvalidParams));
     // A let room is let by the bed: the second tenant owes a bed's rent for the days left of the week.
     fund(&mut world,B,1_000);fund(&mut world,C,1_000);
-    world.time=SimTime(3*1440);
+    world.move_clock(SimTime(3*1440));
     assert_eq!(world.observe(B).here.life.housing.dwellings.iter().find(|quote|quote.dwelling==LOFT).map(|quote|(quote.vacant,quote.open,quote.due,quote.weekly)),Some((1,true,240,420)));
     world.rent(B,LOFT).unwrap();
     assert_eq!((world.players[1].wallet,world.dwellings[LOFT.index()].tenants.clone()),(760,vec![A,B]));

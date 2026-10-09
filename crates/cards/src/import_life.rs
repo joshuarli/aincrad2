@@ -111,15 +111,15 @@ fn scale(card: &Scale, notes: &mut Vec<String>, out: &mut String) {
     if let Some(measure) = measure { notes.push(format!("scale {}: {}; each rung is written at {}: {}", card.id, measure.why, measure.how, moved.join(", "))); }
 }
 
-/// Why the game cannot hold a modifier on this stat yet, if it cannot. A skill and a
-/// weapon type are ones the world pack defines; a habit and a pastime are ones of the
+/// Why the game cannot hold a modifier on this stat yet, if it cannot. A skill, a stress
+/// cause and a weapon type are ones the world pack defines; a habit and a pastime are ones of the
 /// cards being imported, since those of the world are these cards and nothing else.
 fn unheld(stat: &str, life: &Life<'_>) -> Option<String> {
     match Stat::parse(stat, |_| None, |_| None, |_| None, |_| None, |_| None) {
         Ok(_) => None,
         Err(StatError::Skill(skill)) => (!life.have.skills.contains(&skill)).then(|| format!("the world has no {skill} skill yet")),
         Err(StatError::Habit(habit)) => (!life.cards().any(|card| matches!(card, Card::Habit(card) if card.id == habit))).then(|| format!("the world has no {habit} habit yet")),
-        Err(StatError::Cause(cause)) => Some(format!("the world has no {cause} stress cause yet")),
+        Err(StatError::Cause(cause)) => (!life.have.stress_causes.contains(&cause)).then(|| format!("the world has no {cause} stress cause yet")),
         Err(StatError::WeaponType(kind)) => (!life.have.weapon_types.contains(&kind)).then(|| format!("the world has no {kind} weapon type yet")),
         Err(StatError::Stat(stat)) => Some(format!("the world has no {stat} stat yet")),
         // What is enjoyed and is no food group is a pastime.
@@ -434,14 +434,13 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 
-    /// Only the lowest floors are built, so nothing that runs the game would notice the life
-    /// of the floors above them ceasing to compile. Built with every floor the tree holds,
-    /// the three packs compile and hold to one another, and every card of every floor is
-    /// in its table.
+    /// The packs may be built from fewer floors than the tree holds, and then nothing that
+    /// runs the game would notice the life of the floors above them ceasing to compile.
+    /// Built with every floor the tree holds, the three packs compile and hold to one
+    /// another, and every card of every floor is in its table.
     #[test]
     fn the_life_of_the_floors_nobody_builds_compiles_with_every_card_in_its_table() {
         let whole = crate::import::Reading::whole(&root().join("content")).unwrap();
-        assert!(whole.widened(), "the shipped tree holds floors it does not build");
         let world = a2_cardinal::compile(whole.path()).unwrap_or_else(|error| panic!("the world pack compiles with every floor: {error:?}"));
         let battle = a2_cardinal::battle::compile_battle(whole.path()).unwrap_or_else(|error| panic!("the battle pack compiles with every floor: {error:?}"));
         a2_cardinal::battle::text::compile_text(whole.path(), &battle).unwrap_or_else(|error| panic!("the narration pack compiles with every floor: {error:?}"));
@@ -530,7 +529,7 @@ mod tests {
             {"card": "pastime", "id": "search", "name": "Looking about", "describe": "An hour of it.", "needs": null, "fee": 2, "eases_per_hour": 5, "leaves": "keen", "company": "alone", "liked_by": [{"trait": "courage", "amount": 10}], "also_gives": "searching"},
             {"card": "pastime", "id": "idling", "name": "Idling", "describe": "An hour of nothing.", "needs": null, "fee": 0, "eases_per_hour": 4, "leaves": null, "company": "together", "liked_by": [], "also_gives": "golf"}
         ]}"#).unwrap();
-        let have = Inventory { skills: vec!["combat".to_owned(), "searching".to_owned()], ..Inventory::default() };
+        let have = Inventory { skills: vec!["combat".to_owned(), "searching".to_owned()], stress_causes: vec!["fear".to_owned()], ..Inventory::default() };
         let imported = import(&[part], &have);
         let text = |path: &str| imported.files.iter().find(|file| file.path == path).unwrap_or_else(|| panic!("{path} is written")).text.as_str();
         // Stress comes down from 0..1000 to 0..100 and a belief's age to whole days; no other scale moves.

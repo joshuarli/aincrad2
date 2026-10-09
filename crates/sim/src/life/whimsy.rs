@@ -268,7 +268,7 @@ mod tests {
     }
     #[test]
     fn authored_moments_are_distinct_and_dense_on_each_built_floor() {
-        let (content,_)=shipped();assert_eq!(content.moments.len(),72);
+        let (content,_)=shipped();assert_eq!(content.moments.len(),24*content.floors.len(),"every moment is on a built floor");
         let mut prose=std::collections::BTreeSet::new();
         for (index,def) in content.moments.iter().enumerate() {assert_eq!(def.id.index(),index);assert!(prose.insert(&def.describe));assert!(!def.title.is_empty());assert!(def.describe.len()>60);}
         for floor in &content.floors {

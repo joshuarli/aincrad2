@@ -604,6 +604,8 @@ pub(crate) mod tests {
         {let content=std::sync::Arc::make_mut(&mut world.content);content.tuning.haggle_step=15;
             content.conditions.push(a2_content::ConditionDef {id:kind,name:"haggling-test".into(),title:String::new(),slot:None,describe:String::new(),lasts_minutes:600,graded:true,modifiers:Vec::new(),in_a_fight:None,then:None});
             content.nerve.levels=[20,40,60,80,100].into_iter().map(|at|a2_content::NerveLevelDef {at,title:String::new(),modifiers:vec![ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Flat,amount:-1,per_level:false}]}).collect();
+            // The runtime indexes every condition, so one added here is indexed before it is held.
+            content.resolve_runtime().unwrap();
         }
         world.players[0].conditions=vec![ActiveCondition {kind,grade:1,until:a2_base::SimTime(600)}];
         for (flat,scale) in [(-3,0),(3,125),(0,-1500)] {
@@ -832,7 +834,7 @@ pub(crate) mod tests {
         assert_eq!(taken.iter().map(|event|(event.actors.clone(),event.commitment,event.value)).collect::<Vec<_>>(),[(vec![hunter],Some(commitment),i32::from(AMBER.0))]);
         assert_eq!(world.wants_key(hunter,AMBER),None);
         // Brought to the place on the day, it is the customer's, who now knows where it came from.
-        world.players[hunter.index()].body.location=TOWN;world.time=due.start;
+        world.players[hunter.index()].body.location=TOWN;world.move_clock(due.start);
         world.settle_commitments(hunter);
         assert_eq!((world.players[customer.index()].inventory.get(&AMBER),world.players[hunter.index()].inventory.get(&AMBER).copied().unwrap_or(0)),(Some(&1),0));
         assert_eq!((world.players[customer.index()].wallet,world.players[hunter.index()].wallet),(120,480));

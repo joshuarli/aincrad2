@@ -1281,7 +1281,7 @@ mod tests {
         let offline=root.join("offline.html");
         execute(Cmd::History {run:root.clone(),output:Some(offline.clone()),assets:None,retell:Retell::default()}).unwrap();
         assert_eq!(fs::read(offline).unwrap(),original,"offline history uses stored causes and reasons");
-        assert!(String::from_utf8(original).unwrap().contains("only the reasons on the event remain"));
+        assert!(String::from_utf8(original).unwrap().contains("This run was saved without the scoring of its decisions"),"a run without decision scoring says so on its page");
         assert!(!a2_worldlab::decisions::path(root).exists());
         fs::remove_dir_all(root).unwrap();
     }
@@ -1349,7 +1349,7 @@ mod tests {
         for player in &mut world.players {player.party=Some(PartyId(0));player.body.location=location;player.policy.retreat_below=a2_base::Permille::ZERO;player.apothecary.belt.clear();}
         world.players[0].body.hp=1;world.players[1].body.level=4;world.players[1].body.hp_max=360;world.players[1].body.hp=360;world.players[1].policy.retreat_below=a2_base::Permille::new(990);
         world.pending=Some(PendingDecision {player:PlayerId(0),seq:0,attempt:0});
-        assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:3}}).action_failure.is_none());
+        assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:1}}).action_failure.is_none());
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
         let story=story_pack(&content);let story_program=story.program().unwrap();
@@ -1399,7 +1399,9 @@ mod tests {
     #[test]
     fn allocation_measurement_preserves_hash_and_excludes_persistence() {
         let content=Arc::new(test_support::content().clone());
-        let options=RunOptions {seed:42,day_cap:1,..RunOptions::default()};
+        // The tree is named by path, as the other tests here do: they run from the crate directory.
+        let shipped=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let options=RunOptions {seed:42,day_cap:1,content:shipped.clone(),battle_content:shipped.clone(),battle_text:shipped,..RunOptions::default()};
         let measured=run_with_content(&options,&content,battle_rules()).unwrap();
         let mut ordinary=World::new_shared(Arc::clone(&content),Arc::clone(&battle_rules().pack),options.seed);
         ordinary.run_until(cap_time(options.day_cap).unwrap());ordinary.finish_stalled();

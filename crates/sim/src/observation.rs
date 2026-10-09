@@ -408,6 +408,8 @@ mod tests {
         let kind=ConditionId(u16::try_from(content.conditions.len()).unwrap());
         content.conditions.push(a2_content::ConditionDef {id:kind,name:"haggling-test".into(),title:String::new(),slot:None,describe:String::new(),lasts_minutes:600,graded:true,modifiers:vec![ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Flat,amount:flat,per_level:true},ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Scale,amount:scale,per_level:true}],in_a_fight:None,then:None});
         content.nerve.levels=[20,40,60,80,100].into_iter().map(|at|a2_content::NerveLevelDef {at,title:String::new(),modifiers:vec![ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Flat,amount:-1,per_level:false},ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Scale,amount:-100,per_level:false}]}).collect();
+        // The runtime indexes every condition, so one added here is indexed before it is held.
+        content.resolve_runtime().unwrap();
         world.players[0].conditions=vec![ActiveCondition {kind,grade:1,until:SimTime(600)}];
         world
     }

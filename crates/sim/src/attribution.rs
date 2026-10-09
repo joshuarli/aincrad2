@@ -81,6 +81,8 @@ mod tests {
         let mut content=crate::tests::fixture();
         content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("zone-danger".into()),track:false,floor:0,cap:256});
         content.tuning.explore_minutes=60;
+        // Exploring can meet a fight, and every fight is recorded as fought.
+        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:a2_base::ids::ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"fight-fought".into(),significance:10,magnitude_curve:None,schema:crate::tests::shipped_schema("fight-fought"),consequences:crate::tests::shipped_consequences("fight-fought")});
         let mut world=World::new(&content,crate::combat::tests::battle_pack(),3);world.queue.clear();world.players[0].body.location=LocationId(1);world
     }
     fn begin(world:&mut World,evidence:bool)->Action {

@@ -109,13 +109,13 @@ mod tests {
     fn a_friends_whereabouts_are_kept_and_a_strangers_are_not() {
         let mut world=four();
         world.acquaint(ME,FRIEND);
-        world.time=SimTime(100);world.observe_facts(ME);
+        world.move_clock(SimTime(100));world.observe_facts(ME);
         assert_eq!(known(&world,ME,FRIEND).unwrap().seen,sighting(TOWN,100),"someone known and here is seen here and now");
         assert!(known(&world,ME,STRANGER).is_none()&&world.players[ME.index()].relations.len()==1,"standing beside a stranger makes no record of them");
         assert!(world.players[ME.index()].beliefs.is_empty(),"and nothing of anyone's whereabouts is believed");
         // The friend walks off; what is kept is where they were last seen, and when.
         world.players[FRIEND.index()].body.location=FIELD;world.players[STRANGER.index()].body.location=FIELD;
-        world.time=SimTime(400);world.observe_facts(ME);
+        world.move_clock(SimTime(400));world.observe_facts(ME);
         assert_eq!(known(&world,ME,FRIEND).unwrap().seen,sighting(TOWN,100));
         let view=world.observe(ME);
         assert_eq!((view.relationships.len(),view.relationships[0].player,view.relationships[0].seen,view.relationships[0].dead),(1,FRIEND,sighting(TOWN,100),false),"a controller is told what the record holds");
@@ -148,7 +148,7 @@ mod tests {
         let theirs=world.acquaint(FRIEND,THIRD);theirs.seen=sighting(TOWN,300);theirs.occupation=Some(SMITH);
         world.acquaint(ME,STRANGER).seen=sighting(FIELD,700);
         world.acquaint(ME,FRIEND);world.acquaint(FRIEND,ME);
-        world.time=SimTime(800);world.exchange_news(ME,FRIEND);
+        world.move_clock(SimTime(800));world.exchange_news(ME,FRIEND);
         let heard=known(&world,FRIEND,THIRD).unwrap();
         assert_eq!((heard.seen,heard.occupation),(sighting(FIELD,720),Some(SMITH)),"the later sighting is kept; a trade already held is not replaced by hearsay");
         assert_eq!(known(&world,ME,THIRD).unwrap().seen,sighting(FIELD,720),"an older sighting changes nothing");

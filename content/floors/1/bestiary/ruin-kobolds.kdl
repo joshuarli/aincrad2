@@ -264,7 +264,7 @@ battle {
         attribute "agility" 9
         attribute "endurance" 3
         attribute "perception" 9
-        attribute "experience" 5
+        attribute "experience" 9
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise" "morale"
         natural "fists"

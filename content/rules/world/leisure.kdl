@@ -28,6 +28,9 @@ leisure "rules" {
     strain "drink-return" 10
     strain "fight" 0
     strain "rout" 8
+    // Harming a person and passing one in trouble put on someone what the violence rules say.
+    strain "having-done-harm" 0
+    strain "passed-by-trouble" 0
 
     strain "home" 0
     strain "bath" 0

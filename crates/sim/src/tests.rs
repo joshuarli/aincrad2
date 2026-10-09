@@ -217,7 +217,16 @@ fn partial_party_raid_formation_preserves_nonattendees_episode_wakes() {
 fn living_activity_may_end_now_but_cannot_be_overdue() {
     let mut w=World::new(&fixture(),&a2_battle::BattlePack::default(),1);w.queue.clear();assert_eq!(w.apply(PlayerId(0),wait(60)).action_failure,None);w.queue.clear();
     w.time=SimTime(60);w.validate_invariants().unwrap();w.time=SimTime(61);
-    assert_eq!(w.validate_invariants(),Err("living player activity is overdue".into()));
+    assert_eq!(w.validate_invariants(),Err("living player 0 activity Wait { minutes: 60 } ended at 60 before minute 61".into()));
+}
+
+#[test]
+fn a_boss_authored_without_phases_stands_valid_at_its_only_phase() {
+    let mut c=fixture();
+    c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
+    let w=World::new(&c,&a2_battle::BattlePack::default(),1);
+    assert_eq!(w.bosses[0].phase,0);
+    w.validate_invariants().unwrap();
 }
 
 #[test]
@@ -571,7 +580,7 @@ fn fresh_episode_harm_queues_a_private_survival_shock_once() {
 #[test]
 fn weekly_drift_logs_only_actual_threshold_crossings_and_restores() {
     let c=shock_fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();
-    for day in 0..5 {w.time=SimTime(day*1440);w.apply_drift(PlayerId(0),DriftName::NarrowSurvival);w.apply_pending_drift(PlayerId(0));}
+    for day in 0..5 {w.move_clock(SimTime(day*1440));w.apply_drift(PlayerId(0),DriftName::NarrowSurvival);w.apply_pending_drift(PlayerId(0));}
     assert_eq!(w.players[0].traits[&TraitId(0)].get(),300);let events:Vec<_>=w.chronicle.iter().filter(|event|c.chronicle_kinds[event.kind.index()].name=="trait-drift").collect();assert_eq!(events.len(),1);assert_eq!(events[0].value,-150);
     let restored=World::restore(&c,&a2_battle::BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(w.hash(),restored.hash());w.time=SimTime(12*1440);w.apply_pending_drift(PlayerId(0));assert!(!w.players[0].drift_week[&TraitId(0)].above_threshold);assert_eq!(w.players[0].drift_week[&TraitId(0)].changes,[0;7]);
 }

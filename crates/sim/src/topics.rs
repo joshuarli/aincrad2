@@ -57,7 +57,7 @@ mod tests {
         for (id,args,price,news) in [(0,vec![FactType::Location],40,300),(1,vec![FactType::Player],0,800),(2,vec![FactType::Boss],0,800)] {
             content.facts.push(FactKindDef {id:FactKindId(id),name:format!("fact-{id}"),args,value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::new(news),decay_per_day:0,price,lie_allowed:false,truth:None,track:false,floor:0,cap:40});
         }
-        for (id,name,points) in [(0,"gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),(1,"gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {content.curves.push(CurveDef {id:CurveId(id),name:name.into(),curve:Curve::new(&points).unwrap()});}
+        for (name,points) in [("gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),("gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {content.curves.push(CurveDef {id:CurveId(u16::try_from(content.curves.len()).unwrap()),name:name.into(),curve:Curve::new(&points).unwrap()});}
         content.resolve_runtime().unwrap();
         content.resolve_runtime().unwrap();
         content

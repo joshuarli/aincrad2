@@ -1667,7 +1667,8 @@ mod tests {
         for species in &pack.species {
             let Some(name) = &species.mirrors else { continue };
             counted += 1;
-            let (mut moves, mut weapons) = (species.abilities.clone(), species.equipment.clone());
+            // What it fights with is its natural weapons and the gear it carries in.
+            let (mut moves, mut weapons) = (species.abilities.clone(), species.equipment.iter().chain(&species.loadout).copied().collect::<Vec<_>>());
             moves.sort();
             weapons.sort();
             let (floor, fights_with) = (floor_of(name), (moves, weapons));

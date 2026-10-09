@@ -852,12 +852,16 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
     saved.content.names[saved.world.players[1].name.index()]="<second & mate>".into();
     let weapon=saved.world.players[1].weapon.unwrap();let kind=saved.world.items[weapon.index()].kind;
     saved.content.items[kind.index()].name="<old & blade>".into();
-    // An episode whose telling names the blade, so that its links are there to be checked.
-    // Most do not; if the narration pack changes which do, the last assertion here says so.
-    saved.world.fights.push(kept_fight_of(&saved,vec![death],20));
+    // An episode whose telling names the blade, so that its links are there to be checked:
+    // most do not, so this is the first seeded episode that does.
+    let (saved,sheet)=(0..200).find_map(|episode|{
+        let mut trial=saved.clone();trial.world.fights.push(kept_fight_of(&trial,vec![death],episode));
+        let monster=trial.world.fights[0].monster;trial.content.monsters[monster.index()].name="<enemy & teeth>".into();
+        let sheet=hydrated_fight_sheet(&trial);let ctx=context(&trial);
+        let named=trial.world.players[..2].iter().filter_map(|player|player.weapon).filter(|item|trial.world.items[item.index()].kind==kind).any(|item|panels(&sheet).0.contains(&ctx.mention_as(Ref::Gear(item),"<old & blade>")));
+        named.then_some((trial,sheet))
+    }).expect("some seeded episode's telling names the blade");
     let monster=saved.world.fights[0].monster;
-    saved.content.monsters[monster.index()].name="<enemy & teeth>".into();
-    let sheet=hydrated_fight_sheet(&saved);
     let deferred=fight_sheet(&saved);
     assert!(deferred.contains(&format!("data-deferred-ref=\"{}\"",Ref::Player(PlayerId(0)).key())),"the fighter's calculation references are deferred until opened");
     assert!(deferred.contains(&format!("data-deferred-ref=\"{}\"",Ref::Monster(monster).key())),"the creature's calculation references are deferred until opened");

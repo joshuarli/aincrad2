@@ -729,6 +729,8 @@ pub struct Inventory {
     pub skills: Vec<String>,
     /// The world's weapon types, which every world weapon says it is one of.
     pub weapon_types: Vec<String>,
+    /// The world's stress causes, which a stress-gain modifier names.
+    pub stress_causes: Vec<String>,
 }
 
 /// `Frenzy Boar` and `frenzy-boar` are the same thing.
@@ -835,6 +837,7 @@ impl Inventory {
             vendors: world.vendors.iter().map(|vendor| hyphenated(&vendor.name)).collect(), shops, arms, quests: world.quests.iter().map(|quest| hyphenated(&quest.name)).collect(),
             skills: world.skills.iter().map(|skill| skill.name.clone()).collect(),
             weapon_types: world.weapon_types.iter().map(|kind| kind.name.clone()).collect(),
+            stress_causes: world.stress_causes.iter().map(|cause| cause.name.clone()).collect(),
         }
     }
 

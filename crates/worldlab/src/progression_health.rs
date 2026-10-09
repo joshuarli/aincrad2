@@ -287,7 +287,9 @@ mod tests {
     #[test]
     fn route_diffusion_uses_living_qualifiers_and_records_uncertain_sample_bounds() {
         let mut world=world();let boss=world.content.bosses[world.content.floors[0].boss.unwrap().index()].clone();
-        for player in &mut world.players {player.body.level=0;player.map=a2_sim::map::Map::default();player.beliefs.clear();}
+        // Level 1 is the least a person has, and below what the lord asks.
+        assert!(boss.raid_min_level>1);
+        for player in &mut world.players {player.body.level=1;player.map=a2_sim::map::Map::default();player.beliefs.clear();}
         world.players[0].body.location=boss.location;
         for index in [1,2,3] {world.players[index].body.level=u8::try_from(boss.raid_min_level).unwrap();}
         world.players[3].life=a2_sim::Life::Dead {at:SimTime::ZERO,event:EventId(0)};
@@ -306,7 +308,9 @@ mod tests {
     #[test]
     fn first_sample_bounds_preserve_eligibility_and_discovery_order() {
         let mut world=world();let boss=world.content.bosses.iter().find(|boss|!boss.field&&!world.content.is_retired(boss.id)).unwrap().clone();
-        for player in &mut world.players {player.body.level=0;}
+        // Level 1 is the least a person has, and below what the lord asks.
+        assert!(boss.raid_min_level>1);
+        for player in &mut world.players {player.body.level=1;}
         let mut recorder=Recorder::new(&world);world.time=SimTime(100);
         world.players[0].body.level=u8::try_from(boss.raid_min_level).unwrap();world.players[0].body.location=boss.location;
         let kind=world.content.chronicle_kinds.iter().find(|kind|kind.name=="discovery").unwrap().id;
@@ -349,7 +353,9 @@ mod tests {
     #[test]
     fn xp_crossing_records_exact_eligibility_without_changing_route_bounds() {
         let mut world=world();let boss=world.content.bosses.iter().find(|boss|!boss.field&&!world.content.is_retired(boss.id)&&boss.raid_min_level>0).unwrap().clone();
-        for player in &mut world.players {player.body.level=0;}
+        // Level 1 is the least a person has, and below what the lord asks.
+        assert!(boss.raid_min_level>1);
+        for player in &mut world.players {player.body.level=1;}
         let mut recorder=Recorder::new(&world);
         let level=u8::try_from(boss.raid_min_level).unwrap();
         recorder.consume_events(&[TuningEvent::XpGain {time:SimTime(75),player:PlayerId(1),location:boss.location,xp:1,level_before:level-1,level_after:level}]);

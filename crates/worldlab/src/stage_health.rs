@@ -462,7 +462,7 @@ mod tests {
         event(&mut world,"explore",vec![PlayerId(0),PlayerId(1)],7*1440-1,outside,0);
         event(&mut world,"treated",vec![PlayerId(2),PlayerId(3)],7*1440-1,outside,1);
         event(&mut world,"made",vec![PlayerId(4)],7*1440-1,outside,0);
-        let census=census(&world,8,Some(&[]),Some(0),false);
+        let census=census(&world,ask,Some(&[]),Some(0),false);
         assert_eq!(census["living"],5);assert_eq!(census["front"]["people"],json!([0]));
         assert_eq!(census["field"]["people"],json!([1]));
         assert_eq!(census["support"]["proven_people"],json!([2]));

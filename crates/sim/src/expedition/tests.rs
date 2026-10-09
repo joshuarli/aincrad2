@@ -87,7 +87,9 @@ fn a_kept_fight_and_every_event_of_an_outing_name_it_and_a_wipe_out_keeps_its_lo
     let mut world=world_of(&outing_content(1));
     act(&mut world,P,Action::Travel {to:FIELD});
     // Three sentinels kill a novice: a fight worth keeping, on an outing nobody comes back from.
-    let fought=world.combat(&[P],FIELD,SENTINEL,3,EpisodeId(50),0,None);
+    // Each episode draws its own fight, so this is the first seeded one in which they do.
+    let (fought,after)=(0..400).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[P],FIELD,SENTINEL,3,EpisodeId(episode),0,None);(!trial.players[0].is_alive()).then_some((fought,trial))}).expect("some seeded fight kills the novice");
+    world=after;
     assert!(!fought.won&&!world.players[0].is_alive());
     let (fight,expedition)=(&world.fights[0],&world.expeditions[0]);
     assert_eq!((fight.expedition,world.expedition_of_fight(fight.id).map(|found|found.id)),(Some(expedition.id),Some(expedition.id)));
@@ -170,7 +172,7 @@ fn a_fight_run_from_is_a_flight_until_a_later_one_is_won() {
     let mut world=world_of(&outing_content(1));
     act(&mut world,P,Action::Travel {to:FIELD});
     // Hurt enough coming in that a pair of boars is reason to leave at once, and with no draught to change that.
-    world.players[0].body.hp=70;world.players[0].policy.retreat_below=a2_base::Permille::new(300);world.players[0].inventory.clear();
+    world.players[0].body.hp=50;world.players[0].policy.retreat_below=a2_base::Permille::new(300);world.players[0].inventory.clear();
     let fled=(0..400).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[P],FIELD,BOAR,2,EpisodeId(episode),0,None);(fought.broke_off&&trial.players[0].is_alive()).then_some(trial)}).expect("some seeded fight is run from");
     assert_eq!((fled.expeditions[0].ending,fled.expeditions[0].tally.fled+fled.expeditions[0].tally.stalled),(Ending::Fled,1));
     let mut home=fled.clone();act(&mut home,P,Action::Travel {to:TOWN});

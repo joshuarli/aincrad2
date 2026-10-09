@@ -132,7 +132,7 @@ mod tests {
         let chronicle=|name:&str|pack.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
         assert_eq!(*rule("oathkeeper"),LifestyleDef {earns:named("oathkeeper"),source:LifestyleSource::Event(chronicle("commitment-kept")),unit:LifestyleUnit::Times,first:20,each:20,fades:false,lost_by:Some(chronicle("commitment-broken"))});
         assert!(pack.lifestyles.iter().all(|rule|pack.traits[rule.earns.index()].family==TraitFamily::Lifestyle));
-        assert!(pack.traits.iter().filter(|def|def.family==TraitFamily::Lifestyle).all(|def|pack.lifestyles.iter().any(|rule|rule.earns==def.id)||pack.nerve_entries.iter().any(|entry|entry.mark==def.id)),"every lifestyle is earned through a rule or a permanent crossing mark");
+        assert!(pack.traits.iter().filter(|def|def.family==TraitFamily::Lifestyle).all(|def|pack.lifestyles.iter().any(|rule|rule.earns==def.id)||pack.nerve_entries.iter().any(|entry|entry.mark==def.id)||pack.ways_of_life.iter().any(|way|way.trait_kind==def.id)),"every lifestyle is earned through a rule, a permanent crossing mark or a way of life");
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
     }
 
