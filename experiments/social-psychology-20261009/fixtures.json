@@ -1,0 +1,414 @@
+[
+  {
+    "required_case": 1,
+    "fixtures": [
+      {
+        "name": "exact_duplicate_tell_receipt_is_a_complete_noop",
+        "source": "crates/sim/src/social_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 2,
+    "fixtures": [
+      {
+        "name": "recognized_same_origin_relays_are_not_independent_corroboration",
+        "source": "crates/sim/src/social_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 3,
+    "fixtures": [
+      {
+        "name": "hidden_auditor_origin_does_not_affect_subjective_learning",
+        "source": "crates/sim/src/social_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 4,
+    "fixtures": [
+      {
+        "name": "later_observation_updates_accuracy_without_dishonesty_or_betrayal",
+        "source": "crates/sim/src/social_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 5,
+    "fixtures": [
+      {
+        "name": "delivered_fabrication_admission_supplies_warrant_for_integrity_judgment",
+        "source": "crates/sim/src/social_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 6,
+    "fixtures": [
+      {
+        "name": "official_known_revision_is_identical_on_each_side_of_midnight",
+        "source": "crates/sim/src/social_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 7,
+    "fixtures": [
+      {
+        "name": "first_time_witness_is_invariant_to_secret_previous_thefts",
+        "source": "crates/sim/src/crime/tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 8,
+    "fixtures": [
+      {
+        "name": "mentioned_people_do_not_hear_private_disclosures_and_answers",
+        "source": "crates/sim/src/relationships.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 9,
+    "fixtures": [
+      {
+        "name": "buyer_quote_ignores_seller_only_hidden_theft_knowledge",
+        "source": "crates/sim/src/crime/tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 10,
+    "fixtures": [
+      {
+        "name": "maximum_loyalty_does_not_zero_negative_integrity_evidence",
+        "source": "crates/sim/src/social_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 11,
+    "fixtures": [
+      {
+        "name": "difficult_work_unavailability_does_not_become_integrity_or_karma_evidence",
+        "source": "crates/sim/src/social_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 12,
+    "fixtures": [
+      {
+        "name": "routine_reliability_survives_vivid_memory_compaction",
+        "source": "crates/sim/src/social_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 13,
+    "fixtures": [
+      {
+        "name": "live_obligation_counterpart_and_memory_anchor_survive_compaction",
+        "source": "crates/sim/src/social_campaign_tests.rs"
+      },
+      {
+        "name": "unresolved_dispute_anchors_survive_allowable_evidence_compaction",
+        "source": "crates/sim/src/relationships_campaign_tests.rs"
+      },
+      {
+        "name": "loss_overflow_keeps_eight_identities_and_anonymous_burden_without_clearing_history",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 14,
+    "fixtures": [
+      {
+        "name": "low_acute_response_expires_without_deleting_its_history",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 15,
+    "fixtures": [
+      {
+        "name": "beneficial_hold_has_no_generic_mark_count_failure_penalty",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 16,
+    "fixtures": [
+      {
+        "name": "severe_adaptation_can_persist_after_acute_recovery",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 17,
+    "fixtures": [
+      {
+        "name": "breakdown_never_deletes_or_reorders_learned_skills",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 18,
+    "fixtures": [
+      {
+        "name": "temporary_retrieval_impairment_retains_evidence_and_recovers_access",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 19,
+    "fixtures": [
+      {
+        "name": "stress_drink_matches_one_ordinary_habit_exposure",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 20,
+    "fixtures": [
+      {
+        "name": "wake_support_is_loss_specific_and_does_not_clear_other_grief",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 21,
+    "fixtures": [
+      {
+        "name": "support_has_differentiated_recipient_provider_effects_and_refusal",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      },
+      {
+        "name": "support_provider_can_decline_without_a_betrayal_or_mirrored_relief",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 22,
+    "fixtures": [
+      {
+        "name": "care_context_beats_numeric_identity_for_either_assignment",
+        "source": "crates/agent/src/agent/life/leisure.rs"
+      },
+      {
+        "name": "unowned_stress_social_outcomes_do_not_select_bystanders_or_break_groups",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 23,
+    "fixtures": [
+      {
+        "name": "acquired_creature_fear_requires_accessible_evidence",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 24,
+    "fixtures": [
+      {
+        "name": "half_gain_keeps_fractional_dungeon_strain_between_short_visits",
+        "source": "crates/sim/src/life/nerve.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 25,
+    "fixtures": [
+      {
+        "name": "recovery_between_distinct_episodes_rearms_without_merging_their_causes",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 26,
+    "fixtures": [
+      {
+        "name": "combat_nerve_bridge_records_engine_crossings_once_and_keeps_saved_marks",
+        "source": "crates/sim/src/bridge/nerve.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 27,
+    "fixtures": [
+      {
+        "name": "failed_lawful_challenger_remains_until_an_authorized_costly_sanction",
+        "source": "crates/sim/src/guild_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 28,
+    "fixtures": [
+      {
+        "name": "an_officer_has_only_the_assigned_power_and_authority_failures_change_nothing",
+        "source": "crates/sim/src/guild_admin_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 29,
+    "fixtures": [
+      {
+        "name": "known_outside_opportunity_releases_dependency_and_coercion_remains_a_separate_reason",
+        "source": "crates/agent/src/agent/guild_politics.rs"
+      },
+      {
+        "name": "procedural_legitimacy_is_separate_from_disliking_the_leader",
+        "source": "crates/sim/src/guild_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 30,
+    "fixtures": [
+      {
+        "name": "credible_accepted_pledges_change_participation_while_unseen_pledges_cannot",
+        "source": "crates/agent/src/agent/guild_politics.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 31,
+    "fixtures": [
+      {
+        "name": "recorded_promise_strain_distinguishes_physical_unavailability_from_broken_word",
+        "source": "crates/sim/src/life/leisure.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 32,
+    "fixtures": [
+      {
+        "name": "explicit_punishment_costs_resources_and_can_lose_a_friends_legitimacy",
+        "source": "crates/sim/src/guild_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 33,
+    "fixtures": [
+      {
+        "name": "a_known_reachable_outside_bed_changes_dependency_without_changing_traits",
+        "source": "crates/sim/src/guild_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 34,
+    "fixtures": [
+      {
+        "name": "available_weak_tie_carries_news_between_clusters_and_absence_blocks_it",
+        "source": "crates/sim/src/social_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 35,
+    "fixtures": [
+      {
+        "name": "guild_bridge_scopes_captain_orders_and_retains_personal_zero_regard",
+        "source": "crates/sim/src/bridge/guilds.rs"
+      },
+      {
+        "name": "guild_bridge_qualifies_each_side_and_never_counts_enemy_or_outsider_members",
+        "source": "crates/sim/src/bridge/guilds.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 36,
+    "fixtures": [
+      {
+        "name": "mutually_willing_same_gender_adults_can_marry",
+        "source": "crates/sim/src/relationships_campaign_tests.rs"
+      },
+      {
+        "name": "uninterested_partner_can_refuse_without_a_broken_duty",
+        "source": "crates/sim/src/relationships_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 37,
+    "fixtures": [
+      {
+        "name": "withdrawing_during_or_before_a_shared_episode_releases_both_schedules",
+        "source": "crates/sim/src/relationships.rs"
+      },
+      {
+        "name": "a_hidden_affair_has_no_effect_or_private_projection_in_an_unaware_spouse",
+        "source": "crates/sim/src/relationships.rs"
+      },
+      {
+        "name": "nonexclusive_agreement_does_not_invent_a_fidelity_breach",
+        "source": "crates/sim/src/relationships_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 38,
+    "fixtures": [
+      {
+        "name": "reconciliation_is_contact_and_forgiveness_is_unilateral_and_incident_scoped",
+        "source": "crates/sim/src/relationships_campaign_tests.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 39,
+    "fixtures": [
+      {
+        "name": "snapshot_preserves_nonempty_evidence_loss_and_response_lifecycle_and_rejects_legacy",
+        "source": "crates/sim/src/life/nerve_campaign_tests.rs"
+      },
+      {
+        "name": "authored_owner_settings_use_shared_acts_and_private_idempotent_receipts",
+        "source": "crates/sim/src/verbs.rs"
+      }
+    ]
+  },
+  {
+    "required_case": 40,
+    "fixtures": [
+      {
+        "name": "native_and_owned_controllers_make_the_same_reviews_and_turns",
+        "source": "crates/sim/src/view.rs"
+      },
+      {
+        "name": "memory::tests::nerve_counts_reserved_ledger_and_mark_provenance",
+        "source": "crates/sim/src/memory.rs"
+      },
+      {
+        "name": "gossip_preserves_reference_receipts_beliefs_and_snapshot_with_sparse_attendees",
+        "source": "crates/sim/src/social.rs"
+      },
+      {
+        "name": "shared_verbs_have_identical_native_and_external_rules",
+        "source": "crates/sim/src/relationships.rs"
+      }
+    ]
+  }
+]

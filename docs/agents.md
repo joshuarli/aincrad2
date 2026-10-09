@@ -6,7 +6,7 @@ persisting produces flat lives. The model below is built around **things that pe
 a few goals, a committed plan, obligations to other people, and memories of
 what they did.
 
-Code: `crates/sim/src/agent.rs`, `storylet.rs`. Content: `content/rules/world/{traits,skills,careers,goals,methods,considerations,tuning,population}.kdl`.
+Code: `crates/agent/src/agent/`, `crates/sim/src/storylet.rs`. Content: `content/rules/world/{traits,skills,careers,goals,methods,considerations,tuning,population}.kdl`.
 A native decision borrows the player's subjective `AgentView`; external controllers
 receive the same fields in an owned `a2_protocol::Observation`
 ([protocol.md §2](protocol.md)). Decision code never reads the world.
@@ -61,7 +61,7 @@ reached only through considerations.
 | **ambition** | content | driven | value of a raid sign-up; consideration `ambitious` (Frontliner, `organize-raid`, `continue-formed-raid`); envy at losing the last attack on a boss (affinity toward the winner falls by ambition / `last-attack-envy-divisor`) |
 | **curiosity** | routine | explorer | consideration `curious` (Scout, Broker, exploration and quest methods) |
 | **sociability** | loner | social | conversation capacity at taverns (1 to 4 partners); value of a friend, party or meeting proposal; considerations `social` and `smith-independence` |
-| **loyalty** | fickle | steadfast | the keep score of a commitment; staying in a group; trust gained from a good act is scaled up by loyalty and trust lost is scaled down by it; trust decay; considerations `loyal` (Townie) and the `loyal` predicate of the friendship offers |
+| **loyalty** | fickle | steadfast | the keep score of a commitment; staying in a group; trust gained from a good act is scaled up by loyalty; warranted negative integrity evidence is not suppressed by loyalty; trust decay; considerations `loyal` (Townie) and the `loyal` predicate of the friendship offers |
 | **greed** | generous | grasping | how freely facts are shared (`policy-share-by-greed`: open, guarded, secretive); motivation to take commercial proposals; what a fact costs its seller; considerations `greedy`, `smith-motivation`, `smith-interest` |
 
 Traits are sampled at spawn from per-population ranges in content
@@ -78,7 +78,7 @@ table (`drift` rules); the engine applies a rule by its name:
 | `party-member-died` | a party member died in the same episode (to each survivor) | boldness −80 |
 | `narrow-survival` | survived an episode below 10% HP | boldness −50 |
 | `clear-participation` | took part in a boss clear (applied in the run's final event) | boldness +40, ambition +30 |
-| `betrayed` | a counterparty broke a commitment, or a held belief turned out wrong and a teller is blamed | loyalty −20, sociability −20 |
+| `betrayed` | a counterparty broke an accepted commitment for a non-physical reason; contradictory information alone changes accuracy reliability | loyalty −20, sociability −20 |
 | `saved` | was rescued in a fight (the rescued player) | sociability +30 |
 | `wealth-loss` | lost at least 50% of wealth in a week | greed +40 |
 
@@ -712,3 +712,21 @@ Native guild choices read the same subjective group terms as an external control
 The native controller uses subjective deed testimony, physically visible marks and the local Registry board. It cannot read the crime ledger, hidden karma, another person's purse or their private beliefs. Theft requests are amounts or goods visibly available, and innate light-fingered or evil natures admit those choices. Own successful attempts and local accusations prevent repeated submissions. A publicly named accuser can be offered a bribe; unposted witnesses are not discovered through world state. Selfless and vain recipients reject bought testimony even when friendship would otherwise make a proposal attractive. Marked people see closed town services and choose a shown exit; their own company can still tend them. Selfless people include injured strangers in urgent treatment and feel strain when walking past visible grave trouble.
 
 Duels require explicit consent. Refusing a much stronger perceived opponent costs no name. An attack enters native consideration only from held immediate defence, a remembered friend's killing at extremity, a known bounty or an innate evil opportunity. The resolver checks the requested situation separately. A claimed attack cannot grant the system's defence exemption without the corresponding actual harm. Guild orders are specific accepted obligations shown to their recipient.
+
+## Social evidence and available alternatives (2026-10-09)
+
+Information offers combine integrity with information reliability. Practical
+exchange, commission and lesson proposals additionally use craft/trade reliability;
+time-bound practical proposals use retained promise reliability. Affection remains
+a separate term. Routine counts summarize history without inventing a particular
+receipt. Confiding and equally priced medical offers prefer care reliability and
+existing personal regard before numeric identity. Medical eligibility still uses
+actual offered qualifications. Gossip partner and initiator priorities share keyed
+jitter; final ties remain ascending IDs.
+
+Guild compliance exposes procedural legitimacy, material dependency, coercion and
+a personally known reachable outside bed independently of liking. Accepted known
+backing commitments can enable participation; unseen promises cannot. An outside
+option removes the modeled housing dependency without editing temperament. These
+terms are bounded in the existing planner and charter system; they are not a
+general theory of personality, social identity or all economic opportunities.

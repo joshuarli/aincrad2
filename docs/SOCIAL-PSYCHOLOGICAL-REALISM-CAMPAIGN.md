@@ -1,5 +1,7 @@
 # Coding-agent campaign: causal social and psychological realism in aincrad2
 
+Implementation, finding closure, exact fixture mapping and executed measurements are recorded in [the 2026-10-09 implementation report](social-psychology/IMPLEMENTATION-2026-10-09.md). The assignment below remains the original requirements.
+
 ## Assignment and activation
 
 Implement a bounded, research-informed improvement of aincrad2’s social, societal and psychological systems, using existing primitives wherever possible. Deliver working integrated behavior, authored content, tests, migrations, measurements and updated documentation—not merely a plan, unused schema, or a collection of new meters.

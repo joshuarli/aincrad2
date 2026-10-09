@@ -49,6 +49,11 @@ remains held while a human choice is pending; previewing or declining spends non
 Guild departure and player-attack providers are integrated
 with their owning campaigns. No exercise batch or outcome balance claim is made here.
 
+## Historical Campaign N rationale
+
+The following paragraphs describe the original Campaign N proposal. Its permanent
+mark semantics are superseded by the recovery contract below.
+
 At the campaign's outset stress was a quiet number: the fight carried it out and a
 sheet gave it one word. The five levels now test who a person is and leave marks
 that persist.

@@ -1,0 +1,914 @@
+seed 1: day 10 Stalled (74781 ms)
+seed 2: day 10 Stalled (46920 ms)
+seed 3: day 10 Stalled (43934 ms)
+seed 1: day 10 Stalled (63133 ms)
+seed 2: day 10 Stalled (33390 ms)
+seed 3: day 10 Stalled (38061 ms)
+Sweep: nerve["rules"].support-fatigue.arg[0]=0
+metric | A median | B median | paired median difference | 95% bootstrap interval | exceeds noise | pairs | tenth-change pilot estimate
+Funnel rates
+funnel.ascent-arrival.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.ascent-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.ascent-departure.rate_permille | 840 | 840 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-arrival.rate_permille | 701 | 701 | 0 | [-1, 0] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.boss-attempt.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-call-candidate.rate_permille | 49 | 49 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-called.rate_permille | 993 | 993 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-caller-present.rate_permille | 905 | 905 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-fight-ready.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-muster.rate_permille | 26 | 26 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-qualification.rate_permille | 312 | 312 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-room.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-signup-candidate.rate_permille | 112 | 113 | 0 | [0, 1] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.boss-signup.rate_permille | 818 | 818 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-win.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-arrival.rate_permille | 701 | 701 | 0 | [-1, 0] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.boss0.boss-attempt.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-call-candidate.rate_permille | 49 | 49 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-called.rate_permille | 993 | 993 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-caller-present.rate_permille | 905 | 905 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-fight-ready.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-muster.rate_permille | 26 | 26 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-qualification.rate_permille | 312 | 312 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-room.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-signup-candidate.rate_permille | 136 | 136 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-signup.rate_permille | 818 | 818 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-win.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.commitment-accepted.rate_permille | 776 | 776 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.commitment-attendance.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.commitment-candidate.rate_permille | 726 | 726 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.commitment-due.rate_permille | 599 | 599 | 0 | [-7, 0] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.boss0.commitment-outcome.rate_permille | 552 | 552 | 0 | [-5, 0] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.boss0.formed_per_called_permille | 22 | 22 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.method-rank.rate_permille | 201 | 201 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.offer-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss1.boss-call-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss1.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss1.boss-qualification.rate_permille | 371 | 371 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss1.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss1.method-rank.rate_permille | 84 | 84 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-arrival.rate_permille | 666 | 666 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-attempt.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-call-candidate.rate_permille | 12 | 12 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-called.rate_permille | 71 | 71 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-caller-present.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-fight-ready.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-muster.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-qualification.rate_permille | 353 | 353 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-room.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss2.boss-signup.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-win.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-accepted.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-due.rate_permille | 0 | 0 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-outcome.rate_permille | 666 | 666 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.formed_per_called_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.method-rank.rate_permille | 102 | 102 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.offer-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss3.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss4.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-accepted.rate_permille | 386 | 387 | 0 | [0, 1] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.commitment-attendance.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-candidate.rate_permille | 428 | 429 | 0 | [0, 1] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.commitment-due.rate_permille | 547 | 547 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-outcome.rate_permille | 689 | 689 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-proposed.rate_permille | 407 | 406 | 0 | [-1, 0] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.housing-candidate.rate_permille | 5 | 5 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.housing-choice.rate_permille | 864 | 863 | 0 | [-1, 0] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.housing-offer.rate_permille | 554 | 554 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.housing-taken.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.items-sold.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.items-used.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.life-choice.rate_permille | 710 | 710 | 0 | [0, 1] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.made-equipped.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.made-transferred.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-choice.rate_permille | 855 | 855 | 0 | [0, 2] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.making-experiment.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-materials.rate_permille | 26 | 26 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-output.rate_permille | 991 | 991 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-practitioner.rate_permille | 991 | 991 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-recipe.rate_permille | 49 | 49 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-station-candidate.rate_permille | 825 | 825 | 0 | [0, 1] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.making-station.rate_permille | 762 | 762 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-stock-room.rate_permille | 985 | 985 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.method-binding.rate_permille | 722 | 722 | 0 | [0, 1] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.method-rank.rate_permille | 236 | 237 | 0 | [0, 1] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.method-retention.rate_permille | 842 | 842 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.method-score.rate_permille | 606 | 606 | 0 | [0, 1] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.offer-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-consideration.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-cooldown.rate_permille | 925 | 925 | 0 | [-1, 0] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.offer-partners.rate_permille | 445 | 445 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-prerequisite.rate_permille | 539 | 540 | 0 | [0, 1] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.offer-resources.rate_permille | 751 | 751 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.party-candidate.rate_permille | 922 | 922 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.resolver-act.rate_permille | 876 | 875 | 0 | [-1, 0] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.resolver-action.rate_permille | 933 | 933 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.resolver-completion.rate_permille | 978 | 978 | 0 | [0, 1] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.step-binding.rate_permille | 855 | 855 | 0 | [0, 1] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.treatment-available.rate_permille | 277 | 277 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-begun.rate_permille | 980 | 980 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-choice.rate_permille | 767 | 767 | 0 | [-2, 0] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.treatment-completed.rate_permille | 904 | 908 | 0 | [0, 4] | false | 3 | about 3 pairs for 100 units, planning estimate
+funnel.treatment-lost.rate_permille | 0 | 0 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.treatment-needed.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-quality.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+Final outcomes
+clear_day | 6 | 6 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+clear_day.floor1 | 6 | 6 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+climb.floor1.boss.fallen_day | 6 | 6 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+climb.floor2.field.fallen_day | 8 | 8 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+day | 10 | 10 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+deaths | 0 | 0 | 0 | [0, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+Other measured changes and counts
+apothecary.belts.distinct | 18 | 18 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+apothecary.carried.antidote | 50 | 50 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+apothecary.carried.salve | 50 | 48 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+apothecary.treatments_of_others_outside | 17 | 17 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.chest-unopened | 155 | 154 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.key-source | 50 | 50 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.luck | 1960 | 1960 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.moment-place | 46 | 46 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.monster-technique | 868 | 866 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.player-skill | 436 | 436 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.reputation | 4829 | 4836 | 0 | [0, 7] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.stock-price | 666 | 668 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.vendor-price | 2439 | 2439 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.vista | 223 | 223 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.zone-danger | 1158 | 1158 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+beliefs.kind.zone-material | 1559 | 1559 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+chronicle_bytes | 11281763 | 11274599 | 0 | [-7164, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+chronicle_bytes_per_player_day | 5640 | 5637 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+chronicle_storage_bytes | 3819848 | 3819848 | 0 | [-1589, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+chronicle_storage_bytes_per_player_day | 1909 | 1909 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitment_phase.Closed | 2517 | 2517 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitment_phase.Expired | 331 | 331 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitment_phase.Refused | 3782 | 3777 | 0 | [-5, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.date.created | 103 | 103 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.date.refused | 90 | 91 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.exchange.created | 1590 | 1584 | 0 | [-6, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.exchange.refused | 1276 | 1269 | 0 | [-7, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.exchange.void | 3 | 4 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.guild-order.created | 49 | 49 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.guild-order.refused | 12 | 11 | -1 | [-1, 0] | false | 2 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.membership.created | 276 | 274 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.membership.withdrawn | 64 | 62 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.party-invite.created | 3869 | 3872 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.party-invite.expired | 291 | 291 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.party-invite.kept | 910 | 910 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.party-invite.refused | 2229 | 2231 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.raid-signup.kept | 72 | 71 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+commitments.raid-signup.withdrawn | 11 | 12 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+completed_intention_duration_p50_minutes | 258 | 258 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+decision_count | 25169 | 25179 | 0 | [0, 10] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+encounters.band.0.group.1.attempts | 745 | 744 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+encounters.band.0.group.3.attempts | 40 | 40 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+encounters.band.1.group.1.attempts | 2080 | 2080 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+encounters.band.1.group.2.attempts | 441 | 441 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+encounters.band.1.group.3.attempts | 70 | 70 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+encounters.band.2.group.1.attempts | 179 | 179 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+encounters.fought | 3416 | 3418 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.commitment-kept | 3703 | 3708 | 0 | [0, 5] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.commitment-proposed | 6488 | 6483 | 0 | [-5, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.commitment-refused | 3803 | 3798 | 0 | [-5, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.commitment-withdrawn | 103 | 103 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.conversation | 43781 | 43592 | 0 | [-189, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.explore | 467 | 467 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.fact-learned | 196627 | 196627 | 0 | [0, 95] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.fight-fought | 3416 | 3418 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.goal-abandoned | 2125 | 2125 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.group-joined | 152 | 152 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.group-left | 76 | 74 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.guild-appointed | 18 | 17 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.guild-fact-pooled | 52 | 52 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.guild-order-given | 49 | 49 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.guild-pool-consulted | 46 | 46 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.guild-pool-fact-removed | 740 | 740 | 0 | [-18, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.guild-succeeded | 3 | 2 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.heartened | 372 | 372 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.hunt | 3409 | 3411 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.hunt-episode | 1264 | 1264 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.intention-change | 8548 | 8548 | 0 | [0, 8] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.left-behind | 9 | 9 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.misinformed | 76 | 76 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.moment-found | 22 | 22 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.moment-named | 7 | 7 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.nerve-strained | 2127 | 2125 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.pack-full | 159 | 159 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.party-formed | 1363 | 1367 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.party-hunt | 591 | 591 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.party-left | 1332 | 1336 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.quest-taken | 99 | 99 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.repair | 39 | 40 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.sell | 1473 | 1473 | 0 | [0, 7] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.storylet-offer | 5432 | 5425 | 0 | [-7, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.trap-spotted | 66 | 66 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.trap-sprung | 659 | 659 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.travel-arrived | 5557 | 5557 | 0 | [0, 7] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.treated | 17 | 17 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.vista-found | 223 | 223 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+events.way-earned | 691 | 692 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+expedition.begun | 2468 | 2468 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+expedition.col | 277491 | 277491 | 0 | [0, 1448] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+expedition.depth.0 | 2173 | 2173 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+expedition.depth.1 | 146 | 146 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+expedition.ended | 2424 | 2424 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+expedition.ending.home | 2117 | 2117 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+expedition.fights | 3561 | 3565 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+expedition.out | 44 | 44 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+expedition.size.1 | 2050 | 2050 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+expedition.size.2 | 284 | 284 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+expedition.state_bytes_per_player | 999 | 999 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fare.spending | 264096 | 264096 | 0 | [-637, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fare.spent_food | 19808 | 19808 | 0 | [0, 12] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fights.style.adventurer | 1498 | 1498 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fights.style.bold | 92 | 92 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fights.style.cautious | 727 | 727 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fights.style.duelist | 204 | 204 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fights.style.medic | 1072 | 1072 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fights.weapon.halberd | 138 | 138 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fights.weapon.hand-axe | 131 | 131 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fights.weapon.knife | 289 | 288 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fights.weapon.mace | 216 | 217 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+fights.weapon.rapier | 433 | 433 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.ascent-candidate.attempts | 312136 | 312136 | 0 | [0, 264] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.ascent-candidate.refused.unknown-room | 280665 | 280665 | 0 | [0, 240] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.ascent-candidate.refused.unknown-route | 27568 | 27568 | 0 | [0, 24] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-arrival.attempts | 161 | 160 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-arrival.passed | 117 | 116 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-call-candidate.attempts | 16307 | 16307 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-call-candidate.refused.busy-promise | 1962 | 1958 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-qualification.attempts | 28377 | 28377 | 0 | [-36, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-qualification.passed | 8564 | 8564 | 0 | [-7, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-qualification.refused.already-grouped | 3148 | 3148 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-qualification.refused.utility | 15377 | 15377 | 0 | [-25, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-signup-candidate.attempts | 32210 | 32178 | 0 | [-32, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-signup-candidate.passed | 3637 | 3640 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-signup-candidate.refused.already-grouped | 529 | 521 | 0 | [-8, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-signup-candidate.refused.distrusted | 710 | 710 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-signup-candidate.refused.duplicate | 2027 | 2028 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-signup-candidate.refused.late | 4161 | 4161 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss-signup-candidate.refused.unknown-meeting | 20684 | 20655 | 0 | [-29, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-arrival.attempts | 161 | 160 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-arrival.passed | 117 | 116 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-call-candidate.attempts | 15387 | 15383 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-call-candidate.refused.busy-promise | 1962 | 1958 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-qualification.attempts | 25065 | 25029 | 0 | [-36, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-qualification.passed | 7833 | 7826 | 0 | [-7, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-qualification.refused.already-grouped | 2764 | 2760 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-qualification.refused.utility | 13560 | 13535 | 0 | [-25, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-signup-candidate.passed | 3637 | 3640 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-signup-candidate.refused.already-grouped | 529 | 521 | 0 | [-8, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-signup-candidate.refused.distrusted | 710 | 710 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-signup-candidate.refused.duplicate | 2027 | 2028 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-signup-candidate.refused.late | 4161 | 4161 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.boss-signup-candidate.refused.unknown-meeting | 16716 | 16719 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.commitment-attendance.attempts | 61 | 60 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.commitment-attendance.passed | 61 | 60 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.commitment-due.attempts | 261 | 259 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.commitment-due.passed | 160 | 157 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.commitment-due.refused.utility | 101 | 102 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.commitment-outcome.passed | 117 | 116 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.commitment-outcome.refused.withdrawn | 25 | 25 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.method-rank.attempts | 6054 | 6032 | 0 | [-22, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.method-rank.refused.no-eligible-target | 75 | 72 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.method-rank.refused.no-need | 60 | 59 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.method-rank.refused.utility | 4402 | 4384 | 0 | [-18, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.offer-candidate.attempts | 754 | 753 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss0.offer-candidate.passed | 754 | 753 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss1.boss-signup-candidate.attempts | 992 | 984 | 0 | [-8, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss1.boss-signup-candidate.refused.unknown-meeting | 992 | 984 | 0 | [-8, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss2.boss-signup-candidate.attempts | 992 | 984 | 0 | [-8, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss2.boss-signup-candidate.refused.unknown-meeting | 992 | 984 | 0 | [-8, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss3.boss-signup-candidate.attempts | 992 | 984 | 0 | [-8, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss3.boss-signup-candidate.refused.unknown-meeting | 992 | 984 | 0 | [-8, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss4.boss-signup-candidate.attempts | 992 | 984 | 0 | [-8, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.boss4.boss-signup-candidate.refused.unknown-meeting | 992 | 984 | 0 | [-8, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-accepted.attempts | 6201 | 6198 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-accepted.passed | 2364 | 2364 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-accepted.refused.refused | 3803 | 3798 | 0 | [-5, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-candidate.attempts | 6767 | 6763 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-candidate.passed | 2872 | 2872 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-candidate.refused.utility | 2400 | 2395 | 0 | [-5, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-due.attempts | 3775 | 3773 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-due.passed | 2045 | 2045 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-due.refused.utility | 1583 | 1584 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-outcome.attempts | 5411 | 5415 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-outcome.passed | 3703 | 3708 | 0 | [0, 5] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-outcome.refused.withdrawn | 103 | 103 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-proposed.attempts | 14516 | 14516 | 0 | [0, 16] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-proposed.passed | 6057 | 6055 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-proposed.refused.insufficient-col | 1557 | 1557 | 0 | [0, 11] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-proposed.refused.invalid-params | 1818 | 1822 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-proposed.refused.missing-items | 144 | 145 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.commitment-proposed.refused.party-full | 1198 | 1198 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.housing-candidate.attempts | 62260 | 62260 | 0 | [0, 67] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.housing-candidate.refused.insufficient-col | 13147 | 13147 | 0 | [0, 10] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.housing-candidate.refused.no-vacancy | 44983 | 45034 | 0 | [0, 51] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.housing-candidate.refused.reserve | 1639 | 1639 | 0 | [0, 6] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.housing-choice.attempts | 2008 | 2008 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.housing-choice.refused.busy | 16 | 17 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.items-sold.attempts | 2266 | 2266 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.items-sold.passed | 2266 | 2266 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.items.held_units | 1857 | 1863 | 0 | [0, 6] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.life-choice.attempts | 10696 | 10696 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.life-choice.passed | 7609 | 7611 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.life-choice.refused.busy | 259 | 259 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.life-choice.refused.follower | 949 | 949 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.life-choice.refused.no-room | 1862 | 1862 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-choice.attempts | 1386 | 1393 | 0 | [0, 7] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-choice.passed | 1089 | 1097 | 0 | [0, 8] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-choice.refused.no-room | 161 | 161 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-experiment.attempts | 296964 | 296964 | 0 | [0, 784] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-experiment.refused.missing-skill | 296964 | 296964 | 0 | [0, 784] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-materials.attempts | 82117 | 82117 | 0 | [0, 211] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-materials.refused.missing-fuel | 4350 | 4350 | 0 | [0, 8] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-materials.refused.missing-keys | 71436 | 71436 | 0 | [0, 203] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-practitioner.attempts | 2826 | 2830 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-practitioner.passed | 2802 | 2806 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-recipe.attempts | 1958119 | 1958119 | 0 | [0, 1608] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-recipe.passed | 96926 | 96926 | 0 | [0, 108] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-recipe.refused.unknown-recipe | 1861193 | 1861193 | 0 | [0, 1500] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-station-candidate.attempts | 95473 | 95473 | 0 | [0, 108] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-station-candidate.passed | 81990 | 81990 | 0 | [0, 211] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-station-candidate.refused.station-unavailable | 5879 | 5879 | 0 | [-103, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-stock-room.attempts | 84599 | 84599 | 0 | [0, 322] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.making-stock-room.passed | 83273 | 83273 | 0 | [0, 322] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-binding.attempts | 14118 | 14118 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-binding.passed | 10425 | 10425 | 0 | [0, 9] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-binding.refused.insufficient-col | 78 | 78 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-binding.refused.no-eligible-partner | 1142 | 1142 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-binding.refused.no-eligible-target | 576 | 576 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-binding.refused.no-need | 985 | 985 | 0 | [-5, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-binding.refused.no-room | 110 | 110 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-binding.refused.unknown-recipe | 213 | 213 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-rank.attempts | 35733 | 35695 | 0 | [-38, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-rank.passed | 8377 | 8377 | 0 | [0, 11] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-rank.refused.insufficient-col | 78 | 78 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-rank.refused.no-eligible-partner | 1106 | 1106 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-rank.refused.no-eligible-target | 366 | 366 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-rank.refused.no-need | 928 | 928 | 0 | [-5, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-rank.refused.no-room | 103 | 103 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-rank.refused.unknown-recipe | 213 | 213 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-rank.refused.utility | 23042 | 23005 | 0 | [-37, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-retention.attempts | 24917 | 24926 | 0 | [0, 9] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-retention.passed | 20985 | 20985 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-retention.refused.protected | 3913 | 3918 | 0 | [0, 5] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-score.attempts | 203065 | 203052 | 0 | [-13, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-score.passed | 122930 | 122930 | 0 | [0, 21] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-score.refused.already-grouped | 3148 | 3148 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-score.refused.missing-items | 12055 | 12055 | 0 | [-17, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-score.refused.no-need | 1744 | 1744 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.method-score.refused.utility | 60469 | 60452 | 0 | [-17, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-candidate.attempts | 133751 | 133751 | 0 | [0, 47] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-candidate.passed | 133751 | 133751 | 0 | [0, 47] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-consideration.attempts | 109804 | 109804 | 0 | [0, 57] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-consideration.passed | 109804 | 109804 | 0 | [0, 57] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-cooldown.attempts | 299368 | 299368 | 0 | [0, 280] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-cooldown.passed | 277052 | 277052 | 0 | [0, 216] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-cooldown.refused.duplicate | 22316 | 22316 | 0 | [0, 64] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-partners.attempts | 109804 | 109804 | 0 | [0, 57] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-partners.passed | 49116 | 49161 | 0 | [0, 45] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-partners.refused.target-unavailable | 59965 | 59965 | 0 | [0, 12] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-prerequisite.attempts | 838354 | 838354 | 0 | [0, 531] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-prerequisite.passed | 448070 | 448070 | 0 | [0, 442] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-prerequisite.refused.distrusted | 1060 | 1054 | 0 | [-6, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-prerequisite.refused.not-allowed-here | 142 | 142 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-prerequisite.refused.utility | 355855 | 355951 | 0 | [0, 96] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-resources.attempts | 33343 | 33376 | 0 | [0, 33] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-resources.passed | 24769 | 24769 | 0 | [0, 19] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.offer-resources.refused.busy-promise | 8296 | 8310 | 0 | [0, 14] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.party-candidate.attempts | 55444 | 55222 | 0 | [-222, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.party-candidate.passed | 51617 | 51398 | 0 | [-219, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.party-candidate.refused.under-level | 3769 | 3766 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-act.attempts | 84022 | 83869 | 0 | [-153, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-act.passed | 73631 | 73454 | 0 | [-177, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-act.refused.insufficient-col | 1562 | 1562 | 0 | [0, 11] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-act.refused.invalid-params | 2215 | 2215 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-act.refused.missing-items | 432 | 432 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-act.refused.not-at-location | 307 | 306 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-act.refused.party-full | 1205 | 1205 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-act.refused.target-unavailable | 4620 | 4620 | 0 | [0, 8] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-action.attempts | 25708 | 25719 | 0 | [0, 11] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-action.passed | 23891 | 23899 | 0 | [0, 8] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-action.refused.invalid-params | 400 | 403 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-completion.attempts | 1664 | 1665 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-completion.passed | 1635 | 1637 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.resolver-completion.refused.target-unavailable | 28 | 28 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.step-binding.attempts | 40518 | 40518 | 0 | [0, 6] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.step-binding.passed | 35248 | 35248 | 0 | [0, 23] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.step-binding.refused.insufficient-col | 119 | 119 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.step-binding.refused.no-eligible-partner | 1191 | 1191 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.step-binding.refused.no-eligible-supplier | 14 | 14 | 0 | [-6, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.step-binding.refused.no-eligible-target | 1337 | 1337 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.step-binding.refused.no-need | 1222 | 1222 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.step-binding.refused.no-room | 174 | 174 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.step-binding.refused.unknown-recipe | 354 | 354 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-available.attempts | 916 | 915 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-available.passed | 238 | 237 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-begun.attempts | 305 | 304 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-begun.passed | 295 | 294 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-choice.attempts | 2252 | 2252 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-choice.passed | 1729 | 1729 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-choice.refused.busy | 272 | 272 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-choice.refused.follower | 160 | 160 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-completed.passed | 266 | 267 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-completed.refused.target-unavailable | 28 | 28 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-needed.attempts | 2031 | 2028 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+funnel.treatment-needed.passed | 2031 | 2028 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+groups.departures | 76 | 74 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+groups.voluntary_departures | 76 | 74 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+home.inn_paid | 29340 | 29340 | 0 | [0, 50] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+home.rent_share_of_spending_permille | 150 | 150 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+injuries.light | 70 | 70 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.col.held | 220031 | 221699 | 0 | [0, 1668] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.col.sink.beds | 29340 | 29340 | 0 | [0, 50] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.col.sink.bulk-stock | 10409 | 10437 | 0 | [0, 96] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.col.sink.food | 19808 | 19808 | 0 | [0, 12] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.col.sink.gear | 103896 | 103032 | 0 | [-864, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.col.sink.pastimes | 11389 | 11401 | 0 | [0, 12] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.col.sink.remedies | 36816 | 36816 | 0 | [0, 37] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.col.sink.repairs | 780 | 800 | 0 | [0, 20] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.col.source.item-sales | 13286 | 13286 | 0 | [-7, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.col.source.monsters | 264349 | 264349 | 0 | [0, 416] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.col.source.stock-sales | 143059 | 143059 | 0 | [0, 622] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.118.entered | 86 | 84 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.118.held | 3 | 3 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.118.source.found | 86 | 84 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.120.entered | 234 | 235 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.120.held | 14 | 14 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.120.source.found | 234 | 235 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.122.entered | 86 | 86 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.122.held | 3 | 3 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.122.source.found | 86 | 86 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.142.col_earned | 128 | 128 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.142.held | 0 | 0 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.142.left | 78 | 78 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.142.loss.sold | 52 | 52 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.148.col_earned | 184 | 184 | 0 | [-10, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.148.held | 2 | 2 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.148.left | 103 | 103 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.148.loss.sold | 72 | 72 | 0 | [-4, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1557.col_spent | 2185 | 2189 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1557.entered | 607 | 608 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1557.left | 607 | 608 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1557.loss.eaten | 607 | 608 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1557.source.bought | 607 | 608 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1558.col_spent | 6230 | 6230 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1558.entered | 2457 | 2457 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1558.held | 294 | 295 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1558.left | 2164 | 2164 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1558.loss.eaten | 2164 | 2164 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1558.source.bought | 2429 | 2429 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1561.col_spent | 1312 | 1312 | 0 | [0, 5] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1561.entered | 234 | 234 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1561.left | 234 | 234 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1561.loss.eaten | 234 | 234 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.1561.source.bought | 232 | 232 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.165.entered | 3 | 3 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.165.left | 0 | 1 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.165.source.dropped | 3 | 3 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.17.col_spent | 504 | 589 | 0 | [0, 85] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.17.entered | 6 | 7 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.17.held | 0 | 1 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.17.source.bought | 6 | 7 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.21.entered | 1430 | 1430 | 0 | [0, 50] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.21.left | 1430 | 1430 | 0 | [0, 50] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.21.loss.converted-to-stock | 1141 | 1156 | 0 | [0, 15] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.21.loss.discarded | 338 | 338 | 0 | [0, 35] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.21.source.dropped | 1430 | 1430 | 0 | [0, 50] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.22.entered | 780 | 780 | 0 | [-20, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.22.left | 780 | 780 | 0 | [-20, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.22.loss.converted-to-stock | 682 | 682 | 0 | [0, 9] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.22.loss.discarded | 98 | 98 | 0 | [-29, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.22.source.dropped | 780 | 780 | 0 | [-20, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.23.entered | 2050 | 2050 | 0 | [0, 20] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.23.left | 2050 | 2050 | 0 | [0, 20] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.23.loss.converted-to-stock | 1757 | 1757 | 0 | [0, 28] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.23.loss.discarded | 274 | 266 | 0 | [-8, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.23.source.dropped | 2050 | 2050 | 0 | [0, 20] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.24.entered | 10830 | 10830 | 0 | [0, 10] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.24.left | 10830 | 10830 | 0 | [0, 10] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.24.loss.discarded | 593 | 603 | 0 | [0, 10] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.24.source.dropped | 10830 | 10830 | 0 | [0, 10] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.25.entered | 7280 | 7290 | 0 | [0, 10] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.25.left | 7280 | 7290 | 0 | [0, 10] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.25.loss.converted-to-stock | 6292 | 6302 | 0 | [0, 10] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.25.source.dropped | 7280 | 7290 | 0 | [0, 10] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.28.entered | 1520 | 1520 | 0 | [-10, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.28.left | 1520 | 1520 | 0 | [-10, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.28.loss.converted-to-stock | 942 | 937 | 0 | [-5, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.28.loss.discarded | 526 | 526 | 0 | [-5, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.28.source.dropped | 1520 | 1520 | 0 | [-10, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.37.col_spent | 1818 | 1818 | 0 | [-864, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.37.entered | 2 | 2 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.37.held | 2 | 2 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.37.source.bought | 2 | 2 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.6.col_spent | 2519 | 2519 | 0 | [0, 40] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.6.entered | 64 | 64 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.6.held | 50 | 50 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.6.source.bought | 64 | 64 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.63.held | 10 | 10 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.63.left | 208 | 208 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.63.loss.used | 207 | 207 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.66.col_earned | 1155 | 1155 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.66.entered | 498 | 498 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.66.left | 480 | 481 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.66.loss.sold | 403 | 403 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.66.source.dropped | 498 | 498 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.67.col_earned | 184 | 184 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.67.entered | 135 | 135 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.67.held | 3 | 3 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.67.loss.discarded | 35 | 34 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.67.loss.sold | 104 | 104 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.67.source.dropped | 135 | 135 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.76.entered | 87 | 87 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.76.held | 4 | 4 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.76.left | 83 | 83 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.76.loss.discarded | 37 | 37 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.76.source.dropped | 87 | 87 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.9.col_spent | 12271 | 12271 | 0 | [-88, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.9.entered | 276 | 276 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.9.held | 50 | 48 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.9.source.bought | 276 | 276 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.held | 1857 | 1863 | 0 | [0, 6] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.loss.converted-to-stock | 22871 | 22871 | 0 | [0, 57] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.loss.discarded | 4002 | 4002 | 0 | [0, 5] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.loss.sold | 2266 | 2266 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.loss.used | 510 | 509 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.source.bought | 6165 | 6165 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.items.source.dropped | 27088 | 27150 | 0 | [0, 62] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.service.beds.paid | 29340 | 29340 | 0 | [0, 50] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.service.pastimes.paid | 10458 | 10458 | 0 | [0, 12] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.service.repairs.paid | 780 | 800 | 0 | [0, 20] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.0.col_earned | 56490 | 56490 | 0 | [0, 282] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.0.entered | 16314 | 16314 | 0 | [0, 82] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.0.left | 13546 | 13546 | 0 | [0, 82] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.0.loss.sold | 13212 | 13212 | 0 | [0, 82] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.0.source.converted | 16021 | 16021 | 0 | [0, 82] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.1.col_earned | 23688 | 23688 | 0 | [-140, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.1.col_spent | 3471 | 3567 | 0 | [0, 96] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.1.entered | 4103 | 4103 | 0 | [-17, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.1.held | 460 | 460 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.1.left | 3686 | 3686 | 0 | [-20, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.1.loss.sold | 3524 | 3524 | 0 | [-20, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.1.source.bought | 106 | 109 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.1.source.converted | 3960 | 3960 | 0 | [-20, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.4.col_earned | 55839 | 55839 | 0 | [0, 480] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.4.entered | 8610 | 8649 | 0 | [0, 39] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.4.held | 919 | 919 | 0 | [-21, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.4.left | 7771 | 7821 | 0 | [0, 60] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.4.loss.sold | 7562 | 7562 | 0 | [0, 60] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.4.source.converted | 8572 | 8611 | 0 | [0, 39] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.held | 3603 | 3603 | 0 | [-18, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.loss.sold | 26824 | 26824 | 0 | [0, 122] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.source.bought | 498 | 498 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+ledger.stocks.source.converted | 31218 | 31319 | 0 | [0, 101] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+medicine.dressed.by_another | 20 | 20 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+medicine.dressed.by_another.rough | 1 | 1 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+medicine.hunters.sold_to_shops_mean | 1105 | 1105 | 0 | [0, 9] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+medicine.hunters.wallet_mean | 2382 | 2463 | 0 | [0, 81] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+medicine.living.open_wounds | 9 | 8 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+medicine.medics.wallet_mean | 2533 | 2533 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+medicine.medkit.trips_with_one | 1424 | 1426 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+misinformation_injured_episodes | 673 | 673 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+nerve.relief.eating-together | 114 | 114 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+nerve.relief.fight | 1364 | 1364 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+nerve.relief.inspiration | 34 | 34 | 0 | [0, 5] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+nerve.strain.dark | 680 | 680 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+nerve.strain.trap | 1607 | 1605 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+normal_encounter_participant_attempts | 3787 | 3788 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+normal_encounter_participant_victories | 3786 | 3787 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+obligations.Met | 3741 | 3746 | 0 | [0, 5] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+obligations.Void | 11859 | 11836 | 0 | [-23, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+obligations.Withdrawn | 103 | 103 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+pack.full | 64 | 64 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+pack.full_trips | 977 | 982 | 0 | [0, 5] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+pack.housed_keeping_more_than_a_pack | 18 | 18 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+pack.left_behind | 4013 | 4013 | 0 | [0, 5] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+pack.places.bulk | 290 | 287 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+pack.places.food | 240 | 240 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+pack.places.stacks | 25 | 25 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+pack.trips | 2935 | 2935 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+pack.used_mean_permille | 806 | 806 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+peak_allocation_bound.observer_bytes | 2958972 | 2958972 | 0 | [0, 1195] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+peak_allocation_bound.other_bytes | 17630984 | 17655314 | 32 | [32, 24330] | true | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+peak_allocation_bound_bytes | 27071986 | 27097511 | 32 | [32, 25525] | true | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+raid_attendance_rate_permille | 701 | 701 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+raid_signups_attended | 117 | 116 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+raid_signups_due_terminal | 161 | 160 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+rejected_act_count | 9790 | 9790 | 0 | [0, 24] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+rejected_action_count | 1568 | 1568 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+renown.max_fame | 61499 | 61499 | 0 | [-700, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+retry_fallback_count | 496 | 496 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+snapshot_bytes | 15926079 | 15920878 | 0 | [-5201, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+social.full_cohort.domain_divergent_ties | 3919 | 3919 | 0 | [0, 7] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+social.full_cohort.known_source_beliefs | 29981 | 29981 | 0 | [0, 16] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+social.full_cohort.same_value_repetitions | 75703 | 75703 | 0 | [-77, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+social.living.domain_divergent_ties | 3807 | 3814 | 0 | [0, 7] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+social.living.known_source_beliefs | 29706 | 29722 | 0 | [0, 16] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+social.living.same_value_repetitions | 75703 | 75703 | 0 | [-77, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+social.trajectory.corrections | 76 | 76 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+social.trajectory.provider_fatigue | 11 | 0 | -11 | [-23, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+social.trajectory.strain_changes | 2127 | 2125 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+stock_held.bone | 786 | 786 | 0 | [-21, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+stock_held.metal | 149 | 149 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+story.guild-founded-and-kept | 25 | 24 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+tempo.ambushes | 1094 | 1096 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+tempo.first-blood-fights | 3409 | 3411 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+tempo.first-blood-wins | 3040 | 3040 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+tempo.first-heartened-fights | 373 | 373 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+tempo.first-heartened-wins | 373 | 373 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+tempo.no-turn | 3366 | 3366 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+tempo.openings | 3410 | 3412 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+tempo.unchosen-fights | 1867 | 1867 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+trap.spotted | 66 | 66 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+trap.sprung | 659 | 659 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+trap.sprung.snare | 135 | 134 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+turn_attempt_count | 25169 | 25179 | 0 | [0, 10] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+victories.starting_level.2 | 2292 | 2292 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+victories.starting_level.3 | 837 | 837 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+victories.starting_level.4 | 21 | 21 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+voluntary_intention_switches | 946 | 946 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+water.caught.rarity.common | 447 | 447 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+water.caught.rarity.poor | 186 | 186 | 0 | [-2, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+wealth_gini_permille | 495 | 498 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+whimsy.inspiration_relief_share_permille | 5 | 5 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+whimsy.inspired_appetite | 10 | 10 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+whimsy.inspired_craft | 3 | 4 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+whimsy.journal_firsts | 2284 | 2284 | 0 | [0, 4] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+whimsy.moments_found | 22 | 22 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+whimsy.names_given | 7 | 7 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+whimsy.ways_earned | 691 | 692 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+wins.style.adventurer | 1497 | 1497 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+wins.style.bold | 92 | 92 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+wins.style.cautious | 727 | 727 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+wins.style.duelist | 203 | 203 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+wins.style.medic | 1071 | 1071 | 0 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+wins.weapon.halberd | 138 | 138 | 0 | [-3, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+wins.weapon.hand-axe | 131 | 131 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+wins.weapon.knife | 289 | 288 | 0 | [-1, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+wins.weapon.mace | 216 | 217 | 0 | [0, 1] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+wins.weapon.rapier | 433 | 433 | 0 | [0, 3] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+Rates target 100/1000 (ten percentage points); final outcomes target a relative tenth of a nonzero baseline. Pilot estimates scale empirical bootstrap width and do not establish power or guarantee that three seeds can detect that change.
+seed 1: day 10 Stalled (43939 ms)
+seed 2: day 10 Stalled (27243 ms)
+seed 3: day 10 Stalled (41487 ms)
+Sweep: nerve["rules"].support-fatigue.arg[0]=12
+metric | A median | B median | paired median difference | 95% bootstrap interval | exceeds noise | pairs | tenth-change pilot estimate
+Funnel rates
+funnel.ascent-arrival.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.ascent-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.ascent-departure.rate_permille | 840 | 840 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-arrival.rate_permille | 701 | 701 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-attempt.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-call-candidate.rate_permille | 49 | 49 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-called.rate_permille | 993 | 993 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-caller-present.rate_permille | 905 | 905 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-fight-ready.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-muster.rate_permille | 26 | 26 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-qualification.rate_permille | 312 | 312 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-room.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-signup-candidate.rate_permille | 112 | 112 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-signup.rate_permille | 818 | 818 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-win.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-arrival.rate_permille | 701 | 701 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-attempt.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-call-candidate.rate_permille | 49 | 49 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-called.rate_permille | 993 | 993 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-caller-present.rate_permille | 905 | 905 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-fight-ready.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-muster.rate_permille | 26 | 26 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-qualification.rate_permille | 312 | 312 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-room.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-signup-candidate.rate_permille | 136 | 136 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-signup.rate_permille | 818 | 818 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-win.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.commitment-accepted.rate_permille | 776 | 776 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.commitment-attendance.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.commitment-candidate.rate_permille | 726 | 726 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.commitment-due.rate_permille | 599 | 599 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.commitment-outcome.rate_permille | 552 | 552 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.formed_per_called_permille | 22 | 22 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.method-rank.rate_permille | 201 | 201 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.offer-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss1.boss-call-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss1.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss1.boss-qualification.rate_permille | 371 | 371 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss1.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss1.method-rank.rate_permille | 84 | 84 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-arrival.rate_permille | 666 | 666 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-attempt.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-call-candidate.rate_permille | 12 | 12 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-called.rate_permille | 71 | 71 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-caller-present.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-fight-ready.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-muster.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-qualification.rate_permille | 353 | 353 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-room.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss2.boss-signup.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-win.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-accepted.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-due.rate_permille | 0 | 0 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-outcome.rate_permille | 666 | 666 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.formed_per_called_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.method-rank.rate_permille | 102 | 102 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.offer-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss3.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss4.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-accepted.rate_permille | 386 | 386 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-attendance.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-candidate.rate_permille | 428 | 428 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-due.rate_permille | 547 | 547 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-outcome.rate_permille | 689 | 689 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-proposed.rate_permille | 407 | 407 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.housing-candidate.rate_permille | 5 | 5 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.housing-choice.rate_permille | 864 | 864 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.housing-offer.rate_permille | 554 | 554 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.housing-taken.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.items-sold.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.items-used.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.life-choice.rate_permille | 710 | 710 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.made-equipped.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.made-transferred.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-choice.rate_permille | 855 | 855 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-experiment.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-materials.rate_permille | 26 | 26 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-output.rate_permille | 991 | 991 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-practitioner.rate_permille | 991 | 991 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-recipe.rate_permille | 49 | 49 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-station-candidate.rate_permille | 825 | 825 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-station.rate_permille | 762 | 762 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-stock-room.rate_permille | 985 | 985 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.method-binding.rate_permille | 722 | 722 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.method-rank.rate_permille | 236 | 236 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.method-retention.rate_permille | 842 | 842 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.method-score.rate_permille | 606 | 606 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-consideration.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-cooldown.rate_permille | 925 | 925 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-partners.rate_permille | 445 | 445 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-prerequisite.rate_permille | 539 | 539 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-resources.rate_permille | 751 | 751 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.party-candidate.rate_permille | 922 | 922 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.resolver-act.rate_permille | 876 | 876 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.resolver-action.rate_permille | 933 | 933 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.resolver-completion.rate_permille | 978 | 978 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.step-binding.rate_permille | 855 | 855 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-available.rate_permille | 277 | 277 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-begun.rate_permille | 980 | 980 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-choice.rate_permille | 767 | 767 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-completed.rate_permille | 904 | 904 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-lost.rate_permille | 0 | 0 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.treatment-needed.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-quality.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+Final outcomes
+clear_day | 6 | 6 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+clear_day.floor1 | 6 | 6 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+climb.floor1.boss.fallen_day | 6 | 6 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+climb.floor2.field.fallen_day | 8 | 8 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+day | 10 | 10 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+deaths | 0 | 0 | 0 | [0, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+Rates target 100/1000 (ten percentage points); final outcomes target a relative tenth of a nonzero baseline. Pilot estimates scale empirical bootstrap width and do not establish power or guarantee that three seeds can detect that change.
+seed 1: day 10 Stalled (49363 ms)
+seed 2: day 10 Stalled (32384 ms)
+seed 3: day 10 Stalled (45654 ms)
+Sweep: nerve["rules"].support-fatigue.arg[0]=24
+metric | A median | B median | paired median difference | 95% bootstrap interval | exceeds noise | pairs | tenth-change pilot estimate
+Funnel rates
+funnel.ascent-arrival.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.ascent-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.ascent-departure.rate_permille | 840 | 840 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-arrival.rate_permille | 701 | 701 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-attempt.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-call-candidate.rate_permille | 49 | 49 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-called.rate_permille | 993 | 993 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-caller-present.rate_permille | 905 | 905 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-fight-ready.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-muster.rate_permille | 26 | 26 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-qualification.rate_permille | 312 | 312 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-room.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss-signup-candidate.rate_permille | 112 | 112 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-signup.rate_permille | 818 | 818 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss-win.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-arrival.rate_permille | 701 | 701 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-attempt.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-call-candidate.rate_permille | 49 | 49 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-called.rate_permille | 993 | 993 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-caller-present.rate_permille | 905 | 905 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-fight-ready.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-muster.rate_permille | 26 | 26 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-qualification.rate_permille | 312 | 312 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-room.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.boss-signup-candidate.rate_permille | 136 | 136 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-signup.rate_permille | 818 | 818 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.boss-win.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss0.commitment-accepted.rate_permille | 776 | 776 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.commitment-attendance.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.commitment-candidate.rate_permille | 726 | 726 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.commitment-due.rate_permille | 599 | 599 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.commitment-outcome.rate_permille | 552 | 552 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.formed_per_called_permille | 22 | 22 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.method-rank.rate_permille | 201 | 201 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss0.offer-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss1.boss-call-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss1.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss1.boss-qualification.rate_permille | 371 | 371 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss1.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss1.method-rank.rate_permille | 84 | 84 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-arrival.rate_permille | 666 | 666 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-attempt.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-call-candidate.rate_permille | 12 | 12 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-called.rate_permille | 71 | 71 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-caller-present.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-desired.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-fight-ready.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-muster.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-qualification.rate_permille | 353 | 353 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-room.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss2.boss-signup.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.boss-win.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-accepted.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-due.rate_permille | 0 | 0 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.commitment-outcome.rate_permille | 666 | 666 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.formed_per_called_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.method-rank.rate_permille | 102 | 102 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss2.offer-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.boss3.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.boss4.boss-signup-candidate.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-accepted.rate_permille | 386 | 386 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-attendance.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-candidate.rate_permille | 428 | 428 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-due.rate_permille | 547 | 547 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-outcome.rate_permille | 689 | 689 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.commitment-proposed.rate_permille | 407 | 407 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.housing-candidate.rate_permille | 5 | 5 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.housing-choice.rate_permille | 864 | 864 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.housing-offer.rate_permille | 554 | 554 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.housing-taken.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.items-sold.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.items-used.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.life-choice.rate_permille | 710 | 710 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.made-equipped.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.made-transferred.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-choice.rate_permille | 855 | 855 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-experiment.rate_permille | 0 | 0 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-materials.rate_permille | 26 | 26 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-output.rate_permille | 991 | 991 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-practitioner.rate_permille | 991 | 991 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-recipe.rate_permille | 49 | 49 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-station-candidate.rate_permille | 825 | 825 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-station.rate_permille | 762 | 762 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.making-stock-room.rate_permille | 985 | 985 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.method-binding.rate_permille | 722 | 722 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.method-rank.rate_permille | 236 | 236 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.method-retention.rate_permille | 842 | 842 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.method-score.rate_permille | 606 | 606 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-consideration.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-cooldown.rate_permille | 925 | 925 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-partners.rate_permille | 445 | 445 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-prerequisite.rate_permille | 539 | 539 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.offer-resources.rate_permille | 751 | 751 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.party-candidate.rate_permille | 922 | 922 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.resolver-act.rate_permille | 876 | 876 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.resolver-action.rate_permille | 933 | 933 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.resolver-completion.rate_permille | 978 | 978 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.step-binding.rate_permille | 855 | 855 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-available.rate_permille | 277 | 277 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-begun.rate_permille | 980 | 980 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-candidate.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-choice.rate_permille | 767 | 767 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-completed.rate_permille | 904 | 904 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-lost.rate_permille | 0 | 0 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+funnel.treatment-needed.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+funnel.treatment-quality.rate_permille | 1000 | 1000 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+Final outcomes
+clear_day | 6 | 6 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+clear_day.floor1 | 6 | 6 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+climb.floor1.boss.fallen_day | 6 | 6 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+climb.floor2.field.fallen_day | 8 | 8 | 0 | [0, 0] | false | 1 | inconclusive: fewer than three observed pairs
+day | 10 | 10 | 0 | [0, 0] | false | 3 | inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured
+deaths | 0 | 0 | 0 | [0, 0] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+Other measured changes and counts
+chronicle_storage_bytes | 3819848 | 3819849 | 1 | [0, 2] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+peak_allocation_bound.other_bytes | 17630984 | 17631016 | 32 | [32, 32] | true | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+peak_allocation_bound_bytes | 27071986 | 27072018 | 32 | [32, 32] | true | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+social.trajectory.provider_fatigue | 11 | 22 | 11 | [0, 24] | false | 3 | not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics
+Rates target 100/1000 (ten percentage points); final outcomes target a relative tenth of a nonzero baseline. Pilot estimates scale empirical bootstrap width and do not establish power or guarantee that three seeds can detect that change.
+experiment: /workspace/scratch/social-qualification/support-sensitivity/experiment.json
