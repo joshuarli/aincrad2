@@ -1375,8 +1375,8 @@ tenth, day 7, as above. (3) Preexisting failures listed above are not cleared.
 fed share of person-days 898 / 884 / 915 per mille (gate: at least 562, C0 seed 1); hungry on day
 30 144 / 236 / 132 per mille (gate: at most 317); poorest tenth who slept in a bed and ate, day 7:
 200 / 350 / 300 per mille (C0 seed 1: 350; band 85%; **still a miss**, day 14 and day 30 not
-read at handoff); the person-cooked share of servings read 94 to 98 per mille-hundreds
-(940 to 979 per mille) from day 7 on, which is far above the ramp and should be re-read against the
+read at handoff); the person-cooked share of servings read 939 to 979 per mille
+(94% to 98%) from day 7 on, which is far above the ramp and should be re-read against the
 sitting definition of the metric (§11.1) in C2 before it is trusted as the fresh-meal share.
 At handoff the tree compiles, `a2-agent` (391), `a2-content` (64) and `a2-model` tests pass,
 `a2-cardinal codex-gaps content` reports 0 unsaid and `check-bridge` passes.
