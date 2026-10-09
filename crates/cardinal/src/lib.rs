@@ -523,7 +523,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),10);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),35);assert_eq!(first.verbs.len(),107);
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),10);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),37);assert_eq!(first.verbs.len(),115);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
         let death=&first.chronicle_kinds.iter().find(|kind|kind.name=="death").unwrap().schema;
@@ -1052,10 +1052,10 @@ mod tests {
     fn the_shipped_tree_holds_what_a_sheet_is_dealt_from() {
         use a2_content::runtime::{ScaleName,TraitName};
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(128,16,15,36));
+        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(132,16,15,36));
         assert_eq!(pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).max().unwrap().index(),35,"the dishes of the backgrounds come first, whoever else names one");
         let count=|family:TraitFamily|pack.traits.iter().filter(|def|def.family==family).count();
-        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle,TraitFamily::Innate].map(count),[7,16,14,5,24,8,2,2,46,4]);
+        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle,TraitFamily::Innate].map(count),[7,16,14,5,24,8,2,2,50,4]);
         // The axes decision code reads keep their names, in the order they are drawn; longing is drawn last.
         // Files are read by path, so traits written in files before the traits file come first.
         let axes:Vec<&TraitDef>=pack.traits.iter().filter(|def|def.family==TraitFamily::Temperament).collect();
