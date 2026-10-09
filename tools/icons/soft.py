@@ -174,20 +174,6 @@ def gauntlet():
         ('b', smooth([(5.6,15.4,'k'),(12,14.8),(18.4,15.4,'k'),(18.6,20.4,'k'),(12,21.0),(5.4,20.4,'k')], True)),
     ], lines=['M8.4 10.6Q12.4 11.6 16.4 10.6', 'M9.0 18.0L15.4 18.0'], check=False)
 
-def eel():
-    c = path_through([(21.0,17.2),(17.8,19.4),(13.6,18.0),(10.4,14.4),(7.6,11.4),(5.0,10.6),(3.2,12.0)], 9)
-    n = len(c)
-    widths = [0.35 + 0.95 * (i / (n - 1)) ** 0.7 for i in range(n)]
-    L, R = ribbon(c, widths)
-    # a low dorsal and anal fin as a thin frill along both edges
-    fin_t = [(x + (x - c[i][0]) * 0.3, y + (y - c[i][1]) * 0.3) for i, (x, y) in enumerate(L)][: int(n * 0.8)]
-    raw('eel', 'a: back  b: belly  c: fin', [
-        ('c', poly(fin_t + L[: int(n * 0.8)][::-1])),
-        ('a', poly(L + R[::-1]) + poly([(c[-1][0] + 1.35 * math.cos(2 * math.pi * k / 14) - 0.4, c[-1][1] + 1.0 * math.sin(2 * math.pi * k / 14)) for k in range(14)])),
-        ('b', poly([R[i] for i in range(n)] + [c[i] for i in range(n)][::-1]), True),
-        ('a-light', poly([L[i] for i in range(n)] + [((L[i][0] * 0.55 + c[i][0] * 0.45), (L[i][1] * 0.55 + c[i][1] * 0.45)) for i in range(n)][::-1])),
-    ], lines=['M5.6 11.0Q4.4 11.2 3.6 12.0', 'M4.2 12.7L3.4 12.5'], fills=[eye(4.7, 11.1, 0.28)], check=False)
-
 def fish_bottom():
     body = smooth([(2.5,12.6),(3.6,10.8),(6.4,9.6),(10.2,9.2),(14.0,9.8),(17.4,11.2),(18.4,12.3),(17.4,13.4),(14.0,14.6),(10.0,15.2),(6.0,14.9),(3.4,14.0)], True)
     tail = smooth([(17.6,12.2,'k'),(19.6,10.6),(21.8,10.4,'k'),(21.6,12.4),(21.8,14.4,'k'),(19.6,14.0)], True)
@@ -201,4 +187,4 @@ def fish_bottom():
         ('a-shade', smooth([(8.0,12.0),(13.0,12.2),(17.2,12.2),(13.0,13.0),(8.0,12.8)], True)),
     ], lines=['M2.8 12.9Q1.8 14.2 2.0 15.8', 'M3.6 13.8Q2.8 15.6 3.0 17.4', 'M3.2 11.8Q2.0 11.0 2.2 9.6', 'M6.4 10.0L6.0 14.6'], fills=[eye(5.0,11.3,0.4)], check=False)
 
-vest(); hide(); fish_slim(); fish_deep(); fish_long(); bottle(); cloak(); coat(); hood(); cap(); leggings(); bracers(); gauntlet(); eel(); fish_bottom()
+vest(); hide(); fish_slim(); fish_deep(); fish_long(); bottle(); cloak(); coat(); hood(); cap(); leggings(); bracers(); gauntlet(); fish_bottom()

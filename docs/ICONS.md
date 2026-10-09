@@ -66,12 +66,14 @@ contact sheet alone.
 - **Composition.** Long things lie on the diagonal from lower left to upper right,
   with the hand's end at the lower left. Everything else sits upright and centred, a
   little below the middle so it has ground under it.
-- **A large creature is a head, not a body.** A wolf, a boar, a bull, a goat, a kobold,
-  an elf are drawn as a portrait in profile or three quarters, like an erased head on a
-  coat of arms. A whole animal at this size is a smudge of legs. Small creatures that
-  are recognised by their whole shape (a wasp, a moth, a worm, a serpent, a spider, a
-  bat) are drawn whole. A creature faces left, neither bares its teeth nor looks at the
-  viewer.
+- **A creature is a face, not a body.** Every monster is drawn as a head portrait, like
+  an erased head on a coat of arms: no shoulders, limbs, held weapons or tails. A whole
+  animal at this size is a smudge of legs, and a bust with a weapon is a body in all but
+  name. Variants of one kind (kobold spear from kobold axe) differ by what the head
+  carries: helm, crest, ear, scar, colour. A creature faces left, neither bares its
+  teeth nor looks at the viewer. Symmetric arthropods (spider, beetle, crab, wasp,
+  moth, cicada, bat and the like) are drawn face-on instead, since a profile says
+  nothing about them.
 - **Proportion.** True, a little sturdy. A sword's blade is as long as a blade is.
 - **Nothing is said twice.** Rarity is the plate's border and is the report's to
   draw. Quality, plus and wear are never in the drawing.
