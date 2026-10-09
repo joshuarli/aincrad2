@@ -140,6 +140,9 @@ contract! {
         /// Open a practice in the safe place the actor is in, in place of any they kept
         /// elsewhere, or with `open` false close the one they keep.
         Practise { open: bool },
+        /// End the actor's apprenticeship with `with`, whichever of the two they are: an
+        /// apprentice who ends it has left, a master who ends it has released them.
+        EndApprenticeship { with: PlayerId },
         GuildConstitution {rule:crate::GuildRule},
         GuildAttackOrder {to:PlayerId,target:PlayerId},
         SetGuildCombatOrder {order:crate::GuildCombatOrder},
@@ -314,6 +317,10 @@ contract! {
         RaidSignup { boss: BossId },
         /// The proposer teaches the recipe for the fee.
         Lesson { recipe: RecipeId, fee: u32, at: LocationId, window: Window },
+        /// The proposer takes the recipient as an apprentice in `skill` for `days` days,
+        /// from when both are at `at` within the window: the recipient works beside the
+        /// proposer and has a lesson, for `fee` each, when the proposer works at the skill.
+        Apprenticeship { skill: SkillId, fee: u32, days: u16, at: LocationId, window: Window },
         /// A pastime had together.
         Outing { pastime: PastimeId, at: LocationId, window: Window },
         Spar { at: LocationId, window: Window },
@@ -458,6 +465,15 @@ mod tests {
     fn shared_conformance_fixture_roundtrips() {
         let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/turn.json")).unwrap();
         let turn: Turn = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(serde_json::to_value(turn).unwrap(), value);
+    }
+
+    #[test]
+    fn a_master_offers_a_term_and_either_ends_one_in_the_shared_wire_shape() {
+        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/apprenticeship.json")).unwrap();
+        let turn: Turn = serde_json::from_value(value.clone()).unwrap();
+        let offer = Proposal::Apprenticeship { skill: SkillId(5), fee: 20, days: 14, at: LocationId(0), window: Window { start: SimTime(600), end: SimTime(660) } };
+        assert_eq!(turn, Turn { acts: vec![Act::Propose { to: PlayerId(23), proposal: offer, via: None }, Act::EndApprenticeship { with: PlayerId(41) }], action: Action::Wait { minutes: 60 } });
         assert_eq!(serde_json::to_value(turn).unwrap(), value);
     }
 

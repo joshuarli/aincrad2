@@ -192,6 +192,7 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
             Command::Act(if command=="stow"{Act::Stow{goods}}else{Act::Take{goods}})
         }
         "name-heir"=>Command::Act(Act::NameHeir{heir:words.get(1).map(|value|player(view,world,value)).transpose()?}),
+        "end-apprenticeship"=>Command::Act(Act::EndApprenticeship{with:player(view,world,arg(1,"master or apprentice")?)?}),
         "collect"=>Command::Act(Act::Collect{batch:number(arg(1,"batch")?,"batch")?}),
         "announce-raid"=>Command::Act(Act::AnnounceRaid{boss:BossId(number(arg(1,"boss ID")?,"boss ID")?),at:location(content,arg(2,"meeting location")?)?,window:Window{start:crate::parse_time(arg(3,"window start")?)?,end:crate::parse_time(arg(4,"window end")?)?}}),
         _=>return Err(format!("unknown command {command}; use help or a complete Turn JSON object").into()),

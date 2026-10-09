@@ -1597,6 +1597,13 @@ world_policy!(MaterialsRulesPolicy {
     hunt_hours: u8 => policy_child_value("hunt-hours", 0),
     leaning: u16 => policy_child_value("leaning", 0),
     errand_grade: u8 => policy_child_value("errand-grade", 0),
+    apprentice_fee: u16 => policy_child_value("apprentice-fee", 0),
+    apprentice_days: u16 => policy_child_value("apprentice-days", 0),
+    apprentice_max_days: u16 => policy_child_value("apprentice-max-days", 0),
+    apprentice_labour: u16 => policy_child_value("apprentice-labour", 0),
+    apprentice_lesson_gain: u16 => policy_child_value("apprentice-lesson-gain", 0),
+    graduation_lessons: u16 => policy_child_value("graduation-lessons", 0),
+    pupils_for_name: u16 => policy_child_value("pupils-for-name", 0),
 });
 
 world_policy!(CrimePolicy {

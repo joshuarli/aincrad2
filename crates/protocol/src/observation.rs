@@ -81,7 +81,15 @@ contract! {
     #[derive(Default)]
     pub struct MakingStatus { pub stocks: [u16; 5], pub parts: [u8; 5], pub recipes: Vec<RecipeId>,
         /// What the person has standing somewhere until it is ready.
-        pub batches: Vec<BatchStatus> }
+        pub batches: Vec<BatchStatus>,
+        /// The apprenticeships the person is in, as master or as apprentice: at most one
+        /// of each.
+        pub apprenticeships: Vec<ApprenticeshipStatus> }
+
+    /// An apprenticeship as either of its two sees it: `term` is the agreement that
+    /// opened it, `fee` what each lesson costs the apprentice, `ends` when its days are
+    /// out, `lessons` how many have been given and `last_lesson_day` the day of the last.
+    pub struct ApprenticeshipStatus { pub term: CommitmentId, pub master: PlayerId, pub apprentice: PlayerId, pub skill: SkillId, pub fee: u32, pub began: SimTime, pub ends: SimTime, pub lessons: u16, pub last_lesson_day: Option<u32> }
 
     /// Something of the person's that stands until `ready`. `batch` is what `collect`
     /// names it by; `grade` is what it would be taken at now.

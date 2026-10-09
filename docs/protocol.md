@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`27`), bumped on any breaking change; every observation
+constant in the crate (`28`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -68,6 +68,11 @@ the same subjective decision state.
   are null. `self.knowledge_sales_this_week` counts the player's completed paid
   fact/guide exchanges in the current calendar week (`floor(day / 7)`), once per
   exchange regardless of the number of topics or books.
+- **`self.making.apprenticeships`** lists the apprenticeships the person is in, as master
+  or as apprentice (at most one of each): the agreement that opened it (`term`), `master`,
+  `apprentice`, `skill`, the `fee` a lesson costs, `began`, `ends`, the `lessons` given and
+  the day of the last (`last_lesson_day`). Nobody else's terms are shown
+  ([knowledge-and-social.md](knowledge-and-social.md#lessons-and-apprenticeships)).
 - **`self.conditions`** lists what the person is carrying for now, in the order it was
   taken on: each a condition `kind`, the `grade` it is held at (1 to 5; always 1 for a
   condition that has no grades) and `until`, the minute it runs out. **`self.habits`**
@@ -118,7 +123,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 27,
+  "protocol": 28,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {

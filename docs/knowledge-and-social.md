@@ -631,8 +631,47 @@ Other proposals create commitments for the systems that own them: `Membership`,
 `GuildBacking`, `GuildPact`, `GuildMerger`, `GuildOrder` and `GuildAttackOrder`
 ([GUILDS.md](GUILDS.md)); `Duel` and `Bribe` ([RENOWN.md](RENOWN.md)); `Date`,
 `Marriage`, `Intimacy` and `Reconcile` ([RELATIONSHIPS.md](RELATIONSHIPS.md));
-`Lesson`, `Outing`, `Spar`, `Tenancy` and `Loan`. An `Exchange` agreed for a later day may
+`Lesson`, `Apprenticeship`, `Outing`, `Spar`, `Tenancy` and `Loan`. An `Exchange` agreed for a later day may
 ask for goods the other does not hold yet: an order.
+
+### Lessons and apprenticeships
+
+A `Lesson { recipe, fee, at, window }` passes one recipe the teacher knows to a pupil who
+could follow it and does not know it, when the two have been together at the place for a
+lesson's length (`lesson-minutes`); the pupil pays the fee, gains a `taught-me` tie and the
+teacher a `taught-craft` deed (`lesson-given`).
+
+An `Apprenticeship { skill, fee, days, at, window }` is a standing arrangement over lessons.
+The proposer, who must have the skill slotted, is the master. When both are at `at` in the
+window the term opens (`apprenticed`), provided the apprentice has the skill slotted by then
+(they are waited for until the window closes) and neither is already master or apprentice
+of another term; otherwise the agreement comes to nothing. A term lasts `days` days. Whenever
+the master finishes a piece of work in the term's skill with the apprentice at hand (at the
+same place and not travelling, resting, hunting, exploring, fighting a boss, foraging or
+fishing), the apprentice has that day's lesson if they have not had one and can pay `fee`:
+it is a `lesson-given` like any other, naming the term as its agreement, with its tie and
+deed. It teaches the recipe if a book teaches it and the apprentice could follow it, and
+`apprentice-lesson-gain` points of the skill (before their learning rate and the room left),
+as far as the master's work can take anyone (its tier's training ceiling) and never past the
+master's own proficiency. Work the master begins with the apprentice at hand takes
+`apprentice-labour` per mille less time; the station is still paid for the work's hours. The
+skill is the term's and the station and recipe the master's own work's, so the arrangement
+serves any trade.
+
+A term ends, and the end is told:
+
+| Outcome | When |
+|---|---|
+| `apprentice-graduated` | its days are out with at least `graduation-lessons` lessons, or the apprentice's proficiency has reached the master's |
+| `apprentice-left` | the apprentice ends it (`end-apprenticeship`), no longer has the skill slotted, or dies |
+| `apprentice-released` | the master ends it, no longer has the skill slotted, dies, is on another floor than the one the term was agreed on, or has no col at a day's turn; or its days are out short of lessons |
+
+Whatever ended it, the apprentice keeps the proficiency and recipes they have, and their
+goods are untouched: a term moves nothing and each lesson is paid for when it is given, so
+nothing is owed either way. A graduate counts to the master (`Making.graduates`), and the
+master whose graduates reach `pupils-for-name` is told as `master-of-pupils`; graduation
+and that name carry the `taught-craft` deed. Both parties see their terms in
+`self.making.apprenticeships`.
 
 ### Commissions in detail
 

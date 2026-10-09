@@ -144,6 +144,20 @@ Careers therefore gate on *can slot* the skill, not on *already has* it. Once op
 third slot goes to the craft of a book the person holds, or to Searching for someone who
 knows of a chest or leans curious; anyone else keeps it free.
 
+**Apprenticeship** ([knowledge-and-social.md](knowledge-and-social.md#lessons-and-apprenticeships)).
+A person with a trade of `apprentice-craft` slotted at `master-proficiency` (100) or more,
+in a safe place, with no apprentice and no offer out, offers a term (`apprentice-fee`,
+`apprentice-days`) to someone here: first whoever they believe practises the trade at
+least `master-lead` (50) below them, then anyone they know. The one asked weighs it at
+`apprenticeship-value` if they are nobody's apprentice, have the skill slotted or a free
+slot their own career does not still want, and can pay for the lessons that make a
+graduate; they slot the skill in the same turn as they accept. An apprentice who has not
+had today's lesson spends the working day by their master, waiting where the master is or
+going to where they saw them last if that was today, somewhere safe, by a known way (scored
+`apprentice-work-priority` against what they meant to do). An apprentice who cannot pay a
+lesson leaves the term; a master whose career has turned to another trade releases their
+apprentice. Which trades take apprentices is content: the arrangement serves any skill.
+
 Proficiency is `Permille`-scaled (0..1000); each gain is scaled by the headroom left and the
 person's own learning rate, `gain × rate × (1000 − proficiency) / 1,000,000` rounded up. The
 bases are `combat-skill-gain`, `searching-skill-gain` and `smithing-skill-gain` in

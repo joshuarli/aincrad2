@@ -129,6 +129,7 @@ pub(super) fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool
         (Proposal::RaidSignup { boss: a }, Proposal::RaidSignup { boss: b }) => a == b,
         (Proposal::Membership, Proposal::Membership) | (Proposal::Friend, Proposal::Friend) | (Proposal::PartyInvite, Proposal::PartyInvite) => true,
         (Proposal::Lesson { recipe: a, .. }, Proposal::Lesson { recipe: b, .. }) => a == b,
+        (Proposal::Apprenticeship { skill: a, .. }, Proposal::Apprenticeship { skill: b, .. }) => a == b,
         (Proposal::Loan { item: a, .. }, Proposal::Loan { item: b, .. }) => a == b,
         _ => false,
     }
@@ -274,6 +275,7 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         Proposal::RaidSignup { .. } => trait_value(view, content, TraitName::Ambition),
         Proposal::Tenancy { dwelling } => super::life::tenancy_value(view, content, *dwelling),
         Proposal::Lesson { recipe, fee, .. } => super::life::lesson_value(view, content, *recipe, *fee),
+        Proposal::Apprenticeship { skill, fee, .. } => super::life::apprenticeship_value(view, content, *skill, *fee),
         Proposal::Loan { item, .. } => super::life::loan_value(view, content, *item),
         // Time with someone draws the sociable, and a bout the bold.
         Proposal::Outing { .. } => trait_value(view, content, TraitName::Sociability),

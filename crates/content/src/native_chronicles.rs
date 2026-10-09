@@ -1457,6 +1457,38 @@ macro_rules! native_chronicles {
                 victim: PlayerId => actor("victim", Person, false, 0),
                 situation: i32 => value("situation", Number, false, 0),
             }
+            Apprenticed("apprenticed", false, None) {
+                master: PlayerId => actor("master", Person, false, 0),
+                apprentice: PlayerId => actor("apprentice", Person, false, 0),
+                term: CommitmentId => commitment("term", Commitment, false, 0),
+                skill: SkillId => value("skill", Skill, false, 0),
+            }
+            ApprenticeGraduated("apprentice-graduated", false, None) {
+                master: PlayerId => actor("master", Person, false, 0),
+                apprentice: PlayerId => actor("apprentice", Person, false, 0),
+                term: CommitmentId => commitment("term", Commitment, false, 0),
+                skill: SkillId => value("skill", Skill, false, 0),
+                lessons: i32 => second("lessons", Number, false, 0),
+            }
+            ApprenticeLeft("apprentice-left", false, None) {
+                master: PlayerId => actor("master", Person, false, 0),
+                apprentice: PlayerId => actor("apprentice", Person, false, 0),
+                term: CommitmentId => commitment("term", Commitment, false, 0),
+                skill: SkillId => value("skill", Skill, false, 0),
+                lessons: i32 => second("lessons", Number, false, 0),
+            }
+            ApprenticeReleased("apprentice-released", false, None) {
+                master: PlayerId => actor("master", Person, false, 0),
+                apprentice: PlayerId => actor("apprentice", Person, false, 0),
+                term: CommitmentId => commitment("term", Commitment, false, 0),
+                skill: SkillId => value("skill", Skill, false, 0),
+                lessons: i32 => second("lessons", Number, false, 0),
+            }
+            MasterOfPupils("master-of-pupils", false, None) {
+                master: PlayerId => actor("master", Person, false, 0),
+                skill: SkillId => value("skill", Skill, false, 0),
+                pupils: i32 => second("pupils", Number, false, 0),
+            }
         }
     };
 }

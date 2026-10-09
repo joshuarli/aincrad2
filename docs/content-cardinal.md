@@ -596,7 +596,8 @@ instant (any number per turn; its minutes are normally 0).
 | `set-policy(policy)` | reflex thresholds, tavern behavior and whether fights are by hand ([protocol.md §8](protocol.md#8-reflexes-and-policy)) |
 | `npc-service(vendor, upgrade \| repair, item)` | the shop smith: fixed fee, 60% of base tempering success, no rare work; repair |
 | `tell(to, facts)` | send beliefs (friends anywhere, others co-located); may be false |
-| `propose(to, proposal)` | exchange · commission · pay · meet · escort · party-invite · friend · raid-sign-up and the other proposal kinds |
+| `propose(to, proposal)` | exchange · commission · pay · meet · escort · party-invite · friend · raid-sign-up · lesson · apprenticeship and the other proposal kinds |
+| `end-apprenticeship(with)` | ends the actor's apprenticeship with `with`: an apprentice leaves it, a master releases them |
 | `announce-raid(boss, at, window)` | establishes an organizer's meeting and sign-up commitment; the announcement spreads as ordinary beliefs |
 | `reply(proposal, accept / refuse)` | creates or declines a commitment |
 | `withdraw(commitment)` | early exit from an obligation |
@@ -606,8 +607,8 @@ instant (any number per turn; its minutes are normally 0).
 | bands and guilds | `found-band`, `leave-group`, `group-policy`, `give-purse`, `pay-from-purse`, `group-stow`, `group-take`, and the guild acts of `guilds.kdl` ([GUILDS.md](GUILDS.md)) |
 | crime, relationships, whimsy | the acts of `crime.kdl`, `violence.kdl`, `verbs-relationships.kdl`, `whimsy.kdl`, `rituals.kdl` and `content/whimsy/` |
 
-There are 21 actions and 80 acts, one resolver each (the registry's `RESOLVERS` lists
-the same 101). `attend` (used in methods) is a step macro over `travel` + `wait`, not
+There are 21 actions and 81 acts, one resolver each (the registry's `RESOLVERS` lists
+the same 102). `attend` (used in methods) is a step macro over `travel` + `wait`, not
 a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
 comes from the verb declarations ([protocol.md](protocol.md)).
 

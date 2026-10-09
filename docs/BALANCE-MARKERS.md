@@ -444,6 +444,15 @@ first aid.
 | Repairs done by a player | at least 10% | at least 25% | at least 40% |
 | Makers who sold to or made for at least three different people that week | at least 30% | at least 45% | at least 60% |
 | Those who took up a trade and dropped it within a week | at most 30% | at most 25% | at most 20% |
+| Apprentices in training, graduations and masters with pupils, by craft | listed | listed | listed |
+
+Apprenticeship is meant to be used and not to distort who does what. Its row reads the
+share of the living in an open term and lists, per craft, the terms opened, those in
+training, how terms ended (graduated, left, released), the masters with a graduate and
+those known for their pupils, and the median proficiency of the living with the craft
+slotted who were ever apprenticed in it against those who were not: the skill pace a term
+gives. It is a watch row; the career-share effect is read from the career and trade rows
+above against a batch without the craft adopted.
 
 ## Quests
 

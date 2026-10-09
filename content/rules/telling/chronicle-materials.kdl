@@ -14,3 +14,8 @@ sentence "book-found" "{finder} came on a copy of {held} at {loc}." family="book
 sentence "book-lost" "{held} lay where {owner} fell at {loc}, with nobody to carry it out." family="books"
 sentence "lesson-given" "{teacher} taught {pupil} to make {recipe} at {loc}." stakes=400
 sentence "last-reader-died" "With {reader} dead, nobody living has read {thing}." stakes=400 family="death"
+sentence "apprenticed" "{master} took {apprentice} as an apprentice in {skill} at {loc}." stakes=400
+sentence "apprentice-graduated" "{apprentice} finished an apprenticeship in {skill} under {master} at {loc}, after {lessons} lessons." stakes=500
+sentence "apprentice-left" "{apprentice} left an apprenticeship in {skill} under {master} after {lessons} lessons." stakes=300
+sentence "apprentice-released" "The apprenticeship of {apprentice} in {skill} under {master} came to an end after {lessons} lessons." stakes=300
+sentence "master-of-pupils" "{master} was known as a master of {skill}, with {pupils} apprentices graduated." stakes=600

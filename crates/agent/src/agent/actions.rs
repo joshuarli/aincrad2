@@ -956,6 +956,10 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
             if accept && group_invitation { joining = true; }
             if accept && matches!(proposal, Proposal::Commission { .. }) { taking_work = true; }
             if accept && romance::shared(proposal) { relationship_busy = true; }
+            // A term in a skill not yet slotted is taken up in the slot it would be learned in.
+            if accept && let Proposal::Apprenticeship { skill, .. } = proposal && let Some(Some(slot)) = super::life::slot_for(view, content, *skill) && essential.len() + 1 < MAX_ACTS_PER_TURN {
+                essential.push(Act::SetSkillSlot { slot, skill: *skill });
+            }
             essential.push(Act::Reply { message: message.id, accept });
         }
     }
