@@ -299,7 +299,7 @@ impl World {
     }
 
     /// Whether two groups feud: either holds a feud with the other that has not run out.
-    pub(crate) fn feuding(&self,a:GroupId,b:GroupId)->bool {
+    pub fn feuding(&self,a:GroupId,b:GroupId)->bool {
         let holds=|from:GroupId,to:GroupId|self.groups.get(from.index()).is_some_and(|group|group.dissolved.is_none()&&group.guild.stances.iter().any(|relation|relation.group==to&&relation.stance==a2_protocol::GuildStance::Feud&&relation.until>self.time));
         a!=b&&(holds(a,b)||holds(b,a))
     }

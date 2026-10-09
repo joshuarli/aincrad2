@@ -328,6 +328,26 @@ and move into the registry when the campaign closes.
 Leisure has a ceiling because a town at play clears nothing, and a floor because a
 front that never rests breaks. Both ends are failures.
 
+## Taverns
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Taverns with a keeper, of those in a town where somebody is | at least 25% | at least 40% | at least 50% |
+| Tavern beds a keeper let to travellers, of the beds they let in the week | at least 50% | at least 50% | at least 50% |
+| Tabs that fell due in the week and were paid | at least 70% | at least 70% | at least 70% |
+| Living people who sat in on a house night in the week | at least 5% | at least 10% | at least 15% |
+| Members of guilds at feud who met at a neutral tavern | n/a | at least 10% | at least 20% |
+
+All five are watch markers, set by judgement before any measurement
+(`crates/worldlab/src/marker_tavern.rs`). A house counts in the first row when somebody
+alive stands in its town that day. A traveller is a guest whose home is in another town,
+or who has none; the row reads the `RoomLet` tuning events and is unobserved where the
+trace does not cover the week. A tab fell due when its window closed in the week; paid is
+its debt met. The house-night row counts distinct patrons of `house-event-held` in the
+week. The last reads `met-on-neutral-ground` over the whole run against the living
+members of guilds holding a feud that day; with no feud it is unobserved, which in a
+200-person world is the usual case.
+
 ## Knowledge
 
 
