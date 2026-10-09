@@ -82,3 +82,10 @@ fresh candidate clears Floor 3 in 0/20 runs, versus 13/20 reference runs. Broad 
 retains 72 pristine workspace failures and two pristine battle-check failures.
 These failures and the runtime increase remain visible in the implementation
 report; no outcome quota was used to conceal them.
+
+
+The completion follow-up extends already-inspected seeds 101–103 to a 90-day cap
+without retuning the frozen candidate. All three clear Floor 3 on days 36, 33 and
+47 respectively. `completion-review-90.json.gz` and the focused review logs retain
+this diagnostic evidence; it is not a fresh qualification sample. Per-floor totals
+in `results.json` use numbered floor records, not assumed positional boss IDs.

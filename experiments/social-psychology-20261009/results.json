@@ -12,6 +12,11 @@
     ],
     "runs": 8,
     "floor3_clears": 6,
+    "clears_by_floor": {
+      "1": 8,
+      "2": 8,
+      "3": 6
+    },
     "invariant_errors": [],
     "median_elapsed_micros": 43908478.5,
     "median_peak_state_bytes": 32228215.5,
@@ -844,6 +849,11 @@
     ],
     "runs": 8,
     "floor3_clears": 0,
+    "clears_by_floor": {
+      "1": 8,
+      "2": 4,
+      "3": 0
+    },
     "invariant_errors": [],
     "median_elapsed_micros": 198205679.0,
     "median_peak_state_bytes": 48503712.5,
@@ -2108,6 +2118,11 @@
     ],
     "runs": 20,
     "floor3_clears": 13,
+    "clears_by_floor": {
+      "1": 20,
+      "2": 19,
+      "3": 13
+    },
     "invariant_errors": [],
     "median_elapsed_micros": 86453318.0,
     "median_peak_state_bytes": 34256288.5,
@@ -2952,6 +2967,11 @@
     ],
     "runs": 20,
     "floor3_clears": 0,
+    "clears_by_floor": {
+      "1": 20,
+      "2": 12,
+      "3": 0
+    },
     "invariant_errors": [],
     "median_elapsed_micros": 146644599.0,
     "median_peak_state_bytes": 48119680.5,
@@ -4199,6 +4219,11 @@
     ],
     "runs": 3,
     "floor3_clears": 1,
+    "clears_by_floor": {
+      "1": 3,
+      "2": 3,
+      "3": 1
+    },
     "invariant_errors": [],
     "median_elapsed_micros": 22059516,
     "median_peak_state_bytes": 33523900,
@@ -5026,6 +5051,11 @@
     ],
     "runs": 3,
     "floor3_clears": 0,
+    "clears_by_floor": {
+      "1": 3,
+      "2": 1,
+      "3": 0
+    },
     "invariant_errors": [],
     "median_elapsed_micros": 63979796,
     "median_peak_state_bytes": 50401293,
@@ -6265,6 +6295,1258 @@
       }
     }
   },
+  "completion-review-90": {
+    "seeds": [
+      101,
+      102,
+      103
+    ],
+    "runs": 3,
+    "floor3_clears": 3,
+    "clears_by_floor": {
+      "1": 3,
+      "2": 3,
+      "3": 3
+    },
+    "invariant_errors": [],
+    "median_elapsed_micros": 62000870,
+    "median_peak_state_bytes": 53906042,
+    "max_sampled_peak_state_bytes": 65161970,
+    "metrics": {
+      "clear_day": {
+        "observed_runs": 3,
+        "median": 4,
+        "min": 4,
+        "max": 9,
+        "sum": 17
+      },
+      "deaths": {
+        "observed_runs": 3,
+        "median": 17,
+        "min": 10,
+        "max": 19,
+        "sum": 46
+      },
+      "decision_count": {
+        "observed_runs": 3,
+        "median": 87543,
+        "min": 81694,
+        "max": 122716,
+        "sum": 291953
+      },
+      "nerve.breaks.1": {
+        "observed_runs": 3,
+        "median": 220,
+        "min": 194,
+        "max": 233,
+        "sum": 647
+      },
+      "nerve.breaks.2": {
+        "observed_runs": 3,
+        "median": 27,
+        "min": 12,
+        "max": 28,
+        "sum": 67
+      },
+      "nerve.breaks.3": {
+        "observed_runs": 3,
+        "median": 10,
+        "min": 4,
+        "max": 12,
+        "sum": 26
+      },
+      "nerve.breaks.4": {
+        "observed_runs": 3,
+        "median": 4,
+        "min": 0,
+        "max": 5,
+        "sum": 9
+      },
+      "nerve.breaks.5": {
+        "observed_runs": 3,
+        "median": 1,
+        "min": 0,
+        "max": 1,
+        "sum": 2
+      },
+      "nerve.deaths_after_break": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.holds.1": {
+        "observed_runs": 3,
+        "median": 21,
+        "min": 12,
+        "max": 25,
+        "sum": 58
+      },
+      "nerve.holds.2": {
+        "observed_runs": 3,
+        "median": 3,
+        "min": 1,
+        "max": 5,
+        "sum": 9
+      },
+      "nerve.holds.3": {
+        "observed_runs": 3,
+        "median": 2,
+        "min": 0,
+        "max": 3,
+        "sum": 5
+      },
+      "nerve.holds.4": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.holds.5": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.level.0": {
+        "observed_runs": 3,
+        "median": 176,
+        "min": 176,
+        "max": 187,
+        "sum": 539
+      },
+      "nerve.level.1": {
+        "observed_runs": 3,
+        "median": 4,
+        "min": 3,
+        "max": 5,
+        "sum": 12
+      },
+      "nerve.level.2": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 1,
+        "sum": 1
+      },
+      "nerve.level.3": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 1,
+        "sum": 1
+      },
+      "nerve.level.4": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.level.5": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 1,
+        "sum": 1
+      },
+      "nerve.marks_deepened": {
+        "observed_runs": 3,
+        "median": 2,
+        "min": 1,
+        "max": 3,
+        "sum": 6
+      },
+      "nerve.relief.alone": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.bath": {
+        "observed_runs": 3,
+        "median": 1043,
+        "min": 844,
+        "max": 1223,
+        "sum": 3110
+      },
+      "nerve.relief.betrayed": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.camp": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.clear-day": {
+        "observed_runs": 3,
+        "median": 182,
+        "min": 158,
+        "max": 271,
+        "sum": 611
+      },
+      "nerve.relief.confiding": {
+        "observed_runs": 3,
+        "median": 556,
+        "min": 136,
+        "max": 714,
+        "sum": 1406
+      },
+      "nerve.relief.cooking-at-home": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.craving": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.dark": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.debt": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.dice": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.drink": {
+        "observed_runs": 3,
+        "median": 671,
+        "min": 502,
+        "max": 757,
+        "sum": 1930
+      },
+      "nerve.relief.drink-return": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.dungeon": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.eating-together": {
+        "observed_runs": 3,
+        "median": 705,
+        "min": 610,
+        "max": 755,
+        "sum": 2070
+      },
+      "nerve.relief.evening-drinking": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.evening-in": {
+        "observed_runs": 3,
+        "median": 638,
+        "min": 376,
+        "max": 661,
+        "sum": 1675
+      },
+      "nerve.relief.fade": {
+        "observed_runs": 3,
+        "median": 7099,
+        "min": 6461,
+        "max": 7767,
+        "sum": 21327
+      },
+      "nerve.relief.fear": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.fight": {
+        "observed_runs": 3,
+        "median": 7531,
+        "min": 7229,
+        "max": 9808,
+        "sum": 24568
+      },
+      "nerve.relief.fishing": {
+        "observed_runs": 3,
+        "median": 461,
+        "min": 281,
+        "max": 556,
+        "sum": 1298
+      },
+      "nerve.relief.friend-died": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.having-done-harm": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.home": {
+        "observed_runs": 3,
+        "median": 4878,
+        "min": 3764,
+        "max": 5330,
+        "sum": 13972
+      },
+      "nerve.relief.homesick": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.inspiration": {
+        "observed_runs": 3,
+        "median": 631,
+        "min": 386,
+        "max": 928,
+        "sum": 1945
+      },
+      "nerve.relief.market-browsing": {
+        "observed_runs": 3,
+        "median": 9,
+        "min": 8,
+        "max": 29,
+        "sum": 46
+      },
+      "nerve.relief.meal": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.meal-out": {
+        "observed_runs": 3,
+        "median": 69,
+        "min": 53,
+        "max": 112,
+        "sum": 234
+      },
+      "nerve.relief.nap-in-grass": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 20,
+        "sum": 20
+      },
+      "nerve.relief.near-death": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.passed-by-trouble": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.quiet-room": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.reading": {
+        "observed_runs": 3,
+        "median": 42,
+        "min": 32,
+        "max": 79,
+        "sum": 153
+      },
+      "nerve.relief.remedy": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.rest": {
+        "observed_runs": 3,
+        "median": 7055,
+        "min": 6298,
+        "max": 7531,
+        "sum": 20884
+      },
+      "nerve.relief.rout": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.saw-death": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.sickness": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.slept-rough": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.sparring": {
+        "observed_runs": 3,
+        "median": 35,
+        "min": 21,
+        "max": 63,
+        "sum": 119
+      },
+      "nerve.relief.tending-plot": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.trap": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.unfed": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.relief.wake": {
+        "observed_runs": 3,
+        "median": 688,
+        "min": 98,
+        "max": 1678,
+        "sum": 2464
+      },
+      "nerve.relief.walk-to-view": {
+        "observed_runs": 3,
+        "median": 116,
+        "min": 105,
+        "max": 146,
+        "sum": 367
+      },
+      "nerve.retested": {
+        "observed_runs": 3,
+        "median": 60,
+        "min": 49,
+        "max": 63,
+        "sum": 172
+      },
+      "nerve.strain.alone": {
+        "observed_runs": 3,
+        "median": 1484,
+        "min": 1454,
+        "max": 1492,
+        "sum": 4430
+      },
+      "nerve.strain.bath": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.betrayed": {
+        "observed_runs": 3,
+        "median": 8510,
+        "min": 7681,
+        "max": 9520,
+        "sum": 25711
+      },
+      "nerve.strain.camp": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.clear-day": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.confiding": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.cooking-at-home": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.craving": {
+        "observed_runs": 3,
+        "median": 71,
+        "min": 49,
+        "max": 212,
+        "sum": 332
+      },
+      "nerve.strain.dark": {
+        "observed_runs": 3,
+        "median": 5069,
+        "min": 3721,
+        "max": 5514,
+        "sum": 14304
+      },
+      "nerve.strain.debt": {
+        "observed_runs": 3,
+        "median": 206,
+        "min": 192,
+        "max": 287,
+        "sum": 685
+      },
+      "nerve.strain.dice": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.drink": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.drink-return": {
+        "observed_runs": 3,
+        "median": 1220,
+        "min": 947,
+        "max": 1412,
+        "sum": 3579
+      },
+      "nerve.strain.dungeon": {
+        "observed_runs": 3,
+        "median": 154,
+        "min": 153,
+        "max": 307,
+        "sum": 614
+      },
+      "nerve.strain.eating-together": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.evening-drinking": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.evening-in": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.fade": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.fear": {
+        "observed_runs": 3,
+        "median": 124,
+        "min": 44,
+        "max": 182,
+        "sum": 350
+      },
+      "nerve.strain.fight": {
+        "observed_runs": 3,
+        "median": 4226,
+        "min": 3873,
+        "max": 5321,
+        "sum": 13420
+      },
+      "nerve.strain.fishing": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.friend-died": {
+        "observed_runs": 3,
+        "median": 449,
+        "min": 138,
+        "max": 1121,
+        "sum": 1708
+      },
+      "nerve.strain.having-done-harm": {
+        "observed_runs": 3,
+        "median": 632,
+        "min": 588,
+        "max": 920,
+        "sum": 2140
+      },
+      "nerve.strain.home": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.homesick": {
+        "observed_runs": 3,
+        "median": 233,
+        "min": 196,
+        "max": 391,
+        "sum": 820
+      },
+      "nerve.strain.inspiration": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.market-browsing": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.meal": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.meal-out": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.nap-in-grass": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.near-death": {
+        "observed_runs": 3,
+        "median": 9,
+        "min": 0,
+        "max": 29,
+        "sum": 38
+      },
+      "nerve.strain.passed-by-trouble": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.quiet-room": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.reading": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.remedy": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.rest": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.rout": {
+        "observed_runs": 3,
+        "median": 81,
+        "min": 40,
+        "max": 123,
+        "sum": 244
+      },
+      "nerve.strain.saw-death": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.sickness": {
+        "observed_runs": 3,
+        "median": 2066,
+        "min": 1584,
+        "max": 2276,
+        "sum": 5926
+      },
+      "nerve.strain.slept-rough": {
+        "observed_runs": 3,
+        "median": 92,
+        "min": 84,
+        "max": 142,
+        "sum": 318
+      },
+      "nerve.strain.sparring": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.tending-plot": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.trap": {
+        "observed_runs": 3,
+        "median": 5588,
+        "min": 4958,
+        "max": 5881,
+        "sum": 16427
+      },
+      "nerve.strain.unfed": {
+        "observed_runs": 3,
+        "median": 2668,
+        "min": 2184,
+        "max": 3562,
+        "sum": 8414
+      },
+      "nerve.strain.wake": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "nerve.strain.walk-to-view": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "ns_per_decision": {
+        "observed_runs": 3,
+        "median": 758940,
+        "min": 684207,
+        "max": 954264,
+        "sum": 2397411
+      },
+      "snapshot_bytes": {
+        "observed_runs": 3,
+        "median": 43238400,
+        "min": 41287913,
+        "max": 61733766,
+        "sum": 146260079
+      },
+      "social.cohort.initial": {
+        "observed_runs": 3,
+        "median": 200,
+        "min": 200,
+        "max": 200,
+        "sum": 600
+      },
+      "social.cohort.living": {
+        "observed_runs": 3,
+        "median": 183,
+        "min": 181,
+        "max": 190,
+        "sum": 554
+      },
+      "social.exposure.level1.broke": {
+        "observed_runs": 3,
+        "median": 220,
+        "min": 194,
+        "max": 233,
+        "sum": 647
+      },
+      "social.exposure.level1.crossings": {
+        "observed_runs": 3,
+        "median": 232,
+        "min": 219,
+        "max": 254,
+        "sum": 705
+      },
+      "social.exposure.level1.held": {
+        "observed_runs": 3,
+        "median": 21,
+        "min": 12,
+        "max": 25,
+        "sum": 58
+      },
+      "social.exposure.level2.broke": {
+        "observed_runs": 3,
+        "median": 27,
+        "min": 12,
+        "max": 28,
+        "sum": 67
+      },
+      "social.exposure.level2.crossings": {
+        "observed_runs": 3,
+        "median": 42,
+        "min": 17,
+        "max": 50,
+        "sum": 109
+      },
+      "social.exposure.level2.held": {
+        "observed_runs": 3,
+        "median": 3,
+        "min": 1,
+        "max": 5,
+        "sum": 9
+      },
+      "social.exposure.level3.broke": {
+        "observed_runs": 3,
+        "median": 10,
+        "min": 4,
+        "max": 12,
+        "sum": 26
+      },
+      "social.exposure.level3.crossings": {
+        "observed_runs": 3,
+        "median": 14,
+        "min": 4,
+        "max": 19,
+        "sum": 37
+      },
+      "social.exposure.level3.held": {
+        "observed_runs": 3,
+        "median": 2,
+        "min": 0,
+        "max": 3,
+        "sum": 5
+      },
+      "social.exposure.level4.broke": {
+        "observed_runs": 3,
+        "median": 4,
+        "min": 0,
+        "max": 5,
+        "sum": 9
+      },
+      "social.exposure.level4.crossings": {
+        "observed_runs": 3,
+        "median": 4,
+        "min": 0,
+        "max": 5,
+        "sum": 9
+      },
+      "social.exposure.level4.held": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "social.exposure.level5.broke": {
+        "observed_runs": 3,
+        "median": 1,
+        "min": 0,
+        "max": 1,
+        "sum": 2
+      },
+      "social.exposure.level5.crossings": {
+        "observed_runs": 3,
+        "median": 5,
+        "min": 0,
+        "max": 13,
+        "sum": 18
+      },
+      "social.exposure.level5.held": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "social.full_cohort.active_losses": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "social.full_cohort.acute_responses": {
+        "observed_runs": 3,
+        "median": 22,
+        "min": 12,
+        "max": 26,
+        "sum": 60
+      },
+      "social.full_cohort.denominator": {
+        "observed_runs": 3,
+        "median": 200,
+        "min": 200,
+        "max": 200,
+        "sum": 600
+      },
+      "social.full_cohort.domain_divergent_ties": {
+        "observed_runs": 3,
+        "median": 6319,
+        "min": 5923,
+        "max": 7203,
+        "sum": 19445
+      },
+      "social.full_cohort.isolated": {
+        "observed_runs": 3,
+        "median": 111,
+        "min": 109,
+        "max": 117,
+        "sum": 337
+      },
+      "social.full_cohort.known_source_beliefs": {
+        "observed_runs": 3,
+        "median": 43495,
+        "min": 41216,
+        "max": 45253,
+        "sum": 129964
+      },
+      "social.full_cohort.persistent_responses": {
+        "observed_runs": 3,
+        "median": 5,
+        "min": 0,
+        "max": 6,
+        "sum": 11
+      },
+      "social.full_cohort.retained_losses": {
+        "observed_runs": 3,
+        "median": 31,
+        "min": 11,
+        "max": 81,
+        "sum": 123
+      },
+      "social.full_cohort.same_value_repetitions": {
+        "observed_runs": 3,
+        "median": 304348,
+        "min": 258829,
+        "max": 381126,
+        "sum": 944303
+      },
+      "social.full_cohort.supported_losses": {
+        "observed_runs": 3,
+        "median": 30,
+        "min": 7,
+        "max": 71,
+        "sum": 108
+      },
+      "social.institution.living.coerced": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "social.institution.living.dependent": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "social.institution.living.known_outside_option": {
+        "observed_runs": 3,
+        "median": 136,
+        "min": 124,
+        "max": 148,
+        "sum": 408
+      },
+      "social.institution.living.members": {
+        "observed_runs": 3,
+        "median": 170,
+        "min": 166,
+        "max": 180,
+        "sum": 516
+      },
+      "social.institution.living.procedurally_legitimate": {
+        "observed_runs": 3,
+        "median": 37,
+        "min": 15,
+        "max": 37,
+        "sum": 89
+      },
+      "social.institution.trajectory.contributed_col": {
+        "observed_runs": 3,
+        "median": 172078,
+        "min": 169203,
+        "max": 184053,
+        "sum": 525334
+      },
+      "social.institution.trajectory.contributing_people": {
+        "observed_runs": 3,
+        "median": 167,
+        "min": 167,
+        "max": 179,
+        "sum": 513
+      },
+      "social.institution.trajectory.dismissed_exits": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "social.institution.trajectory.dues_broken": {
+        "observed_runs": 3,
+        "median": 1,
+        "min": 0,
+        "max": 1,
+        "sum": 2
+      },
+      "social.institution.trajectory.largest_person_contribution": {
+        "observed_runs": 3,
+        "median": 5419,
+        "min": 5094,
+        "max": 5978,
+        "sum": 16491
+      },
+      "social.living.active_losses": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "social.living.acute_responses": {
+        "observed_runs": 3,
+        "median": 22,
+        "min": 12,
+        "max": 26,
+        "sum": 60
+      },
+      "social.living.denominator": {
+        "observed_runs": 3,
+        "median": 183,
+        "min": 181,
+        "max": 190,
+        "sum": 554
+      },
+      "social.living.domain_divergent_ties": {
+        "observed_runs": 3,
+        "median": 6006,
+        "min": 5761,
+        "max": 6696,
+        "sum": 18463
+      },
+      "social.living.isolated": {
+        "observed_runs": 3,
+        "median": 104,
+        "min": 98,
+        "max": 106,
+        "sum": 308
+      },
+      "social.living.known_source_beliefs": {
+        "observed_runs": 3,
+        "median": 41700,
+        "min": 38391,
+        "max": 41900,
+        "sum": 121991
+      },
+      "social.living.persistent_responses": {
+        "observed_runs": 3,
+        "median": 5,
+        "min": 0,
+        "max": 6,
+        "sum": 11
+      },
+      "social.living.retained_losses": {
+        "observed_runs": 3,
+        "median": 31,
+        "min": 11,
+        "max": 80,
+        "sum": 122
+      },
+      "social.living.same_value_repetitions": {
+        "observed_runs": 3,
+        "median": 301066,
+        "min": 251472,
+        "max": 368688,
+        "sum": 921226
+      },
+      "social.living.supported_losses": {
+        "observed_runs": 3,
+        "median": 30,
+        "min": 7,
+        "max": 71,
+        "sum": 108
+      },
+      "social.trajectory.confiding": {
+        "observed_runs": 3,
+        "median": 8,
+        "min": 1,
+        "max": 9,
+        "sum": 18
+      },
+      "social.trajectory.corrections": {
+        "observed_runs": 3,
+        "median": 402,
+        "min": 278,
+        "max": 477,
+        "sum": 1157
+      },
+      "social.trajectory.crossing_breaks": {
+        "observed_runs": 3,
+        "median": 264,
+        "min": 210,
+        "max": 277,
+        "sum": 751
+      },
+      "social.trajectory.crossing_holds": {
+        "observed_runs": 3,
+        "median": 26,
+        "min": 18,
+        "max": 28,
+        "sum": 72
+      },
+      "social.trajectory.explicit_expulsions": {
+        "observed_runs": 3,
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "sum": 0
+      },
+      "social.trajectory.forgiveness": {
+        "observed_runs": 3,
+        "median": 1,
+        "min": 0,
+        "max": 1,
+        "sum": 2
+      },
+      "social.trajectory.known_losses": {
+        "observed_runs": 3,
+        "median": 31,
+        "min": 11,
+        "max": 81,
+        "sum": 123
+      },
+      "social.trajectory.provider_fatigue": {
+        "observed_runs": 3,
+        "median": 87,
+        "min": 10,
+        "max": 94,
+        "sum": 191
+      },
+      "social.trajectory.recovered_response_minutes": {
+        "observed_runs": 3,
+        "median": 582938,
+        "min": 505536,
+        "max": 652422,
+        "sum": 1740896
+      },
+      "social.trajectory.recoveries": {
+        "observed_runs": 3,
+        "median": 222,
+        "min": 215,
+        "max": 267,
+        "sum": 704
+      },
+      "social.trajectory.recoveries_with_onset": {
+        "observed_runs": 3,
+        "median": 222,
+        "min": 215,
+        "max": 267,
+        "sum": 704
+      },
+      "social.trajectory.strain_changes": {
+        "observed_runs": 3,
+        "median": 10310,
+        "min": 9643,
+        "max": 12453,
+        "sum": 32406
+      },
+      "social.trajectory.wakes": {
+        "observed_runs": 3,
+        "median": 953,
+        "min": 52,
+        "max": 2322,
+        "sum": 3327
+      }
+    }
+  },
   "heldout-paired": [
     {
       "seed": 101,
@@ -6485,6 +7767,11 @@
       ],
       "runs": 3,
       "floor3_clears": 0,
+      "clears_by_floor": {
+        "1": 1,
+        "2": 0,
+        "3": 0
+      },
       "invariant_errors": [],
       "median_elapsed_micros": 12842493,
       "median_peak_state_bytes": 26479202,
@@ -7732,6 +9019,11 @@
       ],
       "runs": 3,
       "floor3_clears": 0,
+      "clears_by_floor": {
+        "1": 1,
+        "2": 0,
+        "3": 0
+      },
       "invariant_errors": [],
       "median_elapsed_micros": 14880590,
       "median_peak_state_bytes": 27072544,
@@ -8981,6 +10273,11 @@
       ],
       "runs": 3,
       "floor3_clears": 0,
+      "clears_by_floor": {
+        "1": 1,
+        "2": 0,
+        "3": 0
+      },
       "invariant_errors": [],
       "median_elapsed_micros": 16333286,
       "median_peak_state_bytes": 27098069,
@@ -10228,6 +11525,11 @@
       ],
       "runs": 3,
       "floor3_clears": 0,
+      "clears_by_floor": {
+        "1": 1,
+        "2": 0,
+        "3": 0
+      },
       "invariant_errors": [],
       "median_elapsed_micros": 31238679,
       "median_peak_state_bytes": 27072544,
@@ -11475,6 +12777,11 @@
       ],
       "runs": 3,
       "floor3_clears": 0,
+      "clears_by_floor": {
+        "1": 1,
+        "2": 0,
+        "3": 0
+      },
       "invariant_errors": [],
       "median_elapsed_micros": 30745389,
       "median_peak_state_bytes": 27072576,
@@ -12722,6 +14029,11 @@
       ],
       "runs": 3,
       "floor3_clears": 0,
+      "clears_by_floor": {
+        "1": 1,
+        "2": 0,
+        "3": 0
+      },
       "invariant_errors": [],
       "median_elapsed_micros": 14386640,
       "median_peak_state_bytes": 27072544,

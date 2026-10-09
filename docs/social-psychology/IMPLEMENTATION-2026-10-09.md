@@ -394,3 +394,62 @@ and evidence are delivered on `docs/social-psychological-realism-agent-campaign-
 The unresolved progression and runtime regressions remain qualification blockers;
 this campaign does not authorize changing survival rules or fitting social outcome
 quotas to hide them. Larger-scale and longer-horizon qualification is not claimed.
+
+
+## Completion review after the owner's follow-up
+
+The owner clarified that missing Floor 3 is acceptable for this campaign, while
+a society permanently stuck at Floor 1 would indicate an unacceptable social
+balance problem. This changes the delivery assessment, not the recorded 30-day
+outcomes or the roadmap's wider qualification requirements.
+
+The second pass reviewed subjective evidence and privacy, native consumers of
+reliability, response/loss lifecycles, shared preference/support verbs, consent and
+incident repair, guild authority and sanction paths, serialization and allocation
+accounting against the closure register. No blocking omission was found in these
+reviewed paths. Deliberate bounded scope decisions above remain explicit. The
+submitted artifact checksums and all forty executed fixture mappings were verified.
+A new focused execution passed **82 tests, zero failures**, covering evidence,
+nerve, romance and guild politics, using the previously built all-feature harness:
+
+```sh
+target/iteration-test/build/a2-sim/310691579f49280c/out/a2_sim-310691579f49280c social::tests::exact_duplicate social::tests::recognized_same social::tests::hidden_auditor life::nerve::tests:: relationships::tests:: guild_politics::tests::
+target/iteration/worldlab stuck /workspace/scratch/social-final/heldout-candidate/s101
+target/iteration/worldlab stuck /workspace/scratch/social-final/heldout-candidate/s103
+A2_WORKERS=3 /workspace/scratch/candidate-worldlab batch --seeds 101..103 --metrics-only --players 200 --floors 3 --day-cap 90 -o /workspace/scratch/social-completion-review-90
+```
+
+The frozen production executable was reused; no actor or content tuning was made.
+The three diagnostic seeds were already known from the 30-day comparison. They
+are not a fresh sample or a new twenty-seed qualification. `Stalled` can be assigned
+when the harness reaches its cap as well as by the simulation's authored frontier
+timeout. Explicit per-floor saved records distinguish these cases.
+
+| Seed | Floor 1 clear day | Floor 2 clear day | Floor 3 clear day | Living at completion | Living guild members |
+|---|---:|---:|---:|---:|---:|
+| 101 | 4 | 28 | 36 | 183 | 170 |
+| 102 | 4 | 23 | 33 | 190 | 180 |
+| 103 | 9 | 35 | 47 | 181 | 166 |
+
+All three ended by clearing Floor 3, with no invariant error. Seed 103 had only
+cleared Floor 1 at day 30 but subsequently advanced through both remaining floors.
+The earlier twenty-seed batch already cleared Floor 1 in 20/20 runs and Floor 2
+in 12/20. Its Floor 1 clears ranged from day 2 to day 27.
+
+Saved diagnostics at day 30 also show live fronts. Seed 103 had 57 people on
+Floor 2, 56 at the requested level, 15 holding the clear-boss goal and five recorded
+musters; signup and attendance were short. Seed 101 had 42 people on Floor 3,
+39 at the requested level and 16 holding the boss goal, but only one knew a usable
+route at that instant. Neither was a population trapped on Floor 1. Their later
+clears confirm that the observed bottlenecks were surmountable.
+
+The summary now counts clears from explicit numbered floor records rather than
+assuming a positional boss ID. This reporting improvement preserves every previous
+clear total and adds per-floor counts. The new raw records, provenance and focused
+proof logs are retained in the experiment directory and bound by `SHA256SUMS`.
+
+Under the owner's clarified criterion, the campaign implementation is complete;
+no Floor 1 stall or blocking campaign omission was found in this pass. This does
+not claim a green broad CI, validated human psychology, twenty-seed 90-day
+qualification, or a runtime improvement. The previously measured runtime cost
+and the pristine CI failures remain separate documented limitations.

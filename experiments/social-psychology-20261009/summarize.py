@@ -22,7 +22,8 @@ def summary(data):
     meta = data['metadata']
     keys = sorted(set().union(*(row['metrics']['values'] for row in rows)))
     result = {'seeds': [row['seed'] for row in rows], 'runs': len(rows),
-              'floor3_clears': sum('BossId(3)' in meta[str(row['seed'])]['end_reason'] for row in rows),
+              'floor3_clears': sum(any(floor['floor'] == 3 for floor in meta[str(row['seed'])]['floors']) for row in rows),
+              'clears_by_floor': {str(floor): sum(any(clear['floor'] == floor for clear in meta[str(row['seed'])]['floors']) for row in rows) for floor in [1, 2, 3]},
               'invariant_errors': [row['invariant_error'] for row in rows if row['invariant_error']],
               'median_elapsed_micros': statistics.median(row['elapsed_micros'] for row in rows),
               'median_peak_state_bytes': statistics.median(row['peak_state_bytes'] for row in rows),
@@ -36,7 +37,7 @@ def summary(data):
     return result
 
 results = {}
-for name in ['screen-reference', 'screen-candidate-initial', 'screen-candidate', 'heldout-reference', 'heldout-candidate', 'timing-reference', 'timing-candidate']:
+for name in ['screen-reference', 'screen-candidate-initial', 'screen-candidate', 'heldout-reference', 'heldout-candidate', 'timing-reference', 'timing-candidate', 'completion-review-90']:
     if not (ROOT / (name + '.json')).exists() and not (ROOT / (name + '.json.gz')).exists():
         continue
     results[name] = summary(batch(name))
