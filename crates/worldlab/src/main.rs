@@ -1386,7 +1386,7 @@ mod tests {
     fn concurrent_batch_preserves_requested_seed_order_and_serial_world_hashes() {
         let root=std::env::temp_dir().join(format!("a2-batch-order-{}",std::process::id()));
         let options=RunOptions {seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
-        batch("42,1",&options).unwrap();let rows=read_rows(&root).unwrap();
+        batch("42,1",&options,false).unwrap();let rows=read_rows(&root).unwrap();
         assert_eq!(rows.iter().map(|row|row.seed).collect::<Vec<_>>(),vec![42,1]);
         let content=compile(&options).unwrap();
         for row in rows {let mut world=World::new(&content,&battle_rules().pack,row.seed);world.run_until(cap_time(1).unwrap());world.finish_stalled();assert_eq!(row.final_hash,a2_sim::world::hex(&world.hash()));}
@@ -1435,7 +1435,7 @@ mod tests {
     fn duplicate_batch_seeds_fail_before_creating_run_outputs() {
         let root=std::env::temp_dir().join(format!("a2-batch-duplicates-{}",std::process::id()));
         let options=RunOptions {seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
-        assert!(batch("1,1",&options).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
+        assert!(batch("1,1",&options,false).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
     }
     #[test]
     fn world_writes_history_from_one_completed_saved_simulation() {
