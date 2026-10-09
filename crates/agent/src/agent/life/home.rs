@@ -8,7 +8,7 @@ use a2_base::Lodging;
 use a2_content::runtime::{FactName, SkillName, TraitName};
 use a2_content::stats::Stat;
 use a2_content::{Content, Dues, DwellingDef, DwellingFeature, Entry, ItemKind};
-use a2_protocol::{Act, Action, Bundle, DwellingQuote, Good, HomeStatus, Proposal};
+use a2_protocol::{Act, Action, Bundle, DwellingQuote, Failure, Good, HomeStatus, Proposal};
 use super::{hours, means, outweighs, until_morning, Candidate, Hours};
 use crate::agent::actions::uncommitted_col;
 use crate::agent::{group_follower, known_dead, leads_company, route, safe_town, trait_value, Deliberation};
@@ -156,10 +156,13 @@ fn door<'a>(view:&'a Deliberation,content:&Content,spare:u32,than:Option<&HomeSt
 /// matters what the pack says and more the more tired the person is; by day it is only
 /// the tiredness that asks. Either is weighed against what they meant to do. Someone
 /// who follows another sleeps when the one they follow does, and nobody mustered for a
-/// raid turns in on it.
+/// raid turns in on it. A bed refused for want of col or of leave to sleep here is not asked
+/// for again at once; a failure of anything else (a late answer, a short purchase) is no
+/// reason to stay up.
 fn bed(view:&Deliberation,content:&Content)->Option<Candidate> {
     let (rules,day)=(&content.household,&content.leisure.day);
-    if day.night_urge==0||group_follower(view)||view.me.raid.is_some()||!view.failures.is_empty() {return None;}
+    let refused=view.failures.iter().any(|failure|matches!(failure,Failure::InsufficientCol|Failure::NotAllowedHere));
+    if day.night_urge==0||group_follower(view)||view.me.raid.is_some()||refused {return None;}
     let tired=i32::try_from(mul_div(i64::from(day.night_urge),i64::from(view.me.fatigue),i64::from(content.tuning.fatigue_penalty_at.max(1)))).expect("tiredness fits");
     let at_home=view.me.home.as_deref().is_some_and(|home|content.dwellings[home.dwelling.index()].location==view.me.location);
     let (score,minutes)=if hours(view,content)==Hours::Night {(i32::from(day.night_urge)+tired,until_morning(view,content))}
