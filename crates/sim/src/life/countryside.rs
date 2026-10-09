@@ -100,6 +100,20 @@ impl World {
     pub(crate) fn bundle_known_harmful(&self,giver:PlayerId,bundle:&a2_protocol::Bundle)->bool {
         bundle.goods.iter().any(|good|matches!(good,a2_protocol::Good::Graded {kind,..}|a2_protocol::Good::Items {kind,..} if self.refuse_harmful_food(giver,*kind).is_err()))
     }
+    /// Who a double's harm falls on when one person eats it: the eater, and, for a harm that sours
+    /// the mood of a table, everyone of their company standing with them.
+    fn harm_reaches(&self,eater:PlayerId,harm:ConditionId)->Vec<PlayerId> {
+        let at=self.players[eater.index()].body.location;
+        let diners=if self.content.conditions[harm.index()].name=="worn-down" {self.group_members(eater)}else{vec![eater]};
+        diners.into_iter().filter(|diner|self.players[diner.index()].is_alive()&&self.players[diner.index()].body.location==at).collect()
+    }
+    /// Eating is the one act by which a person's food can harm someone else without passing to them:
+    /// a double whose harm reaches the company at the table. Someone who knows that is refused it
+    /// while anyone else would share the harm; alone, what they eat is their own affair.
+    pub(crate) fn refuse_harm_to_company(&self,eater:PlayerId,kind:ItemKindId)->Result<(),Failure> {
+        let Some(harm)=self.double_of(kind).and_then(|double|double.harm) else {return Ok(());};
+        if self.knows_harm(eater,kind)&&self.harm_reaches(eater,harm).iter().any(|diner|*diner!=eater) {Err(Failure::NotAllowedHere)} else {Ok(())}
+    }
     /// The finder took the double for its harmless twin and holds it so. This is a belief of theirs
     /// like any other: held, acted on and, once they find it false, corrected. It is not written over
     /// what they already know, and it is held as loosely as a belief can be, so that a word to the
@@ -138,9 +152,7 @@ impl World {
     pub(crate) fn consume_named_food(&mut self,id:PlayerId,kind:ItemKindId,grade:u8) {
         let content=std::sync::Arc::clone(&self.content);
         if let Some(double)=content.countryside.finds.iter().filter_map(|find|find.lookalike.as_ref()).find(|double|double.item==kind||double.cooked_as==kind) {if let Some(harm)=double.harm {
-            let at=self.players[id.index()].body.location;
-            let diners=if content.conditions[harm.index()].name=="worn-down" {self.group_members(id)}else{vec![id]};
-            for diner in diners {if self.players[diner.index()].is_alive()&&self.players[diner.index()].body.location==at {self.apply_condition(diner,harm,1);}}
+            for diner in self.harm_reaches(id,harm) {self.apply_condition(diner,harm,1);}
             // The eater knows now what it was.
             let knew=self.knows_harm(id,double.item);
             self.players[id.index()].larder.countryside.tally.harmed+=1;

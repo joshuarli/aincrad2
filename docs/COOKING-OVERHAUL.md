@@ -287,10 +287,10 @@ Use this to find the code. Re-verify before relying on a line number.
 | Guild mess | `crates/agent/src/agent/guild_food.rs` | A guild hall can run a `Mess` work; members stow food in the group store, using `reserve_meals` |
 | Drinks | `content/larder/drinks.kdl` | Drinks are `craft "mixing"`; some are multi-day (`batch-days`), some need a cask (`needs-cask`); `strength` drives alcohol |
 | Taverns | `content/rules/world/calendar.kdl`, `goals.kdl`, `agents.md` | Taverns host timed sessions (gossip, `hang-out`, `offer-facts-at-tavern`); drink and company relieve stress; a tavern's own dish and drink are `house-grade` |
-| Lessons | `docs/FRONTIER.md`, `docs/STORY.md` | Lessons exist; an apprentice/mentor relationship forms after three lessons given or taken |
+| Lessons | `crates/sim/src/life/making/books.rs`; `docs/knowledge-and-social.md` (proposals) | Lessons exist: a `Lesson` proposal passes one recipe from teacher to pupil for a fee; the pupil gains a `taught-me` tie (respect, trust) to the teacher and the teacher a `taught-craft` deed. There is no standing apprentice/mentor arrangement |
 | Careers | `docs/agents.md` | Frontliner, Hunter, Scout, Smith, Broker, Merchant, Townie. **"Hunter" and `could_hunt` mean fighting monsters** |
 | Markers | `docs/BALANCE-MARKERS.md`; `crates/worldlab/src/marker_*.rs` | "Meals eaten that a player cooked" 5/10/20%; "Fish caught that are eaten or cooked" 25/40/50%; "Any one gathering or making trade as main work at most 5-6%"; "All gathering and making trades together 8-20%"; "Days a town's shops had no potion, plain meal or plain weapon to sell: none"; "The poorest tenth who slept in a bed and ate that day: at least 85-90%" |
-| Run settings | `docs/CAMPAIGNS.md` | Day cap 180; floors 1 to 3; canonical population 1,000 (200 used in earlier measurements); the stall rule is off |
+| Run settings | this campaign (the campaign-settings document they came from was retired) | Day cap 180; floors 1 to 3; canonical population 1,000, 200 for iteration; the stall rule is off (`experiments/longevity.kdl` also keeps the run going past the highest floor's boss) |
 
 ## 4. The three tiers of food
 
@@ -895,9 +895,8 @@ threshold is "set at C0" is a watch marker until that threshold is logged, then 
 ## 12. Phases
 
 Each phase ends with focused tests, a three-seed `worldlab batch`, and `worldlab compare`
-against the previous phase's batch. Run settings follow `docs/CAMPAIGNS.md` (day cap 180,
-floors 1 to 3, the canonical 1,000 population for final judgement; 200 is fine for quick
-iteration). Recommended order is C0 to C8 in sequence; C7 and C8 depend only on C1b and may
+against the previous phase's batch. Run settings (§3): day cap 180, floors 1 to 3, the stall
+rule off, the canonical 1,000 population for final judgement and 200 for iteration. Recommended order is C0 to C8 in sequence; C7 and C8 depend only on C1b and may
 run earlier; C6 depends on C3 (the counter) and on C5's apprenticeship for brewer terms.
 Reorder freely to unblock, and log it. Requirements that rely on a system a later phase builds
 (apprenticeship, breweries, hunting, gardening) are *pending* until that phase (§0.5), not

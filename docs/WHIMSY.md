@@ -172,8 +172,10 @@ look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
   (a mild sickness, a day's violent one, two days' poison), and heat does not take it out. Raw things that are not
   doubles carry a `raw-risk` instead, cooking removes it, and a few want a step as well (soak, boil, dress) which a
   skilled cook seldom fails. The judgement of every ingredient is in `docs/ingredient-judgement.tsv`. No one may
-  poison another: a person who knows a thing harms cannot give, sell, trade or cook it, and one who does not
-  know can and does, by accident.
+  poison another: a person who knows a thing harms cannot give, sell, trade, commission, cook it, or put it in a
+  home's or a guild's store, and cannot eat a double whose harm sours the whole table (it falls on their company
+  where they stand) while anyone of that company is with them; one who does not know can and does, by accident.
+  Every such refusal is `NotAllowedHere`.
 - **Creatures have tastes.** A boar will leave a fight for a Big Apple. A treat thrown is
   a field tool.
 - **The country changes.** Finds and moments keep their hours, weather and days: mushrooms

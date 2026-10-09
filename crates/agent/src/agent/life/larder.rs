@@ -103,13 +103,15 @@ fn want_a_meal(view: &AgentView<'_>, content: &Content, fare: &FareDef) -> (u32,
 /// cooked to be eaten at once comes before one that keeps; a dish that is home comes first for
 /// the homesick, then one not eaten lately, then the better, among those a share of what is
 /// `spare` covers; someone with nothing in them eats the cheapest all they have `free` will
-/// buy. With no dish to be had, someone hungry eats something raw that carries no risk.
+/// buy. With no dish to be had, someone hungry eats something raw that carries no risk. Nothing
+/// the person holds to harm is eaten, raw or cooked.
 fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spare: u32, cooking: bool) -> Option<Serving> {
     let held = view.me.conditions.iter().find(|held| content.conditions[held.kind.index()].slot == Some(ConditionSlot::Meal));
     let (left, worn, top_up) = want_a_meal(view, content, fare);
     if !worn && !top_up { return None; }
     // Someone who is going to cook keeps what keeps for the road; food that keeps is also what is eaten when setting out is the only time that remains.
-    let dishes = servings(view, content, fare, &|kind| is_dish(content, kind) && (!(top_up || cooking) || content.cooked_dish(kind)));
+    // A dish of something they know harms is nobody's meal, whatever it cost them to cook.
+    let dishes = servings(view, content, fare, &|kind| is_dish(content, kind) && !knows_harm(view, content, kind) && (!(top_up || cooking) || content.cooked_dish(kind)));
     let homesick = holds(view, fare.homesick);
     let recent = &view.me.larder.last_meals[..view.me.larder.last_meals.len().min(usize::from(fare.last_meals))];
     let home = |serving: &Serving| homesick && serving.grade >= fare.comfort_grade

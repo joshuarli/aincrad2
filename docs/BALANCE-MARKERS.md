@@ -245,11 +245,12 @@ went into a recipe. Those two rows are where the economy is known to be idle tod
 
 Poison is meant to be a live risk that is rare, falls on the unknowing and falls away as the word
 spreads. The poison row reads the share of the living made ill in the trailing week by a double taken
-for its harmless twin or by a step of preparation gone wrong; its details give the knowing and the
-unknowing apart (people who held the warning when it struck should be none), those who hold the
-warning by having been harmed and those only told, anyone harmed twice by the same double, and the
-harms by week of the capture. A raw thing known to carry a risk and eaten anyway is counted apart,
-as a choice. It is a watch row.
+for its harmless twin or by a step of preparation gone wrong; its details give the doubles eaten
+knowing and unknowing apart (people who held the warning when it struck should be none, and are not
+counted as mistakes), those who hold the warning by having been harmed and those only told, anyone
+harmed twice by the same double, and the mistakes by week of the capture. A raw thing known to carry
+a risk and eaten anyway is counted apart, as a choice. It is a watch row. It counts the one who ate:
+companions soured by a table-souring double are not counted.
 
 Deaths have a floor too. The existing pacing targets stand beside these: about 2% of
 the initial population at rank II or above at the Floor 1 clear, rank V effectively

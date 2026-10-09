@@ -178,6 +178,7 @@ impl World {
         let content=std::sync::Arc::clone(&self.content);
         let Some(fare)=content.fare.as_ref() else {return Err(Failure::NotAllowedHere);};
         let item=content.items.get(kind.index()).ok_or(Failure::InvalidParams)?;
+        self.refuse_harm_to_company(id,kind)?;
         let had=self.lots_cut(id,kind,grade,1);
         let tuning_before=self.tuning_benefit_before(id);
         match item.kind {

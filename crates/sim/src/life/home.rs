@@ -669,6 +669,8 @@ impl World {
         let dwelling=self.home_here(id)?;
         if goods.goods.is_empty() {return Err(Failure::InvalidParams);}
         self.refuse_cooked_in_store(goods)?;
+        // What is put in a home's store is there for the household, an heir and whoever moves in next.
+        if self.bundle_known_harmful(id,goods) {return Err(Failure::NotAllowedHere);}
         let person=&self.players[id.index()];
         let before=(person.inventory.clone(),person.making.clone(),person.larder.clone(),self.dwellings[dwelling.index()].store.clone());let tuning_before=self.tuning_trace.clone();self.tuning_transfer_begin(id);
         let mut moved=Vec::new();

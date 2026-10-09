@@ -15,11 +15,15 @@ const WEEK: u32 = 7 * DAY;
 /// What a serving of food was, for the share of meals that people cooked. Drinks are not
 /// servings of food and are counted apart.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
-enum Serving { CookedByEater, CookedByOther, BoughtCooked, Supplied, MakerUnknown, Raw, Favourite }
-const SERVINGS: [(Serving, &str); 7] = [
+/// A fresh meal is a dish cooked for a sitting (it neither keeps nor is a found favourite) by a
+/// person, the eater or another; every other dish is classed by where it came from. Food that
+/// keeps is one class whoever made it: a person who bakes hardtack has not served a meal.
+enum Serving { CookedByEater, CookedByOther, BoughtCooked, Supplied, MakerUnknown, Nonperishable, Raw, Favourite }
+const SERVINGS: [(Serving, &str); 8] = [
     (Serving::CookedByEater, "cooked-by-eater"), (Serving::CookedByOther, "cooked-by-other"),
     (Serving::BoughtCooked, "bought-cooked"), (Serving::Supplied, "starting-stock-or-loot-or-found"),
-    (Serving::MakerUnknown, "maker-unknown"), (Serving::Raw, "raw-ingredient"), (Serving::Favourite, "epic-favourite"),
+    (Serving::MakerUnknown, "maker-unknown"), (Serving::Nonperishable, "food-that-keeps"),
+    (Serving::Raw, "raw-ingredient"), (Serving::Favourite, "epic-favourite"),
 ];
 const DRINKS: [&str; 3] = ["bought", "made", "other"];
 
@@ -28,19 +32,19 @@ enum Class { Food(Serving), Drink(usize) }
 /// Servings eaten in a window, by what they were. `traded` counts the cooked-by-other
 /// servings that changed hands in a paid exchange; the rest were given or shared.
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
-pub(super) struct Tally { servings: [u64; 7], traded: u64, drinks: [u64; 3] }
+pub(super) struct Tally { servings: [u64; 8], traded: u64, drinks: [u64; 3] }
 
 impl Tally {
     fn count(&self, serving: Serving) -> u64 { self.servings[serving as usize] }
     /// Every serving of food eaten, drinks excluded.
     pub(super) fn food(&self) -> u64 { self.servings.iter().sum() }
-    /// Servings a person cooked, whoever ate them.
-    pub(super) fn person_cooked(&self) -> u64 { self.count(Serving::CookedByEater) + self.count(Serving::CookedByOther) }
+    /// Fresh meals: dishes a person cooked for a sitting, whoever ate them.
+    pub(super) fn fresh_meals(&self) -> u64 { self.count(Serving::CookedByEater) + self.count(Serving::CookedByOther) }
     pub(super) fn json(&self) -> Value {
         let by: serde_json::Map<String, Value> = SERVINGS.iter().map(|(serving, name)| ((*name).to_owned(), json!(self.count(*serving)))).collect();
         let drinks: serde_json::Map<String, Value> = DRINKS.iter().enumerate().map(|(index, name)| ((*name).to_owned(), json!(self.drinks[index]))).collect();
         json!({"servings_of_food": self.food(), "by_source": by, "cooked_by_other_traded": self.traded,
-            "person_cooked": self.person_cooked(), "drinks": drinks})
+            "fresh_meals": self.fresh_meals(), "drinks": drinks})
     }
 }
 
@@ -50,6 +54,7 @@ fn classify(world: &World, player: PlayerId, item: ItemKindId, from: EatenFrom) 
         ItemKind::Ingredient => Class::Food(Serving::Raw),
         ItemKind::Drink => Class::Drink(match from { EatenFrom::Bought => 0, EatenFrom::Cooked { .. } => 1, _ => 2 }),
         ItemKind::Food if content.dishes.iter().any(|dish| dish.item == item && dish.genuine) => Class::Food(Serving::Favourite),
+        ItemKind::Food if content.nonperishable(item) => Class::Food(Serving::Nonperishable),
         ItemKind::Food => Class::Food(match from {
             EatenFrom::Bought => Serving::BoughtCooked,
             EatenFrom::Cooked { by, .. } if by == player => Serving::CookedByEater,
@@ -193,7 +198,7 @@ pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: 
         let mut row = tally.json();
         row["from_day"] = json!(start / DAY); row["through_day"] = json!(end / DAY);
         row["covered"] = json!(covers(trace_from, start));
-        row["person_cooked_share"] = share(tally.person_cooked(), tally.food());
+        row["fresh_meal_share"] = share(tally.fresh_meals(), tally.food());
         row
     }).collect();
     // Trailing seven-day readings on the days the ramp names; a run that ended earlier has no reading.
@@ -205,7 +210,7 @@ pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: 
         let tally = window(world, events, start, end);
         let mut row = tally.json();
         row["day"] = json!(day); row["status"] = json!("observed");
-        row["person_cooked_share"] = share(tally.person_cooked(), tally.food());
+        row["fresh_meal_share"] = share(tally.fresh_meals(), tally.food());
         row
     }).collect();
     let labor = super::subsystem_health::labor(world, Some(events))?;
@@ -213,9 +218,9 @@ pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: 
     let cooking = labor["work_minutes_by_activity"]["cooking"].as_u64().unwrap_or(0);
     Ok(json!({
         "available": true,
-        "definition": "servings of food eaten (drinks excluded) by where the serving came from at the moment it was eaten; person_cooked is cooked-by-eater plus cooked-by-other over every serving of food, raw ingredients and epic favourites included; a cooked serving is held only at the sitting it was cooked or served for, so every cooked serving eaten was eaten at a table (see carry for the check)",
+        "definition": "servings of food eaten (drinks excluded) by where the serving came from at the moment it was eaten; fresh_meals is cooked-by-eater plus cooked-by-other, dishes a person cooked for a sitting, over every serving of food, food that keeps (whoever made it), raw ingredients and epic favourites included; a cooked serving is held only at the sitting it was cooked or served for, so every cooked serving eaten was eaten at a table (see carry for the check)",
         "coverage": {"capture_from_minute": from, "to_minute": horizon},
-        "whole_capture": whole.json(), "person_cooked_share": share(whole.person_cooked(), whole.food()),
+        "whole_capture": whole.json(), "fresh_meal_share": share(whole.fresh_meals(), whole.food()),
         "weeks": weeks, "ramp": ramp, "cooks": cooks(world), "hunger": hunger(world, days), "money": money(world), "carry": carry(world, days), "hungry_profile": {"final": hungry_profile(world), "checkpoints": days.iter().filter(|(day, _)| day % 7 == 0).map(|(day, snapshot)| json!({"day": day, "profile": hungry_profile(snapshot)})).collect::<Vec<_>>()},
         "empty_pantries": days.iter().map(|(day, snapshot)| empty_pantries(snapshot, *day)).collect::<Vec<_>>(),
         "cooking_time": {"cooking_minutes": cooking, "observed_actor_minutes": minutes, "share": share(cooking, minutes),
@@ -263,7 +268,7 @@ mod tests {
     }
 
     fn plain_dish(world: &World) -> ItemKindId {
-        world.content.dishes.iter().find(|dish| !dish.genuine).expect("a plain dish").item
+        world.content.dishes.iter().find(|dish| world.content.cooked_dish(dish.item)).expect("a dish cooked for a sitting").item
     }
     fn eaten(world: &World, time: u32, player: u32, item: ItemKindId, from: EatenFrom) -> TuningEvent {
         TuningEvent::Eaten { time: SimTime(time), player: PlayerId(player), location: world.players[player as usize].body.location, item, grade: 2, qty: 1, from }
@@ -281,7 +286,22 @@ mod tests {
         let tally = window(&world, &events, 0, 100);
         assert_eq!((tally.count(Serving::CookedByEater), tally.count(Serving::CookedByOther), tally.traded), (1, 1, 1));
         assert_eq!((tally.count(Serving::BoughtCooked), tally.count(Serving::MakerUnknown), tally.count(Serving::Supplied)), (1, 1, 1));
-        assert_eq!((tally.person_cooked(), tally.food()), (2, 5));
+        assert_eq!((tally.fresh_meals(), tally.food()), (2, 5));
+    }
+    #[test]
+    fn food_that_keeps_is_never_a_fresh_meal_whoever_made_it() {
+        let world = world();
+        let ration = world.content.dishes.iter().find(|dish| dish.keeps).expect("a dish that keeps").item;
+        let dish = plain_dish(&world);
+        let events = vec![
+            eaten(&world, 10, 0, ration, EatenFrom::Cooked { by: PlayerId(0), traded: false }),
+            eaten(&world, 20, 0, ration, EatenFrom::Cooked { by: PlayerId(1), traded: true }),
+            eaten(&world, 30, 0, ration, EatenFrom::Birth),
+            eaten(&world, 40, 0, dish, EatenFrom::Cooked { by: PlayerId(0), traded: false }),
+        ];
+        let tally = window(&world, &events, 0, 100);
+        assert_eq!(tally.count(Serving::Nonperishable), 3, "made by the eater, by another or supplied, it is food that keeps");
+        assert_eq!((tally.fresh_meals(), tally.food(), tally.traded), (1, 4, 0));
     }
     #[test]
     fn raw_food_favourites_and_drinks_are_kept_apart_from_cooked_meals() {
@@ -293,7 +313,7 @@ mod tests {
         let tally = window(&world, &events, 0, 100);
         assert_eq!(tally.count(Serving::Raw), 1);
         assert_eq!(tally.drinks, [1, 1, 0]);
-        assert_eq!(tally.person_cooked(), 0, "a favourite is found food whoever is named as its cook");
+        assert_eq!(tally.fresh_meals(), 0, "a favourite is found food whoever is named as its cook");
         assert_eq!(tally.food(), 1 + u64::from(world.content.dishes.iter().any(|dish| dish.genuine)));
     }
     #[test]

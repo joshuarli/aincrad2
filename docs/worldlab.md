@@ -51,14 +51,18 @@ acceptance. See [TUNING.md](TUNING.md#3-runs-and-sample-sizes).
 Each seed's health report also carries `meals`, read from the passive capture's `Eaten`
 records: every serving eaten or drunk with where it came from at that moment (shop, cooked by
 a named person and whether it was traded, starting stock, loot, found, or unknown). It reports
-the whole-capture split of food servings (drinks apart), the person-cooked share, weekly
+the whole-capture split of food servings (drinks apart) by class: a fresh meal cooked by the eater or by
+another person (a dish cooked for a sitting, so eaten at its table), a dish bought cooked, a dish from
+starting stock, loot or a find, one of unknown maker, food that keeps (one class whoever made it), a raw
+ingredient and an epic favourite. `fresh_meal_share` is fresh meals over every serving of food; it is
+the share the cooking ramp is judged on. It reports weekly
 windows, trailing seven-day readings on days 7, 14, 30, 60, 90, 120, 150 and 180 (a run that
 ended earlier has no reading for a later day), cooks by place, the cooks' proficiency, empty
 pantries at each checkpoint, cooking minutes against all captured actor minutes, the fed share
 of person-days and who was hungry, and where col came from and went. The capture follows a
 serving through trades without extending the lot system, so ordinary meals have a maker on
 record whatever the lot bounds are. The economy marker "Meals eaten that a player cooked"
-reads the same records over the trailing seven days. `experiments/longevity.kdl` turns off the
+reads the fresh-meal share from the same records over the trailing seven days. `experiments/longevity.kdl` turns off the
 run's end at the highest floor's boss so the world can be read to its day cap.
 `meals.carry` counts the cooked servings held outside an open sitting in the final world and at
 every checkpoint (none, by the carry rule), the servings lost uneaten, and the departures from a
@@ -69,8 +73,10 @@ reading is of a world that feeds itself by cooking.
 The tuning trace records a `harmed` event whenever someone is made ill by a double, a raw thing that carries a
 hazard, or a step of preparation gone wrong (who, what, whether they held the harm as knowledge, and which of the
 three it was). The balance reader "Poisonous raw ingredients eaten by mistake, and who" (section What it costs,
-days 7, 14 and 30) reads those over the trailing week with the beliefs at the day and the run's tallies; it is a
-watch row and reports unread where the capture does not cover the week.
+days 7, 14 and 30) reads those over the trailing week with the beliefs at the day and the run's tallies: a mistake
+is a double eaten by someone who did not hold its harm, or a step gone wrong; a double eaten knowingly and a raw
+risk taken are reported apart. Only the living are counted. It is a watch row and reports unread where the capture
+does not cover the week.
 
 Health report **format 2** adds `balance` to each seed and the batch, while retaining
 the earlier observations and error coverage. Its registry prints every gate and

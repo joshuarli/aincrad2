@@ -209,3 +209,58 @@ fn nobody_who_knows_it_harms_lays_it_on_the_companys_table() {
     assert_eq!(world.group_stow(Q, &stow), Ok(()));
     assert_eq!(pantry(&world, Q, double), 0);
 }
+
+#[test]
+fn nobody_who_knows_it_harms_puts_it_in_the_households_store() {
+    let Wood { mut world, double, .. } = knowing();
+    let dwelling = world.content.dwellings.iter().map(|def| def.id).find(|dwelling| world.store_places(*dwelling) > 0).expect("a dwelling with a store");
+    let place = world.content.dwellings[dwelling.index()].location;
+    for id in [P, Q] { world.players[id.index()].body.location = place; world.players[id.index()].home.dwelling = Some(dwelling); }
+    world.dwellings[dwelling.index()].tenants = vec![P, Q];
+    let stow = Bundle { goods: vec![Good::Graded { kind: double, grade: 2, qty: 1 }] };
+    assert_eq!(world.stow(P, &stow), Err(Failure::NotAllowedHere), "a housemate would take it from the store for the harmless thing");
+    assert_eq!(pantry(&world, P, double), 2, "nothing left their hands");
+    give(&mut world, Q, "Wet Cap", 2, 1);
+    assert_eq!(world.stow(Q, &stow), Ok(()), "one who does not know puts it by like anything else");
+    assert_eq!(pantry(&world, Q, double), 0);
+}
+
+#[test]
+fn a_double_whose_harm_sours_the_table_is_not_eaten_knowingly_in_company() {
+    // The wood's double made one whose harm falls on the eater's whole company where they stand.
+    let mut scenes = [knowing(), wood()];
+    for scene in &mut scenes {
+        let worn = scene.world.content.conditions.iter().find(|condition| condition.name == "worn-down").expect("the table-souring harm").id;
+        let double = scene.double;
+        let content = std::sync::Arc::make_mut(&mut scene.world.content);
+        content.countryside.finds.iter_mut().filter_map(|find| find.lookalike.as_mut()).find(|row| row.item == double).unwrap().harm = Some(worn);
+        give(&mut scene.world, P, "Wet Cap", 2, 1);
+        scene.world.join_party(P, Q).unwrap();
+    }
+    let [mut knower, mut ignorant] = scenes;
+    let worn = knower.world.content.conditions.iter().find(|condition| condition.name == "worn-down").unwrap().id;
+    let double = knower.double;
+    assert_eq!(knower.world.eat_or_drink(P, double, 2), Err(Failure::NotAllowedHere), "someone who knows does not eat it at their company's side");
+    assert!(!knower.world.holds(Q, worn));
+    // The same mouthful by one who took it for the harmless thing is the accident it is, and the company shares it.
+    ignorant.world.eat_or_drink(P, double, 2).unwrap();
+    assert!(ignorant.world.holds(P, worn) && ignorant.world.holds(Q, worn));
+    // Alone, what the one who knows eats is their own affair.
+    knower.world.leave_party(Q);
+    assert_eq!(knower.world.eat_or_drink(P, double, 2), Ok(()));
+    assert!(knower.world.holds(P, worn) && !knower.world.holds(Q, worn));
+}
+
+#[test]
+fn a_dish_of_what_the_person_knows_harms_is_not_their_supper() {
+    let (mut knower, mut ignorant) = (knowing(), wood());
+    for scene in [&mut knower, &mut ignorant] {
+        let fritters = kind(&scene.world.content, "Wet Cap Fritters");
+        scene.world.players[P.index()].larder.pantry.clear();
+        scene.world.add_graded(P, fritters, 2, 1, Some(crate::ledger::Source::Birth)).unwrap();
+        hungry(&mut scene.world, P);
+    }
+    let fritters = kind(&knower.world.content, "Wet Cap Fritters");
+    assert!(would_eat(&ignorant.world, P, fritters), "one who does not know eats the dish cooked of it");
+    assert!(!would_eat(&knower.world, P, fritters), "one who knows leaves it, however hungry");
+}

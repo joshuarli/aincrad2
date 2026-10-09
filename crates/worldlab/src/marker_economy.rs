@@ -100,12 +100,12 @@ fn poorest_day(world: &World, events: Option<&[TuningEvent]>, trace_from: Option
     row["details"]=json!({"from_minute":from,"through_minute":world.time.0,"cohort":"living poorest tenth by end-day wallet, ties ascending player ID","people":living.iter().map(|player|player.id.0).collect::<Vec<_>>(),"slept_in_bed":living.iter().filter(|player|beds.contains(&player.id)).count(),"ate_proper_meal":living.iter().filter(|player|meals.contains(&player.id)).count()});row
 }
 
-/// Servings of food people cooked, of every serving of food eaten in the seven days to the
-/// day, from the passive capture of each serving at the moment it was eaten. Drinks are
-/// not food servings. Raw ingredients, shop meals and epic favourites are in the
-/// denominator and not the numerator; the capture follows a serving to its cook through
-/// trades, so a meal eaten by someone other than its cook still counts as cooked.
-fn person_cooked_meals(context: &super::balance_markers::Context<'_>, day: u32) -> Value {
+/// Fresh meals a person cooked, of every serving of food eaten in the seven days to the day,
+/// from the passive capture of each serving at the moment it was eaten. Drinks are not food
+/// servings. Food that keeps (whoever made it), raw ingredients, shop meals and epic
+/// favourites are in the denominator and not the numerator; the capture follows a serving to
+/// its cook through trades, so a meal eaten by someone other than its cook still counts.
+fn fresh_meals(context: &super::balance_markers::Context<'_>, day: u32) -> Value {
     let end = day * a2_base::time::MINUTES_PER_DAY;
     let start = end.saturating_sub(7 * a2_base::time::MINUTES_PER_DAY);
     let Some(world) = context.day(day) else { return missing(ECONOMY, ECONOMY_ROWS[10], day, "requested day snapshot is unavailable"); };
@@ -113,9 +113,9 @@ fn person_cooked_meals(context: &super::balance_markers::Context<'_>, day: u32) 
         return missing(ECONOMY, ECONOMY_ROWS[10], day, "passive serving capture does not cover the seven-day window");
     };
     let tally = super::meal_share::window(world, events, start, end);
-    let mut row = fraction(ECONOMY, ECONOMY_ROWS[10], day, i64::try_from(tally.person_cooked()).expect("count fits"), i64::try_from(tally.food()).expect("count fits"));
+    let mut row = fraction(ECONOMY, ECONOMY_ROWS[10], day, i64::try_from(tally.fresh_meals()).expect("count fits"), i64::try_from(tally.food()).expect("count fits"));
     row["details"] = json!({"from_minute": start, "through_minute": end, "window": "trailing seven days", "servings": tally.json(),
-        "meaning": "servings cooked by any person over every serving of food eaten, raw ingredients, shop meals and epic favourites included; not yet limited to meals eaten at a sitting"});
+        "meaning": "dishes a person cooked for a sitting (every one is eaten at its table) over every serving of food eaten; food that keeps, whoever made it, raw ingredients, shop meals and epic favourites are in the denominator only"});
     row
 }
 
@@ -281,7 +281,7 @@ pub(super) fn observe(context: &super::balance_markers::Context<'_>) -> Result<V
         let npc_upgrades=world.chronicle.iter().filter(|event|event.value>0&&world.content.chronicle_kinds[event.kind.index()].name=="npc-upgrade").count() as i64;
         economy[8]=fraction(ECONOMY,ECONOMY_ROWS[8],day,player_upgrades,player_upgrades+npc_upgrades);
         economy[11]=fish(world,day);
-        economy[10]=person_cooked_meals(context,day);
+        economy[10]=fresh_meals(context,day);
         for (index,reason) in [
             (7,"first affordability of the next upgrade is not captured; day marks cannot establish exact purchasable service/material state"),
             (9,"ordinary graded goods and parts have no complete make-to-use provenance or timestamps; notable lots cover only a subset"),
