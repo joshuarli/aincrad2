@@ -177,7 +177,11 @@ house can ask for is any ingredient a gatherer brings (a fish, something foraged
 of a cooked meal names by name. The same block says who a guild's soup kitchen feeds (those holding less than
 `alms-below` col) and how long before its meal someone hard up waits for it (`alms-wait` minutes); the file holds the
 `fed-the-hungry` deed and the `meal-given` chronicle kind that tells a meal given away. The soup kitchen itself is a guild
-work, `work "soup-kitchen"` in `guilds.kdl`, whose `effect` is the places it lays.
+work, `work "soup-kitchen"` in `guilds.kdl`, whose `effect` is the places it lays. Last, the block says how a counter
+is reviewed: for how many days after a meal (`review-days`) and how long a review stands on a town's notice board
+(`review-stands`), the stars that praise and that pan a house (`praise-stars`, `pan-stars`) and the deeds they are
+(`praise-deed`, `pan-deed`: `well-reviewed` and `ill-reviewed` in the file), and how curious someone is who reviews
+what they eat (`critic-curiosity`); the file holds the `review` verb and the `counter-reviewed` chronicle kind.
 
 An `ingredient` that is to be had only part of the year says so with a `season "spring"` line for each season it is in,
 by the garden calendar (`garden.kdl`); one that is in season all year names none. Out of its seasons a shop asks the

@@ -225,6 +225,8 @@ impl World {
         self.eat_or_drink(diner, kind, grade).expect("what could be eaten was checked");
         // A dish the keeper asks nothing for is a meal given away: what the counter had left.
         if !drink && price == 0 { self.meal_given(keeper, diner, kind, false, at); }
+        // A dish had at a counter is the diner's to review for a few days.
+        if !drink { self.note_visit(diner, keeper, kind, grade); }
         let fine = self.content.fare.as_ref().map_or(u8::MAX, |fare| fare.fine_grade);
         // A fine dish is a meal remembered, and the one who served it with it.
         if !drink && grade >= fine {

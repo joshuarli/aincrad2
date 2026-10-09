@@ -52,6 +52,7 @@ impl World {
         self.day_medicine();
         self.day_whimsy();
         self.day_counters();
+        self.day_patronage();
     }
     /// What daily life gives a person as they enter the world, once everyone is in it.
     pub(crate) fn life_spawn(&mut self,player:PlayerId) {
@@ -99,6 +100,7 @@ impl World {
         self.validate_garden_state()?;
         self.validate_medicine()?;
         self.validate_counters()?;
+        self.validate_patronage()?;
         self.validate_whimsy()?;
         self.validate_leisure()
     }

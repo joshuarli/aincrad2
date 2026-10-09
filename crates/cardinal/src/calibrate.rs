@@ -1714,6 +1714,11 @@ world_policy!(PatronagePolicy {
     alms_below: u16 => policy_child_value("alms-below", 0),
     alms_wait: u16 => policy_child_value("alms-wait", 0),
     out_of_season: u16 => policy_child_value("out-of-season", 0),
+    review_days: u8 => policy_child_value("review-days", 0),
+    review_stands: u16 => policy_child_value("review-stands", 0),
+    praise_stars: u8 => policy_child_value("praise-stars", 0),
+    pan_stars: u8 => policy_child_value("pan-stars", 0),
+    critic_curiosity: u16 => policy_child_value("critic-curiosity", 0),
 });
 
 world_policy!(MedicinePolicy {

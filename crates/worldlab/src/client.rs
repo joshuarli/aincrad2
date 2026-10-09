@@ -84,6 +84,7 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "close-counter"=>Command::Act(Act::CloseCounter),
         "keep-counter"=>Command::Action(Action::KeepCounter{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         "order"=>Command::Act(Act::Order{keeper:player(view,world,arg(1,"keeper")?)?,kind:item_kind(content,arg(2,"kind")?)?,grade:number(arg(3,"grade")?,"grade")?}),
+        "review"=>Command::Act(Act::Review{keeper:player(view,world,arg(1,"keeper")?)?}),
         "rest-to-heal"=>Command::Action(Action::RestToHeal{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         // In a fight: the number of one of the options shown, and where to aim if it can be aimed.
         "battle-move"|"move"=>Command::Action(Action::BattleMove{option:number(arg(1,"option")?,"option")?,aim:words.get(2).map(|aim|(*aim).to_owned())}),

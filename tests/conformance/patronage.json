@@ -1,0 +1,19 @@
+{
+  "turn": {
+    "acts": [
+      {"review": {"keeper": 5}},
+      {"build-work": {"work": "soup-kitchen", "hall": 2}}
+    ],
+    "action": {"wait": {"minutes": 30}}
+  },
+  "registry": {
+    "day": 40,
+    "names": [],
+    "guilds": [],
+    "reviews": [
+      {"keeper": 5, "critic": 9, "stars": 4, "day": 38},
+      {"keeper": 11, "critic": 9, "stars": 1, "day": 39}
+    ]
+  },
+  "last_counter": {"keeper": 5, "kind": 12, "grade": 3, "day": 39}
+}

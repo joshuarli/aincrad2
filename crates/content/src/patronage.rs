@@ -2,7 +2,7 @@
 //! ingredients it asks gatherers to bring, what it gives away, and the seasons the
 //! ingredients it cooks with follow.
 
-use a2_base::ids::ItemKindId;
+use a2_base::ids::{DeedKindId, ItemKindId};
 use serde::{Deserialize, Serialize};
 use crate::{Content, Origin, Season};
 
@@ -12,9 +12,14 @@ use crate::{Content, Origin, Season};
 /// awaits a gathered ingredient. A soup kitchen feeds those outside its guild who hold less
 /// than `alms_below` col; someone hard up holds off buying or cooking a meal in the
 /// `alms_wait` minutes before a soup kitchen's meal where one is kept. A shop asks
-/// `out_of_season` permille of its price for an ingredient out of its seasons.
+/// `out_of_season` permille of its price for an ingredient out of its seasons. A meal had at
+/// a counter may be reviewed for `review_days` days, and a review stands on a town's notice
+/// board for `review_stands` days; one of `praise_stars` or more is the keeper's `praise_deed`,
+/// one of `pan_stars` or fewer their `pan_deed`. The curious, at `critic_curiosity` or more,
+/// review what they eat.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct PatronageDef { pub want_days: u8, pub want_markup: u16, pub alms_below: u16, pub alms_wait: u16, pub out_of_season: u16 }
+pub struct PatronageDef { pub want_days: u8, pub want_markup: u16, pub alms_below: u16, pub alms_wait: u16, pub out_of_season: u16,
+    pub review_days: u8, pub review_stands: u16, pub praise_stars: u8, pub pan_stars: u8, pub praise_deed: Option<DeedKindId>, pub pan_deed: Option<DeedKindId>, pub critic_curiosity: u16 }
 
 /// The seasons an ingredient is in, ascending; out of them a shop asks more for it and the
 /// countryside does not yield it. An ingredient with no row is in season all year.

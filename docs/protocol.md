@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`32`), bumped on any breaking change; every observation
+constant in the crate (`33`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -68,6 +68,13 @@ the same subjective decision state.
   are null. `self.knowledge_sales_this_week` counts the player's completed paid
   fact/guide exchanges in the current calendar week (`floor(day / 7)`), once per
   exchange regardless of the number of topics or books.
+- **`self.registry.reviews`** lists the reviews standing on the notice board where the
+  person stands, one a keeper, ascending by `keeper`: the `critic` who posted it, the
+  `stars` (1 to 5) and the `day`. A town's board shows them even when no name is registered
+  there; they come down when they have stood the patronage rules' `review-stands` days.
+  **`self.larder.last_counter`** is the last meal the person had at a counter while it may
+  still be reviewed: `keeper`, the dish `kind`, its `grade` and the `day`. Both are absent
+  from an older observation (`tests/conformance/patronage.json`).
 - **`self.making.apprenticeships`** lists the apprenticeships the person is in, as master
   or as apprentice (at most one of each): the agreement that opened it (`term`), `master`,
   `apprentice`, `skill`, the `fee` a lesson costs, `began`, `ends`, the `lessons` given and
@@ -296,6 +303,26 @@ stall's grade, `harmful-food` when the keeper knows it harms, and the refusals o
 The price passes from diner to keeper. Two diners for the last serving: whichever's turn is
 applied first has it. A counter closes when its keeper travels from it, dies, loses the home
 a house stands in, or cannot pay a stall's next day.
+
+`review` (`keeper`) posts on the notice board of the town where the actor stands a rating
+of that keeper's counter, by the last meal the actor had there: its stars are the meal's
+grade. It is refused `not-allowed-here` outside a town or to someone with a crime mark, and
+`invalid-params` when the actor has had no meal at that counter within the pack's
+`review-days`. A meal is reviewed once; a later review of the same house on that board
+replaces the one standing. Those present learn the keeper's `well-reviewed` or
+`ill-reviewed` deed when the stars praise or pan the house, and those who read the board
+later learn it at their daily review.
+
+A soup kitchen is the guild work `soup-kitchen` (`build-work`, as any other work): where a
+guild keeps one lit, its daily meal also lays places for those outside the guild who are in
+want (holding less than the pack's `alms-below` col), poorest first,
+as many as the work's places; on a cold day it lays them for whoever comes in.
+
+An `exchange` whose window opens after it is agreed is an order: its giver may give goods
+they do not yet hold. A graded gathered ingredient (a fish, a forage or countryside find,
+game, garden produce) may be awaited this way as well as made goods, and is met by the
+grade asked or a better one, the lowest such the giver holds. What a shop sells is never
+awaited.
 
 Private willingness is set by acts and read by nobody else: `set-support-availability`
 says whether the person will be confided in (refusing is no betrayal), and

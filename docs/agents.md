@@ -388,6 +388,15 @@ guild's steward builds a soup kitchen only once it keeps a mess, scored by how f
 cooking for the hall's table counts those outside the guild present, as far as the kitchen's places, among those
 the pot is to feed.
 
+**Critics.** The curious (curiosity at least the patronage rules' `critic-curiosity`) review what they eat: standing
+in a town with no crime mark, with a meal at a counter still fresh enough to review (`self.larder.last_counter`,
+within `review-days`) and no review of their own of that keeper on the town's board (`self.registry.reviews`), they
+post one in passing (`review`). Nobody seeks a house out to rate it; a curious person's career takes them about, so
+their ratings land on the boards of the towns they pass through. A diner weighs a serving at a counter one grade
+better for a keeper they hold `well-reviewed` more often than `ill-reviewed`, and one grade worse the other way, so of
+two counters alike the praised one is chosen, even at a higher price, and a panned one is passed by. What they hold
+came from the posting they saw, the board they read or what they were told.
+
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
 only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a
 maker whose work does not sell is not left with nothing to eat or sleep on. A drink laid down to stand (`batch-days`

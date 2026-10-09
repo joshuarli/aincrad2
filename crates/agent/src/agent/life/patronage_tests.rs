@@ -26,7 +26,7 @@ fn laid() -> (Content, Table) {
     content.locations[0].inn_price = 10;
     content.materials_rules.leaning = 600;
     content.guilds.mess_minute = 1080;
-    content.patronage = PatronageDef { want_days: 2, want_markup: 1500, alms_below: 10, alms_wait: 180, out_of_season: 1500 };
+    content.patronage = PatronageDef { want_days: 2, want_markup: 1500, alms_below: 10, alms_wait: 180, out_of_season: 1500, ..Default::default() };
     (content, table)
 }
 fn decided<F: Fn(&Deliberation, &Content) -> Vec<Candidate>>(actor: &Observation, content: &Content, by: F) -> Vec<Candidate> {
@@ -173,4 +173,79 @@ fn the_same_keeper_at_the_same_shelves_posts_another_menu_as_the_seasons_turn() 
     let mut spring = keeper;
     spring.here.vendors = vec![shelves(2)];
     assert_eq!(posted(&spring), Some(vec![MenuLine { kind: sop, price: 2 }]));
+}
+
+const PRAISED: DeedKindId = DeedKindId(0);
+const PANNED: DeedKindId = DeedKindId(1);
+const BOARD: LocationId = LocationId(0);
+/// The laid pack with the deeds a review praises and pans by, and the deed fact a review is
+/// learned as.
+fn reviewing() -> (Content, Table, FactKindId) {
+    let (mut content, table) = laid();
+    for (id, name, regard) in [(PRAISED, "well-reviewed", 600), (PANNED, "ill-reviewed", -400)] {
+        content.deeds.push(DeedDef { id, name: name.into(), describe: String::new(), witness: DeedWitness::AllPresent, unit: DeedUnit::Event, every: 1, weight: 150, regard, news: Permille::new(700), decay_per_day: 2 });
+    }
+    let deed = FactKindId(u16::try_from(content.facts.len()).unwrap());
+    content.facts.push(FactKindDef { id: deed, name: "deed".into(), args: vec![FactType::Player, FactType::Deed], value: FactType::Yield, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 24, price: 0, lie_allowed: false, truth: None, track: false });
+    content.patronage.review_days = 3;
+    content.patronage.review_stands = 30;
+    content.patronage.praise_stars = 4;
+    content.patronage.pan_stars = 1;
+    content.patronage.praise_deed = Some(PRAISED);
+    content.patronage.pan_deed = Some(PANNED);
+    content.patronage.critic_curiosity = 800;
+    (content, table, deed)
+}
+
+/// The paired case of a critic's review: two stalls in the town serve the same bread at the same
+/// grade, the first at five col and the second at four. A diner who has heard nothing eats at the
+/// cheaper; one who read the praise of the first keeper on the notice board eats there, paying
+/// more; one who read a pan of the cheaper keeper passes it by.
+#[test]
+fn a_diner_who_has_read_a_house_praised_eats_there_and_one_who_has_not_eats_at_the_cheaper() {
+    let (content, table, deed) = reviewing();
+    let (dearer, cheaper) = (PlayerId(1), PlayerId(2));
+    let mut diner = view();
+    diner.me.col = 1000;
+    diner.me.conditions = vec![ConditionStatus { kind: table.hungry, grade: 1, until: a2_base::SimTime(100_000) }];
+    diner.here.life.counters = [(dearer, 5), (cheaper, 4)].into_iter().map(|(keeper, price)| CounterQuote { keeper, kind: CounterKind::Stall, servings: vec![CounterServing { kind: table.bread, grade: 2, qty: 3, price }], places: 6 }).collect();
+    let ordered_from = |diner: &Observation| decided(diner, &content, super::larder::candidates).into_iter().flat_map(|offer| offer.acts).find_map(|act| match act { Act::Order { keeper, .. } => Some(keeper), _ => None });
+    assert_eq!(ordered_from(&diner), Some(cheaper), "nothing heard: the cheaper");
+    let read = |about: PlayerId, said: DeedKindId| BeliefStatus { retained_confidence: Permille::new(500), evidence: Default::default(), fact: FactRef { kind: deed, a: about.0, b: u32::from(said.0) }, value: 1, confidence: Permille::new(500), source: BeliefSource::Registry { location: BOARD }, learned: a2_base::SimTime::ZERO, last_confirmed: a2_base::SimTime::ZERO, hops: 1 };
+    let mut praised = diner.clone();
+    praised.beliefs = vec![read(dearer, PRAISED)];
+    assert_eq!(ordered_from(&praised), Some(dearer), "the praised house, at a col more");
+    let mut panned = diner.clone();
+    panned.beliefs = vec![read(cheaper, PANNED)];
+    assert_eq!(ordered_from(&panned), Some(dearer), "the panned house passed by");
+}
+
+/// Someone in the town with a meal at a counter of the day before, which they may review.
+fn fresh_from_a_counter(curiosity: i32) -> Observation {
+    let mut actor = view();
+    actor.time.day = 1;
+    actor.mind.traits.push(TraitStatus { kind: TraitId(2), value: Permille::new(curiosity) });
+    actor.me.larder.last_counter = Some(CounterVisit { keeper: KEEPER, kind: ItemKindId(0), grade: 4, day: 0 });
+    actor
+}
+
+#[test]
+fn the_curious_review_what_they_ate_at_a_counter_once_and_nobody_else_does() {
+    let (content, _, _) = reviewing();
+    let review = [Candidate { score: content.agent_scoring.critic_review_priority, acts: vec![Act::Review { keeper: KEEPER }], action: None }];
+    let critic = fresh_from_a_counter(900);
+    assert_eq!(decided(&critic, &content, super::critics::candidates), review);
+    // Someone not given to it does not; nor anyone whose review of that house is already up.
+    assert!(decided(&fresh_from_a_counter(300), &content, super::critics::candidates).is_empty());
+    let mut posted = critic.clone();
+    posted.me.registry = Some(RegistryStatus { day: 0, names: Vec::new(), guilds: Vec::new(), reviews: vec![ReviewPosting { keeper: KEEPER, critic: posted.me.id, stars: 4, day: 0 }] });
+    assert!(decided(&posted, &content, super::critics::candidates).is_empty());
+    // A meal too long ago is not reviewed, nor anywhere but a town.
+    let mut stale = critic.clone();
+    stale.time.day = 9;
+    assert!(decided(&stale, &content, super::critics::candidates).is_empty());
+    let mut afield = critic;
+    afield.me.location = LocationId(1);
+    afield.here.location = LocationId(1);
+    assert!(decided(&afield, &content, super::critics::candidates).is_empty());
 }

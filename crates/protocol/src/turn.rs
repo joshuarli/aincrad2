@@ -201,6 +201,9 @@ contract! {
         CloseCounter,
         /// Buy a serving at the counter `keeper` is keeping here, and eat or drink it at once.
         Order { keeper: PlayerId, kind: ItemKindId, grade: u8 },
+        /// Post on the notice board of the town where the actor stands a rating of `keeper`'s
+        /// counter, by the meal the actor last had at it.
+        Review { keeper: PlayerId },
     }
 
     #[derive(Copy)]

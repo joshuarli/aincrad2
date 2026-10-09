@@ -106,7 +106,7 @@ impl World {
         if self.content.cooked_dish(kind)&&self.cooked_held(id)==0 {self.players[id.index()].larder.sitting=None;}
         Ok(())
     }
-    pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today}}
+    pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today,last_counter:self.observe_visit(player)}}
     /// Someone sets out from a safe place: counted, with whether they go fed and whether they pack food that keeps.
     pub(crate) fn departed_fed(&mut self,id:PlayerId) {
         let Some(fare)=self.content.fare.as_ref() else {return;};

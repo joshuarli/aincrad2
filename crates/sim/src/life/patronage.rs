@@ -19,12 +19,38 @@
 //! cheapest dish, and with it the menu and its price, changes as the year turns; each menu
 //! posted is told `menu-posted`. On a cold day (frost weather) a soup kitchen feeds anyone who
 //! comes in wanting a meal.
+//!
+//! **Critics.** The world keeps each person's last meal at a counter while it may be reviewed.
+//! A reviewer in a town posts a rating of it on the town's notice board (`review`): the stars
+//! of that meal, told `counter-reviewed`. A praise or a pan is the keeper's deed, taught to
+//! those at the posting and to whoever reads the board, so a house's name travels and diners
+//! weigh it.
 
-use a2_base::ids::{GroupId, ItemKindId, LocationId, PlayerId};
-use a2_protocol::GuildWork;
+use a2_base::ids::{EventId, GroupId, ItemKindId, LocationId, PlayerId};
+use a2_base::Permille;
+use a2_protocol::{CounterVisit, Failure, GuildWork, ReviewPosting};
+use serde::{Deserialize, Serialize};
 use crate::receipt::Receipt;
-use crate::state::Player;
+use crate::state::{Belief, FactKey, Player, Source};
 use crate::World;
+
+/// A person's last meal at a counter: whose, the dish, its grade and the day.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Visit { pub diner: PlayerId, pub keeper: PlayerId, pub kind: ItemKindId, pub grade: u8, pub day: u32 }
+
+/// A review standing on a town's notice board: whose counter, who rated it, the stars, the
+/// day it was posted and the event that tells it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Review { pub town: LocationId, pub keeper: PlayerId, pub critic: PlayerId, pub stars: u8, pub day: u32, pub event: EventId }
+
+/// What the world keeps of its houses' critics: each person's last meal at a counter while it
+/// may still be reviewed, ascending by diner, one a person; and the reviews standing on the
+/// towns' notice boards, ascending by town and then keeper, one a keeper on each board.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Patronage { pub visits: Vec<Visit>, pub reviews: Vec<Review> }
+impl Patronage {
+    pub(crate) fn backing(&self) -> u64 { crate::memory::vec_backing(&self.visits) + crate::memory::vec_backing(&self.reviews) }
+}
 
 impl World {
     /// The guilds that keep a lit soup kitchen where a person stands, ascending.
@@ -92,6 +118,104 @@ impl World {
     /// A meal given for nothing, told, with the giver's deed for it.
     pub(crate) fn meal_given(&mut self, giver: PlayerId, diner: PlayerId, dish: ItemKindId, kitchen: bool, at: LocationId) {
         self.record(Receipt::MealGiven { giver, diner, dish_kind: dish, kitchen: i32::from(kitchen) }, at);
+    }
+
+    /// A dish had at a counter, kept as the diner's last meal there while it may be reviewed.
+    pub(crate) fn note_visit(&mut self, diner: PlayerId, keeper: PlayerId, kind: ItemKindId, grade: u8) {
+        if self.content.patronage.review_days == 0 { return; }
+        let visit = Visit { diner, keeper, kind, grade, day: self.time.day() };
+        let visits = &mut self.patronage.visits;
+        match visits.binary_search_by_key(&diner, |held| held.diner) { Ok(at) => visits[at] = visit, Err(at) => visits.insert(at, visit) }
+    }
+
+    /// The deed a review of `stars` is of its keeper: a praise, a pan, or none for a middling one.
+    fn review_deed(&self, stars: u8) -> Option<a2_base::ids::DeedKindId> {
+        let rules = &self.content.patronage;
+        if stars >= rules.praise_stars { rules.praise_deed } else if stars <= rules.pan_stars { rules.pan_deed } else { None }
+    }
+
+    /// `critic`, standing in a town, posts on its notice board a rating of `keeper`'s counter by
+    /// the meal they last had at it, which is used up by it: one meal is reviewed once. The
+    /// stars are that meal's grade. A town's board keeps one review a keeper, the latest. Refused
+    /// outside a town or with a crime mark (the Registry serves neither), and without a meal of
+    /// that keeper's in the last `review-days`.
+    pub(crate) fn review(&mut self, critic: PlayerId, keeper: PlayerId) -> Result<(), Failure> {
+        let rules = self.content.patronage.clone();
+        if rules.review_days == 0 { return Err(Failure::NotAllowedHere); }
+        let town = self.players[critic.index()].body.location;
+        if self.criminal_mark(critic) != a2_protocol::Mark::Clear || self.content.locations[town.index()].kind != a2_content::LocationKind::Town { return Err(Failure::NotAllowedHere); }
+        let at = self.patronage.visits.binary_search_by_key(&critic, |held| held.diner).map_err(|_| Failure::InvalidParams)?;
+        let visit = self.patronage.visits[at];
+        if visit.keeper != keeper || self.time.day() > visit.day + u32::from(rules.review_days) { return Err(Failure::InvalidParams); }
+        self.patronage.visits.remove(at);
+        let stars = visit.grade.clamp(1, 5);
+        let event = self.record(Receipt::CounterReviewed { critic, keeper, stars: i32::from(stars) }, town);
+        let review = Review { town, keeper, critic, stars, day: self.time.day(), event };
+        let reviews = &mut self.patronage.reviews;
+        match reviews.binary_search_by_key(&(town, keeper), |held| (held.town, held.keeper)) { Ok(at) => reviews[at] = review, Err(at) => reviews.insert(at, review) }
+        // What the review says of the house is seen by everyone at the board.
+        if let Some(deed) = self.review_deed(stars) { self.witness_deed(event, keeper, deed); }
+        Ok(())
+    }
+
+    /// The day turns: a meal too old to review is forgotten, and a review that has stood its
+    /// time on a board comes down.
+    pub(crate) fn day_patronage(&mut self) {
+        let today = self.time.day();
+        let (keep, stands) = (u32::from(self.content.patronage.review_days), u32::from(self.content.patronage.review_stands));
+        self.patronage.visits.retain(|visit| today <= visit.day + keep);
+        self.patronage.reviews.retain(|review| today < review.day + stands);
+    }
+
+    /// A person reads the notice board of the town they stand in: what each praise and pan on it
+    /// says of a keeper is learned at the board's confidence, with the board as its source, and
+    /// a claim already held as surely is not learned again.
+    pub(crate) fn read_reviews(&mut self, person: PlayerId) {
+        let Some(kind) = self.content.runtime.fact(a2_content::runtime::FactName::Deed) else { return; };
+        let town = self.players[person.index()].body.location;
+        let confidence = Permille::new(i32::from(self.content.renown.board_confidence));
+        let said: Vec<(PlayerId, a2_base::ids::DeedKindId)> = self.patronage.reviews.iter().filter(|review| review.town == town)
+            .filter_map(|review| self.review_deed(review.stars).map(|deed| (review.keeper, deed))).collect();
+        for (keeper, deed) in said {
+            let key = FactKey { kind, a: keeper.0, b: u32::from(deed.0) };
+            if self.knowledge_of(person, &key).is_some_and(|held| held.value >= 1 && held.confidence >= confidence) { continue; }
+            self.learn(person, Belief { origin: None, evidence: Default::default(), key, value: 1, confidence, source: Source::Registry(town), hops: 1, learned: self.time, contested: false });
+        }
+    }
+
+    /// What a person sees of the Registry of the town they stand in: the week's names when they
+    /// have been posted, the guilds, and the reviews on its notice board, whenever there are
+    /// names or reviews to see.
+    pub(crate) fn observe_registry(&self, location: LocationId) -> Option<a2_protocol::RegistryStatus> {
+        let board = self.posted_registry(location);
+        let reviews: Vec<ReviewPosting> = self.patronage.reviews.iter().filter(|review| review.town == location)
+            .map(|review| ReviewPosting { keeper: review.keeper, critic: review.critic, stars: review.stars, day: review.day }).collect();
+        if board.is_none() && reviews.is_empty() { return None; }
+        Some(a2_protocol::RegistryStatus { day: board.map_or(0, |board| board.day),
+            names: board.map_or_else(Vec::new, |board| board.names.iter().map(|name| a2_protocol::RegistryEntry { person: name.person, deed: name.deed, count: name.count }).collect()),
+            guilds: self.guild_registry(location), reviews })
+    }
+    /// A person's own last meal at a counter, while it may be reviewed.
+    pub(crate) fn observe_visit(&self, player: &Player) -> Option<CounterVisit> {
+        let at = self.patronage.visits.binary_search_by_key(&player.id, |held| held.diner).ok()?;
+        let visit = self.patronage.visits[at];
+        Some(CounterVisit { keeper: visit.keeper, kind: visit.kind, grade: visit.grade, day: visit.day })
+    }
+
+    /// The kept meals ascend by diner, one a person, of people the world has, at no later day
+    /// than today; the reviews ascend by town and keeper, one a keeper on a board, at towns,
+    /// with stars of 1 to 5 and an event that tells them.
+    pub(crate) fn validate_patronage(&self) -> Result<(), String> {
+        let state = &self.patronage;
+        let today = self.time.day();
+        if state.visits.windows(2).any(|pair| pair[0].diner >= pair[1].diner) || state.visits.iter().any(|visit| visit.diner.index() >= self.players.len() || visit.keeper.index() >= self.players.len() || visit.day > today || visit.kind.index() >= self.content.items.len()) {
+            return Err("a kept counter meal is out of order or names what the world has not".into());
+        }
+        if state.reviews.windows(2).any(|pair| (pair[0].town, pair[0].keeper) >= (pair[1].town, pair[1].keeper)) || state.reviews.iter().any(|review| review.keeper.index() >= self.players.len() || review.critic.index() >= self.players.len()
+            || !(1..=5).contains(&review.stars) || review.day > today || review.event.index() >= self.chronicle.len() || self.content.locations.get(review.town.index()).is_none_or(|place| place.kind != a2_content::LocationKind::Town)) {
+            return Err("a review on a notice board is out of order or names what the world has not".into());
+        }
+        Ok(())
     }
 }
 

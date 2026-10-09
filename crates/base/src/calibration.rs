@@ -378,6 +378,11 @@ world_policy!(PatronagePolicy {
     alms_below: u16,
     alms_wait: u16,
     out_of_season: u16,
+    review_days: u8,
+    review_stands: u16,
+    praise_stars: u8,
+    pan_stars: u8,
+    critic_curiosity: u16,
 });
 
 world_policy!(MedicinePolicy {
@@ -914,6 +919,7 @@ pub const CALIBRATION: Calibration = Calibration {
         master_lead: 50,
         place_ingredient_order_priority: 390,
         fill_ingredient_order_priority: 500,
+        critic_review_priority: 300,
         guild_cohesion: GuildCohesionScoring {
             loyalty_weight: 800,
             sociability_weight: 600,
@@ -1255,6 +1261,8 @@ pub struct AgentScoring {
     /// promised: a promise to bring something is kept like the promise of a key.
     pub place_ingredient_order_priority: i32,
     pub fill_ingredient_order_priority: i32,
+    /// Posting a review of a counter meal, in passing.
+    pub critic_review_priority: i32,
     pub guild_cohesion: GuildCohesionScoring,
 }
 impl Default for AgentScoring { fn default() -> Self { CALIBRATION.agent_scoring } }
@@ -1336,6 +1344,7 @@ impl AgentScoring {
         bytes.extend_from_slice(&self.master_lead.to_le_bytes());
         bytes.extend_from_slice(&self.place_ingredient_order_priority.to_le_bytes());
         bytes.extend_from_slice(&self.fill_ingredient_order_priority.to_le_bytes());
+        bytes.extend_from_slice(&self.critic_review_priority.to_le_bytes());
         self.guild_cohesion.write_identity(bytes);
     }
 }

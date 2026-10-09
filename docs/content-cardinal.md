@@ -627,11 +627,12 @@ instant (any number per turn; its minutes are normally 0).
 | `battle-move(option, aim)` | the choice a fight waiting on a person asks for; stands where the action stands in a turn ([BATTLE.md §9](BATTLE.md#a-fight-played-by-hand)) |
 | home and store | `rent`, `move-out`, `furnish`, `stow`, `take`, `collect`, `name-heir`, `belt`, `light` |
 | counters | `open-counter(kind, menu)`, `post-menu(menu)`, `close-counter`, and `order(keeper, kind, grade)`, which buys a serving at a counter being kept here and eats or drinks it there (`counters.kdl`) |
+| patronage | `review(keeper)`, which posts on the notice board of the town where the actor stands a rating of a counter by the meal they last had at it (`patronage.kdl`) |
 | bands and guilds | `found-band`, `leave-group`, `group-policy`, `give-purse`, `pay-from-purse`, `group-stow`, `group-take`, and the guild acts of `guilds.kdl` ([GUILDS.md](GUILDS.md)) |
 | crime, relationships, whimsy | the acts of `crime.kdl`, `violence.kdl`, `verbs-relationships.kdl`, `whimsy.kdl`, `rituals.kdl` and `content/whimsy/` |
 
-There are 24 actions and 86 acts, one resolver each (the registry's `RESOLVERS` lists
-the same 107). `attend` (used in methods) is a step macro over `travel` + `wait`, not
+There are 24 actions and 87 acts, one resolver each (the registry's `RESOLVERS` lists
+the same 108). `attend` (used in methods) is a step macro over `travel` + `wait`, not
 a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
 comes from the verb declarations ([protocol.md](protocol.md)).
 
@@ -776,7 +777,11 @@ for other behavior and adds no per-agent state.
 - **Patronage.** At most one `patronage "rules"` block; `want-days` is at least 1, `alms-wait`
   is minutes of one day and `out-of-season` is at least 1000 per mille. A pack whose houses ask
   gatherers for ingredients has the `ingredient-brought` chronicle kind; one with counters has
-  `meal-given` and `menu-posted`, and one with guild works `meal-given`.
+  `meal-given` and `menu-posted`, and one with guild works `meal-given`. `review-days` is at
+  least 1; `pan-stars` and `praise-stars` are stars (1 to 5), a pan below a praise;
+  `praise-deed` and `pan-deed` name authored deeds; `critic-curiosity` is a temperament
+  (0..1000). A pack with counters has the `review` verb, the `counter-reviewed` chronicle kind
+  and both deeds.
 - **Seasons of an ingredient.** An `ingredient`'s `season` lines name each season once and not
   all four (an ingredient in season all year names none); they go to the side table
   `Content.in_season`, ascending by item.

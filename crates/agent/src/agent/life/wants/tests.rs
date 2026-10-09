@@ -40,7 +40,7 @@ fn brook() -> Brook {
     content.careers.push(CareerDef { id: angler, name: "angler".into(), slot: Some(FISHING), goals: Vec::new(), considerations: Vec::new() });
     content.verbs.push(VerbDef { id: VerbId(u16::try_from(content.verbs.len()).unwrap()), name: "fish".into(), kind: VerbKind::Action, resolver: "fish".into(), describe: String::new(), min_minutes: 60, max_minutes: 240, fatigue_per_hour: 0, learns: Vec::new(), chronicles: Vec::new() });
     content.angling.worth_by_grade = [700, 1000, 1300, 1700, 2500];
-    content.patronage = PatronageDef { want_days: 2, want_markup: 1500, alms_below: 10, alms_wait: 180, out_of_season: 1500 };
+    content.patronage = PatronageDef { want_days: 2, want_markup: 1500, alms_below: 10, alms_wait: 180, out_of_season: 1500, ..Default::default() };
     content.counters = CounterDef { diners_per_hour: 6, menu_lines: 6, stall_grade: 2, stall_price: 7, stall_fee: 2, restaurant_kitchen_cap: 5, markup: 500 };
     content.resolve_runtime().unwrap();
     Brook { content, trout, salt, supper, angler }

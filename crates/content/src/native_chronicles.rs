@@ -1561,6 +1561,11 @@ macro_rules! native_chronicles {
                 dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
                 price: i32 => second("price", Number, false, 0),
             }
+            CounterReviewed("counter-reviewed", false, None) {
+                critic: PlayerId => actor("critic", Person, false, 0),
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                stars: i32 => value("stars", Number, false, 0),
+            }
         }
     };
 }

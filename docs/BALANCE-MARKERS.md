@@ -218,6 +218,7 @@ Counted from the day the floor opens (day 0 for the first).
 | Drinks poured over a counter, of drinks drunk | at least 1% | at least 3% | at least 5% |
 | Meals given for nothing at counters and soup kitchens in the week | n/a | at least 1 | at least 1 |
 | Houses whose menu changed with the season | listed | listed | listed |
+| Reviews of counters posted on the towns' notice boards | n/a | at least 1 | at least 1 |
 
 At 200 players about 1% of meals eaten were player-cooked and about 1% of fish caught
 went into a recipe. Those two rows are where the economy is known to be idle today.
@@ -256,6 +257,13 @@ menus differ between two seasons of the garden calendar. A run begins in winter 
 spring on day 104, so the registry's days 7, 14 and 30 read none; the row is read at the end
 of the longevity scenario, where its details also count the keepers who posted in two seasons
 and the menus posted in each.
+
+Reviews of counters is a watch row read from the chronicle (`counter-reviewed`) over the run so
+far: the ratings posted on towns' notice boards by people who ate at a counter. Its `reviews`
+details split them into praises, pans and middling ones by the patronage rules' stars and count
+the critics, the houses reviewed and the reviews still standing. Whether ratings change where
+diners go is the paired agent test's to show; the batch shows that critics post and houses are
+rated.
 
 ## Cohesion
 

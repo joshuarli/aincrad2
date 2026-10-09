@@ -260,3 +260,73 @@ fn a_menu_posted_is_told_by_its_first_line_and_one_unchanged_is_not() {
     post(&mut world, 5);
     assert_eq!(told(&world, "menu-posted"), [(vec![P], i32::from(dish.0), Some(0)), (vec![P], i32::from(dish.0), Some(5))]);
 }
+
+fn act(world: &mut World, id: PlayerId, act: a2_protocol::Act) -> Result<(), Failure> {
+    world.players[id.index()].activity = None;
+    let report = world.apply(id, a2_protocol::Turn { acts: vec![act], action: a2_protocol::Action::Wait { minutes: 1 } });
+    world.players[id.index()].activity = None;
+    report.act_failures.into_iter().next().map_or(Ok(()), |(_, failure)| Err(failure))
+}
+/// P keeps a counter in the town, here one allowed to serve fine porridge (grade 4), with three
+/// on it at no price; the others in the town, ascending.
+fn a_fine_house() -> (World, ItemKindId, Vec<PlayerId>) {
+    let (mut world, dish) = leftovers();
+    std::sync::Arc::make_mut(&mut world.content).counters.stall_grade = 5;
+    world.add_graded(P, dish, 4, 3, Some(crate::ledger::Source::Birth)).unwrap();
+    let here = world.players[P.index()].body.location;
+    let others = (1..world.players.len()).map(|raw| PlayerId(u32::try_from(raw).unwrap())).filter(|id| world.players[id.index()].body.location == here).collect();
+    (world, dish, others)
+}
+fn praise_of(world: &World, keeper: PlayerId) -> crate::state::FactKey {
+    let deed = world.content.patronage.praise_deed.expect("the pack praises by a deed");
+    crate::state::FactKey { kind: world.content.runtime.fact(a2_content::runtime::FactName::Deed).unwrap(), a: keeper.0, b: u32::from(deed.0) }
+}
+
+#[test]
+fn a_meal_at_a_counter_is_reviewed_once_on_the_towns_board_and_its_praise_is_learned_by_those_there_and_by_readers() {
+    let (mut world, dish, others) = a_fine_house();
+    let (critic, witness, reader) = (others[0], others[1], others[2]);
+    let here = world.players[P.index()].body.location;
+    assert_eq!(world.content.locations[here.index()].kind, a2_content::LocationKind::Town);
+    // Without a meal there is nothing to review.
+    assert_eq!(act(&mut world, critic, a2_protocol::Act::Review { keeper: P }), Err(Failure::InvalidParams));
+    act(&mut world, critic, a2_protocol::Act::Order { keeper: P, kind: dish, grade: 4 }).unwrap();
+    assert_eq!(world.observe(critic).me.larder.last_counter, Some(a2_protocol::CounterVisit { keeper: P, kind: dish, grade: 4, day: world.time.day() }));
+    // The reader is out of the town while the review goes up.
+    let away = world.content.edges.iter().find(|edge| edge.from == here && edge.minutes > 0).expect("a way out").to;
+    world.players[reader.index()].body.location = away;
+    act(&mut world, critic, a2_protocol::Act::Review { keeper: P }).unwrap();
+    assert_eq!(told(&world, "counter-reviewed"), [(vec![critic, P], 4, None)]);
+    assert_eq!(world.observe(witness).me.registry.expect("the board is seen in the town").reviews, [a2_protocol::ReviewPosting { keeper: P, critic, stars: 4, day: world.time.day() }]);
+    // Four stars praise the house: everyone at the board saw it said.
+    let praise = praise_of(&world, P);
+    assert!(world.knowledge_of(witness, &praise).is_some_and(|held| held.value >= 1));
+    assert!(world.knowledge_of(reader, &praise).is_none());
+    // One meal is reviewed once.
+    assert_eq!(act(&mut world, critic, a2_protocol::Act::Review { keeper: P }), Err(Failure::InvalidParams));
+    // Back in the town, the reader reads the board and learns it at the board's word.
+    world.players[reader.index()].body.location = here;
+    world.read_registry(reader);
+    let read = world.knowledge_of(reader, &praise).expect("read on the board");
+    assert_eq!((read.value, read.confidence.get(), read.source.clone()), (1, world.content.renown.board_confidence, crate::state::Source::Registry(here)));
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_review_is_posted_only_in_a_town_and_comes_down_when_it_has_stood_its_time() {
+    let (mut world, dish, others) = a_fine_house();
+    let diner = others[0];
+    act(&mut world, diner, a2_protocol::Act::Order { keeper: P, kind: dish, grade: 4 }).unwrap();
+    let here = world.players[P.index()].body.location;
+    let field = crate::life::larder::provisions::open_ground(&world.content);
+    world.players[diner.index()].body.location = field;
+    assert_eq!(act(&mut world, diner, a2_protocol::Act::Review { keeper: P }), Err(Failure::NotAllowedHere));
+    world.players[diner.index()].body.location = here;
+    act(&mut world, diner, a2_protocol::Act::Review { keeper: P }).unwrap();
+    assert_eq!(world.patronage.reviews.len(), 1);
+    // A meal too long ago is forgotten; a review that has stood its time comes down.
+    let stands = u32::from(world.content.patronage.review_stands);
+    world.time = SimTime((world.time.day() + stands) * a2_base::time::MINUTES_PER_DAY);
+    world.day_patronage();
+    assert!(world.patronage.reviews.is_empty() && world.patronage.visits.is_empty());
+}

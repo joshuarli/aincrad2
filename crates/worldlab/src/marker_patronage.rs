@@ -118,3 +118,23 @@ pub(super) fn seasonal_menus(world: &World) -> Value {
         "definition":"keepers whose posted menus (first line's dish and price) differ between two seasons, over the run to the day read",
         "menus":{"keepers_posting":menus.len(),"keepers_posting_in_two_seasons":across,"posted_by_season":per_season}})
 }
+
+/// Reviews posted on the towns' notice boards (`counter-reviewed`) over the run to the day read.
+/// The value is the reviews posted; the details split them into praises, pans and middling
+/// ones by the pack's stars, and count the critics, the houses reviewed and the reviews still
+/// standing on a board.
+pub(super) fn reviews(world: &World) -> Value {
+    let content = &world.content;
+    let reviewed = content.runtime.chronicle(ChronicleName::CounterReviewed);
+    let rules = &content.patronage;
+    let (mut praised, mut panned, mut middling) = (0usize, 0usize, 0usize);
+    let (mut critics, mut houses) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
+    for event in world.chronicle.iter().filter(|event| Some(event.kind) == reviewed && event.time <= world.time) {
+        let stars = u8::try_from(event.value.clamp(0, 5)).expect("stars fit");
+        if stars >= rules.praise_stars { praised += 1; } else if stars <= rules.pan_stars { panned += 1; } else { middling += 1; }
+        if let [critic, keeper, ..] = event.actors[..] { critics.insert(critic); houses.insert(keeper); }
+    }
+    json!({"status":"measured","value":i64::try_from(praised + panned + middling).expect("a count fits"),
+        "definition":"ratings of a counter posted on a town's notice board by someone who ate there, over the run to the day read",
+        "reviews":{"praised":praised,"panned":panned,"middling":middling,"critics":critics.len(),"houses_reviewed":houses.len(),"standing_now":world.patronage.reviews.len()}})
+}
