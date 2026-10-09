@@ -116,6 +116,34 @@ fn empty_pantries(world: &World, day: u32) -> Value {
     row
 }
 
+/// Whether people were fed. The larder counts, for each person, the days they lived and the
+/// days that ended after a proper meal; a person who is hungry at a checkpoint holds the
+/// hungry condition. This is the adequacy reading (hunger, not literal starvation).
+fn hunger(world: &World, days: &[(u32, World)]) -> Value {
+    let (lived, fed) = world.players.iter().fold((0u64, 0u64), |(lived, fed), player| (lived + u64::from(player.larder.tally.days), fed + u64::from(player.larder.tally.fed_days)));
+    let hungry_condition = |world: &World| world.content.conditions.iter().find(|condition| condition.name == "hungry").map(|condition| condition.id);
+    let hungry_at = |world: &World| -> Value {
+        let Some(hungry) = hungry_condition(world) else { return json!({"available": false}); };
+        let living: Vec<_> = world.players.iter().filter(|player| player.is_alive()).collect();
+        share(living.iter().filter(|player| player.conditions.iter().any(|held| held.kind == hungry)).count() as u64, living.len() as u64)
+    };
+    json!({"person_days_lived": lived, "person_days_ended_fed": fed, "fed_share": share(fed, lived),
+        "hungry_at_horizon": hungry_at(world),
+        "hungry_by_checkpoint_day": days.iter().map(|(day, snapshot)| { let mut row = hungry_at(snapshot); row["day"] = json!(day); row }).collect::<Vec<_>>(),
+        "cohort": "every initial person, casualties included, for person-days; the living for the checkpoints"})
+}
+
+/// Where col came from and went, as the world's ledger counts it. Shop meals are a sink today.
+fn money(world: &World) -> Value {
+    use a2_sim::ledger::{MoneySink, MoneySource};
+    let sources: BTreeMap<_, _> = MoneySource::ALL.iter().map(|source| (source.name(), world.ledger.money_sources[*source as usize])).collect();
+    let sinks: BTreeMap<_, _> = MoneySink::ALL.iter().map(|sink| (sink.name(), world.ledger.money_sinks[*sink as usize])).collect();
+    let held = world.ledger_holdings();
+    let removed: u64 = sinks.values().sum();
+    json!({"sources": sources, "sinks": sinks, "held_by_people": held.col, "held_in_dead_estates": held.estates_col,
+        "food_sink_share_of_all_sinks": share(sinks["food"], removed), "drink_sink_share_of_all_sinks": share(sinks["drink"], removed)})
+}
+
 pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: Option<u32>, days: &[(u32, World)]) -> Result<Value> {
     let Some(events) = events else { return Ok(json!({"available": false, "reason": "run has no passive tuning capture"})); };
     let Some(from) = trace_from else { return Ok(json!({"available": false, "reason": "capture start unknown"})); };
@@ -150,7 +178,7 @@ pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: 
         "definition": "servings of food eaten (drinks excluded) by where the serving came from at the moment it was eaten; person_cooked is cooked-by-eater plus cooked-by-other over every serving of food, raw ingredients and epic favourites included; no serving is yet required to be eaten at a sitting, because the carry rule does not exist before the provisioning phase",
         "coverage": {"capture_from_minute": from, "to_minute": horizon},
         "whole_capture": whole.json(), "person_cooked_share": share(whole.person_cooked(), whole.food()),
-        "weeks": weeks, "ramp": ramp, "cooks": cooks(world),
+        "weeks": weeks, "ramp": ramp, "cooks": cooks(world), "hunger": hunger(world, days), "money": money(world),
         "empty_pantries": days.iter().map(|(day, snapshot)| empty_pantries(snapshot, *day)).collect::<Vec<_>>(),
         "cooking_time": {"cooking_minutes": cooking, "observed_actor_minutes": minutes, "share": share(cooking, minutes),
             "cohort": "every captured actor episode, travel and waiting included"},

@@ -37,6 +37,7 @@ impl World {
     /// The boss whose fall ends the run: the highest floor's, or in a pack that names no
     /// floors any boss that does not merely stand in a way.
     pub(crate) fn ends_run(&self,boss:BossId)->bool {
+        if self.content.tuning.final_boss_ends_run==0 {return false;}
         if self.content.floors.is_empty() {return !self.content.bosses[boss.index()].field;}
         self.content.floors.iter().rev().find_map(|floor|floor.boss)==Some(boss)
     }

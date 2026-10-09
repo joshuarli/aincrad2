@@ -47,6 +47,19 @@ does not set an acceptance tolerance or make a diagnostic population canonical.
 Clear coverage and target labels alone do not establish a sound clear or marker
 acceptance. See [the balance contract](TUNING-DESIGN.md#1-balance-contract).
 
+Each seed's health report also carries `meals`, read from the passive capture's `Eaten`
+records: every serving eaten or drunk with where it came from at that moment (shop, cooked by
+a named person and whether it was traded, starting stock, loot, found, or unknown). It reports
+the whole-capture split of food servings (drinks apart), the person-cooked share, weekly
+windows, trailing seven-day readings on days 7, 14, 30, 60, 90, 120, 150 and 180 (a run that
+ended earlier has no reading for a later day), cooks by place, the cooks' proficiency, empty
+pantries at each checkpoint, cooking minutes against all captured actor minutes, the fed share
+of person-days and who was hungry, and where col came from and went. The capture follows a
+serving through trades without extending the lot system, so ordinary meals have a maker on
+record whatever the lot bounds are. The economy marker "Meals eaten that a player cooked"
+reads the same records over the trailing seven days. `experiments/longevity.kdl` turns off the
+run's end at the highest floor's boss so the world can be read to its day cap.
+
 Health report **format 2** adds `balance` to each seed and the batch, while retaining
 the earlier observations and error coverage. Its registry prints every gate and
 watch row in [Balance markers](BALANCE-MARKERS.md), in authored table order, at days

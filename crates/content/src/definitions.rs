@@ -58,6 +58,9 @@ definition!(#[derive(Default)] TuningDef {
     // A run ends as stalled when the first floor has stood uncleared this many days, or a
     // later one this many since the way up to it opened. Zero never ends a run.
     stall_days_first: u16, stall_days: u16,
+    // One lets the fall of the highest floor's boss end the run; zero keeps the world going to
+    // its day cap, to observe a settled economy.
+    final_boss_ends_run: u16,
     // The col each traveler pays for instant travel between unlocked floor hubs.
     // Zero is a kernel pack without gates.
     gate_fee: u16,

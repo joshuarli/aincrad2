@@ -25,6 +25,11 @@ with `target/iteration/worldlab matrix experiments/tuning-campaign.json`, using 
 fresh `output` path when repeating. See [worldlab](../docs/worldlab.md#campaign-health-and-experiment-matrices)
 for statuses, coverage and limitations.
 
+[`longevity.kdl`](longevity.kdl) keeps a run going after the highest floor's boss falls
+(`final-boss-ends-run 0`), so readings dated after day 30 (a settled economy at day 60 and
+after) exist. Add it with `--overlay` to the exercise profile; it is a way of observing, not
+a tuning candidate.
+
 [`social-smiths.kdl`](social-smiths.kdl) tests whether valuing customer contact
 keeps smiths available for commission demand. It changes one method's existing
 social consideration, preserving prices, recipes, skills and success rates;
