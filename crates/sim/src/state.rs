@@ -121,6 +121,8 @@ pub struct Player {
     pub habits:Vec<HabitState>,
     pub sheet:crate::sheet::Sheet,
     pub making:crate::life::Making, pub larder:crate::life::Larder, pub home:crate::life::Home, pub apothecary:crate::life::Apothecary, pub medicine:crate::life::Medicine,
+    /// The counter they keep: a house, a stall or a bar.
+    pub counter:Option<crate::life::Counter>,
     /// One mark for each day they were asked what to do on, ascending by day.
     pub days:Vec<DayMark>,
 }

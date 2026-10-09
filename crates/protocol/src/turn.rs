@@ -68,6 +68,9 @@ contract! {
         KeepWake {dead:PlayerId},
         Relationship {commitment:CommitmentId},
         CareForSpouse,
+        /// Keep the counter the actor keeps, where they stand, serving whoever orders:
+        /// each hour of it serves the pack's diners an hour.
+        KeepCounter { hours: u8 },
     }
 
     /// Instant verbs, applied in order. A failing act has no effect and does not
@@ -176,6 +179,15 @@ contract! {
         AnswerAccusation {to:PlayerId,lover:PlayerId,confess:bool},
         ForgiveIncident {incident:EventId},
         AdmitFabrication {to:PlayerId,fact:FactRef},
+        /// Open a counter of `kind` where the actor stands, with this menu, in place of any
+        /// they kept.
+        OpenCounter { kind: crate::CounterKind, menu: Vec<crate::MenuLine> },
+        /// Post a new menu at the counter the actor keeps.
+        PostMenu { menu: Vec<crate::MenuLine> },
+        /// Close the counter the actor keeps.
+        CloseCounter,
+        /// Buy a serving at the counter `keeper` is keeping here, and eat or drink it at once.
+        Order { keeper: PlayerId, kind: ItemKindId, grade: u8 },
     }
 
     #[derive(Copy)]
@@ -349,6 +361,8 @@ contract! {
         BossFallen,
         /// The way is there and has not opened yet.
         RouteBarred,
+        /// The actor knows that what they would hand on or serve harms whoever eats it.
+        HarmfulFood,
     }
 
     /// Result of applying a turn.
@@ -411,7 +425,7 @@ mod tests {
         for &stock in Stock::ALL { assert_eq!(serde_json::to_value(stock).unwrap(), serde_json::json!(stock.name())); }
         for &part in Part::ALL { assert_eq!(serde_json::to_value(part).unwrap(), serde_json::json!(part.name())); }
         for &weather in a2_base::Weather::ALL {
-            let shown = serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default(), care: Default::default() }).unwrap();
+            let shown = serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default(), care: Default::default(), counters: Vec::new() }).unwrap();
             assert_eq!((&shown["weather"], &shown["waters"], &shown["market"], &shown["housing"], &shown["stations"]), (&serde_json::json!(weather.name()), &serde_json::json!([{"water": 2, "stock": 40}]), &serde_json::Value::Null, &serde_json::json!({"beds": [], "dwellings": [], "estate": []}), &serde_json::json!([])));
         }
         for &station in a2_base::Station::ALL { assert_eq!(serde_json::to_value(crate::StationQuote { station, fee: 10, shift: -1 }).unwrap(), serde_json::json!({"station": station.name(), "fee": 10, "shift": -1})); }

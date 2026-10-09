@@ -1,0 +1,107 @@
+pack "world"
+
+// Counters: where a keeper serves whoever walks in from a posted menu, paid on the spot.
+// A house is a home with a kitchen and a shopfront, whose front room is the dining room;
+// a street stall is a stand in a town that serves cheap plain cooked food; a bar is the
+// town's tavern counter, kept by a mixer. A counter serves only while its keeper keeps it,
+// and only what the keeper has cooked or holds: a cooked serving is the keeper's, bound to
+// their sitting at the place, and is eaten the moment it is served.
+counter "rules" {
+    // One keeper serves six diners for each hour they keep the counter.
+    diners-per-hour 6
+    // A menu has at most six lines.
+    menu-lines 6
+    // A street stall serves nothing better than plain fare and asks no more than seven col
+    // for a serving: a stand cannot outdo a house on quality.
+    stall-grade 2
+    stall-price 7
+    // Pitching a stall costs two col to the town for each day it stands.
+    stall-fee 2
+    // A restaurant's kitchen, fitted and with its dining room, is the best there is.
+    restaurant-kitchen-cap 5
+    // A keeper asks what a serving's makings and kitchen hours cost, and half as much again
+    // for the work.
+    markup 500
+}
+
+verb "open-counter" {
+    kind "act"
+    resolver "open-counter"
+    describe "Open a counter where you stand, with a menu of dishes or drinks and their prices: a house in your own home with a kitchen and a shopfront, a street stall in a town for a small fee each day, or the bar of a town's tavern if you mix drinks."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "counter-opened" "counter-closed"
+}
+
+verb "post-menu" {
+    kind "act"
+    resolver "post-menu"
+    describe "Post a new menu, with its prices, at the counter you keep."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle
+}
+
+verb "close-counter" {
+    kind "act"
+    resolver "close-counter"
+    describe "Close the counter you keep."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "counter-closed"
+}
+
+verb "keep-counter" {
+    kind "action"
+    resolver "keep-counter"
+    describe "Keep your counter for some hours, serving whoever orders from what you have cooked or hold."
+    min-minutes 60
+    max-minutes 360
+    fatigue-per-hour 30
+    learns
+    chronicle "counter-shift"
+}
+
+verb "order" {
+    kind "act"
+    resolver "order"
+    describe "Buy a serving at a counter being kept where you stand, and eat or drink it there."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "counter-meal"
+}
+
+// What counters put in the chronicle. A serving is routine and is only counted; a
+// shift is told with how many it served, and a fine dish served is a meal remembered.
+chronicle "counter-opened" {
+    significance 300
+    actor "keeper"
+    value "counter" type="number"
+}
+
+chronicle "counter-closed" {
+    significance 150
+    actor "keeper"
+    value "reason" type="number"
+}
+
+chronicle "counter-shift" {
+    significance 0
+    actor "keeper"
+    value "served" type="number"
+}
+
+chronicle "counter-meal" {
+    significance 200
+    actor "keeper"
+    actor "diner"
+    value "dish-kind" type="item-kind"
+}

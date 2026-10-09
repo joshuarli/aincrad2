@@ -355,6 +355,16 @@ world_policy!(CraftingPolicy {
     home_kitchen_cap: u8,
 });
 
+world_policy!(CounterPolicy {
+    diners_per_hour: u16,
+    menu_lines: u8,
+    stall_grade: u8,
+    stall_price: u16,
+    stall_fee: u16,
+    restaurant_kitchen_cap: u8,
+    markup: u16,
+});
+
 world_policy!(MedicinePolicy {
     quality_hand: u8,
     quality_step: u8,
@@ -598,6 +608,7 @@ pub struct WorldPolicies {
     pub bands: BandsPolicy,
     pub whimsy: WhimsyPolicy,
     pub crafting: CraftingPolicy,
+    pub counter: CounterPolicy,
     pub medicine: MedicinePolicy,
     pub angling: AnglingPolicy,
     pub apothecary: ApothecaryPolicy,
@@ -620,6 +631,7 @@ impl WorldPolicies {
         bands: BandsPolicy::NONE,
         whimsy: WhimsyPolicy::NONE,
         crafting: CraftingPolicy::NONE,
+        counter: CounterPolicy::NONE,
         medicine: MedicinePolicy::NONE,
         angling: AnglingPolicy::NONE,
         apothecary: ApothecaryPolicy::NONE,
@@ -641,6 +653,7 @@ impl WorldPolicies {
         self.bands.write_identity(bytes);
         self.whimsy.write_identity(bytes);
         self.crafting.write_identity(bytes);
+        self.counter.write_identity(bytes);
         self.medicine.write_identity(bytes);
         self.angling.write_identity(bytes);
         self.apothecary.write_identity(bytes);

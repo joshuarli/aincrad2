@@ -57,12 +57,13 @@ impl World {
     /// The best grade a meal can come out at where someone cooks: the open fire, a town's
     /// public kitchen, or the kitchen of a home or a guild hall, whichever they stand at.
     /// Nothing but a meal's station is capped.
-    pub(crate) fn kitchen_cap(&self,id:PlayerId,station:Station)->u8 {
+    pub fn kitchen_cap(&self,id:PlayerId,station:Station)->u8 {
         if !matches!(station,Station::Kitchen|Station::Campfire) {return 5;}
         let rules=&self.content.crafting;
         let person=&self.players[id.index()];
         let own=self.guild_station(id,station).is_some()||person.home.dwelling.is_some_and(|dwelling|{let def=&self.content.dwellings[dwelling.index()];def.location==person.body.location&&def.features.iter().any(|feature|feature.station()==Some(station))});
-        if own {rules.home_kitchen_cap} else if self.content.town(person.body.location).is_some() {rules.public_kitchen_cap} else {rules.campfire_cap}
+        // A house kept in a home with a kitchen and a shopfront is a restaurant, and its kitchen the best.
+        if own&&self.keeps_house_here(id) {self.content.counters.restaurant_kitchen_cap.max(rules.home_kitchen_cap)} else if own {rules.home_kitchen_cap} else if self.content.town(person.body.location).is_some() {rules.public_kitchen_cap} else {rules.campfire_cap}
     }
     pub(crate) fn observe_stations(&self,player:&Player)->Vec<StationQuote> {
         Station::ALL.iter().filter_map(|&station|self.station_access(player.id,station).map(|access|StationQuote {station,fee:access.fee,shift:access.shift})).collect()
@@ -169,7 +170,7 @@ impl World {
         }
         // What the maker knows to harm is not cooked with, and a dish that asks for it by name is not made.
         let avoided=self.avoided_kinds(id);
-        if def.ingredients.iter().any(|(need,_)|matches!(need,IngredientNeed::Item(asked) if avoided.contains(asked))) {return Err(Failure::NotAllowedHere);}
+        if def.ingredients.iter().any(|(need,_)|matches!(need,IngredientNeed::Item(asked) if avoided.contains(asked))) {return Err(Failure::HarmfulFood);}
         let pantry=if avoided.is_empty() {std::borrow::Cow::Borrowed(&player.larder.pantry[..])} else {std::borrow::Cow::Owned(player.larder.pantry.iter().filter(|held|!avoided.contains(&held.kind)).cloned().collect::<Vec<_>>())};
         let (taken,mut stacks,main)=ingredients_from(content,&pantry,&|kind|player.inventory.get(&kind).copied().unwrap_or(0),def)?;
         stacks.extend(def.keys.iter().copied());

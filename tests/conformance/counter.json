@@ -1,0 +1,9 @@
+{
+  "acts": [
+    { "open-counter": { "kind": "house", "menu": [ { "kind": 12, "price": 7 }, { "kind": 30, "price": 4 } ] } },
+    { "post-menu": { "menu": [ { "kind": 12, "price": 6 } ] } },
+    { "order": { "keeper": 5, "kind": 12, "grade": 3 } },
+    "close-counter"
+  ],
+  "action": { "keep-counter": { "hours": 3 } }
+}

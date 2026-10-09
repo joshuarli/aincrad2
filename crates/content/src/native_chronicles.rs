@@ -1095,6 +1095,23 @@ macro_rules! native_chronicles {
                 diner: PlayerId => actor("diner", Person, false, 0),
                 dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
             }
+            CounterOpened("counter-opened", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                counter: i32 => value("counter", Number, false, 0),
+            }
+            CounterClosed("counter-closed", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                reason: i32 => value("reason", Number, false, 0),
+            }
+            CounterShift("counter-shift", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                served: i32 => value("served", Number, false, 0),
+            }
+            CounterMeal("counter-meal", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
             HomeTaken("home-taken", false, None) {
                 tenant: PlayerId => actor("tenant", Person, false, 0),
                 dwelling: DwellingId => value("dwelling", Dwelling, false, 0),

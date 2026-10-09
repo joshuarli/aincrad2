@@ -1,0 +1,6 @@
+pack "telling"
+
+sentence "counter-opened" "{keeper} opened a counter in {loc} and began serving whoever came."
+sentence "counter-closed" "{keeper} shut the counter they had kept in {loc}."
+sentence "counter-shift" "{keeper} kept their counter in {loc} for a while and served {value}."
+sentence "counter-meal" "{keeper} served {diner} a meal in {loc} that {diner} would remember."

@@ -1691,6 +1691,16 @@ world_policy!(CraftingPolicy {
     home_kitchen_cap: u8 => policy_child_value("home-kitchen-cap", 0),
 });
 
+world_policy!(CounterPolicy {
+    diners_per_hour: u16 => policy_child_value("diners-per-hour", 0),
+    menu_lines: u8 => policy_child_value("menu-lines", 0),
+    stall_grade: u8 => policy_child_value("stall-grade", 0),
+    stall_price: u16 => policy_child_value("stall-price", 0),
+    stall_fee: u16 => policy_child_value("stall-fee", 0),
+    restaurant_kitchen_cap: u8 => policy_child_value("restaurant-kitchen-cap", 0),
+    markup: u16 => policy_child_value("markup", 0),
+});
+
 world_policy!(MedicinePolicy {
     quality_hand: u8 => policy_property_value("quality", "hand"),
     quality_step: u8 => policy_property_value("quality", "step"),
@@ -1936,6 +1946,7 @@ impl WorldPolicyApplication for WorldPolicies {
             "bands" => self.bands.apply(node),
             "whimsy" => self.whimsy.apply(node),
             "crafting" => self.crafting.apply(node),
+            "counter" => self.counter.apply(node),
             "medicine" => self.medicine.apply(node),
             "angling" => self.angling.apply(node),
             "apothecary" => self.apothecary.apply(node),
@@ -1959,6 +1970,7 @@ impl WorldPolicyApplication for WorldPolicies {
         if self.bands.active() && !nodes.iter().any(|source| source.category() == "bands") { return Err(Error::new("active bands policy requires its authored category")); }
         if self.whimsy.active() && !nodes.iter().any(|source| source.category() == "whimsy") { return Err(Error::new("active whimsy policy requires its authored category")); }
         if self.crafting.active() && !nodes.iter().any(|source| source.category() == "crafting") { return Err(Error::new("active crafting policy requires its authored category")); }
+        if self.counter.active() && !nodes.iter().any(|source| source.category() == "counter") { return Err(Error::new("active counter policy requires its authored category")); }
         if self.medicine.active() && !nodes.iter().any(|source| source.category() == "medicine") { return Err(Error::new("active medicine policy requires its authored category")); }
         if self.angling.active() && !nodes.iter().any(|source| source.category() == "angling") { return Err(Error::new("active angling policy requires its authored category")); }
         if self.apothecary.active() && !nodes.iter().any(|source| source.category() == "apothecary") { return Err(Error::new("active apothecary policy requires its authored category")); }

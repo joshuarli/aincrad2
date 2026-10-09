@@ -202,7 +202,7 @@ fn player_backing(player: &Player) -> u64 {
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, romance, renown, beliefs, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
         map, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
-        whimsy, making, larder, home, apothecary, medicine: _, days,
+        whimsy, making, larder, home, apothecary, medicine: _, counter, days,
     } = player;
     activity.as_ref().map_or(0, activity_backing)
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
@@ -221,6 +221,7 @@ fn player_backing(player: &Player) -> u64 {
         + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
         + vec_backing(&whimsy.journal) + vec_backing(&whimsy.ways)
         + making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.losses)+vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
+        + counter.as_ref().map_or(0, crate::life::Counter::backing)
         + vec_backing(days)
 }
 
@@ -306,7 +307,7 @@ fn action_backing(action: &Action) -> u64 {
         | Action::HangOut {..} | Action::Repair {..}
         | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..}
         | Action::Treat {..} | Action::Forage {..} | Action::RestToHeal {..}
-        | Action::Make {..} | Action::Fish {..} | Action::Relax {..} => 0,
+        | Action::Make {..} | Action::Fish {..} | Action::Relax {..} | Action::KeepCounter {..} => 0,
         Action::Relationship {..}|Action::CareForSpouse|Action::Confide {..}|Action::KeepWake {..}|Action::Picnic {..}=>0,
         Action::BattleMove {aim, ..} => aim.as_ref().map_or(0, |aim| bytes(aim.capacity(), 1)),
     }
@@ -325,6 +326,8 @@ fn act_backing(act: &Act) -> u64 {
         Act::Propose {proposal,..} => proposal_backing(proposal),
         Act::GroupStow {goods} | Act::GroupTake {goods} | Act::Stow {goods} | Act::Take {goods} => bundle_backing(goods),
         Act::Belt {places} => vec_backing(places),
+        Act::OpenCounter {menu,..} | Act::PostMenu {menu} => vec_backing(menu),
+        Act::CloseCounter | Act::Order {..} => 0,
         Act::Buy {..} | Act::Sell {..} | Act::TakeQuest {..} | Act::TurnIn {..}
         | Act::Equip {..} | Act::Use {..} | Act::Read {..} | Act::SetSkillSlot {..}
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
@@ -371,7 +374,7 @@ fn content_backing(content: &Content) -> u64 {
         dungeon: _,
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
-        stock_markets, materials_rules: _, household, crafting,
+        stock_markets, materials_rules: _, household, crafting, counters: _,
         moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, guilds, relationships: _, stress_causes, nerve, nerve_entries,
     } = content;
     vec_backing(&crime.accusation_deeds)+vec_backing(&guilds.levels)+table(&guilds.works,|work|string_backing(&work.name))+table(&guilds.standards,|standard|string_backing(&standard.name))+table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)

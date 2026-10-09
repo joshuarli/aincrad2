@@ -94,7 +94,7 @@ impl World {
     /// person does not hand over, serve, sell, or give food that their own knowledge says harms. The
     /// same act by someone who does not know goes ahead, and is the accident of ignorance it would be.
     pub(crate) fn refuse_harmful_food(&self,giver:PlayerId,kind:ItemKindId)->Result<(),Failure> {
-        if self.knows_harm(giver,kind) {Err(Failure::NotAllowedHere)} else {Ok(())}
+        if self.knows_harm(giver,kind) {Err(Failure::HarmfulFood)} else {Ok(())}
     }
     /// Whether any good in a bundle is food its giver knows to harm.
     pub(crate) fn bundle_known_harmful(&self,giver:PlayerId,bundle:&a2_protocol::Bundle)->bool {
@@ -112,7 +112,7 @@ impl World {
     /// while anyone else would share the harm; alone, what they eat is their own affair.
     pub(crate) fn refuse_harm_to_company(&self,eater:PlayerId,kind:ItemKindId)->Result<(),Failure> {
         let Some(harm)=self.double_of(kind).and_then(|double|double.harm) else {return Ok(());};
-        if self.knows_harm(eater,kind)&&self.harm_reaches(eater,harm).iter().any(|diner|*diner!=eater) {Err(Failure::NotAllowedHere)} else {Ok(())}
+        if self.knows_harm(eater,kind)&&self.harm_reaches(eater,harm).iter().any(|diner|*diner!=eater) {Err(Failure::HarmfulFood)} else {Ok(())}
     }
     /// The finder took the double for its harmless twin and holds it so. This is a belief of theirs
     /// like any other: held, acted on and, once they find it false, corrected. It is not written over
@@ -125,7 +125,7 @@ impl World {
         self.learn(id,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(double.0),b:0},value:0,confidence,source:Source::Observed,hops:0,learned:self.time,contested:false});
     }
     /// Made ill by the double, the person knows it for what it is.
-    fn learn_harm(&mut self,id:PlayerId,double:ItemKindId) {
+    pub(crate) fn learn_harm(&mut self,id:PlayerId,double:ItemKindId) {
         let Some(kind)=self.content.runtime.fact(FactName::IngredientHarm) else {return;};
         self.learn(id,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(double.0),b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
     }

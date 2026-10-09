@@ -99,7 +99,7 @@ fn what_a_person_lived_through_changes_what_they_do_next_and_the_one_who_did_not
     // ...and in what they will put in another's hands.
     for scene in [&mut lived, &mut spared] { give(&mut scene.world, P, "Wet Cap", 2, 1); }
     let gift = |scene: &mut Wood| turn(&mut scene.world, P, vec![Act::GiveGift { gift: Gift::Food { kind: double, grade: 2 }, to: Q }]).act_failures;
-    assert_eq!(gift(&mut lived), vec![(0, Failure::NotAllowedHere)]);
+    assert_eq!(gift(&mut lived), vec![(0, Failure::HarmfulFood)]);
     assert!(gift(&mut spared).is_empty(), "the same gift from one who does not know goes ahead, as the accident it is");
 }
 
@@ -118,11 +118,11 @@ fn a_controller_that_knows_a_thing_harms_cannot_hand_it_on_by_any_ordinary_act()
     let fritters = kind(&world.content, "Wet Cap Fritters");
     let report = |world: &mut World, acts: Vec<Act>| turn(world, P, acts);
     // Give it away.
-    assert_eq!(report(&mut world, vec![Act::GiveGift { gift: Gift::Food { kind: double, grade: 2 }, to: Q }]).act_failures, vec![(0, Failure::NotAllowedHere)]);
+    assert_eq!(report(&mut world, vec![Act::GiveGift { gift: Gift::Food { kind: double, grade: 2 }, to: Q }]).act_failures, vec![(0, Failure::HarmfulFood)]);
     // Sell it: an exchange of the thing for col.
     let window = Window { start: world.time, end: a2_base::SimTime(world.time.0 + 120) };
     let sale = Proposal::Exchange { give: Bundle { goods: vec![Good::Graded { kind: double, grade: 2, qty: 1 }] }, want: Bundle { goods: vec![Good::Col { amount: 0 }] }, at, window };
-    assert_eq!(report(&mut world, vec![Act::Propose { to: Q, proposal: sale, via: None }]).act_failures, vec![(0, Failure::NotAllowedHere)]);
+    assert_eq!(report(&mut world, vec![Act::Propose { to: Q, proposal: sale, via: None }]).act_failures, vec![(0, Failure::HarmfulFood)]);
     // Cook it: the dish that is made of it by name is never begun, and a dish of any mushroom does not take it.
     let cooking = world.content.runtime.skill(a2_content::runtime::SkillName::Cooking).unwrap();
     world.players[P.index()].slots[1] = Some(cooking);
@@ -130,13 +130,18 @@ fn a_controller_that_knows_a_thing_harms_cannot_hand_it_on_by_any_ordinary_act()
     let fritter_recipe = recipe(&world.content, "wet-cap-fritters");
     world.learn_recipe(P, fritter_recipe);
     give(&mut world, P, "Flour", 2, 1);
+    // At a town's kitchen, free to use, so that nothing but the harm stands in the way.
+    let town = world.content.population.start;
+    std::sync::Arc::make_mut(&mut world.content).towns.iter_mut().find(|place| place.location == town).expect("people begin in a town").kitchen_fee = 0;
+    world.players[P.index()].body.location = town;
     world.players[P.index()].activity = None;
     let cook = world.apply(P, Turn { acts: Vec::new(), action: Action::Make { recipe: fritter_recipe, item: None, patient: None, commission: None } });
-    assert_eq!(cook.action_failure, Some(Failure::NotAllowedHere));
+    assert_eq!(cook.action_failure, Some(Failure::HarmfulFood));
     assert_eq!(pantry(&world, P, double), 2, "nothing was spent");
+    world.players[P.index()].body.location = at;
     // Hand over the dish of it, if there were one.
     world.add_graded(P, fritters, 2, 1, Some(crate::ledger::Source::Birth)).unwrap();
-    assert_eq!(report(&mut world, vec![Act::GiveGift { gift: Gift::Food { kind: fritters, grade: 2 }, to: Q }]).act_failures, vec![(0, Failure::NotAllowedHere)]);
+    assert_eq!(report(&mut world, vec![Act::GiveGift { gift: Gift::Food { kind: fritters, grade: 2 }, to: Q }]).act_failures, vec![(0, Failure::HarmfulFood)]);
 }
 
 #[test]
@@ -202,7 +207,7 @@ fn nobody_who_knows_it_harms_lays_it_on_the_companys_table() {
     let Wood { mut world, double, .. } = knowing();
     crate::guilds::tests::accept(&mut world, P, Q);
     let stow = Bundle { goods: vec![Good::Graded { kind: double, grade: 2, qty: 1 }] };
-    assert_eq!(world.group_stow(P, &stow), Err(Failure::NotAllowedHere));
+    assert_eq!(world.group_stow(P, &stow), Err(Failure::HarmfulFood));
     assert_eq!(pantry(&world, P, double), 2, "nothing left their hands");
     // One who does not know it harms does not refuse, and the table has room for it.
     give(&mut world, Q, "Wet Cap", 2, 1);
@@ -218,7 +223,7 @@ fn nobody_who_knows_it_harms_puts_it_in_the_households_store() {
     for id in [P, Q] { world.players[id.index()].body.location = place; world.players[id.index()].home.dwelling = Some(dwelling); }
     world.dwellings[dwelling.index()].tenants = vec![P, Q];
     let stow = Bundle { goods: vec![Good::Graded { kind: double, grade: 2, qty: 1 }] };
-    assert_eq!(world.stow(P, &stow), Err(Failure::NotAllowedHere), "a housemate would take it from the store for the harmless thing");
+    assert_eq!(world.stow(P, &stow), Err(Failure::HarmfulFood), "a housemate would take it from the store for the harmless thing");
     assert_eq!(pantry(&world, P, double), 2, "nothing left their hands");
     give(&mut world, Q, "Wet Cap", 2, 1);
     assert_eq!(world.stow(Q, &stow), Ok(()), "one who does not know puts it by like anything else");
@@ -240,7 +245,7 @@ fn a_double_whose_harm_sours_the_table_is_not_eaten_knowingly_in_company() {
     let [mut knower, mut ignorant] = scenes;
     let worn = knower.world.content.conditions.iter().find(|condition| condition.name == "worn-down").unwrap().id;
     let double = knower.double;
-    assert_eq!(knower.world.eat_or_drink(P, double, 2), Err(Failure::NotAllowedHere), "someone who knows does not eat it at their company's side");
+    assert_eq!(knower.world.eat_or_drink(P, double, 2), Err(Failure::HarmfulFood), "someone who knows does not eat it at their company's side");
     assert!(!knower.world.holds(Q, worn));
     // The same mouthful by one who took it for the harmless thing is the accident it is, and the company shares it.
     ignorant.world.eat_or_drink(P, double, 2).unwrap();
