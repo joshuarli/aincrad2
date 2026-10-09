@@ -1,71 +1,86 @@
 # Balance markers
 
-The numeric markers of [canonical balance](ROADMAP.md#balance-tooling-and-canonical-calibration).
-The roadmap holds the stages, their outcome gates and the rules of the campaign; this
-file holds what each stage is read against.
-
 What a working world of 1,000 players on three floors looks like, as numbers. They
 are the owner's intent, set by judgement before measurement, and they are meant to be
 argued with: a marker that measurement shows to be wrong in kind is changed by a
-decision written into the stage record, never left to drift.
+recorded decision, never left to drift. How a candidate is run and judged is in
+[TUNING.md](TUNING.md); the qualification stages are in [ROADMAP.md](ROADMAP.md).
 
 ## Gate and watch
 
-A row whose name is in **bold** is a **gate marker**. There are twenty-eight. A stage
-passes only with each of its gate markers met in the median seed and missed in no
-more than a quarter of seeds. Every other row is a **watch marker**: printed beside
-the gates in every batch, and a miss is listed, looked into and answered in the stage
-record, but blocks nothing. Watch markers are where the bands are least sure and
-where a band is most likely to be the thing that is wrong. A marker moves between the
-two only by a recorded decision.
+A row whose name is in **bold** is a **gate marker**. There are twenty-eight. A day or
+floor checkpoint passes only with each of its gate markers met in the median seed and
+missed in no more than a quarter of seeds. Every other row is a **watch marker**: printed beside
+the gates in every batch, and a miss is listed, looked into and answered with a
+recorded reason, but blocks nothing. Watch markers are where the bands are least sure
+and where a band is most likely to be the thing that is wrong. A marker moves between
+the two only by a recorded decision.
 
 The gates are kept few on purpose. Two hundred bands set by judgement cannot all hold
-at once, and a stage that must satisfy them all would be tuned to the table and not to
+at once, and a candidate that must satisfy them all would be tuned to the table and not to
 the world.
 
-**Every gate marker is implemented before any tuning begins.** `worldlab health`
-prints each one, per seed and for the batch, with its numerator, denominator, the day
-or clear it was read at and its band, from saved runs. Until it does, no content
-number is changed for balance and no stage is open. A stage's watch markers are
-implemented before that stage closes.
+`worldlab health` prints every row, per seed and for the batch, with its numerator,
+denominator, the day or clear it was read at, its band and a review (met, miss,
+unobserved, uncertain, not required or unsupported), from saved runs. The registry of
+labels, gate classes and bands is `crates/worldlab/src/marker_catalogue.rs`; the
+readers are `stage_health.rs` and `marker_*.rs` beside it. Missing or failed runs keep
+their requested seed in the batch denominator. The review describes evidence;
+acceptance is not automated.
 
 ## How a marker is read
 
 - **Day columns** are read at the end of that day. Shares are of the living then,
-  unless the row says otherwise. A stage answers for its own column and every one
-  before it.
+  unless the row says otherwise. A later checkpoint answers for its own column and
+  every one before it.
 - **A world that ended before the day** (its third floor fell) is read on its last
   day, and the print says so. It is not a miss for ending early.
 - **Floor columns** are read at that floor's clear, or over the span the row names. A
   world that has not cleared the floor has no reading: unobserved, and for a gate
   marker a miss.
-- **The front, in a day column,** is fixed by the stage and not by what has fallen:
+- **The front, in a day column,** is fixed by the day and not by what has fallen:
   level 8 and above on day 7, level 13 and above on day 14, level 17 and above on day
-  30, the three bosses' level asks. A clear on day 6 or on day 8 then gives the same
-  kind of reading. In a floor column the front is whoever meets that floor's ask.
+  30. A clear on day 6 or on day 8 then gives the same kind of reading. In a floor
+  column the front is whoever meets that floor's authored level ask.
 - **A weekly rate** is over the seven days ending on the day read.
 - **Unobserved is never met.** A marker a run cannot show (no band formed, no quest on
   that floor, no clear) is printed as unobserved with the reason.
 
+### Reader definitions
+
+- **Tiers** are assigned first-fit in the order front, field, support, sheltering.
+  Field means a fight or exploration outside a safe place in the inclusive trailing
+  three days. Support needs proof that someone else used the output or service in that
+  window (a `SupportUsed` record, a completed treatment, consumption of a known made
+  lot); making, selling or telling alone is not enough.
+- **Fit to fight** means strictly more than 80% of maximum HP, no permanent wound and no
+  wound of severity 2 or more (treatment and prostheses do not exempt one), an effective
+  nerve level below the pack's two worst levels, and an owned equipped item with
+  positive durability.
+- **Medians** average the two middle values of an even cohort; the lowest and highest
+  tenth are nearest-rank 10th and 90th percentiles. Rank rows count each living person
+  once by their highest skill; rank V is a count of people.
+- **Sleep location** is the most recent completed sleep in the preceding 24 hours, over
+  everyone living; a home address or an inn payment is not a substitute.
+- **Waiting** is time in `Wait` with no bindable plan step, over time outside rest
+  episodes. **Main work** is the skill domain with the largest timed labor in the
+  preceding week, ties to the lower skill ID; buying and selling add no working time.
+- **Clear readings** use the protected winning boss fight and its clear snapshot. The
+  survivor row counts attainment within five days even if the person later dies; a
+  stalled or truncated follow-up window is unobserved.
+- **Days** come from verified daily checkpoints. A world whose last floor fell early
+  supplies its final state to later columns with its actual minute; a stalled or
+  truncated world cannot stand in for an unseen day.
+
 ## What the readers need
 
-Most markers are read-side analysis over what a saved run already holds. Some need
-events the passive trace does not yet record. These are observer records like the ones
-`tuning.bin` holds today: they add no causal state, no controller sees them, and the
-world hash does not change. Known to need them:
-
-- goods followed from making to use, sale or eating (meal ancestry is not kept today);
-- stress lifted, by source, and the time from reaching a level to leaving it;
-- a wound's course from taking it to fighting outside again;
-- a fact's holders over time, to say it died with its only holder;
-- an inspiration's flavour and whether what it lifts was done before it faded;
-- the daily tier of each person, and each raid call counted once with its people.
-
-Some rows name things whose record has not been checked: habits carried, lost parts
-and their replacements, feast-day attendance, books read, quests abandoned, who was
-surprised when a fight began. Each is confirmed against what the chronicle and trace
-hold when its reader is written. If the world does not do or record the thing, the
-row is rewritten or struck by a recorded decision, not quietly dropped.
+Every row has a reader. Most read what a saved run already holds; the rest need
+observer records like those in `tuning.bin`, which add no causal state, are seen by no
+controller and leave the world hash unchanged. Where a record is not kept the row
+prints as unobserved with its reason: full-time maker income cohorts, a trade's working
+time apart from waiting for custom, and unique turns with a refused act are among them.
+If the world does not do or record the thing a row names, the row is rewritten or
+struck by a recorded decision, not quietly dropped.
 
 ## Coverage
 
@@ -99,7 +114,7 @@ here has no claim to be balanced.
 ## Who is doing what
 
 Each living person is placed once a day in the first tier that
-fits: **front** (at or above the stage's level, as above), **field** (fought
+fits: **front** (at or above the day's front level, as above), **field** (fought
 or explored outside a safe place in the last three days), **support** (in the last
 three days made, sold, mended, cooked, healed or told something that someone else
 used), **sheltering** (none of these).
@@ -148,9 +163,9 @@ at least 40% of the living meet the first floor's ask: the middle has followed t
 front, at a distance, and the floors it left are lived on.
 
 The survivor row follows the previous clear: Floor 2 measures Floor 1's surviving
-raiders reaching level 13 within five days of the Floor 1 clear; Floor 3 measures
-Floor 2's surviving raiders reaching level 17 within five days of the Floor 2 clear.
-The owner clarified this on 2026-10-07; Floor 1 has no previous clear.
+raiders reaching Floor 2's level ask within five days of the Floor 1 clear; Floor 3
+measures Floor 2's surviving raiders reaching Floor 3's ask within five days of the
+Floor 2 clear. Floor 1 has no previous clear.
 
 ## The way to the boss
 
@@ -388,7 +403,7 @@ What is marked is that those who do are better for it.
 
 ## Levels and learning
 
-The boss asks are levels 8, 13 and 17.
+The day columns read the front at levels 8, 13 and 17, as above.
 
 
 | Marker | Day 7 | Day 14 | Day 30 |
@@ -407,8 +422,8 @@ The boss asks are levels 8, 13 and 17.
 The lowest tenth has a floor because a person left at level 1 for a month has been
 abandoned by the world, not by their own caution.
 
-The owner set the day-seven rank-II gate's range to 1–3% on 2026-10-07. Its
-denominator is the living population at that checkpoint, as for other day shares.
+The rank rows' denominator is the living population at that checkpoint, as for other
+day shares.
 
 ## Trades
 
@@ -602,3 +617,13 @@ subjects once, then compares current totals and sealed previous-day checkpoint
 cells. It never calls `World::fame` once per person per day. The current calendar day
 is explicitly partial; earlier days are compared after their following boundary.
 Missing historical checkpoints keep parity unobserved with the unchecked days listed.
+
+## Open
+
+- The level-based rows were written for an earlier linear level scale and boss asks of
+  levels 8, 13 and 17: the fixed day-column fronts, the front's median-level bands,
+  and the median and tenth-level bands of Levels and learning. The floor boss asks are
+  now levels 2, 3 and 4, and the logarithmic scale ([BALANCE.md](BALANCE.md)) puts the
+  living median near level 2 at day 60. Floor columns already read the authored ask;
+  the day-column fronts in `stage_health.rs` still use 8, 13 and 17. These rows need a
+  recorded decision.

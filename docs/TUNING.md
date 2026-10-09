@@ -1,234 +1,276 @@
-# Tuning operating guide
+# Tuning
 
-Use this loop to find a balance problem, change its cause and judge the tradeoffs.
-The [tooling design](TUNING-DESIGN.md) defines the detailed plan; the
-[reference](tuning/reference.md) holds knob locations, units and recorded evidence.
-Current implementation changes and outstanding checks are in [BALANCE.md](BALANCE.md).
-The [initial diagnostic matrix](tuning/campaign-probe-2026-10-07.md) and
-[earlier calibration](tuning/campaign-calibration-2026-10-07.md) record historical
-candidates and mechanical fixes. The current authored combat candidate is recorded
-in the [boss difficulty budget](tuning/boss-party-budget-20261008.md).
-The latest [raid and storage screen](tuning/raid-news-storage-20261008.md)
-separates coordination repairs from the subsequent cast and floor layout changes.
+How to find a balance problem, change its cause and judge the result. The current
+settings and the reasons for them are in [BALANCE.md](BALANCE.md); what a working
+world looks like, as numbers, is in [BALANCE-MARKERS.md](BALANCE-MARKERS.md). Exact
+command syntax and artifact formats are in [worldlab.md](worldlab.md); following a
+stalled world down to its causes is in [INSTRUMENTATION.md](INSTRUMENTATION.md).
 
-## Central application calibration
+## 1. Central calibration
 
-Edit global balance controls in [`crates/base/src/calibration.rs`](../crates/base/src/calibration.rs).
-Its `CALIBRATION` constant is the single application settings surface. Individual
-creature, item and floor values remain authored in KDL; the compiler applies the
-global settings after authored overlays. Transformation code lives in Cardinal,
-and decisions and resolvers consume the resulting pack values.
+Application-wide balance controls live in one place, the `CALIBRATION` constant in
+[`crates/base/src/calibration.rs`](../crates/base/src/calibration.rs). Individual
+creature, item, location and floor values stay authored in KDL. Cardinal applies the
+calibration after authored overlays and stores the effective values in the packs;
+decisions and resolvers read only the packs.
 
-Multiplier values use thousandths: `1000` retains an authored value, `500` halves
-it, and `2000` doubles it. Positive durations round upward and authored zero stays
-zero. Other integer products use floor rounding. Exact optional overrides apply
-after multipliers; `None` retains the resulting authored value. Accuracy offsets
-are signed additions, rather than multipliers of existing penalties.
+Multipliers use thousandths: `1000` keeps the authored value, `500` halves it, `2000`
+doubles it. Positive durations round upward and an authored zero stays zero; other
+integer products round down. Exact optional overrides (`tuning: TuningOverrides`)
+apply after multipliers, and `None` keeps the resulting value. Accuracy offsets are
+signed additions, not multipliers of existing penalties.
 
-The controls cover pacing, combat, progression, economy, supplies, recovery,
-stress, knowledge, relationships, guild coordination and agent weights. Typed
-policy overrides expose shared rule thresholds and tables. Native agent and
-battle doctrine scoring values are also stored in their packs. Structural IDs,
-representation limits, calendar identity, the triangular trait point pricing law
-and deterministic ordering remain code contracts. Invalid bounds, overflows and incompatible world/battle settings fail
-compilation or bridge validation.
+The controls cover pacing, combat, progression, economy, supplies, recovery, stress,
+knowledge, relationships, guild coordination, agent weights, difficulty, boss asks and
+typed world and battle policy overrides. Native agent scoring and battle doctrine
+scoring values are also stored in the packs, so saved observations and decisions keep
+their original settings. Guild cohesion has twelve controls under
+`agent_scoring.guild_cohesion` (loyalty, sociability, pride, leadership, leader fame
+and standing weights; prestige and leader fame scales, each giving half the asymptotic
+influence; a utility bound; the leader resolve multiplier; the voluntary contribution
+share; and ambition's weight for a rival guild's prestige); they add no per-player
+state. Structural IDs, representation limits,
+calendar identity, the triangular trait point pricing law and deterministic ordering
+remain code contracts. Invalid bounds, overflows and incompatible world/battle settings
+fail compilation or bridge validation.
 
-Both world and battle pack fingerprints include the effective calibration
-identity. A saved pack is not recalibrated when loaded. World pack format 50 and
-battle pack format 14 require older compiled packs to be rebuilt; use their frozen
-producer to inspect older run evidence. Controller protocol 27 and world save format 47 carry campaign evidence, loss and response state. Run format 15 stores one lossless encoded chronicle and makes
-final and floor checkpoints reference its verified prefixes. Inspect older runs
-with their frozen producer.
+World and battle pack fingerprints include the calibration identity. A saved pack is
+never recalibrated on load; inspect an older run with its frozen producer.
 
-Shared world mechanics include modifier source limits, fallback retail markup,
-guild deadlines, recovery shares, forage quality, trait acquisition and evidence
-confidence. Native controls include career shock response, housing preferences,
-raid route sharing and optional purchase/offer batch sizes. These values are
-stored in the packs, so saved observations and decisions use their original
-settings. Generic stat aggregation helpers now require the packed fight attribute
-source limit explicitly; there is no current-global fallback.
+### The current profile
 
-The neutral profile preserves the authored candidate and existing scoring values. The scoring
-migration also corrects fractional negative doctrine scores to floor rounding,
-which can differ by one from their former truncation toward zero. The independent
-source audit at the earlier checkpoint accounts for 818 typed controls, with no missing setters, runtime
-readers or identity entries. Focused compiler, model, native decision and
-simulation checks pass. Campaign and performance qualification remain separate.
+Every multiplier is neutral (1000) except these. The `world_physics`, `battle_physics`,
+`agent_scoring` and `doctrine_scoring` sections are not multipliers: they hold the
+values of shared rules and scoring that have no authored source.
 
-The current profile halves encounter frequency (`500`) and doubles ordinary
-monster item quantities (`2000`). Drop probabilities, XP and col per fight,
-boss rewards and combat difficulty retain their existing values. Authored hourly
-rates stay intact in the pack; the resolver applies frequency to exact exposure
-before stochastic rounding, so a one-per-hour hazard becomes half per hour.
-Compiler validation bounds effective rates without rounding away fractions.
+| Control | Value | Effect |
+|---|---:|---|
+| `supplies.encounter_frequency` | 500 | Halves encounter exposure. Authored hourly rates stay in the pack; the resolver scales exact exposure before stochastic rounding, so a one-per-hour hazard becomes half per hour. |
+| `supplies.drop_quantity` | 2000 | Doubles ordinary monster item quantities. Drop chances, XP and col per fight, boss rewards and combat difficulty are unchanged. |
+| `pacing.raid_notice` | 2000 | The authored 720-minute raid notice becomes 24 hours. Native method announcements read the notice field; storylet announcements keep their authored start window. |
+| `guilds.coordination_weights` | 2000 | Doubles held guild-aim priority and membership and standing benefit, cost and grievance weights, penalties included. Initial aim selection and ordinary obligation weights are unchanged. |
+| `tuning.raid_grace_minutes` | `Some(180)` | Raid grace becomes three hours instead of the authored one. |
+| `tuning.gossip_facts` | `Some(2)` | Pins automatic gossip to two facts, the authored value. |
 
-Guild cohesion adds twelve packed controls under `agent_scoring.guild_cohesion`:
-loyalty, sociability, pride, leadership, leader fame and institutional standing
-weights; prestige and leader fame normalization scales; a signed utility bound;
-leader resolve multiplier; voluntary contribution share; and ambition's weight
-for a known alternative guild's relative prestige. A normalization scale gives
-half of the asymptotic influence, and all arithmetic uses integer helpers.
-These decision values add no persistent per-player state. The current source
-audit accounts for 830 typed controls. Focused decision and compiler checks cover
-the new rules; campaign qualification remains outstanding. The earlier audit
-and smoke results do not establish their acceptance.
+## 2. Find the value to change
 
-The frozen coordination pilot doubles raid notice and guild coordination weights,
-and overrides raid grace to 180 minutes. The compiled notice field becomes
-24 hours instead of 12 and grace becomes three hours instead of one. Native
-method announcements read that notice field and retain their episode end limit;
-storylet announcements retain their authored start window and read the new grace.
-Held guild-aim priority, membership and standing benefit/cost/grievance weights
-double, including penalties; the initial aim selection and ordinary
-obligation weights retain their existing values. This is an unqualified global
-coordination pilot at 200 players and three floors. Boss force, asks, rewards and
-guild combat effects retain their recorded difficulty budget. Judge it against
-a neutral baseline built from the same implementation and using the same seeds
-before widening. Its three smoke seeds clear Floors 1 and 2 but stall before
-Floor 3 at day 90; recorded guild companies and standards occur in two boss
-fights, with no entering guild commands. These results do not qualify the candidate.
-
-The expanded-content baseline at `f7c739e0` preserves the three smoke seeds'
-Floor 1 and 2 clear days. Seed 2 forms four Floor 3 floor-boss raids of three,
-three, six and five members; each dissolves before attacking. Thirteen exact
-decision captures reproduce native turns and match borrowed/owned views. Three
-leaders retain expired quest plans despite stronger allowed raid continuation,
-because quest goal cleanup also blocks method reconsideration. The fourth leader
-scouts generic frontier locations despite already knowing a complete boss route.
-
-The repair separates quest goal cleanup from ordinary method retention, preserving
-quest acceptance and return/turn-in work. An additive `boss-navigation-needed`
-input gates only the boss-route scouting method. These are a mechanical correction
-and a navigation correction, with no difficulty, reward or calibration changes.
-Pack and protocol layouts remain unchanged. The repaired smoke clears Floor 3
-in all three seeds. The [eight-pair screen](tuning/floor3-raid-retention-repair-20261008.md)
-improves Floor 3 clears from one to seven worlds without changing battle fingerprints.
-All candidate worlds pass invariants, duplicate hashes and replay. The remaining
-miss fails to recruit a minimum roster; notice confidence, held reputation, stale
-progress news and private exploration each matter. This is screened evidence,
-with fresh qualification and the memory, chronicle and release-speed gates still open.
-
-The current qualification order is 200 players over three floors with actual
-guild cooperation, then at least 18 of 20 fresh seeds clearing Floor 5 at 500
-players within 90 days, followed by at least 18 of 20 fresh seeds clearing Floor
-10 at 1,000 players within 180 days. Freeze each candidate and use shipped content
-without easing overlays. The earlier timing targets below are diagnostic history,
-not the current qualification contract.
-
-The owner accepts performance after mimalloc integration and focused verification.
-The active balance stage is 200 players over three floors, followed by the frozen
-five- and ten-floor qualifications above. The earlier tenfold and separate 90-day
-performance gates are waived. [The execution sequence](perf/PERFORMANCE-SEQUENCE.md)
-records the order; [ROADMAP.md](ROADMAP.md) records the current acceptance gates.
-
-## 1. Earlier diagnostic contract
-
-| Setting or outcome | Earlier diagnostic target |
+| Desired change | Source of truth |
 |---|---|
-| Population and scope | 1,000 players, three floors, shipped starting conditions |
-| Horizon | Day cap 7, then 14, then 30 as each stage passes; 180 days to confirm |
-| Floor 1 | Sound clear by day 7 in approximately 90% of runs |
-| Floor 2 | Clear by day 14 in approximately 75% of runs |
-| Floor 3 | Clear by day 30 in approximately 90% of runs |
-| Health markers | The population, front, route, economy, cohesion and cost markers in [BALANCE-MARKERS.md](BALANCE-MARKERS.md); its gate markers are implemented before tuning begins |
-| Skill progression at the Floor 1 clear | About 2% of the starting population reaches rank II or above: roughly 20 distinct living players |
-| Floor 1 mastery | Rank V should be effectively absent |
+| Global rates, durations, rewards, prices, recovery, boss asks, policy thresholds | `CALIBRATION` in [calibration.rs](../crates/base/src/calibration.rs) |
+| HP, XP, party rewards, fatigue, recovery, episode durations, service fees, skill gains | [tuning.kdl](../content/rules/world/tuning.kdl), scalar fields and the `xp-danger` and `party-xp` tables |
+| Risk tolerance, uncertainty, utility shapes and other nonlinear responses | [tuning.kdl](../content/rules/world/tuning.kdl), named `curve` declarations |
+| Career and plan inertia, review thresholds, confidence, raid notice and grace, what an accepted obligation is worth (`obligation-base`, which also holds a mustered raid together), how long a boss keeps its wounds (`boss-reset-minutes`), stall days, social thresholds, significance bonuses | [tuning.kdl](../content/rules/world/tuning.kdl), scalar fields |
+| Influence of an input on career, method or offer choice | [considerations.kdl](../content/rules/world/considerations.kdl): input, curve and weight |
+| Career goal priorities and preferred skills | [careers.kdl](../content/rules/world/careers.kdl) |
+| Goal completion and abandonment; plan gates, steps and minimum protection | [goals.kdl](../content/rules/world/goals.kdl), [methods.kdl](../content/rules/world/methods.kdl) |
+| Population size, starting money, items and friends, trait distributions, names | [population.kdl](../content/rules/world/population.kdl); the named cast in `content/cast/` |
+| Traits and event-driven drift | [traits.kdl](../content/rules/world/traits.kdl), [drift.kdl](../content/rules/world/drift.kdl) |
+| Locations, route minutes, inn prices, hunting pools and refill, tavern schedules, encounter tables | `content/floors/<n>/world.kdl` |
+| Monster level, col and material drops | `content/floors/<n>/bestiary/` (`monster` in each file's `world` block) |
+| Equipment, consumables, prices, vendor stock and upgrade recipes | `content/floors/<n>/items.kdl` and the floor's vendors |
+| Quest requirements and rewards | `content/floors/<n>/quests.kdl` |
+| Floor boss phase thresholds, sentinel, reward, recommended power and raid asks (`raid-min-level`, `raid-min-size`) | `content/floors/<n>/boss.kdl`, `world` block; field bosses in `field-boss.kdl` |
+| How any fight goes: weapons, armor, techniques, bodies, doctrines, wounds | the battle declarations, tuned with `battlelab sweep` and judged with a world batch ([BATTLE.md](BATTLE.md)) |
+| How a person becomes a combatant (fatigue to stamina, wear, mending, stress) and which fights are kept | [bridge.kdl](../content/rules/battle/bridge.kdl) |
+| A boss's body, phases, gauges and sentinels | `content/floors/<n>/boss.kdl`, `battle` block; measured by the prepared-party scenarios in [boss-party-budget.kdl](../tests/battle/scenarios/boss-party-budget.kdl) and [boss.kdl](../tests/battle/scenarios/boss.kdl) |
+| Nerve thresholds, crossing odds, break table, relief and strain gain | [nerve.kdl](../content/rules/world/nerve.kdl) (`nerve`, `nerve-entry`); strain cause amounts in [leisure.kdl](../content/rules/world/leisure.kdl); light fuel in the floor's tools |
+| Fact news, secrecy, price, confidence floor, retention and decay | [facts.kdl](../content/rules/world/facts.kdl) |
+| Relationship changes and commitment parameters | [social.kdl](../content/rules/world/social.kdl) |
+| Offer and observe matching, terms, windows, cooldowns, recognition weight | [storylets.kdl](../content/rules/world/storylets.kdl) |
+| Event significance | [chronicle.kdl](../content/rules/world/chronicle.kdl); the words are in `content/rules/telling/` and change no fingerprint |
+| Verb duration bounds and declared learning and resolver behavior | [verbs.kdl](../content/rules/world/verbs.kdl) |
+| Craft practice, training ceilings and stations | [crafting.kdl](../content/rules/world/crafting.kdl) |
 
-Use the shipped pack without an easing overlay for canonical evidence. An exercise
-profile or another overlay is a labeled diagnostic variant. Keep failed clears,
-stalls and missing observations visible; a successful simulation is not a successful
-campaign. Definitions and unresolved guardrails are in the
-[balance contract](TUNING-DESIGN.md#1-balance-contract).
+A curve changes how an input behaves across its range; a consideration weight changes
+how strongly that input competes with others. Career goal weights set priorities, while
+method and offer gates decide admissibility: no weight overcomes a failed gate.
+Entity-local prices and rewards belong with that entity, so a shared scalar never
+silently replaces a specific price.
 
-## 2. Establish a repeatable baseline
+**Fights are not tuned in the world pack.** It holds no attack, defense or hit points
+for a creature, and none for a boss phase beyond its `hp`, which sets where phases begin
+and how much of the lord is left between attempts. A monster's `level` is read: it sets
+encounter danger, the XP a win pays and the danger agents believe a zone has.
+
+### Units and constraints
+
+Probabilities, confidence, traits and most fractional multipliers use permille. Utility
+contributions are signed integer scores, not probabilities. Curve points take the
+input's unit: col for a wallet or price, minutes for travel, signed levels for a level
+gap, permille for relevance. Time fields are simulation minutes unless named per hour or
+per day; tavern sessions are minutes of the day; `hunt-fatigue` is the hourly hunting
+cost. The `xp-danger` table gives a permille share of the fixed `encounter-xp` award and
+`party-xp` another permille multiplier; `xp-first-level` and `xp-growth` set the
+independently growing level cost.
+
+Cardinal rejects invalid references, curve shapes and inconsistent content
+([content-cardinal.md](content-cardinal.md) §6). A positive `hunt-fatigue` must permit
+one full hour within both `emergency-fatigue` and `fatigue-penalty-at`, the planning
+limit of a safe hunt. Gossip worth and stake curves must start at zero with
+nonnegative, nondecreasing bonuses. Do not bypass validation or add silent defaults to
+make a change fit.
+
+These shared formulas read required `u16` fields of `tuning.kdl`, not embedded literals;
+a source that omits one fails compilation:
+
+| Behavior | Authored fields |
+|---|---|
+| Player upgrade chance | `player-upgrade-success-base` plus Smithing proficiency divided by `player-upgrade-skill-divisor` |
+| Successful Smithing gain | `smithing-success-gain-multiplier` |
+| Conflicting belief confidence penalty | `conflicting-evidence-divisor` |
+| Misinformation trust penalty | `misinformation-trust-divisor` |
+| Extra danger from encounter group size | `encounter-group-danger-after`, `encounter-group-danger-cap` |
+
+Authored belief and relationship budgets affect balance and memory. Rust representation
+bounds, turn limits, role and cast limits, RNG tags, ID widths and format versions are
+contracts: changing one needs code and contract review, not a balance edit. Developer
+settings (Makefile, `Cargo.toml`, `rust-toolchain.toml`) do not rebalance simulated lives.
+
+## 3. Runs and sample sizes
+
+**The exercise profile** ([`experiments/exercise-profile.kdl`](../experiments/exercise-profile.kdl))
+is the run feature work is shown on: the pack's default 200 people, three floors, seeds
+1, 2 and 42, a 180-day cap (60 for `make probe`), the overlay
+[`experiments/exercise.kdl`](../experiments/exercise.kdl), the counter table
+[`experiments/exercise-counters.kdl`](../experiments/exercise-counters.kdl) and the
+performance budget of [PERF.md](PERF.md). `make run`, `make probe` and `make exercise`
+use it, and the history page's footer names it. Intended numbers stay in the content
+tree; eased numbers live only in the overlay, each line saying what it eases. A line is
+added only when a mechanism did not happen in two of three seeds at its intended number,
+never to make a result look good. The overlay currently raises both stall limits to 180
+days, so a run ends when its last floor falls or at the cap, and eases courtship
+thresholds so relationships form inside a short run.
+
+**A feature's gate** is three things: focused checks pass; `make exercise` shows the
+feature happening (each `counter` row positive in at least two of the three seeds, one
+for a row marked `rare=#true`; `seen` rows are printed and decide nothing; past a budget
+stop line the command fails); and the owner reads one history (`make run SEED=1`) in
+which the new part says what happened in words a reader follows. Clear rates, windows,
+ten-seed batches and biography reviews are not part of it. `make ci` remains the gate
+every change must pass.
+
+**A balance judgment** uses the shipped pack without an easing overlay; a profile or
+overlay run is a labeled diagnostic variant. `worldlab health` labels a run canonical
+when it has 1,000 players, floors 1–3, a cap of 7, 14, 30 or 180 days and no profile:
+the configuration the markers are written for. The current qualification stages and
+their populations are in [ROADMAP.md](ROADMAP.md).
+
+- Three seeds smoke-test a change and judge nothing. Eight paired seeds screen a
+  candidate. Twenty seeds judge a gate (eighteen clears for 90%, fifteen for 75%), with
+  the completion-proportion interval and its method beside the markers.
+- Freeze the binary, content, starting conditions, seeds and options for a comparison,
+  and use fresh output directories. A mechanics fix is compared against its archived
+  baseline and corrected binaries.
+- Confirm a frozen candidate on fresh seeds, so selection on favorable seeds does not
+  pass for reliability.
+- A completion fraction uses the requested seed set: stalls and all-dead runs are
+  unsuccessful clears, and a missing or invalid run makes the evaluation incomplete.
+  Never drop a run to improve a denominator; keep execution failures apart from valid
+  runs that did not clear.
+- Report completion probability by day, clear-time quantiles among successful runs, and
+  time to clear with uncleared runs censored, not zeroed. Read floor intervals within
+  each seed; subtracting two batch medians does not measure time on a floor.
+- The early rank target (about 2% of the initial population at rank II or above at the
+  Floor 1 clear, rank V effectively absent) counts each player once at the recorded
+  clear; also show shares among survivors, among practitioners and of everyone who ever
+  qualified, so deaths cannot hide advancement. A seed without that
+  clear has no clear-time rank reading. Rank and item quality are reported separately.
+- Deaths, injury burden, provisioning, skill progression and coherent histories
+  constrain a candidate alongside completion. No composite score may hide a guardrail
+  failure.
+
+Record the class of each adopted change, because they are judged differently: a
+mechanical fix (a defect with a failing regression), a pacing change, a difficulty
+change, or a knowledge or coordination change.
+
+## 4. Find the first failed transition
 
 ```sh
 cargo build --profile iteration -p a2-worldlab
-target/iteration/worldlab batch --players 1000 --floors 3 --seeds 1,2,42 --day-cap 7 -o batches/tuning-probe
+target/iteration/worldlab batch --players 1000 --floors 3 --seeds 1,2,42 --day-cap 30 -o batches/probe
+target/iteration/worldlab health batches/probe
+target/iteration/worldlab stuck batches/probe/s1 --at 7
+target/iteration/worldlab weekly batches/probe/s1
 ```
 
-Three seeds at the current stage's cap smoke-test a change and judge nothing.
-Screen candidates on eight paired seeds, then read each stage gate on twenty
-seeds with its uncertainty interval and health markers. Raise the cap from 7 to
-14 to 30 only after the earlier stage passes. Confirm the frozen candidate on
-twenty fresh seeds at 180 days, retaining the day-30 clear gate.
-Use fresh output directories. Freeze the binary, content, starting conditions,
-seeds and run options throughout each content comparison. Preserve identities and
-artifacts; compare a mechanics fix using its archived baseline and corrected binaries.
+`health` prints the markers, clear coverage, ranks at clears, casualties, raid
+shortfalls, subsystem delivery, and mechanical failures beside behavioral review
+candidates with actor, time and fight evidence. Mechanical anomalies (invariant
+violations, impossible or overlapping episode chronology, trace records outside an
+actor's lifetime, negative skill gains) invalidate the affected run and are fixed before
+balancing, as are the soundness markers and a failed replay in `batch`'s evaluation.
+Behavioral ones (early rank V, very high instantaneous learning, repeated rejected
+actions, sustained idle waiting, sustained farming of creatures that cannot hurt the
+farmer) are investigation candidates, not bugs.
 
-## 3. Find the first failed transition
+Read the floor's chain in order: discovery and preparation, calls, signups, arrival,
+muster, room, attempt, win. The first link that fails is the one to repair; a later
+link's numbers mean little until it holds. Follow the time window into `bio`,
+`chronicle`, `why`, `player --at` and `trace` ([INSTRUMENTATION.md](INSTRUMENTATION.md)).
+
+A subsystem earns its place by an observable contribution to another part of the world.
+Ratios name their numerator, denominator, window and coverage. Keep apart zero
+participation, activity with no output, output nobody used, and use that was not
+recorded; do not invent a money value for social benefit, and do not count one fish, the
+meal it went into and that meal's benefit as three independent gains.
+
+## 5. Run experiments
+
+Ablate a subsystem to locate an effect (`worldlab ablate --only eating,leisure,...`;
+the subsystems are eating, leisure, medicine, shelf, styles, cast and gossip). Sweep a
+single authored number to isolate a knob:
 
 ```sh
-target/iteration/worldlab health batches/tuning-probe
-target/iteration/worldlab stuck batches/tuning-probe/s1
-target/iteration/worldlab weekly batches/tuning-probe/s1
+target/iteration/worldlab sweep 'boss["Illfang the Kobold Lord"].raid-min-size.arg[0]=2..2' --seeds 1,2,42 -o batches/roster-two
 ```
 
-Read `health`'s mechanical failures and behavioral review candidates, with actor,
-time and fight evidence. Sustained weak farming, repeated refusals and premature
-mastery are investigation candidates, not automatic bugs. New saved campaigns
-include attainment/source history, bounded route milestones, preparation losses
-and actual subsystem delivery; old runs label unavailable observations.
+A selector is `declaration["name"].property.arg[i]` (or `.prop[...]`, or
+`declaration.property.arg[i]` for an unnamed block such as `tuning`); argument zero may
+be shortened to its field path or final field name when unambiguous. Every active world
+declaration under `rules/` and every boss declaration can be swept. Invalid values are
+reported, never clamped, and the baseline runs unchanged beside the variants.
 
-Read campaign outcomes, then the floor's discovery and preparation, calls, signups,
-arrival, muster, room, attempt and win. Inspect both boss-specific and campaign-wide
-gates; some refusals occur before a boss identity is available. A missing denominator
-means unobserved or unevaluated, and a present-state count does not prove a past cause.
+`worldlab matrix PLAN.json` runs several candidates against one shared baseline per seed,
+with `jobs` bounding the workers. A plan names `output`, `seeds` and `variants` (each a
+`name` with `overlays`, `disable` (subsystems to ablate) and at most one scalar `changes`
+entry; combine scalars through an authored overlay), and may set `players` (200), `floors` (3), `day_cap` (180),
+`jobs` (1) and the content directories. [`experiments/tuning-campaign.json`](../experiments/tuning-campaign.json)
+is an example. Results collect in plan order with per-seed status, paired effects and
+per-variant `health.json`; failures stay failures. An existing output directory is
+rejected.
 
-Follow the relevant time window into `bio`, `chronicle`, `why`, `player --at` and
-`trace`. Weekly and floor snapshots anchor deterministic replay. See
-[worldlab](worldlab.md) for exact syntax and compatibility requirements.
+Only sweep a number the gate in question actually reads. A no-effect result outside an
+exercised gate does not show a knob inert: on a world stalled by undiscovered routes, a
+smaller raid roster moves the muster rate and leaves the floor uncleared. To test two
+changes together, compare baseline, A, B and A+B on the same seeds. Concurrent timings
+include contention and are never performance evidence.
 
-## 4. Choose a cause and its knobs
-
-| Symptom | First places to inspect |
-|---|---|
-| Slow leveling or excessive mastery | XP and proficiency gains in [tuning.kdl](../content/rules/world/tuning.kdl); training ceilings in [crafting.kdl](../content/rules/world/crafting.kdl); activity duration, challenge and skill modifiers |
-| Missing discovery or raid participation | [goals](../content/rules/world/goals.kdl), [methods](../content/rules/world/methods.kdl), [considerations](../content/rules/world/considerations.kdl), [facts](../content/rules/world/facts.kdl), floor routes and boss asks |
-| Weak subsystem value or economy | Its production, consumption, service prices, time costs and downstream flows |
-| Fights lose despite adequate preparation | Battle declarations and [battlelab](BATTLE.md); validate the selected change in a world batch |
-
-Use the [full knob map](tuning/reference.md#find-the-value-to-change),
-[generated catalogue](tuning/README.md) and [nerve reference](tuning/nerve.md).
-The catalogue is frozen evidence, not current defaults or measured sensitivity.
-A failed admission gate cannot be repaired by increasing a preference weight.
-
-## 5. Run independent experiments together
-
-Ablate a subsystem to locate an effect; sweep a precise selector to isolate a knob.
-Run independent commands concurrently against the same baseline settings, with
-separate output directories and logs. Wait for every command and surface failures.
-`matrix` shares one baseline per seed and bounds workers with the manifest’s `jobs`.
-It saves per-seed status, paired effects and per-variant `health.json`; execution
-failures remain failures. See [the manifest contract](worldlab.md#campaign-health-and-experiment-matrices).
+## 6. Compare and verify
 
 ```sh
-target/iteration/worldlab matrix experiments/tuning-campaign.json
+target/iteration/worldlab compare batches/base batches/candidate
 ```
 
-These are diagnostic examples, not recommended balance changes. Existing concurrency
-and comparison details are in [the experiment workflow](TUNING-DESIGN.md#5-parallel-experiment-workflow).
-Concurrent timings include contention and do not establish performance.
+`compare` reports paired effects: medians of within-seed differences with deterministic
+bootstrap intervals, over the seeds valid on both sides. Clear-day comparisons omit
+seeds that did not clear on either side, so always show failed clears beside them.
+Report clear counts and floor durations with deaths, ranks, subsystem benefits, time
+costs and anomalies. An ablation changes a whole subsystem; follow a useful result with
+a focused experiment. When a change touches combat, rerun the implicated battle
+scenarios, then judge the world. Keep correctness, balance, performance and qualitative
+review as separate evidence, and store the candidate, its identities, results and
+remaining uncertainty together. Retain emergence and biography checks
+([experiments/README.md](../experiments/README.md)): passing correctness checks does not
+establish balance.
 
-## 6. Compare outcomes and costs, then verify
+## Open
 
-Read `matrix.json` (or `experiment.json`), per-variant `health.json`, per-seed
-metrics and saved histories. For two batches:
-
-```sh
-target/iteration/worldlab compare batches/tuning-base batches/tuning-candidate
-```
-
-Report clear counts and floor durations alongside deaths, skill ranks, subsystem
-benefits, time costs and anomalies. Retain paired sample counts and uncertainty.
-Clear-day comparisons omit seeds without a clear on either side; always show the
-failed clears beside them. An ablation changes a whole subsystem, so follow a useful
-result with a focused experiment and test combinations separately.
-
-After the 7-, 14- and 30-day stages pass, freeze a selected candidate and evaluate
-it on twenty fresh seeds at 1,000 players, three floors and 180 days.
-Check repeatability, invariants and the balance guardrails with focused checks.
-Defer `make ci` until this balance target and roadmap waves two and three are
-complete; then run it and clean its failures. Retain emergence and biography checks
-([experiments](../experiments/README.md)). Passing correctness checks does not establish
-balance. Store the candidate, identities, results and remaining uncertainty together.
+- Allowable clear-time tails and the tolerance around the early rank target are not
+  agreed, so neither is an automatic acceptance gate.
+- `matrix` has no verified resume and no memory budget.
+- Health reports do not yet navigate from a changed aggregate or an anomaly to the
+  contributing seeds, time windows, people and decisions, offer bookmarks (floor
+  opening, first qualified person, first room found, first call and muster, failed
+  attempts, sustained shortages), or compare fixed days across variants.
+- Subsystem reports do not yet give delivered benefit per invested hour, opportunity
+  cost or dependencies for every subsystem.
