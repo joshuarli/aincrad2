@@ -1,0 +1,20 @@
+pack "world"
+
+// What brewing runs by beyond what one recipe says. A brewer's work stands for days in a
+// cellar or by a still, so a brewer plans ahead and holds stock: the opposite rhythm to a
+// cook's. What a town's water, grain and fruit do to a drink is said beside the town.
+brewing "rules" {
+    // A cask is drawn off by the cup: twelve for each the recipe makes.
+    cask-cups 12
+    // A brewhouse lets one of its own casks to a brewer who brings none, a col for each day it stands.
+    cask-hire 1
+    // How often a batch has gone wrong when it is opened, in permille, for someone whose
+    // craft reaches nowhere; less as far as it reaches, and never for a master. A bad cask
+    // taints what stood in it and is thrown out with it; a soured batch is poured away and
+    // its cask comes back; a stuck ferment comes out thin, at the lowest grade and half the cups.
+    bad-cask 60
+    spoil 150
+    stuck 200
+    // A drink that does not age keeps six days once ready, and then goes flat a grade at a time.
+    keeps-days 6
+}

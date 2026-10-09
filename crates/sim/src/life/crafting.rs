@@ -45,8 +45,16 @@ enum Work {
 
 /// Everything a piece of work was checked to need, so that doing it cannot fail halfway.
 /// `reach` is how far the maker's craft reaches in this work and `main` the grade of the main
-/// ingredient: what the grade came of, kept for the telling.
-struct Plan {work:Work,craft:SkillId,minutes:u32,fee:u32,grade:u8,taken:Vec<Graded>,stacks:Vec<(ItemKindId,u16)>,reach:u16,main:Option<u8>}
+/// ingredient: what the grade came of, kept for the telling. `cask` is where the cask a
+/// recipe asks for comes from, for a recipe that asks for one.
+struct Plan {work:Work,craft:SkillId,minutes:u32,fee:u32,grade:u8,taken:Vec<Graded>,stacks:Vec<(ItemKindId,u16)>,reach:u16,main:Option<u8>,cask:Option<Cask>}
+
+/// Where the cask a recipe asks for comes from. A cask the maker carries is used first and
+/// comes back to them when what stood in it is opened. What stands in a cellar of the
+/// maker's own (their home's or their guild's) stands in that cellar's cask, and at a
+/// brewhouse the house lets one of its own for a fee by the day: neither is the maker's.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Cask {Carried,Cellar,Hired {fee:u32}}
 
 impl World {
     /// Whether someone can work at a station where they are, and on what terms: at their
@@ -74,11 +82,39 @@ impl World {
     /// What a batch would be taken at now: what it was laid down at, and where its recipe
     /// says it ages, a grade more for each stretch it has been left since it was ready.
     /// Age never carries a batch past the cap, and never lowers one made better than it.
+    /// A drink that does not age keeps for its days once ready and then goes flat, a grade
+    /// for each stretch it is left after, down to the lowest.
     fn batch_grade(&self,batch:&Batch)->u8 {
         let rules=&self.content.crafting;
-        if !self.content.recipes[batch.recipe.index()].ages||self.time<batch.ready {return batch.grade;}
-        let aged=(self.time.0-batch.ready.0)/(1440*u32::from(rules.age_days.max(1)));
+        if self.time<batch.ready {return batch.grade;}
+        let stretch=1440*u32::from(rules.age_days.max(1));
+        if !self.content.recipes[batch.recipe.index()].ages {
+            let kept=batch.ready.0.checked_add(1440*u32::from(self.content.brewing.keeps_days)).expect("time fits");
+            let drink=matches!(self.content.recipes[batch.recipe.index()].makes,Made::Item(kind) if self.content.drinks.iter().any(|drink|drink.item==kind));
+            if !drink||self.time.0<kept {return batch.grade;}
+            let flat=(self.time.0-kept)/stretch+1;
+            return u8::try_from(u32::from(batch.grade).saturating_sub(flat).max(1)).expect("a grade fits");
+        }
+        let aged=(self.time.0-batch.ready.0)/stretch;
         u8::try_from((u32::from(batch.grade)+aged).min(u32::from(rules.age_cap.max(batch.grade)))).expect("a grade fits")
+    }
+    /// Whether a batch has gone wrong in its cask, found when it is opened: each fault in
+    /// turn with the pack's chance for it, less as far as its maker's craft reached when it
+    /// was laid down, so a master's never does. Only a drink that stood in a cask can.
+    fn batch_fault(&self,batch:&Batch)->Option<crate::life::making::Fault> {
+        use crate::life::making::Fault;
+        let def=&self.content.recipes[batch.recipe.index()];
+        if !def.needs_cask {return None;}
+        let rules=&self.content.brewing;
+        let short=i64::from(1000-batch.reach.min(1000));
+        Fault::ALL.into_iter().find(|fault|{
+            let chance=mul_div(i64::from(match fault {Fault::BadCask=>rules.bad_cask,Fault::Spoiled=>rules.spoil,Fault::Stuck=>rules.stuck}),short,1000);
+            if chance<=0 {return false;}
+            let sound=Permille::new(i32::try_from(1000-chance.min(1000)).expect("a chance fits"));
+            // Keyed by the batch itself (whose, of what, when it was ready) and the fault, so a batch has one fate however it is looked at.
+            let drawn=self.chance(DrawKind::Making,batch.owner,0xB4E0_0000_0000_0000|u64::from(batch.owner.0)<<16|u64::from(batch.recipe.0),u64::from(batch.ready.0)<<2|u64::try_from(fault.value()).expect("a fault is small"),Odds::roll(sound));
+            !drawn.happened()
+        })
     }
 
     /// Whether someone holds the fuel a recipe burns: two lines of one stock are owed together.
@@ -160,12 +196,14 @@ impl World {
         let minutes=u32::try_from(ceil_div(i64::from(def.minutes)*slowed,speed).max(1)).expect("a paced duration fits");
         let fee=access.fee.checked_mul(u32::try_from(ceil_div(i64::from(minutes),60)).expect("hours fit")).ok_or(Failure::InvalidParams)?;
         if player.wallet<fee&&commission.map_or(0,|cid|self.order_advance(id,cid))<fee-player.wallet {return Err(Failure::InsufficientCol);}
-        if matches!(work,Work::TakeApart {..}) {return Ok(Plan {work,craft:def.craft,minutes,fee,grade:1,taken:Vec::new(),stacks:Vec::new(),reach:0,main:None});}
+        if matches!(work,Work::TakeApart {..}) {return Ok(Plan {work,craft:def.craft,minutes,fee,grade:1,taken:Vec::new(),stacks:Vec::new(),reach:0,main:None,cask:None});}
 
         if !self.holds_fuel(id,&def.fuel)||!self.holds_bill(id,&def.keys) {return Err(Failure::MissingItems);}
-        let cask=u16::from(def.needs_cask);
+        let cask=self.cask_for(id,def)?;
+        let fee=match cask {Some(Cask::Hired {fee:hire})=>fee.checked_add(hire).ok_or(Failure::InvalidParams)?,_=>fee};
+        if player.wallet<fee&&commission.map_or(0,|cid|self.order_advance(id,cid))<fee-player.wallet {return Err(Failure::InsufficientCol);}
         for part in Part::ALL {
-            let asked:u16=def.parts.iter().filter(|(needed,_)|needed==part).map(|(_,qty)|*qty).sum::<u16>()+if *part==Part::Cask {cask}else{0};
+            let asked:u16=def.parts.iter().filter(|(needed,_)|needed==part).map(|(_,qty)|*qty).sum::<u16>()+u16::from(*part==Part::Cask&&cask==Some(Cask::Carried));
             if u16::from(player.making.parts[part.index()])<asked {return Err(Failure::MissingItems);}
         }
         // What the maker knows to harm is not cooked with, and a dish that asks for it by name is not made.
@@ -184,6 +222,8 @@ impl World {
         let reach=content.reach_grade(reached,def.difficulty,access.shift);
         let grade=main.map_or(reach,|main|reach.min(main.saturating_add(content.crafting.input_bonus))).clamp(1,5);
         let grade=grade.min(self.kitchen_cap(id,def.station)).max(1);
+        // A town's water, grain and fruit make a drink laid down there better or worse than the hand alone would.
+        let grade=u8::try_from((i16::from(grade)+i16::from(content.cellar_character(player.body.location,def))).clamp(1,5)).expect("clamped to a grade");
         // What comes out has to have somewhere to go before anything is spent on it.
         let count=self.output_count(id,def);
         match output {
@@ -200,7 +240,22 @@ impl World {
             Output::Tempering {..}=>{}
         }
         if def.batch_days>0&&self.batches.iter().filter(|batch|batch.owner==id).count()>=MAX_BATCHES {return Err(Failure::InvalidParams);}
-        Ok(Plan {work,craft:def.craft,minutes,fee,grade,taken,stacks,reach:reached,main})
+        Ok(Plan {work,craft:def.craft,minutes,fee,grade,taken,stacks,reach:reached,main,cask})
+    }
+    /// Where the cask a recipe asks for would come from for this person where they stand:
+    /// one they carry, or for what is laid down to stand, the cask of a cellar of their own
+    /// or one a brewhouse lets for as many days as the batch stands. Nothing for a recipe
+    /// that asks for no cask; refused where none is to be had.
+    fn cask_for(&self,id:PlayerId,def:&RecipeDef)->Result<Option<Cask>,Failure> {
+        if !def.needs_cask {return Ok(None);}
+        if self.players[id.index()].making.parts[Part::Cask.index()]>0 {return Ok(Some(Cask::Carried));}
+        if def.brings_cask() {return Err(Failure::MissingItems);}
+        if self.station(id,def.station).is_some() {return Ok(Some(Cask::Cellar));}
+        let location=self.players[id.index()].body.location;
+        if self.content.public_station(location,def.station).is_some()&&self.content.town(location).is_some_and(|town|town.brewhouse) {
+            return Ok(Some(Cask::Hired {fee:u32::from(self.content.brewing.cask_hire)*u32::from(def.batch_days)}));
+        }
+        Err(Failure::MissingItems)
     }
     /// How many of a counted thing one making gives this person: what the recipe makes,
     /// each serving counted, more or fewer by how much comes of their work.
@@ -266,7 +321,8 @@ impl World {
         if let Work::TakeApart {item}=plan.work {return self.take_apart(id,&def,item,location);}
         self.pay_fuel(id,&def.fuel)?;
         for &(part,qty) in &def.parts {self.take_parts(id,part,u8::try_from(qty).map_err(|_|Failure::InvalidParams)?, Some(crate::ledger::Loss::Recipe))?;}
-        if def.needs_cask {let reserved=matches!(plan.work,Work::Make {..})&&def.batch_days>0;self.take_parts(id,Part::Cask,1,if reserved {None}else{Some(crate::ledger::Loss::Recipe)})?;}
+        // A carried cask goes into what stands in it and comes back with it; one that holds nothing that stands is spent.
+        if plan.cask==Some(Cask::Carried) {let reserved=matches!(plan.work,Work::Make {..})&&def.batch_days>0;self.take_parts(id,Part::Cask,1,if reserved {None}else{Some(crate::ledger::Loss::Recipe)})?;}
         let figures=Figures {reach:Some(plan.reach),main:plan.main,of:self.main_lot(id,&def,&plan.taken)};
         self.garden.making=Some(self.garden_use(recipe));
         let taken=plan.taken.iter().try_for_each(|held|self.take_graded(id,held.kind,held.grade,held.qty, Some(crate::ledger::Loss::Recipe)));
@@ -287,7 +343,7 @@ impl World {
                 return Ok(());
             }
             Work::Limb {patient,part}=>self.fit_limb(id,patient,part,&def,plan.grade,location,figures),
-            Work::Make {unknown}=>self.put_made(id,&def,grade,unknown,commission,location,figures)?,
+            Work::Make {unknown}=>self.put_made(id,&def,grade,unknown,commission,location,figures,plan.cask==Some(Cask::Carried))?,
             Work::TakeApart {..}=>unreachable!("returned above"),
         }
         if let Some(mut bout)=bout {if let Some(Output::Graded(kind))=self.content.output(&def) {bout.product=Some(Graded {kind,grade:produced_grade,qty:self.output_count(id,&def)});}self.keep_work_record(bout);}
@@ -353,7 +409,7 @@ impl World {
     /// Puts what an ordinary making made where it is kept, tells what of it is worth
     /// telling, and hands on what was made to order.
     #[allow(clippy::too_many_arguments)]
-    fn put_made(&mut self,id:PlayerId,def:&RecipeDef,grade:u8,unknown:bool,commission:Option<CommitmentId>,location:LocationId,figures:Figures)->Result<(),Failure> {
+    fn put_made(&mut self,id:PlayerId,def:&RecipeDef,grade:u8,unknown:bool,commission:Option<CommitmentId>,location:LocationId,figures:Figures,own_cask:bool)->Result<(),Failure> {
         let grade=if std::mem::take(&mut self.players[id.index()].nerve.course.next_grade_loss) {grade.saturating_sub(1).max(1)} else {grade};
         let output=self.content.output(def).expect("planned work makes something");
         let count=self.output_count(id,def);
@@ -363,8 +419,16 @@ impl World {
         let (mut first,mut delivered)=(None,None);
         if def.batch_days>0 {
             let ready=SimTime(self.time.0.checked_add(u32::from(def.batch_days)*1440).expect("time fits"));
-            self.batches.push(Batch {owner:id,recipe:def.id,at:location,grade,ready});
+            let drink=matches!(output,Output::Graded(kind) if self.content.drinks.iter().any(|drink|drink.item==kind));
+            // The first drink someone lays down at a place is where their brewery is.
+            if drink&&self.players[id.index()].making.brewery!=Some(location) {
+                self.players[id.index()].making.brewery=Some(location);
+                self.record(Receipt::BreweryOpened {brewer:id,recipe:def.id},location);
+            }
             self.record(Receipt::BatchLaid {maker:id,recipe:def.id},location);
+            // What ages is a vintage, named for the day it was laid down.
+            let vintage=def.ages.then(||self.record(Receipt::VintageLaid {maker:id,recipe:def.id,weather:i32::try_from(self.weather.index()).expect("a weather fits")},location));
+            self.batches.push(Batch {owner:id,recipe:def.id,at:location,grade,ready,reach:figures.reach.unwrap_or(0),cask:own_cask,vintage});
         } else {
             match output {
                 Output::Unique(kind)=>for _ in 0..def.quantity {
@@ -503,11 +567,28 @@ impl World {
         if held.at!=self.players[id.index()].body.location {return Err(Failure::NotAtLocation);}
         if self.time<held.ready {return Err(Failure::NotAllowedHere);}
         let def=self.content.recipes[held.recipe.index()].clone();
-        let grade=self.batch_grade(&held);
+        let fault=self.batch_fault(&held);
+        if matches!(fault,Some(crate::life::making::Fault::BadCask|crate::life::making::Fault::Spoiled)) {
+            return self.lose_batch(id,index,&held,fault.expect("matched a fault"));
+        }
+        let stuck=fault.is_some();
+        let grade=if stuck {1} else {self.batch_grade(&held)};
+        // A cask is drawn off by the cup, and a stuck ferment gives half of it.
         let count=self.output_count(id,&def);
+        let count=if def.needs_cask {count.saturating_mul(u16::from(self.content.brewing.cask_cups))} else {count};
+        let count=if stuck {count.div_ceil(2)} else {count};
         let player=&self.players[id.index()];
         match self.content.output(&def).ok_or(Failure::InvalidParams)? {
-            Output::Graded(kind)=>{self.add_graded(id,kind,grade,count, Some(crate::ledger::Source::Made))?;self.made_count(id,None,held.at,None,def.id,Graded {kind,grade,qty:count},Figures::default());},
+            Output::Graded(kind)=>{
+                let pantry=&player.larder.pantry;
+                let held_now=pantry.iter().find(|stack|(stack.kind,stack.grade)==(kind,grade)).map_or(0,|stack|stack.qty);
+                if (held_now==0&&pantry.len()>=MAX_PANTRY)||held_now.checked_add(count).is_none() {return Err(Failure::NoRoom);}
+                self.add_graded(id,kind,grade,count, Some(crate::ledger::Source::Made))?;
+                match held.vintage {
+                    Some(origin)=>self.follow_vintage(id,kind,grade,count,origin),
+                    None=>self.made_count(id,None,held.at,None,def.id,Graded {kind,grade,qty:count},Figures::default()),
+                }
+            },
             Output::Part(part)=>self.add_parts(id,part,u8::try_from(count).map_err(|_|Failure::InvalidParams)?, Some(crate::ledger::Source::Made))?,
             Output::Unique(kind)=>{
                 if player.unique_items.len()+usize::from(def.quantity)>16 {return Err(Failure::InvalidParams);}
@@ -517,9 +598,27 @@ impl World {
         }
         if let Output::Graded(kind)=self.content.output(&def).expect("checked above") {self.count_remedies_made(id,kind,count);}
         self.batches.remove(index);
-        // The cask the batch stood in comes back with it; one too many to carry is left behind.
-        if def.needs_cask {let casks=&mut self.players[id.index()].making.parts[Part::Cask.index()];if *casks==u8::MAX {self.ledger.part_loss(Part::Cask,crate::ledger::Loss::Discarded,1);}*casks=casks.saturating_add(1);}
+        self.return_cask(id,&held);
+        if stuck {self.record(Receipt::BatchSpoiled {maker:id,recipe:def.id,fault:crate::life::making::Fault::Stuck.value()},held.at);}
         self.record(Receipt::BatchOpened {maker:id,grade:i32::from(grade)},held.at);
+        Ok(())
+    }
+    /// The cask a batch stood in comes back to whoever owned it; one too many to carry is
+    /// left behind. A cellar's own cask stays in the cellar.
+    fn return_cask(&mut self,id:PlayerId,held:&Batch) {
+        if !held.cask {return;}
+        let casks=&mut self.players[id.index()].making.parts[Part::Cask.index()];
+        if *casks==u8::MAX {self.ledger.part_loss(Part::Cask,crate::ledger::Loss::Discarded,1);}
+        *casks=casks.saturating_add(1);
+    }
+    /// A batch found gone wrong past saving is poured away: nothing of it is had, the work
+    /// and what went into it are spent, and a bad cask is thrown out with it.
+    fn lose_batch(&mut self,id:PlayerId,index:usize,held:&Batch,fault:crate::life::making::Fault)->Result<(),Failure> {
+        self.batches.remove(index);
+        if fault==crate::life::making::Fault::BadCask {
+            if held.cask {self.ledger.part_loss(Part::Cask,crate::ledger::Loss::Destroyed,1);}
+        } else {self.return_cask(id,held);}
+        self.record(Receipt::BatchSpoiled {maker:id,recipe:held.recipe,fault:fault.value()},held.at);
         Ok(())
     }
 
@@ -528,11 +627,13 @@ impl World {
     pub(crate) fn batches_after_death(&mut self,dead:PlayerId) {
         let heir=self.players[dead.index()].home.heir.filter(|heir|self.players[heir.index()].is_alive());
         let mut held=heir.map_or(0,|heir|self.batches.iter().filter(|batch|batch.owner==heir).count());
-        let ledger=&mut self.ledger;let recipes=&self.content.recipes;
+        let mut inherited=Vec::new();
+        let ledger=&mut self.ledger;
         self.batches.retain_mut(|batch|{
             if batch.owner!=dead {return true;}
-            match heir {Some(heir) if held<MAX_BATCHES=>{batch.owner=heir;held+=1;true},_=>{if recipes[batch.recipe.index()].needs_cask {ledger.part_loss(Part::Cask,crate::ledger::Loss::Lost,1);}false}}
+            match heir {Some(heir) if held<MAX_BATCHES=>{batch.owner=heir;held+=1;inherited.push((heir,batch.recipe,batch.at));true},_=>{if batch.cask {ledger.part_loss(Part::Cask,crate::ledger::Loss::Lost,1);}false}}
         });
+        for (heir,recipe,at) in inherited {self.record(Receipt::BatchInherited {heir,deceased:dead,recipe},at);}
     }
     /// How good a made piece is in a fight against a plain one of its kind, permille.
     pub(crate) fn grade_quality(&self,grade:u8)->i64 {
@@ -608,6 +709,8 @@ pub(crate) mod tests {
         recipe(&mut c,"skewer",COOKING,Station::Campfire,ItemRarity::Common,Made::Item(STEW),1,0,30).ingredients=vec![(IngredientNeed::Item(TROUT),1)];
         let ale=recipe(&mut c,"ale",MIXING,Station::Still,ItemRarity::Common,Made::Item(ALE),4,0,60);ale.ingredients=vec![(IngredientNeed::AnyOf(FoodGroup::Greens),2)];ale.batch_days=2;ale.ages=true;ale.needs_cask=true;
         recipe(&mut c,"draught",MIXING,Station::Still,ItemRarity::Common,Made::Item(POTION),2,0,30).ingredients=vec![(IngredientNeed::AnyOf(FoodGroup::Greens),1)];
+        // A cask of the ale gives one measure for each the recipe makes, and nothing goes wrong in it.
+        c.brewing=a2_content::BrewingDef {cask_cups:1,cask_hire:0,bad_cask:0,spoil:0,stuck:0,keeps_days:0};
         recipe(&mut c,"temper-1",SMITHING,Station::Forge,ItemRarity::Common,Made::Tempering {plus:1,success:Permille::ONE},1,0,60).fuel=vec![(Stock::Metal,4)];
         recipe(&mut c,"temper-2",SMITHING,Station::Forge,ItemRarity::Rare,Made::Tempering {plus:2,success:Permille::ONE},1,0,60).fuel=vec![(Stock::Metal,4)];
         c
@@ -895,7 +998,8 @@ pub(crate) mod tests {
         world.add_parts(ME,Part::Cask,1, Some(crate::ledger::Source::Birth)).unwrap();
         work(&mut world,ME,make(ale)).unwrap();
         let laid=world.time;
-        assert_eq!(world.batches,[Batch {owner:ME,recipe:ale,at:TOWN,grade:3,ready:SimTime(laid.0+2*1440)}]);
+        let vintage=events(&world,"vintage-laid").first().map(|event|event.id);assert!(vintage.is_some(),"what ages is a vintage");
+        assert_eq!(world.batches,[Batch {owner:ME,recipe:ale,at:TOWN,grade:3,ready:SimTime(laid.0+2*1440),reach:300,cask:true,vintage}]);
         assert_eq!((pantry(&world,ME),world.players[ME.index()].making.parts[Part::Cask.index()],events(&world,"batch-laid").len()),(vec![(GREENS,2,7)],0,1));
         let seen=world.observe(ME).me.making.batches;
         assert_eq!(seen.iter().map(|batch|(batch.batch,batch.recipe,batch.at,batch.grade,batch.ready)).collect::<Vec<_>>(),[(0,ale,TOWN,3,SimTime(laid.0+2*1440))]);
@@ -917,12 +1021,148 @@ pub(crate) mod tests {
         world.queue.clear();for player in &mut world.players {player.activity=None;}
         world.sync_fame_fixture();world.validate_invariants().unwrap();
         // One laid down better than the cap is not made worse by standing.
-        world.batches.push(Batch {owner:ME,recipe:ale,at:TOWN,grade:5,ready:laid});
+        world.batches.push(Batch {owner:ME,recipe:ale,at:TOWN,grade:5,ready:laid,reach:300,cask:false,vintage:None});
         assert_eq!(world.observe(ME).me.making.batches[0].grade,5);
         // Nobody has more standing than a person can keep track of.
-        while world.batches.len()<MAX_BATCHES {world.batches.push(Batch {owner:ME,recipe:ale,at:TOWN,grade:1,ready:laid});}
+        while world.batches.len()<MAX_BATCHES {world.batches.push(Batch {owner:ME,recipe:ale,at:TOWN,grade:1,ready:laid,reach:300,cask:false,vintage:None});}
         world.players[ME.index()].activity=None;
         assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(ale)}).action_failure,Some(Failure::InvalidParams));
+    }
+
+    /// Makes the town a brewhouse that brews by `rules`, with the cellars `cellars` says.
+    fn brewhouse(world:&mut World,rules:a2_content::BrewingDef,cellars:Vec<a2_content::CellarDef>) {
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.towns.iter_mut().find(|town|town.location==TOWN).unwrap().brewhouse=true;
+        content.brewing=rules;content.cellars=cellars;
+    }
+    fn rules(bad_cask:u16,spoil:u16,stuck:u16)->a2_content::BrewingDef {a2_content::BrewingDef {cask_cups:12,cask_hire:2,bad_cask,spoil,stuck,keeps_days:2}}
+    /// Lays down an ale from what is given for it, leaves it until it is ready and opens it.
+    fn brew_and_open(world:&mut World,ale:RecipeId)->Option<Failure> {
+        idle(world);
+        world.add_graded(ME,GREENS,2,2,Some(crate::ledger::Source::Birth)).unwrap();
+        work(world,ME,make(ale)).unwrap();
+        world.time=world.batches.last().unwrap().ready;world.players[ME.index()].activity=None;
+        let index=u32::try_from(world.batches.len()-1).unwrap();
+        world.apply(ME,Turn {acts:vec![Act::Collect {batch:index}],action:Action::Wait {minutes:1}}).act_failures.first().map(|(_,failure)|failure.clone())
+    }
+    fn faults(world:&World)->Vec<i32> {events(world,"batch-spoiled").iter().map(|event|event.second.unwrap()).collect()}
+    /// Ends whatever anyone was doing, so that the next turn is taken at once.
+    fn idle(world:&mut World) {world.queue.clear();for player in &mut world.players {player.activity=None;}}
+    /// Gives the pack a kind of chronicle event the bare fixture lacks.
+    fn tells(world:&mut World,name:&str) {
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        if content.chronicle_kinds.iter().any(|kind|kind.name==name) {return;}
+        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
+        content.resolve_runtime().unwrap();
+    }
+
+    #[test]
+    fn a_brewhouse_lets_a_cask_for_what_stands_and_a_cask_is_drawn_off_by_the_cup() {
+        let mut world=world(MIXING,300);let ale=recipe(&world,"ale");
+        brewhouse(&mut world,rules(0,0,0),Vec::new());
+        let purse=world.players[ME.index()].wallet;
+        world.add_graded(ME,GREENS,2,2,Some(crate::ledger::Source::Birth)).unwrap();
+        work(&mut world,ME,make(ale)).unwrap();
+        assert_eq!(purse-world.players[ME.index()].wallet,4,"a let cask for the two days it stands, and the still is free here");
+        assert!(!world.batches[0].cask,"the cask is the house's");
+        world.time=world.batches[0].ready;world.players[ME.index()].activity=None;
+        assert!(world.apply(ME,Turn {acts:vec![Act::Collect {batch:0}],action:Action::Wait {minutes:1}}).act_failures.is_empty());
+        assert_eq!((pantry(&world,ME),world.players[ME.index()].making.parts[Part::Cask.index()]),(vec![(ALE,3,48)],0),"four casks' worth of cups, and the house keeps its cask");
+        world.ledger.validate(&world.ledger_holdings()).unwrap();
+        // The first drink laid down at a place is where a brewery is, and only the first.
+        assert_eq!(brew_and_open(&mut world,ale),None);
+        assert_eq!(events(&world,"brewery-opened").iter().map(|event|event.actors.clone()).collect::<Vec<_>>(),[vec![ME]]);
+        // Somewhere that is no brewhouse lets no cask.
+        std::sync::Arc::make_mut(&mut world.content).towns.iter_mut().find(|town|town.location==TOWN).unwrap().brewhouse=false;
+        world.add_graded(ME,GREENS,2,2,Some(crate::ledger::Source::Birth)).unwrap();idle(&mut world);
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(ale)}).action_failure,Some(Failure::MissingItems));
+    }
+
+    #[test]
+    fn a_batch_laid_by_an_unskilled_hand_can_be_lost_and_a_masters_never_is() {
+        let mut world=world(MIXING,0);let ale=recipe(&world,"ale");
+        // Soured: nothing of it is had, and the brewer's own cask comes back.
+        brewhouse(&mut world,rules(0,1000,0),Vec::new());
+        world.add_parts(ME,Part::Cask,1,Some(crate::ledger::Source::Birth)).unwrap();
+        assert_eq!(brew_and_open(&mut world,ale),None);
+        assert!(world.batches.is_empty()&&!pantry(&world,ME).iter().any(|(kind,..)|*kind==ALE));
+        assert_eq!((faults(&world),world.players[ME.index()].making.parts[Part::Cask.index()]),(vec![2],1));
+        assert!(events(&world,"batch-opened").is_empty(),"nothing was had of it");
+        // A bad cask is thrown out with what it tainted.
+        brewhouse(&mut world,rules(1000,0,0),Vec::new());
+        assert_eq!(brew_and_open(&mut world,ale),None);
+        assert_eq!((faults(&world),world.players[ME.index()].making.parts[Part::Cask.index()]),(vec![2,1],0));
+        world.ledger.validate(&world.ledger_holdings()).unwrap();
+        assert_eq!(world.ledger.parts[Part::Cask.index()].losses[crate::ledger::Loss::Destroyed as usize],1);
+        // A stuck ferment comes out thin: the lowest grade and half the cups.
+        brewhouse(&mut world,rules(0,0,1000),Vec::new());
+        assert_eq!(brew_and_open(&mut world,ale),None);
+        assert_eq!((faults(&world),pantry(&world,ME).into_iter().filter(|(kind,..)|*kind==ALE).collect::<Vec<_>>()),(vec![2,1,3],vec![(ALE,1,24)]));
+        // A master's batches never go wrong, however likely it is for anyone else.
+        brewhouse(&mut world,rules(1000,1000,1000),Vec::new());
+        world.players[ME.index()].proficiency.insert(MIXING,Permille::new(1000));
+        assert_eq!(brew_and_open(&mut world,ale),None);
+        assert_eq!(faults(&world).len(),3,"nothing more went wrong");
+        assert!(pantry(&world,ME).iter().any(|(kind,grade,qty)|*kind==ALE&&*grade>1&&*qty==48));
+        world.queue.clear();for player in &mut world.players {player.activity=None;}
+        world.sync_fame_fixture();world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_vintage_is_named_for_its_day_and_what_is_drawn_from_it_is_followed_to_its_sale() {
+        let mut world=world(MIXING,300);let ale=recipe(&world,"ale");
+        brewhouse(&mut world,rules(0,0,0),Vec::new());
+        for name in ["made","lot-passed","lot-used","lot-sold"] {tells(&mut world,name);}
+        world.weather=a2_base::Weather::Snow;
+        assert_eq!(brew_and_open(&mut world,ale),None);
+        let laid=events(&world,"vintage-laid")[0].clone();
+        assert_eq!((laid.actors.clone(),laid.value,laid.second),(vec![ME],i32::from(ale.0),Some(i32::try_from(a2_base::Weather::Snow.index()).unwrap())));
+        assert!(crate::life::making::vintage_words(&laid).starts_with("the snow laying of day"));
+        let lots=world.players[ME.index()].larder.lots.clone();
+        assert_eq!((lots.len(),lots[0].qty,world.lots[lots[0].lot.index()].origin),(1,48,laid.id),"every cup is of the vintage, though ale is common");
+        idle(&mut world);
+        assert!(world.apply(ME,Turn {acts:vec![Act::Sell {vendor:VendorId(0),item:ALE,qty:10}],action:Action::Wait {minutes:1}}).act_failures.is_empty());
+        let sold=events(&world,"lot-sold");
+        assert_eq!(sold.len(),1);
+        let mut told=String::from("{lot}");crate::life::lots::lot_words(&world,sold[0],&mut told);
+        assert!(told.starts_with("10 of ")&&told.contains("of the snow laying of day"),"{told}");
+        // What is not of an ageing recipe is no vintage.
+        std::sync::Arc::make_mut(&mut world.content).recipes[ale.index()].ages=false;
+        assert_eq!(brew_and_open(&mut world,ale),None);
+        assert_eq!(events(&world,"vintage-laid").len(),1);
+    }
+
+    #[test]
+    fn the_same_recipe_laid_down_in_two_towns_comes_out_differently() {
+        let laid=|cellars:Vec<a2_content::CellarDef>|{
+            let mut world=world(MIXING,300);let ale=recipe(&world,"ale");
+            brewhouse(&mut world,rules(0,0,0),cellars);
+            world.add_graded(ME,GREENS,2,2,Some(crate::ledger::Source::Birth)).unwrap();
+            work(&mut world,ME,make(ale)).unwrap();
+            world.batches[0].grade
+        };
+        let cellar=|town:LocationId,favours:DrinkKind,grade:i8|a2_content::CellarDef {town,favours,grade,says:"hard well water".into()};
+        assert_eq!(laid(Vec::new()),3);
+        assert_eq!(laid(vec![cellar(TOWN,DrinkKind::Ale,1)]),4,"this town's water suits an ale");
+        assert_eq!(laid(vec![cellar(TOWN,DrinkKind::Ale,-1)]),2,"and this one's does not");
+        assert_eq!(laid(vec![cellar(TOWN,DrinkKind::Cider,1),cellar(FIELD,DrinkKind::Ale,1)]),3,"what a town favours is its own, and of its own kind of drink");
+    }
+
+    #[test]
+    fn a_drink_that_does_not_age_goes_flat_when_it_is_left_and_one_left_standing_goes_to_the_heir() {
+        let mut world=world(MIXING,300);let ale=recipe(&world,"ale");
+        brewhouse(&mut world,rules(0,0,0),Vec::new());
+        std::sync::Arc::make_mut(&mut world.content).recipes[ale.index()].ages=false;
+        world.add_graded(ME,GREENS,2,2,Some(crate::ledger::Source::Birth)).unwrap();
+        work(&mut world,ME,make(ale)).unwrap();
+        let ready=world.batches[0].ready;
+        let at=|world:&mut World,days:u32|{world.time=SimTime(ready.0+days*1440);world.observe(ME).me.making.batches[0].grade};
+        assert_eq!((at(&mut world,0),at(&mut world,1),at(&mut world,2),at(&mut world,5),at(&mut world,60)),(3,3,2,1,1),"it keeps two days, then loses a grade every three");
+        world.players[ME.index()].home.heir=Some(OTHER);
+        tells(&mut world,"last-reader-died");
+        world.die(ME,TOWN,&[ME],&[],&[],crate::state::DeathCause::Unknown);
+        assert_eq!(world.batches.iter().map(|batch|batch.owner).collect::<Vec<_>>(),[OTHER]);
+        assert_eq!(events(&world,"batch-inherited").iter().map(|event|(event.actors.clone(),event.value)).collect::<Vec<_>>(),[(vec![OTHER,ME],i32::from(ale.0))]);
     }
 
     #[test]

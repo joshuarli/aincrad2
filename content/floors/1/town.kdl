@@ -39,6 +39,11 @@ town "Horunka" {
     grocer-lacks "Rice"
 }
 
+cellar "Horunka" {
+    favours "cider" grade=1 says="pressed from the crab apples at the wood's edge, sharp and gold"
+    favours "ale" grade=-1 says="brewed with the soft brown water of the forest streams, thin and quick to sour"
+}
+
 town "Tolbana" {
     tavern "The Bell"
     describe "The big inn on Tolbana's square, three floors under a bell turret, with a brewhouse in the yard. The long table by the hearth is where raids are argued out, and anyone drinking nearby hears all of it."
@@ -49,6 +54,10 @@ town "Tolbana" {
     market-day 5
     grocer-lacks "Cream"
     grocer-lacks "Rice"
+}
+
+cellar "Tolbana" {
+    favours "ale" grade=1 says="brewed with the hard water of the square's deep well, dark and long on the tongue"
 }
 
 vista "The Beacon Stone" {

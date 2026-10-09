@@ -881,6 +881,8 @@ pub const CALIBRATION: Calibration = Calibration {
         forage_herbs_priority: 28,
         sell_herbs_priority: 20,
         sell_catch_priority: 900,
+        sell_drink_priority: 400,
+        sell_makings_priority: 400,
         buy_fishing_bait_priority: 800,
         lesson_surplus_bonus: 500,
         lesson_refused_value: -1000,
@@ -1209,6 +1211,10 @@ pub struct AgentScoring {
     pub forage_herbs_priority: i32,
     pub sell_herbs_priority: i32,
     pub sell_catch_priority: i32,
+    /// How much it matters to a brewer, among the small things of a day, to sell the cups a cask gave beyond what they keep.
+    pub sell_drink_priority: i32,
+    /// How much it matters to a gatherer, among the small things of a day, to offer a brewer here the makings of a brew no shelf here sells.
+    pub sell_makings_priority: i32,
     pub buy_fishing_bait_priority: i32,
     pub lesson_surplus_bonus: i32,
     pub lesson_refused_value: i32,
@@ -1291,6 +1297,8 @@ impl AgentScoring {
         bytes.extend_from_slice(&self.forage_herbs_priority.to_le_bytes());
         bytes.extend_from_slice(&self.sell_herbs_priority.to_le_bytes());
         bytes.extend_from_slice(&self.sell_catch_priority.to_le_bytes());
+        bytes.extend_from_slice(&self.sell_drink_priority.to_le_bytes());
+        bytes.extend_from_slice(&self.sell_makings_priority.to_le_bytes());
         bytes.extend_from_slice(&self.buy_fishing_bait_priority.to_le_bytes());
         bytes.extend_from_slice(&self.lesson_surplus_bonus.to_le_bytes());
         bytes.extend_from_slice(&self.lesson_refused_value.to_le_bytes());

@@ -18,9 +18,10 @@ pub mod apprenticeship;
 /// are in, by the name each piece had and how many: it is all that is left of the names,
 /// kept so that the episode can be told, and emptied when the next one begins.
 /// `dealings` is what they have paid shops and had from them, and `graduates` how many
-/// apprentices have finished a term under them.
+/// apprentices have finished a term under them. `brewery` is the place
+/// they last laid a drink down to stand: where their brewery is, once they have one.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub taken:Vec<(ItemKindId,u16)>, pub works:crate::life::crafting::Works, pub dealings:Dealings, pub graduates:u16 }
+pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub taken:Vec<(ItemKindId,u16)>, pub works:crate::life::crafting::Works, pub dealings:Dealings, pub graduates:u16, pub brewery:Option<LocationId> }
 /// How many kinds of item there are: a tally by kind holds one count for each.
 pub const ITEM_KINDS:usize=a2_content::ItemKind::ALL.len();
 /// The col a person has paid shops and the col shops have paid them, by the kind of thing
@@ -35,7 +36,7 @@ impl Dealings {
 }
 impl Making {
     pub(crate) fn backing(&self)->u64 {
-        let Making {stocks:_,parts:_,recipes,taken,works:_,dealings:_,graduates:_}=self;
+        let Making {stocks:_,parts:_,recipes,taken,works:_,dealings:_,graduates:_,brewery:_}=self;
         crate::memory::vec_backing(recipes)+crate::memory::vec_backing(taken)
     }
 }
@@ -43,9 +44,13 @@ impl Making {
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct ChestState { pub opened_by:Option<PlayerId> }
 /// Something made that stands until `ready`: whose it is, by which recipe, where it
-/// stands and how good it will be.
+/// stands and how good it will be. `reach` is how far its maker's craft reached when it
+/// was laid down, which is what says how likely it is to have gone wrong when it is
+/// opened. `cask` says the cask it stands in is its owner's, which comes back to them;
+/// otherwise a cellar's own cask holds it. `vintage` is the telling of its laying down,
+/// for a batch that ages, which names what is drawn from it wherever it goes.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Batch { pub owner:PlayerId, pub recipe:RecipeId, pub at:LocationId, pub grade:u8, pub ready:SimTime }
+pub struct Batch { pub owner:PlayerId, pub recipe:RecipeId, pub at:LocationId, pub grade:u8, pub ready:SimTime, pub reach:u16, pub cask:bool, pub vintage:Option<EventId> }
 
 /// The chronicle value of the finest work of a craft yet: the recipe it was made by and
 /// the grade it came out at, which the telling needs both of.
@@ -53,6 +58,29 @@ pub fn finest_value(recipe:RecipeId,grade:u8)->i32 {i32::from(recipe.0)|i32::fro
 /// The recipe and the grade a value written by [`finest_value`] names.
 pub fn finest_of_value(value:i32)->(RecipeId,u8) {
     (RecipeId(u16::try_from(value&0xffff).expect("masked to a recipe")),u8::try_from(value>>16).expect("a finest work's value holds a grade"))
+}
+/// The name a vintage goes by: the weather of the day it was laid down and that day,
+/// from the event that tells of its laying down.
+pub fn vintage_words(event:&ChronicleEvent)->String {
+    let weather=event.second.and_then(|second|usize::try_from(second).ok()).and_then(|at|a2_base::Weather::ALL.get(at)).map_or("unremarked",|weather|match weather {
+        a2_base::Weather::Clear=>"clear-sky",a2_base::Weather::Overcast=>"grey-sky",a2_base::Weather::Rain=>"rain",a2_base::Weather::Fog=>"fog",
+        a2_base::Weather::Snow=>"snow",a2_base::Weather::Wind=>"high-wind",a2_base::Weather::Heat=>"heat",
+    });
+    format!("the {weather} laying of day {}",event.time.day()+1)
+}
+/// How a batch that has gone wrong is told, by the fault [`Fault::value`] records.
+pub fn fault_words(value:i32)->&'static str {
+    match Fault::from_value(value) {Some(Fault::BadCask)=>"the cask bad and all of it tainted",Some(Fault::Spoiled)=>"it soured and fit for nothing",Some(Fault::Stuck)=>"the ferment stuck and the drink thin",None=>"something wrong with it"}
+}
+/// The ways a standing batch can be found gone wrong when it is opened, in the order
+/// they are looked for: the cask, then the brew, then the ferment.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Fault { BadCask, Spoiled, Stuck }
+impl Fault {
+    pub const ALL:[Self;3]=[Self::BadCask,Self::Spoiled,Self::Stuck];
+    /// The number a `batch-spoiled` event records the fault as.
+    pub fn value(self)->i32 {match self {Self::BadCask=>1,Self::Spoiled=>2,Self::Stuck=>3}}
+    pub fn from_value(value:i32)->Option<Self> {Self::ALL.into_iter().find(|fault|fault.value()==value)}
 }
 /// A chest as it is told: its name is written as an id, so it is said as the words the id is made of.
 pub fn chest_words(content:&Content,chest:ChestId)->String {format!("the {}",content.chests[chest.index()].name.replace('-'," "))}
@@ -132,6 +160,8 @@ impl World {
         if text.contains("{thing}") {text=text.replace("{thing}",&self.content.items[named("{thing}")].name);}
         if text.contains("{chest}") {text=text.replace("{chest}",&chest_words(&self.content,ChestId(u16::try_from(named("{chest}")).expect("a chest fits an id"))));}
         if text.contains("{recipe}") {text=text.replace("{recipe}",recipe_words(&self.content,RecipeId(u16::try_from(named("{recipe}")).expect("a recipe fits an id"))));}
+        if text.contains("{vintage}") {text=text.replace("{vintage}",&vintage_words(event));}
+        if text.contains("{fault}") {text=text.replace("{fault}",fault_words(event.second.expect("an event told with {fault} records one")));}
         text
     }
     pub(crate) fn day_making(&mut self) {self.smiths_say_what_a_tempering_needs();self.day_apprenticeships();}
@@ -146,7 +176,7 @@ impl World {
             if player.making.taken.iter().any(|(kind,count)|*count==0||self.content.material(*kind).is_none()) {return Err("bulk holdings violated".into());}
         }
         if self.chests.len()!=self.content.chests.len()||self.chests.iter().any(|chest|chest.opened_by.is_some_and(|finder|finder.index()>=self.players.len())) {return Err("chest state violated".into());}
-        if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)) {return Err("batch state violated".into());}
+        if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)||batch.reach>1000||(batch.cask&&!self.content.recipes[batch.recipe.index()].needs_cask)||batch.vintage.is_some_and(|event|event.index()>=self.chronicle.len()||!self.content.recipes[batch.recipe.index()].ages)) {return Err("batch state violated".into());}
         self.validate_apprenticeships()
     }
     /// Checks that `id` can begin making now and says how many minutes it takes.

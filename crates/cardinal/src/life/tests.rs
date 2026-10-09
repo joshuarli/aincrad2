@@ -518,3 +518,21 @@ fn a_plot_is_a_dwellings_garden_or_a_town_allotment_and_nothing_between() {
     let error=crate::compile(&fixture.dir).unwrap_err().to_string();
     assert!(error.contains("a plot is a dwelling's garden"),"{error}");
 }
+
+#[test]
+fn a_towns_cellars_give_its_drinks_a_character_and_brewing_has_one_set_of_rules() {
+    let fixture=Fixture::new();
+    let pack=crate::compile(&fixture.dir).unwrap();
+    assert_eq!((pack.brewing.cask_cups,pack.brewing.cask_hire,pack.brewing.keeps_days),(12,1,6));
+    let town=|name:&str|LocationId(u16::try_from(pack.locations.iter().position(|place|place.name==name).unwrap()).unwrap());
+    assert!(pack.cellars.iter().any(|cellar|cellar.town==town("Tolbana")&&cellar.favours==DrinkKind::Ale&&cellar.grade==1&&!cellar.says.is_empty()));
+    let ale=pack.recipes.iter().find(|recipe|recipe.name=="tolbana-black-ale").unwrap();
+    assert_eq!((pack.cellar_character(town("Tolbana"),ale),pack.cellar_character(town("Horunka"),ale),pack.cellar_character(town("Town of Beginnings"),ale)),(1,-1,0),"the same ale is better in one town and worse in another");
+    let tea=pack.recipes.iter().find(|recipe|recipe.name=="hill-tea").unwrap();
+    assert_eq!(pack.cellar_character(town("Tolbana"),tea),0,"a cellar's character is for the kind of drink it favours");
+    for (file,from,to,said) in [("1/town.kdl","favours \"ale\" grade=1 says","favours \"ale\" grade=0 says","one to four grades"),("1/town.kdl","favours \"ale\" grade=1 says","favours \"beer\" grade=1 says","unknown drink kind"),
+        ("brewing.kdl","cask-cups 12","cask-cups 0","cask-cups"),("brewing.kdl","spoil 150","spoil 1001","chances")] {
+        let error=changed(file,from,to).unwrap_err();
+        assert!(error.contains(said),"{error}");
+    }
+}

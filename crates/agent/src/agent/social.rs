@@ -353,7 +353,7 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
         // Work the person could not do is not work they should promise.
         // Nor is work whose hours at the station neither they nor what the order pays could cover.
         Proposal::Commission { recipe, payment, .. } if content.recipes.get(recipe.index()).is_none_or(|recipe| !can_follow(view, content, recipe)
-            || !affords_station(view, recipe, payment.goods.iter().filter_map(|good| if let Good::Col { amount } = good { Some(*amount) } else { None }).sum())) => 1000,
+            || !affords_station(view, content, recipe, payment.goods.iter().filter_map(|good| if let Good::Col { amount } = good { Some(*amount) } else { None }).sum())) => 1000,
         // Nobody sits down to a dish they know harms.
         Proposal::Meal { dish, .. } if super::life::larder::knows_harm(view, content, *dish) => i32::from(content.tuning.proposal_threshold) + 1000,
         Proposal::RaidSignup { .. } if recruit_fit==Some(true)=>0,

@@ -26,6 +26,11 @@ town "Zumfut" {
     market-day 2
 }
 
+cellar "Zumfut" {
+    favours "ale" grade=1 says="brewed with water drawn through the beech roots, soft and nutty"
+    favours "spirit" grade=1 says="run through a still cooled by the damp of the great trees, smooth and clear"
+}
+
 town "Dessel" {
     tavern "The Rowan Window"
     describe "A single window lights the milk cakes stacked on the counter, with a clear red rowan cup set beside each order."

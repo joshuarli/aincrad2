@@ -27,6 +27,10 @@ town "Urbus" {
     market-day 1
 }
 
+cellar "Urbus" {
+    favours "mead" grade=1 says="worked from the clover honey of the mesa pastures, round and pale"
+}
+
 town "Taran" {
     tavern "The Leek Hearth"
     describe "Herders share long benches here after the count, cutting leek pie into strips while the household warms clover milk."
@@ -36,6 +40,11 @@ town "Taran" {
     kitchen-fee 3
     market-day 3
     grocer-lacks "Coffee Beans"
+}
+
+cellar "Taran" {
+    favours "wine" grade=-1 says="laid down in herders' cellars too warm for wine, where it turns flat and brown"
+    favours "cider" grade=1 says="pressed beside the pens in the cool of the hill, clean and dry"
 }
 
 vista "The Herd Shadow" {

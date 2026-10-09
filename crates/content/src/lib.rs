@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 58;
+pub const PACK_FORMAT: u32 = 59;
 
 #[macro_use]
 pub mod stats;
@@ -185,6 +185,10 @@ pub struct Content {
     pub crafting: CraftingDef,
     /// What restaurants, street stalls and bars run on.
     pub counters: CounterDef,
+    /// What brewing runs by, and the towns whose cellars give a drink a character of
+    /// their own, in source order.
+    pub brewing: BrewingDef,
+    pub cellars: Vec<CellarDef>,
     /// What nerve and leisure run by; what each pastime is to a person beyond its card,
     /// ascending by pastime; and how each lifestyle trait is earned, ascending by trait.
     pub leisure: LeisureDef,
@@ -342,6 +346,8 @@ impl Content {
             household: HouseholdDef::default(),
             crafting: CraftingDef::default(),
             counters: CounterDef::default(),
+            brewing: BrewingDef::default(),
+            cellars: Vec::new(),
             moments: Vec::new(), ways_of_life: Vec::new(), whimsy: WhimsyDef::default(), countryside: CountrysideDef::default(),
             leisure: LeisureDef::default(),
             stress_causes:Vec::new(), relationships:RelationshipRules::default(), nerve:NerveRules::default(), nerve_entries:Vec::new(),

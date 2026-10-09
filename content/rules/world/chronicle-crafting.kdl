@@ -50,6 +50,39 @@ chronicle "batch-opened" {
     value "grade" type="number"
 }
 
+// A brewer's first batch laid down at a place: where their brewery is, in a brewhouse's
+// cellar let by the hour or in a cellar of their own.
+chronicle "brewery-opened" {
+    significance 400
+    actor "brewer"
+    value "recipe" type="recipe"
+}
+
+// A batch that ages is a vintage: it is named for the weather of the day it was laid
+// down (`{vintage}`), and what is drawn from it is followed to whoever drinks or sells it.
+chronicle "vintage-laid" {
+    significance 300
+    actor "maker"
+    value "recipe" type="recipe"
+    second "weather" type="number"
+}
+
+// A batch opened and found gone wrong (`{fault}`): a bad cask, a soured batch or a stuck ferment.
+chronicle "batch-spoiled" {
+    significance 300
+    actor "maker"
+    value "recipe" type="recipe"
+    second "fault" type="number"
+}
+
+// What a brewer who died left standing, come to the heir they named.
+chronicle "batch-inherited" {
+    significance 400
+    actor "heir"
+    actor "deceased"
+    value "recipe" type="recipe"
+}
+
 chronicle "recipe-worked-out" {
     significance 600
     actor "maker"

@@ -194,6 +194,54 @@ fn game_places(world:&World)->Value {
     value["hunted_out"]=json!({"places_ever_over_three_days":world.game.iter().filter(|state|state.longest_low>3).count(),"longest_run_days":world.game.iter().map(|state|state.longest_low).max().unwrap_or(0),"stalking_bouts":world.work.stalking});
     value
 }
+
+/// The brewing trade at a checkpoint: who has a brewery (has laid a drink down to stand),
+/// and what the chronicle up to then says of batches and vintages. The first value counts
+/// the living brewers by career who have a brewery; the second the vintages laid down whose
+/// cups were later sold to a shop or passed to someone, or that came to an heir.
+fn brewing(world:&World)->(Value,Value) {
+    use a2_content::runtime::{ChronicleName,SkillName};
+    let content=&world.content;
+    let kind=|name:ChronicleName|content.runtime.chronicle(name);
+    let mixing=content.runtime.skill(SkillName::Mixing);
+    let living=world.players.iter().filter(|player|player.is_alive());
+    let brewery:Vec<u32>=living.clone().filter(|player|player.making.brewery.is_some()).map(|player|player.id.0).collect();
+    let brewer=|player:&a2_sim::state::Player|player.mind.career.is_some_and(|career|content.careers[career.index()].slot.is_some()&&content.careers[career.index()].slot==mixing);
+    let brewers_with=living.clone().filter(|player|brewer(player)&&player.making.brewery.is_some()).map(|player|player.id.0).collect::<Vec<_>>();
+    let brewers=living.filter(|player|brewer(player)).count();
+    let told=|name:ChronicleName|kind(name).map_or(0,|kind|world.chronicle.iter().filter(|event|event.kind==kind&&event.time<=world.time).count());
+    let mut faults=[0usize;3];
+    if let Some(spoiled)=kind(ChronicleName::BatchSpoiled) {
+        for event in world.chronicle.iter().filter(|event|event.kind==spoiled&&event.time<=world.time) {if let Some(fault)=event.second.and_then(|second|usize::try_from(second-1).ok()).filter(|at|*at<3) {faults[fault]+=1;}}
+    }
+    // A vintage's cups are a lot whose origin is its laying down; a sale or a passing on of one is the vintage sold.
+    let vintage=kind(ChronicleName::VintageLaid);
+    let (mut sold,mut moved,mut inherited)=(BTreeSet::new(),BTreeSet::new(),BTreeSet::new());
+    for event in world.chronicle.iter().filter(|event|event.time<=world.time) {
+        let disposed=[ChronicleName::LotSold,ChronicleName::LotPassed].into_iter().any(|name|kind(name)==Some(event.kind));
+        if !disposed {continue;}
+        let (lot,_)=a2_sim::life::lots::lot_of_value(event.value);
+        let Some(origin)=world.lots.get(lot.index()).map(|lot|&world.chronicle[lot.origin.index()]) else {continue;};
+        if Some(origin.kind)!=vintage {continue;}
+        sold.insert(origin.id);
+        if event.location!=origin.location {moved.insert(origin.id);}
+    }
+    if let Some(passed)=kind(ChronicleName::BatchInherited) {
+        // An heir comes into a batch, and a vintage is one whose recipe ages.
+        for event in world.chronicle.iter().filter(|event|event.kind==passed&&event.time<=world.time) {
+            if usize::try_from(event.value).ok().and_then(|recipe|content.recipes.get(recipe)).is_some_and(|recipe|recipe.ages) {inherited.insert(event.id);}
+        }
+    }
+    let details=json!({"living_brewers_by_career":brewers,"living_with_a_brewery":brewery.len(),"people_with_a_brewery":brewery,
+        "breweries_opened":told(ChronicleName::BreweryOpened),"batches_laid":told(ChronicleName::BatchLaid),"batches_opened":told(ChronicleName::BatchOpened),
+        "batches_gone_wrong":{"bad_cask":faults[0],"soured":faults[1],"stuck_ferment":faults[2]},"standing_now":world.batches.len(),"vintages_standing_now":world.batches.iter().filter(|batch|batch.vintage.is_some()).count(),
+        "vintages_laid":told(ChronicleName::VintageLaid),"vintages_sold_or_passed":sold.len(),"vintages_sold_away_from_where_they_were_laid":moved.len(),"vintages_come_to_an_heir":inherited.len()});
+    let mut first=scalar(i64::try_from(brewers_with.len()).expect("a count fits"));
+    first["definition"]=json!("living people whose career's craft is mixing and who have laid a drink down to stand somewhere");first["brewing"]=details.clone();
+    let mut second=scalar(i64::try_from(sold.len()+inherited.len()).expect("a count fits"));
+    second["definition"]=json!("vintages (batches of a recipe that ages) whose cups were later sold to a shop or passed to someone, and vintages that came to an heir standing");second["brewing"]=details;
+    (first,second)
+}
 fn costs(world:&World)->Value {
     let living=world.players.iter().filter(|player|player.is_alive()).collect::<Vec<_>>();
     let permanent=living.iter().filter(|player|player.fighting.injuries.iter().any(|wound|wound.permanent)).map(|player|player.id.0).collect::<Vec<_>>();
@@ -432,6 +480,9 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
         add("What it costs","Deaths in a place two or more levels above the one who died",world.map(death_danger).unwrap_or_else(||absent.clone()));
         add("The economy","Game taken per place, and places hunted out for more than a few days",world.map(game_places).unwrap_or_else(||absent.clone()));
         add("What it costs","Poisonous raw ingredients eaten by mistake, and who",world.map(|world|poison(world,context.events,context.trace_from_minute)).unwrap_or_else(||absent.clone()));
+        let (brewers,vintages)=world.map(brewing).unwrap_or_else(||(absent.clone(),absent.clone()));
+        add("Trades","Brewers with a brewery: a drink of theirs laid down to stand",brewers);
+        add("Trades","Vintages laid down that were later sold or came to an heir",vintages);
         let recent=world.map(|world|{
             let first=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0<=7*DAY)).count();
             let recent=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0>world.time.0.saturating_sub(7*DAY)&&at<=world.time)).count();share(recent,first)
