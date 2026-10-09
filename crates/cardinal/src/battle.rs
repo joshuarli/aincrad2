@@ -1468,7 +1468,13 @@ pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()
             if !mapped.patterns.iter().any(|(name, _)| name == pattern) { problems.push(format!("boss \"{}\": pattern \"{pattern}\" is knowledge of nothing in the battle pack", boss.name)); }
         }
         for (name, _) in &mapped.patterns { if !world.patterns.iter().any(|pattern| pattern.name == *name) { problems.push(format!("boss \"{}\": the battle pack names a pattern \"{name}\" the world does not have", boss.name)); } }
-        for (_, item) in &mapped.drops { if !world.items.iter().any(|kind| kind.name == *item) { problems.push(format!("boss \"{}\": a broken part yields \"{item}\", which the world pack does not define", boss.name)); } }
+        for (_, item) in &mapped.drops {
+            match world.items.iter().find(|kind| kind.name == *item) {
+                None => problems.push(format!("boss \"{}\": a broken part yields \"{item}\", which the world pack does not define", boss.name)),
+                Some(kind) if kind.kind == a2_content::ItemKind::Food => problems.push(format!("boss \"{}\": a broken part yields \"{item}\", a cooked dish; only a cook makes one", boss.name)),
+                Some(_) => {}
+            }
+        }
         if !pack.species[mapped.species.index()].tags.iter().any(|tag| pack.tags[tag.index()] == "boss") { problems.push(format!("boss \"{}\": species `{}` is not tagged boss", boss.name, pack.species[mapped.species.index()].name)); }
     }
     for mapped in &bridge.bosses { if !world.bosses.iter().any(|boss| boss.name == mapped.mirrors) { problems.push(format!("the battle pack maps a boss \"{}\" the world pack does not define", mapped.mirrors)); } }

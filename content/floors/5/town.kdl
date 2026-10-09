@@ -83,13 +83,6 @@ errand "the-fine-sieve" {
 vendor "karluin-tavern" {
     location "Karluin"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -100,7 +93,6 @@ vendor "karluin-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Karluin Goat and Lentils" price=249
     stock "Karluin Date Wine" price=262
 }
 
@@ -135,13 +127,6 @@ vendor "karluin-grocer" {
 vendor "shiyaya-tavern" {
     location "Shiyaya"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -152,7 +137,6 @@ vendor "shiyaya-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Shiyaya Thin Bread" price=184
     stock "Shiyaya Fig Water" price=39
 }
 

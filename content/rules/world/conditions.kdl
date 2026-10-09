@@ -285,6 +285,33 @@ condition "food-poisoned" {
     then "worn-down"
 }
 
+// The two worst sicknesses of the table have no slot: a meal eaten while ill feeds a person and does
+// not cure them, as a meal does the lesser sickness that it replaces.
+condition "violent-sickness" {
+    title "Violently ill"
+    describe "Something that should never have been eaten has the whole body in its grip; every hour is spent in retching and a day on a bed is the least it asks."
+    lasts-minutes 1440
+    modifier stat="hp-recovery" kind="scale" amount=-80
+    modifier stat="mending-rate" kind="scale" amount=-60
+    modifier stat="fatigue-rate" kind="scale" amount=60
+    modifier stat="endurance" kind="flat" amount=-2
+    in-a-fight "A person this sick can scarcely stand, let alone fight."
+    then "worn-down"
+}
+
+condition "poisoning" {
+    title "Poisoned"
+    describe "A true poison is working through the body: cold sweats, weak limbs and a pulse that will not settle. Without rest, water and a healer it can kill, and it is days before strength returns."
+    lasts-minutes 2880
+    modifier stat="hp-recovery" kind="scale" amount=-100
+    modifier stat="mending-rate" kind="scale" amount=-100
+    modifier stat="fatigue-rate" kind="scale" amount=150
+    modifier stat="endurance" kind="flat" amount=-2
+    modifier stat="might" kind="flat" amount=-2
+    in-a-fight "Fighting poisoned is staggering from one blow to the next."
+    then "violent-sickness"
+}
+
 condition "warmed-through" {
     title "Warmed through"
     slot "mood"

@@ -95,7 +95,7 @@ struct Actor {
 fn time_and_player(event:&TuningEvent)->(SimTime,PlayerId) {
     match event {
         TuningEvent::SkillGain {time,player,..}|TuningEvent::XpGain {time,player,..}|TuningEvent::Encounter {time,player,..}
-        |TuningEvent::Consumed {time,player,..}|TuningEvent::Eaten {time,player,..}|TuningEvent::SkillSlotChanged {time,player,..}|TuningEvent::SkillLost {time,player,..}=>(*time,*player),
+        |TuningEvent::Consumed {time,player,..}|TuningEvent::Eaten {time,player,..}|TuningEvent::Harmed {time,player,..}|TuningEvent::SkillSlotChanged {time,player,..}|TuningEvent::SkillLost {time,player,..}=>(*time,*player),
         TuningEvent::Episode {end,player,..}=>(*end,*player),TuningEvent::EpisodeStarted {observed_from,player,..}=>(*observed_from,*player),
         TuningEvent::NerveState {time,player,..}|TuningEvent::DecisionMade {time,player,..}|TuningEvent::WaitingState {time,player,..}|TuningEvent::SleepingState {time,player,..}|TuningEvent::Slept {time,player,..}=>(*time,*player),
         TuningEvent::SupportUsed {time,recipient,..}=>(*time,*recipient),
@@ -193,7 +193,7 @@ pub(super) fn report(world:&World,events:Option<&[TuningEvent]>)->Result<Value> 
                         actor.rank_crossings.push(json!({"minute":time.0,"skill_id":skill.0,"source":source,"before":before,"after":after,"authored_rank_v_threshold":rank_v}));
                     }
                 }
-                TuningEvent::XpGain {..}|TuningEvent::Consumed {..}|TuningEvent::Eaten {..}|TuningEvent::SkillSlotChanged {..}|TuningEvent::SkillLost {..}=>{},
+                TuningEvent::XpGain {..}|TuningEvent::Consumed {..}|TuningEvent::Eaten {..}|TuningEvent::Harmed {..}|TuningEvent::SkillSlotChanged {..}|TuningEvent::SkillLost {..}=>{},
                 TuningEvent::NerveState {..}|TuningEvent::DecisionMade {..}|TuningEvent::WaitingState {..}|TuningEvent::SleepingState {..}|TuningEvent::Slept {..}|TuningEvent::SupportUsed {..}=>{},
             }
         }

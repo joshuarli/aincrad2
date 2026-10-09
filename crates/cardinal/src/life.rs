@@ -18,6 +18,7 @@ mod apothecary;
 mod medicine;
 mod dungeon;
 mod whimsy;
+use crate::origins;
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
 /// Whether a field of one of these categories may be written more than once, in which
@@ -50,12 +51,13 @@ const QTY:&[(&str,Is,bool)]=&[("qty",Is::Whole,true)];
 
 const MATERIAL:&[Field]=&[req("stock",T),req("worth",W)];
 const KEY:&[Field]=&[FROM,opt("harvest",&[]).with(&[("part",Is::Text,true),("state",Is::Text,true)]),req("chance",W)];
-const INGREDIENT:&[Field]=&[req("group",T),FROM,opt("raw-risk",T)];
-const FISH:&[Field]=&[opt("named",F),opt("strength",W),opt("lore",T)];
+const RAW_RISK:Field=opt("raw-risk",T).with(&[("chance",Is::Whole,false)]);
+const INGREDIENT:&[Field]=&[req("group",T),FROM,RAW_RISK,opt("prepare",T)];
+const FISH:&[Field]=&[opt("named",F),opt("strength",W),opt("lore",T),RAW_RISK,opt("prepare",T)];
 const WATER:&[Field]=&[req("location",T),opt("hidden",F),req("describe",T),req("stock-per-day",W),opt("named-fish",T),
     many("catch",T).with(&[("weight",Is::Whole,true),("min-proficiency",Is::Whole,true),("from-hour",Is::Whole,false),("to-hour",Is::Whole,false),("weather",Is::Text,false),("bait",Is::Text,false)])];
 const RECIPE:&[Field]=&[req("craft",T),req("station",T),req("tier",T),opt("makes",T).with(QTY),opt("makes-part",T).with(QTY),opt("tempers",W).with(&[("success",Is::Whole,true)]),req("difficulty",W),req("minutes",W),
-    many("fuel",TW),many("part",TW),many("key",TW),many("ingredient",TW),many("ingredient-of",TW),opt("servings",W),opt("batch-days",W),opt("ages",F),opt("needs-cask",F),opt("in-book",T)];
+    many("fuel",TW),many("part",TW),many("key",TW),many("ingredient",TW),many("ingredient-of",TW),many("step",T),opt("servings",W),opt("batch-days",W),opt("ages",F),opt("needs-cask",F),opt("in-book",T)];
 const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T),opt("genuine",F),opt("keeps",F)];
 const DRINK:&[Field]=&[req("kind",T),req("strength",W),opt("heals",W)];
 const TOOL:&[Field]=&[opt("fuel",T),opt("burn-minutes",W),req("kind",T),req("grade-shift",W),many("opens",T)];
@@ -155,6 +157,18 @@ impl Decl<'_> {
     /// The lines of a repeated field that name a thing and say how many of it.
     fn counted<T>(&self,field:&str,resolve:impl Fn(&str)->Result<T>)->Result<Vec<(T,u16)>> {self.all(field).map(|node|Ok((resolve(value(node,0))?,self.at(node,1)?))).collect()}
     fn permille(&self,name:&str)->Result<Permille> {let found:u16=self.whole(name)?;if found>1000 {return Err(self.source.error(format!("{name} must be 0..1000")));}Ok(Permille::new(i32::from(found)))}
+    /// What eating the thing raw may bring on, with the chance of it where the declaration
+    /// gives one, and the step that takes it out of food that is cooked, where there is one.
+    fn hazard(&self)->Result<Option<HazardDef>> {
+        let prepare=self.opt_text("prepare").map(|step|self.listed("preparation step",&step,Preparation::parse)).transpose()?;
+        let Some(risk)=self.one("raw-risk") else {
+            if prepare.is_some() {return Err(self.source.error("prepare asks for a raw-risk: a step takes out the hazard of something that has one"));}
+            return Ok(None);
+        };
+        let chance:Option<u16>=self.prop(risk,"chance")?;
+        if chance.is_some_and(|chance|chance>1000) {return Err(self.source.error("raw-risk chance must be 0..1000"));}
+        Ok(Some(HazardDef {item:self.item(&self.source.name()?.to_owned())?,condition:self.condition(value(risk,0))?,chance,prepare}))
+    }
     /// Where a thing comes from. What `how` says decides what kind of thing `id` names.
     fn from(&self)->Result<Origin> {
         let node=self.one("from").expect(CHECKED);
@@ -189,8 +203,14 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             }).transpose()?;
             pack.keys.push(KeyDef {item:d.item(&name)?,from:d.from()?,harvest,chance:d.permille("chance")?});
         }
-        "ingredient"=>pack.ingredients.push(IngredientDef {item:d.item(&name)?,group:d.listed("food group",&d.text("group"),FoodGroup::parse)?,from:d.from()?,raw_risk:d.opt_text("raw-risk").map(|risk|d.condition(&risk)).transpose()?}),
-        "fish"=>pack.fish.push(FishDef {item:d.item(&name)?,named:d.flag("named"),strength:d.opt_whole("strength")?,lore:d.opt_text("lore")}),
+        "ingredient"=>{
+            pack.ingredients.push(IngredientDef {item:d.item(&name)?,group:d.listed("food group",&d.text("group"),FoodGroup::parse)?,from:d.from()?});
+            pack.hazards.extend(d.hazard()?);
+        }
+        "fish"=>{
+            pack.fish.push(FishDef {item:d.item(&name)?,named:d.flag("named"),strength:d.opt_whole("strength")?,lore:d.opt_text("lore")});
+            pack.hazards.extend(d.hazard()?);
+        }
         "water"=>{
             let catches=d.all("catch").map(|node|{
                 let hours=match (d.prop::<u8>(node,"from-hour")?,d.prop::<u8>(node,"to-hour")?) {
@@ -222,6 +242,12 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 Ok((need,d.at(node,1)?))
             }).collect::<Result<_>>()?;
             if let Some(book)=d.opt_text("in-book") {d.item(&book)?;}
+            let recipe=RecipeId(d.own()?);
+            for step in d.all("step") {
+                let step=d.listed("preparation step",value(step,0),Preparation::parse)?;
+                if pack.recipe_steps.iter().any(|row|row.recipe==recipe&&row.step==step) {return Err(source.error(format!("duplicate step {}",step.name())));}
+                pack.recipe_steps.push(RecipeStepDef {recipe,step});
+            }
             pack.recipes.push(RecipeDef {id:RecipeId(d.own()?),name,craft:SkillId(d.id("skill",&d.text("craft"))?),station:d.listed("station",&d.text("station"),Station::parse)?,tier:d.listed("item rarity",&d.text("tier"),ItemRarity::parse)?,
                 makes,quantity,difficulty:d.whole("difficulty")?,minutes:d.whole("minutes")?,fuel:d.counted("fuel",|stock|d.listed("stock",stock,Stock::parse))?,parts:d.counted("part",|part|d.listed("part",part,Part::parse))?,
                 keys:d.counted("key",|key|d.item(key))?,ingredients,servings:d.opt_whole("servings")?,batch_days:d.opt_whole("batch-days")?.unwrap_or(0),ages:d.flag("ages"),needs_cask:d.flag("needs-cask")});
@@ -421,6 +447,16 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 if let Some((key,_))=recipe.keys.iter().find(|(key,_)|keys.binary_search(key).is_err()) {return refuse(format!("it asks for the key {}, which is not a key",called(*key)));}
                 if let Made::Tempering {plus,..}=recipe.makes && pack.recipes.iter().any(|other|other.id!=recipe.id && matches!(other.makes,Made::Tempering {plus:same,..} if same==plus)) {return refuse(format!("another recipe tempers to +{plus} as well"));}
                 if let Some(asked)=recipe.ingredients.iter().find_map(|(need,_)|match need {IngredientNeed::Item(asked) if ingredients.binary_search(asked).is_err() && fish.binary_search(asked).is_err() && keys.binary_search(asked).is_err()=>Some(*asked),_=>None}) {return refuse(format!("its ingredient {} is not an ingredient, a fish or a key",called(asked)));}
+                for (need,_) in &recipe.ingredients {
+                    if let IngredientNeed::Item(asked)=need && let Some(step)=pack.hazard(*asked).and_then(|hazard|hazard.prepare) && pack.made_to_swallow(recipe.id) && !pack.performs(recipe.id,step) {return refuse(format!("its ingredient {} has to be prepared by a {} step, which the recipe lacks",called(*asked),step.name()));}
+                }
+                for row in pack.recipe_steps.iter().filter(|row|row.recipe==recipe.id) {
+                    let asked=recipe.ingredients.iter().any(|(need,_)|match need {
+                        IngredientNeed::Item(item)=>pack.hazard(*item).and_then(|hazard|hazard.prepare)==Some(row.step),
+                        IngredientNeed::AnyOf(group)=>pack.ingredients.iter().any(|def|def.group==*group&&pack.hazard(def.item).and_then(|hazard|hazard.prepare)==Some(row.step)),
+                    });
+                    if !asked||!pack.made_to_swallow(recipe.id) {return refuse(format!("its step {} prepares nothing it asks for that is to be eaten or drunk",row.step.name()));}
+                }
                 // A book is what says a recipe is in it; a recipe that names its book has to agree.
                 if let Some(book)=text(&source.node,"in-book") && !pack.books.iter().any(|def|called(def.item)==book && def.teaches.contains(&recipe.id)) {return refuse(format!("it is in-book {book}, which is not a book that teaches it"));}
             }
@@ -467,6 +503,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     whimsy::validate(pack)?;
     relationships::validate(nodes,pack)?;
     nerve::validate(nodes,pack)?;
+    origins::validate(pack)?;
     leisure::validate(nodes,pack)
 }
 

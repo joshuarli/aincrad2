@@ -735,7 +735,7 @@ pub(crate) mod tests {
         }
         c.items[1].heal=0;
         for (item,kind) in [(MEDKIT,RemedyKind::Medkit),(BANDAGE,RemedyKind::Bandage),(POULTICE,RemedyKind::Poultice)] {c.remedies.push(RemedyDef {item,kind,potency:1000,heals:0,eases:0,condition:None});}
-        c.ingredients.push(IngredientDef {item:THYME,group:FoodGroup::Greens,from:Origin::Forage(FIELD),raw_risk:None});
+        c.ingredients.push(IngredientDef {item:THYME,group:FoodGroup::Greens,from:Origin::Forage(FIELD)});
         let mut condition=|name:&str,slot:ConditionSlot,lasts_minutes:u16,then:Option<ConditionId>|{let id=ConditionId(u16::try_from(c.conditions.len()).unwrap());c.conditions.push(ConditionDef {id,name:name.into(),title:name.into(),slot:Some(slot),describe:String::new(),lasts_minutes,graded:false,modifiers:Vec::new(),in_a_fight:None,then});id};
         let bleeding=condition("bleeding-out",ConditionSlot::Bleeding,180,None);
         let septic=condition("septic",ConditionSlot::Infection,2160,None);

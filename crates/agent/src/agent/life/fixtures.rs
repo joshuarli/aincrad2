@@ -59,7 +59,8 @@ pub(crate) mod fixture {
         if content.comfort_foods.is_empty() {content.comfort_foods.push("rice".into());}
         content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,genuine:false,keeps:false}));
         content.drinks.extend([(coffee,DrinkKind::Stimulant,0),(ale,DrinkKind::Ale,250),(cider,DrinkKind::Cider,300),(beer,DrinkKind::Ale,100)].map(|(item,kind,strength)|DrinkDef {item,kind,strength,heals:None}));
-        content.ingredients.extend([(loin,FoodGroup::RedMeat,risk),(cress,FoodGroup::Greens,None)].map(|(item,group,raw_risk)|IngredientDef {item,group,from:Origin::Shop(None),raw_risk}));
+        content.ingredients.extend([(loin,FoodGroup::RedMeat),(cress,FoodGroup::Greens)].map(|(item,group)|IngredientDef {item,group,from:Origin::Shop(None)}));
+        content.hazards.extend(risk.map(|condition|a2_content::HazardDef {item:loin,condition,chance:None,prepare:None}));
         let tavern=VendorId(u16::try_from(content.vendors.len()).unwrap());
         content.vendors.push(VendorDef {id:tavern,name:"Tavern".into(),location:at,smith:false,stock:PRICES.iter().map(|&(index,price)|VendorStockDef {item:item(index),price}).collect()});
         content.towns.push(TownDef {location:at,tavern:"The Table".into(),describe:String::new(),house_dish:chowder,house_drink:cider,bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
@@ -132,7 +133,7 @@ pub(crate) mod fixture {
             thing(PAGE,"Blank Page",ItemKind::Page,2),thing(MEAT,"Boar Meat",ItemKind::Ingredient,3),thing(PRIMER,"The Apprentice's Hammer",ItemKind::Book,30)]);
         content.materials=vec![MaterialDef {item:HIDE,stock:Stock::Hide,worth:1},MaterialDef {item:IRON,stock:Stock::Metal,worth:4}];
         content.keys.push(KeyDef {item:AMBER,from:Origin::Find(HOLLOW),harvest:None,chance:Permille::ONE});
-        content.ingredients.push(IngredientDef {item:MEAT,group:FoodGroup::RedMeat,from:Origin::Drop(MonsterId(0)),raw_risk:None});
+        content.ingredients.push(IngredientDef {item:MEAT,group:FoodGroup::RedMeat,from:Origin::Drop(MonsterId(0))});
         let recipe=|id:RecipeId,name:&str,keys:Vec<(ItemKindId,u16)>|RecipeDef {id,name:name.into(),craft:SMITHING,station:Station::Forge,tier:ItemRarity::Common,makes:Made::Part(Part::Fittings),quantity:1,difficulty:0,minutes:30,fuel:Vec::new(),parts:Vec::new(),keys,ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false};
         content.recipes=vec![recipe(FALCHION,"a fang-edged falchion",vec![(AMBER,1)]),recipe(BLADE,"a plain blade",Vec::new())];
         content.books=vec![BookDef {item:IRONWORK,craft:Some(SMITHING),teaches:vec![FALCHION],facts:Vec::new(),min_proficiency:300,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None},

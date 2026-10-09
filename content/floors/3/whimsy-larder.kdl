@@ -29,7 +29,7 @@ find "Giggle Cap" {
     hours 0 23
     rule "lifts-table" condition="in-good-spirits"
     after "rain"
-    look-alike "Gloom Cap" cooked-as="Gloom Cap Fritters" difficulty=520 chance=350 harm="worn-down" trained="The Gloom Cap's stem is grey where it meets the root and its dimple still holds water at noon; a Giggle Cap's is dry by mid-morning."
+    look-alike "Gloom Cap" cooked-as="Gloom Cap Fritters" difficulty=520 chance=350 harm="poisoning" trained="The Gloom Cap's stem is grey where it meets the root and its dimple still holds water at noon; a Giggle Cap's is dry by mid-morning."
 }
 
 item "Peeled Chestnut" {
@@ -44,10 +44,23 @@ ingredient "Peeled Chestnut" {
     from how="forage" id="South Mistwood"
 }
 
+item "Bitter Conker" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 12
+    sell-price 2
+}
+
+ingredient "Bitter Conker" {
+    group "grain"
+    from how="forage" id="South Mistwood"
+}
+
 find "Peeled Chestnut" {
     location "South Mistwood"
     hours 0 23
     rule "no-kitchen"
+    look-alike "Bitter Conker" cooked-as="Conker Roast" difficulty=420 chance=350 harm="violent-sickness" trained="A Peeled Chestnut has a point and a tuft at one end and splits cleanly; the conker is round and glossy with a pale scar."
 }
 
 item "Lantern Berry" {
@@ -163,7 +176,7 @@ find "Warm Acorn" {
     location "Elf Frontier"
     hours 0 23
     rule "warms" amount=240 condition="warmed-through"
-    look-alike "Cold Acorn" cooked-as="Cold Acorn Fritters" difficulty=540 chance=350 harm="hungover" trained="Warm Acorns have a smooth cup rim; the double has a toothed rim."
+    look-alike "Cold Acorn" cooked-as="Cold Acorn Fritters" difficulty=540 chance=350 harm="food-poisoned" trained="Warm Acorns have a smooth cup rim; the double has a toothed rim."
 }
 
 item "Wake Nut" {
@@ -261,6 +274,8 @@ item "Home Rowan" {
 ingredient "Home Rowan" {
     group "fruit"
     from how="forage" id="Elf Frontier"
+    raw-risk "food-poisoned"
+    prepare "boil"
 }
 
 find "Home Rowan" {
@@ -378,6 +393,7 @@ recipe "home-rowan-preserve" {
     minutes 60
     ingredient "Home Rowan" 1
     ingredient "Sugar" 1
+    step "boil"
     servings 2
 }
 
@@ -696,5 +712,28 @@ recipe "sour-moss-fritters" {
     minutes 45
     ingredient "Sour Moss" 1
     ingredient "Flour" 1
+    servings 2
+}
+
+item "Conker Roast" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Conker Roast" {
+    savour "grain"
+}
+
+recipe "conker-roast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Conker Roast" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Bitter Conker" 1
+    ingredient "Salt" 1
     servings 2
 }

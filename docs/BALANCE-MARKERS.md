@@ -226,6 +226,15 @@ went into a recipe. Those two rows are where the economy is known to be idle tod
 | Deaths in the last seven days against the first seven | n/a | at most 80% | at most 50% |
 | Deaths in a place two or more levels above the one who died | at most 30% of deaths | at most 25% | at most 20% |
 | Living with a permanent injury | at most 2% | at most 3% | at most 5% |
+| Poisonous raw ingredients eaten by mistake, and who | at most 3% of people | at most 2% | at most 1% |
+
+Poison is meant to be a live risk that is rare, falls on the unknowing and falls away as the word
+spreads. The poison row reads the share of the living made ill in the trailing week by a double taken
+for its harmless twin or by a step of preparation gone wrong; its details give the knowing and the
+unknowing apart (people who held the warning when it struck should be none), those who hold the
+warning by having been harmed and those only told, anyone harmed twice by the same double, and the
+harms by week of the capture. A raw thing known to carry a risk and eaten anyway is counted apart,
+as a choice. It is a watch row.
 
 Deaths have a floor too. The existing pacing targets stand beside these: about 2% of
 the initial population at rank II or above at the Floor 1 clear, rank V effectively
@@ -283,6 +292,7 @@ and move into the registry when the campaign closes.
 | The poorest tenth who slept in a bed and ate that day | gate | the existing economy row, no worse than the baseline |
 | Departures from a safe place fed, and carrying food that keeps | watch | `meals.carry.departures` |
 | Cooked servings lost uneaten | watch | `meals.carry.cooked_servings_lost_uneaten` |
+| No shop sells a cooked dish, and no ingredient or fish is unjudged | gate | the compiler refuses a shelf, drop or reward that is a dish; `docs/ingredient-judgement.tsv` is checked against the content |
 
 ## Home and leisure
 

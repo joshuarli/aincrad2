@@ -169,6 +169,7 @@ impl World {
             Truth::MomentPlace=>self.content.moments.get(key.a as usize).map(|row|i32::from(row.location.0)),
             Truth::MonsterTechnique=>Some(1),
             Truth::ZoneVenom=>self.venom_truth(key.a),
+            Truth::IngredientHarm=>self.harm_truth(key.a),
             Truth::LocationExists=>self.content.locations.get(usize::try_from(key.a).ok()?).map(|_|1),
             // A way that has not opened is no way yet: there is nothing true to say of it.
             Truth::Route=>self.content.edges.iter().find(|e|(u32::from(e.from.0)==key.a&&u32::from(e.to.0)==key.b)||(u32::from(e.to.0)==key.a&&u32::from(e.from.0)==key.b)).filter(|e|self.edge_open(e)).map(|e|i32::from(e.minutes)),

@@ -362,7 +362,7 @@ fn content_backing(content: &Content) -> u64 {
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, crime, violence:_, storylets, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
-        materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
+        materials, keys, ingredients, hazards, recipe_steps, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, labyrinths, grounds, medicine,
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
         // How much of its outings a run keeps: counts and weights, all inline.
@@ -424,6 +424,8 @@ fn content_backing(content: &Content) -> u64 {
         + table(materials, material_def_backing)
         + table(keys, key_def_backing)
         + table(ingredients, ingredient_def_backing)
+        + table(hazards, |_| 0)
+        + table(recipe_steps, |_| 0)
         + table(fish, fish_def_backing)
         + table(waters, water_def_backing)
         + table(recipes, recipe_def_backing)
@@ -601,7 +603,7 @@ fn key_def_backing(value: &a2_content::KeyDef) -> u64 {
 
 fn ingredient_def_backing(value: &a2_content::IngredientDef) -> u64 {
     // An ingredient holds nothing of its own on the heap.
-    let a2_content::IngredientDef {item: _, group: _, from: _, raw_risk: _} = value;
+    let a2_content::IngredientDef {item: _, group: _, from: _} = value;
     0
 }
 
@@ -1280,7 +1282,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3760,240,208,36,144,112,2,6,4,8,20),"a native player is 3,760 B inline, including 68 B of optional membership, 104 B of romance, 40 B of armor slots and the 208 B larder with 56 B of countryside state and 8 B of sitting; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3768,240,216,36,144,112,2,6,4,8,20),"a native player is 3,768 B inline, including 68 B of optional membership, 104 B of romance, 40 B of armor slots and the 216 B larder with 64 B of countryside state and 8 B of sitting; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
     }
 
     #[test]

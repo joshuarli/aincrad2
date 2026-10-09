@@ -147,10 +147,26 @@ The whimsy files of a floor (`whimsy-larder.kdl`, `moments.kdl`, `dungeon.kdl`) 
 ### Food
 
 A dish that `keeps` (dried, cured, hard-baked; `dish "Hardtack" { keeps #true }`) travels; any other dish is cooked
-to be eaten at once and is lost when its sitting ends, so it is never found, dropped or put in a store. Shops may
-still sell it ready cooked. Plain fare (a dish of the craft's own trade, common tier, difficulty no more than `plain-difficulty`)
+to be eaten at once and is lost when its sitting ends, so it is never found, dropped, paid or put in a store. No shop
+stocks a dish of any kind and no creature, boss, quest or errand gives one; Cardinal refuses a table that does (the
+one dish ever found is a `genuine` favourite, in a chest). Plain fare (a dish of the craft's own trade, common tier, difficulty no more than `plain-difficulty`)
 asks no slotted craft. `larder/provisions.kdl` holds the plainest dishes and the food for the road; a new one needs
 its item, dish, recipe and codex line like any dish.
+
+#### What harms raw
+
+An ingredient or a fish that harms eaten raw says so beside its other fields:
+`raw-risk "violent-sickness" chance=400` (the condition it brings on, and the chance for a serving in
+per mille; without `chance=` the pack's shared `raw-risk` stands) and, if cooking alone does not take the harm
+out, `prepare "soak"`, `"boil"` or `"dress"`. A recipe for a dish or a drink that uses such a thing by name must
+carry the same `step "boil"`, and a recipe that takes any ingredient of a group never takes one it does not prepare;
+a cook who is not skilled enough fails the step, which spoils the batch and sickens the cook. Medicines and goods
+that are not swallowed take no step. The sicknesses are `food-poisoned` (mild, six hours, a meal ends it),
+`violent-sickness` (a day) and `poisoning` (two days); the last two have no slot, so a meal does not end them.
+`docs/ingredient-judgement.tsv` holds the judgement of every ingredient and fish (safe raw, poisonous, or dangerous unless
+prepared, and why); a new ingredient or fish is added to it, and its codex line says the reason if it is not safe.
+A look-alike double (`find ... look-alike`) harms certainly, raw or in its dish, with its `harm=` condition; the fact
+`ingredient-harm` is how a person comes to know it.
 
 ### Voice
 

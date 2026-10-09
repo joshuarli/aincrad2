@@ -85,13 +85,6 @@ errand "the-mild-bean-jar" {
 vendor "sazanka-tavern" {
     location "Sazanka"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -102,7 +95,6 @@ vendor "sazanka-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Sazanka Buckwheat Supper" price=2886
     stock "Sazanka Roasted Grain Tea" price=481
 }
 
@@ -137,13 +129,6 @@ vendor "sazanka-grocer" {
 vendor "kuroe-tavern" {
     location "Kuroe"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -154,7 +139,6 @@ vendor "kuroe-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Kuroe Bean Milk Bowl" price=2611
     stock "Kuroe Warm Bean Milk" price=550
 }
 

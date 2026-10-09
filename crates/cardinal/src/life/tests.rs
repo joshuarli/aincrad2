@@ -60,8 +60,9 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     let wolf=pack.monsters.iter().find(|def|def.name=="Hill Wolf").unwrap().id;
     assert_eq!(pack.keys,[KeyDef {item:fang,from:Origin::Drop(wolf),harvest:Some(HarvestDef {part:"head".into(),state:HarvestState::Intact}),chance:Permille::new(80)}]);
     // The shipped bestiary keeps one ingredient of its own, beside the creature that carries it; the rest are the sample's.
-    assert_eq!(pack.ingredients.iter().filter(|raw|!matches!(raw.from,Origin::Drop(_))).cloned().collect::<Vec<_>>(),[IngredientDef {item:barley,group:FoodGroup::Grain,from:Origin::Shop(None),raw_risk:None},
-        IngredientDef {item:grubs,group:FoodGroup::Bait,from:Origin::Forage(place("West Field")),raw_risk:Some(condition("food-poisoned"))}]);
+    assert_eq!(pack.ingredients.iter().filter(|raw|!matches!(raw.from,Origin::Drop(_))).cloned().collect::<Vec<_>>(),[IngredientDef {item:barley,group:FoodGroup::Grain,from:Origin::Shop(None)},
+        IngredientDef {item:grubs,group:FoodGroup::Bait,from:Origin::Forage(place("West Field"))}]);
+    assert_eq!(pack.hazards.iter().filter(|hazard|hazard.item==barley||hazard.item==grubs).cloned().collect::<Vec<_>>(),[HazardDef {item:grubs,condition:condition("food-poisoned"),chance:None,prepare:None}]);
     assert_eq!(pack.fish,[FishDef {item:perch,named:false,strength:None,lore:None},FishDef {item:king,named:true,strength:Some(600),lore:Some("They say.".into())}]);
     assert_eq!(pack.waters,[WaterDef {id:WaterId(0),name:"Test Mere".into(),location:place("West Field"),hidden:true,describe:"A mere.".into(),stock_per_day:160,named_fish:Some(king),catches:vec![
         CatchDef {fish:perch,weight:980,min_proficiency:0,hours:None,weather:None,bait:None},CatchDef {fish:king,weight:20,min_proficiency:800,hours:Some((20,4)),weather:Some(Weather::Fog),bait:Some(grubs)}]}]);
@@ -117,11 +118,12 @@ fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
     assert!(pack.dishes.iter().filter(|dish|dish.genuine).all(|dish|dish.home_food.is_some()&&pack.items[dish.item.index()].rarity==ItemRarity::Epic&&pack.items[dish.item.index()].sell_price==0),"a genuine dish is an epic one that is some dish of home");
     let loved:std::collections::BTreeSet<_>=pack.backgrounds.iter().flat_map(|background|&background.comfort_foods).collect();
     assert!(loved.iter().all(|food|pack.dishes.iter().any(|dish|dish.genuine&&dish.home_food==Some(**food))),"every comfort food a background names has its genuine dish");
-    // Every town has its tavern and its grocer, and each tavern sells its house dish and house drink.
+    // Every town has its tavern and its grocer, and each tavern sells its house drink; no shop sells a dish, so its house dish is cooked, not sold.
     for town in &pack.towns {
         let counters:Vec<_>=pack.vendors.iter().filter(|vendor|vendor.location==town.location && (vendor.name.ends_with("-tavern") || vendor.name.ends_with("-grocer"))).collect();
         assert_eq!(counters.len(),2,"{}",town.tavern);
-        for house in [town.house_dish,town.house_drink] {assert!(counters.iter().any(|vendor|vendor.name.ends_with("-tavern") && vendor.stock.iter().any(|stock|stock.item==house)),"{}",pack.items[house.index()].name);}
+        assert!(counters.iter().any(|vendor|vendor.name.ends_with("-tavern") && vendor.stock.iter().any(|stock|stock.item==town.house_drink)),"{}",pack.items[town.house_drink.index()].name);
+        assert!(counters.iter().all(|vendor|vendor.stock.iter().all(|stock|stock.item!=town.house_dish)),"{}",pack.items[town.house_dish.index()].name);
     }
     // Tempering and the made limbs are recipes of the rules. They are in no book, as the plainest dishes and drinks and the plainest part of each craft that works materials are not, and so are known to whoever has the craft.
     assert_eq!(pack.recipes.iter().filter(|recipe|pack.bespoke(recipe)).count(),12);
@@ -378,17 +380,59 @@ fn an_overlay_takes_a_line_of_a_repeated_field_out_and_refuses_one_that_is_not_t
     let fixture=Fixture::new();
     let base=crate::compile(&fixture.dir).unwrap();
     let tavern=|pack:&a2_content::Content|pack.vendors.iter().find(|vendor|vendor.name=="town-of-beginnings-tavern").unwrap().stock.iter().map(|stock|pack.items[stock.item.index()].name.clone()).collect::<Vec<_>>();
-    assert!(tavern(&base).contains(&"Black Bread".to_owned()));
-    let overlay=fixture.root.join("no-bread.kdl");
-    std::fs::write(&overlay,"patch vendor \"town-of-beginnings-tavern\" {\n    stock \"Black Bread\" remove=#true\n}\n").unwrap();
+    assert!(tavern(&base).contains(&"Warm Milk".to_owned()));
+    let overlay=fixture.root.join("no-milk.kdl");
+    std::fs::write(&overlay,"patch vendor \"town-of-beginnings-tavern\" {\n    stock \"Warm Milk\" remove=#true\n}\n").unwrap();
     let patched=crate::compile_with_overlays(&fixture.dir,&[overlay.clone()]).unwrap();
     let after=tavern(&patched);
     assert_eq!(after.len(),tavern(&base).len()-1);
-    assert!(!after.contains(&"Black Bread".to_owned()));
+    assert!(!after.contains(&"Warm Milk".to_owned()));
     // The same line twice has nothing left to take out the second time, and a single field cannot be removed.
-    std::fs::write(&overlay,"patch vendor \"town-of-beginnings-tavern\" {\n    stock \"Black Bread\" remove=#true\n    stock \"Black Bread\" remove=#true\n}\n").unwrap();
+    std::fs::write(&overlay,"patch vendor \"town-of-beginnings-tavern\" {\n    stock \"Warm Milk\" remove=#true\n    stock \"Warm Milk\" remove=#true\n}\n").unwrap();
     let error=crate::compile_with_overlays(&fixture.dir,&[overlay.clone()]).unwrap_err().to_string();
     assert!(error.contains("cannot remove stock"),"{error}");
     std::fs::write(&overlay,"patch vendor \"town-of-beginnings-tavern\" {\n    location remove=#true\n}\n").unwrap();
     assert!(crate::compile_with_overlays(&fixture.dir,&[overlay]).unwrap_err().to_string().contains("cannot remove location"));
+}
+
+/// The shipped first floor with one change made, compiled: the error it is refused with, if it is.
+fn changed(file:&str,from:&str,to:&str)->std::result::Result<a2_content::Content,String> {
+    let fixture=Fixture::new();
+    fixture.replace(file,from,to);
+    crate::compile(&fixture.dir).map_err(|error|error.to_string())
+}
+
+#[test]
+fn a_hazard_carries_its_own_chance_and_a_step_that_takes_it_out_of_a_cooked_dish() {
+    let pack=changed("larder.kdl","    group \"greens\"\n    from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"food-poisoned\"\n","    group \"greens\"\n    from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"violent-sickness\" chance=400\n    prepare \"boil\"\n");
+    // A dish of something that has to be boiled is made only by a recipe that boils it.
+    let error=pack.unwrap_err();
+    assert!(error.contains("hunters-stew")&&error.contains("Nepent Shoots")&&error.contains("boil"),"{error}");
+    let fixture=Fixture::new();
+    fixture.replace("larder.kdl","    group \"greens\"\n    from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"food-poisoned\"\n","    group \"greens\"\n    from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"violent-sickness\" chance=400\n    prepare \"boil\"\n");
+    fixture.replace("larder.kdl","    ingredient \"Nepent Shoots\" 2\n    ingredient \"Brown Cap Mushroom\" 1\n","    ingredient \"Nepent Shoots\" 2\n    step \"boil\"\n    ingredient \"Brown Cap Mushroom\" 1\n");
+    let pack=crate::compile(&fixture.dir).unwrap();
+    let item=|name:&str|pack.items.iter().find(|def|def.name==name).unwrap().id;
+    let shoots=pack.hazard(item("Nepent Shoots")).unwrap();
+    assert_eq!((pack.conditions[shoots.condition.index()].name.as_str(),shoots.chance,shoots.prepare),("violent-sickness",Some(400),Some(a2_content::Preparation::Boil)));
+    let stew=pack.recipes.iter().find(|recipe|recipe.name=="hunters-stew").unwrap().id;
+    assert!(pack.performs(stew,a2_content::Preparation::Boil));
+    // A hazard with no chance of its own takes the pack's.
+    let mutton=pack.hazard(item("Mutton")).unwrap();
+    assert_eq!((mutton.chance,pack.hazard_chance(mutton)),(None,pack.fare.as_ref().unwrap().raw_risk));
+    // A fish carries one like any ingredient.
+    let eel=pack.hazard(item("River Eel")).unwrap();
+    assert_eq!(pack.conditions[eel.condition.index()].name,"violent-sickness");
+}
+
+#[test]
+fn a_step_must_prepare_something_and_a_hazard_must_be_written_whole() {
+    let error=changed("staples.kdl","ingredient \"Barley\" {\n    group \"grain\"\n    from how=\"shop\"\n","ingredient \"Barley\" {\n    group \"grain\"\n    from how=\"shop\"\n    prepare \"soak\"\n").unwrap_err();
+    assert!(error.contains("prepare asks for a raw-risk"),"{error}");
+    let error=changed("larder.kdl","from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"food-poisoned\"\n","from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"food-poisoned\" chance=1001\n").unwrap_err();
+    assert!(error.contains("chance must be 0..1000"),"{error}");
+    let error=changed("larder.kdl","    ingredient \"Nepent Shoots\" 2\n    ingredient \"Brown Cap Mushroom\" 1\n","    ingredient \"Nepent Shoots\" 2\n    step \"dress\"\n    ingredient \"Brown Cap Mushroom\" 1\n").unwrap_err();
+    assert!(error.contains("hunters-stew")&&error.contains("step dress prepares nothing"),"{error}");
+    let error=changed("larder.kdl","    ingredient \"Nepent Shoots\" 2\n    ingredient \"Brown Cap Mushroom\" 1\n","    ingredient \"Nepent Shoots\" 2\n    step \"scald\"\n    ingredient \"Brown Cap Mushroom\" 1\n").unwrap_err();
+    assert!(error.contains("unknown preparation step scald"),"{error}");
 }

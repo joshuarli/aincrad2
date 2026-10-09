@@ -12,10 +12,23 @@ ingredient "Cattail Shoot" {
     from how="forage" id="Reed Marsh"
 }
 
+item "Flag Shoot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 10
+    sell-price 1
+}
+
+ingredient "Flag Shoot" {
+    group "greens"
+    from how="forage" id="Reed Marsh"
+}
+
 find "Cattail Shoot" {
     location "Reed Marsh"
     hours 6 18
     rule "no-kitchen"
+    look-alike "Flag Shoot" cooked-as="Flag Shoot Saute" difficulty=400 chance=350 harm="food-poisoned" trained="A Cattail Shoot is round in section and pulls clean from its root; the flag shoot is flat, ribbed and comes away with a yellow tinge."
 }
 
 item "Water Pepper" {
@@ -46,6 +59,7 @@ item "Mud Arrowhead" {
 ingredient "Mud Arrowhead" {
     group "grain"
     from how="forage" id="Reed Marsh"
+    raw-risk "food-poisoned"
 }
 
 find "Mud Arrowhead" {
@@ -114,7 +128,7 @@ find "Pearwood Ear" {
     hours 0 23
     after "rain"
     rule "lifts-table" condition="in-good-spirits"
-    look-alike "Blackwater Ear" cooked-as="Blackwater Ear Fritters" difficulty=520 chance=350 harm="worn-down" trained="Pearwood Ear springs back when pressed and smells of pear; the Blackwater kind stays dented and smells of the mud under it."
+    look-alike "Blackwater Ear" cooked-as="Blackwater Ear Fritters" difficulty=520 chance=350 harm="violent-sickness" trained="Pearwood Ear springs back when pressed and smells of pear; the Blackwater kind stays dented and smells of the mud under it."
 }
 
 item "Sweet Flag Root" {
@@ -701,5 +715,28 @@ recipe "cloudweed-fritters" {
     minutes 45
     ingredient "Cloudweed" 1
     ingredient "Flour" 1
+    servings 2
+}
+
+item "Flag Shoot Saute" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Flag Shoot Saute" {
+    savour "greens"
+}
+
+recipe "flag-shoot-saute" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Flag Shoot Saute" qty=1
+    difficulty 180
+    minutes 35
+    ingredient "Flag Shoot" 1
+    ingredient "Cooking Oil" 1
     servings 2
 }

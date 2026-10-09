@@ -63,8 +63,13 @@ run's end at the highest floor's boss so the world can be read to its day cap.
 every checkpoint (none, by the carry rule), the servings lost uneaten, and the departures from a
 safe place with the shares that went fed and that carried food that keeps. `meals.hungry_profile`
 says who is hungry at each weekly checkpoint (where they stand, what they hold, what they have):
-a reading for working out why, not a marker. `experiments/no-shop-meals.kdl` takes every cooked
-dish out of every vendor's stock, the test that a world without shop meals still feeds everyone.
+a reading for working out why, not a marker. No shop sells a cooked dish in the shipped content (the compiler refuses one), so the
+reading is of a world that feeds itself by cooking.
+The tuning trace records a `harmed` event whenever someone is made ill by a double, a raw thing that carries a
+hazard, or a step of preparation gone wrong (who, what, whether they held the harm as knowledge, and which of the
+three it was). The balance reader "Poisonous raw ingredients eaten by mistake, and who" (section What it costs,
+days 7, 14 and 30) reads those over the trailing week with the beliefs at the day and the run's tallies; it is a
+watch row and reports unread where the capture does not cover the week.
 
 Health report **format 2** adds `balance` to each seed and the batch, while retaining
 the earlier observations and error coverage. Its registry prints every gate and

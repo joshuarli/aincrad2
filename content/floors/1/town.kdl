@@ -92,13 +92,6 @@ errand "bait-for-the-old-hunter" {
 vendor "town-of-beginnings-tavern" {
     location "Town of Beginnings"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -109,7 +102,6 @@ vendor "town-of-beginnings-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Sardines on Toast" price=150
     stock "Honey Milk" price=9
 }
 
@@ -143,13 +135,6 @@ vendor "town-of-beginnings-grocer" {
 vendor "horunka-tavern" {
     location "Horunka"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -160,7 +145,6 @@ vendor "horunka-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Hunter's Stew" price=32
     stock "Horunka Cider" price=14
 }
 
@@ -192,13 +176,6 @@ vendor "horunka-grocer" {
 vendor "tolbana-tavern" {
     location "Tolbana"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -209,7 +186,6 @@ vendor "tolbana-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Mutton Pie" price=38
     stock "Tolbana Black Ale" price=16
 }
 

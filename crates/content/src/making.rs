@@ -3,7 +3,7 @@
 //! a food of, and how good a thing a given hand can make.
 
 use a2_base::fixed::mul_div;
-use a2_base::ids::{ItemKindId, LocationId};
+use a2_base::ids::{ItemKindId, LocationId, RecipeId};
 use crate::{Content, FoodGroup, ItemKind, ItemRarity, Made, RecipeDef, Station, StationPlace};
 
 /// Where what a recipe makes is kept once it is made.
@@ -25,6 +25,23 @@ impl Content {
     /// ingredient's own, and fish for whatever comes out of a water.
     pub fn food_group(&self, item: ItemKindId) -> Option<FoodGroup> {
         self.ingredients.iter().find(|def| def.item == item).map(|def| def.group).or_else(|| self.fish.iter().any(|def| def.item == item).then_some(FoodGroup::Fish))
+    }
+    /// What eating the item raw may bring on, if it may bring anything.
+    pub fn hazard(&self, item: ItemKindId) -> Option<&crate::HazardDef> { self.hazards.iter().find(|def| def.item == item) }
+    /// The chance, in permille, that a serving of the item eaten raw brings on its hazard.
+    pub fn hazard_chance(&self, hazard: &crate::HazardDef) -> u16 { hazard.chance.unwrap_or_else(|| self.fare.as_ref().map_or(0, |fare| fare.raw_risk)) }
+    /// Whether a recipe performs a preparation step.
+    pub fn performs(&self, recipe: RecipeId, step: crate::Preparation) -> bool { self.recipe_steps.iter().any(|row| row.recipe == recipe && row.step == step) }
+    /// Whether an ingredient may be put into a recipe at all: one that needs a preparation step
+    /// is cooked only in a recipe that performs it, and is left out of any other.
+    pub fn sound_in(&self, recipe: RecipeId, item: ItemKindId) -> bool {
+        let Some(step) = self.hazard(item).and_then(|hazard| hazard.prepare) else { return true };
+        !self.made_to_swallow(recipe) || self.performs(recipe, step)
+    }
+    /// Whether a recipe makes something to be eaten or drunk, which is what a hazard in an
+    /// ingredient matters to: a net woven of shoots or a salve is not swallowed.
+    pub fn made_to_swallow(&self, recipe: RecipeId) -> bool {
+        self.recipes.get(recipe.index()).is_some_and(|def| matches!(def.makes, Made::Item(kind) if self.items.get(kind.index()).is_some_and(|item| matches!(item.kind, ItemKind::Food | ItemKind::Drink))))
     }
     /// What an hour at a station nobody owns costs at a place, if the place has one.
     /// A kitchen serves for a campfire wherever there is a kitchen.

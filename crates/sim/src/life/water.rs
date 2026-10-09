@@ -314,7 +314,7 @@ mod tests {
         let (minnow,trout,char,koi,king)=(item("minnow",ItemKind::Ingredient,ItemRarity::Poor,2),item("trout",ItemKind::Ingredient,ItemRarity::Uncommon,20),item("char",ItemKind::Ingredient,ItemRarity::Uncommon,30),item("koi",ItemKind::Ingredient,ItemRarity::Rare,100),item("king",ItemKind::Ingredient,ItemRarity::Epic,2000));
         let (worm,rod,scale)=(item("worm",ItemKind::Ingredient,ItemRarity::Common,1),item("rod",ItemKind::Tool,ItemRarity::Uncommon,40),item("scale",ItemKind::Key,ItemRarity::Epic,0));
         for (fish,named) in [(minnow,false),(trout,false),(char,false),(koi,false),(king,true)] {content.fish.push(FishDef {item:fish,named,strength:named.then_some(600),lore:None});}
-        content.ingredients.push(IngredientDef {item:worm,group:FoodGroup::Bait,from:Origin::Shop(None),raw_risk:None});
+        content.ingredients.push(IngredientDef {item:worm,group:FoodGroup::Bait,from:Origin::Shop(None)});
         content.tools.push(ToolDef {fuel:None,burn_minutes:0,item:rod,kind:ToolKind::Rod,grade_shift:1,opens:vec![char]});
         content.keys.push(KeyDef {item:scale,from:Origin::Fish(BANK),harvest:None,chance:Permille::ONE});
         let line=|fish,weight,min_proficiency|CatchDef {fish,weight,min_proficiency,hours:None,weather:None,bait:None};

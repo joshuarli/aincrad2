@@ -42,9 +42,11 @@ impl World {
     pub(crate) fn leaves_the_table(action: &Action) -> bool {
         matches!(action, Action::Travel { .. } | Action::Rest { .. } | Action::RestToHeal { .. } | Action::Hunt { .. } | Action::Explore | Action::FightBoss | Action::Forage { .. } | Action::Fish { .. })
     }
-    /// Whether the goods in a bundle may pass from one person to another: a cooked serving
-    /// only at the table, so both must be alive and at the same place, which has a seat.
+    /// Whether the goods in a bundle may pass from one person to another: nothing the giver knows
+    /// to harm, and a cooked serving only at the table, so both must be alive and at the same
+    /// place, which has a seat.
     pub(crate) fn cooked_hand_over_ok(&self, from: PlayerId, to: PlayerId, bundle: &Bundle) -> bool {
+        if self.bundle_known_harmful(from, bundle) { return false; }
         let cooked = |kind: &ItemKindId| self.content.cooked_dish(*kind);
         if !bundle.goods.iter().any(|good| matches!(good, Good::Graded { kind, .. } | Good::Items { kind, .. } if cooked(kind))) { return true; }
         let (giver, taker) = (&self.players[from.index()], &self.players[to.index()]);

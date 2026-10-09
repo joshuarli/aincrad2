@@ -122,7 +122,7 @@ fn unload_full_pack_sells_unused_ingredients_without_requiring_a_bulk_market() {
     let raw=ItemKindId(u16::try_from(scene.content.items.len()).unwrap());
     let mut item=scene.content.items[1].clone();item.id=raw;item.name="Unneeded greens".into();item.kind=ItemKind::Ingredient;
     scene.content.items.push(item);
-    scene.content.ingredients.push(IngredientDef {item:raw,group:FoodGroup::Greens,from:Origin::Shop(None),raw_risk:None});
+    scene.content.ingredients.push(IngredientDef {item:raw,group:FoodGroup::Greens,from:Origin::Shop(None)});
     scene.content.resolve_runtime().unwrap();
     scene.observers[0].me.making.stocks[Stock::Metal.index()]=0;
     scene.observers[0].me.larder.pantry.push(Graded {kind:raw,grade:PLAIN,qty:1});
@@ -346,7 +346,7 @@ fn shelf_index_brew_candidates_and_diagnostic_counts_equal_the_full_recipe_scan(
     content.books.push(BookDef {item:book,craft:Some(SkillId(1)),teaches:vec![RecipeId(4)],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(None),copies:None,price:Some(10)});
     content.retired.push(RetiredId::Item(ItemKindId(3)));
     let herb=ItemKindId(u16::try_from(content.items.len()).unwrap());let mut def=content.items[0].clone();def.id=herb;def.name="shelf herb".into();def.kind=ItemKind::Ingredient;def.attack=0;def.per_plus=0;def.max_plus=0;def.durability=0;content.items.push(def);
-    content.ingredients.push(a2_content::IngredientDef {item:herb,group:a2_content::FoodGroup::Greens,from:Origin::Forage(LocationId(1)),raw_risk:None});
+    content.ingredients.push(a2_content::IngredientDef {item:herb,group:a2_content::FoodGroup::Greens,from:Origin::Forage(LocationId(1))});
     let scene=Scene::new(content);let mut initial=scene.observation(PlayerId(0));
     initial.me.skills.push(SkillStatus {slot:1,skill:SkillId(1),proficiency:Permille::new(400)});
     initial.me.making.recipes=vec![RecipeId(0),RecipeId(4),RecipeId(5)];initial.me.making.stocks[Stock::Hide.index()]=2;

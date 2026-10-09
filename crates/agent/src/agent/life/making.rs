@@ -52,7 +52,7 @@ pub(in crate::agent) fn cookings(view: &AgentView<'_>, content: &Content, within
                     let free = view.me.larder.pantry.iter().filter(|stack| stack.kind == kind).map(|stack| u32::from(stack.qty)).sum::<u32>() + a2_model::craft::carried(view, kind);
                     free.saturating_sub(spoken_for.iter().filter(|(spoken, _)| *spoken == kind).map(|(_, count)| *count).sum::<u32>())
                 };
-                let fits = |kind: ItemKindId| match need { IngredientNeed::Item(asked) => kind == asked, IngredientNeed::AnyOf(group) => content.food_group(kind) == Some(group) };
+                let fits = |kind: ItemKindId| match need { IngredientNeed::Item(asked) => kind == asked, IngredientNeed::AnyOf(group) => content.food_group(kind) == Some(group) && content.sound_in(recipe.id, kind) } && !super::larder::knows_harm(view, content, kind);
                 // The kind taken for the line: the one held most of, or failing that the cheapest on a shelf here.
                 let in_hand = view.me.larder.pantry.iter().map(|stack| stack.kind).filter(|kind| fits(*kind)).max_by_key(|kind| (held(*kind), std::cmp::Reverse(*kind)));
                 let mut missing = u32::from(qty);

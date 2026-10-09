@@ -12,7 +12,7 @@ world {
     ingredient "Branch Ape Shoulder" {
         group "red-meat"
         from how="drop" id="Branch Ape"
-        raw-risk "food-poisoned"
+        raw-risk "violent-sickness" chance=400
     }
 
     item "Hornbill Breast" {
@@ -63,6 +63,7 @@ world {
     ingredient "Green Breadfruit" {
         group "grain"
         from how="forage" id="Bridge Grove"
+        raw-risk "food-poisoned"
     }
 
     item "Rose Apple" {
@@ -100,6 +101,8 @@ world {
     ingredient "Flood Fern Tips" {
         group "greens"
         from how="forage" id="Flooded Roots"
+        raw-risk "food-poisoned"
+        prepare "boil"
     }
 
     item "Tree Lemongrass" {
@@ -225,6 +228,7 @@ world {
         ingredient "Root Turtle Cut" 2
         ingredient "Flood Fern Tips" 2
         ingredient "Tree Lemongrass" 1
+        step "boil"
         servings 4
         in-book "Nuts over Water"
     }
@@ -307,6 +311,7 @@ world {
         ingredient "Trunk Catfish" 1
         ingredient "Green Breadfruit" 2
         ingredient "Flood Fern Tips" 1
+        step "boil"
         servings 6
         in-book "Nuts over Water"
     }
@@ -389,6 +394,7 @@ world {
         ingredient "Trunk Oyster Mushroom" 2
         ingredient "Root Glassfish" 2
         ingredient "Log Pool Rasbora" 2
+        step "boil"
         servings 4
         in-book "Nuts over Water"
     }

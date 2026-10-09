@@ -26,6 +26,7 @@ mod bands;
 mod guilds;
 mod expeditions;
 mod life;
+mod origins;
 mod source;
 mod tables;
 
@@ -359,7 +360,7 @@ mod tests {
             assert_eq!(found.len(),1,"one file named {name}");
             found.into_iter().next().unwrap()
         }
-        fn replace(&self,file:&str,from:&str,to:&str) {let path=self.file(file);let text=std::fs::read_to_string(&path).unwrap();assert!(text.contains(from));std::fs::write(path,text.replace(from,to)).unwrap();}
+        pub(crate) fn replace(&self,file:&str,from:&str,to:&str) {let path=self.file(file);let text=std::fs::read_to_string(&path).unwrap();assert!(text.contains(from));std::fs::write(path,text.replace(from,to)).unwrap();}
     }
     impl Drop for Fixture {fn drop(&mut self){std::fs::remove_dir_all(&self.root).unwrap();}}
 

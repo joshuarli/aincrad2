@@ -6,13 +6,14 @@
 use crate::tuning_trace::SkillLearningSource;
 
 use crate::receipt::Receipt;
+use crate::rng::RngTag;
 use a2_base::ids::*;
 use a2_base::fixed::{ceil_div, mul_div};
 use a2_base::{Part, Permille, SimTime, Station, Stock};
 use a2_content::making::{Output, PLAIN};
 use a2_content::runtime::{CurveName, RelRuleName, SkillName};
 use a2_content::stats::Stat;
-use a2_content::{ItemKind, ItemRarity, Made, RecipeDef};
+use a2_content::{IngredientNeed, ItemKind, ItemRarity, Made, RecipeDef};
 use a2_protocol::{BatchStatus, Bundle, Failure, Good, Graded, StationQuote};
 use serde::{Deserialize, Serialize};
 use crate::life::lots::Figures;
@@ -166,7 +167,11 @@ impl World {
             let asked:u16=def.parts.iter().filter(|(needed,_)|needed==part).map(|(_,qty)|*qty).sum::<u16>()+if *part==Part::Cask {cask}else{0};
             if u16::from(player.making.parts[part.index()])<asked {return Err(Failure::MissingItems);}
         }
-        let (taken,mut stacks,main)=ingredients_from(content,&player.larder.pantry,&|kind|player.inventory.get(&kind).copied().unwrap_or(0),def)?;
+        // What the maker knows to harm is not cooked with, and a dish that asks for it by name is not made.
+        let avoided=self.avoided_kinds(id);
+        if def.ingredients.iter().any(|(need,_)|matches!(need,IngredientNeed::Item(asked) if avoided.contains(asked))) {return Err(Failure::NotAllowedHere);}
+        let pantry=if avoided.is_empty() {std::borrow::Cow::Borrowed(&player.larder.pantry[..])} else {std::borrow::Cow::Owned(player.larder.pantry.iter().filter(|held|!avoided.contains(&held.kind)).cloned().collect::<Vec<_>>())};
+        let (taken,mut stacks,main)=ingredients_from(content,&pantry,&|kind|player.inventory.get(&kind).copied().unwrap_or(0),def)?;
         stacks.extend(def.keys.iter().copied());
         if content.asks_tempering_key(def) {stacks.push((self.tempering_key_held(id).ok_or(Failure::MissingItems)?,1));}
         let mut asked=std::collections::BTreeMap::<ItemKindId,u32>::new();
@@ -261,6 +266,13 @@ impl World {
         let figures=Figures {reach:Some(plan.reach),main:plan.main,of:self.main_lot(id,&def,&plan.taken)};
         for held in &plan.taken {self.take_graded(id,held.kind,held.grade,held.qty, Some(crate::ledger::Loss::Recipe))?;}
         for &(kind,qty) in &plan.stacks {self.consume(id,kind,qty, Some(crate::ledger::Loss::Recipe))?;}
+        // A step of preparation gone wrong spoils the batch and sickens the cook: the work was done and spent.
+        if matches!(plan.work,Work::Make {..})&&let Some((kind,condition))=self.preparation_slips(id,&def,&plan) {
+            self.apply_condition(id,condition,1);
+            self.players[id.index()].larder.countryside.tally.slipped+=1;
+            self.tuning_harmed(id,kind,crate::tuning_trace::HarmCause::Slip,false);
+            return Ok(());
+        }
         let produced_grade=if self.players[id.index()].nerve.course.next_grade_loss {grade.saturating_sub(1).max(1)}else{grade};
         match plan.work {
             Work::Temper {item,plus,success}=>return self.temper(id,item,plus,success,commission,Some(id)),
@@ -273,6 +285,24 @@ impl World {
         Ok(())
     }
 
+    /// Whether a step that something being cooked has to be put through goes wrong: for each such
+    /// ingredient in what a making took, the chance is the hazard's own, less as far as the maker's craft
+    /// reaches, so a master never fails and a beginner fails as often as the thing itself would harm.
+    /// Returns the ingredient and the condition it brings on. Nothing is asked of a recipe that is not
+    /// for something eaten or drunk.
+    fn preparation_slips(&mut self,id:PlayerId,def:&RecipeDef,plan:&Plan)->Option<(ItemKindId,ConditionId)> {
+        if !self.content.made_to_swallow(def.id) {return None;}
+        let content=std::sync::Arc::clone(&self.content);
+        let mut needing:Vec<ItemKindId>=plan.taken.iter().map(|held|held.kind).chain(plan.stacks.iter().map(|(kind,_)|*kind)).filter(|kind|content.hazard(*kind).is_some_and(|hazard|hazard.prepare.is_some())).collect();
+        needing.sort_unstable();needing.dedup();
+        for kind in needing {
+            let hazard=content.hazard(kind).expect("filtered to what has a hazard");
+            let chance=mul_div(i64::from(content.hazard_chance(hazard)),i64::from(1000-plan.reach.min(1000)),1000);
+            let mut rng=self.chance_stream(RngTag::Fare,u64::from(id.0)<<32|u64::from(kind.0)<<16|0xFFFF,u64::from(self.time.0)<<8|0xFF);
+            if i64::from(rng.range(self,DrawKind::RawRisk,id,0,1000))<chance {return Some((kind,hazard.condition));}
+        }
+        None
+    }
     /// The item's rarity bounds its recipe's training tier. Parts use the authored
     /// work tier; tempering also checks the existing piece before learning.
     fn training_tier(&self,def:&RecipeDef)->ItemRarity {match self.content.output(def).expect("a making has a validated output") {Output::Unique(kind)|Output::Graded(kind)=>def.tier.min(self.content.items[kind.index()].rarity),Output::Part(_)|Output::Tempering {..}=>def.tier}}
@@ -537,7 +567,7 @@ mod tests {
             c.items.push(ItemKindDef {id,name:name.into(),kind,rarity,attack:if kind==ItemKind::Weapon {24}else{0},defense:0,per_plus:4,max_plus,durability:if kind==ItemKind::Weapon {100}else{0},heal:0,buy_price,sell_price:buy_price/4,weapon_type:None, armor_slot:if kind==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}});
         }
         c.materials.push(MaterialDef {item:ORE,stock:Stock::Metal,worth:4});
-        for (item,group) in [(TROUT,FoodGroup::Fish),(GREENS,FoodGroup::Greens)] {c.ingredients.push(IngredientDef {item,group,from:Origin::Shop(None),raw_risk:None});}
+        for (item,group) in [(TROUT,FoodGroup::Fish),(GREENS,FoodGroup::Greens)] {c.ingredients.push(IngredientDef {item,group,from:Origin::Shop(None)});}
         c.drinks.push(DrinkDef {item:ALE,kind:DrinkKind::Ale,strength:200,heals:None});
         c.drinks.push(DrinkDef {item:POTION,kind:DrinkKind::Draught,strength:0,heals:Some(150)});
         c.floor_lives.push(FloorLifeDef {floor:1,weather:Vec::new(),weather_note:String::new(),scarce:None,tempering_keys:vec![AMBER]});

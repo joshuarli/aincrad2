@@ -101,6 +101,7 @@ item "Long River Eel" {
 }
 
 fish "Long River Eel" {
+    raw-risk "violent-sickness" chance=400
 }
 
 item "Red Gate Salmon" {

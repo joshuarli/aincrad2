@@ -70,6 +70,7 @@ pub(super) const SPECS:&[Spec]=&[
     Spec {section:"What it costs",marker:"Deaths in the last seven days against the first seven",gate:false,kind:CheckpointKind::Day,bands:["n/a","at most 80%","at most 50%"]},
     Spec {section:"What it costs",marker:"Deaths in a place two or more levels above the one who died",gate:false,kind:CheckpointKind::Day,bands:["at most 30% of deaths","at most 25%","at most 20%"]},
     Spec {section:"What it costs",marker:"Living with a permanent injury",gate:false,kind:CheckpointKind::Day,bands:["at most 2%","at most 3%","at most 5%"]},
+    Spec {section:"What it costs",marker:"Poisonous raw ingredients eaten by mistake, and who",gate:false,kind:CheckpointKind::Day,bands:["at most 3% of people","at most 2%","at most 1%"]},
     Spec {section:"Nerve",marker:"Calm or uneasy",gate:false,kind:CheckpointKind::Day,bands:["at least 60%","at least 60%","at least 60%"]},
     Spec {section:"Nerve",marker:"Shaken or worse",gate:false,kind:CheckpointKind::Day,bands:["5–15%","5–15%","5–15%"]},
     Spec {section:"Nerve",marker:"Worn down or broken",gate:true,kind:CheckpointKind::Day,bands:["at most 5%","at most 5%","at most 5%"]},

@@ -83,13 +83,6 @@ errand "the-second-grinding" {
 vendor "karn-tavern" {
     location "Karn"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -100,7 +93,6 @@ vendor "karn-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Karn Hearth Oat Supper" price=1761
     stock "Karn Dark Oat Ale" price=730
 }
 
@@ -135,13 +127,6 @@ vendor "karn-grocer" {
 vendor "veld-tavern" {
     location "Veld"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -152,7 +137,6 @@ vendor "veld-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Veld Bilberry Milk Pudding" price=1589
     stock "Veld Bilberry Milk" price=344
 }
 

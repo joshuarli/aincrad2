@@ -81,13 +81,6 @@ errand "fruit-above-the-road" {
 vendor "stachion-tavern" {
     location "Stachion"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -98,7 +91,6 @@ vendor "stachion-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Stachion Split Pea Supper" price=398
     stock "Stachion Cumin Ale" price=157
 }
 
@@ -133,13 +125,6 @@ vendor "stachion-grocer" {
 vendor "gosukai-tavern" {
     location "Gosukai"
     smith #false
-    stock "Black Bread" price=4
-    stock "Barley Porridge" price=3
-    stock "Boiled Eggs" price=5
-    stock "Plain Stew" price=8
-    stock "Fish on a Stick" price=6
-    stock "Butter and Sugar Toast" price=7
-    stock "Rice Balls" price=6
     stock "Warm Milk" price=5
     stock "Pressed Fruit Juice" price=8
     stock "Green Tea" price=8
@@ -150,7 +135,6 @@ vendor "gosukai-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Gosukai Melon Curd" price=357
     stock "Gosukai Melon Cup" price=73
 }
 

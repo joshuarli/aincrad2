@@ -95,7 +95,7 @@ find "Sweet Gale Catkin" {
     location "Black Moor"
     hours 0 23
     rule "sharpens-notice" amount=240 condition="keen-notice"
-    look-alike "Marsh Rosemary" cooked-as="Marsh Rosemary Fritters" difficulty=600 chance=350 harm="dulled-notice" trained="Sweet Gale has a resin smell and gold dots on the underside of the leaf; Marsh Rosemary smells of camphor and is rusty-hairy beneath."
+    look-alike "Marsh Rosemary" cooked-as="Marsh Rosemary Fritters" difficulty=600 chance=350 harm="food-poisoned" trained="Sweet Gale has a resin smell and gold dots on the underside of the leaf; Marsh Rosemary smells of camphor and is rusty-hairy beneath."
 }
 
 item "Heath Thyme" {
@@ -211,7 +211,7 @@ find "Meadowsweet" {
     location "Queen's Way"
     hours 0 23
     rule "lifts-table" condition="in-good-spirits"
-    look-alike "Bitter Meadow" cooked-as="Bitter Meadow Fritters" difficulty=590 chance=350 harm="worn-down" trained="Meadowsweet smells sweet and has toothed, white-felted leaves beneath; Bitter Meadow smells of dust and is smooth beneath."
+    look-alike "Bitter Meadow" cooked-as="Bitter Meadow Fritters" difficulty=590 chance=350 harm="violent-sickness" trained="Meadowsweet smells sweet and has toothed, white-felted leaves beneath; Bitter Meadow smells of dust and is smooth beneath."
 }
 
 item "Mountain Sorrel" {

@@ -496,8 +496,21 @@ definition!(
     /// harvest condition is met.
     KeyDef { item:ItemKindId, from:Origin, harvest:Option<HarvestDef>, chance:Permille });
 definition!(
-    /// `raw_risk` is the condition eating it uncooked may bring on.
-    IngredientDef { item:ItemKindId, group:FoodGroup, from:Origin, raw_risk:Option<ConditionId> });
+    /// Whether something is food that is gathered, caught or bought raw, and what it is a food of.
+    IngredientDef { item:ItemKindId, group:FoodGroup, from:Origin });
+spelled!(
+    /// A step of preparing food that takes a hazard out of it which plain cooking does not:
+    /// left in water, boiled in changes of it, or gutted and dressed.
+    Preparation { Soak => "soak", Boil => "boil", Dress => "dress" });
+definition!(
+    /// What eating an ingredient or a fish raw may bring on: the `condition`, with the chance
+    /// of it for each serving in permille (the pack's shared raw-risk chance where absent).
+    /// A thing that is `prepare`d stays dangerous even cooked, unless a recipe performs that
+    /// step on it; a thing with no step is made safe by cooking alone.
+    HazardDef { item:ItemKindId, condition:ConditionId, chance:Option<u16>, prepare:Option<Preparation> });
+definition!(
+    /// A recipe performs this step on the ingredients that need it.
+    RecipeStepDef { recipe:RecipeId, step:Preparation });
 definition!(
     /// A fish is an ingredient of the fish group that comes from the waters whose catch
     /// tables list it. A named one is the single legend of its water.

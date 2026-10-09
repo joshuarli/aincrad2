@@ -79,7 +79,7 @@ item "Cooking Oil" "Yellow seed oil in a stone bottle, good for a pan and for li
 icon "Cooking Oil" shape="flask" a="amber" b="oak" c="glass"
 item "Vinegar" "Sharp brown vinegar drawn from the grocer's cask into whatever bottle the customer has brought along."
 icon "Vinegar" shape="bottle" a="amber" b="cowhide" c="glass"
-item "Dried Red Beans" "Small red beans, dried hard. They want a night's soaking, and boiled long with sugar they turn into the sweet paste people remember from home."
+item "Dried Red Beans" "Small red beans, dried hard. They want a night's soaking, and boiled long with sugar they turn into the sweet paste people remember from home. Dried red beans hold a lectin that upsets the gut raw, and they are soaked and boiled hard before they are eaten."
 icon "Dried Red Beans" shape="pouch" a="cowhide" b="oak"
 item "Coffee Beans" "Dark roasted beans by the scoop, never cheap and never explained. Where there is no mill they are crushed between two stones."
 icon "Coffee Beans" shape="pouch" a="boar-brown" b="oak"

@@ -13,7 +13,7 @@ item "Boar Loin" {
 ingredient "Boar Loin" {
     group "red-meat"
     from how="drop" id="Frenzy Boar"
-    raw-risk "food-poisoned"
+    raw-risk "violent-sickness" chance=400
 }
 
 item "Wolf Haunch" {
@@ -26,7 +26,7 @@ item "Wolf Haunch" {
 ingredient "Wolf Haunch" {
     group "red-meat"
     from how="drop" id="Dire Wolf"
-    raw-risk "food-poisoned"
+    raw-risk "violent-sickness" chance=400
 }
 
 item "Nepent Shoots" {
@@ -52,7 +52,7 @@ item "Field Hare" {
 ingredient "Field Hare" {
     group "red-meat"
     from how="forage" id="West Field"
-    raw-risk "food-poisoned"
+    raw-risk "violent-sickness" chance=400
 }
 
 item "Mutton" {
@@ -151,6 +151,7 @@ item "Red Worms" {
 ingredient "Red Worms" {
     group "bait"
     from how="shop" id="tob-general"
+    raw-risk "food-poisoned"
 }
 
 item "Hunter's Stew" {

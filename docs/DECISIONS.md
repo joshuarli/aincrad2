@@ -1568,3 +1568,13 @@ not a habit.
 
 **Constraints.** The carry invariant is validated in every world and property-tested.
 `PACK_FORMAT` 52; content fingerprints changed.
+
+**Closing the sources (C1b).** No shop stocks a dish and Cardinal refuses a table in which anything but a
+cook's making hands one out (a `genuine` favourite in a chest is the one exception). Raw hazards moved
+into a table keyed by item (`Content.hazards`, so a fish carries one like an ingredient) with a chance
+of its own, and a dish or drink that needs a step of preparation (soak, boil, dress) names it; the
+judgement of every ingredient is `docs/ingredient-judgement.tsv`. What a person knows of a look-alike
+double is a belief (`ingredient-harm`), learned by being made ill and carried in talk, and one rule
+(`World::refuse_harmful_food`) says no ordinary act delivers food the actor knows harms. `PACK_FORMAT` 53.
+Rejected: masking the double as its twin in the pantry observation and translating every act back;
+a per-person list of known doubles beside the beliefs.

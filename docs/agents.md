@@ -256,6 +256,10 @@ and, for a follower, by leaving the company; they do not rest or wait hungry. Se
 plan step leaves it), a person eats a meal cooked there if less than `departure-margin` of the last remains, and, short
 of `reserve-meals` servings of food that keeps or ingredients safe raw, cooks food that keeps to pack. Raw food is for
 the hungry with nothing else, and never what might turn on them.
+What might turn on them includes what they have been made ill by or told harms: a person who holds the
+`ingredient-harm` belief for a look-alike double (by eating it, or by being told) does not eat it as a safe supper,
+cooks nothing with it, is not fooled by it again in the field, and does not hand it on; a person who took it for its
+harmless twin and has learned nothing yet does the opposite of each, and is the one it harms.
 
 Hunt preparation budgets fatigue only to the earlier of the emergency threshold and attack-penalty onset
 (`fatigue-penalty-at`, 700); hunt hours use that remaining budget, the hourly cost (`hunt-fatigue`, 200) and

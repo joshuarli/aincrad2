@@ -37,6 +37,12 @@ pub enum SupportKind { Made, Sold, Mended, Cooked, Healed, Told }
 #[serde(rename_all="kebab-case")]
 pub enum EatenFrom { Bought, Cooked { by:PlayerId, traded:bool }, Birth, Dropped, Found, Quest, Unknown }
 
+/// What made someone ill: a double taken for its harmless twin, a raw thing that carries a hazard,
+/// or a step of preparation that went wrong in a cook's hands.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(rename_all="kebab-case")]
+pub enum HarmCause { Double, Raw, Slip }
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct WoundTrace { pub part:u8, pub wound:Option<u8>, pub severity:u8, pub permanent:bool }
 
@@ -62,6 +68,10 @@ pub enum TuningEvent {
     /// A serving of food, an ingredient or a drink eaten or drunk, with where it came from. Measurement
     /// only: it records the source at the moment of eating and keeps nothing on the lots.
     Eaten { time:SimTime, player:PlayerId, location:LocationId, item:ItemKindId, grade:u8, qty:u16, from:EatenFrom },
+    /// Someone made ill by what they ate or cooked: a double taken for its harmless twin, a raw thing that
+    /// carries a hazard, or a step of preparation gone wrong. `knew` is whether they held the harm as
+    /// knowledge when it came. Measurement only.
+    Harmed { time:SimTime, player:PlayerId, item:ItemKindId, cause:HarmCause, knew:bool },
     SkillLost { time:SimTime, player:PlayerId, skill:SkillId, before:u16, cause:EventId },
     NerveState { time:SimTime, player:PlayerId, stress:u16, band:u8, actor_level:u8, alive:bool },
     DecisionMade { time:SimTime, player:PlayerId, any_bindable_step:bool },
@@ -74,7 +84,7 @@ pub enum TuningEvent {
 impl TuningEvent {
     pub fn time(&self)->SimTime {match self {
         Self::Episode {end,..}=>*end,Self::EpisodeStarted {observed_from,..}=>*observed_from,
-        Self::SkillGain {time,..}|Self::SkillSlotChanged {time,..}|Self::XpGain {time,..}|Self::Encounter {time,..}|Self::Consumed {time,..}|Self::Eaten {time,..}|Self::SkillLost {time,..}|Self::NerveState {time,..}|Self::DecisionMade {time,..}|Self::WaitingState {time,..}|Self::SleepingState {time,..}|Self::Slept {time,..}|Self::SupportUsed {time,..}=>*time,
+        Self::SkillGain {time,..}|Self::SkillSlotChanged {time,..}|Self::XpGain {time,..}|Self::Encounter {time,..}|Self::Consumed {time,..}|Self::Eaten {time,..}|Self::Harmed {time,..}|Self::SkillLost {time,..}|Self::NerveState {time,..}|Self::DecisionMade {time,..}|Self::WaitingState {time,..}|Self::SleepingState {time,..}|Self::Slept {time,..}|Self::SupportUsed {time,..}=>*time,
     }}
 }
 
@@ -164,6 +174,7 @@ impl World {
         assert!(self.tuning_trace.as_ref().expect("trace enabled").open.is_empty(),"every observed activity must close or remain active at capture end");
         let events=self.take_tuning_trace();self.tuning_trace=Default::default();events
     })}
+    pub(crate) fn tuning_harmed(&mut self,player:PlayerId,item:ItemKindId,cause:HarmCause,knew:bool) {observer(|| {if self.tuning_trace.is_some() {let time=self.time;self.tuning_event(TuningEvent::Harmed {time,player,item,cause,knew});}})}
     pub(crate) fn tuning_event(&mut self,event:TuningEvent) {observer(|| {if let Some(trace)=self.tuning_trace.as_mut() {trace.events.push(event);}})}
     pub(crate) fn tuning_nerve_state(&mut self,player:PlayerId) {observer(|| {
         if self.tuning_trace.is_none() {return;}

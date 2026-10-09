@@ -57,6 +57,8 @@ names!(FactName {
     ZoneMaterial => "zone-material",
     // Whether what lives in a place poisons.
     ZoneVenom => "zone-venom",
+    // Whether eating a thing, as it is, harms: learned by being harmed, or by being told.
+    IngredientHarm => "ingredient-harm",
     // Who lives in a named place.
     DwellingHolder => "dwelling-holder",
     Vista => "vista",
@@ -478,6 +480,7 @@ names!(Truth {
     ChestUnopened => "chest-unopened",
     DwellingHolder => "dwelling-holder",
     HiddenRoom => "hidden-room",
+    IngredientHarm => "ingredient-harm",
     KeySource => "key-source",
     LocationExists => "location-exists",
     MarketPrice => "market-price",
@@ -1080,6 +1083,8 @@ impl Content {
         for name in &[ChronicleName::BookBought, ChronicleName::BookCopied, ChronicleName::BookFound, ChronicleName::BookLent, ChronicleName::BookLost, ChronicleName::BookRead, ChronicleName::BookReturned, ChronicleName::BookSold, ChronicleName::ChestEmpty, ChronicleName::ChestOpened, ChronicleName::HarvestSpoiled, ChronicleName::KeyTaken, ChronicleName::LastReaderDied, ChronicleName::LessonGiven] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
         if self.runtime.rel_rule(RelRuleName::TaughtMe).is_none() { return Err("missing runtime relationship rule taught-me".into()); }
         for name in &[VerbName::BuyStock, VerbName::SellStock] { if self.runtime.verb(*name).is_none() { return Err(format!("missing runtime verb {}", name.name())); } }
+        // A pack in which a plant can be taken for its harmless twin knows which things harm.
+        if self.countryside.finds.iter().any(|find| find.lookalike.is_some()) && self.runtime.fact(FactName::IngredientHarm).is_none() { return Err(format!("missing runtime fact {}", FactName::IngredientHarm.name())); }
         // A pack with a shelf tells of what its remedies did, knows which places poison, and has the belt's verb.
         if !self.remedies.is_empty() {
             for name in &[ChronicleName::MedicSaved, ChronicleName::RemedySaved, ChronicleName::RemedyRanOut, ChronicleName::ToolTurnedFight, ChronicleName::LeftBehind, ChronicleName::PackFull] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }

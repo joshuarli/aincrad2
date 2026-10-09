@@ -12,7 +12,7 @@ world {
     ingredient "Hill Boar Loin" {
         group "red-meat"
         from how="drop" id="Hill Boar"
-        raw-risk "food-poisoned"
+        raw-risk "violent-sickness" chance=400
     }
 
     item "Bamboo Serpent Cut" {
@@ -38,7 +38,6 @@ world {
     ingredient "Castle Salted Fowl" {
         group "fowl"
         from how="drop" id="Castle Ashigaru"
-        raw-risk "food-poisoned"
     }
 
     item "Terrace Buckwheat" {
@@ -63,6 +62,8 @@ world {
     ingredient "Young Bamboo Shoots" {
         group "greens"
         from how="forage" id="Bamboo Hills"
+        raw-risk "violent-sickness" chance=400
+        prepare "boil"
     }
 
     item "Hill Maitake" {
@@ -112,6 +113,7 @@ world {
     ingredient "Mountain Adzuki" {
         group "grain"
         from how="forage" id="Stone Terraces"
+        raw-risk "food-poisoned"
     }
 
     item "Millet Rice Bait" {
@@ -173,6 +175,7 @@ world {
         ingredient "Hill Boar Loin" 2
         ingredient "Young Bamboo Shoots" 3
         ingredient-of "greens" 1
+        step "boil"
         servings 4
         in-book "A Table Almost Remembered"
     }
@@ -280,6 +283,7 @@ world {
         ingredient "Redfin Crucian" 1
         ingredient "Young Bamboo Shoots" 2
         ingredient "Sazanka White Miso" 1
+        step "boil"
         servings 4
         in-book "A Table Almost Remembered"
     }
@@ -308,6 +312,7 @@ world {
         ingredient "Sazanka Spring Trout" 1
         ingredient "Hill Maitake" 2
         ingredient "Young Bamboo Shoots" 1
+        step "boil"
         servings 6
         in-book "A Table Almost Remembered"
     }
@@ -363,6 +368,7 @@ world {
         ingredient "Rice" 5
         ingredient "Young Bamboo Shoots" 4
         ingredient "Sazanka White Miso" 2
+        step "boil"
         servings 12
         in-book "A Table Almost Remembered"
     }
@@ -390,6 +396,7 @@ world {
         ingredient "Young Bamboo Shoots" 3
         ingredient "Terrace Minnow" 3
         ingredient "Stone Spined Goby" 2
+        step "boil"
         servings 4
         in-book "A Table Almost Remembered"
     }

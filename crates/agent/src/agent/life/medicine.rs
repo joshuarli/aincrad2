@@ -272,7 +272,7 @@ mod diagnostic_tests {
         for raw in 0..5 {
             let kind=ItemKindId(raw);
             content.items.push(a2_content::ItemKindDef {id:kind,name:format!("herb-{raw}"),kind:a2_content::ItemKind::Ingredient,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:4,sell_price:1,weapon_type:None,armor_slot:None});
-            content.ingredients.push(a2_content::IngredientDef {item:kind,group:a2_content::FoodGroup::Greens,from:Origin::Forage(LocationId(1)),raw_risk:None});
+            content.ingredients.push(a2_content::IngredientDef {item:kind,group:a2_content::FoodGroup::Greens,from:Origin::Forage(LocationId(1))});
             actor.me.larder.pantry.push(a2_protocol::Graded {kind,grade:2,qty:1});
         }
         for (limit, expected) in [(4,4),(1,1),(0,0)] {

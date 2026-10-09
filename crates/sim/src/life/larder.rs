@@ -190,12 +190,13 @@ impl World {
             }
             ItemKind::Ingredient=>{
                 self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Eaten))?;
-                let risk=content.ingredients.iter().find(|ingredient|ingredient.item==kind).and_then(|ingredient|ingredient.raw_risk);
+                let risk=content.hazard(kind);
                 // One draw for each serving: what is left of the kind and grade tells two eaten in a minute apart.
                 let left=self.players[id.index()].larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|held.qty);
                 let mut rng=self.chance_stream(RngTag::Fare,u64::from(id.0)<<32|u64::from(kind.0)<<16|u64::from(left),u64::from(self.time.0)<<8|u64::from(grade));
-                let struck=risk.filter(|_|rng.range(self,DrawKind::RawRisk,id,0,1000)<u32::from(fare.raw_risk));
-                self.apply_condition(id,struck.unwrap_or(fare.raw),1);
+                let struck=risk.filter(|hazard|rng.range(self,DrawKind::RawRisk,id,0,1000)<u32::from(content.hazard_chance(hazard)));
+                self.apply_condition(id,struck.map_or(fare.raw,|hazard|hazard.condition),1);
+                if struck.is_some() {self.tuning_harmed(id,kind,crate::tuning_trace::HarmCause::Raw,true);}
             }
             ItemKind::Drink=>{
                 let drink=content.drinks.iter().find(|drink|drink.item==kind).ok_or(Failure::InvalidParams)?;
@@ -369,6 +370,8 @@ fn hooked<'a>(larder:&'a mut Larder,fare:&FareDef,habit:HabitId)->&'a mut bool {
 
 #[cfg(test)]
 pub(crate) mod provisions;
+#[cfg(test)]
+mod hazards;
 
 /// A table laid on any small pack: a meal chain, the cup's conditions and habits, a few
 /// dishes, drinks and ingredients, and a tavern in the first place that sells them.
@@ -406,7 +409,8 @@ pub(crate) mod fixture {
         if content.comfort_foods.is_empty() {content.comfort_foods.push("rice".into());}
         content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,genuine:false,keeps:false}));
         content.drinks.extend([(coffee,DrinkKind::Stimulant,0),(ale,DrinkKind::Ale,250),(cider,DrinkKind::Cider,300),(beer,DrinkKind::Ale,100)].map(|(item,kind,strength)|DrinkDef {item,kind,strength,heals:None}));
-        content.ingredients.extend([(loin,FoodGroup::RedMeat,risk),(cress,FoodGroup::Greens,None)].map(|(item,group,raw_risk)|IngredientDef {item,group,from:Origin::Shop(None),raw_risk}));
+        content.ingredients.extend([(loin,FoodGroup::RedMeat),(cress,FoodGroup::Greens)].map(|(item,group)|IngredientDef {item,group,from:Origin::Shop(None)}));
+        content.hazards.extend(risk.map(|condition|a2_content::HazardDef {item:loin,condition,chance:None,prepare:None}));
         let tavern=VendorId(u16::try_from(content.vendors.len()).unwrap());
         content.vendors.push(VendorDef {id:tavern,name:"Tavern".into(),location:at,smith:false,stock:PRICES.iter().map(|&(index,price)|VendorStockDef {item:item(index),price}).collect()});
         content.towns.push(TownDef {location:at,tavern:"The Table".into(),describe:String::new(),house_dish:chowder,house_drink:cider,bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
@@ -885,7 +889,7 @@ mod table_tests {
         let content=a2_cardinal::compile(&directory).unwrap();
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let town=content.locations.iter().find(|location|location.name=="Town of Beginnings").unwrap().id;
-        let toast=content.items.iter().find(|item|item.name=="Sardines on Toast").unwrap().id;
+        let pepper=content.items.iter().find(|item|item.name=="Black Pepper").unwrap().id;
         let fish_names=["Mud Minnow","Pond Loach","Silver Sardine","River Dace","Brown Perch","Pond Carp","Crayfish"];
         let ordinary:Vec<_>=content.items.iter().filter(|item|fish_names.contains(&item.name.as_str())).map(|item|item.id).collect();
         assert_eq!(ordinary.len(),fish_names.len());
@@ -893,15 +897,16 @@ mod table_tests {
         let mut world=World::new(&content,&battle,1);
         let neutral=world.players.iter().find(|player|player.body.location==town&&world.stat(player.id,a2_content::stats::Stat::Haggle,0)==0).unwrap().id;
         let observed=world.observe(neutral);
-        let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.items[quote.kind.index()].kind==ItemKind::Food&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
+        // No shop sells a cooked dish: what can be eaten for the least is the plainest thing a grocer sells to be cooked.
+        let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.ingredient(quote.kind).is_some_and(|raw|!matches!(raw.group,a2_content::FoodGroup::Bait|a2_content::FoodGroup::Spice))&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
         assert_eq!(cheapest,3,"basic food remains at its actual public price");
         assert_eq!(cheapest*2+observed.here.inn.as_ref().unwrap().fee,16);
         for place in content.towns.iter().filter(|place|content.runtime.floor_of(place.location)==1) {
             world.players[neutral.index()].body.location=place.location;
             let observed=world.observe(neutral);
             assert!(observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).all(|quote|!ordinary.contains(&quote.kind)),"no local quote manufactures a raw-fish shelf");
-            let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.items[quote.kind.index()].kind==ItemKind::Food&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
-            assert_eq!(cheapest,3,"each first-floor town retains the basic public meal");
+            let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.ingredient(quote.kind).is_some_and(|raw|!matches!(raw.group,a2_content::FoodGroup::Bait|a2_content::FoodGroup::Spice))&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
+            assert_eq!(cheapest,3,"each first-floor town retains the basic public makings of a meal");
         }
         world.players[neutral.index()].body.location=town;
         let sharp=content.traits.iter().find(|trait_|trait_.name=="sharp-dealer").unwrap().id;
@@ -924,17 +929,18 @@ mod table_tests {
         player.nerve.leisure.earning.sort_by_key(|entry|entry.rule);
         assert_eq!(world.stat(trader,a2_content::stats::Stat::Haggle,0),10,"both authored positive modifiers at their legal maximum");
         let observed=world.observe(trader);
-        let (vendor,quote)=observed.here.vendors.iter().find_map(|vendor|vendor.stock.iter().find(|quote|quote.kind==toast).map(|quote|(vendor.vendor,quote))).unwrap();
-        assert_eq!(quote.buy_price,120);
+        let (vendor,quote)=observed.here.vendors.iter().find_map(|vendor|vendor.stock.iter().find(|quote|quote.kind==pepper).map(|quote|(vendor.vendor,quote))).unwrap();
+        let listed=content.vendors[vendor.index()].stock.iter().find(|stock|stock.item==pepper).unwrap().price;
+        assert!(quote.buy_price<u32::from(listed),"a sharp dealer is quoted under the listed price");
         let before=world.players[trader.index()].wallet;
-        act(&mut world,trader,Act::Buy {vendor,item:toast,qty:1}).unwrap();
-        let bought=world.players[trader.index()].larder.pantry.iter().find(|held|held.kind==toast).unwrap();
-        assert_eq!((bought.grade,bought.qty),(3,1),"the actual house purchase is grade III, never a crafted trophy");
+        act(&mut world,trader,Act::Buy {vendor,item:pepper,qty:1}).unwrap();
+        let bought=world.players[trader.index()].larder.pantry.iter().find(|held|held.kind==pepper).unwrap();
+        assert_eq!((bought.grade,bought.qty),(content.fare.as_ref().unwrap().shop_grade,1),"the purchase is at the shop's plain grade, never a crafted trophy");
         let after_buy=world.players[trader.index()].wallet;
         assert_eq!(before-after_buy,quote.buy_price);
-        act(&mut world,trader,Act::Sell {vendor,item:toast,qty:1}).unwrap();
+        act(&mut world,trader,Act::Sell {vendor,item:pepper,qty:1}).unwrap();
         let after_sell=world.players[trader.index()].wallet;
-        assert_eq!(after_sell-after_buy,100);
+        assert!(after_sell-after_buy<quote.buy_price);
         assert!(after_sell<=before,"buying and immediately reselling cannot mint col");
         world.validate_invariants().unwrap();
     }

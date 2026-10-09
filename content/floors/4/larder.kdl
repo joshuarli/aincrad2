@@ -12,7 +12,7 @@ world {
     ingredient "Reed Crab Meat" {
         group "fish"
         from how="drop" id="Reed Crab"
-        raw-risk "food-poisoned"
+        raw-risk "violent-sickness" chance=400
     }
 
     item "Marsh Serpent Cut" {
@@ -111,6 +111,7 @@ world {
     ingredient "Lake Water Chestnut" {
         group "grain"
         from how="forage" id="Caldera Lake"
+        raw-risk "food-poisoned"
     }
 
     item "Rice Paste Bait" {
@@ -306,6 +307,7 @@ world {
         ingredient "Chapel Tench" 1
         ingredient "Reed Hearts" 2
         ingredient "Cream" 1
+        step "dress"
         servings 6
         in-book "Caldera Lake and Pan"
     }

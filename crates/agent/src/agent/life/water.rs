@@ -610,7 +610,7 @@ mod tests {
     #[test]
     fn bait_nobody_sells_is_offered_to_an_angler_by_whoever_carries_it_and_is_worth_more_to_them_than_its_price() {
         let mut content = waters();
-        content.ingredients.push(a2_content::IngredientDef { item: WORM, group: a2_content::FoodGroup::Bait, from: a2_content::Origin::Shop(None), raw_risk: None});
+        content.ingredients.push(a2_content::IngredientDef { item: WORM, group: a2_content::FoodGroup::Bait, from: a2_content::Origin::Shop(None)});
         let offered = |actor: &Observation| asked(actor, &content, candidates);
         // A hunter with worms in their pantry, and someone here they hold to be an angler.
         let mut hunter = view();

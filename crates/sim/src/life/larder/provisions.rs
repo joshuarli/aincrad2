@@ -137,7 +137,7 @@ fn feeding(world: &World, kind: ItemKindId, grade: u8) -> Feeding {
 }
 /// The authored items of each tier: ingredients safe to eat raw, dishes that keep, and dishes cooked to be eaten at once.
 fn tiers(content: &Content) -> [Vec<ItemKindId>; 3] {
-    let raw = content.ingredients.iter().filter(|raw| raw.raw_risk.is_none() && content.items[raw.item.index()].kind == ItemKind::Ingredient && content.small_rule(raw.item).is_none()
+    let raw = content.ingredients.iter().filter(|raw| content.hazard(raw.item).is_none() && content.items[raw.item.index()].kind == ItemKind::Ingredient && content.small_rule(raw.item).is_none()
         && !content.countryside.finds.iter().filter_map(|find| find.lookalike.as_ref()).any(|double| double.item == raw.item)).map(|raw| raw.item).collect();
     let keeps = content.dishes.iter().filter(|dish| dish.keeps && content.small_rule(dish.item).is_none()).map(|dish| dish.item).collect();
     let cooked = content.dishes.iter().filter(|dish| content.cooked_dish(dish.item) && content.small_rule(dish.item).is_none()

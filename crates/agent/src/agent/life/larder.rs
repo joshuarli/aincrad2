@@ -53,14 +53,22 @@ fn habit_level(view: &AgentView<'_>, habit: HabitId) -> u16 { view.me.habits.ite
 fn is_dish(content: &Content, kind: ItemKindId) -> bool { content.items[kind.index()].kind == ItemKind::Food }
 /// An ingredient that is safe to eat as it is: nothing it carries turns on the eater, and it is
 /// no seasoning or bait.
-fn safe_raw(content: &Content, kind: ItemKindId) -> bool {
-    content.items[kind.index()].kind == ItemKind::Ingredient
-        && content.ingredients.iter().any(|raw| raw.item == kind && raw.raw_risk.is_none() && !matches!(raw.group, FoodGroup::Spice | FoodGroup::Bait))
+fn safe_raw(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> bool {
+    content.items[kind.index()].kind == ItemKind::Ingredient && content.hazard(kind).is_none() && !knows_harm(view, content, kind)
+        && content.ingredients.iter().any(|raw| raw.item == kind && !matches!(raw.group, FoodGroup::Spice | FoodGroup::Bait))
+}
+/// Whether the person holds that eating a thing harms: it is a double of something harmless, or a
+/// dish cooked of one, and they have been made ill by it or told so, and are sure enough to act on it.
+/// Having taken it for the harmless thing is not knowing otherwise.
+pub(in crate::agent) fn knows_harm(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> bool {
+    let Some(double) = content.countryside.finds.iter().filter_map(|find| find.lookalike.as_ref()).find(|double| double.item == kind || double.cooked_as == kind) else { return false; };
+    super::super::belief(view, content, a2_content::runtime::FactName::IngredientHarm, u32::from(double.item.0), 0)
+        .is_some_and(|held| held.value == 1 && held.confidence.get() >= content.tuning.assumption_confidence)
 }
 /// How many servings of food that travels a person has by them: dishes that keep, and
 /// ingredients that are safe eaten raw. A meal cooked to be eaten at once is not among them.
 pub(in crate::agent) fn carried_food(view: &AgentView<'_>, content: &Content) -> u32 {
-    view.me.larder.pantry.iter().filter(|held| content.nonperishable(held.kind) || safe_raw(content, held.kind)).map(|held| u32::from(held.qty)).sum()
+    view.me.larder.pantry.iter().filter(|held| content.nonperishable(held.kind) || safe_raw(view, content, held.kind)).map(|held| u32::from(held.qty)).sum()
 }
 /// Whether the person is about to leave a safe place for the wild: the next step of their plan,
 /// or of their company's, goes out of it.
@@ -110,7 +118,7 @@ fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spar
     chosen.or_else(|| {
         if held.map(|held| held.kind) != Some(fare.floor) { return None; }
         // Seasoning and bait are nobody's supper, however hungry.
-        view.me.larder.pantry.iter().find(|held| safe_raw(content, held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, qty: held.qty })
+        view.me.larder.pantry.iter().find(|held| safe_raw(view, content, held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, qty: held.qty })
     })
 }
 
@@ -255,7 +263,7 @@ pub(in crate::agent) fn would_keep(view: &AgentView<'_>, content: &Content, kind
     let kept = |class: ItemKind| view.me.larder.pantry.iter().filter(|held| content.items[held.kind.index()].kind == class).map(|held| u32::from(held.qty)).sum::<u32>();
     match content.items[kind.index()].kind {
         ItemKind::Food if content.nonperishable(kind) => u32::from(fare.reserve_meals).saturating_sub(carried_food(view, content)),
-        ItemKind::Ingredient if safe_raw(content, kind) => u32::from(fare.reserve_meals).saturating_sub(carried_food(view, content)),
+        ItemKind::Ingredient if safe_raw(view, content, kind) => u32::from(fare.reserve_meals).saturating_sub(carried_food(view, content)),
         ItemKind::Drink if content.drinks.iter().any(|drink| drink.item == kind && drink.kind == DrinkKind::Stimulant) => {
             let takes = habit_level(view, fare.caffeine) >= fare.cup_habit || super::super::trait_value(view, content, TraitName::Ambition) >= i32::from(fare.cup_ambition);
             u32::from(takes && kept(ItemKind::Drink) == 0)
@@ -427,7 +435,8 @@ mod tests {
             id
         };
         let flour = add(&mut content, "Flour", ItemKind::Ingredient);
-        content.ingredients.push(IngredientDef { item: flour, group: FoodGroup::Grain, from: Origin::Shop(None), raw_risk: Some(table.hungry) });
+        content.ingredients.push(IngredientDef { item: flour, group: FoodGroup::Grain, from: Origin::Shop(None) });
+        content.hazards.push(a2_content::HazardDef { item: flour, condition: table.hungry, chance: None, prepare: None });
         let rusk = add(&mut content, "Rusk", ItemKind::Food);
         content.dishes.push(DishDef { item: rusk, savour: FoodGroup::Grain, price: None, home_food: None, genuine: false, keeps: true });
         content.skills.push(a2_content::SkillDef { id: SkillId(3), name: "cooking".into() });
