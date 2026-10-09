@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`27`), bumped on any breaking change; every observation
+constant in the crate (`28`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -118,7 +118,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 27,
+  "protocol": 28,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -172,6 +172,11 @@ floor's boss has fallen), `"all-dead"`, `"stalled"`, or `null` while the run con
 A player's death is separately reported by `self.alive = false`; its local perception
 then has no current players, vendors, quests, landmarks or routes. A controller stops
 submitting turns after its death or a terminal notification.
+
+`self.counter` is the counter the person keeps, if any: where it stands, its kind and
+posted menu, the places left in the shift under way (none when they are not keeping it),
+and what it has served and taken since it opened. It is absent from observations that
+predate counters.
 
 Own party and raid rosters list their members by id and include the leader's
 committed `next_action`, when there is one. They never reveal another group's
@@ -252,6 +257,25 @@ stack entries have no unique item id, so their observation `item` is `null`.
 Equipment and guide references use `ItemId`. `equip` puts a piece of armor in its
 authored slot and replaces only that slot.
 
+Counters (a house, a street stall, or a town's bar) are one shared shape for food and drink.
+`open-counter` (`kind`: `house`, `stall` or `bar`; `menu`: lines of an item `kind` and a
+`price`) opens one where the actor stands, in place of any they kept: a house in their own
+home there when it has a kitchen and a shopfront, a stall in a town for the pack's daily
+pitch, a bar in a town for someone with mixing slotted. Lines are cooked dishes (at a house
+or stall; a stall's no dearer than the pack's cap) and drinks (at a bar, or at a house whose
+keeper mixes); the menu is kept ascending by kind, at most the pack's lines, and nothing the
+keeper knows harms may be on it (`harmful-food`). `post-menu` replaces the menu and prices,
+`close-counter` closes it. The action `keep-counter` (`hours`, 1 to 6) is the keeper's shift:
+only while it runs, at the counter's place, does the counter serve, and its places are the
+pack's diners an hour for each hour kept. `order` (`keeper`, `kind`, `grade`) buys one
+serving there and eats or drinks it at once: it is refused whole (`target-unavailable` when
+the counter is not being kept or its shift is full, `missing-items` when the keeper has no
+serving of that kind and grade, `insufficient-col`, `invalid-params` off the menu or above a
+stall's grade, `harmful-food` when the keeper knows it harms, and the refusals of `consume`).
+The price passes from diner to keeper. Two diners for the last serving: whichever's turn is
+applied first has it. A counter closes when its keeper travels from it, dies, loses the home
+a house stands in, or cannot pay a stall's next day.
+
 Private willingness is set by acts and read by nobody else: `set-support-availability`
 says whether the person will be confided in (refusing is no betrayal), and
 `set-romantic-preference` (`any`, `men`, `women`, `none`) whom they would court. A
@@ -330,7 +354,9 @@ quotes for their weapons (upgrade quotes include the recipe and the advertised
 success chance); the routes out of here with their minutes and fees, and the ways
 that can be seen and are barred (with the boss that bars them, if one does); the
 crime board; and daily life here (weather, waters, bulk prices, beds and dwellings,
-stations, pastimes and who tends the hurt). These are absent when no such service is
+stations, pastimes, who tends the hurt, and the counters being kept here, each with its
+keeper, kind, the servings on its menu the keeper has with their grade, count and price, and
+the places left in the shift). These are absent when no such service is
 visible and reveal no distant vendors or inventories. A person with a crime mark sees
 a town's services closed to them. Accepted and completed quests stay in `self.quests`
 away from their giver, with the known location, required material and quantity, and
@@ -437,8 +463,9 @@ Resolvers and `apply` report structured failures (`a2_protocol::Failure`):
 `target-unavailable`, `not-at-location`, `not-allowed-here`, `unknown-route`,
 `route-barred` (the way is there and has not opened), `insufficient-col`,
 `missing-items`, `missing-skill`, `weapon-broken`, `party-full`, `boss-engaged`,
-`boss-fallen`, `no-room` (nowhere left to keep the thing), `lie-not-allowed` and
-`invalid-params`. A `TurnReport` lists each failed act by index and the action's
+`boss-fallen`, `no-room` (nowhere left to keep the thing), `lie-not-allowed`,
+`harmful-food` (the actor knows what they would hand on, serve, sell, store, cook with or
+eat in company harms whoever eats it) and `invalid-params`. A `TurnReport` lists each failed act by index and the action's
 failure; the same failures appear in the next observation's `failures`, where
 heuristic agents read them and replan. Failures are also the most common trigger for
 belief correction: trying to reach a smith who has died teaches you that the smith

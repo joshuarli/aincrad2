@@ -584,6 +584,7 @@ instant (any number per turn; its minutes are normally 0).
 | `picnic` | 1 h | a view at its hour | shared food with a friend |
 | `confide`, `keep-wake` | ≤ 1 h | with the friend | ease another's nerve |
 | `relationship`, `care-for-spouse` | ≤ 6 h | agreed place | an agreed date, wedding or reconciliation; staying with a spouse |
+| `keep-counter(hours)` | 1–6 h | the counter the actor keeps | serves whoever orders, the pack's diners an hour for each hour kept |
 
 ### Acts (instant; any number per turn)
 
@@ -603,11 +604,12 @@ instant (any number per turn; its minutes are normally 0).
 | `leave-party` | |
 | `battle-move(option, aim)` | the choice a fight waiting on a person asks for; stands where the action stands in a turn ([BATTLE.md §9](BATTLE.md#a-fight-played-by-hand)) |
 | home and store | `rent`, `move-out`, `furnish`, `stow`, `take`, `collect`, `name-heir`, `belt`, `light` |
+| counters | `open-counter(kind, menu)`, `post-menu(menu)`, `close-counter`, and `order(keeper, kind, grade)`, which buys a serving at a counter being kept here and eats or drinks it there (`counters.kdl`) |
 | bands and guilds | `found-band`, `leave-group`, `group-policy`, `give-purse`, `pay-from-purse`, `group-stow`, `group-take`, and the guild acts of `guilds.kdl` ([GUILDS.md](GUILDS.md)) |
 | crime, relationships, whimsy | the acts of `crime.kdl`, `violence.kdl`, `verbs-relationships.kdl`, `whimsy.kdl`, `rituals.kdl` and `content/whimsy/` |
 
-There are 21 actions and 80 acts, one resolver each (the registry's `RESOLVERS` lists
-the same 101). `attend` (used in methods) is a step macro over `travel` + `wait`, not
+There are 22 actions and 84 acts, one resolver each (the registry's `RESOLVERS` lists
+the same 106). `attend` (used in methods) is a step macro over `travel` + `wait`, not
 a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
 comes from the verb declarations ([protocol.md](protocol.md)).
 

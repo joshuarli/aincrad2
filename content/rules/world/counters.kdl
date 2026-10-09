@@ -79,6 +79,19 @@ verb "order" {
     chronicle "counter-meal"
 }
 
+// A fine dish served at a counter is remembered, and the one who served it: liked for it,
+// known the better, and a little trusted.
+rel-rule "fed-me" {
+    trust 20
+    affinity 60
+    respect 20
+    familiarity 40
+    memory #true
+}
+
+memory "fed-me" {
+}
+
 // What counters put in the chronicle. A serving is routine and is only counted; a
 // shift is told with how many it served, and a fine dish served is a meal remembered.
 chronicle "counter-opened" {

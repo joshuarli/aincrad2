@@ -20,10 +20,11 @@ const fn craft_of(feature:DwellingFeature)->Option<SkillName> {
         DwellingFeature::Forge=>Some(SkillName::Smithing),
         DwellingFeature::Bench=>Some(SkillName::Carpentry),
         DwellingFeature::Loom|DwellingFeature::CuringRack=>Some(SkillName::Tailoring),
-        DwellingFeature::Kitchen|DwellingFeature::Larder=>Some(SkillName::Cooking),
+        // A shopfront is a cook's dining room: with a kitchen behind it, the home is a house to serve from.
+        DwellingFeature::Kitchen|DwellingFeature::Larder|DwellingFeature::Shopfront=>Some(SkillName::Cooking),
         DwellingFeature::Still|DwellingFeature::Cellar=>Some(SkillName::Mixing),
         DwellingFeature::Dock=>Some(SkillName::Fishing),
-        DwellingFeature::Bath|DwellingFeature::Garden|DwellingFeature::Shopfront|DwellingFeature::View|DwellingFeature::Stable=>None,
+        DwellingFeature::Bath|DwellingFeature::Garden|DwellingFeature::View|DwellingFeature::Stable=>None,
     }
 }
 

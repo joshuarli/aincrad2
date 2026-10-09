@@ -217,7 +217,11 @@ impl World {
         if self.tuning_trace.is_some() { self.tuning_event(crate::tuning_trace::TuningEvent::Served { time: self.time, keeper, diner, location: at, item: kind, grade, price, counter: counter_kind }); }
         self.eat_or_drink(diner, kind, grade).expect("what could be eaten was checked");
         let fine = self.content.fare.as_ref().map_or(u8::MAX, |fare| fare.fine_grade);
-        if !drink && grade >= fine { self.record(Receipt::CounterMeal { keeper, diner, dish_kind: kind }, at); }
+        // A fine dish is a meal remembered, and the one who served it with it.
+        if !drink && grade >= fine {
+            let event = self.record(Receipt::CounterMeal { keeper, diner, dish_kind: kind }, at);
+            if let Some(rule) = self.content.runtime.rel_rule(a2_content::runtime::RelRuleName::FedMe) { self.relation_effect_id(diner, keeper, rule, event, None); }
+        }
         Ok(())
     }
 

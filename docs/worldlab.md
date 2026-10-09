@@ -70,6 +70,17 @@ safe place with the shares that went fed and that carried food that keeps. `meal
 says who is hungry at each weekly checkpoint (where they stand, what they hold, what they have):
 a reading for working out why, not a marker. No shop sells a cooked dish in the shipped content (the compiler refuses one), so the
 reading is of a world that feeds itself by cooking.
+The capture also records a `served` event for each serving sold at a counter (keeper, diner,
+place, dish or drink, grade, price and the kind of counter). Every window of `meals` carries
+`other_fed_share` (fresh meals cooked by someone other than the eater, of every fresh meal),
+`people_fed_by_others`, `served_at_counters` by kind (house, stall, bar) and
+`drinks_over_a_counter` (drinks poured at a counter, of every drink drunk); `meals.counters`
+counts the counters standing at the horizon by kind and place, with what they have served
+and taken. The economy markers "Fresh meals cooked by someone other than the eater", "Meals
+served at counters (houses, stalls and bars), per living person per week", "Counters
+standing: houses, stalls and bars" and "Drinks poured over a counter, of drinks drunk" read
+the same records over the trailing seven days. Labour counts a counter shift as
+`keeping-a-counter`.
 The tuning trace records a `harmed` event whenever someone is made ill by a double, a raw thing that carries a
 hazard, or a step of preparation gone wrong (who, what, whether they held the harm as knowledge, and which of the
 three it was). The balance reader "Poisonous raw ingredients eaten by mistake, and who" (section What it costs,

@@ -1,0 +1,17 @@
+pack "world"
+
+// Written by hand. A cookshop: a small home with a kitchen and a shopfront whose front room is
+// a dining room, let cheaply enough that a cook who serves from it can pay the lease.
+
+dwelling "The Lantern Cookshop" {
+    location "Zumfut"
+    rung "lease"
+    rent-weekly 320
+    beds 1
+    comfort 2
+    feature "kitchen"
+    feature "shopfront"
+    furnish-slots 3
+    describe "A cookshop cut into the trunk-wall of Zumfut, three tables under hanging lanterns, a kitchen behind a curtain and a sleeping shelf above it."
+    drawback "Dark by day and smoky by night, with one shelf to sleep on; it is a kitchen with a bed, not a home."
+}

@@ -91,6 +91,8 @@ pattern "Sentinels" 1
 pattern "Nodachi" 2
 pattern "Talwar" 3
 boss "Illfang the Kobold Lord" 0
+dwelling "The Steps Cookshop" 0
+dwelling "The Market Cookshop" 1
 trap "hollow-vine-snare" 0
 trap "watch-beat-rattle-wire" 1
 trap "watch-beat-cord-snare" 2
@@ -108,19 +110,19 @@ trap "warren-charnel" 10
 trap "burrow-idol" 11
 trap "silk-snuffer" 12
 hidden-room "warren-window" 3
-dwelling "The Dairy Loft" 0
-dwelling "Over the Whetstone" 1
-dwelling "The Bell Room" 2
-dwelling "The Tanner's Back Room" 3
-dwelling "The Gatehouse Garret" 4
-dwelling "The Church Dormitory" 5
-dwelling "Miller's Rest" 6
-dwelling "The Chandler's Shop" 7
-dwelling "The Old Forge" 8
-dwelling "Hollow Farm" 9
-dwelling "The Lamplighters' Hall" 10
-dwelling "The Woodcutters' Bunkhouse" 11
-dwelling "The Carters' Yard" 12
+dwelling "The Dairy Loft" 2
+dwelling "Over the Whetstone" 3
+dwelling "The Bell Room" 4
+dwelling "The Tanner's Back Room" 5
+dwelling "The Gatehouse Garret" 6
+dwelling "The Church Dormitory" 7
+dwelling "Miller's Rest" 8
+dwelling "The Chandler's Shop" 9
+dwelling "The Old Forge" 10
+dwelling "Hollow Farm" 11
+dwelling "The Lamplighters' Hall" 12
+dwelling "The Woodcutters' Bunkhouse" 13
+dwelling "The Carters' Yard" 14
 item "Boar Hide" 24
 item "Wolf Fang" 25
 item "Nepent Ovule" 26
@@ -233,18 +235,18 @@ chest "warrens-forge-niche" 4
 chest "den-drowned-shelf" 5
 chest "den-web-sack" 6
 chest "depths-armour-stand" 7
-dwelling "The Lamp Room" 13
-dwelling "The Scribe's Spare Room" 14
-dwelling "The Carter's Loft" 15
-dwelling "The Well Court House" 16
-dwelling "The Commons Gallery House" 17
-dwelling "The Moss Loft" 18
-dwelling "The Forester's Spare Room" 19
-dwelling "The Brookside House" 20
-dwelling "The Roofer's Loft" 21
-dwelling "The Watch Stair Room" 22
-dwelling "The Ashpit Garret" 23
-dwelling "The Tower Lane House" 24
+dwelling "The Lamp Room" 15
+dwelling "The Scribe's Spare Room" 16
+dwelling "The Carter's Loft" 17
+dwelling "The Well Court House" 18
+dwelling "The Commons Gallery House" 19
+dwelling "The Moss Loft" 20
+dwelling "The Forester's Spare Room" 21
+dwelling "The Brookside House" 22
+dwelling "The Roofer's Loft" 23
+dwelling "The Watch Stair Room" 24
+dwelling "The Ashpit Garret" 25
+dwelling "The Tower Lane House" 26
 moment "Rain gentians" 0
 item "Pressed gentian" 108
 moment "The second sunrise" 1
@@ -461,6 +463,7 @@ pattern "Guard of the Throne" 5
 pattern "Wrath of Taurus" 6
 pattern "The Kneeling Guard" 7
 boss "Asterius The Taurus King" 1
+dwelling "The Herdsman's Cookshop" 27
 trap "gully-loose-shelf" 13
 trap "hornet-cave-rot-vent" 14
 trap "lapis-ramp-rattle" 15
@@ -479,16 +482,16 @@ hidden-room "herders-straw-hollow" 4
 hidden-room "rope-cache" 5
 hidden-room "ring-court-crawlspace" 6
 hidden-room "bandage-shelf" 7
-dwelling "The Trough Loft" 25
-dwelling "The Cream Room" 26
-dwelling "The West Lip Room" 27
-dwelling "The Bath Landing" 28
-dwelling "The Herder's Spare Room" 29
-dwelling "The Rye Attic" 30
-dwelling "The Horn Carver's Room" 31
-dwelling "The Redstone Smithy" 32
-dwelling "The Low Pasture House" 33
-dwelling "The Mesa Rim House" 34
+dwelling "The Trough Loft" 28
+dwelling "The Cream Room" 29
+dwelling "The West Lip Room" 30
+dwelling "The Bath Landing" 31
+dwelling "The Herder's Spare Room" 32
+dwelling "The Rye Attic" 33
+dwelling "The Horn Carver's Room" 34
+dwelling "The Redstone Smithy" 35
+dwelling "The Low Pasture House" 36
+dwelling "The Mesa Rim House" 37
 pattern "Pawing the Dust" 8
 pattern "Hook and Guard" 9
 pattern "Dust and Turn" 10
@@ -595,18 +598,18 @@ chest "tarn-keeper-s-case" 10
 chest "bullbous-grain-chest" 11
 chest "lapis-die-coffer" 12
 chest "throneward-supply-box" 13
-dwelling "The Blue Vein Room" 35
-dwelling "The Horn Rack Loft" 36
-dwelling "The High Ledge Room" 37
-dwelling "The Juniper Room" 38
-dwelling "The Lapis Workshop House" 39
-dwelling "The Crown Market House" 40
-dwelling "The Windbreak Loft" 41
-dwelling "The Herd Smoke Room" 42
-dwelling "The Clover Room" 43
-dwelling "The Gully View Room" 44
-dwelling "The Stockade Longhouse" 45
-dwelling "The Taran High Barn" 46
+dwelling "The Blue Vein Room" 38
+dwelling "The Horn Rack Loft" 39
+dwelling "The High Ledge Room" 40
+dwelling "The Juniper Room" 41
+dwelling "The Lapis Workshop House" 42
+dwelling "The Crown Market House" 43
+dwelling "The Windbreak Loft" 44
+dwelling "The Herd Smoke Room" 45
+dwelling "The Clover Room" 46
+dwelling "The Gully View Room" 47
+dwelling "The Stockade Longhouse" 48
+dwelling "The Taran High Barn" 49
 recipe "sting-salve" 105
 recipe "wind-tonic" 106
 recipe "rye-field-bind" 107
@@ -839,6 +842,7 @@ pattern "The Saplings Rise" 12
 pattern "The Heartwood Shows" 13
 pattern "The Pale Bloom" 14
 boss "Nerius The Evil Treant" 3
+dwelling "The Lantern Cookshop" 50
 trap "glade-web-snare" 27
 trap "mist-gate-chime" 28
 trap "mist-gate-root-snare" 29
@@ -853,16 +857,16 @@ trap "sanctum-stair-dart" 37
 hidden-room "root-cellar" 8
 hidden-room "vestry" 9
 hidden-room "sentinels-post" 10
-dwelling "The Root Crawl" 47
-dwelling "The Nettle Kitchen Room" 48
-dwelling "The Beech Window" 49
-dwelling "The Weaver's High Room" 50
-dwelling "The Still Bath Room" 51
-dwelling "The Mushroom Landing" 52
-dwelling "The Frontier Clerk's Room" 53
-dwelling "The Rivet Court" 54
-dwelling "The Chestnut Cellar House" 55
-dwelling "The Beech Fork House" 56
+dwelling "The Root Crawl" 51
+dwelling "The Nettle Kitchen Room" 52
+dwelling "The Beech Window" 53
+dwelling "The Weaver's High Room" 54
+dwelling "The Still Bath Room" 55
+dwelling "The Mushroom Landing" 56
+dwelling "The Frontier Clerk's Room" 57
+dwelling "The Rivet Court" 58
+dwelling "The Chestnut Cellar House" 59
+dwelling "The Beech Fork House" 60
 pattern "Silk and Patience" 15
 pattern "The Brood Answers" 16
 pattern "The Queen's Descent" 17
@@ -969,18 +973,18 @@ chest "root-hanger-chest" 16
 chest "moonroot-thread-coffer" 17
 chest "frontier-mending-cache" 18
 chest "cave-foreman-s-box" 19
-dwelling "The Mist Loft" 57
-dwelling "The Fern Floor Room" 58
-dwelling "The Silk Mending Room" 59
-dwelling "The Hollow Trunk Room" 60
-dwelling "The Rain Barrel Room" 61
-dwelling "The Hollow Bough House" 62
-dwelling "The Mist Road House" 63
-dwelling "The Velvet Cap Loft" 64
-dwelling "The Rowan Berth" 65
-dwelling "The Beech Mast Garret" 66
-dwelling "The Root Bridge House" 67
-dwelling "The Grove Edge House" 68
+dwelling "The Mist Loft" 61
+dwelling "The Fern Floor Room" 62
+dwelling "The Silk Mending Room" 63
+dwelling "The Hollow Trunk Room" 64
+dwelling "The Rain Barrel Room" 65
+dwelling "The Hollow Bough House" 66
+dwelling "The Mist Road House" 67
+dwelling "The Velvet Cap Loft" 68
+dwelling "The Rowan Berth" 69
+dwelling "The Beech Mast Garret" 70
+dwelling "The Root Bridge House" 71
+dwelling "The Grove Edge House" 72
 recipe "antivenom-paste" 184
 recipe "clear-sight-tonic" 185
 recipe "mistwood-draught" 186
@@ -1229,16 +1233,16 @@ hidden-room "press-cellar" 11
 hidden-room "cutters-platform" 12
 hidden-room "high-shelf" 13
 hidden-room "gate-watchroom" 14
-dwelling "The Dry Boat Shed" 69
-dwelling "The Gondola Room" 70
-dwelling "The Pear Loft" 71
-dwelling "The Bridge Bath Room" 72
-dwelling "The Net Mender's Alcove" 73
-dwelling "The Water Door Room" 74
-dwelling "The Rice Cook's Landing" 75
-dwelling "The Quay Smith House" 76
-dwelling "The Pear Cellar House" 77
-dwelling "The Three Bridges House" 78
+dwelling "The Dry Boat Shed" 73
+dwelling "The Gondola Room" 74
+dwelling "The Pear Loft" 75
+dwelling "The Bridge Bath Room" 76
+dwelling "The Net Mender's Alcove" 77
+dwelling "The Water Door Room" 78
+dwelling "The Rice Cook's Landing" 79
+dwelling "The Quay Smith House" 80
+dwelling "The Pear Cellar House" 81
+dwelling "The Three Bridges House" 82
 pattern "Shell Across the Nave" 22
 pattern "Keel Turn" 23
 pattern "The Dry Altar Turn" 24
@@ -1345,18 +1349,18 @@ chest "grotto-boatwright-box" 22
 chest "chapel-lining-chest" 23
 chest "floodgate-hinge-coffer" 24
 chest "grotto-cutler-chest" 25
-dwelling "Rovia Rope Loft" 79
-dwelling "Rovia Bridge End Room" 80
-dwelling "Rovia Warm Kitchen Room" 81
-dwelling "Rovia Lockside Room" 82
-dwelling "Usco Reed Basket Loft" 83
-dwelling "Usco Pile End Room" 84
-dwelling "Usco Pear Store Room" 85
-dwelling "Usco Shallow Water Room" 86
-dwelling "Rovia Three Moorings House" 87
-dwelling "Usco Pear Cellar Lease" 88
-dwelling "Rovia Old Lock House" 89
-dwelling "Usco Cutters Common House" 90
+dwelling "Rovia Rope Loft" 83
+dwelling "Rovia Bridge End Room" 84
+dwelling "Rovia Warm Kitchen Room" 85
+dwelling "Rovia Lockside Room" 86
+dwelling "Usco Reed Basket Loft" 87
+dwelling "Usco Pile End Room" 88
+dwelling "Usco Pear Store Room" 89
+dwelling "Usco Shallow Water Room" 90
+dwelling "Rovia Three Moorings House" 91
+dwelling "Usco Pear Cellar Lease" 92
+dwelling "Rovia Old Lock House" 93
+dwelling "Usco Cutters Common House" 94
 recipe "marsh-antivenom" 263
 recipe "boatmans-tonic" 264
 recipe "floodgate-slow-draught" 265
@@ -1604,16 +1608,16 @@ hidden-room "drum-cellar" 15
 hidden-room "bank-hollow" 16
 hidden-room "cistern-stair" 17
 hidden-room "gallery-guardroom" 18
-dwelling "The Cool Niche" 91
-dwelling "The Fig Courtyard Room" 92
-dwelling "The Bread Oven Loft" 93
-dwelling "The Cistern Bath Room" 94
-dwelling "The Inscription Room" 95
-dwelling "The Caper Landing" 96
-dwelling "The Cloth Mender's Room" 97
-dwelling "The Bronze Court" 98
-dwelling "The Date Cellar House" 99
-dwelling "The Broken Arch House" 100
+dwelling "The Cool Niche" 95
+dwelling "The Fig Courtyard Room" 96
+dwelling "The Bread Oven Loft" 97
+dwelling "The Cistern Bath Room" 98
+dwelling "The Inscription Room" 99
+dwelling "The Caper Landing" 100
+dwelling "The Cloth Mender's Room" 101
+dwelling "The Bronze Court" 102
+dwelling "The Date Cellar House" 103
+dwelling "The Broken Arch House" 104
 pattern "Ossuary March" 29
 pattern "Crest Under Stone" 30
 pattern "The White Niche Charge" 31
@@ -1721,18 +1725,18 @@ chest "cistern-sounder-s-box" 28
 chest "ossuary-dry-coffer" 29
 chest "catacomb-eye-chest" 30
 chest "the-buried-pay-box" 31
-dwelling "Karluin Forum Stair Room" 101
-dwelling "Karluin Cool Archive Loft" 102
-dwelling "Karluin Bronze Yard Room" 103
-dwelling "Karluin West Wall Room" 104
-dwelling "Shiyaya Date Rack Loft" 105
-dwelling "Shiyaya Caper Window Room" 106
-dwelling "Shiyaya Oven Side Room" 107
-dwelling "Shiyaya Stonecutters Room" 108
-dwelling "Karluin Broken Arch House" 109
-dwelling "Shiyaya Date Cellar Lease" 110
-dwelling "Karluin Bronze Court House" 111
-dwelling "Shiyaya Mason Yard House" 112
+dwelling "Karluin Forum Stair Room" 105
+dwelling "Karluin Cool Archive Loft" 106
+dwelling "Karluin Bronze Yard Room" 107
+dwelling "Karluin West Wall Room" 108
+dwelling "Shiyaya Date Rack Loft" 109
+dwelling "Shiyaya Caper Window Room" 110
+dwelling "Shiyaya Oven Side Room" 111
+dwelling "Shiyaya Stonecutters Room" 112
+dwelling "Karluin Broken Arch House" 113
+dwelling "Shiyaya Date Cellar Lease" 114
+dwelling "Karluin Bronze Court House" 115
+dwelling "Shiyaya Mason Yard House" 116
 recipe "shock-salts" 342
 recipe "stoneguard-tonic" 343
 recipe "catacomb-slow-draught" 344
@@ -1977,16 +1981,16 @@ hidden-room "crew-hut" 19
 hidden-room "slab-ledge" 20
 hidden-room "blind-gully" 21
 hidden-room "vault-annex" 22
-dwelling "The Offcut Shelter" 113
-dwelling "The Noon Shade Room" 114
-dwelling "The Apricot Stair Room" 115
-dwelling "The Quarry Bath Cell" 116
-dwelling "The Gauge Maker's Loft" 117
-dwelling "The Spinach Kitchen Room" 118
-dwelling "The Canyon Echo Room" 119
-dwelling "The True Edge Smithy" 120
-dwelling "The Seep Cellar House" 121
-dwelling "The Split Ravine House" 122
+dwelling "The Offcut Shelter" 117
+dwelling "The Noon Shade Room" 118
+dwelling "The Apricot Stair Room" 119
+dwelling "The Quarry Bath Cell" 120
+dwelling "The Gauge Maker's Loft" 121
+dwelling "The Spinach Kitchen Room" 122
+dwelling "The Canyon Echo Room" 123
+dwelling "The True Edge Smithy" 124
+dwelling "The Seep Cellar House" 125
+dwelling "The Split Ravine House" 126
 pattern "Cleft Headwall" 36
 pattern "Stoneback Lunge" 37
 pattern "The Crowned Retreat" 38
@@ -2093,18 +2097,18 @@ chest "vault-line-box" 34
 chest "gale-cleft-cedar-chest" 35
 chest "mason-angle-coffer" 36
 chest "the-last-gauge-box" 37
-dwelling "Stachion Numbered Court Room" 123
-dwelling "Stachion Shaded Gauge Loft" 124
-dwelling "Stachion Cold Wall Room" 125
-dwelling "Stachion Cistern Bath Room" 126
-dwelling "Gosukai Offcut Loft" 127
-dwelling "Gosukai Apricot Stair Room" 128
-dwelling "Gosukai Spinach Court Room" 129
-dwelling "Gosukai Ravine Window Room" 130
-dwelling "Stachion True Edge House" 131
-dwelling "Gosukai Seep Cellar Lease" 132
-dwelling "Stachion Square Gauge House" 133
-dwelling "Gosukai Stone Amphitheater House" 134
+dwelling "Stachion Numbered Court Room" 127
+dwelling "Stachion Shaded Gauge Loft" 128
+dwelling "Stachion Cold Wall Room" 129
+dwelling "Stachion Cistern Bath Room" 130
+dwelling "Gosukai Offcut Loft" 131
+dwelling "Gosukai Apricot Stair Room" 132
+dwelling "Gosukai Spinach Court Room" 133
+dwelling "Gosukai Ravine Window Room" 134
+dwelling "Stachion True Edge House" 135
+dwelling "Gosukai Seep Cellar Lease" 136
+dwelling "Stachion Square Gauge House" 137
+dwelling "Gosukai Stone Amphitheater House" 138
 recipe "dust-eye-wash" 420
 recipe "surefoot-tonic" 421
 recipe "pentagon-slow-draught" 422
@@ -2349,16 +2353,16 @@ hidden-room "boat-shed" 23
 hidden-room "levee-post-box" 24
 hidden-room "dry-pocket" 25
 hidden-room "cove-ledge-den" 26
-dwelling "The Net Drying Cot" 135
-dwelling "The Lime Yard Room" 136
-dwelling "The Coconut Loft" 137
-dwelling "The Quiet Bath Room" 138
-dwelling "The Quay Shutter Room" 139
-dwelling "The Upper Dice Room" 140
-dwelling "The Sail Mender's Room" 141
-dwelling "The Salt Quay Smithy" 142
-dwelling "The Brown Sugar House" 143
-dwelling "The River Breeze House" 144
+dwelling "The Net Drying Cot" 139
+dwelling "The Lime Yard Room" 140
+dwelling "The Coconut Loft" 141
+dwelling "The Quiet Bath Room" 142
+dwelling "The Quay Shutter Room" 143
+dwelling "The Upper Dice Room" 144
+dwelling "The Sail Mender's Room" 145
+dwelling "The Salt Quay Smithy" 146
+dwelling "The Brown Sugar House" 147
+dwelling "The River Breeze House" 148
 pattern "Cove Mouth" 43
 pattern "Sandbar Roll" 44
 pattern "The Sunlit Jaw Lift" 45
@@ -2465,18 +2469,18 @@ chest "tide-cave-rod-box" 40
 chest "smugglers-tarred-chest" 41
 chest "tide-store-swivel-box" 42
 chest "cove-runner-s-pay-chest" 43
-dwelling "Rixio Quay Window Room" 145
-dwelling "Rixio Sail Mender Loft" 146
-dwelling "Rixio Cool Bath Room" 147
-dwelling "Rixio Brown River Room" 148
-dwelling "Volupta Lime Yard Room" 149
-dwelling "Volupta Upper Table Room" 150
-dwelling "Volupta Quiet Bath Loft" 151
-dwelling "Volupta East Court Room" 152
-dwelling "Rixio River Breeze House" 153
-dwelling "Volupta Lime Court House" 154
-dwelling "Rixio Salt Quay House" 155
-dwelling "Volupta Brown Sugar House" 156
+dwelling "Rixio Quay Window Room" 149
+dwelling "Rixio Sail Mender Loft" 150
+dwelling "Rixio Cool Bath Room" 151
+dwelling "Rixio Brown River Room" 152
+dwelling "Volupta Lime Yard Room" 153
+dwelling "Volupta Upper Table Room" 154
+dwelling "Volupta Quiet Bath Loft" 155
+dwelling "Volupta East Court Room" 156
+dwelling "Rixio River Breeze House" 157
+dwelling "Volupta Lime Court House" 158
+dwelling "Rixio Salt Quay House" 159
+dwelling "Volupta Brown Sugar House" 160
 recipe "salt-bite-salve" 499
 recipe "riverwind-tonic" 500
 recipe "tide-cave-slow-draught" 501
@@ -2719,16 +2723,16 @@ hidden-room "keepers-hut" 27
 hidden-room "boatmans-store" 28
 hidden-room "hail-hollow" 29
 hidden-room "ape-shelf" 30
-dwelling "The Spare Bridge Cot" 157
-dwelling "The Nut Catcher's Loft" 158
-dwelling "The Fork Window Room" 159
-dwelling "The Raised Bath Room" 160
-dwelling "The Mushroom Shelf Room" 161
-dwelling "The Silk Drying Room" 162
-dwelling "The Resin Carver's Nook" 163
-dwelling "The Iron Landing House" 164
-dwelling "The Upper Cask House" 165
-dwelling "The Three Bough House" 166
+dwelling "The Spare Bridge Cot" 161
+dwelling "The Nut Catcher's Loft" 162
+dwelling "The Fork Window Room" 163
+dwelling "The Raised Bath Room" 164
+dwelling "The Mushroom Shelf Room" 165
+dwelling "The Silk Drying Room" 166
+dwelling "The Resin Carver's Nook" 167
+dwelling "The Iron Landing House" 168
+dwelling "The Upper Cask House" 169
+dwelling "The Three Bough House" 170
 pattern "Nest Web" 50
 pattern "Silk Drop" 51
 pattern "The High Thread Fall" 52
@@ -2835,18 +2839,18 @@ chest "trunk-wedge-chest" 46
 chest "high-nest-silk-chest" 47
 chest "trunk-keeper-s-store" 48
 chest "the-inner-bough-box" 49
-dwelling "Frieven Outer Bough Room" 167
-dwelling "Frieven Silk Mender Loft" 168
-dwelling "Frieven Fork Window Room" 169
-dwelling "Frieven Nut Catcher Room" 170
-dwelling "Sluve Bridge Keeper Room" 171
-dwelling "Sluve Resin Carver Loft" 172
-dwelling "Sluve Mushroom Shelf Room" 173
-dwelling "Sluve Raised Root Room" 174
-dwelling "Frieven Three Bough House" 175
-dwelling "Sluve Upper Cask House" 176
-dwelling "Frieven Iron Landing House" 177
-dwelling "Sluve Resin Court House" 178
+dwelling "Frieven Outer Bough Room" 171
+dwelling "Frieven Silk Mender Loft" 172
+dwelling "Frieven Fork Window Room" 173
+dwelling "Frieven Nut Catcher Room" 174
+dwelling "Sluve Bridge Keeper Room" 175
+dwelling "Sluve Resin Carver Loft" 176
+dwelling "Sluve Mushroom Shelf Room" 177
+dwelling "Sluve Raised Root Room" 178
+dwelling "Frieven Three Bough House" 179
+dwelling "Sluve Upper Cask House" 180
+dwelling "Frieven Iron Landing House" 181
+dwelling "Sluve Resin Court House" 182
 recipe "venom-leaf-paste" 577
 recipe "bridgewalker-tonic" 578
 recipe "crown-tree-slow-draught" 579
@@ -3089,16 +3093,16 @@ hidden-room "shepherds-bothy" 31
 hidden-room "wall-hollow" 32
 hidden-room "warm-hollow" 33
 hidden-room "fort-guardroom" 34
-dwelling "The Coal Stair Cot" 179
-dwelling "The Hearth End Room" 180
-dwelling "The Bilberry Window" 181
-dwelling "The Deep Bath Room" 182
-dwelling "The Weaver's Warm Loft" 183
-dwelling "The Veld Pantry Room" 184
-dwelling "The Old Road Clerk's Room" 185
-dwelling "The Square Rivet Smithy" 186
-dwelling "The Oat Cellar House" 187
-dwelling "The Sheltered Wall House" 188
+dwelling "The Coal Stair Cot" 183
+dwelling "The Hearth End Room" 184
+dwelling "The Bilberry Window" 185
+dwelling "The Deep Bath Room" 186
+dwelling "The Weaver's Warm Loft" 187
+dwelling "The Veld Pantry Room" 188
+dwelling "The Old Road Clerk's Room" 189
+dwelling "The Square Rivet Smithy" 190
+dwelling "The Oat Cellar House" 191
+dwelling "The Sheltered Wall House" 192
 pattern "Paved Road Dive" 57
 pattern "Keel and Claw" 58
 pattern "The Right Wing Pass" 59
@@ -3205,18 +3209,18 @@ chest "fort-angler-s-box" 52
 chest "queen-s-road-dry-chest" 53
 chest "watch-fort-inner-store" 54
 chest "the-cold-audience-pay-chest" 55
-dwelling "Karn Hearth End Room" 189
-dwelling "Karn Wool Window Room" 190
-dwelling "Karn Old Road Room" 191
-dwelling "Karn Deep Bath Room" 192
-dwelling "Veld Coal Stair Room" 193
-dwelling "Veld Bilberry Room" 194
-dwelling "Veld Pantry Window Room" 195
-dwelling "Veld Warm Loft Room" 196
-dwelling "Karn Sheltered Wall House" 197
-dwelling "Veld Oat Cellar House" 198
-dwelling "Karn Rivet Square House" 199
-dwelling "Veld South Pasture House" 200
+dwelling "Karn Hearth End Room" 193
+dwelling "Karn Wool Window Room" 194
+dwelling "Karn Old Road Room" 195
+dwelling "Karn Deep Bath Room" 196
+dwelling "Veld Coal Stair Room" 197
+dwelling "Veld Bilberry Room" 198
+dwelling "Veld Pantry Window Room" 199
+dwelling "Veld Warm Loft Room" 200
+dwelling "Karn Sheltered Wall House" 201
+dwelling "Veld Oat Cellar House" 202
+dwelling "Karn Rivet Square House" 203
+dwelling "Veld South Pasture House" 204
 recipe "wyvern-burn-salve" 655
 recipe "ridge-tonic" 656
 recipe "karn-nerve-draught" 657
@@ -3458,16 +3462,16 @@ hidden-room "keepers-shed" 35
 hidden-room "offering-box" 36
 hidden-room "forge-spring-alcove" 37
 hidden-room "scouts-hide" 38
-dwelling "The Bamboo Eaves Cot" 201
-dwelling "The Low Table Room" 202
-dwelling "The Persimmon Landing" 203
-dwelling "The Cedar Bath Room" 204
-dwelling "The Terrace View Room" 205
-dwelling "The Fitter's Spare Nook" 206
-dwelling "The Coverlet Loft" 207
-dwelling "The Copper Gate Smithy" 208
-dwelling "The Bean Cellar House" 209
-dwelling "The Terrace Edge House" 210
+dwelling "The Bamboo Eaves Cot" 205
+dwelling "The Low Table Room" 206
+dwelling "The Persimmon Landing" 207
+dwelling "The Cedar Bath Room" 208
+dwelling "The Terrace View Room" 209
+dwelling "The Fitter's Spare Nook" 210
+dwelling "The Coverlet Loft" 211
+dwelling "The Copper Gate Smithy" 212
+dwelling "The Bean Cellar House" 213
+dwelling "The Terrace Edge House" 214
 pattern "Forge Door" 64
 pattern "Crest and Spear" 65
 pattern "The Crest-Broken Retreat" 66
@@ -3576,18 +3580,18 @@ chest "shrine-bamboo-chest" 58
 chest "hidden-forge-clean-drawer" 59
 chest "shrine-copper-store" 60
 chest "the-banner-road-pay-box" 61
-dwelling "Sazanka Tile Gate Room" 211
-dwelling "Sazanka Coverlet Loft Room" 212
-dwelling "Sazanka Cedar Bath Room" 213
-dwelling "Sazanka Terrace Window Room" 214
-dwelling "Kuroe Bamboo Eaves Room" 215
-dwelling "Kuroe Persimmon Room" 216
-dwelling "Kuroe Fitter Spare Room" 217
-dwelling "Kuroe Mugwort Kitchen Room" 218
-dwelling "Sazanka Terrace Edge House" 219
-dwelling "Kuroe Bean Cellar House" 220
-dwelling "Sazanka Copper Gate House" 221
-dwelling "Kuroe Fitter Yard House" 222
+dwelling "Sazanka Tile Gate Room" 215
+dwelling "Sazanka Coverlet Loft Room" 216
+dwelling "Sazanka Cedar Bath Room" 217
+dwelling "Sazanka Terrace Window Room" 218
+dwelling "Kuroe Bamboo Eaves Room" 219
+dwelling "Kuroe Persimmon Room" 220
+dwelling "Kuroe Fitter Spare Room" 221
+dwelling "Kuroe Mugwort Kitchen Room" 222
+dwelling "Sazanka Terrace Edge House" 223
+dwelling "Kuroe Bean Cellar House" 224
+dwelling "Sazanka Copper Gate House" 225
+dwelling "Kuroe Fitter Yard House" 226
 recipe "viper-antidote" 733
 recipe "steady-hand-tonic" 734
 recipe "banner-hall-slow-draught" 735
@@ -4294,6 +4298,8 @@ verb "post-menu" 9
 verb "close-counter" 10
 verb "keep-counter" 11
 verb "order" 12
+rel-rule "fed-me" 0
+memory "fed-me" 0
 chronicle "counter-opened" 179
 chronicle "counter-closed" 180
 chronicle "counter-shift" 181
@@ -4516,14 +4522,14 @@ fact "guild-attacked" 30
 habit "alcohol" 1
 habit "caffeine" 2
 habit "dice" 3
-rel-rule "housemates" 0
-rel-rule "housemate-noise" 1
-rel-rule "housemate-clutter" 2
-rel-rule "housemate-drink" 3
+rel-rule "housemates" 1
+rel-rule "housemate-noise" 2
+rel-rule "housemate-clutter" 3
+rel-rule "housemate-drink" 4
 fact "vista" 31
-rel-rule "outing" 4
-memory "outing" 0
-rel-rule "spar" 5
+rel-rule "outing" 5
+memory "outing" 1
+rel-rule "spar" 6
 drift "bereaved" 6
 drift "housed" 7
 drift "household" 8
@@ -4783,10 +4789,10 @@ chronicle "picnic" 276
 chronicle "picnic-spoiled" 277
 chronicle "gift-welcomed" 278
 chronicle "gift-slighted" 279
-rel-rule "gift-welcomed" 6
-memory "gift-welcomed" 1
-rel-rule "gift-slighted" 7
-memory "gift-slighted" 2
+rel-rule "gift-welcomed" 7
+memory "gift-welcomed" 2
+rel-rule "gift-slighted" 8
+memory "gift-slighted" 3
 scale "gear-grade" 1
 scale "fare-grade" 2
 scale "skill-proficiency" 3
@@ -4812,53 +4818,53 @@ skill "mixing" 6
 skill "fishing" 7
 skill "first-aid" 8
 skill "foraging" 9
-rel-rule "taught-me" 8
-memory "taught-me" 3
-rel-rule "commitment-kept" 9
-rel-rule "commitment-broken" 10
-rel-rule "saved" 11
-rel-rule "party-hunt" 12
-rel-rule "fair-trade" 13
-rel-rule "boss-clear" 14
-rel-rule "last-attack-envy" 15
-memory "saved" 4
-rel-rule "abandoned" 16
-memory "abandoned" 5
-rel-rule "friendly-fire" 17
-rel-rule "spared" 18
-memory "spared" 6
-rel-rule "misinformed-me" 19
-memory "misinformed-me" 7
-rel-rule "refused-my-proposal" 20
-memory "refused-my-proposal" 8
-rel-rule "withdrew-in-advance" 21
-rel-rule "conversation" 22
-rel-rule "party-member-died" 23
-memory "party-member-died" 9
-memory "commitment-kept" 10
-memory "commitment-broken" 11
-memory "boss-clear" 12
-memory "last-attack-envy" 13
-rel-rule "treated-me" 24
-memory "treated-me" 14
-rel-rule "made-my-limb" 25
-memory "made-my-limb" 15
-rel-rule "loot-envy" 26
-memory "loot-envy" 16
-rel-rule "heartened" 27
-rel-rule "encounter-disagreed" 28
-memory "encounter-disagreed" 17
-rel-rule "confided" 29
-memory "confided" 18
-rel-rule "nerve-snapped" 30
-memory "nerve-snapped" 19
-rel-rule "nerve-quarrel" 31
-memory "nerve-quarrel" 20
-rel-rule "nerve-accused" 32
-memory "nerve-accused" 21
-rel-rule "nerve-clinging" 33
-memory "nerve-clinging" 22
-rel-rule "admitted-fabrication" 34
+rel-rule "taught-me" 9
+memory "taught-me" 4
+rel-rule "commitment-kept" 10
+rel-rule "commitment-broken" 11
+rel-rule "saved" 12
+rel-rule "party-hunt" 13
+rel-rule "fair-trade" 14
+rel-rule "boss-clear" 15
+rel-rule "last-attack-envy" 16
+memory "saved" 5
+rel-rule "abandoned" 17
+memory "abandoned" 6
+rel-rule "friendly-fire" 18
+rel-rule "spared" 19
+memory "spared" 7
+rel-rule "misinformed-me" 20
+memory "misinformed-me" 8
+rel-rule "refused-my-proposal" 21
+memory "refused-my-proposal" 9
+rel-rule "withdrew-in-advance" 22
+rel-rule "conversation" 23
+rel-rule "party-member-died" 24
+memory "party-member-died" 10
+memory "commitment-kept" 11
+memory "commitment-broken" 12
+memory "boss-clear" 13
+memory "last-attack-envy" 14
+rel-rule "treated-me" 25
+memory "treated-me" 15
+rel-rule "made-my-limb" 26
+memory "made-my-limb" 16
+rel-rule "loot-envy" 27
+memory "loot-envy" 17
+rel-rule "heartened" 28
+rel-rule "encounter-disagreed" 29
+memory "encounter-disagreed" 18
+rel-rule "confided" 30
+memory "confided" 19
+rel-rule "nerve-snapped" 31
+memory "nerve-snapped" 20
+rel-rule "nerve-quarrel" 32
+memory "nerve-quarrel" 21
+rel-rule "nerve-accused" 33
+memory "nerve-accused" 22
+rel-rule "nerve-clinging" 34
+memory "nerve-clinging" 23
+rel-rule "admitted-fabrication" 35
 storylet "invite-hunting-party" 0
 storylet "share-useful-discovery" 1
 storylet "broker-offers-fact" 2
@@ -5058,8 +5064,8 @@ chronicle "duel-lost" 281
 chronicle "duel-refused" 282
 chronicle "attacked-player" 283
 chronicle "killed-player" 284
-rel-rule "killed-friend" 35
-memory "killed-friend" 23
+rel-rule "killed-friend" 36
+memory "killed-friend" 24
 stress-cause "passed-by-trouble" 45
 trait "scarred" 119
 trait "survivor" 120
@@ -5098,10 +5104,10 @@ chronicle "moment-named" 288
 chronicle "keepsake-given" 289
 chronicle "way-earned" 290
 chronicle "way-lost" 291
-rel-rule "moment-shared" 36
-memory "moment-shared" 24
-rel-rule "keepsake-given" 37
-memory "keepsake-given" 25
+rel-rule "moment-shared" 37
+memory "moment-shared" 25
+rel-rule "keepsake-given" 38
+memory "keepsake-given" 26
 condition "inspired-appetite" 55
 condition "inspired-craft" 56
 chronicle "support-availability-changed" 292

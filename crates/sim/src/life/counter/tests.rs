@@ -296,3 +296,45 @@ fn many_diners_for_few_servings_are_each_served_once_in_the_order_their_turns_co
     assert_eq!(world.players[P.index()].counter.as_ref().unwrap().tally.served, 2);
     world.validate_invariants().unwrap();
 }
+
+/// The cold start: a town just opened, a dozen people arrived in it with their purses, no cook
+/// among them but one who has only just taken the craft up, and nothing cooked on any shelf.
+/// Run by the people themselves for their first day and a half.
+#[test]
+fn a_new_town_with_no_cook_feeds_everyone_with_col_from_its_shops_its_kitchen_and_a_stall() {
+    let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+    content.population.count = 12; content.population.cast = false; content.population.friend_count = 0;
+    let town = content.population.start;
+    assert!(content.vendors.iter().all(|vendor| vendor.stock.iter().all(|stock| content.items[stock.item.index()].kind != ItemKind::Food)), "no shop sells a meal: there is no inn cook");
+    let mut world = World::new(&content, crate::combat::tests::battle_pack(), 41);
+    let cooking = world.content.runtime.skill(SkillName::Cooking).unwrap();
+    world.players[0].slots[1] = Some(cooking);
+    world.players[0].proficiency.insert(cooking, a2_base::Permille::ZERO);
+    world.run_until(a2_base::SimTime(a2_base::time::MINUTES_PER_DAY * 3 / 2));
+    world.validate_invariants().unwrap();
+    // Everyone alive with the col for plain fare ate a proper meal on their first whole day (the
+    // day of arrival is counted fed by the meal they arrived with).
+    let hungry: Vec<_> = world.players.iter().filter(|person| person.is_alive() && person.wallet >= 10 && person.larder.tally.fed_days < person.larder.tally.days).map(|person| person.id.0).collect();
+    assert!(hungry.is_empty(), "went a day unfed with col in hand: {hungry:?}");
+    // The new cook set up a stall in the town and served from it, and every dish eaten was cooked by a person.
+    assert!(told(&world, "counter-opened").iter().any(|(actors, _)| actors == &[PlayerId(0)]), "the cook opened a counter");
+    assert!(world.players.iter().filter(|person| person.id != PlayerId(0)).any(|person| person.larder.tally.meals > 0 && person.body.location == town));
+}
+
+#[test]
+fn a_fine_dish_served_at_a_counter_is_told_and_the_diner_remembers_who_served_it() {
+    let mut world = stall();
+    let dish = porridge(&world);
+    world.add_graded(P, dish, 5, 1, Some(crate::ledger::Source::Birth)).unwrap();
+    // A stall serves nothing above its cap, which fine fare is.
+    assert_eq!(order(&mut world, Q, dish, 5), Err(Failure::InvalidParams));
+    world.players[P.index()].counter.as_mut().unwrap().kind = CounterKind::House;
+    order(&mut world, Q, dish, 5).unwrap();
+    assert_eq!(told(&world, "counter-meal").iter().map(|(actors, _)| actors.clone()).collect::<Vec<_>>(), [vec![P, Q]]);
+    let fed_me = world.content.runtime.memory(a2_content::runtime::MemoryName::FedMe).expect("the pack remembers a meal served");
+    let tie = world.players[Q.index()].relations.iter().find(|tie| tie.to == P).expect("the diner knows who served them");
+    assert!(tie.memories.iter().any(|memory| memory.kind == fed_me) && tie.affinity.get() > 0);
+    // A plain serving is routine: counted, not told, not remembered.
+    order(&mut world, R, dish, 1).unwrap();
+    assert_eq!(told(&world, "counter-meal").len(), 1);
+}

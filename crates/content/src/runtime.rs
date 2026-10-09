@@ -125,6 +125,7 @@ names!(MemoryName {
     Spared => "spared",
     TaughtMe => "taught-me",
     TreatedMe => "treated-me",
+    FedMe => "fed-me",
 });
 
 names!(DriftName {
@@ -176,6 +177,7 @@ names!(RelRuleName {
     HousemateDrink => "housemate-drink",
     Outing => "outing",
     Spar => "spar",
+    FedMe => "fed-me",
 });
 
 names!(GoalName {

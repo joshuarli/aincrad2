@@ -297,6 +297,18 @@ What might turn on them includes what they have been made ill by or told harms: 
 cooks nothing with it, is not fooled by it again in the field, and does not hand it on; a person who took it for its
 harmless twin and has learned nothing yet does the opposite of each, and is the one it harms.
 
+**Counters.** A serving at a counter being kept where the person stands is one of the meals on offer, beside the
+pantry and the shelves, and is weighed with them: a hungry person who can be served one orders it (ordering is eating
+it there) rather than cook, and a round or a morning cup may be poured at a bar the same way. A person with cooking
+slotted, in a town, with three hours of their working day ahead and nothing they mean to do that outweighs earning
+their keep (`work-urge`), opens a counter: a house if their home there has a kitchen and a shopfront, otherwise a
+street stall if what is spare covers the day's pitch. The menu is the cooked meal they can lay in the makings for and
+cook there most cheaply a serving, priced at that serving's share of the makings and kitchen hours with the pack's
+`markup` for the work (a stall's capped). A keeper cooks for the counter while it holds less than an hour's diners,
+keeps it for an hour or two while there is something to serve, reposts the price as the cost moves, and closes it when
+the craft leaves their slot; a mixer holding drink opens the town's bar of an evening, pouring at the shops' price. A
+cook values a shopfront in a home as they value a kitchen.
+
 Hunt preparation budgets fatigue only to the earlier of the emergency threshold and attack-penalty onset
 (`fatigue-penalty-at`, 700); hunt hours use that remaining budget, the hourly cost (`hunt-fatigue`, 200) and
 the episode and verb caps. If one hour cannot fit, the agent uses quoted inn recovery and keeps its
