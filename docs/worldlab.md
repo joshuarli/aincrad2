@@ -17,8 +17,9 @@ host. Nested independent work runs on its current worker. Batch compilation shar
 immutable `Arc<Content>` and `Arc<BattlePack>` packs across its seeds.
 Results keep seed order, all seed jobs finish before the first error in seed
 order is returned, completed run directories remain after a failure, and
-aggregate files are written only after every seed succeeds. Release timing
-should use one worker on a quiet host.
+aggregate files are written only after every seed succeeds. Under
+`--profile exercise` the seeds run one at a time, so their costs compare with the
+lone-seed budget. Release timing should use one worker on a quiet host.
 
 ## Campaign health and experiment matrices
 
@@ -172,35 +173,45 @@ compact, structured and canonical; prose is generated from it, never stored as
 truth.
 
 An event (`ChronicleEvent`) has an id, a time, a kind, the actors, a location,
-reasons, an optional item and commitment, and an `i32` value. A kind is authored in
-`content/rules/world/chronicle.kdl` with a base significance and a text template.
+reasons, an optional item, commitment, fact and second number, an `i32` value, and
+the expedition it happened on. A kind's schema (its roles and typed fields, whether
+it is `caused` or `decided-by`, its base significance and its consequences such as
+`deed` and `karma`) is a `chronicle "<kind>"` declaration in the world pack
+(`content/rules/world/chronicle*.kdl`, beside the rules that record it, and
+`content/whimsy/chronicles.kdl`). Its words are a `sentence` in the telling pack
+(`content/rules/telling/`), outside the world fingerprint
+([STORY.md §4 and §6](STORY.md#4-the-notation)). `World::record` checks every event
+against its schema.
 
 ### Chronicle kinds
 
+About three hundred kinds; the main areas:
+
 | Area | Kinds |
 |---|---|
-| Life | death (with cause and the beliefs held about the place), near-death, trait shift (`trait-drift`), career change, wealth loss |
-| Goals | goal adopted (significant only), goal abandoned, goal achieved |
-| Discovery | first discovery of a location (global), personal discovery of a hidden place, boss pattern observed |
-| Knowledge | lie told (simulation-only truth), misinformation consequence (bad info preceded harm), guide written, fact sold |
-| Social | friendship formed, party formed/left/disbanded (when ≥ 5 hunts together), refused proposal (always when its reasons cite a memory), saved (by whom) |
-| Commitments | every break and withdrawal (significance by stakes); created/kept for significant ones (raids, commissions, escorts, debts ≥ 200 col) |
-| Economy | upgrade success ≥ +3, upgrade failure ≥ +4, item changed owner (unique items; the value says whether it went to someone, was left lying, was destroyed or went into a home, and the event names whoever it left), weapon taken from the dead, mending (the value says whether by hand or at a shop) |
+| Life | `death` (with its cause and what was believed of the place), `near-death`, `trait-drift`, `career-change`, `wealth-loss`, `level-reached`, `floor-reached` |
+| Goals and decisions | `goal-adopted`, `goal-achieved`, `goal-abandoned`, `intention-change` |
+| Travel and the field | `travel`, `travel-arrived`, `explore`, `discovery`, `hunt`, `hunt-episode`, `party-hunt`, `rest`, `retreated`, `expedition-ended`, traps, hidden rooms and chance events (`trap-*`, `room-*`, `chance-*`) |
+| Knowledge | `fact-learned`, `fact-sold`, `guide-written`, `guide-sold`, `guide-read`, `lie`, `misinformed`, `wrong-belief-use`, `misinformation-harm`, `misinformation-attribution-unknown` |
+| Promises | `commitment-proposed`, `-kept`, `-broken`, `-refused`, `-withdrawn`, `-void`, `fair-trade`, `storylet-offer` |
+| Company | `friend-added`, `conversation`, `party-formed` (each join), `party-left`, band life (`band-founded`, `group-*`, `purse-*`), guilds (`guild-*`) |
+| Economy and things | `buy`, `sell`, `item-transferred` (the value says whether it went to someone, was left lying, was destroyed or went into a home), `loot-after-death`, `loot-claim`, `repair`, `upgrade` and `npc-upgrade` (value +plus on success, −plus on failure), books (`book-*`), keys and chests, `made` and its notable forms (`recipe-first`, `made-rare`, `masterwork`, `made-to-order`, `finest-yet`) |
 | Things | `made`: every one-of-a-kind thing made, and a count of food, drink or a remedy only when it is better than a tavern serves or of a rare kind (the value holds the recipe, how far the maker's craft reached and the grade of the main ingredient). A count so told, and a catch that is told, is a *lot*: the world follows it (`World.lots`, and what each pantry holds of it) and records `lot-passed` (to whom, under which agreement), `lot-used` (eaten, drunk or used) and `lot-sold` (to a shop). A plain meal is no event |
-| Fights | flight, retreat, surrender, mercy, friendly fire, lasting injury, treated, convalesced, made part fitted or lost |
-| Boss | raid formed, attempt (with attendance), retreat, deaths in raid, clear, last-attack bonus |
-| World | run ended (reason, day) |
+| Fights | `fight-fought`, `turned-fight`, `fight-comeback`, `fight-rout`, `fight-collapse`, `heartened`, `lost-heart-first`, `saved`, `abandoned`, `left-behind`, `flight`, `surrender`, `mercy`, `friendly-fire`, `lasting-injury`, `treated`, `convalesced`, `prosthetic-made`, `prosthetic-lost` |
+| Nerve | `broke`, `held`, `nerve-strained`, `nerve-eased`, `nerve-recovered`, `confided`, `wake-kept`, `turn-back-asked`, `turned-back`, `pushed-on`, `nerve-broken`, `nerve-mended` |
+| Boss | `raid-announced`, `raid-formed`, `raid-left`, `boss-attempt`, `boss-surprise`, `boss-retreat`, `boss-cleared`, `last-attack`, `clear-missed` |
+| Home, body, heart | homes and estates (`home-*`, `household-*`, `rent-missed`, `evicted`, `heir-named`, `estate-*`), medicine (`wound-infected`, `bleeding-stopped`, `patient-seen`, `practice-*`…), romance (`date-kept`, `wedding`, `affair-*`, `widowed`…), leisure and ways of life (`lifestyle-*`, `spar`, `feast-*`, `grief`, `vista-found`), crime and violence (`stole`, `bribe-*`, `accused`, `posted`, `bounty-*`, `duel`, `killed-player`…) |
+| World | `run-ended` (reason, day) |
 
 ### Significance
 
-`significance = base(kind) + f(magnitude) + rarity bonus (first of its kind in
-the run) + participant weight (how many people know the actors) + reversal
-bonus`. All weights are in content. A kind's optional magnitude curve handles
-signed quantities. Participant weight counts incoming relationships with nonzero
-familiarity for each distinct actor at the inspected snapshot; a negative memory
-reason marks a reversal. Scores are recomputed for inspection and never affect
-decisions. They order biography lines of equally rare kinds, and rank the events `summary` lists and the reportx27s
-evidence.
+A kind's authored `significance` and optional magnitude curve are its weight. How
+much an event is worth telling is reckoned from that weight by
+`a2_analysis::notability` (rarity in this world, consequence, stakes, novelty and
+closure; [STORY.md §6.2](STORY.md#62-notability)). The reckoning is recomputed for
+inspection and never affects decisions. It orders biography lines of equally rare
+kinds, ranks the events `summary` lists and the history page's threads, and is what
+`notable` prints.
 
 ### Kept fights
 
@@ -226,22 +237,26 @@ an unknown command or option is an error). Commands:
 
 - Simulate: `run` (prints the final world hash), `world` (run, then write
   `history.html`), `probe` (campaign smoke), `exercise` (campaign counters and
-  budgets), `batch`, `play` (the text client, which reads an observation out
-  in words or, with `--json`, prints it as the protocol carries it;
+  budgets), `batch` (`--metrics-only` saves the runs and metrics and skips the
+  biography review and the evaluation), `play` (the text client, which reads an
+  observation out in words or, with `--json`, prints it as the protocol carries it;
   [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
-- Read a run: `history`, `verify`, `summary`, `stuck`, `weekly`, `bio`, `sample`, `player`,
-  `chronicle`, `item`, `fact`, `rel`, `stories`, `why`, `trace`.
-- Compare: `compare`, `ablate`, `sweep`, `bench`.
+- Read a run: `history` (§9), `keep-decisions` (§9), `verify`, `summary`, `stuck`,
+  `weekly` (§10), `guilds`, `bio`, `sample`, `prose`, `notable`, `player`, `chronicle`,
+  `item`, `fact`, `rel`, `stories`, `why`, `trace`.
+- Read a batch: `health` (above), `trait-value`, `cast`.
+- Compare: `compare`, `ablate`, `sweep`, `matrix` (above), `bench`; `audit-memory`
+  with the `memory-audit` feature (§8).
 
-**Run options** (`run`, `world`, `batch`, `ablate`, `sweep`, `play`): `--seed` (default 1),
+**Run options** (`run`, `world`, `batch`, `exercise`, `probe`, `ablate`, `sweep`, `play`): `--seed` (default 1),
 `--content` (the content tree root), `--battle-content` and `--battle-text` (the
 battle rules and narration directories; all three default to `content`),
 `--players`, `--floors` (highest built floor to run to; defaults to the highest
 floor listed in the pack), `--overlay` (repeatable; [content-cardinal.md
 §8](content-cardinal.md#8-overlays-ab-experiments)), `--day-cap` (default 365)
 and `-o`/`--output`. `--profile exercise` takes the overlay, floors and day cap
-from `experiments/exercise-profile.kdl`. `run` and `play` save a run directory only when given `-o`;
-`world`, `batch`, `ablate` and `sweep` require it. The output directory must not exist yet. The
+from `experiments/exercise-profile.kdl` (an explicit `--floors` or `--day-cap` wins). `run` and `play` save a run directory only when given `-o`;
+`world`, `batch`, `exercise`, `probe`, `ablate` and `sweep` require it. The output directory must not exist yet. The
 battle pack must cover the world pack, or the command stops.
 
 An observer-pattern overlay uses `pack "story"`; Worldlab sends it to the story
@@ -251,19 +266,21 @@ compiler and excludes it from the world pack fingerprint.
 `make run` enables this by default.
 
 `make run`, `make probe` and `make exercise` share the authored exercise profile
-in `experiments/exercise-profile.kdl`: three built floors and its stall-rule
-overlay, 180 days for a run or exercise, and 60 days for a probe. `probe` and
-`exercise` run the profile's three seeds (1, 2 and 42); `exercise` reads its
-named counter table and compares its measurements with the budget rows. A row
-past its stop line fails the command. The `worldlab probe` and `worldlab exercise`
-commands expose the same harness directly.
+in `experiments/exercise-profile.kdl`: three built floors, its overlay
+(`experiments/exercise.kdl`), 180 days for an exercise, and 60 days for a probe.
+`probe` and `exercise` run the profile's three seeds (1, 2 and 42); `exercise`
+reads its named counter table, compares its measurements with the budget rows and
+writes `exercise.json`. A counter failure or a row past its stop line fails the
+command. `exercise` refuses a build other than `iteration`, `--players`, caps or
+floors other than the profile's, and a pack population other than 200. The
+`worldlab probe` and `worldlab exercise` commands expose the same harness directly.
 
-For the Makefile history run, pass `make run PLAYERS=1000` to override the
-population. Without `PLAYERS`, `make run` uses the count in
-`content/rules/world/population.kdl` (currently 200).
-Pass `FLOORS=1` to stop at the first floor; without it, `make run` uses the
-highest floor listed in `content/pack.kdl` (currently 3). For example,
-`make run PLAYERS=1000 FLOORS=1` runs 1,000 players to the first-floor clear.
+`make run` runs `world --profile exercise` for `DAYS` days (default 90) at seed
+`SEED` (default 1). Pass `PLAYERS=1000` to override the population; without it the
+count in `content/rules/world/population.kdl` (200) is used. Pass `FLOORS=1` to
+stop at the first floor; without it the profile's three floors are built. For
+example, `make run PLAYERS=1000 FLOORS=1 DAYS=180` runs 1,000 players to the
+first-floor clear or 180 days.
 
 **Arguments.** A player is an id or a unique name. `item` and `why` take numeric
 ids. `fact <kind> <a> [--b N]` takes a fact-kind name and its first argument (an
@@ -284,7 +301,7 @@ prefix is an error; another stored moment is never substituted.
 
 ### A run directory
 
-`meta.json` (run format 15, seed, content and battle fingerprints, code identity,
+`meta.json` (run format 16, seed, content and battle fingerprints, code identity,
 players, day cap, end reason, final hash, elapsed time, optional profile, and `floors`: each
 floor completed, in the order they fell, with its number, its boss, the minute
 and day the boss fell and the hash of the world stored for that minute),
@@ -296,9 +313,14 @@ run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 `propagation.bin`, optional `decisions.bin` (choice scores requested with
 `worldlab keep-decisions RUN`; §9), `story.pack` (observer patterns compiled against world schemas),
 `story-log.bin` (derived typed matches),
-`observations.json` (emergence patterns detected, with evidence) and
-`peak-state-bytes.txt` and `weekly.bin` (the compact state and ledger series; §10).
-`history` adds `history.html`; `history`, `prose`, `bio` and `sample` take `--telling DIR` and `--story DIR` to tell a saved run in the words and patterns a content tree holds now, without simulating anything. `make run` caches the exact executable once in
+`observations.json` (every story match: storylet, cast, completing event, evidence,
+whether it is a repeat), `peak-state-bytes.txt` (the sampled peak allocation bound),
+`weekly.bin` (the compact state and ledger series; §10) and `tuning.bin` (the passive
+trace, written by every simulating command but `play`). Readers add `history.html`
+(§9), `economy-days.bin` (§9), `health.json` and `memory-audit.json`.
+`history`, `prose`, `bio` and `sample` take `--telling DIR` and `--story DIR` to tell a
+saved run in the words and patterns a content tree holds now, without simulating
+anything; `stories` takes `--story DIR` with `--overlay`. `make run` caches the exact executable once in
 `runs/programs/<code digest>` and writes `program.txt` in the run directory with
 a relative pointer to it; it keeps no duplicate executable in each run.
 Packs and snapshots use postcard behind a format header; `inputs.log` uses
@@ -316,7 +338,7 @@ stored) with the turns logged up to it, so it is a state the run passed through.
 A run saved inside the minute of a clear lists that floor at its next save.
 Readers that replay take a floor's snapshot as a stored state like any day's.
 
-`meta.format` is `RUN_FORMAT` (`15`); the other formats are in
+`meta.format` is `RUN_FORMAT` (`16`); the other formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). A directory with another
 format, or whose packs, final snapshot, hash and input log disagree, is
 refused. So is one with a listed floor whose snapshot is missing, is not at the
@@ -329,10 +351,12 @@ or damaged evidence is refused.
 
 ### `summary`
 
-The seed, end reason, day and final hash; every metric of the run as JSON (§6),
-with the metrics that could not be measured; the top five smiths by upgrades
-done and top five brokers by facts and guides sold; the raids and their
-sign-ups; recurring parties; and the 15 most significant events.
+The seed, end reason, day and final hash, and for each floor the day and minute its
+boss fell or that it was not cleared; every metric of the run as JSON (§6), with the
+metrics that could not be measured (the batch-only timing, allocation and narration
+keys are absent); the top five smiths by successful upgrades and top five brokers by
+facts and guides sold; the raids and their sign-ups; the matches of each storylet;
+and the 15 most notable events.
 
 ### `stuck`
 
@@ -370,12 +394,15 @@ query agents use, without stepping the simulation or regenerating decisions.
 ### `bio` and `sample`
 
 A biography is what a person's days went on and the noticeable turning points
-of the life, with twelve lines as a display ceiling rather than a target; a
-sparse life stays sparse.
-`BiographyIndex` indexes player events and recognizes story patterns once per
-run, then exposes lines with text, time bounds, complete evidence IDs and, for
-lines resting on a kept fight, the fight. Templates are authored in
-`content/rules/world/biographies*.kdl` (and beside the leisure and fighting
+of the life, with twelve lines (`MAX_BIOGRAPHY_LINES`) as a ceiling rather than a
+target; a sparse life stays sparse. `BiographyIndex` indexes player events once per
+run and takes the story program's lines and the lines read from kept fights as
+candidates beside its own. For each person it exposes an opening sentence, the
+chosen lines (text, time bounds, complete evidence IDs, and whether the line is told
+from the person's own totals), the chapters they are cut into, a closing for the
+living, and a separate nerve list ([STORY.md §6.4](STORY.md#64-the-tellers)). The
+templates are telling-pack templates (`content/rules/telling/biographies*.kdl`, and
+`biography-*` templates beside the leisure, fighting, dungeon, medicine and other
 rules); presentation requires them. The rules:
 
 - No single routine event is a line: a hunt, a purchase, a sale, a conversation,
@@ -408,29 +435,34 @@ rules); presentation requires them. The rules:
 - Deaths, close calls, boss encounters, rescues, hidden discoveries and recorded
   consequences of losses are emphasized. Career or trait changes appear with the
   event their recorded reason references. A refusal after a broken promise keeps
-  both events as evidence. Recurring parties, specialist smithing and
-  information dealing get authored storylet treatment when the history supports
-  them.
+  both events as evidence. A shape the story pack recognises in the life is a
+  candidate line in its storylet's words.
 - Several events of one kind in one life are one line. A template's `many` is
   its counted form: each token of `text` then stands for everything the single
   lines named, said once each as a row (three by name, then how many more),
   `{count}` is how many there were and `{times}` how often. The line runs from
   the first of them to the last and keeps the evidence of all of them. Rows and
   count words are authored beside the templates (`biography-list-*`,
-  `biography-count-N`, `biography-times*`). A kind with no `many` is never
+  `biography-count-N` up to three and `biography-amount-*` past it,
+  `biography-times*`, `biography-col-*`). A kind with no `many` is never
   gathered, and neither is a line that must be told (a death, a floor's fall).
 - Which lines a life tells is decided by how common their kind is in this world.
   A line's kind is its sentence with the people and the figures taken out, and
   it is held by every life that could be told it. The rarest kind is told
-  first; significance orders only lines equally rare. A kind one life in *k*
+  first; among lines equally rare, emphasis (a death, then a recorded consequence,
+  then a recognition) and then notability decide. A kind one life in *k*
   holds is told only among a life's first *k* lines, so what a third of the
   lives have is told in a life with at most two rarer things and what more than
   half have only where nothing else is. A gathered line is as rare as the
   rarest thing in it, or as having that many of the kind where that is rarer:
   one refusal is common and nine are not. Deaths and floor clears are told
   first and regardless.
-  Two lines of one theme at most. A way of life earned and later lost is one
-  line from the one day to the other.
+  Two lines of one theme at most (one each for the field, the town and a trade).
+  A way of life earned and later lost is one line from the one day to the other.
+- After choosing, a line that rests on the one before it (one of its events was
+  caused directly by one of the earlier line's) is told with it as one sentence
+  (`life-because`), and the lines are cut into at most five chapters, each opening
+  on a turn of the life (a career or nerve line) and holding at least two lines.
 - A milestone uses its exact date; a date range is for a sustained arc or for
   several events gathered into one line, never a
   run of routine receipts. Lines describe the protagonist implicitly, with
@@ -446,13 +478,15 @@ rules); presentation requires them. The rules:
 belong to `chronicle` and `why`; what each reason weighed belongs to `why`'s JSON
 and `trace`. No line prints a share or a level as a figure: the figures a
 biography gives are col, counts and days. Omitting a receipt changes
-presentation, not the saved chronicle. Example:
+presentation, not the saved chronicle. `bio` prints the person's name and id, the
+careers they took in order and whether they survived or the day they died, then
+the opening sentence and the lines, each `Day N · …` or `Days N–M · …`:
 
 ```
-Haru (17)
+Haru (17) — hunter → smith; died day 41
+...
 Days 2–6 · Kept returning to the hunt with Mei and Taro.
 Day 9 · Refused Ren's proposal, citing an earlier broken promise.
-Day 14 · Changed profession to smith after Taro's death.
 Day 41 · Died in Boss Room.
 ```
 
@@ -462,31 +496,49 @@ sample every time.
 
 ### `prose`
 
-`prose <run> [--packet] [--no-render]` measures how the history page's own sentences
-read, against the gate of
-[STORYTELLING-CAMPAIGN.md](STORYTELLING-CAMPAIGN.md) (I14). It reads the structures the
-page is built from (the dated lines of each life as the page tells them, the tie rows a
-sheet tells, the chapters) and the chronicle's sentences, and prints each measure with
-its gate: lives told, lines carrying a count, the commonest line, outings told twice,
-cut-off tie rows, the modal tie words, scales with a crowded rung, grammar defects (each
-pattern with a sentence that shows it), sentence shapes, sentences without evidence,
-noisy storylets, the chronicle kinds a storylet reads, and the page's size and render
-time. It exits non-zero while a gated measure is unmet. `--packet` prints instead the
-reading packet: the world's chapters, the page's list of outings, ten lives with their
-told ties (five by rank, five by a seeded draw, the same for one run every time) and
-every death, as plain text. A grammar defect found by reading is added to the pattern
-list in `report/prose.rs` with the sentence that showed it.
+`prose <run> [--packet] [--no-render] [--telling DIR] [--story DIR]` measures how the
+history page's own sentences read. It reads the structures the page is built from (the
+lines of each life as the page tells them, the tie rows a sheet tells, the chapters) and
+the chronicle's sentences, prints each measure with its gate, and exits non-zero while a
+gated measure is unmet. The gates are invariants of the telling
+([STORY.md §6.3](STORY.md#63-rules-of-telling)):
 
-`prose` states its gates as numbers (shapes at least 66 per 100 life lines, at least 100 chronicle
-kinds read by a storylet). A line a person's own totals tell (`BiographyLine.tally`) and a paragraph
-that is a count over the run need no event; every other sentence must carry one.
+| Measure | Gate |
+|---|---|
+| lives with a told story | all |
+| dated life lines carrying a count (a figure, or a number word past three) | under 15% |
+| lives sharing their commonest line | under 20% |
+| ended outings told without a verdict | 0 |
+| outings told twice in one life | 0 |
+| tie rows cut off with "and N more" | 0 |
+| the commonest tie sentence skeleton (arc, how it began, the turn, where it stands), as a share of told tie rows | under 15% |
+| crowded words shown as if they told ties apart (a scale rung holding more than 60%) | 0 |
+| known grammar defects in told sentences, and in chronicle sentences | 0 each |
+| distinct sentence shapes per 100 life lines | at least 66 |
+| told sentences with no evidence | 0 |
+| storylets told in over a tenth of lives | 0 |
+| chronicle kinds a storylet reads | at least 100 |
+
+Unless `--no-render` is given it also renders the page and records its size and render
+time, which are reported and not gated. A line a person's own totals tell
+(`BiographyLine.tally`) and a paragraph that is a count over the run need no event. Each
+grammar-defect pattern (`PATTERNS` in `report/prose.rs`) is printed with a sentence that
+shows it; a defect found by reading is added there with the sentence that showed it.
+
+`--packet` prints instead the reading packet, plain text for judging the page by reading:
+every chapter of the last tab (front page, threads, meanwhile, records, gazette, ending),
+the notable outings, ten lives (five by rank, five by a draw seeded from the run, the
+same every time) each with its opening, lines, outings, nerve lines and told ties, and
+every death.
 
 ### `notable`
 
-`notable <run> [--top N] [--explain EVENT]` prints the most notable events of a run with the
-parts of each score (rarity, consequence, stakes, novelty, closure), and `--explain` says why
-one event scored as it did. The history page's threads, front page, people and gazette, the
-Monument and every life's editor read the same reckoning.
+`notable <run> [--top N] [--explain EVENT]` prints the N (default 25) most notable events
+of a run with the parts of each score (rarity, consequence, stakes, novelty, closure;
+[STORY.md §6.2](STORY.md#62-notability)). `--explain` prints one event's line, its rank
+among all events, its parts and a line for each direct cause. Every life's editor, the
+why view and the history page's threads, front page, people and gazette read the same
+reckoning.
 
 `health` also reports, per seed, the share of events with a recorded cause and with a
 second link (by kind in `health.json`) and the crowding of the warmth, trust and respect
@@ -501,11 +553,24 @@ words.
   name, `belief <kind>(a,b)`, `memory of <name>`, `commitment N`, `event N`) and
   never what each weighed. `summary`, `item`, `rel` and the client's `journal`
   render events the same way.
-- `stories`: the emergence patterns detected (actors and evidence), then the
-  observe-storylet matches (§8); filter by `--storylet` and `--actor`.
+- `stories <run>`: one JSON object per story match (storylet, cast, completing event,
+  evidence, whether it is a repeat, and what it says); filter by `--storylet` and
+  `--actor`. `--story DIR [--overlay FILE]...` recognises the run again with another
+  tree's patterns, and `stories <run> why-not <STORYLET> [--bind VAR=PLAYER]...` says
+  where each trigger event's binding stopped ([STORY.md §5](STORY.md#5-the-runtime-and-its-tools)).
 - `rel <run> <a> <b>`: each direction's relationship (affinity, trust, respect,
-  familiarity, friend, last contact, memory ring) and every event both took part
-  in.
+  familiarity, reliability in information, craft, care and promises, routine
+  promises kept and broken, fights on the same side, friend, last contact, where
+  last seen, whether known dead, known occupation, memory ring) and every event
+  both took part in.
+- `trait-value <batch> [--json]`: for each trait and level, sets its holders against
+  everyone else across a batch's saved runs (alive, level reached, col held, standing),
+  with 95% bootstrap intervals over runs and a verdict against the trait's price
+  (liability, advantage, as priced, within noise, too few to judge), then the same by
+  thirds of each temperament axis. The runs must share one content fingerprint.
+- `cast <batch>`: what became of each authored cast member in every world of a batch
+  (death and its cause, level, career, weapon, closest tie, what they were known for),
+  then one line per person across the worlds.
 
 Fights have their own bench, `battlelab` (`cargo run -q -p a2-battlelab --
 --help`); the commands, suites and tuning loop are in
@@ -542,8 +607,9 @@ the main debugging tool for cognition.
 
 ## 5. Provenance and propagation
 
-- `item` prints an item's record (kind, owner, plus, durability, owners in order,
-  upgrades, kills, facts, author, last mending, what it was won from) and each
+- `item` prints an item's record (kind, owner, plus, durability, when and by whom
+  it was made and its grade, owners in order, upgrades, kills, facts, author, last
+  mending, what it was won from) and each
   chronicle event that names it. The history page tells the same as a story (§9).
 - `fact` prints every propagation record of one fact (time, learner, value,
   confidence, source, hops), in order: the spread from the first observation,
@@ -552,14 +618,16 @@ the main debugging tool for cognition.
 ## 6. Batch experiments
 
 `batch` runs N seeds and writes, under its output directory (which must not
-exist), one run directory per seed (`s<seed>`) plus `metrics.json` and
-`metrics.csv` (per-seed metrics, patterns detected, timing, final hash, invariant
-errors), `biographies.txt`, `biography-grades.csv` and `qualitative-review.json`
-(the review of §8) and `evaluation.json` (the gates of §8). `--seeds` is a range
+exist), one run directory per seed (`s<seed>`) plus `metrics.json` (per seed: the
+metrics, the storylets matched, timing, peak state, final hash, invariant error),
+`metrics.csv` (the seed and each metric), `biographies.txt`, `biography-grades.csv`
+and `qualitative-review.json` (the review of §8) and `evaluation.json` (the gates of
+§8). `--metrics-only` stops after the metrics, writing no review or evaluation and
+running none of the evaluation's replays. `--seeds` is a range
 `A..B` (inclusive, ascending, at most 10,001) or a comma list, without repeats.
 The default is `1..3`, suitable for diagnostic comparisons; one seed is enough to
-smoke-test a merge. The current balance campaign and confirmation requirements are
-in [TUNING.md](TUNING.md). Three seeds do not establish clearing reliability.
+smoke-test a merge. Balance confirmation requirements are in
+[TUNING.md](TUNING.md). Three seeds do not establish clearing reliability.
 
 `compare A B` needs two batches with the same seeds. For every metric measurable in
 both it prints the median in A and in B, the paired median difference, a 95%
@@ -573,11 +641,13 @@ global attempts and passes, and a boss ID must be within
 that row's pack. Such an omitted count is measured zero. An explicitly
 unavailable metric, a missing rate or legacy data without metadata remains
 unavailable. Rates appear first, followed by final outcomes and other metrics.
+Each row also gives the pilot seed estimate described below; unlike `ablate` and
+`sweep`, `compare` keeps timing metrics.
 
 ### Ablations and scalar sweeps
 
 `ablate --seeds 1,2,42 --day-cap 200 -o experiments/off` runs a whole-pack
-baseline and six paired variants. Each disables one subsystem:
+baseline and seven paired variants. Each disables one subsystem:
 
 | Variant | Exact content transformation |
 |---|---|
@@ -587,6 +657,7 @@ baseline and six paired variants. Each disables one subsystem:
 | `shelf` | Remove remedies and reset apothecary rules. |
 | `styles` | Remove fighting-style definitions. |
 | `cast` | Disable authored population members, retaining ordinary seeded population generation. |
+| `gossip` | Set `gossip-facts` to 0, so no news is passed on automatically. |
 
 `--only eating,medicine` selects a diagnostic subset; `--only none` runs one
 neutral variant. The neutral variant retains the same pack fingerprint, final
@@ -632,21 +703,23 @@ do not establish that a ten-percent change can be detected.
 
 ### Standard metrics
 
-Keys in `metrics.csv` (`summary` prints them all):
+Keys in `metrics.csv` (`summary` prints all but the batch-only cost and narration
+keys). The main groups:
 
 | Group | Metrics |
 |---|---|
-| Outcome | `clear_day` (absent without a clear); `deaths`, `deaths.cause.*`, `.zone.*`, `.day`; `failed_boss_attempts`; `events.<kind>` |
+| Outcome | `clear_day` (the first built floor's; absent without a clear) and `clear_day.floor<N>`; `floors_cleared`; `deaths`, `deaths.cause.*`, `.zone.*`, `.day`; `failed_boss_attempts` and `.floor<N>`; `events.<kind>` |
 | Combat | `encounters.band.<difference>.group.<size>.*`; `normal_encounter_*`; `victories.starting_level.*`; `encounters.fought/kept/flights/rescues`; `injuries.*` |
-| Society | `career.<name>`; `career_changes_per_player_permille`; `town_stayers`; `recurring_parties`; `friendships` |
-| Economy | `wealth_gini_permille`; `upgrades_by_players/npcs`; `raider_weapon_plus_p50`; `commitments.pay.*`; `material_price_spread.<item>` |
-| Knowledge | `hidden_knowledge_ever_share.HiddenHollow.d<day>`; `propagation_hops_p50`; `misinformation_*`; `events.lie` |
+| Society | `career.<name>`; `career_changes_per_player_permille`; `town_stayers`; `friendships`; `story.<storylet>` (matches that are not repeats); `groups.*`, `relationships.*`, `renown.*`, `cast.*` |
+| Economy | `wealth_gini_permille`; `upgrades_by_players/npcs`; `raider_weapon_plus_p50`; `commitments.pay.*`; `material_price_spread.<item>`; `ledger.*`; `water.*` |
+| Knowledge | `hidden_knowledge_ever_share.<hidden place>.d<day>`; `propagation_hops_p50`; `misinformation_*`; `events.lie` |
 | Commitments | `commitments.<kind>.<state>`; `obligations.*`; `raid_attendance_rate_permille` |
 | Cognition | `voluntary_switches_per_player_day_milli`; `completed_intention_duration_*`; `career_aligned_waking_share_permille`; `method_5gram_diversity_permille` |
 | Evaluated gates | `funnel.<stage>.attempts`, `.passed`, `.rate_permille`, `.refused.<reason>`; per boss, `funnel.boss<ID>.<stage>.*`; `funnel.boss_count`; `instrumentation.state_bytes` |
-| Cost | `elapsed_micros`; `decisions_per_second`; `ns_per_decision`; `beliefs_p50/p99`; `edges_p50/p99`; `chronicle_bytes_per_player_day` (raw); `chronicle_storage_bytes_per_player_day` (encoded); `snapshot_bytes`; `peak_allocation_bound_bytes` |
+| Cost | `elapsed_micros`, `decisions_per_second`, `ns_per_decision`, `day100_ns_per_decision`, `story.recognition_micros`, `peak_allocation_bound_bytes` (batch only); `beliefs_p50/p99`; `edges_p50/p99`; `chronicle_bytes_per_player_day` (raw); `chronicle_storage_bytes_per_player_day` (encoded); `snapshot_bytes` |
 | Memory of the living | `beliefs.living_p50`, `_p90`, `_p99` and `_max`: beliefs held by those alive at the end; `beliefs.at_limit_permille`: the share of them at their limit; `beliefs.kind.<kind>`: beliefs of a kind held among them all; `beliefs.kind_most.<kind>`: the most of a kind one of them holds, to set against its cap |
-| Narration | `narration.kept_fights`, `narration.summaries_citing` |
+| Narration | `narration.kept_fights`, `narration.summaries_citing` (batch only) |
+| Tempo | `tempo.*` |
 
 A metric a run cannot measure (no clear, no raids) is listed under `unavailable`,
 not given a zero.
@@ -712,19 +785,19 @@ death by trap is also `deaths.cause.trap`.
 
 ## 7. `bench`
 
-`bench` runs seed 42 at each population in `--players` (default `100,1000`) and
-uses `--day-cap` (default `60`). It appends complete metric rows to
-`--output` (default `experiments/bench.json`), including code identity, population,
-cap, final hash and instrumentation flags. Existing CSV results remain on disk;
-new measurements use JSON. The speed gate is < 5 s per 100-player run from an
-uninstrumented release build; the 1,000-player row is informational. Performance work is in
-[PERF.md](PERF.md).
+`bench` runs seed 42 at each population in `--players` (default `100,1000`) over
+every built floor and uses `--day-cap` (default `60`). Its world content is
+`--content`; its battle rules and narration are always the repository's `content`.
+It appends complete metric rows to `--output` (default `experiments/bench.json`),
+including code identity, population, cap, final hash and instrumentation flags. It
+gates nothing: the speed gate is the batch evaluation's (§8), read from an
+uninstrumented release build. Performance work is in [PERF.md](PERF.md).
 
 ### Allocation and phase measurements
 
-The default-off `allocation-audit` feature installs a counting `System` allocator
-from the isolated, owner-approved `a2-allocation-audit` crate. Normal worldlab
-builds do not link that crate. For example:
+The default-off `allocation-audit` feature wraps the allocator in a counting one
+from the isolated `a2-allocation-audit` crate. Normal worldlab builds do not link
+that crate. For example:
 
 ```sh
 cargo run --profile iteration -p a2-worldlab --features allocation-audit -- batch --seeds 1..10 --day-cap 60 -o batches/allocation-probe
@@ -766,19 +839,19 @@ scoped runtime counter. Stack capture is deliberately outside the allocator crat
 
 ## 8. Evaluation
 
-The MVP's go/no-go ([README.md](worldlab.md#success-criteria)) is decided from
-`evaluation.json` (written by `batch`) and a human review.
+The go/no-go is decided from `evaluation.json` (written by `batch`) and a human
+review of biographies. The decision is recorded in [DECISIONS.md](DECISIONS.md).
 
-### Hard gates
+### Success criteria
 
-| Gate | Passes when |
-|---|---|
-| `native_determinism` | running each seed again from scratch ends at the stored final hash |
-| `replay` | replaying each run from its initial snapshot with its input log ends at the stored hash; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client ([protocol.md §6](protocol.md#external-replay-check)) and reads `pending-local-scripted-inputs` here |
-| `speed` | every run under 5,000,000 µs; `pending-release-build` unless worldlab was built in the `release` profile, and `pending-uninstrumented-build` when an audit feature is enabled |
-| `memory` | the sampled peak allocation bound is under 393,216 bytes per player. It counts content and all world state except chronicle backing, sampled at the start, daily and at the end, and can miss an intra-day peak |
-| `chronicle` | the largest `chronicle_storage_bytes_per_player_day` is under 2,048, including the codec envelope and every dictionary |
-| `invariants` | `validate_invariants` finds no error in any final world |
+| Gate | Passes when | How it is evaluated |
+|---|---|---|
+| `native_determinism` | the same seed gives an identical world hash from two separate native runs | `cargo xtask determinism` runs each determinism seed twice in separate processes; the batch evaluation also simulates every seed again in-process and compares the final hash |
+| `replay` | a run replays from its initial snapshot and input log to its stored hash | the evaluation replays every saved run; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client (`experiments/external_replay.py`, [protocol.md §6](protocol.md#external-replay-check)) and reads `pending-local-scripted-inputs` here |
+| `speed` | every run of the batch under 5,000,000 µs | elapsed simulation time of each run; `pending-release-build` unless worldlab was built in the `release` profile, and `pending-uninstrumented-build` when an audit feature is enabled |
+| `memory` | the sampled peak allocation bound under 393,216 bytes (384 KiB) per player | content and all world state except chronicle backing, sampled at the start, daily and at the end, so it can miss an intra-day peak ([architecture.md](architecture.md#11-memory-budget-per-player)) |
+| `chronicle` | the largest `chronicle_storage_bytes_per_player_day` under 2,048 | the lossless encoded history, including the codec envelope and every dictionary; raw postcard size remains a diagnostic |
+| `invariants` | no run's final world fails `validate_invariants` (col conserved except at documented sources and sinks, every item with exactly one owner or location, no player in two places, every commitment ending in exactly one terminal state) | `validate_invariants` on every run, and the property tests of `cargo test` |
 
 `cargo run -p a2-worldlab --features memory-audit -- audit-memory runs/my-world`
 replays a preserved run with passive allocation instrumentation, requires the
@@ -787,19 +860,23 @@ gate, with no speed claim).
 
 ### Emergence
 
-Three patterns are required (`low-risk-town-stayers`,
-`broken-commitment-refusal`, `recurring-party`), and the floor must clear through
-normal simulation. Each must occur in at least `floor(14 × seeds / 20)` seeds (two
-of three, seven of ten); this
-is checked only for a batch of at least three seeds in which every run has 100
-players and a 365-day cap, and any other batch reports `diagnostic` with the counts.
-`specialist-smith`, `information-broker`, `death-caused-career-change` and
-`hidden-location-three-hops` are diagnostics and block nothing. The spread of
-first-clear days is reported without a minimum (10 days is shown as met or not).
+A batch is judged on emergence only when it has at least three seeds and every run
+has the pack's population and a 365-day cap; any other batch reports `diagnostic`
+with the counts. Each requirement must hold in at least `floor(14 × seeds / 20)`
+seeds (two of three, seven of ten):
 
-The emergence checklist of [README.md](worldlab.md#success-criteria) is made of
-**observe storylets** ([STORYLETS.md](STORYLETS.md)), so it is computed, not
-eyeballed, and the same patterns become story beats in biographies.
+- every storylet the story pack marks `required` matches: today `recurring-party`,
+  the same three people hunting together eight times ([STORY.md §5.1](STORY.md#51-the-corpus));
+- the `town_stayers` metric is positive: at least five people who lived past day 3
+  and after it were recorded nowhere but safe places and the lowest field, whose
+  mean boldness is below the population's;
+- the first built floor clears through normal simulation (`clear_day`).
+
+Every other storylet is a diagnostic: counted per batch in `counts`, blocking
+nothing. `clears_by_floor` counts the clears of the floors above, and the range of
+first-clear days is reported against a 10-day target without a minimum. Matches are
+recognised from recorded events and their causal references, so the checklist is
+computed, not eyeballed, and the same matches become lines in biographies.
 
 ### Biography review
 
@@ -820,13 +897,11 @@ biographies 0–2 on:
 Pass: median total ≥ 8/12, and < 10% of biographies score ≤ 4.
 `qualitative-review.json` and `evaluation.json` carry the status
 `pending-human-grades`; the review stays a required gate until a reader grades.
+Failing it sends the next work to cognition, not to more content.
 
-### Model trials
-
-Model-driven life trials and a blind lineup (LLM-played lives mixed with
-simulated ones) are optional research and not built; `evaluation.json` lists the
-blind lineup as `not-required-for-mvp`. External-controller verification uses scripted inputs
-and input-log replay to the same hash.
+Model-driven life trials and a blind lineup (LLM-played lives mixed with simulated
+ones) are optional research and not built; `evaluation.json` lists the blind lineup
+as `not-required-for-mvp`.
 
 ### The verdict
 
@@ -835,84 +910,26 @@ chronicle gate, the memory gate or the invariants fail, when a release build is
 too slow, or when the emergence gate applies and fails; otherwise
 `pending-hard-and-human-gates`. The automated gates never say go on their own.
 
-### Success criteria
-
-A run is judged by `worldlab batch` over three seeds, which writes
-`evaluation.json` (hard gates, emergence, the qualitative review's status and the
-go/no-go) beside the batch's `metrics.json` and `metrics.csv`. The decision is
-recorded in [DECISIONS.md](DECISIONS.md). [worldlab.md](worldlab.md#8-evaluation)
-describes the evaluation.
-
-#### Hard gates (must pass)
-
-| Gate | Threshold | How it is evaluated |
-|---|---|---|
-| Determinism | Same seed gives an identical world hash from two separate native runs | `cargo xtask determinism` runs each determinism seed twice in separate processes. The batch evaluation also re-simulates every run in-process and compares the hash |
-| Replay | A run with an external player replays from its input log to the same hash | The evaluation replays every saved run from its snapshots and input log to its saved hash, and reports `external_replay` as pending until a scripted external run (`experiments/external_replay.py`) is verified |
-| Speed | 100-player run to first clear (or 365 days) in **< 5 s** | Elapsed time of each run; the gate reads `pending-release-build` unless worldlab is a release build |
-| Memory | Peak simulation state **< 384 KB per player** (excluding chronicle) | The sampled allocation bound ([architecture.md](architecture.md#11-memory-budget-per-player)); `audit-memory` gives the instrumented peak |
-| Chronicle | **< 2 KB per player per sim-day** average | `chronicle_storage_bytes_per_player_day`, from the actual lossless encoded history; raw postcard size remains a diagnostic |
-| Invariants | Property tests pass; no run's final world fails validation: col conserved except at documented sources and sinks, every item has exactly one owner or location, no player in two places, every commitment ends in exactly one terminal state | `cargo test`, and `validate_invariants` on every run |
-
-#### Required emergence (across three seeds; each item in at least 2 of them, none hardcoded)
-
-- A town-stayer group (alive after day 3 and never past the West Field, the first
-  field) of at least 5 players, whose mean boldness is below the population's.
-- A broken commitment followed by the wronged player later refusing a proposal from
-  the breaker, with the broken commitment in the refusal's causal chain.
-- A recurring party (the same 3 members, at least 5 hunts together).
-
-The floor must clear through normal simulation in at least 7 of the 10 seeds by the
-365-day cap. The 30 to 60 day range remains a balance target.
-
-The patterns are detected by `a2_analysis::stories` from recorded events and their
-causal references. The evaluation computes the required occurrences as
-`floor(14 * seeds / 20)` (2 for three seeds, 7 for ten) and reports pass or fail when the batch has
-at least three seeds of 100 players with a 365-day cap; any smaller batch reports
-`diagnostic`.
-
-#### Emergence diagnostics (reported, without required occurrence rates)
-
-These systems and their evidence detectors are kept, and counted in every batch:
-
-- A smith who upgrades at least five other players' weapons.
-- An information or guide seller with at least five distinct customers.
-- A career change caused by a witnessed death (reason codes show it).
-- Hidden-location knowledge spreading through three hops.
-
-First-clear day variation is also reported (the range, with a 10 day target)
-without a minimum spread. These diagnostics do not block acceptance; the hard and
-qualitative gates still apply.
-
-#### Qualitative gate
-
-For three seeds, sample 5 survivors and 5 dead per seed (30 biographies), read them,
-and grade each from 0 to 2 on: distinct, coherent, shaped by relationships, shaped
-by knowledge, shaped by material conditions, persistent across time. Pass: median
-total at least 8 of 12, and fewer than 10% of biographies scoring 4 or less.
-`worldlab batch` extracts the sample and writes `biography-grades.csv` and
-`qualitative-review.json`; the status stays pending until a reader grades. Failing
-this gate sends the next work to cognition, not to more content.
-
-Paid LLM play trials and a blind lineup mixing LLM-played lives with simulated lives
-are optional experiments, not verification requirements.
-
 ## 9. One-run world history
 
 `make run SEED=1` builds and caches the iteration-profile worldlab executable,
-runs one simulation with the exercise profile through its ending or the 180-day limit, writes a fresh
-`runs/run.*/` directory with the run (§2) and `history.html`, and prints the path.
-Open the HTML directly in a browser: its styles are embedded and it needs no
-server, network or paid model call. The iteration profile keeps this loop quick; it
-does not certify the release performance gate.
+runs one simulation with the exercise profile through its ending or `DAYS` (default
+90), writes a fresh `runs/run.*/` directory with the run (§2) and `history.html`,
+and prints the path. Open the HTML directly in a browser: it is one self-contained
+file whose styles and scripts are embedded, and it needs no server, network or paid
+model call. It needs JavaScript to expand its shared entries; without it the page
+says so and shows nothing. The iteration profile keeps this loop quick; it does not
+certify the release performance gate.
 
 The equivalent is `worldlab world --profile exercise --seed 1 -o runs/my-world` (which runs, saves, then
 renders) or `worldlab history runs/my-world` on a saved run. `history` only reads;
 it does not simulate or replay, and works with any build whose pack and snapshot
 formats are compatible.
 
-The page's stylesheet (`style.css`), scripts and templates (`templates/*.html`)
-live in `crates/worldlab/src/report/` and are compiled into the executable.
+The page's stylesheet (`style.css`), scripts (`minisearch.js`, `search.js`,
+`deferred-ref.js` and `app.js`, joined into one module in that order) and templates
+(`templates/*.html`) live in `crates/worldlab/src/report/` and are compiled into the
+executable.
 `worldlab history RUN --assets crates/worldlab/src/report` reads the same files from
 that directory instead, so a change to any of them is seen by rendering again, with
 no rebuild. The directory must hold the whole set; a missing file is an error and is
@@ -941,37 +958,33 @@ every template:
   compares them.
 
 `templates/ui.html` holds the parts shared between templates as macros (`facts`,
-`story`, `gearlist`, `worklist`, `rank`, `karma_bar`, `valence`); a template takes the
-ones it uses with `{% from "ui.html" import … %}`.
+`story`, `story_line`, `gearlist`, `worklist`, `rank`, `ranked`, `karma_bar`,
+`hp_bar`, `nerve_bar`, `valence`, `chips`, `lane` and the other drawing parts); a
+template takes the ones it uses with `{% from "ui.html" import … %}`.
 
 Every panel, sheet and drawing is laid out by a template: a renderer computes what it
 says (figures, sentences, the coordinates of a drawing's marks) and a template writes
 the elements. `templates/blocks.html` lays out a sheet that is a plain run of parts
 (an opening line, grids of facts, headed timelines); a sheet with a layout of its own
-has a template of its own. What Rust still writes as markup is deliberate and small:
-
-- the mention link itself (`Ctx::link_marked`) and the library's `<template>` wrapper,
-  which are written hundreds of thousands of times a page and are kept off the
-  template engine for that reason;
-- the shared-fragment bank and the icon symbols (`fragments.rs`, `icons.rs`), which are
-  page machinery and not design;
-- a few inline tags inside composed sentences (a `<span class="meta">` aside, a line
-  break in a list of lines), which travel with the sentence;
-- a fight's blow-by-blow telling, which `a2-battle-text` writes beside the narration
-  it lays out.
+has a template of its own. The tags written hundreds of thousands of times a page (a
+mention, a library entry, the shared-fragment bank and its markers, an inline aside or
+line break inside a composed sentence) are scalar templates (`report/assets/scalar.rs`):
+templates with named slots only, compiled once into their literal pieces so each use
+writes straight into its string without the template engine. Icons are drawn from
+`templates/icon-defs.html`. A fight's blow-by-blow telling is written by `a2-battle-text`
+beside the narration it lays out.
 
 The report panels are registered in `report/panels.rs`: each entry names its
 title, anchor, place around the chapters, visibility rule and renderer. The same
 order drives the guide and story. Person and fight sections have their own
 ordered registries in `report/person.rs` and `report/fight.rs`, with section
 renderers in separate files. A new panel or section needs its renderer and one
-registry entry. A person's section also names its column: who they are in a line runs across
-the top of the sheet; the wide column tells the life (lifeline, story, works, ties,
-knowledge, journal); and how the person stands (the figures a reader looks for first,
-what they carry, who they are, standing, livelihood, company, things) runs down the
-narrow one beside it.
+registry entry. A person's section also names its column: the wide column tells the
+life (lifeline, life story, notable events, notable works, relationships, knowledge);
+how the person stands (figures, kit, character, standing, livelihood, things of note)
+runs down the narrow one beside it.
 
-**The head of how a person stands** is who they are in a line, then the figures a
+**Figures**, the head of how a person stands, is who they are in a line, then the figures a
 reader looks for first: server rank, total XP, wallet, where they are, the level of
 their fame, their hidden karma as a bar, and the band they are in with a link beside it
 to every band they have been of (`Ref::Bands`, key `nP`: each band and their part in
@@ -984,7 +997,7 @@ no separate nerve, renown or bands section.
 
 **The lifeline** is one life on the scale of the run: level and purse as two lines, a
 bar for each state held (nerve broken last), and under them the courses of stress, karma
-and fame. Each course is a line with a dot at the five changes that moved it most; a
+and fame. Each course is a line with a dot at the three changes that moved it most; a
 dot says what it was (the day, the cause, the change and where it left them) when it is
 pointed at or focused. Stress is read from the nerve changes in the chronicle. Karma is
 replayed from the chronicle's karma judgments with the world's daily settling toward
@@ -994,10 +1007,9 @@ including days with no completed activity; previous days freeze at their closing
 midnight, and the final sample records the current minute. Forgetting, confidence
 decay and holder deaths therefore appear in the line. A subject's fame continues after
 their death, and its endpoint, sheet figure and ranking all use the same recorded
-value. Dots mark the five largest positive day-over-day rises, with equal rises in
-ascending day order. Propagation receipts do not supply fame values. Older saved runs
-without this series are rejected by snapshot format 45 and run format 14; the reader
-never fabricates missing history. A course with nothing to show is not drawn.
+value. Fame's dots mark the three largest positive day-over-day rises, with equal
+rises in ascending day order. Propagation receipts do not supply fame values, and the
+reader never fabricates missing history. A course with nothing to show is not drawn.
 
 **A way of life someone came by** (a name earned by how they spent their leisure,
 what a nerve test left, what a widening journal made of them) is a link, under
@@ -1013,40 +1025,69 @@ a picture beside a name and a note of what there is of it: the weapon in hand, a
 made part, the belt and the pack. A belt or a pack with nothing in it is not drawn, and
 someone carrying nothing has no section.
 
-**Expeditions** are told in the life story, among its other lines and in the order they
-began: the days it lasted, the chip that opens it, how far it got and how many fights it had.
+**The life story** is the biography of `bio` (§2) as paragraphs: the opening
+sentence, one paragraph per chapter headed by the days it spans, a closing on where
+the living stand, and the nerve lines apart. An outing among its lines is told by
+its verdict sentence ([STORY.md §6.4](STORY.md#64-the-tellers)) with the chip that
+opens it; an outing a line already rests on is not told again.
 
 Switching floors changes the page where it stands: the reader is left at the same
 scroll position in the other floor's history.
 
-The panel refactor alone preserves the seed 1, 60-day history byte for byte.
-A separate narration correction changes summary wording: followups of one causal
-beat share a grammatical sentence, and an account of carried wounds cites that
-history without adding a duplicate recall. The original eight-day corpus
-(seeds 1 and 2, 31 kept fights) covered 878‰ of weighty events before this fix;
-a diagnostic over consecutive seeds 1 through 12 (242 kept fights) covered 893‰.
-The original two-seed test now passes its unchanged 900‰ coverage gate and
-sentence limits. The wider diagnostic did not replace the bounded test corpus.
+### The page
 
 Repeated mentions share one entry in the page's library, so each player
-biography is generated once per tab. A sticky sidebar opens search, names the
-floor in view (a menu when there are several), and links every history
-chapter. Its Floor guide card opens the page's largest dialog, a four-column directory: Players,
-Bestiary, Places and Floor bosses. Each column scrolls under its own heading while
-the dialog holds still. The player column lists everyone and sorts
-by fighting, every recorded field and the three nerve measures; a row is the place,
-the name over the figure the place is by, and a rank
-course across the floor snapshots (the life's levels when there is one snapshot). Equal ranks go to the
-lower player id. The other columns group creatures, places and bosses by
-reached floor, with what belongs to no floor last; creatures show their level, bosses say whether they have fallen,
-and a place's sheet names its floor. A story section is headed by its title alone. The story starts with the run's
-timeline, the economy and the floors as maps (all below), then its chapters,
-the notable groups, the world's knowledge, the notable works and the things
-with a history; it does not repeat the leaderboard. The page keeps its desktop layout at every width. Wallet-loss events remain in the chronicle and can still
-affect drift, but they are omitted from life-story beats and their causal prose.
-The seed is in the page title and nowhere else. A sheet shows only what says
-something new: a kind line is not repeated as a fact, a fact the heading or table
-already gives is left out, and what is empty is not mentioned.
+biography is generated once per tab. Each tab tells its stretch in this order:
+
+1. **The masthead**: the title, a line on the run, and the timeline (`#timeline`).
+2. **Before the chapters**: the floors as maps (`#places`), then the economy
+   (`#economy`).
+3. **The chapters** (`#chapter-N`, from 0): an overview; the front page (ten
+   headlines, the latest falls of a floor's lord pinned first and at most two of one
+   family, then up to twelve living people, each with a by-line from their most
+   notable deed); up to eight threads; a meanwhile of up to twelve single notable
+   events; the records (the counts the threads leave out: beginnings, parties, work and
+   trade, consequences, nerve, exploration); the gazette (the last seven days, up to
+   three towns a day, two things each); and the ending, which says how the floor or the
+   run ended, a stall or a still-running boundary included. Threads, the front page
+   and the gazette read the notability reckoning; storylet `history` lines are told
+   inside their threads (at most three a thread) or in the meanwhile
+   ([STORY.md §6.4](STORY.md#64-the-tellers)).
+4. **After the chapters**, in this order: the kitchen and the line (`#work-bouts`),
+   notable events (`#events`), notable works (`#works`), notable expeditions
+   (`#expeditions`), companies and households (`#groups`), bands and guilds
+   (`#bands`), the Monument (`#monument`), fame and karma with the crime ledger
+   (`#renown`), what was known (`#knowledge`), notable things (`#things`) and small
+   wonders (`#moments`).
+
+The sidebar guide holds three short lists: the run at a glance (timeline, floors,
+economy), its story (the chapters) and its records (the panels after the chapters).
+Its shortcut buttons open search (`/`) and the Floor guide (`w`). The Floor guide is
+the page's largest dialog, a four-column directory: Players, Bestiary, Places and
+Floor bosses. Each column scrolls under its own heading while the dialog holds
+still. The player column lists the tab's first `LISTED_PLAYERS` (200) by standing,
+can be searched by name and sorted by fighting, every recorded field and the three
+nerve measures; a row is the place, the name over the figure the place is by, and a
+rank course across the floor snapshots (the life's levels when there is one
+snapshot). Equal ranks go to the lower player id. The other columns group
+creatures, places and bosses by reached floor, with what belongs to no floor last;
+creatures show their level, bosses say whether they have fallen, and a place's
+sheet names its floor.
+
+A story section is headed by its title alone. The page keeps its desktop layout at
+every width. Wallet-loss events remain in the chronicle and can still affect drift,
+but they are omitted from life-story beats and their causal prose. The seed is in
+the page title and nowhere else. A sheet shows only what says something new: a kind
+line is not repeated as a fact, a fact the heading or table already gives is left
+out, and what is empty is not mentioned.
+
+### The Monument
+
+The Monument (`#monument`) is every death of the tab's stretch in order, each a
+sentence that opens the death's sheet, with who mourned them; a place that took
+three or more is said once before its rows (`report/monument.rs`).
+
+### Mentions, tooltips and sheets
 
 Every entity in the prose (player, place, boss, creature, item, recorded fight) is a
 link, battle logs included, and so is every term of the game: a status, wound, body
@@ -1077,12 +1118,29 @@ close button and a click on the dimmed surround each dismiss the topmost only, a
 focus returns to the link that opened it. A link to something already open returns
 to it. While a dialog is open the page behind is inert and does not scroll. The
 address names the topmost dialog, so `history.html#p0` (player 0) or `#e12` (kept
-fight 12) opens that sheet directly; the other keys are `l` (place), `b` (boss),
-`m` (creature), `k` (kind of item), `g` (a piece of gear), `s` (a followed count of
-food, drink, remedies or fish), `w` (a notable work, by the chronicle event it is
-told at), `c` (a hunting company), `h` (a household), `r` (a raid's company), `y` (the why of a
-chronicle event), `d` (a death, by the player), `f` (a fact of note) and `a` (one person's history with a way of life). An address may
-name a tab before the key (see below); without one it means the last tab.
+fight 12) opens that sheet directly. The keys (`Ref::key` in `report/sheets.rs`):
+
+| Key | Opens |
+|---|---|
+| `p` | a player |
+| `l`, `b`, `m` | a place, a boss, a creature |
+| `k` | a kind of item (`k{id}g{grade}` for one grade of it) |
+| `g` | a piece of gear |
+| `s` | a lot: a followed count of food, drink, remedies or fish |
+| `e` | a kept fight |
+| `w` | a notable work, by the chronicle event it is told at |
+| `x` | an expedition |
+| `u`, `n{P}` | a band; every band one person has been of |
+| `c`, `h`, `r` | a hunting company, a household, a raid's company |
+| `y` | the why of a chronicle event |
+| `d` | a death, by the player |
+| `f{kind}x{a}x{b}` | a fact of note |
+| `q{P}x{S}` | one person's work record in a craft |
+| `a{P}x{T}` | one person's history with a way of life |
+| `t{counted}x{rarity}` | the followed things of one rarity |
+
+Terms of the rules and the Floor guide have keys of their own. An address may name a
+tab before the key (see below); without one it means the World tab.
 
 Each entry is rendered once into an inert `<template>` library with its tooltip text,
 however often it is mentioned, and a mention carries only its key, so file size grows
@@ -1093,10 +1151,11 @@ explanations; it does not eagerly render the entire content vocabulary.
 ### Notable events and notable works
 
 After its chapters a tab lists the notable things of its stretch in two sections, chosen
-alike: **Notable works** under `#works` holds only what was made (a first of a recipe,
-the finest work of a craft yet, a masterwork, a piece made to order or a prosthetic; the
-kinds in `a2_analysis::works`'s tangible list), and **Notable events** under `#events`
-holds the rest. Person sheets and the timeline carry the same two lists. What
+alike: **Notable events** under `#events`, then **Notable works** under `#works`, which
+holds only what was made (a first of a recipe, the finest work of a craft yet, a
+masterwork, a piece made to order or a prosthetic; the kinds in `a2_analysis::works`'s
+tangible list); events hold the rest. Person sheets and the timeline carry the same two
+lists. They keep a rarity score of their own, not the notability reckoning. What
 was caught, made, found, kept and lost that few in the world did, beside the kept
 fights and chosen the same way, by a threshold and not by hand. `a2_analysis::works`
 reads them from the chronicle and resolves nothing again. Each kind of event the
@@ -1161,26 +1220,28 @@ Every time a person or a group leaves a safe place is one expedition
 lists the notable expeditions of its stretch, under `#expeditions`
 (`crates/worldlab/src/report/expedition.rs`; what is listed is
 `a2_analysis::expeditions::notable`). The list is for what stands out, so each heading
-has a bar and shows at most three outings (`PER_NOTE`):
+has a bar and shows at most three outings (`PER_NOTE`), in this order:
 
 - **Raids on a boss**: a march that brought down its boss, lost someone, or went in
   force (three people or more, `RAID_COMPANY`). A raid call is often signed and walked
   by one person who comes home having fought nothing; that is not listed. A boss's fall
   ranks first, then the dead, then the company's size and fights.
-- **The furthest down** and **The richest**: records. An outing is in the running only
-  if it went deeper (higher floor, then level), or took more col, than every outing the
-  history holds that set out before it, so these name who first got somewhere, not
-  everyone who got there again.
-- **The deadliest**: outings that lost two people or more. One death is the ordinary
-  price of going out alone and is on that person's own story.
+- **The furthest down**: a record. An outing is in the running only if it went deeper
+  (higher floor, then level) than every outing the history holds that set out before
+  it, so this names who first got somewhere, not everyone who got there again.
+- **The deadliest**: outings that lost two people or more (`DEADLIEST_LOST`). One
+  death is the ordinary price of going out alone and is on that person's own story.
+- **The richest**: a record, as the furthest down is, by col taken.
 - **What was found**: outings that found three hidden things or more (`FINDS_LEAST`);
   a chest does not count.
 
-Traps met is no longer a heading: a trap count is incidental to an outing, and many outings tie at
-four or five. A heading with nothing that
-clears its bar is not shown, and a stretch with none has no list. An outing is
-listed in the tab of the stretch it set out in. Each line says who went, from where,
-how far, how many fights and how it ended, and ends in a chip that opens its sheet.
+A trap count is incidental to an outing and is no heading. An outing is listed once,
+under the first heading it earns, and one still out is not listed. A heading with
+nothing that clears its bar is not shown, and a stretch with none has no list. An
+outing is listed in the tab of the stretch it set out in. Each line is the outing's
+verdict sentence (`outing-<verdict>` in the telling pack, with how it went out, what
+for, where it got to and its defining beat; [STORY.md §6.4](STORY.md#64-the-tellers)),
+and ends in a chip that opens its sheet.
 
 **An expedition's sheet** is built like a fight's: what it came to, then what happened.
 
@@ -1196,11 +1257,14 @@ how far, how many fights and how it ended, and ends in a chip that opens its she
   for when), everyone who put their name to it with what became of the promise, the
   muster, who left before it was over, the plan it agreed phase by phase with how sure
   it was and whether each was right, the other times it set out, and what the boss's
-  fall paid each of them, from the kept fight's receipt. Its battle list shows every
-  fight the outing logs or retained fight records identify, in time order, with the
-  enemy, place, outcome and recorded costs and rewards; a retained fight opens its
-  full battle sheet. If saved tallies count fights whose individual log lines were
-  not kept, the sheet says how many cannot be detailed.
+  fall paid each of them, from the kept fight's receipt. The raid's company sheet
+  (`r`) carries its battle list: every fight the outing logs or retained fight records
+  identify, in time order, with the enemy, place, outcome and recorded costs and
+  rewards; a retained fight opens its full battle sheet. If saved tallies count
+  fights whose individual log lines were not kept, it says how many cannot be
+  detailed.
+- **Nerve**: a row per member with their stress on entry and after, and between them
+  the stress at each recorded stage.
 - **The route.** The outing as the ground it crossed (`templates/route.html`): safe
   ground at the top, the field under it, then each level of the labyrinth it stood on,
   tinted as the floor's map tints them. A stop is drawn for each place in the order it
@@ -1280,15 +1344,14 @@ pantry what is of no lot is used first, and then the oldest lot.
 
 A person's sheet has a block of the things of note they made, the lots they cooked,
 brewed, mixed or landed, the things of note they carried, and the lots they hold. A
-kind's sheet names the lots of that kind. After the notable works a tab lists its
+kind's sheet names the lots of that kind. After what was known a tab lists its
 **notable things** (`#things`): the things and lots of the stretch whose story weighs
 at least `WORTH_LISTING` (800: two changes of hands and a boss's fall, or four changes of
 hands), ranked by how much (hands, kept fights, a boss's fall, temperings, people
 who had some), the first five each under its own name with its story in a line, and the
 count of the rest. Almost every made or bought thing is handed on or tempered once, so
-a lower bar listed the run's ordinary traffic (92 things with a history in a 60-day
-run, seven of them at or above the bar); the rest stay on the sheets of whoever made or
-carried them.
+a lower bar would list the run's ordinary traffic; the rest stay on the sheets of
+whoever made or carried them.
 
 ### A tab per floor
 
@@ -1296,29 +1359,30 @@ The page has one tab for each floor the run completed, holding the history as it
 stood at the minute that floor's boss fell (the floor's snapshot, §2): the
 standings, every sheet with the life story as far as it had gone, the fights kept
 by then, and the people, creatures, places and bosses reached by then in the Floor
-guide's four columns. A run
-that stopped on a floor it had not completed (everyone dead, stalled, the day
-cap, still running) ends on that floor's tab, labelled unfinished and standing at
-the end of the run. A run that ended at its last floor's fall has no tab after
-that floor's. The last tab is the one shown first, and a run on one floor has one
-tab.
+guide's four columns. If anything was recorded after the last completed floor, the
+floor the run was on gets a tab too, labelled unfinished and standing at the end of
+the run. Last comes the **World** tab, which stands at the end of the run and tells
+all of it whatever floors it climbed; it is the tab shown first. A run on one floor
+that cleared it has two tabs: the floor's and the World.
 
-A tab's chapters tell its floor: what was recorded after the floor below fell
+A floor's chapters tell its floor: what was recorded after the floor below fell
 (from the start, for the first) up to its own moment. What a chapter says of how
 things stand (who lives, careers, the largest purse) is the tab's moment's, and
 a pattern is told in the tab whose stretch holds some of its evidence. The
 ending chapter says how that floor ended. What a codex entry counts across
-players it counts at the tab's moment, and says so ("when floor 1 fell").
+players it counts at the tab's moment, and says so ("when floor 1 fell"). The
+panels of a floor's tab (groups, bands, the kitchen and the line, small wonders,
+the economy, knowledge, the registries and the crime ledger) cover only its
+stretch and its floor's own places; fame and karma are standings at its moment.
 
-The tab bar is at the top of the world guide and stays there as the guide
-scrolls. A tab is a link: `history.html#floor-1` shows that tab, `#floor-1/p0`
-opens player 0's sheet as that tab has it, and `#floor-1/chapter-2` goes to its
-third chapter. A name with no tab before it (`#p0`, `#chapter-2`) means the last
-tab, and the last tab's own addresses are written that way. Choosing a tab is a
-step in the browser's history, so Back returns to the tab before; opening and
-closing sheets rewrites the address in place, tab included. Sheets, tooltips and
-the guide work inside the shown tab, and a mention opens that tab's entry and no
-other's. Without the script every tab is shown, one after another.
+The floors are a pager fixed to the foot of the window, World first. A tab is a
+link: `history.html#floor-1` shows that tab, `#floor-1/p0` opens player 0's sheet
+as that tab has it, and `#floor-1/chapter-2` goes to its third chapter. A name with
+no tab before it (`#p0`, `#chapter-2`) means the World tab, whose own addresses are
+written that way. Choosing a tab is a step in the browser's history, so Back
+returns to the tab before; opening and closing sheets rewrites the address in
+place, tab included. Sheets, tooltips and the guide work inside the shown tab, and
+a mention opens that tab's entry and no other's.
 
 Each tab's entries are rendered from its own world. An entry that comes out
 byte-identical in several tabs (a term of the rules, a creature, an item or a
@@ -1326,100 +1390,96 @@ kept fight that has not changed) is stored once and serves them all; where tabs
 differ, each distinct entry is stored once and names the tabs it serves in
 `data-floors`. Where a player stands differs from tab to tab, so in a page of
 several tabs a player mention inside an entry does not carry it: the script
-gives it the standing of the shown tab's directory. A page of one tab is
-written as it always was.
+gives it the standing of the shown tab's directory.
 
 ### Economy
 
-Before the chapters, each tab has a small section of the world's economy as it
-stood at the tab's moment (`a2_analysis::economy`, `report/economy.rs`). It
-opens on one sentence: the col the world began with, what came in, what went
-out, and what the living hold. Then it shows change over the run's days:
+Before the chapters, after the floors' maps, each tab has a small section of the
+world's economy over the stretch it tells (`a2_analysis::economy`,
+`report/economy.rs`): all of it to the moment for the first floor and the World
+tab, and for a later floor what changed since the floor before fell. It opens on
+one sentence: the col the stretch began with, what came in, what went out, and
+what the living hold. Then it shows change over the stretch's days:
 
 - **Col in circulation by day**: one line: what purses and estates held, which is all
-  that came in less all that went out for good. A point stands at the first minute, at
-  the start of each day the run kept a snapshot of (`snapshots/dNNN.bin`, read with
-  `storage::saved_day`), and at the tab's moment, so every point is the world's own
-  ledger and none is reckoned between. The line's title gives its figure at every
-  point. A run that kept only some days says how many and joins those. Reading a day
-  restores and validates that day's world, which is most of what the page costs to
-  render.
+  that came in less all that went out for good. A point stands at the stretch's first
+  minute, at the start of each day the run kept a snapshot of (`snapshots/dNNN.bin`,
+  read with `storage::saved_day`), and at the tab's moment, so every point is the
+  world's own ledger and none is reckoned between. The line's title gives its figure
+  at every point. A run that kept only some days says how many and joins those.
+  Reading a day restores and validates that day's world, which is most of what the
+  page costs to render.
 - **Where the col came from and went**: one flow drawing. At the left, what the purses
   began with and each way more came in; at the right, each way it went out for good
   and what is still held; a trunk between them the height of the whole. A band is as
   thick as its col and titled with its figure and share. Ways out wear their category
   colours, ways in the page's good, and what was and is held the text's ink.
-- **Made, Caught, Eaten and drunk, Sold**: a row for each sort: its name, a small
-  line of what each kept day added to it, and the count it came to. Made, caught
+- **Crafted, Fish caught, Food and drink eaten, Sold for col**: a bar for each row,
+  with the count it came to and every kept day's figure in its title. Crafted, caught
   and eaten are counted by rarity, and each row wears its rarity's colour; only the
-  rarities something reached have a row. The line's title says every day's figure.
-  Made is the units of each kind of item that entered the world made, by the
-  rarity of the kind (parts and stock are not kinds of item and are not counted);
-  Caught is fish by rarity from the waters' tallies; Eaten and drunk is the units
-  of each kind taken as food or drink, by rarity; Sold lists only what happened:
-  the catch sold to shops and, between people, the goods of kept sales by kind.
+  rarities something reached have a row. Crafted is the units of each kind of item
+  that entered the world made, by the rarity of the kind (parts and stock are not
+  kinds of item and are not counted); Fish caught is fish by rarity from the waters'
+  tallies; Food and drink eaten is the units of each kind taken as food or drink, by
+  rarity; Sold for col lists only what happened: the catch sold to shops and, between
+  people, the goods of kept sales by kind.
   A row of rare or better kinds is a link: it opens the things of that rarity the world
   followed, heaviest story first, each linking to its own sheet. Only kinds that are rare or
   better are followed (`ItemRarity::is_followed`): their unique pieces, and the counts of food,
   drink and fish whose making or catch is told. A plainer kind is only counted.
-- **Town prices for stock**: a row for each stock and a column for each town
-  with a market, each cell a line through the weekly prices
-  (`World::stock_prices_by_week`) ending on this week's figure. A row shares
-  one scale, so towns can be compared within a stock.
+- **What one unit costs, by town**: a row for each stock and a column for each town
+  with a market. A cell is this week's shop price before haggling, the change over
+  the weeks as an arrow and a percentage, and is warm or cool where it is above or
+  below the stock's average across towns (within a twentieth is level); its title
+  lists every week's price (`World::stock_prices_by_week`).
 
-It is plain HTML, CSS and inline SVG with no script: every figure is in the
-text, a flow band carries a `title`, and a price line an `aria-label`
-with every week's price. The bar colours are roles of the stylesheet
-(`--series-1` to `--series-5`), stepped separately for light and dark. A world
-in which nothing was made, sold, earned or spent has no section. A later tab tells
-the run from its first day to that tab's moment; there is no second telling of
-"the whole run", since the days are drawn. Its address
-is `#economy` (`#floor-1/economy` in an earlier tab).
+It is plain HTML, CSS and inline SVG: every figure is in the text or a `title`. The
+bar colours are roles of the stylesheet (`--series-1` to `--series-5`), stepped
+separately for light and dark. A world in which nothing was made, sold, earned or
+spent has no section. Its address is `#economy` (`#floor-1/economy` in an earlier
+tab).
 
 ### Time made visible
 
 Each tab's masthead ends on the run's timeline (`#timeline`, `#floor-1/timeline` in
 an earlier tab; `a2_analysis::timeline`, `report/timeline.rs`): rows of small
-inline drawings on one scale, from the first minute to the tab's moment, so a tab
-draws its own days and nothing later. The lanes:
+inline drawings on one scale, from the start of the tab's stretch (the fall of the
+floor before, for a later floor) to the tab's moment, so a tab draws its own days
+and nothing later. The lanes:
 
-- **Floors**: a bar for each floor opened so far, from the day its way opened to
-  the day its boss fell (open-ended and dashed while it stands), labelled with
-  both days; a ring where someone first stood on it, a triangle for each field
-  boss fallen, and a dot at the fall that opens the kept fight that won it (the
-  boss's sheet where no fight of it was kept).
+- **Floors**: a bar for each floor opened so far (in a floor's tab, that floor
+  only), from the day its way opened to the day its boss fell (open-ended and
+  dashed while it stands), labelled with both days; a ring where someone first
+  stood on it, a triangle for each field boss fallen, and a dot at the fall that
+  opens the kept fight that won it (the boss's sheet where no fight of it was kept).
 - **Alive**: one line that steps down at each death, with the count at each end.
 - **Deaths**: one square a death, stacked by the day it fell on, each opening the
   one who died.
 - **Raids**: a tick for every call, a ring for every muster, and a diamond each
-  time a company went through the door, which opens that fight. The lane is left
-  out of a history nobody called a raid in.
-- **Kept fights** and **Notable works**: a dot for every fight the world kept,
-  tinted by how it came out, and a diamond for each of the best three works of
-  each field so far; each opens its sheet.
+  time a company went through the door, which opens the outing where the run holds
+  it and the fight otherwise.
+- **Kept fights**: a dot for each kept fight that has a sheet in the tab (every boss
+  fight and the `FIGHT_SHEETS` others, below), tinted by how it came out; its figure
+  says how many of all fought that is.
+- **Notable events** and **Notable works**: a diamond for each of the best of each
+  field so far; each opens its sheet.
 - **Day**: the axis, with the tab's last day always said.
 
 A faint dotted line runs down every lane at each floor's fall. A mark that stands
 for something with a sheet is a link like any mention (the page's tooltip names
 it, a click opens it, in the tab it is drawn in); a lane with nothing to open
-carries its figures as its title. Marking every kept fight makes every kept fight
-reachable, so a page holds a sheet for each.
+carries its figures as its title.
 
-A person's sheet has the same for one life, above the life story: **Where** (a
-band for each half day, tinted by the kind of ground of the place most of it was
-spent in, each place's bands opening the place and saying how long was spent there
-over how many stays), **Level** and **Purse** (one stepped line each on its own
-scale, with where it began and stands), a thin bar for each state held (housed,
-wounded, infected, nerve broken, drunk) with its days, and **Story**: a row for
-each line of the life story in the story's order, a marker where it begins and a
-rule through the days it spans. A marker and its line carry the same number:
-pointing at either lights both, and a click on a row brings its line into view.
-A life that ended stops at a red tick and the axis runs on without it. Under the
-drawing the dead ends are said in figures: the longest unbroken stay in one place,
-a level not raised for a week or more, and the longest stretch of a week or more
-that no line of the story covers.
+A person's sheet has a **lifeline** for one life, above the life story (above):
+**Level** and **Purse** (one stepped line each on its own scale, with where it began
+and stands), a thin bar for each state held (housed, wounded, infected, drunk,
+nerve broken) with its days, and the courses of stress, karma and fame. A life
+that ended stops at a red tick and the axis runs on without it. Under the drawing
+the dead ends are said in figures: the longest unbroken stay in one place, a level
+not raised for a week or more, and the longest stretch of a week or more that no
+line of the story covers.
 
-Where someone was is read from the chronicle's arrivals. Level, purse and the
+The longest stay is read from the chronicle's arrivals. Level, purse and the
 states held are read from the **day marks** the simulation keeps (`Player.days`):
 one 8-byte mark the first time a person is asked what to do on a day, with their
 level, their purse and whether they had a home, a lasting wound, a wound gone bad
@@ -1449,12 +1509,16 @@ side of the person whose sheet it is.
   and stroke the sort of its weightiest part (friendship, care and company; one
   party; a shared home; trade and promises kept; harm; loss), named in a legend of
   the sorts drawn. A dot is a link to that person; a hollow one has died.
-- **The rows**: the first six, each with whether they are a friend, whether they
-  died and whether this one outlived them, how often the two talked; how this
-  person stands toward them now (warmth, trust and respect in the scales' words
-  and the day they last met, or that the record no longer keeps them); and the
-  three weightiest things that passed with how often and on which days, followed
-  by a chip for any notable work among them and for kept fights both were in.
+- **The rows**: at most six, ties with a shape first by weight and then brief ones,
+  each told as one sentence by `a2_analysis::tie_tales` ([STORY.md §6.4](STORY.md#64-the-tellers)):
+  its arc (`tie-<arc>`: steadfast, soured, mended, owed, one-sided, rivals,
+  estranged, bereaved, brief), how they met, the act it turned on, a word where they
+  are friends over a record that says otherwise, and where this person stands toward
+  them now, said only where it sets the tie apart or as higher or lower than most
+  ties here. Tags say whether they are friends, whether they died and whether this
+  one outlived them; chips follow for any notable work among what passed and for up
+  to two kept fights both were in. A marriage has its row, and the rest are "and N
+  others they knew by sight".
 - **The groups they were of**: each company, household and raid, linked.
 
 How people stand is read through `ties::standings` and nowhere else in the page.
@@ -1519,7 +1583,8 @@ the pack can say and whose word each was.
   episode runs and an hour.
 - **A death** (`d` and the player's id) has a sheet for every one of the dead,
   opened from the first words of their own sheet, from the death's line in their
-  life story and from its square on the timeline. It says when, where and what
+  life story, from its square on the timeline and from its row on the Monument. It
+  says when, where and what
   killed them (a creature, a boss, or what the chronicle tells of a wound), then
   says plainly whether it followed from a false belief: what they took the place
   for against what it was, and whose word that was (someone's, a book's, or their
@@ -1551,12 +1616,14 @@ brackets, `zone danger of West Field` (and `deed of Agil: Kept word` where it is
 place).
 
 A **fact of note** has a sheet (`f`, then the fact kind's id, `x` and each of its
-two arguments). Every fact the pack tracks that anyone ever learned has one, read
-from the propagation record: a hidden place, a hidden water, a chest not yet
-opened, a boss's pattern, that a boss has fallen, a raid's meeting. So does every
-fact of two kinds the pack does not track, where a key falls and how a creature
-fights, read from who holds it at the tab's moment (a belief keeps when and from
-whom it came), which says so and cannot tell whoever has since lost it. The sheet
+two arguments). The facts of note are every fact the pack tracks that anyone ever
+learned, read from the propagation record (a hidden place, a hidden water, a chest
+not yet opened, a boss's pattern, that a boss has fallen, a raid's meeting), and
+every fact of two kinds the pack does not track, where a key falls and how a
+creature fights, read from who holds it at the tab's moment (a belief keeps when
+and from whom it came), which says so and cannot tell whoever has since lost it.
+A tab gives a sheet to its first `FACT_SHEETS` (16) by col sold, then by hearings;
+the rest are named in plain words, and the section says how many. The sheet
 opens on who first held it, when and how, how many of everyone came to hold it,
 how many never heard and how many hold it now; then how often it was told and
 taken in, and every sale with seller, buyer, day and price. **How it travelled**
@@ -1579,7 +1646,7 @@ what is so and whose word it was, counted against everything they hold; what the
 sold, to whom and for how much; how many tellings of tracked facts name them as
 the teller; and the tracked facts they were the first of anyone to hold.
 
-After the groups a tab has the world's knowledge under `#knowledge`: the
+After fame and karma a tab has the world's knowledge, **What was known**, under `#knowledge`: the
 best-kept secret (of the tracked facts the pack calls secret, the most days of
 people not knowing it since it was found), the most-sold fact, the costliest
 falsehood (or that nobody is recorded hurt by one), whose word was most often
@@ -1588,7 +1655,7 @@ own; each fact's sheet opens from the cards and from the sheets of the people wh
 
 ### Where it happened
 
-Under the economy each tab draws the floors it has reached (`#places`;
+Under the timeline, before the economy, each tab draws the floors it has reached (`#places`;
 `a2_analysis::places`, `report/places.rs`). A floor is a **schematic** laid out
 from the pack alone, so it is the same drawing at every moment: its first town at
 the left, each place it is walked over in a column by how many ways it lies from
@@ -1701,9 +1768,9 @@ how far each has hold, how many people they know and of how many they know their
 where they were last seen and that they are dead, their map (the places they have stood
 in and the count of ways they know, with any barred when last seen), injuries carried,
 the kinds of fact they hold beliefs in, who they
-are, a work block and a living block (below), the people who mattered to them (above), the life
+are, a work block and a living block (below), the people who mattered to them (above), the
 lifeline (above) and the life
-story as a dated timeline, the things of note they made and carried (above), the equipment they have on (weapon, armor, a made part
+story in paragraphs, the things of note they made and carried (above), the equipment they have on (weapon, armor, a made part
 if worn; what else they own is not equipment) and their pack when not empty. Significant battle beats in a life story or chapter
 show a fight chip (kind and result).
 
@@ -1787,30 +1854,214 @@ have no retained battle detail. Run-wide XP and levels come from the final body 
 each kept fight also records the XP, Col and item loot it actually awarded. The chronicle
 contains no level-up events.
 
+Fight telling takes its shape from the first principal side, uses tide-sensitive
+phrases, and gives local turns room for a named witness's reaction. The kept fight
+sheet includes how the sides met (with the recorded notice calculations and first
+moments behind its line), a tide strip, and causal gauge chips. Three inline changes
+are shown beside each step, followed by an overflow count. A sentence that says
+only that a gauge moved is left out of the telling until the reader ticks the box
+above it, and has no chip of its own; the full ledger remains available below,
+behind a disclosure that says how many changes it holds. A fight nobody turned,
+with nothing recorded of anyone's heart, has no heart panel. Authored mechanic notes
+appear once per fight. Nerve rows show outlined greyscale start and end bars, low
+values with five pips and accumulated stress; per-step stress chips retain the
+specific gauge event's cause. Participant views hide other fighters’ exact gauges
+and opening inputs; the chronicler sees all of them. The roster records approach,
+what was in hand, and stress before and after the fight. The heart panel attributes
+the sustained turn, largest lift and earliest loss of heart.
+
+**A group is told once.** An effect that falls on several fighters in the same
+moment (a party's nerve wavering at a phase change, each beginning a sidestep, each
+heartened) is one sentence naming all of them, its verbs agreeing: up to four names,
+past that the first three and how many others. Only effects that spread are gathered
+(`deed`, `action-started`, `status-applied`, `morale-state-changed`, `second-wind`); a
+beat with damage, a sweep, a storylet or an event that must be told stays its own
+(`choruses` in `a2-battle-text`). A step's gauge chips are grouped the same way: each
+fighter's moves on one gauge are netted, fighters whose gauges moved alike share one
+chip naming up to three of them, and vitality stays apart.
+
+### Search
+
+The page embeds MiniSearch (vendored, MIT licensed; sources and provenance in
+`report/vendor/minisearch/`) and needs no fetch or server, even opened from disk.
+The Search button or `/` opens a floating dialog; Escape or `x` closes the topmost
+tooltip or dialog; `w` opens the Floor guide; arrow keys and Enter move through the
+results; `/`, `x` and `w` type normally in a field. Search covers the shown tab: every
+sheet in its library and its chapters and overview panels, by title (weight 6), kind
+(2), tooltip summary (4) and full text (1). Accents and case are folded; only the
+last word matches as a prefix; a word of four characters or more with a letter in it
+tolerates small typos; numbers match exactly; every word must match; at most 20
+results are shown, each with its tooltip prose. A result opens the tab's sheet above
+the search, which keeps its query and results underneath. What the page leaves out is
+not searchable.
+
+The index is built in the browser, not by the export: after the first paint and on
+each change of floor, cached per floor for the life of the page, yielding every 8 ms
+or so through message tasks so the page keeps painting and taking input. A query
+typed during the build waits for it, and only the latest query shows results.
+
+`report/minisearch.js` is generated from the vendored sources by
+`node crates/worldlab/src/report/vendor/build.mjs` and committed, so ordinary builds
+need no JavaScript toolchain. `node --test crates/worldlab/src/report/search.test.cjs`
+checks matching, and `report::tests::history_is_offline_escaped_repeatable_and_honest_about_stalling`
+that the page stays offline. `search.browser.test.cjs` drives an exported page (named
+by `A2_SEARCH_REPORT`) with an existing Playwright installation: steady geometry at
+desktop and phone widths, shortcuts, literal input, result details, returning from a
+result to the preserved search, and input during a large index build.
+
+### Fame and karma, small wonders
+
+Each panel after the chapters shows what ranks and leaves the rest to the sheets it
+opens.
+
+- **Fame and karma** has a card for the most famous by Fame level, a drawing of
+  everyone's hidden karma as columns either side of zero with those below it
+  named, and the last Registry posting (one list for towns that posted the same
+  names) with the weeks each name has been posted. Under them is the crime ledger, which shows the reader acts no one in
+  the world discovered. It is curated, not exhaustive: Wanted names, Thefts, Bribes and
+  accusations, and Duels and killings are each an open disclosure with a strip of
+  figures over every act of the kind, the five most notable as lines, and "and N more".
+  Notable means the largest haul (col plus shop price of what was taken, then most
+  witnesses) for thefts, the largest sum for bribes (refused offers included) and the
+  heaviest accusation for postings, the most dead then most watched then most famous for
+  fights, and Red before Orange then the largest open bounty for the wanted. A line is a
+  day, who did what as links, small facts, and an outcome badge: green where the harm
+  was answered (caught, refused, atoned, yielded), amber where it was part answered or is
+  open (seen, broken, removed, survived, drawn), red where it stands (got away, taken,
+  posted, killed). A kind with nothing in it is not shown, and a history with no
+  wrongdoing has no ledger.
+- **Small wonders** are cards in the order they were first seen.
+- A person's sheet has no journal of firsts. A discovery is rare (the pack's `whimsy`
+  rules) and is told as a line of the life story; the ways of life a broad journal
+  earned are among the person's other aspects under Character; what they were first to
+  taste, land and gather are rows of Living, each thing with its picture. Nothing says
+  who else found a thing first.
+
+Band and guild histories, on the bands panel and in `guilds <RUN>`, are read by
+`a2_analysis::guilds::histories`.
+
+### Presentation
+
+Nerve and tide charts use the report's paper, ink, typography and panel roles in
+both colour schemes. Nerve charts label time and strain and distinguish hollow hold
+markers from filled break markers. Karma has a centred, signed scale. Band
+histories use the same chronological treatment as a person's story.
+
+Good and ill are tinted, lightly. A trait says which it is by the sign of its
+`weight`; a way of life a nerve test left, which weighs nothing, is good when the
+test was held and ill when it broke. Its mentions, sheet and tooltip wear the
+tint, a temperament and anything else that leans neither way is left the colour
+of the text, and strains, reliefs, judgments, fortunes and deeds (by their
+`regard`) are tinted the same way. So is a figure read on a scale that says
+which end is `better`, where it reads in the good or the bad third of the scale:
+`cold`, `wary`, `exhausted` lean ill and `devoted`, `hale`, `fresh` lean good. Facts that take a line to say are ruled rows
+with the label beside the value; only the few figures a sheet opens with are
+boxed.
+
+The Floor guide groups each column by floor and lists only the people, creatures,
+places and bosses the tab has reached; its player column's rank graphs include the
+floor snapshots through that tab and none later.
+
+**A work record** (`q`, the player's id, `x` and the skill's; `report/craft.rs`)
+opens from someone's figures in a craft, in the player directory and on their own
+sheet: what they made that the run still holds, by kind and grade, each named
+piece a link. Work of the lowest grade is counted behind a disclosure and is not
+among anyone's best works; the directory includes every worker when sorted by
+that craft, including those whose best is the lowest grade.
+
+Prose says a thing in words and leaves its figures behind a disclosure or a
+tooltip. Three drawings carry what lists did:
+
+- **Every life in small** (`report/lives.rs`): in a tab with a single floor snapshot,
+  beside each name in the player directory, their level from the start of the tab's
+  stretch to the history's moment as a stepped line on scales the whole column
+  shares, a dot at the end for the living and a red tick where a death ended it.
+  Read down, the column shows who climbed, who stalled and when the dying came. A row
+  says who has died by the mark on the name and the tick, not in a word. With several
+  snapshots the column compares ranks across them instead.
+- **Sparklines** (`timeline::spark`) sit beside a name where a figure is really a
+  course: how loudly the Registries posted a name week by week. Cards and stat tiles
+  have a rule and no box.
+- **A death's last half day** is one strip above its chain: where they were as
+  bands tinted by ground, their stress as a line, and a tick for each decision,
+  the close call in the warning colour, ending at the death. Whether any of
+  those decisions was a near thing is said in a sentence; the table of them is
+  behind a disclosure.
+
+A chronicle line says an injury as its part and wound and a goal or career in
+words. A fact is named as its kind and what it is about (`zone danger of West
+Field`).
+
+The dead are marked wherever they are named, as things stood at the tab's
+moment: a hollow dot, quieter ink and a dagger after the name, and the same on
+the head of their sheet. A mention inside a shared entry takes this from the
+tab's player directory, as it takes its rank.
+
+On a floor's map each of the dead is a square of its own under the place where
+they died, and opens that death; pointing at it says the day.
+
+### Size and scaling
+
+The export is one self-contained file, and its bytes are mostly sheets. An entry
+identical in every tab is stored once, but a sheet that says how things stood at a
+tab's moment (a person's, a place's, a fact's) is stored once for each tab where it
+differs, so the page grows with listed entities times tabs, not with mentions. What
+keeps it in bounds:
+
+- **Scoped tabs.** A floor's tab lists only its stretch and its floor's own places, so
+  a later floor mentions far fewer entities.
+- **Per-tab budgets** in `report/sheets.rs`. `LISTED_PLAYERS` (200) people get a
+  directory row and a sheet, by the tab's standings; the directory says how many are
+  not listed. `FACT_SHEETS` (16) facts by col sold, then hearings. `FIGHT_SHEETS` (5)
+  kept fights other than boss fights, by kind (raid, boss, fatal, other) and then most
+  fighters, with every boss attempt besides; a chip list says how many kept fights it
+  left without a sheet. `BAND_SHEETS` (24) bands by members, then purse.
+  `EXPEDITION_SHEETS` (24) outings: raids, outings someone did not come back from,
+  closed outings with a kept log, then the rest, by fights. A mention of something
+  with no sheet is plain text. `FULL_SHEETS` (unbounded) is the knob that would give
+  the full sheet only to the people the page names, and everyone else a brief one. A
+  band's timeline longer than 25 lines tells its first `STORY_HEAD` (8) and last
+  `STORY_TAIL` (16) lines and how many came between.
+- **Markup the script restores.** An anchor whose class and kind its key's first
+  letter implies is stored as `<a data-ref="p3">` (the table is `anchors.rs`, carried
+  on `#page` as `data-anchor-kinds`); fragment markers name their fragment in base
+  36; icons are drawn from `data-icon`; icon paths have whole-number coordinates and
+  every third vertex of a hatching stroke; step paths skip a step that lands on the
+  height already held; the links inside a blow's calculation are built only when it is
+  opened (`deferred-ref.js`).
+- **No compression in the page.** Gzipping and base64-packing the inert entries and
+  inflating them at startup with `DecompressionStream` costs a third in base64,
+  decodes everything eagerly and holds it all in memory; compression is worth having
+  only per shard and lazily, or free from a static server's gzip.
+
+Open: bytes grow with tabs, so a run of tens of floors is not yet a file a browser
+should open. Not built: storing each entity once with its per-tab differences as
+data; shipping records (references, a shared string table, one template per kind)
+and rendering them in the page; a directory export (an index page with the search,
+plus one `<script src>` shard per tab, since `fetch` fails from `file://`), which
+would give up the single file; budgets derived from the number of tabs; minified
+styles and scripts; and trimming the World tab, which repeats most of the last
+floor's.
+
 ### The page's parts
 
 Presentation lives in `crates/worldlab/src/report/`: `style.css` (the design
-system: scales, light and dark color roles, components), `app.js` (the one small
-embedded script, which knows nothing of kinds: a mention names a key and each
-tab's library holds one entry per key), `sheets.rs` (mentions and the library),
-`codex.rs`, `fight.rs`, `board.rs` (field rankings for the player directory), `works.rs`, `things.rs` (the story of a thing), `livelihood.rs` (the work
-and living blocks of a person's sheet), `economy.rs`, `timeline.rs` (the run's timeline and a life's), `ties.rs` (the people who mattered and the groups),
-`why.rs` (whys and deaths), `knowledge.rs` (how facts travelled and what people knew), `facts.rs` (a fact in words) and
-`places.rs` (the floors as maps and a place's sheet). The page follows the reader's color scheme and reduced-motion
-preference, reads as plain text without the script, prints without dialogs or
-tooltips, and uses no external assets.
-
-The narrative targets roughly 1,000 words for a developed world; a sparse run
-produces a shorter history, not padding. Chapters connect named players, recurring
-companions, equipment work, information sales, explicit consequences of broken
-commitments and deaths, discoveries and the boss outcome. Career labels alone do not
-establish specialization. The selector reuses the observe detectors and authored
-significance, chooses a representative cast per pattern and deduplicates
-overlapping evidence; recorded losses, economic activity and exploration give
-context when no checklist pattern occurs. Routine action lines and internal
-consideration IDs stay out.
-
-The ending states what happened, including a stalled or still-running boundary.
+system: scales, light and dark color roles, components); the scripts (`app.js`,
+which knows nothing of kinds: a mention names a key and each tab's library holds one
+entry per key; `search.js` and `minisearch.js`; `deferred-ref.js`); `templates/`;
+`assets.rs` and `assets/` (the template set and the scalar templates); `panels.rs`
+(the panel registry); `sheets.rs` (mentions, the library and the budgets);
+`anchors.rs`, `fragments.rs` and `icons.rs` (page machinery); `threads.rs` (the
+front page, threads and gazette); `monument.rs`; `prose.rs` (the `prose` gate);
+`person.rs` and `person/`, `fight.rs` and `fight/` (their section registries);
+`board.rs` (field rankings for the player directory); `codex.rs`; `why.rs` (whys and
+deaths); `knowledge.rs` and `facts.rs`; `places.rs` and `strata.rs` (the floors as
+maps, routes and a place's sheet); `timeline.rs`, `lives.rs` and `economy.rs`;
+`ties.rs` (the people who mattered and the groups); `expedition.rs`; `works.rs`,
+`work_bouts.rs`, `things.rs`, `craft.rs` and `livelihood.rs`; `bands.rs`, `crime.rs`,
+`renown.rs`, `nerve.rs` and `whimsy.rs`. The page follows the reader's color scheme
+and reduced-motion preference, prints without dialogs or tooltips, and uses no
+external assets.
 
 ## 10. Weekly world series
 
@@ -1877,13 +2128,11 @@ cumulative ledger and the pack-bounded metadata; no history is retained in
 simulation state. Disk growth is one compact sample per week, plus the
 authored-price header and at most one replaceable final sample.
 
-With the shipped three-floor pack and 200 players, the encoded authored-price
-header is 1,810 bytes and the initial state with starting ingress is 430 bytes.
-A later unchanged-state sample with no new flows is 175 bytes. Each frame adds
-36 bytes for length and checksum, plus the frame's small variant tag; a run with
-initial, day-seven and day-fourteen unchanged-state samples totals 2,812 bytes.
-Active weeks add entries only for item and resource kinds whose flows changed.
-These are serialized disk costs, not resident allocation measurements.
+The authored-price header grows with the pack's towns and vendors, and a sample
+with the built floors; an unchanged-state sample with no new flows is a few hundred
+bytes. Each frame adds 36 bytes for length and checksum, plus the frame's small
+variant tag. Active weeks add entries only for item and resource kinds whose flows
+changed. These are serialized disk costs, not resident allocation measurements.
 
 ## Bands and guilds
 
@@ -1903,39 +2152,22 @@ The text client accepts `found-band <PLAYER>`, `leave-group <cost|leader|company
 JSON object. The corresponding acts and `membership` proposal have the same wire
 shape for external programs and the native controller.
 
-Fight telling takes its shape from the first principal side, uses tide-sensitive
-phrases, and gives local turns room for a named witness's reaction. The kept fight
-sheet includes how the sides met (with the recorded notice calculations and first
-moments behind its line), a tide strip, and causal gauge chips. Three inline changes
-are shown beside each step, followed by an overflow count. A sentence that says
-only that a gauge moved is left out of the telling until the reader ticks the box
-above it, and has no chip of its own; the full ledger remains available below,
-behind a disclosure that says how many changes it holds. A fight nobody turned,
-with nothing recorded of anyone's heart, has no heart panel. Authored mechanic notes
-appear once per fight. Nerve rows show outlined greyscale start and end bars, low
-values with five pips and accumulated stress; per-step stress chips retain the
-specific gauge event's cause. Participant views hide other fighters’ exact gauges
-and opening inputs; the chronicler sees all of them. The roster records approach,
-what was in hand, and stress before and after the fight. The heart panel attributes
-the sustained turn, largest lift and earliest loss of heart.
-### Nerve inspection
+## Nerve inspection
 
-Person sheets include a five-shade outlined bar, the run's grey course with
-break/hold notches, the five largest strains or reliefs, and behind a disclosure
-what the tests left: one row for each way of life with the grade it reached and
-when and from what it first came, every deepening behind the row's tooltip.
-Fight rosters show entry and returned stress. Expedition pages have a row per
-member: entry and after bars, and between them the stress at each recorded stage
-as one small line. The Floor guide's player column can sort by the three nerve measures: the
-most stress carried, tests held through strain, and marks left after reaching all
-five levels. Metrics expose current levels,
-per-level tests, retests, deepened marks, source strain/relief totals and deaths
-within one day of a break. Source events have zero narrative significance and
-retain typed causes; reporting indexes the chronicle once for each saved report.
-Biographies and recognized world history have a Nerve chapter; crossings, marks
-and explicit leader choices use chronicle evidence.
+A person's sheet shows stress as a bar under Standing and as a course on the
+lifeline; the marks nerve tests left are ways of life under Character, each with a
+sheet that says what test left it. The life story keeps its nerve lines apart. Fight
+rosters show entry and returned stress. Expedition pages have a row per member:
+entry and after bars, and between them the stress at each recorded stage as one
+small line. The Floor guide's player column can sort by the three nerve measures:
+the most stress carried, tests held through strain, and marks left after reaching
+all five levels. Metrics expose current levels, per-level tests, retests, deepened
+marks, source strain/relief totals and deaths within one day of a break. Source
+events have zero narrative significance and retain typed causes; reporting indexes
+the chronicle once for each saved report. In the world's history the counts of
+breaks and holds are in the records, and the nerve storylets are told in threads.
 
-## Saved-run validation and report presentation
+## Saved-run validation
 
 Saved runs validate invariants at each day boundary before printing completion or
 writing a checkpoint. Snapshot writers validate state before writing, restore full
@@ -1943,127 +2175,3 @@ snapshots against the same packs, and require an identical hash. A bad causal
 reference reports its chronicle kind, event and source; causal links are supplied
 through the recorder rather than added to a receipt afterwards. These checks catch
 invalid state before the history reader reaches the final run.
-
-Nerve and tide charts use the report's paper, ink, typography and panel roles in
-both colour schemes. Nerve charts label time and strain and distinguish hollow hold
-markers from filled break markers. Karma has a centred, signed scale. Band
-histories use the same chronological treatment as a person's story.
-
-The panels after the chapters run from what was done to what was said: works,
-expeditions, companies and households, bands, names and luck, what the world knew,
-things, and last the small wonders. Each shows what ranks and leaves the rest to
-the sheets it opens:
-
-- **Fame and karma** has a card for the most famous by Fame level, a drawing of
-  everyone's hidden karma as columns either side of zero with those below it
-  named, and the last Registry posting (one list for towns that posted the same
-  names) with the weeks each name has been posted. The chance ceilings are
-  behind a disclosure. Under them is the crime ledger, which shows the reader acts no one in
-  the world discovered. It is curated, not exhaustive: Wanted names, Thefts, Bribes and
-  accusations, and Duels and killings are each an open disclosure with a strip of
-  figures over every act of the kind, the five most notable as lines, and "and N more".
-  Notable means the largest haul (col plus shop price of what was taken, then most
-  witnesses) for thefts, the largest sum for bribes (refused offers included) and the
-  heaviest accusation for postings, the most dead then most watched then most famous for
-  fights, and Red before Orange then the largest open bounty for the wanted. A line is a
-  day, who did what as links, small facts, and an outcome badge: green where the harm
-  was answered (caught, refused, atoned, yielded), amber where it was part answered or is
-  open (seen, broken, removed, survived, drawn), red where it stands (got away, taken,
-  posted, killed). A kind with nothing in it is not shown, and a history with no
-  wrongdoing has no ledger.
-- **Small wonders** are cards in the order they were first seen.
-- **A person's renown** is a table of what they are known for, how often they did
-  it, how many living people believe it (and how many wrongly, and on which
-  floors once it has carried past one) and who first held it. Judgments of one
-  kind and size are one line with their sum; fortunes say their lean; what
-  people make of their luck is a count each way. A part with nothing in it is
-  not headed.
-- A person's sheet has no journal of firsts. A discovery is rare (the pack's `whimsy`
-  rules) and is told as a line of the life story; the ways of life a broad journal
-  earned are among the person's other aspects under Character; what they were first to
-  taste, land and gather are rows of Living, each thing with its picture. Nothing says
-  who else found a thing first.
-
-Good and ill are tinted, lightly. A trait says which it is by the sign of its
-`weight`; a way of life a nerve test left, which weighs nothing, is good when the
-test was held and ill when it broke. Its mentions, sheet and tooltip wear the
-tint, a temperament and anything else that leans neither way is left the colour
-of the text, and strains, reliefs, judgments, fortunes and deeds (by their
-`regard`) are tinted the same way. So is a figure read on a scale that says
-which end is `better`, where it reads in the good or the bad third of the scale:
-`cold`, `wary`, `exhausted` lean ill and `devoted`, `hale`, `fresh` lean good. Facts that take a line to say are ruled rows
-with the label beside the value; only the few figures a sheet opens with are
-boxed.
-
-A tab tells one floor's stretch, and is laid out so that a tenth floor reads as
-easily as a first:
-
-- With more than one tab the floors are a menu on the guide that shows the one
-  in view, not a row of buttons.
-- A tab after the first opens on **what changed** since the floor before fell:
-  who died, levels gained, the highest level then and now, places found, bands
-  founded and the col the living hold, each as a change and not a total.
-- On the timeline the floors' lane runs across the whole history, with the
-  tab's stretch shaded; every lane under it (the living, deaths, raids, kept
-  fights, works and the days) is drawn over that stretch alone and counts only
-  what is in it.
-- The Floor guide modal groups each column by floor and only lists people,
-  creatures, places and bosses reached by that tab.
-
-- A later tab says what **changed**, not only what stands. The rank graphs in
-  the Floor guide's player column include snapshots through that tab, without showing later
-  floors. The economy is told for the
-  stretch alone, every count and flow as the difference from the tab before
-  and the prices of the weeks between, with the whole run behind a disclosure.
-- The Floor guide's player column lists everyone in that tab, can be sorted by each field,
-  and searches by name. With one snapshot, its graph traces levels over days; with several,
-  it compares the selected rank across the floor snapshots through that tab.
-- Everyone a tab lists has the full sheet. `FULL_SHEETS` in `report/sheets.rs` is the knob for
-  the size of the page and is unbounded by default; set below the number of people, only those
-  the page itself names, in its story, its panels and the first thirty of the Floor guide's
-  player column by XP, and within its first places in the standings, have it, and everyone else
-  a brief one (who they are in a line and their figures) that says it is brief.
-
-The guide's links are three short lists: the run at a glance, its story, and its
-records. Chapter and panel titles are plain nouns.
-
-**A work record** (`q`, the player's id, `x` and the skill's; `report/craft.rs`)
-opens from someone's figures in a craft, in the player directory and on their own
-sheet: what they made that the run still holds, by kind and grade, each named
-piece a link. Work of the lowest grade is counted behind a disclosure and is not
-among anyone's best works; the directory includes every worker when sorted by
-that craft, including those whose best is the lowest grade.
-
-Prose says a thing in words and leaves its figures behind a disclosure or a
-tooltip. Three drawings carry what lists did:
-
-- **Every life in small** (`report/lives.rs`) is beside the first two hundred
-  names in the player directory: their level from the start of the tab's stretch to
-  the history's moment as a
-  stepped line on scales the whole column shares, a dot at the end for the
-  living and a red tick where a death ended it. Read down, the column shows who
-  climbed, who stalled and when the dying came. A row says who has died by
-  the mark on the name and the tick, not in a word.
-- **Sparklines** (`timeline::spark`) sit beside a name where a figure is really
-  a course: how loudly the Registries posted a name week by week, and the stress
-  of the most worn over the run. Cards and stat tiles have a rule and no box.
-- **A death's last half day** is one strip above its chain: where they were as
-  bands tinted by ground, their stress as a line, and a tick for each decision,
-  the close call in the warning colour, ending at the death. Whether any of
-  those decisions was a near thing is said in a sentence; the table of them is
-  behind a disclosure.
-
-A chronicle line says an injury as its part and wound and a goal or career in
-words. A fact is named as its kind and what it is about (`zone danger of West
-Field`).
-
-The dead are marked wherever they are named, as things stood at the tab's
-moment: a hollow dot, quieter ink and a dagger after the name, and the same on
-the head of their sheet. A mention inside a shared entry takes this from the
-tab's player directory, as it takes its rank.
-
-On a floor's map each of the dead is a square of its own under the place where
-they died, and opens that death; pointing at it says the day.
-
-
-Guild reporting uses `a2_analysis::guilds::page`: typed roster ranks, own standing components and stress for the observer, works and upkeep state, published commands, public stances, and recorded plot edges. `guilds <RUN>` retains the typed history query. Rendering is adapted to the current report templates when concurrent feature branches are integrated.
