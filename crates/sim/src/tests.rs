@@ -217,7 +217,7 @@ fn partial_party_raid_formation_preserves_nonattendees_episode_wakes() {
 fn living_activity_may_end_now_but_cannot_be_overdue() {
     let mut w=World::new(&fixture(),&a2_battle::BattlePack::default(),1);w.queue.clear();assert_eq!(w.apply(PlayerId(0),wait(60)).action_failure,None);w.queue.clear();
     w.time=SimTime(60);w.validate_invariants().unwrap();w.time=SimTime(61);
-    assert_eq!(w.validate_invariants(),Err("living player activity is overdue".into()));
+    assert_eq!(w.validate_invariants(),Err("living player 0 activity Wait { minutes: 60 } ended at 60 before minute 61".into()));
 }
 
 #[test]

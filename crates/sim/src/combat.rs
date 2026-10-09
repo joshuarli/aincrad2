@@ -926,7 +926,7 @@ pub(crate) mod tests {
         assert_eq!(events(&lost,"prosthetic-lost")[0].item,Some(item));
         assert!(!lost.players[1].fighting.injuries.iter().any(|injury|injury.prosthetic.is_some()),"nothing is worn any more");
         // The hand is still lost, unless the arm above it went this time and took the record of it along.
-        let arm_gone=lost.players[1].fighting.injuries.iter().any(|injury|injury.wound.is_none()&&lost.parts_below(injury.part).contains(&hand.part));
+        let arm_gone=lost.players[1].fighting.injuries.iter().any(|injury|injury.wound.is_none()&&injury.condition==a2_battle::record::Condition::Gone&&lost.parts_below(injury.part).contains(&hand.part));
         assert_eq!(lost.players[1].fighting.injuries.iter().filter(|injury|injury.part==hand.part).count(),usize::from(!arm_gone));
         lost.validate_invariants().unwrap();
     }

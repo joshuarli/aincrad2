@@ -103,7 +103,9 @@ fn next_night(world:&mut World) {let next=world.time.plus_minutes(1440);world.mo
 
 #[test]
 fn a_rest_is_slept_in_the_bed_the_sleeper_can_pay_for() {
-    let fixture=fixture();let mut world=world(&fixture);
+    // Rest slow enough that six hours on the ground or in a bunk leaves some tiredness either
+    // way, so how much each bed restores can be compared.
+    let mut fixture=fixture();fixture.content.tuning.rest_fatigue_per_hour=100;let mut world=world(&fixture);
     let price=u32::from(world.content.locations[world.players[0].body.location.index()].inn_price);
     assert!(price>0,"the first town's inn is not free");
     fund(&mut world,A,10_000);
