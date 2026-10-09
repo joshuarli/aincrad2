@@ -1,6 +1,6 @@
 # Cooking overhaul: the world eats what its cooks make
 
-Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 (cooking as the default, hosting), C3 (restaurants, stalls, bars), C6.2/C6.3 (breweries, vintages), C5.1/C5.2 (apprenticeship), C7 (hunting game) and C8 (gardening) implemented on their lanes, awaiting the integrator's checks and measurement. The other phases are in lanes or not started.** This is one monolithic campaign. It is
+Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 (cooking as the default, hosting), C3 (restaurants, stalls, bars), C6.2/C6.3 (breweries, vintages), C5.1/C5.2 (apprenticeship), C7 (hunting game), C8 (gardening) and C5.6/C5.9/C5.10/C5.11 (ingredient quests, seasonal menus, leftovers and charity, critics) implemented on their lanes, awaiting the integrator's checks and measurement. The other phases are in lanes or not started.** This is one monolithic campaign. It is
 written to be handed to an agent that works alone, start to finish, with no one to ask.
 Revised after a review of the first draft: the headline metric is now defined exactly (§11.1),
 completion has three outcomes and logged exceptions cannot satisfy a locked requirement
@@ -1898,3 +1898,78 @@ casks and says no `cask-cups` is refused at load (`validate_runtime`); test fixt
 set `Content.brewing` (the crafting fixture now does). (5) The
 gatherer's offer depends on someone holding forage fruit, honey or herbs beside a known brewer; it
 may rarely fire until gardening and hunting add sources.
+
+### X2 (implementer): ingredient quests, seasonal menus, leftovers and charity, critics - 2026-10-09
+
+**Outcome: delivered, unverified.** Built under the owner's instruction (features first; the
+integrator runs every test, batch, gate read and determinism check). Every touched crate compiles
+with its tests (`cargo check --profile iteration-test --tests` for a2-content, a2-cardinal,
+a2-protocol, a2-model, a2-sim, a2-agent, a2-worldlab, a2-analysis); no test written here has been
+run. The world pack compiles (`a2-cardinal build content`); the telling pack compiles with these
+sentences only once the pre-existing missing reason templates are supplied (risk 1). Commits:
+`8f1dff5a` (C5.6), `5bd71c5c` (C5.10), `3c16b0f6` (C5.9), `fd4823b5` (C5.11). C5.10 was built
+before C5.9 because the cold snap fills the soup kitchens C5.10 builds.
+
+**What was built** (decisions X2.1 to X2.4 in section 14). *Ingredient quests:* an order (an
+exchange agreed before its window opens) may await a gathered ingredient the giver does not yet
+hold and is met by the grade asked or better; a keeper asks the most trusted gatherer here for the
+one ingredient a finer dish lacks that no shop sells; gatherers take an order only knowing where it
+is had, go after it, keep it out of their sales and give it back in time when they cannot; told
+`ingredient-brought`. *Leftovers and charity:* a keeper who is not grasping posts the evening's
+unsold dishes at no price and keeps the counter an hour more (given or lost, never carried); the
+guild work `soup-kitchen` lays places at the guild meal for outsiders in want, poorest first, from a
+member's pot and then the store; the hard up wait for it; told `meal-given`, the giver's new
+`fed-the-hungry` deed, shared by the guild. *Seasons:* ingredients carry `season` lines on the
+garden calendar; out of season a shop asks `out-of-season` per mille and the countryside does not
+yield it, so the cheapest dish, the menu and its price follow the year; each menu posted is told
+`menu-posted`; on a cold day (frost weather) a soup kitchen feeds anyone. *Critics:* the world
+keeps each person's last counter meal for `review-days`; the curious post `review {keeper}` on the
+town's notice board (stars = the meal's grade, one review a house a board, `review-stands` days),
+told `counter-reviewed`; a praise or a pan is the keeper's new `well-reviewed`/`ill-reviewed` deed,
+taught to those present and to board readers; diners weigh a praised house a grade better and a
+panned one a grade worse.
+
+**Contract changes.** `PROTOCOL_VERSION` 32 → 33: act `review {keeper}`; `GuildWork::SoupKitchen`;
+`here.life.soup_kitchens`, `self.registry.reviews` (`ReviewPosting`), `self.larder.last_counter`
+(`CounterVisit`), each serde default; `tests/conformance/patronage.json`. `PACK_FORMAT` 59 → 60
+(`Content.patronage`, `Content.in_season`). `SAVE_FORMAT` 53 → 54 (`World.patronage`: visits 16 B,
+at most one a person; reviews 20 B, one per keeper per town board; no `Player` change; size note in
+`docs/architecture.md`). Settlement contract: an order may await a graded gathered ingredient and
+is met at the grade asked or better (only orders, only with `want-days` set). New chronicle kinds
+with sentences, weights and schemas: `ingredient-brought` (150), `meal-given` (60), `menu-posted`
+(0), `counter-reviewed` (200). New deeds `fed-the-hungry`, `well-reviewed`, `ill-reviewed`; new verb
+`review` (108 verbs; `review` sits in the sorted resolver registry, which is binary-searched). New
+`patronage` calibration category and agent scoring `place-ingredient-order-priority`,
+`fill-ingredient-order-priority`, `critic-review-priority`. No `RngTag`. `content/ids.lock`
+regenerated.
+
+**Tests (written, not run).** a2-sim `life::patronage::tests` (11: orders met by a better catch and
+told, shop goods never awaited, leftovers eaten free, soup kitchen poorest first / places / no
+server / cold day, out-of-season price at quote and counter, countryside out of season, menu told
+on change, review once and learned by present and readers, review only in a town and lapsing).
+a2-agent `life::wants::tests` (4) and `life::patronage_tests` (7), `guild_works` (1). Paired
+scenarios: C5.6 `an_angler_who_took_an_order_goes_where_its_fish_bites_and_one_who_did_not_does_not`;
+C5.9 `the_same_keeper_at_the_same_shelves_posts_another_menu_as_the_seasons_turn` and
+`on_a_cold_day_anyone_waits_for_the_soup_kitchen_and_on_a_mild_one_only_the_hard_up`; C5.10
+`an_open_handed_keeper_gives_the_evenings_leftovers_and_a_grasping_one_lets_them_go`; C5.11
+`a_diner_who_has_read_a_house_praised_eats_there_and_one_who_has_not_eats_at_the_cheaper`.
+a2-protocol (2, with the conformance fixture), a2-content (1); a2-cardinal verb count now 108.
+
+**For the integrator to run.** The tests above; a2-sim `memory` and the updated vendor haggle test;
+a2-content `registry` (sorted); a2-cardinal `floor_pack_roundtrip_and_stable_ids` and the telling
+compile tests; a2-worldlab marker catalogue and `stage_health`; `cargo xtask determinism`. Batch
+reads: the four new watch rows (Trades "Ingredients houses asked gatherers for that were brought";
+The economy "Meals given for nothing...", with `cold_snaps`, "Houses whose menu changed with the
+season", "Reviews of counters posted..."), the poorest-tenth gauge and the meal rows against the
+last read; seasonal menus need the longevity scenario (spring begins on day 104).
+
+**Known risks.** (1) The telling pack does not compile on this base: `reason-stalking-experience`,
+`-stalking-slot-cost`, `-stalking-ground-known`, `-can-stalk-somewhere`, `-keeps-to-themselves`
+templates are missing (not this lane's); verified with temporary templates, then restored. (2) Named
+fish fetch about 2,400 col at a vendor, so a house rarely affords to order one: "named fish find a
+market" may stay unmet. (3) A cold day is frost weather (snow), drawn without regard to season
+(about 2% of floor 1's days): cold snaps are rare and not wintry. (4) A run starts in winter: dairy
+and eggs cost half again for the first 104 days and winter forage thins, which may lower early meal
+gauges; tune `out-of-season` or the season lines. (5) Critics are the curious at 800 or more; how
+many there are is the temperament spread's. (6) Season lines in hand-maintained larder files were
+not run through `a2-cards check-cards`.
