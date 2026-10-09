@@ -3,14 +3,19 @@ use super::*;
 use a2_analysis::why::{self,Decisions};
 use a2_sim::state::Life;
 
-/// Eight days of the shipped world with the decisions its page links to kept: the run of
-/// `corpus(4)` (the seed in which people die within eight days), wanted as a saved run is wanted and traced from the first minute.
+/// A bounded native sample containing a death, with the decisions its page links to
+/// kept and traced from the first minute. Survival in the first eight days is valid.
 fn reasoned()->&'static (SavedRun,String) {
     static RUN:std::sync::OnceLock<(SavedRun,String)>=std::sync::OnceLock::new();
     RUN.get_or_init(||{
         let content=crate::test_support::content();let (pack,text)=battle();
-        let world=corpus(4).clone();
-        let meta=RunMeta {format:RUN_FORMAT,seed:4,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+        let mut world=corpus(4).clone();
+        for day in 9..=30 {
+            if world.players.iter().any(|player|!player.is_alive()) {break;}
+            world.run_until(SimTime(day*1440));
+        }
+        assert!(world.players.iter().any(|player|!player.is_alive()),"the bounded death-story fixture needs a recorded death");
+        let meta=RunMeta {format:RUN_FORMAT,seed:4,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:world.time.day(),end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
         let floors=floors_completed(&world,4);
         let mut saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
