@@ -2,6 +2,12 @@
 
 ## Current execution order
 
+The owner's executive order on 2026-10-09 stops campaign expansion for now.
+First finish and commit the current work, then simplify the supported numeric
+domain, KDL integer handling and a few confirmed semantic boundaries in Rust
+before a Goose port. Preserve exact supported game behavior and leave a tested
+reference revision. The campaign qualification sequence below remains unfinished.
+
 The owner's order on 2026-10-07 is [performance, balance, then campaigns and frontier](perf/PERFORMANCE-SEQUENCE.md).
 The owner accepts the performance work after the requested mimalloc integration
 and focused verification. The current balance sequence is incremental:
@@ -29,6 +35,14 @@ and prepared-party evidence. This is a candidate for the current 200-player,
 three-floor stage, judged first with paired three-seed runs, then eight paired
 seeds for screening; twenty fresh seeds remain the final qualification. A shorter
 route is not evidence of cooperative boss fights or of a qualified clear rate.
+
+The owner subsequently asks for a steeper combat curve from Floor 4 through
+Floor 10, while retaining roughly the current difficulty of Floors 1–3. Later
+floor content values are provisional. Tune actual battle endurance, attacks,
+equipment and supplies together, then screen prepared companies and judge
+autonomous world runs. Higher floor numbers and larger persistent world HP
+alone do not establish a harder fight. The curve must give guild preparation
+and coordination meaningful consequences within the existing shared rules.
 
 The same owner request halves authored travel durations, rounding positive minutes
 up, and halves labyrinth exploration from 120 to 60 minutes. Field exploration
