@@ -79,12 +79,14 @@ pub enum TuningEvent {
     SleepingState { time:SimTime, player:PlayerId, sleeping:bool },
     Slept { time:SimTime, player:PlayerId, location:LocationId, bed:bool },
     SupportUsed { time:SimTime, provider:PlayerId, recipient:PlayerId, source_event:Option<EventId>, provider_action_at:SimTime, kind:SupportKind },
+    /// A serving sold at a counter and eaten or drunk there, at the price paid. Measurement only.
+    Served { time:SimTime, keeper:PlayerId, diner:PlayerId, location:LocationId, item:ItemKindId, grade:u8, price:u32, counter:a2_protocol::CounterKind },
 }
 
 impl TuningEvent {
     pub fn time(&self)->SimTime {match self {
         Self::Episode {end,..}=>*end,Self::EpisodeStarted {observed_from,..}=>*observed_from,
-        Self::SkillGain {time,..}|Self::SkillSlotChanged {time,..}|Self::XpGain {time,..}|Self::Encounter {time,..}|Self::Consumed {time,..}|Self::Eaten {time,..}|Self::Harmed {time,..}|Self::SkillLost {time,..}|Self::NerveState {time,..}|Self::DecisionMade {time,..}|Self::WaitingState {time,..}|Self::SleepingState {time,..}|Self::Slept {time,..}|Self::SupportUsed {time,..}=>*time,
+        Self::SkillGain {time,..}|Self::SkillSlotChanged {time,..}|Self::XpGain {time,..}|Self::Encounter {time,..}|Self::Consumed {time,..}|Self::Eaten {time,..}|Self::Harmed {time,..}|Self::SkillLost {time,..}|Self::NerveState {time,..}|Self::DecisionMade {time,..}|Self::WaitingState {time,..}|Self::SleepingState {time,..}|Self::Slept {time,..}|Self::SupportUsed {time,..}|Self::Served {time,..}=>*time,
     }}
 }
 
@@ -268,6 +270,20 @@ impl World {
     /// whoever eats it. The giver's taking is followed, as a bundle's is.
     pub(crate) fn tuning_served(&mut self,from:PlayerId,to:PlayerId,kind:ItemKindId,grade:u8) {observer(|| {
         if let Some(trace)=self.tuning_trace.as_mut() {trace.hand_rows(from,to,TraceGood::Graded(kind,grade),1,None);}
+    })}
+    /// A serving passed across a counter for its price: what the keeper's pantry knew of where it
+    /// came from goes with it, marked as sold, so the diner's meal keeps its cook.
+    pub(crate) fn tuning_served_received(&mut self,from:PlayerId,to:PlayerId,kind:ItemKindId,grade:u8) {observer(|| {
+        let Some(trace)=self.tuning_trace.as_mut() else {return;};
+        let sale=SupportOrigin {provider:from,source_event:None,at:self.time,kind:SupportKind::Sold};
+        let key=TraceGood::Graded(kind,grade);
+        let mut cut=trace.removed.get_mut(&(from,key)).map_or_else(Vec::new,|rows|support_cut(rows,1));
+        if cut.iter().map(|row|row.qty).sum::<u16>()==0 {cut.push(SupportCount {qty:1,origins:Vec::new(),source:None});}
+        let held=trace.goods.entry((to,key)).or_default();let mut replace=1u16;
+        for row in held.iter_mut().rev() {let taken=row.qty.min(replace);row.qty-=taken;replace-=taken;if replace==0 {break;}}
+        held.retain(|row|row.qty>0);
+        for row in &mut cut {row.origins.push(sale);}
+        held.extend(cut);
     })}
     pub(crate) fn tuning_bundle_debit(&mut self,from:PlayerId,bundle:&a2_protocol::Bundle) {
         if self.tuning_trace.is_none() {return;}

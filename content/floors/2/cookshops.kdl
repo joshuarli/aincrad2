@@ -1,0 +1,17 @@
+pack "world"
+
+// Written by hand. A cookshop: a small home with a kitchen and a shopfront whose front room is
+// a dining room, let cheaply enough that a cook who serves from it can pay the lease.
+
+dwelling "The Herdsman's Cookshop" {
+    location "Urbus"
+    rung "lease"
+    rent-weekly 300
+    beds 1
+    comfort 2
+    feature "kitchen"
+    feature "shopfront"
+    furnish-slots 3
+    describe "A stone eating house at the edge of the Urbus market, with benches out front, a kitchen with a deep hearth and a cot in the back."
+    drawback "The herds go past the door at dawn and dusk; it is a place to work, not to rest."
+}

@@ -73,6 +73,9 @@ contract! {
         /// Work a garden plot where the actor stands: sow it, tend what stands in it, or
         /// bring in what is ripe.
         Garden { plot: PlotId, work: GardenWork },
+        /// Keep the counter the actor keeps, where they stand, serving whoever orders:
+        /// each hour of it serves the pack's diners an hour.
+        KeepCounter { hours: u8 },
     }
 
     /// What is done at a garden plot. `sow` names the seed sown, which says the crop.
@@ -189,6 +192,15 @@ contract! {
         AnswerAccusation {to:PlayerId,lover:PlayerId,confess:bool},
         ForgiveIncident {incident:EventId},
         AdmitFabrication {to:PlayerId,fact:FactRef},
+        /// Open a counter of `kind` where the actor stands, with this menu, in place of any
+        /// they kept.
+        OpenCounter { kind: crate::CounterKind, menu: Vec<crate::MenuLine> },
+        /// Post a new menu at the counter the actor keeps.
+        PostMenu { menu: Vec<crate::MenuLine> },
+        /// Close the counter the actor keeps.
+        CloseCounter,
+        /// Buy a serving at the counter `keeper` is keeping here, and eat or drink it at once.
+        Order { keeper: PlayerId, kind: ItemKindId, grade: u8 },
     }
 
     #[derive(Copy)]
@@ -370,6 +382,8 @@ contract! {
         BossFallen,
         /// The way is there and has not opened yet.
         RouteBarred,
+        /// The actor knows that what they would hand on or serve harms whoever eats it.
+        HarmfulFood,
     }
 
     /// Result of applying a turn.
@@ -435,7 +449,7 @@ mod tests {
         for &stock in Stock::ALL { assert_eq!(serde_json::to_value(stock).unwrap(), serde_json::json!(stock.name())); }
         for &part in Part::ALL { assert_eq!(serde_json::to_value(part).unwrap(), serde_json::json!(part.name())); }
         for &weather in a2_base::Weather::ALL {
-            let shown = serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default(), care: Default::default(), game: vec![crate::GameHere { game: a2_base::ids::GameId(1), head: 7 }] }).unwrap();
+            let shown = serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default(), care: Default::default(), game: vec![crate::GameHere { game: a2_base::ids::GameId(1), head: 7 }], counters: Vec::new() }).unwrap();
             assert_eq!((&shown["weather"], &shown["waters"], &shown["market"], &shown["housing"], &shown["stations"], &shown["game"]), (&serde_json::json!(weather.name()), &serde_json::json!([{"water": 2, "stock": 40}]), &serde_json::Value::Null, &serde_json::json!({"beds": [], "dwellings": [], "estate": []}), &serde_json::json!([]), &serde_json::json!([{"game": 1, "head": 7}])));
             // A place's life written before game was seen in it reads as a place with none.
             let mut older = shown.clone(); older.as_object_mut().unwrap().remove("game");

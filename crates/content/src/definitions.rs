@@ -743,6 +743,16 @@ definition!(
     #[derive(Default)] CraftingDef { grade_step:u16, input_bonus:u8, quality_per_grade:u16, practice_gain:u16, age_days:u8, age_cap:u8,
     work_out_margin:u16, work_out_minutes:u16, take_apart_base:u16, take_apart_floor:u16, npc_tier:Option<ItemRarity>,
     maker_discount:u16, stock_pieces:u8, collect_urgency:u16, cook_urgency:u16, campfire_cap:u8, public_kitchen_cap:u8, home_kitchen_cap:u8, stations:Vec<StationRule> });
+definition!(
+    /// What counters run on: a restaurant, a street stall and a bar. One keeper serves
+    /// `diners_per_hour` diners for each hour they keep the counter, from a menu of at most
+    /// `menu_lines` lines. A stall serves cooked dishes no better than `stall_grade` and
+    /// asks no more than `stall_price` for one, and pitching it costs `stall_fee` col for
+    /// each day it stands. A restaurant's kitchen turns out meals up to
+    /// `restaurant_kitchen_cap`. A keeper prices a serving at what its makings and its
+    /// hours at the kitchen cost, and `markup` permille more for the work. All zero, a pack
+    /// has no counters.
+    #[derive(Default)] CounterDef { diners_per_hour:u16, menu_lines:u8, stall_grade:u8, stall_price:u16, stall_fee:u16, restaurant_kitchen_cap:u8, markup:u16 });
 // ── Nerve and leisure: what stress costs, what eases it, and what a person comes to be known for ──
 spelled!(
     /// Something a pastime cannot be had without that is not a thing found at a place:

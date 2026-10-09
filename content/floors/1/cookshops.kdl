@@ -1,0 +1,30 @@
+pack "world"
+
+// Written by hand. Cookshops: small homes with a kitchen and a shopfront whose front room is
+// a dining room, let cheaply enough that a cook who serves from them can pay the lease.
+
+dwelling "The Steps Cookshop" {
+    location "Town of Beginnings"
+    rung "lease"
+    rent-weekly 280
+    beds 1
+    comfort 2
+    feature "kitchen"
+    feature "shopfront"
+    furnish-slots 3
+    describe "A kitchen behind a front room with two tables and a hatch onto the stair below the gate plaza, and a bed in the loft over the stove."
+    drawback "Small and hot, and the stair outside is never quiet; it pays only if somebody cooks in it."
+}
+
+dwelling "The Market Cookshop" {
+    location "Tolbana"
+    rung "lease"
+    rent-weekly 300
+    beds 1
+    comfort 2
+    feature "kitchen"
+    feature "shopfront"
+    furnish-slots 3
+    describe "A narrow eating house off Tolbana's square: a long table by the window, a kitchen behind it and a room above for whoever keeps it."
+    drawback "One room to live in over a kitchen that is never cold, and a lease that wants a full table most days."
+}

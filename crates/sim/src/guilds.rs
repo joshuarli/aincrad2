@@ -193,7 +193,7 @@ impl World {
     pub(crate) fn group_stow(&mut self,who:PlayerId,bundle:&Bundle)->Result<(),Failure> {
         let group=self.group_store_here(who)?;if bundle.goods.is_empty(){return Err(Failure::InvalidParams);}self.refuse_cooked_in_store(bundle)?;
         // The company's table is every member's: nobody stows what they know to harm.
-        if self.bundle_known_harmful(who,bundle) {return Err(Failure::NotAllowedHere);}
+        if self.bundle_known_harmful(who,bundle) {return Err(Failure::HarmfulFood);}
         let mut store=self.groups[group.index()].store.clone();let mut unique=std::collections::BTreeSet::new();
         for good in &bundle.goods {if matches!(good,Good::Col {..}|Good::Fact {..}) {return Err(Failure::InvalidParams);}if let Good::Item {item}=good {if !unique.insert(*item){return Err(Failure::MissingItems);}}crate::life::home::put(&mut store,who,good)?;}
         if self.guild_store_used(group,store.iter().map(|lot|&lot.good))>self.guild_store_places(group){return Err(Failure::NoRoom);}

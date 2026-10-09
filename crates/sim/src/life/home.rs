@@ -539,6 +539,7 @@ impl World {
         let state=&mut self.dwellings[dwelling.index()];
         state.tenants.retain(|tenant|*tenant!=who);state.arrears.retain(|arrears|arrears.who!=who);
         self.players[who.index()].home.dwelling=None;
+        self.counter_home_lost(who);
         let here=self.players[who.index()].is_alive()&&self.players[who.index()].body.location==location;
         if here&&!held {
             let own:Vec<Good>=self.dwellings[dwelling.index()].store.iter().filter(|lot|lot.by==who).map(|lot|lot.good.clone()).collect();
@@ -670,7 +671,7 @@ impl World {
         if goods.goods.is_empty() {return Err(Failure::InvalidParams);}
         self.refuse_cooked_in_store(goods)?;
         // What is put in a home's store is there for the household, an heir and whoever moves in next.
-        if self.bundle_known_harmful(id,goods) {return Err(Failure::NotAllowedHere);}
+        if self.bundle_known_harmful(id,goods) {return Err(Failure::HarmfulFood);}
         let person=&self.players[id.index()];
         let before=(person.inventory.clone(),person.making.clone(),person.larder.clone(),self.dwellings[dwelling.index()].store.clone());let tuning_before=self.tuning_trace.clone();self.tuning_transfer_begin(id);
         let mut moved=Vec::new();

@@ -211,7 +211,9 @@ contract! {
         pub market: Option<StockQuotes>, pub housing: LocalHousing, pub stations: Vec<StationQuote>, pub leisure: LocalLeisure,
         #[serde(default)] pub care: LocalCare,
         /// The game of the place in season, ascending, with what is left of each.
-        #[serde(default)] pub game: Vec<GameHere> }
+        #[serde(default)] pub game: Vec<GameHere>,
+        /// The counters here whose keepers are serving now, ascending by keeper.
+        #[serde(default)] pub counters: Vec<crate::CounterQuote> }
 
     /// A town's prices for bulk by the unit, each in the order of the stocks.
     pub struct StockQuotes { pub buy: [u32; 5], pub sell: [u32; 5] }
@@ -312,6 +314,9 @@ contract! {
         pub leisure: LeisureStatus,
         pub medicine: MedicineStatus,
         pub whimsy: WhimsyStatus,
+        /// The counter the person keeps.
+        #[serde(default)]
+        pub counter: Option<crate::CounterStatus>,
     }
 
     pub struct TraitStatus { pub kind: TraitId, pub value: Permille }

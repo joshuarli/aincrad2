@@ -228,7 +228,7 @@ pub(super) fn action_minutes(view: &Deliberation, content: &Content, action: &Ac
         Action::Confide {..}=>u32::from(content.social_minutes(VerbName::Confide)),
         Action::KeepWake {..}=>u32::from(content.social_minutes(VerbName::KeepWake)),
         Action::Travel { to } => route(view, content, *to).map_or(u32::from(content.tuning.max_episode_minutes), |(_, minutes)| minutes),
-        Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } | Action::Fish { hours, .. } | Action::Relax { hours, .. } | Action::Forage { hours } | Action::Stalk { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
+        Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } | Action::Fish { hours, .. } | Action::Relax { hours, .. } | Action::Forage { hours } | Action::Stalk { hours } | Action::KeepCounter { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
         Action::Make { recipe, .. } => content.recipes.get(recipe.index()).map_or(0, |recipe| u32::from(recipe.minutes)),
         // A choice in a fight takes no time of its own: the fight's time is the episode's.
         Action::BattleMove { .. } => 0,

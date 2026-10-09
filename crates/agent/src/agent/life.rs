@@ -45,6 +45,7 @@ mod leisure;
 mod apothecary;
 mod medicine;
 mod garden;
+mod counter;
 pub(super) use apothecary::{pack, wanted_remedy};
 pub(super) use medicine::urgent as tend_urgently;
 pub(super) use home::{lodging, tenancy_value};
@@ -104,11 +105,12 @@ impl Means {
     /// Whether the purse does not cover the days of bed and board a person keeps back.
     pub(in crate::agent) fn hard_up(&self) -> bool { self.free < self.keep }
 }
-/// The cheapest proper meal a person knows the price of: on a shelf where they stand,
-/// or failing that the cheapest any shop of the pack sells, which is common knowledge.
+/// The cheapest proper meal a person knows the price of: on a shelf or at a counter where
+/// they stand, or failing that the cheapest any shop of the pack sells, which is common knowledge.
 fn plain_meal(view: &AgentView<'_>, content: &Content) -> u32 {
     let is_dish = |kind: ItemKindId| content.items[kind.index()].kind == ItemKind::Food;
-    view.here.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| is_dish(stock.kind) && stock.buy_price > 0).map(|stock| stock.buy_price).min()
+    view.here.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| is_dish(stock.kind) && stock.buy_price > 0).map(|stock| stock.buy_price)
+        .chain(view.here.life.counters.iter().flat_map(|counter| &counter.servings).filter(|serving| is_dish(serving.kind) && serving.price > 0).map(|serving| serving.price)).min()
         .or_else(|| content.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| is_dish(stock.item) && stock.price > 0).map(|stock| u32::from(stock.price)).min())
         // Where nobody sells a meal, it is what cooking one costs.
         .or_else(|| making::plain_cooking_cost(content)).unwrap_or(0)
@@ -203,6 +205,9 @@ pub(in crate::agent) fn ease_urge(view: &AgentView<'_>, content: &Content, free:
 pub(super) fn cost(view: &AgentView<'_>, act: &Act) -> u64 {
     match act {
         Act::GivePurse {amount} => u64::from(*amount),
+        Act::Order { keeper, kind, grade } => view.here.life.counters.iter().find(|quote| quote.keeper == *keeper)
+            .and_then(|quote| quote.servings.iter().find(|serving| serving.kind == *kind && serving.grade == *grade)).map(|serving| u64::from(serving.price))
+            .expect("queued order requires its observed counter"),
         Act::Buy { vendor, item, qty } => {
             let shelf = view.here.vendors.iter().find(|quote| quote.vendor == *vendor).and_then(|quote| quote.stock.iter().find(|stock| stock.kind == *item)).map(|stock| stock.buy_price);
             let estate = || view.here.life.housing.estate.iter().filter(|lot| lot.vendor == *vendor && lot.kind == *item).map(|lot| lot.price).min();
@@ -402,7 +407,8 @@ fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act
         .chain(apothecary::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
         .chain(medicine::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
         .chain(garden::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
-        .chain(super::romance::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate))).collect();
+        .chain(super::romance::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
+        .chain(counter::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate))).collect();
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum()).saturating_sub(reserved);
     let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),
         |action,chosen|action_cost(view,content,action,&acts.iter().chain(chosen).cloned().collect::<Vec<_>>()),

@@ -8,7 +8,7 @@ recorded decision, never left to drift. How a candidate is run and judged is in
 
 ## Gate and watch
 
-A row whose name is in **bold** is a **gate marker**. There are twenty-eight. A day or
+A row whose name is in **bold** is a **gate marker**. There are twenty-nine. A day or
 floor checkpoint passes only with each of its gate markers met in the median seed and
 missed in no more than a quarter of seeds. Every other row is a **watch marker**: printed beside
 the gates in every batch, and a miss is listed, looked into and answered with a
@@ -212,6 +212,10 @@ Counted from the day the floor opens (day 0 for the first).
 | Days a town's shops had no potion, plain meal or plain weapon to sell | none | none | none |
 | Bulk prices against their authored start | within 50% | within 50% | within 75% |
 | Spread of a material's price between towns | 5–40% | 5–40% | 5–40% |
+| **Fresh meals cooked by someone other than the eater** | at least 5% | at least 15% | at least 25% |
+| Meals served at counters (houses, stalls and bars), per living person per week | at least 1 | at least 2 | at least 3 |
+| Counters standing: houses, stalls and bars | at least 1 | at least 3 | at least 5 |
+| Drinks poured over a counter, of drinks drunk | at least 1% | at least 3% | at least 5% |
 
 At 200 players about 1% of meals eaten were player-cooked and about 1% of fish caught
 went into a recipe. Those two rows are where the economy is known to be idle today.
@@ -224,6 +228,15 @@ from one place, how many places were taken from, how many ever stood hunted out 
 days running and the longest such run. Out of season a game is not counted as hunted out. The run
 metrics `game.*` (worldlab batch `metrics.json`) give the same over the whole run, and with it
 who stalked and what of the take was sold: meat, cured game and hide.
+
+The four counter rows are read from the passive capture over the seven days to the day.
+**Fresh meals cooked by someone other than the eater** counts every fresh meal whose cook
+was not its eater (a counter's, a host's, a hall's or a housemate's) over every fresh
+meal, the same meals the fresh-meal share counts; its details name how many people were
+fed so. Meals served at counters counts the dishes sold at houses, stalls and bars, per
+living person; counters standing counts the counters the living keep on the day; drinks
+poured over a counter is of every drink drunk, bottled or made. The bands of all four are
+starting proposals to be fixed against the first measured run.
 
 ## Cohesion
 

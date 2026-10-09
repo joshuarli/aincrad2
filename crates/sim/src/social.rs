@@ -387,6 +387,7 @@ impl World {
                 self.validate_bundle(player,give)?;
                 if !ordered {self.validate_bundle(to,want)?;}
                 // A cooked serving is promised only across the table it is on.
+                if self.bundle_known_harmful(player,give) {return Err(Failure::HarmfulFood);}
                 if !self.cooked_hand_over_ok(player,to,give)||!self.cooked_hand_over_ok(to,player,want) {return Err(Failure::NotAllowedHere);}
                 if !self.bundle_fits(to,give,if ordered {None} else {Some(want)})||!self.bundle_fits(player,want,Some(give)){return Err(Failure::InvalidParams);}
                 (window.clone(),Some(*at),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent),obligation(player,Duty::Give(give.clone())),obligation(to,Duty::Give(want.clone()))])

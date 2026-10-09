@@ -162,6 +162,14 @@ one dish ever found is a `genuine` favourite, in a chest). Plain fare (a dish of
 asks no slotted craft. `larder/provisions.kdl` holds the plainest dishes and the food for the road; a new one needs
 its item, dish, recipe and codex line like any dish.
 
+#### Counters
+
+`rules/world/counters.kdl` holds the `counter "rules"` block (diners a keeper serves an hour, menu lines, a street
+stall's grade and price caps and daily pitch, a restaurant kitchen's cap, a keeper's markup), the counter verbs and
+the chronicle kinds. A house is any dwelling with both `feature "kitchen"` and `feature "shopfront"`: the shopfront's
+front room is the dining room. `floors/<n>/cookshops.kdl` hold cheap leases of that kind in the first three floors'
+main towns, written by hand. A bar is a town's tavern counter and needs no content of its own.
+
 #### What harms raw
 
 An ingredient or a fish that harms eaten raw says so beside its other fields:

@@ -172,6 +172,10 @@ impl World {
             Act::Belt {places}=>self.hang_belt(id,&places)?,
             Act::Practise {open}=>self.keep_practice(id,open)?,
             Act::EndApprenticeship {with}=>self.end_apprenticeship(id,with)?,
+            Act::OpenCounter {kind,menu}=>self.open_counter(id,kind,&menu)?,
+            Act::PostMenu {menu}=>self.post_menu(id,&menu)?,
+            Act::CloseCounter=>self.close_own_counter(id)?,
+            Act::Order {keeper,kind,grade}=>self.order(id,keeper,kind,grade)?,
             Act::Read {item} if self.items.get(item.index()).is_some_and(|held|held.owner==ItemOwner::Player(id)&&self.content.items[held.kind.index()].kind==ItemKind::Book)=>self.read_book(id,item)?,
             Act::Read {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id)||self.content.items[instance.kind.index()].kind!=ItemKind::Guide{return Err(Failure::MissingItems);}let facts=instance.facts.clone();let read=self.record(Receipt::GuideRead {reader:id,guide:item},location);for mut belief in facts{belief.evidence.observed_remainder=0;belief.source=Source::Book(item);belief.learned=self.time;belief.confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));belief.hops=belief.hops.saturating_add(1);self.learn_with_causes(id,belief,&[read]);}}
             Act::SetSkillSlot {slot,skill}=>{if slot>=3||skill.index()>=self.content.skills.len(){return Err(Failure::InvalidParams);}let third=self.content.materials_rules.third_slot_level;let p=&mut self.players[id.index()];
@@ -352,10 +356,11 @@ impl World {
             Action::Stalk {hours}=>self.start_stalk(id,*hours)?,
             Action::Relax {pastime,hours}=>self.start_relax(id,*pastime,*hours)?,
             Action::Garden {plot,work}=>self.start_garden(id,*plot,*work)?,
+            Action::KeepCounter {hours}=>self.start_keep_counter(id,*hours)?,
         };
         let fee=match &action {Action::Travel {to} if duration==0=>self.content.hub_travel_fee(location,*to),_=>None};
         if duration==0&&fee.is_none() {return Err(Failure::InvalidParams);}
-        let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::Forage {..}=>VerbName::Forage,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::BattleMove {..}=>unreachable!("refused above"),Action::Make {..}=>VerbName::Make,Action::Fish {..}=>VerbName::Fish,Action::Confide {..}=>VerbName::Confide,Action::KeepWake {..}=>VerbName::KeepWake,Action::Relax {..}=>VerbName::Relax,Action::Relationship {..}=>VerbName::Relationship,Action::CareForSpouse=>VerbName::CareForSpouse,Action::Picnic {..}=>VerbName::Picnic,Action::Stalk {..}=>VerbName::Stalk,Action::Garden {..}=>VerbName::Garden};
+        let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::Forage {..}=>VerbName::Forage,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::BattleMove {..}=>unreachable!("refused above"),Action::Make {..}=>VerbName::Make,Action::Fish {..}=>VerbName::Fish,Action::Confide {..}=>VerbName::Confide,Action::KeepWake {..}=>VerbName::KeepWake,Action::Relax {..}=>VerbName::Relax,Action::Relationship {..}=>VerbName::Relationship,Action::CareForSpouse=>VerbName::CareForSpouse,Action::Picnic {..}=>VerbName::Picnic,Action::Stalk {..}=>VerbName::Stalk,Action::Garden {..}=>VerbName::Garden,Action::KeepCounter {..}=>VerbName::KeepCounter};
         if let Some(verb)=self.content.runtime.verb(verb_name).map(|kind|&self.content.verbs[kind.index()]) && !matches!(action,Action::Treat {..}) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
         // The verb's bounds are on the work; how long the work takes is the worker's own pace.
         let duration=if matches!(action,Action::Explore) {self.paced_minutes(id,SkillName::Searching,duration)}else{duration};
@@ -407,12 +412,15 @@ impl World {
         let members=self.picnic_members(id,&action);
         // Whoever goes out, to bed or after game leaves the table: what they did not eat there is lost.
         if Self::leaves_the_table(&action) {for &member in &members {self.end_sitting(member);}}
+        // Whoever travels goes from the counter they keep.
+        if matches!(action,Action::Travel {..}) {self.counters_left(&members);}
         if let Action::Travel {to}=&action && self.content.locations[location.index()].safe && !self.content.locations[to.index()].safe {self.guild_provision_company(&members);for &member in &members {self.departed(member);self.departed_with_kit(member);self.departed_fed(member);}self.begin_expedition(id,&members,location);}
         // Anyone still counted out who stands in a safe place and is not leaving it is home.
         else if safe {for &member in &members {self.expedition_home(member);}}
         for member in &members {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_remedies=0;p.making.taken.clear();p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default(),expedition:p.expedition});}
+        for &member in &members {self.begin_shift(member,&action,duration);}
         for &member in &members {self.tuning_episode_started(member);}
         let generation=self.players[id.index()].wake_gen;if let Action::HangOut {slot}=action {let exists=self.queue.iter().any(|(&(time,_),event)|time==ends&&matches!(event,EventKind::TavernSession {location:l,slot:s} if *l==location&&*s==slot));if !exists{self.schedule(ends,EventKind::TavernSession {location,slot});}}else{self.schedule(ends,EventKind::Wake {player:id,generation});}
         Ok(())
@@ -560,6 +568,7 @@ impl World {
             Action::Fish {water,..}=>{let result=self.complete_fish(id,water,minutes);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
             Action::Relax {pastime,..}=>{let result=self.complete_relax(id,pastime,minutes);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
             Action::Garden {plot,work}=>{let result=self.complete_garden(id,plot,work,minutes);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
+            Action::KeepCounter {..}=>{let planned=activity.ends.0-activity.started.0;self.end_shift(id,planned);self.fatigue(id,minutes,self.content.runtime.verb(VerbName::KeepCounter).map_or(0,|verb|self.content.verbs[verb.index()].fatigue_per_hour));},
         }
         self.complete_whimsy(&members,&activity.action,activity.id);
         if self.depth_of(location)>0&&!matches!(activity.action,Action::Rest {..}) {self.dungeon_nerve(&members,location,minutes);}
