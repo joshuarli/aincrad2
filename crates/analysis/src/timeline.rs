@@ -175,11 +175,11 @@ mod run_tests {
 
     #[test]
     fn the_worlds_timeline_counts_the_dead_the_world_has_and_holds_nothing_later_than_its_moment() {
-        let (content,world)=twelve_days();
+        let (content,world)=crate::test_run::thirty_days();
         let timeline=world_timeline(world,content);
         assert_eq!(timeline.end,world.time);
         let dead=world.players.iter().filter(|player|!player.is_alive()).count();
-        assert!(dead>0,"twelve days of this seed cost lives");
+        assert!(dead>0,"thirty days of this seed cost lives");
         assert_eq!((timeline.deaths.len(),timeline.living_after(timeline.deaths.len())),(dead,world.players.len()-dead));
         assert!(timeline.deaths.windows(2).all(|pair|pair[0].time<=pair[1].time));
         for death in &timeline.deaths {

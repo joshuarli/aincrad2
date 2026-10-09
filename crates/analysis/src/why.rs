@@ -262,7 +262,7 @@ mod tests {
 
     #[test]
     fn every_death_has_a_story_that_agrees_with_the_world() {
-        let (content,world)=twelve_days();
+        let (content,world)=crate::test_run::thirty_days();
         let none=Decisions::new(world.players.len(),&[]);
         let mut told=0;let mut fought=0;
         for player in &world.players {
@@ -287,7 +287,7 @@ mod tests {
             }
             told+=1;
         }
-        assert!(told>0&&fought>0,"twelve days of this seed cost lives, some of them in fights the run kept");
+        assert!(told>0&&fought>0,"thirty days of this seed cost lives, some of them in fights the run kept");
     }
 }
 

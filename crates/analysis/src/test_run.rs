@@ -49,3 +49,15 @@ pub(crate) fn telling_for(content:&Content)->std::sync::Arc<a2_content::telling:
 pub(crate) fn told_world(content:&Content,battle:&a2_battle::BattlePack,seed:u64)->World {
     World::new(content,battle,seed).told_in(telling_for(content))
 }
+
+/// A longer shared sample for assertions that need recorded deaths and retained fights.
+/// The twelve-day sample may legitimately have no deaths after a behavioral change.
+pub(crate) fn thirty_days()->&'static (Content,World) {
+    static RUN:OnceLock<(Content,World)>=OnceLock::new();
+    RUN.get_or_init(||{
+        let (content,earlier)=twelve_days();
+        let mut world=earlier.clone();
+        world.run_until(SimTime(30*1440));
+        (content.clone(),world)
+    })
+}
