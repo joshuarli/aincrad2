@@ -170,9 +170,13 @@ impl Wounding {
     pub fn lasting(&self,pack:&BattlePack)->bool {self.permanent||self.wound.is_some_and(|wound|pack.wounds[usize::from(wound)].needs_treatment)}
     /// The form the chronicle keeps it in: part in the low byte, wound above it, zero for a part lost.
     pub fn chronicle_value(&self)->i32 {i32::from(self.part)|(self.wound.map_or(0,|wound|i32::from(wound)+1)<<8)}
-    /// The injury as a fight sees it. Whatever was carried out of an earlier fight has long
-    /// since stopped bleeding, dressed or not: what remains of it is what it does to the part.
-    fn injury(&self,prosthetic:Option<ProstheticId>)->Injury {Injury {condition:self.condition,damage:self.damage,detached:self.detached,care:self.care,part:PartId(self.part),wound:self.wound.map(WoundId),severity:self.severity,permanent:self.permanent,treated:self.treated,prosthetic}}
+    /// The injury as a fight at `now` sees it. A wound keeps the treatment it has had. A lost
+    /// part whose stump has closed over enters bound, dressed or not: it no longer bleeds,
+    /// and what remains of it is what it does to the body.
+    fn injury(&self,prosthetic:Option<ProstheticId>,now:SimTime)->Injury {
+        let closed_stump=self.wound.is_none()&&self.condition==a2_battle::record::Condition::Gone&&!self.open(now);
+        Injury {condition:self.condition,damage:self.damage,detached:self.detached,care:self.care,part:PartId(self.part),wound:self.wound.map(WoundId),severity:self.severity,permanent:self.permanent,treated:self.treated||closed_stump,prosthetic}
+    }
     /// A wound that will not mend rightly until someone sets or dresses it.
     pub fn untended(&self,pack:&BattlePack)->bool {!(self.condition==a2_battle::record::Condition::Gone&&self.wound.is_some())&&!self.treated&&!self.permanent&&self.wound.is_some_and(|wound|pack.wounds[usize::from(wound)].needs_treatment)}
     /// A part that is gone with nothing worn in its place.
@@ -389,7 +393,7 @@ impl World {
         if let Some(stamina)=pack.core.stamina {start_shares.push((stamina,1000-pm(i32::from(player.body.fatigue).min(1000),bridge.fatigue_stamina)));}
         CombatantSetup {order_scope:a2_battle::OrderScope::Side,orders:Vec::new(),company:player.group.map(|membership|a2_battle::CompanyId(membership.group.0)),id:actor,side:PARTY,species:bridge.player_species,body:species.body,attributes,
             build:Build {nodes:self.held_nodes(id),abilities:player.fighting.build.abilities.clone(),proficiency},equipment,consumables,qualities,
-            injuries:player.fighting.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]))).collect(),start_shares,
+            injuries:player.fighting.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]),self.time)).collect(),start_shares,
             start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.nerve.stress))).into_iter().collect(),
             start_statuses:player.conditions.iter().filter_map(|held|self.links.conditions[held.kind.index()].map(|status|(status,held.grade))).collect(),
             knowledge,bonds:Vec::new(),nerve:self.battle_nerve_setup(id),doctrine:self.fighting_doctrine(id),placement:Placement::default(),leader,

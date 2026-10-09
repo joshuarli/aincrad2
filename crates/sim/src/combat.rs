@@ -1570,8 +1570,9 @@ pub(crate) mod tests {
 
     #[test]
     fn a_maiming_is_chronicled_carried_and_brought_into_every_later_fight() {
-        let mut base=fixture(1);base.players[0].body.level=4;base.players[0].body.hp_max=360;base.players[0].body.hp=360;
-        let (mut world,_)=episode_where(&base,&[PlayerId(0)],HILL_WOLF,2,|world,_|world.players[0].is_alive()&&world.players[0].fighting.injuries.iter().any(|injury|injury.permanent));
+        // A novice among kobold sentinels, whose blows can cost a part of someone who lives through them.
+        let base=fixture(1);assert_eq!(base.players[0].body.level,1);
+        let (mut world,_)=episode_where(&base,&[PlayerId(0)],SENTINEL,2,|world,_|world.players[0].is_alive()&&world.players[0].fighting.injuries.iter().any(|injury|injury.permanent));
         let injury=*world.players[0].fighting.injuries.iter().find(|injury|injury.permanent).unwrap();
         assert_eq!(injury.mends,None);assert!(world.combat_metrics.injuries.permanent>=1);
         let chronicled=events(&world,"lasting-injury");
