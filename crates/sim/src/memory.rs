@@ -329,7 +329,7 @@ fn act_backing(act: &Act) -> u64 {
         | Act::Equip {..} | Act::Use {..} | Act::Read {..} | Act::SetSkillSlot {..}
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
         | Act::AnnounceRaid {..} | Act::NpcService {..}
-        | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::KeepTavern | Act::LeaveTavern | Act::RunTab {..} | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..}
+        | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::KeepTavern | Act::LeaveTavern | Act::RunTab {..} | Act::TavernGuild {..} | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..}
         | Act::FoundBand {..} | Act::LeaveGroup {..} | Act::GroupPolicy {..} | Act::GivePurse {..} | Act::PayFromPurse {..} | Act::BuyStock {..} | Act::SellStock {..} | Act::Practise {..}|Act::Light {..}|Act::AskTurnBack | Act::Accuse {..} | Act::AttackPlayer {..} | Act::PostBounty {..} => 0,
     }
 }

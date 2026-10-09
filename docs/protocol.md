@@ -277,7 +277,11 @@ keeper is there, has the keeper stand the actor up to their `credit`: col passes
 and the actor holds an open `pay` commitment to the keeper, `at` the town, whose window
 opens the next morning and closes after `tab-days`; it settles and breaks as any `pay`
 does (`not-allowed-here` without credit or with a tab open, `invalid-params` beyond it,
-`target-unavailable` when the keeper is away or cannot stand it).
+`target-unavailable` when the keeper is away or cannot stand it). `tavern-guild` (`guild`) gives the
+house to the guild the keeper belongs to (`invalid-params` for a keeper in no guild of
+level 1 or more, or when the house is already so); with `false` it makes the house neutral
+ground. A guild's house refuses `hang-out` (`not-allowed-here`) to a member of a guild at
+feud with it.
 
 ## 4. Input log and replay
 

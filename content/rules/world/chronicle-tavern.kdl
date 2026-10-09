@@ -20,6 +20,27 @@ chronicle "tavern-lost" {
     actor "keeper"
 }
 
+// The keeper gave the house to their guild: whoever belongs to a guild that feuds with it
+// is turned away from its sessions.
+chronicle "tavern-given-to-guild" {
+    significance 300
+    actor "keeper"
+    value "guild" type="group"
+}
+
+// The keeper made the house neutral ground again.
+chronicle "tavern-made-neutral" {
+    significance 200
+    actor "keeper"
+}
+
+// Two who belong to feuding guilds sat and talked at a house of no guild.
+chronicle "met-on-neutral-ground" {
+    significance 350
+    actor "first"
+    actor "second"
+}
+
 // A house held its night: the keeper sat in on the evening session, and the room had it.
 chronicle "house-event-held" {
     significance 150

@@ -63,6 +63,8 @@ names!(FactName {
     DwellingHolder => "dwelling-holder",
     // How a town's tavern stands: what its evenings have made of it.
     TavernStanding => "tavern-standing",
+    // The guild a town's tavern belongs to.
+    TavernGuild => "tavern-guild",
     Vista => "vista",
 });
 
@@ -335,6 +337,7 @@ names!(VerbName {
     Take => "take",
     TakeQuest => "take-quest",
     TavernCredit => "tavern-credit",
+    TavernGuild => "tavern-guild",
     Tell => "tell",
     TellAffair => "tell-affair",
     ThrowTreat => "throw-treat",
@@ -503,6 +506,7 @@ names!(Truth {
     RaidMeetingLocation => "raid-meeting-location",
     Route => "route",
     StockPrice => "stock-price",
+    TavernGuild => "tavern-guild",
     TavernStanding => "tavern-standing",
     TrapSet => "trap-set",
     VendorPrice => "vendor-price",
@@ -607,6 +611,7 @@ names!(Resolver {
     Take => "take",
     TakeQuest => "take-quest",
     TavernCredit => "tavern-credit",
+    TavernGuild => "tavern-guild",
     Tell => "tell",
     TellAffair => "tell-affair",
     ThrowTreat => "throw-treat",

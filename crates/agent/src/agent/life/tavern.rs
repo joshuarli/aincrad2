@@ -26,6 +26,10 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
         let trusted = credit_list(view, content, kept);
         let mut offered = if trusted != kept.credit { vec![passing(content.agent_scoring.rent_home_priority, vec![Act::TavernCredit { patrons: trusted }])] } else { Vec::new() };
         offered.extend(keep_the_night(view, content, kept));
+        // A loyal keeper who belongs to a guild makes the house the guild's; anyone else
+        // keeps it neutral ground.
+        let loyal = view.me.group.as_deref().filter(|group| group.guild.level > 0 && trait_value(view, content, TraitName::Loyalty) >= i32::from(physics.keep_guild_loyalty)).map(|group| group.group);
+        if loyal != kept.guild { offered.push(passing(content.agent_scoring.rent_home_priority, vec![Act::TavernGuild { guild: loyal.is_some() }])); }
         return offered;
     }
     if let Some(tab) = run_tab(view, content) { return vec![tab]; }
@@ -172,7 +176,7 @@ mod tests {
         let weeks = pack().world_physics.keep_loss_weeks;
         let keeping = |short_weeks: u8| {
             let (content, mut actor) = settled(800, Some(PlayerId(0)));
-            actor.me.keeps = Some(KeptTavern { town: LocationId(0), since: SimTime::ZERO, rent: 100, paid_through_day: 13, takings: [0, 40], short_weeks, credit: Vec::new(), regulars: Vec::new() });
+            actor.me.keeps = Some(KeptTavern { town: LocationId(0), since: SimTime::ZERO, rent: 100, paid_through_day: 13, takings: [0, 40], short_weeks, credit: Vec::new(), guild: None, regulars: Vec::new() });
             offered(&actor, &content)
         };
         // Keepers differing only in what the weeks behind them brought in.
@@ -189,7 +193,7 @@ mod tests {
     fn keeper_of_regulars(c_broke_a_promise: bool) -> Vec<Act> {
         let (b, c, d) = (PlayerId(1), PlayerId(2), PlayerId(3));
         let (content, mut actor) = settled(800, Some(PlayerId(0)));
-        actor.me.keeps = Some(KeptTavern { town: LocationId(0), since: SimTime::ZERO, rent: 100, paid_through_day: 13, takings: [200, 200], short_weeks: 0, credit: Vec::new(),
+        actor.me.keeps = Some(KeptTavern { town: LocationId(0), since: SimTime::ZERO, rent: 100, paid_through_day: 13, takings: [200, 200], short_weeks: 0, credit: Vec::new(), guild: None,
             regulars: vec![RegularStatus { patron: b, evenings: 4 }, RegularStatus { patron: c, evenings: 4 }, RegularStatus { patron: d, evenings: 1 }] });
         actor.relationships = vec![tie(b, 100, false), tie(c, 100, c_broke_a_promise), tie(d, 300, false)];
         offered(&actor, &content)
@@ -203,7 +207,7 @@ mod tests {
         assert_eq!(keeper_of_regulars(true), [Act::TavernCredit { patrons: vec![b] }], "a debtor who defaulted, or anyone who broke their word, runs no tab here");
         // A list already as the keeper wants it is left alone.
         let (content, mut actor) = settled(800, Some(PlayerId(0)));
-        actor.me.keeps = Some(KeptTavern { town: LocationId(0), since: SimTime::ZERO, rent: 100, paid_through_day: 13, takings: [200, 200], short_weeks: 0, credit: vec![b], regulars: vec![RegularStatus { patron: b, evenings: 4 }] });
+        actor.me.keeps = Some(KeptTavern { town: LocationId(0), since: SimTime::ZERO, rent: 100, paid_through_day: 13, takings: [200, 200], short_weeks: 0, credit: vec![b], guild: None, regulars: vec![RegularStatus { patron: b, evenings: 4 }] });
         actor.relationships = vec![tie(b, 100, false)];
         assert!(offered(&actor, &content).is_empty());
     }
@@ -245,6 +249,57 @@ mod tests {
         let subject = subjective(&actor, &mut content);
         let view = Deliberation::new(&subject, &content);
         crate::agent::social::obligation_score(&view, &content, &view.commitments[0], 0).due
+    }
+
+    /// A member of guild 3, whose stances are `stances`.
+    fn member(stances: Vec<GuildRelation>) -> GroupStatus {
+        GroupStatus { group: GroupId(3), name: "Company".into(), leader: Some(PlayerId(1)), members: vec![PlayerId(0), PlayerId(1)], purse: 0, dues: 1, owed: 0, loot: a2_base::GroupLoot::ByTurn, address: LocationId(0), loot_due: Vec::new(), store: Vec::new(),
+            guild: GuildStatus { level: 4, capacity: 12, prestige: 12000, registration_shortfall: 0, registration_members: 5, registration_fee: 600, rule: GuildRule::Founder, officers: Vec::new(), halls: Vec::new(), works: Vec::new(), standards: Vec::new(), standards_changed: None, squads: Vec::new(), combat_commands: Vec::new(), aim: None, probation_days: 0, open_admission: true, shelter: false, red: false, rank: GuildRank::Member, attack_order: None, knowledge_day: u32::MAX, standing: GuildStanding::default(), backing: None, grievances: Vec::new(), meeting: None, stances, pool_count: 0, missed_fees: 0, next_level_fee: None, next_level_mark: None } }
+    }
+    fn whose(content: &Content, location: u32, group: u32) -> BeliefStatus {
+        let kind = content.facts.iter().find(|fact| fact.name == "tavern-guild").unwrap().id;
+        BeliefStatus { retained_confidence: Permille::ONE, evidence: Default::default(), fact: FactRef { kind, a: location, b: 0 }, value: i32::try_from(group).unwrap(), confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }
+    }
+
+    #[test]
+    fn a_member_of_a_guild_at_feud_with_a_houses_guild_keeps_to_neutral_ground_and_one_at_peace_takes_the_nearer_house() {
+        let (mut content, mut actor) = two_houses();
+        let kind = FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(FactKindDef { id: kind, name: "tavern-guild".into(), args: vec![FactType::Location], value: FactType::Group, secrecy: Permille::ZERO, news: Permille::new(300), decay_per_day: 10, price: 0, lie_allowed: false, truth: Some("tavern-guild".into()), track: false, floor: 100, cap: 8 });
+        // The nearer house is believed to be guild 7's; the further one is of no guild.
+        actor.beliefs.push(whose(&content, 1, 7));
+        let feud = GuildRelation { group: GroupId(7), stance: GuildStance::Feud, until: SimTime(1_000_000), promise: None };
+        // Two members of guild 3 differing only in whether their guild is at feud with guild 7.
+        let mut at_feud = actor.clone();
+        at_feud.me.group = Some(member(vec![feud]));
+        assert_eq!(chosen(&at_feud, &content), Some(LocationId(2)), "a feuding guild's house is kept away from");
+        let mut at_peace = actor;
+        at_peace.me.group = Some(member(Vec::new()));
+        assert_eq!(chosen(&at_peace, &content), Some(LocationId(1)));
+        // Standing in a house that turns them away, they do not sit in.
+        let (content, mut turned) = settled(500, Some(PlayerId(5)));
+        turned.here.life.tavern.as_mut().unwrap().barred = true;
+        let mut content = content;
+        content.locations[0].tavern_sessions = vec![(1140, 1260)];
+        let subject = subjective(&turned, &mut content);
+        assert_eq!(crate::agent::methods::tavern_attendance(&subject, &content), None);
+    }
+
+    #[test]
+    fn a_loyal_keeper_in_a_guild_gives_the_house_to_it_and_a_keeper_in_none_keeps_it_neutral() {
+        let keeper = |group: Option<GroupStatus>, loyalty: i32, house: Option<GroupId>| {
+            let (mut content, mut actor) = settled(800, Some(PlayerId(0)));
+            let loyal = TraitId(u16::try_from(content.traits.len()).unwrap());
+            content.traits.push(a2_content::TraitDef::axis(loyal, "loyalty"));
+            actor.mind.traits.push(TraitStatus { kind: loyal, value: Permille::new(loyalty) });
+            actor.me.group = group;
+            actor.me.keeps = Some(KeptTavern { town: LocationId(0), since: SimTime::ZERO, rent: 100, paid_through_day: 13, takings: [200, 200], short_weeks: 0, credit: Vec::new(), guild: house, regulars: Vec::new() });
+            offered(&actor, &content)
+        };
+        assert_eq!(keeper(Some(member(Vec::new())), 800, None), [Act::TavernGuild { guild: true }]);
+        assert!(keeper(Some(member(Vec::new())), 300, None).is_empty(), "a keeper of little loyalty keeps the house neutral");
+        assert!(keeper(Some(member(Vec::new())), 800, Some(GroupId(3))).is_empty(), "the house is the guild's already");
+        assert_eq!(keeper(None, 800, Some(GroupId(3))), [Act::TavernGuild { guild: false }], "a keeper out of the guild makes the house neutral ground");
     }
 
     #[test]

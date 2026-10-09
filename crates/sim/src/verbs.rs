@@ -234,6 +234,7 @@ impl World {
             Act::LeaveTavern=>self.leave_tavern(id)?,
             Act::TavernCredit {patrons}=>self.tavern_credit(id,patrons)?,
             Act::RunTab {amount}=>self.run_tab(id,amount)?,
+            Act::TavernGuild {guild}=>self.tavern_guild(id,guild)?,
             Act::Furnish {item}=>self.furnish(id,item)?,
             Act::Stow {goods}=>self.stow(id,&goods)?,
             Act::Take {goods}=>self.take_stowed(id,&goods)?,
@@ -328,7 +329,10 @@ impl World {
             Action::Hunt {hours}=>{if safe||self.content.locations[location.index()].encounter_table.is_none(){return Err(Failure::NotAllowedHere);}
         if *hours==0||*hours>6{return Err(Failure::InvalidParams);}u32::from(*hours)*60},
             Action::Explore=>{let kind=self.content.locations[location.index()].kind;if safe||!matches!(kind,a2_content::LocationKind::Field|a2_content::LocationKind::Labyrinth){return Err(Failure::NotAllowedHere);}u32::from(self.content.tuning.exploration_minutes(kind))},
-            Action::HangOut {slot}=>{let (_,end)=self.content.locations[location.index()].tavern_sessions.get(usize::from(*slot)).ok_or(Failure::NotAllowedHere)?;let now=self.time.minute_of_day();let end=u32::from(*end);if now>end{return Err(Failure::InvalidParams);}end-now},
+            Action::HangOut {slot}=>{let (_,end)=self.content.locations[location.index()].tavern_sessions.get(usize::from(*slot)).ok_or(Failure::NotAllowedHere)?;
+                // A guild's house turns away whoever belongs to a guild that feuds with it.
+                if self.tavern_at(location).is_some_and(|tavern|self.barred_from(tavern,id)) {return Err(Failure::NotAllowedHere);}
+                let now=self.time.minute_of_day();let end=u32::from(*end);if now>end{return Err(Failure::InvalidParams);}end-now},
             Action::Repair {item}=>{if !safe{return Err(Failure::NotAllowedHere);}
         if !self.has_skill(id,SkillName::Smithing){return Err(Failure::MissingSkill);}
         if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(id)&&matches!(self.content.items[i.kind.index()].kind,ItemKind::Weapon|ItemKind::Armor)&&self.content.items[i.kind.index()].durability>0){return Err(Failure::MissingItems);}u32::from(self.content.tuning.repair_minutes)},

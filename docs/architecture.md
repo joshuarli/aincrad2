@@ -1016,7 +1016,8 @@ Counted in the same bound but not per player:
   weeks of takings, the weeks short, the standing (`u16` per mille), the night's let
   beds, and the regular crowd, a sorted `Vec<Regular>` of 12 B entries bounded by
   `tavern-regulars` (8 shipped: 96 B of backing), and whom the keeper lets run a tab, a
-  sorted `Vec<PlayerId>` bounded by `tab-patrons` (4: 16 B). About 88 B inline per town.
+  sorted `Vec<PlayerId>` bounded by `tab-patrons` (4: 16 B), and the guild the house belongs
+  to (`Option<GroupId>`, 8 B). About 96 B inline per town.
   A tab is an ordinary commitment and is counted with them. Nothing
   per player: who keeps a house is found by scanning the towns.
 - **Everything else the world holds**: items (144 B each plus owner, upgrade and fact

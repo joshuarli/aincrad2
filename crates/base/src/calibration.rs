@@ -808,6 +808,7 @@ pub const CALIBRATION: Calibration = Calibration {
         keep_reserve_weeks: 3,
         keep_loss_weeks: 2,
         keep_sociability: 650,
+        keep_guild_loyalty: 600,
     },
     battle_physics: BattlePhysics {
         narrow_melee_capacity: 2,
@@ -1705,6 +1706,8 @@ pub struct WorldPhysics {
     pub keep_loss_weeks: u8,
     /// The sociability from which someone settled in a town would keep its tavern.
     pub keep_sociability: u16,
+    /// The loyalty from which a keeper who belongs to a guild gives the house to it.
+    pub keep_guild_loyalty: u16,
 }
 impl Default for WorldPhysics { fn default() -> Self { CALIBRATION.world_physics } }
 impl WorldPhysics {
@@ -1732,7 +1735,7 @@ impl WorldPhysics {
         bytes.extend_from_slice(&self.tool_turn_vitality_below.to_le_bytes());
         bytes.extend_from_slice(&self.tool_turn_min_foes.to_le_bytes());
         bytes.extend_from_slice(&self.rejected_turn_wait_minutes.to_le_bytes());
-        for value in [self.tavern_rent_nights, self.tavern_standing_start, self.tavern_standing_patron, self.tavern_standing_keeper, self.tavern_standing_event, self.tavern_standing_weight, self.tavern_walk_per_standing, self.keep_sociability] { bytes.extend_from_slice(&value.to_le_bytes()); }
+        for value in [self.tavern_rent_nights, self.tavern_standing_start, self.tavern_standing_patron, self.tavern_standing_keeper, self.tavern_standing_event, self.tavern_standing_weight, self.tavern_walk_per_standing, self.keep_sociability, self.keep_guild_loyalty] { bytes.extend_from_slice(&value.to_le_bytes()); }
         bytes.extend_from_slice(&[self.tavern_regular_evenings, self.tavern_regulars, self.tab_nights, self.tab_days, self.tab_patrons, self.keep_reserve_weeks, self.keep_loss_weeks]);
     }
 }

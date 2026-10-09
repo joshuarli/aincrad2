@@ -281,3 +281,78 @@ fn a_night_is_held_only_when_the_keeper_sits_in_and_then_the_room_has_it_and_pay
         world.validate_invariants().unwrap();
     }
 }
+
+/// A and B in one guild, C and D in another, both of the fourth level; with `feud`, the
+/// second has declared a feud on the first.
+fn two_guilds(content:&Content,feud:bool)->(World,GroupId,GroupId) {
+    let mut world=world(content);
+    for (from,to) in [(A,B),(C,PlayerId(3))] {crate::guilds::tests::accept(&mut world,from,to);}
+    let (first,second)=(world.players[A.index()].group.unwrap().group,world.players[C.index()].group.unwrap().group);
+    for group in [first,second] {world.groups[group.index()].guild.level=4;}
+    if feud {world.groups[second.index()].guild.stances.push(a2_protocol::GuildRelation {group:first,stance:a2_protocol::GuildStance::Feud,until:SimTime(1_000_000),promise:None});}
+    world.queue.clear();
+    (world,first,second)
+}
+fn sit_in(world:&mut World,id:PlayerId)->Option<Failure> {
+    world.time=SimTime(world.time.day()*1440+700);
+    let failure=world.apply(id,Turn {acts:Vec::new(),action:Action::HangOut {slot:0}}).action_failure;
+    world.players[id.index()].activity=None;world.queue.clear();
+    failure
+}
+
+#[test]
+fn a_keeper_gives_the_house_to_their_guild_and_it_turns_away_whoever_belongs_to_a_guild_at_feud_with_it() {
+    let content=shipped();
+    // Two worlds differing only in whether the second guild is at feud with the first.
+    for feud in [true,false] {
+        let (mut world,first,_)=two_guilds(&content,feud);
+        let index=tavern(&world);
+        assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+        assert_eq!(act(&mut world,A,Act::TavernGuild {guild:false}),Some(Failure::InvalidParams),"the house is neutral ground already");
+        assert_eq!(act(&mut world,A,Act::TavernGuild {guild:true}),None);
+        assert_eq!((world.taverns[index].guild,told(&world,"tavern-given-to-guild")),(Some(first),vec![vec![A]]));
+        assert_eq!(world.observe(C).here.life.tavern.unwrap().barred,feud);
+        assert_eq!(sit_in(&mut world,C),feud.then_some(Failure::NotAllowedHere),"a member of a guild at feud with the house is turned away");
+        assert_eq!(sit_in(&mut world,B),None,"the house's own guild sits in");
+        assert_eq!(act(&mut world,A,Act::TavernGuild {guild:false}),None);
+        assert_eq!(told(&world,"tavern-made-neutral"),[vec![A]]);
+        assert_eq!(sit_in(&mut world,C),None,"neutral ground turns nobody away");
+        world.validate_invariants().unwrap();
+    }
+    // Only a keeper who belongs to a guild gives the house to one.
+    let content=shipped();let mut world=world(&content);
+    assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+    assert_eq!(act(&mut world,A,Act::TavernGuild {guild:true}),Some(Failure::InvalidParams));
+}
+
+#[test]
+fn members_of_guilds_at_feud_meet_on_neutral_ground_and_nowhere_else() {
+    let content=shipped();
+    let (mut world,_,_)=two_guilds(&content,true);
+    let at=town(&world);
+    world.met_on_neutral_ground(at,B,C);
+    assert_eq!(told(&world,"met-on-neutral-ground"),[vec![B,C]]);
+    // A guild's house is no neutral ground.
+    assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+    assert_eq!(act(&mut world,A,Act::TavernGuild {guild:true}),None);
+    world.met_on_neutral_ground(at,B,C);
+    assert_eq!(told(&world,"met-on-neutral-ground").len(),1);
+    // Nor do two of guilds at peace meet on it as feuding guilds.
+    let (mut peace,_,_)=two_guilds(&content,false);
+    peace.met_on_neutral_ground(at,B,C);
+    assert!(told(&peace,"met-on-neutral-ground").is_empty());
+}
+
+#[test]
+fn a_house_is_a_guilds_only_while_its_keeper_belongs_to_that_guild() {
+    let content=shipped();
+    let (mut world,first,_)=two_guilds(&content,true);
+    let index=tavern(&world);
+    assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+    assert_eq!(act(&mut world,A,Act::TavernGuild {guild:true}),None);
+    assert_eq!(world.taverns[index].guild,Some(first));
+    world.leave_group(A,a2_protocol::GroupLeaveReason::Company).unwrap();
+    world.time=SimTime(world.time.day()*1440+1440);world.day_taverns();
+    assert_eq!(world.taverns[index].guild,None);
+    world.validate_invariants().unwrap();
+}

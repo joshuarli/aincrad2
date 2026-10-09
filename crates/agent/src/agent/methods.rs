@@ -35,7 +35,8 @@ pub(super) fn hunt_hours(view: &AgentView<'_>, content: &Content) -> u8 {
 // HangOut step in the intention so this intervening wait cannot complete it.
 pub(super) fn tavern_attendance(view: &AgentView<'_>, content: &Content) -> Option<(u8, Action)> {
     let sessions = &content.locations[view.me.location.index()].tavern_sessions;
-    if sessions.is_empty() { return None; }
+    // A house that turns the person away is not sat in.
+    if sessions.is_empty() || view.here.life.tavern.as_ref().is_some_and(|tavern| tavern.barred) { return None; }
     let verb = content.runtime.verb(VerbName::HangOut).map(|id| &content.verbs[id.index()]).expect("tavern attendance verb exists");
     let maximum = verb.max_minutes.min(content.tuning.max_episode_minutes);
     if maximum < verb.min_minutes || maximum == 0 { return None; }

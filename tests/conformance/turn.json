@@ -49,6 +49,11 @@
           23
         ]
       }
+    },
+    {
+      "tavern-guild": {
+        "guild": true
+      }
     }
   ],
   "action": {

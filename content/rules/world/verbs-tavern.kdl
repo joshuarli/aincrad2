@@ -45,3 +45,14 @@ verb "run-tab" {
     learns
     chronicle "tab-run-up"
 }
+
+verb "tavern-guild" {
+    kind "act"
+    resolver "tavern-guild"
+    describe "Give the tavern you keep to your guild, or make it neutral ground again."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "tavern-given-to-guild" "tavern-made-neutral"
+}

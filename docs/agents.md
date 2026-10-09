@@ -870,3 +870,15 @@ town's in content (`town.kdl`); what a run makes of it is kept by the world
   as a day's work (`work-urge`); anyone else in the town finds a night among what leisure
   offers there from the hour before it, valued like any pastime, so the ways of life
   earned at earlier nights draw them back to the next.
+- **Guild and neutral taverns.** A keeper who belongs to a guild (level 1 or more) and
+  is loyal (`keep-guild-loyalty`, 600) gives the house to it (`tavern-guild`,
+  `tavern-given-to-guild`); any other keeper keeps or makes it neutral ground
+  (`tavern-made-neutral`). A house is a guild's only while its keeper belongs to that
+  guild. A guild's house turns away from its sessions (`hang-out` fails
+  `not-allowed-here`) whoever belongs to a guild at feud with it, either way round; a
+  house of no guild turns nobody away, and when two members of guilds at feud talk at one
+  of its sessions they have met on neutral ground (`met-on-neutral-ground`). Whose a
+  house is shows as `here.life.tavern.guild` and travels as the `tavern-guild` belief
+  (seen by anyone in the town; seeing a house of no guild forgets it); the `tavern`
+  selector passes over a house believed to be a guild's their own guild is at feud with,
+  and nobody sits in at a house that turns them away.

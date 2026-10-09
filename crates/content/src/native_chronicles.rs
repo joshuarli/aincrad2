@@ -1104,6 +1104,17 @@ macro_rules! native_chronicles {
             TavernLost("tavern-lost", false, None) {
                 keeper: PlayerId => actor("keeper", Person, false, 0),
             }
+            TavernGivenToGuild("tavern-given-to-guild", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                guild: GroupId => value("guild", Group, false, 0),
+            }
+            TavernMadeNeutral("tavern-made-neutral", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+            }
+            MetOnNeutralGround("met-on-neutral-ground", false, None) {
+                first: PlayerId => actor("first", Person, false, 0),
+                second: PlayerId => actor("second", Person, false, 0),
+            }
             HouseEventHeld("house-event-held", false, None) {
                 keeper: PlayerId => actor("keeper", Person, false, 0),
                 pastime: PastimeId => value("pastime", Pastime, false, 0),

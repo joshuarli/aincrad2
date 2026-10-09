@@ -42,10 +42,12 @@ pub struct Tavern {
     pub let_tonight:Option<(Night,u8)>,
     /// Whom the keeper lets run a tab, ascending, at most the pack's bound.
     pub credit:Vec<PlayerId>,
+    /// The guild the house belongs to, which its keeper belongs to; none is neutral ground.
+    pub guild:Option<GroupId>,
 }
 impl Tavern {
     pub(crate) fn backing(&self)->u64 {
-        let Tavern {keeper:_,since:_,paid_through_day:_,takings:_,short_weeks:_,standing:_,regulars,let_tonight:_,credit}=self;
+        let Tavern {keeper:_,since:_,paid_through_day:_,takings:_,short_weeks:_,standing:_,regulars,let_tonight:_,credit,guild:_}=self;
         u64::try_from(regulars.capacity()*std::mem::size_of::<Regular>()+credit.capacity()*std::mem::size_of::<PlayerId>()).expect("size fits")
     }
 }
@@ -101,7 +103,7 @@ impl World {
     /// The house has no keeper any more: what the keeper kept of it goes with them.
     fn end_keep(&mut self,index:usize) {
         let tavern=&mut self.taverns[index];
-        tavern.keeper=None;tavern.paid_through_day=0;tavern.takings=[0,0];tavern.short_weeks=0;tavern.credit.clear();
+        tavern.keeper=None;tavern.paid_through_day=0;tavern.takings=[0,0];tavern.short_weeks=0;tavern.credit.clear();tavern.guild=None;
     }
     /// As a day begins, each keeper whose paid week has run out closes the week's takings
     /// and pays the next week's rent, or loses the house.
@@ -109,6 +111,8 @@ impl World {
         let today=self.time.day();
         for index in 0..self.taverns.len() {
             let Some(keeper)=self.taverns[index].keeper else {continue;};
+            // A house is a guild's only while its keeper belongs to that guild.
+            if let Some(house)=self.taverns[index].guild&&(self.players[keeper.index()].group.is_none_or(|member|member.group!=house)||self.groups[house.index()].dissolved.is_some()) {self.taverns[index].guild=None;}
             if today<=self.taverns[index].paid_through_day {continue;}
             let rent=self.tavern_rent(index);
             let tavern=&mut self.taverns[index];
@@ -294,6 +298,54 @@ impl World {
         Ok(())
     }
 
+    /// Whether two groups feud: either holds a feud with the other that has not run out.
+    pub(crate) fn feuding(&self,a:GroupId,b:GroupId)->bool {
+        let holds=|from:GroupId,to:GroupId|self.groups.get(from.index()).is_some_and(|group|group.dissolved.is_none()&&group.guild.stances.iter().any(|relation|relation.group==to&&relation.stance==a2_protocol::GuildStance::Feud&&relation.until>self.time));
+        a!=b&&(holds(a,b)||holds(b,a))
+    }
+    /// Whether a guild's house turns `player` away: they belong to a guild that feuds with
+    /// the house's. A house of no guild is neutral ground and turns nobody away.
+    pub(crate) fn barred_from(&self,index:usize,player:PlayerId)->bool {
+        let Some(house)=self.taverns[index].guild else {return false;};
+        self.players[player.index()].group.is_some_and(|member|self.feuding(member.group,house))
+    }
+    /// `tavern-guild`: the keeper gives the house to the guild they belong to, or with
+    /// `guild` false makes it neutral ground again.
+    pub(crate) fn tavern_guild(&mut self,id:PlayerId,guild:bool)->Result<(),Failure> {
+        let index=self.kept_by(id).ok_or(Failure::InvalidParams)?;
+        let owner=if guild {
+            let group=self.players[id.index()].group.map(|member|member.group).ok_or(Failure::InvalidParams)?;
+            if self.groups[group.index()].guild.level==0 {return Err(Failure::InvalidParams);}
+            Some(group)
+        } else {None};
+        if self.taverns[index].guild==owner {return Err(Failure::InvalidParams);}
+        self.taverns[index].guild=owner;
+        let location=self.content.towns[index].location;
+        match owner {
+            Some(group)=>{self.record(Receipt::TavernGivenToGuild {keeper:id,guild:group},location);},
+            None=>{self.record(Receipt::TavernMadeNeutral {keeper:id},location);},
+        }
+        Ok(())
+    }
+    /// Two who belong to feuding guilds sat and talked at a house of no guild: they met on
+    /// neutral ground.
+    pub(crate) fn met_on_neutral_ground(&mut self,location:LocationId,a:PlayerId,b:PlayerId) {
+        let Some(index)=self.tavern_at(location) else {return;};
+        if self.taverns[index].guild.is_some() {return;}
+        let (Some(first),Some(second))=(self.players[a.index()].group,self.players[b.index()].group) else {return;};
+        if self.feuding(first.group,second.group) {self.record(Receipt::MetOnNeutralGround {first:a,second:b},location);}
+    }
+
+    /// A house of no guild is plain to anyone standing in its town: what they believed of
+    /// whose it was is forgotten.
+    pub(crate) fn forget_neutral_tavern(&mut self,player:PlayerId,location:LocationId) {
+        let (Some(kind),Some(index))=(self.content.runtime.fact(FactName::TavernGuild),self.tavern_at(location)) else {return;};
+        if self.taverns[index].guild.is_some() {return;}
+        let key=FactKey {kind,a:u32::from(location.0),b:0};
+        let beliefs=&mut self.players[player.index()].beliefs;
+        if let Ok(held)=beliefs.binary_search_by_key(&key,|belief|belief.key) {beliefs.remove(held);}
+    }
+
     /// Today's house events of a kept house, by session: what will be held if the keeper
     /// sits in.
     fn house_events(&self,index:usize)->Vec<HouseEventHere> {
@@ -311,7 +363,7 @@ impl World {
         let index=self.tavern_at(player.body.location)?;
         let tavern=&self.taverns[index];
         let rooms=self.content.towns[index].rooms;
-        Some(TavernHere {keeper:tavern.keeper,guild:None,rent:self.tavern_rent(index),standing:tavern.standing,rooms,rooms_free:rooms.saturating_sub(self.let_tonight(index)),events:self.house_events(index),credit:self.tab_credit(index,player.id),barred:false})
+        Some(TavernHere {keeper:tavern.keeper,guild:tavern.guild,rent:self.tavern_rent(index),standing:tavern.standing,rooms,rooms_free:rooms.saturating_sub(self.let_tonight(index)),events:self.house_events(index),credit:self.tab_credit(index,player.id),barred:self.barred_from(index,player.id)})
     }
     /// What a keeper knows of the house they keep.
     pub(crate) fn observe_kept_tavern(&self,player:&Player)->Option<KeptTavern> {
@@ -319,7 +371,7 @@ impl World {
         let tavern=&self.taverns[index];
         let mut regulars:Vec<RegularStatus>=tavern.regulars.iter().map(|regular|RegularStatus {patron:regular.patron,evenings:regular.evenings}).collect();
         regulars.sort_by_key(|regular|(std::cmp::Reverse(regular.evenings),regular.patron));
-        Some(KeptTavern {town:self.content.towns[index].location,since:tavern.since,rent:self.tavern_rent(index),paid_through_day:tavern.paid_through_day,takings:tavern.takings,short_weeks:tavern.short_weeks,credit:tavern.credit.clone(),regulars})
+        Some(KeptTavern {town:self.content.towns[index].location,since:tavern.since,rent:self.tavern_rent(index),paid_through_day:tavern.paid_through_day,takings:tavern.takings,short_weeks:tavern.short_weeks,credit:tavern.credit.clone(),guild:tavern.guild,regulars})
     }
 
     /// Each town has one tavern; a living person keeps at most one, the dead none; a crowd
@@ -333,6 +385,7 @@ impl World {
                 if self.taverns.iter().filter(|other|other.keeper==Some(keeper)).count()>1 {return Err(format!("{} keeps two taverns",keeper.0));}
             }
             if tavern.standing>1000 {return Err(format!("tavern {index} stands at {}",tavern.standing));}
+            if tavern.guild.is_some()&&tavern.keeper.is_none() {return Err(format!("tavern {index} belongs to a guild without a keeper"));}
             if tavern.credit.len()>usize::from(self.content.world_physics.tab_patrons)||!tavern.credit.windows(2).all(|pair|pair[0]<pair[1])||tavern.keeper.is_none()&&!tavern.credit.is_empty() {return Err(format!("tavern {index} lets an unordered, overfull or keeperless tab"));}
             if tavern.regulars.len()>bound||!tavern.regulars.windows(2).all(|pair|pair[0].patron<pair[1].patron) {return Err(format!("tavern {index} has an unordered or overfull crowd"));}
             if let Some(dead)=tavern.regulars.iter().find(|regular|!self.players[regular.patron.index()].is_alive()) {return Err(format!("tavern {index} counts the dead {} among its crowd",dead.patron.0));}

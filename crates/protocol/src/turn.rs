@@ -188,6 +188,9 @@ contract! {
         /// it is owed back to them, at the house, from the next morning until the tab's days
         /// run out.
         RunTab { amount: u32 },
+        /// The keeper gives the house to the guild they belong to, or with `guild` false
+        /// makes it neutral ground again.
+        TavernGuild { guild: bool },
     }
 
     #[derive(Copy)]

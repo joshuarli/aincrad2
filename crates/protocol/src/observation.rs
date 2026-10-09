@@ -230,6 +230,8 @@ contract! {
         pub short_weeks: u8,
         /// Whom the keeper lets run a tab.
         pub credit: Vec<PlayerId>,
+        /// The guild the house belongs to; none is neutral ground.
+        pub guild: Option<GroupId>,
         /// The regular crowd as the keeper knows it, most evenings first.
         pub regulars: Vec<RegularStatus>,
     }

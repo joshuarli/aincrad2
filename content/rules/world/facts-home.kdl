@@ -34,3 +34,20 @@ fact "tavern-standing" {
     lie-allowed #false
     track #false
 }
+
+// The guild a town's tavern belongs to. Anyone in its town sees it; it is what a town
+// says of its houses, and someone whose guild feuds with that one keeps away. A house of
+// no guild is neutral ground, and seeing so forgets what was believed.
+fact "tavern-guild" {
+    args "location"
+    value "group"
+    truth "tavern-guild"
+    secrecy 0
+    news 300
+    floor 100
+    cap 8
+    decay-per-day 10
+    price 0
+    lie-allowed #false
+    track #false
+}

@@ -234,10 +234,20 @@ pub(super) fn information_supply(view: &Deliberation, content: &Content) -> Opti
 
 pub(super) fn safe_town(view: &Deliberation, content: &Content, tavern: bool) -> Option<LocationId> {
     *view.safe_town[usize::from(tavern)].get_or_init(|| {
-        content.locations.iter().filter(|l| !content.is_retired(l.id) && l.safe && (!tavern || !l.tavern_sessions.is_empty()) && knows_location(view, content, l.id))
+        content.locations.iter().filter(|l| !content.is_retired(l.id) && l.safe && (!tavern || !l.tavern_sessions.is_empty() && !turned_away(view, content, l.id)) && knows_location(view, content, l.id))
             .filter_map(|l| route(view, content, l.id).map(|(_, distance)| (i64::from(distance) - if tavern { standing_pull(view, content, l.id) } else { 0 }, l.id)))
             .min().map(|(_, id)| id)
     })
+}
+
+/// Whether a tavern would turn this person away: the house here says so, or they believe
+/// a house elsewhere belongs to a guild their own guild is at feud with. A feuding guild's
+/// member keeps to houses of no guild, or of a guild they are not at feud with.
+pub(super) fn turned_away(view: &AgentView<'_>, content: &Content, location: LocationId) -> bool {
+    if location == view.me.location && let Some(tavern) = view.here.life.tavern.as_ref() { return tavern.barred; }
+    let Some(own) = view.me.group.as_deref() else { return false; };
+    let feuds = |group: u32| own.guild.stances.iter().any(|relation| relation.group.0 == group && relation.stance == a2_protocol::GuildStance::Feud && relation.until > now(view));
+    fact_kind(content, FactName::TavernGuild).is_some_and(|kind| view.beliefs.of_kind(kind).any(|held| held.fact.a == u32::from(location.0) && u32::try_from(held.value).is_ok_and(feuds)))
 }
 
 /// How many minutes further someone walks to a tavern for the standing they believe it

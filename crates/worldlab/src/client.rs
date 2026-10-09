@@ -189,6 +189,7 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "keep-tavern"=>Command::Act(Act::KeepTavern),
         "leave-tavern"=>Command::Act(Act::LeaveTavern),
         "run-tab"=>Command::Act(Act::RunTab{amount:number(arg(1,"amount")?,"amount")?}),
+        "tavern-guild"=>Command::Act(Act::TavernGuild{guild:arg(1,"guild or neutral")?=="guild"}),
         "tavern-credit"=>Command::Act(Act::TavernCredit{patrons:words[1..].iter().map(|word|number(word,"player ID").map(PlayerId)).collect::<Result<_>>()?}),
         "furnish"=>Command::Act(Act::Furnish{item:ItemId(number(arg(1,"item ID")?,"item ID")?)}),
         "stow"|"take"=>{
