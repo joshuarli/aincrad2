@@ -370,7 +370,7 @@ Packs as received are kept under `content/cards/`:
   Its floors 2 to 10 are imported, corrected (`corrected/`, 1,243 cards). Its shared
   parts and its floor 1 are another version of pack 02's and are kept as received,
   not imported. `pack-02` and `pack-03/corrected` are one life pack in two
-  directories, checked and imported together: it checks clean, with thirty-three
+  directories, checked and imported together: it checks clean, with forty-eight
   allowances.
 - `pack-04`: the frontier rewrite of floors 1 to 3 (238 cards). Floors 2 and 3
   are imported whole; floor 1 takes its additional lodgings, with its deeper

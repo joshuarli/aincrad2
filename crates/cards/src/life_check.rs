@@ -22,7 +22,7 @@ use crate::life::{ArmorSlot, Background, Book, Brewing, Card, CastMember, CastTi
 
 pub const STOCKS: [&str; 5] = ["hide", "metal", "wood", "fibre", "bone"];
 pub const CRAFTS: [&str; 5] = ["smithing", "tailoring", "carpentry", "cooking", "mixing"];
-pub const SKILLS: [&str; 10] = ["smithing", "tailoring", "carpentry", "cooking", "mixing", "fishing", "searching", "combat", "first-aid", "foraging"];
+pub const SKILLS: [&str; 12] = ["smithing", "tailoring", "carpentry", "cooking", "mixing", "fishing", "searching", "combat", "first-aid", "foraging", "stalking", "gardening"];
 /// The made parts other recipes ask for.
 pub const PARTS: [&str; 5] = ["haft", "grip", "fittings", "cask", "pot"];
 pub const RARITIES: [&str; 5] = ["poor", "common", "uncommon", "rare", "epic"];
@@ -100,6 +100,10 @@ const ALLOWANCES: &[Allowance] = &[
         why: "the plain rod is in the carpentry primer so that a rod can be made wherever the primer is sold; it is the one recipe of a floor a primer teaches" },
     Allowance { problem: "shared-rules: 0 aptitudes for `foraging` where the request asks 1",
         why: "foraging became a skill after the pack was written, and its aptitude is not carded yet" },
+    Allowance { problem: "shared-rules: 0 aptitudes for `stalking` where the request asks 1",
+        why: "stalking became a skill after the pack was written, and its aptitude is not carded yet" },
+    Allowance { problem: "shared-rules: 0 aptitudes for `gardening` where the request asks 1",
+        why: "gardening became a skill after the pack was written, and its aptitude is not carded yet" },
     Allowance { problem: "floor-01: 3 let rooms nearly free, under the scale of rents where the request asks 1",
         why: "a week of the inn's bunks in the Town of Beginnings is 70 col, and a bed no better than a bunk is let for less than that: the garret and the lodging house beside the dormitory" },
     Allowance { problem: "floor-01 / dwelling the-church-dormitory: beds 24 is outside 1..6",
