@@ -327,7 +327,8 @@ fn act_backing(act: &Act) -> u64 {
         Act::GroupStow {goods} | Act::GroupTake {goods} | Act::Stow {goods} | Act::Take {goods} => bundle_backing(goods),
         Act::Belt {places} => vec_backing(places),
         Act::OpenCounter {menu,..} | Act::PostMenu {menu} => vec_backing(menu),
-        Act::CloseCounter | Act::Order {..} => 0,
+        Act::CloseCounter | Act::Order {..} | Act::BuyRumour {..} => 0,
+        Act::PostRumours {rumours} => vec_backing(rumours),
         Act::Buy {..} | Act::Sell {..} | Act::TakeQuest {..} | Act::TurnIn {..}
         | Act::Equip {..} | Act::Use {..} | Act::Read {..} | Act::SetSkillSlot {..}
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
@@ -374,7 +375,7 @@ fn content_backing(content: &Content) -> u64 {
         dungeon: _,
         // What fishing is, in numbers: all of it inline.
         angling: _, stalking: _, fare,
-        stock_markets, materials_rules: _, household, crafting, counters: _,
+        stock_markets, materials_rules: _, household, crafting, counters: _, bar: _,
         // What brewing runs by is inline; what a cellar says is its own.
         brewing: _, cellars,
         moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, guilds, relationships: _, stress_causes, nerve, nerve_entries, garden,

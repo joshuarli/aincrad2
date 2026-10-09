@@ -1,0 +1,42 @@
+pack "world"
+
+// A bar is the town's tavern counter, kept by a mixer, and the tavern's talk on purpose:
+// besides what it pours it sells rumours over the counter, and news comes to it to be sold.
+bar "rules" {
+    // A bar posts at most four rumours for sale at a time.
+    rumour-lines 4
+    // A bartender weighs a piece of news they lack at half as much again as it is worth to
+    // themself: it will sell over the counter, to more than one patron.
+    rumour-resale 1500
+}
+
+verb "post-rumours" {
+    kind "act"
+    resolver "post-rumours"
+    describe "Post the rumours the bar you keep sells over its counter, and their prices: things you know, named but not told until they are bought."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle
+}
+
+verb "buy-rumour" {
+    kind "act"
+    resolver "buy-rumour"
+    describe "Buy a rumour posted at the bar being kept where you stand: you pay its price and are told what it says."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "rumour-sold"
+}
+
+// A rumour sold over a bar's counter: what the keeper told and what it fetched.
+chronicle "rumour-sold" {
+    significance 150
+    actor "keeper"
+    actor "buyer"
+    fact "what"
+    value "price" type="number"
+}

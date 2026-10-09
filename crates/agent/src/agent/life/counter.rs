@@ -283,7 +283,7 @@ mod tests {
         let Some(Act::OpenCounter { menu, .. }) = offers(&actor, &content)[0].acts.first().cloned() else { panic!("the bar opens") };
         assert!(menu.contains(&punch_line), "{menu:?}");
         // Kept with the punch posted, what the makings make is stock enough to keep the bar.
-        actor.me.counter = Some(CounterStatus { at: actor.me.location, kind: CounterKind::Bar, menu: vec![punch_line], shift: 0, served: 0, takings: 0 });
+        actor.me.counter = Some(CounterStatus { at: actor.me.location, kind: CounterKind::Bar, menu: vec![punch_line], shift: 0, served: 0, takings: 0, rumours: Vec::new() });
         assert!(offers(&actor, &content).iter().any(|offer| matches!(offer.action, Some(Action::KeepCounter { .. }))));
         // Run dry, the makings are laid in again and the bar kept on.
         actor.me.larder.pantry.clear();

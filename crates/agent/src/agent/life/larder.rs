@@ -993,7 +993,7 @@ mod tests {
     /// A counter being kept where the person stands, serving bread at four col.
     fn counter_here(actor: &mut Observation, table: &Table, qty: u16, places: u16) -> PlayerId {
         let keeper = PlayerId(7);
-        actor.here.life.counters = vec![CounterQuote { keeper, kind: CounterKind::Stall, servings: vec![CounterServing { kind: table.bread, grade: 2, qty, price: 4, mixed: false }], places }];
+        actor.here.life.counters = vec![CounterQuote { keeper, kind: CounterKind::Stall, servings: vec![CounterServing { kind: table.bread, grade: 2, qty, price: 4, mixed: false }], places, rumours: Vec::new() }];
         keeper
     }
     /// The counter rules a pack with counters has, and a cook's slot for whoever the test makes a cook.
@@ -1006,7 +1006,7 @@ mod tests {
         let subject = subjective(actor, &mut content);
         super::super::counter::candidates(&Deliberation::new(&subject, &content), &content)
     }
-    fn kept_counter(kind: CounterKind, dish: ItemKindId, price: u32) -> CounterStatus { CounterStatus { at: LocationId(0), kind, menu: vec![MenuLine { kind: dish, price }], shift: 0, served: 0, takings: 0 } }
+    fn kept_counter(kind: CounterKind, dish: ItemKindId, price: u32) -> CounterStatus { CounterStatus { at: LocationId(0), kind, menu: vec![MenuLine { kind: dish, price }], shift: 0, served: 0, takings: 0, rumours: Vec::new() } }
 
     #[test]
     fn a_hungry_person_at_a_counter_being_kept_orders_there_and_eats_it_rather_than_cooking() {

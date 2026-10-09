@@ -484,6 +484,7 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
         add("Trades","Brewers with a brewery: a drink of theirs laid down to stand",brewers);
         add("Trades","Vintages laid down that were later sold or came to an heir",vintages);
         add("The economy","Drinks mixed to order, of drinks poured over a counter",world.map(|world|super::bar_markers::mixed_drinks(world,context.events,context.trace_from_minute)).unwrap_or_else(||absent.clone()));
+        add("Knowledge","Rumours sold over a bar's counter in the week, per 100 living",world.map(super::bar_markers::rumours_sold).unwrap_or_else(||absent.clone()));
         let recent=world.map(|world|{
             let first=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0<=7*DAY)).count();
             let recent=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0>world.time.0.saturating_sub(7*DAY)&&at<=world.time)).count();share(recent,first)

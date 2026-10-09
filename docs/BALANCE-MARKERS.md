@@ -374,6 +374,13 @@ front that never rests breaks. Both ends are failures.
 | Have read a book | at least 8% | at least 18% | at least 30% |
 | Recipes and facts learned from a book and then used | at least 40% | at least 50% | at least 50% |
 | Useful facts that died with the only person who held them | at most 15% | at most 10% | at most 10% |
+| Rumours sold over a bar's counter in the week, per 100 living | n/a | at least 1 | at least 2 |
+
+Rumours sold over a bar's counter (a watch) counts the `rumour-sold` events of the seven days to
+the day, per hundred living; its details give the col they fetched, how many bars sold one and how
+many people bought one. Its bands are a proposal made before any measurement. Whether a fact
+bought at a bar changes what its buyer does is shown by a paired scenario
+(`a_warning_bought_at_the_bar_changes_what_a_hungry_person_eats`), not by this count.
 
 ## Outings and fights
 

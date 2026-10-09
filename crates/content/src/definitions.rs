@@ -777,6 +777,12 @@ definition!(
     /// hours at the kitchen cost, and `markup` permille more for the work. All zero, a pack
     /// has no counters.
     #[derive(Default)] CounterDef { diners_per_hour:u16, menu_lines:u8, stall_grade:u8, stall_price:u16, stall_fee:u16, restaurant_kitchen_cap:u8, markup:u16 });
+definition!(
+    /// What a bar runs on beyond what every counter does. It posts at most `rumour_lines`
+    /// rumours for sale, and its keeper weighs a piece of news they lack at `rumour_resale`
+    /// permille of its worth to themself, since it sells again over the counter. All zero, a
+    /// pack's bars deal in no rumours.
+    #[derive(Default)] BarDef { rumour_lines:u8, rumour_resale:u16 });
 // ── Nerve and leisure: what stress costs, what eases it, and what a person comes to be known for ──
 spelled!(
     /// Something a pastime cannot be had without that is not a thing found at a place:

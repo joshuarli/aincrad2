@@ -201,6 +201,12 @@ contract! {
         CloseCounter,
         /// Buy a serving at the counter `keeper` is keeping here, and eat or drink it at once.
         Order { keeper: PlayerId, kind: ItemKindId, grade: u8 },
+        /// Post the rumours the bar the actor keeps sells, in place of those it sold; none
+        /// clears them.
+        PostRumours { rumours: Vec<crate::RumourLine> },
+        /// Buy a rumour posted at the bar `keeper` is keeping here: paid on the spot, and
+        /// told what it says.
+        BuyRumour { keeper: PlayerId, fact: FactRef },
     }
 
     #[derive(Copy)]

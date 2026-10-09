@@ -1,0 +1,3 @@
+pack "telling"
+
+sentence "rumour-sold" "{keeper} sold {buyer} a rumour across the bar in {loc} for {value} col."

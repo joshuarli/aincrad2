@@ -102,7 +102,9 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
             // Information is retained by the seller; its personal cost is secrecy.
             let fraction = if incoming { Permille::new(1000 - i32::from(confidence.get())) }
                 else { Permille::new(trait_value(view, content, TraitName::Greed)) };
-            i64::from(mul_pm(price, fraction))
+            // A bartender sells news on over the counter, so what they lack is worth more to them than to anyone else.
+            let resale = if incoming && view.me.counter.as_deref().is_some_and(|counter| counter.kind == a2_protocol::CounterKind::Bar) { i64::from(content.bar.rumour_resale) } else { 1000 };
+            a2_base::fixed::mul_div(i64::from(mul_pm(price, fraction)), resale, 1000)
         },
     }).sum()
 }

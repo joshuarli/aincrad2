@@ -1,0 +1,8 @@
+{
+  "acts": [
+    { "post-rumours": { "rumours": [ { "fact": { "kind": 2, "a": 14, "b": 0 }, "price": 30 }, { "fact": { "kind": 3, "a": 14, "b": 21 }, "price": 60 } ] } },
+    { "buy-rumour": { "keeper": 5, "fact": { "kind": 2, "a": 14, "b": 0 } } },
+    { "order": { "keeper": 5, "kind": 41, "grade": 2 } }
+  ],
+  "action": { "keep-counter": { "hours": 2 } }
+}

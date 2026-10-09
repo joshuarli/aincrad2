@@ -408,6 +408,29 @@ barred, is not offered. The ordinary exchange settles the claims and payment tog
 Receiving the claims does not chart the buyer's map, and native buyers refuse navigation
 they already know to be usable, even when regard for the seller would outweigh the cost.
 
+### The rumour market
+
+A bar ([agents.md §5](agents.md#5-goals), Counters) sells news over its counter. Its keeper
+posts at most the `bar` rules' `rumour-lines` rumours (`post-rumours`): facts they hold (a
+belief at `assumption-confidence` or more, or their map) of kinds that have a price, and that
+nobody has paid them to keep quiet about, each at a price they set. A rumour is named by its
+key, as a fact in an exchange is, and says nothing until it is bought. Anyone at the bar while
+it is kept with a place left in its shift may buy one (`buy-rumour`): the price passes from
+buyer to keeper on the spot, the keeper's sale counts to their week's knowledge sales, the
+buyer is told it as any telling is told (§3: `Told(keeper)`, the buyer's trust in the
+keeper, hop decay), and the sale is chronicled (`rumour-sold`). A line the keeper no longer
+holds surely enough is neither quoted nor sold.
+
+News comes to the bar by the ordinary paid exchange: the knowledge methods' `fact-buyers`
+selector asks a bartender serving where the seller stands first, and the keeper of a bar
+weighs a fact they would receive at `rumour-resale` per mille of what it is worth to anyone
+else, since it sells again over the counter. A bartender posts the dearest of what they hold
+(its kind's price at the confidence they hold it with), and someone at the bar buys, in
+passing and out of what is spare, a rumour that bears on them: whether something in their
+pantry harms whoever eats it, a belief their plan rests on, or where the material their next
+tempering lacks is to be had, when what it is worth to them (its price, for as little as they
+hold it surely) covers the asking.
+
 Each paid `fact-sold` or `guide-sold` event records the whole incoming bundle's
 col payment in `value`, even when one exchange contains several facts or guides.
 Its wording identifies an exchange payment, not an allocated price per asset.

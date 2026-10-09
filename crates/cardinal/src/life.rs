@@ -10,7 +10,7 @@ use a2_base::ids::*;
 pub(super) const NAMED:&[&str]=&["water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","moment","soil","crop","plot"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","counter","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule","stalking","garden","brewing","cellar"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","counter","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule","stalking","garden","brewing","cellar","bar"];
 mod leisure;
 mod nerve;
 mod relationships;
@@ -81,6 +81,8 @@ const MATERIALS_RULES:&[Field]=&[req("stock-spread",W),req("stock-swing",W),many
 const CRAFTING:&[Field]=&[req("grade-step",W),req("input-bonus",W),req("quality-per-grade",W),req("practice-gain",W),req("age-days",W),req("age-cap",W),req("work-out-margin",W),req("work-out-minutes",W),
     req("take-apart-base",W),req("take-apart-floor",W),opt("npc-tier",T),req("maker-discount",W),req("stock-pieces",W),req("collect-urgency",W),req("cook-urgency",W),req("campfire-cap",W),req("public-kitchen-cap",W),req("home-kitchen-cap",W),many("station",T).with(&[("at",Is::Text,true),("fee",Is::Whole,false)])];
 const COUNTER:&[Field]=&[req("diners-per-hour",W),req("menu-lines",W),req("stall-grade",W),req("stall-price",W),req("stall-fee",W),req("restaurant-kitchen-cap",W),req("markup",W)];
+// What a bar runs on beyond what every counter does.
+const BAR:&[Field]=&[req("rumour-lines",W),req("rumour-resale",W)];
 // What brewing runs by, and what a town's cellars do to a drink of a kind laid down there.
 const BREWING:&[Field]=&[req("cask-cups",W),req("cask-hire",W),req("bad-cask",W),req("spoil",W),req("stuck",W),req("keeps-days",W)];
 const CELLAR:&[Field]=&[many("favours",T).with(&[("grade",Is::Whole,true),("says",Is::Text,true)])];
@@ -101,7 +103,7 @@ fn shape(category:&str)->Option<&'static [Field]> {
     Some(match category {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"game"=>GAME,"stalking"=>STALKING,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
-        "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,"counter"=>COUNTER,"brewing"=>BREWING,"cellar"=>CELLAR,
+        "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,"counter"=>COUNTER,"bar"=>BAR,"brewing"=>BREWING,"cellar"=>CELLAR,
         other=>return relationships::shape(other).or_else(||nerve::shape(other)).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)).or_else(||garden::shape(other)),
     })
 }
@@ -427,6 +429,12 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             if diners_per_hour==0||menu_lines==0 {return Err(source.error("diners-per-hour and menu-lines are at least 1"));}
             if !(1..=5).contains(&stall_grade)||!(1..=5).contains(&restaurant_kitchen_cap) {return Err(source.error("stall-grade and restaurant-kitchen-cap are grades, 1 to 5"));}
             pack.counters=CounterDef {diners_per_hour,menu_lines,stall_grade,stall_price:d.whole("stall-price")?,stall_fee:d.whole("stall-fee")?,restaurant_kitchen_cap,markup:d.whole("markup")?};
+        }
+        "bar"=>{
+            if pack.bar!=BarDef::default() {return Err(source.error("a pack has one bar block"));}
+            let bar=BarDef {rumour_lines:d.whole("rumour-lines")?,rumour_resale:d.whole("rumour-resale")?};
+            if bar.rumour_lines==0 {return Err(source.error("rumour-lines is at least 1"));}
+            pack.bar=bar;
         }
         "brewing"=>{
             if pack.brewing!=BrewingDef::default() {return Err(source.error("a pack has one brewing block"));}

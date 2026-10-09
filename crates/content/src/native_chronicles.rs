@@ -1544,6 +1544,12 @@ macro_rules! native_chronicles {
                 skill: SkillId => value("skill", Skill, false, 0),
                 pupils: i32 => second("pupils", Number, false, 0),
             }
+            RumourSold("rumour-sold", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                buyer: PlayerId => actor("buyer", Person, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+                price: i32 => value("price", Number, false, 0),
+            }
         }
     };
 }
