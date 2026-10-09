@@ -2,7 +2,7 @@
 use super::*;
 use a2_content::guilds::*;
 pub(super) fn owns(category:&str)->bool {category=="guilds"}
-fn whole<T:TryFrom<i128>>(source:&SourceNode,node:&crate::kdl::Node,key:&str)->Result<T> {
+fn whole<T:TryFrom<i64>>(source:&SourceNode,node:&crate::kdl::Node,key:&str)->Result<T> {
     let rows:Vec<_>=children(node).iter().filter(|child|child.name()==key).collect();
     if rows.len()!=1||rows[0].entries().len()!=1||rows[0].children().is_some(){return Err(source.error(format!("{key} requires one integer")));}
     integer(rows[0],0).and_then(|value|T::try_from(value).ok()).ok_or_else(||source.error(format!("invalid {key}")))
@@ -16,7 +16,8 @@ pub(super) fn compile(source:&SourceNode,pack:&mut Content)->Result<()> {
         match row.name() {
             "level"=>{
                 check_fields(source,row,&["members","officers","standards","works","prestige","fee","weekly"],&[])?;
-                if integer(row,0)!=Some(rules.levels.len() as i128)||row.entries().len()!=1 {return Err(source.error("guild levels are dense from zero"));}
+                let level=i64::try_from(rules.levels.len()).map_err(|_|source.error("too many guild levels"))?;
+                if integer(row,0)!=Some(level)||row.entries().len()!=1 {return Err(source.error("guild levels are dense from zero"));}
                 rules.levels.push(GuildLevel {members:whole(source,row,"members")?,officers:whole(source,row,"officers")?,standards:whole(source,row,"standards")?,works:whole(source,row,"works")?,prestige:whole(source,row,"prestige")?,fee:whole(source,row,"fee")?,weekly:whole(source,row,"weekly")?});
             },
             "work"=>{

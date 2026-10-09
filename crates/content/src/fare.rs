@@ -96,5 +96,35 @@ impl FareDef {
     /// The grade a repeated dish's savour is given at; 0 is none.
     pub fn repeated_grade(&self, grade: u8) -> u8 { u8::try_from(a2_base::fixed::mul_div(i64::from(grade), i64::from(self.repeat_savour), 1000)).expect("a share of a grade fits") }
     /// The strength that makes tipsy someone whose own measure is `tolerance`.
-    pub fn tipsy_at(&self, tolerance: i64) -> i64 { a2_base::fixed::mul_div(tolerance, i64::from(self.tipsy_share), 1000) }
+    /// The measure comes from a nonnegative personal stat, optionally multiplied
+    /// by its authored habit coefficient. Even the largest such measure and
+    /// share fit the signed product used here.
+    pub fn tipsy_at(&self, tolerance: i64) -> i64 {
+        let maximum=a2_base::fixed::mul_div(i64::from(i32::MAX),i64::from(u16::MAX),1000);
+        assert!((0..=maximum).contains(&tolerance),"alcohol tolerance exceeds its personal-stat and habit domain");
+        a2_base::fixed::mul_div(tolerance, i64::from(self.tipsy_share), 1000)
+    }
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::*;
+    #[test]
+    fn tipsiness_accepts_the_full_personal_stat_and_habit_domain() {
+        let fare=FareDef {
+            fed:ConditionId(0),arrive_grade:1,ration_fed:0,ration_grade:1,ration_savour:0,plain_difficulty:0,seats:Vec::new(),departure_margin:0,
+            floor:ConditionId(0),raw:ConditionId(0),savours:Vec::new(),last_meals:0,repeat_savour:0,raw_risk:0,game_chance:0,
+            shop_grade:1,house_grade:1,homesick:ConditionId(0),comfort_grade:1,fine_grade:1,favourite_multiple:1,favourite_odds:0,
+            alert:ConditionId(0),jittery:ConditionId(0),caffeine:HabitId(0),tipsy:ConditionId(0),drunk:ConditionId(0),alcohol:HabitId(0),drinking_age:0,
+            tolerance:u16::MAX,tipsy_share:u16::MAX,habit_tolerance:u16::MAX,slip_chance:0,loose_proposals:0,eat_score:0,cup_score:0,drink_score:0,fed_margin:0,
+            meal_budget:0,cup_budget:0,drink_budget:0,reserve_meals:0,cup_from:0,cup_until:0,cup_habit:0,cup_ambition:0,evening_from:0,drink_sociability:0,drink_stress:0,
+        };
+        let maximum=i64::from(i32::MAX)*i64::from(u16::MAX)/1000;
+        assert_eq!(fare.tipsy_at(maximum),maximum*i64::from(u16::MAX)/1000);
+        assert_eq!(fare.tipsy_at(0),0);
+        for invalid in [-1,maximum+1,i64::MAX] {
+            assert!(std::panic::catch_unwind(||fare.tipsy_at(invalid)).is_err());
+        }
+    }
+
 }

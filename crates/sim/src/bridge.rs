@@ -264,7 +264,6 @@ pub struct Chosen<'p> {
     habit:a2_battle::Doctrine<'p>,
     /// Per choosing combatant, the choices still to be played, first next.
     queued:Vec<(ActorId,std::collections::VecDeque<a2_battle::ActionIntent>)>,
-    asked:ActorId,
     pub waiting:Option<(ActorId,a2_battle::CombatView)>,
 }
 
@@ -272,19 +271,19 @@ impl<'p> Chosen<'p> {
     pub fn new(pack:&'p BattlePack,choosers:&[ActorId],made:impl IntoIterator<Item=(ActorId,a2_battle::ActionIntent)>)->Chosen<'p> {
         let mut queued:Vec<_>=choosers.iter().map(|&actor|(actor,std::collections::VecDeque::new())).collect();
         for (actor,intent) in made {queued.iter_mut().find(|(known,_)|*known==actor).expect("a choice belongs to someone who chooses").1.push_back(intent);}
-        Chosen {habit:a2_battle::Doctrine::new(pack),queued,asked:ActorId(0),waiting:None}
+        Chosen {habit:a2_battle::Doctrine::new(pack),queued,waiting:None}
     }
 }
 
 impl a2_battle::Deciders for Chosen<'_> {
-    fn decider(&mut self,actor:ActorId)->&mut dyn a2_battle::Decider {self.asked=actor;self}
+    fn decider(&mut self,_actor:ActorId)->&mut dyn a2_battle::Decider {self}
 }
 
 impl a2_battle::Decider for Chosen<'_> {
     fn choose(&mut self,view:&a2_battle::CombatView)->a2_battle::ActionIntent {
-        let Some((_,queue))=self.queued.iter_mut().find(|(actor,_)|*actor==self.asked) else {return self.habit.choose(view);};
+        let Some((_,queue))=self.queued.iter_mut().find(|(actor,_)|*actor==view.me.id) else {return self.habit.choose(view);};
         if let Some(intent)=queue.pop_front() {return intent;}
-        if self.waiting.is_none() {self.waiting=Some((self.asked,view.clone()));}
+        if self.waiting.is_none() {self.waiting=Some((view.me.id,view.clone()));}
         self.habit.choose(view)
     }
 }
@@ -697,4 +696,51 @@ impl World {
 fn integrity_of(whole:i32,durability:u16,durability_max:u16)->i32 {
     if durability_max==0 {return whole;}
     i32::try_from(ceil_div(i64::from(whole)*i64::from(durability),i64::from(durability_max))).expect("integrity fits")
+}
+
+
+#[cfg(test)]
+mod chosen_tests {
+    use super::*;
+    use a2_battle::{ActionIntent, CombatView, Decider, Deciders, TargetSpec};
+
+    fn intent(ability:u16)->ActionIntent {
+        ActionIntent {ability:AbilityId(ability),targets:TargetSpec::SelfOnly,aim:None,stance:None}
+    }
+
+    fn view(actor:u16,now:u32)->CombatView {
+        let mut view=CombatView::default();
+        view.me.id=ActorId(actor);view.now=now;
+        view.legal=vec![a2_battle::perception::LegalIntent {ability:AbilityId(0),target:None}];
+        view
+    }
+
+    #[test]
+    fn direct_choice_uses_the_nonzero_actor_in_the_view() {
+        let mut pack=BattlePack::default();
+        pack.abilities=vec![a2_battle::pack::AbilityDef {target:a2_battle::pack::TargetKind::Own,..Default::default()};2];
+        pack.doctrines=vec![a2_battle::pack::DoctrineDef::default()];
+        let mut chosen=Chosen::new(&pack,&[ActorId(7)],[(ActorId(7),intent(1))]);
+        assert_eq!(chosen.choose(&view(7,11)),intent(1));
+        assert!(chosen.waiting.is_none());
+    }
+
+    #[test]
+    fn choices_follow_the_view_actor_and_preserve_the_first_unanswered_request() {
+        let mut pack=BattlePack::default();
+        pack.abilities=vec![a2_battle::pack::AbilityDef {target:a2_battle::pack::TargetKind::Own,..Default::default()};3];
+        pack.doctrines=vec![a2_battle::pack::DoctrineDef::default()];
+        let first=view(7,11);let second=view(9,12);let uncontrolled=view(11,13);
+        let mut chosen=Chosen::new(&pack,&[ActorId(7),ActorId(9)],[(ActorId(7),intent(1)),(ActorId(9),intent(2)),(ActorId(7),intent(2))]);
+
+        assert_eq!(chosen.choose(&second),intent(2),"direct choice routing uses the view's actor");
+        assert_eq!(chosen.decider(first.me.id).choose(&first),intent(1));
+        assert_eq!(chosen.choose(&uncontrolled),intent(0),"uncontrolled actors use habit");
+        assert!(chosen.waiting.is_none());
+        assert_eq!(chosen.choose(&first),intent(2),"each actor's recorded choices retain their order");
+        assert_eq!(chosen.choose(&second),intent(0),"an exhausted queue uses habit provisionally");
+        assert_eq!(chosen.waiting,Some((second.me.id,second.clone())));
+        assert_eq!(chosen.choose(&first),intent(0));
+        assert_eq!(chosen.waiting,Some((second.me.id,second)),"later unanswered choices preserve the first request");
+    }
 }

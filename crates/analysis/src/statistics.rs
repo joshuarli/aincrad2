@@ -1,7 +1,9 @@
 use a2_base::fixed::mul_div;
 
-/// Integer Gini on a 0–1000 scale; an empty or all-zero population has no inequality.
+/// Integer Gini on a 0–1000 scale for at most u16::MAX wallets.
+/// An empty or all-zero population has no inequality.
 pub fn gini_permille(values: &[u32]) -> u16 {
+    assert!(values.len()<=usize::from(u16::MAX),"population exceeds the birth domain");
     let mut sorted = values.to_vec();
     sorted.sort_unstable();
     let sum: i64 = sorted.iter().map(|value| i64::from(*value)).sum();
@@ -10,7 +12,8 @@ pub fn gini_permille(values: &[u32]) -> u16 {
     let weighted: i64 = sorted.iter().enumerate()
         .map(|(index, value)| (2 * i64::try_from(index).expect("index fits i64") + 1 - n) * i64::from(*value))
         .sum();
-    u16::try_from(mul_div(weighted, 1000, n * sum)).expect("Gini is in 0..=1000")
+    // Full wallets across a lawful roster need wide numerator and denominator products.
+    u16::try_from((i128::from(weighted)*1000).div_euclid(i128::from(n)*i128::from(sum))).expect("Gini is in 0..=1000")
 }
 
 pub fn median(values: &[i64]) -> Option<i64> {
@@ -30,7 +33,9 @@ pub fn percentile(values: &[u32], percentage: u16) -> Option<u32> {
     let mut sorted = values.to_vec();
     sorted.sort_unstable();
     if sorted.is_empty() { return None; }
-    let index = mul_div(i64::try_from(sorted.len() - 1).expect("length fits i64"), i64::from(percentage), 100);
+    let last=i64::try_from(sorted.len()-1).expect("length fits i64");
+    let whole=mul_div(last,1,100);
+    let index=whole*i64::from(percentage)+mul_div(last.rem_euclid(100),i64::from(percentage),100);
     Some(sorted[usize::try_from(index).expect("percentile index fits usize")])
 }
 
@@ -75,5 +80,24 @@ mod histogram_tests {
         assert_eq!(histogram_median(&counts),Some(10));
         assert_eq!(histogram_median(&std::collections::BTreeMap::from([(10,1),(41,1)])),Some(25));
         assert_eq!(histogram_median(&std::collections::BTreeMap::from([(10,0)])),None);
+    }
+}
+
+#[cfg(test)]
+mod gini_population_tests {
+    use super::gini_permille;
+    #[test]
+    fn inequality_keeps_full_wallets_at_roadmap_and_birth_population_sizes() {
+        let mut values=vec![0;10_000];values[5_000..].fill(u32::MAX);
+        assert_eq!(gini_permille(&values),500);
+        let mut values=vec![u32::MAX;usize::from(u16::MAX)];
+        assert_eq!(gini_permille(&values),0);
+        values[..32_767].fill(0);
+        assert_eq!(gini_permille(&values),499);
+    }
+    #[test]
+    #[should_panic(expected="population exceeds")]
+    fn inequality_rejects_a_roster_larger_than_the_birth_domain() {
+        gini_permille(&vec![0;usize::from(u16::MAX)+1]);
     }
 }

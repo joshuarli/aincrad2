@@ -727,6 +727,16 @@ mod tests {
         assert_eq!(patched.curves.iter().find(|curve|curve.name=="risk-acceptance").unwrap().curve.eval(200),50);
     }
     #[test]
+    fn curve_segment_overflow_is_rejected_at_its_source() {
+        let fixture=Fixture::new();
+        let path=fixture.dir.join("rules/world/portability-curve.kdl");
+        std::fs::write(&path,"pack \"world\"\ncurve \"overflowing-interpolation\" {\npoint -2147483648 -2147483648\npoint 2147483647 2147483647\n}\n").unwrap();
+        let error=compile(&fixture.dir).unwrap_err().to_string();
+        assert!(error.contains("portability-curve.kdl:"),"{error}");
+        assert!(error.contains("i64 interior interpolation products"),"{error}");
+    }
+
+    #[test]
     fn invalid_curves_unknown_fields_and_missing_tuning_fail() {
         let fixture=Fixture::new();fixture.replace("tuning.kdl","point 200 100","point 0 100");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("strictly ascending"));
         let fixture=Fixture::new();fixture.replace("world.kdl","inn-price 10","inn-price 10\n    typo 7");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unknown field typo"));

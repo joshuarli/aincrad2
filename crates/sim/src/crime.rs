@@ -64,7 +64,10 @@ impl World {
             let notice=self.rate(person.id,a2_content::stats::Stat::Notice);
             let watch=self.rate(person.id,a2_content::stats::Stat::Fight(a2_content::stats::FightAttribute::Perception));
             let hand=self.rate(id,a2_content::stats::Stat::Fight(a2_content::stats::FightAttribute::Agility)).max(1);
-            let notice=u32::try_from(mul_div(i64::from(base),notice.checked_mul(watch).expect("watch fits"),hand.checked_mul(1000).expect("hand fits"))).expect("notice fits");
+            let watch=notice.checked_mul(watch).expect("watch fits");
+            let hand=hand.checked_mul(1000).expect("hand fits");
+            // The hand divisor can offset a wide noticing product without reducing the odds.
+            let notice=u32::try_from((i128::from(base)*i128::from(watch)).div_euclid(i128::from(hand))).expect("notice fits");
             // A crowd conceals each hand and supplies independent eyes. Scaling the
             // draw range preserves small notice chances without rounding them to zero.
             self.chance(a2_content::DrawKind::CrimeNotice,id,attempt,u64::from(person.id.0),crate::chance::Odds::range(0,crowd.checked_mul(1000).expect("crowd odds fit"))).value<notice

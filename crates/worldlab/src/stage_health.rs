@@ -8,9 +8,11 @@ use crate::{Result,storage};
 const DAY:u32=a2_base::time::MINUTES_PER_DAY;
 
 fn unread(reason:&str)->Value {json!({"status":"unread","value":null,"value_milli":null,"reason":reason})}
+// The numerator can be accumulated XP from the complete fight trace; its
+// scaled share can fit after a product that exceeds i64.
 fn share(count:usize,total:usize)->Value {
     if total==0 {let mut value=unread("zero denominator");value["numerator"]=json!(count);value["denominator"]=json!(total);return value;}
-    json!({"status":"measured","numerator":count,"denominator":total,"value_milli":a2_base::fixed::mul_div(count as i64,1000,total as i64)})
+    json!({"status":"measured","numerator":count,"denominator":total,"value_milli":i64::try_from((i128::from(count as i64)*i128::from(1000)).div_euclid(i128::from(total as i64))).expect("stage share fits")})
 }
 fn living_at(world:&World,time:SimTime)->BTreeSet<PlayerId> {
     world.players.iter().filter(|player|match player.life {Life::Alive=>true,Life::Dead {at,..}=>at>time}).map(|player|player.id).collect()

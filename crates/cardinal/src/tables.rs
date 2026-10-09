@@ -6,10 +6,10 @@ use a2_content::stats::{ConditionSlot, ModifierDef, ModifierKind, Stat};
 struct Reader<'a> { source:&'a SourceNode, ids:&'a Ids }
 impl Reader<'_> {
     fn node(&self)->&Node {&self.source.node}
-    fn n<T:TryFrom<i128>>(&self,name:&str)->Result<T> {
+    fn n<T:TryFrom<i64>>(&self,name:&str)->Result<T> {
         T::try_from(number(self.node(),name).ok_or_else(||self.source.error(format!("missing integer {name}")))?).map_err(|_|self.source.error(format!("{name} is outside its valid range")))
     }
-    fn opt_n<T:TryFrom<i128>+Default>(&self,name:&str)->Result<T> {
+    fn opt_n<T:TryFrom<i64>+Default>(&self,name:&str)->Result<T> {
         match field(self.node(),name) {None=>Ok(T::default()),Some(child)=>T::try_from(integer(child,0).ok_or_else(||self.source.error(format!("{name} must be an integer")))?).map_err(|_|self.source.error(format!("invalid {name}")))}
     }
     fn s(&self,name:&str)->Result<String> {text(self.node(),name).ok_or_else(||self.source.error(format!("missing string {name}")))}
@@ -40,10 +40,10 @@ impl Reader<'_> {
 use a2_base::ids::*;
 use a2_base::fixed::{Curve,Permille};
 
-fn positional<T:TryFrom<i128>>(reader:&Reader<'_>,node:&Node,index:usize)->Result<T> {
+fn positional<T:TryFrom<i64>>(reader:&Reader<'_>,node:&Node,index:usize)->Result<T> {
     T::try_from(integer(node,index).ok_or_else(||reader.source.error("missing integer argument"))?).map_err(|_|reader.source.error("integer argument out of range"))
 }
-fn property<T:TryFrom<i128>>(reader:&Reader<'_>,node:&Node,name:&str)->Result<T> {
+fn property<T:TryFrom<i64>>(reader:&Reader<'_>,node:&Node,name:&str)->Result<T> {
     T::try_from(node.prop(name).and_then(|value|value.as_integer()).ok_or_else(||reader.source.error(format!("missing integer property {name}")))?).map_err(|_|reader.source.error(format!("property {name} out of range")))
 }
 fn property_string<'a>(reader:&Reader<'_>,node:&'a Node,name:&str)->Result<&'a str> {
@@ -369,7 +369,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 pack.backgrounds.push(BackgroundDef{id:BackgroundId(r.own()?),name:name()?,title:r.s("title")?,age_min:positional(&r,ages,0)?,age_max:positional(&r,ages,1)?,cost:r.n("cost")?,grants,comfort_foods,first_line:r.s("first-line")?});
             }
             "drift"=>{let changes=children(node).iter().filter(|node|node.name()=="trait").map(|node|Ok((TraitId(r.id("trait",string(node,0).ok_or_else(||source.error("drift trait needs name"))?)?),positional(&r,node,1)?))).collect::<Result<_>>()?;pack.drift.push(DriftRuleDef{id:DriftRuleId(r.own()?),name:name()?,changes});}
-            "curve"=>{let points=children(node).iter().filter(|node|node.name()=="point").map(|node|Ok((positional(&r,node,0)?,positional(&r,node,1)?))).collect::<Result<Vec<_>>>()?;let curve=Curve::new(&points).ok_or_else(||source.error("curve needs 2..8 points with strictly ascending x"))?;pack.curves.push(CurveDef{id:CurveId(r.own()?),name:name()?,curve});}
+            "curve"=>{let points=children(node).iter().filter(|node|node.name()=="point").map(|node|Ok((positional(&r,node,0)?,positional(&r,node,1)?))).collect::<Result<Vec<_>>>()?;let curve=Curve::new(&points).ok_or_else(||source.error("curve needs 2..8 points with strictly ascending x and i64 interior interpolation products"))?;pack.curves.push(CurveDef{id:CurveId(r.own()?),name:name()?,curve});}
             "consideration"=>{let input=registry(&r,"input",r.s("input")?,&mut pack.registry_refs.inputs)?;
                 let authored_argument=text(node,"argument");
                 let argument=match input.as_str() {

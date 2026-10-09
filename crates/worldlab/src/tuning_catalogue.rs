@@ -349,7 +349,7 @@ fn authored(tree: &Path) -> Result<Vec<Number>> {
         let mut selector=if named {format!("{}[{}]",declaration.category,serde_json::to_string(&declaration.name)?)} else {declaration.category.clone()};
         for field in &declaration.fields {selector.push_str(&format!(".{}{}",field.name,field.ordinal.map(|ordinal|format!("[{ordinal}]")).unwrap_or_default()));}
         selector.push_str(&match declaration.slot {a2_cardinal::NumericSlot::Argument(index)=>format!(".arg[{index}]"),a2_cardinal::NumericSlot::Property(name)=>format!(".prop[{name}]")});
-        let value=i64::try_from(declaration.value).map_err(|_|format!("integer at {}:{} exceeds catalogue range",declaration.path,declaration.line))?;
+        let value=declaration.value;
         let patch_header=if named {format!("patch {:?} {}",declaration.category,serde_json::to_string(&declaration.name)?)} else {format!("patch {:?}",declaration.category)};
         let source=Some(SourceNumber {text,file,span:declaration.value_span,child_span:declaration.patch_field_span,patch_header});
         out.push(Number {selector,value,authored_path:declaration.path,authored_line:declaration.line,category:declaration.category,entity:declaration.name,compiled:Vec::new(),readers:Vec::new(),mapping:Mapping::Unmapped("not compiled yet".into()),variants:Vec::new(),source});

@@ -304,11 +304,11 @@ pub(crate) fn check_fields(source:&SourceNode,node:&Node,children_allowed:&[&str
 }
 
 pub(crate) fn string(node:&Node,index:usize)->Option<&str> {node.arg(index).and_then(|value|value.as_string())}
-pub(crate) fn integer(node:&Node,index:usize)->Option<i128> {node.arg(index).and_then(|value|value.as_integer())}
+pub(crate) fn integer(node:&Node,index:usize)->Option<i64> {node.arg(index).and_then(|value|value.as_integer())}
 pub(crate) fn children(node:&Node)->&[Node] {node.children().unwrap_or_default()}
 pub(crate) fn field<'a>(node:&'a Node,name:&str)->Option<&'a Node> {children(node).iter().find(|child|child.name()==name)}
 pub(crate) fn text(node:&Node,name:&str)->Option<String> {field(node,name).and_then(|child|string(child,0)).map(str::to_owned)}
-pub(crate) fn number(node:&Node,name:&str)->Option<i128> {field(node,name).and_then(|child|integer(child,0))}
+pub(crate) fn number(node:&Node,name:&str)->Option<i64> {field(node,name).and_then(|child|integer(child,0))}
 
 /// A child path within a declaration. Repeated children have a zero-based ordinal
 /// among children with that name; unique children have no ordinal.
@@ -325,7 +325,7 @@ pub enum NumericSlot { Argument(usize), Property(String) }
 #[derive(Clone, Debug)]
 pub struct NumericDeclared {
     pub path:String, pub category:String, pub name:String,
-    pub fields:Vec<NumericField>, pub slot:NumericSlot, pub value:i128,
+    pub fields:Vec<NumericField>, pub slot:NumericSlot, pub value:i64,
     pub line:usize, pub value_span:std::ops::Range<usize>,
     pub patch_field_span:Option<std::ops::Range<usize>>,
 }
@@ -334,10 +334,11 @@ pub struct NumericDeclared {
 /// floors, facet selection and parser as compilation. Strings containing digits
 /// are strings and never appear in the inventory.
 pub fn numeric_declarations(tree:&Path)->Result<Vec<NumericDeclared>> {
-    fn visit(node:&Node, source:&SourceNode, fields:&[NumericField], patch_span:Option<std::ops::Range<usize>>, out:&mut Vec<NumericDeclared>) {
+    fn visit(node:&Node, source:&SourceNode, fields:&[NumericField], patch_span:Option<std::ops::Range<usize>>, out:&mut Vec<NumericDeclared>)->Result<()> {
         let mut argument=0;
         for entry in node.entries() {
             let slot=if let Some(name)=entry.name() {NumericSlot::Property(name.to_owned())} else {let slot=NumericSlot::Argument(argument);argument+=1;slot};
+            if matches!(entry.value(),kdl::Value::UnsignedInteger(_)) {return Err(source.error("authored integer is outside the signed integer range"));}
             if let Some(value)=entry.value().as_integer() {
                 out.push(NumericDeclared {path:source.path.clone(),category:source.category().to_owned(),name:string(&source.node,0).unwrap_or_default().to_owned(),fields:fields.to_vec(),slot,value,line:node.line(),value_span:entry.value_span(),patch_field_span:patch_span.clone()});
             }
@@ -346,12 +347,13 @@ pub fn numeric_declarations(tree:&Path)->Result<Vec<NumericDeclared>> {
         for (index,child) in siblings.iter().enumerate() {
             let ordinal=(siblings.iter().filter(|other|other.name()==child.name()).count()>1).then(||siblings[..index].iter().filter(|other|other.name()==child.name()).count());
             let mut path=fields.to_vec();path.push(NumericField {name:child.name().to_owned(),ordinal});
-            visit(child,source,&path,patch_span.clone().or_else(||Some(child.span())),out);
+            visit(child,source,&path,patch_span.clone().or_else(||Some(child.span())),out)?;
         }
+        Ok(())
     }
     let mut out=Vec::new();
     for file in read_facet(tree,Facet::World)? {
-        for mut source in file.nodes {source.path=file.path.clone();visit(&source.node,&source,&[],None,&mut out);}
+        for mut source in file.nodes {source.path=file.path.clone();visit(&source.node,&source,&[],None,&mut out)?;}
     }
     Ok(out)
 }
@@ -359,6 +361,33 @@ pub fn numeric_declarations(tree:&Path)->Result<Vec<NumericDeclared>> {
 #[cfg(test)]
 mod numeric_tests {
     use super::*;
+    #[test]
+    fn numeric_inventory_rejects_unsigned_values_outside_its_signed_domain() {
+        let root=std::env::temp_dir().join(format!("a2-numeric-unsigned-{}",std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("rules.kdl"),"pack \"world\"\r\nmedicine \"rules\" { fee 9223372036854775808; }\r\n").unwrap();
+        let error=numeric_declarations(&root).unwrap_err().to_string();
+        assert!(error.contains("rules.kdl:2")&&error.contains("outside the signed integer range"),"{error}");
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn source_normalization_keeps_unicode_integer_spans_and_hashes() {
+        let root=std::env::temp_dir().join(format!("a2-numeric-normalized-{}",std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let text="pack \"world\"\r\nmedicine \"é\" { fee -9223372036854775808; }\r\n";
+        let path=root.join("rules.kdl");
+        std::fs::write(&path,text).unwrap();
+        let crlf=parse_source(&path).unwrap();
+        let numbers=numeric_declarations(&root).unwrap();
+        assert_eq!(numbers[0].value,i64::MIN);
+        assert_eq!(&crlf.text[numbers[0].value_span.clone()],"-9223372036854775808");
+        std::fs::write(&path,text.replace("\r\n","\n")).unwrap();
+        let lf=parse_source(&path).unwrap();
+        assert_eq!(crlf.blake3,lf.blake3);
+        assert_eq!(crlf.text,lf.text);
+        std::fs::remove_dir_all(root).unwrap();
+    }
     #[test]
     fn numeric_inventory_has_exact_normalized_value_spans() {
         let root=std::env::temp_dir().join(format!("a2-numeric-sources-{}",std::process::id()));
@@ -368,7 +397,7 @@ mod numeric_tests {
         let numbers=numeric_declarations(&root).unwrap();
         assert_eq!(numbers.iter().map(|number|number.value).collect::<Vec<_>>(),vec![12,-3,0,10,20,-2,50,-1,120]);
         let normalized=text.replace("\r\n","\n");
-        for number in &numbers {assert_eq!(normalized[number.value_span.clone()].parse::<i128>().unwrap(),number.value);assert!(normalized[number.patch_field_span.clone().unwrap()].starts_with(&number.fields[0].name));}
+        for number in &numbers {assert_eq!(normalized[number.value_span.clone()].parse::<i64>().unwrap(),number.value);assert!(normalized[number.patch_field_span.clone().unwrap()].starts_with(&number.fields[0].name));}
         assert_eq!(numbers[1].slot,NumericSlot::Property("tax".into()));
         assert_eq!(numbers[4].slot,NumericSlot::Argument(2));
         assert_eq!(numbers[5].fields[0].ordinal,Some(0));assert_eq!(numbers[7].fields[0].ordinal,Some(1));

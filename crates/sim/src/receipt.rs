@@ -147,6 +147,9 @@ impl World {
     }
     fn record_with_consequence_context(&mut self,receipt:Receipt,location:LocationId,reasons:Option<Vec<Reason>>,causes:Vec<Reason>,decision_actor:Option<PlayerId>,broken_word:Option<&BreakReason>)->EventId {
         let Payload {name,actors,item,commitment,fact,value,second}=receipt.into_payload(&self.content);
+        if matches!(name,ChronicleName::NerveStrained|ChronicleName::NerveEased) {
+            assert!((0..=i32::from(u16::MAX)).contains(&value),"stress reading exceeds the meter storage domain");
+        }
         let kind=self.content.runtime.chronicle(name).unwrap_or_else(||panic!("missing chronicle kind {}",name.name()));
         let definition=&self.content.chronicle_kinds[kind.index()];
         let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));
@@ -276,6 +279,24 @@ mod tests {
     use a2_protocol::{IntentionStatus, Proposal, Window};
 
     fn world()->World {World::new(&crate::tests::fixture(),&a2_battle::BattlePack::default(),3)}
+    #[test]
+    fn stress_receipts_keep_the_meter_range_at_recording_and_restore() {
+        let mut content=crate::tests::fixture();
+        let kind=ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
+        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:kind,name:"nerve-eased".into(),significance:0,magnitude_curve:None,schema:crate::tests::shipped_schema("nerve-eased"),consequences:Vec::new()});
+        let battle=a2_battle::BattlePack::default();let mut world=World::new(&content,&battle,3);
+        for value in [0,i32::from(u16::MAX)] {world.record(Receipt::NerveEased {who:PlayerId(0),value,source:None},LocationId(0));}
+        World::restore(&content,&battle,&world.snapshot()).unwrap();
+        for value in [-1,i32::from(u16::MAX)+1] {
+            let before=world.snapshot();
+            assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||world.record(Receipt::NerveEased {who:PlayerId(0),value,source:None},LocationId(0)))).is_err());
+            assert_eq!(world.snapshot(),before);
+            world.chronicle.last_mut().unwrap().value=value;
+            assert!(World::restore(&content,&battle,&world.snapshot()).unwrap_err().contains("stress reading exceeds"));
+            world.chronicle.last_mut().unwrap().value=i32::from(u16::MAX);
+        }
+    }
+
     fn reason(reference:ReasonRef,weight:i32)->Reason {Reason {reference,weight}}
     fn change()->Receipt {Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None}}
     fn promise(world:&mut World)->CommitmentId {

@@ -1,17 +1,18 @@
 //! Saved observations of nerve, physical care, homes and leisure.
 use super::Result;
-use a2_base::fixed::mul_div;
 use a2_sim::World;
 use a2_sim::tuning_trace::TuningEvent;
 use serde_json::{json,Value};
 use std::collections::{BTreeMap,BTreeSet};
 
+// Comfort costs come from lifetime money ledgers, so their reported share
+// needs an exact product wider than the final i64 ratio.
 fn reading(section:&str,marker:&str,day:u32,numerator:Option<u64>,denominator:Option<u64>,reason:Option<&str>)->Value {
     let valid=reason.is_none()&&numerator.is_some()&&denominator.is_some_and(|count|count>0);
     let reason=if valid {None}else{Some(reason.unwrap_or("zero denominator"))};
     json!({"section":section,"marker":marker,"day":day,"status":if valid {"observed"}else{"unobserved"},
         "numerator":numerator,"denominator":denominator,
-        "value_milli":if valid {Some(mul_div(i64::try_from(numerator.unwrap()).expect("marker numerator fits"),1000,i64::try_from(denominator.unwrap()).expect("marker denominator fits")))}else{None},"reason":reason})
+        "value_milli":if valid {Some(i64::try_from((i128::from(i64::try_from(numerator.unwrap()).expect("marker numerator fits"))*i128::from(1000)).div_euclid(i128::from(i64::try_from(denominator.unwrap()).expect("marker denominator fits")))).expect("life rate fits"))}else{None},"reason":reason})
 }
 fn share(section:&str,marker:&str,day:u32,count:usize,total:usize)->Value {reading(section,marker,day,Some(count as u64),Some(total as u64),None)}
 fn missing(section:&str,marker:&str,day:u32,reason:&str)->Value {reading(section,marker,day,None,None,Some(reason))}
@@ -392,4 +393,17 @@ fn relief_observations(world:&World,initial:&World,events:&[TuningEvent])->Resul
         previous[slot]=Some((stress,is_alive));
     }
     Ok(observations)
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::*;
+    #[test]
+    fn full_lifetime_comfort_ledgers_retain_their_share() {
+        let maximum=i64::MAX as u64;
+        let row=reading("life","comfort",7,Some(maximum),Some(maximum),None);
+        assert_eq!(row["value_milli"],1000);
+        assert_eq!(row["numerator"],maximum);
+    }
+
 }

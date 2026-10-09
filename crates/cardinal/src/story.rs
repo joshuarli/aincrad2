@@ -54,7 +54,7 @@ fn parse_pattern(source: &SourceNode) -> Result<PatternDef> {
     let mut per = Vec::new();
     let (mut distinct, mut at_least, mut span_minutes, mut weight) = (None, None, None, None);
     let mut seen = BTreeSet::new();
-    let number = |node: &Node| u32::try_from(integer(node,0).expect("validated")).map_err(Error::new);
+    let number = |node: &Node| u32::try_from(integer(node,0).expect("validated")).map_err(|_|source.error(format!("{} is outside its valid range",node.name())));
     for node in children(&source.node) {
         match node.name() {
             "kind" => {
@@ -152,6 +152,7 @@ fn validate_shape(source:&SourceNode,node:&Node,min:usize,max:usize,properties:&
         let name=entry.name().unwrap();
         if !seen.insert(name) { return Err(source.error(format!("duplicate property {name} on {}",node.name()))); }
         let kind=properties.iter().find(|(known,_)|*known==name).map(|(_,kind)|*kind).ok_or_else(||source.error(format!("unknown property {name} on {}",node.name())))?;
+        if matches!(kind,PropertyType::Integer)&&matches!(entry.value(),crate::kdl::Value::UnsignedInteger(_)) {return Err(source.error(format!("{name} on {} is outside the signed integer range",node.name())));}
         let valid=match kind { PropertyType::Integer=>entry.value().as_integer().is_some(),PropertyType::String=>entry.value().as_string().is_some() };
         if !valid { return Err(source.error(format!("invalid property type for {name} on {}",node.name()))); }
     }
@@ -166,7 +167,7 @@ fn validate_string_args(source:&SourceNode,node:&Node,min:usize,max:usize,proper
 
 fn validate_integer(source:&SourceNode,node:&Node,positive:bool)->Result<()> {
     validate_shape(source,node,1,1,&[],false)?;
-    let Some(value)=integer(node,0) else { return Err(source.error(format!("{} requires an integer",node.name()))); };
+    let Some(value)=integer(node,0) else { return Err(source.error(format!("{} requires an integer within the signed integer range",node.name()))); };
     if (positive&&value<=0)||(!positive&&value<0) { return Err(source.error(format!("{} requires a {}integer",node.name(),if positive{"positive "}else{"nonnegative "}))); }
     Ok(())
 }
@@ -229,6 +230,21 @@ fn constants(content: &Content) -> Vec<ConstantDef> {
 }
 
 
+/// Day and minute offsets are combined before checking simulation time; signed
+/// offsets may cancel, but every intermediate must fit the supported integer domain.
+fn fixture_time(source:&SourceNode,node:&Node)->Result<SimTime> {
+    let invalid=||source.error("a fixture event's time is within simulation time");
+    let mut minutes=0i64;
+    for (unit,each) in [("day",1440),("minute",1)] {
+        if let Some(value)=node.prop(unit) {
+            let count=value.as_integer().ok_or_else(invalid)?;
+            let amount=count.checked_mul(each).ok_or_else(invalid)?;
+            minutes=minutes.checked_add(amount).ok_or_else(invalid)?;
+        }
+    }
+    Ok(SimTime(u32::try_from(minutes).map_err(|_|invalid())?))
+}
+
 /// Runs one fixture: a short chronicle written by hand, the events at which its storylet
 /// must match, and for each near miss the clause that must be what stopped it.
 ///
@@ -251,6 +267,7 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
     let id = |domain: ChronicleDomain, value: &crate::kdl::Value| match value {
         crate::kdl::Value::Integer(id) => u32::try_from(*id).map_err(|_| source.error("a fixture id is a nonnegative number")),
         crate::kdl::Value::String(name) => constant(domain, name),
+        crate::kdl::Value::UnsignedInteger(_) => Err(source.error("a fixture id is a nonnegative number within its valid range")),
         crate::kdl::Value::Bool(_) => Err(source.error("a fixture id is a number or a name")),
     };
     let mut names = HashMap::new();
@@ -263,8 +280,7 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
                 let name = string(node, 0).ok_or_else(|| source.error("a fixture event has a name"))?;
                 let kind_name = node.prop("kind").and_then(|value| value.as_string()).ok_or_else(|| source.error("a fixture event has a kind"))?;
                 let kind = program.kind_id(kind_name).ok_or_else(|| source.error(format!("fixture event `{name}` is of unknown kind `{kind_name}`")))?;
-                let minutes = [("day", 1440), ("minute", 1)].into_iter().filter_map(|(unit, each)| node.prop(unit).and_then(|value| value.as_integer()).map(|count| count * each)).sum::<i128>();
-                let time = SimTime(u32::try_from(minutes).map_err(|_| source.error("a fixture event's time is within simulation time"))?);
+                let time = fixture_time(source,node)?;
                 let place = node.prop("place").map_or(Ok(0), |value| id(ChronicleDomain::Location, value))?;
                 let schema = &program.definition.schemas[usize::from(kind.0)];
                 let mut values = vec![None; schema.fields.len()];
@@ -314,8 +330,8 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
     let matches: Vec<_> = a2_story::recognise(program, &events).map_err(|error| source.error(error))?.into_iter().filter(|matched| matched.pattern == pattern).collect();
     for (event, cast) in &expected {
         let fits = |matched: &&a2_story::StoryMatch| matched.completed == *event && (cast.is_empty() || cast.len() == matched.cast.len() && cast.iter().zip(&matched.cast).all(|(wanted, held)| match (wanted, held) {
-            (crate::kdl::Value::Integer(wanted), Value::Entity(held)) => i128::from(held.id) == *wanted,
-            (crate::kdl::Value::Integer(wanted), Value::Number(held)) => i128::from(*held) == *wanted,
+            (crate::kdl::Value::Integer(wanted), Value::Entity(held)) => i64::from(held.id) == *wanted,
+            (crate::kdl::Value::Integer(wanted), Value::Number(held)) => i64::from(*held) == *wanted,
             (crate::kdl::Value::String(wanted), Value::Event(held)) => names.get(wanted) == Some(&held.0),
             _ => false,
         }));
@@ -334,6 +350,43 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
 
 #[cfg(test)]
 mod nerve_tempo_tests {
+    #[test]
+    fn stage_time_limits_reject_signed_overflow_and_upper_unsigned_values() {
+        for text in [
+            "stage \"later\" { within \"first\" days=9223372036854775807; }",
+            "stage \"later\" { within \"first\" minutes=9223372036854775808; }",
+        ] {
+            let node=crate::kdl::parse(text).unwrap().remove(0);
+            let source=crate::source::SourceNode {node:node.clone(),path:"stage.kdl".into(),line:1};
+            let error=super::parse_stage(&source,&node,false).unwrap_err().to_string();
+            assert!(error.contains("stage.kdl:1"),"{error}");
+        }
+    }
+    #[test]
+    fn fixture_time_aggregation_is_checked_before_narrowing() {
+        for (text,expected) in [
+            ("event minute=4294967295",u32::MAX),
+            ("event day=1 minute=-1",1439),
+            ("event day=-1 minute=1440",0),
+        ] {
+            let node=crate::kdl::parse(text).unwrap().remove(0);
+            let source=crate::source::SourceNode {node:node.clone(),path:"fixture.kdl".into(),line:1};
+            assert_eq!(super::fixture_time(&source,&node).unwrap().0,expected);
+        }
+        for text in [
+            "event day=9223372036854775807",
+            "event day=-9223372036854775808",
+            "event minute=9223372036854775807 day=1",
+            "event minute=4294967296",
+            "event day=9223372036854775808",
+            "event minute=word",
+        ] {
+            let node=crate::kdl::parse(text).unwrap().remove(0);
+            let source=crate::source::SourceNode {node:node.clone(),path:"fixture.kdl".into(),line:1};
+            let error=super::fixture_time(&source,&node).unwrap_err().to_string();
+            assert!(error.contains("fixture.kdl:1")&&error.contains("simulation time"),"{error}");
+        }
+    }
     #[test]
     fn shipped_nerve_tempo_story_fixtures_compile_and_use_the_nerve_chapter() {
         let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");

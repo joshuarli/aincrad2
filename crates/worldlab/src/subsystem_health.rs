@@ -10,9 +10,22 @@ fn total(values:impl IntoIterator<Item=u64>)->Result<u64> {
     values.into_iter().try_fold(0u64,|sum,value|sum.checked_add(value).ok_or_else(||"subsystem counter overflow".into()))
 }
 
+// Ordered unsigned subtraction keeps both lifetime ledgers intact; a negative
+// difference may use the extra magnitude represented by the signed minimum.
+fn vendor_margin(earned:u64,cost:u64)->Result<i64> {
+    if earned>=cost {Ok(i64::try_from(earned-cost)?)}
+    else {
+        let magnitude=cost-earned;
+        if magnitude==i64::MIN.unsigned_abs() {Ok(i64::MIN)}
+        else {Ok(-i64::try_from(magnitude)?)}
+    }
+}
+
+// A signed lifetime vendor margin can fit its hourly reading after scaling
+// by minute and permille units requires a wider temporary product.
 fn per_hour(numerator:i64,minutes:u64,unit:&str)->Result<Value> {
     let denominator=i64::try_from(minutes)?;
-    let value=(denominator>0).then(||a2_base::fixed::mul_div(numerator,60000,denominator));
+    let value=(denominator>0).then(||i64::try_from((i128::from(numerator)*i128::from(60000)).div_euclid(i128::from(denominator))).expect("hourly vendor margin fits"));
     Ok(json!({"numerator":numerator,"work_minutes":minutes,"value_milli":value,"unit":unit,
         "unavailable":if denominator==0 {Some("zero denominator")} else {None}}))
 }
@@ -192,7 +205,7 @@ pub(super) fn report(world:&World,events:Option<&[TuningEvent]>)->Result<Value> 
     let bait_spent=total(bait.iter().map(|kind|world.ledger.items[kind.index()].col_spent))?;
     let earned=total(fish.iter().map(|kind|world.ledger.items[kind.index()].col_earned))?;
     let known_cost=total([fish_spent,rod_spent,bait_spent])?;
-    let margin=i64::try_from(i128::from(earned)-i128::from(known_cost))?;
+    let margin=vendor_margin(earned,known_cost)?;
     let observed_labor=labor(world,events)?;
     let fishing_minutes=if events.is_some() {observed_labor["work_minutes_by_activity"]["fishing"].as_u64().unwrap_or(0)}
         else {total(world.players.iter().map(|player|u64::from(player.larder.angling.hours)*60))?};
@@ -346,4 +359,33 @@ mod tests {
         assert_eq!(report["labor"]["work_minutes_by_player"]["0"]["fishing"],30);
         assert_eq!(report["labor"]["work_minutes_by_player"]["1"]["fishing"],30);
     }
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::*;
+    #[test]
+    fn signed_vendor_margin_preserves_full_unsigned_ledgers() {
+        let packs=crate::test_support::first_floor();
+        let mut world=World::new(&packs.content,&packs.battle,7);
+        for flow in &mut world.ledger.items {flow.col_spent=0;flow.col_earned=0;}
+        let fish=world.content.fish[0].item;
+        for (earned,cost,expected) in [(u64::MAX,u64::MAX,0),(u64::MAX,u64::MAX-1,1),(u64::MAX-1,u64::MAX,-1),(0,i64::MIN.unsigned_abs(),i64::MIN)] {
+            world.ledger.items[fish.index()].col_earned=earned;world.ledger.items[fish.index()].col_spent=cost;
+            assert_eq!(report(&world,None).unwrap()["fishing"]["known_vendor_margin_col"].as_i64(),Some(expected));
+        }
+        for (earned,cost) in [(i64::MIN.unsigned_abs(),0),(0,i64::MIN.unsigned_abs()+1)] {
+            world.ledger.items[fish.index()].col_earned=earned;world.ledger.items[fish.index()].col_spent=cost;
+            assert!(report(&world,None).is_err());
+        }
+    }
+    #[test]
+    fn hourly_margin_floors_wide_signed_products_exactly() {
+        for amount in [i64::MIN,-60001,-1,0,1,60001,i64::MAX] {
+            let row=per_hour(amount,60000,"col").unwrap();
+            assert_eq!(row["value_milli"].as_i64(),Some(amount));
+        }
+        assert_eq!(per_hour(-1,60001,"col").unwrap()["value_milli"],-1);
+    }
+
 }

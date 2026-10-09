@@ -9,12 +9,18 @@
 use std::fmt;
 use std::ops::Range;
 
+/// Content arithmetic is signed; the upper unsigned range is retained for seeds
+/// and native budgets. Parsed nonnegative values through i64::MAX use Integer.
 #[derive(Clone, Debug, PartialEq)]
-pub enum Value { String(String), Integer(i128), Bool(bool) }
+pub enum Value { String(String), Integer(i64), UnsignedInteger(u64), Bool(bool) }
 
 impl Value {
     pub fn as_string(&self) -> Option<&str> { if let Value::String(text) = self { Some(text) } else { None } }
-    pub fn as_integer(&self) -> Option<i128> { if let Value::Integer(number) = self { Some(*number) } else { None } }
+    pub fn as_integer(&self) -> Option<i64> { if let Value::Integer(number) = self { Some(*number) } else { None } }
+    /// Nonnegative integers retain the full seed and native-budget domain.
+    pub fn as_unsigned_integer(&self) -> Option<u64> {
+        match self { Value::Integer(number) => u64::try_from(*number).ok(), Value::UnsignedInteger(number) => Some(*number), _ => None }
+    }
     pub fn as_bool(&self) -> Option<bool> { if let Value::Bool(flag) = self { Some(*flag) } else { None } }
 }
 
@@ -206,7 +212,9 @@ impl Reader<'_> {
                         else if digits.contains(['.', 'e', 'E']) { Some("floats are not supported by this reader") }
                         else { Some("a number is a plain decimal integer") };
                     if let Some(message) = refusal { return Err(ParseError { line, column, message: message.to_owned() }); }
-                    return word.parse::<i128>().map(Value::Integer).map_err(|_| ParseError { line, column, message: format!("`{word}` does not fit in an integer") });
+                    return word.parse::<i64>().map(Value::Integer)
+                        .or_else(|_| word.parse::<u64>().map(Value::UnsignedInteger))
+                        .map_err(|_| ParseError { line, column, message: format!("`{word}` is outside the supported integer range -9223372036854775808..=18446744073709551615") });
                 }
                 if matches!(word.as_str(), "true" | "false" | "null" | "inf" | "-inf" | "nan") { return Err(ParseError { line, column, message: format!("`{word}` must be written `#{word}` or quoted; a bare word cannot be a keyword") }); }
                 Ok(Value::String(word))
@@ -265,6 +273,79 @@ mod tests {
     fn one(text: &str) -> Node { let mut nodes = parse(text).unwrap(); assert_eq!(nodes.len(), 1, "{text:?}"); nodes.remove(0) }
     fn refused(text: &str) -> (usize, usize, String) { let error = parse(text).expect_err(text); (error.line, error.column, error.message) }
     fn string(text: &str) -> Value { Value::String(text.to_owned()) }
+
+    #[test]
+    fn integer_tokens_outside_the_supported_domain_are_refused() {
+        for token in ["-9223372036854775809","18446744073709551616","+18446744073709551616"] {
+            assert!(parse(&format!("number {token}")).is_err(),"{token}");
+        }
+    }
+
+    #[test]
+    fn decimal_integers_preserve_signed_and_unsigned_boundaries() {
+        for (text, signed, unsigned) in [
+            ("-9223372036854775808", Some(i64::MIN), None),
+            ("9223372036854775807", Some(i64::MAX), Some(i64::MAX as u64)),
+            ("+9223372036854775807", Some(i64::MAX), Some(i64::MAX as u64)),
+            ("+9223372036854775808", None, Some(1u64 << 63)),
+            ("18446744073709551615", None, Some(u64::MAX)),
+            ("+18446744073709551615", None, Some(u64::MAX)),
+            ("9223372036854775808", None, Some(1u64 << 63)),
+            ("+00042", Some(42), Some(42)),
+            ("+0", Some(0), Some(0)),
+            ("-0", Some(0), Some(0)),
+        ] {
+            let node=one(&format!("number {text} value={text}"));
+            for value in [node.arg(0).unwrap(),node.prop("value").unwrap()] {
+                assert_eq!(value.as_integer(),signed,"{text}");
+                assert_eq!(value.as_unsigned_integer(),unsigned,"{text}");
+            }
+        }
+        for text in ["-9223372036854775809","18446744073709551616","+18446744073709551616"] {
+            let (line,column,message)=refused(&format!("number {text}"));
+            assert_eq!((line,column),(1,8));
+            assert!(message.contains("outside the supported integer range"),"{message}");
+        }
+    }
+
+    #[test]
+    fn integer_spans_and_errors_use_bytes_and_unicode_scalar_columns() {
+        let text="é 1\r\n名 -9223372036854775808 value=18446744073709551615\r\n";
+        let mut nodes=parse(text).unwrap();
+        assert_eq!(nodes[1].line(),2);
+        assert_eq!(&text[nodes[1].span()],"名 -9223372036854775808 value=18446744073709551615");
+        assert_eq!(&text[nodes[1].entries()[0].value_span()],"-9223372036854775808");
+        assert_eq!(&text[nodes[1].entries()[1].value_span()],"18446744073709551615");
+        let span=nodes[1].entries()[0].value_span();
+        let node_span=nodes[1].span();
+        *nodes[1].arg_mut(0).unwrap()=Value::Integer(7);
+        *nodes[1].prop_mut("value").unwrap()=Value::Integer(9);
+        nodes[1].push_prop("synthetic",Value::Integer(3));
+        assert_eq!(nodes[1].arg(0).and_then(Value::as_integer),Some(7));
+        assert_eq!(nodes[1].entries()[0].value_span(),span);
+        assert_eq!(nodes[1].span(),node_span);
+        assert_eq!(nodes[1].entries()[2].value_span(),0..0);
+        assert_eq!(refused("é 1\r\n名 18446744073709551616").0,2);
+        assert_eq!(refused("é 1\r\n名 18446744073709551616").1,3);
+        assert_eq!(refused("é 1\r\n名 a=1 a=2").1,7);
+        assert_eq!(refused("é 名=18446744073709551616").1,5);
+        let nested="é { 名 -1 value=9223372036854775808; }";
+        let parent=one(nested);
+        let child=&parent.children().unwrap()[0];
+        assert_eq!(&nested[parent.span()],nested);
+        assert_eq!(&nested[child.span()],"名 -1 value=9223372036854775808");
+        assert_eq!(&nested[child.entries()[1].value_span()],"9223372036854775808");
+    }
+
+    #[test]
+    fn numeric_narrowing_keeps_the_existing_decimal_dialect() {
+        for text in [".5","-.5","1e3","+0x10","1_000","1abc"] {
+            assert!(parse(&format!("number {text}")).is_err(),"{text}");
+        }
+        for text in ["+","-","--1"] {
+            assert_eq!(one(&format!("word {text}")).arg(0),Some(&string(text)));
+        }
+    }
 
     #[test]
     fn every_value_kind_is_read() {

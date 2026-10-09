@@ -55,12 +55,14 @@ impl Sweep {
         let (from,to)=(number::<i64>(from,"sweep start").map_err(|error|error.to_string())?,number::<i64>(to,"sweep end").map_err(|error|error.to_string())?);
         let step=step.map(|step|number::<i64>(step,"sweep step").map_err(|error|error.to_string())).transpose()?.unwrap_or(if from<=to {1} else {-1});
         if step==0||(from<to&&step<0)||(from>to&&step>0) {return Err("sweep step must be nonzero and move toward the endpoint".into());}
-        let mut values=Vec::new();let mut point=i128::from(from);
+        let mut values=Vec::new();let mut point=from;
         loop {
             if values.len()==10_001 {return Err("sweep range contains more than 10001 points".into());}
-            values.push(i64::try_from(point)?);
-            let next=point+i128::from(step);
-            if point==i128::from(to)||(step>0&&next>i128::from(to))||(step<0&&next<i128::from(to)) {break;}point=next;
+            values.push(point);
+            if point==to {break;}
+            // An overflowing step passes any endpoint in its requested direction.
+            let Some(next)=point.checked_add(step) else {break;};
+            if (step>0&&next>to)||(step<0&&next<to) {break;}point=next;
         }
         Ok(Self {parameter:parameter.into(),values})
     }
@@ -237,6 +239,18 @@ mod tests {
         assert_eq!(Sweep::parse("value=-3..2:2").unwrap().values,vec![-3,-1,1]);
         assert_eq!(Sweep::parse("value=4..4:-1").unwrap().values,vec![4]);
         for invalid in ["value=1..3:0","value=1..3:-1","value=3..1:1","value=0..10001","=1..2","value=1..","value=1","value=1..2:bad"] {assert!(Sweep::parse(invalid).is_err(),"{invalid}");}
+    }
+    #[test]
+    fn sweep_endpoint_overshoot_preserves_the_entire_signed_domain() {
+        for endpoint in [i64::MIN,i64::MAX] {
+            assert_eq!(Sweep::parse(&format!("value={endpoint}..{endpoint}")).unwrap().values,vec![endpoint]);
+        }
+        assert_eq!(Sweep::parse(&format!("value={}..{}:2",i64::MAX-1,i64::MAX)).unwrap().values,vec![i64::MAX-1]);
+        assert_eq!(Sweep::parse(&format!("value={}..{}:-2",i64::MIN+1,i64::MIN)).unwrap().values,vec![i64::MIN+1]);
+        assert_eq!(Sweep::parse(&format!("value={}..{}:{}",i64::MIN,i64::MAX,i64::MAX)).unwrap().values,vec![i64::MIN,-1,i64::MAX-1]);
+        assert_eq!(Sweep::parse(&format!("value={}..{}:{}",i64::MAX,i64::MIN,i64::MIN)).unwrap().values,vec![i64::MAX,-1]);
+        assert_eq!(Sweep::parse("value=0..10000").unwrap().values.len(),10_001);
+        assert!(Sweep::parse("value=0..10001").is_err());
     }
     #[test]
     fn experiment_commands_keep_run_options_and_reject_unrelated_flags() {

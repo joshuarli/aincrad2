@@ -85,7 +85,8 @@ pub(super) fn covers(trace_from: Option<u32>, start: u32) -> bool { trace_from.i
 fn share(numerator: u64, denominator: u64) -> Value {
     if denominator == 0 { return json!({"numerator": numerator, "denominator": 0, "value_milli": null}); }
     let (n, d) = (i64::try_from(numerator).expect("count fits"), i64::try_from(denominator).expect("count fits"));
-    json!({"numerator": numerator, "denominator": denominator, "value_milli": a2_base::fixed::mul_div(n, 1000, d)})
+    let value=i64::try_from((i128::from(n)*1000).div_euclid(i128::from(d))).expect("meal share fits");
+    json!({"numerator": numerator, "denominator": denominator, "value_milli": value})
 }
 
 /// People with the cooking skill slotted (or the career that slots it), by the place they
@@ -186,7 +187,8 @@ pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: 
     let horizon = world.time.0;
     let whole = window(world, events, 0, horizon);
     let weeks: Vec<_> = (0..horizon.div_ceil(WEEK)).map(|week| {
-        let (start, end) = (week * WEEK, ((week + 1) * WEEK).min(horizon));
+        let through=(u64::from(week)+1)*u64::from(WEEK);
+        let (start,end)=(week*WEEK,u32::try_from(through.min(u64::from(horizon))).expect("week endpoint fits horizon"));
         let tally = window(world, events, start, end);
         let mut row = tally.json();
         row["from_day"] = json!(start / DAY); row["through_day"] = json!(end / DAY);
@@ -226,11 +228,40 @@ pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: 
 mod tests {
     use super::*;
     use a2_base::SimTime;
+    #[test]
+    fn meal_shares_preserve_wide_counter_products_and_unsigned_empty_counts() {
+        let count=u64::try_from(i64::MAX).unwrap();
+        assert_eq!(share(count,count)["value_milli"],json!(1000));
+        assert_eq!(share(count/2,count)["value_milli"],json!(499));
+        let empty=share(u64::MAX,0);
+        assert_eq!(empty["numerator"],json!(u64::MAX));
+        assert_eq!(empty["value_milli"],Value::Null);
+    }
     fn world() -> World {
         let mut content = crate::test_support::content().clone();
         content.population.count = 10; content.population.cast = false;
         World::new(&content, &a2_battle::BattlePack::default(), 1)
     }
+    #[test]
+    #[ignore="Full u32 horizon creates 426089 weekly JSON rows (~1 GB); run once as targeted verification"]
+    fn full_u32_horizon_keeps_the_partial_last_meal_week_and_inclusive_endpoint() {
+        let mut world=world();world.time=SimTime(u32::MAX);
+        let raw=world.content.items.iter().find(|item|item.kind==ItemKind::Ingredient).unwrap().id;
+        let last_start=(u32::MAX/WEEK)*WEEK;
+        let events=[eaten(&world,last_start,0,raw,EatenFrom::Birth),eaten(&world,u32::MAX,0,raw,EatenFrom::Birth)];
+        let value=report(&world,Some(&events),Some(0),&[]).unwrap();
+        let weeks=value["weeks"].as_array().unwrap();
+        assert_eq!(weeks.len(),usize::try_from(u32::MAX.div_ceil(WEEK)).unwrap());
+        let last=weeks.last().unwrap();
+        assert_eq!(last["from_day"],json!(last_start/DAY));
+        assert_eq!(last["through_day"],json!(u32::MAX/DAY));
+        assert_eq!(last["covered"],json!(true));
+        assert_eq!(last["servings_of_food"],json!(1));
+        assert_eq!(weeks[weeks.len()-2]["servings_of_food"],json!(1));
+        assert_eq!(value["whole_capture"]["servings_of_food"],json!(2));
+        assert_eq!(value["coverage"]["to_minute"],json!(u32::MAX));
+    }
+
     fn plain_dish(world: &World) -> ItemKindId {
         world.content.dishes.iter().find(|dish| !dish.genuine).expect("a plain dish").item
     }

@@ -4,7 +4,7 @@ pub(super) fn owns(category:&str)->bool {category=="bands"}
 pub(super) fn compile(source:&SourceNode,pack:&mut Content)->Result<()> {
     if !source.node.entries().is_empty(){return Err(source.error("bands takes no name"));}
     check_fields(source,&source.node,&["default-loot","names","dues","store-places","invitation-affinity","leave-affinity","reserve-col"],&[])?;
-    fn number<T:TryFrom<i128>>(source:&SourceNode,name:&str)->Result<T> {
+    fn number<T:TryFrom<i64>>(source:&SourceNode,name:&str)->Result<T> {
         let found=children(&source.node).iter().filter(|child|child.name()==name).collect::<Vec<_>>();
         if found.len()!=1||found[0].entries().len()!=1||found[0].children().is_some(){return Err(source.error(format!("{name} requires one integer")));}
         integer(found[0],0).and_then(|value|T::try_from(value).ok()).ok_or_else(||source.error(format!("invalid {name}")))

@@ -94,20 +94,13 @@ impl core::ops::Add for Score {
     }
 }
 
-/// `floor(a * b / c)`, exact for every product: `c` must be positive.
-///
-/// Almost every product fits in 64 bits, and those divide in one instruction. The
-/// 128-bit intermediate is kept for the products that do not, where the division is a
-/// library call many times slower. Both paths floor, so which one runs is not observable.
+/// `floor(a * b / c)` for an i64 product and a positive divisor.
+/// Panics if the product exceeds i64 or the divisor is not positive.
 #[inline]
 pub fn mul_div(a: i64, b: i64, c: i64) -> i64 {
     assert!(c > 0, "mul_div divisor must be positive");
     // div_euclid with a positive divisor is floor division
-    if let Some(p) = a.checked_mul(b) {
-        return p.div_euclid(c);
-    }
-    let p = i128::from(a) * i128::from(b);
-    i64::try_from(p.div_euclid(i128::from(c))).expect("mul_div result overflows i64")
+    a.checked_mul(b).expect("mul_div product overflows i64").div_euclid(c)
 }
 
 /// `ceil(a / b)` for a non-negative `a` and a positive `b`. Durations use this so
@@ -133,22 +126,41 @@ pub fn lerp(a: i32, b: i32, t: Permille) -> i32 {
 }
 
 /// Piecewise-linear curve: up to 8 points with strictly ascending x,
-/// clamped at both ends. Validated by Cardinal at content build time.
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+/// clamped at both ends. Every interior interpolation product must fit in i64.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize)]
 pub struct Curve {
     points: [(i32, i32); Curve::MAX_POINTS],
     len: u8,
 }
 
+impl<'de> Deserialize<'de> for Curve {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer:D)->Result<Self,D::Error> {
+        #[derive(Deserialize)]
+        struct EncodedCurve {points:[(i32,i32);Curve::MAX_POINTS],len:u8}
+        let encoded=EncodedCurve::deserialize(deserializer)?;
+        let len=usize::from(encoded.len);
+        if len>Curve::MAX_POINTS||!Curve::valid_points(&encoded.points[..len]) {
+            return Err(serde::de::Error::custom("curve needs 2..=8 ascending points and i64 interior segment products"));
+        }
+        Ok(Self {points:encoded.points,len:encoded.len})
+    }
+}
+
 impl Curve {
     pub const MAX_POINTS: usize = 8;
 
-    /// Returns `None` unless there are 2..=8 points with strictly ascending x.
+    // Only interior x values multiply a segment's slope; endpoint queries clamp.
+    fn valid_points(points:&[(i32,i32)])->bool {
+        (2..=Self::MAX_POINTS).contains(&points.len())&&points.windows(2).all(|pair| {
+            let span=i64::from(pair[1].0)-i64::from(pair[0].0);
+            let rise=i64::from(pair[1].1)-i64::from(pair[0].1);
+            span>0&&rise.checked_mul(span-1).is_some()
+        })
+    }
+
+    /// Returns `None` unless 2..=8 ascending points have i64 interior products.
     pub fn new(pts: &[(i32, i32)]) -> Option<Curve> {
-        if pts.len() < 2 || pts.len() > Self::MAX_POINTS {
-            return None;
-        }
-        if pts.windows(2).any(|w| w[0].0 >= w[1].0) {
+        if !Self::valid_points(pts) {
             return None;
         }
         let mut points = [(0, 0); Self::MAX_POINTS];
@@ -191,15 +203,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn mul_div_agrees_with_the_wide_division_on_both_sides_of_64_bits() {
+    fn mul_div_agrees_with_the_wide_oracle_for_checked_products() {
         let wide = |a: i64, b: i64, c: i64| i64::try_from((i128::from(a) * i128::from(b)).div_euclid(i128::from(c))).unwrap();
         let edges = [0, 1, -1, 2, -2, 7, -7, 999, 1000, -1000, 1 << 31, -(1 << 31), (1 << 32) + 1, i64::MAX / 3, -(i64::MAX / 3), i64::MAX, i64::MIN + 1];
         let mut compared = 0;
         for a in edges {
             for b in edges {
                 for c in [1, 2, 3, 1000, 1 << 33, i64::MAX] {
-                    let exact = (i128::from(a) * i128::from(b)).div_euclid(i128::from(c));
-                    if i64::try_from(exact).is_ok() {
+                    if a.checked_mul(b).is_some() {
                         assert_eq!(mul_div(a, b, c), wide(a, b, c), "{a} * {b} / {c}");
                         compared += 1;
                     }
@@ -213,7 +224,21 @@ mod tests {
     fn mul_div_floors_toward_negative_infinity() {
         assert_eq!(mul_div(7, 1, 2), 3);
         assert_eq!(mul_div(-7, 1, 2), -4);
-        assert_eq!(mul_div(i64::MAX, 2, 2), i64::MAX);
+        assert_eq!(mul_div(i64::MAX, 1, 2), i64::MAX / 2);
+        assert_eq!(mul_div(i64::MIN, 1, 1), i64::MIN);
+    }
+
+    #[test]
+    #[should_panic(expected="mul_div product overflows i64")]
+    fn mul_div_rejects_a_product_outside_the_checked_domain() {
+        mul_div(i64::MAX,2,2);
+    }
+
+    #[test]
+    fn mul_div_rejects_nonpositive_divisors() {
+        for divisor in [0,-1,i64::MIN] {
+            assert!(std::panic::catch_unwind(||mul_div(1,1,divisor)).is_err());
+        }
     }
 
     #[test]
@@ -255,5 +280,28 @@ mod tests {
     fn curve_rejects_bad_points() {
         assert!(Curve::new(&[(0, 0)]).is_none());
         assert!(Curve::new(&[(0, 0), (0, 1)]).is_none());
+    }
+}
+
+#[cfg(test)]
+mod curve_product_tests {
+    use super::Curve;
+    #[test]
+    fn constructor_checks_the_largest_interior_product_and_keeps_extreme_endpoints() {
+        assert!(Curve::new(&[(i32::MIN,i32::MIN),(i32::MAX,i32::MAX)]).is_none());
+        assert!(Curve::new(&[(i32::MIN,-3),(i32::MAX,i32::MAX)]).is_none());
+        assert!(Curve::new(&[(i32::MIN,2),(i32::MAX,i32::MIN)]).is_none());
+        for points in [[(i32::MIN,-2),(i32::MAX,i32::MAX)],[(i32::MIN,1),(i32::MAX,i32::MIN)],[(i32::MIN,17),(i32::MAX,17)],[(0,i32::MIN),(1,i32::MAX)]] {
+            let curve=Curve::new(&points).unwrap();
+            assert_eq!(curve.eval(i32::MIN),points[0].1);
+            assert_eq!(curve.eval(i32::MAX),points[1].1);
+            for x in [points[0].0.saturating_add(1),points[1].0.saturating_sub(1)] {
+                if x>points[0].0&&x<points[1].0 {
+                    // The oracle floors negative slopes just as interpolation does.
+                    let exact=i128::from(points[0].1)+((i128::from(points[1].1)-i128::from(points[0].1))*(i128::from(x)-i128::from(points[0].0))).div_euclid(i128::from(points[1].0)-i128::from(points[0].0));
+                    assert_eq!(i128::from(curve.eval(x)),exact);
+                }
+            }
+        }
     }
 }

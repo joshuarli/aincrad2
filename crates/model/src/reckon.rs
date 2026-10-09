@@ -46,13 +46,19 @@ pub fn freshness(rules:&LeisureDef,recent:impl Iterator<Item=(PastimeId,u32)>,pa
 /// What a pastime is to one person at one place on one day: how much they enjoy it and
 /// how fresh it is to them, permille of the ordinary; whether someone warm is at it too;
 /// how comfortable the place is; and whether a feast day adds to it.
+/// Enjoyment is a nonnegative i32 personal stat; freshness is an authored u16 share.
 pub struct Occasion {pub enjoys:i64,pub fresh:i64,pub company:bool,pub comfort:u8,pub feast:bool}
 /// What `minutes` of a pastime eases, in thousandths of a point of stress, so that someone
 /// comparing two pastimes sees differences a whole point would hide.
 pub fn eases(rules:&LeisureDef,pastime:&PastimeDef,minutes:u32,occasion:&Occasion)->i64 {
     let Occasion {enjoys,fresh,company,comfort,feast}=*occasion;
+    assert!((0..=i64::from(i32::MAX)).contains(&enjoys),"pastime enjoyment exceeds personal stat domain");
+    assert!((0..=i64::from(u16::MAX)).contains(&fresh),"pastime freshness exceeds authored share domain");
     let mut worth=i64::from(pastime.eases_per_hour)*i64::from(minutes)*1000;
-    for share in [enjoys,fresh,1000+if company {i64::from(rules.company_bonus)} else {0},1000+i64::from(comfort)*i64::from(rules.comfort_step),1000+if feast {i64::from(rules.feast_bonus)} else {0}] {worth=mul_div(worth,share,1000);}
+    for share in [enjoys,fresh,1000+if company {i64::from(rules.company_bonus)} else {0},1000+i64::from(comfort)*i64::from(rules.comfort_step),1000+if feast {i64::from(rules.feast_bonus)} else {0}] {
+        // Amplified relief can exceed an i64 product while each rounded stage still fits.
+        worth=i64::try_from((i128::from(worth)*i128::from(share)).div_euclid(1000)).expect("pastime relief fits");
+    }
     mul_div(worth,1,60)
 }
 /// Whether a pastime is ever had in company: one had alone is worth no more for it.
@@ -495,5 +501,40 @@ mod nerve_stat_tests {
         assert_eq!(read(&content),1000,"an edited amount is live without rebuilding masks");
         content.traits[0].modifiers.clear();
         assert_eq!(read(&content),1000);
+    }
+}
+
+#[cfg(test)]
+mod relief_numeric_tests {
+    use super::*;
+    fn pastime()->PastimeDef {PastimeDef {id:PastimeId(0),name:String::new(),title:String::new(),describe:String::new(),needs:None,fee:0,eases_per_hour:u16::MAX,leaves:None,company:Company::Alone,liked_by:Vec::new(),also_gives:None}}
+    #[test]
+    fn relief_rounds_every_amplified_stage_before_the_next_share() {
+        let rules=LeisureDef {company_bonus:731,comfort_step:41,feast_bonus:127,..Default::default()};
+        let pastime=pastime();
+        for (minutes,enjoys,fresh) in [(360,i64::from(i32::MAX),999),(u32::MAX,1000,777),(137,333,733)] {
+            let occasion=Occasion {enjoys,fresh,company:true,comfort:7,feast:true};
+            let mut exact=i64::from(pastime.eases_per_hour)*i64::from(minutes)*1000;
+            for share in [enjoys,fresh,1731,1287,1127] {exact=i64::try_from((i128::from(exact)*i128::from(share)).div_euclid(1000)).unwrap();}
+            assert_eq!(eases(&rules,&pastime,minutes,&occasion),exact.div_euclid(60));
+        }
+    }
+    #[test]
+    fn a_later_zero_share_does_not_hide_an_overflowing_relief_stage() {
+        let occasion=Occasion {enjoys:i64::from(i32::MAX),fresh:0,company:false,comfort:0,feast:false};
+        assert!(std::panic::catch_unwind(||eases(&LeisureDef::default(),&pastime(),u32::MAX,&occasion)).is_err());
+    }
+}
+
+#[cfg(test)]
+mod occasion_ingress_tests {
+    use super::*;
+    #[test]
+    fn occasion_requires_personal_enjoyment_and_authored_freshness_domains() {
+        let pastime=PastimeDef {id:PastimeId(0),name:String::new(),title:String::new(),describe:String::new(),needs:None,fee:0,eases_per_hour:0,leaves:None,company:Company::Alone,liked_by:Vec::new(),also_gives:None};
+        for (enjoys,fresh) in [(-1,1000),(i64::from(i32::MAX)+1,1000),(1000,-1),(1000,i64::from(u16::MAX)+1)] {
+            let occasion=Occasion {enjoys,fresh,company:false,comfort:0,feast:false};
+            assert!(std::panic::catch_unwind(||eases(&LeisureDef::default(),&pastime,1,&occasion)).is_err());
+        }
     }
 }

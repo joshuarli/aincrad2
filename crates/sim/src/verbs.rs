@@ -454,7 +454,11 @@ impl World {
             let p=&mut self.players[member.index()];
             let recovered=mul_div(i64::from(minutes)*i64::from(self.content.tuning.rest_fatigue_per_hour),rest,60_000);
             p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)-recovered).max(0)).expect("fatigue fits");
-            let heal=mul_div(i64::from(p.body.hp_max)*i64::from(minutes),recovery,i64::from(self.content.tuning.rest_full_hp_minutes)*1000);
+            let work=i64::from(p.body.hp_max)*i64::from(minutes);
+            let divisor=i64::from(self.content.tuning.rest_full_hp_minutes)*1000;
+            assert!(divisor>0,"rest healing divisor must be positive");
+            // Recovery is capped by maximum HP only after this exact rounded amount.
+            let heal=i64::try_from((i128::from(work)*i128::from(recovery)).div_euclid(i128::from(divisor))).expect("rest healing fits");
             p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");
         }
     }
@@ -599,7 +603,7 @@ impl World {
         let mut decisions=survivors;decisions.sort_by_key(|&player|(self.group_leader(player).is_some_and(|leader|leader!=player),player));for &member in &decisions{self.settle_commitments(member);}self.decision_queue.retain(|player|!decisions.contains(player));self.decision_queue.splice(0..0,decisions);
     }
     fn grow_searching_for_episode(&mut self,id:PlayerId,minutes:u32,share:u16,source:SkillLearningSource){let gain=mul_div(i64::from(self.content.tuning.searching_skill_gain)*i64::from(minutes),i64::from(share),60_000).min(1000);self.grow_skill(id,SkillName::Searching,u16::try_from(gain).expect("searching gain fits"),source,Some(minutes));}
-    pub(crate) fn fatigue(&mut self,id:PlayerId,minutes:u32,per_hour:u16){let extra=mul_div(i64::from(minutes)*i64::from(per_hour),self.rate(id,Stat::FatigueRate),60_000);let p=&mut self.players[id.index()];p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)+extra).min(1000)).expect("fatigue fits");}
+    pub(crate) fn fatigue(&mut self,id:PlayerId,minutes:u32,per_hour:u16){let work=i64::from(minutes)*i64::from(per_hour);let extra=i64::try_from((i128::from(work)*i128::from(self.rate(id,Stat::FatigueRate))).div_euclid(60_000)).expect("episode fatigue fits");let p=&mut self.players[id.index()];p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)+extra).min(1000)).expect("fatigue fits");}
     /// What finding a place is worth to whoever reaches it or the way to it, once each. Their map is drawn by whoever calls.
     fn discover(&mut self,id:PlayerId,location:LocationId){let first=!self.locations[location.index()].discovered;self.locations[location.index()].discovered=true;
         if !self.players[id.index()].rewarded_discoveries.contains(&location){self.players[id.index()].rewarded_discoveries.push(location);self.players[id.index()].rewarded_discoveries.sort();self.gain_xp(id,u32::from(self.content.tuning.discovery_xp));}

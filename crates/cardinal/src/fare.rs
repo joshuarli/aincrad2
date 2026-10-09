@@ -27,13 +27,14 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         let name=child.name();
         let (texts,wholes)=if name=="savour" {(2,0)} else if name=="seat" {(1,0)} else if CONDITIONS.contains(&name) || HABITS.contains(&name) {(1,0)} else if GRADES.contains(&name) || SHARES.contains(&name) || MINUTES_OF_DAY.contains(&name) || COUNTS.contains(&name) {(0,1)} else {return Err(source.error(format!("unknown field {name}")));};
         if !matches!(name,"savour"|"seat") && !seen.insert(name) {return Err(source.error(format!("duplicate field {name}")));}
+        if wholes>0 && child.entries().iter().any(|entry|matches!(entry.value(),kdl::Value::UnsignedInteger(_))) {return Err(source.error(format!("{name} is outside the signed integer range")));}
         let fits=child.entries().len()==texts+wholes && child.entries().iter().all(|entry|entry.name().is_none()) && (0..texts).all(|index|string(child,index).is_some()) && (0..wholes).all(|index|integer(child,index).is_some());
         if !fits || child.children().is_some() {return Err(source.error(format!("{name} takes {}",match (texts,wholes) {(2,_)=>"a food group and a condition",(1,_)=>"one name",_=>"one integer"})));}
     }
     let named=|category:&str,name:&str|ids.values.get(&(category.to_owned(),name.to_owned())).copied().ok_or_else(||source.error(format!("unknown {category} {name}")));
     let condition=|field:&str|named("condition",&text(node,field).ok_or_else(||source.error(format!("missing string {field}")))?).map(ConditionId);
     let habit=|field:&str|named("habit",&text(node,field).ok_or_else(||source.error(format!("missing string {field}")))?).map(HabitId);
-    let whole=|field:&str,least:i128,most:i128|{
+    let whole=|field:&str,least:i64,most:i64|{
         let found=number(node,field).ok_or_else(||source.error(format!("missing integer {field}")))?;
         if !(least..=most).contains(&found) {return Err(source.error(format!("{field} must be within {least}..{most}")));}
         Ok(found)
@@ -41,7 +42,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
     let grade=|field:&str|whole(field,1,5).map(|found|found as u8);
     let share=|field:&str|whole(field,0,1000).map(|found|found as u16);
     let minute=|field:&str|whole(field,0,1439).map(|found|found as u16);
-    let count=|field:&str,most:i128|whole(field,0,most);
+    let count=|field:&str,most:i64|whole(field,0,most);
     let mut savours=Vec::new();
     for child in children(node).iter().filter(|child|child.name()=="savour") {
         let group=string(child,0).expect("checked above");
@@ -57,15 +58,15 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
     }
     let fare=FareDef {
         fed:condition("fed")?,arrive_grade:grade("arrive-grade")?,ration_fed:share("ration-fed")?,ration_grade:grade("ration-grade")?,ration_savour:share("ration-savour")?,plain_difficulty:count("plain-difficulty",1000)? as u16,seats,floor:condition("floor")?,raw:condition("raw")?,savours,
-        last_meals:count("last-meals",MAX_LAST_MEALS as i128)? as u8,repeat_savour:share("repeat-savour")?,raw_risk:share("raw-risk")?,game_chance:share("game-chance")?,
+        last_meals:count("last-meals",MAX_LAST_MEALS as i64)? as u8,repeat_savour:share("repeat-savour")?,raw_risk:share("raw-risk")?,game_chance:share("game-chance")?,
         shop_grade:grade("shop-grade")?,house_grade:grade("house-grade")?,homesick:condition("homesick")?,comfort_grade:grade("comfort-grade")?,fine_grade:grade("fine-grade")?,favourite_multiple:whole("favourite-multiple",1,1000)? as u16,favourite_odds:share("favourite-odds")?,
         alert:condition("alert")?,jittery:condition("jittery")?,caffeine:habit("caffeine")?,tipsy:condition("tipsy")?,drunk:condition("drunk")?,alcohol:habit("alcohol")?,
-        drinking_age:count("drinking-age",i128::from(u8::MAX))? as u8,tolerance:whole("tolerance",1,i128::from(u16::MAX))? as u16,tipsy_share:share("tipsy-share")?,habit_tolerance:whole("habit-tolerance",1000,i128::from(u16::MAX))? as u16,
-        slip_chance:share("slip-chance")?,loose_proposals:count("loose-proposals",i128::from(u16::MAX))? as u16,
-        eat_score:count("eat-score",i128::from(u16::MAX))? as u16,cup_score:count("cup-score",i128::from(u16::MAX))? as u16,drink_score:count("drink-score",i128::from(u16::MAX))? as u16,
-        fed_margin:count("fed-margin",1440)? as u16,departure_margin:count("departure-margin",1440)? as u16,meal_budget:share("meal-budget")?,cup_budget:share("cup-budget")?,drink_budget:share("drink-budget")?,reserve_meals:count("reserve-meals",i128::from(u8::MAX))? as u8,
+        drinking_age:count("drinking-age",i64::from(u8::MAX))? as u8,tolerance:whole("tolerance",1,i64::from(u16::MAX))? as u16,tipsy_share:share("tipsy-share")?,habit_tolerance:whole("habit-tolerance",1000,i64::from(u16::MAX))? as u16,
+        slip_chance:share("slip-chance")?,loose_proposals:count("loose-proposals",i64::from(u16::MAX))? as u16,
+        eat_score:count("eat-score",i64::from(u16::MAX))? as u16,cup_score:count("cup-score",i64::from(u16::MAX))? as u16,drink_score:count("drink-score",i64::from(u16::MAX))? as u16,
+        fed_margin:count("fed-margin",1440)? as u16,departure_margin:count("departure-margin",1440)? as u16,meal_budget:share("meal-budget")?,cup_budget:share("cup-budget")?,drink_budget:share("drink-budget")?,reserve_meals:count("reserve-meals",i64::from(u8::MAX))? as u8,
         cup_from:minute("cup-from")?,cup_until:minute("cup-until")?,cup_habit:share("cup-habit")?,cup_ambition:share("cup-ambition")?,
-        evening_from:minute("evening-from")?,drink_sociability:share("drink-sociability")?,drink_stress:count("drink-stress",i128::from(u16::MAX))? as u16,
+        evening_from:minute("evening-from")?,drink_sociability:share("drink-sociability")?,drink_stress:count("drink-stress",i64::from(u16::MAX))? as u16,
     };
     pack.fare=Some(fare);
     Ok(())

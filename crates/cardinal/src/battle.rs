@@ -47,31 +47,36 @@ impl<'a> At<'a> {
         Ok(first)
     }
     pub fn arg_str(&self, index: usize) -> Result<&'a str> { string(self.node, index).ok_or_else(|| self.error(format!("expected a string as argument {}", index + 1))) }
-    pub fn arg_int<T: TryFrom<i128>>(&self, index: usize) -> Result<T> {
-        T::try_from(integer(self.node, index).ok_or_else(|| self.error(format!("expected an integer as argument {}", index + 1)))?).map_err(|_| self.error("integer argument out of range"))
+    pub fn arg_int<T: TryFrom<i64>>(&self, index: usize) -> Result<T> {
+        let value=self.node.arg(index).ok_or_else(||self.error(format!("expected an integer as argument {}",index+1)))?;
+        let number=value.as_integer().ok_or_else(||self.error(if matches!(value,crate::kdl::Value::UnsignedInteger(_)) {"integer argument out of range"} else {"expected an integer argument"}))?;
+        T::try_from(number).map_err(|_| self.error("integer argument out of range"))
+    }
+    pub fn arg_unsigned(&self,index:usize)->Result<u64> {
+        self.node.arg(index).and_then(crate::kdl::Value::as_unsigned_integer).ok_or_else(||self.error(format!("argument {} must be a nonnegative integer in range",index+1)))
     }
     pub fn args_str(&self) -> Result<Vec<&'a str>> {
         self.node.entries().iter().filter(|entry| entry.name().is_none()).map(|entry| entry.value().as_string().ok_or_else(|| self.error("expected string arguments"))).collect()
     }
-    pub fn args_int<T: TryFrom<i128>>(&self) -> Result<Vec<T>> {
+    pub fn args_int<T: TryFrom<i64>>(&self) -> Result<Vec<T>> {
         self.node.entries().iter().filter(|entry| entry.name().is_none()).map(|entry| entry.value().as_integer().and_then(|value| T::try_from(value).ok()).ok_or_else(|| self.error("expected integer arguments in range"))).collect()
     }
     pub fn prop_str(&self, name: &str) -> Option<&'a str> { self.node.prop(name).and_then(|value| value.as_string()) }
     pub fn need_str(&self, name: &str) -> Result<&'a str> { self.prop_str(name).ok_or_else(|| self.error(format!("missing string property {name}"))) }
-    pub fn prop_int<T: TryFrom<i128>>(&self, name: &str) -> Result<Option<T>> {
+    pub fn prop_int<T: TryFrom<i64>>(&self, name: &str) -> Result<Option<T>> {
         match self.node.prop(name) {
             None => Ok(None),
             Some(value) => value.as_integer().and_then(|value| T::try_from(value).ok()).map(Some).ok_or_else(|| self.error(format!("property {name} must be an integer in range"))),
         }
     }
-    pub fn int_or<T: TryFrom<i128>>(&self, name: &str, default: T) -> Result<T> { Ok(self.prop_int(name)?.unwrap_or(default)) }
-    pub fn need_int<T: TryFrom<i128>>(&self, name: &str) -> Result<T> { self.prop_int(name)?.ok_or_else(|| self.error(format!("missing integer property {name}"))) }
+    pub fn int_or<T: TryFrom<i64>>(&self, name: &str, default: T) -> Result<T> { Ok(self.prop_int(name)?.unwrap_or(default)) }
+    pub fn need_int<T: TryFrom<i64>>(&self, name: &str) -> Result<T> { self.prop_int(name)?.ok_or_else(|| self.error(format!("missing integer property {name}"))) }
     pub fn prop_bool(&self, name: &str) -> Result<bool> {
         match self.node.prop(name) { None => Ok(false), Some(value) => value.as_bool().ok_or_else(|| self.error(format!("property {name} must be #true or #false"))) }
     }
     /// A child holding one integer (`duration 60`), or the default.
-    pub fn field_int<T: TryFrom<i128>>(&self, name: &'a str, default: T) -> Result<T> { match self.kid(name)? { Some(kid) => kid.arg_int(0), None => Ok(default) } }
-    pub fn need_field_int<T: TryFrom<i128>>(&self, name: &'a str) -> Result<T> { self.kid(name)?.ok_or_else(|| self.error(format!("missing field {name}")))?.arg_int(0) }
+    pub fn field_int<T: TryFrom<i64>>(&self, name: &'a str, default: T) -> Result<T> { match self.kid(name)? { Some(kid) => kid.arg_int(0), None => Ok(default) } }
+    pub fn need_field_int<T: TryFrom<i64>>(&self, name: &'a str) -> Result<T> { self.kid(name)?.ok_or_else(|| self.error(format!("missing field {name}")))?.arg_int(0) }
     /// A flag child: present with no argument, or with an explicit boolean.
     pub fn flag(&self, name: &'a str) -> Result<bool> {
         match self.kid(name)? { None => Ok(false), Some(kid) => match kid.node.arg(0) { None => Ok(true), Some(value) => value.as_bool().ok_or_else(|| kid.error("expected #true or #false")) } }
@@ -1179,7 +1184,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
     for source in &nodes {
         let at = At::top(source);
         at.allow(&["determinism"], &["seeds", "swap-sides", "vary", "matrix", "kit", "briefing", "limits", "arena", "opening", "zone", "side", "script", "expect", "metric"])?;
-        let seeds = match at.kid("seeds")? { Some(seeds) => (seeds.arg_int(0)?, seeds.arg_int(1)?), None => (1, 2000) };
+        let seeds = match at.kid("seeds")? { Some(seeds) => (seeds.arg_unsigned(0)?, seeds.arg_unsigned(1)?), None => (1, 2000) };
         if seeds.0 > seeds.1 { return Err(at.error("seed range is empty")); }
         let vary = match at.kid("vary")? { Some(vary) => { let values: Vec<i32> = vary.node.entries().iter().skip(1).map(|entry| entry.value().as_integer().and_then(|value| i32::try_from(value).ok()).ok_or_else(|| vary.error("vary values are integers"))).collect::<Result<_>>()?; if values.is_empty() { return Err(vary.error("vary needs at least one value")); } Some(Vary { name: vary.arg_str(0)?.to_owned(), values }) } None => None };
         let limits = match at.kid("limits")? { Some(limits) => { limits.allow(&["ticks", "events"], &[])?; Limits { max_ticks: limits.int_or("ticks", 6000)?, max_events: limits.int_or("events", 20_000)? } } None => Limits { max_ticks: 6000, max_events: 20_000 } };
@@ -1506,6 +1511,55 @@ pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()
 mod tests {
     use super::*;
     use std::path::PathBuf;
+
+    #[test]
+    fn unsigned_seeds_and_signed_field_conversions_have_distinct_domains() {
+        let node=crate::kdl::parse("seeds 9223372036854775808 18446744073709551615").unwrap().remove(0);
+        let source=SourceNode {line:1,path:"seeds.kdl".into(),node};
+        let at=At::top(&source);
+        assert_eq!(at.arg_unsigned(0).unwrap(),1u64<<63);
+        assert_eq!(at.arg_unsigned(1).unwrap(),u64::MAX);
+        assert!(at.arg_int::<i64>(0).unwrap_err().to_string().contains("out of range"));
+        for text in ["row low=-2147483648 high=2147483647 count=4294967295","row low=-2147483649 high=2147483648 count=4294967296"] {
+            let node=crate::kdl::parse(text).unwrap().remove(0);
+            let source=SourceNode {line:1,path:"conversion.kdl".into(),node};
+            let at=At::top(&source);
+            if text.contains("count=4294967295") {
+                assert_eq!(at.need_int::<i32>("low").unwrap(),i32::MIN);
+                assert_eq!(at.need_int::<i32>("high").unwrap(),i32::MAX);
+                assert_eq!(at.need_int::<u32>("count").unwrap(),u32::MAX);
+            } else {
+                assert!(at.need_int::<i32>("low").is_err());
+                assert!(at.need_int::<i32>("high").is_err());
+                assert!(at.need_int::<u32>("count").is_err());
+            }
+        }
+        let node=crate::kdl::parse("row optional=9223372036854775808 { duration 9223372036854775808; }").unwrap().remove(0);
+        let source=SourceNode {line:1,path:"optional.kdl".into(),node};
+        let at=At::top(&source);
+        assert!(at.int_or::<i32>("optional",5).is_err());
+        assert!(at.field_int::<u32>("duration",5).is_err());
+        let node=crate::kdl::parse("seeds -1").unwrap().remove(0);
+        let source=SourceNode {line:1,path:"seeds.kdl".into(),node};
+        assert!(At::top(&source).arg_unsigned(0).is_err());
+    }
+
+    #[test]
+    fn scenario_seed_ranges_preserve_unsigned_endpoints() {
+        let dir=std::env::temp_dir().join(format!("a2-scenario-seed-limits-{}",std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let pack=BattlePack {bodies:vec![BodyPlanDef::default()],species:vec![SpeciesDef {name:"seed-test".into(),..SpeciesDef::default()}],..BattlePack::default()};
+        for (from,to) in [(0,u64::MAX),(1u64<<63,u64::MAX),(u64::MAX,u64::MAX)] {
+            std::fs::write(dir.join("scenario.kdl"),format!("scenario \"seeds\" {{ seeds {from} {to}; side \"left\" {{ combatant \"seed-test\" species=\"seed-test\"; }}; }}")).unwrap();
+            let scenarios=compile_scenarios(&dir,&pack).unwrap();
+            assert_eq!(scenarios.scenarios[0].seeds,(from,to));
+        }
+        for range in ["-1 2","18446744073709551616 18446744073709551616","18446744073709551615 9223372036854775808"] {
+            std::fs::write(dir.join("scenario.kdl"),format!("scenario \"seeds\" {{ seeds {range}; side \"left\" {{ combatant \"seed-test\" species=\"seed-test\"; }}; }}")).unwrap();
+            assert!(compile_scenarios(&dir,&pack).is_err(),"{range}");
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).expect("workspace root").to_path_buf() }
 

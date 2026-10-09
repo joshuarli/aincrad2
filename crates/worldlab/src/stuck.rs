@@ -2,16 +2,18 @@
 use std::fmt::Write;
 use std::path::Path;
 use a2_analysis::{history,stuck};
-use a2_base::{SimTime,fixed::mul_div};
+use a2_base::SimTime;
 use a2_sim::{World,instrumentation::GateCounts,state::{BreakReason,CPhase,OStatus}};
 use a2_worldlab::{Result,storage};
 
 fn clock(time:SimTime)->String {format!("day {} {:02}:{:02} (minute {})",time.day(),time.minute_of_day()/60,time.minute_of_day()%60,time.0)}
 fn status(status:&OStatus)->&'static str {match status {OStatus::Pending=>"pending",OStatus::Met=>"met",OStatus::Withdrawn=>"withdrawn",OStatus::Void=>"void",OStatus::Broken(why)=>match why {BreakReason::NoShow=>"broken: no-show",BreakReason::GoodsUnavailable=>"broken: goods unavailable",BreakReason::InsufficientCol=>"broken: insufficient col",BreakReason::LeftEarly=>"broken: left early"}}}
 fn phase(phase:&CPhase)->&'static str {match phase {CPhase::Proposed=>"proposed",CPhase::Refused=>"refused",CPhase::Expired=>"expired",CPhase::Open=>"open",CPhase::Closed=>"closed"}}
+// Retained gate evaluations are lifetime counters; scaling their share can
+// exceed i64 before division while the bounded share still fits.
 fn gate(out:&mut String,name:&str,counts:&GateCounts) {
     if counts.attempts==0 {writeln!(out,"  {name}: not evaluated").expect("string write");return;}
-    let share=mul_div(i64::try_from(counts.passed).expect("passes fit"),1000,i64::try_from(counts.attempts).expect("evaluations fit"));
+    let share=i64::try_from((i128::from(i64::try_from(counts.passed).expect("passes fit"))*i128::from(1000)).div_euclid(i128::from(i64::try_from(counts.attempts).expect("evaluations fit")))).expect("gate share fits");
     write!(out,"  {name}: {} evaluated, {} passed ({share}/1000)",counts.attempts,counts.passed).expect("string write");
     for (reason,count) in &counts.reasons {write!(out,"; {} {count}",reason.name()).expect("string write");}
     out.push('\n');
@@ -73,4 +75,16 @@ mod tests {
         assert!(text.contains("boss-call-candidate: 1 evaluated, 0 passed (0/1000); unknown-room 1"));
         assert!(text.contains("boss-call-candidate: not evaluated"));
     }
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::*;
+    #[test]
+    fn maximum_supported_gate_counters_keep_their_exact_share() {
+        let counts=GateCounts {attempts:i64::MAX as u64,passed:i64::MAX as u64,..Default::default()};
+        let mut text=String::new();gate(&mut text,"gate",&counts);
+        assert!(text.contains("(1000/1000)"));
+    }
+
 }

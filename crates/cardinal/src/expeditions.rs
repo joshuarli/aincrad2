@@ -6,7 +6,7 @@ use super::*;
 pub(super) fn owns(category:&str)->bool {matches!(category,"expeditions")}
 
 /// A field of the block written exactly once, as one whole number that fits `T`.
-fn count<T:TryFrom<i128>>(source:&SourceNode,name:&str)->Result<T> {
+fn count<T:TryFrom<i64>>(source:&SourceNode,name:&str)->Result<T> {
     let mut found=children(&source.node).iter().filter(|child|child.name()==name);
     let first=found.next().ok_or_else(||source.error(format!("missing integer {name}")))?;
     if found.next().is_some() {return Err(source.error(format!("duplicate field {name}")));}

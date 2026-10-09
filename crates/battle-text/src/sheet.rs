@@ -12,7 +12,7 @@ use hashbrown::{HashMap, HashSet};
 use minijinja::{context, Value};
 use serde::Serialize;
 
-pub use crate::sheet_templates::{BUILT_IN_TEMPLATES, Templates, built_in};
+pub use crate::sheet_templates::{BUILT_IN_TEMPLATES, Templates, built_in, escape_into, html_environment};
 use crate::sheet_templates::html;
 
 use a2_battle::ids::*;
@@ -43,9 +43,7 @@ impl Links for Deferred<'_> {
 
 pub fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
-        match c { '&' => out.push_str("&amp;"), '<' => out.push_str("&lt;"), '>' => out.push_str("&gt;"), '"' => out.push_str("&quot;"), '\'' => out.push_str("&#39;"), other => out.push(other) }
-    }
+    escape_into(&mut out, text).expect("string write");
     out
 }
 

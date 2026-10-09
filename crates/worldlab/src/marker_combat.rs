@@ -35,11 +35,13 @@ const BAND_ROWS:&[&str]=&[
     "Refusals whose top reason is a remembered broken promise",
 ];
 
+// Lifetime dues and encounter counters retain their checked report range;
+// the scaled comparison can fit after a product that exceeds i64.
 fn reading(section:&str,marker:&str,day:u32,numerator:Option<u64>,denominator:Option<u64>,reason:Option<&str>)->Value {
     let observed=reason.is_none()&&numerator.is_some()&&denominator.is_some_and(|n|n>0);
     json!({"section":section,"marker":marker,"day":day,"status":if observed {"observed"}else{"unobserved"},
         "numerator":numerator,"denominator":denominator,
-        "value_milli":if observed {Some(mul_div(i64::try_from(numerator.unwrap()).expect("marker numerator fits"),1000,i64::try_from(denominator.unwrap()).expect("marker denominator fits")))}else{None},
+        "value_milli":if observed {Some(i64::try_from((i128::from(i64::try_from(numerator.unwrap()).expect("marker numerator fits"))*i128::from(1000)).div_euclid(i128::from(i64::try_from(denominator.unwrap()).expect("marker denominator fits")))).expect("combat rate fits"))}else{None},
         "reason":if observed {None}else{Some(reason.unwrap_or("zero denominator"))}})
 }
 fn share(section:&str,marker:&str,day:u32,count:u64,total:u64)->Value {reading(section,marker,day,Some(count),Some(total),None)}
@@ -419,4 +421,17 @@ mod tests {
         let row=rows.iter().find(|row|row["marker"]==DEATH_COMPARISON).unwrap();
         assert_eq!(row["status"],"unobserved");assert_eq!(row["reason"],"ordinary fight lacks its complete actor roster");
     }
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::*;
+    #[test]
+    fn full_lifetime_dues_counters_retain_their_share() {
+        let maximum=i64::MAX as u64;
+        let row=reading("bands","dues",7,Some(maximum),Some(maximum),None);
+        assert_eq!(row["value_milli"],1000);
+        assert_eq!(row["denominator"],maximum);
+    }
+
 }

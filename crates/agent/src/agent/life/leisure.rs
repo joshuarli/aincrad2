@@ -27,7 +27,8 @@ fn worth(view: &Deliberation, content: &Content, pastime: &PastimeDef, comfort: 
     let eased = eases(rules, pastime, minutes, &Occasion { enjoys, fresh, company, comfort, feast });
     // Rain sends people indoors: what is had under the sky is worth less to choose, and what is had under a roof more.
     let weather = if view.here.life.weather != Weather::Rain { 1000 } else if taste.is_some_and(|taste| taste.outdoors) { 1000 - i64::from(rules.rain_indoors) } else { 1000 + i64::from(rules.rain_indoors) };
-    a2_base::fixed::mul_div(eased, weather.max(0), 1000)
+    // Weather scales the complete relief after its own successive rounded shares.
+    i64::try_from((i128::from(eased)*i128::from(weather.max(0))).div_euclid(1000)).expect("weather-adjusted relief fits")
 }
 
 fn warm(view: &Deliberation, content: &Content, other: PlayerId) -> bool {
@@ -465,7 +466,9 @@ mod tests {
             let mut content = content();
             content.leisure.walk_minutes = 25;
             content.pastimes.push(PastimeDef { id: PastimeId(5), name: "fishing".into(), title: "fishing".into(), describe: String::new(), needs: Some(PastimeNeed::Water), fee: 0, eases_per_hour: 20, leaves: None, company: Company::Either, liked_by: Vec::new(), also_gives: None });
-            let water = |id: u16, at: LocationId, hidden: bool| a2_content::WaterDef { id: WaterId(id), name: String::new(), location: at, hidden, describe: String::new(), stock_per_day: 10, named_fish: None, catches: Vec::new() };
+            content.items.push(a2_content::ItemKindDef { id: ItemKindId(0), name: "minnow".into(), kind: a2_content::ItemKind::Ingredient, rarity: a2_content::ItemRarity::Poor, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 2, sell_price: 1, weapon_type: None, armor_slot: None });
+            content.fish.push(a2_content::FishDef { item: ItemKindId(0), named: false, strength: None, lore: None });
+            let water = |id: u16, at: LocationId, hidden: bool| a2_content::WaterDef { id: WaterId(id), name: String::new(), location: at, hidden, describe: String::new(), stock_per_day: 10, named_fish: None, catches: vec![a2_content::CatchDef { fish: ItemKindId(0), weight: 1000, min_proficiency: 0, hours: None, weather: None, bait: None }] };
             content.waters = vec![water(0, FIELD, false), water(1, LocationId(2), false), water(2, FIELD, true)];
             candidates(&Deliberation::new(&subjective(actor, &mut content), &content), &content)
         };

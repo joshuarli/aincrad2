@@ -85,13 +85,14 @@ fn hour_worth(view: &Deliberation, content: &Content, water: &WaterDef) -> i64 {
         let grade=u8::try_from((1+mul_div(reached-i64::from(line.min_proficiency),1,i64::from(rules.grade_step.max(1)))+i64::from(shift)).clamp(1,4)).expect("catch grade fits");
         let cash=|grade|{
             let base=i64::from(graded_worth(content,line.fish,grade));
-            mul_div(base,(1000+i64::from(view.stat(content,a2_content::stats::Stat::Haggle,0))*i64::from(content.tuning.haggle_step)).max(0),1000)
+            let share=(1000+i64::from(view.stat(content,a2_content::stats::Stat::Haggle,0))*i64::from(content.tuning.haggle_step)).max(0);
+            i64::try_from((i128::from(base)*i128::from(share)).div_euclid(1000)).expect("expected catch payment fits")
         };
         let mut worth=cash(grade)*(1000-i64::from(rules.grade_luck))+cash(grade+1)*i64::from(rules.grade_luck);
         if water.named_fish==Some(line.fish) {
             let strength=content.fish.iter().find(|fish|fish.item==line.fish).and_then(|fish|fish.strength).unwrap_or(0);
             let hold=(i64::from(rules.contest_even)+reached+i64::from(shift)*i64::from(rules.rod_pull)-i64::from(strength)).clamp(i64::from(rules.contest_floor),i64::from(rules.contest_cap));
-            for _ in 0..rules.contest_rounds {worth=mul_div(worth,hold,1000);}
+            for _ in 0..rules.contest_rounds {worth=i64::try_from((i128::from(worth)*i128::from(hold)).div_euclid(1000)).expect("contest catch payment fits");}
         }
         // Every bite consumes its bait, even when a named fish escapes.
         let bait=line.bait.map_or(0,|bait|view.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|quote.kind==bait).map(|quote|quote.buy_price).min().unwrap_or(u32::from(content.items[bait.index()].buy_price)));
@@ -116,7 +117,7 @@ pub(in crate::agent) fn fishing_water<'c>(view: &Deliberation, content: &'c Cont
         .filter_map(|water| {
             let walk = i64::from(route(view, content, water.location)?.1);
             let worth = if named { i64::from(named_within_reach(view, content, water)) } else { hour_worth(view, content, water) };
-            (worth > 0).then(|| (mul_div(worth, bout, bout + walk), std::cmp::Reverse(walk), std::cmp::Reverse(water.id), water))
+            (worth > 0).then(|| (i64::try_from((i128::from(worth)*i128::from(bout)).div_euclid(i128::from(bout+walk))).expect("travel-adjusted catch worth fits"), std::cmp::Reverse(walk), std::cmp::Reverse(water.id), water))
         }).max_by_key(|(rate, walk, id, _)| (*rate, *walk, *id)).map(|(_, _, _, water)| water)
 }
 /// The water a day's work would be done at now: the one most worth going to, while the
@@ -187,6 +188,7 @@ pub(in crate::agent) fn catch_buyer_location(view: &Deliberation, content: &Cont
 }
 /// The fish in the pantry, the dearest lots first.
 fn catch(view: &Deliberation, content: &Content) -> Vec<(a2_protocol::Graded, u32)> {
+    assert!(view.me.larder.pantry.len()<=a2_model::reckon::MAX_PANTRY,"viewed pantry exceeds its capacity");
     let mut lots: Vec<_> = view.me.larder.pantry.iter().filter(|entry| is_fish(content, entry.kind))
         .map(|entry| (entry.clone(), graded_worth(content, entry.kind, entry.grade) * u32::from(entry.qty))).collect();
     lots.sort_by_key(|(entry, worth)| (std::cmp::Reverse(*worth), entry.kind, entry.grade));
@@ -426,7 +428,8 @@ mod tests {
         let worth=|content:&Content|asked(&actor,content,|view,content|hour_worth(view,content,&content.waters[BANK.index()]));
         assert_eq!(worth(&content),2250,"a seven-col catch less two-col bait, in forty-five percent of hours");
         content.waters[BANK.index()].catches[0].weight=1;
-        assert_eq!(worth(&content),2250,"a one-line table has the same conditional payout at every positive weight");
+        content.waters[BANK.index()].catches.push(CatchDef {fish:TROUT,weight:999,min_proficiency:1,hours:None,weather:None,bait:None});
+        assert_eq!(worth(&content),2250,"the sole reachable line has the same conditional payout when the rest of the normalized table requires more skill");
         content.items[MINNOW.index()].sell_price=2;
         assert_eq!(worth(&content),0,"the one-col catch does not cover two-col bait");
     }

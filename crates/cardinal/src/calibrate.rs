@@ -166,8 +166,7 @@ impl ApplyTuning for TuningOverrides {
 #[derive(Clone, Copy)]
 enum Rounding { Floor, Duration }
 
-fn scaled(value: i128, factor: u32, minimum: i64, maximum: i64, rounding: Rounding) -> Result<i128> {
-    let value = i64::try_from(value).map_err(|_| Error::new("calibration input exceeds i64"))?;
+fn scaled(value: i64, factor: u32, minimum: i64, maximum: i64, rounding: Rounding) -> Result<i64> {
     if !(minimum..=maximum).contains(&value) { return Err(Error::new(format!("authored calibration input {value} is outside {minimum}..={maximum}"))); }
     let product = value.checked_mul(i64::from(factor)).ok_or_else(|| Error::new("calibration multiplication overflow"))?;
     let result = match rounding {
@@ -176,7 +175,7 @@ fn scaled(value: i128, factor: u32, minimum: i64, maximum: i64, rounding: Roundi
     };
     if !(minimum..=maximum).contains(&result) { return Err(Error::new(format!("calibrated value {result} is outside {minimum}..={maximum}"))); }
     if matches!(rounding, Rounding::Duration) && value > 0 && result == 0 { return Err(Error::new("calibration would erase a positive duration")); }
-    Ok(i128::from(result))
+    Ok(result)
 }
 
 fn argument(node: &mut Node, index: usize, factor: u32, minimum: i64, maximum: i64, rounding: Rounding) -> Result<()> {
@@ -209,8 +208,7 @@ fn children(node: &mut Node, names: &[&str], factor: u32, maximum: i64, rounding
 /// rounding can hide a fractional rate above its maximum.
 fn validate_encounter_rate(node:&Node,name:&str,frequency:u32,maximum:i64)->Result<()> {
     for child in node.children().unwrap_or_default().iter().filter(|child|child.name()==name) {
-        let value=child.arg(0).and_then(Value::as_integer).ok_or_else(||Error::new(format!("calibration requires an integer argument of {name}")))?;
-        let rate=i64::try_from(value).map_err(|_|Error::new("calibration input exceeds i64"))?;
+        let rate=child.arg(0).and_then(Value::as_integer).ok_or_else(||Error::new(format!("calibration requires an integer argument of {name}")))?;
         if !(0..=maximum).contains(&rate) {return Err(Error::new(format!("authored {name} {rate} is outside 0..={maximum}")));}
         let effective=rate.checked_mul(i64::from(frequency)).ok_or_else(||Error::new("encounter frequency multiplication overflow"))?;
         let limit=maximum.checked_mul(1000).ok_or_else(||Error::new("encounter frequency bound overflow"))?;
@@ -225,7 +223,7 @@ fn override_child(node: &mut Node, name: &str, number: i64) -> Result<()> {
     let value = child.arg_mut(0).ok_or_else(|| Error::new(format!("calibration override {name} requires an argument")))?;
     let Value::Integer(_) = value else { return Err(Error::new(format!("calibration override {name} requires an authored integer"))); };
     if tuning_probability(name) && !(0..=1000).contains(&number) { return Err(Error::new(format!("calibration override {name} must be within 0..=1000"))); }
-    *value = Value::Integer(i128::from(number));
+    *value = Value::Integer(number);
     Ok(())
 }
 
@@ -563,8 +561,8 @@ impl Calibrator<'_> {
         let minutes = |name: &str| tuning.node.children().unwrap_or_default().iter().find(|child| child.name() == name).and_then(|child| child.arg(0)).and_then(Value::as_integer);
         let (Some(field), Some(dungeon)) = (minutes("explore-minutes"), minutes("dungeon-explore-minutes")) else { return Err(tuning.error("exploration calibration requires both authored durations")); };
         let Some(explore) = nodes.iter_mut().find(|source| source.category() == "verb" && source.node.children().unwrap_or_default().iter().any(|child| child.name() == "resolver" && child.arg(0).and_then(Value::as_string) == Some("explore"))) else { return Err(Error::new("exploration calibration requires the shared explore verb")); };
-        let minimum = i64::try_from(field.min(dungeon)).map_err(|_| explore.error("exploration duration overflow"))?;
-        let maximum = i64::try_from(field.max(dungeon)).map_err(|_| explore.error("exploration duration overflow"))?;
+        let minimum = field.min(dungeon);
+        let maximum = field.max(dungeon);
         // These are the two resolver durations. Both controllers must be able to
         // submit either one through the same authored verb contract.
         override_child(&mut explore.node, "min-minutes", minimum)?;
@@ -578,11 +576,11 @@ fn inverse_children(node: &mut Node, names: &[&str], factor: u32, maximum: i64) 
     if factor == 0 { return Err(Error::new("health recovery multiplier must be positive")); }
     for child in node.ensure_children().iter_mut().filter(|child| names.contains(&child.name())) {
         let Some(Value::Integer(number)) = child.arg_mut(0) else { return Err(Error::new("recovery duration requires an authored integer")); };
-        let value = i64::try_from(*number).map_err(|_| Error::new("recovery duration overflow"))?;
+        let value = *number;
         if !(1..=maximum).contains(&value) { return Err(Error::new("authored recovery duration must be positive")); }
         let changed = ceil_div(value.checked_mul(1000).ok_or_else(|| Error::new("recovery duration overflow"))?, i64::from(factor));
         if !(1..=maximum).contains(&changed) { return Err(Error::new("calibrated recovery duration overflow")); }
-        *number = i128::from(changed);
+        *number = changed;
     }
     Ok(())
 }
@@ -811,7 +809,7 @@ fn intrinsic_modifier(stat: &str, kind: &str, amount: i32) -> Node {
     let mut modifier = Node::new("modifier");
     modifier.push_prop("stat", Value::String(stat.to_owned()));
     modifier.push_prop("kind", Value::String(kind.to_owned()));
-    modifier.push_prop("amount", Value::Integer(i128::from(amount)));
+    modifier.push_prop("amount", Value::Integer(i64::from(amount)));
     modifier
 }
 
@@ -861,7 +859,7 @@ edge "instant" { minutes 0; }
     #[test]
     fn bounds_overflow_and_signed_floor_rounding_are_explicit() {
         assert!(scaled(1000, 1500, 0, 1000, Rounding::Floor).is_err());
-        assert!(scaled(i128::from(i64::MAX), u32::MAX, 0, i64::MAX, Rounding::Floor).is_err());
+        assert!(scaled(i64::MAX, u32::MAX, 0, i64::MAX, Rounding::Floor).is_err());
         assert_eq!(scaled(-3, 500, -1000, 1000, Rounding::Floor).unwrap(), -2);
         assert_eq!(scaled(0, 1500, 0, 1000, Rounding::Floor).unwrap(), 0);
     }
@@ -1068,11 +1066,14 @@ species "guard" { scale "hp" 2000; }
         }
         crate::expand_names(&mut authored).unwrap();
         let ids = source::assign_dense_ids(&authored, crate::CATEGORIES).unwrap().0;
-        let raw = crate::compile_tables(&fixture.directory, &authored, &placed, &ids, crate::IdPolicy::Dense).unwrap();
-        let mut calibrated = fixture.world(&CALIBRATION);
+        let mut raw = crate::compile_tables(&fixture.directory, &authored, &placed, &ids, crate::IdPolicy::Dense).unwrap();
+        let neutral = Calibration::default();
+        // This policy comes from the selected profile, rather than an authored value.
+        raw.encounter_frequency = neutral.supplies.encounter_frequency;
+        let mut calibrated = fixture.world(&neutral);
         calibrated.meta.sources.clear();
         assert_eq!(calibrated, raw);
-        let battle = fixture.battle(&CALIBRATION);
+        let battle = fixture.battle(&neutral);
         assert!(battle.species.iter().all(|species| species.damage_scale == 1000 && species.modifiers.is_empty()));
     }
 
@@ -1471,7 +1472,7 @@ fn policy_set_arg<T: Into<i64>>(node: &mut Node, index: usize, value: T) -> Resu
     let Some(Value::Integer(number)) = node.arg_mut(index) else {
         return Err(Error::new(format!("policy {name} requires existing integer argument {index}")));
     };
-    *number = i128::from(value.into());
+    *number = value.into();
     Ok(())
 }
 fn policy_set_prop<T: Into<i64>>(node: &mut Node, name: &str, value: T) -> Result<()> {
@@ -1479,7 +1480,7 @@ fn policy_set_prop<T: Into<i64>>(node: &mut Node, name: &str, value: T) -> Resul
     let Some(Value::Integer(number)) = node.prop_mut(name) else {
         return Err(Error::new(format!("policy {category} requires existing integer property {name}")));
     };
-    *number = i128::from(value.into());
+    *number = value.into();
     Ok(())
 }
 fn policy_child_value<T: Into<i64>>(node: &mut Node, name: &str, index: usize, value: T) -> Result<()> {
@@ -2182,10 +2183,10 @@ impl Calibrator<'_> {
     fn global_tables(&self,nodes:&mut [SourceNode])->Result<()> {
         macro_rules! curve {($field:ident,$name:expr)=>{if let Some(points)=self.curves.$field {
             let source=nodes.iter_mut().find(|source|source.category()=="curve"&&source.name().ok()==Some($name)).ok_or_else(||Error::new(format!("calibration curve {} requires its authored definition",$name)))?;
-            a2_base::Curve::new(points).ok_or_else(||source.error("calibration curve requires 2..8 points with strictly ascending input"))?;
+            a2_base::Curve::new(points).ok_or_else(||source.error("calibration curve requires 2..8 points with strictly ascending input and i64 interior interpolation products"))?;
             let children=source.node.ensure_children();
             children.retain(|child|child.name()!="point");
-            for &(x,y) in points {let mut point=Node::new("point");point.push(Value::Integer(i128::from(x)));point.push(Value::Integer(i128::from(y)));children.push(point);}
+            for &(x,y) in points {let mut point=Node::new("point");point.push(Value::Integer(i64::from(x)));point.push(Value::Integer(i64::from(y)));children.push(point);}
         }};}
         curve!(longing_for_outside,"longing-for-outside");
         curve!(at_home_here,"at-home-here");
@@ -2256,7 +2257,6 @@ impl Calibrator<'_> {
             let minutes=nodes.iter().find(|source|source.category()=="tuning").and_then(|source|source.node.children()).and_then(|children|children.iter().find(|child|child.name()==field)).and_then(|child|child.arg(0)).and_then(Value::as_integer).ok_or_else(||Error::new(format!("duration calibration requires tuning {field}")))?;
             if minutes<=0 {return Err(Error::new(format!("calibrated {field} must remain positive")));}
             let verb=nodes.iter_mut().find(|source|source.category()=="verb"&&source.node.children().unwrap_or_default().iter().any(|child|child.name()=="resolver"&&child.arg(0).and_then(Value::as_string)==Some(resolver))).ok_or_else(||Error::new(format!("duration calibration requires shared verb {resolver}")))?;
-            let minutes=i64::try_from(minutes).map_err(|_|verb.error("duration calibration overflow"))?;
             override_child(&mut verb.node,"min-minutes",minutes)?;override_child(&mut verb.node,"max-minutes",minutes)?;
         }
         Ok(())
@@ -2267,13 +2267,13 @@ fn policy_optional_child_value<T:Into<i64>>(node:&mut Node,name:&str,index:usize
     let value=value.into();
     if !node.children().unwrap_or_default().iter().any(|child|child.name()==name) {
         if index!=0 {return Err(Error::new("an optional policy scalar occupies argument zero"));}
-        let mut child=Node::new(name);child.push(Value::Integer(i128::from(value)));node.ensure_children().push(child);return Ok(());
+        let mut child=Node::new(name);child.push(Value::Integer(value));node.ensure_children().push(child);return Ok(());
     }
     policy_child_value(node,name,index,value)
 }
 fn policy_optional_property_value<T:Into<i64>>(node:&mut Node,name:&str,key:&str,value:T)->Result<()> {
     let child=policy_child(node,name)?;
-    if child.prop(key).is_none() {child.push_prop(key,Value::Integer(i128::from(value.into())));Ok(())}else{policy_set_prop(child,key,value)}
+    if child.prop(key).is_none() {child.push_prop(key,Value::Integer(value.into()));Ok(())}else{policy_set_prop(child,key,value)}
 }
 
 fn population_temperament_ranges(node:&mut Node,name:&str,ranges:&'static [[u16;3]])->Result<()> {

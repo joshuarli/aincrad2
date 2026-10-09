@@ -581,6 +581,7 @@ impl World {
         }).collect()
     }
     pub fn validate_invariants(&self)->Result<(),String> {
+        if self.players.len()>usize::from(u16::MAX) {return Err("population exceeds the birth domain".into());}
         self.validate_romances()?;
         self.validate_crime()?;
         self.validate_violence()?;
@@ -603,6 +604,9 @@ impl World {
         let mut commitment_receipts:Vec<Option<(SimTime,EventId)>>=vec![None;self.standing.commitments.len()];
         for (index,event) in self.chronicle.iter().enumerate() {
             if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
+            if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))&&!(0..=i32::from(u16::MAX)).contains(&event.value) {
+                return Err("stress reading exceeds the meter storage domain".into());
+            }
             let schema=&self.content.chronicle_kinds[event.kind.index()].schema;
             let mut causes=0usize;
             for reason in &event.reasons {match &reason.reference {
@@ -664,6 +668,15 @@ impl World {
             })||goals.iter().enumerate().any(|(slot,entry)|entry.is_some_and(|(goal,_)|goals[..slot].iter().flatten().any(|(previous,_)|*previous==goal)))
                 ||p.mind.goals.iter().any(|goal|!goals.iter().flatten().any(|(kind,_)|*kind==goal.kind)) {return Err("active goal event references violated".into());}
             if let Some(activity)=&p.activity {
+                let minutes=activity.ends.0.checked_sub(activity.started.0).ok_or("activity ends before it starts")?;
+                if !matches!(activity.action,Action::Make {..})&&minutes>u32::from(self.content.tuning.max_episode_minutes) {
+                    return Err("activity exceeds the episode minute limit".into());
+                }
+                if let Action::Rest {hours}|Action::RestToHeal {hours}=&activity.action {
+                    if !(1..=6).contains(hours)||activity.ends.0.checked_sub(activity.started.0).is_none_or(|minutes|minutes>u32::from(*hours)*60) {
+                        return Err("rest activity exceeds its requested hours".into());
+                    }
+                }
                 if p.is_alive()&&activity.ends<self.time {return Err(format!("living player {} activity {:?} ended at {} before minute {}",p.id.0,activity.action,activity.ends.0,self.time.0));}
                 let attribution=&activity.attribution;
                 if attribution.wrong_belief_causes.len()>crate::agent::MAX_DECISION_BELIEF_USES||(!attribution.known&&!attribution.wrong_belief_causes.is_empty())||attribution.harm.is_some()&&(!attribution.injured||attribution.wrong_belief_causes.is_empty())||attribution.wrong_belief_causes.iter().any(|id|!self.chronicle.get(id.index()).is_some_and(|event|self.content.chronicle_kinds[event.kind.index()].name=="wrong-belief-use"))||attribution.harm.is_some_and(|id|!self.chronicle.get(id.index()).is_some_and(|event|event.actors==vec![p.id]&&self.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm")) {return Err("episode attribution violated".into());}
@@ -703,6 +716,9 @@ impl World {
             if party.active&&!party.members.contains(&party.leader){return Err("party leader absent from roster".into());}
         }
         for c in &self.standing.commitments {
+            if matches!(c.proposal,a2_protocol::Proposal::RaidSignup {..})&&c.obligations.len()>self.players.len() {
+                return Err("raid signup obligations exceed the roster".into());
+            }
             if c.created_by.index()>=self.players.len()||c.recipient.index()>=self.players.len()||c.obligations.iter().any(|o|o.who.index()>=self.players.len()) {return Err("commitment participants violated".into());}
             if matches!(c.phase,CPhase::Closed|CPhase::Refused|CPhase::Expired)&&c.obligations.iter().any(|o|o.status==OStatus::Pending) {return Err("terminal commitment contains pending duty".into());}
         }
@@ -970,4 +986,63 @@ mod physics_tests {
         }
     }
 
+}
+
+#[cfg(test)]
+mod curve_ingress_tests {
+    use a2_base::fixed::Curve;
+    #[derive(serde::Serialize)]
+    struct EncodedCurve {points:[(i32,i32);8],len:u8}
+    #[test]
+    fn restored_rest_cannot_exceed_the_existing_requested_hour_contract() {
+        let content=crate::tests::fixture();let battle=a2_battle::BattlePack::default();
+        let mut world=crate::World::new(&content,&battle,1);
+        world.players[0].activity=Some(crate::state::Activity {id:a2_base::ids::EpisodeId(0),action:a2_protocol::Action::Rest {hours:1},started:a2_base::SimTime::ZERO,ends:a2_base::SimTime(61),attribution:Default::default(),expedition:None});
+        assert!(crate::World::restore(&content,&battle,&world.snapshot()).unwrap_err().contains("rest activity exceeds"));
+        assert!(crate::World::restore_decoded(&content,&battle,world).unwrap_err().contains("rest activity exceeds"));
+    }
+
+    #[test]
+    fn restored_non_making_episodes_obey_the_existing_episode_duration_limit() {
+        let content=crate::tests::fixture();let battle=a2_battle::BattlePack::default();
+        let mut world=crate::World::new(&content,&battle,1);
+        world.players[0].activity=Some(crate::state::Activity {id:a2_base::ids::EpisodeId(0),action:a2_protocol::Action::Wait {minutes:1},started:a2_base::SimTime::ZERO,ends:a2_base::SimTime(u32::from(content.tuning.max_episode_minutes)+1),attribution:Default::default(),expedition:None});
+        assert!(crate::World::restore(&content,&battle,&world.snapshot()).unwrap_err().contains("episode minute limit"));
+        assert!(crate::World::restore_decoded(&content,&battle,world).unwrap_err().contains("episode minute limit"));
+    }
+
+    #[test]
+    fn restored_day_metrics_preserve_native_episode_completion_order() {
+        let content=crate::tests::fixture();let battle=a2_battle::BattlePack::default();
+        let mut world=crate::World::new(&content,&battle,1);world.queue.clear();
+        let activity=crate::state::Activity {id:a2_base::ids::EpisodeId(0),action:a2_protocol::Action::Wait {minutes:120},started:a2_base::SimTime(300),ends:a2_base::SimTime(420),attribution:Default::default(),expedition:None};
+        let player=&mut world.players[0];
+        crate::cognition_metrics::record_episode(&mut player.cognition,&activity,a2_base::SimTime(420),&player.mind,&content);
+        let next=crate::state::Activity {id:a2_base::ids::EpisodeId(1),started:a2_base::SimTime(330),ends:a2_base::SimTime(450),..activity};
+        crate::cognition_metrics::record_episode(&mut player.cognition,&next,a2_base::SimTime(450),&player.mind,&content);
+        assert_eq!(player.cognition.days.iter().map(|day|day.day).collect::<Vec<_>>(),vec![0,1,0,1]);
+        world.run_until(a2_base::SimTime(450));
+        let snapshot=world.snapshot();
+        let restored=crate::World::restore(&content,&battle,&snapshot).unwrap();
+        assert_eq!(restored.snapshot(),snapshot);
+        assert_eq!(crate::World::restore_decoded(&content,&battle,world).unwrap().snapshot(),snapshot);
+    }
+
+    #[test]
+    fn curve_decode_validates_active_segments_and_preserves_unused_padding() {
+        let mut points=[(i32::MAX,i32::MIN);8];points[0]=(-10,7);points[1]=(10,-8);
+        let valid=postcard::to_allocvec(&EncodedCurve {points,len:2}).unwrap();
+        let curve:Curve=postcard::from_bytes(&valid).unwrap();
+        assert_eq!(postcard::to_allocvec(&curve).unwrap(),valid);
+        assert_eq!(curve.eval(0),-1);
+        for len in [0,1,9,255] {
+            let bytes=postcard::to_allocvec(&EncodedCurve {points,len}).unwrap();
+            assert!(postcard::from_bytes::<Curve>(&bytes).is_err());
+        }
+        for active in [[(0,0),(0,1)],[(1,0),(0,1)],[(i32::MIN,i32::MIN),(i32::MAX,i32::MAX)]] {
+            points[..2].copy_from_slice(&active);
+            let bytes=postcard::to_allocvec(&EncodedCurve {points,len:2}).unwrap();
+            assert!(postcard::from_bytes::<Curve>(&bytes).is_err());
+        }
+    }
 }

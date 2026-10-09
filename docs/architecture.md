@@ -491,15 +491,24 @@ overflow):
 
 ```rust
 fn mul_pm(x: i32, p: Permille) -> i32;          // floor(x * p / 1000)
-fn mul_div(a: i64, b: i64, c: i64) -> i64;      // floor(a*b/c), c > 0; 128-bit only when the product overflows
+fn mul_div(a: i64, b: i64, c: i64) -> i64;      // floor(a*b/c), c > 0; a*b must fit i64
 fn ceil_div(a: i64, b: i64) -> i64;             // for durations: positive work never rounds to zero time
 fn lerp(a: i32, b: i32, t: Permille) -> i32;
 ```
 
 **Curves.** A `Curve` is 2 to 8 `(x: i32, y: i32)` points, x strictly ascending,
-evaluated by linear interpolation with `mul_div`, clamped at the ends. All
+evaluated by linear interpolation with `mul_div`, clamped at the ends. Construction
+and deserialization require each adjacent segment's `dy * (span - 1)` to fit `i64`;
+endpoint queries never multiply the full span. Deserialization retains unused
+storage so valid pack bytes and fingerprints do not change. All
 non-linear shapes (bells, thresholds, diminishing returns) are authored as curves
 in content. There are no `exp`, `log`, `pow`, or `sqrt` calls anywhere.
+
+Composed relief, utility, recovery, Gini and lifetime reporting have local wide
+calculations where their supported input types require them. They preserve the
+original successive floors and checked conversions. The shared helper has no
+wide fallback; supported domains and enforced ingress rules are in
+[PORTABILITY.md](PORTABILITY.md).
 
 ## 6. The decide/apply boundary
 
@@ -1136,8 +1145,11 @@ Report data is read-side and adds no simulation, snapshot or pack state.
 - Frequently repeated report tags accept only named scalar slots, optionally marked
   `safe` for already-rendered markup. Their literal pieces are compiled when assets
   load; unsupported expressions and missing fields fail loudly. Ordinary templates use
-  strict MiniJinja evaluation. Both write escaping into the output buffer instead of
-  allocating intermediate escaped strings.
+  the shared strict HTML environment from `a2_battle_text::sheet::html_environment`.
+  Templates, scalar tags and standalone sheets use the same five-character
+  streaming escape writer, `sheet::escape_into`, with explicit safe markup and
+  lowercase Boolean spelling. Plain explanation templates retain their separate
+  environment and typed spans.
 
 ## 12. Modules
 

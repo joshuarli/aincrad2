@@ -209,7 +209,9 @@ impl World {
     pub(crate) fn strain_by(&mut self,player:PlayerId,cause:StressCauseId,amount:i64) {self.strain_by_caused(player,cause,amount,None);}
     pub(crate) fn strain_by_caused(&mut self,player:PlayerId,cause:StressCauseId,amount:i64,event:Option<EventId>) {
         if amount<=0||!self.players[player.index()].is_alive() {return;}
-        let felt=mul_div(mul_div(amount,self.rate(player,Stat::StressGain),1000),self.rate(player,Stat::StressGainFrom(cause)),1000);
+        // Each personal share rounds before the next; the stress cap follows both stages.
+        let felt=i64::try_from((i128::from(amount)*i128::from(self.rate(player,Stat::StressGain))).div_euclid(1000)).expect("personal strain fits");
+        let felt=i64::try_from((i128::from(felt)*i128::from(self.rate(player,Stat::StressGainFrom(cause)))).div_euclid(1000)).expect("caused strain fits");
         self.strain_felt_caused(player,cause,felt,event);
     }
     // Continuous sources carry their fractional gain before supplying whole felt

@@ -145,9 +145,9 @@ fn review(spec:&Spec,index:usize,row:&Value)->Result<Value> {
     if !row["details"]["minute_bounds"].is_null() {
         let bounds=row["details"]["minute_bounds"].as_array().ok_or("marker minute bounds must be an array")?;
         if bounds.len()!=2 {return Err("marker minute bounds must contain two integers".into());}
-        let from=bounds[0].as_i64().ok_or("marker minute lower bound is not an integer")?;
-        let to=bounds[1].as_i64().ok_or("marker minute upper bound is not an integer")?;
-        if from<0||to<from {return Err("marker minute bounds run backward".into());}
+        let from=i64::from(u32::try_from(bounds[0].as_u64().ok_or("marker minute lower bound is not a simulation minute")?)?);
+        let to=i64::from(u32::try_from(bounds[1].as_u64().ok_or("marker minute upper bound is not a simulation minute")?)?);
+        if to<from {return Err("marker minute bounds run backward".into());}
         minute_bounds=Some((from,to));
         low=a2_base::fixed::mul_div(from,1000,i64::from(a2_base::time::MINUTES_PER_DAY));
         high=a2_base::fixed::mul_div(to,1000,i64::from(a2_base::time::MINUTES_PER_DAY));
@@ -159,9 +159,11 @@ fn review(spec:&Spec,index:usize,row:&Value)->Result<Value> {
         let met=band.lower.is_none_or(|bound|low>=bound)&&band.upper.is_none_or(|bound|high<=bound);
         return Ok(json!({"status":if met {"met"} else {"miss"},"lower_milli":band.lower,"upper_milli":band.upper,"observed_bounds_milli":[low,high],"comparison":"every material must satisfy both bounds"}));
     }
-    let (compare_low,compare_high,scale)=minute_bounds.map_or((i128::from(low),i128::from(high),1i128),|(from,to)|(i128::from(from)*1000,i128::from(to)*1000,i128::from(a2_base::time::MINUTES_PER_DAY)));
-    let met=band.lower.is_none_or(|bound|compare_low>=i128::from(bound)*scale)&&band.upper.is_none_or(|bound|compare_high<=i128::from(bound)*scale);
-    let miss=band.lower.is_some_and(|bound|compare_high<i128::from(bound)*scale)||band.upper.is_some_and(|bound|compare_low>i128::from(bound)*scale);
+    // Simulation minutes are u32; the registry's literal day bands scaled by
+    // minutes per day fit i64, preserving deadlines before display rounding.
+    let (compare_low,compare_high,scale)=minute_bounds.map_or((low,high,1i64),|(from,to)|(from*1000,to*1000,i64::from(a2_base::time::MINUTES_PER_DAY)));
+    let met=band.lower.is_none_or(|bound|compare_low>=bound.checked_mul(scale).expect("registry band fits simulation-minute comparison"))&&band.upper.is_none_or(|bound|compare_high<=bound.checked_mul(scale).expect("registry band fits simulation-minute comparison"));
+    let miss=band.lower.is_some_and(|bound|compare_high<bound.checked_mul(scale).expect("registry band fits simulation-minute comparison"))||band.upper.is_some_and(|bound|compare_low>bound.checked_mul(scale).expect("registry band fits simulation-minute comparison"));
     Ok(json!({"status":if met {"met"} else if miss {"miss"} else {"uncertain"},"lower_milli":band.lower,"upper_milli":band.upper,
         "observed_bounds_milli":[low,high],"reason":if !met&&!miss {Some("sampled timestamp bounds straddle the band; no definitive pass or miss")} else {None}}))
 }
@@ -360,4 +362,19 @@ mod tests {
         let row=report["rows"].as_array().unwrap().iter().find(|row|row["marker"]=="First person meets the level ask"&&row["floor"]==1).unwrap();
         assert_eq!(row["review"]["status"],"uncertain");assert_eq!(row["observed_seeds"],2);
     }
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::*;
+    #[test]
+    fn marker_deadlines_require_simulation_minutes_and_accept_full_time_range() {
+        let spec=SPECS.iter().find(|spec|spec.marker=="First person meets the level ask").unwrap();
+        for minute in [-1i64,i64::from(u32::MAX)+1,i64::MAX] {
+            assert!(review(spec,0,&json!({"status":"observed","value_milli":0,"details":{"minute_bounds":[minute,minute]}})).is_err());
+        }
+        let row=json!({"status":"observed","value_milli":0,"details":{"minute_bounds":[u32::MAX,u32::MAX]}});
+        assert_eq!(review(spec,0,&row).unwrap()["status"],"miss");
+    }
+
 }

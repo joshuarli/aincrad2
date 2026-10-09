@@ -135,6 +135,7 @@ impl<'p> Doctrine<'p> {
 
     /// How much one legal choice is worth to this doctrine right now.
     fn utility(&self, view: &CombatView, doctrine: &DoctrineDef, legal: LegalIntent) -> i32 {
+        assert!(view.allies.len()<=usize::from(u16::MAX),"allies exceed the combat actor identity domain");
         let pack = self.pack;
         let scoring = &pack.doctrine_scoring;
         let def = &pack.abilities[legal.ability.index()];
@@ -190,14 +191,15 @@ impl<'p> Doctrine<'p> {
                 IntentKind::Speech => if view.allies.iter().any(|ally| ally.morale != MoraleState::Steady) { i64::from(scoring.unsteady_ally_speech) } else { i64::from(scoring.steady_ally_speech) },
                 IntentKind::Idle | IntentKind::Work => i64::from(scoring.idle_work),
             };
-            score += mul_div(situation, i64::from(weight(kind)), 1000);
+            // Situation totals are wider than individual doctrine coefficients.
+            score += i64::try_from((i128::from(situation)*i128::from(weight(kind))).div_euclid(1000)).expect("doctrine situation utility fits");
         }
         // Bold fighters discount what protects them; cautious ones what exposes them.
-        if def.intents.contains(&IntentKind::Defense) || def.intents.contains(&IntentKind::Escape) { score = mul_div(score, i64::from(scoring.cautious_defense_baseline) - i64::from(doctrine.boldness.clamp(0, 1000)), 1000); }
+        if def.intents.contains(&IntentKind::Defense) || def.intents.contains(&IntentKind::Escape) { score = i64::try_from((i128::from(score)*(i128::from(scoring.cautious_defense_baseline)-i128::from(doctrine.boldness.clamp(0,1000)))).div_euclid(1000)).expect("cautious doctrine utility fits"); }
         // An action that would empty the tank is worth less than one that would not.
         for &(gauge, amount) in &def.costs {
             let (current, _) = view.me.gauges.get(gauge.index()).copied().unwrap_or((0, 0));
-            if amount > 0 && i64::from(current) < i64::from(amount) * i64::from(scoring.low_resource_cost_multiple) { score = mul_div(score, i64::from(scoring.low_resource_utility_share), 1000); }
+            if amount > 0 && i64::from(current) < i64::from(amount) * i64::from(scoring.low_resource_cost_multiple) { score = i64::try_from((i128::from(score)*i128::from(scoring.low_resource_utility_share)).div_euclid(1000)).expect("resource-adjusted doctrine utility fits"); }
         }
         i32::try_from(score.clamp(i64::from(i32::MIN), i64::from(i32::MAX))).expect("clamped")
     }
@@ -285,6 +287,23 @@ mod tests {
         pack.doctrine_scoring.unthreatened_defense=0;
         pack.doctrine_scoring.defense_injury_share=0;
         assert_eq!(Doctrine::new(&pack).choose(&view).ability,AbilityId(0));
+    }
+
+    #[test]
+    fn composed_doctrine_utility_keeps_wide_products_before_the_score_cap() {
+        let (mut pack,mut view)=utility_choices();
+        pack.abilities[0].intents=vec![IntentKind::Damage];
+        pack.doctrines[0].utility=vec![(IntentKind::Damage,i32::MAX)];
+        pack.doctrines[0].focus=true;
+        pack.doctrine_scoring.focused_companion_damage_bonus=i32::MAX;
+        pack.doctrine_scoring.focused_companion_cap=u8::MAX;
+        pack.doctrine_scoring.threat_damage_bonus=i32::MAX;
+        pack.doctrine_scoring.threat_damage_cap=u8::MAX;
+        view.enemies.push(crate::perception::Perceived {id:ActorId(1),life:Some(LifeState::Active),pressed_by:u8::MAX,threat:u8::MAX,..Default::default()});
+        view.legal[0].target=Some(ActorId(1));
+        assert_eq!(Doctrine::new(&pack).utility(&view,&pack.doctrines[0],view.legal[0]),i32::MAX);
+        pack.doctrines[0].utility[0].1=i32::MIN;
+        assert_eq!(Doctrine::new(&pack).utility(&view,&pack.doctrines[0],view.legal[0]),i32::MIN);
     }
 
     #[test]

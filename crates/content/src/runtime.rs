@@ -840,6 +840,7 @@ impl Content {
     }
 
     pub fn resolved_runtime(&self) -> Result<RuntimeRefs, String> {
+        self.validate_numeric_rules()?;
         self.validate_chronicle_schemas()?;
         for (index,moment) in self.moments.iter().enumerate() {if moment.id.index()!=index {return Err(format!("moment id is not its table index: {}",moment.name));}}
         let mut runtime = RuntimeRefs::default();
@@ -1044,6 +1045,7 @@ impl Content {
 
     /// Compiled playable packs must supply the names implemented by the runtime.
     pub fn validate_runtime(&self) -> Result<(), String> {
+        self.validate_numeric_rules()?;
         self.validate_countryside()?;
         if !self.countryside.finds.is_empty() {
             for name in [ChronicleName::NamedFind,ChronicleName::LookAlikeTaken,ChronicleName::LookAlikeSpotted] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}

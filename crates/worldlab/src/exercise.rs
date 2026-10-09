@@ -17,10 +17,10 @@ fn word(node:&Node)->Result<String> {
     node.arg(0).and_then(Value::as_string).map(str::to_owned).ok_or_else(||format!("{}:{} needs one string argument",PROFILE_PATH,node.line()).into())
 }
 fn integer(node:&Node)->Result<u64> {
-    node.arg(0).and_then(Value::as_integer).ok_or("expected an integer argument")?.try_into().map_err(Into::into)
+    node.arg(0).and_then(Value::as_unsigned_integer).ok_or("expected a nonnegative integer argument in range").map_err(Into::into)
 }
 fn property(node:&Node,name:&str)->Result<u64> {
-    node.prop(name).and_then(Value::as_integer).ok_or_else(||format!("budget {} needs integer {name}",node.name()))?.try_into().map_err(Into::into)
+    node.prop(name).and_then(Value::as_unsigned_integer).ok_or_else(||format!("budget {} needs nonnegative integer {name} in range",node.name()).into())
 }
 fn shape(node:&Node,arguments:usize,properties:&[&str],children:bool)->Result<()> {
     if node.entries().iter().filter(|entry|entry.name().is_none()).count()!=arguments
@@ -122,6 +122,29 @@ pub(super) fn run(options:&RunOptions)->Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn native_seed_lists_preserve_unsigned_limits_and_requested_order() {
+        assert_eq!(experiment_seeds("18446744073709551615,0,9223372036854775808").unwrap(),vec![u64::MAX,0,1u64<<63]);
+        assert_eq!(experiment_seeds("18446744073709551614..18446744073709551615").unwrap(),vec![u64::MAX-1,u64::MAX]);
+        for text in ["-1","18446744073709551616","18446744073709551615,18446744073709551615"] {assert!(experiment_seeds(text).is_err(),"{text}");}
+    }
+    #[test]
+    fn native_budgets_keep_unsigned_integer_limits() {
+        let nodes=a2_cardinal::kdl::parse("budget \"time\" reference=18446744073709551615 target=9223372036854775808 stop=18446744073709551615").unwrap();
+        assert_eq!(property(&nodes[0],"reference").unwrap(),u64::MAX);
+        assert_eq!(property(&nodes[0],"target").unwrap(),1u64<<63);
+        assert_eq!(property(&nodes[0],"stop").unwrap(),u64::MAX);
+        for text in ["budget \"time\" reference=-1","budget \"time\" reference=word"] {
+            let nodes=a2_cardinal::kdl::parse(text).unwrap();
+            assert!(property(&nodes[0],"reference").is_err(),"{text}");
+        }
+        assert!(a2_cardinal::kdl::parse("budget \"time\" reference=18446744073709551616").is_err());
+        let nodes=a2_cardinal::kdl::parse("day-cap -0").unwrap();
+        assert_eq!(integer(&nodes[0]).unwrap(),0);
+        let nodes=a2_cardinal::kdl::parse("day-cap 4294967296; floors 256").unwrap();
+        assert!(u32::try_from(integer(&nodes[0]).unwrap()).is_err());
+        assert!(u8::try_from(integer(&nodes[1]).unwrap()).is_err());
+    }
     #[test] fn stop_line_is_strict_and_over_budget_reports_without_stopping() {
         let budget=Budget {name:"time".into(),reference:5,target:10,stop:15};
         assert_eq!(budget_status(10,&budget),"within budget");assert_eq!(budget_status(11,&budget),"OVER BUDGET");assert_eq!(budget_status(15,&budget),"OVER BUDGET");assert_eq!(budget_status(16,&budget),"STOP");

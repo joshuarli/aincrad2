@@ -20,6 +20,15 @@ fn declared(life:&str)->Fixture {
 }
 
 #[test]
+fn optional_life_fields_refuse_present_integers_outside_their_domain() {
+    for number in ["9223372036854775808","18446744073709551615","4294967296","-1"] {
+        let fixture=declared(&LIFE.replace("copies 2",&format!("copies {number}")));
+        let error=crate::compile(&fixture.dir).unwrap_err().to_string();
+        assert!(error.contains("life.kdl")&&error.contains("copies"),"{error}");
+    }
+}
+
+#[test]
 fn dwelling_household_receipt_capacity_is_checked_at_the_native_boundary() {
     let accepted=declared(&LIFE.replace("beds 2","beds 64"));
     let mut pack=crate::compile(&accepted.dir).unwrap();
@@ -435,4 +444,40 @@ fn a_step_must_prepare_something_and_a_hazard_must_be_written_whole() {
     assert!(error.contains("hunters-stew")&&error.contains("step dress prepares nothing"),"{error}");
     let error=changed("larder.kdl","    ingredient \"Nepent Shoots\" 2\n    ingredient \"Brown Cap Mushroom\" 1\n","    ingredient \"Nepent Shoots\" 2\n    step \"scald\"\n    ingredient \"Brown Cap Mushroom\" 1\n").unwrap_err();
     assert!(error.contains("unknown preparation step scald"),"{error}");
+}
+
+
+#[test]
+fn fare_overlays_preserve_ration_bounds_departure_margin_and_named_seats() {
+    let fixture=Fixture::new();
+    let overlay=fixture.root.join("fare-boundaries.kdl");
+    std::fs::write(&overlay,"patch fare { ration-fed 1000; ration-grade 5; ration-savour 0; plain-difficulty 1000; departure-margin 1440; seat \"home\" remove=#true; }").unwrap();
+    let pack=crate::compile_with_overlays(&fixture.dir,&[overlay]).unwrap();
+    let fare=pack.fare.as_ref().unwrap();
+    assert_eq!((fare.ration_fed,fare.ration_grade,fare.ration_savour,fare.plain_difficulty,fare.departure_margin),(1000,5,0,1000,1440));
+    assert_eq!(fare.seats,vec![a2_content::SeatPlace::Town,a2_content::SeatPlace::Wild]);
+}
+
+#[test]
+fn new_fare_numbers_and_unknown_overlay_fields_fail_loudly() {
+    let fixture=Fixture::new();
+    let overlay=fixture.root.join("invalid-fare.kdl");
+    for name in ["ration-fed","ration-grade","ration-savour","plain-difficulty","departure-margin"] {
+        std::fs::write(&overlay,format!("patch fare {{ {name} 18446744073709551615; }}")).unwrap();
+        let error=crate::compile_with_overlays(&fixture.dir,&[overlay.clone()]).unwrap_err().to_string();
+        assert!(error.contains("invalid-fare.kdl")&&error.contains(name)&&error.contains("outside the signed integer range"),"{error}");
+    }
+    for row in ["unknown-budget 18446744073709551615","seat 18446744073709551615"] {
+        std::fs::write(&overlay,format!("patch fare {{ {row}; }}")).unwrap();
+        let error=crate::compile_with_overlays(&fixture.dir,&[overlay.clone()]).unwrap_err().to_string();
+        assert!(error.contains("invalid-fare.kdl"),"{error}");
+    }
+}
+
+#[test]
+fn a_present_hazard_chance_cannot_fall_back_when_outside_its_integer_domain() {
+    for chance in ["-1","65536","9223372036854775808","18446744073709551615"] {
+        let error=changed("larder.kdl","from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"food-poisoned\"\n",&format!("from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"food-poisoned\" chance={chance}\n")).unwrap_err();
+        assert!(error.contains("larder.kdl")&&(error.contains("raw-risk")||error.contains("chance")),"{error}");
+    }
 }

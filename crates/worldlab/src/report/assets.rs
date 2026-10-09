@@ -3,11 +3,11 @@
 //! gives another, so a change of design is a re-render and not a rebuild.
 use std::path::Path;
 use std::collections::BTreeMap;
-use std::fmt::{self,Write};
 mod scalar;
 use scalar::ScalarTemplate;
 use std::sync::OnceLock;
-use minijinja::{AutoEscape,Environment,UndefinedBehavior,Value};
+use minijinja::{Environment,Value};
+pub(super) use a2_battle_text::sheet::escape_into;
 
 /// The files of a set, by the names they have in a directory.
 const STYLE:&str="style.css";
@@ -52,19 +52,7 @@ impl Assets {
         Self::new(&style,&scripts.iter().map(String::as_str).collect::<Vec<_>>(),templates).map_err(|error|std::io::Error::new(std::io::ErrorKind::InvalidData,format!("{error:#}")))
     }
     fn new(style:&str,scripts:&[&str],templates:Vec<(String,String)>)->Result<Self,minijinja::Error> {
-        let mut environment=Environment::new();
-        // A name a template uses and was not given is a mistake in it or its caller, and stops the render.
-        environment.set_undefined_behavior(UndefinedBehavior::Strict);
-        environment.set_auto_escape_callback(|_|AutoEscape::Html);
-        // Text is escaped as the rest of the report escapes it, so a name reads the same
-        // whether a template or a renderer wrote it.
-        environment.set_formatter(|out,state,value| {
-            let result=if value.kind()==minijinja::value::ValueKind::Bool {out.write_str(if value.is_true() {"true"} else {"false"})}
-                else if value.is_safe()||!matches!(state.auto_escape(),AutoEscape::Html) {write!(out,"{value}")}
-                else if let Some(text)=value.as_str() {escape_into(out,text)}
-                else {write!(Escaped(out),"{value}")};
-            result.map_err(|_|minijinja::Error::new(minijinja::ErrorKind::WriteFailure,"the page could not be written"))
-        });
+        let mut environment=a2_battle_text::sheet::html_environment("the page could not be written");
         let mut scalars=BTreeMap::new();
         for (name,source) in templates {
             let source=joined(&source);
@@ -104,20 +92,6 @@ fn read_templates(root:&Path,folder:&Path,templates:&mut Vec<(String,String)>)->
     Ok(())
 }
 
-/// Escape into the final buffer; ordinary text never needs an intermediate copy.
-pub(super) fn escape_into(out:&mut impl fmt::Write,text:&str)->fmt::Result {
-    let mut start=0;
-    for (at,byte) in text.bytes().enumerate() {
-        let entity=match byte {b'&'=>"&amp;",b'<'=>"&lt;",b'>'=>"&gt;",b'"'=>"&quot;",b'\''=>"&#39;",_=>continue};
-        out.write_str(&text[start..at])?;out.write_str(entity)?;start=at+1;
-    }
-    out.write_str(&text[start..])
-}
-struct Escaped<'a,'b>(&'a mut minijinja::Output<'b>);
-impl fmt::Write for Escaped<'_, '_> {
-    fn write_str(&mut self,text:&str)->fmt::Result {escape_into(self.0,text)}
-}
-
 /// A template as it is parsed: its lines trimmed and joined with nothing between them. Markup
 /// can then be indented as reads well and the page stays without stray space; words that need
 /// a space between them are kept on one line.
@@ -129,6 +103,31 @@ mod tests {
     use minijinja::context;
 
     fn set(templates:&[(&str,&str)])->Assets {Assets::new("",&[],templates.iter().map(|(name,source)|((*name).to_owned(),(*source).to_owned())).collect()).unwrap()}
+
+    #[test]
+    fn html_policy_preserves_safe_markup_boolean_spelling_and_non_string_values() {
+        let assets=set(&[("row.html","{{ text }}|{{ markup }}|{{ yes }}|{{ no }}|{{ number }}|{{ sequence }}")]);
+        let sequence=Value::from(minijinja::value::Serde(&["雪<&'\"", "next"]));
+        let said=assets.render("row.html",context! {text=>"雪<&'\"",markup=>html("<b>狼</b>"),yes=>true,no=>false,number=>-17,sequence=>sequence.clone()});
+        assert_eq!(said,format!("雪&lt;&amp;&#39;&quot;|<b>狼</b>|true|false|-17|{}",a2_battle_text::sheet::escape(&sequence.to_string())));
+    }
+
+    #[test]
+    fn non_string_bytes_escape_all_five_characters_and_preserve_unicode() {
+        let assets=set(&[("row.html","{{ value }}")]);
+        let value=Value::from_bytes("雪<&>\"'".as_bytes().to_vec());
+        assert_eq!(assets.render("row.html",context! {value=>value}),"雪&lt;&amp;&gt;&quot;&#39;");
+    }
+
+    #[test]
+    fn caller_owned_and_standalone_battle_templates_write_identical_bytes() {
+        let assets=Assets::built_in();
+        let standalone=a2_battle_text::sheet::built_in();
+        let values=context! {key=>"雪\"<&'",label=>"狼\"<&'",amount=>4,counted=>true,emphasis=>"usual"};
+        for name in ["battle/deferred.html","battle/damage.html","battle/healing.html"] {
+            assert_eq!(assets.render(name,values.clone()),standalone.render(name,values.clone()),"{name}");
+        }
+    }
 
     #[test]
     fn a_template_is_joined_from_its_lines_and_escapes_text_but_not_markup() {

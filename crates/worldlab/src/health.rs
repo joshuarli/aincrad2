@@ -14,8 +14,10 @@ pub(super) struct Report {
     pub unavailable:Vec<String>,
 }
 
+// Vendor income is a lifetime ledger total; preserve the final report range
+// when scaling its rate requires a wider temporary product.
 fn ratio(numerator:Option<i64>,denominator:Option<i64>,unit:&str)->Value {
-    let value=match (numerator,denominator) {(Some(n),Some(d)) if d>0=>Some(mul_div(n,1000,d)),_=>None};
+    let value=match (numerator,denominator) {(Some(n),Some(d)) if d>0=>Some(i64::try_from((i128::from(n)*i128::from(1000)).div_euclid(i128::from(d))).expect("health rate fits")),_=>None};
     json!({"numerator":numerator,"denominator":denominator,"value_milli":value,"unit":unit,
         "unavailable":if value.is_some() {None} else {Some(if denominator==Some(0) {"zero denominator"} else {"missing observation"})}})
 }

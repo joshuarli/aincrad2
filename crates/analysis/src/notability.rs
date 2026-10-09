@@ -32,12 +32,22 @@ const RENOWN_CAP: i64 = 300;
 /// Kinds that close what an earlier event opened: a promise kept or broken, a proposal turned down or taken back.
 const CLOSING: [&str; 5] = ["commitment-kept", "commitment-broken", "commitment-refused", "commitment-withdrawn", "commitment-void"];
 
-/// The most times something can have happened in a world of `people` and still be rare.
-pub fn rare_limit(people: usize) -> i64 { i64::try_from((people / PEOPLE_PER_RARE).max(1)).expect("a population fits") }
+/// The rarity threshold for a roster in the u16 population domain.
+pub fn rare_limit(people: usize) -> i64 {
+    assert!(people<=usize::from(u16::MAX),"population exceeds the birth domain");
+    i64::try_from((people/PEOPLE_PER_RARE).max(1)).expect("a population fits")
+}
 
 /// A weight as far as its rarity keeps it: all of it for a thing that has happened no more
 /// than `limit` times, and less as it happens more.
-pub fn kept(weight: i64, times: i64, limit: i64) -> i64 { mul_div(weight, limit + 1, limit + times) }
+/// Weights come from u16 significance plus an i32 curve; counts come from EventId,
+/// and the rarity limit comes from a u16 roster divided by PEOPLE_PER_RARE.
+pub fn kept(weight: i64, times: i64, limit: i64) -> i64 {
+    assert!((0..=i64::from(i32::MAX)+i64::from(u16::MAX)).contains(&weight),"rarity weight exceeds event significance and curve domain");
+    assert!((1..=i64::from(u32::MAX)+1).contains(&times),"rarity count exceeds chronicle identity domain");
+    assert!((1..=rare_limit(usize::from(u16::MAX))).contains(&limit),"rarity limit exceeds population domain");
+    mul_div(weight,limit+1,limit+times)
+}
 
 /// Why an event is worth what it is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -139,5 +149,29 @@ mod tests {
         assert_eq!(reckoning.scores(), scores(world, content), "one reckoning, however it is asked");
         let death = world.chronicle.iter().position(|event| content.chronicle_kinds[event.kind.index()].name == "death");
         if let Some(death) = death { assert!(reckoning.parts(death).stakes >= 1500, "a death puts a life at stake"); }
+    }
+}
+
+#[cfg(test)]
+mod rarity_numeric_tests {
+    use super::kept;
+    #[test]
+    fn retained_weight_keeps_the_complete_game_weight_and_rarity_domain() {
+        for (weight,times,limit) in [(i64::from(i32::MAX)+i64::from(u16::MAX),2,6553),(999,4000,20),(0,1,1)] {
+            let exact=(i128::from(weight)*i128::from(limit+1)).div_euclid(i128::from(limit+times));
+            assert_eq!(i128::from(kept(weight,times,limit)),exact);
+        }
+    }
+}
+
+#[cfg(test)]
+mod rarity_ingress_tests {
+    use super::{kept,rare_limit};
+    #[test]
+    fn rarity_requires_event_weights_counts_and_population_limits() {
+        for (weight,times,limit) in [(-1,1,1),(i64::from(i32::MAX)+i64::from(u16::MAX)+1,1,1),(1,0,1),(1,i64::from(u32::MAX)+2,1),(1,1,0),(1,1,6554)] {
+            assert!(std::panic::catch_unwind(||kept(weight,times,limit)).is_err());
+        }
+        assert!(std::panic::catch_unwind(||rare_limit(usize::from(u16::MAX)+1)).is_err());
     }
 }

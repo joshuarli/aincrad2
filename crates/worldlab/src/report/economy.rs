@@ -107,8 +107,9 @@ impl DailyEconomies {
     pub(super) fn elapsed(&self)->Duration {self.elapsed.get()}
 }
 
-/// A part's share of a whole, as a percentage.
-fn share(amount:u64,total:u64)->String {percent(mul_div(i64::try_from(amount).expect("col fits"),1000,i64::try_from(total.max(1)).expect("col fits")))}
+/// A part's share of a whole, as a percentage. Lifetime col can require a wider
+/// product before division while retaining the checked i64 report range.
+fn share(amount:u64,total:u64)->String {percent(i64::try_from((i128::from(i64::try_from(amount).expect("col fits"))*i128::from(1000)).div_euclid(i128::from(i64::try_from(total.max(1)).expect("col fits")))).expect("col share fits"))}
 
 /// What each stretch between two kept moments added to a running count, in words: the
 /// figure a row's tooltip gives for each day.
@@ -199,7 +200,8 @@ impl Ctx<'_> {
         let lines:[(&str,&str,fn(&Economy)->u64);1]=[("held","in circulation",|economy|economy.held)];
         let most=i64::try_from(moments.iter().flat_map(|moment|lines.iter().map(|(_,_,of)|of(&moment.economy))).max().unwrap_or(0).max(1)).expect("col fits");
         let x=|minute:u32|left+mul_div(i64::from(minute)-from,width-left-right,until-from);
-        let y=|col:u64|height-bottom-mul_div(i64::try_from(col).expect("col fits"),height-top-bottom,most);
+        // Lifetime col may exceed the i64 product range before scaling to pixels.
+        let y=|col:u64|height-bottom-i64::try_from((i128::from(i64::try_from(col).expect("col fits"))*i128::from(height-top-bottom)).div_euclid(i128::from(most))).expect("col chart height fits");
         let (first_day,last_day)=((from+i64::from(MINUTES_PER_DAY)-1)/i64::from(MINUTES_PER_DAY),until/i64::from(MINUTES_PER_DAY));
         let days=last_day-first_day;
         // A tick a day while they fit, then every so many.
@@ -231,8 +233,9 @@ impl Ctx<'_> {
             let room=tall-gap*i64::try_from(parts.len().max(1)-1).expect("parts fit");
             let (mut y,mut slice,mut label)=(top,top,i64::MIN);
             parts.iter().map(|(name,flow,col)| {
+                // Keep full lifetime col through both independent pixel floors.
                 let col_i=i64::try_from(*col).expect("col fits");
-                let (thick,cut)=(mul_div(col_i,room,whole).max(1),mul_div(col_i,tall,whole).max(1));
+                let (thick,cut)=(i64::try_from((i128::from(col_i)*i128::from(room)).div_euclid(i128::from(whole))).expect("col flow thickness fits").max(1),i64::try_from((i128::from(col_i)*i128::from(tall)).div_euclid(i128::from(whole))).expect("col flow slice fits").max(1));
                 // A band leaves its node level and arrives at its slice of the trunk level, curving between.
                 let (from,to)=if at<trunk_at {(at+node,trunk_at)} else {(trunk_at,at)};
                 let bend=(from+to)/2;
@@ -302,4 +305,15 @@ impl Ctx<'_> {
             weeks=>economy.markets.first().and_then(|first|first.stocks.first()).map_or(0,|(_,prices)|prices.len()),stocks,
         })
     }
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::*;
+    #[test]
+    fn maximum_supported_lifetime_col_share_is_exact() {
+        assert_eq!(share(i64::MAX as u64,i64::MAX as u64),percent(1000));
+        assert_eq!(share((i64::MAX as u64)/2,i64::MAX as u64),percent(499));
+    }
+
 }

@@ -51,6 +51,8 @@ fn missing(section: &str, marker: &str, day: u32, reason: &str) -> Value {
     json!({"section":section,"marker":marker,"day":day,"status":"unobserved",
         "numerator":null,"denominator":null,"value_milli":null,"reason":reason})
 }
+// Lifetime ledger totals keep their checked i64 report range; scaling a
+// ratio may require a wider product before the signed floor.
 fn fraction(section: &str, marker: &str, day: u32, numerator: i64, denominator: i64) -> Value {
     if denominator <= 0 {
         let mut row = missing(section, marker, day, "zero denominator");
@@ -58,7 +60,7 @@ fn fraction(section: &str, marker: &str, day: u32, numerator: i64, denominator: 
     }
     json!({"section":section,"marker":marker,"day":day,"status":"observed",
         "numerator":numerator,"denominator":denominator,
-        "value_milli":a2_base::fixed::mul_div(numerator,1000,denominator)})
+        "value_milli":i64::try_from((i128::from(numerator)*i128::from(1000)).div_euclid(i128::from(denominator))).expect("economy rate fits")})
 }
 fn count(section: &str, marker: &str, day: u32, value: i64) -> Value {
     fraction(section, marker, day, value, 1)
@@ -425,4 +427,18 @@ mod tests {
         assert!(row["numerator"].is_null());assert!(row["denominator"].is_null());
         assert_eq!(row["status"],"unobserved");assert_eq!(row["reason"],"ordinary meals lack a maker");
     }
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::*;
+    #[test]
+    fn lifetime_economy_ratio_uses_exact_signed_flooring() {
+        for amount in [i64::MIN,-1,0,1,i64::MAX] {
+            let row=fraction("economy","flow",7,amount,1000);
+            assert_eq!(row["value_milli"].as_i64(),Some(amount));
+        }
+        assert_eq!(fraction("economy","flow",7,-1,1001)["value_milli"],-1);
+    }
+
 }

@@ -1,6 +1,7 @@
 //! The sheet's built-in presentation, shared with pages that supply another asset set.
 
 use std::sync::OnceLock;
+use std::fmt::{self, Write};
 use minijinja::{AutoEscape, Environment, UndefinedBehavior, Value};
 
 /// A sheet renders every piece of markup through the same caller-owned asset set.
@@ -31,20 +32,7 @@ impl Templates for BuiltIn {
 pub fn built_in() -> &'static dyn Templates {
     static SET: OnceLock<BuiltIn> = OnceLock::new();
     SET.get_or_init(|| {
-        let mut environment = Environment::new();
-        environment.set_undefined_behavior(UndefinedBehavior::Strict);
-        environment.set_auto_escape_callback(|_| AutoEscape::Html);
-        // Preserve the sheet's text escaping and the Boolean attributes read by its page.
-        environment.set_formatter(|out, state, value| {
-            if value.kind() == minijinja::value::ValueKind::Bool {
-                out.write_str(if value.is_true() { "true" } else { "false" })
-            } else if value.is_safe() || !matches!(state.auto_escape(), AutoEscape::Html) {
-                write!(out, "{value}")
-            } else {
-                if let Some(text) = value.as_str() { write_escaped(out, text) }
-                else { write_escaped(out, &value.to_string()) }
-            }.map_err(|_| minijinja::Error::new(minijinja::ErrorKind::WriteFailure, "the sheet could not be written"))
-        });
+        let mut environment = html_environment("the sheet could not be written");
         for &(name, source) in BUILT_IN_TEMPLATES {
             environment.add_template_owned(name, source.lines().map(str::trim).collect::<String>())
                 .unwrap_or_else(|error| panic!("template {name}: {error:#}"));
@@ -53,24 +41,66 @@ pub fn built_in() -> &'static dyn Templates {
     })
 }
 
-fn write_escaped(out: &mut impl std::fmt::Write, text: &str) -> std::fmt::Result {
+/// HTML templates share strict names, explicit safe markup and the text spelling used
+/// by their surrounding renderers. The host supplies its own write-failure context.
+pub fn html_environment(write_failure: &'static str) -> Environment<'static> {
+    let mut environment = Environment::new();
+    environment.set_undefined_behavior(UndefinedBehavior::Strict);
+    environment.set_auto_escape_callback(|_| AutoEscape::Html);
+    environment.set_formatter(move |out, state, value| {
+        let result = if value.kind() == minijinja::value::ValueKind::Bool {
+            out.write_str(if value.is_true() { "true" } else { "false" })
+        } else if value.is_safe() || !matches!(state.auto_escape(), AutoEscape::Html) {
+            write!(out, "{value}")
+        } else if let Some(text) = value.as_str() {
+            escape_into(out, text)
+        } else {
+            write!(Escaped(out), "{value}")
+        };
+        result.map_err(|_| minijinja::Error::new(minijinja::ErrorKind::WriteFailure, write_failure))
+    });
+    environment
+}
+
+/// Text is escaped into its final buffer so templates and repeated scalar tags do not
+/// allocate an intermediate string. Explicit markup bypasses this writer.
+pub fn escape_into(out: &mut impl fmt::Write, text: &str) -> fmt::Result {
     let mut start = 0;
-    for (at, character) in text.char_indices() {
-        let replacement = match character {
-            '&' => "&amp;", '<' => "&lt;", '>' => "&gt;", '"' => "&quot;", '\'' => "&#39;",
+    for (at, byte) in text.bytes().enumerate() {
+        let replacement = match byte {
+            b'&' => "&amp;", b'<' => "&lt;", b'>' => "&gt;", b'"' => "&quot;", b'\'' => "&#39;",
             _ => continue,
         };
         out.write_str(&text[start..at])?;
         out.write_str(replacement)?;
-        start = at+character.len_utf8();
+        start = at+1;
     }
     out.write_str(&text[start..])
+}
+
+struct Escaped<'a, 'b>(&'a mut minijinja::Output<'b>);
+impl fmt::Write for Escaped<'_, '_> {
+    fn write_str(&mut self, text: &str) -> fmt::Result { escape_into(self.0, text) }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use minijinja::context;
+
+    #[test]
+    fn deferred_references_preserve_unicode_and_missing_values_fail_loudly() {
+        assert_eq!(built_in().render("battle/deferred.html", context! {key => "雪\"<&'", label => "狼\"<&'"}),
+            "<m data-deferred-ref=\"雪&quot;&lt;&amp;&#39;\">狼&quot;&lt;&amp;&#39;</m>");
+        let missing = std::panic::catch_unwind(|| built_in().render("battle/deferred.html", context! {label => "given"}));
+        assert!(missing.is_err(), "a missing reference key must stop the render");
+    }
+
+    #[test]
+    #[should_panic(expected="template battle/missing.html")]
+    fn missing_templates_stop_the_standalone_sheet_render() {
+        built_in().render("battle/missing.html", context! {});
+    }
 
     #[test]
     fn deferred_references_escape_keys_and_labels() {

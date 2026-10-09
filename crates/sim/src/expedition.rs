@@ -449,7 +449,7 @@ impl World {
             if expedition.ended.is_none()&&expedition.detail.is_none() {return Err("an expedition that is out keeps no log".into());}
             if expedition.ending==Ending::WipedOut&&expedition.lost.len()!=expedition.members.len() {return Err("an expedition wiped out has someone left".into());}
             if let Some(detail)=&expedition.detail {
-                if detail.log.len()>usize::from(rules.log_entries)||detail.log.windows(2).any(|pair|pair[0].time>pair[1].time)||detail.path.windows(2).any(|pair|pair[0].0>pair[1].0)||detail.path.iter().any(|(_,place)|place.index()>=self.locations.len()) {return Err("expedition log bound or order violated".into());}
+                if detail.nerve.len()>usize::from(rules.log_entries)||detail.log.len()>usize::from(rules.log_entries)||detail.log.windows(2).any(|pair|pair[0].time>pair[1].time)||detail.path.windows(2).any(|pair|pair[0].0>pair[1].0)||detail.path.iter().any(|(_,place)|place.index()>=self.locations.len()) {return Err("expedition log bound or order violated".into());}
                 for entry in &detail.log {
                     let sound=match entry.what {
                         Logged::Fight {fight,place,monster,..}=>fight.0<self.fight_count&&place.index()<self.locations.len()&&monster.index()<self.content.monsters.len(),
@@ -476,3 +476,18 @@ impl World {
 
 #[cfg(test)]
 pub(crate) mod tests;
+
+#[cfg(test)]
+mod numeric_ingress_tests {
+    use super::*;
+    #[test]
+    fn restored_nerve_history_obeys_the_authored_expedition_log_capacity() {
+        let content=super::tests::outing_content(1);
+        let mut world=crate::combat::tests::world_of(&content);
+        let report=world.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:a2_protocol::Action::Travel {to:super::tests::FIELD}});
+        assert_eq!(report.action_failure,None);
+        let entries=usize::from(content.expeditions.log_entries)+1;
+        world.expeditions[0].detail.as_mut().unwrap().nerve=vec![NerveStage {time:SimTime::ZERO,player:PlayerId(0),stress:0};entries];
+        assert!(World::restore(&content,&world.battle,&world.snapshot()).unwrap_err().contains("expedition log bound"));
+    }
+}

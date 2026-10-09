@@ -260,7 +260,9 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         Proposal::Exchange { give, want, .. } => {
             let acquired = bundle_value_for(view, content, give, true);
             let surrendered = bundle_value_for(view, content, want, false);
-            let surplus = score_input(mul_div(acquired - surrendered, 1000, surrendered.max(1)));
+            let difference=acquired-surrendered;
+            // Complete bundle values stay exact until commercial surplus is normalised.
+            let surplus=score_input(i64::try_from((i128::from(difference)*1000).div_euclid(i128::from(surrendered.max(1)))).expect("commercial surplus fits"));
             content.runtime.curve(CurveName::ProposalExchangeSurplus).map(|id| &content.curves[id.index()]).expect("commercial surplus curve exists").curve.eval(surplus)
         },
         Proposal::Commission { payment, .. } | Proposal::Escort { payment, .. } => score_input(bundle_value(view, content, payment)),

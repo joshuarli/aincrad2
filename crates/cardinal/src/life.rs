@@ -107,6 +107,7 @@ fn check(source:&SourceNode,fields:&[Field])->Result<()> {
     for child in children(&source.node) {
         let Some(field)=fields.iter().find(|field|field.name==child.name()) else {return Err(source.error(format!("unknown field {}",child.name())));};
         if !seen.insert(field.name) && field.count!=Count::Many {return Err(source.error(format!("duplicate field {}",field.name)));}
+        if child.entries().iter().any(|entry|matches!(entry.value(),kdl::Value::UnsignedInteger(_))) {return Err(source.error(format!("{} has an integer outside the signed integer range",field.name)));}
         let values:Vec<_>=child.entries().iter().filter(|entry|entry.name().is_none()).collect();
         if values.len()!=field.args.len() || !values.iter().zip(field.args).all(|(entry,is)|is.fits(entry.value())) {
             let wanted=if field.args.is_empty() {"no values, only properties".to_owned()} else {field.args.iter().map(|is|format!("one {}",is.word())).collect::<Vec<_>>().join(" and ")};
@@ -139,12 +140,12 @@ impl Decl<'_> {
     fn text(&self,name:&str)->String {text(&self.source.node,name).expect(CHECKED)}
     fn opt_text(&self,name:&str)->Option<String> {text(&self.source.node,name)}
     fn flag(&self,name:&str)->bool {self.one(name).is_some_and(|node|node.arg(0).and_then(|value|value.as_bool()).expect(CHECKED))}
-    fn fit<T:TryFrom<i128>>(&self,name:&str,found:i128)->Result<T> {T::try_from(found).map_err(|_|self.source.error(format!("{name} is outside its valid range")))}
-    fn whole<T:TryFrom<i128>>(&self,name:&str)->Result<T> {self.fit(name,number(&self.source.node,name).expect(CHECKED))}
-    fn opt_whole<T:TryFrom<i128>>(&self,name:&str)->Result<Option<T>> {number(&self.source.node,name).map(|found|self.fit(name,found)).transpose()}
-    fn at<T:TryFrom<i128>>(&self,node:&Node,index:usize)->Result<T> {self.fit(node.name(),integer(node,index).expect(CHECKED))}
-    fn prop<T:TryFrom<i128>>(&self,node:&Node,name:&str)->Result<Option<T>> {node.prop(name).map(|found|self.fit(name,found.as_integer().expect(CHECKED))).transpose()}
-    fn need<T:TryFrom<i128>>(&self,node:&Node,name:&str)->Result<T> {Ok(self.prop(node,name)?.expect(CHECKED))}
+    fn fit<T:TryFrom<i64>>(&self,name:&str,found:i64)->Result<T> {T::try_from(found).map_err(|_|self.source.error(format!("{name} is outside its valid range")))}
+    fn whole<T:TryFrom<i64>>(&self,name:&str)->Result<T> {self.at(self.one(name).expect(CHECKED),0)}
+    fn opt_whole<T:TryFrom<i64>>(&self,name:&str)->Result<Option<T>> {self.one(name).map(|node|self.at(node,0)).transpose()}
+    fn at<T:TryFrom<i64>>(&self,node:&Node,index:usize)->Result<T> {self.fit(node.name(),integer(node,index).ok_or_else(||self.source.error(format!("{} requires an integer within the signed integer range",node.name())))?)}
+    fn prop<T:TryFrom<i64>>(&self,node:&Node,name:&str)->Result<Option<T>> {node.prop(name).map(|found|self.fit(name,found.as_integer().ok_or_else(||self.source.error(format!("{name} requires an integer within the signed integer range")))?)).transpose()}
+    fn need<T:TryFrom<i64>>(&self,node:&Node,name:&str)->Result<T> {Ok(self.prop(node,name)?.expect(CHECKED))}
     fn id(&self,category:&str,name:&str)->Result<u16> {self.ids.values.get(&(category.to_owned(),name.to_owned())).copied().ok_or_else(||self.source.error(format!("unknown {category} {name}")))}
     fn own(&self)->Result<u16> {self.id(self.source.category(),self.source.name()?)}
     fn item(&self,name:&str)->Result<ItemKindId> {self.id("item",name).map(ItemKindId)}
@@ -509,3 +510,19 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod integer_tests {
+    use super::*;
+
+    #[test]
+    fn optional_life_numbers_fail_when_the_integer_exceeds_the_signed_domain() {
+        for text in ["book \"test\" { copies 9223372036854775808; }","book \"test\" { copies 1 amount=18446744073709551615; }"] {
+            let node=crate::kdl::parse(text).unwrap().remove(0);
+            let source=SourceNode {node,path:"life.kdl".into(),line:1};
+            let fields=&[opt("copies",W).with(&[("amount",Is::Whole,false)])];
+            let error=check(&source,fields).unwrap_err().to_string();
+            assert!(error.contains("life.kdl:1")&&error.contains("outside the signed integer range"),"{error}");
+        }
+    }
+}

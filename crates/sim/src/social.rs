@@ -1235,6 +1235,25 @@ mod tests {
         let mut world=World::new(&c,&a2_battle::BattlePack::default(),1);world.queue.clear();world
     }
 
+    #[test]
+    fn restored_raid_obligations_allow_every_signer_and_reject_more_than_the_roster() {
+        let mut content=fixture().content.as_ref().clone();
+        content.bosses[0].phases.push(BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(0),hp:10});
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.queue.clear();
+        world.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+        for raw in 1..world.players.len() {
+            world.propose(PlayerId(u32::try_from(raw).unwrap()),PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();
+            reply_latest(&mut world,PlayerId(0));
+        }
+        assert_eq!(world.standing.commitments[0].obligations.len(),world.players.len());
+        let content=world.content.clone();let battle=world.battle.clone();
+        World::restore(&content,&battle,&world.snapshot()).unwrap();
+        let duplicate=world.standing.commitments[0].obligations[0].clone();
+        world.standing.commitments[0].obligations.push(duplicate);
+        assert!(World::restore(&content,&battle,&world.snapshot()).unwrap_err().contains("raid signup obligations exceed"));
+        assert!(World::restore_decoded(&content,&battle,world).unwrap_err().contains("raid signup obligations exceed"));
+    }
+
     fn native_fixture()->World {
         let mut content=fixture().content.as_ref().clone();
         for name in ["policy-potion-by-boldness","policy-retreat-by-boldness","policy-talk-by-sociability","policy-share-by-greed"] {

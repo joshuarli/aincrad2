@@ -1,7 +1,7 @@
 //! Medicine: how well a wound is dressed, how one left open goes bad, bleeding out, what
 //! a town's healer and a medic's practice charge, and foraging.
 
-use a2_base::fixed::mul_div;
+use a2_base::fixed::{ceil_div,mul_div};
 use a2_base::ids::{ConditionId, ItemKindId, LocationId};
 use serde::{Deserialize, Serialize};
 use crate::Content;
@@ -99,7 +99,12 @@ impl MedicineDef {
         let at = usize::from(dressing).min(QUALITIES - 1);
         let base = i64::from(self.chance[at]) + i64::from(self.rise[at]) * i64::from(days);
         let grave = i64::from(self.severity_share[usize::from(severity.clamp(1, 3)) - 1]);
-        u16::try_from(mul_div(base * grave, i64::from(foul), 1_000_000).clamp(0, 1000)).expect("clamped")
+        let weighted=base*grave;
+        let foul=i64::from(foul);
+        if foul==0 {return 0;}
+        // Severity is checked first; certainty bounds the remaining fouling product.
+        if weighted>=ceil_div(1_000_000_000,foul) {return 1000;}
+        u16::try_from(mul_div(weighted,foul,1_000_000)).expect("below certainty")
     }
     /// Which stage of an infection a condition is, counted from 0; `None` for any other condition.
     pub fn stage(&self, condition: ConditionId) -> Option<usize> { self.stages.iter().position(|stage| *stage == condition) }
@@ -166,5 +171,27 @@ mod tests {
         assert_eq!((rules.town_fee(false, None), rules.town_fee(true, None), rules.town_fee(false, Some(1)), rules.town_fee(true, Some(2))), (60, 100, 260, 600));
         assert_eq!((rules.practice_fee(false, None), rules.practice_fee(true, Some(2))), (42, 420));
         assert_eq!(CarePlace::ALL.iter().map(|place| place.name()).collect::<Vec<_>>(), ["fight", "road", "town", "practice"]);
+    }
+}
+
+#[cfg(test)]
+mod infection_numeric_tests {
+    use super::*;
+    #[test]
+    fn capped_infection_matches_one_exact_floor_across_thresholds_and_full_time() {
+        let mut rules=MedicineDef::default();
+        for (chance,rise,grave,foul) in [(1,0,999,1001),(999,1,1000,1000),(1000,1,1000,1000),(u16::MAX,u16::MAX,u16::MAX,u16::MAX),(0,u16::MAX,0,u16::MAX),(u16::MAX,u16::MAX,u16::MAX,0)] {
+            rules.chance.fill(chance);rules.rise.fill(rise);rules.severity_share.fill(grave);
+            for days in [0,1,2,1000,u32::MAX/1440,u32::MAX] {
+                let base=i128::from(chance)+i128::from(rise)*i128::from(days);
+                let weighted=base*i128::from(grave);
+                if i64::try_from(weighted).is_err() {
+                    assert!(std::panic::catch_unwind(||rules.infection_chance(0,days,3,foul)).is_err());
+                } else {
+                    let exact=(weighted*i128::from(foul)).div_euclid(1_000_000).clamp(0,1000);
+                    assert_eq!(i128::from(rules.infection_chance(0,days,3,foul)),exact);
+                }
+            }
+        }
     }
 }

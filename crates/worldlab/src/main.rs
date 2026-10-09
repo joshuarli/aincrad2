@@ -655,8 +655,10 @@ fn run_metrics(run:&MeasuredRun)->Result<Metrics> {
     measured.values.insert("story.recognition_micros".into(),i64::try_from(run.recognition_micros)?);
     if let Some(cost)=run.day100_ns_per_decision {measured.values.insert("day100_ns_per_decision".into(),i64::try_from(cost)?);}
     let decisions=measured.values["decision_count"];
-    if elapsed>0 {measured.values.insert("decisions_per_second".into(),a2_base::fixed::mul_div(decisions,1_000_000,elapsed));}
-    if decisions>0 {measured.values.insert("ns_per_decision".into(),a2_base::fixed::mul_div(elapsed,1000,decisions));}
+    // Full-population decision totals and native elapsed time may need wide unit
+    // conversion products even when their final rates fit the report contract.
+    if elapsed>0 {measured.values.insert("decisions_per_second".into(),i64::try_from((i128::from(decisions)*1_000_000).div_euclid(i128::from(elapsed)))?);}
+    if decisions>0 {measured.values.insert("ns_per_decision".into(),i64::try_from((i128::from(elapsed)*1000).div_euclid(i128::from(decisions)))?);}
     measured.values.insert("peak_allocation_bound_bytes".into(),i64::try_from(run.peak_state.bytes)?);
     for (name,value) in [("minute",u64::from(run.peak_state.at.0)),("propagation_bytes",run.peak_state.propagation_bytes),("observer_bytes",run.peak_state.observer_bytes),("other_bytes",run.peak_state.bytes-run.peak_state.propagation_bytes-run.peak_state.observer_bytes)] {
         measured.values.insert(format!("peak_allocation_bound.{name}"),i64::try_from(value)?);

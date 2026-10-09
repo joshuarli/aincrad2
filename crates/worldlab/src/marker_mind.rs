@@ -2,18 +2,20 @@
 
 use super::Result;
 use super::balance_markers::Context;
-use a2_base::{SimTime,fixed::mul_div};
+use a2_base::SimTime;
 use a2_content::runtime::FactName;
 use a2_protocol::ReasonRef;
 use a2_sim::{World,state::Life,tuning_trace::TuningEvent};
 use serde_json::{Value,json};
 use std::collections::{BTreeMap,BTreeSet};
 
+// A full run can retain enough voluntary switches that scaling the daily
+// actor-time rate needs a wider product than its final integer reading.
 fn reading(section:&str,marker:&str,day:u32,numerator:u64,denominator:u64)->Value {
     json!({"section":section,"marker":marker,"day":day,
         "status":if denominator>0 {"observed"}else{"unobserved"},
         "numerator":numerator,"denominator":denominator,
-        "value_milli":if denominator>0 {Some(mul_div(i64::try_from(numerator).expect("marker count fits"),1000,i64::try_from(denominator).expect("marker denominator fits")))}else{None},
+        "value_milli":if denominator>0 {Some(i64::try_from((i128::from(i64::try_from(numerator).expect("marker count fits"))*i128::from(1000)).div_euclid(i128::from(i64::try_from(denominator).expect("marker denominator fits")))).expect("mind rate fits"))}else{None},
         "reason":if denominator>0 {None}else{Some("zero denominator")}})
 }
 fn missing(section:&str,marker:&str,day:u32,reason:&str)->Value {
@@ -281,4 +283,17 @@ mod tests {
             end_reason:a2_sim::tuning_trace::EpisodeEnd::Completed,xp:Some(20),col:Some(30)};
         assert!(matches!(&prefix_events(&[event],50)[0],TuningEvent::Episode {end:SimTime(50),xp:None,col:None,..}));
     }
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::*;
+    #[test]
+    fn switches_per_actor_day_support_full_population_and_counter_ranges() {
+        let actor_count=u64::from(u16::MAX)*u64::from(u32::MAX);
+        let row=reading("mind","switches",7,actor_count*1440,actor_count);
+        assert_eq!(row["value_milli"],1440000);
+        assert_eq!(row["numerator"],actor_count*1440);
+    }
+
 }

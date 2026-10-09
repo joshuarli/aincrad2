@@ -182,6 +182,15 @@ and `make battle-content` run the builds into
 
 ### The reader
 
+Plain decimal integer tokens range from `-9223372036854775808` through
+`18446744073709551615`. Content arithmetic and the numeric authoring inventory
+use signed 64-bit integers; upper unsigned values are supported only by fields
+with an unsigned 64-bit contract, such as scenario seeds and native exercise
+budgets. A present integer outside a field's range is an error, including optional
+fields. Signed day and minute offsets in story fixtures are combined with checked
+64-bit arithmetic before checking the unsigned 32-bit simulation minute. A time
+property with a noninteger value is an error.
+
 The reader (`crates/cardinal/src/kdl.rs`) accepts exactly this:
 
 - **Nodes** with a name (a bare word or a quoted string), positional arguments and

@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap,BTreeSet};
 use hashbrown::HashSet;
-use a2_base::{SimTime,ids::*,time::{MINUTES_PER_DAY,T0_MINUTE_OF_DAY},fixed::mul_div};
+use a2_base::{SimTime,ids::*,time::{MINUTES_PER_DAY,T0_MINUTE_OF_DAY}};
 use a2_protocol::Action;
 use a2_sim::{World,bridge::FightResult,state::{DayMark,Life},tuning_trace::{TuningEvent,SkillLearningSource,EncounterOutcome}};
 use serde_json::{Value,json};
@@ -28,8 +28,10 @@ struct Window {
     encounter_days:BTreeSet<u32>,
 }
 
+// Captured lifetime counts keep their original report range while their ratio
+// may fit after division even when scaling the numerator exceeds i64.
 fn share(n:u64,d:u64)->Option<i64> {
-    if d==0 {None} else {Some(mul_div(i64::try_from(n).expect("measurement numerator fits"),1000,i64::try_from(d).expect("measurement denominator fits")))}
+    if d==0 {None} else {Some(i64::try_from((i128::from(i64::try_from(n).expect("measurement numerator fits"))*i128::from(1000)).div_euclid(i128::from(i64::try_from(d).expect("measurement denominator fits")))).expect("measurement ratio fits"))}
 }
 
 impl Window {

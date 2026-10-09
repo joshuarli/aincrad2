@@ -382,12 +382,29 @@ impl Content {
                 expected: PACK_FORMAT,
             });
         }
+        c.validate_numeric_rules().map_err(LoadError::Runtime)?;
         c.validate_armor_slots().map_err(LoadError::Runtime)?;
         c.validate_dwelling_capacities().map_err(LoadError::Runtime)?;
         c.validate_public_briefings().map_err(LoadError::Runtime)?;
         c.resolve_runtime().map_err(LoadError::Runtime)?;
         if !c.meta.sources.is_empty() && c.retired.is_empty() { c.validate_runtime().map_err(LoadError::Runtime)?; }
         Ok(c)
+    }
+
+    // These authored probability and catch-table contracts also apply to decoded
+    // partial packs and directly constructed content used by runtime entry points.
+    fn validate_numeric_rules(&self)->Result<(),String> {
+        let angling=&self.angling;
+        if angling.empty_at_master>angling.empty_at_novice||angling.empty_at_novice>1000||angling.contest_floor>angling.contest_cap||angling.contest_cap>1000||angling.grade_luck>1000 {
+            return Err("angling chances must be in 0..1000, with master emptiness no greater than novice emptiness and contest floor no greater than cap".into());
+        }
+        for water in &self.waters {
+            let total=water.catches.iter().try_fold(0u32,|sum,line|sum.checked_add(u32::from(line.weight)));
+            if total!=Some(1000) {return Err(format!("water {}: catch weights must add to 1000",water.name));}
+        }
+        if self.deeds.iter().any(|deed|deed.regard.unsigned_abs()>1000) {return Err("deed regard must be in -1000..1000".into());}
+        if self.chance_rules.iter().any(|row|row.lean>if row.kind==crate::DrawKind::FortuneKind {167}else{50}) {return Err("chance lean exceeds its ceiling".into());}
+        Ok(())
     }
 
     fn validate_armor_slots(&self)->Result<(),String> {
@@ -535,4 +552,60 @@ mod tests {
             Err(LoadError::NotAPack)
         ));
     }
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::*;
+    #[test]
+    fn numeric_ingresses_reject_authored_probability_boundaries() {
+        for field in ["empty", "luck", "contest", "master", "floor"] {
+            let mut content=Content::empty("numeric-ingress");
+            match field {
+                "empty"=>content.angling.empty_at_novice=1001,
+                "luck"=>content.angling.grade_luck=1001,
+                "contest"=>content.angling.contest_cap=1001,
+                "master"=>content.angling.empty_at_master=1,
+                "floor"=>content.angling.contest_floor=1,
+                _=>unreachable!(),
+            }
+            assert!(Content::from_bytes(&content.to_bytes()).is_err(),"{field}");
+            assert!(content.validate_runtime().unwrap_err().contains("angling"),"{field}");
+            assert!(content.resolve_runtime().unwrap_err().contains("angling"),"{field}");
+            assert!(content.validate_runtime_cache().unwrap_err().contains("angling"),"{field}");
+        }
+        let mut content=Content::empty("numeric-ingress");
+        content.angling.empty_at_novice=1000;content.angling.empty_at_master=1000;
+        content.angling.grade_luck=1000;content.angling.contest_cap=1000;content.angling.contest_floor=1000;
+        content.resolve_runtime().unwrap();
+        assert_eq!(Content::from_bytes(&content.to_bytes()).unwrap(),content);
+    }
+
+    #[test]
+    fn water_and_deed_numeric_contracts_cover_loaded_partial_packs() {
+        let mut content=Content::empty("numeric-ingress");
+        content.waters.push(WaterDef {id:a2_base::ids::WaterId(0),name:"Mere".into(),location:a2_base::ids::LocationId(0),hidden:false,describe:String::new(),stock_per_day:0,named_fish:None,catches:Vec::new()});
+        assert!(Content::from_bytes(&content.to_bytes()).unwrap_err().to_string().contains("catch weights"));
+        content.waters[0].catches.push(CatchDef {fish:a2_base::ids::ItemKindId(0),weight:1000,min_proficiency:0,hours:None,weather:None,bait:None});
+        assert!(Content::from_bytes(&content.to_bytes()).is_ok());
+        content.waters[0].catches[0].weight=1001;
+        assert!(content.validate_runtime().unwrap_err().contains("catch weights"));
+        content.waters.clear();
+        content.deeds.push(DeedDef {id:a2_base::ids::DeedKindId(0),name:"deed".into(),describe:String::new(),witness:DeedWitness::Actors,unit:DeedUnit::Event,every:1,weight:u16::MAX,regard:1000,news:a2_base::Permille::ONE,decay_per_day:0});
+        for regard in [-1000,1000] {content.deeds[0].regard=regard;assert!(Content::from_bytes(&content.to_bytes()).is_ok());}
+        for regard in [-1001,1001,i16::MIN] {content.deeds[0].regard=regard;assert!(Content::from_bytes(&content.to_bytes()).is_err());assert!(content.validate_runtime().unwrap_err().contains("regard"));}
+    }
+
+    #[test]
+    fn chance_lean_ingress_uses_each_authored_draw_ceiling() {
+        for (kind,ceiling) in [(DrawKind::Bite,50),(DrawKind::FortuneKind,167)] {
+            let mut content=Content::empty("numeric-ingress");
+            content.chance_rules.push(ChanceRuleDef {kind,tag:a2_base::rng::RngTag::Fishing,good:GoodDraw::Success,lean:ceiling});
+            assert!(Content::from_bytes(&content.to_bytes()).is_ok());
+            content.chance_rules[0].lean+=1;
+            assert!(Content::from_bytes(&content.to_bytes()).unwrap_err().to_string().contains("lean"));
+            assert!(content.validate_runtime().unwrap_err().contains("lean"));
+        }
+    }
+
 }
