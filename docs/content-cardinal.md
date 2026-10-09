@@ -48,6 +48,7 @@ content/
                            weapon of the kind, and the words for it
     natural/               weapons creatures are born with
   apothecary/  larder/     remedies, tools and food that belong to no floor, with their codex
+  garden/                  the crops of shared plants, their seeds and produce, with their codex
   cast/                    the authored people, one file each
   whimsy/                  conditions and chronicle kinds of the whimsy layer
   icons/                   palette.kdl and shapes/*.svg (ICONS.md)
@@ -61,6 +62,8 @@ content/
       items.kdl  quests.kdl  town.kdl  dwellings.kdl  lodgings.kdl  workshop.kdl
       larder.kdl  waters.kdl  library.kdl  making.kdl  shelf.kdl  dungeon.kdl
       moments.kdl  whimsy-larder.kdl
+      gardens.kdl          the floor's plots (each garden dwelling's and the towns' allotments),
+                           and the crops and seeds of the floor's own plants
       codex.kdl  whimsy-codex.kdl   what is said of the floor's things (pack "codex")
   cards/
     pack-01/ ... pack-05/  content-card packs as received (JSON); not compiled
@@ -572,6 +575,7 @@ instant (any number per turn; its minutes are normally 0).
 | `treat(patient)` | 45 min | safe place | sets and dresses wounds |
 | `rest-to-heal(hours)` | 4–6 h | inn | rest, with wounds mending faster |
 | `relax(hours)` | 1–6 h | where the pastime is | a pastime, to ease |
+| `garden(plot, work)` | 1 h | a garden plot one may work | `sow(seed)` a free plot in season (an allotment's rent paid), `tend` one's crop, `harvest` it when ripe |
 | `picnic` | 1 h | a view at its hour | shared food with a friend |
 | `confide`, `keep-wake` | ≤ 1 h | with the friend | ease another's nerve |
 | `relationship`, `care-for-spouse` | ≤ 6 h | agreed place | an agreed date, wedding or reconciliation; staying with a spouse |
@@ -597,8 +601,8 @@ instant (any number per turn; its minutes are normally 0).
 | bands and guilds | `found-band`, `leave-group`, `group-policy`, `give-purse`, `pay-from-purse`, `group-stow`, `group-take`, and the guild acts of `guilds.kdl` ([GUILDS.md](GUILDS.md)) |
 | crime, relationships, whimsy | the acts of `crime.kdl`, `violence.kdl`, `verbs-relationships.kdl`, `whimsy.kdl`, `rituals.kdl` and `content/whimsy/` |
 
-There are 21 actions and 80 acts, one resolver each (the registry's `RESOLVERS` lists
-the same 101). `attend` (used in methods) is a step macro over `travel` + `wait`, not
+There are 22 actions and 80 acts, one resolver each (the registry's `RESOLVERS` lists
+the same 102). `attend` (used in methods) is a step macro over `travel` + `wait`, not
 a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
 comes from the verb declarations ([protocol.md](protocol.md)).
 
@@ -730,6 +734,16 @@ for other behavior and adds no per-agent state.
   on an ingredient or a fish; `prepare` needs `raw-risk`. A food or drink recipe that names a prepared
   ingredient carries the same `step`; a `step` must prepare something the recipe asks for, and only a
   food or drink recipe has one. A pack with look-alike doubles has the `ingredient-harm` fact.
+- **Gardens.** One `garden "rules"` block names the four seasons once each by the day of the year
+  they begin; a `soil` bears a positive share. A `crop` is named for the ingredient it yields (no
+  two crops yield the same one), is sown from an item of kind `seed` that sows nothing else, names
+  each season it may be sown in once with a share in 1..1000, and its `stray`, if any, is the
+  look-alike double of a countryside find. Every seed sows a crop and every `from how="garden"`
+  ingredient is some crop's yield. A `plot` is either a dwelling's garden (`dwelling`; the dwelling
+  has the `garden` feature and that one plot, which stands where it does) or a town allotment
+  (`location` a town, and a `rent` for one crop); `area` is 1..8 beds. Every dwelling with the
+  `garden` feature has its plot. A pack that grows anything has the `garden` verb, the
+  `gardening` skill and the `crop-harvested` and `crop-lost` chronicle kinds.
 - A world storylet is an offer (`kind "offer"`): every role is reachable from the
   deciding person through an indexed relation, it references only view-level
   predicates (never truth), and it carries an offer verb; at most 4 people in all.

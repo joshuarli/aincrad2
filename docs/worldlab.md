@@ -48,6 +48,15 @@ does not set an acceptance tolerance or make a diagnostic population canonical.
 Clear coverage and target labels alone do not establish a sound clear or marker
 acceptance. See [TUNING.md](TUNING.md#3-runs-and-sample-sizes).
 
+Each seed's health report carries `gardens`, read from the final world's garden state and counts (no
+capture needed): the gardens of lived-in dwellings and guild halls, how many were sown in the last thirty
+days (the reading's value) and stand sown now, allotments in use; crops sown, tended and brought in,
+produce, seed saved, crops lost by cause (frost, drought, neglect, blight, the loss of the plot) and those
+who brought in a harvest after a loss (`blights_survived`); strays spotted, taken for the crop and kept for
+medicine; and where harvested produce went as it left a pantry (cooked, brewed, made into remedies, eaten
+raw, sold to a shop, passed to a cook, a mixer or anyone else, still held), what was of no harvest leaving
+first.
+
 Each seed's health report also carries `meals`, read from the passive capture's `Eaten`
 records: every serving eaten or drunk with where it came from at that moment (shop, cooked by
 a named person and whether it was traded, starting stock, loot, found, or unknown). It reports

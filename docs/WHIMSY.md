@@ -180,6 +180,25 @@ look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
   a field tool.
 - **The country changes.** Finds and moments keep their hours, weather and days: mushrooms
   after rain, a plum the morning after a storm, milk drawn only at night.
+- **Gardens grow while their owners are elsewhere.** A dwelling with the `garden` feature has a plot
+  (`floors/<n>/gardens.kdl`), worked by whoever lives there or, where a guild holds the house as its hall,
+  by its members; each town with a grocer lets three allotments for a crop's rent. A plot has an area in
+  beds and a soil (loam, clay, sand, stony: what share it bears, how it shifts the grade, how many dry days
+  it holds water). Grocers sell seed as plain goods; a crop (`garden/crops.kdl`, and the floor's own plants
+  in its `gardens.kdl`) is sown in the seasons it allows, the year's four seasons beginning on the feast
+  days' marks, and is ripe so many days later, as a batch laid down is. Each day turns on the one weather
+  of the day: snow is frost and kills what is not hardy; clear and windy days dry a bed and rain, fog and
+  snow wet it, and a crop that goes past its thirst untended dies of drought; four days untended and it
+  loses care, and a crop gone below three tenths of its care, or ripe and left a week, is lost to neglect;
+  on a wet day blight may take it, more often for poor care, less for a gardener's reach. Tending waters a
+  bed and restores care, and counts toward the gardener's way of life. A harvest bears by beds, soil, the
+  season it was sown in, care and the gardener's reach, at a grade from plain up by soil, care and skill,
+  and a harvest better than plain gives a seed back. Four crops (radish, leek, rye, mint) can bring up the
+  look-alike double of their wild find among them: whoever knows it or has the gardening and the eye for
+  it pulls it, and keeps it only if a remedy is made of it (the crocus salve and the ergot draught, which a
+  knowing mixer can make and nobody can cook into food); anyone else brings it in with the crop, holds it
+  to be what it looks like, and learns otherwise as the countryside teaches. `crop-harvested` and
+  `crop-lost` are told; `worldlab health` reads the gardens in its `gardens` section.
 
 The countryside now has twelve finds and ten true fares on each built floor,
 twelve honest doubles (and four more, on the second, third, fourth and sixth floors, from the poison judgement), and tastes for all twenty-five eligible creatures.

@@ -126,6 +126,7 @@ Players have **three skill slots**; the third opens at `third-slot-level` (level
 | **Fishing** | fishing; the Angler's slot |
 | **First Aid** | tending people: binding, setting, dosing |
 | **Foraging** | knowing what grows where and what it is good for |
+| **Gardening** | sowing, tending and bringing in a plot: its reach is a bigger, better harvest, fewer crops lost to blight and an eye for a poisonous look-alike come up among the crop. Anyone may garden plainly; it grows only while slotted |
 
 Slotting a skill is an instant act (`set-skill-slot`). Removing a skill from a
 slot **resets its proficiency to zero** (as in canon). That one rule turns
@@ -142,7 +143,8 @@ one of the first two slots, or if both are full in the slot with the least profi
 proficiency that would be lost, so late switches happen only when the case is strong.
 Careers therefore gate on *can slot* the skill, not on *already has* it. Once open, the
 third slot goes to the craft of a book the person holds, or to Searching for someone who
-knows of a chest or leans curious; anyone else keeps it free.
+knows of a chest or leans curious, or to Gardening for someone whose home or guild hall has a
+garden; anyone else keeps it free. No career takes Gardening, so it costs no career its slot.
 
 Proficiency is `Permille`-scaled (0..1000); each gain is scaled by the headroom left and the
 person's own learning rate, `gain × rate × (1000 − proficiency) / 1,000,000` rounded up. The
@@ -296,6 +298,17 @@ What might turn on them includes what they have been made ill by or told harms: 
 `ingredient-harm` belief for a look-alike double (by eating it, or by being told) does not eat it as a safe supper,
 cooks nothing with it, is not fooled by it again in the field, and does not hand it on; a person who took it for its
 harmless twin and has learned nothing yet does the opposite of each, and is the one it harms.
+
+**Gardens.** A person whose home or guild hall has a garden works it as daily life, in the working day or the
+evening, weighed by the garden rules' `urgency` through `outweighs` like any timed choice: they bring in a ripe crop
+of theirs that stands where they are, then tend one that has gone half the days it bears untended or has suffered,
+and otherwise sow an empty plot here with the crop that bears most for what they make (a mixer's fruit, hops and
+herbs, anyone else's pot), buying one seed from a grocer here when none is held. An allotment is sown, one at a
+time, only by someone with no garden of their own who gardens or keeps their home in that town and so comes back to
+it, and only when its rent and the seed fit what their purse spares. Produce beyond what they keep back for their
+own pot is offered, in passing, by an exchange to a cook (or, for fruit, hops and herbs, a mixer) who is here,
+the most trusted first, at what an angler asks of a cook; a mixer values a garden's produce as a cook values an
+ingredient. All of it is read from `self.making.plots`, the pantry and the shops here.
 
 Hunt preparation budgets fatigue only to the earlier of the emergency threshold and attack-penalty onset
 (`fatigue-penalty-at`, 700); hunt hours use that remaining budget, the hourly cost (`hunt-fatigue`, 200) and

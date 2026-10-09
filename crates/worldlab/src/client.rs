@@ -172,6 +172,17 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         }
         "fish"=>Command::Action(Action::Fish{water:WaterId(number(arg(1,"water ID")?,"water ID")?),hours:number(arg(2,"hours")?.trim_end_matches('h'),"hours")?}),
         "relax"=>Command::Action(Action::Relax{pastime:PastimeId(number(arg(1,"pastime ID")?,"pastime ID")?),hours:number(arg(2,"hours")?.trim_end_matches('h'),"hours")?}),
+        // garden <plot ID> sow <seed> | tend | harvest
+        "garden"=>{
+            let plot=a2_base::ids::PlotId(number(arg(1,"plot ID")?,"plot ID")?);
+            let work=match arg(2,"sow, tend or harvest")? {
+                "sow"=>{arg(3,"seed")?;a2_protocol::GardenWork::Sow{seed:item_kind(content,&words[3..].join(" "))?}},
+                "tend"=>a2_protocol::GardenWork::Tend,
+                "harvest"=>a2_protocol::GardenWork::Harvest,
+                other=>return Err(format!("garden work is sow, tend or harvest, not {other}").into()),
+            };
+            Command::Action(Action::Garden{plot,work})
+        }
         "consume"=>Command::Act(Act::Consume{kind:item_kind(content,arg(1,"kind")?)?,grade:number(arg(2,"grade")?,"grade")?}),
         // A place is rented by its name, however many words that is, or by its ID.
         "rent"=>{
