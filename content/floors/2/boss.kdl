@@ -190,7 +190,7 @@ battle {
     }
 
     equipment "asterius-the-taurus-king-axe" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="greataxe" power=15 channel="slash" penetration=350 hands=2 block=5
+        weapon family="greataxe" power=10 channel="slash" penetration=350 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=0
         grants "asterius-the-taurus-king-axe-measure"
         grants "asterius-the-taurus-king-horn-jut"

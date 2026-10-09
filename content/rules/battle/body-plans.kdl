@@ -65,9 +65,11 @@ body-plan "giant" engage=3 {
     }
     part "left-arm" parent="torso" weight=12 integrity=95 tags="arm limb" severable=#true vital-share=300 side="left" {
         capacity "grip" 500
+        slot "off-hand"
     }
     part "right-arm" parent="torso" weight=12 integrity=95 tags="arm limb" severable=#true vital-share=300 side="right" {
         capacity "grip" 500
+        slot "main-hand"
     }
     part "left-leg" parent="torso" weight=11 integrity=120 tags="leg limb" vital-share=450 side="left" {
         capacity "mobility" 500

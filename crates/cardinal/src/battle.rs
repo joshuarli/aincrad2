@@ -1512,6 +1512,31 @@ mod tests {
     }
 
     #[test]
+    fn shipped_species_can_grip_their_carried_weapons() {
+        let (pack, _) = compile_battle_unlocked(&root().join("content")).unwrap();
+        let grip = pack.core.grip.expect("the shipped battle pack names its grip capacity");
+        let mut problems = Vec::new();
+        for species in &pack.species {
+            let body = &pack.bodies[species.body.index()];
+            let grips = |part: &PartDef| part.capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0);
+            let hands = body.parts.iter().filter(|part| grips(part)).count();
+            for &carried in &species.loadout {
+                let equipment = &pack.equipment[carried.index()];
+                let EquipKind::Weapon(weapon) = &equipment.kind else { continue; };
+                if equipment.natural { continue; }
+                let mount = body.parts.iter().find(|part| part.slots.contains(&equipment.slot));
+                if !mount.is_some_and(grips) {
+                    problems.push(format!("species {:?} carries weapon {:?}, but body {:?} has no gripping mount for slot {:?}", species.name, equipment.name, body.name, pack.slots[equipment.slot.index()]));
+                }
+                if hands < usize::from(weapon.hands) {
+                    problems.push(format!("species {:?} carries weapon {:?}, which needs {} hands, but body {:?} has {hands}", species.name, equipment.name, weapon.hands, body.name));
+                }
+            }
+        }
+        assert!(problems.is_empty(), "carried weapons must be usable on an uninjured body:\n  {}", problems.join("\n  "));
+    }
+
+    #[test]
     fn company_rules_reject_negative_or_unbounded_support() {
         for (index,from,to,message) in [
             (0,"tempo-company-deed-share 100","tempo-company-deed-share -1","company deed share and cap"),
