@@ -132,6 +132,28 @@ const ALLOWANCES: &[Allowance] = &[
         why: "the floor's meat is a crocodile's, a crab's and a turtle's: three kinds of creature, and the crab is built on the turtle's body plan" },
     Allowance { problem: "floor-08 / water hollow-trunk-backwater: is hidden and its zone `hollow-trunk` is open: a hidden water is in a hidden zone and only there",
         why: "the floor's hidden place is a nest in the canopy and holds no water; its hidden water is a backwater inside the Hollow Trunk, found by searching there" },
+    // Each floor from the fourth up had its hidden place opened by hand when the ten floors
+    // were made easier to climb. The water there is still hidden and found only by looking,
+    // and a key is still in the chest that stands there; only the place is no longer hidden.
+    Allowance { problem: "floor-04 / water chapel-step-pool: is hidden and its zone `sunken-chapel` is open: a hidden water is in a hidden zone and only there",
+        why: "the Sunken Chapel was the floor's hidden place until it was opened by hand; its pool is still found only by searching there" },
+    Allowance { problem: "floor-05 / water ossuary-sump: is hidden and its zone `sealed-ossuary` is open: a hidden water is in a hidden zone and only there",
+        why: "the Sealed Ossuary was the floor's hidden place until it was opened by hand; its sump is still found only by searching there" },
+    Allowance { problem: "floor-06 / water gale-cleft-underpool: is hidden and its zone `gale-cleft` is open: a hidden water is in a hidden zone and only there",
+        why: "the Gale Cleft was the floor's hidden place until it was opened by hand; its underpool is still found only by searching there" },
+    Allowance { problem: "floor-07 / water smugglers-red-pool: is hidden and its zone `smuggler-s-cove` is open: a hidden water is in a hidden zone and only there",
+        why: "the Smugglers' Cove was the floor's hidden place until it was opened by hand; its pool is still found only by searching there" },
+    Allowance { problem: "floor-09 / water queen-s-road-water: is hidden and its zone `queen-s-way` is open: a hidden water is in a hidden zone and only there",
+        why: "the Queen's Way was the floor's hidden place until it was opened by hand; its water is still found only by searching there" },
+    Allowance { problem: "floor-10 / water hidden-forge-spring-pool: is hidden and its zone `hidden-forge` is open: a hidden water is in a hidden zone and only there",
+        why: "the Hidden Forge was the floor's hidden place until it was opened by hand; its spring is still found only by searching there" },
+    Allowance { problem: "floor-04: 0 keys found in the hidden place where the request asks at least 1", why: "a key of the floor is in a chest in the Sunken Chapel, its hidden place until it was opened by hand" },
+    Allowance { problem: "floor-05: 0 keys found in the hidden place where the request asks at least 1", why: "a key of the floor is in a chest in the Sealed Ossuary, its hidden place until it was opened by hand" },
+    Allowance { problem: "floor-06: 0 keys found in the hidden place where the request asks at least 1", why: "a key of the floor is in a chest in the Gale Cleft, its hidden place until it was opened by hand" },
+    Allowance { problem: "floor-07: 0 keys found in the hidden place where the request asks at least 1", why: "a key of the floor is in a chest in the Smugglers' Cove, its hidden place until it was opened by hand" },
+    Allowance { problem: "floor-08: 0 keys found in the hidden place where the request asks at least 1", why: "a key of the floor is in a chest in the High Nest, its hidden place until it was opened by hand" },
+    Allowance { problem: "floor-09: 0 keys found in the hidden place where the request asks at least 1", why: "a key of the floor is in a chest in the Queen's Way, its hidden place until it was opened by hand" },
+    Allowance { problem: "floor-10: 0 keys found in the hidden place where the request asks at least 1", why: "a key of the floor is in a chest in the Hidden Forge, its hidden place until it was opened by hand" },
     Allowance { problem: "floor-03 / key regina-silk-heart: is not what breaking that part of `nephila-regina` yields",
         why: "the queen is the floor's field boss, and her silk heart is had only if her spinnerets are whole when she dies: the opposite of what a broken part yields, and what the key has asked since it was written" },
     Allowance { problem: "floor-10: 2 attempts at the food of home where the request asks 1",
@@ -143,6 +165,9 @@ const ALLOWANCES: &[Allowance] = &[
 pub struct Checked {
     pub problems: Vec<String>,
     pub allowed: Vec<String>,
+    /// Where a card differs from what the tree has since taken over by hand: the import
+    /// leaves the tree's version as it is, so the card is superseded, not mistaken.
+    pub superseded: Vec<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -155,10 +180,16 @@ struct At<'a> {
 #[derive(Default)]
 struct Report {
     problems: Vec<String>,
+    superseded: Vec<String>,
 }
 
 impl Report {
     fn at(&mut self, at: At<'_>, what: impl Display) { self.problems.push(format!("{} / {} {}: {what}", at.part, at.kind.name(), at.id)); }
+    /// A card differs from what the tree keeps by hand (`held`), or is wrong.
+    fn differs(&mut self, held: bool, at: At<'_>, what: impl Display) {
+        let line = format!("{} / {} {}: {what}", at.part, at.kind.name(), at.id);
+        if held { self.superseded.push(line); } else { self.problems.push(line); }
+    }
     fn part(&mut self, part: &str, what: impl Display) { self.problems.push(format!("{part}: {what}")); }
     /// Something the world has that no card of any floor part answers.
     fn missing(&mut self, kind: Kind, id: &str, what: impl Display) { self.problems.push(format!("floors / {} {id}: {what}", kind.name())); }
@@ -747,10 +778,11 @@ fn book(at: At<'_>, card: &Book, pack: &Pack<'_>, have: &Inventory, report: &mut
     if tiers.contains("rare") && !matches!(how, How::Chest | How::Quest) { report.at(at, "teaches a rare recipe; those are in a chest's or an errand's book"); }
 }
 
-fn chest(at: At<'_>, card: &Chest, pack: &Pack<'_>, have: &Inventory, report: &mut Report) {
+/// `held` says the tree keeps the chest by hand, wherever it now stands.
+fn chest(at: At<'_>, card: &Chest, pack: &Pack<'_>, have: &Inventory, held: bool, report: &mut Report) {
     match have.zones.iter().find(|zone| zone.id == card.zone) {
-        None => report.at(at, format!("zone `{}` does not exist", card.zone)),
-        Some(zone) => if zone.ground != Ground::Labyrinth && !zone.hidden { report.at(at, format!("zone `{}` is not a labyrinth or a hidden place", card.zone)); },
+        None => report.differs(held, at, format!("zone `{}` does not exist", card.zone)),
+        Some(zone) => if zone.ground != Ground::Labyrinth && !zone.hidden { report.differs(held, at, format!("zone `{}` is not a labyrinth or a hidden place", card.zone)); },
     }
     let deepest = 800 + 30 * above(at.part);
     if card.searching_min > deepest { report.at(at, format!("asks searching {}; 0 to {deepest} on its floor", card.searching_min)); }
@@ -903,8 +935,10 @@ fn cast_member(at: At<'_>, card: &CastMember, pack: &Pack<'_>, report: &mut Repo
     if spent - refund != budget { report.at(at, format!("the sheet comes to {} of a budget of {budget}", spent - refund)); }
 }
 
-/// The ids a part's cards carry: well formed, written once, and not those of things that exist.
-fn ids(parts: &[Part], have: &Inventory, report: &mut Report) {
+/// The ids a part's cards carry: well formed, written once, and not those of things that
+/// exist. A thing the tree keeps by hand in a file of this pack's (`kept_items`, by id) is
+/// the card itself, superseded.
+fn ids(parts: &[Part], have: &Inventory, kept_items: &BTreeSet<String>, report: &mut Report) {
     let mut defined: HashMap<(Kind, String), &str> = HashMap::new();
     let mut names: HashMap<(Kind, String), String> = HashMap::new();
     let mut strange: HashSet<&str> = HashSet::new();
@@ -927,7 +961,7 @@ fn ids(parts: &[Part], have: &Inventory, report: &mut Report) {
             // A material card is about a drop that exists, and a key may be one of the
             // world's keys or rare materials under its own id. A town is its zone; a floor's life has no id.
             let reuses = match kind { Kind::Material | Kind::Town | Kind::FloorLife => true, Kind::Key => have.goods.iter().any(|good| good.id == id && matches!(good.kind, GoodKind::Material | GoodKind::Key)), _ => false };
-            if !reuses && let Some(what) = have.exists(&id) { report.at(at, format!("is the id of {} {what} that exists; refer to it, do not define it again", if what == "item" { "an" } else { "a" })); }
+            if !reuses && let Some(what) = have.exists(&id) { report.differs(what == "item" && kept_items.contains(&id), at, format!("is the id of {} {what} that exists; refer to it, do not define it again", if what == "item" { "an" } else { "a" })); }
             match (card.floor(), floor) {
                 (Some(Some(said)), Some(floor)) => if said != floor { report.at(at, format!("is of floor {said} but written in {}", part.part)); },
                 (Some(None), Some(_)) => report.at(at, format!("says it belongs to no floor but is written in {}", part.part)),
@@ -1153,10 +1187,16 @@ fn near_copies(parts: &[Part], report: &mut Report) {
 
 /// Everything wrong with a life pack. An empty list of problems means the pack is whole,
 /// stays on its scales and lists, closes on itself and repeats nothing.
-pub fn check(parts: &[Part], have: &Inventory) -> Checked {
+///
+/// `kept` is what the tree keeps by hand in files a life pack writes, by pack, category
+/// and name. The import leaves those files as they are, so where a card of one of those
+/// things is held to the tree, a difference is the card superseded, not a mistake in it.
+pub fn check(parts: &[Part], have: &Inventory, kept: &[(String, String, String)]) -> Checked {
     let mut report = Report::default();
     let pack = Pack::of(parts);
-    ids(parts, have, &mut report);
+    let held = |category: &str| -> BTreeSet<String> { kept.iter().filter(|(facet, kind, _)| facet == "world" && kind == category).map(|(_, _, name)| crate::cards::hyphenated(name)).collect() };
+    let (kept_items, kept_chests) = (held("item"), held("chest"));
+    ids(parts, have, &kept_items, &mut report);
     for part in parts {
         for card in &part.cards {
             let id = card.id();
@@ -1181,7 +1221,7 @@ pub fn check(parts: &[Part], have: &Inventory) -> Checked {
                 Card::Furnishing(card) => furnishing(at, card, &mut report),
                 Card::Recipe(card) => recipe(at, card, &pack, have, &mut report),
                 Card::Book(card) => book(at, card, &pack, have, &mut report),
-                Card::Chest(card) => chest(at, card, &pack, have, &mut report),
+                Card::Chest(card) => chest(at, card, &pack, have, kept_chests.contains(&card.id), &mut report),
                 Card::FloorLife(card) => floor_life(at, card, &pack, &mut report),
                 Card::Town(card) => town(at, card, &pack, have, &mut report),
                 Card::Dwelling(card) => dwelling(at, card, have, &mut report),
@@ -1198,7 +1238,7 @@ pub fn check(parts: &[Part], have: &Inventory) -> Checked {
     for problem in report.problems {
         match ALLOWANCES.iter().find(|allowance| allowance.problem == problem) { Some(allowance) => allowed.push(format!("{problem} ({})", allowance.why)), None => problems.push(problem) }
     }
-    Checked { problems, allowed }
+    Checked { problems, allowed, superseded: report.superseded }
 }
 
 #[cfg(test)]
@@ -1239,18 +1279,23 @@ mod tests {
     fn shipped() -> Vec<Part> { SHIPPED.iter().chain(&UPPER).map(|text| serde_json::from_str(text).unwrap_or_else(|error| panic!("the shipped pack parses: {error}"))).collect() }
 
     /// What the shipped tree holds with every floor built, apart from what an import of
-    /// this pack wrote into it: the floors above the first are in the tree and not built,
-    /// and the pack that describes them is checked against them all the same.
-    fn every_floor() -> Inventory {
+    /// this pack wrote into it, and what it keeps by hand in files this pack writes: a floor
+    /// the manifest leaves out is checked against all the same.
+    fn every_floor() -> (Inventory, Vec<(String, String, String)>) {
         let whole = crate::import::Reading::whole(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         let (world, battle) = (a2_cardinal::compile(whole.path()).unwrap(), a2_cardinal::battle::compile_battle_unlocked(whole.path()).unwrap().0);
-        Inventory::of(&world, &battle).without(&crate::import::brought(whole.path(), crate::import_life::owns).unwrap())
+        (Inventory::of(&world, &battle).without(&crate::import::brought(whole.path(), crate::import_life::owns).unwrap()), crate::import::taken_over(whole.path(), crate::import_life::owns).unwrap())
     }
 
     #[test]
     fn the_shipped_pack_is_whole_but_for_what_is_allowed_by_name() {
-        let checked = check(&shipped(), &every_floor());
+        let (have, kept) = every_floor();
+        let checked = check(&shipped(), &have, &kept);
         assert_eq!(checked.problems, Vec::<String>::new());
+        // The floors' libraries are kept by hand since their labyrinths were shortened: their
+        // books are the cards' and their chests stand where the levels kept put them. Nothing
+        // else the pack describes is.
+        assert!(!checked.superseded.is_empty() && checked.superseded.iter().all(|card| card.contains(" / book ") || card.contains(" / chest ")), "{:#?}", checked.superseded);
         // Every allowance is still needed: one that matches nothing has outlived its reason.
         for allowance in ALLOWANCES { assert!(checked.allowed.iter().any(|allowed| allowed.starts_with(allowance.problem)), "nothing needs the allowance for `{}`", allowance.problem); }
         assert_eq!(checked.allowed.len(), ALLOWANCES.len());
@@ -1321,7 +1366,7 @@ mod tests {
             ("\"part\": \"shared-cast\"", "\"part\": \"shared-people\"", "shared-people: a part is `shared-rules`, `shared-larder`, `shared-cast`, or `floor-01` to `floor-10`"),
         ] {
             let pack = edited(find, replace).unwrap_or_else(|error| panic!("`{replace}` still parses: {error}"));
-            let problems = check(&pack, inventory()).problems;
+            let problems = check(&pack, inventory(), &[]).problems;
             assert!(problems.iter().any(|problem| problem.contains(expected)), "wanted `{expected}` among {problems:#?}");
         }
     }

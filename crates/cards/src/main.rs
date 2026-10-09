@@ -42,8 +42,8 @@ Commands:
       A frontier pack (parts named floor-NN-bestiary, -country, -places) is given beside the arsenal
       pack whose floors it rewrites, and the two are written as one. A floor the tree keeps by hand
       gets only its new places to live, unless --deepen names it: then its field boss, new creatures
-      and labyrinth levels are written too, in files of their own, and the way from the last level
-      the floor had to its boss room is taken out of the file kept by hand that declares it.
+      and labyrinth levels are written too, in files of their own, and every way kept by hand that
+      would skip the levels now written between two places of its climb is taken out of its file.
   check-cards <DIR>... --world <WORLD> --battle <BATTLE>
       Check a pack of content-card parts (`*.json`) against themselves and against what the packs already define.
       A frontier pack is given beside the arsenal pack whose floors it rewrites: the arsenal parts
@@ -203,17 +203,21 @@ fn run(cmd: Cmd) -> Result<()> {
                 Ok(own)
             };
             let authored = |owns: fn(&str) -> bool| -> Result<cards::Inventory> { Ok(inventory.clone().without(&brought(owns)?)) };
-            let (parts, cards, problems, allowed) = match pack {
-                pack::Pack::Arsenal(parts, rewrites) if rewrites.is_empty() => (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), cards::check(&parts, &authored(import::owns)?), Vec::new()),
+            let (parts, cards, problems, allowed, superseded) = match pack {
+                pack::Pack::Arsenal(parts, rewrites) if rewrites.is_empty() => (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), cards::check(&parts, &authored(import::owns)?), Vec::new(), Vec::new()),
                 // The arsenal parts beside a frontier pack are what it is written against: they are read, and checked by themselves.
-                pack::Pack::Arsenal(parts, rewrites) => { let own = brought(import::owns)?; let checked = frontier_check::check(&rewrites, &parts, &inventory, &inventory.clone().without(&own), &compiled, &own); (rewrites.len(), rewrites.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed) }
-                pack::Pack::Life(parts) => { let checked = life_check::check(&parts, &authored(import_life::owns)?); (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed) }
+                pack::Pack::Arsenal(parts, rewrites) => { let own = brought(import::owns)?; let checked = frontier_check::check(&rewrites, &parts, &inventory, &inventory.clone().without(&own), &compiled, &own, &import::taken_over(world, import::any_path)?); (rewrites.len(), rewrites.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed, checked.superseded) }
+                pack::Pack::Life(parts) => { let checked = life_check::check(&parts, &authored(import_life::owns)?, &import::taken_over(world, import_life::owns)?); (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed, checked.superseded) }
             };
             #[allow(clippy::print_stdout)]
             {
                 for allowance in &allowed { println!("allowed: {allowance}"); }
+                for card in &superseded { println!("superseded by what the tree keeps by hand: {card}"); }
                 for problem in &problems { println!("{problem}"); }
-                println!("{parts} parts, {cards} cards, {} problems{}", problems.len(), if allowed.is_empty() { String::new() } else { format!(", {} allowed", allowed.len()) });
+                let mut tally = String::new();
+                if !allowed.is_empty() { tally.push_str(&format!(", {} allowed", allowed.len())); }
+                if !superseded.is_empty() { tally.push_str(&format!(", {} superseded", superseded.len())); }
+                println!("{parts} parts, {cards} cards, {} problems{tally}", problems.len());
             }
             if problems.is_empty() { Ok(()) } else { Err(format!("the pack has {} problems", problems.len()).into()) }
         }

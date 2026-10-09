@@ -372,16 +372,31 @@ fn marked(path: &std::path::Path) -> bool {
 /// as its pack, category and name, of the files `owns` says are that kind of pack's and
 /// that still carry the mark. A directory that is not a content tree was written by
 /// nobody's import and brings nothing.
-pub fn brought(tree: &std::path::Path, owns: fn(&str) -> bool) -> crate::Result<Vec<(String, String, String)>> {
+pub fn brought(tree: &std::path::Path, owns: fn(&str) -> bool) -> crate::Result<Vec<(String, String, String)>> { declared_in(tree, owns, true) }
+
+/// What a tree keeps by hand in the files `owns` says are one kind of pack's: every
+/// declaration, as its pack, category and name, of those files that do not carry the
+/// mark. An import leaves such a file as it is, so a card that describes one of these
+/// things no longer says what the tree holds: it is superseded, and a check that holds
+/// the card to the tree names the difference as that rather than as a mistake.
+pub fn taken_over(tree: &std::path::Path, owns: fn(&str) -> bool) -> crate::Result<Vec<(String, String, String)>> { declared_in(tree, owns, false) }
+
+/// The declarations of the files `owns` says are one kind of pack's, of those that carry
+/// the import's mark or of those that do not, as `marked_as` asks.
+fn declared_in(tree: &std::path::Path, owns: fn(&str) -> bool, marked_as: bool) -> crate::Result<Vec<(String, String, String)>> {
     if !tree.join("pack.kdl").is_file() { return Ok(Vec::new()); }
     let mut files: hashbrown::HashMap<String, bool> = hashbrown::HashMap::new();
     let mut out = Vec::new();
     for declared in a2_cardinal::declarations(tree)? {
-        let imported = *files.entry(declared.path.clone()).or_insert_with(|| owns(&declared.path) && marked(&tree.join(&declared.path)));
-        if imported { out.push((declared.facet.to_owned(), declared.category, declared.name)); }
+        let wanted = *files.entry(declared.path.clone()).or_insert_with(|| owns(&declared.path) && marked(&tree.join(&declared.path)) == marked_as);
+        if wanted { out.push((declared.facet.to_owned(), declared.category, declared.name)); }
     }
     Ok(out)
 }
+
+/// Every path of a tree: whatever kind of pack may have written a file, one without the
+/// mark is kept by hand.
+pub fn any_path(_: &str) -> bool { true }
 
 /// What a tree holds apart from what an earlier import of this kind of pack wrote into
 /// it. A pack is read against this: its own things, written by an earlier import, are
@@ -505,8 +520,8 @@ pub fn apply(tree: &std::path::Path, imported: &Imported, owns: fn(&str) -> bool
 
 /// Takes ways between places out of the files that declare them. This is the one thing
 /// an import does to a file kept by hand, and only where it was asked to deepen a floor
-/// kept by hand: the way from the last level the floor had to its boss room cannot stand
-/// beside the levels that now lie between them.
+/// kept by hand: a way between two places of its climb (two levels the floor had, or its
+/// last level and the boss room) cannot stand beside the levels that now lie between them.
 fn take_out(tree: &std::path::Path, ways: &[String]) -> crate::Result<()> {
     if ways.is_empty() { return Ok(()); }
     let declared = a2_cardinal::declarations(tree)?;
@@ -641,9 +656,10 @@ pub(crate) mod tests {
         // How the floors above the first are lived on is written against the zones and
         // creatures the earlier pack gave them. This pack replaces those floors, so their
         // life goes with them; left in place it would name things that are gone, and the
-        // import would be refused for it.
-        // The traps and hidden rooms of those floors are written by hand against the same zones, and go the same way.
-        for path in sources(&dir).into_keys().filter(|path| (crate::import_life::owns(path) || path.ends_with("/dungeon.kdl")) && path.starts_with("floors/") && !path.starts_with("floors/1/")) { std::fs::remove_file(dir.join(path)).unwrap(); }
+        // import would be refused for it. Everything else of those floors that is kept by
+        // hand (their labyrinths, traps, hidden rooms, moments and codex) is written against
+        // the same zones and creatures, and goes the same way.
+        for path in sources(&dir).into_keys().filter(|path| path.starts_with("floors/") && !path.starts_with("floors/1/") && (crate::import_life::owns(path) || !marked(&dir.join(path)))) { std::fs::remove_file(dir.join(path)).unwrap(); }
         let (have, engine) = authored(&dir, owns).unwrap();
         let parts = crate::cards::read(&root().join("tests/cards/sample")).unwrap();
         assert_eq!(crate::cards::check(&parts, &have), Vec::<String>::new());

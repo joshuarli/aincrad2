@@ -169,13 +169,26 @@ struct Check<'a> {
     world: &'a Content,
     /// The names of what the arsenal import declared in the world pack, by category.
     own: &'a [(String, String, String)],
+    /// What the tree keeps by hand, by pack, category and name: an import leaves it as it is.
+    kept: &'a [(String, String, String)],
     problems: std::cell::RefCell<Vec<String>>,
+    superseded: std::cell::RefCell<Vec<String>>,
 }
 
 fn within<T: PartialOrd + Copy>(value: T, range: (T, T)) -> bool { value >= range.0 && value <= range.1 }
 
 impl<'a> Check<'a> {
     fn at(&self, part: &str, kind: &str, id: &str, what: String) { self.problems.borrow_mut().push(format!("{part} / {kind} {id}: {what}")); }
+
+    /// Whether the tree keeps a thing of the world pack by hand.
+    fn held(&self, category: &str, name: &str) -> bool { self.kept.iter().any(|(facet, kind, known)| facet == "world" && kind == category && known == name) }
+
+    /// Where a card differs from what the tree holds: a problem with the card, or, where the
+    /// tree keeps the thing by hand, a card the tree has superseded.
+    fn differs(&self, held: bool, part: &str, kind: &str, id: &str, what: String) {
+        let line = format!("{part} / {kind} {id}: {what}");
+        if held { self.superseded.borrow_mut().push(line); } else { self.problems.borrow_mut().push(line); }
+    }
 
     fn before(&self, floor: u8) -> Before<'a> {
         let mut before = Before::default();
@@ -233,20 +246,25 @@ const ALLOWED: [(&str, &str); 1] = [
     ("floor-03-places / level fogbound-ascent: meets the new creature mist-moth below the fourth level", "the level meets two kinds of creature and a level meets at least two, so the moth cannot be taken out without choosing what replaces it"),
 ];
 
-/// What a check found: the problems, and the places the pack leaves the request that are allowed, each with its reason.
+/// What a check found: the problems, the places the pack leaves the request that are
+/// allowed, each with its reason, and where a card differs from what the tree has since
+/// taken over by hand, which the tree's version supersedes.
 pub struct Checked {
     pub problems: Vec<String>,
     pub allowed: Vec<String>,
+    pub superseded: Vec<String>,
 }
 
 /// Everything wrong with a frontier pack, each as `part / kind id: what`.
 ///
 /// `arsenal` is the pack it rewrites, `tree` everything the content tree holds with the
 /// floors the pack describes built, `authored` the same without what an arsenal import
-/// wrote into it, `world` the compiled world pack of that tree, and `own` the
-/// declarations the arsenal import wrote.
-pub fn check(parts: &[Part], arsenal: &[PackPart], tree: &Inventory, authored: &Inventory, world: &Content, own: &[(String, String, String)]) -> Checked {
-    let check = Check { arsenal, tree, authored, world, own, problems: std::cell::RefCell::new(Vec::new()) };
+/// wrote into it, `world` the compiled world pack of that tree, `own` the declarations
+/// the arsenal import wrote, and `kept` the declarations of the tree's files that carry
+/// no import's mark. Where a card is held to the tree and the tree keeps that thing by
+/// hand, a difference is the card superseded, not a mistake in it.
+pub fn check(parts: &[Part], arsenal: &[PackPart], tree: &Inventory, authored: &Inventory, world: &Content, own: &[(String, String, String)], kept: &[(String, String, String)]) -> Checked {
+    let check = Check { arsenal, tree, authored, world, own, kept, problems: std::cell::RefCell::new(Vec::new()), superseded: std::cell::RefCell::new(Vec::new()) };
     for part in parts { check.problems.borrow_mut().extend(part.lacking.iter().cloned()); }
     asked(&check, parts);
     ids(&check, parts);
@@ -263,7 +281,7 @@ pub fn check(parts: &[Part], arsenal: &[PackPart], tree: &Inventory, authored: &
     }
     near_copies(&check, parts);
     let (allowed, problems): (Vec<String>, Vec<String>) = check.problems.into_inner().into_iter().partition(|problem| ALLOWED.iter().any(|(known, _)| known == problem));
-    Checked { problems, allowed: allowed.into_iter().map(|problem| { let why = ALLOWED.iter().find(|(known, _)| *known == problem).map_or("", |(_, why)| why); format!("{problem} ({why})") }).collect() }
+    Checked { problems, allowed: allowed.into_iter().map(|problem| { let why = ALLOWED.iter().find(|(known, _)| *known == problem).map_or("", |(_, why)| why); format!("{problem} ({why})") }).collect(), superseded: check.superseded.into_inner() }
 }
 
 /// Each part holds what the request asks of it and nothing else, and no part is missing.
@@ -600,11 +618,13 @@ fn country(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &B
             None => wrong("is no zone the floor has; a zone is rewritten under its id".to_owned()),
             Some(known) => {
                 if known.name != card.name || known.kind != card.kind || known.hidden != card.hidden { wrong("its name, kind and whether it is hidden are as they were".to_owned()); }
-                // A card of the arsenal pack names a way from one of its ends; the tree has every way of a place.
-                let place = |at: usize| { let name = &check.world.locations[at].name; before.zones.iter().find(|zone| zone.name == *name).map_or_else(|| hyphenated(name), |zone| zone.id.clone()) };
-                let had: BTreeSet<(String, u16)> = check.world.edges.iter().filter_map(|edge| if place(edge.from.index()) == card.id { Some((place(edge.to.index()), edge.minutes)) } else if place(edge.to.index()) == card.id { Some((place(edge.from.index()), edge.minutes)) } else { None }).collect();
+                // A rewritten zone keeps the ways the arsenal pack gave it. A card of that pack names a
+                // way from one of its ends, so they are read as its import writes them: each way once,
+                // from whichever end names it first. The tree is not asked, since it may since have
+                // changed its ways by hand.
+                let had: BTreeSet<(String, u16)> = crate::import_floors::ways(&before.zones).into_iter().filter_map(|((one, other), minutes)| if one == card.id { Some((other.to_owned(), minutes)) } else if other == card.id { Some((one.to_owned(), minutes)) } else { None }).collect();
                 let has: BTreeSet<(String, u16)> = card.connects.iter().map(|way| (way.to.clone(), way.minutes)).collect();
-                if had != has { wrong(format!("its ways out are {:?}; the ways it has are {:?}", has, had)); }
+                if had != has { wrong(format!("its ways out are {:?}; the ways it had are {:?}", has, had)); }
                 if card.level_min.abs_diff(known.level_min) > 1 || card.level_max.abs_diff(known.level_max) > 1 || card.level_min > card.level_max { wrong(format!("its levels {}..{} are more than one from the {}..{} it had", card.level_min, card.level_max, known.level_min, known.level_max)); }
             }
         }
@@ -648,14 +668,22 @@ fn climb(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
         if level.name.trim().is_empty() || level.describe.trim().is_empty() || level.holds.trim().is_empty() { wrong("has a name, a describe and a holds".to_owned()); }
         if level.level_min > level.level_max || !within(level.level_max - level.level_min.min(level.level_max), (1, 2)) { wrong(format!("its band {}..{} is not two or three levels wide", level.level_min, level.level_max)); }
         // The first floor's tiers keep the bands and the wandering groups they have; every level the pack adds lies in the deep band.
-        let tier = (number == 1 && level.order < bounds.new_from).then(|| check.world.locations.iter().find(|place| hyphenated(&place.name) == level.id)).flatten();
-        match tier {
-            Some(place) => {
-                if (u16::from(level.level_min), u16::from(level.level_max)) != (place.level_min, place.level_max) { wrong(format!("its band is {}..{}; the tier's is {}..{}", level.level_min, level.level_max, place.level_min, place.level_max)); }
+        let is_tier = number == 1 && level.order < bounds.new_from;
+        let tier = is_tier.then(|| check.world.locations.iter().find(|place| hyphenated(&place.name) == level.id)).flatten();
+        match (is_tier, tier) {
+            (_, Some(place)) => {
+                let held = check.held("location", &place.name);
+                if (u16::from(level.level_min), u16::from(level.level_max)) != (place.level_min, place.level_max) { check.differs(held, &part, "level", &level.id, format!("its band is {}..{}; the tier's is {}..{}", level.level_min, level.level_max, place.level_min, place.level_max)); }
                 let kept = place.encounter_table.map(|table| &check.world.encounter_tables[table.index()].groups).is_some_and(|groups| level.encounters.iter().all(|each| groups.iter().any(|group| hyphenated(&check.world.monsters[group.monster.index()].name) == each.monster)) && groups.iter().all(|group| level.encounters.iter().any(|each| hyphenated(&check.world.monsters[group.monster.index()].name) == each.monster && within(group.count, (u16::from(each.count_min), u16::from(each.count_max))))));
-                if !kept { wrong("its wandering groups are not the ones the tier has".to_owned()); }
+                if !kept { check.differs(held, &part, "level", &level.id, "its wandering groups are not the ones the tier has".to_owned()); }
             }
-            None => if !within(level.level_min, bounds.deep_band) || !within(level.level_max, bounds.deep_band) { wrong(format!("its band {}..{} is outside {}..{}", level.level_min, level.level_max, bounds.deep_band.0, bounds.deep_band.1)); },
+            // A tier the tree no longer has was taken out by hand if the tree keeps the floor's
+            // first tier by hand; otherwise the card names a tier that never was.
+            (true, None) => {
+                let held = check.world.locations.iter().find(|place| hyphenated(&place.name) == labyrinth).is_some_and(|first| check.held("location", &first.name));
+                check.differs(held, &part, "level", &level.id, "is a tier of the first floor that the tree does not have".to_owned());
+            }
+            (false, None) => if !within(level.level_min, bounds.deep_band) || !within(level.level_max, bounds.deep_band) { wrong(format!("its band {}..{} is outside {}..{}", level.level_min, level.level_max, bounds.deep_band.0, bounds.deep_band.1)); },
         }
         if let Some(below) = at.checked_sub(1).map(|below| floor.levels[below]) {
             if level.level_min < below.level_min || level.level_max < below.level_max { wrong("its band falls below the level before it".to_owned()); }
@@ -669,14 +697,14 @@ fn climb(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
             (None, false) => {}
         }
         grounds(check, &part, "level", &level.id, &level.ground);
-        meetings(check, &part, "level", &level.id, floor, &level.encounters, level.encounters_per_hour, if tier.is_some() { (1, 1) } else { (2, 4) });
+        meetings(check, &part, "level", &level.id, floor, &level.encounters, level.encounters_per_hour, if is_tier { (1, 1) } else { (2, 4) });
         if number != 1 && level.order <= 3 && let Some(early) = level.encounters.iter().find(|each| fresh.contains(&each.monster.as_str())) { check.at(&part, "level", &level.id, format!("meets the new creature {} below the fourth level", early.monster)); }
         if number == 1 && level.order >= bounds.new_from && (!level.chests.is_empty() || level.encounters.iter().any(|each| !fresh.contains(&each.monster.as_str()) && each.monster != "ruin-kobold-sentinel")) { check.at(&part, "level", &level.id, "a new level of the first floor has no chest and meets the two new creatures or the sentinel".to_owned()); }
         for id in &level.chests {
             if let Some(first) = stood.insert(id, &level.id) { check.at(&part, "level", &level.id, format!("the chest {id} also stands on {first}")); }
             match check.world.chests.iter().find(|chest| hyphenated(&chest.name) == *id) {
                 None => check.at(&part, "level", &level.id, format!("its chest `{id}` is no chest that exists")),
-                Some(chest) => { let stands = hyphenated(&check.world.locations[chest.location.index()].name); if stands != level.id { check.at(&part, "level", &level.id, format!("its chest {id} stands in {stands} in the tree; a chest is where the life of its floor puts it")); } }
+                Some(chest) => { let stands = hyphenated(&check.world.locations[chest.location.index()].name); if stands != level.id { check.differs(check.held("chest", &chest.name), &part, "level", &level.id, format!("its chest {id} stands in {stands} in the tree; a chest is where the life of its floor puts it")); } }
             }
         }
     }
@@ -685,7 +713,7 @@ fn climb(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
     if number != 1 && found.windows(2).any(|pair| pair[1].1 < pair[0].1) { check.problems.borrow_mut().push(format!("{part}: a chest that is easier to find stands above one that is harder")); }
     // A chest the life of the floor puts on a level is on that level's card, the first level's apart: what stood in the one zone the labyrinth was stays there unless a card moves it.
     for level in floor.levels.iter().skip(1) {
-        for chest in check.world.chests.iter().filter(|chest| hyphenated(&check.world.locations[chest.location.index()].name) == level.id) { if !level.chests.contains(&hyphenated(&chest.name)) { check.at(&part, "level", &level.id, format!("the chest {} stands on it in the tree and its card does not list it", hyphenated(&chest.name))); } }
+        for chest in check.world.chests.iter().filter(|chest| hyphenated(&check.world.locations[chest.location.index()].name) == level.id) { if !level.chests.contains(&hyphenated(&chest.name)) { check.differs(check.held("chest", &chest.name), &part, "level", &level.id, format!("the chest {} stands on it in the tree and its card does not list it", hyphenated(&chest.name))); } }
     }
     for card in &floor.grounds {
         if !floor.zones.iter().any(|zone| zone.id == card.zone) { check.at(&part, "zone-ground", &card.zone, "is the ground of no zone the pack rewrites".to_owned()); }
@@ -876,8 +904,8 @@ mod tests {
     use super::*;
     use crate::import::tests::{root, replaceable_tree};
 
-    /// The replaceable arsenal import with its first three floors built.
-    struct Shipped { arsenal: Vec<PackPart>, tree: Inventory, authored: Inventory, world: Content, own: Vec<(String, String, String)> }
+    /// The replaceable arsenal import with its first three floors built, and what it keeps by hand.
+    struct Shipped { arsenal: Vec<PackPart>, tree: Inventory, authored: Inventory, world: Content, own: Vec<(String, String, String)>, kept: Vec<(String, String, String)> }
 
     fn shipped() -> &'static Shipped {
         static SHIPPED: std::sync::OnceLock<Shipped> = std::sync::OnceLock::new();
@@ -887,9 +915,10 @@ mod tests {
             let world = a2_cardinal::compile(reading.path()).unwrap();
             let tree = Inventory::of(&world, &a2_cardinal::battle::compile_battle_unlocked(reading.path()).unwrap().0);
             let own = crate::import::brought(reading.path(), crate::import::owns).unwrap();
+            let kept = crate::import::taken_over(reading.path(), crate::import::any_path).unwrap();
             let crate::pack::Pack::Arsenal(arsenal, _) = crate::pack::read(&[root().join("content/cards/pack-01")]).unwrap() else { panic!("pack 01 is an arsenal pack") };
             std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
-            Shipped { arsenal, authored: tree.clone().without(&own), tree, world, own }
+            Shipped { arsenal, authored: tree.clone().without(&own), tree, world, own, kept }
         })
     }
 
@@ -903,7 +932,11 @@ mod tests {
         }).collect()
     }
 
-    fn checked(parts: &[Part]) -> Checked { let have = shipped(); check(parts, &have.arsenal, &have.tree, &have.authored, &have.world, &have.own) }
+    fn checked(parts: &[Part]) -> Checked { let have = shipped(); check(parts, &have.arsenal, &have.tree, &have.authored, &have.world, &have.own, &have.kept) }
+
+    /// Checked as though the tree kept nothing by hand, so that every rule that holds a
+    /// card to the tree names a difference as a mistake.
+    fn checked_as_imported(parts: &[Part]) -> Checked { let have = shipped(); check(parts, &have.arsenal, &have.tree, &have.authored, &have.world, &have.own, &[]) }
 
     #[test]
     fn upper_floor_scales_keep_their_own_prices_and_level_bands() {
@@ -924,6 +957,10 @@ mod tests {
         let passed = checked(&pack("corrected"));
         assert_eq!(passed.problems, Vec::<String>::new());
         assert_eq!(passed.allowed.len(), ALLOWED.len());
+        // The tree has since taken the first floor's tiers and every floor's chests over by
+        // hand, halving the climbs; where the cards still say otherwise the tree's stand.
+        assert!(passed.superseded.iter().any(|card| card.starts_with("floor-01-places / level kobold-warrens: is a tier of the first floor that the tree does not have")), "{:#?}", passed.superseded);
+        assert!(passed.superseded.iter().all(|card| card.starts_with("floor-01-places / level ") || card.contains("chest")), "{:#?}", passed.superseded);
         let received = pack("parts");
         assert_eq!((received.len(), received.iter().map(|part| part.cards.len()).sum::<usize>()), (8, 238));
         // What a correction mended is all that is wrong with it. The four chests that stood
@@ -957,7 +994,7 @@ mod tests {
             ("floor-02-country / weapon mesa-plain-sword: the smith already sells a rapier", Box::new(|parts| of!(parts, Weapon, "weapon", "mesa-plain-sword").weapon_type = "rapier".to_owned())),
             ("floor-02-places / level blue-ramp-approach: its stair is found at 500; 30..50 above the 300 of the level before", Box::new(|parts| of!(parts, Level, "level", "blue-ramp-approach").stair_difficulty = 500)),
             ("floor-02-places / level lapis-labyrinth: is the level the field boss bars, and says nobody bars it", Box::new(|parts| of!(parts, Level, "level", "lapis-labyrinth").barred_by = None)),
-            ("floor-02-places / level horned-gallery: its chest lapis-die-coffer stands in wind-shaft-stairs in the tree", Box::new(|parts| { of!(parts, Level, "level", "wind-shaft-stairs").chests.clear(); of!(parts, Level, "level", "horned-gallery").chests.push("lapis-die-coffer".to_owned()); })),
+            ("floor-02-places / level horned-gallery: its chest throneward-supply-box stands in throne-approach in the tree", Box::new(|parts| { of!(parts, Level, "level", "throne-approach").chests.clear(); of!(parts, Level, "level", "horned-gallery").chests.push("throneward-supply-box".to_owned()); })),
             ("floor-02-places / level horned-gallery: its ground [\"boggy\"] is not one to three different words", Box::new(|parts| of!(parts, Level, "level", "horned-gallery").ground = vec!["boggy".to_owned()])),
             ("floor-02-places / zone-ground south-pasture: its ground", Box::new(|parts| of!(parts, ZoneGround, "zone-ground", "south-pasture").ground.clear())),
             ("floor-02-places / creature-kinds floor-02: the kinds of rocky-cow are not one to three different words", Box::new(|parts| of!(parts, CreatureKinds, "creature-kinds", "floor-02").of[0].kinds = vec!["dragon".to_owned()])),
@@ -968,16 +1005,38 @@ mod tests {
             ("floor-02-places / dwelling the-cream-room: the id is already a dwelling's",Box::new(|parts| of!(parts, Dwelling, "dwelling", "the-blue-vein-room").id = "the-cream-room".to_owned())),
             ("floor-02-places: its dwellings have 43 beds; the request asks for exactly 42", Box::new(|parts| of!(parts, Dwelling, "dwelling", "the-blue-vein-room").beds += 1)),
             ("floor-03-places: the part is missing", Box::new(|parts| { parts.pop(); })),
-            ("floor-01-places / level kobold-warrens: its wandering groups are not the ones the tier has", Box::new(|parts| of!(parts, Level, "level", "kobold-warrens").encounters[0].monster = "ruin-kobold-sentry".to_owned())),
+            ("floor-01-places / level town-watch-beat: its band is 5..8; the tier's is 2..2", Box::new(|parts| of!(parts, Level, "level", "town-watch-beat").level_min = 5)),
             ("floor-01-bestiary / boss rusk-the-chain-captain: phase \"Slack Chain\" calls `taurus-ironguard`, which is no creature of the floor", Box::new(|parts| of!(parts, Boss, "boss", "rusk-the-chain-captain").phases[1].adds.as_mut().unwrap().monster = "taurus-ironguard".to_owned())),
         ];
         let whole = pack("corrected");
         for (expected, mutate) in cases {
             let mut parts = whole.clone();
             mutate(&mut parts);
-            let problems = checked(&parts).problems;
+            let problems = checked_as_imported(&parts).problems;
             assert!(problems.iter().any(|problem| problem.contains(expected)), "wanted `{expected}` among {problems:#?}");
         }
+        // A tier's wandering groups are the tree's: a card that says them passes, and one creature changed is named.
+        let mut parts = whole.clone();
+        let world = &shipped().world;
+        let place = world.locations.iter().find(|place| place.name == "Town Watch Beat").expect("the first floor's first tier");
+        let groups = &world.encounter_tables[place.encounter_table.expect("the tier has wandering groups").index()].groups;
+        let mut said: Vec<crate::cards::Encounter> = Vec::new();
+        for group in groups {
+            let (monster, count) = (hyphenated(&world.monsters[group.monster.index()].name), u8::try_from(group.count).unwrap());
+            match said.iter_mut().find(|each| each.monster == monster) { Some(each) => { each.count_min = each.count_min.min(count); each.count_max = each.count_max.max(count); } None => said.push(crate::cards::Encounter { monster, count_min: count, count_max: count, weight: 0 }) }
+        }
+        of!(&mut parts, Level, "level", "town-watch-beat").encounters = said;
+        let groups_differ = "floor-01-places / level town-watch-beat: its wandering groups are not the ones the tier has";
+        assert!(!checked_as_imported(&parts).problems.iter().any(|problem| problem == groups_differ));
+        of!(&mut parts, Level, "level", "town-watch-beat").encounters[0].monster = "ruin-kobold-sentinel".to_owned();
+        assert!(checked_as_imported(&parts).problems.iter().any(|problem| problem == groups_differ));
+        // Where the tree keeps the thing by hand, the same difference is the card superseded.
+        assert!(checked(&parts).superseded.iter().any(|card| card == groups_differ) && !checked(&parts).problems.iter().any(|problem| problem == groups_differ));
+        let mut parts = whole.clone();
+        of!(&mut parts, Level, "level", "throne-approach").chests.clear();
+        of!(&mut parts, Level, "level", "horned-gallery").chests.push("throneward-supply-box".to_owned());
+        let moved = checked(&parts);
+        assert!(moved.superseded.iter().any(|card| card.contains("its chest throneward-supply-box stands in throne-approach")) && !moved.problems.iter().any(|problem| problem.contains("throneward-supply-box")), "{:#?}", moved.problems);
         // A field that may be null is still owed, and a near-copy is refused wherever it is.
         let lacking = crate::frontier::missing_fields("{ \"part\": \"floor-02-places\", \"cards\": [{ \"card\": \"level\", \"id\": \"ring-court\", \"name\": \"Ring Court\" }] }");
         assert!(lacking.iter().any(|problem| problem == "floor-02-places / level ring-court: has no `barred_by`; every field is written, `null` or `[]` where its shape allows"), "{lacking:#?}");
@@ -995,9 +1054,10 @@ mod tests {
         let world = a2_cardinal::compile(reading.path()).unwrap();
         let tree = Inventory::of(&world, &a2_cardinal::battle::compile_battle_unlocked(reading.path()).unwrap().0);
         let own = crate::import::brought(reading.path(), crate::import::owns).unwrap();
+        let kept = crate::import::taken_over(reading.path(), crate::import::any_path).unwrap();
         std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
         let authored = tree.clone().without(&own);
-        let problems = |parts: &[Part]| check(parts, &arsenal, &tree, &authored, &world, &own).problems;
+        let problems = |parts: &[Part]| check(parts, &arsenal, &tree, &authored, &world, &own, &kept).problems;
         assert_eq!((original.len(), original.iter().map(|part| part.cards.len()).sum::<usize>()), (21, 716));
         assert!(problems(&original).is_empty(), "{:#?}", problems(&original));
         let mut parts = original.clone();

@@ -24,17 +24,20 @@ mod work_bouts;
 
 fn render(saved:&SavedRun)->String { super::fragments::expand_for_test(&compact_render(saved)) }
 
-/// A real run of the shipped world with two tabs, and its page: seed 1 through four days,
+/// A real run of the shipped world with two tabs, and its page: seed 3 through four days,
 /// where floor 1's boss is recorded as fallen to the strongest of the living (the world's
 /// own doing of it: the boss's state, the way up, the chronicle), then on through the
-/// eighth day with floor 2 open and unfinished. Nothing else of the run is touched.
+/// eighth day with floor 2 open and unfinished. Nothing else of the run is touched. The
+/// seed is one whose first four days leave floor 1 standing yet already hold companies
+/// and households, and whose next four see floor 2's field boss fall.
 fn climb()->&'static (SavedRun,String) {
     static CLIMB:std::sync::OnceLock<(SavedRun,String)>=std::sync::OnceLock::new();
     CLIMB.get_or_init(||{
         let content=crate::test_support::content();let (pack,text)=battle();
-        let mut world=crate::test_support::told_world(content,pack,2);
+        let mut world=crate::test_support::told_world(content,pack,3);
         world.run_until(SimTime(4*1440));
         let boss=content.floors[0].boss.expect("the first floor has a boss");
+        assert!(world.bosses[boss.index()].fallen.is_none()&&world.floors[1].opened.is_none(),"the seed leaves floor 1 standing for its first four days");
         let by=world.players.iter().filter(|player|player.is_alive()).max_by_key(|player|(player.body.level,std::cmp::Reverse(player.id))).unwrap().id;
         world.bosses[boss.index()].fallen=Some((world.time,by));world.bosses[boss.index()].engaged_by=None;
         // What a boss's fall ends with it: the time it was to recover in, and every company gathered against it.
@@ -47,7 +50,7 @@ fn climb()->&'static (SavedRun,String) {
         world.validate_invariants().unwrap();
         let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone()};
         world.run_until(SimTime(8*1440));
-        let meta=RunMeta {format:RUN_FORMAT,seed:2,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+        let meta=RunMeta {format:RUN_FORMAT,seed:3,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
         let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![first]};
         let html=render(&saved);
@@ -2380,3 +2383,4 @@ fn the_world_is_told_as_a_front_page_threads_and_records_and_no_longer_by_topic(
     let front=&told[1];
     assert!(front.paragraphs.iter().filter(|paragraph|paragraph.text.starts_with("Day ")).count()<=10,"ten headlines at most");
 }
+

@@ -1,6 +1,6 @@
 pack "battle"
 
-// Imported from content cards.
+// Maintained by hand to preserve anatomy, tissues and carried-weapon mounts on reimport.
 // Body plans a pack of cards brought. What each part can do (see, carry, hold) and where
 // natural weapons sit follow from the part's tags.
 

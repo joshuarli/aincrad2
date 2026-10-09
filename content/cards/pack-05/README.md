@@ -125,3 +125,6 @@ archive. The source world, labyrinth and discovery files use the existing manual
 ownership convention, so ordinary reimport keeps their shortened topology and
 retargeted references. The unused first-floor eight-level expansion requires an
 explicit deepen operation and is not the current playable first floor.
+`check-cards` names where these cards differ from the files kept by hand (the
+first floor's tiers, the chests of the shortened climbs) as superseded, not as
+problems.

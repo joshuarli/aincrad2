@@ -247,3 +247,9 @@ the accepted content corrections and the complete arsenal import.
 The current life check reports 14 parts, 1,716 cards, no problems and 33 existing
 allowances. No allowances were added for the upper-floor rewrite. Floors 1 to 3
 are built; floors 4 to 10 remain unbuilt until their stage is calibrated.
+
+Since then all ten floors are built, each upper floor's hidden place was opened by
+hand, and every floor's library was taken over by hand when the climbs were halved.
+The check now reports no problems, 46 allowances (thirteen of them for the opened
+hidden places: their hidden waters and the keys in their chests) and 112 book and
+chest cards superseded by the libraries kept by hand.

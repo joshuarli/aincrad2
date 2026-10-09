@@ -293,6 +293,15 @@ problem, by its exact words and with its reason (`ALLOWANCES` in `life_check.rs`
 allowed problem is printed as `allowed:` and not counted; a card or a count that
 changes loses its allowance.
 
+Where the tree has taken over by hand what a card describes, an import leaves the
+tree's version as it is, and the card is history. A check that holds such a card to
+the tree names a difference as `superseded by what the tree keeps by hand:` and does
+not count it. The life check does this for a thing declared in a file a life pack
+writes that no longer carries the import's mark (a library kept by hand: its books,
+and its chests wherever they now stand); the frontier check for the first floor's
+tiers and for where chests stand, against any file without the mark. A rewritten
+zone's ways are held to the arsenal pack it rewrites, not to the tree.
+
 `import-cards` writes an arsenal pack's weapon types into `arsenal/` (and
 `arsenal/natural/` for what creatures are born with), shared statuses into
 `rules/statuses.kdl`, body plans into `rules/battle/body-plans.kdl`, and each floor

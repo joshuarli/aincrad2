@@ -450,14 +450,23 @@ mod tests {
         assert_eq!(floors.iter().copied().collect::<Vec<_>>(), (1..=10).collect::<Vec<u8>>(), "the pack says how each of the ten floors is lived on");
         assert_eq!(world.floors.iter().map(|floor| floor.number).collect::<Vec<_>>(), floors.iter().copied().collect::<Vec<_>>());
         let cards = |kind: Kind| count(&parts, kind);
-        assert_eq!((world.materials.len(), world.keys.len(), world.ingredients.len()), (cards(Kind::Material), cards(Kind::Key), cards(Kind::Ingredient)));
+        // The larder also holds food written by hand beside the carded: each floor's named
+        // finds, dishes and drinks, the favourite dishes of home and the provisions carried
+        // out. They are the things declared outside every file a life pack writes.
+        let by_hand: std::collections::BTreeSet<String> = a2_cardinal::declarations(whole.path()).unwrap().into_iter().filter(|found| found.facet == "world" && found.category == "item" && !owns(&found.path)).map(|found| found.name).collect();
+        let written_by_hand = |items: &mut dyn Iterator<Item = usize>| items.filter(|&item| by_hand.contains(&world.items[item].name)).count();
+        let hand = (written_by_hand(&mut world.ingredients.iter().map(|def| def.item.index())), written_by_hand(&mut world.dishes.iter().map(|def| def.item.index())), written_by_hand(&mut world.drinks.iter().map(|def| def.item.index())));
+        assert!(hand.0 > 0 && hand.1 > 0 && hand.2 > 0, "the larder holds food written by hand: {hand:?}");
+        assert_eq!((world.materials.len(), world.keys.len(), world.ingredients.len()), (cards(Kind::Material), cards(Kind::Key), cards(Kind::Ingredient) + hand.0));
         assert_eq!((world.fish.len(), world.waters.len()), (cards(Kind::Fish), cards(Kind::Water)));
         // A draught is carded as a drink and lands on the remedy shelf, not the drinks table.
         let draughts = parts.iter().flat_map(|part| &part.cards).filter(|card| matches!(card, Card::Drink(drink) if drink.kind == crate::life::DrinkKind::Draught)).count();
-        assert_eq!((world.dishes.len(), world.drinks.len()), (cards(Kind::Dish), cards(Kind::Drink) - draughts));
+        assert_eq!((world.dishes.len(), world.drinks.len()), (cards(Kind::Dish) + hand.1, cards(Kind::Drink) - draughts + hand.2));
         // The tree also holds recipes written by hand and not carded (the remedies and field tools), so the cards' are among the world's and not all of them.
         assert!(world.recipes.iter().filter(|recipe| !world.bespoke(recipe)).count() >= cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink));
-        assert_eq!((world.tools.len(), world.furnishings.len()), (cards(Kind::Tool), cards(Kind::Furnishing)));
+        // So are the first floor's lights, a torch and a lantern.
+        let lights = written_by_hand(&mut world.tools.iter().map(|def| def.item.index()));
+        assert_eq!((world.tools.len(), world.furnishings.len()), (cards(Kind::Tool) + lights, cards(Kind::Furnishing)));
         // The two books of the remedy shelf are written by hand.
         assert!(world.books.len() >= cards(Kind::Book));
         assert_eq!(world.chests.len(), cards(Kind::Chest));
