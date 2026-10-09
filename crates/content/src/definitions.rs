@@ -540,8 +540,10 @@ definition!(
     /// `price` is what a tavern that serves it charges; `home_food` the dish of home it is
     /// an attempt at, or, where `genuine`, the dish of home itself: whoever it is the favourite
     /// of gets far more from it than from an attempt. The recipe whose `makes` is this item is
-    /// how it is cooked; a genuine dish has none, and is only ever found.
-    DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u16>, home_food:Option<ComfortFoodId>, genuine:bool });
+    /// how it is cooked; a genuine dish has none, and is only ever found. A dish that
+    /// `keeps` is cured, dried, smoked or baked hard: it travels, and feeds for less than a
+    /// meal cooked to be eaten at once.
+    DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u16>, home_food:Option<ComfortFoodId>, genuine:bool, keeps:bool });
 definition!(DrinkDef { item:ItemKindId, kind:DrinkKind, strength:u16, heals:Option<u16> });
 definition!(
     /// `opens` are the fish nothing weaker than this can hold.
@@ -688,9 +690,12 @@ definition!(
     /// things a maker keeps to sell before making no more. `collect_urgency` and
     /// `cook_urgency` are how much it matters to someone, among the small things of a
     /// day, to take a ready batch where they stand and to cook when they have nothing cooked.
+    /// A kitchen caps the grade of the meal it turns out, however good the cook: the open
+    /// fire at `campfire_cap`, a town's public kitchen at `public_kitchen_cap` and a
+    /// kitchen of a home or a guild hall at `home_kitchen_cap`.
     #[derive(Default)] CraftingDef { grade_step:u16, input_bonus:u8, quality_per_grade:u16, practice_gain:u16, age_days:u8, age_cap:u8,
     work_out_margin:u16, work_out_minutes:u16, take_apart_base:u16, take_apart_floor:u16, npc_tier:Option<ItemRarity>,
-    maker_discount:u16, stock_pieces:u8, collect_urgency:u16, cook_urgency:u16, stations:Vec<StationRule> });
+    maker_discount:u16, stock_pieces:u8, collect_urgency:u16, cook_urgency:u16, campfire_cap:u8, public_kitchen_cap:u8, home_kitchen_cap:u8, stations:Vec<StationRule> });
 // ── Nerve and leisure: what stress costs, what eases it, and what a person comes to be known for ──
 spelled!(
     /// Something a pastime cannot be had without that is not a thing found at a place:

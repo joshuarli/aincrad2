@@ -93,3 +93,15 @@ item "Leaven" "A lump of grey leaven in a damp cloth, cut from the baker's own. 
 icon "Leaven" shape="pouch" a="linen" b="cowhide"
 item "Black Pepper" "Wrinkled black peppercorns counted out by the dozen. A cook who has them grinds three over a stew and puts the rest away."
 icon "Black Pepper" shape="pouch" a="ironbark" b="cowhide"
+
+// Food for the road, and the plainest dishes anyone can cook.
+item "Griddle Bread" "Flour and salt and water, patted flat and cooked on a hot stone until it blisters. It is eaten the moment it is cool enough to hold, and it is no good the next morning."
+icon "Griddle Bread" shape="plate" a="clay" b="horn" c="ash"
+item "Hardtack" "Flour, salt and water baked until it will break a tooth, and then baked again. It keeps for a year in a pack, which is the only good thing anyone says of it."
+icon "Hardtack" shape="slab" a="horn" c="ash"
+item "Barley Rusks" "Barley bread sliced thin and dried slowly in the oven until it rattles. Dunked in anything wet, it turns back into something close to bread."
+icon "Barley Rusks" shape="slab" a="boar-brown" c="ash"
+item "Pressed Rice Cake" "Cooked rice pressed hard into a block with salt, then dried in the smoke over the stove. It is dense, a little sour, and it goes into a coat pocket."
+icon "Pressed Rice Cake" shape="lump" a="silk"
+item "Bean Cake" "Red beans boiled to paste with sugar, pressed flat and dried. It is sweet to the point of ache, and a piece the size of a thumb is enough for a morning."
+icon "Bean Cake" shape="slab" a="red-scale" c="ash"

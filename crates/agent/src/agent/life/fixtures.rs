@@ -57,7 +57,7 @@ pub(crate) mod fixture {
         let item=|index:u16|ItemKindId(first+index);
         let (bread,chowder,feast,coffee,ale,cider,loin,cress,beer)=(item(0),item(1),item(2),item(3),item(4),item(5),item(6),item(7),item(8));
         if content.comfort_foods.is_empty() {content.comfort_foods.push("rice".into());}
-        content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,genuine:false}));
+        content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,genuine:false,keeps:false}));
         content.drinks.extend([(coffee,DrinkKind::Stimulant,0),(ale,DrinkKind::Ale,250),(cider,DrinkKind::Cider,300),(beer,DrinkKind::Ale,100)].map(|(item,kind,strength)|DrinkDef {item,kind,strength,heals:None}));
         content.ingredients.extend([(loin,FoodGroup::RedMeat,risk),(cress,FoodGroup::Greens,None)].map(|(item,group,raw_risk)|IngredientDef {item,group,from:Origin::Shop(None),raw_risk}));
         let tavern=VendorId(u16::try_from(content.vendors.len()).unwrap());
@@ -94,7 +94,7 @@ pub(crate) mod fixture {
         let alcohol=habit("alcohol",50,craving,3);
         let caffeine=habit("caffeine",100,withdrawal,3);
         let Served {bread,chowder,coffee,ale,cider,loin,cress,beer,tavern}=serve(content,LocationId(0),Some(poisoned));
-        content.fare=Some(FareDef {fed,arrive_grade:2,floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
+        content.fare=Some(FareDef {fed,arrive_grade:2,ration_fed:600,ration_grade:3,ration_savour:500,plain_difficulty:0,floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
             alert,jittery,caffeine,tipsy,drunk,alcohol,drinking_age:20,tolerance:1000,tipsy_share:250,habit_tolerance:1500,slip_chance:1000,loose_proposals:200,
             eat_score:600,cup_score:300,drink_score:400,fed_margin:120,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
         Table {fed,peckish,hungry,alert,withdrawal,tipsy,drunk,craving,homesick,alcohol,caffeine,bread,chowder,coffee,ale,cider,beer,loin,cress,tavern}

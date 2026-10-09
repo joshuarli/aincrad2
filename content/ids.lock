@@ -3902,23 +3902,33 @@ item "White Fish Simmered in Soy" 1643
 item "Yakisoba" 1644
 item "School-Shop Yakisoba Bread" 1645
 item "Zaru Soba" 1646
-item "Flour" 1647
-item "Salt" 1648
-item "Butter" 1649
-item "Eggs" 1650
-item "Milk" 1651
-item "Cream" 1652
-item "Rice" 1653
-item "Sugar" 1654
-item "Cooking Oil" 1655
-item "Vinegar" 1656
-item "Dried Red Beans" 1657
-item "Coffee Beans" 1658
-item "Tea Leaf" 1659
-item "Hops" 1660
-item "Barley" 1661
-item "Leaven" 1662
-item "Black Pepper" 1663
+item "Griddle Bread" 1647
+recipe "griddle-bread" 815
+item "Hardtack" 1648
+recipe "hardtack" 816
+item "Barley Rusks" 1649
+recipe "barley-rusks" 817
+item "Pressed Rice Cake" 1650
+recipe "pressed-rice-cake" 818
+item "Bean Cake" 1651
+recipe "bean-cake" 819
+item "Flour" 1652
+item "Salt" 1653
+item "Butter" 1654
+item "Eggs" 1655
+item "Milk" 1656
+item "Cream" 1657
+item "Rice" 1658
+item "Sugar" 1659
+item "Cooking Oil" 1660
+item "Vinegar" 1661
+item "Dried Red Beans" 1662
+item "Coffee Beans" 1663
+item "Tea Leaf" 1664
+item "Hops" 1665
+item "Barley" 1666
+item "Leaven" 1667
+item "Black Pepper" 1668
 condition "draught-sick" 0
 condition "dressed" 1
 condition "salved" 2
@@ -4262,18 +4272,18 @@ consideration "formed-raid-member" 80
 consideration "guild-raid-resolve" 81
 curve "craft-practice-by-tier" 0
 curve "craft-training-ceiling-by-tier" 1
-recipe "temper-1" 815
-recipe "temper-2" 816
-recipe "temper-3" 817
-recipe "temper-4" 818
-recipe "temper-5" 819
-recipe "temper-6" 820
-recipe "temper-7" 821
-recipe "temper-8" 822
-recipe "temper-9" 823
-recipe "make-iron-hand" 824
-recipe "make-braced-arm" 825
-recipe "make-peg-leg" 826
+recipe "temper-1" 820
+recipe "temper-2" 821
+recipe "temper-3" 822
+recipe "temper-4" 823
+recipe "temper-5" 824
+recipe "temper-6" 825
+recipe "temper-7" 826
+recipe "temper-8" 827
+recipe "temper-9" 828
+recipe "make-iron-hand" 829
+recipe "make-braced-arm" 830
+recipe "make-peg-leg" 831
 deed "thief" 0
 deed "robber" 1
 deed "briber" 2
@@ -4346,50 +4356,50 @@ fact "deed" 25
 fact "luck" 26
 condition "afraid" 36
 chronicle "overcome-by-fear" 202
-item "Plank Bed" 1664
-recipe "make-plank-bed" 827
-item "Box Bed" 1665
-recipe "make-box-bed" 828
-item "Straw Tick" 1666
-recipe "make-straw-tick" 829
-item "Quilt and Bolster" 1667
-recipe "make-quilt-and-bolster" 830
-item "Trestle Table" 1668
-recipe "make-trestle-table" 831
-item "Joined Table" 1669
-recipe "make-joined-table" 832
-item "Three-Legged Stools" 1670
-recipe "make-stools" 833
-item "Ladder-Back Chairs" 1671
-recipe "make-ladder-back-chairs" 834
-item "Tallow Lamp" 1672
-recipe "make-tallow-lamp" 835
-item "Horn Lantern" 1673
-recipe "make-horn-lantern" 836
-item "Rag Rug" 1674
-recipe "make-rag-rug" 837
-item "Hide Rug" 1675
-recipe "make-hide-rug" 838
-item "Wall Shelf" 1676
-recipe "make-wall-shelf" 839
-item "Standing Bookcase" 1677
-recipe "make-standing-bookcase" 840
-item "Iron Brazier" 1678
-recipe "make-iron-brazier" 841
-item "Box Stove" 1679
-recipe "make-box-stove" 842
-item "Washtub" 1680
-recipe "make-washtub" 843
-item "Soaking Tub" 1681
-recipe "make-soaking-tub" 844
-item "Sacking Curtains" 1682
-recipe "make-sacking-curtains" 845
-item "Plank Chest" 1683
-recipe "make-plank-chest" 846
-item "Iron-Bound Chest" 1684
-recipe "make-iron-bound-chest" 847
-item "Mantel Shelf" 1685
-recipe "make-mantel-shelf" 848
+item "Plank Bed" 1669
+recipe "make-plank-bed" 832
+item "Box Bed" 1670
+recipe "make-box-bed" 833
+item "Straw Tick" 1671
+recipe "make-straw-tick" 834
+item "Quilt and Bolster" 1672
+recipe "make-quilt-and-bolster" 835
+item "Trestle Table" 1673
+recipe "make-trestle-table" 836
+item "Joined Table" 1674
+recipe "make-joined-table" 837
+item "Three-Legged Stools" 1675
+recipe "make-stools" 838
+item "Ladder-Back Chairs" 1676
+recipe "make-ladder-back-chairs" 839
+item "Tallow Lamp" 1677
+recipe "make-tallow-lamp" 840
+item "Horn Lantern" 1678
+recipe "make-horn-lantern" 841
+item "Rag Rug" 1679
+recipe "make-rag-rug" 842
+item "Hide Rug" 1680
+recipe "make-hide-rug" 843
+item "Wall Shelf" 1681
+recipe "make-wall-shelf" 844
+item "Standing Bookcase" 1682
+recipe "make-standing-bookcase" 845
+item "Iron Brazier" 1683
+recipe "make-iron-brazier" 846
+item "Box Stove" 1684
+recipe "make-box-stove" 847
+item "Washtub" 1685
+recipe "make-washtub" 848
+item "Soaking Tub" 1686
+recipe "make-soaking-tub" 849
+item "Sacking Curtains" 1687
+recipe "make-sacking-curtains" 850
+item "Plank Chest" 1688
+recipe "make-plank-chest" 851
+item "Iron-Bound Chest" 1689
+recipe "make-iron-bound-chest" 852
+item "Mantel Shelf" 1690
+recipe "make-mantel-shelf" 853
 goal "level-up" 1
 goal "upgrade-weapon" 2
 goal "acquire-item" 3
@@ -4504,12 +4514,12 @@ chronicle "feast-alone" 248
 chronicle "grief" 249
 chronicle "vista-found" 250
 scale "temperament-level" 0
-item "Hoops and Hinges" 1686
-item "Straight Seams" 1687
-item "The Joiner's Rule" 1688
-item "The Common Pot" 1689
-item "Small Beer and Better" 1690
-item "On Keeping House" 1691
+item "Hoops and Hinges" 1691
+item "Straight Seams" 1692
+item "The Joiner's Rule" 1693
+item "The Common Pot" 1694
+item "Small Beer and Better" 1695
+item "On Keeping House" 1696
 condition "bleeding-out" 45
 condition "inflamed" 46
 condition "fevered" 47
@@ -4689,15 +4699,15 @@ stress-cause "evening-in" 40
 stress-cause "tending-plot" 41
 stress-cause "cooking-at-home" 42
 stress-cause "market-browsing" 43
-recipe "make-ash-haft" 849
-recipe "make-riven-hafts" 850
-recipe "make-cask" 851
-recipe "make-firkins" 852
-recipe "make-cord-grip" 853
-recipe "make-leather-grips" 854
-recipe "make-plain-fittings" 855
-recipe "make-fittings-by-the-set" 856
-recipe "make-pot" 857
+recipe "make-ash-haft" 854
+recipe "make-riven-hafts" 855
+recipe "make-cask" 856
+recipe "make-firkins" 857
+recipe "make-cord-grip" 858
+recipe "make-leather-grips" 859
+recipe "make-plain-fittings" 860
+recipe "make-fittings-by-the-set" 861
+recipe "make-pot" 862
 pastime "fishing" 0
 pastime "meal-out" 1
 pastime "evening-drinking" 2

@@ -23,7 +23,7 @@ town "Urbus" {
     house-drink "Urbus Cream Tea"
     bathhouse-fee 32
     brewhouse #true
-    kitchen-fee 8
+    kitchen-fee 4
     market-day 1
 }
 
@@ -33,7 +33,7 @@ town "Taran" {
     house-dish "Taran Leek Pie"
     house-drink "Taran Clover Milk"
     brewhouse #true
-    kitchen-fee 6
+    kitchen-fee 5
     market-day 3
     grocer-lacks "Coffee Beans"
 }

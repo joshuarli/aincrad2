@@ -16,6 +16,15 @@ pub struct FareDef {
     /// What a dish leaves in the meal slot, at the dish's grade, and the grade everyone
     /// arrives holding it at.
     pub fed: ConditionId, pub arrive_grade: u8,
+    /// A dish that keeps (dried, cured, hard-baked) is better than something raw and worse
+    /// than a meal cooked to be eaten at once: it leaves the meal slot held for
+    /// `ration_fed` permille of the time a meal does, at no more than `ration_grade`, and
+    /// gives its savour at `ration_savour` permille of the grade a cooked dish would.
+    pub ration_fed: u16, pub ration_grade: u8, pub ration_savour: u16,
+    /// The hardest recipe, by its difficulty, that still counts as plain fare when it is
+    /// the craft's own trade of the common tier: anyone with the ingredients and a fire may
+    /// make it, skilled or not.
+    pub plain_difficulty: u16,
     /// What going without comes down to and stays at.
     pub floor: ConditionId,
     /// What something eaten raw leaves in the meal slot.

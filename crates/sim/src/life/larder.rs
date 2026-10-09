@@ -195,7 +195,10 @@ impl World {
         // Their own favourite, the genuine dish of home, is worth many times an ordinary meal.
         let loved=dish.genuine&&dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade;
         let times=if loved {u32::from(fare.favourite_multiple)} else {1};
+        // A dish that keeps feeds for less of a meal's time, and no better than the pack's best ration.
+        let grade=if dish.keeps {grade.min(fare.ration_grade)} else {grade};
         let fed_for=if grade==1 {u32::try_from(mul_div(i64::from(self.content.conditions[fare.fed.index()].lasts_minutes),self.rate(id,Stat::PlainFood),1000)).expect("meal duration fits")} else {u32::from(self.content.conditions[fare.fed.index()].lasts_minutes)};
+        let fed_for=if dish.keeps {u32::try_from(mul_div(i64::from(fed_for),i64::from(fare.ration_fed),1000)).expect("ration duration fits")} else {fed_for};
         self.apply_condition_lasting(id,fare.fed,grade,fed_for.checked_mul(times).expect("meal duration fits"));
         let location=self.players[id.index()].body.location;
         let larder=&mut self.players[id.index()].larder;
@@ -206,6 +209,7 @@ impl World {
         if company&&grade>=fare.fine_grade {self.ease_nerve_from(id,self.content.nerve.camp_eases,self.cause_named("meal"));}
         if dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade {self.ease_nerve_from(id,self.content.nerve.camp_eases.saturating_mul(u16::try_from(times).unwrap_or(u16::MAX)),self.cause_named("meal"));}
         let tasted=u8::try_from(mul_div(i64::from(grade),self.rate(id,Stat::EnjoysFood(dish.savour)),1000).clamp(1,5)).expect("savour grade fits");
+        let tasted=if dish.keeps {u8::try_from(mul_div(i64::from(tasted),i64::from(fare.ration_savour),1000)).expect("ration savour fits")} else {tasted};
         let savoured=if repeated {fare.repeated_grade(tasted)}else{tasted};
         if savoured>0&&let Some(savour)=fare.savour(dish.savour) {
             let lasts=u32::from(self.content.conditions[savour.index()].lasts_minutes);
@@ -343,6 +347,9 @@ impl World {
 /// Whether this habit of the cup has had the person dependent and has not yet lifted.
 fn hooked<'a>(larder:&'a mut Larder,fare:&FareDef,habit:HabitId)->&'a mut bool {if habit==fare.alcohol {&mut larder.hooked_on_drink}else{&mut larder.hooked_on_cups}}
 
+#[cfg(test)]
+mod provisions;
+
 /// A table laid on any small pack: a meal chain, the cup's conditions and habits, a few
 /// dishes, drinks and ingredients, and a tavern in the first place that sells them.
 #[cfg(test)]
@@ -377,7 +384,7 @@ pub(crate) mod fixture {
         let item=|index:u16|ItemKindId(first+index);
         let (bread,chowder,feast,coffee,ale,cider,loin,cress,beer)=(item(0),item(1),item(2),item(3),item(4),item(5),item(6),item(7),item(8));
         if content.comfort_foods.is_empty() {content.comfort_foods.push("rice".into());}
-        content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,genuine:false}));
+        content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,genuine:false,keeps:false}));
         content.drinks.extend([(coffee,DrinkKind::Stimulant,0),(ale,DrinkKind::Ale,250),(cider,DrinkKind::Cider,300),(beer,DrinkKind::Ale,100)].map(|(item,kind,strength)|DrinkDef {item,kind,strength,heals:None}));
         content.ingredients.extend([(loin,FoodGroup::RedMeat,risk),(cress,FoodGroup::Greens,None)].map(|(item,group,raw_risk)|IngredientDef {item,group,from:Origin::Shop(None),raw_risk}));
         let tavern=VendorId(u16::try_from(content.vendors.len()).unwrap());
@@ -414,7 +421,7 @@ pub(crate) mod fixture {
         let alcohol=habit("alcohol",50,craving,3);
         let caffeine=habit("caffeine",100,withdrawal,3);
         let Served {bread,chowder,feast,coffee,ale,cider,loin,cress,beer,tavern}=serve(content,LocationId(0),Some(poisoned));
-        content.fare=Some(FareDef {fed,arrive_grade:2,floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
+        content.fare=Some(FareDef {fed,arrive_grade:2,ration_fed:600,ration_grade:3,ration_savour:500,plain_difficulty:0,floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
             alert,jittery,caffeine,tipsy,drunk,alcohol,drinking_age:20,tolerance:1000,tipsy_share:250,habit_tolerance:1500,slip_chance:1000,loose_proposals:200,
             eat_score:600,cup_score:300,drink_score:400,fed_margin:120,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
         for name in ["fine-meal","taste-of-home","first-drunk","secret-slipped","drunk-promise","became-dependent","got-out"] {

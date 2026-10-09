@@ -115,7 +115,7 @@ fn store_room(group:&GroupStatus,content:&Content,kind:ItemKindId)->bool {
         for (id,name,price) in [(food,"Bread",4),(ItemKindId(1),"Stew",20)] {
             content.items.push(ItemKindDef {id,name:name.into(),kind:ItemKind::Food,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:price,sell_price:1,weapon_type:None,armor_slot:None});
         }
-        content.fare=Some(FareDef {fed:ConditionId(0),arrive_grade:2,floor:ConditionId(0),raw:ConditionId(0),savours:vec![],last_meals:3,repeat_savour:500,raw_risk:0,game_chance:0,shop_grade:2,house_grade:3,homesick:ConditionId(0),comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
+        content.fare=Some(FareDef {fed:ConditionId(0),arrive_grade:2,ration_fed:600,ration_grade:3,ration_savour:500,plain_difficulty:0,floor:ConditionId(0),raw:ConditionId(0),savours:vec![],last_meals:3,repeat_savour:500,raw_risk:0,game_chance:0,shop_grade:2,house_grade:3,homesick:ConditionId(0),comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
             alert:ConditionId(0),jittery:ConditionId(0),caffeine:HabitId(0),tipsy:ConditionId(0),drunk:ConditionId(0),alcohol:HabitId(0),drinking_age:20,tolerance:1000,tipsy_share:250,habit_tolerance:1500,slip_chance:0,loose_proposals:0,
             eat_score:600,cup_score:300,drink_score:400,fed_margin:120,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
         let mut actor=view();super::super::cohesion::tests::attached(&mut actor,&mut content);

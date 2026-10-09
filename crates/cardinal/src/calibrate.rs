@@ -1514,6 +1514,10 @@ fn policy_row_children<T: Into<i64> + Copy + 'static>(node: &mut Node, name: &st
 
 world_policy!(FarePolicy {
     arrive_grade: u8 => policy_child_value("arrive-grade", 0),
+    ration_fed: u16 => policy_child_value("ration-fed", 0),
+    ration_grade: u8 => policy_child_value("ration-grade", 0),
+    ration_savour: u16 => policy_child_value("ration-savour", 0),
+    plain_difficulty: u16 => policy_child_value("plain-difficulty", 0),
     raw_risk: u16 => policy_child_value("raw-risk", 0),
     game_chance: u16 => policy_child_value("game-chance", 0),
     last_meals: u8 => policy_child_value("last-meals", 0),
@@ -1680,6 +1684,9 @@ world_policy!(CraftingPolicy {
     stock_pieces: u8 => policy_child_value("stock-pieces", 0),
     collect_urgency: u16 => policy_child_value("collect-urgency", 0),
     cook_urgency: u16 => policy_child_value("cook-urgency", 0),
+    campfire_cap: u8 => policy_child_value("campfire-cap", 0),
+    public_kitchen_cap: u8 => policy_child_value("public-kitchen-cap", 0),
+    home_kitchen_cap: u8 => policy_child_value("home-kitchen-cap", 0),
 });
 
 world_policy!(MedicinePolicy {

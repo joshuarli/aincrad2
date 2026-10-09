@@ -37,6 +37,27 @@ impl Content {
         }).map(|rule| rule.fee.map_or_else(|| town.map_or(0, |town| u32::from(town.kitchen_fee)), u32::from));
         offered(station).or_else(|| if station == Station::Campfire { offered(Station::Kitchen) } else { None })
     }
+    /// The dish an item is, if it is one.
+    pub fn dish(&self, item: ItemKindId) -> Option<&crate::DishDef> { self.dishes.iter().find(|dish| dish.item == item) }
+    /// Whether an item is a dish cooked to be eaten at the sitting it was made for: a food
+    /// that neither keeps nor is the genuine dish of someone's home, which is only found.
+    pub fn cooked_dish(&self, item: ItemKindId) -> bool {
+        self.items.get(item.index()).is_some_and(|def| def.kind == ItemKind::Food) && self.dish(item).is_some_and(|dish| !dish.keeps && !dish.genuine)
+    }
+    /// Whether an item is a dish that keeps, so that it travels.
+    pub fn nonperishable(&self, item: ItemKindId) -> bool {
+        self.items.get(item.index()).is_some_and(|def| def.kind == ItemKind::Food) && self.dish(item).is_some_and(|dish| dish.keeps)
+    }
+    /// Whether a recipe is plain fare, which anyone who has what it asks for and a fire to
+    /// cook it at may make without the craft slotted: a dish that is the craft's own trade
+    /// (no book teaches it), of the common tier or below, and no harder than the pack's
+    /// plain difficulty. It stands for a day's work, not a batch left to stand.
+    pub fn plain_fare(&self, recipe: &RecipeDef) -> bool {
+        let Some(fare) = self.fare.as_ref() else { return false; };
+        matches!(recipe.makes, Made::Item(kind) if self.items[kind.index()].kind == ItemKind::Food && self.dish(kind).is_some_and(|dish| !dish.genuine))
+            && matches!(recipe.station, Station::Kitchen | Station::Campfire) && recipe.batch_days == 0
+            && recipe.tier <= ItemRarity::Common && recipe.difficulty <= fare.plain_difficulty && self.trade_recipe(recipe)
+    }
     /// Where what a recipe makes is kept, or nothing for a thing that is never made.
     pub fn output(&self, recipe: &RecipeDef) -> Option<Output> {
         Some(match recipe.makes {

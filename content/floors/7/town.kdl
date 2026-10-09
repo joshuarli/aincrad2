@@ -24,7 +24,7 @@ town "Rixio" {
     house-drink "Rixio Toasted Coconut Milk"
     bathhouse-fee 403
     brewhouse #true
-    kitchen-fee 101
+    kitchen-fee 6
     market-day 5
 }
 
@@ -35,7 +35,7 @@ town "Volupta" {
     house-drink "Volupta Lime Crush"
     bathhouse-fee 503
     brewhouse #true
-    kitchen-fee 117
+    kitchen-fee 7
     market-day 0
 }
 

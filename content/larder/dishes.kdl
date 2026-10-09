@@ -50,7 +50,6 @@ recipe "porridge" {
     minutes 30
     ingredient "Barley" 2
     ingredient "Milk" 1
-    ingredient "Salt" 1
     servings 2
 }
 
@@ -73,8 +72,7 @@ recipe "boiled-eggs" {
     makes "Boiled Eggs" qty=1
     difficulty 0
     minutes 20
-    ingredient "Eggs" 4
-    ingredient "Salt" 1
+    ingredient "Eggs" 2
     servings 2
 }
 

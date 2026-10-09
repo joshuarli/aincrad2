@@ -53,6 +53,16 @@ impl World {
     pub fn station_access(&self,id:PlayerId,station:Station)->Option<StationAccess> {
         self.station(id,station).or_else(||self.content.public_station(self.players[id.index()].body.location,station).map(|fee|StationAccess {fee,shift:0}))
     }
+    /// The best grade a meal can come out at where someone cooks: the open fire, a town's
+    /// public kitchen, or the kitchen of a home or a guild hall, whichever they stand at.
+    /// Nothing but a meal's station is capped.
+    pub(crate) fn kitchen_cap(&self,id:PlayerId,station:Station)->u8 {
+        if !matches!(station,Station::Kitchen|Station::Campfire) {return 5;}
+        let rules=&self.content.crafting;
+        let person=&self.players[id.index()];
+        let own=self.guild_station(id,station).is_some()||person.home.dwelling.is_some_and(|dwelling|{let def=&self.content.dwellings[dwelling.index()];def.location==person.body.location&&def.features.iter().any(|feature|feature.station()==Some(station))});
+        if own {rules.home_kitchen_cap} else if self.content.town(person.body.location).is_some() {rules.public_kitchen_cap} else {rules.campfire_cap}
+    }
     pub(crate) fn observe_stations(&self,player:&Player)->Vec<StationQuote> {
         Station::ALL.iter().filter_map(|&station|self.station_access(player.id,station).map(|access|StationQuote {station,fee:access.fee,shift:access.shift})).collect()
     }
@@ -101,7 +111,9 @@ impl World {
         let def=content.recipes.get(recipe.index()).ok_or(Failure::InvalidParams)?;
         let output=content.output(def).ok_or(Failure::InvalidParams)?;
         let player=&self.players[id.index()];
-        let proficiency=self.craft_proficiency(id,def.craft).ok_or(Failure::MissingSkill)?;
+        // Plain fare asks no slotted craft: whoever has what it asks and a fire to cook at makes it
+        // at a beginner's hand, and a craft that is not slotted learns nothing from it.
+        let proficiency=match self.craft_proficiency(id,def.craft) {Some(held)=>held,None if content.plain_fare(def)=>0,None=>return Err(Failure::MissingSkill)};
         // Skilled work is past someone who is drunk: nothing is begun, and what was begun sober and is finished drunk comes to nothing.
         if self.too_drunk_to_work(id) {return Err(Failure::NotAllowedHere);}
         let known=self.knows_recipe(id,recipe)||content.trade_recipe(def);
@@ -164,6 +176,7 @@ impl World {
         let reached=self.craft_reach(id,def.craft,proficiency);
         let reach=content.reach_grade(reached,def.difficulty,access.shift);
         let grade=main.map_or(reach,|main|reach.min(main.saturating_add(content.crafting.input_bonus))).clamp(1,5);
+        let grade=grade.min(self.kitchen_cap(id,def.station)).max(1);
         // What comes out has to have somewhere to go before anything is spent on it.
         let count=self.output_count(id,def);
         match output {

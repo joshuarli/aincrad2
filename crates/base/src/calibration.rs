@@ -179,6 +179,10 @@ impl<T: PolicyIdentity + Copy + 'static> PolicyIdentity for &'static [T] {
 
 world_policy!(FarePolicy {
     arrive_grade: u8,
+    ration_fed: u16,
+    ration_grade: u8,
+    ration_savour: u16,
+    plain_difficulty: u16,
     raw_risk: u16,
     game_chance: u16,
     last_meals: u8,
@@ -345,6 +349,9 @@ world_policy!(CraftingPolicy {
     stock_pieces: u8,
     collect_urgency: u16,
     cook_urgency: u16,
+    campfire_cap: u8,
+    public_kitchen_cap: u8,
+    home_kitchen_cap: u8,
 });
 
 world_policy!(MedicinePolicy {

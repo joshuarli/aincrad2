@@ -24,7 +24,7 @@ town "Sazanka" {
     house-drink "Sazanka Roasted Grain Tea"
     bathhouse-fee 2062
     brewhouse #true
-    kitchen-fee 481
+    kitchen-fee 8
     market-day 1
 }
 
@@ -34,7 +34,7 @@ town "Kuroe" {
     house-dish "Kuroe Bean Milk Bowl"
     house-drink "Kuroe Warm Bean Milk"
     brewhouse #true
-    kitchen-fee 344
+    kitchen-fee 9
     market-day 4
     grocer-lacks "Cream"
 }

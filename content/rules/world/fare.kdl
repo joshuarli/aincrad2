@@ -9,6 +9,15 @@ fare {
     // a plain meal; whoever goes without ends hungry and stays there.
     fed "well-fed"
     arrive-grade 2
+    // Something that keeps (dried, cured, hard-baked) is food for the road. It leaves a
+    // person fed for three-fifths of the time a meal cooked to be eaten at once does, at
+    // no better than a good grade, and tastes half as much of its savour.
+    ration-fed 600
+    ration-grade 3
+    ration-savour 500
+    // Anyone with the ingredients and a fire may cook the craft's own common dishes that
+    // need no skill at all: nothing harder than this.
+    plain-difficulty 0
     floor "hungry"
     // Something eaten raw stops the hunger and gives nothing; one time in four a raw
     // thing that carries a risk brings it on.

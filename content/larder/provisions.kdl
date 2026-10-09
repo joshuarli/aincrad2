@@ -1,0 +1,125 @@
+pack "world"
+
+// Food for the road, and the plainest dishes anyone can cook. A cooked dish is made to be eaten
+// at the sitting it was cooked for; these that keep are dried, baked hard or pressed, and
+// travel in a pack. None of them asks a book or a skill: whoever has the flour and a fire may
+// make them, and they feed for less of a day than a meal cooked fresh does.
+
+item "Griddle Bread" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 1
+}
+
+dish "Griddle Bread" {
+    savour "grain"
+}
+
+recipe "griddle-bread" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Griddle Bread" qty=1
+    difficulty 0
+    minutes 30
+    ingredient "Flour" 2
+    ingredient "Salt" 1
+    servings 3
+}
+
+item "Hardtack" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 1
+}
+
+dish "Hardtack" {
+    savour "grain"
+    keeps #true
+}
+
+recipe "hardtack" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Hardtack" qty=1
+    difficulty 0
+    minutes 60
+    ingredient "Flour" 2
+    ingredient "Salt" 1
+    servings 4
+}
+
+item "Barley Rusks" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 1
+}
+
+dish "Barley Rusks" {
+    savour "grain"
+    keeps #true
+}
+
+recipe "barley-rusks" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Barley Rusks" qty=1
+    difficulty 0
+    minutes 45
+    ingredient "Barley" 2
+    ingredient "Salt" 1
+    servings 4
+}
+
+item "Pressed Rice Cake" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 1
+}
+
+dish "Pressed Rice Cake" {
+    savour "grain"
+    keeps #true
+}
+
+recipe "pressed-rice-cake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pressed Rice Cake" qty=1
+    difficulty 0
+    minutes 45
+    ingredient "Rice" 2
+    ingredient "Salt" 1
+    servings 3
+}
+
+item "Bean Cake" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 1
+}
+
+dish "Bean Cake" {
+    savour "sweet"
+    keeps #true
+}
+
+recipe "bean-cake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bean Cake" qty=1
+    difficulty 0
+    minutes 45
+    ingredient "Dried Red Beans" 2
+    ingredient "Sugar" 1
+    servings 3
+}
