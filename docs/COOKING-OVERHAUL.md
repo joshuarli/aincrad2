@@ -1,6 +1,6 @@
 # Cooking overhaul: the world eats what its cooks make
 
-Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 (cooking as the default, hosting), C3 (restaurants, stalls, bars), C6.2/C6.3 (breweries, vintages), C5.1/C5.2 (apprenticeship), C7 (hunting game) and C8 (gardening) implemented on their lanes, awaiting the integrator's checks and measurement. The other phases are in lanes or not started.** This is one monolithic campaign. It is
+Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 (cooking as the default, hosting), C3 (restaurants, stalls, bars), C6.2/C6.3 (breweries, vintages), C5.1/C5.2 (apprenticeship), C5.3/C5.4/C5.5/C5.14 (signature dishes, regulars, hosting's social effects, rival houses and bad meals; lane X1), C7 (hunting game) and C8 (gardening) implemented on their lanes, awaiting the integrator's checks and measurement. The other phases are in lanes or not started.** This is one monolithic campaign. It is
 written to be handed to an agent that works alone, start to finish, with no one to ask.
 Revised after a review of the first draft: the headline metric is now defined exactly (§11.1),
 completion has three outcomes and logged exceptions cannot satisfy a locked requirement
@@ -1255,6 +1255,7 @@ alternatives you considered, and why. Entries recorded by the planner are below.
 | X1.2 | **Regulars and a "usual" (design note).** *State:* `Larder.houses: Vec<HouseVisits {keeper, visits, last_day, left}>`, at most four counters, ascending by keeper; when full the least visited (then the earliest) the diner has not left is forgotten. *Lifecycle:* every serving ordered at a counter (food or drink) is a visit to its keeper. The visit that reaches `regular-visits` records `became-regular` (diner, keeper; significance 250), warms both ways by the rel-rule `regular` (remembered), and teaches the keeper `home-dish(diner) = dish`: the cooked dish of the pack, with a recipe, that is an attempt at the diner's comfort food (lowest id; nothing is learned where the pack has none). A keeper who serves a regular of theirs the dish they hold as that regular's home dish records `usual-served` (keeper, diner; dish-kind; significance 300); eaten at the comfort grade it eases them as the dish of home does. *Agents:* among the servings here, a counter whose keeper the diner has eaten at before and not left ranks above an unknown counter's of the same kind of serving ("returning diners choose the house they know"); a regular takes their home dish at their house as the homesick take the dish of home. A keeper who holds the home dish of someone here and can cook it cooks and posts it before the cheapest dish. *Failure cases:* a left house is never a known one; a dead keeper's entry ages out; a bar's orders count as visits (a regular at a bar) and its keeper learns the home dish though they may never cook it. *Tests:* sim `a_diner_who_keeps_coming_back_becomes_a_regular_and_the_keeper_learns_their_home_dish`, `a_keeper_who_serves_a_regular_their_home_dish_has_served_the_usual`; sim paired `of_two_like_counters_a_diner_goes_back_to_the_one_they_know`; agent `a_keeper_cooks_the_home_dish_of_a_regular_who_is_here`. Alternatives: a per-tie visit counter on `Relationship` (seventy literals and the protocol's relationship status change for one count); counting `fed-me` memories (four per tie, evicted by weight). | The count is the diner's own record of where they eat; what the keeper knows is a belief, readable by any controller. |
 | X1.3 | **Hosting's social effects (design note).** *State:* none beyond memories on ties. *Change per meal:* a hosted meal now warms the two differently: the host's tie to the guest takes `hosted-meal` (trust 5, affinity 40, familiarity 50) and the guest's tie to the host takes the new `hosted-me` (trust 10, affinity 60, respect 10, familiarity 50), both remembered. A meal the host owed (their tie to the guest holds a `hosted-me` later than any `hosted-meal`) is told as `meal-returned` (host, guest; dish-kind; significance 200) instead of `hosted-meal`, with the same effects. *Agents:* (1) a person offering spare servings asks first whoever they owe a meal, then housemates, fellows and warmer ties as before; (2) a hungry person who could cook here and has someone they owe a meal at the table cooks a pot rather than buy a serving off a shelf or a counter; (3) a person at a table with someone their tie holds at least `table-friend-meals` memories of meals with (either kind), who is not yet their friend and is familiar enough for friendship by the pack's own curve, proposes friendship in passing; (4) a keeper keeps their counter's stock for the counter and offers none of it at the table. A guest's warmer tie already makes them likelier to accept the host's next offer (acceptance reads affinity and trust). *Failure cases:* memories are four a tie and the weakest goes; a refused friendship pauses the next by the refusal memory; friendship still needs both sides' familiarity (the resolver's check). *Tests:* sim `a_meal_at_someones_table_warms_the_guest_more_than_the_host_and_a_meal_owed_is_told_returned`; agent `whoever_was_hosted_offers_their_host_a_meal_first`, `someone_who_owes_a_meal_cooks_for_the_table_rather_than_buy_one` (paired), `people_who_have_shared_meals_offer_each_other_friendship` (paired), `a_keeper_offers_none_of_the_counters_stock_at_the_table`, `a_fed_guest_accepts_the_table_of_someone_who_fed_them_before` (paired); sim scenario `a_guest_who_was_hosted_hosts_back_and_they_become_friends`. Alternatives: a per-person ledger of meals owed (the memories already order host and guest in time); making friends of a pair automatically at the third meal (friendship is a proposal both answer). | Reciprocity and lasting ties come from what each person remembers of the other, through acts both controllers share. |
 | X1.4 | **Rival houses and bad meals (design note).** *The per-serving mark:* `Larder.bad: Vec<BadServing {kind, grade, qty, condition, server}>`, the servings in the pantry that will make their eater ill, never in any observation (nobody can see a bad serving). A cooked dish to be eaten at once whose step of preparation goes wrong (`preparation_slips`) is no longer spoiled at the making with the cook sickened: the pot is made and looks like any other, and every serving of it is bad, carrying the hazard's condition, with its cook as server. Food that keeps and drink keep the old rule (found spoiled at the making). Taking servings of a kind and grade takes the bad ones first; a serving passed (counter, table, hall pot, gift, exchange) carries its mark to the taker with the giver as server; the end of the sitting discards them. Eating one gives its condition (traced as a step gone wrong, unknowing). *Consequences:* when a served meal harms its diner (a bad serving, or a look-alike double's dish) and the server is someone else, `bad-meal` (server, diner; dish-kind; significance 400) is recorded with the deed `served-bad-meal` (actors witness it; it travels as news), the diner's tie to the server takes `bad-meal` (trust −30, affinity −60, remembered), the diner's house entry for the server is marked left, and the server earns no praise. *Agents:* a diner never orders at a house they left, nor from a keeper whose name they hold below nought (held deeds through `renown::name`), and refuses a meal offered by someone whose house they left. Rivals: a keeper whose dish another counter here sells for less matches that price when it still covers what a serving costs to make, and otherwise turns, at the next pot, to a dish no rival here sells (the one case a keeper reprices with stock in hand). *Failure cases:* a bad serving nobody eats is lost with the sitting; a cook who eats their own bad serving is ill and nobody is blamed; a mixed stack serves the bad first. *Invariant:* every bad entry is of a cooked dish the holder's pantry holds at least as many of. *Tests:* sim `a_pot_whose_step_went_wrong_looks_sound_and_sickens_whoever_eats_it`, `a_bad_meal_at_a_counter_costs_its_keeper_the_diner_and_their_name`, `a_bad_servings_mark_goes_with_it_across_a_table_and_as_a_gift`; sim paired `a_diner_made_ill_at_one_house_goes_to_its_rival`; agent `a_keeper_matches_a_rival_who_sells_their_dish_for_less_or_changes_dish`, `a_diner_does_not_order_from_a_keeper_of_ill_name`. Alternatives: a bad grade (a pantry stack has no room for a mark without one); a lot (read by no rule); spoiling at the making (no diner ever falls ill, the C1b deferral). No act knowingly delivers harm: the cook does not know their pot is bad, and a keeper who knows a dish harms is still refused by `refuse_harmful_food`. | The mark is as bounded as the sitting it lives in, and every consequence goes through beliefs, memories and deeds a diner holds. |
+| X1.5 | **X1 as built, where it differs from X1.0 to X1.4.** (1) Numbers: `signature-grade` 3 (a house's dish, so a cook at a public kitchen's or a home's table can earn a name; a stall's cap of 2 keeps stalls out), `signature-praise` 6, `regular-visits` 3, `table-friend-meals` 3; `hosted-meal` familiarity 25 → 50. All are proposals for the integrator's first measured run. (2) The named-dish paired scenario passes the name by word (`a_diner_who_heard_of_a_cooks_named_dish_seeks_it_out_over_a_like_counter`): a diner fed the dish at the cook's table owes the cook a meal and, hungry beside them, cooks for the table rather than order (X1.3), so another guest eats it and tells the diner; that is the name travelling as renown does. (3) A friendship is not offered to someone whose refusal of a proposal the person still remembers (otherwise a refused offer repeats once its pause runs out). (4) A keeper offers none of their counter's stock as hosted meals: before this, the hosting of C2 and the counters of C3 together gave a keeper's stock away at the table. (5) A served meal that harmed its diner is no `counter-meal` and no `fed-me`; whether it harmed is read from the mark on the serving handed over (or a look-alike's harm), never from a bad serving the diner already held. (6) A diner's refusal of a meal at the table of someone whose house they left is a refusal term (the proposal's risk), beside the warmth the `bad-meal` rule took away and the deed they hold. (7) `Tally.sickened` counts bad servings eaten (in padding; read by no rule, reported by the bad-meal row). (8) The `served-bad-meal` deed is taught to its actors, so the server learns of it with the diner; the `named-dish` deed likewise. (9) Not built: a cook who falls ill of their own pot learns nothing from it and goes on serving it; a keeper does not reprice a drink against a rival bar; signature dishes earn no price premium. | Each is the smallest change that keeps the four mechanisms from stepping on each other. |
 
 ## 15. Campaign log
 
@@ -1899,3 +1900,96 @@ casks and says no `cask-cups` is refused at load (`validate_runtime`); test fixt
 set `Content.brewing` (the crafting fixture now does). (5) The
 gatherer's offer depends on someone holding forage fruit, honey or herbs beside a known brewer; it
 may rarely fire until gardening and hunting add sources.
+
+### X1 (implementer): signature dishes, regulars, hosting's social effects, rival houses and bad meals (C5.3, C5.4, C5.5, C5.14) - 2026-10-09
+
+**Outcome: implemented, not measured.** By the owner's rule this lane ran nothing but the compiler
+(`cargo check --profile iteration-test --workspace --tests`, clean) and the content compilers (`a2-cardinal
+build content`, which regenerated `content/ids.lock`, and `build-story`, whose fixtures run at build and pass). No
+test, batch, health read, determinism run or gate measurement was taken. Branch `worktree-agent-ad76b8e2c9255787e`,
+based on main at ffb6fa0a (fast-forwarded to take the brewery merge the brief names); commits d2b8e4c1 (design
+notes X1.0 to X1.4), 49ad3ab1 (X1.1), 4bba352d (X1.2), 6d08eca6 (X1.3), c9995436 and 71426922 (X1.4), 89aebbdb (the
+X1.1 scenario) and the commit adding this entry. Decisions X1.0 to X1.5 in section 14.
+
+**Built.** One hook after a served meal is eaten (`served_meal_eaten`, from `order`, `settle_meal` and the hall pot).
+*Signature dishes:* praise of a cook's dish served to others at `signature-grade` (3) or better without harm; the dish
+praised `signature-praise` (6) times and more than any other is the cook's (`self.larder.signature`, `signature-dish`
+told); served by the cook it records `signature-meal` with the deed `named-dish`, and the diner learns
+`signature-dish(cook)`, which travels in talk; diners rank a known named dish first among counters, keepers cook their
+named dish; story pattern `the-cook-everyone-waits-for` (`rules/story/cooks.kdl`, fixture). *Regulars:* every order is a
+visit (`self.larder.houses`, four counters); the `regular-visits` (3) visit records `became-regular`, warms both
+(`regular`, remembered) and teaches the keeper `home-dish(diner)`; serving it to the regular records `usual-served`;
+diners go back to the counter they know; keepers cook a present regular's home dish. *Hosting:* the guest's side of a
+meal is the new `hosted-me` (warmer, respect), the host's `hosted-meal` (familiarity 50); a meal the host owed is
+`meal-returned`; whoever is owed a meal is asked first; a hungry person who owes someone at the table cooks for it rather
+than buy; three remembered meals and enough familiarity bring a friendship proposal; a keeper no longer gives their
+counter's stock away as hosted meals. *Bad meals and rivals:* the per-serving mark (`Larder.bad`): a fresh pot whose step
+of preparation fails is made, looks sound and every serving sickens its eater; the mark passes with the serving (order,
+table, hall pot, gift, exchange) and dies with the sitting; a served meal that harms (a bad serving or a look-alike's
+dish) records `bad-meal` with the deed `served-bad-meal`, sours the tie (`bad-meal`), marks the house left and earns no
+praise; diners shun a house they left or a keeper of ill name and refuse a meal at that table; a keeper matches a
+cheaper rival's price while it covers their cost, else turns to a dish no rival undersells. Watch rows (section "Houses
+and tables", `marker_tables.rs`): cooks known by a named dish; diners who are a house's regular; pairs who shared meals
+and became friends; diners who left a house after a bad meal, with rival houses. `meals.tables.meals_returned`.
+
+**Contract changes.** `PROTOCOL_VERSION` 32 → 33 (`self.larder.signature`, `self.larder.houses` with `HouseVisits
+{keeper, visits, last_day, left}`, serde default; fixture `tests/conformance/larder.json`; `docs/protocol.md`).
+`PACK_FORMAT` 59 → 60 (`counter "rules"`: `signature-grade`, `signature-praise`, `regular-visits`, with `CounterPolicy`
+slots; facts `signature-dish`, `home-dish`; deeds `named-dish`, `served-bad-meal`; rel-rules and memories `regular`,
+`hosted-me`, `bad-meal`; `hosted-meal` familiarity 50; chronicle kinds `signature-dish` 500, `signature-meal` 100,
+`became-regular` 250, `usual-served` 300, `meal-returned` 200, `bad-meal` 400 (stakes 200), each with sentence and
+schema; `content/ids.lock` regenerated: merge with other lanes' content needs it regenerated again). `SAVE_FORMAT` 53 →
+54 (`Larder` 248 → 320 B: `signature` in padding, `praise`, `houses`, `bad` handles, `Tally.sickened` in padding;
+`Player` 3,896 → 3,968 B; backing at most 16 B praise, 48 B houses, bad servings only within a sitting; size notes in
+`docs/architecture.md`). Calibration: `AgentScoring.table_friend_meals` (3). No new verb, act, proposal or `RngTag`.
+Behaviour changed for an existing rule: a fresh dish whose step of preparation fails is no longer spoiled at the making
+with its cook sickened (food that keeps and drink still are).
+
+**Tests written (not run).** a2-sim `life::served::tests::` `a_cooks_best_dish_takes_their_name_once_enough_diners_praise_it`,
+`a_dish_praised_more_than_the_named_one_takes_the_name_and_a_little_praised_one_is_forgotten`,
+`a_named_dish_served_is_remembered_by_the_diner_and_spoken_of`, `a_diner_who_heard_of_a_cooks_named_dish_seeks_it_out_over_a_like_counter`
+(paired), `a_meal_at_someones_table_warms_the_guest_more_than_the_host_and_a_meal_owed_is_told_returned`,
+`a_guest_who_was_hosted_offers_their_host_the_first_meal_at_their_own_table` (paired); `life::houses::tests::`
+`a_diner_who_keeps_coming_back_becomes_a_regular_and_the_keeper_learns_their_home_dish`, `a_diner_counts_four_houses_and_forgets_the_least_visited`,
+`a_keeper_who_serves_a_regular_their_home_dish_has_served_the_usual`, `of_two_like_counters_a_diner_goes_back_to_the_one_they_know`
+(paired); `life::bad_servings::tests::` `a_bad_servings_mark_goes_with_it_across_a_table_and_as_a_gift_and_is_lost_with_the_sitting`,
+`a_bad_meal_at_a_counter_costs_its_keeper_the_diner_and_their_name`, `a_diner_made_ill_at_one_house_goes_to_its_rival` (paired).
+a2-agent `life::larder::tests::` `a_diner_who_knows_a_named_dish_orders_it_over_an_unknown_counters`,
+`a_keeper_known_for_a_dish_cooks_it_rather_than_the_cheapest`, `a_keeper_cooks_the_home_dish_of_a_regular_who_is_here`,
+`a_diner_goes_back_to_the_counter_they_know_and_a_regular_takes_their_usual`, `whoever_was_hosted_offers_their_host_a_meal_first`,
+`someone_who_owes_a_meal_cooks_for_the_table_rather_than_buy_one`, `people_who_have_shared_meals_offer_each_other_friendship`,
+`a_diner_does_not_order_from_a_keeper_of_ill_name_nor_sit_down_where_they_were_made_ill`,
+`a_keeper_matches_a_rival_who_sells_their_dish_for_less_or_changes_dish`, `a_keeper_offers_none_of_the_counters_stock_at_the_table`.
+a2-protocol `counter::tests::the_houses_a_person_eats_at_and_the_dish_they_are_known_by_are_in_their_larder`. a2-worldlab
+`marker_tables::tests::every_table_row_is_a_registered_watch_row_read_at_each_checkpoint_day`. Story fixture
+`the-cook-everyone-waits-for` (passes at build). Changed: `life::larder::hazards::a_step_of_preparation_that_goes_wrong_leaves_a_pot_that_looks_sound_and_sickens_whoever_eats_it`
+(it asserted the old rule for a fresh dish, which X1.4 replaces); `memory::tests` size literal now 3,968 / 248 / 320 (it
+read 3,840 / 240 / 248, already stale before this lane: the tree measured 3,896 / 248 / 248); two worldlab report tests
+gain `sickened: 0` in their `Tally` literals.
+
+**For the integrator.** Run a2-sim `life::served life::houses life::bad_servings life::larder life::counter life::sitting
+life::countryside guild_works memory`, a2-agent `life::larder life::home`, a2-protocol, a2-worldlab `marker_tables
+meal_share balance_markers`, `a2-cardinal build-story`, and `cargo xtask determinism` (causal state and decisions
+change). In a three-seed batch read the "Houses and tables" rows at days 7 / 14 / 30 with their details,
+`meals.tables.meals_returned`, the chronicle counts of `signature-dish`, `signature-meal`, `became-regular`,
+`usual-served`, `meal-returned`, `bad-meal` and of `friend-added` between pairs who shared meals, and
+`the-cook-everyone-waits-for` matches (`worldlab stories RUN`); recheck the C2/C3 rows (hosted meals, other-fed share,
+served at counters, food time) since keepers no longer host their stock and owing diners cook. Register rows C5.3, C5.4,
+C5.5 and C5.14: each has its test and its paired scenario written; the evidence from a batch is unread.
+
+**Known risks.** (1) Named dishes need servings of grade 3 or better to others; if cooks rarely reach it, no names (levers
+`signature-grade`, `signature-praise`). (2) Bad meals at counters need a keeper to cook a dish with a step of preparation
+or a look-alike; the cheapest-dish rule seldom picks those, so the bad-meal row may read near zero. (3) Diners now shun any
+keeper whose name they hold below nought, whatever the deed (a broken word too): counter custom may fall. (4) Owing
+diners cooking for the table and friendship proposals add cooking time, commitments and messages (C2 already found hosting
+slow). (5) Keepers no longer host from their stock, so hosted meals may fall and counter sales rise. (6) A cook ill of
+their own bad pot goes on serving it. (7) Rivals only match, never undercut, so prices settle at the cheaper keeper's.
+(8) Merge: `life/larder.rs` (agent and sim), `life/counter.rs`, `life/sitting.rs`, `calibration.rs`, `runtime.rs` names,
+`native_chronicles.rs`, `marker_catalogue.rs`, `BALANCE-MARKERS.md`, `LarderStatus`, the three version numbers and
+`ids.lock`.
+
+**Found, not this lane's.** The telling pack does not build on this tree: five stalking considerations have no reason
+templates (`reason-stalking-experience`, `-slot-cost`, `-ground-known`, `can-stalk-somewhere`, `keeps-to-themselves`, both
+ways); with them stubbed in a scratch copy, this lane's sentences compile. `instrumentation` asserts `SAVE_FORMAT` 48 (stale
+before this lane). Changed with this lane's content: the cardinal shipped-pack test's world fact count, 35 → 37 (the two
+new facts; not a weakened check).

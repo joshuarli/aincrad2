@@ -358,7 +358,7 @@ any other of theirs). Its `details` count the `signature-dish` entries (dishes n
 `signature-meal` entries (a named dish served by its cook), and the different diners served one
 and cooks who served theirs. A stall, capped below the grade, earns no name. Whether diners seek
 a named dish out is judged by the paired scenario
-`a_diner_who_ate_a_cooks_named_dish_seeks_it_out_over_a_like_counter`; whether a cook's name
+`a_diner_who_heard_of_a_cooks_named_dish_seeks_it_out_over_a_like_counter`; whether a cook's name
 carries into a story, by `the-cook-everyone-waits-for` matches (`worldlab stories RUN`).
 
 **Diners who are a house's regular** is the share of the living who are the regular of some
