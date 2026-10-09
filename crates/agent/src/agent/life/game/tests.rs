@@ -125,3 +125,19 @@ fn someone_hard_up_who_cannot_fight_stalks_for_their_keep_and_takes_the_skill_up
     actor.time.minute_of_day = 1100;
     assert!(asked(&actor, &content, |view, content| for_their_keep(view, content)).is_none(), "not in the evening");
 }
+
+#[test]
+fn a_stalker_buys_the_bow_the_deer_want_out_of_what_they_have_to_spare() {
+    let content = fields();
+    let mut actor = stalker(300);
+    actor.me.col = 500;
+    actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: BOW, buy_price: 40, sell_price: 20 }], buyback: vec![], services: vec![] });
+    let bought = asked(&actor, &content, |view, content| tool_to_buy(view, content)).expect("a stalker with col to spare buys a bow");
+    assert_eq!(bought.acts, vec![Act::Buy { vendor: VendorId(0), item: BOW, qty: 1 }]);
+    actor.me.inventory.push(InventoryEntry { item: None, kind: BOW, qty: 1, plus: 0, durability: 0, grade: 0 });
+    assert!(asked(&actor, &content, |view, content| tool_to_buy(view, content)).is_none(), "one bow is enough");
+    actor.me.inventory.clear(); actor.me.col = 0;
+    assert!(asked(&actor, &content, |view, content| tool_to_buy(view, content)).is_none(), "not out of the money for the next bed");
+    actor.me.col = 500; actor.mind.career = Some(CareerId(0));
+    assert!(asked(&actor, &content, |view, content| tool_to_buy(view, content)).is_none(), "only a stalker buys tools of game");
+}

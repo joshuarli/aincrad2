@@ -146,9 +146,23 @@ fn for_their_keep(view: &Deliberation, content: &Content) -> Option<Candidate> {
     let acts = stalking.zip(slot).map(|(skill, slot)| Act::SetSkillSlot { slot, skill }).into_iter().collect();
     Some(Candidate { score, acts, action: Some(action) })
 }
+/// A stalker buys a tool of game they lack where a shop here sells one, out of what they have
+/// to spare: one that takes game of a place they know which they could not take without it,
+/// or, holding none better, one that brings a kill to a better grade. The cheapest first.
+fn tool_to_buy(view: &Deliberation, content: &Content) -> Option<Candidate> {
+    if !is_stalker(view, content) { return None; }
+    let best = tools_held(view, content).map(|tool| tool.grade_shift).max();
+    let wanted = |tool: &a2_content::ToolDef| tool.kind == ToolKind::Game && !view.me.inventory.iter().any(|entry| entry.kind == tool.item)
+        && (tool.opens.iter().any(|meat| !tool_takes(view, content, *meat) && content.game.iter().any(|game| game.meat == *meat && knows_location(view, content, game.location)))
+            || best.is_none_or(|shift| tool.grade_shift > shift));
+    let (vendor, item, price) = view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().map(move |quote| (vendor.vendor, quote.kind, quote.buy_price)))
+        .filter(|(_, item, _)| content.tools.iter().any(|tool| tool.item == *item && wanted(tool)))
+        .min_by_key(|(vendor, item, price)| (*price, *item, *vendor))?;
+    (price <= means(view, content).spare()).then(|| Candidate { score: content.agent_scoring.buy_fishing_bait_priority, acts: vec![Act::Buy { vendor, item, qty: 1 }], action: None })
+}
 /// Whoever carries game sells it where there is a vendor, raw and cured, unless they cook;
 /// a stalker who works no hide or bone sells the hide and bone they dressed where the town
-/// trades in bulk; a stalker smokes the take in the field; and someone hard up stalks for
+/// trades in bulk; a stalker buys the tools of game they lack; a stalker smokes the take in the field; and someone hard up stalks for
 /// their keep. A sale is seen to in passing, mattering as little as any errand at a counter.
 pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidate> {
     let mut offered = Vec::new();
@@ -173,6 +187,7 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
             .map(|(stock, _)| Act::SellStock { vendor: vendor.vendor, stock, amount: view.me.making.stocks[stock.index()] }).collect();
         if !acts.is_empty() { offered.push(Candidate { score: content.agent_scoring.sell_catch_priority, acts, action: None }); }
     }
+    offered.extend(tool_to_buy(view, content));
     offered.extend(smoke_the_take(view, content));
     offered.extend(for_their_keep(view, content));
     offered

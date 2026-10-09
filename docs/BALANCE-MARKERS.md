@@ -201,6 +201,7 @@ Counted from the day the floor opens (day 0 for the first).
 | Made goods in use, sold or eaten within a week of making | at least 60% | at least 70% | at least 75% |
 | Meals eaten that a player cooked | at least 5% | at least 10% | at least 20% |
 | Fish caught that are eaten or cooked, not sold to a shop | at least 25% | at least 40% | at least 50% |
+| Game taken per place, and places hunted out for more than a few days | at most 10% of places | at most 10% | at most 10% |
 | A full-time maker's median weekly net income against a hunter's | at least 50% | at least 60% | at least 70% |
 | **The poorest tenth who slept in a bed and ate that day** | at least 85% | at least 90% | at least 90% |
 | Field and front who leave a safe place carrying a potion | at least 70% | at least 80% | at least 85% |
@@ -214,6 +215,15 @@ Counted from the day the floor opens (day 0 for the first).
 
 At 200 players about 1% of meals eaten were player-cooked and about 1% of fish caught
 went into a recipe. Those two rows are where the economy is known to be idle today.
+
+Stalking should take game without stripping the land, so that hunters spread out and move on.
+The game row (a watch) reads, at the checkpoint, the share of game places (one for each game of
+the pack) whose current run of days standing hunted out, under a quarter of its stock at the day's
+turn, is longer than three; its details give what was taken in all, the median and the most taken
+from one place, how many places were taken from, how many ever stood hunted out more than three
+days running and the longest such run. Out of season a game is not counted as hunted out. The run
+metrics `game.*` (worldlab batch `metrics.json`) give the same over the whole run, and with it
+who stalked and what of the take was sold: meat, cured game and hide.
 
 ## Cohesion
 

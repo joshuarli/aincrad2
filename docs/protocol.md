@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`27`), bumped on any breaking change; every observation
+constant in the crate (`28`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -118,7 +118,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 27,
+  "protocol": 28,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -330,7 +330,8 @@ quotes for their weapons (upgrade quotes include the recipe and the advertised
 success chance); the routes out of here with their minutes and fees, and the ways
 that can be seen and are barred (with the boss that bars them, if one does); the
 crime board; and daily life here (weather, waters, bulk prices, beds and dwellings,
-stations, pastimes and who tends the hurt). These are absent when no such service is
+stations, pastimes, who tends the hurt, and the game of the place that is in season with
+the head left of each, `life.game: [{game, head}]`, absent from an older observation). These are absent when no such service is
 visible and reveal no distant vendors or inventories. A person with a crime mark sees
 a town's services closed to them. Accepted and completed quests stay in `self.quests`
 away from their giver, with the known location, required material and quantity, and

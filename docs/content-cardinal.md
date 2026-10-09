@@ -112,6 +112,20 @@ no floor is described beside its source: `larder/codex.kdl`, `apothecary/codex.k
 and `rules/codex/`. A place to live, a water, a chest, a town and the other things
 that are not items keep the `describe` their world declarations have.
 
+Game is declared per floor in `floors/<n>/game.kdl`, as waters are: `game "<name>"` with
+`location` (an unsafe field), `meat` (an ingredient of the `game` group whose own `from`
+is `how="game" id="<a game that gives it>"`; several game give one meat), `stock`,
+`regrow` (1 to `stock` a day), `wariness`, optional `hide` and `bone` (units of those bulk
+stocks a dressed kill gives), `from-hour`/`to-hour` together, `weather`, and repeated
+`season` (`winter`, `spring`, `summer`, `autumn`; none written is every season). Game ids
+are dense and locked in `ids.lock` under `game`. The `stalking "stalking"` rules block
+(`rules/world/stalking.kdl`, keyed by the skill) says what stalking is in numbers, and a
+pack with game must have one. A `tool` of kind `game` names in `opens` the meat of the
+game nothing less than it takes, as a rod names its fish. In the battle pack a
+`work-bout` of `kind="stalk"` lists the game it takes in a `game` line, and
+`check-bridge` refuses a world game in no stalking bout or in two, and a bout naming a
+game the world lacks.
+
 A file about one thing holds each pack's part in a block, so that what the world
 knows of a creature, how it fights and what it is called are read together:
 
@@ -562,6 +576,7 @@ instant (any number per turn; its minutes are normally 0).
 | `explore` | 2 h in a field, 1 h in a labyrinth | field, labyrinth | encounters + discovery rolls |
 | `forage(hours)` | 1–6 h | field | what grows there; fewer encounters than a hunt |
 | `fish(hours)` | 1–6 h | a water of the place | catch |
+| `stalk(hours)` | 1–6 h | a field with game | a third of a hunt's encounters; each hour each stalker may come on game, takes it in a stalking bout and dresses it: meat at the bout's grade (spoiled under `spoiled-below`), hide and bone to the bulk stocks; one head fewer for every kill |
 | `hang-out(session)` | ≤ 4 h, to session end | tavern | gossip session (bulk) |
 | `make(recipe)` | the recipe's minutes | a station for its craft | a thing, parts, a meal, a batch, one more plus on a weapon, a limb for someone who lost one; taking a made thing apart to learn it |
 | `repair(item)` | 20 min | safe town, Smithing | durability restore (own or a customer's item in custody) |

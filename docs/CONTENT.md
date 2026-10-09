@@ -30,7 +30,7 @@ every item and creature its icon.
 
 **What a floor holds.** Each floor directory has the same files
 ([content-cardinal.md §1](content-cardinal.md#1-layout)): its places and roads, towns,
-dwellings and lodgings, shops, workshop and making, larder, waters, library, quest,
+dwellings and lodgings, shops, workshop and making, larder, waters, game, library, quest,
 bestiary, field boss, labyrinth and boss; the raid's ground in `dungeon.kdl` (11 to 14
 traps, 3 or 4 hidden rooms and 2 to 9 places where chance events happen); 24 moments
 with their keepsakes; and a whimsy larder of 12 finds, 4 or 5 look-alikes and 10 fare
@@ -176,6 +176,18 @@ that are not swallowed take no step. The sicknesses are `food-poisoned` (mild, s
 prepared, and why); a new ingredient or fish is added to it, and its codex line says the reason if it is not safe.
 A look-alike double (`find ... look-alike`) harms certainly, raw or in its dish, with its `harm=` condition; the fact
 `ingredient-harm` is how a person comes to know it.
+
+#### Game
+
+Each floor's `game.kdl` holds the wild animals of its fields that are stalked, not fought: two to four game a
+floor, each in an unsafe field near a town or village, with the head the place holds, how many come back a day,
+its wariness, the hide and bone a kill gives, and where it is fitting an hour, a sky or seasons (a third of the
+game keeps to a season: the deer of floor 1 are not come on in spring, its grouse only in autumn and winter).
+Every floor keeps at least one game that is about all day and all year. A game gives one of four shared meats
+(`Field Hare`, `Game Bird`, `Venison`, `Wild Pork`), each dangerous raw, in `larder/game.kdl` with the smoked
+game, jerky and dishes made of any of them. Deer want the Hunting Bow and boar the Boar Spear (tools of game,
+sold beside the Wire Snare on every floor where they are needed). A game has no codex line of its own; its
+meat and tools do. Each new game is added to one of the three stalking bouts of `rules/battle/work-stalking.kdl`.
 
 ## 3. Voice
 

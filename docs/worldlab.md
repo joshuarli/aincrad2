@@ -77,6 +77,10 @@ days 7, 14 and 30) reads those over the trailing week with the beliefs at the da
 is a double eaten by someone who did not hold its harm, or a step gone wrong; a double eaten knowingly and a raw
 risk taken are reported apart. Only the living are counted. It is a watch row and reports unread where the capture
 does not cover the week.
+The balance reader "Game taken per place, and places hunted out for more than a few days" (section The economy,
+days 7, 14 and 30, watch) reads the world's game stocks at the day: the share of game places whose current run of
+days hunted out is longer than three, what was taken of the places (total, median, most from one) and how many
+ever stood hunted out more than three days and the longest such run.
 
 Health report **format 2** adds `balance` to each seed and the batch, while retaining
 the earlier observations and error coverage. Its registry prints every gate and
@@ -717,7 +721,7 @@ keys). The main groups:
 | Outcome | `clear_day` (the first built floor's; absent without a clear) and `clear_day.floor<N>`; `floors_cleared`; `deaths`, `deaths.cause.*`, `.zone.*`, `.day`; `failed_boss_attempts` and `.floor<N>`; `events.<kind>` |
 | Combat | `encounters.band.<difference>.group.<size>.*`; `normal_encounter_*`; `victories.starting_level.*`; `encounters.fought/kept/flights/rescues`; `injuries.*` |
 | Society | `career.<name>`; `career_changes_per_player_permille`; `town_stayers`; `friendships`; `story.<storylet>` (matches that are not repeats); `groups.*`, `relationships.*`, `renown.*`, `cast.*` |
-| Economy | `wealth_gini_permille`; `upgrades_by_players/npcs`; `raider_weapon_plus_p50`; `commitments.pay.*`; `material_price_spread.<item>`; `ledger.*`; `water.*` |
+| Economy | `wealth_gini_permille`; `upgrades_by_players/npcs`; `raider_weapon_plus_p50`; `commitments.pay.*`; `material_price_spread.<item>`; `ledger.*`; `water.*`; `game.*` (game taken and spoiled, places taken from, places hunted out more than three days now and ever, the longest run, stalking bouts, stalkers, people who stalked, and meat, cured game and hide sold with the col it brought) |
 | Knowledge | `hidden_knowledge_ever_share.<hidden place>.d<day>`; `propagation_hops_p50`; `misinformation_*`; `events.lie` |
 | Commitments | `commitments.<kind>.<state>`; `obligations.*`; `raid_attendance_rate_permille` |
 | Cognition | `voluntary_switches_per_player_day_milli`; `completed_intention_duration_*`; `career_aligned_waking_share_permille`; `method_5gram_diversity_permille` |
