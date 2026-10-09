@@ -16,7 +16,7 @@ world {
     }
 
     monster "Ruin Kobold Trooper" {
-        level 2
+        level 3
         col-min 175
         col-max 350
         drop "Kobold Iron" chance=750 quantity=5

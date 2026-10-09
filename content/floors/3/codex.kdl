@@ -337,7 +337,7 @@ creature "Ironbark Treant" {
     sign "Where one has moved there is a trench of torn earth as long as a house, with broken roots in it."
     eats "Leaf Mould"
 }
-icon "Ironbark Treant" shape="treant" a="ironbark" b="fern"
+icon "Ironbark Treant" shape="treant" a="ironbark" b="fern" c="amber"
 creature "Hollow Warden" {
     says "A dead trunk, hollow as a drum, that has not fallen. It keeps the Moonroot Grove and the darker corners of the tower. Unlike the treants it feeds on what it catches: it closes on a deer, a wolf or a person and holds them until the rot has had them. It opens along a seam like a door and folds shut round whoever stands nearest, or sends one old root across the ground to wind an ankle and haul the leg out from under. Nobody taken inside one has been cut out in time."
     sign "A hollow tree with nothing nesting in it, no fungus on it and no litter inside is a warden."

@@ -270,25 +270,25 @@ creature "Reed Fishman" {
     sign "A boat hook propped across a narrow towpath, and a line of wet webbed prints leading from it back into the canal."
     eats "Lake Mullet" "Reed Bream" "Reed Crab" "Lake Water Chestnut"
 }
-icon "Reed Fishman" shape="fishman-hook" a="fern" b="cowhide" c="bog-iron"
+icon "Reed Fishman" shape="fishman-hook" a="fern"
 creature "Fishman Netter" {
     says "The one that stays back. It carries a cord net with weights carved from pale river shell, and its work is to take whoever turns to leave: the net goes past the front rank and round a retreating ankle, and then it hauls its catch along the stone toward the quay's edge and the water. A netter alone is nearly harmless."
     sign "Net weights of shell, lost and lying on a towpath, mean that it was not alone."
     eats "Lake Mullet" "Reed Bream" "Reed Crab" "Lake Water Chestnut"
 }
-icon "Fishman Netter" shape="fishman-net" a="reed" b="linen" c="limestone"
+icon "Fishman Netter" shape="fishman-net" a="reed" b="linen"
 creature "Fishman Spearman" {
     says "Broad in the shoulder, with a forked spear of ash that must have been traded for, since no ash grows on the floor, and a ring of copper through one gill cover. They come on until they are dead. From behind the first fighter the fork darts a short way into a shoulder, or the shaft turns crosswise and sweeps both knees toward the channel."
     sign "Fish spitted on a forked stick and left to dry on a mooring post are their mark, and Rovia does not touch them."
     eats "Lake Mullet" "Reed Bream" "Reed Crab" "Lake Water Chestnut"
 }
-icon "Fishman Spearman" shape="fishman-spear" a="canal" b="cowhide" c="ash"
+icon "Fishman Spearman" shape="fishman-spear" a="canal"
 creature "Fishman Captain" {
     says "A fish-man with a buckler made from a great shell and a knot of red cord at the wrist; the same red cord is found tied to mooring rings at the limit of what they claim. Captains keep the sunk chapel and the upper tower. One rams the buckler's rim into the nearest shield, or catches a blade on it and drags the sword arm down with its free hand, and it goes for whoever hurt it last. Under the grip of the left hand it carries a small closed ring for lashing nets, which comes away whole only with the hand."
     sign "Red cord tied to mooring rings at the limit of what the fish-men claim."
     eats "Lake Mullet" "Reed Bream" "Reed Crab" "Lake Water Chestnut"
 }
-icon "Fishman Captain" shape="fishman-captain" a="deep-water" b="red-scale" c="shell"
+icon "Fishman Captain" shape="fishman-captain" a="deep-water" b="red-scale"
 creature "Reed Crab" {
     says "A mud-red crab as wide as a dinner plate, with reed root caught across its back and yellow silt packed in the joints of its claws. It lives along the lake shelf and in the grotto, eats snails, carrion and whatever a wake stirs up, and is eaten by herons when small and by Rovia at every size. It clamps a gunwale with one claw and snaps at the nearest wrist with the other, and shoves sideways through ankle-deep water at whatever is wading. It does not back off from anything, which is how most of them end in a pot."
     sign "The gunwales of boats that work the shelf are nicked all along with pincer marks."

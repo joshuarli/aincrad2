@@ -276,7 +276,7 @@ creature "Quarry Golem" {
     sign "Square prints in the grit, a bench with its edge newly broken away, and a pair of kites circling low over nothing mean one is walking."
     eats-nothing
 }
-icon "Quarry Golem" shape="golem" a="chalk" c="rust"
+icon "Quarry Golem" shape="golem" a="chalk"
 creature "Block Warden" {
     says "A jointed figure the size of a man, with a pick, made of trimmed offcuts pinned together with iron. It manages the vault as a foreman manages a yard. Offcuts found stacked and squared where they had been lying loose are its work, and the stacks are counted: take a stone from one and the warden comes to that stack before any other. It is cleverer than the rest of its kind. It shows the pick high and jabs low, for the inside of a shield, and it leaves an open lane beside a wall for someone to run down, and strikes them as they pass. It waits for a mistake and makes few of its own. The pins at its joints are all of one gauge, and Stachion's own tools were made to fit them."
     sign "Offcuts found stacked and squared where they had been lying loose."

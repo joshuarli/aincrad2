@@ -271,13 +271,13 @@ creature "Branch Ape" {
     sign "Breadfruit dropped with one bite out of it, split turtle shell on the limb below, and vine loops snagged where an ankle caught."
     eats "Green Breadfruit" "Canopy Walnut" "Rose Apple" "Root Turtle"
 }
-icon "Branch Ape" shape="ape" a="bark" b="cowhide" c="ironbark"
+icon "Branch Ape" shape="ape" a="bark" b="cowhide"
 creature "Red-Faced Ape" {
     says "A broader, quieter ape with a rust-coloured face and grey hands, found only on the lower levels of the tower. It lives on the sweet inner bark of the black crown tree, on mushrooms and on grubs, and the sign of it is bark peeled from the trunk in long ladders, with the strips left lying. It will not close with anything it has not first confused. It throws bark chips from behind cover, hard and accurately, and reaches for a wrist only when someone has wandered apart from the rest. A party that stays together is likely to see nothing of it but a hand withdrawing behind leaves."
     sign "Bark peeled from the trunk in long ladders, with the strips left lying."
     eats "Sweet Inner Bark" "Trunk Oyster Mushroom" "Bark Grubs"
 }
-icon "Red-Faced Ape" shape="ape" a="wolf-grey" b="rust" c="wolf-grey"
+icon "Red-Faced Ape" shape="ape" a="wolf-grey" b="rust"
 creature "Ironarm Ape" {
     says "The great ape of the hollow trunk, the height of a man sitting down and several times his weight. Each has bracers of ironwood grown round its forearms, the wood closed over the arm like a tree over a fence wire, and a copper ring sunk in the right one. Somebody fits those when the animal is small. Nobody in Frieven or Sluve has ever seen it done or met who does it. An ironarm does not forage; the lesser apes bring it fruit and it eats first. It strikes the rail before it strikes the person, with the right arm, and then hits whoever reaches out to steady themselves. When an ape of its troop goes down it puts its left forearm over the body and takes the next blow on the wood. The troop holds while it stands and scatters when it falls."
     sign "Where one keeps a crossing, the rail is splintered at the height of its elbow and the trunk beside it is rubbed to a polish."

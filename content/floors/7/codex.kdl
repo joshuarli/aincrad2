@@ -270,19 +270,19 @@ creature "River Lizardman" {
     sign "A split reed stuck upright in the levee mud to mark a fishing stand, and a smooth place on the bank where scaled bodies slide in and out."
     eats "Coast Mullet" "Tide Crab" "Turtle Eggs"
 }
-icon "River Lizardman" shape="lizardman-reed" a="canal" b="reed" c="bog-iron"
+icon "River Lizardman" shape="lizardman-reed" a="canal" b="reed"
 creature "Lizardman Spearman" {
     says "The taller sort, heavy in the jaw, that carries a spear wrapped in reed against the wet with a bead tied at the socket; the beads are yellow more often than not and seem to mark a household. They stand guard over fish traps and turtle beaches and at the cove. Where they have fought there is a row of round holes in the mud, each a hand deep, for they plant the spear butt in soft ground and thrust past the planted shaft with the whole body behind it. A wounded one stops thrusting, holds the spear across its chest and shoulders people off. Anyone who has watched it done twice knows to stand to one side of the holes."
     sign "A row of round holes in the mud, each a hand deep, where spear butts were planted."
     eats "Coast Mullet" "Tide Crab" "Turtle Eggs"
 }
-icon "Lizardman Spearman" shape="lizardman-spear" a="palm" b="reed" c="bog-iron"
+icon "Lizardman Spearman" shape="lizardman-spear" a="palm"
 creature "Lizardman Shieldbearer" {
     says "Their armoured kind: a square shield of crocodile hide on a frame, a short sword, and scale sewn to a hide coat. They are few, and the others gather to them. A shieldbearer punches the shield forward to knock a weapon off its line and calls whoever is nearest in behind its shoulder to cut at what that opens. When one falls, the lizard-men round it lose heart sooner than their numbers would suggest. Under the left forearm the shield hangs from a loop of the best iron they make."
     sign "Shield hides pegged out to dry on the levee, on frames the height of a man."
     eats "Coast Mullet" "Tide Crab" "Turtle Eggs"
 }
-icon "Lizardman Shieldbearer" shape="lizardman-shield" a="tide" b="mud" c="steel"
+icon "Lizardman Shieldbearer" shape="lizardman-shield" a="tide" c="steel"
 creature "River Crocodile" {
     says "Long in the jaw and no thicker than a man through the body, the colour of the water it lies in. It keeps to the levee reach and the tide cave, in twos and threes, and feeds on tarpon and mullet, on jackals at the drinking places, and on lizard-men and people who lean out from a bank. The mudjaw eats its young. It comes up under whoever is nearest the water, clamps a leg and rolls, and the others arrive while the roll is still going on. The levee fence is set an arm's length back from the edge everywhere, and the reason is this animal."
     sign "A slide: a wet groove down the bank with claw marks either side, and a stretch of river where no wading bird is standing."
@@ -324,13 +324,13 @@ creature "Palm Ape" {
     sign "Cracking stones: grey boulders ringed with split husk and shell."
     eats "Shore Coconut" "Coast Lime" "River Papaya" "Tide Crab" "Turtle Eggs"
 }
-icon "Palm Ape" shape="ape" a="sand" b="cowhide" c="palm"
+icon "Palm Ape" shape="ape" a="sand" b="cowhide"
 creature "Estuary Stone Ape" {
     says "Heavier, darker, a creature of the tower's upper ramps that has never been seen on the beach. It strings river pebbles into a necklace on a cord of sinew and wedges a shell bead under its lower lip. It eats the crabs of the warm gutters. It also carries driftwood up from the cove, trunk by trunk, and stacks it, and the stacks are how a climber knows one is near. On a landing it simply stands in the way with both arms out, or heaves a trunk across its shoulders and swings it down the slope. It stands where a party has to pass, and waits to be come at."
     sign "Driftwood trunks carried up from the cove and stacked on the tower's upper ramps."
     eats "Gutter Crabs"
 }
-icon "Estuary Stone Ape" shape="ape" a="boar-brown" b="mud" c="stone"
+icon "Estuary Stone Ape" shape="ape" a="boar-brown" b="mud"
 creature "Shore Jackal" {
     says "Tawny, narrow in the head, with long legs that are wet to the hock all day. It is plainly the jackal of the dry ruins two floors down, but that one hunts alone among columns and this one has an open beach and has become a pack animal, three or four together. It eats crab, hatchlings and stranded fish, digs turtle nests when the monitors have not found them first, and is taken by river crocodiles when it drinks. The pack runs the waterline to get behind a party, takes the slowest by the calf and drags toward the tidal grass. It gives up quickly when it is hurt."
     sign "Paired lines of prints along the wet sand, with crab claws dropped at intervals, mean jackals passed at dawn."

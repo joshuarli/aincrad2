@@ -370,7 +370,7 @@ creature "Ruin Kobold Sentry" {
     sign "Dust trodden bare along the line it walks and thick everywhere else."
     eats "Warren Mushrooms" "Cistern Rats" "Mutton"
 }
-icon "Ruin Kobold Sentry" shape="kobold-spear" a="cowhide" b="boar-brown" c="bog-iron"
+icon "Ruin Kobold Sentry" shape="kobold-spear" a="cowhide" b="boar-brown"
 creature "Ruin Kobold Guard" {
     says "Posted at a doorway in the warrens with an axe. It does not leave the door. The axe goes up slowly and comes down fast on whatever limb has been put through the opening, and a guard that has been drawn out of its doorway into the open is half the trouble it was."
     sign "A doorway swept clean of rubble, with one axe-notch worn into the lintel at head height and no tracks leading away from it."
