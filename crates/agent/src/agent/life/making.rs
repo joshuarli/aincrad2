@@ -28,9 +28,9 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
 }
 
 /// A way to cook that this person can follow from here: what to buy first, the cooking
-/// itself, what it all costs in col, and how many servings it makes.
+/// itself, what it all costs in col, how many servings it makes and how long it takes.
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub(in crate::agent) struct Cooking { pub acts: Vec<Act>, pub action: Action, pub dish: ItemKindId, pub cost: u32, pub servings: u32 }
+pub(in crate::agent) struct Cooking { pub acts: Vec<Act>, pub action: Action, pub dish: ItemKindId, pub cost: u32, pub servings: u32, pub minutes: u32 }
 
 /// Every recipe `wanted` that the person can follow, has a fire for where they stand, can pay
 /// for within `within` col, and can lay in the makings for from what they hold and what the
@@ -42,7 +42,8 @@ pub(in crate::agent) fn cookings(view: &AgentView<'_>, content: &Content, within
         .filter_map(|recipe| {
             let fee = u64::from(station_here(view, recipe.station)?);
             let speed = i64::from(view.stat(content, a2_content::stats::Stat::Speed(recipe.craft), 1000).max(1));
-            let hours = a2_base::fixed::ceil_div(a2_base::fixed::ceil_div(i64::from(recipe.minutes) * 1000, speed).max(1), 60);
+            let minutes = a2_base::fixed::ceil_div(i64::from(recipe.minutes) * 1000, speed).max(1);
+            let hours = a2_base::fixed::ceil_div(minutes, 60);
             let mut cost = fee.checked_mul(u64::try_from(hours).ok()?)?;
             let mut acts = Vec::new();
             // What each line of the recipe still wants after what is held, bought at the cheapest shelf here.
@@ -72,7 +73,7 @@ pub(in crate::agent) fn cookings(view: &AgentView<'_>, content: &Content, within
             let cost = u32::try_from(cost).ok().filter(|cost| *cost <= within)?;
             let servings = u32::from(recipe.quantity) * u32::from(recipe.servings.unwrap_or(1));
             let a2_content::Made::Item(dish) = recipe.makes else { return None; };
-            Some(Cooking { acts, action: Action::Make { recipe: recipe.id, item: None, patient: None, commission: None }, dish, cost, servings })
+            Some(Cooking { acts, action: Action::Make { recipe: recipe.id, item: None, patient: None, commission: None }, dish, cost, servings, minutes: u32::try_from(minutes).ok()? })
         }).collect()
 }
 

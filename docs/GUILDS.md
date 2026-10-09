@@ -120,7 +120,7 @@ something that already exists in the world, for members physically present:
 
 | Work | Does | Reads |
 |---|---|---|
-| **Mess** | a good shared meal each evening for members present, from the store | fed conditions; eases stress in company ([STRESS.md](STRESS.md) §6.2) |
+| **Mess** | a shared meal each evening for members present who have not eaten today or whose meal has worn off: from a member's pot cooked for the table, else from the store | fed conditions; eases stress in company ([STRESS.md](STRESS.md) §6.2) |
 | **Dormitory** | a free home bed and comfort | sleep and overnight easing |
 | **Bathhouse** | the bath, without the walk or the fee | the bath pastime |
 | **Infirmary** | tended wounds mend faster | mending rate |
@@ -137,7 +137,13 @@ Fifteen works and ten places at most, so two guilds of one level are not the sam
 guild. Darkening the vault or cellar stops further overcapacity deposits and keeps
 what is stored.
 
-The mess spends actual store food at the authored evening meal time and records its named takings.
+The mess lays its table at the authored evening meal time for members at the hall who have not
+eaten today or whose last meal has worn off. A cooked pot a member present holds there (the
+lowest-numbered such cook's best serving of a dish neither knows to harm) is served first: each
+serving passes across the table and is eaten at once, counted for the diner and not told. Only then
+does the mess spend actual store food (which keeps; no store holds a cooked serving), recording its named takings.
+A native member in the hall with another member there cooks for the table within the hour before the
+meal, keeps the pot for it and waits for the meal ([agents.md](agents.md) §5, Food).
 The serving is eaten at the table and leaves the member's carried supplies
 unchanged, so a full backpack does not prevent supper. The temporary pantry
 entry must still fit its entry and quantity bounds.

@@ -62,6 +62,74 @@ impl World {
         if goods.goods.iter().any(|good| matches!(good, Good::Graded { kind, .. } if self.content.cooked_dish(*kind))) { return Err(Failure::NotAllowedHere); }
         Ok(())
     }
+    /// One serving passes from the cook to a diner at the same table, which seats the diner there,
+    /// and the diner eats it at once: it is given, not sold, and the cook stays on record as its
+    /// maker. The caller has checked that it can be.
+    fn serve_across_table(&mut self, cook: PlayerId, diner: PlayerId, dish: ItemKindId, grade: u8, under: Option<a2_base::ids::CommitmentId>) {
+        let cut = self.lots_cut(cook, dish, grade, 1);
+        self.tuning_transfer_begin(cook);
+        self.take_graded(cook, dish, grade, 1, None).expect("the cook holds the serving");
+        self.add_graded(diner, dish, grade, 1, None).expect("the diner has room at the table");
+        self.tuning_served(cook, diner, dish, grade);
+        self.pass_lots(cook, diner, &cut, under);
+        self.eat_or_drink(diner, dish, grade).expect("a cooked serving at the table can be eaten");
+    }
+    /// The grade of the best serving of a cooked dish someone holds, if they hold one.
+    fn served_grade(&self, host: PlayerId, dish: ItemKindId) -> Option<u8> {
+        self.players[host.index()].larder.pantry.iter().filter(|held| held.kind == dish && held.qty > 0).map(|held| held.grade).max()
+    }
+    /// Whether a meal can be served now: a cooked dish the host holds and does not know to harm,
+    /// both of them alive at the table at `at`, and room for the serving in the guest's pantry.
+    pub(crate) fn meal_can_be_served(&self, host: PlayerId, guest: PlayerId, dish: ItemKindId, at: LocationId) -> Result<(), Failure> {
+        if host == guest || guest.index() >= self.players.len() || dish.index() >= self.content.items.len() || !self.content.cooked_dish(dish) { return Err(Failure::InvalidParams); }
+        self.refuse_harmful_food(host, dish)?;
+        let (giver, taker) = (&self.players[host.index()], &self.players[guest.index()]);
+        if !giver.is_alive() || !taker.is_alive() { return Err(Failure::TargetUnavailable); }
+        if giver.body.location != at || taker.body.location != at { return Err(Failure::NotAtLocation); }
+        // Nobody sits down to a dish they know harms, nor while they are refusing food.
+        if !self.content.seat_at(at) || self.knows_harm(guest, dish) || self.time.day() < taker.nerve.course.unfed_until { return Err(Failure::NotAllowedHere); }
+        let grade = self.served_grade(host, dish).ok_or(Failure::MissingItems)?;
+        if !self.bundle_fits(guest, &Bundle { goods: vec![Good::Graded { kind: dish, grade, qty: 1 }] }, None) { return Err(Failure::NoRoom); }
+        Ok(())
+    }
+    /// A meal offered at the host's table: both are to be there, and it lapses unanswered at the
+    /// end of its window, wronging nobody.
+    pub(crate) fn propose_meal(&mut self, host: PlayerId, guest: PlayerId, dish: ItemKindId, at: LocationId, window: &a2_protocol::Window) -> Result<(), Failure> {
+        self.meal_can_be_served(host, guest, dish, at)?;
+        let present = |who| crate::state::Obligation { who, duty: crate::state::Duty::BePresent, status: crate::state::OStatus::Pending };
+        self.commit_proposal(host, guest, a2_protocol::Proposal::Meal { dish, at, window: window.clone() }, (window.clone(), Some(at), vec![present(host), present(guest)]), None)
+    }
+    /// An agreed meal is served at once: the host's best serving of the dish passes to the guest
+    /// across the table, which seats them there, and the guest eats it. It warms both and is told.
+    pub(crate) fn settle_meal(&mut self, id: a2_base::ids::CommitmentId) {
+        let commitment = self.standing.commitments[id.index()].clone();
+        let a2_protocol::Proposal::Meal { dish, at, .. } = commitment.proposal else { unreachable!("only a meal is served here") };
+        let (host, guest) = (commitment.created_by, commitment.recipient);
+        if self.meal_can_be_served(host, guest, dish, at).is_err() { return; }
+        let grade = self.served_grade(host, dish).expect("a meal that can be served is held");
+        self.serve_across_table(host, guest, dish, grade, Some(id));
+        for index in 0..commitment.obligations.len() { self.terminal_obligation(id, index, crate::state::OStatus::Met); }
+        let tally = &mut self.players[host.index()].larder.tally; tally.hosted = tally.hosted.saturating_add(1);
+        let tally = &mut self.players[guest.index()].larder.tally; tally.guested = tally.guested.saturating_add(1);
+        let event = self.record(crate::receipt::Receipt::HostedMeal { host, guest, dish_kind: dish }, at);
+        if self.content.runtime.rel_rule(a2_content::runtime::RelRuleName::HostedMeal).is_some() {
+            for (from, to) in [(host, guest), (guest, host)] { self.relation_effect(from, to, a2_content::runtime::RelRuleName::HostedMeal, event, Some(id)); }
+        }
+    }
+    /// Serves a member at their hall's table from a pot another member of their company cooked
+    /// for it and holds there: the lowest-numbered cook's best serving of a dish neither of them
+    /// knows to harm. Counted and not told, as a routine table is.
+    pub(crate) fn serve_from_hall_pot(&mut self, diner: PlayerId, group: a2_base::ids::GroupId) -> bool {
+        let at = self.players[diner.index()].body.location;
+        let pot = self.groups[group.index()].members.iter().copied().filter(|&cook| cook != diner && self.players[cook.index()].is_alive() && self.players[cook.index()].body.location == at)
+            .flat_map(|cook| self.players[cook.index()].larder.pantry.iter().filter(|held| held.qty > 0 && self.content.cooked_dish(held.kind)).map(move |held| (cook, held.kind, held.grade)))
+            .filter(|&(cook, kind, grade)| self.refuse_harmful_food(cook, kind).is_ok() && !self.knows_harm(diner, kind) && self.bundle_fits(diner, &Bundle { goods: vec![Good::Graded { kind, grade, qty: 1 }] }, None))
+            .min_by_key(|&(cook, kind, grade)| (cook, std::cmp::Reverse(grade), kind));
+        let Some((cook, kind, grade)) = pot else { return false; };
+        self.serve_across_table(cook, diner, kind, grade, None);
+        let tally = &mut self.players[diner.index()].larder.tally; tally.hall_meals = tally.hall_meals.saturating_add(1);
+        true
+    }
     /// Every cooked serving in the world is held by someone alive, in a sitting that is open
     /// today at the place they stand, which has a seat; nobody has an open sitting without
     /// one; and no store holds one.
@@ -90,7 +158,7 @@ mod tests {
     use crate::life::larder::provisions::{cook, give, held, kind, open_ground, recipe, world, P, Q};
     use a2_protocol::{Gift, Turn};
 
-    /// Someone in the town who has just cooked a pot of porridge: two servings and a sitting.
+    /// Someone in the town who has just cooked a pot of porridge: four servings and a sitting.
     fn with_porridge() -> World {
         let mut world = world();
         give(&mut world, P, "Barley", 2, 2);
@@ -108,14 +176,14 @@ mod tests {
     fn a_cooked_meal_is_made_for_a_sitting_at_the_table_it_was_cooked_at() {
         let world = with_porridge();
         let here = world.players[P.index()].body.location;
-        assert_eq!(held(&world, P, "Barley Porridge"), [(1, 2)]);
+        assert_eq!(held(&world, P, "Barley Porridge"), [(1, 4)]);
         assert_eq!(world.players[P.index()].larder.sitting, Some(Sitting { at: here, day: world.time.day() }));
-        assert_eq!(world.cooked_held(P), 2);
+        assert_eq!(world.cooked_held(P), 4);
         world.validate_invariants().unwrap();
         // Eating them all closes it.
         let mut world = world;
         let porridge = kind(&world.content, "Barley Porridge");
-        world.eat_or_drink(P, porridge, 1).unwrap();
+        for _ in 0..3 { world.eat_or_drink(P, porridge, 1).unwrap(); }
         assert!(world.players[P.index()].larder.sitting.is_some());
         world.eat_or_drink(P, porridge, 1).unwrap();
         assert_eq!(world.players[P.index()].larder.sitting, None);
@@ -138,11 +206,11 @@ mod tests {
             if leaving < 2 {
                 assert_eq!(world.cooked_held(P), 0, "case {leaving}: a serving does not go out of the door or to bed");
                 assert_eq!(world.players[P.index()].larder.sitting, None);
-                assert_eq!(world.players[P.index()].larder.tally.wasted, 2);
+                assert_eq!(world.players[P.index()].larder.tally.wasted, 4);
                 assert_eq!(held(&world, P, "Hardtack"), [(2, 2)], "food that keeps is packed");
                 assert_eq!(held(&world, P, "Flour"), [(2, 1)]);
             } else {
-                assert_eq!(world.cooked_held(P), 2, "waiting is done at the table");
+                assert_eq!(world.cooked_held(P), 4, "waiting is done at the table");
             }
             world.validate_invariants().unwrap();
         }
@@ -181,7 +249,7 @@ mod tests {
         act(&mut world, P, Action::Wait { minutes: 1 }).unwrap();
         world.players[P.index()].activity = None;
         world.apply(P, Turn { acts: vec![a2_protocol::Act::GiveGift { gift: Gift::Food { kind: porridge, grade: 1 }, to: Q }], action: Action::Wait { minutes: 1 } });
-        assert_eq!((world.cooked_held(P), world.cooked_held(Q)), (1, 1));
+        assert_eq!((world.cooked_held(P), world.cooked_held(Q)), (3, 1));
         assert_eq!(world.players[Q.index()].larder.sitting, Some(Sitting { at: world.players[P.index()].body.location, day: world.time.day() }));
         // Someone elsewhere is not: the same bundle is refused, and so is every way of putting a meal by.
         world.players[Q.index()].body.location = open_ground(&world.content);
@@ -227,6 +295,63 @@ mod tests {
             assert!(content.seat_at(dwelling.location), "{} cooks and has no table", dwelling.name);
         }
         assert!(content.towns.iter().all(|town| content.public_station(town.location, a2_base::Station::Kitchen).is_some()), "every town has a public kitchen");
+    }
+
+    /// The cook offers the one beside them a serving of the porridge, at their table, for an hour.
+    fn offer(world: &mut World, dish: &str) -> Result<(), Failure> {
+        let dish = kind(&world.content, dish);
+        let at = world.players[P.index()].body.location;
+        let window = a2_protocol::Window { start: world.time, end: world.time.plus_minutes(60) };
+        world.propose(P, Q, a2_protocol::Proposal::Meal { dish, at, window }, None)
+    }
+    fn answer(world: &mut World, accept: bool) -> Result<(), Failure> {
+        let message = *world.players[Q.index()].standing.inbox.last().expect("an offer");
+        world.reply(Q, message, accept)
+    }
+    fn told(world: &World, name: &str) -> Vec<Vec<PlayerId>> {
+        world.chronicle.iter().filter(|event| world.content.chronicle_kinds[event.kind.index()].name == name).map(|event| event.actors.iter().copied().collect()).collect()
+    }
+
+    #[test]
+    fn a_host_seats_a_guest_at_their_table_and_the_guest_eats_there() {
+        let mut world = with_porridge();
+        offer(&mut world, "Barley Porridge").unwrap();
+        assert_eq!(held(&world, P, "Barley Porridge"), [(1, 4)], "nothing is served before it is agreed to");
+        answer(&mut world, true).unwrap();
+        assert_eq!(held(&world, P, "Barley Porridge"), [(1, 3)]);
+        assert_eq!(world.cooked_held(Q), 0, "eaten at the table it was served at");
+        assert!(world.players[Q.index()].larder.ate_today);
+        assert_eq!((world.players[P.index()].larder.tally.hosted, world.players[Q.index()].larder.tally.guested), (1, 1));
+        assert_eq!(told(&world, "hosted-meal"), [vec![P, Q]]);
+        let warmed = |from: PlayerId, to: PlayerId| world.players[from.index()].relations.iter().find(|tie| tie.to == to).is_some_and(|tie| tie.affinity.get() > 0);
+        assert!(warmed(Q, P) && warmed(P, Q), "a meal at someone's table warms both");
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_meal_is_offered_only_across_the_table_and_agreed_to_only_while_it_is_still_there() {
+        // Refused, nothing passes.
+        let mut world = with_porridge();
+        offer(&mut world, "Barley Porridge").unwrap();
+        answer(&mut world, false).unwrap();
+        assert_eq!((held(&world, P, "Barley Porridge"), world.players[Q.index()].larder.tally.guested), (vec![(1, 4)], 0));
+        // The host goes to bed before the answer: the pot is lost, and the answer comes to nothing and wrongs nobody.
+        let mut world = with_porridge();
+        offer(&mut world, "Barley Porridge").unwrap();
+        act(&mut world, P, Action::Rest { hours: 1 }).unwrap();
+        assert_eq!(answer(&mut world, true), Err(Failure::TargetUnavailable));
+        let offered = world.standing.commitments.last().unwrap();
+        assert_eq!((offered.phase.clone(), world.players[Q.index()].larder.tally.guested), (crate::state::CPhase::Proposed, 0));
+        world.validate_invariants().unwrap();
+        // Nobody elsewhere is offered one; nor food that keeps, nor a dish the host does not hold.
+        let mut world = with_porridge();
+        world.players[Q.index()].body.location = open_ground(&world.content);
+        assert_eq!(offer(&mut world, "Barley Porridge"), Err(Failure::TargetUnavailable), "nobody can be asked who is not there to be spoken to");
+        let mut world = with_porridge();
+        give(&mut world, P, "Hardtack", 2, 1);
+        assert_eq!(offer(&mut world, "Hardtack"), Err(Failure::InvalidParams));
+        assert_eq!(offer(&mut world, "Griddle Bread"), Err(Failure::MissingItems));
+        world.validate_invariants().unwrap();
     }
 
     #[test]

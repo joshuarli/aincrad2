@@ -328,6 +328,10 @@ contract! {
         Marriage {exclusive:bool,at:LocationId,window:Window},
         Intimacy {at:LocationId,window:Window},
         Reconcile {incident:EventId,at:LocationId,window:Window},
+        /// The proposer, at their table at `at`, serves the recipient one serving of `dish`, a
+        /// meal they cooked and hold there; the recipient eats it at that table. It can be
+        /// agreed to only while both are at the table and the serving is still there.
+        Meal {dish:ItemKindId,at:LocationId,window:Window},
     }
 
     /// Why an act or action did not happen. Fed back into the next observation.
@@ -464,6 +468,15 @@ mod tests {
     fn shared_conformance_fixture_roundtrips() {
         let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/turn.json")).unwrap();
         let turn: Turn = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(serde_json::to_value(turn).unwrap(), value);
+    }
+
+    #[test]
+    fn a_meal_offered_at_the_table_is_a_proposal_like_any_other_on_the_wire() {
+        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/meal.json")).unwrap();
+        let turn: Turn = serde_json::from_value(value.clone()).unwrap();
+        let meal = Proposal::Meal { dish: ItemKindId(412), at: LocationId(3), window: Window { start: SimTime(8640), end: SimTime(9000) } };
+        assert_eq!(turn, Turn { acts: vec![Act::Propose { to: PlayerId(23), proposal: meal, via: None }], action: Action::Wait { minutes: 30 } });
         assert_eq!(serde_json::to_value(turn).unwrap(), value);
     }
 

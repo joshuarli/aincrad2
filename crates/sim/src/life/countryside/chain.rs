@@ -137,6 +137,9 @@ fn a_controller_that_knows_a_thing_harms_cannot_hand_it_on_by_any_ordinary_act()
     // Hand over the dish of it, if there were one.
     world.add_graded(P, fritters, 2, 1, Some(crate::ledger::Source::Birth)).unwrap();
     assert_eq!(report(&mut world, vec![Act::GiveGift { gift: Gift::Food { kind: fritters, grade: 2 }, to: Q }]).act_failures, vec![(0, Failure::NotAllowedHere)]);
+    // Or seat someone at their table to it.
+    let meal = Proposal::Meal { dish: fritters, at, window: Window { start: world.time, end: a2_base::SimTime(world.time.0 + 120) } };
+    assert_eq!(report(&mut world, vec![Act::Propose { to: Q, proposal: meal, via: None }]).act_failures, vec![(0, Failure::NotAllowedHere)]);
 }
 
 #[test]

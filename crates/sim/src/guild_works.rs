@@ -146,6 +146,34 @@ pub(crate) struct GuildBattleSupport {
         world.players[0].larder.ate_today=false;world.players[0].larder.pantry.push(a2_protocol::Graded {kind:table.bread,grade:2,qty:u16::MAX});
         world.daily_guild_halls();assert_eq!(world.groups[0].store[0].good,a2_protocol::Good::Graded {kind:table.bread,grade:2,qty:1});
     }
+    #[test] fn the_hall_table_serves_a_members_pot_before_the_store_and_only_at_the_hall() {
+        let mut world=hall();
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        let table=crate::life::larder::fixture::lay(content);
+        content.dishes.iter_mut().find(|dish|dish.item==table.bread).unwrap().keeps=true;content.resolve_runtime().unwrap();
+        world=World::new(&world.content,&a2_battle::BattlePack::default(),7);
+        crate::guilds::tests::accept(&mut world,LEADER,MEMBER);
+        world.groups[0].guild.level=3;world.groups[0].guild.halls.push(DwellingId(0));
+        world.groups[0].guild.rule=Some(a2_protocol::GuildRule::Founder);world.give_purse(LEADER,100).unwrap();
+        world.build_work(LEADER,GuildWork::Mess,DwellingId(0)).unwrap();
+        // Bread that keeps in the store, and the leader's pot of chowder cooked for the table.
+        world.add_graded(LEADER,table.bread,2,1,Some(crate::ledger::Source::Birth)).unwrap();
+        world.group_stow(LEADER,&a2_protocol::Bundle {goods:vec![a2_protocol::Good::Graded {kind:table.bread,grade:2,qty:1}]}).unwrap();
+        world.add_graded(LEADER,table.chowder,3,2,Some(crate::ledger::Source::Birth)).unwrap();
+        world.players[0].larder.ate_today=true;world.apply_condition(LEADER,table.fed,3);
+        world.players[1].larder.ate_today=false;world.apply_condition(MEMBER,table.hungry,1);
+        // Away from the hall, nothing is laid for the member.
+        let away=world.players[1].body.location;world.players[1].body.location=LocationId(1);
+        world.daily_guild_halls();
+        assert!(!world.players[1].larder.ate_today);
+        world.players[1].body.location=away;
+        world.daily_guild_halls();
+        assert!(world.players[1].larder.ate_today&&world.players[1].conditions.iter().any(|held|held.kind==table.fed));
+        assert_eq!(world.players[1].larder.tally.hall_meals,1,"from the pot");
+        assert_eq!(world.players[0].larder.pantry.iter().find(|held|held.kind==table.chowder).map(|held|held.qty),Some(1));
+        assert_eq!(world.groups[0].store[0].good,a2_protocol::Good::Graded {kind:table.bread,grade:2,qty:1},"the store is left for when there is no pot");
+        world.validate_invariants().unwrap();
+    }
     #[test] fn a_mess_meal_is_eaten_at_the_table_with_a_full_pack() {
         let mut world=hall();
         let content=std::sync::Arc::make_mut(&mut world.content);
@@ -322,15 +350,23 @@ impl World {
         }
         other+drink.saturating_sub(cellar)
     }
-    /// A shared meal uses real servings from the common store. A room without food
-    /// supplies no fed condition, and a member away from the hall receives nothing.
+    /// A shared meal uses real servings: a member's pot cooked for the hall's table first, and
+    /// then the common store's food that keeps. It is laid for members at the hall who have not
+    /// eaten today or whose last meal has worn off. A room without food supplies no fed
+    /// condition, and a member away from the hall receives nothing.
     pub(crate) fn daily_guild_halls(&mut self) {
+        let fed=self.content.fare.as_ref().map(|fare|fare.fed);
         for raw in 0..self.players.len() {
             let who=PlayerId(u32::try_from(raw).expect("player fits"));
             if !self.players[raw].is_alive() {continue;}
             let Some(member)=self.players[raw].group else {continue;};
             let mess=self.guild_work_effect(who,GuildWork::Mess).max(0);
-            if mess>0&&!self.players[raw].larder.ate_today&&self.time.day()>=self.players[raw].nerve.course.unfed_until {
+            let wants=!self.players[raw].larder.ate_today||fed.is_some_and(|fed|!self.players[raw].conditions.iter().any(|held|held.kind==fed));
+            if mess>0&&wants&&self.time.day()>=self.players[raw].nerve.course.unfed_until {
+                if self.serve_from_hall_pot(who,member.group) {
+                    if self.groups[member.group.index()].members.iter().any(|&other|other!=who&&self.players[other.index()].body.location==self.players[raw].body.location) {self.ease_nerve(who,u16::try_from(mess).expect("meal ease fits"));}
+                    continue;
+                }
                 let meal=self.groups[member.group.index()].store.iter().find_map(|lot|match lot.good {
                     a2_protocol::Good::Graded {kind,grade,qty} if qty>0&&self.content.items[kind.index()].kind==a2_content::ItemKind::Food
                         // The mess serves nothing its member knows to harm, so eating what it serves cannot be refused.

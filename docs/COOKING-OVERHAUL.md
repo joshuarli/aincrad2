@@ -1,6 +1,6 @@
 # Cooking overhaul: the world eats what its cooks make
 
-Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C7 implemented on its lane (hunting game), awaiting the integrator's checks and measurement. The other phases are in lanes or not started.** This is one monolithic campaign. It is
+Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 (cooking as the default, hosting) and C7 (hunting game) implemented on their lanes, awaiting the integrator's checks and measurement. The other phases are in lanes or not started.** This is one monolithic campaign. It is
 written to be handed to an agent that works alone, start to finish, with no one to ask.
 Revised after a review of the first draft: the headline metric is now defined exactly (§11.1),
 completion has three outcomes and logged exceptions cannot satisfy a locked requirement
@@ -1232,6 +1232,12 @@ alternatives you considered, and why. Entries recorded by the planner are below.
 | C7.5 | **Curing and the dishes of game.** Recipes on the `game` group: smoked game at a campfire (plain fare: anyone, no slot, food that keeps), game jerky at the curing rack (cooking, food that keeps, a finer ration), and game stew and roast game at a kitchen. A hunter smokes their take in the field before it is carried to town; a cook cures and roasts. Raw game carries `violent-sickness` at 400 per mille, removed by cooking or curing. Alternative: curing only at the rack, which needs the cooking craft slotted, so that a stalker could not sell cured meat without a second craft. | Hunters and cooks depend on each other, and the hunter's road food is their own. |
 | C7.6 | **Agents.** A `stalker` career (slot `stalking`; goal `work-the-land` with methods stalk the best ground until the bag is full, then go to town) gated on knowing a stalking ground; its terms are the person's own stalking, the slot cost, timidity and being content with little, so that a person who cannot fight can live by it and a fighter gains nothing for fighting. In daily life: a hard-up person whose plan earns nothing may stalk for their keep (as they would fish) where it pays more an hour than the best water they know, taking the skill up in a free slot; whoever carries game sells it and cured meat at a vendor unless they cook, and a stalker sells hide and bone at the market unless they work them; a stalker smokes the take at a campfire once the bag is full; a stalker buys a tool of game they lack out of what they have to spare. All from the view: authored game, the observed head of the place they stand in (`LocalLife.game`), their tools and skill. | Decision code reads no world; a remote ground's head is estimated from its authored stock, as a water's is. |
 | C7.7 | **Contracts.** `PROTOCOL_VERSION` 27 -> 28 (`Action::Stalk`, `LocalLife.game: Vec<GameHere>`, serde default), `PACK_FORMAT` 54 -> 55 (game, stalking rules, tool kind `game`, food group `game`, origin `game`, work kind `stalk`), new `RngTag::Stalking` (32), new draw kinds `stalk-find`, `stalk-kind`, `stalk-grade`, new chronicle kind `stalk`, new `Condition::GameBagFull`, new input `stalking-ground-known`, selector `stalking-ground`, skill, career, verb. World state `game` (C7.3) and `Work.stalking`. | Surfaced for the integrator: version bumps are by one from this tree. |
+| C2.1 | **The kept-fight invariant (prerequisite).** Root cause: `validate_fights` required `combatants == players + count` of every kept fight, but a boss attempt records `count` 1 (the boss alone, as `FightRecord` documents) while `boss_setup` enters the guards an earlier attempt left standing beside the lord. Any world where a lord kept guards and was attempted again stopped on a false invariant. Fix: a boss attempt must enter at least its boss; every other fight exactly its creatures. Not battle-audit work (the audit docs name no such change); only the validator moved. Test first: `an_attempt_on_a_lord_who_kept_his_guards_is_kept_as_a_sound_fight` (failed on the identity check, passes after). Alternative rejected: recording `count = 1 + guards` (changes what every reader of a boss record's `count` means). | The invariant was wrong, not the record. |
+| C2.2 | **Hosting, as designed before building.** State: a new proposal `Proposal::Meal { dish, at, window }` (protocol 28): the proposer will serve the recipient one serving of `dish`, a cooked dish they hold, at their table at `at`. No new per-person or world state beyond two `Larder.tally` counters (`hosted`, `guested`; with the hall counter below, 8 B with padding: `Larder` 216 to 224 B, `Player` 3,808 to 3,816 B, `SAVE_FORMAT` 48). Lifecycle: proposed only by someone standing at a seat (`seat_at`) who holds a serving of the cooked dish and does not know it harms (`refuse_harmful_food`, so the no-poison rule covers it), to someone alive at the same place; window from now for `max-episode-minutes`. Obligations: both `BePresent`. Acceptance is valid only while the host is still at that table holding a serving of the dish and the guest is there (otherwise the reply fails `TargetUnavailable` and the offer lapses unanswered at its end, wronging nobody); an accepted meal is served at once: the best-graded serving of the dish moves to the guest (it opens their sitting at the same table, so the carry rule holds through the hand-over) and the guest eats it there, both obligations are met, a `hosted-meal` chronicle event (host, guest, dish; telling sentence, significance, schema) is recorded, and the content rel-rule `hosted-meal` warms the tie both ways (a memory). Failure cases: host gone or the servings eaten or lost (reply fails), guest elsewhere (refused at proposal and at reply), harmful dish (refused at proposal), non-cooked dish (refused). Native agents: someone holding cooked servings beyond what they eat now offers the spare ones to the people present, housemates and fellow members first, then by affinity, then ascending id, never twice to one person while an offer stands; a guest values a meal they would eat now (their meal has worn off, or they are setting out) at the proposal threshold plus their sociability, so only distrust or a remembered wrong refuses it, and one they would not eat now at their sociability alone, so a warmer tie (an earlier hosted meal) is what makes a fed guest accept. A hungry person with a meal offered in their inbox does not start cooking that turn. Tests: sim (offer, accept and eat, refuse, host gone, guest elsewhere, harmful dish, carry invariant), agent (offer ranking, acceptance by hunger and by tie, the paired case). Alternatives rejected: an exchange of a dish for nothing (no chronicle, no relationship effect, indistinguishable from a sale); an invitation made before the cooking with an attend duty (a broken promise each time a host leaves the table, and an attend step for a meal). | One definition for external and native controllers; the meal is still bound to the table. |
+| C2.3 | **The hall table, extending the `Mess` work.** At the guild meal (`mess-minute`), members at the hall who have not eaten today, or whose meal has worn off, are served first from the cooked servings a member present holds at that table (the hall cook's pot), then from the store's food that keeps, as before. Served meals are counted (`Larder.tally.hall_meals`, 2 B), not chronicled (a routine table). Native agents: a member at a hall whose guild keeps a lit mess there, with another member present and the meal within the cooking time ahead, cooks the plain fare that feeds the most for the table at `cook-urgency` (the old "cook when nothing is cooked" score, unused since the empty-pantry fallback went), and keeps the pot at the table (offers no spare servings, and waits for the meal rather than walk off) until it is served. Tests: sim (hall cook's servings feed members who have not eaten, then the store; nobody away from the hall is fed), agent (cooks before the meal at the hall, not elsewhere or without company). | The mess is a standing arrangement members joined; its meal needs no per-meal proposal. |
+| C2.4 | **The cooking decision and plain yield.** Plain fresh fare (barley gruel, griddle bread, porridge, boiled eggs, sugar toast) makes 4 servings a pot at the same makings, so one cook-hour feeds a table; a cook choosing what to make prefers a pot that covers everyone they would seat (themselves and the people present they would offer to) before the cheaper one. Reasons by purpose, all on the existing scores and the `outweighs` rule: for oneself (`eat-score`), before leaving (stocking up), food that keeps to pack, for a household or guests (hosting the spare servings), for the hall table (`cook-urgency`); cooking to sell remains the craft careers' own work. The kitchen ladder (campfire 2 < public kitchen 3 < a home's or hall's kitchen 4; a restaurant's kitchen arrives with restaurants) is content in `crafting.kdl` and is unchanged. | Uses the agent's own view only: who is present, its ties and household, its pantry and the shops here. |
+| C2.5 | **The bed after a failure (the deferred experiment, adopted).** The bed candidate is withheld only after `InsufficientCol` or `NotAllowedHere`. Seeds 1-2, day 60 (`batches/c2-ref` against `batches/c2-e2`): poorest tenth 300/100/100 to 300/332/228 (medians at days 7/14/30), fed person-days 876/913 to 926/919, fresh-meal share unchanged. Experiment 1 of the 3 left for this gate. | Test `only_a_bed_refused_keeps_a_person_up_and_any_other_failure_does_not`. |
+| C2.6 | **A served meal keeps its cook on record.** A serving handed across a table (hosted or from a hall pot) moves by the gift primitives (`take_graded`/`add_graded`), which left the guest's trace row without its origin, so the guest's meal read as `maker-unknown` instead of `cooked-by-other`: the first two-seed, 60-day read of hosting (`batches/c2-h1`, taken before measuring passed to the integrator) showed 11,700 hosted meals a seed and a fresh-meal share that fell from about 650 to about 370 per mille with cooked-by-other near zero. `serve_across_table` now passes the cook's trace rows to the diner (`tuning_served`, sharing one `hand_rows` with a bundle's hand-over, with no sale added). Test `a_meal_served_at_a_hosts_table_is_eaten_as_the_hosts_cooking_and_not_as_a_sale`. The same read showed seeds running about 4.5 times slower (351 and 323 s against 75 s for 60 days, on a shared machine): every offer is a commitment, a message and a chronicle entry, and `deadline` scans all messages for the commitment's; left for the integrator to profile. | Without it the fresh-meal gate is judged on a reader that cannot see the meals hosting serves. |
 
 ## 15. Campaign log
 
@@ -1553,3 +1559,62 @@ longest run); hunters sell meat, hides and cured meat (`game.meat_sold`, `game.h
 numbers keep places from staying hunted out are unmeasured; every kill runs an engine bout (bounded retention); the
 judgement table's safe-raw majority is now 330 of 438 (75.3%, the test asks more than 75%); Field Hare no longer
 grows in West Field's forage.
+### C2 (implementer): make cooking the default - 2026-10-09
+
+Built on its own branch in three commits: 1c17bba0 (the kept-fight invariant), e2b04223 (the bed after
+a failure) and the commit that adds this entry (hosting, the hall table, the cooking decision and plain
+yield, the readers and the docs). Decisions C2.1 to C2.6 in §14. Midway the owner moved all verification
+to the integrator: from then on nothing was run but the compiler (`cargo check --profile iteration-test
+--tests` on a2-protocol, a2-content, a2-sim, a2-agent, a2-analysis, a2-worldlab, all clean).
+
+**What exists now.** `Proposal::Meal { dish, at, window }` (protocol 28): a host at their table offers a
+serving of a cooked dish they hold; agreed while both are still there, it passes and is eaten at once,
+told as `hosted-meal` (significance 120, sentence in `telling/chronicle-fare.kdl`), and the rel-rule
+`hosted-meal` (affinity 40, trust 5, familiarity 25, remembered) warms both. Refused for a dish the host
+knows harms (`refuse_harmful_food`), food that keeps, a dish not held, a guest not there; a late answer
+fails `target-unavailable` and the offer lapses unanswered. The guild mess serves members a member's pot
+cooked for the hall before its store. Agents offer spare servings (housemates, fellows, then affinity),
+accept by hunger or by tie, skip cooking when a meal is offered, cook for the hall table in the hour before
+the mess and wait for it, and prefer a pot that covers the table. Plain fresh fare makes 4 servings.
+The bed is withheld only after `InsufficientCol`/`NotAllowedHere`. Readers: `meals.food_time`,
+`meals.tables` (hosted meals, guests and pairs hosted twice, hall meals). The kitchen ladder (2/3/4) was
+already content and is unchanged.
+
+**Measured before verification passed to the integrator** (seeds 1-2, 200 people, 60 days, exercise and
+longevity overlays, floors 3, `--metrics-only`; references on the same tree): `batches/c2-ref` (fight fix
+only): poorest tenth 300/100/100 (medians, days 7/14/30), fresh share day 60 725/638; `batches/c2-e2`
+(bed fix): poorest tenth 300/332/228, fed person-days 926/919, fresh 689/707 at day 60 (adopted, the
+deferred experiment; 1 of the 3 left for that gate). `batches/c2-h1` (hosting, before the trace fix of
+C2.6): 11,757 and 11,694 hosted meals, 198 and 199 of 200 guests hosted twice or more, 1,850 pairs
+hosted twice, hall meals 6 and 22, food time 29 and 30 per mille (gate at most 80), carry 0, cooked
+servings lost 22,076 and 22,091 (down from about 39,000 a seed over 180 days in C1b, read over 60 here),
+fresh share 413/411 at day 60 (read through the reader fault C2.6 fixes, so not a gate reading), poorest
+tenth 350/275/50, and the seeds ran about 4.5 times slower.
+
+**For the integrator.** Run the new and changed tests: a2-sim `boss::tests::an_attempt_on_a_lord_who_kept_his_guards_is_kept_as_a_sound_fight`,
+`life::sitting::tests` (all; four servings now, and `a_host_seats_a_guest_at_their_table_and_the_guest_eats_there`,
+`a_meal_is_offered_only_across_the_table_and_agreed_to_only_while_it_is_still_there`),
+`guild_works::tests::the_hall_table_serves_a_members_pot_before_the_store_and_only_at_the_hall`,
+`countryside::chain::a_controller_that_knows_a_thing_harms_cannot_hand_it_on_by_any_ordinary_act` (now also the meal),
+`tuning_trace::tests::a_meal_served_at_a_hosts_table_is_eaten_as_the_hosts_cooking_and_not_as_a_sale`,
+`memory::tests` (the size assertion is 3,816/224 B now; not run); a2-agent `life::larder` (three new:
+`spare_servings_of_a_meal_are_offered_at_the_table_to_housemates_and_warmer_ties_first`,
+`a_meal_is_accepted_by_whoever_would_eat_and_by_the_fed_only_for_a_warm_tie`,
+`a_member_cooks_for_the_hall_table_before_its_meal_and_keeps_the_pot_there`) and `life::home`
+(`only_a_bed_refused_keeps_a_person_up_and_any_other_failure_does_not`, passed); a2-protocol
+(`a_meal_offered_at_the_table_is_a_proposal_like_any_other_on_the_wire`, passed); a2-worldlab (the tally
+literals changed). Then the C2 exit read on three seeds, 180 days: fresh-meal share at least 50% and
+the ramp rows, `meals.food_time.share` at most 80 per mille, `meals.tables` (hosted meals, guests hosted
+twice, hall meals), carry 0, the poorest tenth against C1b's 250/100/150, hunger adequacy, and the
+wall time per seed; `cargo xtask determinism` (causal state and decisions changed).
+
+**Risks and open items.** (1) Speed and history growth: every offer is a commitment, a message and
+chronicle entries (proposed, two kept, hosted-meal); `deadline` scans all messages. If the slowdown holds
+on an idle machine, the cheapest levers are offering only to ties with positive affinity, or a lighter
+chronicle for a meal's commitment. (2) Content locks: `content/ids.lock` was regenerated (the new
+chronicle kind and rel-rule shift later ids); re-run cardinal if another lane changes content. (3) A
+gift of a cooked dish (`GiveGift`) still loses its cook in the trace, as before this phase. (4) Run before the instruction and passing: a2-sim `life::sitting` (with both hosting tests),
+`guild_works::tests` (with the hall test), the no-poison controller test; a2-agent `life::larder` (with the
+offer and acceptance tests) and `life::home`; a2-protocol. Compiled only, never run: the hall-cooking agent
+test, the trace test, the size assertion in `memory::tests`, a2-worldlab, and every test after the trace
+change to `serve_across_table`.

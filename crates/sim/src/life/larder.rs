@@ -23,9 +23,10 @@ const MAX_SLIP_WITNESSES:usize=4;
 /// read by any rule: proper meals and the days that had one of the days lived, cups,
 /// drinks and the days that ended drunk, the cooked servings lost uneaten, the departures from
 /// a safe place and how many of them were fed or carried food that keeps, and what was paid
-/// for food and for drink.
+/// for food and for drink; and the meals of their cooking served to a guest at their table, the
+/// meals eaten as someone's guest, and the meals eaten at a guild hall's table from a member's pot.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Tally { pub meals:u16, pub fed_days:u16, pub days:u16, pub cups:u16, pub drinks:u16, pub drunk_days:u16, pub wasted:u16, pub departures:u16, pub departed_fed:u16, pub departed_packed:u16, pub spent_food:u32, pub spent_drink:u32 }
+pub struct Tally { pub meals:u16, pub fed_days:u16, pub days:u16, pub cups:u16, pub drinks:u16, pub drunk_days:u16, pub wasted:u16, pub departures:u16, pub departed_fed:u16, pub departed_packed:u16, pub spent_food:u32, pub spent_drink:u32, pub hosted:u16, pub guested:u16, pub hall_meals:u16 }
 
 /// `pantry` is ascending by kind and then grade, one entry for each pair, none of them
 /// empty. `last_meals` are the dishes of the last meals, the latest first. `drunk_today`

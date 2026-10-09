@@ -308,6 +308,15 @@ and, for a follower, by leaving the company; they do not rest or wait hungry. Se
 plan step leaves it), a person eats a meal cooked there if less than `departure-margin` of the last remains, and, short
 of `reserve-meals` servings of food that keeps or ingredients safe raw, cooks food that keeps to pack. Raw food is for
 the hungry with nothing else, and never what might turn on them.
+A pot of plain fare feeds a table (four servings), and a cook prefers the pot that covers everyone they would seat.
+Servings they will not eat now are offered, one each, to the people at the table with a `meal` proposal: housemates
+first, then fellow members of their company, then by affinity and ascending id, only people they know or live or
+belong with, never twice while an offer stands. A guest values a meal they would eat now at the proposal threshold
+plus their sociability, so only distrust or a remembered wrong refuses it, and one they would not eat now at their
+sociability alone, so the warmth an earlier meal at that table left is what seats a fed guest; a hungry person with a
+meal offered in their inbox cooks nothing that turn. A member in the hall of a guild that keeps a lit mess, with
+another member there, cooks within the hour before the mess meal the pot that feeds most of them (`cook-urgency`),
+keeps it for the table (offers none of it about) and waits there for the meal, where the mess serves it.
 What might turn on them includes what they have been made ill by or told harms: a person who holds the
 `ingredient-harm` belief for a look-alike double (by eating it, or by being told) does not eat it as a safe supper,
 cooks nothing with it, is not fooled by it again in the field, and does not hand it on; a person who took it for its

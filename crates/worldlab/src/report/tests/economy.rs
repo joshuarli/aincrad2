@@ -12,7 +12,7 @@ fn card<'a>(section:&'a str,heading:&str)->&'a str {
 fn busy()->SavedRun {
     let mut saved=fixture();
     saved.world.waters[0].tally.caught[1]=[5,0,0,0,0];saved.world.waters[0].tally.caught[3]=[0,0,0,0,1];
-    saved.world.players[1].larder.tally=a2_sim::life::Tally {meals:1200,fed_days:9,days:10,cups:30,drinks:0,drunk_days:0,wasted:0,departures:0,departed_fed:0,departed_packed:0,spent_food:250,spent_drink:0};
+    saved.world.players[1].larder.tally=a2_sim::life::Tally {meals:1200,fed_days:9,days:10,cups:30,drinks:0,drunk_days:0,wasted:0,departures:0,departed_fed:0,departed_packed:0,spent_food:250,spent_drink:0,hosted:0,guested:0,hall_meals:0};
     saved.world.players[2].home.inn_paid=125;saved.world.players[3].home.rent_paid=500;
     let bought=event(&mut saved,"buy",vec![PlayerId(0)],100);saved.world.chronicle[bought.index()].value=100;
     saved.world.money_sinks=1000;

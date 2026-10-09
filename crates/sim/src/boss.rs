@@ -639,6 +639,16 @@ pub(crate) mod tests {
         let mut world=chamber(3);world.bosses[0].hp=0;world.bosses[0].equipment_kept=true;let guard=world.monster_combatant(MonsterId(1),ActorId(4));world.bosses[0].guards.push(guard);
         let setup=world.boss_setup(&[PlayerId(0),PlayerId(1),PlayerId(2)],LORD,EpisodeId(0),0);assert_eq!(setup.combatants.len(),5);assert!(setup.script.is_empty());let outcome=a2_battle::resolve(&world.battle,&setup,&mut a2_battle::Doctrine::new(&world.battle),Recorder::Log);assert!(outcome.phases.is_empty());assert!(!outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::BossDefeated {..}|a2_battle::EventKind::Summoned {..})));
     }
+    /// A lord who kept the guards an earlier attempt left standing meets the next attempt
+    /// with them beside him; the record still names the lord alone, and is a fight like any other.
+    #[test]
+    fn an_attempt_on_a_lord_who_kept_his_guards_is_kept_as_a_sound_fight() {
+        let mut world=chamber(3);company(&mut world);let guard=world.monster_combatant(MonsterId(1),ActorId(4));world.bosses[0].guards.push(guard);
+        world.attempt_boss(PlayerId(0),EpisodeId(0));
+        let fight=world.fights.iter().find(|fight|fight.boss==Some(LORD)).expect("an attempt is always kept");
+        assert_eq!((fight.count,fight.setup.combatants.len()),(1,5),"three people, the lord and his guard; the record counts the lord alone");
+        world.validate_fights().unwrap();
+    }
     #[test]
     fn audit_boss_material_extraction_deduplicates_one_detached_instance() {
         let mut world=chamber(3);briefed(&mut world);company(&mut world);let body=world.battle.species[world.boss_mapping(LORD).species.index()].body;let tail=a2_battle::PartId(world.battle.bodies[body.index()].parts.iter().position(|part|part.name=="tail").unwrap() as u8);let fracture=a2_battle::WoundId(world.battle.wounds.iter().position(|wound|wound.name=="fracture").unwrap() as u8);

@@ -130,6 +130,7 @@ pub(super) fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool
         (Proposal::Membership, Proposal::Membership) | (Proposal::Friend, Proposal::Friend) | (Proposal::PartyInvite, Proposal::PartyInvite) => true,
         (Proposal::Lesson { recipe: a, .. }, Proposal::Lesson { recipe: b, .. }) => a == b,
         (Proposal::Loan { item: a, .. }, Proposal::Loan { item: b, .. }) => a == b,
+        (Proposal::Meal { at: a, .. }, Proposal::Meal { at: b, .. }) => a == b,
         _ => false,
     }
 }
@@ -281,6 +282,7 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         Proposal::Date {..}|Proposal::Marriage {..}|Proposal::Intimacy {..}|Proposal::Reconcile {..}=>trait_value(view,content,TraitName::Sociability),
         Proposal::Duel {terms,..} => if *terms==a2_protocol::DuelTerms::Death {0} else {trait_value(view,content,TraitName::Boldness)},
         Proposal::Bribe {amount,purpose,..} => super::renown::bribe_value(view,content,*amount,purpose),
+        Proposal::Meal {..} => super::life::larder::meal_invitation_value(view,content),
     }
 }
 
@@ -350,6 +352,8 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
         // Nor is work whose hours at the station neither they nor what the order pays could cover.
         Proposal::Commission { recipe, payment, .. } if content.recipes.get(recipe.index()).is_none_or(|recipe| !can_follow(view, content, recipe)
             || !affords_station(view, recipe, payment.goods.iter().filter_map(|good| if let Good::Col { amount } = good { Some(*amount) } else { None }).sum())) => 1000,
+        // Nobody sits down to a dish they know harms.
+        Proposal::Meal { dish, .. } if super::life::larder::knows_harm(view, content, *dish) => i32::from(content.tuning.proposal_threshold) + 1000,
         Proposal::RaidSignup { .. } if recruit_fit==Some(true)=>0,
         Proposal::RaidSignup { .. } => 1000 - trait_value(view, content, TraitName::Boldness),
         Proposal::Escort { to, .. } => zone_danger(view, content, *to).map_or(0, |d| (d - i32::from(view.me.level)).max(0) * content.agent_scoring.danger_level_weight),

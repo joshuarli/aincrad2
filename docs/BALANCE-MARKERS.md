@@ -313,7 +313,10 @@ and move into the registry when the campaign closes.
 
 | Marker | Class | Reading |
 |---|---|---|
-| Fresh-meal share: dishes a person cooked for a sitting, of every serving of food eaten (food that keeps, raw and favourites in the denominator), trailing seven days | watch now; the cooking ramp's gate (20 / 45 / 65 / 80%) once cooking is made the default | `meals.ramp[].fresh_meal_share`, by class in `meals.ramp[].by_source` |
+| **Fresh-meal share**: dishes a person cooked for a sitting, of every serving of food eaten (food that keeps, raw and favourites in the denominator), trailing seven days | gate: at least 50% with no restaurant; the ramp (20 / 45 / 65 / 80% at days 7 / 14 / 30 / 60 and after) | `meals.ramp[].fresh_meal_share`, by class in `meals.ramp[].by_source`; a meal served at another's table counts as `cooked-by-other` |
+| **Food time**: cooking, of waking actor-minutes (every episode but sleep and bed rest) | gate: at most 8% | `meals.food_time.share`; eating, buying the makings and sitting down to a served meal take no time of their own |
+| **Hosted meals**, and guests who sat down to one more than once | gate: hosted meals occur, and guests accept a second time | `meals.tables.hosted_meals` (each told as a `hosted-meal` chronicle entry), `guests_hosted_twice_or_more`, `pairs_hosted_twice_or_more` (the same host and guest) |
+| **Hall tables serve** | gate: meals are laid from a member's pot at guild halls with a lit mess | `meals.tables.hall_meals`, `people_fed_at_a_hall_table` |
 | **Cooked food held outside an active sitting** | gate | zero in the final world and at every daily checkpoint (`meals.carry`) |
 | **Hunger adequacy** | gate | the fed share of person-days and the share hungry at each checkpoint day, no worse than the campaign's recorded baseline (`meals.hunger`) |
 | The poorest tenth who slept in a bed and ate that day | gate | the existing economy row, no worse than the baseline |

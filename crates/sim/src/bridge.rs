@@ -229,7 +229,8 @@ pub struct FightRecord {
     pub location:LocationId,pub raid:Option<RaidId>,
     /// The expedition it was fought on: none for a fight between two people in a safe place.
     pub expedition:Option<ExpeditionId>,pub monster:MonsterId,pub count:u16,
-    /// The boss this was an attempt on. `monster` is then its sentinel and `count` the boss alone.
+    /// The boss this was an attempt on. `monster` is then its sentinel and `count` the boss alone,
+    /// though guards it kept from earlier attempts enter the fight beside it.
     pub boss:Option<BossId>,
     /// World players in actor order, including both sides of a player fight.
     pub players:Vec<PlayerId>,
@@ -672,9 +673,13 @@ impl World {
         for fight in &self.fights {
             // A fight between people has no creatures: `count` is 0 and `monster` says nothing.
             let bout=fight.count==0;
+            // A boss is met with whatever guards earlier attempts left standing beside it, and
+            // its record counts the boss alone; any other fight enters exactly its creatures.
+            let creatures=fight.setup.combatants.len().checked_sub(fight.players.len());
+            let entered=match fight.boss {Some(_)=>creatures.is_some_and(|creatures|creatures>=usize::from(fight.count)),None=>creatures==Some(usize::from(fight.count))};
             if fight.id.0>=self.fight_count||fight.time>self.time||fight.location.index()>=self.locations.len()||!bout&&fight.monster.index()>=self.content.monsters.len()||bout&&(fight.players.len()!=2||fight.boss.is_some())||fight.significance==0
                 ||fight.raid.is_some_and(|raid|raid.index()>=self.raids.len())||fight.players.is_empty()||fight.players.windows(2).any(|pair|pair[0]>=pair[1])
-                ||fight.players.iter().any(|player|player.index()>=self.players.len())||fight.setup.combatants.len()!=fight.players.len()+usize::from(fight.count)
+                ||fight.players.iter().any(|player|player.index()>=self.players.len())||!entered
                 ||fight.events.windows(2).any(|pair|pair[0]>=pair[1])||fight.rewards.windows(2).any(|pair|pair[0].player>=pair[1].player) {
                 return Err("kept fight identity or ordering violated".into());
             }

@@ -16,7 +16,7 @@ dish "Barley Gruel" {
     savour "grain"
 }
 
-// The cheapest thing a person can cook: a handful of barley in water, for two.
+// The cheapest thing a person can cook: a handful of barley in water, a pot for a table of four.
 recipe "barley-gruel" {
     craft "cooking"
     station "campfire"
@@ -25,7 +25,7 @@ recipe "barley-gruel" {
     difficulty 0
     minutes 15
     ingredient "Barley" 1
-    servings 2
+    servings 4
 }
 
 item "Griddle Bread" {
@@ -48,7 +48,7 @@ recipe "griddle-bread" {
     minutes 30
     ingredient "Flour" 2
     ingredient "Salt" 1
-    servings 3
+    servings 4
 }
 
 item "Hardtack" {

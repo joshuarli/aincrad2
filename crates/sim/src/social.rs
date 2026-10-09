@@ -442,6 +442,7 @@ impl World {
             Proposal::Tenancy {dwelling}=>return self.propose_tenancy(player,to,*dwelling),
             Proposal::Loan {item,at,window}=>return self.propose_loan(player,to,*item,*at,window),
             Proposal::Date {..}|Proposal::Marriage {..}|Proposal::Intimacy {..}|Proposal::Reconcile {..}=>return self.propose_romantic(player,to,proposal.clone(),via),
+            Proposal::Meal {dish,at,window}=>return self.propose_meal(player,to,*dish,*at,window),
         };
         let bribe=if let Proposal::Bribe {amount,..}=&proposal {Some(*amount)} else {None};
         self.commit_proposal(player,to,proposal,(window,location,obligations),via)?;
@@ -511,7 +512,7 @@ impl World {
             if c.phase!=CPhase::Proposed||self.time>=c.window.end {return Err(Failure::TargetUnavailable);}
             if accept {
                 if crate::relationships::romantic(&c.proposal) {self.accept_romantic(c.id)?;}
-                match c.proposal {Proposal::Bribe {..}=>self.validate_bribe_acceptance(c.id)?,Proposal::GuildAttackOrder {target}=>self.validate_guild_attack_order(c.created_by,c.recipient,target)?,Proposal::GuildBacking {challenger,bribe}=>self.validate_guild_backing(c.created_by,c.recipient,challenger,bribe)?,Proposal::GuildPact {group,until}=>self.validate_guild_pact(c.created_by,c.recipient,group,until)?,Proposal::GuildMerger {group}=>self.validate_guild_merger(c.created_by,c.recipient,group)?,Proposal::Membership=>self.validate_membership(c.created_by,c.recipient)?,Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
+                match c.proposal {Proposal::Bribe {..}=>self.validate_bribe_acceptance(c.id)?,Proposal::GuildAttackOrder {target}=>self.validate_guild_attack_order(c.created_by,c.recipient,target)?,Proposal::GuildBacking {challenger,bribe}=>self.validate_guild_backing(c.created_by,c.recipient,challenger,bribe)?,Proposal::GuildPact {group,until}=>self.validate_guild_pact(c.created_by,c.recipient,group,until)?,Proposal::GuildMerger {group}=>self.validate_guild_merger(c.created_by,c.recipient,group)?,Proposal::Membership=>self.validate_membership(c.created_by,c.recipient)?,Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,Proposal::Meal {dish,at,..}=>self.meal_can_be_served(c.created_by,c.recipient,dish,at).map_err(|_|Failure::TargetUnavailable)?,_=>{}}
                 self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Ok(()));
                 self.standing.commitments[c.id.index()].phase=CPhase::Open;
                 if c.window.start>self.time {self.schedule(c.window.start,EventKind::CommitmentWindowOpen {id:c.id});}
@@ -694,6 +695,7 @@ impl World {
             Proposal::Date {..}|Proposal::Marriage {..}|Proposal::Intimacy {..}|Proposal::Reconcile {..}=>{},
             Proposal::Duel {..}=>self.settle_duel(id),
             Proposal::Bribe {..}=>self.settle_bribe(id),
+            Proposal::Meal {..}=>self.settle_meal(id),
         }
     }
 

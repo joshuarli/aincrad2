@@ -127,6 +127,17 @@ fn support_cut(rows:&mut Vec<SupportCount>,qty:u16)->Vec<SupportCount> {
 }
 
 impl TraceBuffer {
+    /// What the giver's taking of `qty` said of where it came from replaces the unfollowed rows
+    /// its arrival added to the taker; a sale adds itself to each origin.
+    fn hand_rows(&mut self,from:PlayerId,to:PlayerId,key:TraceGood,qty:u16,sale:Option<SupportOrigin>) {
+        let mut cut=self.removed.get_mut(&(from,key)).map_or_else(Vec::new,|rows|support_cut(rows,qty));let followed:u16=cut.iter().map(|row|row.qty).sum();
+        if followed<qty {cut.push(SupportCount {qty:qty-followed,origins:Vec::new(),source:None});}
+        let held=self.goods.entry((to,key)).or_default();let mut replace=qty;
+        for row in held.iter_mut().rev() {let taken=row.qty.min(replace);row.qty-=taken;replace-=taken;if replace==0 {break;}}
+        held.retain(|row|row.qty>0);
+        if let Some(sale)=sale {for row in &mut cut {row.origins.push(sale);}}
+        held.extend(cut);
+    }
     pub(crate) fn state_bytes(&self)->u64 {
         use crate::memory::{tree_backing,tree_set_backing};
         let inline=std::mem::size_of::<TuningTrace>();
@@ -250,14 +261,13 @@ impl World {
                 a2_protocol::Good::Item {item}=>{if paid {trace.item_support.entry(*item).or_default().push(sale);}continue;},
                 _=>continue,
             };
-            let mut cut=trace.removed.get_mut(&(from,key)).map_or_else(Vec::new,|rows|support_cut(rows,qty));let followed:u16=cut.iter().map(|row|row.qty).sum();
-            if followed<qty {cut.push(SupportCount {qty:qty-followed,origins:Vec::new(),source:None});}
-            let held=trace.goods.entry((to,key)).or_default();let mut replace=qty;
-            for row in held.iter_mut().rev() {let taken=row.qty.min(replace);row.qty-=taken;replace-=taken;if replace==0 {break;}}
-            held.retain(|row|row.qty>0);
-            if paid {for row in &mut cut {row.origins.push(sale);}}
-            held.extend(cut);
+            trace.hand_rows(from,to,key,qty,paid.then_some(sale));
         }
+    })}
+    /// A serving handed across a table, given and not sold: who cooked it stays on record for
+    /// whoever eats it. The giver's taking is followed, as a bundle's is.
+    pub(crate) fn tuning_served(&mut self,from:PlayerId,to:PlayerId,kind:ItemKindId,grade:u8) {observer(|| {
+        if let Some(trace)=self.tuning_trace.as_mut() {trace.hand_rows(from,to,TraceGood::Graded(kind,grade),1,None);}
     })}
     pub(crate) fn tuning_bundle_debit(&mut self,from:PlayerId,bundle:&a2_protocol::Bundle) {
         if self.tuning_trace.is_none() {return;}
@@ -538,6 +548,20 @@ mod tests {
         assert!(events.iter().any(|event|matches!(event,TuningEvent::SupportUsed {provider:PlayerId(0),recipient:PlayerId(1),provider_action_at:SimTime(1),kind:SupportKind::Sold,..})));
         assert!(events.iter().any(|event|matches!(event,TuningEvent::Consumed {player:PlayerId(1),grade:1,..})));
         assert!(events.iter().any(|event|matches!(event,TuningEvent::Eaten {player:PlayerId(1),item,qty:1,from:EatenFrom::Cooked {by:PlayerId(0),traded:true},..} if *item==dish)),"a paid exchange keeps the cook on record");
+    }
+    #[test]
+    fn a_meal_served_at_a_hosts_table_is_eaten_as_the_hosts_cooking_and_not_as_a_sale() {
+        use a2_protocol::{Proposal,Window};
+        let mut world=shipped();let (host,guest)=(PlayerId(0),PlayerId(1));
+        let dish=world.content.dishes.iter().map(|dish|dish.item).find(|kind|world.content.cooked_dish(*kind)).expect("the pack has a cooked dish");
+        world.players[0].larder.pantry.clear();world.players[1].larder.pantry.clear();
+        world.enable_tuning_trace();
+        world.add_graded(host,dish,1,2,Some(crate::ledger::Source::Made)).unwrap();
+        let at=world.players[0].body.location;
+        world.propose(host,guest,Proposal::Meal {dish,at,window:Window {start:world.time,end:world.time.plus_minutes(60)}},None).unwrap();
+        let message=world.standing.messages.last().unwrap().id;world.reply(guest,message,true).unwrap();
+        let events=world.take_tuning_trace();
+        assert!(events.iter().any(|event|matches!(event,TuningEvent::Eaten {player:PlayerId(1),item,qty:1,from:EatenFrom::Cooked {by:PlayerId(0),traded:false},..} if *item==dish)),"{events:?}");
     }
     #[test]
     fn passive_eaten_names_the_source_of_each_serving_at_the_moment_it_is_eaten() {

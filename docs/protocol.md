@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`28`), bumped on any breaking change; every observation
+constant in the crate (`29`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -118,7 +118,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 28,
+  "protocol": 29,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -215,6 +215,15 @@ lie if Haru doesn't believe the Hollow's danger is 9.
   two have spoken, and each keeps of the other what they do. Every `tell` that
   succeeds also passes what the two know of the people both know
   ([knowledge-and-social.md §4](knowledge-and-social.md#news-of-people)).
+- `propose` with a `meal` proposal (`{ "meal": { "dish": 412, "at": 3, "window": { … } } }`,
+  `tests/conformance/meal.json`) asks the recipient to the proposer's table at `at` to one
+  serving of `dish`, a cooked dish the proposer holds there. It is made only to someone at
+  the same table and is refused (`not-allowed-here`) for a dish the proposer knows harms,
+  food that keeps (`invalid-params`) or one not held (`missing-items`). It can be agreed to
+  only while both are still at that table and the serving is still held; otherwise the reply
+  fails `target-unavailable` and the offer lapses at the end of its window, wronging nobody.
+  Agreed, the serving passes to the guest and is eaten there at once, and both are warmed by
+  it. A guild hall's table needs no proposal: its mess serves members a member's pot there.
 - `propose` and `tell` may carry `via`: the offer storylet that produced them
   ([STORYLETS.md](STORYLETS.md)). It identifies the authored offer behind
   the message and consumes its cooldown after successful application. `apply`

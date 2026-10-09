@@ -257,6 +257,24 @@ fn people_sleep_at_night_in_the_bed_their_purse_allows_and_the_tired_go_to_bed_a
 }
 
 #[test]
+fn only_a_bed_refused_keeps_a_person_up_and_any_other_failure_does_not() {
+    let content=shaped();
+    let mut lodger=shopper(&content,300);
+    lodger.time.minute_of_day=1380;
+    let bed=vec![Candidate {score:3000,acts:Vec::new(),action:Some(Action::Rest {hours:6})}];
+    // An answer that came too late, an offer to someone gone, a purchase short of its makings: none of it is the bed's.
+    for failure in [Failure::TargetUnavailable,Failure::MissingItems,Failure::NoRoom,Failure::InvalidParams] {
+        lodger.failures=vec![failure.clone()];
+        assert_eq!(offered(&lodger,&content),bed,"{failure:?}");
+    }
+    // A bed that could not be paid for, or was not to be had here, is not asked for again at once.
+    for failure in [Failure::InsufficientCol,Failure::NotAllowedHere] {
+        lodger.failures=vec![Failure::MissingItems,failure.clone()];
+        assert!(offered(&lodger,&content).is_empty(),"{failure:?}");
+    }
+}
+
+#[test]
 fn a_close_friend_believed_dead_is_gone_to_where_they_lived() {
     let mut content=content();
     content.tuning.obligation_base=1500;

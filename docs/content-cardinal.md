@@ -611,7 +611,7 @@ instant (any number per turn; its minutes are normally 0).
 | `set-policy(policy)` | reflex thresholds, tavern behavior and whether fights are by hand ([protocol.md §8](protocol.md#8-reflexes-and-policy)) |
 | `npc-service(vendor, upgrade \| repair, item)` | the shop smith: fixed fee, 60% of base tempering success, no rare work; repair |
 | `tell(to, facts)` | send beliefs (friends anywhere, others co-located); may be false |
-| `propose(to, proposal)` | exchange · commission · pay · meet · escort · party-invite · friend · raid-sign-up and the other proposal kinds |
+| `propose(to, proposal)` | exchange · commission · pay · meet · escort · party-invite · friend · raid-sign-up · meal (a cooked serving at the proposer's table) and the other proposal kinds |
 | `announce-raid(boss, at, window)` | establishes an organizer's meeting and sign-up commitment; the announcement spreads as ordinary beliefs |
 | `reply(proposal, accept / refuse)` | creates or declines a commitment |
 | `withdraw(commitment)` | early exit from an obligation |
