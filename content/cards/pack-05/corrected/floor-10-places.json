@@ -732,10 +732,11 @@
       "beds": 3,
       "comfort": 4,
       "features": [
-        "view"
+        "view",
+        "garden"
       ],
       "furnish_slots": 5,
-      "describe": "A room with two narrow windows overlooks the lower stone terraces.",
+      "describe": "A room with two narrow windows overlooks the lower stone terraces and comes with the terrace step below its wall to dig.",
       "drawback": "The stair is steep and passing travelers brush the outer wall."
     },
     {
