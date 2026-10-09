@@ -31,8 +31,10 @@ baselines for seeds 1, 2 and 42 at 200 people and three floors. Fresh state and 
 payloads match with the existing compiler provenance stamp accounted for explicitly.
 Battle digests, snapshot resume, view isolation and complete HTML comparison pass.
 Focused checks cover the changed contracts, including full-time meal reporting.
-This is a portability comparison, not a campaign gate. The full-year native/owned
-check runs separately. No full CI success or performance improvement is claimed.
+This is a portability comparison, not a campaign gate. The 319 bounded checks
+pass; the full-year native/owned check fails on seed 42's same-minute decision
+loop before its final comparison. The remaining battle gate includes repairing
+that execution failure. No full CI success or performance improvement is claimed.
 
 Source manifests, caller proofs, reproduced failures, build logs, frozen tools,
 exact native comparisons and focused results are in `.work/portability-resume/`,

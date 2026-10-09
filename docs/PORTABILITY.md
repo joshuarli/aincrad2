@@ -94,9 +94,13 @@ under `.work/portability-resume/`, with refreshed material in `post-pull/`.
   cover the changed contracts. The full-`u32` meal-week regression passes; it is
   ignored by default because it allocates approximately 1.3 GB.
 
-These runs establish portability equivalence within their recorded scope. They
-are not a campaign qualification or a complete CI gate. The existing full-year
-native/owned controller comparison is recorded separately from the focused checks.
+These runs establish portability equivalence within their recorded scope. The
+319 bounded checks pass. They are not a campaign qualification or a complete CI
+gate. The full-year native/owned comparison failed after 782 seconds when seed 42
+made 12,801 decisions at minute 293,688 without advancing time. It did not reach
+the final controller comparison; no hash or controller mismatch was established.
+The frozen earlier baseline separately reproduces the same execution-failure
+class on seed 3. The decision-loop repair belongs to the remaining battle gate.
 
 Compilation and execution are measured separately using the existing optimized
 `iteration` and assertion-enabled `iteration-test` profiles. LTO was already off
