@@ -434,14 +434,13 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 
-    /// Only the lowest floors are built, so nothing that runs the game would notice the life
-    /// of the floors above them ceasing to compile. Built with every floor the tree holds,
-    /// the three packs compile and hold to one another, and every card of every floor is
-    /// in its table.
+    /// The packs may be built from fewer floors than the tree holds, and then nothing that
+    /// runs the game would notice the life of the floors above them ceasing to compile.
+    /// Built with every floor the tree holds, the three packs compile and hold to one
+    /// another, and every card of every floor is in its table.
     #[test]
     fn the_life_of_the_floors_nobody_builds_compiles_with_every_card_in_its_table() {
         let whole = crate::import::Reading::whole(&root().join("content")).unwrap();
-        assert!(whole.widened(), "the shipped tree holds floors it does not build");
         let world = a2_cardinal::compile(whole.path()).unwrap_or_else(|error| panic!("the world pack compiles with every floor: {error:?}"));
         let battle = a2_cardinal::battle::compile_battle(whole.path()).unwrap_or_else(|error| panic!("the battle pack compiles with every floor: {error:?}"));
         a2_cardinal::battle::text::compile_text(whole.path(), &battle).unwrap_or_else(|error| panic!("the narration pack compiles with every floor: {error:?}"));
