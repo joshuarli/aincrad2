@@ -60,7 +60,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
-        moments, waters, chests, batches, dwellings, weather: _, weather_history: _, weather_day: _, first_made, lots, traps, rooms,
+        moments, waters, game, chests, batches, dwellings, weather: _, weather_history: _, weather_day: _, first_made, lots, traps, rooms,
     } = world;
     bytes(1, size_of::<World>())
         + table(&work.records,|record|record.setup.heap_bytes()) + vec_backing(&work.attempted)
@@ -92,7 +92,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + decision_scratch.backing()
         + observer_allocation_bound(world)
         + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
-        + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings)
+        + crate::life::larder::waters_backing(waters) + vec_backing(game) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings)
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events)
         + vec_backing(propagation)
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
@@ -113,7 +113,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + battle.memory_bytes() + bytes(2,size_of::<usize>())
         + bytes(1, size_of::<a2_content::telling::TellingPack>()) + table(&telling.words.templates, template_def_backing) + table(&telling.words.sentences, string_backing) + bytes(2,size_of::<usize>())
         + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics) + vec_backing(&links.trap_wounds)
-        + vec_backing(&links.cooking_bouts) + vec_backing(&links.fishing_bouts)
+        + vec_backing(&links.cooking_bouts) + vec_backing(&links.fishing_bouts) + vec_backing(&links.game_bouts)
         + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
         + vec_backing(&links.conditions) + vec_backing(&links.family_types)
         + vec_backing(&links.knacks) + vec_backing(&links.styles) + table(&links.monster_fears, vec_backing) + table(&links.boss_fears, vec_backing)
@@ -306,7 +306,7 @@ fn action_backing(action: &Action) -> u64 {
         | Action::HangOut {..} | Action::Repair {..}
         | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..}
         | Action::Treat {..} | Action::Forage {..} | Action::RestToHeal {..}
-        | Action::Make {..} | Action::Fish {..} | Action::Relax {..} => 0,
+        | Action::Make {..} | Action::Fish {..} | Action::Relax {..} | Action::Stalk {..} => 0,
         Action::Relationship {..}|Action::CareForSpouse|Action::Confide {..}|Action::KeepWake {..}|Action::Picnic {..}=>0,
         Action::BattleMove {aim, ..} => aim.as_ref().map_or(0, |aim| bytes(aim.capacity(), 1)),
     }
@@ -362,7 +362,7 @@ fn content_backing(content: &Content) -> u64 {
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, crime, violence:_, storylets, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
-        materials, keys, ingredients, hazards, recipe_steps, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
+        materials, keys, ingredients, hazards, recipe_steps, fish, waters, game, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, labyrinths, grounds, medicine,
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
         // How much of its outings a run keeps: counts and weights, all inline.
@@ -370,7 +370,7 @@ fn content_backing(content: &Content) -> u64 {
         // What traps and rooms run on: all inline.
         dungeon: _,
         // What fishing is, in numbers: all of it inline.
-        angling: _, fare,
+        angling: _, stalking: _, fare,
         stock_markets, materials_rules: _, household, crafting,
         moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, guilds, relationships: _, stress_causes, nerve, nerve_entries,
     } = content;
@@ -428,6 +428,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(recipe_steps, |_| 0)
         + table(fish, fish_def_backing)
         + table(waters, water_def_backing)
+        + table(game, |def| string_backing(&def.name) + vec_backing(&def.seasons))
         + table(recipes, recipe_def_backing)
         + table(dishes, dish_def_backing)
         + table(drinks, drink_def_backing)

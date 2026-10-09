@@ -29,6 +29,7 @@ pub enum Condition {
     UpgradeMaterialsOwned,
     WalletAtLeast,
     WeaponPlusAtLeast,
+    GameBagFull,
 }
 
 impl Condition {
@@ -38,6 +39,7 @@ impl Condition {
         Self::CreelFull,
         Self::FatigueHigh,
         Self::FriendUnavailable,
+        Self::GameBagFull,
         Self::KnowledgeSalesAtLeast,
         Self::KnownLocationsAtLeast,
         Self::LevelAtLeast,
@@ -62,6 +64,7 @@ impl Condition {
         "creel-full",
         "fatigue-high",
         "friend-unavailable",
+        "game-bag-full",
         "knowledge-sales-at-least",
         "known-locations-at-least",
         "level-at-least",
@@ -104,6 +107,7 @@ impl Condition {
             Self::UpgradeMaterialsOwned => "upgrade-materials-owned",
             Self::WalletAtLeast => "wallet-at-least",
             Self::WeaponPlusAtLeast => "weapon-plus-at-least",
+            Self::GameBagFull => "game-bag-full",
         }
     }
     pub fn parse(name: &str) -> Option<Self> {
@@ -130,6 +134,7 @@ impl Condition {
             "upgrade-materials-owned" => Some(Self::UpgradeMaterialsOwned),
             "wallet-at-least" => Some(Self::WalletAtLeast),
             "weapon-plus-at-least" => Some(Self::WeaponPlusAtLeast),
+            "game-bag-full" => Some(Self::GameBagFull),
             _ => None,
         }
     }

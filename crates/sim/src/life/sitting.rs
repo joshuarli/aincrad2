@@ -40,7 +40,7 @@ impl World {
     /// place, goes out after game or finds, takes the night or faces a lord. Waiting, work at
     /// a station, company, care and pastimes are all done at the table.
     pub(crate) fn leaves_the_table(action: &Action) -> bool {
-        matches!(action, Action::Travel { .. } | Action::Rest { .. } | Action::RestToHeal { .. } | Action::Hunt { .. } | Action::Explore | Action::FightBoss | Action::Forage { .. } | Action::Fish { .. })
+        matches!(action, Action::Travel { .. } | Action::Rest { .. } | Action::RestToHeal { .. } | Action::Hunt { .. } | Action::Explore | Action::FightBoss | Action::Forage { .. } | Action::Fish { .. } | Action::Stalk { .. })
     }
     /// Whether the goods in a bundle may pass from one person to another: nothing the giver knows
     /// to harm, and a cooked serving only at the table, so both must be alive and at the same

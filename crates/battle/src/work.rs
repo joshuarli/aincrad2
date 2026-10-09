@@ -4,7 +4,7 @@ use crate::{BattlePack,ActorId,SideId,Setup,CombatantSetup,Build,Arena,Limits,Ob
 use crate::ids::*;
 
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub enum Kind {Cooking,Line}
+pub enum Kind {Cooking,Line,Stalk}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct Phase {pub name:String,pub ability:AbilityId,pub response:AbilityId,pub cue:CueId,pub mishap:StatusId}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
@@ -13,6 +13,8 @@ pub struct Profile {
     pub phases:Vec<Phase>,pub quality:GaugeId,pub grades:Vec<i32>,pub finish_ticks:u32,
     pub read_attribute:AttributeId,pub read_base:i32,pub read_skill:i32,pub trained_at:u16,
     pub recipes:Vec<String>,pub fish:Option<String>,pub default:bool,
+    /// The world's game this stalking bout is the taking of, by name.
+    #[serde(default)] pub game:Vec<String>,
 }
 
 /// The challenge advances only through its authored phases. The worker reacts only

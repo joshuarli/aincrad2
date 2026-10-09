@@ -68,6 +68,8 @@ contract! {
         KeepWake {dead:PlayerId},
         Relationship {commitment:CommitmentId},
         CareForSpouse,
+        /// Go quietly after the game of the field the actor is in, and dress what is taken.
+        Stalk { hours: u8 },
     }
 
     /// Instant verbs, applied in order. A failing act has no effect and does not
@@ -411,8 +413,11 @@ mod tests {
         for &stock in Stock::ALL { assert_eq!(serde_json::to_value(stock).unwrap(), serde_json::json!(stock.name())); }
         for &part in Part::ALL { assert_eq!(serde_json::to_value(part).unwrap(), serde_json::json!(part.name())); }
         for &weather in a2_base::Weather::ALL {
-            let shown = serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default(), care: Default::default() }).unwrap();
-            assert_eq!((&shown["weather"], &shown["waters"], &shown["market"], &shown["housing"], &shown["stations"]), (&serde_json::json!(weather.name()), &serde_json::json!([{"water": 2, "stock": 40}]), &serde_json::Value::Null, &serde_json::json!({"beds": [], "dwellings": [], "estate": []}), &serde_json::json!([])));
+            let shown = serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default(), care: Default::default(), game: vec![crate::GameHere { game: a2_base::ids::GameId(1), head: 7 }] }).unwrap();
+            assert_eq!((&shown["weather"], &shown["waters"], &shown["market"], &shown["housing"], &shown["stations"], &shown["game"]), (&serde_json::json!(weather.name()), &serde_json::json!([{"water": 2, "stock": 40}]), &serde_json::Value::Null, &serde_json::json!({"beds": [], "dwellings": [], "estate": []}), &serde_json::json!([]), &serde_json::json!([{"game": 1, "head": 7}])));
+            // A place's life written before game was seen in it reads as a place with none.
+            let mut older = shown.clone(); older.as_object_mut().unwrap().remove("game");
+            assert!(serde_json::from_value::<crate::LocalLife>(older).unwrap().game.is_empty());
         }
         for &station in a2_base::Station::ALL { assert_eq!(serde_json::to_value(crate::StationQuote { station, fee: 10, shift: -1 }).unwrap(), serde_json::json!({"station": station.name(), "fee": 10, "shift": -1})); }
         assert!(serde_json::from_value::<Good>(serde_json::json!({"stock":{"stock":"stone","amount":1}})).is_err());
@@ -425,6 +430,7 @@ mod tests {
             (serde_json::json!({"treat":{"patient":3,"care":"town"}}), Action::Treat { patient: PlayerId(3), care: Care::Town }),
             (serde_json::json!({"treat":{"patient":3,"care":{"medic":{"medic":9}}}}), Action::Treat { patient: PlayerId(3), care: Care::Medic { medic: PlayerId(9) } }),
             (serde_json::json!({"forage":{"hours":2}}), Action::Forage { hours: 2 }),
+            (serde_json::json!({"stalk":{"hours":3}}), Action::Stalk { hours: 3 }),
         ] { assert_eq!(serde_json::to_value(&action).unwrap(), value); assert_eq!(serde_json::from_value::<Action>(value).unwrap(), action); }
         assert_eq!(serde_json::from_value::<Action>(serde_json::json!({"treat":{"patient":3}})).unwrap(), Action::Treat { patient: PlayerId(3), care: Care::Own }, "a treatment that names no hands is the company's own");
         assert!(serde_json::from_value::<Action>(serde_json::json!({"treat":{"patient":3,"care":"shrine"}})).is_err());

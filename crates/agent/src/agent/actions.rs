@@ -143,7 +143,7 @@ pub(super) fn next_action(view: &Deliberation, content: &Content, acts: &mut Vec
             // Recovery can move someone after their planned travel. Resume field
             // work at that destination rather than trying it where they recovered.
             BoundStep::Action(action) | BoundStep::Repeat { action, .. }
-                if matches!(action, Action::Hunt { .. } | Action::Explore | Action::Forage { .. } | Action::Fish { .. }) => {
+                if matches!(action, Action::Hunt { .. } | Action::Explore | Action::Forage { .. } | Action::Fish { .. } | Action::Stalk { .. }) => {
                 let index = usize::from(intention.step) + offset;
                 if let Some(destination) = intention.steps.iter().take(index).rev().find_map(|step| match step {
                     BoundStep::Action(Action::Travel { to }) => Some(*to), _ => None,
@@ -228,7 +228,7 @@ pub(super) fn action_minutes(view: &Deliberation, content: &Content, action: &Ac
         Action::Confide {..}=>u32::from(content.social_minutes(VerbName::Confide)),
         Action::KeepWake {..}=>u32::from(content.social_minutes(VerbName::KeepWake)),
         Action::Travel { to } => route(view, content, *to).map_or(u32::from(content.tuning.max_episode_minutes), |(_, minutes)| minutes),
-        Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } | Action::Fish { hours, .. } | Action::Relax { hours, .. } | Action::Forage { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
+        Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } | Action::Fish { hours, .. } | Action::Relax { hours, .. } | Action::Forage { hours } | Action::Stalk { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
         Action::Make { recipe, .. } => content.recipes.get(recipe.index()).map_or(0, |recipe| u32::from(recipe.minutes)),
         // A choice in a fight takes no time of its own: the fight's time is the episode's.
         Action::BattleMove { .. } => 0,
@@ -1001,7 +1001,7 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
 // Creature kinds are authored for the observed place; danger is the person's
 // evidence that an offering may be useful now. No world population is consulted.
 fn field_treat(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->Option<Act> {
-    if !matches!(action,Action::Hunt {..}|Action::Explore|Action::Forage {..})
+    if !matches!(action,Action::Hunt {..}|Action::Explore|Action::Forage {..}|Action::Stalk {..})
         ||acts.iter().any(|act|matches!(act,Act::ThrowTreat {..})) {return None;}
     let danger=belief(view,content,FactName::ZoneDanger,u32::from(view.me.location.0),0)?;
     if danger.value<=0||danger.confidence.get()<content.tuning.assumption_confidence {return None;}

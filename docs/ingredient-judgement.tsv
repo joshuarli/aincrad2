@@ -126,7 +126,7 @@ False Root	greens	2	poisonous-raw	violent-sickness		none	A white umbellifer root
 Fan Nut	grain	10	poisonous-raw	violent-sickness	400	cook-through	The nut of the fan-leaved ginkgo holds a seizure-causing toxin raw, and only a few, well roasted, are safe.
 Fern Crozier	greens	3	dangerous-unless-prepared	food-poisoned		boil	Raw fern croziers cause stomach sickness and are boiled in plenty of water with the water poured off.
 Fern Fiddle	greens	8	dangerous-unless-prepared	food-poisoned		boil	Raw fern fiddleheads cause stomach sickness and are boiled with the first water thrown out.
-Field Hare	red-meat	1	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
+Field Hare	game	1	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
 Fire Lily Bulb	grain	10	safe-raw				Read as an edible lily bulb, eaten raw as a find meant to be.
 Flag Shoot	greens	4	poisonous-raw	food-poisoned		none	The shoot of the yellow iris is acrid with an irritant sap that turns the stomach raw or fried.
 Flood Carp	fish	8	safe-raw				Safe raw (left so by policy); analogue: carp
@@ -434,3 +434,5 @@ Woodland Chub	fish	3	safe-raw				Safe raw; no species-specific raw hazard beyond
 Yellow Cloudberry	fruit	9	safe-raw				Safe raw; analogue: cloudberry
 Yellow Flag Root	greens	4	poisonous-raw	food-poisoned		none	The yellow iris rhizome is taken for sweet flag, and its acrid sap sickens the stomach raw or boiled.
 Young Bamboo Shoots	greens	10	dangerous-unless-prepared	violent-sickness	400	boil	Fresh bamboo shoots hold a cyanide-releasing glucoside that boiling in plenty of water drives out.
+Game Bird	game	1	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through.
+Venison	game	1	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.

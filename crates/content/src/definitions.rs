@@ -435,7 +435,7 @@ impl crate::Content {
 // A person's holdings, the stations of a place and the weather of the day are told to
 // controllers, so these are defined where the controller contract can name them.
 pub use a2_base::lists::{Lodging, Part, Station, Stock, Weather};
-spelled!(FoodGroup { Fish => "fish", RedMeat => "red-meat", Fowl => "fowl", Greens => "greens", Mushroom => "mushroom", Grain => "grain", Dairy => "dairy", Sweet => "sweet", Fruit => "fruit", Spice => "spice", Bait => "bait" });
+spelled!(FoodGroup { Fish => "fish", RedMeat => "red-meat", Fowl => "fowl", Greens => "greens", Mushroom => "mushroom", Grain => "grain", Dairy => "dairy", Sweet => "sweet", Fruit => "fruit", Spice => "spice", Bait => "bait", Game => "game" });
 impl FoodGroup {
     /// Whether a dish may take its savour from this group: the six that do something to
     /// whoever eats them.
@@ -449,9 +449,9 @@ spelled!(DwellingFeature { Bath => "bath", Kitchen => "kitchen", Larder => "lard
 spelled!(FurnishingKind { Bed => "bed", Bedding => "bedding", Table => "table", Chairs => "chairs", Lamp => "lamp", Rug => "rug", Shelf => "shelf", Stove => "stove", Tub => "tub", Curtains => "curtains", Chest => "chest", MantelPiece => "mantel-piece" });
 spelled!(DwellingRung { LetRoom => "let-room", Lease => "lease", Deed => "deed" });
 spelled!(DrinkKind { Soft => "soft", Stimulant => "stimulant", Ale => "ale", Cider => "cider", Wine => "wine", Mead => "mead", Spirit => "spirit", Draught => "draught" });
-spelled!(ToolKind { Rod => "rod", Light=>"light" });
+spelled!(ToolKind { Rod => "rod", Light=>"light", Game => "game" });
 spelled!(Company { Alone => "alone", Together => "together", Either => "either" });
-spelled!(OriginHow { Drop => "drop", Forage => "forage", Shop => "shop", Fish => "fish", Find => "find", BossPart => "boss-part", Quest => "quest", Chest => "chest" });
+spelled!(OriginHow { Drop => "drop", Forage => "forage", Shop => "shop", Fish => "fish", Find => "find", BossPart => "boss-part", Quest => "quest", Chest => "chest", Game => "game" });
 
 /// What a pastime cannot be had without: a feature of the home it is had in, or one of
 /// four things found outside one.
@@ -469,9 +469,9 @@ pub enum PastimeGift { Skill(SkillId), Habit(HabitId) }
 /// The one way a thing comes into the world, with what it comes from. Only a shop may
 /// name nothing: a staple is on every grocer's shelf.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Origin { Drop(MonsterId), Forage(LocationId), Shop(Option<VendorId>), Fish(WaterId), Find(LocationId), BossPart(BossId), Quest(ErrandId), Chest(ChestId) }
+pub enum Origin { Drop(MonsterId), Forage(LocationId), Shop(Option<VendorId>), Fish(WaterId), Find(LocationId), BossPart(BossId), Quest(ErrandId), Chest(ChestId), Game(GameId) }
 impl Origin {
-    pub const fn how(&self)->OriginHow { match self {Origin::Drop(_)=>OriginHow::Drop,Origin::Forage(_)=>OriginHow::Forage,Origin::Shop(_)=>OriginHow::Shop,Origin::Fish(_)=>OriginHow::Fish,Origin::Find(_)=>OriginHow::Find,Origin::BossPart(_)=>OriginHow::BossPart,Origin::Quest(_)=>OriginHow::Quest,Origin::Chest(_)=>OriginHow::Chest} }
+    pub const fn how(&self)->OriginHow { match self {Origin::Drop(_)=>OriginHow::Drop,Origin::Forage(_)=>OriginHow::Forage,Origin::Shop(_)=>OriginHow::Shop,Origin::Fish(_)=>OriginHow::Fish,Origin::Find(_)=>OriginHow::Find,Origin::BossPart(_)=>OriginHow::BossPart,Origin::Quest(_)=>OriginHow::Quest,Origin::Chest(_)=>OriginHow::Chest,Origin::Game(_)=>OriginHow::Game} }
 }
 /// What a recipe is for: a thing to hold, a part another recipe asks for, or one more
 /// plus on a weapon that is worked on. Tempering is the one work that can fail:
@@ -543,6 +543,32 @@ definition!(
     contest_rounds:u8, contest_even:u16, contest_floor:u16, contest_cap:u16, rod_pull:u16, find_base:u16,
     worth_by_grade:[u16;5], cook_premium:u16, ask_premium:u16, bait_stock:u16, creel:u16 });
 definition!(
+    /// Wild animals of a field, taken by stalking and not fought: what the place holds at
+    /// most (`stock`) and how many come back a day (`regrow`), how hard one is to come on
+    /// and take (`wariness`, read against the stalker's reach and notice as a fish's
+    /// strength is), and the hide and bone a dressed kill gives, as units of those stocks.
+    /// `hours` are the hours of the day it is about (the first may be the later, across
+    /// midnight); `weather` the one sky it is out under; `seasons` the seasons it is in the
+    /// place at all, every season where none is written. `meat` is the ingredient a dressed
+    /// kill gives: several game may give the same meat, as every deer gives venison.
+    GameDef { id:GameId, name:String, location:LocationId, meat:ItemKindId, stock:u16, regrow:u16, wariness:u16, hide:u16, bone:u16,
+    hours:Option<(u8,u8)>, weather:Option<Weather>, seasons:Vec<Season> });
+definition!(
+    /// What stalking is, in numbers; all zero in a pack with no game. Shares and chances are
+    /// permille. An hour of stalking comes on game with a chance that rises from
+    /// `find_at_novice` to `find_at_master` as stalking reach does, by `notice_step` for each
+    /// point of the stalker's notice, and falls as the place is hunted down (the head left
+    /// against its stock). A kill's grade is the bout's; under `spoiled_below` the meat is
+    /// spoiled and only the hide and bone are kept. The bout is read at the stalker's reach,
+    /// `tool_pull` for each point of their best tool's grade shift and `notice_pull` for each
+    /// point of notice, against the game's wariness, from `contest_even`. `skill_gain` is
+    /// what an hour teaches someone who knows nothing; `encounters` the share of the place's
+    /// creatures a stalker meets, against a hunter. A game counts a day hunted out when the
+    /// day turns with less than `hunted_out` of its stock left. `bag` is how many kills'
+    /// meat a stalker carries before taking it to be sold.
+    #[derive(Default)] StalkingDef { find_at_novice:u16, find_at_master:u16, notice_step:u16, spoiled_below:u8, tool_pull:u16, notice_pull:u16,
+    contest_even:u16, skill_gain:u16, encounters:u16, hunted_out:u16, bag:u16 });
+definition!(
     /// The one way anything is made: gear, a part, a furnishing, a tool, a dish, a drink.
     /// `tier` is the rarity of what it makes. `servings` is what a dish feeds, absent on
     /// what is not served out; `batch_days` is how long a drink or cured thing stands
@@ -559,7 +585,8 @@ definition!(
     DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u16>, home_food:Option<ComfortFoodId>, genuine:bool, keeps:bool });
 definition!(DrinkDef { item:ItemKindId, kind:DrinkKind, strength:u16, heals:Option<u16> });
 definition!(
-    /// `opens` are the fish nothing weaker than this can hold.
+    /// `opens` are the fish nothing weaker than this can hold, or for a tool of game, the
+    /// game nothing less than it takes.
     ToolDef { item:ItemKindId, fuel:Option<ItemKindId>, burn_minutes:u16, kind:ToolKind, grade_shift:u8, opens:Vec<ItemKindId> });
 definition!(FurnishingDef { item:ItemKindId, kind:FurnishingKind, comfort:u8 });
 definition!(
@@ -822,6 +849,20 @@ impl crate::Content {
 }
 /// The days of a year. The calendar is the real one, so this is a fact about it.
 pub const DAYS_PER_YEAR:u32=365;
+spelled!(
+    /// The seasons of the real year, as the calendar keeps them.
+    Season { Winter => "winter", Spring => "spring", Summer => "summer", Autumn => "autumn" }
+);
+impl Season {
+    /// The season a day of the world falls in. The world began in early December: winter
+    /// runs from midwinter (the fourteenth day of the year), spring from the equinox on the
+    /// hundred and fourth, summer from midsummer on the hundred and ninety-sixth, and autumn
+    /// from the equinox on the two hundred and ninetieth.
+    pub const fn of_day(day:u32)->Season {
+        let of_year=day%DAYS_PER_YEAR;
+        if of_year<14 {Season::Autumn} else if of_year<104 {Season::Winter} else if of_year<196 {Season::Spring} else if of_year<290 {Season::Summer} else {Season::Autumn}
+    }
+}
 definition!(#[derive(Default)] RegistryRefs { inputs:Vec<String>, selectors:Vec<String>, conditions:Vec<String>, predicates:Vec<String>, resolvers:Vec<String>, truths:Vec<String> });
 /// Legacy packs retain retired table slots; normal compilation leaves this list empty.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

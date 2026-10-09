@@ -45,6 +45,7 @@ pub const SELECTORS: &[&str] = &[
     Selector::RaidMeeting.name(),
     Selector::SafestHuntingZone.name(),
     Selector::ServiceCustomers.name(),
+    Selector::StalkingGround.name(),
     Selector::Tavern.name(),
     Selector::TemperingStation.name(),
     Selector::UnsearchedPlace.name(),
@@ -58,7 +59,7 @@ pub const CONDITIONS: &[&str] = Condition::NAMES;
 
 pub const METHOD_OPERATORS: &[&str] = &[
     "announce-raid", "attend", "buy", "copy-guide", "explore", "fight-boss", "fish", "hang-out",
-    "hunt", "leave-party", "make", "npc-service", "propose", "repair", "rest", "sell", "take-quest",
+    "hunt", "leave-party", "make", "npc-service", "propose", "repair", "rest", "sell", "stalk", "take-quest",
     "tell", "travel", "turn-in", "wait", "write-guide",
 ];
 

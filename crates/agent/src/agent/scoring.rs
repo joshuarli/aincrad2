@@ -37,6 +37,7 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
         Input::UpgradeMaterialSourceUnavailable => if missing_upgrade_material(view, content).is_some_and(|kind| material_zone(view, content, kind).is_none()) { 1000 } else { 0 },
         Input::WeaponUpgradePossible => if next_tempering(view, content).is_some() { 1000 } else { 0 },
         Input::FishingWaterKnown => if life::water::fishing_water(view, content, false).is_some() { 1000 } else { 0 },
+        Input::StalkingGroundKnown => if life::game::stalking_ground(view, content).is_some() { 1000 } else { 0 },
         Input::NamedFishWithinReach => if life::water::fishing_water(view, content, true).is_some() { 1000 } else { 0 },
         Input::UnsearchedPlaceKnown => if life::water::unsearched_place(view, content).is_some() { 1000 } else { 0 },
         Input::CatchBuyerKnown => if life::water::catch_buyer_location(view, content).is_some() { 1000 } else { 0 },

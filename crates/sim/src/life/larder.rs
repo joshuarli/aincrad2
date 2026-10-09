@@ -37,7 +37,7 @@ pub struct Tally { pub meals:u16, pub fed_days:u16, pub days:u16, pub cups:u16, 
 /// than the pantry holds of it.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct Larder {
-    pub pantry:Vec<Graded>, pub angling:super::water::Angling, pub last_meals:[Option<ItemKindId>;MAX_LAST_MEALS], pub drunk_today:u16, pub ate_today:bool,
+    pub pantry:Vec<Graded>, pub angling:super::water::Angling, pub stalking:super::game::Stalking, pub last_meals:[Option<ItemKindId>;MAX_LAST_MEALS], pub drunk_today:u16, pub ate_today:bool,
     pub had_fine_meal:bool, pub tasted_home:bool, pub been_drunk:bool,
     pub hooked_on_drink:bool, pub hooked_on_cups:bool,
     pub tally:Tally,
@@ -48,7 +48,7 @@ pub struct Larder {
 }
 impl Larder {
     pub(crate) fn backing(&self)->u64 {
-        let Larder {pantry,angling,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_,sitting:_}=self;
+        let Larder {pantry,angling,stalking:_,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_,sitting:_}=self;
         crate::memory::vec_backing(pantry)+angling.backing()+crate::memory::vec_backing(lots)
     }
 }

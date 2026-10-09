@@ -562,6 +562,10 @@ macro_rules! native_chronicles {
                 finder: PlayerId => actor("finder", Person, false, 0),
                 origin: LocationId => value("origin", Location, false, 0),
             }
+            Stalk("stalk", false, None) {
+                stalkers: FixedVec<PlayerId,64> => actors("stalkers", Person, false, 64),
+                taken: i32 => value("taken", Number, false, 0),
+            }
             InfectionCured("infection-cured", false, None) {
                 patient: PlayerId => actor("patient", Person, false, 0),
                 stage: i32 => value("stage", Number, false, 0),

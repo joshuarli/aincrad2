@@ -35,7 +35,7 @@ fn of_origin(origin: Origin) -> Option<Source> {
         Origin::Quest(_) => Some(Source::Quest),
         Origin::Chest(_) => Some(Source::Chest),
         Origin::Find(_) => Some(Source::Find),
-        Origin::Shop(_) | Origin::Forage(_) | Origin::Fish(_) => None,
+        Origin::Shop(_) | Origin::Forage(_) | Origin::Fish(_) | Origin::Game(_) => None,
     }
 }
 

@@ -1,0 +1,118 @@
+pack "world"
+
+// Stalking: going quietly after the game of the fields and taking it, then dressing it where
+// it fell. Game is not a monster. It flees, it does not hunt people, and the only contest is
+// the stalker's own, a bout on the battle engine with a work profile of its own.
+
+stalking "stalking" {
+    // An hour comes on game one time in five for someone who knows nothing, and three times
+    // in five for a master, when the place holds all it can; a hunted-down place gives less
+    // in proportion. A sharp eye helps: each point of notice adds a fiftieth.
+    find-at-novice 200
+    find-at-master 600
+    notice-step 20
+    // A kill that comes out of its bout at the lowest grade was botched in the taking or the
+    // dressing, and its meat is spoiled. The hide and bone are still had.
+    spoiled-below 2
+    // The bout is read at the stalker's reach, a hundred more for each grade a tool adds and
+    // ten for each point of notice, against the game's wariness, from four hundred.
+    tool-pull 100
+    notice-pull 10
+    contest-even 400
+    // An hour teaches as much as an hour with a line does.
+    skill-gain 12
+    // Someone moving quietly off the path meets a third as much as a hunter does.
+    encounters 330
+    // A place stands hunted out when the day turns with less than a quarter of its game left.
+    hunted-out 250
+    // A stalker carries six kills' meat before taking it to be sold.
+    bag 6
+}
+
+verb "stalk" {
+    kind "action"
+    resolver "stalk"
+    describe "Go quietly for some hours after the game of the field you are in: hares, birds, deer, whatever the place holds in this season. Each animal come on is taken in a bout and dressed where it fell; its meat, hide and bone are yours. Fewer encounters than a hunt."
+    min-minutes 60
+    max-minutes 360
+    fatigue-per-hour 50
+    learns "zone-danger" "location-exists"
+    chronicle "stalk" "death" "saved" "retreated" "loot-after-death"
+}
+
+chronicle "stalk" {
+    significance 0
+    actors "stalkers" max=64
+    value "taken" type="number"
+}
+
+consideration "stalking-experience" {
+    says "their skill at stalking"
+    input "proficiency"
+    argument "stalking"
+    curve "linear"
+    weight 900
+}
+
+consideration "stalking-slot-cost" {
+    says "what it would cost them to take up stalking"
+    input "slot-switch-cost"
+    argument "stalking"
+    curve "slot-cost"
+    weight 300
+}
+
+consideration "stalking-ground-known" {
+    says "knowing a field with game in it"
+    input "stalking-ground-known"
+    curve "boolean-gate"
+    weight 300
+}
+
+// Whether there is game to go after at all: a gate on taking up the trade, which adds nothing to its pull.
+consideration "can-stalk-somewhere" {
+    says "having somewhere to stalk"
+    input "stalking-ground-known"
+    curve "boolean-gate"
+    weight 0
+}
+
+consideration "keeps-to-themselves" {
+    says "keeping to themselves"
+    input "trait"
+    argument "sociability"
+    curve "inverse"
+    weight 700
+}
+
+// Someone who would sooner walk the hedges after hares than fight for a living. A good fighter
+// is no better at it for being one, and someone who cannot fight can live by it.
+career "stalker" {
+    slot "stalking"
+    goal "work-the-land" weight=900
+    goal "keep-company" weight=300
+    consider "can-stalk-somewhere" gate=#true
+    consider "timid"
+    consider "keeps-to-themselves"
+    consider "stalking-experience"
+    consider "stalking-slot-cost"
+}
+
+goal "work-the-land" {
+    complete "ongoing"
+    abandon-after-failures 3
+    methods "stalk-the-best-ground"
+}
+
+// Stalk after stalk at the field worth most now until the bag is full or the field is
+// hunted down, then to a town, where the take is sold in passing.
+method "stalk-the-best-ground" {
+    says "stalk the best ground they knew"
+    for "work-the-land"
+    min-minutes 60
+    consider "stalking-ground-known" gate=#true
+    consider "stalking-experience"
+    step "travel" selector="stalking-ground"
+    step "stalk" selector="stalking-ground" until="game-bag-full"
+    step "travel" selector="nearest-safe-town"
+}

@@ -35,6 +35,8 @@ const MINUTES_PER_DAY:u32=1440;
 pub struct Links {
     pub treat_enraged:Option<StatusId>,
     pub cooking_bouts:Vec<Option<a2_battle::WorkProfileId>>, pub fishing_bouts:Vec<Option<a2_battle::WorkProfileId>>,
+    /// For each game of the world pack, the stalking bout it is taken in.
+    pub game_bouts:Vec<Option<a2_battle::WorkProfileId>>,
     pub monsters:Vec<Option<SpeciesId>>,
     pub equipment:Vec<Option<EquipmentId>>,
     pub consumables:Vec<Option<ItemRef>>,
@@ -97,7 +99,8 @@ impl Links {
             battle.work.iter().position(|def|def.kind==a2_battle::work::Kind::Cooking&&def.recipes.contains(&recipe.name)).or_else(||cooking.then(||battle.work.iter().position(|def|def.kind==a2_battle::work::Kind::Cooking&&def.default)).flatten()).map(|at|a2_battle::WorkProfileId(u16::try_from(at).expect("work profiles fit")))
         }).collect();
         let fishing_bouts=content.items.iter().map(|item|battle.work.iter().position(|def|def.fish.as_deref()==Some(item.name.as_str())).map(|at|a2_battle::WorkProfileId(u16::try_from(at).expect("work profiles fit")))).collect();
-        Links {cooking_bouts,fishing_bouts,treat_enraged:battle.statuses.iter().position(|status|status.name=="berserk").map(|at|StatusId(u16::try_from(at).expect("statuses fit"))),
+        let game_bouts=content.game.iter().map(|game|battle.work.iter().position(|def|def.kind==a2_battle::work::Kind::Stalk&&def.game.contains(&game.name)).map(|at|a2_battle::WorkProfileId(u16::try_from(at).expect("work profiles fit")))).collect();
+        Links {cooking_bouts,fishing_bouts,game_bouts,treat_enraged:battle.statuses.iter().position(|status|status.name=="berserk").map(|at|StatusId(u16::try_from(at).expect("statuses fit"))),
             trap_wounds:a2_content::TrapKind::ALL.iter().map(|kind|content.trap_kind(*kind).and_then(|def|trap_wound(&def.wound))).collect(),
             monster_foul:monsters.iter().map(|species|crate::life::medicine::creature_foul(content,battle,*species)).collect(),
             boss_foul:content.bosses.iter().map(|boss|crate::life::medicine::creature_foul(content,battle,battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map(|mapped|mapped.species))).collect(),

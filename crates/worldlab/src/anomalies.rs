@@ -78,7 +78,7 @@ fn activity_kind(action:&Action)->&'static str {
     match action {
         Action::Hunt {..}=>"hunt",Action::Rest {..}|Action::RestToHeal {..}=>"rest",Action::Wait {..}=>"waiting",
         Action::Travel {..}=>"travel",Action::FightBoss|Action::BattleMove {..}=>"boss-or-battle",
-        Action::Explore=>"exploration",Action::Fish {..}=>"fishing",Action::Forage {..}=>"foraging",
+        Action::Explore=>"exploration",Action::Fish {..}=>"fishing",Action::Forage {..}=>"foraging",Action::Stalk {..}=>"stalking",
         Action::Make {..}|Action::Repair {..}=>"making",Action::Treat {..}=>"care",
         Action::WriteGuide {..}|Action::CopyGuide {..}=>"knowledge",
         Action::Picnic {..}|Action::Relax {..}|Action::HangOut {..}|Action::Confide {..}|Action::KeepWake {..}=>"social-or-leisure",

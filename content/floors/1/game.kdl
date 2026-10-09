@@ -1,0 +1,74 @@
+pack "world"
+
+// The game of floor 1: what lives in its fields and is stalked, not fought, with where, when
+// and in what season each is about, and the tools a stalker takes it with.
+
+game "Field Hare" {
+    location "West Field"
+    meat "Field Hare"
+    stock 14
+    regrow 3
+    wariness 100
+    hide 1
+}
+
+game "Hedge Pheasant" {
+    location "West Field"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 150
+    from-hour 5
+    to-hour 11
+}
+
+// The does keep to the thickest cover while they drop and nurse their fawns, and are not
+// come on at all in spring.
+game "Roe Deer" {
+    location "Horunka Forest"
+    meat "Venison"
+    stock 8
+    regrow 2
+    wariness 350
+    hide 3
+    bone 2
+    season "summer"
+    season "autumn"
+    season "winter"
+}
+
+// Grouse come down off the tops of the East Hills when the cold comes, and go back up with the spring.
+game "Hill Grouse" {
+    location "East Hills"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 250
+    season "autumn"
+    season "winter"
+}
+
+item "Wire Snare" {
+    rarity "common"
+    kind "tool"
+    buy-price 30
+    sell-price 8
+}
+
+tool "Wire Snare" {
+    kind "game"
+    grade-shift 1
+}
+
+item "Hunting Bow" {
+    rarity "uncommon"
+    kind "tool"
+    buy-price 140
+    sell-price 35
+}
+
+tool "Hunting Bow" {
+    kind "game"
+    grade-shift 1
+    opens "Venison"
+}

@@ -131,6 +131,7 @@ pub(super) fn goal_progress(view: &Deliberation, content: &Content, goal: &GoalS
 pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatus, name: Condition) -> bool {
     match name {
         Condition::CreelFull => life::water::creel_full(view, content),
+        Condition::GameBagFull => life::game::bag_full(view, content),
         Condition::FatigueHigh => view.me.fatigue >= content.tuning.emergency_fatigue || hunt_fatigue_budget_exhausted(view, content),
         Condition::CraftUnslotted => practised_skill(view, content).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id)),
         Condition::FriendUnavailable => {

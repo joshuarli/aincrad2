@@ -6,7 +6,7 @@ use a2_battle::work::Kind;
 use crate::World;
 
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub enum Subject {Recipe(RecipeId),Fish(ItemKindId)}
+pub enum Subject {Recipe(RecipeId),Fish(ItemKindId),Game(GameId)}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct Record {
     pub id:WorkBoutId,pub time:SimTime,pub player:PlayerId,pub location:LocationId,
@@ -15,7 +15,7 @@ pub struct Record {
 impl Record {pub fn replay(&self,pack:&a2_battle::BattlePack,recorder:Recorder)->a2_battle::Outcome {a2_battle::work::resolve(pack,&pack.work[self.profile.index()],&self.setup,self.skill,recorder)}}
 #[derive(Clone,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
 pub struct Work {
-    pub records:Vec<Record>,pub count:u32,pub cooking:u32,pub fishing:u32,
+    pub records:Vec<Record>,pub count:u32,pub cooking:u32,pub fishing:u32,pub stalking:u32,
     /// Each cook's first attempt is kept once even if its detailed record later makes room.
     pub attempted:Vec<(PlayerId,RecipeId)>,
 }
@@ -29,6 +29,11 @@ impl World {
         let profile=self.links.fishing_bouts.get(fish.index()).copied().flatten()?;
         Some(self.work_bout(id,Subject::Fish(fish),profile)>=self.content.world_physics.rare_fish_success_grade)
     }
+    /// The taking of one head of game, as a bout: its grade is the kill's.
+    pub(crate) fn stalking_bout(&mut self,id:PlayerId,game:GameId)->u8 {
+        let profile=self.links.game_bouts.get(game.index()).copied().flatten().expect("every game has its stalking bout");
+        self.work_bout(id,Subject::Game(game),profile)
+    }
     fn work_bout(&mut self,id:PlayerId,subject:Subject,profile:a2_battle::WorkProfileId)->u8 {
         let record=self.work_record(id,subject,profile);let grade=record.grade;self.keep_work_record(record);grade
     }
@@ -38,6 +43,9 @@ impl World {
             let strength=self.content.fish.iter().find(|def|def.item==fish).and_then(|def|def.strength).expect("a named fish has authored strength");
             let pull=i64::from(self.reach(id,a2_content::runtime::SkillName::Fishing))+i64::from(self.rod_shift(&self.players[id.index()]))*i64::from(self.content.angling.rod_pull);
             u16::try_from((pull+i64::from(self.content.angling.contest_even)-i64::from(strength)).clamp(0,1000)).expect("contest reach fits")
+        },Subject::Game(game)=>{
+            let player=&self.players[id.index()];
+            a2_model::reckon::stalk_contest(&self.content,self.reach(id,a2_content::runtime::SkillName::Stalking),self.game_tool_shift(player),self.stat(id,a2_content::stats::Stat::Notice,0),self.content.game[game.index()].wariness)
         }};
         let seed=a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,(2u64<<32)|u64::from(self.work.count),u64::from(id.0));
         let setup=a2_battle::work::setup(&self.battle,def,seed,skill,self.players[id.index()].nerve.stress);
@@ -49,24 +57,25 @@ impl World {
         match record.subject {
             Subject::Recipe(recipe)=>{self.work.cooking=self.work.cooking.checked_add(1).expect("work count fits");if let Err(at)=self.work.attempted.binary_search(&(record.player,recipe)) {self.work.attempted.insert(at,(record.player,recipe));}},
             Subject::Fish(_)=>self.work.fishing=self.work.fishing.checked_add(1).expect("work count fits"),
+            Subject::Game(_)=>self.work.stalking=self.work.stalking.checked_add(1).expect("work count fits"),
         }
         self.work.count=self.work.count.checked_add(1).expect("work count fits");
         self.work.records.push(record);
         let bound=usize::from(self.bridge().retained_fights);
         if self.work.records.len()>bound {
-            let kind=|subject:Subject|match subject {Subject::Recipe(_)=>Kind::Cooking,Subject::Fish(_)=>Kind::Line};
+            let kind=|subject:Subject|match subject {Subject::Recipe(_)=>Kind::Cooking,Subject::Fish(_)=>Kind::Line,Subject::Game(_)=>Kind::Stalk};
             let remove=self.work.records.iter().enumerate().find(|(_,record)|self.work.records.iter().filter(|other|kind(other.subject)==kind(record.subject)).count()>1).map_or(0,|(at,_)|at);
             self.work.records.remove(remove);
         }
     }
     pub(crate) fn validate_work(&self)->Result<(),String> {
-        if self.work.cooking.checked_add(self.work.fishing)!=Some(self.work.count)||self.work.records.len()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights))||self.work.attempted.windows(2).any(|p|p[0]>=p[1])||self.work.attempted.iter().any(|(player,recipe)|player.index()>=self.players.len()||recipe.index()>=self.content.recipes.len()) {return Err("work bout accounting violated".into());}
+        if self.work.cooking.checked_add(self.work.fishing).and_then(|sum|sum.checked_add(self.work.stalking))!=Some(self.work.count)||self.work.records.len()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights))||self.work.attempted.windows(2).any(|p|p[0]>=p[1])||self.work.attempted.iter().any(|(player,recipe)|player.index()>=self.players.len()||recipe.index()>=self.content.recipes.len()) {return Err("work bout accounting violated".into());}
         if self.work.records.windows(2).any(|p|p[0].id>=p[1].id) {return Err("work bout order violated".into());}
         for record in &self.work.records {
-            let valid_subject=match record.subject {Subject::Recipe(id)=>id.index()<self.content.recipes.len(),Subject::Fish(id)=>id.index()<self.content.items.len()};
+            let valid_subject=match record.subject {Subject::Recipe(id)=>id.index()<self.content.recipes.len(),Subject::Fish(id)=>id.index()<self.content.items.len(),Subject::Game(id)=>id.index()<self.content.game.len()};
             if record.id.0>=self.work.count||record.time>self.time||record.player.index()>=self.players.len()||record.location.index()>=self.locations.len()||record.profile.index()>=self.battle.work.len()||record.skill>1000||!valid_subject||record.product.as_ref().is_some_and(|product|product.kind.index()>=self.content.items.len()||product.qty==0||!(1..=5).contains(&product.grade))||!(1..=5).contains(&record.grade) {return Err("work bout identity violated".into());}
             let profile=&self.battle.work[record.profile.index()];
-            if record.setup!=a2_battle::work::setup(&self.battle,profile,record.setup.seed,record.skill,record.stress)||matches!((record.subject,profile.kind),(Subject::Recipe(_),Kind::Line)|(Subject::Fish(_),Kind::Cooking)) {return Err("work bout setup violated".into());}
+            if record.setup!=a2_battle::work::setup(&self.battle,profile,record.setup.seed,record.skill,record.stress)||!matches!((record.subject,profile.kind),(Subject::Recipe(_),Kind::Cooking)|(Subject::Fish(_),Kind::Line)|(Subject::Game(_),Kind::Stalk)) {return Err("work bout setup violated".into());}
             let outcome=record.replay(&self.battle,Recorder::Off);
             if outcome.state_digest!=record.digest||a2_battle::work::grade(&self.battle.work[record.profile.index()],&outcome)!=record.grade {return Err("work bout replay differs".into());}
         }

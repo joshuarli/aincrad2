@@ -15,7 +15,7 @@ pub(crate) fn observer<R>(operation:impl FnOnce()->R)->R {operation()}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all="kebab-case")]
-pub enum SkillLearningSource { Combat, CombatAid, Treatment, Remedy, TrapSpotted, TrapDisarmed, HiddenRoom, DungeonAid, HuntingSearch, Exploration, Fishing, Foraging, Crafting, Repair, Tempering, Pastime }
+pub enum SkillLearningSource { Combat, CombatAid, Treatment, Remedy, TrapSpotted, TrapDisarmed, HiddenRoom, DungeonAid, HuntingSearch, Exploration, Fishing, Foraging, Crafting, Repair, Tempering, Pastime, Stalking }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all="kebab-case")]

@@ -119,6 +119,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                     BoundStep::Action(Action::Hunt { hours: hunt_hours(view, content) })
                 },
                 VerbName::Fish => BoundStep::Action(life::water::fish_here(view, content, selector == Some(Selector::NamedFishWater))?),
+                VerbName::Stalk => BoundStep::Action(life::game::stalk_here(view, content)?),
                 VerbName::Rest => BoundStep::Action(Action::Rest { hours: u8::try_from(mul_div(i64::from(verb.max_minutes.min(content.tuning.max_episode_minutes)), 1, i64::from(MINUTES_PER_HOUR))).expect("rest duration fits").max(1) }),
                 VerbName::Explore => {
                     if content.locations[view.me.location.index()].safe { return Some(Vec::new()); }

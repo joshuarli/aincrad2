@@ -229,6 +229,8 @@ vendor "tob-general" {
     stock "Field Medkit" price=90
     stock "Healing Salve" price=45
     stock "Blank Page" price=20
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
 }
 
 vendor "horunka-potions" {
@@ -251,6 +253,8 @@ vendor "horunka-potions" {
 }
 
 vendor "tolbana-general" {
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
     stock "Field Torch" price=12
     stock "Field Lantern" price=80
     stock "Lamp Oil" price=16

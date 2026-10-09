@@ -203,6 +203,7 @@ names!(SkillName {
     Mixing => "mixing",
     Searching => "searching",
     Smithing => "smithing",
+    Stalking => "stalking",
     Tailoring => "tailoring",
 });
 
@@ -234,6 +235,7 @@ names!(CareerName {
     Merchant => "merchant",
     Scout => "scout",
     Smith => "smith",
+    Stalker => "stalker",
     Townie => "townie",
 });
 
@@ -325,6 +327,7 @@ names!(VerbName {
     SetSkillSlot => "set-skill-slot",
     SetStance => "set-stance",
     SetSupportAvailability => "set-support-availability",
+    Stalk => "stalk",
     Steal => "steal",
     Stow => "stow",
     Take => "take",
@@ -385,6 +388,7 @@ names!(Input {
     RaidLevelReady => "raid-level-ready",
     RecruitmentFrontierInformationGain => "recruitment-frontier-information-gain",
     SlotSwitchCost => "slot-switch-cost",
+    StalkingGroundKnown => "stalking-ground-known",
     StockDearerElsewhere => "stock-dearer-elsewhere",
     Trait => "trait",
     Trust => "trust",
@@ -438,6 +442,7 @@ names!(Selector {
     RaidMeeting => "raid-meeting",
     SafestHuntingZone => "safest-hunting-zone",
     ServiceCustomers => "service-customers",
+    StalkingGround => "stalking-ground",
     Tavern => "tavern",
     TemperingStation => "tempering-station",
     UnsearchedPlace => "unsearched-place",
@@ -592,6 +597,7 @@ names!(Resolver {
     SetSkillSlot => "set-skill-slot",
     SetStance => "set-stance",
     SetSupportAvailability => "set-support-availability",
+    Stalk => "stalk",
     Steal => "steal",
     Stow => "stow",
     Take => "take",
