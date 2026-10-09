@@ -60,7 +60,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
-        moments, waters, chests, batches, dwellings, weather: _, weather_history: _, weather_day: _, first_made, lots, traps, rooms,
+        moments, waters, chests, batches, dwellings, garden, weather: _, weather_history: _, weather_day: _, first_made, lots, traps, rooms,
     } = world;
     bytes(1, size_of::<World>())
         + table(&work.records,|record|record.setup.heap_bytes()) + vec_backing(&work.attempted)
@@ -92,7 +92,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + decision_scratch.backing()
         + observer_allocation_bound(world)
         + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
-        + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings)
+        + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings) + garden.backing()
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events)
         + vec_backing(propagation)
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
@@ -306,7 +306,7 @@ fn action_backing(action: &Action) -> u64 {
         | Action::HangOut {..} | Action::Repair {..}
         | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..}
         | Action::Treat {..} | Action::Forage {..} | Action::RestToHeal {..}
-        | Action::Make {..} | Action::Fish {..} | Action::Relax {..} => 0,
+        | Action::Make {..} | Action::Fish {..} | Action::Relax {..} | Action::Garden {..} => 0,
         Action::Relationship {..}|Action::CareForSpouse|Action::Confide {..}|Action::KeepWake {..}|Action::Picnic {..}=>0,
         Action::BattleMove {aim, ..} => aim.as_ref().map_or(0, |aim| bytes(aim.capacity(), 1)),
     }
@@ -372,7 +372,7 @@ fn content_backing(content: &Content) -> u64 {
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
         stock_markets, materials_rules: _, household, crafting,
-        moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, guilds, relationships: _, stress_causes, nerve, nerve_entries,
+        moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, guilds, relationships: _, stress_causes, nerve, nerve_entries, garden,
     } = content;
     vec_backing(&crime.accusation_deeds)+vec_backing(&guilds.levels)+table(&guilds.works,|work|string_backing(&work.name))+table(&guilds.standards,|standard|string_backing(&standard.name))+table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
         + vec_backing(remedies)
@@ -458,6 +458,8 @@ fn content_backing(content: &Content) -> u64 {
         + table(&countryside.tastes,|taste|string_backing(&taste.note))
         + table(&countryside.gifts,|gift|vec_backing(&gift.welcomes)+vec_backing(&gift.slights))
         + vec_backing(lifestyles)
+        + vec_backing(&garden.dry) + vec_backing(&garden.wet) + vec_backing(&garden.blight) + vec_backing(&garden.frost) + vec_backing(&garden.seasons)
+        + table(&garden.soils,|soil|string_backing(&soil.name)) + table(&garden.crops,|crop|vec_backing(&crop.seasons)) + table(&garden.plots,|plot|string_backing(&plot.name))
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
         + runtime.heap_bytes()

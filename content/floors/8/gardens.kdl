@@ -1,0 +1,69 @@
+pack "world"
+
+// The ground of floor 8 that can be dug: the gardens of its houses, and the allotments its towns let by the day.
+
+plot "The Three Bough House" {
+    dwelling "The Three Bough House"
+    area 5
+    soil "loam"
+}
+
+plot "Sluve Upper Cask House" {
+    dwelling "Sluve Upper Cask House"
+    area 2
+    soil "clay"
+}
+
+plot "Frieven Iron Landing House" {
+    dwelling "Frieven Iron Landing House"
+    area 2
+    soil "loam"
+}
+
+plot "Sluve Resin Court House" {
+    dwelling "Sluve Resin Court House"
+    area 3
+    soil "clay"
+}
+
+plot "Frieven allotment 1" {
+    location "Frieven"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Frieven allotment 2" {
+    location "Frieven"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Frieven allotment 3" {
+    location "Frieven"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Sluve allotment 1" {
+    location "Sluve"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Sluve allotment 2" {
+    location "Sluve"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Sluve allotment 3" {
+    location "Sluve"
+    rent 9
+    area 3
+    soil "clay"
+}

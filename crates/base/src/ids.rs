@@ -86,6 +86,18 @@ define_id!(PastimeId(u16));
 define_id!(GroupNameId(u16));
 define_id!(StressCauseId(u16));
 define_id!(NerveEntryId(u16));
+define_id!(
+    /// One kind of thing that is sown and grown in a garden, named for what it yields.
+    CropId(u16)
+);
+define_id!(
+    /// One bed of ground that a crop can stand in: a dwelling's garden or a town allotment.
+    PlotId(u16)
+);
+define_id!(
+    /// One kind of ground a plot can be.
+    SoilId(u16)
+);
 
 // ── runtime IDs (u32, monotonic, never reused) ────────────────────────────────
 define_id!(PlayerId(u32));

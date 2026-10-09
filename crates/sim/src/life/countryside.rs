@@ -118,14 +118,14 @@ impl World {
     /// like any other: held, acted on and, once they find it false, corrected. It is not written over
     /// what they already know, and it is held as loosely as a belief can be, so that a word to the
     /// contrary from anyone they trust outweighs it.
-    fn take_for_harmless(&mut self,id:PlayerId,double:ItemKindId) {
+    pub(crate) fn take_for_harmless(&mut self,id:PlayerId,double:ItemKindId) {
         let Some(kind)=self.content.runtime.fact(FactName::IngredientHarm) else {return;};
         if self.harm_belief(id,double).is_some() {return;}
         let confidence=a2_base::Permille::new(i32::from(self.content.facts[kind.index()].floor));
         self.learn(id,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(double.0),b:0},value:0,confidence,source:Source::Observed,hops:0,learned:self.time,contested:false});
     }
     /// Made ill by the double, the person knows it for what it is.
-    fn learn_harm(&mut self,id:PlayerId,double:ItemKindId) {
+    pub(crate) fn learn_harm(&mut self,id:PlayerId,double:ItemKindId) {
         let Some(kind)=self.content.runtime.fact(FactName::IngredientHarm) else {return;};
         self.learn(id,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(double.0),b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
     }

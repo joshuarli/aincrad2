@@ -20,7 +20,7 @@ spelled!(
     /// What an item is. A key, an ingredient, a food, a drink, a tool, a book and a
     /// furnishing each have a table of their own, keyed by the item, that says the rest.
     ItemKind { Material => "material", Weapon => "weapon", Armor => "armor", Consumable => "consumable", Page => "page", Guide => "guide", Prosthetic => "prosthetic",
-        Key => "key", Ingredient => "ingredient", Food => "food", Drink => "drink", Tool => "tool", Book => "book", Furnishing => "furnishing", Keepsake => "keepsake" }
+        Key => "key", Ingredient => "ingredient", Food => "food", Drink => "drink", Tool => "tool", Book => "book", Furnishing => "furnishing", Keepsake => "keepsake", Seed => "seed" }
 );
 spelled!(ItemRarity { Poor => "poor", Common => "common", Uncommon => "uncommon", Rare => "rare", Epic => "epic", Legendary => "legendary" });
 impl ItemRarity {
@@ -451,7 +451,7 @@ spelled!(DwellingRung { LetRoom => "let-room", Lease => "lease", Deed => "deed" 
 spelled!(DrinkKind { Soft => "soft", Stimulant => "stimulant", Ale => "ale", Cider => "cider", Wine => "wine", Mead => "mead", Spirit => "spirit", Draught => "draught" });
 spelled!(ToolKind { Rod => "rod", Light=>"light" });
 spelled!(Company { Alone => "alone", Together => "together", Either => "either" });
-spelled!(OriginHow { Drop => "drop", Forage => "forage", Shop => "shop", Fish => "fish", Find => "find", BossPart => "boss-part", Quest => "quest", Chest => "chest" });
+spelled!(OriginHow { Drop => "drop", Forage => "forage", Shop => "shop", Fish => "fish", Find => "find", BossPart => "boss-part", Quest => "quest", Chest => "chest", Garden => "garden" });
 
 /// What a pastime cannot be had without: a feature of the home it is had in, or one of
 /// four things found outside one.
@@ -469,9 +469,9 @@ pub enum PastimeGift { Skill(SkillId), Habit(HabitId) }
 /// The one way a thing comes into the world, with what it comes from. Only a shop may
 /// name nothing: a staple is on every grocer's shelf.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Origin { Drop(MonsterId), Forage(LocationId), Shop(Option<VendorId>), Fish(WaterId), Find(LocationId), BossPart(BossId), Quest(ErrandId), Chest(ChestId) }
+pub enum Origin { Drop(MonsterId), Forage(LocationId), Shop(Option<VendorId>), Fish(WaterId), Find(LocationId), BossPart(BossId), Quest(ErrandId), Chest(ChestId), Garden }
 impl Origin {
-    pub const fn how(&self)->OriginHow { match self {Origin::Drop(_)=>OriginHow::Drop,Origin::Forage(_)=>OriginHow::Forage,Origin::Shop(_)=>OriginHow::Shop,Origin::Fish(_)=>OriginHow::Fish,Origin::Find(_)=>OriginHow::Find,Origin::BossPart(_)=>OriginHow::BossPart,Origin::Quest(_)=>OriginHow::Quest,Origin::Chest(_)=>OriginHow::Chest} }
+    pub const fn how(&self)->OriginHow { match self {Origin::Drop(_)=>OriginHow::Drop,Origin::Forage(_)=>OriginHow::Forage,Origin::Shop(_)=>OriginHow::Shop,Origin::Fish(_)=>OriginHow::Fish,Origin::Find(_)=>OriginHow::Find,Origin::BossPart(_)=>OriginHow::BossPart,Origin::Quest(_)=>OriginHow::Quest,Origin::Chest(_)=>OriginHow::Chest,Origin::Garden=>OriginHow::Garden} }
 }
 /// What a recipe is for: a thing to hold, a part another recipe asks for, or one more
 /// plus on a weapon that is worked on. Tempering is the one work that can fail:

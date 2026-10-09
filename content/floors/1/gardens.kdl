@@ -1,0 +1,90 @@
+pack "world"
+
+// The ground of floor 1 that can be dug: the gardens of its houses, and the allotments its towns let by the day.
+
+plot "Hollow Farm" {
+    dwelling "Hollow Farm"
+    area 6
+    soil "loam"
+}
+
+plot "The Carter's Loft" {
+    dwelling "The Carter's Loft"
+    area 2
+    soil "stony"
+}
+
+plot "The Well Court House" {
+    dwelling "The Well Court House"
+    area 3
+    soil "stony"
+}
+
+plot "The Forester's Spare Room" {
+    dwelling "The Forester's Spare Room"
+    area 2
+    soil "loam"
+}
+
+plot "Town of Beginnings allotment 1" {
+    location "Town of Beginnings"
+    rent 3
+    area 2
+    soil "stony"
+}
+
+plot "Town of Beginnings allotment 2" {
+    location "Town of Beginnings"
+    rent 3
+    area 2
+    soil "stony"
+}
+
+plot "Town of Beginnings allotment 3" {
+    location "Town of Beginnings"
+    rent 6
+    area 3
+    soil "stony"
+}
+
+plot "Horunka allotment 1" {
+    location "Horunka"
+    rent 3
+    area 2
+    soil "loam"
+}
+
+plot "Horunka allotment 2" {
+    location "Horunka"
+    rent 3
+    area 2
+    soil "loam"
+}
+
+plot "Horunka allotment 3" {
+    location "Horunka"
+    rent 6
+    area 3
+    soil "loam"
+}
+
+plot "Tolbana allotment 1" {
+    location "Tolbana"
+    rent 3
+    area 2
+    soil "clay"
+}
+
+plot "Tolbana allotment 2" {
+    location "Tolbana"
+    rent 3
+    area 2
+    soil "clay"
+}
+
+plot "Tolbana allotment 3" {
+    location "Tolbana"
+    rent 6
+    area 3
+    soil "clay"
+}

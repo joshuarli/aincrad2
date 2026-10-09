@@ -33,3 +33,9 @@ skill "first-aid" {
 // and medkits are made from. In a slot like any other skill.
 skill "foraging" {
 }
+
+// Sowing, tending and bringing in a garden: its reach is a better harvest, fewer crops
+// lost to blight and an eye for what came up among the crop. Anyone may garden plainly;
+// it grows only while slotted, like any craft.
+skill "gardening" {
+}

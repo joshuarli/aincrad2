@@ -843,7 +843,11 @@ impl World {
 
     // Both sides are validated before either mutates, so duplicate goods cannot spend collateral twice.
     fn move_bundle(&mut self,from:PlayerId,to:PlayerId,bundle:&Bundle,under:CommitmentId) {
-        let facts=self.players[from.index()].beliefs.clone();let lots=self.debit_bundle(from,bundle);self.credit_bundle(from,to,bundle,&facts,&lots,under);
+        let facts=self.players[from.index()].beliefs.clone();
+        // What of it was grown is counted before it leaves the giver's pantry, and followed into the taker's.
+        let grown:Vec<(ItemKindId,u16)>=bundle.goods.iter().filter_map(|good|match good {Good::Graded {kind,qty,..}=>Some((*kind,self.grown_cut(from,*kind,*qty))),_=>None}).filter(|(_,qty)|*qty>0).collect();
+        let lots=self.debit_bundle(from,bundle);self.credit_bundle(from,to,bundle,&facts,&lots,under);
+        for (kind,qty) in grown {self.grown_passed(from,to,kind,qty);}
     }
 
     /// Takes a bundle from whoever gives it, and says what of it was of lots they held.

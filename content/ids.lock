@@ -121,6 +121,19 @@ dwelling "Hollow Farm" 9
 dwelling "The Lamplighters' Hall" 10
 dwelling "The Woodcutters' Bunkhouse" 11
 dwelling "The Carters' Yard" 12
+plot "Hollow Farm" 0
+plot "The Carter's Loft" 1
+plot "The Well Court House" 2
+plot "The Forester's Spare Room" 3
+plot "Town of Beginnings allotment 1" 4
+plot "Town of Beginnings allotment 2" 5
+plot "Town of Beginnings allotment 3" 6
+plot "Horunka allotment 1" 7
+plot "Horunka allotment 2" 8
+plot "Horunka allotment 3" 9
+plot "Tolbana allotment 1" 10
+plot "Tolbana allotment 2" 11
+plot "Tolbana allotment 3" 12
 item "Boar Hide" 24
 item "Wolf Fang" 25
 item "Nepent Ovule" 26
@@ -493,6 +506,16 @@ pattern "Pawing the Dust" 8
 pattern "Hook and Guard" 9
 pattern "Dust and Turn" 10
 boss "Bullbous Bow" 2
+plot "The Juniper Room" 13
+plot "The Gully View Room" 14
+plot "The Taran High Barn" 15
+plot "The Low Pasture House" 16
+plot "Urbus allotment 1" 17
+plot "Urbus allotment 2" 18
+plot "Urbus allotment 3" 19
+plot "Taran allotment 1" 20
+plot "Taran allotment 2" 21
+plot "Taran allotment 3" 22
 item "Highland Hide" 188
 item "Ox Horn" 189
 item "Windwasp Wing" 190
@@ -867,6 +890,16 @@ pattern "Silk and Patience" 15
 pattern "The Brood Answers" 16
 pattern "The Queen's Descent" 17
 boss "Nephila Regina" 4
+plot "The Beech Fork House" 23
+plot "The Fern Floor Room" 24
+plot "The Beech Mast Garret" 25
+plot "The Grove Edge House" 26
+plot "Zumfut allotment 1" 27
+plot "Zumfut allotment 2" 28
+plot "Zumfut allotment 3" 29
+plot "Dessel allotment 1" 30
+plot "Dessel allotment 2" 31
+plot "Dessel allotment 3" 32
 item "Mist Wolf Pelt" 344
 item "Greyback Fang" 345
 item "Glassweb Silk" 346
@@ -1243,6 +1276,15 @@ pattern "Shell Across the Nave" 22
 pattern "Keel Turn" 23
 pattern "The Dry Altar Turn" 24
 boss "Great Shellback" 6
+plot "Rovia Lockside Room" 33
+plot "Rovia Old Lock House" 34
+plot "Usco Cutters Common House" 35
+plot "Rovia allotment 1" 36
+plot "Rovia allotment 2" 37
+plot "Rovia allotment 3" 38
+plot "Usco allotment 1" 39
+plot "Usco allotment 2" 40
+plot "Usco allotment 3" 41
 item "Reed Crab Shell" 500
 item "Iron-Shell Plate" 501
 item "Marsh Serpent Scale" 502
@@ -1618,6 +1660,16 @@ pattern "Ossuary March" 29
 pattern "Crest Under Stone" 30
 pattern "The White Niche Charge" 31
 boss "The Buried Centurion" 8
+plot "The Fig Courtyard Room" 42
+plot "The Broken Arch House" 43
+plot "Shiyaya Caper Window Room" 44
+plot "Shiyaya Date Cellar Lease" 45
+plot "Karluin allotment 1" 46
+plot "Karluin allotment 2" 47
+plot "Karluin allotment 3" 48
+plot "Shiyaya allotment 1" 49
+plot "Shiyaya allotment 2" 50
+plot "Shiyaya allotment 3" 51
 item "Grave Bone" 655
 item "Old Bronze Clasp" 656
 item "Gargoyle Stone" 657
@@ -1991,6 +2043,16 @@ pattern "Cleft Headwall" 36
 pattern "Stoneback Lunge" 37
 pattern "The Crowned Retreat" 38
 boss "Great Stoneback" 10
+plot "The Apricot Stair Room" 52
+plot "The Split Ravine House" 53
+plot "Gosukai Spinach Court Room" 54
+plot "Gosukai Seep Cellar Lease" 55
+plot "Stachion allotment 1" 56
+plot "Stachion allotment 2" 57
+plot "Stachion allotment 3" 58
+plot "Gosukai allotment 1" 59
+plot "Gosukai allotment 2" 60
+plot "Gosukai allotment 3" 61
 item "Quarry Scale" 809
 item "Redscale Plate" 810
 item "Cliff Vulture Quill" 811
@@ -2363,6 +2425,16 @@ pattern "Cove Mouth" 43
 pattern "Sandbar Roll" 44
 pattern "The Sunlit Jaw Lift" 45
 boss "Sunscale Crocodile" 12
+plot "The Lime Yard Room" 62
+plot "The River Breeze House" 63
+plot "Volupta Lime Yard Room" 64
+plot "Volupta Lime Court House" 65
+plot "Rixio allotment 1" 66
+plot "Rixio allotment 2" 67
+plot "Rixio allotment 3" 68
+plot "Volupta allotment 1" 69
+plot "Volupta allotment 2" 70
+plot "Volupta allotment 3" 71
 item "Lizardman Scale" 961
 item "Shieldbearer Rivet" 962
 item "Palm Ape Sinew" 963
@@ -2733,6 +2805,16 @@ pattern "Nest Web" 50
 pattern "Silk Drop" 51
 pattern "The High Thread Fall" 52
 boss "Silk Matron" 14
+plot "The Three Bough House" 72
+plot "Sluve Upper Cask House" 73
+plot "Frieven Iron Landing House" 74
+plot "Sluve Resin Court House" 75
+plot "Frieven allotment 1" 76
+plot "Frieven allotment 2" 77
+plot "Frieven allotment 3" 78
+plot "Sluve allotment 1" 79
+plot "Sluve allotment 2" 80
+plot "Sluve allotment 3" 81
 item "Ape Sinew" 1112
 item "Ironarm Knuckle" 1113
 item "Resin Shell" 1114
@@ -3103,6 +3185,16 @@ pattern "Paved Road Dive" 57
 pattern "Keel and Claw" 58
 pattern "The Right Wing Pass" 59
 boss "Blackfang Wyvern" 16
+plot "The Sheltered Wall House" 82
+plot "Veld Bilberry Room" 83
+plot "Karn Sheltered Wall House" 84
+plot "Veld South Pasture House" 85
+plot "Karn allotment 1" 86
+plot "Karn allotment 2" 87
+plot "Karn allotment 3" 88
+plot "Veld allotment 1" 89
+plot "Veld allotment 2" 90
+plot "Veld allotment 3" 91
 item "Black Hound Hide" 1263
 item "Iron-Jaw Fang" 1264
 item "Wyvern Membrane" 1265
@@ -3472,6 +3564,16 @@ pattern "Forge Door" 64
 pattern "Crest and Spear" 65
 pattern "The Crest-Broken Retreat" 66
 boss "White-Coil General" 18
+plot "The Bean Cellar House" 92
+plot "The Terrace Edge House" 93
+plot "Sazanka Terrace Window Room" 94
+plot "Kuroe Fitter Yard House" 95
+plot "Sazanka allotment 1" 96
+plot "Sazanka allotment 2" 97
+plot "Sazanka allotment 3" 98
+plot "Kuroe allotment 1" 99
+plot "Kuroe allotment 2" 100
+plot "Kuroe allotment 3" 101
 item "Green-Scale Plate" 1413
 item "White-Coil Fang" 1414
 item "Castle Rivet" 1415
@@ -3797,152 +3899,187 @@ encounter-table "Hidden Forge" 83
 encounter-table "Thousand Snake Castle" 84
 encounter-table "Thousand Snake Castle Level 2" 85
 encounter-table "Thousand Snake Castle Level 3" 86
-item "Black Bread" 1565
-recipe "black-bread" 792
-item "Barley Porridge" 1566
-recipe "porridge" 793
-item "Boiled Eggs" 1567
-recipe "boiled-eggs" 794
-item "Plain Stew" 1568
-recipe "plain-stew" 795
-item "Fish on a Stick" 1569
-recipe "fish-on-a-stick" 796
-item "Butter and Sugar Toast" 1570
-recipe "sugar-toast" 797
-item "Rice Balls" 1571
-recipe "rice-balls" 798
-item "Tea over Rice" 1572
-recipe "tea-over-rice" 799
-item "Sweet Bean Buns" 1573
-recipe "sweet-bean-buns" 800
-item "Egg Fried Rice" 1574
-recipe "egg-fried-rice" 801
-item "Midwinter Cream Cake" 1575
-recipe "cream-cake" 802
-item "Rice Cake Soup" 1576
-recipe "rice-cake-soup" 803
-item "Three-Colour Dumplings" 1577
-recipe "three-colour-dumplings" 804
-item "Red Bean Rice" 1578
-recipe "red-bean-rice" 805
-item "Warm Milk" 1579
-recipe "warm-milk" 806
-item "Pressed Fruit Juice" 1580
-recipe "pressed-fruit" 807
-item "Green Tea" 1581
-recipe "green-tea" 808
-item "Strong Black Tea" 1582
-recipe "black-tea" 809
-item "Coffee" 1583
-recipe "coffee" 810
-item "Milk Coffee" 1584
-recipe "milk-coffee" 811
-item "Chilled Barley Tea" 1585
-recipe "chilled-barley-tea" 812
-item "Small Beer" 1586
-recipe "small-beer" 813
-item "Barley Ale" 1587
-recipe "barley-ale" 814
-item "Rough Cider" 1588
-recipe "rough-cider" 815
-item "Table Wine" 1589
-recipe "table-wine" 816
-recipe "herbal-draught" 817
-item "Strong Draught" 1590
-recipe "strong-draught" 818
-item "Baked Beans on Thick Toast" 1591
-item "Baked Cheesecake" 1592
-item "Beef Bowl with Extra Meat" 1593
-item "Convenience-Store Onigiri" 1594
-item "Cream Stew with Bread" 1595
-item "Cup Noodles" 1596
-item "Cup Noodles with an Egg" 1597
-item "Curry Bread" 1598
-item "Curry Rice" 1599
-item "Curry Rice, Hot Enough to Sting" 1600
-item "Delivery Pizza with a Ginger Ale" 1601
-item "Eel on Rice" 1602
-item "Egg Sandwiches" 1603
-item "Fried Chicken" 1604
-item "Fried Chicken and a Large Bowl of Rice" 1605
-item "Fried Rice" 1606
-item "Fried Rice with Gyoza" 1607
-item "Green Tea with Sweets" 1608
-item "Grilled Chicken" 1609
-item "Grilled Fish" 1610
-item "Grilled Mackerel" 1611
-item "Grilled Seasonal Fish" 1612
-item "Gyudon" 1613
-item "Gyudon with a Raw Egg" 1614
-item "Hamburg Steak" 1615
-item "Hamburg Steak with a Fried Egg on Top" 1616
-item "Instant Ramen" 1617
-item "Instant Ramen at a Desk" 1618
-item "Instant Yakisoba at the Keyboard" 1619
-item "Canteen Katsu Curry" 1620
-item "Mentaiko Cream Pasta" 1621
-item "Miso Soup" 1622
-item "Nikujaga" 1623
-item "Nikujaga, the Way She Makes It" 1624
-item "Ochazuke" 1625
-item "Okonomiyaki off a Hot Plate" 1626
-item "Omelette Rice" 1627
-item "Omurice" 1628
-item "Pickled Vegetables" 1629
-item "Pickles" 1630
-item "Pizza Toast" 1631
-item "Pork Cutlet" 1632
-item "Pork Cutlet on Rice" 1633
-item "Pork Cutlet, Rice and Pickles" 1634
-item "Ramen" 1635
-item "A Bowl of Plain White Rice" 1636
-item "Rice and Miso Soup" 1637
-item "Rice and Pickles" 1638
-item "Rice Balls Like Home's" 1639
-item "Rice Bowls" 1640
-item "Shoyu Ramen" 1641
-item "Simmered Fish" 1642
-item "Soba" 1643
-item "Staff Curry" 1644
-item "Kitchen Staff Curry" 1645
-item "Sweet Bean Buns Like Home's" 1646
-item "The Housekeeper's Miso Soup" 1647
-item "Tonkatsu" 1648
-item "Tonkatsu with Shredded Cabbage" 1649
-item "Udon" 1650
-item "White Fish Simmered in Soy" 1651
-item "Yakisoba" 1652
-item "School-Shop Yakisoba Bread" 1653
-item "Zaru Soba" 1654
-item "Barley Gruel" 1655
-recipe "barley-gruel" 819
-item "Griddle Bread" 1656
-recipe "griddle-bread" 820
-item "Hardtack" 1657
-recipe "hardtack" 821
-item "Barley Rusks" 1658
-recipe "barley-rusks" 822
-item "Pressed Rice Cake" 1659
-recipe "pressed-rice-cake" 823
-item "Bean Cake" 1660
-recipe "bean-cake" 824
-item "Flour" 1661
-item "Salt" 1662
-item "Butter" 1663
-item "Eggs" 1664
-item "Milk" 1665
-item "Cream" 1666
-item "Rice" 1667
-item "Sugar" 1668
-item "Cooking Oil" 1669
-item "Vinegar" 1670
-item "Dried Red Beans" 1671
-item "Coffee Beans" 1672
-item "Tea Leaf" 1673
-item "Hops" 1674
-item "Barley" 1675
-item "Leaven" 1676
-item "Black Pepper" 1677
+crop "Kind Leek" 0
+crop "Grumble Radish" 1
+crop "Garden Cabbage" 2
+crop "Turnips" 3
+crop "Broad Beans" 4
+crop "Barley" 5
+crop "Full Rye" 6
+crop "Hops" 7
+crop "Garden Strawberries" 8
+crop "Redcurrants" 9
+crop "Sharp Mint" 10
+crop "Garden Sage" 11
+crop "Comfrey" 12
+recipe "crocus-salve" 792
+recipe "ergot-draught" 793
+item "Leek Seed" 1565
+item "Radish Seed" 1566
+item "Cabbage Seed" 1567
+item "Turnip Seed" 1568
+item "Seed Beans" 1569
+item "Seed Barley" 1570
+item "Seed Rye" 1571
+item "Hop Cuttings" 1572
+item "Strawberry Runners" 1573
+item "Currant Cuttings" 1574
+item "Mint Cuttings" 1575
+item "Sage Seed" 1576
+item "Comfrey Root" 1577
+item "Garden Cabbage" 1578
+item "Turnips" 1579
+item "Broad Beans" 1580
+item "Garden Strawberries" 1581
+item "Redcurrants" 1582
+item "Garden Sage" 1583
+item "Comfrey" 1584
+item "Black Bread" 1585
+recipe "black-bread" 794
+item "Barley Porridge" 1586
+recipe "porridge" 795
+item "Boiled Eggs" 1587
+recipe "boiled-eggs" 796
+item "Plain Stew" 1588
+recipe "plain-stew" 797
+item "Fish on a Stick" 1589
+recipe "fish-on-a-stick" 798
+item "Butter and Sugar Toast" 1590
+recipe "sugar-toast" 799
+item "Rice Balls" 1591
+recipe "rice-balls" 800
+item "Tea over Rice" 1592
+recipe "tea-over-rice" 801
+item "Sweet Bean Buns" 1593
+recipe "sweet-bean-buns" 802
+item "Egg Fried Rice" 1594
+recipe "egg-fried-rice" 803
+item "Midwinter Cream Cake" 1595
+recipe "cream-cake" 804
+item "Rice Cake Soup" 1596
+recipe "rice-cake-soup" 805
+item "Three-Colour Dumplings" 1597
+recipe "three-colour-dumplings" 806
+item "Red Bean Rice" 1598
+recipe "red-bean-rice" 807
+item "Warm Milk" 1599
+recipe "warm-milk" 808
+item "Pressed Fruit Juice" 1600
+recipe "pressed-fruit" 809
+item "Green Tea" 1601
+recipe "green-tea" 810
+item "Strong Black Tea" 1602
+recipe "black-tea" 811
+item "Coffee" 1603
+recipe "coffee" 812
+item "Milk Coffee" 1604
+recipe "milk-coffee" 813
+item "Chilled Barley Tea" 1605
+recipe "chilled-barley-tea" 814
+item "Small Beer" 1606
+recipe "small-beer" 815
+item "Barley Ale" 1607
+recipe "barley-ale" 816
+item "Rough Cider" 1608
+recipe "rough-cider" 817
+item "Table Wine" 1609
+recipe "table-wine" 818
+recipe "herbal-draught" 819
+item "Strong Draught" 1610
+recipe "strong-draught" 820
+item "Baked Beans on Thick Toast" 1611
+item "Baked Cheesecake" 1612
+item "Beef Bowl with Extra Meat" 1613
+item "Convenience-Store Onigiri" 1614
+item "Cream Stew with Bread" 1615
+item "Cup Noodles" 1616
+item "Cup Noodles with an Egg" 1617
+item "Curry Bread" 1618
+item "Curry Rice" 1619
+item "Curry Rice, Hot Enough to Sting" 1620
+item "Delivery Pizza with a Ginger Ale" 1621
+item "Eel on Rice" 1622
+item "Egg Sandwiches" 1623
+item "Fried Chicken" 1624
+item "Fried Chicken and a Large Bowl of Rice" 1625
+item "Fried Rice" 1626
+item "Fried Rice with Gyoza" 1627
+item "Green Tea with Sweets" 1628
+item "Grilled Chicken" 1629
+item "Grilled Fish" 1630
+item "Grilled Mackerel" 1631
+item "Grilled Seasonal Fish" 1632
+item "Gyudon" 1633
+item "Gyudon with a Raw Egg" 1634
+item "Hamburg Steak" 1635
+item "Hamburg Steak with a Fried Egg on Top" 1636
+item "Instant Ramen" 1637
+item "Instant Ramen at a Desk" 1638
+item "Instant Yakisoba at the Keyboard" 1639
+item "Canteen Katsu Curry" 1640
+item "Mentaiko Cream Pasta" 1641
+item "Miso Soup" 1642
+item "Nikujaga" 1643
+item "Nikujaga, the Way She Makes It" 1644
+item "Ochazuke" 1645
+item "Okonomiyaki off a Hot Plate" 1646
+item "Omelette Rice" 1647
+item "Omurice" 1648
+item "Pickled Vegetables" 1649
+item "Pickles" 1650
+item "Pizza Toast" 1651
+item "Pork Cutlet" 1652
+item "Pork Cutlet on Rice" 1653
+item "Pork Cutlet, Rice and Pickles" 1654
+item "Ramen" 1655
+item "A Bowl of Plain White Rice" 1656
+item "Rice and Miso Soup" 1657
+item "Rice and Pickles" 1658
+item "Rice Balls Like Home's" 1659
+item "Rice Bowls" 1660
+item "Shoyu Ramen" 1661
+item "Simmered Fish" 1662
+item "Soba" 1663
+item "Staff Curry" 1664
+item "Kitchen Staff Curry" 1665
+item "Sweet Bean Buns Like Home's" 1666
+item "The Housekeeper's Miso Soup" 1667
+item "Tonkatsu" 1668
+item "Tonkatsu with Shredded Cabbage" 1669
+item "Udon" 1670
+item "White Fish Simmered in Soy" 1671
+item "Yakisoba" 1672
+item "School-Shop Yakisoba Bread" 1673
+item "Zaru Soba" 1674
+item "Barley Gruel" 1675
+recipe "barley-gruel" 821
+item "Griddle Bread" 1676
+recipe "griddle-bread" 822
+item "Hardtack" 1677
+recipe "hardtack" 823
+item "Barley Rusks" 1678
+recipe "barley-rusks" 824
+item "Pressed Rice Cake" 1679
+recipe "pressed-rice-cake" 825
+item "Bean Cake" 1680
+recipe "bean-cake" 826
+item "Flour" 1681
+item "Salt" 1682
+item "Butter" 1683
+item "Eggs" 1684
+item "Milk" 1685
+item "Cream" 1686
+item "Rice" 1687
+item "Sugar" 1688
+item "Cooking Oil" 1689
+item "Vinegar" 1690
+item "Dried Red Beans" 1691
+item "Coffee Beans" 1692
+item "Tea Leaf" 1693
+item "Hops" 1694
+item "Barley" 1695
+item "Leaven" 1696
+item "Black Pepper" 1697
 condition "draught-sick" 0
 condition "dressed" 1
 condition "salved" 2
@@ -4291,18 +4428,18 @@ consideration "formed-raid-member" 80
 consideration "guild-raid-resolve" 81
 curve "craft-practice-by-tier" 0
 curve "craft-training-ceiling-by-tier" 1
-recipe "temper-1" 825
-recipe "temper-2" 826
-recipe "temper-3" 827
-recipe "temper-4" 828
-recipe "temper-5" 829
-recipe "temper-6" 830
-recipe "temper-7" 831
-recipe "temper-8" 832
-recipe "temper-9" 833
-recipe "make-iron-hand" 834
-recipe "make-braced-arm" 835
-recipe "make-peg-leg" 836
+recipe "temper-1" 827
+recipe "temper-2" 828
+recipe "temper-3" 829
+recipe "temper-4" 830
+recipe "temper-5" 831
+recipe "temper-6" 832
+recipe "temper-7" 833
+recipe "temper-8" 834
+recipe "temper-9" 835
+recipe "make-iron-hand" 836
+recipe "make-braced-arm" 837
+recipe "make-peg-leg" 838
 deed "thief" 0
 deed "robber" 1
 deed "briber" 2
@@ -4376,50 +4513,57 @@ fact "luck" 26
 fact "ingredient-harm" 27
 condition "afraid" 38
 chronicle "overcome-by-fear" 205
-item "Plank Bed" 1678
-recipe "make-plank-bed" 837
-item "Box Bed" 1679
-recipe "make-box-bed" 838
-item "Straw Tick" 1680
-recipe "make-straw-tick" 839
-item "Quilt and Bolster" 1681
-recipe "make-quilt-and-bolster" 840
-item "Trestle Table" 1682
-recipe "make-trestle-table" 841
-item "Joined Table" 1683
-recipe "make-joined-table" 842
-item "Three-Legged Stools" 1684
-recipe "make-stools" 843
-item "Ladder-Back Chairs" 1685
-recipe "make-ladder-back-chairs" 844
-item "Tallow Lamp" 1686
-recipe "make-tallow-lamp" 845
-item "Horn Lantern" 1687
-recipe "make-horn-lantern" 846
-item "Rag Rug" 1688
-recipe "make-rag-rug" 847
-item "Hide Rug" 1689
-recipe "make-hide-rug" 848
-item "Wall Shelf" 1690
-recipe "make-wall-shelf" 849
-item "Standing Bookcase" 1691
-recipe "make-standing-bookcase" 850
-item "Iron Brazier" 1692
-recipe "make-iron-brazier" 851
-item "Box Stove" 1693
-recipe "make-box-stove" 852
-item "Washtub" 1694
-recipe "make-washtub" 853
-item "Soaking Tub" 1695
-recipe "make-soaking-tub" 854
-item "Sacking Curtains" 1696
-recipe "make-sacking-curtains" 855
-item "Plank Chest" 1697
-recipe "make-plank-chest" 856
-item "Iron-Bound Chest" 1698
-recipe "make-iron-bound-chest" 857
-item "Mantel Shelf" 1699
-recipe "make-mantel-shelf" 858
+item "Plank Bed" 1698
+recipe "make-plank-bed" 839
+item "Box Bed" 1699
+recipe "make-box-bed" 840
+item "Straw Tick" 1700
+recipe "make-straw-tick" 841
+item "Quilt and Bolster" 1701
+recipe "make-quilt-and-bolster" 842
+item "Trestle Table" 1702
+recipe "make-trestle-table" 843
+item "Joined Table" 1703
+recipe "make-joined-table" 844
+item "Three-Legged Stools" 1704
+recipe "make-stools" 845
+item "Ladder-Back Chairs" 1705
+recipe "make-ladder-back-chairs" 846
+item "Tallow Lamp" 1706
+recipe "make-tallow-lamp" 847
+item "Horn Lantern" 1707
+recipe "make-horn-lantern" 848
+item "Rag Rug" 1708
+recipe "make-rag-rug" 849
+item "Hide Rug" 1709
+recipe "make-hide-rug" 850
+item "Wall Shelf" 1710
+recipe "make-wall-shelf" 851
+item "Standing Bookcase" 1711
+recipe "make-standing-bookcase" 852
+item "Iron Brazier" 1712
+recipe "make-iron-brazier" 853
+item "Box Stove" 1713
+recipe "make-box-stove" 854
+item "Washtub" 1714
+recipe "make-washtub" 855
+item "Soaking Tub" 1715
+recipe "make-soaking-tub" 856
+item "Sacking Curtains" 1716
+recipe "make-sacking-curtains" 857
+item "Plank Chest" 1717
+recipe "make-plank-chest" 858
+item "Iron-Bound Chest" 1718
+recipe "make-iron-bound-chest" 859
+item "Mantel Shelf" 1719
+recipe "make-mantel-shelf" 860
+soil "loam" 0
+soil "clay" 1
+soil "sand" 2
+soil "stony" 3
+verb "garden" 14
+chronicle "crop-harvested" 206
+chronicle "crop-lost" 207
 goal "level-up" 1
 goal "upgrade-weapon" 2
 goal "acquire-item" 3
@@ -4440,69 +4584,69 @@ condition "guild-iron-discipline" 44
 condition "guild-fellowship" 45
 condition "guild-hunters" 46
 fact "plot" 28
-chronicle "guild-registered" 206
-chronicle "guild-level-raised" 207
-chronicle "guild-level-lost" 208
-chronicle "guild-appointed" 209
-chronicle "guild-policy-set" 210
-chronicle "guild-hall-leased" 211
-chronicle "guild-fact-pooled" 212
-chronicle "guild-pool-consulted" 213
-chronicle "guild-pool-fact-removed" 214
-chronicle "guild-successor-named" 215
-chronicle "guild-succeeded" 216
-chronicle "guild-work-built" 217
-chronicle "guild-work-dark" 218
-chronicle "guild-work-lit" 219
-chronicle "guild-standard-chosen" 220
-chronicle "guild-squad-formed" 221
-chronicle "guild-aim-set" 222
-chronicle "guild-order-given" 223
-chronicle "guild-standard-used" 224
-chronicle "guild-standing-reviewed" 225
-chronicle "guild-meeting-called" 226
-chronicle "guild-vote-cast" 227
-chronicle "guild-leader-deposed" 228
-chronicle "guild-schism-founded" 229
-chronicle "guild-plot-backed" 230
-chronicle "guild-pact-made" 231
-chronicle "guild-feud-declared" 232
-chronicle "guild-stance-ended" 233
-chronicle "guild-merger" 234
-chronicle "guild-member-cast-out" 235
-chronicle "guild-sheltered" 236
-chronicle "guild-red" 237
-chronicle "guild-betrayed" 238
-chronicle "guild-plot-sounded" 239
-verb "register-guild" 14
-verb "raise-guild-level" 15
-verb "let-go" 16
-verb "appoint" 17
-verb "guild-policy" 18
-verb "name-guild-heir" 19
-verb "lease-hall" 20
-verb "pool" 21
-verb "consult-pool" 22
-verb "build-work" 23
-verb "choose-standard" 24
-verb "form-squad" 25
-verb "set-aim" 26
-verb "guild-order" 27
-verb "call-meeting" 28
-verb "guild-vote" 29
-verb "guild-schism" 30
-verb "set-stance" 31
-verb "cast-out" 32
+chronicle "guild-registered" 208
+chronicle "guild-level-raised" 209
+chronicle "guild-level-lost" 210
+chronicle "guild-appointed" 211
+chronicle "guild-policy-set" 212
+chronicle "guild-hall-leased" 213
+chronicle "guild-fact-pooled" 214
+chronicle "guild-pool-consulted" 215
+chronicle "guild-pool-fact-removed" 216
+chronicle "guild-successor-named" 217
+chronicle "guild-succeeded" 218
+chronicle "guild-work-built" 219
+chronicle "guild-work-dark" 220
+chronicle "guild-work-lit" 221
+chronicle "guild-standard-chosen" 222
+chronicle "guild-squad-formed" 223
+chronicle "guild-aim-set" 224
+chronicle "guild-order-given" 225
+chronicle "guild-standard-used" 226
+chronicle "guild-standing-reviewed" 227
+chronicle "guild-meeting-called" 228
+chronicle "guild-vote-cast" 229
+chronicle "guild-leader-deposed" 230
+chronicle "guild-schism-founded" 231
+chronicle "guild-plot-backed" 232
+chronicle "guild-pact-made" 233
+chronicle "guild-feud-declared" 234
+chronicle "guild-stance-ended" 235
+chronicle "guild-merger" 236
+chronicle "guild-member-cast-out" 237
+chronicle "guild-sheltered" 238
+chronicle "guild-red" 239
+chronicle "guild-betrayed" 240
+chronicle "guild-plot-sounded" 241
+verb "register-guild" 15
+verb "raise-guild-level" 16
+verb "let-go" 17
+verb "appoint" 18
+verb "guild-policy" 19
+verb "name-guild-heir" 20
+verb "lease-hall" 21
+verb "pool" 22
+verb "consult-pool" 23
+verb "build-work" 24
+verb "choose-standard" 25
+verb "form-squad" 26
+verb "set-aim" 27
+verb "guild-order" 28
+verb "call-meeting" 29
+verb "guild-vote" 30
+verb "guild-schism" 31
+verb "set-stance" 32
+verb "cast-out" 33
 deed "guild-founder" 5
-chronicle "guild-constitution-changed" 240
-verb "guild-constitution" 33
-verb "guild-attack-order" 34
+chronicle "guild-constitution-changed" 242
+verb "guild-constitution" 34
+verb "guild-attack-order" 35
 fact "guild-deed" 29
 deed "guild-open-hand" 6
-verb "set-guild-combat-order" 35
-chronicle "guild-grievance" 241
-chronicle "guild-bounty-posted" 242
-verb "guild-bounty" 36
+verb "set-guild-combat-order" 36
+chronicle "guild-grievance" 243
+chronicle "guild-bounty-posted" 244
+verb "guild-bounty" 37
 fact "guild-attacked" 30
 habit "alcohol" 1
 habit "caffeine" 2
@@ -4522,48 +4666,48 @@ curve "longing-for-outside" 2
 curve "at-home-here" 3
 consideration "longs-for-outside" 82
 consideration "at-home-here" 83
-chronicle "nerve-broken" 243
-chronicle "nerve-mended" 244
-chronicle "lifestyle-earned" 245
-chronicle "lifestyle-lost" 246
-chronicle "outing-kept" 247
-chronicle "outing-broken" 248
-chronicle "spar" 249
-chronicle "feast-kept" 250
-chronicle "feast-alone" 251
-chronicle "grief" 252
-chronicle "vista-found" 253
+chronicle "nerve-broken" 245
+chronicle "nerve-mended" 246
+chronicle "lifestyle-earned" 247
+chronicle "lifestyle-lost" 248
+chronicle "outing-kept" 249
+chronicle "outing-broken" 250
+chronicle "spar" 251
+chronicle "feast-kept" 252
+chronicle "feast-alone" 253
+chronicle "grief" 254
+chronicle "vista-found" 255
 scale "temperament-level" 0
-item "Hoops and Hinges" 1700
-item "Straight Seams" 1701
-item "The Joiner's Rule" 1702
-item "The Common Pot" 1703
-item "Small Beer and Better" 1704
-item "On Keeping House" 1705
+item "Hoops and Hinges" 1720
+item "Straight Seams" 1721
+item "The Joiner's Rule" 1722
+item "The Common Pot" 1723
+item "Small Beer and Better" 1724
+item "On Keeping House" 1725
 condition "bleeding-out" 47
 condition "inflamed" 48
 condition "fevered" 49
 condition "septic" 50
-verb "forage" 37
-verb "practise" 38
-chronicle "wound-infected" 254
-chronicle "infection-worsened" 255
-chronicle "infection-cured" 256
-chronicle "infection-cured-by" 257
-chronicle "limb-taken" 258
-chronicle "limb-taken-by" 259
-chronicle "limb-lost-to-rot" 260
-chronicle "died-of-infection" 261
-chronicle "bled-out" 262
-chronicle "bleeding-stopped" 263
-chronicle "bleeding-stopped-by" 264
-chronicle "tended-self" 265
-chronicle "patient-seen" 266
-chronicle "healer-visited" 267
-chronicle "practice-opened" 268
-chronicle "practice-closed" 269
-chronicle "forage" 270
-chronicle "forage-found" 271
+verb "forage" 38
+verb "practise" 39
+chronicle "wound-infected" 256
+chronicle "infection-worsened" 257
+chronicle "infection-cured" 258
+chronicle "infection-cured-by" 259
+chronicle "limb-taken" 260
+chronicle "limb-taken-by" 261
+chronicle "limb-lost-to-rot" 262
+chronicle "died-of-infection" 263
+chronicle "bled-out" 264
+chronicle "bleeding-stopped" 265
+chronicle "bleeding-stopped-by" 266
+chronicle "tended-self" 267
+chronicle "patient-seen" 268
+chronicle "healer-visited" 269
+chronicle "practice-opened" 270
+chronicle "practice-closed" 271
+chronicle "forage" 272
+chronicle "forage-found" 273
 consideration "can-slot-first-aid" 84
 consideration "medic-interest" 85
 consideration "medic-motivation" 86
@@ -4719,15 +4863,15 @@ stress-cause "evening-in" 40
 stress-cause "tending-plot" 41
 stress-cause "cooking-at-home" 42
 stress-cause "market-browsing" 43
-recipe "make-ash-haft" 859
-recipe "make-riven-hafts" 860
-recipe "make-cask" 861
-recipe "make-firkins" 862
-recipe "make-cord-grip" 863
-recipe "make-leather-grips" 864
-recipe "make-plain-fittings" 865
-recipe "make-fittings-by-the-set" 866
-recipe "make-pot" 867
+recipe "make-ash-haft" 861
+recipe "make-riven-hafts" 862
+recipe "make-cask" 863
+recipe "make-firkins" 864
+recipe "make-cord-grip" 865
+recipe "make-leather-grips" 866
+recipe "make-plain-fittings" 867
+recipe "make-fittings-by-the-set" 868
+recipe "make-pot" 869
 pastime "fishing" 0
 pastime "meal-out" 1
 pastime "evening-drinking" 2
@@ -4768,12 +4912,12 @@ deed "led-boss-clear" 21
 deed "turned-fight" 22
 deed "held-nerve" 23
 condition "inspired-resolve" 51
-verb "picnic" 39
-verb "give-gift" 40
-chronicle "picnic" 272
-chronicle "picnic-spoiled" 273
-chronicle "gift-welcomed" 274
-chronicle "gift-slighted" 275
+verb "picnic" 40
+verb "give-gift" 41
+chronicle "picnic" 274
+chronicle "picnic-spoiled" 275
+chronicle "gift-welcomed" 276
+chronicle "gift-slighted" 277
 rel-rule "gift-welcomed" 6
 memory "gift-welcomed" 1
 rel-rule "gift-slighted" 7
@@ -4803,6 +4947,7 @@ skill "mixing" 6
 skill "fishing" 7
 skill "first-aid" 8
 skill "foraging" 9
+skill "gardening" 10
 rel-rule "taught-me" 8
 memory "taught-me" 3
 rel-rule "commitment-kept" 9
@@ -4981,74 +5126,74 @@ curve "armor-preparation-value" 27
 curve "gossip-worth-by-price" 28
 curve "gossip-stake-by-relevance" 29
 curve "local-attention-strangers" 30
-verb "buy-stock" 41
-verb "sell-stock" 42
-verb "relationship" 43
-verb "care-for-spouse" 44
-verb "separate" 45
-verb "tell-affair" 46
-verb "accuse-affair" 47
-verb "answer-accusation" 48
-verb "forgive-incident" 49
-verb "admit-fabrication" 50
-verb "travel" 51
-verb "rest" 52
-verb "hunt" 53
-verb "explore" 54
-verb "hang-out" 55
-verb "repair" 56
-verb "write-guide" 57
-verb "copy-guide" 58
-verb "fight-boss" 59
-verb "wait" 60
-verb "buy" 61
-verb "sell" 62
-verb "take-quest" 63
-verb "turn-in" 64
-verb "equip" 65
-verb "use" 66
-verb "read" 67
-verb "set-skill-slot" 68
-verb "set-policy" 69
-verb "npc-service" 70
-verb "tell" 71
-verb "propose" 72
-verb "reply" 73
-verb "withdraw" 74
-verb "leave-party" 75
-verb "announce-raid" 76
-verb "treat" 77
-verb "rest-to-heal" 78
-verb "battle-move" 79
-verb "make" 80
-verb "fish" 81
-verb "relax" 82
-verb "consume" 83
-verb "rent" 84
-verb "move-out" 85
-verb "furnish" 86
-verb "stow" 87
-verb "take" 88
-verb "name-heir" 89
-verb "collect" 90
-verb "confide" 91
-verb "keep-wake" 92
-verb "light" 93
-verb "ask-turn-back" 94
+verb "buy-stock" 42
+verb "sell-stock" 43
+verb "relationship" 44
+verb "care-for-spouse" 45
+verb "separate" 46
+verb "tell-affair" 47
+verb "accuse-affair" 48
+verb "answer-accusation" 49
+verb "forgive-incident" 50
+verb "admit-fabrication" 51
+verb "travel" 52
+verb "rest" 53
+verb "hunt" 54
+verb "explore" 55
+verb "hang-out" 56
+verb "repair" 57
+verb "write-guide" 58
+verb "copy-guide" 59
+verb "fight-boss" 60
+verb "wait" 61
+verb "buy" 62
+verb "sell" 63
+verb "take-quest" 64
+verb "turn-in" 65
+verb "equip" 66
+verb "use" 67
+verb "read" 68
+verb "set-skill-slot" 69
+verb "set-policy" 70
+verb "npc-service" 71
+verb "tell" 72
+verb "propose" 73
+verb "reply" 74
+verb "withdraw" 75
+verb "leave-party" 76
+verb "announce-raid" 77
+verb "treat" 78
+verb "rest-to-heal" 79
+verb "battle-move" 80
+verb "make" 81
+verb "fish" 82
+verb "relax" 83
+verb "consume" 84
+verb "rent" 85
+verb "move-out" 86
+verb "furnish" 87
+verb "stow" 88
+verb "take" 89
+verb "name-heir" 90
+verb "collect" 91
+verb "confide" 92
+verb "keep-wake" 93
+verb "light" 94
+verb "ask-turn-back" 95
 stress-cause "having-done-harm" 44
 fact "player-attacked" 32
 fact "player-killed" 33
-verb "attack-player" 95
+verb "attack-player" 96
 deed "attacked-player" 24
 deed "killed-player" 25
 deed "duel-won" 26
 deed "duel-lost" 27
 deed "duel-refused" 28
-chronicle "duel" 276
-chronicle "duel-lost" 277
-chronicle "duel-refused" 278
-chronicle "attacked-player" 279
-chronicle "killed-player" 280
+chronicle "duel" 278
+chronicle "duel-lost" 279
+chronicle "duel-refused" 280
+chronicle "attacked-player" 281
+chronicle "killed-player" 282
 rel-rule "killed-friend" 35
 memory "killed-friend" 23
 stress-cause "passed-by-trouble" 45
@@ -5080,33 +5225,33 @@ condition "inspired-wonder" 52
 condition "inspired-stillness" 53
 condition "inspired-delight" 54
 fact "moment-place" 34
-verb "name-moment" 96
-verb "give-keepsake" 97
-chronicle "moment-found" 281
-chronicle "moment-echo" 282
-chronicle "moment-shared" 283
-chronicle "moment-named" 284
-chronicle "keepsake-given" 285
-chronicle "way-earned" 286
-chronicle "way-lost" 287
+verb "name-moment" 97
+verb "give-keepsake" 98
+chronicle "moment-found" 283
+chronicle "moment-echo" 284
+chronicle "moment-shared" 285
+chronicle "moment-named" 286
+chronicle "keepsake-given" 287
+chronicle "way-earned" 288
+chronicle "way-lost" 289
 rel-rule "moment-shared" 36
 memory "moment-shared" 24
 rel-rule "keepsake-given" 37
 memory "keepsake-given" 25
 condition "inspired-appetite" 55
 condition "inspired-craft" 56
-chronicle "support-availability-changed" 288
-chronicle "romantic-preference-changed" 289
-verb "set-support-availability" 98
-verb "set-romantic-preference" 99
-verb "throw-treat" 100
-chronicle "named-find" 290
-chronicle "look-alike-taken" 291
-chronicle "look-alike-spotted" 292
-chronicle "treat-taken" 293
-chronicle "treat-wasted" 294
-chronicle "creature-driven-off" 295
-chronicle "creature-enraged" 296
+chronicle "support-availability-changed" 290
+chronicle "romantic-preference-changed" 291
+verb "set-support-availability" 99
+verb "set-romantic-preference" 100
+verb "throw-treat" 101
+chronicle "named-find" 292
+chronicle "look-alike-taken" 293
+chronicle "look-alike-spotted" 294
+chronicle "treat-taken" 295
+chronicle "treat-wasted" 296
+chronicle "creature-driven-off" 297
+chronicle "creature-enraged" 298
 condition "sound-sleep" 57
 condition "lantern-light" 58
 condition "keen-notice" 59

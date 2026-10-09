@@ -241,6 +241,7 @@ pub(super) fn action_minutes(view: &Deliberation, content: &Content, action: &Ac
         Action::WriteGuide { .. } => u32::from(content.tuning.write_guide_minutes),
         Action::CopyGuide { .. } => u32::from(content.tuning.copy_guide_minutes),
         Action::FightBoss => u32::from(content.runtime.verb(VerbName::FightBoss).map(|id| &content.verbs[id.index()]).expect("boss fight verb exists").max_minutes.min(content.tuning.max_episode_minutes)),
+        Action::Garden { work, .. } => u32::from(match work { a2_protocol::GardenWork::Sow { .. } => content.garden.sow_minutes, a2_protocol::GardenWork::Tend => content.garden.tend_minutes, a2_protocol::GardenWork::Harvest => content.garden.harvest_minutes }),
     }
 }
 

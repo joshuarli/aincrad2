@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 54;
+pub const PACK_FORMAT: u32 = 55;
 
 #[macro_use]
 pub mod stats;
@@ -44,6 +44,8 @@ mod materials;
 pub use materials::{MaterialsDef, Need, StockMarketDef};
 pub mod codex;
 pub mod telling;
+mod garden;
+pub use garden::{CropDef, CropLoss, GardenDef, PlotDef, PlotHolder, Season, SoilDef, StrayDef, MAX_PLOT_AREA};
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {
@@ -189,6 +191,8 @@ pub struct Content {
     pub lifestyles: Vec<LifestyleDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
+    /// What gardens grow by, the kinds of ground, the crops and the plots.
+    pub garden: GardenDef,
 }
 
 /// Every pack starts with `MAGIC` followed by `PACK_FORMAT` as little-endian
@@ -337,7 +341,7 @@ impl Content {
             lifestyles: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),
-
+            garden: GardenDef::default(),
         }
     }
 

@@ -134,14 +134,16 @@ fn books(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
 }
 
 /// The third slot goes to the craft of a book in hand, or to Searching for someone who
-/// knows of a chest or is curious by nature. Anyone else keeps it free.
+/// knows of a chest or is curious by nature, or to Gardening for someone with a garden of
+/// their own to work. Anyone else keeps it free.
 fn third_slot(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let opens=content.materials_rules.third_slot_level;
     if opens==0||view.me.level<opens||view.me.skills.iter().any(|held|held.slot==2) {return;}
     let free=|skill:SkillId|proficiency(view,skill).is_none();
     let craft=view.me.inventory.iter().filter(|entry|entry.item.is_some()).filter_map(|entry|content.book(entry.kind)).filter_map(|book|book.craft).find(|craft|free(*craft));
     let searching=content.runtime.skill(SkillName::Searching).filter(|skill|free(*skill)).filter(|_|known_chests(view,content).next().is_some()||leans(view,content,TraitName::Curiosity));
-    if let Some(skill)=craft.or(searching) {offered.push(Candidate {score:content.agent_scoring.third_skill_slot_priority,acts:vec![Act::SetSkillSlot {slot:2,skill}],action:None});}
+    let gardening=content.runtime.skill(SkillName::Gardening).filter(|skill|free(*skill)).filter(|_|view.me.making.plots.iter().any(|plot|plot.rent==0));
+    if let Some(skill)=craft.or(searching).or(gardening) {offered.push(Candidate {score:content.agent_scoring.third_skill_slot_priority,acts:vec![Act::SetSkillSlot {slot:2,skill}],action:None});}
 }
 
 /// The keys the person is after for themself and does not hold: for the next tempering

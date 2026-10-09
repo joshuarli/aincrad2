@@ -112,7 +112,7 @@ impl World {
         match known.binary_search(&recipe) {Ok(_)=>false,Err(at)=>{known.insert(at,recipe);true}}
     }
     pub(crate) fn observe_making(&self,player:&Player)->MakingStatus {
-        MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone(),batches:self.observe_batches(player)}
+        MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone(),batches:self.observe_batches(player),plots:self.observe_plots(player)}
     }
     /// Fills in what a chronicle template says of making: `{held}` is the one item the
     /// event is about, and `{thing}`, `{chest}` and `{recipe}` the kind of item, the chest

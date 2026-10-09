@@ -216,6 +216,7 @@ fn labor_skill(world:&World,action:&a2_protocol::Action)->Option<SkillId> {
     let skill=match action {
         Action::Fish {..}=>SkillName::Fishing,
         Action::Forage {..}=>SkillName::Foraging,
+        Action::Garden {..}=>SkillName::Gardening,
         Action::Make {recipe,..}=>return Some(world.content.recipes[recipe.index()].craft),
         Action::Hunt {..}|Action::FightBoss=>SkillName::Combat,
         Action::Explore|Action::WriteGuide {..}|Action::CopyGuide {..}=>SkillName::Searching,

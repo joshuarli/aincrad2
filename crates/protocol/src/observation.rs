@@ -81,7 +81,18 @@ contract! {
     #[derive(Default)]
     pub struct MakingStatus { pub stocks: [u16; 5], pub parts: [u8; 5], pub recipes: Vec<RecipeId>,
         /// What the person has standing somewhere until it is ready.
-        pub batches: Vec<BatchStatus> }
+        pub batches: Vec<BatchStatus>,
+        /// The garden plots the person may work: their home's, their guild hall's, every
+        /// one their crop stands in, and the town allotments where they stand.
+        pub plots: Vec<PlotStatus> }
+
+    /// A garden plot: where, how many beds, its soil, what a day of an allotment costs
+    /// (0 for a garden of one's own), and the crop standing in it, if any.
+    pub struct PlotStatus { pub plot: PlotId, pub at: LocationId, pub area: u8, pub soil: SoilId, pub rent: u16, pub crop: Option<CropStatus> }
+
+    /// A crop standing in a plot: what it is and whose; when it was sown, when it is
+    /// ripe and when it was last tended; and how well it has been kept (permille).
+    pub struct CropStatus { pub crop: CropId, pub owner: PlayerId, pub sown: SimTime, pub ready: SimTime, pub tended: SimTime, pub care: Permille }
 
     /// Something of the person's that stands until `ready`. `batch` is what `collect`
     /// names it by; `grade` is what it would be taken at now.

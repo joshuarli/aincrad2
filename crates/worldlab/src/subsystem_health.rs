@@ -106,7 +106,7 @@ pub(super) fn labor(world:&World,events:Option<&[TuningEvent]>)->Result<Value> {
     let mut episode_counts=BTreeMap::<String,u64>::new();
     for (player,action,minutes,_) in &rows {
         let name=match action {
-            a2_protocol::Action::Fish {..}=>"fishing",a2_protocol::Action::Forage {..}=>"foraging",
+            a2_protocol::Action::Fish {..}=>"fishing",a2_protocol::Action::Forage {..}=>"foraging",a2_protocol::Action::Garden {..}=>"gardening",
             a2_protocol::Action::Treat {..}=>"care",a2_protocol::Action::CareForSpouse=>"spouse-care",
             a2_protocol::Action::Relationship {..}=>"relationship",a2_protocol::Action::Travel {..}=>"travel",
             a2_protocol::Action::Make {recipe,..}=>{

@@ -84,6 +84,7 @@ fn activity_kind(action:&Action)->&'static str {
         Action::Picnic {..}|Action::Relax {..}|Action::HangOut {..}|Action::Confide {..}|Action::KeepWake {..}=>"social-or-leisure",
         Action::Relationship {..}=>"relationship",
         Action::CareForSpouse=>"spouse-care",
+        Action::Garden {..}=>"gardening",
     }
 }
 

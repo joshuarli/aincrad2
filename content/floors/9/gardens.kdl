@@ -1,0 +1,69 @@
+pack "world"
+
+// The ground of floor 9 that can be dug: the gardens of its houses, and the allotments its towns let by the day.
+
+plot "The Sheltered Wall House" {
+    dwelling "The Sheltered Wall House"
+    area 6
+    soil "stony"
+}
+
+plot "Veld Bilberry Room" {
+    dwelling "Veld Bilberry Room"
+    area 1
+    soil "loam"
+}
+
+plot "Karn Sheltered Wall House" {
+    dwelling "Karn Sheltered Wall House"
+    area 3
+    soil "stony"
+}
+
+plot "Veld South Pasture House" {
+    dwelling "Veld South Pasture House"
+    area 2
+    soil "loam"
+}
+
+plot "Karn allotment 1" {
+    location "Karn"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Karn allotment 2" {
+    location "Karn"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Karn allotment 3" {
+    location "Karn"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Veld allotment 1" {
+    location "Veld"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Veld allotment 2" {
+    location "Veld"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Veld allotment 3" {
+    location "Veld"
+    rent 9
+    area 3
+    soil "loam"
+}

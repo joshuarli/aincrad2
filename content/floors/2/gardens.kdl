@@ -1,0 +1,69 @@
+pack "world"
+
+// The ground of floor 2 that can be dug: the gardens of its houses, and the allotments its towns let by the day.
+
+plot "The Juniper Room" {
+    dwelling "The Juniper Room"
+    area 1
+    soil "stony"
+}
+
+plot "The Gully View Room" {
+    dwelling "The Gully View Room"
+    area 1
+    soil "sand"
+}
+
+plot "The Taran High Barn" {
+    dwelling "The Taran High Barn"
+    area 4
+    soil "loam"
+}
+
+plot "The Low Pasture House" {
+    dwelling "The Low Pasture House"
+    area 3
+    soil "loam"
+}
+
+plot "Urbus allotment 1" {
+    location "Urbus"
+    rent 3
+    area 2
+    soil "stony"
+}
+
+plot "Urbus allotment 2" {
+    location "Urbus"
+    rent 3
+    area 2
+    soil "stony"
+}
+
+plot "Urbus allotment 3" {
+    location "Urbus"
+    rent 6
+    area 3
+    soil "stony"
+}
+
+plot "Taran allotment 1" {
+    location "Taran"
+    rent 3
+    area 2
+    soil "loam"
+}
+
+plot "Taran allotment 2" {
+    location "Taran"
+    rent 3
+    area 2
+    soil "loam"
+}
+
+plot "Taran allotment 3" {
+    location "Taran"
+    rent 6
+    area 3
+    soil "loam"
+}

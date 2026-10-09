@@ -1,0 +1,69 @@
+pack "world"
+
+// The ground of floor 7 that can be dug: the gardens of its houses, and the allotments its towns let by the day.
+
+plot "The Lime Yard Room" {
+    dwelling "The Lime Yard Room"
+    area 1
+    soil "sand"
+}
+
+plot "The River Breeze House" {
+    dwelling "The River Breeze House"
+    area 6
+    soil "loam"
+}
+
+plot "Volupta Lime Yard Room" {
+    dwelling "Volupta Lime Yard Room"
+    area 2
+    soil "sand"
+}
+
+plot "Volupta Lime Court House" {
+    dwelling "Volupta Lime Court House"
+    area 3
+    soil "sand"
+}
+
+plot "Rixio allotment 1" {
+    location "Rixio"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Rixio allotment 2" {
+    location "Rixio"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Rixio allotment 3" {
+    location "Rixio"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Volupta allotment 1" {
+    location "Volupta"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Volupta allotment 2" {
+    location "Volupta"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Volupta allotment 3" {
+    location "Volupta"
+    rent 9
+    area 3
+    soil "sand"
+}

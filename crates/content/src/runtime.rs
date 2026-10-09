@@ -204,6 +204,7 @@ names!(SkillName {
     Searching => "searching",
     Smithing => "smithing",
     Tailoring => "tailoring",
+    Gardening => "gardening",
 });
 
 names!(ScaleName {
@@ -270,6 +271,7 @@ names!(VerbName {
     FormSquad => "form-squad",
     FoundBand => "found-band",
     Furnish => "furnish",
+    Garden => "garden",
     GiveGift => "give-gift",
     GiveKeepsake => "give-keepsake",
     GivePurse => "give-purse",
@@ -537,6 +539,7 @@ names!(Resolver {
     FormSquad => "form-squad",
     FoundBand => "found-band",
     Furnish => "furnish",
+    Garden => "garden",
     GiveGift => "give-gift",
     GiveKeepsake => "give-keepsake",
     GivePurse => "give-purse",
@@ -1047,6 +1050,12 @@ impl Content {
     pub fn validate_runtime(&self) -> Result<(), String> {
         self.validate_numeric_rules()?;
         self.validate_countryside()?;
+        self.validate_garden()?;
+        // A pack that grows anything has the gardener's verb, skill and what its gardens are told by.
+        if !self.garden.crops.is_empty() {
+            for name in [ChronicleName::CropHarvested,ChronicleName::CropLost] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}
+            if self.runtime.verb(VerbName::Garden).is_none()||self.runtime.skill(SkillName::Gardening).is_none() {return Err("gardens require the garden verb and the gardening skill".into());}
+        }
         if !self.countryside.finds.is_empty() {
             for name in [ChronicleName::NamedFind,ChronicleName::LookAlikeTaken,ChronicleName::LookAlikeSpotted] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}
         }

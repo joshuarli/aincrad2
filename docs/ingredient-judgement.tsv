@@ -40,6 +40,7 @@ Branch Perch	fish	8	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Bridge Fig	fruit	8	safe-raw				Safe raw; analogue: fig
 Bridge Lichen	greens	8	safe-raw				Safe raw; analogue: edible lichen
 Bright Honey	sweet	2	safe-raw				Safe raw; analogue: honey
+Broad Beans	grain	all	safe-raw				Safe raw; analogue: young broad beans
 Broadback	fish	2	safe-raw				Safe raw (left so by policy); analogue: carp
 Bronze Back Bream	fish	8	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Brood Spider Leg Meat	fish	3	dangerous-unless-prepared	food-poisoned		cook-through	Raw arthropod flesh can hold venom traces and gut germs and is cooked through.
@@ -87,6 +88,7 @@ Coffee Beans	spice	all	safe-raw				Safe raw; analogue: coffee
 Cold Acorn	grain	3	poisonous-raw	food-poisoned		none	A bitter, tannin-heavy acorn taken for the sweet one, and it gripes the stomach unless it has been leached in changes of water.
 Cold Step Trout	fish	6	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Coldwater Perch	fish	9	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Comfrey	greens	all	dangerous-unless-prepared	food-poisoned	250	cook-through	Comfrey leaves carry alkaloids that harm the liver when eaten raw in quantity, and they are cooked before they are eaten.
 Cooking Oil	spice	all	safe-raw				Safe raw; analogue: seed oil
 Copper Bell	fish	2	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Cowberry	fruit	9	safe-raw				Safe raw; analogue: lingonberry
@@ -138,6 +140,9 @@ Forest Chestnut	grain	3	safe-raw				Safe raw; analogue: sweet chestnut
 Foxfire Shelf	mushroom	8	safe-raw				Safe raw; analogue: luminous fungus (see notes)
 Frost Flower	greens	9	safe-raw				Safe raw; analogue: five-petal flower; existing double with a sleep harm [existing look-alike of Steam Flower; its authored harm is a mood/sense effect, not a poison]
 Full Rye	grain	2	safe-raw				Safe raw; analogue: rye
+Garden Cabbage	greens	all	safe-raw				Safe raw; analogue: white cabbage
+Garden Sage	greens	all	safe-raw				Safe raw; analogue: common sage
+Garden Strawberries	fruit	all	safe-raw				Safe raw; analogue: garden strawberry
 Ghost Thyme	spice	5	safe-raw				Safe raw; analogue: thyme; existing double with a mood harm [existing look-alike of Grave Thyme; its authored harm is a mood/sense effect, not a poison]
 Giggle Cap	mushroom	3	safe-raw				Safe raw; analogue: mood mushroom
 Ginger Bud	spice	10	safe-raw				Safe raw; analogue: ginger flower bud
@@ -284,6 +289,7 @@ Red Sleeve	fish	10	safe-raw				Safe raw; no species-specific raw hazard beyond t
 Red Tail Bream	fish	8	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Red Wake	fish	7	dangerous-unless-prepared	violent-sickness	400	dress	Big reef-hunting fish can hold ciguatera toxin in liver and gut, so they are dressed carefully and cooked.
 Red Worms	bait	1	dangerous-unless-prepared	food-poisoned		cook-through	Worms from the town middens carry parasites and gut germs and are not eaten raw.
+Redcurrants	fruit	all	safe-raw				Safe raw; analogue: redcurrant
 Redfin Crucian	fish	10	safe-raw				Safe raw (left so by policy); analogue: crucian carp
 Redfin Rudd	fish	2	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Redstone Belly Strip	red-meat	2	dangerous-unless-prepared	food-poisoned		cook-through	Reptile and burrower flesh carries salmonella and worm cysts, and the meat must be cooked through.
@@ -395,6 +401,7 @@ Tremble Cream	dairy	2	safe-raw				Safe raw; analogue: cream
 Trunk Catfish	fish	8	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Trunk Honey	sweet	8	safe-raw				Safe raw; analogue: honey
 Trunk Oyster Mushroom	mushroom	8	poisonous-raw	food-poisoned		cook-through	Wild oyster shelves carry a raw-eating irritant and must be cooked through.
+Turnips	greens	all	safe-raw				Safe raw; analogue: turnip
 Twitch Leaf	greens	2	safe-raw				Safe raw; analogue: leaf; existing double with a hand-shake harm [existing look-alike of Wake Leaf; its authored harm is a mood/sense effect, not a poison]
 Veld Stoneground Oatmeal	grain	9	safe-raw				Safe raw; analogue: oatmeal
 Velvet Mushroom	mushroom	3	poisonous-raw	food-poisoned		cook-through	Its soft pile and bruising gills mark a mushroom that sickens raw and is only safe once fried through.

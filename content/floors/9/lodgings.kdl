@@ -72,8 +72,9 @@ dwelling "Veld Bilberry Room" {
     beds 2
     comfort 3
     feature "larder"
+    feature "garden"
     furnish-slots 4
-    describe "The bilberry keeper rents a clean room with a shelf for fruit baskets."
+    describe "The bilberry keeper rents a clean room with a shelf for fruit baskets and a row at the foot of the berry ground to dig."
     drawback "The harvest occupies the stair landing for several weeks."
 }
 
@@ -112,8 +113,9 @@ dwelling "Karn Sheltered Wall House" {
     feature "kitchen"
     feature "cellar"
     feature "bench"
+    feature "garden"
     furnish-slots 6
-    describe "The ridge forms a sheltered back to six beds; a kitchen opens onto the company bench, above the cellar where provisions can be kept."
+    describe "The ridge forms a sheltered back to six beds and a walled plot; a kitchen opens onto the company bench, above the cellar where provisions can be kept."
     drawback "The outer wall sweats in a thaw and the cellar door sticks in frost."
 }
 

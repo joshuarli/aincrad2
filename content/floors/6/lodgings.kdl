@@ -126,8 +126,9 @@ dwelling "Gosukai Seep Cellar Lease" {
     feature "kitchen"
     feature "cellar"
     feature "larder"
+    feature "garden"
     furnish-slots 6
-    describe "A six-bed house around a spring seep has a cellar for water jars and a broad shared kitchen."
+    describe "A six-bed house around a spring seep has a cellar for water jars, a broad shared kitchen and a terrace bed the seep keeps damp."
     drawback "The seep raises damp through the floor after several days of rain."
 }
 
