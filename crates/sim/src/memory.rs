@@ -378,6 +378,8 @@ fn content_backing(content: &Content) -> u64 {
         // What brewing runs by is inline; what a cellar says is its own.
         brewing: _, cellars,
         moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, guilds, relationships: _, stress_causes, nerve, nerve_entries, garden,
+        // What a house's dealings beyond its menu run by: numbers, all inline.
+        patronage: _,
     } = content;
     vec_backing(&crime.accusation_deeds)+vec_backing(&guilds.levels)+table(&guilds.works,|work|string_backing(&work.name))+table(&guilds.standards,|standard|string_backing(&standard.name))+table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
         + vec_backing(remedies)

@@ -362,6 +362,11 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
         // An order for a key that is not in hand is only worth taking by someone who knows where to get one.
         Proposal::Exchange { want, .. } if want.goods.iter().any(|good| matches!(good, Good::Items { kind, qty } if content.key(*kind).is_some()
             && view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() < u32::from(*qty) && !super::life::could_hunt(view, content, *kind))) => i32::from(content.tuning.proposal_threshold) + 1000,
+        // So is an order for a gathered ingredient not in hand at the grade asked or better: only
+        // by someone who knows where it is to be had, or has it growing.
+        Proposal::Exchange { want, .. } if want.goods.iter().any(|good| matches!(good, Good::Graded { kind, grade, qty } if content.gathered(*kind)
+            && view.me.larder.pantry.iter().filter(|held| held.kind == *kind && held.grade >= *grade).map(|held| u32::from(held.qty)).sum::<u32>() < u32::from(*qty)
+            && !super::life::wants::could_gather(view, content, *kind))) => i32::from(content.tuning.proposal_threshold) + 1000,
         _ => 0,
     };
     if let Proposal::Exchange { want, .. } = proposal

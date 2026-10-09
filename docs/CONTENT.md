@@ -170,6 +170,12 @@ the chronicle kinds. A house is any dwelling with both `feature "kitchen"` and `
 front room is the dining room. `floors/<n>/cookshops.kdl` hold cheap leases of that kind in the first three floors'
 main towns, written by hand. A bar is a town's tavern counter and needs no content of its own.
 
+`rules/world/patronage.kdl` holds the `patronage "rules"` block, what a house's dealings beyond its menu run by: how
+many days on a keeper asks a gatherer to bring an ingredient no shop sells (`want-days`) and what they offer for it
+(`want-markup`, per mille of a shop's price at the plain grade), with the chronicle kind `ingredient-brought`. What a
+house can ask for is any ingredient a gatherer brings (a fish, something foraged or found, game, produce) that a recipe
+of a cooked meal names by name.
+
 #### What harms raw
 
 An ingredient or a fish that harms eaten raw says so beside its other fields:

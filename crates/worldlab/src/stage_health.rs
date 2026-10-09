@@ -483,6 +483,7 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
         let (brewers,vintages)=world.map(brewing).unwrap_or_else(||(absent.clone(),absent.clone()));
         add("Trades","Brewers with a brewery: a drink of theirs laid down to stand",brewers);
         add("Trades","Vintages laid down that were later sold or came to an heir",vintages);
+        add("Trades","Ingredients houses asked gatherers for that were brought",world.map(super::marker_patronage::ingredient_orders).unwrap_or_else(||absent.clone()));
         let recent=world.map(|world|{
             let first=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0<=7*DAY)).count();
             let recent=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0>world.time.0.saturating_sub(7*DAY)&&at<=world.time)).count();share(recent,first)

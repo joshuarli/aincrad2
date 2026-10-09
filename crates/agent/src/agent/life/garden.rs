@@ -102,9 +102,10 @@ fn practises(view: &Deliberation, content: &Content, player: PlayerId, name: Ski
         || occupation_of(view, player).is_some_and(|career| content.careers[career.index()].slot == Some(skill))
 }
 /// The produce of a garden the person has more of than they keep back, the most first: a
-/// stack of a crop's yield beyond what they keep for their own pot.
+/// stack of a crop's yield beyond what they keep for their own pot, of a kind nobody has been
+/// promised.
 fn surplus(view: &Deliberation, content: &Content) -> Option<(ItemKindId, u8, u16)> {
-    view.me.larder.pantry.iter().filter(|held| content.garden.crops.iter().any(|crop| crop.item == held.kind) && held.qty > KEPT_BACK)
+    view.me.larder.pantry.iter().filter(|held| content.garden.crops.iter().any(|crop| crop.item == held.kind) && held.qty > KEPT_BACK && super::wants::promised(view, held.kind) == 0)
         .map(|held| (held.kind, held.grade, held.qty - KEPT_BACK)).max_by_key(|(kind, grade, qty)| (*qty, *grade, std::cmp::Reverse(*kind)))
 }
 /// An offer, in passing, of what the garden gave beyond the person's own needs to a cook

@@ -56,7 +56,7 @@ fn makings_for_a_brewer(view: &Deliberation, content: &Content) -> Option<Act> {
     let brewed = |kind: ItemKindId| content.recipes.iter().any(|recipe| recipe.craft == mixing && recipe.batch_days > 0 && recipe.ingredients.iter().any(|(need, _)| match need {
         IngredientNeed::Item(asked) => *asked == kind, IngredientNeed::AnyOf(group) => content.food_group(kind) == Some(*group) && content.sound_in(recipe.id, kind) }));
     let worth = |entry: &a2_protocol::Graded| a2_model::reckon::graded_worth(content, entry.kind, entry.grade) * u32::from(entry.qty);
-    let makings = view.me.larder.pantry.iter().filter(|entry| gathered(entry.kind) && brewed(entry.kind) && !on_a_shelf(entry.kind) && !super::larder::knows_harm(view, content, entry.kind))
+    let makings = view.me.larder.pantry.iter().filter(|entry| gathered(entry.kind) && brewed(entry.kind) && !on_a_shelf(entry.kind) && !super::larder::knows_harm(view, content, entry.kind) && super::wants::promised(view, entry.kind) == 0)
         .max_by_key(|entry| (worth(entry), std::cmp::Reverse(entry.kind), std::cmp::Reverse(entry.grade)))?;
     let asked = |to: a2_base::ids::PlayerId| view.commitments.iter().any(|plan| plan.proposer == view.me.id && plan.recipient == to && matches!(plan.proposal, Proposal::Exchange { .. }) && matches!(plan.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active));
     let buyer = view.here.players.iter().map(|seen| seen.player).filter(|player| *player != view.me.id && !asked(*player) && brews(view, content, *player, mixing)).min()?;

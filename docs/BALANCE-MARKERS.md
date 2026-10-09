@@ -474,6 +474,7 @@ first aid.
 | Apprentices in training, graduations and masters with pupils, by craft | listed | listed | listed |
 | Brewers with a brewery: a drink of theirs laid down to stand | n/a | at least 1 | at least 1 |
 | Vintages laid down that were later sold or came to an heir | n/a | n/a | at least 1 |
+| Ingredients houses asked gatherers for that were brought | n/a | at least 1 | at least 1 |
 
 Apprenticeship is meant to be used and not to distort who does what. Its row reads the
 share of the living in an open term and lists, per craft, the terms opened, those in
@@ -495,6 +496,15 @@ The registry reads them at days 7, 14 and 30 only; whether a brewer and a sold v
 exist in most worlds is judged on the longevity scenario beside the standard runs, from
 the chronicle of the whole run (`worldlab chronicle RUN --kind brewery-opened`,
 `vintage-laid`, `batch-spoiled`, `lot-sold`).
+
+Ingredients houses asked gatherers for is a watch row. A keeper's want is an order, an
+exchange agreed before the thing exists that awaits a gathered ingredient (a fish, a find,
+game, produce); the row counts those brought to the house and paid for by the day read
+(`ingredient-brought`). Its `orders` details count the orders asked, agreed, given back,
+broken and still open, what was brought by how it is gathered (fish, game, forage, garden),
+the named fish among it and the col paid. Whether gatherers act on posted wants in most
+worlds, and whether a named fish ever finds a house, is judged on the longevity scenario
+beside the standard runs from the chronicle (`worldlab chronicle RUN --kind ingredient-brought`).
 
 ## Quests
 

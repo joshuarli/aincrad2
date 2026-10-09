@@ -10,7 +10,7 @@ use a2_base::ids::*;
 pub(super) const NAMED:&[&str]=&["water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","moment","soil","crop","plot"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","counter","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule","stalking","garden","brewing","cellar"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","counter","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule","stalking","garden","brewing","cellar","patronage"];
 mod leisure;
 mod nerve;
 mod relationships;
@@ -19,6 +19,7 @@ mod medicine;
 mod dungeon;
 mod whimsy;
 mod garden;
+mod patronage;
 use crate::origins;
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
@@ -102,7 +103,7 @@ fn shape(category:&str)->Option<&'static [Field]> {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"game"=>GAME,"stalking"=>STALKING,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
         "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,"counter"=>COUNTER,"brewing"=>BREWING,"cellar"=>CELLAR,
-        other=>return relationships::shape(other).or_else(||nerve::shape(other)).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)).or_else(||garden::shape(other)),
+        other=>return relationships::shape(other).or_else(||nerve::shape(other)).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)).or_else(||garden::shape(other)).or_else(||patronage::shape(other)),
     })
 }
 
@@ -455,6 +456,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         category if whimsy::owns(category)=>whimsy::compile(&d,&name,pack)?,
         category if garden::owns(category)=>garden::compile(&d,&name,pack)?,
         category if dungeon::owns(category)=>dungeon::compile(&d,&name,pack)?,
+        category if patronage::owns(category)=>patronage::compile(&d,&name,pack)?,
         _=>return Err(source.error("unsupported category")),
     }
     Ok(())

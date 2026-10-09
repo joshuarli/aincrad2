@@ -1077,6 +1077,8 @@ impl Content {
             for name in [ChronicleName::CropHarvested,ChronicleName::CropLost] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}
             if self.runtime.verb(VerbName::Garden).is_none()||self.runtime.skill(SkillName::Gardening).is_none() {return Err("gardens require the garden verb and the gardening skill".into());}
         }
+        // A pack whose houses ask gatherers for ingredients tells what is brought.
+        if self.patronage.want_days>0&&self.runtime.chronicle(ChronicleName::IngredientBrought).is_none() {return Err(format!("missing runtime chronicle {}",ChronicleName::IngredientBrought.name()));}
         // What stands in a cask is drawn off by the cup, so a pack that lays drinks down says how many.
         if self.brewing.cask_cups==0&&self.recipes.iter().any(|recipe|recipe.needs_cask&&recipe.batch_days>0) {return Err("a pack that lays drinks down in casks says how many cups a cask gives (brewing cask-cups)".into());}
         if !self.countryside.finds.is_empty() {

@@ -1,0 +1,20 @@
+pack "world"
+
+// A house's dealings beyond its menu. A keeper who could cook a finer dish but for one
+// gathered ingredient no shop sells asks a gatherer to bring it: an order, an exchange agreed
+// before the thing exists, paid when it is brought to the counter.
+patronage "rules" {
+    // What is asked for is brought from the day after next, while the keeper keeps the counter.
+    want-days 2
+    // The keeper offers half as much again as a shop would pay for it at the plain grade.
+    want-markup 1500
+}
+
+// An ingredient a house asked a gatherer for, brought to its counter and paid for.
+chronicle "ingredient-brought" {
+    significance 150
+    actor "gatherer"
+    actor "orderer"
+    value "ingredient-kind" type="item-kind"
+    second "price" type="number"
+}

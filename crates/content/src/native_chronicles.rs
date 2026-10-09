@@ -1544,6 +1544,12 @@ macro_rules! native_chronicles {
                 skill: SkillId => value("skill", Skill, false, 0),
                 pupils: i32 => second("pupils", Number, false, 0),
             }
+            IngredientBrought("ingredient-brought", false, None) {
+                gatherer: PlayerId => actor("gatherer", Person, false, 0),
+                orderer: PlayerId => actor("orderer", Person, false, 0),
+                ingredient_kind: ItemKindId => value("ingredient-kind", ItemKind, false, 0),
+                price: i32 => second("price", Number, false, 0),
+            }
         }
     };
 }

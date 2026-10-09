@@ -361,6 +361,20 @@ keeps it for an hour or two while there is something to serve, sets the price ag
 the craft leaves their slot; a mixer holding drink opens the town's bar of an evening, pouring at the shops' price. A
 cook values a shopfront in a home as they value a kitchen.
 
+**Wants.** A keeper of a house or a stall, standing at it in a town, with no want out, looks among the cooked meals
+they can follow and have a fire for there for one whose every line they hold or a shop here sells but one, and that
+one a gathered ingredient (a fish, a find, game, produce) no shop here sells; the rarest and hardest such dish wins.
+They ask it, for the recipe's line, of the person here they trust most of those they hold to gather that kind (by the
+trade they follow or the craft they are said to practise: fishing, stalking, foraging or gardening), as an order
+brought to the counter from `want-days` days on, at what a shop pays for it at the plain grade and the pack's
+`want-markup`, out of what is spare; it is asked at the lowest grade, since an order is met by what was asked or
+better. An order of a gathered ingredient not in hand is worth taking only to someone who knows where it is to be had
+and would go (a water they know whose line of that fish they can work, a field they know with that game in season
+that their tools can take, a place they know it is found) or has it growing. Whoever has taken one goes after it
+there, walking out and fishing, stalking or foraging, until there is no longer time to bring it back by its day, and
+then gives the promise back before that day; with it in hand, the ordinary attendance of promises takes them to the
+counter. What is promised is kept out of every sale and offer of a catch, a kill, makings or produce.
+
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
 only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a
 maker whose work does not sell is not left with nothing to eat or sleep on. A drink laid down to stand (`batch-days`

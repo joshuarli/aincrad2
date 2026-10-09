@@ -1708,6 +1708,11 @@ world_policy!(CounterPolicy {
     markup: u16 => policy_child_value("markup", 0),
 });
 
+world_policy!(PatronagePolicy {
+    want_days: u8 => policy_child_value("want-days", 0),
+    want_markup: u16 => policy_child_value("want-markup", 0),
+});
+
 world_policy!(MedicinePolicy {
     quality_hand: u8 => policy_property_value("quality", "hand"),
     quality_step: u8 => policy_property_value("quality", "step"),
@@ -1964,6 +1969,7 @@ impl WorldPolicyApplication for WorldPolicies {
             "leisure" => self.leisure.apply(node),
             "fighting" => self.fighting.apply(node),
             "population" => self.population.apply(node),
+            "patronage" => self.patronage.apply(node),
             _ => Ok(()),
         }
     }
@@ -1988,6 +1994,7 @@ impl WorldPolicyApplication for WorldPolicies {
         if self.leisure.active() && !nodes.iter().any(|source| source.category() == "leisure") { return Err(Error::new("active leisure policy requires its authored category")); }
         if self.fighting.active() && !nodes.iter().any(|source| source.category() == "fighting") { return Err(Error::new("active fighting policy requires its authored category")); }
         if self.population.active() && !nodes.iter().any(|source| source.category() == "population") { return Err(Error::new("active population policy requires its authored category")); }
+        if self.patronage.active() && !nodes.iter().any(|source| source.category() == "patronage") { return Err(Error::new("active patronage policy requires its authored category")); }
         Ok(())
     }
 }

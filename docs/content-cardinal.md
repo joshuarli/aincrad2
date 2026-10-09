@@ -773,6 +773,8 @@ for other behavior and adds no per-agent state.
   (`location` a town, and a `rent` for one crop); `area` is 1..8 beds. Every dwelling with the
   `garden` feature has its plot. A pack that grows anything has the `garden` verb, the
   `gardening` skill and the `crop-harvested` and `crop-lost` chronicle kinds.
+- **Patronage.** At most one `patronage "rules"` block; `want-days` is at least 1. A pack whose
+  houses ask gatherers for ingredients has the `ingredient-brought` chronicle kind.
 - A world storylet is an offer (`kind "offer"`): every role is reachable from the
   deciding person through an indexed relation, it references only view-level
   predicates (never truth), and it carries an offer verb; at most 4 people in all.

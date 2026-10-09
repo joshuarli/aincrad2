@@ -186,10 +186,10 @@ pub(in crate::agent) fn catch_buyer_location(view: &Deliberation, content: &Cont
         .filter(|at| at.index() < content.locations.len())
         .filter_map(|at| route(view, content, at).map(|(_, walk)| (walk, at))).min().map(|(_, at)| at)
 }
-/// The fish in the pantry, the dearest lots first.
+/// The fish in the pantry that nobody has been promised, the dearest lots first.
 fn catch(view: &Deliberation, content: &Content) -> Vec<(a2_protocol::Graded, u32)> {
     assert!(view.me.larder.pantry.len()<=a2_model::reckon::MAX_PANTRY,"viewed pantry exceeds its capacity");
-    let mut lots: Vec<_> = view.me.larder.pantry.iter().filter(|entry| is_fish(content, entry.kind))
+    let mut lots: Vec<_> = view.me.larder.pantry.iter().filter(|entry| is_fish(content, entry.kind) && super::wants::promised(view, entry.kind) == 0)
         .map(|entry| (entry.clone(), graded_worth(content, entry.kind, entry.grade) * u32::from(entry.qty))).collect();
     lots.sort_by_key(|(entry, worth)| (std::cmp::Reverse(*worth), entry.kind, entry.grade));
     lots
@@ -297,6 +297,8 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
         let mut sold: Vec<(ItemKindId, u32, u32)> = Vec::new();
         for entry in view.me.larder.pantry.iter().filter(|entry| is_fish(content, entry.kind)) {
             if keeps_best && content.items[entry.kind.index()].rarity >= ItemRarity::Uncommon { continue; }
+            // What was promised to someone is kept for them.
+            if super::wants::promised(view, entry.kind) > 0 { continue; }
             // What is carried loose of a kind is what a sale of that kind would take.
             if view.me.inventory.iter().any(|loose| loose.kind == entry.kind) { continue; }
             let worth = graded_worth(content, entry.kind, entry.grade) * u32::from(entry.qty);

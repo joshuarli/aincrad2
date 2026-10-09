@@ -28,6 +28,7 @@ pub use apothecary::{Apothecary, Shelf};
 pub mod medicine;
 pub mod counter;
 pub use counter::{Counter, CounterTally};
+pub mod patronage;
 pub use medicine::{Casebook, Medicine};
 pub use making::{Batch, ChestState, Dealings, Making, ITEM_KINDS};
 pub use larder::{Graded, Larder, Tally, WaterState, MAX_PANTRY};
