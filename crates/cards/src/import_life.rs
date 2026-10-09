@@ -111,15 +111,15 @@ fn scale(card: &Scale, notes: &mut Vec<String>, out: &mut String) {
     if let Some(measure) = measure { notes.push(format!("scale {}: {}; each rung is written at {}: {}", card.id, measure.why, measure.how, moved.join(", "))); }
 }
 
-/// Why the game cannot hold a modifier on this stat yet, if it cannot. A skill and a
-/// weapon type are ones the world pack defines; a habit and a pastime are ones of the
+/// Why the game cannot hold a modifier on this stat yet, if it cannot. A skill, a stress
+/// cause and a weapon type are ones the world pack defines; a habit and a pastime are ones of the
 /// cards being imported, since those of the world are these cards and nothing else.
 fn unheld(stat: &str, life: &Life<'_>) -> Option<String> {
     match Stat::parse(stat, |_| None, |_| None, |_| None, |_| None, |_| None) {
         Ok(_) => None,
         Err(StatError::Skill(skill)) => (!life.have.skills.contains(&skill)).then(|| format!("the world has no {skill} skill yet")),
         Err(StatError::Habit(habit)) => (!life.cards().any(|card| matches!(card, Card::Habit(card) if card.id == habit))).then(|| format!("the world has no {habit} habit yet")),
-        Err(StatError::Cause(cause)) => Some(format!("the world has no {cause} stress cause yet")),
+        Err(StatError::Cause(cause)) => (!life.have.stress_causes.contains(&cause)).then(|| format!("the world has no {cause} stress cause yet")),
         Err(StatError::WeaponType(kind)) => (!life.have.weapon_types.contains(&kind)).then(|| format!("the world has no {kind} weapon type yet")),
         Err(StatError::Stat(stat)) => Some(format!("the world has no {stat} stat yet")),
         // What is enjoyed and is no food group is a pastime.
@@ -530,7 +530,7 @@ mod tests {
             {"card": "pastime", "id": "search", "name": "Looking about", "describe": "An hour of it.", "needs": null, "fee": 2, "eases_per_hour": 5, "leaves": "keen", "company": "alone", "liked_by": [{"trait": "courage", "amount": 10}], "also_gives": "searching"},
             {"card": "pastime", "id": "idling", "name": "Idling", "describe": "An hour of nothing.", "needs": null, "fee": 0, "eases_per_hour": 4, "leaves": null, "company": "together", "liked_by": [], "also_gives": "golf"}
         ]}"#).unwrap();
-        let have = Inventory { skills: vec!["combat".to_owned(), "searching".to_owned()], ..Inventory::default() };
+        let have = Inventory { skills: vec!["combat".to_owned(), "searching".to_owned()], stress_causes: vec!["fear".to_owned()], ..Inventory::default() };
         let imported = import(&[part], &have);
         let text = |path: &str| imported.files.iter().find(|file| file.path == path).unwrap_or_else(|| panic!("{path} is written")).text.as_str();
         // Stress comes down from 0..1000 to 0..100 and a belief's age to whole days; no other scale moves.
