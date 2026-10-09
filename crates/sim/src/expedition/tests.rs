@@ -87,7 +87,9 @@ fn a_kept_fight_and_every_event_of_an_outing_name_it_and_a_wipe_out_keeps_its_lo
     let mut world=world_of(&outing_content(1));
     act(&mut world,P,Action::Travel {to:FIELD});
     // Three sentinels kill a novice: a fight worth keeping, on an outing nobody comes back from.
-    let fought=world.combat(&[P],FIELD,SENTINEL,3,EpisodeId(50),0,None);
+    // Each episode draws its own fight, so this is the first seeded one in which they do.
+    let (fought,after)=(0..400).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[P],FIELD,SENTINEL,3,EpisodeId(episode),0,None);(!trial.players[0].is_alive()).then_some((fought,trial))}).expect("some seeded fight kills the novice");
+    world=after;
     assert!(!fought.won&&!world.players[0].is_alive());
     let (fight,expedition)=(&world.fights[0],&world.expeditions[0]);
     assert_eq!((fight.expedition,world.expedition_of_fight(fight.id).map(|found|found.id)),(Some(expedition.id),Some(expedition.id)));

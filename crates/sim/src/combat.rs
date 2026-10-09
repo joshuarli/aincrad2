@@ -428,7 +428,17 @@ impl World {
         let significance=deaths*weights.death+maimed*weights.maimed+u32::from(raid.is_some())*weights.raid+social*weights.social;
         let result=if won {FightResult::Won}else if survivors.is_empty() {FightResult::Defeated}else if outcome.stalled {FightResult::Stalemate}else{FightResult::Fled};
         self.fought_together(&party,&setup);
-        let events=self.chronicle[event_start..].iter().filter(|event|event.location==location&&event.actors.iter().any(|id|party.contains(id))).map(|event|event.id).collect();
+        let events:Vec<EventId>=self.chronicle[event_start..].iter().filter(|event|event.location==location&&event.actors.iter().any(|id|party.contains(id))).map(|event|event.id).collect();
+        // The dead are off their outing as soon as they are counted lost, but what the fight
+        // records of them afterwards is still of the outing it was fought on.
+        if let Some(&(outing,_))=outings.first() {
+            for &event in &events {
+                if self.chronicle[event.index()].expedition.is_some() {continue;}
+                self.chronicle[event.index()].expedition=Some(outing);
+                let (kind,value)=(self.chronicle[event.index()].kind,self.chronicle[event.index()].value);
+                if let Some(name)=self.content.runtime.chronicle_name(kind) {self.expedition_event(outing,name,event,value);}
+            }
+        }
         // A boss fight is always worth keeping: it is the floor's one fight everyone will ask about.
         let (monster,count,boss,significance)=match met {
             Met::Monsters {monster,count}=>(monster,count,None,significance),
