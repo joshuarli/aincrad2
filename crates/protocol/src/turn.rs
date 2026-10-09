@@ -90,6 +90,9 @@ contract! {
         /// Give one owned serving or a unique keepsake to someone beside you.
         GiveGift { gift: Gift, to: PlayerId },
         ThrowTreat { monster: MonsterId, kind: ItemKindId, grade: u8 },
+        /// Present a cooked serving you hold at the cook-off of the town where you stand, on a
+        /// feast day before it is judged, once a day. It stays yours, for the feast.
+        EnterCookOff { kind: ItemKindId, grade: u8 },
         Buy { vendor: VendorId, item: ItemKindId, qty: u16 },
         Sell { vendor: VendorId, item: ItemKindId, qty: u16 },
         TakeQuest { quest: QuestId },

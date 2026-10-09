@@ -595,8 +595,9 @@ definition!(
     /// permille; `tempering_keys` are the keys tempering may ask for there.
     FloorLifeDef { floor:u8, weather:Vec<(Weather,u16)>, weather_note:String, scarce:Option<Stock>, tempering_keys:Vec<ItemKindId> });
 definition!(
-    /// `served` is the dish or drink every tavern has that day.
-    FeastDayDef { id:FeastDayId, name:String, title:String, day_of_year:u16, describe:String, served:ItemKindId });
+    /// `served` is the dish or drink every tavern has that day. `cook_off`, where there is one, is
+    /// the minute of the day each town's cook-off is judged and its feast shared.
+    FeastDayDef { id:FeastDayId, name:String, title:String, day_of_year:u16, describe:String, served:ItemKindId, cook_off:Option<u16> });
 definition!(ErrandDef { id:ErrandId, name:String, title:String, giver:LocationId, summary:String, needs:Vec<(ItemKindId,u16)>, reward_book:Option<ItemKindId>, reward_ingredient:Option<ItemKindId>, reward_key:Option<ItemKindId>, reward_col:u32 });
 definition!(
     /// A way to spend an hour that eases stress. `liked_by` is how much more, in permille

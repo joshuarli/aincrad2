@@ -162,6 +162,9 @@ one dish ever found is a `genuine` favourite, in a chest). Plain fare (a dish of
 asks no slotted craft. `larder/provisions.kdl` holds the plainest dishes and the food for the road; a new one needs
 its item, dish, recipe and codex line like any dish.
 
+A `feast-day` may hold a cook-off in every town: `cook-off judged=1080` is the minute of the day it is judged and
+its feast shared (1 to 1439). All five shipped feasts hold one.
+
 A dish cooked to be eaten at its table may be a comfort for a passing nerve response: `soothes "light-sleeper"
 eases=4` names the response's mark (a lifestyle trait some acute, unheld `nerve-entry` leaves) and what eating it
 eases. Eaten at a town's table by someone holding that mark, it ends the response at once with its standing effect

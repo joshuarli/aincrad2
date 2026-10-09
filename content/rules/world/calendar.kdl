@@ -8,6 +8,7 @@ feast-day "midwinter" {
     day-of-year 14
     describe "The shortest day. At home it fell beside Christmas, and people who never cared for either find they want a lit room and a cake that night."
     served "Midwinter Cream Cake"
+    cook-off judged=1080
 }
 
 feast-day "turn-of-the-year" {
@@ -15,6 +16,7 @@ feast-day "turn-of-the-year" {
     day-of-year 25
     describe "The first morning of the year. Taverns open early, the mallets come out for the rice, and everyone counts aloud how long they have been here."
     served "Rice Cake Soup"
+    cook-off judged=1080
 }
 
 feast-day "first-day-of-spring" {
@@ -22,6 +24,7 @@ feast-day "first-day-of-spring" {
     day-of-year 104
     describe "The day the fields are declared green whether or not they are. People carry food outside and sit under whichever tree is nearest to flowering."
     served "Three-Colour Dumplings"
+    cook-off judged=1080
 }
 
 feast-day "midsummer" {
@@ -29,6 +32,7 @@ feast-day "midsummer" {
     day-of-year 196
     describe "The longest day, hot and slow. Nobody goes far; taverns stand jugs of barley tea in their wells and sell it till dark."
     served "Chilled Barley Tea"
+    cook-off judged=1080
 }
 
 feast-day "harvest-day" {
@@ -36,4 +40,34 @@ feast-day "harvest-day" {
     day-of-year 290
     describe "The day the grain is reckoned in. The farms the game runs bring in a harvest no player planted, and the towns eat red rice for it anyway."
     served "Red Bean Rice"
+    cook-off judged=1080
+}
+
+// Each town's cook-off on a feast day: a cooked serving presented before the judging is put to
+// the cooking bout; the best wins, and the entrants' dishes are shared out to the town.
+verb "enter-cook-off" {
+    kind "act"
+    resolver "enter-cook-off"
+    describe "Present a cooked serving you hold at the town's cook-off on a feast day."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "cook-off-won" "feast-shared"
+}
+
+chronicle "cook-off-won" {
+    significance 500
+    actor "winner"
+    actors "rivals" max=4
+    value "dish-kind" type="item-kind"
+    second "entrants" type="number"
+}
+
+chronicle "feast-shared" {
+    significance 350
+    actor "cook"
+    actors "cooks" max=7
+    value "feast" type="feast"
+    second "servings" type="number"
 }

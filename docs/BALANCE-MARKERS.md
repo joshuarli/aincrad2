@@ -345,6 +345,16 @@ and move into the registry when the campaign closes.
 | Have tried at least three pastimes | at least 25% | at least 45% | at least 65% |
 | Coin spent on comfort and leisure, of all coin spent | 8–20% | 10–25% | 10–25% |
 | Homes with something in them a player made | at least 10% | at least 25% | at least 45% |
+| Feast-day cook-offs held, of those a town could have held | at least 50% | at least 50% | at least 50% |
+| Cook-off winners who presented their winning dish again | n/a | n/a | at least 25% |
+
+A feast day holds a cook-off in every town: entrants present a cooked serving, the cooking bout
+judges it, the best wins (with two or more entrants) and the entrants' spare servings are dealt to
+the town's table. The first row reads, of the cook-offs the towns could have held on the feast days
+passed, the share that were held (a win needs two entrants); its details give the entrants, the
+feasts shared and the servings dealt. The second reads, of the living who won one, the share who
+presented the winning dish again at a later cook-off. Both are watch rows with proposed bands; the
+shipped year's feasts fall on days 14, 25 and 104, so day 7 reads none.
 
 Leisure has a ceiling because a town at play clears nothing, and a floor because a
 front that never rests breaks. Both ends are failures.

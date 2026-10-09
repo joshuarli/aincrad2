@@ -32,7 +32,7 @@ impl World {
     fn work_bout(&mut self,id:PlayerId,subject:Subject,profile:a2_battle::WorkProfileId)->u8 {
         let record=self.work_record(id,subject,profile);let grade=record.grade;self.keep_work_record(record);grade
     }
-    fn work_record(&self,id:PlayerId,subject:Subject,profile:a2_battle::WorkProfileId)->Record {
+    pub(crate) fn work_record(&self,id:PlayerId,subject:Subject,profile:a2_battle::WorkProfileId)->Record {
         let def=&self.battle.work[profile.index()];
         let skill=match subject {Subject::Recipe(recipe)=>self.players[id.index()].proficiency.get(&self.content.recipes[recipe.index()].craft).map_or(0,|value|u16::try_from(a2_base::fixed::mul_div(i64::from(value.get()),self.rate(id,a2_content::stats::Stat::Reach(self.content.recipes[recipe.index()].craft)),1000).clamp(0,1000)).expect("proficiency fits")),Subject::Fish(fish)=>{
             let strength=self.content.fish.iter().find(|def|def.item==fish).and_then(|def|def.strength).expect("a named fish has authored strength");

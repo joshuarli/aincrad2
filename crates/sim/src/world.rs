@@ -85,6 +85,8 @@ pub struct World {
     pub first_made:Vec<RecipeId>,
     /// Every count of something made or caught that is followed from hand to hand, by its id.
     pub lots:Vec<crate::life::Lot>,
+    /// Each town's cook-off of the day, by town, while it takes entries; none outlives its feast day.
+    pub cook_offs:Vec<crate::life::larder::feast::CookOff>,
     #[serde(skip)] pub trace_player:Option<PlayerId>,
     /// Everyone else whose decisions are traced too, ascending.
     #[serde(skip)] pub traced:Vec<PlayerId>,
@@ -148,7 +150,7 @@ impl World {
             work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],goal_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
-            moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
+            moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),cook_offs:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         world.ledger.money_source(crate::ledger::MoneySource::Birth,world.money_initial);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
@@ -330,6 +332,7 @@ impl World {
                 EventKind::TavernSession {location,slot}=>self.gossip(location,slot),
                 EventKind::BossReset {boss} if self.bosses[boss.index()].fallen.is_none()&&self.bosses[boss.index()].hp>0=>{let state=&mut self.bosses[boss.index()];state.hp=self.content.bosses[boss.index()].phases.iter().map(|p|p.hp).sum();state.phase=0;state.engaged_by=None;state.injuries.clear();state.gear.clear();state.equipment_kept=false;state.guards.clear();state.killer=None;state.extracted.clear();},
                 EventKind::GuildMeal {day}=>{if self.time.day()==day {self.daily_guild_halls();}},
+                EventKind::CookOffJudged {day}=>self.judge_cook_offs(day),
                 EventKind::GuildMeetingDeadline {group,until}=>{if self.groups[group.index()].guild.meeting.as_ref().is_some_and(|meeting|meeting.until==until){self.guild_meeting_review(group);}},
                 EventKind::DayStart=>{self.day_start();},
                 EventKind::ConditionEnd {player,condition,until}=>self.end_condition(player,condition,until),

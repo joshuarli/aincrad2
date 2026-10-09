@@ -105,6 +105,8 @@ pub(super) const SPECS:&[Spec]=&[
     Spec {section:"Home and leisure",marker:"Have tried at least three pastimes",gate:false,kind:CheckpointKind::Day,bands:["at least 25%","at least 45%","at least 65%"]},
     Spec {section:"Home and leisure",marker:"Coin spent on comfort and leisure, of all coin spent",gate:false,kind:CheckpointKind::Day,bands:["8–20%","10–25%","10–25%"]},
     Spec {section:"Home and leisure",marker:"Homes with something in them a player made",gate:false,kind:CheckpointKind::Day,bands:["at least 10%","at least 25%","at least 45%"]},
+    Spec {section:"Home and leisure",marker:"Feast-day cook-offs held, of those a town could have held",gate:false,kind:CheckpointKind::Day,bands:["at least 50%","at least 50%","at least 50%"]},
+    Spec {section:"Home and leisure",marker:"Cook-off winners who presented their winning dish again",gate:false,kind:CheckpointKind::Day,bands:["n/a","n/a","at least 25%"]},
     Spec {section:"Knowledge",marker:"Fights outside begun in a place the person held a danger belief about",gate:false,kind:CheckpointKind::Day,bands:["at least 80%","at least 85%","at least 90%"]},
     Spec {section:"Knowledge",marker:"Paid sales of knowledge in the week, per 100 living",gate:false,kind:CheckpointKind::Day,bands:["at least 3","at least 5","at least 8"]},
     Spec {section:"Knowledge",marker:"Scouts and brokers who sold or told something used that week",gate:false,kind:CheckpointKind::Day,bands:["at least 40%","at least 50%","at least 60%"]},

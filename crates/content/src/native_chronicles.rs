@@ -1116,6 +1116,18 @@ macro_rules! native_chronicles {
                 recipe: RecipeId => value("recipe", Recipe, false, 0),
                 hands: i32 => second("hands", Number, false, 0),
             }
+            CookOffWon("cook-off-won", false, None) {
+                winner: PlayerId => actor("winner", Person, false, 0),
+                rivals: FixedVec<PlayerId,4> => actors("rivals", Person, false, 4),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+                entrants: i32 => second("entrants", Number, false, 0),
+            }
+            FeastShared("feast-shared", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                cooks: FixedVec<PlayerId,7> => actors("cooks", Person, false, 7),
+                feast: FeastDayId => value("feast", Feast, false, 0),
+                servings: i32 => second("servings", Number, false, 0),
+            }
             MealRecalled("meal-recalled", true, None) {
                 eater: PlayerId => actor("eater", Person, false, 0),
                 loved: Option<PlayerId> => actor_optional("loved", Person, true, 0),

@@ -386,6 +386,7 @@ impl World {
 fn hooked<'a>(larder:&'a mut Larder,fare:&FareDef,habit:HabitId)->&'a mut bool {if habit==fare.alcohol {&mut larder.hooked_on_drink}else{&mut larder.hooked_on_cups}}
 
 mod remember;
+pub mod feast;
 #[cfg(test)]
 pub(crate) mod provisions;
 #[cfg(test)]

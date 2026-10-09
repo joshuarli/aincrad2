@@ -117,6 +117,7 @@ impl World {
             Act::NameMoment {moment,name}=>self.name_moment(id,moment,&name)?,
             Act::GiveKeepsake {item,to}=>self.give_keepsake(id,item,to)?,
             Act::GiveGift {gift,to}=>self.give_gift(id,gift,to)?,
+            Act::EnterCookOff {kind,grade}=>self.enter_cook_off(id,kind,grade)?,
             Act::ThrowTreat {monster,kind,grade}=>self.throw_treat(id,monster,kind,grade)?,
             Act::AskTurnBack=>self.ask_turn_back(id)?,
             Act::Light {kind}=>self.light_nerve(id,kind)?,

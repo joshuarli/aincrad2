@@ -293,7 +293,10 @@ memory is live: one once cooked with someone they now mourn, or the first meal a
 raid again, and then a dish family handed down to them when the one who taught it is at the table; a cook offers
 family standing with them a home recipe by a free lesson, and a pupil takes one from family though they do not cook,
 [RELATIONSHIPS.md](RELATIONSHIPS.md) §6) at a kitchen or campfire, before resting
-and, for a follower, by leaving the company; they do not rest or wait hungry. Setting out from a safe place (the next
+and, for a follower, by leaving the company; they do not rest or wait hungry. On a feast day, where a town's cook-off
+is open, whoever holds a cooked serving enters the best of it (a dish that won before first), and someone with cooking
+slotted who holds none cooks the finest dish they can for it (again a dish that won before first), at
+`enter-cook-off-priority`. Setting out from a safe place (the next
 plan step leaves it), a person eats a meal cooked there if less than `departure-margin` of the last remains, and, short
 of `reserve-meals` servings of food that keeps or ingredients safe raw, cooks food that keeps to pack. Raw food is for
 the hungry with nothing else, and never what might turn on them.

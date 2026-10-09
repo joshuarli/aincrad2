@@ -81,8 +81,9 @@ the same subjective decision state.
 - **`self.larder`** is the pantry (ascending by kind, then grade), the dishes of the last
   meals (latest first), what has been drunk since midnight, and `remembered`: at most
   three meals the person remembers, newest first, each `{dish, memory, event, recalled}`.
-  `memory` is `{"with-loved": {"loved": id}}` (cooked with someone loved at the table) or
-  `{"after-boss": {"boss": id}}` (the first meal cooked after a boss they fought fell);
+  `memory` is `{"with-loved": {"loved": id}}` (cooked with someone loved at the table),
+  `{"after-boss": {"boss": id}}` (the first meal cooked after a boss they fought fell) or
+  `{"cook-off-won": {"feast": id}}` (the dish that won a feast's cook-off);
   `event` is the chronicle event that told it and `recalled` whether it has been eaten
   again for what it remembers (fixture `tests/conformance/larder-status.json`).
 - **`self.making`** is stocks, parts, known recipes (ascending), what stands until it is
@@ -226,6 +227,11 @@ lie if Haru doesn't believe the Hollow's danger is 9.
   two have spoken, and each keeps of the other what they do. Every `tell` that
   succeeds also passes what the two know of the people both know
   ([knowledge-and-social.md §4](knowledge-and-social.md#news-of-people)).
+- `enter-cook-off {kind, grade}` presents a cooked serving the player holds at the cook-off
+  of the town where they stand, on a feast day that holds one, before it is judged, once a
+  day; the dish's recipe is put to the cooking bout with the player's own skill, and the
+  serving stays theirs for the feast. Off a feast day, out of town, after the judging or a
+  second time it fails `not-allowed-here`; without the serving, `missing-items`.
 - `propose` and `tell` may carry `via`: the offer storylet that produced them
   ([STORYLETS.md](STORYLETS.md)). It identifies the authored offer behind
   the message and consumes its cooldown after successful application. `apply`
@@ -334,6 +340,10 @@ parts plainly gone, the state of their wounds, their party, raid and band or gui
 ids with any guild rank, a spouse, a crime mark, how their nerve looks (a band, and
 whether they have asked to turn back). None of it reveals distant players, other
 group rosters or private intentions.
+
+On a feast day that holds a cook-off, `here.life.leisure.cook_off` shows the town's cook-off
+while it is open: the minute it is judged (`judged_at`), how many have entered and whether the
+player has; it is absent elsewhere and after the judging.
 
 Local perception contains the visible inn's fee and coverage duration, local
 vendors' stock, buyback quotes for the player's inventory, and repair and upgrade

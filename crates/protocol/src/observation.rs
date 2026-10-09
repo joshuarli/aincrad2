@@ -109,10 +109,11 @@ contract! {
         pub remembered: Vec<RememberedMeal> }
 
     /// What made a meal one to remember, fixed when it was cooked: someone loved was at the
-    /// table, or it was the first the cook made after a boss they fought fell.
+    /// table, it was the first the cook made after a boss they fought fell, or it won a feast's
+    /// cook-off.
     #[derive(Copy)]
     #[serde(rename_all = "kebab-case")]
-    pub enum MealMemory { WithLoved { loved: PlayerId }, AfterBoss { boss: BossId } }
+    pub enum MealMemory { WithLoved { loved: PlayerId }, AfterBoss { boss: BossId }, CookOffWon { feast: FeastDayId } }
 
     /// A meal the person remembers: the dish, why, the event that told it, and whether it has
     /// been eaten again for what it remembers.
@@ -190,10 +191,15 @@ contract! {
     pub struct AtLeisure { pub player: PlayerId, pub pastime: PastimeId }
 
     /// What leisure finds at a place: whether its market is on, the feast day being kept,
-    /// the pastimes to be had, ascending, who is at one, and who is plainly keeping to
-    /// themselves because their nerve has broken.
+    /// the pastimes to be had, ascending, who is at one, who is plainly keeping to
+    /// themselves because their nerve has broken, and the cook-off of the feast while it is open.
     #[derive(Default)]
-    pub struct LocalLeisure { pub market_day: bool, pub feast: Option<FeastDayId>, pub pastimes: Vec<PastimeOffer>, pub at_leisure: Vec<AtLeisure>, pub withdrawn: Vec<PlayerId> }
+    pub struct LocalLeisure { pub market_day: bool, pub feast: Option<FeastDayId>, pub pastimes: Vec<PastimeOffer>, pub at_leisure: Vec<AtLeisure>, pub withdrawn: Vec<PlayerId>,
+        pub cook_off: Option<CookOffStatus> }
+
+    /// A town's cook-off on a feast day, open until `judged_at`: how many have entered, and
+    /// whether the person has.
+    pub struct CookOffStatus { pub judged_at: SimTime, pub entrants: u16, pub entered: bool }
 
     /// A water of the place that the person could fish, and what is left in it of the day's fish.
     pub struct WaterHere { pub water: WaterId, pub stock: u16 }

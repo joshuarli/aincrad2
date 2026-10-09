@@ -294,12 +294,14 @@ pub fn family(marriage:Option<&a2_protocol::MarriageStatus>,courtships:&[a2_prot
 }
 
 /// Whether what a remembered meal remembers is live for the one who remembers it: the one it was
-/// cooked with is someone they mourn, or, for the first meal cooked after a boss fell, they are in a
-/// formed raid again. The world and every controller read it here, so both mean the same by it.
-pub fn memory_live(memory:&a2_protocol::MealMemory,losses:&[a2_protocol::LossStatus],in_raid:bool)->bool {
+/// cooked with is someone they mourn; for the first meal cooked after a boss fell, they are in a
+/// formed raid again; for a dish that won a cook-off, a cook-off is open where they stand. The
+/// world and every controller read it here, so both mean the same by it.
+pub fn memory_live(memory:&a2_protocol::MealMemory,losses:&[a2_protocol::LossStatus],in_raid:bool,cook_off_open:bool)->bool {
     match *memory {
         a2_protocol::MealMemory::WithLoved {loved}=>losses.iter().any(|loss|loss.deceased==loved),
         a2_protocol::MealMemory::AfterBoss {..}=>in_raid,
+        a2_protocol::MealMemory::CookOffWon {..}=>cook_off_open,
     }
 }
 

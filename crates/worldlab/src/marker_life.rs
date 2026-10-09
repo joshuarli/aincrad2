@@ -133,7 +133,7 @@ const BODY:&str="Body, food and medicine";
 const HOME:&str="Home and leisure";
 const NERVE_ROWS:&[&str]=&["Calm or uneasy","Shaken or worse","Worn down or broken","Have broken at least once","Days for someone who reached shaken to be back below strained, median","The same, for the slowest tenth","Took some relief within a day of reaching shaken","Largest single source of relief (bed and home, bath, drink, company, pastimes, meals, being inspired), of all stress lifted","Each of those sources, of all stress lifted","Front person-days at worn down or broken","Carrying a lasting mark","Deaths within a day of a break","Passing responses a comfort meal soothes, soothed by one"];
 const BODY_ROWS:&[&str]=&["Field and front starting the day below half health","Serious wounds treated within a day, by anyone","Wounds dressed by another player, not a shop or oneself","Wounds that become infected","Days from a serious wound to fighting outside again, median","Front person-days unfit for any reason (wound, sickness, nerve, no weapon)","Well-fed","Person-days with no meal","Remedies bought or made that were used within a week","Those who lost a part and have a made one within a week","Carry a habit","Mourners who remember a meal cooked with the one they mourn, who have eaten it again","Recipes family handed down that their pupils have since cooked"];
-const HOME_ROWS:&[&str]=&["Keep a home, not a bed by the night","Housed who are turned out in the week","Waking hours at leisure (pastimes, the tavern, the bath)","The same, on the front","Any one pastime, of leisure hours","Have tried at least three pastimes","Coin spent on comfort and leisure, of all coin spent","Homes with something in them a player made"];
+const HOME_ROWS:&[&str]=&["Keep a home, not a bed by the night","Housed who are turned out in the week","Waking hours at leisure (pastimes, the tavern, the bath)","The same, on the front","Any one pastime, of leisure hours","Have tried at least three pastimes","Coin spent on comfort and leisure, of all coin spent","Homes with something in them a player made","Feast-day cook-offs held, of those a town could have held","Cook-off winners who presented their winning dish again"];
 
 fn put(rows:&mut Vec<Value>,section:&str,marker:&str,day:u32,row:Value) {
     if let Some(existing)=rows.iter_mut().find(|row|row["section"]==section&&row["marker"]==marker&&row["day"]==day) {*existing=row;}else{rows.push(row);}
@@ -165,6 +165,9 @@ fn at_day(world:&World,day:u32,rows:&mut Vec<Value>) {
     put(rows,BODY,BODY_ROWS[10],day,share(BODY,BODY_ROWS[10],day,living.iter().filter(|person|person.habits.iter().any(|habit|habit.level>0)).count(),total));
     put(rows,BODY,BODY_ROWS[11],day,remembered_meals(world,&living,day));
     put(rows,BODY,BODY_ROWS[12],day,family_recipes(world,&living,day));
+    let (held,again)=feasts(world,&living,day);
+    put(rows,HOME,HOME_ROWS[8],day,held);
+    put(rows,HOME,HOME_ROWS[9],day,again);
     put(rows,HOME,HOME_ROWS[0],day,share(HOME,HOME_ROWS[0],day,living.iter().filter(|person|person.home.dwelling.is_some()).count(),total));
     let homes:Vec<_>=world.dwellings.iter().filter(|home|home.tenants.iter().any(|id|world.players[id.index()].is_alive())).collect();
     let furnished=homes.iter().filter(|home|home.furnishings.iter().any(|item|world.items[item.index()].maker.is_some())).count();
@@ -184,6 +187,23 @@ fn at_day(world:&World,day:u32,rows:&mut Vec<Value>) {
     let following=deaths.iter().filter(|death|death.actors.first().is_some_and(|actor|breaks.iter().any(|event|event.actors.first()==Some(actor)&&event.time<=death.time&&death.time.0-event.time.0<=1440))).count();
     put(rows,NERVE,NERVE_ROWS[11],day,share(NERVE,NERVE_ROWS[11],day,following,deaths.len()));
     put(rows,NERVE,NERVE_ROWS[12],day,comfort_meals(world,&breaks,day));
+}
+
+/// Feasts and their cook-offs through the day: of the cook-offs the towns could have held on the
+/// feast days passed (each town on each feast day that holds one), the share that were held, with
+/// their entrants and the servings dealt to the towns; and of the living who won one, the share who
+/// presented the winning dish again at a later one: an earlier win changing a later choice.
+fn feasts(world:&World,living:&[&a2_sim::state::Player],day:u32)->(Value,Value) {
+    let feast_days=(0..=world.time.day()).filter(|day|world.content.feast_on(*day).is_some_and(|feast|feast.cook_off.is_some())).count();
+    let could=feast_days*world.content.towns.len();
+    let won:Vec<_>=named(world,"cook-off-won",world.time.0).collect();
+    let shared:Vec<_>=named(world,"feast-shared",world.time.0).collect();
+    let mut held=share(HOME,HOME_ROWS[8],day,won.len(),could);
+    held["details"]=json!({"entrants":won.iter().filter_map(|event|event.second).sum::<i32>(),"feasts_shared":shared.len(),"servings_dealt":shared.iter().filter_map(|event|event.second).sum::<i32>(),"feast_days_passed":feast_days});
+    let won_before=|meal:&a2_protocol::RememberedMeal|matches!(meal.memory,a2_protocol::MealMemory::CookOffWon {..});
+    let winners:Vec<_>=living.iter().filter(|person|person.larder.remembered.iter().flatten().any(won_before)).collect();
+    let again=winners.iter().filter(|person|person.larder.remembered.iter().flatten().any(|meal|won_before(meal)&&meal.recalled)).count();
+    (held,share(HOME,HOME_ROWS[9],day,again,winners.len()))
 }
 
 /// Of the recipes family handed down to the living, the share their pupils have since cooked: being
@@ -325,7 +345,7 @@ fn gap_reason(section:&str,index:usize)->&'static str {
     match section {
         NERVE=>match index {12=>"no verified snapshot with the chronicle of breaks and comfort meals",4|5=>"historical falling nerve bands and their threshold shifts are not captured",6=>"initial stress state or complete shaken/relief receipts are unavailable",7|8=>"complete relief receipts and attribution are unavailable",9=>"living front level and nerve band intervals are not captured",_=>"no verified snapshot or required nerve receipts"},
         BODY=>match index {12=>"no verified snapshot of the recipes family handed down",11=>"no verified snapshot of who mourns whom and what they remember",0=>"daily starting health and outside activity cohort are not captured",1=>"wound creation and treatment receipts lack a shared wound identity and treatment timestamp",3=>"wound creation trace excludes dungeon wounds",4=>"a wound's creation cannot be linked to subsequent outside combat",5=>"historical health, sickness, weapon and nerve fitness intervals are not captured",6=>"pack has no authored fed condition",7=>"pack has no meal-day accounting",8=>"remedy acquisitions and uses are not joined by unit identity for ordinary stock",9=>"lost parts and fitted replacements lack a shared recorded part course",_=>"no verified physical-care observation"},
-        HOME=>match index {1=>"weekly housed cohort entries and exits are not available at the required boundary",2|3=>"complete waking leisure episode purposes are not captured",4=>"specialised pastime episodes do not retain complete pastime identity",5=>"some pastimes have no lifetime earning counter; bounded recent pastimes are not lifetime history",6=>"comfort goods and player payments are not classified",_=>"no verified housing observation"},
+        HOME=>match index {8|9=>"no verified snapshot of the feast days and their cook-offs",1=>"weekly housed cohort entries and exits are not available at the required boundary",2|3=>"complete waking leisure episode purposes are not captured",4=>"specialised pastime episodes do not retain complete pastime identity",5=>"some pastimes have no lifetime earning counter; bounded recent pastimes are not lifetime history",6=>"comfort goods and player payments are not classified",_=>"no verified housing observation"},
         _=>"unknown marker section",
     }
 }

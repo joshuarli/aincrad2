@@ -16,6 +16,8 @@ use crate::agent::Deliberation;
 use a2_model::reckon::{drunk_at, sold_grade};
 use crate::view::AgentView;
 
+mod feast;
+
 /// Something to eat or drink that is in the pantry, where it costs nothing more, or for
 /// sale where the person stands; and how many of it there are to be had.
 #[derive(Clone, Copy)]
@@ -78,7 +80,8 @@ pub(in crate::agent) fn soothes_me(view: &AgentView<'_>, content: &Content, dish
 /// Whether the person remembers a dish for something that is live for them now: it was cooked with
 /// someone they mourn, or it was the first meal after a boss fell and they are in a raid again.
 pub(in crate::agent) fn remembers(view: &AgentView<'_>, dish: ItemKindId) -> bool {
-    view.me.larder.remembered.iter().any(|meal| meal.dish == dish && a2_model::reckon::memory_live(&meal.memory, &view.me.nerve.losses, view.me.raid.is_some()))
+    let cook_off = view.here.life.leisure.cook_off.as_ref().is_some_and(|open| !open.entered);
+    view.me.larder.remembered.iter().any(|meal| meal.dish == dish && a2_model::reckon::memory_live(&meal.memory, &view.me.nerve.losses, view.me.raid.is_some(), cook_off))
 }
 /// Whether the recipe was handed down to the person by family who stand with them now: cooking it
 /// is cooking for them.
@@ -271,6 +274,8 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
         let (score, action) = (i32::from(fare.eat_score), cook.action.clone());
         if outweighs(view, content, score, &action) { found.push(Candidate { score, acts: cook.acts, action: Some(action) }); }
     }
+    // A feast day's cook-off is entered, or cooked for, while it is open.
+    found.extend(feast::candidates(view, content, spare, cooking_failed(view)));
     found.extend(evening(view, content, fare, free, spare));
     found
 }
@@ -631,6 +636,36 @@ mod tests {
         actor.me.making.handed_down = vec![HandedDown { recipe: toasting, from: partner, event: EventId(3), hands: 1, cooked: true }];
         actor.me.making.recipes = vec![toasting];
         assert_eq!(lessons(&actor, &content), []);
+    }
+
+    #[test]
+    fn at_an_open_cook_off_a_serving_held_is_entered_and_a_cook_with_none_cooks_the_finest_or_the_dish_that_won_before() {
+        let (content, table) = laid();
+        let (mut content, mut actor, flour, bannock, toast, toasting) = with_toast(&content, &table);
+        content.recipes[toasting.index()].difficulty = 30;
+        let grocer = actor.here.vendors[0].vendor;
+        actor.me.conditions = vec![holding(table.fed, 500)];
+        actor.here.life.leisure.cook_off = Some(CookOffStatus { judged_at: SimTime(1080), entrants: 2, entered: false });
+        let entered = |actor: &Observation, content: &Content| offered(actor, content).into_iter().flat_map(|candidate| candidate.acts).filter(|act| matches!(act, Act::EnterCookOff { .. })).collect::<Vec<_>>();
+        // Holding servings, the better is entered; once entered, nothing more.
+        let mut holder = actor.clone();
+        holder.me.larder.pantry = vec![kept(table.bread, 2, 1), kept(toast, 3, 1)];
+        assert_eq!(entered(&holder, &content), [Act::EnterCookOff { kind: toast, grade: 3 }]);
+        holder.here.life.leisure.cook_off.as_mut().unwrap().entered = true;
+        assert_eq!(entered(&holder, &content), []);
+        // A cook holding none cooks the finest dish they can follow for it; someone who does not cook does not.
+        assert!(offered(&actor, &content).iter().all(|candidate| candidate.action.is_none()), "fed, and no cook: nothing to cook");
+        let mut cook = actor.clone();
+        cook.me.skills.push(SkillStatus { slot: 1, skill: SkillId(3), proficiency: Permille::new(300) });
+        let score = content.agent_scoring.enter_cook_off_priority;
+        assert_eq!(offered(&cook, &content), [Candidate { score, acts: vec![Act::Buy { vendor: grocer, item: flour, qty: 3 }], action: make(toasting) }]);
+        // Two cooks alike, but one won a cook-off with the bannock: that one cooks it again.
+        let mut winner = cook.clone();
+        winner.me.larder.remembered = vec![RememberedMeal { dish: table.bread, memory: MealMemory::CookOffWon { feast: FeastDayId(0) }, event: EventId(8), recalled: false }];
+        assert_eq!(offered(&winner, &content)[0].action, make(bannock));
+        // With no cook-off open, neither cooks for one.
+        winner.here.life.leisure.cook_off = None;
+        assert!(offered(&winner, &content).iter().all(|candidate| candidate.action.is_none()));
     }
 
     #[test]

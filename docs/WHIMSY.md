@@ -179,6 +179,12 @@ look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
 - **Comfort at the right table.** A dish may soothe a passing nerve response (`soothes` on the dish): eaten at a
   town's table by someone holding that response's mark, it ends it at once and eases ([STRESS.md](STRESS.md) §6.2).
   Someone carrying such a mark eats or cooks the dish that soothes it before any other.
+- **Feasts and cook-offs.** A feast day holds a cook-off in every town until the evening (`cook-off judged=` on the
+  feast). Anyone holding a cooked serving presents it (`enter-cook-off`), and their recipe is put to the cooking bout,
+  their own hand on it, under the eye of the town; a cook holding none cooks the finest dish they can for it. At the
+  judging the best entry wins, with two or more (`cook-off-won`), and its cook remembers the dish and presents it again
+  at the next; then the feast is cooked by many hands: each entrant keeps one serving and deals the rest at the table
+  to those of the town who have none (`feast-shared`). No col changes hands; the prize is the name.
 - **Food that remembers.** A meal cooked with someone loved at the table (a spouse, a partner, a friend), or the
   first a cook makes after a boss they fought fell, is one its cook remembers once they eat of it (`meal-shared`,
   `victory-meal`). A person remembers three such meals at most, the newest pushing out the oldest; every other meal
