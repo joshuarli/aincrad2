@@ -1,10 +1,31 @@
 {
-  "pantry": [ { "kind": 12, "grade": 3, "qty": 2 } ],
-  "last_meals": [ 12, 30 ],
+  "pantry": [
+    {
+      "kind": 12,
+      "grade": 3,
+      "qty": 2
+    }
+  ],
+  "last_meals": [
+    12,
+    30
+  ],
   "drunk_today": 0,
   "signature": 12,
   "houses": [
-    { "keeper": 5, "visits": 3, "last_day": 14, "left": false },
-    { "keeper": 9, "visits": 1, "last_day": 15, "left": true }
-  ]
+    {
+      "keeper": 5,
+      "visits": 3,
+      "last_day": 14,
+      "left": false
+    },
+    {
+      "keeper": 9,
+      "visits": 1,
+      "last_day": 15,
+      "left": true
+    }
+  ],
+  "remembered": [],
+  "last_counter": null
 }

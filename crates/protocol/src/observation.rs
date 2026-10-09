@@ -125,6 +125,7 @@ contract! {
     #[derive(Default)]
     pub struct LarderStatus { pub pantry: Vec<Graded>, pub last_meals: Vec<ItemKindId>, pub drunk_today: u16,
         /// The few meals the person remembers, the newest first.
+        #[serde(default)]
         pub remembered: Vec<RememberedMeal>,
         /// The dish the person's own cooking is called by, once diners have praised one enough.
         #[serde(default)]

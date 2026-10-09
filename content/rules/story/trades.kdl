@@ -5,38 +5,6 @@ pack "story"
 // is to be tried against saved runs before it is trusted; one that matches in no world, or
 // in more than a tenth of lives, is rewritten or dropped.
 
-// Five different people came to one keeper's counter for a fine dish. A counter's meal is
-// told only when the dish served was fine, so this is a cook people came back for.
-storylet "the-cook-everyone-waits-for" {
-    kind "observe"
-    stage "meal" {
-        kind "counter-meal"
-        bind "keeper" "k"
-        bind "diner" "d"
-    }
-    per "k"
-    distinct "d"
-    at-least 5
-    cast "k"
-    weight 850
-    told "k" "Kept a counter that five different people came to for a fine dish."
-    history "work" "By day {last-day}, five different people had come to {k}'s counter for a fine dish."
-}
-
-fixture "the-cook-everyone-waits-for" {
-    event "m1" kind="counter-meal" day=1 { keeper 1; diner 11; dish-kind 0 }
-    event "m2" kind="counter-meal" day=2 { keeper 1; diner 12; dish-kind 0 }
-    event "back" kind="counter-meal" day=3 { keeper 1; diner 11; dish-kind 0 }
-    event "m3" kind="counter-meal" day=4 { keeper 1; diner 13; dish-kind 0 }
-    event "m4" kind="counter-meal" day=5 { keeper 1; diner 14; dish-kind 0 }
-    event "elsewhere" kind="counter-meal" day=5 minute=30 { keeper 2; diner 15; dish-kind 0 }
-    event "m5" kind="counter-meal" day=6 { keeper 1; diner 15; dish-kind 0 }
-    expect "m5" 1
-    miss "back" at="tally"
-    miss "m4" at="tally"
-    miss "elsewhere" at="tally"
-}
-
 // One diner went back to the same counter for a fine dish a third time: a regular.
 storylet "a-regular-at-the-counter" {
     kind "observe"

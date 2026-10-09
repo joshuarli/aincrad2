@@ -31,5 +31,8 @@
       "event": 95,
       "recalled": true
     }
-  ]
+  ],
+  "signature": null,
+  "houses": [],
+  "last_counter": null
 }
