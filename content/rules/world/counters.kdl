@@ -22,6 +22,14 @@ counter "rules" {
     // A keeper asks what a serving's makings and kitchen hours cost, and half as much again
     // for the work.
     markup 500
+    // A dish served to another at a counter or a table, at least this good and doing them no
+    // harm, is praise of it to whoever served it; the dish of a cook's praised six times, and
+    // more than any other of theirs, is called by the cook's name. A stall, capped below it,
+    // earns no name.
+    signature-grade 3
+    signature-praise 6
+    // A diner served at one keeper's counter three times is that house's regular.
+    regular-visits 3
 }
 
 verb "open-counter" {
@@ -32,18 +40,18 @@ verb "open-counter" {
     max-minutes 0
     fatigue-per-hour 0
     learns
-    chronicle "counter-opened" "counter-closed"
+    chronicle "counter-opened" "counter-closed" "menu-posted"
 }
 
 verb "post-menu" {
     kind "act"
     resolver "post-menu"
-    describe "Post a new menu, with its prices, at the counter you keep."
+    describe "Post a new menu, with its prices, at the counter you keep: a dish at no price is given away."
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
     learns
-    chronicle
+    chronicle "menu-posted"
 }
 
 verb "close-counter" {
@@ -76,7 +84,7 @@ verb "order" {
     max-minutes 0
     fatigue-per-hour 0
     learns
-    chronicle "counter-meal"
+    chronicle "counter-meal" "meal-given"
 }
 
 // A fine dish served at a counter is remembered, and the one who served it: liked for it,

@@ -74,7 +74,7 @@ belief does: told in taverns, written in a guide, held on someone's word at one 
 hop, forgotten if nobody repeats it. The `deed` fact holds at most 24 a head; its
 eagerness and decay are each deed kind's own.
 
-Twenty-nine kinds are authored:
+Thirty-four kinds are authored:
 
 | Admired | Feared or despised |
 |---|---|
@@ -83,7 +83,7 @@ Twenty-nine kinds are authored:
 | `discovered`, `named-catch`, `crafted-finest` | `thief`, `robber`, `briber` |
 | `kept-word`, `taught-craft`, `mended-wounds` | `false-witness`, `false-accuser` |
 | `duel-won`, `guild-founder`, `guild-open-hand` | `duel-lost`, `duel-refused`, `refused-help` |
-| `faithful-care` | `admitted-betrayal` |
+| `faithful-care`, `named-dish`, `fed-the-hungry`, `well-reviewed` | `admitted-betrayal`, `served-bad-meal`, `ill-reviewed` |
 
 A broken promise for lack of col or goods (the person could not, rather than would
 not) carries no `broken-word` deed and no karma.
@@ -112,6 +112,17 @@ A deed is known where its witnesses went and to whom they talked. The hero of th
 first floor is nobody on the third until the news walks there. A deed done before no
 witness is no fame until its doer tells it, and a person's account of their own deed
 is held at most at `brag-confidence` (350).
+
+**Songs.** A deed can become a song of a town's tavern ([knowledge-and-social.md
+§4](knowledge-and-social.md#4-gossip)): someone who holds a deed of another's surely, one that
+weighs at least the `bar` rules' `song-weight`, makes a song of it there (`make-song`; nobody
+sings their own, a town sings a deed of one person once and at most `songs-per-town` songs,
+the oldest giving way, and nobody makes a second within `song-days`). At every session of
+that tavern everyone but its subject hears the deed at `song-confidence`, as the maker's
+account one hop on, so the deed reaches the whole room at once where talk passes a few facts a
+pair, and each new holder adds to its subject's name, the Fame figure and the Registry board.
+Hearing the same song again adds nothing: it is one account. Native bartenders make songs of
+the loudest admired deeds they hold.
 
 ### 2.4 What it costs
 
@@ -150,6 +161,13 @@ The castle is a game, and games keep score.
   later board drops them.
 - The Registry registers guilds ([GUILDS.md](GUILDS.md) §3.2) and keeps bounties,
   accusations and postings (§4.5, §5.4). It is run by the game and takes no bribe.
+- A town's notice board also carries **reviews**: anyone who ate at a counter may, within
+  the patronage rules' `review-days`, post a rating of its keeper there (`review`), its
+  stars the meal's grade; one review a house on each board, the latest, standing
+  `review-stands` days. Stars at or above `praise-stars` are the keeper's `well-reviewed`
+  deed, at or below `pan-stars` their `ill-reviewed` deed: those present learn it when it is
+  posted, and readers at their daily review at `board-confidence`, from the board. A review
+  is the critic's own word, not the Registry's tally, so it can say any house, known or not.
 
 The report shows the figure as a level: **Citizen** below 1,500; **Established** from
 1,500 (the cost threshold); **Distinguished** from 5,000; **Illustrious** from
@@ -428,10 +446,10 @@ is; callous is what happened to them.
 | Where | What |
 |---|---|
 | World pack | deed kinds; `deed`, `karma` and `luck` lines on chronicle kinds; facts `deed`, `luck`, `bounty`, `player-attacked`, `player-killed`; chance rows with `lean`; the fortune table; crime, violence and renown rules; the four innate traits |
-| Chronicle | `fortune`, `stole`, `robbed`, `caught-stealing`, `bribe-offered`, `bribe-taken`, `bribe-refused`, `silence-broken`, `false-witness`, `accused`, `posted`, `posting-fell`, `marked`, `penance-done`, `bounty-posted`, `bounty-paid`, `duel`, `duel-lost`, `duel-refused`, `attacked-player`, `killed-player`. A deed passing from mouth to mouth is a propagation record, not a chronicle kind |
-| Protocol | acts `lift`, `steal`, `rob`, `accuse`, `answer-posting`, `attack-player`, `post-bounty`; proposals `Duel`, `Bribe`; `SelfStatus` carries the fame rung, mark and local Registry; a perceived person carries their mark |
+| Chronicle | `fortune`, `stole`, `robbed`, `caught-stealing`, `bribe-offered`, `bribe-taken`, `bribe-refused`, `silence-broken`, `false-witness`, `accused`, `posted`, `posting-fell`, `marked`, `penance-done`, `bounty-posted`, `bounty-paid`, `duel`, `duel-lost`, `duel-refused`, `attacked-player`, `killed-player`, and a deed made a tavern song and sung to people who had not heard of it (`song-made`, `song-sung`). A deed passing from mouth to mouth is a propagation record, not a chronicle kind |
+| Protocol | acts `lift`, `steal`, `rob`, `accuse`, `answer-posting`, `attack-player`, `post-bounty`, `make-song`; proposals `Duel`, `Bribe`; `SelfStatus` carries the fame rung, mark and local Registry; a perceived person carries their mark |
 | RNG | `Fortune` (25), `Crime` (30). Karma's lean draws nothing |
-| State | per-person karma, ceiling, mark, penance and fortune ring; per-town boards; open bounties and postings; the crime ledger. Sizes are in [architecture.md](architecture.md)'s memory budget |
+| State | per-person karma, ceiling, mark, penance and fortune ring; per-town boards and tavern songs; open bounties and postings; the crime ledger. Sizes are in [architecture.md](architecture.md)'s memory budget |
 
 ## 8. Decisions
 

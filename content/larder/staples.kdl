@@ -1,6 +1,6 @@
 pack "world"
 
-// Maintained by hand: cooked food is made by cooks and no shop sells it, and fish and ingredients carry their raw hazards and preparation, none of which the cards describe.
+// Maintained by hand: cooked food is made by cooks and no shop sells it, and fish and ingredients carry their raw hazards, preparation and seasons, none of which the cards describe.
 // The staples: what every grocer has, floor after floor.
 
 item "Flour" {
@@ -37,6 +37,9 @@ item "Butter" {
 ingredient "Butter" {
     group "dairy"
     from how="shop"
+    season "spring"
+    season "summer"
+    season "autumn"
 }
 
 item "Eggs" {
@@ -49,6 +52,8 @@ item "Eggs" {
 ingredient "Eggs" {
     group "fowl"
     from how="shop"
+    season "spring"
+    season "summer"
 }
 
 item "Milk" {
@@ -61,6 +66,8 @@ item "Milk" {
 ingredient "Milk" {
     group "dairy"
     from how="shop"
+    season "spring"
+    season "summer"
 }
 
 item "Cream" {
@@ -73,6 +80,8 @@ item "Cream" {
 ingredient "Cream" {
     group "dairy"
     from how="shop"
+    season "spring"
+    season "summer"
 }
 
 item "Rice" {

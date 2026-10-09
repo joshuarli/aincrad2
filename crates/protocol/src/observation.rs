@@ -125,7 +125,16 @@ contract! {
     #[derive(Default)]
     pub struct LarderStatus { pub pantry: Vec<Graded>, pub last_meals: Vec<ItemKindId>, pub drunk_today: u16,
         /// The few meals the person remembers, the newest first.
-        pub remembered: Vec<RememberedMeal> }
+        #[serde(default)]
+        pub remembered: Vec<RememberedMeal>,
+        /// The dish the person's own cooking is called by, once diners have praised one enough.
+        #[serde(default)]
+        pub signature: Option<ItemKindId>,
+        /// The counters the person has been served at, ascending by keeper, at most four.
+        #[serde(default)]
+        pub houses: Vec<crate::HouseVisits>,
+        /// The last meal the person had at a counter, while it may still be reviewed.
+        #[serde(default)] pub last_counter: Option<CounterVisit> }
 
     /// What made a meal one to remember, fixed when it was cooked: someone loved was at the
     /// table, it was the first the cook made after a boss they fought fell, or it won a feast's
@@ -137,6 +146,10 @@ contract! {
     /// A meal the person remembers: the dish, why, the event that told it, and whether it has
     /// been eaten again for what it remembers.
     pub struct RememberedMeal { pub dish: ItemKindId, pub memory: MealMemory, pub event: EventId, pub recalled: bool }
+
+    /// A meal had at a counter: whose, the dish, its grade and the day.
+    #[derive(Copy)]
+    pub struct CounterVisit { pub keeper: PlayerId, pub kind: ItemKindId, pub grade: u8, pub day: u32 }
 
     /// What the person carries and is not wearing: how many places the pack has and how
     /// many are taken (it may be over-full, and then takes nothing more up); the places of
@@ -239,7 +252,12 @@ contract! {
         /// The counters here whose keepers are serving now, ascending by keeper.
         #[serde(default)] pub counters: Vec<crate::CounterQuote>,
         /// The town's tavern, where the place has one.
-        #[serde(default)] pub tavern: Option<TavernHere> }
+        #[serde(default)] pub tavern: Option<TavernHere>,
+        /// The songs of the tavern of the town here, oldest first.
+        #[serde(default)] pub songs: Vec<crate::SongHere>,
+        /// The guilds that keep a lit soup kitchen here, ascending: where those in want are fed
+        /// for nothing at the guild meal.
+        #[serde(default)] pub soup_kitchens: Vec<a2_base::ids::GroupId> }
 
     /// The tavern of the town someone stands in, as anyone there sees it.
     pub struct TavernHere {
@@ -332,7 +350,12 @@ contract! {
     #[derive(Copy)]
     pub enum FameRung {Unknown,HeardOfHere,KnownOnFloor,KnownEverywhere}
     pub struct RegistryEntry {pub person:PlayerId,pub deed:DeedKindId,pub count:i32}
-    pub struct RegistryStatus {pub day:u32,pub names:Vec<RegistryEntry>,pub guilds:Vec<crate::GuildRegistryEntry>}
+    pub struct RegistryStatus {pub day:u32,pub names:Vec<RegistryEntry>,pub guilds:Vec<crate::GuildRegistryEntry>,
+        /// The reviews standing on the town's notice board, one a keeper, ascending by keeper.
+        #[serde(default)] pub reviews:Vec<ReviewPosting>}
+    /// A review on a town's notice board: whose counter, who rated it, the stars (1 to 5) and the day.
+    #[derive(Copy)]
+    pub struct ReviewPosting {pub keeper:PlayerId,pub critic:PlayerId,pub stars:u8,pub day:u32}
     // One night's recovery block ends at a minute; longer poor sleep ends on a day.
     pub struct LossStatus {pub deceased:PlayerId,pub learned:SimTime,pub event:EventId,pub bond:i16,pub acute_until:u32,pub supported:Option<EventId>}
     #[derive(Default)]
@@ -990,6 +1013,25 @@ mod reference_tests {
         assert_eq!(serde_json::to_value(&making).unwrap(),json["making"]);
         for work in [serde_json::json!("tend"),serde_json::json!("harvest")] {assert!(serde_json::from_value::<crate::GardenWork>(work).is_ok());}
         assert!(serde_json::from_value::<crate::GardenWork>(serde_json::json!({"sow":{}})).is_err(),"a sowing names its seed");
+    }
+
+    #[test]
+    fn a_review_its_notice_board_and_the_meal_it_rates_roundtrip_and_older_shapes_read_none() {
+        let json:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/patronage.json")).unwrap();
+        let turn:crate::Turn=serde_json::from_value(json["turn"].clone()).unwrap();
+        assert_eq!(turn.acts,[crate::Act::Review {keeper:PlayerId(5)},crate::Act::BuildWork {work:crate::GuildWork::SoupKitchen,hall:DwellingId(2)}]);
+        assert_eq!(serde_json::to_value(&turn).unwrap(),json["turn"]);
+        let registry:RegistryStatus=serde_json::from_value(json["registry"].clone()).unwrap();
+        assert_eq!(registry.reviews,[ReviewPosting {keeper:PlayerId(5),critic:PlayerId(9),stars:4,day:38},ReviewPosting {keeper:PlayerId(11),critic:PlayerId(9),stars:1,day:39}]);
+        assert_eq!(serde_json::to_value(&registry).unwrap(),json["registry"]);
+        let visit:CounterVisit=serde_json::from_value(json["last_counter"].clone()).unwrap();
+        assert_eq!(visit,CounterVisit {keeper:PlayerId(5),kind:ItemKindId(12),grade:3,day:39});
+        assert_eq!(serde_json::to_value(visit).unwrap(),json["last_counter"]);
+        assert!(serde_json::from_value::<crate::Act>(serde_json::json!({"review":{}})).is_err(),"a review names the keeper");
+        let mut older=json["registry"].clone();older.as_object_mut().unwrap().remove("reviews");
+        assert!(serde_json::from_value::<RegistryStatus>(older).unwrap().reviews.is_empty());
+        let larder=serde_json::json!({"pantry":[],"last_meals":[],"drunk_today":0});
+        assert_eq!(serde_json::from_value::<LarderStatus>(larder).unwrap().last_counter,None);
     }
 
     #[test]

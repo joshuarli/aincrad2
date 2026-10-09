@@ -233,6 +233,10 @@ Counted from the day the floor opens (day 0 for the first).
 | Counters standing: houses, stalls and bars | at least 1 | at least 3 | at least 5 |
 | Drinks poured over a counter, of drinks drunk | at least 1% | at least 3% | at least 5% |
 | **Col food takes out of the world (shop makings, cooking fees, stall pitches), of all col taken out** | at least 3% | at least 3% | at least 3% |
+| Drinks mixed to order, of drinks poured over a counter | n/a | at least 5% | at least 10% |
+| Meals given for nothing at counters and soup kitchens in the week | n/a | at least 1 | at least 1 |
+| Houses whose menu changed with the season | listed | listed | listed |
+| Reviews of counters posted on the towns' notice boards | n/a | at least 1 | at least 1 |
 
 **The fresh-meal share** is the share of every serving of food eaten in the seven days to
 the day that was a dish a person cooked for a sitting, eaten at its table, by its cook or by
@@ -277,7 +281,10 @@ meal, the same meals the fresh-meal share counts; its details name how many peop
 fed so. Meals served at counters counts the dishes sold at houses, stalls and bars, per
 living person; counters standing counts the counters the living keep on the day; drinks
 poured over a counter is of every drink drunk, bottled or made. The bands of all four are
-starting proposals to be fixed against the first measured run.
+starting proposals to be fixed against the first measured run. Drinks mixed to order (a
+watch) counts, over the same seven days, the drinks a counter's keeper mixed from their
+makings when the drink was ordered, of every drink served at a counter; its bands are a
+proposal made before any measurement, and day 7 is not read.
 
 **Col food takes out of the world** keeps food a sink now that shop meals are gone: of all
 col taken out of the world in the seven days to the day (the ledger's sinks), the share
@@ -290,6 +297,30 @@ least 3%) is the one the cooking overhaul fixed from its baseline, where shop fo
 of all sinks. Its other half, all the col in the world on day 180 within a fifth of the
 baseline run's, compares two runs and so is not a band here: it is read with `worldlab
 compare` on the run metric `ledger.col.held` against the baseline batch.
+
+Meals given for nothing is a watch row read from the chronicle (`meal-given`) over the seven
+days to the day: a counter's leftovers ordered free and the places guilds' soup kitchens laid.
+Its `given` details split them by where, count the givers and the fed, and say how many of the
+poorest tenth of the living on the day (by the col they hold) were among the fed, which is how
+charity reaches the poorest-tenth guard. Soup kitchens can be turned away from everyone by an
+overlay setting the patronage rules' `alms-below` to 0; the guard read against such a batch
+says what the kitchens are worth to it. Its `cold_snaps` details set the soup-kitchen meals of
+cold days (frost weather, the day's sky told again from the seed) against those of other days
+over the run so far: a cold snap fills the soup kitchens when the first mean is the higher.
+
+Houses whose menu changed with the season is a watch row read from the chronicle
+(`menu-posted`, by the first line's dish and price) over the run so far: the keepers whose
+menus differ between two seasons of the garden calendar. A run begins in winter and reaches
+spring on day 104, so the registry's days 7, 14 and 30 read none; the row is read at the end
+of the longevity scenario, where its details also count the keepers who posted in two seasons
+and the menus posted in each.
+
+Reviews of counters is a watch row read from the chronicle (`counter-reviewed`) over the run so
+far: the ratings posted on towns' notice boards by people who ate at a counter. Its `reviews`
+details split them into praises, pans and middling ones by the patronage rules' stars and count
+the critics, the houses reviewed and the reviews still standing. Whether ratings change where
+diners go is the paired agent test's to show; the batch shows that critics post and houses are
+rated.
 
 ## Cohesion
 
@@ -402,7 +433,7 @@ and move into the registry when the campaign closes.
 |---|---|---|
 | **Fresh-meal share**: dishes a person cooked for a sitting, of every serving of food eaten (food that keeps, raw and favourites in the denominator), trailing seven days | gate: at least 50% with no restaurant; the ramp (20 / 45 / 65 / 80% at days 7 / 14 / 30 / 60 and after) | the economy gate row of the same name for days 7, 14 and 30; `meals.ramp[].fresh_meal_share` for those and for days 60 and after, by class in `meals.ramp[].by_source`; a meal served at another's table counts as `cooked-by-other` |
 | **Food time**: cooking, of waking actor-minutes (every episode but sleep and bed rest) | gate: at most 8% | `meals.food_time.share`; eating, buying the makings and sitting down to a served meal take no time of their own |
-| **Hosted meals**, and guests who sat down to one more than once | gate: hosted meals occur, and guests accept a second time | `meals.tables.hosted_meals` (each told as a `hosted-meal` chronicle entry), `guests_hosted_twice_or_more`, `pairs_hosted_twice_or_more` (the same host and guest) |
+| **Hosted meals**, and guests who sat down to one more than once | gate: hosted meals occur, and guests accept a second time | `meals.tables.hosted_meals` (each told as a `hosted-meal` chronicle entry, or as `meal-returned` where the host owed the guest one, counted in `meals_returned`), `guests_hosted_twice_or_more`, `pairs_hosted_twice_or_more` (the same host and guest) |
 | **Hall tables serve** | gate: meals are laid from a member's pot at guild halls with a lit mess | `meals.tables.hall_meals`, `people_fed_at_a_hall_table` |
 | **Cooked food held outside an active sitting** | gate | zero in the final world and at every daily checkpoint (`meals.carry`) |
 | **Hunger adequacy** | gate | the fed share of person-days and the share hungry at each checkpoint day, no worse than the campaign's recorded baseline (`meals.hunger`) |
@@ -411,6 +442,52 @@ and move into the registry when the campaign closes.
 | Cooked servings lost uneaten | watch | `meals.carry.cooked_servings_lost_uneaten` |
 | No shop sells a cooked dish, and no ingredient or fish is unjudged | gate | the compiler refuses a shelf, drop or reward that is a dish; `docs/ingredient-judgement.tsv` is checked against the content |
 | Plots planted, harvests, blights survived | watch | `gardens`: the share of gardens of lived-in dwellings and guild halls sown in the last thirty days (most, by the campaign's exit); harvests and produce brought in; crops lost by cause, and those who brought in a harvest after losing a crop to blight (`crops.blights_survived`); where the produce went (`produce_went`, `reached`: cooks, brewers, apothecaries) |
+
+## Houses and tables
+
+What meals served to others leave behind: a cook's name on a dish, a house's regulars, the
+friendships of the table, and the bad meal that sends a diner to a rival. Every row is a watch row,
+read from the day's state and the chronicle up to it (`marker_tables.rs`).
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Cooks known by a named dish, and the diners served one | n/a | at least 1 | at least 1 |
+| Diners who are a house's regular, and the usuals served them | n/a | at least 1% | at least 3% |
+| Pairs who shared meals at a table and became friends, and meals returned | n/a | at least 10% | at least 20% |
+| Diners who left a house after a bad meal there, and rival houses | at most 5% | at most 5% | at most 5% |
+
+**Cooks known by a named dish** counts the living whose cooking is called by a dish's name
+(`self.larder.signature`: a dish they served others at a counter or a table, at the pack's
+`signature-grade` or better and doing no harm, praised `signature-praise` times and more than
+any other of theirs). Its `details` count the `signature-dish` entries (dishes named), the
+`signature-meal` entries (a named dish served by its cook), and the different diners served one
+and cooks who served theirs. A stall, capped below the grade, earns no name. Whether diners seek
+a named dish out is judged by the paired scenario
+`a_diner_who_heard_of_a_cooks_named_dish_seeks_it_out_over_a_like_counter`; whether a cook's name
+carries into a story, by `the-cook-everyone-waits-for` matches (`worldlab stories RUN`).
+
+**Diners who are a house's regular** is the share of the living who are the regular of some
+counter (served there `regular-visits` times and not gone from it after a bad meal). Its
+`details` count `became-regular` entries, the `home-dish` beliefs the living hold of regulars
+(what keepers have learned), and `usual-served` entries (a keeper serving a regular the dish of
+home they learned) with the regulars served one. That returning diners choose the house they
+know is judged by the paired scenario `of_two_like_counters_a_diner_goes_back_to_the_one_they_know`.
+
+**Pairs who shared meals at a table and became friends** is, of the pairs who have shared the
+agents' `table-friend-meals` meals at a table (`hosted-meal` and `meal-returned` entries, either
+one hosting), the share who are friends on the day. Its `details` count the hosted meals told,
+the meals returned (a host who owed the guest one), and the pairs who hosted each other both
+ways. That a guest who was hosted hosts back is judged by the paired scenario
+`a_guest_who_was_hosted_offers_their_host_the_first_meal_at_their_own_table`.
+
+**Diners who left a house after a bad meal there** is the share of the living who left a
+counter or a table for good after a meal served there made them ill (a pot whose step of
+preparation went wrong, or a look-alike's dish nobody knew for what it was). A bad meal is a live
+risk and rare. Its `details` count `bad-meal` entries and the people who served them, and the
+places where two or more houses or stalls stand at once (rival houses). That a diner made ill at
+one house goes to its rival is judged by the paired scenario
+`a_diner_made_ill_at_one_house_goes_to_its_rival`; that rivals adjust prices or menus, by
+`a_keeper_matches_a_rival_who_sells_their_dish_for_less_or_changes_dish`.
 
 ## Home and leisure
 
@@ -474,6 +551,20 @@ members of guilds holding a feud that day; with no feud it is unobserved, which 
 | Have read a book | at least 8% | at least 18% | at least 30% |
 | Recipes and facts learned from a book and then used | at least 40% | at least 50% | at least 50% |
 | Useful facts that died with the only person who held them | at most 15% | at most 10% | at most 10% |
+| Rumours sold over a bar's counter in the week, per 100 living | n/a | at least 1 | at least 2 |
+| Secrets let slip to a bartender in the week, per 100 living | n/a | at least 0.5 | at least 1 |
+
+Rumours sold over a bar's counter (a watch) counts the `rumour-sold` events of the seven days to
+the day, per hundred living; its details give the col they fetched, how many bars sold one and how
+many people bought one. Its bands are a proposal made before any measurement. Whether a fact
+bought at a bar changes what its buyer does is shown by a paired scenario
+(`a_warning_bought_at_the_bar_changes_what_a_hungry_person_eats`), not by this count.
+Secrets let slip to a bartender (a watch) counts the `heard-at-the-bar` events of the seven days
+to the day, per hundred living; its details say, of every secret heard at a bar so far, how many
+the bartender who heard it later sold over the counter (a `rumour-sold` of the same fact by the
+same keeper): a secret surfacing elsewhere. A bartender also passes what they hear on in talk,
+which the chronicle does not record; the paired scenario
+`a_secret_heard_at_the_bar_is_sold_on_and_changes_what_its_buyer_does` shows the whole chain.
 
 ## Outings and fights
 
@@ -507,6 +598,15 @@ difficulty budget; these mark how the world uses it.
 | Fame held by the ten most famous | at most 60% | at most 50% | at most 45% |
 | Accepted proposals whose reasons cite a deed | at least 5% | at least 10% | at least 15% |
 | Those who cleared a floor who are known for it in a town they have not stood in, a week after | n/a | at least 50% | at least 60% |
+| Deeds first heard in a tavern song in the week, per 100 living | n/a | at least 2 | at least 5 |
+
+Deeds first heard in a tavern song (a watch) sums, over the seven days to the day, how many
+people at a tavern session heard of a deed for the first time from a song sung there (the
+`song-sung` events' `heard-first`), per hundred living; its details give the songs made in the
+week, those standing and the towns that sing. Its bands are a proposal made before any
+measurement. That a song spreads fame faster than the news does, and that its hearers treat its
+hero differently, is shown by a paired scenario
+(`a_song_reaches_the_whole_room_and_its_hero_is_welcomed_by_those_who_heard_it`).
 
 ## Bands and promises
 
@@ -578,6 +678,7 @@ first aid.
 | Apprentices in training, graduations and masters with pupils, by craft | listed | listed | listed |
 | Brewers with a brewery: a drink of theirs laid down to stand | n/a | at least 1 | at least 1 |
 | Vintages laid down that were later sold or came to an heir | n/a | n/a | at least 1 |
+| Ingredients houses asked gatherers for that were brought | n/a | at least 1 | at least 1 |
 
 Apprenticeship is meant to be used and not to distort who does what. Its row reads the
 share of the living in an open term and lists, per craft, the terms opened, those in
@@ -599,6 +700,15 @@ The registry reads them at days 7, 14 and 30 only; whether a brewer and a sold v
 exist in most worlds is judged on the longevity scenario beside the standard runs, from
 the chronicle of the whole run (`worldlab chronicle RUN --kind brewery-opened`,
 `vintage-laid`, `batch-spoiled`, `lot-sold`).
+
+Ingredients houses asked gatherers for is a watch row. A keeper's want is an order, an
+exchange agreed before the thing exists that awaits a gathered ingredient (a fish, a find,
+game, produce); the row counts those brought to the house and paid for by the day read
+(`ingredient-brought`). Its `orders` details count the orders asked, agreed, given back,
+broken and still open, what was brought by how it is gathered (fish, game, forage, garden),
+the named fish among it and the col paid. Whether gatherers act on posted wants in most
+worlds, and whether a named fish ever finds a house, is judged on the longevity scenario
+beside the standard runs from the chronicle (`worldlab chronicle RUN --kind ingredient-brought`).
 
 ## Quests
 

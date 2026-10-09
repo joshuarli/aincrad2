@@ -1613,6 +1613,78 @@ macro_rules! native_chronicles {
                 skill: SkillId => value("skill", Skill, false, 0),
                 pupils: i32 => second("pupils", Number, false, 0),
             }
+            RumourSold("rumour-sold", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                buyer: PlayerId => actor("buyer", Person, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+                price: i32 => value("price", Number, false, 0),
+            }
+            SongMade("song-made", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                subject: PlayerId => actor("subject", Person, false, 0),
+                deed: DeedKindId => value("deed", Deed, false, 0),
+            }
+            SongSung("song-sung", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                subject: PlayerId => actor("subject", Person, false, 0),
+                deed: DeedKindId => value("deed", Deed, false, 0),
+                heard_first: i32 => second("heard-first", Number, false, 0),
+            }
+            HeardAtTheBar("heard-at-the-bar", false, None) {
+                patron: PlayerId => actor("patron", Person, false, 0),
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+            }
+            SignatureDish("signature-dish", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            SignatureMeal("signature-meal", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            BecameRegular("became-regular", false, None) {
+                diner: PlayerId => actor("diner", Person, false, 0),
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+            }
+            UsualServed("usual-served", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            MealReturned("meal-returned", false, None) {
+                host: PlayerId => actor("host", Person, false, 0),
+                guest: PlayerId => actor("guest", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            BadMeal("bad-meal", false, None) {
+                server: PlayerId => actor("server", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            IngredientBrought("ingredient-brought", false, None) {
+                gatherer: PlayerId => actor("gatherer", Person, false, 0),
+                orderer: PlayerId => actor("orderer", Person, false, 0),
+                ingredient_kind: ItemKindId => value("ingredient-kind", ItemKind, false, 0),
+                price: i32 => second("price", Number, false, 0),
+            }
+            MealGiven("meal-given", false, None) {
+                giver: PlayerId => actor("giver", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+                kitchen: i32 => second("kitchen", Number, false, 0),
+            }
+            MenuPosted("menu-posted", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+                price: i32 => second("price", Number, false, 0),
+            }
+            CounterReviewed("counter-reviewed", false, None) {
+                critic: PlayerId => actor("critic", Person, false, 0),
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                stars: i32 => value("stars", Number, false, 0),
+            }
         }
     };
 }

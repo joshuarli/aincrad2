@@ -87,7 +87,7 @@ pub enum TuningEvent {
     Slept { time:SimTime, player:PlayerId, location:LocationId, bed:bool },
     SupportUsed { time:SimTime, provider:PlayerId, recipient:PlayerId, source_event:Option<EventId>, provider_action_at:SimTime, kind:SupportKind },
     /// A serving sold at a counter and eaten or drunk there, at the price paid. Measurement only.
-    Served { time:SimTime, keeper:PlayerId, diner:PlayerId, location:LocationId, item:ItemKindId, grade:u8, price:u32, counter:a2_protocol::CounterKind },
+    Served { time:SimTime, keeper:PlayerId, diner:PlayerId, location:LocationId, item:ItemKindId, grade:u8, price:u32, counter:a2_protocol::CounterKind, mixed:bool },
     /// A tavern's bed let for the night, the price going to its keeper. `home` is the guest's own
     /// home's town, if they have one. Measurement only.
     RoomLet { time:SimTime, keeper:PlayerId, guest:PlayerId, location:LocationId, fee:u32, home:Option<LocationId> },

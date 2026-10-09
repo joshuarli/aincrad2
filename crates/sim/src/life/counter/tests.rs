@@ -41,7 +41,7 @@ fn told(world: &World, name: &str) -> Vec<(Vec<PlayerId>, i32)> {
 }
 fn porridge(world: &World) -> ItemKindId { kind(&world.content, "Barley Porridge") }
 fn menu(kind: ItemKindId, price: u32) -> Vec<MenuLine> { vec![MenuLine { kind, price }] }
-/// P has cooked a pot of porridge in the town's kitchen, two servings at a beginner's grade.
+/// P has cooked a pot of porridge in the town's kitchen, four servings at a beginner's grade.
 fn cooked() -> World {
     let mut world = world();
     give(&mut world, P, "Barley", 2, 2);
@@ -78,11 +78,11 @@ fn a_stall_opens_in_a_town_for_its_pitch_and_serves_a_diner_only_while_it_is_kep
     assert!(world.observe(Q).here.life.counters.is_empty());
     shift(&mut world, 1);
     let quote = world.observe(Q).here.life.counters;
-    assert_eq!(quote, [CounterQuote { keeper: P, kind: CounterKind::Stall, servings: vec![CounterServing { kind: dish, grade: 1, qty: 2, price: 4 }], places: rules.diners_per_hour }]);
+    assert_eq!(quote, [CounterQuote { keeper: P, kind: CounterKind::Stall, servings: vec![CounterServing { kind: dish, grade: 1, qty: 4, price: 4, mixed: false }], places: rules.diners_per_hour, rumours: Vec::new() }]);
     let (keeper_wallet, diner_wallet) = (world.players[P.index()].wallet, world.players[Q.index()].wallet);
     order(&mut world, Q, dish, 1).unwrap();
     assert_eq!((world.players[P.index()].wallet, world.players[Q.index()].wallet), (keeper_wallet + 4, diner_wallet - 4), "paid on the spot, diner to keeper");
-    assert_eq!(held(&world, P, "Barley Porridge"), [(1, 1)]);
+    assert_eq!(held(&world, P, "Barley Porridge"), [(1, 3)]);
     assert!(held(&world, Q, "Barley Porridge").is_empty(), "eaten at once: nothing ordered is held");
     assert_eq!(world.players[Q.index()].larder.tally.meals, 1);
     let status = world.observe(P).me.counter.expect("P keeps it");
@@ -104,7 +104,8 @@ fn a_stall_opens_in_a_town_for_its_pitch_and_serves_a_diner_only_while_it_is_kep
 fn the_last_portion_goes_to_whoever_orders_first_and_the_next_pays_nothing() {
     let mut world = stall();
     let dish = porridge(&world);
-    world.take_graded(P, dish, 1, 1, Some(crate::ledger::Loss::Discarded)).unwrap();
+    // All of the pot but its last serving is gone.
+    world.take_graded(P, dish, 1, 3, Some(crate::ledger::Loss::Discarded)).unwrap();
     let wallet = world.players[R.index()].wallet;
     order(&mut world, Q, dish, 1).unwrap();
     assert_eq!(order(&mut world, R, dish, 1), Err(Failure::MissingItems), "sold out");
@@ -124,7 +125,7 @@ fn a_shift_serves_only_the_diners_its_hours_buy() {
     shift(&mut world, 1);
     order(&mut world, Q, dish, 1).unwrap();
     assert_eq!(order(&mut world, R, dish, 1), Err(Failure::TargetUnavailable), "one keeper's hour served its one diner");
-    assert_eq!(held(&world, P, "Barley Porridge"), [(1, 1)]);
+    assert_eq!(held(&world, P, "Barley Porridge"), [(1, 3)]);
     world.validate_invariants().unwrap();
 }
 
@@ -163,7 +164,7 @@ fn a_keeper_who_cooks_sleeps_or_leaves_serves_nobody_and_what_they_cooked_goes_w
     world.players[P.index()].activity = None;
     assert_eq!(world.apply(P, Turn { acts: Vec::new(), action: Action::Rest { hours: 1 } }).action_failure, None);
     assert_eq!(world.cooked_held(P), 0);
-    assert_eq!(world.players[P.index()].larder.tally.wasted, 2);
+    assert_eq!(world.players[P.index()].larder.tally.wasted, 4);
     assert!(world.players[P.index()].counter.is_some());
     assert_eq!(order(&mut world, Q, dish, 1), Err(Failure::TargetUnavailable));
     world.validate_invariants().unwrap();
@@ -286,6 +287,8 @@ fn a_keeper_who_knows_a_dish_harms_cannot_post_or_serve_it_whoever_controls_them
 fn many_diners_for_few_servings_are_each_served_once_in_the_order_their_turns_come() {
     let mut world = stall();
     let dish = porridge(&world);
+    // Two of the pot's four servings are already gone: two are left for the crowd.
+    world.take_graded(P, dish, 1, 2, Some(crate::ledger::Loss::Discarded)).unwrap();
     let diners: Vec<PlayerId> = (1..world.players.len()).map(|raw| PlayerId(u32::try_from(raw).unwrap())).filter(|id| world.players[id.index()].body.location == world.players[P.index()].body.location).take(5).collect();
     assert!(diners.len() >= 3, "a crowd at the stall");
     let results: Vec<_> = diners.iter().map(|&id| order(&mut world, id, dish, 1)).collect();
@@ -371,4 +374,374 @@ fn a_cooks_kitchen_hours_and_a_stalls_pitch_are_traced_as_col_food_takes_out_of_
     let pitch = u32::from(world.content.counters.stall_fee);
     assert_eq!(fees, [(FoodFee::Kitchen, kitchen), (FoodFee::Pitch, pitch), (FoodFee::Pitch, pitch)], "the kitchen's hours, the pitch at opening and the next day's");
     world.validate_invariants().unwrap();
+}
+
+/// P mixes drinks and keeps the town's bar for an hour with a cider, sugar and two apples to
+/// hand and no punch made; and someone here old enough to drink.
+fn bar_with_makings(diners_per_hour: u16) -> (World, PlayerId) {
+    let mut world = world();
+    std::sync::Arc::make_mut(&mut world.content).counters.diners_per_hour = diners_per_hour;
+    let of_age = world.content.fare.as_ref().unwrap().drinking_age;
+    let here = world.players[P.index()].body.location;
+    let drinker = world.players.iter().find(|person| person.id != P && person.body.location == here && person.sheet.age >= of_age).expect("someone old enough to drink").id;
+    let mixing = world.content.runtime.skill(SkillName::Mixing).unwrap();
+    world.players[P.index()].slots[1] = Some(mixing);
+    world.players[P.index()].proficiency.insert(mixing, a2_base::Permille::new(200));
+    give(&mut world, P, "Rough Cider", 3, 1);
+    give(&mut world, P, "Sugar", 2, 1);
+    give(&mut world, P, "Crab Apples", 2, 2);
+    let punch = kind(&world.content, "Cider Punch");
+    act(&mut world, P, Act::OpenCounter { kind: CounterKind::Bar, menu: menu(punch, 20) }).unwrap();
+    shift(&mut world, 1);
+    (world, drinker)
+}
+/// The punch as the bar quotes it to `drinker`.
+fn punch_quoted(world: &World, drinker: PlayerId) -> Option<CounterServing> {
+    let punch = kind(&world.content, "Cider Punch");
+    world.observe(drinker).here.life.counters.iter().flat_map(|quote| quote.servings.clone()).find(|serving| serving.kind == punch)
+}
+
+#[test]
+fn a_bar_mixes_to_order_a_drink_it_does_not_stock_from_its_keepers_makings() {
+    let (mut world, drinker) = bar_with_makings(6);
+    let punch = kind(&world.content, "Cider Punch");
+    assert!(held(&world, P, "Cider Punch").is_empty(), "nothing of it is stocked");
+    let serving = punch_quoted(&world, drinker).expect("the punch is offered");
+    assert!(serving.mixed && serving.qty == 1 && serving.price == 20, "{serving:?}: one, mixed to order from what is to hand");
+    let mixing_at = crate::life::crafting::CRAFTS.iter().position(|name| *name == SkillName::Mixing).unwrap();
+    let works = world.players[P.index()].making.works.made[mixing_at].iter().sum::<u16>();
+    let (keeper_wallet, places) = (world.players[P.index()].wallet, world.players[P.index()].counter.as_ref().unwrap().shift);
+    world.players[drinker.index()].activity = None;
+    let report = world.apply(drinker, Turn { acts: vec![Act::Order { keeper: P, kind: punch, grade: serving.grade }], action: Action::Wait { minutes: 1 } });
+    assert!(report.act_failures.is_empty(), "{report:?}");
+    assert!(held(&world, P, "Rough Cider").is_empty() && held(&world, P, "Sugar").is_empty() && held(&world, P, "Crab Apples").is_empty(), "the makings went into it");
+    assert!(held(&world, drinker, "Cider Punch").is_empty(), "drunk at the bar, not carried off");
+    assert!(world.players[drinker.index()].larder.drunk_today > 0);
+    assert_eq!(world.players[P.index()].wallet, keeper_wallet + 20, "paid on the spot");
+    assert_eq!(world.players[P.index()].counter.as_ref().unwrap().shift, places - 1, "a ten-minute mix is one place of an hour that serves six");
+    assert_eq!(world.players[P.index()].making.works.made[mixing_at].iter().sum::<u16>(), works + 1, "it is a piece of the keeper's mixing");
+    // With the makings spent and nothing of it left over, there is no second.
+    if held(&world, P, "Cider Punch").is_empty() {
+        assert!(punch_quoted(&world, drinker).is_none());
+        world.players[drinker.index()].activity = None;
+        let report = world.apply(drinker, Turn { acts: vec![Act::Order { keeper: P, kind: punch, grade: serving.grade }], action: Action::Wait { minutes: 1 } });
+        assert_eq!(report.act_failures, [(0, Failure::MissingItems)]);
+    }
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_mix_the_keeper_cannot_make_is_refused_with_nothing_moved() {
+    let order_punch = |world: &mut World, drinker: PlayerId, grade: u8| {
+        let punch = kind(&world.content, "Cider Punch");
+        world.players[drinker.index()].activity = None;
+        let report = world.apply(drinker, Turn { acts: vec![Act::Order { keeper: P, kind: punch, grade }], action: Action::Wait { minutes: 1 } });
+        report.act_failures.into_iter().next().map_or(Ok(()), |(_, failure)| Err(failure))
+    };
+    let state = |world: &World, drinker: PlayerId| (world.players[drinker.index()].wallet, world.players[P.index()].wallet, world.players[P.index()].larder.pantry.clone(), world.players[P.index()].counter.as_ref().unwrap().shift);
+    // At a grade it would not come out at.
+    let (mut world, drinker) = bar_with_makings(6);
+    let grade = punch_quoted(&world, drinker).unwrap().grade;
+    let before = state(&world, drinker);
+    assert_eq!(order_punch(&mut world, drinker, if grade == 5 { 4 } else { grade + 1 }), Err(Failure::MissingItems));
+    assert_eq!(state(&world, drinker), before, "nothing moved");
+    // Short of a making.
+    let sugar = kind(&world.content, "Sugar");
+    world.take_graded(P, sugar, 2, 1, Some(crate::ledger::Loss::Discarded)).unwrap();
+    assert!(punch_quoted(&world, drinker).is_none(), "not offered without its makings");
+    let before = state(&world, drinker);
+    assert_eq!(order_punch(&mut world, drinker, grade), Err(Failure::MissingItems));
+    assert_eq!(state(&world, drinker), before);
+    // Too drunk to mix.
+    let (mut world, drinker) = bar_with_makings(6);
+    let drunk = world.content.fare.as_ref().unwrap().drunk;
+    world.apply_condition(P, drunk, 1);
+    let before = state(&world, drinker);
+    assert_eq!(order_punch(&mut world, drinker, grade), Err(Failure::NotAllowedHere));
+    assert_eq!(state(&world, drinker), before);
+    // Without the craft in a slot.
+    let (mut world, drinker) = bar_with_makings(6);
+    world.players[P.index()].slots[1] = None;
+    assert_eq!(order_punch(&mut world, drinker, grade), Err(Failure::MissingSkill));
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_mix_spends_the_shift_by_its_minutes() {
+    // Twelve an hour: ten minutes of mixing is two places, and a shift with one left cannot take it.
+    let (mut world, drinker) = bar_with_makings(12);
+    let serving = punch_quoted(&world, drinker).unwrap();
+    assert_eq!(world.players[P.index()].counter.as_ref().unwrap().shift, 12);
+    world.players[P.index()].counter.as_mut().unwrap().shift = 1;
+    assert!(punch_quoted(&world, drinker).is_none(), "no places enough to mix it in");
+    world.players[drinker.index()].activity = None;
+    let report = world.apply(drinker, Turn { acts: vec![Act::Order { keeper: P, kind: serving.kind, grade: serving.grade }], action: Action::Wait { minutes: 1 } });
+    assert_eq!(report.act_failures, [(0, Failure::TargetUnavailable)]);
+    world.players[P.index()].counter.as_mut().unwrap().shift = 12;
+    order(&mut world, drinker, serving.kind, serving.grade).unwrap();
+    assert_eq!(world.players[P.index()].counter.as_ref().unwrap().shift, 10);
+    world.validate_invariants().unwrap();
+}
+
+/// What the shipped pack calls whether eating a thing harms.
+fn harm_of(world: &World, double: ItemKindId) -> FactRef {
+    FactRef { kind: world.content.runtime.fact(a2_content::runtime::FactName::IngredientHarm).unwrap(), a: u32::from(double.0), b: 0 }
+}
+/// P mixes and keeps the town's bar for an hour, pouring a beer; P knows the wet cap harms
+/// whoever eats it.
+fn bar_that_knows() -> (World, ItemKindId) {
+    let mut world = world();
+    let mixing = world.content.runtime.skill(SkillName::Mixing).unwrap();
+    world.players[P.index()].slots[1] = Some(mixing);
+    world.players[P.index()].proficiency.insert(mixing, a2_base::Permille::new(200));
+    let ale = kind(&world.content, "Small Beer");
+    give(&mut world, P, "Small Beer", 3, 2);
+    act(&mut world, P, Act::OpenCounter { kind: CounterKind::Bar, menu: menu(ale, 3) }).unwrap();
+    let double = kind(&world.content, "Wet Cap");
+    world.learn_harm(P, double);
+    (world, double)
+}
+
+#[test]
+fn a_bar_sells_the_rumours_its_keeper_posts_and_the_buyer_learns_what_they_say_only_once_paid() {
+    let (mut world, double) = bar_that_knows();
+    let warning = harm_of(&world, double);
+    let line = RumourLine { fact: warning.clone(), price: 20 };
+    act(&mut world, P, Act::PostRumours { rumours: vec![line.clone()] }).unwrap();
+    // Posted, not kept: nobody sees it and nobody buys it.
+    assert_eq!(act(&mut world, Q, Act::BuyRumour { keeper: P, fact: warning.clone() }), Err(Failure::TargetUnavailable));
+    shift(&mut world, 1);
+    let quote = world.observe(Q).here.life.counters.into_iter().find(|quote| quote.keeper == P).expect("the bar is being kept");
+    assert_eq!(quote.rumours, [line.clone()], "the rumour is named and priced, and says nothing yet");
+    assert!(!world.knows_harm(Q, double));
+    let (keeper_wallet, buyer_wallet, places, sales) = (world.players[P.index()].wallet, world.players[Q.index()].wallet, world.players[P.index()].counter.as_ref().unwrap().shift, world.observe(P).me.knowledge_sales_this_week);
+    act(&mut world, Q, Act::BuyRumour { keeper: P, fact: warning.clone() }).unwrap();
+    assert_eq!((world.players[P.index()].wallet, world.players[Q.index()].wallet), (keeper_wallet + 20, buyer_wallet - 20), "paid on the spot, buyer to keeper");
+    assert!(world.knows_harm(Q, double), "told, from someone they had no reason to doubt");
+    assert!(matches!(world.harm_belief(Q, double).map(|held| held.source.clone()), Some(crate::state::Source::Told(keeper)) if keeper == P));
+    assert_eq!(world.players[P.index()].counter.as_ref().unwrap().shift, places - 1, "telling it took a place of the shift");
+    assert_eq!(world.observe(P).me.knowledge_sales_this_week, sales + 1, "a sale of knowledge");
+    assert_eq!(told(&world, "rumour-sold"), [(vec![P, Q], 20)]);
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_rumour_is_refused_whole_when_it_cannot_be_sold() {
+    let (mut world, double) = bar_that_knows();
+    let warning = harm_of(&world, double);
+    let line = |price: u32| RumourLine { fact: warning.clone(), price };
+    // Only a bar posts rumours, only of what its keeper holds, of a kind with a price, and never at nothing.
+    assert_eq!(act(&mut world, P, Act::PostRumours { rumours: vec![line(0)] }), Err(Failure::InvalidParams));
+    assert_eq!(act(&mut world, P, Act::PostRumours { rumours: vec![line(20), line(25)] }), Err(Failure::InvalidParams), "one fact, one line");
+    let unknown = harm_of(&world, kind(&world.content, "Dry Cap"));
+    assert_eq!(act(&mut world, P, Act::PostRumours { rumours: vec![RumourLine { fact: unknown, price: 20 }] }), Err(Failure::InvalidParams), "not held");
+    let too_many: Vec<RumourLine> = (0..=world.content.bar.rumour_lines).map(|at| RumourLine { fact: FactRef { kind: warning.kind, a: warning.a + u32::from(at), b: 0 }, price: 20 }).collect();
+    assert_eq!(act(&mut world, P, Act::PostRumours { rumours: too_many }), Err(Failure::InvalidParams));
+    act(&mut world, P, Act::PostRumours { rumours: vec![line(20)] }).unwrap();
+    shift(&mut world, 1);
+    // A buyer without the price, or for what is not posted, is refused with nothing moved.
+    let wallet = world.players[Q.index()].wallet;
+    hand_col(&mut world, Q, R, wallet - 19);
+    assert_eq!(act(&mut world, Q, Act::BuyRumour { keeper: P, fact: warning.clone() }), Err(Failure::InsufficientCol));
+    assert!(!world.knows_harm(Q, double) && world.players[Q.index()].wallet == 19);
+    let unposted = unknown_fact(&world);
+    assert_eq!(act(&mut world, R, Act::BuyRumour { keeper: P, fact: unposted }), Err(Failure::TargetUnavailable));
+    // What the keeper no longer holds surely enough is not sold, nor quoted.
+    world.players[P.index()].beliefs.retain(|belief| FactRef::from(belief.key) != warning);
+    assert!(world.observe(R).here.life.counters.iter().all(|quote| quote.rumours.is_empty()));
+    assert_eq!(act(&mut world, R, Act::BuyRumour { keeper: P, fact: warning.clone() }), Err(Failure::TargetUnavailable));
+    // A stall deals in no rumours.
+    let mut stall = stall();
+    assert_eq!(act(&mut stall, P, Act::PostRumours { rumours: Vec::new() }), Err(Failure::InvalidParams));
+    world.validate_invariants().unwrap();
+}
+fn unknown_fact(world: &World) -> FactRef { harm_of(world, kind(&world.content, "Dry Cap")) }
+
+/// Two worlds alike in every way until in one of them the bar posts a warning about the wet cap
+/// that someone holding one, taking it for the harmless dry cap, buys in passing. Later both are
+/// out in the wild, hungry, with that mushroom and nothing else: their own native decisions differ.
+#[test]
+fn a_warning_bought_at_the_bar_changes_what_a_hungry_person_eats() {
+    let scene = |posted: bool| {
+        let (mut world, double) = bar_that_knows();
+        world.players[Q.index()].larder.pantry.clear();
+        give(&mut world, Q, "Wet Cap", 2, 1);
+        world.take_for_harmless(Q, double);
+        // What a person saw for themself the same day is not undone by hearsay that day: the bar opens a day later.
+        world.time.0 += a2_base::time::MINUTES_PER_DAY;
+        let warning = harm_of(&world, double);
+        if posted { act(&mut world, P, Act::PostRumours { rumours: vec![RumourLine { fact: warning, price: 20 }] }).unwrap(); }
+        shift(&mut world, 2);
+        world.players[Q.index()].wallet = 2000;
+        (world, double)
+    };
+    let ((mut bought, double), (mut spared, _)) = (scene(true), scene(false));
+    let warning = harm_of(&bought, double);
+    // At the bar with the mushroom in hand, the one who can buys the warning in passing.
+    let turn = a2_agent::decide(&bought.observe(Q), &bought.content);
+    assert!(turn.acts.contains(&Act::BuyRumour { keeper: P, fact: warning.clone() }), "{turn:?}");
+    assert!(!a2_agent::decide(&spared.observe(Q), &spared.content).acts.iter().any(|act| matches!(act, Act::BuyRumour { .. })));
+    act(&mut bought, Q, Act::BuyRumour { keeper: P, fact: warning }).unwrap();
+    assert!(bought.knows_harm(Q, double) && !spared.knows_harm(Q, double));
+    // Out in the wild, penniless and hungry, with the same mushroom and nothing else.
+    for world in [&mut bought, &mut spared] {
+        let field = crate::life::larder::provisions::open_ground(&world.content);
+        world.players[Q.index()].body.location = field;
+        world.players[Q.index()].wallet = 0;
+        world.players[Q.index()].activity = None;
+        let floor = world.content.fare.as_ref().unwrap().floor;
+        world.players[Q.index()].conditions.clear();
+        world.apply_condition(Q, floor, 1);
+    }
+    let eats = |world: &World| a2_agent::decide(&world.observe(Q), &world.content).acts.iter().any(|act| matches!(act, Act::Consume { kind, .. } if *kind == double));
+    assert!(eats(&spared), "one who was never warned eats what they take for harmless");
+    assert!(!eats(&bought), "one who bought the warning does not");
+}
+
+/// A bar kept by P, new to the town and knowing nothing yet (no beliefs and nothing on their map),
+/// with beer to pour; the two of age who drink there, the first of whom holds that the wet cap
+/// harms, knows nothing else and keeps everything to themself; and the wet cap. `regular` says
+/// whether the first knows P well enough to be a regular, and P trusts them as one trusts a
+/// regular. They last spoke the day before: the world has moved on a day.
+fn bar_with_a_regular(regular: bool) -> (World, PlayerId, PlayerId, ItemKindId) {
+    let mut world = world();
+    std::sync::Arc::make_mut(&mut world.content).bar.confide_drunk = 1000;
+    let mixing = world.content.runtime.skill(SkillName::Mixing).unwrap();
+    world.players[P.index()].slots[1] = Some(mixing);
+    world.players[P.index()].proficiency.insert(mixing, a2_base::Permille::new(200));
+    world.players[P.index()].beliefs.clear();
+    world.players[P.index()].map = crate::map::Map::new(&world.content);
+    let ale = kind(&world.content, "Small Beer");
+    give(&mut world, P, "Small Beer", 3, 6);
+    act(&mut world, P, Act::OpenCounter { kind: CounterKind::Bar, menu: menu(ale, 3) }).unwrap();
+    let of_age = world.content.fare.as_ref().unwrap().drinking_age;
+    let here = world.players[P.index()].body.location;
+    let drinkers: Vec<PlayerId> = world.players.iter().filter(|person| person.id != P && person.body.location == here && person.sheet.age >= of_age).map(|person| person.id).take(2).collect();
+    let (teller, other) = (drinkers[0], drinkers[1]);
+    let double = kind(&world.content, "Wet Cap");
+    world.players[teller.index()].beliefs.clear();
+    world.learn_harm(teller, double);
+    world.players[teller.index()].policy.share = a2_protocol::ShareMode::Secretive;
+    if regular {
+        world.ensure_relationship(teller, P).unwrap();
+        world.players[teller.index()].relations.iter_mut().find(|edge| edge.to == P).unwrap().familiarity = a2_base::Permille::new(300);
+        world.ensure_relationship(P, teller).unwrap();
+        world.players[P.index()].relations.iter_mut().find(|edge| edge.to == teller).unwrap().trust = a2_base::Signed::new(1000);
+    }
+    a_day_later(&mut world);
+    (world, teller, other, double)
+}
+/// The clock moves on a day with the test standing in for the scheduler: whatever it had due
+/// before then (the end of a turn's wait) the test does by hand.
+fn a_day_later(world: &mut World) {
+    let then = world.time.plus_minutes(a2_base::time::MINUTES_PER_DAY);
+    world.queue.retain(|&(when, _), _| when >= then);
+    world.move_clock(then);
+}
+/// `drinker` has had a few.
+fn drunk(world: &mut World, drinker: PlayerId) {
+    let drunk = world.content.fare.as_ref().unwrap().drunk;
+    world.apply_condition(drinker, drunk, 1);
+}
+/// `drinker` orders a beer at P's bar.
+fn round(world: &mut World, drinker: PlayerId) {
+    let ale = kind(&world.content, "Small Beer");
+    let grade = world.players[P.index()].larder.pantry.iter().find(|held| held.kind == ale).unwrap().grade;
+    world.players[drinker.index()].activity = None;
+    let report = world.apply(drinker, Turn { acts: vec![Act::Order { keeper: P, kind: ale, grade }], action: Action::Wait { minutes: 1 } });
+    assert!(report.act_failures.is_empty(), "{report:?}");
+    world.players[drinker.index()].activity = None;
+}
+
+#[test]
+fn a_regular_lets_a_secret_slip_to_the_bartender_and_the_bartender_passes_on_what_they_hear() {
+    let (mut world, teller, other, double) = bar_with_a_regular(true);
+    shift(&mut world, 2);
+    drunk(&mut world, teller);
+    let familiarity = |world: &World| world.players[teller.index()].relations.iter().find(|edge| edge.to == P).unwrap().familiarity;
+    let before = familiarity(&world);
+    round(&mut world, teller);
+    assert!(familiarity(&world) > before, "a drink at the bar is a word with the bartender");
+    let warning = harm_of(&world, double);
+    assert!(matches!(world.harm_belief(P, double).map(|held| (held.value, held.source.clone())), Some((1, crate::state::Source::Told(by))) if by == teller), "the regular let it slip");
+    assert!(world.knows_harm(P, double));
+    assert!(world.chronicle.iter().any(|event| world.content.chronicle_kinds[event.kind.index()].name == "heard-at-the-bar" && event.actors == [teller, P] && event.fact.map(FactRef::from) == Some(warning.clone())));
+    // A second round the same day is not a second talk.
+    let after = familiarity(&world);
+    round(&mut world, teller);
+    assert_eq!(familiarity(&world), after);
+    // The bartender passes on what they heard to the next drinker, who holds it on the bartender's word.
+    assert!(world.harm_belief(other, double).is_none());
+    round(&mut world, other);
+    assert!(matches!(world.harm_belief(other, double).map(|held| (held.value, held.source.clone())), Some((1, crate::state::Source::Told(by))) if by == P), "told on by the bartender");
+    world.validate_invariants().unwrap();
+    // Someone the bartender hardly knows lets nothing slip, however drunk.
+    let (mut world, teller, _, double) = bar_with_a_regular(false);
+    shift(&mut world, 2);
+    drunk(&mut world, teller);
+    round(&mut world, teller);
+    assert!(world.harm_belief(P, double).is_none());
+    // A bartender who keeps what they hear to themself passes nothing they would not tell; and what they sell, they do not give away.
+    let (mut world, teller, other, double) = bar_with_a_regular(true);
+    shift(&mut world, 2);
+    drunk(&mut world, teller);
+    round(&mut world, teller);
+    world.players[P.index()].policy.share = a2_protocol::ShareMode::Secretive;
+    round(&mut world, other);
+    assert!(world.harm_belief(other, double).is_none(), "kept to themself");
+    world.players[P.index()].policy.share = a2_protocol::ShareMode::Open;
+    let warning = harm_of(&world, double);
+    act(&mut world, P, Act::PostRumours { rumours: vec![RumourLine { fact: warning, price: 20 }] }).unwrap();
+    shift(&mut world, 2);
+    round(&mut world, other);
+    assert!(world.harm_belief(other, double).is_none(), "for sale, not for nothing");
+}
+
+/// Two worlds alike in every way but that in one the drinker who knows what the wet cap does is a
+/// regular of the bar. There it slips out over a drink; the bartender, by their own native decision,
+/// puts it up for sale; a later drinker holding a wet cap, by theirs, buys it; and out in the wild,
+/// hungry, that drinker leaves the mushroom alone where the one in the other world eats it.
+#[test]
+fn a_secret_heard_at_the_bar_is_sold_on_and_changes_what_its_buyer_does() {
+    let scene = |regular: bool| {
+        let (mut world, teller, buyer, double) = bar_with_a_regular(regular);
+        world.players[buyer.index()].larder.pantry.clear();
+        give(&mut world, buyer, "Wet Cap", 2, 1);
+        world.take_for_harmless(buyer, double);
+        world.players[buyer.index()].wallet = 2000;
+        // What the buyer saw for themself the same day is not undone by hearsay that day: the bar opens a day later.
+        a_day_later(&mut world);
+        shift(&mut world, 2);
+        drunk(&mut world, teller);
+        round(&mut world, teller);
+        (world, buyer, double)
+    };
+    let ((mut heard, buyer, double), (mut unheard, _, _)) = (scene(true), scene(false));
+    let warning = harm_of(&heard, double);
+    assert!(heard.knows_harm(P, double) && !unheard.knows_harm(P, double), "it slipped out only to the bartender of whom the teller was a regular");
+    // The bartender puts what they heard up for sale.
+    let posted = |world: &World| a2_agent::decide(&world.observe(P), &world.content).acts.into_iter().find_map(|act| match act { Act::PostRumours { rumours } => Some(rumours), _ => None });
+    let rumours = posted(&heard).expect("the bartender posts what they heard");
+    assert!(rumours.iter().any(|line| line.fact == warning), "{rumours:?}");
+    assert!(posted(&unheard).is_none_or(|rumours| rumours.is_empty()), "with nothing heard, nothing to sell");
+    act(&mut heard, P, Act::PostRumours { rumours }).unwrap();
+    shift(&mut heard, 2);
+    // The later drinker, holding the mushroom, buys the warning where it is sold.
+    let turn = a2_agent::decide(&heard.observe(buyer), &heard.content);
+    assert!(turn.acts.contains(&Act::BuyRumour { keeper: P, fact: warning.clone() }), "{turn:?}");
+    act(&mut heard, buyer, Act::BuyRumour { keeper: P, fact: warning }).unwrap();
+    assert!(heard.knows_harm(buyer, double) && !unheard.knows_harm(buyer, double));
+    // Out in the wild, penniless and hungry, with the mushroom and nothing else.
+    for world in [&mut heard, &mut unheard] {
+        let field = crate::life::larder::provisions::open_ground(&world.content);
+        world.players[buyer.index()].body.location = field;
+        world.players[buyer.index()].wallet = 0;
+        world.players[buyer.index()].activity = None;
+        let floor = world.content.fare.as_ref().unwrap().floor;
+        world.players[buyer.index()].conditions.clear();
+        world.apply_condition(buyer, floor, 1);
+    }
+    let eats = |world: &World| a2_agent::decide(&world.observe(buyer), &world.content).acts.iter().any(|act| matches!(act, Act::Consume { kind, .. } if *kind == double));
+    assert!(eats(&unheard), "one who never heard of it eats what they take for harmless");
+    assert!(!eats(&heard), "one who bought what was heard at the bar does not");
 }

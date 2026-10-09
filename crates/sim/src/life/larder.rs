@@ -24,9 +24,10 @@ const MAX_SLIP_WITNESSES:usize=4;
 /// drinks and the days that ended drunk, the cooked servings lost uneaten, the departures from
 /// a safe place and how many of them were fed or carried food that keeps, and what was paid
 /// for food and for drink; and the meals of their cooking served to a guest at their table, the
-/// meals eaten as someone's guest, and the meals eaten at a guild hall's table from a member's pot.
+/// meals eaten as someone's guest, and the meals eaten at a guild hall's table from a member's pot;
+/// and the bad servings eaten, each of which made them ill.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Tally { pub meals:u16, pub fed_days:u16, pub days:u16, pub cups:u16, pub drinks:u16, pub drunk_days:u16, pub wasted:u16, pub departures:u16, pub departed_fed:u16, pub departed_packed:u16, pub spent_food:u32, pub spent_drink:u32, pub hosted:u16, pub guested:u16, pub hall_meals:u16 }
+pub struct Tally { pub meals:u16, pub fed_days:u16, pub days:u16, pub cups:u16, pub drinks:u16, pub drunk_days:u16, pub wasted:u16, pub departures:u16, pub departed_fed:u16, pub departed_packed:u16, pub spent_food:u32, pub spent_drink:u32, pub hosted:u16, pub guested:u16, pub hall_meals:u16, pub sickened:u16 }
 
 /// `pantry` is ascending by kind and then grade, one entry for each pair, none of them
 /// empty. `last_meals` are the dishes of the last meals, the latest first. `drunk_today`
@@ -50,13 +51,22 @@ pub struct Larder {
     pub remembered:[Option<a2_protocol::RememberedMeal>;MAX_REMEMBERED],
     /// The boss whose fall the person took part in since the last meal they cooked.
     pub after_boss:Option<BossId>,
+    /// The dish the person's cooking is called by, if any, and the praise the dishes they
+    /// served others have had: at most [`super::served::MAX_PRAISED`], ascending by dish.
+    pub signature:Option<ItemKindId>, pub praise:Vec<super::served::Praise>,
+    /// The counters the person has been served at: at most [`super::houses::MAX_HOUSES`],
+    /// ascending by keeper.
+    pub houses:Vec<super::houses::HouseVisits>,
+    /// How many of the cooked servings in the pantry are bad, of each kind and grade: nobody can
+    /// tell them from the rest, and each makes whoever eats it ill.
+    pub bad:Vec<super::bad_servings::BadServing>,
 }
 /// How many meals a person remembers: the bound that keeps a memory from becoming every meal.
 pub const MAX_REMEMBERED:usize=3;
 impl Larder {
     pub(crate) fn backing(&self)->u64 {
-        let Larder {pantry,angling,stalking:_,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_,sitting:_,remembered:_,after_boss:_}=self;
-        crate::memory::vec_backing(pantry)+angling.backing()+crate::memory::vec_backing(lots)
+        let Larder {pantry,angling,stalking:_,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_,sitting:_,remembered:_,after_boss:_,signature:_,praise,houses,bad}=self;
+        crate::memory::vec_backing(pantry)+angling.backing()+crate::memory::vec_backing(lots)+crate::memory::vec_backing(praise)+crate::memory::vec_backing(houses)+crate::memory::vec_backing(bad)
     }
 }
 
@@ -106,13 +116,14 @@ impl World {
         if pantry[at].qty==0 {pantry.remove(at);}
         self.tuning_good_removed(id,crate::tuning_trace::TraceGood::Graded(kind,grade),qty,loss);
         self.trim_lots(id,kind,grade);
+        self.trim_bad(id,kind,grade,qty);
         self.grown_taken(id,kind,loss);
         if let Some(loss)=loss {self.ledger.item_loss(kind,loss,u64::from(qty));}
         // The last cooked serving gone, there is no sitting.
         if self.content.cooked_dish(kind)&&self.cooked_held(id)==0 {self.players[id.index()].larder.sitting=None;}
         Ok(())
     }
-    pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today,remembered:player.larder.remembered.iter().flatten().cloned().collect()}}
+    pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today,remembered:player.larder.remembered.iter().flatten().cloned().collect(),signature:player.larder.signature,houses:player.larder.houses.clone(),last_counter:self.observe_visit(player)}}
     /// Someone sets out from a safe place: counted, with whether they go fed and whether they pack food that keeps.
     pub(crate) fn departed_fed(&mut self,id:PlayerId) {
         let Some(fare)=self.content.fare.as_ref() else {return;};
@@ -199,11 +210,18 @@ impl World {
                 let dish=content.dishes.iter().find(|dish|dish.item==kind).ok_or(Failure::InvalidParams)?;
                 // What made the cooking one to remember is read before the last serving closes the sitting.
                 let memory=self.players[id.index()].larder.sitting.and_then(|sitting|sitting.memory).filter(|_|content.cooked_dish(kind));
+                // Whether the serving eaten is one of a pot whose step of preparation went wrong: the bad are taken first.
+                let bad=self.bad_cut(id,kind,grade,1).first().copied();
                 self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Eaten))?;
                 self.eat_dish(id,fare,dish,item.rarity,grade);
                 if let Some(memory)=memory {self.remember_meal(id,kind,memory);}
                 self.recall_meal(id,kind);
                 self.note_first(id,a2_model::whimsy::First::Dish(kind));
+                if let Some(bad)=bad {
+                    self.apply_condition(id,bad.condition,1);
+                    let tally=&mut self.players[id.index()].larder.tally;tally.sickened=tally.sickened.saturating_add(1);
+                    self.tuning_harmed(id,kind,crate::tuning_trace::HarmCause::Slip,false);
+                }
             }
             ItemKind::Ingredient=>{
                 self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Eaten))?;
@@ -326,7 +344,7 @@ impl World {
         let location=self.players[id.index()].body.location;
         if shop.location!=location {return Err(Failure::NotAtLocation);}
         let price=shop.stock.iter().find(|stock|stock.item==item).ok_or(Failure::MissingItems)?.price;
-        let cost=self.vendor_charge(id,u32::from(price)).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
+        let cost=self.vendor_charge(id,self.shelf_price(item,u32::from(price))).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         if self.players[id.index()].wallet<cost {return Err(Failure::InsufficientCol);}
         self.add_graded(id,item,sold_grade(&content,fare,location,item),qty, Some(crate::ledger::Source::Bought))?;
         let player=&mut self.players[id.index()];

@@ -785,7 +785,25 @@ definition!(
     /// `restaurant_kitchen_cap`. A keeper prices a serving at what its makings and its
     /// hours at the kitchen cost, and `markup` permille more for the work. All zero, a pack
     /// has no counters.
-    #[derive(Default)] CounterDef { diners_per_hour:u16, menu_lines:u8, stall_grade:u8, stall_price:u16, stall_fee:u16, restaurant_kitchen_cap:u8, markup:u16 });
+    /// A serving of at least `signature_grade` that a cook serves another and that does them
+    /// no harm is praise of that dish; the dish praised `signature_praise` times, and more
+    /// than any other of theirs, is called by the cook's name. A diner served at one keeper's
+    /// counter `regular_visits` times is that house's regular.
+    #[derive(Default)] CounterDef { diners_per_hour:u16, menu_lines:u8, stall_grade:u8, stall_price:u16, stall_fee:u16, restaurant_kitchen_cap:u8, markup:u16,
+    signature_grade:u8, signature_praise:u16, regular_visits:u16 });
+definition!(
+    /// What a bar runs on beyond what every counter does. It posts at most `rumour_lines`
+    /// rumours for sale, and its keeper weighs a piece of news they lack at `rumour_resale`
+    /// permille of its worth to themself, since it sells again over the counter. A town's
+    /// tavern sings at most `songs_per_town` songs, each of a deed weighing at least
+    /// `song_weight`, which everyone at a session hears at `song_confidence`; nobody makes a
+    /// second song within `song_days` of their last. A drinker whose familiarity with the
+    /// bartender is at least `regular_familiarity` is a regular, who lets a secret slip to them
+    /// with `confide_drunk` permille a drink when drunk and `confide_sober` otherwise; and the
+    /// bartender passes `bar_talk` of what they hold to each drinker they serve. All zero, a
+    /// pack's bars deal in no rumours, its taverns sing nothing and its bartenders hear nothing.
+    #[derive(Default)] BarDef { rumour_lines:u8, rumour_resale:u16, songs_per_town:u8, song_weight:u16, song_confidence:u16, song_days:u16,
+    regular_familiarity:u16, confide_drunk:u16, confide_sober:u16, bar_talk:u8 });
 // ── Nerve and leisure: what stress costs, what eases it, and what a person comes to be known for ──
 spelled!(
     /// Something a pastime cannot be had without that is not a thing found at a place:

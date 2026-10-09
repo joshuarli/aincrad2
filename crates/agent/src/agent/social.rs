@@ -102,7 +102,9 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
             // Information is retained by the seller; its personal cost is secrecy.
             let fraction = if incoming { Permille::new(1000 - i32::from(confidence.get())) }
                 else { Permille::new(trait_value(view, content, TraitName::Greed)) };
-            i64::from(mul_pm(price, fraction))
+            // A bartender sells news on over the counter, so what they lack is worth more to them than to anyone else.
+            let resale = if incoming && view.me.counter.as_deref().is_some_and(|counter| counter.kind == a2_protocol::CounterKind::Bar) { i64::from(content.bar.rumour_resale) } else { 1000 };
+            a2_base::fixed::mul_div(i64::from(mul_pm(price, fraction)), resale, 1000)
         },
     }).sum()
 }
@@ -357,14 +359,19 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
         // Nor is work whose hours at the station neither they nor what the order pays could cover.
         Proposal::Commission { recipe, payment, .. } if content.recipes.get(recipe.index()).is_none_or(|recipe| !can_follow(view, content, recipe)
             || !affords_station(view, content, recipe, payment.goods.iter().filter_map(|good| if let Good::Col { amount } = good { Some(*amount) } else { None }).sum())) => 1000,
-        // Nobody sits down to a dish they know harms.
-        Proposal::Meal { dish, .. } if super::life::larder::knows_harm(view, content, *dish) => i32::from(content.tuning.proposal_threshold) + 1000,
+        // Nobody sits down to a dish they know harms, nor at the table of someone whose meal made them ill.
+        Proposal::Meal { dish, .. } if super::life::larder::knows_harm(view, content, *dish) || super::life::larder::left_house(view, message.from) => i32::from(content.tuning.proposal_threshold) + 1000,
         Proposal::RaidSignup { .. } if recruit_fit==Some(true)=>0,
         Proposal::RaidSignup { .. } => 1000 - trait_value(view, content, TraitName::Boldness),
         Proposal::Escort { to, .. } => zone_danger(view, content, *to).map_or(0, |d| (d - i32::from(view.me.level)).max(0) * content.agent_scoring.danger_level_weight),
         // An order for a key that is not in hand is only worth taking by someone who knows where to get one.
         Proposal::Exchange { want, .. } if want.goods.iter().any(|good| matches!(good, Good::Items { kind, qty } if content.key(*kind).is_some()
             && view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() < u32::from(*qty) && !super::life::could_hunt(view, content, *kind))) => i32::from(content.tuning.proposal_threshold) + 1000,
+        // So is an order for a gathered ingredient not in hand at the grade asked or better: only
+        // by someone who knows where it is to be had, or has it growing.
+        Proposal::Exchange { want, .. } if want.goods.iter().any(|good| matches!(good, Good::Graded { kind, grade, qty } if content.gathered(*kind)
+            && view.me.larder.pantry.iter().filter(|held| held.kind == *kind && held.grade >= *grade).map(|held| u32::from(held.qty)).sum::<u32>() < u32::from(*qty)
+            && !super::life::wants::could_gather(view, content, *kind))) => i32::from(content.tuning.proposal_threshold) + 1000,
         _ => 0,
     };
     if let Proposal::Exchange { want, .. } = proposal
@@ -561,7 +568,7 @@ mod tests {
         super::super::cohesion::tests::attached(&mut actor,&mut content);
         actor.here.players.push(PerceivedPlayer {player:sender,group:Some(GroupId(1)),rank:Some(GuildRank::Officer),spouse:None,mark:Mark::Clear,gender:a2_base::Gender::Man,age:20,nerve_band:0,asked_turnback:false,level:3,weapon:None,missing_parts:Vec::new(),party:None,raid:None,hurt:Hurt::default()});
         actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:sender,affinity:200,trust:300,respect:0,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
-        actor.me.registry=Some(RegistryStatus {day:0,names:Vec::new(),guilds:vec![GuildRegistryEntry {leader:Some(sender),group:GroupId(1),name:"Other".into(),level:1,prestige:100_000_000,red:false}]});
+        actor.me.registry=Some(RegistryStatus {reviews:Vec::new(),day:0,names:Vec::new(),guilds:vec![GuildRegistryEntry {leader:Some(sender),group:GroupId(1),name:"Other".into(),level:1,prestige:100_000_000,red:false}]});
         let offer=InboxMessage {id:MessageId(0),from:sender,time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Membership),via:None,appeal:0};
         let accepts=|actor:&Observation,content:&mut Content| {let held=subjective(actor,content);proposal_score(&Deliberation::new(&held,content),content,&offer,&Proposal::Membership).accept};
         assert!(!accepts(&actor,&mut content));

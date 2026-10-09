@@ -1,4 +1,4 @@
-// Imported from content cards.
+// Maintained by hand: a bar mixes drinks to order that no card describes, beside the cards' drinks.
 // The drinks of no floor, each with how it is made.
 
 world {
@@ -265,6 +265,104 @@ world {
         ages #true
         needs-cask #true
         in-book "Small Beer and Better"
+    }
+
+    // Mixed at a bar while the drinker waits, from a drink the bar holds and what the
+    // shops sell: made to order, never stocked. The drink is the first thing each asks
+    // for, so a better cider makes a better punch.
+    item "Mulled Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 48
+        sell-price 12
+    }
+
+    drink "Mulled Wine" {
+        kind "wine"
+        strength 300
+    }
+
+    recipe "mulled-wine" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Mulled Wine" qty=1
+        difficulty 60
+        minutes 10
+        ingredient "Table Wine" 1
+        ingredient "Sugar" 1
+        ingredient-of "fruit" 1
+    }
+
+    item "Cider Punch" {
+        rarity "common"
+        kind "drink"
+        buy-price 18
+        sell-price 4
+    }
+
+    drink "Cider Punch" {
+        kind "cider"
+        strength 200
+    }
+
+    recipe "cider-punch" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Cider Punch" qty=1
+        difficulty 40
+        minutes 10
+        ingredient "Rough Cider" 1
+        ingredient-of "fruit" 2
+        ingredient "Sugar" 1
+    }
+
+    item "Ale Flip" {
+        rarity "common"
+        kind "drink"
+        buy-price 18
+        sell-price 4
+    }
+
+    drink "Ale Flip" {
+        kind "ale"
+        strength 220
+    }
+
+    recipe "ale-flip" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Ale Flip" qty=1
+        difficulty 80
+        minutes 10
+        ingredient "Barley Ale" 1
+        ingredient "Eggs" 1
+        ingredient "Sugar" 1
+    }
+
+    item "Shandy" {
+        rarity "common"
+        kind "drink"
+        buy-price 12
+        sell-price 3
+    }
+
+    drink "Shandy" {
+        kind "ale"
+        strength 50
+    }
+
+    recipe "shandy" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Shandy" qty=1
+        difficulty 20
+        minutes 10
+        ingredient "Small Beer" 1
+        ingredient "Pressed Fruit Juice" 1
     }
 
     remedy "Herbal Draught" {

@@ -453,7 +453,8 @@ mod tests {
         let content=crate::test_support::content().clone();
         // Journals are told in the shipped words, as a world a run saves is.
         let mut world=crate::test_support::told_world(&content,pack,1);
-        world.run_until(SimTime(600));
+        // Long enough that the people this one knows have been in the same place as them.
+        world.run_until(SimTime(1500));
         let graded=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition").id;
         world.apply_condition(PlayerId(0),graded,3);
         world.use_habit(PlayerId(0),content.habits[0].id);

@@ -59,7 +59,7 @@ fn anyone_with_the_ingredients_and_a_fire_cooks_plain_fare_without_the_craft_and
     give(&mut world, P, "Barley", 2, 2);
     give(&mut world, P, "Milk", 2, 1);
     cook(&mut world, P, porridge).unwrap();
-    assert_eq!(held(&world, P, "Barley Porridge"), [(1, 2)], "two servings, at a beginner's grade");
+    assert_eq!(held(&world, P, "Barley Porridge"), [(1, 4)], "a pot of plain fare feeds a table: four servings, at a beginner's grade");
     assert!(held(&world, P, "Barley").is_empty() && held(&world, P, "Milk").is_empty(), "what went in is gone");
     assert!(world.players[P.index()].wallet < wallet, "the town's kitchen is paid for by the hour");
     assert_eq!(world.skill(P, SkillName::Cooking), 0, "a craft that is not slotted learns nothing");
@@ -70,7 +70,7 @@ fn anyone_with_the_ingredients_and_a_fire_cooks_plain_fare_without_the_craft_and
     give(&mut world, Q, "Eggs", 2, 2);
     let wallet = world.players[Q.index()].wallet;
     cook(&mut world, Q, recipe(&content, "boiled-eggs")).unwrap();
-    assert_eq!(held(&world, Q, "Boiled Eggs"), [(1, 2)]);
+    assert_eq!(held(&world, Q, "Boiled Eggs"), [(1, 4)]);
     assert_eq!(world.players[Q.index()].wallet, wallet);
     world.validate_invariants().unwrap();
 }

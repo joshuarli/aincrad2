@@ -197,7 +197,9 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         Selector::MatchingTargetItemSeller => view.here.players.iter().filter(|player| player.player != view.me.id)
                             .filter(|player| player.weapon.as_ref().is_some_and(|weapon| i32::from(weapon.kind.0) == goal.target && weapon.durability > 0))
                             .min_by_key(|player| (player.weapon.as_ref().expect("filtered weapon").plus, player.player))?.player,
-                        Selector::FactBuyers => friend(view).filter(|id| view.here.players.iter().any(|p| p.player == *id)).or_else(|| view.here.players.iter().map(|p| p.player).min())?,
+                        // News goes first to a bartender serving here, who sells it on over the counter.
+                        Selector::FactBuyers => view.here.life.counters.iter().filter(|quote| quote.kind == a2_protocol::CounterKind::Bar && quote.keeper != view.me.id).map(|quote| quote.keeper).min()
+                            .or_else(|| friend(view).filter(|id| view.here.players.iter().any(|p| p.player == *id))).or_else(|| view.here.players.iter().map(|p| p.player).min())?,
                         Selector::FriendToAccompany | Selector::PartyCandidates => {
                             let eligible = |id| match runtime.argument.unwrap_or(StepArgument::PartyInvite) {
                                 StepArgument::PartyInvite => party_invite_available(view, id) && can_propose(view, content, id, &Proposal::PartyInvite),

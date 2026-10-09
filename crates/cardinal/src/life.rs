@@ -10,7 +10,7 @@ use a2_base::ids::*;
 pub(super) const NAMED:&[&str]=&["water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","moment","soil","crop","plot"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","counter","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule","stalking","garden","brewing","cellar"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","counter","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule","stalking","garden","brewing","cellar","bar","patronage"];
 mod leisure;
 mod nerve;
 mod relationships;
@@ -19,6 +19,7 @@ mod medicine;
 mod dungeon;
 mod whimsy;
 mod garden;
+mod patronage;
 use crate::origins;
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
@@ -53,7 +54,7 @@ const QTY:&[(&str,Is,bool)]=&[("qty",Is::Whole,true)];
 const MATERIAL:&[Field]=&[req("stock",T),req("worth",W)];
 const KEY:&[Field]=&[FROM,opt("harvest",&[]).with(&[("part",Is::Text,true),("state",Is::Text,true)]),req("chance",W)];
 const RAW_RISK:Field=opt("raw-risk",T).with(&[("chance",Is::Whole,false)]);
-const INGREDIENT:&[Field]=&[req("group",T),FROM,RAW_RISK,opt("prepare",T)];
+const INGREDIENT:&[Field]=&[req("group",T),FROM,RAW_RISK,opt("prepare",T),many("season",T)];
 const FISH:&[Field]=&[opt("named",F),opt("strength",W),opt("lore",T),RAW_RISK,opt("prepare",T)];
 const WATER:&[Field]=&[req("location",T),opt("hidden",F),req("describe",T),req("stock-per-day",W),opt("named-fish",T),
     many("catch",T).with(&[("weight",Is::Whole,true),("min-proficiency",Is::Whole,true),("from-hour",Is::Whole,false),("to-hour",Is::Whole,false),("weather",Is::Text,false),("bait",Is::Text,false)])];
@@ -80,7 +81,9 @@ const MATERIALS_RULES:&[Field]=&[req("stock-spread",W),req("stock-swing",W),many
     req("apprentice-fee",W),req("apprentice-days",W),req("apprentice-max-days",W),req("apprentice-labour",W),req("apprentice-lesson-gain",W),req("graduation-lessons",W),req("pupils-for-name",W),many("apprentice-craft",T)];
 const CRAFTING:&[Field]=&[req("grade-step",W),req("input-bonus",W),req("quality-per-grade",W),req("practice-gain",W),req("age-days",W),req("age-cap",W),req("work-out-margin",W),req("work-out-minutes",W),
     req("take-apart-base",W),req("take-apart-floor",W),opt("npc-tier",T),req("maker-discount",W),req("stock-pieces",W),req("collect-urgency",W),req("cook-urgency",W),req("campfire-cap",W),req("public-kitchen-cap",W),req("home-kitchen-cap",W),many("station",T).with(&[("at",Is::Text,true),("fee",Is::Whole,false)])];
-const COUNTER:&[Field]=&[req("diners-per-hour",W),req("menu-lines",W),req("stall-grade",W),req("stall-price",W),req("stall-fee",W),req("restaurant-kitchen-cap",W),req("markup",W)];
+const COUNTER:&[Field]=&[req("diners-per-hour",W),req("menu-lines",W),req("stall-grade",W),req("stall-price",W),req("stall-fee",W),req("restaurant-kitchen-cap",W),req("markup",W),req("signature-grade",W),req("signature-praise",W),req("regular-visits",W)];
+// What a bar runs on beyond what every counter does.
+const BAR:&[Field]=&[req("rumour-lines",W),req("rumour-resale",W),req("songs-per-town",W),req("song-weight",W),req("song-confidence",W),req("song-days",W),req("regular-familiarity",W),req("confide-drunk",W),req("confide-sober",W),req("bar-talk",W)];
 // What brewing runs by, and what a town's cellars do to a drink of a kind laid down there.
 const BREWING:&[Field]=&[req("cask-cups",W),req("cask-hire",W),req("bad-cask",W),req("spoil",W),req("stuck",W),req("keeps-days",W)];
 const CELLAR:&[Field]=&[many("favours",T).with(&[("grade",Is::Whole,true),("says",Is::Text,true)])];
@@ -101,8 +104,8 @@ fn shape(category:&str)->Option<&'static [Field]> {
     Some(match category {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"game"=>GAME,"stalking"=>STALKING,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
-        "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,"counter"=>COUNTER,"brewing"=>BREWING,"cellar"=>CELLAR,
-        other=>return relationships::shape(other).or_else(||nerve::shape(other)).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)).or_else(||garden::shape(other)),
+        "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,"counter"=>COUNTER,"bar"=>BAR,"brewing"=>BREWING,"cellar"=>CELLAR,
+        other=>return relationships::shape(other).or_else(||nerve::shape(other)).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)).or_else(||garden::shape(other)).or_else(||patronage::shape(other)),
     })
 }
 
@@ -217,6 +220,11 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         "ingredient"=>{
             pack.ingredients.push(IngredientDef {item:d.item(&name)?,group:d.listed("food group",&d.text("group"),FoodGroup::parse)?,from:d.from()?});
             pack.hazards.extend(d.hazard()?);
+            // The seasons it is in, by the garden calendar; written once each, and never all four.
+            let mut seasons=d.all("season").map(|node|d.listed("season",value(node,0),Season::parse)).collect::<Result<Vec<_>>>()?;
+            seasons.sort_unstable();
+            if seasons.windows(2).any(|pair|pair[0]==pair[1])||seasons.len()==Season::ALL.len() {return Err(source.error("an ingredient names each of its seasons once, and not every season: one in season all year names none"));}
+            if !seasons.is_empty() {let item=d.item(&name)?;let at=pack.in_season.partition_point(|row|row.item<item);pack.in_season.insert(at,SeasonalDef {item,seasons});}
         }
         "fish"=>{
             pack.fish.push(FishDef {item:d.item(&name)?,named:d.flag("named"),strength:d.opt_whole("strength")?,lore:d.opt_text("lore")});
@@ -440,7 +448,18 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             let (diners_per_hour,menu_lines,stall_grade,restaurant_kitchen_cap):(u16,u8,u8,u8)=(d.whole("diners-per-hour")?,d.whole("menu-lines")?,d.whole("stall-grade")?,d.whole("restaurant-kitchen-cap")?);
             if diners_per_hour==0||menu_lines==0 {return Err(source.error("diners-per-hour and menu-lines are at least 1"));}
             if !(1..=5).contains(&stall_grade)||!(1..=5).contains(&restaurant_kitchen_cap) {return Err(source.error("stall-grade and restaurant-kitchen-cap are grades, 1 to 5"));}
-            pack.counters=CounterDef {diners_per_hour,menu_lines,stall_grade,stall_price:d.whole("stall-price")?,stall_fee:d.whole("stall-fee")?,restaurant_kitchen_cap,markup:d.whole("markup")?};
+            let (signature_grade,signature_praise,regular_visits):(u8,u16,u16)=(d.whole("signature-grade")?,d.whole("signature-praise")?,d.whole("regular-visits")?);
+            if !(1..=5).contains(&signature_grade)||signature_praise==0||regular_visits==0 {return Err(source.error("signature-grade is a grade, 1 to 5, and signature-praise and regular-visits at least 1"));}
+            pack.counters=CounterDef {diners_per_hour,menu_lines,stall_grade,stall_price:d.whole("stall-price")?,stall_fee:d.whole("stall-fee")?,restaurant_kitchen_cap,markup:d.whole("markup")?,signature_grade,signature_praise,regular_visits};
+        }
+        "bar"=>{
+            if pack.bar!=BarDef::default() {return Err(source.error("a pack has one bar block"));}
+            let bar=BarDef {rumour_lines:d.whole("rumour-lines")?,rumour_resale:d.whole("rumour-resale")?,songs_per_town:d.whole("songs-per-town")?,song_weight:d.whole("song-weight")?,song_confidence:d.whole("song-confidence")?,song_days:d.whole("song-days")?,
+                regular_familiarity:d.whole("regular-familiarity")?,confide_drunk:d.whole("confide-drunk")?,confide_sober:d.whole("confide-sober")?,bar_talk:d.whole("bar-talk")?};
+            if bar.rumour_lines==0 {return Err(source.error("rumour-lines is at least 1"));}
+            if bar.song_confidence>1000 {return Err(source.error("song-confidence is a confidence, 0..1000"));}
+            if bar.regular_familiarity>1000||bar.confide_drunk>1000||bar.confide_sober>1000 {return Err(source.error("regular-familiarity is a familiarity and confide-drunk and confide-sober are chances, 0..1000"));}
+            pack.bar=bar;
         }
         "brewing"=>{
             if pack.brewing!=BrewingDef::default() {return Err(source.error("a pack has one brewing block"));}
@@ -469,6 +488,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         category if whimsy::owns(category)=>whimsy::compile(&d,&name,pack)?,
         category if garden::owns(category)=>garden::compile(&d,&name,pack)?,
         category if dungeon::owns(category)=>dungeon::compile(&d,&name,pack)?,
+        category if patronage::owns(category)=>patronage::compile(&d,&name,pack)?,
         _=>return Err(source.error("unsupported category")),
     }
     Ok(())
@@ -537,7 +557,11 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 let recipe=pack.recipes.iter().find(|def|def.name==name).expect("compiled recipe");
                 if let Some((key,_))=recipe.keys.iter().find(|(key,_)|keys.binary_search(key).is_err()) {return refuse(format!("it asks for the key {}, which is not a key",called(*key)));}
                 if let Made::Tempering {plus,..}=recipe.makes && pack.recipes.iter().any(|other|other.id!=recipe.id && matches!(other.makes,Made::Tempering {plus:same,..} if same==plus)) {return refuse(format!("another recipe tempers to +{plus} as well"));}
-                if let Some(asked)=recipe.ingredients.iter().find_map(|(need,_)|match need {IngredientNeed::Item(asked) if ingredients.binary_search(asked).is_err() && fish.binary_search(asked).is_err() && keys.binary_search(asked).is_err()=>Some(*asked),_=>None}) {return refuse(format!("its ingredient {} is not an ingredient, a fish or a key",called(asked)));}
+                // A drink goes into another drink only where that one is mixed at once and needs no cask: a drink mixed to order.
+                let a_drink=|asked:&ItemKindId|drinks.binary_search(asked).is_ok();
+                let mixes=matches!(recipe.makes,Made::Item(kind) if a_drink(&kind)) && recipe.batch_days==0 && !recipe.needs_cask;
+                if let Some(asked)=recipe.ingredients.iter().find_map(|(need,_)|match need {IngredientNeed::Item(asked) if a_drink(asked) && !mixes=>Some(*asked),_=>None}) {return refuse(format!("its ingredient {} is a drink, which goes only into a drink mixed at once without a cask",called(asked)));}
+                if let Some(asked)=recipe.ingredients.iter().find_map(|(need,_)|match need {IngredientNeed::Item(asked) if ingredients.binary_search(asked).is_err() && fish.binary_search(asked).is_err() && keys.binary_search(asked).is_err() && !a_drink(asked)=>Some(*asked),_=>None}) {return refuse(format!("its ingredient {} is not an ingredient, a fish, a key or a drink",called(asked)));}
                 for (need,_) in &recipe.ingredients {
                     if let IngredientNeed::Item(asked)=need && let Some(step)=pack.hazard(*asked).and_then(|hazard|hazard.prepare) && pack.made_to_swallow(recipe.id) && !pack.performs(recipe.id,step) {return refuse(format!("its ingredient {} has to be prepared by a {} step, which the recipe lacks",called(*asked),step.name()));}
                 }

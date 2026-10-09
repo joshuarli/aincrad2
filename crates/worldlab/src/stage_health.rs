@@ -7,10 +7,10 @@ use crate::{Result,storage};
 
 const DAY:u32=a2_base::time::MINUTES_PER_DAY;
 
-fn unread(reason:&str)->Value {json!({"status":"unread","value":null,"value_milli":null,"reason":reason})}
+pub(super) fn unread(reason:&str)->Value {json!({"status":"unread","value":null,"value_milli":null,"reason":reason})}
 // The numerator can be accumulated XP from the complete fight trace; its
 // scaled share can fit after a product that exceeds i64.
-fn share(count:usize,total:usize)->Value {
+pub(super) fn share(count:usize,total:usize)->Value {
     if total==0 {let mut value=unread("zero denominator");value["numerator"]=json!(count);value["denominator"]=json!(total);return value;}
     json!({"status":"measured","numerator":count,"denominator":total,"value_milli":i64::try_from((i128::from(count as i64)*i128::from(1000)).div_euclid(i128::from(total as i64))).expect("stage share fits")})
 }
@@ -536,6 +536,14 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
         let (brewers,vintages)=world.map(brewing).unwrap_or_else(||(absent.clone(),absent.clone()));
         add("Trades","Brewers with a brewery: a drink of theirs laid down to stand",brewers);
         add("Trades","Vintages laid down that were later sold or came to an heir",vintages);
+        add("The economy","Drinks mixed to order, of drinks poured over a counter",world.map(|world|super::bar_markers::mixed_drinks(world,context.events,context.trace_from_minute)).unwrap_or_else(||absent.clone()));
+        add("Knowledge","Rumours sold over a bar's counter in the week, per 100 living",world.map(super::bar_markers::rumours_sold).unwrap_or_else(||absent.clone()));
+        add("Renown","Deeds first heard in a tavern song in the week, per 100 living",world.map(super::bar_markers::songs_heard).unwrap_or_else(||absent.clone()));
+        add("Knowledge","Secrets let slip to a bartender in the week, per 100 living",world.map(super::bar_markers::secrets_heard).unwrap_or_else(||absent.clone()));
+        add("Trades","Ingredients houses asked gatherers for that were brought",world.map(super::marker_patronage::ingredient_orders).unwrap_or_else(||absent.clone()));
+        add("The economy","Meals given for nothing at counters and soup kitchens in the week",world.map(super::marker_patronage::meals_given).unwrap_or_else(||absent.clone()));
+        add("The economy","Houses whose menu changed with the season",world.map(super::marker_patronage::seasonal_menus).unwrap_or_else(||absent.clone()));
+        add("The economy","Reviews of counters posted on the towns' notice boards",world.map(super::marker_patronage::reviews).unwrap_or_else(||absent.clone()));
         let recent=world.map(|world|{
             let first=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0<=7*DAY)).count();
             let recent=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if at.0>world.time.0.saturating_sub(7*DAY)&&at<=world.time)).count();share(recent,first)

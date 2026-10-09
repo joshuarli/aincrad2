@@ -84,6 +84,15 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "close-counter"=>Command::Act(Act::CloseCounter),
         "keep-counter"=>Command::Action(Action::KeepCounter{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         "order"=>Command::Act(Act::Order{keeper:player(view,world,arg(1,"keeper")?)?,kind:item_kind(content,arg(2,"kind")?)?,grade:number(arg(3,"grade")?,"grade")?}),
+        // A bar's rumours as JSON lines of a fact and a price, one bought from a keeper here by its fact as JSON, and a song of someone's deed by the deed's name.
+        "post-rumours"=>Command::Act(Act::PostRumours{rumours:serde_json::from_str(json_tail(1)?)?}),
+        "buy-rumour"=>Command::Act(Act::BuyRumour{keeper:player(view,world,arg(1,"keeper")?)?,fact:serde_json::from_str(json_tail(2)?)?}),
+        "make-song"=>{
+            let subject=player(view,world,arg(1,"subject")?)?;let name=arg(2,"deed")?;
+            let deed=content.deeds.iter().find(|deed|deed.name==name).ok_or_else(||format!("unknown deed {name}"))?.id;
+            Command::Act(Act::MakeSong{subject,deed})
+        }
+        "review"=>Command::Act(Act::Review{keeper:player(view,world,arg(1,"keeper")?)?}),
         "rest-to-heal"=>Command::Action(Action::RestToHeal{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         // In a fight: the number of one of the options shown, and where to aim if it can be aimed.
         "battle-move"|"move"=>Command::Action(Action::BattleMove{option:number(arg(1,"option")?,"option")?,aim:words.get(2).map(|aim|(*aim).to_owned())}),

@@ -102,7 +102,8 @@ ingredients sold by exchange); `held_by_people` is all the col in the world. The
 out" reads the same over the trailing seven days, with the transfers and the col in the world
 at both ends of the week in its details.
 The tuning trace records a `harmed` event whenever someone is made ill by a double, a raw thing that carries a
-hazard, or a step of preparation gone wrong (who, what, whether they held the harm as knowledge, and which of the
+hazard, or a step of preparation gone wrong (food that keeps or a drink, at its making, for its maker; a bad serving of
+a dish, for whoever eats it) (who, what, whether they held the harm as knowledge, and which of the
 three it was). The balance reader "Poisonous raw ingredients eaten by mistake, and who" (section What it costs,
 days 7, 14 and 30) reads those over the trailing week with the beliefs at the day and the run's tallies: a mistake
 is a double eaten by someone who did not hold its harm, or a step gone wrong; a double eaten knowingly and a raw
@@ -233,7 +234,7 @@ About three hundred kinds; the main areas:
 | Life | `death` (with its cause and what was believed of the place), `near-death`, `trait-drift`, `career-change`, `wealth-loss`, `level-reached`, `floor-reached` |
 | Goals and decisions | `goal-adopted`, `goal-achieved`, `goal-abandoned`, `intention-change` |
 | Travel and the field | `travel`, `travel-arrived`, `explore`, `discovery`, `hunt`, `hunt-episode`, `party-hunt`, `rest`, `retreated`, `expedition-ended`, traps, hidden rooms and chance events (`trap-*`, `room-*`, `chance-*`) |
-| Knowledge | `fact-learned`, `fact-sold`, `guide-written`, `guide-sold`, `guide-read`, `lie`, `misinformed`, `wrong-belief-use`, `misinformation-harm`, `misinformation-attribution-unknown` |
+| Knowledge | `fact-learned`, `fact-sold`, `guide-written`, `guide-sold`, `guide-read`, `lie`, `misinformed`, `wrong-belief-use`, `misinformation-harm`, `misinformation-attribution-unknown`; at a bar, `rumour-sold` (a rumour sold over the counter) and `heard-at-the-bar` (a regular's secret let slip to the bartender); and a tavern's songs, `song-made` and `song-sung` (with how many first heard the deed from it) |
 | Promises | `commitment-proposed`, `-kept`, `-broken`, `-refused`, `-withdrawn`, `-void`, `fair-trade`, `storylet-offer` |
 | Company | `friend-added`, `conversation`, `party-formed` (each join), `party-left`, band life (`band-founded`, `group-*`, `purse-*`), guilds (`guild-*`) |
 | Economy and things | `buy`, `sell`, `item-transferred` (the value says whether it went to someone, was left lying, was destroyed or went into a home), `loot-after-death`, `loot-claim`, `repair`, `upgrade` and `npc-upgrade` (value +plus on success, −plus on failure), books (`book-*`), keys and chests, `made` and its notable forms (`recipe-first`, `made-rare`, `masterwork`, `made-to-order`, `finest-yet`) |

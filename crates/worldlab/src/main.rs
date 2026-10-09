@@ -20,10 +20,13 @@ mod marker_combat;
 mod marker_knowledge;
 mod marker_mind;
 mod marker_tavern;
+mod marker_tables;
 mod subsystem_health;
 mod meal_share;
 mod gardens;
+mod marker_patronage;
 mod anomalies;
+mod bar_markers;
 
 #[cfg(not(feature="allocation-audit"))]
 #[global_allocator]

@@ -333,9 +333,15 @@ plan step leaves it), a person eats a meal cooked there if less than `departure-
 of `reserve-meals` servings of food that keeps or ingredients safe raw, cooks food that keeps to pack. Raw food is for
 the hungry with nothing else, and never what might turn on them.
 A pot of plain fare feeds a table (four servings), and a cook prefers the pot that covers everyone they would seat.
-Servings they will not eat now are offered, one each, to the people at the table with a `meal` proposal: housemates
-first, then fellow members of their company, then by affinity and ascending id, only people they know or live or
-belong with, never twice while an offer stands. A guest values a meal they would eat now at the proposal threshold
+Servings they will not eat now are offered, one each, to the people at the table with a `meal` proposal: first whoever
+they owe a meal (their tie remembers being fed at that person's table, `hosted-me`, more lately than feeding them,
+`hosted-meal`), then housemates, then fellow members of their company, then by affinity and ascending id, only people
+they know or live or belong with, never twice while an offer stands. A keeper offers none of what they cooked for
+their counter here. A hungry person who owes a meal to someone at the table, and could cook here, cooks a pot for the
+table rather than buy themselves a serving off a shelf or a counter. A person at a table with someone their tie
+remembers `table-friend-meals` meals with (at either one's table), who is not yet a friend, is familiar enough to
+befriend by the pack's `friendship-eligibility` curve and has not turned down a proposal of theirs they still
+remember, proposes friendship in passing. A guest values a meal they would eat now at the proposal threshold
 plus their sociability, so only distrust or a remembered wrong refuses it, and one they would not eat now at their
 sociability alone, so the warmth an earlier meal at that table left is what seats a fed guest; a hungry person with a
 meal offered in their inbox cooks nothing that turn. A member in the hall of a guild that keeps a lit mess, with
@@ -367,12 +373,89 @@ cook there most cheaply a serving, priced at that serving's share of the makings
 `markup` for the work (a stall's capped). A keeper cooks for the counter while it holds less than an hour's diners,
 keeps it for an hour or two while there is something to serve, sets the price again when the stock is out, and closes it when
 the craft leaves their slot; a mixer holding drink opens the town's bar of an evening, pouring at the shops' price. A
-cook values a shopfront in a home as they value a kitchen. Someone without cooking slotted who is hard up, whose plan
+bartender also offers each drink mixed to order (a mixing recipe made at once at a kitchen, without a cask) that the
+makings they hold make, priced at what those makings cost at the shelves here with the pack's `markup`, never under a
+shop's price for the drink; a mixer in a town's evening with nothing to pour lays in, out of what is spare, the makings
+of an hour's rounds of the cheapest such drink the shelves here make possible and opens the bar to mix it, and a bar
+run dry lays them in again and keeps on. Someone too drunk to work mixes nothing. A
+cook values a shopfront in a home as they value a kitchen. The shops quote an ingredient out of its season dearer
+(the garden calendar), so the cheapest meal, and with it a counter's menu and price, follows the seasons with no
+rule of its own. Someone without cooking slotted who is hard up, whose plan
 earns nothing, with three hours of the working day ahead and not too tired to work, may pitch a street stall for their
 keep: plain fare needs no craft, so the menu is the plain fare they can cook there most cheaply, priced as a cook's
 would be, and the pitch comes with the first pot as one choice that takes their time, out of what is free. Daily life
 asks a line or a stalk for their keep first, so a stall is the keep of someone with neither to hand. They keep the
 stall as a cook would while it keeps them, and close it once their purse covers their keep again.
+
+**Wants.** A keeper of a house or a stall, standing at it in a town, with no want out, looks among the cooked meals
+they can follow and have a fire for there for one whose every line they hold or a shop here sells but one, and that
+one a gathered ingredient (a fish, a find, game, produce) no shop here sells; the rarest and hardest such dish wins.
+They ask it, for the recipe's line, of the person here they trust most of those they hold to gather that kind (by the
+trade they follow or the craft they are said to practise: fishing, stalking, foraging or gardening), as an order
+brought to the counter from `want-days` days on, at what a shop pays for it at the plain grade and the pack's
+`want-markup`, out of what is spare; it is asked at the lowest grade, since an order is met by what was asked or
+better. An order of a gathered ingredient not in hand is worth taking only to someone who knows where it is to be had
+and would go (a water they know whose line of that fish they can work, a field they know with that game in season
+that their tools can take, a place they know it is found) or has it growing. Whoever has taken one goes after it
+there, walking out and fishing, stalking or foraging, until there is no longer time to bring it back by its day, and
+then gives the promise back before that day; with it in hand, the ordinary attendance of promises takes them to the
+counter. What is promised is kept out of every sale and offer of a catch, a kill, makings or produce.
+
+**Charity.** A keeper of a house or a stall who is not grasping (greed below the pack's `leaning`), in the evening,
+with cooked servings of the menu still held, posts them at no price and keeps the counter an hour more if that
+outweighs their evening: what the day's cooking left is given away rather than lost. A free serving at a counter is
+one of the meals on offer only to someone hard up, so what is given goes to those in want; anyone else leaves it.
+Someone hard up and not yet hungry, where a guild keeps a lit soup kitchen (`here.life.soup_kitchens`), holds off
+buying or cooking a meal in the patronage rules' `alms-wait` minutes before the guild meal, and is fed there; on a
+cold day (its weather one of the garden rules' frosts) anyone does, since a kitchen then feeds whoever comes in. A
+guild's steward builds a soup kitchen only once it keeps a mess, scored by how far below grasping they are; a member
+cooking for the hall's table counts those outside the guild present, as far as the kitchen's places, among those
+the pot is to feed.
+
+**Critics.** The curious (curiosity at least the patronage rules' `critic-curiosity`) review what they eat: standing
+in a town with no crime mark, with a meal at a counter still fresh enough to review (`self.larder.last_counter`,
+within `review-days`) and no review of their own of that keeper on the town's board (`self.registry.reviews`), they
+post one in passing (`review`). Nobody seeks a house out to rate it; a curious person's career takes them about, so
+their ratings land on the boards of the towns they pass through. A diner weighs a serving at a counter one grade
+better for a keeper they hold `well-reviewed` more often than `ill-reviewed`, and one grade worse the other way, so of
+two counters alike the praised one is chosen, even at a higher price, and a panned one is passed by. What they hold
+came from the posting they saw, the board they read or what they were told.
+
+
+**Rumours.** A bartender posts for sale over the counter the dearest of what they know surely enough
+(`guide-facts`: beliefs held at `assumption-confidence` or more with a price, and what their map shows), at most the
+`bar` rules' `rumour-lines`, each at its kind's price at the confidence they hold it with, whenever that differs from
+what is posted. Someone at a bar being kept buys in passing, out of what is spare and one a turn, a rumour that bears
+on them (whether something in their pantry harms, a belief their plan rests on, or where the material their next
+tempering lacks is to be had) when its price, for as little as they hold it surely, covers the asking. A seller of
+knowledge offers it to a bartender serving where they stand before anyone else (the `fact-buyers` selector), and a
+bartender weighs news they lack at `rumour-resale` per mille of its worth to anyone else.
+
+A drink at a bar is a word with the bartender: a regular may let a secret slip to them, likelier drunk, and the
+bartender tells each drinker something they hold that their own share policy lets them say and that they do not sell
+([knowledge-and-social.md §4](knowledge-and-social.md#4-gossip)); neither is a decision of the drinker's or the keeper's
+beyond the share policy each has set.
+
+**Songs.** The keeper of a bar in a town whose tavern holds sessions makes a song, in passing, of the loudest admired deed
+(regard above nought) they hold at `assumption-confidence` or more of someone else that weighs at least `song-weight` and
+is not sung there yet (`here.life.songs`), when none of the songs there is theirs and younger than `song-days`.
+
+**Named dishes.** A cook whose dish diners have praised enough is known by it (`self.larder.signature`), and a keeper
+who can cook that dish here cooks and posts it rather than the cheapest. A diner who holds a `signature-dish` belief
+about a keeper (served it by them, or told it) takes that keeper's serving of the dish over any other counter's of the
+same kind of meal, after the dish of home for the homesick: the cook's name draws them.
+
+**Regulars.** A counter the person has been served at before and not left (`self.larder.houses`) draws them over
+one they do not know, after a named dish; and a regular of a house (served there the pack's `regular-visits` times)
+takes their dish of home there as the homesick take it anywhere: the usual. A keeper who holds a `home-dish` belief
+about someone at the counter, and can cook that dish here, cooks and posts it before the cheapest dish.
+
+**Bad meals and rivals.** A diner never orders at a counter they left after a meal there made them ill
+(`self.larder.houses[].left`), nor from a keeper whose name, from the deeds they hold of them (a `served-bad-meal`
+told them is one), stands below nought; and refuses a meal offered at the table of someone whose house they left. A
+keeper whose dish another counter here sells for less matches that price while it still covers what a serving costs
+them to make, even with stock in hand; and when the stock is out, a dish a rival undersells below that cost gives way
+to one no rival here undersells.
 
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
 only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a

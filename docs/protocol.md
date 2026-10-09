@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`34`), bumped on any breaking change; every observation
+constant in the crate (`37`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -68,6 +68,13 @@ the same subjective decision state.
   are null. `self.knowledge_sales_this_week` counts the player's completed paid
   fact/guide exchanges in the current calendar week (`floor(day / 7)`), once per
   exchange regardless of the number of topics or books.
+- **`self.registry.reviews`** lists the reviews standing on the notice board where the
+  person stands, one a keeper, ascending by `keeper`: the `critic` who posted it, the
+  `stars` (1 to 5) and the `day`. A town's board shows them even when no name is registered
+  there; they come down when they have stood the patronage rules' `review-stands` days.
+  **`self.larder.last_counter`** is the last meal the person had at a counter while it may
+  still be reviewed: `keeper`, the dish `kind`, its `grade` and the `day`. Both are absent
+  from an older observation (`tests/conformance/patronage.json`).
 - **`self.making.apprenticeships`** lists the apprenticeships the person is in, as master
   or as apprentice (at most one of each): the agreement that opened it (`term`), `master`,
   `apprentice`, `skill`, the `fee` a lesson costs, `began`, `ends`, the `lessons` given and
@@ -142,7 +149,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 34,
+  "protocol": 37,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -199,8 +206,23 @@ submitting turns after its death or a terminal notification.
 
 `self.counter` is the counter the person keeps, if any: where it stands, its kind and
 posted menu, the places left in the shift under way (none when they are not keeping it),
-and what it has served and taken since it opened. It is absent from observations that
-predate counters.
+what it has served and taken since it opened, and at a bar the rumours posted for sale. It
+is absent from observations that predate counters.
+
+`self.larder.signature` is the dish the person's own cooking is called by, once diners they
+served at a counter or a table have praised one enough (`signature-praise` servings of at least
+`signature-grade` that did them no harm, more than any other of theirs); absent before that and
+in observations that predate it. Who else's dish carries their name is a belief
+(`signature-dish`, the cook as its argument and the dish as its value), learned by being served
+it by its cook or told it.
+
+`self.larder.houses` lists the counters the person has been served at, ascending by keeper, at
+most four: the `keeper`, the `visits` (servings ordered there), the `last_day` of one, and
+whether they `left` it after a meal there made them ill. When full, the least visited counter
+not left (then the one longest unvisited) makes room. A diner served at one keeper's counter
+the pack's `regular-visits` times is that house's regular: both remember it, and the keeper
+comes to hold a `home-dish` belief about them (the dish of the pack nearest the food of home on
+their sheet, where the pack cooks one). The fixture is `tests/conformance/larder.json`.
 
 Own party and raid rosters list their members by id and include the leader's
 committed `next_action`, when there is one. They never reveal another group's
@@ -258,6 +280,10 @@ lie if Haru doesn't believe the Hollow's danger is 9.
   day; the dish's recipe is put to the cooking bout with the player's own skill, and the
   serving stays theirs for the feast. Off a feast day, out of town, after the judging or a
   second time it fails `not-allowed-here`; without the serving, `missing-items`.
+  Agreed, the serving passes to the guest and is eaten there at once: the host remembers having
+  fed the guest (`hosted-meal`) and the guest, the warmer of the two, having been fed
+  (`hosted-me`); a meal the host owed the guest is told as `meal-returned` instead of
+  `hosted-meal`. A guild hall's table needs no proposal: its mess serves members a member's pot there.
 - `propose` and `tell` may carry `via`: the offer storylet that produced them
   ([STORYLETS.md](STORYLETS.md)). It identifies the authored offer behind
   the message and consumes its cooldown after successful application. `apply`
@@ -311,8 +337,54 @@ the counter is not being kept or its shift is full, `missing-items` when the kee
 serving of that kind and grade, `insufficient-col`, `invalid-params` off the menu or above a
 stall's grade, `harmful-food` when the keeper knows it harms, and the refusals of `consume`).
 The price passes from diner to keeper. Two diners for the last serving: whichever's turn is
-applied first has it. A counter closes when its keeper travels from it, dies, loses the home
+applied first has it. A drink on the menu of a counter that pours (a bar, or a house whose
+keeper mixes) that the keeper holds none of at the grade asked, and that is mixed to order (a
+drink of the mixing craft made at once at a kitchen without a cask), is mixed in the order
+from the keeper's makings: checked as `make` checks it with the counter as the station (no
+fee), it must come out at the grade asked (`missing-items` otherwise, or without the makings;
+`missing-skill`; `not-allowed-here` for a keeper too drunk to work), and it takes the places
+of the shift its minutes do (`target-unavailable` when fewer are left). An order at a bar is a
+word with the bartender: once a day the two talk, a regular may let slip to the keeper something
+they keep to themself, and the keeper tells the drinker something they hold that their share
+policy allows and they do not sell (knowledge-and-social.md §4).
+
+A bar also sells rumours. `post-rumours` (`rumours`: lines of a `fact` key and a `price`)
+sets the rumours the bar the actor keeps sells, where they stand: at most the pack's
+`rumour-lines`, one line a fact, each a fact they hold (a belief at the pack's assumption
+confidence or more, or their map) of a kind with a price, at a price of at least one col, and
+nothing they were paid to keep quiet about (`invalid-params` otherwise, or at a counter that is
+not a bar); an empty list clears them. `buy-rumour` (`keeper`, `fact`) buys one at the bar
+being kept where the buyer stands: the price passes to the keeper and the buyer is told the
+fact as any telling is told, so its value is learned only now; it takes a place of the shift.
+Refused whole: `target-unavailable` when the bar is not being kept, its shift is full, the fact
+is not posted or the keeper no longer holds it, `insufficient-col`, `not-at-location`.
+`make-song` (`subject`, `deed`) makes a song, in a safe town whose tavern holds sessions, of a
+deed of `subject`'s the actor holds at the pack's assumption confidence or more: refused with
+`not-allowed-here` elsewhere, and `invalid-params` for their own deed, one that weighs less than
+the pack's `song-weight`, one the town already sings of that person, or a second song within
+the pack's `song-days`. Every session of the town's tavern sings it: everyone there but the
+subject is told the deed. A counter closes when its keeper travels from it, dies, loses the home
 a house stands in, or cannot pay a stall's next day.
+
+`review` (`keeper`) posts on the notice board of the town where the actor stands a rating
+of that keeper's counter, by the last meal the actor had there: its stars are the meal's
+grade. It is refused `not-allowed-here` outside a town or to someone with a crime mark, and
+`invalid-params` when the actor has had no meal at that counter within the pack's
+`review-days`. A meal is reviewed once; a later review of the same house on that board
+replaces the one standing. Those present learn the keeper's `well-reviewed` or
+`ill-reviewed` deed when the stars praise or pan the house, and those who read the board
+later learn it at their daily review.
+
+A soup kitchen is the guild work `soup-kitchen` (`build-work`, as any other work): where a
+guild keeps one lit, its daily meal also lays places for those outside the guild who are in
+want (holding less than the pack's `alms-below` col), poorest first,
+as many as the work's places; on a cold day it lays them for whoever comes in.
+
+An `exchange` whose window opens after it is agreed is an order: its giver may give goods
+they do not yet hold. A graded gathered ingredient (a fish, a forage or countryside find,
+game, garden produce) may be awaited this way as well as made goods, and is met by the
+grade asked or a better one, the lowest such the giver holds. What a shop sells is never
+awaited.
 
 Private willingness is set by acts and read by nobody else: `set-support-availability`
 says whether the person will be confided in (refusing is no betrayal), and
@@ -421,8 +493,12 @@ that can be seen and are barred (with the boss that bars them, if one does); the
 crime board; and daily life here (weather, waters, bulk prices, beds and dwellings,
 stations, pastimes, who tends the hurt, the game of the place that is in season with
 the head left of each, `life.game: [{game, head}]`, absent from an older observation, and the counters being kept here, each with its
-keeper, kind, the servings on its menu the keeper has with their grade, count and price, and
-the places left in the shift). These are absent when no such service is
+keeper, kind, the servings on its menu the keeper has with their grade, count and price,
+`mixed` marking a drink the keeper does not stock and would mix to order, quoted at the grade
+it would come out at and as many as their makings make at it, the places left in the shift,
+and at a bar the `rumours` it sells, each a fact key and a price; both absent from an older
+observation; and `life.songs`, the songs of the town's tavern, oldest first, each its `subject`,
+`deed`, `maker` and the day it was `made`, absent from an older observation). These are absent when no such service is
 visible and reveal no distant vendors or inventories. A person with a crime mark sees
 a town's services closed to them. Accepted and completed quests stay in `self.quests`
 away from their giver, with the known location, required material and quantity, and

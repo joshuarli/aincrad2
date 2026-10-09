@@ -90,6 +90,9 @@ item "Watercress" {
 ingredient "Watercress" {
     group "greens"
     from how="forage" id="West Field"
+    season "autumn"
+    season "winter"
+    season "spring"
 }
 
 item "Brown Cap Mushroom" {
@@ -103,6 +106,8 @@ ingredient "Brown Cap Mushroom" {
     group "mushroom"
     from how="forage" id="Horunka Forest"
     raw-risk "food-poisoned"
+    season "summer"
+    season "autumn"
 }
 
 item "Wild Honey" {
@@ -115,6 +120,8 @@ item "Wild Honey" {
 ingredient "Wild Honey" {
     group "sweet"
     from how="forage" id="Horunka Forest"
+    season "summer"
+    season "autumn"
 }
 
 item "Crab Apples" {
@@ -127,6 +134,8 @@ item "Crab Apples" {
 ingredient "Crab Apples" {
     group "fruit"
     from how="forage" id="Horunka Forest"
+    season "autumn"
+    season "winter"
 }
 
 item "Wasp Grubs" {

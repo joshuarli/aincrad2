@@ -168,7 +168,12 @@ its item, dish, recipe and codex line like any dish.
 stall's grade and price caps and daily pitch, a restaurant kitchen's cap, a keeper's markup), the counter verbs and
 the chronicle kinds. A house is any dwelling with both `feature "kitchen"` and `feature "shopfront"`: the shopfront's
 front room is the dining room. `floors/<n>/cookshops.kdl` hold cheap leases of that kind in the first three floors'
-main towns, written by hand. A bar is a town's tavern counter and needs no content of its own.
+main towns, written by hand. A bar is a town's tavern counter and needs no content of its own beyond
+`rules/world/bar.kdl`: the `bar "rules"` block (how many rumours a bar posts, and how much more a
+bartender weighs news they lack, since it sells again), the rumour verbs and their chronicle kind. A
+drink of the mixing craft made at once at a kitchen without a cask is mixed to order at a bar; a
+drink may be an ingredient only of such a drink (`larder/drinks.kdl`'s mulled wine, cider punch,
+ale flip and shandy are each made of one).
 
 A `feast-day` may hold a cook-off in every town: `cook-off judged=1080` is the minute of the day it is judged and
 its feast shared (1 to 1439). All five shipped feasts hold one.
@@ -179,6 +184,26 @@ eases. Eaten at a town's table by someone holding that mark, it ends the respons
 ([STRESS.md](STRESS.md) §6.2). A dish may soothe several marks; Cardinal refuses one on a dish that keeps or is
 genuine, on a lasting or held mark, twice for one mark, or with `eases` 0.
 
+`rules/world/patronage.kdl` holds the `patronage "rules"` block, what a house's dealings beyond its menu run by: how
+many days on a keeper asks a gatherer to bring an ingredient no shop sells (`want-days`) and what they offer for it
+(`want-markup`, per mille of a shop's price at the plain grade), with the chronicle kind `ingredient-brought`. What a
+house can ask for is any ingredient a gatherer brings (a fish, something foraged or found, game, produce) that a recipe
+of a cooked meal names by name. The same block says who a guild's soup kitchen feeds (those holding less than
+`alms-below` col) and how long before its meal someone hard up waits for it (`alms-wait` minutes); the file holds the
+`fed-the-hungry` deed and the `meal-given` chronicle kind that tells a meal given away. The soup kitchen itself is a guild
+work, `work "soup-kitchen"` in `guilds.kdl`, whose `effect` is the places it lays. Last, the block says how a counter
+is reviewed: for how many days after a meal (`review-days`) and how long a review stands on a town's notice board
+(`review-stands`), the stars that praise and that pan a house (`praise-stars`, `pan-stars`) and the deeds they are
+(`praise-deed`, `pan-deed`: `well-reviewed` and `ill-reviewed` in the file), and how curious someone is who reviews
+what they eat (`critic-curiosity`); the file holds the `review` verb and the `counter-reviewed` chronicle kind.
+
+An `ingredient` that is to be had only part of the year says so with a `season "spring"` line for each season it is in,
+by the garden calendar (`garden.kdl`); one that is in season all year names none. Out of its seasons a shop asks the
+patronage rules' `out-of-season` per mille of its price for it, and the countryside does not yield it to a forager. A
+keeper's menu, the cheapest meal they can cook at the prices the shops ask, follows; every menu posted is told
+`menu-posted`. The staples, the first three floors' forage and the dairy and eggs have seasons; hill thyme, the other
+staples and the countryside's named finds have none.
+
 #### What harms raw
 
 An ingredient or a fish that harms eaten raw says so beside its other fields:
@@ -186,7 +211,10 @@ An ingredient or a fish that harms eaten raw says so beside its other fields:
 per mille; without `chance=` the pack's shared `raw-risk` stands) and, if cooking alone does not take the harm
 out, `prepare "soak"`, `"boil"` or `"dress"`. A recipe for a dish or a drink that uses such a thing by name must
 carry the same `step "boil"`, and a recipe that takes any ingredient of a group never takes one it does not prepare;
-a cook who is not skilled enough fails the step, which spoils the batch and sickens the cook. Medicines and goods
+a cook who is not skilled enough fails the step. Food that keeps and drink are then found spoiled at the making and the
+cook is sickened; a dish to be eaten at once is made and looks sound, and every serving of it is bad: whoever eats one
+is made ill by the hazard's condition, and a diner it was served to at a counter or a table holds it against whoever
+served it (a `bad-meal`). Medicines and goods
 that are not swallowed take no step. The sicknesses are `food-poisoned` (mild, six hours, a meal ends it),
 `violent-sickness` (a day) and `poisoning` (two days); the last two have no slot, so a meal does not end them.
 `docs/ingredient-judgement.tsv` holds the judgement of every ingredient and fish (safe raw, poisonous, or dangerous unless
