@@ -1044,6 +1044,39 @@ mod tests {
     }
 
     #[test]
+    fn someone_hard_up_whose_plan_earns_nothing_pitches_a_stall_for_their_keep_cook_or_not_and_closes_it_once_kept() {
+        let (content, table) = laid();
+        let (mut content, mut actor, flour, [bannock, _]) = with_a_fire(&content, &table);
+        with_counters(&mut content);
+        // Three days of two plain meals and a bunk at thirty are kept back, and twenty col does not cover them.
+        content.leisure.day = a2_content::DayDef { keep_days: 3, meals_a_day: 2, work_urge: 3000, ..Default::default() };
+        content.locations[0].inn_price = 30;
+        actor.me.conditions = vec![holding(table.fed, 500)];
+        actor.me.col = 20;
+        let grocer = actor.here.vendors[0].vendor;
+        // Nobody's cook: the pitch and the first pot of bannock are one choice, priced as a cook's would be.
+        let offers = counter_offers(&actor, &content);
+        assert_eq!(offers.len(), 1, "{offers:?}");
+        assert_eq!(offers[0].acts, [Act::OpenCounter { kind: CounterKind::Stall, menu: vec![MenuLine { kind: table.bread, price: 5 }] }, Act::Buy { vendor: grocer, item: flour, qty: 2 }]);
+        assert_eq!(offers[0].action, make(bannock), "the stall comes with the time to cook for it");
+        // Not with work that pays ahead of them, and not when the pitch and a pot are beyond the purse.
+        let mut working = actor.clone();
+        working.mind.intention = Some(IntentionStatus { goal: 0, method: MethodId(0), step: 0, steps: [BoundStep::Action(Action::Hunt { hours: 2 })].into(), last_step_at: SimTime::ZERO, assumptions: [].into(), utility: 2000, started: SimTime::ZERO, protected_until: SimTime::ZERO, failures: 0, reasons: [].into() });
+        assert!(counter_offers(&working, &content).is_empty(), "a plan that earns comes first");
+        let mut broke = actor.clone();
+        broke.me.col = 9;
+        assert!(counter_offers(&broke, &content).is_empty(), "two col of pitch and eight of flour");
+        // The stall is kept while it keeps them, and closed once their purse covers their keep.
+        actor.me.counter = Some(kept_counter(CounterKind::Stall, table.bread, 5));
+        assert!(!counter_offers(&actor, &content).iter().any(|offer| offer.acts == [Act::CloseCounter]));
+        actor.me.col = 1000;
+        assert_eq!(counter_offers(&actor, &content)[0].acts, [Act::CloseCounter]);
+        // A cook keeps theirs whatever their purse.
+        cook_slotted(&mut actor);
+        assert!(!counter_offers(&actor, &content).iter().any(|offer| offer.acts == [Act::CloseCounter]));
+    }
+
+    #[test]
     fn a_keeper_cooks_while_the_stock_is_short_then_keeps_the_counter_and_closes_when_the_craft_has_gone() {
         let (content, table) = laid();
         let (mut content, mut actor, flour, [bannock, _]) = with_a_fire(&content, &table);

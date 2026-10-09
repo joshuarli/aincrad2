@@ -359,7 +359,12 @@ cook there most cheaply a serving, priced at that serving's share of the makings
 `markup` for the work (a stall's capped). A keeper cooks for the counter while it holds less than an hour's diners,
 keeps it for an hour or two while there is something to serve, sets the price again when the stock is out, and closes it when
 the craft leaves their slot; a mixer holding drink opens the town's bar of an evening, pouring at the shops' price. A
-cook values a shopfront in a home as they value a kitchen.
+cook values a shopfront in a home as they value a kitchen. Someone without cooking slotted who is hard up, whose plan
+earns nothing, with three hours of the working day ahead and not too tired to work, may pitch a street stall for their
+keep: plain fare needs no craft, so the menu is the plain fare they can cook there most cheaply, priced as a cook's
+would be, and the pitch comes with the first pot as one choice that takes their time, out of what is free. Daily life
+asks a line or a stalk for their keep first, so a stall is the keep of someone with neither to hand. They keep the
+stall as a cook would while it keeps them, and close it once their purse covers their keep again.
 
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
 only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a

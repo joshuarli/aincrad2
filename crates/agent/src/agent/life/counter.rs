@@ -5,8 +5,10 @@
 //! keeper cooks for the counter while its stock is short of an hour's diners and keeps it
 //! while there is something to serve, in the working day (a bar's in the evening), weighing
 //! the time against what they meant to do like any work. The price follows the cost. A keeper
-//! whose craft has left its slot closes. All of it is read from the person's own view: what
-//! they hold, what the shops here sell and what they know of their own counter.
+//! whose craft has left its slot closes. Someone hard up whose plan earns nothing may pitch a
+//! street stall of plain fare for their keep, cook or not, and closes it once it has kept them.
+//! All of it is read from the person's own view: what they hold, what the shops here sell and
+//! what they know of their own counter.
 
 use a2_content::runtime::SkillName;
 use a2_content::{Content, ItemKind};
@@ -62,7 +64,8 @@ fn open_hours(view: &AgentView<'_>, content: &Content, kind: CounterKind) -> boo
 }
 
 /// Opening a counter where the person stands, in passing: a cook in a town with a working day
-/// ahead of them, or a mixer with drink in a town's evening.
+/// ahead of them, or a mixer with drink in a town's evening. Someone else may pitch a stall
+/// for their keep.
 fn open(view: &Deliberation, content: &Content) -> Option<Candidate> {
     let at = view.me.location;
     if content.town(at).is_none() || !content.locations[at.index()].safe { return None; }
@@ -74,7 +77,8 @@ fn open(view: &Deliberation, content: &Content) -> Option<Candidate> {
         let menu = bar_menu(view, content);
         if !menu.is_empty() { return Some(Candidate { score, acts: vec![Act::OpenCounter { kind: CounterKind::Bar, menu }], action: None }); }
     }
-    if !slotted(view, content, SkillName::Cooking) || work_left(view, content) < 180 { return None; }
+    if !slotted(view, content, SkillName::Cooking) { return stall_for_their_keep(view, content, purse.free, score); }
+    if work_left(view, content) < 180 { return None; }
     let house = view.me.home.as_ref().is_some_and(|home| { let def = &content.dwellings[home.dwelling.index()]; def.location == at && [a2_content::DwellingFeature::Kitchen, a2_content::DwellingFeature::Shopfront].iter().all(|feature| def.features.contains(feature)) });
     let kind = if house { CounterKind::House } else { CounterKind::Stall };
     // A stall's pitch comes from what is spare; the makings of the first pot from what is free.
@@ -83,12 +87,35 @@ fn open(view: &Deliberation, content: &Content) -> Option<Candidate> {
     Some(Candidate { score, acts: vec![Act::OpenCounter { kind, menu: vec![MenuLine { kind: cooking.dish, price }] }], action: None })
 }
 
+/// A street stall for one's keep, by someone who does not cook for a living: hard up, with a
+/// plan that earns nothing, three hours of the working day ahead and not too tired to work,
+/// they pitch a stall with the plain fare they can cook here most cheaply a serving (plain fare
+/// needs no craft slotted), the pitch and the first pot's makings coming out of what is `free`.
+/// The pitch comes with the first pot, as one choice that takes their time: weighed against what
+/// they meant to do like any work, and behind a line or a stalk for their keep, which daily
+/// life asks first, so nobody pays a pitch to walk away from it.
+fn stall_for_their_keep(view: &Deliberation, content: &Content, free: u32, score: i32) -> Option<Candidate> {
+    let tired = content.tuning.fatigue_penalty_at > 0 && view.me.fatigue >= content.tuning.fatigue_penalty_at;
+    if score == 0 || tired || !means(view, content).hard_up() || work_left(view, content) < 180 || super::water::plan_earns(view, content) { return None; }
+    let (cooking, price) = dish(view, content, CounterKind::Stall, free.checked_sub(u32::from(content.counters.stall_fee))?)?;
+    if !outweighs(view, content, score, &cooking.action) { return None; }
+    let mut acts = vec![Act::OpenCounter { kind: CounterKind::Stall, menu: vec![MenuLine { kind: cooking.dish, price }] }];
+    acts.extend(cooking.acts);
+    Some(Candidate { score, acts, action: Some(cooking.action) })
+}
+
 /// What keeping a counter asks now: closing it when its craft has left the slot; a new price
 /// or menu when the cost of the dish has moved; and, in its hours, cooking while the stock is
-/// short of an hour's diners, or keeping the counter while there is something to serve.
+/// short of an hour's diners, or keeping the counter while there is something to serve. A street
+/// stall's plain fare needs no craft, so someone without cooking slotted keeps one while it
+/// keeps them, and closes it once their purse covers their keep again.
 fn keep(view: &Deliberation, content: &Content, counter: &CounterStatus) -> Vec<Candidate> {
-    let craft = if counter.kind == CounterKind::Bar { SkillName::Mixing } else { SkillName::Cooking };
-    if !slotted(view, content, craft) { return vec![Candidate { score: 0, acts: vec![Act::CloseCounter], action: None }]; }
+    let craft = match counter.kind {
+        CounterKind::Bar => Some(SkillName::Mixing),
+        CounterKind::House => Some(SkillName::Cooking),
+        CounterKind::Stall => (!means(view, content).hard_up()).then_some(SkillName::Cooking),
+    };
+    if craft.is_some_and(|craft| !slotted(view, content, craft)) { return vec![Candidate { score: 0, acts: vec![Act::CloseCounter], action: None }]; }
     if counter.at != view.me.location { return Vec::new(); }
     let score = i32::from(content.leisure.day.work_urge);
     let mut offered = Vec::new();
