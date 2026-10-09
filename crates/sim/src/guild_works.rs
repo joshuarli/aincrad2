@@ -332,7 +332,9 @@ impl World {
             let mess=self.guild_work_effect(who,GuildWork::Mess).max(0);
             if mess>0&&!self.players[raw].larder.ate_today&&self.time.day()>=self.players[raw].nerve.course.unfed_until {
                 let meal=self.groups[member.group.index()].store.iter().find_map(|lot|match lot.good {
-                    a2_protocol::Good::Graded {kind,grade,qty} if qty>0&&self.content.items[kind.index()].kind==a2_content::ItemKind::Food=>Some((kind,grade)),
+                    a2_protocol::Good::Graded {kind,grade,qty} if qty>0&&self.content.items[kind.index()].kind==a2_content::ItemKind::Food
+                        // The mess serves nothing its member knows to harm, so eating what it serves cannot be refused.
+                        &&self.refuse_harmful_food(who,kind).is_ok()&&self.refuse_harm_to_company(who,kind).is_ok()=>Some((kind,grade)),
                     _=>None,
                 });
                 if let Some((kind,grade))=meal {
