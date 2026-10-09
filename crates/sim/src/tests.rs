@@ -580,7 +580,7 @@ fn fresh_episode_harm_queues_a_private_survival_shock_once() {
 #[test]
 fn weekly_drift_logs_only_actual_threshold_crossings_and_restores() {
     let c=shock_fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();
-    for day in 0..5 {w.time=SimTime(day*1440);w.apply_drift(PlayerId(0),DriftName::NarrowSurvival);w.apply_pending_drift(PlayerId(0));}
+    for day in 0..5 {w.move_clock(SimTime(day*1440));w.apply_drift(PlayerId(0),DriftName::NarrowSurvival);w.apply_pending_drift(PlayerId(0));}
     assert_eq!(w.players[0].traits[&TraitId(0)].get(),300);let events:Vec<_>=w.chronicle.iter().filter(|event|c.chronicle_kinds[event.kind.index()].name=="trait-drift").collect();assert_eq!(events.len(),1);assert_eq!(events[0].value,-150);
     let restored=World::restore(&c,&a2_battle::BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(w.hash(),restored.hash());w.time=SimTime(12*1440);w.apply_pending_drift(PlayerId(0));assert!(!w.players[0].drift_week[&TraitId(0)].above_threshold);assert_eq!(w.players[0].drift_week[&TraitId(0)].changes,[0;7]);
 }

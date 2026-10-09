@@ -832,7 +832,7 @@ pub(crate) mod tests {
         assert_eq!(taken.iter().map(|event|(event.actors.clone(),event.commitment,event.value)).collect::<Vec<_>>(),[(vec![hunter],Some(commitment),i32::from(AMBER.0))]);
         assert_eq!(world.wants_key(hunter,AMBER),None);
         // Brought to the place on the day, it is the customer's, who now knows where it came from.
-        world.players[hunter.index()].body.location=TOWN;world.time=due.start;
+        world.players[hunter.index()].body.location=TOWN;world.move_clock(due.start);
         world.settle_commitments(hunter);
         assert_eq!((world.players[customer.index()].inventory.get(&AMBER),world.players[hunter.index()].inventory.get(&AMBER).copied().unwrap_or(0)),(Some(&1),0));
         assert_eq!((world.players[customer.index()].wallet,world.players[hunter.index()].wallet),(120,480));
