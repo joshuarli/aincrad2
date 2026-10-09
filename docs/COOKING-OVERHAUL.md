@@ -1340,6 +1340,16 @@ report tests' "climb" fixture (seed 1, four days) assumed nobody clears the firs
 this phase's agents the world clears it itself on day 3, so the fixture now runs seed 2, where the
 assumption holds (11 report tests recovered).
 
+**Full gate, run once at the end** (`make ci`, because this phase changes the pack format, the sim's
+causal state and the agents' decisions, which only the determinism step covers): lint-floats and
+lint-banned pass; **determinism passes** for every world seed and every battle scenario (separate
+processes, identical hashes); the tests and battle checks fail, in tests that this phase did not
+touch and that fail identically on a clean checkout of the C0 commit: a2-sim 36, a2-cardinal 12,
+a2-cards 13, a2-worldlab 12 (all features; 3 with default features), a2-analysis 2, a2-content 1,
+a2-protocol 1, and in the battle-text crate 6 and in `battlelab check` the `boss-clears`,
+`narration-parties` and `dependencies` (no network) checks; the battle crates are not changed by
+this phase. So `make ci` does not pass on this tree, before or after C1a; nothing it newly fails is mine.
+
 **Exceptions.** (1) The hungry-share and carry rows are not in the marker registry
 (`docs/BALANCE-MARKERS.md`, `marker_*.rs`); they are read from `worldlab health` meals. (2) Poorest
 tenth, day 7, as above. (3) Preexisting failures listed above are not cleared.
