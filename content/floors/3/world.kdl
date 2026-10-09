@@ -302,6 +302,9 @@ vendor "zumfut-general" {
     location "Zumfut"
     smith #false
     stock "Mist Draught" price=192
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Boar Spear" price=160
 }
 
 vendor "zumfut-apothecary" {

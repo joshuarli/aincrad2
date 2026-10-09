@@ -302,6 +302,8 @@ vendor "karn-general" {
     location "Karn"
     smith #false
     stock "Blackland Draught" price=3222
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
 }
 
 vendor "karn-apothecary" {

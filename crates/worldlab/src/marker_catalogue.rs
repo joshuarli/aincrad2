@@ -45,6 +45,7 @@ pub(super) const SPECS:&[Spec]=&[
     Spec {section:"The economy",marker:"Made goods in use, sold or eaten within a week of making",gate:false,kind:CheckpointKind::Day,bands:["at least 60%","at least 70%","at least 75%"]},
     Spec {section:"The economy",marker:"Meals eaten that a player cooked",gate:false,kind:CheckpointKind::Day,bands:["at least 5%","at least 10%","at least 20%"]},
     Spec {section:"The economy",marker:"Fish caught that are eaten or cooked, not sold to a shop",gate:false,kind:CheckpointKind::Day,bands:["at least 25%","at least 40%","at least 50%"]},
+    Spec {section:"The economy",marker:"Game taken per place, and places hunted out for more than a few days",gate:false,kind:CheckpointKind::Day,bands:["at most 10% of places","at most 10%","at most 10%"]},
     Spec {section:"The economy",marker:"A full-time maker's median weekly net income against a hunter's",gate:false,kind:CheckpointKind::Day,bands:["at least 50%","at least 60%","at least 70%"]},
     Spec {section:"The economy",marker:"The poorest tenth who slept in a bed and ate that day",gate:true,kind:CheckpointKind::Day,bands:["at least 85%","at least 90%","at least 90%"]},
     Spec {section:"The economy",marker:"Field and front who leave a safe place carrying a potion",gate:false,kind:CheckpointKind::Day,bands:["at least 70%","at least 80%","at least 85%"]},

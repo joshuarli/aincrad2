@@ -94,6 +94,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("whimsy.cooking_bouts".into(),i64::from(world.work.cooking));
     values.insert("whimsy.fishing_bouts".into(),i64::from(world.work.fishing));
     values.insert("whimsy.kept_work_bouts".into(),world.work.records.len() as i64);
+    values.extend(game_metrics(world));
     for (key,name) in [("moments_found","moment-found"),("moment_echoes","moment-echo"),("moments_shared","moment-shared"),("names_given","moment-named"),("keepsakes_given","keepsake-given"),("ways_earned","way-earned"),("picnics","picnic"),("picnics_spoiled","picnic-spoiled"),("gifts_welcomed","gift-welcomed"),("gifts_slighted","gift-slighted")] {
         values.insert(format!("whimsy.{key}"),i64::try_from(world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count()).expect("event count fits"));
     }
@@ -630,6 +631,33 @@ const KNOWN_BY:usize=3;
 /// Making: what was made, by craft and grade; each rare thing the pack has a recipe for,
 /// how many of it were made and by how many hands; what makers sold their plain gear for
 /// against a shop; healing draughts made against those bought; and the makers people know of.
+/// What stalking came to over the run: game taken and spoiled, the bouts it was taken in,
+/// how many game places stand hunted out now and for how long the longest run lasted,
+/// those that ever stood hunted out for more than three days, who stalks, and what of the
+/// take was sold: meat, cured game and hide, with the col it brought and how many sold any.
+fn game_metrics(world:&World)->BTreeMap<String,i64> {
+    let mut values=BTreeMap::new();
+    let count=|n:usize|i64::try_from(n).expect("a count fits");
+    values.insert("game.places".into(),count(world.game.len()));
+    values.insert("game.taken".into(),world.game.iter().map(|state|i64::from(state.taken)).sum());
+    values.insert("game.spoiled".into(),world.game.iter().map(|state|i64::from(state.spoiled)).sum());
+    values.insert("game.places_taken_from".into(),count(world.game.iter().filter(|state|state.taken>0).count()));
+    values.insert("game.hunted_out_over_three_days_now".into(),count(world.game.iter().filter(|state|state.low_days>3).count()));
+    values.insert("game.hunted_out_over_three_days_ever".into(),count(world.game.iter().filter(|state|state.longest_low>3).count()));
+    values.insert("game.longest_hunted_out_days".into(),world.game.iter().map(|state|i64::from(state.longest_low)).max().unwrap_or(0));
+    values.insert("game.stalking_bouts".into(),i64::from(world.work.stalking));
+    let stalker=world.content.runtime.career(a2_content::runtime::CareerName::Stalker);
+    let living=||world.players.iter().filter(|player|player.is_alive());
+    values.insert("game.stalkers".into(),count(living().filter(|player|stalker.is_some()&&player.mind.career==stalker).count()));
+    values.insert("game.stalked".into(),count(world.players.iter().filter(|player|player.larder.stalking.hours>0).count()));
+    let tally=|f:fn(&a2_sim::life::game::Stalking)->u32|world.players.iter().map(|player|i64::from(f(&player.larder.stalking))).sum::<i64>();
+    values.insert("game.meat_sold".into(),tally(|t|u32::from(t.sold_meat)));
+    values.insert("game.cured_sold".into(),tally(|t|u32::from(t.sold_cured)));
+    values.insert("game.hide_sold".into(),tally(|t|u32::from(t.sold_hide)));
+    values.insert("game.earned".into(),tally(|t|t.earned));
+    values.insert("game.sellers".into(),count(world.players.iter().filter(|player|player.larder.stalking.sold_meat>0||player.larder.stalking.sold_cured>0||player.larder.stalking.sold_hide>0).count()));
+    values
+}
 fn ledger_metrics(world:&World,values:&mut BTreeMap<String,i64>) {
     use a2_sim::ledger::{Source,Loss,MoneySource,MoneySink,Service};
     let held=world.ledger_holdings();let mut put=|key:String,value:u64|{values.insert(key,i64::try_from(value).expect("ledger count fits metrics"));};

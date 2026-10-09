@@ -31,6 +31,19 @@ ingredient "Venison" {
     raw-risk "violent-sickness" chance=400
 }
 
+item "Wild Pork" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 30
+    sell-price 10
+}
+
+ingredient "Wild Pork" {
+    group "game"
+    from how="game" id="Mast Boar"
+    raw-risk "violent-sickness" chance=400
+}
+
 item "Smoked Game" {
     rarity "common"
     kind "food"

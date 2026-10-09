@@ -302,6 +302,9 @@ vendor "rixio-general" {
     location "Rixio"
     smith #false
     stock "Coast Draught" price=1257
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Boar Spear" price=160
 }
 
 vendor "rixio-apothecary" {

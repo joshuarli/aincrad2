@@ -1,0 +1,27 @@
+pack "world"
+
+// The game of floor 6: what lives on the canyon walls and quarry benches and is stalked,
+// not fought, with where, when and in what season each is about.
+
+game "Rock Dove" {
+    location "Cliff Road"
+    meat "Game Bird"
+    stock 16
+    regrow 4
+    wariness 160
+}
+
+// In summer the ibex go up out of the heat to ledges no stalker can climb, and come down to
+// the brush of the canyon floor only from autumn to spring.
+game "Canyon Ibex" {
+    location "Red Canyon"
+    meat "Venison"
+    stock 8
+    regrow 2
+    wariness 410
+    hide 3
+    bone 2
+    season "autumn"
+    season "winter"
+    season "spring"
+}

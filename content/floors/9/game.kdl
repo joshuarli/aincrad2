@@ -1,0 +1,38 @@
+pack "world"
+
+// The game of floor 9: what lives on the black moor and the basalt steps and is stalked,
+// not fought, with where, when and in what season each is about.
+
+game "Heather Hare" {
+    location "Black Moor"
+    meat "Field Hare"
+    stock 14
+    regrow 3
+    wariness 180
+    hide 1
+}
+
+// The red deer summer high on the inner ridges and come down the Steps only when the rut
+// and the first snow bring them.
+game "Moor Stag" {
+    location "Basalt Steps"
+    meat "Venison"
+    stock 7
+    regrow 1
+    wariness 440
+    hide 3
+    bone 2
+    season "autumn"
+    season "winter"
+}
+
+// Snipe sit tight and unseen in the heather while it is dry, and feed out over the open
+// moor only while rain softens the ground.
+game "Moor Snipe" {
+    location "Black Moor"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 240
+    weather "rain"
+}

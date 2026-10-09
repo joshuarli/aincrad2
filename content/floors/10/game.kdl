@@ -1,0 +1,35 @@
+pack "world"
+
+// The game of floor 10: what lives in the bamboo and on the terraces of the eastern hills
+// and is stalked, not fought, with where, when and in what season each is about.
+
+game "Copper Pheasant" {
+    location "Bamboo Hills"
+    meat "Game Bird"
+    stock 11
+    regrow 2
+    wariness 250
+}
+
+game "Bamboo Boar" {
+    location "Bamboo Hills"
+    meat "Wild Pork"
+    stock 8
+    regrow 2
+    wariness 520
+    hide 3
+    bone 2
+}
+
+// The serow keep to the high crags most of the year and come down to the terraces only when
+// snow covers their ledges.
+game "Ridge Serow" {
+    location "Stone Terraces"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 450
+    hide 3
+    bone 2
+    season "winter"
+}

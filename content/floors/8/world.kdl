@@ -302,6 +302,8 @@ vendor "frieven-general" {
     location "Frieven"
     smith #false
     stock "Canopy Draught" price=2013
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
 }
 
 vendor "frieven-apothecary" {

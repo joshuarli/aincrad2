@@ -302,6 +302,8 @@ vendor "stachion-general" {
     location "Stachion"
     smith #false
     stock "Quarry Draught" price=786
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
 }
 
 vendor "stachion-apothecary" {

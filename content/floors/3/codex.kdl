@@ -167,6 +167,8 @@ item "Mist Snare Net" "A short cord net weighted with small iron rings, for thro
 icon "Mist Snare Net" shape="net" a="linen" c="bog-iron"
 item "Fog Veil Pot" "A clay pot of damp fern and oil that breaks into a thick white cloud, whiter than the fog. It is for getting away down a root path without being followed by anything that hunts by sight."
 icon "Fog Veil Pot" shape="pot" a="clay" b="silk"
+item "Boar Spear" "A broad iron head on a stout ash shaft, with a leather-bound crossbar below the blade so a charging boar cannot run up the shaft to the hand that holds it. It is set against the ground and the boar does the rest."
+icon "Boar Spear" shape="spear" a="bog-iron" b="ash" c="cowhide"
 
 // Gear.
 item "Fog Needle" "A thrusting blade ground so narrow that in fog it shows only as a line. The grip is wrapped in washed silk, which does not slip when it is wet."
