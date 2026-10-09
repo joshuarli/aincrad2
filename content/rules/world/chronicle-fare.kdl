@@ -16,6 +16,45 @@ chronicle "taste-of-home" {
     value "dish-kind" type="item-kind"
 }
 
+chronicle "soothed" {
+    significance 250
+    actor "diner"
+    value "entry" type="nerve-entry"
+    second "dish-kind" type="item-kind"
+    caused
+}
+
+chronicle "meal-shared" {
+    significance 300
+    actor "cook"
+    actor "loved"
+    value "dish-kind" type="item-kind"
+}
+
+chronicle "victory-meal" {
+    significance 350
+    actor "cook"
+    value "dish-kind" type="item-kind"
+    second "boss" type="boss"
+}
+
+chronicle "meal-recalled" {
+    significance 400
+    actor "eater"
+    actor "loved" optional=#true
+    value "dish-kind" type="item-kind"
+    caused
+}
+
+chronicle "recipe-handed-down" {
+    significance 450
+    actor "teacher"
+    actor "pupil"
+    value "recipe" type="recipe"
+    second "hands" type="number"
+    caused
+}
+
 chronicle "first-drunk" {
     significance 150
     actor "drinker"

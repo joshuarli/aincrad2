@@ -1152,6 +1152,44 @@ macro_rules! native_chronicles {
                 tab: CommitmentId => commitment("tab", Commitment, false, 0),
                 amount: i32 => value("amount", Number, false, 0),
             }
+            Soothed("soothed", true, None) {
+                diner: PlayerId => actor("diner", Person, false, 0),
+                entry: NerveEntryId => value("entry", NerveEntry, false, 0),
+                dish_kind: ItemKindId => second("dish-kind", ItemKind, false, 0),
+            }
+            MealShared("meal-shared", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                loved: PlayerId => actor("loved", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            VictoryMeal("victory-meal", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+                boss: BossId => second("boss", Boss, false, 0),
+            }
+            RecipeHandedDown("recipe-handed-down", true, None) {
+                teacher: PlayerId => actor("teacher", Person, false, 0),
+                pupil: PlayerId => actor("pupil", Person, false, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+                hands: i32 => second("hands", Number, false, 0),
+            }
+            CookOffWon("cook-off-won", false, None) {
+                winner: PlayerId => actor("winner", Person, false, 0),
+                rivals: FixedVec<PlayerId,4> => actors("rivals", Person, false, 4),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+                entrants: i32 => second("entrants", Number, false, 0),
+            }
+            FeastShared("feast-shared", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                cooks: FixedVec<PlayerId,7> => actors("cooks", Person, false, 7),
+                feast: FeastDayId => value("feast", Feast, false, 0),
+                servings: i32 => second("servings", Number, false, 0),
+            }
+            MealRecalled("meal-recalled", true, None) {
+                eater: PlayerId => actor("eater", Person, false, 0),
+                loved: Option<PlayerId> => actor_optional("loved", Person, true, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
             HomeTaken("home-taken", false, None) {
                 tenant: PlayerId => actor("tenant", Person, false, 0),
                 dwelling: DwellingId => value("dwelling", Dwelling, false, 0),

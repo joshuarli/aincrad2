@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 60;
+pub const PACK_FORMAT: u32 = 61;
 
 #[macro_use]
 pub mod stats;
@@ -130,6 +130,8 @@ pub struct Content {
     pub hazards: Vec<HazardDef>,
     /// The preparation steps recipes perform, in source order.
     pub recipe_steps: Vec<RecipeStepDef>,
+    /// The nerve responses cooked dishes soothe, in source order.
+    pub soothing: Vec<SoothingDef>,
     pub fish: Vec<FishDef>,
     pub waters: Vec<WaterDef>,
     /// The wild animals of the fields that are stalked, in id order.
@@ -305,6 +307,7 @@ impl Content {
             ingredients: Vec::new(),
             hazards: Vec::new(),
             recipe_steps: Vec::new(),
+            soothing: Vec::new(),
             fish: Vec::new(),
             waters: Vec::new(),
             game: Vec::new(),

@@ -69,8 +69,9 @@ impl World {
 
     fn lesson_possible(&self,teacher:PlayerId,pupil:PlayerId,recipe:RecipeId)->Result<(),Failure> {
         if recipe.index()>=self.content.recipes.len() {return Err(Failure::InvalidParams);}
-        if !self.knows_recipe(teacher,recipe)||self.knows_recipe(pupil,recipe) {return Err(Failure::InvalidParams);}
-        if !self.can_learn(pupil,recipe) {return Err(Failure::MissingSkill);}
+        if !self.can_teach(teacher,pupil,recipe)||self.knows_recipe(pupil,recipe) {return Err(Failure::InvalidParams);}
+        if !self.can_learn(pupil,recipe)&&!self.may_hand_down(teacher,pupil,recipe) {return Err(Failure::MissingSkill);}
+        if self.may_hand_down(teacher,pupil,recipe)&&self.players[pupil.index()].making.handed.len()>=super::MAX_HANDED_DOWN {return Err(Failure::NoRoom);}
         Ok(())
     }
     /// A lesson is the time it takes: both are to be at the place from the start of
@@ -78,7 +79,7 @@ impl World {
     /// for as long as a lesson lasts.
     pub(crate) fn lesson_proposal(&mut self,teacher:PlayerId,pupil:PlayerId,recipe:RecipeId,fee:u32,at:LocationId,window:&Window)->Result<(),Failure> {
         // What the pupil knows and could follow is theirs to weigh: it is not the teacher's to know before asking.
-        if recipe.index()>=self.content.recipes.len()||!self.knows_recipe(teacher,recipe) {return Err(Failure::InvalidParams);}
+        if recipe.index()>=self.content.recipes.len()||!self.can_teach(teacher,pupil,recipe) {return Err(Failure::InvalidParams);}
         if fee>i32::MAX as u32||window.end.0.saturating_sub(window.start.0)<self.guild_lesson_minutes(pupil) {return Err(Failure::InvalidParams);}
         let duty=|who,duty|Obligation {who,duty,status:OStatus::Pending};
         let obligations=vec![duty(teacher,Duty::BePresent),duty(pupil,Duty::BePresent),duty(pupil,Duty::Pay(fee))];
@@ -102,6 +103,7 @@ impl World {
         self.terminal_obligation(id,2,OStatus::Met);
         let event=self.record(Receipt::LessonGiven {teacher,pupil,lesson:id,recipe},self.players[teacher.index()].body.location);
         self.relation_effect(pupil,teacher,RelRuleName::TaughtMe,event,Some(id));
+        if self.may_hand_down(teacher,pupil,recipe) {self.hand_down(teacher,pupil,recipe,event);}
     }
 
     // ── Loans ───────────────────────────────────────────────────────────────

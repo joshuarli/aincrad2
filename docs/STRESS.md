@@ -256,7 +256,8 @@ unfed, a craving, homesickness, fear and being alone:
 | **Home** | a night's sleep eases by the bed's comfort (`comfort-eases` a point), unless the night was bad; furnishings raise a home's comfort, so a better-furnished home is a faster recovery for everyone under its roof. Sleeping rough strains |
 | **A bath** | besides the pastime, once a day washes off `bath-share` (half) of the day's strain. A guild hall's bathhouse counts as one's own |
 | **Drink** | the fastest relief there is; `drink-return` (a quarter) of what it eased comes back next morning. It eases nothing for someone at level V |
-| **A meal** | a good meal eaten in company eases; a comfort food from home eases its owner more; the genuine dish of their own home (an epic, found only by luck in a chest) does ten times what any meal does: its ease, its fullness and its savour |
+| **A meal** | a good meal eaten in company eases; a comfort food from home eases its owner more; the genuine dish of their own home (an epic, found only by luck in a chest) does ten times what any meal does: its ease, its fullness and its savour; a remembered dish once cooked with someone now mourned eases as the food of home does ([WHIMSY.md](WHIMSY.md), food that remembers) |
+| **A comfort meal** | the right dish at the right table: a dish cooked to be eaten at once that `soothes` a passing response's mark, eaten at a town's table (not a field fire) by someone holding that mark, ends the response at once with its standing effect (a bad night's lost rest, poor sleep, a shaking hand's lost grade), eases by the dish's own amount and is told (`soothed`, caused by the break). A lasting response (IV, V) is no meal's to end. Porridge soothes a bad night, sugar toast a short temper or a shaking hand, boiled eggs the morning after a night of it, mushroom soup bad dreams, and the floors' stews, chowders and broths others |
 | **Company** | **confiding** (§3.4). A person with nobody to confide in recovers on beds and drink alone |
 | **Music, a view, a walk** | pastimes; a clear day in the fields eases whoever is out in it |
 | **Being inspired** | a first moment is a **large, single relief**, chronicled with the amount it eased; an echo less; Stillness and keepsakes ease a little each day ([WHIMSY.md](WHIMSY.md) §1). Easing can re-arm a level |
@@ -266,7 +267,8 @@ unfed, a craving, homesickness, fear and being alone:
 ### 6.3 What people do about it
 
 A person plans against their own level. Native decisions, all from the person's own
-view: a collapsed person rests and a wandering one walks out before anything else; from
+view: a collapsed person rests and a wandering one walks out before anything else; someone holding a
+mark a dish soothes, at a town's table, eats or cooks that dish before any other when they eat; from
 level II they seek leisure, and while shaken a day's leisure has no cap and they take
 bed rest; a mourner keeps a wake when they can pay for one; a stressed person confides
 in the most reliable trusted person present; below ground at level III a follower asks

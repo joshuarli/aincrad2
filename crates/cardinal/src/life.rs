@@ -61,7 +61,7 @@ const GAME:&[Field]=&[req("location",T),req("meat",T),req("stock",W),req("regrow
 const STALKING:&[Field]=&[req("find-at-novice",W),req("find-at-master",W),req("notice-step",W),req("spoiled-below",W),req("tool-pull",W),req("notice-pull",W),req("contest-even",W),req("skill-gain",W),req("encounters",W),req("hunted-out",W),req("bag",W)];
 const RECIPE:&[Field]=&[req("craft",T),req("station",T),req("tier",T),opt("makes",T).with(QTY),opt("makes-part",T).with(QTY),opt("tempers",W).with(&[("success",Is::Whole,true)]),req("difficulty",W),req("minutes",W),
     many("fuel",TW),many("part",TW),many("key",TW),many("ingredient",TW),many("ingredient-of",TW),many("step",T),opt("servings",W),opt("batch-days",W),opt("ages",F),opt("needs-cask",F),opt("in-book",T)];
-const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T),opt("genuine",F),opt("keeps",F)];
+const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T),opt("genuine",F),opt("keeps",F),many("soothes",T).with(&[("eases",Is::Whole,true)])];
 const DRINK:&[Field]=&[req("kind",T),req("strength",W),opt("heals",W)];
 const TOOL:&[Field]=&[opt("fuel",T),opt("burn-minutes",W),req("kind",T),req("grade-shift",W),many("opens",T)];
 const FURNISHING:&[Field]=&[req("kind",T),req("comfort",W)];
@@ -71,7 +71,7 @@ const DWELLING:&[Field]=&[req("location",T),req("rung",T),opt("rent-weekly",W),o
 const VISTA:&[Field]=&[req("location",T),req("describe",T),req("best-at",T)];
 const TOWN:&[Field]=&[req("tavern",T),req("describe",T),req("house-dish",T),req("house-drink",T),opt("bathhouse-fee",W),opt("brewhouse",F),req("kitchen-fee",W),opt("market-day",W),many("grocer-lacks",T),opt("rooms",W)];
 const FLOOR_LIFE:&[Field]=&[many("weather",TW),req("weather-note",T),opt("scarce",T),many("tempering-key",T)];
-const FEAST_DAY:&[Field]=&[req("title",T),req("day-of-year",W),req("describe",T),req("served",T)];
+const FEAST_DAY:&[Field]=&[req("title",T),req("day-of-year",W),req("describe",T),req("served",T),opt("cook-off",&[]).with(&[("judged",Is::Whole,true)])];
 const ERRAND:&[Field]=&[req("title",T),req("giver",T),req("summary",T),many("needs",TW),opt("reward-book",T),opt("reward-ingredient",T),opt("reward-key",T),opt("reward-col",W)];
 // A town's price for a unit of each stock, and the numbers bulk, keys, books and chests run on.
 const STOCK_MARKET:&[Field]=&[many("price",TW)];
@@ -287,7 +287,16 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 let at=match pack.comfort_foods.iter().position(|known|*known==dish) {Some(at)=>at,None=>{pack.comfort_foods.push(dish);pack.comfort_foods.len()-1}};
                 u16::try_from(at).map(ComfortFoodId).map_err(|_|source.error("comfort food capacity exhausted"))
             }).transpose()?;
-            pack.dishes.push(DishDef {item:d.item(&name)?,savour:d.listed("savour",&d.text("savour"),|savour|FoodGroup::parse(savour).filter(|group|group.is_savour()))?,price:d.opt_whole("price")?,home_food,genuine:d.flag("genuine"),keeps:d.flag("keeps")});
+            let dish=DishDef {item:d.item(&name)?,savour:d.listed("savour",&d.text("savour"),|savour|FoodGroup::parse(savour).filter(|group|group.is_savour()))?,price:d.opt_whole("price")?,home_food,genuine:d.flag("genuine"),keeps:d.flag("keeps")};
+            for node in d.all("soothes") {
+                // A comfort is a meal eaten at its table: a dish that keeps or is only ever found is none.
+                if dish.keeps||dish.genuine {return Err(source.error("only a dish cooked to be eaten at its table soothes"));}
+                let (mark,eases)=(TraitId(d.id("trait",value(node,0))?),d.need::<u16>(node,"eases")?);
+                if eases==0 {return Err(source.error("soothes eases= at least 1"));}
+                if pack.soothing.iter().any(|row|row.dish==dish.item&&row.mark==mark) {return Err(source.error(format!("duplicate soothes {}",value(node,0))));}
+                pack.soothing.push(SoothingDef {dish:dish.item,mark,eases});
+            }
+            pack.dishes.push(dish);
         }
         "drink"=>pack.drinks.push(DrinkDef {item:d.item(&name)?,kind:d.listed("drink kind",&d.text("kind"),DrinkKind::parse)?,strength:d.whole("strength")?,heals:d.opt_whole("heals")?}),
         "tool"=>pack.tools.push(ToolDef {item:d.item(&name)?,fuel:d.opt_item("fuel")?,burn_minutes:d.opt_whole("burn-minutes")?.unwrap_or(0),kind:d.listed("tool kind",&d.text("kind"),ToolKind::parse)?,grade_shift:d.whole("grade-shift")?,opens:d.items("opens")?}),
@@ -314,7 +323,12 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             pack.floor_lives.push(FloorLifeDef {floor,weather:d.counted("weather",|kind|d.listed("weather",kind,Weather::parse))?,weather_note:d.text("weather-note"),
                 scarce:d.opt_text("scarce").map(|stock|d.listed("stock",&stock,Stock::parse)).transpose()?,tempering_keys:d.items("tempering-key")?});
         }
-        "feast-day"=>pack.feast_days.push(FeastDayDef {id:FeastDayId(d.own()?),name,title:d.text("title"),day_of_year:d.whole("day-of-year")?,describe:d.text("describe"),served:d.item(&d.text("served"))?}),
+        "feast-day"=>{
+            // A cook-off is judged within its own day, after it has begun.
+            let cook_off=d.one("cook-off").map(|node|d.need::<u16>(node,"judged")).transpose()?;
+            if cook_off.is_some_and(|judged|judged==0||u32::from(judged)>=a2_base::time::MINUTES_PER_DAY) {return Err(source.error("cook-off judged= is a minute of the day, 1..1439"));}
+            pack.feast_days.push(FeastDayDef {id:FeastDayId(d.own()?),name,title:d.text("title"),day_of_year:d.whole("day-of-year")?,describe:d.text("describe"),served:d.item(&d.text("served"))?,cook_off});
+        }
         "errand"=>pack.errands.push(ErrandDef {id:ErrandId(d.own()?),name,title:d.text("title"),giver:d.location("giver")?,summary:d.text("summary"),needs:d.counted("needs",|item|d.item(item))?,
             reward_book:d.opt_item("reward-book")?,reward_ingredient:d.opt_item("reward-ingredient")?,reward_key:d.opt_item("reward-key")?,reward_col:d.opt_whole("reward-col")?.unwrap_or(0)}),
         "pastime"=>{
@@ -573,6 +587,11 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 if let Some(book)=errand.reward_book && books.binary_search(&book).is_err() {return refuse(format!("its reward-book {} is not a book",called(book)));}
                 if let Some(given)=errand.reward_ingredient && ingredients.binary_search(&given).is_err() && fish.binary_search(&given).is_err() {return refuse(format!("its reward-ingredient {} is not an ingredient",called(given)));}
                 if let Some(key)=errand.reward_key && keys.binary_search(&key).is_err() {return refuse(format!("its reward-key {} is not a key",called(key)));}
+            }
+            "dish"=>{
+                // A dish soothes a response that passes: a lasting mark is not eased by a meal.
+                let item=own.expect("a dish is keyed by its item").id;
+                if let Some(row)=pack.soothes(item).find(|row|!pack.nerve_entries.iter().any(|entry|entry.mark==row.mark&&!entry.held&&!entry.persistent)) {return refuse(format!("it soothes {}, which is the mark of no passing nerve response",pack.traits[row.mark.index()].name));}
             }
             _=>{}
         }

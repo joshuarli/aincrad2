@@ -91,6 +91,19 @@ impl Content {
             crate::SeatPlace::Wild => self.town(location).is_none(),
         })
     }
+    /// Whether a recipe is one a household cooks and may hand down to its own: a dish cooked to be
+    /// eaten at once, at a kitchen or a campfire, standing no days, of common tier or below, and not
+    /// already plain fare, which needs no handing down.
+    pub fn home_recipe(&self, recipe: &RecipeDef) -> bool {
+        matches!(recipe.makes, Made::Item(kind) if self.cooked_dish(kind))
+            && matches!(recipe.station, Station::Kitchen | Station::Campfire) && recipe.batch_days == 0
+            && recipe.tier <= ItemRarity::Common && !self.plain_fare(recipe)
+    }
+    /// Whether a meal eaten at a place may be a comfort: a town's table, under a roof among
+    /// people, and not a fire in the open.
+    pub fn comfort_table(&self, location: LocationId) -> bool { self.town(location).is_some() }
+    /// The nerve responses a dish soothes, by their marks, with what each eases.
+    pub fn soothes(&self, dish: ItemKindId) -> impl Iterator<Item = &crate::SoothingDef> + '_ { self.soothing.iter().filter(move |row| row.dish == dish) }
     /// Where what a recipe makes is kept, or nothing for a thing that is never made.
     pub fn output(&self, recipe: &RecipeDef) -> Option<Output> {
         Some(match recipe.makes {

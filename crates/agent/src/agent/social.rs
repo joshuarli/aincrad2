@@ -275,7 +275,7 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         Proposal::Membership | Proposal::Friend | Proposal::PartyInvite | Proposal::Meet { .. } => trait_value(view, content, TraitName::Sociability),
         Proposal::RaidSignup { .. } => trait_value(view, content, TraitName::Ambition),
         Proposal::Tenancy { dwelling } => super::life::tenancy_value(view, content, *dwelling),
-        Proposal::Lesson { recipe, fee, .. } => super::life::lesson_value(view, content, *recipe, *fee),
+        Proposal::Lesson { recipe, fee, .. } => super::life::lesson_value(view, content, *recipe, *fee, None),
         Proposal::Apprenticeship { skill, fee, .. } => super::life::apprenticeship_value(view, content, *skill, *fee),
         Proposal::Loan { item, .. } => super::life::loan_value(view, content, *item),
         // Time with someone draws the sociable, and a bout the bold.
@@ -318,7 +318,7 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
         }
     }
     let fellow=view.me.group.as_ref().is_some_and(|group|group.members.contains(&message.from))&&edge.as_ref().is_some_and(|edge|edge.affinity>0&&edge.trust>=0);
-    let proposal_worth=super::guild_politics::social_stance_value(view,content,message.from)+i32::from(if fellow {content.guilds.member_weight}else{0})+(if let Proposal::Duel {terms,..}=proposal {super::renown::duel_value(view,content,message.from,*terms)}else{proposal_value(view,content,proposal)}) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 }
+    let proposal_worth=super::guild_politics::social_stance_value(view,content,message.from)+i32::from(if fellow {content.guilds.member_weight}else{0})+(if let Proposal::Duel {terms,..}=proposal {super::renown::duel_value(view,content,message.from,*terms)}else if let Proposal::Lesson {recipe,fee,..}=proposal {super::life::lesson_value(view,content,*recipe,*fee,Some(message.from))}else{proposal_value(view,content,proposal)}) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 }
         +if matches!(proposal,Proposal::Membership) {super::cohesion::prestige_advantage(view,content,message.from)}else{0};
     for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,content.world_physics.fight_attribute_step,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
     if let Some(ref edge) = edge {

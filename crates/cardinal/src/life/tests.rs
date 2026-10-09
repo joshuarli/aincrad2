@@ -108,7 +108,7 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     assert_eq!(pack.vistas,[VistaDef {id:VistaId(0),name:"Test Stone".into(),location:place("East Hills"),describe:"A stone.".into(),best_at:"fog".into()}]);
     assert_eq!(pack.towns,[TownDef {location:place("Tolbana"),tavern:"The Test Arms".into(),describe:"A room.".into(),house_dish:stew,house_drink:ale,bathhouse_fee:Some(15),brewhouse:true,kitchen_fee:6,market_day:Some(5),grocer_lacks:vec![barley],rooms:0}]);
     assert_eq!(pack.floor_lives,[FloorLifeDef {floor:1,weather:vec![(Weather::Clear,600),(Weather::Rain,400)],weather_note:"Mild.".into(),scarce:Some(Stock::Fibre),tempering_keys:vec![fang]}]);
-    assert_eq!(pack.feast_days,[FeastDayDef {id:FeastDayId(0),name:"test-midwinter".into(),title:"Midwinter".into(),day_of_year:45,describe:"The shortest day.".into(),served:stew}]);
+    assert_eq!(pack.feast_days,[FeastDayDef {cook_off:None,id:FeastDayId(0),name:"test-midwinter".into(),title:"Midwinter".into(),day_of_year:45,describe:"The shortest day.".into(),served:stew}]);
     assert_eq!(pack.errands,[ErrandDef {id:ErrandId(0),name:"test-hides".into(),title:"Hides".into(),giver:place("Horunka"),summary:"Bring hides.".into(),needs:vec![(pelt,10),(perch,2)],reward_book:Some(primer),reward_ingredient:Some(barley),reward_key:Some(fang),reward_col:40}]);
     let hardy=pack.traits.iter().find(|def|def.name=="hardy").unwrap().id;
     let angling=pack.pastimes.iter().find(|def|def.name=="test-angling").unwrap();
@@ -443,6 +443,35 @@ fn a_hazard_carries_its_own_chance_and_a_step_that_takes_it_out_of_a_cooked_dish
     // A fish carries one like any ingredient.
     let eel=pack.hazard(item("River Eel")).unwrap();
     assert_eq!(pack.conditions[eel.condition.index()].name,"violent-sickness");
+}
+
+#[test]
+fn a_dish_soothes_passing_responses_with_its_own_ease_and_only_a_meal_eaten_at_its_table_soothes() {
+    let fixture=Fixture::new();
+    let pack=crate::compile(&fixture.dir).unwrap();
+    let item=|name:&str|pack.items.iter().find(|def|def.name==name).unwrap().id;
+    let mark=|name:&str|pack.traits.iter().find(|def|def.name==name).unwrap().id;
+    let rows=|dish:&str|pack.soothes(item(dish)).map(|row|(row.mark,row.eases)).collect::<Vec<_>>();
+    assert_eq!(rows("Barley Porridge"),[(mark("light-sleeper"),4)]);
+    assert_eq!(rows("Butter and Sugar Toast"),[(mark("short-tempered"),6),(mark("unsteady"),6)]);
+    assert_eq!(rows("Mushroom Soup"),[(mark("dreams-of-it"),8)]);
+    assert!(rows("Black Bread").is_empty());
+    // A dish that keeps travels and is eaten anywhere: it is no comfort of the table.
+    let error=changed("provisions.kdl","    keeps #true\n","    keeps #true\n    soothes \"light-sleeper\" eases=4\n").unwrap_err();
+    assert!(error.contains("only a dish cooked to be eaten at its table soothes"),"{error}");
+    // A lasting mark is not a meal's to end; a gift of holding is not a mark at all.
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"a-leaver\" eases=4\n").unwrap_err();
+    assert!(error.contains("a-leaver")&&error.contains("no passing nerve response"),"{error}");
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"clear-headed\" eases=4\n").unwrap_err();
+    assert!(error.contains("no passing nerve response"),"{error}");
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"light-sleeper\" eases=0\n").unwrap_err();
+    assert!(error.contains("eases= at least 1"),"{error}");
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"light-sleeper\"\n").unwrap_err();
+    assert!(error.contains("eases"),"{error}");
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"light-sleeper\" eases=4\n    soothes \"light-sleeper\" eases=5\n").unwrap_err();
+    assert!(error.contains("duplicate soothes light-sleeper"),"{error}");
+    let error=changed("dishes.kdl","    soothes \"light-sleeper\" eases=4\n","    soothes \"no-such-mark\" eases=4\n").unwrap_err();
+    assert!(error.contains("no-such-mark"),"{error}");
 }
 
 #[test]

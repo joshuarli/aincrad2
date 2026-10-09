@@ -9,9 +9,10 @@ use a2_protocol::{Action, Bundle, Failure, Good};
 use serde::{Deserialize, Serialize};
 use crate::World;
 
-/// Where and on what day a person's cooked servings were made or served to them.
+/// Where and on what day a person's cooked servings were made or served to them, and what made
+/// the cooking of them one to remember, if anything did.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Sitting { pub at: LocationId, pub day: u32 }
+pub struct Sitting { pub at: LocationId, pub day: u32, pub memory: Option<a2_protocol::MealMemory> }
 
 impl World {
     /// How many cooked servings someone holds, whatever their sitting.
@@ -23,7 +24,10 @@ impl World {
     pub(crate) fn open_sitting(&mut self, id: PlayerId) -> Result<(), Failure> {
         let at = self.players[id.index()].body.location;
         if !self.content.seat_at(at) { return Err(Failure::NotAllowedHere); }
-        self.players[id.index()].larder.sitting = Some(Sitting { at, day: self.time.day() });
+        let day = self.time.day();
+        // The same table on the same day keeps what made it one to remember.
+        let memory = self.players[id.index()].larder.sitting.filter(|open| open.at == at && open.day == day).and_then(|open| open.memory);
+        self.players[id.index()].larder.sitting = Some(Sitting { at, day, memory });
         Ok(())
     }
     /// Ends someone's sitting: whatever cooked servings they still hold are lost, never carried.
@@ -177,7 +181,7 @@ mod tests {
         let world = with_porridge();
         let here = world.players[P.index()].body.location;
         assert_eq!(held(&world, P, "Barley Porridge"), [(1, 4)]);
-        assert_eq!(world.players[P.index()].larder.sitting, Some(Sitting { at: here, day: world.time.day() }));
+        assert_eq!(world.players[P.index()].larder.sitting, Some(Sitting { at: here, day: world.time.day(), memory: None }));
         assert_eq!(world.cooked_held(P), 4);
         world.validate_invariants().unwrap();
         // Eating them all closes it.
@@ -250,7 +254,7 @@ mod tests {
         world.players[P.index()].activity = None;
         world.apply(P, Turn { acts: vec![a2_protocol::Act::GiveGift { gift: Gift::Food { kind: porridge, grade: 1 }, to: Q }], action: Action::Wait { minutes: 1 } });
         assert_eq!((world.cooked_held(P), world.cooked_held(Q)), (3, 1));
-        assert_eq!(world.players[Q.index()].larder.sitting, Some(Sitting { at: world.players[P.index()].body.location, day: world.time.day() }));
+        assert_eq!(world.players[Q.index()].larder.sitting, Some(Sitting { at: world.players[P.index()].body.location, day: world.time.day(), memory: None }));
         // Someone elsewhere is not: the same bundle is refused, and so is every way of putting a meal by.
         world.players[Q.index()].body.location = open_ground(&world.content);
         assert!(!world.cooked_hand_over_ok(P, Q, &dish) && !world.can_hand_over(P, Q, &dish, None));

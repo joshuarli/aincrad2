@@ -170,6 +170,15 @@ the chronicle kinds. A house is any dwelling with both `feature "kitchen"` and `
 front room is the dining room. `floors/<n>/cookshops.kdl` hold cheap leases of that kind in the first three floors'
 main towns, written by hand. A bar is a town's tavern counter and needs no content of its own.
 
+A `feast-day` may hold a cook-off in every town: `cook-off judged=1080` is the minute of the day it is judged and
+its feast shared (1 to 1439). All five shipped feasts hold one.
+
+A dish cooked to be eaten at its table may be a comfort for a passing nerve response: `soothes "light-sleeper"
+eases=4` names the response's mark (a lifestyle trait some acute, unheld `nerve-entry` leaves) and what eating it
+eases. Eaten at a town's table by someone holding that mark, it ends the response at once with its standing effect
+([STRESS.md](STRESS.md) §6.2). A dish may soothe several marks; Cardinal refuses one on a dish that keeps or is
+genuine, on a lasting or held mark, twice for one mark, or with `eases` 0.
+
 #### What harms raw
 
 An ingredient or a fish that harms eaten raw says so beside its other fields:

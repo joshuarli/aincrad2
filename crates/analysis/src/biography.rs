@@ -528,6 +528,12 @@ impl Context<'_> {
                 let recipe=a2_sim::life::making::recipe_words(self.content,a2_base::ids::RecipeId(u16::try_from(event.value).expect("a lesson names its recipe")));
                 Some((self.point(event,if personal {"biography-lesson-taught"} else {"biography-lesson-learned"},&[("{recipe}",recipe.into()),("{other}",self.player(if personal {event.actors[1]} else {primary}))]),Emphasis::Consequence,Theme::Relationships))
             }
+            // A recipe handed down in a family: the teacher is recorded before the pupil, with how many hands it has passed through.
+            "recipe-handed-down" if event.actors.len()>=2&&(personal||event.actors[1]==player)=>{
+                let recipe=a2_sim::life::making::recipe_words(self.content,a2_base::ids::RecipeId(u16::try_from(event.value).expect("a hand-down names its recipe")));
+                let hands=event.second.unwrap_or(1).to_string();
+                Some((self.point(event,if personal {"biography-recipe-handed-on"} else {"biography-recipe-handed-down"},&[("{recipe}",recipe.into()),("{other}",self.player(if personal {event.actors[1]} else {primary})),("{hands}",hands.into())]),Emphasis::Consequence,Theme::Relationships))
+            }
             "last-reader-died" if personal=>Some((self.point(event,"biography-last-reader",&[("{thing}",self.named_kind(event))]),Emphasis::Consequence,Theme::Ending)),
             // A home. Whoever took the place, moved in, was put out or was left it is recorded first.
             "home-taken" if personal=>Some((self.point(event,"biography-home-taken",&[("{dwelling}",self.dwelling(event))]),Emphasis::Recognition,Theme::Home)),

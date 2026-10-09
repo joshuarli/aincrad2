@@ -149,9 +149,10 @@ impl World {
         let def=content.recipes.get(recipe.index()).ok_or(Failure::InvalidParams)?;
         let output=content.output(def).ok_or(Failure::InvalidParams)?;
         let player=&self.players[id.index()];
-        // Plain fare asks no slotted craft: whoever has what it asks and a fire to cook at makes it
-        // at a beginner's hand, and a craft that is not slotted learns nothing from it.
-        let proficiency=match self.craft_proficiency(id,def.craft) {Some(held)=>held,None if content.plain_fare(def)=>0,None=>return Err(Failure::MissingSkill)};
+        // Plain fare, and a home recipe family handed down, ask no slotted craft: whoever has what it
+        // asks and a fire to cook at makes it at a beginner's hand, and a craft that is not slotted
+        // learns nothing from it.
+        let proficiency=match self.craft_proficiency(id,def.craft) {Some(held)=>held,None if content.plain_fare(def)||self.handed_down(id,recipe)=>0,None=>return Err(Failure::MissingSkill)};
         // Skilled work is past someone who is drunk: nothing is begun, and what was begun sober and is finished drunk comes to nothing.
         if self.too_drunk_to_work(id) {return Err(Failure::NotAllowedHere);}
         let known=self.knows_recipe(id,recipe)||content.trade_recipe(def);
@@ -437,7 +438,7 @@ impl World {
                     self.note_made(id,customer,location,Some(made),commission,def.id,figures);
                     first.get_or_insert(made);
                 },
-                Output::Graded(kind)=>{self.add_graded(id,kind,grade,count, Some(crate::ledger::Source::Made))?;self.made_count(id,customer,location,commission,def.id,Graded {kind,grade,qty:count},figures);delivered=Some(Good::Graded {kind,grade,qty:count});}
+                Output::Graded(kind)=>{self.add_graded(id,kind,grade,count, Some(crate::ledger::Source::Made))?;if self.content.cooked_dish(kind) {self.tag_meal(id);self.cooked_handed_down(id,def.id);}self.made_count(id,customer,location,commission,def.id,Graded {kind,grade,qty:count},figures);delivered=Some(Good::Graded {kind,grade,qty:count});}
                 Output::Part(part)=>{let qty=u8::try_from(count).map_err(|_|Failure::InvalidParams)?;self.add_parts(id,part,qty, Some(crate::ledger::Source::Made))?;delivered=Some(Good::Parts {part,qty});}
                 Output::Tempering {..}=>unreachable!("tempering is its own work"),
             }

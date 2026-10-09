@@ -17,12 +17,15 @@ use crate::view::AgentView;
 
 mod materials;
 mod apprenticeship;
+mod family;
 pub(in crate::agent) use materials::{book_worth, could_hunt, lesson_value, loan_value};
 pub(in crate::agent) use apprenticeship::{apprenticeship_value, slot_for};
 
 pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidate> {
     let mut offered = materials::candidates(view, content);
     apprenticeship::candidates(view, content, &mut offered);
+    // A home recipe is handed down to family in passing.
+    offered.extend(family::hand_down(view, content));
     // A batch that is ready where the person stands is taken in passing, unless it is
     // still getting better: what ages is left in its cask until age has done all it can.
     if let Some(ready) = view.me.making.batches.iter().find(|batch| batch.at == view.me.location && batch.ready <= crate::agent::now(view) && !still_ageing(content, batch)) {

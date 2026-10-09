@@ -171,7 +171,9 @@ pub struct FloorState { pub opened:Option<Opening>, pub reached:Option<Opening> 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum EventKind { GuildMeal {day:u32}, GuildMeetingDeadline {group:GroupId,until:SimTime}, Wake {player:PlayerId,generation:u32}, CommitmentWindowOpen {id:CommitmentId}, CommitmentDeadline {id:CommitmentId}, TavernSession {location:LocationId,slot:u8}, BossReset {boss:BossId}, DayStart,
     /// A condition taken on to last until `until` has run its time.
-    ConditionEnd {player:PlayerId,condition:ConditionId,until:SimTime} }
+    ConditionEnd {player:PlayerId,condition:ConditionId,until:SimTime},
+    /// The cook-offs of a feast day are judged and its feast shared.
+    CookOffJudged {day:u32} }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum EndReason { FloorCleared {boss:BossId}, AllDead, Stalled }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

@@ -87,7 +87,9 @@ contract! {
         pub plots: Vec<PlotStatus>,
         /// The apprenticeships the person is in, as master or as apprentice: at most one
         /// of each.
-        pub apprenticeships: Vec<ApprenticeshipStatus> }
+        pub apprenticeships: Vec<ApprenticeshipStatus>,
+        /// The recipes family handed down to the person, in the order they were taught.
+        pub handed_down: Vec<HandedDown> }
 
     /// A garden plot: where, how many beds, its soil, what a day of an allotment costs
     /// (0 for a garden of one's own), and the crop standing in it, if any.
@@ -101,6 +103,10 @@ contract! {
     /// opened it, `fee` what each lesson costs the apprentice, `ends` when its days are
     /// out, `lessons` how many have been given and `last_lesson_day` the day of the last.
     pub struct ApprenticeshipStatus { pub term: CommitmentId, pub master: PlayerId, pub apprentice: PlayerId, pub skill: SkillId, pub fee: u32, pub began: SimTime, pub ends: SimTime, pub lessons: u16, pub last_lesson_day: Option<u32> }
+
+    /// A recipe handed down by family: who taught it, the event that told it, how many people it has
+    /// passed through to come to this one, and whether they have cooked it since.
+    pub struct HandedDown { pub recipe: RecipeId, pub from: PlayerId, pub event: EventId, pub hands: u8, pub cooked: bool }
 
     /// Something of the person's that stands until `ready`. `batch` is what `collect`
     /// names it by; `grade` is what it would be taken at now.
@@ -117,7 +123,20 @@ contract! {
     /// of their last meals, the latest first; and the strength of what they have drunk
     /// since midnight.
     #[derive(Default)]
-    pub struct LarderStatus { pub pantry: Vec<Graded>, pub last_meals: Vec<ItemKindId>, pub drunk_today: u16 }
+    pub struct LarderStatus { pub pantry: Vec<Graded>, pub last_meals: Vec<ItemKindId>, pub drunk_today: u16,
+        /// The few meals the person remembers, the newest first.
+        pub remembered: Vec<RememberedMeal> }
+
+    /// What made a meal one to remember, fixed when it was cooked: someone loved was at the
+    /// table, it was the first the cook made after a boss they fought fell, or it won a feast's
+    /// cook-off.
+    #[derive(Copy)]
+    #[serde(rename_all = "kebab-case")]
+    pub enum MealMemory { WithLoved { loved: PlayerId }, AfterBoss { boss: BossId }, CookOffWon { feast: FeastDayId } }
+
+    /// A meal the person remembers: the dish, why, the event that told it, and whether it has
+    /// been eaten again for what it remembers.
+    pub struct RememberedMeal { pub dish: ItemKindId, pub memory: MealMemory, pub event: EventId, pub recalled: bool }
 
     /// What the person carries and is not wearing: how many places the pack has and how
     /// many are taken (it may be over-full, and then takes nothing more up); the places of
@@ -191,10 +210,15 @@ contract! {
     pub struct AtLeisure { pub player: PlayerId, pub pastime: PastimeId }
 
     /// What leisure finds at a place: whether its market is on, the feast day being kept,
-    /// the pastimes to be had, ascending, who is at one, and who is plainly keeping to
-    /// themselves because their nerve has broken.
+    /// the pastimes to be had, ascending, who is at one, who is plainly keeping to
+    /// themselves because their nerve has broken, and the cook-off of the feast while it is open.
     #[derive(Default)]
-    pub struct LocalLeisure { pub market_day: bool, pub feast: Option<FeastDayId>, pub pastimes: Vec<PastimeOffer>, pub at_leisure: Vec<AtLeisure>, pub withdrawn: Vec<PlayerId> }
+    pub struct LocalLeisure { pub market_day: bool, pub feast: Option<FeastDayId>, pub pastimes: Vec<PastimeOffer>, pub at_leisure: Vec<AtLeisure>, pub withdrawn: Vec<PlayerId>,
+        pub cook_off: Option<CookOffStatus> }
+
+    /// A town's cook-off on a feast day, open until `judged_at`: how many have entered, and
+    /// whether the person has.
+    pub struct CookOffStatus { pub judged_at: SimTime, pub entrants: u16, pub entered: bool }
 
     /// A water of the place that the person could fish, and what is left in it of the day's fish.
     pub struct WaterHere { pub water: WaterId, pub stock: u16 }
@@ -923,6 +947,25 @@ mod reference_tests {
         assert_eq!(nerve.poor_sleep_until,Some(8));
         assert_eq!(nerve.no_rest_until,Some(SimTime(720)));
         assert_eq!(serde_json::to_value(&nerve).unwrap(),json);
+    }
+
+    #[test]
+    fn remembered_meals_roundtrip_with_externally_tagged_kebab_case_memories() {
+        let json:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/larder-status.json")).unwrap();
+        let larder:LarderStatus=serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(larder.remembered[0].memory,MealMemory::WithLoved {loved:PlayerId(7)});
+        assert_eq!((larder.remembered[1].memory,larder.remembered[1].recalled),(MealMemory::AfterBoss {boss:BossId(0)},true));
+        assert_eq!(serde_json::to_value(&larder).unwrap(),json);
+        assert!(serde_json::from_value::<MealMemory>(serde_json::json!({"WithLoved":{"loved":7}})).is_err());
+    }
+
+    #[test]
+    fn handed_down_recipes_are_bare_ids_with_their_line_on_the_wire() {
+        let json=serde_json::json!({"recipe":4,"from":7,"event":120,"hands":2,"cooked":false});
+        let handed:HandedDown=serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(handed,HandedDown {recipe:RecipeId(4),from:PlayerId(7),event:EventId(120),hands:2,cooked:false});
+        assert_eq!(serde_json::to_value(&handed).unwrap(),json);
+        assert_eq!(serde_json::to_value(MakingStatus::default()).unwrap()["handed_down"],serde_json::json!([]));
     }
 
     #[test]

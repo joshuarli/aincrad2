@@ -39,6 +39,7 @@ item "Barley Porridge" {
 dish "Barley Porridge" {
     savour "grain"
     price 3
+    soothes "light-sleeper" eases=4
 }
 
 recipe "porridge" {
@@ -63,6 +64,7 @@ item "Boiled Eggs" {
 dish "Boiled Eggs" {
     savour "dairy"
     price 5
+    soothes "a-thirst" eases=4
 }
 
 recipe "boiled-eggs" {
@@ -139,6 +141,8 @@ item "Butter and Sugar Toast" {
 dish "Butter and Sugar Toast" {
     savour "sweet"
     price 7
+    soothes "short-tempered" eases=6
+    soothes "unsteady" eases=6
 }
 
 recipe "sugar-toast" {

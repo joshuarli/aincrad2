@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`33`), bumped on any breaking change; every observation
+constant in the crate (`34`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -90,6 +90,18 @@ the same subjective decision state.
   marks, timers (poor sleep by day, `no_rest_until` by minute, collapse, wandering,
   light), whether they will be confided in (`support_available`), and their bounded
   loss-specific records. Another person's nerve shows only as an appearance band (§5).
+- **`self.larder`** is the pantry (ascending by kind, then grade), the dishes of the last
+  meals (latest first), what has been drunk since midnight, and `remembered`: at most
+  three meals the person remembers, newest first, each `{dish, memory, event, recalled}`.
+  `memory` is `{"with-loved": {"loved": id}}` (cooked with someone loved at the table),
+  `{"after-boss": {"boss": id}}` (the first meal cooked after a boss they fought fell) or
+  `{"cook-off-won": {"feast": id}}` (the dish that won a feast's cook-off);
+  `event` is the chronicle event that told it and `recalled` whether it has been eaten
+  again for what it remembers (fixture `tests/conformance/larder-status.json`).
+- **`self.making`** is stocks, parts, known recipes (ascending), what stands until it is
+  ready, and `handed_down`: the home recipes family taught the person, in the order
+  taught, each `{recipe, from, event, hands, cooked}`; such a recipe may be cooked
+  without its craft slotted (the `make` resolver and the model's `can_follow` agree on it).
 - **`mind`** holds traits, career, goals with their origin and abandonment timers, and
   the intention with its bound steps, so the same subjective state supports every
   controller. A repeat step's `until` is a registered `a2_base::Condition`, serialized
@@ -130,7 +142,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 33,
+  "protocol": 34,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -241,6 +253,11 @@ lie if Haru doesn't believe the Hollow's danger is 9.
   fails `target-unavailable` and the offer lapses at the end of its window, wronging nobody.
   Agreed, the serving passes to the guest and is eaten there at once, and both are warmed by
   it. A guild hall's table needs no proposal: its mess serves members a member's pot there.
+- `enter-cook-off {kind, grade}` presents a cooked serving the player holds at the cook-off
+  of the town where they stand, on a feast day that holds one, before it is judged, once a
+  day; the dish's recipe is put to the cooking bout with the player's own skill, and the
+  serving stays theirs for the feast. Off a feast day, out of town, after the judging or a
+  second time it fails `not-allowed-here`; without the serving, `missing-items`.
 - `propose` and `tell` may carry `via`: the offer storylet that produced them
   ([STORYLETS.md](STORYLETS.md)). It identifies the authored offer behind
   the message and consumes its cooldown after successful application. `apply`
@@ -391,6 +408,10 @@ parts plainly gone, the state of their wounds, their party, raid and band or gui
 ids with any guild rank, a spouse, a crime mark, how their nerve looks (a band, and
 whether they have asked to turn back). None of it reveals distant players, other
 group rosters or private intentions.
+
+On a feast day that holds a cook-off, `here.life.leisure.cook_off` shows the town's cook-off
+while it is open: the minute it is judged (`judged_at`), how many have entered and whether the
+player has; it is absent elsewhere and after the judging.
 
 Local perception contains the visible inn's fee and coverage duration, local
 vendors' stock, buyback quotes for the player's inventory, and repair and upgrade

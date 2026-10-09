@@ -873,6 +873,7 @@ pub const CALIBRATION: Calibration = Calibration {
         seek_key_priority: 420,
         place_key_order_priority: 400,
         teach_recipe_priority: 350,
+        enter_cook_off_priority: 400,
         pass_on_book_priority: 250,
         leave_home_priority: 70,
         rent_home_priority: 60,
@@ -1203,6 +1204,8 @@ pub struct AgentScoring {
     pub seek_key_priority: i32,
     pub place_key_order_priority: i32,
     pub teach_recipe_priority: i32,
+    /// Entering a feast's cook-off, and cooking a dish for it.
+    pub enter_cook_off_priority: i32,
     pub pass_on_book_priority: i32,
     pub leave_home_priority: i32,
     pub rent_home_priority: i32,
@@ -1289,6 +1292,7 @@ impl AgentScoring {
         bytes.extend_from_slice(&self.seek_key_priority.to_le_bytes());
         bytes.extend_from_slice(&self.place_key_order_priority.to_le_bytes());
         bytes.extend_from_slice(&self.teach_recipe_priority.to_le_bytes());
+        bytes.extend_from_slice(&self.enter_cook_off_priority.to_le_bytes());
         bytes.extend_from_slice(&self.pass_on_book_priority.to_le_bytes());
         bytes.extend_from_slice(&self.leave_home_priority.to_le_bytes());
         bytes.extend_from_slice(&self.rent_home_priority.to_le_bytes());

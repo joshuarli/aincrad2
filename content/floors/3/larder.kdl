@@ -386,6 +386,7 @@ world {
     dish "Nettle Root Broth" {
         savour "greens"
         price 18
+        soothes "afraid-of-dark-places" eases=6
     }
 
     recipe "nettle-root-broth" {

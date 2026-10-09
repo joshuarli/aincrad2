@@ -294,11 +294,18 @@ volunteering at worn down and cannot muster at broken, which no fight tuning rep
 | **Days for someone who reached shaken to be back below strained, median** | at most 2 | at most 2 | at most 2 |
 | The same, for the slowest tenth | at most 5 | at most 5 | at most 5 |
 | Took some relief within a day of reaching shaken | at least 70% | at least 75% | at least 80% |
+| Passing responses a comfort meal soothes, soothed by one | at least 20% | at least 20% | at least 20% |
 | Largest single source of relief (bed and home, bath, drink, company, pastimes, meals, being inspired), of all stress lifted | at most 45% | at most 40% | at most 40% |
 | Each of those sources, of all stress lifted | at least 3% | at least 5% | at least 5% |
 | **Front person-days at worn down or broken** | at most 8% | at most 8% | at most 8% |
 | Carrying a lasting mark | at most 2% | at most 5% | at most 10% |
 | Deaths within a day of a break | at most 5% of deaths | at most 5% | at most 5% |
+
+A comfort meal is part of recovering from a bad fight: the right dish eaten at a town's table ends
+the passing response it soothes. The comfort row reads, of the passing responses some dish soothes
+that began in the trailing week, the share a comfort meal ended (each `soothed` event names the
+break it ended); its details give how many people were soothed in the week and by which dishes. It
+is a watch row; its bands are a proposal until a world batch has read it.
 
 ## Body, food and medicine
 
@@ -316,6 +323,20 @@ volunteering at worn down and cannot muster at broken, which no fight tuning rep
 | Remedies bought or made that were used within a week | at least 50% | at least 60% | at least 60% |
 | Those who lost a part and have a made one within a week | at least 30% | at least 50% | at least 60% |
 | Carry a habit | at most 3% | 0.5–6% | 1–10% |
+| Mourners who remember a meal cooked with the one they mourn, who have eaten it again | n/a | at least 25% | at least 25% |
+| Recipes family handed down that their pupils have since cooked | n/a | at least 50% | at least 50% |
+
+Food remembers: a meal cooked with someone loved at the table, or the first after a boss's fall, is
+one the cook remembers (three at most). The row reads, of the living who mourn someone they once
+cooked such a meal with, the share who have eaten it again for that: an earlier meal changing a
+later choice. Its details count the meals told as shared, as victory meals and as recalled in the
+run, and the most any one person remembers, which the bound holds at three. It is a watch row with
+proposed bands.
+
+Family recipes pass between spouses and those courting by an ordinary lesson, to a pupil who need
+not cook. The row reads, of the recipes family handed down to the living, the share their pupils
+have since cooked; its details count the hand-downs told, the living who hold one and the longest
+line in hands. It is a watch row with proposed bands.
 
 ## Cooking and provisioning
 
@@ -351,6 +372,16 @@ and move into the registry when the campaign closes.
 | Have tried at least three pastimes | at least 25% | at least 45% | at least 65% |
 | Coin spent on comfort and leisure, of all coin spent | 8–20% | 10–25% | 10–25% |
 | Homes with something in them a player made | at least 10% | at least 25% | at least 45% |
+| Feast-day cook-offs held, of those a town could have held | at least 50% | at least 50% | at least 50% |
+| Cook-off winners who presented their winning dish again | n/a | n/a | at least 25% |
+
+A feast day holds a cook-off in every town: entrants present a cooked serving, the cooking bout
+judges it, the best wins (with two or more entrants) and the entrants' spare servings are dealt to
+the town's table. The first row reads, of the cook-offs the towns could have held on the feast days
+passed, the share that were held (a win needs two entrants); its details give the entrants, the
+feasts shared and the servings dealt. The second reads, of the living who won one, the share who
+presented the winning dish again at a later cook-off. Both are watch rows with proposed bands; the
+shipped year's feasts fall on days 14, 25 and 104, so day 7 reads none.
 
 Leisure has a ceiling because a town at play clears nothing, and a floor because a
 front that never rests breaks. Both ends are failures.

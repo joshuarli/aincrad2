@@ -164,6 +164,7 @@ item "Hunter's Stew" {
 dish "Hunter's Stew" {
     savour "red-meat"
     price 32
+    soothes "unreliable-in-a-pinch" eases=8
 }
 
 recipe "hunters-stew" {
@@ -346,6 +347,7 @@ item "Fisherman's Chowder" {
 
 dish "Fisherman's Chowder" {
     savour "fish"
+    soothes "holds-grudges" eases=8
 }
 
 recipe "fishermans-chowder" {
@@ -373,6 +375,7 @@ item "Mushroom Soup" {
 
 dish "Mushroom Soup" {
     savour "greens"
+    soothes "dreams-of-it" eases=8
 }
 
 recipe "mushroom-soup" {
