@@ -2,6 +2,12 @@
 
 Status: **Plan, ready to run. Nothing implemented.** This is one monolithic campaign. It is
 written to be handed to an agent that works alone, start to finish, with no one to ask.
+Revised after a review of the first draft: the headline metric is now defined exactly (§11.1),
+completion has three outcomes and logged exceptions cannot satisfy a locked requirement
+(§0.5, §0.6), the old food sources are removed only after the replacement path works (C1a,
+C1b), the meal and service lifecycle is a contract (§5, §7.4), the contradictory food rules
+are settled (§4, §5, §6.2), and every accepted extension has a behavioural acceptance entry
+(§12.1).
 
 ## 0. How to use this document (read first)
 
@@ -9,8 +15,9 @@ written to be handed to an agent that works alone, start to finish, with no one 
 
 - **Locked decisions** are the owner's. They are in §2 and marked *Locked* wherever they
   recur. Do not reopen, soften, or work around them. If one turns out to be impossible, do
-  not drop it silently: stop that phase, write what you found in the Campaign log (§15)
-  with evidence, and carry on with whatever else is unblocked.
+  not drop it silently: follow §0.5 (halt that phase at its last good checkpoint, log the
+  evidence in the Campaign log (§15), carry on with whatever is independent of it). A logged
+  exception never turns a locked decision into a met one.
 - **Everything else is yours to design.** This document gives intent, constraints and gates,
   and often a recommended shape. A recommended shape is a default, not an order: if you find
   a better one, take it, and write down why in the Decision log (§14). Names, numbers, data
@@ -26,8 +33,8 @@ written to be handed to an agent that works alone, start to finish, with no one 
 
 `AGENTS.md` (repository root) and `docs/VISION.md`, `docs/ROADMAP.md`,
 `docs/BALANCE-MARKERS.md`, `docs/WHIMSY.md`, `docs/CONTENT.md`, `docs/content-cardinal.md`,
-`docs/architecture.md`, `docs/protocol.md`, `docs/worldlab.md`, `docs/agents.md`.
-Then the code named in §3. The hard invariants in `AGENTS.md` bind every phase:
+`docs/architecture.md`, `docs/protocol.md`, `docs/worldlab.md`, `docs/agents.md`,
+`docs/PERF.md`, `docs/INSTRUMENTATION.md`. Then the code named in §3. The hard invariants in `AGENTS.md` bind every phase:
 
 - **Determinism.** No `f32`/`f64` in the listed crates; no `HashMap`/`HashSet` in simulation
   state or causal iteration; no wall clock; all randomness from `a2_sim::rng::stream` with
@@ -80,8 +87,9 @@ For each phase in §12:
 3. Judge behaviour with `worldlab batch` over three seeds and `worldlab compare` against the
    previous phase's batch (see `experiments/README.md` for the commands and the rule that an
    output directory is never reused). One seed only smoke-tests.
-4. Meet the phase's exit gate (§12) or, if you cannot after a serious attempt, log precisely
-   what is missing and why, and decide whether to continue (§0.5).
+4. Meet the phase's exit gate (§12). If a gate misses, tune within the budget in §0.5; when
+   the budget is spent, restore the last good checkpoint, log precisely what is missing and
+   why, and continue as §0.5 says.
 5. Update the docs the phase touches (§13), append to the Campaign log (§15), and only then
    start the next phase.
 
@@ -94,55 +102,109 @@ You may delegate (subagents, parallel lanes) for independent work: content autho
 ingredient judgements, codex lines and dish recipes is the obvious candidate. Keep causal
 code changes sequential on one tree.
 
+**Design locally before building.** Before each submilestone that adds state or a verb, write
+a short design note in the Decision log (§14): the state, the lifecycle, the failure cases
+and the tests that will prove them. Then implement. The note is yours to shape; it is how
+this document stays an acceptance contract and not a script.
+
 ### 0.4 Version control
 
-**Commit at the end of each phase** (C0 to C9), on the current branch, with a message that
-states what the phase delivered and its measured result. Commit only when the phase's tests
-pass and the tree compiles; a phase that ends with a logged exception is still committed,
-with the exception named in the message. End commit messages with the attribution lines your
-environment instructs. **Never push. Never rewrite history. Never discard changes you did
+**Commit at every checkpoint**: at the end of each phase (C0 to C9) and of each submilestone
+named in C5 and C6, on the current branch. Smaller commits are welcome. A commit message states
+what was delivered and its measured result. Commit only when the tree compiles and the tests
+pass; a checkpoint that ends with an unmet gate is still committed, with the gate named in the
+message. The **last good checkpoint** of a gate is the most recent commit at which that gate
+held (or, if it never held, the commit with the best measured value that still passes the
+tests); record its hash in the Campaign log. End commit messages with the attribution lines
+your environment instructs. **Never push. Never rewrite history. Never discard changes you did
 not make.** Do not commit generated run output (`batches/`, `/tmp` probes); keep batch
 directories out of the commit.
 
-### 0.5 When to stop and when to continue
+### 0.5 Gates, exceptions, tuning budget and when to stop
 
-Keep going without asking in every case below except the last:
+This section is the single authority on what happens when something does not work. §0.1 and
+§0.6 defer to it.
 
-- A tuning gate misses or a target number cannot be reached: tune (through calibration and content), re-run, and log the numbers.
-  If a *target number in this document* is unreachable for a structural reason, hit the
-  closest honest number, say so in the Campaign log with the measured value, and propose
-  the revised marker in the Decision log. Do not change a marker just to turn a gate green
-  without logging it.
+**Three classes of requirement.**
+
+- **Mandatory functionality**: every locked decision (§2) and every behaviour in the
+  acceptance register (§12.1). It is implemented or it is not. A tuning miss does not excuse
+  leaving it out, and a logged exception never substitutes for it.
+- **Gate markers**: the rows marked *gate* in §11 and the phase exit gates in §12. They are
+  measured, and they pass or fail. The 80% endpoint is a gate marker (§11.1). This reuses the
+  gate/watch distinction already in `docs/BALANCE-MARKERS.md` (a gate passes with the median
+  seed met and no more than a quarter of seeds missing); do not invent a looser acceptance
+  system beside it.
+- **Watch markers**: printed, logged, never blocking. A watch miss needs a Campaign-log line
+  and nothing more. A gate marker never becomes a watch marker without the owner's decision;
+  record the proposal in the Decision log and leave it gate until then.
+
+**Tuning budget.** Per unmet gate, per phase: after the first measurement, at most **five
+tuning experiments**, each one hypothesis, one change set and one three-seed batch compared
+with the previous best (calibration and content only unless the hypothesis is structural; at
+most two structural redesigns). Stop early if two consecutive experiments fail to improve the
+measured value. When the budget is spent, restore the last good checkpoint of that gate,
+record the measured value, the experiments and the best hypothesis for the gap, and mark the
+gate *unmet*. The gate is re-opened with a fresh budget once, in C9, against the finished
+world, because later phases can raise earlier numbers.
+
+**What the agent does after a miss.** Keep going in every case below except the last
+paragraph:
+
+- A gate is unmet and its budget is spent: log it, mark it *unmet*, and continue with
+  every phase that does not depend on it. A phase that does depend on it may be built, but
+  its own gate is read against the unmet one and the dependence is logged.
+- A *target number in this document* is unreachable for a structural reason: hit the closest
+  honest number, log the measured value, and propose the revised marker in the Decision log.
+  Do not change a marker just to turn a gate green without logging it. The 80% endpoint is
+  locked: it is never moved by the agent; its early ramp points may be (§11.1).
 - A design question arises: decide, log, move on.
 - A test fails: fix the cause. Never weaken a test to pass; if a test is wrong, fix it and say
   so.
 - A dependency between phases is hit: reorder to unblock (§12 notes which phases are
   independent) and log it.
+- A requirement is pending its phase (a marker whose system does not exist yet): it is
+  *pending*, not an exception. Do not log it as a miss before the phase that provides it.
+- A locked decision cannot be honoured (impossible, not merely unmet): halt that phase at its
+  last good checkpoint, log the evidence, do not start phases that depend on it, and continue
+  with independent phases. The final outcome is then *Blocked / partial*.
 
 Stop the whole campaign, leave the tree compiling and the tests passing, and write a clear
-note at the top of the Campaign log only if: a locked decision cannot be honoured; a hard
-invariant (determinism, the agents-cannot-see-the-world boundary) cannot be kept; or the
-tree cannot be brought back to a compiling, test-passing state.
+note at the top of the Campaign log only if a hard invariant (determinism, the
+agents-cannot-see-the-world boundary, the carry invariant, the no-poisoning rule) cannot be
+kept, or the tree cannot be brought back to a compiling, test-passing state.
 
 ### 0.6 What "done" is
 
-Every phase's exit gate is met or has a logged, justified exception; `make ci` passes; the
-documents in §13 are updated to describe the world as it now is; the Campaign log is
-complete; and the final report (§0.7) is written.
+The campaign ends in exactly one of three outcomes. State which one in the final report.
+
+| Outcome | Meaning |
+|---|---|
+| **Complete** | Every mandatory item in the acceptance register (§12.1) is implemented and has passed its test and its evidence; every gate marker and phase exit gate passed; `make ci` passes; the documents in §13 describe the world as it now is; the Campaign log is complete. |
+| **Implemented, not accepted** | Everything mandatory exists and its tests pass, but at least one gate marker or exit gate is unmet after its budget. Each is listed with value, target, experiments tried and the last good checkpoint. |
+| **Blocked / partial** | Some mandatory functionality is missing, or cannot satisfy an invariant or a locked decision. Each missing item is listed with the evidence. |
+
+Logged exceptions are evidence, not credit: they explain a non-Complete outcome and they never
+move a campaign into Complete. Watch-marker misses are the only misses that leave an outcome
+Complete.
 
 ### 0.7 Final report
 
-When finished, put a short report at the end of the Campaign log: what changed, the measured
-before and after of the markers in §11, every logged exception, and anything the owner must
-decide. Keep it short.
+When finished, put a short report at the end of the Campaign log: the outcome (§0.6); what
+changed; the measured before and after of every marker in §11, gate and watch separately; the
+acceptance register (§12.1) with each entry's status and evidence; every unmet gate and
+logged exception; and anything the owner must decide. Keep it short.
 
 ## 1. Why
 
-Cooking is idle. At 200 players about 1% of meals eaten were player-cooked
-(`docs/BALANCE-MARKERS.md`, economy) against a marker of 5% / 10% / 20% at day 7 / 14 / 30.
-In this document **"player" means any person in the simulation**, heuristic or external:
-a thousand-person world is a thousand players. "Player-cooked" means cooked by a person,
-as opposed to bought from a shop. The cause is structural, not tuning:
+Cooking appears to be idle. At 200 players an earlier estimate put player-cooked meals at
+about 1% of meals eaten (`docs/BALANCE-MARKERS.md`, economy), against a marker of 5% / 10% /
+20% at day 7 / 14 / 30. That figure is a **historical estimate, not a measurement**: the
+instrument has no meal provenance (see the last bullet), and C0 exists to establish or falsify
+it. In this document **"player" means any person in the simulation**, heuristic or external:
+a thousand-person world is a thousand players. "Person-prepared" means cooked by a person,
+as opposed to bought from a shop; the exact headline metric is defined in §11.1. The cause
+is structural, not tuning:
 
 - **Shops sell cooked meals.** Vendors stock plain dishes (black bread, porridge, boiled
   eggs, plain stew) at 3 to 8 col, bought through `buy_fare` in `crates/sim/src/life/larder.rs`
@@ -164,8 +226,9 @@ as opposed to bought from a shop. The cause is structural, not tuning:
 
 These are fixed. They are the spec.
 
-1. **Player-cooked meals are the great majority of meals eaten: 80%** once the world has
-   settled, reached along a **ramp**, not a single hard goal (§11 gives the curve).
+1. **Person-prepared fresh meals are the great majority of food eaten: 80%** once the world
+   has settled, reached along a **ramp**, not a single hard goal (§11.1 defines the metric
+   exactly and gives the curve). The 80% endpoint is a gate marker.
 2. **Shops sell raw ingredients only.** No shop sells cooked food. Drinks are the exception
    (decision 12).
 3. **Loot gives no cooked food.** No monster drop, chest, quest reward, boss part or found
@@ -173,7 +236,9 @@ These are fixed. They are the spec.
    of home in `content/larder/favourites.kdl`). Loot may be ingredients. "Players must cook
    the rest."
 4. **Three tiers of food, strictly ordered: raw ingredient < nonperishable < cooked meal.**
-   Nonperishables travel well, are better than raw, and worse than cooked.
+   Nonperishables travel well, are better than raw, and worse than cooked. (Read as a
+   feeding-quality ordering under comparable conditions; §4 defines the comparison. It is
+   not a ranking of price or rarity across every item.)
 5. **Cooked food cannot be taken on adventures.** A cooked meal must be eaten **in a house
    or in a restaurant** (and the other eating places in §6). Adventurers pack nonperishables
    or raw food.
@@ -240,8 +305,15 @@ never literals in resolvers.*
 
 Requirements:
 
-- Strict ordering holds in every number that matters: feeding duration, grade ceiling,
-  benefit, and price. A property test proves it over the authored content.
+- **The ordering is a feeding-quality hierarchy, tested under comparable conditions.** For
+  one person eating one serving of a plain-grade reference item of each tier, the tiers are
+  strictly ordered in: feeding duration, grade ceiling (the highest grade a tier can reach),
+  and benefit (a raw serving carries none, a nonperishable a modest one, a cooked meal the
+  full set). Price is *not* ordered across tiers in general: a rare ingredient may cost more
+  than a bowl of porridge, and a premium ration may cost more than cheap street food while
+  remaining the worse immediate meal. The one price rule is the floor in §6.4 (a dish costs
+  at least its ingredients plus labour). The property test proves exactly this, over the
+  authored content, and must not be satisfied by flattening content to a global ranking.
 - A nonperishable is a dish-like item made by a recipe. Telling it from a cooked dish in
   content is yours to design (a flag on the dish or its own `ItemKind`); choose whichever
   keeps the `buy_fare`/`eat_or_drink` paths and the codex simplest, and log the choice.
@@ -260,24 +332,47 @@ Requirements:
 
 A cooked meal is made for a sitting and eaten at it.
 
-- **Where cooking happens and where cooked food may be eaten:** a dwelling with a kitchen or
-  table (own, or a host's); a guild hall's table; a restaurant; a street stall; or the field
-  campfire it was cooked on. A cooked meal cannot be held in a pantry past its sitting and
-  cannot be carried on an expedition, into a dungeon, across a floor, into a trade out of
-  the place, or into a group store.
+- **Two separate predicates.** *Where a meal may be prepared* (a kitchen: field campfire, a
+  town's public kitchen, a dwelling's kitchen, a restaurant's kitchen, a stall's stand, a
+  guild hall's kitchen) and *where a sitting may occur* (a dwelling's table, own or a host's;
+  a guild hall's table; a restaurant's dining room; a street stall; the field campfire it was
+  cooked on). Both are stated in content, per place. **Every place where a person can prepare
+  a meal must have a legal place to eat it at the same location**, so a public kitchen has a
+  communal table (or the like) and the provisioning path is never a dead end.
+- **A meal belongs to a sitting.** A cooked serving is created bound to one sitting at one
+  location and exists only for it. It is eaten there, or it is disposed of by the stated rule
+  below; it is never held outside it. A sitting ends when its last diner leaves, the venue
+  closes, the day turns, or its cook is no longer able to attend it (§7.4). How a serving is
+  represented (an item with a sitting binding, or a ledger of servings on the venue) is yours
+  to design, but the binding must be checkable: "this serving belongs to this sitting, which
+  is active, at this location".
+- A cooked meal cannot be held in a pantry past its sitting and cannot be carried on an
+  expedition, into a dungeon, across a floor, into a trade out of the place, or into a group
+  store.
 - **What does travel:** the *effect*. `well-fed` is a condition on the eater and lasts 600
   minutes. Eating a good meal before setting out is the normal habit, and agents must learn
   it (see below). Nonperishables and raw food also travel; so do drinks and epic favourites.
 - **Enforce it as an invariant, not a convention.** Add a validation (alongside the existing
-  world validators) and a property test: no player holds a cooked meal outside a place where
-  it may be eaten. Resolve ambiguous cases (a meal cooked for a table that leaves
+  world validators) and a property test: every cooked serving in existence is bound to an
+  active sitting at the location where its holder (or its venue) is. A location-only check
+  ("not outside an eating place") is not enough; the sitting binding is what is checked,
+  including after a transfer between permitted venues (a transfer is refused unless it is
+  a legal act of the sitting). Resolve ambiguous cases (a meal cooked for a table that leaves
   uneaten; a diner who walks out mid-sitting; a hall's left-over portion) with a stated
   rule, for example: uneaten servings at the end of a sitting are lost, or are given to the
-  poor (§10), never carried.
+  poor (§10), never carried. The rule is part of the service lifecycle (§7.4).
 - **Remove "keep a meal by for the road".** The agent behaviour that keeps `reserve-meals`
   (2) cooked servings in the pantry for travel, and the guild group store holding cooked
   dishes, must change to nonperishables and ingredients. Update `reserve-meals`' meaning
   and `guild_food.rs` accordingly.
+- **Named-food effects get a disposition.** Eating is not decided by the ordinary eating
+  resolver alone: `consume_named_food` (`crates/sim/src/life/countryside.rs`) applies named
+  small rules (`NoKitchen` and `FillsMore` can grant full feeding effects; others lift a
+  hangover, ease homesickness, settle a stomach, give light, lift a table, loosen a tongue)
+  and a look-alike double's harm. For each, record a disposition in the Decision log:
+  *kept as a named exception*, *reclassified into a tier*, or *changed*, with the reason. A
+  `NoKitchen` or `FillsMore` food must not become a back door around the tiers or the carry
+  rule. Tests cover this path as well as the new classification.
 - **Agents eat before they leave.** Expedition, hunt and dungeon preparation must include
   eating a cooked meal at a table where one is available (using the existing `fed-margin`
   reasoning), and packing nonperishables for the rest. Check that 600 minutes of `well-fed`
@@ -295,7 +390,8 @@ A kitchen has a quality that caps the grade of what it makes. Order, lowest to h
 kitchen** (fitted, with dining room and the owner's furnishings). A campfire makes plain fare
 of lower grade, and the meal is eaten at the fire. Build on the existing `Station` /
 `DwellingFeature::Kitchen` / `campfire` mechanisms; add a quality ladder in content, not a
-new subsystem. The street stall's kitchen is a campfire-class stand (§7.2).
+new subsystem. The street stall's kitchen is a campfire-class stand (§7.2). Kitchen quality
+governs *preparation*; where the result may be *eaten* is the separate predicate in §5.
 
 ### 6.2 Everyone can cook plain fare
 
@@ -303,8 +399,8 @@ Cooking must not be a rare career. Today a craft must be slotted, which blocks t
 80% target. **Design a rule so that anyone with ingredients and a kitchen (or campfire) can
 make plain fare**: plain recipes (difficulty 0 or near it, common tier, no book needed, low
 grade) need no slotted skill. A slotted cooking skill is what gives quality, range, speed,
-batch size and the finer dishes, and the skill still grows only while slotted. Unslotted plain cooking
-may or may not grow the skill; choose and log. This is a contract change to `World::make`
+batch size and the finer dishes. **The skill grows only while slotted; unslotted plain
+cooking grants no proficiency.** (Settled here; do not reopen.) This is a contract change to `World::make`
 validation and to `can_follow`/recipe knowledge in the agent; surface it (§13).
 
 ### 6.3 The decision to cook
@@ -351,9 +447,13 @@ cooked meal.
   the existing buy/commission shapes. The human and the heuristic agent share one path.
 - **Cook ahead or to order.** Cooked food cannot be carried, so a restaurant cooks a batch for
   its hours' sittings, or cooks on order at the cost of the diner's wait. Pick one first,
-  measure the other, and log the result.
-- **Capacity.** One cook serves a bounded number of diners per hour (calibration). Demand
-  beyond that opens room for a second cook and for competing houses, which is the point.
+  measure the other, and log the result. A simple first shape, offered as a default: venue-bound
+  prepared batches and one serve operation that checks availability, consumes a portion,
+  transfers payment and feeds the diner.
+- **Capacity.** One cook serves a bounded number of diners per hour (calibration). Capacity is
+  *labour*, not a free number: the hours it describes must be hours somebody works (§7.4).
+  Demand beyond that opens room for a second cook and for competing houses, which is the
+  point.
 - **It exists in the world.** Bound to a location and a kitchen, with an owner, a
   chronicle record (opened, a notable meal, closed) and a telling sentence per new kind.
 - **The agent's decisions**: when to dine out, when to open or close a house, what to put on
@@ -387,6 +487,42 @@ a place to be served and someone to serve them.
   purpose.
 - **Shops keep selling bottled and packaged drinks,** so a town with no bartender still has
   drink, as it has raw ingredients.
+
+### 7.4 The service lifecycle contract (restaurants, stalls and bars)
+
+Today's crafting path validates inputs and puts graded output into the maker's pantry, and the
+shop-buy path puts goods into the buyer's pantry. A venue serving a non-portable meal can reuse
+neither unchanged. Whatever shape you choose, the following must have one explicit answer each,
+written in the Decision log before implementation, shared by restaurants, stalls and bars,
+identical for heuristic and external controllers:
+
+- **Who serves.** The person (or people) whose labour a sitting needs; a venue with no one able
+  to serve does not serve.
+- **How labour is charged.** Cooking time and serving time are time the cook spends (they
+  cannot be elsewhere); "diners per hour" is derived from that, never granted free.
+- **When ingredients are reserved and consumed.** At batch start, at serve time, or at order;
+  what happens to a reserved batch that is not sold (lost at the end of the sitting, or given
+  away under §10.2 charity, never carried).
+- **When payment happens, and to whom.** On the spot, transferred from diner to owner (or
+  cook), with the owner's costs (rent, ingredients, wages) a separate matter.
+- **The contested last portion.** Two diners want one remaining serving: the order, the tie-break
+  (ending in ascending ID), and what the loser is told.
+- **Cancellation and departure.** A diner who leaves after ordering or paying; a cook who
+  leaves mid-batch. Who is refunded, what happens to the served and unserved portions.
+- **Closure and eviction.** The owner cannot pay rent, loses the premises, or dies. Standing
+  menus, stock, batches and open sittings end by a stated rule; no meal outlives its venue.
+- **The responsible worker becomes unavailable.** If the cook who posted a menu leaves for a
+  dungeon or sleeps, does the house keep selling? Either answer is acceptable; **pick one and
+  log it.** The constraint is that no meal is ever sold without the labour that made it having
+  been spent, and that "open" is something a person (the owner or a hire) keeps up, not a
+  flag that survives its keeper.
+- **The no-poison policy (§9.5)** applies to every serve, sale and offer.
+
+Lifecycle tests (resolver-level, deterministic) cover at least: the last portion contested by
+two diners; a diner cancelling or leaving; closure and eviction with stock and open sittings;
+the responsible worker becoming unavailable mid-service; an insolvent owner; and the carry
+invariant holding at the end of each. Not an elaborate management subsystem: explicit answers
+at the boundaries.
 
 ## 8. Taverns and breweries (expanded)
 
@@ -447,7 +583,8 @@ log the number you pick.
 A new town or floor has no cook at first. This must not starve anyone. Mechanisms, all
 yours to combine and tune: shops sell plain raw ingredients so anyone can make plain fare at
 a public kitchen or campfire (§6.2); street stalls (§7.2) are the cheapest way to start a
-food business; cook is an available starting occupation. **Do not add an unplayed "inn cook"
+food business; cook is an available starting occupation. The **cold-start scenario** in
+§12.2 (a newly opened town with no cook) is the test. **Do not add an unplayed "inn cook"
 NPC that serves meals**: that is a shop meal by another name and breaks decision 2. If you
 believe one is the only workable answer, stop and log it (§0.5) rather than add it.
 
@@ -536,7 +673,7 @@ zoologically true: mushrooms and fungi with deadly look-alikes, bitter or unripe
 beans, certain shoots and leaves, some fish and shellfish, uncured game. They are a property
 of the ingredient, not a fourth tier.
 
-- **The judgement is your task, in C1.** Go through **every ingredient on every built floor**
+- **The judgement is your task, in C1b.** Go through **every ingredient on every built floor**
   (`content/floors/<n>/larder.kdl`, `whimsy-larder.kdl`, `content/larder/`) and decide, from
   what the plant, fungus, fish or game is in the real world, whether it is **safe raw,
   poisonous raw, or dangerous unless prepared**. Write the reason in its codex line
@@ -551,12 +688,24 @@ of the ingredient, not a fourth tier.
 - **Knowledge decides.** A forager or gardener who does not know a plant may take it for its
   harmless look-alike. Use the existing look-alike machinery in the countryside rules (a find's
   double with a difficulty read against foraging reach plus `Notice`) and the existing
-  belief and lesson machinery. The work is to **author more ingredients with doubles**, not to
-  build a mechanism. Knowing which is which is worth paying a teacher for, and a reason to
-  cook and to learn from a cook.
+  belief and lesson machinery. Most of the work is to **author more ingredients with
+  doubles**, but this is not only authoring. `identify_find` can substitute the actual
+  dangerous item ID, and the pantry observation exposes held item IDs; together that
+  supports mistaken gathering and harm, but it does not by itself make a persistent belief
+  "this dangerous thing is harmless ingredient X" that a person then acts on and later
+  corrects. Verify the whole chain and build whatever it lacks (§12.2, the misidentification
+  scenario). Knowing which is which is worth paying a teacher for, and a reason to cook and
+  to learn from a cook.
 - **Rule 4 still holds:** raw is worse than cooked; for poisonous ingredients it is dangerous.
-- **Never an act.** A poisoned meal is an accident of ignorance or a bad cook. No verb,
-  proposal, or storylet lets one person poison another.
+- **Never an act, and never a loophole.** A poisoned meal is an accident of ignorance or a bad
+  cook. No verb, proposal, or storylet lets one person poison another, *and* no ordinary act
+  (cook, serve, host, sell, commission, give) may be used to knowingly do so. Enforce this in
+  the resolver for those ordinary acts, shared by heuristic and external controllers: an act
+  that would deliver food the actor's own knowledge identifies as harmful (a known double, a
+  known unprepared poisonous ingredient) is refused with a failure; the same act by someone
+  who does not know goes ahead and is the accident described above. A test drives a
+  knowledgeable external controller at the serving, hosting and selling paths and requires
+  refusal.
 
 ## 10. Apprenticeship and the extensions
 
@@ -581,6 +730,13 @@ and not its owner.
   adopt it for the other crafts as content and agent work, not new rules. It changes how every
   making profession gains skill, so judge its effect on career share and skill pace on a full
   world batch before adopting it widely, and log the numbers.
+- **"General" is proved, not claimed.** The mechanism is not general until at least one
+  substantially different activity (a smith's forge or a tailor's loom, not another food
+  craft) exercises the same arrangement end to end with the same code path, chosen by
+  ordinary agents without special cases (§12.1, apprenticeship entries). When a term ends,
+  a master's death, departure or insolvency ends it with a recorded outcome (released), and
+  the apprentice's skill, tools and lesson balance are left in a stated state; a test covers
+  an apprentice losing their master.
 - **One definition; no human check.** Same `Turn`/`Act` types; no rule asks whether a player
   is human. Chronicle kinds: apprenticed, graduated, left, and a master known for their
   pupils.
@@ -589,6 +745,11 @@ and not its owner.
 
 Build in C5 and C6 unless they are cheap enough to ride along earlier. Each needs chronicle
 kinds with telling sentences, weights and schemas, and a story fixture where it adds a pattern.
+Those are necessary and not sufficient: a sentence proves an event can be told and a fixture
+proves an observer can recognise supplied events, neither proves that simulated people
+produce the underlying causal sequence. Each extension therefore also has a behavioural
+acceptance entry (§12.1) and is its own submilestone. Breadth is kept; each piece must earn
+its place through consequences.
 
 - **Signature dishes and reputations.** A cook's best dish carries their name and diners
   remember it. Feeds renown and the story pattern "the cook everyone waits for"
@@ -625,38 +786,98 @@ rival's meal or business (a dark use of the crime system; not wanted).
 
 ## 11. Targets and markers
 
-### 11.1 The ramp
+Each row has a class (§0.5): **gate** or **watch**, and a phase from which it applies. A row
+before its phase is *pending*, not missed. Rows are written into `docs/BALANCE-MARKERS.md`
+and the worldlab readers by the phase named; bold rows there are gates.
 
-*Locked decision 1 (the numbers are a proposal to be fixed after C0 measures the start).*
+### 11.1 The headline metric, the ramp and how it is observed
+
+*Locked decision 1. The numbers on the early days are a proposal to be fixed after C0
+measures the start; the 80% endpoint is never moved.*
+
+**Fresh-meal share (the 80%).** Over the measurement window, of all successfully consumed
+**food servings** (a serving counts when an eat act spends it and feeds the eater), the share
+that are **person-prepared fresh meals eaten at a sitting**: home, hosted, restaurant, stall,
+hall table, public kitchen, or campfire. The denominator is made of exactly these categories,
+reported separately:
+
+| Category | In the numerator? |
+|---|---|
+| Fresh meal eaten at a sitting, prepared by a person | **yes** |
+| Nonperishable (hardtack, jerky and the like), including one a person made | no |
+| Raw ingredient eaten as food | no |
+| Epic favourite (found cooked food) | no |
+
+Drinks are excluded from numerator and denominator. Ingredients spent in cooking are not
+servings eaten. This is the meaning of "player-cooked" everywhere in this document: it is
+not "made by a person" (a person also makes nonperishables, which are outside the 80%).
+
+**Who fed whom.** Among fresh meals, measure separately the share **cooked by the eater**
+and the share **cooked by someone else** (hosted, restaurant, stall, hall, or a household
+member). The headline share alone does not show that the social economy works: a world
+where everyone cooks alone could meet 80% while restaurants and hospitality are irrelevant.
+So the *other-fed share* of fresh meals is a gate from C3 (proposal: at least a quarter of
+fresh meals by day 60, and at least half of people eating a served meal in some seven-day
+window; fix both from the C0 and C3 measurements and log them), and the venue split is
+reported beside it.
+
+**Ramp** (fresh-meal share, trailing seven-day window ending on the day):
 
 | Marker | Day 7 | Day 14 | Day 30 | Day 60 and after |
 |---|---:|---:|---:|---:|
-| Meals eaten that a person cooked | at least 20% | at least 45% | at least 65% | **at least 80%** |
+| Fresh-meal share (**gate**, from C2) | at least 20% | at least 45% | at least 65% | **at least 80%** |
 
-The rest is nonperishables and raw food eaten on the road, and epic favourites. The 80%
-applies to the settled world; early days are lower because nobody has a station yet and
-cooks and kitchens take time to appear. If C0 shows a materially different starting point,
-move the early points, never the 80% endpoint, and log it.
+The rest is nonperishables and raw food eaten on the road, and epic favourites. The early
+days are lower because nobody has a station yet. If C0 shows a materially different starting
+point, move the early points, never the 80% endpoint, and log it.
+
+**Baseline.** The "about 1%" in §1 is a historical estimate. The current instrument cannot
+see the maker of an ordinary meal (the lot system follows only certain goods and stops
+retaining provenance at its bounds). C0 *establishes or falsifies* the figure and reports it
+as a range, with a category "maker unknown" if some meals cannot be classed. Do not tune the
+instrument to reproduce 1%.
+
+**How the measurement is taken.** Exact enough consumption accounting, without turning
+every ordinary meal into a permanently retained narrative object: record a source tally at
+the moment of eating (the category and, for fresh meals, whether cook and eater are the
+same person), not provenance on lots. Causal provenance (a signature dish, a family recipe)
+is kept only for the mechanics that need it, bounded as the lot system is. Diagnostics and
+story retention are different requirements.
+
+**Long-horizon observation.** A run ends when the third floor falls or on day 180, and the
+house convention reads a final-day value when a world ends before a target day. That does
+not demonstrate a settled day-60 economy. For the 80% endpoint, the brewery gates and any
+other reading dated beyond the early game: the reading is the median of the trailing
+seven-day windows from day 60 to the end of the run, and **a run that ends before the day
+has no reading for that gate (unobserved, not met)**. Provide a dedicated **longevity
+scenario** (a run that does not end on the floor falling, to day 180; add the run option if
+it does not exist, and log it) and judge these gates on it as well as on the standard runs.
+Gates are judged across the three seeds by the rule in `docs/BALANCE-MARKERS.md`.
 
 ### 11.2 Other markers this campaign adds or changes
 
-Write these into `docs/BALANCE-MARKERS.md` and the worldlab marker readers as each phase
-makes them measurable. Starting proposals; fix them against C0 and log the numbers.
+Write these into `docs/BALANCE-MARKERS.md` and the worldlab marker readers as each phase makes
+them measurable. Starting proposals; fix them against C0 and log the numbers. A gate whose
+threshold is "set at C0" is a watch marker until that threshold is logged, then a gate.
 
-| Marker | Purpose |
-|---|---|
-| Meals eaten by source: cooked at home, restaurant, stall, hall, campfire; nonperishable; raw; favourite | the 80% and its parts |
-| Hungry-person coverage: a person with col who is in a town can get a cooked meal within a bounded wait | no starvation by design |
-| The poorest tenth who slept in a bed and ate that day: **stays at least 85% / 90% / 90%** | the guard on the whole campaign; it must not regress |
-| Cooked food held outside an eating place: **zero** | the carry-rule invariant |
-| Restaurants and stalls open, meals served, and cooks by town | adoption |
-| Full-time cook's median weekly net income against a monster-fighter's: at least the existing maker row | cooking pays |
-| Share of departures from a safe place with a recent cooked meal (`well-fed`) or packed nonperishables | agents prepare |
-| Game taken per place and places hunted out for more than a few days: **few** | hunting does not strip the land |
-| Plots planted, harvests, blights survived | gardening is used |
-| Drinks served over a counter against bought bottled | bars are used (set the number after measuring) |
-| Apprentices in training, graduations, and masters with pupils, per craft | apprenticeship is used |
-| Poisonous raw ingredients eaten by mistake, and who | poison is a live risk, rare, and teachable |
+| Marker | Class, from | Purpose |
+|---|---|---|
+| Meals eaten by source: cooked at home, restaurant, stall, hall, campfire; nonperishable; raw; favourite; maker unknown (C0 only) | watch, C0 | the 80% and its parts |
+| Cooked by eater against cooked by someone else, by venue | gate (other-fed share), C3 | the social economy works, not only the headline |
+| **Hunger adequacy.** Person-hours spent hungry (hungry or beyond), the fraction of person-days a person with col in a town could get a cooked meal within a bounded wait, and whether they could afford one | gate, C1a; thresholds set at C0 | "nobody starves" would be a far weaker check than adequacy: the larder already turns going unfed into conditions and stress, so literal starvation need never occur |
+| **The poorest tenth who slept in a bed and ate that day: at least 85% / 90% / 90%** | gate, C1a (existing row, must not regress) | the guard on the whole campaign |
+| **Cooked food held outside an active sitting: zero** | gate, C1a | the carry invariant (§5) |
+| Money flow: col removed by shop food purchases today against col moved between players and removed by ingredients and operating costs after; total col supply and price trends against C0 | gate, C4; tolerance set at C0 | shop meals were a sink; restaurant payments are transfers. Cook profitability alone does not show the money flow stays healthy |
+| Food time: share of waking time spent obtaining ingredients, waiting, cooking and eating, beside the existing outing and progression observations | gate, C2; ceiling set at C0 | the target must not be reached by turning adventurers into full-time provisioners |
+| Restaurants and stalls open, meals served, cooks by town | watch, C3 | adoption |
+| Full-time cook's median weekly net income against a monster-fighter's: at least the existing maker row | gate, C4 | cooking pays |
+| Share of departures from a safe place with a recent cooked meal (`well-fed`) or packed nonperishables | watch, C1a | agents prepare |
+| Game taken per place and places hunted out for more than a few days: **few** | watch, C7 | hunting does not strip the land |
+| Plots planted, harvests, blights survived | watch, C8 | gardening is used |
+| Drinks served over a counter against bought bottled | watch, C3 (set the number after measuring) | bars are used |
+| Apprentices in training, graduations, and masters with pupils, per craft, and the career-share and skill-pace effect outside cooking | watch, C5 (effect outside cooking: logged) | apprenticeship is used and does not distort careers |
+| Poisonous raw ingredients eaten by mistake, and who | watch, C1b | poison is a live risk, rare, and teachable |
+| **Performance at the canonical 1,000-person world.** Wall time per simulated day and per turn, against a C0 baseline and a budget proposed then | gate, C4 | `docs/PERF.md`'s budget is for 200 people; do not assume it transfers. A size note in `docs/architecture.md` is not a performance budget |
 
 ### 11.3 Existing markers that must be restated (do this in C4)
 
@@ -669,76 +890,113 @@ makes them measurable. Starting proposals; fix them against C0 and log the numbe
   once shops sell no meals. Restate as "no meal available from any source".
 - "Fish caught that are eaten or cooked, not sold to a shop" (25/40/50%) should be met or
   beaten.
+- "Meals eaten that a player cooked" (5/10/20%) is replaced by the fresh-meal share (§11.1).
 
 ## 12. Phases
 
 Each phase ends with focused tests, a three-seed `worldlab batch`, and `worldlab compare`
 against the previous phase's batch. Run settings follow `docs/CAMPAIGNS.md` (day cap 180,
 floors 1 to 3, the canonical 1,000 population for final judgement; 200 is fine for quick
-iteration). Recommended order is C0 to C8 in sequence; C7 and C8 depend only on C1 and may run
-earlier; C6 depends on C3 (the counter) and on C5's apprenticeship for brewer terms. Reorder
-freely to unblock, and log it.
+iteration). Recommended order is C0 to C8 in sequence; C7 and C8 depend only on C1b and may
+run earlier; C6 depends on C3 (the counter) and on C5's apprenticeship for brewer terms.
+Reorder freely to unblock, and log it. Requirements that rely on a system a later phase builds
+(apprenticeship, breweries, hunting, gardening) are *pending* until that phase (§0.5), not
+exceptions. Gates and tuning follow §0.5.
 
 ### C0. Measure
 
-Make the idle economy visible before changing it.
+Make the idle economy visible before changing it. Measure the truth; do not try to reproduce an
+expected number.
 
-- Record the maker of every consumed meal (the loss is in lot ancestry for ordinary meals;
-  `crates/sim/src/life/larder.rs`, `lots.rs`, `tuning_trace.rs`). Report a split of meals by
-  source (cooked at home, bought-cooked, raw, favourite, and later restaurant/stall/hall) and
-  cooks per town, in `worldlab health` and the marker readers.
+- Record the source of every consumed serving at the moment of eating (§11.1), without
+  extending lot provenance. Report the split by source (cooked at home, bought-cooked, raw,
+  favourite, maker unknown, and later restaurant/stall/hall) and cooks per town, in
+  `worldlab health` and the marker readers.
 - Measure how many people hold the cooking skill, at what proficiency; how long a pantry is
-  empty; what fraction of cook-hours is spent; and the drinks split (§8.3).
-- Reproduce the ~1% baseline on the current tree and record it.
+  empty; what fraction of cook-hours is spent; food time (§11.2); hunger adequacy and money
+  flow baselines; and the drinks split (§8.3).
+- Establish or falsify the historical ~1% estimate on the current tree at 200 and at 1,000
+  people and record it as a range (§11.1).
+- Establish the 1,000-person performance baseline and propose a budget (§11.2).
+- Add the longevity scenario (§11.1).
 
-*Exit:* the split is reported for a run; the baseline is recorded; the ramp numbers (§11.1)
-are fixed or adjusted with a logged reason.
+*Exit:* the split is reported for a run; the baseline is recorded with its uncertainty; the
+thresholds marked "set at C0" in §11.2 are fixed and logged; the early ramp points (§11.1) are
+fixed or adjusted with a logged reason.
 
-### C1. Close the sources and set the tiers
+### C1a. Build the basic provisioning path (additive)
+
+Nothing is removed in this phase. Shop meals still exist. The goal is that a world *without*
+them would feed everyone.
+
+- Introduce the three tiers (§4): reduced raw feeding, nonperishable items and recipes
+  (cured, dried, smoked, hard-baked), the dish-versus-nonperishable representation.
+- Plain fare needs no slotted skill (§6.2), with no proficiency from unslotted cooking.
+  Surface the contract change.
+- Ingredients and fuel: plain-grade raw ingredients, fuel and station access in shops at
+  prices a person with the minimum col can afford for a plain meal (§9.1).
+- Kitchen access: affordable public kitchen and campfire, each with a legal place to eat the
+  result (§5); the kitchen quality ladder (§6.1) at least in its simple form.
+- The carry rule (§5): the sitting-bound serving model, its invariant, property test and
+  validator; remove the "keep a meal by for the road" behaviour; pack nonperishables; eat
+  before leaving.
+- A minimal cooking decision in the agent: a hungry person with ingredients and access to a
+  kitchen or campfire cooks plain fare for themselves, and cooks nonperishables to pack. The
+  richer weighing (§6.3) is C2.
+- Disposition of every named-food effect (§4).
+
+*Exit:* a content overlay in `experiments/` that removes every cooked item from every vendor
+stock, run on three seeds with C1a's code, shows **no regression** in hunger adequacy or the
+poorest-tenth gate against the C0 baseline; unslotted plain cooking works and grants no skill;
+every place with a kitchen has a seat; nonperishables are cooked and packed; no expedition or
+dungeon party carries a cooked meal and the carry invariant holds over a batch; the tier test
+(§4) passes; the named-food tests pass.
+
+### C1b. Close the sources
+
+Only after C1a's exit gate has passed.
 
 - Remove every cooked food item from every vendor `stock` on every built floor (keep
-  ingredients, fuel, station access, and drinks). Keep prices of raw plain ingredients low
-  enough that a plain meal is always makeable.
+  ingredients, fuel, station access, and drinks) in the real content.
 - Add the **compile-time origin guard** in Cardinal: refuse a drop, chest, errand, boss-part
   or find origin for a `food`-kind item unless it is a `genuine` favourite (and only by chest).
   Today's content already complies, so this keeps it so.
-- Introduce the three tiers (§4): reduced raw feeding, nonperishable items and recipes
-  (cured, dried, smoked, hard-baked), the dish-versus-nonperishable representation.
-- Introduce the **carry rule** (§5) with its invariant, property test and the agent changes
-  (remove the "reserve meals for the road" behaviour; pack nonperishables; eat before leaving).
 - Do the **poison judgement** over every ingredient and write the codex lines (§9.5).
-- Plain fare needs no slotted skill (§6.2). Surface the contract change.
-- Make plain-grade shop ingredients (§9.1).
+- Enforce the no-poison policy on ordinary acts (§9.5) and build the misidentification chain
+  scenario (§12.2).
 
 *Exit:* no vendor sells a cooked-food item; the compiler refuses a found or dropped
-non-favourite dish (test with a fixture that has one); no expedition or dungeon party carries
-a cooked meal (invariant test holds over a batch); strict tier ordering test passes; every
-ingredient has a safe/poisonous/prepared judgement and a reason, and `codex-gaps` is clean; a
-bounded-hunger check shows nobody starves for want of food across three seeds; the poorest
-tenth marker has not regressed.
+non-favourite dish (test with a fixture that has one); every ingredient has a safe,
+poisonous or prepared judgement and a reason, and `codex-gaps` is clean; the hunger-adequacy
+and poorest-tenth gates hold on three seeds; the misidentification chain and no-poison tests
+pass.
 
 ### C2. Make cooking the default
 
-- Replace the empty-pantry fallback with the real cooking decision (§6.3); raise plain-recipe
-  yield; sitting-based cooking for the household or table; cook before departing; cook
-  nonperishables to pack.
-- Kitchen quality ladder (§6.1) including the campfire.
+- The real cooking decision (§6.3), replacing the minimal one: cook for oneself, a household
+  or guests, before leaving, nonperishables to pack, or to sell; raise plain-recipe yield;
+  sitting-based cooking for the household or table.
+- The full kitchen quality ladder (§6.1).
 - Hosting (§6.5) and the guild hall table via the existing `Mess` work.
 
-*Exit:* the player-cooked share is at least 50% on three seeds with the restaurant still
-absent; hosted meals occur; hall tables serve; nobody holds a cooked meal away from a table.
+*Exit:* the fresh-meal share is at least 50% on three seeds with the restaurant still absent;
+the food-time ceiling holds; hosted meals occur and guests accept a second time; hall tables
+serve; nobody holds a cooked serving outside an active sitting.
 
 ### C3. The restaurant and the bar
 
-- Restaurant as a dwelling feature, menu, serving, capacity, owner; the bar counter at the
-  tavern; the bartender; the human protocol (acts, `Observation` fields, `PROTOCOL_VERSION`
-  bump, `tests/conformance` fixtures, `docs/protocol.md`).
+- Restaurant as a dwelling feature, menu, serving, capacity, owner, **under the lifecycle
+  contract in §7.4**; the bar counter at the tavern; the bartender; the human protocol
+  (acts, `Observation` fields, `PROTOCOL_VERSION` bump, `tests/conformance` fixtures,
+  `docs/protocol.md`).
 - Chronicle kinds with telling sentences, weights and schemas; memory notes.
 - Agent decisions: dine or drink out, open or close a house, set a menu and prices.
 
-*Exit:* the player-cooked share reaches the ramp (§11.1) up to day 30 on three seeds; no town
-goes more than a day without a meal obtainable by a person with col; restaurants and bars
-exist in most worlds; protocol round-trip and conformance fixtures pass.
+*Exit:* the fresh-meal share reaches the ramp (§11.1) up to day 30 on three seeds; the
+other-fed share gate holds; no town goes more than a day without a meal obtainable by a person
+with col; restaurants and bars exist in most worlds; the lifecycle tests (§7.4) pass; the
+insolvent-diner, simultaneous-demand and business-loses-its-worker scenarios (§12.2) pass;
+protocol round-trip and conformance fixtures pass.
 
 ### C4. Street stalls and the economy
 
@@ -748,36 +1006,62 @@ exist in most worlds; protocol round-trip and conformance fixtures pass.
 - Story patterns that name cooks ("the cook everyone waits for" can now be told), each with a
   fixture.
 
-*Exit:* markers in §11 are met on 200- and 1,000-player runs, or each miss is logged with the
-measured value and reason; the poorest-tenth guard holds.
+*Exit:* the gate markers whose systems exist by now (marked C0 to C4 in §11) are met on 200-
+and 1,000-player runs, including the money-flow and performance gates; markers for later
+phases are *pending*, not exceptions; the poorest-tenth guard holds; the cold-start scenario
+(§12.2) passes.
 
 ### C5. Apprenticeship and the cooking extensions
 
-- General apprenticeship (§10.1), first used by cooking; then the extensions in §10.2 that
-  concern food, in the order: signature dishes, regulars, hosting's social effects, ingredient
-  quests, contests and feasts, family recipes, seasonal menus, leftovers and charity, critics,
-  comfort meals for nerve, food that remembers, rival houses.
+Each item below is a **submilestone**: its own design note (§0.3), its own commit, and its
+own entry in the acceptance register (§12.1), where item *n* is C5.*n*. Do them in this order:
 
-*Exit:* apprentices graduate into cooks and restaurateurs in most worlds; each extension has
-chronicle kinds, sentences, weights, schemas and a story fixture where it adds a pattern;
-career-share and skill-pace effects outside cooking are measured and logged.
+1. General apprenticeship, first used by cooking.
+2. Apprenticeship adopted by one substantially different craft (a smith or a tailor), then the
+   rest as content and agent work.
+3. Signature dishes.
+4. Regulars.
+5. Hosting's social effects.
+6. Ingredient quests.
+7. Contests and feasts.
+8. Family recipes.
+9. Seasonal menus.
+10. Leftovers and charity.
+11. Critics.
+12. Comfort meals for nerve.
+13. Food that remembers.
+14. Rival houses and bad meals.
+
+*Exit:* each submilestone's register entry has passed both its test and its evidence; apprentices
+graduate into cooks and restaurateurs in most worlds; the apprentice-loses-master scenario
+(§12.2) passes; career-share and skill-pace effects outside cooking are measured and logged.
 
 ### C6. Taverns and breweries
 
-- Tavern identity and house drinks first (content and the counter only), then brewery batches,
-  ageing and vintages, then rooms, tabs and credit, house events, guild and neutral taverns,
-  the rumour market, songs, and the bartender-hears-things extension.
+Submilestones, in this order (item *n* is C6.*n* in the register), each with its own design note, commit and register entry:
 
-*Exit:* a brewer and a bartender exist in most worlds; a laid-down vintage is later sold;
-credit is extended and repaid or defaulted with consequences; every new kind has its telling
-sentence.
+1. Tavern identity and house drinks (content and the counter only).
+2. Brewery batches.
+3. Ageing and vintages.
+4. Rooms and board.
+5. Tabs and credit.
+6. House events.
+7. Guild and neutral taverns.
+8. The rumour market.
+9. Songs.
+10. Bartenders hear things.
+
+*Exit:* each submilestone's register entry has passed both its test and its evidence; a brewer
+and a bartender exist in most worlds *as observed on the longevity scenario and the standard
+runs*; a laid-down vintage is later sold; credit is extended and repaid or defaulted with
+consequences; every new kind has its telling sentence.
 
 ### C7. Hunting
 
 - The skill (with its distinct name), the work profile and bout, game authoring per floor, the
   depleting stock, dressing and curing into nonperishables, hides and bone into tailoring and
   smithing.
-- May start after C1 and run alongside C2 to C4.
+- May start after C1b and run alongside C2 to C4.
 
 *Exit:* game is taken in most worlds; no place is hunted out for more than a few days;
 hunters sell meat, hides and cured meat; `check-bridge` passes; determinism holds.
@@ -787,10 +1071,10 @@ hunters sell meat, hides and cured meat; `check-bridge` passes; determinism hold
 - Production for the `garden` feature and rented plots; seeds, growth, tending, season and
   weather, blight, yield; harvest to kitchen, brewery and apothecary; look-alikes and
   poisonous plants.
-- May start after C1 and run alongside C2 to C4.
+- May start after C1b and run alongside C2 to C4.
 
 *Exit:* most dwellings with a plot plant one; harvests reach cooks, brewers and apothecaries;
-blights happen and are survived.
+blights happen and are survived; the failed-harvest scenario (§12.2) passes.
 
 ### C9. Final verification
 
@@ -798,11 +1082,78 @@ blights happen and are survived.
   lint targets (`lint-floats`, `lint-banned`), `a2-cardinal check-bridge content content`,
   `a2-cardinal codex-gaps content`, and the cards check. A release build is allowed here
   for the final batch.
-- A three-seed `worldlab batch` at the canonical population, compared against the C0
-  baseline. Write the final report (§0.7).
+- A three-seed `worldlab batch` at the canonical population, and the longevity scenario,
+  compared against the C0 baseline. Re-open each unmet gate once with a fresh budget (§0.5).
+- Check every row of the acceptance register (§12.1) and every scenario (§12.2). Write the
+  final report (§0.7) with its outcome (§0.6).
 
-*Exit:* `make ci` passes; markers in §11 are met or each miss is logged; documents in §13
-describe the world as it is.
+*Exit:* `make ci` passes; every gate marker and exit gate is met or listed as unmet with its
+evidence; the register is complete; documents in §13 describe the world as it is.
+
+### 12.1 Acceptance register
+
+One row per accepted behaviour. A row is **accepted** only when both columns are satisfied:
+the *test* (a deterministic resolver, scenario or property test) shows the mechanism works,
+and the *evidence* (read from the batch, the chronicle or a purpose-built scenario) shows
+ordinary agents use it through the ordinary `Turn`/`Act` types, in a causal sequence where
+**an earlier experience changes a later choice**. A counter that rises, or a chronicle line
+that can be told, is not evidence. Where a causal claim is the point, the test is a scenario
+in which two cases differ only in the earlier experience and the later choice differs. The
+agent may add rows and may sharpen the wording of a cell; it may not delete a row.
+
+| Behaviour | Phase | Test | Evidence agents use it |
+|---|---|---|---|
+| Plain fare without a slotted skill | C1a | unslotted person makes plain fare in kitchen and campfire; cannot make a fine dish; gains no proficiency | most fresh meals are made by people without the skill slotted; slotted cooks make finer dishes more |
+| Nonperishable food packed | C1a | recipe, tier test, packing and eating on the road | departures carry nonperishables and eat a cooked meal first (departure marker) |
+| Carry rule | C1a | sitting-binding validator and property test; transfer refused | zero cooked food outside a sitting over every batch |
+| Hosting | C2 | offer, accept, decline; non-resident; hall table | a guest who was hosted is more likely to host or visit back (paired scenario); hosted meals raise the relationship |
+| Restaurant lifecycle | C3 | §7.4 tests (last portion, leaving, closure, worker unavailable) | restaurants open, serve, and close in most worlds; owners respond to losses |
+| Bar and bartender | C3 | serve-at-counter test shared with food | drinks served over counters in most worlds; bartenders hold the counter |
+| Street stall | C4 | price and grade caps enforced | new cooks start at stalls and some move to houses |
+| Misidentification chain and no-poison policy | C1b | misidentify, act, suffer, learn, behave differently; knowledgeable controller refused on serve, host, sell | poisonous mistakes are rare, happen to the unknowing, and fall after teaching |
+| Apprenticeship (general) | C5.1 | term, lessons, labour, end outcomes (graduated, left, released); master loss | apprentices graduate into cooks and restaurateurs in most worlds |
+| Apprenticeship beyond cooking | C5.2 | the same code path serves a smith or tailor; no cooking name in the mechanism | smiths or tailors are apprenticed by ordinary agents in most worlds |
+| Signature dishes | C5.3 | a cook's best dish carries their name; diners remember it | diners seek a named dish out; cook's name carries into the "cook everyone waits for" pattern |
+| Regulars and a "usual" | C5.4 | two identical houses differing only in a prior visit | returning diners choose the house they know; cooks learn a regular's comfort food |
+| Hosting's social effects | C5.5 | relationship change per hosted meal | hosts and guests form lasting relationships |
+| Ingredient quests | C5.6 | a house posts a want; gatherers take it; payment | gatherers act on posted wants; named fish find a market |
+| Contests and feasts | C5.7 | contest on the cooking bout; a feast cooked by many hands | contests and feasts take place and draw entrants and diners |
+| Family recipes | C5.8 | a recipe passes between characters with lineage kept in the chronicle | recipes pass within families and partners; the lineage is told |
+| Seasonal menus | C5.9 | menus change with season and weather | menus differ by season in the same house; a cold snap fills soup kitchens |
+| Leftovers and charity | C5.10 | unsold servings at close are given, not carried | the poorest-tenth gauge benefits; houses and guilds give |
+| Critics | C5.11 | a critic visits, rates, posts to the notice board | ratings change where diners go (paired scenario) |
+| Comfort meals for nerve | C5.12 | the right dish relieves its stress mark | injured or stressed agents choose the dish and recover faster |
+| Food that remembers | C5.13 | tag set at cooking, used by the telling | tagged meals are retold; the tag is bounded and does not retain every meal |
+| Rival houses and bad meals | C5.14 | competing houses in one town; a bad meal sickens and costs reputation | diners leave a house after a bad meal; rivals adjust menus or prices |
+| Tavern identity | C6.1 | keeper, house drink, house dish, reputation | patrons favour taverns by reputation |
+| Brewery batches and failure | C6.2 | multi-day batch, supply, a spoiled batch | brewers plan stock; gatherers sell them grain, herbs, honey and fruit |
+| Ageing, vintages, local character | C6.3 | a named vintage laid down, aged, later sold; same recipe differs by town | a vintage is later sold or inherited; drink moves between towns |
+| Rooms and board | C6.4 | inn rest at a tavern with rooms | travellers rent rooms; keepers earn from them |
+| Tabs and credit | C6.5 | credit extended; repaid or defaulted with consequences, through the commitment machinery | a keeper's credit choices differ by who is trusted; defaults cost the debtor |
+| House events | C6.6 | events held on schedule | agents attend events and pastimes feed on them |
+| Guild and neutral taverns | C6.7 | ownership and neutral ground | feuding groups meet at neutral taverns |
+| Rumour market | C6.8 | facts bought and sold | facts bought at a tavern change a later decision |
+| Songs | C6.9 | a deed becomes a song that spreads | fame from a song reaches people before the news does |
+| Bartenders hear things | C6.10 | a secret told, passed on through gossip | secrets told to bartenders surface elsewhere |
+| Hunting | C7 | bout, depleting stock, dressing, curing | hunters sell meat, hides, cured meat; no place stays emptied |
+| Gardening | C8 | plant, tend, harvest, blight | plots are planted and harvested; produce reaches cooks and brewers |
+
+### 12.2 Difficult scenarios
+
+A compact set of deliberately hard worlds or fixtures, authored once and kept as tests
+(`tests/` or `experiments/`, whichever the neighbouring scenarios use). They guard against a
+world that is green on average and wrong at the edges. Each runs as a scenario or a focused
+world test, not only in the standard batch.
+
+| Scenario | What it must show | From |
+|---|---|---|
+| Cold start: a newly opened town with no cook | everyone with col eats within the bounded wait, using shops, a public kitchen and a stall; no "inn cook" | C1a, again C4 |
+| Misidentification chain | a person mistakes a dangerous find for a harmless one, acts on it, falls ill, learns the truth, and later behaves differently; a knowledgeable controller cannot use ordinary acts to poison | C1b |
+| Insolvent diner | a diner without col is refused cleanly; no negative balances; a charity route exists | C3 |
+| Simultaneous service demand | many diners arrive for few servings; tie-breaks are deterministic and fair; none is double-served | C3 |
+| Business loses its worker | the cook leaves or dies; the house follows the §7.4 rule; no meal outlives the labour that made it | C3 |
+| Apprentice loses their master | the term ends with a recorded outcome and a stated state for the apprentice | C5 |
+| Failed harvest | blight or drought empties plots; cooks and brewers adapt through shops and other gatherers; no one goes unfed | C8 |
 
 ## 13. Contract changes to surface (and docs to update together)
 
@@ -833,8 +1184,11 @@ Surface each of these in the Decision log and update code, tests and docs in the
 - **Chronicle kinds** each with sentence, weight, schema (`content/rules/telling/`); new story
   patterns with fixtures (`content/rules/story/`).
 - **Balance markers and worldlab readers** (`docs/BALANCE-MARKERS.md`,
-  `crates/worldlab/src/marker_*.rs`, health and stage-health), per §11.
-- **Docs to update:** `docs/BALANCE-MARKERS.md`, `docs/WHIMSY.md` (the larder and countryside
+  `crates/worldlab/src/marker_*.rs`, health and stage-health), per §11, with the
+  gate/watch class of each row; the longevity scenario run option.
+- **Performance.** A 1,000-person baseline and budget in `docs/PERF.md`, whose existing budget
+  is for 200 people.
+- **Docs to update:** `docs/BALANCE-MARKERS.md`, `docs/PERF.md`, `docs/WHIMSY.md` (the larder and countryside
   sections), `docs/agents.md`, `docs/architecture.md`, `docs/protocol.md`, `docs/CONTENT.md`,
   `docs/content-cardinal.md`, `docs/worldlab.md`, `docs/ROADMAP.md`, `docs/DECISIONS.md`
   (one entry for this campaign's decisions), `docs/STORY.md` (the cook story is now writable),
@@ -847,13 +1201,19 @@ alternatives you considered, and why. Entries recorded by the planner are below.
 
 | # | Decision | Reason |
 |---|---|---|
-| P1 | The 80% is a share of meals eaten whose cook is a person; nonperishables, raw and epic favourites make the rest. | Matches "the only alternative is raw foods"; nonperishables were added later as the road food. |
+| P1 | The 80% is the **fresh-meal share** (§11.1): person-prepared fresh meals eaten at a sitting, over all food servings eaten; nonperishables (even person-made), raw and epic favourites make the rest; drinks excluded. | Matches "the only alternative is raw foods"; nonperishables were added later as the road food. The first draft said "made by a person", which put person-made nonperishables in two places at once. |
 | P2 | Nonperishables are made by cooks only; shops never sell them. | Keeps "shops sell raw only" free of exceptions. Cost: adventurers depend on a cook before a trip. |
 | P3 | Epic favourites may be carried. | They are found once and eaten once; the point of finding one. |
 | P4 | A bar is the existing tavern with a counter and a bartender. | Owner's choice; fewer places, and gossip and relief already live there. |
 | P5 | Plain fare needs no slotted skill (confirmed by the owner, locked decision 17). | The ramp to 80% is impossible while cooking needs a scarce skill slot. Agent to design the exact rule (§6.2). |
 | P6 | No unplayed "inn cook". | It is a shop meal in disguise. Street stalls and a plain-fare rule solve the cold start. |
 | P7 | The new hunting skill takes a distinct internal name. | "Hunting" already means fighting monsters in code and markers; one name per concept. |
+| P8 | Self-cooked and other-fed meals are measured separately, and the other-fed share is a gate from C3. | A world where everyone cooks alone could meet 80% while restaurants and hospitality were irrelevant. |
+| P9 | The tier ordering (decision 4) is a feeding-quality hierarchy under comparable conditions; price is not ordered across tiers. | A global price ranking would force a rare ingredient to cost less than porridge and flatten the economy to satisfy a test. |
+| P10 | Unslotted plain cooking grants no proficiency; skill grows only while slotted. | The original §6.2 contradicted itself; this is the least surprising reading of decision 17. |
+| P11 | The old food sources are removed only after the replacement path works (C1a before C1b). | Removing first and repairing after hides a starvation period inside the phase. |
+| P12 | Logged exceptions cannot satisfy locked requirements; there are three outcomes (§0.6) and a bounded tuning budget (§0.5). | The first draft let a campaign claim success with a thorough log and an unmet locked endpoint. |
+| P13 | The 80% endpoint is a gate marker, not a watch marker. | It is a locked decision; the existing "meals eaten that a player cooked" row was a watch marker. |
 
 ## 15. Campaign log
 
