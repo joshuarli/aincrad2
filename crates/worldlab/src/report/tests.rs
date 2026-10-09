@@ -91,14 +91,15 @@ fn make_fixture()->SavedRun {
 }
 /// The worlds of the floors a corpus run completed, as a saved run keeps them: each as the run stood when its boss fell.
 fn floors_completed(world:&World,seed:u64)->Vec<crate::storage::FloorSnapshot> {
-    static THEN:[std::sync::OnceLock<Vec<crate::storage::FloorSnapshot>>;4]=[const {std::sync::OnceLock::new()};4];
-    THEN[usize::try_from(seed-1).unwrap()].get_or_init(||{
-        floors::clears(world,world.content.as_ref()).into_iter().map(|clear|{
+    static THEN:std::sync::OnceLock<std::sync::Mutex<BTreeMap<(u64,u32,u32),crate::storage::FloorSnapshot>>>=std::sync::OnceLock::new();
+    let mut cache=THEN.get_or_init(Default::default).lock().unwrap();
+    floors::clears(world,world.content.as_ref()).into_iter().map(|clear|{
+        cache.entry((seed,u32::from(clear.floor),clear.time.0)).or_insert_with(|| {
             let mut then=crate::test_support::told_world(crate::test_support::content(),&battle().0,seed);
             then.run_until(clear.time);
             crate::storage::FloorSnapshot {floor:clear.floor,boss:clear.boss,time:clear.time,world:then}
-        }).collect()
-    }).clone()
+        }).clone()
+    }).collect()
 }
 /// Recorded fights from a fixed eight-day corpus, reused without rerunning decisions.
 fn corpus(seed:u64)->&'static World {

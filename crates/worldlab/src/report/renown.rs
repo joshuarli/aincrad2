@@ -126,14 +126,21 @@ impl RenownIndex {
                 },
             }
         }
+        let mut broken_receipts:BTreeMap<(CommitmentId,PlayerId),usize>=BTreeMap::new();
         for event in &world.chronicle {
             let def=&content.chronicle_kinds[event.kind.index()];
             // Canonical obligation recording withholds moral judgment for physical failure.
             // Read the persisted terminal obligation, rather than treating every broken
             // commitment receipt as a dishonest act.
-            let physical_failure=def.name=="commitment-broken"&&event.commitment
-                .and_then(|id|world.standing.commitments.get(id.index()))
-                .and_then(|promise|promise.obligations.iter().find(|obligation|Some(&obligation.who)==event.actors.first()&&matches!(obligation.status,a2_sim::state::OStatus::Broken(_))))
+            let physical_failure=def.name=="commitment-broken"&&event.commitment.zip(event.actors.first().copied())
+                .and_then(|(id,who)| {
+                    let seen=broken_receipts.entry((id,who)).or_default();
+                    // Existing proposal duties terminate in authored obligation order.
+                    let obligation=world.standing.commitments.get(id.index())?.obligations.iter()
+                        .filter(|obligation|obligation.who==who&&matches!(obligation.status,a2_sim::state::OStatus::Broken(_))).nth(*seen);
+                    *seen+=1;
+                    obligation
+                })
                 .is_some_and(|obligation|matches!(obligation.status,a2_sim::state::OStatus::Broken(a2_sim::state::BreakReason::GoodsUnavailable|a2_sim::state::BreakReason::InsufficientCol)));
             for line in &def.consequences {
                 if physical_failure&&matches!(line,a2_content::ChronicleConsequence::Karma {..}|a2_content::ChronicleConsequence::Deed {..}) {continue;}
