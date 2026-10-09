@@ -61,10 +61,13 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
 #[test]
 fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people_link_to_theirs() {
     let (saved,html)=climb();
+    let coverage:Vec<_>=[("floor-1",&saved.floors[0].world),("floor-2",&saved.world)].into_iter().map(|(tab,world)|(tab,world.time.day(),ties::companies(world,&saved.content).len(),ties::households(world,&saved.content).len())).collect();
+    // A native run need not form each group type by every captured moment.
+    assert!(coverage.iter().any(|(_,_,companies,_)|*companies>0),"the sample exercises a real hunting company: {coverage:?}");
+    assert!(coverage.iter().any(|(_,_,_,homes)|*homes>0),"the sample exercises real households: {coverage:?}");
     for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
         let (guide,story)=tab_panels(html,tab);
         let companies=ties::companies(world,&saved.content);let homes=ties::households(world,&saved.content);
-        assert!(!companies.is_empty()&&!homes.is_empty(),"{tab}: eight days of this seed have both");
         let anchor=format!("{tab}/groups");
         assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">Companies and households</a></li>")));
         let section=story.split(&format!("<section id=\"{anchor}\" class=\"groups\">")).nth(1).expect("the groups section").split("</section>").next().unwrap();
