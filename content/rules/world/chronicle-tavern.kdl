@@ -20,6 +20,14 @@ chronicle "tavern-lost" {
     actor "keeper"
 }
 
+// A house held its night: the keeper sat in on the evening session, and the room had it.
+chronicle "house-event-held" {
+    significance 150
+    actor "keeper"
+    value "pastime" type="pastime"
+    actors "patrons" max=16
+}
+
 // A keeper stood a regular col on the tab, owed back at the house: a promise to pay.
 chronicle "tab-run-up" {
     significance 200

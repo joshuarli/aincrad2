@@ -12,7 +12,7 @@ use a2_base::ids::*;
 use a2_base::{Lodging, Permille, SimTime};
 use a2_content::Content;
 use a2_content::runtime::FactName;
-use a2_protocol::{Failure, KeptTavern, Proposal, RegularStatus, TavernHere, Window};
+use a2_protocol::{Failure, HouseEventHere, KeptTavern, Proposal, RegularStatus, TavernHere, Window};
 use serde::{Deserialize, Serialize};
 use crate::receipt::Receipt;
 use crate::state::{Belief, CPhase, Commitment, Duty, EventKind, FactKey, OStatus, Obligation, Player, Source};
@@ -151,10 +151,25 @@ impl World {
         self.tuning_room_let(keeper,sleeper,fee);
     }
 
-    /// An evening at a town's tavern has ended. Its patrons count among its crowd, the
-    /// evening moves how the house stands toward what it was (how many sat in it, whether
-    /// its keeper sat in), and everyone who was there sees how it stands now.
-    pub(crate) fn tavern_evening(&mut self,location:LocationId,attendees:&[PlayerId]) {
+    /// The house event a tavern holds at session `slot` today, if that is its evening
+    /// session (the first to begin from the evening on): the feast-day gathering on a feast
+    /// day, otherwise the pastime whose night of the week it is. A pack with no such
+    /// pastime holds none.
+    pub(crate) fn house_event(&self,location:LocationId,slot:u8)->Option<PastimeId> {
+        let evening_from=u32::from(self.content.leisure.evening_from);
+        let evening=self.content.locations[location.index()].tavern_sessions.iter().position(|(start,_)|u32::from(*start)>=evening_from)?;
+        if usize::from(slot)!=evening {return None;}
+        let today=self.time.day();
+        let weekday=u8::try_from(today%7).expect("a day of the week");
+        let nightly=self.content.pastime_tastes.iter().find(|taste|taste.house_night==Some(weekday)).map(|taste|taste.pastime);
+        if self.content.feast_on(today).is_some() {self.content.pastime_tastes.iter().find(|taste|taste.gathering).map(|taste|taste.pastime).or(nightly)} else {nightly}
+    }
+    /// An evening at a town's tavern has ended. Its patrons count among its crowd; where
+    /// the keeper sat in on the house's evening session, the night's house event was held
+    /// and had by everyone in the room; the evening moves how the house stands toward what
+    /// it was (how many sat in it, whether its keeper sat in, whether it held its night);
+    /// and everyone who was there sees how it stands now.
+    pub(crate) fn tavern_evening(&mut self,location:LocationId,slot:u8,attendees:&[PlayerId]) {
         let Some(index)=self.tavern_at(location) else {return;};
         if attendees.is_empty() {return;}
         let physics=self.content.world_physics;
@@ -162,11 +177,38 @@ impl World {
         let today=self.time.day();
         let patrons:Vec<PlayerId>=attendees.iter().copied().filter(|patron|Some(*patron)!=keeper).collect();
         for &patron in &patrons {self.count_regular(index,patron,today);}
-        let made=i64::try_from(patrons.len()).expect("a crowd fits")*i64::from(physics.tavern_standing_patron)+if keeper.is_some() {i64::from(physics.tavern_standing_keeper)} else {0};
+        let held=keeper.and_then(|keeper|self.house_event(location,slot).map(|pastime|(keeper,pastime)));
+        if let Some((keeper,pastime))=held {self.hold_event(index,keeper,pastime,slot,&patrons);}
+        let made=i64::try_from(patrons.len()).expect("a crowd fits")*i64::from(physics.tavern_standing_patron)+if keeper.is_some() {i64::from(physics.tavern_standing_keeper)} else {0}+if held.is_some() {i64::from(physics.tavern_standing_event)} else {0};
         let was=i64::from(self.taverns[index].standing);
         let now=was+mul_div(made.min(1000)-was,i64::from(physics.tavern_standing_weight),1000);
         self.taverns[index].standing=u16::try_from(now.clamp(0,1000)).expect("standing fits");
         self.see_tavern(index,attendees);
+    }
+    /// The house held its night: each patron pays the pastime's fee to the keeper if their
+    /// purse holds it (the room is open to whoever cannot) and has the session's length of
+    /// the pastime, in the company of anyone warm to them in the room, at a town's comfort:
+    /// it eases them, leaves what it leaves, and counts toward its way of life as any
+    /// pastime does.
+    fn hold_event(&mut self,index:usize,keeper:PlayerId,pastime:PastimeId,slot:u8,patrons:&[PlayerId]) {
+        let content=self.content.clone();
+        let def=&content.pastimes[pastime.index()];
+        let location=content.towns[index].location;
+        let (start,end)=content.locations[location.index()].tavern_sessions[usize::from(slot)];
+        let (minutes,fee,comfort)=(u32::from(end-start),u32::from(def.fee),content.leisure.town_comfort);
+        for &patron in patrons {
+            if fee>0&&self.players[patron.index()].wallet>=fee {
+                self.players[patron.index()].wallet-=fee;
+                self.players[keeper.index()].wallet=self.players[keeper.index()].wallet.checked_add(fee).expect("wallet overflow");
+                self.ledger.service(crate::ledger::Service::Pastime,u64::from(fee));
+                self.taverns[index].takings[0]=self.taverns[index].takings[0].saturating_add(fee);
+                self.note_group_earnings(keeper,fee);
+            }
+            let from=content.leisure.company_from;
+            let with=self.players[patron.index()].relations.iter().filter(|tie|tie.friend||tie.affinity.get()>=from).map(|tie|tie.to).find(|other|*other==keeper||patrons.contains(other));
+            self.had(patron,def,minutes,comfort,with,true);
+        }
+        self.record(Receipt::HouseEventHeld {keeper,pastime,patrons:patrons.iter().copied().take(16).collect()},location);
     }
     /// Those who were in a house see how it stands.
     fn see_tavern(&mut self,index:usize,who:&[PlayerId]) {
@@ -252,6 +294,15 @@ impl World {
         Ok(())
     }
 
+    /// Today's house events of a kept house, by session: what will be held if the keeper
+    /// sits in.
+    fn house_events(&self,index:usize)->Vec<HouseEventHere> {
+        if self.taverns[index].keeper.is_none() {return Vec::new();}
+        let location=self.content.towns[index].location;
+        let sessions=u8::try_from(self.content.locations[location.index()].tavern_sessions.len()).expect("a tavern has few sessions");
+        (0..sessions).filter_map(|slot|self.house_event(location,slot).map(|pastime|HouseEventHere {slot,pastime})).collect()
+    }
+
     /// The truth of a house's standing, for the fact that tells of it.
     pub(crate) fn tavern_standing(&self,location:LocationId)->Option<i32> {self.tavern_at(location).map(|index|i32::from(self.taverns[index].standing))}
 
@@ -260,7 +311,7 @@ impl World {
         let index=self.tavern_at(player.body.location)?;
         let tavern=&self.taverns[index];
         let rooms=self.content.towns[index].rooms;
-        Some(TavernHere {keeper:tavern.keeper,guild:None,rent:self.tavern_rent(index),standing:tavern.standing,rooms,rooms_free:rooms.saturating_sub(self.let_tonight(index)),events:Vec::new(),credit:self.tab_credit(index,player.id),barred:false})
+        Some(TavernHere {keeper:tavern.keeper,guild:None,rent:self.tavern_rent(index),standing:tavern.standing,rooms,rooms_free:rooms.saturating_sub(self.let_tonight(index)),events:self.house_events(index),credit:self.tab_credit(index,player.id),barred:false})
     }
     /// What a keeper knows of the house they keep.
     pub(crate) fn observe_kept_tavern(&self,player:&Player)->Option<KeptTavern> {

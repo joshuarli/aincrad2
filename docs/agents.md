@@ -856,3 +856,17 @@ town's in content (`town.kdl`); what a run makes of it is kept by the world
   their word as worth less, and they carry the debt's strain) or, for someone who had the
   col and stayed away, hard (betrayal, the keeper's memory of it, the broken-word deed).
   Either way the keeper stops letting them run one.
+- **House events.** A kept house holds a night at its evening session (the first that
+  begins from `evening-from`): cards and dice on the first day of the week, a song night
+  on the third, a quiz night on the fifth, a storytelling night on the seventh, and on a
+  feast day the feast-day gathering (`house-night` and `gathering` in
+  `pastime-tastes.kdl`). It is held only if the keeper sits in on the session; then
+  everyone else in the room pays the pastime's fee to the keeper if they can, has the
+  session's length of the pastime (ease, mood, the way of life it earns) in the company
+  of anyone warm to them there, and the evening counts `tavern-standing-event` (250)
+  more toward the house's standing (`house-event-held`). The song night, quiz night,
+  storytelling night and feast-day gathering are pastimes had only so (`needs
+  "house-event"`). A keeper in the town sits in on a night from the hour before it, weighed
+  as a day's work (`work-urge`); anyone else in the town finds a night among what leisure
+  offers there from the hour before it, valued like any pastime, so the ways of life
+  earned at earlier nights draw them back to the next.

@@ -725,3 +725,11 @@ stress-cause "tending-plot" { title "Tending a plot"; }
 stress-cause "cooking-at-home" { title "Cooking at home"; }
 
 stress-cause "market-browsing" { title "Browsing the market"; }
+
+stress-cause "singing" { title "A song night"; }
+
+stress-cause "quiz" { title "A quiz night"; }
+
+stress-cause "storytelling" { title "A storytelling night"; }
+
+stress-cause "feasting" { title "A feast-day gathering"; }

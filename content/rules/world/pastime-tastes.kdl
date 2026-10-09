@@ -53,6 +53,7 @@ pastime-taste "sparring" {
 pastime-taste "dice" {
     liked-by-temperament "boldness" end="high" amount=60
     liked-by-temperament "greed" end="high" amount=40
+    house-night 0
 }
 
 // The solitary and the curious walk out to look at something.
@@ -103,4 +104,33 @@ pastime-taste "market-browsing" {
     liked-by-temperament "greed" end="high" amount=40
     liked-by-temperament "curiosity" end="high" amount=40
     wants "market-day"
+}
+
+// A house's nights: cards and dice on the first day of the week, songs on the third,
+// questions on the fifth, stories on the seventh, and a gathering on every feast day.
+// The sociable and the bold sing; the curious and the driven answer questions; the
+// curious and those who long for outside listen to stories; everyone feasts.
+pastime-taste "singing" {
+    liked-by-temperament "sociability" end="high" amount=60
+    liked-by-temperament "boldness" end="high" amount=20
+    house-night 2
+}
+
+pastime-taste "quiz" {
+    liked-by-temperament "curiosity" end="high" amount=50
+    liked-by-temperament "ambition" end="high" amount=30
+    house-night 4
+}
+
+pastime-taste "storytelling" {
+    liked-by-temperament "curiosity" end="high" amount=40
+    liked-by-temperament "longing" end="high" amount=40
+    house-night 6
+}
+
+pastime-taste "feasting" {
+    liked-by-temperament "sociability" end="high" amount=40
+    liked-by-temperament "greed" end="low" amount=20
+    feast #true
+    gathering #true
 }

@@ -1154,7 +1154,7 @@ impl World {
         let exchange_facts=self.content.tuning.gossip_facts>0;
         self.slips(location,&attendees);
         self.sat_together(&attendees);
-        self.tavern_evening(location,&attendees);
+        self.tavern_evening(location,slot,&attendees);
         let mut capacity:Vec<u8>=attendees.iter().map(|p|self.players[p.index()].policy.tavern_talk.min(4)).collect();
         let mut originals:Vec<Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|&p|self.gossip_knowledge(p)).collect();
         // Earlier conversations cannot rewrite the stakes or beliefs used by later pairs.

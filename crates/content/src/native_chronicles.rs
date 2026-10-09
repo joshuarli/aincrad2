@@ -1104,6 +1104,11 @@ macro_rules! native_chronicles {
             TavernLost("tavern-lost", false, None) {
                 keeper: PlayerId => actor("keeper", Person, false, 0),
             }
+            HouseEventHeld("house-event-held", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                pastime: PastimeId => value("pastime", Pastime, false, 0),
+                patrons: FixedVec<PlayerId,16> => actors("patrons", Person, false, 16),
+            }
             TabRunUp("tab-run-up", false, None) {
                 keeper: PlayerId => actor("keeper", Person, false, 0),
                 patron: PlayerId => actor("patron", Person, false, 0),

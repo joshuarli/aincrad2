@@ -7,8 +7,9 @@ use a2_content::Content;
 use a2_content::runtime::TraitName;
 use a2_base::Lodging;
 use a2_base::ids::PlayerId;
-use a2_protocol::{Act, KeptTavern};
-use super::{hours, means, uncommitted_col, Candidate, Hours};
+use a2_base::time::MINUTES_PER_HOUR;
+use a2_protocol::{Act, Action, KeptTavern};
+use super::{hours, means, outweighs, uncommitted_col, Candidate, Hours};
 use crate::agent::Deliberation;
 use super::super::{known_dead, trait_value};
 
@@ -23,7 +24,9 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
             return vec![passing(content.agent_scoring.leave_home_priority, vec![Act::LeaveTavern])];
         }
         let trusted = credit_list(view, content, kept);
-        return if trusted != kept.credit { vec![passing(content.agent_scoring.rent_home_priority, vec![Act::TavernCredit { patrons: trusted }])] } else { Vec::new() };
+        let mut offered = if trusted != kept.credit { vec![passing(content.agent_scoring.rent_home_priority, vec![Act::TavernCredit { patrons: trusted }])] } else { Vec::new() };
+        offered.extend(keep_the_night(view, content, kept));
+        return offered;
     }
     if let Some(tab) = run_tab(view, content) { return vec![tab]; }
     // A house nobody keeps is taken on by someone sociable who lives in its town and has
@@ -36,6 +39,20 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     let reserve = u64::from(tavern.rent) * u64::from(physics.keep_reserve_weeks);
     if u64::from(purse.free) < u64::from(purse.keep) + reserve { return Vec::new(); }
     vec![passing(content.agent_scoring.rent_home_priority, vec![Act::KeepTavern])]
+}
+
+/// A keeper in the house's town sits in on its session on a night it holds an event, from
+/// the hour before it begins: the night is held only with the keeper there, and it is
+/// the keeper's work, weighed as a day's work is against what else they meant to do.
+fn keep_the_night(view: &Deliberation, content: &Content, kept: &KeptTavern) -> Option<Candidate> {
+    if view.me.location != kept.town { return None; }
+    let tavern = view.here.life.tavern.as_ref()?;
+    let minute = view.time.minute_of_day;
+    let sessions = &content.locations[kept.town.index()].tavern_sessions;
+    let event = tavern.events.iter().find(|event| sessions.get(usize::from(event.slot)).is_some_and(|&(start, end)| minute + MINUTES_PER_HOUR >= u32::from(start) && minute < u32::from(end)))?;
+    let action = Action::HangOut { slot: event.slot };
+    let score = i32::from(content.leisure.day.work_urge);
+    outweighs(view, content, score, &action).then(|| Candidate { score, acts: Vec::new(), action: Some(action) })
 }
 
 /// Whom a keeper lets run a tab: the regulars of the house (`tavern-regular-evenings` or

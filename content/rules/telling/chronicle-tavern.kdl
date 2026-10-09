@@ -4,3 +4,4 @@ sentence "tavern-kept" "{keeper} took on the tavern in {loc}, and the town its r
 sentence "tavern-given-up" "{keeper} gave up the tavern in {loc}."
 sentence "tavern-lost" "{keeper} could not find the week's rent and lost the tavern in {loc}." stakes=300
 sentence "tab-run-up" "{patron} ran up a tab of {value} col with {keeper} at the tavern in {loc}."
+sentence "house-event-held" "The tavern in {loc} held its night, {keeper} keeping it, and {patrons} had it: {pastime}."

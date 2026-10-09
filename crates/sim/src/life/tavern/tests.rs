@@ -4,7 +4,7 @@
 use std::sync::OnceLock;
 use a2_base::Lodging;
 use a2_battle::BattlePack;
-use a2_protocol::{Act, Action, Failure, Turn};
+use a2_protocol::{Act, Action, Failure, HouseEventHere, Turn};
 use super::*;
 use crate::state::BreakReason;
 
@@ -16,6 +16,8 @@ fn shipped()->Content {
     static SHIPPED:OnceLock<Content>=OnceLock::new();
     let mut content=SHIPPED.get_or_init(||a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap()).clone();
     content.population.count=4;content.population.wallet=1000;content.population.cast=false;content.fare=None;content.leisure=Default::default();content.nerve=Default::default();content.nerve_entries.clear();
+    // The house's evening session is the one from six: the second of the first town's.
+    content.leisure.evening_from=1080;
     content
 }
 /// Four strangers in the first town, with nothing scheduled and a purse each.
@@ -117,15 +119,15 @@ fn an_evening_counts_its_crowd_moves_the_houses_standing_and_shows_it_to_whoever
     let at=town(&world);
     let physics=content.world_physics;
     assert_eq!(act(&mut world,A,Act::KeepTavern),None);
-    world.tavern_evening(at,&[A,B,C]);
+    world.tavern_evening(at,0,&[A,B,C]);
     let made=2*i64::from(physics.tavern_standing_patron)+i64::from(physics.tavern_standing_keeper);
     let expected=i64::from(start)+mul_div(made-i64::from(start),i64::from(physics.tavern_standing_weight),1000);
     assert_eq!(i64::from(world.taverns[index].standing),expected);
     assert_eq!(world.taverns[index].regulars.iter().map(|regular|(regular.patron,regular.evenings)).collect::<Vec<_>>(),[(B,1),(C,1)],"the keeper is not their own regular");
     // A second session the same day is the same evening to the crowd.
-    world.tavern_evening(at,&[B]);
+    world.tavern_evening(at,0,&[B]);
     assert_eq!(world.taverns[index].regulars[0].evenings,1);
-    world.time=world.time.plus_minutes(1440);world.tavern_evening(at,&[B]);
+    world.time=world.time.plus_minutes(1440);world.tavern_evening(at,0,&[B]);
     assert_eq!(world.taverns[index].regulars[0].evenings,2);
     let kind=content.runtime.fact(FactName::TavernStanding).unwrap();
     let held=|world:&World,id:PlayerId|world.players[id.index()].beliefs.iter().find(|belief|belief.key.kind==kind).map(|belief|belief.value);
@@ -142,7 +144,7 @@ fn an_evening_counts_its_crowd_moves_the_houses_standing_and_shows_it_to_whoever
 fn a_snapshot_keeps_the_houses_and_what_they_were_made() {
     let content=shipped();let mut world=world(&content);
     assert_eq!(act(&mut world,A,Act::KeepTavern),None);
-    let at=town(&world);world.tavern_evening(at,&[A,B]);
+    let at=town(&world);world.tavern_evening(at,0,&[A,B]);
     let restored=World::restore(&content,&BattlePack::default(),&world.snapshot()).unwrap();
     assert_eq!((restored.taverns.clone(),restored.hash()),(world.taverns.clone(),world.hash()));
 }
@@ -219,6 +221,63 @@ fn a_tab_left_unpaid_is_a_broken_promise_that_costs_the_debtor_with_the_keeper()
         assert!(tie.reliability[3]<0,"the keeper holds the debtor's word as worth less");
         if !spent {assert!(tie.memories.iter().any(|memory|memory.commitment==Some(tab)),"a debtor who could have paid and stayed away is remembered for it");}
         assert_eq!(world.observe(B).here.life.tavern.map(|house|house.credit),None,"away from the town there is no house to run a tab at");
+        world.validate_invariants().unwrap();
+    }
+}
+
+fn pastime(content:&Content,name:&str)->PastimeId {content.pastimes.iter().find(|pastime|pastime.name==name).unwrap_or_else(||panic!("pastime {name}")).id}
+/// The first day from `from` that falls on `weekday` and is no feast day.
+fn ordinary(content:&Content,from:u32,weekday:u32)->u32 {(from..).find(|day|day%7==weekday&&content.feast_on(*day).is_none()).unwrap()}
+
+#[test]
+fn a_house_holds_the_nights_event_on_its_evening_session_on_schedule_and_the_feast_day_gathering_on_a_feast() {
+    let content=shipped();let mut world=world(&content);
+    let at=town(&world);
+    assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+    let singing=pastime(&content,"singing");
+    world.time=SimTime(ordinary(&content,1,2)*1440+1200);
+    assert_eq!((world.house_event(at,0),world.house_event(at,1),world.house_event(at,2)),(None,Some(singing),None),"the night is held at the evening session alone");
+    assert_eq!(world.observe(B).here.life.tavern.unwrap().events,[HouseEventHere {slot:1,pastime:singing}]);
+    world.time=SimTime(ordinary(&content,1,0)*1440+1200);
+    assert_eq!(world.house_event(at,1),Some(pastime(&content,"dice")),"cards and dice on the first night of the week");
+    world.time=SimTime(ordinary(&content,1,1)*1440+1200);
+    assert_eq!(world.house_event(at,1),None,"a night with no event");
+    let feast=content.feast_days.first().expect("the pack keeps feast days");
+    world.time=SimTime(u32::from(feast.day_of_year)*1440+1200);
+    assert_eq!(world.house_event(at,1),Some(pastime(&content,"feasting")));
+    // A house nobody keeps shows no nights.
+    assert_eq!(act(&mut world,A,Act::LeaveTavern),None);
+    assert!(world.observe(B).here.life.tavern.unwrap().events.is_empty());
+}
+
+#[test]
+fn a_night_is_held_only_when_the_keeper_sits_in_and_then_the_room_has_it_and_pays_the_keeper() {
+    let content=shipped();
+    let singing=pastime(&content,"singing");
+    let fee=u32::from(content.pastimes[singing.index()].fee);
+    // Two evenings differing only in whether the keeper sat in.
+    for keeper_in in [true,false] {
+        let mut world=world(&content);
+        let at=town(&world);let index=tavern(&world);
+        assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+        world.time=SimTime(ordinary(&content,1,2)*1440+1260);
+        let (keeper,patron)=(world.players[A.index()].wallet,world.players[B.index()].wallet);
+        let start=world.taverns[index].standing;
+        let room:Vec<PlayerId>=if keeper_in {vec![A,B,C]} else {vec![B,C]};
+        world.tavern_evening(at,1,&room);
+        let had=|world:&World,id:PlayerId|world.players[id.index()].nerve.leisure.recent.iter().any(|had|had.pastime==singing);
+        if keeper_in {
+            assert_eq!(told(&world,"house-event-held"),[vec![A,B,C]]);
+            assert!(had(&world,B)&&had(&world,C),"the room had the night");
+            assert_eq!((world.players[A.index()].wallet,world.players[B.index()].wallet,world.taverns[index].takings[0]),(keeper+2*fee,patron-fee,2*fee));
+            let physics=content.world_physics;
+            let made=2*i64::from(physics.tavern_standing_patron)+i64::from(physics.tavern_standing_keeper)+i64::from(physics.tavern_standing_event);
+            assert_eq!(i64::from(world.taverns[index].standing),i64::from(start)+mul_div(made-i64::from(start),i64::from(physics.tavern_standing_weight),1000));
+        } else {
+            assert!(told(&world,"house-event-held").is_empty());
+            assert!(!had(&world,B),"no keeper, no night");
+            assert_eq!(world.players[B.index()].wallet,patron);
+        }
         world.validate_invariants().unwrap();
     }
 }
