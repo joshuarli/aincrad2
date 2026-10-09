@@ -138,25 +138,29 @@ pub(crate) fn orders_at(world: &World, diner: PlayerId) -> Vec<PlayerId> {
 }
 
 #[test]
-fn a_diner_who_ate_a_cooks_named_dish_seeks_it_out_over_a_like_counter() {
-    // Two worlds alike in every way but one meal: in one, D ate R's named dish at R's table.
-    let (mut fed, mut never) = (world(), world());
-    for world in [&mut fed, &mut never] {
+fn a_diner_who_heard_of_a_cooks_named_dish_seeks_it_out_over_a_like_counter() {
+    // Two worlds alike in every way but one meal and one word: in one, P ate R's named dish at R's
+    // table and told D of it.
+    let (mut told_of, mut never) = (world(), world());
+    for world in [&mut told_of, &mut never] {
         here_together(world, &[Q, R, D]);
         let dish = porridge(world);
         let needed = world.content.counters.signature_praise;
         world.players[R.index()].larder.praise = vec![Praise { dish, count: needed }];
         world.players[R.index()].larder.signature = Some(dish);
     }
-    let dish = porridge(&fed);
-    let least = fed.content.counters.signature_grade;
-    cooked(&mut fed, R, dish, least, 1);
-    host(&mut fed, R, D, dish);
-    assert_eq!(holds(&fed, D, FactName::SignatureDish, R.0, 0), Some(i32::from(dish.0)));
-    for world in [&mut fed, &mut never] { two_stalls(world, dish); hungry_diner(world); world.validate_invariants().unwrap(); }
+    let dish = porridge(&told_of);
+    let least = told_of.content.counters.signature_grade;
+    cooked(&mut told_of, R, dish, least, 1);
+    host(&mut told_of, R, P, dish);
+    let kind = told_of.content.runtime.fact(FactName::SignatureDish).unwrap();
+    let word = told_of.players[P.index()].beliefs.iter().find(|held| held.key == FactKey { kind, a: R.0, b: 0 }).cloned().expect("the guest knows the dish by its cook");
+    told_of.tell_fact(P, D, word);
+    assert_eq!(holds(&told_of, D, FactName::SignatureDish, R.0, 0), Some(i32::from(dish.0)), "and the word reached D");
+    for world in [&mut told_of, &mut never] { two_stalls(world, dish); hungry_diner(world); world.validate_invariants().unwrap(); }
     // The later choice: the diner who knows the dish by its cook goes to that cook's stall; the
     // one who does not takes the first of two like stalls.
-    assert_eq!(orders_at(&fed, D), [R], "sought out the named dish");
+    assert_eq!(orders_at(&told_of, D), [R], "sought out the named dish");
     assert_eq!(orders_at(&never, D), [Q], "two like stalls, and nothing to choose between them");
 }
 
