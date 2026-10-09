@@ -297,6 +297,18 @@ What might turn on them includes what they have been made ill by or told harms: 
 cooks nothing with it, is not fooled by it again in the field, and does not hand it on; a person who took it for its
 harmless twin and has learned nothing yet does the opposite of each, and is the one it harms.
 
+**Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
+only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a
+maker whose work does not sell is not left with nothing to eat or sleep on. A drink laid down to stand (`batch-days`
+with `needs-cask`) asks its brewer for no cask: it stands in a cellar's cask where its station is, let by a
+brewhouse at `cask-hire` a day or a home cellar's own, and the brewer weighs that hire with the station's fee. A
+brewer holds what one cask gives (`cask-cups` for each the recipe makes) before laying down another of the same
+drink, takes a batch that does not age when it is ready, and leaves one that ages (a vintage) in its cask until it
+has reached the grade age stops at (`age-cap`). Where a shop stands, a brewer sells over its counter the cups of
+each drink their craft lays down beyond what a maker keeps to sell by hand (`stock-pieces`), dearest first
+(`sell-drink-priority`). Whether a batch has gone wrong in its cask is found only when it is opened; nothing in the
+view says so beforehand.
+
 Hunt preparation budgets fatigue only to the earlier of the emergency threshold and attack-penalty onset
 (`fatigue-penalty-at`, 700); hunt hours use that remaining budget, the hourly cost (`hunt-fatigue`, 200) and
 the episode and verb caps. If one hour cannot fit, the agent uses quoted inn recovery and keeps its

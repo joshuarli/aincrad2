@@ -83,7 +83,7 @@ impl Reader<'_> {
     fn asks(&self,recipe:&a2_content::RecipeDef)->String {
         let mut asked:Vec<String>=recipe.fuel.iter().map(|(stock,amount)|format!("{} {amount}",stock.name())).collect();
         asked.extend(recipe.parts.iter().map(|(part,qty)|format!("{} ×{qty}",part.name())));
-        if recipe.needs_cask {asked.push("a cask".into());}
+        if recipe.brings_cask() {asked.push("a cask".into());} else if recipe.needs_cask {asked.push("a cask, its own or one let where it stands".into());}
         asked.extend(recipe.keys.iter().map(|(kind,qty)|format!("{} ×{qty}",self.kind(*kind))));
         if self.content().asks_tempering_key(recipe) {asked.push("a tempering key".into());}
         asked.extend(recipe.ingredients.iter().map(|(need,qty)|match need {a2_content::IngredientNeed::Item(kind)=>format!("{} ×{qty}",self.kind(*kind)),a2_content::IngredientNeed::AnyOf(group)=>format!("any {} ×{qty}",group.name())}));

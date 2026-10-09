@@ -10,7 +10,7 @@ use a2_base::ids::*;
 pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","moment"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","brewing","cellar","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule"];
 mod leisure;
 mod nerve;
 mod relationships;
@@ -76,6 +76,9 @@ const MATERIALS_RULES:&[Field]=&[req("stock-spread",W),req("stock-swing",W),many
     req("lesson-minutes",W),req("lesson-fee",W),req("loan-minutes",W),req("order-days",W),req("order-markup",W),req("order-offer",W),req("book-resale",W),req("purchase-share",W),req("hunt-hours",W),req("leaning",W),req("errand-grade",W)];
 const CRAFTING:&[Field]=&[req("grade-step",W),req("input-bonus",W),req("quality-per-grade",W),req("practice-gain",W),req("age-days",W),req("age-cap",W),req("work-out-margin",W),req("work-out-minutes",W),
     req("take-apart-base",W),req("take-apart-floor",W),opt("npc-tier",T),req("maker-discount",W),req("stock-pieces",W),req("collect-urgency",W),req("cook-urgency",W),req("campfire-cap",W),req("public-kitchen-cap",W),req("home-kitchen-cap",W),many("station",T).with(&[("at",Is::Text,true),("fee",Is::Whole,false)])];
+// What brewing runs by, and what a town's cellars do to a drink of a kind laid down there.
+const BREWING:&[Field]=&[req("cask-cups",W),req("cask-hire",W),req("bad-cask",W),req("spoil",W),req("stuck",W),req("keeps-days",W)];
+const CELLAR:&[Field]=&[many("favours",T).with(&[("grade",Is::Whole,true),("says",Is::Text,true)])];
 const PASTIME:&[Field]=&[req("title",T),req("describe",T),opt("needs",T),req("fee",W),req("eases-per-hour",W),opt("leaves",T),req("company",T),many("liked-by",T).with(&[("amount",Is::Whole,true)]),opt("also-gives-skill",T),opt("also-gives-habit",T)];
 
 const W5:&[Is]=&[Is::Whole,Is::Whole,Is::Whole,Is::Whole,Is::Whole];
@@ -93,7 +96,7 @@ fn shape(category:&str)->Option<&'static [Field]> {
     Some(match category {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
-        "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,
+        "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,"brewing"=>BREWING,"cellar"=>CELLAR,
         other=>return relationships::shape(other).or_else(||nerve::shape(other)).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)),
     })
 }
@@ -384,6 +387,25 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             pack.crafting=CraftingDef {grade_step,input_bonus:d.whole("input-bonus")?,quality_per_grade:d.whole("quality-per-grade")?,practice_gain:d.whole("practice-gain")?,age_days,age_cap:d.whole("age-cap")?,
                 work_out_margin:d.whole("work-out-margin")?,work_out_minutes:d.whole("work-out-minutes")?,take_apart_base:d.whole("take-apart-base")?,take_apart_floor:d.whole("take-apart-floor")?,
                 npc_tier:d.opt_text("npc-tier").map(|tier|d.listed("item rarity",&tier,ItemRarity::parse)).transpose()?,maker_discount:d.whole("maker-discount")?,stock_pieces:d.whole("stock-pieces")?,collect_urgency:d.whole("collect-urgency")?,cook_urgency:d.whole("cook-urgency")?,campfire_cap:d.whole("campfire-cap")?,public_kitchen_cap:d.whole("public-kitchen-cap")?,home_kitchen_cap:d.whole("home-kitchen-cap")?,stations};
+        }
+        "brewing"=>{
+            if pack.brewing!=BrewingDef::default() {return Err(source.error("a pack has one brewing block"));}
+            let brewing=BrewingDef {cask_cups:d.whole("cask-cups")?,cask_hire:d.whole("cask-hire")?,bad_cask:d.whole("bad-cask")?,spoil:d.whole("spoil")?,stuck:d.whole("stuck")?,keeps_days:d.whole("keeps-days")?};
+            if brewing.cask_cups==0 {return Err(source.error("cask-cups is at least 1: a cask holds something"));}
+            if brewing.bad_cask>1000||brewing.spoil>1000||brewing.stuck>1000 {return Err(source.error("bad-cask, spoil and stuck are chances, 0..1000"));}
+            pack.brewing=brewing;
+        }
+        "cellar"=>{
+            let town=LocationId(d.id("location",&name)?);
+            if d.all("favours").next().is_none() {return Err(source.error("a cellar says what it favours"));}
+            for node in d.all("favours") {
+                let favours=d.listed("drink kind",value(node,0),DrinkKind::parse)?;
+                if pack.cellars.iter().any(|known|known.town==town&&known.favours==favours) {return Err(source.error(format!("the cellars of {name} say twice what they do to {}",favours.name())));}
+                let grade:i8=d.need(node,"grade")?;
+                if grade==0||!(-4..=4).contains(&grade) {return Err(source.error("a cellar's grade is a change of one to four grades, up or down"));}
+                let says=node.prop("says").and_then(|said|said.as_string()).filter(|said|!said.is_empty()).ok_or_else(||source.error("a cellar says how its character is told"))?.to_owned();
+                pack.cellars.push(CellarDef {town,favours,grade,says});
+            }
         }
         "relationships"=>relationships::compile(&d,pack)?,
         category if nerve::OWNS.contains(&category)=>nerve::compile(&d,&name,pack)?,

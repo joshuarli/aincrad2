@@ -372,6 +372,8 @@ fn content_backing(content: &Content) -> u64 {
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
         stock_markets, materials_rules: _, household, crafting,
+        // What brewing runs by is inline; what a cellar says is its own.
+        brewing: _, cellars,
         moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, guilds, relationships: _, stress_causes, nerve, nerve_entries,
     } = content;
     vec_backing(&crime.accusation_deeds)+vec_backing(&guilds.levels)+table(&guilds.works,|work|string_backing(&work.name))+table(&guilds.standards,|standard|string_backing(&standard.name))+table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
@@ -393,6 +395,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(floors, floor_def_backing)
         + table(items, item_kind_def_backing)
         + vec_backing(&crafting.stations)
+        + table(cellars, |cellar| string_backing(&cellar.says))
         + table(vendors, vendor_def_backing)
         + table(quests, quest_def_backing)
         + table(public_briefings, |briefing| vec_backing(&briefing.teaches))

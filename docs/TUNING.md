@@ -80,6 +80,7 @@ values of shared rules and scoring that have no authored source.
 | Event significance | [chronicle.kdl](../content/rules/world/chronicle.kdl); the words are in `content/rules/telling/` and change no fingerprint |
 | Verb duration bounds and declared learning and resolver behavior | [verbs.kdl](../content/rules/world/verbs.kdl) |
 | Craft practice, training ceilings and stations | [crafting.kdl](../content/rules/world/crafting.kdl) |
+| Brewing: cups to a cask, a brewhouse's cask hire, how often a batch goes wrong (bad cask, soured, stuck ferment) and how long a drink that does not age keeps | [brewing.kdl](../content/rules/world/brewing.kdl); what a town's cellars do to a kind of drink is a `cellar` beside its `town` in the floor's `town.kdl` |
 
 A curve changes how an input behaves across its range; a consideration weight changes
 how strongly that input competes with others. Career goal weights set priorities, while

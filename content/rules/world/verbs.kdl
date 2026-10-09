@@ -330,7 +330,7 @@ verb "make" {
     max-minutes 2880
     fatigue-per-hour 0
     learns
-    chronicle "upgrade" "prosthetic-made" "recipe-first" "made-rare" "masterwork" "made-to-order" "batch-laid" "recipe-worked-out" "taken-apart" "commitment-kept"
+    chronicle "upgrade" "prosthetic-made" "recipe-first" "made-rare" "masterwork" "made-to-order" "batch-laid" "recipe-worked-out" "taken-apart" "commitment-kept" "brewery-opened" "vintage-laid"
 }
 
 verb "fish" {
@@ -440,7 +440,7 @@ verb "collect" {
     max-minutes 0
     fatigue-per-hour 0
     learns
-    chronicle "batch-opened"
+    chronicle "batch-opened" "batch-spoiled"
 }
 
 verb "confide" {

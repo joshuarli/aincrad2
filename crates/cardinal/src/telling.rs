@@ -28,7 +28,7 @@ use crate::{Error, Result, source::{self, Facet, SourceNode, check_fields, strin
 /// Words a sentence may name that no schema declares, because the world fills them from the
 /// event itself: the place and reasons, a kind's first number, and the names that
 /// leisure, lots, making and wounds put to what an event is about.
-const EVENT_WORDS: &[&str] = &["loc", "reasons", "value", "item", "injury", "fish", "trap", "room", "recipe", "gear-grade", "fare-grade", "trait", "thing", "made", "lot", "held", "finest", "finest-grade"];
+const EVENT_WORDS: &[&str] = &["loc", "reasons", "value", "item", "injury", "fish", "trap", "room", "recipe", "gear-grade", "fare-grade", "trait", "thing", "made", "lot", "held", "finest", "finest-grade", "vintage", "fault"];
 
 /// Compiles the telling half of a content tree against the world pack compiled from the
 /// same tree. Every kind of chronicle event has exactly one sentence, a sentence names only

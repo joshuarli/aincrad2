@@ -444,6 +444,21 @@ first aid.
 | Repairs done by a player | at least 10% | at least 25% | at least 40% |
 | Makers who sold to or made for at least three different people that week | at least 30% | at least 45% | at least 60% |
 | Those who took up a trade and dropped it within a week | at most 30% | at most 25% | at most 20% |
+| Brewers with a brewery: a drink of theirs laid down to stand | n/a | at least 1 | at least 1 |
+| Vintages laid down that were later sold or came to an heir | n/a | n/a | at least 1 |
+
+Both brewing rows are watch rows. The first counts living people whose career's craft
+is mixing and who have laid a drink down to stand somewhere; the second counts vintages
+(batches of a recipe that ages, each told by a `vintage-laid` event) whose cups were later
+sold to a shop or passed to someone (a `lot-sold` or `lot-passed` of the lot the vintage's
+cups are followed as), and vintages that came to an heir standing (`batch-inherited`).
+Each reading's `brewing` details also give breweries opened, batches laid, opened and gone
+wrong by fault (bad cask, soured, stuck ferment), what stands now, vintages laid, and
+vintages sold away from the town they were laid down in (drink moving between towns).
+The registry reads them at days 7, 14 and 30 only; whether a brewer and a sold vintage
+exist in most worlds is judged on the longevity scenario beside the standard runs, from
+the chronicle of the whole run (`worldlab chronicle RUN --kind brewery-opened`,
+`vintage-laid`, `batch-spoiled`, `lot-sold`).
 
 ## Quests
 

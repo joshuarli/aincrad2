@@ -549,6 +549,13 @@ definition!(
     /// before it is ready, 0 for what is made at once; `ages` says it gains by being left.
     RecipeDef { id:RecipeId, name:String, craft:SkillId, station:Station, tier:ItemRarity, makes:Made, quantity:u16, difficulty:u16, minutes:u16,
     fuel:Vec<(Stock,u16)>, parts:Vec<(Part,u16)>, keys:Vec<(ItemKindId,u16)>, ingredients:Vec<(IngredientNeed,u16)>, servings:Option<u8>, batch_days:u8, ages:bool, needs_cask:bool });
+impl RecipeDef {
+    /// Whether whoever follows the recipe has to bring a cask of their own. What is laid
+    /// down to stand can stand in a cellar's cask where its station is (a brewhouse lets
+    /// one, a cellar of one's own has one), so only what asks for a cask and is made at
+    /// once asks the maker for one.
+    pub fn brings_cask(&self)->bool {self.needs_cask&&self.batch_days==0}
+}
 definition!(
     /// `price` is what a tavern that serves it charges; `home_food` the dish of home it is
     /// an attempt at, or, where `genuine`, the dish of home itself: whoever it is the favourite
@@ -586,6 +593,23 @@ definition!(
     /// What a town or village has for those who live in it. `market_day` is a day of the
     /// week, 0..=6; `grocer_lacks` are the staples its grocer never has.
     TownDef { location:LocationId, tavern:String, describe:String, house_dish:ItemKindId, house_drink:ItemKindId, bathhouse_fee:Option<u16>, brewhouse:bool, kitchen_fee:u16, market_day:Option<u8>, grocer_lacks:Vec<ItemKindId> });
+definition!(
+    /// What brewing asks and gives beyond what one recipe says. A drink that stands in a
+    /// cask is drawn off by the cup: `cask_cups` of it for each the recipe makes. A
+    /// brewhouse lets a cask to whoever has none of their own for `cask_hire` col a day of
+    /// standing. When a batch is opened it may have gone wrong, each way with its own
+    /// chance in permille for someone whose craft reaches nowhere, less as far as it
+    /// reaches and never for a master: `bad_cask` (the cask tainted it and is lost with
+    /// it), `spoil` (it turned sour and nothing of it is fit) and `stuck` (the ferment
+    /// stuck: it comes out at the lowest grade and half the cups). A drink that does not
+    /// age keeps `keeps_days` once ready and then loses a grade every `age-days` it is
+    /// left, down to the lowest.
+    #[derive(Default)] BrewingDef { cask_cups:u8, cask_hire:u16, bad_cask:u16, spoil:u16, stuck:u16, keeps_days:u8 });
+definition!(
+    /// What a town's water, grain and fruit do to a drink of one kind laid down in its
+    /// cellars: `grade` more or less than the brewer's hand alone would make it, and
+    /// `says` how it is told.
+    CellarDef { town:LocationId, favours:DrinkKind, grade:i8, says:String });
 definition!(
     /// A floor's climate and what it is short of. `weather` shares a day's draw in
     /// permille; `tempering_keys` are the keys tempering may ask for there.
@@ -819,6 +843,14 @@ impl crate::Content {
     pub fn feast_on(&self,day:u32)->Option<&FeastDayDef> { let of_year=day%DAYS_PER_YEAR; self.feast_days.iter().find(|feast|u32::from(feast.day_of_year)==of_year) }
     /// The town or village a place is, where the pack says what it has.
     pub fn town(&self,location:LocationId)->Option<&TownDef> { self.towns.iter().find(|town|town.location==location) }
+    /// The grades a town's cellars add to or take from a drink a recipe makes when it is
+    /// laid down there: the sum of what the town's cellars say of that kind of drink, and
+    /// nothing for anything that is not a drink.
+    pub fn cellar_character(&self,location:LocationId,recipe:&RecipeDef)->i8 {
+        let Made::Item(kind)=recipe.makes else {return 0;};
+        let Some(drink)=self.drinks.iter().find(|drink|drink.item==kind) else {return 0;};
+        self.cellars.iter().filter(|cellar|cellar.town==location&&cellar.favours==drink.kind).map(|cellar|cellar.grade).fold(0i8,|sum,grade|sum.saturating_add(grade))
+    }
 }
 /// The days of a year. The calendar is the real one, so this is a fact about it.
 pub const DAYS_PER_YEAR:u32=365;

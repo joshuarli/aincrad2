@@ -1157,6 +1157,25 @@ macro_rules! native_chronicles {
                 maker: PlayerId => actor("maker", Person, false, 0),
                 grade: i32 => value("grade", Number, false, 0),
             }
+            BreweryOpened("brewery-opened", false, None) {
+                brewer: PlayerId => actor("brewer", Person, false, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+            }
+            VintageLaid("vintage-laid", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+                weather: i32 => second("weather", Number, false, 0),
+            }
+            BatchSpoiled("batch-spoiled", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+                fault: i32 => second("fault", Number, false, 0),
+            }
+            BatchInherited("batch-inherited", false, None) {
+                heir: PlayerId => actor("heir", Person, false, 0),
+                deceased: PlayerId => actor("deceased", Person, false, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+            }
             MadeRare("made-rare", false, None) {
                 maker: PlayerId => actor("maker", Person, false, 0),
                 customer: Option<PlayerId> => actor_optional("customer", Person, true, 0),

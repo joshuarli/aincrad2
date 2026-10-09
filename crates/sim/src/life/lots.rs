@@ -74,8 +74,11 @@ pub fn lot_words(world:&World,event:&ChronicleEvent,text:&mut String) {
     if text.contains("{lot}") {
         let (id,qty)=lot_of_value(event.value);
         let lot=world.lots[id.index()];
-        let whose=world.chronicle[lot.origin.index()].actors.first().map_or("nobody",|maker|content.names[world.players[maker.index()].name.index()].as_str());
-        *text=text.replace("{lot}",&format!("{qty} of {whose}'s {}",content.items[lot.kind.index()].name));
+        let origin=&world.chronicle[lot.origin.index()];
+        let whose=origin.actors.first().map_or("nobody",|maker|content.names[world.players[maker.index()].name.index()].as_str());
+        // What was drawn from a vintage goes by the vintage's name wherever it goes.
+        let vintage=if world.content.runtime.chronicle(ChronicleName::VintageLaid)==Some(origin.kind) {format!(", of {}",crate::life::making::vintage_words(origin))} else {String::new()};
+        *text=text.replace("{lot}",&format!("{qty} of {whose}'s {}{vintage}",content.items[lot.kind.index()].name));
     }
 }
 
@@ -109,7 +112,14 @@ impl World {
     /// Begins following `count` of a kind and grade that `holder` has just put in their
     /// pantry, as what `origin` tells of. Past the bounds on lots it is left unfollowed.
     pub(crate) fn follow_lot(&mut self,holder:PlayerId,kind:ItemKindId,grade:u8,count:u16,origin:EventId,of:Option<LotId>) {
-        if !self.kind_is_followed(kind)||count==0||count>MAX_LOT_COUNT||self.lots.len()>=1<<LOT_BITS {return;}
+        if !self.kind_is_followed(kind) {return;}
+        self.start_lot(holder,kind,grade,count,origin,of);
+    }
+    /// Begins following what was drawn from a vintage, whatever its kind: what was laid
+    /// down to age is told by its name wherever it goes, to whoever drinks or sells it.
+    pub(crate) fn follow_vintage(&mut self,holder:PlayerId,kind:ItemKindId,grade:u8,count:u16,origin:EventId) {self.start_lot(holder,kind,grade,count,origin,None);}
+    fn start_lot(&mut self,holder:PlayerId,kind:ItemKindId,grade:u8,count:u16,origin:EventId,of:Option<LotId>) {
+        if count==0||count>MAX_LOT_COUNT||self.lots.len()>=1<<LOT_BITS {return;}
         let lot=LotId(u32::try_from(self.lots.len()).expect("checked to fit"));
         self.lots.push(Lot {kind,grade,count,origin,of});
         self.hold_lot(holder,LotHeld {lot,qty:count});

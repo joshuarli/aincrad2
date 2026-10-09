@@ -160,6 +160,8 @@ pub(super) const SPECS:&[Spec]=&[
     Spec {section:"Trades",marker:"Repairs done by a player",gate:false,kind:CheckpointKind::Day,bands:["at least 10%","at least 25%","at least 40%"]},
     Spec {section:"Trades",marker:"Makers who sold to or made for at least three different people that week",gate:false,kind:CheckpointKind::Day,bands:["at least 30%","at least 45%","at least 60%"]},
     Spec {section:"Trades",marker:"Those who took up a trade and dropped it within a week",gate:false,kind:CheckpointKind::Day,bands:["at most 30%","at most 25%","at most 20%"]},
+    Spec {section:"Trades",marker:"Brewers with a brewery: a drink of theirs laid down to stand",gate:false,kind:CheckpointKind::Day,bands:["n/a","at least 1","at least 1"]},
+    Spec {section:"Trades",marker:"Vintages laid down that were later sold or came to an heir",gate:false,kind:CheckpointKind::Day,bands:["n/a","n/a","at least 1"]},
     Spec {section:"Quests",marker:"Have finished at least one quest",gate:false,kind:CheckpointKind::Day,bands:["at least 15%","at least 30%","at least 50%"]},
     Spec {section:"Quests",marker:"Quests of an open floor finished by somebody within a week of its opening",gate:false,kind:CheckpointKind::Day,bands:["at least 50%","at least 60%","at least 60%"]},
     Spec {section:"Quests",marker:"Quests taken up and abandoned",gate:false,kind:CheckpointKind::Day,bands:["at most 40%","at most 35%","at most 30%"]},
