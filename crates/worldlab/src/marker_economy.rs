@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 
 const ECONOMY: &str = "The economy";
 const TRADES: &str = "Trades";
-const ECONOMY_ROWS: [&str; 26] = [
+const ECONOMY_ROWS: [&str; 27] = [
     "Coin leaving the world in the week, against coin entering it",
     "Coin held by the richest tenth",
     "Coin lying in dead estates",
@@ -20,7 +20,7 @@ const ECONOMY_ROWS: [&str; 26] = [
     "Days from being able to afford the next upgrade to having it, median on the front",
     "Upgrades done by player smiths",
     "Made goods in use, sold or eaten within a week of making",
-    "Meals eaten that a player cooked",
+    "Fresh-meal share: dishes a person cooked for a sitting, of every serving of food eaten",
     "Fish caught that are eaten or cooked, not sold to a shop",
     "A full-time maker's median weekly net income against a hunter's",
     "The poorest tenth who slept in a bed and ate that day",
@@ -29,13 +29,14 @@ const ECONOMY_ROWS: [&str; 26] = [
     "Days of field earnings to buy what the next boss's level wants (the next plus, armour, three potions)",
     "Median purse growth in the week",
     "Goods bought from players, of goods bought, by value",
-    "Days a town's shops had no potion, plain meal or plain weapon to sell",
+    "Days a town had no potion or plain weapon on its shelves, or no meal to be had from any source",
     "Bulk prices against their authored start",
     "Spread of a material's price between towns",
     "Fresh meals cooked by someone other than the eater",
     "Meals served at counters (houses, stalls and bars), per living person per week",
     "Counters standing: houses, stalls and bars",
     "Drinks poured over a counter, of drinks drunk",
+    "Col food takes out of the world (shop makings, cooking fees, stall pitches), of all col taken out",
 ];
 const TRADE_ROWS: [&str; 10] = [
     "Living practitioners of each of the eight",
@@ -202,15 +203,86 @@ fn payment_delta(now: &World, before: &World) -> (i64, i64) {
     (payments, goods_value)
 }
 
+/// Col paid between people for food or ingredients by exchange: each payment obligation met
+/// (since `before`, when given) on an exchange whose other side hands over food or ingredients.
+pub(super) fn food_exchanges(now: &World, before: Option<&World>) -> i64 {
+    let food = |goods: &[Good]| goods.iter().any(|good| match good {
+        Good::Graded {kind,..} | Good::Items {kind,..} => matches!(now.content.items.get(kind.index()).map(|def|def.kind), Some(ItemKind::Food | ItemKind::Ingredient)),
+        _ => false,
+    });
+    let mut col = 0;
+    for commitment in &now.standing.commitments {
+        let Proposal::Exchange {give,want,..} = &commitment.proposal else { continue; };
+        let prior = before.and_then(|before|before.standing.commitments.get(commitment.id.index()));
+        for (index, obligation) in commitment.obligations.iter().enumerate() {
+            if obligation.status != OStatus::Met || prior.and_then(|old|old.obligations.get(index)).is_some_and(|old|old.status==OStatus::Met) { continue; }
+            let amount = match &obligation.duty {
+                Duty::Pay(amount) => i64::from(*amount),
+                Duty::Give(bundle) => bundle.goods.iter().filter_map(|good|match good {Good::Col {amount}=>Some(i64::from(*amount)),_=>None}).sum(),
+                _ => 0,
+            };
+            if amount > 0 && food(if obligation.who==commitment.created_by {&want.goods} else {&give.goods}) { col += amount; }
+        }
+    }
+    col
+}
+
+/// What the passive capture says food cost in col, within `window` (after its first minute, up
+/// to and including its last) or over the whole capture: col paid out of the world in cooking
+/// fees and in stalls' pitches, and col passed from diners to keepers for dishes and for drinks
+/// at counters.
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+pub(super) struct FoodCol { pub kitchens: i64, pub pitches: i64, pub counter_dishes: i64, pub counter_drinks: i64 }
+pub(super) fn food_col(world: &World, events: &[TuningEvent], window: Option<(u32, u32)>) -> FoodCol {
+    use a2_sim::tuning_trace::FoodFee;
+    let within = |time: &a2_base::SimTime| window.is_none_or(|(from, to)| time.0 > from && time.0 <= to);
+    let mut col = FoodCol::default();
+    for event in events {match event {
+        TuningEvent::FoodFee {time,col:paid,fee,..} if within(time) => {
+            let held = if *fee == FoodFee::Kitchen { &mut col.kitchens } else { &mut col.pitches }; *held += i64::from(*paid);
+        },
+        TuningEvent::Served {time,item,price,..} if within(time) => {
+            let held = if world.content.items.get(item.index()).is_some_and(|def|def.kind==ItemKind::Drink) { &mut col.counter_drinks } else { &mut col.counter_dishes }; *held += i64::from(*price);
+        },
+        _ => {},
+    }}
+    col
+}
+
+/// Food in the money of the week: what it takes out of the world (makings and any dish bought
+/// from shops, which the ledger counts as its food sink; station hours spent cooking; stalls'
+/// pitches), of all col taken out, with what it passes between people beside it (dishes and
+/// drinks paid for at counters, and food and ingredients sold by exchange) and the col in the
+/// world at both ends of the week. A payment at a counter is a transfer and is not a sink.
+fn food_money(context: &super::balance_markers::Context<'_>, world: &World, before: &World, delta: &a2_sim::ledger::Ledger, day: u32) -> Result<Value> {
+    use a2_sim::ledger::MoneySink;
+    let Some(events) = context.events.filter(|_|super::meal_share::covers(context.trace_from_minute,before.time.0)) else {
+        return Ok(missing(ECONOMY,ECONOMY_ROWS[26],day,"passive capture of cooking fees and counter payments does not cover the seven-day window"));
+    };
+    let sinks = i64::try_from(delta.money_sinks.iter().sum::<u64>())?;
+    let shop = i64::try_from(delta.money_sinks[MoneySink::Food as usize])?;
+    let col = food_col(world,events,Some((before.time.0,world.time.0)));
+    let removed = shop+col.kitchens+col.pitches;
+    let mut row = fraction(ECONOMY,ECONOMY_ROWS[26],day,removed,sinks);
+    let exchanged = food_exchanges(world,Some(before));
+    row["details"] = json!({"from_minute":before.time.0,"through_minute":world.time.0,
+        "removed":{"shop_makings_and_food":shop,"cooking_fees":col.kitchens,"stall_pitches":col.pitches,"total":removed},
+        "passed_between_people":{"dishes_at_counters":col.counter_dishes,"drinks_at_counters":col.counter_drinks,"food_and_ingredients_by_exchange":exchanged,"total":col.counter_dishes+col.counter_drinks+exchanged},
+        "all_col_removed":sinks,"col_in_the_world":{"at_start":before.ledger_holdings().col,"at_end":world.ledger_holdings().col},
+        "meaning":"col food takes out of the world, of all col taken out in the week; payments at counters and sales between people are transfers, shown beside it"});
+    Ok(row)
+}
+
 fn weekly(context: &super::balance_markers::Context<'_>, world: &World, day: u32, rows: &mut [Value]) -> Result<()> {
     let span=7*a2_base::time::MINUTES_PER_DAY;
     let start=world.time.0.saturating_sub(span);
     let before=(start.is_multiple_of(a2_base::time::MINUTES_PER_DAY)).then(||context.day(start/a2_base::time::MINUTES_PER_DAY)).flatten();
     let Some(before) = before.filter(|before|before.time.0==start) else {
-        for index in [0,3,17,18] { rows[index]=missing(ECONOMY,ECONOMY_ROWS[index],day,"exact snapshot at start of the seven-day window is unavailable"); }
+        for index in [0,3,17,18,26] { rows[index]=missing(ECONOMY,ECONOMY_ROWS[index],day,"exact snapshot at start of the seven-day window is unavailable"); }
         return Ok(());
     };
     let delta = world.ledger.delta(&before.ledger)?;
+    rows[26]=food_money(context,world,before,&delta,day)?;
     let sources = i64::try_from(delta.money_sources.iter().sum::<u64>())?;
     let sinks = i64::try_from(delta.money_sinks.iter().sum::<u64>())?;
     rows[0]=fraction(ECONOMY,ECONOMY_ROWS[0],day,sinks,sources);
@@ -282,31 +354,68 @@ fn fish(world: &World, day: u32) -> Value {
     row["details"]=json!({"per_kind":details,"angler_catches":total_catches,"scope":"physical fish inputs eaten or used in recipes; shop sales excluded"});row
 }
 
-/// Authored vendor shelves have no quantity or replenishment state. Availability is
-/// therefore fixed for each open town, and its opening timestamp bounds exposure.
-fn shop_absence(world: &World, day: u32) -> Value {
-    let end=world.time.0;let from=end.saturating_sub(7*a2_base::time::MINUTES_PER_DAY);
-    let mut towns=Vec::new();
+/// Whether a person with col can always cook themselves a meal in a town: its shelves sell
+/// everything some plain fare asks for (plain fare needs no craft slotted), the town has a fire
+/// anyone may cook that fare at for its fee, and a table to eat it at. Shelves are authored and
+/// unlimited, so this holds or fails for the whole of a town's open days.
+fn makings_on_the_shelves(world: &World, town: LocationId) -> bool {
+    use a2_content::{IngredientNeed, Made};
+    let content = &world.content;
+    if !content.seat_at(town) { return false; }
+    let shelves: BTreeSet<ItemKindId> = content.vendors.iter().filter(|vendor| vendor.location == town).flat_map(|vendor| vendor.stock.iter().map(|stock| stock.item)).collect();
+    content.recipes.iter().filter(|recipe| content.plain_fare(recipe) && matches!(recipe.makes, Made::Item(kind) if content.cooked_dish(kind)))
+        .filter(|recipe| recipe.fuel.is_empty() && recipe.parts.is_empty() && recipe.keys.is_empty() && content.public_station(town, recipe.station).is_some())
+        .any(|recipe| recipe.ingredients.iter().all(|(need, _)| match need {
+            IngredientNeed::Item(kind) => shelves.contains(kind),
+            IngredientNeed::AnyOf(group) => shelves.iter().any(|kind| content.food_group(*kind) == Some(*group) && content.sound_in(recipe.id, *kind)),
+        }))
+}
+
+/// Day by day over the week to the day, whether each open town had a healing draught and a
+/// plain weapon on its shelves and a meal to be had from any source by a person with col: a
+/// cooked dish on a shelf, the makings of plain fare on its shelves with a fire and a table to
+/// cook and eat it at, or a dish served at a counter there that day. Shelves are authored with
+/// unlimited quantities and no replenishment state, so only counters change from day to day,
+/// and they are read from the passive capture of what was served. A town's opening bounds its
+/// exposure.
+fn town_supply(world: &World, events: Option<&[TuningEvent]>, trace_from: Option<u32>, day: u32) -> Value {
+    const DAY: u32 = a2_base::time::MINUTES_PER_DAY;
+    let end=world.time.0;let from=end.saturating_sub(7*DAY);
+    let served=events.filter(|_|super::meal_share::covers(trace_from,from));
+    let mut towns=Vec::new();let mut unread=Vec::new();
     for town in &world.content.towns {
         let Some(floor)=world.content.floors.iter().position(|floor|floor.locations.contains(&town.location)) else {continue;};
         let Some(opened)=world.floors[floor].opened.as_ref() else {continue;};
-        let mut potion=false;let mut meal=false;let mut weapon=false;
+        let mut potion=false;let mut dish=false;let mut weapon=false;
         for stock in world.content.vendors.iter().filter(|vendor|vendor.location==town.location).flat_map(|vendor|&vendor.stock) {
             potion|=world.content.remedy(stock.item).is_some_and(|remedy|matches!(remedy.kind,a2_content::RemedyKind::QuickDraught|a2_content::RemedyKind::SlowDraught));
-            meal|=world.content.items[stock.item.index()].kind==ItemKind::Food;
+            dish|=world.content.items[stock.item.index()].kind==ItemKind::Food;
             weapon|=world.content.items[stock.item.index()].kind==ItemKind::Weapon;
         }
-        let days=(from/a2_base::time::MINUTES_PER_DAY..end.div_ceil(a2_base::time::MINUTES_PER_DAY)).filter(|elapsed|{
-            let finish=(elapsed+1)*a2_base::time::MINUTES_PER_DAY;
-            opened.at.0<finish.min(end)
-        }).count();
-        towns.push(json!({"town":town.location.0,"open_days":days,"missing_potion":!potion,"missing_meal":!meal,"missing_weapon":!weapon,"days_without_any_required_good":if potion&&meal&&weapon {0}else{days}}));
+        let makings=makings_on_the_shelves(world,town.location);
+        let days:Vec<u32>=(from/DAY..end.div_ceil(DAY)).filter(|elapsed|opened.at.0<((elapsed+1)*DAY).min(end)).collect();
+        // A meal every day from the shelves, or else the days a counter there served a dish.
+        let (counter_days,meal_days)=if dish||makings {(None,days.len())} else if let Some(events)=served {
+            let served_on:BTreeSet<u32>=events.iter().filter_map(|event|match event {
+                TuningEvent::Served {time,location,item,..} if *location==town.location&&time.0>from&&time.0<=end&&world.content.items.get(item.index()).is_some_and(|def|def.kind==ItemKind::Food)=>Some(time.0.saturating_sub(1)/DAY),
+                _=>None,
+            }).collect();
+            let fed=days.iter().filter(|elapsed|served_on.contains(elapsed)).count();(Some(fed),fed)
+        } else {unread.push(town.location.0);continue;};
+        let short=if potion&&weapon {days.len()-meal_days} else {days.len()};
+        towns.push(json!({"town":town.location.0,"open_days":days.len(),"missing_potion":!potion,"missing_weapon":!weapon,"cooked_dish_on_a_shelf":dish,"makings_of_plain_fare_on_the_shelves":makings,
+            "days_a_counter_served_a_dish":counter_days,"days_with_a_meal_to_be_had":meal_days,"days_without_any_required_good":short}));
+    }
+    if !unread.is_empty() {
+        let mut row=missing(ECONOMY,ECONOMY_ROWS[19],day,"a town without a meal's makings on its shelves can be read only from the passive capture of counters, which does not cover the week");
+        row["details"]=json!({"towns_unread":unread,"per_town":towns});return row;
     }
     let Some(maximum)=towns.iter().filter_map(|town|town["days_without_any_required_good"].as_i64()).max() else {
         return missing(ECONOMY,ECONOMY_ROWS[19],day,"no open authored town was observed in the window");
     };
     let mut row=count(ECONOMY,ECONOMY_ROWS[19],day,maximum);
-    row["details"]=json!({"from_minute":from,"through_minute":end,"aggregation":"most days missing any required good in one town","per_town":towns,"shelf_contract":"authored quantities are unlimited; no dynamic shop stock state","plain_goods":"ordinary authored shelf weapon or meal, and quick or slow healing draught"});row
+    row["details"]=json!({"from_minute":from,"through_minute":end,"aggregation":"most days in one town missing a healing draught or a plain weapon on its shelves, or a meal to be had from any source","per_town":towns,
+        "shelf_contract":"authored quantities are unlimited; no dynamic shop stock state","meal":"a cooked dish on a shelf; or every line of some plain fare on the town's shelves, with a public fire for it and a table; or a dish served at a counter there that day"});row
 }
 
 pub(super) fn observe(context: &super::balance_markers::Context<'_>) -> Result<Vec<Value>> {
@@ -350,7 +459,7 @@ pub(super) fn observe(context: &super::balance_markers::Context<'_>) -> Result<V
         economy[13]=poorest_day(world,context.events,context.trace_from_minute,context.passive_gate_records,day);
         weekly(context,world,day,&mut economy)?;
         prices(world,day,&mut economy);
-        economy[19]=shop_absence(world,day);
+        economy[19]=town_supply(world,context.events,context.trace_from_minute,day);
         let mut practitioners=Vec::new();
         for name in SKILLS {
             let count=world.content.runtime.skill(name).map(|skill|living.iter().filter(|player|has_skill(world,player,skill)).count());
@@ -478,6 +587,57 @@ mod tests {
         let row=fraction(TRADES,TRADE_ROWS[2],14,0,0);
         assert_eq!(row["status"],"unobserved");assert!(row["value_milli"].is_null());
         assert_eq!(row["reason"],"zero denominator");assert_eq!(row["denominator"],0);
+    }
+    #[test]
+    fn food_takes_col_out_of_the_world_in_fees_and_passes_it_between_people_at_counters_and_by_exchange() {
+        use a2_protocol::{Bundle,Window};
+        use a2_sim::state::{CPhase,Commitment,Obligation};
+        use a2_sim::tuning_trace::FoodFee;
+        let mut before=world();let at=before.players[0].body.location;
+        let dish=before.content.dishes.iter().find(|dish|before.content.cooked_dish(dish.item)).unwrap().item;
+        let drink=before.content.items.iter().find(|item|item.kind==ItemKind::Drink).unwrap().id;
+        let fee=|time:u32,col:u32,fee:FoodFee|TuningEvent::FoodFee {time:a2_base::SimTime(time),player:PlayerId(0),col,fee};
+        let served=|time:u32,item:ItemKindId,price:u32|TuningEvent::Served {time:a2_base::SimTime(time),keeper:PlayerId(0),diner:PlayerId(1),location:at,item,grade:2,price,counter:a2_protocol::CounterKind::House};
+        let events=[fee(50,6,FoodFee::Kitchen),fee(60,2,FoodFee::Pitch),fee(500,2,FoodFee::Pitch),served(70,dish,5),served(80,drink,3)];
+        assert_eq!(food_col(&before,&events,Some((0,100))),FoodCol {kitchens:6,pitches:2,counter_dishes:5,counter_drinks:3},"only what fell in the window");
+        assert_eq!(food_col(&before,&events,None).pitches,4);
+        // Col for a dish across the table is food sold by exchange; col for a weapon is not.
+        let window=Window {start:a2_base::SimTime(0),end:a2_base::SimTime(1440)};
+        let make=|id,give:Bundle,want:Bundle|Commitment {id:CommitmentId(id),created:a2_base::SimTime(0),created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Exchange {give:give.clone(),want,at,window:window.clone()},window:window.clone(),location:Some(at),obligations:vec![Obligation {who:PlayerId(0),duty:Duty::Give(give),status:OStatus::Pending}],phase:CPhase::Open,via:None,receipt:None};
+        let col=|amount|Bundle {goods:vec![Good::Col {amount}]};
+        before.standing.commitments.push(make(0,col(12),Bundle {goods:vec![Good::Graded {kind:dish,grade:2,qty:1}]}));
+        before.standing.commitments.push(make(1,col(60),Bundle {goods:vec![Good::Item {item:before.players[1].weapon.unwrap()}]}));
+        let mut after=before.clone();
+        assert_eq!(food_exchanges(&after,Some(&before)),0,"a promise is not a payment");
+        for commitment in &mut after.standing.commitments {commitment.obligations[0].status=OStatus::Met;}
+        assert_eq!(food_exchanges(&after,Some(&before)),12);
+        assert_eq!(food_exchanges(&after,Some(&after)),0,"a payment counted before is not counted again");
+        assert_eq!(food_exchanges(&after,None),12);
+    }
+    #[test]
+    fn a_town_has_a_meal_every_day_its_shelves_hold_the_makings_and_otherwise_only_on_days_a_counter_there_served_one() {
+        const DAY:u32=a2_base::time::MINUTES_PER_DAY;
+        let mut world=world();world.time=a2_base::SimTime(7*DAY);
+        let town=world.content.locations.iter().find(|location|location.name=="Town of Beginnings").unwrap().id;
+        assert!(makings_on_the_shelves(&world,town),"the first town's grocers sell what plain fare asks, and it has a public kitchen and a table");
+        // The same world with no food or ingredient on any shelf: only a counter can feed a town.
+        let mut content=crate::test_support::content().clone();
+        content.population.count=10;content.population.cast=false;
+        let items=content.items.clone();
+        for vendor in &mut content.vendors {vendor.stock.retain(|stock|!matches!(items[stock.item.index()].kind,ItemKind::Ingredient|ItemKind::Food));}
+        let mut bare=World::new(&content,&a2_battle::BattlePack::default(),1);bare.time=a2_base::SimTime(7*DAY);
+        assert!(!makings_on_the_shelves(&bare,town));
+        assert_eq!(town_supply(&bare,Some(&[]),Some(DAY),7)["status"],"unobserved","a capture begun after the week opened cannot say which days a counter served");
+        let dish=bare.content.dishes.iter().find(|dish|bare.content.cooked_dish(dish.item)).unwrap().item;
+        let served=vec![TuningEvent::Served {time:a2_base::SimTime(6*DAY+100),keeper:PlayerId(1),diner:PlayerId(0),location:town,item:dish,grade:2,price:5,counter:a2_protocol::CounterKind::Stall}];
+        let row=town_supply(&bare,Some(&served),Some(0),7);
+        assert_eq!(row["status"],"observed");
+        let first=row["details"]["per_town"].as_array().unwrap().iter().find(|row|row["town"]==town.0).unwrap().clone();
+        assert_eq!((first["days_a_counter_served_a_dish"].clone(),first["days_with_a_meal_to_be_had"].clone()),(json!(1),json!(1)),"the one day a stall there served a dish");
+        let open=first["open_days"].as_u64().unwrap();
+        let shelved=first["missing_potion"]==false&&first["missing_weapon"]==false;
+        assert_eq!(first["days_without_any_required_good"].as_u64().unwrap(),if shelved {open-1} else {open});
+        assert!(row["numerator"].as_u64().unwrap()>=first["days_without_any_required_good"].as_u64().unwrap(),"the row is the worst town's");
     }
     #[test]
     fn absent_provenance_retains_the_reason_instead_of_inventing_a_count() {

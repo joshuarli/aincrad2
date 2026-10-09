@@ -426,7 +426,7 @@ a saved run with a tree's current patterns.
 
 ### 5.1 The corpus
 
-`content/rules/story/` holds 67 storylets in six files:
+`content/rules/story/` holds 75 storylets in seven files:
 
 | File | What it recognises |
 |---|---|
@@ -436,6 +436,7 @@ a saved run with a tree's current patterns.
 | `intrigue.kdl` | thieves seen and posted, friends who broke faith, rivals, and guild aims, offices, pacts, plots and halls |
 | `nerve-tempo.kdl` | nerve and leadership: who broke at the door, held where others ran, turned fights, pushed on, was confided in |
 | `relationships.kdl` | courtship, marriage, care, affairs and false accusations, reconciliation, widowhood |
+| `trades.kdl` | work done for other people's tables: the cook everyone waits for (five different diners came to one counter for a fine dish), a regular at a counter, a stall that became a house, an apprentice cook who opened a counter, a pupil who took pupils, the last meal at a host's table, a crop lost to blight and grown again, a brewer's casks carried on by the heir. Written from the chronicle kinds the counters, apprenticeships, gardens and breweries record, before saved runs were read for them: each is to be confirmed or dropped against a full-length batch (rule 1) |
 
 The tallies latch: `recurring-party` is recognised on the day the same three people hunt
 together for the eighth time. `low-risk-town-stayers` is not a pattern (rule 8) but the
@@ -580,8 +581,10 @@ keep rarity scores of their own, and the Monument lists every death in order.
 ## 8. Open
 
 - **The chronicle cannot say some wanted shapes.** Shapes looked for and not writable
-  until something is recorded: the cook everyone waits for (`fine-meal` has no cook), the
-  angler's secret (a catch does not say its water), the book nobody would sell (a refusal
+  until something is recorded: the angler's secret (a catch does not say its water), a
+  vintage sold far from its cellar (a sale names its lot as a number, which a pattern cannot
+  join to the laying down), a field hunted out (no event records a place's game running
+  low), the book nobody would sell (a refusal
   does not name what was asked for as a typed field; it names its commitment), drowning
   grief as nights of drinking (no event for a night out), and a secret that got out (the
   slip records the fact's kind alone). Tried in saved runs and not seen, so not written:

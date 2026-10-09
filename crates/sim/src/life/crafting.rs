@@ -319,6 +319,9 @@ impl World {
         let short=plan.fee.saturating_sub(self.players[id.index()].wallet);
         if short>0&&let Some(cid)=commission {self.advance_from_order(id,cid,short);}
         self.pay_sink(id,plan.fee, crate::ledger::MoneySink::Station)?;self.ledger.service(crate::ledger::Service::Station,u64::from(plan.fee));
+        if plan.fee>0&&self.tuning_trace.is_some()&&matches!(def.makes,Made::Item(kind) if self.content.items[kind.index()].kind==a2_content::ItemKind::Food) {
+            self.tuning_event(crate::tuning_trace::TuningEvent::FoodFee {time:self.time,player:id,col:plan.fee,fee:crate::tuning_trace::FoodFee::Kitchen});
+        }
         if let Work::TakeApart {item}=plan.work {return self.take_apart(id,&def,item,location);}
         self.pay_fuel(id,&def.fuel)?;
         for &(part,qty) in &def.parts {self.take_parts(id,part,u8::try_from(qty).map_err(|_|Failure::InvalidParams)?, Some(crate::ledger::Loss::Recipe))?;}

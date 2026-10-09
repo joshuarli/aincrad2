@@ -352,3 +352,23 @@ fn a_fine_dish_served_at_a_counter_is_told_and_the_diner_remembers_who_served_it
     order(&mut world, R, dish, 1).unwrap();
     assert_eq!(told(&world, "counter-meal").len(), 1);
 }
+
+#[test]
+fn a_cooks_kitchen_hours_and_a_stalls_pitch_are_traced_as_col_food_takes_out_of_the_world() {
+    use crate::tuning_trace::{FoodFee, TuningEvent};
+    let mut world = world();
+    world.enable_tuning_trace();
+    give(&mut world, P, "Barley", 2, 2);
+    give(&mut world, P, "Milk", 2, 1);
+    let (wallet, pot) = (world.players[P.index()].wallet, recipe(&world.content, "porridge"));
+    cook(&mut world, P, pot).unwrap();
+    let kitchen = wallet - world.players[P.index()].wallet;
+    assert!(kitchen > 0, "the town's kitchen lets its hours for a fee");
+    let dish = porridge(&world);
+    act(&mut world, P, Act::OpenCounter { kind: CounterKind::Stall, menu: menu(dish, 4) }).unwrap();
+    world.day_counters();
+    let fees: Vec<(FoodFee, u32)> = world.take_tuning_trace().into_iter().filter_map(|event| match event { TuningEvent::FoodFee { player, col, fee, .. } if player == P => Some((fee, col)), _ => None }).collect();
+    let pitch = u32::from(world.content.counters.stall_fee);
+    assert_eq!(fees, [(FoodFee::Kitchen, kitchen), (FoodFee::Pitch, pitch), (FoodFee::Pitch, pitch)], "the kitchen's hours, the pitch at opening and the next day's");
+    world.validate_invariants().unwrap();
+}

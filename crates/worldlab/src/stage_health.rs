@@ -277,6 +277,7 @@ fn labor_skill(world:&World,action:&a2_protocol::Action)->Option<SkillId> {
     let skill=match action {
         Action::Fish {..}=>SkillName::Fishing,
         Action::Forage {..}=>SkillName::Foraging,
+        Action::Stalk {..}=>SkillName::Stalking,
         Action::Garden {..}=>SkillName::Gardening,
         Action::Make {recipe,..}=>return Some(world.content.recipes[recipe.index()].craft),
         Action::Hunt {..}|Action::FightBoss=>SkillName::Combat,
@@ -287,33 +288,85 @@ fn labor_skill(world:&World,action:&a2_protocol::Action)->Option<SkillId> {
     };world.content.runtime.skill(skill)
 }
 
+/// The trades the gathering-and-making rows count as a person's main work. Cooking is
+/// counted only as far as it was for other people (see `main_work`).
+const TRADE_SKILLS:[&str;8]=["fishing","foraging","stalking","gardening","cooking","mixing","tailoring","carpentry"];
+
+/// The craft a counter's hours are worked in, by the kind its keeper last opened it as at or
+/// before `at`: a bar's are mixing, a house's or a stall's cooking. A counter is kept only
+/// while it stands, and every opening is chronicled, so the latest opening is its kind.
+fn counter_craft(world:&World,openings:&[(u32,i32)],at:u32)->Option<SkillId> {
+    use a2_content::runtime::SkillName;
+    let (_,kind)=openings.iter().rev().find(|(time,_)|*time<=at)?;
+    world.content.runtime.skill(if *kind==a2_protocol::CounterKind::Bar as i32 {SkillName::Mixing} else {SkillName::Cooking})
+}
+
 // Main work is the largest timed labor total in the trailing week, ending in
 // ascending skill ID on ties. Combat, scouting, repair and first aid compete with
-// the six named trades. Travel and leisure are not labor; zero labor has no main work.
+// the named trades. Travel and leisure are not labor; zero labor has no main work.
+// Cooking is a trade only when it is for other people: a person's cooking minutes are
+// counted in the share of the servings of their cooking eaten in the week that someone
+// else ate (at a counter, a host's table, a hall's or a household's), and the hours a
+// counter is kept are all the keeper's craft. Cooking one's own supper is provisioning,
+// which the food-time reading measures; it is no more a trade than eating is.
 fn main_work(world:&World,events:Option<&[TuningEvent]>,trace_from:Option<u32>)->Value {
+    use a2_sim::tuning_trace::EatenFrom;
     let from=world.time.0.saturating_sub(7*DAY);
     if events.is_none()||trace_from.is_none_or(|start|start>from) {return unread("complete episode labor trace for the preceding week is required");}
+    let events=events.unwrap();
+    let cooking=world.content.runtime.skill(a2_content::runtime::SkillName::Cooking);
+    let opened=world.content.chronicle_kinds.iter().find(|kind|kind.name=="counter-opened").map(|kind|kind.id);
+    let mut openings=vec![Vec::<(u32,i32)>::new();world.players.len()];
+    for event in world.chronicle.iter().filter(|event|Some(event.kind)==opened&&event.time<=world.time) {
+        if let Some(keeper)=event.actors.first() {openings[keeper.index()].push((event.time.0,event.value));}
+    }
     let mut hours=vec![BTreeMap::<SkillId,u32>::new();world.players.len()];
-    for event in events.unwrap() {if let TuningEvent::Episode {player,action,observed_from,end,..}=event {
-        if !world.players[player.index()].is_alive() {continue;}
-        let Some(skill)=labor_skill(world,action) else {continue;};
-        let duration=end.0.min(world.time.0).saturating_sub(observed_from.0.max(from));
-        if duration>0 {*hours[player.index()].entry(skill).or_default()+=duration;}
+    let mut cooked=vec![0u32;world.players.len()];
+    // Servings of each cook's cooking eaten in the week: by others, and by the cook.
+    let mut eaten=vec![(0u64,0u64);world.players.len()];
+    for event in events {match event {
+        TuningEvent::Episode {player,action,observed_from,end,..}=>{
+            if !world.players[player.index()].is_alive() {continue;}
+            let duration=end.0.min(world.time.0).saturating_sub(observed_from.0.max(from));
+            if duration==0 {continue;}
+            let skill=match action {
+                a2_protocol::Action::KeepCounter {..}=>counter_craft(world,&openings[player.index()],observed_from.0),
+                _=>labor_skill(world,action),
+            };
+            let Some(skill)=skill else {continue;};
+            if Some(skill)==cooking&&matches!(action,a2_protocol::Action::Make {..}) {cooked[player.index()]+=duration;continue;}
+            *hours[player.index()].entry(skill).or_default()+=duration;
+        },
+        TuningEvent::Eaten {time,player,item,qty,from:EatenFrom::Cooked {by,..},..} if time.0>from&&*time<=world.time
+            &&world.content.items.get(item.index()).is_some_and(|def|def.kind==a2_content::ItemKind::Food)=>{
+            let tally=&mut eaten[by.index()];
+            if player==by {tally.1+=u64::from(*qty);} else {tally.0+=u64::from(*qty);}
+        },
+        _=>{},
     }}
+    let (mut cooking_minutes,mut for_others)=(0u64,0u64);
+    if let Some(cooking)=cooking {
+        for (index,minutes) in cooked.iter().enumerate().filter(|(_,minutes)|**minutes>0) {
+            let (others,own)=eaten[index];
+            let share=if others+own==0 {0} else {u32::try_from(a2_base::fixed::mul_div(i64::from(*minutes),i64::try_from(others).expect("a week's servings fit"),i64::try_from(others+own).expect("a week's servings fit"))).expect("a share of minutes fits")};
+            cooking_minutes+=u64::from(*minutes);for_others+=u64::from(share);
+            if share>0 {*hours[index].entry(cooking).or_default()+=share;}
+        }
+    }
     let mut by_skill=BTreeMap::<SkillId,Vec<u32>>::new();
     for player in world.players.iter().filter(|player|player.is_alive()) {
         if let Some((skill,_))=hours[player.id.index()].iter().min_by_key(|(skill,minutes)|(std::cmp::Reverse(**minutes),**skill)) {by_skill.entry(*skill).or_default().push(player.id.0);}
     }
     let living=world.players.iter().filter(|player|player.is_alive()).count();
-    let targets=["fishing","foraging","cooking","mixing","tailoring","carpentry"];
     let mut rows=BTreeMap::new();let mut maximum=0;let mut all=0;
     for skill in &world.content.skills {
         let people=by_skill.get(&skill.id).cloned().unwrap_or_default();
-        if targets.contains(&skill.name.as_str()) {maximum=maximum.max(people.len());all+=people.len();}
+        if TRADE_SKILLS.contains(&skill.name.as_str()) {maximum=maximum.max(people.len());all+=people.len();}
         let mut value=selected_share(&people,living);value["skill"]=json!(skill.name);rows.insert(skill.id.0.to_string(),value);
     }
     json!({"status":"measured","from_minute":from,"through_minute":world.time.0,"by_skill":rows,"maximum_target_trade":share(maximum,living),"all_target_trades":share(all,living),
-        "definition":"main work is the largest timed labor total in the preceding seven days, ties ascending skill ID; instantaneous buying and selling has no working duration; people with no timed labor have no main work"})
+        "trades":TRADE_SKILLS,"cooking":{"minutes_cooked":cooking_minutes,"minutes_counted_as_cooking_for_others":for_others},
+        "definition":"main work is the largest timed labor total in the preceding seven days, ties ascending skill ID; instantaneous buying and selling has no working duration; people with no timed labor have no main work; a cook's minutes count as cooking in the share of the servings of their cooking eaten in the week that others ate, and a counter's hours as its keeper's craft (mixing at a bar, cooking at a house or stall)"})
 }
 
 fn sleep_places(world:&World,events:Option<&[TuningEvent]>,trace_from:Option<u32>,gate_records:bool)->Value {
@@ -469,7 +522,7 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
         let smith=career.as_ref().and_then(|value|value["careers"].as_array()).and_then(|rows|rows.iter().find(|row|row["career"]=="smith")).cloned().unwrap_or_else(||absent.clone());add("Who is doing what","Smiths",smith);
         add("Who is doing what","Each of the seven careers",world.map(seven_careers).unwrap_or_else(||absent.clone()));
         let main_work=world.map(|world|main_work(world,context.events,context.trace_from_minute)).unwrap_or_else(||absent.clone());
-        for (marker,key) in [("Any one gathering or making trade (fishing, foraging, cooking, mixing, tailoring, carpentry) as a person's main work","maximum_target_trade"),("All gathering and making trades together","all_target_trades")] {
+        for (marker,key) in [("Any one gathering or making trade (fishing, foraging, stalking, gardening, cooking for others, mixing, tailoring, carpentry) as a person's main work","maximum_target_trade"),("All gathering and making trades together","all_target_trades")] {
             let mut value=main_work.get(key).cloned().unwrap_or_else(||main_work.clone());value["main_work_details"]=main_work.clone();add("Who is doing what",marker,value);
         }
         add("Who is doing what","Waking hours spent waiting with no step that can bind",world.map(|world|waiting_hours(world,context.events,context.trace_from_minute,context.passive_gate_records)).unwrap_or_else(||absent.clone()));
@@ -587,6 +640,37 @@ mod tests {
         assert_eq!(value["by_skill"][fish.index().to_string()]["numerator"],if fish<combat {2}else{1});
         assert_eq!(value["maximum_target_trade"]["denominator"],6);
         assert_eq!(main_work(&world,None,None)["status"],"unread");
+    }
+    #[test]
+    fn cooking_is_a_trade_only_for_what_others_ate_and_a_counters_hours_are_its_keepers_craft() {
+        use a2_content::runtime::SkillName;
+        use a2_sim::tuning_trace::EatenFrom;
+        let mut world=world();world.time=SimTime(14*DAY);
+        let skill=|name|world.content.runtime.skill(name).unwrap();
+        let (cooking,mixing,stalking)=(skill(SkillName::Cooking),skill(SkillName::Mixing),skill(SkillName::Stalking));
+        let recipe=world.content.recipes.iter().find(|recipe|recipe.craft==cooking&&matches!(recipe.makes,a2_content::Made::Item(kind) if world.content.cooked_dish(kind))).unwrap();
+        let id=recipe.id;let a2_content::Made::Item(dish)=recipe.makes else {unreachable!()};
+        let make=a2_protocol::Action::Make {recipe:id,item:None,patient:None,commission:None};
+        let at=world.players[0].body.location;
+        event(&mut world,"counter-opened",vec![PlayerId(2)],13*DAY,at,a2_protocol::CounterKind::Bar as i32);
+        let eaten=|time:u32,player:u32,by:u32|TuningEvent::Eaten {time:SimTime(time),player:PlayerId(player),location:at,item:dish,grade:2,qty:1,from:EatenFrom::Cooked {by:PlayerId(by),traded:false}};
+        let trace=vec![
+            // Two hours at the pot, and three of the four servings eaten by others: ninety minutes of trade.
+            episode(0,make.clone(),13*DAY,13*DAY+120),
+            eaten(13*DAY+130,0,0),eaten(13*DAY+131,1,0),eaten(13*DAY+132,3,0),eaten(13*DAY+133,4,0),
+            // Two hours cooking a supper eaten alone: provisioning, and no main work at all.
+            episode(1,make,13*DAY,13*DAY+120),eaten(13*DAY+140,1,1),
+            // An hour kept at the bar they opened: the mixer's trade.
+            episode(2,a2_protocol::Action::KeepCounter {hours:1},13*DAY+60,13*DAY+120),
+            // An hour stalking game: a gathering trade.
+            episode(3,a2_protocol::Action::Stalk {hours:1},13*DAY,13*DAY+60),
+        ];
+        let value=main_work(&world,Some(&trace),Some(0));
+        let people=|skill:SkillId|value["by_skill"][skill.index().to_string()]["people"].clone();
+        assert_eq!(people(cooking),json!([0]),"only the cook whose servings others ate works at cooking");
+        assert_eq!((people(mixing),people(stalking)),(json!([2]),json!([3])));
+        assert_eq!(value["cooking"],json!({"minutes_cooked":240,"minutes_counted_as_cooking_for_others":90}));
+        assert_eq!((value["all_target_trades"]["numerator"].clone(),value["maximum_target_trade"]["numerator"].clone()),(json!(3),json!(1)));
     }
     fn passive_initial(world:&World)->Vec<TuningEvent> {
         world.players.iter().flat_map(|player|[

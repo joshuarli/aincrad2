@@ -8,7 +8,7 @@ recorded decision, never left to drift. How a candidate is run and judged is in
 
 ## Gate and watch
 
-A row whose name is in **bold** is a **gate marker**. There are twenty-nine. A day or
+A row whose name is in **bold** is a **gate marker**. There are thirty-one. A day or
 floor checkpoint passes only with each of its gate markers met in the median seed and
 missed in no more than a quarter of seeds. Every other row is a **watch marker**: printed beside
 the gates in every batch, and a miss is listed, looked into and answered with a
@@ -65,6 +65,11 @@ acceptance is not automated.
 - **Waiting** is time in `Wait` with no bindable plan step, over time outside rest
   episodes. **Main work** is the skill domain with the largest timed labor in the
   preceding week, ties to the lower skill ID; buying and selling add no working time.
+  Cooking counts as labor only as far as it was for other people: a cook's minutes at the
+  pot count in the share of the servings of their cooking eaten that week that someone
+  else ate (at a counter, a host's table, a hall's or a household's), and the hours a
+  counter is kept count whole, as cooking at a house or a stall and as mixing at a bar.
+  Cooking one's own supper is provisioning, measured by food time, not a trade.
 - **Clear readings** use the protected winning boss fight and its clear snapshot. The
   survivor row counts attainment within five days even if the person later dies; a
   stalled or truncated follow-up window is unobserved.
@@ -98,7 +103,7 @@ here has no claim to be balanced.
 | Quests | Quests |
 | Coin, shops, markets, upgrades, gear | The economy |
 | Smithing, tailoring, carpentry, cooking, mixing, made parts, furnishings | Trades; The economy |
-| Fishing and foraging | Trades; The economy |
+| Fishing, foraging, stalking and gardening | Trades; The economy; Who is doing what; Cooking and provisioning |
 | Fare, wounds, sickness, first aid, remedies, habits | Body, food and medicine |
 | Nerve, marks and relief | Nerve |
 | Beds, homes, households, leisure, pastimes, feast days | Home and leisure |
@@ -133,7 +138,7 @@ used), **sheltering** (none of these).
 | Any one career | at most 40% | at most 40% | at most 35% |
 | Each of the seven careers | at least 2% | at least 2% | at least 2% |
 | Smiths | 1.5–4% | 2–4% | 2–5% |
-| **Any one gathering or making trade (fishing, foraging, cooking, mixing, tailoring, carpentry) as a person's main work** | at most 5% | at most 5% | at most 6% |
+| **Any one gathering or making trade (fishing, foraging, stalking, gardening, cooking for others, mixing, tailoring, carpentry) as a person's main work** | at most 5% | at most 5% | at most 6% |
 | All gathering and making trades together | 8–15% | 10–18% | 12–20% |
 | **Waking hours spent waiting with no step that can bind** | at most 8% | at most 5% | at most 5% |
 | Waking hours of the field and front spent recovering | at most 25% | at most 20% | at most 20% |
@@ -141,6 +146,17 @@ used), **sheltering** (none of these).
 Sheltering has a floor as well as a ceiling: a death game in which nobody hides is
 false. What is not allowed is sheltering that grows, or a support tier whose output
 nobody used.
+
+The two trade rows count stalking and gardening as gathering trades and cooking only as
+far as it was for other people (Reader definitions, main work). With everyone able to cook
+plain fare, a cook's own supper would otherwise make cooking the main work of half the
+world; the single-trade ceiling is meant to catch a world turned into provisioners, and a
+house cook or counter keeper who feeds others is that, where someone feeding themselves is
+not. The bands were set when cooking was a career of about one person in a hundred and are
+kept until a full-length batch measures the uptake of cooking for others, stalking and
+gardening; restating them then is a recorded decision. The details give each skill's
+people, the trades counted, and the week's cooking minutes against those counted as cooking
+for others.
 
 ## The front
 
@@ -199,7 +215,7 @@ Counted from the day the floor opens (day 0 for the first).
 | Days from being able to afford the next upgrade to having it, median on the front | at most 2 | at most 2 | at most 2 |
 | **Upgrades done by player smiths** | at least 15% | at least 30% | at least 50% |
 | Made goods in use, sold or eaten within a week of making | at least 60% | at least 70% | at least 75% |
-| Meals eaten that a player cooked | at least 5% | at least 10% | at least 20% |
+| **Fresh-meal share: dishes a person cooked for a sitting, of every serving of food eaten** | at least 20% | at least 45% | at least 65% |
 | Fish caught that are eaten or cooked, not sold to a shop | at least 25% | at least 40% | at least 50% |
 | Game taken per place, and places hunted out for more than a few days | at most 10% of places | at most 10% | at most 10% |
 | A full-time maker's median weekly net income against a hunter's | at least 50% | at least 60% | at least 70% |
@@ -209,16 +225,41 @@ Counted from the day the floor opens (day 0 for the first).
 | Days of field earnings to buy what the next boss's level wants (the next plus, armour, three potions) | 2–5 | 2–5 | 3–6 |
 | Median purse growth in the week | at most 60% | at most 40% | at most 30% |
 | Goods bought from players, of goods bought, by value | at least 5% | at least 15% | at least 25% |
-| Days a town's shops had no potion, plain meal or plain weapon to sell | none | none | none |
+| Days a town had no potion or plain weapon on its shelves, or no meal to be had from any source | none | none | none |
 | Bulk prices against their authored start | within 50% | within 50% | within 75% |
 | Spread of a material's price between towns | 5–40% | 5–40% | 5–40% |
 | **Fresh meals cooked by someone other than the eater** | at least 5% | at least 15% | at least 25% |
 | Meals served at counters (houses, stalls and bars), per living person per week | at least 1 | at least 2 | at least 3 |
 | Counters standing: houses, stalls and bars | at least 1 | at least 3 | at least 5 |
 | Drinks poured over a counter, of drinks drunk | at least 1% | at least 3% | at least 5% |
+| **Col food takes out of the world (shop makings, cooking fees, stall pitches), of all col taken out** | at least 3% | at least 3% | at least 3% |
 
-At 200 players about 1% of meals eaten were player-cooked and about 1% of fish caught
-went into a recipe. Those two rows are where the economy is known to be idle today.
+**The fresh-meal share** is the share of every serving of food eaten in the seven days to
+the day that was a dish a person cooked for a sitting, eaten at its table, by its cook or by
+anyone else; food that keeps (whoever made it), raw ingredients and found favourites are in
+the denominator only, and drinks in neither. Its bands are the first three points of the
+cooking ramp; the fourth, at least 80% on day 60 and after, is read from `meals.ramp` in
+`worldlab health` as the median of the trailing weeks from day 60 to the end of a run that
+reaches it ([COOKING-OVERHAUL.md](COOKING-OVERHAUL.md) §11.1). It replaced "Meals eaten that
+a player cooked", a watch row of 5 / 10 / 20% set when shops sold meals and about 1% of
+meals were cooked by anyone.
+
+**Fish caught that are eaten or cooked** reads the fish the waters gave (the ledger's found
+fish of every kind a water yields) against those eaten or put into a recipe; a fish sold to a
+cook and cooked counts, one sold to a shop does not. Its bands stand as they were and are to
+be met or beaten now that cooks want fish; it is unobserved when fish of those kinds also
+entered the world by any way but a catch, since a caught fish cannot then be told from
+another.
+
+**A meal to be had from any source** replaces "a plain meal to sell" now that no shop sells a
+meal: a town has one on a day when a shelf there sells a cooked dish, when its shelves sell
+every line of some plain fare and it has a fire anyone may cook that fare at and a table (a
+person with col can always cook a plain meal there: plain fare needs no craft slotted), or
+when a counter there served a dish that day, read from the passive capture. Shelves are
+authored with unlimited quantities, so the first two hold or fail for the whole of a town's
+open days; a town that has neither is unobserved unless the capture covers the week. The
+potion and the plain weapon are read from the shelves as before; the row is the most days
+one open town went short of any of the three.
 
 Stalking should take game without stripping the land, so that hunters spread out and move on.
 The game row (a watch) reads, at the checkpoint, the share of game places (one for each game of
@@ -237,6 +278,18 @@ fed so. Meals served at counters counts the dishes sold at houses, stalls and ba
 living person; counters standing counts the counters the living keep on the day; drinks
 poured over a counter is of every drink drunk, bottled or made. The bands of all four are
 starting proposals to be fixed against the first measured run.
+
+**Col food takes out of the world** keeps food a sink now that shop meals are gone: of all
+col taken out of the world in the seven days to the day (the ledger's sinks), the share
+spent on makings and any dish bought from shops (the ledger's food sink), on a station's
+hours spent cooking a dish or food that keeps, and on stalls' pitches (the last two from the
+passive capture's `food-fee` events). A payment at a counter, a sale of food or ingredients
+by exchange and a hosted meal move col or food between people and are not sinks; the details
+give them beside the share, with the col in the world at both ends of the week. The band (at
+least 3%) is the one the cooking overhaul fixed from its baseline, where shop food was 11%
+of all sinks. Its other half, all the col in the world on day 180 within a fifth of the
+baseline run's, compares two runs and so is not a band here: it is read with `worldlab
+compare` on the run metric `ledger.col.held` against the baseline batch.
 
 ## Cohesion
 
@@ -347,7 +400,7 @@ and move into the registry when the campaign closes.
 
 | Marker | Class | Reading |
 |---|---|---|
-| **Fresh-meal share**: dishes a person cooked for a sitting, of every serving of food eaten (food that keeps, raw and favourites in the denominator), trailing seven days | gate: at least 50% with no restaurant; the ramp (20 / 45 / 65 / 80% at days 7 / 14 / 30 / 60 and after) | `meals.ramp[].fresh_meal_share`, by class in `meals.ramp[].by_source`; a meal served at another's table counts as `cooked-by-other` |
+| **Fresh-meal share**: dishes a person cooked for a sitting, of every serving of food eaten (food that keeps, raw and favourites in the denominator), trailing seven days | gate: at least 50% with no restaurant; the ramp (20 / 45 / 65 / 80% at days 7 / 14 / 30 / 60 and after) | the economy gate row of the same name for days 7, 14 and 30; `meals.ramp[].fresh_meal_share` for those and for days 60 and after, by class in `meals.ramp[].by_source`; a meal served at another's table counts as `cooked-by-other` |
 | **Food time**: cooking, of waking actor-minutes (every episode but sleep and bed rest) | gate: at most 8% | `meals.food_time.share`; eating, buying the makings and sitting down to a served meal take no time of their own |
 | **Hosted meals**, and guests who sat down to one more than once | gate: hosted meals occur, and guests accept a second time | `meals.tables.hosted_meals` (each told as a `hosted-meal` chronicle entry), `guests_hosted_twice_or_more`, `pairs_hosted_twice_or_more` (the same host and guest) |
 | **Hall tables serve** | gate: meals are laid from a member's pot at guild halls with a lit mess | `meals.tables.hall_meals`, `people_fed_at_a_hall_table` |

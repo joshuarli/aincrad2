@@ -112,6 +112,7 @@ impl World {
         if self.players[id.index()].wallet < fee { return Err(Failure::InsufficientCol); }
         self.close_counter(id, Closed::Keeper);
         self.pay_sink(id, fee, crate::ledger::MoneySink::Service).expect("the pitch was checked");
+        self.tuning_pitch(id, fee);
         self.players[id.index()].counter = Some(Counter { at, kind, menu, shift: 0, opened: self.time.day(), tally: CounterTally::default() });
         self.record(Receipt::CounterOpened { keeper: id, counter: kind as i32 }, at);
         Ok(())
@@ -246,8 +247,14 @@ impl World {
             let (id, kind, at) = (self.players[raw].id, counter.kind, counter.at);
             if !self.players[raw].is_alive() { self.close_counter(id, Closed::Died); continue; }
             if self.players[raw].body.location != at { self.close_counter(id, Closed::Left); continue; }
-            if kind == CounterKind::Stall && self.pay_sink(id, fee, crate::ledger::MoneySink::Service).is_err() { self.close_counter(id, Closed::Unpaid); }
+            if kind == CounterKind::Stall {
+                if self.pay_sink(id, fee, crate::ledger::MoneySink::Service).is_err() { self.close_counter(id, Closed::Unpaid); } else { self.tuning_pitch(id, fee); }
+            }
         }
+    }
+    /// Measurement only: a stall's pitch is col that leaves the world for the means of food.
+    fn tuning_pitch(&mut self, id: PlayerId, fee: u32) {
+        if fee > 0 && self.tuning_trace.is_some() { self.tuning_event(crate::tuning_trace::TuningEvent::FoodFee { time: self.time, player: id, col: fee, fee: crate::tuning_trace::FoodFee::Pitch }); }
     }
 
     /// The counters being kept where a person stands, with what each has to serve, ascending by keeper.
