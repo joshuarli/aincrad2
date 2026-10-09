@@ -113,8 +113,6 @@ item "Game Bird" "A pheasant, grouse or partridge taken in the fields, drawn and
 icon "Game Bird" shape="wing" a="heather" b="flesh"
 item "Venison" "A haunch of deer, dark red and lean, with hardly a seam of fat on it. A stalker who brings one in has walked since before light. Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured."
 icon "Venison" shape="joint" a="flesh" b="bone" c="horn"
-item "Wild Pork" "A shoulder of wild pig with the bristled dark rind still on it, redder and closer in the grain than a farm pig's. It is taken with a spear, and no one who has gone after a boar sells it cheap. Wild pig carries trichinella worms and hepatitis E, and the meat must be cooked through."
-icon "Wild Pork" shape="joint" a="flesh" b="bone" c="boar-brown"
 item "Smoked Game" "Strips of game hung over a field fire until they are dark and dry, tied in a bundle with grass. It is tough and smoky and keeps for weeks in a pack; stalkers live on it."
 icon "Smoked Game" shape="slab" a="bark" c="cord"
 item "Game Jerky" "Salted strips of game dried hard on a curing rack, thinner and paler than field-smoked meat and better for it. A cook makes it by the rack-load for whoever is going out."

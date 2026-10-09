@@ -8,14 +8,25 @@ const LIFE:&str=include_str!("sample.kdl");
 
 /// The files of the shipped tree that hold a floor's life and the larder every floor
 /// shares. The pastimes are not among them: the shipped traits name them.
-const SHIPPED_LIFE:[&str;18]=["apothecary/recipes.kdl","larder/staples.kdl","larder/dishes.kdl","larder/provisions.kdl","larder/favourites.kdl","larder/drinks.kdl","rules/world/furnishings.kdl","rules/world/parts.kdl","rules/world/library.kdl","rules/world/calendar.kdl",
+const SHIPPED_LIFE:[&str;24]=["garden/crops.kdl","garden/items.kdl","floors/1/gardens.kdl","floors/1/cookshops.kdl","floors/1/game.kdl","larder/game.kdl","apothecary/recipes.kdl","larder/staples.kdl","larder/dishes.kdl","larder/provisions.kdl","larder/favourites.kdl","larder/drinks.kdl","rules/world/furnishings.kdl","rules/world/parts.kdl","rules/world/library.kdl","rules/world/calendar.kdl",
     "floors/1/waters.kdl","floors/1/larder.kdl","floors/1/whimsy-larder.kdl","floors/1/workshop.kdl","floors/1/library.kdl","floors/1/dwellings.kdl","floors/1/lodgings.kdl","floors/1/town.kdl"];
 
 /// The shipped tree with the sample in place of its own life: a town, a floor and a
 /// draught have one entry each, so the sample's cannot stand beside the shipped ones.
 fn declared(life:&str)->Fixture {
     let fixture=Fixture::new();
-    for path in SHIPPED_LIFE {std::fs::remove_file(fixture.dir.join(path)).unwrap_or_else(|error|panic!("{path}: {error}"));}
+    let mut gone=Vec::new();
+    for path in SHIPPED_LIFE {
+        let text=std::fs::read_to_string(fixture.dir.join(path)).unwrap_or_else(|error|panic!("{path}: {error}"));
+        gone.extend(text.lines().filter_map(|line|line.strip_prefix("item \"").and_then(|rest|rest.split_once('"')).map(|(name,_)|name.to_owned())));
+        std::fs::remove_file(fixture.dir.join(path)).unwrap_or_else(|error|panic!("{path}: {error}"));
+    }
+    // A shop of the shipped tree stocks nothing the shipped life declared and this sample does not.
+    for path in source::source_files(&fixture.dir).unwrap() {
+        let text=std::fs::read_to_string(&path).unwrap();
+        let kept:Vec<&str>=text.lines().filter(|line|!gone.iter().any(|name|line.trim_start().starts_with(&format!("stock \"{name}\" ")))).collect();
+        if kept.len()!=text.lines().count() {std::fs::write(&path,kept.join("\n")+"\n").unwrap();}
+    }
     std::fs::write(fixture.dir.join("life.kdl"),life).unwrap();fixture
 }
 

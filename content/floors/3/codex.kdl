@@ -376,3 +376,5 @@ item "Rootfather Splitter" "A greataxe hafted in a second cut of the treant lord
 icon "Rootfather Splitter" shape="greataxe" a="bone" b="oak" c="steel"
 item "Mint Cuttings" "Rooted pieces of mint lifted with a clod of their own earth. Planted loose it takes the whole bed, so most gardeners sink it in a broken pail."
 icon "Mint Cuttings" shape="mint" a="fern" b="boar-brown"
+item "Wild Pork" "A shoulder of wild pig with the bristled dark rind still on it, redder and closer in the grain than a farm pig's. It is taken with a spear, and no one who has gone after a boar sells it cheap. Wild pig carries trichinella worms and hepatitis E, and the meat must be cooked through."
+icon "Wild Pork" shape="joint" a="flesh" b="bone" c="boar-brown"

@@ -4,6 +4,21 @@ pack "world"
 // where, when and in what season each is about, and the spear a boar is taken with.
 
 // A small dark deer that breeds the year round, so the wood is never closed to it.
+// Wild pork is a meat of the boar, which first lives on this floor, so the meat is declared here and
+// a pack built from floor 1 alone has no such meat to name.
+item "Wild Pork" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 30
+    sell-price 10
+}
+
+ingredient "Wild Pork" {
+    group "game"
+    from how="game" id="Mast Boar"
+    raw-risk "violent-sickness" chance=400
+}
+
 game "Mistwood Muntjac" {
     location "South Mistwood"
     meat "Venison"
