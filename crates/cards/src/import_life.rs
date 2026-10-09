@@ -477,8 +477,10 @@ mod tests {
         // The two books of the remedy shelf are written by hand.
         assert!(world.books.len() >= cards(Kind::Book));
         assert_eq!(world.chests.len(), cards(Kind::Chest));
-        // Twelve further places to live on each of the ten floors are the frontier packs' additions.
-        assert_eq!((world.dwellings.len(), world.vistas.len(), world.towns.len()), (cards(Kind::Dwelling) + 120, cards(Kind::Vista), cards(Kind::Town)));
+        // Twelve further places to live on each of the ten floors are the frontier packs' additions,
+        // and the cookshops beside them are written by hand.
+        assert!(world.dwellings.len() >= cards(Kind::Dwelling) + 120, "every dwelling card and every frontier addition is in the table");
+        assert_eq!((world.vistas.len(), world.towns.len()), (cards(Kind::Vista), cards(Kind::Town)));
         assert_eq!((world.floor_lives.len(), world.errands.len()), (cards(Kind::FloorLife), cards(Kind::Errand)));
         assert_eq!(world.floor_lives.iter().map(|life| life.floor).collect::<std::collections::BTreeSet<_>>(), floors);
         // A made weapon is measured against what its own floor's shops sell, not the best in
