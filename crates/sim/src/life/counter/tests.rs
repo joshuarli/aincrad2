@@ -490,6 +490,7 @@ fn bar_that_knows() -> (World, ItemKindId) {
     let mut world = world();
     let mixing = world.content.runtime.skill(SkillName::Mixing).unwrap();
     world.players[P.index()].slots[1] = Some(mixing);
+    world.players[P.index()].proficiency.insert(mixing, a2_base::Permille::new(200));
     let ale = kind(&world.content, "Small Beer");
     give(&mut world, P, "Small Beer", 3, 2);
     act(&mut world, P, Act::OpenCounter { kind: CounterKind::Bar, menu: menu(ale, 3) }).unwrap();
@@ -604,6 +605,7 @@ fn bar_with_a_regular(regular: bool) -> (World, PlayerId, PlayerId, ItemKindId) 
     std::sync::Arc::make_mut(&mut world.content).bar.confide_drunk = 1000;
     let mixing = world.content.runtime.skill(SkillName::Mixing).unwrap();
     world.players[P.index()].slots[1] = Some(mixing);
+    world.players[P.index()].proficiency.insert(mixing, a2_base::Permille::new(200));
     world.players[P.index()].beliefs.clear();
     world.players[P.index()].map = crate::map::Map::new(&world.content);
     let ale = kind(&world.content, "Small Beer");
@@ -623,8 +625,15 @@ fn bar_with_a_regular(regular: bool) -> (World, PlayerId, PlayerId, ItemKindId) 
         world.ensure_relationship(P, teller).unwrap();
         world.players[P.index()].relations.iter_mut().find(|edge| edge.to == teller).unwrap().trust = a2_base::Signed::new(1000);
     }
-    world.time.0 += a2_base::time::MINUTES_PER_DAY;
+    a_day_later(&mut world);
     (world, teller, other, double)
+}
+/// The clock moves on a day with the test standing in for the scheduler: whatever it had due
+/// before then (the end of a turn's wait) the test does by hand.
+fn a_day_later(world: &mut World) {
+    let then = world.time.plus_minutes(a2_base::time::MINUTES_PER_DAY);
+    world.queue.retain(|&(when, _), _| when >= then);
+    world.move_clock(then);
 }
 /// `drinker` has had a few.
 fn drunk(world: &mut World, drinker: PlayerId) {
@@ -698,7 +707,7 @@ fn a_secret_heard_at_the_bar_is_sold_on_and_changes_what_its_buyer_does() {
         world.take_for_harmless(buyer, double);
         world.players[buyer.index()].wallet = 2000;
         // What the buyer saw for themself the same day is not undone by hearsay that day: the bar opens a day later.
-        world.time.0 += a2_base::time::MINUTES_PER_DAY;
+        a_day_later(&mut world);
         shift(&mut world, 2);
         drunk(&mut world, teller);
         round(&mut world, teller);

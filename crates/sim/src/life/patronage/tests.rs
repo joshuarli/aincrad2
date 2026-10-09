@@ -25,6 +25,12 @@ fn agreed(world: &mut World, proposal: Proposal) -> CommitmentId {
     world.reply(Q, message, true).unwrap();
     id
 }
+/// Moves the clock to `time` with the test standing in for the scheduler: what it would have done
+/// before then (waking whoever was spoken to, opening the window) the test does by hand.
+fn clock_to(world: &mut World, time: SimTime) {
+    world.queue.retain(|&(when, _), _| when >= time);
+    world.move_clock(time);
+}
 
 #[test]
 fn an_order_for_a_fish_not_yet_caught_is_met_by_a_better_one_paid_for_and_told() {
@@ -36,7 +42,7 @@ fn an_order_for_a_fish_not_yet_caught_is_met_by_a_better_one_paid_for_and_told()
     // Q goes and catches two, better than plain; the day comes.
     give(&mut world, Q, "Silver Sardine", 3, 2);
     let wallets = (world.players[P.index()].wallet, world.players[Q.index()].wallet);
-    world.time = start;
+    clock_to(&mut world, start);
     world.open_commitment(id);
     assert!(held(&world, Q, "Silver Sardine").is_empty());
     assert_eq!(held(&world, P, "Silver Sardine"), [(3, 2)], "what was asked or better");
@@ -58,10 +64,10 @@ fn what_a_shop_sells_is_never_awaited_and_a_worse_catch_does_not_meet_an_order()
     let (proposal, start) = order(&world, "Silver Sardine", 3, 1, 30);
     let id = agreed(&mut world, proposal);
     give(&mut world, Q, "Silver Sardine", 2, 1);
-    world.time = start;
+    clock_to(&mut world, start);
     world.open_commitment(id);
     assert_eq!(held(&world, Q, "Silver Sardine"), [(2, 1)]);
-    world.time = start.plus_minutes(360);
+    clock_to(&mut world, start.plus_minutes(360));
     world.deadline(id);
     let owed = world.standing.commitments[id.index()].obligations.iter().find(|duty| duty.who == Q && matches!(duty.duty, crate::state::Duty::Give(_))).unwrap();
     assert_eq!(owed.status, OStatus::Broken(BreakReason::GoodsUnavailable));
@@ -139,7 +145,9 @@ fn kitchen(places: i16) -> Kitchen {
     content.resolve_runtime().unwrap();
     let mut world = World::new(&content, &a2_battle::BattlePack::default(), 7);
     crate::guilds::tests::accept(&mut world, LEADER, MEMBER);
-    world.groups[0].guild.level = 3; world.groups[0].guild.halls.push(DwellingId(0)); world.groups[0].purse = 100;
+    // A guild above the first level is always under some rule; its purse is the leader's col given.
+    world.groups[0].guild.level = 3; world.groups[0].guild.rule = Some(a2_protocol::GuildRule::Founder); world.groups[0].guild.halls.push(DwellingId(0));
+    world.give_purse(LEADER, 100).unwrap();
     for work in [a2_protocol::GuildWork::Mess, a2_protocol::GuildWork::SoupKitchen] { world.build_work(LEADER, work, DwellingId(0)).unwrap(); }
     // Two loaves that keep in the common store.
     world.add_graded(LEADER, table.bread, 2, 2, Some(crate::ledger::Source::Birth)).unwrap();
