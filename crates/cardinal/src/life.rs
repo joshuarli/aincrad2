@@ -80,7 +80,7 @@ const MATERIALS_RULES:&[Field]=&[req("stock-spread",W),req("stock-swing",W),many
     req("apprentice-fee",W),req("apprentice-days",W),req("apprentice-max-days",W),req("apprentice-labour",W),req("apprentice-lesson-gain",W),req("graduation-lessons",W),req("pupils-for-name",W),many("apprentice-craft",T)];
 const CRAFTING:&[Field]=&[req("grade-step",W),req("input-bonus",W),req("quality-per-grade",W),req("practice-gain",W),req("age-days",W),req("age-cap",W),req("work-out-margin",W),req("work-out-minutes",W),
     req("take-apart-base",W),req("take-apart-floor",W),opt("npc-tier",T),req("maker-discount",W),req("stock-pieces",W),req("collect-urgency",W),req("cook-urgency",W),req("campfire-cap",W),req("public-kitchen-cap",W),req("home-kitchen-cap",W),many("station",T).with(&[("at",Is::Text,true),("fee",Is::Whole,false)])];
-const COUNTER:&[Field]=&[req("diners-per-hour",W),req("menu-lines",W),req("stall-grade",W),req("stall-price",W),req("stall-fee",W),req("restaurant-kitchen-cap",W),req("markup",W)];
+const COUNTER:&[Field]=&[req("diners-per-hour",W),req("menu-lines",W),req("stall-grade",W),req("stall-price",W),req("stall-fee",W),req("restaurant-kitchen-cap",W),req("markup",W),req("signature-grade",W),req("signature-praise",W)];
 // What brewing runs by, and what a town's cellars do to a drink of a kind laid down there.
 const BREWING:&[Field]=&[req("cask-cups",W),req("cask-hire",W),req("bad-cask",W),req("spoil",W),req("stuck",W),req("keeps-days",W)];
 const CELLAR:&[Field]=&[many("favours",T).with(&[("grade",Is::Whole,true),("says",Is::Text,true)])];
@@ -426,7 +426,9 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             let (diners_per_hour,menu_lines,stall_grade,restaurant_kitchen_cap):(u16,u8,u8,u8)=(d.whole("diners-per-hour")?,d.whole("menu-lines")?,d.whole("stall-grade")?,d.whole("restaurant-kitchen-cap")?);
             if diners_per_hour==0||menu_lines==0 {return Err(source.error("diners-per-hour and menu-lines are at least 1"));}
             if !(1..=5).contains(&stall_grade)||!(1..=5).contains(&restaurant_kitchen_cap) {return Err(source.error("stall-grade and restaurant-kitchen-cap are grades, 1 to 5"));}
-            pack.counters=CounterDef {diners_per_hour,menu_lines,stall_grade,stall_price:d.whole("stall-price")?,stall_fee:d.whole("stall-fee")?,restaurant_kitchen_cap,markup:d.whole("markup")?};
+            let (signature_grade,signature_praise):(u8,u16)=(d.whole("signature-grade")?,d.whole("signature-praise")?);
+            if !(1..=5).contains(&signature_grade)||signature_praise==0 {return Err(source.error("signature-grade is a grade, 1 to 5, and signature-praise at least 1"));}
+            pack.counters=CounterDef {diners_per_hour,menu_lines,stall_grade,stall_price:d.whole("stall-price")?,stall_fee:d.whole("stall-fee")?,restaurant_kitchen_cap,markup:d.whole("markup")?,signature_grade,signature_praise};
         }
         "brewing"=>{
             if pack.brewing!=BrewingDef::default() {return Err(source.error("a pack has one brewing block"));}

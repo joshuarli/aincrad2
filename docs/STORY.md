@@ -426,7 +426,7 @@ a saved run with a tree's current patterns.
 
 ### 5.1 The corpus
 
-`content/rules/story/` holds 67 storylets in six files:
+`content/rules/story/` holds 68 storylets in seven files:
 
 | File | What it recognises |
 |---|---|
@@ -436,6 +436,7 @@ a saved run with a tree's current patterns.
 | `intrigue.kdl` | thieves seen and posted, friends who broke faith, rivals, and guild aims, offices, pacts, plots and halls |
 | `nerve-tempo.kdl` | nerve and leadership: who broke at the door, held where others ran, turned fights, pushed on, was confided in |
 | `relationships.kdl` | courtship, marriage, care, affairs and false accusations, reconciliation, widowhood |
+| `cooks.kdl` | cooks and tables: `the-cook-everyone-waits-for`, eight different diners served a cook's named dish after it took their name |
 
 The tallies latch: `recurring-party` is recognised on the day the same three people hunt
 together for the eighth time. `low-risk-town-stayers` is not a pattern (rule 8) but the

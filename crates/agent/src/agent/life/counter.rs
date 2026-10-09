@@ -9,6 +9,7 @@
 //! they hold, what the shops here sell and what they know of their own counter.
 
 use a2_content::runtime::SkillName;
+use a2_base::ids::ItemKindId;
 use a2_content::{Content, ItemKind};
 use a2_protocol::{Act, Action, CounterKind, CounterStatus, MenuLine};
 use super::{hours, means, outweighs, work_left, Candidate, Hours};
@@ -27,12 +28,17 @@ fn price(content: &Content, kind: CounterKind, cooking: &Cooking) -> Option<u32>
     if kind == CounterKind::Stall { (each <= u32::from(rules.stall_price)).then_some(asked.min(u32::from(rules.stall_price))) } else { Some(asked) }
 }
 
-/// The dish this person would serve at a counter of `kind` here: the cooked meal they can lay
-/// in the makings for and cook here most cheaply a serving, within what they have `free`.
+/// Whether the keeper would rather cook `dish` than the cheapest they could: the dish their own
+/// name is on.
+fn preferred(view: &AgentView<'_>, dish: ItemKindId) -> bool { view.me.larder.signature == Some(dish) }
+
+/// The dish this person would serve at a counter of `kind` here: the dish they are known by if
+/// they can cook it here, otherwise the cooked meal they can lay in the makings for and cook here
+/// most cheaply a serving, within what they have `free`.
 fn dish(view: &AgentView<'_>, content: &Content, kind: CounterKind, free: u32) -> Option<(Cooking, u32)> {
     cookings(view, content, free, &|recipe| makes_dish(content, recipe, false)).into_iter()
         .filter_map(|cooking| price(content, kind, &cooking).map(|price| (cooking, price)))
-        .min_by_key(|(cooking, price)| (*price, std::cmp::Reverse(cooking.servings), cooking.dish))
+        .min_by_key(|(cooking, price)| (!preferred(view, cooking.dish), *price, std::cmp::Reverse(cooking.servings), cooking.dish))
 }
 
 /// What a bar's keeper pours: each drink they hold, at what the shops here ask for it, or for a

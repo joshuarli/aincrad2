@@ -338,6 +338,25 @@ and move into the registry when the campaign closes.
 | No shop sells a cooked dish, and no ingredient or fish is unjudged | gate | the compiler refuses a shelf, drop or reward that is a dish; `docs/ingredient-judgement.tsv` is checked against the content |
 | Plots planted, harvests, blights survived | watch | `gardens`: the share of gardens of lived-in dwellings and guild halls sown in the last thirty days (most, by the campaign's exit); harvests and produce brought in; crops lost by cause, and those who brought in a harvest after losing a crop to blight (`crops.blights_survived`); where the produce went (`produce_went`, `reached`: cooks, brewers, apothecaries) |
 
+## Houses and tables
+
+What meals served to others leave behind: a cook's name on a dish. Every row is a watch row,
+read from the day's state and the chronicle up to it (`marker_tables.rs`).
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Cooks known by a named dish, and the diners served one | n/a | at least 1 | at least 1 |
+
+**Cooks known by a named dish** counts the living whose cooking is called by a dish's name
+(`self.larder.signature`: a dish they served others at a counter or a table, at the pack's
+`signature-grade` or better and doing no harm, praised `signature-praise` times and more than
+any other of theirs). Its `details` count the `signature-dish` entries (dishes named), the
+`signature-meal` entries (a named dish served by its cook), and the different diners served one
+and cooks who served theirs. A stall, capped below the grade, earns no name. Whether diners seek
+a named dish out is judged by the paired scenario
+`a_diner_who_ate_a_cooks_named_dish_seeks_it_out_over_a_like_counter`; whether a cook's name
+carries into a story, by `the-cook-everyone-waits-for` matches (`worldlab stories RUN`).
+
 ## Home and leisure
 
 

@@ -46,11 +46,14 @@ pub struct Larder {
     pub countryside:super::countryside::Countryside,
     /// The table where the cooked servings in the pantry were made or served, if there are any.
     pub sitting:Option<super::sitting::Sitting>,
+    /// The dish the person's cooking is called by, if any, and the praise the dishes they
+    /// served others have had: at most [`super::served::MAX_PRAISED`], ascending by dish.
+    pub signature:Option<ItemKindId>, pub praise:Vec<super::served::Praise>,
 }
 impl Larder {
     pub(crate) fn backing(&self)->u64 {
-        let Larder {pantry,angling,stalking:_,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_,sitting:_}=self;
-        crate::memory::vec_backing(pantry)+angling.backing()+crate::memory::vec_backing(lots)
+        let Larder {pantry,angling,stalking:_,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_,sitting:_,signature:_,praise}=self;
+        crate::memory::vec_backing(pantry)+angling.backing()+crate::memory::vec_backing(lots)+crate::memory::vec_backing(praise)
     }
 }
 
@@ -106,7 +109,7 @@ impl World {
         if self.content.cooked_dish(kind)&&self.cooked_held(id)==0 {self.players[id.index()].larder.sitting=None;}
         Ok(())
     }
-    pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today}}
+    pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today,signature:player.larder.signature}}
     /// Someone sets out from a safe place: counted, with whether they go fed and whether they pack food that keeps.
     pub(crate) fn departed_fed(&mut self,id:PlayerId) {
         let Some(fare)=self.content.fare.as_ref() else {return;};

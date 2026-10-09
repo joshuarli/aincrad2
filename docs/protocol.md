@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`32`), bumped on any breaking change; every observation
+constant in the crate (`33`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -130,7 +130,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 32,
+  "protocol": 33,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -189,6 +189,13 @@ submitting turns after its death or a terminal notification.
 posted menu, the places left in the shift under way (none when they are not keeping it),
 and what it has served and taken since it opened. It is absent from observations that
 predate counters.
+
+`self.larder.signature` is the dish the person's own cooking is called by, once diners they
+served at a counter or a table have praised one enough (`signature-praise` servings of at least
+`signature-grade` that did them no harm, more than any other of theirs); absent before that and
+in observations that predate it. Who else's dish carries their name is a belief
+(`signature-dish`, the cook as its argument and the dish as its value), learned by being served
+it by its cook or told it.
 
 Own party and raid rosters list their members by id and include the leader's
 committed `next_action`, when there is one. They never reveal another group's

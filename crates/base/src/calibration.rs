@@ -370,6 +370,8 @@ world_policy!(CounterPolicy {
     stall_fee: u16,
     restaurant_kitchen_cap: u8,
     markup: u16,
+    signature_grade: u8,
+    signature_praise: u16,
 });
 
 world_policy!(MedicinePolicy {

@@ -45,6 +45,20 @@ fn servings(view: &AgentView<'_>, content: &Content, fare: &FareDef, wanted: &dy
     held.chain(sold).chain(served).collect()
 }
 
+/// The dish the person holds a cook's name to be on, if they hold one: learned by being served
+/// it by the cook, or told it.
+pub(in crate::agent) fn named_dish(view: &AgentView<'_>, content: &Content, cook: PlayerId) -> Option<ItemKindId> {
+    super::super::belief(view, content, a2_content::runtime::FactName::SignatureDish, cook.0, 0)
+        .filter(|held| held.confidence.get() > 0).and_then(|held| u16::try_from(held.value).ok()).map(ItemKindId)
+}
+/// What draws a person to a serving beyond the dish itself: a counter's serving of the dish they
+/// know its keeper's name is on draws them most.
+fn draw(view: &AgentView<'_>, content: &Content, serving: &Serving) -> u8 {
+    let Some(keeper) = serving.keeper else { return 0; };
+    if named_dish(view, content, keeper) == Some(serving.kind) { return 2; }
+    0
+}
+
 /// The best of `offered` that costs no more than `allowance`: the highest `rank`, then
 /// the cheaper, so that what is already in the pantry is taken before its like is bought.
 /// Failing that, for someone who `must` have one, the cheapest they can pay for at all.
@@ -108,7 +122,8 @@ fn want_a_meal(view: &AgentView<'_>, content: &Content, fare: &FareDef) -> (u32,
 /// What to eat now, if the meal has worn off or will before a fight is over, or if the person is
 /// about to set out and a meal cooked to be eaten at once would not otherwise be wasted. A meal
 /// cooked to be eaten at once comes before one that keeps; a dish that is home comes first for
-/// the homesick, then one not eaten lately, then the better, among those a share of what is
+/// the homesick, then what draws them to a counter (the dish they know its cook's name is on),
+/// then one not eaten lately, then the better, among those a share of what is
 /// `spare` covers; someone with nothing in them eats the cheapest all they have `free` will
 /// buy. With no dish to be had, someone hungry eats something raw that carries no risk. Nothing
 /// the person holds to harm is eaten, raw or cooked.
@@ -123,7 +138,7 @@ fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spar
     let recent = &view.me.larder.last_meals[..view.me.larder.last_meals.len().min(usize::from(fare.last_meals))];
     let home = |serving: &Serving| homesick && serving.grade >= fare.comfort_grade
         && content.dishes.iter().find(|dish| dish.item == serving.kind).and_then(|dish| dish.home_food) == Some(view.me.sheet.comfort_food());
-    let chosen = best(&dishes, |serving| (content.cooked_dish(serving.kind), home(serving), !recent.contains(&serving.kind), serving.grade), share(spare, fare.meal_budget), free, left == 0);
+    let chosen = best(&dishes, |serving| (content.cooked_dish(serving.kind), home(serving), draw(view, content, serving), !recent.contains(&serving.kind), serving.grade), share(spare, fare.meal_budget), free, left == 0);
     chosen.or_else(|| {
         if held.map(|held| held.kind) != Some(fare.floor) { return None; }
         // Seasoning and bait are nobody's supper, however hungry.
@@ -998,7 +1013,7 @@ mod tests {
     }
     /// The counter rules a pack with counters has, and a cook's slot for whoever the test makes a cook.
     fn with_counters(content: &mut Content) {
-        content.counters = a2_content::CounterDef { diners_per_hour: 6, menu_lines: 6, stall_grade: 2, stall_price: 7, stall_fee: 2, restaurant_kitchen_cap: 5, markup: 500 };
+        content.counters = a2_content::CounterDef { diners_per_hour: 6, menu_lines: 6, stall_grade: 2, stall_price: 7, stall_fee: 2, restaurant_kitchen_cap: 5, markup: 500, signature_grade: 3, signature_praise: 6 };
     }
     fn cook_slotted(actor: &mut Observation) { actor.me.skills = vec![SkillStatus { slot: 1, skill: SkillId(3), proficiency: Permille::ZERO }]; }
     fn counter_offers(actor: &Observation, content: &Content) -> Vec<Candidate> {
@@ -1068,5 +1083,63 @@ mod tests {
         // The craft gone from the slot, the counter closes.
         actor.me.skills.clear();
         assert_eq!(counter_offers(&actor, &content)[0].acts, [Act::CloseCounter]);
+    }
+
+    /// The pack's fact of which dish a cook's name is on.
+    fn named_fact(content: &mut Content) -> FactKindId {
+        let id = FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(a2_content::FactKindDef { id, name: "signature-dish".into(), args: vec![a2_content::FactType::Player], value: a2_content::FactType::Item, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 16, price: 0, lie_allowed: false, truth: None, track: false });
+        id
+    }
+    /// A belief held for certain, seen for oneself.
+    fn certain(kind: FactKindId, a: u32, value: i32) -> BeliefStatus {
+        BeliefStatus { retained_confidence: Permille::ONE, evidence: Default::default(), fact: FactRef { kind, a, b: 0 }, value, confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }
+    }
+    /// Two like stalls here, each serving bread at four col: the first kept by 7, the second by 8.
+    fn like_stalls(actor: &mut Observation, table: &Table) -> (PlayerId, PlayerId) {
+        let (first, second) = (PlayerId(7), PlayerId(8));
+        actor.here.life.counters = [first, second].map(|keeper| CounterQuote { keeper, kind: CounterKind::Stall, servings: vec![CounterServing { kind: table.bread, grade: 2, qty: 3, price: 4 }], places: 6 }).into();
+        (first, second)
+    }
+    /// A dearer dish to cook beside the bannock: chowder, of three flour, three servings.
+    fn chowder_recipe(content: &mut Content, table: &Table, flour: ItemKindId) {
+        use a2_content::{IngredientNeed, Made, RecipeDef, Station};
+        let id = RecipeId(u16::try_from(content.recipes.len()).unwrap());
+        content.recipes.push(RecipeDef { id, name: "chowder".into(), craft: SkillId(3), station: Station::Campfire, tier: a2_content::ItemRarity::Common, makes: Made::Item(table.chowder), quantity: 1, difficulty: 0, minutes: 30, fuel: Vec::new(), parts: Vec::new(), keys: Vec::new(),
+            ingredients: vec![(IngredientNeed::Item(flour), 3)], servings: Some(3), batch_days: 0, ages: false, needs_cask: false });
+    }
+
+    #[test]
+    fn a_diner_who_knows_a_named_dish_orders_it_over_an_unknown_counters() {
+        let (content, table) = laid();
+        let (mut content, mut actor, ..) = with_a_fire(&content, &table);
+        with_counters(&mut content);
+        let named = named_fact(&mut content);
+        actor.me.col = 1000;
+        let (first, second) = like_stalls(&mut actor, &table);
+        let order = |keeper| vec![Act::Order { keeper, kind: table.bread, grade: 2 }];
+        assert_eq!(offered(&actor, &content)[0].acts, order(first), "two like stalls and nothing to choose between them: the first");
+        // Knowing the second stall's bread is the dish its keeper's name is on, they go there.
+        actor.beliefs = vec![certain(named, second.0, i32::from(table.bread.0))];
+        assert_eq!(offered(&actor, &content)[0].acts, order(second), "the dish they know by its cook");
+        // Known for some other dish, the keeper's bread is bread like any other.
+        actor.beliefs = vec![certain(named, second.0, i32::from(table.chowder.0))];
+        assert_eq!(offered(&actor, &content)[0].acts, order(first));
+    }
+
+    #[test]
+    fn a_keeper_known_for_a_dish_cooks_it_rather_than_the_cheapest() {
+        let (content, table) = laid();
+        let (mut content, mut actor, flour, _) = with_a_fire(&content, &table);
+        with_counters(&mut content);
+        chowder_recipe(&mut content, &table, flour);
+        actor.me.conditions = vec![holding(table.fed, 500)];
+        actor.me.col = 1000;
+        cook_slotted(&mut actor);
+        let opened = |actor: &Observation| counter_offers(actor, &content)[0].acts.clone();
+        // Bannock is three col a serving and five asked; chowder four, and six asked.
+        assert_eq!(opened(&actor), [Act::OpenCounter { kind: CounterKind::Stall, menu: vec![MenuLine { kind: table.bread, price: 5 }] }], "the cheapest dish");
+        actor.me.larder.signature = Some(table.chowder);
+        assert_eq!(opened(&actor), [Act::OpenCounter { kind: CounterKind::Stall, menu: vec![MenuLine { kind: table.chowder, price: 6 }] }], "the dish their name is on");
     }
 }

@@ -361,6 +361,11 @@ keeps it for an hour or two while there is something to serve, sets the price ag
 the craft leaves their slot; a mixer holding drink opens the town's bar of an evening, pouring at the shops' price. A
 cook values a shopfront in a home as they value a kitchen.
 
+**Named dishes.** A cook whose dish diners have praised enough is known by it (`self.larder.signature`), and a keeper
+who can cook that dish here cooks and posts it rather than the cheapest. A diner who holds a `signature-dish` belief
+about a keeper (served it by them, or told it) takes that keeper's serving of the dish over any other counter's of the
+same kind of meal, after the dish of home for the homesick: the cook's name draws them.
+
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
 only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a
 maker whose work does not sell is not left with nothing to eat or sleep on. A drink laid down to stand (`batch-days`

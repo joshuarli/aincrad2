@@ -62,6 +62,8 @@ names!(FactName {
     // Who lives in a named place.
     DwellingHolder => "dwelling-holder",
     Vista => "vista",
+    // The dish a cook's name is on.
+    SignatureDish => "signature-dish",
 });
 
 pub use crate::native_chronicles::ChronicleName;

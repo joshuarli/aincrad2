@@ -22,6 +22,12 @@ counter "rules" {
     // A keeper asks what a serving's makings and kitchen hours cost, and half as much again
     // for the work.
     markup 500
+    // A dish served to another at a counter or a table, at least this good and doing them no
+    // harm, is praise of it to whoever served it; the dish of a cook's praised six times, and
+    // more than any other of theirs, is called by the cook's name. A stall, capped below it,
+    // earns no name.
+    signature-grade 3
+    signature-praise 6
 }
 
 verb "open-counter" {

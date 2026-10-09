@@ -1,0 +1,49 @@
+pack "world"
+
+// What a meal one person serves another leaves behind, at a counter or across a table: the
+// dish a cook's name comes to be on, and what diners say of it. Nothing here is an act of
+// its own; it is what the serving and the eating leave in the people who were there.
+
+// A cook whose dish is called by their name: admired, and spoken of.
+deed "named-dish" {
+    witness "actors"
+    unit "event"
+    every 1
+    describe "Cooked a dish called by their name."
+    weight 250
+    regard 500
+    news 600
+    decay-per-day 6
+}
+
+// Which dish a cook's name is on. Learned by eating it at their counter or their table, and
+// passed on in talk like any news; nobody may say a cook's name is on a dish it is not.
+fact "signature-dish" {
+    args "player"
+    value "item"
+    truth "none"
+    secrecy 0
+    news 600
+    floor 100
+    cap 16
+    decay-per-day 5
+    price 0
+    lie-allowed #false
+    track #false
+}
+
+// A cook's best dish, praised by enough diners, came to be called by their name.
+chronicle "signature-dish" {
+    significance 500
+    actor "cook"
+    value "dish-kind" type="item-kind"
+}
+
+// Someone was served a cook's named dish by the cook, at a counter or a table, and ate it.
+chronicle "signature-meal" {
+    significance 100
+    actor "cook"
+    actor "diner"
+    value "dish-kind" type="item-kind"
+    deed "cook" "named-dish"
+}

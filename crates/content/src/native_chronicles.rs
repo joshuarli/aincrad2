@@ -1544,6 +1544,15 @@ macro_rules! native_chronicles {
                 skill: SkillId => value("skill", Skill, false, 0),
                 pupils: i32 => second("pupils", Number, false, 0),
             }
+            SignatureDish("signature-dish", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            SignatureMeal("signature-meal", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
         }
     };
 }
