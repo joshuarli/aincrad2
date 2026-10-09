@@ -138,8 +138,11 @@ pub(super) fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool
 
 // Completed attendance results remain needed until the whole intention ends,
 // including results from its completed prefix. They share slots with active work.
+// So does the person's own refused proposal until its window closes: the world keeps
+// it on their list so the refusal still answers any repeat of the offer.
 pub(super) fn commitment_slots_used(view: &AgentView<'_>) -> usize {
     view.commitments.iter().filter(|commitment| !(matches!(commitment.proposal,Proposal::Membership|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..})&&commitment.state==CommitmentState::Active)&&matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
+        || commitment.state == CommitmentState::Refused && commitment.proposer == view.me.id && commitment.window.as_ref().is_some_and(|window| now(view) < window.end)
         || view.mind.intention.as_ref().is_some_and(|intention| intention.steps.iter().any(|step| matches!(step, BoundStep::Attend { commitment: id } if *id == commitment.id)))).count()
 }
 

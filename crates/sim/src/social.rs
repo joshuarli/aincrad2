@@ -792,11 +792,17 @@ impl World {
 
     // Attendance results remain evidence for every later step of the current
     // intention, including after its attendance step has completed.
+    // A person's own refused proposal holds its place until its window closes: it is
+    // all that tells them the same offer was just turned down. Were it compacted away,
+    // the offer would go out again at once and wake the one who refused it, who could
+    // answer and offer back in the same minute for as long as both kept refusing.
     fn required_commitment_refs(&self,player:PlayerId)->BTreeSet<CommitmentId> {
-        let p=&self.players[player.index()];p.standing.commitments.iter().copied().filter(|id|
-            matches!(self.standing.commitments[id.index()].phase,CPhase::Proposed|CPhase::Open)
+        let p=&self.players[player.index()];p.standing.commitments.iter().copied().filter(|id|{
+            let commitment=&self.standing.commitments[id.index()];
+            matches!(commitment.phase,CPhase::Proposed|CPhase::Open)
+                ||commitment.phase==CPhase::Refused&&commitment.created_by==player&&self.time<commitment.window.end
                 ||p.mind.intention.as_ref().is_some_and(|intention|intention.steps.iter().any(|step|matches!(step,a2_protocol::BoundStep::Attend {commitment} if commitment==id)))
-        ).collect()
+        }).collect()
     }
 
     pub(crate) fn validate_commitment_capacity(&self,player:PlayerId)->Result<(),Failure> {

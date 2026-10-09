@@ -90,6 +90,39 @@ fn a_stranger_who_does_not_cook_is_not_taught_it_and_the_line_runs_on_through_fa
     world.validate_invariants().unwrap();
 }
 
+/// Family who refuse every free lesson the moment it is offered, while the teacher's other offers
+/// to someone who never answers keep the teacher's list of agreements full. However often the
+/// teacher decides in that one minute, no recipe goes out twice: each offer wakes the one it is
+/// made to, so offering again what they have just refused would never let the minute end.
+#[test]
+fn a_refused_lesson_is_not_offered_again_in_its_window_however_full_the_teacher_s_agreements() {
+    let mut world = world();
+    // Late in an evening, when the teacher has nothing better to do than offer it in passing.
+    world.time = SimTime(28675);
+    slot_cooking(&mut world, P);
+    court(&mut world, P, Q);
+    let at = world.players[P.index()].body.location;
+    assert!(world.content.locations[at.index()].safe, "the teacher starts somewhere safe to teach");
+    for id in [Q, R] { world.players[id.index()].body.location = at; }
+    for _ in 0..7 { world.propose(P, R, Proposal::Meet { at, window: Window { start: world.time.plus_minutes(600), end: world.time.plus_minutes(660) } }, None).unwrap(); }
+    let mut offered = Vec::new();
+    for _ in 0..8 {
+        for act in crate::agent::decide(&world.observe(P), &world.content).acts {
+            let a2_protocol::Act::Propose { to: Q, proposal: proposal @ Proposal::Lesson { recipe, .. }, .. } = act else { continue; };
+            world.propose(P, Q, proposal, None).unwrap();
+            let message = *world.players[Q.index()].standing.inbox.last().unwrap();
+            world.reply(Q, message, false).unwrap();
+            offered.push(recipe);
+        }
+    }
+    assert!(!offered.is_empty(), "family here are offered a home recipe");
+    let mut distinct = offered.clone();
+    distinct.sort();
+    distinct.dedup();
+    assert_eq!(distinct.len(), offered.len(), "a recipe refused within its window is offered again: {offered:?}");
+    for id in [P, Q, R] { assert!(world.players[id.index()].standing.commitments.len() <= 8, "the lists of agreements keep their bound"); }
+}
+
 #[test]
 fn no_more_than_eight_recipes_are_handed_down_to_one_person() {
     let mut world = world();

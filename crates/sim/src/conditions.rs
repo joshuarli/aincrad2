@@ -683,6 +683,8 @@ mod tests {
         let mut content=a2_cardinal::compile(&directory).unwrap();content.population.cast=false;content.fighting.afraid=None;content.fare=None;
         // Stress brings on moods of its own, so here nothing does.
         content.leisure=a2_content::LeisureDef::default();
+        // A pastime had, alone or at a house's night, leaves its mood too, so here none does.
+        for pastime in &mut content.pastimes {pastime.leaves=None;}
         // And a remedy leaves one on whoever used it, so here none does.
         for remedy in &mut content.remedies {remedy.condition=None;}
         content.apothecary.draught_sick=None;content.medicine=Default::default();
