@@ -18,8 +18,9 @@ const HARES: GameId = GameId(0);
 const DEER: GameId = GameId(1);
 
 /// Hares at the nearer field all year, and deer that want a bow at the farther, gone in
-/// spring. Smoked game is made over a field fire. The fixture's clock stands at six in
-/// the evening of the world's first day, in autumn.
+/// spring. Smoked game is made over a field fire. The year turns on the shipped calendar,
+/// spring from its 104th day and winter from its 340th to the next spring, so a stalker's
+/// clock, at ten in the morning of day 1, stands in winter, and day 121 is in spring.
 fn fields() -> Content {
     let mut content = pack();
     for (name, kind, sell) in [("hare", ItemKind::Ingredient, 10), ("venison", ItemKind::Ingredient, 30), ("smoked game", ItemKind::Food, 12), ("bow", ItemKind::Tool, 40)] {
@@ -47,6 +48,7 @@ fn fields() -> Content {
     content.leisure.day = a2_content::DayDef { wake: 360, night_from: 1380, late_per_level: 0, night_urge: 3000, work_urge: 3000, keep_days: 3, meals_a_day: 2 };
     content.leisure.evening_from = 1080;
     content.locations[0].inn_price = 10;
+    content.garden.seasons = vec![(104, Season::Spring), (196, Season::Summer), (270, Season::Autumn), (340, Season::Winter)];
     content
 }
 fn stalker(proficiency: i32) -> Observation {

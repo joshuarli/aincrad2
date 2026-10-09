@@ -268,6 +268,12 @@ mod tests {
         fn words(&self,template:&str)->&str {&self.world.telling.template(template).unwrap().text}
         /// What a template says before its first token, which is how a line is known for the frame it was told in.
         fn opens(&self,template:&str)->&str {self.words(template).split('{').next().unwrap()}
+        /// Whether a line was told in a frame, in any of its wordings: the template itself or one of its
+        /// numbered others (`-2`, `-3`), among which the line's own figures and names choose.
+        fn told_in(&self,text:&str,template:&str)->bool {
+            std::iter::once(template.to_owned()).chain((2..).map(|number|format!("{template}-{number}")).take_while(|name|self.world.telling.template(name).is_some()))
+                .any(|name|text.starts_with(self.opens(&name)))
+        }
         fn name(&self,player:u32)->&str {crate::history::player_name(&self.world,&self.content,PlayerId(player))}
     }
 
@@ -336,7 +342,7 @@ mod tests {
             told.world.dwellings[0].tenants.push(PlayerId(u32::try_from(tenant).unwrap()));
         }
         told.world.players[0].larder.tally.drinks=2;told.world.players[0].larder.tally.spent_drink=24;
-        let slept=|lines:&[BiographyLine],frame:&str|lines.iter().find(|line|line.text.starts_with(told.opens(frame))).unwrap_or_else(||panic!("{frame}: {lines:?}")).clone();
+        let slept=|lines:&[BiographyLine],frame:&str|lines.iter().find(|line|told.told_in(&line.text,frame)).unwrap_or_else(||panic!("{frame}: {lines:?}")).clone();
         let rough=slept(&told.lines(0),"biography-home-rough");
         assert!(rough.text.contains("slept in the open several times")&&rough.text.contains(told.words("biography-home-bunk-nights"))&&rough.text.contains("a few col"),"{}",rough.text);
         assert_eq!((rough.from,rough.to),(SimTime(0),SimTime(30*1440)));

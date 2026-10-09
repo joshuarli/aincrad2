@@ -128,6 +128,8 @@ template "reason-can-slot-mixing" { text "they were free to take up mixing draug
 template "reason-can-slot-mixing-against" { text "they had no room to take up mixing draughts" }
 template "reason-can-slot-tailoring" { text "they were free to take up tailoring" }
 template "reason-can-slot-tailoring-against" { text "they had no room to take up tailoring" }
+template "reason-can-stalk-somewhere" { text "they had somewhere to stalk" }
+template "reason-can-stalk-somewhere-against" { text "they had nowhere to stalk" }
 template "reason-carpenter-contentment" { text "they were content with steady work" }
 template "reason-carpenter-contentment-against" { text "they were restless for something other than steady work" }
 template "reason-carpenter-experience" { text "they were skilled at carpentry" }
@@ -168,6 +170,8 @@ template "reason-fishing-water-known" { text "they knew a water to fish" }
 template "reason-fishing-water-known-against" { text "they knew no water to fish" }
 template "reason-has-wares" { text "they had wares to sell" }
 template "reason-has-wares-against" { text "they had no wares to sell" }
+template "reason-keeps-to-themselves" { text "they kept to themselves" }
+template "reason-keeps-to-themselves-against" { text "they liked company too well for it" }
 template "reason-longs-for-outside" { text "they longed for the world outside" }
 template "reason-longs-for-outside-against" { text "they did not long for the world outside" }
 template "reason-medic-care" { text "they felt for other people" }
@@ -182,6 +186,12 @@ template "reason-medic-slot-cost" { text "taking up first aid would cost them li
 template "reason-medic-slot-cost-against" { text "taking up first aid would cost them what they had learned" }
 template "reason-named-fish-within-reach" { text "a named fish was within reach" }
 template "reason-named-fish-within-reach-against" { text "no named fish was within reach" }
+template "reason-stalking-experience" { text "they were skilled at stalking" }
+template "reason-stalking-experience-against" { text "they were new to stalking" }
+template "reason-stalking-ground-known" { text "they knew a field with game in it" }
+template "reason-stalking-ground-known-against" { text "they knew no field with game in it" }
+template "reason-stalking-slot-cost" { text "taking up stalking would cost them little" }
+template "reason-stalking-slot-cost-against" { text "taking up stalking would cost them what they had learned" }
 template "reason-stock-dearer-elsewhere" { text "goods sold dearer in another town" }
 template "reason-stock-dearer-elsewhere-against" { text "goods sold no dearer in another town" }
 template "reason-tailor-experience" { text "they were skilled at tailoring" }
