@@ -34,7 +34,9 @@ fn decided<F: Fn(&Deliberation, &Content) -> Vec<Candidate>>(actor: &Observation
     let subject = subjective(actor, &mut content);
     by(&Deliberation::new(&subject, &content), &content)
 }
-fn at(actor: &mut Observation, minute: u32) { actor.time.minute_of_day = minute; }
+/// Sets the minute of the day on the run's first whole day: a run begins in the evening of day
+/// zero, so earlier minutes of that day never come.
+fn at(actor: &mut Observation, minute: u32) { actor.time = Clock { day: 1, minute_of_day: minute }; }
 
 /// A keeper of a stall in the town in the evening, with two servings of bread left on it.
 fn keeping(table: &Table, greed: i32) -> Observation {
@@ -119,7 +121,8 @@ fn someone_hard_up_holds_off_buying_supper_when_a_soup_kitchen_lays_its_places_s
 fn on_a_cold_day_anyone_waits_for_the_soup_kitchen_and_on_a_mild_one_only_the_hard_up() {
     let (mut content, table) = laid();
     content.garden.frost = vec![a2_base::Weather::Snow];
-    let bought = |offers: &[Candidate]| offers.iter().flat_map(|offer| &offer.acts).any(|act| matches!(act, Act::Buy { item, .. } if *item == table.bread));
+    // Someone with col to spare may sup on better than bread: any supper bought at the tavern counts.
+    let bought = |offers: &[Candidate]| offers.iter().flat_map(|offer| &offer.acts).any(|act| matches!(act, Act::Buy { vendor, .. } if *vendor == table.tavern));
     let mut actor = hard_up_at_the_tavern(&content, &table);
     actor.me.col = 1000;
     actor.here.life.soup_kitchens = vec![GroupId(0)];
