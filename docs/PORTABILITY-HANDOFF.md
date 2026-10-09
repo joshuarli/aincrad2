@@ -2,7 +2,7 @@
 
 ## Implementation
 
-The portability implementation is applied. [PORTABILITY.md](PORTABILITY.md)
+The portability implementation is committed as `3c3daa9e`. [PORTABILITY.md](PORTABILITY.md)
 records its numeric and compiler contracts, semantic boundaries and verification.
 The Goose port remains future work.
 

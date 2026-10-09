@@ -2,8 +2,8 @@
 
 The Rust simplification preserves supported game results, canonical serialization,
 keyed randomness and subjective decision boundaries. It does not implement the port.
-The reference is the commit containing this document, based on the owner's pulled
-revision `a6838097`.
+The tested portability reference is commit `3c3daa9e`, compared against the frozen
+owner revision `a6838097`. Later cooking and battle changes need their own checks.
 
 ## Numeric contract
 
