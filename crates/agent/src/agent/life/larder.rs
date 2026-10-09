@@ -858,9 +858,12 @@ mod tests {
         actor.me.larder.pantry = vec![kept(table.bread, 1, 6)];
         let offers = counter_offers(&actor, &content);
         assert!(offers.iter().any(|offer| matches!(offer.action, Some(Action::KeepCounter { .. }))), "{offers:?}");
-        // The price follows the cost.
+        // The price follows the cost, set again when the stock is out.
         actor.me.counter = Some(kept_counter(CounterKind::Stall, table.bread, 6));
+        assert!(!counter_offers(&actor, &content).iter().any(|offer| matches!(offer.acts.first(), Some(Act::PostMenu { .. }))), "not while there is stock at the old price");
+        actor.me.larder.pantry.clear();
         assert!(counter_offers(&actor, &content).iter().any(|offer| offer.acts == [Act::PostMenu { menu: vec![MenuLine { kind: table.bread, price: 5 }] }]));
+        actor.me.larder.pantry = vec![kept(table.bread, 1, 6)];
         // The craft gone from the slot, the counter closes.
         actor.me.skills.clear();
         assert_eq!(counter_offers(&actor, &content)[0].acts, [Act::CloseCounter]);

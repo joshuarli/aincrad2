@@ -193,6 +193,10 @@ impl World {
         self.refuse_harmful_food(keeper, kind)?;
         self.eat_refusal(diner, kind)?;
         if self.players[diner.index()].wallet < price { return Err(Failure::InsufficientCol); }
+        // The serving passes through the diner's pantry on its way to being eaten, so it needs a place there.
+        let pantry = &self.players[diner.index()].larder.pantry;
+        let held = pantry.iter().find(|held| (held.kind, held.grade) == (kind, grade)).map(|held| held.qty);
+        if held.is_none() && pantry.len() >= crate::life::MAX_PANTRY || held == Some(u16::MAX) { return Err(Failure::NoRoom); }
         self.players[keeper.index()].wallet.checked_add(price).ok_or(Failure::InvalidParams)?;
         // Across the counter: the serving, what is known of who cooked it, and the col.
         let cut = self.lots_cut(keeper, kind, grade, 1);

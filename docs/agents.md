@@ -305,7 +305,7 @@ their keep (`work-urge`), opens a counter: a house if their home there has a kit
 street stall if what is spare covers the day's pitch. The menu is the cooked meal they can lay in the makings for and
 cook there most cheaply a serving, priced at that serving's share of the makings and kitchen hours with the pack's
 `markup` for the work (a stall's capped). A keeper cooks for the counter while it holds less than an hour's diners,
-keeps it for an hour or two while there is something to serve, reposts the price as the cost moves, and closes it when
+keeps it for an hour or two while there is something to serve, sets the price again when the stock is out, and closes it when
 the craft leaves their slot; a mixer holding drink opens the town's bar of an evening, pouring at the shops' price. A
 cook values a shopfront in a home as they value a kitchen.
 

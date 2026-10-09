@@ -95,10 +95,11 @@ fn keep(view: &Deliberation, content: &Content, counter: &CounterStatus) -> Vec<
     let held = stock(view, content, counter);
     let cooking = if counter.kind == CounterKind::Bar { None } else { dish(view, content, counter.kind, means(view, content).free) };
     let menu = if counter.kind == CounterKind::Bar { bar_menu(view, content) } else { cooking.as_ref().map(|(cooking, price)| vec![MenuLine { kind: cooking.dish, price: *price }]).unwrap_or_default() };
-    // The price follows what the dish costs, and the menu what there is to pour; a line is not
-    // taken down while there is still stock of the menu to serve.
-    let drops_stock = held > 0 && counter.menu.iter().any(|line| !menu.iter().any(|new| new.kind == line.kind));
-    if !menu.is_empty() && menu != counter.menu && !drops_stock {
+    // A bar's menu follows what there is to pour. A dish's price follows what it costs, set again
+    // when the stock is out and the makings are to be bought afresh, so what is held for the next
+    // pot does not cheapen the one being sold.
+    let repost = if counter.kind == CounterKind::Bar { held == 0 || counter.menu.iter().all(|line| menu.iter().any(|new| new.kind == line.kind)) } else { held == 0 };
+    if !menu.is_empty() && menu != counter.menu && repost {
         offered.push(Candidate { score: 0, acts: vec![Act::PostMenu { menu }], action: None });
     }
     let tired = content.tuning.fatigue_penalty_at > 0 && view.me.fatigue >= content.tuning.fatigue_penalty_at;
@@ -119,7 +120,7 @@ fn keep(view: &Deliberation, content: &Content, counter: &CounterStatus) -> Vec<
 
 /// What a counter offers a decision: opening one, or keeping the one the person keeps.
 pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidate> {
-    if content.counters.diners_per_hour == 0 || content.fare.is_none() || crate::agent::group_follower(view) { return Vec::new(); }
+    if content.counters.diners_per_hour == 0 || content.fare.is_none() || crate::agent::group_follower(view) || crate::agent::leads_company(view) { return Vec::new(); }
     match view.me.counter.as_deref() {
         Some(counter) => keep(view, content, counter),
         None => open(view, content).into_iter().collect(),
