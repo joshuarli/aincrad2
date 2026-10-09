@@ -145,8 +145,18 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
     assert!(!lifeline(entry_in(html,"floor-1",&key)).contains("tl-died")&&lifeline(entry_in(html,"floor-2",&key)).contains("tl-died"));
     // An entry that reads the same in several tabs is stored once and serves them. (Which fights have a sheet
     // is each tab's own choice, so no particular fight is bound to be shared.)
-    for (index,(key,_,body)) in entries.iter().enumerate() {
-        assert!(entries[..index].iter().all(|(known,_,other)|known!=key||other!=body),"{key} is stored once where it reads the same");
+    // Equality includes the entry heading: an unchanged body can have a changed
+    // guild tooltip or title. Only tab scope is excluded from a shared template.
+    let shapes:Vec<_>=html.split("<template data-sheet=\"").skip(1).map(|rest| {
+        let (head,body)=rest.split("</template>").next().unwrap().split_once('>').unwrap();
+        let heading=match head.split_once(" data-floors=\"") {
+            Some((before,scope))=>format!("{before}{}",scope.split_once('"').unwrap().1),
+            None=>head.to_owned(),
+        };
+        (heading,body)
+    }).collect();
+    for (index,shape) in shapes.iter().enumerate() {
+        assert!(!shapes[..index].contains(shape),"an identical heading and body are stored once");
     }
 }
 
