@@ -113,13 +113,15 @@ fn scale(card: &Scale, notes: &mut Vec<String>, out: &mut String) {
 
 /// Why the game cannot hold a modifier on this stat yet, if it cannot. A skill and a
 /// weapon type are ones the world pack defines; a habit and a pastime are ones of the
-/// cards being imported, since those of the world are these cards and nothing else.
+/// cards being imported, since those of the world are these cards and nothing else. A
+/// stress cause is one of the closed set the checker holds cards to, which the world
+/// pack must declare to build at all.
 fn unheld(stat: &str, life: &Life<'_>) -> Option<String> {
     match Stat::parse(stat, |_| None, |_| None, |_| None, |_| None, |_| None) {
         Ok(_) => None,
         Err(StatError::Skill(skill)) => (!life.have.skills.contains(&skill)).then(|| format!("the world has no {skill} skill yet")),
         Err(StatError::Habit(habit)) => (!life.cards().any(|card| matches!(card, Card::Habit(card) if card.id == habit))).then(|| format!("the world has no {habit} habit yet")),
-        Err(StatError::Cause(cause)) => Some(format!("the world has no {cause} stress cause yet")),
+        Err(StatError::Cause(cause)) => (!crate::life_check::STRESS_CAUSES.contains(&cause.as_str())).then(|| format!("the world has no {cause} stress cause yet")),
         Err(StatError::WeaponType(kind)) => (!life.have.weapon_types.contains(&kind)).then(|| format!("the world has no {kind} weapon type yet")),
         Err(StatError::Stat(stat)) => Some(format!("the world has no {stat} stat yet")),
         // What is enjoyed and is no food group is a pastime.
@@ -434,14 +436,13 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 
-    /// Only the lowest floors are built, so nothing that runs the game would notice the life
-    /// of the floors above them ceasing to compile. Built with every floor the tree holds,
-    /// the three packs compile and hold to one another, and every card of every floor is
-    /// in its table.
+    /// A floor the manifest leaves out is not built, so nothing that runs the game would
+    /// notice its life ceasing to compile. Built with every floor the tree holds, whether
+    /// the manifest lists it or not, the three packs compile and hold to one another, and
+    /// every card of every floor is in its table.
     #[test]
     fn the_life_of_the_floors_nobody_builds_compiles_with_every_card_in_its_table() {
         let whole = crate::import::Reading::whole(&root().join("content")).unwrap();
-        assert!(whole.widened(), "the shipped tree holds floors it does not build");
         let world = a2_cardinal::compile(whole.path()).unwrap_or_else(|error| panic!("the world pack compiles with every floor: {error:?}"));
         let battle = a2_cardinal::battle::compile_battle(whole.path()).unwrap_or_else(|error| panic!("the battle pack compiles with every floor: {error:?}"));
         a2_cardinal::battle::text::compile_text(whole.path(), &battle).unwrap_or_else(|error| panic!("the narration pack compiles with every floor: {error:?}"));
@@ -451,14 +452,23 @@ mod tests {
         assert_eq!(floors.iter().copied().collect::<Vec<_>>(), (1..=10).collect::<Vec<u8>>(), "the pack says how each of the ten floors is lived on");
         assert_eq!(world.floors.iter().map(|floor| floor.number).collect::<Vec<_>>(), floors.iter().copied().collect::<Vec<_>>());
         let cards = |kind: Kind| count(&parts, kind);
-        assert_eq!((world.materials.len(), world.keys.len(), world.ingredients.len()), (cards(Kind::Material), cards(Kind::Key), cards(Kind::Ingredient)));
+        // The larder also holds food written by hand beside the carded: each floor's named
+        // finds, dishes and drinks, the favourite dishes of home and the provisions carried
+        // out. They are the things declared outside every file a life pack writes.
+        let by_hand: std::collections::BTreeSet<String> = a2_cardinal::declarations(whole.path()).unwrap().into_iter().filter(|found| found.facet == "world" && found.category == "item" && !owns(&found.path)).map(|found| found.name).collect();
+        let written_by_hand = |items: &mut dyn Iterator<Item = usize>| items.filter(|&item| by_hand.contains(&world.items[item].name)).count();
+        let hand = (written_by_hand(&mut world.ingredients.iter().map(|def| def.item.index())), written_by_hand(&mut world.dishes.iter().map(|def| def.item.index())), written_by_hand(&mut world.drinks.iter().map(|def| def.item.index())));
+        assert!(hand.0 > 0 && hand.1 > 0 && hand.2 > 0, "the larder holds food written by hand: {hand:?}");
+        assert_eq!((world.materials.len(), world.keys.len(), world.ingredients.len()), (cards(Kind::Material), cards(Kind::Key), cards(Kind::Ingredient) + hand.0));
         assert_eq!((world.fish.len(), world.waters.len()), (cards(Kind::Fish), cards(Kind::Water)));
         // A draught is carded as a drink and lands on the remedy shelf, not the drinks table.
         let draughts = parts.iter().flat_map(|part| &part.cards).filter(|card| matches!(card, Card::Drink(drink) if drink.kind == crate::life::DrinkKind::Draught)).count();
-        assert_eq!((world.dishes.len(), world.drinks.len()), (cards(Kind::Dish), cards(Kind::Drink) - draughts));
+        assert_eq!((world.dishes.len(), world.drinks.len()), (cards(Kind::Dish) + hand.1, cards(Kind::Drink) - draughts + hand.2));
         // The tree also holds recipes written by hand and not carded (the remedies and field tools), so the cards' are among the world's and not all of them.
         assert!(world.recipes.iter().filter(|recipe| !world.bespoke(recipe)).count() >= cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink));
-        assert_eq!((world.tools.len(), world.furnishings.len()), (cards(Kind::Tool), cards(Kind::Furnishing)));
+        // So are the first floor's lights, a torch and a lantern.
+        let lights = written_by_hand(&mut world.tools.iter().map(|def| def.item.index()));
+        assert_eq!((world.tools.len(), world.furnishings.len()), (cards(Kind::Tool) + lights, cards(Kind::Furnishing)));
         // The two books of the remedy shelf are written by hand.
         assert!(world.books.len() >= cards(Kind::Book));
         assert_eq!(world.chests.len(), cards(Kind::Chest));
