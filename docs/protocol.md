@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`29`), bumped on any breaking change; every observation
+constant in the crate (`30`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -73,6 +73,13 @@ the same subjective decision state.
   condition that has no grades) and `until`, the minute it runs out. **`self.habits`**
   lists what has some hold on them, ascending by `kind`, each with its `level` (0 to
   1000). Both are bare ids into the pack's `conditions` and `habits` tables.
+- **`self.making.plots`** lists the garden plots the person may work, ascending by
+  `plot`: their home's garden and their guild halls' (wherever they stand), every plot a
+  crop of theirs stands in, and the town allotments where they stand. Each has its place
+  `at`, its `area` in beds, its `soil`, the `rent` an allotment asks for one crop (0 for a
+  garden of their own) and the `crop` standing in it, if any: `crop`, `owner`, `sown`,
+  `ready` (the minute it is ripe), `tended` (the minute it was last seen to) and `care`
+  (permille). Someone else's crop in a plot they may use is shown and cannot be worked.
   `self.stress_shaken` is the person's own threshold: what they are carrying can move it.
 - **`self.nerve`** gives the owner their level, highest and armed levels, tests and
   marks, timers (poor sleep by day, `no_rest_until` by minute, collapse, wandering,
@@ -118,7 +125,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 29,
+  "protocol": 30,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {

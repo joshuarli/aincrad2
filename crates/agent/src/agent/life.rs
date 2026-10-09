@@ -44,6 +44,7 @@ mod home;
 mod leisure;
 mod apothecary;
 mod medicine;
+mod garden;
 pub(super) use apothecary::{pack, wanted_remedy};
 pub(super) use medicine::urgent as tend_urgently;
 pub(super) use home::{lodging, tenancy_value};
@@ -400,6 +401,7 @@ fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act
         .chain(leisure::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(apothecary::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
         .chain(medicine::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
+        .chain(garden::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(super::romance::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate))).collect();
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum()).saturating_sub(reserved);
     let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),

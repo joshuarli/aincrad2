@@ -1,0 +1,89 @@
+pack "world"
+
+// The ground of floor 3 that can be dug: the gardens of its houses, and the allotments its towns let by the day.
+
+plot "The Beech Fork House" {
+    dwelling "The Beech Fork House"
+    area 3
+    soil "loam"
+}
+
+plot "The Fern Floor Room" {
+    dwelling "The Fern Floor Room"
+    area 2
+    soil "loam"
+}
+
+plot "The Beech Mast Garret" {
+    dwelling "The Beech Mast Garret"
+    area 1
+    soil "loam"
+}
+
+plot "The Grove Edge House" {
+    dwelling "The Grove Edge House"
+    area 4
+    soil "loam"
+}
+
+plot "Zumfut allotment 1" {
+    location "Zumfut"
+    rent 3
+    area 2
+    soil "loam"
+}
+
+plot "Zumfut allotment 2" {
+    location "Zumfut"
+    rent 3
+    area 2
+    soil "loam"
+}
+
+plot "Zumfut allotment 3" {
+    location "Zumfut"
+    rent 6
+    area 3
+    soil "loam"
+}
+
+plot "Dessel allotment 1" {
+    location "Dessel"
+    rent 3
+    area 2
+    soil "clay"
+}
+
+plot "Dessel allotment 2" {
+    location "Dessel"
+    rent 3
+    area 2
+    soil "clay"
+}
+
+plot "Dessel allotment 3" {
+    location "Dessel"
+    rent 6
+    area 3
+    soil "clay"
+}
+
+// What is grown from this floor's own plants: the seed, the crop, and what can come up among it.
+item "Mint Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+crop "Sharp Mint" {
+    seed "Mint Cuttings"
+    days 25
+    yield 3
+    season "winter" yield=600
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=800
+    thirst 4
+    blight 10
+    stray "Dull Mint" chance=120
+}

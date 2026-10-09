@@ -116,9 +116,9 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
 fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
     let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
     for name in a2_content::runtime::SkillName::ALL {assert!(pack.runtime.skill(*name).is_some(),"{name}");}
-    assert_eq!(pack.skills.iter().map(|skill|skill.name.as_str()).collect::<Vec<_>>(),["combat","smithing","searching","tailoring","carpentry","cooking","mixing","fishing","first-aid","foraging"]);
+    assert_eq!(pack.skills.iter().map(|skill|skill.name.as_str()).collect::<Vec<_>>(),["combat","smithing","searching","tailoring","carpentry","cooking","mixing","fishing","first-aid","foraging","gardening"]);
     assert_eq!([pack.materials.len(),pack.keys.len(),pack.ingredients.len(),pack.fish.len(),pack.waters.len(),pack.recipes.len(),pack.dishes.len(),pack.drinks.len(),pack.tools.len(),pack.furnishings.len(),pack.books.len(),
-        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,45,16,4,160,107,22,4,25,18,8,25,2,3,1,5,3,14]);
+        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,52,16,4,160,107,22,4,25,18,8,25,2,3,1,5,3,14]);
     let lights:Vec<_>=pack.tools.iter().filter(|tool|tool.kind==ToolKind::Light).collect();
     assert_eq!(lights.iter().map(|tool|(tool.fuel.is_some(),tool.burn_minutes)).collect::<Vec<_>>(),[(false,180),(true,360)]);
     // A dish and a drink are each made by a recipe of their own, beside the recipes of the workshop.
@@ -480,4 +480,41 @@ fn a_present_hazard_chance_cannot_fall_back_when_outside_its_integer_domain() {
         let error=changed("larder.kdl","from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"food-poisoned\"\n",&format!("from how=\"drop\" id=\"Little Nepent\"\n    raw-risk \"food-poisoned\" chance={chance}\n")).unwrap_err();
         assert!(error.contains("larder.kdl")&&(error.contains("raw-risk")||error.contains("chance")),"{error}");
     }
+}
+
+#[test]
+fn a_garden_dwelling_has_one_plot_and_a_crop_is_sown_from_its_own_seed_with_a_double_for_its_stray() {
+    let fixture=Fixture::new();
+    let pack=crate::compile(&fixture.dir).unwrap();
+    assert!(!pack.garden.crops.is_empty()&&!pack.garden.plots.is_empty(),"the first floor has gardens and crops");
+    pack.validate_garden().unwrap();
+    // A garden dwelling without its plot is refused, and so is a plot on a dwelling with no garden.
+    let mut lacking=pack.clone();
+    let at=lacking.garden.plots.iter().position(|plot|matches!(plot.holder,a2_content::PlotHolder::Dwelling(_))).unwrap();
+    lacking.garden.plots.remove(at);
+    for (index,plot) in lacking.garden.plots.iter_mut().enumerate() {plot.id=PlotId(u16::try_from(index).unwrap());}
+    assert!(lacking.validate_garden().unwrap_err().contains("has a garden and no plot"));
+    let mut bare=pack.clone();
+    let a2_content::PlotHolder::Dwelling(dwelling)=bare.garden.plots[at].holder else {unreachable!()};
+    bare.dwellings[dwelling.index()].features.retain(|feature|*feature!=DwellingFeature::Garden);
+    assert!(bare.validate_garden().is_err());
+    // What comes up among a crop is a countryside double, not any ingredient.
+    let mut stray=pack.clone();
+    let plain=stray.garden.crops.iter().find(|crop|crop.stray.is_none()).unwrap().item;
+    stray.garden.crops.iter_mut().find(|crop|crop.stray.is_some()).unwrap().stray.as_mut().unwrap().item=plain;
+    assert!(stray.validate_garden().unwrap_err().contains("look-alike double"));
+    // A seed sows one crop.
+    let mut shared=pack.clone();
+    let seed=shared.garden.crops[0].seed;shared.garden.crops[1].seed=seed;
+    assert!(shared.validate_garden().is_err());
+}
+
+#[test]
+fn a_plot_is_a_dwellings_garden_or_a_town_allotment_and_nothing_between() {
+    let fixture=Fixture::new();
+    let path=fixture.dir.join("floors/1/gardens.kdl");
+    let text=std::fs::read_to_string(&path).unwrap();
+    std::fs::write(&path,format!("{text}\nplot \"Nowhere\" {{\n    dwelling \"Hollow Farm\"\n    location \"Horunka\"\n    rent 3\n    area 2\n    soil \"clay\"\n}}\n")).unwrap();
+    let error=crate::compile(&fixture.dir).unwrap_err().to_string();
+    assert!(error.contains("a plot is a dwelling's garden"),"{error}");
 }

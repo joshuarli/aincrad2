@@ -7,10 +7,10 @@ use a2_base::fixed::Permille;
 use a2_base::ids::*;
 
 /// The categories whose declarations get dense ids of their own.
-pub(super) const NAMED:&[&str]=&["water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","moment"];
+pub(super) const NAMED:&[&str]=&["water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","moment","soil","crop","plot"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule","stalking"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","relationships","whimsy","way-of-life","find","fare-rule","creature-taste","gift-rule","stalking","garden"];
 mod leisure;
 mod nerve;
 mod relationships;
@@ -18,6 +18,7 @@ mod apothecary;
 mod medicine;
 mod dungeon;
 mod whimsy;
+mod garden;
 use crate::origins;
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
@@ -96,7 +97,7 @@ fn shape(category:&str)->Option<&'static [Field]> {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"game"=>GAME,"stalking"=>STALKING,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
         "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,
-        other=>return relationships::shape(other).or_else(||nerve::shape(other)).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)),
+        other=>return relationships::shape(other).or_else(||nerve::shape(other)).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)).or_else(||garden::shape(other)),
     })
 }
 
@@ -188,6 +189,7 @@ impl Decl<'_> {
             OriginHow::Quest=>Origin::Quest(ErrandId(named("errand")?)),
             OriginHow::Chest=>Origin::Chest(ChestId(named("chest")?)),
             OriginHow::Game=>Origin::Game(GameId(named("game")?)),
+            OriginHow::Garden=>{if id.is_some() {return Err(self.source.error("from how=\"garden\" names nothing: what a garden grows is said by its crop"));}Origin::Garden},
         })
     }
 }
@@ -412,6 +414,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         category if apothecary::KEYED.contains(&category)=>apothecary::compile(&d,&name,pack)?,
         category if medicine::KEYED.contains(&category)=>medicine::compile(&d,&name,pack)?,
         category if whimsy::owns(category)=>whimsy::compile(&d,&name,pack)?,
+        category if garden::owns(category)=>garden::compile(&d,&name,pack)?,
         category if dungeon::owns(category)=>dungeon::compile(&d,&name,pack)?,
         _=>return Err(source.error("unsupported category")),
     }
@@ -428,6 +431,9 @@ pub(super) fn finish(pack:&mut Content) {
 /// What the tables say of each other, once all of them are full: every item is of the
 /// kind its table is for, every name is the name of the right kind of thing, and the
 /// shares of a catch table and of a floor's weather come to the whole.
+/// What can be settled only once every declaration has been read.
+pub(super) fn settle(pack:&mut Content) {garden::settle(pack);}
+
 pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     macro_rules! dense {($($field:ident),*)=>{$(if pack.$field.iter().enumerate().any(|(index,def)|def.id.index()!=index) {return Err(Error::new(concat!("content: ",stringify!($field)," IDs must form a dense table")));})*};}
     dense!(waters,game,recipes,chests,dwellings,vistas,feast_days,errands,pastimes);

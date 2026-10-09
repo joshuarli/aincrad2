@@ -1,0 +1,152 @@
+pack "world"
+
+// The garden: what the grocers sell for sowing, and what a bed grows that no shop
+// or hedge supplies.
+
+item "Cabbage Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Turnip Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 3
+    sell-price 1
+}
+
+item "Seed Beans" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Seed Barley" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Hop Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 2
+}
+
+item "Strawberry Runners" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 2
+}
+
+item "Currant Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 2
+}
+
+item "Sage Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Comfrey Root" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Garden Cabbage" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Garden Cabbage" {
+    group "greens"
+    from how="garden"
+}
+
+item "Turnips" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4
+    sell-price 1
+}
+
+ingredient "Turnips" {
+    group "greens"
+    from how="garden"
+}
+
+item "Broad Beans" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Broad Beans" {
+    group "grain"
+    from how="garden"
+}
+
+item "Garden Strawberries" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9
+    sell-price 2
+}
+
+ingredient "Garden Strawberries" {
+    group "fruit"
+    from how="garden"
+}
+
+item "Redcurrants" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8
+    sell-price 2
+}
+
+ingredient "Redcurrants" {
+    group "fruit"
+    from how="garden"
+}
+
+item "Garden Sage" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6
+    sell-price 1
+}
+
+ingredient "Garden Sage" {
+    group "greens"
+    from how="garden"
+}
+
+item "Comfrey" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4
+    sell-price 1
+}
+
+ingredient "Comfrey" {
+    group "greens"
+    from how="garden"
+    raw-risk "food-poisoned" chance=250
+}

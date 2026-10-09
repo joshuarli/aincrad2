@@ -189,6 +189,16 @@ game, jerky and dishes made of any of them. Deer want the Hunting Bow and boar t
 sold beside the Wire Snare on every floor where they are needed). A game has no codex line of its own; its
 meat and tools do. Each new game is added to one of the three stalking bouts of `rules/battle/work-stalking.kdl`.
 
+#### Gardens
+
+Each floor's `gardens.kdl` holds a `plot` for every dwelling with the `garden` feature (named for the dwelling,
+`dwelling`, `area` 1..8 beds, `soil`) and three allotments for each town with a grocer (`location`, `rent` for one
+crop, `area`, `soil`), and the `crop`s and `seed` items of the floor's own plants, so a pack built without a floor
+grows none of its plants. Plants every floor shares are in `garden/` with their seeds, produce (`from how="garden"`)
+and codex. A crop is named for the ingredient it yields; a new one needs its seed item, its seasons and, if a wild
+look-alike can come up among it, a `stray` that is that find's double. A grocer sells seed of a floor's own plant
+only on that floor and above.
+
 ## 3. Voice
 
 Plain, concrete, a little austere, warm in small things. Say what is seen, heard and felt

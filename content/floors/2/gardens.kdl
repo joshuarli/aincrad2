@@ -1,0 +1,131 @@
+pack "world"
+
+// The ground of floor 2 that can be dug: the gardens of its houses, and the allotments its towns let by the day.
+
+plot "The Juniper Room" {
+    dwelling "The Juniper Room"
+    area 1
+    soil "stony"
+}
+
+plot "The Gully View Room" {
+    dwelling "The Gully View Room"
+    area 1
+    soil "sand"
+}
+
+plot "The Taran High Barn" {
+    dwelling "The Taran High Barn"
+    area 4
+    soil "loam"
+}
+
+plot "The Low Pasture House" {
+    dwelling "The Low Pasture House"
+    area 3
+    soil "loam"
+}
+
+plot "Urbus allotment 1" {
+    location "Urbus"
+    rent 3
+    area 2
+    soil "stony"
+}
+
+plot "Urbus allotment 2" {
+    location "Urbus"
+    rent 3
+    area 2
+    soil "stony"
+}
+
+plot "Urbus allotment 3" {
+    location "Urbus"
+    rent 6
+    area 3
+    soil "stony"
+}
+
+plot "Taran allotment 1" {
+    location "Taran"
+    rent 3
+    area 2
+    soil "loam"
+}
+
+plot "Taran allotment 2" {
+    location "Taran"
+    rent 3
+    area 2
+    soil "loam"
+}
+
+plot "Taran allotment 3" {
+    location "Taran"
+    rent 6
+    area 3
+    soil "loam"
+}
+
+// What is grown from this floor's own plants: the seed, the crop, and what can come up among it.
+item "Leek Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+item "Seed Rye" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+crop "Kind Leek" {
+    seed "Leek Seed"
+    days 35
+    yield 4
+    season "winter" yield=900
+    season "spring" yield=1000
+    season "autumn" yield=1000
+    hardy #true
+    thirst 6
+    blight 10
+    stray "Meadow Crocus" chance=120
+}
+crop "Full Rye" {
+    seed "Seed Rye"
+    days 60
+    yield 5
+    season "winter" yield=1000
+    season "spring" yield=800
+    season "autumn" yield=1000
+    hardy #true
+    thirst 7
+    blight 10
+    stray "Hollow Rye" chance=100
+}
+
+// What a gardener who knows a poison for what it is can make of it: medicine, not harm.
+// Autumn crocus was the old cure for gout, and the spurred rye of the hollow grain the
+// midwife's draught to stop bleeding; both are dosed, not eaten.
+recipe "crocus-salve" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Healing Salve" qty=1
+    difficulty 300
+    minutes 60
+    ingredient "Meadow Crocus" 1
+    ingredient "Cooking Oil" 1
+}
+recipe "ergot-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Steeped Draught" qty=1
+    difficulty 320
+    minutes 60
+    ingredient "Hollow Rye" 1
+    ingredient "Wild Honey" 1
+}

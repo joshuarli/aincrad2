@@ -81,7 +81,18 @@ contract! {
     #[derive(Default)]
     pub struct MakingStatus { pub stocks: [u16; 5], pub parts: [u8; 5], pub recipes: Vec<RecipeId>,
         /// What the person has standing somewhere until it is ready.
-        pub batches: Vec<BatchStatus> }
+        pub batches: Vec<BatchStatus>,
+        /// The garden plots the person may work: their home's, their guild hall's, every
+        /// one their crop stands in, and the town allotments where they stand.
+        pub plots: Vec<PlotStatus> }
+
+    /// A garden plot: where, how many beds, its soil, what a day of an allotment costs
+    /// (0 for a garden of one's own), and the crop standing in it, if any.
+    pub struct PlotStatus { pub plot: PlotId, pub at: LocationId, pub area: u8, pub soil: SoilId, pub rent: u16, pub crop: Option<CropStatus> }
+
+    /// A crop standing in a plot: what it is and whose; when it was sown, when it is
+    /// ripe and when it was last tended; and how well it has been kept (permille).
+    pub struct CropStatus { pub crop: CropId, pub owner: PlayerId, pub sown: SimTime, pub ready: SimTime, pub tended: SimTime, pub care: Permille }
 
     /// Something of the person's that stands until `ready`. `batch` is what `collect`
     /// names it by; `grade` is what it would be taken at now.
@@ -857,6 +868,19 @@ mod reference_tests {
         assert_eq!(serde_json::to_value(&armor).unwrap(),json);
         assert_eq!(serde_json::to_value(ArmorStatus::default()).unwrap(),serde_json::json!({"head":null,"torso":null,"arms":null,"legs":null,"shield":null}));
         assert!(serde_json::from_value::<ArmorStatus>(serde_json::json!({"item":10,"kind":4,"plus":0,"durability":100,"grade":0})).is_err());
+    }
+
+    #[test]
+    fn garden_work_and_the_plots_a_person_may_work_roundtrip() {
+        let json:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/garden.json")).unwrap();
+        let turn:crate::Turn=serde_json::from_value(json["turn"].clone()).unwrap();
+        assert_eq!(turn.action,Action::Garden {plot:PlotId(4),work:crate::GardenWork::Sow {seed:ItemKindId(1710)}});
+        assert_eq!(serde_json::to_value(&turn).unwrap(),json["turn"]);
+        let making:MakingStatus=serde_json::from_value(json["making"].clone()).unwrap();
+        assert_eq!((making.plots[0].crop.as_ref(),making.plots[1].crop.as_ref().map(|crop|(crop.owner,crop.care))),(None,Some((PlayerId(17),Permille::new(880)))));
+        assert_eq!(serde_json::to_value(&making).unwrap(),json["making"]);
+        for work in [serde_json::json!("tend"),serde_json::json!("harvest")] {assert!(serde_json::from_value::<crate::GardenWork>(work).is_ok());}
+        assert!(serde_json::from_value::<crate::GardenWork>(serde_json::json!({"sow":{}})).is_err(),"a sowing names its seed");
     }
 
     #[test]

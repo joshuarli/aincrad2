@@ -49,7 +49,7 @@ impl World {
     /// The game of the place a person stands in that is in season today, and the head of each.
     pub(crate) fn observe_game(&self,player:&Player)->Vec<GameHere> {
         let day=self.time.day();
-        self.content.game.iter().filter(|game|game.location==player.body.location&&game_in_season(game,day)).map(|game|GameHere {game:game.id,head:self.game[game.id.index()].head}).collect()
+        self.content.game.iter().filter(|game|game.location==player.body.location&&game_in_season(&self.content,game,day)).map(|game|GameHere {game:game.id,head:self.game[game.id.index()].head}).collect()
     }
     /// The day turns on every game: one that stands hunted out counts the day, and then each
     /// in season comes back toward what its place holds. Out of season it neither comes back nor is taken.
@@ -58,8 +58,8 @@ impl World {
         let day=self.time.day();
         for (state,game) in self.game.iter_mut().zip(&content.game) {
             let low=i64::from(state.head)*1000<i64::from(game.stock)*i64::from(content.stalking.hunted_out);
-            if low&&game_in_season(game,day) {state.low_days=state.low_days.saturating_add(1);state.longest_low=state.longest_low.max(state.low_days);} else {state.low_days=0;}
-            if game_in_season(game,day) {state.head=state.head.saturating_add(game.regrow).min(game.stock);}
+            if low&&game_in_season(&self.content,game,day) {state.low_days=state.low_days.saturating_add(1);state.longest_low=state.longest_low.max(state.low_days);} else {state.low_days=0;}
+            if game_in_season(&self.content,game,day) {state.head=state.head.saturating_add(game.regrow).min(game.stock);}
         }
     }
     /// Checks that `id` can stalk where they stand and says how many minutes it takes. Game
@@ -103,7 +103,7 @@ impl World {
         let (day,hour_of_day,weather)=(at.day(),at.minute_of_day()/60,self.weather());
         let player=&self.players[id.index()];
         // What is about now that this person could take, weighted by how much of it is left.
-        let about:Vec<(GameId,ItemKindId,u32)>=content.game.iter().filter(|game|game.location==location&&game_about(game,day,hour_of_day,weather))
+        let about:Vec<(GameId,ItemKindId,u32)>=content.game.iter().filter(|game|game.location==location&&game_about(&content,game,day,hour_of_day,weather))
             .filter_map(|game|{let head=self.game[game.id.index()].head;(head>0&&self.tool_takes(player,game.meat)).then_some((game.id,game.meat,u32::from(head)))}).collect();
         if about.is_empty() {return 0;}
         let (held,stock):(u32,u32)=about.iter().fold((0,0),|(held,stock),(game,_,head)|(held+head,stock+u32::from(content.game[game.index()].stock)));

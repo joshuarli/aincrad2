@@ -515,6 +515,7 @@ impl<'a> Ctx<'a> {
             Origin::Chest(chest)=>format!("kept in {}",escape(&a2_sim::life::making::chest_words(content,chest))),
             Origin::Quest(errand)=>format!("given for {}",escape(&content.errands[errand.index()].title)),
             Origin::Shop(_)=>"sold in a shop".into(),
+            Origin::Garden=>"grown in a garden".into(),
         }
     }
     fn recipe_figures(&self,mut facts:Facts,recipe:&RecipeDef)->Facts {

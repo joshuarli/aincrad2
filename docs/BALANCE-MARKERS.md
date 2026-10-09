@@ -323,6 +323,7 @@ and move into the registry when the campaign closes.
 | Departures from a safe place fed, and carrying food that keeps | watch | `meals.carry.departures` |
 | Cooked servings lost uneaten | watch | `meals.carry.cooked_servings_lost_uneaten` |
 | No shop sells a cooked dish, and no ingredient or fish is unjudged | gate | the compiler refuses a shelf, drop or reward that is a dish; `docs/ingredient-judgement.tsv` is checked against the content |
+| Plots planted, harvests, blights survived | watch | `gardens`: the share of gardens of lived-in dwellings and guild halls sown in the last thirty days (most, by the campaign's exit); harvests and produce brought in; crops lost by cause, and those who brought in a harvest after losing a crop to blight (`crops.blights_survived`); where the produce went (`produce_went`, `reached`: cooks, brewers, apothecaries) |
 
 ## Home and leisure
 

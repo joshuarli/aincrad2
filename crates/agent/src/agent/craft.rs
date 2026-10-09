@@ -332,7 +332,7 @@ fn first_lack(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> Op
     if let Some((stock, short)) = shortfall(view, content, recipe).stock() { return content.stock_markets.is_empty().then_some(Lack::Fuel(stock, short)); }
     recipe.ingredients.iter().find_map(|&(need, qty)| {
         if matches!(need, IngredientNeed::Item(kind) if content.items[kind.index()].kind == ItemKind::Key) { return None; }
-        let fits = |kind: ItemKindId| match need { IngredientNeed::Item(asked) => kind == asked, IngredientNeed::AnyOf(group) => content.food_group(kind) == Some(group) && content.sound_in(recipe.id, kind) } && !super::life::larder::knows_harm(view, content, kind);
+        let fits = |kind: ItemKindId| match need { IngredientNeed::Item(asked) => kind == asked, IngredientNeed::AnyOf(group) => content.food_group(kind) == Some(group) && content.sound_in(recipe.id, kind) } && (!content.made_to_swallow(recipe.id) || !super::life::larder::knows_harm(view, content, kind));
         let held = view.me.larder.pantry.iter().filter(|held| fits(held.kind)).map(|held| u32::from(held.qty)).sum::<u32>()
             + view.me.inventory.iter().filter(|entry| entry.item.is_none() && fits(entry.kind)).map(|entry| u32::from(entry.qty)).sum::<u32>();
         (held < u32::from(qty)).then(|| Lack::Ingredient(need, u32::from(qty) - held))

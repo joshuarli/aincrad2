@@ -1,0 +1,69 @@
+pack "world"
+
+// The ground of floor 5 that can be dug: the gardens of its houses, and the allotments its towns let by the day.
+
+plot "The Fig Courtyard Room" {
+    dwelling "The Fig Courtyard Room"
+    area 1
+    soil "stony"
+}
+
+plot "The Broken Arch House" {
+    dwelling "The Broken Arch House"
+    area 5
+    soil "stony"
+}
+
+plot "Shiyaya Caper Window Room" {
+    dwelling "Shiyaya Caper Window Room"
+    area 1
+    soil "sand"
+}
+
+plot "Shiyaya Date Cellar Lease" {
+    dwelling "Shiyaya Date Cellar Lease"
+    area 3
+    soil "sand"
+}
+
+plot "Karluin allotment 1" {
+    location "Karluin"
+    rent 3
+    area 2
+    soil "stony"
+}
+
+plot "Karluin allotment 2" {
+    location "Karluin"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Karluin allotment 3" {
+    location "Karluin"
+    rent 6
+    area 3
+    soil "stony"
+}
+
+plot "Shiyaya allotment 1" {
+    location "Shiyaya"
+    rent 3
+    area 2
+    soil "sand"
+}
+
+plot "Shiyaya allotment 2" {
+    location "Shiyaya"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Shiyaya allotment 3" {
+    location "Shiyaya"
+    rent 6
+    area 3
+    soil "sand"
+}

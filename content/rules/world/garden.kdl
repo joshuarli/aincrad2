@@ -1,0 +1,90 @@
+pack "world"
+
+// Gardens: what a crop grows by, the kinds of ground a plot can be, the verb by which a
+// plot is worked and what the world tells of it. The crops are in garden/crops.kdl and
+// each floor's plots, with the crops of its own plants, in floors/<n>/gardens.kdl.
+
+garden "rules" {
+    // An hour to sow a plot, an hour to tend it, an hour to bring in what is ripe.
+    sow-minutes 60
+    tend-minutes 60
+    harvest-minutes 60
+    // A crop goes four days untended before it suffers, then loses an eighth of its care
+    // a day; below three tenths it is lost. A ripe crop stands a week before it goes over.
+    tend-every 4
+    neglect 120
+    lost-below 300
+    ripe-days 7
+    // Clear and windy days dry a bed; rain, fog and snow wet it. Blight comes on wet days.
+    // Snow is frost, and kills what is not hardy.
+    dry "clear"
+    dry "wind"
+    dry "heat"
+    wet "rain"
+    wet "fog"
+    wet "snow"
+    blight "rain"
+    blight "fog"
+    frost "snow"
+    // A harvest better than plain gives a seed back; one kept with care is a grade better.
+    seed-back-grade 3
+    seed-back 1
+    care-grade 800
+    skill-gain 10
+    // What an hour in the garden weighs among a day's other choices.
+    urgency 1200
+    // The seasons begin on the days the year's feasts keep: spring on its first day,
+    // summer at midsummer, autumn before the harvest, winter before midwinter.
+    season "winter" from=340
+    season "spring" from=104
+    season "summer" from=196
+    season "autumn" from=270
+}
+
+// What a bed of each ground bears (per mille of a crop's yield), how it shifts the grade
+// of what grows in it, and how many more dry days it holds water through.
+soil "loam" {
+    yield 1100
+    grade 1
+    holds 1
+}
+soil "clay" {
+    yield 1000
+    grade 0
+    holds 2
+}
+soil "sand" {
+    yield 850
+    grade 0
+    holds 0
+}
+soil "stony" {
+    yield 700
+    grade -1
+    holds 0
+}
+
+verb "garden" {
+    kind "action"
+    resolver "garden"
+    describe "Work a garden plot where you stand: sow it with a seed you hold, tend what stands in it, or bring in what is ripe. A town allotment's rent for one crop is paid when it is sown."
+    min-minutes 30
+    max-minutes 120
+    fatigue-per-hour 30
+    learns
+    chronicle "crop-harvested" "crop-lost" "look-alike-taken" "look-alike-spotted"
+}
+
+chronicle "crop-harvested" {
+    significance 120
+    actor "gardener"
+    value "produce" type="item-kind"
+    second "count" type="number"
+}
+
+chronicle "crop-lost" {
+    significance 220
+    actor "gardener"
+    value "produce" type="item-kind"
+    second "cause" type="number"
+}

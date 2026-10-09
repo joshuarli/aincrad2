@@ -22,6 +22,7 @@ pub mod nerve;
 pub mod apothecary;
 pub mod lots;
 pub mod sitting;
+pub mod garden;
 pub use sitting::Sitting;
 pub use apothecary::{Apothecary, Shelf};
 pub mod medicine;
@@ -43,6 +44,8 @@ impl World {
         self.day_game();
         self.day_home();
         self.day_leisure();
+        // After the day's weather is drawn: what it does to the crops standing.
+        self.day_garden();
         self.day_medicine();
         self.day_whimsy();
     }
@@ -62,6 +65,7 @@ impl World {
         if self.players[dead.index()].group.is_some() {self.leave_group(dead,a2_protocol::GroupLeaveReason::Death).expect("death ends membership");}
         self.death_home(dead);
         self.death_making(dead);
+        self.death_garden(dead);
     }
     /// What exploring a place turns up for daily life, for one living member of the
     /// group that explored it.
@@ -85,6 +89,7 @@ impl World {
         self.validate_home()?;
         self.validate_apothecary()?;
         self.validate_lots()?;
+        self.validate_garden_state()?;
         self.validate_medicine()?;
         self.validate_whimsy()?;
         self.validate_leisure()

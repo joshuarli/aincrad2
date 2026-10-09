@@ -66,7 +66,7 @@ pub(in crate::agent) fn hour_worth(view: &Deliberation, content: &Content, locat
     let (day, hour, weather) = (view.time.day, view.time.minute_of_day / 60, view.here.life.weather);
     let (reached, notice) = (reach(view, content), view.stat(content, Stat::Notice, 0));
     let shift = tools_held(view, content).map(|tool| tool.grade_shift).max().unwrap_or(0);
-    let about: Vec<(&GameDef, ItemKindId, i64)> = content.game.iter().filter(|game| game.location == location && game_about(game, day, hour, weather))
+    let about: Vec<(&GameDef, ItemKindId, i64)> = content.game.iter().filter(|game| game.location == location && game_about(content, game, day, hour, weather))
         .filter_map(|game| { let head = i64::from(head(view, game)); (head > 0 && tool_takes(view, content, game.meat)).then_some((game, game.meat, head)) }).collect();
     let (held, stock): (i64, i64) = about.iter().fold((0, 0), |(held, stock), (game, _, head)| (held + head, stock + i64::from(game.stock)));
     if held == 0 { return 0; }

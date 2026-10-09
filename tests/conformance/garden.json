@@ -1,0 +1,18 @@
+{
+  "turn": {
+    "acts": [
+      {"buy": {"vendor": 3, "item": 1710, "qty": 1}}
+    ],
+    "action": {"garden": {"plot": 4, "work": {"sow": {"seed": 1710}}}}
+  },
+  "making": {
+    "stocks": [0, 0, 0, 0, 0],
+    "parts": [0, 0, 0, 0, 0],
+    "recipes": [],
+    "batches": [],
+    "plots": [
+      {"plot": 4, "at": 0, "area": 2, "soil": 3, "rent": 3, "crop": null},
+      {"plot": 9, "at": 1, "area": 6, "soil": 0, "rent": 0, "crop": {"crop": 2, "owner": 17, "sown": 1440, "ready": 51840, "tended": 7200, "care": 880}}
+    ]
+  }
+}

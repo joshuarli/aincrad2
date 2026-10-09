@@ -39,3 +39,9 @@ skill "foraging" {
 // other skill.
 skill "stalking" {
 }
+
+// Sowing, tending and bringing in a garden: its reach is a better harvest, fewer crops
+// lost to blight and an eye for what came up among the crop. Anyone may garden plainly;
+// it grows only while slotted, like any craft.
+skill "gardening" {
+}

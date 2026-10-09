@@ -100,6 +100,7 @@ impl World {
         if pantry[at].qty==0 {pantry.remove(at);}
         self.tuning_good_removed(id,crate::tuning_trace::TraceGood::Graded(kind,grade),qty,loss);
         self.trim_lots(id,kind,grade);
+        self.grown_taken(id,kind,loss);
         if let Some(loss)=loss {self.ledger.item_loss(kind,loss,u64::from(qty));}
         // The last cooked serving gone, there is no sitting.
         if self.content.cooked_dish(kind)&&self.cooked_held(id)==0 {self.players[id.index()].larder.sitting=None;}

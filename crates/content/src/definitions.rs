@@ -5,6 +5,7 @@ use a2_base::ids::*;
 use serde::{Deserialize, Serialize};
 use crate::stats::{ConditionSlot, ModifierDef};
 use crate::runtime::ScaleName;
+use crate::garden::Season;
 
 macro_rules! definition {
     ($(#[$meta:meta])* $name:ident { $($field:ident : $ty:ty),* $(,)? }) => {
@@ -20,7 +21,7 @@ spelled!(
     /// What an item is. A key, an ingredient, a food, a drink, a tool, a book and a
     /// furnishing each have a table of their own, keyed by the item, that says the rest.
     ItemKind { Material => "material", Weapon => "weapon", Armor => "armor", Consumable => "consumable", Page => "page", Guide => "guide", Prosthetic => "prosthetic",
-        Key => "key", Ingredient => "ingredient", Food => "food", Drink => "drink", Tool => "tool", Book => "book", Furnishing => "furnishing", Keepsake => "keepsake" }
+        Key => "key", Ingredient => "ingredient", Food => "food", Drink => "drink", Tool => "tool", Book => "book", Furnishing => "furnishing", Keepsake => "keepsake", Seed => "seed" }
 );
 spelled!(ItemRarity { Poor => "poor", Common => "common", Uncommon => "uncommon", Rare => "rare", Epic => "epic", Legendary => "legendary" });
 impl ItemRarity {
@@ -451,7 +452,7 @@ spelled!(DwellingRung { LetRoom => "let-room", Lease => "lease", Deed => "deed" 
 spelled!(DrinkKind { Soft => "soft", Stimulant => "stimulant", Ale => "ale", Cider => "cider", Wine => "wine", Mead => "mead", Spirit => "spirit", Draught => "draught" });
 spelled!(ToolKind { Rod => "rod", Light=>"light", Game => "game" });
 spelled!(Company { Alone => "alone", Together => "together", Either => "either" });
-spelled!(OriginHow { Drop => "drop", Forage => "forage", Shop => "shop", Fish => "fish", Find => "find", BossPart => "boss-part", Quest => "quest", Chest => "chest", Game => "game" });
+spelled!(OriginHow { Drop => "drop", Forage => "forage", Shop => "shop", Fish => "fish", Find => "find", BossPart => "boss-part", Quest => "quest", Chest => "chest", Game => "game", Garden => "garden" });
 
 /// What a pastime cannot be had without: a feature of the home it is had in, or one of
 /// four things found outside one.
@@ -469,9 +470,9 @@ pub enum PastimeGift { Skill(SkillId), Habit(HabitId) }
 /// The one way a thing comes into the world, with what it comes from. Only a shop may
 /// name nothing: a staple is on every grocer's shelf.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Origin { Drop(MonsterId), Forage(LocationId), Shop(Option<VendorId>), Fish(WaterId), Find(LocationId), BossPart(BossId), Quest(ErrandId), Chest(ChestId), Game(GameId) }
+pub enum Origin { Drop(MonsterId), Forage(LocationId), Shop(Option<VendorId>), Fish(WaterId), Find(LocationId), BossPart(BossId), Quest(ErrandId), Chest(ChestId), Game(GameId), Garden }
 impl Origin {
-    pub const fn how(&self)->OriginHow { match self {Origin::Drop(_)=>OriginHow::Drop,Origin::Forage(_)=>OriginHow::Forage,Origin::Shop(_)=>OriginHow::Shop,Origin::Fish(_)=>OriginHow::Fish,Origin::Find(_)=>OriginHow::Find,Origin::BossPart(_)=>OriginHow::BossPart,Origin::Quest(_)=>OriginHow::Quest,Origin::Chest(_)=>OriginHow::Chest,Origin::Game(_)=>OriginHow::Game} }
+    pub const fn how(&self)->OriginHow { match self {Origin::Drop(_)=>OriginHow::Drop,Origin::Forage(_)=>OriginHow::Forage,Origin::Shop(_)=>OriginHow::Shop,Origin::Fish(_)=>OriginHow::Fish,Origin::Find(_)=>OriginHow::Find,Origin::BossPart(_)=>OriginHow::BossPart,Origin::Quest(_)=>OriginHow::Quest,Origin::Chest(_)=>OriginHow::Chest,Origin::Game(_)=>OriginHow::Game,Origin::Garden=>OriginHow::Garden} }
 }
 /// What a recipe is for: a thing to hold, a part another recipe asks for, or one more
 /// plus on a weapon that is worked on. Tempering is the one work that can fail:
@@ -849,20 +850,6 @@ impl crate::Content {
 }
 /// The days of a year. The calendar is the real one, so this is a fact about it.
 pub const DAYS_PER_YEAR:u32=365;
-spelled!(
-    /// The seasons of the real year, as the calendar keeps them.
-    Season { Winter => "winter", Spring => "spring", Summer => "summer", Autumn => "autumn" }
-);
-impl Season {
-    /// The season a day of the world falls in. The world began in early December: winter
-    /// runs from midwinter (the fourteenth day of the year), spring from the equinox on the
-    /// hundred and fourth, summer from midsummer on the hundred and ninety-sixth, and autumn
-    /// from the equinox on the two hundred and ninetieth.
-    pub const fn of_day(day:u32)->Season {
-        let of_year=day%DAYS_PER_YEAR;
-        if of_year<14 {Season::Autumn} else if of_year<104 {Season::Winter} else if of_year<196 {Season::Spring} else if of_year<290 {Season::Summer} else {Season::Autumn}
-    }
-}
 definition!(#[derive(Default)] RegistryRefs { inputs:Vec<String>, selectors:Vec<String>, conditions:Vec<String>, predicates:Vec<String>, resolvers:Vec<String>, truths:Vec<String> });
 /// Legacy packs retain retired table slots; normal compilation leaves this list empty.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

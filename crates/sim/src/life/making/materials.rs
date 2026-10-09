@@ -408,6 +408,8 @@ impl World {
             Origin::Quest(errand)=>Some(self.content.errands[errand.index()].giver),
             Origin::Chest(chest)=>Some(self.content.chests[chest.index()].location),
             Origin::Shop(vendor)=>vendor.map(|vendor|self.content.vendors[vendor.index()].location),
+            // What is grown is had wherever a garden is: nowhere in particular.
+            Origin::Garden=>None,
         }
     }
     /// What a party's leader tells it about how to fight creatures of `body`: nothing,

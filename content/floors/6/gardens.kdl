@@ -1,0 +1,69 @@
+pack "world"
+
+// The ground of floor 6 that can be dug: the gardens of its houses, and the allotments its towns let by the day.
+
+plot "The Apricot Stair Room" {
+    dwelling "The Apricot Stair Room"
+    area 1
+    soil "stony"
+}
+
+plot "The Split Ravine House" {
+    dwelling "The Split Ravine House"
+    area 5
+    soil "loam"
+}
+
+plot "Gosukai Spinach Court Room" {
+    dwelling "Gosukai Spinach Court Room"
+    area 2
+    soil "stony"
+}
+
+plot "Gosukai Seep Cellar Lease" {
+    dwelling "Gosukai Seep Cellar Lease"
+    area 3
+    soil "stony"
+}
+
+plot "Stachion allotment 1" {
+    location "Stachion"
+    rent 3
+    area 2
+    soil "sand"
+}
+
+plot "Stachion allotment 2" {
+    location "Stachion"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Stachion allotment 3" {
+    location "Stachion"
+    rent 6
+    area 3
+    soil "sand"
+}
+
+plot "Gosukai allotment 1" {
+    location "Gosukai"
+    rent 3
+    area 2
+    soil "stony"
+}
+
+plot "Gosukai allotment 2" {
+    location "Gosukai"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Gosukai allotment 3" {
+    location "Gosukai"
+    rent 6
+    area 3
+    soil "stony"
+}

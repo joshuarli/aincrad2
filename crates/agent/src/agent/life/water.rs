@@ -214,7 +214,8 @@ pub(in crate::agent) fn catch_offer(view: &Deliberation, content: &Content) -> O
 pub(in crate::agent) fn graded_value(view: &Deliberation, content: &Content, kind: ItemKindId, grade: u8, qty: u16, incoming: bool) -> i64 {
     if incoming && bait_wanted(view, content, kind) { return mul_div(i64::from(content.items[kind.index()].buy_price) * i64::from(qty), i64::from(content.angling.cook_premium), 1000); }
     let worth = i64::from(graded_worth(content, kind, grade)) * i64::from(qty);
-    if incoming && content.items[kind.index()].kind == ItemKind::Ingredient && skill(view, content, SkillName::Cooking).is_some() { mul_div(worth, i64::from(content.angling.cook_premium), 1000) } else { worth }
+    let grown = content.garden.crops.iter().any(|crop| crop.item == kind);
+    if incoming && content.items[kind.index()].kind == ItemKind::Ingredient && (skill(view, content, SkillName::Cooking).is_some() || grown && skill(view, content, SkillName::Mixing).is_some()) { mul_div(worth, i64::from(content.angling.cook_premium), 1000) } else { worth }
 }
 
 /// Whether an angler wants more of a bait: they keep fewer by them than an angler keeps,

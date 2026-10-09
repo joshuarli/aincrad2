@@ -168,7 +168,8 @@ impl World {
             if u16::from(player.making.parts[part.index()])<asked {return Err(Failure::MissingItems);}
         }
         // What the maker knows to harm is not cooked with, and a dish that asks for it by name is not made.
-        let avoided=self.avoided_kinds(id);
+        // A remedy is not food: someone who knows a poison for what it is may make medicine of it.
+        let avoided=if content.made_to_swallow(def.id) {self.avoided_kinds(id)} else {Vec::new()};
         if def.ingredients.iter().any(|(need,_)|matches!(need,IngredientNeed::Item(asked) if avoided.contains(asked))) {return Err(Failure::NotAllowedHere);}
         let pantry=if avoided.is_empty() {std::borrow::Cow::Borrowed(&player.larder.pantry[..])} else {std::borrow::Cow::Owned(player.larder.pantry.iter().filter(|held|!avoided.contains(&held.kind)).cloned().collect::<Vec<_>>())};
         let (taken,mut stacks,main)=ingredients_from(content,&pantry,&|kind|player.inventory.get(&kind).copied().unwrap_or(0),def)?;
@@ -245,7 +246,8 @@ impl World {
     pub(crate) fn finish_make(&mut self,id:PlayerId,recipe:RecipeId,item:Option<ItemId>,patient:Option<PlayerId>,commission:Option<CommitmentId>)->Result<(),Failure> {
         let plan=self.plan_make(id,recipe,item,patient,commission)?;
         let mut def=self.content.recipes[recipe.index()].clone();
-        if let Some(cooked)=self.countryside_output(&plan.taken) {def.makes=Made::Item(cooked);}
+        // Heat does not take a double's harm out of food or drink; a remedy made of one is the remedy.
+        if self.content.made_to_swallow(recipe)&&let Some(cooked)=self.countryside_output(&plan.taken) {def.makes=Made::Item(cooked);}
         let location=self.players[id.index()].body.location;
         let bout=self.prepare_cooking_bout(id,recipe,commission.is_some());
         let grade=bout.as_ref().map_or(plan.grade,|bout|bout.grade.min(plan.grade));
@@ -264,7 +266,9 @@ impl World {
         for &(part,qty) in &def.parts {self.take_parts(id,part,u8::try_from(qty).map_err(|_|Failure::InvalidParams)?, Some(crate::ledger::Loss::Recipe))?;}
         if def.needs_cask {let reserved=matches!(plan.work,Work::Make {..})&&def.batch_days>0;self.take_parts(id,Part::Cask,1,if reserved {None}else{Some(crate::ledger::Loss::Recipe)})?;}
         let figures=Figures {reach:Some(plan.reach),main:plan.main,of:self.main_lot(id,&def,&plan.taken)};
-        for held in &plan.taken {self.take_graded(id,held.kind,held.grade,held.qty, Some(crate::ledger::Loss::Recipe))?;}
+        self.garden.making=Some(self.garden_use(recipe));
+        let taken=plan.taken.iter().try_for_each(|held|self.take_graded(id,held.kind,held.grade,held.qty, Some(crate::ledger::Loss::Recipe)));
+        self.garden.making=None;taken?;
         for &(kind,qty) in &plan.stacks {self.consume(id,kind,qty, Some(crate::ledger::Loss::Recipe))?;}
         // A step of preparation gone wrong spoils the batch and sickens the cook: the work was done and spent.
         if matches!(plan.work,Work::Make {..})&&let Some((kind,condition))=self.preparation_slips(id,&def,&plan) {

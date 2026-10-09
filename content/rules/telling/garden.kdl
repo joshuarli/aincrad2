@@ -1,0 +1,4 @@
+pack "telling"
+
+sentence "crop-harvested" "{gardener} brought in {count} {produce} from a garden at {loc}."
+sentence "crop-lost" "{gardener} lost a crop of {produce} at {loc} to {cause}."

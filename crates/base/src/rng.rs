@@ -60,10 +60,12 @@ pub enum RngTag {
     Gender = 31,
     /// What a stalker comes on and takes, per person, episode and hour.
     Stalking = 32,
+    /// Blight and strays in gardens, per plot and day.
+    Garden = 33,
 }
 
 impl RngTag {
-    pub const ALL: &'static [Self] = &[Self::Spawn, Self::Traits, Self::Names, Self::Encounter, Self::Combat, Self::Drop, Self::Upgrade, Self::Gossip, Self::Boss, Self::LastAttack, Self::Storylet, Self::BattleSeed, Self::Character, Self::Fishing, Self::Making, Self::Chest, Self::Weather, Self::Fare, Self::Market, Self::Infection, Self::Forage, Self::Trap, Self::Room, Self::Chance, Self::Fortune, Self::Moment, Self::GroupNames, Self::Break, Self::LocalAttention, Self::Crime, Self::Gender, Self::Stalking];
+    pub const ALL: &'static [Self] = &[Self::Spawn, Self::Traits, Self::Names, Self::Encounter, Self::Combat, Self::Drop, Self::Upgrade, Self::Gossip, Self::Boss, Self::LastAttack, Self::Storylet, Self::BattleSeed, Self::Character, Self::Fishing, Self::Making, Self::Chest, Self::Weather, Self::Fare, Self::Market, Self::Infection, Self::Forage, Self::Trap, Self::Room, Self::Chance, Self::Fortune, Self::Moment, Self::GroupNames, Self::Break, Self::LocalAttention, Self::Crime, Self::Gender, Self::Stalking, Self::Garden];
     pub fn name(self) -> &'static str { match self {
         Self::Crime => "crime",
         Self::Spawn => "spawn",
@@ -97,6 +99,7 @@ impl RngTag {
         Self::LocalAttention => "local-attention",
         Self::Gender => "gender",
         Self::Stalking => "stalking",
+        Self::Garden => "garden",
     } }
     pub fn parse(name: &str) -> Option<Self> { Self::ALL.iter().copied().find(|tag| tag.name() == name) }
 }

@@ -2,7 +2,7 @@
 
 use a2_base::ids::{
     BossId, EventId, GroupId, CommitmentId, DwellingId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
-    MomentId, MonsterId, PostingId, RecipeId, SkillId, StoryletId, VendorId, WaterId,
+    MomentId, MonsterId, PlotId, PostingId, RecipeId, SkillId, StoryletId, VendorId, WaterId,
 };
 use a2_base::{GroupLoot, Lodging, Part, Permille, SimTime, Stock};
 use serde::{Deserialize, Serialize};
@@ -70,7 +70,15 @@ contract! {
         CareForSpouse,
         /// Go quietly after the game of the field the actor is in, and dress what is taken.
         Stalk { hours: u8 },
+        /// Work a garden plot where the actor stands: sow it, tend what stands in it, or
+        /// bring in what is ripe.
+        Garden { plot: PlotId, work: GardenWork },
     }
+
+    /// What is done at a garden plot. `sow` names the seed sown, which says the crop.
+    #[serde(rename_all = "kebab-case")]
+    #[derive(Copy)]
+    pub enum GardenWork { Sow { seed: ItemKindId }, Tend, Harvest }
 
     /// Instant verbs, applied in order. A failing act has no effect and does not
     /// stop the acts after it.
@@ -385,11 +393,14 @@ mod tests {
 
     #[test]
     fn the_verbs_goods_and_proposals_of_daily_life_are_kebab_case_on_the_wire() {
-        use a2_base::ids::{DwellingId, PastimeId, RecipeId, WaterId};
+        use a2_base::ids::{DwellingId, PastimeId, PlotId, RecipeId, WaterId};
         let window = || Window { start: SimTime(60), end: SimTime(120) };
         for (value, action) in [
             (serde_json::json!({"make":{"recipe":3,"item":null,"patient":2,"commission":7}}), Action::Make { recipe: RecipeId(3), item: None, patient: Some(PlayerId(2)), commission: Some(CommitmentId(7)) }),
             (serde_json::json!({"fish":{"water":1,"hours":2}}), Action::Fish { water: WaterId(1), hours: 2 }),
+            (serde_json::json!({"garden":{"plot":3,"work":{"sow":{"seed":40}}}}), Action::Garden { plot: PlotId(3), work: GardenWork::Sow { seed: ItemKindId(40) } }),
+            (serde_json::json!({"garden":{"plot":3,"work":"tend"}}), Action::Garden { plot: PlotId(3), work: GardenWork::Tend }),
+            (serde_json::json!({"garden":{"plot":3,"work":"harvest"}}), Action::Garden { plot: PlotId(3), work: GardenWork::Harvest }),
             (serde_json::json!({"relax":{"pastime":5,"hours":1}}), Action::Relax { pastime: PastimeId(5), hours: 1 }),
         ] { assert_eq!(serde_json::to_value(&action).unwrap(), value); assert_eq!(serde_json::from_value::<Action>(value).unwrap(), action); }
         let goods = Bundle { goods: vec![Good::Stock { stock: Stock::Metal, amount: 18 }, Good::Graded { kind: ItemKindId(4), grade: 3, qty: 2 }, Good::Parts { part: Part::Fittings, qty: 1 }] };

@@ -446,6 +446,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             _=>return Err(source.error("unsupported category")),
         }
     }
+    life::settle(pack);
     for source in nodes.iter().filter(|source|source.category()=="cast") {
         let r=Reader{source,ids};let node=r.node();
         let gender=r.s("gender")?;let gender=a2_base::Gender::parse(&gender).ok_or_else(||source.error(format!("unknown gender {gender}")))?;

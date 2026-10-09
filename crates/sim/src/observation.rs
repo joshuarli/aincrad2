@@ -251,7 +251,7 @@ impl World {
         // A kind's own words are words for its first number, so they are read before that field
         // is said as what it plainly names, and after every other field is.
         let fields=|text:&mut String,first:bool|for field in kind.schema.fields.iter().filter(|field|first==(field.slot==a2_content::ChronicleFieldSlot::Value)) {
-            let typed=|raw:i32|if kind.name=="group-loot-changed"&&field.name=="policy" {a2_base::GroupLoot::ALL[usize::try_from(raw).expect("loot code is nonnegative")].name().replace('-'," ")}else if kind.name=="group-left"&&field.name=="reason" {a2_protocol::GroupLeaveReason::ALL[usize::try_from(raw).expect("departure code is nonnegative")].words().to_owned()}else {match field.value_type {
+            let typed=|raw:i32|if kind.name=="group-loot-changed"&&field.name=="policy" {a2_base::GroupLoot::ALL[usize::try_from(raw).expect("loot code is nonnegative")].name().replace('-'," ")}else if kind.name=="group-left"&&field.name=="reason" {a2_protocol::GroupLeaveReason::ALL[usize::try_from(raw).expect("departure code is nonnegative")].words().to_owned()}else if kind.name=="crop-lost"&&field.name=="cause" {a2_content::CropLoss::ALL[usize::try_from(raw).expect("a loss is nonnegative")].words().to_owned()}else {match field.value_type {
                 a2_content::ChronicleValueType::Id(domain)=>self.domain_words(domain,raw).unwrap_or_else(||panic!("chronicle `{}` field `{}` names an unknown {} id {raw}",kind.name,field.name,domain.name())),
                 _=>raw.to_string(),
             }};

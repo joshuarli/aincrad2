@@ -212,7 +212,7 @@ def line(name, rec):
     return f'icon "{name}" shape="{shape}" ' + ' '.join(f'{k}="{chosen[k]}"' for k in sl)
 
 FILES = [(f'floors/{f}/codex.kdl', ORPHANS.get(f, [])) for f in range(1, 11)] + [(f'floors/{f}/whimsy-codex.kdl', []) for f in range(1, 11)] + [
-    ('apothecary/codex.kdl', []), ('larder/codex.kdl', []), ('rules/codex/furnishings.kdl', []), ('rules/codex/library.kdl', [])]
+    ('apothecary/codex.kdl', []), ('larder/codex.kdl', []), ('garden/codex.kdl', []), ('rules/codex/furnishings.kdl', []), ('rules/codex/library.kdl', [])]
 
 def main(write):
     missing = []; used = set(); out = {}

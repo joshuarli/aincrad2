@@ -1466,6 +1466,16 @@ macro_rules! native_chronicles {
                 victim: PlayerId => actor("victim", Person, false, 0),
                 situation: i32 => value("situation", Number, false, 0),
             }
+            CropHarvested("crop-harvested", false, None) {
+                gardener: PlayerId => actor("gardener", Person, false, 0),
+                produce: ItemKindId => value("produce", ItemKind, false, 0),
+                count: i32 => second("count", Number, false, 0),
+            }
+            CropLost("crop-lost", false, None) {
+                gardener: PlayerId => actor("gardener", Person, false, 0),
+                produce: ItemKindId => value("produce", ItemKind, false, 0),
+                cause: i32 => second("cause", Number, false, 0),
+            }
         }
     };
 }

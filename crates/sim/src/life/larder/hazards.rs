@@ -145,7 +145,7 @@ fn every_ingredient_and_fish_is_judged_and_the_content_agrees_with_the_judgement
     // The words the codex says each non-safe one in: the reason is there.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let mut said = String::new();
-    for entry in ["larder/codex.kdl"].iter().map(|path| root.join(path)).chain((1..=10).flat_map(|floor| ["codex.kdl", "whimsy-codex.kdl"].map(|file| root.join(format!("floors/{floor}/{file}"))))) {
+    for entry in ["larder/codex.kdl", "garden/codex.kdl"].iter().map(|path| root.join(path)).chain((1..=10).flat_map(|floor| ["codex.kdl", "whimsy-codex.kdl"].map(|file| root.join(format!("floors/{floor}/{file}"))))) {
         said.push_str(&std::fs::read_to_string(entry).unwrap_or_default());
     }
     let doubles: Vec<_> = content.countryside.finds.iter().filter_map(|find| find.lookalike.as_ref()).collect();

@@ -81,11 +81,11 @@ pub fn wants_a_rod(content:&Content,fish:ItemKindId)->bool {content.tools.iter()
 /// Whether a game is one only a tool takes: some tool of game says it is what takes its meat.
 pub fn wants_a_game_tool(content:&Content,meat:ItemKindId)->bool {content.tools.iter().any(|tool|tool.kind==ToolKind::Game&&tool.opens.contains(&meat))}
 /// Whether a game is in its place at all on a day of the world: it has no seasons, or the day is in one of them.
-pub fn game_in_season(game:&a2_content::GameDef,day:u32)->bool {game.seasons.is_empty()||game.seasons.contains(&a2_content::Season::of_day(day))}
+pub fn game_in_season(content:&Content,game:&a2_content::GameDef,day:u32)->bool {game.seasons.is_empty()||content.season(day).is_some_and(|season|game.seasons.contains(&season))}
 /// Whether a game is about to be come on at `hour` of `day` under `weather`: in season, at
 /// its hours (the first may be the later, across midnight) and under its sky.
-pub fn game_about(game:&a2_content::GameDef,day:u32,hour:u32,weather:a2_base::Weather)->bool {
-    game_in_season(game,day)&&game.weather.is_none_or(|wanted|wanted==weather)
+pub fn game_about(content:&Content,game:&a2_content::GameDef,day:u32,hour:u32,weather:a2_base::Weather)->bool {
+    game_in_season(content,game,day)&&game.weather.is_none_or(|wanted|wanted==weather)
         &&game.hours.is_none_or(|(from,to)|{let (from,to)=(u32::from(from),u32::from(to));if from<=to {(from..=to).contains(&hour)} else {hour>=from||hour<=to}})
 }
 /// The chance, permille, that an hour of stalking comes on game at full stock: from the

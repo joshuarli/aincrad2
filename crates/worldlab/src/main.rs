@@ -21,6 +21,7 @@ mod marker_knowledge;
 mod marker_mind;
 mod subsystem_health;
 mod meal_share;
+mod gardens;
 mod anomalies;
 
 #[cfg(not(feature="allocation-audit"))]

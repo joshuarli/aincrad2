@@ -126,8 +126,9 @@ dwelling "Sluve Upper Cask House" {
     feature "kitchen"
     feature "cellar"
     feature "larder"
+    feature "garden"
     furnish-slots 6
-    describe "A broad tree house above the managed roots has a cellar and larder for shared stores."
+    describe "A broad tree house above the managed roots has a cellar and larder for shared stores, and boxes of flood silt on its lowest deck to grow in."
     drawback "Every cask must be hauled up a long ladder and the trunk flexes under the load."
 }
 
@@ -140,8 +141,9 @@ dwelling "Frieven Iron Landing House" {
     feature "shopfront"
     feature "view"
     feature "stable"
+    feature "garden"
     furnish-slots 6
-    describe "A six-bed house stands at a wide landing with a shopfront and a clear bridge to the town ring."
+    describe "A six-bed house stands at a wide landing with a shopfront, a clear bridge to the town ring and troughs of earth along the landing rail."
     drawback "Town traffic uses the landing as a turning place from dawn onward."
 }
 

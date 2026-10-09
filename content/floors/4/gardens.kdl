@@ -1,0 +1,63 @@
+pack "world"
+
+// The ground of floor 4 that can be dug: the gardens of its houses, and the allotments its towns let by the day.
+
+plot "Rovia Lockside Room" {
+    dwelling "Rovia Lockside Room"
+    area 1
+    soil "clay"
+}
+
+plot "Rovia Old Lock House" {
+    dwelling "Rovia Old Lock House"
+    area 3
+    soil "clay"
+}
+
+plot "Usco Cutters Common House" {
+    dwelling "Usco Cutters Common House"
+    area 2
+    soil "loam"
+}
+
+plot "Rovia allotment 1" {
+    location "Rovia"
+    rent 3
+    area 2
+    soil "clay"
+}
+
+plot "Rovia allotment 2" {
+    location "Rovia"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Rovia allotment 3" {
+    location "Rovia"
+    rent 6
+    area 3
+    soil "clay"
+}
+
+plot "Usco allotment 1" {
+    location "Usco"
+    rent 3
+    area 2
+    soil "loam"
+}
+
+plot "Usco allotment 2" {
+    location "Usco"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Usco allotment 3" {
+    location "Usco"
+    rent 6
+    area 3
+    soil "loam"
+}

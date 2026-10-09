@@ -91,6 +91,9 @@ nerve "rules" {
     level-effect 2 "proficiency-gain:foraging" -100
     level-effect 2 "reach:foraging" -30
     level-effect 4 "yield:foraging" -150
+    level-effect 2 "proficiency-gain:gardening" -100
+    level-effect 2 "reach:gardening" -30
+    level-effect 4 "yield:gardening" -150
     hold-odds 80
     resolve-step 12
     reprieve-minutes 60

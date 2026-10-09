@@ -1,0 +1,69 @@
+pack "world"
+
+// The ground of floor 10 that can be dug: the gardens of its houses, and the allotments its towns let by the day.
+
+plot "The Bean Cellar House" {
+    dwelling "The Bean Cellar House"
+    area 4
+    soil "loam"
+}
+
+plot "The Terrace Edge House" {
+    dwelling "The Terrace Edge House"
+    area 6
+    soil "clay"
+}
+
+plot "Sazanka Terrace Window Room" {
+    dwelling "Sazanka Terrace Window Room"
+    area 1
+    soil "clay"
+}
+
+plot "Kuroe Fitter Yard House" {
+    dwelling "Kuroe Fitter Yard House"
+    area 2
+    soil "loam"
+}
+
+plot "Sazanka allotment 1" {
+    location "Sazanka"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Sazanka allotment 2" {
+    location "Sazanka"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Sazanka allotment 3" {
+    location "Sazanka"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Kuroe allotment 1" {
+    location "Kuroe"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Kuroe allotment 2" {
+    location "Kuroe"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Kuroe allotment 3" {
+    location "Kuroe"
+    rent 9
+    area 3
+    soil "loam"
+}
