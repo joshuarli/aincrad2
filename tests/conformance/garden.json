@@ -14,6 +14,7 @@
       {"plot": 4, "at": 0, "area": 2, "soil": 3, "rent": 3, "crop": null},
       {"plot": 9, "at": 1, "area": 6, "soil": 0, "rent": 0, "crop": {"crop": 2, "owner": 17, "sown": 1440, "ready": 51840, "tended": 7200, "care": 880}}
     ],
-    "apprenticeships": []
+    "apprenticeships": [],
+    "handed_down": []
   }
 }

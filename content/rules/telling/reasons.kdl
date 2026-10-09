@@ -200,3 +200,13 @@ template "reason-weapon-available" { text "a better weapon was for sale" }
 template "reason-weapon-available-against" { text "no better weapon was for sale" }
 template "reason-weapon-benefit" { text "a better weapon would help them a good deal" }
 template "reason-weapon-benefit-against" { text "a better weapon would help them little" }
+template "reason-stalking-experience" { text "they were practised at stalking" }
+template "reason-stalking-experience-against" { text "they had little skill at stalking" }
+template "reason-stalking-slot-cost" { text "taking up stalking would cost them little" }
+template "reason-stalking-slot-cost-against" { text "taking up stalking would cost them what they had learned" }
+template "reason-stalking-ground-known" { text "they knew a field with game in it" }
+template "reason-stalking-ground-known-against" { text "they knew no field with game in it" }
+template "reason-can-stalk-somewhere" { text "there was somewhere to stalk" }
+template "reason-can-stalk-somewhere-against" { text "there was nowhere to stalk" }
+template "reason-keeps-to-themselves" { text "they kept to themselves" }
+template "reason-keeps-to-themselves-against" { text "they were too sociable to keep to themselves" }
