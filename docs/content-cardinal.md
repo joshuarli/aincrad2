@@ -719,7 +719,10 @@ patch curve "uncertainty-danger-by-travel-minutes" { point 90 5 }
   scale rung added between two others is inserted in order. A patch on a
   declaration that does not exist, or one that matches a field ambiguously, is an
   error. `patch` is allowed only in an overlay.
-- An overlay may also declare new entities; it may not delete.
+- An overlay may also declare new entities; it may not delete a declaration. Inside a
+  patch, a line of a repeated field is taken out with `remove=#true`
+  (`stock "Black Bread" remove=#true`); a line that is not there, or a field that is not
+  repeated, is an error.
 - Overlays are applied in the order given and are recorded as `overlay/<file>` in
   the pack's sources, so the fingerprint covers base + overlays and runs are never
   confused. IDs are not renumbered by a patch.

@@ -144,6 +144,14 @@ The whimsy files of a floor (`whimsy-larder.kdl`, `moments.kdl`, `dungeon.kdl`) 
 - Three things a moment may not do: foretell, name a day of the year (`days` only gates when it first appears), or say what a
   floor has wrong about the company (the book says that; the moment shows only the thing).
 
+### Food
+
+A dish that `keeps` (dried, cured, hard-baked; `dish "Hardtack" { keeps #true }`) travels; any other dish is cooked
+to be eaten at once and is lost when its sitting ends, so it is never found, dropped or put in a store. Shops may
+still sell it ready cooked. Plain fare (a dish of the craft's own trade, common tier, difficulty no more than `plain-difficulty`)
+asks no slotted craft. `larder/provisions.kdl` holds the plainest dishes and the food for the road; a new one needs
+its item, dish, recipe and codex line like any dish.
+
 ### Voice
 
 Plain, concrete, a little austere, warm in small things. Say what is seen, heard and felt

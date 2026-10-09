@@ -1538,6 +1538,7 @@ world_policy!(FarePolicy {
     drink_score: u16 => policy_child_value("drink-score", 0),
     cup_score: u16 => policy_child_value("cup-score", 0),
     fed_margin: u16 => policy_child_value("fed-margin", 0),
+    departure_margin: u16 => policy_child_value("departure-margin", 0),
     meal_budget: u16 => policy_child_value("meal-budget", 0),
     cup_budget: u16 => policy_child_value("cup-budget", 0),
     drink_budget: u16 => policy_child_value("drink-budget", 0),

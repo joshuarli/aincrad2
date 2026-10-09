@@ -23,7 +23,7 @@ town "Stachion" {
     house-drink "Stachion Cumin Ale"
     bathhouse-fee 273
     brewhouse #true
-    kitchen-fee 6
+    kitchen-fee 4
     market-day 4
 }
 
@@ -32,7 +32,7 @@ town "Gosukai" {
     describe "The melon cup comes from the shaded cellar, while the curd bowl arrives warm enough to fog the spoon laid across it."
     house-dish "Gosukai Melon Curd"
     house-drink "Gosukai Melon Cup"
-    kitchen-fee 7
+    kitchen-fee 5
     grocer-lacks "Cream"
 }
 

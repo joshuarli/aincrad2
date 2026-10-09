@@ -32,7 +32,7 @@ fn climb()->&'static (SavedRun,String) {
     static CLIMB:std::sync::OnceLock<(SavedRun,String)>=std::sync::OnceLock::new();
     CLIMB.get_or_init(||{
         let content=crate::test_support::content();let (pack,text)=battle();
-        let mut world=crate::test_support::told_world(content,pack,1);
+        let mut world=crate::test_support::told_world(content,pack,2);
         world.run_until(SimTime(4*1440));
         let boss=content.floors[0].boss.expect("the first floor has a boss");
         let by=world.players.iter().filter(|player|player.is_alive()).max_by_key(|player|(player.body.level,std::cmp::Reverse(player.id))).unwrap().id;
@@ -47,7 +47,7 @@ fn climb()->&'static (SavedRun,String) {
         world.validate_invariants().unwrap();
         let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone()};
         world.run_until(SimTime(8*1440));
-        let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+        let meta=RunMeta {format:RUN_FORMAT,seed:2,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
         let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![first]};
         let html=render(&saved);

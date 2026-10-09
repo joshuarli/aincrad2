@@ -20,6 +20,8 @@ pub mod rituals;
 pub mod nerve;
 pub mod apothecary;
 pub mod lots;
+pub mod sitting;
+pub use sitting::Sitting;
 pub use apothecary::{Apothecary, Shelf};
 pub mod medicine;
 pub use medicine::{Casebook, Medicine};
@@ -53,6 +55,8 @@ impl World {
     /// What becomes of what daily life kept for someone who has died. The home goes
     /// first, so that what follows finds it settled.
     pub(crate) fn life_death(&mut self,dead:PlayerId) {
+        // The table is left empty: a cooked serving goes to no heir.
+        self.end_sitting(dead);
         if self.players[dead.index()].group.is_some() {self.leave_group(dead,a2_protocol::GroupLeaveReason::Death).expect("death ends membership");}
         self.death_home(dead);
         self.death_leisure(dead);
@@ -73,6 +77,7 @@ impl World {
         self.validate_making()?;
         self.validate_crafting()?;
         self.validate_larder()?;
+        self.validate_sittings()?;
         self.validate_countryside_state()?;
         self.validate_water()?;
         self.validate_home()?;

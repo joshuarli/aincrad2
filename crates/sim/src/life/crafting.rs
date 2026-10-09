@@ -183,6 +183,8 @@ impl World {
             Output::Unique(_) if limb=>{}
             Output::Unique(_)=>if player.unique_items.len()+usize::from(def.quantity)>16 {return Err(Failure::InvalidParams);},
             Output::Graded(kind)=>if def.batch_days==0 {
+                // A meal cooked to be eaten at once is cooked where there is a table to eat it at.
+                if content.cooked_dish(kind)&&!content.seat_at(player.body.location) {return Err(Failure::NotAllowedHere);}
                 let entries=player.larder.pantry.iter().filter(|held|!taken.iter().any(|gone|(gone.kind,gone.grade,gone.qty)==(held.kind,held.grade,held.qty))).count();
                 let held=player.larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|held.qty);
                 if (held==0&&entries>=MAX_PANTRY)||held.checked_add(count).is_none() {return Err(Failure::InvalidParams);}

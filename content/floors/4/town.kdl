@@ -24,7 +24,7 @@ town "Rovia" {
     house-drink "Rovia Mint Rice Cup"
     bathhouse-fee 98
     brewhouse #true
-    kitchen-fee 5
+    kitchen-fee 3
     market-day 3
 }
 
@@ -35,7 +35,7 @@ town "Usco" {
     house-drink "Usco Pear Cider"
     bathhouse-fee 74
     brewhouse #true
-    kitchen-fee 6
+    kitchen-fee 4
     market-day 6
     grocer-lacks "Coffee Beans"
 }

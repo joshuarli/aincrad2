@@ -22,11 +22,11 @@ pub(super) fn acts(view:&Deliberation,content:&Content,action:&Action,acts:&mut 
         .flat_map(|promise|&promise.obligations).filter(|duty|duty.player==view.me.id&&duty.state==ObligationState::Pending)
         .any(|duty|matches!(&duty.duty,ObligationDuty::Give {goods} if goods.goods.iter().any(|good|food_good(content,good))));
     if food_promised {return;}
-    let held=view.me.larder.pantry.iter().filter(|held|content.items[held.kind.index()].kind==ItemKind::Food).map(|held|u32::from(held.qty)).sum::<u32>();
+    let held=life::larder::carried_food(view,content);
     let reserve=u32::from(fare.reserve_meals);
     if held<reserve {return;}
     if held>reserve {
-        if let Some(food)=view.me.larder.pantry.iter().filter(|held|held.qty>0&&content.items[held.kind.index()].kind==ItemKind::Food)
+        if let Some(food)=view.me.larder.pantry.iter().filter(|held|held.qty>0&&content.nonperishable(held.kind))
             .filter(|held|store_room(group,content,held.kind))
             .min_by_key(|held|(content.items[held.kind.index()].buy_price,held.kind,held.grade)) {
             acts.push(Act::GroupStow {goods:Bundle {goods:vec![Good::Graded {kind:food.kind,grade:food.grade,qty:1}]}});
@@ -42,7 +42,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,action:&Action,acts:&mut 
         .map(|promise|u64::from(romance::cost(content,&promise.proposal))).sum::<u64>();
     let available=u64::from(life::discretionary_col(view,content,acts)).saturating_sub(collateral).saturating_sub(shared_fee).saturating_sub(episode_fee);
     let candidate=view.here.vendors.iter().flat_map(|vendor|vendor.stock.iter().map(move|quote|(vendor.vendor,quote)))
-        .filter(|(_,quote)|content.items[quote.kind.index()].kind==ItemKind::Food&&!content.is_retired(quote.kind)&&quote.buy_price>0&&u64::from(quote.buy_price)<=available)
+        .filter(|(_,quote)|content.nonperishable(quote.kind)&&!content.is_retired(quote.kind)&&quote.buy_price>0&&u64::from(quote.buy_price)<=available)
         .filter(|(vendor,quote)| {
             let grade=a2_model::reckon::sold_grade(content,fare,view.me.location,quote.kind);
             let pantry_room=view.me.larder.pantry.iter().find(|held|(held.kind,held.grade)==(quote.kind,grade))
@@ -55,7 +55,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,action:&Action,acts:&mut 
 }
 
 fn food_good(content:&Content,good:&Good)->bool {
-    matches!(good,Good::Items {kind,qty}|Good::Graded {kind,qty,..} if *qty>0&&content.items[kind.index()].kind==ItemKind::Food)
+    matches!(good,Good::Items {kind,qty}|Good::Graded {kind,qty,..} if *qty>0&&content.nonperishable(*kind))
 }
 
 // These acts can change membership, custody or the food reserved by the prefix.
@@ -114,10 +114,12 @@ fn store_room(group:&GroupStatus,content:&Content,kind:ItemKindId)->bool {
         let mut content=pack();let food=ItemKindId(0);
         for (id,name,price) in [(food,"Bread",4),(ItemKindId(1),"Stew",20)] {
             content.items.push(ItemKindDef {id,name:name.into(),kind:ItemKind::Food,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:price,sell_price:1,weapon_type:None,armor_slot:None});
+            // What the common table is laid with keeps: no cooked serving is stored.
+            content.dishes.push(a2_content::DishDef {item:id,savour:a2_content::FoodGroup::Grain,price:None,home_food:None,genuine:false,keeps:true});
         }
-        content.fare=Some(FareDef {fed:ConditionId(0),arrive_grade:2,ration_fed:600,ration_grade:3,ration_savour:500,plain_difficulty:0,floor:ConditionId(0),raw:ConditionId(0),savours:vec![],last_meals:3,repeat_savour:500,raw_risk:0,game_chance:0,shop_grade:2,house_grade:3,homesick:ConditionId(0),comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
+        content.fare=Some(FareDef {fed:ConditionId(0),arrive_grade:2,ration_fed:600,ration_grade:3,ration_savour:500,plain_difficulty:0,seats:vec![a2_content::SeatPlace::Town,a2_content::SeatPlace::Home,a2_content::SeatPlace::Wild],floor:ConditionId(0),raw:ConditionId(0),savours:vec![],last_meals:3,repeat_savour:500,raw_risk:0,game_chance:0,shop_grade:2,house_grade:3,homesick:ConditionId(0),comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
             alert:ConditionId(0),jittery:ConditionId(0),caffeine:HabitId(0),tipsy:ConditionId(0),drunk:ConditionId(0),alcohol:HabitId(0),drinking_age:20,tolerance:1000,tipsy_share:250,habit_tolerance:1500,slip_chance:0,loose_proposals:0,
-            eat_score:600,cup_score:300,drink_score:400,fed_margin:120,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
+            eat_score:600,cup_score:300,drink_score:400,fed_margin:120,departure_margin:480,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
         let mut actor=view();super::super::cohesion::tests::attached(&mut actor,&mut content);
         content.leisure.day.keep_days=0;
         content.bands.store_places=4;

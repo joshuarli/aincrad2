@@ -203,6 +203,7 @@ world_policy!(FarePolicy {
     drink_score: u16,
     cup_score: u16,
     fed_margin: u16,
+    departure_margin: u16,
     meal_budget: u16,
     cup_budget: u16,
     drink_budget: u16,

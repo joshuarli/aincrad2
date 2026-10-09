@@ -37,6 +37,7 @@ use crate::view::AgentView;
 mod making;
 pub(super) use making::{book_worth, could_hunt, lesson_value, loan_value};
 pub(super) mod larder;
+pub(in crate::agent) use larder::cook_first;
 pub(in crate::agent) mod water;
 mod home;
 mod leisure;
@@ -106,7 +107,9 @@ impl Means {
 fn plain_meal(view: &AgentView<'_>, content: &Content) -> u32 {
     let is_dish = |kind: ItemKindId| content.items[kind.index()].kind == ItemKind::Food;
     view.here.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| is_dish(stock.kind) && stock.buy_price > 0).map(|stock| stock.buy_price).min()
-        .or_else(|| content.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| is_dish(stock.item) && stock.price > 0).map(|stock| u32::from(stock.price)).min()).unwrap_or(0)
+        .or_else(|| content.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| is_dish(stock.item) && stock.price > 0).map(|stock| u32::from(stock.price)).min())
+        // Where nobody sells a meal, it is what cooking one costs.
+        .or_else(|| making::plain_cooking_cost(content)).unwrap_or(0)
 }
 /// What a bunk costs at a place for a stay not yet paid for.
 fn bunk_price(content: &Content, at: LocationId) -> u32 {
@@ -177,9 +180,15 @@ fn breaks_a_promise(view: &Deliberation, content: &Content, action: &Action) -> 
 /// so is an errand that only wants handing in: nothing outweighs either, since both are
 /// over in a moment. Nor does anything outweigh a promise it would break.
 pub(in crate::agent) fn outweighs(view: &Deliberation, content: &Content, score: i32, action: &Action) -> bool {
+    may_interrupt(view, content, action) && (free_for(view, content, action_minutes(view, content, action)) || view.mind.intention.as_ref().is_none_or(|intention| intention.utility <= score))
+}
+/// Whether `action` may be done now without leaving undone what is about to be: the plan's
+/// step is not something to do this instant, no errand is waiting only to be handed in, and
+/// nothing promised would be broken. What must be done whatever the plan is worth, a meal
+/// when it is long overdue, asks no more than this.
+pub(in crate::agent) fn may_interrupt(view: &Deliberation, content: &Content, action: &Action) -> bool {
     let step = view.mind.intention.as_ref().and_then(|intention| intention.steps.get(usize::from(intention.step)));
-    if matches!(step, Some(BoundStep::Act(_))) || view.me.quests.iter().any(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest)) || breaks_a_promise(view, content, action) { return false; }
-    free_for(view, content, action_minutes(view, content, action)) || view.mind.intention.as_ref().is_none_or(|intention| intention.utility <= score)
+    !(matches!(step, Some(BoundStep::Act(_))) || view.me.quests.iter().any(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest)) || breaks_a_promise(view, content, action))
 }
 /// What ease matters to this person now: each point of stress, and the evening's own
 /// pull once their working day is done or while their time is `free`.
@@ -384,7 +393,8 @@ fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act
     let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),
         |action,chosen|action_cost(view,content,action,&acts.iter().chain(chosen).cloned().collect::<Vec<_>>()),
         |chosen,candidate|investment_keep(view,content,acts.iter().chain(chosen).chain(&candidate.acts)),
-        |chosen,candidate| purchases_fit(view,content,acts.iter().chain(chosen).chain(candidate)),view.diagnostics);
+        // Makings bought to be cooked at once take no room in the pack: they are gone before the pack is carried.
+        |chosen,candidate| purchases_fit(view,content,acts.iter().chain(chosen).chain(candidate).filter(|act|!matches!(act,Act::Buy {item,..} if content.items[item.index()].kind==ItemKind::Ingredient))),view.diagnostics);
     acts.extend(added);
     action
 }

@@ -78,9 +78,14 @@ impl World {
         use SmallRuleKind::*;
         match rule.kind {
             FillsMore|NoKitchen=>{
-                let meals=if rule.kind==FillsMore {rule.amount}else{1};
-                let duration=u32::from(content.conditions[fare.fed.index()].lasts_minutes).checked_mul(u32::from(meals)).expect("meal duration fits");
-                self.apply_condition_lasting(id,fare.fed,grade,duration);
+                // Something eaten raw is food that keeps, however hearty or kitchenless the find: it feeds on the
+                // terms of a ration and no better, so that it cannot go round the tiers. A cooked dish keeps its
+                // rule: a hearty one stretches the meal eaten at its table.
+                let raw=content.items[kind.index()].kind==a2_content::ItemKind::Ingredient;
+                let meals=if raw||rule.kind==NoKitchen {1} else {rule.amount};
+                let lasts=u32::from(content.conditions[fare.fed.index()].lasts_minutes);
+                let (grade,lasts)=if raw {(grade.min(fare.ration_grade),u32::try_from(mul_div(i64::from(lasts),i64::from(fare.ration_fed),1000)).expect("ration duration fits"))} else {(grade,lasts)};
+                self.apply_condition_lasting(id,fare.fed,grade,lasts.checked_mul(u32::from(meals)).expect("meal duration fits"));
                 self.players[id.index()].larder.ate_today=true;let added=meals-u16::from(content.items[kind.index()].kind==a2_content::ItemKind::Food);
                 self.players[id.index()].larder.tally.meals=self.players[id.index()].larder.tally.meals.saturating_add(added);
             },

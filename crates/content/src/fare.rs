@@ -25,6 +25,9 @@ pub struct FareDef {
     /// the craft's own trade of the common tier: anyone with the ingredients and a fire may
     /// make it, skilled or not.
     pub plain_difficulty: u16,
+    /// Where a cooked meal may be eaten. A meal is made for a sitting, and a sitting is
+    /// held only at one of these.
+    pub seats: Vec<crate::SeatPlace>,
     /// What going without comes down to and stays at.
     pub floor: ConditionId,
     /// What something eaten raw leaves in the meal slot.
@@ -71,6 +74,10 @@ pub struct FareDef {
     pub eat_score: u16, pub cup_score: u16, pub drink_score: u16,
     /// A person eats again this many minutes before a meal runs out when a fight is planned.
     pub fed_margin: u16,
+    /// Someone about to leave a safe place for the wild eats a meal cooked to be eaten at
+    /// once, one that cannot go with them, when fewer than this many minutes of the last meal
+    /// are left.
+    pub departure_margin: u16,
     /// The share of what they have beyond their keep that a person will pay for one
     /// meal, for a cup and for an evening's drink for the company; and the servings they
     /// keep by them for the road.

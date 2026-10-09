@@ -5,10 +5,33 @@ pack "world"
 // travel in a pack. None of them asks a book or a skill: whoever has the flour and a fire may
 // make them, and they feed for less of a day than a meal cooked fresh does.
 
+item "Barley Gruel" {
+    rarity "common"
+    kind "food"
+    buy-price 2
+    sell-price 0
+}
+
+dish "Barley Gruel" {
+    savour "grain"
+}
+
+// The cheapest thing a person can cook: a handful of barley in water, for two.
+recipe "barley-gruel" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Barley Gruel" qty=1
+    difficulty 0
+    minutes 15
+    ingredient "Barley" 1
+    servings 2
+}
+
 item "Griddle Bread" {
     rarity "common"
     kind "food"
-    buy-price 0
+    buy-price 4
     sell-price 1
 }
 
@@ -31,7 +54,7 @@ recipe "griddle-bread" {
 item "Hardtack" {
     rarity "common"
     kind "food"
-    buy-price 0
+    buy-price 6
     sell-price 1
 }
 
@@ -55,7 +78,7 @@ recipe "hardtack" {
 item "Barley Rusks" {
     rarity "common"
     kind "food"
-    buy-price 0
+    buy-price 6
     sell-price 1
 }
 
@@ -79,7 +102,7 @@ recipe "barley-rusks" {
 item "Pressed Rice Cake" {
     rarity "common"
     kind "food"
-    buy-price 0
+    buy-price 7
     sell-price 1
 }
 
@@ -103,7 +126,7 @@ recipe "pressed-rice-cake" {
 item "Bean Cake" {
     rarity "common"
     kind "food"
-    buy-price 0
+    buy-price 8
     sell-price 1
 }
 

@@ -95,6 +95,8 @@ item "Black Pepper" "Wrinkled black peppercorns counted out by the dozen. A cook
 icon "Black Pepper" shape="pouch" a="ironbark" b="cowhide"
 
 // Food for the road, and the plainest dishes anyone can cook.
+item "Barley Gruel" "Barley simmered to a grey paste in plain water. It is hot and it is filling, and it is what the very poor are given and what the rest eat when everything else is gone."
+icon "Barley Gruel" shape="bowl" a="clay" b="ash" c="horn"
 item "Griddle Bread" "Flour and salt and water, patted flat and cooked on a hot stone until it blisters. It is eaten the moment it is cool enough to hold, and it is no good the next morning."
 icon "Griddle Bread" shape="plate" a="clay" b="horn" c="ash"
 item "Hardtack" "Flour, salt and water baked until it will break a tooth, and then baked again. It keeps for a year in a pack, which is the only good thing anyone says of it."

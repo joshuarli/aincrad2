@@ -648,6 +648,8 @@ pub struct RuntimeRefs {
     recipes_by_skill: Option<Vec<Vec<RecipeId>>>,
     /// Every book contributes to recipe membership, regardless of availability or retirement.
     book_recipe_ids: Option<Vec<RecipeId>>,
+    /// The first dish definition of each item, by item, so that asking whether something is a dish costs one step.
+    dish_positions: Option<Vec<Option<u16>>>,
     memory_ids: [Option<MemoryKindId>; MemoryName::ALL.len()],
     memory_names: Vec<Option<MemoryName>>,
     drift_ids: [Option<DriftRuleId>; DriftName::ALL.len()],
@@ -683,7 +685,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None,
+        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
         rel_rule_ids: [None; RelRuleName::ALL.len()],
@@ -723,6 +725,7 @@ impl RuntimeRefs {
             for ids in groups {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
         }
         if let Some(ids)=&self.book_recipe_ids {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
+        if let Some(positions)=&self.dish_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         for values in &self.abandons { bytes += backing(values.capacity(), core::mem::size_of::<Condition>()); }
         for values in &self.steps { bytes += backing(values.capacity(), core::mem::size_of::<RuntimeStep>()); }
         for storylet in &self.storylets {
@@ -762,6 +765,14 @@ impl RuntimeRefs {
     pub fn book_taught_recipes(&self)->&[RecipeId] {
         self.book_recipe_ids.as_deref().expect("resolve content runtime before querying book-taught recipes")
     }
+    /// Where an item's dish definition stands in the dish table, if the pack has been resolved: `None` when it has not.
+    #[inline]
+    pub fn dish_position(&self, item: ItemKindId) -> Option<Option<usize>> {
+        self.dish_positions.as_ref().map(|positions| positions.get(item.index()).copied().flatten().map(usize::from))
+    }
+    /// How many items the dish table was resolved against.
+    #[inline]
+    pub fn dish_table_len(&self) -> Option<usize> { self.dish_positions.as_ref().map(Vec::len) }
     pub fn memory(&self, name: MemoryName) -> Option<MemoryKindId> { self.memory_ids[name as usize] }
     pub fn memory_name(&self, id: MemoryKindId) -> Option<MemoryName> { self.memory_names.get(id.index()).copied().flatten() }
     pub fn drift(&self, name: DriftName) -> Option<DriftRuleId> { self.drift_ids[name as usize] }
@@ -841,6 +852,12 @@ impl Content {
         let mut book_recipe_ids:Vec<_>=self.books.iter().flat_map(|book|book.teaches.iter().copied()).collect();
         book_recipe_ids.sort();book_recipe_ids.dedup();
         runtime.book_recipe_ids=Some(book_recipe_ids);
+        let mut dish_positions=vec![None;self.items.len()];
+        for (index,dish) in self.dishes.iter().enumerate() {
+            let slot=dish_positions.get_mut(dish.item.index()).ok_or_else(||format!("dish item {} is outside its item table",dish.item.0))?;
+            if slot.is_none() {*slot=Some(u16::try_from(index).map_err(|_|"dish position exceeds its item ID width".to_owned())?);}
+        }
+        runtime.dish_positions=Some(dish_positions);
         macro_rules! resolve {
             ($field:ident, $kind:ident, $ids:ident $(, $names:ident)?) => {{
                 $(runtime.$names.resize(self.$field.len(), None);)?

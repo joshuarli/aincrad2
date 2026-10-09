@@ -123,3 +123,39 @@ fn a_big_apple_bake_counts_two_meals_instead_of_counting_the_base_dish_twice() {
     let mut world=world();let me=PlayerId(0);let apple=item(&world,"Big Apple Bake");let before=world.players[0].larder.tally.meals;
     world.add_graded(me,apple,2,1,Some(crate::ledger::Source::Birth)).unwrap();world.eat_or_drink(me,apple,2).unwrap();assert_eq!(world.players[0].larder.tally.meals,before+2);
 }
+/// How long a named food leaves its eater fed, and at what grade, in a world with no meal in it.
+fn fed_by(world:&World,name:&str,grade:u8)->Option<(u32,u8)> {
+    let mut world=world.clone();let me=PlayerId(0);let kind=item(&world,name);
+    world.players[0].conditions.clear();
+    world.add_graded(me,kind,grade,1,Some(crate::ledger::Source::Birth)).unwrap();world.eat_or_drink(me,kind,grade).unwrap();
+    let fed=world.content.fare.as_ref().unwrap().fed;
+    world.players[0].conditions.iter().find(|held|held.kind==fed).map(|held|(held.until.0-world.time.0,held.grade))
+}
+#[test]
+fn a_named_food_eaten_raw_feeds_as_food_that_keeps_and_a_cooked_one_keeps_its_rule() {
+    let world=world();let fare=world.content.fare.clone().unwrap();
+    let meal=u32::from(world.content.conditions[fare.fed.index()].lasts_minutes);let ration=meal*u32::from(fare.ration_fed)/1000;
+    // Found raw, whatever it fills or needs no kitchen for, it feeds on a ration's terms: not for two meals, not at a cooked grade.
+    assert_eq!(fed_by(&world,"Peeled Chestnut",5),Some((ration,fare.ration_grade)),"no kitchen");
+    assert_eq!(fed_by(&world,"Heavy Beech Nut",5),Some((ration,fare.ration_grade)),"fills more");
+    // Cooked, a hearty dish stretches the meal eaten at its table, and a kitchenless one is a meal as any other.
+    assert_eq!(fed_by(&world,"Heavy Beech Nut Bake",4),Some((meal*2,4)));
+    assert_eq!(fed_by(&world,"Peeled Chestnut Roast",4),Some((meal,4)));
+    // And no raw find of either rule is better fed than something that keeps, nor a cooked dish worse than a meal.
+    for rule in world.content.countryside.rules.iter().filter(|rule|matches!(rule.kind,SmallRuleKind::FillsMore|SmallRuleKind::NoKitchen)) {
+        let name=world.content.items[rule.item.index()].name.clone();
+        let (minutes,grade)=fed_by(&world,&name,5).unwrap_or_else(||panic!("{name} feeds"));
+        if world.content.items[rule.item.index()].kind==a2_content::ItemKind::Ingredient {assert!(minutes<=ration&&grade<=fare.ration_grade,"{name}: {minutes} minutes at grade {grade}");}
+        else {assert!(minutes>=meal,"{name}");}
+    }
+}
+#[test]
+fn a_named_cooked_dish_is_eaten_at_its_table_and_lost_with_it() {
+    let mut world=world();let me=PlayerId(0);let bake=item(&world,"Heavy Beech Nut Bake");
+    world.add_graded(me,bake,3,2,Some(crate::ledger::Source::Birth)).unwrap();
+    assert_eq!(world.cooked_held(me),2);assert!(world.players[0].larder.sitting.is_some());
+    world.end_sitting(me);assert_eq!(world.cooked_held(me),0);
+    // A raw find, which is food that keeps, is carried.
+    let nut=item(&world,"Heavy Beech Nut");world.add_graded(me,nut,2,1,Some(crate::ledger::Source::Birth)).unwrap();world.end_sitting(me);
+    assert_eq!(world.players[0].larder.pantry.iter().filter(|held|held.kind==nut).count(),1);
+}

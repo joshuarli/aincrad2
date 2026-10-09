@@ -1,0 +1,303 @@
+//! The sitting a cooked meal belongs to. A dish cooked to be eaten at once is made for a
+//! sitting at one table on one day and is held by no one outside it: it is eaten there, or
+//! it is lost when its holder leaves the table, goes to bed or the day turns. What travels
+//! is the fed condition it leaves, and food that keeps. Nothing but the pantry holds a
+//! cooked serving, and the pantry holds it only while its holder's sitting is open.
+
+use a2_base::ids::{ItemKindId, LocationId, PlayerId};
+use a2_protocol::{Action, Bundle, Failure, Good};
+use serde::{Deserialize, Serialize};
+use crate::World;
+
+/// Where and on what day a person's cooked servings were made or served to them.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Sitting { pub at: LocationId, pub day: u32 }
+
+impl World {
+    /// How many cooked servings someone holds, whatever their sitting.
+    pub fn cooked_held(&self, id: PlayerId) -> u32 {
+        self.players[id.index()].larder.pantry.iter().filter(|held| self.content.cooked_dish(held.kind)).map(|held| u32::from(held.qty)).sum()
+    }
+    /// Seats someone at the table where they stand with the servings they hold. A table that
+    /// is not one the pack names cannot hold a sitting, and nothing is cooked or served there.
+    pub(crate) fn open_sitting(&mut self, id: PlayerId) -> Result<(), Failure> {
+        let at = self.players[id.index()].body.location;
+        if !self.content.seat_at(at) { return Err(Failure::NotAllowedHere); }
+        self.players[id.index()].larder.sitting = Some(Sitting { at, day: self.time.day() });
+        Ok(())
+    }
+    /// Ends someone's sitting: whatever cooked servings they still hold are lost, never carried.
+    pub(crate) fn end_sitting(&mut self, id: PlayerId) {
+        let cooked: Vec<_> = self.players[id.index()].larder.pantry.iter().filter(|held| self.content.cooked_dish(held.kind)).map(|held| (held.kind, held.grade, held.qty)).collect();
+        for (kind, grade, qty) in cooked {
+            self.take_graded(id, kind, grade, qty, Some(crate::ledger::Loss::Discarded)).expect("what the pantry holds can be thrown away");
+            let tally = &mut self.players[id.index()].larder.tally;
+            tally.wasted = tally.wasted.saturating_add(qty);
+        }
+        self.players[id.index()].larder.sitting = None;
+    }
+    /// Whether an action takes someone from the table where they sit: any that leaves the
+    /// place, goes out after game or finds, takes the night or faces a lord. Waiting, work at
+    /// a station, company, care and pastimes are all done at the table.
+    pub(crate) fn leaves_the_table(action: &Action) -> bool {
+        matches!(action, Action::Travel { .. } | Action::Rest { .. } | Action::RestToHeal { .. } | Action::Hunt { .. } | Action::Explore | Action::FightBoss | Action::Forage { .. } | Action::Fish { .. })
+    }
+    /// Whether the goods in a bundle may pass from one person to another: a cooked serving
+    /// only at the table, so both must be alive and at the same place, which has a seat.
+    pub(crate) fn cooked_hand_over_ok(&self, from: PlayerId, to: PlayerId, bundle: &Bundle) -> bool {
+        let cooked = |kind: &ItemKindId| self.content.cooked_dish(*kind);
+        if !bundle.goods.iter().any(|good| matches!(good, Good::Graded { kind, .. } | Good::Items { kind, .. } if cooked(kind))) { return true; }
+        let (giver, taker) = (&self.players[from.index()], &self.players[to.index()]);
+        giver.is_alive() && taker.is_alive() && giver.body.location == taker.body.location && self.content.seat_at(giver.body.location)
+    }
+    /// Whether a bundle can be handed from one person to another now: the giver holds it,
+    /// the taker has room, and a cooked serving is handed over only at the table.
+    pub(crate) fn can_hand_over(&self, from: PlayerId, to: PlayerId, bundle: &Bundle, back: Option<&Bundle>) -> bool {
+        self.validate_bundle(from, bundle).is_ok() && self.bundle_fits(to, bundle, back) && self.cooked_hand_over_ok(from, to, bundle)
+    }
+    /// A store keeps no cooked serving: a dwelling's, or a guild's.
+    pub(crate) fn refuse_cooked_in_store(&self, goods: &Bundle) -> Result<(), Failure> {
+        if goods.goods.iter().any(|good| matches!(good, Good::Graded { kind, .. } if self.content.cooked_dish(*kind))) { return Err(Failure::NotAllowedHere); }
+        Ok(())
+    }
+    /// Every cooked serving in the world is held by someone alive, in a sitting that is open
+    /// today at the place they stand, which has a seat; nobody has an open sitting without
+    /// one; and no store holds one.
+    pub(crate) fn validate_sittings(&self) -> Result<(), String> {
+        let today = self.time.day();
+        for player in &self.players {
+            let cooked = self.cooked_held(player.id);
+            match player.larder.sitting {
+                None if cooked == 0 => {},
+                Some(sitting) if cooked > 0 && player.is_alive() && sitting.at == player.body.location && self.content.seat_at(sitting.at)
+                    && (sitting.day == today || sitting.day + 1 == today && self.time.minute_of_day() == 0) => {},
+                other => return Err(format!("player {} holds {cooked} cooked servings with sitting {other:?}", player.id.0)),
+            }
+        }
+        let cooked_lot = |good: &Good| matches!(good, Good::Graded { kind, .. } if self.content.cooked_dish(*kind));
+        if self.dwellings.iter().any(|dwelling| dwelling.store.iter().any(|lot| cooked_lot(&lot.good))) || self.groups.iter().any(|group| group.store.iter().any(|lot| cooked_lot(&lot.good))) {
+            return Err("a store holds a cooked serving".into());
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::life::larder::provisions::{cook, give, held, kind, open_ground, recipe, world, P, Q};
+    use a2_protocol::{Gift, Turn};
+
+    /// Someone in the town who has just cooked a pot of porridge: two servings and a sitting.
+    fn with_porridge() -> World {
+        let mut world = world();
+        give(&mut world, P, "Barley", 2, 2);
+        give(&mut world, P, "Milk", 2, 1);
+        let porridge = recipe(&world.content, "porridge");
+        cook(&mut world, P, porridge).unwrap();
+        world
+    }
+    fn act(world: &mut World, id: PlayerId, action: Action) -> Result<(), Failure> {
+        world.players[id.index()].activity = None;
+        world.apply(id, Turn { acts: Vec::new(), action }).action_failure.map_or(Ok(()), Err)
+    }
+
+    #[test]
+    fn a_cooked_meal_is_made_for_a_sitting_at_the_table_it_was_cooked_at() {
+        let world = with_porridge();
+        let here = world.players[P.index()].body.location;
+        assert_eq!(held(&world, P, "Barley Porridge"), [(1, 2)]);
+        assert_eq!(world.players[P.index()].larder.sitting, Some(Sitting { at: here, day: world.time.day() }));
+        assert_eq!(world.cooked_held(P), 2);
+        world.validate_invariants().unwrap();
+        // Eating them all closes it.
+        let mut world = world;
+        let porridge = kind(&world.content, "Barley Porridge");
+        world.eat_or_drink(P, porridge, 1).unwrap();
+        assert!(world.players[P.index()].larder.sitting.is_some());
+        world.eat_or_drink(P, porridge, 1).unwrap();
+        assert_eq!(world.players[P.index()].larder.sitting, None);
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn leaving_the_table_loses_what_was_not_eaten_and_keeps_what_keeps() {
+        for leaving in 0..3 {
+            let mut world = with_porridge();
+            give(&mut world, P, "Hardtack", 2, 2);
+            give(&mut world, P, "Flour", 2, 1);
+            let here = world.players[P.index()].body.location;
+            let action = match leaving {
+                0 => Action::Travel { to: world.content.edges.iter().find(|edge| edge.from == here).expect("a way out").to },
+                1 => Action::Rest { hours: 1 },
+                _ => Action::Wait { minutes: 5 },
+            };
+            act(&mut world, P, action).unwrap();
+            if leaving < 2 {
+                assert_eq!(world.cooked_held(P), 0, "case {leaving}: a serving does not go out of the door or to bed");
+                assert_eq!(world.players[P.index()].larder.sitting, None);
+                assert_eq!(world.players[P.index()].larder.tally.wasted, 2);
+                assert_eq!(held(&world, P, "Hardtack"), [(2, 2)], "food that keeps is packed");
+                assert_eq!(held(&world, P, "Flour"), [(2, 1)]);
+            } else {
+                assert_eq!(world.cooked_held(P), 2, "waiting is done at the table");
+            }
+            world.validate_invariants().unwrap();
+        }
+    }
+
+    #[test]
+    fn the_whole_party_leaves_the_table_when_its_leader_goes() {
+        let mut world = with_porridge();
+        give(&mut world, Q, "Barley", 2, 2);
+        give(&mut world, Q, "Milk", 2, 1);
+        let porridge = recipe(&world.content, "porridge");
+        cook(&mut world, Q, porridge).unwrap();
+        world.join_party(P, Q).unwrap();
+        let here = world.players[P.index()].body.location;
+        let to = world.content.edges.iter().find(|edge| edge.from == here).expect("a way out").to;
+        act(&mut world, P, Action::Travel { to }).unwrap();
+        assert_eq!((world.cooked_held(P), world.cooked_held(Q)), (0, 0), "nobody sets out with a cooked meal");
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn the_turn_of_the_day_ends_every_sitting() {
+        let mut world = with_porridge();
+        world.day_larder();
+        assert_eq!((world.cooked_held(P), world.players[P.index()].larder.sitting), (0, None));
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_meal_changes_hands_only_across_the_table() {
+        let mut world = with_porridge();
+        let porridge = kind(&world.content, "Barley Porridge");
+        let dish = Bundle { goods: vec![Good::Graded { kind: porridge, grade: 1, qty: 1 }] };
+        // Someone beside them is handed one, and sits down with it.
+        assert!(world.cooked_hand_over_ok(P, Q, &dish));
+        act(&mut world, P, Action::Wait { minutes: 1 }).unwrap();
+        world.players[P.index()].activity = None;
+        world.apply(P, Turn { acts: vec![a2_protocol::Act::GiveGift { gift: Gift::Food { kind: porridge, grade: 1 }, to: Q }], action: Action::Wait { minutes: 1 } });
+        assert_eq!((world.cooked_held(P), world.cooked_held(Q)), (1, 1));
+        assert_eq!(world.players[Q.index()].larder.sitting, Some(Sitting { at: world.players[P.index()].body.location, day: world.time.day() }));
+        // Someone elsewhere is not: the same bundle is refused, and so is every way of putting a meal by.
+        world.players[Q.index()].body.location = open_ground(&world.content);
+        assert!(!world.cooked_hand_over_ok(P, Q, &dish) && !world.can_hand_over(P, Q, &dish, None));
+        let hardtack = Bundle { goods: vec![Good::Graded { kind: kind(&world.content, "Hardtack"), grade: 2, qty: 1 }] };
+        assert!(world.cooked_hand_over_ok(P, Q, &hardtack), "food that keeps goes anywhere");
+        assert_eq!(world.refuse_cooked_in_store(&dish), Err(Failure::NotAllowedHere));
+        assert_eq!(world.refuse_cooked_in_store(&hardtack), Ok(()));
+    }
+
+    #[test]
+    fn a_serving_held_outside_a_sitting_is_a_broken_world() {
+        let mut world = with_porridge();
+        world.validate_invariants().unwrap();
+        // Without its sitting, at another place, from another day, or held by the dead.
+        let broken = |change: &dyn Fn(&mut World)| { let mut world = world.clone(); change(&mut world); world.validate_invariants().is_err() };
+        assert!(broken(&|world| world.players[P.index()].larder.sitting = None));
+        assert!(broken(&|world| world.players[P.index()].body.location = open_ground(&world.content)));
+        assert!(broken(&|world| world.players[P.index()].larder.sitting.as_mut().unwrap().day += 3));
+        assert!(broken(&|world| { world.players[P.index()].life = crate::state::Life::Dead { at: world.time, event: a2_base::ids::EventId(0) }; world.players[P.index()].body.hp = 0; }));
+        let porridge = kind(&world.content, "Barley Porridge");
+        let mut sat = world.clone();
+        sat.players[Q.index()].larder.pantry.push(a2_protocol::Graded { kind: porridge, grade: 1, qty: 1 });
+        assert!(sat.validate_invariants().is_err(), "a serving that was never served to anyone");
+        // And a table that is not a seat in the pack holds no sitting.
+        let mut bare = world.clone();
+        std::sync::Arc::make_mut(&mut bare.content).fare.as_mut().unwrap().seats.clear();
+        assert!(bare.validate_invariants().is_err());
+        give(&mut bare, Q, "Barley", 2, 2);
+        give(&mut bare, Q, "Milk", 2, 1);
+        let porridge = recipe(&bare.content, "porridge");
+        assert_eq!(cook(&mut bare, Q, porridge), Err(Failure::NotAllowedHere), "nothing is cooked where there is nowhere to eat it");
+    }
+
+    #[test]
+    fn every_place_with_a_kitchen_has_a_table_to_eat_at() {
+        let content = crate::tests::shipped_pack();
+        for place in &content.locations {
+            let kitchen = [a2_base::Station::Kitchen, a2_base::Station::Campfire].into_iter().any(|station| content.public_station(place.id, station).is_some());
+            assert!(!kitchen || content.seat_at(place.id), "{} has a fire and nowhere to sit", place.name);
+        }
+        for dwelling in content.dwellings.iter().filter(|dwelling| dwelling.features.contains(&a2_content::DwellingFeature::Kitchen)) {
+            assert!(content.seat_at(dwelling.location), "{} cooks and has no table", dwelling.name);
+        }
+        assert!(content.towns.iter().all(|town| content.public_station(town.location, a2_base::Station::Kitchen).is_some()), "every town has a public kitchen");
+    }
+
+    #[test]
+    fn the_death_of_a_diner_leaves_no_meal_to_an_heir() {
+        let mut world = with_porridge();
+        world.life_death(P);
+        assert_eq!(world.cooked_held(P), 0);
+        assert_eq!(world.players[P.index()].larder.sitting, None);
+    }
+
+    /// A deterministic stream of small numbers for choosing what the people of a test do.
+    struct Dice(u64);
+    impl Dice { fn roll(&mut self, below: usize) -> usize { self.0 ^= self.0 << 13; self.0 ^= self.0 >> 7; self.0 ^= self.0 << 17; usize::try_from(self.0 % below as u64).unwrap() } }
+
+    #[test]
+    fn however_people_cook_eat_trade_travel_and_sleep_no_cooked_serving_is_held_outside_a_sitting() {
+        let mut wasted = 0;
+        for seed in 1..=4u64 {
+            let mut world = world();
+            let content = world.content.clone();
+            let mut dice = Dice(seed.wrapping_mul(0x9e3779b97f4a7c15) | 1);
+            let people: Vec<PlayerId> = (0..6).map(PlayerId).collect();
+            let plain: Vec<_> = content.recipes.iter().filter(|recipe| content.plain_fare(recipe)).map(|recipe| recipe.id).collect();
+            let grocer = content.vendors.iter().find(|vendor| vendor.name.ends_with("-grocer") && vendor.location == world.players[0].body.location).expect("a grocer in the first town");
+            let (mut cooked_seen, mut days) = (0u32, 0u32);
+            for step in 0..400 {
+                let id = people[dice.roll(people.len())];
+                if !world.players[id.index()].is_alive() { continue; }
+                let here = world.players[id.index()].body.location;
+                let mut acts = Vec::new();
+                // Stock up when there is a shop, and eat or give away something held.
+                if world.content.vendors.iter().any(|vendor| vendor.location == here && vendor.id == grocer.id) {
+                    let stock = &grocer.stock[dice.roll(grocer.stock.len().min(12))];
+                    acts.push(a2_protocol::Act::Buy { vendor: grocer.id, item: stock.item, qty: 1 + u16::try_from(dice.roll(3)).unwrap() });
+                }
+                let pantry = world.players[id.index()].larder.pantry.clone();
+                if !pantry.is_empty() {
+                    let held = &pantry[dice.roll(pantry.len())];
+                    match dice.roll(4) {
+                        0 => acts.push(a2_protocol::Act::Consume { kind: held.kind, grade: held.grade }),
+                        1 => acts.push(a2_protocol::Act::GiveGift { gift: Gift::Food { kind: held.kind, grade: held.grade }, to: people[dice.roll(people.len())] }),
+                        2 => acts.push(a2_protocol::Act::Stow { goods: Bundle { goods: vec![Good::Graded { kind: held.kind, grade: held.grade, qty: 1 }] } }),
+                        _ => acts.push(a2_protocol::Act::GroupStow { goods: Bundle { goods: vec![Good::Graded { kind: held.kind, grade: held.grade, qty: 1 }] } }),
+                    }
+                }
+                let ways: Vec<_> = content.edges.iter().filter(|edge| edge.from == here && content.locations[edge.to.index()].safe).map(|edge| edge.to).collect();
+                let action = match dice.roll(6) {
+                    0 | 1 | 2 if !plain.is_empty() => Action::Make { recipe: plain[dice.roll(plain.len())], item: None, patient: None, commission: None },
+                    3 if !ways.is_empty() => Action::Travel { to: ways[dice.roll(ways.len())] },
+                    4 => Action::Rest { hours: 1 },
+                    _ => Action::Wait { minutes: 10 },
+                };
+                world.players[id.index()].activity = None;
+                let report = world.apply(id, Turn { acts, action });
+                let _ = report;
+                if let Some(activity) = world.players[id.index()].activity.clone() {
+                    world.time = activity.ends;
+                    world.sync_fame_fixture();
+                    world.complete_episode(id);
+                }
+                // Nothing here is scheduled: what is held is let go rather than left without its end.
+                world.queue.clear();
+                for player in &mut world.players { player.conditions.clear(); }
+                // The clock is moved by hand here, so the turn of the day is too.
+                while days < world.time.day() { days += 1; world.day_larder(); }
+                if let Err(error) = world.validate_invariants() { panic!("seed {seed} step {step}: {error}"); }
+                cooked_seen += world.players.iter().map(|player| world.cooked_held(player.id)).sum::<u32>();
+                let outside = world.players.iter().filter(|player| world.cooked_held(player.id) > 0 && player.larder.sitting.is_none()).count();
+                assert_eq!(outside, 0, "seed {seed} step {step}");
+            }
+            assert!(cooked_seen > 20, "the people of seed {seed} cooked");
+            wasted += world.players.iter().map(|player| u32::from(player.larder.tally.wasted)).sum::<u32>();
+        }
+        assert!(wasted > 0, "some meal was lost uneaten by someone who left it");
+    }
+}

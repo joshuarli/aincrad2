@@ -269,6 +269,21 @@ volunteering at worn down and cannot muster at broken, which no fight tuning rep
 | Those who lost a part and have a made one within a week | at least 30% | at least 50% | at least 60% |
 | Carry a habit | at most 3% | 0.5–6% | 1–10% |
 
+## Cooking and provisioning
+
+The cooking overhaul ([COOKING-OVERHAUL.md](COOKING-OVERHAUL.md)) reads these from the `meals`
+section of `worldlab health` (`hunger`, `carry`, `hungry_profile`), not yet from the marker
+registry above; its gate rows are judged by hand against the baseline the campaign logged,
+and move into the registry when the campaign closes.
+
+| Marker | Class | Reading |
+|---|---|---|
+| **Cooked food held outside an active sitting** | gate | zero in the final world and at every daily checkpoint (`meals.carry`) |
+| **Hunger adequacy** | gate | the fed share of person-days and the share hungry at each checkpoint day, no worse than the campaign's recorded baseline (`meals.hunger`) |
+| The poorest tenth who slept in a bed and ate that day | gate | the existing economy row, no worse than the baseline |
+| Departures from a safe place fed, and carrying food that keeps | watch | `meals.carry.departures` |
+| Cooked servings lost uneaten | watch | `meals.carry.cooked_servings_lost_uneaten` |
+
 ## Home and leisure
 
 

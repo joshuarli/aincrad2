@@ -23,7 +23,7 @@ town "Town of Beginnings" {
     house-dish "Sardines on Toast"
     house-drink "Honey Milk"
     bathhouse-fee 15
-    kitchen-fee 3
+    kitchen-fee 2
     grocer-lacks "Cream"
 }
 
@@ -33,7 +33,7 @@ town "Horunka" {
     house-dish "Hunter's Stew"
     house-drink "Horunka Cider"
     brewhouse #true
-    kitchen-fee 4
+    kitchen-fee 3
     grocer-lacks "Cream"
     grocer-lacks "Coffee Beans"
     grocer-lacks "Rice"
@@ -45,7 +45,7 @@ town "Tolbana" {
     house-dish "Mutton Pie"
     house-drink "Tolbana Black Ale"
     brewhouse #true
-    kitchen-fee 3
+    kitchen-fee 2
     market-day 5
     grocer-lacks "Cream"
     grocer-lacks "Rice"

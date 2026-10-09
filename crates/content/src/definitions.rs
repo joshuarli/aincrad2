@@ -665,6 +665,12 @@ impl DwellingFeature {
     pub const fn station(self)->Option<Station> { match self {DwellingFeature::Kitchen=>Some(Station::Kitchen),DwellingFeature::Cellar=>Some(Station::Cellar),DwellingFeature::Forge=>Some(Station::Forge),DwellingFeature::Bench=>Some(Station::Bench),DwellingFeature::Loom=>Some(Station::Loom),DwellingFeature::Still=>Some(Station::Still),DwellingFeature::CuringRack=>Some(Station::CuringRack),_=>None} }
 }
 spelled!(
+    /// Where a cooked meal may be eaten, which is not the same as where it may be cooked: at
+    /// the long table by a town's public kitchen and the tavern's tables, at a table in
+    /// a home, or at the fire it was cooked on wherever there is no town.
+    SeatPlace { Town => "town", Home => "home", Wild => "wild" }
+);
+spelled!(
     /// Where a station stands for anyone to use: in every town, in a town that has a
     /// brewhouse, or wherever there is no town.
     StationPlace { Town => "town", Brewhouse => "brewhouse", Wild => "wild" }

@@ -24,7 +24,7 @@ town "Frieven" {
     house-drink "Frieven Breadfruit Ale"
     bathhouse-fee 752
     brewhouse #true
-    kitchen-fee 7
+    kitchen-fee 4
     market-day 6
 }
 
@@ -33,7 +33,7 @@ town "Sluve" {
     describe "A covered bridge leads to the walnut bowls, and the household keeps the smoked meal dry on a high shelf behind the serving window."
     house-dish "Sluve Walnut Milk Bowl"
     house-drink "Sluve Smoked Nut Milk"
-    kitchen-fee 8
+    kitchen-fee 5
     market-day 2
     grocer-lacks "Coffee Beans"
 }

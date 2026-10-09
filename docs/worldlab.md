@@ -59,6 +59,12 @@ serving through trades without extending the lot system, so ordinary meals have 
 record whatever the lot bounds are. The economy marker "Meals eaten that a player cooked"
 reads the same records over the trailing seven days. `experiments/longevity.kdl` turns off the
 run's end at the highest floor's boss so the world can be read to its day cap.
+`meals.carry` counts the cooked servings held outside an open sitting in the final world and at
+every checkpoint (none, by the carry rule), the servings lost uneaten, and the departures from a
+safe place with the shares that went fed and that carried food that keeps. `meals.hungry_profile`
+says who is hungry at each weekly checkpoint (where they stand, what they hold, what they have):
+a reading for working out why, not a marker. `experiments/no-shop-meals.kdl` takes every cooked
+dish out of every vendor's stock, the test that a world without shop meals still feeds everyone.
 
 Health report **format 2** adds `balance` to each seed and the batch, while retaining
 the earlier observations and error coverage. Its registry prints every gate and

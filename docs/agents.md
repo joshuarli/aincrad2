@@ -247,6 +247,16 @@ bed rest (`rest-to-heal`) when stress is at the shaken level or a serious injury
 weapon itself (Smithing slotted) or at a shop it can afford, travelling for it; worn-out armor is mended when
 the road passes a smith. A leader does not hold a company for its own body.
 
+**Food.** There are three tiers of food, and an agent treats them so (`fare` in the rules; `docs/COOKING-OVERHAUL.md`).
+A meal cooked to be eaten at once belongs to the sitting it was made for and is lost when its holder leaves the
+table, goes to bed or the day turns, so none is bought, cooked or kept for the road. A person whose meal has worn
+off eats what is in the pantry or sold here; with none to be had, they buy the makings from the shops here and cook
+the cheapest plain fare they can follow (plain fare needs no slotted craft) at a kitchen or campfire, before resting
+and, for a follower, by leaving the company; they do not rest or wait hungry. Setting out from a safe place (the next
+plan step leaves it), a person eats a meal cooked there if less than `departure-margin` of the last remains, and, short
+of `reserve-meals` servings of food that keeps or ingredients safe raw, cooks food that keeps to pack. Raw food is for
+the hungry with nothing else, and never what might turn on them.
+
 Hunt preparation budgets fatigue only to the earlier of the emergency threshold and attack-penalty onset
 (`fatigue-penalty-at`, 700); hunt hours use that remaining budget, the hourly cost (`hunt-fatigue`, 200) and
 the episode and verb caps. If one hour cannot fit, the agent uses quoted inn recovery and keeps its

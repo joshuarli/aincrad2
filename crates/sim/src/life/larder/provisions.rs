@@ -9,31 +9,31 @@ use a2_content::{Content, ItemKind, LocationKind};
 use a2_protocol::{Action, Failure, Turn};
 use crate::World;
 
-const P: PlayerId = PlayerId(0);
-const Q: PlayerId = PlayerId(1);
+pub(crate) const P: PlayerId = PlayerId(0);
+pub(crate) const Q: PlayerId = PlayerId(1);
 
-fn kind(content: &Content, name: &str) -> ItemKindId { content.items.iter().find(|item| item.name == name).unwrap_or_else(|| panic!("no item {name}")).id }
-fn recipe(content: &Content, name: &str) -> RecipeId { content.recipes.iter().find(|recipe| recipe.name == name).unwrap_or_else(|| panic!("no recipe {name}")).id }
-fn cooking(content: &Content) -> SkillId { content.runtime.skill(SkillName::Cooking).expect("the pack cooks") }
+pub(crate) fn kind(content: &Content, name: &str) -> ItemKindId { content.items.iter().find(|item| item.name == name).unwrap_or_else(|| panic!("no item {name}")).id }
+pub(crate) fn recipe(content: &Content, name: &str) -> RecipeId { content.recipes.iter().find(|recipe| recipe.name == name).unwrap_or_else(|| panic!("no recipe {name}")).id }
+pub(crate) fn cooking(content: &Content) -> SkillId { content.runtime.skill(SkillName::Cooking).expect("the pack cooks") }
 
 /// The shipped world with nobody deciding anything, and nobody holding a craft.
-fn world() -> World {
+pub(crate) fn world() -> World {
     let mut world = World::new(crate::tests::shipped_pack(), &a2_battle::BattlePack::default(), 3);
     world.queue.clear();
     for player in &mut world.players { player.slots.fill(None); player.proficiency.clear(); player.conditions.clear(); }
     world
 }
 /// Somewhere with no town in it, where the only fire is a campfire.
-fn open_ground(content: &Content) -> LocationId {
+pub(crate) fn open_ground(content: &Content) -> LocationId {
     content.locations.iter().find(|place| place.kind == LocationKind::Field && content.town(place.id).is_none()).expect("a field outside every town").id
 }
-fn give(world: &mut World, id: PlayerId, name: &str, grade: u8, qty: u16) {
+pub(crate) fn give(world: &mut World, id: PlayerId, name: &str, grade: u8, qty: u16) {
     let kind = kind(&world.content, name);
     world.add_graded(id, kind, grade, qty, Some(crate::ledger::Source::Bought)).unwrap();
 }
-fn make(recipe: RecipeId) -> Action { Action::Make { recipe, item: None, patient: None, commission: None } }
+pub(crate) fn make(recipe: RecipeId) -> Action { Action::Make { recipe, item: None, patient: None, commission: None } }
 /// Begins a piece of work and sees it through, or says why it could not be begun.
-fn cook(world: &mut World, id: PlayerId, recipe: RecipeId) -> Result<(), Failure> {
+pub(crate) fn cook(world: &mut World, id: PlayerId, recipe: RecipeId) -> Result<(), Failure> {
     let report = world.apply(id, Turn { acts: Vec::new(), action: make(recipe) });
     if let Some(failure) = report.action_failure { return Err(failure); }
     let ends = world.players[id.index()].activity.as_ref().expect("the work began").ends;
@@ -43,7 +43,7 @@ fn cook(world: &mut World, id: PlayerId, recipe: RecipeId) -> Result<(), Failure
     world.queue.retain(|&(time, _), _| time > ends);
     Ok(())
 }
-fn held(world: &World, id: PlayerId, name: &str) -> Vec<(u8, u16)> {
+pub(crate) fn held(world: &World, id: PlayerId, name: &str) -> Vec<(u8, u16)> {
     let kind = kind(&world.content, name);
     world.players[id.index()].larder.pantry.iter().filter(|held| held.kind == kind).map(|held| (held.grade, held.qty)).collect()
 }

@@ -108,7 +108,7 @@ fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
     for name in a2_content::runtime::SkillName::ALL {assert!(pack.runtime.skill(*name).is_some(),"{name}");}
     assert_eq!(pack.skills.iter().map(|skill|skill.name.as_str()).collect::<Vec<_>>(),["combat","smithing","searching","tailoring","carpentry","cooking","mixing","fishing","first-aid","foraging"]);
     assert_eq!([pack.materials.len(),pack.keys.len(),pack.ingredients.len(),pack.fish.len(),pack.waters.len(),pack.recipes.len(),pack.dishes.len(),pack.drinks.len(),pack.tools.len(),pack.furnishings.len(),pack.books.len(),
-        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,45,16,4,159,106,22,4,25,18,8,25,2,3,1,5,3,14]);
+        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,45,16,4,160,107,22,4,25,18,8,25,2,3,1,5,3,14]);
     let lights:Vec<_>=pack.tools.iter().filter(|tool|tool.kind==ToolKind::Light).collect();
     assert_eq!(lights.iter().map(|tool|(tool.fuel.is_some(),tool.burn_minutes)).collect::<Vec<_>>(),[(false,180),(true,360)]);
     // A dish and a drink are each made by a recipe of their own, beside the recipes of the workshop.
@@ -371,4 +371,24 @@ fn relationship_story_patterns_prove_their_positive_and_near_miss_fixtures() {
     for name in ["courtship-kept","marriage-declared","faithful-care","affair-learned","false-affair-accusation","reconciliation-after-confession","spouse-bereaved"] {
         assert!(stories.definition.patterns.iter().any(|pattern|pattern.name==name),"missing {name}");
     }
+}
+
+#[test]
+fn an_overlay_takes_a_line_of_a_repeated_field_out_and_refuses_one_that_is_not_there() {
+    let fixture=Fixture::new();
+    let base=crate::compile(&fixture.dir).unwrap();
+    let tavern=|pack:&a2_content::Content|pack.vendors.iter().find(|vendor|vendor.name=="town-of-beginnings-tavern").unwrap().stock.iter().map(|stock|pack.items[stock.item.index()].name.clone()).collect::<Vec<_>>();
+    assert!(tavern(&base).contains(&"Black Bread".to_owned()));
+    let overlay=fixture.root.join("no-bread.kdl");
+    std::fs::write(&overlay,"patch vendor \"town-of-beginnings-tavern\" {\n    stock \"Black Bread\" remove=#true\n}\n").unwrap();
+    let patched=crate::compile_with_overlays(&fixture.dir,&[overlay.clone()]).unwrap();
+    let after=tavern(&patched);
+    assert_eq!(after.len(),tavern(&base).len()-1);
+    assert!(!after.contains(&"Black Bread".to_owned()));
+    // The same line twice has nothing left to take out the second time, and a single field cannot be removed.
+    std::fs::write(&overlay,"patch vendor \"town-of-beginnings-tavern\" {\n    stock \"Black Bread\" remove=#true\n    stock \"Black Bread\" remove=#true\n}\n").unwrap();
+    let error=crate::compile_with_overlays(&fixture.dir,&[overlay.clone()]).unwrap_err().to_string();
+    assert!(error.contains("cannot remove stock"),"{error}");
+    std::fs::write(&overlay,"patch vendor \"town-of-beginnings-tavern\" {\n    location remove=#true\n}\n").unwrap();
+    assert!(crate::compile_with_overlays(&fixture.dir,&[overlay]).unwrap_err().to_string().contains("cannot remove location"));
 }

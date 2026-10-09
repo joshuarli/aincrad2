@@ -38,7 +38,13 @@ impl Content {
         offered(station).or_else(|| if station == Station::Campfire { offered(Station::Kitchen) } else { None })
     }
     /// The dish an item is, if it is one.
-    pub fn dish(&self, item: ItemKindId) -> Option<&crate::DishDef> { self.dishes.iter().find(|dish| dish.item == item) }
+    pub fn dish(&self, item: ItemKindId) -> Option<&crate::DishDef> {
+        // The runtime table answers in one step; a pack edited since it was resolved is read the long way.
+        if let Some(found) = self.runtime.dish_position(item) && self.runtime.dish_table_len() == Some(self.items.len()) && found.is_none_or(|at| self.dishes.get(at).is_some_and(|dish| dish.item == item)) {
+            return found.map(|at| &self.dishes[at]);
+        }
+        self.dishes.iter().find(|dish| dish.item == item)
+    }
     /// Whether an item is a dish cooked to be eaten at the sitting it was made for: a food
     /// that neither keeps nor is the genuine dish of someone's home, which is only found.
     pub fn cooked_dish(&self, item: ItemKindId) -> bool {
@@ -57,6 +63,16 @@ impl Content {
         matches!(recipe.makes, Made::Item(kind) if self.items[kind.index()].kind == ItemKind::Food && self.dish(kind).is_some_and(|dish| !dish.genuine))
             && matches!(recipe.station, Station::Kitchen | Station::Campfire) && recipe.batch_days == 0
             && recipe.tier <= ItemRarity::Common && recipe.difficulty <= fare.plain_difficulty && self.trade_recipe(recipe)
+    }
+    /// Whether a cooked meal may be eaten at a place: there is a long table by the public
+    /// kitchen of a town, a table in a home, or a fire in the open, as the pack's seats say.
+    pub fn seat_at(&self, location: LocationId) -> bool {
+        let Some(fare) = self.fare.as_ref() else { return true; };
+        fare.seats.iter().any(|seat| match seat {
+            crate::SeatPlace::Town => self.town(location).is_some(),
+            crate::SeatPlace::Home => self.dwellings.iter().any(|dwelling| dwelling.location == location),
+            crate::SeatPlace::Wild => self.town(location).is_none(),
+        })
     }
     /// Where what a recipe makes is kept, or nothing for a thing that is never made.
     pub fn output(&self, recipe: &RecipeDef) -> Option<Output> {

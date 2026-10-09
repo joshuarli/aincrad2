@@ -22,7 +22,7 @@ town "Zumfut" {
     house-drink "Zumfut Nut Ale"
     bathhouse-fee 56
     brewhouse #true
-    kitchen-fee 4
+    kitchen-fee 3
     market-day 2
 }
 
@@ -31,7 +31,7 @@ town "Dessel" {
     describe "A single window lights the milk cakes stacked on the counter, with a clear red rowan cup set beside each order."
     house-dish "Dessel Rowan Milk Cakes"
     house-drink "Dessel Rowan Cup"
-    kitchen-fee 5
+    kitchen-fee 4
     market-day 5
     grocer-lacks "Coffee Beans"
 }

@@ -133,6 +133,42 @@ fn hunger(world: &World, days: &[(u32, World)]) -> Value {
         "cohort": "every initial person, casualties included, for person-days; the living for the checkpoints"})
 }
 
+/// Who is hungry in a world, and what stands between them and a meal: where they are, what
+/// they hold and what they can pay. A reading for working out why, not a marker.
+fn hungry_profile(world: &World) -> Value {
+    let content = &world.content;
+    let Some(hungry) = content.conditions.iter().find(|condition| condition.name == "hungry").map(|condition| condition.id) else { return json!({"available": false}); };
+    let mut rows = BTreeMap::<&str, u64>::new();
+    let mut wallets = Vec::new();
+    for player in world.players.iter().filter(|player| player.is_alive() && player.conditions.iter().any(|held| held.kind == hungry)) {
+        let place = &content.locations[player.body.location.index()];
+        *rows.entry(if place.safe { "in a safe place" } else if place.kind == a2_content::LocationKind::Field { "in a field" } else { "in a labyrinth or boss room" }).or_default() += 1;
+        let holds = |pick: &dyn Fn(ItemKindId) -> bool| player.larder.pantry.iter().any(|held| pick(held.kind));
+        if holds(&|kind| content.nonperishable(kind)) { *rows.entry("holding food that keeps").or_default() += 1; }
+        if holds(&|kind| content.items[kind.index()].kind == ItemKind::Ingredient) { *rows.entry("holding some ingredient").or_default() += 1; }
+        if player.party.is_some() { *rows.entry("in a party").or_default() += 1; }
+        if world.time.day() < player.nerve.course.unfed_until { *rows.entry("refusing food").or_default() += 1; }
+        wallets.push(i64::from(player.wallet));
+    }
+    json!({"hungry": wallets.len(), "first_ids": world.players.iter().filter(|player| player.is_alive() && player.conditions.iter().any(|held| held.kind == hungry) && content.locations[player.body.location.index()].safe).map(|player| player.id.0).take(8).collect::<Vec<_>>(), "by_state": rows, "wallet_median": statistics::median(&wallets), "wallet_below_20": wallets.iter().filter(|wallet| **wallet < 20).count()})
+}
+
+/// The carry rule over a run: cooked servings held by anyone who is not seated at a table
+/// they were served at, counted in the final world and in each daily checkpoint (all of
+/// which should be none), the servings lost uneaten, and the departures from a safe place with
+/// their share of ones made fed and ones made with food that keeps packed.
+fn carry(world: &World, days: &[(u32, World)]) -> Value {
+    let outside = |world: &World| world.players.iter().filter(|player| world.cooked_held(player.id) > 0 && player.larder.sitting.is_none()).count();
+    let held_afield = |world: &World| world.players.iter().filter(|player| world.cooked_held(player.id) > 0 && !world.content.locations[player.body.location.index()].safe).count();
+    let tally = |pick: &dyn Fn(&a2_sim::life::Tally) -> u16| world.players.iter().map(|player| u64::from(pick(&player.larder.tally))).sum::<u64>();
+    let (departures, fed, packed) = (tally(&|t| t.departures), tally(&|t| t.departed_fed), tally(&|t| t.departed_packed));
+    json!({"cooked_servings_held_outside_a_sitting": {"final": outside(world), "checkpoints": days.iter().map(|(day, snapshot)| json!({"day": day, "count": outside(snapshot)})).collect::<Vec<_>>(),
+            "worst": days.iter().map(|(_, snapshot)| outside(snapshot)).chain(std::iter::once(outside(world))).max()},
+        "people_holding_a_cooked_serving_at_a_fire_in_the_wild": held_afield(world),
+        "cooked_servings_lost_uneaten": tally(&|t| t.wasted),
+        "departures": {"count": departures, "fed": share(fed, departures), "carrying_food_that_keeps": share(packed, departures)}})
+}
+
 /// Where col came from and went, as the world's ledger counts it. Shop meals are a sink today.
 fn money(world: &World) -> Value {
     use a2_sim::ledger::{MoneySink, MoneySource};
@@ -175,10 +211,10 @@ pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: 
     let cooking = labor["work_minutes_by_activity"]["cooking"].as_u64().unwrap_or(0);
     Ok(json!({
         "available": true,
-        "definition": "servings of food eaten (drinks excluded) by where the serving came from at the moment it was eaten; person_cooked is cooked-by-eater plus cooked-by-other over every serving of food, raw ingredients and epic favourites included; no serving is yet required to be eaten at a sitting, because the carry rule does not exist before the provisioning phase",
+        "definition": "servings of food eaten (drinks excluded) by where the serving came from at the moment it was eaten; person_cooked is cooked-by-eater plus cooked-by-other over every serving of food, raw ingredients and epic favourites included; a cooked serving is held only at the sitting it was cooked or served for, so every cooked serving eaten was eaten at a table (see carry for the check)",
         "coverage": {"capture_from_minute": from, "to_minute": horizon},
         "whole_capture": whole.json(), "person_cooked_share": share(whole.person_cooked(), whole.food()),
-        "weeks": weeks, "ramp": ramp, "cooks": cooks(world), "hunger": hunger(world, days), "money": money(world),
+        "weeks": weeks, "ramp": ramp, "cooks": cooks(world), "hunger": hunger(world, days), "money": money(world), "carry": carry(world, days), "hungry_profile": {"final": hungry_profile(world), "checkpoints": days.iter().filter(|(day, _)| day % 7 == 0).map(|(day, snapshot)| json!({"day": day, "profile": hungry_profile(snapshot)})).collect::<Vec<_>>()},
         "empty_pantries": days.iter().map(|(day, snapshot)| empty_pantries(snapshot, *day)).collect::<Vec<_>>(),
         "cooking_time": {"cooking_minutes": cooking, "observed_actor_minutes": minutes, "share": share(cooking, minutes),
             "cohort": "every captured actor episode, travel and waiting included"},
@@ -246,5 +282,17 @@ mod tests {
         let ramp = value["ramp"].as_array().expect("ramp rows");
         assert_eq!(ramp[0]["status"], "observed");
         assert_eq!(ramp[3]["day"], 60); assert_eq!(ramp[3]["status"], "unobserved");
+    }
+    #[test]
+    fn a_cooked_serving_without_its_sitting_is_counted_and_a_departure_is_read_as_fed_or_packed() {
+        let mut world = world();
+        let cooked = world.content.dishes.iter().find(|dish| world.content.cooked_dish(dish.item)).expect("a cooked dish").item;
+        world.add_graded(PlayerId(0), cooked, 2, 1, Some(a2_sim::ledger::Source::Birth)).unwrap();
+        assert_eq!(carry(&world, &[])["cooked_servings_held_outside_a_sitting"]["final"], 0, "seated, it is not outside");
+        world.players[0].larder.sitting = None;
+        assert_eq!(carry(&world, &[])["cooked_servings_held_outside_a_sitting"]["final"], 1);
+        world.players[0].larder.tally.departures = 4; world.players[0].larder.tally.departed_fed = 3; world.players[0].larder.tally.departed_packed = 1; world.players[0].larder.tally.wasted = 2;
+        let reading = carry(&world, &[]);
+        assert_eq!((reading["departures"]["fed"]["value_milli"].clone(), reading["departures"]["carrying_food_that_keeps"]["value_milli"].clone(), reading["cooked_servings_lost_uneaten"].clone()), (json!(750), json!(250), json!(2)));
     }
 }

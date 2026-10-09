@@ -544,7 +544,7 @@ mod tests {
     #[test]
     fn passive_support_follows_household_storage_and_failed_stows_restore_provenance() {
         use a2_protocol::{Act,Bundle,Good};
-        let mut plain=shipped();let (maker,diner)=(PlayerId(0),PlayerId(1));let dish=plain.content.dishes[0].item;
+        let mut plain=shipped();let (maker,diner)=(PlayerId(0),PlayerId(1));let dish=plain.content.dishes.iter().find(|dish|dish.keeps).expect("the pack has food that keeps").item;
         let dwelling=plain.content.dwellings.iter().find(|row|row.location==plain.players[0].body.location&&row.beds>=2).unwrap().id;
         plain.dwellings[dwelling.index()].tenants=vec![maker,diner];plain.dwellings[dwelling.index()].paid_through_day=10;
         for player in &mut plain.players[..2] {player.home.dwelling=Some(dwelling);player.larder.pantry.clear();}

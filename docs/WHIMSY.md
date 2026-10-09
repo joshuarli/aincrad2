@@ -97,6 +97,11 @@ look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
 | Giggle Cap | a mushroom that lifts the mood of a table; the Gloom Cap looks just like it |
 | Moon Milk | drawn only at night; anything cooked with it comes out a grade gentler |
 
+- **Named foods and the three tiers.** Found raw, a named food feeds as food that keeps (a short
+  fed, a modest grade), whatever it fills or needs no kitchen for; cooked, a hearty dish still
+  stretches the meal eaten at its table, and the effects (light, sleep, nerve, a hangover) travel
+  as the fed condition does. A cooked dish is eaten where it was cooked. See the carry rule in
+  [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md).
 - **Creatures have tastes.** A boar will leave a fight for a Big Apple. A treat thrown is
   a field tool; a treat left out is how an animal comes to trust someone.
 - **The country changes.** Mushrooms after rain, fireflies on warm clear nights, blooms

@@ -23,7 +23,7 @@ town "Karluin" {
     house-drink "Karluin Date Wine"
     bathhouse-fee 164
     brewhouse #true
-    kitchen-fee 5
+    kitchen-fee 3
     market-day 4
 }
 
@@ -32,7 +32,7 @@ town "Shiyaya" {
     describe "Bread is stretched against the oven wall in sight of the counter, and a fig-water jug waits beneath the shaded bench."
     house-dish "Shiyaya Thin Bread"
     house-drink "Shiyaya Fig Water"
-    kitchen-fee 6
+    kitchen-fee 4
     market-day 1
     grocer-lacks "Cream"
 }

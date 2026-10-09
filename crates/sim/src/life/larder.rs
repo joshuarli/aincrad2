@@ -21,9 +21,11 @@ const MAX_SLIP_WITNESSES:usize=4;
 
 /// What a person's eating and drinking have come to, counted for the telling and never
 /// read by any rule: proper meals and the days that had one of the days lived, cups,
-/// drinks and the days that ended drunk, and what was paid for food and for drink.
+/// drinks and the days that ended drunk, the cooked servings lost uneaten, the departures from
+/// a safe place and how many of them were fed or carried food that keeps, and what was paid
+/// for food and for drink.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Tally { pub meals:u16, pub fed_days:u16, pub days:u16, pub cups:u16, pub drinks:u16, pub drunk_days:u16, pub spent_food:u32, pub spent_drink:u32 }
+pub struct Tally { pub meals:u16, pub fed_days:u16, pub days:u16, pub cups:u16, pub drinks:u16, pub drunk_days:u16, pub wasted:u16, pub departures:u16, pub departed_fed:u16, pub departed_packed:u16, pub spent_food:u32, pub spent_drink:u32 }
 
 /// `pantry` is ascending by kind and then grade, one entry for each pair, none of them
 /// empty. `last_meals` are the dishes of the last meals, the latest first. `drunk_today`
@@ -41,10 +43,12 @@ pub struct Larder {
     pub tally:Tally,
     pub lots:Vec<super::lots::LotHeld>,
     pub countryside:super::countryside::Countryside,
+    /// The table where the cooked servings in the pantry were made or served, if there are any.
+    pub sitting:Option<super::sitting::Sitting>,
 }
 impl Larder {
     pub(crate) fn backing(&self)->u64 {
-        let Larder {pantry,angling,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_}=self;
+        let Larder {pantry,angling,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_,sitting:_}=self;
         crate::memory::vec_backing(pantry)+angling.backing()+crate::memory::vec_backing(lots)
     }
 }
@@ -73,12 +77,16 @@ impl World {
     /// would not fit.
     pub fn add_graded(&mut self,id:PlayerId,kind:ItemKindId,grade:u8,qty:u16,source:Option<crate::ledger::Source>)->Result<(),Failure> {
         if !(1..=5).contains(&grade)||qty==0||kind.index()>=self.content.items.len() {return Err(Failure::InvalidParams);}
+        // A cooked serving is made for a sitting: it is held only while one is open where its holder stands.
+        let cooked=self.content.cooked_dish(kind);
+        if cooked&&!self.content.seat_at(self.players[id.index()].body.location) {return Err(Failure::NotAllowedHere);}
         let pantry=&mut self.players[id.index()].larder.pantry;
         match pantry.binary_search_by_key(&(kind,grade),|held|(held.kind,held.grade)) {
             Ok(at)=>pantry[at].qty=pantry[at].qty.checked_add(qty).ok_or(Failure::InvalidParams)?,
             Err(_) if pantry.len()>=MAX_PANTRY=>return Err(Failure::InvalidParams),
             Err(at)=>pantry.insert(at,Graded {kind,grade,qty}),
         }
+        if cooked {self.open_sitting(id).expect("the seat was checked");}
         self.tuning_good_added(id,crate::tuning_trace::TraceGood::Graded(kind,grade),qty,source);
         if let Some(source)=source {self.ledger.item_source(kind,source,u64::from(qty));}Ok(())
     }
@@ -92,9 +100,19 @@ impl World {
         self.tuning_good_removed(id,crate::tuning_trace::TraceGood::Graded(kind,grade),qty,loss);
         self.trim_lots(id,kind,grade);
         if let Some(loss)=loss {self.ledger.item_loss(kind,loss,u64::from(qty));}
+        // The last cooked serving gone, there is no sitting.
+        if self.content.cooked_dish(kind)&&self.cooked_held(id)==0 {self.players[id.index()].larder.sitting=None;}
         Ok(())
     }
     pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today}}
+    /// Someone sets out from a safe place: counted, with whether they go fed and whether they pack food that keeps.
+    pub(crate) fn departed_fed(&mut self,id:PlayerId) {
+        let Some(fare)=self.content.fare.as_ref() else {return;};
+        let fed=self.players[id.index()].conditions.iter().any(|held|held.kind==fare.fed&&held.until>self.time);
+        let packed=self.players[id.index()].larder.pantry.iter().any(|held|self.content.nonperishable(held.kind));
+        let tally=&mut self.players[id.index()].larder.tally;
+        tally.departures=tally.departures.saturating_add(1);tally.departed_fed=tally.departed_fed.saturating_add(u16::from(fed));tally.departed_packed=tally.departed_packed.saturating_add(u16::from(packed));
+    }
     /// Midnight. Yesterday is counted, whoever ate nothing proper in it feels it, whoever
     /// has gone without is hungry and stays hungry, and a habit that has lifted is told.
     pub(crate) fn day_larder(&mut self) {
@@ -103,6 +121,8 @@ impl World {
         for raw in 0..self.players.len() {
             if !self.players[raw].is_alive() {continue;}
             let id=self.players[raw].id;
+            // Nothing cooked outlasts the day it was cooked for.
+            self.end_sitting(id);
             let larder=&mut self.players[raw].larder;
             let ate=std::mem::take(&mut larder.ate_today);
             larder.drunk_today=0;
@@ -348,7 +368,7 @@ impl World {
 fn hooked<'a>(larder:&'a mut Larder,fare:&FareDef,habit:HabitId)->&'a mut bool {if habit==fare.alcohol {&mut larder.hooked_on_drink}else{&mut larder.hooked_on_cups}}
 
 #[cfg(test)]
-mod provisions;
+pub(crate) mod provisions;
 
 /// A table laid on any small pack: a meal chain, the cup's conditions and habits, a few
 /// dishes, drinks and ingredients, and a tavern in the first place that sells them.
@@ -421,9 +441,9 @@ pub(crate) mod fixture {
         let alcohol=habit("alcohol",50,craving,3);
         let caffeine=habit("caffeine",100,withdrawal,3);
         let Served {bread,chowder,feast,coffee,ale,cider,loin,cress,beer,tavern}=serve(content,LocationId(0),Some(poisoned));
-        content.fare=Some(FareDef {fed,arrive_grade:2,ration_fed:600,ration_grade:3,ration_savour:500,plain_difficulty:0,floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
+        content.fare=Some(FareDef {fed,arrive_grade:2,ration_fed:600,ration_grade:3,ration_savour:500,plain_difficulty:0,seats:vec![a2_content::SeatPlace::Town,a2_content::SeatPlace::Home,a2_content::SeatPlace::Wild],floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
             alert,jittery,caffeine,tipsy,drunk,alcohol,drinking_age:20,tolerance:1000,tipsy_share:250,habit_tolerance:1500,slip_chance:1000,loose_proposals:200,
-            eat_score:600,cup_score:300,drink_score:400,fed_margin:120,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
+            eat_score:600,cup_score:300,drink_score:400,fed_margin:120,departure_margin:480,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
         for name in ["fine-meal","taste-of-home","first-drunk","secret-slipped","drunk-promise","became-dependent","got-out"] {
             let id=ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
             content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
@@ -751,6 +771,8 @@ mod table_tests {
         world.players[1].sheet.comfort_food=ComfortFoodId(1);world.eat_or_drink(Q,table.chowder,3).unwrap();
         assert_eq!(told(&world,"taste-of-home").len(),1);assert!(held(&world,Q).contains(&(table.homesick,1)));
         // The end the lifted condition had scheduled comes and goes.
+        // The sitting is over before the day turns.
+        for id in [P,Q] {world.end_sitting(id);}
         world.validate_invariants().unwrap();world.run_until(SimTime(720));world.validate_invariants().unwrap();
         world.add_graded(P,table.feast,2,2, Some(crate::ledger::Source::Birth)).unwrap();
         world.eat_or_drink(P,table.feast,2).unwrap();world.eat_or_drink(P,table.feast,2).unwrap();

@@ -1,0 +1,235 @@
+// What if no shop sold a cooked dish? Every cooked dish is taken out of every vendor's stock;
+// ingredients, fuel, station access and drinks stay. A world with this overlay must still feed
+// everyone, by cooking: it is the exit test of the provisioning path. A way of observing, not a
+// tuning candidate; the real content drops the same lines once the path is proved.
+
+patch vendor "town-of-beginnings-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Sardines on Toast" remove=#true
+}
+
+patch vendor "horunka-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Hunter's Stew" remove=#true
+}
+
+patch vendor "tolbana-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Mutton Pie" remove=#true
+}
+
+patch vendor "sazanka-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Sazanka Buckwheat Supper" remove=#true
+}
+
+patch vendor "kuroe-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Kuroe Bean Milk Bowl" remove=#true
+}
+
+patch vendor "urbus-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Tremble Shortcake" remove=#true
+}
+
+patch vendor "taran-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Taran Leek Pie" remove=#true
+}
+
+patch vendor "zumfut-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Zumfut Chestnut Supper" remove=#true
+}
+
+patch vendor "dessel-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Dessel Rowan Milk Cakes" remove=#true
+}
+
+patch vendor "rovia-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Rovia Boatman's Rice" remove=#true
+}
+
+patch vendor "usco-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Usco Pear Curd" remove=#true
+}
+
+patch vendor "karluin-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Karluin Goat and Lentils" remove=#true
+}
+
+patch vendor "shiyaya-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Shiyaya Thin Bread" remove=#true
+}
+
+patch vendor "stachion-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Stachion Split Pea Supper" remove=#true
+}
+
+patch vendor "gosukai-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Gosukai Melon Curd" remove=#true
+}
+
+patch vendor "rixio-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Rixio Crab Supper Rice" remove=#true
+}
+
+patch vendor "volupta-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Volupta Lime Cream Cake" remove=#true
+}
+
+patch vendor "frieven-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Frieven Breadfruit Pot" remove=#true
+}
+
+patch vendor "sluve-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Sluve Walnut Milk Bowl" remove=#true
+}
+
+patch vendor "karn-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Karn Hearth Oat Supper" remove=#true
+}
+
+patch vendor "veld-tavern" {
+    stock "Black Bread" remove=#true
+    stock "Barley Porridge" remove=#true
+    stock "Boiled Eggs" remove=#true
+    stock "Plain Stew" remove=#true
+    stock "Fish on a Stick" remove=#true
+    stock "Butter and Sugar Toast" remove=#true
+    stock "Rice Balls" remove=#true
+    stock "Veld Bilberry Milk Pudding" remove=#true
+}
