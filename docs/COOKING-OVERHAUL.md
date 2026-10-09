@@ -1938,7 +1938,8 @@ and became friends; diners who left a house after a bad meal, with rival houses.
 slots; facts `signature-dish`, `home-dish`; deeds `named-dish`, `served-bad-meal`; rel-rules and memories `regular`,
 `hosted-me`, `bad-meal`; `hosted-meal` familiarity 50; chronicle kinds `signature-dish` 500, `signature-meal` 100,
 `became-regular` 250, `usual-served` 300, `meal-returned` 200, `bad-meal` 400 (stakes 200), each with sentence and
-schema; `content/ids.lock` regenerated: merge with other lanes' content needs it regenerated again). `SAVE_FORMAT` 53 →
+schema; `content/ids.lock` regenerated: merge with other lanes' content needs it regenerated again; `validate_runtime`
+refuses a pack with counters that lacks these facts, rules and kinds). `SAVE_FORMAT` 53 →
 54 (`Larder` 248 → 320 B: `signature` in padding, `praise`, `houses`, `bad` handles, `Tally.sickened` in padding;
 `Player` 3,896 → 3,968 B; backing at most 16 B praise, 48 B houses, bad servings only within a sitting; size notes in
 `docs/architecture.md`). Calibration: `AgentScoring.table_friend_meals` (3). No new verb, act, proposal or `RngTag`.
