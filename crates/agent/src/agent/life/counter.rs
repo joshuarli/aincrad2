@@ -29,16 +29,20 @@ fn price(content: &Content, kind: CounterKind, cooking: &Cooking) -> Option<u32>
 }
 
 /// Whether the keeper would rather cook `dish` than the cheapest they could: the dish their own
-/// name is on.
-fn preferred(view: &AgentView<'_>, dish: ItemKindId) -> bool { view.me.larder.signature == Some(dish) }
+/// name is on, or the dish they have learned would taste of home to a regular of theirs who is
+/// here (the usual).
+fn preferred(view: &AgentView<'_>, content: &Content, dish: ItemKindId) -> bool {
+    view.me.larder.signature == Some(dish) || view.here.players.iter().any(|seen| seen.player != view.me.id
+        && crate::agent::belief(view, content, a2_content::runtime::FactName::HomeDish, seen.player.0, 0).is_some_and(|held| held.confidence.get() > 0 && held.value == i32::from(dish.0)))
+}
 
-/// The dish this person would serve at a counter of `kind` here: the dish they are known by if
-/// they can cook it here, otherwise the cooked meal they can lay in the makings for and cook here
-/// most cheaply a serving, within what they have `free`.
+/// The dish this person would serve at a counter of `kind` here: one they would rather cook (see
+/// [`preferred`]) if they can cook it here, otherwise the cooked meal they can lay in the makings
+/// for and cook here most cheaply a serving, within what they have `free`.
 fn dish(view: &AgentView<'_>, content: &Content, kind: CounterKind, free: u32) -> Option<(Cooking, u32)> {
     cookings(view, content, free, &|recipe| makes_dish(content, recipe, false)).into_iter()
         .filter_map(|cooking| price(content, kind, &cooking).map(|price| (cooking, price)))
-        .min_by_key(|(cooking, price)| (!preferred(view, cooking.dish), *price, std::cmp::Reverse(cooking.servings), cooking.dish))
+        .min_by_key(|(cooking, price)| (!preferred(view, content, cooking.dish), *price, std::cmp::Reverse(cooking.servings), cooking.dish))
 }
 
 /// What a bar's keeper pours: each drink they hold, at what the shops here ask for it, or for a

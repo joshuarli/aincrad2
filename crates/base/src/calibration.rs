@@ -372,6 +372,7 @@ world_policy!(CounterPolicy {
     markup: u16,
     signature_grade: u8,
     signature_praise: u16,
+    regular_visits: u16,
 });
 
 world_policy!(MedicinePolicy {

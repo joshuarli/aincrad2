@@ -1553,6 +1553,15 @@ macro_rules! native_chronicles {
                 diner: PlayerId => actor("diner", Person, false, 0),
                 dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
             }
+            BecameRegular("became-regular", false, None) {
+                diner: PlayerId => actor("diner", Person, false, 0),
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+            }
+            UsualServed("usual-served", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
         }
     };
 }

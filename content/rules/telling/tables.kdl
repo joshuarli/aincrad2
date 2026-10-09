@@ -2,3 +2,5 @@ pack "telling"
 
 sentence "signature-dish" "In {loc}, {cook}'s {dish-kind} had come to be called by their name."
 sentence "signature-meal" "{diner} ate {cook}'s own {dish-kind} in {loc}, the dish people knew them by."
+sentence "became-regular" "{diner} had come back to {keeper}'s counter in {loc} often enough to be a regular there."
+sentence "usual-served" "{keeper} set {dish-kind} before {diner}, a regular, in {loc}: the nearest thing to home there was, and the usual."

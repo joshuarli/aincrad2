@@ -5,8 +5,9 @@ use a2_content::runtime::ChronicleName;
 use serde_json::{json, Value};
 
 const TABLES: &str = "Houses and tables";
-const ROWS: [&str; 1] = [
+const ROWS: [&str; 2] = [
     "Cooks known by a named dish, and the diners served one",
+    "Diners who are a house's regular, and the usuals served them",
 ];
 
 fn missing(marker: &str, day: u32, reason: &str) -> Value {
@@ -43,6 +44,23 @@ fn named_dishes(world: &World, day: u32) -> Value {
     row
 }
 
+/// The living who are the regular of some counter (served there the pack's count of times and
+/// not gone from it after a bad meal), of the living; with what the chronicle says to the day of
+/// diners becoming regulars, and of keepers serving a regular the dish of home they learned.
+fn regulars(world: &World, day: u32) -> Value {
+    let needed = world.content.counters.regular_visits;
+    let living: Vec<_> = world.players.iter().filter(|player| player.is_alive()).collect();
+    let regular = living.iter().filter(|player| needed > 0 && player.larder.houses.iter().any(|house| !house.left && house.visits >= needed)).count();
+    let home = world.content.runtime.fact(a2_content::runtime::FactName::HomeDish);
+    let known = living.iter().map(|player| player.beliefs.iter().filter(|belief| Some(belief.key.kind) == home).count()).sum::<usize>();
+    let usuals = told(world, ChronicleName::UsualServed);
+    let mut row = fraction(ROWS[1], day, i64::try_from(regular).expect("a count fits"), i64::try_from(living.len()).expect("a count fits"));
+    row["details"] = json!({"living_regulars": regular, "living": living.len(), "became_regular": told(world, ChronicleName::BecameRegular).len(),
+        "home_dishes_keepers_know": known, "usuals_served": usuals.len(), "regulars_served_their_usual": usuals.iter().filter_map(|event| event.actors.get(1).copied()).collect::<BTreeSet<_>>().len(),
+        "meaning": "the living who are the regular of some counter, of the living; the details count became-regular and usual-served entries to the day, and the home-dish beliefs the living hold of regulars"});
+    row
+}
+
 pub(super) fn observe(context: &super::balance_markers::Context<'_>) -> Result<Vec<Value>> {
     let mut rows = Vec::new();
     for day in [7, 14, 30] {
@@ -51,6 +69,7 @@ pub(super) fn observe(context: &super::balance_markers::Context<'_>) -> Result<V
             continue;
         };
         rows.push(named_dishes(world, day));
+        rows.push(regulars(world, day));
     }
     Ok(rows)
 }

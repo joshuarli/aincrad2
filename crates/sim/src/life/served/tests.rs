@@ -5,32 +5,32 @@ use super::*;
 use crate::life::larder::provisions::{kind, world, P, Q};
 use a2_protocol::{Act, Action, CounterKind, MenuLine, Proposal, Turn, Window};
 
-const R: PlayerId = PlayerId(2);
-const D: PlayerId = PlayerId(3);
+pub(crate) const R: PlayerId = PlayerId(2);
+pub(crate) const D: PlayerId = PlayerId(3);
 
-fn porridge(world: &World) -> ItemKindId { kind(&world.content, "Barley Porridge") }
+pub(crate) fn porridge(world: &World) -> ItemKindId { kind(&world.content, "Barley Porridge") }
 /// Puts cooked servings in someone's pantry at the table where they stand, as a pot cooked there would.
-fn cooked(world: &mut World, id: PlayerId, dish: ItemKindId, grade: u8, qty: u16) { world.add_graded(id, dish, grade, qty, Some(crate::ledger::Source::Birth)).unwrap(); }
+pub(crate) fn cooked(world: &mut World, id: PlayerId, dish: ItemKindId, grade: u8, qty: u16) { world.add_graded(id, dish, grade, qty, Some(crate::ledger::Source::Birth)).unwrap(); }
 /// `host` offers `guest` a serving of `dish` at their table, and the guest sits down to it.
-fn host(world: &mut World, host: PlayerId, guest: PlayerId, dish: ItemKindId) {
+pub(crate) fn host(world: &mut World, host: PlayerId, guest: PlayerId, dish: ItemKindId) {
     let at = world.players[host.index()].body.location;
     let window = Window { start: world.time, end: world.time.plus_minutes(60) };
     world.propose(host, guest, Proposal::Meal { dish, at, window }, None).unwrap();
     let message = *world.players[guest.index()].standing.inbox.last().expect("the offer arrived");
     world.reply(guest, message, true).unwrap();
 }
-fn told(world: &World, name: &str) -> Vec<Vec<PlayerId>> {
+pub(crate) fn told(world: &World, name: &str) -> Vec<Vec<PlayerId>> {
     world.chronicle.iter().filter(|event| world.content.chronicle_kinds[event.kind.index()].name == name).map(|event| event.actors.clone()).collect()
 }
 /// What `holder` holds of a fact of the kind `name` about `a` (and `b`), if anything.
-fn holds(world: &World, holder: PlayerId, name: FactName, a: u32, b: u32) -> Option<i32> {
+pub(crate) fn holds(world: &World, holder: PlayerId, name: FactName, a: u32, b: u32) -> Option<i32> {
     let kind = world.content.runtime.fact(name)?;
     world.players[holder.index()].beliefs.iter().find(|held| held.key == FactKey { kind, a, b }).map(|held| held.value)
 }
 fn praise_of(world: &World, cook: PlayerId, dish: ItemKindId) -> u16 {
     world.players[cook.index()].larder.praise.iter().find(|praised| praised.dish == dish).map_or(0, |praised| praised.count)
 }
-fn here_together(world: &mut World, people: &[PlayerId]) {
+pub(crate) fn here_together(world: &mut World, people: &[PlayerId]) {
     let at = world.players[P.index()].body.location;
     for &id in people { world.players[id.index()].body.location = at; }
 }
@@ -106,26 +106,33 @@ fn a_named_dish_served_is_remembered_by_the_diner_and_spoken_of() {
     world.validate_invariants().unwrap();
 }
 
+/// `keeper` opens a stall here with `menu` and keeps it for two hours.
+pub(crate) fn keep_stall(world: &mut World, keeper: PlayerId, menu: Vec<MenuLine>) {
+    world.players[keeper.index()].activity = None;
+    let report = world.apply(keeper, Turn { acts: vec![Act::OpenCounter { kind: CounterKind::Stall, menu }], action: Action::KeepCounter { hours: 2 } });
+    assert!(report.act_failures.is_empty() && report.action_failure.is_none(), "{report:?}");
+}
 /// Two like stalls side by side, kept by Q and R, each with two plain servings of porridge at
-/// four col; and a hungry diner D beside them, who decides for themself.
-fn two_stalls(world: &mut World, dish: ItemKindId) {
+/// four col.
+pub(crate) fn two_stalls(world: &mut World, dish: ItemKindId) {
     for keeper in [Q, R] {
         cooked(world, keeper, dish, 1, 2);
-        world.players[keeper.index()].activity = None;
-        let report = world.apply(keeper, Turn { acts: vec![Act::OpenCounter { kind: CounterKind::Stall, menu: vec![MenuLine { kind: dish, price: 4 }] }], action: Action::KeepCounter { hours: 2 } });
-        assert!(report.act_failures.is_empty() && report.action_failure.is_none(), "{report:?}");
+        keep_stall(world, keeper, vec![MenuLine { kind: dish, price: 4 }]);
     }
+}
+/// The diner D is hungry, and can spare what a meal out costs: the col of everyone not at the
+/// stalls is theirs.
+pub(crate) fn hungry_diner(world: &mut World) {
     let floor = world.content.fare.as_ref().unwrap().floor;
     world.players[D.index()].conditions.clear();
     world.apply_condition(D, floor, 1);
-    // The diner can spare what a meal out costs: the col of everyone not at the stalls is theirs.
     for raw in 4..world.players.len() {
         let amount = std::mem::take(&mut world.players[raw].wallet);
         world.players[D.index()].wallet += amount;
     }
 }
 /// Whose counter the diner orders at, by their own native decision.
-fn orders_at(world: &World, diner: PlayerId) -> Vec<PlayerId> {
+pub(crate) fn orders_at(world: &World, diner: PlayerId) -> Vec<PlayerId> {
     let turn = a2_agent::decide(&world.observe(diner), &world.content);
     turn.acts.iter().filter_map(|act| match act { Act::Order { keeper, .. } => Some(*keeper), _ => None }).collect()
 }
@@ -146,7 +153,7 @@ fn a_diner_who_ate_a_cooks_named_dish_seeks_it_out_over_a_like_counter() {
     cooked(&mut fed, R, dish, least, 1);
     host(&mut fed, R, D, dish);
     assert_eq!(holds(&fed, D, FactName::SignatureDish, R.0, 0), Some(i32::from(dish.0)));
-    for world in [&mut fed, &mut never] { two_stalls(world, dish); world.validate_invariants().unwrap(); }
+    for world in [&mut fed, &mut never] { two_stalls(world, dish); hungry_diner(world); world.validate_invariants().unwrap(); }
     // The later choice: the diner who knows the dish by its cook goes to that cook's stall; the
     // one who does not takes the first of two like stalls.
     assert_eq!(orders_at(&fed, D), [R], "sought out the named dish");

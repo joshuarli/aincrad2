@@ -221,7 +221,13 @@ impl World {
         if self.tuning_trace.is_some() { self.tuning_event(crate::tuning_trace::TuningEvent::Served { time: self.time, keeper, diner, location: at, item: kind, grade, price, counter: counter_kind }); }
         let harms = self.harms_suffered(diner);
         self.eat_or_drink(diner, kind, grade).expect("what could be eaten was checked");
-        if !drink { self.served_meal_eaten(keeper, diner, kind, grade, self.harms_suffered(diner) > harms); }
+        let harmed = self.harms_suffered(diner) > harms;
+        // A visit to the keeper's house, whatever was served; and what a meal served leaves behind.
+        let regular = self.visit_house(diner, keeper, harmed);
+        if !drink {
+            self.served_meal_eaten(keeper, diner, kind, grade, harmed);
+            if regular && !harmed { self.served_the_usual(keeper, diner, kind); }
+        }
         let fine = self.content.fare.as_ref().map_or(u8::MAX, |fare| fare.fine_grade);
         // A fine dish is a meal remembered, and the one who served it with it.
         if !drink && grade >= fine {

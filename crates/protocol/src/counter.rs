@@ -37,6 +37,11 @@ contract! {
     /// shift under way (none when they are not keeping it), and what it has served and taken
     /// since it opened.
     pub struct CounterStatus { pub at: LocationId, pub kind: CounterKind, pub menu: Vec<MenuLine>, pub shift: u16, pub served: u32, pub takings: u32 }
+
+    /// A counter the person has been served at: whose, how many servings they have ordered
+    /// there, the day of the last, and whether they left it after a meal there made them ill.
+    #[derive(Copy)]
+    pub struct HouseVisits { pub keeper: PlayerId, pub visits: u16, pub last_day: u32, pub left: bool }
 }
 
 impl CounterKind {
@@ -65,6 +70,19 @@ mod tests {
         let quote = CounterQuote { keeper: PlayerId(3), kind: CounterKind::Bar, servings: vec![CounterServing { kind: ItemKindId(9), grade: 3, qty: 2, price: 5 }], places: 4 };
         assert_eq!(serde_json::to_value(&quote).unwrap(), serde_json::json!({"keeper":3,"kind":"bar","servings":[{"kind":9,"grade":3,"qty":2,"price":5}],"places":4}));
         assert!(serde_json::from_value::<Act>(serde_json::json!({"order":{"keeper":3,"kind":4}})).is_err(), "a serving is ordered by its grade");
+    }
+
+    #[test]
+    fn the_houses_a_person_eats_at_and_the_dish_they_are_known_by_are_in_their_larder() {
+        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/larder.json")).unwrap();
+        let larder: crate::LarderStatus = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(larder.signature, Some(ItemKindId(12)));
+        assert_eq!(larder.houses, [HouseVisits { keeper: PlayerId(5), visits: 3, last_day: 14, left: false }, HouseVisits { keeper: PlayerId(9), visits: 1, last_day: 15, left: true }]);
+        assert_eq!(serde_json::to_value(&larder).unwrap(), value);
+        // A larder from before either is read with neither.
+        let older: crate::LarderStatus = serde_json::from_value(serde_json::json!({"pantry": [], "last_meals": [], "drunk_today": 0})).unwrap();
+        assert_eq!((older.signature, older.houses.len()), (None, 0));
+        assert!(serde_json::from_value::<HouseVisits>(serde_json::json!({"keeper": 5, "visits": 3, "last_day": 14, "left": false, "usual": 4})).is_err(), "nothing more is said of a house than this");
     }
 
     #[test]

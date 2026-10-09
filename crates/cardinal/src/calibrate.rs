@@ -1708,6 +1708,7 @@ world_policy!(CounterPolicy {
     markup: u16 => policy_child_value("markup", 0),
     signature_grade: u8 => policy_child_value("signature-grade", 0),
     signature_praise: u16 => policy_child_value("signature-praise", 0),
+    regular_visits: u16 => policy_child_value("regular-visits", 0),
 });
 
 world_policy!(MedicinePolicy {

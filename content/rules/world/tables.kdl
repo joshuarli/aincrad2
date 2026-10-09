@@ -1,8 +1,9 @@
 pack "world"
 
 // What a meal one person serves another leaves behind, at a counter or across a table: the
-// dish a cook's name comes to be on, and what diners say of it. Nothing here is an act of
-// its own; it is what the serving and the eating leave in the people who were there.
+// dish a cook's name comes to be on and what diners say of it, and the house a diner keeps
+// going back to. Nothing here is an act of its own; it is what the serving and the eating
+// leave in the people who were there.
 
 // A cook whose dish is called by their name: admired, and spoken of.
 deed "named-dish" {
@@ -46,4 +47,48 @@ chronicle "signature-meal" {
     actor "diner"
     value "dish-kind" type="item-kind"
     deed "cook" "named-dish"
+}
+
+// What a keeper comes to know of a regular: the dish of the pack that is nearest the food of
+// their home. Kept to oneself, and seldom spoken of.
+fact "home-dish" {
+    args "player"
+    value "item"
+    truth "none"
+    secrecy 600
+    news 100
+    floor 100
+    cap 16
+    decay-per-day 0
+    price 0
+    lie-allowed #false
+    track #false
+}
+
+// A diner who keeps coming back to one counter and its keeper come to know each other, and
+// remember it.
+rel-rule "regular" {
+    trust 10
+    affinity 40
+    respect 0
+    familiarity 60
+    memory #true
+}
+
+memory "regular" {
+}
+
+// A diner came back to one keeper's counter often enough to be its regular.
+chronicle "became-regular" {
+    significance 250
+    actor "diner"
+    actor "keeper"
+}
+
+// A keeper served a regular of theirs the dish they had learned would taste of home to them.
+chronicle "usual-served" {
+    significance 300
+    actor "keeper"
+    actor "diner"
+    value "dish-kind" type="item-kind"
 }

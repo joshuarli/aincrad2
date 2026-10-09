@@ -197,6 +197,14 @@ in observations that predate it. Who else's dish carries their name is a belief
 (`signature-dish`, the cook as its argument and the dish as its value), learned by being served
 it by its cook or told it.
 
+`self.larder.houses` lists the counters the person has been served at, ascending by keeper, at
+most four: the `keeper`, the `visits` (servings ordered there), the `last_day` of one, and
+whether they `left` it after a meal there made them ill. When full, the least visited counter
+not left (then the one longest unvisited) makes room. A diner served at one keeper's counter
+the pack's `regular-visits` times is that house's regular: both remember it, and the keeper
+comes to hold a `home-dish` belief about them (the dish of the pack nearest the food of home on
+their sheet, where the pack cooks one). The fixture is `tests/conformance/larder.json`.
+
 Own party and raid rosters list their members by id and include the leader's
 committed `next_action`, when there is one. They never reveal another group's
 plan. A party's `suspended` flag preserves membership during a raid while

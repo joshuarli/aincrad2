@@ -340,12 +340,13 @@ and move into the registry when the campaign closes.
 
 ## Houses and tables
 
-What meals served to others leave behind: a cook's name on a dish. Every row is a watch row,
+What meals served to others leave behind: a cook's name on a dish, and a house's regulars. Every row is a watch row,
 read from the day's state and the chronicle up to it (`marker_tables.rs`).
 
 | Marker | Day 7 | Day 14 | Day 30 |
 |---|---:|---:|---:|
 | Cooks known by a named dish, and the diners served one | n/a | at least 1 | at least 1 |
+| Diners who are a house's regular, and the usuals served them | n/a | at least 1% | at least 3% |
 
 **Cooks known by a named dish** counts the living whose cooking is called by a dish's name
 (`self.larder.signature`: a dish they served others at a counter or a table, at the pack's
@@ -356,6 +357,13 @@ and cooks who served theirs. A stall, capped below the grade, earns no name. Whe
 a named dish out is judged by the paired scenario
 `a_diner_who_ate_a_cooks_named_dish_seeks_it_out_over_a_like_counter`; whether a cook's name
 carries into a story, by `the-cook-everyone-waits-for` matches (`worldlab stories RUN`).
+
+**Diners who are a house's regular** is the share of the living who are the regular of some
+counter (served there `regular-visits` times and not gone from it after a bad meal). Its
+`details` count `became-regular` entries, the `home-dish` beliefs the living hold of regulars
+(what keepers have learned), and `usual-served` entries (a keeper serving a regular the dish of
+home they learned) with the regulars served one. That returning diners choose the house they
+know is judged by the paired scenario `of_two_like_counters_a_diner_goes_back_to_the_one_they_know`.
 
 ## Home and leisure
 

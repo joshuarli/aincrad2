@@ -64,6 +64,8 @@ names!(FactName {
     Vista => "vista",
     // The dish a cook's name is on.
     SignatureDish => "signature-dish",
+    // The dish that would taste of home to someone: what a keeper learns of a regular.
+    HomeDish => "home-dish",
 });
 
 pub use crate::native_chronicles::ChronicleName;
@@ -128,6 +130,7 @@ names!(MemoryName {
     TaughtMe => "taught-me",
     TreatedMe => "treated-me",
     FedMe => "fed-me",
+    Regular => "regular",
 });
 
 names!(DriftName {
@@ -181,6 +184,7 @@ names!(RelRuleName {
     Spar => "spar",
     HostedMeal => "hosted-meal",
     FedMe => "fed-me",
+    Regular => "regular",
 });
 
 names!(GoalName {

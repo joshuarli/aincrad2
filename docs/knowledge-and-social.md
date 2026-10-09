@@ -142,7 +142,8 @@ their own (`facts-*.kdl`), and other systems declare theirs beside their rules: 
 (`crime.kdl`), `player-attacked` and `player-killed` (`violence.kdl`), `plot`,
 `guild-deed` and `guild-attacked` (`guilds.kdl`), `trap-set` and `hidden-room`
 (`dungeon.kdl`), `zone-venom`, `vista`, `moment-place`, and `signature-dish` (which dish a
-cook's name is on; `tables.kdl`). Adding a kind is a content
+cook's name is on) and `home-dish` (what a keeper learns would taste of home to a regular;
+both in `tables.kdl`). Adding a kind is a content
 change plus, if it has truth, one `truth` arm in Rust. Notes:
 
 - `location-exists` and `route` are beliefs only of what has been heard of and not yet

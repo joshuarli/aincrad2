@@ -778,9 +778,10 @@ definition!(
     /// has no counters.
     /// A serving of at least `signature_grade` that a cook serves another and that does them
     /// no harm is praise of that dish; the dish praised `signature_praise` times, and more
-    /// than any other of theirs, is called by the cook's name.
+    /// than any other of theirs, is called by the cook's name. A diner served at one keeper's
+    /// counter `regular_visits` times is that house's regular.
     #[derive(Default)] CounterDef { diners_per_hour:u16, menu_lines:u8, stall_grade:u8, stall_price:u16, stall_fee:u16, restaurant_kitchen_cap:u8, markup:u16,
-    signature_grade:u8, signature_praise:u16 });
+    signature_grade:u8, signature_praise:u16, regular_visits:u16 });
 // ── Nerve and leisure: what stress costs, what eases it, and what a person comes to be known for ──
 spelled!(
     /// Something a pastime cannot be had without that is not a thing found at a place:

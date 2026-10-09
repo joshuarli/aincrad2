@@ -366,6 +366,11 @@ who can cook that dish here cooks and posts it rather than the cheapest. A diner
 about a keeper (served it by them, or told it) takes that keeper's serving of the dish over any other counter's of the
 same kind of meal, after the dish of home for the homesick: the cook's name draws them.
 
+**Regulars.** A counter the person has been served at before and not left (`self.larder.houses`) draws them over
+one they do not know, after a named dish; and a regular of a house (served there the pack's `regular-visits` times)
+takes their dish of home there as the homesick take it anywhere: the usual. A keeper who holds a `home-dish` belief
+about someone at the counter, and can cook that dish here, cooks and posts it before the cheapest dish.
+
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
 only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a
 maker whose work does not sell is not left with nothing to eat or sleep on. A drink laid down to stand (`batch-days`

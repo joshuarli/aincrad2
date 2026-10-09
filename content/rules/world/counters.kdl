@@ -28,6 +28,8 @@ counter "rules" {
     // earns no name.
     signature-grade 3
     signature-praise 6
+    // A diner served at one keeper's counter three times is that house's regular.
+    regular-visits 3
 }
 
 verb "open-counter" {

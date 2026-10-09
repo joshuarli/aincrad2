@@ -51,12 +51,22 @@ pub(in crate::agent) fn named_dish(view: &AgentView<'_>, content: &Content, cook
     super::super::belief(view, content, a2_content::runtime::FactName::SignatureDish, cook.0, 0)
         .filter(|held| held.confidence.get() > 0).and_then(|held| u16::try_from(held.value).ok()).map(ItemKindId)
 }
+/// What the person counts of `keeper`'s counter, if they have been served there.
+fn house(view: &AgentView<'_>, keeper: PlayerId) -> Option<a2_protocol::HouseVisits> {
+    view.me.larder.houses.iter().find(|house| house.keeper == keeper).copied()
+}
+/// Whether the person is `keeper`'s regular: served there the pack's count of times and not
+/// gone from it after a meal there made them ill.
+fn regular_at(view: &AgentView<'_>, content: &Content, keeper: PlayerId) -> bool {
+    let needed = content.counters.regular_visits;
+    needed > 0 && house(view, keeper).is_some_and(|house| !house.left && house.visits >= needed)
+}
 /// What draws a person to a serving beyond the dish itself: a counter's serving of the dish they
-/// know its keeper's name is on draws them most.
+/// know its keeper's name is on draws them most, then a counter they have eaten at before.
 fn draw(view: &AgentView<'_>, content: &Content, serving: &Serving) -> u8 {
     let Some(keeper) = serving.keeper else { return 0; };
     if named_dish(view, content, keeper) == Some(serving.kind) { return 2; }
-    0
+    u8::from(house(view, keeper).is_some_and(|house| house.visits > 0 && !house.left))
 }
 
 /// The best of `offered` that costs no more than `allowance`: the highest `rank`, then
@@ -122,8 +132,9 @@ fn want_a_meal(view: &AgentView<'_>, content: &Content, fare: &FareDef) -> (u32,
 /// What to eat now, if the meal has worn off or will before a fight is over, or if the person is
 /// about to set out and a meal cooked to be eaten at once would not otherwise be wasted. A meal
 /// cooked to be eaten at once comes before one that keeps; a dish that is home comes first for
-/// the homesick, then what draws them to a counter (the dish they know its cook's name is on),
-/// then one not eaten lately, then the better, among those a share of what is
+/// the homesick, and for a regular at their house, then what draws them to a counter (the dish
+/// they know its cook's name is on, then a counter they have eaten at), then one not eaten
+/// lately, then the better, among those a share of what is
 /// `spare` covers; someone with nothing in them eats the cheapest all they have `free` will
 /// buy. With no dish to be had, someone hungry eats something raw that carries no risk. Nothing
 /// the person holds to harm is eaten, raw or cooked.
@@ -136,8 +147,10 @@ fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spar
     let dishes = servings(view, content, fare, &|kind| is_dish(content, kind) && !knows_harm(view, content, kind) && (!(top_up || cooking) || content.cooked_dish(kind)));
     let homesick = holds(view, fare.homesick);
     let recent = &view.me.larder.last_meals[..view.me.larder.last_meals.len().min(usize::from(fare.last_meals))];
-    let home = |serving: &Serving| homesick && serving.grade >= fare.comfort_grade
-        && content.dishes.iter().find(|dish| dish.item == serving.kind).and_then(|dish| dish.home_food) == Some(view.me.sheet.comfort_food());
+    // The dish of home: for the homesick, one good enough to ease them; for a regular, the one
+    // their house serves them, the usual.
+    let home = |serving: &Serving| content.dishes.iter().find(|dish| dish.item == serving.kind).and_then(|dish| dish.home_food) == Some(view.me.sheet.comfort_food())
+        && (homesick && serving.grade >= fare.comfort_grade || serving.keeper.is_some_and(|keeper| regular_at(view, content, keeper)));
     let chosen = best(&dishes, |serving| (content.cooked_dish(serving.kind), home(serving), draw(view, content, serving), !recent.contains(&serving.kind), serving.grade), share(spare, fare.meal_budget), free, left == 0);
     chosen.or_else(|| {
         if held.map(|held| held.kind) != Some(fare.floor) { return None; }
@@ -1013,7 +1026,7 @@ mod tests {
     }
     /// The counter rules a pack with counters has, and a cook's slot for whoever the test makes a cook.
     fn with_counters(content: &mut Content) {
-        content.counters = a2_content::CounterDef { diners_per_hour: 6, menu_lines: 6, stall_grade: 2, stall_price: 7, stall_fee: 2, restaurant_kitchen_cap: 5, markup: 500, signature_grade: 3, signature_praise: 6 };
+        content.counters = a2_content::CounterDef { diners_per_hour: 6, menu_lines: 6, stall_grade: 2, stall_price: 7, stall_fee: 2, restaurant_kitchen_cap: 5, markup: 500, signature_grade: 3, signature_praise: 6, regular_visits: 3 };
     }
     fn cook_slotted(actor: &mut Observation) { actor.me.skills = vec![SkillStatus { slot: 1, skill: SkillId(3), proficiency: Permille::ZERO }]; }
     fn counter_offers(actor: &Observation, content: &Content) -> Vec<Candidate> {
@@ -1141,5 +1154,58 @@ mod tests {
         assert_eq!(opened(&actor), [Act::OpenCounter { kind: CounterKind::Stall, menu: vec![MenuLine { kind: table.bread, price: 5 }] }], "the cheapest dish");
         actor.me.larder.signature = Some(table.chowder);
         assert_eq!(opened(&actor), [Act::OpenCounter { kind: CounterKind::Stall, menu: vec![MenuLine { kind: table.chowder, price: 6 }] }], "the dish their name is on");
+    }
+
+    /// The pack's fact of the dish that would taste of home to someone.
+    fn home_fact(content: &mut Content) -> FactKindId {
+        let id = FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(a2_content::FactKindDef { id, name: "home-dish".into(), args: vec![a2_content::FactType::Player], value: a2_content::FactType::Item, secrecy: Permille::ZERO, news: Permille::ZERO, decay_per_day: 0, floor: 0, cap: 16, price: 0, lie_allowed: false, truth: None, track: false });
+        id
+    }
+    fn visits(keeper: PlayerId, visits: u16, left: bool) -> HouseVisits { HouseVisits { keeper, visits, last_day: 0, left } }
+
+    #[test]
+    fn a_keeper_cooks_the_home_dish_of_a_regular_who_is_here() {
+        let (content, table) = laid();
+        let (mut content, mut actor, flour, _) = with_a_fire(&content, &table);
+        with_counters(&mut content);
+        chowder_recipe(&mut content, &table, flour);
+        let home = home_fact(&mut content);
+        actor.me.conditions = vec![holding(table.fed, 500)];
+        actor.me.col = 1000;
+        cook_slotted(&mut actor);
+        let opened = |actor: &Observation| counter_offers(actor, &content)[0].acts.clone();
+        let bread = [Act::OpenCounter { kind: CounterKind::Stall, menu: vec![MenuLine { kind: table.bread, price: 5 }] }];
+        assert_eq!(opened(&actor), bread);
+        // A regular of theirs is here, and they know the chowder is what would taste of home to them.
+        actor.here.players = vec![seen(9)];
+        actor.beliefs = vec![certain(home, 9, i32::from(table.chowder.0))];
+        assert_eq!(opened(&actor), [Act::OpenCounter { kind: CounterKind::Stall, menu: vec![MenuLine { kind: table.chowder, price: 6 }] }], "the usual, for the regular who is here");
+        // Known, but not here: the cheapest again.
+        actor.here.players.clear();
+        assert_eq!(opened(&actor), bread);
+    }
+
+    #[test]
+    fn a_diner_goes_back_to_the_counter_they_know_and_a_regular_takes_their_usual() {
+        let (content, table) = laid();
+        let (mut content, mut actor, ..) = with_a_fire(&content, &table);
+        with_counters(&mut content);
+        actor.me.col = 1000;
+        let (first, second) = like_stalls(&mut actor, &table);
+        let order = |keeper, kind| vec![Act::Order { keeper, kind, grade: 2 }];
+        // Served once before at the second: back there.
+        actor.me.larder.houses = vec![visits(second, 1, false)];
+        assert_eq!(offered(&actor, &content)[0].acts, order(second, table.bread), "the counter they know");
+        // Gone from it after a meal there made them ill, it draws them no more.
+        actor.me.larder.houses = vec![visits(second, 4, true)];
+        assert_eq!(offered(&actor, &content)[0].acts, order(first, table.bread));
+        // At the first counter, chowder beside the bread, a little dearer. The chowder is the food
+        // of home on their sheet: a regular takes it there; someone served there once takes the bread.
+        actor.here.life.counters[0].servings.push(CounterServing { kind: table.chowder, grade: 2, qty: 3, price: 5 });
+        actor.me.larder.houses = vec![visits(first, 1, false)];
+        assert_eq!(offered(&actor, &content)[0].acts, order(first, table.bread));
+        actor.me.larder.houses = vec![visits(first, content.counters.regular_visits, false)];
+        assert_eq!(offered(&actor, &content)[0].acts, order(first, table.chowder), "the usual");
     }
 }
