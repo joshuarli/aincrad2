@@ -1270,4 +1270,9 @@ simulated day), snapshot 65.5 MB and 255.6 MB. Proposed budget: a 1,000-person 6
 - Drinks (§8.3): baseline is 5,183 bought to 4 made per seed-1 run, 0 over a counter; no share
   marker until C3 has measured one.
 
-*(The 1,000-person batch result is appended below when it finishes.)*
+**1,000 people, seed 1, day cap 14** (a full 180-day 1,000-person run stores about 25 GB of daily
+snapshots and filled the disk, so the long-horizon 1,000-person reading is taken at the end of the
+campaign, C9, with snapshot pruning): fresh-meal share **9‰ on day 7** (125 of 12,723) and **8‰ on
+day 14** (98 of 11,588); 17 of 983 living with cooking slotted; fed share of person-days 916‰ over
+the first fortnight. This agrees with the 200-person range: the historical estimate holds at 1,000
+people at **0.8% to 1.4%** over the first two weeks. (200-person day 30 onward: 0%.)
