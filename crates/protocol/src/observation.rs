@@ -866,6 +866,19 @@ mod reference_tests {
     }
 
     #[test]
+    fn garden_work_and_the_plots_a_person_may_work_roundtrip() {
+        let json:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/garden.json")).unwrap();
+        let turn:crate::Turn=serde_json::from_value(json["turn"].clone()).unwrap();
+        assert_eq!(turn.action,Action::Garden {plot:PlotId(4),work:crate::GardenWork::Sow {seed:ItemKindId(1710)}});
+        assert_eq!(serde_json::to_value(&turn).unwrap(),json["turn"]);
+        let making:MakingStatus=serde_json::from_value(json["making"].clone()).unwrap();
+        assert_eq!((making.plots[0].crop.as_ref(),making.plots[1].crop.as_ref().map(|crop|(crop.owner,crop.care))),(None,Some((PlayerId(17),Permille::new(880)))));
+        assert_eq!(serde_json::to_value(&making).unwrap(),json["making"]);
+        for work in [serde_json::json!("tend"),serde_json::json!("harvest")] {assert!(serde_json::from_value::<crate::GardenWork>(work).is_ok());}
+        assert!(serde_json::from_value::<crate::GardenWork>(serde_json::json!({"sow":{}})).is_err(),"a sowing names its seed");
+    }
+
+    #[test]
     fn observation_references_are_bare_ids_on_the_wire() {
         let party = PartyStatus { id: PartyId(7), suspended: false, leader: PlayerId(1), members: vec![PlayerId(1), PlayerId(2)], next_action: None };
         let json = serde_json::json!({"id":7,"suspended":false,"leader":1,"members":[1,2],"next_action":null});

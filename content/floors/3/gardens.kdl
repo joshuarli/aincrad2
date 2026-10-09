@@ -67,3 +67,23 @@ plot "Dessel allotment 3" {
     area 3
     soil "clay"
 }
+
+// What is grown from this floor's own plants: the seed, the crop, and what can come up among it.
+item "Mint Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+crop "Sharp Mint" {
+    seed "Mint Cuttings"
+    days 25
+    yield 3
+    season "winter" yield=600
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=800
+    thirst 4
+    blight 10
+    stray "Dull Mint" chance=120
+}

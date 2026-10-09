@@ -372,3 +372,7 @@ icon "Vein Tender" shape="taurus-hammer" a="wolf-grey" b="linen" c="stone"
 
 item "Seal Head Staff" "A plain oak staff weighted at the butt to the book's rule, with the herd clerk's blank horn seal pinned through the head. The Urbus smith balances each so it hangs level from one finger."
 icon "Seal Head Staff" shape="staff" a="oak" b="horn"
+item "Leek Seed" "Small black leek seed in a folded paper, sown thick in a nursery row and moved out to stand a hand apart. One paper of it plants more leeks than a kitchen can use."
+icon "Leek Seed" shape="seeds" a="basalt" b="linen"
+item "Seed Rye" "Grey-brown rye with the light and broken grains winnowed out. Rye stands where barley would sulk, in thin ground and a cold wind."
+icon "Seed Rye" shape="seeds" a="mud" b="reed"

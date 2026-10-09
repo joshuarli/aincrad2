@@ -3,20 +3,6 @@ pack "world"
 // The garden: what the grocers sell for sowing, and what a bed grows that no shop
 // or hedge supplies.
 
-item "Leek Seed" {
-    rarity "common"
-    kind "seed"
-    buy-price 4
-    sell-price 1
-}
-
-item "Radish Seed" {
-    rarity "common"
-    kind "seed"
-    buy-price 3
-    sell-price 1
-}
-
 item "Cabbage Seed" {
     rarity "common"
     kind "seed"
@@ -45,13 +31,6 @@ item "Seed Barley" {
     sell-price 1
 }
 
-item "Seed Rye" {
-    rarity "common"
-    kind "seed"
-    buy-price 4
-    sell-price 1
-}
-
 item "Hop Cuttings" {
     rarity "common"
     kind "seed"
@@ -71,13 +50,6 @@ item "Currant Cuttings" {
     kind "seed"
     buy-price 7
     sell-price 2
-}
-
-item "Mint Cuttings" {
-    rarity "common"
-    kind "seed"
-    buy-price 6
-    sell-price 1
 }
 
 item "Sage Seed" {

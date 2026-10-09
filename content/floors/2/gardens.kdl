@@ -67,3 +67,65 @@ plot "Taran allotment 3" {
     area 3
     soil "loam"
 }
+
+// What is grown from this floor's own plants: the seed, the crop, and what can come up among it.
+item "Leek Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+item "Seed Rye" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+crop "Kind Leek" {
+    seed "Leek Seed"
+    days 35
+    yield 4
+    season "winter" yield=900
+    season "spring" yield=1000
+    season "autumn" yield=1000
+    hardy #true
+    thirst 6
+    blight 10
+    stray "Meadow Crocus" chance=120
+}
+crop "Full Rye" {
+    seed "Seed Rye"
+    days 60
+    yield 5
+    season "winter" yield=1000
+    season "spring" yield=800
+    season "autumn" yield=1000
+    hardy #true
+    thirst 7
+    blight 10
+    stray "Hollow Rye" chance=100
+}
+
+// What a gardener who knows a poison for what it is can make of it: medicine, not harm.
+// Autumn crocus was the old cure for gout, and the spurred rye of the hollow grain the
+// midwife's draught to stop bleeding; both are dosed, not eaten.
+recipe "crocus-salve" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Healing Salve" qty=1
+    difficulty 300
+    minutes 60
+    ingredient "Meadow Crocus" 1
+    ingredient "Cooking Oil" 1
+}
+recipe "ergot-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Steeped Draught" qty=1
+    difficulty 320
+    minutes 60
+    ingredient "Hollow Rye" 1
+    ingredient "Wild Honey" 1
+}

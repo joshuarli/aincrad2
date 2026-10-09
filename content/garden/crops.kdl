@@ -7,30 +7,6 @@ pack "world"
 // look-alike of a countryside find that can come up among it.
 
 // For the kitchen.
-crop "Kind Leek" {
-    seed "Leek Seed"
-    days 35
-    yield 4
-    season "winter" yield=900
-    season "spring" yield=1000
-    season "autumn" yield=1000
-    hardy #true
-    thirst 6
-    blight 10
-    stray "Meadow Crocus" chance=120
-}
-crop "Grumble Radish" {
-    seed "Radish Seed"
-    days 21
-    yield 3
-    season "winter" yield=700
-    season "spring" yield=1000
-    season "summer" yield=900
-    season "autumn" yield=1000
-    thirst 4
-    blight 12
-    stray "Bitter Radish" chance=120
-}
 crop "Garden Cabbage" {
     seed "Cabbage Seed"
     days 45
@@ -77,18 +53,6 @@ crop "Barley" {
     thirst 6
     blight 12
 }
-crop "Full Rye" {
-    seed "Seed Rye"
-    days 60
-    yield 5
-    season "winter" yield=1000
-    season "spring" yield=800
-    season "autumn" yield=1000
-    hardy #true
-    thirst 7
-    blight 10
-    stray "Hollow Rye" chance=100
-}
 crop "Hops" {
     seed "Hop Cuttings"
     days 50
@@ -121,18 +85,6 @@ crop "Redcurrants" {
 }
 
 // For the apothecary, and the pot.
-crop "Sharp Mint" {
-    seed "Mint Cuttings"
-    days 25
-    yield 3
-    season "winter" yield=600
-    season "spring" yield=1000
-    season "summer" yield=1000
-    season "autumn" yield=800
-    thirst 4
-    blight 10
-    stray "Dull Mint" chance=120
-}
 crop "Garden Sage" {
     seed "Sage Seed"
     days 30
@@ -156,28 +108,4 @@ crop "Comfrey" {
     hardy #true
     thirst 5
     blight 10
-}
-
-// What a gardener who knows a poison for what it is can make of it: medicine, not harm.
-// Autumn crocus was the old cure for gout, and the spurred rye of the hollow grain the
-// midwife's draught to stop bleeding; both are dosed, not eaten.
-recipe "crocus-salve" {
-    craft "mixing"
-    station "still"
-    tier "common"
-    makes "Healing Salve" qty=1
-    difficulty 300
-    minutes 60
-    ingredient "Meadow Crocus" 1
-    ingredient "Cooking Oil" 1
-}
-recipe "ergot-draught" {
-    craft "mixing"
-    station "still"
-    tier "common"
-    makes "Steeped Draught" qty=1
-    difficulty 320
-    minutes 60
-    ingredient "Hollow Rye" 1
-    ingredient "Wild Honey" 1
 }

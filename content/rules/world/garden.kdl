@@ -2,7 +2,7 @@ pack "world"
 
 // Gardens: what a crop grows by, the kinds of ground a plot can be, the verb by which a
 // plot is worked and what the world tells of it. The crops are in garden/crops.kdl and
-// each floor's plots in floors/<n>/gardens.kdl.
+// each floor's plots, with the crops of its own plants, in floors/<n>/gardens.kdl.
 
 garden "rules" {
     // An hour to sow a plot, an hour to tend it, an hour to bring in what is ripe.

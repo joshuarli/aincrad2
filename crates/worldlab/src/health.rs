@@ -132,7 +132,7 @@ fn observe(saved:&SavedRun)->Result<Value> {
             "classification":if canonical_configuration {"canonical configuration; overlay and starting-condition provenance unavailable"} else {"noncanonical"}},
         "terminal_reason":saved.meta.end_reason,"observed_horizon_minute":world.time.0,"invariant_error":world.validate_invariants().err(),
         "floors":floors,"horizon_burden":burden(world),"horizon_ranks":ranks(world),"progression":progression(world),"fishing":fishing(&measured,world.time.0),"anomalies":anomalies,
-        "passive_trace_available":evidence.is_some(),"learning_history":learning_history,"progression_history":progression_history,"subsystem_delivery":subsystem_delivery,"meals":meals,"anomaly_report":anomaly_report,"balance":balance,"narrative":narrative(world,&saved.content)}))
+        "passive_trace_available":evidence.is_some(),"learning_history":learning_history,"progression_history":progression_history,"subsystem_delivery":subsystem_delivery,"meals":meals,"gardens":gardens::report(world),"anomaly_report":anomaly_report,"balance":balance,"narrative":narrative(world,&saved.content)}))
 }
 
 /// How readable the world's record is: how often an event says why it happened, and whether

@@ -175,7 +175,6 @@ vendor "taran-grocer" {
     stock "Seed Barley" price=4
     stock "Seed Rye" price=4
     stock "Currant Cuttings" price=7
-    stock "Mint Cuttings" price=6
     stock "Sage Seed" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180

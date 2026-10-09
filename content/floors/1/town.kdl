@@ -124,14 +124,12 @@ vendor "town-of-beginnings-grocer" {
     stock "Barley" price=3
     stock "Leaven" price=4
     stock "Black Pepper" price=12
-    stock "Leek Seed" price=4
     stock "Radish Seed" price=3
     stock "Cabbage Seed" price=4
     stock "Turnip Seed" price=3
     stock "Seed Beans" price=5
     stock "Seed Barley" price=4
     stock "Strawberry Runners" price=8
-    stock "Mint Cuttings" price=6
     stock "Sage Seed" price=5
     stock "Comfrey Root" price=6
     stock "Hoops and Hinges" price=180
@@ -175,7 +173,6 @@ vendor "horunka-grocer" {
     stock "Barley" price=3
     stock "Leaven" price=4
     stock "Black Pepper" price=12
-    stock "Leek Seed" price=4
     stock "Cabbage Seed" price=4
     stock "Turnip Seed" price=3
     stock "Seed Beans" price=5
@@ -226,13 +223,11 @@ vendor "tolbana-grocer" {
     stock "Barley" price=3
     stock "Leaven" price=4
     stock "Black Pepper" price=12
-    stock "Leek Seed" price=4
     stock "Radish Seed" price=3
     stock "Cabbage Seed" price=4
     stock "Turnip Seed" price=3
     stock "Seed Beans" price=5
     stock "Seed Barley" price=4
-    stock "Seed Rye" price=4
     stock "Hop Cuttings" price=7
     stock "Sage Seed" price=5
     stock "Hoops and Hinges" price=180

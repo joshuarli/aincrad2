@@ -88,3 +88,23 @@ plot "Tolbana allotment 3" {
     area 3
     soil "clay"
 }
+
+// What is grown from this floor's own plants: the seed, the crop, and what can come up among it.
+item "Radish Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 3
+    sell-price 1
+}
+crop "Grumble Radish" {
+    seed "Radish Seed"
+    days 21
+    yield 3
+    season "winter" yield=700
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=1000
+    thirst 4
+    blight 12
+    stray "Bitter Radish" chance=120
+}

@@ -372,3 +372,5 @@ icon "Dark Elf Sentinel" shape="elf-sentinel" a="wolf-grey" b="lapis" c="steel"
 
 item "Rootfather Splitter" "A greataxe hafted in a second cut of the treant lord's black heartwood, its head wedged with the barbel's forked jaw in place of iron cheeks. The grain runs with the bend of the jaw, and the smith will not have it straightened."
 icon "Rootfather Splitter" shape="greataxe" a="bone" b="oak" c="steel"
+item "Mint Cuttings" "Rooted pieces of mint lifted with a clod of their own earth. Planted loose it takes the whole bed, so most gardeners sink it in a broken pail."
+icon "Mint Cuttings" shape="mint" a="fern" b="boar-brown"

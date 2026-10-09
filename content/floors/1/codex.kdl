@@ -395,3 +395,5 @@ creature "Ruin Kobold Sentinel" {
     eats "Warren Mushrooms" "Cistern Rats" "Mutton"
 }
 icon "Ruin Kobold Sentinel" shape="kobold-blade" a="cowhide" b="bog-iron" c="bog-iron"
+item "Radish Seed" "Round red-brown radish seed sold by the pinch in a twist of paper. It is the quickest thing a new bed grows, and the first a beginner gets to pull."
+icon "Radish Seed" shape="seeds" a="clay" b="linen"

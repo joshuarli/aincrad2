@@ -125,3 +125,93 @@ fn offer_produce(view: &Deliberation, content: &Content) -> Option<Candidate> {
     if !can_propose(view, content, buyer, &proposal) { return None; }
     Some(Candidate { score: i32::from(content.garden.urgency) / 2, acts: vec![Act::Propose { to: buyer, proposal, via: None }], action: None })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::agent::fixtures::{pack, subjective, view};
+    use a2_base::SimTime;
+    use a2_base::fixed::Permille;
+    use a2_content::*;
+    use a2_protocol::{CropStatus, Observation, SkillStatus, VendorStatus, VendorStock};
+
+    const TOWN: LocationId = LocationId(0);
+    const PLOT: PlotId = PlotId(0);
+    const TURNIP_SEED: ItemKindId = ItemKindId(0);
+    const TURNIPS: ItemKindId = ItemKindId(1);
+    const HOP_SEED: ItemKindId = ItemKindId(2);
+    const HOPS: ItemKindId = ItemKindId(3);
+    const GARDENING: SkillId = SkillId(3);
+    const DAY: u32 = 1440;
+
+    /// Turnips sown in winter and spring, hops only in spring, and one allotment in the town.
+    /// The run's first day is in winter.
+    fn garden() -> Content {
+        let mut content = pack();
+        content.skills.push(SkillDef { id: GARDENING, name: "gardening".into() });
+        for (name, kind, price) in [("turnip seed", ItemKind::Seed, 3), ("turnips", ItemKind::Ingredient, 4), ("hop cuttings", ItemKind::Seed, 6), ("hops", ItemKind::Ingredient, 6)] {
+            content.items.push(ItemKindDef { id: ItemKindId(u16::try_from(content.items.len()).unwrap()), name: name.into(), kind, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 1, weapon_type: None, armor_slot: None });
+        }
+        content.ingredients.push(IngredientDef { item: TURNIPS, group: FoodGroup::Greens, from: Origin::Garden });
+        content.ingredients.push(IngredientDef { item: HOPS, group: FoodGroup::Spice, from: Origin::Garden });
+        let rules = &mut content.garden;
+        (rules.sow_minutes, rules.tend_minutes, rules.harvest_minutes, rules.tend_every, rules.neglect, rules.lost_below, rules.ripe_days, rules.urgency) = (60, 60, 60, 4, 120, 300, 7, 1200);
+        rules.seasons = vec![(104, Season::Spring), (196, Season::Summer), (270, Season::Autumn), (340, Season::Winter)];
+        rules.soils.push(SoilDef { id: SoilId(0), name: "loam".into(), yield_share: 1000, grade: 0, holds: 1 });
+        rules.crops.push(CropDef { id: CropId(0), item: TURNIPS, seed: TURNIP_SEED, days: 30, per_bed: 4, seasons: vec![(Season::Winter, 800), (Season::Spring, 1000)], hardy: true, thirst: 5, blight: 10, stray: None });
+        rules.crops.push(CropDef { id: CropId(1), item: HOPS, seed: HOP_SEED, days: 50, per_bed: 9, seasons: vec![(Season::Spring, 1000)], hardy: false, thirst: 4, blight: 20, stray: None });
+        rules.plots.push(PlotDef { id: PLOT, name: "allotment".into(), location: TOWN, holder: PlotHolder::Town { rent: 3 }, area: 2, soil: SoilId(0) });
+        content
+    }
+    /// A gardener in the town by the empty allotment, with col, a grocer selling both seeds.
+    fn gardener() -> Observation {
+        let mut actor = view();
+        actor.me.skills.push(SkillStatus { slot: 1, skill: GARDENING, proficiency: Permille::new(300) });
+        actor.me.making.plots = vec![PlotStatus { plot: PLOT, at: TOWN, area: 2, soil: SoilId(0), rent: 3, crop: None }];
+        actor.here.vendors = vec![VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: TURNIP_SEED, buy_price: 3, sell_price: 1 }, VendorStock { kind: HOP_SEED, buy_price: 6, sell_price: 1 }], buyback: Vec::new(), services: Vec::new() }];
+        actor
+    }
+    fn offered(actor: &Observation) -> Vec<Candidate> {
+        let mut content = garden();
+        candidates(&Deliberation::new(&subjective(actor, &mut content), &content), &content)
+    }
+    fn standing(ready: u32, tended: u32) -> Option<CropStatus> { Some(CropStatus { crop: CropId(0), owner: PlayerId(0), sown: SimTime(0), ready: SimTime(ready), tended: SimTime(tended), care: Permille::ONE }) }
+
+    #[test]
+    fn a_gardener_by_an_empty_plot_buys_seed_and_sows_what_the_season_allows() {
+        let offers = offered(&gardener());
+        assert_eq!(offers.len(), 1, "{offers:?}");
+        assert_eq!(offers[0].acts, vec![Act::Buy { vendor: VendorId(0), item: TURNIP_SEED, qty: 1 }], "hops bear more but are not sown in winter");
+        assert_eq!(offers[0].action, Some(Action::Garden { plot: PLOT, work: GardenWork::Sow { seed: TURNIP_SEED } }));
+        let mut held = gardener();
+        held.me.inventory.push(a2_protocol::InventoryEntry { item: None, kind: TURNIP_SEED, qty: 2, plus: 0, durability: 0, grade: 0 });
+        assert!(offered(&held)[0].acts.is_empty(), "seed already held is not bought");
+    }
+
+    #[test]
+    fn nobody_sows_an_allotment_in_a_town_they_neither_live_in_nor_garden() {
+        let mut stranger = gardener();
+        stranger.me.skills.retain(|held| held.skill != GARDENING);
+        assert!(offered(&stranger).is_empty());
+    }
+
+    #[test]
+    fn what_is_ripe_is_brought_in_and_what_has_gone_untended_is_tended() {
+        let mut actor = gardener();
+        actor.time.day = 31;
+        actor.me.making.plots[0].crop = standing(30 * DAY, 29 * DAY);
+        assert_eq!(offered(&actor).iter().filter_map(|offer| offer.action.clone()).collect::<Vec<_>>(), vec![Action::Garden { plot: PLOT, work: GardenWork::Harvest }]);
+        actor.me.making.plots[0].crop = standing(40 * DAY, 29 * DAY);
+        assert_eq!(offered(&actor).iter().filter_map(|offer| offer.action.clone()).collect::<Vec<_>>(), vec![Action::Garden { plot: PLOT, work: GardenWork::Tend }], "two days untended is half of what it bears");
+        actor.me.making.plots[0].crop = standing(40 * DAY, 31 * DAY);
+        assert!(offered(&actor).iter().all(|offer| offer.action.is_none()), "a crop seen to today is left to grow");
+    }
+
+    #[test]
+    fn someone_elses_crop_is_neither_tended_nor_brought_in() {
+        let mut actor = gardener();
+        actor.time.day = 31;
+        actor.me.making.plots[0].crop = standing(30 * DAY, 20 * DAY).map(|crop| CropStatus { owner: PlayerId(9), ..crop });
+        assert!(offered(&actor).iter().all(|offer| offer.action.is_none()));
+    }
+}
