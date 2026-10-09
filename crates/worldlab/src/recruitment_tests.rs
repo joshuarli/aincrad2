@@ -73,7 +73,7 @@ fn authored_boss_attempt_is_accepted_by_the_shared_action_resolver() {
 #[test]
 fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs() {
     let mut content = crate::test_support::content().clone();
-    assert_eq!(content.tuning.gossip_facts, 0);
+    content.tuning.gossip_facts = 0; // This fixture isolates explicit recruitment from live gossip.
     content.population.count = 6;
     // The six are anybody and arrive unfed. An authored person may begin with a condition
     // and everyone with a meal, and clearing the queue below would lose their ends.
