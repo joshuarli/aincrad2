@@ -151,6 +151,12 @@ fn decide_player(&mut self, p: PlayerId) {
 The fallback wait is the world physics' `rejected_turn_wait_minutes` (30, set in
 `crates/base/src/calibration.rs`).
 
+Paid hub journeys can complete without advancing the clock. An intention advances
+past a completed travel step when the person's own location proves arrival.
+Replacement-weapon routes require room for the remembered item alongside purchases
+already queued in the turn. A full pack therefore cannot send someone between
+instant gates seeking stock they could not buy at either destination.
+
 An external controller is not called by the world. `run_until` returns with
 `pending` set; the harness reads the observation, calls
 `submit_external(player, turn)`, and runs the world on again. Each submitted turn

@@ -638,12 +638,13 @@ pub(super) fn planned_episode_succeeded(view: &AgentView<'_>, intention: &Intent
 }
 
 pub(super) fn advance(view: &Deliberation, content: &Content, intention: &mut IntentionStatus) {
-    // A received response can wake the proposer before time advances. The actual
-    // matching commitment proves this instant act succeeded without a timestamp trick.
-    while let Some(BoundStep::Act(act)) = intention.steps.get(usize::from(intention.step)) {
-        let applied = match act {
-            Act::Propose { to, proposal, .. } => applied_proposal(view, *to, proposal).is_some(),
-            Act::AnnounceRaid { boss, at, window } => applied_raid_announcement(view, *boss, *at, window),
+    // Receipts prove instant acts completed; reaching a journey's destination
+    // proves arrival even when a paid gate leaves the clock unchanged.
+    while let Some(step) = intention.steps.get(usize::from(intention.step)) {
+        let applied = match step {
+            BoundStep::Act(Act::Propose { to, proposal, .. }) => applied_proposal(view, *to, proposal).is_some(),
+            BoundStep::Act(Act::AnnounceRaid { boss, at, window }) => applied_raid_announcement(view, *boss, *at, window),
+            BoundStep::Action(Action::Travel { to }) => *to == view.me.location,
             _ => false,
         };
         if !applied { break; }
@@ -694,6 +695,31 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,tempering,forge};
     use a2_content::*;
+
+    #[test]
+    fn successive_instant_hub_journeys_finish_without_replaying_the_previous_destination() {
+        let mut content=pack();content.tuning.gate_fee=5;
+        let town=content.locations[0].clone();
+        for id in 3..5 {content.locations.push(LocationDef {id:LocationId(id),name:format!("hub-{id}"),..town.clone()});}
+        let floor=|number,locations|FloorDef {number,locations,boss:None,monsters:Vec::new(),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
+        content.floors=vec![floor(1,vec![LocationId(0),LocationId(1),LocationId(2)]),floor(2,vec![LocationId(3)]),floor(3,vec![LocationId(4)])];
+        let mut actor=view();actor.mind=review(&actor,&content);
+        let mut intention=actor.mind.intention.take().unwrap();
+        intention.steps=[BoundStep::Action(Action::Travel {to:LocationId(3)}),BoundStep::Action(Action::Travel {to:LocationId(4)}),BoundStep::Action(Action::Wait {minutes:30})].into();
+        intention.step=0;intention.last_step_at=now(&AgentView::from_observation(&actor));
+        let started=intention.last_step_at;
+        for (arrived,next) in [(LocationId(3),Action::Travel {to:LocationId(4)}),(LocationId(4),Action::Wait {minutes:30})] {
+            actor.me.location=arrived;actor.here.location=arrived;
+            actor.here.routes=vec![RouteStatus {to:if arrived==LocationId(3) {LocationId(4)} else {LocationId(3)},minutes:0,fee:5}];
+            actor.last_outcome=Some(ActionOutcome {action:Action::Travel {to:arrived},minutes:0,encounters_won:0,damage_taken:0,remedies_used:0,col:-5,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::new()});
+            let seen=subjective(&actor,&mut content);
+            assert_eq!(now(&seen),started,"a paid gate takes no minutes");
+            advance(&Deliberation::new(&seen,&content),&content,&mut intention);
+            actor.mind.intention=Some(intention.clone());
+            let seen=subjective(&actor,&mut content);
+            assert_eq!(super::super::actions::next_action(&Deliberation::new(&seen,&content),&content,&mut Vec::new()),Some(next));
+        }
+    }
 
     #[test]
     fn dungeon_scout_recruits_again_until_actual_company_makes_entry_safe() {

@@ -281,11 +281,13 @@ pub(super) fn quoted_action_cost(view:&Deliberation,content:&Content,action:&Act
 /// stack. Other acts have not settled, so no room is assumed from a proposed sale
 /// or from something that might be consumed later in the turn.
 pub(super) fn purchases_fit<'a>(view: &AgentView<'_>, content: &Content, acts: impl IntoIterator<Item = &'a Act>) -> bool {
-    purchase_capacity_fits(view,content,acts.into_iter().filter_map(|act|match act {
-        Act::Buy {item,qty,..}=>Some(Purchase::Item {kind:*item,qty:*qty}),
-        Act::BuyStock {stock,amount,..}=>Some(Purchase::Stock {stock:*stock,amount:*amount}),
-        _=>None,
-    }))
+    purchase_capacity_fits(view,content,acts.into_iter().filter_map(Purchase::from_act))
+}
+
+// A remembered supplier's goods need room alongside purchases already queued
+// in this turn, before a journey can spend its fare.
+pub(super) fn purchases_fit_with_item<'a>(view:&AgentView<'_>,content:&Content,acts:impl IntoIterator<Item=&'a Act>,kind:ItemKindId,qty:u16)->bool {
+    purchase_capacity_fits(view,content,acts.into_iter().filter_map(Purchase::from_act).chain(std::iter::once(Purchase::Item {kind,qty})))
 }
 
 // Capacity depends on goods and quantities, so a remembered price can be checked
@@ -295,6 +297,14 @@ pub(super) fn purchase_fits(view:&AgentView<'_>,content:&Content,kind:ItemKindId
 }
 
 enum Purchase {Item {kind:ItemKindId,qty:u16},Stock {stock:a2_base::Stock,amount:u16}}
+
+impl Purchase {
+    fn from_act(act:&Act)->Option<Self> {match act {
+        Act::Buy {item,qty,..}=>Some(Self::Item {kind:*item,qty:*qty}),
+        Act::BuyStock {stock,amount,..}=>Some(Self::Stock {stock:*stock,amount:*amount}),
+        _=>None,
+    }}
+}
 
 fn purchase_capacity_fits(view:&AgentView<'_>,content:&Content,purchases:impl IntoIterator<Item=Purchase>)->bool {
     if content.apothecary.pack_places == 0 { return true; }

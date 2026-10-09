@@ -839,7 +839,8 @@ pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut 
                 let item = ItemKindId(u16::try_from(belief.fact.b).ok()?);
                 let price = u32::try_from(belief.value).ok()?;
                 let location = LocationId(u16::try_from(belief.fact.a).ok()?);
-                if content.items.get(item.index())?.kind != ItemKind::Weapon || u64::from(price) > affordable || location == view.me.location { return None; }
+                if content.items.get(item.index())?.kind != ItemKind::Weapon || u64::from(price) > affordable || location == view.me.location
+                    || !super::life::purchases_fit_with_item(view,content,acts.iter(),item,1) { return None; }
                 route(view, content, location).map(|(next, minutes)| (content.items[item.index()].weapon_type != own, minutes, price, location, item, next))
             }).min()?;
         Action::Travel { to: destination.5 }
@@ -2467,6 +2468,33 @@ mod tests {
         actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(0), qty: 1, plus: 0, durability: 100, grade: 0 });
         actor.me.col = 0;
         assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
+    }
+
+    #[test]
+    fn replacement_journeys_respect_capacity_and_queued_purchases_before_spending_gate_fares() {
+        let mut content=pack();content.apothecary.pack_places=1;content.tuning.gate_fee=5;
+        for (id,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Armor)] {
+            content.items.push(ItemKindDef {id:ItemKindId(id),name:format!("gear-{id}"),kind,rarity:ItemRarity::Common,attack:20,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:10,sell_price:0,weapon_type:None,armor_slot:(kind==ItemKind::Armor).then_some(a2_base::ArmorSlot::Torso)});
+        }
+        let town=content.locations[0].clone();content.locations.push(LocationDef {id:LocationId(3),name:"other-hub".into(),..town});
+        let floor=|number,locations|FloorDef {number,locations,boss:None,monsters:Vec::new(),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
+        content.floors=vec![floor(1,vec![LocationId(0),LocationId(1),LocationId(2)]),floor(2,vec![LocationId(3)])];
+        let mut price=content.facts[0].clone();price.id=FactKindId(3);price.name="vendor-price".into();price.args=vec![FactType::Location,FactType::Item];price.value=FactType::Col;content.facts.push(price);
+        let mut actor=view();actor.me.pack.places=1;
+        actor.here.routes=vec![RouteStatus {to:LocationId(3),minutes:0,fee:5}];
+        actor.here.vendors=vec![VendorStatus {vendor:VendorId(0),stock:vec![VendorStock {kind:ItemKindId(0),buy_price:10,sell_price:0},VendorStock {kind:ItemKindId(1),buy_price:10,sell_price:0}],buyback:Vec::new(),services:Vec::new()}];
+        actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(3),a:3,b:0},value:10,..zone_belief(0,0)});
+        for (used,queued) in [(1,Vec::new()),(0,vec![Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:1}])] {
+            actor.me.pack.used=used;let mut acts=queued.clone();
+            let seen=subjective(&actor,&mut content);
+            assert_eq!(replace_weapon(&Deliberation::new(&seen,&content),&content,&mut acts),None,"neither a full pack nor its already reserved last place can hold the remote weapon");
+            assert_eq!(acts,queued);
+        }
+        actor.me.pack.used=0;let mut acts=Vec::new();let seen=subjective(&actor,&mut content);
+        assert_eq!(replace_weapon(&Deliberation::new(&seen,&content),&content,&mut acts),Some(Action::Wait {minutes:360}));
+        assert!(acts.contains(&Act::Buy {vendor:VendorId(0),item:ItemKindId(0),qty:1}));
+        actor.here.vendors[0].stock.retain(|quote|quote.kind!=ItemKindId(0));let seen=subjective(&actor,&mut content);
+        assert_eq!(replace_weapon(&Deliberation::new(&seen,&content),&content,&mut Vec::new()),Some(Action::Travel {to:LocationId(3)}),"an affordable remembered weapon is still sought when it can fit");
     }
 
     #[test]
