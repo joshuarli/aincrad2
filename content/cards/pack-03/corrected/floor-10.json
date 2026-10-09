@@ -1500,7 +1500,7 @@
       "house_drink": "sazanka-roasted-grain-tea",
       "bathhouse_fee": 2062,
       "has_brewhouse": true,
-      "kitchen_fee": 481,
+      "kitchen_fee": 5,
       "market_day": 1,
       "grocer_lacks": []
     },
@@ -1513,7 +1513,7 @@
       "house_drink": "kuroe-warm-bean-milk",
       "bathhouse_fee": null,
       "has_brewhouse": true,
-      "kitchen_fee": 344,
+      "kitchen_fee": 6,
       "market_day": 4,
       "grocer_lacks": [
         "cream"

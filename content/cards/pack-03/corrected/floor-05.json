@@ -1503,7 +1503,7 @@
       "house_drink": "karluin-date-wine",
       "bathhouse_fee": 164,
       "has_brewhouse": true,
-      "kitchen_fee": 39,
+      "kitchen_fee": 3,
       "market_day": 4,
       "grocer_lacks": []
     },
@@ -1516,7 +1516,7 @@
       "house_drink": "shiyaya-fig-water",
       "bathhouse_fee": null,
       "has_brewhouse": false,
-      "kitchen_fee": 26,
+      "kitchen_fee": 4,
       "market_day": 1,
       "grocer_lacks": [
         "cream"

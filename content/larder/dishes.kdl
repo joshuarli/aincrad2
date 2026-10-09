@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand: cooked food is made by cooks and no shop sells it, and fish and ingredients carry their raw hazards and preparation, none of which the cards describe.
 // The dishes of no floor: plain fare, attempts at the food of home, and what the feast days are kept with, each with how it is cooked.
 
 item "Black Bread" {

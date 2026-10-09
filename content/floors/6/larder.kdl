@@ -1,4 +1,4 @@
-// Imported from content cards.
+// Maintained by hand: cooked food is made by cooks and no shop sells it, so the cards' shop meals, kitchen fees and food conditions no longer describe this file.
 // What floor 6 adds to the larder: its meat, forage and bait, and its dishes and drinks with how each is made.
 
 world {

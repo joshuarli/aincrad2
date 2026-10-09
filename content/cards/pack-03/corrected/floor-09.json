@@ -1497,7 +1497,7 @@
       "house_drink": "karn-dark-oat-ale",
       "bathhouse_fee": 1203,
       "has_brewhouse": true,
-      "kitchen_fee": 258,
+      "kitchen_fee": 5,
       "market_day": 0,
       "grocer_lacks": []
     },
@@ -1510,7 +1510,7 @@
       "house_drink": "veld-bilberry-milk",
       "bathhouse_fee": null,
       "has_brewhouse": false,
-      "kitchen_fee": 172,
+      "kitchen_fee": 6,
       "market_day": 3,
       "grocer_lacks": [
         "coffee-beans"

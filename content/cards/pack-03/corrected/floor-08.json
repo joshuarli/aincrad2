@@ -1497,7 +1497,7 @@
       "house_drink": "frieven-breadfruit-ale",
       "bathhouse_fee": 752,
       "has_brewhouse": true,
-      "kitchen_fee": 161,
+      "kitchen_fee": 4,
       "market_day": 6,
       "grocer_lacks": []
     },
@@ -1510,7 +1510,7 @@
       "house_drink": "sluve-smoked-nut-milk",
       "bathhouse_fee": null,
       "has_brewhouse": false,
-      "kitchen_fee": 107,
+      "kitchen_fee": 5,
       "market_day": 2,
       "grocer_lacks": [
         "coffee-beans"

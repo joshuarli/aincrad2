@@ -1488,7 +1488,7 @@
       "house_drink": "urbus-cream-tea",
       "bathhouse_fee": 32,
       "has_brewhouse": true,
-      "kitchen_fee": 8,
+      "kitchen_fee": 2,
       "market_day": 1,
       "grocer_lacks": []
     },
@@ -1501,7 +1501,7 @@
       "house_drink": "taran-clover-milk",
       "bathhouse_fee": null,
       "has_brewhouse": true,
-      "kitchen_fee": 6,
+      "kitchen_fee": 3,
       "market_day": 3,
       "grocer_lacks": [
         "coffee-beans"

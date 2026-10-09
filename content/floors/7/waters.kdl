@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand: cooked food is made by cooks and no shop sells it, and fish and ingredients carry their raw hazards and preparation, none of which the cards describe.
 // The fish of floor 7 and the waters they are caught in.
 
 item "Glass Estuary Goby" {

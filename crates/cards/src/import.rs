@@ -638,8 +638,8 @@ pub(crate) mod tests {
         lists(&dir, "1");
         // What a life pack wrote is not an arsenal pack's to remove, and the world pack
         // would not build without it.
-        let lives = ["rules/world/scales.kdl", "rules/world/conditions.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap());
-        assert!(lives.iter().all(|text| text.contains(MARK)), "the shipped scales, conditions and habits are imported files");
+        let lives = ["rules/world/scales.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap());
+        assert!(lives.iter().all(|text| text.contains(MARK)), "the shipped scales and habits are imported files");
         // The tree leans on what an earlier and larger pack brought: its statuses, its body
         // plans and what creatures are born with. For this small pack to be put in its
         // place, all of that is kept by hand here, under another name where both packs
@@ -670,7 +670,7 @@ pub(crate) mod tests {
         // Putting it in clears what the earlier import left, and its floors, and leaves a life pack's files as they were.
         assert_eq!(apply(&dir, &imported, owns).unwrap(), Vec::<String>::new());
         assert!(!dir.join("floors/3/world.kdl").exists() && !dir.join("floors/2/bestiary/windwasp.kdl").exists(), "what the earlier import wrote is gone");
-        assert_eq!(["rules/world/scales.kdl", "rules/world/conditions.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap()), lives);
+        assert_eq!(["rules/world/scales.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap()), lives);
         builds(&dir, "1 2");
         // An import that would not build changes nothing: here one whose only file breaks the battle pack.
         let before = std::fs::read_to_string(dir.join("arsenal/estoc.kdl")).unwrap();

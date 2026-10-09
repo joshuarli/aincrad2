@@ -35,7 +35,7 @@ pub const WEATHER: [&str; 7] = ["clear", "overcast", "rain", "fog", "snow", "win
 pub const HARVEST_STATES: [&str; 3] = ["intact", "broken", "severed"];
 pub const STRESS_CAUSES: [&str; 11] = ["friend-died", "saw-death", "near-death", "betrayed", "debt", "slept-rough", "unfed", "craving", "homesick", "fear", "alone"];
 /// The person stats that take no argument.
-pub const PLAIN_STATS: [&str; 16] = ["fatigue-rate", "rest-rate", "mending-rate", "hp-recovery", "alcohol-tolerance", "carry", "stress-gain", "stress-fade", "shaken-at", "leisure-need", "xp-gain", "belief-capacity", "haggle", "warmth-gain", "persuasion", "comfort-need"];
+pub const PLAIN_STATS: [&str; 17] = ["fatigue-rate", "rest-rate", "mending-rate", "hp-recovery", "alcohol-tolerance", "carry", "stress-gain", "stress-fade", "shaken-at", "steadiness", "leisure-need", "xp-gain", "belief-capacity", "haggle", "warmth-gain", "persuasion", "comfort-need"];
 /// The person stats that are a fighter's attributes.
 pub const FIGHT_STATS: [&str; 5] = ["might", "agility", "endurance", "perception", "will"];
 /// The weapon types a person can hold, as the request listed them. The battle pack's
@@ -1293,9 +1293,12 @@ mod tests {
         let checked = check(&shipped(), &have, &kept);
         assert_eq!(checked.problems, Vec::<String>::new());
         // The floors' libraries are kept by hand since their labyrinths were shortened: their
-        // books are the cards' and their chests stand where the levels kept put them. Nothing
+        // books are the cards' and their chests stand where the levels kept put them. The larder
+        // and the waters are kept by hand since cooked food stopped being sold and raw food took
+        // its hazards: their ingredients, fish, dishes and drinks are the cards' too. Nothing
         // else the pack describes is.
-        assert!(!checked.superseded.is_empty() && checked.superseded.iter().all(|card| card.contains(" / book ") || card.contains(" / chest ")), "{:#?}", checked.superseded);
+        let kept_by_hand = [" / book ", " / chest ", " / ingredient ", " / fish ", " / dish ", " / drink "];
+        assert!(!checked.superseded.is_empty() && checked.superseded.iter().all(|card| kept_by_hand.iter().any(|kind| card.contains(kind))), "{:#?}", checked.superseded);
         // Every allowance is still needed: one that matches nothing has outlived its reason.
         for allowance in ALLOWANCES { assert!(checked.allowed.iter().any(|allowed| allowed.starts_with(allowance.problem)), "nothing needs the allowance for `{}`", allowance.problem); }
         assert_eq!(checked.allowed.len(), ALLOWANCES.len());

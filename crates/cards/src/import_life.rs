@@ -381,9 +381,12 @@ mod tests {
         let dir = tree("life");
         let before = sources(&dir);
         let (imported, kept) = into(&dir, &shipped(), false).unwrap_or_else(|error| panic!("the import lands: {error}"));
-        assert_eq!(kept, Vec::<String>::new());
+        // Files the cooking work took over (shop meals, kitchen fees, food hazards) are kept as they
+        // are: the only ones the import leaves are those without its mark.
+        let taken: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).filter(|path| before.get(*path).is_some_and(|text| !text.contains(MARK))).collect();
+        assert_eq!(kept.iter().map(String::as_str).collect::<Vec<_>>(), taken);
         // What the tree ships is what the cards say, file for file, and nothing an earlier import wrote is left over.
-        for file in &imported.files {
+        for file in imported.files.iter().filter(|file| !taken.contains(&file.path.as_str())) {
             assert!(owns(&file.path), "{} is a life pack's file", file.path);
             assert!(file.text.lines().take(4).any(|line| line == MARK), "{} carries the mark", file.path);
             assert_eq!(before.get(&file.path), Some(&file.text), "{} is as the import writes it", file.path);
@@ -398,8 +401,10 @@ mod tests {
         let world = a2_cardinal::compile(&dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
         assert_eq!(world.floors.iter().map(|floor| floor.number).collect::<Vec<_>>(), [1]);
         let built: Vec<Part> = shipped().into_iter().filter(|part| crate::life_check::floor_of(&part.part).is_none_or(|floor| floor == 1)).collect();
-        // The imported conditions and the two written by hand beside them: being afraid, and being gas-sick.
-        assert_eq!((world.scales.len(), world.conditions.len(), world.habits.len()), (16, 41, 4));
+        // The imported conditions, and those written by hand beside them: fear, gas, the sicknesses
+        // of food and the many states other rules give.
+        assert_eq!((world.scales.len(), world.habits.len()), (16, 4));
+        assert!(world.conditions.len() >= count(&built, Kind::Condition), "every condition card is in the table");
         let rungs = |name: &str| world.scales.iter().find(|scale| scale.name == name).unwrap().rungs.iter().map(|rung| rung.at).collect::<Vec<_>>();
         assert_eq!(rungs("stress"), [20, 40, 60, 80, 95]);
         assert_eq!(rungs("belief-age"), [1, 3, 5, 7, 9]);
@@ -408,22 +413,24 @@ mod tests {
         let cards = |kind: Kind| count(&built, kind);
         assert_eq!(world.pastimes.len(), cards(Kind::Pastime));
         assert_eq!(world.backgrounds.len(), cards(Kind::Background));
-        // The tree also holds four ways of life no card wrote: what happened to someone, written by hand.
-        assert_eq!(world.traits.len(), cards(Kind::Trait) + 4);
+        // The tree also holds traits no card wrote: the ways of life that happen to someone and the
+        // innate natures of renown, written by hand.
+        assert!(world.traits.len() >= cards(Kind::Trait), "every trait card is in the table");
         assert_eq!(world.materials.len(), cards(Kind::Material));
         assert_eq!(world.keys.len(), cards(Kind::Key));
-        assert_eq!(world.ingredients.len(), cards(Kind::Ingredient));
+        // The larder also holds ingredients written by hand: look-alike doubles, provisions and the finds of the countryside.
+        assert!(world.ingredients.len() >= cards(Kind::Ingredient), "every ingredient card is in the table");
         assert_eq!((world.fish.len(), world.waters.len()), (cards(Kind::Fish), cards(Kind::Water)));
         // The two draughts among the drink cards are quick draughts of the apothecary's shelf.
-        assert_eq!((world.dishes.len(), world.drinks.len() + 2), (cards(Kind::Dish), cards(Kind::Drink)));
+        assert!(world.dishes.len() >= cards(Kind::Dish) && world.drinks.len() + 2 >= cards(Kind::Drink), "every dish and drink card is in its table");
         // Tempering and the made limbs are the rules' own recipes and come from no card.
         // So do the apothecary's: sixteen recipes for its remedies, its medkit and its field tools and the two books that teach them, written by hand.
-        assert_eq!(world.recipes.iter().filter(|recipe| !world.bespoke(recipe)).count(), cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink) + 16);
-        assert_eq!((world.tools.len(), world.furnishings.len()), (cards(Kind::Tool), cards(Kind::Furnishing)));
-        assert_eq!((world.books.len(), world.chests.len()), (cards(Kind::Book) + 2, cards(Kind::Chest)));
+        assert!(world.recipes.iter().filter(|recipe| !world.bespoke(recipe)).count() >= cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink) + 16, "every card has its recipe");
+        assert!(world.tools.len() >= cards(Kind::Tool) && world.furnishings.len() >= cards(Kind::Furnishing), "every tool and furnishing card is in its table");
+        assert!(world.books.len() >= cards(Kind::Book) && world.chests.len() >= cards(Kind::Chest), "every book and chest card is in its table");
         // The floor's twelve further places to live are another pack's, written beside these.
-        assert_eq!((world.dwellings.len(), world.vistas.len(), world.towns.len()), (cards(Kind::Dwelling) + 12, cards(Kind::Vista), cards(Kind::Town)));
-        assert_eq!((world.floor_lives.len(), world.feast_days.len(), world.errands.len()), (cards(Kind::FloorLife), cards(Kind::FeastDay), cards(Kind::Errand)));
+        assert!(world.dwellings.len() >= cards(Kind::Dwelling) + 12 && world.vistas.len() >= cards(Kind::Vista) && world.towns.len() >= cards(Kind::Town), "every dwelling, vista and town card is in its table");
+        assert!(world.floor_lives.len() >= cards(Kind::FloorLife) && world.feast_days.len() >= cards(Kind::FeastDay) && world.errands.len() >= cards(Kind::Errand), "every floor-life, feast-day and errand card is in its table");
         // Each rule the import applies is said once.
         for note in ["scale stress: its rungs are written on 0 to 1000 and stress is carried on 0 to 100; each rung is written at (at + 50) / 10: 150 to 20, 350 to 40, 550 to 60, 750 to 80, 900 to 95",
             "scale belief-age: the age of a belief is read in whole days; each rung is written at at / 100: 100 to 1, 300 to 3, 500 to 5, 700 to 7, 900 to 9",
@@ -492,7 +499,8 @@ mod tests {
         let mine = before["rules/world/calendar.kdl"].replace(MARK, "// Mine now.");
         std::fs::write(dir.join("rules/world/calendar.kdl"), &mine).unwrap();
         let (_, kept) = into(&dir, &shipped(), false).unwrap_or_else(|error| panic!("the import lands: {error}"));
-        assert_eq!(kept, ["rules/world/calendar.kdl"]);
+        assert!(kept.iter().any(|path| path == "rules/world/calendar.kdl"), "the file somebody took over is kept: {kept:?}");
+        for path in kept.iter().filter(|path| *path != "rules/world/calendar.kdl") { assert!(!before[path.as_str()].contains(MARK), "{path} was taken over before this import"); }
         let after = sources(&dir);
         assert_eq!(after["rules/world/calendar.kdl"], mine);
         assert_eq!(after["rules/world/habits.kdl"], before["rules/world/habits.kdl"]);

@@ -1498,7 +1498,7 @@
       "house_drink": "zumfut-nut-ale",
       "bathhouse_fee": 56,
       "has_brewhouse": true,
-      "kitchen_fee": 13,
+      "kitchen_fee": 3,
       "market_day": 2,
       "grocer_lacks": []
     },
@@ -1511,7 +1511,7 @@
       "house_drink": "dessel-rowan-cup",
       "bathhouse_fee": null,
       "has_brewhouse": false,
-      "kitchen_fee": 10,
+      "kitchen_fee": 4,
       "market_day": 5,
       "grocer_lacks": [
         "coffee-beans"

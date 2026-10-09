@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand: cooked food is made by cooks and no shop sells it, so the cards' shop meals, kitchen fees and food conditions no longer describe this file.
 // The timed states a person can be in, and what each does to them.
 
 condition "well-fed" {

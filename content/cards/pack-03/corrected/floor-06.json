@@ -1498,7 +1498,7 @@
       "house_drink": "stachion-cumin-ale",
       "bathhouse_fee": 273,
       "has_brewhouse": true,
-      "kitchen_fee": 63,
+      "kitchen_fee": 4,
       "market_day": 4,
       "grocer_lacks": []
     },
@@ -1511,7 +1511,7 @@
       "house_drink": "gosukai-melon-cup",
       "bathhouse_fee": null,
       "has_brewhouse": false,
-      "kitchen_fee": 42,
+      "kitchen_fee": 5,
       "market_day": null,
       "grocer_lacks": [
         "cream"

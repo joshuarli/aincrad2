@@ -1507,7 +1507,7 @@
       "house_drink": "rixio-toasted-coconut-milk",
       "bathhouse_fee": 403,
       "has_brewhouse": true,
-      "kitchen_fee": 101,
+      "kitchen_fee": 4,
       "market_day": 5,
       "grocer_lacks": []
     },
@@ -1520,7 +1520,7 @@
       "house_drink": "volupta-lime-crush",
       "bathhouse_fee": 503,
       "has_brewhouse": true,
-      "kitchen_fee": 117,
+      "kitchen_fee": 5,
       "market_day": 0,
       "grocer_lacks": []
     },

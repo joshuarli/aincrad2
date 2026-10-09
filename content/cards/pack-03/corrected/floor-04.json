@@ -1497,7 +1497,7 @@
       "house_drink": "rovia-mint-rice-cup",
       "bathhouse_fee": 98,
       "has_brewhouse": true,
-      "kitchen_fee": 25,
+      "kitchen_fee": 3,
       "market_day": 3,
       "grocer_lacks": []
     },
@@ -1510,7 +1510,7 @@
       "house_drink": "usco-pear-cider",
       "bathhouse_fee": 74,
       "has_brewhouse": true,
-      "kitchen_fee": 16,
+      "kitchen_fee": 4,
       "market_day": 6,
       "grocer_lacks": [
         "coffee-beans"
