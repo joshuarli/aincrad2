@@ -780,9 +780,12 @@ definition!(
 definition!(
     /// What a bar runs on beyond what every counter does. It posts at most `rumour_lines`
     /// rumours for sale, and its keeper weighs a piece of news they lack at `rumour_resale`
-    /// permille of its worth to themself, since it sells again over the counter. All zero, a
-    /// pack's bars deal in no rumours.
-    #[derive(Default)] BarDef { rumour_lines:u8, rumour_resale:u16 });
+    /// permille of its worth to themself, since it sells again over the counter. A town's
+    /// tavern sings at most `songs_per_town` songs, each of a deed weighing at least
+    /// `song_weight`, which everyone at a session hears at `song_confidence`; nobody makes a
+    /// second song within `song_days` of their last. All zero, a pack's bars deal in no
+    /// rumours and its taverns sing nothing.
+    #[derive(Default)] BarDef { rumour_lines:u8, rumour_resale:u16, songs_per_town:u8, song_weight:u16, song_confidence:u16, song_days:u16 });
 // ── Nerve and leisure: what stress costs, what eases it, and what a person comes to be known for ──
 spelled!(
     /// Something a pastime cannot be had without that is not a thing found at a place:

@@ -1550,6 +1550,17 @@ macro_rules! native_chronicles {
                 what: FactKey => fact("what", Fact, false, 0),
                 price: i32 => value("price", Number, false, 0),
             }
+            SongMade("song-made", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                subject: PlayerId => actor("subject", Person, false, 0),
+                deed: DeedKindId => value("deed", Deed, false, 0),
+            }
+            SongSung("song-sung", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                subject: PlayerId => actor("subject", Person, false, 0),
+                deed: DeedKindId => value("deed", Deed, false, 0),
+                heard_first: i32 => second("heard-first", Number, false, 0),
+            }
         }
     };
 }

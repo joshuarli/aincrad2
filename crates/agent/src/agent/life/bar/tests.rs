@@ -1,7 +1,7 @@
 use super::*;
 use a2_base::ids::{FactKindId, ItemKindId, LocationId, MessageId, PlayerId};
 use a2_base::SimTime;
-use a2_content::{BarDef, FactKindDef, FactType};
+use a2_content::{BarDef, DeedDef, DeedUnit, DeedWitness, FactKindDef, FactType};
 use a2_protocol::*;
 use crate::agent::fixtures::{pack, subjective, trace, view};
 
@@ -9,7 +9,7 @@ use crate::agent::fixtures::{pack, subjective, trace, view};
 /// rumours and weigh news for resale at half as much again.
 fn priced() -> Content {
     let mut content = pack();
-    content.bar = BarDef { rumour_lines: 2, rumour_resale: 1500 };
+    content.bar = BarDef { rumour_lines: 2, rumour_resale: 1500, songs_per_town: 4, song_weight: 300, song_confidence: 600, song_days: 7 };
     content.facts[1].price = 30;
     content.facts[2].price = 60;
     content.facts.push(FactKindDef { id: FactKindId(3), name: "ingredient-harm".into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 20, lie_allowed: false, truth: None, track: false });
@@ -71,4 +71,39 @@ fn a_bartender_weighs_news_they_lack_at_what_it_will_fetch() {
     let mut bartender = patron.clone();
     bartender.me.counter = Some(bar_kept(&bartender, Vec::new()));
     assert!(offer(&mut bartender) > plain, "the news sells again over the counter");
+}
+
+/// Three deeds a tavern might hear of: a boss's last blow, a kept word, a killing; and the fact
+/// of a deed. The town at place 0 holds sessions.
+fn sung() -> Content {
+    let mut content = priced();
+    content.deeds.clear();
+    for (id, (name, weight, regard)) in [("boss-last-attack", 900, 600), ("kept-word", 100, 400), ("killed-player", 1000, -900)].into_iter().enumerate() {
+        content.deeds.push(DeedDef { id: a2_base::ids::DeedKindId(u16::try_from(id).unwrap()), name: name.into(), describe: String::new(), witness: DeedWitness::Actors, unit: DeedUnit::Event, every: 1, weight, regard, news: Permille::ONE, decay_per_day: 0 });
+    }
+    content.facts.push(FactKindDef { id: FactKindId(4), name: "deed".into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 24, price: 0, lie_allowed: true, truth: None, track: false });
+    content.locations[0].tavern_sessions = vec![(1140, 1260)];
+    content
+}
+
+#[test]
+fn a_bartender_makes_a_song_of_the_loudest_admired_deed_they_hold_not_sung_here() {
+    let content = sung();
+    let deed = |kind: u16| a2_base::ids::DeedKindId(kind);
+    let mut keeper = view();
+    keeper.me.counter = Some(bar_kept(&keeper, Vec::new()));
+    // A kept word, a killing and a last blow held of others, a faint last blow of another, and one of their own.
+    keeper.beliefs = vec![held(fact(4, 2, 1), 3, 1000), held(fact(4, 3, 2), 1, 1000), held(fact(4, 4, 0), 1, 900), held(fact(4, 5, 0), 2, 300), held(fact(4, keeper.me.id.0, 0), 1, 1000)];
+    let songs = |actor: &Observation| offered(actor, &content).into_iter().flat_map(|candidate| candidate.acts).filter(|act| matches!(act, Act::MakeSong { .. })).collect::<Vec<_>>();
+    assert_eq!(songs(&keeper), [Act::MakeSong { subject: PlayerId(4), deed: deed(0) }], "the last blow: loud enough, admired, held surely, someone else's");
+    // Sung here already, it is not made again; nor while a song of theirs here is under a week old.
+    keeper.here.life.songs = vec![SongHere { subject: PlayerId(4), deed: deed(0), maker: PlayerId(8), made: 0 }];
+    assert!(songs(&keeper).is_empty(), "nothing else they hold is loud and admired enough");
+    keeper.here.life.songs = vec![SongHere { subject: PlayerId(9), deed: deed(0), maker: keeper.me.id, made: 0 }];
+    assert!(songs(&keeper).is_empty());
+    keeper.time.day = 7;
+    assert_eq!(songs(&keeper).len(), 1, "a week on, another");
+    // Nobody but a bartender at their bar makes songs.
+    keeper.me.counter = None;
+    assert!(songs(&keeper).is_empty());
 }

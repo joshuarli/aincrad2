@@ -1,7 +1,8 @@
 //! What a bar would have a person do now beyond pouring: its keeper posts the news they
-//! hold for sale over the counter, and someone standing at a bar being kept buys a rumour
-//! that bears on what they hold or mean to do. All of it is read from the person's own view:
-//! what they know, what they hold and mean to do, and the rumours posted where they stand.
+//! hold for sale over the counter and makes songs of the deeds they hear of, and someone
+//! standing at a bar being kept buys a rumour that bears on what they hold or mean to do. All
+//! of it is read from the person's own view: what they know, what they hold and mean to do,
+//! and the rumours posted and songs sung where they stand.
 
 use a2_base::fixed::mul_pm;
 use a2_base::Permille;
@@ -66,10 +67,35 @@ fn buy(view: &AgentView<'_>, content: &Content) -> Option<Candidate> {
         .map(|(worth, keeper, line)| Candidate { score: i32::try_from(worth).unwrap_or(i32::MAX), acts: vec![Act::BuyRumour { keeper, fact: line.fact.clone() }], action: None })
 }
 
+/// The keeper of a bar in a town whose tavern sings makes a song, in passing, of the loudest
+/// admired deed they hold surely of someone else that weighs enough to be sung and is not sung
+/// here yet, when no song of theirs here is younger than the pack's `song-days`.
+fn song(view: &AgentView<'_>, content: &Content, counter: &CounterStatus) -> Option<Candidate> {
+    let rules = &content.bar;
+    let here = view.me.location;
+    if counter.kind != CounterKind::Bar || counter.at != here || rules.songs_per_town == 0 || content.locations[here.index()].tavern_sessions.is_empty() { return None; }
+    let today = crate::agent::now(view).day();
+    if view.here.life.songs.iter().any(|sung| sung.maker == view.me.id && sung.made + u32::from(rules.song_days) > today) { return None; }
+    let deed_kind = content.runtime.fact(FactName::Deed)?;
+    let (subject, deed) = view.beliefs.iter().filter(|held| held.fact.kind == deed_kind && held.value > 0 && held.confidence.get() >= content.tuning.assumption_confidence && held.fact.a != view.me.id.0)
+        .filter_map(|held| {
+            let deed = content.deeds.get(usize::try_from(held.fact.b).ok()?)?;
+            let subject = a2_base::ids::PlayerId(held.fact.a);
+            let sung = view.here.life.songs.iter().any(|song| song.subject == subject && song.deed == deed.id);
+            (deed.weight >= rules.song_weight && deed.regard > 0 && !sung).then(|| (i64::from(deed.weight) * i64::from(held.value) * i64::from(held.confidence.get()), subject, deed.id))
+        })
+        .max_by_key(|(loud, subject, deed)| (*loud, std::cmp::Reverse((*subject, *deed))))
+        .map(|(_, subject, deed)| (subject, deed))?;
+    Some(Candidate { score: 0, acts: vec![Act::MakeSong { subject, deed }], action: None })
+}
+
 /// What a bar offers a decision beyond pouring.
 pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidate> {
     let mut offered = Vec::new();
-    if let Some(counter) = view.me.counter.as_deref() && let Some(posting) = post(view, content, counter) { offered.push(posting); }
+    if let Some(counter) = view.me.counter.as_deref() {
+        offered.extend(post(view, content, counter));
+        offered.extend(song(view, content, counter));
+    }
     offered.extend(buy(view, content));
     offered
 }

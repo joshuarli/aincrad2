@@ -8,6 +8,44 @@ bar "rules" {
     // A bartender weighs a piece of news they lack at half as much again as it is worth to
     // themself: it will sell over the counter, to more than one patron.
     rumour-resale 1500
+    // A town's tavern sings at most four songs; a new one takes the place of the oldest.
+    songs-per-town 4
+    // A song is made only of a deed that weighs something: a fine catch or a finest work, a
+    // life saved or a fight turned, a boss's last blow.
+    song-weight 300
+    // Everyone at a session hears the deed of every song, as surely as they would believe a
+    // stranger's account that the whole room agrees on.
+    song-confidence 600
+    // Nobody makes a second song within a week of their last.
+    song-days 7
+}
+
+verb "make-song" {
+    kind "act"
+    resolver "make-song"
+    describe "Make a song, in a town whose tavern holds sessions, of a deed you hold someone else did: everyone at the tavern's sessions there hears it sung."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "song-made" "song-sung"
+}
+
+// A deed made a song in a town's tavern, and a song sung at a session to people who had not
+// heard of the deed before (how many, `second`); a song sung to a room that knew it is not told.
+chronicle "song-made" {
+    significance 500
+    actor "maker"
+    actor "subject"
+    value "deed" type="deed"
+}
+
+chronicle "song-sung" {
+    significance 0
+    actor "maker"
+    actor "subject"
+    value "deed" type="deed"
+    second "heard-first" type="number"
 }
 
 verb "post-rumours" {

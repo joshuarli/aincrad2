@@ -82,7 +82,7 @@ const CRAFTING:&[Field]=&[req("grade-step",W),req("input-bonus",W),req("quality-
     req("take-apart-base",W),req("take-apart-floor",W),opt("npc-tier",T),req("maker-discount",W),req("stock-pieces",W),req("collect-urgency",W),req("cook-urgency",W),req("campfire-cap",W),req("public-kitchen-cap",W),req("home-kitchen-cap",W),many("station",T).with(&[("at",Is::Text,true),("fee",Is::Whole,false)])];
 const COUNTER:&[Field]=&[req("diners-per-hour",W),req("menu-lines",W),req("stall-grade",W),req("stall-price",W),req("stall-fee",W),req("restaurant-kitchen-cap",W),req("markup",W)];
 // What a bar runs on beyond what every counter does.
-const BAR:&[Field]=&[req("rumour-lines",W),req("rumour-resale",W)];
+const BAR:&[Field]=&[req("rumour-lines",W),req("rumour-resale",W),req("songs-per-town",W),req("song-weight",W),req("song-confidence",W),req("song-days",W)];
 // What brewing runs by, and what a town's cellars do to a drink of a kind laid down there.
 const BREWING:&[Field]=&[req("cask-cups",W),req("cask-hire",W),req("bad-cask",W),req("spoil",W),req("stuck",W),req("keeps-days",W)];
 const CELLAR:&[Field]=&[many("favours",T).with(&[("grade",Is::Whole,true),("says",Is::Text,true)])];
@@ -432,8 +432,9 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         }
         "bar"=>{
             if pack.bar!=BarDef::default() {return Err(source.error("a pack has one bar block"));}
-            let bar=BarDef {rumour_lines:d.whole("rumour-lines")?,rumour_resale:d.whole("rumour-resale")?};
+            let bar=BarDef {rumour_lines:d.whole("rumour-lines")?,rumour_resale:d.whole("rumour-resale")?,songs_per_town:d.whole("songs-per-town")?,song_weight:d.whole("song-weight")?,song_confidence:d.whole("song-confidence")?,song_days:d.whole("song-days")?};
             if bar.rumour_lines==0 {return Err(source.error("rumour-lines is at least 1"));}
+            if bar.song_confidence>1000 {return Err(source.error("song-confidence is a confidence, 0..1000"));}
             pack.bar=bar;
         }
         "brewing"=>{

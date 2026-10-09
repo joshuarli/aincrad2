@@ -213,7 +213,9 @@ contract! {
         /// The game of the place in season, ascending, with what is left of each.
         #[serde(default)] pub game: Vec<GameHere>,
         /// The counters here whose keepers are serving now, ascending by keeper.
-        #[serde(default)] pub counters: Vec<crate::CounterQuote> }
+        #[serde(default)] pub counters: Vec<crate::CounterQuote>,
+        /// The songs of the tavern of the town here, oldest first.
+        #[serde(default)] pub songs: Vec<crate::SongHere> }
 
     /// A town's prices for bulk by the unit, each in the order of the stocks.
     pub struct StockQuotes { pub buy: [u32; 5], pub sell: [u32; 5] }

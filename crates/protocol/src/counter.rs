@@ -1,7 +1,8 @@
 //! Counters: a restaurant, a street stall or a bar, where a keeper serves whoever walks in
-//! from a posted menu, paid on the spot. One definition for food and drink.
+//! from a posted menu, paid on the spot. One definition for food and drink. And what else a
+//! town's tavern has for whoever stands in it: the rumours its bar sells and the songs it sings.
 
-use a2_base::ids::{ItemKindId, LocationId, PlayerId};
+use a2_base::ids::{DeedKindId, ItemKindId, LocationId, PlayerId};
 use serde::{Deserialize, Serialize};
 
 macro_rules! contract {
@@ -45,6 +46,11 @@ contract! {
     /// A rumour a bar sells over its counter: which fact it is (what it says is learned only
     /// once it is bought) and its price.
     pub struct RumourLine { pub fact: crate::FactRef, pub price: u32 }
+
+    /// A song of the tavern of the town where the person stands: whose deed it sings, which
+    /// deed, who made it and on what day.
+    #[derive(Copy)]
+    pub struct SongHere { pub subject: PlayerId, pub deed: DeedKindId, pub maker: PlayerId, pub made: u32 }
 }
 
 impl CounterKind {
@@ -85,7 +91,10 @@ mod tests {
         for (act, value) in [
             (Act::PostRumours { rumours: vec![RumourLine { fact: fact.clone(), price: 30 }] }, serde_json::json!({"post-rumours":{"rumours":[{"fact":{"kind":2,"a":5,"b":0},"price":30}]}})),
             (Act::BuyRumour { keeper: PlayerId(3), fact: fact.clone() }, serde_json::json!({"buy-rumour":{"keeper":3,"fact":{"kind":2,"a":5,"b":0}}})),
+            (Act::MakeSong { subject: PlayerId(4), deed: DeedKindId(1) }, serde_json::json!({"make-song":{"subject":4,"deed":1}})),
         ] { assert_eq!(serde_json::to_value(&act).unwrap(), value); assert_eq!(serde_json::from_value::<Act>(value).unwrap(), act); }
+        let song = SongHere { subject: PlayerId(4), deed: DeedKindId(1), maker: PlayerId(3), made: 12 };
+        assert_eq!(serde_json::to_value(song).unwrap(), serde_json::json!({"subject":4,"deed":1,"maker":3,"made":12}));
     }
 
     #[test]

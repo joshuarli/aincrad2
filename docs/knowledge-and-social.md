@@ -352,6 +352,14 @@ session, no pairwise race conditions.
    with `lie-allowed`; the heuristic agent never fabricates.
 
 4. **Reception** follows the merge rules in §3.
+
+Before anyone talks, the drunk may let a secret slip (`slips`) and the tavern sings its
+songs: every song of the town ([RENOWN.md §2.3](RENOWN.md#23-fame-is-local-and-late)) is heard
+by everyone at the session but its subject, its deed held at the `bar` rules'
+`song-confidence`, told by the song's maker one hop further from the deed, with the song
+as its known origin, so hearing it again is a repetition. A song that was news to someone is
+chronicled (`song-sung`, with how many). What the songs taught is what the room then holds
+when it talks.
 5. **Relationship effects**: each conversation applies the `conversation` rule (familiarity +10,
    affinity +10) in both directions.
 

@@ -414,6 +414,15 @@ difficulty budget; these mark how the world uses it.
 | Fame held by the ten most famous | at most 60% | at most 50% | at most 45% |
 | Accepted proposals whose reasons cite a deed | at least 5% | at least 10% | at least 15% |
 | Those who cleared a floor who are known for it in a town they have not stood in, a week after | n/a | at least 50% | at least 60% |
+| Deeds first heard in a tavern song in the week, per 100 living | n/a | at least 2 | at least 5 |
+
+Deeds first heard in a tavern song (a watch) sums, over the seven days to the day, how many
+people at a tavern session heard of a deed for the first time from a song sung there (the
+`song-sung` events' `heard-first`), per hundred living; its details give the songs made in the
+week, those standing and the towns that sing. Its bands are a proposal made before any
+measurement. That a song spreads fame faster than the news does, and that its hearers treat its
+hero differently, is shown by a paired scenario
+(`a_song_reaches_the_whole_room_and_its_hero_is_welcomed_by_those_who_heard_it`).
 
 ## Bands and promises
 

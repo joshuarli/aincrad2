@@ -1,6 +1,6 @@
-//! The bar's trade at a checkpoint: the drinks it mixes to order and the rumours it sells.
-//! Read from the passive capture and the chronicle up to the checkpoint; nothing here decides
-//! anything.
+//! The bar's trade at a checkpoint: the drinks it mixes to order, the rumours it sells and the
+//! songs its town's tavern sings. Read from the passive capture and the chronicle up to the
+//! checkpoint; nothing here decides anything.
 use a2_content::runtime::ChronicleName;
 use a2_sim::{World, tuning_trace::TuningEvent};
 use serde_json::{json, Value};
@@ -40,6 +40,19 @@ pub(super) fn rumours_sold(world: &World) -> Value {
     value
 }
 
+/// People who first heard of a deed from a tavern song in the seven days to the checkpoint,
+/// per hundred of the living: whether songs spread fame. Its details give the songs made in the
+/// week and those standing.
+pub(super) fn songs_heard(world: &World) -> Value {
+    let sung = last_week(world, ChronicleName::SongSung);
+    let heard: i64 = sung.iter().filter_map(|event| event.second).map(i64::from).sum();
+    let living = world.players.iter().filter(|player| player.is_alive()).count();
+    let mut value = share(usize::try_from(heard).expect("a count fits") * 100, living);
+    value["definition"] = json!("people at a tavern session who heard of a deed for the first time from a song sung there (song-sung), in the trailing seven days, per hundred living; value_milli is thousandths of one a hundred");
+    value["songs"] = json!({"made_in_the_week": last_week(world, ChronicleName::SongMade).len(), "standing": world.songs.len(), "towns_singing": world.songs.chunk_by(|a, b| a.town == b.town).count(), "first_heard_in_the_week": heard, "living": living});
+    value
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,6 +84,21 @@ mod tests {
         let id = a2_base::ids::EventId(u32::try_from(world.chronicle.len()).unwrap());
         let location = world.players[0].body.location;
         world.chronicle.push(a2_sim::state::ChronicleEvent { id, time: SimTime(time), kind, actors, location, reasons: Vec::new(), item: None, commitment: None, fact: None, value, second: None, expedition: None });
+    }
+
+    #[test]
+    fn deeds_first_heard_in_a_song_are_counted_per_hundred_living() {
+        let mut world = world();
+        world.time = SimTime(10 * DAY);
+        told(&mut world, ChronicleName::SongMade, 4 * DAY, vec![PlayerId(1), PlayerId(2)], 0);
+        if let Some(event) = world.chronicle.last_mut() { event.second = None; }
+        for (time, heard) in [(DAY, 9), (5 * DAY, 4), (6 * DAY, 2)] {
+            told(&mut world, ChronicleName::SongSung, time, vec![PlayerId(1), PlayerId(2)], 0);
+            world.chronicle.last_mut().unwrap().second = Some(heard);
+        }
+        let value = songs_heard(&world);
+        assert_eq!(value["numerator"].as_u64(), Some(600), "six heard of it first in the week; the nine before it are not counted");
+        assert_eq!(value["songs"]["made_in_the_week"], 1);
     }
 
     #[test]

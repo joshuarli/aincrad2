@@ -137,6 +137,7 @@ pub(super) const SPECS:&[Spec]=&[
     Spec {section:"Renown",marker:"Fame held by the ten most famous",gate:false,kind:CheckpointKind::Day,bands:["at most 60%","at most 50%","at most 45%"]},
     Spec {section:"Renown",marker:"Accepted proposals whose reasons cite a deed",gate:false,kind:CheckpointKind::Day,bands:["at least 5%","at least 10%","at least 15%"]},
     Spec {section:"Renown",marker:"Those who cleared a floor who are known for it in a town they have not stood in, a week after",gate:false,kind:CheckpointKind::Day,bands:["n/a","at least 50%","at least 60%"]},
+    Spec {section:"Renown",marker:"Deeds first heard in a tavern song in the week, per 100 living",gate:false,kind:CheckpointKind::Day,bands:["n/a","at least 2","at least 5"]},
     Spec {section:"Bands and promises",marker:"Bands that are still together a week after founding",gate:false,kind:CheckpointKind::Day,bands:["n/a","at least 65%","at least 70%"]},
     Spec {section:"Bands and promises",marker:"Death rate of the banded in the field, against the unbanded at the same level",gate:false,kind:CheckpointKind::Day,bands:["at most 80%","at most 75%","at most 70%"]},
     Spec {section:"Bands and promises",marker:"Dues paid, of dues owed",gate:false,kind:CheckpointKind::Day,bands:["at least 75%","at least 80%","at least 80%"]},

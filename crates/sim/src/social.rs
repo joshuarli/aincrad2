@@ -1160,6 +1160,7 @@ impl World {
         attendees.sort_unstable();
         let exchange_facts=self.content.tuning.gossip_facts>0;
         self.slips(location,&attendees);
+        self.sing(location,&attendees);
         self.sat_together(&attendees);
         let mut capacity:Vec<u8>=attendees.iter().map(|p|self.players[p.index()].policy.tavern_talk.min(4)).collect();
         let mut originals:Vec<Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|&p|self.gossip_knowledge(p)).collect();

@@ -375,6 +375,10 @@ tempering lacks is to be had) when its price, for as little as they hold it sure
 knowledge offers it to a bartender serving where they stand before anyone else (the `fact-buyers` selector), and a
 bartender weighs news they lack at `rumour-resale` per mille of its worth to anyone else.
 
+**Songs.** The keeper of a bar in a town whose tavern holds sessions makes a song, in passing, of the loudest admired deed
+(regard above nought) they hold at `assumption-confidence` or more of someone else that weighs at least `song-weight` and
+is not sung there yet (`here.life.songs`), when none of the songs there is theirs and younger than `song-days`.
+
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
 only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a
 maker whose work does not sell is not left with nothing to eat or sleep on. A drink laid down to stand (`batch-days`

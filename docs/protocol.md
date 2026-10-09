@@ -311,7 +311,13 @@ not a bar); an empty list clears them. `buy-rumour` (`keeper`, `fact`) buys one 
 being kept where the buyer stands: the price passes to the keeper and the buyer is told the
 fact as any telling is told, so its value is learned only now; it takes a place of the shift.
 Refused whole: `target-unavailable` when the bar is not being kept, its shift is full, the fact
-is not posted or the keeper no longer holds it, `insufficient-col`, `not-at-location`. A counter closes when its keeper travels from it, dies, loses the home
+is not posted or the keeper no longer holds it, `insufficient-col`, `not-at-location`.
+`make-song` (`subject`, `deed`) makes a song, in a safe town whose tavern holds sessions, of a
+deed of `subject`'s the actor holds at the pack's assumption confidence or more: refused with
+`not-allowed-here` elsewhere, and `invalid-params` for their own deed, one that weighs less than
+the pack's `song-weight`, one the town already sings of that person, or a second song within
+the pack's `song-days`. Every session of the town's tavern sings it: everyone there but the
+subject is told the deed. A counter closes when its keeper travels from it, dies, loses the home
 a house stands in, or cannot pay a stall's next day.
 
 Private willingness is set by acts and read by nobody else: `set-support-availability`
@@ -398,7 +404,8 @@ keeper, kind, the servings on its menu the keeper has with their grade, count an
 `mixed` marking a drink the keeper does not stock and would mix to order, quoted at the grade
 it would come out at and as many as their makings make at it, the places left in the shift,
 and at a bar the `rumours` it sells, each a fact key and a price; both absent from an older
-observation). These are absent when no such service is
+observation; and `life.songs`, the songs of the town's tavern, oldest first, each its `subject`,
+`deed`, `maker` and the day it was `made`, absent from an older observation). These are absent when no such service is
 visible and reveal no distant vendors or inventories. A person with a crime mark sees
 a town's services closed to them. Accepted and completed quests stay in `self.quests`
 away from their giver, with the known location, required material and quantity, and
