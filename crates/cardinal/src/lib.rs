@@ -695,7 +695,7 @@ mod tests {
     fn legacy_disabled_gossip_does_not_require_active_topic_bonus_curves() {
         let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 2","gossip-facts 0");
         for name in ["gossip-worth-by-price","gossip-stake-by-relevance"] {fixture.replace("tuning.kdl",&format!("curve {name:?} {{"),&format!("curve {name:?} retired=#true {{"));}
-        let mut disabled=calibration::CALIBRATION;disabled.gossip_facts=Some(0);
+        let mut disabled=calibration::CALIBRATION;disabled.tuning.gossip_facts=Some(0);
         let content=compile_using_ids(&fixture.dir,&[],IdPolicy::LegacyAppendOnly,&disabled).unwrap();assert_eq!(content.tuning.gossip_facts,0);
     }
     #[test]
