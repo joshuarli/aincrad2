@@ -339,7 +339,7 @@ mod tests {
         let mut saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:world.players.len() as u32,day_cap:180,end_reason:"running".into(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()},
             battle:(*world.battle).clone(),text:a2_battle_text::NarrationPack::default(),story_program:story.program().unwrap(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,recognised:Default::default(),content,world,inputs:Vec::new(),floors:Vec::new(),decisions:Vec::new()};
         let report=observe(&saved).unwrap();
-        assert_eq!(report["balance"]["gate_markers"],28);assert_eq!(report["balance"]["gate_reader_coverage_complete"],true);
+        assert_eq!(report["balance"]["gate_markers"],31);assert_eq!(report["balance"]["gate_reader_coverage_complete"],true);
         assert_eq!(report["floors"][0]["clear_ranks"]["available"],false);
         assert_eq!(report["floors"][0]["clear_ranks"]["reason"],"no recorded floor clear");
         assert!(report["floors"][0]["clear_day"].is_null());assert_eq!(report["horizon_ranks"]["available"],true);
@@ -387,7 +387,7 @@ mod tests {
         storage::finish(&root,&meta,&mut world).unwrap();
         fs::write(root.join("job.json"),serde_json::to_vec(&json!({"variant":"baseline","seed":1,"status":"complete"})).unwrap()).unwrap();
         let report=assemble(&root).unwrap();
-        assert_eq!(report.format,2);assert_eq!(report.balance["gate_markers"],28);
+        assert_eq!(report.format,2);assert_eq!(report.balance["gate_markers"],31);
         assert_eq!(report.seeds[0]["seed"],1);assert_eq!(report.coverage["completed_valid"],1);assert_eq!(report.coverage["requested_seed_source"],"saved run meta.json");
         fs::write(root.join("snapshots/d000.bin"),b"corrupt checkpoint").unwrap();
         let invalid=assemble(&root).unwrap();assert_eq!(invalid.seeds[0]["status"],"invalid");
