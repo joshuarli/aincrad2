@@ -148,32 +148,28 @@ black water.
 ### The tower
 
 The Colossus Labyrinth was a court of the builders, with halls for the things
-that waited on it. It is climbed in six levels.
+that waited on it. It is climbed in three levels.
 
 **Colossus Labyrinth.** A broad entry court with a broken column laid across
 its centre, the capital sunk into powder. The hollow capital opens from below
 and marks the one place to search for the stair without crossing loose paving.
+Off it a burial gallery narrows between bronze plaques rubbed blank at hand
+height. A straight line of undisturbed dust under the east wall shows where a
+shallow door swings inward.
 
-**Colossus Labyrinth Level 2.** A burial gallery narrowing between bronze
-plaques rubbed blank at hand height. A straight line of undisturbed dust under
-the east wall shows where a shallow door swings inward.
-
-**Colossus Labyrinth Level 3.** A low cistern court with a dry basin and a
+**Colossus Labyrinth Level 2.** A low cistern court with a dry basin and a
 ring of old water marks. The stones under the rim sound hollow. One block
 shifts under a heel on a recess where the level's only map is scratched in
-plaster.
+plaster. Off it a giant carved chair faces a wall with no inscription. Its feet
+have cut grooves in the grit, and the grooves turn behind it to a stair below
+the seat.
 
-**Colossus Labyrinth Level 4.** A giant carved chair faces a wall with no
-inscription. Its feet have cut grooves in the grit, and the grooves turn
-behind it to a stair below the seat.
-
-**Colossus Labyrinth Level 5.** A row of narrow tomb doors with pale bone dust
-pressed into each threshold. One door is warmer than the rest; behind it is a
-dry pocket, the safest place to gather before the upper stair.
-
-**Colossus Labyrinth Level 6.** Built round a white column split from crown to
+**Colossus Labyrinth Level 3.** Built round a white column split from crown to
 base. The crack whistles when a party passes. The west face hides the stair;
-the echo from the east face leads to a dead passage.
+the echo from the east face leads to a dead passage. Off it runs a row of narrow
+tomb doors with pale bone dust pressed into each threshold. One door is warmer
+than the rest; behind it is a dry pocket, the safest place to gather before the
+upper stair.
 
 **Vacant Court.** A broad sunken court with one empty giant throne and
 grooves cut in the floor.
@@ -368,7 +364,7 @@ and drives the lip of its shell through whatever is in front. Diggers
 keep a column between themselves and it.
 
 **Grave Moth.** A broad pale moth that nests in the dust above sealed
-tomb doors in the tower's top levels, its wings powdered the colour of
+tomb doors in the tower's top level, its wings powdered the colour of
 old bone. Its grubs eat burial linen and wax. A lintel with a bloom of
 bone-coloured powder on it has moths lying against the door beneath. It
 beats a low cloud of that dust across the front rank and claws at eyes
@@ -400,7 +396,7 @@ to the town are told which ones not to stand in front of.
 
 **Ruin Gargoyle.** A winged watcher of grey stone with a hooked beak and
 chipped toes, which sits on the broken cornices of the forum and the
-tower's second level and looks down. The yearly rain has polished its
+tower's first level and looks down. The yearly rain has polished its
 shoulders pale. It was set to watch a door, and the door it watches is
 usually gone. Stone chips on the paving directly under a cornice mean
 one has shifted its feet above; swallows going in and out under a stone

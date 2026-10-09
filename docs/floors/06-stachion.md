@@ -149,35 +149,29 @@ It is fished lying down.
 ### The tower
 
 The Pentagonal Labyrinth has five sides and no ornament. It was built by
-people who measured everything, and it is climbed in six levels.
+people who measured everything, and it is climbed in three levels.
 
 **Pentagonal Labyrinth.** A block store with shallow sockets cut in its
 walls, a few still holding the masons' chalk lines. One line runs on behind a
-stack of square offcuts and points to the stair.
+stack of square offcuts and points to the stair. Off it a narrow gallery joins
+two faces of the tower, with a crack down the middle that catches every
+footstep. The grooved wall looks climbable and leads to a loose capstone.
 
-**Pentagonal Labyrinth Level 2.** A narrow gallery joining two faces of the
-tower, with a crack down the middle that catches every footstep. The grooved
-wall looks climbable and leads to a loose capstone.
-
-**Pentagonal Labyrinth Level 3.** A five-sided room with five shallow channels
+**Pentagonal Labyrinth Level 2.** A five-sided room with five shallow channels
 meeting at its centre. Grit gathers in the corners and not in the channels.
-The cleanest groove hides a low latch.
+The cleanest groove hides a low latch. Off it a vertical shaft has steps
+winding round a square pillar. Cold air rises from a seam below the landing.
+The pillar has a hand-wide ledge on its shaded face.
 
-**Pentagonal Labyrinth Level 4.** A vertical shaft with steps winding round a
-square pillar. Cold air rises from a seam below the landing. The pillar has a
-hand-wide ledge on its shaded face.
-
-**Pentagonal Labyrinth Level 5.** Unfinished stone limbs stored in separate
-alcoves. A chisel mark on the floor continues under one arm. It is warm here,
-and the red shelves are damp to the touch.
-
-**Pentagonal Labyrinth Level 6.** A bare chamber scored by straight grooves
+**Pentagonal Labyrinth Level 3.** A bare chamber scored by straight grooves
 that meet at a capped socket. Small stones tremble there when the tower
-shifts.
+shifts. Off it unfinished stone limbs are stored in separate alcoves. A chisel
+mark on the floor continues under one arm. It is warm here, and the red shelves
+are damp to the touch.
 
 **Cube Court.** A bare five-sided chamber with grooves in its floor.
 
-**What the tower gives away.** Warmth. The top two levels are warm underfoot,
+**What the tower gives away.** Warmth. The top level is warm underfoot,
 which nothing else on the floor is after dark, and a pale salamander lives
 under the red shelves there, sliding along cracks. With it is a masked figure
 with a mallet and a wedge that works at the floor grooves and will not be
@@ -302,7 +296,7 @@ the arm does, and the crews who break these for steel watch the pin.
 **Quarry Golem.** A figure built of squared blocks, dusted with fresh
 white chips, with a square socket in the centre of its chest where
 something was to be fitted and never was. Geckos lay in the socket. It
-keeps the masons' vault and the tower's lower levels and comes up onto
+keeps the masons' vault and the tower's first level and comes up onto
 the benches when a face has been freshly split, as though called. Square
 prints in the grit, a bench with its edge newly broken away, and a pair
 of kites circling low over nothing mean one is walking. It has no craft
@@ -369,7 +363,7 @@ it, and when it is hurt it turns its back to the blow and shoves its
 attacker toward the wall. A hand held low is what it bites.
 
 **Red Scree Salamander.** A pale soft-skinned salamander of the tower's
-warm top levels, where it lives in the cracks of the red shelves and
+warm top level, where it lives in the cracks of the red shelves and
 eats ticks. It leaves a damp line on warm stone that dries as one
 watches. It does not stand and fight. It slides along a crack and flicks
 its tongue, which burns, at a hand braced on the wall, then turns on one

@@ -166,7 +166,7 @@ in every season. No path leads to it.
 
 The labyrinth stands in the inner hills above Tolbana, older than the town, built
 of the same yellow stone gone grey. Its lower works are joined to the old diggings
-under the hills, and the kobolds hold all of it. It is climbed in four tiers, each
+under the hills, and the kobolds hold all of it. It is climbed in two tiers, each
 worse than the one before.
 
 **Town Watch Beat.** The outermost passages, which the kobold sentries walk on a
@@ -174,26 +174,23 @@ fixed round. A wire hung with rat skulls crosses their own beat at ankle height,
 and cord lies in the dust of the side passage they do not use. The first guard
 post has a strongbox on its table in plain view; whoever reaches the post first
 takes what is in it. The outermost passage ends in what looks like a roof fall and
-is in fact the bricked cellar of Tolbana's mill.
-
-**Kobold Warrens.** Where they live: low tunnels, a forge that is never let go
-cold, planks under trodden earth where two tunnels cross, a flagstone that rocks
-beside three holes in the wall. A cistern they stopped using lies behind a fall of
-rubble, dry and out of the draught, with one way in. Somewhere a stone window
-admits a sliver of daylight, and there is a place where they put their dead.
-
-**Sunken Spider Den.** A flooded lower gallery and high dry chambers hung with
-old web. The spiders that made it are gone; they came down the tower out of some
-wetter country, lived badly, and left their silk. Troopers hold it now and have
-twisted the web into rope at knee height between the pillars. A crack in the
-floor breathes marsh air when it is stood on. A side chamber was webbed shut from
-outside and never reopened.
+is in fact the bricked cellar of Tolbana's mill. Its side passages are where they
+live: low tunnels, a forge that is never let go cold, planks under trodden earth
+where two tunnels cross, a flagstone that rocks beside three holes in the wall. A
+cistern they stopped using lies behind a fall of rubble, dry and out of the
+draught, with one way in. Somewhere a stone window admits a sliver of daylight,
+and there is a place where they put their dead.
 
 **Burrow Depths.** The top tier is not built but dug, and not by kobolds. Something
 that comes up from under made these round passages, and the kobolds moved in after
 it. The floor is hung in places over nothing. Bone chimes cross the last corridor,
 a slot is cut at throat height where the passage narrows to one abreast, and a
-guardroom behind a hanging is still kept.
+guardroom behind a hanging is still kept. Off it lie a flooded lower gallery and
+high dry chambers hung with old web. The spiders that made it are gone; they came
+down the tower out of some wetter country, lived badly, and left their silk.
+Troopers hold it now and have twisted the web into rope at knee height between the
+pillars. A crack in the floor breathes marsh air when it is stood on. A side
+chamber was webbed shut from outside and never reopened.
 
 **Illfang's Chamber.** A long pillared hall at the head of the tower, lit by iron
 fire-baskets, with the lord's seat at the far end.
@@ -1126,8 +1123,8 @@ them came back down. The town was here before them and they left from it.
   bread, the kobolds and their lord, his sentinels, and the sword everyone
   expected him to draw. Left: the black palace in the starting town and the
   road towns between.
-- **Against the castle document.** The content tree has no field boss here. The tower is
-  four tiers, not six, and all of it is kobold, so what it gives away about floor
-  2 is in loot and in the dug passages, not in strays. The floor yields more than
+- **Against the castle document.** The floor has no field boss, and its tower is two
+  tiers where the floors above have three levels. All of it is kobold, so what it
+  gives away about floor 2 is in loot and in the dug passages, not in strays. The floor yields more than
   six bulk materials, and its hide is boar where the castle's table says cowhide;
   cattle begin on floor 2. Linen is sold here and grown nowhere on the floor.

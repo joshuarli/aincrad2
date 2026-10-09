@@ -157,34 +157,28 @@ clean, before a side channel carries part of it to the work yard.
 ### The tower
 
 The Thousand Snake Castle is the tower. Its lower courts are open to
-anyone who gets past the forge, and it is climbed in six levels.
+anyone who gets past the forge, and it is climbed in three levels.
 
 **Thousand Snake Castle.** A low entry hall with timber screens painted in
 green coils. The painted eyes are worn away at shoulder height where
 people have brushed past. The one screen with no eyes left at all slides
-aside from the bottom.
+aside from the bottom. Off it a court is built round a narrow stone drain
+that carries mist down toward the terraces. Bamboo knocks beyond the east
+wall. A copper pin in the grate marks the safe stair; the grate itself covers
+a drop.
 
-**Thousand Snake Castle Level 2.** A court built round a narrow stone
-drain that carries mist down toward the terraces. Bamboo knocks beyond the
-east wall. A copper pin in the grate marks the safe stair; the grate
-itself covers a drop.
-
-**Thousand Snake Castle Level 3.** A long tiled gallery with shallow
+**Thousand Snake Castle Level 2.** A long tiled gallery with shallow
 alcoves, each just deep enough for one person to stand in. A draught moves
-from alcove to alcove and dies at the one with two nail holes.
+from alcove to alcove and dies at the one with two nail holes. Off it a stair
+climbs between blocks of red gate stone set close enough to brush a shoulder.
+Dust leaves thin red stripes on the steps. Bamboo has been brought in and
+stood in the corners, and it knocks, though there is no wind.
 
-**Thousand Snake Castle Level 4.** A stair between blocks of red gate
-stone set close enough to brush a shoulder. Dust leaves thin red stripes
-on the steps. Bamboo has been brought in and stood in the corners, and it
-knocks, though there is no wind.
-
-**Thousand Snake Castle Level 5.** A practice court with cut posts and a
-dry well. Footprints stop in a clean ring round the well. Under its wooden
-cover is a narrow stair.
-
-**Thousand Snake Castle Level 6.** A gallery beneath hanging serpent
+**Thousand Snake Castle Level 3.** A gallery beneath hanging serpent
 banners and polished pillars. The cloth ends stir though the windows are
-shut. One banner has a mended hem.
+shut. One banner has a mended hem. Off it is a practice court with cut posts
+and a dry well. Footprints stop in a clean ring round the well. Under its
+wooden cover is a narrow stair.
 
 **Serpent Banner Hall.** A long polished hall under hanging banners, with
 no cover between the pillars.
@@ -356,7 +350,7 @@ They draw off as soon as they are hurt. Porters on the road walk with the
 children in the middle.
 
 **Castle Constrictor.** A dull green snake as thick as a man's thigh,
-kept in the tiled gallery of the castle's third level and fed there. It
+kept in the tiled gallery of the castle's second level and fed there. It
 has never hunted for itself and has no fear of people. It does not bite.
 It comes down the gallery with its head low, takes the foremost shield
 bearer in its coils, and pushes the rest of the line backward with the

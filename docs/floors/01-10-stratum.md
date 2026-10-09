@@ -86,7 +86,7 @@ the core is spider ground, the queen's cave and the tower. Reed down drifts in o
 the rim and hangs in the fog. The tower shows floor 4 mostly by being wet, with
 moths bred in its fogged halls and hollow trunks walking. The elves were here for
 the First Company and one of them speaks of it as a recent thing. The trace is nine
-cuts in the great root of the tower's third level, where they marked their heights;
+cuts in the great root of the tower's second level, where they marked their heights;
 the root has grown, and the marks are above anyone's reach.
 
 ## Floor 4: Rovia
@@ -182,7 +182,7 @@ core is the wyvern crags, the old watch fort and the dark elves' keep. The elves
 hold the castle and patrol its roads with hounds bred for it; they are the same
 people as the dark elves of floor 3, at home. Rams and goats on the steps, vultures
 and wyverns over them, the only large fliers in the Lowlands. Karn lives on wool,
-oats and bilberries and burns peat and dung. Red petals come down out of the cloud
+oats and bilberries and burns the coal of its inner ridges. Red petals come down out of the cloud
 in the cold of the year and lie on the black stone. There is a cairn of eight
 stones on the moor, with a great many added since.
 

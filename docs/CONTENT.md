@@ -1,91 +1,88 @@
-# Content roadmap
+# Content
 
-What the world is made of, how far along each floor is, and what is owed. This is the
-one place for content status and plans. [CASTLE.md](CASTLE.md) stays the approved canon
-the content may not contradict; [content-cardinal.md](content-cardinal.md) stays the
-reference for the KDL compiler. Population qualification and difficulty belong to
-[FRONTIER.md](FRONTIER.md), not here.
+What the world is made of and how it is written. [CASTLE.md](CASTLE.md) is the canon
+for all hundred floors that the content may not contradict;
+[content-cardinal.md](content-cardinal.md) is the reference for the KDL compiler and
+the content cards; [ICONS.md](ICONS.md) says how things are drawn and
+[WHIMSY.md](WHIMSY.md) what makes a floor delightful to live on. Each built floor has
+a book in `floors/` (§2). `a2-cardinal check-bridge content content` and
+`a2-cardinal codex-gaps content` say what a floor still lacks.
 
-Status below was measured on 2026-10-08 from the tree, `a2-cardinal check-bridge` and
-`a2-cardinal codex-gaps`. Rerun them rather than trusting this table.
+## 1. The ten floors
 
-## 1. Where the ten floors stand
+`content/pack.kdl` builds floors 1 to 10, the Lowlands of [CASTLE.md](CASTLE.md) §4.
+Every world monster, weapon, armor, remedy and field tool has its battle counterpart,
+every item, place and creature has its words, every creature its sign and diet, and
+every item and creature its icon.
 
-`content/pack.kdl` builds floors 1 to 10. The bridge check passes: every world monster,
-weapon, armor, remedy and field tool has a battle counterpart. Every item, place and
-creature of every floor has its words. What is not finished is pictures, tuning and the
-raid content listed below.
+| Floor | Hub; other settlements | Ordinary creatures (levels) | Field boss | Labyrinth | Floor boss |
+|---|---|---|---|---|---|
+| 1 | Town of Beginnings; Horunka, Tolbana | 12 (1–3) | none | two tiers: Town Watch Beat, Burrow Depths | Illfang the Kobold Lord |
+| 2 | Urbus; Taran | 13 (3–4) | Bullbous Bow | Lapis Labyrinth | Asterius the Taurus King |
+| 3 | Zumfut; Dessel | 13 (4–5) | Nephila Regina | Mist Labyrinth | Nerius the Evil Treant |
+| 4 | Rovia; Usco | 13 (4–5) | Great Shellback | Floodgate Labyrinth | Wythege the Hippocampus |
+| 5 | Karluin; Shiyaya | 13 (5–6) | The Buried Centurion | Colossus Labyrinth | Fuscus the Vacant Colossus |
+| 6 | Stachion; Gosukai | 13 (6–7) | Great Stoneback | Pentagonal Labyrinth | The Irrational Cube |
+| 7 | Rixio; Volupta (a town) | 13 (7–8) | Sunscale Crocodile | Wyrm Labyrinth | Aghiera the Igneous Wyrm |
+| 8 | Frieven; Sluve | 13 (8–9) | Silk Matron | the Black Crown Tree | Orun the Canopy King |
+| 9 | Karn; Veld | 13 (9–10) | Blackfang Wyvern | the Black Keep | Varang the Black Wyvern |
+| 10 | Sazanka; Kuroe | 13 (10–11) | White-Coil General | Thousand Snake Castle | Kagachi the Samurai Lord |
 
-| | Floors 1–3 | Floors 4–10 |
-|---|---|---|
-| Ordinary creatures (`monster` declarations), plus field and floor bosses | floor 1: 12; floors 2–3: 13 each | 13 each |
-| Labyrinth | floor 1 uses its location graph; floors 2–3 have three levels | three levels each |
-| Towns, dwellings, lodgings, shelf, making, larder, waters, library, workshop, quests | yes | yes |
-| Traps, hidden rooms and chance events (`dungeon.kdl`) | 11–14 traps, 3–4 rooms, 2–5 chance places | 12 traps, 4 rooms, 6–9 chance places each |
-| Moments (`moments.kdl`, 24 each, keepsakes) | yes | yes |
-| Whimsy larder (12 finds, 4 look-alikes, 10 fares, tastes) and its words | yes | yes |
-| Boss-trophy weapons described; every creature has a sign | yes | yes |
-| Icons (`icon` recipe lines) | all but the 30 whimsy things of each floor | none |
-| Floor 1 only: briefing, stocks | yes | none |
-| Floor book (`docs/floors/NN-*.md`) | yes | yes, plus the stratum sketch `01-10-stratum.md` |
-| Calibrated against a population | tuned in the earlier three-floor stages; not rerun | no: built under the easy-candidate override, qualification pending |
+**What a floor holds.** Each floor directory has the same files
+([content-cardinal.md §1](content-cardinal.md#1-layout)): its places and roads, towns,
+dwellings and lodgings, shops, workshop and making, larder, waters, library, quest,
+bestiary, field boss, labyrinth and boss; the raid's ground in `dungeon.kdl` (11 to 14
+traps, 3 or 4 hidden rooms and 2 to 9 places where chance events happen); 24 moments
+with their keepsakes; and a whimsy larder of 12 finds, 4 or 5 look-alikes and 10 fare
+rules ([WHIMSY.md](WHIMSY.md)). Floor 1 has no field boss and no labyrinth, making or
+shelf file: its two labyrinth tiers are locations of its graph. It alone has a briefing
+(`briefing.kdl`: the Town of Beginnings tells arrivals the West Field's danger) and
+stock markets (`stocks.kdl`); its world is described in [floor1.md](floor1.md).
 
-The ten floor route graphs now use distinct circuits, hubs and branches with
-compact boss approaches. Existing location identities, field gates, dungeon tiers
-and discovery rules are preserved. [The measured layout record](tuning/compact-varied-floor-layouts-20261008.md)
-contains current maps and before/after route costs; population judgment is pending.
+**How floors join.** A floor's field boss bars its labyrinth's door until it first
+falls. The labyrinth's levels climb by visible stairs to the floor boss's room. The
+boss's fall opens the stair from that room to the next floor's hub, and every pair of
+opened hubs is joined by a gate that costs `gate-fee` (5 col) a traveller; a group
+crosses only if each member can pay. The rules Cardinal applies are in
+[content-cardinal.md §2](content-cardinal.md#2-examples-by-category). The fall of the
+highest floor's boss ends the run (`final-boss-ends-run`); `worldlab --floors` runs a
+world to a lower floor than the highest built. A first floor that stands uncleared for
+`stall-days-first` (120) days, or a later floor for `stall-days` (75) after its stair
+opened, ends the run as stalled.
 
-### Measured gaps (`codex-gaps`: 1,242 unsaid)
+**Levels.** A floor's ordinary creatures stand at about its own number, so the front
+starts each floor inside its content. A floor boss asks a raid of at least three, led
+by someone a level above the floor's number (`raid-min-level`, `raid-min-size` in each
+`boss.kdl`); a field boss lets a party in at about the floor's number. Level costs
+grow by `xp-growth` (1,150‰) a level while what an encounter pays stays fixed, so costs
+outgrow repetition, and hit points grow by a fixed amount a level.
 
-- **Icons only: 1,151 items and 91 creatures.** Floors 1–3 lack icons for their 30 whimsy things each; floors 4–10
-  lack all 114–116 items and all 13 creatures per floor. Icons are recipes over shared
-  shapes and materials ([ICONS.md](ICONS.md)), so most of this is data, not drawing.
-  The request for another agent is [content/ICON-PROMPT.md](content/ICON-PROMPT.md).
-- A compile warning: the Ruin Kobold Trooper is level 2 in a Burrow Depths band of 3..3
-  (`content/floors/1/world.kdl:108`). Floor 1 is being tuned, so it is left alone.
-- Authored but unseen: the traps, rooms, moments and whimsy numbers of floors 4–10
-  (trap difficulties, moment `notice`, hours and `days`) are eyeballed from floors 1–3 and not
-  judged by a batch.
+**What a floor asks.** A floor is long because there is more to do before its boss can
+fall, never because it is padded: a labyrinth to climb, a field boss at its door,
+preparation (made gear, remedies, knowing the boss) and a raid of real size brought to
+one door on one morning. No floor is lengthened by a timer, a level requirement on a
+door, a larger pool of hit points or a hunting ground that pays less. A later floor is
+not made quick by thinning it either: it asks the same things and falls sooner because
+the people who arrive are organised, geared and practised. Nothing sends anyone up.
+Hunting on a cleared floor pays what it always paid, which for anyone who has outgrown
+it is nothing; what keeps people living there is cheaper rent, the keys its recipes
+still ask for, and the homes they have.
 
-## 2. Roadmap
+**A reader for every number.** Every field a floor's content sets names the resolver,
+consideration or battle rule that reads it, and a kind of content nothing reads is not
+written.
 
-Ordered by what unblocks what. Each step ends with `check-bridge` clean and `codex-gaps`
-no worse; behaviour changes are judged with `worldlab batch`, as AGENTS.md says.
-
-**C0, housekeeping.** Done: the 13 boss-trophy weapons are described, the 14 creatures
-have a sign, FRONTIER.md and ROADMAP.md no longer call floors 4–10 unbuilt. Open: the Ruin
-Kobold band (floor 1 tuning).
-
-**C1, icons.** Write recipes for the 1,242 things above, drawing new shapes only where
-nothing existing reads (see [content/ICON-PROMPT.md](content/ICON-PROMPT.md)).
-
-**C2, life on floors 4–10.** Done: 24 moments each, the whimsy larder with look-alikes,
-fares, creature tastes and gifts, and their words. The same 24-moment/12-find shape as floors 1–3
-means the report and the whimsy checks treat every floor alike.
-
-**C3, the raid content.** Done for traps, hidden rooms and chance events on all ten floors. Open: elite kits and the
-briefing and stock files that only floor 1 has; those move to the other floors when FRONTIER.md's
-markets and briefings stage asks for them.
-
-**C4, calibration.** Not content work, but it decides which content is wrong: run
-`worldlab batch` over the ten floors and `battlelab sweep` on reference scenarios for
-floors 2–10 (owed since the second floor). Fix content numbers from that, not from
-reading.
-
-**C5, floors 11 and above.** Written top-down from CASTLE.md, one stratum of ten at a
-time (§3). Nothing above floor 10 is listed in `pack.kdl` until the floors below it
-are calibrated (ROADMAP.md, breadth after depth).
-
-## 3. How a floor is made
+## 2. How a floor is made
 
 Floor book, then cards, then KDL.
 
-1. **Stratum sketch** at `docs/floors/NN-NN-stratum.md`: a paragraph for each of the ten
-   floors, settled before any book, because floors lean on neighbours (what falls from
-   above, what the tower shows, trade both ways) and the stratum needs its quiet, feared
-   and rich floors chosen.
+1. **Stratum sketch** at `docs/floors/NN-NN-stratum.md` ([01-10](floors/01-10-stratum.md)):
+   a paragraph for each of the ten floors, settled before any book, because floors lean
+   on neighbours (what falls from above, what the tower shows, trade both ways) and the
+   stratum needs its quiet, feared and rich floors chosen.
 2. **Floor book** at `docs/floors/NN-name.md`: the whole floor in prose, no numbers, no
-   KDL. It answers CASTLE.md §3 and §9, and contains:
+   KDL. It answers CASTLE.md §3 and §9, keeps the design reasons the content does not
+   carry, and contains:
    - the country (ground and water, light, the one sound, the edge, what falls from
      above, the night, the day of the year, quiet or feared or rich or plain);
    - the places (towns and why each is where it is, open country, hidden places, waters,
@@ -94,14 +91,14 @@ Floor book, then cards, then KDL.
      creature, fish and plant at least once, written before the entries;
    - what lives here: each creature's place, diet, predators, readable sign, way of
      fighting, lineage and what this country did to it; both bosses with the false story
-     told about each; plants and fish, including the floor's one flower. Each creature
-     entry closes with plain `Sign:` and `Eats:` lines (a program reads them; `Eats:` is
-     names the book or a lower one names elsewhere);
+     told about each; plants and fish, including the floor's one flower. Each creature's
+     sign and diet become the `sign` and `eats` of its codex entry, and `eats` names only
+     what this book or a lower one names;
    - what people make of it: materials and their sources, food, remedies, gear, library,
      rooms to live in;
    - a description of every thing a person can hold, the plain sword and the cheap dish
      as much as the trophy, in the standard of the Materials section of
-     `docs/floors/01-town-of-beginnings.md`;
+     [the first floor's book](floors/01-town-of-beginnings.md);
    - what the First Company left and what the floor has wrong about them;
    - what is left without a name.
 3. **Cards or KDL** from the book. Large packs come as content cards (`content/cards/`,
@@ -127,6 +124,18 @@ Read the finished book once as a stranger, and ask:
   of its stratum?
 - Is anything here only because floors usually have one? Is there one thing someone would
   tell a friend about?
+
+### Fitting a floor to be climbed
+
+A floor's fights are made to the standard of [battle/AUTHORING.md](battle/AUTHORING.md):
+no two of its creatures read or fight alike, and its field boss and boss have their own
+patterns, a part worth breaking, and one false story whose techniques begin like a true
+one's. Then its fights are swept: `tests/battle/scenarios/frontier.kdl` holds a
+`floor<n>-<creature>` scenario for every ordinary creature of floors 2 to 10 over a ladder
+of levels, and `field-floor<n>` and `boss-floor<n>` for its bosses against a reference
+company told the truth, the false story and nothing (`battlelab sweep`). Prices and stat
+lines are set against the floor below. A world batch to that floor then judges it, and
+content numbers are fixed from the batch, not from reading.
 
 ### Whimsy and ecology
 
@@ -168,7 +177,7 @@ prepared, and why); a new ingredient or fish is added to it, and its codex line 
 A look-alike double (`find ... look-alike`) harms certainly, raw or in its dish, with its `harm=` condition; the fact
 `ingredient-harm` is how a person comes to know it.
 
-### Voice
+## 3. Voice
 
 Plain, concrete, a little austere, warm in small things. Say what is seen, heard and felt
 underfoot ("a ledge two carts wide with the mesa wall on one side and four hundred feet of
@@ -192,27 +201,32 @@ air on the other", not "a perilous, breathtaking path").
 - Where the source novels establish something about a floor, use it; where silent, choose
   plainly and do not claim canon. Ids and names already in the tree outrank the source.
 
-## 4. Documents
+## 4. Open
 
-Folded into this file or into `WHIMSY.md`, and removed (git history keeps them):
-
-- `campaign-content.md`: the floor-book brief, now §3.
-- `docs/content/FRONTIER-EASY-CANDIDATE.md`: the 2026-10-07 easy-candidate record. Its
-  level table is superseded by the exponential ten-floor level rebase (commit 9f79544);
-  the current values live in the content and in `crates/base/src/calibration.rs`.
-- `docs/content/FLOORS-4-10-PROMPT.md` and `WHIMSY-PROMPT.md`: answered one-shot card
-  requests. Their answers are the card packs, which keep their own READMEs. The voice
-  rules are in §3.
-- `WHIMSY-W1.md` and `WHIMSY-CHECKS.md`: now sections of `WHIMSY.md`.
-
-Kept, with their jobs:
-
-| File | Job |
-|---|---|
-| `CASTLE.md` | approved canon for all hundred floors |
-| `content-cardinal.md` | KDL compiler and pack reference |
-| `ICONS.md` | icon design |
-| `content/ICON-PROMPT.md` | self-contained request to draw and wire the remaining icons |
-| `WHIMSY.md` | whimsy design, implementation and verification |
-| `floors/` | one book per written floor, plus stratum sketches |
-| `content/pack-prompt.template.md` | live input to `a2-cards pack-prompt` |
+- **Judge the floors against a population.** The ten floors have reference battle
+  sweeps but are not qualified by world batches at the canonical population
+  ([TUNING-DESIGN.md §1](TUNING-DESIGN.md#1-balance-contract)). The trap difficulties,
+  moment `notice`, hours and `days` of floors 4 to 10 were set by eye from floors 1 to 3.
+- **The col ladder.** Prices and kill rewards climb about 1.6 times a floor (an inn bed
+  is 40 col on floor 2 and 1,718 on floor 10, where an ordinary kill pays some 17,000)
+  while hit points grow by a fixed amount a level. One ladder for prices, rents and what
+  a kill pays, set against what a day at the front buys on each floor behind it, is
+  still to be chosen.
+- **Labyrinth words.** The level descriptions of floors 5 to 10 in `labyrinth.kdl` still
+  count courts, stairs and levels ("the fifth hall") from when each labyrinth had six
+  levels.
+- **Floor 1's extras.** The briefing and the stock markets exist only on floor 1.
+- **Stair difficulty.** Floors 2 and 3 give their labyrinth stairs a `difficulty`
+  (floors 4 to 10 give 0); the stairs are visible, so nothing in the world reads it.
+- **What the unbuilt frontier systems will ask of content.** Builds (weapon and support
+  skills, a loadout of techniques, rare techniques taught by manuals, kinds of tempering)
+  want manuals on every floor; prepared raids (authored rooms with elites and their
+  kits, scouting, a briefing with tasks) want rooms and kits; town markets with
+  finite stock and order boards want a market for every town; and a quest chain with
+  sides (the elf war of floors 3, 6 and 9) wants its steps and camps. The floor-specific
+  turns sketched for them (fares and boats on floor 4's water, floor 7's second road
+  through Volupta, the katana opened to whoever made the curved sword an Expert's
+  weapon) are not built. `crates/cards/src/frontier_check.rs` still bounds the frontier
+  packs by the older level scale and six levels.
+- **Floors 11 and above.** Written top-down from CASTLE.md, one stratum of ten at a time
+  (§2), and not listed in `pack.kdl` until the floors below them are calibrated.

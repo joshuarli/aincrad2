@@ -150,39 +150,34 @@ water breaks behind it.
 ### The tower
 
 The Floodgate Labyrinth stands in the lake's far shore. It is a water-work
-before it is a tower, and it is climbed in six levels.
+before it is a tower, and it is climbed in three levels.
 
 **Floodgate Labyrinth.** A gate room on a dry landing above the canal, with
 stone teeth set into the floor and water moving behind a closed sluice. A
 shallow notch behind the west gate shows whether the next chamber is flooded.
+Off it two channels are divided by a waist-high wall, with iron rings dark from
+wet hands. A drip keeps time against the lowest ring. The upper ring carries a
+clean rope mark that points to a stair behind the dry side of the wall.
 
-**Floodgate Labyrinth Level 2.** Two channels divided by a waist-high wall,
-with iron rings dark from wet hands. A drip keeps time against the lowest
-ring. The upper ring carries a clean rope mark that points to a stair behind
-the dry side of the wall.
-
-**Floodgate Labyrinth Level 3.** A low chamber crossed by a stone footbridge.
+**Floodgate Labyrinth Level 2.** A low chamber crossed by a stone footbridge.
 Reeds have pushed through a crack above the waterline and brush the ceiling. A
 loose flagstone by the bridge covers a dry pocket large enough for a party to
-wait out the current.
+wait out the current. Off it a landing circles a round filter well, its lip
+polished on the north side. Water draws through the holes with a steady hiss.
+Wet footprints stop just short of an unlit niche under the lip.
 
-**Floodgate Labyrinth Level 4.** A landing that circles a round filter well,
-its lip polished on the north side. Water draws through the holes with a
-steady hiss. Wet footprints stop just short of an unlit niche under the lip.
-
-**Floodgate Labyrinth Level 5.** A pair of flood doors with only a narrow gap
-above the floor. The timber smells of tar. A dry ledge above the east door is
-the one place on the level where a net can be mended out of the current. The
-aisles here are dry and gritty where they ought to be wet.
-
-**Floodgate Labyrinth Level 6.** A stair winding round four raised platforms
+**Floodgate Labyrinth Level 3.** A stair winding round four raised platforms
 with water between. A chain groans under the landing whenever the sluice
-shifts. The stair on is behind the platform with the fresh shell scrape.
+shifts. The stair on is behind the platform with the fresh shell scrape. Off it
+a pair of flood doors leave only a narrow gap above the floor. The timber smells
+of tar. A dry ledge above the east door is the one place on the level where a
+net can be mended out of the current. The aisles here are dry and gritty where
+they ought to be wet.
 
 **Hippocampus Basin.** A stone basin ringed by waist-deep water, with four
 raised platforms.
 
-**What the tower gives away.** Dust. The top two levels have dry aisles and
+**What the tower gives away.** Dust. The top level has dry aisles and
 limestone grit underfoot, as though the water had been taken out of the stone
 from above. A pale crab lives there that will not strike a fallen enemy and
 sweeps the grit aside before it moves on, like something set to keep a floor
@@ -382,7 +377,7 @@ catches a weapon shaft between its front legs, and it backs away from
 anyone who has fallen and will not touch them. It behaves like something
 set to keep a floor, and it waits for a long swing.
 
-**Stone Drip Eel.** A narrow fish of the tower's top levels, black along
+**Stone Drip Eel.** A narrow fish of the tower's top level, black along
 the back, with a blunt head the colour of masonry and a pair of silver
 spots behind each gill. It lives in grooves in the floor that hold a
 finger's depth of water, eating the blind shrimp that come down with the

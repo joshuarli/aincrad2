@@ -22,8 +22,9 @@ drawing.
   recipe is written from the item's description, and should be derivable from it. If
   the description says a grip is scaled in red plate, the grip is red scale.
 
-A hundred and forty shapes and thirty materials give more icons than the castle has
-items, all plainly from one hand. A new floor costs a few materials and perhaps ten shapes.
+About two hundred and eighty shapes and sixty materials draw every item and creature
+of the ten floors, all plainly from one hand. A new floor costs a few materials and
+perhaps ten shapes.
 
 ## 2. How it should look
 
@@ -32,11 +33,9 @@ charge. Things drawn plainly by someone who knew what they were for, and engrave
 rather than outlined. The report around them is quiet, serif and ruled in thin lines;
 an icon has to sit in it like a figure in a printed page, not like a sticker.
 
-*Why this changed.* The first version of this section asked for flat fills, one even
-outline and "no texture". Drawn that way the shapes read as clip art, rounder and
-heavier than anything else on the page. The set now has a hairline outline, engraved
-shading in the shape's own ink, and it was judged against the report itself, not on a
-contact sheet alone.
+Flat fills with one even outline read as clip art, rounder and heavier than anything
+else on the page. So the set has a hairline outline and engraved shading in the shape's
+own ink, and it is judged against the report itself, not on a contact sheet alone.
 
 - **Grid.** A 24 by 24 design box, written on a 240 unit grid so that a line can be
   a tenth of a unit. Points sit on a twentieth of a design unit. The drawing keeps
@@ -87,10 +86,9 @@ gems, anything that reads as an emoji, anything that reads as a photograph.
 
 ## 3. Colour
 
-- About fifty materials for the whole castle, about thirty for the Lowlands. The
-  first estimate of twelve was for things made; the Lowlands also have fish, food,
-  fur, scale, leaf, bloom and glass, each of which wants its own colour. Muted and
-  earthy; a material is the colour the stuff is, in shade, not the colour of its name.
+- About sixty materials for the Lowlands. Things made want few; fish, food, fur,
+  scale, leaf, bloom and glass each want a colour of their own. Muted and earthy; a
+  material is the colour the stuff is, in shade, not the colour of its name.
 - Within a stratum the materials sit near each other; strata differ. The Lowlands are
   bog iron, bronze, cowhide, linen, ash, oak, horn, wolf grey, boar brown, leaf, silver,
   red scale and the rest of `content/icons/palette.kdl`.
@@ -122,8 +120,9 @@ each slot is: `<!-- a: blade  b: grip  c: guard and pommel -->`. Cardinal refuse
 else, and rewrites the markup in a canonical form.
 
 The drawings are not edited by hand. `tools/icons/*.py` make them (splines, hatching that
-follows the form, a height field that decides where the light falls), `recipes.py` holds
-every recipe and writes the `icon` lines, and `build.sh` regenerates all of it.
+follows the form, a height field that decides where the light falls), `recipes.py` and the
+`recipes_*.py` modules it runs hold every recipe and write the `icon` lines, and `build.sh`
+regenerates all of it.
 
 ```kdl
 // content/icons/palette.kdl
