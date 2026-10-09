@@ -8,7 +8,7 @@ use a2_base::ids::*;
 use a2_content::runtime::FactName;
 use a2_content::Content;
 use a2_protocol::{Act, Action, ApprenticeshipStatus, CommitmentState, Proposal, Window};
-use crate::agent::life::{hours, outweighs, Candidate, Hours};
+use crate::agent::life::{hours, may_interrupt, outweighs, Candidate, Hours};
 use crate::agent::{belief, can_propose, now, route, uncommitted_col, Deliberation};
 use crate::view::AgentView;
 
@@ -67,20 +67,31 @@ fn take_apprentice(view:&Deliberation,content:&Content,offered:&mut Vec<Candidat
 }
 
 /// An apprentice who has not had today's lesson spends the working day by their master:
-/// waiting where the master is, or going to where they saw them last, if that was today
-/// and somewhere safe they know the way to.
+/// waiting where the master is, or, if they saw them last today somewhere safe they know
+/// the way to, going there and waiting there for them.
+///
+/// Going to the master is weighed as the stay it is for, against what the plan is worth, and
+/// never as an errand in time the plan leaves free. A crossing that takes no time (a town
+/// gate) is free from the place the plan waits at, while a stay where it leads is not; weighed
+/// by its own minutes, the crossing sent the apprentice out and the plan called them back,
+/// again and again within one minute.
 fn beside_master(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let Some(term)=as_apprentice(view) else {return;};
     let today=now(view).day();
     if term.last_lesson_day==Some(today)||hours(view,content)!=Hours::Work {return;}
-    let action=if view.here.players.iter().any(|player|player.player==term.master) {Action::Wait {minutes:60}} else {
-        let Some(seen)=view.relationships.with(term.master).and_then(|edge|edge.seen.clone()) else {return;};
-        if seen.time.day()!=today||seen.at==view.me.location||!content.locations[seen.at.index()].safe {return;}
+    let score=content.agent_scoring.apprentice_work_priority;
+    let wait=Action::Wait {minutes:60};
+    if view.here.players.iter().any(|player|player.player==term.master) {
+        if outweighs(view,content,score,&wait) {offered.push(Candidate {score,acts:Vec::new(),action:Some(wait)});}
+        return;
+    }
+    let Some(seen)=view.relationships.with(term.master).and_then(|edge|edge.seen.clone()) else {return;};
+    if seen.time.day()!=today||!content.locations[seen.at.index()].safe {return;}
+    let action=if seen.at==view.me.location {wait} else {
         let Some((first,_))=route(view,content,seen.at) else {return;};
         Action::Travel {to:first}
     };
-    let score=content.agent_scoring.apprentice_work_priority;
-    if outweighs(view,content,score,&action) {offered.push(Candidate {score,acts:Vec::new(),action:Some(action)});}
+    if may_interrupt(view,content,&action)&&view.mind.intention.as_ref().is_none_or(|intention|intention.utility<=score) {offered.push(Candidate {score,acts:Vec::new(),action:Some(action)});}
 }
 
 /// An apprentice who can no longer pay for a lesson leaves; a master whose career has
@@ -203,6 +214,32 @@ mod tests {
         scene.know_occupation(PUPIL,MASTER,CareerId(0));
         scene.observers[PUPIL.index()].relationships[0].seen=Some(Sighting {at:HOLLOW,time:scene.time});
         assert!(!offered(&scene,PUPIL).iter().any(|candidate|candidate.score==WORK));
+    }
+
+    /// Whatever sends an apprentice to where their master was last seen keeps them there once
+    /// they arrive, so a plan that would call them straight back never lets them set out.
+    #[test]
+    fn an_apprentice_sets_out_for_where_the_master_was_last_seen_only_to_stay_there() {
+        let mut scene=scene();
+        smith(&mut scene,PUPIL,10);smith(&mut scene,MASTER,500);
+        in_term(&mut scene,None);
+        // Seen in the hollow this morning, somewhere safe, and gone on since.
+        scene.content.locations[HOLLOW.index()].safe=true;
+        scene.observers[MASTER.index()].me.location=LocationId(1);
+        scene.know_occupation(PUPIL,MASTER,CareerId(0));
+        scene.observers[PUPIL.index()].relationships[0].seen=Some(Sighting {at:HOLLOW,time:scene.time});
+        let work=|scene:&Scene|offered(scene,PUPIL).into_iter().filter(|candidate|candidate.score==WORK).map(|candidate|candidate.action).collect::<Vec<_>>();
+        let waiting_on_an_answer=|utility:i32|IntentionStatus {goal:0,method:MethodId(0),step:0,steps:[BoundStep::Pending {method:MethodId(0),step:1,goal:GoalKindId(0),target:0}].into(),last_step_at:a2_base::SimTime::ZERO,assumptions:[].into(),utility,started:a2_base::SimTime::ZERO,protected_until:a2_base::SimTime::ZERO,failures:0,reasons:[].into()};
+        // A plan that only waits on an answer leaves the time free, but is worth more than the day by the master.
+        scene.observers[PUPIL.index()].mind.intention=Some(waiting_on_an_answer(WORK+1));
+        assert_eq!(work(&scene),[],"free time is not a day by the master");
+        scene.observers[PUPIL.index()].me.location=HOLLOW;
+        assert_eq!(work(&scene),[]);
+        // Worth no more: they go, and there wait for the master to come back.
+        scene.observers[PUPIL.index()].mind.intention=Some(waiting_on_an_answer(WORK));
+        assert_eq!(work(&scene),[Some(Action::Wait {minutes:60})]);
+        scene.observers[PUPIL.index()].me.location=TOWN;
+        assert_eq!(work(&scene),[Some(Action::Travel {to:HOLLOW})]);
     }
 
     #[test]
