@@ -70,7 +70,7 @@ fn provenance(world:&World,fish:&BTreeSet<ItemKindId>,dishes:&BTreeSet<ItemKindI
         "counting":"fish recipe inputs and meal servings are different physical units; never added together; transfers are not consumption"}))
 }
 
-fn labor(world:&World,events:Option<&[TuningEvent]>)->Result<Value> {
+pub(super) fn labor(world:&World,events:Option<&[TuningEvent]>)->Result<Value> {
     let Some(events)=events else {return Ok(json!({"available":false,"reason":"run has no passive tuning capture",
         "recoverable":"completed fishing hours and foraging minutes remain in the saved world"}));};
     let mut closed=hashbrown::HashSet::new();let mut rows=Vec::new();

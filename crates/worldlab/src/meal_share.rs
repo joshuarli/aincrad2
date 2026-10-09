@@ -1,0 +1,222 @@
+//! Where the food people ate came from. Read from the passive capture's record of each
+//! serving at the moment it was eaten: the capture follows a pantry's contents back to the
+//! shop, the cook or the finding, and nothing here asks the lot system, which follows only
+//! some goods and stops at its bounds. A serving the capture cannot follow is counted as
+//! of unknown maker, never dropped and never guessed at.
+use super::*;
+use a2_base::ids::{ItemKindId, PlayerId};
+use a2_content::{ItemKind, runtime::SkillName};
+use a2_sim::tuning_trace::{EatenFrom, TuningEvent};
+use serde_json::{json, Value};
+
+const DAY: u32 = a2_base::time::MINUTES_PER_DAY;
+const WEEK: u32 = 7 * DAY;
+
+/// What a serving of food was, for the share of meals that people cooked. Drinks are not
+/// servings of food and are counted apart.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+enum Serving { CookedByEater, CookedByOther, BoughtCooked, Supplied, MakerUnknown, Raw, Favourite }
+const SERVINGS: [(Serving, &str); 7] = [
+    (Serving::CookedByEater, "cooked-by-eater"), (Serving::CookedByOther, "cooked-by-other"),
+    (Serving::BoughtCooked, "bought-cooked"), (Serving::Supplied, "starting-stock-or-loot-or-found"),
+    (Serving::MakerUnknown, "maker-unknown"), (Serving::Raw, "raw-ingredient"), (Serving::Favourite, "epic-favourite"),
+];
+const DRINKS: [&str; 3] = ["bought", "made", "other"];
+
+enum Class { Food(Serving), Drink(usize) }
+
+/// Servings eaten in a window, by what they were. `traded` counts the cooked-by-other
+/// servings that changed hands in a paid exchange; the rest were given or shared.
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub(super) struct Tally { servings: [u64; 7], traded: u64, drinks: [u64; 3] }
+
+impl Tally {
+    fn count(&self, serving: Serving) -> u64 { self.servings[serving as usize] }
+    /// Every serving of food eaten, drinks excluded.
+    pub(super) fn food(&self) -> u64 { self.servings.iter().sum() }
+    /// Servings a person cooked, whoever ate them.
+    pub(super) fn person_cooked(&self) -> u64 { self.count(Serving::CookedByEater) + self.count(Serving::CookedByOther) }
+    pub(super) fn json(&self) -> Value {
+        let by: serde_json::Map<String, Value> = SERVINGS.iter().map(|(serving, name)| ((*name).to_owned(), json!(self.count(*serving)))).collect();
+        let drinks: serde_json::Map<String, Value> = DRINKS.iter().enumerate().map(|(index, name)| ((*name).to_owned(), json!(self.drinks[index]))).collect();
+        json!({"servings_of_food": self.food(), "by_source": by, "cooked_by_other_traded": self.traded,
+            "person_cooked": self.person_cooked(), "drinks": drinks})
+    }
+}
+
+fn classify(world: &World, player: PlayerId, item: ItemKindId, from: EatenFrom) -> Option<Class> {
+    let content = &world.content;
+    Some(match content.items.get(item.index())?.kind {
+        ItemKind::Ingredient => Class::Food(Serving::Raw),
+        ItemKind::Drink => Class::Drink(match from { EatenFrom::Bought => 0, EatenFrom::Cooked { .. } => 1, _ => 2 }),
+        ItemKind::Food if content.dishes.iter().any(|dish| dish.item == item && dish.genuine) => Class::Food(Serving::Favourite),
+        ItemKind::Food => Class::Food(match from {
+            EatenFrom::Bought => Serving::BoughtCooked,
+            EatenFrom::Cooked { by, .. } if by == player => Serving::CookedByEater,
+            EatenFrom::Cooked { .. } => Serving::CookedByOther,
+            EatenFrom::Birth | EatenFrom::Dropped | EatenFrom::Found | EatenFrom::Quest => Serving::Supplied,
+            EatenFrom::Unknown => Serving::MakerUnknown,
+        }),
+        _ => return None,
+    })
+}
+
+/// What was eaten in the window after `start` and up to `end`, in minutes.
+pub(super) fn window(world: &World, events: &[TuningEvent], start: u32, end: u32) -> Tally {
+    let mut tally = Tally::default();
+    for event in events {
+        let TuningEvent::Eaten { time, player, item, qty, from, .. } = event else { continue };
+        if time.0 <= start || time.0 > end { continue; }
+        match classify(world, *player, *item, *from) {
+            Some(Class::Food(serving)) => {
+                tally.servings[serving as usize] += u64::from(*qty);
+                if serving == Serving::CookedByOther && matches!(from, EatenFrom::Cooked { traded: true, .. }) { tally.traded += u64::from(*qty); }
+            },
+            Some(Class::Drink(index)) => tally.drinks[index] += u64::from(*qty),
+            None => {},
+        }
+    }
+    tally
+}
+
+/// Whether a capture that began at `trace_from` saw every minute of a window starting at `start`.
+pub(super) fn covers(trace_from: Option<u32>, start: u32) -> bool { trace_from.is_some_and(|from| from <= start) }
+
+fn share(numerator: u64, denominator: u64) -> Value {
+    if denominator == 0 { return json!({"numerator": numerator, "denominator": 0, "value_milli": null}); }
+    let (n, d) = (i64::try_from(numerator).expect("count fits"), i64::try_from(denominator).expect("count fits"));
+    json!({"numerator": numerator, "denominator": denominator, "value_milli": a2_base::fixed::mul_div(n, 1000, d)})
+}
+
+/// People with the cooking skill slotted (or the career that slots it), by the place they
+/// stood in at the horizon, and how far their proficiency has come.
+fn cooks(world: &World) -> Value {
+    let Some(skill) = world.content.runtime.skill(SkillName::Cooking) else { return json!({"available": false, "reason": "pack has no cooking skill"}); };
+    let living: Vec<_> = world.players.iter().filter(|player| player.is_alive()).collect();
+    let mut by_place = BTreeMap::<String, u64>::new();
+    let mut proficiency = Vec::new();
+    for player in &living {
+        if !super::marker_economy::has_skill(world, player, skill) { continue; }
+        let place = if world.content.town(player.body.location).is_some() { format!("town-{}", player.body.location.0) } else { "afield".to_owned() };
+        *by_place.entry(place).or_default() += 1;
+        proficiency.push(i64::from(player.proficiency.get(&skill).map_or(0, |held| held.get())));
+    }
+    let ever = living.iter().filter(|player| player.proficiency.get(&skill).is_some_and(|held| held.get() > 0)).count();
+    json!({"available": true, "living": living.len(), "with_skill_slotted": proficiency.len(), "with_any_proficiency": ever,
+        "slotted_by_place_at_horizon": by_place, "slotted_proficiency_permille": {"median": statistics::median(&proficiency), "max": proficiency.iter().max()},
+        "cohort": "living at the horizon; slotted or the corresponding career"})
+}
+
+/// Living people who hold nothing to eat (no dish and no ingredient) in a saved world.
+fn empty_pantries(world: &World, day: u32) -> Value {
+    let living: Vec<_> = world.players.iter().filter(|player| player.is_alive()).collect();
+    let empty = living.iter().filter(|player| !player.larder.pantry.iter().any(|held| matches!(world.content.items[held.kind.index()].kind, ItemKind::Food | ItemKind::Ingredient))).count();
+    let mut row = share(empty as u64, living.len() as u64);
+    row["day"] = json!(day);
+    row
+}
+
+pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: Option<u32>, days: &[(u32, World)]) -> Result<Value> {
+    let Some(events) = events else { return Ok(json!({"available": false, "reason": "run has no passive tuning capture"})); };
+    let Some(from) = trace_from else { return Ok(json!({"available": false, "reason": "capture start unknown"})); };
+    let horizon = world.time.0;
+    let whole = window(world, events, 0, horizon);
+    let weeks: Vec<_> = (0..horizon.div_ceil(WEEK)).map(|week| {
+        let (start, end) = (week * WEEK, ((week + 1) * WEEK).min(horizon));
+        let tally = window(world, events, start, end);
+        let mut row = tally.json();
+        row["from_day"] = json!(start / DAY); row["through_day"] = json!(end / DAY);
+        row["covered"] = json!(covers(trace_from, start));
+        row["person_cooked_share"] = share(tally.person_cooked(), tally.food());
+        row
+    }).collect();
+    // Trailing seven-day readings on the days the ramp names; a run that ended earlier has no reading.
+    let ramp: Vec<_> = [7u32, 14, 30, 60, 90, 120, 150, 180].iter().map(|&day| {
+        let end = day * DAY;
+        if horizon < end { return json!({"day": day, "status": "unobserved", "reason": "the run ended before the day"}); }
+        let start = end - WEEK;
+        if !covers(trace_from, start) { return json!({"day": day, "status": "unobserved", "reason": "the capture began after the window opened"}); }
+        let tally = window(world, events, start, end);
+        let mut row = tally.json();
+        row["day"] = json!(day); row["status"] = json!("observed");
+        row["person_cooked_share"] = share(tally.person_cooked(), tally.food());
+        row
+    }).collect();
+    let labor = super::subsystem_health::labor(world, Some(events))?;
+    let minutes: u64 = labor["work_minutes_by_activity"].as_object().map_or(0, |rows| rows.values().filter_map(Value::as_u64).sum());
+    let cooking = labor["work_minutes_by_activity"]["cooking"].as_u64().unwrap_or(0);
+    Ok(json!({
+        "available": true,
+        "definition": "servings of food eaten (drinks excluded) by where the serving came from at the moment it was eaten; person_cooked is cooked-by-eater plus cooked-by-other over every serving of food, raw ingredients and epic favourites included; no serving is yet required to be eaten at a sitting, because the carry rule does not exist before the provisioning phase",
+        "coverage": {"capture_from_minute": from, "to_minute": horizon},
+        "whole_capture": whole.json(), "person_cooked_share": share(whole.person_cooked(), whole.food()),
+        "weeks": weeks, "ramp": ramp, "cooks": cooks(world),
+        "empty_pantries": days.iter().map(|(day, snapshot)| empty_pantries(snapshot, *day)).collect::<Vec<_>>(),
+        "cooking_time": {"cooking_minutes": cooking, "observed_actor_minutes": minutes, "share": share(cooking, minutes),
+            "cohort": "every captured actor episode, travel and waiting included"},
+        "counter_drinks": "no counter exists before the restaurant and bar phase, so every drink is bottled or made; the split above is the baseline",
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::SimTime;
+    fn world() -> World {
+        let mut content = crate::test_support::content().clone();
+        content.population.count = 10; content.population.cast = false;
+        World::new(&content, &a2_battle::BattlePack::default(), 1)
+    }
+    fn plain_dish(world: &World) -> ItemKindId {
+        world.content.dishes.iter().find(|dish| !dish.genuine).expect("a plain dish").item
+    }
+    fn eaten(world: &World, time: u32, player: u32, item: ItemKindId, from: EatenFrom) -> TuningEvent {
+        TuningEvent::Eaten { time: SimTime(time), player: PlayerId(player), location: world.players[player as usize].body.location, item, grade: 2, qty: 1, from }
+    }
+    #[test]
+    fn a_serving_is_classed_by_where_it_came_from_and_who_ate_it() {
+        let world = world(); let dish = plain_dish(&world);
+        let events = vec![
+            eaten(&world, 10, 0, dish, EatenFrom::Cooked { by: PlayerId(0), traded: false }),
+            eaten(&world, 20, 0, dish, EatenFrom::Cooked { by: PlayerId(1), traded: true }),
+            eaten(&world, 30, 0, dish, EatenFrom::Bought),
+            eaten(&world, 40, 0, dish, EatenFrom::Unknown),
+            eaten(&world, 50, 0, dish, EatenFrom::Birth),
+        ];
+        let tally = window(&world, &events, 0, 100);
+        assert_eq!((tally.count(Serving::CookedByEater), tally.count(Serving::CookedByOther), tally.traded), (1, 1, 1));
+        assert_eq!((tally.count(Serving::BoughtCooked), tally.count(Serving::MakerUnknown), tally.count(Serving::Supplied)), (1, 1, 1));
+        assert_eq!((tally.person_cooked(), tally.food()), (2, 5));
+    }
+    #[test]
+    fn raw_food_favourites_and_drinks_are_kept_apart_from_cooked_meals() {
+        let world = world();
+        let raw = world.content.items.iter().find(|item| item.kind == ItemKind::Ingredient).expect("an ingredient").id;
+        let drink = world.content.items.iter().find(|item| item.kind == ItemKind::Drink).expect("a drink").id;
+        let mut events = vec![eaten(&world, 10, 0, raw, EatenFrom::Bought), eaten(&world, 20, 0, drink, EatenFrom::Bought), eaten(&world, 30, 0, drink, EatenFrom::Cooked { by: PlayerId(2), traded: false })];
+        if let Some(favourite) = world.content.dishes.iter().find(|dish| dish.genuine) { events.push(eaten(&world, 40, 0, favourite.item, EatenFrom::Cooked { by: PlayerId(0), traded: false })); }
+        let tally = window(&world, &events, 0, 100);
+        assert_eq!(tally.count(Serving::Raw), 1);
+        assert_eq!(tally.drinks, [1, 1, 0]);
+        assert_eq!(tally.person_cooked(), 0, "a favourite is found food whoever is named as its cook");
+        assert_eq!(tally.food(), 1 + u64::from(world.content.dishes.iter().any(|dish| dish.genuine)));
+    }
+    #[test]
+    fn a_window_takes_what_was_eaten_after_its_start_up_to_its_end() {
+        let world = world(); let dish = plain_dish(&world);
+        let events = vec![eaten(&world, 100, 0, dish, EatenFrom::Bought), eaten(&world, 101, 0, dish, EatenFrom::Bought), eaten(&world, 200, 0, dish, EatenFrom::Bought), eaten(&world, 201, 0, dish, EatenFrom::Bought)];
+        assert_eq!(window(&world, &events, 100, 200).food(), 2);
+    }
+    #[test]
+    fn a_capture_that_began_late_does_not_cover_an_earlier_window() {
+        assert!(covers(Some(0), 0) && covers(Some(5), 10) && !covers(Some(11), 10) && !covers(None, 0));
+    }
+    #[test]
+    fn a_run_that_ends_before_a_ramp_day_has_no_reading_for_it() {
+        let mut world = world(); world.time = SimTime(10 * DAY);
+        let value = report(&world, Some(&[]), Some(0), &[]).expect("report");
+        let ramp = value["ramp"].as_array().expect("ramp rows");
+        assert_eq!(ramp[0]["status"], "observed");
+        assert_eq!(ramp[3]["day"], 60); assert_eq!(ramp[3]["status"], "unobserved");
+    }
+}

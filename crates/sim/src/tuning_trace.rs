@@ -29,6 +29,14 @@ pub enum EncounterOutcome { Active, Downed, Fled, Dead, Surrendered }
 #[serde(rename_all="kebab-case")]
 pub enum SupportKind { Made, Sold, Mended, Cooked, Healed, Told }
 
+/// Where a serving that was eaten came into the eater's pantry, as far as the trace saw it.
+/// `Cooked` names the maker and whether it changed hands in a paid exchange; a serving
+/// the trace cannot follow back (carried in when capture began, or given without a maker
+/// on record) is `Unknown`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(rename_all="kebab-case")]
+pub enum EatenFrom { Bought, Cooked { by:PlayerId, traded:bool }, Birth, Dropped, Found, Quest, Unknown }
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct WoundTrace { pub part:u8, pub wound:Option<u8>, pub severity:u8, pub permanent:bool }
 
@@ -51,6 +59,9 @@ pub enum TuningEvent {
     Consumed { time:SimTime, player:PlayerId, item:ItemKindId, grade:u8, hp_change:i64, fatigue_change:i32, stress_change:i32,
         /// Conditions delivered by the consumed fare, with their actual applied grades.
         conditions:Vec<(ConditionId,u8)>, lots:Vec<(LotId,u16)>, conditions_before:Vec<(ConditionId,u8,SimTime)>, conditions_after:Vec<(ConditionId,u8,SimTime)> },
+    /// A serving of food, an ingredient or a drink eaten or drunk, with where it came from. Measurement
+    /// only: it records the source at the moment of eating and keeps nothing on the lots.
+    Eaten { time:SimTime, player:PlayerId, location:LocationId, item:ItemKindId, grade:u8, qty:u16, from:EatenFrom },
     SkillLost { time:SimTime, player:PlayerId, skill:SkillId, before:u16, cause:EventId },
     NerveState { time:SimTime, player:PlayerId, stress:u16, band:u8, actor_level:u8, alive:bool },
     DecisionMade { time:SimTime, player:PlayerId, any_bindable_step:bool },
@@ -63,7 +74,7 @@ pub enum TuningEvent {
 impl TuningEvent {
     pub fn time(&self)->SimTime {match self {
         Self::Episode {end,..}=>*end,Self::EpisodeStarted {observed_from,..}=>*observed_from,
-        Self::SkillGain {time,..}|Self::SkillSlotChanged {time,..}|Self::XpGain {time,..}|Self::Encounter {time,..}|Self::Consumed {time,..}|Self::SkillLost {time,..}|Self::NerveState {time,..}|Self::DecisionMade {time,..}|Self::WaitingState {time,..}|Self::SleepingState {time,..}|Self::Slept {time,..}|Self::SupportUsed {time,..}=>*time,
+        Self::SkillGain {time,..}|Self::SkillSlotChanged {time,..}|Self::XpGain {time,..}|Self::Encounter {time,..}|Self::Consumed {time,..}|Self::Eaten {time,..}|Self::SkillLost {time,..}|Self::NerveState {time,..}|Self::DecisionMade {time,..}|Self::WaitingState {time,..}|Self::SleepingState {time,..}|Self::Slept {time,..}|Self::SupportUsed {time,..}=>*time,
     }}
 }
 
@@ -98,10 +109,10 @@ pub(crate) enum TraceGood { Items(ItemKindId), Graded(ItemKindId,u8), Stock(a2_b
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub(crate) enum TraceStore { Home(DwellingId), Group(GroupId), Estate(DwellingId) }
 #[derive(Clone, PartialEq, Eq, Debug)]
-struct SupportCount { qty:u16, origins:Vec<SupportOrigin> }
+struct SupportCount { qty:u16, origins:Vec<SupportOrigin>, source:Option<crate::ledger::Source> }
 fn support_cut(rows:&mut Vec<SupportCount>,qty:u16)->Vec<SupportCount> {
     let mut remaining=qty;let mut cut=Vec::new();
-    for row in rows.iter_mut() {let taken=row.qty.min(remaining);remaining-=taken;row.qty-=taken;if taken>0 {cut.push(SupportCount {qty:taken,origins:row.origins.clone()});}if remaining==0 {break;}}
+    for row in rows.iter_mut() {let taken=row.qty.min(remaining);remaining-=taken;row.qty-=taken;if taken>0 {cut.push(SupportCount {qty:taken,origins:row.origins.clone(),source:row.source});}if remaining==0 {break;}}
     rows.retain(|row|row.qty>0);cut
 }
 
@@ -185,13 +196,28 @@ impl World {
     pub(crate) fn tuning_good_added(&mut self,player:PlayerId,good:TraceGood,qty:u16,source:Option<crate::ledger::Source>) {observer(|| {
         let Some(trace)=self.tuning_trace.as_mut() else {return;};
         let origins=if source==Some(crate::ledger::Source::Made) {vec![SupportOrigin {provider:player,source_event:None,at:self.time,kind:if matches!(good,TraceGood::Graded(kind,_) if self.content.items[kind.index()].kind==a2_content::ItemKind::Food) {SupportKind::Cooked}else{SupportKind::Made}}]}else{Vec::new()};
-        trace.goods.entry((player,good)).or_default().push(SupportCount {qty,origins});
+        trace.goods.entry((player,good)).or_default().push(SupportCount {qty,origins,source});
     })}
     pub(crate) fn tuning_good_removed(&mut self,player:PlayerId,good:TraceGood,qty:u16,loss:Option<crate::ledger::Loss>) {observer(|| {
-        let Some(trace)=self.tuning_trace.as_mut() else {return;};let Some(held)=trace.goods.get_mut(&(player,good)) else {return;};
+        if self.tuning_trace.is_none() {return;}
+        let location=self.players[player.index()].body.location;
+        let trace=self.tuning_trace.as_mut().expect("trace enabled");
         let mut remaining=qty;let mut cut=Vec::new();
-        for row in held.iter_mut() {if remaining==0 {break;}let taken=row.qty.min(remaining);remaining-=taken;row.qty-=taken;if taken>0 {cut.push(SupportCount {qty:taken,origins:row.origins.clone()});}}
-        held.retain(|row|row.qty>0);
+        if let Some(held)=trace.goods.get_mut(&(player,good)) {
+            for row in held.iter_mut() {if remaining==0 {break;}let taken=row.qty.min(remaining);remaining-=taken;row.qty-=taken;if taken>0 {cut.push(SupportCount {qty:taken,origins:row.origins.clone(),source:row.source});}}
+            held.retain(|row|row.qty>0);
+        }
+        if loss==Some(crate::ledger::Loss::Eaten)&&let TraceGood::Graded(item,grade)=good {
+            // What the trace could not follow is still eaten; it is counted as unknown, not left out.
+            if remaining>0 {cut.push(SupportCount {qty:remaining,origins:Vec::new(),source:None});}
+            for row in &cut {
+                let made=row.origins.iter().find(|origin|matches!(origin.kind,SupportKind::Cooked|SupportKind::Made));
+                let from=if row.source==Some(crate::ledger::Source::Bought) {EatenFrom::Bought}
+                    else if let Some(made)=made {EatenFrom::Cooked {by:made.provider,traded:row.origins.iter().any(|origin|origin.kind==SupportKind::Sold)}}
+                    else {match row.source {Some(crate::ledger::Source::Birth)=>EatenFrom::Birth,Some(crate::ledger::Source::Dropped)=>EatenFrom::Dropped,Some(crate::ledger::Source::Found)=>EatenFrom::Found,Some(crate::ledger::Source::Quest)=>EatenFrom::Quest,_=>EatenFrom::Unknown}};
+                trace.events.push(TuningEvent::Eaten {time:self.time,player,location,item,grade,qty:row.qty,from});
+            }
+        }
         match loss {
             Some(crate::ledger::Loss::Eaten|crate::ledger::Loss::Used|crate::ledger::Loss::Recipe|crate::ledger::Loss::ConvertedToStock|crate::ledger::Loss::ConvertedToParts|crate::ledger::Loss::Quest)=>for row in cut {for origin in row.origins {if origin.provider!=player&&trace.used.insert((origin.provider,player,origin.source_event,origin.at,origin.kind as u8)) {trace.events.push(TuningEvent::SupportUsed {time:self.time,provider:origin.provider,recipient:player,source_event:origin.source_event,provider_action_at:origin.at,kind:origin.kind});}}},
             None=>trace.removed.entry((player,good)).or_default().extend(cut),
@@ -214,7 +240,7 @@ impl World {
                 _=>continue,
             };
             let mut cut=trace.removed.get_mut(&(from,key)).map_or_else(Vec::new,|rows|support_cut(rows,qty));let followed:u16=cut.iter().map(|row|row.qty).sum();
-            if followed<qty {cut.push(SupportCount {qty:qty-followed,origins:Vec::new()});}
+            if followed<qty {cut.push(SupportCount {qty:qty-followed,origins:Vec::new(),source:None});}
             let held=trace.goods.entry((to,key)).or_default();let mut replace=qty;
             for row in held.iter_mut().rev() {let taken=row.qty.min(replace);row.qty-=taken;replace-=taken;if replace==0 {break;}}
             held.retain(|row|row.qty>0);
@@ -235,7 +261,7 @@ impl World {
     pub(crate) fn tuning_store_take(&mut self,player:PlayerId,store:TraceStore,from:PlayerId,good:&a2_protocol::Good) {observer(|| {
         let Some((key,qty))=trace_good(good) else {return;};let Some(trace)=self.tuning_trace.as_mut() else {return;};
         let Some(rows)=trace.stored.get_mut(&(store,from,key)) else {return;};let mut remaining=qty;let mut cut=Vec::new();
-        for row in rows.iter_mut() {let taken=row.qty.min(remaining);remaining-=taken;row.qty-=taken;if taken>0 {cut.push(SupportCount {qty:taken,origins:row.origins.clone()});}if remaining==0 {break;}}
+        for row in rows.iter_mut() {let taken=row.qty.min(remaining);remaining-=taken;row.qty-=taken;if taken>0 {cut.push(SupportCount {qty:taken,origins:row.origins.clone(),source:row.source});}if remaining==0 {break;}}
         rows.retain(|row|row.qty>0);let followed=qty-remaining;let held=trace.goods.entry((player,key)).or_default();let mut replace=followed;
         for row in held.iter_mut().rev() {let taken=row.qty.min(replace);row.qty-=taken;replace-=taken;if replace==0 {break;}}held.retain(|row|row.qty>0);held.extend(cut);
     })}
@@ -392,7 +418,7 @@ mod tests {
         assert_eq!(trace.state_bytes(),inline+trace_tree_bytes(&trace),"empty trees can retain a root; the boxed trace is resident too");
         fn rows(origin:SupportOrigin)->Vec<SupportCount> {
             let mut origins=Vec::with_capacity(7);origins.push(origin);
-            let mut rows=Vec::with_capacity(5);rows.push(SupportCount {qty:1,origins});rows
+            let mut rows=Vec::with_capacity(5);rows.push(SupportCount {qty:1,origins,source:None});rows
         }
         for raw in 0..128u32 {
             let player=PlayerId(raw);let episode=EpisodeId(raw);let origin=SupportOrigin {provider:player,source_event:Some(EventId(raw)),at:SimTime(100),kind:SupportKind::Made};
@@ -500,6 +526,20 @@ mod tests {
         assert!(events.iter().any(|event|matches!(event,TuningEvent::SupportUsed {provider:PlayerId(0),recipient:PlayerId(1),provider_action_at:SimTime(0),kind:SupportKind::Cooked,..})));
         assert!(events.iter().any(|event|matches!(event,TuningEvent::SupportUsed {provider:PlayerId(0),recipient:PlayerId(1),provider_action_at:SimTime(1),kind:SupportKind::Sold,..})));
         assert!(events.iter().any(|event|matches!(event,TuningEvent::Consumed {player:PlayerId(1),grade:1,..})));
+        assert!(events.iter().any(|event|matches!(event,TuningEvent::Eaten {player:PlayerId(1),item,qty:1,from:EatenFrom::Cooked {by:PlayerId(0),traded:true},..} if *item==dish)),"a paid exchange keeps the cook on record");
+    }
+    #[test]
+    fn passive_eaten_names_the_source_of_each_serving_at_the_moment_it_is_eaten() {
+        use a2_protocol::{Act};
+        let mut world=shipped();let dish=world.content.dishes[0].item;let people=[PlayerId(0),PlayerId(1),PlayerId(2)];
+        for person in people {world.players[person.index()].larder.pantry.clear();}
+        world.enable_tuning_trace();
+        world.add_graded(people[0],dish,1,1,Some(crate::ledger::Source::Made)).unwrap();
+        world.add_graded(people[1],dish,1,1,Some(crate::ledger::Source::Bought)).unwrap();
+        world.add_graded(people[2],dish,1,1,Some(crate::ledger::Source::Found)).unwrap();
+        for person in people {assert!(world.apply(person,Turn {acts:vec![Act::Consume {kind:dish,grade:1}],action:Action::Wait {minutes:1}}).act_failures.is_empty());}
+        let from:Vec<_>=world.take_tuning_trace().into_iter().filter_map(|event|match event {TuningEvent::Eaten {player,from,..}=>Some((player,from)),_=>None}).collect();
+        assert_eq!(from,vec![(people[0],EatenFrom::Cooked {by:people[0],traded:false}),(people[1],EatenFrom::Bought),(people[2],EatenFrom::Found)]);
     }
     #[test]
     fn passive_support_follows_household_storage_and_failed_stows_restore_provenance() {
