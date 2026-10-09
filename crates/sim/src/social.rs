@@ -313,12 +313,16 @@ impl World {
         let limit=usize::from(self.content.tuning.relationship_limit);
         #[cfg(feature = "memory-audit")]
         if self.players[from.index()].relations.len()>=limit&&!self.players[from.index()].relations.iter().any(|edge|edge.to==to) {crate::memory::capture(self);}
-        let edges=&mut self.players[from.index()].relations;
-        if !edges.iter().any(|r|r.to==to) {
-            if edges.len()>=limit {
-                let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend&&!self.standing.commitments.iter().any(|c|c.phase==CPhase::Open&&[c.created_by,c.recipient].contains(&from)&&[c.created_by,c.recipient].contains(&r.to))).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
+        if !self.players[from.index()].relations.iter().any(|r|r.to==to) {
+            if self.players[from.index()].relations.len()>=limit {
+                // Nobody `from` holds an open agreement with is forgotten. The agreements are the
+                // whole run's history, so they are read once here and not once per acquaintance.
+                let held:Vec<PlayerId>=self.standing.commitments.iter().filter(|c|c.phase==CPhase::Open&&(c.created_by==from||c.recipient==from)).map(|c|if c.created_by==from {c.recipient} else {c.created_by}).collect();
+                let edges=&mut self.players[from.index()].relations;
+                let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend&&!held.contains(&r.to)).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
                 if let Some(index)=eviction {edges.remove(index);}else{return None;}
             }
+            let edges=&mut self.players[from.index()].relations;
             edges.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:self.time.day(),memories:Vec::new(),seen:None,dead:false,occupation:None});edges.sort_by_key(|r|r.to);
         }
         self.players[from.index()].relations.iter().position(|edge|edge.to==to)
