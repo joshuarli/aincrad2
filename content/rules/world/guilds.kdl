@@ -37,6 +37,8 @@ guilds {
     work "memorial" { cost 180; upkeep 12; effect 2; }
     work "trophy-hall" { cost 180; upkeep 12; effect 100; }
     work "cellar" { cost 180; upkeep 12; effect 60; }
+    // A soup kitchen lays eight places at the guild meal for those outside the guild in want.
+    work "soup-kitchen" { cost 180; upkeep 12; effect 8; }
     standard "shield-wall" { cost 120; cooldown-days 7; effect 100; condition "guild-shield-wall"; }
     standard "switch-drill" { cost 120; cooldown-days 7; effect 100; condition "guild-switch-drill"; }
     standard "no-one-left-behind" { cost 120; cooldown-days 7; effect 100; condition "guild-no-one-left-behind"; }

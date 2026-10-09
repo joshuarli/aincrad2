@@ -1711,6 +1711,8 @@ world_policy!(CounterPolicy {
 world_policy!(PatronagePolicy {
     want_days: u8 => policy_child_value("want-days", 0),
     want_markup: u16 => policy_child_value("want-markup", 0),
+    alms_below: u16 => policy_child_value("alms-below", 0),
+    alms_wait: u16 => policy_child_value("alms-wait", 0),
 });
 
 world_policy!(MedicinePolicy {

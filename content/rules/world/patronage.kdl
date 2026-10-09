@@ -8,6 +8,25 @@ patronage "rules" {
     want-days 2
     // The keeper offers half as much again as a shop would pay for it at the plain grade.
     want-markup 1500
+    // A soup kitchen feeds those outside its guild who hold less than a day of plain meals.
+    alms-below 10
+    // Someone hard up holds off buying or cooking a meal in the three hours before a soup
+    // kitchen's meal where one is kept.
+    alms-wait 180
+}
+
+// Feeding someone for nothing is remembered of whoever did it: three meals given to a deed.
+deed "fed-the-hungry" { witness "all-present"; unit "event"; every 3; describe "Fed the hungry for nothing."; weight 120; regard 500; news 600; decay-per-day 4; }
+
+// A meal given for nothing: what a counter had left at the end of the day, ordered free
+// (`kitchen` 0), or a place laid at a guild's soup kitchen (`kitchen` 1).
+chronicle "meal-given" {
+    significance 60
+    actor "giver"
+    actor "diner"
+    value "dish-kind" type="item-kind"
+    second "kitchen" type="number"
+    deed "giver" "fed-the-hungry"
 }
 
 // An ingredient a house asked a gatherer for, brought to its counter and paid for.

@@ -378,7 +378,9 @@ crime board; and daily life here (weather, waters, bulk prices, beds and dwellin
 stations, pastimes, who tends the hurt, the game of the place that is in season with
 the head left of each, `life.game: [{game, head}]`, absent from an older observation, and the counters being kept here, each with its
 keeper, kind, the servings on its menu the keeper has with their grade, count and price, and
-the places left in the shift). These are absent when no such service is
+the places left in the shift; a serving priced 0 is given away; and `life.soup_kitchens`, the
+guilds that keep a lit soup kitchen here, ascending, where those in want are fed for nothing
+at the guild meal, absent from an older observation). These are absent when no such service is
 visible and reveal no distant vendors or inventories. A person with a crime mark sees
 a town's services closed to them. Accepted and completed quests stay in `self.quests`
 away from their giver, with the known location, required material and quantity, and

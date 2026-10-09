@@ -375,6 +375,16 @@ there, walking out and fishing, stalking or foraging, until there is no longer t
 then gives the promise back before that day; with it in hand, the ordinary attendance of promises takes them to the
 counter. What is promised is kept out of every sale and offer of a catch, a kill, makings or produce.
 
+**Charity.** A keeper of a house or a stall who is not grasping (greed below the pack's `leaning`), in the evening,
+with cooked servings of the menu still held, posts them at no price and keeps the counter an hour more if that
+outweighs their evening: what the day's cooking left is given away rather than lost. A free serving at a counter is
+one of the meals on offer only to someone hard up, so what is given goes to those in want; anyone else leaves it.
+Someone hard up and not yet hungry, where a guild keeps a lit soup kitchen (`here.life.soup_kitchens`), holds off
+buying or cooking a meal in the patronage rules' `alms-wait` minutes before the guild meal, and is fed there. A
+guild's steward builds a soup kitchen only once it keeps a mess, scored by how far below grasping they are; a member
+cooking for the hall's table counts those outside the guild present, as far as the kitchen's places, among those
+the pot is to feed.
+
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
 only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a
 maker whose work does not sell is not left with nothing to eat or sleep on. A drink laid down to stand (`batch-days`

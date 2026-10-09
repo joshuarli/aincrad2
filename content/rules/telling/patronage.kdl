@@ -1,3 +1,4 @@
 pack "telling"
 
+sentence "meal-given" "{giver} gave {diner} a meal of {dish-kind} at {loc}, and asked nothing for it."
 sentence "ingredient-brought" "{gatherer} brought {orderer} the {ingredient-kind} they had asked for at {loc}, and was paid {price} col for it."

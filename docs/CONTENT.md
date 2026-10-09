@@ -174,7 +174,10 @@ main towns, written by hand. A bar is a town's tavern counter and needs no conte
 many days on a keeper asks a gatherer to bring an ingredient no shop sells (`want-days`) and what they offer for it
 (`want-markup`, per mille of a shop's price at the plain grade), with the chronicle kind `ingredient-brought`. What a
 house can ask for is any ingredient a gatherer brings (a fish, something foraged or found, game, produce) that a recipe
-of a cooked meal names by name.
+of a cooked meal names by name. The same block says who a guild's soup kitchen feeds (those holding less than
+`alms-below` col) and how long before its meal someone hard up waits for it (`alms-wait` minutes); the file holds the
+`fed-the-hungry` deed and the `meal-given` chronicle kind that tells a meal given away. The soup kitchen itself is a guild
+work, `work "soup-kitchen"` in `guilds.kdl`, whose `effect` is the places it lays.
 
 #### What harms raw
 

@@ -687,3 +687,6 @@ mod tests {
 
 #[cfg(test)]
 mod fixtures;
+
+#[cfg(test)]
+mod patronage_tests;

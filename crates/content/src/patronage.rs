@@ -8,9 +8,11 @@ use crate::{Content, Origin};
 /// What a house's dealings beyond its menu run by. A keeper asks a gatherer to bring an
 /// ingredient that no shop sells by `want_days` days on, offering `want_markup` permille of
 /// what a shop would pay for it at the plain grade. All zero, nobody asks, and no order
-/// awaits a gathered ingredient.
+/// awaits a gathered ingredient. A soup kitchen feeds those outside its guild who hold less
+/// than `alms_below` col; someone hard up holds off buying or cooking a meal in the
+/// `alms_wait` minutes before a soup kitchen's meal where one is kept.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct PatronageDef { pub want_days: u8, pub want_markup: u16 }
+pub struct PatronageDef { pub want_days: u8, pub want_markup: u16, pub alms_below: u16, pub alms_wait: u16 }
 
 impl Content {
     /// Whether an ingredient is gathered rather than bought: a fish, something foraged or

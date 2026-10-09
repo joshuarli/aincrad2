@@ -116,19 +116,19 @@ impl World {
             for (from, to) in [(host, guest), (guest, host)] { self.relation_effect(from, to, a2_content::runtime::RelRuleName::HostedMeal, event, Some(id)); }
         }
     }
-    /// Serves a member at their hall's table from a pot another member of their company cooked
-    /// for it and holds there: the lowest-numbered cook's best serving of a dish neither of them
-    /// knows to harm. Counted and not told, as a routine table is.
-    pub(crate) fn serve_from_hall_pot(&mut self, diner: PlayerId, group: a2_base::ids::GroupId) -> bool {
+    /// Serves someone at a hall's table from a pot a member of its company cooked for it and holds
+    /// there: the lowest-numbered cook's best serving of a dish neither of them knows to harm.
+    /// Counted and not told, as a routine table is. Says whose pot it was and what was eaten.
+    pub(crate) fn serve_from_hall_pot(&mut self, diner: PlayerId, group: a2_base::ids::GroupId) -> Option<(PlayerId, ItemKindId)> {
         let at = self.players[diner.index()].body.location;
         let pot = self.groups[group.index()].members.iter().copied().filter(|&cook| cook != diner && self.players[cook.index()].is_alive() && self.players[cook.index()].body.location == at)
             .flat_map(|cook| self.players[cook.index()].larder.pantry.iter().filter(|held| held.qty > 0 && self.content.cooked_dish(held.kind)).map(move |held| (cook, held.kind, held.grade)))
             .filter(|&(cook, kind, grade)| self.refuse_harmful_food(cook, kind).is_ok() && !self.knows_harm(diner, kind) && self.bundle_fits(diner, &Bundle { goods: vec![Good::Graded { kind, grade, qty: 1 }] }, None))
             .min_by_key(|&(cook, kind, grade)| (cook, std::cmp::Reverse(grade), kind));
-        let Some((cook, kind, grade)) = pot else { return false; };
+        let (cook, kind, grade) = pot?;
         self.serve_across_table(cook, diner, kind, grade, None);
         let tally = &mut self.players[diner.index()].larder.tally; tally.hall_meals = tally.hall_meals.saturating_add(1);
-        true
+        Some((cook, kind))
     }
     /// Every cooked serving in the world is held by someone alive, in a sitting that is open
     /// today at the place they stand, which has a seat; nobody has an open sitting without

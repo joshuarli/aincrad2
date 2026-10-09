@@ -50,3 +50,26 @@ pub(super) fn ingredient_orders(world: &World) -> Value {
         "definition":"orders of a gathered ingredient (a fish, a find, game, produce) brought to the house that asked for them and paid for, by the day read",
         "orders":{"asked":asked,"agreed":agreed,"given_back":withdrawn,"broken":broken,"still_open":open,"brought":brought,"brought_by":by_way,"named_fish_brought":named,"col_paid":paid}})
 }
+
+/// Meals given for nothing in the seven days to the day read (`meal-given`): what counters had
+/// left and gave away, and the places soup kitchens laid. The value is the meals given; the
+/// details split them by where, count the givers and the fed, and say how many of the poorest
+/// tenth of the living on the day (by the col they hold) were among the fed.
+pub(super) fn meals_given(world: &World) -> Value {
+    let content = &world.content;
+    let given = content.runtime.chronicle(ChronicleName::MealGiven);
+    let from = a2_base::SimTime(world.time.0.saturating_sub(7 * a2_base::time::MINUTES_PER_DAY));
+    let (mut at_counters, mut at_kitchens) = (0usize, 0usize);
+    let (mut givers, mut fed) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
+    for event in world.chronicle.iter().filter(|event| Some(event.kind) == given && event.time > from && event.time <= world.time) {
+        if event.second == Some(1) { at_kitchens += 1; } else { at_counters += 1; }
+        if let [giver, diner, ..] = event.actors[..] { givers.insert(giver); fed.insert(diner); }
+    }
+    let mut living: Vec<(u32, a2_base::ids::PlayerId)> = world.players.iter().filter(|player| player.is_alive()).map(|player| (player.wallet, player.id)).collect();
+    living.sort_unstable();
+    let tenth = living.len().div_ceil(10);
+    let poorest_fed = living.iter().take(tenth).filter(|(_, id)| fed.contains(id)).count();
+    json!({"status":"measured","value":i64::try_from(at_counters + at_kitchens).expect("a count fits"),
+        "definition":"meals given for nothing in the seven days to the day read: a counter's leftovers ordered free, and places laid at a guild's soup kitchen",
+        "given":{"at_counters":at_counters,"at_soup_kitchens":at_kitchens,"givers":givers.len(),"fed":fed.len(),"poorest_tenth":tenth,"poorest_tenth_fed":poorest_fed}})
+}

@@ -375,6 +375,8 @@ world_policy!(CounterPolicy {
 world_policy!(PatronagePolicy {
     want_days: u8,
     want_markup: u16,
+    alms_below: u16,
+    alms_wait: u16,
 });
 
 world_policy!(MedicinePolicy {

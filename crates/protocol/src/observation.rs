@@ -213,7 +213,10 @@ contract! {
         /// The game of the place in season, ascending, with what is left of each.
         #[serde(default)] pub game: Vec<GameHere>,
         /// The counters here whose keepers are serving now, ascending by keeper.
-        #[serde(default)] pub counters: Vec<crate::CounterQuote> }
+        #[serde(default)] pub counters: Vec<crate::CounterQuote>,
+        /// The guilds that keep a lit soup kitchen here, ascending: where those in want are fed
+        /// for nothing at the guild meal.
+        #[serde(default)] pub soup_kitchens: Vec<a2_base::ids::GroupId> }
 
     /// A town's prices for bulk by the unit, each in the order of the stocks.
     pub struct StockQuotes { pub buy: [u32; 5], pub sell: [u32; 5] }

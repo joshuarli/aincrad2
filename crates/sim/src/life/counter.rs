@@ -220,6 +220,8 @@ impl World {
         counter.tally.takings = counter.tally.takings.saturating_add(price);
         if self.tuning_trace.is_some() { self.tuning_event(crate::tuning_trace::TuningEvent::Served { time: self.time, keeper, diner, location: at, item: kind, grade, price, counter: counter_kind }); }
         self.eat_or_drink(diner, kind, grade).expect("what could be eaten was checked");
+        // A dish the keeper asks nothing for is a meal given away: what the counter had left.
+        if !drink && price == 0 { self.meal_given(keeper, diner, kind, false, at); }
         let fine = self.content.fare.as_ref().map_or(u8::MAX, |fare| fare.fine_grade);
         // A fine dish is a meal remembered, and the one who served it with it.
         if !drink && grade >= fine {

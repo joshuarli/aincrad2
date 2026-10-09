@@ -216,6 +216,7 @@ Counted from the day the floor opens (day 0 for the first).
 | Meals served at counters (houses, stalls and bars), per living person per week | at least 1 | at least 2 | at least 3 |
 | Counters standing: houses, stalls and bars | at least 1 | at least 3 | at least 5 |
 | Drinks poured over a counter, of drinks drunk | at least 1% | at least 3% | at least 5% |
+| Meals given for nothing at counters and soup kitchens in the week | n/a | at least 1 | at least 1 |
 
 At 200 players about 1% of meals eaten were player-cooked and about 1% of fish caught
 went into a recipe. Those two rows are where the economy is known to be idle today.
@@ -237,6 +238,14 @@ fed so. Meals served at counters counts the dishes sold at houses, stalls and ba
 living person; counters standing counts the counters the living keep on the day; drinks
 poured over a counter is of every drink drunk, bottled or made. The bands of all four are
 starting proposals to be fixed against the first measured run.
+
+Meals given for nothing is a watch row read from the chronicle (`meal-given`) over the seven
+days to the day: a counter's leftovers ordered free and the places guilds' soup kitchens laid.
+Its `given` details split them by where, count the givers and the fed, and say how many of the
+poorest tenth of the living on the day (by the col they hold) were among the fed, which is how
+charity reaches the poorest-tenth guard. Soup kitchens can be turned away from everyone by an
+overlay setting the patronage rules' `alms-below` to 0; the guard read against such a batch
+says what the kitchens are worth to it.
 
 ## Cohesion
 

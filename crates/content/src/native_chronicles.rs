@@ -1550,6 +1550,12 @@ macro_rules! native_chronicles {
                 ingredient_kind: ItemKindId => value("ingredient-kind", ItemKind, false, 0),
                 price: i32 => second("price", Number, false, 0),
             }
+            MealGiven("meal-given", false, None) {
+                giver: PlayerId => actor("giver", Person, false, 0),
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+                kitchen: i32 => second("kitchen", Number, false, 0),
+            }
         }
     };
 }

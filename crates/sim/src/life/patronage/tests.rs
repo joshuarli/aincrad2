@@ -68,3 +68,118 @@ fn what_a_shop_sells_is_never_awaited_and_a_worse_catch_does_not_meet_an_order()
     assert!(told(&world, "ingredient-brought").is_empty());
     world.validate_invariants().unwrap();
 }
+
+/// A stall of P's in the town with three servings of porridge left at the day's end, kept for an
+/// hour at no price.
+fn leftovers() -> (World, ItemKindId) {
+    let mut world = world();
+    let dish = kind(&world.content, "Barley Porridge");
+    world.add_graded(P, dish, 1, 3, Some(crate::ledger::Source::Birth)).unwrap();
+    world.players[P.index()].activity = None;
+    let opened = a2_protocol::Act::OpenCounter { kind: a2_protocol::CounterKind::Stall, menu: vec![a2_protocol::MenuLine { kind: dish, price: 0 }] };
+    let report = world.apply(P, a2_protocol::Turn { acts: vec![opened], action: a2_protocol::Action::KeepCounter { hours: 1 } });
+    assert_eq!((report.act_failures, report.action_failure), (Vec::new(), None));
+    (world, dish)
+}
+fn order_free(world: &mut World, diner: PlayerId, dish: ItemKindId) -> Result<(), Failure> {
+    world.players[diner.index()].activity = None;
+    let report = world.apply(diner, a2_protocol::Turn { acts: vec![a2_protocol::Act::Order { keeper: P, kind: dish, grade: 1 }], action: a2_protocol::Action::Wait { minutes: 1 } });
+    world.players[diner.index()].activity = None;
+    report.act_failures.into_iter().next().map_or(Ok(()), |(_, failure)| Err(failure))
+}
+
+#[test]
+fn what_a_counter_has_left_is_eaten_free_by_whoever_orders_it_told_and_remembered_of_the_keeper() {
+    let (mut world, dish) = leftovers();
+    let here = world.players[P.index()].body.location;
+    let diners: Vec<PlayerId> = (1..world.players.len()).map(|raw| PlayerId(u32::try_from(raw).unwrap())).filter(|id| world.players[id.index()].body.location == here).take(3).collect();
+    assert_eq!(diners.len(), 3, "three people in the town to give it to");
+    // A diner with nothing at all is fed: the charity route for the insolvent. Col moves as a
+    // world that keeps its money moves it.
+    let poorest = diners[0];
+    let all = world.players[poorest.index()].wallet;
+    world.players[poorest.index()].wallet = 0;
+    world.players[P.index()].wallet += all;
+    let wallets: Vec<u32> = diners.iter().map(|id| world.players[id.index()].wallet).collect();
+    for &diner in &diners { order_free(&mut world, diner, dish).unwrap(); }
+    assert_eq!(diners.iter().map(|id| world.players[id.index()].wallet).collect::<Vec<_>>(), wallets, "nothing paid");
+    assert!(diners.iter().all(|id| world.players[id.index()].larder.tally.meals == 1), "each ate there");
+    assert!(held(&world, P, "Barley Porridge").is_empty() && diners.iter().all(|id| held(&world, *id, "Barley Porridge").is_empty()), "nothing left over, nothing carried");
+    assert_eq!(told(&world, "meal-given"), diners.iter().map(|id| (vec![P, *id], i32::from(dish.0), Some(0))).collect::<Vec<_>>());
+    // Three meals given are a deed, and those who saw it know it of the keeper.
+    let deed_fact = world.content.runtime.fact(a2_content::runtime::FactName::Deed).unwrap();
+    let fed = world.content.deeds.iter().find(|deed| deed.name == "fed-the-hungry").expect("the pack has the deed").id;
+    let key = crate::state::FactKey { kind: deed_fact, a: P.0, b: u32::from(fed.0) };
+    assert!(world.knowledge_of(diners[2], &key).is_some_and(|belief| belief.value >= 1));
+    world.validate_invariants().unwrap();
+}
+
+/// A guild of two at a hall in place 0 with a mess and a soup kitchen of `places`, and three
+/// outsiders there: two in want and one who is not. The members have eaten.
+struct Kitchen { world: World, table: crate::life::larder::fixture::Table, poor: PlayerId, poorer: PlayerId, comfortable: PlayerId }
+const LEADER: PlayerId = PlayerId(0);
+const MEMBER: PlayerId = PlayerId(1);
+fn kitchen(places: i16) -> Kitchen {
+    use a2_content::guilds::{GuildLevel, GuildStandardDef, GuildWorkDef};
+    let base = crate::guilds::tests::world();
+    let mut content = base.content.as_ref().clone();
+    content.population.count = 5;
+    content.names = (0..5).map(|id| format!("Person {id}")).collect();
+    let table = crate::life::larder::fixture::lay(&mut content);
+    content.dishes.iter_mut().find(|dish| dish.item == table.bread).unwrap().keeps = true;
+    content.guilds.levels = (0..6).map(|_| GuildLevel { members: 48, officers: 6, standards: 5, works: 10, ..Default::default() }).collect();
+    content.guilds.works = (0..16).map(|_| GuildWorkDef { cost: 20, upkeep: 5, effect: 2, ..Default::default() }).collect();
+    content.guilds.works[a2_protocol::GuildWork::SoupKitchen as usize].effect = places;
+    content.guilds.standards = (0..12).map(|_| GuildStandardDef { cost: 10, cooldown_days: 7, ..Default::default() }).collect();
+    content.dwellings.push(a2_content::DwellingDef { id: DwellingId(0), name: "Hall".into(), location: LocationId(0), rung: a2_content::DwellingRung::Lease, rent_weekly: Some(5), price: None, beds: 6, comfort: 2, features: Vec::new(), furnish_slots: 10, describe: String::new(), drawback: String::new() });
+    for name in ["guild-work-built", "meal-given"] {
+        content.chronicle_kinds.push(a2_content::ChronicleKindDef { id: ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()), name: name.into(), significance: 60, schema: crate::tests::shipped_schema(name), consequences: Vec::new(), magnitude_curve: None });
+    }
+    content.patronage.alms_below = 10;
+    content.resolve_runtime().unwrap();
+    let mut world = World::new(&content, &a2_battle::BattlePack::default(), 7);
+    crate::guilds::tests::accept(&mut world, LEADER, MEMBER);
+    world.groups[0].guild.level = 3; world.groups[0].guild.halls.push(DwellingId(0)); world.groups[0].purse = 100;
+    for work in [a2_protocol::GuildWork::Mess, a2_protocol::GuildWork::SoupKitchen] { world.build_work(LEADER, work, DwellingId(0)).unwrap(); }
+    // Two loaves that keep in the common store.
+    world.add_graded(LEADER, table.bread, 2, 2, Some(crate::ledger::Source::Birth)).unwrap();
+    world.group_stow(LEADER, &Bundle { goods: vec![Good::Graded { kind: table.bread, grade: 2, qty: 2 }] }).unwrap();
+    let (poor, poorer, comfortable) = (PlayerId(2), PlayerId(3), PlayerId(4));
+    // Col moves between people, as a world that keeps its money moves it: the poor keep a little.
+    for (who, keep) in [(poor, 6), (poorer, 2)] {
+        let spare = world.players[who.index()].wallet - keep;
+        world.players[who.index()].wallet = keep;
+        world.players[comfortable.index()].wallet += spare;
+    }
+    for person in &mut world.players { person.body.location = LocationId(0); person.larder.ate_today = false; }
+    for member in [LEADER, MEMBER] { world.players[member.index()].larder.ate_today = true; world.apply_condition(member, table.fed, 2); }
+    for outsider in [poor, poorer, comfortable] { world.apply_condition(outsider, table.hungry, 1); }
+    Kitchen { world, table, poor, poorer, comfortable }
+}
+fn ate(world: &World, who: PlayerId) -> bool { world.players[who.index()].larder.ate_today }
+
+#[test]
+fn a_soup_kitchen_feeds_those_in_want_the_poorest_first_from_the_pot_then_the_store_as_far_as_its_places() {
+    let Kitchen { mut world, table, poor, poorer, comfortable } = kitchen(8);
+    // The leader holds one serving of a pot cooked for the hall.
+    world.add_graded(LEADER, table.chowder, 3, 1, Some(crate::ledger::Source::Birth)).unwrap();
+    world.daily_guild_halls();
+    assert!(ate(&world, poorer) && ate(&world, poor), "both in want are fed");
+    assert!(!ate(&world, comfortable), "nobody is fed for nothing who could buy their supper");
+    assert_eq!(told(&world, "meal-given"), [(vec![LEADER, poorer], i32::from(table.chowder.0), Some(1)), (vec![LEADER, poor], i32::from(table.bread.0), Some(1))],
+        "the poorest from the pot, the next from the store, served by the member who is there");
+    assert_eq!(world.groups[0].store.iter().map(|lot| lot.good.clone()).collect::<Vec<_>>(), [Good::Graded { kind: table.bread, grade: 2, qty: 1 }]);
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_soup_kitchen_lays_no_more_places_than_it_has_and_none_with_nobody_of_the_guild_there() {
+    let Kitchen { mut world, poor, poorer, .. } = kitchen(1);
+    world.daily_guild_halls();
+    assert!(ate(&world, poorer) && !ate(&world, poor), "one place: the poorest");
+    let Kitchen { mut world, poor, poorer, .. } = kitchen(8);
+    for member in [LEADER, MEMBER] { world.players[member.index()].body.location = LocationId(1); }
+    world.daily_guild_halls();
+    assert!(!ate(&world, poorer) && !ate(&world, poor), "nobody to serve, nothing laid");
+    assert!(told(&world, "meal-given").is_empty());
+}
