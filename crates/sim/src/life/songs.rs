@@ -48,8 +48,10 @@ impl World {
         let key = self.song_key(subject, deed).ok_or(Failure::InvalidParams)?;
         let held = self.knowledge_of(maker, &key).filter(|held| held.value > 0 && held.confidence.get() >= self.content.tuning.assumption_confidence).ok_or(Failure::InvalidParams)?;
         if self.songs.iter().any(|song| song.town == at && song.subject == subject && song.deed == deed) { return Err(Failure::InvalidParams); }
-        let since = self.time.0.saturating_sub(a2_base::time::MINUTES_PER_DAY * u32::from(rules.song_days));
-        if self.songs.iter().any(|song| song.maker == maker && song.made.0 > since) { return Err(Failure::InvalidParams); }
+        // Measured as time elapsed since each song, so a song made in the run's first minute
+        // still counts against its maker.
+        let window = a2_base::time::MINUTES_PER_DAY * u32::from(rules.song_days);
+        if self.songs.iter().any(|song| song.maker == maker && self.time.0 - song.made.0 < window) { return Err(Failure::InvalidParams); }
         if self.songs.iter().filter(|song| song.town == at).count() >= usize::from(rules.songs_per_town) {
             let oldest = self.songs.iter().position(|song| song.town == at).expect("a town that sings has songs");
             self.songs.remove(oldest);

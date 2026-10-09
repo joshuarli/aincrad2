@@ -70,7 +70,10 @@ fn a_song_is_made_only_of_a_deed_held_and_loud_enough_and_gives_way_to_newer_one
     let most = usize::from(world.content.bar.songs_per_town);
     for raw in 0..u32::try_from(most).unwrap() {
         let (maker, subject) = (person(10 + raw), person(30 + raw));
-        world.time.0 += 1;
+        // A minute apart, the test standing in for the scheduler's wakes in between.
+        let next = world.time.plus_minutes(1);
+        world.queue.retain(|&(when, _), _| when >= next);
+        world.move_clock(next);
         witnessed(&mut world, maker, subject, last_blow);
         make(&mut world, maker, subject, last_blow).unwrap();
     }
@@ -86,8 +89,10 @@ fn a_song_is_made_only_of_a_deed_held_and_loud_enough_and_gives_way_to_newer_one
 /// that S in the other world refuses.
 #[test]
 fn a_song_reaches_the_whole_room_and_its_hero_is_welcomed_by_those_who_heard_it() {
-    let (hero, listener) = (person(2), person(3));
+    let hero = person(2);
     let room: Vec<PlayerId> = (3..10).map(person).collect();
+    // The listener is someone in the room with no tie to the hero: people begin with friends.
+    let listener = { let world = world(); room.iter().copied().find(|&id| world.players[id.index()].relations.iter().all(|tie| tie.to != hero)).expect("someone in the room who does not know the hero") };
     let scene = |song: bool| {
         let mut world = world();
         let last_blow = deed(&world, "boss-last-attack");
