@@ -1098,32 +1098,82 @@
         "floors/9/library.kdl"
       ],
       "before_transcript": ".work/compiler-review/current-cards-life-owner96c-after.log",
-      "qualification": "Fresh reimport/transaction/dry-run focused rerun pending; cardinal production battle fingerprint unchanged by the ownership comment."
+      "qualification": "Strict source no-change PASS after additional exact author-history town/waters/traits promotions. Supported fear-cause registry fix remains independently retained; the earlier false fear/trait ownership diagnosis is not reclassified as this separate source divergence."
+    },
+    {
+      "subcase": "shared_default_power_dependency_red_to_green",
+      "layer": "semantic review invalidation",
+      "fixture": "crates/battlelab/src/audit.rs::default_weapon_power_changes_invalidate_an_implicit_power_attack_contract",
+      "before": "0/1 expected failure: changing shared power1050 to1051 left implicit Punch contract digest unchanged",
+      "after": "8/8 complete review checker suite PASS, same exact fixture now detects changed stat:power and consumer digest",
+      "before_transcript": ".work/compiler-review/shared-default-power-before.log",
+      "after_transcript": ".work/compiler-review/current-checker8-shared-defaults-final.log",
+      "mechanism": "Every category context includes effective core/rules/facts/attributes/stats/gauges/capacities. Implicit source defaults cannot omit their shared rule dependency."
+    },
+    {
+      "subcase": "current_cards_archival_closure",
+      "layer": "Cards authoring/import",
+      "result": "currentimport4/4; archived11/11 each exact1; life malformed/schema/list controls5/5; life integration4/4 allPASS",
+      "transcripts": [
+        ".work/compiler-review/current-cards4-frozen-manual-shelf-after.log",
+        ".work/compiler-review/final-archived-cards-results.json",
+        ".work/compiler-review/current-cards-life-checker-manual-after.log",
+        ".work/compiler-review/current-cards-life-typed-after.log"
+      ],
+      "manual_paths": [
+        "floors/1/larder.kdl",
+        "floors/1/library.kdl",
+        "floors/1/town.kdl",
+        "floors/1/waters.kdl",
+        "floors/10/library.kdl",
+        "floors/2/library.kdl",
+        "floors/3/library.kdl",
+        "floors/4/library.kdl",
+        "floors/5/library.kdl",
+        "floors/6/library.kdl",
+        "floors/7/library.kdl",
+        "floors/8/library.kdl",
+        "floors/9/library.kdl",
+        "rules/world/traits.kdl"
+      ],
+      "ownership_provenance": {
+        "2dcaf633": "larder/tavern/fish prices deliberately tuned; stale generated MARK removed only from those three files",
+        "3820359d": "authored Lavish trait rank wording retained",
+        "b5fe29f0": "authored Steadiness nerve modifiers retained"
+      },
+      "assertions": "Exact complete source snapshot survives reimport; exact kept paths/contents match manual ownership; marked stale habit actually changes24 to25 then is restored; imported versus manual shelves checked separately; failed build and dry-run preserve source. Actual typed table/card names replace old manual-extra counts. Superseded diagnostics must name actual authored manual item/chest identities, and malformed controls still reject."
+    },
+    {
+      "subcase": "source_owner_experience_provenance",
+      "layer": "production species review",
+      "ruin_trooper": "Exact owner96c experience5\u21929 applied; matches ordinary world mapping, source/body/text edits retained",
+      "quarry_seam_mason": "Existing18 retained despite ordinary mapped25, because authored level-six reference must hit the disabled Mason. Actual attribute and override rationale are explicit in review with exact World combat mapping fixture; no broad normalization or production exception branch."
     }
   ],
   "current_integration": {
     "revision": "898521c03b201d73004c5d9cadbef4e8da273f88 + shared uncommitted changes",
     "semantic_compiler": "27/27 PASS9.51s on freshly built Cardinal333 artifact, current-semantic27-report.log; final source-frozen gate pending.",
-    "cards_import": "4/4 passed with current linked narration compiler. Sample old-floor dependencies cleaned only in fixture; production reimport preserves hand-authored mechanics and original received JSON.",
-    "runtime_source": "40/40 full campaign audit regressions PASS0.85s on current report/privacy native artifact; current-audit40-report.log. Includes exact mounted fists, local grip, finite gel source, giant brain dependency,12 material subcases, carryover and actual injury prose. Runtime owner latest trace-only numeric correction cannot change these source/wound/events semantics; final frozen qualification remains pending.",
-    "final_frozen_gate": "pending",
+    "cards_import": "Final currentimport4/4 PASS4.06s, current-cards4-frozen-manual-shelf-after.log. Exact marked Urbus shelf is excluded from reimport inventory; exact manual Tolbana stock retained. Strict unchanged whole-source snapshot remains.",
+    "runtime_source": "Final40/40 PASS0.83s, current-audit40-frozen-after.log after ownerXP9; contains source/grip/contact/eyes/life/material/real-term/carryover/snapshot boundaries. Runtime owner later77 native source-slot rejection proof remains separate.",
+    "final_frozen_gate": "Owned focused compiler/Cards/material/review checks complete; root integrated repository gate, matrix and world campaign qualification pending.",
     "production_review": {
       "contracts": 2081,
       "field_subjects": 15302,
-      "production_fingerprint": "3180e358015fda7a9b44533f4c0cb58dfaeb5addc90c57dc2d31282fcd9822a1",
-      "review_sha256": "0074cb84c6933fcf33be7332c40256bdd1ebff77db6b00e273029f1e9c32b529",
+      "production_fingerprint": "157672b155eafc59d08e041fab9d3311f401b4e3d04d812ff7f6e824a435bb7e",
+      "review_sha256": "0ca7b896a2cf568a65410b57ef5bf4e8314adfc5bf4aa957b496a4dc828644ad",
       "command": "target/iteration-test/battlelab audit --layer content; python3 .work/compiler-review/review.py; target/iteration-test/battlelab audit --layer content --check",
-      "result": "report/fact policy check passed before adding complete required ability.effects subject; current15302subject review awaits fresh validator CLI/check",
-      "transcript": ".work/compiler-review/current-review-report-check.log",
-      "scope": "Every named production contract and required field includes its actual mechanism, disposition, evidence and checked fixture reference. Fixture presence does not establish runtime execution; final focused results are recorded separately."
+      "result": "passed after exact owner Ruin Trooper experience9 and all shared effective scalar dependencies",
+      "transcript": ".work/compiler-review/current-review-shared-defaults-final-check.log",
+      "scope": "2081 actual named contracts,15302 required field subjects including complete ordered effect trees, actual species attributes/scales and named Mason18 override. Review fixture validation and actual execution evidence remain distinct."
     },
-    "native_source_delivery_control": "Runtime owner final native75/75 GREEN, including38physics/root19/cardinality restore/foreign-body rejection; .work/battle-completion/native-current-all-final.log. Native stats/pipeline source frozen; production matrix qualification pending.",
+    "native_source_delivery_control": "Parent native75/75 earlier GREEN, latest77 source-slot alias/order boundary proof owned by parent; STATUS final count/log updated by parent. Focused production40/40 independently GREEN.",
     "unique_brain_policy": "15 further single-brain production bodies explicitly anchor mainclock0 on their controller; multihead and tail clocks preserved. Missing-controller compiler RED reproduced and validator GREEN in24testbatch. Reviewed importer emits source0 for its unique head template without inventing tissue; latest Cards rerun pending Cargo slot.",
     "transitive_source_diagnostics": "26/26 final-scanner semantic batch PASS. Species Trigger-to-weapon and sourceless periodic/applied status callbacks reject; native TRIGGER_DEPTH policy preserved. Environment reactions retain their real incoming context.",
     "delivery_tick_range": "Authored projectile startup+travel overflow negative and representable maximum positive passed within27 semantic batch; runtime later deadline limits are tested by native owner.",
     "biography": "Truthful scarred-hand/hand-loss/abandonment focused fixture PASS1/1, current-biography-final.log0.56s.",
-    "archived_cards": "Fresh import4 PASS and11 exact archived frontier/life RED transcripts retained. Owner96c Cards closure adopted by per-file3way: supported stress cause registry, explicit superseded manual declarations, narrow deepen shortcut removal and actual3-tier/visible-climb fixtures. New15case rerun pending; no generic stripping or ownership fallback.",
-    "material_acceptance": "Mandatory material3/3 with12 exact subcases PASS and included in fullaudit40/40 PASS; current-audit40-report.log plus focused current-material-{plant,wing,undead}.log."
+    "archived_cards": "11/11 archived exact cases PASS, each executed exactly1 test; final-archived-cards-results.json + per-case RED/transcripts. Owner96c importer supported stress cause/manual declarations/deepen repairs retained. Four exact proven hand conversions promoted to manual ownership; no received JSON changes or broad fallback.",
+    "material_acceptance": "3 named material fixtures with12 exact subcases PASS and included in final40/40; real wound events, retained origins, blood and actual injury vocabulary asserted.",
+    "review_checker": "8/8 PASS4.98s current-checker8-shared-defaults-final.log; full effect omission, exact implicit default-power stale dependency, fact policy, missing/stale/impossible evidence, normalized names and production-layer alias controls."
   },
   "classified_archived_causes": [
     {

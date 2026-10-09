@@ -570,6 +570,8 @@ justified once; each row still contains its own actual values and deviation dige
 Every ability must include its complete ordered effect tree, nested conditions
 and followups, with the actual parameters and mechanical meaning. A digest alone
 cannot replace this effect review.
+Shared attribute, stat, gauge and capacity definitions participate in each named
+contract, including effects that inherit weapon power without naming its stat.
 Run `battlelab audit --check` after any mechanical content edit. Missing or stale
 rows and impossible field/fixture references fail. Adding a row with a missing
 mechanism fails too. Update the actual mechanism or correct its wording, review
