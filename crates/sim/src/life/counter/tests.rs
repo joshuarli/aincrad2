@@ -297,6 +297,20 @@ fn many_diners_for_few_servings_are_each_served_once_in_the_order_their_turns_co
     world.validate_invariants().unwrap();
 }
 
+#[test]
+fn a_diner_whose_pantry_has_no_place_is_refused_before_anything_moves() {
+    let mut world = stall();
+    let dish = porridge(&world);
+    let room = crate::life::MAX_PANTRY - world.players[Q.index()].larder.pantry.len();
+    let kinds: Vec<ItemKindId> = world.content.ingredients.iter().map(|raw| raw.item).filter(|kind| *kind != dish && !world.players[Q.index()].larder.pantry.iter().any(|held| held.kind == *kind)).take(room).collect();
+    for kind in kinds { world.add_graded(Q, kind, 2, 1, Some(crate::ledger::Source::Birth)).unwrap(); }
+    assert_eq!(world.players[Q.index()].larder.pantry.len(), crate::life::MAX_PANTRY);
+    let (wallet, stock) = (world.players[Q.index()].wallet, held(&world, P, "Barley Porridge"));
+    assert_eq!(order(&mut world, Q, dish, 1), Err(Failure::NoRoom));
+    assert_eq!((world.players[Q.index()].wallet, held(&world, P, "Barley Porridge")), (wallet, stock));
+    world.validate_invariants().unwrap();
+}
+
 /// The cold start: a town just opened, a dozen people arrived in it with their purses, no cook
 /// among them but one who has only just taken the craft up, and nothing cooked on any shelf.
 /// Run by the people themselves for their first day and a half.
