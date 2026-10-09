@@ -561,6 +561,8 @@ mod tests {
         content.pastimes.push(PastimeDef { id: SONG, name: "singing".into(), title: "singing".into(), describe: String::new(), needs: Some(PastimeNeed::HouseEvent), fee: 4, eases_per_hour: 11, leaves: None, company: Company::Together, liked_by: vec![(regular, 100)], also_gives: None });
         content.pastime_tastes.push(PastimeTasteDef { pastime: SONG, temperament: Vec::new(), wants: Vec::new(), outdoors: false, rests: false, feast: false, min_age: 0, house_night: Some(2), gathering: false });
         content.locations[TOWN.index()].tavern_sessions = vec![(1140, 1260)];
+        let hang_out = VerbId(u16::try_from(content.verbs.len()).unwrap());
+        content.verbs.push(a2_content::VerbDef { id: hang_out, name: "hang-out".into(), kind: a2_content::VerbKind::Action, resolver: "hang-out".into(), describe: "Talk".into(), min_minutes: 30, max_minutes: 120, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
         let mut actor = person(50);
         actor.time = Clock { day: 2, minute_of_day: 1150 };
         actor.here.life.tavern = Some(TavernHere { keeper, guild: None, rent: 100, standing: 400, rooms: 0, rooms_free: 0, events: vec![HouseEventHere { slot: 0, pastime: SONG }], credit: 0, barred: false });

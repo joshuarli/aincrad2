@@ -179,7 +179,12 @@ mod tests {
 
     #[test]
     fn whoever_takes_a_term_takes_up_its_skill_in_the_same_turn() {
-        let mut scene=scene();
+        // A whole turn is decided here, and a turn ends by setting the person's policy, read off these curves.
+        let mut content=scene().content;
+        for (name,points) in [("policy-potion-by-boldness",[(0,600),(1000,200)]),("policy-retreat-by-boldness",[(0,500),(1000,100)]),("policy-talk-by-sociability",[(0,0),(1000,4)]),("policy-share-by-greed",[(0,0),(1000,2)])] {
+            content.curves.push(a2_content::CurveDef {id:a2_base::ids::CurveId(u16::try_from(content.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&points).unwrap()});
+        }
+        let mut scene=Scene::new(content);
         let proposal=Proposal::Apprenticeship {skill:SMITHING,fee:20,days:14,at:TOWN,window:Window {start:scene.time,end:scene.time.plus_minutes(60)}};
         scene.offered_lesson(MASTER,PUPIL,proposal);
         let turn=crate::agent::decide(&scene.observation(PUPIL),&scene.content);
