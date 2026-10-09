@@ -26,7 +26,7 @@ pub struct Contract {
 }
 
 fn kdl_value(value:&KdlValue)->Value {
-    match value {KdlValue::String(text)=>json!(text),KdlValue::Bool(flag)=>json!(flag),KdlValue::Integer(integer)=>json!(integer.to_string())}
+    match value {KdlValue::String(text)=>json!(text),KdlValue::Bool(flag)=>json!(flag),KdlValue::Integer(integer)=>json!(integer.to_string()),KdlValue::UnsignedInteger(integer)=>json!(integer.to_string())}
 }
 
 // Canonical authored names survive dense-ID shifts. Numeric values are decimal strings
@@ -222,6 +222,12 @@ pub fn check(content:&Path,review_path:&Path,root:&Path)->Result<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn authored_integers_keep_exact_signed_and_unsigned_domains() {
+        assert_eq!(kdl_value(&KdlValue::Integer(i64::MIN)),json!(i64::MIN.to_string()));
+        assert_eq!(kdl_value(&KdlValue::UnsignedInteger(u64::MAX)),json!(u64::MAX.to_string()));
+    }
     use crate::lab::Lab;
     fn fixture()->Fixture {Fixture {path:"crates/battlelab/src/audit.rs".into(),test:"review_rejects_missing_stale_and_impossible_evidence".into()}}
     fn reviewed()->(Contract,Review) {

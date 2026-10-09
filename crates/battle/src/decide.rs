@@ -297,10 +297,11 @@ mod tests {
         pack.doctrine_scoring.threat_damage_bonus=i32::MAX;
         pack.doctrine_scoring.threat_damage_cap=u8::MAX;
         view.enemies.push(crate::perception::Perceived {id:ActorId(1),life:Some(LifeState::Active),pressed_by:u8::MAX,threat:u8::MAX,..Default::default()});
-        view.legal[0].target=Some(ActorId(1));
-        assert_eq!(Doctrine::new(&pack).utility(&view,&pack.doctrines[0],view.legal[0]),i32::MAX);
+        let mut choice=view.legal.first().unwrap();
+        choice.target=Some(ActorId(1));
+        assert_eq!(Doctrine::new(&pack).utility(&view,&pack.doctrines[0],choice),i32::MAX);
         pack.doctrines[0].utility[0].1=i32::MIN;
-        assert_eq!(Doctrine::new(&pack).utility(&view,&pack.doctrines[0],view.legal[0]),i32::MIN);
+        assert_eq!(Doctrine::new(&pack).utility(&view,&pack.doctrines[0],choice),i32::MIN);
     }
 
     #[test]

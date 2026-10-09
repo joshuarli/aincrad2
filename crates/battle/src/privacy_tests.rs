@@ -66,3 +66,37 @@ fn malformed_foreign_cue_body_is_rejected_before_its_part_is_indexed() {
     assert!(result.is_ok(),"a cue cannot index a later actor's body before that body is validated");
     assert!(result.unwrap().is_err());
 }
+
+#[test]
+fn every_late_ability_and_target_is_offered_and_the_last_pair_submits() {
+    use std::collections::BTreeSet;
+    use crate::{ActionIntent,Step,TargetSpec};
+    let (mut pack,mut setup)=fixture(false);
+    pack.abilities.push(pack.abilities[1].clone());
+    pack.species[0].abilities=vec![AbilityId(1),AbilityId(2)];
+    setup.arena.bands=1;setup.limits.max_events=20_000;
+    let enemy=setup.combatants[1].clone();
+    setup.combatants.truncate(1);
+    for raw in 1..=70 {
+        let mut actor=enemy.clone();actor.id=ActorId(raw);actor.placement.band=0;
+        setup.combatants.push(actor);
+    }
+    let mut battle=Battle::try_new(&pack,&setup,Recorder::Log).unwrap();
+    let request=match battle.advance() {Step::Need(request)=>request,Step::Done(_)=>panic!("intact opponents need a decision")};
+    assert_eq!(request.actor,ActorId(0));
+    let expected:BTreeSet<_>=std::iter::once((AbilityId(0),None))
+        .chain([AbilityId(1),AbilityId(2)].into_iter().flat_map(|ability|(1..=70).map(move |raw|(ability,Some(ActorId(raw)))))).collect();
+    let actual:BTreeSet<_>=request.view.legal.iter().map(|choice|(choice.ability,choice.target)).collect();
+    assert_eq!(request.view.legal.len(),141);
+    assert_eq!(actual,expected,"every authored enemy technique can choose every visible in-range opponent");
+    let selected=request.view.legal.iter().find(|choice|choice.ability==AbilityId(2)&&choice.target==Some(ActorId(70))).unwrap();
+    let mut restored=Battle::try_restore(&pack,&battle.snapshot()).unwrap();
+    assert_eq!(view(&restored).legal,request.view.legal);
+    let intent=ActionIntent {instance:selected.instance,generation:selected.generation,ability:selected.ability,targets:TargetSpec::Actors(vec![ActorId(70)]),aim:None,stance:None};
+    for current in [&mut battle,&mut restored] {
+        current.submit(request.actor,intent.clone()).unwrap();
+        assert!(current.log().events.iter().any(|event|matches!(&event.kind,crate::EventKind::ActionStarted {actor:ActorId(0),ability:AbilityId(2),target:Some(ActorId(70)),..})));
+    }
+    assert_eq!(battle.snapshot(),restored.snapshot());
+    assert_eq!(battle.log(),restored.log());
+}

@@ -538,3 +538,135 @@ fn attack_trace_uses_the_physical_sources_accuracy_and_its_actual_contributors()
     let detail=battle.st.trace.records.iter().rev().find_map(|record|match &record.detail {crate::record::Detail::Stat {actor:ActorId(0),stat:StatId(0),value,parts}=>Some((*value,parts)),_=>None}).unwrap();
     assert_eq!(detail.0,500,"a released payload retains its measured accuracy");assert!(detail.1.is_empty(),"current modifiers cannot explain a previous release snapshot");
 }
+
+#[cfg(test)]
+mod literal_acceptance {
+    use super::*;
+    use crate::{ActionIntent,TargetSpec,Step};
+    use crate::record::{Condition,Degree,EventKind};
+
+    fn intent(legal:crate::LegalIntent)->ActionIntent {
+        ActionIntent {instance:legal.instance,generation:legal.generation,ability:legal.ability,targets:legal.target.map_or(TargetSpec::SelfOnly,|actor|TargetSpec::Actors(vec![actor])),aim:None,stance:None}
+    }
+    fn wait(battle:&mut Battle<'_>,request:crate::ChoiceRequest) {
+        let legal=request.view.legal.iter().find(|legal|legal.ability==AbilityId(0)).expect("every live clock can wait");
+        battle.submit(request.actor,intent(legal)).unwrap();
+    }
+    fn finish(battle:&mut Battle<'_>)->Outcome {
+        loop {match battle.advance() {Step::Need(request)=>wait(battle,request),Step::Done(outcome)=>return *outcome}}
+    }
+    fn contact(power:i32,channel:ChannelId)->DamageSpec {
+        DamageSpec {power:Power::Fixed(power),scale:1000,accuracy:1000,channel:Some(channel),penetration:0,unavoidable:false,guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new()}
+    }
+
+    #[test]
+    fn part_63_on_clock_255_is_offered_submitted_restored_and_delivers_contact() {
+        let (mut pack,mut setup)=super::completion::weapons(Delivery::Contact);
+        pack.abilities[0].active=1;pack.abilities[1].costs.clear();pack.abilities[1].effects=vec![Effect::Damage(contact(100,ChannelId(0)))];
+        pack.rules.crit_margin=i32::MAX;setup.limits.max_events=100_000;setup.limits.max_ticks=3;
+        let prototype=pack.bodies[0].parts[0].clone();
+        pack.bodies[0].parts=(0..64).map(|part|PartDef {source:if part==63 {Some(255)}else if part==0 {Some(0)}else {None},..prototype.clone()}).collect();
+        pack.species[0].sources=(0..256).map(|clock|format!("source-{clock}")).collect();
+        let mut piece=setup.combatants[0].equipment[0];piece.part=Some(PartId(63));piece.quality=1000;setup.combatants[0].equipment=vec![piece];
+        let mut battle=Battle::new(&pack,&setup,Recorder::Full);
+        assert_eq!(battle.st.actors[0].parts.len(),64);assert_eq!(battle.st.actors[0].clocks.len(),256);
+        let mut earlier=0;
+        let (actor,selected)=loop {
+            let Step::Need(request)=battle.advance() else {panic!("the last clock must receive its ordinary decision")};
+            if request.actor==ActorId(0)&&request.view.me.clock==255 {
+                let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)&&legal.target==Some(ActorId(1))).expect("last physical source offers its strike");
+                assert_eq!((selected.source.clock,selected.source.part),(255,Some(PartId(63))));break (request.actor,selected);
+            }
+            assert!(!request.view.legal.iter().any(|legal|legal.ability==AbilityId(1)),"a bound strike cannot leak onto an earlier clock");
+            earlier+=1;wait(&mut battle,request);
+        };
+        assert_eq!(earlier,255);
+        let mut strike=intent(selected);strike.targets=TargetSpec::Part {actor:ActorId(1),part:PartId(0)};
+        battle.submit(actor,strike).unwrap();let mut restored=Battle::restore(&pack,&battle.snapshot());
+        let original=finish(&mut battle);let resumed=finish(&mut restored);
+        assert_eq!(original.state_digest,resumed.state_digest);assert_eq!(original.log_digest,resumed.log_digest);assert_eq!(original.impacts,resumed.impacts);
+        assert_eq!(resumed.impacts.len(),1);let impact=&resumed.impacts[0];
+        assert_eq!((impact.attacker,impact.source,impact.target,impact.part),(ActorId(0),Some(PartId(63)),ActorId(1),Some(PartId(0))));
+        assert_eq!((impact.degree,impact.structural,impact.vitality),(Degree::Hit,100,100));
+        let resolved=resumed.log.events.iter().find(|event|matches!(event.kind,EventKind::ActionResolved {actor:ActorId(0),ability:AbilityId(1),source} if source==selected.source)).expect("the exact last source resolves");
+        let attack=&resumed.log.events[impact.cause.index()];assert_eq!(attack.cause,Some(resolved.id));
+        assert_eq!(restored.st.actors[0].parts[63].condition,Condition::Sound);
+    }
+
+    #[test]
+    fn height_zero_and_one_profiles_contact_standing_prone_and_low_bodies() {
+        for (name,prone,low,allowed_height) in [("standing-human",false,false,1u8),("prone-human-torso",true,false,0u8),("low-creature-head",false,true,0u8)] {
+            let (mut pack,mut setup)=super::completion::weapons(Delivery::Contact);
+            pack.rules.crit_margin=i32::MAX;pack.abilities[0].active=1;setup.limits.max_ticks=3;
+            pack.tags.extend(["torso".into(),"head".into(),"leg".into()]);
+            let prototype=pack.bodies[0].parts[0].clone();
+            pack.bodies[0].parts=vec![PartDef {height:1,tags:vec![TagId(1)],..prototype.clone()},PartDef {height:2,tags:vec![TagId(2)],..prototype.clone()},PartDef {height:0,tags:vec![TagId(3)],..prototype.clone()}];
+            if low {
+                let mut body=pack.bodies[0].clone();body.parts=vec![PartDef {height:0,tags:vec![TagId(2)],..prototype}];pack.bodies.push(body);
+                let mut species=pack.species[0].clone();species.body=BodyPlanId(1);pack.species.push(species);
+                setup.combatants[1].body=BodyPlanId(1);setup.combatants[1].species=SpeciesId(1);
+            }
+            if prone {pack.statuses.push(StatusDef {name:"prone".into(),helpless:true,duration:100,..Default::default()});setup.combatants[1].start_statuses.push((StatusId(0),100));}
+            let restricted=if low {TagId(2)}else{TagId(1)};
+            pack.abilities[1].height=Some(0);pack.abilities[1].restricted=Some(restricted);pack.abilities[1].costs.clear();pack.abilities[1].effects=vec![Effect::Damage(contact(100,ChannelId(0)))];
+            let mut middle=pack.abilities[1].clone();middle.name="middle-profile".into();middle.height=Some(1);pack.abilities.push(middle);pack.families[0].abilities.push(AbilityId(2));
+            setup.combatants[0].equipment.truncate(1);setup.combatants[0].equipment[0].quality=1000;
+            let mut battle=Battle::new(&pack,&setup,Recorder::Full);let Step::Need(request)=battle.advance() else {panic!("{name}: attacker must decide")};
+            assert_eq!(request.actor,ActorId(0));let allowed=AbilityId(1+u16::from(allowed_height));let forbidden=AbilityId(2-u16::from(allowed_height));
+            assert!(!request.view.legal.iter().any(|legal|legal.ability==forbidden&&legal.target==Some(ActorId(1))),"{name}: wrong height cannot be offered");
+            let index=battle.st.actors[0].abilities.iter().position(|known|known.ability==forbidden).unwrap();
+            let bad=ActionIntent {instance:AbilityInstanceId(index as u32),generation:battle.st.actors[0].abilities[index].generation,ability:forbidden,targets:TargetSpec::Part {actor:ActorId(1),part:PartId(0)},aim:None,stance:None};
+            let before=battle.snapshot();assert!(battle.submit(request.actor,bad).is_err(),"{name}");assert_eq!(battle.snapshot(),before,"{name}: invalid profile cannot spend or advance");
+            let selected=request.view.legal.iter().find(|legal|legal.ability==allowed&&legal.target==Some(ActorId(1))).expect("matching height is offered");
+            let mut strike=intent(selected);strike.targets=TargetSpec::Part {actor:ActorId(1),part:PartId(0)};battle.submit(request.actor,strike).unwrap();let outcome=finish(&mut battle);
+            assert_eq!(outcome.impacts.len(),1,"{name}");let impact=&outcome.impacts[0];
+            assert_eq!((impact.ability,impact.target,impact.part,impact.degree),(Some(allowed),ActorId(1),Some(PartId(0)),Degree::Hit),"{name}");
+            assert_eq!((impact.structural,impact.vitality),(100,100),"{name}: legal height must deliver real contact");
+            assert_eq!(outcome.carryover[1].vitality,900,"{name}");
+            assert!(outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::ActionResolved {actor:ActorId(0),ability,source} if ability==allowed&&source==selected.source)),"{name}");
+        }
+    }
+
+    #[test]
+    fn fresh_cutting_depth_distinguishes_ruin_from_severance_after_blunt_weakening() {
+        for (cut,severed) in [(100,false),(400,true)] {
+            let mut pack=pack();let mut setup=setup();pack.rules.opening_ticks=0;pack.rules.crit_margin=i32::MAX;pack.abilities[0].active=1;setup.limits.max_events=5000;setup.limits.max_ticks=10;
+            pack.tags.extend(["attachment".into(),"vital".into()]);pack.core.tag_vital=Some(TagId(2));pack.bodies[0].engage=2;
+            pack.bodies[0].parts=vec![PartDef {integrity:1000,vital_share:0,severable:true,source:Some(0),tags:vec![TagId(1)],weight:1,..Default::default()},PartDef {integrity:1000,vital_share:0,parent:Some(PartId(0)),tags:vec![TagId(2)],weight:1,..Default::default()}];
+            pack.channels[0].name="blunt".into();pack.channels.push(ChannelDef {name:"slash".into(),sever_at:1000,..Default::default()});
+            for (name,power,channel) in [("blunt-weakening",900,ChannelId(0)),("fresh-cut",cut,ChannelId(1))] {
+                pack.abilities.push(AbilityDef {name:name.into(),target:TargetKind::Enemy,aimable:true,restricted:Some(TagId(1)),startup:1,recovery:100,effects:vec![Effect::Damage(contact(power,channel))],..Default::default()});
+            }
+            let mut target=setup.combatants[1].clone();target.id=ActorId(2);target.equipment.clear();setup.combatants[1].side=SideId(0);setup.combatants.push(target);
+            for (index,actor) in setup.combatants.iter_mut().enumerate() {actor.equipment.clear();actor.damage_origin=Some(DamageOriginId(index as u32));actor.origins=vec![(DamageOriginId(index as u32),Some(actor.id))];}
+            setup.combatants[0].build.abilities=vec![AbilityId(1)];setup.combatants[1].build.abilities=vec![AbilityId(2)];
+            let mut battle=Battle::new(&pack,&setup,Recorder::Full);let mut committed=[false;2];let mut selected=[None;2];
+            let outcome=loop {
+                match battle.advance() {
+                    Step::Done(outcome)=>break *outcome,
+                    Step::Need(request)=>{
+                        let actor=request.actor.index();
+                        if actor<2&&!committed[actor]&&(actor==0||request.view.now>=2) {
+                            if actor==1 {assert_eq!(battle.st.actors[2].parts[0].damage,900);assert_eq!(battle.st.actors[2].parts[0].condition,Condition::Crippled);assert_eq!(battle.st.actors[2].parts[1].condition,Condition::Sound);assert_eq!(battle.st.actors[2].life,LifeState::Active);}
+                            let choice=request.view.legal.iter().find(|legal|legal.ability==AbilityId(actor as u16+1)&&legal.target==Some(ActorId(2))).unwrap_or_else(||panic!("the weakened attachment must be targetable: actor={actor}, tick={}, offers={:?}, enemies={:?}, target_engaged={:?}, actor_engaged={:?}, capacity={}",request.view.now,request.view.legal.iter().collect::<Vec<_>>(),request.view.enemies,battle.st.actors[2].engaged,battle.st.actors[actor].engaged,pack.bodies[0].engage));
+                            selected[actor]=Some(choice.source);let mut strike=intent(choice);strike.targets=TargetSpec::Part {actor:ActorId(2),part:PartId(0)};battle.submit(request.actor,strike).unwrap();committed[actor]=true;
+                        } else {wait(&mut battle,request);}
+                    }
+                }
+            };
+            assert_eq!(committed,[true,true]);assert_eq!(outcome.impacts.len(),2);
+            for (index,force) in [900,cut].into_iter().enumerate() {let impact=&outcome.impacts[index];assert_eq!((impact.attacker,impact.source,impact.part,impact.degree,impact.structural,impact.vitality),(ActorId(index as u16),Some(PartId(0)),Some(PartId(0)),Degree::Hit,force,0));let attack=&outcome.log.events[impact.cause.index()];let resolved=&outcome.log.events[attack.cause.expect("contact belongs to a resolved action").index()];assert!(matches!(resolved.kind,EventKind::ActionResolved {actor,source,..} if actor==ActorId(index as u16)&&Some(source)==selected[index]));}
+            let damage=outcome.log.events.iter().find(|event|matches!(event.kind,EventKind::DamageApplied {target:ActorId(2),by:Some(ActorId(1)),part:Some(PartId(0)),channel:ChannelId(1),amount,..} if amount==cut)).unwrap();
+            assert_eq!(damage.cause,Some(outcome.impacts[1].cause));
+            let change=outcome.log.events.iter().find(|event|matches!(event.kind,EventKind::PartConditionChanged {actor:ActorId(2),part:PartId(0),from:Condition::Crippled,to:Condition::Gone})).unwrap();assert_eq!(change.cause,Some(damage.id));
+            let terminal=outcome.log.events.iter().filter(|event|matches!(event.kind,EventKind::PartSevered {actor:ActorId(2),part:PartId(0),..}|EventKind::PartDestroyed {actor:ActorId(2),part:PartId(0),..})).collect::<Vec<_>>();assert_eq!(terminal.len(),1);assert_eq!(terminal[0].cause,Some(change.id));
+            assert_eq!(matches!(terminal[0].kind,EventKind::PartSevered {by:Some(ActorId(1)),..}),severed);
+            if !severed {assert!(matches!(terminal[0].kind,EventKind::PartDestroyed {by:Some(ActorId(1)),..}));}
+            assert_eq!(outcome.log.events.iter().filter(|event|matches!(event.kind,EventKind::PartConditionChanged {actor:ActorId(2),part:PartId(1),to:Condition::Gone,..})&&event.cause==Some(change.id)).count(),1);
+            assert!(battle.st.actors[2].parts.iter().all(|part|part.condition==Condition::Gone&&part.detached==severed));
+            assert_eq!(battle.st.actors[2].parts[0].origin,Some(DamageOriginId(1)));assert_eq!(battle.st.actors[2].parts[0].cause,Some(damage.id));assert_eq!(battle.st.actors[2].life,LifeState::Dead);
+            assert_eq!(outcome.deaths.len(),1);assert_eq!((outcome.deaths[0].target,outcome.deaths[0].by,outcome.deaths[0].origin),(ActorId(2),Some(ActorId(1)),Some(DamageOriginId(1))));
+            let deaths=outcome.log.events.iter().filter(|event|matches!(event.kind,EventKind::Died {actor:ActorId(2),by:Some(ActorId(1))})).collect::<Vec<_>>();assert_eq!(deaths.len(),1);assert_eq!(deaths[0].id,outcome.deaths[0].cause);assert_eq!(deaths[0].cause,Some(damage.id));
+        }
+    }
+}

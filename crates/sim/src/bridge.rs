@@ -833,13 +833,14 @@ mod chosen_tests {
     use a2_battle::{ActionIntent, CombatView, Decider, Deciders, TargetSpec};
 
     fn intent(ability:u16)->ActionIntent {
-        ActionIntent {ability:AbilityId(ability),targets:TargetSpec::SelfOnly,aim:None,stance:None}
+        ActionIntent {instance:a2_battle::AbilityInstanceId(u32::from(ability)),generation:a2_battle::SourceGeneration(0),ability:AbilityId(ability),targets:TargetSpec::SelfOnly,aim:None,stance:None}
     }
 
     fn view(actor:u16,now:u32)->CombatView {
         let mut view=CombatView::default();
         view.me.id=ActorId(actor);view.now=now;
-        view.legal=vec![a2_battle::perception::LegalIntent {ability:AbilityId(0),target:None}];
+        let source=a2_battle::record::ActionSource {instance:a2_battle::AbilityInstanceId(0),generation:a2_battle::SourceGeneration(0),clock:0,part:None,hands:0};
+        view.legal=vec![a2_battle::perception::LegalIntent {instance:source.instance,generation:source.generation,source,ability:AbilityId(0),target:None}].try_into().unwrap();
         view
     }
 

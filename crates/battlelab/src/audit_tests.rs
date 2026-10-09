@@ -342,6 +342,23 @@ fn audit_plant_vines_burn_without_bones_and_calcification_permits_a_true_fractur
 }
 
 #[test]
+fn audit_gel_pseudopod_material_rejects_organic_injuries_and_names_its_real_burn() {
+    let mut lab=lab();idle(&mut lab);let gel=named_actor(&lab,"headless-gel",1,1);let pseudopod=part(&lab,&gel,"pseudopod");
+    let definition=&lab.pack.bodies[gel.body.index()].parts[pseudopod.index()];
+    assert!(definition.tags.contains(&lab.pack.tag("limb").unwrap()),"the actual contacted pseudopod satisfies the limb role required by fracture and sprain");
+    assert!(definition.tissues.contains(&lab.pack.tag("gel").unwrap()));
+    for absent in ["bone","blood","tendon"] {assert!(!definition.tissues.contains(&lab.pack.tag(absent).unwrap()),"the pseudopod does not invent {absent}");}
+    for wound in ["fracture","cut","sprain"] {
+        let rejected=material_wound_case(&lab,gel.clone(),"pseudopod",wound,None);
+        assert!(!rejected.log.events.iter().any(|event|matches!(event.kind,EventKind::WoundCreated {target:ActorId(1),..})),"an ineligible {wound} does not substitute another injury");
+        assert!(rejected.carryover[1].injuries.is_empty());
+    }
+    let burned=material_wound_case(&lab,gel,"pseudopod","burn",Some("burn"));
+    assert_eq!(burned.carryover[1].injuries.len(),1);
+    assert_eq!(burned.log.events.iter().filter(|event|matches!(event.kind,EventKind::WoundCreated {target:ActorId(1),..})).count(),1);
+}
+
+#[test]
 fn audit_bony_wing_chitin_wing_and_carapace_use_their_actual_injury_material() {
     let mut lab=lab();idle(&mut lab);
     let bird_name=lab.pack.species.iter().find(|species|lab.pack.bodies[species.body.index()].name=="bird").unwrap().name.clone();
