@@ -31,6 +31,9 @@ fn lesson(world: &mut World, teacher: PlayerId, pupil: PlayerId, recipe: RecipeI
     accept(world, pupil);
     world.time = window.end;
     world.settle_commitments(teacher);
+    // The lesson was settled by hand, so what the scheduler would have done in its hour is dropped.
+    let now = world.time;
+    world.queue.retain(|&(time, _), _| time >= now);
 }
 fn handed_down(world: &World) -> Vec<&a2_model::state::ChronicleEvent> {
     world.chronicle.iter().filter(|event| world.content.chronicle_kinds[event.kind.index()].name == "recipe-handed-down").collect()
@@ -71,6 +74,9 @@ fn a_stranger_who_does_not_cook_is_not_taught_it_and_the_line_runs_on_through_fa
     let mut world = world();
     let recipe = home_recipe(&world);
     slot_cooking(&mut world, P);
+    // A recipe known only by trade is offered to family alone; one learned may be offered to anyone,
+    // so it is the pupil's want of the craft that refuses the stranger.
+    world.learn_recipe(P, recipe);
     lesson(&mut world, P, R, recipe);
     assert!(!world.knows_recipe(R, recipe) && handed_down(&world).is_empty(), "not family: the lesson keeps its old rule");
     court(&mut world, P, Q);

@@ -237,7 +237,7 @@ mod tests {
     /// Leaves someone `keep` col, the rest spent where nobody has it, as money conservation asks.
     fn spend(world:&mut World,id:PlayerId,keep:u32) {
         let gone=world.players[id.index()].wallet-keep;
-        world.players[id.index()].wallet=keep;world.money_sinks+=u64::from(gone);
+        world.pay_sink(id,gone,crate::ledger::MoneySink::Lost).unwrap();
     }
     fn skill(world:&World,id:PlayerId)->u16 {world.players[id.index()].proficiency.get(&SMITHING).map_or(0,|held|held.get())}
     /// Works the hafts through and says how long they took.
@@ -339,6 +339,8 @@ mod tests {
     #[test]
     fn a_smiths_apprentice_has_a_lesson_at_a_tempering() {
         let mut world=world();open(&mut world);
+        // A tempering can fail, less often the better the smith: a full master's always takes.
+        follow(&mut world,MASTER,SMITHING,1000);
         let weapon=world.players[MASTER.index()].weapon.unwrap();
         world.add_stock(MASTER,Stock::Metal,4,Some(crate::ledger::Source::Birth)).unwrap();
         let temper=recipe(&world,"temper-1");
