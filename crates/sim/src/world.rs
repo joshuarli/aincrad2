@@ -118,6 +118,10 @@ pub(crate) fn room_for_one<T>(history:&mut Vec<T>) {if history.len()==history.ca
 /// More decisions than this for each person in one minute of the clock is no crowd's
 /// doing: it is people waking each other without end. A structural bound, not a rule.
 const DECISIONS_A_MINUTE_EACH:usize=64;
+/// How many decisions a head, at the end of a minute that will not end, are kept to say who made them.
+const WATCHED_DECISIONS_EACH:usize=4;
+/// How many of those deciders the stop names.
+const LIVELOCK_NAMED:usize=8;
 impl World {
     /// Saved gate counts plus reusable native working allocation, including spare
     /// capacity. Working counts are cleared before the allocation is returned here.
@@ -294,17 +298,23 @@ impl World {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         // Decisions made since the clock last moved. People who wake each other as fast as
         // they decide would never let it move again, so past any number a crowd could
-        // honestly reach in one minute the run stops and says so.
+        // honestly reach in one minute the run stops and says so. The last stretch of such a
+        // minute is kept, who decided and what they did, so the stop names who is waking whom.
         let (mut minute,mut decided)=(self.time,0usize);
+        let limit=DECISIONS_A_MINUTE_EACH*self.players.len().max(1);
+        let watched_from=limit-WATCHED_DECISIONS_EACH*self.players.len().max(1);
+        let mut watched:Vec<(PlayerId,Option<Turn>)>=Vec::new();
         loop {
             if self.pending.is_none()&&self.violence.pending.is_some() {self.service_player_battle();}
             if self.ended.is_some()||self.pending.is_some(){break;}
             if until.0==u32::MAX&&!self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){break;}
             if let Some(player)=self.decision_queue.first().copied() {self.decision_queue.remove(0);
-                if minute!=self.time {(minute,decided)=(self.time,0);}
+                if minute!=self.time {(minute,decided)=(self.time,0);watched.clear();}
                 decided+=1;
-                assert!(decided<=DECISIONS_A_MINUTE_EACH*self.players.len().max(1),"minute {} does not end: {} decisions in it, the last one {}'s",self.time.0,decided,self.player_name(player));
-                self.decide_player(player);continue;}
+                assert!(decided<=limit,"minute {} does not end: {} decisions in it, the last one {}'s; {}",self.time.0,decided,self.player_name(player),self.who_kept_deciding(&watched));
+                let turn=self.decide_player(player);
+                if decided>watched_from {watched.push((player,turn));}
+                continue;}
             let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.move_clock(until);}break;};
             if time>until {self.move_clock(until);break;}
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
@@ -354,11 +364,15 @@ impl World {
         }
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
     }
-    fn decide_player(&mut self,player:PlayerId) {
-        if !self.players[player.index()].is_alive(){return;}
+    /// Asks a living person for their turn and applies it, trying again on a rejected action.
+    /// Gives back the last turn applied, or nothing when the person is dead or decides for
+    /// themself outside the world.
+    fn decide_player(&mut self,player:PlayerId)->Option<Turn> {
+        if !self.players[player.index()].is_alive(){return None;}
         self.daily_review(player);
-        if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return;}
+        if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return None;}
         let tracing=self.trace_player==Some(player)||self.traced.binary_search(&player).is_ok();
+        let mut applied=None;
         for _ in 0..3 {
             // What a decision records from here on is its own doing: the review's changes, its acts and its episode.
             let recorded=u32::try_from(self.chronicle.len()).expect("chronicle fits");
@@ -443,11 +457,26 @@ impl World {
             if report.action_failure.is_none(){self.capture_decision_evidence(player,first_episode,&turn.action,uses);}
             if let Some(trace)=trace {
                 let method=self.players[player.index()].mind.intention.as_ref().map(|intention|intention.method);
-                self.traces.push(DecisionRecord {time:self.time,player,trace,turn,report:report.clone(),recorded,method,beliefs});
+                self.traces.push(DecisionRecord {time:self.time,player,trace,turn:turn.clone(),report:report.clone(),recorded,method,beliefs});
             }
-            if report.action_failure.is_none(){return;}
+            applied=Some(turn);
+            if report.action_failure.is_none(){return applied;}
         }
         self.wait_after_rejection(player);
+        applied
+    }
+    /// Who decided most in the watched end of a minute that would not end, most first and then
+    /// by id, each with how often they decided and the last turn they took.
+    fn who_kept_deciding(&self,watched:&[(PlayerId,Option<Turn>)])->String {
+        let mut counts:BTreeMap<PlayerId,(usize,Option<&Turn>)>=BTreeMap::new();
+        for (player,turn) in watched {let entry=counts.entry(*player).or_insert((0,None));entry.0+=1;entry.1=turn.as_ref();}
+        let mut ranked:Vec<_>=counts.into_iter().collect();
+        ranked.sort_by_key(|(player,(count,_))|(std::cmp::Reverse(*count),*player));
+        let named:Vec<String>=ranked.iter().take(LIVELOCK_NAMED).map(|(player,(count,turn))|match turn {
+            Some(turn)=>format!("{} ({}) {} times, last acts {:?} then {:?}",self.player_name(*player),player.0,count,turn.acts,turn.action),
+            None=>format!("{} ({}) {} times, no turn of their own",self.player_name(*player),player.0,count),
+        }).collect();
+        format!("of its last {} decisions: {}",watched.len(),named.join("; "))
     }
     fn count_turn_report(&mut self,player:PlayerId,report:&TurnReport) {
         let metrics=&mut self.players[player.index()].cognition;
@@ -772,6 +801,27 @@ pub fn hex(bytes:&[u8;32])->String {const DIGITS:&[u8;16]=b"0123456789abcdef";le
 
 #[cfg(test)]
 mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=crate::tests::empty_content("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn snapshot_roundtrip(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}
+
+#[cfg(test)]
+mod livelock_tests {
+    use super::*;
+
+    #[test]
+    fn a_minute_that_will_not_end_names_who_decided_most_and_what_each_did_last() {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=3;content.population.cast=false;content.population.friend_count=0;
+        let world=World::new(&content,&BattlePack::default(),9);
+        let wait=|minutes|Some(Turn {acts:Vec::new(),action:Action::Wait {minutes}});
+        let watched=[(PlayerId(1),wait(60)),(PlayerId(0),wait(30)),(PlayerId(1),wait(360)),(PlayerId(2),None)];
+        let said=world.who_kept_deciding(&watched);
+        let named=|id:u32|format!("{} ({id})",world.player_name(PlayerId(id)));
+        let order:Vec<usize>=[1,0,2].into_iter().map(|id|said.find(&named(id)).unwrap_or_else(||panic!("{said}"))).collect();
+        assert!(order.windows(2).all(|pair|pair[0]<pair[1]),"most first, then by id: {said}");
+        assert!(said.starts_with("of its last 4 decisions: "),"{said}");
+        assert!(said.contains(&format!("{} 2 times, last acts [] then Wait {{ minutes: 360 }}",named(1))),"{said}");
+        assert!(said.contains(&format!("{} 1 times, no turn of their own",named(2))),"{said}");
+    }
+}
 
 #[cfg(test)]
 mod decoded_restore_tests {
