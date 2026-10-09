@@ -210,8 +210,11 @@ fn a_guest_who_was_hosted_offers_their_host_the_first_meal_at_their_own_table() 
     }
     cooked(&mut fed, P, dish, 1, 1);
     host(&mut fed, P, Q, dish);
-    // Later, fed, Q holds a pot of their own at the table with a serving to spare.
+    // Later, fed, Q holds a pot of their own at the table with a serving to spare, and the rest of
+    // the town is out, so that the three of them are all Q has an eye for.
     for world in [&mut fed, &mut never] {
+        let (here, out) = (world.players[Q.index()].body.location, crate::life::larder::provisions::open_ground(&world.content));
+        for person in world.players.iter_mut().filter(|person| ![P, Q, R].contains(&person.id) && person.body.location == here) { person.body.location = out; }
         let fed_condition = world.content.fare.as_ref().unwrap().fed;
         world.players[Q.index()].conditions.clear();
         world.apply_condition(Q, fed_condition, 2);
