@@ -1576,3 +1576,18 @@ double is a belief (`ingredient-harm`), learned by being made ill and carried in
 (`World::refuse_harmful_food`) says no ordinary act delivers food the actor knows harms. `PACK_FORMAT` 53.
 Rejected: masking the double as its twin in the pantry observation and translating every act back;
 a per-person list of known doubles beside the beliefs.
+
+**Extensions of the table (C5.7, C5.8, C5.12, C5.13).** Four extensions that need no restaurant.
+A dish may *soothe* a passing nerve response (`soothes "<mark>" eases=N`, the side table
+`Content.soothing`): eaten at a town's table by someone holding the mark, it ends the response and
+eases, and a person carrying a mark eats or cooks that dish first. A meal is *remembered* for what
+was true when it was cooked (someone loved at the table; the first meal after a boss's fall; a
+cook-off won), at most three a person, and eaten again for it in mourning, in a raid or at the next
+cook-off. A *home recipe* passes between family (spouse or courtship partner) by an ordinary lesson
+to a pupil who need not cook, who may then cook it unslotted, and each hand-down is caused by the
+last, so the chronicle keeps the line. A feast day holds a *cook-off* in every town, judged on the
+cooking bout, and its entrants' spare servings feed the town's table. `PACK_FORMAT` 55,
+`PROTOCOL_VERSION` 28, `SAVE_FORMAT` 48. Rejected: provenance on every serving (the lot system's
+bounds); learning a partner's dish by watching (a second way to teach beside lessons); an entry fee
+and purse (col held between entry and judging outside every wallet). The design notes are rows
+C5.7, C5.8, C5.12 and C5.13 of the decision log of [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md).

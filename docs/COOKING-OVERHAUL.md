@@ -1,6 +1,6 @@
 # Cooking overhaul: the world eats what its cooks make
 
-Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 to C9 not started.** This is one monolithic campaign. It is
+Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 to C9 not started, except C5.7, C5.8, C5.12 and C5.13, implemented with tests written and no evidence read (see their entry in the Campaign log).** This is one monolithic campaign. It is
 written to be handed to an agent that works alone, start to finish, with no one to ask.
 Revised after a review of the first draft: the headline metric is now defined exactly (§11.1),
 completion has three outcomes and logged exceptions cannot satisfy a locked requirement
@@ -1493,3 +1493,59 @@ are repaired; that is a precondition of the **Complete** outcome (§0.6).
 **Process notes:** work was split across subagents (one on the code tree at a time, plus a
 read-only content-judgement agent). The campaign document's "never push" rule was overridden by the
 owner's stop hook; commits on this branch are pushed at checkpoints.
+
+### C5.7, C5.8, C5.12, C5.13 (implementer): the extensions that need no restaurant - 2026-10-09
+
+**Outcome: implemented; tests written; not accepted (no evidence read).** Midway the owner ordered
+features first: no tests, batches, health reads or determinism runs in this lane; the integrator
+runs every check. So each submilestone has its mechanism, its tests and its watch reader, and none
+has its behavioural evidence (§12.1) yet. Design notes: rows C5.12, C5.13, C5.8 and C5.7 of §14.
+
+| Submilestone | Commit | What exists |
+|---|---|---|
+| C5.12 comfort meals for nerve | b49b32b1 | `soothes "<mark>" eases=N` on a dish (`Content.soothing`); eaten at a town's table it ends the passing response and its standing effect and eases (`soothed`); a marked person eats and cooks the soothing dish first. Authored on porridge, boiled eggs, sugar toast, mushroom soup, the hunter's stew, the fisherman's chowder, the herder's milk stew and the nettle root broth |
+| C5.13 food that remembers | 671641c3 | tag at cooking on the sitting (with-loved, after-boss); at most three remembered meals a person (`Larder.remembered`), told once (`meal-shared`, `victory-meal`); recalled while live (mourning the loved one, in a raid) with `meal-recalled` and, in mourning, the ease of the food of home; agents cook a live remembered dish first; biography lines |
+| C5.8 family recipes | 75a35713 | a home recipe passes by an ordinary lesson between spouses or courtship partners to a pupil who need not cook (`Making.handed`, at most eight), who may cook it unslotted; `recipe-handed-down` carries hands and the cause chain; cooks offer family their home recipes, pupils take them, and cook them first when the teacher is at the table |
+| C5.7 contests and feasts | 8c7355d4 | feast-day cook-off in every town (`cook-off judged=1080` on all five feasts); `enter-cook-off` puts the entry to the cooking bout; judged by an `EventKind`; the winner is told and remembers the dish (presenting it again is recalled); entrants deal spare servings to the town (`feast-shared`); agents enter what they hold, cooks cook the finest dish (or the one that won) for it |
+
+**Contract changes.** `PACK_FORMAT` 55, `PROTOCOL_VERSION` 28, `SAVE_FORMAT` 48 (one bump each in
+this lane). Protocol: `LarderStatus.remembered`, `RememberedMeal`, `MealMemory` (`with-loved`,
+`after-boss`, `cook-off-won`), `MakingStatus.handed_down`, `HandedDown`, `Act::EnterCookOff`,
+`LocalLeisure.cook_off` (`CookOffStatus`); fixture `tests/conformance/larder-status.json`. Content:
+the dish `soothes` field, the feast-day `cook-off` field, the verb `enter-cook-off`, seven chronicle
+kinds (`soothed`, `meal-shared`, `victory-meal`, `recipe-handed-down`, `cook-off-won`,
+`feast-shared`, `meal-recalled`), each with a sentence, weight and schema; `content/ids.lock`
+regenerated (no battle or text lock change). Rules: a lesson of a home recipe between family no
+longer needs the craft; `plan_make` and the model's `can_follow` accept a handed-down recipe
+unslotted; a cook may teach family the trade of a craft they have slotted. State: `Larder` 272 B
+(sitting 16 B with its memory, three remembered meals 48 B, a pending boss 4 B), `Making` 264 B (a
+handed-down handle, 12 B an entry), `Player` 3,888 B, `World.cook_offs` transient; notes in
+`docs/architecture.md`. No new `RngTag` (the cook-off bout reuses the work-bout seed). Calibration:
+`agent_scoring.enter_cook_off_priority` 400.
+
+**Tests written** (the three sim comfort tests and the agent comfort test ran green before the owner's
+order; the rest have only been compiled): sim `life::larder::comfort::*` (3),
+`life::larder::remember::tests::*` (4), `life::making::family::tests::*` (3),
+`life::larder::feast::tests::*` (4); agent `life::larder::tests::two_alike_but_for_a_passing_mark_*`,
+`two_mourners_alike_but_for_a_meal_once_cooked_with_the_dead_*`,
+`two_alike_but_for_a_dish_family_handed_down_*`, `a_cook_offers_family_standing_with_them_*`,
+`at_an_open_cook_off_a_serving_held_is_entered_*`; cardinal
+`life::tests::a_dish_soothes_passing_responses_*`; protocol `remembered_meals_roundtrip_*`,
+`handed_down_recipes_are_bare_ids_*`. Changed: the memory-size assertion and two sitting literals.
+The workspace compiles with `--tests`; the world, telling and story packs build.
+
+**Watch rows added** (proposed bands, `docs/BALANCE-MARKERS.md`, `marker_life.rs`): Nerve "Passing
+responses a comfort meal soothes, soothed by one"; Body "Mourners who remember a meal cooked with
+the one they mourn, who have eaten it again" and "Recipes family handed down that their pupils have
+since cooked"; Home "Feast-day cook-offs held, of those a town could have held" and "Cook-off
+winners who presented their winning dish again".
+
+**Not done or not verified.** No batch, no evidence for any of the four register rows, no
+determinism run. No story pattern: STORY.md writes patterns only after their shape is seen in saved
+runs; "the dish of the dead" (meal-shared, death, meal-recalled) is ready to be written once one
+is. Risks for the integrator: the family sim tests need a shipped home recipe of the cook's trade
+with named ingredients (`expect`s one); the agent tests compare whole candidate lists and a cup or
+evening candidate in the fixture would break the equality; merges with C2 (the agent's
+`cook_a_meal` and `meal` ranking) and the apprenticeship lane (`lesson_possible`,
+`lesson_proposal`, `settle_lesson`, and `lesson_value`, which gained a `from` argument) will
+conflict.
