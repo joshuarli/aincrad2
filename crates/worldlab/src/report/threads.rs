@@ -1,7 +1,7 @@
 //! The history told as threads: the most notable connected stories of a stretch, each told
 //! through time with its cast; a front page of the ten things most told and the people they
 //! were about; what else was said in the meantime; and a gazette of the last days of the stretch.
-use hashbrown::HashMap;
+use hashbrown::{HashMap,HashSet};
 use a2_analysis::{history,notability::Reckoning,threads};
 use a2_base::ids::{EventId,LocationId,PlayerId};
 use a2_content::LocationKind;
@@ -14,10 +14,18 @@ const HEADLINES:usize=10;
 const PEOPLE:usize=12;
 /// How many single events are told beyond the threads, and how many stories of the story program a thread takes in.
 const MEANWHILE:usize=12;
+/// How many of the latest falls of a floor's lord lead the front page.
+const FALLS_ON_THE_FRONT:usize=2;
 const STORIES_A_THREAD:usize=3;
 /// How many days from the end of the stretch the gazette tells, and how many things a town's day is.
 const GAZETTE_DAYS:u32=7;
-const A_TOWNS_DAY:usize=3;
+const A_TOWNS_DAY:usize=2;
+/// How many towns a day of the gazette tells of: those with the most worth telling.
+const TOWNS_A_DAY:usize=3;
+/// Kinds of event that are bookkeeping about a person and never news.
+const NOT_NEWS:[&str;2]=["trait-drift","misinformed"];
+/// A kind that has happened more than this many times for every person is everyday, and no news.
+const EVERYDAY_TIMES_A_PERSON:usize=2;
 
 /// One telling-pack template with its tokens put in.
 fn fill(tab:&Tab,name:&str,values:&[(&str,String)])->String {
@@ -39,6 +47,11 @@ fn said(tab:&Tab,event:&ChronicleEvent)->String {
     text
 }
 
+/// The hour of a minute of the world, as a time of day.
+fn hour_words(minute:u32)->&'static str {
+    match minute%a2_base::time::MINUTES_PER_DAY/60 {0..=4=>"in the small hours",5..=7=>"at dawn",8..=11=>"in the morning",12..=13=>"at midday",14..=16=>"in the afternoon",17..=19=>"at dusk",_=>"at night"}
+}
+
 fn staged(tab:&Tab,event:&ChronicleEvent)->String {
     fill(tab,"thread-stage",&[("{day}",event.time.day().to_string()),("{sentence}",said(tab,event))])
 }
@@ -57,9 +70,20 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
     let mut front=Chapter::new(fill(tab,"front-title",&[]));
     let mut headlines:Vec<EventId>=found.threads.iter().map(|thread|thread.lead).chain(found.loose.iter().copied()).collect();
     headlines.sort_by_key(|id|(std::cmp::Reverse(score(*id)),*id));
-    // No kind of event is more than two of the ten: a front page of ten deaths is not ten stories.
-    let mut seen=HashMap::<a2_base::ids::ChronicleKindId,usize>::new();
-    headlines.retain(|id|{let count=seen.entry(event(*id).kind).or_default();*count+=1;*count<=2});
+    // The fall of a floor's lord is the biggest news a world has: the latest of them lead the page.
+    let mut falls:Vec<EventId>=world.chronicle.iter().filter(|recorded|tab.tells(recorded.time)&&content.chronicle_kinds[recorded.kind.index()].name=="boss-cleared").map(|recorded|recorded.id).collect();
+    let pinned=falls.split_off(falls.len().saturating_sub(FALLS_ON_THE_FRONT));
+    headlines.retain(|id|!pinned.contains(id));
+    headlines.splice(0..0,pinned);
+    // No family of event is more than two of the ten (a kind of no family counts as its own): a front page of
+    // ten rescues is not ten stories.
+    let mut seen=HashMap::<String,usize>::new();
+    headlines.retain(|id|{
+        let kind=event(*id).kind;
+        let family=world.telling.family(kind);
+        let count=seen.entry(if family.is_empty() {content.chronicle_kinds[kind.index()].name.clone()} else {family.to_owned()}).or_default();
+        *count+=1;*count<=2
+    });
     headlines.truncate(HEADLINES);
     if !headlines.is_empty() {
         front.add(fill(tab,"front-headlines",&[]),headlines.iter().copied());
@@ -79,6 +103,7 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
         for (who,(_,deed)) in people {front.add(fill(tab,"front-person",&[("{who}",ptok(who)),("{sentence}",said(tab,event(deed)))]),[deed]);}
         out.push(front);
     }
+    let mut lead_places=HashSet::<LocationId>::new();
     for thread in &found.threads {
         let lead=event(thread.lead);
         let kind=&content.chronicle_kinds[lead.kind.index()].name;
@@ -87,7 +112,18 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
         let who=history::player_name(world,content,thread.cast[0]).to_owned();
         let mut chapter=Chapter::new(fill(tab,&title_name,&[("{who}",who)]));
         let (first,last)=(event(thread.events[0]).time.day(),event(*thread.events.last().expect("a thread has events")).time.day());
-        chapter.add(fill(tab,"thread-open",&[("{first}",first.to_string()),("{last}",last.to_string()),("{cast}",names(saved,&thread.cast))]),thread.events.iter().copied().take(threads::STAGES));
+        let place=match a2_analysis::floors::of_location(content,lead.location).map(|floor|floor.number) {
+            Some(floor)=>fill(tab,"thread-where",&[("{place}",ltok(lead.location)),("{floor}",floor.to_string())]),
+            None=>fill(tab,"thread-where-bare",&[("{place}",ltok(lead.location))]),
+        };
+        chapter.add(fill(tab,"thread-open",&[("{first}",first.to_string()),("{last}",last.to_string()),("{where}",place),("{cast}",names(saved,&thread.cast))]),thread.events.iter().copied().take(threads::STAGES));
+        // What the place is like, the first time a thread is set in it.
+        if lead_places.insert(lead.location) {
+            if let Some((_,says))=saved.codex.lore.places.iter().find(|(known,_)|*known==lead.location) {
+                let first_sentence=says.split_once(". ").map_or(says.clone(),|(first,_)|format!("{first}."));
+                chapter.add(fill(tab,"thread-place",&[("{says}",first_sentence)]),[thread.lead]);
+            }
+        }
         // The stages: its most notable events in the order they happened, with the stories of the story program that rest on it.
         let mut ranked:Vec<EventId>=thread.events.clone();ranked.sort_by_key(|id|(std::cmp::Reverse(score(*id)),*id));ranked.truncate(threads::STAGES);
         // The same thing said again and again is said once, with how often.
@@ -99,7 +135,9 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
         let mut items:Vec<(a2_base::SimTime,EventId,String,Vec<EventId>)>=once.into_iter().map(|(sentence,mut ids)|{
             ids.sort_unstable();
             let first=event(ids[0]);
-            let mut text=fill(tab,"thread-stage",&[("{day}",first.time.day().to_string()),("{sentence}",sentence)]);
+            // What put something at risk is told at the hour it happened.
+            let timed=world.telling.stakes(first.kind)>0;
+            let mut text=if timed {fill(tab,"thread-stage-timed",&[("{day}",first.time.day().to_string()),("{when}",hour_words(first.time.0).to_owned()),("{sentence}",sentence)])} else {fill(tab,"thread-stage",&[("{day}",first.time.day().to_string()),("{sentence}",sentence)])};
             if ids.len()>1 {text=fill(tab,"thread-repeat",&[("{text}",text.clone()),("{times}",history::times_word(world,ids.len()))]);}
             (first.time,ids[0],text,ids)
         }).collect();
@@ -132,18 +170,41 @@ pub(super) fn gazette(tab:&Tab,reckoning:&Reckoning)->Option<Chapter> {
     let end=world.chronicle.iter().rev().find(|event|tab.tells(event.time)).map(|event|event.time.day())?;
     let from=end.saturating_sub(GAZETTE_DAYS-1);
     let mut days=std::collections::BTreeMap::<(u32,LocationId),Vec<(i64,EventId)>>::new();
+    // Everyday kinds (a turning away, a consultation of a guild's stores) are not news; and the same thing
+    // happening again to the same people is told where it first happened, not each day it goes on.
+    let mut times=vec![0usize;content.chronicle_kinds.len()];
+    for recorded in &world.chronicle {times[recorded.kind.index()]+=1;}
+    let everyday=|kind:a2_base::ids::ChronicleKindId|times[kind.index()]>EVERYDAY_TIMES_A_PERSON*world.players.len()&&world.telling.stakes(kind)==0;
+    let mut told_before=HashSet::<(a2_base::ids::ChronicleKindId,Vec<PlayerId>)>::new();
+    let mut repeats=vec![false;world.chronicle.len()];
+    for (at,recorded) in world.chronicle.iter().enumerate() {
+        let mut who=recorded.actors.clone();who.sort_unstable();
+        repeats[at]=!told_before.insert((recorded.kind,who));
+    }
     for (at,recorded) in world.chronicle.iter().enumerate().rev().take_while(|(_,recorded)|recorded.time.day()>=from) {
-        if !tab.tells(recorded.time)||content.locations[recorded.location.index()].kind!=LocationKind::Town {continue;}
+        if !tab.tells(recorded.time)||content.locations[recorded.location.index()].kind!=LocationKind::Town||repeats[at]||everyday(recorded.kind)||NOT_NEWS.contains(&content.chronicle_kinds[recorded.kind.index()].name.as_str()) {continue;}
         let worth=reckoning.parts(at).total();
         if worth>0 {days.entry((recorded.time.day(),recorded.location)).or_default().push((worth,recorded.id));}
     }
     let mut chapter=Chapter::new(fill(tab,"gazette-title",&[]));
+    // Of each day, only the towns with the most to tell.
+    let mut best=HashMap::<u32,Vec<(i64,LocationId)>>::new();
+    for ((day,town),things) in &days {best.entry(*day).or_default().push((things.iter().map(|(worth,_)|*worth).max().unwrap_or(0),*town));}
+    for towns in best.values_mut() {towns.sort_by_key(|(worth,town)|(std::cmp::Reverse(*worth),*town));towns.truncate(TOWNS_A_DAY);}
+    let days:std::collections::BTreeMap<_,_>=days.into_iter().filter(|((day,town),_)|best[day].iter().any(|(_,kept)|kept==town)).collect();
     for ((day,town),mut things) in days {
         things.sort_by_key(|(worth,id)|(std::cmp::Reverse(*worth),*id));
         // One of each kind of thing in a town's day, so that it is not three of the same.
-        let mut kinds=Vec::new();things.retain(|(_,id)|{let kind=world.chronicle[id.index()].kind;if kinds.contains(&kind) {false} else {kinds.push(kind);true}});
+        // The same goes for a family of kinds: a gift given and the same gift welcomed are one thing.
+        let mut kinds=Vec::new();things.retain(|(_,id)|{
+            let kind=world.chronicle[id.index()].kind;
+            let family=world.telling.family(kind);
+            let key=if family.is_empty() {content.chronicle_kinds[kind.index()].name.clone()} else {family.to_owned()};
+            if kinds.contains(&key) {false} else {kinds.push(key);true}
+        });
         things.truncate(A_TOWNS_DAY);
-        let sentences:Vec<String>=things.iter().map(|(_,id)|said(tab,&world.chronicle[id.index()])).collect();
+        // The paragraph is headed by its town, so no sentence of it says "in" or "at" that town again.
+        let sentences:Vec<String>=things.iter().map(|(_,id)|said(tab,&world.chronicle[id.index()]).replace(&format!(" in {}",ltok(town)),"").replace(&format!(" at {}",ltok(town)),"").replace(",,",",").replace(" ,",",")).collect();
         chapter.add(fill(tab,"gazette-day",&[("{day}",day.to_string()),("{town}",ltok(town)),("{sentences}",sentences.join(" "))]),things.iter().map(|(_,id)|*id));
     }
     (!chapter.paragraphs.is_empty()).then_some(chapter)

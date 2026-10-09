@@ -55,7 +55,8 @@ impl<'a> Outings<'a> {
     /// Where it got to, with how far down the labyrinth that was.
     fn place(&self, outing: &Expedition) -> Told {
         let place = Told::naming(&self.content.locations[outing.deepest.index()].name, Entity::Location(outing.deepest));
-        if outing.depth == 0 { place } else { fill(self.world, "outing-where-deep", &[("{place}", place), ("{level}", Told::from(outing.depth.to_string().as_str()))]) }
+        // A place that is itself a numbered level needs no depth said after it.
+        if outing.depth == 0 || self.content.locations[outing.deepest.index()].name.contains("Level") { place } else { fill(self.world, "outing-where-deep", &[("{place}", place), ("{level}", Told::from(outing.depth.to_string().as_str()))]) }
     }
 
     /// What it was for, said as a clause that follows "went out", or nothing where the pack has no words for it.
@@ -67,7 +68,8 @@ impl<'a> Outings<'a> {
 
     fn beat(&self, outing: &Expedition, judged: &Judged) -> Told {
         let (name, values): (String, Vec<(&str, Told)>) = match judged.beat {
-            Beat::BossFell => ("outing-beat-boss".into(), Vec::new()),
+            // A raid went for the boss by name already, so what it did is that the lord was brought down.
+            Beat::BossFell => (if matches!(outing.company, Band::Raid { .. }) { "outing-beat-boss-raid" } else { "outing-beat-boss" }.into(), Vec::new()),
             Beat::Lost(who) => ("outing-beat-lost".into(), vec![("{who}", self.player(who))]),
             Beat::Hardest(_) => ("outing-beat-hardest".into(), Vec::new()),
             Beat::Ran(_) => ("outing-beat-ran".into(), Vec::new()),

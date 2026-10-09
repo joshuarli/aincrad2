@@ -11,8 +11,8 @@ template "biography-moment-shared" {
     many "Shared {moment} with {other} in {location}."
 }
 template "biography-moment-named" {
-    text "Named {moment} {name}."
-    many "Named {moment} {name}."
+    text "Put their name to {moment}, and it has been theirs since."
+    many "Put their name to {moment}, and it has been theirs since."
 }
 template "biography-keepsake-given" {
     text "Gave {thing} to {other}, with the story of {moment}."
@@ -31,10 +31,10 @@ template "biography-way-lost" {
     many "Their {way} way of life faded to level {level} without new experience."
 }
 
-sentence "moment-found" "{finder} stopped in {loc} and discovered {moment}{?eased, easing {#eased point|points} of strain}."
-sentence "moment-echo" "{finder} found a faint echo of {moment} in {loc}."
-sentence "moment-shared" "{finder} and {companion} shared {moment} in {loc}."
-sentence "moment-named" "{finder} gave {moment} a name of their own."
-sentence "keepsake-given" "{giver} gave {keepsake} to {recipient}, carrying the story of {moment}."
+sentence "moment-found" "{finder} stopped in {loc} and discovered {moment}{?eased, easing {#eased point|points} of strain}." family="wonders"
+sentence "moment-echo" "{finder} found a faint echo of {moment} in {loc}." family="wonders"
+sentence "moment-shared" "{finder} and {companion} shared {moment} in {loc}." family="wonders"
+sentence "moment-named" "{finder} gave {moment} a name of their own." family="wonders"
+sentence "keepsake-given" "{giver} gave {keepsake} to {recipient}, carrying the story of {moment}." family="wonders"
 sentence "way-earned" "A widening journal made {who} {way}, at level {level}."
 sentence "way-lost" "Without new discoveries, {who}'s {way} faded to level {level}."

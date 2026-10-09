@@ -11,7 +11,7 @@ impl Context<'_> {
         if let (Some(first),Some(last))=(tests.first(),tests.last()) {
             let held=tests.iter().filter(|event|self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Held)).count();
             let highest=tests.iter().map(|event|self.content.nerve_entries[usize::try_from(event.value).expect("nerve entry fits")].level).max().expect("at least one test");
-            let marks=self.list(tests.iter().map(|event|self.content.nerve_entries[usize::try_from(event.value).expect("nerve entry fits")].mark).collect::<std::collections::BTreeSet<_>>().into_iter().map(|kind|crate::told::Told::naming(&self.content.traits[kind.index()].title.to_lowercase(),crate::told::Entity::Trait(kind))));
+            let marks=self.list(tests.iter().map(|event|self.content.nerve_entries[usize::try_from(event.value).expect("nerve entry fits")].mark).collect::<std::collections::BTreeSet<_>>().into_iter().take(2).map(|kind|crate::told::Told::naming(&self.content.traits[kind.index()].title.to_lowercase(),crate::told::Entity::Trait(kind))));
             lines.push(self.told(first.time,last.time,"biography-nerve-course",vec![("{level}",crate::scales::numeral(highest).into()),("{breaks}",self.times(tests.len()-held)),("{holds}",self.times(held)),("{marks}",marks)],tests.iter().map(|event|event.id).collect()).line);
         }
         for kind in [ChronicleName::Confided,ChronicleName::TurnedBack,ChronicleName::PushedOn] {

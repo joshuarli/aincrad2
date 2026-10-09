@@ -383,3 +383,91 @@ fixture "died-soon-after-a-level" {
     expect "death" 1
     miss "late" at="level"
 }
+
+// A claim that went round: several people heard the same thing of the same two.
+storylet "the-claim-that-went-round" {
+    kind "observe"
+    stage "heard" { kind "affair-discovered"; bind "learner" "w"; bind "accused" "a"; bind "lover" "l"; }
+    per "a" "l"
+    distinct "w"
+    at-least 4
+    span-days 14
+    cast "a" "l"
+    weight 800
+    told "a" "Had it said of them and {l}, by four different people in two weeks, that they were together."
+    told "l" "Had it said of them and {a}, by four different people in two weeks, that they were together."
+    history "company" "By day {last-day}, four people had heard the claim that {a} and {l} were together."
+}
+fixture "the-claim-that-went-round" {
+    event "h1" kind="affair-discovered" day=1 { learner 3; accused 1; lover 2; evidence 5 }
+    event "h2" kind="affair-discovered" day=2 { learner 4; accused 1; lover 2; evidence 5 }
+    event "h3" kind="affair-discovered" day=3 { learner 5; accused 1; lover 2; evidence 5 }
+    event "h4" kind="affair-discovered" day=4 { learner 6; accused 1; lover 2; evidence 5 }
+    event "again" kind="affair-discovered" day=5 { learner 3; accused 1; lover 2; evidence 5 }
+    event "elsewhere" kind="affair-discovered" day=5 { learner 7; accused 1; lover 8; evidence 5 }
+    expect "h4" 1 2
+    miss "h3" at="tally"
+}
+
+// Someone whose hands kept others alive.
+storylet "the-one-who-stopped-the-bleeding" {
+    kind "observe"
+    stage "stopped" { kind "bleeding-stopped-by"; bind "healer" "h"; bind "patient" "p"; where "ne(h, p)"; }
+    per "h"
+    distinct "p"
+    at-least 3
+    cast "h"
+    weight 800
+    told "h" "Stopped the bleeding of three different people, and was the one they were glad of."
+    history "company" "{h} had stopped the bleeding of three different people by day {last-day}."
+}
+fixture "the-one-who-stopped-the-bleeding" {
+    event "p1" kind="bleeding-stopped-by" day=1 { healer 1; patient 2; quality 5 }
+    event "p2" kind="bleeding-stopped-by" day=2 { healer 1; patient 3; quality 5 }
+    event "p3" kind="bleeding-stopped-by" day=3 { healer 1; patient 4; quality 5 }
+    event "same" kind="bleeding-stopped-by" day=4 { healer 1; patient 4; quality 5 }
+    event "other" kind="bleeding-stopped-by" day=4 { healer 5; patient 4; quality 5 }
+    expect "p3" 1
+    miss "p2" at="tally"
+}
+
+// A grudge that was settled again and again.
+storylet "the-duel-that-kept-being-called" {
+    kind "observe"
+    stage "lost" { kind "duel-lost"; bind "challenger" "c"; bind "opponent" "o"; bind "promise" "k"; }
+    per "c" "o"
+    distinct "k"
+    at-least 3
+    cast "c" "o"
+    weight 800
+    told "c" "Called {o} out three times, and three times lost to them."
+    told "o" "Beat {c} three times, each time at the one's own calling."
+    history "company" "{c} lost three duels they called against {o} by day {last-day}."
+}
+fixture "the-duel-that-kept-being-called" {
+    event "d1" kind="duel-lost" day=1 { challenger 1; opponent 2; promise 0 }
+    event "d2" kind="duel-lost" day=2 { challenger 1; opponent 2; promise 1 }
+    event "d3" kind="duel-lost" day=3 { challenger 1; opponent 2; promise 2 }
+    event "other" kind="duel-lost" day=3 { challenger 1; opponent 3; promise 3 }
+    expect "d3" 1 2
+    miss "d2" at="tally"
+}
+
+// A breach of the marriage vow, and the telling of it.
+storylet "the-vow-and-the-confession" {
+    kind "observe"
+    stage "breach" { kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; }
+    stage "confessed" { kind "affair-confessed"; bind "confessor" "u"; bind "listener" "s"; bind "lover" "l"; within "breach" days=14 }
+    cast "u" "s"
+    weight 900
+    told "u" "Broke the marriage vow with {l}, and told {s} so."
+    told "s" "Was told by {u} that the marriage vow was broken, with {l}."
+    history "consequences" "{u} broke the marriage vow with {l} on day {breach.day}, and confessed it to {s} on day {confessed.day}."
+}
+fixture "the-vow-and-the-confession" {
+    event "breach" kind="fidelity-breached" day=1 { unfaithful 1; lover 2; bond 0 }
+    event "told" kind="affair-confessed" day=5 { confessor 1; listener 3; lover 2 }
+    event "late" kind="affair-confessed" day=40 { confessor 1; listener 3; lover 2 }
+    expect "told" 1 3
+    miss "late" at="breach"
+}

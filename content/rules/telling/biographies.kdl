@@ -133,10 +133,10 @@ template "biography-cause-other-close-call" {
     text "{other} nearly dying in {location}"
 }
 template "biography-boss-clear" {
-    text "Helped defeat the floor boss."
+    text "Helped bring down {boss}, the lord of floor {floor}."
 }
-template "biography-boss-clear-2" { text "Was among those who brought down the floor boss." }
-template "biography-boss-clear-3" { text "Stood in the room when the floor boss fell." }
+template "biography-boss-clear-2" { text "Was among those who brought down {boss} on floor {floor}." }
+template "biography-boss-clear-3" { text "Stood in the room on floor {floor} when {boss} fell." }
 template "biography-boss-attempt" {
     text "Joined an attempt on the floor boss."
     many "Joined {count} attempts on the floor boss."
@@ -221,3 +221,4 @@ template "life-after-sell-knowledge" { text ", still selling what they knew" }
 template "life-after-trade-for-profit" { text ", still trading for a profit" }
 template "life-after-keep-company" { text ", still keeping company" }
 template "life-after-stay-safe" { text ", still keeping out of harm's way" }
+template "biography-places-several" { text "{count} different places" }

@@ -812,6 +812,38 @@ runs of ST0 to ST5 remain readable.
    chosen at random. Eaten by someone whose comfort food it is, it does
    `favourite-multiple` (10) times the ease, the fullness and the savour of a meal.
 
+### ST8. Ten improvements from reading a fresh run
+
+Found by reading the packet of a run made after ST6, and all built:
+
+1. The front page leads with the latest falls of a floor's lord, and caps a *family* of
+   events (`family="rescue"` on a telling sentence; `TELLING_FORMAT` 3) at two of the ten,
+   so ten rescues are not ten stories.
+2. The gazette drops everyday kinds (more than twice a person's number), tells a thing that
+   goes on once where it first happened, keeps the two towns of a day with most to tell, and
+   never repeats the paragraph's own town. Guild sentences no longer print an opaque number.
+3. A kind's sentence may have other wordings (`sentence "death-2"` and on, in the same pack
+   as the first), chosen by the event's own number. Deaths have five. The Monument says a
+   place that took three or more once, before its rows.
+4. Defects fixed at their source (a moment named after its finder, a possessive of a list,
+   a book at a place of its own name, an open outing's label said twice) and four new
+   patterns in the prose gate: a name ending in a bare apostrophe and the same four words,
+   with a name in them, said twice in a sentence.
+5. A tie that went wrong and is still warm says "Even so, their warmth toward X reads
+   devoted" and no longer reads as a contradiction.
+6. A line that gathers many holds no list in a list: its people once, its places counted,
+   its causes and marks two.
+7. A floor's clear in a life names the boss and the floor.
+8. The notable outings list tells an outing once, under the first heading it earns, and
+   leaves out one still out.
+9. A thread opens with where and on which floor, tells what put someone at risk at the hour
+   it happened, and the first thread set in a place says one thing of it from the codex.
+   Accusations, denials, confessions, refusals, mercy and surrender have wordings in speech.
+10. Storylets for the claim that went round, the one who stopped the bleeding, the duel
+    that kept being called, and the vow and its confession (four of them; 67 in all).
+    A storylet for a place that keeps killing needs the place on the death event and was not
+    written; the Monument says it instead.
+
 ## 6. Order and size
 
 ```
@@ -866,6 +898,7 @@ the editor up.
 - **World pack** (ST7): `PACK_FORMAT` 51; `DishDef.genuine`, `FareDef.favourite_multiple`
   and `favourite_odds`, the draw `chest-favourite`. Chests, meals and the chronicle of a
   run change; a saved run from before does not load.
+- **Telling pack** (ST8): `TELLING_FORMAT` 3; `Words.families` and `Words.variants`; a sentence may take `family=`, and `name-N` is another wording of kind `name`. Saved runs must be regenerated.
 - **`BiographyLine.tally`** marks a line told from a person's own totals.
 - **`worldlab`**: new commands `prose` and `notable`; `history` gains `--telling` and
   `--story`.

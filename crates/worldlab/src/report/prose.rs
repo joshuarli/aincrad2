@@ -79,7 +79,7 @@ fn carries_count(text:&str)->bool {
 /// The kinds of grammar defect the gate knows, each a way a template has been seen to go
 /// wrong. A defect found by reading is added here with the sentence that showed it.
 /// Each looks at the words as written, so a comma between two of them keeps them apart.
-const PATTERNS:[(&str,fn(&[&str])->usize);7]=[
+const PATTERNS:[(&str,fn(&[&str])->usize);9]=[
     ("count before 'times' and a noun",|raw|raw.windows(3).filter(|run|{
         let (count,noun)=(run[0].trim_matches(|letter:char|!letter.is_alphanumeric()),run[2].trim_matches(|letter:char|!letter.is_alphanumeric()));
         run[1]=="times"&&is_number(count)&&noun.ends_with('s')&&!noun.ends_with("ss")&&!matches!(noun,"as"|"is"|"was"|"this")
@@ -97,6 +97,21 @@ const PATTERNS:[(&str,fn(&[&str])->usize);7]=[
     ("zero said as a relief",|raw|raw.windows(3).filter(|run|run[0]=="easing"&&run[1]=="0"&&run[2]=="points").count()),
     ("a list's 'more' before a count",|raw|raw.windows(2).filter(|run|run[0]=="more"&&is_figure(run[1].trim_matches(|letter:char|!letter.is_alphanumeric()))).count()),
     ("a word said twice running",|raw|raw.windows(2).filter(|run|run[0].len()>2&&run[0].eq_ignore_ascii_case(run[1])&&run[0].chars().all(char::is_alphanumeric)&&!matches!(run[0],"had"|"that")).count()),
+    ("a name ends in a bare apostrophe",|raw|raw.iter().filter(|word|{
+        let word=word.trim_end_matches(|letter:char|matches!(letter,'.'|','|':'|';'));
+        word.len()>2&&word.ends_with('\'')&&!word[..word.len()-1].ends_with(['s','S'])
+    }).count()),
+    ("the same four words twice in one sentence",|raw|{
+        const PLAIN:[&str;14]=["the","of","a","an","and","to","in","at","on","for","with","was","were","their"];
+        let words:Vec<String>=raw.iter().map(|word|word.trim_matches(|letter:char|!letter.is_alphanumeric()).to_lowercase()).collect();
+        (0..words.len().saturating_sub(3)).filter(|at|{
+            let run=&words[*at..*at+4];
+            !run.iter().all(|word|PLAIN.contains(&word.as_str()))&&run.iter().all(|word|!word.is_empty())
+                // Only a name or a title said twice is a defect: a plain phrase may be said twice on purpose.
+                &&raw[*at+1..*at+4].iter().any(|word|word.chars().next().is_some_and(char::is_uppercase))
+                &&(*at+4..words.len().saturating_sub(3)).any(|later|words[later..later+4]==*run)
+        }).count()
+    }),
     ("an unfilled token",|raw|raw.iter().filter(|word|word.contains('{')||word.contains('}')).count()),
 ];
 
@@ -144,7 +159,7 @@ pub fn measure(saved:&SavedRun,render:bool)->Prose {
                     mine.insert(shape(&line.text,&line.mentions));shapes.insert(shape(&line.text,&line.mentions));biography_lines+=1;
                     covered.extend(line.evidence.iter().filter_map(|event|world.chronicle.get(event.index()).and_then(|event|event.expedition)));
                 },
-                StoryItem::Outing(expedition)=>sentences.life.push(Sentence {text:plain(&ctx.expedition_told(expedition,player.id).1),evidence:true}),
+                StoryItem::Outing(expedition)=>sentences.life.push(Sentence {text:ctx.outings.tell(expedition,Some(player.id)).map_or_else(String::new,|(_,told)|told.text),evidence:true}),
             }
         }
         // An outing a line tells and the page also tells as an item of its own is a doubled line.

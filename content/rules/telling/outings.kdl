@@ -4,7 +4,7 @@ pack "telling"
 // Each verdict has several wordings (`-2`, `-3`) and the outing's own number chooses between them.
 
 template "outing-how-alone" { text "alone" }
-template "outing-how-alone-of" { text "{leader}, alone" }
+template "outing-how-alone-of" { text "with no one but {leader}" }
 template "outing-how-leading" { text "leading a party of {size}" }
 template "outing-how-party" { text "with {leader}'s party of {size}" }
 template "outing-how-raid" { text "on the raid against {boss}" }
@@ -19,6 +19,7 @@ template "outing-purpose-acquire-item" { text " after something they needed" }
 template "outing-purpose-upgrade-weapon" { text " for the materials of an upgrade" }
 
 template "outing-beat-boss" { text "the boss fell" }
+template "outing-beat-boss-raid" { text "the lord of the floor was brought down" }
 template "outing-beat-lost" { text "{who} did not come back" }
 template "outing-beat-hardest" { text "the hardest fight cost them dearly" }
 template "outing-beat-ran" { text "they ran from a fight they could not win" }

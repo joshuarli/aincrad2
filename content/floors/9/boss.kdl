@@ -300,5 +300,5 @@ text {
     term "ability" "varang-the-black-wyvern-false-dais-drop" "false dais drop"
     term "equipment" "varang-the-black-wyvern-weapon-1" "fire breath"
     term "equipment" "varang-the-black-wyvern-weapon-2" "beak"
-    term "species" "varang-the-black-wyvern" "varang the black wyvern" plural="varang the black wyverns"
+    term "species" "varang-the-black-wyvern" "Black Wyvern" plural="Black Wyverns"
 }

@@ -274,7 +274,13 @@ impl Context<'_> {
             let mut values:Vec<(&'static str,Told)>=tokens.into_iter().map(|token|{
                 let mut named:Vec<Told>=Vec::new();
                 for value in several.iter().filter_map(|candidate|candidate.line.values.iter().find(|(known,_)|*known==token)) {if !named.iter().any(|known|known.text==value.1.text) {named.push(value.1.clone());}}
-                (token,self.list(named))
+                // Inside a line that gathers many, a row of people is named, a row of places is only counted past two, and
+                // a row of causes or marks is its first two: no list holds a list.
+                let of_people=named.iter().any(|value|value.mentions.iter().any(|mention|matches!(mention.entity,Entity::Player(_))));
+                let of_places=!named.is_empty()&&named.iter().all(|value|value.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_))));
+                // Each single line named a row of people itself: the one row is everyone those named, once.
+                let people:Vec<PlayerId>=if of_people {let mut found=Vec::new();for value in &named {for mention in &value.mentions {if let Entity::Player(who)=mention.entity {if !found.contains(&who) {found.push(who);}}}}found} else {Vec::new()};
+                (token,if of_people {self.list(people.into_iter().map(|who|self.player(who)))} else if named.len()<=2 {self.list(named)} else if of_places {self.template("biography-places-several",&[("{count}",self.count(named.len()))])} else {named.truncate(2);self.joined(named,true)})
             }).collect();
             values.push(("{count}",self.count(several.len())));values.push(("{times}",self.times(several.len())));
             let key=several[0].line.evidence.first().map_or(0,|event|event.0).wrapping_add(u32::try_from(several.len()).unwrap_or(0));
@@ -416,7 +422,10 @@ impl Context<'_> {
                 };
                 let mut line=self.point(event,template,&values);line.evidence.push(cause.id);Some((line,Emphasis::CausalConsequence,theme))
             }
-            "boss-cleared"=>Some((self.point(event,"biography-boss-clear",&[]),Emphasis::Consequence,Theme::Boss)),
+            "boss-cleared"=>{
+                let boss=a2_base::ids::BossId(u16::try_from(event.value).expect("a boss id fits"));
+                Some((self.point(event,"biography-boss-clear",&[("{boss}",Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss)))]),Emphasis::Consequence,Theme::Boss))
+            }
             // A floor's fall is told to those who were in the room and to those who missed it with their heart set on it:
             // that every other life lived to see it is a thing true of nearly all of them, and is told of none.
             "clear-missed" if personal=>Some((self.point(event,"biography-clear-missed",&[]),Emphasis::Consequence,Theme::Boss)),
@@ -1055,7 +1064,7 @@ mod tests {
         world.time=SimTime(30);world.ended=Some(a2_sim::state::EndReason::FloorCleared {boss});
         let biography=index(&world,&content);let text=biography.lines(PlayerId(0)).iter().map(|line|line.render(true)).collect::<Vec<_>>().join("\n");
         assert!(text.contains("misinformation"));assert!(!text.contains("floor"),"they were not in the room, and did not miss it");
-        assert!(biography.lines(PlayerId(1)).iter().any(|line|line.text=="Helped defeat the floor boss."));
+        assert!(biography.lines(PlayerId(1)).iter().any(|line|line.evidence.contains(&EventId(4))&&line.text.contains(&content.bosses[boss.index()].name)),"a clear is told with the boss it was");
         for diagnostic in ["wrong-belief-use","misinformation-attribution-unknown","belief 0(12,0)","+998","[misinformation-harm]","took part in defeating"] {assert!(!text.contains(diagnostic),"{diagnostic}");}
         assert!(biography.lines(PlayerId(3)).is_empty());
     }
@@ -1070,8 +1079,9 @@ mod tests {
             recorded(&content,2,2*1440,"boss-cleared",&[1],i32::from(first.0)),recorded(&content,3,2*1440,"clear-missed",&[0],i32::from(first.0)),recorded(&content,4,4*1440,"death",&[2],0),recorded(&content,5,6*1440,"boss-cleared",&[0],i32::from(second.0))];
         world.players[2].life=Life::Dead {at:SimTime(4*1440),event:EventId(4)};world.time=SimTime(6*1440);
         let lives=index(&world,&content);
-        let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.contains("floor")||line.text.contains("clear")).map(|line|(line.from.day(),line.text.as_str(),line.evidence.clone())).collect::<Vec<_>>();
-        let (missed,helped)=("Missed the clear of the floor, though their heart was set on it.","Was among those who brought down the floor boss.");
+        // A clear is told in whichever wording the pack gives it, with the boss it was; here that is "helped".
+        let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.contains("floor")||line.text.contains("clear")).map(|line|(line.from.day(),if line.text.contains("Illfang")||line.text.contains("Asterius") {"helped"} else {line.text.as_str()},line.evidence.clone())).collect::<Vec<_>>();
+        let (missed,helped)=("Missed the clear of the floor, though their heart was set on it.","helped");
         assert_eq!(told(0),[(SimTime(2*1440).day(),missed,vec![EventId(3)]),(SimTime(6*1440).day(),helped,vec![EventId(5)])]);
         assert_eq!(told(1),[(SimTime(2*1440).day(),helped,vec![EventId(2)])]);
         assert!(told(2).is_empty(),"a floor that fell while they lived, without them, is nothing to say of every other life");

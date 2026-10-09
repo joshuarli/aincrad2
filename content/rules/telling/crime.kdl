@@ -1,17 +1,17 @@
 pack "telling"
 
-sentence "stole" "{thief} took goods at {loc}." stakes=150
-sentence "robbed" "{thief} robbed {victim} at {loc}." stakes=150
-sentence "caught-stealing" "{witness} saw {thief} with another person's goods at {loc}." stakes=300
-sentence "bribe-offered" "{briber} offered {witness} {amount} col for their voice at {loc}."
-sentence "bribe-taken" "{witness} took {amount} col from {briber} at {loc}." stakes=700
-sentence "bribe-refused" "{witness} refused {briber}'s offer at {loc}."
-sentence "silence-broken" "{witness} broke the silence {briber} had bought at {loc}." stakes=400
-sentence "accused" "{accuser} accused {accused} at the Registry in {loc}." stakes=400
-sentence "posted" "The Registry posted {accused} at {loc}."
-sentence "posting-fell" "{answerer}'s evidence overturned the posting against {accused} at {loc}."
-sentence "marked" "{person} was marked at {loc}."
-sentence "penance-done" "{person} completed their penance at {loc}."
-sentence "bounty-posted" "{payer} deposited {amount} col for a bounty on {wanted} at {loc}." stakes=700
-sentence "bounty-paid" "{hunter} collected {amount} col for bringing down {wanted} outside town."
-sentence "false-witness" "{liar} gave bought testimony for {briber} at {loc}." stakes=700
+sentence "stole" "{thief} took goods at {loc}." stakes=150 family="crime"
+sentence "robbed" "{thief} robbed {victim} at {loc}." stakes=150 family="crime"
+sentence "caught-stealing" "{witness} saw {thief} with another person's goods at {loc}." stakes=300 family="crime"
+sentence "bribe-offered" "{briber} offered {witness} {amount} col for their voice at {loc}." family="crime"
+sentence "bribe-taken" "{witness} took {amount} col from {briber} at {loc}." stakes=700 family="crime"
+sentence "bribe-refused" "{witness} refused {briber}'s offer at {loc}." family="crime"
+sentence "silence-broken" "{witness} broke the silence {briber} had bought at {loc}." stakes=400 family="crime"
+sentence "accused" "{accuser} accused {accused} at the Registry in {loc}." stakes=400 family="crime"
+sentence "posted" "The Registry posted {accused} at {loc}." family="crime"
+sentence "posting-fell" "{answerer}'s evidence overturned the posting against {accused} at {loc}." family="crime"
+sentence "marked" "{person} was marked at {loc}." family="crime"
+sentence "penance-done" "{person} completed their penance at {loc}." family="crime"
+sentence "bounty-posted" "{payer} deposited {amount} col for a bounty on {wanted} at {loc}." stakes=700 family="crime"
+sentence "bounty-paid" "{hunter} collected {amount} col for bringing down {wanted} outside town." family="crime"
+sentence "false-witness" "{liar} gave bought testimony for {briber} at {loc}." stakes=700 family="crime"

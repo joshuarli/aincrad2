@@ -9,7 +9,7 @@ template "biography-nerve-held-3" { text "Stood up to {cause} in {location} and 
 template "biography-nerve-turned-back" { text "Turned back in {location} when {other} could not face going on." }
 template "biography-nerve-pushed-on" { text "Pushed on in {location} after {other} asked to turn back." }
 template "biography-nerve-confided" { text "Found someone to confide in: {other}."; many "Returned to {other} to confide {times}." }
-template "biography-nerve-course" { text "Reached nerve level {level}: they broke {breaks} and held {holds}. They left {marks}." }
+template "biography-nerve-course" { text "Reached nerve level {level}: they broke {breaks} and held {holds}. It left its mark: {marks}." }
 template "biography-turned-fight" { text "Turned a losing fight in {location}."; many "Turned {count} losing fights in {location}." }
 template "biography-turned-fight-2" { text "Pulled a losing fight round in {location}."; many "Pulled {count} losing fights round in {location}." }
 template "biography-turned-fight-3" { text "Saved a fight that was going badly in {location}."; many "Saved {count} fights that were going badly in {location}." }

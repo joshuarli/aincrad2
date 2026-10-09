@@ -22,3 +22,4 @@ template "after-nothing" { text "Nothing in the record followed from it." }
 template "monument-row" { text "{who} died in {place}, {cause}." }
 template "monument-row-mourned" { text "{who} died in {place}, {cause}. {people} mourned them." }
 template "monument-note" { text "Every death in this stretch, in the order they came. Each opens how it came about, and what followed." }
+template "monument-toll" { text "{place} took {count} of them, the first on day {first} and the last on day {last}." }

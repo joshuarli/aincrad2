@@ -294,5 +294,5 @@ text {
     term "ability" "kagachi-the-samurai-lord-false-right-hand-sheathe" "false right hand sheathe"
     term "ability" "kagachi-the-samurai-lord-false-pillar-retreat" "false pillar retreat"
     term "equipment" "kagachi-the-samurai-lord-weapon-1" "katana"
-    term "species" "kagachi-the-samurai-lord" "kagachi the samurai lord" plural="kagachi the samurai lords"
+    term "species" "kagachi-the-samurai-lord" "Samurai Lord" plural="Samurai Lords"
 }

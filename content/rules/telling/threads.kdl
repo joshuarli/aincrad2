@@ -3,7 +3,11 @@ pack "telling"
 // The world told as threads: the most notable connected stories of a stretch, a front page,
 // what else was said, and a gazette of the days nearest its end.
 
-template "thread-open" { text "It began on day {first} and was last heard of on day {last}. It was about {cast}." }
+template "thread-open" { text "It began on day {first}, {where}, and was last heard of on day {last}. It was about {cast}." }
+template "thread-where" { text "at {place} on floor {floor}" }
+template "thread-where-bare" { text "at {place}" }
+template "thread-place" { text "{says}" }
+template "thread-stage-timed" { text "Day {day}, {when}: {sentence}" }
 template "thread-stage" { text "Day {day}: {sentence}" }
 template "thread-close" { text "The last of it came on day {day}." }
 

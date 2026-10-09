@@ -296,5 +296,5 @@ text {
     term "ability" "asterius-the-taurus-king-false-wide-grip" "wide grip step"
     term "equipment" "asterius-the-taurus-king-axe" "broad kingly axe"
     term "equipment" "asterius-the-taurus-king-horns" "crowned horns"
-    term "species" "asterius-the-taurus-king" "asterius the taurus king" plural="asterius the taurus kings"
+    term "species" "asterius-the-taurus-king" "Taurus King" plural="Taurus Kings"
 }

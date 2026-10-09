@@ -86,7 +86,7 @@ impl Relative {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Stands {
     /// A word of the scale that tells this tie from most.
-    Word { scale: &'static str, word: String },
+    Word { scale: &'static str, word: String, warm: bool },
     /// Higher or lower than most ties of this world on the scale.
     Than { scale: &'static str, high: bool },
     Nothing,
@@ -120,7 +120,7 @@ impl<'a> TieTeller<'a> {
                 // The word is the one most ties wear, so it says nothing: say how this tie stands among the rest.
                 (percentile.abs_diff(500) as i64, if percentile >= 800 { Stands::Than { scale, high: true } } else if percentile <= 200 { Stands::Than { scale, high: false } } else { Stands::Nothing })
             } else {
-                (1000 + (percentile.abs_diff(500) as i64), Stands::Word { scale, word })
+                (1000 + (percentile.abs_diff(500) as i64), Stands::Word { scale, word, warm: value > 0 })
             };
             if stands != Stands::Nothing && best.as_ref().is_none_or(|(held, _)| distance > *held) { best = Some((distance, stands)); }
         }
@@ -129,7 +129,7 @@ impl<'a> TieTeller<'a> {
 
     /// Whether a tie shows a word that most ties wear, which tells a reader nothing.
     pub fn shows_crowded(&self, stands: &Stands) -> bool {
-        match stands { Stands::Word { scale, word } => { let at = ["warmth", "trust", "respect"].iter().position(|known| known == scale).expect("a known scale"); self.relative.crowded[at].as_deref() == Some(word.as_str()) } _ => false }
+        match stands { Stands::Word { scale, word, .. } => { let at = ["warmth", "trust", "respect"].iter().position(|known| known == scale).expect("a known scale"); self.relative.crowded[at].as_deref() == Some(word.as_str()) } _ => false }
     }
 
     /// The tie of `from` with `tie.other`, told. `friend` is whether `from` counts them a friend.
@@ -166,8 +166,9 @@ impl<'a> TieTeller<'a> {
         };
         let stands = standing.map_or(Stands::Nothing, |standing| self.stands(standing));
         let said = match &stands {
-            Stands::Word { scale, word } => self.fill("tie-stands-word", &[("{scale}", self.fill(&format!("tie-scale-{scale}"), &[])), ("{word}", Told::from(word.as_str())), ("{other}", other.clone())]),
-            Stands::Than { scale, high } => self.fill(if *high { "tie-stands-high" } else { "tie-stands-low" }, &[("{scale}", self.fill(&format!("tie-scale-{scale}"), &[])), ("{other}", other.clone())]),
+            // A tie that went wrong and is still warm is said to be so, not left to read as a contradiction.
+            Stands::Word { scale, word, warm } => self.fill(if *warm && shape.went_wrong() { "tie-stands-word-still" } else { "tie-stands-word" }, &[("{scale}", self.fill(&format!("tie-scale-{scale}"), &[])), ("{word}", Told::from(word.as_str())), ("{other}", other.clone())]),
+            Stands::Than { scale, high } => self.fill(match (*high, shape.went_wrong()) { (true, true) => "tie-stands-high-still", (true, false) => "tie-stands-high", (false, _) => "tie-stands-low" }, &[("{scale}", self.fill(&format!("tie-scale-{scale}"), &[])), ("{other}", other.clone())]),
             Stands::Nothing => Told::default(),
         };
         // A friend over a record that says otherwise is said to be so.

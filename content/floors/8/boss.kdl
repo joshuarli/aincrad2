@@ -303,5 +303,5 @@ text {
     term "ability" "orun-the-canopy-king-false-column-strike" "false column strike"
     term "equipment" "orun-the-canopy-king-weapon-1" "stone fists"
     term "equipment" "orun-the-canopy-king-weapon-2" "claws"
-    term "species" "orun-the-canopy-king" "orun the canopy king" plural="orun the canopy kings"
+    term "species" "orun-the-canopy-king" "Canopy King" plural="Canopy Kings"
 }

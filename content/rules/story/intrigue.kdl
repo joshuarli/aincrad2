@@ -46,7 +46,7 @@ storylet "marked-after-posting" {
     stage "mark" { kind "marked"; bind "person" "t"; within "posting" days=3 }
     cast "t"
     weight 750
-    told "t" "Was posted at the Registry, and then marked."
+    told "t" "Was marked within days of the posting."
     history "consequences" "{t} was posted at the Registry on day {posting.day} and marked on day {mark.day}."
 }
 fixture "marked-after-posting" {

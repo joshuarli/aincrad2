@@ -31,6 +31,8 @@ template "tie-scale-trust" { text "trust" }
 template "tie-scale-respect" { text "respect" }
 template "tie-stands-word" { text "Their {scale} toward {other} reads {word}." }
 template "tie-stands-high" { text "Their {scale} toward {other} runs higher than most ties here." }
+template "tie-stands-word-still" { text "Even so, their {scale} toward {other} reads {word}." }
+template "tie-stands-high-still" { text "Even so, their {scale} toward {other} runs higher than most ties here." }
 template "tie-stands-low" { text "Their {scale} toward {other} runs lower than most ties here." }
 
 template "tie-began-party-hunt" { text "They first met on a hunt, day {day}." }

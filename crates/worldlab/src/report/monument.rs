@@ -9,6 +9,8 @@ use super::sheets::{Ctx,Ref};
 use super::Scope;
 
 pub(super) const TITLE:&str="The Monument";
+/// A place that has killed this many in a stretch is told of before the rows.
+const TOLL_FROM:usize=3;
 
 impl Ctx<'_> {
     /// Who died in the stretch, in the order they died.
@@ -30,7 +32,16 @@ impl Ctx<'_> {
             };
             context! {when=>format!("Day {}",at.day()),told=>html(format!("{told} {who}"))}
         }).collect();
-        self.assets.render("monument.html",context! {anchor,title=>TITLE,note=>self.say_plain("monument-note",&[]),rows})
+        // A place that took several is said once, before the rows.
+        let mut by_place=std::collections::BTreeMap::<a2_base::ids::LocationId,Vec<u32>>::new();
+        for (at,id) in self.deaths_in(scope) {
+            let story=why::death_story(&self.saved.world,&self.saved.content,&self.decisions,id).expect("a death is of someone who died");
+            by_place.entry(story.place).or_default().push(at.day());
+        }
+        let mut places:Vec<_>=by_place.into_iter().filter(|(_,days)|days.len()>=TOLL_FROM).collect();
+        places.sort_by_key(|(place,days)|(std::cmp::Reverse(days.len()),*place));
+        let tolls:Vec<_>=places.into_iter().map(|(place,days)|html(self.say_html("monument-toll",&[("{place}",self.mention(Ref::Location(place))),("{count}",a2_base::prose::number_word(days.len())),("{first}",days[0].to_string()),("{last}",days[days.len()-1].to_string())]))).collect();
+        self.assets.render("monument.html",context! {anchor,title=>TITLE,note=>self.say_plain("monument-note",&[]),tolls,rows})
     }
 }
 

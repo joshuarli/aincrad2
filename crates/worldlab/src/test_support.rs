@@ -64,7 +64,10 @@ pub(crate) fn telling_for(content: &Content) -> std::sync::Arc<a2_content::telli
         shipped.chronicle_kinds.iter().position(|known| known.name == kind.name).map_or_else(|| kind.name.clone(), |at| words.words.sentences[at].clone())
     }).collect();
     let stakes = content.chronicle_kinds.iter().map(|kind| shipped.chronicle_kinds.iter().position(|known| known.name == kind.name).map_or(0, |at| words.words.stakes[at])).collect();
-    std::sync::Arc::new(a2_content::telling::TellingPack { world_fingerprint: content.fingerprint(), words: a2_content::telling::Words { templates: words.words.templates.clone(), sentences, stakes } })
+    let position = |kind: &a2_content::ChronicleKindDef| shipped.chronicle_kinds.iter().position(|known| known.name == kind.name);
+    let families = content.chronicle_kinds.iter().map(|kind| position(kind).map_or_else(String::new, |at| words.words.families[at].clone())).collect();
+    let variants = content.chronicle_kinds.iter().map(|kind| position(kind).map_or_else(Vec::new, |at| words.words.variants[at].clone())).collect();
+    std::sync::Arc::new(a2_content::telling::TellingPack { world_fingerprint: content.fingerprint(), words: a2_content::telling::Words { templates: words.words.templates.clone(), sentences, stakes, families, variants } })
 }
 
 /// A world told in the shipped words.

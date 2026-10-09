@@ -39,6 +39,8 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
     let mut sentences: Vec<Option<String>> = vec![None; world.chronicle_kinds.len()];
     let mut problems: Vec<String> = Vec::new();
     let mut stakes_of: Vec<u16> = vec![0; world.chronicle_kinds.len()];
+    let mut variants_of: Vec<Vec<(u32, String)>> = vec![Vec::new(); world.chronicle_kinds.len()];
+    let mut families_of: Vec<String> = vec![String::new(); world.chronicle_kinds.len()];
     for source in &nodes {
         match source.category() {
             "template" => {
@@ -49,13 +51,24 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
                 templates.push(TemplateDef { name: name.to_owned(), text: said, many: text(&source.node, "many") });
             }
             "sentence" => {
-                check_fields(source, &source.node, &[], &["stakes"])?;
+                check_fields(source, &source.node, &[], &["stakes", "family"])?;
                 let name = source.name()?;
-                let kind = world.chronicle_kinds.iter().find(|kind| kind.name == name).ok_or_else(|| source.error(format!("no chronicle kind {name}")))?;
                 let said = string(&source.node, 1).filter(|said| !said.is_empty()).ok_or_else(|| source.error("a sentence is nonempty text"))?;
+                // `name-2`, `name-3` and on are other wordings of the sentence of kind `name`.
+                if let Some((base, number)) = name.rsplit_once('-')
+                    && number.parse::<u32>().is_ok_and(|number| number >= 2)
+                    && let Some(kind) = world.chronicle_kinds.iter().find(|kind| kind.name == base) {
+                    if let Err(error) = check_tokens(source, name, said, kind) { problems.push(error.to_string()); }
+                    variants_of[kind.id.index()].push((number.parse().expect("checked"), said.to_owned()));
+                    continue;
+                }
+                let kind = world.chronicle_kinds.iter().find(|kind| kind.name == name).ok_or_else(|| source.error(format!("no chronicle kind {name}")))?;
                 if sentences[kind.id.index()].replace(said.to_owned()).is_some() { return Err(source.error(format!("kind {name} has two sentences"))); }
                 if let Some(stakes) = source.node.prop("stakes") {
                     stakes_of[kind.id.index()] = stakes.as_integer().and_then(|points| u16::try_from(points).ok()).ok_or_else(|| source.error("stakes are whole points from 0 to 65535"))?;
+                }
+                if let Some(family) = source.node.prop("family") {
+                    families_of[kind.id.index()] = family.as_string().filter(|family| !family.is_empty()).ok_or_else(|| source.error("a family is a nonempty name"))?.to_owned();
                 }
                 if let Err(error) = check_tokens(source, name, said, kind) { problems.push(error.to_string()); }
             }
@@ -77,7 +90,8 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
     for storylet in world.storylets.iter().filter(|def| !world.is_retired(def.id)) {
         if !templates.iter().any(|template| template.name == storylet.present) { return Err(Error::new(format!("storylet {} presents itself as {}, which is no template", storylet.name, storylet.present))); }
     }
-    Ok(TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told, stakes: stakes_of } })
+    Ok(TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told, stakes: stakes_of, families: families_of,
+        variants: variants_of.into_iter().map(|mut found| { found.sort(); found.into_iter().map(|(_, said)| said).collect() }).collect() } })
 }
 
 /// A sentence's `{tokens}` are the kind's roles and fields, the counted and optional forms

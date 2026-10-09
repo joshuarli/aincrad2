@@ -7,6 +7,12 @@ const VOWEL_SOUND:[&str;5]=["hour","honest","honor","honour","heir"];
 
 /// Whether a word is said with a vowel first. A figure is said by its first spoken sound:
 /// eight, eleven, eighteen and their hundreds begin with a vowel.
+/// A count in words up to twelve, and in figures past that.
+pub fn number_word(count: usize) -> String {
+    const WORDS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+    WORDS.get(count).map_or_else(|| count.to_string(), |word| (*word).to_owned())
+}
+
 pub fn takes_an(word:&str)->bool {
     let word=word.trim_start_matches(['"','\'','(']);
     let lower=word.to_lowercase();

@@ -47,7 +47,7 @@ impl<'a> Ctx<'a> {
     }
     pub(super) fn expedition_label(&self,id:ExpeditionId)->String {
         let expedition=self.expedition(id);
-        let ended=match self.expedition_result(id) {"won"=>"boss fell","defeated"=>"none came back","retreated"=>if expedition.ending==Ending::Fled {"driven off"} else {"turned back"},"out"=>"still out",_=>"came home"};
+        let ended=match self.expedition_result(id) {"won"=>"boss fell","defeated"=>"none came back","retreated"=>if expedition.ending==Ending::Fled {"driven off"} else {"turned back"},"out"=>return self.expedition_band(expedition),_=>"came home"};
         format!("{} · {ended}",self.expedition_band(expedition))
     }
     /// Chips for the expeditions behind some evidence that are worth opening from a line of

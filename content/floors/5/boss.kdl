@@ -303,5 +303,5 @@ text {
     term "ability" "fuscus-the-vacant-colossus-false-arm-feint" "false arm feint"
     term "equipment" "fuscus-the-vacant-colossus-weapon-1" "stone fists"
     term "equipment" "fuscus-the-vacant-colossus-weapon-2" "claws"
-    term "species" "fuscus-the-vacant-colossus" "fuscus the vacant colossus" plural="fuscus the vacant colossuses"
+    term "species" "fuscus-the-vacant-colossus" "Vacant Colossus" plural="Vacant Colossuses"
 }

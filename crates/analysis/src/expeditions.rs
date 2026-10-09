@@ -148,7 +148,8 @@ pub fn notable(world:&World,content:&Content,tells:impl Fn(SimTime)->bool,per:us
     let depth=|expedition:&Expedition|->u64 {if expedition.depth==0 {0} else {u64::from(content.runtime.floor_of(expedition.deepest))*1000+u64::from(expedition.depth)}};
     let col=|expedition:&Expedition|u64::from(expedition.tally.col);
     let (deepest,richest)=(record(&depth),record(&col));
-    let told:Vec<&Expedition>=world.expeditions.iter().filter(|expedition|tells(expedition.started)).collect();
+    // An outing still out has no story yet, and nothing is listed twice: it stands under the first heading it earns.
+    let told:Vec<&Expedition>=world.expeditions.iter().filter(|expedition|tells(expedition.started)&&!expedition.open()).collect();
     let mut listed=Vec::new();
     for note in Note::ALL {
         // What ranks an outing under a heading, or nothing when it does not qualify for it.
@@ -167,7 +168,7 @@ pub fn notable(world:&World,content:&Content,tells:impl Fn(SimTime)->bool,per:us
                 Note::Finds=>(expedition.tally.finds>=FINDS_LEAST).then(||(u64::from(expedition.tally.finds),u64::from(expedition.tally.chests),0)),
             }
         };
-        let mut ranked:Vec<_>=told.iter().filter_map(|expedition|measure(expedition).map(|measured|(measured,expedition.id))).collect();
+        let mut ranked:Vec<_>=told.iter().filter(|expedition|!listed.iter().any(|(_,known)|*known==expedition.id)).filter_map(|expedition|measure(expedition).map(|measured|(measured,expedition.id))).collect();
         ranked.sort_by_key(|(measured,id)|(std::cmp::Reverse(*measured),*id));ranked.truncate(per);
         listed.extend(ranked.into_iter().map(|(_,id)|(note,id)));
     }
@@ -309,8 +310,8 @@ mod tests {
         // The list: the raids that count, then what leads each heading, the earlier first among equals; nothing under a heading it has nothing of.
         let listed=notable(&world,&content,|_|true,2);
         let under=|note:Note|listed.iter().filter(|(of,_)|*of==note).map(|(_,id)|id.0).collect::<Vec<_>>();
-        assert_eq!((under(Note::Raid),under(Note::Deepest),under(Note::Deadliest),under(Note::Richest),under(Note::Finds)),(vec![7],vec![7,3],vec![5],vec![7,3],vec![3]));
-        assert_eq!(notable(&world,&content,|time|time<SimTime(400),2).iter().map(|(note,id)|(*note,id.0)).collect::<Vec<_>>(),vec![(Note::Deepest,3),(Note::Richest,3),(Note::Finds,3)],"an outing is listed in the stretch it set out in");
+        assert_eq!((under(Note::Raid),under(Note::Deepest),under(Note::Deadliest),under(Note::Richest),under(Note::Finds)),(vec![7],vec![3],vec![5],vec![],vec![]),"an outing stands under the first heading it earns, and is listed once");
+        assert_eq!(notable(&world,&content,|time|time<SimTime(400),2).iter().map(|(note,id)|(*note,id.0)).collect::<Vec<_>>(),vec![(Note::Deepest,3)],"an outing is listed in the stretch it set out in");
     }
 
     #[test]

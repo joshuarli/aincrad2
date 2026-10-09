@@ -3,5 +3,6 @@
 <section id="{{ anchor }}" class="groups monument">
     <h2>{{ title }}</h2>
     <p class="note">{{ note }}</p>
+    {% for toll in tolls %}<p class="note toll">{{ toll }}</p>{% endfor %}
     {{ worklist(rows) }}
 </section>

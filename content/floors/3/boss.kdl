@@ -302,5 +302,5 @@ text {
     term "ability" "nerius-the-evil-treant-false-root-stir" "feint of the waking roots"
     term "equipment" "nerius-the-evil-treant-limb" "limb"
     term "equipment" "nerius-the-evil-treant-black-vine" "black vine"
-    term "species" "nerius-the-evil-treant" "nerius the evil treant" plural="nerius the evil treants"
+    term "species" "nerius-the-evil-treant" "Evil Treant" plural="Evil Treants"
 }

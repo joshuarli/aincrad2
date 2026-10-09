@@ -300,5 +300,5 @@ text {
     term "ability" "aghiera-the-igneous-wyrm-false-channel-dive" "false channel dive"
     term "equipment" "aghiera-the-igneous-wyrm-weapon-1" "fire breath"
     term "equipment" "aghiera-the-igneous-wyrm-weapon-2" "beak"
-    term "species" "aghiera-the-igneous-wyrm" "aghiera the igneous wyrm" plural="aghiera the igneous wyrms"
+    term "species" "aghiera-the-igneous-wyrm" "Igneous Wyrm" plural="Igneous Wyrms"
 }

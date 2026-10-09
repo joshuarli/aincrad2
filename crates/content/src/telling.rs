@@ -12,7 +12,7 @@
 use serde::{Deserialize, Serialize};
 use crate::TemplateDef;
 
-pub const TELLING_FORMAT: u32 = 2;
+pub const TELLING_FORMAT: u32 = 3;
 const TELLING_MAGIC: [u8; 4] = *b"A2TL";
 
 /// Templates a teller asks for by name, so that a pack lacking one is refused when it is
@@ -20,9 +20,9 @@ const TELLING_MAGIC: [u8; 4] = *b"A2TL";
 /// the first is the one required.
 pub const REQUIRED_TEMPLATES: &[&str] = &[
     "outing-how-alone", "outing-how-alone-of", "outing-how-leading", "outing-how-party", "outing-how-raid", "outing-how-raid-of", "outing-where-deep",
-    "outing-beat-boss", "outing-beat-lost", "outing-beat-hardest", "outing-beat-ran", "outing-beat-found", "outing-beat-trap",
+    "outing-beat-boss", "outing-beat-boss-raid", "outing-beat-lost", "outing-beat-hardest", "outing-beat-ran", "outing-beat-found", "outing-beat-trap",
     "outing-beat-turned-hurt", "outing-beat-turned-pack", "outing-beat-turned-remedies", "outing-beat-turned-lost", "outing-beat-turned-trapped", "outing-beat-turned-nerve", "outing-beat-nothing",
-    "outing-log-repeat", "thread-open", "thread-repeat", "thread-stage", "thread-close", "thread-title-other", "front-title", "front-headlines", "front-people", "front-person", "meanwhile-title", "records-title", "gazette-title", "gazette-day", "obit-known", "obit-unknown", "obit-alone", "obit-with", "obit-did-fled", "obit-did-left-them", "obit-did-fell", "obit-did-stood", "obit-false", "after-mourned", "after-heir", "after-home", "after-room", "after-course", "after-nothing", "monument-row", "monument-row-mourned", "monument-note", "reason-belief", "reason-memory", "reason-commitment", "reason-event", "reason-trait", "reason-appeal", "reason-condition", "reasons-for", "reasons-against", "reasons-both", "reasons-derived", "reasons-unscored", "life-because", "life-because-2", "life-now", "life-now-unsettled", "tie-steadfast", "tie-soured", "tie-mended", "tie-owed", "tie-one-sided", "tie-rivals", "tie-estranged", "tie-bereaved", "tie-brief", "tie-sort-warm", "tie-sort-party", "tie-sort-home", "tie-sort-trade", "tie-sort-harm", "tie-sort-loss", "tie-others", "tie-died", "tie-outlived", "tie-friend", "company-lede", "company-lede-one-day", "company-ended-together", "company-ended-died", "company-ended-left", "company-ended-apart", "company-row", "company-row-one-day", "household-lede", "household-now-one", "household-now-many", "household-now-none", "household-row", "raid-row", "tie-often", "tie-often-one-day", "tie-friend-against-record", "tie-scale-warmth", "tie-scale-trust", "tie-scale-respect", "tie-stands-word", "tie-stands-high", "tie-stands-low", "tie-began-other", "tie-act-befriended", "tie-act-hunted-with", "tie-act-saved-by", "tie-act-saved", "tie-act-left-behind-by", "tie-act-left-behind", "tie-act-traded", "tie-act-sold-knowledge-to", "tie-act-bought-knowledge-from", "tie-act-kept-word-to", "tie-act-word-kept-by", "tie-act-broke-word-to", "tie-act-word-broken-by", "tie-act-turned-away", "tie-act-turned-away-by", "tie-act-moved-in-with", "tie-act-joined-by", "tie-act-moved-out-on", "tie-act-left-by", "tie-act-mourned", "tie-act-mourned-by", "tie-act-tended", "tie-act-tended-by", "tie-act-misled-by", "tie-act-misled", "tie-act-kept-company", "tie-act-taught", "tie-act-taught-by", "tie-act-named-heir", "tie-act-named-heir-by", "tie-act-inherited-from", "tie-act-left-to", "ordinal-other", "raid-name-cleared", "raid-name-repelled", "raid-name-broke-up", "raid-name-mustered",
+    "outing-log-repeat", "thread-open", "thread-repeat", "thread-stage", "thread-stage-timed", "thread-where", "thread-where-bare", "thread-place", "thread-close", "thread-title-other", "front-title", "front-headlines", "front-people", "front-person", "meanwhile-title", "records-title", "gazette-title", "gazette-day", "obit-known", "obit-unknown", "obit-alone", "obit-with", "obit-did-fled", "obit-did-left-them", "obit-did-fell", "obit-did-stood", "obit-false", "after-mourned", "after-heir", "after-home", "after-room", "after-course", "after-nothing", "monument-row", "monument-row-mourned", "monument-note", "monument-toll", "biography-places-several", "reason-belief", "reason-memory", "reason-commitment", "reason-event", "reason-trait", "reason-appeal", "reason-condition", "reasons-for", "reasons-against", "reasons-both", "reasons-derived", "reasons-unscored", "life-because", "life-because-2", "life-now", "life-now-unsettled", "tie-steadfast", "tie-soured", "tie-mended", "tie-owed", "tie-one-sided", "tie-rivals", "tie-estranged", "tie-bereaved", "tie-brief", "tie-sort-warm", "tie-sort-party", "tie-sort-home", "tie-sort-trade", "tie-sort-harm", "tie-sort-loss", "tie-others", "tie-died", "tie-outlived", "tie-friend", "company-lede", "company-lede-one-day", "company-ended-together", "company-ended-died", "company-ended-left", "company-ended-apart", "company-row", "company-row-one-day", "household-lede", "household-now-one", "household-now-many", "household-now-none", "household-row", "raid-row", "tie-often", "tie-often-one-day", "tie-friend-against-record", "tie-scale-warmth", "tie-scale-trust", "tie-scale-respect", "tie-stands-word", "tie-stands-word-still", "tie-stands-high-still", "tie-stands-high", "tie-stands-low", "tie-began-other", "tie-act-befriended", "tie-act-hunted-with", "tie-act-saved-by", "tie-act-saved", "tie-act-left-behind-by", "tie-act-left-behind", "tie-act-traded", "tie-act-sold-knowledge-to", "tie-act-bought-knowledge-from", "tie-act-kept-word-to", "tie-act-word-kept-by", "tie-act-broke-word-to", "tie-act-word-broken-by", "tie-act-turned-away", "tie-act-turned-away-by", "tie-act-moved-in-with", "tie-act-joined-by", "tie-act-moved-out-on", "tie-act-left-by", "tie-act-mourned", "tie-act-mourned-by", "tie-act-tended", "tie-act-tended-by", "tie-act-misled-by", "tie-act-misled", "tie-act-kept-company", "tie-act-taught", "tie-act-taught-by", "tie-act-named-heir", "tie-act-named-heir-by", "tie-act-inherited-from", "tie-act-left-to", "ordinal-other", "raid-name-cleared", "raid-name-repelled", "raid-name-broke-up", "raid-name-mustered",
     "raid-story-call", "raid-story-first-call", "raid-story-muster", "raid-story-left", "raid-story-cleared", "raid-story-repelled", "raid-story-broke-up", "raid-story-mustered", "raid-story-march",
     "outing-triumph", "outing-good-day", "outing-paid-for", "outing-narrow", "outing-rout", "outing-disaster", "outing-wasted", "outing-uneventful",
 ];
@@ -37,6 +37,13 @@ pub struct Words {
     pub templates: Vec<TemplateDef>,
     pub sentences: Vec<String>,
     pub stakes: Vec<u16>,
+    /// The family a kind belongs to, in kind id order, empty for a kind of no family: kinds of
+    /// one family are the same story told again, and a front page tells at most a few of one.
+    pub families: Vec<String>,
+    /// Other wordings of a kind's sentence, in kind id order (`sentence "death-2"` and on): an event
+    /// is told in the sentence its own number chooses among the first and these, so that a run of
+    /// one kind does not read as one line said again.
+    pub variants: Vec<Vec<String>>,
 }
 
 #[derive(Clone, Default, PartialEq, Eq, Debug)]
@@ -103,9 +110,22 @@ impl TellingPack {
         self.words.stakes.get(kind.index()).copied().unwrap_or(0)
     }
 
+    /// The family of a kind of event, empty for a kind that belongs to none.
+    pub fn family(&self, kind: a2_base::ids::ChronicleKindId) -> &str {
+        self.words.families.get(kind.index()).map_or("", String::as_str)
+    }
+
     /// The sentence of a chronicle kind, if the pack tells that kind.
     pub fn sentence(&self, kind: a2_base::ids::ChronicleKindId) -> Option<&str> {
         self.words.sentences.get(kind.index()).map(String::as_str)
+    }
+
+    /// The wording of a kind's sentence that `choice` picks among its wordings; always the same one for the same choice.
+    pub fn sentence_for(&self, kind: a2_base::ids::ChronicleKindId, choice: u32) -> Option<&str> {
+        let first = self.sentence(kind)?;
+        let others = self.words.variants.get(kind.index()).map_or(&[][..], Vec::as_slice);
+        let at = usize::try_from(choice).expect("a choice fits") % (1 + others.len());
+        Some(if at == 0 { first } else { others[at - 1].as_str() })
     }
 }
 
@@ -119,6 +139,8 @@ mod tests {
             templates: vec![TemplateDef { name: "biography-times".into(), text: "{count} times".into(), many: None }],
             sentences: vec!["{who} died at {loc}.".into()],
             stakes: vec![1500],
+            families: vec!["deaths".into()],
+            variants: vec![vec!["{who} was lost at {loc}.".into()]],
         } };
         let loaded = TellingPack::from_bytes(&pack.to_bytes()).unwrap();
         assert_eq!(loaded, pack);

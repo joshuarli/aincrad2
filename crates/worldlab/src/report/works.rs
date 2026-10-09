@@ -68,7 +68,7 @@ impl<'a> Ctx<'a> {
         }
         // Why someone did it is the decision trace's to say; a work is told without it.
         let plain=||escape(&a2_analysis::history::sentence(&saved.world,event,&[]));
-        let Some(sentence)=saved.world.telling.sentence(event.kind) else {return plain();};
+        let Some(sentence)=saved.world.telling.sentence_for(event.kind,event.id.0) else {return plain();};
         let template=a2_analysis::history::without_reasons(sentence);
         let (mut out,mut rest)=(String::new(),template.as_str());
         while let Some(open)=rest.find('{') {

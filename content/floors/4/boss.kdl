@@ -300,5 +300,5 @@ text {
     term "ability" "wythege-the-hippocampus-false-current-turn" "false current turn"
     term "equipment" "wythege-the-hippocampus-weapon-1" "jaws"
     term "equipment" "wythege-the-hippocampus-weapon-2" "tail"
-    term "species" "wythege-the-hippocampus" "wythege the hippocampus" plural="wythege the hippocampuses"
+    term "species" "wythege-the-hippocampus" "Hippocampus" plural="Hippocampuses"
 }
