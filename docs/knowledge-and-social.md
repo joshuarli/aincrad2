@@ -9,6 +9,10 @@ sessions), `map.rs` (the map), `people.rs` (what is known of the people one know
 `topics.rs` (topic ranking).
 Content: `content/rules/world/{facts,social,tuning}.kdl`.
 
+Built on these: deeds, fame and crime in [RENOWN.md](RENOWN.md); bands and guilds in
+[GUILDS.md](GUILDS.md); courtship and marriage in [RELATIONSHIPS.md](RELATIONSHIPS.md);
+stress, loss, confiding and wakes in [STRESS.md](STRESS.md) §3.
+
 ## 1. Truth and belief
 
 The world holds the truth. Each player holds beliefs. They are different types
@@ -64,7 +68,9 @@ only active authored definitions. An unsafe location without an
 encounter table uses its authored maximum level; no active positive-weight
 groups produces no value. Direct observation teaches only the player's current
 location's danger. Knowing that a remote location exists reveals no danger
-truth there.
+truth there. The local value is the game's own rating of the place, an explicit
+system interface like a vendor's board, not an estimate the player makes of unseen
+encounter frequencies.
 
 **What perception teaches.** At spawn, at each daily review and when a travel, hunt or
 explore episode ends, a player takes in the place it stands in. Onto the map go the
@@ -76,6 +82,28 @@ drop, after hunting or exploring; `quest-available` for quests given there;
 `vendor-price` for what its vendors stock that they have a use for; and the
 `player-skill` of their own skills. Hidden routes are found only by exploring
 ([agents.md §3](agents.md#3-skills-two-slots)).
+
+### Who learns of an event
+
+An event's participants, the people it merely names, its actual witnesses, the people
+later told of it and the omniscient reader are distinct. One contract in
+`relationships.rs` decides who knows a recorded event (`event_known`: a person's
+journal and action outcomes) and who may be taught a deed from it
+(`event_witness_allowed`). By default an event is known to the people it names and
+its deeds go to their authored witnesses. Private kinds are narrower:
+
+- a change of one's own preference or support availability, a deliberate lie, and a
+  forgiveness are known only to the person who made them;
+- a theft is known to the thief and its actual witnesses;
+- a date is known to the couple and to whoever holds an allegation from seeing it;
+- an affair's discovery is known only to the learner; an accusation, denial or
+  confession only to the two people speaking, not to the absent lover it names;
+- intimacy, a fidelity breach and an interrupted episode teach no deed beyond those
+  who know them.
+
+So a named absent lover, a hidden witness or a remote guild member receives nothing
+merely because an event references them, and a deed's audience cannot turn a private
+event into public knowledge.
 
 ## 2. The fact schema
 
@@ -108,9 +136,13 @@ only). A `FactKey` is the kind and two `u32` arguments. Store sizes are in the m
 | `reputation` | player, aspect | signed opinion | **none** | 0 | 700 | 100 / 40 | 10 | 0 | yes | no |
 | `monster-technique` | monster | bool | yes (always true) | 200 | 100 | 50 / 16 | 0 | 10 | no | no |
 
-Fourteen kinds here; the crafts, the home, the water and the climb add their own beside
-them (`facts-*.kdl`, and `boss-fallen`). Adding a kind is a content change plus, if it has
-truth, one `truth` arm in Rust. Notes:
+`facts.kdl` also declares `boss-fallen`, the opinions `deed` and `luck`
+([RENOWN.md](RENOWN.md)) and `ingredient-harm`. The home, the materials and the water add
+their own (`facts-*.kdl`), and other systems declare theirs beside their rules: `bounty`
+(`crime.kdl`), `player-attacked` and `player-killed` (`violence.kdl`), `plot`,
+`guild-deed` and `guild-attacked` (`guilds.kdl`), `trap-set` and `hidden-room`
+(`dungeon.kdl`), `zone-venom`, `vista` and `moment-place`. Adding a kind is a content
+change plus, if it has truth, one `truth` arm in Rust. Notes:
 
 - `location-exists` and `route` are beliefs only of what has been heard of and not yet
   walked or seen; what a person has walked is on their map (§1). Nobody is taught
@@ -126,8 +158,8 @@ truth, one `truth` arm in Rust. Notes:
   `boss-pattern`, `boss-strength` and the raid kinds disallow lies so that a lie cannot
   poison a raid.
 - `reputation` aspects are indices 0 to 3. The engine writes aspect 0 (the holder's trust
-  in the subject, after any rule that writes a memory, §7) and reads aspect 1 as a
-  stranger's honest-information standing (§3); aspects 2 and 3 are unused.
+  in the subject, after any rule that writes a memory, §7); aspects 1 to 3 are unused
+  (§8).
 - `monster-technique` is "I know how these fight": learned by watching a kind's telegraphed attacks and
   carried into the next fight with that kind as a briefing. It is shop talk, so its news value is the
   lowest and its cap small; at a higher news value it crowded word of raid meetings out of memory
@@ -135,44 +167,69 @@ truth, one `truth` arm in Rust. Notes:
 
 ## 3. Beliefs
 
-A belief (`Belief`) retains bounded evidence alongside a key, a `value`, a `confidence` (permille), a `source`, the `hops` from an
-observation (0 = observed), the time `learned`, and a `contested` flag. The source is
-`Observed`, `Told(player)` or `Book(item)`; the protocol shows a book as `Guide { author, item }`.
-Evidence keeps the known original observer/assertion, observation time, immediate delivery identity, four supporting roots and a bounded repetition count. The auditor’s `origin` is separate and never projected. `Assertion.cite_source=false` can conceal known lineage; unknown shared origins are not inferred from auditor data. Identical immediate receipt delivery is a no-op; recognized roots use the stronger confidence, without independent-evidence addition. At the five-root recognition bound, further same-value support is treated conservatively. Direct re-observation can refresh observation time; receipt time does not refresh an old observation. Copies and sales retain this contract.
+A belief (`Belief`) holds a key, a `value`, a `confidence` (permille), a `source`, the
+`hops` from an observation (0 = observed), the time `learned` (received), a `contested`
+flag, and bounded `evidence`. The source is `Observed`, `Told(player)`, `Book(item)` or
+`Registry(town)`; the protocol shows a book as `Guide { author, item }`.
 
-A belief is *pinned* (§3,
-Forgetting) when the current intention's assumptions name it or its first argument is a
-friend; pinning is computed, not stored.
+Evidence (`EvidenceStatus`) keeps what the holder can know of where a claim came from:
+the known original observer or asserter, when it was observed, the latest delivery's
+receipt and the four before it, up to four further supporting roots, a bounded
+repetition count, and the remainder of observed deed units. The auditor's `origin` is
+kept beside it for analysis and is never projected to a controller.
 
-Stored sorted by `key`; capped at `belief-limit` (**480 per player** in the shipped pack) with the per-kind `cap` from
-content (the table above). Historical characterization (before this campaign): in nine
-worlds of two hundred on three floors, at day 60, a living person held 62 to 71 beliefs at
-the median and 118 to 133 at the ninetieth percentile, and about one in a hundred was at
-the limit (none in three of the worlds, three in a hundred in the fullest). `worldlab
-batch` reports these
-(`beliefs.living_p50`, `_p90`, `_p99`, `beliefs.at_limit_permille`, and the count and the
-most held of each kind).
+- **Delivery is idempotent.** A same-value delivery whose receipt matches the latest
+  or one of the four prior receipts changes nothing; older receipts rotate out.
+- **Copies are not corroboration.** A delivery whose root the holder already knows, or
+  that arrives once five roots are held, is a repetition: confidence becomes the
+  stronger of the two instead of combining. An unknown common origin is not inferred
+  from auditor data, so a copied claim whose origin the holder cannot see can still
+  mislead them.
+- **Receipt is not observation.** Receiving an old report does not make it fresh; only
+  a direct re-observation refreshes the observation time.
+- A Tell with `cite_source=false` withholds the known origin, observation time and
+  support. Copies and sales keep this contract.
+
+A belief is *pinned* (§3, Forgetting) when the current intention's assumptions name it
+or its first argument is a friend; pinning is computed, not stored.
+
+Stored sorted by `key`; capped at `belief-limit` (**480 per player** in the shipped pack)
+with the per-kind `cap` from content (the table above; `deed` and `luck` hold 24 each).
+`worldlab batch` reports holdings (`beliefs.living_p50`, `_p90`, `_p99`,
+`beliefs.at_limit_permille`, and the count and the most held of each kind).
+
+Nerve can lower a person's memory capacity for a while. That lowers how surely they can
+currently recall a belief (a retrieval share applied to the projected confidence; the
+stored `retained_confidence` is kept) without discarding anything below the ordinary
+limit, and access returns when it expires. Positive extra retention adds storage that is
+compacted when it ends. Both controller kinds receive the same projection, and a
+teller's retrieval share also scales what they convey.
 
 For a new key at capacity, victim selection evaluates the held set plus the
 incoming candidate before allocation. A kind over its cap loses the belief with the lowest
 `(confidence, learned, key)`; a store over its total cap loses the lowest
-`confidence × news × freshness`, where freshness is `1000 / (days since learned + 1)`.
-Pinned beliefs are never victims. The victim may be the incoming candidate, which is then not
-inserted. This avoids a transient vector growth beyond a full cap
-without changing selected beliefs or learning events.
+`(confidence × news × freshness, learned, key)`, where freshness is
+`1000 / (days since observed + 1)` (the receipt time when there is no observation time)
+and a deed uses its own kind's news. Pinned beliefs are never victims. The victim may be
+the incoming candidate, which is then not inserted. This avoids a transient vector growth
+beyond a full cap without changing selected beliefs or learning events.
 
 ### Acquiring beliefs
 
 | Route | Confidence | Source |
 |---|---|---|
 | Direct observation (resolver `learns` lists, perception) | 1000 | `Observed`, hops 0 |
-| Told by a player (message, sale, an explicit Tell) | `sender_conf × trust_factor × hop_decay (900)` | `Told(sender)`, hops + 1 |
+| Told by a player (message, sale, an explicit Tell) | `sender_conf × sender_retrieval × trust_factor × hop_decay (900)` | `Told(sender)`, hops + 1 |
 | Read in a guide | `confidence-tell` (700) | `Book(item)`, hops + 1 |
+| Read on a Registry board | `board-confidence` (500) | `Registry(town)`, hops 1 ([RENOWN.md](RENOWN.md) §2.5) |
 
-`trust_factor` maps the listener’s integrity trust plus information reliability in the sender (clamped to the same signed range) (−1000..1000) through the
-content curve `trust-factor` (−1000 gives 0, 0 gives 500, 1000 gives 1000). With no edge to the
-sender it uses the listener's `reputation(sender, aspect 1)` belief, and with neither the
-factor is `confidence-tell` (700). A belief below its kind's floor is not stored.
+`trust_factor` maps the listener's integrity trust plus information reliability in the
+sender (§7), clamped to −1000..1000, through the content curve `trust-factor` (−1000
+gives 0, 0 gives 500, 1000 gives 1000). With no edge to the sender it uses the standing of
+the name the listener holds of them from deeds ([RENOWN.md](RENOWN.md) §2.2), when that
+name has any weight; with neither the factor is `confidence-tell` (700). A teller's
+account of their own deeds is capped at `brag-confidence`. A belief below its kind's
+floor is not stored.
 
 ### Beliefs and combat facts
 
@@ -190,7 +247,8 @@ by hand sees only what the engine's view gave their decision.
 When a new belief arrives for a key the player already holds:
 
 - **Same value**: confidence combines as noisy-OR,
-  `c = c_old + (1000 − c_old) × c_new / 1000`. Provenance ranks Observed,
+  `c = c_old + (1000 − c_old) × c_new / 1000`, unless the delivery is a repetition (§3),
+  which keeps the stronger. Provenance ranks Observed, Registry,
   Book, Told, then fewer hops, then ascending typed source ID. An equal
   or weaker incoming source keeps the selected existing provenance and receipt
   time. Equal direct observations refresh freshness; genuinely better directness
@@ -200,11 +258,19 @@ When a new belief arrives for a key the player already holds:
 - **Same value, read again in a fight** (`monster-technique`): the fighter went in
   holding the belief, so what the fight left them sure of already contains it. The
   surer of the two stands; they are not combined as independent evidence.
-- **Different value, the incoming belief is an observation**: replace the held belief and flag the contradiction. A directly conveyed inaccurate claim records `misinformed` and lowers the immediate source’s information reliability by conveyed confidence / `misinformation-trust-divisor`. This supplies accuracy evidence, not intent, betrayal drift, or an integrity penalty.
-- **Different value, hearsay, the retained observation is at least as recent as the incoming claim**: retain the observation and mark it contested. Midnight has no special role. A later owner revision of a raid notice has its separate authoritative route below.
+- **Different value, the incoming belief is an observation**: replace the held belief
+  and flag the contradiction. When the replaced belief was a one-hop tell from someone
+  else, the correction records `misinformed`, applies the `misinformed-me` rule, and
+  lowers the teller's information reliability by conveyed confidence /
+  `misinformation-trust-divisor` (5). This is accuracy evidence: it carries no intent,
+  betrayal drift or integrity penalty.
+- **Different value, hearsay, the retained observation is at least as recent as the
+  incoming claim**: retain the observation and mark it contested. Midnight has no
+  special role.
 - **Different raid meeting time or location, another direct notice from its owner**:
-  when the held and incoming claims are both one-hop tells from the organizer
-  named in the key, a later receipt replaces the earlier appointment at the
+  when the incoming claim is a one-hop tell from the organizer named in the key and the
+  held one is an observation or a one-hop tell from that organizer, a later receipt
+  replaces the earlier appointment at the
   incoming trust-adjusted confidence. Equal-minute receipts follow causal delivery
   order. Confidence in the old appointment is not evidence for its replacement.
   Below-floor notices remain ignored; books, relays, other organizers and observed
@@ -218,9 +284,14 @@ secondary relationship and accuracy feedback. The original teller and
 confidence are captured first, so correction retains its evidence while feedback
 cannot recursively re-correct a still-uncommitted reputation belief.
 
-An observed contradiction alone cannot distinguish deception from an honest mistake or a changed world. Actors require available warrant for intentional blame; the engine’s private `lie` receipt is visible to its speaker, not the listener.
-The simulation knows the difference and records it in the chronicle (`lie`, `misinformed`), so
-worldlab can.
+An observed contradiction alone cannot distinguish deception from an honest mistake or a
+changed world, so actors need warrant for intentional blame. The engine's private `lie`
+receipt is visible to its speaker, not the listener. A speaker who admits to the
+listener that they deliberately fabricated a claim they told them (`admit-fabrication`)
+supplies that warrant: the `admitted-fabrication` rule lowers the listener's integrity
+trust in them. The engine neither inspects intent nor asserts the confession is true.
+The simulation knows the difference and records it in the chronicle (`lie`,
+`misinformed`, `fabrication-admitted`), so worldlab can.
 
 Harm from a wrong belief is measured, not acted on. When a decision's executed branch used a
 belief that differs from truth, the chronicle records `wrong-belief-use`; when the same episode
@@ -233,35 +304,44 @@ worldlab's metrics and nothing in the simulation.
 At each daily review every belief loses its kind's `decay-per-day` confidence; below the kind's `floor` it is
 removed unless pinned. When a cap is hit, evict as above.
 
-## 4. Gossip (off in the current pack)
+## 4. Gossip
 
-Automatic tavern gossip and unsolicited share-a-discovery offers are disabled by `gossip-facts = 0` in
-`tuning.kdl`; the value is the number of facts each speaker offers per conversation. `hang-out` still
-schedules valid social episodes and each conversation still applies its relationship effect; it transfers no
-facts. Explicit Tell, paid exchanges, guidebooks, proposals and direct perception remain. Each successful
-Tell applies the `conversation` rule once to each participant, however many facts it carried, none
-included; a Tell with an invalid assertion adds no contact. Hidden-location three-hop propagation is optional analysis (the observe
+Automatic tavern gossip passes `gossip-facts` (2) facts each way per conversation, and
+friends make unsolicited share-a-discovery offers (the `share-useful-discovery`
+storylet). Zero disables both: `hang-out` then still schedules social episodes and each
+conversation still applies its relationship effect, but no facts move.
+`worldlab ablate --only gossip` runs that comparison as fingerprinted paired runs.
+Explicit Tell, paid exchanges, guidebooks, proposals and direct perception work either
+way. Each successful Tell applies the `conversation` rule once to each participant,
+however many facts it carried, none included; a Tell with an invalid assertion adds no
+contact. Hidden-location three-hop propagation is optional analysis (the observe
 storylet `hidden-location-three-hops`).
 
-The session mechanics below are implemented and tested and run when `gossip-facts` is above zero. Each
-safe town has a tavern with fixed **sessions** (content; the pack's towns have 12:00–13:00, 19:00–21:00 and
-21:00–23:00). `hang-out` is a verb whose episode ends at the end of the chosen session; arriving mid-session
-still counts. At session end the attendees are resolved together, then woken in ascending `PlayerId`: one
-resolution per session, no pairwise race conditions.
+Each safe town has a tavern with fixed **sessions** (content; the pack's towns have
+12:00–13:00, 19:00–21:00 and 21:00–23:00). `hang-out` is a verb whose episode ends at
+the end of the chosen session; arriving mid-session still counts. At session end the
+attendees are resolved together, then woken in ascending `PlayerId`: one resolution per
+session, no pairwise race conditions.
 
 ### Session resolution
 
 1. **Pairing.** Each attendee wants `k` conversations, `k` from the player's
-   `tavern_talk` policy (1–4, from sociability). Attendees are processed in ID order; each picks partners by
-   `familiarity + affinity + jitter(Gossip stream, 0..99)` among those with remaining capacity
-   that it has not already paired with this session; ties go to the lower ID.
-2. **Topics.** Each side offers up to `gossip-facts` facts by the score
-   `news(kind) × inverse-age × (1000 + worth(price) + stake(relevance))`, floor-rounded at each stage;
-   inverse age is `floor(1000 / (age_in_days + 1))`. The `gossip-worth-by-price` and
-   `gossip-stake-by-relevance` curves take col and permille relevance. Relevance uses only the speaker's
-   familiarity or retained memory magnitude for player-typed subjects, and 1000 for an exact current
-   intention assumption; no listener mind is read. The share-a-discovery offer uses the same ordering; sales
-   keep their own. Topic contexts are frozen before conversation learning.
+   `tavern_talk` policy (1–4, from sociability); each pairing uses a slot on both
+   sides. Initiators go in order of a keyed draw on the Gossip stream, then ascending
+   ID, so low IDs are not permanently first. Each picks partners by
+   `familiarity + affinity + jitter(Gossip stream, 0..99)` among those with remaining
+   capacity that it has not already paired with this session; ties go to the lower ID.
+   Speakers' facts and stakes are frozen before any pair talks.
+2. **Topics.** What a speaker can say is their beliefs plus what their map shows
+   (charted places and open ways), less any claim they were paid to keep quiet
+   ([RENOWN.md](RENOWN.md) §4.4). Each side offers up to `gossip-facts` facts by the score
+   `news(kind) × inverse-age × (1000 + worth(price) + stake(relevance))`, floor-rounded at
+   each stage; inverse age is `floor(1000 / (age_in_days + 1))`, from the observation
+   time when there is one. A deed uses its own kind's news. The `gossip-worth-by-price`
+   and `gossip-stake-by-relevance` curves take col and permille relevance. Relevance uses
+   only the speaker's familiarity or retained memory magnitude for player-typed
+   subjects, and 1000 for an exact current intention assumption; no listener mind is
+   read. The share-a-discovery offer uses the same ordering; sales keep their own.
 3. **Share policy.** The shared episode policy filters the speaker's held
    beliefs for every controller: **Open** allows any eligible held fact;
    **Guarded** withholds secrecy ≥ 300 even from friends; **Secretive** allows
@@ -320,6 +400,14 @@ An explicit Tell reaches a friend at any distance, and anyone co-located. Goods,
 in an exchange, move only when both players are at the meeting place within the window. A remote
 sale therefore produces either a meeting or a debt (a `Pay` commitment).
 
+**Boss routes.** Someone who holds the room of the boss they believe still stands, and a
+complete route to it, may offer that whole set of claims for sale to a nearby trusted
+frontliner (the `route-holder-offers-boss-navigation` offer storylet). Every way must be
+held knowledge, at most sixteen claims; a partial route, or one their map now shows
+barred, is not offered. The ordinary exchange settles the claims and payment together.
+Receiving the claims does not chart the buyer's map, and native buyers refuse navigation
+they already know to be usable, even when regard for the seller would outweigh the cost.
+
 Each paid `fact-sold` or `guide-sold` event records the whole incoming bundle's
 col payment in `value`, even when one exchange contains several facts or guides.
 Its wording identifies an exchange payment, not an allocated price per asset.
@@ -372,11 +460,14 @@ Directed edges, sparse, sorted by target:
 | Field | Meaning |
 |---|---|
 | `familiarity` (permille) | how well I know them; who I even consider |
-| `trust` (signed) | do they keep promises and tell the truth; drives promises and information |
+| `trust` (signed) | integrity: do they mean to keep promises and tell the truth; drives promises and information |
+| `reliability` (four signed) | how well things go in each domain: information, craft and trade, care, promises (below) |
+| `routine_kept`, `routine_broken` | saturating counts of their ordinary kept and broken obligations to me |
 | `affinity` (signed) | do I like them; companionship and party choice |
 | `respect` (permille) | do I think they're good at things; who to follow and commission |
 | `friend` | on my friend list (messaging) |
 | `last_contact` | day |
+| `fights` | same-side fights fought together, read by combat collaboration |
 | `memories` | up to 4, each `{ kind, event, day, magnitude, commitment }` |
 | `seen` | where they were last seen and when (`{ at, time }`), by the holder or by whoever told them; absent until then |
 | `dead` | known to be dead |
@@ -390,9 +481,27 @@ carried to, the friend to accompany, an heir, a raid's organizer, the roles of s
 and who is offered wares, parts, bait and lessons.
 
 Cap: **64 edges** per player (`relationship-limit`); evict the lowest
-`familiarity + |trust| + |affinity|` non-friend. A memory's magnitude is the largest absolute
-value among the rule's trust, affinity and respect. A full memory list replaces its weakest
-(lowest magnitude, then oldest) only when the weakest is not stronger than the new one.
+`familiarity + |trust| + |affinity|`, then the lowest ID. Friends and anyone the holder
+shares an open commitment with are never evicted; when nobody can be, no new edge is made.
+A memory's magnitude is the largest absolute value among the rule's trust, affinity and
+respect. A full memory list replaces its weakest (lowest magnitude, then oldest) only when
+the weakest is not stronger than the new one; a memory anchored to an open commitment is
+never replaced.
+
+**Integrity, reliability and routine.** Four vivid memories are not a relationship's
+whole history. Integrity (`trust`) asks whether someone means well; reliability asks how
+things go with them, per domain, so warm company does not establish medical skill and a
+failed difficult repair does not prove dishonesty:
+
+| Domain | Written by | Read by |
+|---|---|---|
+| information | `misinformed-me` and observed contradiction | how surely their word is held (§3) |
+| craft and trade | `made-my-limb`, `fair-trade` | exchange, commission and lesson proposals |
+| care | `treated-me`, `saved` | choosing a confidant, and between equally priced medics |
+| promises | `commitment-kept`, `commitment-broken`, and breaks for want of col or goods | time-bound practical proposals |
+
+The routine counts summarize ordinary kept and broken obligations. They are aggregate
+history and are never narrated as a specific invented incident.
 
 ### Update rules (content table, loyalty-modulated)
 
@@ -431,8 +540,20 @@ belief about the other person records: whenever a rule writes a memory, the hold
 `reputation(other, 0)` is set to the edge's trust as an observation. What people do to each
 other in a fight reaches what is said of them.
 
-Modulation: a rule's trust gain is raised by the holder's loyalty (`trust × (1 + loyalty)`) and
-negative integrity evidence retains its authored magnitude at every loyalty endpoint. Ambition widens last-attack envy as shown.
+The table lists `social.kdl`'s commerce, fight and promise rules. The same file holds the
+nerve rules (`heartened`, `confided`, `nerve-snapped`, `nerve-quarrel`, `nerve-accused`,
+`nerve-clinging`), `encounter-disagreed` and `admitted-fabrication` (§3); other systems
+author theirs beside them: `taught-me` (`social-materials.kdl`), `killed-friend`
+(`violence.kdl`), the housemate rules (`household.kdl`), `outing` and `spar`
+(`leisure.kdl`), `gift-welcomed` and `gift-slighted` (`rituals.kdl`), `moment-shared` and
+`keepsake-given` (`whimsy.kdl`). Romance uses its own parameters
+([RELATIONSHIPS.md](RELATIONSHIPS.md)).
+
+Modulation: a positive trust change is raised by the holder's loyalty
+(`trust × (1 + loyalty)`) and their trust-gain rate, and a positive affinity change by their
+warmth rate. Negative integrity evidence keeps its authored magnitude at every loyalty, so
+a devoted person can stay attached while recognising a deliberate betrayal. Ambition
+widens last-attack envy as shown.
 
 Daily decay, for an edge with no contact today: familiarity −`relationship-familiarity-decay` (2);
 trust moves toward 0 by `relationship-trust-decay × (1000 − loyalty) / 1000` (2 at most);
@@ -456,15 +577,18 @@ Reputation is not a number on the player. It is what each player believes:
 `reputation(subject, aspect)` beliefs.
 
 - **Formed** from one's own experience: writing a memory about someone also
-  updates one's own `reputation` belief about them (observed).
-- **Spread** through explicit Tell, information trades and guides like other
-  beliefs; automatic gossip is off.
-- **Used** when evaluating proposals: with an edge to the sender, trust and affinity from the
-  edge; for strangers, the `reputation` belief stands in for trust. Choosing smiths ranks known
-  smiths by `trust + respect`.
+  updates one's own `reputation(subject, 0)` belief about them (observed). It is the one
+  kind a Secretive speaker shares.
+- **Spread** through gossip, explicit Tell, information trades and guides like other
+  beliefs.
+- **Used** through what people did: with an edge to the sender, a proposal is weighed by
+  the edge's trust and affinity, and a stranger's trust is nought; either way each deed
+  the holder holds of the sender adds a reason ([RENOWN.md](RENOWN.md) §2.2). No decision
+  reads the `reputation` opinion itself. Choosing smiths ranks known smiths by
+  `trust + respect` plus the standing of their held name.
 
 So a smith becomes "the best smith in Tolbana" when enough people hold high
-`player-skill(smith, smithing)` and `reputation(smith, 0)` beliefs, which
+`player-skill(smith, smithing)` beliefs and deeds such as `crafted-finest` of them, which
 happens only because customers had good outcomes and talked about them.
 
 ## 9. Commitments
@@ -476,8 +600,9 @@ A `Commitment` records its `id`, creation time, `created_by`, `recipient`, the `
 (which fixes its kind), the `window` in which it must happen, an optional `location`, its
 `obligations`, its `phase`, and the storylet it came through if any (`via`).
 
-An obligation is `{ who, duty, status }`. Duties: `BePresent`, `Give(bundle)`, `Upgrade { item, plus }`,
-`ReturnItem(item)`, `Pay(n)`. Each obligation ends in exactly one terminal status: `Met`, `Broken(reason)`
+An obligation is `{ who, duty, status }`. Duties: `BePresent`, `Give(bundle)`, `Make { recipe, item }`,
+`Deliver`, `ReturnItem(item)`, `Pay(n)`, and the standing duties of a company (`Membership`, `Dues`,
+`GuildBacking`, `GuildPact`; [GUILDS.md](GUILDS.md)). Each obligation ends in exactly one terminal status: `Met`, `Broken(reason)`
 (`NoShow`, `GoodsUnavailable`, `InsufficientCol`, `LeftEarly`), `Withdrawn` or `Void`. The commitment as a
 whole tracks only negotiation and openness: `Proposed`, `Refused`, `Expired`, `Open`, `Closed`.
 
@@ -494,7 +619,7 @@ the grace of 60 minutes after the window opens before the raid forms.
 | Kind | Obligations | Settles when |
 |---|---|---|
 | **Exchange** | each side `BePresent` and `Give`s a bundle | both present in window → goods swap atomically; a `fair-trade` |
-| **Commission** | customer `Give`s weapon + materials; smith `Upgrade` then `ReturnItem`; customer `Give`s the payment | see below |
+| **Commission** | customer `Give`s the materials (and, for tempering, the piece); maker `Make`s the recipe, then `ReturnItem`s the piece or `Deliver`s what was made; customer `Give`s the payment | see below |
 | **Pay** | debtor `Pay(n)` | debtor and creditor co-located in window with enough col → transfer |
 | **Meet** | all `BePresent` | everyone present (used for "let's party tomorrow") → the party forms |
 | **PartyInvite** | both `BePresent` at the proposer's place, window now to `max-episode-minutes` | co-located and eligible → the invitee joins the proposer's party |
@@ -502,37 +627,51 @@ the grace of 60 minutes after the window opens before the raid forms.
 | **Escort** | escort and client `BePresent` at the start; travel together as a party to the destination; client `Give`s payment on arrival | both arrive at the destination together within the window; a death on the way voids the client's payment and is chronicled with the escort's role; the escort leaving the party breaks `LeftEarly` |
 | **Raid sign-up** | all `BePresent` at the raid meeting | at the window's start + 60 min grace (but not past its end), those present form the raid; absentees `Broken(NoShow)` individually |
 
+Other proposals create commitments for the systems that own them: `Membership`,
+`GuildBacking`, `GuildPact`, `GuildMerger`, `GuildOrder` and `GuildAttackOrder`
+([GUILDS.md](GUILDS.md)); `Duel` and `Bribe` ([RENOWN.md](RENOWN.md)); `Date`,
+`Marriage`, `Intimacy` and `Reconcile` ([RELATIONSHIPS.md](RELATIONSHIPS.md));
+`Lesson`, `Outing`, `Spar`, `Tenancy` and `Loan`. An `Exchange` agreed for a later day may
+ask for goods the other does not hold yet: an order.
+
 ### Commissions in detail
 
-1. **Handover.** When customer and smith are both present in the window, the
-   customer's handover `Give` executes: weapon and materials move into the
-   smith's custody. That handover obligation becomes `Met`.
-2. **Work.** The smith now has a pending `Upgrade` obligation. It is just an
-   obligation: the smith's own controller chooses to perform it with the normal
-   `upgrade` action (bound to the commission), or not. The world never takes an
-   action on a player's behalf. A heuristic smith with custody and materials
-   can travel to a known safe workshop before working, then return to the
-   original agreed meeting; neither handover nor return moves to that workshop.
-3. **The roll.** Success or failure, the upgrade attempt fulfils `Upgrade`
-   (`Met`): the smith did the work. Materials are consumed either way and were
-   the customer's. Payment is for an actual attempt, regardless of its outcome;
-   the proposal has no success-contingent payment term.
-4. **Return.** `ReturnItem` is met when the smith and customer are next
-   co-located within the window (the customer usually `wait`s nearby). Keeping
-   the weapon past the deadline is `Broken(NoShow)` — and is, in effect, theft
-   by default.
-5. **Payment.** Only after the upgrade attempt and return are both `Met` does
-   the customer's separate payment `Give` execute. Merely accepting the
-   commission or handing over materials never earns payment.
+A `Commission { recipe, item, materials, payment, at, window }` asks someone to make what
+a recipe makes: a new thing, or one more plus on the customer's own piece (`item`).
+A prosthetic, made for whoever is to wear it, and a batch that stands for days are not
+commissioned.
 
-If the customer is at the agreed meeting with the promised things and the living
-maker is absent when the commission expires, the maker's work is `Broken(NoShow)`. The ready customer's
-handover is `Void`, as are the return of a piece never lent and payment for work
-never done. The customer can feel let down by that maker's broken word, without
-receiving a broken-word deed or karma penalty of their own. Otherwise, without a
-handover the dependent work and return are `Void`; actual missing customer goods
-or the customer's absence retain their ordinary failure judgments. If the return
-does not happen, payment is `Void`.
+1. **Handover.** When customer and maker are both present in the window, the
+   customer's handover `Give` executes: the materials, and the piece for tempering, move
+   into the maker's custody. That handover obligation becomes `Met`.
+2. **Work.** The maker now has a pending `Make` obligation. It is just an obligation:
+   the maker's own controller chooses to perform it with the ordinary `make` action
+   bound to the commission, or not. The world never takes an action on a player's
+   behalf. A heuristic maker with custody and materials can travel to a known safe
+   workshop before working, then return to the original agreed meeting; neither
+   handover nor return moves to that workshop.
+3. **The attempt.** Success or failure, the attempt fulfils `Make` (`Met`): the maker
+   did the work. Tempering is the one work that can fail. Materials are consumed either
+   way and were the customer's. Payment is for an actual attempt, regardless of its
+   outcome; the proposal has no success-contingent payment term.
+4. **Return.** `ReturnItem` (or `Deliver`, which becomes the handing over of the made
+   thing) is met when maker and customer are next co-located within the window (the
+   customer usually `wait`s nearby).
+5. **Payment.** Only after the work and the return are both `Met` does the customer's
+   separate payment `Give` execute. Merely accepting the commission or handing over
+   materials never earns payment.
+
+At the deadline nothing of the customer's stays with the maker: finished work is handed
+back and paid for as it would have been had they met, and where the work was never done,
+the piece and whatever else was handed over and is still held go back. If the customer
+is at the agreed meeting with the promised things and the living maker is absent when
+the commission expires, the maker's work is `Broken(NoShow)`; the ready customer's
+handover is `Void`, as are the return of a piece never lent and payment for work never
+done. The customer can feel let down by that maker's broken word, without receiving a
+broken-word deed or karma penalty of their own. Otherwise, without a handover the
+dependent work and return are `Void`; undone work is `Broken(GoodsUnavailable)`, and
+the customer's own missing goods or absence keep their ordinary failure judgments. If
+the return does not happen, payment is `Void`.
 
 Monetary `Pay` amounts, individual `Col` goods and the aggregate col in a bundle above `i32::MAX` are
 rejected as invalid parameters before mutation, even though wallets use `u32`. Bundle validation also checks
@@ -558,7 +697,7 @@ Proposed ──accept──► Open ──every obligation terminal──► Clo
 - A proposal expires at the end of its window if unanswered.
 - Withdrawing is allowed before the window opens; for a two-party commitment it voids every
   other obligation too.
-- At first clear, all-dead or the experiment day cap, every remaining `Pending`
+- When the run ends (the last floor cleared, everyone dead, or a stall), every remaining `Pending`
   obligation becomes `Void`, including duties whose windows are still in the
   future. Proposed commitments become `Expired`; open ones become `Closed`.
   Terminal duties are never transitioned again, so repeat settlement cannot
@@ -569,13 +708,19 @@ attendance results still referenced anywhere in the current intention. Those
 results remain available through subsequent steps, so a failed raid meeting
 cannot become successful merely because history was compacted. Unreferenced
 terminal results can be pruned; the complete history remains world-owned.
-If all eight slots remain required, a new proposal fails before mutation.
+If all eight slots remain required, a new proposal fails before mutation. Band and guild
+membership and accepted guild backing hold their own reserved references
+([GUILDS.md](GUILDS.md)); a marriage is a standing bond, not a commitment.
 
 ### Effects
 
 On every terminal state, relationship rules apply from each counterparty to the one
 whose obligation ended (kept, broken, withdrawn); memories are written by the rules that
-carry them; and a break also applies the `betrayed` drift to each counterparty. Every
+carry them; and a break for not showing up or leaving early also applies the `betrayed`
+drift to each counterparty. A break for want of col or goods is physical inability, not
+betrayal: it applies no rule, memory or drift and no broken-word deed or karma; each
+counterparty's promise reliability in the breaker falls and their routine broken count
+rises. Every
 terminal state is chronicled (`commitment-kept`, `-broken`, `-withdrawn`, `-void`); a break
 has authored significance 900 and a kept commitment 100. Breaks feed the betrayal
 storylets, so they must never be filtered out. The breaker's keep-or-drop decision is in
@@ -618,8 +763,8 @@ in a raid), the number of `hunts` together and a `loot_cursor` for round-robin l
   party left with fewer than two members dissolves; when the leader leaves, the
   lowest-ID member leads. Leaving is chronicled (`party-left`).
 - **Dungeon company**: native scouting adds the authored
-  `dungeon-caution-by-companions` penalty to subjective labyrinth danger: five
-  levels alone, two with one companion, none with two or more. Only perceived,
+  `dungeon-caution-by-companions` penalty to subjective labyrinth danger: two
+  levels alone, one with one companion, none with two or more. Only perceived,
   credible members of the active party or raid count. Refused invitations,
   remote members and suspended parties supply no safety credit. A blocked
   discovery or boss-scouting goal can recruit locally through ordinary party
@@ -658,8 +803,9 @@ confidence agreed at formation.
 
 A raid organizer first uses `announce-raid(boss, at, window)` to establish an
 open sign-up commitment with their own attendance obligation. Heuristic organizers
-call the meeting `raid-notice-minutes` ahead (2880, two days), so that word can go
-round and those who hear it can get there. This validates
+call the meeting `raid-notice-minutes` ahead (1440, a day, in the shipped pack: 720
+authored, scaled by the calibration's pacing), so that word can go round and those who
+hear it can get there. This validates
 the boss, meeting place and future window through the same resolver for every
 controller. A second open meeting for the same organizer is rejected. The boss and
 organizer keys identify that organizer's current call; they are not a permanent
@@ -677,12 +823,13 @@ players join by proposing to the organizer, which creates obligations in one
 `Raid sign-up` commitment. Heuristic organizers with their own live announcement
 tell their held meeting time and location facts, the boss location when known,
 the shortest held routes into the venue, and sufficiently confident held news
-that preceding bosses fell, to local raid-ready players and friends. Unknown,
-uncertain and later clears supply no progress news. Each ordinary Tell preserves
-the listener's trust and confidence rules; hearing a call does not compel signup.
-Planned acts and inbox replies
-retain priority within the shared turn budget. This recruitment works while
-automatic tavern gossip is disabled. When its window opens at the meeting place
+that preceding bosses fell, to local players not in a raid who meet the call's level
+ask (or are friends), then to friends in their own band or guild who are elsewhere and
+not known dead, each list in ascending ID.
+Unknown, uncertain and later clears supply no progress news. Each ordinary Tell
+preserves the listener's trust and confidence rules; hearing a call does not compel
+signup. Planned acts and inbox replies retain priority within the shared turn budget.
+This recruitment does not depend on tavern gossip. When its window opens at the meeting place
 (Tolbana, by convention rather than rule) and the grace period passes, the members present
 and not busy with other work become a **raid** if at least the boss's `raid-min-size` (3 for Illfang) are there,
 led by the organizer (or, if absent, the present member with the highest summed respect from the
@@ -705,62 +852,34 @@ a conversation channel to its organizer and a subjective route that reaches
 the meeting before its start. Formation evaluates final-grace attendance before
 the deadline can assign no-show penalties, including equal-time events.
 
-## Deeds, name and luck
+After a muster, native members weigh the raid's boss objective through preparation as
+well as a known route or the fight itself. An advertised rest at a safe, affordable inn
+carries that objective when the leader is visibly tending a dressed wound or recovering
+from nerve strain, the rest fits the verb's authored duration and the episode bound, and
+the member meets the boss's level ask and does not believe it already defeated. It is
+expected preparation, not route knowledge or a promise that a hidden injury will heal;
+its value is the accepted commitment's weight plus the member's own clear-boss
+priority, so stronger private work can still win, and treatment, shaken nerve, danger,
+held relationships and other deadlines keep their departure choices. Ordinary parties
+gain no raid objective this way.
 
-`deed(person, kind)` carries an occurrence count. Each dense `DeedKindId` has its
-own weight, signed regard, eagerness and confidence decay. Witnesses learn it on the
-chronicle's authored consequence. The `all-present`, `actors` and `local-audience`
-policies select direct witnesses. A local audience consists of the performer's
-attended company and living event participants at the event location, including
-the performer; IDs are deduplicated and processed in ascending order. Other
-people learn through ordinary gossip.
-A person's own telling is capped at brag confidence. A Registry publication teaches
-its best-known deed at board confidence with `Source::Registry(location)` provenance.
-Direct evidence remains stronger than a delayed posted account.
+## 11. Deeds, luck, companies and crime
 
-`a2_model::renown::name` weighs only the supplied holder's deed beliefs. Its name
-weight and signed standing are distinct: a feared person can have a loud name.
-Controller proposals cite the deed beliefs that altered their utility; trade and
-invitation selectors use the same subjective standing. Four-dimensional personal
-relationships continue to represent direct dealings. Legacy reputation opinions do
-not substitute for deeds in proposal acceptance or a stranger's gossip reliability.
+These are beliefs and commitments like the rest, specialised in their own documents:
 
-`luck(person)` is an opinion inferred from witnessed outcomes. It competes for the
-same bounded belief storage, fades and travels, and affects party proposals. It
-never contains karma, the recovery ceiling or an objective chance lean. Only the
-resolver and omniscient report read those private judgments.
-## Persistent bands
-
-A band's membership is an open commitment independent of temporary parties and raids.
-Accepting a `membership` proposal founds a band or joins its proposer-leader's band.
-The founders share one receipt with distinct obligations; each recruit has a separate
-one. Membership keeps its reserved reference outside the eight ordinary work slots.
-Leaving terminalises only that member's obligation, and records their reason. Death
-also removes that member without ending the survivors' promises. A stopped run closes
-receipts while retaining the final roster for its reader.
-
-A weekly dues obligation moves the authored share of that member's earned col into
-the common purse, or records insufficient col. It never reopens an old obligation.
-Money remains conserved across wallets and purses; store items have typed group
-ownership. The household lot routines also serve band stores. Controllers get their
-own membership and current terms; the band of someone visibly here is public. All
-founding, policy, purse and store operations use shared controller acts.
-
-
-Registered guild membership holds authority and terms separately from parties. Pooled claims are learned only by consultation, and plot knowledge is an ordinary typed fact. Standing and private backing are projected only to their owners; public offices, standards and Registry entries are visible terms.
-
-## Crime testimony and visible cursors
-
-A theft creates private ledger truth. Its witness learns a deed with an observed evidence event, and telling it creates the ordinary told provenance. An item known to its owner or maker can be recognised when publicly worn; the visible carrier may be suspected even when they innocently bought it. Recognition cannot reveal an unknown earlier thief. The player-attacked and player-killed facts also retain witness provenance and have no public truth function. The system validates a defence exemption separately from the actor's held account.
-
-A Registry posting names its accusers and can be answered with held denials. Weight comes from confidence and the local board's names. Paid silence withholds the named claim from ordinary gossip, while explicit testimony breaks that promise and records why. Paid false testimony never replaces the taker's own knowledge with an observed lie. Bounty amounts are learned from a Registry and can travel as claims; visible cursor colour remains perception, never an inferred belief. No controller receives hidden karma, the crime ledger or another person's beliefs.
-
-## Campaign boundaries
-
-The shipped retention limit is 480. Negative transient belief-capacity modifiers reduce projected accessibility confidence while retaining evidence up to the base limit; expiry restores access. Legitimate overflow and expiry of positive extra retention still compact storage. `retained_confidence` distinguishes stored evidence from current projected access, and both controller kinds receive the same result.
-
-Relationships keep four domain summaries (information, craft, care, promises) and saturating counts of routine kept/broken obligations. Four vivid memories remain the bound; live commitment anchors are protected. Summaries are aggregate histories and must never be narrated as specific invented incidents. Affection remains separate from integrity; loyalty can amplify positive trust without zeroing negative evidence.
-
-A local `zone-danger` value is an explicitly authored MMO system rating, not an unaided estimate of unseen creature frequencies. Creature-specific acquired fear still requires accessible cues or a sufficiently confident technique belief. Private theft history is not on this interface. Crime/deed witnesses learn personal observed lower bounds and remainder units, not hidden global totals or their threshold phase.
-
-Automatic tavern exchange now sends at most two held topics per direction, with at most four partners. A keyed session priority avoids permanently putting low IDs first when jitter is enabled; explicit ties still end in ascending ID. The most recent receipt and four preceding keys make redelivery a complete no-op while retained. Older keys may compact; known copied roots still cannot inflate confidence. `worldlab ablate --only gossip` disables transmission while retaining contact and produces fingerprinted paired runs.
+- **Deeds and luck** ([RENOWN.md](RENOWN.md) §2, §3.3). `deed(person, kind)` is taught
+  to an event's direct witnesses and then told like any belief; a person's account of
+  their own deeds is held at brag confidence and a Registry board at board confidence,
+  so direct evidence stays stronger than a delayed posted account. `luck(person)` is an
+  opinion inferred from witnessed outcomes. Neither ever contains karma, the recovery
+  ceiling or a chance lean; only resolvers and the omniscient report read those.
+- **Bands and guilds** ([GUILDS.md](GUILDS.md)). Membership is an open commitment with
+  a reserved reference. Pooled claims are learned only by consultation, and `plot` is an
+  ordinary typed fact. Standing and private backing are projected only to their owners;
+  offices, standards and Registry entries are visible terms.
+- **Crime** ([RENOWN.md](RENOWN.md) §4). A theft is private ledger truth: its witnesses
+  learn their own observed lower bound as a deed, and telling it creates ordinary told
+  provenance. `player-attacked` and `player-killed` keep witness provenance and have no
+  public truth. Paid silence withholds a named claim from gossip. A visible mark is
+  perception, never an inferred belief. No controller receives hidden karma, the crime
+  ledger or another person's beliefs.

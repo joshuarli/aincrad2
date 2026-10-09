@@ -344,6 +344,13 @@ equipped armor; ordinary training remains available when funds are insufficient.
 Owned armor selection ranks base defense, including legal zero-durability armor,
 then ascending item ID. Equipping armor does not skip weapon repair.
 
+Armor is worn in five independent slots (head, torso, arms, legs, shield). A person
+equips the best working owned piece for each slot and, while other work continues, can
+buy one affordable missing piece from a vendor here. Living costs, the selected
+episode's fee, queued payments and any shared date or wedding fee accepted in that turn
+keep their share of the purse first; when the selected step's fee cannot be observed,
+the optional purchase waits.
+
 Working owned weapons are compared by actual base attack plus per-plus attack against the worn weapon's
 effective contribution (halved when broken), so a stronger quest reward can replace a starting weapon at the
 same upgrade level. Both equipment paths use the shared Buy/Equip acts.
@@ -609,7 +616,7 @@ verb at taverns. Automatic news exchange and
 the share-a-discovery initiative are disabled in the current pack by
 `gossip-facts = 0`; explicit Tell, occupation introductions and paid knowledge
 transfers remain available
-([knowledge-and-social.md §4](knowledge-and-social.md#4-gossip-off-in-the-current-pack)).
+([knowledge-and-social.md §4](knowledge-and-social.md#4-gossip)).
 
 ## 11. Evaluating proposals and keeping promises
 
