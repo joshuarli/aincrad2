@@ -258,15 +258,26 @@ fn food_time(world: &World, events: &[TuningEvent]) -> Value {
         "cohort": "every captured actor episode but sleep and bed rest"})
 }
 
-/// Where col came from and went, as the world's ledger counts it. Shop meals are a sink today.
-fn money(world: &World) -> Value {
+/// Where col came from and went, as the world's ledger counts it, and food's part in it over the
+/// capture: what food takes out of the world (makings and any dish bought from shops, the hours
+/// of a fire spent cooking, stalls' pitches) and what it passes between people (dishes and drinks
+/// paid for at counters, food and ingredients sold by exchange). A payment at a counter is a
+/// transfer, not a sink. `held_by_people` is all the col in the world, the dead's estates included.
+fn money(world: &World, events: &[TuningEvent]) -> Value {
     use a2_sim::ledger::{MoneySink, MoneySource};
     let sources: BTreeMap<_, _> = MoneySource::ALL.iter().map(|source| (source.name(), world.ledger.money_sources[*source as usize])).collect();
     let sinks: BTreeMap<_, _> = MoneySink::ALL.iter().map(|sink| (sink.name(), world.ledger.money_sinks[*sink as usize])).collect();
     let held = world.ledger_holdings();
     let removed: u64 = sinks.values().sum();
+    let col = super::marker_economy::food_col(world, events, None);
+    let fees = u64::try_from(col.kitchens + col.pitches).expect("fees are paid, never refunded");
+    let food_removed = sinks["food"] + fees;
+    let exchanged = super::marker_economy::food_exchanges(world, None);
     json!({"sources": sources, "sinks": sinks, "held_by_people": held.col, "held_in_dead_estates": held.estates_col,
-        "food_sink_share_of_all_sinks": share(sinks["food"], removed), "drink_sink_share_of_all_sinks": share(sinks["drink"], removed)})
+        "food_sink_share_of_all_sinks": share(sinks["food"], removed), "drink_sink_share_of_all_sinks": share(sinks["drink"], removed),
+        "food": {"removed": {"shop_makings_and_food": sinks["food"], "cooking_fees": col.kitchens, "stall_pitches": col.pitches, "total": food_removed, "share_of_all_sinks": share(food_removed, removed)},
+            "passed_between_people": {"dishes_at_counters": col.counter_dishes, "drinks_at_counters": col.counter_drinks, "food_and_ingredients_by_exchange": exchanged},
+            "coverage": "shop makings are the whole run's ledger; fees and counter payments are the capture's, from its start; exchanges are every one met in the run"}})
 }
 
 pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: Option<u32>, days: &[(u32, World)]) -> Result<Value> {
@@ -304,7 +315,7 @@ pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: 
         "definition": "servings of food eaten (drinks excluded) by where the serving came from at the moment it was eaten; fresh_meals is cooked-by-eater plus cooked-by-other, dishes a person cooked for a sitting, over every serving of food, food that keeps (whoever made it), raw ingredients and epic favourites included; a cooked serving is held only at the sitting it was cooked or served for, so every cooked serving eaten was eaten at a table (see carry for the check)",
         "coverage": {"capture_from_minute": from, "to_minute": horizon},
         "whole_capture": whole.json(), "fresh_meal_share": share(whole.fresh_meals(), whole.food()),
-        "weeks": weeks, "ramp": ramp, "cooks": cooks(world), "hunger": hunger(world, days), "money": money(world), "carry": carry(world, days), "hungry_profile": {"final": hungry_profile(world), "checkpoints": days.iter().filter(|(day, _)| day % 7 == 0).map(|(day, snapshot)| json!({"day": day, "profile": hungry_profile(snapshot)})).collect::<Vec<_>>()},
+        "weeks": weeks, "ramp": ramp, "cooks": cooks(world), "hunger": hunger(world, days), "money": money(world, events), "carry": carry(world, days), "hungry_profile": {"final": hungry_profile(world), "checkpoints": days.iter().filter(|(day, _)| day % 7 == 0).map(|(day, snapshot)| json!({"day": day, "profile": hungry_profile(snapshot)})).collect::<Vec<_>>()},
         "empty_pantries": days.iter().map(|(day, snapshot)| empty_pantries(snapshot, *day)).collect::<Vec<_>>(),
         "cooking_time": {"cooking_minutes": cooking, "observed_actor_minutes": minutes, "share": share(cooking, minutes),
             "cohort": "every captured actor episode, travel and waiting included"},

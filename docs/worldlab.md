@@ -91,6 +91,16 @@ served at counters (houses, stalls and bars), per living person per week", "Coun
 standing: houses, stalls and bars" and "Drinks poured over a counter, of drinks drunk" read
 the same records over the trailing seven days. Labour counts a counter shift as
 `keeping-a-counter`.
+The capture records a `food-fee` event for col paid out of the world for the means of food
+rather than food itself (who, how much, and whether it was a station's hours for a dish or
+food that keeps, `kitchen`, or a street stall's pitch for a day, `pitch`). `meals.money.food`
+gives, over the run, what food took out of the world (the ledger's food sink, which is shop
+makings and any dish a shelf sells, with the cooking fees and pitches) and its share of every
+sink, and what food passed between people (dishes and drinks paid for at counters, food and
+ingredients sold by exchange); `held_by_people` is all the col in the world. The economy gate
+"Col food takes out of the world (shop makings, cooking fees, stall pitches), of all col taken
+out" reads the same over the trailing seven days, with the transfers and the col in the world
+at both ends of the week in its details.
 The tuning trace records a `harmed` event whenever someone is made ill by a double, a raw thing that carries a
 hazard, or a step of preparation gone wrong (who, what, whether they held the harm as knowledge, and which of the
 three it was). The balance reader "Poisonous raw ingredients eaten by mistake, and who" (section What it costs,

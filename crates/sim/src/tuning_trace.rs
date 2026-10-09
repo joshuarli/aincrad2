@@ -43,6 +43,13 @@ pub enum EatenFrom { Bought, Cooked { by:PlayerId, traded:bool }, Birth, Dropped
 #[serde(rename_all="kebab-case")]
 pub enum HarmCause { Double, Raw, Slip }
 
+/// What col paid out of the world for the means of food, rather than for food itself, was for:
+/// a station's hours spent cooking (a kitchen, a campfire or a curing rack, whoever lets it)
+/// or a street stall's pitch for a day.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(rename_all="kebab-case")]
+pub enum FoodFee { Kitchen, Pitch }
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct WoundTrace { pub part:u8, pub wound:Option<u8>, pub severity:u8, pub permanent:bool }
 
@@ -81,12 +88,15 @@ pub enum TuningEvent {
     SupportUsed { time:SimTime, provider:PlayerId, recipient:PlayerId, source_event:Option<EventId>, provider_action_at:SimTime, kind:SupportKind },
     /// A serving sold at a counter and eaten or drunk there, at the price paid. Measurement only.
     Served { time:SimTime, keeper:PlayerId, diner:PlayerId, location:LocationId, item:ItemKindId, grade:u8, price:u32, counter:a2_protocol::CounterKind },
+    /// Col a person paid out of the world for the means of food: the station hours of a dish or
+    /// food that keeps, or a stall's pitch. Shop makings are the ledger's food sink. Measurement only.
+    FoodFee { time:SimTime, player:PlayerId, col:u32, fee:FoodFee },
 }
 
 impl TuningEvent {
     pub fn time(&self)->SimTime {match self {
         Self::Episode {end,..}=>*end,Self::EpisodeStarted {observed_from,..}=>*observed_from,
-        Self::SkillGain {time,..}|Self::SkillSlotChanged {time,..}|Self::XpGain {time,..}|Self::Encounter {time,..}|Self::Consumed {time,..}|Self::Eaten {time,..}|Self::Harmed {time,..}|Self::SkillLost {time,..}|Self::NerveState {time,..}|Self::DecisionMade {time,..}|Self::WaitingState {time,..}|Self::SleepingState {time,..}|Self::Slept {time,..}|Self::SupportUsed {time,..}|Self::Served {time,..}=>*time,
+        Self::SkillGain {time,..}|Self::SkillSlotChanged {time,..}|Self::XpGain {time,..}|Self::Encounter {time,..}|Self::Consumed {time,..}|Self::Eaten {time,..}|Self::Harmed {time,..}|Self::SkillLost {time,..}|Self::NerveState {time,..}|Self::DecisionMade {time,..}|Self::WaitingState {time,..}|Self::SleepingState {time,..}|Self::Slept {time,..}|Self::SupportUsed {time,..}|Self::Served {time,..}|Self::FoodFee {time,..}=>*time,
     }}
 }
 

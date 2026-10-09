@@ -104,6 +104,7 @@ fn time_and_player(event:&TuningEvent)->(SimTime,PlayerId) {
         TuningEvent::NerveState {time,player,..}|TuningEvent::DecisionMade {time,player,..}|TuningEvent::WaitingState {time,player,..}|TuningEvent::SleepingState {time,player,..}|TuningEvent::Slept {time,player,..}=>(*time,*player),
         TuningEvent::SupportUsed {time,recipient,..}=>(*time,*recipient),
         TuningEvent::Served {time,diner,..}=>(*time,*diner),
+        TuningEvent::FoodFee {time,player,..}=>(*time,*player),
     }
 }
 
@@ -199,7 +200,7 @@ pub(super) fn report(world:&World,events:Option<&[TuningEvent]>)->Result<Value> 
                     }
                 }
                 TuningEvent::XpGain {..}|TuningEvent::Consumed {..}|TuningEvent::Eaten {..}|TuningEvent::Harmed {..}|TuningEvent::SkillSlotChanged {..}|TuningEvent::SkillLost {..}=>{},
-                TuningEvent::NerveState {..}|TuningEvent::DecisionMade {..}|TuningEvent::WaitingState {..}|TuningEvent::SleepingState {..}|TuningEvent::Slept {..}|TuningEvent::SupportUsed {..}|TuningEvent::Served {..}=>{},
+                TuningEvent::NerveState {..}|TuningEvent::DecisionMade {..}|TuningEvent::WaitingState {..}|TuningEvent::SleepingState {..}|TuningEvent::Slept {..}|TuningEvent::SupportUsed {..}|TuningEvent::Served {..}|TuningEvent::FoodFee {..}=>{},
             }
         }
     }

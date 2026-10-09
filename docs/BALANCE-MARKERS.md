@@ -8,7 +8,7 @@ recorded decision, never left to drift. How a candidate is run and judged is in
 
 ## Gate and watch
 
-A row whose name is in **bold** is a **gate marker**. There are thirty. A day or
+A row whose name is in **bold** is a **gate marker**. There are thirty-one. A day or
 floor checkpoint passes only with each of its gate markers met in the median seed and
 missed in no more than a quarter of seeds. Every other row is a **watch marker**: printed beside
 the gates in every batch, and a miss is listed, looked into and answered with a
@@ -232,6 +232,7 @@ Counted from the day the floor opens (day 0 for the first).
 | Meals served at counters (houses, stalls and bars), per living person per week | at least 1 | at least 2 | at least 3 |
 | Counters standing: houses, stalls and bars | at least 1 | at least 3 | at least 5 |
 | Drinks poured over a counter, of drinks drunk | at least 1% | at least 3% | at least 5% |
+| **Col food takes out of the world (shop makings, cooking fees, stall pitches), of all col taken out** | at least 3% | at least 3% | at least 3% |
 
 **The fresh-meal share** is the share of every serving of food eaten in the seven days to
 the day that was a dish a person cooked for a sitting, eaten at its table, by its cook or by
@@ -277,6 +278,18 @@ fed so. Meals served at counters counts the dishes sold at houses, stalls and ba
 living person; counters standing counts the counters the living keep on the day; drinks
 poured over a counter is of every drink drunk, bottled or made. The bands of all four are
 starting proposals to be fixed against the first measured run.
+
+**Col food takes out of the world** keeps food a sink now that shop meals are gone: of all
+col taken out of the world in the seven days to the day (the ledger's sinks), the share
+spent on makings and any dish bought from shops (the ledger's food sink), on a station's
+hours spent cooking a dish or food that keeps, and on stalls' pitches (the last two from the
+passive capture's `food-fee` events). A payment at a counter, a sale of food or ingredients
+by exchange and a hosted meal move col or food between people and are not sinks; the details
+give them beside the share, with the col in the world at both ends of the week. The band (at
+least 3%) is the one the cooking overhaul fixed from its baseline, where shop food was 11%
+of all sinks. Its other half, all the col in the world on day 180 within a fifth of the
+baseline run's, compares two runs and so is not a band here: it is read with `worldlab
+compare` on the run metric `ledger.col.held` against the baseline batch.
 
 ## Cohesion
 

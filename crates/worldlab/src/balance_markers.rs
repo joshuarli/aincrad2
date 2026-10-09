@@ -300,12 +300,12 @@ mod tests {
     #[test]
     fn all_gate_bands_have_a_review_and_all_gate_readers_complete_coverage() {
         let mut rows=Vec::new();
-        assert_eq!(SPECS.iter().filter(|spec|spec.gate).count(),30);
+        assert_eq!(SPECS.iter().filter(|spec|spec.gate).count(),31);
         for spec in SPECS.iter().filter(|spec|spec.gate) {for index in 0..3 {
             assert!(spec.bands[index]=="n/a"||band(spec.bands[index]).is_some(),"{}: {}",spec.marker,spec.bands[index]);
             rows.push(json!({"section":spec.section,"marker":spec.marker,key(spec):checkpoint(spec,index),"status":"observed","numerator":0,"denominator":1,"value_milli":0}));
         }}
-        let report=normalize(rows).unwrap();assert_eq!(report["gate_reader_coverage_complete"],true);assert_eq!(report["implemented_gate_markers"],30);
+        let report=normalize(rows).unwrap();assert_eq!(report["gate_reader_coverage_complete"],true);assert_eq!(report["implemented_gate_markers"],31);
         let nonrequired=report["rows"].as_array().unwrap().iter().find(|row|row["marker"]=="Survivors of the previous floor's clear who meet this floor's ask within five days of that clear"&&row["floor"]==1).unwrap();
         assert_eq!(nonrequired["review"]["status"],"not-required");
     }

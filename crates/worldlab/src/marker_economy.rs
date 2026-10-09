@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 
 const ECONOMY: &str = "The economy";
 const TRADES: &str = "Trades";
-const ECONOMY_ROWS: [&str; 26] = [
+const ECONOMY_ROWS: [&str; 27] = [
     "Coin leaving the world in the week, against coin entering it",
     "Coin held by the richest tenth",
     "Coin lying in dead estates",
@@ -36,6 +36,7 @@ const ECONOMY_ROWS: [&str; 26] = [
     "Meals served at counters (houses, stalls and bars), per living person per week",
     "Counters standing: houses, stalls and bars",
     "Drinks poured over a counter, of drinks drunk",
+    "Col food takes out of the world (shop makings, cooking fees, stall pitches), of all col taken out",
 ];
 const TRADE_ROWS: [&str; 10] = [
     "Living practitioners of each of the eight",
@@ -202,15 +203,86 @@ fn payment_delta(now: &World, before: &World) -> (i64, i64) {
     (payments, goods_value)
 }
 
+/// Col paid between people for food or ingredients by exchange: each payment obligation met
+/// (since `before`, when given) on an exchange whose other side hands over food or ingredients.
+pub(super) fn food_exchanges(now: &World, before: Option<&World>) -> i64 {
+    let food = |goods: &[Good]| goods.iter().any(|good| match good {
+        Good::Graded {kind,..} | Good::Items {kind,..} => matches!(now.content.items.get(kind.index()).map(|def|def.kind), Some(ItemKind::Food | ItemKind::Ingredient)),
+        _ => false,
+    });
+    let mut col = 0;
+    for commitment in &now.standing.commitments {
+        let Proposal::Exchange {give,want,..} = &commitment.proposal else { continue; };
+        let prior = before.and_then(|before|before.standing.commitments.get(commitment.id.index()));
+        for (index, obligation) in commitment.obligations.iter().enumerate() {
+            if obligation.status != OStatus::Met || prior.and_then(|old|old.obligations.get(index)).is_some_and(|old|old.status==OStatus::Met) { continue; }
+            let amount = match &obligation.duty {
+                Duty::Pay(amount) => i64::from(*amount),
+                Duty::Give(bundle) => bundle.goods.iter().filter_map(|good|match good {Good::Col {amount}=>Some(i64::from(*amount)),_=>None}).sum(),
+                _ => 0,
+            };
+            if amount > 0 && food(if obligation.who==commitment.created_by {&want.goods} else {&give.goods}) { col += amount; }
+        }
+    }
+    col
+}
+
+/// What the passive capture says food cost in col, within `window` (after its first minute, up
+/// to and including its last) or over the whole capture: col paid out of the world in cooking
+/// fees and in stalls' pitches, and col passed from diners to keepers for dishes and for drinks
+/// at counters.
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+pub(super) struct FoodCol { pub kitchens: i64, pub pitches: i64, pub counter_dishes: i64, pub counter_drinks: i64 }
+pub(super) fn food_col(world: &World, events: &[TuningEvent], window: Option<(u32, u32)>) -> FoodCol {
+    use a2_sim::tuning_trace::FoodFee;
+    let within = |time: &a2_base::SimTime| window.is_none_or(|(from, to)| time.0 > from && time.0 <= to);
+    let mut col = FoodCol::default();
+    for event in events {match event {
+        TuningEvent::FoodFee {time,col:paid,fee,..} if within(time) => {
+            let held = if *fee == FoodFee::Kitchen { &mut col.kitchens } else { &mut col.pitches }; *held += i64::from(*paid);
+        },
+        TuningEvent::Served {time,item,price,..} if within(time) => {
+            let held = if world.content.items.get(item.index()).is_some_and(|def|def.kind==ItemKind::Drink) { &mut col.counter_drinks } else { &mut col.counter_dishes }; *held += i64::from(*price);
+        },
+        _ => {},
+    }}
+    col
+}
+
+/// Food in the money of the week: what it takes out of the world (makings and any dish bought
+/// from shops, which the ledger counts as its food sink; station hours spent cooking; stalls'
+/// pitches), of all col taken out, with what it passes between people beside it (dishes and
+/// drinks paid for at counters, and food and ingredients sold by exchange) and the col in the
+/// world at both ends of the week. A payment at a counter is a transfer and is not a sink.
+fn food_money(context: &super::balance_markers::Context<'_>, world: &World, before: &World, delta: &a2_sim::ledger::Ledger, day: u32) -> Result<Value> {
+    use a2_sim::ledger::MoneySink;
+    let Some(events) = context.events.filter(|_|super::meal_share::covers(context.trace_from_minute,before.time.0)) else {
+        return Ok(missing(ECONOMY,ECONOMY_ROWS[26],day,"passive capture of cooking fees and counter payments does not cover the seven-day window"));
+    };
+    let sinks = i64::try_from(delta.money_sinks.iter().sum::<u64>())?;
+    let shop = i64::try_from(delta.money_sinks[MoneySink::Food as usize])?;
+    let col = food_col(world,events,Some((before.time.0,world.time.0)));
+    let removed = shop+col.kitchens+col.pitches;
+    let mut row = fraction(ECONOMY,ECONOMY_ROWS[26],day,removed,sinks);
+    let exchanged = food_exchanges(world,Some(before));
+    row["details"] = json!({"from_minute":before.time.0,"through_minute":world.time.0,
+        "removed":{"shop_makings_and_food":shop,"cooking_fees":col.kitchens,"stall_pitches":col.pitches,"total":removed},
+        "passed_between_people":{"dishes_at_counters":col.counter_dishes,"drinks_at_counters":col.counter_drinks,"food_and_ingredients_by_exchange":exchanged,"total":col.counter_dishes+col.counter_drinks+exchanged},
+        "all_col_removed":sinks,"col_in_the_world":{"at_start":before.ledger_holdings().col,"at_end":world.ledger_holdings().col},
+        "meaning":"col food takes out of the world, of all col taken out in the week; payments at counters and sales between people are transfers, shown beside it"});
+    Ok(row)
+}
+
 fn weekly(context: &super::balance_markers::Context<'_>, world: &World, day: u32, rows: &mut [Value]) -> Result<()> {
     let span=7*a2_base::time::MINUTES_PER_DAY;
     let start=world.time.0.saturating_sub(span);
     let before=(start.is_multiple_of(a2_base::time::MINUTES_PER_DAY)).then(||context.day(start/a2_base::time::MINUTES_PER_DAY)).flatten();
     let Some(before) = before.filter(|before|before.time.0==start) else {
-        for index in [0,3,17,18] { rows[index]=missing(ECONOMY,ECONOMY_ROWS[index],day,"exact snapshot at start of the seven-day window is unavailable"); }
+        for index in [0,3,17,18,26] { rows[index]=missing(ECONOMY,ECONOMY_ROWS[index],day,"exact snapshot at start of the seven-day window is unavailable"); }
         return Ok(());
     };
     let delta = world.ledger.delta(&before.ledger)?;
+    rows[26]=food_money(context,world,before,&delta,day)?;
     let sources = i64::try_from(delta.money_sources.iter().sum::<u64>())?;
     let sinks = i64::try_from(delta.money_sinks.iter().sum::<u64>())?;
     rows[0]=fraction(ECONOMY,ECONOMY_ROWS[0],day,sinks,sources);
@@ -515,6 +587,32 @@ mod tests {
         let row=fraction(TRADES,TRADE_ROWS[2],14,0,0);
         assert_eq!(row["status"],"unobserved");assert!(row["value_milli"].is_null());
         assert_eq!(row["reason"],"zero denominator");assert_eq!(row["denominator"],0);
+    }
+    #[test]
+    fn food_takes_col_out_of_the_world_in_fees_and_passes_it_between_people_at_counters_and_by_exchange() {
+        use a2_protocol::{Bundle,Window};
+        use a2_sim::state::{CPhase,Commitment,Obligation};
+        use a2_sim::tuning_trace::FoodFee;
+        let mut before=world();let at=before.players[0].body.location;
+        let dish=before.content.dishes.iter().find(|dish|before.content.cooked_dish(dish.item)).unwrap().item;
+        let drink=before.content.items.iter().find(|item|item.kind==ItemKind::Drink).unwrap().id;
+        let fee=|time:u32,col:u32,fee:FoodFee|TuningEvent::FoodFee {time:a2_base::SimTime(time),player:PlayerId(0),col,fee};
+        let served=|time:u32,item:ItemKindId,price:u32|TuningEvent::Served {time:a2_base::SimTime(time),keeper:PlayerId(0),diner:PlayerId(1),location:at,item,grade:2,price,counter:a2_protocol::CounterKind::House};
+        let events=[fee(50,6,FoodFee::Kitchen),fee(60,2,FoodFee::Pitch),fee(500,2,FoodFee::Pitch),served(70,dish,5),served(80,drink,3)];
+        assert_eq!(food_col(&before,&events,Some((0,100))),FoodCol {kitchens:6,pitches:2,counter_dishes:5,counter_drinks:3},"only what fell in the window");
+        assert_eq!(food_col(&before,&events,None).pitches,4);
+        // Col for a dish across the table is food sold by exchange; col for a weapon is not.
+        let window=Window {start:a2_base::SimTime(0),end:a2_base::SimTime(1440)};
+        let make=|id,give:Bundle,want:Bundle|Commitment {id:CommitmentId(id),created:a2_base::SimTime(0),created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Exchange {give:give.clone(),want,at,window:window.clone()},window:window.clone(),location:Some(at),obligations:vec![Obligation {who:PlayerId(0),duty:Duty::Give(give),status:OStatus::Pending}],phase:CPhase::Open,via:None,receipt:None};
+        let col=|amount|Bundle {goods:vec![Good::Col {amount}]};
+        before.standing.commitments.push(make(0,col(12),Bundle {goods:vec![Good::Graded {kind:dish,grade:2,qty:1}]}));
+        before.standing.commitments.push(make(1,col(60),Bundle {goods:vec![Good::Item {item:before.players[1].weapon.unwrap()}]}));
+        let mut after=before.clone();
+        assert_eq!(food_exchanges(&after,Some(&before)),0,"a promise is not a payment");
+        for commitment in &mut after.standing.commitments {commitment.obligations[0].status=OStatus::Met;}
+        assert_eq!(food_exchanges(&after,Some(&before)),12);
+        assert_eq!(food_exchanges(&after,Some(&after)),0,"a payment counted before is not counted again");
+        assert_eq!(food_exchanges(&after,None),12);
     }
     #[test]
     fn a_town_has_a_meal_every_day_its_shelves_hold_the_makings_and_otherwise_only_on_days_a_counter_there_served_one() {
