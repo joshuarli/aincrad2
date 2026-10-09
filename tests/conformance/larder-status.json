@@ -1,0 +1,35 @@
+{
+  "pantry": [
+    {
+      "kind": 12,
+      "grade": 2,
+      "qty": 1
+    }
+  ],
+  "last_meals": [
+    12
+  ],
+  "drunk_today": 0,
+  "remembered": [
+    {
+      "dish": 12,
+      "memory": {
+        "with-loved": {
+          "loved": 7
+        }
+      },
+      "event": 340,
+      "recalled": false
+    },
+    {
+      "dish": 30,
+      "memory": {
+        "after-boss": {
+          "boss": 0
+        }
+      },
+      "event": 95,
+      "recalled": true
+    }
+  ]
+}

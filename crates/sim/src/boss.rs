@@ -219,6 +219,7 @@ impl World {
             for &member in &living {
                 // Bringing down what stood in a way is a fight won; only a floor's own boss is a clear.
                 if !boss.field {self.apply_drift(member,DriftName::ClearParticipation);self.apply_pending_drift(member);}
+                self.boss_fell_for(member,boss.id);
                 for &other in &living {if other!=member {self.relation_effect(member,other,RelRuleName::BossClear,clear,None);}}
                 if member!=winner {
                     self.relation_effect(member,winner,RelRuleName::LastAttackEnvy,last,None);

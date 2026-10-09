@@ -95,6 +95,7 @@ pub(super) const SPECS:&[Spec]=&[
     Spec {section:"Body, food and medicine",marker:"Remedies bought or made that were used within a week",gate:false,kind:CheckpointKind::Day,bands:["at least 50%","at least 60%","at least 60%"]},
     Spec {section:"Body, food and medicine",marker:"Those who lost a part and have a made one within a week",gate:false,kind:CheckpointKind::Day,bands:["at least 30%","at least 50%","at least 60%"]},
     Spec {section:"Body, food and medicine",marker:"Carry a habit",gate:false,kind:CheckpointKind::Day,bands:["at most 3%","0.5–6%","1–10%"]},
+    Spec {section:"Body, food and medicine",marker:"Mourners who remember a meal cooked with the one they mourn, who have eaten it again",gate:false,kind:CheckpointKind::Day,bands:["n/a","at least 25%","at least 25%"]},
     Spec {section:"Home and leisure",marker:"Keep a home, not a bed by the night",gate:false,kind:CheckpointKind::Day,bands:["10–25%","25–45%","45–70%"]},
     Spec {section:"Home and leisure",marker:"Housed who are turned out in the week",gate:false,kind:CheckpointKind::Day,bands:["at most 3%","at most 3%","at most 3%"]},
     Spec {section:"Home and leisure",marker:"Waking hours at leisure (pastimes, the tavern, the bath)",gate:false,kind:CheckpointKind::Day,bands:["8–15%","8–15%","8–15%"]},

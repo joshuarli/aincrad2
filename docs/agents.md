@@ -288,7 +288,9 @@ A meal cooked to be eaten at once belongs to the sitting it was made for and is 
 table, goes to bed or the day turns, so none is bought, cooked or kept for the road. A person whose meal has worn
 off eats what is in the pantry or sold here; with none to be had, they buy the makings from the shops here and cook
 the cheapest plain fare they can follow (plain fare needs no slotted craft; a dish that soothes a passing nerve mark
-they hold comes before the cheapest at a town's table, [STRESS.md](STRESS.md) §6.2) at a kitchen or campfire, before resting
+they hold comes before the cheapest at a town's table, [STRESS.md](STRESS.md) §6.2, and then a remembered dish whose
+memory is live: one once cooked with someone they now mourn, or the first meal after a boss fell while they are in a
+raid again) at a kitchen or campfire, before resting
 and, for a follower, by leaving the company; they do not rest or wait hungry. Setting out from a safe place (the next
 plan step leaves it), a person eats a meal cooked there if less than `departure-margin` of the last remains, and, short
 of `reserve-meals` servings of food that keeps or ingredients safe raw, cooks food that keeps to pack. Raw food is for

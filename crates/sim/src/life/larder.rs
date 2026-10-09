@@ -45,10 +45,16 @@ pub struct Larder {
     pub countryside:super::countryside::Countryside,
     /// The table where the cooked servings in the pantry were made or served, if there are any.
     pub sitting:Option<super::sitting::Sitting>,
+    /// The few meals the person remembers, the newest first, with no gap before the oldest.
+    pub remembered:[Option<a2_protocol::RememberedMeal>;MAX_REMEMBERED],
+    /// The boss whose fall the person took part in since the last meal they cooked.
+    pub after_boss:Option<BossId>,
 }
+/// How many meals a person remembers: the bound that keeps a memory from becoming every meal.
+pub const MAX_REMEMBERED:usize=3;
 impl Larder {
     pub(crate) fn backing(&self)->u64 {
-        let Larder {pantry,angling,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_,sitting:_}=self;
+        let Larder {pantry,angling,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_,sitting:_,remembered:_,after_boss:_}=self;
         crate::memory::vec_backing(pantry)+angling.backing()+crate::memory::vec_backing(lots)
     }
 }
@@ -104,7 +110,7 @@ impl World {
         if self.content.cooked_dish(kind)&&self.cooked_held(id)==0 {self.players[id.index()].larder.sitting=None;}
         Ok(())
     }
-    pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today}}
+    pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today,remembered:player.larder.remembered.iter().flatten().cloned().collect()}}
     /// Someone sets out from a safe place: counted, with whether they go fed and whether they pack food that keeps.
     pub(crate) fn departed_fed(&mut self,id:PlayerId) {
         let Some(fare)=self.content.fare.as_ref() else {return;};
@@ -168,6 +174,10 @@ impl World {
             if meals.iter().flatten().any(|meal|meal.index()>=self.content.items.len())||meals.windows(2).any(|pair|pair[0].is_none()&&pair[1].is_some()) {return Err("last meals violated".into());}
             let tally=&player.larder.tally;
             if tally.fed_days>tally.days||tally.drunk_days>tally.drinks {return Err("larder tally violated".into());}
+            // Remembered meals are dishes of the pack told in the chronicle, with no gap before the oldest and no memory twice.
+            let remembered=&player.larder.remembered;
+            if remembered.windows(2).any(|pair|pair[0].is_none()&&pair[1].is_some())||remembered.iter().flatten().any(|meal|meal.dish.index()>=self.content.items.len()||meal.event.index()>=self.chronicle.len())
+                ||remembered.iter().flatten().enumerate().any(|(at,meal)|remembered.iter().flatten().skip(at+1).any(|other|(other.dish,other.memory)==(meal.dish,meal.memory))) {return Err("remembered meals violated".into());}
         }
         Ok(())
     }
@@ -185,8 +195,12 @@ impl World {
             ItemKind::Food=>{
                 if self.time.day()<self.players[id.index()].nerve.course.unfed_until {return Err(Failure::NotAllowedHere);}
                 let dish=content.dishes.iter().find(|dish|dish.item==kind).ok_or(Failure::InvalidParams)?;
+                // What made the cooking one to remember is read before the last serving closes the sitting.
+                let memory=self.players[id.index()].larder.sitting.and_then(|sitting|sitting.memory).filter(|_|content.cooked_dish(kind));
                 self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Eaten))?;
                 self.eat_dish(id,fare,dish,item.rarity,grade);
+                if let Some(memory)=memory {self.remember_meal(id,kind,memory);}
+                self.recall_meal(id,kind);
                 self.note_first(id,a2_model::whimsy::First::Dish(kind));
             }
             ItemKind::Ingredient=>{
@@ -371,6 +385,7 @@ impl World {
 /// Whether this habit of the cup has had the person dependent and has not yet lifted.
 fn hooked<'a>(larder:&'a mut Larder,fare:&FareDef,habit:HabitId)->&'a mut bool {if habit==fare.alcohol {&mut larder.hooked_on_drink}else{&mut larder.hooked_on_cups}}
 
+mod remember;
 #[cfg(test)]
 pub(crate) mod provisions;
 #[cfg(test)]

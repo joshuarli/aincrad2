@@ -28,6 +28,10 @@ impl Context<'_> {
         match self.kind(event) {
             "fine-meal" if personal=>Some((self.point(event,"biography-fine-meal",&[("{dish}",self.dish(event.value))]),Emphasis::Recognition,Theme::Table)),
             "taste-of-home" if personal=>Some((self.point(event,"biography-taste-of-home",&[("{dish}",self.dish(event.value))]),Emphasis::Consequence,Theme::Table)),
+            "meal-shared" if personal=>Some((self.point(event,"biography-meal-shared",&[("{dish}",self.dish(event.value)),("{other}",self.player(other?))]),Emphasis::Recognition,Theme::Table)),
+            "meal-shared" if event.actors.contains(&player)=>Some((self.point(event,"biography-meal-shared-with",&[("{dish}",self.dish(event.value)),("{other}",self.player(primary))]),Emphasis::Recognition,Theme::Relationships)),
+            "victory-meal" if personal=>Some((self.point(event,"biography-victory-meal",&[("{dish}",self.dish(event.value))]),Emphasis::Recognition,Theme::Table)),
+            "meal-recalled" if personal=>Some((self.point(event,"biography-meal-recalled",&[("{dish}",self.dish(event.value))]),Emphasis::CausalConsequence,Theme::Table)),
             "first-drunk" if personal=>Some((self.point(event,"biography-first-drunk",&[]),Emphasis::Recognition,Theme::Cup)),
             "secret-slipped" if personal=>Some((self.point(event,"biography-secret-slipped",&[("{other}",self.player(other?))]),Emphasis::Consequence,Theme::Cup)),
             "secret-slipped" if event.actors.contains(&player)=>Some((self.point(event,"biography-secret-heard",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),

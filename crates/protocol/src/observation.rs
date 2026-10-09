@@ -98,7 +98,19 @@ contract! {
     /// of their last meals, the latest first; and the strength of what they have drunk
     /// since midnight.
     #[derive(Default)]
-    pub struct LarderStatus { pub pantry: Vec<Graded>, pub last_meals: Vec<ItemKindId>, pub drunk_today: u16 }
+    pub struct LarderStatus { pub pantry: Vec<Graded>, pub last_meals: Vec<ItemKindId>, pub drunk_today: u16,
+        /// The few meals the person remembers, the newest first.
+        pub remembered: Vec<RememberedMeal> }
+
+    /// What made a meal one to remember, fixed when it was cooked: someone loved was at the
+    /// table, or it was the first the cook made after a boss they fought fell.
+    #[derive(Copy)]
+    #[serde(rename_all = "kebab-case")]
+    pub enum MealMemory { WithLoved { loved: PlayerId }, AfterBoss { boss: BossId } }
+
+    /// A meal the person remembers: the dish, why, the event that told it, and whether it has
+    /// been eaten again for what it remembers.
+    pub struct RememberedMeal { pub dish: ItemKindId, pub memory: MealMemory, pub event: EventId, pub recalled: bool }
 
     /// What the person carries and is not wearing: how many places the pack has and how
     /// many are taken (it may be over-full, and then takes nothing more up); the places of
@@ -841,6 +853,16 @@ mod reference_tests {
         assert_eq!(nerve.poor_sleep_until,Some(8));
         assert_eq!(nerve.no_rest_until,Some(SimTime(720)));
         assert_eq!(serde_json::to_value(&nerve).unwrap(),json);
+    }
+
+    #[test]
+    fn remembered_meals_roundtrip_with_externally_tagged_kebab_case_memories() {
+        let json:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/larder-status.json")).unwrap();
+        let larder:LarderStatus=serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(larder.remembered[0].memory,MealMemory::WithLoved {loved:PlayerId(7)});
+        assert_eq!((larder.remembered[1].memory,larder.remembered[1].recalled),(MealMemory::AfterBoss {boss:BossId(0)},true));
+        assert_eq!(serde_json::to_value(&larder).unwrap(),json);
+        assert!(serde_json::from_value::<MealMemory>(serde_json::json!({"WithLoved":{"loved":7}})).is_err());
     }
 
     #[test]

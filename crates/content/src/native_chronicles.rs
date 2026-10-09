@@ -1100,6 +1100,21 @@ macro_rules! native_chronicles {
                 entry: NerveEntryId => value("entry", NerveEntry, false, 0),
                 dish_kind: ItemKindId => second("dish-kind", ItemKind, false, 0),
             }
+            MealShared("meal-shared", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                loved: PlayerId => actor("loved", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            VictoryMeal("victory-meal", false, None) {
+                cook: PlayerId => actor("cook", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+                boss: BossId => second("boss", Boss, false, 0),
+            }
+            MealRecalled("meal-recalled", true, None) {
+                eater: PlayerId => actor("eater", Person, false, 0),
+                loved: Option<PlayerId> => actor_optional("loved", Person, true, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
             HomeTaken("home-taken", false, None) {
                 tenant: PlayerId => actor("tenant", Person, false, 0),
                 dwelling: DwellingId => value("dwelling", Dwelling, false, 0),

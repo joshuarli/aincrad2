@@ -287,6 +287,16 @@ fn nerve_stat_with(content:&Content,traits:&(impl Iterator<Item=(TraitId,u8)>+Cl
 /// one set of personal modifiers and one set of strain modifiers while this read
 /// leaves their state untouched. Keep the two applications separate: each floors,
 /// and only the final threshold is clamped.
+/// Whether what a remembered meal remembers is live for the one who remembers it: the one it was
+/// cooked with is someone they mourn, or, for the first meal cooked after a boss fell, they are in a
+/// formed raid again. The world and every controller read it here, so both mean the same by it.
+pub fn memory_live(memory:&a2_protocol::MealMemory,losses:&[a2_protocol::LossStatus],in_raid:bool)->bool {
+    match *memory {
+        a2_protocol::MealMemory::WithLoved {loved}=>losses.iter().any(|loss|loss.deceased==loved),
+        a2_protocol::MealMemory::AfterBoss {..}=>in_raid,
+    }
+}
+
 pub fn nerve_level_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,conditions:impl Iterator<Item=(ConditionId,u8)>,stress:u16)->u8 {
     let Some(last)=content.nerve.levels.last() else {return 0;};
     let steadiness=a2_content::stats::ModifierTotals::collect(Stat::Steadiness,content.world_physics.fight_attribute_step,modifier_sources(content,traits,conditions));

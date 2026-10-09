@@ -176,6 +176,15 @@ look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
   home's or a guild's store, and cannot eat a double whose harm sours the whole table (it falls on their company
   where they stand) while anyone of that company is with them; one who does not know can and does, by accident.
   Every such refusal is `NotAllowedHere`.
+- **Comfort at the right table.** A dish may soothe a passing nerve response (`soothes` on the dish): eaten at a
+  town's table by someone holding that response's mark, it ends it at once and eases ([STRESS.md](STRESS.md) §6.2).
+  Someone carrying such a mark eats or cooks the dish that soothes it before any other.
+- **Food that remembers.** A meal cooked with someone loved at the table (a spouse, a partner, a friend), or the
+  first a cook makes after a boss they fought fell, is one its cook remembers once they eat of it (`meal-shared`,
+  `victory-meal`). A person remembers three such meals at most, the newest pushing out the oldest; every other meal
+  is only counted. The dish is eaten again for what it remembers: in mourning for the one it was cooked with, when it
+  eases as the food of home does, or in a raid again; the first time is told (`meal-recalled`), and the life story
+  tells all three.
 - **Creatures have tastes.** A boar will leave a fight for a Big Apple. A treat thrown is
   a field tool.
 - **The country changes.** Finds and moments keep their hours, weather and days: mushrooms

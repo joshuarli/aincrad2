@@ -300,6 +300,14 @@ is a watch row; its bands are a proposal until a world batch has read it.
 | Remedies bought or made that were used within a week | at least 50% | at least 60% | at least 60% |
 | Those who lost a part and have a made one within a week | at least 30% | at least 50% | at least 60% |
 | Carry a habit | at most 3% | 0.5–6% | 1–10% |
+| Mourners who remember a meal cooked with the one they mourn, who have eaten it again | n/a | at least 25% | at least 25% |
+
+Food remembers: a meal cooked with someone loved at the table, or the first after a boss's fall, is
+one the cook remembers (three at most). The row reads, of the living who mourn someone they once
+cooked such a meal with, the share who have eaten it again for that: an earlier meal changing a
+later choice. Its details count the meals told as shared, as victory meals and as recalled in the
+run, and the most any one person remembers, which the bound holds at three. It is a watch row with
+proposed bands.
 
 ## Cooking and provisioning
 

@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`27`), bumped on any breaking change; every observation
+constant in the crate (`28`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -78,6 +78,13 @@ the same subjective decision state.
   marks, timers (poor sleep by day, `no_rest_until` by minute, collapse, wandering,
   light), whether they will be confided in (`support_available`), and their bounded
   loss-specific records. Another person's nerve shows only as an appearance band (§5).
+- **`self.larder`** is the pantry (ascending by kind, then grade), the dishes of the last
+  meals (latest first), what has been drunk since midnight, and `remembered`: at most
+  three meals the person remembers, newest first, each `{dish, memory, event, recalled}`.
+  `memory` is `{"with-loved": {"loved": id}}` (cooked with someone loved at the table) or
+  `{"after-boss": {"boss": id}}` (the first meal cooked after a boss they fought fell);
+  `event` is the chronicle event that told it and `recalled` whether it has been eaten
+  again for what it remembers (fixture `tests/conformance/larder-status.json`).
 - **`mind`** holds traits, career, goals with their origin and abandonment timers, and
   the intention with its bound steps, so the same subjective state supports every
   controller. A repeat step's `until` is a registered `a2_base::Condition`, serialized
@@ -118,7 +125,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 27,
+  "protocol": 28,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
