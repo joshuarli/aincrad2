@@ -1,8 +1,40 @@
 # Battle audit implementation and qualification
 
+## Current merged focused record
+
+The implementation is merged with the owner's current content, cooking and
+portability changes. Current native checks pass 84/84, runtime audit checks
+41/41, semantic checker checks 9/9, and all 106 historical repository test names
+pass exact focused reruns, including the allocation feature case. See the
+[historical failure disposition](repository-failure-disposition.json) and
+[current completion review](AUDIT-COMPLETION-REVIEW.md).
+
+The shipping semantic review is validated against pure production fingerprint
+`5df9e87f5bfc02a565079c7660efe7d8e03a07a8f2b6e34e16067abb2e5612ad`:
+2081 named contracts, 15302 required field subjects and all ten production
+floors. Unused ooze remains explicitly reviewed as a static template. Narration
+examples use the merged layered fingerprint and actual event receipts.
+
+Current contracts use World pack 54, battle pack 16, text pack 15, scenario 7,
+protocol 28, World save 48, run 17 and native battle snapshot 2. There are 64
+event kinds. Source selection uses exact `u32` instance IDs and factored target
+groups; protocol fields contain no 64-bit integers. Maximum-domain evidence
+distinguishes the real two-actor instance-76799 submission, the separate owned
+projection exceeding `u32` logical pairs, and the real clock-255/64-part
+submission. No native 65536-actor fight was qualified.
+
+**The user requested merging and committing now and deferred full
+qualification.** Final `make ci`, the full joint weapon/body matrix, three-seed
+World comparison, yearlong native/owned check and paired candidate release
+measurements were not run for this closeout. Baseline measurements and partial
+campaign results remain historical evidence, not a final gate pass or a speed
+claim. No complete audit success is claimed.
+
+## Original qualification record
+
 Baseline: `fd13ecea2d49ea7ed3f0dfac418bc095774b4ad9`. This records the
-implementation of [the audit](../BATTLE-SYSTEM-AUDIT.md). **The audit is not
-complete.** The focused campaign and fast battle health gate pass, but the
+original implementation of [the audit](../BATTLE-SYSTEM-AUDIT.md). **That audit was not
+complete.** The focused campaign and fast battle health gate passed, but the
 [completion review](AUDIT-COMPLETION-REVIEW.md) identifies mandatory implementation
 and acceptance-matrix gaps. Baseline failures are recorded below; they are not
 the only blockers.

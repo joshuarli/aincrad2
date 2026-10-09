@@ -1,10 +1,55 @@
 # Battle audit completion review
 
+## Current merged disposition
+
+The implementation has been merged with the current owner changes and
+portability work. The findings below preserve the original review of the older
+working tree; they do not describe unresolved implementation gaps in the merged
+code.
+
+The merged implementation supplies exact source instances, source-local control
+and lifecycle rules, retained physiology and stable injury origins, grouped
+observer evidence, typed prose claims, compiler diagnostics and complete named
+semantic review. All ten production floors remain built. Regenerating sources
+remain explicitly unsupported and cannot reuse a retired identity.
+
+Focused evidence now includes 84 native tests, 41 runtime audit tests, nine
+semantic review checker tests and all 106 historical repository test names,
+each rerun in an exact passing invocation. The
+[disposition ledger](repository-failure-disposition.json) records the names,
+targets, binary and transcript hashes, and reproduced causes. No historical
+failure is waived as a baseline exception.
+
+The final literal acceptance additions prove clock 255 acts on a 64-part body;
+two abilities offer the exact 141 choices across 70 real targets plus waiting;
+height profiles produce standing, prone and low-body contact; fresh cutting
+depth distinguishes destruction from severance after blunt weakening; and an
+actual gel limb rejects organic wounds while retaining a compatible burn.
+The large instance test submits instance 76799 in a real two-actor scene.
+The separate owned projection proves more than `u32` logical source/target
+pairs without Cartesian storage. This is not a claim of a native 65536-actor
+fight.
+
+The named semantic review checks 2081 contracts and 15302 required field
+subjects against the merged production fingerprint. There are 64 event kinds.
+Actual narration examples retain event evidence and privacy, including the
+defeat report's exact death/report receipts. The
+[compiler ledger](compiler-acceptance.json) and
+[narration ledger](narration-acceptance.json) preserve their earlier failures
+and record the merged checks.
+
+**Full qualification is deferred at the user's request.** No complete `make ci`,
+full joint matrix, final three-seed World campaign or paired candidate release
+measurement is claimed. Focused closure does not certify the complete audit
+gate.
+
+## Original review
+
 Reviewed on 2026-10-09 against the complete requirements in
 [BATTLE-SYSTEM-AUDIT.md](../BATTLE-SYSTEM-AUDIT.md), on the uncommitted work
 based on `fd13ecea2d49ea7ed3f0dfac418bc095774b4ad9`.
 
-**The campaign is incomplete.** Passing the 32 focused regressions and the
+**The original campaign was incomplete.** Passing the 32 focused regressions and the
 fast health suites establishes useful behavior, but does not establish the full
 acceptance matrix or definition of done. The qualification record's coverage
 map is a sample of evidence, not a completed matrix. Optional hydra/regeneration
