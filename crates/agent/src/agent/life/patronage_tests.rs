@@ -34,7 +34,8 @@ fn decided<F: Fn(&Deliberation, &Content) -> Vec<Candidate>>(actor: &Observation
     let subject = subjective(actor, &mut content);
     by(&Deliberation::new(&subject, &content), &content)
 }
-fn at(actor: &mut Observation, minute: u32) { actor.time.minute_of_day = minute; }
+// The clock starts at 18:00 on day 0, so a morning hour is read on the day after.
+fn at(actor: &mut Observation, minute: u32) { actor.time.day = 1; actor.time.minute_of_day = minute; }
 
 /// A keeper of a stall in the town in the evening, with two servings of bread left on it.
 fn keeping(table: &Table, greed: i32) -> Observation {
