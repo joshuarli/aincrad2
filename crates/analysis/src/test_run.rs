@@ -50,14 +50,23 @@ pub(crate) fn told_world(content:&Content,battle:&a2_battle::BattlePack,seed:u64
     World::new(content,battle,seed).told_in(telling_for(content))
 }
 
-/// A longer shared sample for assertions that need recorded deaths and retained fights.
-/// The twelve-day sample may legitimately have no deaths after a behavioral change.
+/// A longer shared sample for assertions that need recorded deaths and retained fights:
+/// the twelve-day run carried on, a day at a time, until someone has died in a fight the
+/// run kept. A month without one is a valid run, so the sample is bounded by days and
+/// not by a calendar date the shipped balance happens to meet.
 pub(crate) fn thirty_days()->&'static (Content,World) {
     static RUN:OnceLock<(Content,World)>=OnceLock::new();
     RUN.get_or_init(||{
         let (content,earlier)=twelve_days();
         let mut world=earlier.clone();
         world.run_until(SimTime(30*1440));
+        let none=crate::why::Decisions::new(world.players.len(),&[]);
+        let kept_death=|world:&World|world.players.iter().any(|player|crate::why::death_story(world,content,&none,player.id).is_some_and(|story|story.fight.is_some()));
+        for day in 31..=120 {
+            if kept_death(&world) {break;}
+            world.run_until(SimTime(day*1440));
+        }
+        assert!(kept_death(&world),"the death-history sample needs a death in a kept fight within 120 days");
         (content.clone(),world)
     })
 }
