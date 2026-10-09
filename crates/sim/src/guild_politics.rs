@@ -437,7 +437,7 @@ mod tests {
         content.population.count=count;content.names=(0..count).map(|id|format!("Person {id}")).collect();
         content.guilds.levels=[6,12,20,30,40,48].into_iter().map(|members|a2_content::guilds::GuildLevel {members,..Default::default()}).collect();
         content.guilds.meeting_minutes=60;content.guilds.standing_benefit=10;content.guilds.standing_cost=4;content.guilds.grievance_weight=11;content.guilds.prestige_shelter_penalty=25;
-        for name in ["fact-learned","guild-standing-reviewed","guild-meeting-called","guild-vote-cast","guild-leader-deposed","guild-schism-founded","guild-plot-backed","guild-pact-made","guild-feud-declared","guild-stance-ended","guild-merger","guild-member-cast-out","guild-sheltered","guild-red","guild-betrayed","guild-plot-sounded","guild-constitution-changed"] {
+        for name in ["guild-grievance","fact-learned","guild-standing-reviewed","guild-meeting-called","guild-vote-cast","guild-leader-deposed","guild-schism-founded","guild-plot-backed","guild-pact-made","guild-feud-declared","guild-stance-ended","guild-merger","guild-member-cast-out","guild-sheltered","guild-red","guild-betrayed","guild-plot-sounded","guild-constitution-changed"] {
             if content.chronicle_kinds.iter().any(|kind|kind.name==name) {continue;}
             content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:450,schema:crate::tests::shipped_schema(name),consequences:Vec::new(),magnitude_curve:None});
         }

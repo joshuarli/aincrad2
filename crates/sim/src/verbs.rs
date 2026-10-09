@@ -99,8 +99,8 @@ impl World {
         if self.criminal_mark(id)!=Mark::Clear&&self.content.locations[location.index()].kind==a2_content::LocationKind::Town&&matches!(act,Act::Buy {..}|Act::Sell {..}|Act::BuyStock {..}|Act::SellStock {..}|Act::NpcService {..}|Act::AnnounceRaid {..}|Act::PostBounty {..}) {return Err(Failure::NotAllowedHere);}
         let retired=match &act {Act::Buy {vendor,item,..}|Act::Sell {vendor,item,..}=>self.content.is_retired(*vendor)||self.content.is_retired(*item),Act::BuyStock {vendor,..}|Act::SellStock {vendor,..}=>self.content.is_retired(*vendor),Act::TakeQuest {quest}|Act::TurnIn {quest}=>self.content.is_retired(*quest),Act::Use {kind,..}=>self.content.is_retired(*kind),Act::SetSkillSlot {skill,..}=>self.content.is_retired(*skill),Act::NpcService {vendor,..}=>self.content.is_retired(*vendor),Act::AnnounceRaid {boss,at,..}=>self.content.is_retired(*boss)||self.content.is_retired(*at),Act::Tell {facts,..}=>facts.iter().any(|f|self.content.is_retired(f.fact.kind)),_=>false};if retired{return Err(Failure::TargetUnavailable);}
         match act.clone() {
-            Act::SetSupportAvailability {available}=>self.players[id.index()].nerve.course.support_available=available,
-            Act::SetRomanticPreference {preference}=>self.players[id.index()].romance.preference=preference,
+            Act::SetSupportAvailability {available}=>{if self.players[id.index()].nerve.course.support_available!=available {self.players[id.index()].nerve.course.support_available=available;self.record(Receipt::SupportAvailabilityChanged {who:id,available:i32::from(available)},location);}},
+            Act::SetRomanticPreference {preference}=>{if self.players[id.index()].romance.preference!=preference {self.players[id.index()].romance.preference=preference;self.record(Receipt::RomanticPreferenceChanged {who:id,preference:preference as i32},location);}},
             Act::Separate=>self.separate(id)?,
             Act::TellAffair {to,accused,lover,claim}=>self.tell_affair(id,to,accused,lover,claim)?,
             Act::AccuseAffair {accused,lover}=>self.accuse_affair(id,accused,lover)?,
@@ -678,6 +678,22 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn authored_owner_settings_use_shared_acts_and_private_idempotent_receipts() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let content=a2_cardinal::compile(&root).unwrap();let battle=a2_cardinal::battle::compile_battle(&root).unwrap();
+        for controller in [crate::state::Controller::Heuristic,crate::state::Controller::External(1)] {
+            let mut world=World::new(&content,&battle,42);let who=PlayerId(0);world.players[0].controller=controller;
+            for name in ["set-support-availability","set-romantic-preference"] {assert!(content.verbs.iter().any(|verb|verb.name==name));}
+            world.apply_act(who,Act::SetSupportAvailability {available:false}).unwrap();
+            world.apply_act(who,Act::SetRomanticPreference {preference:a2_protocol::RomanticPreference::None}).unwrap();
+            let observed=world.observe(who);assert!(!observed.me.nerve.support_available);assert_eq!(observed.me.romance.preference,a2_protocol::RomanticPreference::None);
+            let count=world.chronicle.len();world.apply_act(who,Act::SetSupportAvailability {available:false}).unwrap();world.apply_act(who,Act::SetRomanticPreference {preference:a2_protocol::RomanticPreference::None}).unwrap();assert_eq!(world.chronicle.len(),count);
+            for event in world.chronicle.iter().filter(|event|matches!(content.runtime.chronicle_name(event.kind),Some(a2_content::runtime::ChronicleName::SupportAvailabilityChanged|a2_content::runtime::ChronicleName::RomanticPreferenceChanged))) {assert!(world.event_known(event,who));assert!(!world.event_known(event,PlayerId(1)));assert!(!world.event_witness_allowed(event,PlayerId(1)));}
+            let restored=World::restore(&content,&battle,&world.snapshot()).unwrap();assert_eq!(world.hash(),restored.hash());assert_eq!(world.observe(who),restored.observe(who));
+        }
+    }
+
     use super::*;
     use a2_content::{FactKindDef, FactType};
 

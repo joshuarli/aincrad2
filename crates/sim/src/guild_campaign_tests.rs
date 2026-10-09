@@ -24,3 +24,15 @@ fn a_known_reachable_outside_bed_changes_dependency_without_changing_traits() {
     assert!(world.guild_standing(who).outside_option.is_none());assert!(world.guild_standing(who).dependency>0);
     world.players[1].map.stand_in(outside);assert_eq!(world.guild_standing(who).outside_option,Some(outside));assert_eq!(world.guild_standing(who).dependency,0);assert_eq!(world.players[1].traits,traits);
 }
+
+#[test]
+fn explicit_punishment_costs_resources_and_can_lose_a_friends_legitimacy() {
+    let mut world=world(3);guild(&mut world,GuildRule::Assembly);
+    world.acquaint(PlayerId(2),PlayerId(1)).friend=true;
+    std::sync::Arc::make_mut(&mut world.content).guilds.dismissal_cost=25;
+    world.players[0].wallet=24;let before=world.snapshot();
+    assert!(world.cast_out(PlayerId(0),PlayerId(1)).is_err());assert_eq!(world.snapshot(),before);
+    world.players[0].wallet=100;assert!(world.guild_standing(PlayerId(2)).legitimacy>0);
+    world.cast_out(PlayerId(0),PlayerId(1)).unwrap();assert_eq!(world.players[0].wallet,75);
+    assert!(world.players[2].group.unwrap().grievance>0);assert_eq!(world.guild_standing(PlayerId(2)).legitimacy,0);
+}

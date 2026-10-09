@@ -90,7 +90,7 @@ Commands:
   trace <RUN> --player <PLAYER> --from <TIME> --to <TIME>
   exercise [RUN OPTIONS]
   probe [RUN OPTIONS]
-  batch [--seeds <SEEDS>] [RUN OPTIONS]
+  batch [--seeds <SEEDS>] [--metrics-only] [RUN OPTIONS]
   ablate [--seeds <SEEDS>] [--only <SUBSYSTEMS>] [RUN OPTIONS]
   sweep <NAME=A..B[:STEP]> [--seeds <SEEDS>] [RUN OPTIONS]
   compare <A> <B>
@@ -174,7 +174,7 @@ enum Cmd {
     Stories { run:PathBuf, storylet:Option<String>, actor:Option<String>, why_not:Option<String>, bindings:Vec<String>, story:Option<PathBuf>, overlay:Vec<PathBuf> },
     Why { run:PathBuf, event:u32, deep:bool },
     Trace { run:PathBuf, player:String, from:String, to:String },
-    Batch { seeds:String, options:RunOptions },
+    Batch { seeds:String, options:RunOptions, metrics_only:bool },
     Exercise { options:RunOptions },
     Probe { options:RunOptions },
     Ablate { seeds:String, options:RunOptions, only:Option<String> },
@@ -239,7 +239,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     };
     if name=="help" {return Ok(Parsed::Help);}
     if !COMMANDS.contains(&name.as_str()) {return Err(format!("unknown command '{name}'; see --help").into());}
-    let mut values=Vec::new();
+    let mut values=Vec::new();let mut metrics_only=false;
     let mut options=RunOptions::default();
     let (mut seeds,mut bench_players,mut bench_content)=(None::<String>,None::<String>,None::<PathBuf>);
     let mut bench_day_cap=None;let mut explicit_cap=false;
@@ -265,6 +265,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample")=>telling=Some(path(&mut parser)?),
             Long("day-cap") if name=="bench"=>bench_day_cap=Some(numeric(&mut parser,"--day-cap")?),
             Long("day-cap") if runs=>{options.day_cap=numeric(&mut parser,"--day-cap")?;explicit_cap=true;},
+            Long("metrics-only") if name=="batch"=>metrics_only=true,
             Long("profile") if runs=>options.profile=Some(text(&mut parser)?),
             Long("progress") if name=="world"=>progress=true,
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench")=>options.output=Some(path(&mut parser)?),
@@ -337,7 +338,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
         "exercise"=>{positionals(values,[])?;Cmd::Exercise {options}}
         "probe"=>{positionals(values,[])?;Cmd::Probe {options}}
-        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options}}
+        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,metrics_only}}
         "ablate"=>{positionals(values,[])?;Cmd::Ablate {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,only}}
         "sweep"=>{let [range]=positionals(values,["NAME=A..B[:STEP]"])?;let range=experiments::Sweep::parse(&range).map_err(|error|error.to_string())?;Cmd::Sweep {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,range}}
         "compare"=>{let [a,b]=positionals(values,["A","B"])?;Cmd::Compare {a:a.into(),b:b.into()}}
@@ -509,7 +510,7 @@ fn execute(cmd:Cmd)->Result<()> {
             }
             if deep {let actor=event.actors.first().ok_or("system event has no player decision")?; trace(&saved,*actor,SimTime(event.time.0.saturating_sub(1440)),event.time)?;} }
         Cmd::Trace { run,player,from,to } => {let saved=storage::load(&run)?;trace(&saved,resolve_player(&saved,&player)?,parse_time(&from)?,parse_time(&to)?)?;}
-        Cmd::Batch { seeds,options } => batch(&seeds,&options)?,
+        Cmd::Batch { seeds,options,metrics_only } => batch(&seeds,&options,metrics_only)?,
         Cmd::Exercise { options } => exercise::run(&options)?,
         Cmd::Probe { options } => exercise::probe(&options)?,
         Cmd::Ablate { seeds,options,only } => experiments::ablate(&seeds,&options,only.as_deref())?,
@@ -867,12 +868,14 @@ fn seeds(value:&str)->Result<Vec<u64>> {
         Ok((start..=end).collect())
     }else{value.split(',').map(|s|s.parse().map_err(Into::into)).collect()}
 }
-fn batch(seed_text:&str,options:&RunOptions)->Result<()> {
+fn batch(seed_text:&str,options:&RunOptions,metrics_only:bool)->Result<()> {
     let root=options.output.as_ref().ok_or("batch requires --output")?;
     let seeds=experiment_seeds(seed_text)?;
     let content=compile(options)?;let battle=compile_battle(options,&content)?;let story=compile_story(options,&content)?;
     let rows=batch_kernel(&seeds,options,&content,&battle,&story)?;
     write_batch_metrics(root,&rows)?;
+    // Saved runs and invariant-checked measurements are complete; narrative review is optional.
+    if metrics_only {return Ok(());}
     biography_review(root,&rows)?;
     evaluation(root,&rows,&story)
 }
@@ -1645,10 +1648,13 @@ mod tests {
         let Cmd::Run {options}=command(&["run"]) else {panic!("not run")};
         assert_eq!((options.seed,options.day_cap,options.players,options.output,options.overlay.len()),(1,365,None,None,0));
         assert_eq!((options.content,options.battle_content,options.battle_text),(PathBuf::from("content"),PathBuf::from("content"),PathBuf::from("content")));
-        let Cmd::Batch {seeds,options}=command(&["batch","--overlay","a.kdl","--overlay=b.kdl","--seeds","1..3","-o","out","--players","6","--day-cap","1"]) else {panic!("not batch")};
+        let Cmd::Batch {seeds,options,metrics_only}=command(&["batch","--overlay","a.kdl","--overlay=b.kdl","--seeds","1..3","-o","out","--players","6","--day-cap","1"]) else {panic!("not batch")};
         assert_eq!((seeds.as_str(),options.overlay,options.output,options.players,options.day_cap),("1..3",vec![PathBuf::from("a.kdl"),PathBuf::from("b.kdl")],Some(PathBuf::from("out")),Some(6),1));
         let Cmd::Batch {seeds,..}=command(&["batch"]) else {panic!("not batch")};
         assert_eq!(seeds,"1..3");
+        assert!(!metrics_only);
+        let Cmd::Batch {metrics_only,..}=command(&["batch","--metrics-only"]) else {panic!("not batch")};
+        assert!(metrics_only);
     }
     #[test]
     fn subcommand_options_default_and_positionals_keep_their_order() {

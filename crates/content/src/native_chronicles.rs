@@ -1314,6 +1314,14 @@ macro_rules! native_chronicles {
                 listener: PlayerId => actor("listener", Person, false, 0),
                 what: FactKey => fact("what", Fact, false, 0),
             }
+            SupportAvailabilityChanged("support-availability-changed", false, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                available: i32 => value("available", Number, false, 0),
+            }
+            RomanticPreferenceChanged("romantic-preference-changed", false, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                preference: i32 => value("preference", Number, false, 0),
+            }
             ForgaveIncident("forgave-incident", true, None) {
                 forgiver: PlayerId => actor("forgiver", Person, false, 0),
                 accused: PlayerId => actor("accused", Person, false, 0),

@@ -1,0 +1,32 @@
+pack "world"
+
+chronicle "support-availability-changed" {
+    significance 0
+    actor "who"
+    value "available" type="number"
+}
+chronicle "romantic-preference-changed" {
+    significance 0
+    actor "who"
+    value "preference" type="number"
+}
+verb "set-support-availability" {
+    kind "act"
+    resolver "set-support-availability"
+    describe "Choose whether you are available to listen when someone asks for support."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "support-availability-changed"
+}
+verb "set-romantic-preference" {
+    kind "act"
+    resolver "set-romantic-preference"
+    describe "Set your own private romantic preference; nobody else consents on your behalf."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "romantic-preference-changed"
+}
