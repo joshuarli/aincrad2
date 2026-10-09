@@ -719,7 +719,19 @@ pub(crate) mod tests {
         assert!(has(&whole, "trout-rod") && has(&have, "trout-rod"), "what a life pack brought is not an arsenal pack's to forget");
         let (life, _) = authored(&dir, crate::import_life::owns).unwrap();
         assert!(!has(&life, "trout-rod") && has(&life, "herbal-draught") && life.has(Kind::WeaponType, "horn"), "a life pack forgets what a life pack brought, and nothing else");
-        assert!(whole.shops.iter().any(|shop| shop.id == "tolbana-smith" && !shop.sells.is_empty()) && life.shops.iter().any(|shop| shop.id == "tolbana-smith" && shop.sells.is_empty()), "what an import put on a vendor's shelf is the import's");
+        // The towns' files are kept by hand, so what they put on a vendor's shelf stays. Were the
+        // first floor's still an import's, its shelves would be the import's to forget.
+        let selling = |inventory: &Inventory| inventory.shops.iter().any(|shop| shop.id == "tolbana-smith" && !shop.sells.is_empty());
+        assert!(selling(&whole) && selling(&life), "what a file kept by hand put on a vendor's shelf is kept");
+        let imported_town = tree("arsenal-shelf");
+        let town = imported_town.join("floors/1/town.kdl");
+        let text = std::fs::read_to_string(&town).unwrap();
+        let header = text.lines().nth(2).unwrap().to_owned();
+        assert!(header.starts_with("// Maintained by hand:"), "the first floor's town file is kept by hand: {header}");
+        std::fs::write(&town, text.replacen(&header, MARK, 1)).unwrap();
+        let (life_of_imported_town, _) = authored(&imported_town, crate::import_life::owns).unwrap();
+        assert!(life_of_imported_town.shops.iter().any(|shop| shop.id == "tolbana-smith" && shop.sells.is_empty()), "what an import put on a vendor's shelf is the import's");
+        let _ = std::fs::remove_dir_all(imported_town.parent().unwrap());
         // The arsenal and both frontier rewrites are read together so every floor keeps
         // the creatures and levels its life references.
         let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01, 04 and 05 are an arsenal pack") };

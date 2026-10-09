@@ -381,8 +381,9 @@ mod tests {
         let dir = tree("life");
         let before = sources(&dir);
         let (imported, kept) = into(&dir, &shipped(), false).unwrap_or_else(|error| panic!("the import lands: {error}"));
-        // Files the cooking work took over (shop meals, kitchen fees, food hazards) are kept as they
-        // are: the only ones the import leaves are those without its mark.
+        // Files taken over by hand since (shop meals, kitchen fees, food hazards, a tavern's house
+        // events, cook-offs, inns, cellars, seed and gardens) are kept as they are: the only ones the
+        // import leaves are those without its mark.
         let taken: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).filter(|path| before.get(*path).is_some_and(|text| !text.contains(MARK))).collect();
         assert_eq!(kept.iter().map(String::as_str).collect::<Vec<_>>(), taken);
         // What the tree ships is what the cards say, file for file, and nothing an earlier import wrote is left over.
@@ -411,7 +412,9 @@ mod tests {
         assert_eq!(rungs("fatigue"), [150, 350, 550, 750, 900]);
         // Every card of a kind the world has a table for is in its table.
         let cards = |kind: Kind| count(&built, kind);
-        assert_eq!(world.pastimes.len(), cards(Kind::Pastime));
+        // The tree also holds a tavern's four house events, written by hand: song, quiz and
+        // storytelling nights and the feast-day gathering.
+        assert_eq!(world.pastimes.len(), cards(Kind::Pastime) + 4);
         assert_eq!(world.backgrounds.len(), cards(Kind::Background));
         // The tree also holds traits no card wrote: the ways of life that happen to someone and the
         // innate natures of renown, written by hand.
@@ -498,18 +501,19 @@ mod tests {
         assert!(arsenal > 0, "the shipped tree holds files an arsenal pack wrote");
         // A stale file of its own is replaced; one somebody took over is kept as it is.
         std::fs::write(dir.join("rules/world/habits.kdl"), before["rules/world/habits.kdl"].replace("gain-per-use 30", "gain-per-use 31")).unwrap();
-        let mine = before["rules/world/calendar.kdl"].replace(MARK, "// Mine now.");
-        std::fs::write(dir.join("rules/world/calendar.kdl"), &mine).unwrap();
+        assert!(before["rules/world/furnishings.kdl"].contains(MARK), "the shipped furnishings are an imported file");
+        let mine = before["rules/world/furnishings.kdl"].replace(MARK, "// Mine now.");
+        std::fs::write(dir.join("rules/world/furnishings.kdl"), &mine).unwrap();
         let (_, kept) = into(&dir, &shipped(), false).unwrap_or_else(|error| panic!("the import lands: {error}"));
-        assert!(kept.iter().any(|path| path == "rules/world/calendar.kdl"), "the file somebody took over is kept: {kept:?}");
-        for path in kept.iter().filter(|path| *path != "rules/world/calendar.kdl") { assert!(!before[path.as_str()].contains(MARK), "{path} was taken over before this import"); }
+        assert!(kept.iter().any(|path| path == "rules/world/furnishings.kdl"), "the file somebody took over is kept: {kept:?}");
+        for path in kept.iter().filter(|path| *path != "rules/world/furnishings.kdl") { assert!(!before[path.as_str()].contains(MARK), "{path} was taken over before this import"); }
         let after = sources(&dir);
-        assert_eq!(after["rules/world/calendar.kdl"], mine);
+        assert_eq!(after["rules/world/furnishings.kdl"], mine);
         assert_eq!(after["rules/world/habits.kdl"], before["rules/world/habits.kdl"]);
         for (path, text) in &before { if !owns(path) { assert_eq!(after.get(path), Some(text), "{path} is as it was"); } }
         assert_eq!(after.keys().collect::<Vec<_>>(), before.keys().collect::<Vec<_>>());
         // With no scales the world pack does not build: the import says so and changes nothing.
-        std::fs::write(dir.join("rules/world/calendar.kdl"), &before["rules/world/calendar.kdl"]).unwrap();
+        std::fs::write(dir.join("rules/world/furnishings.kdl"), &before["rules/world/furnishings.kdl"]).unwrap();
         std::fs::write(dir.join("rules/world/scales.kdl"), format!("pack \"world\"\n\n{MARK}\n")).unwrap();
         let broken = sources(&dir);
         let error = into(&dir, &shipped(), false).err().expect("a tree without scales is refused").to_string();
