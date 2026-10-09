@@ -91,7 +91,8 @@ standing: houses, stalls and bars" and "Drinks poured over a counter, of drinks 
 the same records over the trailing seven days. Labour counts a counter shift as
 `keeping-a-counter`.
 The tuning trace records a `harmed` event whenever someone is made ill by a double, a raw thing that carries a
-hazard, or a step of preparation gone wrong (who, what, whether they held the harm as knowledge, and which of the
+hazard, or a step of preparation gone wrong (food that keeps or a drink, at its making, for its maker; a bad serving of
+a dish, for whoever eats it) (who, what, whether they held the harm as knowledge, and which of the
 three it was). The balance reader "Poisonous raw ingredients eaten by mistake, and who" (section What it costs,
 days 7, 14 and 30) reads those over the trailing week with the beliefs at the day and the run's tallies: a mistake
 is a double eaten by someone who did not hold its harm, or a step gone wrong; a double eaten knowingly and a raw

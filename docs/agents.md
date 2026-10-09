@@ -377,6 +377,13 @@ one they do not know, after a named dish; and a regular of a house (served there
 takes their dish of home there as the homesick take it anywhere: the usual. A keeper who holds a `home-dish` belief
 about someone at the counter, and can cook that dish here, cooks and posts it before the cheapest dish.
 
+**Bad meals and rivals.** A diner never orders at a counter they left after a meal there made them ill
+(`self.larder.houses[].left`), nor from a keeper whose name, from the deeds they hold of them (a `served-bad-meal`
+told them is one), stands below nought; and refuses a meal offered at the table of someone whose house they left. A
+keeper whose dish another counter here sells for less matches that price while it still covers what a serving costs
+them to make, even with stock in hand; and when the stock is out, a dish a rival undersells below that cost gives way
+to one no rival here undersells.
+
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
 only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a
 maker whose work does not sell is not left with nothing to eat or sleep on. A drink laid down to stand (`batch-days`

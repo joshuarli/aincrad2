@@ -24,7 +24,8 @@ impl World {
     /// How many times what someone ate has made them ill: a look-alike double's dish, or a
     /// serving that was bad. Compared before and after a meal, it says whether that meal did.
     pub(crate) fn harms_suffered(&self, id: PlayerId) -> u32 {
-        self.players[id.index()].larder.countryside.tally.harmed
+        let larder = &self.players[id.index()].larder;
+        larder.countryside.tally.harmed + u32::from(larder.tally.sickened)
     }
 
     /// A meal `server` served `diner` (ordered at their counter, eaten at their table, or from
@@ -33,11 +34,24 @@ impl World {
     /// called by the cook's name, and a diner served the named dish by its cook remembers whose
     /// it is. Nothing is praised of what harmed, of food that keeps, or of one's own cooking.
     pub(crate) fn served_meal_eaten(&mut self, server: PlayerId, diner: PlayerId, dish: ItemKindId, grade: u8, harmed: bool) {
-        if server == diner || !self.content.cooked_dish(dish) || harmed { return; }
+        if server == diner || !self.content.cooked_dish(dish) { return; }
+        if harmed { self.bad_meal(server, diner, dish); return; }
         let (needed, least) = (self.content.counters.signature_praise, self.content.counters.signature_grade);
         if needed == 0 || grade < least { return; }
         self.praise(server, dish, needed);
         if self.players[server.index()].larder.signature == Some(dish) { self.signature_meal(server, diner, dish); }
+    }
+
+    /// A meal `server` served `diner` made them ill: told, with the deed both now hold of the
+    /// server, the diner's tie to the server soured and remembering it, and the diner gone from
+    /// the server's house for good. Nobody meant it: whoever knew a dish harmed could not have
+    /// served it.
+    fn bad_meal(&mut self, server: PlayerId, diner: PlayerId, dish: ItemKindId) {
+        let at = self.players[diner.index()].body.location;
+        let event = self.record(Receipt::BadMeal { server, diner, dish_kind: dish }, at);
+        self.relation_effect(diner, server, a2_content::runtime::RelRuleName::BadMeal, event, None);
+        let house = self.house_entry(diner, server);
+        self.players[diner.index()].larder.houses[house].left = true;
     }
 
     /// One more praise of `dish` to `cook`. The dish praised `needed` times, and more than the

@@ -100,11 +100,12 @@ impl World {
                 self.record(Receipt::KeepsakeGiven {giver:id,recipient:to,keepsake:item,moment},location);
             },
             Gift::Food {kind,grade}=>{
-                let cut=self.lots_cut(id,kind,grade,1);
+                let (cut,bad)=(self.lots_cut(id,kind,grade,1),self.bad_cut(id,kind,grade,1));
                 self.take_graded(id,kind,grade,1,None).expect("validated serving");
                 self.add_graded(to,kind,grade,1,None).expect("validated receiver pantry");
                 self.note_graded_given(id,to,kind,1);
                 self.pass_lots(id,to,&cut,None);
+                self.pass_bad(id,to,&bad);
             }
         }
         let receipt=if welcomed {Receipt::GiftWelcomed {giver:id,recipient:to,gift:kind,keepsake,grade}}else{Receipt::GiftSlighted {giver:id,recipient:to,gift:kind,keepsake,grade}};

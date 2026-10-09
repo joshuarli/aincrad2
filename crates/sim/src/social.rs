@@ -851,7 +851,10 @@ impl World {
         let facts=self.players[from.index()].beliefs.clone();
         // What of it was grown is counted before it leaves the giver's pantry, and followed into the taker's.
         let grown:Vec<(ItemKindId,u16)>=bundle.goods.iter().filter_map(|good|match good {Good::Graded {kind,qty,..}=>Some((*kind,self.grown_cut(from,*kind,*qty))),_=>None}).filter(|(_,qty)|*qty>0).collect();
+        // A bad serving handed over is as bad in the taker's hands, with the giver as its server.
+        let bad:Vec<crate::life::bad_servings::BadServing>=bundle.goods.iter().filter_map(|good|match good {Good::Graded {kind,grade,qty}=>Some(self.bad_cut(from,*kind,*grade,*qty)),_=>None}).flatten().collect();
         let lots=self.debit_bundle(from,bundle);self.credit_bundle(from,to,bundle,&facts,&lots,under);
+        self.pass_bad(from,to,&bad);
         for (kind,qty) in grown {self.grown_passed(from,to,kind,qty);}
     }
 

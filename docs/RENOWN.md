@@ -74,7 +74,7 @@ belief does: told in taverns, written in a guide, held on someone's word at one 
 hop, forgotten if nobody repeats it. The `deed` fact holds at most 24 a head; its
 eagerness and decay are each deed kind's own.
 
-Thirty kinds are authored:
+Thirty-one kinds are authored:
 
 | Admired | Feared or despised |
 |---|---|
@@ -83,7 +83,7 @@ Thirty kinds are authored:
 | `discovered`, `named-catch`, `crafted-finest` | `thief`, `robber`, `briber` |
 | `kept-word`, `taught-craft`, `mended-wounds` | `false-witness`, `false-accuser` |
 | `duel-won`, `guild-founder`, `guild-open-hand` | `duel-lost`, `duel-refused`, `refused-help` |
-| `faithful-care`, `named-dish` | `admitted-betrayal` |
+| `faithful-care`, `named-dish` | `admitted-betrayal`, `served-bad-meal` |
 
 A broken promise for lack of col or goods (the person could not, rather than would
 not) carries no `broken-word` deed and no karma.

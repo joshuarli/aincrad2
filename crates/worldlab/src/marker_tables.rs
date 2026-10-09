@@ -5,10 +5,11 @@ use a2_content::runtime::ChronicleName;
 use serde_json::{json, Value};
 
 const TABLES: &str = "Houses and tables";
-const ROWS: [&str; 3] = [
+const ROWS: [&str; 4] = [
     "Cooks known by a named dish, and the diners served one",
     "Diners who are a house's regular, and the usuals served them",
     "Pairs who shared meals at a table and became friends, and meals returned",
+    "Diners who left a house after a bad meal there, and rival houses",
 ];
 
 fn missing(marker: &str, day: u32, reason: &str) -> Value {
@@ -84,6 +85,23 @@ fn table_friends(world: &World, day: u32) -> Value {
     row
 }
 
+/// The living who left a house after a meal served there made them ill, of the living; with the
+/// bad meals told to the day and how many served them, and the places where two or more people
+/// keep a house or a stall at once (rival houses).
+fn bad_meals(world: &World, day: u32) -> Value {
+    let living: Vec<_> = world.players.iter().filter(|player| player.is_alive()).collect();
+    let left = living.iter().filter(|player| player.larder.houses.iter().any(|house| house.left)).count();
+    let meals = told(world, ChronicleName::BadMeal);
+    let servers: BTreeSet<PlayerId> = meals.iter().filter_map(|event| event.actors.first().copied()).collect();
+    let mut keepers = BTreeMap::<a2_base::ids::LocationId, usize>::new();
+    for counter in living.iter().filter_map(|player| player.counter.as_ref()).filter(|counter| counter.kind != a2_protocol::CounterKind::Bar) { *keepers.entry(counter.at).or_default() += 1; }
+    let mut row = fraction(ROWS[3], day, i64::try_from(left).expect("a count fits"), i64::try_from(living.len()).expect("a count fits"));
+    row["details"] = json!({"living_who_left_a_house": left, "living": living.len(), "bad_meals": meals.len(), "who_served_them": servers.len(),
+        "places_with_rival_houses": keepers.values().filter(|count| **count >= 2).count(), "food_counters_standing": keepers.values().sum::<usize>(),
+        "meaning": "the living who left a house after a meal there made them ill, of the living; the details count bad-meal entries to the day, and places where two or more houses or stalls stand at once"});
+    row
+}
+
 pub(super) fn observe(context: &super::balance_markers::Context<'_>) -> Result<Vec<Value>> {
     let mut rows = Vec::new();
     for day in [7, 14, 30] {
@@ -94,6 +112,7 @@ pub(super) fn observe(context: &super::balance_markers::Context<'_>) -> Result<V
         rows.push(named_dishes(world, day));
         rows.push(regulars(world, day));
         rows.push(table_friends(world, day));
+        rows.push(bad_meals(world, day));
     }
     Ok(rows)
 }

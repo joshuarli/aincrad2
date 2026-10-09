@@ -134,6 +134,7 @@ names!(MemoryName {
     // The two sides of a meal at a table: the host's of the guest, and the guest's of the host.
     HostedMeal => "hosted-meal",
     HostedMe => "hosted-me",
+    BadMeal => "bad-meal",
 });
 
 names!(DriftName {
@@ -189,6 +190,7 @@ names!(RelRuleName {
     FedMe => "fed-me",
     Regular => "regular",
     HostedMe => "hosted-me",
+    BadMeal => "bad-meal",
 });
 
 names!(GoalName {

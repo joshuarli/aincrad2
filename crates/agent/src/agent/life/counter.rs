@@ -36,13 +36,45 @@ fn preferred(view: &AgentView<'_>, content: &Content, dish: ItemKindId) -> bool 
         && crate::agent::belief(view, content, a2_content::runtime::FactName::HomeDish, seen.player.0, 0).is_some_and(|held| held.confidence.get() > 0 && held.value == i32::from(dish.0)))
 }
 
+/// The least another counter being kept here asks for a serving of `dish`: a rival's price.
+fn rival_price(view: &AgentView<'_>, dish: ItemKindId) -> Option<u32> {
+    view.here.life.counters.iter().filter(|quote| quote.keeper != view.me.id).flat_map(|quote| &quote.servings).filter(|serving| serving.kind == dish).map(|serving| serving.price).min()
+}
+/// What a serving of a cooking costs to make here: its share of the makings and the hours.
+fn floor(cooking: &Cooking) -> u32 { cooking.cost.div_ceil(cooking.servings.max(1)).max(1) }
+
 /// The dish this person would serve at a counter of `kind` here: one they would rather cook (see
 /// [`preferred`]) if they can cook it here, otherwise the cooked meal they can lay in the makings
-/// for and cook here most cheaply a serving, within what they have `free`.
+/// for and cook here most cheaply a serving, within what they have `free`. A dish a rival here
+/// sells for less is asked the rival's price where that still covers what a serving costs to make,
+/// and is cooked only when no dish a rival does not undersell can be.
 fn dish(view: &AgentView<'_>, content: &Content, kind: CounterKind, free: u32) -> Option<(Cooking, u32)> {
     cookings(view, content, free, &|recipe| makes_dish(content, recipe, false)).into_iter()
-        .filter_map(|cooking| price(content, kind, &cooking).map(|price| (cooking, price)))
-        .min_by_key(|(cooking, price)| (!preferred(view, content, cooking.dish), *price, std::cmp::Reverse(cooking.servings), cooking.dish))
+        .filter_map(|cooking| price(content, kind, &cooking).map(|asked| {
+            let (price, undersold) = match rival_price(view, cooking.dish) {
+                Some(rival) if rival < asked && rival >= floor(&cooking) => (rival, false),
+                Some(rival) if rival < asked => (asked, true),
+                _ => (asked, false),
+            };
+            (cooking, price, undersold)
+        }))
+        .min_by_key(|(cooking, price, undersold)| (!preferred(view, content, cooking.dish), *undersold, *price, std::cmp::Reverse(cooking.servings), cooking.dish))
+        .map(|(cooking, price, _)| (cooking, price))
+}
+/// The keeper's menu with each dish a rival here sells for less brought down to the rival's
+/// price, where that still covers what a serving of it costs to make here; nothing when no line
+/// changes. A keeper does this with stock in hand: the custom would otherwise go to the rival.
+fn matched(view: &AgentView<'_>, content: &Content, counter: &CounterStatus, free: u32) -> Option<Vec<MenuLine>> {
+    let costs = cookings(view, content, free, &|recipe| makes_dish(content, recipe, false));
+    let mut changed = false;
+    let menu = counter.menu.iter().map(|line| {
+        let least = costs.iter().filter(|cooking| cooking.dish == line.kind).map(floor).min();
+        match (rival_price(view, line.kind), least) {
+            (Some(rival), Some(least)) if rival < line.price && rival >= least => { changed = true; MenuLine { kind: line.kind, price: rival } }
+            _ => *line,
+        }
+    }).collect();
+    changed.then_some(menu)
 }
 
 /// What a bar's keeper pours: each drink they hold, at what the shops here ask for it, or for a
@@ -94,8 +126,9 @@ fn open(view: &Deliberation, content: &Content) -> Option<Candidate> {
 }
 
 /// What keeping a counter asks now: closing it when its craft has left the slot; a new price
-/// or menu when the cost of the dish has moved; and, in its hours, cooking while the stock is
-/// short of an hour's diners, or keeping the counter while there is something to serve.
+/// or menu when the cost of the dish has moved, or a rival here sells it for less; and, in its
+/// hours, cooking while the stock is short of an hour's diners, or keeping the counter while
+/// there is something to serve.
 fn keep(view: &Deliberation, content: &Content, counter: &CounterStatus) -> Vec<Candidate> {
     let craft = if counter.kind == CounterKind::Bar { SkillName::Mixing } else { SkillName::Cooking };
     if !slotted(view, content, craft) { return vec![Candidate { score: 0, acts: vec![Act::CloseCounter], action: None }]; }
@@ -110,6 +143,8 @@ fn keep(view: &Deliberation, content: &Content, counter: &CounterStatus) -> Vec<
     // pot does not cheapen the one being sold.
     let repost = if counter.kind == CounterKind::Bar { held == 0 || counter.menu.iter().all(|line| menu.iter().any(|new| new.kind == line.kind)) } else { held == 0 };
     if !menu.is_empty() && menu != counter.menu && repost {
+        offered.push(Candidate { score: 0, acts: vec![Act::PostMenu { menu }], action: None });
+    } else if counter.kind != CounterKind::Bar && held > 0 && let Some(menu) = matched(view, content, counter, means(view, content).free) {
         offered.push(Candidate { score: 0, acts: vec![Act::PostMenu { menu }], action: None });
     }
     let tired = content.tuning.fatigue_penalty_at > 0 && view.me.fatigue >= content.tuning.fatigue_penalty_at;

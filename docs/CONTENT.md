@@ -177,7 +177,10 @@ An ingredient or a fish that harms eaten raw says so beside its other fields:
 per mille; without `chance=` the pack's shared `raw-risk` stands) and, if cooking alone does not take the harm
 out, `prepare "soak"`, `"boil"` or `"dress"`. A recipe for a dish or a drink that uses such a thing by name must
 carry the same `step "boil"`, and a recipe that takes any ingredient of a group never takes one it does not prepare;
-a cook who is not skilled enough fails the step, which spoils the batch and sickens the cook. Medicines and goods
+a cook who is not skilled enough fails the step. Food that keeps and drink are then found spoiled at the making and the
+cook is sickened; a dish to be eaten at once is made and looks sound, and every serving of it is bad: whoever eats one
+is made ill by the hazard's condition, and a diner it was served to at a counter or a table holds it against whoever
+served it (a `bad-meal`). Medicines and goods
 that are not swallowed take no step. The sicknesses are `food-poisoned` (mild, six hours, a meal ends it),
 `violent-sickness` (a day) and `poisoning` (two days); the last two have no slot, so a meal does not end them.
 `docs/ingredient-judgement.tsv` holds the judgement of every ingredient and fish (safe raw, poisonous, or dangerous unless

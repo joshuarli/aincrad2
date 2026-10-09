@@ -66,12 +66,13 @@ impl World {
     /// and the diner eats it at once: it is given, not sold, and the cook stays on record as its
     /// maker. The caller has checked that it can be.
     fn serve_across_table(&mut self, cook: PlayerId, diner: PlayerId, dish: ItemKindId, grade: u8, under: Option<a2_base::ids::CommitmentId>) {
-        let cut = self.lots_cut(cook, dish, grade, 1);
+        let (cut, bad) = (self.lots_cut(cook, dish, grade, 1), self.bad_cut(cook, dish, grade, 1));
         self.tuning_transfer_begin(cook);
         self.take_graded(cook, dish, grade, 1, None).expect("the cook holds the serving");
         self.add_graded(diner, dish, grade, 1, None).expect("the diner has room at the table");
         self.tuning_served(cook, diner, dish, grade);
         self.pass_lots(cook, diner, &cut, under);
+        self.pass_bad(cook, diner, &bad);
         let harms = self.harms_suffered(diner);
         self.eat_or_drink(diner, dish, grade).expect("a cooked serving at the table can be eaten");
         self.served_meal_eaten(cook, diner, dish, grade, self.harms_suffered(diner) > harms);

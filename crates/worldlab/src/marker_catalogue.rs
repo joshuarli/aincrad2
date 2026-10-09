@@ -240,4 +240,5 @@ pub(super) const SPECS:&[Spec]=&[
     Spec {section:"Houses and tables",marker:"Cooks known by a named dish, and the diners served one",gate:false,kind:CheckpointKind::Day,bands:["n/a","at least 1","at least 1"]},
     Spec {section:"Houses and tables",marker:"Diners who are a house's regular, and the usuals served them",gate:false,kind:CheckpointKind::Day,bands:["n/a","at least 1%","at least 3%"]},
     Spec {section:"Houses and tables",marker:"Pairs who shared meals at a table and became friends, and meals returned",gate:false,kind:CheckpointKind::Day,bands:["n/a","at least 10%","at least 20%"]},
+    Spec {section:"Houses and tables",marker:"Diners who left a house after a bad meal there, and rival houses",gate:false,kind:CheckpointKind::Day,bands:["at most 5%","at most 5%","at most 5%"]},
 ];

@@ -340,8 +340,8 @@ and move into the registry when the campaign closes.
 
 ## Houses and tables
 
-What meals served to others leave behind: a cook's name on a dish, a house's regulars, and the
-friendships of the table. Every row is a watch row,
+What meals served to others leave behind: a cook's name on a dish, a house's regulars, the
+friendships of the table, and the bad meal that sends a diner to a rival. Every row is a watch row,
 read from the day's state and the chronicle up to it (`marker_tables.rs`).
 
 | Marker | Day 7 | Day 14 | Day 30 |
@@ -349,6 +349,7 @@ read from the day's state and the chronicle up to it (`marker_tables.rs`).
 | Cooks known by a named dish, and the diners served one | n/a | at least 1 | at least 1 |
 | Diners who are a house's regular, and the usuals served them | n/a | at least 1% | at least 3% |
 | Pairs who shared meals at a table and became friends, and meals returned | n/a | at least 10% | at least 20% |
+| Diners who left a house after a bad meal there, and rival houses | at most 5% | at most 5% | at most 5% |
 
 **Cooks known by a named dish** counts the living whose cooking is called by a dish's name
 (`self.larder.signature`: a dish they served others at a counter or a table, at the pack's
@@ -373,6 +374,15 @@ one hosting), the share who are friends on the day. Its `details` count the host
 the meals returned (a host who owed the guest one), and the pairs who hosted each other both
 ways. That a guest who was hosted hosts back is judged by the paired scenario
 `a_guest_who_was_hosted_offers_their_host_the_first_meal_at_their_own_table`.
+
+**Diners who left a house after a bad meal there** is the share of the living who left a
+counter or a table for good after a meal served there made them ill (a pot whose step of
+preparation went wrong, or a look-alike's dish nobody knew for what it was). A bad meal is a live
+risk and rare. Its `details` count `bad-meal` entries and the people who served them, and the
+places where two or more houses or stalls stand at once (rival houses). That a diner made ill at
+one house goes to its rival is judged by the paired scenario
+`a_diner_made_ill_at_one_house_goes_to_its_rival`; that rivals adjust prices or menus, by
+`a_keeper_matches_a_rival_who_sells_their_dish_for_less_or_changes_dish`.
 
 ## Home and leisure
 

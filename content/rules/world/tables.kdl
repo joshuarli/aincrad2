@@ -2,8 +2,8 @@ pack "world"
 
 // What a meal one person serves another leaves behind, at a counter or across a table: the
 // dish a cook's name comes to be on and what diners say of it, the house a diner keeps going
-// back to, and the meal a guest owes their host. Nothing here is an act of its own; it is what
-// the serving and the eating leave in the people who were there.
+// back to, the meal a guest owes their host, and the meal that made a diner ill. Nothing here is
+// an act of its own; it is what the serving and the eating leave in the people who were there.
 
 // A cook whose dish is called by their name: admired, and spoken of.
 deed "named-dish" {
@@ -104,6 +104,40 @@ chronicle "meal-returned" {
     actor "host"
     actor "guest"
     value "dish-kind" type="item-kind"
+}
+
+// Someone who served a meal that made its diner ill: not wicked, and not to be eaten from again.
+deed "served-bad-meal" {
+    witness "actors"
+    unit "event"
+    every 1
+    describe "Served a meal that made someone ill."
+    weight 200
+    regard -500
+    news 800
+    decay-per-day 8
+}
+
+// A diner made ill by a meal someone served them trusts and likes them the less, and remembers it.
+rel-rule "bad-meal" {
+    trust -30
+    affinity -60
+    respect -10
+    familiarity 10
+    memory #true
+}
+
+memory "bad-meal" {
+}
+
+// A meal someone served at their counter or table made the one who ate it ill: a pot whose step
+// of preparation went wrong, or a dish of a look-alike nobody knew for what it was.
+chronicle "bad-meal" {
+    significance 400
+    actor "server"
+    actor "diner"
+    value "dish-kind" type="item-kind"
+    deed "server" "served-bad-meal"
 }
 
 // A keeper served a regular of theirs the dish they had learned would taste of home to them.
