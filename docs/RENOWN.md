@@ -231,7 +231,7 @@ die is a famous deed and a black mark.
 Karma comes back as luck, in two ways.
 
 **The lean.** Every draw made for or against a person goes through one gateway
-([SEAMS.md](SEAMS.md) §3.1), each kind a content row. Karma shifts the odds there by
+([architecture.md §8](architecture.md#8-randomness)), each kind a content row. Karma shifts the odds there by
 a small amount in the person's favour or against it, up to a ceiling the row states.
 What falls, what is found, whether a line bites, whether a grade comes up fine,
 whether a wound goes bad, whether a trap is seen in time, which of a party it takes,
@@ -562,7 +562,7 @@ Gates are those of [CAMPAIGNS.md](CAMPAIGNS.md) §3.
 | | Milestone | Builds | Exercised when |
 |---|---|---|---|
 | **R0** | **Deeds and fame** | the deed fact and its kinds; lines on existing chronicle kinds; name and standing read in proposals, raid calls, trade and joining; what fame costs; the figure; the Registry and its board; the Fame board and a person's renown on the page | deeds reach people who were not there; a stranger's proposal is accepted with a deed among its reasons; the posted board differs from the true figure; a name is known on one floor and not another |
-| **R1** | **Karma and luck** | karma and its lines; the lean in the chance gateway with every row's ceiling; fortunes; `luck` beliefs; karma and fortunes on the page; tooltips. Needs [SEAMS.md](SEAMS.md) A2 | fortunes of both kinds occur; the mean lean of the kindest tenth and the cruellest tenth have opposite signs; someone holds a belief about another's luck |
+| **R1** | **Karma and luck** | karma and its lines; the lean in the chance gateway with every row's ceiling; fortunes; `luck` beliefs; karma and fortunes on the page; tooltips. Needs the chance gateway ([architecture.md §8](architecture.md#8-randomness)) | fortunes of both kinds occur; the mean lean of the kindest tenth and the cruellest tenth have opposite signs; someone holds a belief about another's luck |
 | **R2** | **Crime** | `lift`, `steal`, `rob`; noticing a theft; stolen things recognised; witnesses; the bribe and its four uses; accusation, posting and answering at the Registry; orange for the posted and its penance; *light-fingered*; the crimes ledger on the page | something is stolen unseen and something seen; a witness is paid and keeps quiet; another is paid and tells (*rare*); someone is posted; a stolen thing is recognised on someone |
 | **R3** | **Duels, killing, the marks** | duels on three terms, public and private, with their fame, karma by cause and strain; the attack and the situations that admit it; marks by the system, guards, penance; what a killing costs; bounties; *evil*, *selfless*, *vain*; the wanted board, and killings with their table. Wants [TEMPO.md](TEMPO.md) T1 for ambush and [STRESS.md](STRESS.md) N1 for the strain | a public duel is fought before a crowd and a private one without; a duel to the death is fought (*rare*); a challenge is refused; a player is attacked; a killing occurs (*rare*) and its page names its situation; a bounty is posted; someone marked is turned away from a town |
 | **R4** | **With guilds** | prestige from deeds done under a guild's name; shelter and casting out; red guilds; bounties posted by a guild; a bought vote. Needs [GUILDS.md](GUILDS.md) G1 | a guild's prestige moves on a member's deed; a guild casts out or shelters a marked member |

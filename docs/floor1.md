@@ -291,7 +291,7 @@ behavior is confounded.
 ## 6. Skills
 
 Two slots, three skills: **Combat**, **Smithing**, **Searching**
-([agents.md §3](agents.md#3-skills-two-slots)). Proficiency is 0..1000 and grows by
+([agents.md §3](agents.md#3-skills-three-slots)). Proficiency is 0..1000 and grows by
 the rules in §5 (rule 8); Smithing grows 20 × the target plus per attempt, doubled on
 success. Unslotting resets proficiency.
 

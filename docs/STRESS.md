@@ -1,386 +1,316 @@
 # Nerve: stress as a first-class thing
 
-Status: **N0–N4 implemented.** Campaign N of [CAMPAIGNS.md](CAMPAIGNS.md).
+Stress is the second health bar of a life: a number from 0 to 100, in five levels,
+each crossed with a test of who the person is and a response that may outlast it;
+dealt and eased in fights where the reader can see it; piled on by the dark and taken
+off by a bath, a bed, a drink and a friend; and drawn everywhere as a bar that fills
+with black.
 
-The world pack now owns typed stress-cause rows, five standing levels, weighted
-break and hold tables, temporary and enduring graded responses, and a bounded recent ledger. Shared
-verbs cover confiding, wakes, lighting and requests to turn back. Home comfort,
-bathing, meals, pastimes, remedies, sickness and dungeon strain use the same ledger
-and crossing gateway. Sheets, fight rosters, boards and expedition pages show
-outlined greyscale bars; lives retain each test and its causal strain event.
+Code: `crates/sim/src/life/nerve.rs` (crossings, responses, relief verbs, the dungeon),
+`crates/sim/src/life/leisure.rs` (strain in, fade, moods, grief, pastimes),
+`crates/sim/src/bridge/nerve.rs` (into and out of a fight), `crates/battle/src/nerve.rs`
+(the test inside a fight), `a2_model::reckon::nerve_level_of`. Content:
+`content/rules/world/nerve.kdl` (causes, the `nerve "rules"` block, levels and
+responses), `leisure.kdl` (strain amounts, moods, grief), `content/rules/battle/rules.kdl`
+(the fight's nerve numbers), `content/rules/story/nerve-tempo.kdl`.
 
-The authored `nerve "rules"` block requires `gain-share` in 0..1000. The shipped
-share is 500: positive strain gains in the world and fights are halved after
-personal modifiers, and sheets expose the resulting rate. Cause modifiers still
-apply; relief, daily fade, thresholds and medical pressure keep their own rules.
-Discrete gains use floor rounding, so a one-point event may add zero. Continuous
-dungeon strain retains its fractional felt gain between visits, including personal
-and cause modifiers, so two one-point intervals at half gain still add one point.
+## 1. Rules
 
-| Delivery | State | Focused evidence |
-|---|---|---|
-| N0: levels and bars | Built | Every level crossing is chronicled; full-pack nerve is bounded at 100 and never changes vitality |
-| N1: tests and marks | Built for world outcomes | Armed crossings, hysteresis, reprieve, grade bounds, held responses and snapshot provenance are covered by resolver tests |
-| N2: relief and dungeon | Built | Shared confiding and wake hours, delayed drink return, paid burning lights, snuffers, camps, quiet rooms, requests and leader choices are covered by resolver tests; existing leisure tests retain their relief semantics |
-
-N3 passes armed levels, personal thresholds, karma-adjusted holding odds and opaque
-weighted fight entries into the engine. `strain` and `ease` effects change carried
-stress; the ledger and crossing tests survive `Recorder::Off`. Freezing interrupts
-clocks, running uses the ordinary flight resolver, berserk narrows admissible targets,
-and dropping loses held weapons. The bridge records each accepted change and mark
-without drawing another test. Reprieve suppresses later strain events while every
-armed crossing of one accepted change is still tested. The authored conversion is
-60 battle ticks per world minute for reprieve only; it adds no world-clock dependency.
-Standing level V remains broken even when disarmed, until relief lowers stress.
-
-Rally and steady ease nerve, bonds strengthen a respected caller, jests cost recovery,
-seen deeds and held nerve hearten witnesses, and winning eases a share of fight strain.
-Surprise, dreadful creatures, severe sights, pressure and routed tide strain it.
-The fight sheet retains exact stress for its owner and the chronicler, with outlined
-greyscale entering/after bars and causal per-step chips.
-
-N4 gives each biography a nerve chapter drawn from chronicle tests and explicit
-confiding or leader choices. Six authored observer patterns have positive and
-near-miss fixtures and speak in the new Nerve history chapter. Codex explanations
-read levels, marks, break effects and relief from the pack. Inspiration and karma
-already share the authored relief and chance gateways; hall support uses the same
-world relief providers. Resolve enters heartened for one completed fight and
-remains held while a human choice is pending; previewing or declining spends none.
-Guild departure and player-attack providers are integrated
-with their owning campaigns. No exercise batch or outcome balance claim is made here.
-
-## Historical Campaign N rationale
-
-The following paragraphs describe the original Campaign N proposal. Its permanent
-mark semantics are superseded by the recovery contract below.
-
-At the campaign's outset stress was a quiet number: the fight carried it out and a
-sheet gave it one word. The five levels now test who a person is and leave marks
-that persist.
-
-This plan makes it the second health bar of a life: five levels, each crossed with a
-test of who the person is and a mark that stays; dealt and healed in fights where the
-reader can see it; piled on by the dark and taken off by a bath, a bed, a drink and a
-friend; and drawn everywhere as a bar that fills with black.
-
-## 1. Starting point before implementation
-
-| Exists | Missing |
-|---|---|
-| `stress: u16`, 0 to 100; thirteen causes with amounts; the stats `stress-gain` (and per cause), `stress-fade`, `shaken-at` that traits, conditions and remedies modify | Levels. A crossing that is an event. Anything permanent |
-| Moods: `in-good-spirits` under 20, `worn-down` at 80, `broken-nerve` at 100 for three days; mourning that holds stress from fading | A break that differs from person to person. A person who holds |
-| A battle `stress` gauge filled by wounds taken and companions falling, carried out, scaled by the person's stats; a nerve draught that drains 20 | Techniques that strain. Anything but a draught that eases. Any effect while the fight is on. Any sight of it on the fight's sheet |
-| Pastimes whose worth grows with a place's comfort, company and freshness; a bathhouse and a tavern in a town; drink that takes off 40; a clear day in the fields | A home's comfort easing stress overnight on its own. Sickness as a strain. Drink that costs anything later beyond the habit |
-| Traps (pit, dart, snare, alarm, gas), hidden rooms, expeditions as one record, a chance draw on entering a place | A dungeon that weighs on anyone. A trap that frightens. A reason to turn back that is not blood |
-| Five fears as traits, each raising `stress-gain:fear` | A fear that is **acquired** |
-
-## 2. Rules for this plan
-
-1. **The meter never kills.** VISION's rule stands. No level of stress ends a life.
-   A broken person may walk somewhere dangerous, freeze in a fight or drink their
-   purse, and the world does what it does with that.
-2. **A break is caused, drawn, and owned.** What tips a person over a level is a
+1. **The meter never kills.** No level of stress ends a life or touches vitality. A
+   broken person may walk somewhere dangerous, freeze in a fight or drink their purse,
+   and the world does what it does with that.
+2. **A break is caused, drawn and owned.** What tips a person over a level is a
    recorded cause. Which way they break is a keyed draw over an authored table,
-   weighted by their own traits and by where they are. It is theirs: it goes in their
-   life with its cause.
-3. **Every source and every relief is something that was already in the world.** A
-   bed, a bath, a meal, a drink, a friend, the dark, a sickness, a trap. Stress gets
-   no item and no place of its own. This is enrichment's two-demands rule.
-4. **Relief competes for the evening.** Stress is only interesting if easing it
-   costs time and col that could have gone elsewhere. Nothing eases stress for free
-   but a good home, and a good home was paid for.
-5. **Seen in bands by others, in full by its owner.** A person knows their own
-   stress and level. Others see only how someone looks (steady, strained, at the
-   edge), as they see a level or a wound. No decision reads another person's number.
+   weighted by their own traits and by where they are, and it goes in their life with
+   its cause.
+3. **Every source and every relief is something already in the world.** A bed, a bath,
+   a meal, a drink, a friend, the dark, a sickness, a trap. Stress has no item and no
+   place of its own.
+4. **Relief competes for the evening.** Easing stress costs time and col that could
+   have gone elsewhere. Nothing eases it for free but a good home, and a good home was
+   paid for.
+5. **Seen in bands by others, in full by its owner.** A person knows their own stress,
+   level, marks and losses (`SelfStatus.nerve`). Others see only how someone looks
+   (`PerceivedPlayer.nerve_band`: steady below III, shaken at III, at the edge at IV
+   or V) and whether they have asked to turn back. No decision reads another person's
+   number.
+
+## 2. Strain, fade and the ledger
+
+Causes are content rows (`stress-cause`), each with an authored amount in `leisure.kdl`
+(`strain "dark" 2`). Every source says what it puts on someone through one gateway
+(`World::strain`, `strain_by`): the amount times the person's `stress-gain` rate and
+their `stress-gain:<cause>` rate. The `nerve "rules"` block's `gain-share` (0..1000,
+500 shipped) scales the general `stress-gain` rate, so every positive strain in the
+world and in fights is halved after personal modifiers; relief, the daily fade and
+thresholds are untouched. Gains round down, so a one-point event may add nothing.
+Continuous dungeon strain carries its fractional remainder between visits.
+
+Stress fades each day by the person's `stress-fade`, unless something holds it:
+mourning, guilt for having harmed someone, or the withdrawal of a habit they depend
+on. Every change of stress is a `nerve-strained` or `nerve-eased` event naming its
+cause, and the last sixteen changes are kept on the person as a ledger for live
+inspection; the chronicle keeps the whole course.
 
 ## 3. Five levels
 
 ### 3.1 The scale
 
-The 0 to 100 scale is kept, and its existing rungs become the levels, so everything
-tuned against 60, 80 and 100 stays where it is:
+The thresholds and their standing effects are content (`level` and `level-effect` in
+`nerve "rules"`). An effect holds at its level and above.
 
-| Level | From | Name | Standing effects, while at this level or above |
+| Level | From | Name | Standing effects |
 |---|---|---|---|
-| | 0 | calm | under 20, in good spirits, as now |
-| **I** | 20 | **uneasy** | no good spirits; sleep mends a little less |
-| **II** | 40 | **strained** | learns slower; ties warm slower; the hand is less sure (a grade's chance leans down); seeks leisure, as now |
-| **III** | 60 | **shaken** | leaves fights sooner, as now; goes into a fight with less nerve to lose; notices less ([TEMPO.md](TEMPO.md) §3.2) |
-| **IV** | 80 | **worn down** | the condition that exists; refuses more of what is proposed; work yields less; will not volunteer for a raid |
-| **V** | 100 | **broken** | keeps to town for its days, as now; cannot muster; anything owed in that time is broken or begged off |
+| | 0 | calm | under 20 a person can be in good spirits |
+| **I** | 20 | **uneasy** | hit points mend 8% slower; no good spirits |
+| **II** | 40 | **strained** | experience, warmth and every skill's learning 10% slower; every skill's reach 30 less (the hand is less sure); seeks leisure |
+| **III** | 60 | **shaken** | leaves fights sooner (`shaken-retreat`); goes into a fight with morale at `shaken-morale` (800 permille); one less perception; one less belief readily recalled |
+| **IV** | 80 | **worn down** | the `worn-down` mood; persuasion 10% and what a proposal is worth 25% lower; every skill's yield 15% lower; cannot call or sign up for a raid or fight a boss |
+| **V** | 100 | **broken** | the `broken-nerve` mood; keeps to town for three days, again while stress stays at the top; any duty whose window opens in that time is broken as a no-show; in a fight, the `broken` morale status |
 
-Thresholds are content. A person's own `shaken-at` already shifts level III; one stat,
-`steadiness`, shifts all five together, and the traits that modify `shaken-at` are
-re-pointed at it.
+The `steadiness` stat shifts all five thresholds together (within 1 to 100). A few
+traits and marks move it.
 
 ### 3.2 Crossing and lifecycle
 
-A rising crossing draws a held/broken outcome from eligible authored rows, once while armed. Falling below the preceding threshold rearms the level; reprieve and exposure remainders retain their existing scheduling rules. Holds and breaks count separately. Mark count does not alter hold odds, and row selection has no novelty bonus.
+A rising crossing of an **armed** level is tested once: a held-or-broken draw through
+the chance gateway (`nerve-hold`, odds `hold-odds` 80 permille plus `resolve-step` 12
+per point of the fight attribute `will`, leaned by karma at most 15 permille), then a
+weighted choice among the eligible `nerve-entry` rows of that level and outcome on the
+`Break` stream. A row's weight is its `weight` plus its trait `leans`. Eligibility is
+the row's `needs`: anyone, someone else present, a warm tie present, a purse, a tavern,
+a way out to the wild, a pending duty, a party, band or home, more than one skill, a
+target the attack resolver would accept, or being out in the wild. Having marks does
+not change the odds, and the world's choice has no novelty bonus.
 
-Every `nerve-entry` declares `persistent`. Shipped levels I–III are acute and levels IV–V can persist. An acute response expires at the experienced day plus `max(days, 1) + 1`; recurring exposure refreshes that response. A persistent row keeps its authored functional modifier. Each trait is bounded at grade III, with at most three provenance grades per authored response. Actual held/broken receipt IDs identify onset. Daily review removes expired acute grades and modifiers, preserves remaining grades, and records one `nerve-recovered` receipt per response with its real onset as a cause. Recovery leaves the historical chronicle intact.
+The test disarms the level. It re-arms only when stress falls below the threshold
+beneath it, so hovering at a threshold tests nothing. Holds and breaks are counted per
+level. Every crossing, tested or not, is a `level-reached` event citing the strain that
+caused it; a test is a `held` or `broke` event citing that strain, and also the leader's
+`pushed-on` event when the person had asked to turn back and was refused (§5). Each test
+grants `reprieve-minutes` (60) in which no further strain lands, so one break cannot
+tip the next.
 
-This is an engineering lifecycle, not a clinical diagnosis or a fitted human prevalence model. Severe consequences remain possible without labeling every ordinary crossing permanent damage. Persistent responses have their own modifiers; adding a beneficial hold cannot harm coping merely by growing the marks vector.
+A response is its entry's `mark`, a lifestyle trait graded I to III. A repeat deepens
+the grade; each grade keeps its provenance (entry, day, cause and the test event).
+Entries declare `persistent`: the shipped levels I to III are acute and IV and V
+persist. An acute response expires at the experienced day plus `max(days, 1) + 1`, and
+a recurrence refreshes it. Daily review removes expired grades and their modifiers and
+records one `nerve-recovered` event per response, citing its onset; the chronicle keeps
+the history. A persistent response keeps its modifiers. Holding has its own entries,
+whose marks are small gifts (clear-headed, unbowed, iron, came through it), so a long
+life is not only loss. Holding is also a deed others witness.
 
-### 3.3 Capacity and chosen action
+### 3.3 Responses and what they change
 
-Bad sleep, off-food, shaking hands, collapse, intoxication and temporary wandering retain defined capacity/timing effects. Learned proficiency and skill slots survive every nerve response. Negative transient memory-capacity modifiers lower current projected accessibility confidence without trimming below the ordinary retention limit. Legitimate overflow and expiry of positive extra retention still compact evidence.
+| Level | Breaks (fight effect) | Hold |
+|---|---|---|
+| I | bad night (freeze: no rest until the next morning); irritable; off food (run: off their food for a day); shaking hand (drop: the next making loses a grade) | steady hands |
+| II | resentful; night of it (berserk: a share of the purse on drink, the habit and the drunk mood, and a strain that returns next morning); doubtful of keeping up; bad dreams (freeze: poor sleep for a week) | clear headed |
+| III | an acquired fear (one of five); gambled (run: a share of the purse); overwhelming dreams (freeze) | unbowed |
+| IV | urge to leave (run); suspicious of a friend; discouraged in craft (drop); clinging; solitary (run); urge to strike | iron |
+| V | collapse (freeze: bedridden for a week); done with the dungeon (run: no travel into a labyrinth while the mark is held); distracted (wanders for three days); went cold (berserk: deaths no longer strain, warmth comes slowly) | came through it |
 
-Irritability, resentment, suspicion, discouragement, attachment and urges to leave are response tendencies expressed through authored trait modifiers. A crossing does not select a bystander, accuse someone, break the first duty, or evict a person from every group/home. Intentional social acts still require the shared Turn/resolver route. The older entry identifiers remain pack-local names; their titles describe the response rather than claiming an unexecuted act.
+Defined capacity effects are enforced by the resolver: a collapsed person may only
+rest or wait; a wandering one may only leave a safe place for the wild and may not
+come back in; a person broken at V may not leave town for the wild unless wandering.
+Learned proficiency and skill slots survive every response. A lower readiness to
+recall lowers projected confidence without trimming beliefs below the ordinary
+retention limit.
 
-A creature-specific fear requires a perceived place/ground cue, visible serious injury cue, or a sufficiently confident known technique belief linked to that fear. An unseen encounter-table edit does not qualify. An incorrect rumor can qualify. The local system danger rating is separately classified as an explicit MMO interface.
+Irritability, resentment, suspicion, discouragement, attachment and urges to leave or
+strike are tendencies expressed through their marks' modifiers. A crossing does not
+pick a bystander, accuse anyone, break a duty or end a membership; any act still goes
+through the shared `Turn` and its resolver.
 
-Stress-triggered drinking calls the same single `use_habit` exposure as ordinary drinking, without jumping to a tolerance/dependence threshold. It retains its expense, intoxication and delayed strain return. These are authored avatar rules, not a clinical drug model.
+A fear needs a cue the person perceives: the place or ground it names, a seriously
+hurt person present (for a fear of blood), or a sufficiently confident belief in a
+technique linked to that fear. An encounter table they cannot see does not qualify;
+a wrong rumour can.
+
+Drinking from a break uses the same single habit exposure as ordinary drinking. These
+are avatar rules, not a clinical model.
 
 ### 3.4 Loss and care
 
-Bereavement starts when a relevant death becomes known, rather than when the world privately records it. Up to eight losses retain identity, learning time, bond, grief receipt, acute horizon and optional support receipt. Overflow compacts the oldest horizon into anonymous background burden, without relabeling another person as the deceased. Aggregate mourning uses the longest applicable horizon. Work and other ordinary actions remain possible; a wake supports only the named loss and eases current distress without clearing other grief.
+Grief begins when a death becomes known to the person, not when the world records it.
+A tie at or above `grief from` is mourned: a `grief` event strains them from the
+`friend-died` amount up to `warmest` for the warmest tie, and stress does not fade for
+`grief days`. Up to eight losses keep their identity, learning time, bond, grief event,
+horizon and whether a wake supported them; an older loss is folded into an anonymous
+background horizon without being relabelled. Ordinary work stays possible.
 
-Confiding needs mutual held trust, safe co-location, provider availability and cooldown. `SetSupportAvailability` permits an explicit refusal, without betrayal. The initiator receives relief; the helper has an authored effort cost and both can gain relationship warmth. Recipient and provider effects are separate. Treatment, gifts, shelter, escort, teaching and ritual keep their existing resource, consent and competence boundaries. No hidden mood manipulation verb bypasses them.
+`confide` (an hour, the shared verb) needs mutual trust at `trust-from` (350), both in a
+safe place, the listener available (`set-support-availability`) and not busy, and
+neither having confided in the last `confide-days` (3). It eases the one who confides
+by `confide-eases` (24), costs the listener `support-fatigue` (12) of fatigue, and
+warms both directed ties. Refusing to listen is not a betrayal.
+
+`keep-wake` for a dead friend costs `wake-cost` (25 col) and needs at least two guests
+warm to the dead. Each guest is eased by `confide-eases` (plus a guild memorial's
+ease) and their loss is marked supported. It does not end anyone's mourning.
+
+Treatment, gifts, shelter, escort, teaching and ritual keep their own resource,
+consent and competence rules; no verb moves another person's mood directly.
 
 ## 4. Stress in a fight
 
 Morale is the weather of one fight. Stress is the climate a person brings to it and
-carries away. They touch in both directions.
+carries away. The bridge passes each fighter their stress, strain rate, armed levels
+and, for each level, its threshold, re-arm point, hold odds and weighted entries, as
+opaque ids. The engine changes the stress gauge, tests and reports back; the bridge
+records each change and each test without drawing again (`battle_nerve_outcome`).
 
-### 4.1 What strains, and the page says so
+### 4.1 What strains
 
-The gauge is shown. Every blow's ledger on the fight's sheet carries its stress
-([TEMPO.md](TEMPO.md) §8), and each fighter's row ends with what the fight put on
-them and from what.
+Wounds taken and companions falling, as the stress gauge always had; and:
 
-Sources that exist: a share of vitality lost to one blow; a companion falling.
-Added, each as an effect or a rule the battle pack already has the grammar for:
+- **being surprised** at the opening (`tempo-surprise-stress`, [TEMPO.md](TEMPO.md) §3.3);
+- **a terrible sight**: a companion's part severed or a grave wound, seen (`nerve-terrible-strain`);
+- **being hard pressed**: each span under a share of vitality, or cornered (`nerve-pressed-strain`);
+- **the tide**: each span on a routed side (`nerve-routed-strain`);
+- **techniques that strain** (effect `strain`), such as the wolf's howl;
+- **a dreadful creature**, by being looked at (`nerve-dreadful-strain`), twice as much
+  for whoever was not told of it. The `dreadful` tag is bound in the rules; no shipped
+  species carries it yet.
 
-- **being surprised** (the opening);
-- **seeing something terrible**: a companion maimed, a part severed, someone downed
-  and not got to;
-- **being hard pressed**: each span spent under a tenth of vitality, or cornered;
-- **the tide**: a span on a side that is routed;
-- **techniques that strain**. An effect `strain`, for creatures and bosses: a wolf's
-  howl in the dark, the drone of a wasp nest (a little on everyone, every span), a
-  kobold shaman's jeer at one fighter, a boss's roar at a phase change, a death
-  rattle. A few player techniques too, where the source has them: a war cry strains
-  the other side's people in a duel or a killing.
-
-A creature with the tag `dreadful` strains by being looked at, more for whoever was
-not told of it.
+A routed company's members are strained afterwards in the world by the `fight-rout`
+event (`rout`).
 
 ### 4.2 What eases
 
-- **Rallying Cry.** `rally` restores morale to those who hear it. It now also takes
-  stress off them, more the higher the caller's standing with each hearer, on a long
-  cooldown. A leader worth following is a healer of nerve.
-- **A steady word.** A second, smaller speech act for one companion at a time
-  (`steady`), for the ones who are not leaders.
-- **A jest.** For the witty: eases a little on everyone and costs the jester their
-  next moment.
-- **A deed.** A telling blow or a kill takes a little stress off everyone on the
-  doer's side who saw it ([TEMPO.md](TEMPO.md) §4.1). The best cure for fear is
-  watching the thing bleed.
-- **The nerve draught**, as now.
-- **Winning.** A fight won eases a share of what it put on, more if it was won from
-  behind. A fight fled eases nothing. A rout adds.
+- **Rallying Cry.** `rally` restores morale and eases stress for those who hear it,
+  scaled by each hearer's bond to the caller, on a long cooldown.
+- **A steady word.** `steady`, for one companion carrying some stress.
+- **A jest.** `jest` eases a little on everyone near and costs the jester a long recovery.
+- **A deed.** A successful deed eases friendly witnesses (`nerve-deed-ease`); holding
+  one's nerve eases them more (`nerve-held-ease`) ([TEMPO.md](TEMPO.md) §4.1).
+- **The nerve draught.**
+- **Winning.** A won fight eases `nerve-win-ease-share` of the strain it put on each
+  winner, and as much again when won from behind; the `fight-comeback` event eases more
+  in the world. A fight fled eases nothing.
 
 ### 4.3 The test, mid-fight
 
-If an armed level is crossed while a fight is on, the test of §3.2 happens
-there, in the engine, on the engine's own stream, and the break table's
-entries marked for fights are drawn from: **freezes**, **runs**, **goes for the
-nearest thing and does not stop** (berserk, as the status that exists), **drops what
-they hold**. Or they **hold**, and holding in a fight heartens everyone who sees it
-as a deed does.
-
-The engine does not know the world's tables. The bridge passes each fighter the
-levels armed as they go in, with the odds and the fight entries for each; the
-engine tests, records and reports back; the bridge writes the mark. One definition of
-the test, two places it can fall.
-
-A level crossed while disarmed is only its standing effect: level III is
-entered with less morale to lose, and level V in a fight is `broken`, as the morale
-rung of that name.
+An armed level crossed during a fight is tested there, on the engine's own stream,
+with the odds the world supplied. Breaks offered in a fight are the entries with a
+fight effect; within one fight the engine prefers a mark not yet drawn. The effects:
+**freezes** (`nerve-freeze-ticks`, clocks reset), **runs** (the ordinary flight),
+**goes berserk** (the berserk status for `nerve-berserk-ticks`), **drops** held weapons.
+Holding is a deed that heartens the side. A test grants the same reprieve, converted at
+`nerve-ticks-per-minute` (60); the reprieve suppresses later strain, but every armed
+crossing of one accepted change is still tested. A level crossed while disarmed is only
+its standing effect; level V in a fight is `broken` until relief lowers stress. One
+definition of the test, two places it can fall.
 
 ## 5. The dungeon
 
-A labyrinth should weigh on people, and that weight should be a reason to go home
-that has nothing to do with blood.
+A labyrinth weighs on people, and that weight is a reason to go home that has nothing
+to do with blood.
 
-- **Time below.** Each hour in a labyrinth strains everyone in it a little, more with
-  depth. An expedition therefore has a clock made of nerve. A deep run is a run by
-  people who started calm and brought what steadies them.
-- **Light.** A lit party is strained less and notices more. Light is a field tool
-  that burns down (a torch, a lantern and oil, [WHIMSY.md](WHIMSY.md)'s Lantern
-  Berries), carried in the pack that exists. Running out below is the dark: the
-  strain doubles and everything has the drop on you.
-- **Camp.** Resting below eases a little if there is something to make it a rest: a
-  fire, a hot meal from the pack, a song from someone who plays. Without, it only
-  stops the clock.
-- **Traps.** Every trap strains whoever it takes and, less, whoever saw. Three new
-  kinds exist to strain and do little else: a **charnel pit** (what is at the
-  bottom), a **whispering idol** (strains everyone in the room until someone breaks
-  it or the party leaves), a **snuffer** (puts out the light). The `alarm` that
-  exists strains as what it summons arrives.
-- **Rooms.** A hidden room may be a **quiet place** (a spring, a shrine, a window):
-  an hour there eases a good deal, and where it is is a fact worth selling. Or it may
-  be the other kind.
-- **Turning back.** A member at level III asks to turn back; at IV they say they are
-  going. The leader decides from their own view: what they can see of each member
-  (the bands of rule 5), what is left to do, what it will cost them to be the leader
-  who pushed on. Pushing on past a member's asking is remembered by that member, and
-  if they break below, it is the leader's name on the cause.
+- **Time below.** Each hour in a labyrinth strains everyone in it by `dungeon` (1) lit
+  or `dark` (2) unlit, times the depth. An expedition therefore has a clock made of
+  nerve.
+- **Light.** `light` burns a carried field tool (a torch, a lantern and oil,
+  [WHIMSY.md](WHIMSY.md)'s Lantern Berries), and its time is shared by the group. A lit
+  group is strained half as much and notices traps better. Native people buy light
+  before a planned trip below and light it there.
+- **Camp.** Resting below stops the clock and eases `camp-eases` (6) an hour if there is
+  something to make it a rest: a fire, a hot meal from the pack, a song from someone who
+  played today. A known **quiet room** (a hidden room marked `quiet`) eases
+  `quiet-eases` (20) an hour instead, and where it is is a fact worth selling.
+- **Traps.** Every trap sprung strains the one it takes by `trap` and everyone else
+  there by `witness-strain`. Three kinds exist mainly to strain: the **charnel pit**,
+  the **whispering idol** (strains everyone in the place each hour until someone
+  disarms it) and the **snuffer** (puts out the group's light and fire).
+- **Turning back.** A party member below at level III or more asks once to turn back
+  (`ask-turn-back`, a `turn-back-asked` event). The leader decides from their own view:
+  heading shallower or to a safe place is `turned-back`; hunting, exploring or a boss
+  fight is `pushed-on`, which the member remembers, and if they break below it is on
+  the cause of the test. A member pushed on at level IV leaves the party. Native
+  leaders head for a safe town when a member has asked or looks at the edge.
 
-The expedition's record gains a line a member of what the run put on them and took
-off, so the page can draw it (§7).
+Each expedition keeps every member's stress on entering and after, the total strain and
+the total easing; a told expedition also keeps the stages, so its page shows a party
+darken as it goes down.
 
 ## 6. Life above ground
 
-### 6.1 Sources added
+### 6.1 Sources
 
-- **Sickness and hurt.** Each day sick, infected, or carrying a serious wound
-  strains. A long illness wears a person down as it should.
-- **Being known.** The famous are asked for things and watched
-  ([RENOWN.md](RENOWN.md) §2.4). A public failure strains them more than it would a
-  nobody.
-- **Having done harm.** For nearly everyone, striking or killing a person is the
-  heaviest strain there is and does not fade as the rest does. A death in a duel
-  both agreed to strains less, and less again if the cause was just, but it strains
-  ([RENOWN.md](RENOWN.md) §5).
-- **A guild in trouble.** Dues owed, a hall lost, a plot one is part of or has heard
-  of ([GUILDS.md](GUILDS.md) §6).
+Besides deaths seen and learned of, near death, betrayal, debt, sleeping rough, going
+unfed, a craving, homesickness, fear and being alone:
 
-### 6.2 Relief woven through what exists
+- **Sickness and hurt.** Each day infected or carrying a serious wound strains.
+- **Being known.** A person whose fame is past the authored threshold is strained by
+  `failure-strain` when they do something ill regarded.
+- **Having done harm.** Striking a person strains (`harm-strain`), killing one far more
+  (`kill-strain`), less in a duel both agreed to and less again when the cause was
+  just, and the guilt holds stress from fading ([RENOWN.md](RENOWN.md) §5). A selfless
+  person who walks past a stranger in grave trouble is strained too.
 
-| Relief | Today | Becomes |
-|---|---|---|
-| **Home** | comfort raises what a pastime is worth | a night's sleep in one's own dwelling eases by its comfort, on its own. Furnishings are how a home's comfort grows, so a better-furnished home is a faster recovery, every night, for everyone under its roof. Sleeping rough strains, as now; a bunk at an inn is between |
-| **A bath** | the bathhouse is a pastime | a bath also washes off a share of what the day put on (the dungeon's strain most of all), once a day. A hot spring, when someone finds one, is worth a walk |
-| **Drink** | takes off 40; the habit, the hangover and the craving exist | still the fastest relief there is. A share of what it took off comes back the next morning. It eases nothing for someone at level V, who has to stop first |
-| **A meal** | fed or not | a good meal eaten in company eases; a comfort food from home eases its owner more; the genuine dish of their own home (an epic, found only by luck in a chest) does ten times what any meal does: its ease, its fullness and its savour |
-| **Company** | someone warm at the same pastime adds a quarter | **confiding**: an hour with an available trusted person eases the initiator, requires consent/availability, costs provider effort, and can warm both directed ties. A person with nobody to confide in recovers on beds and drink alone |
-| **Music, a view, a walk** | pastimes | unchanged, and joined by whimsy's moments |
-| **Being inspired** | planned in [WHIMSY.md](WHIMSY.md) | a first moment is a **large, single relief**, chronicled as one, the size of a night's drinking with nothing to pay next morning |
-| **Mourning done properly** | grief holds stress for its days | a wake kept with others supports the named loss and eases current distress; it does not end every guest’s mourning |
-| **A guild's hall** | | its mess, its dormitory, its bath and its memorial are these same reliefs, shared and paid for by the purse ([GUILDS.md](GUILDS.md) §4) |
+### 6.2 Relief
+
+| Relief | What it does |
+|---|---|
+| **Home** | a night's sleep eases by the bed's comfort (`comfort-eases` a point), unless the night was bad; furnishings raise a home's comfort, so a better-furnished home is a faster recovery for everyone under its roof. Sleeping rough strains |
+| **A bath** | besides the pastime, once a day washes off `bath-share` (half) of the day's strain. A guild hall's bathhouse counts as one's own |
+| **Drink** | the fastest relief there is; `drink-return` (a quarter) of what it eased comes back next morning. It eases nothing for someone at level V |
+| **A meal** | a good meal eaten in company eases; a comfort food from home eases its owner more; the genuine dish of their own home (an epic, found only by luck in a chest) does ten times what any meal does: its ease, its fullness and its savour |
+| **Company** | **confiding** (§3.4). A person with nobody to confide in recovers on beds and drink alone |
+| **Music, a view, a walk** | pastimes; a clear day in the fields eases whoever is out in it |
+| **Being inspired** | a first moment is a **large, single relief**, chronicled with the amount it eased; an echo less; Stillness and keepsakes ease a little each day ([WHIMSY.md](WHIMSY.md) §1). Easing can re-arm a level |
+| **Mourning done properly** | a wake kept with others supports the named loss and eases current distress (§3.4) |
+| **A guild's hall** | its mess, its dormitory, its bath and its memorial are these same reliefs, shared and paid for by the purse ([GUILDS.md](GUILDS.md) §4) |
 
 ### 6.3 What people do about it
 
-A person plans against their own level, as they already seek leisure from 40.
-Added: a home's comfort is weighed when choosing where to live and what to buy for
-it; a bath is taken after a run; someone at III puts off what is dangerous; someone
-who has frozen once says so when asked to take the front. All from their own state.
+A person plans against their own level. Native decisions, all from the person's own
+view: a collapsed person rests and a wandering one walks out before anything else; from
+level II they seek leisure, and while shaken a day's leisure has no cap and they take
+bed rest; a mourner keeps a wake when they can pay for one; a stressed person confides
+in the most reliable trusted person present; below ground at level III a follower asks
+to turn back, at IV leaves the party, and anyone at III heads for a safe town.
 
 ## 7. On the page
 
-Stress is drawn as a **bar that fills with black**, wherever a person's state is
-shown:
+Stress is drawn as a **bar that fills with black** wherever a person's state is shown:
+an outlined rail in five segments, each a denser grey ink toward full black at V, so
+level reads by how dark the bar has become as well as how far along. No hue: on a page
+where health is green and red, the black bar is the one that looks like dread. The rail
+is drawn in the page's line colour so it reads on light and dark pages.
 
-```
- I    II   III   IV    V
-┌────┬────┬────┬────┬────┐
-│████│████│██▒▒│    │    │   shaken (III) · rising since day 31
-└────┴────┴────┴────┴────┘
-  ▪    ▪                     marks: light sleeper (day 12) · holds grudges (day 27)
-```
+- **A person's sheet**: stress on the bar, said in words; the lifeline draws the course
+  of stress over the run with the largest changes marked, and the spells of a broken
+  nerve. Marks show among the person's traits.
+- **A fight's sheet**: each fighter's stress entering and after, and stress chips on the
+  steps that changed it; exact figures for the owner and the chronicler.
+- **An expedition's page**: each member's bar entering and after.
+- **The board**: who carries the most stress, who held most tests, and who reached all
+  five levels.
+- **The codex** explains the levels, their standing effects, crossings, each mark and
+  each relief from the pack.
 
-- **Greyscale only.** An outlined track in five segments; the fill runs from pale
-  grey at the left to full black at V, so a glance reads level by how dark the bar
-  has become as well as how far along. The outline is a hairline in the page's text
-  colour so the bar reads on a light and a dark page. No hue anywhere on it: on a
-  page where health is green and red, the black bar is the one that looks like
-  dread.
-- **Marks** sit under the segment whose level left them: a filled square for a
-  break, a hollow one for a level held. Hovering gives the day, the cause and the
-  mark.
-- Where the bar appears: a person's sheet (full, with its course over the run as a
-  grey area chart, breaks notched on it, and a ledger of the ten largest strains and
-  reliefs with their causes); every roster row of a fight (stress on entering, and
-  after); the ledger beside each blow (a grey chip, `stress +6`); an expedition's
-  page (a small bar a member at each stage of the run, so the reader sees a party
-  darken as it goes down); a guild's page (its members' bars in a column: the mood
-  of a hall at a glance).
-- **A board**: who is most worn, who has been through all five, who held where
-  others broke.
-- **The codex** explains each level, each mark and each relief from the pack, as it
-  does every other term.
+## 8. The telling
 
-## 8. Contracts this changes
+Each biography has a nerve chapter drawn from the person's tests and their confiding,
+turning back and pushing on. Six observer patterns, each with a fixture, speak in the
+history's Nerve chapter: *broke at the door*, *held where the others ran*, *drank to
+sleep*, *never went down again*, *the leader who pushed on* and *the one they confide
+in*.
 
-| Where | Change |
-|---|---|
-| World pack | stress causes become rows (they are a Rust enum today), so other campaigns add causes in content; the five levels and their effects; `break` and `hold` tables; marks as traits referenced by typed entries, with saved grade provenance; the `steadiness` stat; `ease` and `strain` consequence lines on chronicle kinds; trap kinds; light as a field tool; quiet rooms; overnight easing by comfort; the bath's wash; drink's return; confiding as a rel-rule and an act. `PACK_FORMAT` bump |
-| Battle pack | a `strain` effect and an `ease` effect; `steady`, `jest`; `rally` eases; `dreadful`; the fight entries of the break table; stress visible to its owner. `BATTLE_PACK_FORMAT` bump |
-| Setup and outcome | armed levels with odds and entries in; tests taken and their results out |
-| Per-person state | a 168 B course, including armed/highest levels, twenty bytes of counters, interval flags and collection handles; its 4 B exact bad-night expiry uses existing native padding. A 16-entry ring (16 × 12 B backing), plus 28 B per grade provenance record. Marks remain graded traits, bounded by the authored distinct mark count × three. Exact sizes are in a row in the memory budget of [architecture.md](architecture.md). Every test is a chronicle event, so the page reads a life's breaks from the chronicle and not from state. Snapshot format 47 saves evidence, loss identities and response expiry; older snapshots are explicitly rejected |
-| RNG | `Break`, appended |
-| Chronicle | kinds `level-reached`, `broke`, `held`, `confided`, `turned-back`, `pushed-on`, `wake-kept`, each with schema, template and weight. `nerve-broken` becomes the level V case of `broke` |
-| Protocol | `SelfStatus` gains level and marks; what is seen of another person gains how they look. Protocol 27 gives the owner `NerveStatus.no_rest_until: Option<SimTime>`, distinct from the day-based `poor_sleep_until` |
-| Docs | BATTLE §4.8 and §6 (the single threshold and "no random affliction table" are replaced); floor1.md's nerve section; agents.md; worldlab.md's sheets; tuning catalogue |
+## 9. Design notes
 
-## 9. Plan
-
-Gates are those of [CAMPAIGNS.md](CAMPAIGNS.md) §3.
-
-| | Milestone | Builds | Exercised when |
-|---|---|---|---|
-| **N0** | **Levels and the bar** | causes as rows; the five levels with today's effects re-expressed on them; the ledger ring; `level-reached`; the greyscale bar on sheets, rosters and the board. No new behaviour beyond levels I and II's small effects | every person's sheet draws a bar; each of levels I to IV is reached by someone |
-| **N1** | **Breaks and marks** | the test on every armed crossing; arming; the break and hold tables; marks as graded traits that deepen; the events through existing rules; `broke` and `held` in lives | a break at each of levels I to IV occurs; someone is tested twice at one level; a mark deepens; someone holds (*rare*); a mark changes a later decision that `why` can show |
-| **N2** | **Woven in** | overnight easing by comfort; the bath; drink's return; sickness; confiding; the wake; the dungeon (time, light, camp, traps, quiet rooms, turning back); the expedition's bars | a party turns back for nerve and not blood; someone's bar falls overnight by their furnishings; a strain trap is sprung; someone confides |
-| **N3 built** | **In the fight** | stress on the sheet; the `strain` and `ease` effects and their techniques; rally and steady; deeds easing; winning easing; the test mid-fight. Needs [TEMPO.md](TEMPO.md) T0, and T2 for deeds | a creature strains a party; a rally eases one; someone freezes or runs by a break mid-fight; a fight's sheet shows all three |
-| **N4 built** | **Telling** | a nerve chapter in biographies; story patterns (*broke at the door*, *held where the others ran*, *drank to sleep*, *never went down again*, *the leader who pushed on*, *the one they confide in*), each with its fixture; the codex; couplings as they land (inspiration, karma's lean, a hall's reliefs) | each pattern recognises something in the exercise run or has its reason recorded |
-
-**Eased in the exercise profile**, so that all five levels are seen in 180 days:
-strain amounts for the dungeon and for deaths raised; thresholds for IV and V lowered
-by ten. Intended numbers stay in the tree.
-
-**Seen, not gated:** the share of the living at each level by day; how many reach V;
-tests a person a month; marks a person by days lived; what share of people ever
-break at III; how often a break at IV empties a party; the
-split of relief by source (if drink is nine tenths of it, the others are too weak);
-deaths within a day of a break.
-
-## 10. What can go wrong
-
-- **A spiral.** Breaks strain: a quarrel, a debt, a lost party each add stress. One
-  break tipping the next within the hour is not a life, it is a cascade. A break
-  grants a short reprieve in which nothing strains, and its own consequences are
-  exempt from straining its owner.
-- **Breaks as weather.** Testing every crossing risks a world where someone snaps
-  at a friend every third day and nobody reads it. Arming is the guard: a level
-  must be properly left before it can be crossed again. Tests a person a month is on
-  the watch list, and the lever is how far below a threshold re-arms it.
-- **The idle front.** The battle plan refused to let stress stop people fighting,
-  for this reason. Levels IV and V keep people from raids. If the front empties, the
-  first lever is relief (a hall, a bath, a good bed should bring a fighter back in a
-  day or two), not the thresholds.
-- **Everyone marked alike.** If the tables are drawn evenly, every life has the same
-  five marks in a different order. The weights lean hard on traits and
-  circumstances, and the board of marks by frequency is on the watch list.
-- **Marks as pure loss.** Permanent penalties that deepen could make long-lived
-  people steadily worse until nobody over a hundred days old is fit for anything.
-  Holding gives gifts, a grade is small, grades stop at III, and the watch list
-  carries marks a person by days lived.
-- **A bar nobody can read.** Greyscale on a dark page is delicate. The outline rule
-  of §7 is the guard; the first thing checked in N0 is the bar on both page themes.
-
-## 11. Decisions
-
-1. **Once a life, or each time.** **Taken: every crossing**, with a level re-arming
-   once stress has fallen below the level beneath it (§3.2). Responses use the acute/persistent lifecycle in §3.2 and grades remain bounded.
-2. **Can a mark be healed.** Taken: ordinary responses recover at their authored review horizon; persistent responses retain specific functional effects. This campaign supersedes the earlier permanent-only design.
-3. **Holding at all.** Taken: yes, uncommon. A world where everyone breaks has
-   no one to admire.
-4. **Does light become a supply.** **Taken: yes,** as one field tool on the pack
-   that exists. It is the one new thing here that a party must remember to bring,
-   and forgetting it is a story.
-5. **The scale.** Taken: keep 0 to 100 and the rungs that exist. A wider scale
-   would read finer and would move every authored strain and every test that names a
-   number.
-
-Wave-one integrations use the same typed cause ledger: inspired discoveries and
-echoes ease and rearm levels; Stillness and keepsakes add daily relief; a sustained
-fight comeback eases and a rout strains. Holding grants a witnessed deed, and its
-chance can lean by at most fifteen permille from karma. Walking out ends a band
-membership with a fear reason and the break as its recorded cause.
-
-Wandering interrupts the current plan through its lifecycle: the plan and its
-decision handle are cleared together, and a cancellation receipt cites the break
-and the prior plan. Daily validation and snapshot restoration cover that closure.
+- **Every crossing is tested**, with arming as the guard against breaks as weather: a
+  level must be properly left before it is tested again, and the lever is how far
+  below a threshold re-arms it.
+- **Reprieve is the guard against a spiral**: nothing strains for an hour after a test,
+  in the world or in a fight.
+- **Responses recover.** Ordinary responses end at their authored horizon; only levels
+  IV and V leave lasting marks, grades stop at III, and holding gives gifts. Long-lived
+  people do not become steadily unfit.
+- **The scale is 0 to 100** with the older rungs (60, 80, 100) as levels III to V, so
+  every authored strain and threshold kept its meaning.
+- **Light is one field tool** a party must remember to bring; forgetting it is a story.
+- **The idle front.** Levels IV and V keep people from raids. If the front empties, the
+  first lever is relief (a hall, a bath, a good bed), not the thresholds.

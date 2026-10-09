@@ -1,69 +1,115 @@
 # Whimsy: a world that is delightful to live in
 
-Status: **W0–W3 implemented; campaign exercise pending.** Campaign W of [CAMPAIGNS.md](CAMPAIGNS.md), built
-beside Tempo, Nerve, Renown and Guilds on three floors and judged by that document's
-gates. The simulation has fights worth reading and an economy
-that runs. It has little that is simply lovely. This plan adds the small good things of a
-life (a flower found on a walk, a pear that makes people sleepy, a stew that took nerve to
-get right), and gives ordinary work the depth fights have.
+The small good things of a life: a flower found on a walk, a pear that makes people
+sleepy, a stew that took nerve to get right, and ordinary work told with the depth
+fights have.
 
 Two rules hold throughout. Whimsy is **content with one small rule each**, never a system
 per item: a thing is charming because it does one memorable thing. And nothing is only a
 bonus: what delights can be known or not known, shared or kept, mistaken for something
 else, given to the right person or the wrong one. That is what makes it a story.
 
+Code: `crates/sim/src/life/{whimsy,countryside,rituals}.rs`, `crates/model/src/whimsy.rs`,
+`crates/sim/src/bridge/work.rs`, `crates/battle/src/work.rs`. Content:
+`content/rules/world/{whimsy,whimsy-ways,rituals,resolve}.kdl`,
+`content/floors/<n>/{moments,whimsy-larder,whimsy-codex}.kdl`,
+`content/rules/battle/work-bouts.kdl`, and the sentences in `content/rules/telling/whimsy.kdl`.
+
 ## 1. Moments, and being inspired
 
-A **moment** is a small discovery a person stumbles on while unhurried: walking, foraging,
-fishing, sitting at a vista at its hour, an evening out, a meal that came out better than
-it should. Each is authored: where it can happen (ground, zone, weather, hour, season of
-the run), who is apt to notice (temperament and a `notice` stat), and what kind of wonder
-it is.
+A **moment** is a small discovery a person stumbles on while unhurried. Each built floor
+has 24 in its `moments.kdl`, four of each flavour. A moment names its place, its occasion
+(`walk`, `forage`, `fish`, `vista` or `evening`), its hours (a range may run past
+midnight), the run days it can happen on, optionally a weather, a `notice` threshold and
+a temperament (a trait at or above a value), and optionally a keepsake and whether it is
+a song.
 
-- It leaves the person **Inspired**, a condition in the mood slot, graded, in one of six
-  flavours that each lift different things: *Wonder* (learns faster), *Stillness* (stress
-  falls away, sleeps well), *Delight* (company warms faster, persuades better), *Appetite*
-  (cooks and tastes above their skill), *Resolve* (nerve holds in the next fight),
-  *Craft* (a better chance of a fine grade). One flavour at a time; the newest replaces.
-- The first time is the strong one. The same moment again is a faint echo, so the way to
-  stay inspired is to go and see something new. People who wander have richer lives.
-- **Being inspired is a relief, and a large one.** A first moment, whatever its flavour,
-  takes a great deal of stress off at once: as much as a night's drinking, with nothing
-  to pay in the morning ([STRESS.md](STRESS.md) §6.2). It is chronicled as an event with
-  the amount it eased, so a life can read "came down from the labyrinth worn to the
-  edge, and sat an hour by the gentians". *Stillness* goes on easing after; the others
-  give their own gifts. An echo eases a little.
-- **The world notices.** A first moment adds to the finder's karma, and a moment
-  shared adds to both ([RENOWN.md](RENOWN.md) §3.1). Whether a moment comes at all is
-  one of the chances karma leans, so the two feed each other gently: those who stop to
-  look are a little luckier, and the lucky are shown a little more.
-- A moment is a **fact**: where the gentians bloom after rain can be told to a friend,
-  sold, or kept. A moment shared (an outing that ends at one) warms both and is told in
-  both lives.
-- A moment may leave a **keepsake**: a pressed flower, a smooth stone, a sketch. It is a
-  thing with a story, takes a place in a pack or on a shelf at home, comforts a little
-  when things are bad, and can be given away.
-- Whoever finds a moment first in a world may **name** it. The page says whose bluebells
-  they are.
+- **When.** Discovery is checked only when an episode finishes: travel is a walk,
+  foraging and fishing are themselves, relaxing at a vista pastime is a vista, and
+  hanging out or any other pastime is an evening. A person hurt in that episode, or who
+  found a moment in the last day (`cooldown-minutes`), finds nothing. Of the moments
+  whose place, occasion, hour, day and weather fit, and whose notice and temperament the
+  person meets (the `notice` stat, which ways of life raise), an unseen one comes before
+  an echo, then the lower ID. One draw decides it through the person chance gateway
+  (`chance-draw "moment"`, `RngTag::Moment`): `chance` for a first, `echo-chance` for an
+  echo, leaned by karma by at most its authored 15 permille. No observation, journal,
+  biography or history rendering draws chance or changes state.
+- **Inspired.** The moment's flavour is a graded condition in the mood slot: grade 4 for
+  a first, 1 for an echo, 5 from a picnic. One flavour at a time; the newest replaces.
+  The six are ordinary authored conditions, so both controllers' subjective views reckon
+  the same stats:
 
-## 2. The journal, and becoming cultured
+  | Flavour | Lasts | Lifts |
+  |---|---|---|
+  | *Wonder* | a week | experience and every skill's learning |
+  | *Stillness* | a week | stress fade and rest |
+  | *Delight* | a week | warmth gained and persuasion |
+  | *Appetite* | a day | see below |
+  | *Craft* | a day | see below |
+  | *Resolve* | a day | the next fight's opening |
 
-Each person keeps a **journal** of firsts (a sorted typed set, with the day of each first): moments seen, dishes tasted, fish landed,
-plants known, views sat at, songs heard. It retains each first once, and it is the measure of a
-life's breadth.
+  Appetite raises cooking reach, reading in the retained contest, plain meal duration
+  and the strength of the meal's enjoyed savour. Craft raises reach for smithing,
+  tailoring, carpentry, cooking and mixing. Resolve is a graded mood with no standing
+  combat modifier: the bridge carries it into the next fight as a starting status that
+  enters the fighter heartened ([TEMPO.md](TEMPO.md) §4.2), and the completed fight
+  spends it. A fight waiting on a human's choice keeps it; building a projection or a
+  preview spends nothing.
+- **Being inspired is a relief, and a large one** ([STRESS.md](STRESS.md) §6.2). The
+  `moment-found` chronicle kind eases its finder by 100 and `moment-echo` by 80, never
+  more than the stress actually held; the event records the amount eased, so a life can
+  read "came down from the labyrinth worn to the edge, and sat an hour by the gentians".
+  Each day afterwards *Stillness* adds exactly its extra daily fade (none while mourning,
+  a craving or harm done holds stress from fading), and a keepsake
+  carried or on a shelf at home comforts by `keepsake-comfort` once, however many are
+  held. All of it is recorded under the `inspiration` stress cause.
+- **The world notices** ([RENOWN.md](RENOWN.md) §3.1). A first find adds 50 to the
+  finder's karma and a shared one 5 to each of the two; echoes add none. Since karma also
+  leans the moment draw, those who stop to look are a little luckier, and the lucky are
+  shown a little more.
+- **Company.** When a first find happens on a shared episode, every companion in it who
+  is alive, at the place, unhurt, off cooldown and new to the moment finds it too. The
+  `moment-shared` event warms both through its relationship rule and is told in both
+  lives. Standing nearby is not company.
+- **A moment is a fact.** Every find gives its finder an observed `moment-place` belief:
+  tracked, priced and fallible, carried by telling, gossip, guides and knowledge
+  exchanges like any other. Hearing where something is never puts the moment in the
+  hearer's journal.
+- **Keepsakes.** A first find of a moment that has one (80 of the 240) leaves a unique
+  item: a pressed flower, a smooth stone. It needs room (fewer than 16 unique items and a
+  free pack place); with none, a pack-full event is recorded and the find still counts.
+  The keepsake keeps its finder as author and the place lore through stowing,
+  inheritance and gifts.
+- **Naming.** The first finder may name a moment once with the shared `name-moment` act:
+  at most 64 characters, no surrounding whitespace or control characters. Native
+  controllers submit the same act.
 
-Ways of life grow from it, each with levels and small standing gifts, each fading if the
-person stops: **Cultured** (breadth across everything: steadier nerve, quicker to learn,
-better company), **Naturalist** (plants, creatures, weather: notices more, forages
-better, reads a creature's tells sooner), **Gourmand** (dishes tasted: a meal does more
-for them, and they know a fine one), **Rambler** (views and places), **Collector**
-(keepsakes). Breadth counts and repetition does not.
+## 2. The journal, and ways of life
+
+Each person keeps a **journal** of firsts: a sorted typed set, each first held once with
+its day. Firsts are moments, keepsakes, songs (moments marked as songs), dishes tasted,
+fish landed, plants gathered and places stood in (every completed episode notes its
+place). Its size is bounded by what is authored, not by how long a run lasts.
+
+Ways of life grow from it. Each is a lifestyle trait (`whimsy-ways.kdl`) held at levels 1
+to 5 with small standing gifts; breadth counts and repetition does not:
+
+| Way | Counts | First level, then one per | Gifts |
+|---|---|---|---|
+| **Cultured** | every first, across at least three kinds (`cultured_domains` in calibration) | 6, then 4 | learns faster, warms faster, steadier nerve |
+| **Naturalist** | plants and fish | 3, then 3 | notices more, forages better, searches better, reads a fight sooner |
+| **Gourmand** | dishes | 3, then 3 | a meal does more for them |
+| **Rambler** | places and moments | 4, then 4 | notices more, tires less |
+| **Collector** | keepsakes | 3, then 3 | stress fades faster, remembers more |
+
+Every 21 days (`fade-days`) without a relevant new first takes a level away. Each change
+is a `way-earned` or `way-lost` event.
 
 ## 3. Everyday work with the depth of a fight
 
 A fight here is a clock, techniques with a wind-up and a recovery, tells that a trained
 eye reads sooner, gauges that are spent and built, and a telling written from the log.
-The same engine can run a **bout** where the other side is not a creature.
+The same engine runs a **bout** where the other side is not a creature.
 
 - **Cooking.** The dish is the opponent. It has phases (the sear, the simmer, the rest),
   tells (the oil shimmers, the smell turns nutty) that a better cook reads sooner and more
@@ -72,14 +118,30 @@ The same engine can run a **bout** where the other side is not a creature.
   (heat, moisture, patience). The grade is how the bout came out, not a roll, and the
   telling reads like one: who let the onions go a breath too long and caught it.
 - **The line.** A named fish fights with runs, dives and sulks under a log; the angler
-  gives line, strikes and turns it. The contest that exists becomes a bout.
-- **The plant.** Gathering the delicate or the dangerous is a reading: ripe or a day
-  early, the true cap or its look-alike. Getting it wrong is a remedy that does harm.
-- **The table.** Haggling, a song at a tavern, a toast at a feast.
+  gives line, strikes and turns it.
 
-A bout costs what a fight costs to run, so it is kept for what matters, as kept fights
-are: a first attempt at a recipe, a commission, a feast dish, a try at a fine grade, a
-named fish. Everything else stays a quick reckoning.
+Cooking and all six named fish use the existing battle resolver with twelve
+dedicated authored work profiles. Three phases reveal increasingly clear signs;
+a worker chooses only from the signs in their engine perception. Timed folds,
+basting, rest, seasoning and line techniques protect quality. Misses leave
+persistent scorched, split, flat or line mishaps; the final quality gauge sets
+the contest grade. Heat, moisture and patience are ordinary engine gauges.
+Work pressure and recovery move morale and the existing signed tide. Those
+fictional changes never injure the worker or add to their carried world stress.
+Cooking retains each person's first completed attempt and every commission;
+repeat ordinary work keeps its quick reckoning. The contest grade is capped
+by existing craft and ingredient limits, then an authored Moon Milk input can
+improve it once. Output capacity is checked at the actual grade before payment
+and ingredients are spent. Named fish use the contest result instead of the
+legacy independent hold rolls; ordinary catches keep the quick reckoning.
+
+Work records store typed identity, immutable engine inputs, the skill and stress
+at entry, the actual output and the engine digest. Restore validates the setup
+and replays the digest. Their separate retention bound is the authored retained
+fight count, and replacement preserves the last cooking and fishing record.
+
+A named fish is landed when its bout reaches the calibrated success grade. Both sides
+of a bout are played by the engine's work deciders; no controller is asked inside one.
 
 ## 4. A larder and a countryside with personality
 
@@ -113,135 +175,9 @@ look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
   poison another: a person who knows a thing harms cannot give, sell, trade or cook it, and one who does not
   know can and does, by accident.
 - **Creatures have tastes.** A boar will leave a fight for a Big Apple. A treat thrown is
-  a field tool; a treat left out is how an animal comes to trust someone.
-- **The country changes.** Mushrooms after rain, fireflies on warm clear nights, blooms
-  that move from week to week, a hot spring nobody has found.
-- **Small rituals.** A picnic is an outing with food at a view at its hour, and is the
-  richest moment there is. Pressing flowers. Stargazing. Naming a sword, a boat, a cat.
-- **Gifts.** The right thing to the right person, by what they are known to like. The
-  wrong thing is its own small story.
-
-## 5. Order
-
-| | Milestone | Needs |
-|---|---|---|
-| **W0** | Moments, Inspired and its relief, keepsakes, naming, the journal, the ways of life | seventy-two authored moments, twenty-four a floor on the three built floors: three new ones a week for a wanderer over a run of about twenty weeks. The relief is a line on the moment's chronicle kind once [STRESS.md](STRESS.md) N0 lands, and the karma another once [RENOWN.md](RENOWN.md) R1 does; W0 does not wait for either |
-| **W1** | The whimsical larder and countryside: named ingredients, dishes, remedies, look-alikes, creatures' tastes, treats, weather- and hour-bound finds | a card pack |
-| **W2** | The bout outside a fight: cooking and the named fish first | the battle engine reused with a pack of its own; words for the telling. After [TEMPO.md](TEMPO.md) T2, so that a bout has a tide: a cook's nerve going and coming back is what makes a kitchen worth reading |
-| **W3** | Rituals and company: picnics, gifts | W0 and W1 |
-
-Every piece is told: in life stories, in a thing's own story, and on the history page (a
-naturalist's board of who found what first, each person's journal, a kept cooking bout
-read like a kept fight).
-
-**Exercised when** (the gate of [CAMPAIGNS.md](CAMPAIGNS.md) §3: `make ci`, the counters
-below above zero in two of three seeds of a 180-day run, and one history read):
-
-| | Counters |
-|---|---|
-| **W0** | a moment is found; someone is inspired in each of three flavours; a moment's place is told to another; a keepsake is given; someone reaches the first level of a way of life |
-| **W1** | a named thing is found at its hour or weather; a look-alike is mistaken; a treat ends or avoids a fight |
-| **W2** | a kept cooking bout and a kept fish, each openable on the page |
-| **W3** | a picnic; a gift that pleased and one that did not |
-
-**Seen, not gated:** moments a week for the tenth who wander most and the tenth who
-wander least; the share of all stress eased that came from being inspired (if it is
-most of it, a walk has become the chore decision 2 warns of).
-
-## 6. Decisions
-
-1. **How rare a moment is.** A few a week for someone who wanders, almost none for someone
-   who never leaves town.
-2. **Inspiration and fights.** Only *Resolve* helps in a fight, and only in the next one:
-   it goes in as a condition and the fighter starts heartened ([TEMPO.md](TEMPO.md)
-   §4.2). Anything more would make a walk before a raid a chore everyone must do. The
-   same care applies to the relief: it is large because it is rare and cannot be
-   repeated at the same place, so nobody can farm a view.
-3. **Animals as company are left out.** Creatures have tastes and can be bought off or
-   distracted with a treat; nothing is kept, tamed or brought along. Too much for what it
-   gives.
-4. **A bout outside a fight is told first.** Whether a human controller plays one is
-   decided when the first is built.
-
-The words all of this needs (moments, keepsakes, the named larder, creatures' tastes, the
-ways of life, the phases and tells of a dish and a fish, the lines that tell it) are
-authored as content cards (`content/cards/whimsy/`) and floor KDL.
-
-
-## W0 implementation
-
-The three built floors each have 24 original moments in their `moments.kdl` files.
-Discovery runs only when travel, foraging, fishing, a vista visit or an evening
-finishes. Authored place, occasion, weather, hours (including overnight ranges),
-run days, notice and optional temperament determine eligibility. A daily cooldown
-bounds discoveries; unseen eligible moments precede echoes, with ascending ID ties.
-No observation, journal, biography or history rendering draws chance or changes state.
-
-The first three flavours are Wonder (XP and skill learning), Stillness (rest and
-stress fade) and Delight (warmth and persuasion). They share the mood slot; a first
-is grade four and an echo grade one. Resolve, Appetite and Craft belong beside the
-later fight and work couplings. Firsts leave at most one authored keepsake, as pack
-space permits. The unique item keeps its finder and exact observed place lore through
-stowing, inheritance and gifts; native gift choices use only owned item history and
-visible friends. Repeated gifts of the same moment do not warm a recipient again.
-The first finder may name a moment once with the shared `name-moment` act; native
-controllers submit that same act. Names are bounded to 64 characters.
-
-`moment-place` is an ordinary tracked, priced, fallible belief. Existing telling,
-gossip, guides and knowledge exchanges carry it; hearing where something is never
-puts that moment in the hearer's personal journal. Giving uses `give-keepsake`,
-shares the item's lore and records both parties. A real shared episode can reveal a
-moment to its company and records their warmed relationship in both lives.
-
-The journal records unique moments, tasted dishes, landed fish, gathered plants,
-visited places, heard authored songs and kept keepsakes. Cultured needs six firsts
-across the configured minimum number of categories (three by default); Naturalist
-three plants or fish; Gourmand three
-dishes; Rambler four places or moments; Collector three keepsake origins. Further
-unique firsts raise levels to five; 21 days without a relevant new first fade one
-level. Standing modifiers are authored on their lifestyle traits and native and
-external subjective views reckon the same stats. The history has a public first-finder
-board, a personal journal section, biography lines, and the keepsake's own origin
-and transfers.
-
-Counters are `whimsy.moments_found`, `whimsy.inspired_wonder`,
-`whimsy.inspired_stillness`, `whimsy.inspired_delight`,
-`whimsy.moment_place_told`, `whimsy.keepsakes_given` and `whimsy.ways_earned`;
-echoes, sharing, names and journal breadth are measured too. Moment rates per week
-are reported for the tenth with most and least completed travel, with ascending ID
-ties and each person's actual lived minutes as the denominator. Focused tests cover
-the shipped 72, causal completion, eligibility/cooldown, weak echoes, replacement,
-subjective stats, naming, provenance, sharing, breadth/fading and snapshot validity.
-The campaign exercise and performance gates were explicitly relaxed for wave-one
-implementation; no three-seed 180-day calibration claim is made here.
-
-Provider integration is precise: `find_moment` distinguishes `MomentFound` from
-`MomentEcho`; their chronicle value is a typed moment, and stress relief goes in a
-new numeric second field recording the actual amount eased. First discovery adds
-karma; `MomentShared` adds it to both actors, and the favourable `DrawKind::Moment`
-chance goes through the existing person chance gateway. `day_whimsy` is the daily
-site for Stillness and keepsake relief. `keepsake_comfort(player)` returns authored
-comfort once if a keepsake is carried or on a shelf in that person's home; copies
-do not stack. The shared consequence gateway gives 40 points of first-discovery relief and eight
-for an echo, limited to the strain actually held. A full pack records its payload-free capacity
-warning and the discovery still counts, without creating a keepsake. Stillness contributes exactly its
-extra daily fade, and keepsake comfort is counted once. Their relief uses the typed
-inspiration source; the exercise observes its share of all actual relief. Karma
-uses the shared consequence gateway.
-
-The public contract adds `MomentId`, typed journal subjects, `WhimsyStatus`,
-`NameMoment` and `GiveKeepsake`; world facts and chronicles gain the moment domain.
-Pack format 36, protocol 21 and save format 38 reject old layouts.
-
-Integration assigns the appended Moment RNG stream tag 26 after Fortune (25), and
-the moment chance row has an authored 15-permille karma lean within the common
-50-permille ceiling. Existing RNG stream discriminants 1–24 are unchanged.
-
-Renown coupling is active: a first moment raises its finder's private karma by five,
-and an actual shared episode raises both actors by five, through authored chronicle
-consequences. Echoes carry no first-discovery judgment.
-
-## W1–W3 implementation
+  a field tool.
+- **The country changes.** Finds and moments keep their hours, weather and days: mushrooms
+  after rain, a plum the morning after a storm, milk drawn only at night.
 
 The countryside now has twelve finds and ten true fares on each built floor,
 twelve honest doubles (and four more, on the second, third, fourth and sixth floors, from the poison judgement), and tastes for all twenty-five eligible creatures.
@@ -252,62 +188,7 @@ item through trade. Cooking one selects its authored unsafe food output, so
 ordinary ingredient-group recipes cannot remove its harm. Big Apples consume
 two ordinary carrying places. Treats consume one owned serving and can avert
 an actual encounter without loot or experience; a hated offering can give the
-creature the authored berserk status in the actual battle setup. The submitted
-card pack and its bounded validation command are described under "W1 implementation" below.
-
-Cooking and all six named fish use the existing battle resolver with twelve
-dedicated authored work profiles. Three phases reveal increasingly clear signs;
-a worker chooses only from the signs in their engine perception. Timed folds,
-basting, rest, seasoning and line techniques protect quality. Misses leave
-persistent scorched, split, flat or line mishaps; the final quality gauge sets
-the contest grade. Heat, moisture and patience are ordinary engine gauges.
-Work pressure and recovery move morale and the existing signed tide. Those
-fictional changes never injure the worker or add to their carried world stress.
-Cooking retains each person's first completed attempt and every commission;
-repeat ordinary work keeps its quick reckoning. The contest grade is capped
-by existing craft and ingredient limits, then an authored Moon Milk input can
-improve it once. Output capacity is checked at the actual grade before payment
-and ingredients are spent. Named fish use the contest result instead of the
-legacy independent hold rolls; ordinary catches keep the quick reckoning.
-
-Work records store typed identity, immutable engine inputs, the skill and stress
-at entry, the actual output and the engine digest. Restore validates the setup
-and replays the digest. Their separate retention bound is the authored retained
-fight count, and replacement preserves the last cooking and fishing record.
-The history shows the retained records under “The kitchen and the line” as a
-grade-coloured strip per dish or fish, with a tally and a few best and worst bouts;
-each mark opens its person's sheet. Signs read and mishaps are replayed from engine events.
-Counters are `whimsy.cooking_bouts`, `whimsy.fishing_bouts` and
-`whimsy.kept_work_bouts`.
-
-`picnic` names a known vista moment, owned food at its exact grade, and a visible
-friend. The shared one-hour activity reserves both people. Completing at the
-moment's hour, weather and day shares discovery and gives the strongest
-inspiration; a spoiled outing still spends its food and time. Repetition cannot
-farm first-discovery relief, karma or shared warmth. Death releases the surviving
-companion from the reserved activity. `give-gift` names either a graded serving
-or a unique keepsake. Transfers preserve exact ownership, lots, origin and lore;
-authored temperament welcomes and slights give both lives their event and
-relationship consequence. The existing keepsake act uses that same resolver.
-Native decisions use subjective moment lore, local danger and visible company.
-
-The new contracts are typed countryside rules and cooked-double outputs,
-`Gift`, `Picnic`, `GiveGift`, `ThrowTreat`, `WorkBoutId`, `WorkProfileId`, work
-profiles and saved weather/work history. They require current pack, protocol,
-battle-pack and save versions; older layouts are rejected. Focused checks are
-reported with the implementation. The campaign's three-seed 180-day exercise,
-full gate and human play inside work bouts remain outside this implementation.
-
-Appetite and Craft complete the work flavours. Each built floor now has four
-moments of each of the six flavours, preserving its twenty-four places and
-keepsakes. Appetite raises cooking reach, reading in the retained contest, plain
-meal duration and the strength of the meal's enjoyed savour. Craft raises reach
-for smithing, tailoring, carpentry, cooking and mixing. These are ordinary authored
-condition modifiers, so both subjective controller projections reckon them.
-Resolve is a graded mood with no standing combat modifier; the combat bridge
-consumes it after the next actual fight and carries its opening into the engine.
-
-## W1 implementation
+creature the authored berserk status in the actual battle setup.
 
 The larder card pack authors 36 finds, 30 true fares, 12 doubles and 25 creature
 tastes across the three built floors. A find has a real ingredient ID, one rule,
@@ -331,67 +212,86 @@ grade at most once, capped at superb. Lantern Berry extends the real light
 expiry. A shared Giggle Cap warms its actual company; Gloom Cap leaves that
 company worn down. Soft remedial fares use the same Consume act as food.
 
-ThrowTreat spends exactly one carried serving and leaves an offering for the
-next actual matching encounter at that place. A loved treat lets the party leave
-without a fight, loot or practice; an uninteresting offering is wasted. A held
-hated thing can drive a creature off or provoke its actual encounter; the bridge
-gives enraged enemies the existing authored Berserk status. Humanoids
-and bosses have no tastes. Treats do not tame or retain animals.
+`throw-treat` spends exactly one carried serving and leaves an offering for the next
+actual matching encounter at that place. A loved treat lets the party leave without a
+fight, loot or practice; an offering the creature neither loves nor hates is wasted. A
+hated thing, thrown or held in the pantry, drives a creature off or provokes its actual
+encounter, by the creature's authored response; the bridge gives an enraged creature the
+authored Berserk status. Humanoids and bosses have no tastes. Treats do not tame or
+retain animals. Typed chronicle receipts retain the ingredient and, for field offerings,
+the creature.
 
-Counters are `whimsy.named_found`, `whimsy.timed_finds`,
-`whimsy.lookalike_mistakes`, `whimsy.lookalikes_spotted`,
-`whimsy.named_food_consumed`, `whimsy.treats_taken`,
-`whimsy.treats_wasted`, `whimsy.creatures_driven_off` and
-`whimsy.creatures_enraged`. Typed chronicle receipts retain the ingredient and,
-for field offerings, the creature. Tests cover real acquisition, hours and
-preceding weather, mistaken and distinguished doubles, rough sleep, capped
-cooking improvement, unsafe group recipes, failed consumption, actual encounter
-avoidance, snapshot retention and malformed loaded packs.
+## 5. Picnics and gifts
 
-The content contract adds countryside find, item-rule, cooked-double, taste and
-gift tables; per-person state adds one optional offering and bounded counters.
-These require the combined change's pack, protocol and save version bumps.
-The card checker validates the W1 subset against its shapes and authored KDL.
-Campaign calibration and the complete simulation gate remain separate checks.
+**A picnic** (`picnic`, a one-hour action) names a vista moment at the host's place, a
+serving the host holds at its exact grade, and a friend standing there. It reserves both
+people: the friend must be free and in no other company. Completed at the moment's hour,
+weather and day, it shares the discovery with whichever of the two lacks it, who is
+inspired at the picnic grade, the strongest there is; a `picnic` event is recorded and,
+when it was new to either, `moment-shared` warms both. An outing spoiled by the wrong
+hour, weather or place, or by someone leaving, still spends the host's food and the
+hour. Repeating a picnic cannot farm first-discovery relief, karma or shared warmth. The
+host's death releases the friend at once with a spoiled outing.
 
-## Focused verification record
+**A gift** (`give-gift`) is either a graded serving of food, an ingredient or a drink,
+or a unique keepsake, given to someone standing in the same place and not walking on. A
+giver does not hand on food their own knowledge says harms. The transfer keeps exact
+ownership, lots, origin and lore; a keepsake's place lore is told to the recipient and
+becomes a journal first for them. Whether a gift pleases is authored per item: a gift
+rule names the temperaments (trait thresholds) it welcomes and those it slights, and a
+keepsake with no rule is welcome. A welcomed serving warms the pair; a welcomed keepsake
+does so only the first time the recipient gets one of that moment; a slight always
+cools. `give-keepsake` is the same resolver.
 
-Verified on 2026-10-07 in the isolated Whimsy worktree, with the compiler cache
-wrapper disabled and existing local artifacts reused. No formatter, release
-build, workspace test run or full gate was used.
+Native choices (naming, picnics, keepsake and food gifts, treats) read only subjective
+moment lore, owned item history, local danger and visible friends, and submit the same
+acts as any controller. A controller sees its own `WhimsyStatus`: the journal, the
+moments it has found with their first finder and name and whether it may name them, its
+keepsakes, and its ways of life.
 
-- Simulation: 39 focused tests passed: five retained-work cases, twelve
-  countryside cases, ten rituals cases and twelve existing moment/journal cases.
-  These cover real acquisition and making, timed signs and persistent mishaps,
-  higher trained quality, replay and invalid snapshots, ownership and lot/lore
-  transfer, spoilage, death interruption, exact carrying capacity, unsafe ordinary
-  recipes, all six inspiration flavours and native/owned subjective stats.
-- Cardinal life compiler: seven focused tests passed, including malformed input,
-  loaded-pack constraints and the first floor's exact authored catalogue.
-- Native choices: picnic and field offering tests passed. Protocol: typed gift and
-  picnic wire round-trip passed. Analysis: gifted keepsake and countryside
-  biography subject/purity tests passed. Registry sortedness passed.
-- `python3 content/cards/whimsy/check.py` passed for 36 finds, 30 fares,
-  25 creature tastes and 12 doubles, covering all fifteen rules and seven harms.
-- `cargo check --offline -p a2-worldlab` passed.
-- `a2-cardinal check-bridge content content` passed: every world monster,
-  weapon, armor, remedy and field tool has its battle counterpart.
+## 6. On the page, and measured
 
-The targeted simulation command was `cargo test --offline --profile
-iteration-test -p a2-sim --lib -- bridge::work life::countryside life::rituals
-life::whimsy --test-threads=1`. The compiler command selected only
-`life::tests` in `a2-cardinal`.
+The history's "Small wonders" panel shows each moment first found in the span told, by
+day and place, under its given name. A person's sheet lists the dishes tasted, fish
+landed and plants gathered and the ways of life they hold; a keepsake's page tells the
+moment it was kept from and every hand it passed through. "The kitchen and the line"
+shows the retained bouts as a grade-coloured strip per dish or fish, with a tally and a
+few best and worst bouts; each mark opens its person's sheet, and the signs read and
+mishaps are replayed from engine events. Every whimsy chronicle kind has its sentence in
+the telling pack, so life stories tell finds, names, keepsakes, gifts and picnics.
 
-Expanded authored content changed the compiler's exact catalogue counts; those
-expectations were updated rather than relaxed. Three test fixtures assumed
-empty startup state or a recipe family absent from the shipped tree; they now
-preserve condition end events, compare actual startup ownership and use a real
-ordinary recipe. Existing moment eligibility tests exclude the newly added
-flavours only in their isolated weather/hour/day fixture. Their all-flavour
-replacement and projection check now exercises all six.
+Run metrics (`crates/analysis/src/metrics.rs`, `countryside.rs`) count finds, echoes,
+shared finds, names, keepsakes given, ways earned, inspirations by flavour, tellings of
+a moment's place, journal firsts, picnics, gifts, cooking and fishing bouts and kept
+bouts, and the countryside tallies (`whimsy.named_found`, `whimsy.timed_finds`,
+`whimsy.lookalike_mistakes`, `whimsy.lookalikes_spotted`, `whimsy.named_food_consumed`,
+`whimsy.treats_taken`, `whimsy.treats_wasted`, `whimsy.creatures_driven_off`,
+`whimsy.creatures_enraged`). Moments a week are reported for the tenth of people with
+the most completed travel and the tenth with the least, over each person's actual lived
+minutes, and inspiration's share of all stress relief as
+`whimsy.inspiration_relief_share_permille`.
 
-The combined campaign exercise, full gate, three-seed 180-day counters and a
-human controller playing inside a work bout were not run. Resolve's completed
-fight consumption and the latest history presentation are integration seams with
-the Tempo and observer lanes; this worktree supplies their typed condition and
-read-only retained-record telling interfaces.
+The words (moments, keepsakes, the named larder, creatures' tastes, the ways of life, the
+phases and tells of a dish and a fish) are authored in floor KDL and codex files; the
+larder was first written as content cards (`content/cards/whimsy/`).
+
+## 7. Why it is shaped this way
+
+- **A moment is rare.** A few a week for someone who wanders, almost none for someone
+  who never leaves town. The relief is large because it is rare and cannot be repeated
+  at the same place, so nobody can farm a view.
+- **Only Resolve touches a fight, and only the next one.** Anything more would make a
+  walk before a raid a chore everyone must do.
+- **Animals as company are left out.** Creatures have tastes and can be bought off or
+  distracted with a treat; nothing is kept, tamed or brought along. Too much for what it
+  gives.
+
+## Open
+
+- Bouts beyond the kitchen and the line: **the plant** (gathering the delicate or the
+  dangerous is a reading: ripe or a day early, the true cap or its look-alike; getting it
+  wrong is a remedy that does harm) and **the table** (haggling, a song at a tavern, a
+  toast at a feast).
+- Rituals beyond picnics and gifts: pressing flowers, stargazing, naming a sword, a boat,
+  a cat.
+- Whether a human controller plays inside a work bout.

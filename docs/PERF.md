@@ -2,7 +2,7 @@
 
 Status: **Seams budget met on 2026-10-06; later scaling work remains.** The near one keeps
 the loop fast while six campaigns add to every decision and every fight; it is part of
-the Seams campaign ([SEAMS.md](SEAMS.md) §4) and comes before any of their features.
+the Seams campaign and comes before any of their features.
 The far one is the single large world, a thousand people on ten floors; it is designed
 below and waits for the frontier's later floors.
 
@@ -108,7 +108,7 @@ What the numbers say:
 
 ## Near: keep the loop fast
 
-This is Seams' milestone A4 ([SEAMS.md](SEAMS.md) §4), done before any campaign adds a
+This is Seams' milestone A4, done before any campaign adds a
 feature, and a standing budget after it.
 
 **Why before.** Tempo adds events and witnesses to every party fight. Nerve adds a

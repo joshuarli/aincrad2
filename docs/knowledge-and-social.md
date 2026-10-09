@@ -75,7 +75,7 @@ Monument of Life that those of them who are dead are dead. As beliefs, at confid
 drop, after hunting or exploring; `quest-available` for quests given there;
 `vendor-price` for what its vendors stock that they have a use for; and the
 `player-skill` of their own skills. Hidden routes are found only by exploring
-([agents.md §3](agents.md#3-skills-two-slots)).
+([agents.md §3](agents.md#3-skills-three-slots)).
 
 ## 2. The fact schema
 

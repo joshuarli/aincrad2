@@ -506,7 +506,7 @@ between milestones, so every figure in this document compares like with like.
 
 Each milestone updates the design it changes, in the same change: `STORY.md` (the
 notation, the home of a kind's sentence, the `history` chapters), `worldlab.md` (the
-report and the new commands), `EXPEDITIONS.md`, `RELATIONSHIPS.md` and `AGENTS.md`
+report and the new commands), `RELATIONSHIPS.md` and `AGENTS.md`
 where a convention moves.
 
 ### ST0. Measure, and stop the bleeding

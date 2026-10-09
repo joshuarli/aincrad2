@@ -5,7 +5,7 @@ state, and they share one interface:
 
 ```rust
 pub enum Controller {          // part of World state (hashed)
-    Heuristic,                 // agent::decide: deterministic cognition (agents.md)
+    Heuristic,                 // a2_agent::decide_view: deterministic cognition (agents.md)
     External(u16),             // a human at the text client, or scripted inputs; the number is a slot
 }
 ```
@@ -24,18 +24,8 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`26`); every observation carries it as `protocol`.
-
-`SelfStatus.armor` contains five named optional equipment records: `head`,
-`torso`, `arms`, `legs`, and `shield`. Empty slots are null. `Act::Equip { item }`
-uses the item's authored armor slot and replaces only that slot; the other pieces
-remain equipped. The battle engine applies each piece's actual body-part coverage.
-
-Proposed and active item offers describe their kind, tempering, durability, author
-and guide fact keys in `CommitmentStatus::offered_items`. A loan includes its named
-item before custody transfers, so either controller can evaluate what the book
-teaches against the recipient's own knowledge. Loan metadata follows the existing
-commitment visibility rules.
+constant in the crate (`27`), bumped on any breaking change; every observation
+carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
 into a `Turn` can drive a player.
@@ -43,8 +33,9 @@ into a `Turn` can drive a player.
 ## 1. Lockstep
 
 - The scheduler processes events strictly in `(time, seq)` order on one thread.
-- When an `External` player's wake comes up, the simulation **blocks** until that
-  controller submits a valid `Turn`. Nothing else happens in the world meanwhile.
+- When an `External` player's wake comes up, the world stops with that decision
+  pending until the controller submits a `Turn`. Nothing else happens in the world
+  meanwhile.
 - Only one decision can ever be pending, so multiple external players need no
   coordination: they simply take turns in event order.
 - There are no timeouts in the simulation; a harness may impose budgets.
@@ -57,77 +48,97 @@ receive an owned `Observation` for serialization.
 
 **Views carry ids, not names.** References in observations and turns are bare typed
 IDs, serialized as JSON numbers: `"location": 3`, `"kind": 5`, `"leader": 17`
-and `"members": [17, 23]`. Protocol version 8 removes the single-field
-`{ "id": ... }` wrappers and their Rust named-wrapper types. Presentation looks
-names up (`World::player_name`, `content.<kind>[id].name` in the loaded pack).
-Beliefs carry no text. The strings that remain are the player's own `self.name`,
-the names of combatants in a fight request and descriptive text (quest, offer,
-memory and journal descriptions).
+and `"members": [17, 23]`. Presentation looks names up (`World::player_name`,
+`content.<kind>[id].name` in the loaded pack). Beliefs carry no text. The strings
+that remain are the player's own `self.name`, the names of combatants in a fight
+request and descriptive text (quest, offer, memory and journal descriptions).
 
-The observation includes the player's inventory, skills, policy, persistent
-mind, local perception, outcomes, beliefs, relationships, inbox, commitments,
-offer opportunities and, while a fight waits, the fight (§4). Beliefs and
-relationships are bounded; heuristic and external controllers receive the same
-subjective decision state. The mind retains at most one recent shock,
-identified by the player's own chronicle event and time, so career review can
-cite an actual near-death or wealth loss. It reveals no other player's private
-shocks. `self.knowledge_sales_this_week` counts the player's completed paid
-fact/guide exchanges in the current calendar week (`floor(day / 7)`), once per
-exchange regardless of the number of topics or books. The count resets with
-the week and reveals no other player's sales.
+The observation holds `self` (the player's own state), `mind`, `here` (local
+perception, §5), `last_outcome`, `map`, `beliefs`, `relationships`, `inbox`,
+`commitments`, `opportunities`, `failures` and, while a fight waits, `battle` (§4).
+Beliefs and relationships are bounded; heuristic and external controllers receive
+the same subjective decision state.
 
-`self.conditions` lists what the person is carrying for now, in the order it was
-taken on: each a condition `kind`, the `grade` it is held at (1 to 5; always 1 for a
-condition that has no grades) and `until`, the minute it runs out. `self.habits`
-lists what has some hold on them, ascending by `kind`, each with its `level` (0 to
-1000). Both are bare ids into the pack's `conditions` and `habits` tables.
-`self.stress_shaken` is the person's own threshold: what they are carrying can move
-it. Protocol version 9 adds these two lists.
+- **`self`** carries body, purse, equipment, skills, inventory, quests, party and raid,
+  policy (§8), and the person's own domains: injuries, stress, conditions and habits,
+  nerve, sheet, making, larder, pack and belt, home, leisure, medicine, whimsy (journal,
+  ways of life, known moments, keepsakes), romance, band or guild, crime mark, fame rung
+  and the local Registry board when one is posted here. `self.armor` has five named
+  optional equipment records, `head`, `torso`, `arms`, `legs` and `shield`; empty slots
+  are null. `self.knowledge_sales_this_week` counts the player's completed paid
+  fact/guide exchanges in the current calendar week (`floor(day / 7)`), once per
+  exchange regardless of the number of topics or books.
+- **`self.conditions`** lists what the person is carrying for now, in the order it was
+  taken on: each a condition `kind`, the `grade` it is held at (1 to 5; always 1 for a
+  condition that has no grades) and `until`, the minute it runs out. **`self.habits`**
+  lists what has some hold on them, ascending by `kind`, each with its `level` (0 to
+  1000). Both are bare ids into the pack's `conditions` and `habits` tables.
+  `self.stress_shaken` is the person's own threshold: what they are carrying can move it.
+- **`self.nerve`** gives the owner their level, highest and armed levels, tests and
+  marks, timers (poor sleep by day, `no_rest_until` by minute, collapse, wandering,
+  light), whether they will be confided in (`support_available`), and their bounded
+  loss-specific records. Another person's nerve shows only as an appearance band (§5).
+- **`mind`** holds traits, career, goals with their origin and abandonment timers, and
+  the intention with its bound steps, so the same subjective state supports every
+  controller. A repeat step's `until` is a registered `a2_base::Condition`, serialized
+  as its kebab-case name; unknown condition names are rejected when decoding. The mind
+  retains at most one recent shock, identified by the player's own chronicle event and
+  time, so career review can cite an actual near-death or wealth loss.
+- **`map`** is the person's own map
+  ([knowledge-and-social.md §1](knowledge-and-social.md#what-is-a-belief-and-what-is-not)):
+  `places`, the places they have stood in, ascending, and `ways`, every way they have
+  seen from an end, found or walked, each `{ from, to, minutes, open }` in the pack's
+  order. `open` is as they last saw it: a way that was barred may have opened since, and
+  if they have heard so it is a `route` belief beside the map. None of the map is a
+  belief; a place or a way they have only been told of is one.
+- **`beliefs`** each carry the fact, value, confidence, `retained_confidence`, source,
+  times and hops, and an `EvidenceStatus`: known origin and observation time, the
+  latest receipt and up to four earlier ones, up to four supporting roots, and a
+  repetition count. Known lineage and observation time survive Tell, guides and paid
+  information. A belief's `source` is `"observed"`, `{ "registry": { "location": 4 } }`,
+  `{ "told": { "source": 23 } }` or `{ "guide": { "author": 23, "item": 3021 } }`.
+  Lineage known only to auditors is never projected.
+- **`relationships`** each carry affinity, trust, respect, familiarity, friendship,
+  vivid memories, four reliability domains (information, craft, care, promise), counts
+  of routine promises kept and broken, and the number of fights fought on the same
+  side. They also carry what the person knows of the other as a person in the world:
+  `seen`, where they were last seen or heard of and when (`{ at, time }`, or `null`);
+  `dead`, that they are known to be dead; and `occupation`, the career they are held
+  to follow (or `null`). Nothing of the kind is told of anyone the person has no
+  relationship with, and no belief says it.
+- **`commitments`** describe proposed and active item offers in `offered_items` (kind,
+  tempering, durability, author and guide fact keys). A loan includes its named item
+  before custody transfers, so either controller can judge what a book teaches against
+  the recipient's own knowledge. Offered guides list fact keys, never unread values.
 
-`map` is the person's own map ([knowledge-and-social.md §1](knowledge-and-social.md#what-is-a-belief-and-what-is-not)):
-`places`, the places they have stood in, ascending, and `ways`, every way they have seen
-from an end, found or walked, each `{ from, to, minutes, open }` in the pack's order.
-`open` is as they last saw it: a way that was barred may have opened since, and if they
-have heard so it is a `route` belief beside the map. None of the map is a belief; a
-place or a way they have only been told of is one. Protocol version 19 adds `map` and
-removes `self.visited_locations`, which was the same list of places.
-
-Each of `relationships` carries what the person knows of the other as a person in the
-world: `seen`, where they were last seen or heard of and when (`{ at, time }`, or
-`null`); `dead`, that they are known to be dead; and `occupation`, the career they are
-held to follow (or `null`). Nothing of the kind is told of anyone the person has no
-relationship with, and no belief says it. Protocol version 20 adds these three fields
-with the removal of the fact kinds `player-location`, `player-alive` and
-`player-occupation`.
-
-The example is abridged: `self` also carries `injuries`, `stress`,
-`stress_shaken`, `conditions` and `habits`, and the observation carries `mind`, `beliefs`, `relationships`,
-`opportunities` and `battle`; `map.ways` is cut to one way. `a2_protocol::Observation` is the complete contract.
+The example is abridged: `self` also carries the domains listed above, the observation
+carries `mind`, `beliefs`, `relationships`, `opportunities` and `battle`, `here` also
+carries `crime` and `life`, and `map.ways` is cut to one way. `a2_protocol::Observation`
+is the complete contract.
 
 ```json
 {
-  "protocol": 20,
+  "protocol": 27,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
     "id": 17, "name": "Haru", "alive": true, "level": 7, "xp": 140, "xp_next": 1000,
     "hp": 312, "hp_max": 480, "fatigue": 410, "col": 655, "knowledge_sales_this_week": 2,
     "location": 3,
-    "weapon": { "item": 3021, "kind": 5, "plus": 2, "durability": 61 },
+    "weapon": { "item": 3021, "kind": 5, "plus": 2, "durability": 61, "grade": 0 },
     "skills": [ { "slot": 0, "skill": 0, "proficiency": 214 } ],
-    "inventory": [ { "item": null, "kind": 12, "qty": 9, "plus": 0, "durability": 0 } ],
+    "inventory": [ { "item": null, "kind": 12, "qty": 9, "plus": 0, "durability": 0, "grade": 0 } ],
     "party": { "id": 44, "suspended": false,
                "leader": 17,
                "members": [ 17, 23, 61 ],
                "next_action": { "hunt": { "hours": 3 } } },
     "raid": null,
-    "policy": { "potion_below": 450, "retreat_below": 250, "tavern_talk": 2, "share": "guarded", "fights": "habit", "encounters": "avoid-stronger" }
+    "policy": { "potion_below": 450, "retreat_below": 250, "tavern_talk": 2, "share": "guarded",
+                "fights": "habit", "encounters": "avoid-stronger", "lodging": "bunk" }
   },
   "last_outcome": {
     "action": { "hunt": { "hours": 3 } }, "minutes": 210, "encounters_won": 4,
-    "damage_taken": 288, "potions_used": 1, "col": 74, "xp": 940, "loot": [],
-    "learned": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "value": 1,
-                   "confidence": 1000, "source": "observed", "learned": 8580, "last_confirmed": 8580, "hops": 0 } ],
+    "damage_taken": 288, "remedies_used": 1, "col": 74, "xp": 940, "loot": [], "learned": [],
     "events": [ "saved" ]
   },
   "map": { "places": [ 0, 2, 3 ], "ways": [ { "from": 3, "to": 4, "minutes": 40, "open": true } ] },
@@ -135,9 +146,10 @@ The example is abridged: `self` also carries `injuries`, `stress`,
     "location": 3,
     "inn": null,
     "players": [ { "player": 23, "level": 6, "missing_parts": [], "party": 44, "raid": null,
-                   "weapon": { "item": 4000, "kind": 5, "plus": 1, "durability": 61 } } ],
+                   "weapon": { "item": 4000, "kind": 5, "plus": 1, "durability": 61, "grade": 0 } } ],
     "vendors": [], "quest_givers": [], "landmarks": [],
-    "routes": [ { "to": 2, "minutes": 20 }, { "to": 4, "minutes": 40 } ]
+    "routes": [ { "to": 2, "minutes": 20, "fee": 0 }, { "to": 4, "minutes": 40, "fee": 0 } ],
+    "barred": []
   },
   "inbox": [
     { "id": 912, "from": 40, "time": 8640,
@@ -145,31 +157,26 @@ The example is abridged: `self` also carries `injuries`, `stress`,
         "give": { "goods": [ { "col": { "amount": 90 } } ] },
         "want": { "goods": [ { "items": { "kind": 12, "qty": 9 } } ] },
         "at": 2, "window": { "start": 8640, "end": 8760 } } } },
-      "via": null }
+      "via": null, "appeal": 0 }
   ],
   "commitments": [],
   "failures": []
 }
 ```
 
-A belief's `source` is `"observed"`, `{ "told": { "source": 23 } }`
-or `{ "guide": { "author": 23, "item": 3021 } }`. The player's chronicle is not
-pushed every turn: the text client's `journal` command reads it on request.
+The player's chronicle is not pushed every turn: the text client's `journal` command
+reads it on request.
 
-`run_end` is the public terminal notification: `"floor-cleared"`, `"all-dead"`,
-`"stalled"`, or `null` while the run continues. A player's death is separately
-reported by `self.alive = false`; its local perception then has no current
-players, vendors, quests or routes. A controller stops submitting turns after
-its death or a terminal notification.
+`run_end` is the public terminal notification: `"floor-cleared"` (the highest built
+floor's boss has fallen), `"all-dead"`, `"stalled"`, or `null` while the run continues.
+A player's death is separately reported by `self.alive = false`; its local perception
+then has no current players, vendors, quests, landmarks or routes. A controller stops
+submitting turns after its death or a terminal notification.
 
 Own party and raid rosters list their members by id and include the leader's
 committed `next_action`, when there is one. They never reveal another group's
 plan. A party's `suspended` flag preserves membership during a raid while
-ordinary party actions are suspended. Persistent goals expose their origin and
-abandonment timers; intention steps retain bound actions and repetition
-conditions so the same subjective state supports every controller. A repeat
-step's `until` is a registered `a2_base::Condition`, serialized as its kebab-case
-name; unknown condition names are rejected when decoding observations.
+ordinary party actions are suspended.
 
 `opportunities` lists the offer storylets that match *this player's* view right
 now, each with its cast and the act it would submit (for example, ask Taro to
@@ -195,17 +202,18 @@ This is exactly what `a2_protocol::Turn` serializes to (a wire-format test pins
 it, and `tests/conformance/*.json` fixtures round-trip). The second `tell` is a
 lie if Haru doesn't believe the Hollow's danger is 9.
 
-- `acts`: up to `MAX_ACTS_PER_TURN` (32) instant acts, applied **in order**. An
-  oversized turn from an active player applies no acts and starts no action;
-  its rejection updates only the player's failure feedback. Each act is validated
-  against truth when it is applied; a failing act has no effect, produces a
-  `Failure`, and does not stop the acts after it.
+- `acts`: up to `MAX_ACTS_PER_TURN` (32) instant acts, applied **in order**. A turn
+  with more acts, or from a player busy in an episode of their own, applies nothing
+  and fails with `invalid-params`. Each act is validated against truth when it is
+  applied; a failing act has no effect, produces a `Failure`, and does not stop the
+  acts after it.
 - `tell` without a `value` shares what the teller holds, a belief or something their
   map shows; with a `value` it asserts that value, which is a lie if it differs from
-  what they hold. Lies are only accepted for fact kinds with `lie-allowed`. A `tell`
-  with no `facts` is an introduction: nothing is asserted, the two have spoken, and
-  each keeps of the other what they do. Every `tell` that succeeds also passes what
-  the two know of the people both know
+  what they hold. Lies are only accepted for fact kinds with `lie-allowed`. Each
+  assertion's `cite_source` (default `true`) says whether the teller passes on where
+  they had it. A `tell` with no `facts` is an introduction: nothing is asserted, the
+  two have spoken, and each keeps of the other what they do. Every `tell` that
+  succeeds also passes what the two know of the people both know
   ([knowledge-and-social.md §4](knowledge-and-social.md#news-of-people)).
 - `propose` and `tell` may carry `via`: the offer storylet that produced them
   ([STORYLETS.md](STORYLETS.md)). It identifies the authored offer behind
@@ -215,7 +223,7 @@ lie if Haru doesn't believe the Hollow's danger is 9.
 - `action`: exactly one time-consuming verb, or `wait`. If it fails
   validation, the failure is added to the view and the **same controller is
   asked again at the same instant** (acts already applied stay applied). After
-  3 consecutive invalid actions the action becomes `wait(30 min)`. This rule is
+  3 consecutive invalid actions the player waits 30 minutes. This rule is
   identical for heuristic and external controllers: a heuristic agent sees the
   failure, marks its plan step failed and replans, so it does not loop, and the
   cap guarantees termination either way.
@@ -238,10 +246,19 @@ splitting an excessive payment into smaller entries does not bypass the limit.
 send `raid-signup` proposals to the organizer. Each applicant can request a
 particular call once, including when the organizer refuses it; a later call
 allows a new request. Duplicate requests fail with `invalid-params` and send no
-message or wake. Raid formation follows accepted
-sign-ups and actual attendance. `use` takes `kind: ItemKindId` and consumes one
-stackable consumable; stack entries have no unique item id, so their observation
-`item` is `null`. Equipment and guide references use `ItemId`.
+message or wake. Raid formation follows accepted sign-ups and actual attendance.
+`use` names a remedy by `kind` and `grade` and may name someone here as `on`;
+stack entries have no unique item id, so their observation `item` is `null`.
+Equipment and guide references use `ItemId`. `equip` puts a piece of armor in its
+authored slot and replaces only that slot.
+
+Private willingness is set by acts and read by nobody else: `set-support-availability`
+says whether the person will be confided in (refusing is no betrayal), and
+`set-romantic-preference` (`any`, `men`, `women`, `none`) whom they would court. A
+`marriage` proposal carries `exclusive`; a marriage names its spouses `first_spouse`
+and `second_spouse`, independent of gender. A `reconcile` proposal names the
+accusation `incident` it is about, and agreeing to it supplies contact;
+`forgive-incident` is a separate, one-sided judgment.
 
 ## 4. Input log and replay
 
@@ -272,10 +289,12 @@ protocol carries:
 1. **The question** is an ordinary pending decision. The player's observation
    carries `battle`, a `BattleRequest`: `encounter`, `actor` (their own id in the
    fight), `tick`, `self` (their gauges, statuses, hurt parts, morale and band,
-   exactly), `allies` and `enemies` (each as perceived: id, name, kind, coarse
-   health, out, distance, engaged, guarding, open, visibly hurt parts), `intents`
-   (blows they can see coming, and how much of each they can read) and `options`
-   (up to 48: an ability name, a target and the `aims` it may take).
+   exactly, with any orders in force and a switch offered to them), `allies` and
+   `enemies` (each as perceived: id, name, kind, coarse health, out, distance,
+   engaged, guarding, open, visibly hurt parts and the postures they can see),
+   `intents` (blows they can see coming, and how much of each they can read) and
+   `options` (every legal choice: an ability name, a target, the `aims` it may take
+   and the target's parts).
 2. **The answer** is a `Turn` whose action is `battle-move { option, aim }`: an
    index into `options`, and an aim from that option's `aims` (omitted or `null`
    when the blow cannot be aimed). While a fight waits, every act fails and every
@@ -296,24 +315,27 @@ companions in active groups, friends, current commitment and obligation peers,
 and unread-message senders remain in view. Other visible people are sampled up
 to the authored `local-attention-strangers` capacity (currently 32). The sample
 uses a keyed observer/day draw, repeats for unchanged visible company, consumes
-no causal random state and is returned in ascending player ID order. Shared travel still requires the same
-active episode. Membership alone does not make anyone visible.
+no causal random state and is returned in ascending player ID order. Shared travel
+still requires the same active episode. Membership alone does not make anyone visible.
 
-Visible local players disclose only their current party and raid ids alongside
-public equipment, level and any parts plainly gone. These memberships reveal no
-distant players, other group rosters, or private intentions.
+A visible person shows only what can be seen: level, age, gender, equipped weapon,
+parts plainly gone, the state of their wounds, their party, raid and band or guild
+ids with any guild rank, a spouse, a crime mark, how their nerve looks (a band, and
+whether they have asked to turn back). None of it reveals distant players, other
+group rosters or private intentions.
 
-The observation includes the player's own map (the places stood in, in id order, and
-the ways known) and their explored locations in id order (a place learned about is not
-a place stood in; exploration records completed searches at their actual location). Local perception contains the visible inn's fee
-and coverage duration, local vendors' buyback quotes for the player's inventory,
-and repair and upgrade quotes for their weapons (upgrade quotes include the
-required materials and the advertised success chance); these are absent when no
-such service is visible and reveal no distant vendors or inventories. Accepted and
-completed quests stay in `self.quests` away from their giver, with the known
-location, required material and quantity, and reward. Active commitments summarize
-only unique items explicitly offered in their proposal (kind, condition, public
-author metadata); offered guides list fact keys, never unread fact values.
+Local perception contains the visible inn's fee and coverage duration, local
+vendors' stock, buyback quotes for the player's inventory, and repair and upgrade
+quotes for their weapons (upgrade quotes include the recipe and the advertised
+success chance); the routes out of here with their minutes and fees, and the ways
+that can be seen and are barred (with the boss that bars them, if one does); the
+crime board; and daily life here (weather, waters, bulk prices, beds and dwellings,
+stations, pastimes and who tends the hurt). These are absent when no such service is
+visible and reveal no distant vendors or inventories. A person with a crime mark sees
+a town's services closed to them. Accepted and completed quests stay in `self.quests`
+away from their giver, with the known location, required material and quantity, and
+reward. `self.explored_locations` lists, in id order, the places where the person
+completed a search.
 
 Everything an external player can learn about the world it learns the way any
 player does: by being there, by being told, by reading. There is no way to ask
@@ -322,13 +344,12 @@ for truth.
 ## 6. The text client (`worldlab play`)
 
 ```
-worldlab play --as <PLAYER> [--json] [--seed N] [--content DIR] [--players N] [--overlay FILE]
-              [--battle-content DIR] [--battle-text DIR] [--day-cap DAYS] [-o RUN_DIR]
+worldlab play --as <PLAYER> [--json] [RUN OPTIONS]
 ```
 
-`--as` names the external player by id or unique name; the other flags are the run
-options ([worldlab.md §2](worldlab.md#2-commands)). With `-o` the session is saved
-as a run directory (`inputs.log` included), so `verify` and `trace` work on it.
+`--as` names the external player by id or unique name; the run options are those of
+`worldlab run` ([worldlab.md §2](worldlab.md#2-commands)). With `-o` the session is
+saved as a run directory (`inputs.log` included), so `verify` and `trace` work on it.
 
 A REPL over the same protocol. Whenever a decision is pending it prints the
 observation, then reads one line: a command, or a complete `Turn` as a JSON
@@ -358,11 +379,10 @@ controller always receives integers.
   thresholds and what has no scale yet (a trait, familiarity, a goal's progress) are
   percentages. `look` counts the map and the beliefs held; `map` and `beliefs` list them.
   A known person's line ends with what is known of them: their trade, where they were
-  last seen and on what day, and that they are dead. `tell <player>` alone is an
-  introduction. A nested
-  protocol value (a proposal, an action, an opening's act) is shown in its compact
-  JSON, which is what a command takes back. A `TurnReport` reads `Done.` or names
-  each act and action that did not happen.
+  last seen and on what day, and that they are dead. A nested protocol value (a
+  proposal, an action, an opening's act) is shown in its compact JSON, which is what a
+  command takes back. A `TurnReport` reads `Done.` or names each act and action that
+  did not happen.
 - **For a program** (`--json`): every observation, inspection, journal and
   `TurnReport` as pretty-printed JSON exactly as the protocol carries it (ids, not
   names; thousandths, not words). The prompt line is the same in both forms.
@@ -372,8 +392,9 @@ thousandths (`400` is 40%).
 
 Every other command maps one-to-one to an act or an action (`help` lists them with
 their descriptions; the argument forms are in `crates/worldlab/src/client.rs`).
-Acts queue; an action sends the queued acts and itself as one `Turn` and prints the
-`TurnReport` (`act_failures`, `action_failure` under `--json`):
+Acts queue; an action, or a JSON `Turn` (whose acts follow the queued ones), sends
+them as one `Turn` and prints the `TurnReport` (`act_failures`, `action_failure`
+under `--json`):
 
 ```
 > reply 912 accept
@@ -381,10 +402,12 @@ Acts queue; an action sends the queued acts and itself as one `Turn` and prints 
 > hunt 3h
 ```
 
-Locations, item kinds, quests, skills and fact kinds are given by name or id;
-players by id (or by name for someone in view). A fight's choice is `battle-move
-<option> [aim]` (also `move`). The session ends on `quit`, at end of input or at
-the day cap, and prints the final world hash.
+`tell <player>` alone is an introduction. Locations, item kinds, quests, skills and
+fact kinds are given by name or id; players by id (or by name for someone in view). A
+fight's choice is `battle-move <option> [aim]` (also `move`). Private settings are
+`support-availability available|unavailable`, `romantic-preference any|men|women|none`
+and `forgive-incident EVENT`. The session ends on `quit`, at end of input or at the day
+cap, and prints the final world hash.
 
 ### External replay check
 
@@ -394,78 +417,71 @@ verified:
 
 ```sh
 python3 experiments/external_replay.py --worldlab target/release/worldlab \
-  --content content --output runs/external-replay-final
+  --content content --output runs/external-replay
 ```
 
 The output directory must be new (`--seed`, default 42, and `--player`, default 17,
-choose the session). The script drives `worldlab play --json` with the copied binary: it
-checks that `look` leaves the observation unchanged, submits four shared `Turn`
-objects (the first reapplies the observed policy and waits, the rest alternate
-travel with waiting), accepts only successful reports, and quits at a pending
-decision. It then checks the four framed inputs, runs `worldlab verify` on the
-saved run, and checks that `worldlab trace` over the same window reproduces the
+choose the session). The script drives `worldlab play --json` with a copy of the
+binary for one day: it checks that `look` leaves the observation unchanged, submits
+four `Turn` objects (the first reapplies the observed policy and waits, the rest
+alternate travel with waiting), accepts only successful reports, and quits at a
+pending decision. It then checks the four framed inputs, runs `worldlab verify` on
+the saved run, and checks that `worldlab trace` over the same window reproduces the
 submitted turns with successful results. `report.json` records the code and content
-fingerprints and the final hash; the transcript, stderr, binary, trace and run
-files keep the evidence.
-
-This finite checkpoint verifies the external input-log replay. It does not
-claim a completed life, a floor clear, or qualitative controller evaluation.
-The resolver and replay tests separately cover the death boundary, where
-same-minute survivor decisions must remain pending.
+fingerprints and the final hash; the transcript, stderr, binary, trace and run files
+sit beside it.
 
 ## 7. Failures fed back to controllers
 
-Resolvers and `apply` report structured failures: `TargetUnavailable`,
-`NotAtLocation`, `NotAllowedHere`, `UnknownRoute`, `InsufficientCol`,
-`MissingItems`, `MissingSkill`, `WeaponBroken`, `PartyFull`, `BossEngaged`,
-`LieNotAllowed` and `InvalidParams`. Heuristic agents receive them in
-`Observation.failures` and replan; external controllers receive them in the
-observation. Failures are also the most common trigger for belief correction:
-trying to reach a smith who has died teaches you that the smith has died.
+Resolvers and `apply` report structured failures (`a2_protocol::Failure`):
+`target-unavailable`, `not-at-location`, `not-allowed-here`, `unknown-route`,
+`route-barred` (the way is there and has not opened), `insufficient-col`,
+`missing-items`, `missing-skill`, `weapon-broken`, `party-full`, `boss-engaged`,
+`boss-fallen`, `no-room` (nowhere left to keep the thing), `lie-not-allowed` and
+`invalid-params`. A `TurnReport` lists each failed act by index and the action's
+failure; the same failures appear in the next observation's `failures`, where
+heuristic agents read them and replan. Failures are also the most common trigger for
+belief correction: trying to reach a smith who has died teaches you that the smith
+has died.
 
 ## 8. Reflexes and policy
 
 Some choices happen *inside* an episode, where no controller is consulted:
 when to drink a potion, when a party leader calls a retreat, which tavern
-conversations a player has, what they let slip in them, and whether a fight
-waits for them. These are **reflexes**, and they work the same for every
-player:
+conversations a player has, what they let slip in them, whether to fight what they
+saw first, where they sleep away from home, and whether a fight waits for them.
+These are **reflexes**, and they work the same for every player:
 
 ```rust
 pub struct Policy {
-    pub potion_below: Permille,     // HP fraction at which to drink
-    pub retreat_below: Permille,    // HP fraction (any member) at which a led group retreats
-    pub tavern_talk: u8,            // conversations wanted per session (0–4)
-    pub share: ShareMode,           // Open | Guarded | Secretive
+    pub potion_below: Permille,      // HP fraction at which to drink
+    pub retreat_below: Permille,     // HP fraction (any member) at which a led group retreats
+    pub tavern_talk: u8,             // conversations wanted per session (0–4)
+    pub share: ShareMode,            // Open | Guarded | Secretive
+    pub fights: FightMode,           // Habit (a fight never waits) | ByHand (each choice is asked for)
     pub encounters: EncounterPolicy, // AvoidStronger | TakeWeaker | AlwaysFight
-    pub fights: FightMode,          // Habit (a fight never waits) | ByHand (each choice is asked for)
+    pub lodging: Lodging,            // Rough | Bunk | Room: where they rest away from a home
 }
 ```
 
-- Heuristic players derive their `Policy` from traits at each daily review.
-- External players start with a default policy (`tavern_talk` 1, `share`
-  open, `fights` habit, thresholds from the tuning block) and change it with
-  the act `set-policy`. A `tavern_talk` above 4 is `invalid-params`. Tavern
-  sharing follows the same `share` rules for every controller: Open allows
-  eligible held facts; Guarded withholds secrecy ≥ 300 even from friends;
-  Secretive allows only reputation, and of people says only who has died. Held values
-  are shared unchanged, including misinformation. The resolver never
-  fabricates a value: lying requires an explicit `tell` with a supplied `value`.
+- Every player starts with the same policy: thresholds from the tuning block
+  (`default-potion-below`, `default-retreat-below`), `tavern_talk` 1, `share` open,
+  `fights` habit, `encounters` avoid-stronger and `lodging` bunk. It changes only
+  through the act `set-policy`; a `tavern_talk` above 4 is `invalid-params`.
+- Heuristic players derive thresholds, tavern talk, share mode and lodging from their
+  traits and circumstances at each decision and submit `set-policy` when it differs.
+  They leave `fights` and `encounters` as set.
+- Tavern sharing follows the same `share` rules for every controller: Open allows
+  eligible held facts; Guarded withholds secrecy ≥ 300 even from friends; Secretive
+  allows only reputation, and of people says only who has died. Held values are shared
+  unchanged, including misinformation. The resolver never fabricates a value: lying
+  requires an explicit `tell` with a supplied `value`.
 - What two people who talk pass each other of the people they know follows the same
   `share`: everything, or for Secretive only deaths.
+- The encounter policy applies only when a side notices its opponent first, and a
+  party follows its leader's: `avoid-stronger` declines a creature whose level is
+  above the leader's, `take-weaker` one whose level is equal or above, and
+  `always-fight` enters. Members whose own policy was overridden remember it.
 
 This keeps "no protagonist exceptions" honest: the human has the same
 reflexes as everyone else, and controls them through the same verb set.
-
-Encounter policy is a shared reflex, updated through `set-policy` and returned
-in `SelfStatus.policy`. With the drop, the party follows its leader’s policy:
-`avoid-stronger` declines stronger creatures, `take-weaker` declines equal or
-stronger ones, and `always-fight` enters. The default is `avoid-stronger`.
-
-## Social/psychological contract (version 27)
-
-Beliefs project `EvidenceStatus` and `retained_confidence`. Known lineage and observation time survive Tell, guides and paid information; `cite_source` defaults true on an assertion and can be set false. Auditor lineage is excluded. Relationships project four reliability domains and aggregate kept/broken counts. Nerve state projects bounded loss-specific records and support availability. Acute response recovery is chronicled as `nerve-recovered`.
-
-`SetRomanticPreference` and `SetSupportAvailability` configure private willingness. Marriage proposals carry `exclusive`. Marriage roles are `first_spouse` and `second_spouse`, independent of gender. Reconciliation names an accusation `incident`; agreeing to it supplies contact, while `ForgiveIncident` is a separate unilateral judgment. The client commands are `romantic-preference any|men|women|none`, `support-availability available|unavailable`, and `forgive-incident EVENT`.
-
-Protocol 27, pack 52 and snapshot 47 explicitly reject older incompatible data. There is no migration that fabricates observations, support history or consent. Existing run files retain format 15 but must carry their matching packs, executable and snapshots.
