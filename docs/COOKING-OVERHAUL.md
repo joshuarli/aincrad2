@@ -1,6 +1,6 @@
 # Cooking overhaul: the world eats what its cooks make
 
-Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 (cooking as the default, hosting), C3 (restaurants, stalls, bars), C6.2/C6.3 (breweries, vintages), C5.1/C5.2 (apprenticeship), C7 (hunting game) and C8 (gardening) implemented on their lanes, awaiting the integrator's checks and measurement. The other phases are in lanes or not started.** This is one monolithic campaign. It is
+Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 (cooking as the default, hosting), C3 (restaurants, stalls, bars), C6.2/C6.3 (breweries, vintages), C5.1/C5.2 (apprenticeship), C7 (hunting game), C8 (gardening) and lane X3 (mixed drinks made to order, C6.8 the rumour market, C6.9 songs, C6.10 bartenders who hear things) implemented on their lanes, awaiting the integrator's checks and measurement. The other phases are in lanes or not started.** This is one monolithic campaign. It is
 written to be handed to an agent that works alone, start to finish, with no one to ask.
 Revised after a review of the first draft: the headline metric is now defined exactly (§11.1),
 completion has three outcomes and logged exceptions cannot satisfy a locked requirement
@@ -1898,3 +1898,92 @@ casks and says no `cask-cups` is refused at load (`validate_runtime`); test fixt
 set `Content.brewing` (the crafting fixture now does). (5) The
 gatherer's offer depends on someone holding forage fruit, honey or herbs beside a known brewer; it
 may rarely fire until gardening and hunting add sources.
+
+### X3 (implementer): mixed drinks to order, the rumour market, songs, bartenders who hear things - 2026-10-09
+
+**Outcome: delivered, unverified.** Built under the owner's rule (features first; the integrator runs every
+test, batch, gate read and determinism check). Nothing written here was run: the workspace compiles with its
+tests (`cargo check --profile iteration-test --workspace --tests`), `cargo xtask lint-floats` and `lint-banned`
+pass, and `a2-cardinal build content` compiles the world pack (`content/ids.lock` regenerated at each step).
+Base: main at ffb6fa0a (C1-C3, C5.1/C5.2, C6.2/C6.3, C7, C8). Decisions X3.1 to X3.4 in section 14. Commits:
+09c13253 (design notes), d8026bc1 (X3.1), b801e9f5 (X3.2), 01bfdb8e (X3.3), 2ab4b7cc (X3.4) and this entry.
+
+**Built.** (X3.1, the C3 leftover) A bar mixes to order a drink it does not stock: an `order` for a drink of the
+mixing craft made at once at a kitchen without a cask that the keeper holds none of at that grade has the keeper
+mix it there from their makings (the counter is the station: no fee, no bout), in the places of the shift its
+minutes take; the keeper practises and an apprentice at hand has their lesson. Quotes mark it `mixed`. Four mixed
+drinks made of a drink and shop makings (mulled wine, cider punch, ale flip, shandy) with codex lines and icons;
+cardinal admits a drink as an ingredient only of a drink mixed at once. Bartenders list what their makings make
+and lay in an hour's rounds when they have nothing to pour. (X3.2, C6.8) The rumour market: a bar's keeper posts
+rumours (`post-rumours`: facts held surely, of a kind with a price, named but not told) and anyone at the bar while
+it is kept buys one (`buy-rumour`), paid on the spot, told as any telling, a place of the shift, a sale of
+knowledge, chronicled `rumour-sold`. News comes in by the ordinary paid exchange: `fact-buyers` asks a bartender
+serving here first, and a bartender weighs news they lack at `rumour-resale`. The keeper posts the dearest of what
+they hold; a patron buys what bears on them (a warning about something in their pantry, a belief their plan rests
+on, where their next tempering's material is found). (X3.3, C6.9) Songs: `make-song` makes a song of another's
+deed the maker holds surely and that weighs at least `song-weight`, in a town whose tavern holds sessions; each
+session sings every song of the town to everyone but its subject, before the talk, at `song-confidence`, as the
+maker's account one hop on (hearing it again adds nothing); bartenders make songs of the loudest admired deeds they
+hold. (X3.4, C6.10) Bartenders hear things: a drink at a bar is a word with the bartender (the conversation rule
+and news of people, once a day for a pair); a regular may let a kept belief slip to them (`confide-drunk`,
+`confide-sober`; `heard-at-the-bar`); the bartender tells each drinker `bar-talk` of what they hold that their own
+share policy allows, not heard from that drinker and not sold over the counter. The text client has the bar's acts.
+
+**Contract changes.** `PROTOCOL_VERSION` 32 -> 33: acts `post-rumours`, `buy-rumour`, `make-song`;
+`CounterServing.mixed`, `CounterQuote.rumours`, `CounterStatus.rumours` and `LocalLife.songs` (`SongHere`), all
+`serde(default)`; `tests/conformance/bar.json`; docs/protocol.md. The existing protocol test of a counter quote's
+wire form was changed to the new fields (the wire did change). `PACK_FORMAT` 59 -> 60: `Content.bar` (`BarDef`:
+rumour lines and resale, songs per town, song weight, confidence and days, regular familiarity, confide chances,
+bar talk; `content/rules/world/bar.kdl`), three verbs, four chronicle kinds, four drinks. `SAVE_FORMAT` 53 -> 54:
+`Counter.rumours` (Counter 48 -> 72 B inline, at most 64 B backing), `World.songs` (28 B a song, at most four a
+town); size notes in docs/architecture.md. Chronicle kinds with sentence, weight and schema: `rumour-sold` 150,
+`song-made` 500, `song-sung` 0, `heard-at-the-bar` 350. Tuning trace: `Served.mixed`. No new `RngTag` (the bar's
+slip draws on the `fare` stream with the existing `secret-slip` and `slipped-secret` draw kinds, keyed apart from
+a session's). The shipped verb count in `floor_pack_roundtrip_and_stable_ids` follows the additions (107 -> 110), and
+the cardinal refusal message for a recipe's ingredient changed with the new rule (its table test follows). Shared
+code touched: `plan_make` became `plan_work` with an `at_counter` flag and its grade rule moved to `work_grade`
+(crafting.rs); the gossip session's topic context moved to `TopicContext::of_player` (social.rs, topics.rs);
+`gossip_knowledge` became `pub(crate)`; `fact-buyers` (methods.rs); the incoming fact's worth (social.rs).
+
+**Tests written (none run).** sim `life::counter::tests::` `a_bar_mixes_to_order_a_drink_it_does_not_stock_from_its_keepers_makings`,
+`a_mix_the_keeper_cannot_make_is_refused_with_nothing_moved`, `a_mix_spends_the_shift_by_its_minutes`,
+`a_bar_sells_the_rumours_its_keeper_posts_and_the_buyer_learns_what_they_say_only_once_paid`,
+`a_rumour_is_refused_whole_when_it_cannot_be_sold`, `a_warning_bought_at_the_bar_changes_what_a_hungry_person_eats`
+(paired, C6.8 evidence), `a_regular_lets_a_secret_slip_to_the_bartender_and_the_bartender_passes_on_what_they_hear`,
+`a_secret_heard_at_the_bar_is_sold_on_and_changes_what_its_buyer_does` (paired, C6.10 evidence); sim
+`life::songs::tests::` `a_song_is_made_only_of_a_deed_held_and_loud_enough_and_gives_way_to_newer_ones`,
+`a_song_reaches_the_whole_room_and_its_hero_is_welcomed_by_those_who_heard_it` (paired, C6.9 evidence); agent
+`life::counter::tests::a_bartender_offers_what_they_can_mix_and_lays_in_the_makings_for_an_hours_rounds`,
+`life::bar::tests::` `a_keeper_posts_the_dearest_news_they_hold_and_a_patron_buys_what_bears_on_them`,
+`a_bartender_weighs_news_they_lack_at_what_it_will_fetch`, `a_bartender_makes_a_song_of_the_loudest_admired_deed_they_hold_not_sung_here`;
+cardinal `life::tests::a_drink_is_an_ingredient_only_of_a_drink_mixed_at_once`; protocol
+`counter::tests::rumour_acts_are_kebab_case_on_the_wire`, `the_shared_bar_fixture_roundtrips`; worldlab
+`bar_markers::tests::` (four readers).
+
+**Watch rows added** (docs/BALANCE-MARKERS.md, readers in `crates/worldlab/src/bar_markers.rs`, bands proposed
+before any measurement): Drinks mixed to order, of drinks poured over a counter (The economy); Rumours sold over a
+bar's counter in the week, per 100 living, and Secrets let slip to a bartender in the week, per 100 living, with how
+many were later sold on (Knowledge); Deeds first heard in a tavern song in the week, per 100 living (Renown).
+
+**For the integrator to run and read.** Focused: a2-sim `life::counter`, `life::songs`, `social`, `life::crafting`
+(the `plan_work` refactor), `memory`; a2-agent `life::counter`, `life::bar`, `life::larder`, `social`, `methods`;
+a2-cardinal `life::tests`, `floor_pack_roundtrip_and_stable_ids`, the telling compile; a2-protocol; a2-worldlab
+`bar_markers`, `balance_markers`, `meal_share`. Then the three-seed batch and `worldlab health --json`: the four new
+watch rows; `drinks_mixed_to_order` in the meal readings; the chronicle counts of `rumour-sold`, `song-made`,
+`song-sung`, `heard-at-the-bar`; the existing knowledge rows (paid sales of knowledge, tellings) and renown rows
+(fame, deeds known), which the songs and the bar's talk move; and `cargo xtask determinism` (new causal state and
+decisions). Register rows C6.8, C6.9 and C6.10: the paired scenarios above are their evidence.
+
+**Known risks and open points.** (1) `a2-cardinal build-telling content` stops on a gap that predates this lane
+(`reason-stalking-experience`, a consideration of the hunting work with no telling template), so the new sentences
+were checked only by the token rule they follow. (2) A drink at a bar now applies the conversation rule once a day
+for a pair and passes a fact each drink: familiarity, gossip volume and the "tellings" rows may move. (3) The
+bartender's talk tells the first fact in topic order, so every drinker of an evening may hear the same one; a
+bartender who posts rumours keeps those out of the talk. (4) Rumour buying is narrow by design (a warning about
+something held, a plan's assumption, a missing material's source), so the rumour row may read low; widening it is
+agent work. (5) Songs are made only by bartenders and only in towns with a bar being kept; few bars means few songs.
+(6) `fact-buyers` now prefers a bartender serving where a seller stands, which changes which proposals brokers send.
+(7) Merge: the tavern lane edits `social.rs` gossip, `life/tavern.rs`, `chronicle-tavern.kdl`, protocol `turn.rs`
+and `observation.rs`, `native_chronicles.rs`, `runtime.rs` names; every edit here to shared registries is an append
+(verb, resolver and chronicle lists, `KEYED`, `LocalLife`, the `Act` enum), and the version numbers above are by one
+from this tree. No calibration override slots were added for the bar's rules (they are content, as brewing's are).
