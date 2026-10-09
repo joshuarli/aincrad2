@@ -70,8 +70,9 @@ ended earlier has no reading for a later day), cooks by place, the cooks' profic
 pantries at each checkpoint, cooking minutes against all captured actor minutes, the fed share
 of person-days and who was hungry, and where col came from and went. The capture follows a
 serving through trades without extending the lot system, so ordinary meals have a maker on
-record whatever the lot bounds are. The economy marker "Meals eaten that a player cooked"
-reads the fresh-meal share from the same records over the trailing seven days. `experiments/longevity.kdl` turns off the
+record whatever the lot bounds are. The economy gate marker "Fresh-meal share: dishes a person
+cooked for a sitting, of every serving of food eaten" reads the fresh-meal share from the same
+records over the trailing seven days. `experiments/longevity.kdl` turns off the
 run's end at the highest floor's boss so the world can be read to its day cap.
 `meals.carry` counts the cooked servings held outside an open sitting in the final world and at
 every checkpoint (none, by the carry rule), the servings lost uneaten, and the departures from a
