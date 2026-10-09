@@ -1380,12 +1380,11 @@ pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()
             if pack.work.iter().filter(|profile|profile.kind==a2_battle::work::Kind::Line&&profile.fish.as_ref()==Some(name)).count()!=1 {problems.push(format!("named fish {name} requires exactly one line bout"));}
         }
         if pack.work.iter().filter(|profile|profile.kind==a2_battle::work::Kind::Cooking&&profile.default).count()!=1 {problems.push("cooking requires exactly one default work profile".into());}
-        // A game is taken in one bout of stalking, and a stalking bout takes only game the world has.
+        // A game is taken in one bout of stalking. The bouts name the game of every floor, so a pack
+        // built from fewer floors has bouts that name game it does not hold; only the game it holds
+        // must be taken.
         for game in &world.game {
             if pack.work.iter().filter(|profile|profile.kind==a2_battle::work::Kind::Stalk&&profile.game.contains(&game.name)).count()!=1 {problems.push(format!("game {} requires exactly one stalking bout",game.name));}
-        }
-        for profile in pack.work.iter().filter(|profile|profile.kind==a2_battle::work::Kind::Stalk) {
-            for name in profile.game.iter().filter(|name|!world.game.iter().any(|game|game.name==**name)) {problems.push(format!("stalking bout {} takes {name}, which is no game of the world",profile.name));}
         }
     }
     // A trap's wound is an ordinary one: a part of a person's body and a wound, by the names the battle rules give them.
