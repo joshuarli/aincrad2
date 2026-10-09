@@ -34,7 +34,7 @@ content/
   rules/
     world/                 tuning, verbs, goals, methods, careers, considerations, traits,
                            facts, social, skills, chronicle kinds, storylets, population,
-                           conditions, habits, scales, crafting, guilds, nerve ...
+                           conditions, habits, scales, crafting, brewing, guilds, nerve ...
     battle/                rules, statuses, bodies, body plans, doctrines, actions, cues,
                            armor, people, stock creatures, the bridge
     text/                  settings, strikes, consequences, endings, states, storylets,
@@ -58,7 +58,9 @@ content/
       field-boss.kdl       the boss that bars the labyrinth (not floor 1)
       boss.kdl             the floor's boss: world, fight, bridge entry and telling
       bestiary/            one file per creature or creature family
-      items.kdl  quests.kdl  town.kdl  dwellings.kdl  lodgings.kdl  workshop.kdl
+      items.kdl  quests.kdl  town.kdl (with each town's `cellar`: what its water,
+                           grain and fruit do to a kind of drink laid down there)
+      dwellings.kdl  lodgings.kdl  workshop.kdl
       larder.kdl  waters.kdl  library.kdl  making.kdl  shelf.kdl  dungeon.kdl
       moments.kdl  whimsy-larder.kdl
       codex.kdl  whimsy-codex.kdl   what is said of the floor's things (pack "codex")
