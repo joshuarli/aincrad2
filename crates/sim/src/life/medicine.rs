@@ -114,9 +114,10 @@ impl World {
     /// open, fouled by what made it, and dressed only if it was bound in the fight, at
     /// `bound` quality.
     pub(crate) fn open_wound(&self,wound:&mut Wounding,foul:u8,bound:u8) {
-        if !self.content.medicine.on()||!self.breaks_skin(wound.wound) {return;}
+        if !self.content.medicine.on()||wound.wound.is_none()&&wound.condition!=a2_battle::record::Condition::Gone||!self.breaks_skin(wound.wound) {return;}
         wound.foul=foul;wound.tended=self.time;
-        wound.dressing=if wound.treated {bound.clamp(1,5)} else {0};
+        let bled=wound.wound.is_some_and(|kind|self.battle.wounds[usize::from(kind)].treat_tags.iter().position(|tag|self.battle.tags[tag.index()]=="treat:bleed").is_some_and(|dimension|wound.care&(1u64<<dimension)!=0));
+        wound.dressing=if wound.treated||bled {bound.clamp(1,5)} else {0};
         wound.open_until=Some(self.time);
         let (mends,closes)=self.healing(wound,wound.dressing,None);
         if wound.mends.is_some() {wound.mends=mends;}
@@ -439,7 +440,15 @@ impl World {
             let sets=if rules.on() {self.care_sets(&wound,plan.hand)} else {wound.untended(&self.battle)};
             let dresses=rules.on()&&wound.open(self.time)&&wound.dressing<plan.quality;
             if !sets&&!dresses {continue;}
-            if sets {wound.treated=true;}
+            if let Some(kind)=wound.wound {
+                let def=&self.battle.wounds[usize::from(kind)];
+                for (dimension,tag) in def.treat_tags.iter().enumerate() {
+                    let name=&self.battle.tags[tag.index()];
+                    if sets&&name!="treat:bleed"||dresses&&name=="treat:bleed" {wound.care|=1u64<<dimension;}
+                }
+                let needed=if def.treat_tags.len()==64 {u64::MAX} else {(1u64<<def.treat_tags.len())-1};
+                wound.treated=wound.care&needed==needed;
+            } else if sets||dresses {wound.treated=true;}
             if dresses {wound.dressing=plan.quality;wound.tended=self.time;dressed+=1;}
             if rules.on() {
                 let (mends,closes)=self.healing(&wound,wound.dressing,plan.hand);
@@ -790,12 +799,12 @@ pub(crate) mod tests {
     fn act(world:&mut World,id:PlayerId,action:Action)->Result<(),Failure> {
         begin(world,id,action)?;
         let ends=world.players[id.index()].activity.as_ref().expect("the action began").ends;
-        world.time=ends;world.complete_episode(id);world.queue.retain(|_,event|!matches!(event,crate::state::EventKind::Wake {..}));world.decision_queue.clear();
+        world.move_clock(ends);world.complete_episode(id);world.queue.retain(|_,event|!matches!(event,crate::state::EventKind::Wake {..}));world.decision_queue.clear();
         world.players[id.index()].failures.first().cloned().map_or(Ok(()),Err)
     }
     fn instant(world:&mut World,id:PlayerId,act:Act)->Result<(),Failure> {
         let report=world.apply(id,Turn {acts:vec![act],action:Action::Wait {minutes:1}});
-        if let Some(activity)=world.players[id.index()].activity.clone() {world.time=activity.ends;world.complete_episode(id);}
+        if let Some(activity)=world.players[id.index()].activity.clone() {world.move_clock(activity.ends);world.complete_episode(id);}
         world.queue.retain(|_,event|!matches!(event,crate::state::EventKind::Wake {..}));world.decision_queue.clear();
         report.act_failures.first().map_or(Ok(()),|(_,failure)|Err(failure.clone()))
     }
@@ -1196,7 +1205,7 @@ pub(crate) mod tests {
     #[test]
     fn an_unbound_severed_part_kills_in_the_stated_time_and_a_bound_one_does_not() {
         let whole=i32::from(battle_pack().gauges[battle_pack().core.blood.unwrap().index()].max_base);
-        let carry=|blood:i32|Carryover {nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
+        let carry=|blood:i32|Carryover {equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
         let bleeding=|world:&World,id:PlayerId|world.bleeding_out(&world.players[id.index()]);
         // An arm cut off and nobody to bind it: three hours with all their blood, and dead at the end of them.
         let mut world=clinic(2);
@@ -1281,7 +1290,7 @@ pub(crate) mod tests {
     #[test]
     fn a_company_whose_leader_bleeds_out_as_they_set_off_still_arrives() {
         let whole=i32::from(battle_pack().gauges[battle_pack().core.blood.unwrap().index()].max_base);
-        let carry=Carryover {nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood:whole,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
+        let carry=Carryover {equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood:whole,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
         let mut world=clinic(2);
         {let content=std::sync::Arc::make_mut(&mut world.content);
             for name in ["party-formed","travel","travel-arrived"] {if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}}
@@ -1314,7 +1323,7 @@ pub(crate) mod tests {
         // The same fight entered with the arm already gone: once with its stump bound, once not.
         let entered=|bound:bool|{
             let mut setup=world.encounter_setup(&[ME],MonsterId(0),1,EpisodeId(0),0);
-            setup.combatants[0].injuries=vec![Injury {part:arm,wound:None,severity:3,permanent:true,treated:bound,prosthetic:None}];
+            setup.combatants[0].injuries=vec![Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:arm,wound:None,severity:3,permanent:true,treated:bound,prosthetic:None}];
             setup.combatants[0].consumables.clear();
             setup
         };

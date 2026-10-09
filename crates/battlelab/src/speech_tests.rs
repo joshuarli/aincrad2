@@ -37,7 +37,7 @@ fn run(lab: &Lab, fight: &Setup, mut instead: impl FnMut(&a2_battle::ChoiceReque
     let mut minds = Doctrine::new(&lab.pack);
     loop {
         match battle.advance() {
-            Step::Done(_) => break,
+            Step::Done(outcome) => return (battle.state().clone(),outcome.log),
             Step::Need(request) => {
                 if until(&request, battle.log()) { break; }
                 let choice = instead(&request).unwrap_or_else(|| minds.choose(&request.view));
@@ -390,7 +390,9 @@ fn a_call_out_shares_what_the_speaker_is_sure_of_about_the_enemy_in_front_of_the
 
 #[test]
 fn an_order_is_a_leaders_word_and_changes_only_what_the_side_goes_for() {
-    let lab = lab();
+    let mut lab = lab();
+    // Keep the target preference experiment independent of structural lethality.
+    for ability in &mut lab.pack.abilities {for effect in &mut ability.effects {if let Effect::Damage(spec)=effect {spec.power=a2_battle::pack::Power::Fixed(0);spec.on_hit.clear();spec.on_contact.clear();}}}
     let (order, limbs) = (ability(&lab, "order"), ability(&lab, "order-limbs"));
     let limb = lab.pack.tag("limb").unwrap();
     // A leader or not, two who weigh for themselves, and two enemies standing still: the nearer to hand already hurt.

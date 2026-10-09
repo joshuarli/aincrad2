@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::storylet::Storylet;
 
-pub const NARRATION_FORMAT: u32 = 13;
+pub const NARRATION_FORMAT: u32 = 14;
 pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -338,7 +338,7 @@ pub fn roles(key: &str) -> &'static [(&'static str, Role)] {
     const T: Role = Role::Target;
     const O: Role = Role::Other;
     match key {
-        "attack-resolved" | "exchange-run" | "damage-applied" | "wound-created" | "part-severed" | "dealt" | "left" | "spent" | "sweep" | "sweep-struck" => &[("attacker", A), ("actor", A), ("victim", T), ("target", T)],
+        "attack-resolved" | "exchange-run" | "damage-applied" | "wound-created" | "part-destroyed" | "part-severed" | "dealt" | "left" | "spent" | "sweep" | "sweep-struck" => &[("attacker", A), ("actor", A), ("victim", T), ("target", T)],
         "guard-resolved" => &[("defender", A), ("actor", A), ("attacker", T), ("target", T)],
         "switched" | "covered" | "deed" | "action-started" | "action-resolved" | "reacted" | "speech-act" | "engaged" | "disengaged" | "mercy-shown" => &[("actor", A), ("target", T)],
         "action-intent-observed" => &[("observer", A), ("actor", A), ("source", T), ("target", T)],
@@ -395,7 +395,7 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
     let person = |role: Role| match (key, role) {
         ("battle-started" | "battle-ended" | "side-resolved" | "objective-met" | "zone-changed" | "script-event" | "toll" | "meanwhile", _) => false,
         // Harm can come from nobody in particular (a bleed, a fall): only the one harmed is certain.
-        ("damage-applied" | "wound-created" | "part-severed", role) => role == Role::Target,
+        ("damage-applied" | "wound-created" | "part-destroyed" | "part-severed", role) => role == Role::Target,
         (_, Role::Actor) => true,
         ("switched" | "covered" | "deed" | "attack-resolved" | "sweep-struck" | "dealt" | "left" | "spent" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
         ("intercepted", Role::Other) => true,
@@ -413,11 +413,11 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         Hole::Parties => true,
         // A stalemate has no winners, so not even the ending can count on them.
         Hole::Winners | Hole::Losers => false,
-        Hole::Part => matches!(key, "part-condition-changed" | "part-severed" | "wound-created" | "item-recovered" | "entered-hurt" | "recall-wound"),
+        Hole::Part => matches!(key, "part-condition-changed" | "part-destroyed" | "part-severed" | "wound-created" | "item-recovered" | "entered-hurt" | "recall-wound"),
         Hole::Weapon => matches!(key, "recall-maker" | "recall-mender"),
         Hole::Maker => key == "recall-maker",
         Hole::Mender => key == "recall-mender",
-        Hole::Item => matches!(key, "item-dropped" | "item-recovered" | "weapon-worn"),
+        Hole::Item => matches!(key, "item-dropped" | "item-recovered" | "weapon-worn" | "weapon-drawn"),
         Hole::Consumable => key == "item-used",
         Hole::Armor => matches!(key, "armor-damaged"),
         Hole::Ability => matches!(key, "action-started" | "action-resolved" | "action-interrupted" | "speech-act" | "reacted" | "intent-rejected" | "attack-resolved" | "sweep"),

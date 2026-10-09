@@ -44,24 +44,39 @@ impl Battle<'_> {
         let body = &pack.bodies[fighter.body.index()];
         fighter.hands = match pack.core.grip {
             None => u8::MAX,
-            Some(grip) => body.parts.iter().enumerate().filter(|(part, def)| def.capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0) && effective(pack, body, &fighter.parts, *part) < Condition::Crippled).count() as u8,
+            Some(grip) => body.parts.iter().enumerate().filter(|(part, def)| def.capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0) && effective(pack, body, &fighter.parts, *part) < Condition::Crippled && local_capacity(pack,fighter,*part,grip)>0).count() as u8,
         };
         fighter.covered = 0;
-        for (part, def) in body.parts.iter().enumerate() {
-            let covered = fighter.parts[part].condition != Condition::Gone && fighter.gear.iter().filter(|gear| !gear.lost && gear.integrity > 0).any(|gear| match &pack.equipment[gear.def.index()].kind {
-                EquipKind::Armor(armor) => armor.covers.iter().any(|(tag, coverage)| *coverage > 0 && def.tags.contains(tag)),
+        for (part, _def) in body.parts.iter().enumerate() {
+            let covered = fighter.parts[part].condition != Condition::Gone && fighter.gear.iter().filter(|gear| !gear.lost && gear.integrity > 0 && mount_covers(pack,fighter,gear,part)).any(|gear| match &pack.equipment[gear.def.index()].kind {
+                EquipKind::Armor(armor) => armor.covers.iter().any(|(tag, coverage)| *coverage > 0 && protection_tags(body,part).contains(tag)),
                 EquipKind::Weapon(_) => false,
             });
             if covered { fighter.covered |= 1 << part; }
         }
+        let mut allocated=0u64;
         for index in 0..fighter.gear.len() {
             let gear = fighter.gear[index];
             let def = &pack.equipment[gear.def.index()];
             // A carried weapon needs a hand that can close around it; a natural one works until its part is gone.
-            let broken = if def.natural { Condition::Gone } else { Condition::Crippled };
+            let broken = Condition::Crippled;
             let mounted = gear.part.is_none_or(|part| effective(pack, body, &fighter.parts, part.index()) < broken);
             let in_hand = def.natural || !matches!(def.kind, EquipKind::Weapon(_)) || pack.core.grip.is_none_or(|grip| gear.part.is_some_and(|part| body.parts[part.index()].capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0)));
-            fighter.gear[index].usable = !gear.lost && mounted && in_hand;
+            let mut usable=!gear.lost&&mounted&&in_hand&&gear.part.is_none_or(|part|def.natural||!matches!(def.kind,EquipKind::Weapon(_))||pack.core.grip.is_none_or(|grip|local_capacity(pack,fighter,part.index(),grip)>0));
+            let mut grips=0u64;
+            if usable&&!def.natural&&let EquipKind::Weapon(weapon)=&def.kind&&let Some(grip)=pack.core.grip {
+                if let Some(part)=gear.part {grips=1u64<<part.0;}
+                if grips&allocated!=0 {usable=false;} else {
+                    for part in 0..body.parts.len() {
+                        if grips.count_ones()>=u32::from(weapon.hands.max(1)) {break;}
+                        let bit=1u64<<part;
+                        if (allocated|grips)&bit==0&&effective(pack,body,&fighter.parts,part)<Condition::Crippled&&local_capacity(pack,fighter,part,grip)>0 {grips|=bit;}
+                    }
+                    usable=grips.count_ones()>=u32::from(weapon.hands.max(1));
+                }
+            }
+            if usable {allocated|=grips;} else {grips=0;}
+            fighter.gear[index].grips=grips;fighter.gear[index].usable=usable;
         }
         let modifiers = self.modifiers(actor);
         let mut values = std::mem::take(&mut self.st.actors[actor].stats);
@@ -101,11 +116,12 @@ impl Battle<'_> {
                 Condition::Gone => 0,
             };
             // Wounds on the part take their share of what the condition left.
-            let penalty: i32 = fighter.wounds.iter().filter(|wound| wound.part.index() == part).map(|wound| pack.wounds[wound.wound.index()].penalty).sum();
-            let keep = pm(keep, (1000 - penalty).max(0));
+
             // A made part gives each capacity only as far as it was built to.
             let built = fighter.parts[part].prosthetic.map(|prosthetic| &pack.prosthetics[prosthetic.index()].capacities);
             for &(capacity, amount) in &def.capacities {
+                let penalty:i32=wound_penalty(pack,fighter,part,capacity);
+                let keep=pm(keep,(1000-penalty).max(0));
                 let restored = built.map_or(1000, |built| built.iter().find(|(known, _)| *known == capacity).map_or(0, |(_, share)| *share));
                 out[capacity.index()] += pm(pm(amount, keep), restored);
             }
@@ -227,7 +243,7 @@ impl Battle<'_> {
 
     pub(crate) fn wielded_proficiency(&self, actor: usize) -> i32 {
         let fighter = &self.st.actors[actor];
-        fighter.gear.iter().filter(|gear| !gear.lost).find_map(|gear| {
+        fighter.gear.iter().filter(|gear| gear.usable).find_map(|gear| {
             let def = &self.pack.equipment[gear.def.index()];
             match &def.kind { EquipKind::Weapon(weapon) if !def.natural => Some(self.proficiency(actor, weapon.family)), _ => None }
         }).unwrap_or(0)
@@ -328,14 +344,14 @@ pub(crate) fn open_stumps<'a>(pack: &'a BattlePack, fighter: &'a crate::state::F
     let body = &pack.bodies[fighter.body.index()];
     fighter.parts.iter().enumerate().filter(move |(part, state)| {
         let def = &body.parts[*part];
-        body.stump_bleed > 0 && state.condition == Condition::Gone && !state.bound && state.prosthetic.is_none() && def.severable
+        body.stump_bleed > 0 && def.tissues.iter().any(|tag|pack.tags[tag.index()]=="blood") && state.condition == Condition::Gone && !state.bound && state.prosthetic.is_none() && def.severable
             && !def.parent.is_some_and(|parent| fighter.parts[parent.index()].condition == Condition::Gone)
     }).map(|(part, _)| part)
 }
 
 /// Whether a combatant has a wound nobody has closed that is still losing blood, or a stump nobody has bound.
 pub(crate) fn bleeding(pack: &BattlePack, fighter: &crate::state::Fighter) -> bool {
-    fighter.wounds.iter().any(|wound| { let def = &pack.wounds[wound.wound.index()]; !wound.treated && def.bleed > 0 && (def.clots == 0 || wound.bled < def.clots) })
+    fighter.wounds.iter().any(|wound| { let def = &pack.wounds[wound.wound.index()]; fighter.parts[wound.part.index()].condition!=Condition::Gone && fighter.parts[wound.part.index()].prosthetic.is_none() && !bleeding_controlled(pack,wound) && def.bleed > 0 && (def.clots == 0 || wound.bled < def.clots) })
         || open_stumps(pack, fighter).next().is_some()
 }
 
@@ -425,4 +441,38 @@ impl Lens for TruthLens<'_, '_> {
     fn of_actor(&self, quantity: &Quantity) -> i32 {
         crate::expr::quantity(quantity, &TruthLens { battle: self.battle, who: self.actor, actor: self.actor })
     }
+}
+
+/// Treatment of bleeding does not imply treatment of an accompanying fracture.
+pub(crate) fn bleeding_controlled(pack:&BattlePack,wound:&crate::state::WoundState)->bool {
+    wound.treated||pack.wounds[wound.wound.index()].treat_tags.iter().enumerate().any(|(dimension,tag)|pack.tags[tag.index()]=="treat:bleed"&&wound.care&(1u64<<dimension)!=0)
+}
+
+pub(crate) fn local_capacity(pack:&BattlePack,fighter:&crate::state::Fighter,part:usize,capacity:CapacityId)->i32 {
+    let body=&pack.bodies[fighter.body.index()];let def=&body.parts[part];
+    let condition=effective(pack,body,&fighter.parts,part);
+    let keep=match condition {Condition::Sound=>1000,Condition::Wounded=>pack.rules.capacity_wounded,Condition::Crippled=>pack.rules.capacity_crippled,Condition::Gone=>0};
+    let penalty:i32=wound_penalty(pack,fighter,part,capacity);
+    let restored=fighter.parts[part].prosthetic.map_or(1000,|prosthetic|pack.prosthetics[prosthetic.index()].capacities.iter().find(|(id,_)|*id==capacity).map_or(0,|(_,value)|*value));
+    pm(pm(pm(def.capacities.iter().find(|(id,_)|*id==capacity).map_or(0,|(_,value)|*value),keep),(1000-penalty).max(0)),restored)
+}
+
+pub(crate) fn protection_tags(body:&BodyPlanDef,part:usize)->Vec<TagId> {
+    let mut tags=body.parts[part].tags.clone();
+    if body.parts[part].inherit_protection {if let Some(parent)=body.parts[part].parent {tags.extend(&body.parts[parent.index()].tags);}}
+    tags.sort_unstable();tags.dedup();tags
+}
+
+pub(crate) fn mount_covers(pack:&BattlePack,fighter:&crate::state::Fighter,gear:&crate::state::Gear,part:usize)->bool {
+    let body=&pack.bodies[fighter.body.index()];
+    if gear.visor_open&&matches!(&pack.equipment[gear.def.index()].kind,EquipKind::Armor(armor) if armor.occludes.iter().any(|tag|body.parts[part].tags.contains(tag))) {return false;}
+    if pack.slots[gear.slot.index()]!="head" {return true;}
+    let Some(mount)=gear.part else {return false;};
+    let body=&pack.bodies[fighter.body.index()];let mut at=Some(PartId(part as u8));
+    while let Some(here)=at {if here==mount {return true;}at=body.parts[here.index()].parent;}false
+}
+
+fn wound_penalty(pack:&BattlePack,fighter:&crate::state::Fighter,part:usize,capacity:CapacityId)->i32 {
+    let body=&pack.bodies[fighter.body.index()];
+    fighter.wounds.iter().filter(|wound|fighter.parts[wound.part.index()].prosthetic.is_none()).filter(|wound|{let mut at=Some(PartId(part as u8));while let Some(part)=at {if part==wound.part {return true;}at=body.parts[part.index()].parent;}false}).map(|wound|&pack.wounds[wound.wound.index()]).filter(|wound|wound.impairs.is_empty()||wound.impairs.contains(&capacity)).fold(0i32,|sum,wound|sum.saturating_add(wound.penalty)).clamp(0,1000)
 }

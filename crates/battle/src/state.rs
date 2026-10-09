@@ -14,6 +14,10 @@ use crate::setup::*;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct PartState {
+    pub by:Option<u16>,
+    pub cause:Option<EventId>,
+    /// Gone can mean destroyed in place or physically detached.
+    pub detached: bool,
     /// Accumulated structural damage.
     pub damage: i32,
     pub condition: Condition,
@@ -25,6 +29,9 @@ pub struct PartState {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct WoundState {
+    pub cause:Option<EventId>,
+    pub care: u64,
+    pub by: Option<u16>,
     pub part: PartId,
     pub wound: WoundId,
     pub severity: u8,
@@ -57,6 +64,9 @@ pub struct StatusState {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Gear {
+    pub visor_open:bool,
+    pub grips:u64,
+    pub dropped_at: Option<u8>,
     pub slot: EquipSlot,
     pub def: EquipmentId,
     pub integrity: i32,
@@ -99,6 +109,8 @@ pub const MAX_COSTS: usize = 3;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Action {
+    pub released:bool,
+    pub part: Option<PartId>,
     pub ability: AbilityId,
     pub via: Option<u8>,
     pub item: Option<ItemRef>,
@@ -295,6 +307,9 @@ pub struct ZoneState {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct State {
+    pub impacts:Vec<crate::record::ImpactRecord>,
+    pub deaths: Vec<DeathRecord>,
+    pub phases: Vec<PhaseRecord>,
     pub tempo: crate::tempo::Tempo,
     pub seed: u64,
     pub now: u32,

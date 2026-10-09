@@ -143,7 +143,7 @@ battle {
     }
 
     // When the dust line is pawed, watch the shoulders and not the foot: hunched shoulders mean the horns are coming, and a head turned to the basin means only a drink.
-    species "bullbous-bow" body="ox" doctrine="bold" bulk=3200 tags="beast ox boss fieldboss" nerve="enraged-by-parts" {
+    species "bullbous-bow" decisive=#true commander=#true body="ox" doctrine="bold" bulk=3200 tags="beast ox boss fieldboss" nerve="enraged-by-parts" {
         attribute "might" 17
         attribute "agility" 9
         attribute "endurance" 16

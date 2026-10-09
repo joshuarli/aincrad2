@@ -34,42 +34,52 @@ battle {
     slot "tail"
 
     body-plan "kobold-lord" engage=4 {
-        part "torso" weight=34 integrity=260 tags="vital torso" vital-share=1000 {
+        part "torso" weight=34 integrity=260 tags="vital torso" vital-share=1000 tissues="flesh blood nerve bone tendon" height=1 {
             capacity "breath" 1000
             slot "torso"
+            slot "belt"
             slot "natural"
         }
-        part "head" parent="torso" weight=4 integrity=150 tags="vital head sense" vital-share=1500 {
-            capacity "vision" 1000
+        part "head" parent="neck" weight=4 integrity=150 tags="vital head sense" vital-share=1500 tissues="flesh blood nerve bone tendon brain" height=2 severable=#true {
+            capacity "vision" 0
+            capacity "hearing" 1000
             slot "head"
         }
-        part "left-arm" parent="torso" weight=9 integrity=75 tags="limb arm" severable=#true vital-share=500 side="left" {
+        part "left-arm" parent="torso" weight=9 integrity=75 tags="limb arm" severable=#true vital-share=500 side="left" tissues="flesh blood nerve bone tendon" height=1 {
             slot "arms"
         }
-        part "left-hand" parent="left-arm" weight=4 integrity=45 tags="limb arm hand" severable=#true vital-share=300 side="left" {
+        part "left-hand" parent="left-arm" weight=4 integrity=45 tags="limb arm hand" severable=#true vital-share=300 side="left" tissues="flesh blood nerve bone tendon" height=1 {
             capacity "grip" 1000
             slot "off-hand"
         }
-        part "right-arm" parent="torso" weight=9 integrity=75 tags="limb arm" severable=#true vital-share=500 side="right"
-        part "right-hand" parent="right-arm" weight=4 integrity=45 tags="limb arm hand" severable=#true vital-share=300 side="right" {
+        part "right-arm" parent="torso" weight=9 integrity=75 tags="limb arm" severable=#true vital-share=500 side="right" tissues="flesh blood nerve bone tendon" height=1
+        part "right-hand" parent="right-arm" weight=4 integrity=45 tags="limb arm hand" severable=#true vital-share=300 side="right" tissues="flesh blood nerve bone tendon" height=1 {
             capacity "grip" 1000
             slot "main-hand"
         }
-        part "left-leg" parent="torso" weight=13 integrity=95 tags="limb leg" severable=#true vital-share=600 side="left" {
+        part "left-leg" parent="torso" weight=13 integrity=95 tags="limb leg" severable=#true vital-share=600 side="left" tissues="flesh blood nerve bone tendon" height=0 {
             capacity "mobility" 1000
             capacity "balance" 1000
             slot "legs"
         }
-        part "right-leg" parent="torso" weight=13 integrity=95 tags="limb leg" severable=#true vital-share=600 side="right" {
+        part "right-leg" parent="torso" weight=13 integrity=95 tags="limb leg" severable=#true vital-share=600 side="right" tissues="flesh blood nerve bone tendon" height=0 {
             capacity "mobility" 1000
             capacity "balance" 1000
         }
         // The tail has a moment of its own to strike in, and loses it when it is broken.
-        part "tail" parent="torso" weight=11 integrity=24 tags="limb tail" severable=#true vital-share=400 source=1 {
+        part "tail" parent="torso" weight=11 integrity=24 tags="limb tail" severable=#true vital-share=400 source=1 tissues="flesh blood nerve bone tendon" height=0 {
             slot "tail"
         }
         threshold "wounded" share=300
         threshold "crippled" share=600
+        part "left-eye" parent="head" weight=1 integrity=20 tags="eye sense" tissues="flesh blood nerve eye" height=2 vital-share=0 inherit-protection=#true {
+            capacity "vision" 500
+        }
+        part "right-eye" parent="head" weight=1 integrity=20 tags="eye sense" tissues="flesh blood nerve eye" height=2 vital-share=0 inherit-protection=#true {
+            capacity "vision" 500
+        }
+        part "neck" parent="torso" weight=1 integrity=45 tags="neck limb" tissues="flesh blood bone tendon nerve" severable=#true height=2 vital-share=600
+
     }
 
     cue "axe-hauled-back"
@@ -130,6 +140,7 @@ battle {
         interrupt by="stagger"
         cooldown 300
         aimable
+        restricted "head"
     }
 
     // The tail's own: everyone in front of him at once, at knee height.
@@ -141,6 +152,7 @@ battle {
         telegraph at=0 cue="tail-coiled" specificity=1
         telegraph at=9 cue="tail-whipping" specificity=2
         cooldown 220
+        height 0
     }
 
     ability "gengetsu" tags="melee basic nodachi" {
@@ -171,6 +183,7 @@ battle {
         interrupt by="stagger"
         cooldown 120
         charges 2
+        height 1
     }
 
     // The rising cut that lifts someone off their feet for what comes next.
@@ -244,8 +257,8 @@ battle {
         modifier stat="accuracy" kind="flat" amount=0
     }
 
-    equipment "lord-nodachi" slot="natural" natural=#true {
-        weapon family="nodachi" power=20 channel="slash" penetration=300 hands=0
+    equipment "lord-nodachi" slot="belt" integrity=240 {
+        weapon family="nodachi" power=20 channel="slash" penetration=300 hands=2
         modifier stat="accuracy" kind="flat" amount=0
     }
 
@@ -271,7 +284,7 @@ battle {
     doctrine "lord-axe" {
         rule do="tail-sweep"
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="skull-splitter" target="highest(threat)" aim="limb"
+        rule do="skull-splitter" target="highest(threat)" aim="head"
         rule do="guard" target="self" when="and(cmp(threat-read, ge, const(2)), cmp(threat-eta, le, const(10)), cmp(gauge-share(stamina), ge, const(400)))"
         rule do="cleave" target="highest(threat)"
         utility damage=1000 defense=300 mobility=300 idle=10
@@ -291,13 +304,13 @@ battle {
         rule do="tail-sweep"
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="tsumujiguruma" when="cmp(count(enemies), ge, const(2))"
-        rule do="ukifune" target="highest(threat)" aim="limb"
+        rule do="ukifune" target="highest(threat)" aim="head"
         rule do="gengetsu" target="highest(threat)"
         utility damage=1100 defense=100 mobility=400 idle=10
         boldness 1000
     }
 
-    species "illfang" body="kobold-lord" doctrine="lord-axe" bulk=12000 tags="kobold boss" nerve="enraged-by-parts" {
+    species "illfang" decisive=#true commander=#true body="kobold-lord" doctrine="lord-axe" bulk=12000 tags="kobold boss" nerve="enraged-by-parts" {
         attribute "might" 16
         attribute "agility" 10
         attribute "endurance" 14
@@ -307,14 +320,16 @@ battle {
         gauges "blood" "stamina" "shock" "poise" "control" "rage"
         // Half again a man's height and several times his weight: it takes that much more to
         // bleed him out, to make him reel, to knock him off his feet or to hold him.
-        scale "vitality" 2000
+        // Measured against the three-player reference: avoid an early shock
+        // collapse that prevents the drawn-blade phase from taking a turn.
+        scale "vitality" 2400
         scale "blood" 3000
-        scale "shock" 1250
-        scale "poise" 1000
+        scale "shock" 2500
+        scale "poise" 2500
         scale "control" 4000
         source "lord"
         source "tail"
-        natural "lord-nodachi"
+        carries "lord-nodachi"
         natural "lord-tail"
         carries "lord-axe"
         carries "lord-mail"
@@ -327,7 +342,7 @@ battle {
     boss mirrors-boss="Illfang the Kobold Lord" species="illfang" sentinel="ruin-kobold-sentinel" {
         phase below=1000 doctrine="lord-axe"
         phase below=500 doctrine="lord-guarded" adds=1 per=3 status="lord-wary"
-        phase below=250 doctrine="lord-nodachi" status="lord-enraged"
+        phase below=250 doctrine="lord-nodachi" status="lord-enraged" draw="lord-nodachi"
         pattern "Axe and Buckler" tag="lord-axe"
         pattern "Sentinels" tag="lord-guard"
         pattern "Nodachi" tag="nodachi"

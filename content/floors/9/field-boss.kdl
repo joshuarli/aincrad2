@@ -136,7 +136,7 @@ battle {
     }
 
     // A folded right wing against the wall precedes the beak pass; a spread wing means the road is blocked.
-    species "blackfang-wyvern" body="bird" doctrine="bold" bulk=3900 tags="bird boss fieldboss" {
+    species "blackfang-wyvern" decisive=#true commander=#true body="bird" doctrine="bold" bulk=3900 tags="bird boss fieldboss" {
         attribute "might" 16
         attribute "agility" 12
         attribute "endurance" 18

@@ -38,27 +38,27 @@ impl Battle<'_> {
             // The wound is chosen by how deep this one blow went into the part.
             let depth = share(delivered, integrity);
             let depth = if degree == Degree::Precise { pm(depth, rules.precise_depth) } else { depth };
-            // Eligible wound kinds, in id order. More kinds than this fit one blow only in a pack
-            // that should be split by channel; the excess is ignored.
-            let mut buffer = [0usize; 12];
-            let mut found = 0;
+            // All eligible wound kinds, in stable content-ID order.
+            let mut buffer = Vec::new();
             for (index, wound) in pack.wounds.iter().enumerate() {
-                if made.is_none() && found < buffer.len() && (wound.channels.is_empty() || wound.channels.contains(&channel)) && (wound.depth_min..=wound.depth_max).contains(&depth) && wound.part_tags.iter().all(|tag| def.tags.contains(tag)) { buffer[found] = index; found += 1; }
+                if made.is_none() && wound.tissues.iter().all(|tag|def.tissues.contains(tag)) && (wound.channels.is_empty() || wound.channels.contains(&channel)) && (wound.depth_min..=wound.depth_max).contains(&depth) && wound.part_tags.iter().all(|tag| def.tags.contains(tag)) { buffer.push(index); }
             }
-            let candidates = &buffer[..found];
+            let candidates = &buffer[..];
             let mut cripples = false;
+            let mut destroys = false;
             if !candidates.is_empty() {
                 // Equally valid variants are chosen by a named stream, and only when several remain.
                 let (chosen, roll) = if candidates.len() == 1 { (candidates[0], None) } else {
                     let total: u32 = candidates.iter().map(|&wound| u32::from(pack.wounds[wound].weight.max(1))).sum();
-                    let roll = stream(self.st.seed, RngTag::WoundVariant, u64::from(target_id.0), u64::from(ctx.counter) ^ (u64::from(self.st.next_event) << 32)).range(0, total);
+                    let roll = stream(self.st.seed, RngTag::WoundVariant, u64::from(target_id.0), ctx.counter).range(0, total);
                     let mut cumulative = 0;
                     (*candidates.iter().find(|&&wound| { cumulative += u32::from(pack.wounds[wound].weight.max(1)); roll < cumulative }).expect("roll is below the total"), Some(roll))
                 };
                 let wound = &pack.wounds[chosen];
                 cripples = wound.cripples;
+                destroys = wound.destroys;
                 shock += wound.shock;
-                self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: WoundId(chosen as u8), severity: wound.severity, treated: false, bled: 0 });
+                self.st.actors[target].wounds.push(crate::state::WoundState {cause:Some(event),care:0,by:by.map(|by|by as u16), part: PartId(part as u8), wound: WoundId(chosen as u8), severity: wound.severity, treated: false, bled: 0 });
                 // Only a wound that impairs the part changes what the body can do.
                 if wound.penalty != 0 { self.st.actors[target].dirty = true; }
                 let wound_event = self.emit(EventKind::WoundCreated { target: target_id, part: PartId(part as u8), kind: WoundId(chosen as u8), severity: wound.severity }, Some(event));
@@ -68,7 +68,10 @@ impl Battle<'_> {
             let portion = share(self.st.actors[target].parts[part].damage, integrity);
             // Any blow hard enough knocks a made part off; only some channels take a living one.
             let sever_at = if made.is_some() { 1000 } else { channel_def.sever_at };
-            let (to, threshold) = if portion >= sever_at { (Condition::Gone, sever_at) }
+            // Structural ruin is distinct from detachment: a fresh cutting contribution
+            // must meet the wounded threshold to finish a weakened attachment.
+            if portion>=sever_at && (made.is_some() || def.severable && channel_def.name=="slash" && depth>=body.wounded_at) {self.st.actors[target].parts[part].detached=true;}
+            let (to, threshold) = if destroys || portion >= sever_at { (Condition::Gone, sever_at) }
                 else if portion >= body.crippled_at || cripples { (Condition::Crippled, body.crippled_at) }
                 else if portion >= body.wounded_at { (Condition::Wounded, body.wounded_at) }
                 else { (Condition::Sound, 0) };
@@ -103,6 +106,7 @@ impl Battle<'_> {
         let id = self.st.actors[actor].id;
         let before: Vec<i32> = if self.tracing() { self.st.actors[actor].capacities.clone() } else { Vec::new() };
         self.st.actors[actor].parts[part].condition = to;
+        self.st.actors[actor].parts[part].by=by.map(|by|by as u16);self.st.actors[actor].parts[part].cause=Some(cause);
         if to == Condition::Gone && pack.core.tag_vital.is_some_and(|vital| body.parts[part].tags.contains(&vital)) { self.st.actors[actor].vital_lost = true; }
         // A lost part takes its armor and whatever it held; stats that read gear follow.
         self.st.actors[actor].mods_dirty = true;
@@ -110,15 +114,21 @@ impl Battle<'_> {
         if to>=Condition::Crippled && from<Condition::Crippled && let Some(by)=by {self.emit(EventKind::Deed {actor:self.st.actors[by].id,target:id,kind:crate::tempo::Deed::PartBroken},Some(event));}
         // Everything that hangs from the part shares its fate: gone with it, or useless below a break.
         let mut below = vec![part];
-        for (child, def) in body.parts.iter().enumerate().skip(part + 1) {
-            if def.parent.is_some_and(|parent| below.contains(&parent.index())) { below.push(child); }
-        }
+        for _ in 0..body.parts.len() {for (child,def) in body.parts.iter().enumerate() {
+            if !below.contains(&child)&&def.parent.is_some_and(|parent|below.contains(&parent.index())) {below.push(child);}
+        }}
         if to == Condition::Gone {
-            if body.parts[part].severable && self.st.actors[actor].parts[part].prosthetic.is_none() {
+            if self.st.actors[actor].parts[part].detached && body.parts[part].severable && self.st.actors[actor].parts[part].prosthetic.is_none() {
                 let by_id = by.map(|by| self.st.actors[by].id);
                 self.emit(EventKind::PartSevered { actor: id, part: PartId(part as u8), by: by_id }, Some(event));
+            } else {self.emit(EventKind::PartDestroyed {actor:id,part:PartId(part as u8),by:by.map(|by|self.st.actors[by].id)},Some(event));}
+            for &child in &below[1..] {
+                let old=self.st.actors[actor].parts[child].condition;
+                self.st.actors[actor].parts[child].condition=Condition::Gone;
+                self.st.actors[actor].parts[child].detached=self.st.actors[actor].parts[part].detached;
+                if old!=Condition::Gone {self.emit(EventKind::PartConditionChanged {actor:id,part:PartId(child as u8),from:old,to:Condition::Gone},Some(event));}
             }
-            for &child in &below[1..] { self.st.actors[actor].parts[child].condition = Condition::Gone; }
+            self.st.actors[actor].vital_lost=self.survival_lost(actor);
         }
         // A hand that cannot close drops what it held; worn gear leaves only with a part that is gone.
         for index in 0..self.st.actors[actor].gear.len() {
@@ -131,10 +141,15 @@ impl Battle<'_> {
             let cannot_grip = crate::stats::effective(pack, body, &fighter.parts, mount.index()) >= Condition::Crippled;
             if fighter.parts[mount.index()].condition == Condition::Gone || (held_weapon && cannot_grip) {
                 self.st.actors[actor].gear[index].lost = true;
+                self.st.actors[actor].gear[index].dropped_at=Some(self.st.actors[actor].band);
                 if !def.natural { self.emit(EventKind::ItemDropped { actor: id, equipment: gear.def, slot: gear.slot }, Some(event)); }
             }
         }
         self.refresh(actor);
+        for clock in 0..self.st.actors[actor].clocks.len() {
+            let state=&self.st.actors[actor].clocks[clock];
+            if state.phase==crate::state::Phase::Startup&&state.action.is_some_and(|action|!action.released&&(action.via.is_some_and(|via|!self.st.actors[actor].gear[usize::from(via)].usable)||state.part.is_some_and(|part|crate::stats::effective(pack,body,&self.st.actors[actor].parts,part.index())>=Condition::Crippled))) {self.cancel_source(actor,clock as u8,event);}
+        }
         if self.tracing() {
             for (capacity, &old) in before.iter().enumerate() {
                 let new = self.st.actors[actor].capacities[capacity];
@@ -153,7 +168,7 @@ impl Battle<'_> {
             for actor in 0..self.st.actors.len() {
                 let fighter = &self.st.actors[actor];
                 if !matches!(fighter.life, LifeState::Active | LifeState::Downed) { continue; }
-                let vital_gone = fighter.vital_lost;
+                let vital_gone = self.survival_lost(actor);
                 let bled_out = pack.core.blood.is_some_and(|blood| fighter.gauges[blood.index()].present && fighter.gauges[blood.index()].cur == 0);
                 let faded = fighter.life == LifeState::Downed && !fighter.stable && pack.rules.downed_upkeeps > 0 && fighter.downed_for >= pack.rules.downed_upkeeps.saturating_add(if self.standard(actor,crate::guild::Standard::NoOneLeftBehind) {pack.rules.guild_rescue_upkeeps} else {0});
                 if vital_gone || bled_out || faded {
@@ -177,13 +192,14 @@ impl Battle<'_> {
         let fighter = &self.st.actors[actor];
         let body = &pack.bodies[fighter.body.index()];
         let grip = pack.core.grip?;
-        let hands = self.usable_hands(actor);
-        let gear = fighter.gear.iter().position(|gear| gear.lost && match &pack.equipment[gear.def.index()].kind {
+        let occupied=fighter.gear.iter().filter(|gear|!gear.lost&&gear.usable).fold(0u64,|mask,gear|mask|gear.grips);
+        let hands = self.usable_hands(actor).saturating_sub(occupied.count_ones() as u8);
+        let gear = fighter.gear.iter().position(|gear| gear.lost && gear.dropped_at==Some(fighter.band) && match &pack.equipment[gear.def.index()].kind {
             EquipKind::Weapon(weapon) => !pack.equipment[gear.def.index()].natural && weapon.hands <= hands,
             EquipKind::Armor(_) => false,
         })?;
-        let holding = |part: usize| fighter.gear.iter().any(|gear| !gear.lost && gear.part == Some(PartId(part as u8)) && matches!(pack.equipment[gear.def.index()].kind, EquipKind::Weapon(_)) && !pack.equipment[gear.def.index()].natural);
-        let hand = (0..body.parts.len()).find(|&part| body.parts[part].capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0) && crate::stats::effective(pack, body, &fighter.parts, part) < Condition::Crippled && !holding(part))?;
+        let holding = |part: usize| occupied&(1u64<<part)!=0;
+        let hand = (0..body.parts.len()).find(|&part| body.parts[part].capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0) && crate::stats::effective(pack, body, &fighter.parts, part) < Condition::Crippled && crate::stats::local_capacity(pack,fighter,part,grip)>0 && !holding(part))?;
         Some((gear, hand))
     }
 
@@ -208,7 +224,7 @@ impl Battle<'_> {
         let id = self.st.actors[actor].id;
         // Whatever was being watched from any part of it is over, and counts as watched.
         for clock in 0..self.st.actors[actor].clocks.len() { self.forget_intents(id, clock as u8); }
-        for clock in &mut self.st.actors[actor].clocks { clock.generation += 1; clock.action = None; clock.phase = crate::state::Phase::Idle; }
+        for clock in &mut self.st.actors[actor].clocks {if !clock.action.is_some_and(|action|action.released&&action.resolve_at==self.st.now) {clock.generation += 1;clock.action=None;clock.phase=crate::state::Phase::Idle;}}
         if self.st.pending.is_some_and(|(pending, _)| usize::from(pending) == actor) { self.st.pending = None; }
         self.disengage_all(actor);
         self.st.actors[actor].protecting = None;
@@ -219,7 +235,7 @@ impl Battle<'_> {
     fn allies_see_fall(&mut self, actor: usize, loss: i32, cause: EventId, by: Option<usize>) {
         let pack = self.pack;
         let side = self.st.actors[actor].side;
-        let leader = self.st.actors[actor].leader||pack.species[self.st.actors[actor].species.index()].nerve==crate::tempo::NerveProfile::Sentinel;
+        let leader = self.st.actors[actor].leader||pack.species[self.st.actors[actor].species.index()].commander;
         for ally in 0..self.st.actors.len() {
             if ally == actor || self.st.actors[ally].side != side || self.st.actors[ally].life != LifeState::Active { continue; }
             self.st.actors[ally].moments[Moment::AllyFell as usize] = self.st.now + 1;
@@ -242,15 +258,23 @@ impl Battle<'_> {
         let id = self.st.actors[actor].id;
         let killer = self.st.actors[actor].last_attacker.map(usize::from);
         let event = self.emit(EventKind::Died { actor: id, by: killer.map(|killer| self.st.actors[killer].id) }, Some(cause));
+        self.st.deaths.push(crate::setup::DeathRecord {target:id,by:killer.map(|killer|self.st.actors[killer].id),cause:event});
+        if self.pack.species[self.st.actors[actor].species.index()].decisive&&self.st.actors[actor].vitality_start>0 {
+            let side=self.st.actors[actor].side;
+            let milestone=self.emit(EventKind::BossDefeated {actor:id,by:killer.map(|killer|self.st.actors[killer].id),side:self.st.sides[usize::from(side)].id},Some(event));
+            // Encounter significance is objective, independent of witnesses and attribution.
+            let sign=match side {0=>-1,1=>1,_=>0};
+            if sign!=0 {let relative=self.st.tempo.tide*sign;let after=(relative+self.pack.rules.tempo_tide_step).max(self.pack.rules.tempo_tide_surging).min(self.pack.rules.tempo_tide_bound);self.move_tide((after-relative)*sign,id,milestone);}
+        }
         self.remove_from_fight(actor);
-        if let Some(killer) = killer {
+        if let Some(killer) = killer && self.st.actors[killer].side!=self.st.actors[actor].side {
             self.st.actors[killer].kills += 1;
             self.st.actors[killer].last_hit = true;
             for helper in self.st.actors[actor].attackers.clone() { if usize::from(helper) != killer { self.st.actors[usize::from(helper)].assists += 1; } }
         }
         // Allies already felt the fall when the combatant went down.
         if !was_down { self.allies_see_fall(actor, self.pack.rules.morale_ally_fell, event, killer); }
-        if let Some(killer) = killer { self.fire(TriggerKind::Kill, killer, Some(actor), None, event, 1); }
+        if let Some(killer) = killer && self.st.actors[killer].side!=self.st.actors[actor].side { self.fire(TriggerKind::Kill, killer, Some(actor), None, event, 1); }
     }
 
     pub(crate) fn down(&mut self, actor: usize, cause: EventId) {

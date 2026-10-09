@@ -30,9 +30,9 @@ fn same_observables(pack: &BattlePack, a: &Battle<'_>, b: &Battle<'_>, viewer: A
 /// decisions were compared before the fights observably diverged, or the leak.
 pub fn compare(pack: &BattlePack, twin: &Twin) -> Result<usize, String> {
     let mut a = Battle::new(pack, &twin.a, Recorder::Log);
-    let mut state: State = postcard::from_bytes(&Battle::new(pack, &twin.b, Recorder::Log).snapshot()).map_err(|error| error.to_string())?;
+    let original=Battle::new(pack,&twin.b,Recorder::Log);let header=original.snapshot()[..40].to_vec();let mut state=original.state().clone();
     (twin.edit)(pack, &mut state);
-    let mut b = Battle::restore(pack, &postcard::to_allocvec(&state).map_err(|error| error.to_string())?);
+    let mut b = Battle::restore(pack, &postcard::to_extend(&state,header).map_err(|error| error.to_string())?);
     let mut doctrine = Doctrine::new(pack);
     let mut compared = 0;
     loop {

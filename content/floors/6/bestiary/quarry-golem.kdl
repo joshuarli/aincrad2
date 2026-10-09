@@ -67,7 +67,7 @@ battle {
     }
 
     // A veteran watches a square socket in the center of its chest and leaves room beside Mason Vault; that is where the bench hammer reaches.
-    species "quarry-golem" body="giant" doctrine="mob" bulk=2050 tags="giant fodder" mirrors-monster="Quarry Golem" {
+    species "quarry-golem" body="stone-giant" doctrine="mob" bulk=2050 tags="giant fodder" mirrors-monster="Quarry Golem" {
         attribute "might" 13
         attribute "agility" 12
         attribute "endurance" 12

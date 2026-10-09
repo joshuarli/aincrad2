@@ -212,7 +212,7 @@ battle {
     }
 
     // Count the floor lines rather than the faces; the open corner closes when grit begins to move.
-    species "the-irrational-cube" body="giant" doctrine="skilled" bulk=11800 tags="giant boss fieldboss" {
+    species "the-irrational-cube" decisive=#true commander=#true body="stone-giant" doctrine="skilled" bulk=11800 tags="giant boss fieldboss" {
         attribute "might" 17
         attribute "agility" 12
         attribute "endurance" 18

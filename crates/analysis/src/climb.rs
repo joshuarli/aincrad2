@@ -74,7 +74,7 @@ mod tests {
         content.resolve_runtime().unwrap();
         let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         let last=world.floors.len()-1;
-        world.bosses[lord.index()]=BossState {hp:0,phase:0,engaged_by:None,attempts:2,fallen:Some((SimTime(3000),PlayerId(0)))};
+        world.bosses[lord.index()]=BossState {hp:0,phase:0,engaged_by:None,attempts:2,fallen:Some((SimTime(3000),PlayerId(0))),..world.bosses[lord.index()].clone()};
         world.floors[last]=FloorState {opened:Some(Opening {at:SimTime(3000),by:Some(PlayerId(0))}),reached:Some(Opening {at:SimTime(4400),by:Some(PlayerId(1))})};
         world.players[1].map.stand_in(top);world.players[1].body.location=top;world.players[1].body.level=9;
         world.players[2].map.stand_in(top);

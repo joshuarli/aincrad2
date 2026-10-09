@@ -687,6 +687,7 @@ contract! {
 
     /// The deciding combatant's own state, exactly.
     pub struct BattleSelf {
+        pub clock:u8,
         pub order_scope:BattleOrderScope,
         pub orders:Vec<BattleOrder>,
         pub incoming_switch:Option<u16>,
@@ -717,7 +718,12 @@ contract! {
     pub enum BattleOrderScope {Side,Recipients}
 
     /// Another combatant, as the decider perceives them: never their exact state.
+    pub struct BattleSourcePosture {pub clock:u8,pub part:Option<u8>,pub phase:String}
+    pub struct BattleTargetPart {pub id:u8,pub name:String}
+
     pub struct BattleOther {
+        pub visible:bool,
+        pub postures:Vec<BattleSourcePosture>,
         /// The id options name as a target.
         pub actor: u16,
         /// A person's name, or empty for a creature.
@@ -738,6 +744,7 @@ contract! {
 
     /// A blow being readied, as far as the decider could read it.
     pub struct BattleIntent {
+        pub clock:u8,
         pub source: u16,
         pub cue: String,
         /// 1 something is coming, 2 its timing is known, 3 its name is.
@@ -750,6 +757,7 @@ contract! {
 
     /// One thing the decider may do now.
     pub struct BattleOption {
+        pub parts:Vec<BattleTargetPart>,
         pub ability: String,
         pub target: Option<u16>,
         /// Kinds of body part the blow may be aimed at; empty when it cannot be aimed.

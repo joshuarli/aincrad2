@@ -460,9 +460,13 @@ struct GaugeCourse {
 
 /// Each fighter's morale at entry and exit, for the fight summary to draw beside vitality.
 /// Empty when the pack tracks no morale; a participant sees only their own.
-pub fn nerve_bars(reading: &Reading<'_>, viewpoint: Viewpoint) -> Vec<NerveBar> {
-    let source = reading.source;
-    let Some(morale) = source.pack.core.morale else { return Vec::new() };
+pub fn nerve_bars(reading:&Reading<'_>,viewpoint:Viewpoint)->Vec<NerveBar> {reading.source.pack.core.morale.map_or_else(Vec::new,|gauge|gauge_bars(reading,viewpoint,gauge))}
+
+/// Stress is private to its owner; summaries derive entry/exit values from recorded changes.
+pub fn stress_bars(reading:&Reading<'_>,viewpoint:Viewpoint)->Vec<NerveBar> {reading.source.pack.core.stress.map_or_else(Vec::new,|gauge|gauge_bars(reading,viewpoint,gauge))}
+
+fn gauge_bars(reading:&Reading<'_>,viewpoint:Viewpoint,morale:GaugeId)->Vec<NerveBar> {
+    let source=reading.source;
     let opening = source.opening();
     let mut courses: HashMap<ActorId, GaugeCourse> = HashMap::new();
     for event in &source.log.events {
@@ -547,8 +551,10 @@ fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, 
             last_tick = Some(last_tick.map_or(unsaid.last_tick, |last| last.max(unsaid.last_tick)));
         }
     }
+    let stress:Vec<Value>=stress_bars(reading,viewpoint).into_iter().map(|bar|context! {actor=>html(name_of(reading.source,bar.actor,links)),start=>bar.start,end=>bar.end}).collect();
+    let headline=headline_with_templates(reading,viewpoint,links,templates);
     templates.render("battle/sheet.html", context! {
-
+        headline=>html(headline),stress,
         orders => html(orders_html),
         steps,
     })

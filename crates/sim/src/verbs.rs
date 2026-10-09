@@ -414,9 +414,9 @@ impl World {
     }
     /// Takes one choice in the fight that is waiting: an offered option, aimed only where the
     /// option allows. The episode the fight belongs to ends again from its start with it.
-    pub(crate) fn battle_move(&mut self,option:u16,aim:Option<&str>)->Result<(),Failure> {
+    pub(crate) fn battle_move(&mut self,option:u32,aim:Option<&str>)->Result<(),Failure> {
         let waiting=self.pending_battle.as_ref().expect("checked by the caller");
-        let legal=*waiting.view.legal.get(usize::from(option)).ok_or(Failure::InvalidParams)?;
+        let legal=*waiting.view.legal.get(usize::try_from(option).map_err(|_|Failure::InvalidParams)?).ok_or(Failure::InvalidParams)?;
         let aim=match aim {
             None=>None,
             Some(name)=>{
@@ -425,7 +425,11 @@ impl World {
                 Some(tag)
             }
         };
-        let targets=legal.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target]));
+        let targets=legal.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|{
+            let body=waiting.view.other(target).map(|seen|&self.battle.bodies[self.battle.species[seen.species.index()].body.index()]);
+            let part=waiting.view.anatomy.iter().find(|choice|choice.actor==target&&choice.ability==legal.ability).and_then(|choice|choice.parts.iter().copied().find(|part|body.is_some_and(|body|aim==Some(body.parts[part.index()].name_tag))));
+            part.map_or_else(||a2_battle::TargetSpec::Actors(vec![target]),|part|a2_battle::TargetSpec::Part {actor:target,part})
+        });
         let input=BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent:a2_battle::ActionIntent {ability:legal.ability,targets,aim,stance:None}};
         self.battle_inputs.push(input);self.pending_battle=None;
         if self.violence.pending.is_some() {self.resume_player_violence();}
@@ -437,7 +441,7 @@ impl World {
         if !pack.abilities[legal.ability.index()].aimable {return Vec::new();}
         let Some(target)=legal.target.and_then(|target|view.other(target)) else {return Vec::new();};
         let body=&pack.bodies[pack.species[target.species.index()].body.index()];
-        let mut tags:Vec<_>=body.parts.iter().flat_map(|part|part.tags.iter().copied()).collect();tags.sort();tags.dedup();tags
+        let mut tags:Vec<_>=view.anatomy.iter().filter(|choice|choice.ability==legal.ability&&Some(choice.actor)==legal.target).flat_map(|choice|choice.parts.iter()).flat_map(|part|body.parts[part.index()].tags.iter().copied()).collect();tags.sort();tags.dedup();tags
     }
     /// What sleep restores: breath and blood, by the time spent.
     fn rest(&mut self,members:&[PlayerId],minutes:u32) {

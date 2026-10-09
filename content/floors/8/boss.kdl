@@ -212,7 +212,7 @@ battle {
     }
 
     // When sap runs down the living column, Orun has shifted its hold and the nearest bough is about to move.
-    species "orun-the-canopy-king" body="giant" doctrine="captain" bulk=11800 tags="giant boss fieldboss" {
+    species "orun-the-canopy-king" decisive=#true commander=#true body="giant" doctrine="captain" bulk=11800 tags="giant boss fieldboss" {
         attribute "might" 17
         attribute "agility" 12
         attribute "endurance" 18

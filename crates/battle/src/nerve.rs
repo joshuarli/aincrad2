@@ -36,7 +36,7 @@ impl Battle<'_> {
                 }
                 NerveEffect::Run=>{
                     self.st.actors[actor].nerve_running=true;
-                    let ctx=crate::engine::Ctx {actor,ability:None,via:None,aim:None,cause:event,depth:0,counter:self.bump(actor),quality:1000};
+                    let ctx=crate::engine::Ctx {actor,ability:None,via:None,aim:None,part:None,contact:None,cause:event,depth:0,counter:self.bump(actor),quality:1000};
                     self.apply_effect(&crate::pack::Effect::Leave(Leave::Flee),ctx,actor);
                 }
                 NerveEffect::Berserk {status,ticks}=>{self.st.actors[actor].nerve_berserk_until=self.st.now+ticks;self.apply_status(actor,crate::statuses::Applying {ticks,carried:true,..crate::statuses::Applying::new(status,Some(actor))},event);}

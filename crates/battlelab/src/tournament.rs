@@ -101,7 +101,7 @@ fn by_name<T>(list: &[T], name: impl Fn(&T) -> &str, wanted: &str) -> Option<u16
 
 fn fighter(lab: &Lab, human: SpeciesId, entrant: &Entrant, id: u16) -> CombatantSetup {
     let pack = &lab.pack;
-    let wear = |equipment: EquipmentId| Equipped { slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, quality: 1000, provenance: 0 };
+    let wear = |equipment: EquipmentId| Equipped {visor_open:false,part:None, slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, quality: 1000, provenance: 0 };
     let mut build = a2_battle::Build::default();
     // Practised enough with what they hold to have every technique of it: the question
     // is what the weapon can do, not what a novice can.

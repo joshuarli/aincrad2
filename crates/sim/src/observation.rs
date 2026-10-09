@@ -20,11 +20,11 @@ impl World {
             let body=&pack.bodies[pack.species[species.index()].body.index()];
             hurt.filter_map(|(part,condition)|{let condition=match condition {a2_battle::Condition::Sound=>return None,a2_battle::Condition::Wounded=>BattleCondition::Wounded,a2_battle::Condition::Crippled=>BattleCondition::Crippled,a2_battle::Condition::Gone=>BattleCondition::Gone};Some(BattlePart {name:body.parts[part].name.clone(),condition})}).collect::<Vec<_>>()
         };
-        let other=|seen:&a2_battle::perception::Perceived|BattleOther {actor:seen.id.0,name:name(seen.id),kind:pack.species[seen.species.index()].name.clone(),health:seen.health,health_bands:pack.rules.health_bands,
-            out:seen.life!=Some(a2_battle::LifeState::Active),distance:seen.distance,engaged_with_me:seen.engaged_with_me,guarding:seen.guarding,open:seen.open||seen.helpless,
+        let other=|seen:&a2_battle::perception::Perceived|BattleOther {visible:seen.visible,postures:seen.postures.iter().map(|(clock,part,phase)|BattleSourcePosture {clock:*clock,part:part.map(|part|part.0),phase:format!("{phase:?}").to_lowercase()}).collect(),actor:seen.id.0,name:name(seen.id),kind:pack.species[seen.species.index()].name.clone(),health:seen.health,health_bands:pack.rules.health_bands,
+            out:seen.life.is_some_and(|life|life!=a2_battle::LifeState::Active),distance:seen.distance,engaged_with_me:seen.engaged_with_me,guarding:seen.guarding,open:seen.open||seen.helpless,
             hurt_parts:parts(seen.species,&mut seen.injuries.iter().map(|(part,condition)|(part.index(),*condition)))};
         let order_kind=|order|match order {a2_battle::Order::FocusTarget(actor)=>a2_protocol::BattleOrderKind::FocusTarget(actor.0),a2_battle::Order::FocusPart(tag)=>a2_protocol::BattleOrderKind::FocusPart(pack.tags[tag.index()].clone()),a2_battle::Order::RetreatAt(share)=>a2_protocol::BattleOrderKind::RetreatAt(share),a2_battle::Order::HoldRear=>a2_protocol::BattleOrderKind::HoldRear};
-        let me=BattleSelf {
+        let me=BattleSelf {clock:view.me.clock,
             order_scope:match view.me.order_scope {a2_battle::OrderScope::Side=>a2_protocol::BattleOrderScope::Side,a2_battle::OrderScope::Recipients=>a2_protocol::BattleOrderScope::Recipients},
             orders:view.me.orders.iter().map(|order|a2_protocol::BattleOrder {by:None,kind:order_kind(*order),authority:1000}).chain(view.me.scoped_orders.iter().map(|command|a2_protocol::BattleOrder {by:Some(command.by.0),kind:order_kind(command.order),authority:u16::try_from(command.authority).expect("command authority bounded")})).collect(),
             incoming_switch:view.me.incoming_switch.map(|actor|actor.0),switch_enemy:view.me.switch_enemy.map(|actor|actor.0),
@@ -32,8 +32,8 @@ impl World {
             statuses:view.me.statuses.iter().map(|(status,_)|pack.statuses[status.index()].name.clone()).collect(),
             hurt_parts:parts(view.me.species,&mut view.me.parts.iter().copied().enumerate()),
             morale:format!("{:?}",view.me.morale).to_lowercase(),band:view.me.band};
-        let options=view.legal.iter().map(|legal|BattleOption {ability:pack.abilities[legal.ability.index()].name.clone(),target:legal.target.map(|target|target.0),aims:self.battle_aims(view,*legal).into_iter().map(|tag|pack.tags[tag.index()].clone()).collect()}).collect();
-        let intents=view.intents.iter().map(|intent|BattleIntent {source:intent.source.0,cue:pack.cues[intent.cue.index()].name.clone(),specificity:intent.specificity,ability:intent.ability.map(|ability|pack.abilities[ability.index()].name.clone()),lands_in:intent.eta.map(|eta|eta.saturating_sub(view.now)),at_me:intent.at_me}).collect();
+        let options=view.legal.iter().map(|legal|BattleOption {parts:view.anatomy.iter().filter(|choice|choice.ability==legal.ability&&Some(choice.actor)==legal.target).flat_map(|choice|choice.parts.iter().map(move |part|BattleTargetPart {id:part.0,name:pack.bodies[pack.species[view.other(choice.actor).expect("anatomy target is perceived").species.index()].body.index()].parts[part.index()].name.clone()})).collect(),ability:pack.abilities[legal.ability.index()].name.clone(),target:legal.target.map(|target|target.0),aims:self.battle_aims(view,*legal).into_iter().map(|tag|pack.tags[tag.index()].clone()).collect()}).collect();
+        let intents=view.intents.iter().map(|intent|BattleIntent {clock:intent.clock,source:intent.source.0,cue:pack.cues[intent.cue.index()].name.clone(),specificity:intent.specificity,ability:intent.ability.map(|ability|pack.abilities[ability.index()].name.clone()),lands_in:intent.eta.map(|eta|eta.saturating_sub(view.now)),at_me:intent.at_me}).collect();
         BattleRequest {encounter:waiting.index,actor:waiting.actor,tick:view.now,me,allies:view.allies.iter().map(other).collect(),enemies:view.enemies.iter().map(other).collect(),intents,options}
     }
     /// A person's own injuries in the battle pack's words: the body is theirs to know.

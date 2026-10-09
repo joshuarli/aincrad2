@@ -25,6 +25,8 @@ pub enum TargetSpec {
     Actors(Vec<ActorId>),
     Zone(ZoneId),
     SelfOnly,
+    /// An explicit anatomical instance; head-only moves never silently choose another head.
+    Part { actor: ActorId, part: PartId },
 }
 
 // The request is returned by value because the caller owns it across the pause; a fight
@@ -65,6 +67,13 @@ pub enum LegalityReason {
     BadAim,
     /// Fear, a taunt or a broken nerve rules the choice out for now.
     Compelled,
+    PartAbsent,
+    PartLost,
+    PartHidden,
+    PartUnreachable,
+    PartProtected,
+    BadStance,
+    BadZone,
 }
 
 pub trait Decider {
@@ -80,14 +89,18 @@ pub trait Deciders {
 pub struct Doctrine<'p> {
     pub pack: &'p BattlePack,
     /// Why the last choice came out as it did: the rule that fired (or none) and the score.
-    pub last: (Option<u16>, i32, u16),
+    pub last: (Option<u16>, i32, u32),
 }
 
 impl<'p> Doctrine<'p> {
     pub fn new(pack: &'p BattlePack) -> Doctrine<'p> { Doctrine { pack, last: (None, 0, 0) } }
 
-    fn intent(&self, legal: LegalIntent, aim: Option<PartTag>) -> ActionIntent {
+    fn intent(&self, view:&CombatView, legal: LegalIntent, aim: Option<PartTag>) -> ActionIntent {
         let targets = match legal.target { Some(target) => TargetSpec::Actors(vec![target]), None => match self.pack.abilities[legal.ability.index()].target { TargetKind::Zone => TargetSpec::Zone(ZoneId(0)), _ => TargetSpec::SelfOnly } };
+        let targets=if self.pack.abilities[legal.ability.index()].restricted.is_some() || aim.is_some() {
+            legal.target.and_then(|target|view.anatomy.iter().find(|choice|choice.ability==legal.ability&&choice.actor==target).and_then(|choice|choice.parts.iter().find(|part|aim.is_none_or(|tag|view.other(target).is_some_and(|seen|self.pack.bodies[self.pack.species[seen.species.index()].body.index()].parts[part.index()].tags.contains(&tag))))).map(|&part|TargetSpec::Part {actor:target,part})).unwrap_or(targets)
+        } else {targets};
+        let aim=aim.filter(|tag|legal.target.and_then(|target|view.other(target)).is_some_and(|target|view.anatomy.iter().find(|choice|choice.ability==legal.ability&&choice.actor==target.id).is_some_and(|choice|choice.parts.iter().any(|part|self.pack.bodies[self.pack.species[target.species.index()].body.index()].parts[part.index()].tags.contains(tag)))));
         ActionIntent { ability: legal.ability, targets, aim, stance: None }
     }
 
@@ -194,7 +207,7 @@ impl Decider for Doctrine<'_> {
     fn choose(&mut self, view: &CombatView) -> ActionIntent {
         let pack = self.pack;
         let doctrine = &pack.doctrines[view.me.doctrine.index()];
-        self.last = (None, 0, view.legal.len() as u16);
+        self.last = (None, 0, u32::try_from(view.legal.len()).expect("offers fit the actor and ability bounds"));
         let lens = ViewLens { view, other: None, rules: &pack.rules, pack };
         // An order to go for a part is followed with whatever blow can be placed: the chosen
         // technique if it can be aimed, or else a measured blow at the same target in its
@@ -202,9 +215,10 @@ impl Decider for Doctrine<'_> {
         let ordered = |legal: LegalIntent| -> (LegalIntent, Option<TagId>) {
             let has = |tag: &TagId| legal.target.and_then(|id| view.other(id)).is_some_and(|target| pack.bodies[pack.species[target.species.index()].body.index()].parts.iter().any(|part| part.tags.contains(tag)));
             let Some(tag) = view.me.orders.iter().chain(view.me.scoped_orders.iter().filter(|command|command.authority>0).map(|command|&command.order)).find_map(|order| match order { Order::FocusPart(tag) => Some(*tag), _ => None }).filter(has) else { return (legal, None); };
-            if pack.abilities[legal.ability.index()].aimable { return (legal, Some(tag)); }
+            let can_aim=|choice:&LegalIntent|pack.abilities[choice.ability.index()].aimable&&view.anatomy.iter().any(|anatomy|anatomy.ability==choice.ability&&Some(anatomy.actor)==choice.target&&view.other(anatomy.actor).is_some_and(|target|anatomy.parts.iter().any(|part|pack.bodies[pack.species[target.species.index()].body.index()].parts[part.index()].tags.contains(&tag))));
+            if can_aim(&legal) { return (legal, Some(tag)); }
             if !pack.abilities[legal.ability.index()].intents.contains(&IntentKind::Damage) { return (legal, None); }
-            match view.legal.iter().find(|other| other.target == legal.target && pack.abilities[other.ability.index()].aimable && pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) {
+            match view.legal.iter().find(|other| other.target == legal.target && can_aim(other) && pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) {
                 Some(&placed) => (placed, Some(tag)),
                 None => (legal, None),
             }
@@ -216,9 +230,8 @@ impl Decider for Doctrine<'_> {
             match rule.ability {
                 AbilityRef::Id(ability) => options.extend(view.legal.iter().copied().filter(|legal| legal.ability == ability)),
                 AbilityRef::Tag(tag) => {
-                    // The first legal ability carrying the tag: choices come in the order their
-                    // owner holds them, weapon in hand first, ascending id within each source.
-                    if let Some(first) = view.legal.iter().find(|legal| pack.abilities[legal.ability.index()].tags.contains(&tag)) {
+                    // Prefer the usable held weapon while retaining ascending IDs within each source.
+                    if let Some(first) = view.legal.iter().filter(|legal| pack.abilities[legal.ability.index()].tags.contains(&tag)).min_by_key(|legal| (!view.me.weapon_abilities.contains(&legal.ability),legal.ability,legal.target)) {
                         options.extend(view.legal.iter().copied().filter(|legal| legal.ability == first.ability));
                     }
                 }
@@ -229,8 +242,8 @@ impl Decider for Doctrine<'_> {
                 // A rule's standing aim only means something against a body that has such a part.
                 let standing = rule.aim.filter(|tag| legal.target.and_then(|id| view.other(id)).is_some_and(|other| pack.bodies[pack.species[other.species.index()].body.index()].parts.iter().any(|part| part.tags.contains(tag))));
                 let (placed, part) = ordered(legal);
-                if part.is_some() { return self.intent(placed, part); }
-                return self.intent(legal, if aimable { aim.or(standing) } else { None });
+                if part.is_some() { return self.intent(view, placed, part); }
+                return self.intent(view, legal, if aimable { aim.or(standing) } else { None });
             }
         }
         // Utility fallback: the best-scoring legal choice; the earliest wins a tie, and
@@ -243,7 +256,7 @@ impl Decider for Doctrine<'_> {
         let (score, legal) = best.expect("waiting is always legal");
         self.last.1 = score;
         let (legal, aim) = ordered(legal);
-        self.intent(legal, aim)
+        self.intent(view, legal, aim)
     }
 }
 

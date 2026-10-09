@@ -64,7 +64,7 @@ battle {
         phases startup=13 resolve=2 recovery=25
         cost stamina=13
         selector "enemy"
-        effect "damage" scale=1350 accuracy=3 {
+        effect "damage" local-tags="head" local-tissues="brain" scale=1350 accuracy=3 {
             on-hit {
                 effect "apply-status" "dazed" ticks=30
             }
@@ -101,11 +101,7 @@ battle {
         phases startup=16 resolve=2 recovery=28
         cost stamina=17
         selector "enemy"
-        effect "damage" scale=1700 {
-            on-hit {
-                effect "apply-status" "armor-cracked" ticks=56
-            }
-        }
+        effect "damage" scale=1700 guard-damage=80
         telegraph at=0 cue="mace-forward-set" specificity=2
         telegraph at=11 cue="shield-breaker-drive" specificity=3
         interrupt by="stagger"
@@ -190,6 +186,7 @@ battle {
     // tick and its exact moment only in the last few: time enough to cover up or to break it, too
     // little to have been set for it all along, which a sharp eye would turn into a clean miss.
     ability "trinity-arts" tags="melee skill blunt ultimate" {
+        hands 2
         intent "damage" "control" "single"
         phases startup=29 resolve=3 recovery=48
         cost stamina=28 momentum=12

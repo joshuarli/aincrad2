@@ -634,7 +634,7 @@ pub(crate) mod tests {
             world.links.consumables[tool.index()]=Some(a2_battle::ItemRef(0));
             world.add_graded(me,tool,PLAIN,1,Some(crate::ledger::Source::Birth)).unwrap();
             world.players[me.index()].apothecary.belt=vec![(tool,PLAIN)];
-            let carry=Carryover {nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:600,vitality_max:1000,vitality_start:1000,blood:0,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:vec![(a2_battle::ItemRef(0),1)],proficiency:Vec::new(),alive:true,status:LifeState::Active,statuses:Vec::new(),kills:0};
+            let carry=Carryover {equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:600,vitality_max:1000,vitality_start:1000,blood:0,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:vec![(a2_battle::ItemRef(0),1)],proficiency:Vec::new(),alive:true,status:LifeState::Active,statuses:Vec::new(),kills:0};
             world.settle_belt(me,LocationId(0),&carry,Ending {fled:false,won:true,foes:2});
             world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::ToolTurnedFight))
         };

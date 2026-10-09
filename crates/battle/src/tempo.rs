@@ -27,6 +27,7 @@ pub enum Ground { Narrow, Soft, Broken, Dim, High(u8) }
 pub enum NerveProfile { #[default] Ordinary, Undaunted, EnragedByParts, Sentinel }
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct Tempo {
+    pub last_nonzero_tide:i8,
     pub escape: bool,
     pub ground: Vec<Ground>,
     pub prepared: Vec<Prepared>,
@@ -169,6 +170,7 @@ impl Battle<'_> {
         }
     }
     fn sees_deed(&self,watcher:usize,target:usize)->bool {
+        if !self.visual(watcher) {return false;}
         let me=&self.st.actors[watcher];
         let toward=i16::from(self.st.actors[target].band)-i16::from(me.band);
         if toward==0 {return true;}
@@ -210,6 +212,7 @@ impl Battle<'_> {
         if actor==victim||weight<=0 {return;}
         // A kill following a downing is one fall, and periodic damage remains the same deed's consequence.
         if matches!(kind,Deed::FoeFelled) {
+            if self.st.actors[actor].side==self.st.actors[victim].side {return;}
             if self.st.tempo.fallen.contains(&target) {return;}
             self.st.tempo.fallen.push(target);
         }
@@ -239,7 +242,7 @@ impl Battle<'_> {
             if !friendly&&(nerves.nerve==NerveProfile::Undaunted||nerves.nerve==NerveProfile::EnragedByParts&&kind!=Deed::PartBroken) {continue;}
             if !friendly&&nerves.nerve==NerveProfile::EnragedByParts&&kind==Deed::PartBroken {if let Some(rage)=self.pack.core.rage {self.change_gauge(who,rage,weight,deed,true);}continue;}
             if (adverse||kind==Deed::Held)&&!friendly {continue;}
-            let leader_scale=if friendly&&self.st.actors[actor].leader {r.tempo_leader_deed_share} else if !friendly&&kind==Deed::FoeFelled&&(self.st.actors[victim].leader||self.pack.species[self.st.actors[victim].species.index()].nerve==NerveProfile::Sentinel) {r.tempo_fallen_leader_share} else {1000};
+            let leader_scale=if friendly&&self.st.actors[actor].leader {r.tempo_leader_deed_share} else if !friendly&&kind==Deed::FoeFelled&&(self.st.actors[victim].leader||self.pack.species[self.st.actors[victim].species.index()].commander) {r.tempo_fallen_leader_share} else {1000};
             let feeling_scale=if kind==Deed::FirstBlood&&(who==actor||who==victim) {r.tempo_first_blood_personal_share} else {1000};
             let company_scale=if friendly&&successful {
                 let extra=(i64::try_from(company-1).expect("company fits")*i64::from(r.tempo_company_deed_share)).min(i64::from(r.tempo_company_deed_cap));
@@ -264,13 +267,16 @@ impl Battle<'_> {
     pub(crate) fn move_tide(&mut self,shift:i32,doer:ActorId,cause:EventId) {
         if shift==0 {return;}
         let r=&self.pack.rules;
-        let from=self.st.tempo.tide;let to=(from+shift).clamp(-r.tempo_tide_bound,r.tempo_tide_bound);
+        let from=self.st.tempo.tide;let to=i32::try_from((i64::from(from)+i64::from(shift)).clamp(-i64::from(r.tempo_tide_bound),i64::from(r.tempo_tide_bound))).expect("tide is bounded");
+        if from==to {return;}
+        if from!=0 {self.st.tempo.last_nonzero_tide=from.signum() as i8;}
         self.st.tempo.tide=to;
         if to<0 {self.st.tempo.behind[0]=true;} else if to>0 {self.st.tempo.behind[1]=true;}
         let event=self.emit(EventKind::TideChanged {from,to,by:Some(doer)},Some(cause));
         for actor in 0..self.st.actors.len() {if self.st.actors[actor].life==LifeState::Active {self.update_cornered(actor,event);}}
         let sign=shift.signum();
-        if from*sign<0&&to*sign>0 {self.st.tempo.turns+=1;self.st.tempo.turn=Some((doer,cause,sign as i8));}
+        if i32::from(self.st.tempo.last_nonzero_tide)*sign<0&&to*sign>0 {self.st.tempo.turns=self.st.tempo.turns.saturating_add(1);self.st.tempo.turn=Some((doer,cause,sign as i8));}
+        if to!=0 {self.st.tempo.last_nonzero_tide=to.signum() as i8;}
         if self.st.tempo.turn.is_some_and(|(_,_,direction)|to*i32::from(direction)<=0) {self.st.tempo.turn=None;}
     }
     pub(crate) fn note_lift(&mut self,lift:i32,doer:ActorId,witness:ActorId,cause:EventId) {
@@ -384,7 +390,7 @@ mod first_blood_tests {
                 AbilityDef {name:"wait".into(),intents:vec![IntentKind::Idle],target:TargetKind::Own,..Default::default()},
                 AbilityDef {
                     name:"certain-cut".into(),intents:vec![IntentKind::Damage],target:TargetKind::Enemy,reach:Some(0),
-                    effects:vec![Effect::Damage(DamageSpec {power:Power::Fixed(10),scale:1000,channel:Some(ChannelId(0)),accuracy:1000,penetration:0,unavoidable:true,on_hit:Vec::new()})],
+                    effects:vec![Effect::Damage(DamageSpec {guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),power:Power::Fixed(10),scale:1000,channel:Some(ChannelId(0)),accuracy:1000,penetration:0,unavoidable:true,on_hit:Vec::new()})],
                     ..Default::default()
                 },
             ],
@@ -407,6 +413,13 @@ mod first_blood_tests {
             }).collect(),
             script:Vec::new(),opening:None,
         }
+    }
+
+    #[test]
+    fn comeback_crosses_neutral_and_clamped_pressure_emits_nothing() {
+        let pack=pack(0);let mut battle=Battle::new(&pack,&setup(2),Recorder::Log);let cause=battle.st.root;
+        battle.st.tempo.tide=-25;let before=battle.log().events.len();battle.move_tide(25,ActorId(0),cause);assert_eq!(battle.st.tempo.turns,0);battle.move_tide(25,ActorId(0),cause);assert_eq!(battle.st.tempo.turns,1);assert_eq!(battle.log().events.len(),before+2);
+        battle.st.tempo.tide=pack.rules.tempo_tide_bound;let before=battle.log().events.len();battle.move_tide(25,ActorId(0),cause);assert_eq!(battle.log().events.len(),before);
     }
 
     fn damage(battle:&mut Battle<'_>,actor:u16,target:u16,vitality:i32) {

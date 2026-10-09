@@ -72,7 +72,8 @@ impl World {
             let after=self.aftermath(id,carry,entered);
             self.settle_belt(id,location,carry,crate::life::apothecary::Ending {fled:carry.status==LifeState::Fled,won:winner==Some(id),foes:1});
             if let Some(contribution)=outcome.contribution.iter().find(|contribution|contribution.actor==entered.id) {self.count_aid(id,contribution);}
-            self.wear_equipment(id,carry,entered);
+            self.wear_equipment(id,location,carry,entered);
+            self.retain_carried_injuries(id,carry);
             for part in after.unmade {
                 let Some(at)=self.players[id.index()].fighting.injuries.iter().position(|injury|injury.part==part&&injury.prosthetic.is_some()) else {continue;};
                 let item=self.players[id.index()].fighting.injuries[at].prosthetic.take().expect("prosthetic present");self.destroy_item(item,crate::ledger::Loss::Lost);
@@ -96,13 +97,11 @@ impl World {
             for mut wound in after.fresh {
                 self.open_wound(&mut wound,foul,bindings[slot].0);
                 if wound.dressing>0 {self.count_dressed(bindings[slot].1,id,wound.dressing,1,true);}
-                if wound.wound.is_none() {let below=self.parts_below(wound.part);self.players[id.index()].fighting.injuries.retain(|known|!below.contains(&known.part));}
                 self.players[id.index()].fighting.injuries.push(wound);
                 if wound.lasting(&self.battle) {self.record(crate::receipt::Receipt::LastingInjury {injured:id,injury:wound.chronicle_value()},location);}
             }
             self.after_fight_bleeding(id,&fresh,carry);
-            let limit=usize::from(self.bridge().injury_limit);let injuries=&mut self.players[id.index()].fighting.injuries;
-            while injuries.len()>limit {let at=injuries.iter().enumerate().min_by_key(|(_,injury)|(injury.infected,injury.permanent,injury.mends,injury.since)).map(|(at,_)|at).expect("injuries present");injuries.remove(at);}
+            // Active impairment and injury history are not evicted for presentation.
         }
         for (slot,&id) in pair.iter().enumerate() {if dead[slot] {self.die(id,location,&[],&[],&[],crate::state::DeathCause::Player(pair[1-slot]));}}
         let id=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");

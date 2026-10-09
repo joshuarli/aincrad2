@@ -32,7 +32,6 @@ bridge {
     repair base=700 skill=300 npc=850
     // Whoever dealt three fifths of a side's damage has a claim on what the fight wins.
     loot-claim 600
-    injury-limit 12
     retained-fights 64
     // Deaths first, then the maimed; raids and what people did to each other after.
     retain death=1000 maimed=400 raid=200 social=100

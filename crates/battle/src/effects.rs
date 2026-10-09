@@ -13,7 +13,7 @@ use crate::stats::TruthLens;
 
 impl Battle<'_> {
     pub(crate) fn apply_effects(&mut self, effects: &[Effect], ctx: Ctx, target: usize) {
-        for effect in effects { self.apply_effect(effect, ctx, target); }
+        for (hit,effect) in effects.iter().enumerate() { self.apply_effect(effect, Ctx {counter:a2_base::rng::stream_key(ctx.counter,0x686974,hit as u64,0),..ctx}, target); }
     }
 
     pub(crate) fn apply_effect(&mut self, effect: &Effect, ctx: Ctx, target: usize) {
@@ -37,10 +37,12 @@ impl Battle<'_> {
             Effect::Damage(spec) => {
                 if !present(self, target) { return; }
                 let struck = self.strike(spec, ctx, target);
-                if struck.degree >= Degree::Hit && struck.delivered > 0 && !spec.on_hit.is_empty() {
-                    let ctx = Ctx { cause: struck.event, ..ctx };
-                    self.apply_effects(&spec.on_hit, ctx, struck.target);
-                }
+                let next=Ctx {cause:struck.event,contact:struck.part,..ctx};
+                if struck.degree!=Degree::Miss && struck.contact {self.apply_effects(&spec.on_contact,next,struck.target);}
+                if struck.guarded {self.apply_effects(&spec.on_guard,next,struck.target);}
+                let local=struck.part.is_some_and(|part|spec.local_tags.iter().all(|tag|pack.bodies[self.st.actors[struck.target].body.index()].parts[part.index()].tags.contains(tag))&&spec.local_tissues.iter().all(|tag|pack.bodies[self.st.actors[struck.target].body.index()].parts[part.index()].tissues.contains(tag)));
+                if struck.degree>=Degree::Hit && (struck.delivered>0||struck.transfer>0) && (spec.local_tags.is_empty()&&spec.local_tissues.is_empty()||local) {self.apply_effects(&spec.on_hit,next,struck.target);}
+                let _=struck.vitality;
             }
             Effect::Gauge { gauge, amount, share, who } => {
                 let subject = pick(who);
@@ -69,14 +71,18 @@ impl Battle<'_> {
                 let mut tended = false;
                 for index in 0..self.st.actors[subject].wounds.len() {
                     let wound = self.st.actors[subject].wounds[index];
-                    if wound.treated || !pack.wounds[wound.wound.index()].treat_tags.contains(class) { continue; }
-                    self.st.actors[subject].wounds[index].treated = true;
+                    let def=&pack.wounds[wound.wound.index()];
+                    let Some(dimension)=def.treat_tags.iter().position(|tag|tag==class) else {continue;};
+                    if wound.treated||wound.care&(1u64<<dimension)!=0||self.st.actors[subject].parts[wound.part.index()].condition==Condition::Gone {continue;}
+                    let state=&mut self.st.actors[subject].wounds[index];state.care|=1u64<<dimension;
+                    state.treated=state.care.count_ones() as usize==def.treat_tags.len();
                     tended = true;
                     self.emit(EventKind::Treated { actor: id, by, part: Some(wound.part), wound: Some(wound.wound) }, Some(ctx.cause));
+                    break;
                 }
                 if pack.bodies[self.st.actors[subject].body.index()].stump_treat == Some(*class) {
                     let stumps: Vec<usize> = crate::stats::open_stumps(pack, &self.st.actors[subject]).collect();
-                    for part in stumps {
+                    for part in stumps.into_iter().take(1) {
                         self.st.actors[subject].parts[part].bound = true;
                         tended = true;
                         self.emit(EventKind::Treated { actor: id, by, part: Some(PartId(part as u8)), wound: None }, Some(ctx.cause));
@@ -101,18 +107,22 @@ impl Battle<'_> {
             Effect::Wound { wound, part } => {
                 if !present(self, target) { return; }
                 let body = &pack.bodies[self.st.actors[target].body.index()];
-                let Some(part) = (0..body.parts.len()).find(|&index| body.parts[index].tags.contains(part) && self.st.actors[target].parts[index].condition != Condition::Gone) else { return; };
+                let Some(part) = ctx.contact.or(ctx.part).map(|contact|contact.index()).filter(|&index|body.parts[index].tags.contains(part)).or_else(||if ctx.contact.or(ctx.part).is_none() {(0..body.parts.len()).find(|&index|body.parts[index].tags.contains(part)&&self.st.actors[target].parts[index].condition!=Condition::Gone)} else {None}) else {return;};
                 let def = &pack.wounds[wound.index()];
-                self.st.actors[target].wounds.push(crate::state::WoundState { part: PartId(part as u8), wound: *wound, severity: def.severity, treated: false, bled: 0 });
+                if self.st.actors[target].parts[part].condition==Condition::Gone || self.st.actors[target].parts[part].prosthetic.is_some() || !def.tissues.iter().all(|tag|body.parts[part].tissues.contains(tag))||!def.part_tags.iter().all(|tag|body.parts[part].tags.contains(tag)) {return;}
+                self.st.actors[target].wounds.push(crate::state::WoundState {cause:Some(ctx.cause),care:0,by:Some(ctx.actor as u16), part: PartId(part as u8), wound: *wound, severity: def.severity, treated: false, bled: 0 });
                 self.st.actors[target].dirty = true;
                 let id = self.st.actors[target].id;
                 let event = self.emit(EventKind::WoundCreated { target: id, part: PartId(part as u8), kind: *wound, severity: def.severity }, Some(ctx.cause));
-                if def.cripples { self.set_condition(target, part, Condition::Crippled, Some(ctx.actor), event, ctx.depth); }
+                if def.destroys {self.set_condition(target,part,Condition::Gone,Some(ctx.actor),event,ctx.depth);}
+                else if def.cripples { self.set_condition(target, part, Condition::Crippled, Some(ctx.actor), event, ctx.depth); }
             }
             Effect::Sever { part } => {
                 if !present(self, target) { return; }
                 let body = &pack.bodies[self.st.actors[target].body.index()];
-                if let Some(part) = (0..body.parts.len()).find(|&index| body.parts[index].tags.contains(part) && self.st.actors[target].parts[index].condition != Condition::Gone) {
+                if let Some(part) = ctx.contact.or(ctx.part).map(|part|part.index()).filter(|&index|body.parts[index].tags.contains(part)&&self.st.actors[target].parts[index].condition!=Condition::Gone).or_else(||if ctx.contact.or(ctx.part).is_none() {(0..body.parts.len()).find(|&index|body.parts[index].tags.contains(part)&&self.st.actors[target].parts[index].condition!=Condition::Gone)} else {None}) {
+                    if !body.parts[part].severable {return;}
+                    self.st.actors[target].parts[part].detached=true;
                     self.set_condition(target, part, Condition::Gone, Some(ctx.actor), ctx.cause, ctx.depth);
                 }
             }
@@ -174,7 +184,7 @@ impl Battle<'_> {
             Effect::Repeat { times, effects } => {
                 for round in 0..*times {
                     // Each repetition is its own blow with its own draws.
-                    let ctx = Ctx { counter: ctx.counter ^ ((u32::from(round) + 1) << 24), ..ctx };
+                    let ctx = Ctx { counter: ctx.counter ^ ((u64::from(round) + 1) << 24), ..ctx };
                     self.apply_effects(effects, ctx, target);
                 }
             }
@@ -200,6 +210,7 @@ impl Battle<'_> {
                 let Some((gear, hand)) = self.recoverable(ctx.actor) else { return; };
                 let fighter = &mut self.st.actors[ctx.actor];
                 fighter.gear[gear].lost = false;
+                fighter.gear[gear].dropped_at=None;
                 fighter.gear[gear].part = Some(PartId(hand as u8));
                 fighter.mods_dirty = true;
                 let (id, equipment) = (fighter.id, fighter.gear[gear].def);
@@ -230,24 +241,12 @@ impl Battle<'_> {
                 let band = self.st.actors[target].band;
                 self.set_zone_state(band, *state, *present, ctx.cause);
             }
+            Effect::Visor {open}=>{if let Some(via)=ctx.via {self.st.actors[ctx.actor].gear[usize::from(via)].visor_open=*open;}},
+            Effect::Draw {equipment}=>{self.draw_equipment(ctx.actor,*equipment,ctx.cause);}
             Effect::Swap => {
-                let Some(grip) = pack.core.grip else { return; };
-                let fighter = &self.st.actors[ctx.actor];
-                let body = &pack.bodies[fighter.body.index()];
-                let grips = |part: Option<PartId>| part.is_some_and(|part| body.parts[part.index()].capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0));
-                let carried = |gear: &crate::state::Gear| !gear.lost && !pack.equipment[gear.def.index()].natural && matches!(pack.equipment[gear.def.index()].kind, EquipKind::Weapon(_));
-                let Some(stowed) = fighter.gear.iter().position(|gear| carried(gear) && !grips(gear.part)) else { return; };
-                // The hand the drawn weapon goes to: the one holding the current weapon, else any that can close.
-                let wielded = fighter.gear.iter().position(|gear| carried(gear) && grips(gear.part));
-                let hand = wielded.and_then(|index| fighter.gear[index].part).or_else(|| (0..body.parts.len()).map(|part| PartId(part as u8)).find(|&part| grips(Some(part)) && crate::stats::effective(pack, body, &fighter.parts, part.index()) < Condition::Crippled));
-                let Some(hand) = hand else { return; };
-                let belt = fighter.gear[stowed].part;
-                let fighter = &mut self.st.actors[ctx.actor];
-                if let Some(wielded) = wielded { fighter.gear[wielded].part = belt; }
-                fighter.gear[stowed].part = Some(hand);
-                fighter.mods_dirty = true;
-                let (id, equipment) = (fighter.id, fighter.gear[stowed].def);
-                self.emit(EventKind::ItemRecovered { actor: id, equipment, part: hand }, Some(ctx.cause));
+                let fighter=&self.st.actors[ctx.actor];let body=&pack.bodies[fighter.body.index()];
+                let stowed=fighter.gear.iter().find(|gear|!gear.lost&&!pack.equipment[gear.def.index()].natural&&matches!(pack.equipment[gear.def.index()].kind,EquipKind::Weapon(_))&&gear.part.is_none_or(|part|pack.core.grip.is_none_or(|grip|!body.parts[part.index()].capacities.iter().any(|(capacity,_)|*capacity==grip)))).map(|gear|gear.def);
+                if let Some(equipment)=stowed {self.draw_equipment(ctx.actor,equipment,ctx.cause);}
             }
             Effect::Tempo => {
                 // A credit is handed to someone else: nobody buys their own next moment with this one.

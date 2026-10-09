@@ -734,7 +734,7 @@ combines them with the packed multiplier using exact rational exposure.
 | Persistent membership | `Option<Membership>` is bounded to 80 B inline with no heap: group ID, open membership receipt, weekly earnings, join time, own standing and five terms, private backing, an accepted explicit attack order, one knowledge visit day, and grievance provenance. This is the reserved membership reference; active membership does not occupy one of the eight ordinary work refs. The shared founding receipt retains a separate terminal obligation for each founder |
 | Standing | `Standing { commitments, inbox }`, 48 B inline on the 64-bit target, contains the existing two vector handles: at most 8 commitment refs (active commitments and the terminal results the current intention still references), at most 32 inbox refs; the full history is world-owned. Grouping adds no allocation |
 | Quests, exploration and failures | active and completed quest refs, completed explorations (`explored_locations`), rewarded discoveries and failures, each a vector at capacity × element size (2 B for a location id); the last action outcome (128 B inline, its loot, learned facts and event strings on the heap) |
-| Fighting carry | `FightingCarry { injuries, build }` is 96 B inline on the 64-bit target: the existing `Vec<Wounding>` handle (28 B per wound, at most the battle pack's `injury-limit`, 12 shipped: 336 B of backing), and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). Grouping adds no allocation or injury. A piece of gear remembers its last mending and what it was won from inside its 144 B item instance, no heap |
+| Fighting carry | `FightingCarry { injuries, build }` is 96 B inline on the 64-bit target: the `Vec<Wounding>` handle (56 B per wound on the 64-bit target, including condition, structural damage, detachment and a 64-bit treatment mask; records are retained until recovery rather than evicted at twelve injuries), and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). Grouping adds no allocation or injury. A piece of gear remembers its last mending and what it was won from inside its 144 B item instance, no heap |
 | Conditions | `Vec<ActiveCondition>`: 8 B each (kind, grade, the minute it ends), at most 8 (one per slot and three unslotted): 64 B of backing plus the 24 B handle inline. Each held condition also has one `ConditionEnd` in the world's scheduler (12 B payload, counted with the queue) |
 | Habits | `Vec<HabitState>`: 8 B each (kind, level, last use day), at most 4: 32 B of backing plus the 24 B handle inline |
 | Native player inline | `Player` is 3,784 B on the pinned native target. This includes the 68 B optional membership, 112 B romance, 40 B five-slot armor loadout, gender and the 192 B larder. These existing domains supersede the earlier 3,504 B figure; Rust field repacking makes their net increase 280 B. Nested collection capacities remain separate backing, and the observer's tree-accounting correction introduces no player state |
@@ -1140,3 +1140,21 @@ keeps the first causal weight and repeated noncausal terms. Cause validation
 counts and walks the existing reason slice without a temporary collection.
 Causal order, schema checks and receipt-before-consequence recording stay unchanged;
 these ownership changes add no persistent per-agent state.
+
+### Anatomical battle campaign storage
+
+Measured with the pinned nightly on x86_64: `Wounding` is 56 B, battle `Injury`
+is 24 B, `Equipped` is 20 B and `BossState` is 136 B inline. Boss state adds
+three vector handles for retained injuries, gear and extraction identities,
+and one for surviving guard setups; `CombatantSetup::heap_bytes` accounts
+for each guard's nested collections. The world memory audit counts these
+capacities. Injury records no longer silently evict active injuries at twelve.
+
+Battle parts retain detachment and attributable stump trauma; wounds retain
+a 64-bit treatment mask and causal attribution. Perception adds complete
+source postures, factored live part choices and the viewer's usable carried
+weapon techniques. Impact/death/phase ledgers survive recorder-off operation
+and participate in outcome equality and hashing. These are per-fight vectors,
+not additional inline fields on every world player. Bodies support 64 parts,
+256 source keys and 256 gear instances. Snapshot frames bind state to the
+compiled battle content fingerprint; hashing is deferred to snapshot use.

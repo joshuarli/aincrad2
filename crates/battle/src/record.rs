@@ -45,6 +45,15 @@ pub struct Event {
     pub kind: EventKind,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ContactSurface {None,Body,Armor(EquipmentId),Guard(EquipmentId),Barrier}
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ImpactRecord {
+    pub cause:EventId,pub attacker:ActorId,pub ability:Option<AbilityId>,pub source:Option<PartId>,pub equipment:Option<EquipmentId>,
+    pub intended:ActorId,pub intended_part:Option<PartId>,pub target:ActorId,pub part:Option<PartId>,pub surface:ContactSurface,
+    pub degree:Degree,pub force:i32,pub penetration:i32,pub transfer:i32,pub structural:i32,pub vitality:i32,pub guarded:bool,
+}
+
 /// Append-only: new kinds go at the end so recorded logs keep their meaning.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum EventKind {
@@ -112,10 +121,14 @@ pub enum EventKind {
     NerveTest { actor: ActorId, level: u8, entry: u16, mark: u16, held: bool },
     Switched { actor: ActorId, partner: ActorId, enemy: ActorId, until: u32, timely: bool },
     Covered { actor: ActorId, target: ActorId, until: u32 },
+    BossDefeated {actor:ActorId,by:Option<ActorId>,side:SideId},
+    PhaseEntered {actor:ActorId,doctrine:DoctrineId},
+    PartDestroyed {actor:ActorId,part:PartId,by:Option<ActorId>},
+    WeaponDrawn {actor:ActorId,equipment:EquipmentId,part:PartId},
 }
 
 /// Number of `EventKind` variants, for tables keyed by kind.
-pub const EVENT_KINDS: usize = 56;
+pub const EVENT_KINDS: usize = 60;
 
 impl EventKind {
     /// Dense index of the variant, in declaration order.
@@ -133,7 +146,7 @@ impl EventKind {
             Reacted { .. } => 34, IntentRejected { .. } => 35, Summoned { .. } => 36, FactLearned { .. } => 37, Left { .. } => 38,
             SideResolved { .. } => 39, ZoneChanged { .. } => 40, TempoGranted { .. } => 41, MercyShown { .. } => 42,
             SurrenderRefused { .. } => 43, Caught { .. } => 44, ItemRecovered { .. } => 45, WeaponWorn { .. } => 46, EnteredHurt { .. } => 47,
-            Opening { .. } => 48, FirstMove { .. } => 49, Deed { .. } => 50, TideChanged { .. } => 51, SecondWind {..}=>52, NerveTest {..}=>53, Switched {..}=>54, Covered {..}=>55,
+            Opening { .. } => 48, FirstMove { .. } => 49, Deed { .. } => 50, TideChanged { .. } => 51, SecondWind {..}=>52, NerveTest {..}=>53, Switched {..}=>54, Covered {..}=>55,BossDefeated {..}=>56,PhaseEntered {..}=>57,PartDestroyed {..}=>58,WeaponDrawn {..}=>59,
         }
     }
 
@@ -148,7 +161,7 @@ pub const EVENT_KEYS: [&str; EVENT_KINDS] = [
     "morale-state-changed", "moved", "intercepted", "speech-act", "downed", "stabilized", "died", "fled", "routed",
     "surrendered", "objective-met", "script-event", "trigger-capped", "battle-ended", "engaged", "disengaged",
     "item-used", "treated", "reacted", "intent-rejected", "summoned", "fact-learned", "left", "side-resolved",
-    "zone-changed", "tempo-granted", "mercy-shown", "surrender-refused", "caught", "item-recovered", "weapon-worn", "entered-hurt", "opening", "first-move", "deed", "tide-changed", "second-wind", "nerve-test", "switched", "covered",
+    "zone-changed", "tempo-granted", "mercy-shown", "surrender-refused", "caught", "item-recovered", "weapon-worn", "entered-hurt", "opening", "first-move", "deed", "tide-changed", "second-wind", "nerve-test", "switched", "covered", "boss-defeated", "phase-entered", "part-destroyed", "weapon-drawn",
 ];
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -190,7 +203,7 @@ pub enum Detail {
     /// The margin ladder: scores, the named perturbation and the bands it fell between.
     /// What having timed the blow (or mistimed it) did to the watcher's evasion.
     Reading { watcher: ActorId, shift: i32 },
-    Margin { attack: i32, defense: i32, posture: i32, aim: i32, perturbation: i32, stream: (u8, u16, u32), margin: i32, graze_band: i32, precise_at: i32, helpless: bool },
+    Margin { attack: i32, defense: i32, posture: i32, aim: i32, perturbation: i32, stream: (u8, u16, u64), margin: i32, graze_band: i32, precise_at: i32, helpless: bool },
     /// Hit location: the weighted draw over parts.
     Location { roll: u32, total: u32, part: PartId, aimed: Option<PartTag> },
     /// A guard layer: its score against the blow and what it took.

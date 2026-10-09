@@ -249,9 +249,11 @@ the same rate with the battle system's newer behaviors switched off, and nothing
 or the bridge decides it. Raid recruitment (who hears a call and why they do not come) is
 where to look.
 
-**Gear dropped in a fight is never lost**, even when its owner ran: it stays the owner's.
-Closing it means transferring dropped gear (`Carryover::dropped`) to the location on a
-flight, and with it the repair-and-replacement economy that armor wear began.
+**Dropped gear now stays at the encounter location.** The bridge transfers a dropped
+item out of its former owner's inventory; retreat cannot restore it on reentry.
+Battle recovery checks the item's range band and a free functional hand. Player
+mount and visor state across world reentry remain unfinished; see the
+[audit completion review](AUDIT-COMPLETION-REVIEW.md).
 
 **Made parts are exercised more by tests than by worlds.** Prosthetics are complete in the
 engine, the bridge, the verb and the agents, with tests at each level, but 14 players lost

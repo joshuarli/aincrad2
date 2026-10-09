@@ -128,7 +128,7 @@ battle {
     }
 
     // Ruin her spinnerets early and half her war is gone: without silk she cannot bind you, and an unbound raid can face fangs.
-    species "nephila-regina" body="spider" doctrine="opportunist" bulk=4200 tags="spider boss fieldboss" nerve="enraged-by-parts" {
+    species "nephila-regina" decisive=#true commander=#true body="spider" doctrine="opportunist" bulk=4200 tags="spider boss fieldboss" nerve="enraged-by-parts" {
         attribute "might" 13
         attribute "agility" 17
         attribute "endurance" 14

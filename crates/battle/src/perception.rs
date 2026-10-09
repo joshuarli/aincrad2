@@ -28,6 +28,8 @@ pub struct CombatView {
     /// What the viewer has watched each opponent do, most-watched first.
     pub patterns: Vec<crate::state::Pattern>,
     pub legal: Vec<LegalIntent>,
+    /// Factored live anatomical choices; never truncates ability/actor legality.
+    pub anatomy: Vec<AnatomicalChoice>,
 }
 
 /// The decider's own exact state.
@@ -65,6 +67,8 @@ pub struct SelfState {
     pub since: [i32; MOMENTS],
     /// Proficiency with the weapon family in hand, permille.
     pub proficiency: i32,
+    /// Techniques granted by usable carried weapons, for source-aware doctrine preference.
+    pub weapon_abilities: Vec<AbilityId>,
 }
 
 /// Another combatant at the viewer's precision.
@@ -77,6 +81,8 @@ pub struct Perceived {
     /// Vitality in coarse bands: 0 is nearly gone, the pack's band count is unhurt.
     pub health: u8,
     pub posture: Phase,
+    pub postures: Vec<(u8,Option<PartId>,Phase)>,
+    pub visible: bool,
     pub band: u8,
     pub slot: u8,
     pub distance: u8,
@@ -135,8 +141,7 @@ pub struct LegalIntent {
     pub target: Option<ActorId>,
 }
 
-/// Structural cap on the choices offered to one decision.
-pub const LEGAL_CAP: usize = 48;
+// Legal choices are complete; presentation may paginate without changing legality.
 
 impl CombatView {
     /// Side commands keep full weight; delivered commands use this recipient's
@@ -179,6 +184,9 @@ impl Battle<'_> {
         own.parts.extend(me.parts.iter().map(|part| part.condition));
         own.statuses.clear();
         own.statuses.extend(me.statuses.iter().map(|status| (status.status, status.stacks)));
+        own.weapon_abilities.clear();
+        for known in &me.abilities {if known.clock.is_none_or(|source|source==clock)&&known.via.is_some_and(|via| {let gear=&me.gear[usize::from(via)];gear.usable&&!pack.equipment[gear.def.index()].natural}) {own.weapon_abilities.push(known.ability);}}
+        own.weapon_abilities.sort_unstable();own.weapon_abilities.dedup();
         own.tags.clear();
         own.tags.extend_from_slice(&pack.species[me.species.index()].tags);
         for status in &me.statuses { own.tags.extend_from_slice(&pack.statuses[status.status.index()].tags); }
@@ -212,15 +220,16 @@ impl Battle<'_> {
         spare.append(&mut view.allies);
         spare.append(&mut view.enemies);
         for (index, other) in self.st.actors.iter().enumerate() {
-            if index == a || matches!(other.life, LifeState::Fled) { continue; }
+            if index == a || matches!(other.life, LifeState::Fled) || !self.detects(a,index) { continue; }
             let mut perceived = spare.pop().unwrap_or_default();
             self.perceive(a, index, &mut perceived);
             if other.side == me.side { view.allies.push(perceived); } else { view.enemies.push(perceived); }
         }
         view.intents.clear();
-        view.intents.extend_from_slice(&me.intents);
+        if self.visual(a) {view.intents.extend_from_slice(&me.intents);}
         view.environment.clear();
         for zone in &self.st.zones {
+            if !self.visual(a)&&!(zone.def.from..=zone.def.to).contains(&me.band) {continue;}
             for &feature in &zone.def.features { view.environment.push(ZoneTag { zone: zone.def.id, from: zone.def.from, to: zone.def.to, feature: Some(feature), state: None }); }
             for &state in &zone.states { view.environment.push(ZoneTag { zone: zone.def.id, from: zone.def.from, to: zone.def.to, feature: None, state: Some(state) }); }
         }
@@ -230,6 +239,10 @@ impl Battle<'_> {
         view.patterns.extend_from_slice(&me.patterns);
         view.legal.clear();
         self.legal(a, clock, &mut view.legal);
+        view.anatomy.clear();
+        for legal in &view.legal {if let Some(id)=legal.target && (pack.abilities[legal.ability.index()].aimable||pack.abilities[legal.ability.index()].restricted.is_some()) {
+            if let Some(target)=self.index_of(id) {view.anatomy.push(AnatomicalChoice {ability:legal.ability,actor:id,parts:self.eligible_parts(a,target,legal.ability)});}
+        }}
     }
 
     /// What `viewer` can see of `index`: bands, posture, visible gear and injuries.
@@ -266,7 +279,9 @@ impl Battle<'_> {
         out.side = self.st.sides[usize::from(other.side)].id;
         out.species = other.species;
         out.life = Some(other.life);
-        out.posture = other.clocks.first().map_or(Phase::Idle, |clock| clock.phase);
+        out.postures.clear();out.postures.extend(other.clocks.iter().enumerate().map(|(clock,state)|(clock as u8,state.part,state.phase)));
+        out.visible=self.visual(viewer);
+        out.posture=other.clocks.iter().find(|clock|clock.phase==Phase::Startup).or_else(||other.clocks.first()).map_or(Phase::Idle,|clock|clock.phase);
         out.band = other.band;
         out.slot = other.slot;
         out.distance = me.band.abs_diff(other.band);
@@ -277,6 +292,11 @@ impl Battle<'_> {
         out.helpless = self.st.now<other.frozen_until || flag(|def| def.helpless) || other.life == LifeState::Downed;
         out.morale = other.morale;
         out.leader = other.leader;
+        if !out.visible {
+            out.health=0;out.life=None;out.posture=Phase::Idle;out.postures.clear();out.injuries.clear();out.exposed.clear();out.weapon=None;out.armor.clear();out.guarding=false;out.open=false;out.helpless=false;out.morale=MoraleState::Steady;out.leader=false;out.pressed_by=0;out.slot=0;
+            // Contact supplies proximity, never a visual inventory or exact telegraph.
+            out.band=me.band;out.distance=if out.engaged_with_me {0} else {u8::MAX};
+        }
         let hurt = me.threat.iter().find(|(enemy, _)| usize::from(*enemy) == index).map_or(0, |(_, lost)| *lost);
         out.threat = u8::try_from((hurt / pack.rules.threat_step.max(1)).min(255)).expect("clamped");
     }
@@ -393,6 +413,7 @@ impl Battle<'_> {
     /// How specifically `observer` can read a telegraph of `ability`: its perception,
     /// sharpened by how well it knows that technique's signature.
     fn reading(&self, observer: usize, ability: AbilityId) -> u8 {
+        if !self.visual(observer) {return 0;}
         let pack = self.pack;
         let known = pack.core.signature.map_or(0, |key| i32::from(crate::knowledge::confidence(&self.st.actors[observer], key, Subject::Ability(ability))));
         let perception = self.stat(observer, pack.core.perception) + pack.rules.signature_read * known / 255;
@@ -402,6 +423,7 @@ impl Battle<'_> {
     /// The same, when it is `source` doing it: whoever has watched this one opponent do
     /// this very thing before reads it sooner each time, up to a point.
     fn reading_of(&self, observer: usize, source: ActorId, ability: AbilityId) -> u8 {
+        if !self.visual(observer) {return 0;}
         let pack = self.pack;
         let seen = self.st.actors[observer].patterns.iter().find(|pattern| pattern.source == Subject::Actor(source) && pattern.ability == ability).map_or(0, |pattern| i32::from(pattern.seen));
         if seen == 0 || pack.rules.pattern_read == 0 { return self.reading(observer, ability); }
@@ -549,3 +571,6 @@ mod physics_tests {
         assert_eq!(read(&pack,&view),1000);
     }
 }
+
+#[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct AnatomicalChoice {pub ability:AbilityId,pub actor:ActorId,pub parts:Vec<PartId>}

@@ -33,7 +33,7 @@ pub fn random_setup(pack: &BattlePack, seed: u64) -> Setup {
                 // One piece per slot, and only on bodies that have somewhere to carry it.
                 if equipment.iter().any(|worn| worn.slot == piece.slot) || !body.parts.iter().any(|part| part.slots.contains(&piece.slot)) { continue; }
                 let integrity = if matches!(piece.kind, EquipKind::Armor(_)) { 1 + pick(&mut rng, piece.integrity.max(1) as usize) as i32 } else { piece.integrity };
-                equipment.push(Equipped { slot: piece.slot, equipment: EquipmentId(choice as u16), integrity, quality: 1000, provenance: 0 });
+                equipment.push(Equipped {visor_open:false,part:None, slot: piece.slot, equipment: EquipmentId(choice as u16), integrity, quality: 1000, provenance: 0 });
             }
             let mut attributes = Vec::new();
             for (attribute, &base) in def.attributes.iter().enumerate() {

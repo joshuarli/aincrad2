@@ -131,7 +131,7 @@ battle {
     }
 
     // When the crest drops beside the hearth, the spear line is coming through the doorway.
-    species "white-coil-general" body="humanoid" doctrine="bold" bulk=3900 tags="humanoid boss fieldboss" {
+    species "white-coil-general" decisive=#true commander=#true body="humanoid" doctrine="bold" bulk=3900 tags="humanoid boss fieldboss" {
         attribute "might" 16
         attribute "agility" 12
         attribute "endurance" 18

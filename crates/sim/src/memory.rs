@@ -91,7 +91,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + ledger.backing()
         + decision_scratch.backing()
         + observer_allocation_bound(world)
-        + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses) + vec_backing(floors)
+        + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings)
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events)
         + vec_backing(propagation)

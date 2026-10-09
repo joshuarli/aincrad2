@@ -54,8 +54,11 @@ pub fn channel_identity(lab: &Lab, _: bool) -> SuiteResult {
     let (edged, blunt) = (cell("longsword", "none"), cell("warhammer", "none"));
     for (name, run) in [("edged", edged), ("blunt", blunt)] {
         if run.get("limb-hits.attacker") < bounds::CHANNEL_MIN_LIMB_HITS { return Err(format!("{name} vs unarmored landed only {} limb hits", run.get("limb-hits.attacker"))); }
-        if run.get("severs-on.defender") == 0 || run.get("limb-fractures-on.defender") == 0 { return Err(format!("{name} vs unarmored never severed or never fractured, so its rate cannot be compared")); }
+
     }
+    // Zero opposite-channel incidence is valid: destroyed blunt tissue is not
+    // detached tissue. Require evidence for each channel's defining outcome.
+    if edged.get("severs-on.defender") == 0 || blunt.get("limb-fractures-on.defender") == 0 { return Err("edged must sever and blunt must fracture in the channel sample".into()); }
     // Rates per limb hit, compared by cross-multiplication to stay in integers.
     let rate_at_least = |numerator: &str, a: &CellStats, b: &CellStats, factor: i64| a.get(numerator) * b.get("limb-hits.attacker") >= factor * b.get(numerator) * a.get("limb-hits.attacker");
     if !rate_at_least("severs-on.defender", edged, blunt, bounds::SEVER_EDGED_OVER_BLUNT) { return Err(format!("edged severs {} of {} limb hits, blunt {} of {}", edged.get("severs-on.defender"), edged.get("limb-hits.attacker"), blunt.get("severs-on.defender"), blunt.get("limb-hits.attacker"))); }

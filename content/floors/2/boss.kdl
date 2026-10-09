@@ -209,7 +209,7 @@ battle {
     }
 
     // The hands tell the blow: wide on the haft means low, high over the crown with the brace set means the hook, and the kneel that follows the rise is the lie told to scouts.
-    species "asterius-the-taurus-king" body="giant" doctrine="captain" bulk=12000 tags="taurus giant boss fieldboss" nerve="enraged-by-parts" {
+    species "asterius-the-taurus-king" decisive=#true commander=#true body="giant" doctrine="captain" bulk=12000 tags="taurus giant boss fieldboss" nerve="enraged-by-parts" {
         attribute "might" 18
         attribute "agility" 10
         attribute "endurance" 17

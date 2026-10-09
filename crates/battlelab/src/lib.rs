@@ -30,3 +30,8 @@ mod skill_tests;
 mod speech_tests;
 #[cfg(test)]
 mod scoped_order_tests;
+
+#[cfg(test)]
+mod audit_tests;
+
+pub mod audit;

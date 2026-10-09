@@ -206,7 +206,7 @@ battle {
     }
 
     // Watch the reflection under the first pillar; the real blade moves after the arm does.
-    species "kagachi-the-samurai-lord" body="humanoid" doctrine="duelist" bulk=11800 tags="humanoid boss fieldboss" {
+    species "kagachi-the-samurai-lord" decisive=#true commander=#true body="humanoid" doctrine="duelist" bulk=11800 tags="humanoid boss fieldboss" {
         attribute "might" 16
         attribute "agility" 12
         attribute "endurance" 18

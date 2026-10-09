@@ -281,7 +281,10 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 || beat.evidence.iter().filter_map(|id| reading.source.log.get(*id)).any(|event| must(&event.kind));
             if told_alone || !SPREAD.contains(&beat.key) { continue; }
             let f = &beat.features;
-            let signature = format!("{}|{}|{:?}|{:?}|{:?}|{:?}|{:?}", beat.key, beat.span.0, f.deed, f.status, f.ability, f.target, f.condition);
+            // A shared witnessed deed remains one moment even when witnesses cross different morale thresholds.
+            let status=if beat.key=="deed" {None} else {f.status};
+            let condition=if beat.key=="deed" {None} else {f.condition};
+            let signature = format!("{}|{}|{:?}|{:?}|{:?}|{:?}|{:?}", beat.key, beat.span.0, f.deed, status, f.ability, f.target, condition);
             let slot = *slots.entry(signature).or_insert_with(|| { groups.push(Vec::new()); groups.len() - 1 });
             groups[slot].push(beat);
         }
@@ -289,10 +292,12 @@ impl<'r, 'a> Narrator<'r, 'a> {
         for group in groups {
             let mut actors: Vec<ActorId> = Vec::new();
             for beat in &group { let actor = beat.features.actor.expect("only beats with an actor are gathered"); if !actors.contains(&actor) { actors.push(actor); } }
-            if actors.len() < 2 { continue; }
+            if group.len() < 2 { continue; }
             let mut lead = group[0].clone();
             lead.features.chorus = actors[1..].to_vec();
             for beat in &group[1..] {
+                if lead.features.status!=beat.features.status {lead.features.status=None;}
+                if lead.features.condition!=beat.features.condition {lead.features.condition=None;}
                 lead.evidence.extend_from_slice(&beat.evidence);
                 lead.followups.extend_from_slice(&beat.followups);
                 lead.significance = lead.significance.max(beat.significance);
@@ -681,7 +686,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let blow = (beat.features.actor, beat.features.target);
         match event.kind {
             EventKind::Died { actor, by } | EventKind::Downed { actor, by } => { features.actor = Some(actor); features.target = by.or(if blow.1 == Some(actor) { blow.0 } else { None }); }
-            EventKind::PartSevered { actor, part, by } => { features.actor = by.or(blow.0); features.target = Some(actor); features.part = Some(part); features.part_of = Some(actor); }
+            EventKind::PartDestroyed {actor,part,by} | EventKind::PartSevered { actor, part, by } => { features.actor = by.or(blow.0); features.target = Some(actor); features.part = Some(part); features.part_of = Some(actor); }
             EventKind::PartConditionChanged { actor, part, to, .. } => { features.actor = Some(actor); features.target = if blow.1 == Some(actor) { blow.0 } else { None }; features.part = Some(part); features.part_of = Some(actor); features.condition = Some(to); if beat.features.part != Some(part) { features.part_holds = None; features.part_was = None; } }
             EventKind::ItemDropped { actor, .. } => { features.actor = Some(actor); features.target = if blow.1 == Some(actor) { blow.0 } else { None }; }
             EventKind::StatusApplied { actor, status, by, .. } => { features.actor = Some(actor); features.target = by.filter(|by| *by != actor); features.status = Some(status); }
@@ -738,7 +743,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let has = |wanted: &[&str]| traits.iter().any(|trait_name| wanted.contains(&trait_name.as_str()));
         let reaction = if has(&["bold", "brave", "witty", "warm-hearted"]) { Reaction::Bold } else if has(&["cautious", "timid", "weak-nerve", "rattled-easily"]) { Reaction::Cautious } else { Reaction::Quiet };
         let features = Features { actor: Some(*actor), reaction: Some(reaction), lifted: Some(*change > 0), ..Features::default() };
-        if let Some((sentence, _)) = self.realize("reaction", &features, beat.lead, Saying { beat: beat.id, evidence: vec![event.id], storylet: None, essential: true }) { out.push(sentence); }
+        if let Some((sentence, _)) = self.realize("reaction", &features, beat.lead, Saying { beat: beat.id, evidence: vec![event.id], storylet: None, essential: false }) { out.push(sentence); }
     }
 
     /// One sentence for each consequence of a blow or an action that the wording chosen for
@@ -936,7 +941,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         if let Some(other) = beside(Relation::Friend) { tries.push(("recall-friend", Features { target: Some(other), ..about.clone() }, Citation::Relation(who, other, Relation::Friend))); }
         if let Some((weapon, provenance)) = piece(|card| card.maker.is_some()) { tries.push(("recall-maker", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Maker(provenance))); }
         if let Some((weapon, provenance)) = piece(|card| !card.repairs.is_empty()) { tries.push(("recall-mender", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Mender(provenance))); }
-        if wounds && known(History::Scarred) { tries.push(("recall-scarred", about.clone(), Citation::History(who, History::Scarred))); }
+        if known(History::Scarred) { tries.push(("recall-scarred", about.clone(), Citation::History(who, History::Scarred))); }
         // The gravest of what was carried in; ties go to the lowest part.
         if wounds && let Some(injury) = entered.injuries.iter().filter(|injury| injury.wound.is_some()).max_by_key(|injury| (injury.severity, std::cmp::Reverse(injury.part))) {
             tries.push(("recall-wound", Features { part: Some(injury.part), part_of: Some(who), wound: injury.wound, ..about.clone() }, Citation::CarriedWound(who, injury.part)));

@@ -137,7 +137,7 @@ battle {
     }
 
     // The pool empties around its jaw before the bite; leave the wet shelf instead of climbing the ledge.
-    species "sunscale-crocodile" body="lizard" doctrine="bold" bulk=3900 tags="beast lizard boss fieldboss" {
+    species "sunscale-crocodile" decisive=#true commander=#true body="lizard" doctrine="bold" bulk=3900 tags="beast lizard boss fieldboss" {
         attribute "might" 16
         attribute "agility" 12
         attribute "endurance" 18
