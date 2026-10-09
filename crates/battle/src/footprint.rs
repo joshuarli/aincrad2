@@ -88,7 +88,7 @@ impl Heap for EquipmentDef {
 }
 
 owns!(crate::work::Phase { name });
-owns!(crate::work::Profile { name, title, phases, grades, recipes, fish });
+owns!(crate::work::Profile { name, title, phases, grades, recipes, fish, game });
 
 impl BattlePack {
     /// Bytes of memory the pack occupies: its own size plus everything its tables own,

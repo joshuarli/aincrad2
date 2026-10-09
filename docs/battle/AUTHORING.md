@@ -525,8 +525,8 @@ costs per ability is rejected. Zone-target abilities are currently unsupported
 and rejected rather than silently ignored. Legal choices, armor layers and
 wound candidates have no historical truncation caps.
 
-Breaking layouts: battle pack 16, scenario 7, text pack 15, world save 48,
-protocol 28 and worldlab run 17. Snapshots use `A2BS`, frame version 2, a
+Breaking layouts: battle pack 17, scenario 7, text pack 15, world save 59,
+protocol 38 and worldlab run 17. Snapshots use `A2BS`, frame version 2, a
 32-byte battle-content fingerprint, then state. Use `try_new`/`Setup::validate`
 and `try_restore` at untrusted boundaries; incompatible frames fail explicitly.
 Regenerate and commit battle/text locks with content changes.

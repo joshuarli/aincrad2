@@ -2,6 +2,12 @@
 
 ## Current merged disposition
 
+The 2026-10-09 rebase preserves owner updates through `873b14d9`. The focused
+results and semantic/narration ledgers below describe the implementation before
+this latest pull. No tests or builds were run after reconciliation; refreshing
+those ledgers and qualification remains deferred at the user's request. The
+combined schemas use battle pack 17, protocol 38 and World save 59.
+
 The implementation has been merged with the current owner changes and
 portability work. The findings below preserve the original review of the older
 working tree; they do not describe unresolved implementation gaps in the merged
@@ -9,11 +15,11 @@ code.
 
 The merged implementation supplies exact source instances, source-local control
 and lifecycle rules, retained physiology and stable injury origins, grouped
-observer evidence, typed prose claims, compiler diagnostics and complete named
+observer evidence, typed prose claims, compiler diagnostics and the pre-pull named
 semantic review. All ten production floors remain built. Regenerating sources
 remain explicitly unsupported and cannot reuse a retired identity.
 
-Focused evidence now includes 84 native tests, 41 runtime audit tests, nine
+Pre-pull focused evidence includes 84 native tests, 41 runtime audit tests, nine
 semantic review checker tests and all 106 historical repository test names,
 each rerun in an exact passing invocation. The
 [disposition ledger](repository-failure-disposition.json) records the names,
@@ -31,7 +37,7 @@ pairs without Cartesian storage. This is not a claim of a native 65536-actor
 fight.
 
 The named semantic review checks 2081 contracts and 15302 required field
-subjects against the merged production fingerprint. There are 64 event kinds.
+subjects against the pre-pull production fingerprint. There are 64 event kinds.
 Actual narration examples retain event evidence and privacy, including the
 defeat report's exact death/report receipts. The
 [compiler ledger](compiler-acceptance.json) and

@@ -72,7 +72,7 @@ mod tests {
     fn an_unoffered_challenge_phase_waits_without_consuming_or_skipping_the_phase() {
         let mut pack=BattlePack::default();pack.abilities=vec![AbilityDef {target:TargetKind::Own,..Default::default()},AbilityDef {target:TargetKind::Enemy,..Default::default()},AbilityDef {target:TargetKind::Enemy,..Default::default()}];
         let phase=|ability|Phase {name:format!("phase-{ability}"),ability:AbilityId(ability),response:AbilityId(0),cue:CueId(0),mishap:StatusId(0)};
-        let profile=Profile {name:"work".into(),kind:Kind::Cooking,title:"work".into(),worker:SpeciesId(0),challenge:SpeciesId(0),phases:vec![phase(1),phase(2)],quality:GaugeId(0),grades:Vec::new(),finish_ticks:10,read_attribute:AttributeId(0),read_base:0,read_skill:0,trained_at:0,recipes:Vec::new(),fish:None,default:false};
+        let profile=Profile {name:"work".into(),kind:Kind::Cooking,title:"work".into(),worker:SpeciesId(0),challenge:SpeciesId(0),phases:vec![phase(1),phase(2)],quality:GaugeId(0),grades:Vec::new(),finish_ticks:10,read_attribute:AttributeId(0),read_base:0,read_skill:0,trained_at:0,recipes:Vec::new(),fish:None,default:false,game:Vec::new()};
         let mut participant=Participant {pack:&pack,profile:&profile,worker:false,skill:0,next:0,answered:Vec::new()};
         let view=|offers:&[(u16,u32)]| {
             let mut view=CombatView::default();view.me.id=ActorId(1);
@@ -91,7 +91,7 @@ mod tests {
         let mut pack=BattlePack::default();pack.core.flee=Some(AbilityId(1));pack.core.surrender=Some(AbilityId(2));
         pack.abilities=vec![AbilityDef {target:TargetKind::Own,..Default::default()},AbilityDef {target:TargetKind::Own,intents:vec![crate::pack::IntentKind::Escape],effects:vec![crate::pack::Effect::Leave(crate::pack::Leave::Flee)],..Default::default()},AbilityDef {target:TargetKind::Own,intents:vec![crate::pack::IntentKind::Escape],effects:vec![crate::pack::Effect::Leave(crate::pack::Leave::Surrender)],..Default::default()}];
         pack.doctrines.push(crate::pack::DoctrineDef::default());
-        let profile=Profile {name:"work".into(),kind:Kind::Cooking,title:"work".into(),worker:SpeciesId(0),challenge:SpeciesId(0),phases:Vec::new(),quality:GaugeId(0),grades:Vec::new(),finish_ticks:10,read_attribute:AttributeId(0),read_base:0,read_skill:0,trained_at:0,recipes:Vec::new(),fish:None,default:false};
+        let profile=Profile {name:"work".into(),kind:Kind::Cooking,title:"work".into(),worker:SpeciesId(0),challenge:SpeciesId(0),phases:Vec::new(),quality:GaugeId(0),grades:Vec::new(),finish_ticks:10,read_attribute:AttributeId(0),read_base:0,read_skill:0,trained_at:0,recipes:Vec::new(),fish:None,default:false,game:Vec::new()};
         let mut view=CombatView::default();view.me.id=ActorId(0);view.me.morale=crate::record::MoraleState::Broken;
         view.legal=[(1,17),(2,19)].into_iter().map(|(ability,instance)| {let source=ActionSource {instance:AbilityInstanceId(instance),generation:SourceGeneration(3),clock:0,part:Some(PartId(0)),hands:0};LegalIntent {instance:source.instance,generation:source.generation,source,ability:AbilityId(ability),target:None}}).collect::<Vec<_>>().try_into().unwrap();
         let expected=crate::Doctrine::new(&pack).choose(&view);

@@ -46,7 +46,7 @@ in `.work/portability-20261009/`; its results qualify only its original source.
 
 The battle implementation and pull conflict resolutions are merged into `main`
 through `cbc30f2b`, preserving the owner's cooking changes, checked arithmetic,
-unsigned KDL values and controller routing. Focused verification passes all 84
+unsigned KDL values and controller routing. Pre-pull focused verification passed all 84
 native battle tests and exact reruns of all 106 historical repository failures.
 The [battle completion review](battle/AUDIT-COMPLETION-REVIEW.md) records the
 implementation, evidence and remaining qualification.
@@ -60,3 +60,14 @@ On 2026-10-09 the user prioritized merging and committing before incoming change
 Full CI, the final full-year controller comparison, complete battle qualification,
 paired World runs and final candidate release measurements are deferred at that
 request. The repository is committed; the complete audit gate is not claimed.
+
+## Latest pull reconciliation
+
+On 2026-10-09 the rebase onto `873b14d9` retained incoming cooking, stalking,
+gardens, taverns and other owner changes alongside portability and battle work.
+Dense battle ID locks retain both sets of declarations. The combined schemas
+use World pack 64, battle pack 17, protocol 38 and World save 59. Work profiles
+retain stalking game data in construction and heap accounting. Importer probes
+respect current manual content ownership. No tests or builds were run for this
+reconciliation; earlier results above qualify their original source. Updated
+semantic/narration evidence and full qualification remain deferred.

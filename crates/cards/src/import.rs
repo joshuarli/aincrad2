@@ -664,18 +664,8 @@ pub(crate) mod tests {
         lists(&dir, "1");
         // What a life pack wrote is not an arsenal pack's to remove, and the world pack
         // would not build without it.
-<<<<<<< HEAD
         let lives = ["rules/world/scales.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap());
         assert!(lives.iter().all(|text| text.contains(MARK)), "the shipped scales and habits are imported files");
-||||||| parent of 8b985760 (Preserve authored cooking on reimport and qualify the merged battle review)
-        let lives = ["rules/world/scales.kdl", "rules/world/conditions.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap());
-        assert!(lives.iter().all(|text| text.contains(MARK)), "the shipped scales, conditions and habits are imported files");
-=======
-        let life_paths=["rules/world/scales.kdl","rules/world/conditions.kdl","rules/world/habits.kdl","rules/world/traits.kdl"];
-        let lives=life_paths.map(|path|std::fs::read_to_string(dir.join(path)).unwrap());
-        for index in [0,2] {assert!(lives[index].contains(MARK),"{} remains an imported life file",life_paths[index]);}
-        for index in [1,3] {assert!(!marked(&dir.join(life_paths[index])),"{} preserves its authored conditions or traits",life_paths[index]);}
->>>>>>> 8b985760 (Preserve authored cooking on reimport and qualify the merged battle review)
         // The tree leans on what an earlier and larger pack brought: its statuses, its body
         // plans and what creatures are born with. For this small pack to be put in its
         // place, all of that is kept by hand here, under another name where both packs
@@ -710,13 +700,7 @@ pub(crate) mod tests {
         // Putting it in clears what the earlier import left, and its floors, and leaves a life pack's files as they were.
         assert_eq!(apply(&dir, &imported, owns).unwrap(), Vec::<String>::new());
         assert!(!dir.join("floors/3/world.kdl").exists() && !dir.join("floors/2/bestiary/windwasp.kdl").exists(), "what the earlier import wrote is gone");
-<<<<<<< HEAD
         assert_eq!(["rules/world/scales.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap()), lives);
-||||||| parent of 8b985760 (Preserve authored cooking on reimport and qualify the merged battle review)
-        assert_eq!(["rules/world/scales.kdl", "rules/world/conditions.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap()), lives);
-=======
-        assert_eq!(life_paths.map(|path|std::fs::read_to_string(dir.join(path)).unwrap()),lives);
->>>>>>> 8b985760 (Preserve authored cooking on reimport and qualify the merged battle review)
         builds(&dir, "1 2");
         // An import that would not build changes nothing: here one whose only file breaks the battle pack.
         let before = std::fs::read_to_string(dir.join("arsenal/estoc.kdl")).unwrap();
@@ -765,7 +749,6 @@ pub(crate) mod tests {
         assert!(has(&whole, "trout-rod") && has(&have, "trout-rod"), "what a life pack brought is not an arsenal pack's to forget");
         let (life, _) = authored(&dir, crate::import_life::owns).unwrap();
         assert!(!has(&life, "trout-rod") && has(&life, "herbal-draught") && life.has(Kind::WeaponType, "horn"), "a life pack forgets what a life pack brought, and nothing else");
-<<<<<<< HEAD
         // The towns' files are kept by hand, so what they put on a vendor's shelf stays. Were the
         // first floor's still an import's, its shelves would be the import's to forget.
         let selling = |inventory: &Inventory| inventory.shops.iter().any(|shop| shop.id == "tolbana-smith" && !shop.sells.is_empty());
@@ -779,28 +762,6 @@ pub(crate) mod tests {
         let (life_of_imported_town, _) = authored(&imported_town, crate::import_life::owns).unwrap();
         assert!(life_of_imported_town.shops.iter().any(|shop| shop.id == "tolbana-smith" && shop.sells.is_empty()), "what an import put on a vendor's shelf is the import's");
         let _ = std::fs::remove_dir_all(imported_town.parent().unwrap());
-||||||| parent of 8b985760 (Preserve authored cooking on reimport and qualify the merged battle review)
-        assert!(whole.shops.iter().any(|shop| shop.id == "urbus-general" && !shop.sells.is_empty()) && life.shops.iter().any(|shop| shop.id == "urbus-general" && shop.sells.is_empty()), "what a marked import put on a vendor's shelf is the import's");
-        let manual=whole.shops.iter().find(|shop|shop.id=="tolbana-smith").unwrap();assert!(!manual.sells.is_empty());
-        assert_eq!(life.shops.iter().find(|shop|shop.id==manual.id).unwrap().sells,manual.sells,"a shelf maintained by hand retains its actual stock");
-=======
-        let urbus=whole.shops.iter().find(|shop|shop.id=="urbus-general").unwrap();assert!(!urbus.sells.is_empty());
-        assert_eq!(life.shops.iter().find(|shop|shop.id==urbus.id).unwrap().sells,urbus.sells,"the authored town shelf retains its exact stock");
-        let manual=whole.shops.iter().find(|shop|shop.id=="tolbana-smith").unwrap();assert!(!manual.sells.is_empty());
-        assert_eq!(life.shops.iter().find(|shop|shop.id==manual.id).unwrap().sells,manual.sells,"a shelf maintained by hand retains its actual stock");
-        // The town shelves are authored; an isolated marked shelf still proves that an
-        // import forgets its own stock while retaining the underlying manual vendor.
-        let counter=dir.join("arsenal/import-stock-fixture.kdl");
-        std::fs::write(&counter,"pack \"world\"\n\nvendor \"import-stock-fixture\" {\n    location \"Urbus\"\n    smith #false\n}\n").unwrap();
-        let shelf=dir.join("rules/world/library.kdl");let original_shelf=std::fs::read_to_string(&shelf).unwrap();assert!(marked(&shelf));
-        std::fs::write(&shelf,format!("{original_shelf}\n\nshelf \"import-stock-fixture\" {{\n    stock \"Tallow Lamp\" price=14\n}}\n")).unwrap();
-        let stocked=Inventory::of(&a2_cardinal::compile(&dir).unwrap(),&a2_cardinal::battle::compile_battle_unlocked(&dir).unwrap().0);
-        let (replaceable,_)=authored(&dir,crate::import_life::owns).unwrap();
-        assert_eq!(stocked.shops.iter().find(|shop|shop.id=="import-stock-fixture").unwrap().sells,["tallow-lamp"]);
-        assert!(replaceable.shops.iter().find(|shop|shop.id=="import-stock-fixture").unwrap().sells.is_empty(),"marked shelf stock remains the import's to replace");
-        std::fs::write(&shelf,original_shelf).unwrap();std::fs::remove_file(counter).unwrap();
-        assert_eq!(sources(&dir),before,"the ownership probe restores every source before the actual reimport");
->>>>>>> 8b985760 (Preserve authored cooking on reimport and qualify the merged battle review)
         // The arsenal and both frontier rewrites are read together so every floor keeps
         // the creatures and levels its life references.
         let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01, 04 and 05 are an arsenal pack") };
