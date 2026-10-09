@@ -209,16 +209,18 @@ fn good_ground_care_and_a_gardeners_hand_make_a_better_harvest_and_give_seed_bac
 
 /// A small real world run for a fortnight: twice, the second time with every crop blighted
 /// the first wet day it stands. Gardens empty, their gardeners and everyone else still eat:
-/// plain fare from what the shops sell is there whatever the gardens do.
+/// plain fare from what the shops sell is there whatever the gardens do. Any difference
+/// between two worlds moves one seed's fed share by tens per mille either way, so each pair
+/// is run on three seeds and the fed share is read over all of them.
 #[test]
 fn a_failed_harvest_empties_the_plots_and_leaves_nobody_unfed() {
     let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
-    let run=|blighted:bool|{
+    let run=|blighted:bool,seed:u64|{
         let mut content=crate::tests::shipped_pack().clone();content.population.count=48;content.population.cast=false;
         if blighted {for crop in &mut content.garden.crops {crop.blight=1000;}content.garden.blight=vec![Weather::Clear,Weather::Overcast,Weather::Rain,Weather::Fog,Weather::Snow,Weather::Wind,Weather::Heat];}
         content.resolve_runtime().unwrap();
-        let mut world=World::new(&content,&battle,5);
+        let mut world=World::new(&content,&battle,seed);
         let mut fed=0u32;let mut days=0u32;
         for day in 1..=14 {
             world.run_until(SimTime(day*DAY+12*60));
@@ -227,12 +229,22 @@ fn a_failed_harvest_empties_the_plots_and_leaves_nobody_unfed() {
             fed+=u32::try_from(living.iter().filter(|player|!player.conditions.iter().any(|held|held.kind==fare.floor)).count()).unwrap();days+=u32::try_from(living.len()).unwrap();
         }
         world.validate_invariants().unwrap();
-        (world.garden.tally.clone(),fed*1000/days)
+        (world.garden.tally.clone(),fed,days)
     };
-    let (normal,normal_fed)=run(false);
-    let (failed,failed_fed)=run(true);
-    assert!(normal.sown>0&&failed.sown>0,"gardens are sown in both worlds: {normal:?} {failed:?}");
-    assert_eq!(failed.harvests,0,"no crop survives the blight");
-    assert!(failed.lost[CropLoss::Blight as usize]>0);
+    const SEEDS:[u64;3]=[5,6,7];
+    // The six worlds are independent: each runs on its own thread, and they are read in the order they were begun.
+    let worlds:Vec<_>=std::thread::scope(|scope|{
+        let running:Vec<_>=[false,true].into_iter().flat_map(|blighted|SEEDS.map(|seed|(blighted,seed))).map(|(blighted,seed)|{let run=&run;scope.spawn(move||(blighted,seed,run(blighted,seed)))}).collect();
+        running.into_iter().map(|world|world.join().unwrap()).collect()
+    });
+    for (blighted,seed,(tally,_,_)) in &worlds {
+        assert!(tally.sown>0,"gardens are sown in every world: seed {seed}, blighted {blighted}: {tally:?}");
+        if *blighted {
+            assert_eq!(tally.harvests,0,"no crop survives the blight: seed {seed}");
+            assert!(tally.lost[CropLoss::Blight as usize]>0,"seed {seed}");
+        }
+    }
+    let share=|blighted:bool|{let (fed,days)=worlds.iter().filter(|world|world.0==blighted).fold((0,0),|(fed,days),(_,_,(_,f,d))|(fed+f,days+d));fed*1000/days};
+    let (normal_fed,failed_fed)=(share(false),share(true));
     assert!(failed_fed+30>=normal_fed,"a failed harvest leaves people as fed as a good one, near enough: {failed_fed} against {normal_fed} per mille");
 }
