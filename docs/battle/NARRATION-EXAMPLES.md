@@ -1,15 +1,15 @@
 # Recorded anatomy and source examples
 
-These excerpts use actual `Recorder::Log` records from the frozen shared source candidate,
+These excerpts use actual `Recorder::Log` records from the frozen merged main96 source candidate,
 seed 1, cell 0. They do not require a full trace or the final battle state.
 [The acceptance ledger](narration-acceptance.json) retains the selected records,
 immutable audience registry, digests, source hashes and focused check evidence.
 The final CLI produced these records; the complete CI gate is not claimed.
 
 The production battle fingerprint is
-`157672b155eafc59d08e041fab9d3311f401b4e3d04d812ff7f6e824a435bb7e`;
+`5df9e87f5bfc02a565079c7660efe7d8e03a07a8f2b6e34e16067abb2e5612ad`;
 the test-layer battle fingerprint is
-`cf53d89e35920f74e00c32f0298e393fd31682dbc0d8db3c1a9a2baef1b3388d`.
+`607b9d883a200c141114b71cdb1f7ab5adb486528eee211f73258d6865a6a8f7`.
 
 ## A head stops supplying its bite
 

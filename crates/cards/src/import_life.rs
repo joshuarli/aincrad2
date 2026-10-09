@@ -381,6 +381,39 @@ mod tests {
     }
 
     #[test]
+    fn imported_taverns_sell_drinks_and_keep_dishes_for_cooks() {
+        let raw = || ["content/cards/pack-02", "content/cards/pack-03/corrected"].into_iter().flat_map(|dir| std::fs::read_dir(root().join(dir)).unwrap().map(|entry|entry.unwrap().path())).filter(|path|path.extension().is_some_and(|extension|extension=="json")).map(|path|{let bytes=std::fs::read(&path).unwrap();(path,bytes)}).collect::<BTreeMap<_,_>>();
+        let before=raw();
+        let parts=shipped();let have=Inventory::default();let life=Life {parts:&parts,have:&have};
+        let imported=import(&parts,&have);
+        let dishes:Vec<_>=life.cards().filter_map(|card|match card {Card::Dish(dish)=>Some(dish),_=>None}).collect();
+        let shared=life.of(None);
+        let feast:std::collections::BTreeSet<_>=shared.iter().filter_map(|card|match card {Card::FeastDay(day)=>Some(day.served.as_str()),_=>None}).collect();
+        let fare:Vec<_>=shared.iter().filter_map(|card|match card {Card::Drink(drink) if drink.kind!=crate::life::DrinkKind::Draught&&!feast.contains(drink.id.as_str())=>Some(drink),_=>None}).collect();
+        let text=imported.files.iter().map(|file|file.text.as_str()).collect::<Vec<_>>().join("\n");
+        assert!(!dishes.is_empty()&&!fare.is_empty());
+        for dish in &dishes {
+            assert!(text.contains(&format!("dish {:?} {{",dish.name)),"{} keeps its dish definition",dish.id);
+            assert!(text.contains(&format!("recipe {:?} {{",dish.id)),"{} keeps its cooking recipe",dish.id);
+        }
+        let mut towns=0;
+        for town in life.cards().filter_map(|card|match card {Card::Town(town)=>Some(town),_=>None}) {
+            towns+=1;
+            let start=format!("vendor {:?} {{",format!("{}-tavern",town.zone));
+            let shelf=text.split_once(&start).unwrap().1.split_once("\n}").unwrap().0;
+            for dish in &dishes {assert!(!shelf.contains(&format!("stock {:?} ",dish.name)),"{} must be cooked rather than stocked by {}",dish.name,town.zone);}
+            for drink in &fare {assert!(shelf.contains(&format!("stock {:?} price={}",drink.name,drink.price)),"{} keeps shared drink {}",town.zone,drink.id);}
+            let house=life.cards().find_map(|card|match card {Card::Drink(drink) if drink.id==town.house_drink=>Some(drink),_=>None}).unwrap();
+            assert!(shelf.contains(&format!("stock {:?} price={}",house.name,house.price)),"{} keeps its house drink",town.zone);
+            let house_dish=life.called(&[Kind::Dish],&town.house_dish).unwrap();
+            let place=text.split_once(&format!("town {:?} {{",town.zone)).unwrap().1.split_once("\n}").unwrap().0;
+            assert!(place.contains(&format!("house-dish {house_dish:?}")),"{} keeps its house dish metadata",town.zone);
+        }
+        assert!(towns>0);
+        assert_eq!(raw(),before,"received cards retain their exact bytes");
+    }
+
+    #[test]
     fn importing_the_shipped_life_pack_into_the_shipped_tree_changes_nothing() {
         let dir = tree("life");
         let before = sources(&dir);

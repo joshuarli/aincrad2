@@ -9,13 +9,27 @@ into the content tree, which is every kind but the cast: the cast's files under
 the import writes, and by what rules, is under "What the import writes".
 
 The current tree keeps every floor's `library.kdl`, floor 1's `larder.kdl`,
-`town.kdl` and `waters.kdl`, and `rules/world/traits.kdl` by hand. The libraries
+`town.kdl` and `waters.kdl`, and `rules/world/traits.kdl` and `conditions.kdl`
+by hand. The libraries
 retain authored chest locations. The larder and tavern retain the
 participation campaign's prices: Sardines on Toast costs 150 and sells for 65;
 Fisherman's Chowder costs 120 and sells for 45. Fish retain their tuned prices;
 traits retain the authored nerve modifiers and rank wording. Original card data
-remains unchanged here. Reimport reports these fourteen files as kept and preserves their
+remains unchanged here. The cooking work added `violent-sickness` and `poisoning`
+to the shared condition file, with ingredient references and a sickness transition
+that the original cards do not define. That file now preserves these authored
+conditions, including their order and values. Reimport reports these fifteen files
+as kept and preserves their
 exact source, while files still carrying the import mark are regenerated.
+
+The subsequent cooking ownership review also keeps these exact twenty-six files by
+hand: `floors/3/larder.kdl` through `floors/10/larder.kdl`; `floors/2/town.kdl`
+through `floors/10/town.kdl`; `waters.kdl` on floors 3, 4, 5, 6, 7, 8 and 10;
+and `larder/dishes.kdl` and `larder/staples.kdl`. This brings the total to forty-one
+kept files. Owner commits `4e2b3833` and `1d4aa9c4` authored the kitchen fees,
+plain-food ingredients, poison risks and preparation steps absent from the received
+cards. Every promotion changes only the ownership header: declaration values, order
+and original card JSON remain exact. The other generated files remain replaceable.
 
 ## What is here
 
@@ -322,8 +336,9 @@ backgrounds, pastimes, furnishings, parts, library, calendar) and `content/larde
   of the card's above that weapon's own; a main-hand weapon whose family can parry is able to. Armor
   follows the rules every imported armor does.
 - **Towns become shops.** Each town's tavern is a vendor (`<zone>-tavern`) selling the
-  dishes and drinks of no floor that have a price, but for draughts and for what a
-  feast day is kept with, and the town's house dish and house drink. Each town's
+  drinks of no floor, but for draughts and for what a feast day is kept with, and the
+  town's house drink. Dishes remain cooking recipes; the house dish remains the town's
+  named speciality and is never vendor stock. Each town's
   grocer (`<zone>-grocer`) sells every staple the town's card does not say it lacks,
   and every book sold everywhere. An ingredient or a book whose card names one vendor
   goes on that vendor's counter, as a `shelf` of it. No tool is sold: no tool's card

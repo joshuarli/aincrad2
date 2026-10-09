@@ -504,8 +504,16 @@ impl<'a> Goods<'a, '_> {
     }
 
     /// The counters of a floor's towns. Each town's tavern sells what every tavern does
+<<<<<<< HEAD
     /// (the drinks of no floor that have a price, but for draughts and for what a feast day
     /// is kept with) and its own house drink; no shop sells a cooked dish. Each
+||||||| parent of 8b985760 (Preserve authored cooking on reimport and qualify the merged battle review)
+    /// (the dishes and drinks of no floor that have a price, but for draughts and for
+    /// what a feast day is kept with) and its own house dish and house drink. Each
+=======
+    /// (the drinks of no floor, but for draughts and for what a feast day is kept with)
+    /// and its own house drink. Dishes are made by cooks, never stocked by vendors. Each
+>>>>>>> 8b985760 (Preserve authored cooking on reimport and qualify the merged battle review)
     /// town's grocer sells every staple the town does not lack, and every book that is
     /// sold everywhere. What a card says one vendor sells goes on that vendor's shelf.
     fn shops(&mut self, out: &mut String) {
@@ -528,12 +536,29 @@ impl<'a> Goods<'a, '_> {
             word(out, "location", &zone);
             out.push_str("    smith #false\n");
             for (name, price) in &fare { let _ = writeln!(out, "    stock {name:?} price={price}"); }
+<<<<<<< HEAD
             // A house dish is cooked by a person and never stocked; only the house drink is sold.
             let id = &town.house_drink;
             match life.cards().find_map(|card| match card { Card::Drink(drink) if drink.id == *id => Some(drink.price), _ => None }) {
                 Some(price) => { let _ = writeln!(out, "    stock {:?} price={price}", self.named(&[Kind::Drink], id, &by)); }
                 None => self.notes.push(format!("{by}: its house drink `{id}` has no price, so its tavern does not sell it")),
+||||||| parent of 8b985760 (Preserve authored cooking on reimport and qualify the merged battle review)
+            let house: [(Kind, &str); 2] = [(Kind::Dish, &town.house_dish), (Kind::Drink, &town.house_drink)];
+            for (kind, id) in house {
+                let price = life.cards().find_map(|card| match card { Card::Dish(dish) if kind == Kind::Dish && dish.id == id => dish.price, Card::Drink(drink) if kind == Kind::Drink && drink.id == id => Some(drink.price), _ => None });
+                match price {
+                    Some(price) => { let _ = writeln!(out, "    stock {:?} price={price}", self.named(&[kind], id, &by)); }
+                    None => self.notes.push(format!("{by}: its house {} `{id}` has no price, so its tavern does not sell it", kind.name())),
+                }
+=======
+            let id=&town.house_drink;
+            let price=life.cards().find_map(|card|match card {Card::Drink(drink) if drink.id==*id=>Some(drink.price),_=>None});
+            match price {
+                Some(price)=>{let _=writeln!(out,"    stock {:?} price={price}",self.named(&[Kind::Drink],id,&by));}
+                None=>self.notes.push(format!("{by}: its house drink `{id}` has no price, so its tavern does not sell it")),
+>>>>>>> 8b985760 (Preserve authored cooking on reimport and qualify the merged battle review)
             }
+            self.notes.push(format!("{by}: its house dish `{}` remains a cooking recipe and town speciality, not vendor stock",town.house_dish));
             close(out);
             open(out, "vendor", &format!("{}-grocer", town.zone));
             word(out, "location", &zone);
