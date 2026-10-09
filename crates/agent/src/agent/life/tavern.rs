@@ -234,6 +234,29 @@ mod tests {
         assert!(evening_traveller(3, 20, 600).is_empty(), "a tab is run in the evening, for the night");
     }
 
+    /// The evening traveller of three col who has just run a tab of seven, owed to `creditor`
+    /// at the house from the next morning: the bed they then choose.
+    fn bed_after_tab(creditor: PlayerId) -> Lodging {
+        let (mut content, mut actor) = settled(500, Some(PlayerId(5)));
+        content.leisure.day = a2_content::DayDef { wake: 360, night_from: 1380, late_per_level: 0, night_urge: 3000, work_urge: 3000, keep_days: 3, meals_a_day: 2 };
+        actor.me.home = None;
+        actor.me.col = 10;
+        actor.time = Clock { day: 1, minute_of_day: 1200 };
+        actor.here.life.housing.beds = vec![BedQuote { bed: a2_base::Lodging::Rough, fee: 0, comfort: 0 }, BedQuote { bed: a2_base::Lodging::Bunk, fee: 10, comfort: 2 }, BedQuote { bed: a2_base::Lodging::Room, fee: 30, comfort: 4 }];
+        let morning = SimTime(2 * 1440 - a2_base::time::T0_MINUTE_OF_DAY);
+        let window = Window { start: morning, end: morning.plus_minutes(7 * 1440) };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: actor.me.id, recipient: creditor, proposal: Proposal::Pay { amount: 7, at: LocationId(0), window: window.clone() }, state: CommitmentState::Active,
+            obligations: vec![ObligationStatus { player: actor.me.id, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 7 }] } }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window), location: Some(LocationId(0)) });
+        let subject = subjective(&actor, &mut content);
+        crate::agent::life::lodging(&subject, &content)
+    }
+
+    #[test]
+    fn what_a_keeper_stood_for_the_night_pays_the_bed_while_any_other_debt_holds_its_col_back() {
+        assert_eq!(bed_after_tab(PlayerId(5)), Lodging::Bunk, "the tab is owed only from the morning: its col pays tonight's bunk");
+        assert_eq!(bed_after_tab(PlayerId(6)), Lodging::Rough, "seven col promised to anyone else is owed already");
+    }
+
     /// A tab of 20 owed at the fixture's first field, twenty minutes off, whose last day
     /// ends `left` minutes from now, by someone holding `col`.
     fn owing(col: u32, left: u32) -> bool {
@@ -242,7 +265,8 @@ mod tests {
         let mut actor = view();
         actor.me.col = col;
         actor.time = Clock { day: 3, minute_of_day: 600 };
-        let now = SimTime(3 * 1440 + 600);
+        // The world's clock counts from its first evening, not from midnight.
+        let now = SimTime(3 * 1440 + 600 - a2_base::time::T0_MINUTE_OF_DAY);
         let window = Window { start: SimTime(now.0 - 60), end: SimTime(now.0 + left) };
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: actor.me.id, recipient: PlayerId(5), proposal: Proposal::Pay { amount: 20, at: LocationId(1), window: window.clone() }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: actor.me.id, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 20 }] } }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window), location: Some(LocationId(1)) });

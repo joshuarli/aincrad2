@@ -933,7 +933,9 @@ town's in content (`town.kdl`); what a run makes of it is kept by the world
   evening without a home there and short of a bunk and the day's board, has the shortfall
   stood them (`run-tab`, up to `tab-nights` (2) nights of the bunk, one tab at a time,
   only while the keeper is in the town). The debt is an ordinary `pay` agreement from the
-  debtor to the keeper at the house, owed from the next morning for `tab-days` (7): it is
+  debtor to the keeper at the house, owed from the next morning for `tab-days` (7). Until
+  that morning it holds none of the debtor's purse back, so the col stood pays tonight's bed
+  (any other accepted payment holds its col back from acceptance). It is
   paid whenever the two stand in the town together with the col, and the debtor goes back
   to pay it only with the col in hand and its last day within a day of the road there. A
   tab not paid by then is a broken promise: soft (`insufficient-col`: the keeper holds

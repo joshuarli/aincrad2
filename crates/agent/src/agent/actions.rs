@@ -589,17 +589,25 @@ pub(super) fn maintain_weapon(view: &Deliberation, content: &Content, acts: &mut
     destination.filter(|location| *location != view.me.location).and_then(|location| route(view, content, location)).map(|(to, _)| Action::Travel { to })
 }
 
-// Accepted pending payments are already owed. Proposed requests do not reserve
-// cash, and urgent recovery still uses the actual wallet rather than this budget.
-// A debt to be paid only from a later day (a tab is owed from the morning after it was
-// run) is not yet owed: what was stood the debtor tonight pays tonight's bed.
+// Accepted pending payments are already owed, before their window opens too. Proposed
+// requests do not reserve cash, and urgent recovery still uses the actual wallet rather
+// than this budget.
 pub(super) fn uncommitted_col(view: &AgentView<'_>) -> u32 {
     let pledged = view.commitments.iter().filter(|commitment| !matches!(commitment.proposal,Proposal::Membership)&&matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
-        .filter(|commitment| !matches!(&commitment.proposal, Proposal::Pay { window, .. } if now(view) < window.start))
+        .filter(|commitment| !stood_tonight(view, commitment))
         .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
         .filter_map(|obligation| if let ObligationDuty::Give { goods } = &obligation.duty { Some(goods) } else { None })
         .flat_map(|bundle| &bundle.goods).filter_map(|good| if let Good::Col { amount } = good { Some(u64::from(*amount)) } else { None }).sum::<u64>();
     u32::try_from(u64::from(view.me.col).saturating_sub(pledged)).expect("spending budget bounded by own wallet")
+}
+
+// A tab: a debt this person ran up with the keeper of the house here, owed at it only
+// from the morning after. Its col was stood them for tonight's bed and board, so until
+// the debt opens it holds none of the purse back. Any other payment not yet due does.
+fn stood_tonight(view: &AgentView<'_>, commitment: &CommitmentStatus) -> bool {
+    commitment.proposer == view.me.id
+        && matches!(&commitment.proposal, Proposal::Pay { at, window, .. } if *at == view.me.location && now(view) < window.start)
+        && view.here.life.tavern.as_ref().is_some_and(|house| house.keeper == Some(commitment.recipient))
 }
 
 // A second purchase in the same turn shares the first purchase's cash budget.
