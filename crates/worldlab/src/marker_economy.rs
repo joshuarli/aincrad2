@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 
 const ECONOMY: &str = "The economy";
 const TRADES: &str = "Trades";
-const ECONOMY_ROWS: [&str; 22] = [
+const ECONOMY_ROWS: [&str; 26] = [
     "Coin leaving the world in the week, against coin entering it",
     "Coin held by the richest tenth",
     "Coin lying in dead estates",
@@ -32,6 +32,10 @@ const ECONOMY_ROWS: [&str; 22] = [
     "Days a town's shops had no potion, plain meal or plain weapon to sell",
     "Bulk prices against their authored start",
     "Spread of a material's price between towns",
+    "Fresh meals cooked by someone other than the eater",
+    "Meals served at counters (houses, stalls and bars), per living person per week",
+    "Counters standing: houses, stalls and bars",
+    "Drinks poured over a counter, of drinks drunk",
 ];
 const TRADE_ROWS: [&str; 9] = [
     "Living practitioners of each of the eight",
@@ -117,6 +121,30 @@ fn fresh_meals(context: &super::balance_markers::Context<'_>, day: u32) -> Value
     row["details"] = json!({"from_minute": start, "through_minute": end, "window": "trailing seven days", "servings": tally.json(),
         "meaning": "dishes a person cooked for a sitting (every one is eaten at its table) over every serving of food eaten; food that keeps, whoever made it, raw ingredients, shop meals and epic favourites are in the denominator only"});
     row
+}
+
+/// What the fed eat of other people's cooking, over the seven days to the day, from the same
+/// capture as the fresh-meal share: fresh meals cooked by someone other than the eater (at a
+/// counter, a host's table, a hall or a household's) of every fresh meal; meals sold at counters
+/// per living person; the counters standing on the day; and drinks poured at a counter of every
+/// drink drunk.
+fn served(context: &super::balance_markers::Context<'_>, day: u32, rows: &mut [Value]) {
+    let end = day * a2_base::time::MINUTES_PER_DAY;
+    let start = end.saturating_sub(7 * a2_base::time::MINUTES_PER_DAY);
+    let Some(world) = context.day(day) else { return; };
+    let standing = world.players.iter().filter(|player| player.is_alive() && player.counter.is_some()).count() as i64;
+    rows[24] = count(ECONOMY, ECONOMY_ROWS[24], day, standing);
+    let Some(events) = context.events.filter(|_| super::meal_share::covers(context.trace_from_minute, start)) else {
+        for index in [22, 23, 25] { rows[index] = missing(ECONOMY, ECONOMY_ROWS[index], day, "passive serving capture does not cover the seven-day window"); }
+        return;
+    };
+    let tally = super::meal_share::window(world, events, start, end);
+    let living = world.players.iter().filter(|player| player.is_alive()).count() as i64;
+    rows[22] = fraction(ECONOMY, ECONOMY_ROWS[22], day, i64::try_from(tally.cooked_by_other()).expect("count fits"), i64::try_from(tally.fresh_meals()).expect("count fits"));
+    rows[22]["details"] = json!({"from_minute": start, "through_minute": end, "people_fed_by_others": tally.people_fed_by_others(), "living": living, "servings": tally.json()});
+    rows[23] = fraction(ECONOMY, ECONOMY_ROWS[23], day, i64::try_from(tally.served_meals()).expect("count fits"), living);
+    let (poured, drunk) = tally.counter_drinks();
+    rows[25] = fraction(ECONOMY, ECONOMY_ROWS[25], day, i64::try_from(poured).expect("count fits"), i64::try_from(drunk).expect("count fits"));
 }
 
 /// Successful obligations are persistent and ordered. Comparing their statuses at
@@ -282,6 +310,7 @@ pub(super) fn observe(context: &super::balance_markers::Context<'_>) -> Result<V
         economy[8]=fraction(ECONOMY,ECONOMY_ROWS[8],day,player_upgrades,player_upgrades+npc_upgrades);
         economy[11]=fish(world,day);
         economy[10]=fresh_meals(context,day);
+        served(context,day,&mut economy);
         for (index,reason) in [
             (7,"first affordability of the next upgrade is not captured; day marks cannot establish exact purchasable service/material state"),
             (9,"ordinary graded goods and parts have no complete make-to-use provenance or timestamps; notable lots cover only a subset"),

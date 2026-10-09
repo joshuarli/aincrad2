@@ -78,6 +78,12 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
             Some(other)=>return Err(format!("unknown care {other}; own, town, or medic and who").into())}}),
         "forage"=>Command::Action(Action::Forage{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         "practise"=>Command::Act(Act::Practise{open:match arg(1,"open or close")? {"open"=>true,"close"=>false,other=>return Err(format!("practise takes open or close, not {other}").into())}}),
+        // A counter: its kind and its menu as JSON lines of kind and price, a new menu, closing it, keeping it, and a serving ordered at someone's.
+        "open-counter"=>Command::Act(Act::OpenCounter{kind:match arg(1,"house, stall or bar")? {"house"=>a2_protocol::CounterKind::House,"stall"=>a2_protocol::CounterKind::Stall,"bar"=>a2_protocol::CounterKind::Bar,other=>return Err(format!("a counter is a house, a stall or a bar, not {other}").into())},menu:serde_json::from_str(json_tail(2)?)?}),
+        "post-menu"=>Command::Act(Act::PostMenu{menu:serde_json::from_str(json_tail(1)?)?}),
+        "close-counter"=>Command::Act(Act::CloseCounter),
+        "keep-counter"=>Command::Action(Action::KeepCounter{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
+        "order"=>Command::Act(Act::Order{keeper:player(view,world,arg(1,"keeper")?)?,kind:item_kind(content,arg(2,"kind")?)?,grade:number(arg(3,"grade")?,"grade")?}),
         "rest-to-heal"=>Command::Action(Action::RestToHeal{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
         // In a fight: the number of one of the options shown, and where to aim if it can be aimed.
         "battle-move"|"move"=>Command::Action(Action::BattleMove{option:number(arg(1,"option")?,"option")?,aim:words.get(2).map(|aim|(*aim).to_owned())}),

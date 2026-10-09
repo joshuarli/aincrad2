@@ -84,6 +84,7 @@ fn activity_kind(action:&Action)->&'static str {
         Action::Picnic {..}|Action::Relax {..}|Action::HangOut {..}|Action::Confide {..}|Action::KeepWake {..}=>"social-or-leisure",
         Action::Relationship {..}=>"relationship",
         Action::CareForSpouse=>"spouse-care",
+        Action::KeepCounter {..}=>"counter",
     }
 }
 
@@ -101,6 +102,7 @@ fn time_and_player(event:&TuningEvent)->(SimTime,PlayerId) {
         TuningEvent::Episode {end,player,..}=>(*end,*player),TuningEvent::EpisodeStarted {observed_from,player,..}=>(*observed_from,*player),
         TuningEvent::NerveState {time,player,..}|TuningEvent::DecisionMade {time,player,..}|TuningEvent::WaitingState {time,player,..}|TuningEvent::SleepingState {time,player,..}|TuningEvent::Slept {time,player,..}=>(*time,*player),
         TuningEvent::SupportUsed {time,recipient,..}=>(*time,*recipient),
+        TuningEvent::Served {time,diner,..}=>(*time,*diner),
     }
 }
 
@@ -196,7 +198,7 @@ pub(super) fn report(world:&World,events:Option<&[TuningEvent]>)->Result<Value> 
                     }
                 }
                 TuningEvent::XpGain {..}|TuningEvent::Consumed {..}|TuningEvent::Eaten {..}|TuningEvent::Harmed {..}|TuningEvent::SkillSlotChanged {..}|TuningEvent::SkillLost {..}=>{},
-                TuningEvent::NerveState {..}|TuningEvent::DecisionMade {..}|TuningEvent::WaitingState {..}|TuningEvent::SleepingState {..}|TuningEvent::Slept {..}|TuningEvent::SupportUsed {..}=>{},
+                TuningEvent::NerveState {..}|TuningEvent::DecisionMade {..}|TuningEvent::WaitingState {..}|TuningEvent::SleepingState {..}|TuningEvent::Slept {..}|TuningEvent::SupportUsed {..}|TuningEvent::Served {..}=>{},
             }
         }
     }

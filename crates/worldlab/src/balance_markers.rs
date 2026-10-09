@@ -300,7 +300,7 @@ mod tests {
     #[test]
     fn all_gate_bands_have_a_review_and_all_gate_readers_complete_coverage() {
         let mut rows=Vec::new();
-        assert_eq!(SPECS.iter().filter(|spec|spec.gate).count(),28);
+        assert_eq!(SPECS.iter().filter(|spec|spec.gate).count(),29);
         for spec in SPECS.iter().filter(|spec|spec.gate) {for index in 0..3 {
             assert!(spec.bands[index]=="n/a"||band(spec.bands[index]).is_some(),"{}: {}",spec.marker,spec.bands[index]);
             rows.push(json!({"section":spec.section,"marker":spec.marker,key(spec):checkpoint(spec,index),"status":"observed","numerator":0,"denominator":1,"value_milli":0}));

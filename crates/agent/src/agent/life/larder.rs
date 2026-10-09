@@ -17,25 +17,32 @@ use a2_model::reckon::{drunk_at, sold_grade};
 use crate::view::AgentView;
 
 /// Something to eat or drink that is in the pantry, where it costs nothing more, or for
-/// sale where the person stands; and how many of it there are to be had.
+/// sale where the person stands, on a shop's shelf or at a counter being kept; and how many
+/// of it there are to be had.
 #[derive(Clone, Copy)]
-struct Serving { kind: ItemKindId, grade: u8, price: u32, vendor: Option<VendorId>, qty: u16 }
+struct Serving { kind: ItemKindId, grade: u8, price: u32, vendor: Option<VendorId>, keeper: Option<PlayerId>, qty: u16 }
 impl Serving {
-    /// Buys `qty` of it if it is a shop's, and eats or drinks every one of them now.
+    /// Buys `qty` of it if it is a shop's, and eats or drinks every one of them now; at a
+    /// counter each serving is ordered, and ordering is eating it there.
     fn take(self, qty: u16, acts: &mut Vec<Act>) {
+        if let Some(keeper) = self.keeper { acts.extend((0..qty).map(|_| Act::Order { keeper, kind: self.kind, grade: self.grade })); return; }
         if let Some(vendor) = self.vendor { acts.push(Act::Buy { vendor, item: self.kind, qty }); }
         acts.extend((0..qty).map(|_| Act::Consume { kind: self.kind, grade: self.grade }));
     }
     /// Later in this order is preferred between equals: what it takes fewer of, then the lowest ids.
-    fn tie(&self) -> (Reverse<u16>, Reverse<ItemKindId>, Reverse<u8>, Reverse<Option<VendorId>>) { (Reverse(self.qty), Reverse(self.kind), Reverse(self.grade), Reverse(self.vendor)) }
+    fn tie(&self) -> (Reverse<u16>, Reverse<ItemKindId>, Reverse<u8>, Reverse<Option<VendorId>>, Reverse<Option<PlayerId>>) { (Reverse(self.qty), Reverse(self.kind), Reverse(self.grade), Reverse(self.vendor), Reverse(self.keeper)) }
 }
 
-/// Everything `wanted` in the pantry and on the shelves here.
+/// Everything `wanted` in the pantry, on the shelves here and at the counters being kept here.
 fn servings(view: &AgentView<'_>, content: &Content, fare: &FareDef, wanted: &dyn Fn(ItemKindId) -> bool) -> Vec<Serving> {
-    let held = view.me.larder.pantry.iter().filter(|held| wanted(held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, qty: held.qty });
+    let held = view.me.larder.pantry.iter().filter(|held| wanted(held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, keeper: None, qty: held.qty });
     let sold = view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().filter(|stock| wanted(stock.kind))
-        .map(|stock| Serving { kind: stock.kind, grade: sold_grade(content, fare, view.here.location, stock.kind), price: stock.buy_price, vendor: Some(vendor.vendor), qty: u16::MAX }));
-    held.chain(sold).collect()
+        .map(|stock| Serving { kind: stock.kind, grade: sold_grade(content, fare, view.here.location, stock.kind), price: stock.buy_price, vendor: Some(vendor.vendor), keeper: None, qty: u16::MAX }));
+    // A counter serves as many as its keeper has, and no more diners than its shift has places for.
+    let served = view.here.life.counters.iter().flat_map(|counter| counter.servings.iter().filter(|serving| wanted(serving.kind) && !knows_harm(view, content, serving.kind))
+        .map(|serving| Serving { kind: serving.kind, grade: serving.grade, price: serving.price, vendor: None, keeper: Some(counter.keeper), qty: serving.qty.min(counter.places) }))
+        .filter(|serving| serving.qty > 0);
+    held.chain(sold).chain(served).collect()
 }
 
 /// The best of `offered` that costs no more than `allowance`: the highest `rank`, then
@@ -120,7 +127,7 @@ fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spar
     chosen.or_else(|| {
         if held.map(|held| held.kind) != Some(fare.floor) { return None; }
         // Seasoning and bait are nobody's supper, however hungry.
-        view.me.larder.pantry.iter().find(|held| safe_raw(view, content, held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, qty: held.qty })
+        view.me.larder.pantry.iter().find(|held| safe_raw(view, content, held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, keeper: None, qty: held.qty })
     })
 }
 
@@ -780,5 +787,82 @@ mod tests {
         assert!(drunk.accept);
         assert_eq!(drunk.terms, [Reason { reference: ReasonRef::Condition(table.drunk), weight: 200 }]);
         assert_eq!(drunk.utility, sober.utility + 200);
+    }
+
+    /// A counter being kept where the person stands, serving bread at four col.
+    fn counter_here(actor: &mut Observation, table: &Table, qty: u16, places: u16) -> PlayerId {
+        let keeper = PlayerId(7);
+        actor.here.life.counters = vec![CounterQuote { keeper, kind: CounterKind::Stall, servings: vec![CounterServing { kind: table.bread, grade: 2, qty, price: 4 }], places }];
+        keeper
+    }
+    /// The counter rules a pack with counters has, and a cook's slot for whoever the test makes a cook.
+    fn with_counters(content: &mut Content) {
+        content.counters = a2_content::CounterDef { diners_per_hour: 6, menu_lines: 6, stall_grade: 2, stall_price: 7, stall_fee: 2, restaurant_kitchen_cap: 5, markup: 500 };
+    }
+    fn cook_slotted(actor: &mut Observation) { actor.me.skills = vec![SkillStatus { slot: 1, skill: SkillId(3), proficiency: Permille::ZERO }]; }
+    fn counter_offers(actor: &Observation, content: &Content) -> Vec<Candidate> {
+        let mut content = content.clone();
+        let subject = subjective(actor, &mut content);
+        super::super::counter::candidates(&Deliberation::new(&subject, &content), &content)
+    }
+    fn kept_counter(kind: CounterKind, dish: ItemKindId, price: u32) -> CounterStatus { CounterStatus { at: LocationId(0), kind, menu: vec![MenuLine { kind: dish, price }], shift: 0, served: 0, takings: 0 } }
+
+    #[test]
+    fn a_hungry_person_at_a_counter_being_kept_orders_there_and_eats_it_rather_than_cooking() {
+        let (content, table) = laid();
+        let (mut content, mut actor, ..) = with_a_fire(&content, &table);
+        with_counters(&mut content);
+        let keeper = counter_here(&mut actor, &table, 3, 6);
+        let candidates = offered(&actor, &content);
+        assert!(candidates.iter().all(|candidate| candidate.action.is_none()), "nobody cooks what a counter here serves: {candidates:?}");
+        assert_eq!(candidates[0].acts, [Act::Order { keeper, kind: table.bread, grade: 2 }], "ordering is eating it there: no consume follows");
+        // A counter with no place left in its shift, or nothing left to serve, is no meal.
+        counter_here(&mut actor, &table, 3, 0);
+        assert!(offered(&actor, &content).iter().any(|candidate| candidate.action.is_some()), "back to the fire");
+        // Nor is a dish the person knows harms, wherever it is served: covered by the same knowledge as the pantry's.
+    }
+
+    #[test]
+    fn a_cook_in_a_town_opens_a_stall_with_the_dish_they_can_cook_cheapest_priced_at_its_cost_and_markup() {
+        let (content, table) = laid();
+        let (mut content, mut actor, ..) = with_a_fire(&content, &table);
+        with_counters(&mut content);
+        actor.me.conditions = vec![holding(table.fed, 500)];
+        assert!(counter_offers(&actor, &content).is_empty(), "nobody without the cook's craft in a slot opens one");
+        cook_slotted(&mut actor);
+        // Bannock: two flour at four col, a free campfire, three servings: three col a serving, and half again is five.
+        let offers = counter_offers(&actor, &content);
+        assert_eq!(offers.len(), 1);
+        assert_eq!(offers[0].acts, [Act::OpenCounter { kind: CounterKind::Stall, menu: vec![MenuLine { kind: table.bread, price: 5 }] }]);
+        assert_eq!(offers[0].action, None, "opening takes no time");
+        // Out in the field there is no town to pitch in.
+        let mut afield = actor.clone();
+        afield.me.location = LocationId(1);
+        afield.here.location = LocationId(1);
+        assert!(counter_offers(&afield, &content).is_empty());
+    }
+
+    #[test]
+    fn a_keeper_cooks_while_the_stock_is_short_then_keeps_the_counter_and_closes_when_the_craft_has_gone() {
+        let (content, table) = laid();
+        let (mut content, mut actor, flour, [bannock, _]) = with_a_fire(&content, &table);
+        with_counters(&mut content);
+        actor.me.conditions = vec![holding(table.fed, 500)];
+        cook_slotted(&mut actor);
+        actor.me.counter = Some(kept_counter(CounterKind::Stall, table.bread, 5));
+        let grocer = actor.here.vendors[0].vendor;
+        // Nothing to serve: cook for the counter.
+        let offers = counter_offers(&actor, &content);
+        assert!(offers.iter().any(|offer| offer.action == make(bannock) && offer.acts == [Act::Buy { vendor: grocer, item: flour, qty: 2 }]), "{offers:?}");
+        // An hour's diners in stock: keep the counter.
+        actor.me.larder.pantry = vec![kept(table.bread, 1, 6)];
+        let offers = counter_offers(&actor, &content);
+        assert!(offers.iter().any(|offer| matches!(offer.action, Some(Action::KeepCounter { .. }))), "{offers:?}");
+        // The price follows the cost.
+        actor.me.counter = Some(kept_counter(CounterKind::Stall, table.bread, 6));
+        assert!(counter_offers(&actor, &content).iter().any(|offer| offer.acts == [Act::PostMenu { menu: vec![MenuLine { kind: table.bread, price: 5 }] }]));
+        // The craft gone from the slot, the counter closes.
+        actor.me.skills.clear();
+        assert_eq!(counter_offers(&actor, &content)[0].acts, [Act::CloseCounter]);
     }
 }

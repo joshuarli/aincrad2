@@ -30,9 +30,12 @@ const DRINKS: [&str; 3] = ["bought", "made", "other"];
 enum Class { Food(Serving), Drink(usize) }
 
 /// Servings eaten in a window, by what they were. `traded` counts the cooked-by-other
-/// servings that changed hands in a paid exchange; the rest were given or shared.
+/// servings that changed hands in a paid exchange; the rest were given or shared. `served`
+/// counts the dishes sold at a counter, by the kind of counter (house, stall, bar), and
+/// `served_drinks` the drinks poured at one; `fed_by_others` is who ate a fresh meal another
+/// person cooked.
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
-pub(super) struct Tally { servings: [u64; 8], traded: u64, drinks: [u64; 3] }
+pub(super) struct Tally { servings: [u64; 8], traded: u64, drinks: [u64; 3], served: [u64; 3], served_drinks: u64, fed_by_others: BTreeSet<PlayerId> }
 
 impl Tally {
     fn count(&self, serving: Serving) -> u64 { self.servings[serving as usize] }
@@ -40,11 +43,21 @@ impl Tally {
     pub(super) fn food(&self) -> u64 { self.servings.iter().sum() }
     /// Fresh meals: dishes a person cooked for a sitting, whoever ate them.
     pub(super) fn fresh_meals(&self) -> u64 { self.count(Serving::CookedByEater) + self.count(Serving::CookedByOther) }
+    /// Fresh meals cooked by someone other than the person who ate them.
+    pub(super) fn cooked_by_other(&self) -> u64 { self.count(Serving::CookedByOther) }
+    /// Dishes sold at counters of every kind.
+    pub(super) fn served_meals(&self) -> u64 { self.served.iter().sum() }
+    /// Drinks poured at a counter, and every drink drunk.
+    pub(super) fn counter_drinks(&self) -> (u64, u64) { (self.served_drinks, self.drinks.iter().sum()) }
+    /// How many people ate a fresh meal someone else cooked.
+    pub(super) fn people_fed_by_others(&self) -> u64 { self.fed_by_others.len() as u64 }
     pub(super) fn json(&self) -> Value {
         let by: serde_json::Map<String, Value> = SERVINGS.iter().map(|(serving, name)| ((*name).to_owned(), json!(self.count(*serving)))).collect();
         let drinks: serde_json::Map<String, Value> = DRINKS.iter().enumerate().map(|(index, name)| ((*name).to_owned(), json!(self.drinks[index]))).collect();
+        let served: serde_json::Map<String, Value> = a2_protocol::CounterKind::ALL.iter().map(|kind| (kind.name().to_owned(), json!(self.served[*kind as usize]))).collect();
         json!({"servings_of_food": self.food(), "by_source": by, "cooked_by_other_traded": self.traded,
-            "fresh_meals": self.fresh_meals(), "drinks": drinks})
+            "fresh_meals": self.fresh_meals(), "other_fed_share": share(self.cooked_by_other(), self.fresh_meals()), "people_fed_by_others": self.people_fed_by_others(),
+            "drinks": drinks, "served_at_counters": served, "drinks_over_a_counter": share(self.served_drinks, self.drinks.iter().sum())})
     }
 }
 
@@ -70,11 +83,20 @@ fn classify(world: &World, player: PlayerId, item: ItemKindId, from: EatenFrom) 
 pub(super) fn window(world: &World, events: &[TuningEvent], start: u32, end: u32) -> Tally {
     let mut tally = Tally::default();
     for event in events {
+        if let TuningEvent::Served { time, item, counter, .. } = event && time.0 > start && time.0 <= end {
+            match world.content.items.get(item.index()).map(|def| def.kind) {
+                Some(ItemKind::Drink) => tally.served_drinks += 1,
+                Some(_) => tally.served[*counter as usize] += 1,
+                None => {},
+            }
+            continue;
+        }
         let TuningEvent::Eaten { time, player, item, qty, from, .. } = event else { continue };
         if time.0 <= start || time.0 > end { continue; }
         match classify(world, *player, *item, *from) {
             Some(Class::Food(serving)) => {
                 tally.servings[serving as usize] += u64::from(*qty);
+                if serving == Serving::CookedByOther { tally.fed_by_others.insert(*player); }
                 if serving == Serving::CookedByOther && matches!(from, EatenFrom::Cooked { traded: true, .. }) { tally.traded += u64::from(*qty); }
             },
             Some(Class::Drink(index)) => tally.drinks[index] += u64::from(*qty),
@@ -111,6 +133,21 @@ fn cooks(world: &World) -> Value {
     json!({"available": true, "living": living.len(), "with_skill_slotted": proficiency.len(), "with_any_proficiency": ever,
         "slotted_by_place_at_horizon": by_place, "slotted_proficiency_permille": {"median": statistics::median(&proficiency), "max": proficiency.iter().max()},
         "cohort": "living at the horizon; slotted or the corresponding career"})
+}
+
+/// The counters standing at the horizon, by kind and by the place they stand, and what they
+/// have served and taken since they opened.
+fn counters(world: &World) -> Value {
+    let mut by_kind = BTreeMap::<&str, u64>::new();
+    let mut by_place = BTreeMap::<String, u64>::new();
+    let (mut served, mut takings) = (0u64, 0u64);
+    for counter in world.players.iter().filter(|player| player.is_alive()).filter_map(|player| player.counter.as_ref()) {
+        *by_kind.entry(counter.kind.name()).or_default() += 1;
+        *by_place.entry(format!("place-{}", counter.at.0)).or_default() += 1;
+        served += u64::from(counter.tally.served); takings += u64::from(counter.tally.takings);
+    }
+    json!({"standing": by_kind.values().sum::<u64>(), "by_kind": by_kind, "by_place": by_place, "served_since_opened": served, "takings_since_opened": takings,
+        "cohort": "counters kept by the living at the horizon"})
 }
 
 /// Living people who hold nothing to eat (no dish and no ingredient) in a saved world.
@@ -225,7 +262,7 @@ pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: 
         "empty_pantries": days.iter().map(|(day, snapshot)| empty_pantries(snapshot, *day)).collect::<Vec<_>>(),
         "cooking_time": {"cooking_minutes": cooking, "observed_actor_minutes": minutes, "share": share(cooking, minutes),
             "cohort": "every captured actor episode, travel and waiting included"},
-        "counter_drinks": "no counter exists before the restaurant and bar phase, so every drink is bottled or made; the split above is the baseline",
+        "counters": counters(world),
     }))
 }
 
@@ -315,6 +352,24 @@ mod tests {
         assert_eq!(tally.drinks, [1, 1, 0]);
         assert_eq!(tally.fresh_meals(), 0, "a favourite is found food whoever is named as its cook");
         assert_eq!(tally.food(), 1 + u64::from(world.content.dishes.iter().any(|dish| dish.genuine)));
+    }
+    #[test]
+    fn a_meal_served_at_a_counter_is_another_cooks_and_is_counted_by_its_counter_and_a_drink_poured_apart() {
+        let world = world(); let dish = plain_dish(&world);
+        let drink = world.content.items.iter().find(|item| item.kind == ItemKind::Drink).expect("a drink").id;
+        let served = |time: u32, item: ItemKindId, counter: a2_protocol::CounterKind| TuningEvent::Served { time: SimTime(time), keeper: PlayerId(1), diner: PlayerId(0), location: world.players[0].body.location, item, grade: 2, price: 4, counter };
+        let events = vec![
+            served(10, dish, a2_protocol::CounterKind::Stall), eaten(&world, 10, 0, dish, EatenFrom::Cooked { by: PlayerId(1), traded: true }),
+            served(20, dish, a2_protocol::CounterKind::House), eaten(&world, 20, 2, dish, EatenFrom::Cooked { by: PlayerId(1), traded: true }),
+            eaten(&world, 30, 0, dish, EatenFrom::Cooked { by: PlayerId(0), traded: false }),
+            served(40, drink, a2_protocol::CounterKind::Bar), eaten(&world, 40, 0, drink, EatenFrom::Cooked { by: PlayerId(1), traded: true }),
+            eaten(&world, 50, 0, drink, EatenFrom::Bought),
+        ];
+        let tally = window(&world, &events, 0, 100);
+        assert_eq!((tally.cooked_by_other(), tally.fresh_meals(), tally.people_fed_by_others()), (2, 3, 2), "two people fed by another's cooking, of three fresh meals");
+        assert_eq!((tally.served_meals(), tally.counter_drinks()), (2, (1, 2)), "two dishes over counters; one drink of two poured at one");
+        assert_eq!(tally.json()["served_at_counters"], json!({"house": 1, "stall": 1, "bar": 0}));
+        assert_eq!(tally.json()["other_fed_share"]["value_milli"], json!(666));
     }
     #[test]
     fn a_window_takes_what_was_eaten_after_its_start_up_to_its_end() {
