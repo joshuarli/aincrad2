@@ -842,3 +842,17 @@ town's in content (`town.kdl`); what a run makes of it is kept by the world
   price of each inn bed paid there, up to its rooms a night, goes to the keeper instead of
   the town (the keeper's takings); beyond its rooms, or with its keeper away, the town's
   lodging takes it as before. Inn rest and recovery are unchanged.
+- **Tabs and credit.** A keeper says whom they let run a tab (`tavern-credit`): the
+  regulars of `tavern-regular-evenings` (3) evenings or more whom they know and have not
+  been let down by (a tie that is not distrust, a promise record that is not bad, no
+  memory of a broken word), at most `tab-patrons` (4). One of them, in the town for the
+  evening without a home there and short of a bunk and the day's board, has the shortfall
+  stood them (`run-tab`, up to `tab-nights` (2) nights of the bunk, one tab at a time,
+  only while the keeper is in the town). The debt is an ordinary `pay` agreement from the
+  debtor to the keeper at the house, owed from the next morning for `tab-days` (7): it is
+  paid whenever the two stand in the town together with the col, and the debtor goes back
+  to pay it only with the col in hand and its last day within a day of the road there. A
+  tab not paid by then is a broken promise: soft (`insufficient-col`: the keeper holds
+  their word as worth less, and they carry the debt's strain) or, for someone who had the
+  col and stayed away, hard (betrayal, the keeper's memory of it, the broken-word deed).
+  Either way the keeper stops letting them run one.

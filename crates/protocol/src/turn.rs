@@ -181,6 +181,13 @@ contract! {
         KeepTavern,
         /// Give up the tavern the actor keeps.
         LeaveTavern,
+        /// The regulars the keeper lets run a tab at the house, in place of whom they let
+        /// before.
+        TavernCredit { patrons: Vec<PlayerId> },
+        /// Run up a tab of `amount` col with the keeper of the tavern here, who stands it now:
+        /// it is owed back to them, at the house, from the next morning until the tab's days
+        /// run out.
+        RunTab { amount: u32 },
     }
 
     #[derive(Copy)]

@@ -315,7 +315,7 @@ fn action_backing(action: &Action) -> u64 {
 fn act_backing(act: &Act) -> u64 {
     match act {
         Act::Pool {facts}=>vec_backing(facts),
-        Act::FormSquad {members,..}|Act::GuildSchism {members}=>vec_backing(members),
+        Act::FormSquad {members,..}|Act::GuildSchism {members}|Act::TavernCredit {patrons:members}=>vec_backing(members),
         Act::GuildBounty {..}|Act::SetGuildCombatOrder {..}|Act::GuildConstitution {..}|Act::GuildAttackOrder {..}|Act::RegisterGuild {..}|Act::RaiseGuildLevel|Act::LetGo {..}|Act::Appoint {..}|Act::GuildPolicy {..}|Act::NameGuildHeir {..}|Act::LeaseHall {..}|Act::ConsultPool|Act::BuildWork {..}|Act::ChooseStandard {..}|Act::SetAim {..}|Act::GuildOrder {..}|Act::CallMeeting {..}|Act::GuildVote {..}|Act::SetStance {..}|Act::CastOut {..}=>0,
         Act::NameMoment {name,..}=>string_backing(name),
         Act::AdmitFabrication {..}|Act::SetSupportAvailability {..}|Act::ForgiveIncident {..}|Act::SetRomanticPreference {..}|Act::Separate|Act::TellAffair {..}|Act::AccuseAffair {..}|Act::AnswerAccusation {..}|Act::GiveKeepsake {..}|Act::GiveGift {..}|Act::ThrowTreat {..}=>0,
@@ -329,7 +329,7 @@ fn act_backing(act: &Act) -> u64 {
         | Act::Equip {..} | Act::Use {..} | Act::Read {..} | Act::SetSkillSlot {..}
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
         | Act::AnnounceRaid {..} | Act::NpcService {..}
-        | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::KeepTavern | Act::LeaveTavern | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..}
+        | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::KeepTavern | Act::LeaveTavern | Act::RunTab {..} | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..}
         | Act::FoundBand {..} | Act::LeaveGroup {..} | Act::GroupPolicy {..} | Act::GivePurse {..} | Act::PayFromPurse {..} | Act::BuyStock {..} | Act::SellStock {..} | Act::Practise {..}|Act::Light {..}|Act::AskTurnBack | Act::Accuse {..} | Act::AttackPlayer {..} | Act::PostBounty {..} => 0,
     }
 }

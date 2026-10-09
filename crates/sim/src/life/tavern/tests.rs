@@ -6,6 +6,7 @@ use a2_base::Lodging;
 use a2_battle::BattlePack;
 use a2_protocol::{Act, Action, Failure, Turn};
 use super::*;
+use crate::state::BreakReason;
 
 const A:PlayerId=PlayerId(0);
 const B:PlayerId=PlayerId(1);
@@ -144,4 +145,80 @@ fn a_snapshot_keeps_the_houses_and_what_they_were_made() {
     let at=town(&world);world.tavern_evening(at,&[A,B]);
     let restored=World::restore(&content,&BattlePack::default(),&world.snapshot()).unwrap();
     assert_eq!((restored.taverns.clone(),restored.hash()),(world.taverns.clone(),world.hash()));
+}
+
+/// A keeps the first town's house and lets B, and nobody else, run a tab there.
+fn tab_house(content:&Content)->(World,usize,u32) {
+    let mut world=world(content);
+    assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+    assert_eq!(act(&mut world,A,Act::TavernCredit {patrons:vec![B]}),None);
+    let index=tavern(&world);
+    let credit=world.observe(B).here.life.tavern.unwrap().credit;
+    (world,index,credit)
+}
+fn tab_of(world:&World,index:usize,patron:PlayerId)->CommitmentId {world.open_tab(index,patron).expect("a tab is open")}
+fn status(world:&World,tab:CommitmentId)->OStatus {world.standing.commitments[tab.index()].obligations[0].status.clone()}
+
+#[test]
+fn whom_a_keeper_lets_run_a_tab_is_the_keepers_to_say_and_nobody_twice() {
+    let content=shipped();let mut world=world(&content);
+    assert_eq!(act(&mut world,A,Act::TavernCredit {patrons:vec![B]}),Some(Failure::InvalidParams),"only a keeper lets anyone run a tab");
+    assert_eq!(act(&mut world,A,Act::KeepTavern),None);
+    for patrons in [vec![B,B],vec![A],vec![B,C,PlayerId(3),PlayerId(4),PlayerId(5)],vec![PlayerId(40)]] {
+        assert_eq!(act(&mut world,A,Act::TavernCredit {patrons:patrons.clone()}),Some(Failure::InvalidParams),"{patrons:?}");
+    }
+    assert_eq!(act(&mut world,A,Act::TavernCredit {patrons:vec![C,B]}),None);
+    assert_eq!(world.observe(A).me.keeps.unwrap().credit,[B,C]);
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_keeper_stands_a_trusted_regular_a_tab_owed_from_the_next_morning_and_paid_back_at_the_house_as_a_kept_promise() {
+    let content=shipped();let (mut world,index,credit)=tab_house(&content);
+    let bunk=world.bed_fee(town(&world),Lodging::Bunk);
+    assert_eq!(credit,bunk*u32::from(content.world_physics.tab_nights));
+    assert_eq!(world.observe(C).here.life.tavern.unwrap().credit,0,"someone the keeper does not let runs no tab");
+    assert_eq!(act(&mut world,C,Act::RunTab {amount:bunk}),Some(Failure::NotAllowedHere));
+    assert_eq!(act(&mut world,B,Act::RunTab {amount:credit+1}),Some(Failure::InvalidParams),"no more than the keeper stands");
+    let (keeper,patron)=(world.players[A.index()].wallet,world.players[B.index()].wallet);
+    assert_eq!(act(&mut world,B,Act::RunTab {amount:credit}),None);
+    assert_eq!((world.players[A.index()].wallet,world.players[B.index()].wallet),(keeper-credit,patron+credit));
+    assert_eq!(told(&world,"tab-run-up"),[vec![A,B]]);
+    let tab=tab_of(&world,index,B);
+    let promise=&world.standing.commitments[tab.index()];
+    assert_eq!((promise.created_by,promise.recipient,promise.location,&promise.obligations[0].duty),(B,A,Some(town(&world)),&Duty::Pay(credit)));
+    assert!(promise.window.start>world.time&&promise.window.start.day()==world.time.day()+1,"owed from the next morning");
+    assert_eq!(world.observe(B).here.life.tavern.unwrap().credit,0,"one tab at a time");
+    assert_eq!(act(&mut world,B,Act::RunTab {amount:1}),Some(Failure::NotAllowedHere));
+    // The same day nothing is settled, though both stand in the town with the col.
+    world.settle_commitments(B);
+    assert_eq!(status(&world,tab),OStatus::Pending);
+    // The next morning the debt is paid the moment debtor and keeper meet in the town.
+    let morning=world.standing.commitments[tab.index()].window.start;world.time=morning;
+    world.settle_commitments(B);
+    assert_eq!(status(&world,tab),OStatus::Met);
+    assert_eq!((world.players[A.index()].wallet,world.players[B.index()].wallet),(keeper,patron));
+    assert!(!told(&world,"commitment-kept").is_empty());
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_tab_left_unpaid_is_a_broken_promise_that_costs_the_debtor_with_the_keeper() {
+    // Two debtors differing only in whether they could pay: one spent the col, one stayed away with it.
+    for (spent,why) in [(true,BreakReason::InsufficientCol),(false,BreakReason::NoShow)] {
+        let content=shipped();let (mut world,index,credit)=tab_house(&content);
+        assert_eq!(act(&mut world,B,Act::RunTab {amount:credit}),None);
+        let tab=tab_of(&world,index,B);
+        if spent {let all=world.players[B.index()].wallet;world.pay_sink(B,all,crate::ledger::MoneySink::Lost).unwrap();}
+        let field=content.locations.iter().find(|location|!location.safe).unwrap().id;
+        world.players[B.index()].body.location=field;
+        world.time=world.standing.commitments[tab.index()].window.end;
+        world.deadline(tab);
+        assert_eq!(status(&world,tab),OStatus::Broken(why));
+        let tie=world.players[A.index()].relations.iter().find(|tie|tie.to==B).expect("the keeper remembers the debtor");
+        assert!(tie.reliability[3]<0,"the keeper holds the debtor's word as worth less");
+        if !spent {assert!(tie.memories.iter().any(|memory|memory.commitment==Some(tab)),"a debtor who could have paid and stayed away is remembered for it");}
+        assert_eq!(world.observe(B).here.life.tavern.map(|house|house.credit),None,"away from the town there is no house to run a tab at");
+        world.validate_invariants().unwrap();
+    }
 }

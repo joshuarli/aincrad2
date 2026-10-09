@@ -1104,6 +1104,12 @@ macro_rules! native_chronicles {
             TavernLost("tavern-lost", false, None) {
                 keeper: PlayerId => actor("keeper", Person, false, 0),
             }
+            TabRunUp("tab-run-up", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                patron: PlayerId => actor("patron", Person, false, 0),
+                tab: CommitmentId => commitment("tab", Commitment, false, 0),
+                amount: i32 => value("amount", Number, false, 0),
+            }
             HomeTaken("home-taken", false, None) {
                 tenant: PlayerId => actor("tenant", Person, false, 0),
                 dwelling: DwellingId => value("dwelling", Dwelling, false, 0),

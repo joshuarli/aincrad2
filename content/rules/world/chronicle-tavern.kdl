@@ -19,3 +19,12 @@ chronicle "tavern-lost" {
     significance 400
     actor "keeper"
 }
+
+// A keeper stood a regular col on the tab, owed back at the house: a promise to pay.
+chronicle "tab-run-up" {
+    significance 200
+    actor "keeper"
+    actor "patron"
+    commitment "tab"
+    value "amount" type="number"
+}

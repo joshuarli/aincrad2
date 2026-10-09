@@ -188,6 +188,8 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "move-out"=>Command::Act(Act::MoveOut),
         "keep-tavern"=>Command::Act(Act::KeepTavern),
         "leave-tavern"=>Command::Act(Act::LeaveTavern),
+        "run-tab"=>Command::Act(Act::RunTab{amount:number(arg(1,"amount")?,"amount")?}),
+        "tavern-credit"=>Command::Act(Act::TavernCredit{patrons:words[1..].iter().map(|word|number(word,"player ID").map(PlayerId)).collect::<Result<_>>()?}),
         "furnish"=>Command::Act(Act::Furnish{item:ItemId(number(arg(1,"item ID")?,"item ID")?)}),
         "stow"|"take"=>{
             let goods=serde_json::from_str(json_tail(1)?)?;

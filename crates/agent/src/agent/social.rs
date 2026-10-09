@@ -446,11 +446,26 @@ pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &Commi
         BoundStep::Action(Action::Wait { minutes }) => u32::from(*minutes),
         _ => 0,
     });
-    let due = !matches!(c.proposal,Proposal::Membership|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..})&&c.window.as_ref().is_none_or(|w| travel.is_some_and(|t| w.start <= now(view).plus_minutes(t.checked_add(horizon).expect("obligation horizon overflow"))) && now(view) <= w.end);
+    let due = if let Some(owed) = tab_owed(view, c) {
+        // A debt is paid where it is owed whenever debtor and creditor stand there together
+        // with the col, so it is gone to only with the col in hand and its last day within
+        // a day's margin of the road there: nobody waits days at a door for it, and nobody
+        // walks there with nothing to pay.
+        c.window.as_ref().is_some_and(|w| w.start <= now(view) && now(view) <= w.end && view.me.col >= owed
+            && travel.is_some_and(|t| w.end <= now(view).plus_minutes(t.checked_add(MINUTES_PER_DAY).expect("obligation horizon overflow"))))
+    } else {
+        !matches!(c.proposal,Proposal::Membership|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..})&&c.window.as_ref().is_none_or(|w| travel.is_some_and(|t| w.start <= now(view).plus_minutes(t.checked_add(horizon).expect("obligation horizon overflow"))) && now(view) <= w.end)
+    };
     // A promise the plan in hand was made to keep is not that plan's rival: whoever called a
     // muster and is still gathering people for it does not weigh the muster against the gathering.
     let alternative = if of_plan_in_hand(view, c) { 0 } else { alternative };
     ObligationScore { commitment: c.id, keep, alternative, due }
+}
+
+/// What this person owes on an open promise to pay that they made: a debt, such as a tab.
+fn tab_owed(view: &AgentView<'_>, c: &CommitmentStatus) -> Option<u32> {
+    let Proposal::Pay { amount, .. } = c.proposal else { return None; };
+    (c.proposer == view.me.id && c.obligations.iter().any(|duty| duty.player == view.me.id && duty.state == ObligationState::Pending)).then_some(amount)
 }
 
 /// Whether the plan in hand holds this promise as one of its own steps: a meeting it

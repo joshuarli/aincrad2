@@ -36,7 +36,20 @@
         }
       }
     },
-    "keep-tavern"
+    "keep-tavern",
+    {
+      "run-tab": {
+        "amount": 20
+      }
+    },
+    {
+      "tavern-credit": {
+        "patrons": [
+          4,
+          23
+        ]
+      }
+    }
   ],
   "action": {
     "hunt": {

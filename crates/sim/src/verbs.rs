@@ -232,6 +232,8 @@ impl World {
             Act::MoveOut=>self.move_out(id)?,
             Act::KeepTavern=>self.keep_tavern(id)?,
             Act::LeaveTavern=>self.leave_tavern(id)?,
+            Act::TavernCredit {patrons}=>self.tavern_credit(id,patrons)?,
+            Act::RunTab {amount}=>self.run_tab(id,amount)?,
             Act::Furnish {item}=>self.furnish(id,item)?,
             Act::Stow {goods}=>self.stow(id,&goods)?,
             Act::Take {goods}=>self.take_stowed(id,&goods)?,

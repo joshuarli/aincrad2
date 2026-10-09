@@ -9,13 +9,13 @@
 
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
-use a2_base::{Permille, SimTime};
+use a2_base::{Lodging, Permille, SimTime};
 use a2_content::Content;
 use a2_content::runtime::FactName;
-use a2_protocol::{Failure, KeptTavern, RegularStatus, TavernHere};
+use a2_protocol::{Failure, KeptTavern, Proposal, RegularStatus, TavernHere, Window};
 use serde::{Deserialize, Serialize};
 use crate::receipt::Receipt;
-use crate::state::{Belief, FactKey, Player, Source};
+use crate::state::{Belief, CPhase, Commitment, Duty, EventKind, FactKey, OStatus, Obligation, Player, Source};
 use crate::World;
 use super::home::{night_of, Night};
 
@@ -40,11 +40,13 @@ pub struct Tavern {
     pub standing:u16,
     pub regulars:Vec<Regular>,
     pub let_tonight:Option<(Night,u8)>,
+    /// Whom the keeper lets run a tab, ascending, at most the pack's bound.
+    pub credit:Vec<PlayerId>,
 }
 impl Tavern {
     pub(crate) fn backing(&self)->u64 {
-        let Tavern {keeper:_,since:_,paid_through_day:_,takings:_,short_weeks:_,standing:_,regulars,let_tonight:_}=self;
-        u64::try_from(regulars.capacity()*std::mem::size_of::<Regular>()).expect("size fits")
+        let Tavern {keeper:_,since:_,paid_through_day:_,takings:_,short_weeks:_,standing:_,regulars,let_tonight:_,credit}=self;
+        u64::try_from(regulars.capacity()*std::mem::size_of::<Regular>()+credit.capacity()*std::mem::size_of::<PlayerId>()).expect("size fits")
     }
 }
 
@@ -99,7 +101,7 @@ impl World {
     /// The house has no keeper any more: what the keeper kept of it goes with them.
     fn end_keep(&mut self,index:usize) {
         let tavern=&mut self.taverns[index];
-        tavern.keeper=None;tavern.paid_through_day=0;tavern.takings=[0,0];tavern.short_weeks=0;
+        tavern.keeper=None;tavern.paid_through_day=0;tavern.takings=[0,0];tavern.short_weeks=0;tavern.credit.clear();
     }
     /// As a day begins, each keeper whose paid week has run out closes the week's takings
     /// and pays the next week's rent, or loses the house.
@@ -125,7 +127,7 @@ impl World {
     /// A keeper's death ends their keeping, and nobody counts among a crowd once dead.
     pub(crate) fn death_tavern(&mut self,dead:PlayerId) {
         if let Some(index)=self.kept_by(dead) {self.end_keep(index);}
-        for tavern in &mut self.taverns {tavern.regulars.retain(|regular|regular.patron!=dead);}
+        for tavern in &mut self.taverns {tavern.regulars.retain(|regular|regular.patron!=dead);tavern.credit.retain(|patron|*patron!=dead);}
     }
 
     /// The tavern whose keeper takes the price of an inn bed `sleeper` pays for at
@@ -192,6 +194,64 @@ impl World {
         }
     }
 
+    /// `tavern-credit`: whom the keeper lets run a tab at the house, in place of whom they
+    /// let before; wherever the keeper is. Nobody is let twice, the keeper is not their own
+    /// debtor, and the dead are let nothing.
+    pub(crate) fn tavern_credit(&mut self,id:PlayerId,patrons:Vec<PlayerId>)->Result<(),Failure> {
+        let index=self.kept_by(id).ok_or(Failure::InvalidParams)?;
+        let mut let_run=patrons.clone();let_run.sort_unstable();let_run.dedup();
+        let bound=usize::from(self.content.world_physics.tab_patrons);
+        if let_run.len()!=patrons.len()||let_run.len()>bound||let_run.contains(&id)||let_run.iter().any(|patron|self.players.get(patron.index()).is_none_or(|person|!person.is_alive())) {return Err(Failure::InvalidParams);}
+        self.taverns[index].credit=let_run;
+        Ok(())
+    }
+    /// The tab `patron` runs at a house and has not yet settled.
+    pub(crate) fn open_tab(&self,index:usize,patron:PlayerId)->Option<CommitmentId> {
+        let (at,keeper)=(self.content.towns[index].location,self.taverns[index].keeper?);
+        self.players[patron.index()].standing.commitments.iter().copied().find(|id|{
+            let tab=&self.standing.commitments[id.index()];
+            tab.phase==CPhase::Open&&tab.created_by==patron&&tab.recipient==keeper&&matches!(tab.proposal,Proposal::Pay {at:place,..} if place==at)
+        })
+    }
+    /// What `patron` may run up on the tab at a house now: so many nights of its town's
+    /// bunk, while its keeper is in the town, lets them, and is owed nothing by them yet.
+    pub(crate) fn tab_credit(&self,index:usize,patron:PlayerId)->u32 {
+        let Some(keeper)=self.keeper_here(index) else {return 0;};
+        if keeper==patron||self.taverns[index].credit.binary_search(&patron).is_err()||self.open_tab(index,patron).is_some() {return 0;}
+        self.bed_fee(self.content.towns[index].location,Lodging::Bunk).saturating_mul(u32::from(self.content.world_physics.tab_nights))
+    }
+    /// `run-tab`: the keeper of the house here stands the actor `amount` col now, and the
+    /// actor owes it back at the house. The debt is an ordinary promise to pay: a `pay`
+    /// agreement, open from the start, due from the next morning until the tab's days run
+    /// out; it is settled as any payment is, when debtor and keeper stand in the house's
+    /// town together with the col, and a debt not paid by then is a broken promise with
+    /// the consequences of one.
+    pub(crate) fn run_tab(&mut self,id:PlayerId,amount:u32)->Result<(),Failure> {
+        let location=self.players[id.index()].body.location;
+        let index=self.tavern_at(location).ok_or(Failure::NotAllowedHere)?;
+        let keeper=self.keeper_here(index).ok_or(Failure::TargetUnavailable)?;
+        let limit=self.tab_credit(index,id);
+        if limit==0 {return Err(Failure::NotAllowedHere);}
+        if amount==0||amount>limit {return Err(Failure::InvalidParams);}
+        if self.players[keeper.index()].wallet<amount {return Err(Failure::TargetUnavailable);}
+        self.validate_commitment_capacity(id)?;self.validate_commitment_capacity(keeper)?;
+        self.players[keeper.index()].wallet-=amount;
+        self.players[id.index()].wallet=self.players[id.index()].wallet.checked_add(amount).expect("wallet overflow");
+        let start=self.time.plus_minutes(a2_base::time::MINUTES_PER_DAY-self.time.minute_of_day());
+        let window=Window {start,end:self.time.plus_minutes(u32::from(self.content.world_physics.tab_days)*a2_base::time::MINUTES_PER_DAY)};
+        let tab=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
+        crate::world::room_for_one(&mut self.standing.commitments);
+        self.standing.commitments.push(Commitment {receipt:None,id:tab,created:self.time,created_by:id,recipient:keeper,proposal:Proposal::Pay {amount,at:location,window:window.clone()},window:window.clone(),location:Some(location),
+            obligations:vec![Obligation {who:id,duty:Duty::Pay(amount),status:OStatus::Pending}],phase:CPhase::Open,via:None});
+        self.compact_commitment_refs(id);self.compact_commitment_refs(keeper);
+        self.players[id.index()].standing.commitments.push(tab);self.players[keeper.index()].standing.commitments.push(tab);
+        self.schedule(window.start,EventKind::CommitmentWindowOpen {id:tab});
+        self.schedule(window.end,EventKind::CommitmentDeadline {id:tab});
+        self.record(Receipt::CommitmentProposed {proposer:id,recipient:keeper,promise:tab},location);
+        self.record(Receipt::TabRunUp {keeper,patron:id,tab,amount:i32::try_from(amount).expect("a tab fits a receipt")},location);
+        Ok(())
+    }
+
     /// The truth of a house's standing, for the fact that tells of it.
     pub(crate) fn tavern_standing(&self,location:LocationId)->Option<i32> {self.tavern_at(location).map(|index|i32::from(self.taverns[index].standing))}
 
@@ -200,7 +260,7 @@ impl World {
         let index=self.tavern_at(player.body.location)?;
         let tavern=&self.taverns[index];
         let rooms=self.content.towns[index].rooms;
-        Some(TavernHere {keeper:tavern.keeper,guild:None,rent:self.tavern_rent(index),standing:tavern.standing,rooms,rooms_free:rooms.saturating_sub(self.let_tonight(index)),events:Vec::new(),credit:0,barred:false})
+        Some(TavernHere {keeper:tavern.keeper,guild:None,rent:self.tavern_rent(index),standing:tavern.standing,rooms,rooms_free:rooms.saturating_sub(self.let_tonight(index)),events:Vec::new(),credit:self.tab_credit(index,player.id),barred:false})
     }
     /// What a keeper knows of the house they keep.
     pub(crate) fn observe_kept_tavern(&self,player:&Player)->Option<KeptTavern> {
@@ -208,7 +268,7 @@ impl World {
         let tavern=&self.taverns[index];
         let mut regulars:Vec<RegularStatus>=tavern.regulars.iter().map(|regular|RegularStatus {patron:regular.patron,evenings:regular.evenings}).collect();
         regulars.sort_by_key(|regular|(std::cmp::Reverse(regular.evenings),regular.patron));
-        Some(KeptTavern {town:self.content.towns[index].location,since:tavern.since,rent:self.tavern_rent(index),paid_through_day:tavern.paid_through_day,takings:tavern.takings,short_weeks:tavern.short_weeks,credit:Vec::new(),regulars})
+        Some(KeptTavern {town:self.content.towns[index].location,since:tavern.since,rent:self.tavern_rent(index),paid_through_day:tavern.paid_through_day,takings:tavern.takings,short_weeks:tavern.short_weeks,credit:tavern.credit.clone(),regulars})
     }
 
     /// Each town has one tavern; a living person keeps at most one, the dead none; a crowd
@@ -222,6 +282,7 @@ impl World {
                 if self.taverns.iter().filter(|other|other.keeper==Some(keeper)).count()>1 {return Err(format!("{} keeps two taverns",keeper.0));}
             }
             if tavern.standing>1000 {return Err(format!("tavern {index} stands at {}",tavern.standing));}
+            if tavern.credit.len()>usize::from(self.content.world_physics.tab_patrons)||!tavern.credit.windows(2).all(|pair|pair[0]<pair[1])||tavern.keeper.is_none()&&!tavern.credit.is_empty() {return Err(format!("tavern {index} lets an unordered, overfull or keeperless tab"));}
             if tavern.regulars.len()>bound||!tavern.regulars.windows(2).all(|pair|pair[0].patron<pair[1].patron) {return Err(format!("tavern {index} has an unordered or overfull crowd"));}
             if let Some(dead)=tavern.regulars.iter().find(|regular|!self.players[regular.patron.index()].is_alive()) {return Err(format!("tavern {index} counts the dead {} among its crowd",dead.patron.0));}
         }

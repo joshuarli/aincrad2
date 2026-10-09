@@ -271,6 +271,13 @@ behind them, whom they let run a tab (`credit`) and the regular crowd with their
 evenings. `keep-tavern` takes on the house of the town the actor stands in when nobody
 keeps it, paying the first week's rent (`target-unavailable` if it is kept,
 `invalid-params` for someone who keeps one already); `leave-tavern` gives it up.
+`tavern-credit` (`patrons`) sets whom the keeper lets run a tab (no duplicates, not the
+keeper, the living, at most `tab-patrons`). `run-tab` (`amount`), in the town while its
+keeper is there, has the keeper stand the actor up to their `credit`: col passes at once
+and the actor holds an open `pay` commitment to the keeper, `at` the town, whose window
+opens the next morning and closes after `tab-days`; it settles and breaks as any `pay`
+does (`not-allowed-here` without credit or with a tab open, `invalid-params` beyond it,
+`target-unavailable` when the keeper is away or cannot stand it).
 
 ## 4. Input log and replay
 

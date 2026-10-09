@@ -603,12 +603,12 @@ instant (any number per turn; its minutes are normally 0).
 | `leave-party` | |
 | `battle-move(option, aim)` | the choice a fight waiting on a person asks for; stands where the action stands in a turn ([BATTLE.md §9](BATTLE.md#a-fight-played-by-hand)) |
 | home and store | `rent`, `move-out`, `furnish`, `stow`, `take`, `collect`, `name-heir`, `belt`, `light` |
-| the tavern | `keep-tavern`, `leave-tavern` (`verbs-tavern.kdl`; [agents.md](agents.md#taverns)) |
+| the tavern | `keep-tavern`, `leave-tavern`, `tavern-credit`, `run-tab` (`verbs-tavern.kdl`; [agents.md](agents.md#taverns)) |
 | bands and guilds | `found-band`, `leave-group`, `group-policy`, `give-purse`, `pay-from-purse`, `group-stow`, `group-take`, and the guild acts of `guilds.kdl` ([GUILDS.md](GUILDS.md)) |
 | crime, relationships, whimsy | the acts of `crime.kdl`, `violence.kdl`, `verbs-relationships.kdl`, `whimsy.kdl`, `rituals.kdl` and `content/whimsy/` |
 
-There are 21 actions and 82 acts, one resolver each (the registry's `RESOLVERS` lists
-the same 103). `attend` (used in methods) is a step macro over `travel` + `wait`, not
+There are 21 actions and 84 acts, one resolver each (the registry's `RESOLVERS` lists
+the same 105). `attend` (used in methods) is a step macro over `travel` + `wait`, not
 a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
 comes from the verb declarations ([protocol.md](protocol.md)).
 

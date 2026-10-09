@@ -338,7 +338,7 @@ impl World {
         if covered&&matches!(player.home.bed,Bed::Bunk|Bed::Room) {return (player.home.bed,0);}
         (Bed::of(player.policy.lodging),self.bed_fee(location,player.policy.lodging))
     }
-    fn bed_fee(&self,location:LocationId,bed:Lodging)->u32 {
+    pub(crate) fn bed_fee(&self,location:LocationId,bed:Lodging)->u32 {
         let price=i64::from(self.content.locations[location.index()].inn_price);
         self.content.household.bed(bed).map_or(0,|def|u32::try_from(mul_div(price,i64::from(def.price),1000)).expect("a bed's price fits"))
     }

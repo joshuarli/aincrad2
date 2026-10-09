@@ -590,8 +590,11 @@ pub(super) fn maintain_weapon(view: &Deliberation, content: &Content, acts: &mut
 
 // Accepted pending payments are already owed. Proposed requests do not reserve
 // cash, and urgent recovery still uses the actual wallet rather than this budget.
+// A debt to be paid only from a later day (a tab is owed from the morning after it was
+// run) is not yet owed: what was stood the debtor tonight pays tonight's bed.
 pub(super) fn uncommitted_col(view: &AgentView<'_>) -> u32 {
     let pledged = view.commitments.iter().filter(|commitment| !matches!(commitment.proposal,Proposal::Membership)&&matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
+        .filter(|commitment| !matches!(&commitment.proposal, Proposal::Pay { window, .. } if now(view) < window.start))
         .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
         .filter_map(|obligation| if let ObligationDuty::Give { goods } = &obligation.duty { Some(goods) } else { None })
         .flat_map(|bundle| &bundle.goods).filter_map(|good| if let Good::Col { amount } = good { Some(u64::from(*amount)) } else { None }).sum::<u64>();
