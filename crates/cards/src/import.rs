@@ -653,6 +653,10 @@ pub(crate) mod tests {
             let path = entry.unwrap().path();
             std::fs::write(&path, std::fs::read_to_string(&path).unwrap().replace(MARK, "// Kept by hand.")).unwrap();
         }
+        // So are the further places to live the earlier pack gave the first floor, which this
+        // pack does not describe: the gardens kept by hand are dug behind some of them.
+        let lodgings = dir.join("floors/1/lodgings.kdl");
+        std::fs::write(&lodgings, std::fs::read_to_string(&lodgings).unwrap().replace(MARK, "// Kept by hand.")).unwrap();
         // How the floors above the first are lived on is written against the zones and
         // creatures the earlier pack gave them. This pack replaces those floors, so their
         // life goes with them; left in place it would name things that are gone, and the
