@@ -80,6 +80,11 @@ pub(in crate::agent) fn soothes_me(view: &AgentView<'_>, content: &Content, dish
 pub(in crate::agent) fn remembers(view: &AgentView<'_>, dish: ItemKindId) -> bool {
     view.me.larder.remembered.iter().any(|meal| meal.dish == dish && a2_model::reckon::memory_live(&meal.memory, &view.me.nerve.losses, view.me.raid.is_some()))
 }
+/// Whether the recipe was handed down to the person by family who stand with them now: cooking it
+/// is cooking for them.
+fn for_the_one_who_taught_it(view: &AgentView<'_>, recipe: RecipeId) -> bool {
+    view.me.making.handed_down.iter().any(|handed| handed.recipe == recipe && view.here.players.iter().any(|player| player.player == handed.from))
+}
 /// Whether the person is about to leave a safe place for the wild: the next step of their plan,
 /// or of their company's, goes out of it.
 pub(in crate::agent) fn departing(view: &AgentView<'_>, content: &Content) -> bool {
@@ -158,15 +163,16 @@ pub(in crate::agent) fn cook_first(view: &Deliberation, content: &Content, acts:
 
 /// The cheapest meal cooked to be eaten at once that this person can lay in the makings for and
 /// cook where they stand, for a hungry person with none to be had (one that soothes a mark they hold
-/// before any other, then a remembered dish whose memory is live, and one not eaten lately before
-/// the cheapest), with how much it matters: as
+/// before any other, then a remembered dish whose memory is live, then one family handed down to
+/// them when that one is here to eat it, and one not eaten lately before the cheapest), with how
+/// much it matters: as
 /// much as a meal, or as little as stocking up when they only mean to eat before setting out.
 fn cook_a_meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spare: u32) -> Option<(super::making::Cooking, i32, bool)> {
     let (_, worn, top_up) = want_a_meal(view, content, fare);
     if !worn && !top_up { return None; }
     let allowance = if worn { free } else { share(spare, fare.meal_budget) };
     let cook = super::making::cookings(view, content, allowance, &|recipe| super::making::makes_dish(content, recipe, false)).into_iter()
-        .min_by_key(|cooking| (!soothes_me(view, content, cooking.dish), !remembers(view, cooking.dish), view.me.larder.last_meals.iter().take(usize::from(fare.last_meals)).any(|meal| *meal == cooking.dish), cooking.cost, std::cmp::Reverse(cooking.servings)))?;
+        .min_by_key(|cooking| (!soothes_me(view, content, cooking.dish), !remembers(view, cooking.dish), !matches!(cooking.action, Action::Make { recipe, .. } if for_the_one_who_taught_it(view, recipe)), view.me.larder.last_meals.iter().take(usize::from(fare.last_meals)).any(|meal| *meal == cooking.dish), cooking.cost, std::cmp::Reverse(cooking.servings)))?;
     Some((cook, i32::from(if worn { fare.eat_score } else { fare.cup_score }), worn))
 }
 /// Food that keeps, cooked to be taken: for someone setting out with fewer servings of food that
@@ -574,6 +580,57 @@ mod tests {
         assert_eq!(offered(&raider, &content)[0].action, make(bannock));
         raider.me.raid = Some(RaidStatus { id: RaidId(0), boss: BossId(1), leader: PlayerId(3), members: vec![PlayerId(3), raider.me.id], next_action: None });
         assert_eq!(offered(&raider, &content)[0].action, make(toasting));
+    }
+
+    fn standing_here(actor: &mut Observation, player: PlayerId) {
+        actor.here.players.push(PerceivedPlayer { mark: Default::default(), rank: None, spouse: None, gender: a2_base::Gender::Man, age: 30, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), player, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+    }
+
+    #[test]
+    fn two_alike_but_for_a_dish_family_handed_down_cook_differently_and_cook_it_for_the_one_who_taught_it() {
+        let (content, table) = laid();
+        let (mut content, actor, flour, bannock, _, toasting) = with_toast(&content, &table);
+        // Toast that takes a cook's hand is no plain fare: a home recipe, followed without the craft only when family handed it down.
+        content.recipes[toasting.index()].difficulty = 30;
+        assert!(content.home_recipe(&content.recipes[toasting.index()]) && !content.plain_fare(&content.recipes[toasting.index()]));
+        let grocer = actor.here.vendors[0].vendor;
+        let partner = PlayerId(5);
+        let mut never_taught = actor.clone();
+        standing_here(&mut never_taught, partner);
+        assert_eq!(offered(&never_taught, &content)[0].action, make(bannock), "the craft unslotted and nobody taught them: the bannock");
+        // Handed down by the partner standing here, the toast is cooked for them, dearer as it is.
+        let mut taught = never_taught.clone();
+        taught.me.making.recipes = vec![toasting];
+        taught.me.making.handed_down = vec![HandedDown { recipe: toasting, from: partner, event: EventId(3), hands: 1, cooked: false }];
+        assert_eq!(offered(&taught, &content), [Candidate { score: 600, acts: vec![Act::Buy { vendor: grocer, item: flour, qty: 3 }], action: make(toasting) }]);
+        // With the one who taught it away, the cheapest again: it is cooked for them.
+        let mut alone = taught.clone();
+        alone.here.players.clear();
+        assert_eq!(offered(&alone, &content)[0].action, make(bannock));
+    }
+
+    #[test]
+    fn a_cook_offers_family_standing_with_them_a_home_recipe_for_nothing_and_a_stranger_nothing() {
+        let (content, table) = laid();
+        let (mut content, mut actor, _, _, _, toasting) = with_toast(&content, &table);
+        content.recipes[toasting.index()].difficulty = 30;
+        actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(3), proficiency: Permille::new(300) });
+        let (partner, stranger) = (PlayerId(5), PlayerId(6));
+        standing_here(&mut actor, stranger);
+        let lessons = |actor: &Observation, content: &Content| {
+            let mut content = content.clone();
+            let subject = subjective(actor, &mut content);
+            super::super::making::candidates(&Deliberation::new(&subject, &content), &content).into_iter().flat_map(|candidate| candidate.acts)
+                .filter_map(|act| match act { Act::Propose { to, proposal: Proposal::Lesson { recipe, fee, .. }, .. } => Some((to, recipe, fee)), _ => None }).collect::<Vec<_>>()
+        };
+        assert_eq!(lessons(&actor, &content), [], "a stranger is not family");
+        standing_here(&mut actor, partner);
+        actor.me.romance.courtships = vec![CourtshipStatus { partner, dates: 2, last_date: SimTime::ZERO, last_intimacy: None }];
+        assert_eq!(lessons(&actor, &content), [(partner, toasting, 0)], "the toast is handed down to the one being courted, for nothing");
+        // What the partner handed down to this one does not go back to them.
+        actor.me.making.handed_down = vec![HandedDown { recipe: toasting, from: partner, event: EventId(3), hands: 1, cooked: true }];
+        actor.me.making.recipes = vec![toasting];
+        assert_eq!(lessons(&actor, &content), []);
     }
 
     #[test]

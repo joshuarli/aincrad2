@@ -11,6 +11,7 @@ use crate::World;
 
 pub mod materials;
 pub mod books;
+mod family;
 
 /// Bulk holdings by stock and made parts by part, each indexed as its list is, and the
 /// recipes known, ascending. `taken` is the bulk that fell to them in the episode they
@@ -18,7 +19,11 @@ pub mod books;
 /// kept so that the episode can be told, and emptied when the next one begins.
 /// `dealings` is what they have paid shops and had from them.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub taken:Vec<(ItemKindId,u16)>, pub works:crate::life::crafting::Works, pub dealings:Dealings }
+pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub taken:Vec<(ItemKindId,u16)>, pub works:crate::life::crafting::Works, pub dealings:Dealings,
+    /// The home recipes family handed down to the person, in the order they were taught, at most `MAX_HANDED_DOWN`.
+    pub handed:Vec<a2_protocol::HandedDown> }
+/// How many recipes family may hand down to one person: each is followed without the craft.
+pub const MAX_HANDED_DOWN:usize=8;
 /// How many kinds of item there are: a tally by kind holds one count for each.
 pub const ITEM_KINDS:usize=a2_content::ItemKind::ALL.len();
 /// The col a person has paid shops and the col shops have paid them, by the kind of thing
@@ -33,8 +38,8 @@ impl Dealings {
 }
 impl Making {
     pub(crate) fn backing(&self)->u64 {
-        let Making {stocks:_,parts:_,recipes,taken,works:_,dealings:_}=self;
-        crate::memory::vec_backing(recipes)+crate::memory::vec_backing(taken)
+        let Making {stocks:_,parts:_,recipes,taken,works:_,dealings:_,handed}=self;
+        crate::memory::vec_backing(recipes)+crate::memory::vec_backing(taken)+crate::memory::vec_backing(handed)
     }
 }
 /// A chest is opened once in a world, by whoever found it.
@@ -112,7 +117,7 @@ impl World {
         match known.binary_search(&recipe) {Ok(_)=>false,Err(at)=>{known.insert(at,recipe);true}}
     }
     pub(crate) fn observe_making(&self,player:&Player)->MakingStatus {
-        MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone(),batches:self.observe_batches(player)}
+        MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone(),batches:self.observe_batches(player),handed_down:player.making.handed.clone()}
     }
     /// Fills in what a chronicle template says of making: `{held}` is the one item the
     /// event is about, and `{thing}`, `{chest}` and `{recipe}` the kind of item, the chest
@@ -142,6 +147,10 @@ impl World {
             let known=&player.making.recipes;
             if known.windows(2).any(|pair|pair[0]>=pair[1])||known.iter().any(|recipe|recipe.index()>=self.content.recipes.len()) {return Err("known recipes violated".into());}
             if player.making.taken.iter().any(|(kind,count)|*count==0||self.content.material(*kind).is_none()) {return Err("bulk holdings violated".into());}
+            // What family handed down is a known home recipe, once each, told in the chronicle, within the bound.
+            let handed=&player.making.handed;
+            if handed.len()>MAX_HANDED_DOWN||handed.iter().enumerate().any(|(at,entry)|entry.hands==0||entry.from.index()>=self.players.len()||entry.event.index()>=self.chronicle.len()
+                ||known.binary_search(&entry.recipe).is_err()||!self.content.home_recipe(&self.content.recipes[entry.recipe.index()])||handed[..at].iter().any(|earlier|earlier.recipe==entry.recipe)) {return Err("handed-down recipes violated".into());}
         }
         if self.chests.len()!=self.content.chests.len()||self.chests.iter().any(|chest|chest.opened_by.is_some_and(|finder|finder.index()>=self.players.len())) {return Err("chest state violated".into());}
         if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)) {return Err("batch state violated".into());}

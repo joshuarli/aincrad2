@@ -287,6 +287,12 @@ fn nerve_stat_with(content:&Content,traits:&(impl Iterator<Item=(TraitId,u8)>+Cl
 /// one set of personal modifiers and one set of strain modifiers while this read
 /// leaves their state untouched. Keep the two applications separate: each floors,
 /// and only the final threshold is clamped.
+/// Whether `other` is family to `me`: their spouse, or someone they are courting. The world and every
+/// controller read it from the same romance record, so both mean the same by it.
+pub fn family(marriage:Option<&a2_protocol::MarriageStatus>,courtships:&[a2_protocol::CourtshipStatus],me:PlayerId,other:PlayerId)->bool {
+    me!=other&&(marriage.and_then(|bond|bond.other(me))==Some(other)||courtships.iter().any(|courtship|courtship.partner==other))
+}
+
 /// Whether what a remembered meal remembers is live for the one who remembers it: the one it was
 /// cooked with is someone they mourn, or, for the first meal cooked after a boss fell, they are in a
 /// formed raid again. The world and every controller read it here, so both mean the same by it.

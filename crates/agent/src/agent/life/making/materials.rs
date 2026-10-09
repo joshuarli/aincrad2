@@ -52,9 +52,11 @@ fn means_to_temper(view:&AgentView<'_>,content:&Content)->bool {
 
 /// What a lesson is worth to whoever is offered it: something for a recipe they could
 /// follow and do not know, by what its book would cost them, less the fee.
-pub(in crate::agent) fn lesson_value(view:&AgentView<'_>,content:&Content,recipe:RecipeId,fee:u32)->i32 {
+pub(in crate::agent) fn lesson_value(view:&AgentView<'_>,content:&Content,recipe:RecipeId,fee:u32,from:Option<PlayerId>)->i32 {
     let Some(def)=content.recipes.get(recipe.index()) else {return content.agent_scoring.lesson_refused_value;};
-    let able=match content.book_of(recipe) {Some(book)=>follows(view,book),None=>proficiency(view,def.craft).is_some()};
+    // A home recipe from family is theirs to cook, craft or none.
+    let handed=content.home_recipe(def)&&from.is_some_and(|from|super::family::family(view,from));
+    let able=handed||match content.book_of(recipe) {Some(book)=>follows(view,book),None=>proficiency(view,def.craft).is_some()};
     if knows(view,recipe)||!able||fee>uncommitted_col(view) {return content.agent_scoring.lesson_refused_value;}
     let worth=content.book_of(recipe).map_or(u32::from(content.materials_rules.lesson_fee),|book|book_worth(content,book));
     i32::try_from((i64::from(worth)-i64::from(fee)).clamp(-i64::from(content.agent_scoring.lesson_surplus_limit),i64::from(content.agent_scoring.lesson_surplus_limit))).expect("clamped")+content.agent_scoring.lesson_surplus_bonus

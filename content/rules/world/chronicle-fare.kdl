@@ -46,6 +46,15 @@ chronicle "meal-recalled" {
     caused
 }
 
+chronicle "recipe-handed-down" {
+    significance 450
+    actor "teacher"
+    actor "pupil"
+    value "recipe" type="recipe"
+    second "hands" type="number"
+    caused
+}
+
 chronicle "first-drunk" {
     significance 150
     actor "drinker"

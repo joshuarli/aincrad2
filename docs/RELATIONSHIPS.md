@@ -149,6 +149,17 @@ relationship matter to the raid, a craft and a household. **Care** (`care-for-sp
 eases a spouse's nerve and fatigue and mends a little, warms their tie and is a
 `faithful-care` deed.
 
+**Family recipes.** Spouses, and those courting, are family (`a2_model::reckon::family`).
+A home recipe (a dish cooked to be eaten at once, not plain fare, of common tier, at a
+kitchen or campfire) passes between them by an ordinary lesson, free, to a pupil who
+need not cook: the pupil may cook it ever after without the craft slotted, at a
+beginner's hand, and learns no craft from it. Each hand-down is told
+(`recipe-handed-down`) with how many hands the recipe has passed through, caused by the
+teacher's own hand-down of it, so the chronicle keeps the line ("her mother's stew"). A
+cook offers family standing with them a home recipe, the dish of their own home first;
+a pupil cooks a dish handed down to them first when the one who taught it is at the
+table. A person holds at most eight recipes handed down.
+
 When a spouse dies the survivor is **widowed**: the bond ends with reason `death`, the
 loss is recorded with its grief and mourning ([STRESS.md](STRESS.md) §3.4), and the
 survivor can later remarry.

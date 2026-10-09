@@ -16,10 +16,13 @@ use crate::agent::Deliberation;
 use crate::view::AgentView;
 
 mod materials;
+mod family;
 pub(in crate::agent) use materials::{book_worth, could_hunt, lesson_value, loan_value};
 
 pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidate> {
     let mut offered = materials::candidates(view, content);
+    // A home recipe is handed down to family in passing.
+    offered.extend(family::hand_down(view, content));
     // A batch that is ready where the person stands is taken in passing.
     if let Some(ready) = view.me.making.batches.iter().find(|batch| batch.at == view.me.location && batch.ready <= crate::agent::now(view)) {
         offered.push(Candidate { score: i32::from(content.crafting.collect_urgency), acts: vec![Act::Collect { batch: ready.batch }], action: None });

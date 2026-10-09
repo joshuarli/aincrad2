@@ -81,7 +81,13 @@ contract! {
     #[derive(Default)]
     pub struct MakingStatus { pub stocks: [u16; 5], pub parts: [u8; 5], pub recipes: Vec<RecipeId>,
         /// What the person has standing somewhere until it is ready.
-        pub batches: Vec<BatchStatus> }
+        pub batches: Vec<BatchStatus>,
+        /// The recipes family handed down to the person, in the order they were taught.
+        pub handed_down: Vec<HandedDown> }
+
+    /// A recipe handed down by family: who taught it, the event that told it, how many people it has
+    /// passed through to come to this one, and whether they have cooked it since.
+    pub struct HandedDown { pub recipe: RecipeId, pub from: PlayerId, pub event: EventId, pub hands: u8, pub cooked: bool }
 
     /// Something of the person's that stands until `ready`. `batch` is what `collect`
     /// names it by; `grade` is what it would be taken at now.
@@ -863,6 +869,15 @@ mod reference_tests {
         assert_eq!((larder.remembered[1].memory,larder.remembered[1].recalled),(MealMemory::AfterBoss {boss:BossId(0)},true));
         assert_eq!(serde_json::to_value(&larder).unwrap(),json);
         assert!(serde_json::from_value::<MealMemory>(serde_json::json!({"WithLoved":{"loved":7}})).is_err());
+    }
+
+    #[test]
+    fn handed_down_recipes_are_bare_ids_with_their_line_on_the_wire() {
+        let json=serde_json::json!({"recipe":4,"from":7,"event":120,"hands":2,"cooked":false});
+        let handed:HandedDown=serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(handed,HandedDown {recipe:RecipeId(4),from:PlayerId(7),event:EventId(120),hands:2,cooked:false});
+        assert_eq!(serde_json::to_value(&handed).unwrap(),json);
+        assert_eq!(serde_json::to_value(MakingStatus::default()).unwrap()["handed_down"],serde_json::json!([]));
     }
 
     #[test]

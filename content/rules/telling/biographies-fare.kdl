@@ -20,6 +20,12 @@ template "biography-meal-recalled" {
     text "Sat down to {dish} again in {location}, for what it remembered."
     many "Sat down to {dish} again in {location}, for what it remembered, {times} in all."
 }
+template "biography-recipe-handed-on" {
+    text "Handed down to {other} the way they cooked {recipe}."
+}
+template "biography-recipe-handed-down" {
+    text "Learned from {other} to cook {recipe} as their family did, {hands} hands from the first who cooked it so."
+}
 template "biography-first-drunk" {
     text "Got drunk in {location} for the first time."
 }

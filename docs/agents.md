@@ -290,7 +290,9 @@ off eats what is in the pantry or sold here; with none to be had, they buy the m
 the cheapest plain fare they can follow (plain fare needs no slotted craft; a dish that soothes a passing nerve mark
 they hold comes before the cheapest at a town's table, [STRESS.md](STRESS.md) §6.2, and then a remembered dish whose
 memory is live: one once cooked with someone they now mourn, or the first meal after a boss fell while they are in a
-raid again) at a kitchen or campfire, before resting
+raid again, and then a dish family handed down to them when the one who taught it is at the table; a cook offers
+family standing with them a home recipe by a free lesson, and a pupil takes one from family though they do not cook,
+[RELATIONSHIPS.md](RELATIONSHIPS.md) §6) at a kitchen or campfire, before resting
 and, for a follower, by leaving the company; they do not rest or wait hungry. Setting out from a safe place (the next
 plan step leaves it), a person eats a meal cooked there if less than `departure-margin` of the last remains, and, short
 of `reserve-meals` servings of food that keeps or ingredients safe raw, cooks food that keeps to pack. Raw food is for

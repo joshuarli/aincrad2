@@ -1110,6 +1110,12 @@ macro_rules! native_chronicles {
                 dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
                 boss: BossId => second("boss", Boss, false, 0),
             }
+            RecipeHandedDown("recipe-handed-down", true, None) {
+                teacher: PlayerId => actor("teacher", Person, false, 0),
+                pupil: PlayerId => actor("pupil", Person, false, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+                hands: i32 => second("hands", Number, false, 0),
+            }
             MealRecalled("meal-recalled", true, None) {
                 eater: PlayerId => actor("eater", Person, false, 0),
                 loved: Option<PlayerId> => actor_optional("loved", Person, true, 0),

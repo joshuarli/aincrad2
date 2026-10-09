@@ -301,6 +301,7 @@ is a watch row; its bands are a proposal until a world batch has read it.
 | Those who lost a part and have a made one within a week | at least 30% | at least 50% | at least 60% |
 | Carry a habit | at most 3% | 0.5–6% | 1–10% |
 | Mourners who remember a meal cooked with the one they mourn, who have eaten it again | n/a | at least 25% | at least 25% |
+| Recipes family handed down that their pupils have since cooked | n/a | at least 50% | at least 50% |
 
 Food remembers: a meal cooked with someone loved at the table, or the first after a boss's fall, is
 one the cook remembers (three at most). The row reads, of the living who mourn someone they once
@@ -308,6 +309,11 @@ cooked such a meal with, the share who have eaten it again for that: an earlier 
 later choice. Its details count the meals told as shared, as victory meals and as recalled in the
 run, and the most any one person remembers, which the bound holds at three. It is a watch row with
 proposed bands.
+
+Family recipes pass between spouses and those courting by an ordinary lesson, to a pupil who need
+not cook. The row reads, of the recipes family handed down to the living, the share their pupils
+have since cooked; its details count the hand-downs told, the living who hold one and the longest
+line in hands. It is a watch row with proposed bands.
 
 ## Cooking and provisioning
 

@@ -85,6 +85,10 @@ the same subjective decision state.
   `{"after-boss": {"boss": id}}` (the first meal cooked after a boss they fought fell);
   `event` is the chronicle event that told it and `recalled` whether it has been eaten
   again for what it remembers (fixture `tests/conformance/larder-status.json`).
+- **`self.making`** is stocks, parts, known recipes (ascending), what stands until it is
+  ready, and `handed_down`: the home recipes family taught the person, in the order
+  taught, each `{recipe, from, event, hands, cooked}`; such a recipe may be cooked
+  without its craft slotted (the `make` resolver and the model's `can_follow` agree on it).
 - **`mind`** holds traits, career, goals with their origin and abandonment timers, and
   the intention with its bound steps, so the same subjective state supports every
   controller. A repeat step's `until` is a registered `a2_base::Condition`, serialized
