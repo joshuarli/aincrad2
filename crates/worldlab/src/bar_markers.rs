@@ -1,6 +1,6 @@
-//! The bar's trade at a checkpoint: the drinks it mixes to order, the rumours it sells and the
-//! songs its town's tavern sings. Read from the passive capture and the chronicle up to the
-//! checkpoint; nothing here decides anything.
+//! The bar's trade at a checkpoint: the drinks it mixes to order, the rumours it sells, the
+//! songs its town's tavern sings and the secrets its bartender hears. Read from the passive
+//! capture and the chronicle up to the checkpoint; nothing here decides anything.
 use a2_content::runtime::ChronicleName;
 use a2_sim::{World, tuning_trace::TuningEvent};
 use serde_json::{json, Value};
@@ -53,6 +53,24 @@ pub(super) fn songs_heard(world: &World) -> Value {
     value
 }
 
+/// Secrets let slip to a bartender over a drink in the seven days to the checkpoint, per
+/// hundred of the living: whether bartenders hear things. Its details say, of every secret heard
+/// at a bar up to the checkpoint, how many the bartender who heard it later sold over the counter.
+pub(super) fn secrets_heard(world: &World) -> Value {
+    let heard = last_week(world, ChronicleName::HeardAtTheBar);
+    let living = world.players.iter().filter(|player| player.is_alive()).count();
+    let kind = |name: ChronicleName| world.content.runtime.chronicle(name);
+    let upto = |event: &&a2_sim::state::ChronicleEvent| event.time <= world.time;
+    let all: Vec<_> = kind(ChronicleName::HeardAtTheBar).map_or_else(Vec::new, |heard| world.chronicle.iter().filter(|event| event.kind == heard).filter(upto).collect());
+    let sold: Vec<_> = kind(ChronicleName::RumourSold).map_or_else(Vec::new, |sold| world.chronicle.iter().filter(|event| event.kind == sold).filter(upto).collect());
+    // A secret surfaces when the bartender who heard it sells that very fact over the counter afterwards.
+    let surfaced = all.iter().filter(|secret| sold.iter().any(|sale| sale.time >= secret.time && sale.actors.first() == secret.actors.get(1) && sale.fact == secret.fact)).count();
+    let mut value = share(heard.len() * 100, living);
+    value["definition"] = json!("secrets a regular let slip to a bartender over a drink (heard-at-the-bar) in the trailing seven days, per hundred living; value_milli is thousandths of one a hundred");
+    value["secrets"] = json!({"heard_in_the_week": heard.len(), "heard_so_far": all.len(), "later_sold_by_the_bartender": surfaced, "living": living});
+    value
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -99,6 +117,22 @@ mod tests {
         let value = songs_heard(&world);
         assert_eq!(value["numerator"].as_u64(), Some(600), "six heard of it first in the week; the nine before it are not counted");
         assert_eq!(value["songs"]["made_in_the_week"], 1);
+    }
+
+    #[test]
+    fn secrets_heard_at_a_bar_and_sold_on_are_counted() {
+        let mut world = world();
+        world.time = SimTime(10 * DAY);
+        let fact = a2_sim::state::FactKey { kind: a2_base::ids::FactKindId(1), a: 4, b: 0 };
+        told(&mut world, ChronicleName::HeardAtTheBar, 5 * DAY, vec![PlayerId(2), PlayerId(1)], 0);
+        world.chronicle.last_mut().unwrap().fact = Some(fact);
+        told(&mut world, ChronicleName::HeardAtTheBar, 6 * DAY, vec![PlayerId(3), PlayerId(1)], 0);
+        world.chronicle.last_mut().unwrap().fact = Some(a2_sim::state::FactKey { b: 1, ..fact });
+        told(&mut world, ChronicleName::RumourSold, 7 * DAY, vec![PlayerId(1), PlayerId(5)], 18);
+        world.chronicle.last_mut().unwrap().fact = Some(fact);
+        let value = secrets_heard(&world);
+        assert_eq!(value["numerator"].as_u64(), Some(200));
+        assert_eq!((value["secrets"]["heard_so_far"].as_u64(), value["secrets"]["later_sold_by_the_bartender"].as_u64()), (Some(2), Some(1)), "one of the two was sold on by the bartender who heard it");
     }
 
     #[test]

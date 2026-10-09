@@ -15,6 +15,11 @@ pub struct TopicContext {
     pub assumptions:Vec<FactRef>,
 }
 impl TopicContext {
+    /// A person's context as the world holds them: who they know and how much each matters
+    /// to them, and what their plan rests on.
+    pub(crate) fn of_player(player:&crate::state::Player,time:SimTime)->Self {
+        Self {time,subjects:player.relations.iter().map(|edge|(edge.to,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.magnitude.unsigned_abs()).max().unwrap_or(0)))))).collect(),assumptions:player.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())}
+    }
     pub(crate) fn from_agent_view(view:&crate::view::AgentView<'_>)->Self {
         let time=SimTime(view.time.day.checked_mul(a2_base::time::MINUTES_PER_DAY).expect("clock fits").checked_add(view.time.minute_of_day).expect("clock fits").checked_sub(a2_base::time::T0_MINUTE_OF_DAY).expect("clock follows login"));
         Self {time,subjects:view.relationships.iter().map(|edge|(edge.player,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.weight.unsigned_abs()).max().unwrap_or(0)))))).collect(),assumptions:view.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())}

@@ -252,7 +252,54 @@ impl World {
             let event = self.record(Receipt::CounterMeal { keeper, diner, dish_kind: kind }, at);
             if let Some(rule) = self.content.runtime.rel_rule(a2_content::runtime::RelRuleName::FedMe) { self.relation_effect_id(diner, keeper, rule, event, None); }
         }
+        if counter_kind == CounterKind::Bar { self.bar_talk(diner, keeper, at); }
         Ok(())
+    }
+
+    /// A drink ordered at a bar is a word with the bartender. They talk (the `conversation`
+    /// rule both ways and what each knows of people), once a day for a pair. A regular, someone
+    /// who knows the keeper as well as the bar's rules say a regular does, may let slip one thing
+    /// their own share policy keeps to themself: likelier drunk than sober, one draw a drink. And
+    /// the bartender passes on what they hear: they tell the drinker the first of what they hold,
+    /// in the tavern's order of what is worth saying, that their own share policy lets them say,
+    /// that they did not hear from this drinker and do not sell over the counter. With the talk
+    /// of taverns turned off, nothing is passed either way.
+    fn bar_talk(&mut self, drinker: PlayerId, keeper: PlayerId, at: LocationId) {
+        let rules = self.content.bar.clone();
+        let today = self.time.day();
+        if !self.players[drinker.index()].relations.iter().any(|edge| edge.to == keeper && edge.last_contact == today) {
+            let event = self.record(Receipt::Conversation { speaker: drinker, partner: keeper }, at);
+            self.relation_effect(drinker, keeper, a2_content::runtime::RelRuleName::Conversation, event, None);
+            self.relation_effect(keeper, drinker, a2_content::runtime::RelRuleName::Conversation, event, None);
+            self.exchange_news(drinker, keeper);
+        }
+        if self.content.tuning.gossip_facts == 0 { return; }
+        let regular = self.players[drinker.index()].relations.iter().find(|edge| edge.to == keeper).is_some_and(|edge| edge.familiarity.get() >= rules.regular_familiarity);
+        if regular {
+            let drunk = self.content.fare.as_ref().is_some_and(|fare| self.players[drinker.index()].conditions.iter().any(|held| held.kind == fare.drunk));
+            let chance = if drunk { rules.confide_drunk } else { rules.confide_sober };
+            // Keyed by the bar, the drinker, the minute and the drinks the bar has served, so each drink has its own draw.
+            let served = self.players[keeper.index()].counter.as_ref().map_or(0, |counter| counter.tally.served);
+            let mut rng = self.chance_stream(crate::rng::RngTag::Fare, 0xBA00_0000_0000_0000 | u64::from(keeper.0) << 32 | u64::from(drinker.0), u64::from(self.time.0) << 32 | u64::from(served));
+            if rng.range(self, a2_content::DrawKind::SecretSlip, drinker, 0, 1000) < u32::from(chance) {
+                let player = &self.players[drinker.index()];
+                let kept: Vec<crate::state::Belief> = player.beliefs.iter().filter(|fact| crate::life::larder::withheld(&self.content, &player.policy.share, fact) && self.can_tell_crime_fact(drinker, fact.key)).cloned().collect();
+                if !kept.is_empty() {
+                    let slipped = kept[rng.range(self, a2_content::DrawKind::SlippedSecret, drinker, 0, u32::try_from(kept.len()).expect("beliefs fit")) as usize].clone();
+                    let event = self.record(Receipt::HeardAtTheBar { patron: drinker, keeper, what: slipped.key }, at);
+                    self.tell_fact_with_cause(drinker, keeper, slipped, Some(event));
+                }
+            }
+        }
+        if rules.bar_talk == 0 { return; }
+        let sold: Vec<FactKey> = self.players[keeper.index()].counter.as_ref().map_or_else(Vec::new, |counter| counter.rumours.iter().map(|line| FactKey::from(&line.fact)).collect());
+        let share = self.players[keeper.index()].policy.share.clone();
+        let mut sayable: Vec<crate::state::Belief> = self.gossip_knowledge(keeper).into_iter()
+            .filter(|fact| !crate::life::larder::withheld(&self.content, &share, fact) && fact.source != crate::state::Source::Told(drinker) && !sold.contains(&fact.key)).collect();
+        let context = crate::topics::TopicContext::of_player(&self.players[keeper.index()], self.time);
+        let scorer = crate::topics::TopicScorer::new(&self.content, &context);
+        sayable.sort_by_cached_key(|fact| (std::cmp::Reverse(scorer.score(&fact.key.into(), fact.value, fact.evidence.observed_at.unwrap_or(fact.learned))), fact.key));
+        for fact in sayable.into_iter().take(usize::from(rules.bar_talk)) { self.tell_fact(keeper, drinker, fact); }
     }
 
     /// Whether `keeper` holds `key` surely enough to sell it and may tell it: their map shows

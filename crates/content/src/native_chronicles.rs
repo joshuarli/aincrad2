@@ -1561,6 +1561,11 @@ macro_rules! native_chronicles {
                 deed: DeedKindId => value("deed", Deed, false, 0),
                 heard_first: i32 => second("heard-first", Number, false, 0),
             }
+            HeardAtTheBar("heard-at-the-bar", false, None) {
+                patron: PlayerId => actor("patron", Person, false, 0),
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+            }
         }
     };
 }

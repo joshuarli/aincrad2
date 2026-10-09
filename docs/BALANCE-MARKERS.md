@@ -375,12 +375,19 @@ front that never rests breaks. Both ends are failures.
 | Recipes and facts learned from a book and then used | at least 40% | at least 50% | at least 50% |
 | Useful facts that died with the only person who held them | at most 15% | at most 10% | at most 10% |
 | Rumours sold over a bar's counter in the week, per 100 living | n/a | at least 1 | at least 2 |
+| Secrets let slip to a bartender in the week, per 100 living | n/a | at least 0.5 | at least 1 |
 
 Rumours sold over a bar's counter (a watch) counts the `rumour-sold` events of the seven days to
 the day, per hundred living; its details give the col they fetched, how many bars sold one and how
 many people bought one. Its bands are a proposal made before any measurement. Whether a fact
 bought at a bar changes what its buyer does is shown by a paired scenario
 (`a_warning_bought_at_the_bar_changes_what_a_hungry_person_eats`), not by this count.
+Secrets let slip to a bartender (a watch) counts the `heard-at-the-bar` events of the seven days
+to the day, per hundred living; its details say, of every secret heard at a bar so far, how many
+the bartender who heard it later sold over the counter (a `rumour-sold` of the same fact by the
+same keeper): a secret surfacing elsewhere. A bartender also passes what they hear on in talk,
+which the chronicle does not record; the paired scenario
+`a_secret_heard_at_the_bar_is_sold_on_and_changes_what_its_buyer_does` shows the whole chain.
 
 ## Outings and fights
 

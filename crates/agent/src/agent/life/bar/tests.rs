@@ -9,7 +9,7 @@ use crate::agent::fixtures::{pack, subjective, trace, view};
 /// rumours and weigh news for resale at half as much again.
 fn priced() -> Content {
     let mut content = pack();
-    content.bar = BarDef { rumour_lines: 2, rumour_resale: 1500, songs_per_town: 4, song_weight: 300, song_confidence: 600, song_days: 7 };
+    content.bar = BarDef { rumour_lines: 2, rumour_resale: 1500, songs_per_town: 4, song_weight: 300, song_confidence: 600, song_days: 7, regular_familiarity: 200, confide_drunk: 300, confide_sober: 30, bar_talk: 1 };
     content.facts[1].price = 30;
     content.facts[2].price = 60;
     content.facts.push(FactKindDef { id: FactKindId(3), name: "ingredient-harm".into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 20, lie_allowed: false, truth: None, track: false });

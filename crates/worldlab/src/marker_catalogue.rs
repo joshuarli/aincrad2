@@ -119,6 +119,7 @@ pub(super) const SPECS:&[Spec]=&[
     Spec {section:"Knowledge",marker:"Recipes and facts learned from a book and then used",gate:false,kind:CheckpointKind::Day,bands:["at least 40%","at least 50%","at least 50%"]},
     Spec {section:"Knowledge",marker:"Useful facts that died with the only person who held them",gate:false,kind:CheckpointKind::Day,bands:["at most 15%","at most 10%","at most 10%"]},
     Spec {section:"Knowledge",marker:"Rumours sold over a bar's counter in the week, per 100 living",gate:false,kind:CheckpointKind::Day,bands:["n/a","at least 1","at least 2"]},
+    Spec {section:"Knowledge",marker:"Secrets let slip to a bartender in the week, per 100 living",gate:false,kind:CheckpointKind::Day,bands:["n/a","at least 0.5","at least 1"]},
     Spec {section:"Outings and fights",marker:"Outings that end at home",gate:false,kind:CheckpointKind::Day,bands:["at least 80%","at least 85%","at least 85%"]},
     Spec {section:"Outings and fights",marker:"Outings turned back by choice",gate:false,kind:CheckpointKind::Day,bands:["5–15%","5–15%","5–15%"]},
     Spec {section:"Outings and fights",marker:"Outings wiped out",gate:false,kind:CheckpointKind::Day,bands:["at most 2%","at most 1.5%","at most 1%"]},

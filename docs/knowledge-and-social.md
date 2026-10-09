@@ -363,6 +363,22 @@ when it talks.
 5. **Relationship effects**: each conversation applies the `conversation` rule (familiarity +10,
    affinity +10) in both directions.
 
+### Bartenders hear things
+
+A drink ordered at a bar (agents.md, Counters) is a word with the bartender: the
+`conversation` rule applies both ways and what each knows of people passes (below), once a day
+for a pair (not when the drinker has already had contact with the keeper that day). A regular,
+someone whose familiarity with the keeper is at least the `bar` rules' `regular-familiarity`,
+may let slip one belief their own share policy keeps to themself, chosen as a drunk's slip at a
+session is: `confide-drunk` per mille a drink when drunk, `confide-sober` otherwise, one draw a
+drink on the `fare` stream. It is told to the keeper as any telling (with the keeper's trust in
+the regular) and chronicled (`heard-at-the-bar`). The bartender passes things on in the same
+talk: with each drink they serve they tell the drinker `bar-talk` of what they hold, the first in
+the tavern's order of topics (as above) that their own share policy allows, that they did not
+hear from that drinker and that they do not sell over the counter (§5, the rumour market). Zero
+`gossip-facts` turns this off as it turns off a session's talk. What a bartender hears thus
+surfaces elsewhere by their own policy and their own trade: told on, or sold.
+
 ### News of people
 
 Whatever `gossip-facts` is, whenever two people talk (a tavern pairing, a successful

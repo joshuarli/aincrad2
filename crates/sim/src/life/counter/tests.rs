@@ -573,3 +573,143 @@ fn a_warning_bought_at_the_bar_changes_what_a_hungry_person_eats() {
     assert!(eats(&spared), "one who was never warned eats what they take for harmless");
     assert!(!eats(&bought), "one who bought the warning does not");
 }
+
+/// A bar kept by P, new to the town and knowing nothing yet (no beliefs and nothing on their map),
+/// with beer to pour; the two of age who drink there, the first of whom holds that the wet cap
+/// harms, knows nothing else and keeps everything to themself; and the wet cap. `regular` says
+/// whether the first knows P well enough to be a regular, and P trusts them as one trusts a
+/// regular. They last spoke the day before: the world has moved on a day.
+fn bar_with_a_regular(regular: bool) -> (World, PlayerId, PlayerId, ItemKindId) {
+    let mut world = world();
+    std::sync::Arc::make_mut(&mut world.content).bar.confide_drunk = 1000;
+    let mixing = world.content.runtime.skill(SkillName::Mixing).unwrap();
+    world.players[P.index()].slots[1] = Some(mixing);
+    world.players[P.index()].beliefs.clear();
+    world.players[P.index()].map = crate::map::Map::new(&world.content);
+    let ale = kind(&world.content, "Small Beer");
+    give(&mut world, P, "Small Beer", 3, 6);
+    act(&mut world, P, Act::OpenCounter { kind: CounterKind::Bar, menu: menu(ale, 3) }).unwrap();
+    let of_age = world.content.fare.as_ref().unwrap().drinking_age;
+    let here = world.players[P.index()].body.location;
+    let drinkers: Vec<PlayerId> = world.players.iter().filter(|person| person.id != P && person.body.location == here && person.sheet.age >= of_age).map(|person| person.id).take(2).collect();
+    let (teller, other) = (drinkers[0], drinkers[1]);
+    let double = kind(&world.content, "Wet Cap");
+    world.players[teller.index()].beliefs.clear();
+    world.learn_harm(teller, double);
+    world.players[teller.index()].policy.share = a2_protocol::ShareMode::Secretive;
+    if regular {
+        world.ensure_relationship(teller, P).unwrap();
+        world.players[teller.index()].relations.iter_mut().find(|edge| edge.to == P).unwrap().familiarity = a2_base::Permille::new(300);
+        world.ensure_relationship(P, teller).unwrap();
+        world.players[P.index()].relations.iter_mut().find(|edge| edge.to == teller).unwrap().trust = a2_base::Signed::new(1000);
+    }
+    world.time.0 += a2_base::time::MINUTES_PER_DAY;
+    (world, teller, other, double)
+}
+/// `drinker` has had a few.
+fn drunk(world: &mut World, drinker: PlayerId) {
+    let drunk = world.content.fare.as_ref().unwrap().drunk;
+    world.apply_condition(drinker, drunk, 1);
+}
+/// `drinker` orders a beer at P's bar.
+fn round(world: &mut World, drinker: PlayerId) {
+    let ale = kind(&world.content, "Small Beer");
+    let grade = world.players[P.index()].larder.pantry.iter().find(|held| held.kind == ale).unwrap().grade;
+    world.players[drinker.index()].activity = None;
+    let report = world.apply(drinker, Turn { acts: vec![Act::Order { keeper: P, kind: ale, grade }], action: Action::Wait { minutes: 1 } });
+    assert!(report.act_failures.is_empty(), "{report:?}");
+    world.players[drinker.index()].activity = None;
+}
+
+#[test]
+fn a_regular_lets_a_secret_slip_to_the_bartender_and_the_bartender_passes_on_what_they_hear() {
+    let (mut world, teller, other, double) = bar_with_a_regular(true);
+    shift(&mut world, 2);
+    drunk(&mut world, teller);
+    let familiarity = |world: &World| world.players[teller.index()].relations.iter().find(|edge| edge.to == P).unwrap().familiarity;
+    let before = familiarity(&world);
+    round(&mut world, teller);
+    assert!(familiarity(&world) > before, "a drink at the bar is a word with the bartender");
+    let warning = harm_of(&world, double);
+    assert!(matches!(world.harm_belief(P, double).map(|held| (held.value, held.source.clone())), Some((1, crate::state::Source::Told(by))) if by == teller), "the regular let it slip");
+    assert!(world.knows_harm(P, double));
+    assert!(world.chronicle.iter().any(|event| world.content.chronicle_kinds[event.kind.index()].name == "heard-at-the-bar" && event.actors == [teller, P] && event.fact.map(FactRef::from) == Some(warning.clone())));
+    // A second round the same day is not a second talk.
+    let after = familiarity(&world);
+    round(&mut world, teller);
+    assert_eq!(familiarity(&world), after);
+    // The bartender passes on what they heard to the next drinker, who holds it on the bartender's word.
+    assert!(world.harm_belief(other, double).is_none());
+    round(&mut world, other);
+    assert!(matches!(world.harm_belief(other, double).map(|held| (held.value, held.source.clone())), Some((1, crate::state::Source::Told(by))) if by == P), "told on by the bartender");
+    world.validate_invariants().unwrap();
+    // Someone the bartender hardly knows lets nothing slip, however drunk.
+    let (mut world, teller, _, double) = bar_with_a_regular(false);
+    shift(&mut world, 2);
+    drunk(&mut world, teller);
+    round(&mut world, teller);
+    assert!(world.harm_belief(P, double).is_none());
+    // A bartender who keeps what they hear to themself passes nothing they would not tell; and what they sell, they do not give away.
+    let (mut world, teller, other, double) = bar_with_a_regular(true);
+    shift(&mut world, 2);
+    drunk(&mut world, teller);
+    round(&mut world, teller);
+    world.players[P.index()].policy.share = a2_protocol::ShareMode::Secretive;
+    round(&mut world, other);
+    assert!(world.harm_belief(other, double).is_none(), "kept to themself");
+    world.players[P.index()].policy.share = a2_protocol::ShareMode::Open;
+    let warning = harm_of(&world, double);
+    act(&mut world, P, Act::PostRumours { rumours: vec![RumourLine { fact: warning, price: 20 }] }).unwrap();
+    shift(&mut world, 2);
+    round(&mut world, other);
+    assert!(world.harm_belief(other, double).is_none(), "for sale, not for nothing");
+}
+
+/// Two worlds alike in every way but that in one the drinker who knows what the wet cap does is a
+/// regular of the bar. There it slips out over a drink; the bartender, by their own native decision,
+/// puts it up for sale; a later drinker holding a wet cap, by theirs, buys it; and out in the wild,
+/// hungry, that drinker leaves the mushroom alone where the one in the other world eats it.
+#[test]
+fn a_secret_heard_at_the_bar_is_sold_on_and_changes_what_its_buyer_does() {
+    let scene = |regular: bool| {
+        let (mut world, teller, buyer, double) = bar_with_a_regular(regular);
+        world.players[buyer.index()].larder.pantry.clear();
+        give(&mut world, buyer, "Wet Cap", 2, 1);
+        world.take_for_harmless(buyer, double);
+        world.players[buyer.index()].wallet = 2000;
+        // What the buyer saw for themself the same day is not undone by hearsay that day: the bar opens a day later.
+        world.time.0 += a2_base::time::MINUTES_PER_DAY;
+        shift(&mut world, 2);
+        drunk(&mut world, teller);
+        round(&mut world, teller);
+        (world, buyer, double)
+    };
+    let ((mut heard, buyer, double), (mut unheard, _, _)) = (scene(true), scene(false));
+    let warning = harm_of(&heard, double);
+    assert!(heard.knows_harm(P, double) && !unheard.knows_harm(P, double), "it slipped out only to the bartender of whom the teller was a regular");
+    // The bartender puts what they heard up for sale.
+    let posted = |world: &World| a2_agent::decide(&world.observe(P), &world.content).acts.into_iter().find_map(|act| match act { Act::PostRumours { rumours } => Some(rumours), _ => None });
+    let rumours = posted(&heard).expect("the bartender posts what they heard");
+    assert!(rumours.iter().any(|line| line.fact == warning), "{rumours:?}");
+    assert!(posted(&unheard).is_none_or(|rumours| rumours.is_empty()), "with nothing heard, nothing to sell");
+    act(&mut heard, P, Act::PostRumours { rumours }).unwrap();
+    shift(&mut heard, 2);
+    // The later drinker, holding the mushroom, buys the warning where it is sold.
+    let turn = a2_agent::decide(&heard.observe(buyer), &heard.content);
+    assert!(turn.acts.contains(&Act::BuyRumour { keeper: P, fact: warning.clone() }), "{turn:?}");
+    act(&mut heard, buyer, Act::BuyRumour { keeper: P, fact: warning }).unwrap();
+    assert!(heard.knows_harm(buyer, double) && !unheard.knows_harm(buyer, double));
+    // Out in the wild, penniless and hungry, with the mushroom and nothing else.
+    for world in [&mut heard, &mut unheard] {
+        let field = crate::life::larder::provisions::open_ground(&world.content);
+        world.players[buyer.index()].body.location = field;
+        world.players[buyer.index()].wallet = 0;
+        world.players[buyer.index()].activity = None;
+        let floor = world.content.fare.as_ref().unwrap().floor;
+        world.players[buyer.index()].conditions.clear();
+        world.apply_condition(buyer, floor, 1);
+    }
+    let eats = |world: &World| a2_agent::decide(&world.observe(buyer), &world.content).acts.iter().any(|act| matches!(act, Act::Consume { kind, .. } if *kind == double));
+    assert!(eats(&unheard), "one who never heard of it eats what they take for harmless");
+    assert!(!eats(&heard), "one who bought what was heard at the bar does not");
+}

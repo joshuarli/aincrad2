@@ -300,7 +300,10 @@ drink of the mixing craft made at once at a kitchen without a cask), is mixed in
 from the keeper's makings: checked as `make` checks it with the counter as the station (no
 fee), it must come out at the grade asked (`missing-items` otherwise, or without the makings;
 `missing-skill`; `not-allowed-here` for a keeper too drunk to work), and it takes the places
-of the shift its minutes do (`target-unavailable` when fewer are left).
+of the shift its minutes do (`target-unavailable` when fewer are left). An order at a bar is a
+word with the bartender: once a day the two talk, a regular may let slip to the keeper something
+they keep to themself, and the keeper tells the drinker something they hold that their share
+policy allows and they do not sell (knowledge-and-social.md §4).
 
 A bar also sells rumours. `post-rumours` (`rumours`: lines of a `fact` key and a `price`)
 sets the rumours the bar the actor keeps sells, where they stand: at most the pack's

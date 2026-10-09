@@ -18,6 +18,14 @@ bar "rules" {
     song-confidence 600
     // Nobody makes a second song within a week of their last.
     song-days 7
+    // A regular is someone who knows the bartender about as well as a friend has to.
+    regular-familiarity 200
+    // A regular lets something they keep to themself slip to the bartender three drinks in
+    // ten when drunk, and three in a hundred sober.
+    confide-drunk 300
+    confide-sober 30
+    // A bartender passes one thing they have heard to each drinker they serve.
+    bar-talk 1
 }
 
 verb "make-song" {
@@ -46,6 +54,14 @@ chronicle "song-sung" {
     actor "subject"
     value "deed" type="deed"
     second "heard-first" type="number"
+}
+
+// A regular let something they kept to themself slip to the bartender over a drink.
+chronicle "heard-at-the-bar" {
+    significance 350
+    actor "patron"
+    actor "keeper"
+    fact "what"
 }
 
 verb "post-rumours" {
