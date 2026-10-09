@@ -1,6 +1,6 @@
 # Cooking overhaul: the world eats what its cooks make
 
-Status: **In progress. C0 and C1a done; C1b implemented, exit run measured, not yet fully accepted (see the Handoff at the end of the Campaign log). C2 to C9 not started.** This is one monolithic campaign. It is
+Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 to C9 not started.** This is one monolithic campaign. It is
 written to be handed to an agent that works alone, start to finish, with no one to ask.
 Revised after a review of the first draft: the headline metric is now defined exactly (§11.1),
 completion has three outcomes and logged exceptions cannot satisfy a locked requirement
@@ -1222,6 +1222,9 @@ alternatives you considered, and why. Entries recorded by the planner are below.
 | C1b.3 | **Knowing a double.** `identify_find` already substituted the double for its twin and the pantry already holds the double under its own name; what was missing was a belief that is acted on and corrected. A fact `ingredient-harm` (an item; 1 = eating it harms) now follows the pattern of `zone-venom`: a person who takes a double for its twin holds it at the least confidence a belief can have as 0, harmless; a person made ill by a double (raw, or in the dish of it, which keeps its harm) holds it as 1 at full confidence from then on; anyone told 1 by someone they trust holds it too (it travels like any fact, and lying about it is refused). Held, it is acted on: the finder is not fooled again (the double is spotted outright), a hungry person does not eat it as a safe raw supper, a cook does not cook with it (`avoided_kinds` filters it from the pantry the dish is made from; a recipe that names it is not made), and nobody hands it on (C1b.4). The agent reads the belief through the same view as an external controller's observation; no world state is read. The pantry observation is unchanged: a double is held under its own name, as the countryside rules said when they made it a real ingredient, so the mistake is a mistake of belief, and the codex line a person can read is what a keen controller would learn it from. A mistake and a warning on the same day: the existing rule that what a person saw for themselves that day is not undone by hearsay that day holds, so the word a stranger gives the same afternoon does not move them until the next day. Alternatives rejected: masking the double as its twin in the observation and translating every act back (it touches every funnel that names a kind, to model what the name already does); a per-person list of known doubles in `Larder` (no teaching, no telling, a second store beside the beliefs). | The belief machinery already does revision, trust and spreading, and the decision evidence already measures wrong beliefs; a new store would have none of that. |
 | C1b.4 | **No poison by an ordinary act.** One function, `World::refuse_harmful_food(giver, kind)` (with `bundle_known_harmful` over a bundle), says an act that would put food into another's hands is refused when the actor's own knowledge says it harms, and `NotAllowedHere` is the failure (a dedicated `Failure` waits for the protocol bump of the restaurant phase, which will call the same function from its serve and host acts). It guards every hand-over that exists: `GiveGift` of food, an exchange proposed or settled (a sale, a trade, a commission's payment or wares: all through `cooked_hand_over_ok`), and cooking (`plan_make`: a dish named for a known double is never begun, a dish of any ingredient never takes one). The same acts by someone who does not know go ahead and are the accident it is. A raw ingredient that carries a hazard is not covered: it is an ingredient, everyone knows eels want cooking, and a gatherer who sells a cook raw cassava is not poisoning anyone; a cook cannot make a prepared thing into a dish without its step. Test `a_controller_that_knows_a_thing_harms_cannot_hand_it_on_by_any_ordinary_act` drives an external controller through gift, sale, cooking and the dish. | The restriction is on the knowing, as the locked decision says, and one function keeps C3's paths from drifting. |
 | C1b.5 | **Evidence for the register row.** A tuning-trace event `Harmed` (who, what, whether they knew, and whether it was a double, a raw thing eaten with its risk known, or a step gone wrong) feeds a worldlab reader, "Poisonous raw ingredients eaten by mistake, and who" (watch, section What it costs, read at days 7, 14 and 30): the share of the living made ill by mistake in the week, with the knowing and unknowing counted apart, those who hold the warning by being harmed and those only told, those harmed twice by the same double, and the harms by week of the capture. Bands are at most 3%, 2% and 1% of people. | Rare, falling after teaching, and fallen on the unknowing are three claims; each is a field of the reading. |
+| C1b.6 | **The fresh-meal reader, corrected.** `meal_share` classed every non-favourite `Food` serving with a person as maker as person-cooked, so food that keeps (rusks, gruel cakes, hardtack) a person made was in the numerator; §11.1 puts food that keeps, whoever made it, in the denominator only. Now a serving is a fresh meal when it is a cooked dish (`Content::cooked_dish`: food, neither keeps nor genuine) with a person as cook, eater or other; food that keeps is its own class `food-that-keeps`. Every cooked dish is bound to its sitting by the carry invariant, so every fresh meal counted was eaten at a table; no sitting field is needed in the capture. Keys renamed in `worldlab health` `meals` (`person_cooked` to `fresh_meals`, `person_cooked_share` to `fresh_meal_share`); the economy row "Meals eaten that a player cooked" reads the fresh-meal share (its 5/10/20% bands are restated in C4 as §11.3 says). Test `food_that_keeps_is_never_a_fresh_meal_whoever_made_it`. Alternative rejected: a sitting flag on the `Eaten` event (redundant with the carry invariant, and a trace format change). | The ramp of §11.1 is judged on this reader from C2; the old reading (94-98%) was mostly food that keeps. |
+| C1b.7 | **Review of the no-poison hook.** Every path that puts food in another's hands was walked: gift (`give_gift`), exchange proposed, accepted and settled, commission handover, wares and wind-up (`can_hand_over`/`cooked_hand_over_ok`), the guild store (`group_stow`), cooking (`plan_make`), the guild mess (serves only food that keeps from the guarded store), selling to a vendor (the goods are destroyed, not resold), picnics (the host eats; the friend gets a mood). Gaps found and closed: (1) a home's store was unguarded although housemates, heirs and later tenants take from it: `stow` now refuses food the stower knows harms; (2) eating a double whose harm sours the whole table (`worn-down`, four doubles on floors 5-8) harms everyone of the eater's company there: a knowing eater is refused (`refuse_harm_to_company`) while any of the company stands with them, alone it is their own affair; (3) the agent would eat a held dish cooked of a double it had learned harms: `meal` now leaves it. All refusals are `NotAllowedHere` until the dedicated failure of the restaurant phase. The `Harmed` trace is sound (`knew` is read before the lesson is learned; a raw hazard is always known; a slip never is); the reader counted a double eaten knowingly as a mistake and counted the dead in the numerator: it now counts only mistakes of the living and reports knowing harms apart. Not changed: the companions soured by a table-souring double eaten by mistake are not traced (the reading is of the eater). Tests in `countryside/chain.rs` (household store, table-souring double, dish of a known double) and `stage_health` (reader). | Contract change: `Stow` and `Consume` gained a refusal (surfaced). |
+| C1b.8 | **The poorest-tenth guard at day 7: diagnosis and its two experiments.** Cohort (20 lowest wallets, three seeds, day 7, C1b against a C0 rerun of 9f3db14 that reproduced C0's 350/350/350 exactly): L1-2 makers without a home in the Town of Beginnings with 0-46 col (brewers 5-7 a seed, merchants, cooks, smiths); about a quarter are brewers who spent their wallets on brewing materials and armour by day 5, never eat a dish or sleep, and stay so through day 30, in both trees (a maker trap that predates this campaign). Meals are not what differs: 13-16 of 20 ate a dish in both trees. Beds are: over the three seeds 12 homeless cohort members slept in a bunk in C0 and 4 in C1b, although C1b's had 14-46 col and chose a bunk. Traced decision by decision, they had no counted night because (a) at bedtime cooking (a meal that has worn off scores `eat-score` 5000) outranks the bed (`night-urge` 3000) where C0's shop meal was eaten in passing beside it; (b) the turn after carries a failed act (an answer too late, an offer to someone gone, a purchase short), and the bed candidate is withheld after any failure whatever it was; (c) an idle wait or late cooking carries them past the start of their night; and, in both trees, (d) a plan whose step is an instant act (a maker's `tell`/`propose` round) blocks every bed. A plain meal costs 5 col (barley 3, two hours' kitchen at 2 for two servings, one of which is lost with the sitting) against 3 col of shop porridge; the wallet, starting-wallet and kitchen-fee levers do not explain the gap (the cohort could pay for the bunk it chose). Experiments (seeds 1-2, day cap 60, against a reference of the same tree): **E1** cooking waits for the morning in the person's night unless they are hungry: poorest 200/150, 200/150, 150/100 at days 7/14/30 against 200/100, 250/300, 250/200, fresh-meal share and day-30 hunger worse; rejected. **E2** the bed is withheld only after a failure a bed could cause (`InsufficientCol`, `NotAllowedHere`): seed 2 300/150/105 against 100/300/200, and seed 1 stopped on day 12 on a kept-fight invariant (`combatants == players + count` broken by a raid's boss fight), a defect outside cooking surfaced by the changed trajectory; inconclusive and not kept. Both reverted; the best checkpoint is the tree without them. Best hypothesis for the gap: (b) together with (a): bedtime cooking puts a failure-prone turn between the person and their bed; the fix is E2 once the kept-fight invariant is repaired, judged on three seeds. | The owner capped the work at two experiments; the gate is **unmet** at day 7 and recorded as such. |
 
 ## 15. Campaign log
 
@@ -1358,7 +1361,82 @@ this phase. So `make ci` does not pass on this tree, before or after C1a; nothin
 (`docs/BALANCE-MARKERS.md`, `marker_*.rs`); they are read from `worldlab health` meals. (2) Poorest
 tenth, day 7, as above. (3) Preexisting failures listed above are not cleared.
 
-### HANDOFF (session ended by the owner, 2026-10-09) — read this first to resume
+### C1b close-out (implementer) - 2026-10-09
+
+Delivered in 18fb1774 (reader and guards; decisions C1b.6 to C1b.8 in §14) and the commit that adds
+this entry. The owner cut the phase short: two tuning experiments at most, one three-seed 180-day
+batch as the final read, focused tests only.
+
+**Final read** on the tree at 2d376e43 (which also carries the portability commits, the test-repair
+merge and the zero-time-journey fix made beside this phase), `batches/c1b-final` (200 people, seeds
+1-3, exercise overlay plus `experiments/longevity.kdl`, floors 3, day cap 180, run with explicit
+overlays and parallel seeds, which reproduces the `--profile exercise` worlds: the C0 rerun matched
+C0's recorded poorest-tenth values exactly). Earlier reference on 0c377907: `batches/c1b-base`.
+
+| Gate or reading (seeds 1 / 2 / 3, median) | Target | C1b final (2d376e43) | C1b at 0c377907 |
+|---|---|---|---|
+| **Hunger adequacy**: fed share of person-days | at least 562 | 889 / 898 / 915 (**898**, met) | 899 / 896 / 922 |
+| **Hunger adequacy**: hungry on day 30 | at most 317 | 252 / 125 / 130 (**130**, met) | 113 / 164 / 129 |
+| **Cooked food held outside a sitting**, worst checkpoint | 0 | 0 / 0 / 0 (met) | 0 / 0 / 0 |
+| **Poorest tenth slept in a bed and ate**, day 7 | at least C0's 350 | 200 / 400 / 250 (**250, unmet**) | 200 / 100 / 250 (200) |
+| Poorest tenth, day 14 | at least C0's 200 | 100 / 100 / 0 (**100, unmet**) | 250 / 300 / 210 (250) |
+| Poorest tenth, day 30 | at least C0's 52 | 50 / 150 / 250 (**150**, met) | 250 / 200 / 210 (210) |
+| Fresh-meal share (corrected reader), days 7 / 14 / 30 / 60 | ramp gate from C2: 20 / 45 / 65 / 80% | 587 / 629 / 651 / 706 per mille (medians) | 587 / 644 / 665 / 683 |
+| Food that keeps, share of servings, day 7 | reading | 1,101-1,124 of about 3,100 (about 36%) | about 35% |
+| Fresh-meal share over the whole run | reading | 702 / 687 / 691 | |
+| Poison eaten by mistake (watch), days 7 / 14 / 30, per mille of the living | at most 30 / 20 / 10 | 5-20 / 5-20 / 0-5 (met) | |
+| Departures fed / carrying food that keeps | watch | 777-808 / 474-525 per mille | |
+| Cooked servings lost uneaten, per seed | watch | 38,334 / 39,639 / 41,546 | |
+
+The day-14 drop between the two trees came with the commits merged after 8c6c3020: a reference run
+of 8c6c3020 (which already has 18fb1774 and the portability commit) on seeds 1-2 to day 60 read the
+same 250 / 300 at day 14 as 0c377907. The poorest-tenth readings move by 50-300 per mille between
+trees that differ only in unrelated code; the cohort is 20 people.
+
+**Person-cooked share re-read.** The 94-98% of the handoff counted food that keeps a person made;
+corrected (C1b.6) the fresh-meal share is 58-60% at day 7 and 65-73% from day 30, already above the
+day-7, day-14 and day-30 ramp points; food that keeps is a third of servings. Cooked-by-other is
+almost nil (under 15 servings a week): the social economy has not begun, as expected before C2/C3.
+
+**Poorest tenth: diagnosis and experiments** (C1b.8): 2 used of the 2 the owner allowed. E1
+(cooking waits for the morning at night unless hungry) worse; E2 (the bed withheld only after a
+failure a bed could cause) inconclusive, and it surfaced a kept-fight invariant failure on seed 1 at
+day 12 (a raid's boss fight with `combatants != players + count`, in `World::validate_fights`), a
+defect outside cooking. Both reverted. **The gate is unmet at day 7 (and, on the final tree, day
+14).** Best checkpoint: the tree without either experiment (18fb1774 on 8c6c3020; on the final tree,
+2d376e43). Best hypothesis: bedtime cooking puts a failure-prone turn between the poor and their
+bed, and the bed is withheld after any failure; E2, once the kept-fight invariant is repaired.
+
+**Review of the no-poison hook** (C1b.7): three gaps closed (home store, table-souring double eaten
+knowingly in company, agent eating a held dish of a known double); the `Harmed` reader now counts
+mistakes of the living only.
+
+**Determinism.** `cargo xtask determinism` was not run: it builds release binaries and runs five
+default worlds (1,000 people, ten floors, 365 days) twice, which is not quick. Instead the final
+binary ran seed 1 (200 people, exercise and longevity overlays, floors 3, 30 days) twice in separate
+processes: identical hashes (`d416ab30…44ccc`), before and after the zero-time-journey commit.
+
+**Tests.** Added: `food_that_keeps_is_never_a_fresh_meal_whoever_made_it` (worldlab meal reader),
+`a_poisoning_by_mistake_is_one_the_living_did_not_know_of_and_choices_are_counted_apart` (poison
+reader), `nobody_who_knows_it_harms_puts_it_in_the_households_store`,
+`a_double_whose_harm_sours_the_table_is_not_eaten_knowingly_in_company`,
+`a_dish_of_what_the_person_knows_harms_is_not_their_supper` (sim, `countryside/chain.rs`). Focused
+runs on the final tree pass: a2-sim `life::larder|life::sitting|life::countryside` (66), a2-agent
+`life::larder|life::home` (37), a2-worldlab `meal_share|stage_health|marker_economy` (28); a2-agent
+(396), a2-model and a2-content passed whole on 18fb1774. a2-sim `life::home` had three failures
+(fame calendar history, a rough night's rest, renting), owned and since addressed by the test-repair
+lane; none touches the store guard. The full a2-sim lib run was not made (owner's rule; one test is
+reported to hang).
+
+**Contract changes.** `Stow` refuses food the stower knows harms, and `Consume` refuses a known
+table-souring double while any of the eater's company stands with them (both `NotAllowedHere`). The
+`worldlab health` `meals` keys `person_cooked`/`person_cooked_share` are now
+`fresh_meals`/`fresh_meal_share`, with a new class `food-that-keeps`; the poison reader's week
+fields are renamed (`doubles_eaten`, `doubles_eaten_unknowing`, `doubles_eaten_knowing`,
+`living_people_harmed_any_way`). No protocol, pack-format, save-format, state, `RngTag` or chronicle
+change.
+
+### HANDOFF (updated at the C1b close-out, 2026-10-09) — read this first to resume
 
 **Where the work stands**
 
@@ -1366,29 +1444,21 @@ tenth, day 7, as above. (3) Preexisting failures listed above are not cleared.
 |---|---|
 | C0 Measure | **Done.** Baseline, thresholds and perf baseline logged above. |
 | C1a Provisioning path | **Done, one gate miss logged** (poorest tenth, day 7). Commits 4e2b383, b7df727, 638d813. |
-| C1b Close the sources | **Implemented; committed as a work-in-progress checkpoint** (C1b.1 to C1b.5 are described in the C1b log rows). Exit gates partly verified, see below. The agent that was doing it was stopped mid-phase, so it never wrote its closing report. |
-| Test repair (pre-existing failures) | **Partly done.** Two commits (e954ecf, 2fe0412) fixed one a2-content and one conformance test. The other clusters below are untouched. |
+| C1b Close the sources | **Implemented, not accepted:** the poorest-tenth guard is **unmet** at day 7 (and day 14 on the final tree) after the two experiments the owner allowed; every other C1b exit gate holds (see the C1b close-out above). Commits 1d4aa9c, 18fb1774 and the close-out commit. |
+| Test repair (pre-existing failures) | Done by a separate lane and merged (ab51c63f); not re-verified here. |
 | C2 to C9 | **Not started.** |
 
-**C1b exit run** (200 people, 180 days, seeds 1 to 3, current tree; batch dirs are not committed):
-fed share of person-days 898 / 884 / 915 per mille (gate: at least 562, C0 seed 1); hungry on day
-30 144 / 236 / 132 per mille (gate: at most 317); poorest tenth who slept in a bed and ate, day 7:
-200 / 350 / 300 per mille (C0 seed 1: 350; band 85%; **still a miss**, day 14 and day 30 not
-read at handoff); the person-cooked share of servings read 939 to 979 per mille
-(94% to 98%) from day 7 on, which is far above the ramp and should be re-read against the
-sitting definition of the metric (§11.1) in C2 before it is trusted as the fresh-meal share.
-At handoff the tree compiles, `a2-agent` (391), `a2-content` (64) and `a2-model` tests pass,
-`a2-cardinal codex-gaps content` reports 0 unsaid and `check-bridge` passes.
+**Open items carried forward**
+1. The poorest-tenth gate (day 7, and day 14 on the final tree): re-open with E2 after the kept-fight
+   invariant (`validate_fights`, boss fights with more combatants than players plus creatures) is
+   repaired; §0.5 re-opens it in C9 anyway.
+2. `cargo xtask determinism` in full (release build, five default worlds twice) before `make ci`.
+3. A maker trap that predates the campaign: brewers spend their wallets on materials by day 5 and
+   never recover; a plan whose step is an instant act (`tell`/`propose` rounds) keeps a person from
+   bed every night. Both put people in the poorest tenth in both C0 and C1b.
+4. The fresh-meal ramp is judged from C2 on the corrected reader (C1b.6).
 
-**Not verified at handoff (do these before calling C1b done):**
-1. `cargo xtask determinism` has not been run on the C1b tree.
-2. The a2-sim, a2-worldlab, a2-analysis, a2-protocol, a2-cards and battle-text test crates were not
-   run on the C1b tree. Cardinal's 12 failures are the same 12 that fail on 9f3db14.
-3. The poorest-tenth gate on days 7, 14 and 30 (up to four tuning experiments remain).
-4. A single-pass review of the `refuse_harmful_food` hook (`NotAllowedHere` stands in until a
-   dedicated `Failure` arrives with the C3 protocol bump).
-
-**Failing tests that predate this campaign** (all fail on 9f3db14, verified): a2-sim about 36
+**Failing tests that predate this campaign** (all fail on 9f3db14, verified; the test-repair lane has since worked on these): a2-sim about 36
 (seeded boss/combat/expedition/floors/bridge::work tests, e.g.
 `boss::tests::a_prize_the_winner_cannot_carry_is_left_in_the_room`: "some seeded attempt ends as
 asked" at crates/sim/src/boss.rs:272; the searched seeds no longer reach the asked state), a2-cardinal 12, a2-cards 13, a2-worldlab 12 (with all
@@ -1398,12 +1468,16 @@ are repaired; that is a precondition of the **Complete** outcome (§0.6).
 
 **How to resume**
 
-1. `git fetch && git checkout claude/cooking-c0-measure`. Install mold 3.0.0 from the GitHub
-   release if you want the fast linker (`.cargo/config.toml` already asks for `-fuse-ld=mold`).
+1. The work is on `main`. Install mold 3.0.0 from the GitHub release if you want the fast linker
+   (`.cargo/config.toml` already asks for `-fuse-ld=mold`).
 2. Build the run tool: `cargo build --profile iteration -p a2-worldlab`; copy `target/iteration/worldlab` to
    `batches/<name>` before a long run (`batches/` is gitignored; never reuse an output dir).
    Standard judging run: `worldlab batch --seeds 1..3 --players 200 --profile exercise --overlay
-   experiments/longevity.kdl --day-cap 180 -o batches/<new>`.
+   experiments/longevity.kdl --day-cap 180 -o batches/<new>`; the same worlds come faster, seeds in
+   parallel, with `--overlay experiments/exercise.kdl --overlay experiments/longevity.kdl --floors 3
+   --day-cap 180 --metrics-only` (no profile). Read gates with `worldlab health <batch> --json`.
+   Never build two worktrees into one `CARGO_TARGET_DIR`: their artifacts share names and a stale
+   one is linked silently.
 3. **Disk**: a 200-player 180-day seed writes about 5.8 GB of daily snapshots. Delete
    `batches/*/s*/snapshots/d*.bin` except `d000` and every 30th after each run, or the disk fills
    (it did, twice). A full 1,000-person 180-day run needs about 25 GB; plan for that in C9.

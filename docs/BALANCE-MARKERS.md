@@ -303,6 +303,7 @@ and move into the registry when the campaign closes.
 
 | Marker | Class | Reading |
 |---|---|---|
+| Fresh-meal share: dishes a person cooked for a sitting, of every serving of food eaten (food that keeps, raw and favourites in the denominator), trailing seven days | watch now; the cooking ramp's gate (20 / 45 / 65 / 80%) once cooking is made the default | `meals.ramp[].fresh_meal_share`, by class in `meals.ramp[].by_source` |
 | **Cooked food held outside an active sitting** | gate | zero in the final world and at every daily checkpoint (`meals.carry`) |
 | **Hunger adequacy** | gate | the fed share of person-days and the share hungry at each checkpoint day, no worse than the campaign's recorded baseline (`meals.hunger`) |
 | The poorest tenth who slept in a bed and ate that day | gate | the existing economy row, no worse than the baseline |
