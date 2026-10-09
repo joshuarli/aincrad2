@@ -10,18 +10,19 @@ The human is mechanically just another one of them.
 
 ## Status
 
-One floor, a hundred simulated players, headless. One KDL tree compiles into a
-world, a battle and a narration pack. The simulation is deterministic and covers
-cognition, knowledge, social commitments, the economy and the boss; every fight is a
+One KDL tree compiles into the world, battle, narration, story, codex and telling
+packs. Ten floors are built; the standard exercise run is 200 people on three floors.
+The simulation is deterministic and covers cognition, knowledge, social commitments,
+the economy, guilds, renown, nerve, relationships and the bosses; every fight is a
 real fight in the battle engine, told from its log. A run is read through the offline
 HTML history `make run` writes, and ends at the first clear, everyone dying, or the
 day cap. The project is native tools only for now: the browser build, the MCP server
 and the generated TypeScript/JSON Schema contracts were removed during prototyping
-([D53](docs/DECISIONS.md)). Automatic tavern gossip is deferred.
+([D53](docs/DECISIONS.md)).
 
-Implementation is not an MVP verdict: the human 100-biography review and the
-scripted external replay remain pending ([success criteria](docs/worldlab.md#success-criteria)).
-Next come performance, enrichment, then ten floors ([docs/ROADMAP.md](docs/ROADMAP.md)).
+The human 100-biography review and the scripted external replay remain pending
+([success criteria](docs/worldlab.md#success-criteria)). What is left to do is in
+[docs/ROADMAP.md](docs/ROADMAP.md).
 
 ```
 make setup     # once (installs the pinned Rust toolchain)
@@ -52,23 +53,25 @@ Run output paths must be new directories.
 | Doc | What it covers |
 |---|---|
 | [docs/VISION.md](docs/VISION.md) | Thesis, design principles, what "working" means |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | The story campaign, remaining frontier plan, and later directions |
-| [docs/PERF.md](docs/PERF.md) | Performance measurements and remaining targets |
-| [docs/TUNING.md](docs/TUNING.md) | Short balance operating guide and canonical campaign targets |
-| [docs/TUNING-DESIGN.md](docs/TUNING-DESIGN.md) | Health metrics, connected diagnosis, parallel experiments and tooling delivery plan |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What is left to do, and later directions |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions made so far and why |
 | [docs/STRUCTURE.md](docs/STRUCTURE.md) | Workspace layout, crate graph, boundaries, formats and versions, Makefile |
-| [docs/STORYLETS.md](docs/STORYLETS.md) | Storylets: authored situations cast from simulated history (quests, recognition, events) |
-| [docs/BATTLE.md](docs/BATTLE.md) | The battle system: model, narration, persistence, the world boundary, checks |
-| [docs/battle/STATUS.md](docs/battle/STATUS.md), [AUTHORING.md](docs/battle/AUTHORING.md) | Where the battle system stands; how to author battle content |
-| [docs/CONTENT.md](docs/CONTENT.md) | Content roadmap: where each floor stands, what is owed, how a floor is written, the voice |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | MVP scope, fixed parameters, success criteria |
 | [docs/architecture.md](docs/architecture.md) | Simulation core: time, scheduler, state, numbers, RNG, determinism, storage, memory budget |
 | [docs/agents.md](docs/agents.md) | Agent cognition: traits, goals, careers, methods, intentions, replanning |
 | [docs/knowledge-and-social.md](docs/knowledge-and-social.md) | Facts and beliefs, gossip, relationships, commitments, parties |
-| [docs/floor1.md](docs/floor1.md) | The Floor 1 world: places, bodies, economy, the boss, calibration |
-| [docs/content-cardinal.md](docs/content-cardinal.md) | Cardinal: the content tree, KDL, verbs, the compiler |
+| [docs/RELATIONSHIPS.md](docs/RELATIONSHIPS.md), [GUILDS.md](docs/GUILDS.md), [RENOWN.md](docs/RENOWN.md) | Courtship and marriage; bands and guilds; deeds, fame, karma, luck, crime |
+| [docs/STRESS.md](docs/STRESS.md), [TEMPO.md](docs/TEMPO.md), [WHIMSY.md](docs/WHIMSY.md) | Nerve; how a fight swings; moments and the journal |
+| [docs/STORY.md](docs/STORY.md), [STORYLETS.md](docs/STORYLETS.md) | Story recognition and the telling; offer storylets |
+| [docs/BATTLE.md](docs/BATTLE.md) | The battle system: model, narration, persistence, the world boundary, checks |
+| [docs/battle/STATUS.md](docs/battle/STATUS.md), [AUTHORING.md](docs/battle/AUTHORING.md) | Where the battle system stands; how to author battle content |
 | [docs/protocol.md](docs/protocol.md) | Controllers, lockstep, the text client |
-| [docs/worldlab.md](docs/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation |
+| [docs/worldlab.md](docs/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation, the report |
+| [docs/content-cardinal.md](docs/content-cardinal.md) | Cardinal: the content tree, KDL, verbs, the compiler |
+| [docs/CONTENT.md](docs/CONTENT.md) | The ten floors as built, how a floor is made, the voice, what is open |
+| [docs/CASTLE.md](docs/CASTLE.md), [docs/floors/](docs/floors/) | The castle and its floors: the rules of the setting, and a book per floor |
+| [docs/floor1.md](docs/floor1.md) | The Floor 1 world: places, bodies, economy, the boss |
+| [docs/ICONS.md](docs/ICONS.md) | Icons: shapes, materials, recipes |
+| [docs/TUNING.md](docs/TUNING.md), [BALANCE.md](docs/BALANCE.md), [BALANCE-MARKERS.md](docs/BALANCE-MARKERS.md) | How to tune; the current settings and why; what a working world looks like as numbers |
+| [docs/PERF.md](docs/PERF.md), [INSTRUMENTATION.md](docs/INSTRUMENTATION.md) | Performance budgets; inspecting a stalled world |
 | [experiments/README.md](experiments/README.md) | Content overlays and the batch report scripts |
 | [AGENTS.md](AGENTS.md) | Engineering invariants for anyone (human or AI) writing code here |

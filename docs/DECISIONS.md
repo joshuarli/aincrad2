@@ -196,6 +196,7 @@ offers. Explicit Tell, paid information exchanges, guidebooks and direct percept
 shared controller paths. The hidden-location three-hop emergence requirement is removed; its
 detector remains optional analysis. The uncommitted disclosure layer is removed rather than
 made a prerequisite. This scope decision asserts no passing MVP verdict.
+(Superseded in part: the pack now authors `gossip-facts 2`, so tavern gossip and the share-a-discovery offer are on.)
 *Revisit:* automatic gossip and disclosure tracking, if they are explicitly prioritized again.
 
 ### D25 — Gentler combat, repaired raid planning and an offline history
@@ -873,7 +874,7 @@ included, is to last weeks: floor length is a goal in its own right. Builds (slo
 weapon and support skills, a technique loadout, working build nodes, five kinds of
 tempering), the raid as a campaign (a labyrinth with depth, a field boss, scouting,
 a briefing, assigned tasks), relationship roles and local markets are planned with
-them as one campaign in [FRONTIER.md](FRONTIER.md). It was not yet built when this
+them as one campaign. It was not yet built when this
 decision was made.
 
 It comes after the whole enrichment campaign (E0 to E9, on the first floor as it
@@ -934,7 +935,7 @@ its stated rules and was argued against its alternative.
 
 **Cost.** A gate that needs months of a life cannot be met in a world that ends in
 about three weeks. Such a gate is recorded as unmet for want of time and measured
-again when floors last longer ([FRONTIER.md](FRONTIER.md)); no number is tuned to
+again when floors last longer; no number is tuned to
 force it.
 
 **Revisit when.** A milestone's batch shows a recommendation was wrong, or the
@@ -950,7 +951,7 @@ built. This reverses the part of D60 that took player landlords.
 without two measured effects. Building them to delete them is waste.
 
 **Cost.** A deed is only a home that needs no rent, and a shopfront is a feature
-nothing reads until town markets give shops prices ([FRONTIER.md](FRONTIER.md)).
+nothing reads until town markets give shops prices.
 
 **Revisit when.** Town markets are built, or a review of lives finds homes with
 nothing to do in them.
@@ -1010,7 +1011,7 @@ detector. D8 and D17 stand for offer storylets, methods, considerations and
 selectors. D17's event storylets stay unbuilt.
 
 The plan is a rewrite of a longer draft, cut after review. Not built, each with what
-would bring it back in STORY.md §11: offers in the language, a syntax and parser of
+would bring it back (STORY.md, Open): offers in the language, a syntax and parser of
 its own, live threads, story composition, the director boundary, event storylets,
 visual and example-driven authoring, an incremental runtime, snapshot patterns and
 reads of present truth, byte-exact parity with the old detectors, a cost model at
@@ -1021,7 +1022,7 @@ named this one: recognition needs queries over the chronicle that a list of dete
 names cannot express. Enrichment's last milestone wants eight story shapes and
 epithets, the frontier eight more, and each is a new branch of one Rust function
 today. The prerequisite is not syntax. No kind says what its actors or its number
-mean, and the audit in STORY.md §7 found that an event's reasons are by default
+mean, and an audit of the chronicle found that an event's reasons are by default
 copied from its first actor's intention, which never names an event: the causal
 graph is eight hand-made edges and nearly every chain ends after one link. Schemas
 and causes pay outside the language, in biographies, the report and a journal.
@@ -1048,7 +1049,7 @@ corpus); recognition time on the frontier's longer runs is measured as a problem
 taken, which reopens offers.
 ### D64 — The frontier is ten floors, in three stages; the "ten floors" campaign is absorbed
 
-**Decision.** The campaign in [FRONTIER.md](FRONTIER.md) builds ten longer floors,
+**Decision.** The frontier campaign builds ten longer floors,
 not three, and "ten floors" is no longer a campaign of its own. This amends D59:
 its three floors are the first of three stages inside the one campaign (floors 1 to
 3, then 4 to 6, then 7 to 10), each rewritten, given its life, swept, judged and
@@ -1071,8 +1072,7 @@ floor. Pacing, population and staging are the owner's to confirm.
 
 The content does not exist. Floors 2 to 10 have only the first pack's base, and
 their life was asked for and never written. The request in
-`docs/content/ENRICHMENT-PROMPT.md` (since retired; [FRONTIER.md](FRONTIER.md) §11
-lists what it asked that nothing has yet answered) is rewritten as the
+the enrichment request (since retired) is rewritten as the
 request for the expansion: what the nine floors lack, what the first floor lacks of
 the frontier's kinds, the shared additions (the apothecary's shelf, support skills,
 technique libraries), and a rewrite of every floor's creatures and bosses in the
@@ -1110,8 +1110,8 @@ whole when it arrives; only the floors of the stage being built are listed in
 
 Taken at the same time, each on its plan's recommendation:
 
-- **The frontier's pacing, staging and population** as [FRONTIER.md](FRONTIER.md) §14
-  recommends: floor 1 clears in 40 to 60 days, floors 2 and 3 in 18 to 30 each, floors
+- **The frontier's pacing, staging and population**, as the frontier plan
+  recommended: floor 1 clears in 40 to 60 days, floors 2 and 3 in 18 to 30 each, floors
   4 to 10 in 10 to 20 each; three stages (1 to 3, 4 to 6, 7 to 10); 300 people, 400 if
   the front is under 45 when floor 7 opens.
 - **A missed meeting is broken by whoever was elsewhere**, not by both parties, for
@@ -1149,7 +1149,7 @@ campaign; holding work for a review of a world too short to show its content wou
 judge the wrong thing.
 
 **Revisit when.** Three floors of two hundred people take longer to run than a batch
-can afford; [FRONTIER.md](FRONTIER.md) §14 has 300 as the frontier's own figure.
+can afford; the frontier plan's own figure was 300.
 
 ### D67 — What a person has walked is a map; what they know of people is on the relationship
 
@@ -1275,7 +1275,7 @@ alternative is for an inviter to wait for answers before leaving.
 **Decision.** Between the story campaign and the frontier's floors 4 to 6, six
 campaigns are built on the three floors that exist: Seams (a behaviour-identical
 refactor with a performance budget met inside it), Tempo, Nerve, Renown, Guilds and
-Whimsy. [CAMPAIGNS.md](CAMPAIGNS.md) holds what they share and each has its own plan.
+Whimsy, each with its own plan.
 While they run:
 
 - the day cap is 180, the highest floor is 3, and the stall rule is off;
@@ -1310,7 +1310,7 @@ rates that were tuned without them, and that debt is paid when the next floors a
 calibrated. `make run` is not the bare tree while the overlay is applied; the
 history's footer names the profile.
 
-**Taken with it** ([CAMPAIGNS.md](CAMPAIGNS.md) §6 has the table): every crossing of
+**Taken with it:** every crossing of
 an armed stress level is tested, and marks are permanent and deepen; a guild is
 registered for fame and a fee, with no charter; killing is rare, for extreme
 situations, ruinous and measured; evil is an innate trait, explicit and rare; crime
@@ -1433,8 +1433,7 @@ A seed-42 smoke with 200 adventurers through day 30 changes grouped dungeon
 fights from 7 to 33, solo dungeon fights from 285 to 143, and dungeon combat
 deaths from 2 to 0. Total combat deaths remain 19. A separate native process
 reproduces the candidate hash exactly. This single seed does not judge campaign
-balance or overall survival; [the evidence](dungeon-company-2026-10-07.json)
-records the matched battle fingerprint and counting method.
+balance or overall survival.
 
 ### D78 — Give new arrivals smaller enemy groups
 
@@ -1446,8 +1445,7 @@ This gives new arrivals time to find company before facing larger groups.
 
 A seed-42, 200-adventurer smoke through day 30 changes combat deaths from 19 to 3
 with only this content change on top of dungeon company caution. This is a
-single smoke, not a campaign balance judgment; [the evidence](floor1-smaller-groups-2026-10-07.json)
-records the matched battle fingerprint.
+single smoke, not a campaign balance judgment.
 
 ### D79 — Instant paid travel between unlocked floor hubs
 

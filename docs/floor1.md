@@ -567,7 +567,7 @@ are defined in content and the battle pack.
 ## 12. Population and calibration targets
 
 The campaign's balance targets (population, horizon, clear rates by floor, skill
-ranks at the Floor 1 clear) are [TUNING-DESIGN.md §1](TUNING-DESIGN.md#1-balance-contract).
+ranks at the Floor 1 clear) are in [TUNING.md §3](TUNING.md#3-runs-and-sample-sizes) and [BALANCE-MARKERS.md](BALANCE-MARKERS.md).
 Floor 1's older guardrails, still to be reviewed for that campaign:
 
 | Metric | Target |

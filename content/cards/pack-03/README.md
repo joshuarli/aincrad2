@@ -1,8 +1,7 @@
 # Card pack 03: the life of the ten floors, a second answer
 
 A second answer to the request card pack 02 answered: the first request for the life
-of the ten floors, which the history of `docs/content/` keeps (as
-`ENRICHMENT-PROMPT.md`, since retired).
+of the ten floors (the request has since been retired).
 Pack 02 came as four parts of thirteen. This one came whole, all ten floors of it,
 on 2026-10-06 as `aincrad-life-content-pack.zip`.
 

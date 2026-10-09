@@ -205,7 +205,7 @@ air on the other", not "a perilous, breathtaking path").
 
 - **Judge the floors against a population.** The ten floors have reference battle
   sweeps but are not qualified by world batches at the canonical population
-  ([TUNING-DESIGN.md §1](TUNING-DESIGN.md#1-balance-contract)). The trap difficulties,
+  ([TUNING.md §3](TUNING.md#3-runs-and-sample-sizes)). The trap difficulties,
   moment `notice`, hours and `days` of floors 4 to 10 were set by eye from floors 1 to 3.
 - **The col ladder.** Prices and kill rewards climb about 1.6 times a floor (an inn bed
   is 40 col on floor 2 and 1,718 on floor 10, where an ordinary kill pays some 17,000)

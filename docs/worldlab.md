@@ -46,7 +46,7 @@ and `canonical_target_people: 20`; `target_people` scales the 2% reference to th
 saved initial population, rounded down for a fractional person. This reference
 does not set an acceptance tolerance or make a diagnostic population canonical.
 Clear coverage and target labels alone do not establish a sound clear or marker
-acceptance. See [the balance contract](TUNING-DESIGN.md#1-balance-contract).
+acceptance. See [TUNING.md](TUNING.md#3-runs-and-sample-sizes).
 
 Each seed's health report also carries `meals`, read from the passive capture's `Eaten`
 records: every serving eaten or drunk with where it came from at that moment (shop, cooked by
@@ -667,7 +667,7 @@ check battle mirrors and stop on a run invariant failure.
 
 `sweep NAME=A..B[:STEP] --seeds 1,2,42 --day-cap 200 -o experiments/number`
 runs one baseline and each requested scalar point. `NAME` is a generated
-selector from the [tuning catalogue](tuning/README.md), or an unambiguous scalar field
+selector (`declaration["name"].property.arg[i]`, see [TUNING.md §5](TUNING.md#5-run-experiments)), or an unambiguous scalar field
 name. Array cells require their full selector. Endpoints and steps are signed
 integers; the omitted step is `1` ascending or `-1` descending. A step must be
 nonzero and point toward the endpoint. The grid includes the endpoint only if

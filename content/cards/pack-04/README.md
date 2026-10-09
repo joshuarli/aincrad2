@@ -1,8 +1,7 @@
 # Card pack 04: what floors 1 to 3 still lacked
 
 The answer to the request for what floors 1 to 3 still lacked
-(`docs/content/FLOORS-1-3-PROMPT.md`, retired once answered: the history of
-`docs/content/` keeps it), which arrived on 2026-10-06 as
+(retired once answered), which arrived on 2026-10-06 as
 one JSON document, `floors-1-3.json`: 238 cards in eight parts. It rewrites the
 creatures and bosses of floors 2 and 3 under their ids, gives each of the three
 floors a field boss, turns each labyrinth into a chain of levels, re-peoples the

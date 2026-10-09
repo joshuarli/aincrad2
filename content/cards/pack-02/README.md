@@ -1,9 +1,8 @@
 # Card pack 02: the life of the ten floors
 
 The answer to the first request for the life of the ten floors: the life of the
-enrichment campaign. That request was
-`docs/content/ENRICHMENT-PROMPT.md` as it first stood; "the request" below means that
-text. The file is retired, and the history of `docs/content/` keeps it. `a2-cards check-cards` reads and checks
+enrichment campaign. "The request" below means
+that first request, which has since been retired. `a2-cards check-cards` reads and checks
 every card. `a2-cards import-cards` writes every kind the world pack has a table for
 into the content tree, which is every kind but the cast: the cast's files under
 `content/cast/` are written and kept by hand, and their cards are only checked. What

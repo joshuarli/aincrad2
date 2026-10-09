@@ -149,89 +149,21 @@ implementation. Everything else is a module inside `sim`.
 | **Battle pack** and **scenario pack** | `crates/battle` (+ Cardinal) | battle engine, battlelab | postcard behind a magic and format header; fingerprint = blake3 | `BATTLE_PACK_FORMAT`, `SCENARIO_FORMAT` |
 | **Narration pack** | `crates/battle-text` (+ Cardinal) | fight narration | postcard behind a magic and format header | `NARRATION_FORMAT` |
 | **Story pack** | `crates/story` (+ Cardinal) | worldlab analysis | postcard behind a magic and story format; fingerprinted against the world pack | `STORY_FORMAT` |
+| **Telling pack** and **codex pack** | `crates/content` (+ Cardinal) | worldlab, the report | postcard behind a magic and format header | `TELLING_FORMAT`, `CODEX_FORMAT` |
 | **Content identity** | `content/ids.lock`, `content/battle.ids.lock`, `content/text.ids.lock` | Cardinal | KDL, dense source-order IDs | content fingerprint |
 | **World snapshot** | `crates/sim` | worldlab | postcard behind the magic `A2SV` and the format | `SAVE_FORMAT` |
 | **Run directory** (`meta.json`, snapshots, input log, packs) | `crates/worldlab` | worldlab | postcard and JSON | `RUN_FORMAT` |
 
-Current versions (social/psychological campaign):
-
-| Constant | Value | Defined in |
-|---|---|---|
-| `PROTOCOL_VERSION` | 27 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 54 | `crates/content/src/lib.rs` |
-| `BATTLE_PACK_FORMAT` | 14 | `crates/battle/src/pack.rs` |
-| `NARRATION_FORMAT` | 12 | `crates/battle-text/src/pack.rs` |
-| `STORY_FORMAT` | 4 | `crates/story/src/lib.rs` |
-| `SCENARIO_FORMAT` | 5 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 47 | `crates/sim/src/world.rs` |
-| `RUN_FORMAT` | 15 | `crates/worldlab/src/storage.rs` |
-
-Pack 50 adds each cast member's positive combat multiplier and directed initial
-cast affinities. The multiplier applies to maximum HP and the five primary battle
-attributes; the affinities seed ordinary relationship edges at birth. Runtime
-player state and the controller protocol retain their existing formats.
-
-Protocol 26 replaces the single optional armor piece with five named slots. Pack
-46 adds each armor item's slot and the authored general nerve gain share.
-Snapshot 46 stores the five equipped item IDs and dungeon strain fractions in
-permille-minute units. These changes do not migrate earlier packs or snapshots;
-the run directory metadata format remained 14 for that change.
-
-Run format 15 stores a lossless, versioned `A2CH` chronicle with the content
-fingerprint and complete dictionaries. Final and floor checkpoints reference a
-prefix of that shared history, as weekly checkpoints do, and restoring requires
-the complete canonical world hash and invariants. Public event/protocol types and
-the canonical simulation snapshot format are unchanged. Earlier run formats are
-not migrated or loaded by the new reader.
-
-Any other value is rejected with a clear error before decoding. Packs are rebuilt
-from KDL; runs and snapshots are not migrated. Protocol 24 and snapshot 43 add each
-person's sorted, unique `unproductive_training` records, bounded by the pack's
-location count. Records contain the location and public calendar day of a
-completed, unrewarding training attempt; they expire at the next review on a new calendar day.
-Protocol 24 also projects a person's exact beneficial closed-wound support
-deadline in `InjuryStatus.support_until` and a patient's available practitioner
-admission quote in `PracticeQuote.supports_closed_wound`, without exposing battle
-metadata or another person's private skill. Pack 44 adds `public_briefings`,
-authored as non-ID `briefing "<safe town or village>"` declarations with typed
-quest-style `teach "zone-danger" { a "<public place>" }` rows. Everybody at that
-hub observes the same truthful authored facts; neither hidden places nor boss
-route knowledge are implied. Bump a version on every change that
-makes an old file misread. Protocol 7 replaces observation wrapper objects with
-bare typed IDs and stores repeat conditions as registered enum values; protocol 9
-adds a person's conditions and habits to `SelfStatus`. Snapshot
-11 adds passive attempted-turn, rejected-action, rejected-act and retry-fallback
-counters and typed repeat conditions; snapshot 12 adds each person's conditions and
-habits and the scheduler's condition-end event; snapshot 17 records XP, currency
-and loot awarded by each kept fight. Pack 9 retains the removal of beta
-knowledge; pack 11 adds the condition, habit and scale tables; the runtime reference
-cache is derived and excluded from encoding. Battle pack 7 adds the world condition a
-status mirrors. Run format 7 carries the same fight reward receipts in `fights.bin`.
-Run format 9 requires a completed `weekly.bin` series with pack identity, ordered
-weekly state and ledger samples, and a final checkpoint matching the saved world.
-
-Protocol 22 exposes the owner's exact one-night `no_rest_until` expiry separately
-from the day-based poor-sleep course. Snapshot 40 saves that timer; previous
-snapshots are rejected.
-
-Battle pack 12 adds authored company morale and shared momentum rules. The full
-fight trace records each morale calculation's company multiplier. Snapshot 41
-guards pending battles carrying this changed trace representation. Earlier battle
-packs and snapshots must be rebuilt or rerun; protocol and run layouts are unchanged.
+Each version constant lives beside its format (`PROTOCOL_VERSION` in
+`crates/protocol/src/lib.rs`, `PACK_FORMAT` in `crates/content/src/lib.rs`, and so on;
+`grep -rn "_FORMAT: u32\|PROTOCOL_VERSION: u32" crates` lists them). Bump a version on
+every change that makes an old file misread. Any other value is rejected with a clear
+error before decoding. Packs are rebuilt from KDL; runs and snapshots are not migrated.
 
 Content IDs are dense indexes from deterministic source order for one pack, recorded
 in the lock files and regenerated on build ([content-cardinal.md](content-cardinal.md)).
 Reordering, adding or removing definitions can renumber IDs and change the
 fingerprint; runs and snapshots require the exact original pack fingerprints.
-
-Pack 37 keys raid meeting time and location by boss and organizer, replacing the
-shared organizer fact. Earlier packs are rejected so their location and organizer
-arguments cannot be interpreted with the new meanings. This raid schema change
-does not alter protocol, save or run layouts.
-
-Pack 38 combines the raid fact meanings with reader-facing consideration and
-method phrases and scale direction. Both branches used version 37 for different
-contracts, so their packs are rejected and must be rebuilt from KDL.
 
 ### Native receipts and decision state
 
@@ -240,21 +172,18 @@ named, typed roles and fields. Cardinal and content loading require each native
 kind's authored schema to agree with the same contract; unrelated authored kinds
 still receive the ordinary schema checks. Stored event slots have one encoder.
 
-Snapshot 39 stores each active plan with its own decision receipt and removes the
-separate decision-event table. Clearing a plan clears its receipt together. Earlier
-snapshots are rejected. Controller observations still carry `MindStatus`; protocol
-21 and the pack representation are unchanged.
+A snapshot stores each active plan with its own decision receipt; clearing a plan
+clears its receipt together. Controller observations carry `MindStatus`.
 
-Protocol 23 adds a required per-traveler `fee` to each local route quote. Ordinary
-routes quote zero; instant routes quote zero minutes and the authored gate fee.
-World pack 42 replaces `gate-minutes` with `gate-fee`; compiled gates connect each
+Each local route quote carries a required per-traveler `fee`. Ordinary
+routes quote zero; instant routes quote zero minutes and the authored gate fee
+(`gate-fee`). Compiled gates connect each
 floor's first authored safe location and unlock when both floors are open.
 Hub pairs belong to generated gates; Cardinal rejects authored routes joining
 the same pair so travel cannot take a parallel route that bypasses the fare.
 Routing uses subjective perception, maps and beliefs, minimizing minutes, then
 total fares, with explicit ID ties. Fees leave the world through the existing
-service money sink. Snapshots and run layouts are unchanged, and the changed
-world fingerprint rejects histories made with the previous content.
+service money sink.
 
 ### Wire rules for the controller protocol
 
@@ -290,11 +219,8 @@ world fingerprint rejects histories made with the previous content.
 writes one world's offline HTML history under `runs/`; `make probe` is a fast
 three-seed day-60 diagnostic that does not replace the full batch.
 
-The HTML history currently prototypes a floating full-text search dialog using
-vendored MiniSearch. Its index is built from the active floor's embedded sheets,
-story chapters and overview panels in the browser and cached per floor; the
-report remains a single offline file.
-See [MINISEARCH-PROTOTYPE.md](MINISEARCH-PROTOTYPE.md) for scope and regeneration.
+The HTML history is one offline file with a full-text search dialog built in the
+browser from the active floor's sheets ([worldlab.md](worldlab.md#search)).
 
 `make ci` delegates to `cargo xtask ci`. It checks the determinism bans, builds
 the assertion-enabled test artifacts and release tools once, then overlaps the
