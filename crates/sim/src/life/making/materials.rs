@@ -604,6 +604,8 @@ pub(crate) mod tests {
         {let content=std::sync::Arc::make_mut(&mut world.content);content.tuning.haggle_step=15;
             content.conditions.push(a2_content::ConditionDef {id:kind,name:"haggling-test".into(),title:String::new(),slot:None,describe:String::new(),lasts_minutes:600,graded:true,modifiers:Vec::new(),in_a_fight:None,then:None});
             content.nerve.levels=[20,40,60,80,100].into_iter().map(|at|a2_content::NerveLevelDef {at,title:String::new(),modifiers:vec![ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Flat,amount:-1,per_level:false}]}).collect();
+            // The runtime indexes every condition, so one added here is indexed before it is held.
+            content.resolve_runtime().unwrap();
         }
         world.players[0].conditions=vec![ActiveCondition {kind,grade:1,until:a2_base::SimTime(600)}];
         for (flat,scale) in [(-3,0),(3,125),(0,-1500)] {

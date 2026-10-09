@@ -644,7 +644,8 @@ pub(crate) mod tests {
         content.population=PopulationDef {gender_weights:vec![(a2_base::Gender::Man,1),(a2_base::Gender::Woman,1)],count,kit:vec![(ItemKindId(1),2)],..PopulationDef::default()};
         // The draught everyone carries is a quick draught, and there is a belt to hang it on.
         content.remedies.push(RemedyDef {item:ItemKindId(1),kind:RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None});content.apothecary.belt_places=4;content.give_blank_background();
-        content.tuning=TuningDef {encounter_group_danger_after:2,encounter_group_danger_cap:2,hp_base:200,xp_first_level:1000,xp_growth:1150,encounter_xp:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_skill_gain:30,fatigue_penalty_at:700,belief_limit:64,relationship_limit:64,boss_reset_minutes:60,last_attack_envy_divisor:10,trait_drift_limit:200,..TuningDef::default()};
+        // As in the shipped tuning, the fall of the highest boss ends the run.
+        content.tuning=TuningDef {encounter_group_danger_after:2,encounter_group_danger_cap:2,hp_base:200,xp_first_level:1000,xp_growth:1150,encounter_xp:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_skill_gain:30,fatigue_penalty_at:700,belief_limit:64,relationship_limit:64,boss_reset_minutes:60,last_attack_envy_divisor:10,trait_drift_limit:200,final_boss_ends_run:1,..TuningDef::default()};
         content.locations.push(LocationDef {id:LocationId(0),name:"field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:4,hidden:false,difficulty:0,inn_price:0,encounter_table:Some(EncounterTableId(0)),encounters_per_hour:4,spawn_pool:12,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
         content.items.push(ItemKindDef {id:ItemKindId(0),name:"Recruit's Practice Blade".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:30,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0, weapon_type: None, armor_slot:None});
         content.items.push(ItemKindDef {id:ItemKindId(1),name:"Herbal Draught".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:0,sell_price:0, weapon_type: None, armor_slot:None});
@@ -691,7 +692,9 @@ pub(crate) mod tests {
         let body=&pack.bodies[pack.species[world.bridge().player_species.index()].body.index()];
         let part=a2_battle::PartId(u8::try_from(body.parts.iter().position(|def|def.name==part).unwrap()).unwrap());
         let wound=wound.map(|name|a2_battle::WoundId(u8::try_from(pack.wounds.iter().position(|def|def.name==name).unwrap()).unwrap()));
-        let injury=a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part,wound,severity:wound.map_or(3,|wound|pack.wounds[wound.index()].severity),permanent:wound.is_none_or(|wound|pack.wounds[wound.index()].permanent),treated:false,prosthetic:None};
+        // A part lost outright is gone, as the engine carries a loss out of a fight; a wound leaves it standing.
+        let condition=if wound.is_none() {a2_battle::record::Condition::Gone} else {a2_battle::record::Condition::Sound};
+        let injury=a2_battle::Injury {condition,damage:0,detached:false,care:0,part,wound,severity:wound.map_or(3,|wound|pack.wounds[wound.index()].severity),permanent:wound.is_none_or(|wound|pack.wounds[wound.index()].permanent),treated:false,prosthetic:None};
         let entered=world.combatant(id,ActorId(0),false,&[]);
         let mut carry=a2_battle::resolve(pack,&world.encounter_setup(&[id],BOAR,1,EpisodeId(0),0),&mut a2_battle::Doctrine::new(pack),a2_battle::Recorder::Off).carryover.remove(0);
         carry.injuries=entered.injuries.iter().copied().chain([injury]).collect();
