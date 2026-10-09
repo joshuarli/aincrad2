@@ -45,7 +45,7 @@ materials-rules "world" {
     apprentice-max-days 60
     // Prep and fetching done by the apprentice take a quarter off the master's time at a
     // piece of work. A lesson teaches six points of the skill: a term's lessons are about
-    // what a working cook learns at their own fire in a month.
+    // what someone working at their own trade learns in a month.
     apprentice-labour 250
     apprentice-lesson-gain 6
     // Six lessons in a term make a graduate; three graduates make a master known for their pupils.
@@ -53,5 +53,7 @@ materials-rules "world" {
     pupils-for-name 3
     // The trades whose masters take apprentices of their own accord. The arrangement serves
     // any skill; a trade is added here once its effect on who does what has been judged.
+    // Cooking first, then smithing, the forge being as unlike the kitchen as a trade gets.
     apprentice-craft "cooking"
+    apprentice-craft "smithing"
 }

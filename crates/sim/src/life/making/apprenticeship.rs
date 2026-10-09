@@ -335,6 +335,23 @@ mod tests {
         world.validate_invariants().unwrap();
     }
 
+    /// A smith's apprentice learns at the forge as at the bench: tempering is a smith's work too.
+    #[test]
+    fn a_smiths_apprentice_has_a_lesson_at_a_tempering() {
+        let mut world=world();open(&mut world);
+        let weapon=world.players[MASTER.index()].weapon.unwrap();
+        world.add_stock(MASTER,Stock::Metal,4,Some(crate::ledger::Source::Birth)).unwrap();
+        let temper=recipe(&world,"temper-1");
+        let report=world.apply(MASTER,Turn {acts:Vec::new(),action:Action::Make {recipe:temper,item:Some(weapon),patient:None,commission:None}});
+        assert_eq!(report.action_failure,None);
+        let activity=world.players[MASTER.index()].activity.clone().unwrap();
+        world.time=activity.ends;world.sync_fame_fixture();world.complete_episode(MASTER);world.queue.retain(|&(time,_),_|time>activity.ends);
+        assert_eq!(world.items[weapon.index()].plus,1);
+        assert_eq!(events(&world,"lesson-given").iter().map(|event|(event.actors.clone(),event.value)).collect::<Vec<_>>(),[(vec![MASTER,APPRENTICE],i32::from(temper.0))]);
+        assert_eq!(world.apprenticeships[0].lessons,1);
+        world.validate_invariants().unwrap();
+    }
+
     #[test]
     fn a_lesson_teaches_no_further_than_the_master_knows_and_whoever_catches_up_graduates() {
         let mut world=world();open(&mut world);
