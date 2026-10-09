@@ -1,0 +1,25 @@
+{
+  "acts": [
+    {
+      "propose": {
+        "to": 23,
+        "proposal": {
+          "meal": {
+            "dish": 412,
+            "at": 3,
+            "window": {
+              "start": 8640,
+              "end": 9000
+            }
+          }
+        },
+        "via": null
+      }
+    }
+  ],
+  "action": {
+    "wait": {
+      "minutes": 30
+    }
+  }
+}

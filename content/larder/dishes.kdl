@@ -50,7 +50,7 @@ recipe "porridge" {
     minutes 30
     ingredient "Barley" 2
     ingredient "Milk" 1
-    servings 2
+    servings 4
 }
 
 item "Boiled Eggs" {
@@ -73,7 +73,7 @@ recipe "boiled-eggs" {
     difficulty 0
     minutes 20
     ingredient "Eggs" 2
-    servings 2
+    servings 4
 }
 
 item "Plain Stew" {
@@ -151,7 +151,7 @@ recipe "sugar-toast" {
     ingredient "Flour" 1
     ingredient "Butter" 1
     ingredient "Sugar" 1
-    servings 2
+    servings 4
 }
 
 item "Rice Balls" {

@@ -175,6 +175,52 @@ fn carry(world: &World, days: &[(u32, World)]) -> Value {
         "departures": {"count": departures, "fed": share(fed, departures), "carrying_food_that_keeps": share(packed, departures)}})
 }
 
+/// Meals served at another's table: the hosted meals (a host's own cooking, offered, agreed to
+/// and eaten there), the guests who sat down to one more than once (to anyone's, and to the same
+/// host's), and the meals laid at guild hall tables from a member's pot. Hosted meals are read
+/// from their chronicle entries; every count is over the whole run, the dead included.
+fn tables(world: &World) -> Value {
+    let tally = |pick: &dyn Fn(&a2_sim::life::Tally) -> u16| world.players.iter().map(|player| u64::from(pick(&player.larder.tally))).sum::<u64>();
+    let people = |pick: &dyn Fn(&a2_sim::life::Tally) -> bool| world.players.iter().filter(|player| pick(&player.larder.tally)).count();
+    let hosted_kind = world.content.runtime.chronicle(a2_content::runtime::ChronicleName::HostedMeal);
+    let mut pairs = BTreeMap::<(u32, u32), u64>::new();
+    for event in world.chronicle.iter().filter(|event| Some(event.kind) == hosted_kind) {
+        if let [host, guest, ..] = event.actors.as_slice() { *pairs.entry((host.0, guest.0)).or_default() += 1; }
+    }
+    json!({"hosted_meals": tally(&|t| t.hosted), "hosted_meals_told": pairs.values().sum::<u64>(),
+        "hosts": people(&|t| t.hosted > 0), "guests": people(&|t| t.guested > 0), "guests_hosted_twice_or_more": people(&|t| t.guested >= 2),
+        "pairs_hosted_twice_or_more": pairs.values().filter(|count| **count >= 2).count(),
+        "hall_meals": tally(&|t| t.hall_meals), "people_fed_at_a_hall_table": people(&|t| t.hall_meals > 0)})
+}
+
+/// Food time: of the waking actor-minutes the capture observed (every episode but sleep and bed
+/// rest, travel and waiting included), the share spent cooking. Eating, buying the makings and
+/// sitting down to a served meal take no time of their own here, and nobody queues for a fire.
+fn food_time(world: &World, events: &[TuningEvent]) -> Value {
+    let mut closed = std::collections::BTreeSet::new();
+    let (mut cooking, mut waking) = (0u64, 0u64);
+    let mut count = |action: &a2_protocol::Action, minutes: u32| {
+        if matches!(action, a2_protocol::Action::Rest { .. } | a2_protocol::Action::RestToHeal { .. }) { return; }
+        waking += u64::from(minutes);
+        if let a2_protocol::Action::Make { recipe, .. } = action && world.content.recipes.get(recipe.index()).is_some_and(|recipe| matches!(recipe.makes, a2_content::Made::Item(kind) if world.content.items[kind.index()].kind == ItemKind::Food)) {
+            cooking += u64::from(minutes);
+        }
+    };
+    for event in events {
+        if let TuningEvent::Episode { player, episode, action, observed_from, end, .. } = event {
+            closed.insert((*player, *episode));
+            count(action, end.0.saturating_sub(observed_from.0));
+        }
+    }
+    for event in events {
+        if let TuningEvent::EpisodeStarted { player, episode, action, observed_from, planned_end, .. } = event && !closed.contains(&(*player, *episode)) {
+            count(action, world.time.0.min(planned_end.0).saturating_sub(observed_from.0));
+        }
+    }
+    json!({"cooking_minutes": cooking, "waking_actor_minutes": waking, "share": share(cooking, waking),
+        "cohort": "every captured actor episode but sleep and bed rest"})
+}
+
 /// Where col came from and went, as the world's ledger counts it. Shop meals are a sink today.
 fn money(world: &World) -> Value {
     use a2_sim::ledger::{MoneySink, MoneySource};
@@ -225,6 +271,7 @@ pub(super) fn report(world: &World, events: Option<&[TuningEvent]>, trace_from: 
         "empty_pantries": days.iter().map(|(day, snapshot)| empty_pantries(snapshot, *day)).collect::<Vec<_>>(),
         "cooking_time": {"cooking_minutes": cooking, "observed_actor_minutes": minutes, "share": share(cooking, minutes),
             "cohort": "every captured actor episode, travel and waiting included"},
+        "food_time": food_time(world, events), "tables": tables(world),
         "counter_drinks": "no counter exists before the restaurant and bar phase, so every drink is bottled or made; the split above is the baseline",
     }))
 }

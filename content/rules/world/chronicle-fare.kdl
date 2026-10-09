@@ -46,3 +46,11 @@ chronicle "got-out" {
     actor "user"
     value "habit" type="habit"
 }
+
+// A meal cooked by one person and eaten at their table by another, who was asked and came.
+chronicle "hosted-meal" {
+    significance 120
+    actor "host"
+    actor "guest"
+    value "dish-kind" type="item-kind"
+}

@@ -176,6 +176,7 @@ names!(RelRuleName {
     HousemateDrink => "housemate-drink",
     Outing => "outing",
     Spar => "spar",
+    HostedMeal => "hosted-meal",
 });
 
 names!(GoalName {

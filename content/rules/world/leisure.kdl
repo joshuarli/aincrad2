@@ -169,6 +169,18 @@ rel-rule "outing" {
 memory "outing" {
 }
 
+// A meal cooked by one and eaten at their table by the other warms both, and is remembered.
+rel-rule "hosted-meal" {
+    trust 5
+    affinity 40
+    respect 0
+    familiarity 25
+    memory #true
+}
+
+memory "hosted-meal" {
+}
+
 // A bout fought for practice earns a little of each other's regard.
 rel-rule "spar" {
     trust 5

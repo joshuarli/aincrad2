@@ -243,8 +243,10 @@ A player keeps domain state in its owner modules (`life::leisure::Nerve`,
 `fighting::FightingCarry`, `social::Standing`, `renown::Renown`,
 `relationships::Romance`, `guilds::Membership` and the `life` structs). The world
 keeps the full commitment and message histories in `social::CommitmentHistory`;
-people hold bounded references into them. Snapshots of an earlier `SAVE_FORMAT` are
-rejected rather than migrated.
+people hold bounded references into them. Those histories grow with the run: a meal
+offered at a host's table is one commitment and one message whether it is taken or not,
+and hosts offer their spare servings most days, so they are the largest routine source
+of that growth. Snapshots of an earlier `SAVE_FORMAT` are rejected rather than migrated.
 
 ```rust
 pub struct Player {
@@ -761,7 +763,7 @@ nested owned allocations.
 
 | Component | Bound / allocation accounting |
 |---|---|
-| Core `Player` | `size_of::<Player>()` inline, 3,808 B on the native target: body, activity, policy, wealth history, build, mind, cognition metrics, collection handles and the inline parts of the rows below (including the 68 B optional membership, 112 B romance, 40 B armor loadout, gender and the 216 B larder). Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots. Nested collection capacities are separate backing |
+| Core `Player` | `size_of::<Player>()` inline, 3,816 B on the native target: body, activity, policy, wealth history, build, mind, cognition metrics, collection handles and the inline parts of the rows below (including the 68 B optional membership, 112 B romance, 40 B armor loadout, gender and the 224 B larder). Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots. Nested collection capacities are separate backing |
 | Armor loadout | Five named optional item IDs (head, torso, arms, legs, shield), 40 B inline, no heap. Each slot retains one item, and replacing it leaves the other slots intact |
 | Encounter policy | `Policy.encounters`, a three-variant enum of one byte before alignment, no heap. The policy saved in a crafting session is enlarged by alignment: `Making` is 240 B |
 | Dungeon strain carry | A 2 B inline remainder retains felt strain in minute-permille units between visits, no allocation. Values stay below 60,000, including after snapshot restore |
@@ -786,7 +788,7 @@ nested owned allocations.
 | Conditions | `Vec<ActiveCondition>`: 8 B each (kind, grade, the minute it ends), at most 10 (one per slot and three unslotted): 80 B of backing plus the 24 B handle inline. Each held condition also has one `ConditionEnd` in the world's scheduler (12 B payload, counted with the queue) |
 | Habits | `Vec<HabitState>`: 8 B each (kind, level, last use day), at most 4: 32 B of backing plus the 24 B handle inline |
 | Making | `Making`, 240 B inline, includes five `u16` stocks, five `u8` part counts, the known-recipe handle and existing production bookkeeping; known recipes use a vector at capacity × 2 B |
-| Larder | `Larder`, 216 B inline, includes pantry and followed-lot handles, angling, meal/drink marks and tallies (cooked servings lost uneaten, and departures with whether they went fed or carrying food that keeps, fit existing padding), the 64 B countryside state (the tallies of finds, mistakes, doubles spotted, consumed, treats, and now of doubles that made their eater ill and of steps of preparation that went wrong), and the 8 B optional sitting (the place and day the cooked servings in the pantry were made or served for; none while the pantry holds no cooked serving). Pantry backing is capacity × 6 B (a kind, a grade and a count), at most 24 entries: 144 B of backing |
+| Larder | `Larder`, 224 B inline, includes pantry and followed-lot handles, angling, meal/drink marks and tallies (cooked servings lost uneaten, and departures with whether they went fed or carrying food that keeps, fit existing padding; the meals of their cooking served to a guest, the meals eaten as a guest and the meals eaten at a guild hall table from a member's pot are three `u16` counters, 8 B with padding), the 64 B countryside state (the tallies of finds, mistakes, doubles spotted, consumed, treats, and now of doubles that made their eater ill and of steps of preparation that went wrong), and the 8 B optional sitting (the place and day the cooked servings in the pantry were made or served for; none while the pantry holds no cooked serving). Pantry backing is capacity × 6 B (a kind, a grade and a count), at most 24 entries: 144 B of backing |
 | Followed lots | `Larder.lots`: a vector of `LotHeld` (a lot and how many of it the pantry holds), 8 B each, at most 12: 96 B of backing plus the 24 B handle inline. The world keeps one 20 B `Lot` for each count it follows (kind, grade, count, the event that tells its making or its catch, and the lot its main ingredient was taken from). Kept for the telling: no rule reads it and no view shows it |
 | Day marks | `Vec<DayMark>`: 8 B each (the day, the level, the states held and the purse), one for each day a person was asked what to do on, with room taken 32 marks at a time: 2,920 B after a year of days, plus the 24 B handle inline |
 | Journal and ways | `Whimsy` adds 56 B inline: two vector handles and the last-discovery minute. Each sorted `JournalFirst` is 8 B, storing a typed first and its day, each once; the maximum is derived from authored moments, dishes, fish, plants, places and songs, independent of run duration. Each active way is 4 B, at most five (20 B backing). Ownership history already held by unique items determines whether a native gift is new; no extra gift ledger is needed. World discovery records add 40 B per authored moment, plus the one optional name, at most 64 characters. All backing participates in the allocation bound |
