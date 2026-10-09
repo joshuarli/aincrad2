@@ -239,12 +239,12 @@ impl Scene {
     pub fn know_occupation(&mut self,id:PlayerId,other:PlayerId,occupation:CareerId) {
         let actor=&mut self.observers[id.index()];
         if let Some(known)=actor.relationships.iter_mut().find(|known|known.player==other) {known.occupation=Some(occupation);return;}
-        actor.relationships.push(RelationshipStatus {fights:0,player:other,affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:Vec::new(),seen:None,dead:false,occupation:Some(occupation)});
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:other,affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:Vec::new(),seen:None,dead:false,occupation:Some(occupation)});
     }
     pub fn believe(&mut self,id:PlayerId,name:a2_content::runtime::FactName,a:u32,b:u32,value:i32) {
         let fact=FactRef {kind:self.content.runtime.fact(name).expect("fixture fact resolves"),a,b};
         let beliefs=&mut self.observers[id.index()].beliefs;beliefs.retain(|held|held.fact!=fact);
-        beliefs.push(BeliefStatus {fact,value,confidence:Permille::ONE,source:BeliefSource::Observed,hops:0,learned:self.time,last_confirmed:self.time});
+        beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact,value,confidence:Permille::ONE,source:BeliefSource::Observed,hops:0,learned:self.time,last_confirmed:self.time});
         beliefs.sort_by_key(|held|(held.fact.kind,held.fact.a,held.fact.b));
     }
     /// An authored pending lesson message, without running a resolver.

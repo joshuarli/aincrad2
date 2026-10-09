@@ -14,8 +14,7 @@ impl World {
             let mut entries=Vec::new();
             for held in [false,true] {
                 let eligible:Vec<_>=self.content.nerve_entries.iter().filter(|row|usize::from(row.level)==at+1&&row.held==held&&(held||row.fight.is_some())&&self.nerve_eligible(id,row)).collect();
-                let fresh=eligible.iter().any(|row|!self.players[id.index()].nerve.leisure.lifestyle.iter().any(|(kind,_)|*kind==row.mark));
-                for row in eligible.into_iter().filter(|row|!fresh||!self.players[id.index()].nerve.leisure.lifestyle.iter().any(|(kind,_)|*kind==row.mark)) {
+                for row in eligible {
                     let effect=match row.fight {
                         None=>{assert!(held,"a combat break has a fight effect");NerveEffect::Hold},
                         Some(NerveFightEffect::Freeze)=>NerveEffect::Freeze {ticks:self.battle.rules.nerve_freeze_ticks},
@@ -112,7 +111,7 @@ mod tests {
     fn world()->World {
         static PACK:std::sync::OnceLock<(a2_content::Content,a2_battle::BattlePack)>=std::sync::OnceLock::new();
         let (content,battle)=PACK.get_or_init(|| {let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");(a2_cardinal::compile(&root).unwrap(),a2_cardinal::battle::compile_battle(&root).unwrap())});
-        let mut content=content.clone();content.population.count=3;for background in &mut content.backgrounds {background.grants.clear();}content.nerve.hold_odds=0;content.nerve.resolve_step=0;content.nerve.mark_penalty=0;
+        let mut content=content.clone();content.population.count=3;for background in &mut content.backgrounds {background.grants.clear();}content.nerve.hold_odds=0;content.nerve.resolve_step=0;
         let mut world=World::new(&content,battle,71);
         for player in &mut world.players {player.sheet.traits.clear();player.sheet.budget=u8::try_from(a2_content::sheet::cost(&world.content,&player.sheet)).expect("sheet budget");player.conditions.clear();player.nerve.stress=0;player.nerve.leisure.lifestyle.clear();player.relations.clear();}
         world
@@ -163,7 +162,7 @@ mod tests {
     #[test]
     fn bonds_are_personal_and_history_counts_same_side_fights_only() {
         let mut world=world();let pair=[PlayerId(0),PlayerId(1)];
-        world.players[0].relations.push(Relationship {fights:6,to:pair[1],familiarity:Permille::new(300),trust:Signed::new(0),affinity:Signed::new(400),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:6,to:pair[1],familiarity:Permille::new(300),trust:Signed::new(0),affinity:Signed::new(400),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let mut setup=world.encounter_setup(&pair,world.content.monsters[0].id,1,EpisodeId(0),0);world.prepare_bonds(&mut setup,&pair);
         assert_eq!(setup.combatants[0].bonds,vec![a2_battle::setup::Bond {other:ActorId(1),strength:120,fights:6}]);assert!(setup.combatants[1].bonds.is_empty());
         world.fought_together(&pair,&setup);assert_eq!(world.players[0].relations[0].fights,7);

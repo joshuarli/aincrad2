@@ -89,7 +89,7 @@ fn guild_cohesion_membership_decisions_match_native_and_owned_observations() {
 #[test] fn knowledge_is_shared_only_by_consulting_and_only_the_holders_claim_is_pooled() {
     let mut world=world();register(&mut world,GuildRule::Assembly);
     let fact=FactRef {kind:FactKindId(0),a:1,b:0};
-    world.learn(PlayerId(0),crate::state::Belief {key:crate::state::FactKey::from(&fact),value:7,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:world.time,contested:false});
+    world.learn(PlayerId(0),crate::state::Belief {origin:None,evidence:Default::default(),key:crate::state::FactKey::from(&fact),value:7,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:world.time,contested:false});
     world.pool_guild_facts(PlayerId(0),&[fact.clone()]).unwrap();assert!(world.players[1].beliefs.is_empty());
     world.consult_guild_pool(PlayerId(1)).unwrap();assert_eq!(world.players[1].beliefs[0].value,7);assert!(matches!(world.players[1].beliefs[0].source,crate::state::Source::Told(PlayerId(0))));
     let before=world.snapshot();assert_eq!(world.pool_guild_facts(PlayerId(2),&[fact]),Err(Failure::InvalidParams));assert_eq!(world.snapshot(),before);
@@ -142,7 +142,7 @@ fn full_guild_pool()->(World,Vec<FactRef>) {
     for (place,minute) in [(0,0),(1,10)] {
         world.move_clock(SimTime(minute));
         let key=crate::state::FactKey {kind:FactKindId(0),a:place,b:0};
-        world.learn(PlayerId(0),crate::state::Belief {key,value:3,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:world.time,contested:false});
+        world.learn(PlayerId(0),crate::state::Belief {origin:None,evidence:Default::default(),key,value:3,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:world.time,contested:false});
         old.push(FactRef::from(key));
     }
     world.pool_guild_facts(PlayerId(0),&old).unwrap();
@@ -250,4 +250,15 @@ fn full_guild_pool()->(World,Vec<FactRef>) {
     world.guild_assaulted(PlayerId(4),PlayerId(1),Some(GroupId(0)),Some(GroupId(1)),event,&[PlayerId(1),PlayerId(2),PlayerId(3)]);
     assert_eq!(world.players[0].group.unwrap().grievance,0);assert_eq!(world.players[1].group.unwrap().grievance,1);assert_eq!(world.players[2].group.unwrap().grievance,1);
     for raw in 0..6 {assert_eq!(world.players[raw].beliefs.iter().any(|belief|belief.key==crate::state::FactKey {kind,a:0,b:1}),[1,2,3].contains(&raw));}
+}
+
+#[test] fn guild_pool_preserves_observation_age_and_does_not_create_self_reports() {
+    let mut world=world();register(&mut world,GuildRule::Assembly);
+    let fact=FactRef {kind:FactKindId(0),a:1,b:0};
+    world.learn(PlayerId(0),crate::state::Belief {origin:None,evidence:Default::default(),key:crate::state::FactKey::from(&fact),value:7,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:world.time,contested:false});
+    let original=world.players[0].beliefs.clone();world.time=SimTime(60);world.pool_guild_facts(PlayerId(0),&[fact]).unwrap();
+    world.consult_guild_pool(PlayerId(0)).unwrap();assert_eq!(world.players[0].beliefs,original);
+    world.consult_guild_pool(PlayerId(1)).unwrap();assert_eq!(world.players[1].beliefs[0].evidence.known_origin,original[0].evidence.known_origin);
+    assert_eq!(world.players[1].beliefs[0].evidence.observed_at,Some(SimTime::ZERO));
+    let held=world.players[1].beliefs.clone();world.time=SimTime(120);world.consult_guild_pool(PlayerId(1)).unwrap();assert_eq!(world.players[1].beliefs,held);
 }

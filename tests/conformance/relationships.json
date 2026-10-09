@@ -8,21 +8,23 @@
     "romance": {
       "marriage": {
         "id": 7,
-        "husband": 1,
-        "wife": 2,
+        "first_spouse": 1,
+        "second_spouse": 2,
         "began": 1440,
-        "ended": null
+        "ended": null,
+        "exclusive": true
       },
       "previous": [
         {
           "id": 3,
-          "husband": 1,
-          "wife": 4,
+          "first_spouse": 1,
+          "second_spouse": 4,
           "began": 10,
           "ended": [
             100,
             "death"
-          ]
+          ],
+          "exclusive": true
         }
       ],
       "courtships": [
@@ -49,12 +51,14 @@
           "confronted": true,
           "answered": true,
           "forgiven": false,
-          "disclosed": false
+          "disclosed": false,
+          "incident": null
         }
       ],
       "episode": null,
       "asked_day": 1,
-      "last_care": 1420
+      "last_care": 1420,
+      "preference": "any"
     }
   },
   "present": {
@@ -76,7 +80,9 @@
       "dressing": 0,
       "unset": false,
       "infection": 0
-    }
+    },
+    "mark": "clear",
+    "rank": null
   },
   "proposals": [
     {
@@ -94,7 +100,8 @@
         "window": {
           "start": 1440,
           "end": 1500
-        }
+        },
+        "exclusive": true
       }
     },
     {
@@ -112,7 +119,8 @@
         "window": {
           "start": 1440,
           "end": 1500
-        }
+        },
+        "incident": 0
       }
     }
   ],

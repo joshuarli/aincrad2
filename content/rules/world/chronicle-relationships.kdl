@@ -9,8 +9,8 @@ chronicle "date-kept" {
 
 chronicle "wedding" {
     significance 850
-    actor "husband"
-    actor "wife"
+    actor "first_spouse"
+    actor "second_spouse"
     commitment "promise"
     value "bond" type="marriage"
 }
@@ -97,3 +97,17 @@ chronicle "relationship-interrupted" {
     commitment "promise"
 }
 
+
+chronicle "forgave-incident" {
+ significance 400
+ actor "forgiver"
+ actor "accused"
+ caused
+}
+
+chronicle "fabrication-admitted" {
+ significance 550
+ actor "speaker"
+ actor "listener"
+ fact "what"
+}

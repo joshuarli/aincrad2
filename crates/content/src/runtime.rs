@@ -138,6 +138,7 @@ names!(DriftName {
 });
 
 names!(RelRuleName {
+    AdmittedFabrication => "admitted-fabrication",
     KilledFriend => "killed-friend",
     EncounterDisagreed => "encounter-disagreed",
     MomentShared => "moment-shared",
@@ -237,6 +238,7 @@ names!(CareerName {
 names!(VerbName {
     Accuse => "accuse",
     AccuseAffair => "accuse-affair",
+    AdmitFabrication => "admit-fabrication",
     AnnounceRaid => "announce-raid",
     AnswerAccusation => "answer-accusation",
     AnswerPosting => "answer-posting",
@@ -262,6 +264,7 @@ names!(VerbName {
     FightBoss => "fight-boss",
     Fish => "fish",
     Forage => "forage",
+    ForgiveIncident => "forgive-incident",
     FormSquad => "form-squad",
     FoundBand => "found-band",
     Furnish => "furnish",
@@ -499,6 +502,7 @@ names!(Truth {
 names!(Resolver {
     Accuse => "accuse",
     AccuseAffair => "accuse-affair",
+    AdmitFabrication => "admit-fabrication",
     AnnounceRaid => "announce-raid",
     AnswerAccusation => "answer-accusation",
     AnswerPosting => "answer-posting",
@@ -524,6 +528,7 @@ names!(Resolver {
     FightBoss => "fight-boss",
     Fish => "fish",
     Forage => "forage",
+    ForgiveIncident => "forgive-incident",
     FormSquad => "form-squad",
     FoundBand => "found-band",
     Furnish => "furnish",

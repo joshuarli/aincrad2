@@ -56,7 +56,7 @@ mod tests {
             (2,1,0,Source::Book(authored)),
             (2,1,1,Source::Book(printed)),
             (4,0,0,Source::Observed),
-        ].into_iter().enumerate().map(|(index,(kind,a,b,source))|Belief {
+        ].into_iter().enumerate().map(|(index,(kind,a,b,source))|Belief {origin:None,evidence:Default::default(),
             key:crate::FactKey {kind:FactKindId(kind),a,b},value:i32::try_from(index).unwrap(),confidence:Permille::new(700),source,hops:1,learned:SimTime(12),contested:false,
         }).collect();
         let mut owned=world.observe_state(PlayerId(0));
@@ -114,8 +114,8 @@ mod tests {
         world.propose(PlayerId(1),PlayerId(0),a2_protocol::Proposal::PartyInvite,None).unwrap();
         world.record(Receipt::WealthLoss {who:PlayerId(1),loss:991122333},LocationId(0));
         let player=&mut world.players[0];
-        player.beliefs.push(Belief {key:crate::FactKey {kind:FactKindId(0),a:1,b:0},value:3,confidence:Permille::ONE,source:Source::Told(PlayerId(1)),hops:1,learned:SimTime(12),contested:true});
-        player.relations.push(Relationship {fights:0,to:PlayerId(1),familiarity:Permille::new(300),trust:Signed::new(-80),affinity:Signed::new(40),respect:Permille::new(200),friend:true,last_contact:400,memories:vec![crate::Memory {kind:MemoryKindId(0),event,day:0,magnitude:80,commitment:None}],seen:Some(Sighting {at:LocationId(1),time:SimTime(12)}),dead:true,occupation:Some(CareerId(0))});
+        player.beliefs.push(Belief {origin:None,evidence:Default::default(),key:crate::FactKey {kind:FactKindId(0),a:1,b:0},value:3,confidence:Permille::ONE,source:Source::Told(PlayerId(1)),hops:1,learned:SimTime(12),contested:true});
+        player.relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:Permille::new(300),trust:Signed::new(-80),affinity:Signed::new(40),respect:Permille::new(200),friend:true,last_contact:400,memories:vec![crate::Memory {kind:MemoryKindId(0),event,day:0,magnitude:80,commitment:None}],seen:Some(Sighting {at:LocationId(1),time:SimTime(12)}),dead:true,occupation:Some(CareerId(0))});
         player.relations[0].memories.push(crate::Memory {kind:MemoryKindId(1),event,day:0,magnitude:80,commitment:None});
         player.map.stand_in(LocationId(1));player.explored_locations.push(LocationId(1));
         player.conditions=vec![crate::ActiveCondition {kind:ConditionId(3),grade:4,until:SimTime(600)},crate::ActiveCondition {kind:ConditionId(1),grade:1,until:SimTime(90)}];

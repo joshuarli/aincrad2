@@ -112,10 +112,10 @@ fn killer_cursor_is_permanent_and_orange_needs_both_time_and_restitution() {
 #[test]
 fn a_vengeful_attack_records_the_held_account_that_admitted_it() {
     let mut world=world();let actor=PlayerId(0);let target=PlayerId(1);let friend=PlayerId(2);let at=world.players[0].body.location;
-    world.players[0].relations.push(crate::state::Relationship {fights:0,to:friend,familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+    world.players[0].relations.push(crate::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:friend,familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
     world.players[friend.index()].body.hp=0;world.die(friend,at,&[],&[],&[],crate::state::DeathCause::Unknown);world.learn_death(actor,friend);
     let key=FactKey {kind:world.content.runtime.fact(FactName::PlayerKilled).unwrap(),a:friend.0,b:target.0};
-    world.learn_with_causes(actor,Belief {key,value:1,confidence:Permille::ONE,source:Source::Told(target),hops:1,learned:world.time,contested:false},&[]);
+    world.learn_with_causes(actor,Belief {origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Told(target),hops:1,learned:world.time,contested:false},&[]);
     let heard=world.chronicle.iter().rev().find(|event|event.fact==Some(key)&&event.actors.first()==Some(&actor)).unwrap().id;
     world.attack_player(actor,target,AttackSituation::Vengeance).unwrap();
     let event=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="attacked-player").unwrap();
@@ -124,7 +124,7 @@ fn a_vengeful_attack_records_the_held_account_that_admitted_it() {
 }
 
 #[test]
-fn a_nerve_strike_requires_a_present_provoker_and_uses_the_shared_attack_resolver() {
+fn a_stress_response_does_not_execute_an_unowned_attack() {
     let mut world=world();let person=PlayerId(0);let target=PlayerId(1);
     let row=world.content.nerve_entries.iter().find(|row|row.effect==a2_content::NerveEffect::Strike).unwrap().clone();
     assert!(!world.nerve_eligible(person,&row));
@@ -134,8 +134,7 @@ fn a_nerve_strike_requires_a_present_provoker_and_uses_the_shared_attack_resolve
     let strain=world.content.stress_causes.iter().find(|cause|cause.name=="fight").unwrap().id;
     let event=world.record(Receipt::Broke {who:person,entry:row.id,strain},location);
     world.nerve_outcome(person,&row,event);
-    assert_eq!(world.violence.fights.len(),1);
-    assert!(matches!(world.violence.fights[0].kind,ViolenceKind::Attack {attacker,situation:AttackSituation::Break,..} if attacker==person));
+    assert!(world.violence.fights.is_empty());
     assert!(world.violence.strikes.is_empty());
     let town=world.content.locations.iter().find(|place|place.safe).unwrap().id;
     for player in &mut world.players {player.body.location=town;}

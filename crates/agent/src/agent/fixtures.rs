@@ -114,7 +114,7 @@ pub(super) fn view() -> Observation {
 }
 
 pub(super) fn zone_belief(location: u32, value: i32) -> BeliefStatus {
-    BeliefStatus { fact: FactRef { kind: FactKindId(1), a: location, b: 0 }, value, confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }
+    BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(), fact: FactRef { kind: FactKindId(1), a: location, b: 0 }, value, confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }
 }
 
 pub(super) fn route_asked_alone(view: &Observation, content: &Content, target: LocationId) -> Option<(LocationId, u32)> {

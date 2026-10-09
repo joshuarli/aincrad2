@@ -33,7 +33,10 @@ impl World {
         let counts=&mut self.players[person.index()].renown.deeds;
         if counts.is_empty() {counts.resize(self.content.deeds.len(),0);}
         counts[deed.index()]=counts[deed.index()].checked_add(1).expect("deeds fit");let value=i32::try_from(counts[deed.index()]).expect("deeds fit");
-        for &witness in witnesses {self.learn_with_causes(witness,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
+        for &witness in witnesses {
+            // This is a personal lower bound, never the offender's private total.
+            let value=if witness==person {value}else{self.knowledge_of(witness,&key).map_or(0,|held|held.value.max(0)).checked_add(1).expect("known deeds fit")};
+            self.learn_with_causes(witness,Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
         self.witness_guild_deed_to(event,person,deed,1,witnesses);
     }
     fn crime_evidence(&self,id:PlayerId,key:FactKey)->Vec<Reason> {
@@ -90,20 +93,11 @@ impl World {
         self.record_theft_caused(keeper,TheftTarget::Person(lender),Bundle {goods:vec![Good::Item {item}]},Vec::new(),false,Some(broken));
     }
 
-    // A carrier knows only thefts they committed, witnessed or recognised. A
-    // private prior theft never changes an innocent carrier's quote.
-    fn knows_stolen_item(&self,person:PlayerId,item:ItemId)->bool {
-        self.crimes.ledger.iter().rev().filter(|crime|crime.goods.goods.iter().any(|good|matches!(good,Good::Item {item:piece} if *piece==item))).any(|crime| {
-            if crime.thief!=person&&!crime.witnesses.contains(&person)&&!crime.recognised.contains(&(person,item)) {return false;}
-            // A lawful handover involving the rightful owner and this holder
-            // clears what this holder knows of that earlier taking.
-            let returned=crime.victim.is_some_and(|victim|self.chronicle.iter().skip(crime.event.index()+1).any(|event|event.item==Some(item)&&event.actors.contains(&person)&&event.actors.contains(&victim)&&self.content.chronicle_kinds[event.kind.index()].name=="item-transferred"));
-            !returned
-        })
-    }
+
     pub(crate) fn npc_sale_item_price(&self,person:PlayerId,item:ItemId)->u32 {
         let base=self.vendor_payment(person,u32::from(self.content.items[self.items[item.index()].kind.index()].sell_price));
-        if self.knows_stolen_item(person,item) {u32::try_from(mul_div(i64::from(base),i64::from(self.content.crime.stolen_sale_share),1000)).expect("a sale share fits")}else{base}
+        // System vendors use the public mark and visible item, not the seller's thoughts.
+        if self.players[person.index()].renown.mark!=Mark::Clear {u32::try_from(mul_div(i64::from(base),i64::from(self.content.crime.stolen_sale_share),1000)).expect("a sale share fits")}else{base}
     }
     // A kind quote names the next unequipped unit in stable item order. A
     // batch of unique goods sums these per-item prices in the same order.
@@ -278,7 +272,7 @@ impl World {
     fn paid_testimony(&mut self,id:PlayerId,key:FactKey,value:i32,event:EventId) {
         let at=self.players[id.index()].body.location;
         let listeners=self.players.iter().filter(|person|person.id!=id&&person.is_alive()&&person.body.location==at).map(|person|person.id).collect::<Vec<_>>();
-        for listener in listeners {self.tell_fact_with_cause(id,listener,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},Some(event));}
+        for listener in listeners {self.tell_fact_with_cause(id,listener,Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},Some(event));}
     }
     pub fn can_tell_crime_fact(&self,person:PlayerId,key:FactKey)->bool {self.crimes.bribes.iter().all(|bribe|bribe.taker!=person||bribe.broken.is_some()||!matches!(&bribe.purpose,BribePurpose::Silence {fact} if FactKey::from(fact)==key))}
     pub fn break_silence(&mut self,person:PlayerId,key:FactKey) {
@@ -374,7 +368,7 @@ impl World {
             // Recognition reveals the current possession. An innocent buyer can be
             // suspected; the witness cannot see the previous carrier's secret act.
             let key=self.deed_key(carrier,"thief");let value=self.knowledge_of(witness,&key).map_or(1,|belief|belief.value.max(1));
-            self.learn_with_causes(witness,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
+            self.learn_with_causes(witness,Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
         }
     }
     pub fn read_crime_board(&mut self,id:PlayerId) {
@@ -386,7 +380,7 @@ impl World {
         for (person,(amount,event)) in posted {
             let key=FactKey {kind,a:person.0,b:u32::from(at.0)};
             if self.knowledge_of(id,&key).is_some_and(|belief|belief.value==i32::try_from(amount).expect("board col fits")) {continue;}
-            self.learn_with_causes(id,Belief {key,value:i32::try_from(amount).expect("board col fits"),confidence:Permille::ONE,source:Source::Registry(at),hops:0,learned:self.time,contested:false},&[event]);
+            self.learn_with_causes(id,Belief {origin:None,evidence:Default::default(),key,value:i32::try_from(amount).expect("board col fits"),confidence:Permille::ONE,source:Source::Registry(at),hops:0,learned:self.time,contested:false},&[event]);
         }
     }
     pub fn subjective_crime(&self,id:PlayerId)->CrimeBoard {

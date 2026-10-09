@@ -67,8 +67,8 @@ fn stolen_weapon_retains_owners_and_is_recognised_only_when_visible() {
 #[test]
 fn bribed_silence_is_conserved_and_explicit_testimony_breaks_it() {
     let mut world=world();let (briber,witness)=(PlayerId(0),PlayerId(1));let key=crime_key(&world,briber);
-    world.learn_with_causes(briber,Belief {key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false},&[]);
-    world.learn_with_causes(witness,Belief {key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false},&[]);
+    world.learn_with_causes(briber,Belief {origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false},&[]);
+    world.learn_with_causes(witness,Belief {origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false},&[]);
     let at=world.players[0].body.location;let window=Window {start:world.time.plus_minutes(1),end:world.time.plus_minutes(60)};
     world.propose(briber,witness,Proposal::Bribe {amount:10,purpose:BribePurpose::Silence {fact:key.into()},at,window},None).unwrap();
     let message=*world.players[1].standing.inbox.last().unwrap();world.reply(witness,message,true).unwrap();world.time=world.time.plus_minutes(1);world.settle_commitments(briber);
@@ -81,7 +81,7 @@ fn bribed_silence_is_conserved_and_explicit_testimony_breaks_it() {
 fn posting_uses_held_denial_and_falls_without_reading_the_secret_ledger() {
     let mut world=world();let (person,accuser,answerer)=(PlayerId(0),PlayerId(1),PlayerId(2));let key=crime_key(&world,person);
     let rules=&mut std::sync::Arc::make_mut(&mut world.content).crime;rules.accusation_base=1000;rules.accusation_threshold=1;
-    for (holder,value) in [(accuser,1),(answerer,0)] {world.learn(holder,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
+    for (holder,value) in [(accuser,1),(answerer,0)] {world.learn(holder,Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
     world.accuse(accuser,person,key.into()).unwrap();assert!(world.crimes.ledger.is_empty());
     world.answer_posting(answerer,PostingId(0),vec![key.into()]).unwrap();assert_eq!(world.players[0].renown.mark,Mark::Clear);assert!(world.crimes.postings[0].fell.is_some());
     assert!(world.knowledge_of(answerer,&world.deed_key(accuser,"false-accuser")).is_some());
@@ -108,7 +108,7 @@ fn recognising_an_innocent_buyer_does_not_reveal_the_secret_previous_thief() {
 #[test]
 fn refusing_a_bribe_keeps_the_money_and_learns_the_offer() {
     let mut world=world();let (briber,witness)=(PlayerId(0),PlayerId(1));let key=crime_key(&world,briber);
-    world.learn(briber,Belief {key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+    world.learn(briber,Belief {origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
     let before=world.players.iter().map(|person|person.wallet).collect::<Vec<_>>();let at=world.players[0].body.location;
     let window=Window {start:world.time.plus_minutes(1),end:world.time.plus_minutes(60)};
     world.propose(briber,witness,Proposal::Bribe {amount:10,purpose:BribePurpose::Silence {fact:key.into()},at,window},None).unwrap();let message=*world.players[1].standing.inbox.last().unwrap();
@@ -118,7 +118,7 @@ fn refusing_a_bribe_keeps_the_money_and_learns_the_offer() {
 #[test]
 fn a_false_testimony_offer_reveals_no_reply_until_its_recipient_accepts() {
     let mut world=world();let (briber,witness)=(PlayerId(0),PlayerId(1));let key=crime_key(&world,briber);let at=world.players[0].body.location;
-    for (who,value) in [(briber,1),(witness,0)] {world.learn(who,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
+    for (who,value) in [(briber,1),(witness,0)] {world.learn(who,Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
     let window=Window {start:world.time.plus_minutes(1),end:world.time.plus_minutes(60)};
     world.propose(briber,witness,Proposal::Bribe {amount:10,purpose:BribePurpose::FalseWitness {fact:key.into(),value:0},at,window},None).unwrap();
     let message=*world.players[1].standing.inbox.last().unwrap();let before=world.snapshot();assert_eq!(world.reply(witness,message,true),Err(Failure::InvalidParams));assert_eq!(world.snapshot(),before);
@@ -137,11 +137,11 @@ fn orange_restitution_returns_a_recognised_unique_item_before_clearing() {
 }
 
 #[test]
-fn fencing_quotes_and_settlement_use_only_the_carriers_known_theft() {
+fn npc_quotes_and_settlement_use_public_terms_not_carrier_knowledge() {
     let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
     let (thief,victim,innocent)=(PlayerId(0),PlayerId(1),PlayerId(2));let piece=world.players[victim.index()].weapon.unwrap();let kind=world.items[piece.index()].kind;
     world.lift(thief,victim,Bundle {goods:vec![Good::Item {item:piece}]}).unwrap();
-    let expected=u32::try_from(mul_div(i64::from(world.vendor_payment(thief,u32::from(world.content.items[kind.index()].sell_price))),i64::from(world.content.crime.stolen_sale_share),1000)).unwrap();
+    let expected=world.vendor_payment(thief,u32::from(world.content.items[kind.index()].sell_price));
     let quoted=world.observe(thief).here.vendors.into_iter().find_map(|vendor|vendor.buyback.iter().find(|quote|quote.kind==kind).map(|quote|(vendor.vendor,quote.unit_price))).unwrap();
     assert_eq!(quoted.1,expected);
     let mut sold=world.clone();let purse=sold.players[0].wallet;let report=sold.apply(thief,a2_protocol::Turn {acts:vec![a2_protocol::Act::Sell {vendor:quoted.0,item:kind,qty:1}],action:a2_protocol::Action::Wait {minutes:1}});
@@ -181,4 +181,23 @@ fn a_kept_loan_enters_the_secret_ledger_without_telling_the_lender_its_custody()
     assert!(world.crimes.ledger.iter().any(|crime|crime.thief==borrower&&crime.goods.goods==vec![Good::Item {item:book}]));
     assert!(world.knowledge_of(lender,&crime_key(&world,borrower)).is_none());assert_eq!(world.players[borrower.index()].renown.mark,Mark::Clear);
     world.ledger.validate(&world.ledger_holdings()).unwrap();
+}
+#[test]
+fn first_time_witness_is_invariant_to_secret_previous_thefts() {
+    let mut clean=world();let mut secret=clean.clone();let thief=PlayerId(0);let witness=PlayerId(1);let deed=secret.crime_deed("thief");
+    secret.players[0].renown.deeds=vec![0;secret.content.deeds.len()];secret.players[0].renown.deeds[deed.index()]=17;
+    for state in [&mut clean,&mut secret] {std::sync::Arc::make_mut(&mut state.content).crime.lift_notice=u16::MAX;for person in &mut state.players {person.sheet.traits.clear();person.conditions.clear();}state.lift(thief,witness,coins(1)).unwrap();}
+    let key=crime_key(&clean,thief);assert_eq!(clean.knowledge_of(witness,&key),secret.knowledge_of(witness,&key));assert_eq!(clean.knowledge_of(witness,&key).unwrap().value,1);
+}
+#[test]
+fn buyer_quote_ignores_seller_only_hidden_theft_knowledge() {
+    let mut world=world();let seller=PlayerId(0);let item=world.players[1].weapon.unwrap();world.transfer_item(item,ItemOwner::Player(seller));
+    let before=world.npc_sale_item_price(seller,item);let key=crime_key(&world,seller);
+    world.learn(seller,Belief {origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+    assert_eq!(world.npc_sale_item_price(seller,item),before);
+}
+#[test]
+fn an_unnoticed_theft_is_absent_from_the_victims_journal_as_well_as_beliefs() {
+    let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;world.lift(PlayerId(0),PlayerId(1),coins(1)).unwrap();
+    assert!(world.journal(PlayerId(1)).iter().all(|entry|world.content.runtime.chronicle_name(entry.kind)!=Some(a2_content::runtime::ChronicleName::Stole)));assert!(world.journal(PlayerId(0)).iter().any(|entry|world.content.runtime.chronicle_name(entry.kind)==Some(a2_content::runtime::ChronicleName::Stole)));
 }

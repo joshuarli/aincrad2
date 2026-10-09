@@ -220,7 +220,7 @@ fn player_backing(player: &Player) -> u64 {
         + vec_backing(injuries) + build_backing(build)
         + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
         + vec_backing(&whimsy.journal) + vec_backing(&whimsy.ways)
-        + making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
+        + making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.losses)+vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
         + vec_backing(days)
 }
 
@@ -318,7 +318,7 @@ fn act_backing(act: &Act) -> u64 {
         Act::FormSquad {members,..}|Act::GuildSchism {members}=>vec_backing(members),
         Act::GuildBounty {..}|Act::SetGuildCombatOrder {..}|Act::GuildConstitution {..}|Act::GuildAttackOrder {..}|Act::RegisterGuild {..}|Act::RaiseGuildLevel|Act::LetGo {..}|Act::Appoint {..}|Act::GuildPolicy {..}|Act::NameGuildHeir {..}|Act::LeaseHall {..}|Act::ConsultPool|Act::BuildWork {..}|Act::ChooseStandard {..}|Act::SetAim {..}|Act::GuildOrder {..}|Act::CallMeeting {..}|Act::GuildVote {..}|Act::SetStance {..}|Act::CastOut {..}=>0,
         Act::NameMoment {name,..}=>string_backing(name),
-        Act::Separate|Act::TellAffair {..}|Act::AccuseAffair {..}|Act::AnswerAccusation {..}|Act::GiveKeepsake {..}|Act::GiveGift {..}|Act::ThrowTreat {..}=>0,
+        Act::AdmitFabrication {..}|Act::SetSupportAvailability {..}|Act::ForgiveIncident {..}|Act::SetRomanticPreference {..}|Act::Separate|Act::TellAffair {..}|Act::AccuseAffair {..}|Act::AnswerAccusation {..}|Act::GiveKeepsake {..}|Act::GiveGift {..}|Act::ThrowTreat {..}=>0,
         Act::AnswerPosting {facts,..} => vec_backing(facts),
         Act::Lift {goods,..}|Act::Steal {goods,..}|Act::Rob {goods,..} => bundle_backing(goods),
         Act::Tell {facts,..} => vec_backing(facts),
@@ -1058,7 +1058,7 @@ mod tests {
         let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Three".into());content.tuning.relationship_limit=1;
         content.rel_rules[0].affinity=0;content.rel_rules[0].familiarity=0;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
-        world.players[0].relations=vec![Relationship {fights:0,to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024),seen:None,dead:false,occupation:None}];
+        world.players[0].relations=vec![Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024),seen:None,dead:false,occupation:None}];
         let before=state_allocation_bound(&world);
         let (_,report)=audit(||{world.relation_effect(PlayerId(0),PlayerId(2),a2_content::runtime::RelRuleName::Conversation,EventId(0),None);capture(&world);});
         assert_eq!(report.peak_bytes,before);assert!(state_allocation_bound(&world)<before);
@@ -1109,7 +1109,7 @@ mod tests {
         world.players[0].beliefs.reserve_exact(capacity + 10);
         let reserved = state_allocation_bound(&world);
         assert_eq!(reserved - before, u64::try_from(world.players[0].beliefs.capacity() - capacity).unwrap() * u64::try_from(std::mem::size_of::<Belief>()).unwrap());
-        world.players[0].beliefs.push(Belief { key: FactKey {kind:FactKindId(0),a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false });
+        world.players[0].beliefs.push(Belief {origin:None,evidence:Default::default(), key: FactKey {kind:FactKindId(0),a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false });
         assert_eq!(state_allocation_bound(&world), reserved);
         let before = state_allocation_bound(&world);
         let capacity = world.players[0].rewarded_discoveries.capacity();
@@ -1127,7 +1127,7 @@ mod tests {
     fn relationships_include_memory_backing() {
         let mut world = world();
         let before = state_allocation_bound(&world);
-        world.players[0].relations.push(Relationship {fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(1),affinity:Signed::new(1),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(1),affinity:Signed::new(1),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let relation = state_allocation_bound(&world);
         assert!(relation > before);
         world.players[0].relations[0].memories.reserve_exact(8);
@@ -1142,8 +1142,8 @@ mod tests {
         let before = state_allocation_bound(&world);
         for place in 0..places { world.players[0].map.stand_in(LocationId(u16::try_from(place).unwrap())); }
         assert_eq!(state_allocation_bound(&world), before, "a map walked in full is no larger than one just begun");
-        assert_eq!((size_of::<crate::map::Map>(), size_of::<Relationship>(), size_of::<Option<a2_protocol::Sighting>>(), size_of::<Option<CareerId>>()), (48, 64, 12, 4),
-            "a map is 48 B in the person and 8 B for every 32 places and every 32 ways of the pack, whatever has been walked; a relationship is 64 B, 16 of them what is known of the person: where and when they were last seen, that they are dead, and what they do");
+        assert_eq!((size_of::<crate::map::Map>(), size_of::<Relationship>(), size_of::<Option<a2_protocol::Sighting>>(), size_of::<Option<CareerId>>()), (48, 72, 12, 4),
+            "a map is 48 B in the person and 8 B for every 32 places and every 32 ways of the pack, whatever has been walked; a relationship is 72 B, 16 of them what is known of the person: where and when they were last seen, that they are dead, and what they do");
     }
 
     #[test]
@@ -1280,7 +1280,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3744,240,192,36,144,112,2,6,4,8,20),"a native player is 3,744 B inline, including 68 B of optional membership, 104 B of romance, 40 B of armor slots and the 192 B larder with 56 B of countryside state; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3784,240,192,36,144,112,2,6,4,8,20),"a native player is 3,784 B inline, including 68 B of optional membership, 112 B of romance, 40 B of armor slots and the 192 B larder with 56 B of countryside state; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
     }
 
     #[test]
@@ -1289,7 +1289,8 @@ mod tests {
         let mut world=world();let before=state_allocation_bound(&world);
         world.players[0].nerve.course.recent.reserve_exact(16);world.players[0].nerve.course.marks.reserve_exact(6);
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(16*size_of::<LedgerLine>()+6*size_of::<MarkGrade>()).unwrap());
-        assert_eq!((size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<LedgerLine>(),size_of::<MarkGrade>(),size_of::<crate::expedition::MemberNerve>(),size_of::<crate::expedition::NerveStage>()),(136,288,12,12,16,12));
+        eprintln!("campaign sizes: belief={} evidence={} loss={} relationship={} player={} course={} nerve={} mark={}",size_of::<crate::Belief>(),size_of::<a2_protocol::EvidenceStatus>(),size_of::<a2_protocol::LossStatus>(),size_of::<crate::state::Relationship>(),size_of::<Player>(),size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<MarkGrade>());
+        assert_eq!((size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<LedgerLine>(),size_of::<MarkGrade>(),size_of::<crate::expedition::MemberNerve>(),size_of::<crate::expedition::NerveStage>()),(168,320,12,28,16,12));
     }
 
     #[test]

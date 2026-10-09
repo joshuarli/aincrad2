@@ -540,7 +540,7 @@ mod tests {
         actor.time.day = 1;
         actor.mind.traits[0].value = Permille::new(450);
         assert_eq!(review(&actor, &content).career.unwrap(), CareerId(0));
-        actor.relationships.push(RelationshipStatus {fights:0, player: PlayerId(1), trust: 0, affinity: 40, respect: 0, familiarity: Permille::new(60), friend: false,
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(1), trust: 0, affinity: 40, respect: 0, familiarity: Permille::new(60), friend: false,
             memories: vec![MemoryStatus { kind: "party-member-died".into(), event: EventId(7), time: now(&subjective(&actor,&mut content)), weight: 40, text: "companion died during shared combat".into() }], seen: None, dead: false, occupation: None });
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::DaysSinceWitnessedDeath, None), 0);
         let prior=actor.mind.clone();
@@ -708,7 +708,7 @@ mod tests {
         let mut actor = view();
         actor.mind.career = Some(CareerId(0));
         // Even a record of themself as a smith sends them to nobody.
-        actor.relationships.push(RelationshipStatus {fights:0, player: actor.me.id, affinity: 0, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: vec![], seen: None, dead: false, occupation: Some(CareerId(0)) });
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: actor.me.id, affinity: 0, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: vec![], seen: None, dead: false, occupation: Some(CareerId(0)) });
         assert_eq!(best_smith(&subjective(&actor,&mut content), &content), None);
         actor.relationships[0].player = PlayerId(1);
         assert_eq!(best_smith(&subjective(&actor,&mut content), &content), Some(PlayerId(1)), "someone else known to be a smith is who they go to");

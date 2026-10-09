@@ -19,7 +19,7 @@ impl World {
             FactName::Route=>{let edge=self.edge_between(LocationId(u16::try_from(key.a).ok()?),LocationId(u16::try_from(key.b).ok()?))?;if !map.open(edge.id){return None;}i32::from(edge.minutes)},
             _=>return None,
         };
-        Some(Belief {key:*key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false})
+        Some(Belief {origin:None,evidence:Default::default(),key:*key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false})
     }
     /// What `player` holds of `key`, to say, sell or write down: what their map shows,
     /// or else what they believe.
@@ -37,7 +37,7 @@ impl World {
         let Ok(at)=beliefs.binary_search_by_key(&key,|belief|belief.key) else {return;};
         // A way seen barred contradicts only a belief that it can be walked.
         let agrees=beliefs[at].value==seen||seen==0&&beliefs[at].value<=0;
-        if !agrees {self.learn_belief(player,Belief {key,value:seen,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+        if !agrees {self.learn_belief(player,Belief {origin:None,evidence:Default::default(),key,value:seen,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
         let beliefs=&mut self.players[player.index()].beliefs;
         if let Ok(at)=beliefs.binary_search_by_key(&key,|belief|belief.key) {beliefs.remove(at);}
     }
@@ -130,7 +130,7 @@ mod tests {
         failure
     }
     fn route(a:LocationId,b:LocationId)->FactKey {FactKey {kind:ROUTE,a:u32::from(a.0),b:u32::from(b.0)}}
-    fn told(world:&World,key:FactKey,value:i32)->Belief {Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}}
+    fn told(world:&World,key:FactKey,value:i32)->Belief {Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}}
     fn believes(world:&World,who:PlayerId,key:FactKey)->Option<i32> {world.players[who.index()].beliefs.iter().find(|belief|belief.key==key).map(|belief|belief.value)}
     fn minutes_to(world:&World,who:PlayerId,to:LocationId)->Option<u32> {crate::agent::travel_minutes(&world.observe(who),&world.content,to)}
     /// More things heard than anyone can hold, each surer and newer than anything held before.
@@ -179,7 +179,7 @@ mod tests {
         assert_eq!(world.propagation.iter().map(|record|(record.learner,record.key().kind,record.key().a,record.hops)).collect::<Vec<_>>(),[(OTHER,EXISTS,u32::from(HOLLOW.0),0)],"the first knowledge of a hidden place is on record");
         // Back in town they say so, both that the hollow is there and how long the track is; what the hearer's own map shows is not kept.
         world.players[OTHER.index()].body.location=TOWN;
-        let report=world.apply(OTHER,Turn {acts:vec![a2_protocol::Act::Tell {to:ME,facts:[route(FIELD,HOLLOW),FactKey {kind:EXISTS,a:u32::from(HOLLOW.0),b:0},route(TOWN,FIELD)].into_iter().map(|key|a2_protocol::Assertion {fact:key.into(),value:None}).collect(),via:None}],action:Action::Wait {minutes:10}});
+        let report=world.apply(OTHER,Turn {acts:vec![a2_protocol::Act::Tell {to:ME,facts:[route(FIELD,HOLLOW),FactKey {kind:EXISTS,a:u32::from(HOLLOW.0),b:0},route(TOWN,FIELD)].into_iter().map(|key|a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}).collect(),via:None}],action:Action::Wait {minutes:10}});
         assert!(report.act_failures.is_empty(),"what the map shows can be told: {:?}",report.act_failures);
         let me=&world.players[ME.index()];
         assert_eq!(me.beliefs.iter().map(|belief|(belief.key,belief.value,belief.source.clone())).collect::<Vec<_>>(),[(route(FIELD,HOLLOW),15,Source::Told(OTHER)),(FactKey {kind:EXISTS,a:u32::from(HOLLOW.0),b:0},1,Source::Told(OTHER))]);

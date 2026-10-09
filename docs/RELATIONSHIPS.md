@@ -10,7 +10,7 @@ and memories. It gives private choices consequences in an ordinary life.
 
 ## 1. Rules
 
-- Courtship, marriage, intimacy and reconciliation are between one man and one woman. Each person has at most one living,
+- Courtship, marriage, intimacy and reconciliation use each adult’s private preference (`Any`, `Men`, `Women`, or `None`) and episode consent. Gender equality is not a rejection rule. Each person has at most one living,
   active spouse. Forming a second marriage is invalid; an affair does not create
   another marriage.
 - Courtship, marriage and sexual intimacy require both people to be at least 18.
@@ -21,8 +21,8 @@ and memories. It gives private choices consequences in an ordinary life.
   encounter. Either participant can withdraw before or during a shared episode.
 - Intimacy is a private, non-graphic shared episode, presented with a fade to black
   and a brief account of its emotional aftermath.
-- Faithfulness is the marriage commitment. Consensual intimacy with someone other
-  than an active spouse breaches it. A married participant breaches their own vow;
+- A marriage proposal names whether its agreement is exclusive. Consensual intimacy with someone other
+  than an active spouse breaches an exclusive agreement. A married participant breaches their own vow;
   an unmarried partner does not acquire a spouse through the affair.
 - Separation can end a marriage. Death ends the active bond and leaves widowhood
   and its history. Remarriage becomes possible after the old bond has ended.
@@ -69,7 +69,7 @@ death, withdrawal and interruption release both without orphaned decisions.
 Native code reads its own bond and subjective knowledge of other people through
 `AgentView`. External controllers receive the same information in `Observation`.
 Gender, new proposals/actions, marriage projections and persistence need the
-appropriate version changes: controller protocol 25, world pack 45 and snapshot 44.
+appropriate version changes: controller protocol 27, world pack 52 and snapshot 47.
 Older clients, packs and snapshots are rejected by their version and fingerprint checks.
 Document measured state sizes in the architecture memory budget at that time.
 
@@ -81,7 +81,7 @@ thresholds, costs, durations, refusal rules and effects. Names and controller ki
 have no special rules. Native decisions can seek company, invite a date, propose,
 accept, decline, care for a spouse, remain faithful, pursue an affair or separate.
 
-A wedding records a publicly declared exclusive promise. The couple can choose
+A wedding records the couple’s accepted agreement; native proposals currently request exclusivity. The couple can choose
 an ordinary home and meals, help each other's work, nurse an injury, make gifts
 and revise travel plans through existing verbs. Such costs and benefits make a
 relationship matter to the raid, a craft and a household.
@@ -89,7 +89,7 @@ relationship matter to the raid, a craft and a household.
 Infidelity is a possible choice despite the promise, driven by the person's
 preferences, history and situation. It is neither an automatic random betrayal
 timer nor restricted to characters born evil. A spouse can refuse an accusation,
-seek an explanation, forgive, reconcile gradually or leave. Forgiveness does not
+seek an explanation, reconcile about a specified incident, forgive that incident privately, or leave. A reconciliation episode grants contact and a modest trust gain; it does not forgive accusations. `ForgiveIncident` is a separate unilateral act, applies only to its answered accusation receipt, and grants neither trust nor renewed consent. Forgiveness does not
 erase what happened or reset trust to its former value.
 
 ## 4. Privacy, knowledge and consequences

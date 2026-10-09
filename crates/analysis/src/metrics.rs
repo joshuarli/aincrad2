@@ -68,6 +68,7 @@ fn living_levels(world:&World,content:&Content,values:&mut BTreeMap<String,i64>)
 pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)->Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
+    values.extend(crate::social_psychology::measure(world,content));
     for (key,name) in [
         ("dates","date-kept"),("marriages","wedding"),("intimacy","intimacy-shared"),
         ("fidelity_breaches","fidelity-breached"),("discoveries","affair-discovered"),
@@ -78,7 +79,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         let count=world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count();
         values.insert(format!("relationships.{key}"),i64::try_from(count).expect("relationship receipts fit"));
     }
-    let false_accusations=world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="affair-accused"&&event.value==0).count();
+    let false_accusations=world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="affair-accused"&&!world.chronicle[..event.id.index()].iter().any(|prior|content.chronicle_kinds[prior.kind.index()].name=="fidelity-breached"&&prior.actors.first()==event.actors.get(1)&&prior.actors.get(1)==event.actors.get(2))).count();
     values.insert("relationships.false_accusations".into(),i64::try_from(false_accusations).expect("accusations fit"));
     let mut married=vec![false;world.players.len()];
     let mut remarriages=0i64;
@@ -1091,7 +1092,7 @@ mod tests {
         }
         let values=measure(&world,&content).values;
         assert_eq!((values["relationships.marriages"],values["relationships.remarriages"]),(3,2));
-        assert_eq!((values["relationships.accusations"],values["relationships.false_accusations"]),(2,1));
+        assert_eq!((values["relationships.accusations"],values["relationships.false_accusations"]),(2,2));
         assert_eq!((values["relationships.intimacy"],values["relationships.separations"],values["relationships.widowhood"]),(1,1,1));
         assert_eq!(values["relationships.fidelity_breaches"],0);
     }

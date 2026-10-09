@@ -18,15 +18,17 @@ impl World {
         let seen=Some(Sighting {at:location,time:self.time});
         // The list is taken out while the people on it are looked at, and put back as it was.
         let mut relations=std::mem::take(&mut self.players[player.index()].relations);
+        let mut losses=Vec::new();
         for edge in &mut relations {
             let other=&self.players[edge.to.index()];
-            if !other.is_alive() {edge.dead|=monument;} else if other.body.location==location {edge.seen=seen;}
+            if !other.is_alive() {if monument&&!edge.dead {edge.dead=true;losses.push(edge.to);}} else if other.body.location==location {edge.seen=seen;}
         }
         self.players[player.index()].relations=relations;
+        for dead in losses {self.known_loss(player,dead);}
     }
     /// `player` has seen `gone` die, or has it for certain: it is on their record of them, if they keep one.
     pub(crate) fn learn_death(&mut self,player:PlayerId,gone:PlayerId) {
-        if let Some(edge)=self.players[player.index()].relations.iter_mut().find(|edge|edge.to==gone) {edge.dead=true;}
+        if let Some(edge)=self.players[player.index()].relations.iter_mut().find(|edge|edge.to==gone)&&!edge.dead {edge.dead=true;self.known_loss(player,gone);}
     }
     /// What two people who talk pass each other of people. Each says what they do, which
     /// the other keeps of them, and each hears of anyone they both know: a death, a later
@@ -36,22 +38,23 @@ impl World {
         // Each speaks from what they held before the other spoke.
         let said=[self.news_for(a,b),self.news_for(b,a)];
         for ((speaker,hearer),news) in [(a,b),(b,a)].into_iter().zip(said) {
-            let relations=&mut self.players[hearer.index()].relations;
+            let mut losses=Vec::new();let relations=&mut self.players[hearer.index()].relations;
             for told in news {
                 let Ok(at)=relations.binary_search_by_key(&told.about,|edge|edge.to) else {continue;};
                 let edge=&mut relations[at];
-                edge.dead|=told.dead;
+                if told.dead&&!edge.dead {edge.dead=true;losses.push(told.about);}
                 if let Some(seen)=told.seen && edge.seen.is_none_or(|held|held.time<seen.time) {edge.seen=Some(seen);}
                 // What someone says they do is taken from them; of anyone else it is hearsay, and fills only a blank.
                 if told.occupation.is_some()&&(told.about==speaker||edge.occupation.is_none()) {edge.occupation=told.occupation;}
             }
+            for dead in losses {self.known_loss(hearer,dead);}
         }
     }
     /// The record `player` keeps of `other`, made if they keep none: a fixture's way of saying two people know each other.
     #[cfg(test)]
     pub(crate) fn acquaint(&mut self,player:PlayerId,other:PlayerId)->&mut Relationship {
         let relations=&mut self.players[player.index()].relations;
-        let at=relations.binary_search_by_key(&other,|edge|edge.to).unwrap_or_else(|at|{relations.insert(at,Relationship {fights:0,to:other,familiarity:a2_base::Permille::ZERO,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});at});
+        let at=relations.binary_search_by_key(&other,|edge|edge.to).unwrap_or_else(|at|{relations.insert(at,Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:other,familiarity:a2_base::Permille::ZERO,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});at});
         &mut relations[at]
     }
     /// What `speaker` has to say to `hearer` of themself and of the people both know.

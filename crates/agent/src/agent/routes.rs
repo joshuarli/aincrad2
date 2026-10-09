@@ -848,7 +848,7 @@ mod tests {
         content.locations[1].kind=LocationKind::Labyrinth;
         let mark=TraitId(u16::try_from(content.traits.len()).unwrap());
         let mut trait_def=TraitDef::axis(mark,"never-dungeon");trait_def.family=TraitFamily::Lifestyle;content.traits.push(trait_def);
-        content.nerve_entries.push(NerveEntryDef {id:NerveEntryId(0),fight:None,name:"never-dungeon".into(),title:"Never enter a dungeon".into(),level:1,held:true,weight:1000,need:NerveNeed::Any,effect:NerveEffect::NeverDungeon,mark,amount:0,days:0,relation:None,leans:Vec::new()});
+        content.nerve_entries.push(NerveEntryDef {persistent:false,id:NerveEntryId(0),fight:None,name:"never-dungeon".into(),title:"Never enter a dungeon".into(),level:1,held:true,weight:1000,need:NerveNeed::Any,effect:NerveEffect::NeverDungeon,mark,amount:0,days:0,relation:None,leans:Vec::new()});
         let dungeon=graph_ways(&[(0,1,1,0),(1,2,1,0)]);
         let held=subjective(&actor,&mut content);
         assert_eq!(assert_routes_match_scan(&held,&content,&dungeon,None).0[2],Some((2,LocationId(1))));
@@ -862,7 +862,7 @@ mod tests {
     fn recruitment_contact_skips_dead_friends_and_breaks_living_ties_by_id() {
         let mut content=pack();let mut actor=view();
         for (raw,affinity,dead) in [(1,900,true),(3,500,false),(2,500,false)] {
-            actor.relationships.push(RelationshipStatus {fights:0,player:PlayerId(raw),affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,seen:Some(Sighting {at:LocationId(1),time:SimTime::ZERO}),dead,occupation:None,memories:vec![]});
+            actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:PlayerId(raw),affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,seen:Some(Sighting {at:LocationId(1),time:SimTime::ZERO}),dead,occupation:None,memories:vec![]});
         }
         let held=subjective(&actor,&mut content);
         assert_eq!(friend(&held),Some(PlayerId(2)),"remembering a dead friend cannot direct a recruitment trip");
@@ -882,7 +882,7 @@ mod tests {
         content.floors=vec![floor(1,vec![LocationId(0),LocationId(1),LocationId(2)]),floor(2,vec![LocationId(3)]),floor(3,vec![LocationId(4)])];
         let mut actor=view();actor.me.col=5;
         actor.here.routes=vec![RouteStatus {to:LocationId(3),minutes:0,fee:5},RouteStatus {to:LocationId(4),minutes:20,fee:0}];
-        actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(2),a:3,b:4},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
+        actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind:FactKindId(2),a:3,b:4},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
         let seen=subjective(&actor,&mut content);let routes=shortest_routes(&seen,&content);
         assert_eq!(routes[3],Some((0,LocationId(3))));assert_eq!(routes[4],Some((20,LocationId(4))),"two fares require ten col");
         actor.me.col=10;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[4],Some((0,LocationId(3))));
@@ -891,7 +891,7 @@ mod tests {
         actor.here.routes.clear();actor.beliefs.clear();actor.map.ways=vec![MapWay {from:LocationId(0),to:LocationId(3),minutes:0,open:true}];actor.me.col=5;
         let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[3],Some((0,LocationId(3))));
         actor.me.col=4;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[3],None);
-        actor.map.ways.clear();actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(2),a:0,b:1},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
+        actor.map.ways.clear();actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind:FactKindId(2),a:0,b:1},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
         let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[1],None,"zero minutes cannot invent a same-floor teleport");
     }
 
@@ -947,7 +947,7 @@ mod tests {
         actor.here.players[0].raid = Some(RaidId(0));
         actor.here.players[1].raid = Some(RaidId(0));
         assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 5000);
-        actor.relationships.push(RelationshipStatus {fights:0, player: PlayerId(1), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(1), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
         assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 3000);
         actor.relationships[0].dead = false;
         actor.relationships[0].trust = -1;
@@ -993,7 +993,7 @@ mod tests {
         let template = content.locations[1].clone();
         for id in 3..9 { content.locations.push(LocationDef { id: LocationId(id), name: format!("place-{id}"), ..template.clone() }); }
         let places = content.locations.len() as u32;
-        let told = |kind: u16, a: u32, b: u32, value: i32, confidence: i32| BeliefStatus { fact: FactRef { kind: FactKindId(kind), a, b }, value, confidence: Permille::new(confidence), ..zone_belief(0, 0) };
+        let told = |kind: u16, a: u32, b: u32, value: i32, confidence: i32| BeliefStatus {retained_confidence:Permille::new(confidence),evidence:Default::default(), fact: FactRef { kind: FactKindId(kind), a, b }, value, confidence: Permille::new(confidence), ..zone_belief(0, 0) };
         let (mut routed, mut unreachable, mut tied) = (0, 0, 0);
         for seed in 0..400u64 {
             let mut rng = a2_base::rng::stream(seed, 7, 0, 0);

@@ -234,8 +234,10 @@ contract! {
     pub struct RegistryEntry {pub person:PlayerId,pub deed:DeedKindId,pub count:i32}
     pub struct RegistryStatus {pub day:u32,pub names:Vec<RegistryEntry>,pub guilds:Vec<crate::GuildRegistryEntry>}
     // One night's recovery block ends at a minute; longer poor sleep ends on a day.
+    pub struct LossStatus {pub deceased:PlayerId,pub learned:SimTime,pub event:EventId,pub bond:i16,pub acute_until:u32,pub supported:Option<EventId>}
     #[derive(Default)]
-    pub struct NerveStatus {pub poor_sleep_until:Option<u32>,pub no_rest_until:Option<SimTime>,pub unfed_until:Option<u32>,pub asked_turnback:bool,pub level:u8,pub highest:u8,pub armed:u8,pub breaks:[u16;5],pub holds:[u16;5],pub marks:Vec<SheetTrait>,pub light_until:Option<SimTime>,pub confided_day:Option<u32>,pub collapse_until:Option<u32>,pub wandering_until:Option<u32>}
+    pub struct NerveStatus {
+        pub support_available:bool,pub losses:Vec<LossStatus>,pub background_loss_until:u32,pub poor_sleep_until:Option<u32>,pub no_rest_until:Option<SimTime>,pub unfed_until:Option<u32>,pub asked_turnback:bool,pub level:u8,pub highest:u8,pub armed:u8,pub breaks:[u16;5],pub holds:[u16;5],pub marks:Vec<SheetTrait>,pub light_until:Option<SimTime>,pub confided_day:Option<u32>,pub collapse_until:Option<u32>,pub wandering_until:Option<u32>}
 
     pub struct SelfStatus {
         pub romance:crate::RomanceStatus,
@@ -386,7 +388,24 @@ contract! {
         Guide { author: PlayerId, item: ItemId },
     }
 
+    /// A source and its stated observation time. Unknown times stay unknown.
+    #[derive(Copy, PartialOrd, Ord)]
+    pub struct EvidenceId {pub actor:PlayerId,pub at:SimTime}
+
+    #[derive(Default)]
+    pub struct EvidenceStatus {
+        pub known_origin:Option<EvidenceId>,
+        pub observed_at:Option<SimTime>,
+        pub received:Option<EvidenceId>,
+        pub prior_receipts:[Option<EvidenceId>;4],
+        pub support:[Option<EvidenceId>;4],
+        pub repetitions:u16,
+        pub observed_remainder:u32,
+    }
+
     pub struct BeliefStatus {
+        pub retained_confidence:Permille,
+        pub evidence:EvidenceStatus,
         pub fact: FactRef,
         pub value: i32,
         pub confidence: Permille,
@@ -413,6 +432,8 @@ contract! {
     /// whether they are known to be dead, and what they are held to do. Nothing of the
     /// kind is kept of anyone a person has no relationship with.
     pub struct RelationshipStatus {
+    /// Information, craft, care and promise reliability; integrity remains trust.
+    pub reliability:[i16;4],pub routine_kept:u16,pub routine_broken:u16,
         pub fights:u16,
         pub player: PlayerId,
         pub affinity: i16,

@@ -134,7 +134,7 @@ impl World {
             }
             if let Some(kind)=fact {
                 for member in self.living_members(&members) {
-                    self.learn_with_causes(member,Belief {key:FactKey {kind,a:u32::from(boss.id.0),b:u32::from(number)},value:i32::from(authored.pattern.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[attempt]);
+                    self.learn_with_causes(member,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(boss.id.0),b:u32::from(number)},value:i32::from(authored.pattern.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[attempt]);
                 }
             }
         }
@@ -260,7 +260,7 @@ pub(crate) mod tests {
         for player in 0..world.players.len() {
             for (phase,&pattern) in phases.iter().enumerate() {
                 let key=FactKey {kind:FactKindId(0),a:0,b:u32::try_from(phase+1).unwrap()};
-                world.learn(PlayerId(u32::try_from(player).unwrap()),Belief {key,value:pattern,confidence:Permille::ONE,source:Source::Told(PlayerId(0)),hops:1,learned:SimTime::ZERO,contested:false});
+                world.learn(PlayerId(u32::try_from(player).unwrap()),Belief {origin:None,evidence:Default::default(),key,value:pattern,confidence:Permille::ONE,source:Source::Told(PlayerId(0)),hops:1,learned:SimTime::ZERO,contested:false});
             }
         }
     }

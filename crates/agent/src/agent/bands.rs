@@ -52,7 +52,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         content.bands=a2_content::BandRules {names:vec!["Company".into()],loot:a2_base::GroupLoot::ByTurn,dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
         actor.me.group=Some(recruiting_group());
         actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:candidate,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
-        actor.relationships.push(RelationshipStatus {fights:0,player:candidate,affinity:200,trust:300,respect:0,familiarity:Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:candidate,affinity:200,trust:300,respect:0,familiarity:Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
         let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
         assert!(chosen.contains(&Act::FoundBand {to:candidate}));
         let guild=actor.me.group.as_mut().unwrap();guild.leader=Some(actor.me.id);guild.guild.rank=GuildRank::Leader;guild.guild.officers[0].person=PlayerId(1);
@@ -72,7 +72,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         content.bands=a2_content::BandRules {names:vec!["Company".into()],loot:a2_base::GroupLoot::ByTurn,dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
         actor.me.group=Some(recruiting_group());
         actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:Some(GuildRank::Member),spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:Some(GroupId(1)),hurt:Default::default(),player:candidate,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
-        actor.relationships.push(RelationshipStatus {fights:0,player:candidate,affinity:200,trust:300,respect:0,familiarity:Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:candidate,affinity:200,trust:300,respect:0,familiarity:Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
         let chosen=|actor:&Observation,content:&mut Content| {let held=subjective(actor,content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,content),content,&mut chosen);chosen};
         assert!(chosen(&actor,&mut content).contains(&Act::FoundBand {to:candidate}),"registered recruiters can offer a consenting transfer");
         actor.me.group.as_mut().unwrap().guild.level=0;
@@ -102,11 +102,11 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         content.resolve_runtime().unwrap();
         for id in [PlayerId(1),PlayerId(2)] {
             actor.here.players.push(a2_protocol::PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:id,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
-            actor.relationships.push(a2_protocol::RelationshipStatus {fights:0,player:id,affinity:200,trust:300,respect:0,familiarity:Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+            actor.relationships.push(a2_protocol::RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:id,affinity:200,trust:300,respect:0,familiarity:Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
         }
         let held=subjective(&actor,&mut content);let mut selected=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut selected);
         assert_eq!(selected,vec![Act::FoundBand {to:PlayerId(1)}]);
-        actor.beliefs.push(BeliefStatus {fact:FactRef {kind,a:2,b:0},value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(1)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});
+        actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind,a:2,b:0},value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(1)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});
         actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
         let held=subjective(&actor,&mut content);let mut selected=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut selected);
         assert_eq!(selected,vec![Act::FoundBand {to:PlayerId(2)}]);
@@ -116,7 +116,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         content.bands=a2_content::BandRules {names:vec!["Company".into()],loot:a2_base::GroupLoot::ByTurn,dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
         for id in [PlayerId(1),PlayerId(2)] {
             actor.here.players.push(a2_protocol::PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:id,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
-            actor.relationships.push(a2_protocol::RelationshipStatus {fights:0,player:id,affinity:200,trust:300,respect:0,familiarity:a2_base::Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+            actor.relationships.push(a2_protocol::RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:id,affinity:200,trust:300,respect:0,familiarity:a2_base::Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
         }
         actor.here.players[0].group=Some(a2_base::ids::GroupId(0));
         let view=subjective(&actor,&mut content);let mut selected=Vec::new();acts(&Deliberation::new(&view,&content),&content,&mut selected);

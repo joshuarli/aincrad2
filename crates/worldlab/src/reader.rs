@@ -159,6 +159,8 @@ impl Reader<'_> {
         let (me,content)=(&self.view.me,self.content());
         let mut lines=vec![format!("{} ({}){} · level {} · {} of {} XP toward the next · {} col",me.name,me.id.0,if me.alive {""} else {" · dead"},me.level,me.xp,me.xp_next,me.col)];
         lines.extend(self.sheet());
+        if let Some(group)=&me.group {let held=&group.guild.standing;lines.push(format!("Guild judgment: legitimacy {}, regard {}, dependency {}, coercion {}, grievance {}; known alternative {}",held.legitimacy,held.leader,held.dependency,held.coercion,held.grievances,held.outside_option.map_or_else(||"none".into(),|at|self.place(at))));}
+        lines.push(format!("Support availability: {}",if me.nerve.support_available {"available"}else{"declined"}));
         lines.push(format!("Gender: {}",me.gender.name()));
         if let Some(bond)=&me.romance.marriage {
             lines.push(format!("Married to {} since {}",self.who(bond.other(me.id).expect("own bond names the observer")),Self::clock(bond.began)));
@@ -246,7 +248,8 @@ impl Reader<'_> {
         let mut lines=Vec::new();
         if !leisure.lifestyle.is_empty() {lines.push(format!("Ways of life: {}",each(&leisure.lifestyle,|held|character::held(content,held.kind,held.level))));}
         if let Some(until)=leisure.withdrawn_until {lines.push(format!("Nerve broken: will not leave town before day {until}"));}
-        if let Some(until)=leisure.mourning_until {lines.push(format!("Mourning until day {until}: stress does not fade"));}
+        if let Some(until)=leisure.mourning_until {lines.push(format!("Acute mourning through day {until}; activity and remembrance can coexist"));}
+        for loss in &self.view.me.nerve.losses {lines.push(format!("Loss: {}, learned day {}{}",self.who(loss.deceased),loss.learned.day(),if loss.supported.is_some() {" · shared remembrance"}else{""}));}
         if let Some(outing)=&leisure.outing {lines.push(format!("Outing kept with {}: {}, to be had before {}",self.who(outing.with),pastime(outing.pastime),Self::clock(outing.until)));}
         if !leisure.recent.is_empty() {lines.push(format!("Lately: {}{}",each(&leisure.recent,|had|format!("{} on day {}",pastime(had.pastime),had.day)),if leisure.minutes_today>0 {format!("; {} today",scales::duration(u32::from(leisure.minutes_today)))} else {String::new()}));}
         lines
@@ -299,6 +302,8 @@ impl Reader<'_> {
         if let Some(career)=known.occupation {said.push_str(&format!(" · {}",self.content().careers[career.index()].name));}
         if let Some(seen)=known.seen {said.push_str(&format!(" · last seen in {} on day {}",self.place(seen.at),seen.time.day()));}
         if known.dead {said.push_str(" · dead");}
+        if known.routine_kept>0||known.routine_broken>0 {said.push_str(&format!(" · {} kept and {} broken promises (aggregate)",known.routine_kept,known.routine_broken));}
+        said.push_str(&format!(" · reliability: information {}, craft {}, care {}, promises {}",known.reliability[0],known.reliability[1],known.reliability[2],known.reliability[3]));
         said
     }
     fn relationships(&self)->Vec<String> {
@@ -489,13 +494,13 @@ mod tests {
     #[test]
     fn relationship_reading_uses_the_observers_bonds_and_sourced_claims() {
         let world=world();let mut view=world.observe(PlayerId(0));
-        view.me.romance.marriage=Some(MarriageStatus {id:MarriageId(0),husband:PlayerId(0),wife:PlayerId(1),began:SimTime::ZERO,ended:None});
-        view.me.romance.previous.push(MarriageStatus {id:MarriageId(1),husband:PlayerId(0),wife:PlayerId(2),began:SimTime::ZERO,ended:Some((SimTime(60),MarriageEnd::Death))});
+        view.me.romance.marriage=Some(MarriageStatus {exclusive:true,id:MarriageId(0),first_spouse:PlayerId(0),second_spouse:PlayerId(1),began:SimTime::ZERO,ended:None});
+        view.me.romance.previous.push(MarriageStatus {exclusive:true,id:MarriageId(1),first_spouse:PlayerId(0),second_spouse:PlayerId(2),began:SimTime::ZERO,ended:Some((SimTime(60),MarriageEnd::Death))});
         let status=Inspect::Status.read(&view,&world);
         assert!(status.contains(&format!("Married to {} (1)",world.player_name(PlayerId(1)))));
         assert!(status.contains("Previous marriage")&&status.contains("ended by death"));
         assert!(!Inspect::Relationships.read(&view,&world).contains("Claim about"));
-        view.me.romance.evidence.push(AffairBelief {accused:PlayerId(1),lover:PlayerId(3),claim:true,confidence:a2_base::Permille::new(650),source:AffairSource::Rumor {speaker:PlayerId(2),event:EventId(7)},
+        view.me.romance.evidence.push(AffairBelief {incident:None,accused:PlayerId(1),lover:PlayerId(3),claim:true,confidence:a2_base::Permille::new(650),source:AffairSource::Rumor {speaker:PlayerId(2),event:EventId(7)},
             learned:SimTime::ZERO,confronted:false,answered:false,forgiven:false,disclosed:false});
         let claims=Inspect::Relationships.read(&view,&world);
         assert!(claims.contains("Claim about")&&claims.contains("confidence 65%")&&claims.contains("a rumor from"));

@@ -102,7 +102,7 @@ fixture "withdrawn-again-and-again" {
 storylet "intimacy-then-vow" {
     kind "observe"
     stage "intimacy" { kind "intimacy-shared"; bind "lover" "a"; bind "partner" "b"; }
-    stage "vow" { kind "wedding"; bind "husband" "a"; bind "wife" "b"; within "intimacy" days=20 }
+    stage "vow" { kind "wedding"; bind "first_spouse" "a"; bind "second_spouse" "b"; within "intimacy" days=20 }
     cast "a" "b"
     weight 800
     told "a" "Grew close to {b}, and married them."
@@ -111,8 +111,8 @@ storylet "intimacy-then-vow" {
 }
 fixture "intimacy-then-vow" {
     event "close" kind="intimacy-shared" day=1 { lover 1; partner 2; promise 0 }
-    event "wed" kind="wedding" day=6 { husband 1; wife 2; promise 1; bond 0 }
-    event "other" kind="wedding" day=7 { husband 3; wife 4; promise 2; bond 1 }
+    event "wed" kind="wedding" day=6 { first_spouse 1; second_spouse 2; promise 1; bond 0 }
+    event "other" kind="wedding" day=7 { first_spouse 3; second_spouse 4; promise 2; bond 1 }
     expect "wed" 1 2
     miss "other" at="intimacy"
 }

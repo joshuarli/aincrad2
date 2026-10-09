@@ -46,6 +46,7 @@ stress-cause "clear-day" { title "A clear day"; }
 stress-cause "inspiration" { title "Inspiration"; }
 
 nerve "rules" {
+    support-fatigue 12
     gain-share 500
     shaken-morale 800
     level 20 "uneasy"
@@ -92,7 +93,6 @@ nerve "rules" {
     level-effect 4 "yield:foraging" -150
     hold-odds 80
     resolve-step 12
-    mark-penalty 2
     reprieve-minutes 60
     comfort-eases 3
     bath-share 500
@@ -111,6 +111,7 @@ nerve-entry "bad-night" {
     title "Bad night"
     level 1
     held #false
+    persistent #false
     weight 100
     needs "any"
     effect "bad-night"
@@ -123,16 +124,17 @@ nerve-entry "bad-night" {
 trait "light-sleeper" {
     family "lifestyle"
     title "Light sleeper"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Light sleeper"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="hp-recovery" kind="scale" amount=-30 per-level=#true
 }
 
 nerve-entry "snapped" {
-    title "Snapped"
+    title "Irritable"
     level 1
     held #false
+    persistent #false
     weight 100
     needs "company"
     effect "snap"
@@ -146,9 +148,9 @@ nerve-entry "snapped" {
 trait "short-tempered" {
     family "lifestyle"
     title "Short tempered"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Short tempered"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="warmth-gain" kind="scale" amount=-30 per-level=#true
 }
 
@@ -157,6 +159,7 @@ nerve-entry "off-food" {
     title "Off food"
     level 1
     held #false
+    persistent #false
     weight 100
     needs "any"
     effect "off-food"
@@ -169,9 +172,9 @@ nerve-entry "off-food" {
 trait "picky" {
     family "lifestyle"
     title "Picky"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Picky"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="plain-food" kind="scale" amount=-40 per-level=#true
 }
 
@@ -180,6 +183,7 @@ nerve-entry "shaking-hand" {
     title "Shaking hand"
     level 1
     held #false
+    persistent #false
     weight 100
     needs "any"
     effect "shaking-hand"
@@ -192,16 +196,17 @@ nerve-entry "shaking-hand" {
 trait "unsteady" {
     family "lifestyle"
     title "Unsteady"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Unsteady"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="reach:smithing" kind="scale" amount=-20 per-level=#true
 }
 
 nerve-entry "quarrel" {
-    title "Quarrel"
+    title "Resentful"
     level 2
     held #false
+    persistent #false
     weight 100
     needs "warm"
     effect "quarrel"
@@ -215,9 +220,9 @@ nerve-entry "quarrel" {
 trait "holds-grudges" {
     family "lifestyle"
     title "Holds grudges"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Holds grudges"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="warmth-gain" kind="scale" amount=-80 per-level=#true
 }
 
@@ -226,6 +231,7 @@ nerve-entry "night-of-it" {
     title "Night of it"
     level 2
     held #false
+    persistent #false
     weight 100
     needs "tavern"
     effect "drink"
@@ -238,16 +244,17 @@ nerve-entry "night-of-it" {
 trait "a-thirst" {
     family "lifestyle"
     title "A thirst"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "A thirst"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="habit-gain:alcohol" kind="scale" amount=100 per-level=#true
 }
 
 nerve-entry "let-down" {
-    title "Let down"
+    title "Doubtful of keeping up"
     level 2
     held #false
+    persistent #false
     weight 100
     needs "owed"
     effect "let-down"
@@ -260,9 +267,9 @@ nerve-entry "let-down" {
 trait "unreliable-in-a-pinch" {
     family "lifestyle"
     title "Unreliable in a pinch"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Unreliable in a pinch"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="persuasion" kind="scale" amount=-30 per-level=#true
     modifier stat="duty-weight" kind="scale" amount=-100 per-level=#true
 }
@@ -272,6 +279,7 @@ nerve-entry "bad-dreams" {
     title "Bad dreams"
     level 2
     held #false
+    persistent #false
     weight 100
     needs "any"
     effect "dreams"
@@ -284,9 +292,9 @@ nerve-entry "bad-dreams" {
 trait "dreams-of-it" {
     family "lifestyle"
     title "Dreams of it"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Dreams of it"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="rest-rate" kind="scale" amount=-40 per-level=#true
 }
 
@@ -294,6 +302,7 @@ nerve-entry "acquired-fear" {
     title "Acquired fear"
     level 3
     held #false
+    persistent #false
     weight 100
     needs "wild"
     effect "fear"
@@ -309,6 +318,7 @@ nerve-entry "gambled" {
     title "Gambled"
     level 3
     held #false
+    persistent #false
     weight 100
     needs "tavern"
     effect "gamble"
@@ -321,17 +331,18 @@ nerve-entry "gambled" {
 trait "chases-losses" {
     family "lifestyle"
     title "Chases losses"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Chases losses"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="enjoys:dice" kind="scale" amount=80 per-level=#true
 }
 
 nerve-entry "walked-out" {
     fight "run"
-    title "Walked out"
+    title "Urge to leave"
     level 4
     held #false
+    persistent #true
     weight 100
     needs "party"
     effect "walk-out"
@@ -344,16 +355,17 @@ nerve-entry "walked-out" {
 trait "a-leaver" {
     family "lifestyle"
     title "A leaver"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "A leaver"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="persuasion" kind="scale" amount=-50 per-level=#true
 }
 
 nerve-entry "turned-on-friend" {
-    title "Turned on friend"
+    title "Suspicious of a friend"
     level 4
     held #false
+    persistent #true
     weight 100
     needs "warm"
     effect "accuse"
@@ -367,17 +379,18 @@ nerve-entry "turned-on-friend" {
 trait "suspicious" {
     family "lifestyle"
     title "Suspicious"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Suspicious"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="trust-gain" kind="scale" amount=-80 per-level=#true
 }
 
 nerve-entry "gave-up-craft" {
     fight "drop"
-    title "Gave up craft"
+    title "Discouraged in craft"
     level 4
     held #false
+    persistent #true
     weight 100
     needs "skill"
     effect "lose-skill"
@@ -390,9 +403,9 @@ nerve-entry "gave-up-craft" {
 trait "lost-the-heart" {
     family "lifestyle"
     title "Lost the heart"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Lost the heart"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="proficiency-gain:smithing" kind="scale" amount=-80 per-level=#true
 }
 
@@ -400,6 +413,7 @@ nerve-entry "clinging" {
     title "Clinging"
     level 4
     held #false
+    persistent #true
     weight 100
     needs "company"
     effect "cling"
@@ -413,9 +427,9 @@ nerve-entry "clinging" {
 trait "clinging" {
     family "lifestyle"
     title "Clinging"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Clinging"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="proposal-value" kind="scale" amount=80 per-level=#true
 }
 
@@ -424,6 +438,7 @@ nerve-entry "solitary" {
     title "Solitary"
     level 4
     held #false
+    persistent #true
     weight 100
     needs "any"
     effect "solitary"
@@ -436,17 +451,18 @@ nerve-entry "solitary" {
 trait "solitary" {
     family "lifestyle"
     title "Solitary"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Solitary"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="warmth-gain" kind="scale" amount=-80 per-level=#true
     modifier stat="proposal-value" kind="scale" amount=-150 per-level=#true
 }
 
 nerve-entry "struck" {
-    title "Struck"
+    title "Urge to strike"
     level 4
     held #false
+    persistent #true
     weight 100
     needs "hard-heart"
     effect "strike"
@@ -459,9 +475,9 @@ nerve-entry "struck" {
 trait "hard-hearted" {
     family "lifestyle"
     title "Hard hearted"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Hard hearted"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="warmth-gain" kind="scale" amount=-80 per-level=#true
 }
 
@@ -470,6 +486,7 @@ nerve-entry "collapse" {
     title "Collapse"
     level 5
     held #false
+    persistent #true
     weight 100
     needs "any"
     effect "collapse"
@@ -482,9 +499,9 @@ nerve-entry "collapse" {
 trait "fragile" {
     family "lifestyle"
     title "Fragile"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Fragile"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="steadiness" kind="flat" amount=-2 per-level=#true
 }
 
@@ -493,6 +510,7 @@ nerve-entry "done-dungeon" {
     title "Done dungeon"
     level 5
     held #false
+    persistent #true
     weight 100
     needs "any"
     effect "never-dungeon"
@@ -505,15 +523,16 @@ nerve-entry "done-dungeon" {
 trait "done-with-it" {
     family "lifestyle"
     title "Done with it"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Done with it"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
 }
 
 nerve-entry "wandered" {
-    title "Wandered"
+    title "Distracted"
     level 5
     held #false
+    persistent #true
     weight 100
     needs "exit"
     effect "wander"
@@ -526,9 +545,9 @@ nerve-entry "wandered" {
 trait "a-wanderer" {
     family "lifestyle"
     title "A wanderer"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "A wanderer"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
 }
 
 nerve-entry "went-cold" {
@@ -536,6 +555,7 @@ nerve-entry "went-cold" {
     title "Went cold"
     level 5
     held #false
+    persistent #true
     weight 100
     needs "any"
     effect "cold"
@@ -548,9 +568,9 @@ nerve-entry "went-cold" {
 trait "callous" {
     family "lifestyle"
     title "Callous"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Callous"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="stress-gain:friend-died" kind="scale" amount=-350 per-level=#true
     modifier stat="stress-gain:saw-death" kind="scale" amount=-350 per-level=#true
     modifier stat="warmth-gain" kind="scale" amount=-350 per-level=#true
@@ -560,6 +580,7 @@ nerve-entry "steady-hands" {
     title "Steady hands"
     level 1
     held #true
+    persistent #false
     weight 100
     needs "any"
     effect "hold"
@@ -574,6 +595,7 @@ nerve-entry "clear-headed" {
     title "Clear headed"
     level 2
     held #true
+    persistent #false
     weight 100
     needs "any"
     effect "hold"
@@ -586,9 +608,9 @@ nerve-entry "clear-headed" {
 trait "clear-headed" {
     family "lifestyle"
     title "Clear headed"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Clear headed"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="xp-gain" kind="scale" amount=30 per-level=#true
 }
 
@@ -596,6 +618,7 @@ nerve-entry "unbowed" {
     title "Unbowed"
     level 3
     held #true
+    persistent #false
     weight 100
     needs "any"
     effect "hold"
@@ -608,9 +631,9 @@ nerve-entry "unbowed" {
 trait "unbowed" {
     family "lifestyle"
     title "Unbowed"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Unbowed"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="stress-gain" kind="scale" amount=-30 per-level=#true
 }
 
@@ -618,6 +641,7 @@ nerve-entry "iron" {
     title "Iron"
     level 4
     held #true
+    persistent #true
     weight 100
     needs "any"
     effect "hold"
@@ -630,9 +654,9 @@ nerve-entry "iron" {
 trait "iron" {
     family "lifestyle"
     title "Iron"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Iron"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="stress-fade" kind="scale" amount=50 per-level=#true
 }
 
@@ -640,6 +664,7 @@ nerve-entry "came-through-it" {
     title "Came through it"
     level 5
     held #true
+    persistent #true
     weight 100
     needs "any"
     effect "hold"
@@ -652,21 +677,26 @@ nerve-entry "came-through-it" {
 trait "came-through-it" {
     family "lifestyle"
     title "Came through it"
-    describe "A permanent change left by strain."
+    describe "An adaptation to an experienced episode; ordinary responses recover."
     levels "Came through it"
-    earned-by "An armed crossing leaves or deepens this permanent mark."
+    earned-by "An experienced crossing can activate this response; persistence is authored on its entry."
     modifier stat="steadiness" kind="flat" amount=2 per-level=#true
 }
 
-nerve-entry "fear-water" { title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-deep-water"; amount 0; days 0; }
+nerve-entry "fear-water" {
+    persistent #false; title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-deep-water"; amount 0; days 0; }
 
-nerve-entry "fear-heights" { title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-heights"; amount 0; days 0; }
+nerve-entry "fear-heights" {
+    persistent #false; title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-heights"; amount 0; days 0; }
 
-nerve-entry "fear-insects" { title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-insects"; amount 0; days 0; }
+nerve-entry "fear-insects" {
+    persistent #false; title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-insects"; amount 0; days 0; }
 
-nerve-entry "fear-blood" { title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-blood"; amount 0; days 0; }
+nerve-entry "fear-blood" {
+    persistent #false; title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-blood"; amount 0; days 0; }
 
 nerve-entry "overwhelming-dreams" {
+    persistent #false;
     fight "freeze"
     title "Overwhelming dreams"; level 3; held #false; weight 50; needs "any"; effect "dreams"; mark "dreams-of-it"; amount 0; days 7; }
 

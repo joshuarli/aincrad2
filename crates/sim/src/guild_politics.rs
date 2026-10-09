@@ -14,7 +14,17 @@ impl World {
     pub(crate) fn guild_standing(&self,who:PlayerId)->GuildStanding {
         let Some(member)=self.players[who.index()].group else{return GuildStanding::default();};
         let [benefits,costs,leader,grievances,name]=member.standing_terms;
-        GuildStanding {total:member.standing,benefits,costs,leader,grievances,name}
+        let person=&self.players[who.index()];let group=&self.groups[member.group.index()];
+        let rights=self.guild_voters(member.group).contains(&who);
+        // Charter rights and an actually retained grievance are separate from liking.
+        let legitimacy=if rights&&member.grievance==0 {self.content.guilds.standing_benefit}else{0};
+        let mut reachable=std::collections::BTreeSet::from([person.body.location]);
+        loop {let before=reachable.len();for way in person.map.ways().filter(|way|person.map.open(*way)) {let edge=&self.content.edges[way.index()];if reachable.contains(&edge.from)||reachable.contains(&edge.to) {reachable.insert(edge.from);reachable.insert(edge.to);}}if reachable.len()==before {break;}}
+        // A visited town's public inn offer is a known bed, if reachable and affordable.
+        let outside_option=person.map.places().filter(|at|*at!=group.address&&reachable.contains(at)).filter(|at|self.content.locations[at.index()].safe&&self.content.locations[at.index()].inn_price>0&&u32::from(self.content.locations[at.index()].inn_price)<=person.wallet).min();
+        let dependency=if outside_option.is_none()&&person.home.dwelling.is_some_and(|home|group.guild.halls.contains(&home)) {self.content.guilds.standing_benefit}else{0};
+        let coercion=if group.leader.is_some_and(|leader|person.beliefs.iter().any(|belief|self.content.runtime.fact_name(belief.key.kind)==Some(FactName::PlayerAttacked)&&belief.key.a==who.0&&belief.key.b==leader.0&&belief.value!=0&&belief.confidence.get()>=self.content.tuning.assumption_confidence)) {self.content.guilds.standing_cost}else{0};
+        GuildStanding {total:term(i64::from(member.standing)+i64::from(legitimacy)+i64::from(dependency)+i64::from(coercion)),benefits,costs,leader,grievances,name,legitimacy,dependency,coercion,outside_option}
     }
 
     /// Every term comes from this member's own use, payments and held judgments.
@@ -119,11 +129,9 @@ impl World {
         self.groups[group.index()].guild.meeting=None;
         if !won&&meeting.proposed_rule.is_none() {
             let members=self.groups[group.index()].members.clone();for member in members {self.guild_finish_backing(member,group,meeting.challenger,OStatus::Broken(BreakReason::NoShow));}
-            if self.groups[group.index()].members.contains(&meeting.challenger)&&self.groups[group.index()].leader!=Some(meeting.challenger) {
-                let leader=self.groups[group.index()].leader.expect("failed challenge leaves incumbent");
-                self.leave_group(meeting.challenger,GroupLeaveReason::Dismissed).expect("challenger is not the last member");
-                self.guild_event(leader,group,PoliticsEvent::CastOut as u8,Some(meeting.challenger),0);
-            }
+            // Losing a lawful challenge is not a membership offense. A leader who
+            // wants a sanction must use the existing, authorized dismissal action.
+
         }
     }
 
@@ -182,7 +190,7 @@ impl World {
         self.commit_proposal(from,to,Proposal::GuildBacking {challenger,bribe},(window,None,obligations),via)?;
         let event=self.guild_event(from,group,PoliticsEvent::Plot as u8,Some(to),0);
         let kind=self.content.runtime.fact(FactName::Plot).expect("guild politics requires its plot fact");
-        for who in [from,to] {self.learn_with_causes(who,Belief {key:FactKey {kind,a:group.0,b:challenger.0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
+        for who in [from,to] {self.learn_with_causes(who,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:group.0,b:challenger.0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
         Ok(())
     }
 
@@ -358,8 +366,12 @@ impl World {
     pub(crate) fn cast_out(&mut self,who:PlayerId,member:PlayerId)->Result<(),Failure> {
         let group=self.guild_power(who,GuildPower::Recruiter)?;
         if who==member||self.groups[group.index()].leader==Some(member)||!self.groups[group.index()].members.contains(&member) {return Err(Failure::InvalidParams);}
+        self.pay_sink(who,self.content.guilds.dismissal_cost,crate::ledger::MoneySink::Service)?;
         self.leave_group(member,GroupLeaveReason::Dismissed)?;
-        self.guild_event(who,group,PoliticsEvent::CastOut as u8,Some(member),0);Ok(())
+        let event=self.guild_event(who,group,PoliticsEvent::CastOut as u8,Some(member),0);
+        let dissenters:Vec<_>=self.groups[group.index()].members.iter().copied().filter(|other|*other!=who&&self.players[other.index()].relations.iter().any(|tie|tie.to==member&&tie.friend)).collect();
+        for other in dissenters {self.guild_grievance(other,3,Some(who),event);}
+        Ok(())
     }
 
     /// The crime resolver supplies the marks; this module has no separate crime truth.
@@ -416,6 +428,7 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    include!("guild_campaign_tests.rs");
     use super::*;
     use crate::guilds::tests::accept;
 
@@ -507,7 +520,7 @@ mod tests {
         let mut world=world(3);guild(&mut world,GuildRule::Assembly);backing(&mut world,PlayerId(1),PlayerId(2),0);
         world.call_guild_meeting(PlayerId(1),PlayerId(1)).unwrap();world.guild_vote(PlayerId(1),true).unwrap();
         world.time=world.time.plus_minutes(60);world.queue.retain(|(at,_),_|*at>=world.time);world.guild_meeting_review(GroupId(0));
-        assert_eq!(world.groups[0].leader,Some(PlayerId(0)));assert!(world.players[1].group.is_none());assert!(world.groups[0].guild.meeting.is_none());
+        assert_eq!(world.groups[0].leader,Some(PlayerId(0)));assert_eq!(world.players[1].group.unwrap().group,GroupId(0));assert!(world.groups[0].guild.meeting.is_none());
         world.validate_invariants().unwrap();
     }
 
@@ -591,7 +604,7 @@ mod tests {
         let kind=FactKindId(u16::try_from(content.facts.len()).unwrap());
         content.facts.push(a2_content::FactKindDef {id:kind,name:"guild-deed".into(),args:vec![a2_content::FactType::Group,a2_content::FactType::Deed],value:a2_content::FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:false,floor:0,cap:64});
         content.deeds.push(a2_content::DeedDef {id:DeedKindId(0),name:"renowned-work".into(),describe:String::new(),witness:a2_content::DeedWitness::Actors,unit:a2_content::DeedUnit::Event,every:1,weight:100,regard:0,news:Permille::ONE,decay_per_day:0});content.resolve_runtime().unwrap();
-        world.players[0].beliefs.push(Belief {key:FactKey {kind,a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+        world.players[0].beliefs.push(Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
         world.groups[0].guild.shelter=true;world.groups[0].guild.standards.push(GuildStandard::BloodOath);
         world.guild_review_shelter(GroupId(0),false,false);assert!(!world.groups[0].guild.red);assert_eq!(world.groups[0].guild.prestige,100);
         world.guild_review_shelter(GroupId(0),true,false);assert!(!world.groups[0].guild.red);assert_eq!(world.groups[0].guild.prestige,75);

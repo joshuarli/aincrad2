@@ -230,7 +230,7 @@ fn campaign_readings(context:&Context<'_>,world:&World,cache:&mut BTreeMap<Fight
     rows[21]=living_receipts(world,"date-kept",2);
     rows[22]=measurement(world.players.iter().filter(|person|person.is_alive()&&person.romance.marriage.is_some()).count() as u64,living(world),json!({"source":"saved standing MarriageId","historical_bonds":world.marriages.len()}));
     let intimacy=named(world,"intimacy-shared").collect::<Vec<_>>();
-    rows[23]=measurement(world.marriages.iter().filter(|bond|intimacy.iter().any(|event|event.time>=bond.began&&bond.ended.is_none_or(|(ended,_)|event.time<=ended)&&event.actors.contains(&bond.husband)&&event.actors.contains(&bond.wife))).count() as u64,world.marriages.len() as u64,json!({"source":"typed marriage spans and private intimacy receipts","dimension":"one marriage bond; only its actual spouses during its active span"}));
+    rows[23]=measurement(world.marriages.iter().filter(|bond|intimacy.iter().any(|event|event.time>=bond.began&&bond.ended.is_none_or(|(ended,_)|event.time<=ended)&&event.actors.contains(&bond.first_spouse)&&event.actors.contains(&bond.second_spouse))).count() as u64,world.marriages.len() as u64,json!({"source":"typed marriage spans and private intimacy receipts","dimension":"one marriage bond; only its actual spouses during its active span"}));
     let breaches=named(world,"fidelity-breached").collect::<Vec<_>>();let breached=breaches.iter().map(|event|event.value).collect::<BTreeSet<_>>();
     rows[24]=measurement(breached.len() as u64,world.marriages.len() as u64,json!({"source":"objective private fidelity-breached receipt MarriageId","dimension":"distinct marriage bond","breach_receipts":breaches.len()}));
     let discoveries=named(world,"affair-discovered").collect::<Vec<_>>();

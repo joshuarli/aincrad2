@@ -153,17 +153,17 @@ implementation. Everything else is a module inside `sim`.
 | **World snapshot** | `crates/sim` | worldlab | postcard behind the magic `A2SV` and the format | `SAVE_FORMAT` |
 | **Run directory** (`meta.json`, snapshots, input log, packs) | `crates/worldlab` | worldlab | postcard and JSON | `RUN_FORMAT` |
 
-Current versions:
+Current versions (social/psychological campaign):
 
 | Constant | Value | Defined in |
 |---|---|---|
-| `PROTOCOL_VERSION` | 26 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 50 | `crates/content/src/lib.rs` |
+| `PROTOCOL_VERSION` | 27 | `crates/protocol/src/lib.rs` |
+| `PACK_FORMAT` | 52 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 14 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 12 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 4 | `crates/story/src/lib.rs` |
 | `SCENARIO_FORMAT` | 5 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 46 | `crates/sim/src/world.rs` |
+| `SAVE_FORMAT` | 47 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 15 | `crates/worldlab/src/storage.rs` |
 
 Pack 50 adds each cast member's positive combat multiplier and directed initial

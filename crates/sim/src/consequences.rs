@@ -17,10 +17,12 @@ impl World {
                     for person in actors {self.witness_luck(event,person,amount);}
                 },
                 ChronicleConsequence::Deed {role,kind}=>{
+                    if matches!(broken_word,Some(BreakReason::InsufficientCol|BreakReason::GoodsUnavailable)) {continue;}
                     let actors=self.consequence_people(event,role);
                     for person in actors {self.witness_deed(event,person,kind);}
                 },
                 ChronicleConsequence::Karma {role,amount}=>{
+                    if matches!(broken_word,Some(BreakReason::InsufficientCol|BreakReason::GoodsUnavailable)) {continue;}
                     let actors=self.consequence_people(event,role);
                     for person in actors {let state=&mut self.players[person.index()].renown;state.karma=(i32::from(state.karma)+i32::from(amount)).clamp(-i32::from(content.renown.karma_limit),i32::from(state.ceiling)) as i16;}
                 },
@@ -57,9 +59,9 @@ impl World {
         let came=|who:PlayerId|commitment.location==Some(self.players[who.index()].body.location);
         if *reason==BreakReason::NoShow&&came(breaker) {return false;}
         match when {
-            StrainWhen::BrokenWord=>*reason!=BreakReason::InsufficientCol,
+            StrainWhen::BrokenWord=>!matches!(reason,BreakReason::InsufficientCol|BreakReason::GoodsUnavailable),
             StrainWhen::Debt=>*reason==BreakReason::InsufficientCol,
-            StrainWhen::LetDown=>*reason!=BreakReason::NoShow||came(person),
+            StrainWhen::LetDown=>!matches!(reason,BreakReason::InsufficientCol|BreakReason::GoodsUnavailable)&&(*reason!=BreakReason::NoShow||came(person)),
             StrainWhen::Always=>unreachable!(),
         }
     }

@@ -47,7 +47,7 @@ impl World {
         }).collect()
     }
     fn equipment(&self,id:ItemId)->EquipmentStatus {let item=&self.items[id.index()];EquipmentStatus {item:id,kind:item.kind,plus:item.plus,durability:item.durability,grade:item.grade}}
-    pub(crate) fn belief_status(&self,b:&Belief)->BeliefStatus {let source=match b.source {Source::Observed=>BeliefSource::Observed,Source::Registry(location)=>BeliefSource::Registry {location},Source::Told(p)=>BeliefSource::Told {source:p},Source::Book(item)=>self.items[item.index()].author.map_or(BeliefSource::Observed,|author|BeliefSource::Guide {author,item})};BeliefStatus {fact:b.key.into(),value:b.value,confidence:b.confidence,source,learned:b.learned,last_confirmed:b.learned,hops:b.hops}}
+    pub(crate) fn belief_status(&self,b:&Belief)->BeliefStatus {let source=match b.source {Source::Observed=>BeliefSource::Observed,Source::Registry(location)=>BeliefSource::Registry {location},Source::Told(p)=>BeliefSource::Told {source:p},Source::Book(item)=>self.items[item.index()].author.map_or(BeliefSource::Observed,|author|BeliefSource::Guide {author,item})};BeliefStatus {retained_confidence:b.confidence,evidence:b.evidence.clone(),fact:b.key.into(),value:b.value,confidence:b.confidence,source,learned:b.learned,last_confirmed:b.evidence.observed_at.unwrap_or(b.learned),hops:b.hops}}
     pub fn observe(&self,id:PlayerId)->Observation {let mut view=self.observe_state(id);if view.me.alive&&view.run_end.is_none(){view.opportunities=self.offer_opportunities(&view);}view}
     pub(crate) fn observe_state(&self,id:PlayerId)->Observation {self.observe_minding(id,self.players[id.index()].mind.status())}
     // Departed travelers disappear from local company, but people sharing their
@@ -149,11 +149,11 @@ impl World {
     }
     pub(crate) fn borrow_projection(&self,id:PlayerId,projection:Observation)->crate::view::AgentView<'_> {
         let player=&self.players[id.index()];
-        crate::view::AgentView::borrowed(projection,crate::view::Own {name:player.name,map:&player.map,beliefs:&player.beliefs,relations:&player.relations,sheet:&player.sheet,slots:&player.slots,proficiency:&player.proficiency,inventory:&player.inventory,unique_items:&player.unique_items,explored_locations:&player.explored_locations},&self.content,&self.items,&self.chronicle)
+        crate::view::AgentView::borrowed(projection,crate::view::Own {retrieval_share:self.retrieval_share(player.id),name:player.name,map:&player.map,beliefs:&player.beliefs,relations:&player.relations,sheet:&player.sheet,slots:&player.slots,proficiency:&player.proficiency,inventory:&player.inventory,unique_items:&player.unique_items,explored_locations:&player.explored_locations},&self.content,&self.items,&self.chronicle)
     }
     pub(crate) fn borrow_frozen_projection<'a>(&'a self,id:PlayerId,projection:&'a Observation,mind:MindStatus)->crate::view::AgentView<'a> {
         let player=&self.players[id.index()];
-        crate::view::AgentView::borrowed_projection(projection,mind,crate::view::Own {name:player.name,map:&player.map,beliefs:&player.beliefs,relations:&player.relations,sheet:&player.sheet,slots:&player.slots,proficiency:&player.proficiency,inventory:&player.inventory,unique_items:&player.unique_items,explored_locations:&player.explored_locations},&self.content,&self.items,&self.chronicle)
+        crate::view::AgentView::borrowed_projection(projection,mind,crate::view::Own {retrieval_share:self.retrieval_share(player.id),name:player.name,map:&player.map,beliefs:&player.beliefs,relations:&player.relations,sheet:&player.sheet,slots:&player.slots,proficiency:&player.proficiency,inventory:&player.inventory,unique_items:&player.unique_items,explored_locations:&player.explored_locations},&self.content,&self.items,&self.chronicle)
     }
     fn offered_items(&self,commitment:&Commitment)->Vec<OfferedItem> {
         if !matches!(commitment.phase,CPhase::Proposed|CPhase::Open){return Vec::new();}
@@ -208,7 +208,7 @@ impl World {
         match domain {
             ChronicleDomain::Person=>self.players.get(index).map(|player|self.player_name(player.id).to_owned()),
             ChronicleDomain::Item=>Some(self.content.items[self.items.get(index)?.kind.index()].name.clone()),
-            ChronicleDomain::Marriage=>self.marriages.get(index).map(|bond|format!("the marriage of {} and {}",self.player_name(bond.husband),self.player_name(bond.wife))),
+            ChronicleDomain::Marriage=>self.marriages.get(index).map(|bond|format!("the marriage of {} and {}",self.player_name(bond.first_spouse),self.player_name(bond.second_spouse))),
             ChronicleDomain::Group=>self.groups.get(index).map(|group|self.content.bands.names[group.name.index()].clone()),
             ChronicleDomain::Expedition=>Some(format!("expedition {raw}")),
             ChronicleDomain::Commitment=>Some(format!("commitment {raw}")),
@@ -325,7 +325,7 @@ impl World {
         out.push_str(rest);out
     }
     pub fn journal(&self,player:PlayerId)->Vec<JournalEntry> {
-        self.chronicle.iter().filter(|event|self.relationship_event_known(event,player)&&!self.truth_diagnostic(event.kind)).map(|event|{
+        self.chronicle.iter().filter(|event|self.event_known(event,player)&&!self.truth_diagnostic(event.kind)).map(|event|{
             let kind=&self.content.chronicle_kinds[event.kind.index()];
             // A person's reasons are their own: only whoever an event is first of reads them.
             let reasons=if event.actors.first()==Some(&player){event.reasons.clone()}else{Vec::new()};
@@ -509,7 +509,7 @@ mod tests {
         for player in [PlayerId(0),PlayerId(2)] {world.players[player.index()].raid=Some(RaidId(0));}
         world.propose_membership(PlayerId(0),PlayerId(3),None).unwrap();
         let message=world.players[3].standing.inbox[0];world.reply(PlayerId(3),message,true).unwrap();
-        world.players[0].relations.push(Relationship {fights:0,to:PlayerId(4),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(4),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let meet=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(120)}};
         world.propose(PlayerId(0),PlayerId(5),meet.clone(),None).unwrap();
         let message=world.players[5].standing.inbox[0];world.reply(PlayerId(5),message,true).unwrap();
@@ -527,7 +527,7 @@ mod tests {
     #[test]
     fn friends_are_retained_beyond_the_stranger_quota() {
         let content=crowd_content(32);let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
-        world.players[0].relations=(1..=40).map(|raw|Relationship {fights:0,to:PlayerId(raw),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}).collect();
+        world.players[0].relations=(1..=40).map(|raw|Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(raw),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}).collect();
         let attended=visible(&world,PlayerId(0));
         assert_eq!(attended.len(),72);
         assert!((1..=40).all(|raw|attended.binary_search(&PlayerId(raw)).is_ok()));
@@ -540,7 +540,7 @@ mod tests {
         assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1)]);
         world.parties[0].suspended=true;
         assert_eq!(visible(&world,PlayerId(0)),Vec::<PlayerId>::new(),"a suspended party does not compel attention to its local members");
-        world.players[0].relations.push(Relationship {fights:0,to:PlayerId(1),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1)],"friendship still compels attention while a party is suspended");
         world.players[0].relations[0].friend=false;
         let meet=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(120)}};

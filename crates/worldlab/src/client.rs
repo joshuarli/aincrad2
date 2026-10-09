@@ -126,6 +126,10 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "tell-affair"=>Command::Act(Act::TellAffair {to:player(view,world,arg(1,"listener")?)?,accused:player(view,world,arg(2,"accused")?)?,lover:player(view,world,arg(3,"lover")?)?,claim:match arg(4,"affirm or deny")? {
             "affirm"=>true,"deny"=>false,_=>return Err("tell-affair must affirm or deny the claim".into())}}),
         "accuse-affair"=>Command::Act(Act::AccuseAffair {accused:player(view,world,arg(1,"accused")?)?,lover:player(view,world,arg(2,"lover")?)?}),
+        "admit-fabrication"=>Command::Act(Act::AdmitFabrication {to:player(view,world,arg(1,"listener")?)?,fact:serde_json::from_str(json_tail(2)?)?}),
+        "forgive-incident"=>Command::Act(Act::ForgiveIncident {incident:a2_base::ids::EventId(number(arg(1,"incident event")?,"incident")?)}),
+        "support-availability"=>Command::Act(Act::SetSupportAvailability {available:match arg(1,"available or unavailable")? {"available"=>true,"unavailable"=>false,_=>return Err("choose available or unavailable".into())}}),
+        "romantic-preference"=>Command::Act(Act::SetRomanticPreference {preference:match arg(1,"any, men, women or none")? {"any"=>a2_protocol::RomanticPreference::Any,"men"=>a2_protocol::RomanticPreference::Men,"women"=>a2_protocol::RomanticPreference::Women,"none"=>a2_protocol::RomanticPreference::None,_=>return Err("unknown preference".into())}}),
         "answer-accusation"=>Command::Act(Act::AnswerAccusation {to:player(view,world,arg(1,"listener")?)?,lover:player(view,world,arg(2,"lover")?)?,confess:match arg(3,"confess or deny")? {
             "confess"=>true,"deny"=>false,_=>return Err("answer-accusation must confess or deny".into())}}),
         "found-band"=>Command::Act(Act::FoundBand {to:player(view,world,arg(1,"recipient")?)?}),
@@ -146,7 +150,7 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
             let a=arg(3,"fact argument")?;let a=if kind.args.first()==Some(&a2_content::FactType::Location){u32::from(location(content,a)?.0)}else{number(a,"fact argument")?};
             let b=words.get(4).map(|value|number(value,"second fact argument")).transpose()?.unwrap_or(0);
             let value=words.get(5).map(|value|number(value,"asserted value")).transpose()?;
-            Command::Act(Act::Tell{to,facts:vec![Assertion{fact:FactRef{kind:kind.id,a,b},value}],via:None})
+            Command::Act(Act::Tell{to,facts:vec![Assertion {cite_source:true,fact:FactRef{kind:kind.id,a,b},value}],via:None})
         }
         "npc-service"=>{
             let vendor=VendorId(number(arg(1,"vendor ID")?,"vendor ID")?);let item=ItemId(number(arg(3,"item ID")?,"item ID")?);

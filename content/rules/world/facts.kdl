@@ -28,6 +28,7 @@ fact "route" {
     track #false
 }
 
+// The MMO displays a public local danger rating. It does not display the encounter table.
 fact "zone-danger" {
     args "location"
     value "level"

@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=46;
+pub const SAVE_FORMAT:u32=47;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -207,7 +207,7 @@ impl World {
                 let to=PlayerId(u32::try_from(at).expect("players fit"));
                 let relations=&mut self.players[raw].relations;
                 if let Some(tie)=relations.iter_mut().find(|tie|tie.to==to) {tie.affinity=affinity;} else {
-                    relations.push(Relationship {fights:0,to,familiarity:Permille::ZERO,trust:a2_base::Signed::new(0),affinity,respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+                    relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ZERO,trust:a2_base::Signed::new(0),affinity,respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
                 }
             }
             self.players[raw].relations.sort_by_key(|tie|tie.to);
@@ -513,7 +513,7 @@ impl World {
     pub(crate) fn observe_own_skills(&mut self,id:PlayerId) {
         let Some(kind)=self.content.runtime.fact(FactName::PlayerSkill) else{return;};
         let skills:Vec<_>=self.players[id.index()].proficiency.iter().map(|(&skill,&value)|(skill,value)).collect();
-        for (skill,value) in skills {self.learn(id,Belief {key:FactKey {kind,a:id.0,b:u32::from(skill.0)},value:i32::from(value.get()),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+        for (skill,value) in skills {self.learn(id,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:id.0,b:u32::from(skill.0)},value:i32::from(value.get()),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
     }
     fn daily_review(&mut self,id:PlayerId) {
         let day=self.time.day();if self.players[id.index()].last_review_day==day{return;}
@@ -560,14 +560,6 @@ impl World {
         if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
         self.players[old.index()].armor.remove(item);}
         if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}let left=match (&self.items[item.index()].owner,&owner) {(ItemOwner::Player(old),ItemOwner::Player(new)) if old!=new=>Some(*old),_=>None};let company=match (&self.items[item.index()].owner,&owner) {(ItemOwner::Group(group),_)|(_,ItemOwner::Group(group))=>Some(*group),_=>None};let went=match owner {ItemOwner::Player(_)=>TRANSFER_TO_SOMEONE,ItemOwner::Location(_)=>TRANSFER_LEFT_LYING,ItemOwner::Destroyed=>TRANSFER_DESTROYED,ItemOwner::Group(_)=>TRANSFER_INTO_A_GROUP,ItemOwner::Dwelling(_)=>TRANSFER_INTO_A_HOME};self.items[item.index()].owner=owner.clone();let actors:Vec<PlayerId>=self.items[item.index()].owners.last().copied().into_iter().chain(left).collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start,ItemOwner::Group(group)=>self.groups[group.index()].address,ItemOwner::Dwelling(dwelling)=>self.content.dwellings[dwelling.index()].location};self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::ItemTransferred {keeper:receipt_actors.next().expect("receipt requires keeper"),previous_owner:receipt_actors.next(),piece:item,destination:went,company};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);}
-    /// Records the two event facts that cannot be recovered from actor or item slots later.
-    /// A forced interruption closes the plan and its causal handle in the same mutation.
-    pub(crate) fn cancel_intention_caused(&mut self,player:PlayerId,cause:EventId) {
-        if self.players[player.index()].mind.intention.is_none() {return;}
-        let previous=self.players[player.index()].mind.intention.clear();
-        let causes=std::iter::once(cause).chain(previous).map(|event|Reason {reference:ReasonRef::Event(event),weight:1000}).collect();
-        self.record_with_causes(Receipt::IntentionChange {planner:player,active:0,method:None},self.players[player.index()].body.location,Some(Vec::new()),causes,None);
-    }
     fn goal_event(&self,player:PlayerId,goal:GoalKindId)->Option<EventId> {
         self.goal_events.get(player.index())?.iter().flatten().find_map(|(kind,event)|(*kind==goal).then_some(*event))
     }
@@ -741,7 +733,7 @@ fn validate_content_functions(content:&Content)->Result<(),String> {
 }
 
 /// The tie to someone who was a friend before the game began.
-fn friend_from_before(to:PlayerId,physics:&a2_base::calibration::WorldPhysics)->Relationship {Relationship {fights:0,to,familiarity:Permille::new(i32::from(physics.prior_friend_familiarity)),trust:a2_base::Signed::new(i32::from(physics.prior_friend_trust)),affinity:a2_base::Signed::new(i32::from(physics.prior_friend_affinity)),respect:Permille::new(i32::from(physics.prior_friend_respect)),friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}}
+fn friend_from_before(to:PlayerId,physics:&a2_base::calibration::WorldPhysics)->Relationship {Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::new(i32::from(physics.prior_friend_familiarity)),trust:a2_base::Signed::new(i32::from(physics.prior_friend_trust)),affinity:a2_base::Signed::new(i32::from(physics.prior_friend_affinity)),respect:Permille::new(i32::from(physics.prior_friend_respect)),friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}}
 
 
 fn sample_triangle(rng:&mut a2_base::rng::Pcg32,lo:u16,mode:u16,hi:u16)->u32 {assert!(lo<=mode&&mode<=hi,"invalid trait distribution");let weights:Vec<(u32,u32)>=(u32::from(lo)..=u32::from(hi)).map(|v|{let w=if v<=u32::from(mode){u32::try_from(a2_base::fixed::mul_div(i64::from(v-u32::from(lo)+1),1000,i64::from(mode-lo)+1)).expect("weight fits")}else{u32::try_from(a2_base::fixed::mul_div(i64::from(u32::from(hi)-v+1),1000,i64::from(hi-mode)+1)).expect("weight fits")};(v,w)}).collect();let total:u32=weights.iter().map(|(_,w)|*w).sum();let roll=rng.range(0,total);let mut sum=0;weights.into_iter().find_map(|(v,w)|{sum+=w;(roll<sum).then_some(v)}).expect("weighted trait sample")}
@@ -820,7 +812,7 @@ mod daily_fame_tests {
         world.sync_fame_fixture();world
     }
     fn heard(world:&World,person:u32,value:i32,confidence:i32)->Belief {
-        Belief {key:FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:person,b:0},value,confidence:Permille::new(confidence),source:Source::Told(PlayerId(1)),hops:2,learned:world.time,contested:false}
+        Belief {origin:None,evidence:Default::default(),key:FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:person,b:0},value,confidence:Permille::new(confidence),source:Source::Told(PlayerId(1)),hops:2,learned:world.time,contested:false}
     }
     fn learn(world:&mut World,holder:u32,person:u32,value:i32,confidence:i32) {world.learn(PlayerId(holder),heard(world,person,value,confidence));}
     fn parity(world:&World) {
@@ -838,9 +830,9 @@ mod daily_fame_tests {
         let mut world=world();learn(&mut world,0,2,3,500);parity(&world);
         assert_eq!(world.fame_series(PlayerId(2))[0].fame,10);
         learn(&mut world,0,2,3,500);parity(&world);
-        assert_eq!(world.fame_series(PlayerId(2))[0].fame,15);
+        assert_eq!(world.fame_series(PlayerId(2))[0].fame,10);
         learn(&mut world,0,2,8,600);parity(&world);
-        assert_eq!(world.fame_series(PlayerId(2))[0].fame,12);
+        assert_eq!(world.fame_series(PlayerId(2))[0].fame,26);
         let mut observed=heard(&world,2,-4,1000);observed.source=Source::Observed;world.learn(PlayerId(0),observed.clone());parity(&world);
         assert_eq!(world.fame_series(PlayerId(2))[0].fame,0);
         observed.value=3;observed.hops=0;world.learn(PlayerId(0),observed.clone());parity(&world);
@@ -866,7 +858,7 @@ mod daily_fame_tests {
         let kind=world.content.runtime.fact(FactName::Reputation).unwrap();
         {let content=Arc::make_mut(&mut world.content);content.tuning.belief_limit=2;content.tuning.belief_capacity_step=0;content.facts[kind.index()].cap=32;}
         learn(&mut world,0,2,10,100);assert_eq!(world.fame(PlayerId(2)),7);
-        for person in [3,4] {world.learn(PlayerId(0),Belief {key:FactKey {kind,a:person,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
+        for person in [3,4] {world.learn(PlayerId(0),Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:person,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
         parity(&world);assert_eq!(world.fame(PlayerId(2)),0);
         learn(&mut world,1,2,1,1000);learn(&mut world,1,3,1,500);
         Arc::make_mut(&mut world.content).tuning.belief_limit=1;world.trim_beliefs(PlayerId(1));parity(&world);

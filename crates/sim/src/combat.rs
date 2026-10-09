@@ -307,7 +307,7 @@ impl World {
                 // independent evidence would.
                 match self.players[id.index()].beliefs.iter_mut().find(|belief|belief.key==key&&belief.value==1) {
                     Some(held)=>if confidence>held.confidence {held.confidence=confidence;held.source=Source::Observed;held.hops=0;held.learned=self.time;},
-                    None=>self.learn(id,Belief {key,value:1,confidence,source:Source::Observed,hops:0,learned:self.time,contested:false}),
+                    None=>self.learn(id,Belief {origin:None,evidence:Default::default(),key,value:1,confidence,source:Source::Observed,hops:0,learned:self.time,contested:false}),
                 }
             }
         }
@@ -991,7 +991,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_casualtys_final_stress_keeps_memory_within_its_reduced_limit() {
+    fn a_casualtys_final_stress_preserves_retained_memory() {
         let mut world=fixture(1);
         let content=std::sync::Arc::make_mut(&mut world.content);
         content.tuning.belief_limit=8;content.tuning.belief_capacity_step=1;
@@ -1002,16 +1002,16 @@ pub(crate) mod tests {
         content.stress_causes.push(a2_content::StressCauseDef {id:StressCauseId(0),name:"fight".into(),title:"a fight".into()});
         for level in 1..=5u8 {
             let mark=TraitId(u16::try_from(content.traits.len()).unwrap());content.traits.push(TraitDef {family:a2_content::TraitFamily::Gift,..TraitDef::axis(mark,&format!("held-{level}"))});
-            for held in [false,true] {content.nerve_entries.push(a2_content::NerveEntryDef {id:NerveEntryId(u16::try_from(content.nerve_entries.len()).unwrap()),fight:if held {None}else{Some(a2_content::NerveFightEffect::Drop)},name:format!("level-{level}-{held}"),title:format!("level {level}"),level,held,weight:1,need:a2_content::NerveNeed::Any,effect:if held {a2_content::NerveEffect::Hold}else{a2_content::NerveEffect::ShakingHand},mark,amount:0,days:0,relation:None,leans:Vec::new()});}
+            for held in [false,true] {content.nerve_entries.push(a2_content::NerveEntryDef {persistent:false,id:NerveEntryId(u16::try_from(content.nerve_entries.len()).unwrap()),fight:if held {None}else{Some(a2_content::NerveFightEffect::Drop)},name:format!("level-{level}-{held}"),title:format!("level {level}"),level,held,weight:1,need:a2_content::NerveNeed::Any,effect:if held {a2_content::NerveEffect::Hold}else{a2_content::NerveEffect::ShakingHand},mark,amount:0,days:0,relation:None,leans:Vec::new()});}
         }
         for name in ["nerve-strained","nerve-eased","level-reached","held","broke"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         content.facts.push(FactKindDef {id:FactKindId(0),name:"remembered-place".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:0,cap:32});content.resolve_runtime().unwrap();
         world.players[0].body.hp=10;
-        world.players[0].beliefs=(0..8).map(|a|Belief {key:FactKey {kind:FactKindId(0),a,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
+        world.players[0].beliefs=(0..8).map(|a|Belief {origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
         world.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0,None);
         assert!(!world.players[0].is_alive());assert!(world.players[0].nerve.stress>0);
-        assert_eq!(world.belief_limit(PlayerId(0)),7);
-        assert_eq!(world.players[0].beliefs.len(),7);
+        assert_eq!(world.belief_limit(PlayerId(0)),8);
+        assert_eq!(world.players[0].beliefs.len(),8);
         world.validate_invariants().unwrap();
     }
 

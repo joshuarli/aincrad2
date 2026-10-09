@@ -1,7 +1,7 @@
 pack "telling"
 
 sentence "date-kept" "{suitor} and {companion} kept their date in {loc}." family="love"
-sentence "wedding" "{husband} and {wife} married in {loc}, promising faithfulness to one another." stakes=700 family="love"
+sentence "wedding" "{first_spouse} and {second_spouse} married in {loc}, accepting a shared marriage agreement." stakes=700 family="love"
 sentence "intimacy-shared" "{lover} and {partner} shared private intimacy. The moment passed quietly, leaving them closer." family="love"
 sentence "fidelity-breached" "{unfaithful} shared intimacy with {lover}, breaking their marriage vow." stakes=700 family="love"
 sentence "affair-discovered" "{learner} heard a sourced claim of an affair between {accused} and {lover}." stakes=700 family="love"
@@ -15,9 +15,13 @@ sentence "affair-confessed" "{confessor} admitted to {listener} having an affair
 sentence "affair-confessed-2" "\"It is true,\" {confessor} told {listener}. \"I have been with {lover}.\""
 sentence "affair-confessed-3" "{confessor} could not keep it from {listener} any longer, and said it was {lover}."
 sentence "reconciled" "{forgiver} and {spouse} chose to reconcile, carrying what had happened with them." stakes=400 family="love"
-sentence "reconciled-2" "\"We will not speak of it again,\" {forgiver} told {spouse}, and they reconciled."
+sentence "reconciled-2" "{forgiver} and {spouse} spent time together discussing one incident; each kept their own judgment."
 sentence "spouse-cared" "{carer} stayed to care for {spouse} in {loc}." family="love"
 sentence "separated" "{leaver} separated from {spouse}, ending their marriage." stakes=700 family="love"
 sentence "widowed" "{survivor} lost their spouse {deceased} and became widowed." stakes=700 family="death"
 sentence "widowed-2" "{survivor} said it aloud for the first time: {deceased} was gone, and they were widowed."
 sentence "relationship-interrupted" "{withdrawer} and {companion} ended their shared time before it was complete."
+
+sentence "forgave-incident" "{forgiver} privately forgave one answered accusation concerning {accused}." stakes=200 family="love"
+
+sentence "fabrication-admitted" "{speaker} told {listener} they had deliberately fabricated the claim about {what}." stakes=300 family="words"

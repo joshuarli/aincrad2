@@ -487,7 +487,7 @@ impl World {
             // Whoever was tended knows now how good the hand was.
             if let (Some(kind),Some(skill))=(content.runtime.fact(FactName::PlayerSkill),content.runtime.skill(SkillName::FirstAid)) {
                 let value=i32::from(self.skill(hand,SkillName::FirstAid));
-                self.learn(patient,Belief {key:FactKey {kind,a:hand.0,b:u32::from(skill.0)},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+                self.learn(patient,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:hand.0,b:u32::from(skill.0)},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
             }
         }
         // A timed course is one practice opportunity, however many wounds it sees to.

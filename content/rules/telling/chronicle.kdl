@@ -12,7 +12,7 @@ sentence "goal-adopted" "{seeker} set their sights on {goal} at {loc}: {reasons}
 sentence "goal-abandoned" "{seeker} let go of {goal} at {loc}: {reasons}."
 sentence "commitment-proposed" "{proposer} swore a promise to {recipient}, under Cardinal's witness." family="promises"
 sentence "commitment-kept" "{keeper} kept their sworn word at {loc}." family="promises"
-sentence "commitment-broken" "{breaker} broke faith at {loc}: {reasons}." stakes=700 family="promises"
+sentence "commitment-broken" "{breaker} did not fulfill a promise at {loc}: {reasons}." stakes=700 family="promises"
 sentence "friend-added" "{befriender} and {friend} became friends; on this floor, that means someone who watches your back."
 sentence "party-formed" "{members} linked HP bars."
 sentence "party-left" "{leaver} walked away from the party: {reasons}."
@@ -100,3 +100,5 @@ sentence "nerve-strained" "{who}'s stress rose to {value} of 100 at {loc}, from 
 sentence "turn-back-asked" "{who} asked {leader} to turn back at {loc}."
 sentence "fight-collapse" "{leader}'s company lost a fight after having the upper hand at {loc}." stakes=700
 sentence "fight-fought" "{members} fought at {loc}."
+
+sentence "nerve-recovered" "{who}'s acute response, {entry}, eased at {loc}." family="nerve"

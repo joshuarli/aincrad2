@@ -552,7 +552,7 @@ mod tests {
         let player=PlayerId(0);
         let danger=pack.facts.iter().find(|fact|fact.name=="zone-danger").unwrap().id;
         let field=pack.locations.iter().find(|location|location.name=="West Field").unwrap().id;
-        world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
+        world.players[player.index()].beliefs.push(Belief {origin:None,evidence:Default::default(),key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
         let scout=pack.methods.iter().find(|method|method.name=="scout-boss-room").unwrap().id;
         let train=pack.methods.iter().find(|method|method.name=="train-for-boss").unwrap().id;
         let navigation=pack.considerations.iter().find(|consideration|consideration.input=="boss-navigation-needed").unwrap().id;
@@ -576,9 +576,9 @@ mod tests {
         let player=PlayerId(0);world.setup_external(player,0).unwrap();world.queue.clear();
         let danger=pack.facts.iter().find(|fact|fact.name=="zone-danger").unwrap().id;
         let field=pack.locations.iter().find(|location|location.name=="West Field").unwrap().id;
-        world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
+        world.players[player.index()].beliefs.push(Belief {origin:None,evidence:Default::default(),key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
         let material=pack.facts.iter().find(|fact|fact.name=="zone-material").unwrap().id;let needed=pack.items.iter().find(|item|item.name=="Boar Hide").unwrap().id;
-        world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:material,a:u32::from(field.0),b:u32::from(needed.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
+        world.players[player.index()].beliefs.push(Belief {origin:None,evidence:Default::default(),key:FactKey {kind:material,a:u32::from(field.0),b:u32::from(needed.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
         let armor=pack.methods.iter().find(|method|method.name=="buy-armor-for-boss").expect("authored armor preparation is reachable from boss preparation").id;
         let train=pack.methods.iter().find(|method|method.name=="train-for-boss").unwrap().id;
         let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();

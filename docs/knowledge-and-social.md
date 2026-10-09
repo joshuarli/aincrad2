@@ -19,7 +19,7 @@ and live in different places:
 - A player's beliefs are a `Vec<Belief>` sorted by key and bounded.
 - Planning, selectors and considerations read beliefs. Resolvers read truth.
   When they disagree, the agent finds out the hard way, its belief is corrected
-  by observation, and whoever told it the wrong thing pays in trust.
+  by observation, and an inaccurate immediate source can lose information reliability without being judged dishonest.
 
 Some fact kinds are **opinions** (`reputation`) and have no truth; the world
 returns `None` and they can never be "corrected", only outweighed.
@@ -135,15 +135,17 @@ truth, one `truth` arm in Rust. Notes:
 
 ## 3. Beliefs
 
-A belief (`Belief`) is a key, a `value`, a `confidence` (permille), a `source`, the `hops` from an
+A belief (`Belief`) retains bounded evidence alongside a key, a `value`, a `confidence` (permille), a `source`, the `hops` from an
 observation (0 = observed), the time `learned`, and a `contested` flag. The source is
 `Observed`, `Told(player)` or `Book(item)`; the protocol shows a book as `Guide { author, item }`.
+Evidence keeps the known original observer/assertion, observation time, immediate delivery identity, four supporting roots and a bounded repetition count. The auditor’s `origin` is separate and never projected. `Assertion.cite_source=false` can conceal known lineage; unknown shared origins are not inferred from auditor data. Identical immediate receipt delivery is a no-op; recognized roots use the stronger confidence, without independent-evidence addition. At the five-root recognition bound, further same-value support is treated conservatively. Direct re-observation can refresh observation time; receipt time does not refresh an old observation. Copies and sales retain this contract.
+
 A belief is *pinned* (§3,
 Forgetting) when the current intention's assumptions name it or its first argument is a
 friend; pinning is computed, not stored.
 
-Stored sorted by `key`; capped at `belief-limit` (**160 per player**) with the per-kind `cap` from
-content (the table above). The limit and the caps are set from measurement: in nine
+Stored sorted by `key`; capped at `belief-limit` (**480 per player** in the shipped pack) with the per-kind `cap` from
+content (the table above). Historical characterization (before this campaign): in nine
 worlds of two hundred on three floors, at day 60, a living person held 62 to 71 beliefs at
 the median and 118 to 133 at the ninetieth percentile, and about one in a hundred was at
 the limit (none in three of the worlds, three in a hundred in the fullest). `worldlab
@@ -167,7 +169,7 @@ without changing selected beliefs or learning events.
 | Told by a player (message, sale, an explicit Tell) | `sender_conf × trust_factor × hop_decay (900)` | `Told(sender)`, hops + 1 |
 | Read in a guide | `confidence-tell` (700) | `Book(item)`, hops + 1 |
 
-`trust_factor` maps the listener's trust in the sender (−1000..1000) through the
+`trust_factor` maps the listener’s integrity trust plus information reliability in the sender (clamped to the same signed range) (−1000..1000) through the
 content curve `trust-factor` (−1000 gives 0, 0 gives 500, 1000 gives 1000). With no edge to the
 sender it uses the listener's `reputation(sender, aspect 1)` belief, and with neither the
 factor is `confidence-tell` (700). A belief below its kind's floor is not stored.
@@ -198,14 +200,8 @@ When a new belief arrives for a key the player already holds:
 - **Same value, read again in a fight** (`monster-technique`): the fighter went in
   holding the belief, so what the fight left them sure of already contains it. The
   surer of the two stands; they are not combined as independent evidence.
-- **Different value, the incoming belief is an observation**: replace the held belief with the
-  observation, flag it `contested`, and **blame the source** if the held belief was `Told(p)`
-  with hops 1: record a `misinformed` event, apply the *misinformed-me* relationship rule to
-  `p`, reduce `p`'s trust by the conveyed confidence divided by `misinformation-trust-divisor`
-  (5), and apply the `betrayed` drift rule to the one misled
-  ([agents.md §2](agents.md#2-traits)). A belief with more hops, or from a book, blames no one.
-- **Different value, hearsay, the held belief is an observation made today**: keep the observation,
-  ignore the hearsay, flag it `contested`.
+- **Different value, the incoming belief is an observation**: replace the held belief and flag the contradiction. A directly conveyed inaccurate claim records `misinformed` and lowers the immediate source’s information reliability by conveyed confidence / `misinformation-trust-divisor`. This supplies accuracy evidence, not intent, betrayal drift, or an integrity penalty.
+- **Different value, hearsay, the retained observation is at least as recent as the incoming claim**: retain the observation and mark it contested. Midnight has no special role. A later owner revision of a raid notice has its separate authoritative route below.
 - **Different raid meeting time or location, another direct notice from its owner**:
   when the held and incoming claims are both one-hop tells from the organizer
   named in the key, a later receipt replaces the earlier appointment at the
@@ -218,11 +214,11 @@ When a new belief arrives for a key the player already holds:
   Contested beliefs are flagged.
 
 Observed corrections are committed and their propagation recorded before
-secondary relationship, drift and trust feedback. The original teller and
-confidence are captured first, so blame retains its evidence while feedback
+secondary relationship and accuracy feedback. The original teller and
+confidence are captured first, so correction retains its evidence while feedback
 cannot recursively re-correct a still-uncommitted reputation belief.
 
-Agents cannot tell a lie from an honest mistake; both look like misinformation.
+An observed contradiction alone cannot distinguish deception from an honest mistake or a changed world. Actors require available warrant for intentional blame; the engine’s private `lie` receipt is visible to its speaker, not the listener.
 The simulation knows the difference and records it in the chronicle (`lie`, `misinformed`), so
 worldlab can.
 
@@ -421,7 +417,7 @@ point of view:
 | they broke a commitment to me | `commitment-broken` | | −150 | −60 | | yes |
 | they withdrew in advance | `withdrew-in-advance` | | −50 | −10 | | |
 | fair trade (a settled exchange) | `fair-trade` | +5 | +20 | | | |
-| their information was wrong (a told belief an observation contradicted) | `misinformed-me` | | −(conveyed confidence / 5), applied directly | | | yes |
+| their information was wrong (a told belief an observation contradicted) | `misinformed-me` | | integrity unchanged; information reliability −(conveyed confidence / 5) | | | yes |
 | they refused my proposal | `refused-my-proposal` | | | −10 | | yes |
 | conversation (a tavern session, a Tell, or becoming friends) | `conversation` | +10 | | +10 | | |
 
@@ -436,7 +432,7 @@ belief about the other person records: whenever a rule writes a memory, the hold
 other in a fight reaches what is said of them.
 
 Modulation: a rule's trust gain is raised by the holder's loyalty (`trust × (1 + loyalty)`) and
-a trust loss is cut by it (`trust × (1 − loyalty)`). Ambition widens last-attack envy as shown.
+negative integrity evidence retains its authored magnitude at every loyalty endpoint. Ambition widens last-attack envy as shown.
 
 Daily decay, for an edge with no contact today: familiarity −`relationship-familiarity-decay` (2);
 trust moves toward 0 by `relationship-trust-decay × (1000 − loyalty) / 1000` (2 at most);
@@ -758,3 +754,13 @@ Registered guild membership holds authority and terms separately from parties. P
 A theft creates private ledger truth. Its witness learns a deed with an observed evidence event, and telling it creates the ordinary told provenance. An item known to its owner or maker can be recognised when publicly worn; the visible carrier may be suspected even when they innocently bought it. Recognition cannot reveal an unknown earlier thief. The player-attacked and player-killed facts also retain witness provenance and have no public truth function. The system validates a defence exemption separately from the actor's held account.
 
 A Registry posting names its accusers and can be answered with held denials. Weight comes from confidence and the local board's names. Paid silence withholds the named claim from ordinary gossip, while explicit testimony breaks that promise and records why. Paid false testimony never replaces the taker's own knowledge with an observed lie. Bounty amounts are learned from a Registry and can travel as claims; visible cursor colour remains perception, never an inferred belief. No controller receives hidden karma, the crime ledger or another person's beliefs.
+
+## Campaign boundaries
+
+The shipped retention limit is 480. Negative transient belief-capacity modifiers reduce projected accessibility confidence while retaining evidence up to the base limit; expiry restores access. Legitimate overflow and expiry of positive extra retention still compact storage. `retained_confidence` distinguishes stored evidence from current projected access, and both controller kinds receive the same result.
+
+Relationships keep four domain summaries (information, craft, care, promises) and saturating counts of routine kept/broken obligations. Four vivid memories remain the bound; live commitment anchors are protected. Summaries are aggregate histories and must never be narrated as specific invented incidents. Affection remains separate from integrity; loyalty can amplify positive trust without zeroing negative evidence.
+
+A local `zone-danger` value is an explicitly authored MMO system rating, not an unaided estimate of unseen creature frequencies. Creature-specific acquired fear still requires accessible cues or a sufficiently confident technique belief. Private theft history is not on this interface. Crime/deed witnesses learn personal observed lower bounds and remainder units, not hidden global totals or their threshold phase.
+
+Automatic tavern exchange now sends at most two held topics per direction, with at most four partners. A keyed session priority avoids permanently putting low IDs first when jitter is enabled; explicit ties still end in ascending ID. The most recent receipt and four preceding keys make redelivery a complete no-op while retained. Older keys may compact; known copied roots still cannot inflate confidence. `worldlab ablate --only gossip` disables transmission while retaining contact and produces fingerprinted paired runs.

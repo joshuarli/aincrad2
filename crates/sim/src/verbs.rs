@@ -99,10 +99,14 @@ impl World {
         if self.criminal_mark(id)!=Mark::Clear&&self.content.locations[location.index()].kind==a2_content::LocationKind::Town&&matches!(act,Act::Buy {..}|Act::Sell {..}|Act::BuyStock {..}|Act::SellStock {..}|Act::NpcService {..}|Act::AnnounceRaid {..}|Act::PostBounty {..}) {return Err(Failure::NotAllowedHere);}
         let retired=match &act {Act::Buy {vendor,item,..}|Act::Sell {vendor,item,..}=>self.content.is_retired(*vendor)||self.content.is_retired(*item),Act::BuyStock {vendor,..}|Act::SellStock {vendor,..}=>self.content.is_retired(*vendor),Act::TakeQuest {quest}|Act::TurnIn {quest}=>self.content.is_retired(*quest),Act::Use {kind,..}=>self.content.is_retired(*kind),Act::SetSkillSlot {skill,..}=>self.content.is_retired(*skill),Act::NpcService {vendor,..}=>self.content.is_retired(*vendor),Act::AnnounceRaid {boss,at,..}=>self.content.is_retired(*boss)||self.content.is_retired(*at),Act::Tell {facts,..}=>facts.iter().any(|f|self.content.is_retired(f.fact.kind)),_=>false};if retired{return Err(Failure::TargetUnavailable);}
         match act.clone() {
+            Act::SetSupportAvailability {available}=>self.players[id.index()].nerve.course.support_available=available,
+            Act::SetRomanticPreference {preference}=>self.players[id.index()].romance.preference=preference,
             Act::Separate=>self.separate(id)?,
             Act::TellAffair {to,accused,lover,claim}=>self.tell_affair(id,to,accused,lover,claim)?,
             Act::AccuseAffair {accused,lover}=>self.accuse_affair(id,accused,lover)?,
             Act::AnswerAccusation {to,lover,confess}=>self.answer_accusation(id,to,lover,confess)?,
+            Act::AdmitFabrication {to,fact}=>self.admit_fabrication(id,to,(&fact).into())?,
+            Act::ForgiveIncident {incident}=>self.forgive_incident(id,incident)?,
             Act::Lift {from,goods}=>self.lift(id,from,goods)?,
             Act::Steal {target,goods}=>self.steal(id,target,goods)?,
             Act::Rob {from,goods}=>self.rob(id,from,goods)?,
@@ -153,7 +157,7 @@ impl World {
             Act::TurnIn {quest} if self.content.errand(quest).is_some()=>self.turn_in_errand(id,quest)?,
             Act::TakeQuest {quest}=>{let q=self.content.quests.get(quest.index()).ok_or(Failure::TargetUnavailable)?;if q.location!=location{return Err(Failure::NotAtLocation);}
                 if self.players[id.index()].completed_quests.contains(&quest)||self.players[id.index()].quests.contains(&quest){return Err(Failure::InvalidParams);}
-                let teachings:Vec<_>=q.teaches.iter().map(|fact|{let key=FactKey {kind:fact.kind,a:fact.a,b:fact.b};let value=self.truth(&key).expect("quest teaching requires authored truth");Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false}}).collect();
+                let teachings:Vec<_>=q.teaches.iter().map(|fact|{let key=FactKey {kind:fact.kind,a:fact.a,b:fact.b};let value=self.truth(&key).expect("quest teaching requires authored truth");Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false}}).collect();
                 let asked=q.needs;
                 self.players[id.index()].quests.push(quest);self.players[id.index()].quests.sort();
                 self.record(Receipt::QuestTaken {quester:id,quest},location);for belief in teachings{self.learn(id,belief);}
@@ -168,7 +172,7 @@ impl World {
             Act::Belt {places}=>self.hang_belt(id,&places)?,
             Act::Practise {open}=>self.keep_practice(id,open)?,
             Act::Read {item} if self.items.get(item.index()).is_some_and(|held|held.owner==ItemOwner::Player(id)&&self.content.items[held.kind.index()].kind==ItemKind::Book)=>self.read_book(id,item)?,
-            Act::Read {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id)||self.content.items[instance.kind.index()].kind!=ItemKind::Guide{return Err(Failure::MissingItems);}let facts=instance.facts.clone();let read=self.record(Receipt::GuideRead {reader:id,guide:item},location);for mut belief in facts{belief.source=Source::Book(item);belief.learned=self.time;belief.confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));belief.hops=belief.hops.saturating_add(1);self.learn_with_causes(id,belief,&[read]);}}
+            Act::Read {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id)||self.content.items[instance.kind.index()].kind!=ItemKind::Guide{return Err(Failure::MissingItems);}let facts=instance.facts.clone();let read=self.record(Receipt::GuideRead {reader:id,guide:item},location);for mut belief in facts{belief.evidence.observed_remainder=0;belief.source=Source::Book(item);belief.learned=self.time;belief.confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));belief.hops=belief.hops.saturating_add(1);self.learn_with_causes(id,belief,&[read]);}}
             Act::SetSkillSlot {slot,skill}=>{if slot>=3||skill.index()>=self.content.skills.len(){return Err(Failure::InvalidParams);}let third=self.content.materials_rules.third_slot_level;let p=&mut self.players[id.index()];
         // The third slot opens with experience, in a pack that has one.
         if slot==2&&(third==0||p.body.level<third){return Err(Failure::InvalidParams);}
@@ -178,7 +182,10 @@ impl World {
         if self.tuning_trace.is_some() {self.tuning_event(TuningEvent::SkillSlotChanged {time:self.time,player:id,slot,before,after:skill,reset_proficiency});}self.observe_own_skills(id);}
             Act::SetPolicy {policy}=>{if policy.tavern_talk>4{return Err(Failure::InvalidParams);}self.players[id.index()].policy=policy;}
             Act::Tell {to,facts,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !self.valid_world_fact(&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.knowledge_of(id,&key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
-                if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let lie=value!=held.value;let mut belief=held;belief.value=value;selected.push((belief,lie));}
+                if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let lie=value!=held.value;let mut belief=held;belief.value=value;
+                if lie {belief.evidence=Default::default();belief.source=Source::Told(id);belief.learned=self.time;belief.origin=Some(a2_protocol::EvidenceId {actor:id,at:self.time});}
+                if !assertion.cite_source {if belief.origin.is_none()&&belief.source==Source::Observed {belief.origin=Some(a2_protocol::EvidenceId {actor:id,at:belief.learned});}belief.evidence.known_origin=None;belief.evidence.observed_at=None;belief.evidence.support=[None;4];}
+                selected.push((belief,lie));}
                 let mut lied=None;
                 for (belief,lie) in selected {self.break_silence(id,belief.key);self.tell_fact(id,to,belief);if lie {lied=Some(self.record(Receipt::Lie {liar:id,listener:to},location));}}
                 // Whatever was asserted, the two have spoken: one that asserts nothing is an introduction. They know each other the better for it, and pass on what they know of people.
@@ -571,7 +578,7 @@ impl World {
             let p=&mut self.players[member.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);let p=&self.players[member.index()];let total_before=self.content.tuning.total_xp(prior.level,prior.xp);let total_after=self.content.tuning.total_xp(p.body.level,p.body.xp);
             let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.binary_search_by_key(&kind,|(kind,_)|*kind).map_or(0,|index|prior.inventory[index].1));(gain>0).then_some(InventoryEntry {item:None,kind,qty:gain,plus:0,durability:0,grade:0})}).chain(p.making.taken.iter().map(|&(kind,qty)|InventoryEntry {item:None,kind,qty,plus:0,durability:0,grade:0})).collect();
             let learned=p.beliefs.iter().filter(|b|prior.beliefs.binary_search(&(b.key,b.value)).is_err()).map(|b|self.belief_status(b)).collect();
-            let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)-i64::from(fare)).expect("wallet difference fits"),xp:u32::try_from(total_after.checked_sub(total_before).expect("XP cannot decrease")).expect("episode XP fits"),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|self.relationship_event_known(event,member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
+            let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)-i64::from(fare)).expect("wallet difference fits"),xp:u32::try_from(total_after.checked_sub(total_before).expect("XP cannot decrease")).expect("episode XP fits"),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|self.event_known(event,member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.tuning_current_episode_ended(member,EpisodeEnd::Completed);
             self.players[member.index()].activity=None;self.tuning_activity_state(member);self.tuning_nerve_state(member);
@@ -681,7 +688,7 @@ mod tests {
         content.facts=vec![FactKindDef {id:FactKindId(0),name:"route".into(),args:vec![FactType::Location,FactType::Location],value:FactType::Minutes,secrecy:Permille::ZERO,news:Permille::ZERO,decay_per_day:0,price:0,lie_allowed:false,truth:Some("route".into()),track:false,floor:0,cap:256}];
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
         world.players[0].map=crate::map::Map::default();world.players[0].map.stand_in(LocationId(0));
-        world.players[0].beliefs=vec![crate::Belief {key:crate::FactKey {kind:FactKindId(0),a:0,b:1},value:20,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false}];
+        world.players[0].beliefs=vec![crate::Belief {origin:None,evidence:Default::default(),key:crate::FactKey {kind:FactKindId(0),a:0,b:1},value:20,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false}];
         for from in 0..3 {for to in 0..3 {
             let expected=if from==to {Some(0)}else if from<2&&to<2 {Some(20)}else{None};
             assert_eq!(world.believed_travel(PlayerId(0),LocationId(from),LocationId(to)),expected);
@@ -774,7 +781,7 @@ mod tests {
         }
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         let player=PlayerId(0);
-        let belief=|raw,value,source|Belief {key:FactKey {kind:FactKindId(raw),a:0,b:0},value,confidence:Permille::new(600),source,hops:0,learned:SimTime(0),contested:false};
+        let belief=|raw,value,source|Belief {origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(raw),a:0,b:0},value,confidence:Permille::new(600),source,hops:0,learned:SimTime(0),contested:false};
         for (raw,value) in [(0,7),(1,9),(3,11)] {world.learn(player,belief(raw,value,Source::Observed));}
         let p=&world.players[player.index()];
         let before=EpisodeBefore {id:player,event_start:world.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};

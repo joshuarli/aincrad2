@@ -711,3 +711,10 @@ chronicle "turn-back-asked" { significance 300; actor "who"; actor "leader"; val
 chronicle "fight-collapse" { significance 500; actor "leader"; actors "companions" max=48; caused; }
 
 chronicle "fight-fought" { significance 0; actors "members" max=48; caused; }
+
+chronicle "nerve-recovered" {
+    significance 400
+    actor "who"
+    value "entry" type="nerve-entry"
+    caused
+}

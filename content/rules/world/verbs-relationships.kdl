@@ -66,3 +66,25 @@ verb "answer-accusation" {
     chronicle "affair-denied" "affair-confessed"
 }
 
+
+verb "forgive-incident" {
+ kind "act"
+ resolver "forgive-incident"
+ describe "Privately forgive one answered incident, without restoring trust or consent."
+ min-minutes 0
+ max-minutes 0
+ fatigue-per-hour 0
+ learns
+ chronicle "forgave-incident"
+}
+
+verb "admit-fabrication" {
+ kind "act"
+ resolver "admit-fabrication"
+ describe "Admit to the listener deliberately fabricating a directly conveyed claim."
+ min-minutes 0
+ max-minutes 0
+ fatigue-per-hour 0
+ learns
+ chronicle "fabrication-admitted"
+}

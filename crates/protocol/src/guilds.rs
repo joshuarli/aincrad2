@@ -26,8 +26,8 @@ pub struct GuildBuiltWork {pub kind:GuildWork,pub hall:DwellingId,pub built:SimT
 pub struct GuildSquad {pub captain:PlayerId,pub members:Vec<PlayerId>}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct GuildStanding {pub total:i16,pub benefits:i16,pub costs:i16,pub leader:i16,pub grievances:i16,pub name:i16}
-impl Default for GuildStanding {fn default()->Self {Self {total:0,benefits:0,costs:0,leader:0,grievances:0,name:0}}}
+pub struct GuildStanding {pub legitimacy:i16,pub dependency:i16,pub coercion:i16,pub outside_option:Option<LocationId>,pub total:i16,pub benefits:i16,pub costs:i16,pub leader:i16,pub grievances:i16,pub name:i16}
+impl Default for GuildStanding {fn default()->Self {Self {legitimacy:0,dependency:0,coercion:0,outside_option:None,total:0,benefits:0,costs:0,leader:0,grievances:0,name:0}}}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GuildRelation {pub group:GroupId,pub stance:GuildStance,pub until:SimTime,pub promise:Option<CommitmentId>}

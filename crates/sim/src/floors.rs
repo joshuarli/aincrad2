@@ -43,7 +43,7 @@ impl World {
     /// What `player` now knows for having seen it: that `boss` has fallen.
     pub(crate) fn learn_fallen(&mut self,player:PlayerId,boss:BossId) {
         let Some(kind)=self.content.runtime.fact(FactName::BossFallen) else {return;};
-        self.learn(player,Belief {key:FactKey {kind,a:u32::from(boss.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+        self.learn(player,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(boss.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
     }
     /// The bosses whose fall is plain to anyone standing at `location`: one whose room this
     /// is, one that barred a way out of here that now stands open, and, where a gate out of

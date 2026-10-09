@@ -926,7 +926,7 @@ pub(super) fn recruit_raid(view: &Deliberation, content: &Content, acts: &mut Ve
         if acts.len() == MAX_ACTS_PER_TURN { break; }
         if acts.iter().any(|act| matches!(act, Act::Tell { to, facts: assertions, .. } if *to == player
             && assertions.iter().map(|assertion| &assertion.fact).eq(facts.iter()))) { continue; }
-        acts.push(Act::Tell { to: player, facts: facts.iter().cloned().map(|fact| Assertion { fact, value: None }).collect(), via: None });
+        acts.push(Act::Tell { to: player, facts: facts.iter().cloned().map(|fact| Assertion {cite_source:true, fact, value: None }).collect(), via: None });
     }
 }
 
@@ -1213,7 +1213,7 @@ mod raid_preparation_tests {
         fallen.beliefs.push(held);
         assert!(decide(&fallen, &content).acts.contains(&Act::LeaveParty), "a boss believed defeated supplies no preparation purpose");
         let mut distrust = actor.clone();
-        distrust.relationships.push(RelationshipStatus {player:PlayerId(1),affinity:-100,trust:0,respect:0,familiarity:Permille::ONE,friend:false,seen:None,dead:false,occupation:None,fights:0,memories:Vec::new()});
+        distrust.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,player:PlayerId(1),affinity:-100,trust:0,respect:0,familiarity:Permille::ONE,friend:false,seen:None,dead:false,occupation:None,fights:0,memories:Vec::new()});
         assert!(decide(&distrust, &content).acts.contains(&Act::LeaveParty), "the objective does not override an unwilling relationship");
         let mut paying = actor;
         let window = Window {start:SimTime(1000),end:SimTime(2000)};
@@ -1418,7 +1418,7 @@ mod tests {
     fn packed_storylet_limit_changes_optional_offers_within_the_turn_budget() {
         let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
         content.storylets.push(StoryletDef {id:StoryletId(0),name:"offer".into(),roles:vec![],requires:vec![],considerations:vec![],verb:None,offer:Some(OfferKind::AnnounceRaid),window_minutes:120,quantity:0,price_multiplier:1000,base_price:0,weight:1000,cooldown_minutes:0,present:String::new()});
-        actor.opportunities = (1..=3).map(|to| Opportunity {storylet:StoryletId(0),description:String::new(),cast:vec![PlayerId(to)],act:Act::Tell {to:PlayerId(to),facts:vec![Assertion {fact:FactRef {kind:FactKindId(0),a:0,b:0},value:None}],via:Some(StoryletId(0))}}).collect();
+        actor.opportunities = (1..=3).map(|to| Opportunity {storylet:StoryletId(0),description:String::new(),cast:vec![PlayerId(to)],act:Act::Tell {to:PlayerId(to),facts:vec![Assertion {cite_source:true,fact:FactRef {kind:FactKindId(0),a:0,b:0},value:None}],via:Some(StoryletId(0))}}).collect();
         for (limit, expected) in [(2, 2), (1, 1), (0, 0)] {
             content.agent_scoring.storylet_offer_limit = limit;
             let held = subjective(&actor, &mut content);
@@ -1461,7 +1461,7 @@ mod tests {
         }
         let clear = |id| FactRef {kind:fallen,a:id,b:0};
         for (id, value, confidence) in [(1, 1, 1000), (2, 1, 1000), (3, 1, i32::from(content.tuning.assumption_confidence)-1), (4, 0, 1000)] {
-            actor.beliefs.push(BeliefStatus {fact:clear(id),value,confidence:Permille::new(confidence),..zone_belief(0,0)});
+            actor.beliefs.push(BeliefStatus {retained_confidence:Permille::new(confidence),evidence:Default::default(),fact:clear(id),value,confidence:Permille::new(confidence),..zone_belief(0,0)});
         }
         let held = subjective(&actor, &mut content);
         let facts = raid_call_facts(&held, &content, BossId(0), LocationId(0)).unwrap();
@@ -1494,7 +1494,7 @@ mod tests {
         let (content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
         let friend = PlayerId(32);
         actor.me.group = Some(GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(actor.me.id),members:vec![actor.me.id,friend],purse:0,dues:0,owed:0,loot:a2_base::GroupLoot::ByTurn,address:actor.me.location,loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:0,capacity:6,prestige:0,registration_shortfall:0,registration_members:5,registration_fee:600,rule:GuildRule::Founder,officers:Vec::new(),halls:Vec::new(),works:Vec::new(),standards:Vec::new(),standards_changed:None,squads:Vec::new(),combat_commands:Vec::new(),aim:None,probation_days:0,open_admission:true,shelter:false,red:false,rank:GuildRank::Leader,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding::default(),backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:0,missed_fees:0,next_level_fee:None,next_level_mark:None}});
-        actor.relationships.push(RelationshipStatus {fights:0,player:friend,affinity:249,trust:83,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:Some(Sighting {at:LocationId(1),time:SimTime::ZERO}),dead:false,occupation:None});
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:friend,affinity:249,trust:83,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:Some(Sighting {at:LocationId(1),time:SimTime::ZERO}),dead:false,occupation:None});
         actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:actor.me.id,proposal:Proposal::RaidSignup {boss:BossId(0)},state:CommitmentState::Accepted,obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}],offered_items:Vec::new(),window:Some(Window {start:SimTime(60),end:SimTime(360)}),location:Some(actor.me.location)});
         for (kind, value) in [(3, 60), (4, 0)] {
             actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:actor.me.id.0},value,..zone_belief(0,0)});
@@ -1574,7 +1574,7 @@ mod tests {
             if !preplanned {let mut local=actor.here.players[0].clone();local.player=PlayerId(32);actor.here.players.push(local);}
             let held=subjective(&actor,&mut content);
             let facts=raid_recruitment_facts(&held,&content).unwrap();
-            let planned=Act::Tell {to:PlayerId(32),facts:facts.into_iter().map(|fact|Assertion {fact,value:None}).collect(),via:None};
+            let planned=Act::Tell {to:PlayerId(32),facts:facts.into_iter().map(|fact|Assertion {cite_source:true,fact,value:None}).collect(),via:None};
             let mut acts=if preplanned {vec![planned.clone()]}else{Vec::new()};
             recruit_raid(&Deliberation::new(&held,&content),&content,&mut acts);
             if preplanned {assert_eq!(acts[0],planned);}
@@ -1593,7 +1593,7 @@ mod tests {
             for id in 1..=5 {let mut boss=content.bosses[0].clone();boss.id=BossId(id);boss.name=format!("boss-{id}");boss.field=id!=2;content.bosses.push(boss);}
             let clear=|id|FactRef {kind:fallen,a:id,b:0};
             for (id,value,confidence) in [(1,1,1000),(2,1,1000),(3,1,i32::from(content.tuning.assumption_confidence)-1),(4,0,1000)] {
-                actor.beliefs.push(BeliefStatus {fact:clear(id),value,confidence:Permille::new(confidence),..zone_belief(0,0)});
+                actor.beliefs.push(BeliefStatus {retained_confidence:Permille::new(confidence),evidence:Default::default(),fact:clear(id),value,confidence:Permille::new(confidence),..zone_belief(0,0)});
             }
             let call=Act::AnnounceRaid {boss:BossId(0),at:actor.me.location,window:Window {start:SimTime(60),end:SimTime(360)}};
             if queued {actor.commitments.clear();actor.beliefs.retain(|belief|!matches!(belief.fact.kind,FactKindId(3)|FactKindId(4))||belief.fact.b!=actor.me.id.0);}

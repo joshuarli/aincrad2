@@ -214,3 +214,11 @@ memory "nerve-accused" {}
 
 rel-rule "nerve-clinging" { trust 20; affinity 80; respect 0; familiarity 10; memory #true; }
 memory "nerve-clinging" {}
+
+rel-rule "admitted-fabrication" {
+ trust -150
+ affinity -10
+ respect -20
+ familiarity 5
+ memory #false
+}

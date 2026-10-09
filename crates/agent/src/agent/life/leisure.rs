@@ -110,8 +110,8 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     if view.me.nerve.wandering_until.is_some()&&!safe {return only(promise+urge,Some(Action::Wait {minutes:u16::try_from(session).expect("session fits")}));}
     if !safe&&view.me.party.as_ref().is_some_and(|party|party.leader!=view.me.id)&&view.me.nerve.level>=3 {return vec![Candidate {score:promise+urge,acts:if view.me.nerve.level>=4 {vec![Act::LeaveParty]} else if !view.me.nerve.asked_turnback {vec![Act::AskTurnBack]} else {Vec::new()},action:None}];}
     if !safe&&(view.me.nerve.level>=3||view.here.players.iter().any(|other|(other.asked_turnback||other.nerve_band>=2)&&view.me.party.as_ref().is_some_and(|party|other.party==Some(party.id)))) {return safe_town(view,content,false).and_then(|town|route(view,content,town)).map_or(Vec::new(),|(to,_)|only(promise+urge,Some(Action::Travel {to})));}
-    if content.nerve.levels.len()==5&&safe&&leisure.mourning_until.is_some()&&view.here.players.len()>0&&means(view,content).spare()>=u32::from(content.nerve.wake_cost) {if let Some(dead)=view.relationships.iter().filter(|tie|tie.dead&&tie.affinity>=rules.company_from).map(|tie|tie.player).min() {return only(promise+urge,Some(Action::KeepWake {dead}));}}
-    if content.nerve.levels.len()==5&&safe&&stress>=rules.relax_from&&view.me.nerve.confided_day.is_none_or(|day|now(view).day()>=day+u32::from(content.nerve.confide_days)) {if let Some(to)=view.here.players.iter().filter(|other|view.relationships.with(other.player).is_some_and(|tie|tie.trust>=content.nerve.trust_from)).map(|other|other.player).min() {return only(promise+urge,Some(Action::Confide {to}));}}
+    if content.nerve.levels.len()==5&&safe&&leisure.mourning_until.is_some()&&view.here.players.len()>0&&means(view,content).spare()>=u32::from(content.nerve.wake_cost) {if let Some(dead)=view.relationships.iter().filter(|tie|tie.dead&&tie.affinity>=rules.company_from).max_by_key(|tie|(tie.affinity,view.me.nerve.losses.iter().find(|loss|loss.deceased==tie.player).map_or(0,|loss|loss.acute_until),std::cmp::Reverse(tie.player))).map(|tie|tie.player) {return only(promise+urge,Some(Action::KeepWake {dead}));}}
+    if content.nerve.levels.len()==5&&safe&&stress>=rules.relax_from&&view.me.nerve.confided_day.is_none_or(|day|now(view).day()>=day+u32::from(content.nerve.confide_days)) {if let Some(to)=view.here.players.iter().filter(|other|view.relationships.with(other.player).is_some_and(|tie|tie.trust>=content.nerve.trust_from)).max_by_key(|other|(view.relationships.with(other.player).map_or(0,|tie|i32::from(tie.reliability[2])+i32::from(tie.affinity)+i32::from(tie.trust)),std::cmp::Reverse(other.player))).map(|other|other.player) {return only(promise+urge,Some(Action::Confide {to}));}}
     if let Some(action)=picnic(view,content) {return only(promise+urge,Some(action));}
     // An outing both came to is had while it can be, whatever else was meant.
     if let Some(outing) = &leisure.outing && now(view) < outing.until
@@ -230,7 +230,17 @@ mod tests {
     }
     fn knows(actor: &mut Observation, other: PlayerId, affinity: i16) {
         actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: other, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
-        actor.relationships.push(RelationshipStatus {fights:0, player: other, affinity, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: Vec::new(), seen: None, dead: false, occupation: None });
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: other, affinity, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: Vec::new(), seen: None, dead: false, occupation: None });
+    }
+
+    #[test]
+    fn care_context_beats_numeric_identity_for_either_assignment() {
+        for better in [PlayerId(1),PlayerId(2)] {let mut actor=person(50);knows(&mut actor,PlayerId(1),400);knows(&mut actor,PlayerId(2),400);
+            for tie in &mut actor.relationships {tie.trust=700;tie.reliability[2]=if tie.player==better {500}else{0};}
+            let mut content=content();content.nerve.levels=(1..=5).map(|level|a2_content::NerveLevelDef {at:level*20,title:String::new(),modifiers:Vec::new()}).collect();content.nerve.trust_from=100;
+            let observed=subjective(&actor,&mut content);let choices=candidates(&Deliberation::new(&observed,&content),&content);
+            assert_eq!(choices[0].action,Some(Action::Confide {to:better}));
+        }
     }
 
     #[test]
@@ -433,7 +443,7 @@ mod tests {
             for place in [FIELD, LocationId(2)] { content.vistas.push(a2_content::VistaDef { id: VistaId(place.0 - 1), name: String::new(), location: place, describe: String::new(), best_at: String::new() }); }
             candidates(&Deliberation::new(&subjective(actor, &mut content), &content), &content)
         };
-        let knows_of = |place: u32| BeliefStatus { fact: FactRef { kind: FactKindId(3), a: place, b: 0 }, value: 1, confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 };
+        let knows_of = |place: u32| BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(), fact: FactRef { kind: FactKindId(3), a: place, b: 0 }, value: 1, confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 };
         // A hand of cards is worth 8 an hour and a walk 9. The nearer field is no danger to someone of level 3; the farther is.
         let mut actor = person(50);
         actor.here.life.leisure.pastimes = vec![offer(CARDS, 0, 0)];
@@ -576,10 +586,10 @@ mod picnic_tests {
         let moment=MomentId(0);content.moments.push(MomentDef {id:moment,name:"quiet-view".into(),title:"Quiet view".into(),describe:String::new(),location:actor.me.location,occasion:MomentOccasion::Vista,flavour:Inspiration::Wonder,condition:ConditionId(0),weather:Some(actor.here.life.weather),hours:(11,11),days:(0,20),song:false,notice:0,temperament:None,keepsake:None});
         let fact=FactKindId(u16::try_from(content.facts.len()).unwrap());content.facts.push(FactKindDef {id:fact,name:"moment-place".into(),args:vec![FactType::Moment],value:FactType::Location,secrecy:Permille::ZERO,news:Permille::ZERO,decay_per_day:0,price:0,lie_allowed:true,truth:Some("moment-place".into()),track:true,floor:0,cap:72});
         content.verbs.push(VerbDef {id:VerbId(u16::try_from(content.verbs.len()).unwrap()),name:"picnic".into(),kind:VerbKind::Action,resolver:"picnic".into(),describe:String::new(),min_minutes:60,max_minutes:60,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});
-        let friend=PlayerId(1);actor.here.players.retain(|seen|seen.player!=friend);actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,player:friend,group:None,nerve_band:0,asked_turnback:false,level:1,weapon:None,missing_parts:vec![],party:None,raid:None,hurt:Default::default()});actor.relationships.retain(|tie|tie.player!=friend);actor.relationships.push(RelationshipStatus {fights:0,player:friend,friend:true,affinity:500,trust:500,respect:500,familiarity:Permille::ONE,memories:vec![],seen:None,dead:false,occupation:None});
+        let friend=PlayerId(1);actor.here.players.retain(|seen|seen.player!=friend);actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,player:friend,group:None,nerve_band:0,asked_turnback:false,level:1,weapon:None,missing_parts:vec![],party:None,raid:None,hurt:Default::default()});actor.relationships.retain(|tie|tie.player!=friend);actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:friend,friend:true,affinity:500,trust:500,respect:500,familiarity:Permille::ONE,memories:vec![],seen:None,dead:false,occupation:None});
         let choose=|actor:&Observation,content:&mut Content|picnic(&Deliberation::new(&subjective(actor,content),content),content);
         assert_eq!(choose(&actor,&mut content),None,"authored truth alone is not a known place");
-        actor.beliefs.push(BeliefStatus {fact:FactRef {kind:fact,a:0,b:0},value:i32::from(actor.me.location.0),confidence:Permille::ONE,source:BeliefSource::Observed,hops:0,learned:a2_base::SimTime::ZERO,last_confirmed:a2_base::SimTime::ZERO});
+        actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind:fact,a:0,b:0},value:i32::from(actor.me.location.0),confidence:Permille::ONE,source:BeliefSource::Observed,hops:0,learned:a2_base::SimTime::ZERO,last_confirmed:a2_base::SimTime::ZERO});
         assert_eq!(choose(&actor,&mut content),Some(Action::Picnic {moment,food,grade:4,with:friend}));
         actor.here.life.weather=if actor.here.life.weather==Weather::Clear {Weather::Rain}else{Weather::Clear};assert_eq!(choose(&actor,&mut content),None);
     }

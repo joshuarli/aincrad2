@@ -182,7 +182,7 @@ fn justice(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
             content.guilds.levels[1].weekly=100;content.bands.reserve_col=60;
             content.relationships.date_cost=800;content.relationships.wedding_cost=1200;
             let window=Window {start:SimTime::ZERO,end:SimTime(300)};
-            let proposal=if wedding {Proposal::Marriage {at:actor.me.location,window:window.clone()}}else{Proposal::Date {at:actor.me.location,window:window.clone()}};
+            let proposal=if wedding {Proposal::Marriage {exclusive:true,at:actor.me.location,window:window.clone()}}else{Proposal::Date {at:actor.me.location,window:window.clone()}};
             actor.me.col=super::super::romance::cost(&content,&proposal)+260;
             actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:PlayerId(2),proposal:Proposal::Pay {amount:200,at:actor.me.location,window:window.clone()},state:CommitmentState::Accepted,offered_items:Vec::new(),location:Some(actor.me.location),window:Some(window.clone()),obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Give {goods:Bundle {goods:vec![Good::Col {amount:200}]}},state:ObligationState::Pending}]});
             actor.commitments.push(CommitmentStatus {id:CommitmentId(1),proposer:PlayerId(1),recipient:actor.me.id,proposal:proposal.clone(),state:CommitmentState::Proposed,offered_items:Vec::new(),location:Some(actor.me.location),window:Some(window),obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}]});
@@ -205,7 +205,7 @@ fn justice(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
                 content.guilds.levels[1].weekly=100;content.bands.reserve_col=60;
                 content.relationships.date_cost=800;content.relationships.wedding_cost=1200;
                 let window=Window {start:SimTime(1000),end:SimTime(1300)};
-                let proposal=if wedding {Proposal::Marriage {at:actor.me.location,window:window.clone()}}else{Proposal::Date {at:actor.me.location,window:window.clone()}};
+                let proposal=if wedding {Proposal::Marriage {exclusive:true,at:actor.me.location,window:window.clone()}}else{Proposal::Date {at:actor.me.location,window:window.clone()}};
                 actor.me.col=super::super::romance::cost(&content,&proposal)+260;
                 actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:PlayerId(2),proposal:Proposal::Pay {amount:200,at:actor.me.location,window:window.clone()},state:CommitmentState::Accepted,offered_items:Vec::new(),location:Some(actor.me.location),window:Some(window.clone()),obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Give {goods:Bundle {goods:vec![Good::Col {amount:200}]}},state:ObligationState::Pending}]});
                 actor.commitments.push(CommitmentStatus {id:CommitmentId(1),proposer:PlayerId(1),recipient:actor.me.id,proposal,state:state.clone(),offered_items:Vec::new(),location:Some(actor.me.location),window:Some(window),obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}]});

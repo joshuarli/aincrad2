@@ -43,3 +43,5 @@ pub mod weekly;
 
 #[cfg(test)]
 pub(crate) mod test_run;
+
+mod social_psychology;

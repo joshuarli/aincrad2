@@ -55,7 +55,6 @@ impl World {
     pub(crate) fn life_death(&mut self,dead:PlayerId) {
         if self.players[dead.index()].group.is_some() {self.leave_group(dead,a2_protocol::GroupLeaveReason::Death).expect("death ends membership");}
         self.death_home(dead);
-        self.death_leisure(dead);
         self.death_making(dead);
     }
     /// What exploring a place turns up for daily life, for one living member of the

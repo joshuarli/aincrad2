@@ -16,7 +16,7 @@ impl Renown {pub fn new(ceiling:i16)->Self {Self {mark:Default::default(),harmed
 pub struct RegistryName {pub person:PlayerId,pub weight:u32,pub standing:i32,pub deed:DeedKindId,pub count:i32}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct RegistryBoard {pub location:LocationId,pub day:u32,pub names:Vec<RegistryName>}
-fn status(belief:&Belief)->BeliefStatus {BeliefStatus {fact:belief.key.into(),value:belief.value,confidence:belief.confidence,source:BeliefSource::Observed,learned:belief.learned,last_confirmed:belief.learned,hops:belief.hops}}
+fn status(belief:&Belief)->BeliefStatus {BeliefStatus {retained_confidence:belief.confidence,evidence:Default::default(),fact:belief.key.into(),value:belief.value,confidence:belief.confidence,source:BeliefSource::Observed,learned:belief.learned,last_confirmed:belief.learned,hops:belief.hops}}
 impl World {
     /// Complete calendar-day fame, retained for dead subjects too. The last sample
     /// follows the current minute; earlier samples are sealed when the clock advances.
@@ -140,7 +140,7 @@ impl World {
         let witnesses:Vec<_>=self.players.iter().filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect();
         for witness in witnesses {
             let key=FactKey {kind,a:person.0,b:0};let old=self.players[witness.index()].beliefs.iter().find(|belief|belief.key==key).map_or(0,|belief|belief.value);
-            self.learn_with_causes(witness,Belief {key,value:(old+i32::from(amount)).clamp(-1000,1000),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
+            self.learn_with_causes(witness,Belief {origin:None,evidence:Default::default(),key,value:(old+i32::from(amount)).clamp(-1000,1000),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
         }
     }
     /// A refusal's deed is judged before any belief changes. Its fame is the
@@ -164,12 +164,12 @@ impl World {
         let key=FactKey {kind,a:person.0,b:u32::from(deed.0)};
         let counts=&mut self.players[person.index()].renown.deeds;
         if counts.is_empty() {counts.resize(self.content.deeds.len(),0);}
-        let definition=&self.content.deeds[deed.index()];
+        let definition=self.content.deeds[deed.index()].clone();
         let increment=match definition.unit {a2_content::DeedUnit::Event=>1,a2_content::DeedUnit::Value=>u32::try_from(self.chronicle[event.index()].value).expect("deed units are nonnegative")};
         let previous=a2_base::fixed::mul_div(i64::from(counts[deed.index()]),1,i64::from(definition.every));
         counts[deed.index()]=counts[deed.index()].checked_add(increment).expect("deed count fits");
         let count=i32::try_from(a2_base::fixed::mul_div(i64::from(counts[deed.index()]),1,i64::from(definition.every))).expect("deed count fits");
-        if i64::from(count)==previous {return;}
+
         let mut witnesses:Vec<_>=match self.content.deeds[deed.index()].witness {
             a2_content::DeedWitness::AllPresent=>self.players.iter().filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect(),
             a2_content::DeedWitness::Actors=>self.chronicle[event.index()].actors.iter().copied().filter(|person|self.players[person.index()].is_alive()).collect(),
@@ -182,8 +182,15 @@ impl World {
                 audience.sort_unstable();audience.dedup();audience
             },
         };
-        witnesses.retain(|who|self.relationship_witness_allowed(&self.chronicle[event.index()],*who));
-        for witness in witnesses {self.learn_with_causes(witness,Belief {key,value:count,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
+        witnesses.retain(|who|self.event_witness_allowed(&self.chronicle[event.index()],*who));
+        for witness in witnesses {
+            let known=self.knowledge_of(witness,&key).map_or(0,|belief|belief.value.max(0));
+            let units=self.knowledge_of(witness,&key).map_or(0,|belief|belief.evidence.observed_remainder).checked_add(increment).expect("observed units fit");
+            let advance=i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,i64::from(definition.every))).expect("observed increment fits");
+            if witness==person&&i64::from(count)==previous {continue;}
+            let value=if witness==person {count}else{known.checked_add(advance).expect("known deeds fit")};
+            let mut evidence=a2_protocol::EvidenceStatus::default();evidence.observed_remainder=units%u32::from(definition.every);
+            self.learn_with_causes(witness,Belief {origin:None,evidence,key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
         self.witness_guild_deed(event,person,deed);
     }
     /// Refresh only at the authored interval, using holders physically on this floor.
@@ -237,7 +244,7 @@ impl World {
                 _=>{},
             }
         }
-        for name in board.names {self.learn(person,Belief {key:FactKey {kind,a:name.person.0,b:u32::from(name.deed.0)},value:name.count,confidence:Permille::new(i32::from(self.content.renown.board_confidence)),source:Source::Registry(board.location),hops:1,learned:self.time,contested:false});}
+        for name in board.names {self.learn(person,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:name.person.0,b:u32::from(name.deed.0)},value:name.count,confidence:Permille::new(i32::from(self.content.renown.board_confidence)),source:Source::Registry(board.location),hops:1,learned:self.time,contested:false});}
     }
     pub(crate) fn renown_day(&mut self) {
         let rules=self.content.renown.clone();if rules.karma_limit==0 {return;}
@@ -305,7 +312,7 @@ mod tests {
         let mut world=world();let kind=world.content.runtime.fact(FactName::Deed).unwrap();
         {let content=std::sync::Arc::make_mut(&mut world.content);content.deeds[0].weight=10;content.deeds[0].regard=500;}
         for holder in &mut world.players {holder.beliefs.clear();}
-        world.players[0].beliefs.push(Belief {key:FactKey {kind,a:0,b:0},value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+        world.players[0].beliefs.push(Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:0,b:0},value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
         world.sync_fame_fixture();
         let event=world.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},world.players[0].body.location);
         (world,event)
@@ -490,7 +497,7 @@ mod tests {
         content.deeds[0].weight=7;content.deeds[0].regard=333;
         content.deeds[1].weight=5;content.deeds[1].regard=-701;
         content.renown.board_size=2;
-        let held=|person:u32,deed:u32,value,confidence|Belief {key:FactKey {kind,a:person,b:deed},value,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:world.time,contested:false};
+        let held=|person:u32,deed:u32,value,confidence|Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:person,b:deed},value,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:world.time,contested:false};
         world.players[0].body.location=town;world.players[1].body.location=field;world.players[2].body.location=remote;
         world.players[0].beliefs=vec![held(1,1,3,1000),held(0,0,2,500),held(0,1,3,1000),held(0,0,4,500),held(1,0,3,1000),held(0,0,99,0),held(2,0,-3,1000),Belief {key:FactKey {kind:luck,a:0,b:0},..held(0,0,100,1000)}];
         world.players[1].beliefs=vec![held(0,1,1,333),held(0,0,1,333)];
@@ -525,7 +532,7 @@ mod tests {
         let content=std::sync::Arc::make_mut(&mut world.content);
         content.deeds[0].weight=1;content.deeds[0].regard=30000;
         content.deeds[1].weight=1;content.deeds[1].regard=-30000;
-        let held=|deed:u32,value|Belief {key:FactKey {kind,a:0,b:deed},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false};
+        let held=|deed:u32,value|Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:0,b:deed},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false};
         world.players[0].beliefs=vec![held(0,47_000_000),held(1,13_000_000)];
         world.players[1].beliefs=vec![held(0,50_000_000),held(1,50_000_000)];
         world.players[2].beliefs.clear();
@@ -543,7 +550,7 @@ mod tests {
         {let content=std::sync::Arc::make_mut(&mut world.content);content.deeds[0].weight=7;content.deeds[0].regard=333;content.deeds[1].weight=5;content.deeds[1].regard=-701;}
         for confidence in [0,1,333,1000] {for duplicate in [false,true] {
             for holder in &mut world.players {
-                let held=|person,deed,value|Belief {key:FactKey {kind,a:person,b:deed},value,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:world.time,contested:false};
+                let held=|person,deed,value|Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:person,b:deed},value,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:world.time,contested:false};
                 holder.beliefs=vec![held(0,0,9),held(0,1,2),held(1,0,-4),held(2,1,3),held(4,0,7),Belief {key:FactKey {kind:other,a:0,b:0},..held(0,0,i32::MAX)}];
                 if duplicate {holder.beliefs.push(held(0,0,4));}
                 holder.beliefs.sort_by_key(|belief|belief.key);
@@ -567,7 +574,7 @@ mod tests {
     #[test]
     fn native_name_ranges_preserve_checked_weight_standing_and_fame_failures() {
         let mut world=world();let kind=world.content.runtime.fact(FactName::Deed).unwrap();
-        let held=|deed,value|Belief {key:FactKey {kind,a:0,b:deed},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
+        let held=|deed,value|Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:0,b:deed},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
         let message=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|text|(*text).to_owned())).unwrap();
         for (weight,regard,count,two_deeds) in [(u16::MAX,0,i32::MAX,false),(1,30000,100_000_000,false),(1,30000,50_000_000,true)] {
             {let content=std::sync::Arc::make_mut(&mut world.content);for deed in &mut content.deeds[..2] {deed.weight=weight;deed.regard=regard;}}
@@ -622,7 +629,7 @@ mod tests {
         let deed=world.content.deeds.iter().find(|deed|deed.unit==a2_content::DeedUnit::Value).unwrap().id;
         let kind=world.content.runtime.fact(FactName::Deed).unwrap();
         world.record(Receipt::Treated {medic:PlayerId(0),patient:Some(PlayerId(1)),wounds_treated:99},location);
-        assert!(world.players[1].beliefs.iter().all(|belief|belief.key.kind!=kind||belief.key.b!=u32::from(deed.0)));
+        assert!(world.players[1].beliefs.iter().any(|belief|belief.key.kind==kind&&belief.key.b==u32::from(deed.0)&&belief.value==0&&belief.evidence.observed_remainder==99));
         world.record(Receipt::Treated {medic:PlayerId(0),patient:Some(PlayerId(1)),wounds_treated:1},location);
         assert!(world.players[1].beliefs.iter().any(|belief|belief.key.kind==kind&&belief.key.b==u32::from(deed.0)&&belief.value==1));
     }

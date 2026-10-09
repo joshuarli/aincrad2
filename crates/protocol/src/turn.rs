@@ -1,11 +1,13 @@
 //! What a controller submits at a decision point, and what it gets back.
 
 use a2_base::ids::{
-    BossId, GroupId, CommitmentId, DwellingId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
+    BossId, EventId, GroupId, CommitmentId, DwellingId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
     MomentId, MonsterId, PostingId, RecipeId, SkillId, StoryletId, VendorId, WaterId,
 };
 use a2_base::{GroupLoot, Lodging, Part, Permille, SimTime, Stock};
 use serde::{Deserialize, Serialize};
+
+fn cite_by_default()->bool {true}
 
 /// Contract types: serde. Fields stay snake_case on the wire; enums add `rename_all = "kebab-case"`
 /// so variants are kebab-case.
@@ -72,6 +74,8 @@ contract! {
     /// stop the acts after it.
     #[serde(rename_all = "kebab-case")]
     pub enum Act {
+        SetSupportAvailability {available:bool},
+        SetRomanticPreference {preference:crate::RomanticPreference},
         Lift {from:PlayerId,goods:Bundle},
         Steal {target:crate::StoreTarget,goods:Bundle},
         Rob {from:PlayerId,goods:Bundle},
@@ -170,6 +174,8 @@ contract! {
         TellAffair {to:PlayerId,accused:PlayerId,lover:PlayerId,claim:bool},
         AccuseAffair {accused:PlayerId,lover:PlayerId},
         AnswerAccusation {to:PlayerId,lover:PlayerId,confess:bool},
+        ForgiveIncident {incident:EventId},
+        AdmitFabrication {to:PlayerId,fact:FactRef},
     }
 
     #[derive(Copy)]
@@ -218,6 +224,8 @@ contract! {
     }
 
     pub struct Assertion {
+        #[serde(default="cite_by_default")]
+        pub cite_source:bool,
         pub fact: FactRef,
         pub value: Option<i32>,
     }
@@ -315,9 +323,9 @@ contract! {
         /// same place before the window closes.
         Loan { item: ItemId, at: LocationId, window: Window },
         Date {at:LocationId,window:Window},
-        Marriage {at:LocationId,window:Window},
+        Marriage {exclusive:bool,at:LocationId,window:Window},
         Intimacy {at:LocationId,window:Window},
-        Reconcile {at:LocationId,window:Window},
+        Reconcile {incident:EventId,at:LocationId,window:Window},
     }
 
     /// Why an act or action did not happen. Fed back into the next observation.
@@ -496,7 +504,7 @@ mod tests {
           ],
           "action": { "hunt": { "hours": 3 } }
         }"#;
-        let fact = |kind, value| Assertion {
+        let fact = |kind, value| Assertion {cite_source:true,
             fact: FactRef {
                 kind: FactKindId(kind),
                 a: 4,

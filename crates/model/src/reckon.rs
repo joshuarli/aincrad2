@@ -356,7 +356,7 @@ mod nerve_stat_tests {
         for (at,flat,scale) in [(20,2,-80),(40,-1,125),(60,4,-350),(80,-2,450),(100,1,-850)] {
             content.nerve.levels.push(NerveLevelDef {at,title:String::new(),modifiers:stats().into_iter().flat_map(|stat|[modifier(stat,ModifierKind::Flat,flat,false),modifier(stat,ModifierKind::Scale,scale,false)]).collect()});
         }
-        content.nerve_entries.push(NerveEntryDef {id:NerveEntryId(0),fight:None,name:"cold".into(),title:String::new(),level:5,held:false,weight:1,need:NerveNeed::Any,effect:NerveEffect::Cold,mark:TraitId(2),amount:0,days:0,relation:None,leans:Vec::new()});
+        content.nerve_entries.push(NerveEntryDef {persistent:false,id:NerveEntryId(0),fight:None,name:"cold".into(),title:String::new(),level:5,held:false,weight:1,need:NerveNeed::Any,effect:NerveEffect::Cold,mark:TraitId(2),amount:0,days:0,relation:None,leans:Vec::new()});
         content
     }
 

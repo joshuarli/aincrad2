@@ -5,7 +5,7 @@ use serde::{Serialize,Deserialize};
 use crate::{World,state::*,receipt::Receipt};
 
 #[derive(Clone,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
-pub struct Romance {
+pub struct Romance {pub preference:RomanticPreference,
     pub marriage:Option<MarriageId>,pub history:Vec<MarriageId>,pub courtships:Vec<CourtshipStatus>,pub evidence:Vec<AffairBelief>,
     pub episode:Option<CommitmentId>,pub asked_day:Option<u32>,pub last_care:Option<SimTime>,
 }
@@ -13,9 +13,11 @@ pub(crate) fn romantic(proposal:&Proposal)->bool {matches!(proposal,Proposal::Da
 impl World {
     // Being mentioned in a private claim is different from hearing it. The third
     // person named by an accusation or answer has not joined that conversation.
-    pub(crate) fn relationship_event_known(&self,event:&ChronicleEvent,who:PlayerId)->bool {
+    pub(crate) fn event_known(&self,event:&ChronicleEvent,who:PlayerId)->bool {
         use a2_content::runtime::ChronicleName;
         match self.content.runtime.chronicle_name(event.kind) {
+            Some(ChronicleName::Lie|ChronicleName::ForgaveIncident)=>event.actors.first()==Some(&who),
+            Some(ChronicleName::Stole)=>self.crimes.ledger.iter().find(|theft|theft.event==event.id).is_some_and(|theft|theft.thief==who||theft.witnesses.contains(&who)),
             Some(ChronicleName::DateKept)=>event.actors.contains(&who)||self.players[who.index()].romance.evidence.iter().any(|belief|matches!(belief.source,AffairSource::Observation {event:observed} if observed==event.id)),
             Some(ChronicleName::AffairDiscovered)=>event.actors.first()==Some(&who),
             Some(ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed)=>event.actors.iter().take(2).any(|person|*person==who),
@@ -24,23 +26,24 @@ impl World {
     }
     // A deed's audience cannot turn a private event into public knowledge. Some
     // roles merely name people the conversation is about, including an absent lover.
-    pub(crate) fn relationship_witness_allowed(&self,event:&ChronicleEvent,who:PlayerId)->bool {
+    pub(crate) fn event_witness_allowed(&self,event:&ChronicleEvent,who:PlayerId)->bool {
         use a2_content::runtime::ChronicleName;
         match self.content.runtime.chronicle_name(event.kind) {
-            Some(ChronicleName::IntimacyShared|ChronicleName::FidelityBreached|ChronicleName::AffairDiscovered|ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed|ChronicleName::RelationshipInterrupted)=>self.relationship_event_known(event,who),
+            Some(ChronicleName::Stole|ChronicleName::Lie|ChronicleName::ForgaveIncident|ChronicleName::IntimacyShared|ChronicleName::FidelityBreached|ChronicleName::AffairDiscovered|ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed|ChronicleName::RelationshipInterrupted)=>self.event_known(event,who),
             _=>true,
         }
     }
     pub(crate) fn observe_romance(&self,id:PlayerId)->RomanceStatus {
         let held=&self.players[id.index()].romance;
-        RomanceStatus {marriage:held.marriage.map(|id|self.marriages[id.index()].clone()),previous:held.history.iter().map(|id|&self.marriages[id.index()]).filter(|bond|bond.ended.is_some()).cloned().collect(),courtships:held.courtships.clone(),evidence:held.evidence.clone(),episode:held.episode,asked_day:held.asked_day,last_care:held.last_care}
+        RomanceStatus {preference:held.preference,marriage:held.marriage.map(|id|self.marriages[id.index()].clone()),previous:held.history.iter().map(|id|&self.marriages[id.index()]).filter(|bond|bond.ended.is_some()).cloned().collect(),courtships:held.courtships.clone(),evidence:held.evidence.clone(),episode:held.episode,asked_day:held.asked_day,last_care:held.last_care}
     }
     pub(crate) fn spouse(&self,id:PlayerId)->Option<PlayerId> {self.players[id.index()].romance.marriage.and_then(|bond|self.marriages[bond.index()].other(id))}
     fn romantic_duration(&self,proposal:&Proposal)->u32 {let rules=&self.content.relationships;u32::from(match proposal {Proposal::Date {..}=>rules.date_minutes,Proposal::Marriage {..}=>rules.wedding_minutes,Proposal::Intimacy {..}=>rules.intimacy_minutes,Proposal::Reconcile {..}=>rules.reconcile_minutes,_=>panic!("only romantic proposals have shared durations")})}
     pub(crate) fn validate_romantic(&self,a:PlayerId,b:PlayerId,proposal:&Proposal,reserved:Option<CommitmentId>)->Result<(),Failure> {
         let first=self.players.get(a.index()).ok_or(Failure::TargetUnavailable)?;let second=self.players.get(b.index()).ok_or(Failure::TargetUnavailable)?;
         if a==b||!first.is_alive()||!second.is_alive(){return Err(Failure::TargetUnavailable);}
-        if first.sheet.age<18||second.sheet.age<18||first.gender==second.gender {return Err(Failure::InvalidParams);}
+        if reserved.is_some()&&(!first.romance.preference.accepts(second.gender)||!second.romance.preference.accepts(first.gender)) {return Err(Failure::InvalidParams);}
+        if first.sheet.age<18||second.sheet.age<18 {return Err(Failure::InvalidParams);}
         let at=match proposal {Proposal::Date {at,..}|Proposal::Marriage {at,..}|Proposal::Intimacy {at,..}|Proposal::Reconcile {at,..}=>*at,_=>return Err(Failure::InvalidParams)};
         if first.body.location!=at||second.body.location!=at {return Err(Failure::NotAtLocation);}
         if !self.content.locations.get(at.index()).is_some_and(|place|place.safe){return Err(Failure::NotAllowedHere);}
@@ -51,7 +54,7 @@ impl World {
             if first.romance.marriage.is_some()||second.romance.marriage.is_some(){return Err(Failure::InvalidParams);}
             if [first,second].into_iter().any(|person|!person.romance.courtships.iter().any(|courtship|courtship.partner==if person.id==a {b}else{a}&&courtship.dates>=u16::from(self.content.relationships.dates_before_marriage))){return Err(Failure::InvalidParams);}
         }
-        if matches!(proposal,Proposal::Reconcile {..})&&(self.spouse(a)!=Some(b)||![first,second].into_iter().any(|person|person.romance.evidence.iter().any(|belief|[a,b].contains(&belief.accused)&&belief.confronted&&belief.answered&&!belief.forgiven))) {return Err(Failure::InvalidParams);}
+        if let Proposal::Reconcile {incident,..}=proposal &&(self.spouse(a)!=Some(b)||![first,second].into_iter().any(|person|person.romance.evidence.iter().any(|belief|belief.incident==Some(*incident)&&[a,b].contains(&belief.accused)&&belief.confronted&&belief.answered&&!belief.forgiven))) {return Err(Failure::InvalidParams);}
         let fee=match proposal {Proposal::Date {..}=>self.content.relationships.date_cost,Proposal::Marriage {..}=>self.content.relationships.wedding_cost,_=>0};
         if first.wallet<fee||second.wallet<fee {return Err(Failure::InsufficientCol);}
         if self.romantic_duration(proposal)==0 {return Err(Failure::InvalidParams);}
@@ -59,7 +62,7 @@ impl World {
     }
     pub(crate) fn propose_romantic(&mut self,a:PlayerId,b:PlayerId,proposal:Proposal,via:Option<StoryletId>)->Result<(),Failure> {
         self.validate_romantic(a,b,&proposal,None)?;
-        let (at,window)=match &proposal {Proposal::Date {at,window}|Proposal::Marriage {at,window}|Proposal::Intimacy {at,window}|Proposal::Reconcile {at,window}=>(*at,window.clone()),_=>unreachable!()};
+        let (at,window)=match &proposal {Proposal::Date {at,window}|Proposal::Marriage {at,window,..}|Proposal::Intimacy {at,window}|Proposal::Reconcile {at,window,..}=>(*at,window.clone()),_=>unreachable!()};
         if window.start>window.end||window.end<self.time.plus_minutes(self.romantic_duration(&proposal)){return Err(Failure::InvalidParams);}
         let obligations=[a,b].into_iter().map(|who|Obligation {who,duty:Duty::BePresent,status:OStatus::Pending}).collect();
         self.commit_proposal(a,b,proposal,(window,Some(at),obligations),via)?;
@@ -67,7 +70,7 @@ impl World {
     }
     pub(crate) fn accept_romantic(&mut self,id:CommitmentId)->Result<(),Failure> {
         let invitation=self.standing.commitments[id.index()].clone();
-        self.validate_romantic(invitation.created_by,invitation.recipient,&invitation.proposal,None)?;
+        self.validate_romantic(invitation.created_by,invitation.recipient,&invitation.proposal,Some(id))?;
         if self.time.plus_minutes(self.romantic_duration(&invitation.proposal))>invitation.window.end {return Err(Failure::TargetUnavailable);}
         for player in [invitation.created_by,invitation.recipient] {self.players[player.index()].romance.episode=Some(id);}
         Ok(())
@@ -114,27 +117,27 @@ impl World {
                 let now=self.time;for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {let courtship=self.courtship(who,with);courtship.dates=courtship.dates.checked_add(1).expect("date count fits");courtship.last_date=now;}
                 {let event=self.record(Receipt::DateKept {suitor:pair[0],companion:pair[1],promise:id},location);self.observe_questionable_date(pair,event);event}
             },
-            Proposal::Marriage {..}=> {
-                let (husband,wife)=if self.players[pair[0].index()].gender==a2_base::Gender::Man {(pair[0],pair[1])}else{(pair[1],pair[0])};
-                let bond=MarriageId(u32::try_from(self.marriages.len()).expect("marriages fit"));self.marriages.push(MarriageStatus {id:bond,husband,wife,began:self.time,ended:None});
+            Proposal::Marriage {exclusive,..}=> {
+                let (first_spouse,second_spouse)=(pair[0],pair[1]);
+                let bond=MarriageId(u32::try_from(self.marriages.len()).expect("marriages fit"));self.marriages.push(MarriageStatus {exclusive,id:bond,first_spouse,second_spouse,began:self.time,ended:None});
                 for player in pair {self.players[player.index()].romance.marriage=Some(bond);self.players[player.index()].romance.history.push(bond);}
-                self.record(Receipt::Wedding {husband,wife,promise:id,bond},location)
+                self.record(Receipt::Wedding {first_spouse,second_spouse,promise:id,bond},location)
             },
             Proposal::Intimacy {..}=> {
                 let event=self.record(Receipt::IntimacyShared {lover:pair[0],partner:pair[1],promise:id},location);
                 let now=self.time;
                 for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {
                     self.courtship(who,with).last_intimacy=Some(now);
-                    if let Some(bond)=self.players[who.index()].romance.marriage&&self.spouse(who)!=Some(with) {
+                    if let Some(bond)=self.players[who.index()].romance.marriage&&self.marriages[bond.index()].exclusive&&self.spouse(who)!=Some(with) {
                         let breach=self.record(Receipt::FidelityBreached {unfaithful:who,lover:with,bond},location);
-                        for knower in pair {self.keep_affair(knower,AffairBelief {accused:who,lover:with,claim:true,confidence:Permille::ONE,source:AffairSource::Participant,learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});}
+                        for knower in pair {self.keep_affair(knower,AffairBelief {incident:None,accused:who,lover:with,claim:true,confidence:Permille::ONE,source:AffairSource::Participant,learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});}
                         self.strain_romantic(who,rules.guilt_strain,"betrayed",breach);
                     }
                 }
                 event
             },
-            Proposal::Reconcile {..}=> {
-                for player in pair {for evidence in &mut self.players[player.index()].romance.evidence {if pair.contains(&evidence.accused)&&evidence.confronted {evidence.forgiven=true;}}}
+            Proposal::Reconcile {incident,..}=> {
+                let _=incident; // This episode supplies contact; each participant retains their own judgment.
                 self.record(Receipt::Reconciled {forgiver:pair[0],spouse:pair[1],promise:id},location)
             },_=>unreachable!(),
         };
@@ -176,10 +179,10 @@ impl World {
     fn keep_affair(&mut self,who:PlayerId,belief:AffairBelief) {
         let cap=usize::from(self.content.relationships.evidence_cap);assert!(cap>0,"affair evidence requires a positive bound");
         let held=&mut self.players[who.index()].romance.evidence;
-        if let Some(at)=held.iter().position(|prior|prior.accused==belief.accused&&prior.lover==belief.lover) {
+        if let Some(at)=held.iter().position(|prior|prior.accused==belief.accused&&prior.lover==belief.lover&&(prior.incident==belief.incident||(prior.incident.is_none()&&belief.incident.is_some()))) {
             if held[at].confidence>belief.confidence&&held[at].claim!=belief.claim{return;}
             held[at]=belief;
-        }else {if held.len()==cap {let at=held.iter().enumerate().min_by_key(|(_,belief)|(belief.confidence,belief.learned,belief.accused,belief.lover)).expect("nonempty").0;held.remove(at);}held.push(belief);}
+        }else {if held.len()==cap {let at=held.iter().enumerate().filter(|(_,belief)|!belief.confronted||belief.forgiven).min_by_key(|(_,belief)|(belief.confidence,belief.learned,belief.accused,belief.lover)).map(|(at,_)|at);let Some(at)=at else {return;};held.remove(at);}held.push(belief);}
     }
     // A public date can support a mistaken suspicion. It never establishes that
     // anything private happened, and its provenance remains the actual observation.
@@ -188,7 +191,7 @@ impl World {
             let Some(spouse)=self.spouse(accused).filter(|spouse|*spouse!=lover) else {continue;};
             let location=self.players[accused.index()].body.location;
             let observers:Vec<_>=self.players.iter().filter(|person|person.is_alive()&&!pair.contains(&person.id)&&person.body.location==location&&!person.activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Travel {..}))&&(person.id==spouse||person.relations.iter().any(|tie|tie.to==spouse&&tie.friend))).map(|person|person.id).collect();
-            for observer in observers {self.keep_affair(observer,AffairBelief {accused,lover,claim:true,confidence:Permille::new(i32::from(self.content.relationships.accusation_confidence)),source:AffairSource::Observation {event},learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});}
+            for observer in observers {self.keep_affair(observer,AffairBelief {incident:None,accused,lover,claim:true,confidence:Permille::new(i32::from(self.content.relationships.accusation_confidence)),source:AffairSource::Observation {event},learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});}
         }
     }
     fn actual_affair(&self,accused:PlayerId,lover:PlayerId)->bool {self.chronicle.iter().any(|event|self.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::FidelityBreached)&&event.actors==[accused,lover])}
@@ -198,7 +201,7 @@ impl World {
         let event=self.record(Receipt::AffairDiscovered {learner:to,accused,lover,evidence:i32::from(held.claim&&claim)},self.players[who.index()].body.location);
         let source=if held.source==AffairSource::Participant {AffairSource::Disclosure {speaker:who,event}}else {AffairSource::Rumor {speaker:who,event}};
         let confidence=if held.source==AffairSource::Participant {Permille::ONE}else {held.confidence.min(Permille::new(i32::from(self.content.tuning.confidence_tell)))};
-        self.keep_affair(to,AffairBelief {accused,lover,claim,confidence,source,learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});
+        self.keep_affair(to,AffairBelief {incident:None,accused,lover,claim,confidence,source,learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});
         self.players[who.index()].romance.evidence.iter_mut().find(|belief|belief.accused==accused&&belief.lover==lover).expect("speaker knows claim").disclosed=true;
         if claim&&self.spouse(to)==Some(accused) {let loss=self.content.relationships.betrayal_trust;self.romantic_effect(to,accused,event,0,loss);self.strain_romantic(to,self.content.relationships.grief_strain,"betrayed",event);}
         Ok(())
@@ -206,9 +209,10 @@ impl World {
     pub(crate) fn accuse_affair(&mut self,who:PlayerId,accused:PlayerId,lover:PlayerId)->Result<(),Failure> {
         if !self.social_can_talk(who,accused){return Err(Failure::TargetUnavailable);}
         let held=self.players[who.index()].romance.evidence.iter().find(|belief|belief.accused==accused&&belief.lover==lover&&belief.claim&&!belief.confronted&&belief.confidence.get()>=self.content.relationships.accusation_confidence).cloned().ok_or(Failure::InvalidParams)?;
-        let event=self.record(Receipt::AffairAccused {accuser:who,accused,lover,claim:i32::from(self.actual_affair(accused,lover))},self.players[who.index()].body.location);
-        let incoming=AffairBelief {source:AffairSource::Disclosure {speaker:who,event},learned:self.time,confronted:true,answered:false,..held.clone()};self.keep_affair(accused,incoming);
-        self.players[who.index()].romance.evidence.iter_mut().find(|belief|belief.accused==accused&&belief.lover==lover).expect("accuser knows allegation").confronted=true;
+        let event=self.record(Receipt::AffairAccused {accuser:who,accused,lover,claim:i32::from(held.claim)},self.players[who.index()].body.location);
+        let incoming=AffairBelief {incident:Some(event),source:AffairSource::Disclosure {speaker:who,event},learned:self.time,confronted:true,answered:false,..held.clone()};self.keep_affair(accused,incoming);
+        self.players[who.index()].romance.evidence.iter_mut().find(|belief|belief.accused==accused&&belief.lover==lover&&belief.learned==held.learned&&belief.incident==held.incident).expect("accuser knows allegation").confronted=true;
+        self.players[who.index()].romance.evidence.iter_mut().find(|belief|belief.accused==accused&&belief.lover==lover&&belief.learned==held.learned&&belief.incident==held.incident).expect("accuser knows allegation").incident=Some(event);
         Ok(())
     }
     pub(crate) fn answer_accusation(&mut self,who:PlayerId,to:PlayerId,lover:PlayerId,confess:bool)->Result<(),Failure> {
@@ -218,8 +222,15 @@ impl World {
         let location=self.players[who.index()].body.location;
         let event=if confess {self.record(Receipt::AffairConfessed {confessor:who,listener:to,lover},location)}else{self.record(Receipt::AffairDenied {denier:who,listener:to,lover},location)};
         let confidence=if confess {Permille::ONE}else {Permille::new(i32::try_from(a2_base::fixed::mul_div(i64::from(allegation.confidence.get()),i64::from(self.content.world_physics.affair_denial_confidence_share),1000)).expect("confidence fits"))};
-        self.keep_affair(to,AffairBelief {claim:confess||allegation.claim,confidence,source:AffairSource::Disclosure {speaker:who,event},learned:self.time,answered:true,..allegation});
-        for belief in &mut self.players[who.index()].romance.evidence {if belief.accused==who&&belief.lover==lover {belief.answered=true;}}
+        self.keep_affair(to,AffairBelief {claim:confess||allegation.claim,confidence,source:AffairSource::Disclosure {speaker:who,event},learned:self.time,answered:true,..allegation.clone()});
+        for belief in &mut self.players[who.index()].romance.evidence {if belief.accused==who&&belief.lover==lover&&belief.incident==allegation.incident {belief.answered=true;}}
+        Ok(())
+    }
+    pub(crate) fn forgive_incident(&mut self,who:PlayerId,incident:EventId)->Result<(),Failure> {
+        let held=self.players[who.index()].romance.evidence.iter_mut().find(|evidence|evidence.incident==Some(incident)&&evidence.accused!=who&&evidence.confronted&&evidence.answered&&!evidence.forgiven).ok_or(Failure::InvalidParams)?;
+        held.forgiven=true;let accused=held.accused;
+        self.record_with_causes(Receipt::ForgaveIncident {forgiver:who,accused},self.players[who.index()].body.location,Some(Vec::new()),vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(incident),weight:1000}],None);
+        // Forgiveness alone does not grant restored trust, consent, or renewed marriage.
         Ok(())
     }
     pub(crate) fn separate(&mut self,who:PlayerId)->Result<(),Failure> {
@@ -229,7 +240,7 @@ impl World {
         self.romantic_effect(spouse,who,event,0,self.content.relationships.separation_trust);Ok(())
     }
     fn end_marriage(&mut self,id:MarriageId,reason:MarriageEnd) {
-        let pair=[self.marriages[id.index()].husband,self.marriages[id.index()].wife];self.marriages[id.index()].ended=Some((self.time,reason));
+        let pair=[self.marriages[id.index()].first_spouse,self.marriages[id.index()].second_spouse];self.marriages[id.index()].ended=Some((self.time,reason));
         for player in pair {self.players[player.index()].romance.marriage=None;if let Some(episode)=self.players[player.index()].romance.episode {self.interrupt_romantic(player,episode);}}
     }
     pub(crate) fn death_romance(&mut self,dead:PlayerId) {
@@ -240,9 +251,9 @@ impl World {
             if self.players[survivor.index()].is_alive() {
                 let event=self.record(Receipt::Widowed {survivor,deceased:dead,bond},self.players[survivor.index()].body.location);
                 self.relation_effect(survivor,dead,a2_content::runtime::RelRuleName::PartyMemberDied,event,None);
-                let relation=self.players[survivor.index()].relations.iter_mut().find(|tie|tie.to==dead).expect("widow remembers spouse");relation.dead=true;
+                let relation=self.players[survivor.index()].relations.iter_mut().find(|tie|tie.to==dead).expect("widow remembers spouse");relation.dead=true;self.known_loss(survivor,dead);
                 self.strain_romantic(survivor,self.content.relationships.grief_strain,"friend-died",event);
-                self.players[survivor.index()].nerve.leisure.mourning_until=self.time.day()+u32::from(self.content.relationships.cooldown_days);
+                self.players[survivor.index()].nerve.leisure.mourning_until=self.players[survivor.index()].nerve.leisure.mourning_until.max(self.time.day()+u32::from(self.content.relationships.cooldown_days));
             }
         }
     }
@@ -261,10 +272,10 @@ impl World {
     }
     pub(crate) fn validate_romances(&self)->Result<(),String> {
         for (index,bond) in self.marriages.iter().enumerate() {
-            if bond.id.index()!=index||bond.husband==bond.wife||bond.husband.index()>=self.players.len()||bond.wife.index()>=self.players.len()||bond.began>self.time||bond.ended.is_some_and(|(time,_)|time<bond.began||time>self.time){return Err("marriage record invalid".into());}
-            if self.players[bond.husband.index()].gender!=a2_base::Gender::Man||self.players[bond.wife.index()].gender!=a2_base::Gender::Woman||[bond.husband,bond.wife].into_iter().any(|person|self.players[person.index()].sheet.age<18){return Err("marriage identity invalid".into());}
-            if [bond.husband,bond.wife].into_iter().any(|person|!self.players[person.index()].romance.history.contains(&bond.id)){return Err("marriage missing from personal history".into());}
-            if bond.ended.is_none()&&[bond.husband,bond.wife].into_iter().any(|player|!self.players[player.index()].is_alive()||self.players[player.index()].romance.marriage!=Some(bond.id)){return Err("active marriage references disagree".into());}
+            if bond.id.index()!=index||bond.first_spouse==bond.second_spouse||bond.first_spouse.index()>=self.players.len()||bond.second_spouse.index()>=self.players.len()||bond.began>self.time||bond.ended.is_some_and(|(time,_)|time<bond.began||time>self.time){return Err("marriage record invalid".into());}
+            if [bond.first_spouse,bond.second_spouse].into_iter().any(|person|self.players[person.index()].sheet.age<18){return Err("marriage identity invalid".into());}
+            if [bond.first_spouse,bond.second_spouse].into_iter().any(|person|!self.players[person.index()].romance.history.contains(&bond.id)){return Err("marriage missing from personal history".into());}
+            if bond.ended.is_none()&&[bond.first_spouse,bond.second_spouse].into_iter().any(|player|!self.players[player.index()].is_alive()||self.players[player.index()].romance.marriage!=Some(bond.id)){return Err("active marriage references disagree".into());}
         }
         for player in &self.players {
             if player.romance.history.windows(2).any(|pair|pair[0]>=pair[1])||player.romance.history.iter().any(|id|self.marriages.get(id.index()).is_none_or(|bond|bond.other(player.id).is_none())) {return Err("personal marriage history invalid".into());}
@@ -279,19 +290,20 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    include!("relationships_campaign_tests.rs");
     use super::*;
     const A:PlayerId=PlayerId(0);const B:PlayerId=PlayerId(1);const C:PlayerId=PlayerId(2);
     fn fixture()->World {
         let mut content=crate::tests::fixture();content.backgrounds[0].age_min=18;content.backgrounds[0].age_max=30;content.population.count=4;content.names=vec!["Man".into(),"Woman".into(),"Other woman".into(),"Other man".into()];
         content.relationships=a2_content::RelationshipRules {date_minutes:30,wedding_minutes:30,intimacy_minutes:30,reconcile_minutes:30,care_minutes:30,evidence_cap:8,courtship_cap:8,dates_before_marriage:1,date_cost:5,wedding_cost:20,company_affinity:20,company_trust:10,betrayal_trust:-180,forgive_trust:10,recovery_trust:10,care_recovers:20,care_eases:10,grief_strain:30,cooldown_days:2,accusation_confidence:650,..Default::default()};
-        for name in ["date-kept","wedding","intimacy-shared","fidelity-breached","affair-discovered","affair-accused","affair-denied","affair-confessed","reconciled","spouse-cared","separated","widowed","relationship-interrupted"] {content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:500,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+        for name in ["date-kept","wedding","intimacy-shared","fidelity-breached","affair-discovered","affair-accused","affair-denied","affair-confessed","reconciled","forgave-incident","spouse-cared","separated","widowed","relationship-interrupted"] {content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:500,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:"refused-my-proposal".into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});
         content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:"party-member-died".into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
         for (person,gender) in world.players.iter_mut().zip([a2_base::Gender::Man,a2_base::Gender::Woman,a2_base::Gender::Woman,a2_base::Gender::Man]) {person.gender=gender;person.sheet.age=22;person.controller=Controller::External(u16::try_from(person.id.0).unwrap());}
         world
     }
-    fn proposal(world:&World,kind:u8)->Proposal {let at=LocationId(0);let window=Window {start:world.time,end:world.time.plus_minutes(120)};match kind {0=>Proposal::Date {at,window},1=>Proposal::Marriage {at,window},2=>Proposal::Intimacy {at,window},_=>Proposal::Reconcile {at,window}}}
+    fn proposal(world:&World,kind:u8)->Proposal {let at=LocationId(0);let window=Window {start:world.time,end:world.time.plus_minutes(120)};match kind {0=>Proposal::Date {at,window},1=>Proposal::Marriage {exclusive:true,at,window},2=>Proposal::Intimacy {at,window},_=>Proposal::Reconcile {incident:world.players.iter().flat_map(|person|&person.romance.evidence).find_map(|belief|belief.incident).expect("known incident"),at,window}}}
     fn invite(world:&mut World,a:PlayerId,b:PlayerId,kind:u8)->(CommitmentId,MessageId) {world.propose(a,b,proposal(world,kind),None).unwrap();(world.standing.commitments.last().unwrap().id,*world.players[b.index()].standing.inbox.last().unwrap())}
     fn episode(world:&mut World,a:PlayerId,b:PlayerId,kind:u8) {let (promise,message)=invite(world,a,b,kind);world.reply(b,message,true).unwrap();world.start_romantic(a,promise).unwrap();world.time=world.players[a.index()].activity.as_ref().unwrap().ends;world.complete_episode(a);world.queue.clear();}
     fn marry(world:&mut World,a:PlayerId,b:PlayerId) {episode(world,a,b,0);episode(world,a,b,1);}
@@ -300,7 +312,7 @@ mod tests {
     fn adulthood_identity_and_fresh_consent_are_required_for_each_episode() {
         let mut world=fixture();world.players[B.index()].sheet.age=17;
         assert_eq!(world.propose(A,B,proposal(&world,0),None),Err(Failure::InvalidParams));world.players[B.index()].sheet.age=22;
-        assert_eq!(world.propose(A,PlayerId(3),proposal(&world,2),None),Err(Failure::InvalidParams));
+        let same_gender=world.propose(A,PlayerId(3),proposal(&world,2),None);assert!(same_gender.is_ok());let id=world.standing.commitments.last().unwrap().id;world.withdraw(A,id).unwrap();
         let (promise,message)=invite(&mut world,A,B,0);assert_eq!(world.start_romantic(A,promise),Err(Failure::InvalidParams));world.reply(B,message,false).unwrap();assert_eq!(world.start_romantic(A,promise),Err(Failure::InvalidParams));
         episode(&mut world,A,B,0);let (promise,_)=invite(&mut world,A,B,2);assert_eq!(world.start_romantic(A,promise),Err(Failure::InvalidParams));
     }
@@ -325,14 +337,14 @@ mod tests {
         assert!(!after.me.romance.evidence.iter().any(|belief|belief.accused==A));assert_eq!(count(&world,a2_content::runtime::ChronicleName::FidelityBreached),1);
         assert!(world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::FidelityBreached)).all(|event|!event.actors.contains(&B)));
         world.tell_affair(C,B,A,C,true).unwrap();assert_eq!(world.observe(B).me.romance.evidence.len(),1);assert!(world.players[B.index()].relations.iter().find(|tie|tie.to==A).unwrap().trust<tie.iter().find(|tie|tie.to==A).unwrap().trust);
-        world.accuse_affair(B,A,C).unwrap();world.answer_accusation(A,B,C,true).unwrap();episode(&mut world,B,A,3);assert!(world.observe(B).me.romance.evidence[0].forgiven);assert_eq!(count(&world,a2_content::runtime::ChronicleName::Reconciled),1);
+        world.accuse_affair(B,A,C).unwrap();world.answer_accusation(A,B,C,true).unwrap();episode(&mut world,B,A,3);assert!(!world.observe(B).me.romance.evidence[0].forgiven);let incident=world.players[B.index()].romance.evidence[0].incident.unwrap();world.forgive_incident(B,incident).unwrap();assert!(world.observe(B).me.romance.evidence[0].forgiven);assert_eq!(count(&world,a2_content::runtime::ChronicleName::Reconciled),1);
     }
     #[test]
     fn a_public_date_supports_an_unfounded_sourced_accusation_and_a_denial_is_distinct() {
         let mut world=fixture();marry(&mut world,A,B);episode(&mut world,A,C,0);
         let held=&world.players[B.index()].romance.evidence[0];assert!(matches!(held.source,AffairSource::Observation {..}));assert!(held.claim);
         world.accuse_affair(B,A,C).unwrap();world.answer_accusation(A,B,C,false).unwrap();
-        let accusation=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::AffairAccused)).unwrap();assert_eq!(accusation.value,0);
+        let accusation=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::AffairAccused)).unwrap();assert_eq!(accusation.value,1);
         assert_eq!(count(&world,a2_content::runtime::ChronicleName::AffairDenied),1);assert_eq!(count(&world,a2_content::runtime::ChronicleName::FidelityBreached),0);assert!(world.players[B.index()].romance.evidence[0].confidence.get()<650);
     }
     #[test]
@@ -386,7 +398,7 @@ mod tests {
     fn emotional_withdrawal_interrupts_both_consents_and_state_sizes_are_accounted() {
         let mut world=fixture();let (promise,message)=invite(&mut world,A,B,2);world.reply(B,message,true).unwrap();world.start_romantic(A,promise).unwrap();world.time=world.time.plus_minutes(10);
         let cause=world.record(Receipt::Conversation {speaker:A,partner:B},LocationId(0));
-        let outcome=a2_content::NerveEntryDef {fight:None,id:NerveEntryId(0),name:"collapse".into(),title:"Collapse".into(),level:1,held:false,weight:1,need:a2_content::NerveNeed::Any,effect:a2_content::NerveEffect::Collapse,mark:TraitId(0),amount:1,days:1,relation:None,leans:Vec::new()};
+        let outcome=a2_content::NerveEntryDef {persistent:false,fight:None,id:NerveEntryId(0),name:"collapse".into(),title:"Collapse".into(),level:1,held:false,weight:1,need:a2_content::NerveNeed::Any,effect:a2_content::NerveEffect::Collapse,mark:TraitId(0),amount:1,days:1,relation:None,leans:Vec::new()};
         world.nerve_outcome(B,&outcome,cause);assert!(world.players.iter().all(|person|person.romance.episode.is_none()));assert!(world.players.iter().all(|person|person.activity.is_none()));assert_eq!(count(&world,a2_content::runtime::ChronicleName::IntimacyShared),0);
         println!("romance_inline_bytes={} marriage_bytes={} courtship_bytes={} evidence_bytes={}",std::mem::size_of::<Romance>(),std::mem::size_of::<MarriageStatus>(),std::mem::size_of::<CourtshipStatus>(),std::mem::size_of::<AffairBelief>());
         world.queue.clear();world.validate_invariants().unwrap();

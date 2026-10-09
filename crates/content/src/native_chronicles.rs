@@ -434,6 +434,10 @@ macro_rules! native_chronicles {
                 who: PlayerId => actor("who", Person, false, 0),
                 value: i32 => value("value", Number, false, 0),
             }
+            NerveRecovered("nerve-recovered", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                entry: NerveEntryId => value("entry", NerveEntry, false, 0),
+            }
             Broke("broke", true, None) {
                 who: PlayerId => actor("who", Person, false, 0),
                 entry: NerveEntryId => value("entry", NerveEntry, false, 0),
@@ -1268,8 +1272,8 @@ macro_rules! native_chronicles {
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
             }
             Wedding("wedding", false, None) {
-                husband: PlayerId => actor("husband", Person, false, 0),
-                wife: PlayerId => actor("wife", Person, false, 0),
+                first_spouse: PlayerId => actor("first_spouse", Person, false, 0),
+                second_spouse: PlayerId => actor("second_spouse", Person, false, 0),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
                 bond: MarriageId => value("bond", Marriage, false, 0),
             }
@@ -1304,6 +1308,15 @@ macro_rules! native_chronicles {
                 confessor: PlayerId => actor("confessor", Person, false, 0),
                 listener: PlayerId => actor("listener", Person, false, 0),
                 lover: PlayerId => actor("lover", Person, false, 0),
+            }
+            FabricationAdmitted("fabrication-admitted", false, None) {
+                speaker: PlayerId => actor("speaker", Person, false, 0),
+                listener: PlayerId => actor("listener", Person, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+            }
+            ForgaveIncident("forgave-incident", true, None) {
+                forgiver: PlayerId => actor("forgiver", Person, false, 0),
+                accused: PlayerId => actor("accused", Person, false, 0),
             }
             Reconciled("reconciled", false, None) {
                 forgiver: PlayerId => actor("forgiver", Person, false, 0),

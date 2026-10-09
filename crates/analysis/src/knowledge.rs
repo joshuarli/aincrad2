@@ -250,7 +250,7 @@ mod tests {
                 assert_eq!((hearing.time,hearing.value,hearing.from),(first.time,first.value,match first.source() {Source::Told(by)=>Some(by),_=>None}));
                 if let Some((col,sale))=hearing.sold {assert!(world.chronicle[sale.index()].actors==vec![hearing.from.unwrap(),hearing.learner]&&world.chronicle[sale.index()].value==i32::try_from(col).unwrap());}
             }
-            for misheard in &travel.misheard {assert!(misheard.heard<=misheard.found&&misheard.value!=misheard.actual&&misheard.learner!=misheard.from);}
+            for misheard in &travel.misheard {assert!(misheard.heard<=misheard.found&&misheard.value!=misheard.actual&&misheard.learner!=misheard.from,"{misheard:?}");}
         }
         // A kind the pack does not track is told from who holds it now.
         let untracked:Vec<&Travel>=travels.iter().filter(|travel|!travel.tracked).collect();

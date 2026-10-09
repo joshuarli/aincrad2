@@ -28,10 +28,16 @@ impl World {
     /// A person's value of `stat` over `base`. With nothing on them that touches it, this is `base`.
     pub fn stat(&self,player:PlayerId,stat:Stat,base:i32)->i32 {player_stat(&self.content,&self.players[player.index()],stat,base)}
 
+    /// Strain changes access, not stored evidence. Direct knowledge survives recovery.
+    pub(crate) fn retrieval_share(&self,player:PlayerId)->a2_base::Permille {
+        let base=i64::from(self.content.tuning.belief_limit).max(1);
+        let penalty=i64::from(self.stat(player,Stat::BeliefCapacity,0).min(0))*i64::from(self.content.tuning.belief_capacity_step);
+        a2_base::Permille::new(mul_div((base+penalty).max(0),1000,base) as i32)
+    }
     /// How many beliefs this person holds at most: the pack's limit, more or fewer by their memory.
     pub fn belief_limit(&self,player:PlayerId)->usize {
         let limit=i64::from(self.content.tuning.belief_limit)+i64::from(self.stat(player,Stat::BeliefCapacity,0))*i64::from(self.content.tuning.belief_capacity_step);
-        usize::try_from(limit.clamp(0,MAX_BELIEFS)).expect("a bounded limit fits")
+        usize::try_from(limit.clamp(i64::from(self.content.tuning.belief_limit),MAX_BELIEFS)).expect("a bounded limit fits")
     }
     /// What a system vendor charges this person for something it lists at `price`, and
     /// what it pays them for something it buys at `price`: haggling moves both their way.
@@ -238,7 +244,7 @@ mod tests {
         content.traits[ids[2].index()].modifiers.push(modifier(Stat::Steadiness,ModifierKind::Flat,0,true));
         content.traits[ids[4].index()].modifiers.push(modifier(Stat::Haggle,ModifierKind::Flat,2,true));
         content.nerve.levels=[80,20,100,20,0].into_iter().enumerate().map(|(index,at)|a2_content::NerveLevelDef {at,title:String::new(),modifiers:stats.into_iter().flat_map(|stat|[modifier(stat,ModifierKind::Flat,index as i16-2,false),modifier(stat,ModifierKind::Scale,75-index as i16*40,false)]).collect()}).collect();
-        content.nerve_entries.push(a2_content::NerveEntryDef {id:NerveEntryId(u16::try_from(content.nerve_entries.len()).unwrap()),fight:None,name:"stat-cold".into(),title:String::new(),level:5,held:false,weight:1,need:a2_content::NerveNeed::Any,effect:a2_content::NerveEffect::Cold,mark:ids[3],amount:0,days:0,relation:None,leans:Vec::new()});
+        content.nerve_entries.push(a2_content::NerveEntryDef {persistent:false,id:NerveEntryId(u16::try_from(content.nerve_entries.len()).unwrap()),fight:None,name:"stat-cold".into(),title:String::new(),level:5,held:false,weight:1,need:a2_content::NerveNeed::Any,effect:a2_content::NerveEffect::Cold,mark:ids[3],amount:0,days:0,relation:None,leans:Vec::new()});
         content.nerve.gain_share=a2_base::Permille::new(375);
         content.resolve_runtime().unwrap();
         let player=&mut world.players[P.index()];
@@ -316,7 +322,7 @@ mod tests {
             let distraction=condition(&mut content,"distraction",Some(ConditionSlot::Drink),60,false,vec![modifier(Stat::BeliefCapacity,ModifierKind::Flat,-1,false)],None);
             let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
             world.apply_condition(P,focus,1);assert_eq!(world.belief_limit(P),8);
-            world.players[0].beliefs=(0..8).map(|a|Belief {key:FactKey {kind:FactKindId(0),a,b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
+            world.players[0].beliefs=(0..8).map(|a|Belief {origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a,b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
             match loss {
                 0=>world.run_until(SimTime(60)),
                 1=>{assert!(world.lift_condition(P,focus));},

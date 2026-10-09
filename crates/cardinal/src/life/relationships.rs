@@ -73,7 +73,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     let authored:Vec<_>=nodes.iter().filter(|source|source.category()=="relationships").collect();
     if authored.len()>1 {return Err(Error::new("exactly one relationships block is allowed"));}
     let Some(source)=authored.first() else {
-        if pack.verbs.iter().any(|verb|matches!(verb.resolver.as_str(),"relationship"|"care-for-spouse"|"separate"|"tell-affair"|"accuse-affair"|"answer-accusation")) {return Err(Error::new("relationship verbs require a relationships block"));}
+        if pack.verbs.iter().any(|verb|matches!(verb.resolver.as_str(),"relationship"|"care-for-spouse"|"separate"|"tell-affair"|"accuse-affair"|"answer-accusation"|"forgive-incident")) {return Err(Error::new("relationship verbs require a relationships block"));}
         return Ok(());
     };
     let rules=&pack.relationships;

@@ -28,7 +28,6 @@ impl Intention {
     pub fn is_none(&self)->bool {self.active.is_none()}
     pub fn receipt(&self)->Option<EventId> {self.active.as_ref().and_then(|active|active.receipt)}
     pub(crate) fn recorded(&self)->Option<DecisionReceipt> {let active=self.active.as_ref()?;Some(DecisionReceipt {goal:active.status.goal,method:active.status.method,started:active.status.started,event:active.receipt?})}
-    pub(crate) fn clear(&mut self)->Option<EventId> {self.active.take().and_then(|active|active.receipt)}
     pub(crate) fn record_adoption(&mut self,event:EventId) {self.active.as_mut().expect("only an active intention has an adoption receipt").receipt=Some(event);}
     pub(crate) fn into_status(self)->Option<IntentionStatus> {self.active.map(|active|active.status)}
 }
@@ -95,9 +94,9 @@ mod tests {
     #[test]
     fn interrupting_a_plan_removes_its_receipt_and_projection_together() {
         let mut mind=planning();mind.intention.record_adoption(EventId(3));
-        assert_eq!(mind.intention.clear(),Some(EventId(3)));
+        assert_eq!(mind.intention.receipt(),Some(EventId(3)));mind.intention=Intention::default();
         assert!(mind.intention.receipt().is_none());assert!(mind.status().intention.is_none());
-        assert_eq!(mind.intention.clear(),None);
+        mind.intention=Intention::default();
         assert_eq!(postcard::from_bytes::<Mind>(&postcard::to_allocvec(&mind).unwrap()).unwrap(),mind);
     }
     #[test]

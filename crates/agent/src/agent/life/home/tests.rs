@@ -57,7 +57,7 @@ fn offered(actor:&Observation,content:&Content)->Vec<Candidate> {
     candidates(&Deliberation::new(&subjective(actor,&mut content),&content),&content)
 }
 fn acts(actor:&Observation,content:&Content)->Vec<Vec<Act>> {offered(actor,content).into_iter().map(|candidate|candidate.acts).collect()}
-fn befriend(actor:&mut Observation,player:PlayerId,affinity:i16) {actor.relationships.push(RelationshipStatus {fights:0,player,affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:None,dead:false,occupation:None});}
+fn befriend(actor:&mut Observation,player:PlayerId,affinity:i16) {actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player,affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:None,dead:false,occupation:None});}
 fn unique(item:u32,kind:ItemKindId)->InventoryEntry {InventoryEntry {item:Some(ItemId(item)),kind,qty:1,plus:0,durability:100,grade:0}}
 fn set_trait(actor:&mut Observation,kind:u16,value:i32) {
     actor.mind.traits.retain(|held|held.kind!=TraitId(kind));actor.mind.traits.push(TraitStatus {kind:TraitId(kind),value:Permille::new(value)});actor.mind.traits.sort_by_key(|held|held.kind);
@@ -264,7 +264,7 @@ fn a_close_friend_believed_dead_is_gone_to_where_they_lived() {
     let holder=FactKindId(u16::try_from(content.facts.len()).unwrap());
     content.facts.push(a2_content::FactKindDef {id:holder,..fact("dwelling-holder",vec![a2_content::FactType::Dwelling])});
     content.dwellings[GARRET.index()].location=LocationId(1);
-    let held=|kind,a:u32,value|a2_protocol::BeliefStatus {fact:a2_protocol::FactRef {kind,a,b:0},value,confidence:Permille::ONE,source:a2_protocol::BeliefSource::Observed,learned:a2_base::SimTime::ZERO,last_confirmed:a2_base::SimTime::ZERO,hops:0};
+    let held=|kind,a:u32,value|a2_protocol::BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:a2_protocol::FactRef {kind,a,b:0},value,confidence:Permille::ONE,source:a2_protocol::BeliefSource::Observed,learned:a2_base::SimTime::ZERO,last_confirmed:a2_base::SimTime::ZERO,hops:0};
     let mut actor=townsperson(&content,100);
     actor.time.minute_of_day=600;
     actor.here.routes=vec![a2_protocol::RouteStatus {fee:0,to:LocationId(1),minutes:20}];actor.map.places=vec![LocationId(0),LocationId(1)];
@@ -357,7 +357,7 @@ fn an_invitation_is_worth_company_to_someone_who_could_keep_up_their_share() {
 fn a_spouse_is_invited_home_without_an_ordinary_friendship_memory() {
     let content=content();
     let mut actor=at_home(&content,FORGE,600);
-    actor.me.romance.marriage=Some(a2_protocol::MarriageStatus {id:a2_base::ids::MarriageId(0),husband:actor.me.id,wife:FRIEND,began:a2_base::SimTime::ZERO,ended:None});
+    actor.me.romance.marriage=Some(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:actor.me.id,second_spouse:FRIEND,began:a2_base::SimTime::ZERO,ended:None});
         actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:Some(actor.me.id),gender:a2_base::Gender::Woman,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:FRIEND,level:1,weapon:None,missing_parts:Vec::new(),party:None,raid:None});
     assert!(actor.relationships.is_empty());
     assert!(acts(&actor,&content).contains(&vec![Act::Propose {to:FRIEND,proposal:Proposal::Tenancy {dwelling:FORGE},via:None}]));

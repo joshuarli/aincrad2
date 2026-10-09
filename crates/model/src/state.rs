@@ -18,11 +18,13 @@ impl From<FactKey> for a2_protocol::FactRef { fn from(f:FactKey)->Self { Self {k
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Source { Observed, Told(PlayerId), Book(ItemId), Registry(LocationId) }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Belief { pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8, pub learned:SimTime, pub contested:bool }
+pub struct Belief { pub origin:Option<a2_protocol::EvidenceId>, pub evidence:a2_protocol::EvidenceStatus, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8, pub learned:SimTime, pub contested:bool }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Memory { pub kind:MemoryKindId, pub event:EventId, pub day:u32, pub magnitude:i16, pub commitment:Option<CommitmentId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Relationship {
+    /// Information, craft, care and promise reliability; integrity remains trust.
+    pub reliability:[i16;4],pub routine_kept:u16,pub routine_broken:u16,
     /// Saturating same-side encounter count, retained with the personal tie; timing
     /// drills cap their benefit well before the counter can fill.
     pub fights:u16, pub to:PlayerId, pub familiarity:Permille, pub trust:a2_base::Signed, pub affinity:a2_base::Signed, pub respect:Permille, pub friend:bool, pub last_contact:u32, pub memories:Vec<Memory>,

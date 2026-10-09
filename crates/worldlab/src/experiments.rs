@@ -7,17 +7,17 @@ use a2_worldlab::tuning_catalogue::{self,ParameterError};
 
 #[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize)]
 #[serde(rename_all="kebab-case")]
-pub(super) enum Subsystem {Eating,Leisure,Medicine,Shelf,Styles,Cast}
+pub(super) enum Subsystem {Eating,Leisure,Medicine,Shelf,Styles,Cast,Gossip}
 impl Subsystem {
-    const ALL:[Self;6]=[Self::Eating,Self::Leisure,Self::Medicine,Self::Shelf,Self::Styles,Self::Cast];
-    fn name(self)->&'static str {match self {Self::Eating=>"eating",Self::Leisure=>"leisure",Self::Medicine=>"medicine",Self::Shelf=>"shelf",Self::Styles=>"styles",Self::Cast=>"cast"}}
+    const ALL:[Self;7]=[Self::Eating,Self::Leisure,Self::Medicine,Self::Shelf,Self::Styles,Self::Cast,Self::Gossip];
+    fn name(self)->&'static str {match self {Self::Eating=>"eating",Self::Leisure=>"leisure",Self::Medicine=>"medicine",Self::Shelf=>"shelf",Self::Styles=>"styles",Self::Cast=>"cast",Self::Gossip=>"gossip"}}
 }
 pub(super) fn selection(text:Option<&str>)->Result<Vec<Subsystem>> {
     let Some(text)=text else {return Ok(Subsystem::ALL.to_vec());};
     if text=="none" {return Ok(Vec::new());}
     let mut selected=Vec::new();
     for name in text.split(',') {
-        let found=Subsystem::ALL.into_iter().find(|system|system.name()==name).ok_or_else(||format!("unknown ablation subsystem {name}; expected eating, leisure, medicine, shelf, styles, cast or none"))?;
+        let found=Subsystem::ALL.into_iter().find(|system|system.name()==name).ok_or_else(||format!("unknown ablation subsystem {name}; expected eating, leisure, medicine, shelf, styles, cast, gossip or none"))?;
         if selected.contains(&found) {return Err(format!("duplicate ablation subsystem {name}").into());}selected.push(found);
     }
     Ok(selected)
@@ -38,6 +38,7 @@ pub(super) fn without(content:&Arc<Content>,disabled:&[Subsystem])->Result<Arc<C
         Subsystem::Shelf=>{pack.remedies.clear();pack.apothecary=Default::default();},
         Subsystem::Styles=>pack.styles.clear(),
         Subsystem::Cast=>pack.population.cast=false,
+        Subsystem::Gossip=>pack.tuning.gossip_facts=0,
     }}
     pack.resolve_runtime()?;pack.validate_runtime()?;pack.validate_runtime_cache()?;
     Ok(Arc::new(pack))
@@ -292,7 +293,7 @@ mod tests {
             let off=without(content,&[system]).unwrap();assert_ne!(off.fingerprint(),content.fingerprint());a2_cardinal::battle::check_bridge(&off,&battle.pack).unwrap();let story=compile_story(&options(),&off).unwrap();story.check_world(&off.fingerprint()).unwrap();
             let mut world=World::new_shared(off,Arc::clone(&battle.pack),1);world.run_until(SimTime(1440));world.validate_invariants().unwrap();
             recognise(&story,&world).unwrap();
-            match system {Subsystem::Eating=>assert!(world.content.fare.is_none()),Subsystem::Leisure=>assert!(world.observe(a2_base::ids::PlayerId(0)).here.life.leisure.pastimes.is_empty()),Subsystem::Medicine=>assert!(!world.content.medicine.on()),Subsystem::Shelf=>assert!(world.content.remedies.is_empty()),Subsystem::Styles=>assert!(world.content.styles.is_empty()),Subsystem::Cast=>assert!(world.players.iter().all(|player|!world.content.cast.iter().any(|member|member.handle==player.name)))}
+            match system {Subsystem::Gossip=>assert_eq!(world.content.tuning.gossip_facts,0),Subsystem::Eating=>assert!(world.content.fare.is_none()),Subsystem::Leisure=>assert!(world.observe(a2_base::ids::PlayerId(0)).here.life.leisure.pastimes.is_empty()),Subsystem::Medicine=>assert!(!world.content.medicine.on()),Subsystem::Shelf=>assert!(world.content.remedies.is_empty()),Subsystem::Styles=>assert!(world.content.styles.is_empty()),Subsystem::Cast=>assert!(world.players.iter().all(|player|!world.content.cast.iter().any(|member|member.handle==player.name)))}
         }
     }
     #[test]

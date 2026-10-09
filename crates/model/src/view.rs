@@ -11,6 +11,7 @@ use crate::state::{Belief, ChronicleEvent, ItemInstance, Relationship, Source};
 /// person deciding and from nobody else, which is why it names fields and not a person.
 #[derive(Clone, Copy)]
 pub struct Own<'a> {
+    pub retrieval_share:Permille,
     pub name: NameId,
     pub map: &'a crate::map::Map,
     pub beliefs: &'a [Belief],
@@ -54,7 +55,7 @@ impl<'a> AgentView<'a> {
     pub fn borrowed(projection: Observation, player: Own<'a>, content: &'a Content, items: &'a [ItemInstance], chronicle: &'a [ChronicleEvent]) -> Self {
         let Observation {protocol,run_end,time,me,mind,here,last_outcome,map:_,beliefs:_,relationships:_,inbox,commitments,opportunities,failures,battle}=projection;
         Self {protocol,run_end,time,me:SelfView::borrowed(me,player,content,items),mind,here:Cow::Owned(here),last_outcome:last_outcome.map(Cow::Owned),map:MapView {source:MapProjection::Borrowed {map:player.map,content}},
-            beliefs:Beliefs {source:BeliefProjection::Borrowed {beliefs:player.beliefs,items}},relationships:Relationships {source:RelationshipProjection::Borrowed {relationships:player.relations,content,chronicle}},
+            beliefs:Beliefs {source:BeliefProjection::Borrowed {beliefs:player.beliefs,items,retrieval_share:player.retrieval_share}},relationships:Relationships {source:RelationshipProjection::Borrowed {relationships:player.relations,content,chronicle}},
             inbox:Cow::Owned(inbox),commitments:Cow::Owned(commitments),opportunities:Cow::Owned(opportunities),failures:Cow::Owned(failures),battle:battle.map(Cow::Owned)}
     }
     /// Derived perception stays frozen locally across world mutations. The deciding
@@ -63,7 +64,7 @@ impl<'a> AgentView<'a> {
         Self {protocol:projection.protocol,run_end:projection.run_end.clone(),time:projection.time.clone(),
             me:SelfView::borrowed_projection(&projection.me,player,content,items),mind,here:Cow::Borrowed(&projection.here),
             last_outcome:projection.last_outcome.as_ref().map(Cow::Borrowed),map:MapView {source:MapProjection::Borrowed {map:player.map,content}},
-            beliefs:Beliefs {source:BeliefProjection::Borrowed {beliefs:player.beliefs,items}},relationships:Relationships {source:RelationshipProjection::Borrowed {relationships:player.relations,content,chronicle}},
+            beliefs:Beliefs {source:BeliefProjection::Borrowed {beliefs:player.beliefs,items,retrieval_share:player.retrieval_share}},relationships:Relationships {source:RelationshipProjection::Borrowed {relationships:player.relations,content,chronicle}},
             inbox:Cow::Borrowed(&projection.inbox),commitments:Cow::Borrowed(&projection.commitments),opportunities:Cow::Borrowed(&projection.opportunities),failures:Cow::Borrowed(&projection.failures),battle:projection.battle.as_ref().map(Cow::Borrowed)}
     }
     /// Only derived information and the owned mind survive a mutation boundary.
@@ -89,7 +90,7 @@ impl<'a> AgentView<'a> {
     pub fn map_facts<'s>(&'s self,content:&'s Content)->impl Iterator<Item=BeliefStatus>+'s {
         use a2_content::runtime::FactName;
         let now=self.now();
-        let seen=move |kind:FactKindId,a:u32,b:u32,value:i32|BeliefStatus {fact:FactRef {kind,a,b},value,confidence:Permille::ONE,source:BeliefSource::Observed,learned:now,last_confirmed:now,hops:0};
+        let seen=move |kind:FactKindId,a:u32,b:u32,value:i32|BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind,a,b},value,confidence:Permille::ONE,source:BeliefSource::Observed,learned:now,last_confirmed:now,hops:0};
         let places=content.runtime.fact(FactName::LocationExists).into_iter().flat_map(move |kind|self.map.shown().map(move |place|seen(kind,u32::from(place.0),0,1)));
         let ways=content.runtime.fact(FactName::Route).into_iter().flat_map(move |kind|self.map.ways().filter(|way|way.open).map(move |way|seen(kind,u32::from(way.from.0),u32::from(way.to.0),i32::from(way.minutes))));
         places.chain(ways)
@@ -100,7 +101,7 @@ impl<'a> AgentView<'a> {
     pub fn knowledge_of(&self,content:&Content,fact:&FactRef)->Option<BeliefStatus> {
         use a2_content::runtime::FactName;
         let now=self.now();
-        let seen=|value:i32|BeliefStatus {fact:fact.clone(),value,confidence:Permille::ONE,source:BeliefSource::Observed,learned:now,last_confirmed:now,hops:0};
+        let seen=|value:i32|BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:fact.clone(),value,confidence:Permille::ONE,source:BeliefSource::Observed,learned:now,last_confirmed:now,hops:0};
         let place=|raw:u32|u16::try_from(raw).ok().map(LocationId);
         match content.runtime.fact_name(fact.kind) {
             Some(FactName::LocationExists) if fact.b==0&&place(fact.a).is_some_and(|place|self.map.shows(place))=>return Some(seen(1)),
@@ -164,7 +165,7 @@ pub struct Beliefs<'a> { source: BeliefProjection<'a> }
 #[derive(Clone, Copy)]
 enum BeliefProjection<'a> {
     Owned(&'a [BeliefStatus]),
-    Borrowed { beliefs: &'a [Belief], items: &'a [ItemInstance] },
+    Borrowed { beliefs: &'a [Belief], items: &'a [ItemInstance], retrieval_share:Permille },
 }
 impl Beliefs<'_> {
     /// Native state keeps facts in key order; owned observations retain their supplied order.
@@ -196,7 +197,7 @@ impl Beliefs<'_> {
     pub fn get(&self, index: usize) -> Option<BeliefStatus> {
         match self.source {
             BeliefProjection::Owned(beliefs) => beliefs.get(index).cloned(),
-            BeliefProjection::Borrowed { beliefs, items } => {
+            BeliefProjection::Borrowed { beliefs, items, retrieval_share } => {
                 let belief = beliefs.get(index)?;
                 let source = match belief.source {
                     Source::Observed => BeliefSource::Observed,
@@ -205,7 +206,7 @@ impl Beliefs<'_> {
                     // A printed book has no author among the people of the world: what was read in one was read with their own eyes.
                     Source::Book(item) => items[item.index()].author.map_or(BeliefSource::Observed, |author| BeliefSource::Guide { author, item }),
                 };
-                Some(BeliefStatus { fact: belief.key.into(), value: belief.value, confidence: belief.confidence, source, learned: belief.learned, last_confirmed: belief.learned, hops: belief.hops })
+                Some(BeliefStatus {retained_confidence:belief.confidence,evidence:belief.evidence.clone(), fact: belief.key.into(), value: belief.value, confidence:Permille::new(a2_base::fixed::mul_div(i64::from(belief.confidence.get()),i64::from(retrieval_share.get()),1000) as i32), source, learned: belief.learned, last_confirmed: belief.evidence.observed_at.unwrap_or(belief.learned), hops: belief.hops })
             }
         }
     }
@@ -242,11 +243,11 @@ impl<'a> Relationships<'a> {
         Some(match self.source {
             RelationshipProjection::Owned(relationships) => {
                 let relationship = relationships.get(index)?;
-                RelationshipView { fights:relationship.fights, player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
+                RelationshipView {reliability:relationship.reliability,routine_kept:relationship.routine_kept,routine_broken:relationship.routine_broken, fights:relationship.fights, player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
             }
             RelationshipProjection::Borrowed { relationships, content, chronicle } => {
                 let relationship = relationships.get(index)?;
-                RelationshipView { fights:relationship.fights, player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
+                RelationshipView {reliability:relationship.reliability,routine_kept:relationship.routine_kept,routine_broken:relationship.routine_broken, fights:relationship.fights, player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
             }
         })
     }
@@ -278,6 +279,8 @@ impl<'a> Relationships<'a> {
 
 #[derive(Clone, Debug)]
 pub struct RelationshipView<'a> {
+    /// Information, craft, care and promise reliability; integrity remains trust.
+    pub reliability:[i16;4],pub routine_kept:u16,pub routine_broken:u16,
     pub fights:u16,
     pub player: PlayerId,
     pub affinity: i16,
@@ -295,7 +298,7 @@ pub struct RelationshipView<'a> {
 }
 impl RelationshipView<'_> {
     pub fn into_status(self) -> RelationshipStatus {
-        RelationshipStatus { fights:self.fights, player: self.player, affinity: self.affinity, trust: self.trust, respect: self.respect, familiarity: self.familiarity, friend: self.friend, seen: self.seen, dead: self.dead, occupation: self.occupation, memories: self.memories.iter().map(|memory| MemoryStatus { kind: memory.kind.to_owned(), event: memory.event, time: memory.time, weight: memory.weight, text: memory.text.to_owned() }).collect() }
+        RelationshipStatus {reliability:self.reliability,routine_kept:self.routine_kept,routine_broken:self.routine_broken, fights:self.fights, player: self.player, affinity: self.affinity, trust: self.trust, respect: self.respect, familiarity: self.familiarity, friend: self.friend, seen: self.seen, dead: self.dead, occupation: self.occupation, memories: self.memories.iter().map(|memory| MemoryStatus { kind: memory.kind.to_owned(), event: memory.event, time: memory.time, weight: memory.weight, text: memory.text.to_owned() }).collect() }
     }
 }
 

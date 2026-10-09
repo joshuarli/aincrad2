@@ -461,3 +461,11 @@ Encounter policy is a shared reflex, updated through `set-policy` and returned
 in `SelfStatus.policy`. With the drop, the party follows its leader’s policy:
 `avoid-stronger` declines stronger creatures, `take-weaker` declines equal or
 stronger ones, and `always-fight` enters. The default is `avoid-stronger`.
+
+## Social/psychological contract (version 27)
+
+Beliefs project `EvidenceStatus` and `retained_confidence`. Known lineage and observation time survive Tell, guides and paid information; `cite_source` defaults true on an assertion and can be set false. Auditor lineage is excluded. Relationships project four reliability domains and aggregate kept/broken counts. Nerve state projects bounded loss-specific records and support availability. Acute response recovery is chronicled as `nerve-recovered`.
+
+`SetRomanticPreference` and `SetSupportAvailability` configure private willingness. Marriage proposals carry `exclusive`. Marriage roles are `first_spouse` and `second_spouse`, independent of gender. Reconciliation names an accusation `incident`; agreeing to it supplies contact, while `ForgiveIncident` is a separate unilateral judgment. The client commands are `romantic-preference any|men|women|none`, `support-availability available|unavailable`, and `forgive-incident EVENT`.
+
+Protocol 27, pack 52 and snapshot 47 explicitly reject older incompatible data. There is no migration that fabricates observations, support history or consent. Existing run files retain format 15 but must carry their matching packs, executable and snapshots.

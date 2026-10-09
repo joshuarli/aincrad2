@@ -95,7 +95,7 @@ fn choose_care(view:&Deliberation,content:&Content,hurt:Hurt,wanted:u8,kit:i32)-
         let (fee,_)=visit(content,quote,quote.quality,hurt,true);
         if view.gate(crate::instrumentation::Stage::TreatmentQuality,None,grave||better(quote.quality),crate::instrumentation::Reason::InsufficientQuality) {offers.push((fee,1,0,Care::Town));}
     }
-    let selected=offers.into_iter().filter(|(fee,..)|view.gate(crate::instrumentation::Stage::TreatmentCandidate,None,*fee<=purse,crate::instrumentation::Reason::InsufficientCol)).min_by_key(|(fee,order,medic,_)|(*fee,*order,*medic)).map(|(_,_,_,care)|care).or(own_helps.then_some(Care::Own));
+    let selected=offers.into_iter().filter(|(fee,..)|view.gate(crate::instrumentation::Stage::TreatmentCandidate,None,*fee<=purse,crate::instrumentation::Reason::InsufficientCol)).min_by_key(|(fee,order,medic,_)|(*fee,std::cmp::Reverse(view.relationships.with(PlayerId(*medic)).map_or(0,|tie|i32::from(tie.reliability[2])+i32::from(tie.affinity))),*order,*medic)).map(|(_,_,_,care)|care).or(own_helps.then_some(Care::Own));
     view.note(crate::instrumentation::Stage::TreatmentAvailable,None,if selected.is_some() {Ok(())}else{Err(crate::instrumentation::Reason::NoCare)});
     selected
 }
@@ -150,12 +150,13 @@ pub(in crate::agent) fn urgent(view:&Deliberation,content:&Content,acts:&mut Vec
     }
     let company=view.me.party.as_ref().filter(|party|!party.suspended&&party.leader==view.me.id).map(|party|party.members.as_slice()).unwrap_or(&[]);
     let selfless=super::super::renown::nature(view,content,a2_content::runtime::TraitName::Selfless);
-    let with_me=||view.here.players.iter().filter(|other|company.contains(&other.player)||selfless);
+    let with_me=||view.here.players.iter().filter(|other|company.contains(&other.player)||selfless
+        ||view.me.raid.as_ref().is_some_and(|raid|raid.members.contains(&other.player)));
     let treat=|patient:PlayerId,care:Care|Some(Action::Treat {patient,care});
     // A bleed first: theirs, then a companion's. There is no time to shop for it.
     let carried=kit_points(view,content);
     if me.bleeding {return treat(view.me.id,choose_care(view,content,me,0,carried).unwrap_or(Care::Own));}
-    if let Some(other)=with_me().filter(|other|other.hurt.bleeding).min_by_key(|other|other.player) {return treat(other.player,choose_care(view,content,other.hurt,0,carried).unwrap_or(Care::Own));}
+    if let Some(other)=with_me().filter(|other|other.hurt.bleeding).min_by_key(|other|(std::cmp::Reverse(other.hurt.open),std::cmp::Reverse(view.relationships.with(other.player).map_or(0,|tie|tie.affinity)),other.player)) {return treat(other.player,choose_care(view,content,other.hurt,0,carried).unwrap_or(Care::Own));}
     let mut sick:Vec<(PlayerId,Hurt)>=std::iter::once((view.me.id,me)).chain(with_me().map(|other|(other.player,other.hurt))).filter(|(_,hurt)|hurt.infection>0).collect();
     sick.sort_by_key(|(player,hurt)|(std::cmp::Reverse(hurt.infection),*player));
     let severe=view.me.injuries.iter().any(|wound|wound.open&&wound.severity>=2);

@@ -27,7 +27,22 @@ mod tests {
     fn group()->GroupStatus {
         GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(PlayerId(1)),members:vec![PlayerId(0),PlayerId(1),PlayerId(2)],purse:0,dues:1,owed:0,loot:a2_base::GroupLoot::ByTurn,address:LocationId(0),loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:4,capacity:40,prestige:10,registration_shortfall:0,registration_members:5,registration_fee:0,rule:GuildRule::Assembly,officers:Vec::new(),halls:Vec::new(),works:Vec::new(),standards:Vec::new(),standards_changed:None,squads:Vec::new(),combat_commands:Vec::new(),aim:None,probation_days:0,open_admission:true,shelter:false,red:false,rank:GuildRank::Member,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding::default(),backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:0,missed_fees:0,next_level_fee:None,next_level_mark:None}}
     }
-    fn relationship(player:PlayerId,affinity:i16)->RelationshipStatus {RelationshipStatus {fights:0,player,affinity,trust:100,respect:0,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()}}
+    fn relationship(player:PlayerId,affinity:i16)->RelationshipStatus {RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player,affinity,trust:100,respect:0,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()}}
+
+    #[test]
+    fn known_outside_opportunity_releases_dependency_and_coercion_remains_a_separate_reason() {
+        let mut content=pack();content.guilds.leave_standing=-1;
+        for (dependency,coercion,leaves) in [(10,0,false),(0,10,false),(0,0,true)] {let mut actor=view();let mut company=group();company.guild.standing.total=-1000;company.guild.standing.dependency=dependency;company.guild.standing.coercion=coercion;company.guild.standing.outside_option=if dependency==0 {Some(LocationId(1))}else{None};actor.me.group=Some(company);actor.mind.traits.clear();
+            let observed=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&observed,&content),&content,&mut chosen);assert_eq!(chosen.iter().any(|act|matches!(act,Act::LeaveGroup {..})),leaves);
+        }
+    }
+    #[test]
+    fn credible_accepted_pledges_change_participation_while_unseen_pledges_cannot() {
+        let mut content=pack();let mut actor=view();actor.me.group=Some(group());
+        let observed=subjective(&actor,&mut content);let mut before=Vec::new();acts(&Deliberation::new(&observed,&content),&content,&mut before);assert!(!before.iter().any(|act|matches!(act,Act::CallMeeting {..})));
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:PlayerId(2),proposal:Proposal::GuildBacking {challenger:actor.me.id,bribe:0},state:CommitmentState::Accepted,obligations:Vec::new(),offered_items:Vec::new(),window:None,location:None});
+        let observed=subjective(&actor,&mut content);let mut after=Vec::new();acts(&Deliberation::new(&observed,&content),&content,&mut after);assert!(after.iter().any(|act|matches!(act,Act::CallMeeting {challenger} if *challenger==actor.me.id)));
+    }
 
     #[test]
     fn a_vote_uses_own_backing_and_never_another_members_standing() {
@@ -40,7 +55,7 @@ mod tests {
     fn refused_plot_knowledge_allows_the_leader_to_dismiss_a_distrusted_plotter() {
         let mut content=pack();let mut actor=view();let mut company=group();company.leader=Some(actor.me.id);company.guild.rank=GuildRank::Leader;actor.me.group=Some(company);actor.relationships.push(relationship(PlayerId(2),-500));
         let kind=FactKindId(u16::try_from(content.facts.len()).unwrap());content.facts.push(a2_content::FactKindDef {id:kind,name:"plot".into(),args:vec![a2_content::FactType::Group,a2_content::FactType::Player],value:a2_content::FactType::Bool,secrecy:Permille::ONE,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:true,floor:0,cap:16});
-        actor.beliefs.push(BeliefStatus {fact:FactRef {kind,a:0,b:2},value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(1)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
+        actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind,a:0,b:2},value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(1)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
         let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
         assert_eq!(chosen,vec![Act::LetGo {member:PlayerId(2)}]);
     }
@@ -49,7 +64,7 @@ mod tests {
     fn a_held_attack_on_the_guild_drives_a_feud_without_hidden_membership() {
         let mut content=pack();let mut actor=view();let mut company=group();company.leader=Some(actor.me.id);actor.me.group=Some(company);
         let kind=FactKindId(u16::try_from(content.facts.len()).unwrap());content.facts.push(a2_content::FactKindDef {id:kind,name:"guild-attacked".into(),args:vec![a2_content::FactType::Group,a2_content::FactType::Group],value:a2_content::FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:true,floor:0,cap:24});
-        actor.beliefs.push(BeliefStatus {fact:FactRef {kind,a:0,b:1},value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(2)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
+        actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind,a:0,b:1},value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(2)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
         let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
         assert_eq!(chosen,vec![Act::SetStance {group:GroupId(1),stance:GuildStance::Feud,until:SimTime(7*a2_base::time::MINUTES_PER_DAY)}]);
         content.agent_scoring.guild_offer_days=3;
@@ -81,10 +96,10 @@ mod tests {
     fn declining_a_plot_can_tell_the_preferred_leader_in_the_same_turn() {
         let mut content=pack();let mut actor=view();actor.me.group=Some(group());actor.relationships=vec![relationship(PlayerId(1),500),relationship(PlayerId(2),-500)];
         let kind=FactKindId(u16::try_from(content.facts.len()).unwrap());content.facts.push(a2_content::FactKindDef {id:kind,name:"plot".into(),args:vec![a2_content::FactType::Group,a2_content::FactType::Player],value:a2_content::FactType::Bool,secrecy:Permille::ONE,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:true,floor:0,cap:16});
-        let fact=FactRef {kind,a:0,b:2};actor.beliefs.push(BeliefStatus {fact:fact.clone(),value:1,confidence:Permille::ONE,source:BeliefSource::Observed,learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:0});actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
+        let fact=FactRef {kind,a:0,b:2};actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:fact.clone(),value:1,confidence:Permille::ONE,source:BeliefSource::Observed,learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:0});actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
         let message=MessageId(0);actor.inbox.push(InboxMessage {id:message,from:PlayerId(2),time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::GuildBacking {challenger:PlayerId(2),bribe:0}),via:None,appeal:0});
         let held=subjective(&actor,&mut content);let mut chosen=vec![Act::Reply {message,accept:false}];acts(&Deliberation::new(&held,&content),&content,&mut chosen);
-        assert_eq!(chosen,vec![Act::Reply {message,accept:false},Act::Tell {to:PlayerId(1),facts:vec![Assertion {fact,value:None}],via:None}]);
+        assert_eq!(chosen,vec![Act::Reply {message,accept:false},Act::Tell {to:PlayerId(1),facts:vec![Assertion {cite_source:true,fact,value:None}],via:None}]);
     }
 }
 
@@ -112,7 +127,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
             .filter_map(|message|if let a2_protocol::MessageContent::Proposal(Proposal::GuildBacking {challenger,..})=message.content {Some(challenger)}else{None})
             .filter(|challenger|regard(view,leader)>regard(view,*challenger))
             .filter_map(|challenger|view.beliefs.of(&a2_protocol::FactRef {kind,a:group.group.0,b:challenger.0}).filter(|belief|belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence)).min_by_key(|belief|belief.fact.b);
-        if let Some(plot)=plot {acts.push(Act::Tell {to:leader,facts:vec![a2_protocol::Assertion {fact:plot.fact,value:None}],via:None});return;}
+        if let Some(plot)=plot {acts.push(Act::Tell {to:leader,facts:vec![a2_protocol::Assertion {cite_source:true,fact:plot.fact,value:None}],via:None});return;}
     }
     if let Some(meeting)=guild.meeting.as_ref().filter(|meeting|now(view)<meeting.until) {
         let eligible=match guild.rule {GuildRule::Council=>guild.officers.iter().any(|officer|officer.person==view.me.id),GuildRule::Assembly=>guild.rank!=GuildRank::Recruit,_=>false};
@@ -178,5 +193,5 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
             .max_by(|a,b|regard(view,a.player).cmp(&regard(view,b.player)).then_with(||b.player.cmp(&a.player))).map(|seen|seen.player);
         if let Some(to)=candidate {acts.push(Act::Propose {to,proposal,via:None});return;}
     }
-    if guild.standing.total<content.guilds.leave_standing&&guild.backing.is_none() {acts.push(Act::LeaveGroup {reason:if guild.standing.grievances<guild.standing.costs {GroupLeaveReason::Company}else{GroupLeaveReason::Cost}});}
+    if guild.standing.total<content.guilds.leave_standing&&guild.backing.is_none()&&guild.standing.dependency==0&&guild.standing.coercion==0 {acts.push(Act::LeaveGroup {reason:if guild.standing.grievances<guild.standing.costs {GroupLeaveReason::Company}else{GroupLeaveReason::Cost}});}
 }

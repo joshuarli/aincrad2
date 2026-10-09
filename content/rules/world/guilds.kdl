@@ -1,5 +1,6 @@
 pack "world"
 guilds {
+    dismissal-cost 25
     registration-members 5
     registration-fame 12000
     registration-fee 600

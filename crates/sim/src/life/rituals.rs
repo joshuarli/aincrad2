@@ -136,7 +136,7 @@ mod tests {
         let mut world=World::new(&content,battle,402);
         world.players[HOST.index()].controller=crate::Controller::External(0);world.players[FRIEND.index()].controller=crate::Controller::External(1);
         world.players[FRIEND.index()].body.location=world.players[HOST.index()].body.location;
-        for (from,to) in [(HOST,FRIEND),(FRIEND,HOST)] {world.players[from.index()].relations.retain(|tie|tie.to!=to);world.players[from.index()].relations.push(crate::Relationship {fights:0,to,familiarity:Permille::ONE,trust:Signed::new(500),affinity:Signed::new(500),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});world.players[from.index()].relations.sort_by_key(|tie|tie.to);}
+        for (from,to) in [(HOST,FRIEND),(FRIEND,HOST)] {world.players[from.index()].relations.retain(|tie|tie.to!=to);world.players[from.index()].relations.push(crate::Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ONE,trust:Signed::new(500),affinity:Signed::new(500),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});world.players[from.index()].relations.sort_by_key(|tie|tie.to);}
         world.add_graded(HOST,food,4,4,Some(crate::ledger::Source::Found)).unwrap();
         (world,moment,food)
     }

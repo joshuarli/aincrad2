@@ -88,7 +88,7 @@ impl World {
             if self.knows_water(&self.players[id.index()],water.id) {continue;}
             let chance=i32::from(content.angling.find_base)+i32::from(self.reach(id,SkillName::Searching).max(self.reach(id,SkillName::Fishing)));
             if !self.chance(DrawKind::HiddenWater,id,u64::from(id.0)<<32|u64::from(episode.0),SEARCH_DRAW|u64::from(water.id.0),Odds::roll(Permille::new(chance))).happened() {continue;}
-            self.learn(id,Belief {key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+            self.learn(id,Belief {origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
             self.record(Receipt::HiddenWaterFound {finder:id,water:water.id},location);
         }
     }
@@ -192,7 +192,7 @@ impl World {
             let caught=&mut self.players[id.index()].larder.angling.caught;*caught=caught.checked_add(1).expect("a catch count fits");
         }
         if has_a_secret(line) && let Some(kind)=content.runtime.fact(FactName::FishRises) {
-            self.learn(id,Belief {key:FactKey {kind,a:u32::from(water.0),b:u32::from(line.fish.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+            self.learn(id,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(water.0),b:u32::from(line.fish.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
         }
         if named {
             let tally=&mut self.waters[water.index()].tally;tally.landed=tally.landed.checked_add(1).expect("landings fit");
@@ -600,7 +600,7 @@ mod tests {
         assert_eq!(events(&world,"lifestyle-earned"),1);
         // Someone warm fishing the same bank is company.
         world.players[OTHER.index()].nerve.stress=60;
-        world.players[OTHER.index()].relations.push(Relationship {fights:0,to:ME,familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[OTHER.index()].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:ME,familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         fish(&mut world,ME,BANK,1).unwrap();
         fish(&mut world,OTHER,BANK,1).unwrap();
         assert_eq!(world.players[OTHER.index()].nerve.stress,48,"eight an hour and half again for the company");

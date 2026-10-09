@@ -23,7 +23,7 @@ fixture "courtship-kept" {
 
 storylet "marriage-declared" {
     kind "observe"
-    stage "vow" { kind "wedding"; bind "husband" "h"; bind "wife" "w"; where "ne(h, w)"; }
+    stage "vow" { kind "wedding"; bind "first_spouse" "h"; bind "second_spouse" "w"; where "ne(h, w)"; }
     cast "h" "w"
     weight 850
     told "h" "Married {w}, promising faithfulness."
@@ -31,8 +31,8 @@ storylet "marriage-declared" {
     history "company" "{h} and {w} married on day {vow.day}."
 }
 fixture "marriage-declared" {
-    event "married" kind="wedding" day=1 { husband 1; wife 2; promise 0; bond 0; }
-    event "not-two" kind="wedding" day=2 { husband 3; wife 3; promise 1; bond 1; }
+    event "married" kind="wedding" day=1 { first_spouse 1; second_spouse 2; promise 0; bond 0; }
+    event "not-two" kind="wedding" day=2 { first_spouse 3; second_spouse 3; promise 1; bond 1; }
     expect "married" 1 2
     miss "not-two" at="vow"
 }

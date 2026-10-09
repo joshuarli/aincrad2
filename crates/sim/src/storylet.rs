@@ -291,7 +291,7 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
     let to = to?;
     if *kind == OfferKind::ShareFacts {
         if facts.shared.is_empty() { return None; }
-        return Some(Act::Tell { to, facts: facts.shared.iter().map(|belief| Assertion { fact: belief.fact.clone(), value: None }).collect(), via: Some(storylet.id) });
+        return Some(Act::Tell { to, facts: facts.shared.iter().map(|belief| Assertion {cite_source:true, fact: belief.fact.clone(), value: None }).collect(), via: Some(storylet.id) });
     }
     let proposal = match kind {
         OfferKind::InviteParty => {
@@ -528,7 +528,7 @@ mod tests {
                 last_review_day: None, goals: [].into(), intention: None, recent_shock: None, unproductive_training: Vec::new() },
             here: LocalPerception {crime:Default::default(), location, inn: None, players: vec![PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
                 vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], barred: vec![], life: LocalLife { care: Default::default(), weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default() } },
-            last_outcome: None, map: MapStatus::default(), beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
+            last_outcome: None, map: MapStatus::default(), beliefs: vec![BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(), fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };
         content.resolve_runtime().unwrap();
@@ -544,7 +544,7 @@ mod tests {
         for (id,name) in [(0,"smith"),(1,"frontliner")] {content.careers.push(a2_content::CareerDef {id:CareerId(id),name:name.into(),slot:None,goals:vec![],considerations:vec![]});}
         view.mind.career=Some(CareerId(0));view.beliefs.clear();view.map.places=vec![LocationId(0),LocationId(2)];
         view.map.ways=vec![MapWay {from:LocationId(0),to:LocationId(1),minutes:20,open:true},MapWay {from:LocationId(1),to:LocationId(2),minutes:30,open:true}];
-        view.relationships.push(RelationshipStatus {fights:0,player:PlayerId(1),trust:600,affinity:100,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,dead:false,occupation:Some(CareerId(1))});
+        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:PlayerId(1),trust:600,affinity:100,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,dead:false,occupation:Some(CareerId(1))});
         let storylet=&mut content.storylets[0];storylet.name="navigation-sale".into();storylet.offer=Some(OfferKind::SellFact);storylet.requires=vec!["knows-boss".into()];storylet.roles[0].requires=vec!["occupation-frontliner".into(),"trustworthy".into()];storylet.window_minutes=1440;storylet.cooldown_minutes=1440;
         (content,view)
     }
@@ -572,11 +572,11 @@ mod tests {
         let mut perceived=view.clone();perceived.map.ways.clear();perceived.here.routes.push(RouteStatus {to:LocationId(2),minutes:1,fee:0});
         assert!(offers(&perceived,&content,1).is_empty(),"a perceived shortcut without a held claim cannot be sold");
         let mut told=view.clone();told.map.ways.pop();
-        told.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(1),a:1,b:2},value:30,confidence:Permille::new(299),source:BeliefSource::Told {source:PlayerId(2)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});
+        told.beliefs.push(BeliefStatus {retained_confidence:Permille::new(299),evidence:Default::default(),fact:FactRef {kind:FactKindId(1),a:1,b:2},value:30,confidence:Permille::new(299),source:BeliefSource::Told {source:PlayerId(2)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});
         assert!(offers(&told,&content,1).is_empty(),"an untrusted route cannot complete the proof");
         told.beliefs[0].confidence=Permille::new(300);assert_eq!(offers(&told,&content,1).len(),1,"a credible held claim may complete the proof");
         let mut denied=view.clone();denied.map.ways.pop();denied.map.places.pop();
-        denied.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(0),a:2,b:0},value:-1,confidence:Permille::ONE,source:BeliefSource::Observed,learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:0});
+        denied.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind:FactKindId(0),a:2,b:0},value:-1,confidence:Permille::ONE,source:BeliefSource::Observed,learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:0});
         assert!(offers(&denied,&content,1).is_empty(),"the seller must positively hold that the room exists");
         let mut unknown=view.clone();unknown.map=MapStatus::default();
         assert!(offers(&unknown,&content,1).is_empty(),"an unheld boss room cannot be invented");
@@ -610,7 +610,7 @@ mod tests {
         let mut world=crate::World::new(&content,&a2_battle::BattlePack::default(),1);world.queue.clear();world.decision_queue.clear();
         world.players[0].mind.career=Some(CareerId(0));world.players[1].mind.career=Some(CareerId(1));
         world.players[0].map.show(LocationId(2));world.players[0].map.draw(EdgeId(1),true);
-        world.players[0].relations.push(crate::state::Relationship {fights:0,to:PlayerId(1),trust:a2_base::fixed::Signed::new(600),affinity:a2_base::fixed::Signed::new(100),respect:Permille::ZERO,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,last_contact:0,dead:false,occupation:Some(CareerId(1))});
+        world.players[0].relations.push(crate::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),trust:a2_base::fixed::Signed::new(600),affinity:a2_base::fixed::Signed::new(100),respect:Permille::ZERO,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,last_contact:0,dead:false,occupation:Some(CareerId(1))});
         let offer=offers(&world.observe(PlayerId(0)),&world.content,1).pop().expect("held navigation advertisement");
         let Act::Propose {to,proposal,via}=offer.act else {panic!("exchange advertisement");};
         let key=crate::state::FactKey {kind:FactKindId(1),a:1,b:2};
@@ -755,7 +755,7 @@ mod tests {
     #[test]
     fn party_offer_uses_own_relationship_willingness_and_can_recover_without_forgetting() {
         let (mut content,mut view)=fixture();content.storylets[0].offer=Some(OfferKind::InviteParty);content.storylets[0].roles[0].requires.push("trustworthy".into());
-        view.relationships.push(RelationshipStatus {fights:0,player:view.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:SimTime::ZERO,weight:10,text:"declined".into()}],seen:None,dead:false,occupation:None});
+        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:view.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:SimTime::ZERO,weight:10,text:"declined".into()}],seen:None,dead:false,occupation:None});
         view.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player:PlayerId(2),level:1,weapon:None,party:None,raid:None, missing_parts: Vec::new()});
         let eligible=offers(&view,&content,42);assert_eq!(eligible.len(),1);assert_eq!(eligible[0].cast[1],PlayerId(2));assert_eq!(offers_for_storylet(&view,&content,42,StoryletId(0)),eligible);
         view.relationships[0].affinity=0;assert_eq!(offers(&view,&content,42).len(),2);assert_eq!(view.relationships[0].memories.len(),1);
@@ -778,7 +778,7 @@ mod tests {
         let matches=offers(&view,&content,42);
         let Act::Tell {facts,..}=&matches[0].act else{panic!("shared information offer");};
         assert_eq!(facts[0].fact.kind,FactKindId(0));
-        view.relationships.push(RelationshipStatus {fights:0,player:PlayerId(9),affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![MemoryStatus {kind:"saved".into(),event:EventId(0),time:SimTime::ZERO,weight:1000,text:"remembered help".into()}],seen:None,dead:false,occupation:None});
+        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:PlayerId(9),affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![MemoryStatus {kind:"saved".into(),event:EventId(0),time:SimTime::ZERO,weight:1000,text:"remembered help".into()}],seen:None,dead:false,occupation:None});
         let matches=offers(&view,&content,42);let Act::Tell {facts,..}=&matches[0].act else{panic!("shared information offer");};
         assert_eq!(facts[0].fact.kind,FactKindId(1));
     }
@@ -796,11 +796,11 @@ mod tests {
     fn candidate_membership_preserves_sampling_and_source_order_in_large_neighborhoods() {
         let (mut content, mut view) = fixture();
         // Someone here is known to be dead: no offer is made to them.
-        view.relationships.push(RelationshipStatus {fights:0, player: PlayerId(8), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
+        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(8), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
         view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         view.here.players.push(view.here.players[0].clone());
         for id in (500..=1500).rev() {
-            view.relationships.push(RelationshipStatus {fights:0, player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: id % 2 == 0, memories: vec![], seen: None, dead: false, occupation: None });
         }
         content.resolve_runtime().unwrap();
@@ -867,18 +867,18 @@ mod tests {
         content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in (4..=1200).step_by(17) {
-            view.relationships.push(RelationshipStatus {fights:0, player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: false, occupation: None });
-            view.relationships.push(RelationshipStatus {fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0,
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: true, memories: vec![], seen: None, dead: false, occupation: None });
         }
         // Some of the crowd are known by their trade, some known and of no known trade, and some known to be dead.
         for (index, id) in (1..=1100).step_by(17).enumerate() {
-            view.relationships.push(RelationshipStatus {fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![],
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![],
                 seen: None, dead: false, occupation: (index % 5 != 0).then_some(CareerId((index % 3) as u16)) });
         }
         for id in (1..=1100).step_by(101) {
-            view.relationships.push(RelationshipStatus {fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
         }
         for (kind,value) in [(1,0),(2,120)] {view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:37},value,..view.beliefs[0].clone()});}
         view.beliefs.sort_by_key(|belief| (belief.fact.kind, belief.fact.a, belief.fact.b));
@@ -905,7 +905,7 @@ mod tests {
         view.here.players = (1..=3).map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         // Three people here are known by their trade, and two friends elsewhere by theirs.
         for (player, career) in [(1, 0), (2, 1), (3, 2), (4, 0), (5, 1)] {
-            view.relationships.push(RelationshipStatus {fights:0, player: PlayerId(player), trust: 0, affinity: 0, respect: 0,
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(player), trust: 0, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: player >= 4, memories: vec![], seen: None, dead: false, occupation: Some(CareerId(career)) });
         }
         for (kind,value) in [(1,0),(2,120)] {view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:4},value,..view.beliefs[0].clone()});}
@@ -931,7 +931,7 @@ mod tests {
             index.candidates(Selector::NearbyPlayer, 42).into_iter().copied().collect()
         };
         for player in selected {
-            view.relationships.push(RelationshipStatus {fights:0, player, trust: -1, affinity: 0, respect: 0,
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player, trust: -1, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: false, occupation: None });
         }
         assert!(offers(&view, &content, 42).is_empty());

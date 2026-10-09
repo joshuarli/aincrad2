@@ -6,11 +6,26 @@
   "level": 1,
   "highest": 2,
   "armed": 31,
-  "breaks": [1, 1, 0, 0, 0],
-  "holds": [0, 0, 0, 0, 0],
+  "breaks": [
+    1,
+    1,
+    0,
+    0,
+    0
+  ],
+  "holds": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
   "marks": [],
   "light_until": null,
   "confided_day": null,
   "collapse_until": null,
-  "wandering_until": null
+  "wandering_until": null,
+  "support_available": true,
+  "losses": [],
+  "background_loss_until": 0
 }

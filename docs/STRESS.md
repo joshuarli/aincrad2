@@ -3,7 +3,7 @@
 Status: **N0–N4 implemented.** Campaign N of [CAMPAIGNS.md](CAMPAIGNS.md).
 
 The world pack now owns typed stress-cause rows, five standing levels, weighted
-break and hold tables, permanent graded marks, and a bounded recent ledger. Shared
+break and hold tables, temporary and enduring graded responses, and a bounded recent ledger. Shared
 verbs cover confiding, wakes, lighting and requests to turn back. Home comfort,
 bathing, meals, pastimes, remedies, sickness and dungeon strain use the same ledger
 and crossing gateway. Sheets, fight rosters, boards and expedition pages show
@@ -20,7 +20,7 @@ and cause modifiers, so two one-point intervals at half gain still add one point
 | Delivery | State | Focused evidence |
 |---|---|---|
 | N0: levels and bars | Built | Every level crossing is chronicled; full-pack nerve is bounded at 100 and never changes vitality |
-| N1: tests and marks | Built for world outcomes | Armed crossings, hysteresis, reprieve, fresh marks before deepening, held gifts and snapshot provenance are covered by resolver tests |
+| N1: tests and marks | Built for world outcomes | Armed crossings, hysteresis, reprieve, grade bounds, held responses and snapshot provenance are covered by resolver tests |
 | N2: relief and dungeon | Built | Shared confiding and wake hours, delayed drink return, paid burning lights, snuffers, camps, quiet rooms, requests and leader choices are covered by resolver tests; existing leisure tests retain their relief semantics |
 
 N3 passes armed levels, personal thresholds, karma-adjusted holding odds and opaque
@@ -108,83 +108,29 @@ Thresholds are content. A person's own `shaken-at` already shifts level III; one
 `steadiness`, shifts all five together, and the traits that modify `shaken-at` are
 re-pointed at it.
 
-### 3.2 Crossing a level
+### 3.2 Crossing and lifecycle
 
-Every time a person's stress rises across a level's threshold while that level is
-**armed**, three things happen at that instant:
+A rising crossing draws a held/broken outcome from eligible authored rows, once while armed. Falling below the preceding threshold rearms the level; reprieve and exposure remainders retain their existing scheduling rules. Holds and breaks count separately. Mark count does not alter hold odds, and row selection has no novelty bonus.
 
-1. **The test.** A keyed draw (`RngTag::Break`, per person and level) decides whether
-   they **break** or **hold**. Most break. The odds of holding are small, rise with
-   resolve and with the right traits, fall with each mark already carried, and are
-   one of the chances karma leans ([RENOWN.md](RENOWN.md) §3).
-2. **The event.** A second draw picks one entry from that level's table (§3.3),
-   weighted by the person's traits and filtered by where they are and who is with
-   them. It happens now, through existing verbs and rules, and is chronicled with the
-   strain that tipped them as its cause.
-3. **The mark.** The entry leaves a lasting mark (§3.4).
+Every `nerve-entry` declares `persistent`. Shipped levels I–III are acute and levels IV–V can persist. An acute response expires at the experienced day plus `max(days, 1) + 1`; recurring exposure refreshes that response. A persistent row keeps its authored functional modifier. Each trait is bounded at grade III, with at most three provenance grades per authored response. Actual held/broken receipt IDs identify onset. Daily review removes expired acute grades and modifiers, preserves remaining grades, and records one `nerve-recovered` receipt per response with its real onset as a cause. Recovery leaves the historical chronicle intact.
 
-**Arming.** A level is armed at the start of a life. Crossing it disarms it. It
-arms again only when stress has fallen back below the threshold of the level
-beneath (below 20 for level I), so hovering at a threshold tests a person once, and
-someone who comes down properly and is driven back up is tested again. A person who
-lives at the edge is tested often, and one who looks after their nerve rarely is:
-that is the whole incentive of this plan.
+This is an engineering lifecycle, not a clinical diagnosis or a fitted human prevalence model. Severe consequences remain possible without labeling every ordinary crossing permanent damage. Persistent responses have their own modifiers; adding a beneficial hold cannot harm coping merely by growing the marks vector.
 
-**Marks accumulate, within bounds.** A break's mark is one the person does not hold,
-if the table has one for them; otherwise it **deepens** one they hold, up to grade
-III. So a life is bounded by the marks that exist (the authored trait count) at three grades,
-the same crossing never reads identically twice, and the fourth quarrel is told as
-what it has become: "holds grudges" at grade III is someone nobody will party with.
-A hold's gift is graded the same way.
+### 3.3 Capacity and chosen action
 
-### 3.3 The tables
+Bad sleep, off-food, shaking hands, collapse, intoxication and temporary wandering retain defined capacity/timing effects. Learned proficiency and skill slots survive every nerve response. Negative transient memory-capacity modifiers lower current projected accessibility confidence without trimming below the ordinary retention limit. Legitimate overflow and expiry of positive extra retention still compact evidence.
 
-Authored in content as `nerve-entry` rows with `held false` or `held true`. A level's events are more severe than the
-last's. Each entry names the level, what must be true for it to be drawn, what it
-does (one or two existing effects), and the mark it leaves. Starting set:
+Irritability, resentment, suspicion, discouragement, attachment and urges to leave are response tendencies expressed through authored trait modifiers. A crossing does not select a bystander, accuse someone, break the first duty, or evict a person from every group/home. Intentional social acts still require the shared Turn/resolver route. The older entry identifiers remain pack-local names; their titles describe the response rather than claiming an unexecuted act.
 
-| Level | Breaks (the event · the mark it leaves) |
-|---|---|
-| **I** | **a bad night** (no rest from tonight's sleep · *light sleeper*: bed rest mends a little less for good) · **snapped at someone** (a small coolness with whoever is nearest · *short-tempered*) · **off their food** (the next day unfed · *picky*: plain food feeds less) · **a shaking hand** (the next thing made comes out a grade worse · *unsteady*) |
-| **II** | **a quarrel** (a real falling-out with someone warm · *holds grudges*) · **a night of it** (drinks a tenth of their purse, wakes hung over · *a thirst*: the drinking habit starts a level up) · **let someone down** (the next thing owed is not turned up for · *unreliable in a pinch*: owed things weigh less when strained) · **bad dreams** (a week of poor sleep · *dreams of it*) |
-| **III** | **froze** (in a fight: stands for a span and takes it · *freezes*: surprise lasts longer on them) · **ran** (in a fight: leaves, whatever was agreed · *runs*: leaves fights sooner for good) · **a fear takes hold** (gains the fear of what was in front of them: a creature kind, the dark, heights, deep water · *that fear*, as the trait that exists) · **gambled it** (loses a fifth of their purse in an evening · *chases losses*) |
-| **IV** | **walked out** (leaves their party, band or household that hour · *a leaver*) · **turned on a friend** (accuses someone close of something untrue, and believes it · *suspicious*: trust builds slower for good) · **gave up the craft** (drops their second skill · *lost the heart for it*) · **can't be alone / can't be near people** (one of two · *clinging* or *solitary*) · **struck someone** (a blow at whoever provoked it, for the hard-hearted only; it is an attack on a player, [RENOWN.md](RENOWN.md) §5) |
-| **V** | **collapse** (bedridden for a week, tended or not · *fragile*: all five thresholds a little lower for good) · **will not go down again** (never enters a labyrinth again · *done with it*) · **walked into the wild** (leaves town alone and without a plan for some days · *a wanderer*) · **went cold** (feels nothing: stress stops rising from others' deaths, and ties stop warming · *callous*) |
+A creature-specific fear requires a perceived place/ground cue, visible serious injury cue, or a sufficiently confident known technique belief linked to that fear. An unseen encounter-table edit does not qualify. An incorrect rumor can qualify. The local system danger rating is separately classified as an explicit MMO interface.
 
-Collapse takes precedence while active: only rest or waiting is allowed. If a
-wandering course overlaps it, the urge to leave town resumes after collapse ends
-for whatever wandering days remain. Native decisions obey these restrictions
-before treatment, recovery or plans; a collapsed person in the open waits, since
-rest is allowed only in safe places or a dungeon.
+Stress-triggered drinking calls the same single `use_habit` exposure as ordinary drinking, without jumping to a tolerance/dependence threshold. It retains its expense, intoxication and delayed strain return. These are authored avatar rules, not a clinical drug model.
 
-BadNight blocks HP and fatigue recovery only within one authored night, ending at
-the next morning (`day.wake`); rest crossing the night or morning boundary still
-recovers for its unblocked minutes. Dreams keeps its authored days of poor sleep:
-each qualifying night leaves `slept-badly` and gives no comfort relief, while rest
-still recovers at the person's modified rates. The permanent marks keep their
-authored recovery penalties. Passing meals and remedies accompany mandatory nerve,
-emergency recovery and urgent treatment turns.
+### 3.4 Loss and care
 
-**Holding** has a table too, one entry a level, and its mark is a gift: *steady
-hands*, *clear-headed*, *unbowed*, *iron*, and at level V *came through it* (every
-threshold a little higher for good, and those who know of it are heartened beside
-them). A person who holds at III in the middle of a fight is the best moment this
-plan can produce (§4.3).
+Bereavement starts when a relevant death becomes known, rather than when the world privately records it. Up to eight losses retain identity, learning time, bond, grief receipt, acute horizon and optional support receipt. Overflow compacts the oldest horizon into anonymous background burden, without relabeling another person as the deceased. Aggregate mourning uses the longest applicable horizon. Work and other ordinary actions remain possible; a wake supports only the named loss and eases current distress without clearing other grief.
 
-Content rule, checked by Cardinal: no entry names a person, and every effect names
-the resolver or stat that reads it.
-
-### 3.4 Marks
-
-A mark is a graded trait (I to III), gained and deepened by breaks and not by drift,
-never lost, shown on the sheet with the day and the cause of each grade. It is a modifier list on existing stats or one of the
-fears that exist. Because marks are traits, everything that reads traits already
-reads them: decisions, biographies, the dossier a fight's telling draws on ("Tomo,
-who has frozen before").
-
-Two marks reach beyond this plan: *callous* is how a life can make someone hard
-enough to kill ([RENOWN.md](RENOWN.md) §5), and *a leaver* is read by anyone deciding
-whether to take them into a guild ([GUILDS.md](GUILDS.md) §6).
+Confiding needs mutual held trust, safe co-location, provider availability and cooldown. `SetSupportAvailability` permits an explicit refusal, without betrayal. The initiator receives relief; the helper has an authored effort cost and both can gain relationship warmth. Recipient and provider effects are separate. Treatment, gifts, shelter, escort, teaching and ritual keep their existing resource, consent and competence boundaries. No hidden mood manipulation verb bypasses them.
 
 ## 4. Stress in a fight
 
@@ -304,10 +250,10 @@ off, so the page can draw it (§7).
 | **A bath** | the bathhouse is a pastime | a bath also washes off a share of what the day put on (the dungeon's strain most of all), once a day. A hot spring, when someone finds one, is worth a walk |
 | **Drink** | takes off 40; the habit, the hangover and the craving exist | still the fastest relief there is. A share of what it took off comes back the next morning. It eases nothing for someone at level V, who has to stop first |
 | **A meal** | fed or not | a good meal eaten in company eases; a comfort food from home eases its owner more; the genuine dish of their own home (an epic, found only by luck in a chest) does ten times what any meal does: its ease, its fullness and its savour |
-| **Company** | someone warm at the same pastime adds a quarter | **confiding**: an hour with someone trusted eases both a good deal, once a few days, and warms the tie. A person with nobody to confide in recovers on beds and drink alone |
+| **Company** | someone warm at the same pastime adds a quarter | **confiding**: an hour with an available trusted person eases the initiator, requires consent/availability, costs provider effort, and can warm both directed ties. A person with nobody to confide in recovers on beds and drink alone |
 | **Music, a view, a walk** | pastimes | unchanged, and joined by whimsy's moments |
 | **Being inspired** | planned in [WHIMSY.md](WHIMSY.md) | a first moment is a **large, single relief**, chronicled as one, the size of a night's drinking with nothing to pay next morning |
-| **Mourning done properly** | grief holds stress for its days | a wake kept with others (a meal, drink, the dead person's friends) ends the hold early for everyone who came |
+| **Mourning done properly** | grief holds stress for its days | a wake kept with others supports the named loss and eases current distress; it does not end every guest’s mourning |
 | **A guild's hall** | | its mess, its dormitory, its bath and its memorial are these same reliefs, shared and paid for by the purse ([GUILDS.md](GUILDS.md) §4) |
 
 ### 6.3 What people do about it
@@ -358,10 +304,10 @@ shown:
 | World pack | stress causes become rows (they are a Rust enum today), so other campaigns add causes in content; the five levels and their effects; `break` and `hold` tables; marks as traits referenced by typed entries, with saved grade provenance; the `steadiness` stat; `ease` and `strain` consequence lines on chronicle kinds; trap kinds; light as a field tool; quiet rooms; overnight easing by comfort; the bath's wash; drink's return; confiding as a rel-rule and an act. `PACK_FORMAT` bump |
 | Battle pack | a `strain` effect and an `ease` effect; `steady`, `jest`; `rally` eases; `dreadful`; the fight entries of the break table; stress visible to its owner. `BATTLE_PACK_FORMAT` bump |
 | Setup and outcome | armed levels with odds and entries in; tests taken and their results out |
-| Per-person state | a 136 B course, including armed/highest levels, twenty bytes of counters, interval flags and collection handles; its 4 B exact bad-night expiry uses existing native padding. A 16-entry ring (16 × 12 B backing), plus 12 B per grade provenance record. Marks remain graded traits, bounded by the authored distinct mark count × three. Exact sizes are in a row in the memory budget of [architecture.md](architecture.md). Every test is a chronicle event, so the page reads a life's breaks from the chronicle and not from state. Snapshot format 40 saves the distinct bad-night expiry |
+| Per-person state | a 168 B course, including armed/highest levels, twenty bytes of counters, interval flags and collection handles; its 4 B exact bad-night expiry uses existing native padding. A 16-entry ring (16 × 12 B backing), plus 28 B per grade provenance record. Marks remain graded traits, bounded by the authored distinct mark count × three. Exact sizes are in a row in the memory budget of [architecture.md](architecture.md). Every test is a chronicle event, so the page reads a life's breaks from the chronicle and not from state. Snapshot format 47 saves evidence, loss identities and response expiry; older snapshots are explicitly rejected |
 | RNG | `Break`, appended |
 | Chronicle | kinds `level-reached`, `broke`, `held`, `confided`, `turned-back`, `pushed-on`, `wake-kept`, each with schema, template and weight. `nerve-broken` becomes the level V case of `broke` |
-| Protocol | `SelfStatus` gains level and marks; what is seen of another person gains how they look. Protocol 22 gives the owner `NerveStatus.no_rest_until: Option<SimTime>`, distinct from the day-based `poor_sleep_until` |
+| Protocol | `SelfStatus` gains level and marks; what is seen of another person gains how they look. Protocol 27 gives the owner `NerveStatus.no_rest_until: Option<SimTime>`, distinct from the day-based `poor_sleep_until` |
 | Docs | BATTLE §4.8 and §6 (the single threshold and "no random affliction table" are replaced); floor1.md's nerve section; agents.md; worldlab.md's sheets; tuning catalogue |
 
 ## 9. Plan
@@ -413,10 +359,8 @@ deaths within a day of a break.
 ## 11. Decisions
 
 1. **Once a life, or each time.** **Taken: every crossing**, with a level re-arming
-   once stress has fallen below the level beneath it (§3.2). Marks stay permanent
-   and deepen in grades so that the state is bounded.
-2. **Can a mark be healed.** Taken: no. Permanent is what was asked and is what
-   makes a break matter. A rare laying-to-rest could be a later whimsy.
+   once stress has fallen below the level beneath it (§3.2). Responses use the acute/persistent lifecycle in §3.2 and grades remain bounded.
+2. **Can a mark be healed.** Taken: ordinary responses recover at their authored review horizon; persistent responses retain specific functional effects. This campaign supersedes the earlier permanent-only design.
 3. **Holding at all.** Taken: yes, uncommon. A world where everyone breaks has
    no one to admire.
 4. **Does light become a supply.** **Taken: yes,** as one field tool on the pack

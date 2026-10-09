@@ -527,7 +527,7 @@ fn a_persons_sheet_shows_their_map_and_what_they_know_of_the_people_they_know() 
     let mut saved=fixture();
     let (start,smith)=(saved.content.population.start,saved.content.careers[0].id);
     // The second player knows the first: what they do, where they were last seen, and that they are dead.
-    saved.world.players[1].relations=vec![a2_sim::state::Relationship {fights:0,to:PlayerId(0),familiarity:a2_base::Permille::new(400),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),
+    saved.world.players[1].relations=vec![a2_sim::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(0),familiarity:a2_base::Permille::new(400),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),
         seen:Some(a2_protocol::Sighting {at:start,time:SimTime(4*1440)}),dead:true,occupation:Some(smith)}];
     let ctx=context(&saved);
     let sheet=unlinked(&sheet(&ctx,Ref::Player(PlayerId(1))));
@@ -2194,7 +2194,7 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
 #[test]
 fn nerve_is_told_with_how_someone_stands_and_a_way_a_test_left_opens_their_own_history_with_it() {
     let mut saved=fixture();let id=PlayerId(0);let entry=saved.content.nerve_entries.iter().find(|row|row.level==1&&!row.held).unwrap();let cause=saved.content.stress_causes.iter().find(|row|row.name=="dungeon").unwrap().id;
-    saved.world.players[id.index()].nerve.stress=20;saved.world.players[id.index()].nerve.course.marks.push(a2_sim::life::nerve::MarkGrade {entry:entry.id,grade:1,day:2,cause});
+    saved.world.players[id.index()].nerve.stress=20;saved.world.players[id.index()].nerve.course.marks.push(a2_sim::life::nerve::MarkGrade {event:None,until:None,entry:entry.id,grade:1,day:2,cause});
     let way=entry.mark;let level=entry.level;
     saved.world.players[id.index()].nerve.leisure.lifestyle.push((way,1));saved.world.players[id.index()].nerve.leisure.lifestyle.sort_by_key(|(kind,_)|*kind);
     // Its course is on the lifeline, not the sheet's standing: stress rises 12 on day 1 and another 8 on day 2.

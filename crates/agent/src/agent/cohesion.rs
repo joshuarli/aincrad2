@@ -70,7 +70,7 @@ pub(super) mod tests {
             actor.mind.traits.push(TraitStatus {kind,value:Permille::ONE});
         }
         actor.me.group=Some(company());
-        actor.relationships.push(RelationshipStatus {fights:0,player:PlayerId(1),affinity:600,trust:600,respect:600,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:PlayerId(1),affinity:600,trust:600,respect:600,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
     }
 
     #[test]
@@ -83,7 +83,7 @@ pub(super) mod tests {
         actor.me.group.as_mut().unwrap().guild.prestige=100_000_000;
         actor.relationships[0].trust=-600;actor.relationships[0].respect=-600;
         assert!(score(&actor,&mut content)<before);
-        actor.me.group.as_mut().unwrap().guild.standing=GuildStanding {total:-10_000,grievances:-10_000,..Default::default()};
+        actor.me.group.as_mut().unwrap().guild.standing=GuildStanding {legitimacy:0,dependency:0,coercion:0,outside_option:None,total:-10_000,grievances:-10_000,..Default::default()};
         assert!(score(&actor,&mut content)<0);
     }
 
@@ -95,7 +95,7 @@ pub(super) mod tests {
         content.deeds.push(DeedDef {id:DeedKindId(0),name:"kept-word".into(),describe:"Kept their word.".into(),witness:DeedWitness::LocalAudience,unit:DeedUnit::Event,every:1,weight:60_000,regard:1000,news:Permille::ONE,decay_per_day:0});
         let score=|actor:&Observation,content:&mut Content| {let held=subjective(actor,content);value(&held,content)};
         let before=score(&actor,&mut content);
-        actor.beliefs.push(BeliefStatus {fact:FactRef {kind,a:1,b:0},value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(2)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});
+        actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind,a:1,b:0},value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(2)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});
         actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
         assert!(score(&actor,&mut content)>before);
         content.deeds[0].regard=-1000;

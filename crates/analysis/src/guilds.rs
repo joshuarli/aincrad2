@@ -49,8 +49,7 @@ pub fn page(world:&World,id:GroupId)->GuildPage {
         let person=&world.players[player.index()];let membership=person.group.expect("roster has membership");
         let captain=state.squads.iter().find(|squad|squad.members.contains(&player)).map(|squad|squad.captain);
         let rank=if group.leader==Some(player){a2_protocol::GuildRank::Leader}else if state.officers.iter().any(|office|office.person==player){a2_protocol::GuildRank::Officer}else if captain==Some(player){a2_protocol::GuildRank::Captain}else if state.level>0&&world.time.day().saturating_sub(membership.joined.day())<u32::from(state.probation_days){a2_protocol::GuildRank::Recruit}else{a2_protocol::GuildRank::Member};
-        let [benefits,costs,leader,grievances,name]=membership.standing_terms;
-        GuildMemberPage {player,rank,captain,standing:a2_protocol::GuildStanding {total:membership.standing,benefits,costs,leader,grievances,name},stress:person.nerve.stress,backing:membership.backing}
+        GuildMemberPage {player,rank,captain,standing:world.observe(player).me.group.expect("member has own group view").guild.standing,stress:person.nerve.stress,backing:membership.backing}
     }).collect();
     let plots=history.events.iter().filter_map(|event| {
         let event=&world.chronicle[event.index()];let name=&world.content.chronicle_kinds[event.kind.index()].name;

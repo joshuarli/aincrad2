@@ -421,13 +421,13 @@ world_policy!(ApothecaryPolicy {
 });
 
 world_policy!(NervePolicy {
+    support_fatigue:u16,
     gain_share: u16,
     shaken_morale: u16,
     level_thresholds: &'static [u16],
     standing_effect_amounts: &'static [i16],
     hold_odds: u16,
     resolve_step: u16,
-    mark_penalty: u16,
     reprieve_minutes: u16,
     comfort_eases: u16,
     bath_share: u16,
@@ -473,6 +473,7 @@ world_policy!(RelationshipsPolicy {
 });
 
 world_policy!(GuildsPolicy {
+    dismissal_cost:u32,
     registration_members: u8,
     registration_fame: u32,
     registration_fee: u32,
@@ -1036,6 +1037,7 @@ pub const CALIBRATION: Calibration = Calibration {
     // Put exact scalar overrides here, for example raid_grace_minutes: Some(90).
     tuning: TuningOverrides {
         raid_grace_minutes: Some(180),
+        gossip_facts: Some(2),
         ..TuningOverrides::NONE
     },
 };
