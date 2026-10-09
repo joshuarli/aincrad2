@@ -1,6 +1,6 @@
 # Cooking overhaul: the world eats what its cooks make
 
-Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 to C9 not started.** This is one monolithic campaign. It is
+Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 to C9 not started, except C6.1 and C6.4 to C6.7 (tavern identity, rooms, tabs, house events, guild and neutral taverns), built on their own lane and awaiting the integrator's verification.** This is one monolithic campaign. It is
 written to be handed to an agent that works alone, start to finish, with no one to ask.
 Revised after a review of the first draft: the headline metric is now defined exactly (§11.1),
 completion has three outcomes and logged exceptions cannot satisfy a locked requirement
@@ -1494,3 +1494,68 @@ are repaired; that is a precondition of the **Complete** outcome (§0.6).
 **Process notes:** work was split across subagents (one on the code tree at a time, plus a
 read-only content-judgement agent). The campaign document's "never push" rule was overridden by the
 owner's stop hook; commits on this branch are pushed at checkpoints.
+
+### C6 taverns lane (implementer): C6.1, C6.4, C6.5, C6.6, C6.7 - 2026-10-09
+
+Built on its own branch under the owner's "features first" rule: nothing was run (no tests, batches,
+health reads or determinism); every touched crate compiles with its tests (`cargo check --profile
+iteration-test --workspace --tests`), and the world, telling and story packs compile with Cardinal.
+The counter, bartender and menu are the C3 lane's and are not built here; items 8 to 10 wait for the
+counter. Design notes are rows C6.1, C6.4, C6.5, C6.6 and C6.7 of §14.
+
+| Submilestone | Commit | What exists |
+|---|---|---|
+| C6.1 Tavern identity | 0781dfda (with C6.4) | `World.taverns` (one per town): keeper (`keep-tavern`, `leave-tavern`, weekly rent, lost when unpaid), regular crowd, standing moved by each session and held as the `tavern-standing` belief; the `tavern` selector walks further for a house believed to stand well; sociable settled people take a keeperless house, keepers leave after short weeks |
+| C6.4 Rooms and board | 0781dfda | `TownDef.rooms` (floors 1 to 3); inn beds paid in a town whose tavern has rooms go to its keeper while the keeper is in the town, up to its rooms a night; board waits for the counter |
+| C6.5 Tabs and credit | 37f4aaba | `tavern-credit` (the keeper's trusted regulars), `run-tab` (an ordinary `Pay` commitment owed at the house from the next morning for seven days); soft or hard default by the existing deadline rules; keepers drop defaulters; debtors go back only with the col near the last day |
+| C6.6 House events | 69404d87 | cards and dice, song, quiz and storytelling nights and the feast-day gathering at the evening session of a kept house, held when the keeper sits in; four new house-event pastimes with ways of life; patrons pay the keeper and have the pastime through `had` |
+| C6.7 Guild and neutral taverns | 6e4f91a3 | `tavern-guild`: a loyal keeper's guild owns the house; it turns away members of guilds at feud with it; members of feuding guilds who talk at a house of no guild are recorded (`met-on-neutral-ground`); the `tavern-guild` belief steers feuding members to other houses |
+| Markers | fa3c7c5f | five watch rows in a new Taverns section, reader `crates/worldlab/src/marker_tavern.rs` |
+
+**Contract changes.** `PROTOCOL_VERSION` 28, `SAVE_FORMAT` 48, `PACK_FORMAT` 55 (each one bump for the
+lane; the integrator reconciles with other lanes). New acts `keep-tavern`, `leave-tavern`,
+`tavern-credit`, `run-tab`, `tavern-guild` (verbs in `content/rules/world/verbs-tavern.kdl`); new
+observation fields `here.life.tavern` (`TavernHere`, `HouseEventHere`) and `self.keeps` (`KeptTavern`,
+`RegularStatus`), both `serde(default)`; `hang-out` refuses a member of a guild at feud with the house.
+New world state `World.taverns` (about 96 B inline per town plus at most 96 B of regulars and 16 B of
+credit; size note in `docs/architecture.md`). New facts `tavern-standing`, `tavern-guild`. New chronicle
+kinds with sentences, weights and schemas: `tavern-kept`, `tavern-given-up`, `tavern-lost`,
+`tab-run-up`, `house-event-held`, `tavern-given-to-guild`, `tavern-made-neutral`,
+`met-on-neutral-ground`. New tuning event `RoomLet`. New pastimes `singing`, `quiz`, `storytelling`,
+`feasting` (`needs "house-event"`), their ways of life and stress causes; `PastimeNeed::HouseEvent`;
+`PastimeTasteDef.house_night`/`gathering`; `TownDef.rooms`. Calibration: sixteen tavern fields in
+`WorldPhysics`. No new `RngTag`. `uncommitted_col` no longer reserves a `Pay` whose window has not
+opened, and a debtor's `Pay` is attended only with the col in hand near its last day (agents never
+proposed `Pay` before; guild dues settle at once). The `content/ids.lock` was regenerated; chronicle,
+fact and verb IDs after the new files shift.
+
+**Tests written, not run** (the integrator runs them): sim `life::tavern::tests` (twelve: keep and
+leave, weekly rent and loss, rooms to the keeper with capacity and absence, evening crowd and standing,
+snapshot, credit list rules, a tab paid back as a kept promise, a tab unpaid soft and hard (paired),
+house night schedule and feast, night held only with the keeper (paired), guild house turns away feuding
+members (paired), neutral-ground meetings, guild ownership lapses with membership); agent
+`life::tavern::tests` (eight, five of them paired: standing draws a patron further, a keeper takes a
+house, a keeper leaves after losses, credit only for regulars who kept their word, a short traveller
+runs a tab in the evening, a debtor goes back to pay only with the col near the deadline, a feuding
+member keeps to neutral ground, a loyal keeper gives the house to the guild); agent leisure
+`someone_whom_earlier_song_nights_made_a_regular_sits_in_on_the_next_and_a_newcomer_takes_a_bath`
+(paired); cardinal refusal cases for house nights; worldlab
+`a_tavern_reading_is_unobserved_without_a_denominator_and_a_rate_otherwise`; conformance `turn.json`
+gains the new acts.
+
+**For the integrator to run and read.** Focused: `cargo test -p a2-sim life::tavern`, `-p a2-agent
+life::tavern life::leisure social`, `-p a2-cardinal life::`, `-p a2-protocol`, `-p a2-worldlab
+marker_tavern`. Then a batch (exercise and longevity overlays, floors 3) and `worldlab health`: the
+Taverns rows; the register evidence: keepers per world, rooms let to travellers and keepers' takings
+(`RoomLet`), tabs run and their outcomes and whether keepers' later credit lists exclude defaulters,
+`house-event-held` patrons and the four new ways of life, `met-on-neutral-ground` (feuds are rare: the
+C1b reference had three `guild-feud-declared` in three seeds), and whether patrons' tavern choices
+follow believed standing; and the existing gates this touches: poorest tenth (tabs may put the poor in
+bunks), hunger, leisure share, any one pastime, the money conservation invariant and determinism.
+
+**Known risks.** The test `a_tab_left_unpaid...` assumes the hard break writes a memory tied to the tab
+on the keeper's tie; `someone_short_of_a_bed...` assumes the agent fixture's day's board is zero (no
+food in the fixture shops). Keepers may be rare (the gate is sociability 650 and a home in the town
+with three weeks' rent in hand), which would starve rooms, tabs and nights of evidence; the levers are
+the calibration fields. House nights draw people to the evening session, which may move leisure and
+gossip markers. Fact, verb and chronicle IDs shift with the new content files.
