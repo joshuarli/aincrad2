@@ -381,3 +381,70 @@ or high-left / high-right (owned by that principal side). Rules bind their five 
 (ordinary, undaunted, enraged-by-parts or sentinel). `tide` is a doctrine quantity.
 Narration terms and phrases can author a single `note`; deed phrases select a
 `deed=` condition. Notes explain the rule once per fight.
+
+## Anatomical and physical contracts (battle format 15)
+
+Use `battlelab audit` to export schema-1 JSON for every compiled ability,
+equipment definition, body, species, wound, status, boss phase and narration
+claim. The default includes the test layer; production-only inventories can
+use `--layer content`. IDs are dense source-order IDs within this fingerprint.
+
+An ability may declare `restricted="head"` and `height=2`. Restriction is an
+enforceable contact requirement: a caller cannot override it with a leg aim.
+Named part choices select one surviving accessible instance. Reach includes
+the usable emitting weapon; a helpless lowered body changes its vertical
+accessibility. Blind observers cannot make precise visual calls.
+
+Each `part` can declare `tissues="flesh blood bone tendon"`, `height=1`,
+`survival="heads"`, `severable=#true`, and `source=1`. Role tags, tissue tags
+and capacity contributions serve different purposes. All members of a
+survival group gone means death; one remaining head preserves that group.
+A non-vital neck must parent its head. Parent order is arbitrary, but cycles,
+duplicate names, more than 64 parts and invalid mount references are rejected.
+Independent source numbers give two heads separate clocks and Bite instances.
+
+Eye parts contribute vision independently and use eye tissue. A wound can
+declare `tissues`, `impairs` and `destroys=#true`: every requested tissue must
+exist on the contacted part, and penalties affect only named capacities.
+An eye may use `inherit-protection=#true` to share its parent's protective
+coverage. Armor can declare `occludes="eye"`; an open visor removes that
+occlusion and coverage. `effect "visor" open=#true` changes actual gear state.
+Construct and skeleton plans use stone/bone tissue; they do not receive
+organic eye loss or bleeding because a part happens to be called a head.
+
+Damage declarations accept `local-tags` and `local-tissues`; these gate local
+followups against actual contact. `on-contact` follows body contact, `on-guard`
+follows a met guard, and `guard-damage` damages blocking equipment. A fully
+absorbing barrier prevents body-contact effects. Armor layers and eligible
+wound definitions are evaluated completely. Cuts may detach suitable
+attachments; blunt/crushing destruction is recorded separately.
+
+`effect "draw" equipment="equipment-name"` and boss phase `draw="equipment-name"`
+operate on authored carried loadouts. Gear remembers exact mounts, integrity,
+quality and visor state. A two-hand weapon needs two free functional hands;
+an attached hand disabled by a fracture cannot contribute grip. A dropped
+weapon stays at its ground band and recovery requires reaching that band.
+
+`decisive=#true` marks encounter importance; `commander=#true` marks command
+role. Neither is inferred from a psychological profile. Boss defeat emits
+once even without a credited killer or visual witness, surges the opposing
+side's tide and leaves living guards in play. Phase knowledge comes from
+actual PhaseEntered observers, never final HP or counting unseen forms.
+
+Startup source loss cancels unreleased actions and refunds their reservation.
+Usable due actions commit as a batch before the first resolution on that tick;
+released blows survive source death. Victory follows the resolution batch.
+Carried wounds preserve damage, condition, detachment and individual treatment
+dimensions. Treating bleeding does not set a fracture or regenerate an eye.
+
+Structural limits are 64 body parts, 256 source keys, 256 gear instances,
+65,536 actor IDs, 64 sides and 64 treatment dimensions. More than three gauge
+costs per ability is rejected. Zone-target abilities are currently unsupported
+and rejected rather than silently ignored. Legal choices, armor layers and
+wound candidates have no historical truncation caps.
+
+Breaking layouts: battle pack 15, scenario 6, text pack 14, world save 47,
+protocol 27 and worldlab run 16. Snapshots use `A2BS`, frame version 1, a
+32-byte battle-content fingerprint, then state. Use `try_new`/`Setup::validate`
+and `try_restore` at untrusted boundaries; incompatible frames fail explicitly.
+Regenerate and commit battle/text locks with content changes.

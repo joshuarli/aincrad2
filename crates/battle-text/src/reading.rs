@@ -188,7 +188,7 @@ fn weapon_family(pack: &BattlePack, equipment: EquipmentId) -> Option<FamilyId> 
 
 /// Event kinds that open a beat of their own rather than joining the beat that caused them.
 fn opens(kind: &EventKind) -> bool {
-    matches!(kind, EventKind::NerveTest {..} | EventKind::Switched {..} | EventKind::Covered {..} | EventKind::Opening {..} | EventKind::SecondWind {..} | EventKind::Deed {..} | EventKind::BattleStarted | EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::AttackResolved { .. } | EventKind::ScriptEvent { .. }
+    matches!(kind, EventKind::BossDefeated {..} | EventKind::PhaseEntered {..} | EventKind::PartDestroyed {..} | EventKind::WeaponDrawn {..} | EventKind::NerveTest {..} | EventKind::Switched {..} | EventKind::Covered {..} | EventKind::Opening {..} | EventKind::SecondWind {..} | EventKind::Deed {..} | EventKind::BattleStarted | EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::AttackResolved { .. } | EventKind::ScriptEvent { .. }
         | EventKind::BattleEnded { .. } | EventKind::SideResolved { .. } | EventKind::ObjectiveMet { .. })
 }
 
@@ -223,7 +223,7 @@ impl<'a> Reading<'a> {
             let carried = match event.kind { EventKind::EnteredHurt { actor, .. } => beats.iter().find(|beat| beat.key == "entered-hurt" && beat.features.actor == Some(actor)).map(|beat| beat.id), _ => None };
             let beat = match (carried, parent) {
                 (Some(beat), _) => beat,
-                (None, Some(beat)) if !opens(&event.kind) => beat,
+                (None, Some(beat)) if !opens(&event.kind)&&!matches!(event.kind,EventKind::DamageApplied {target,..} if beats[beat as usize].features.target.is_some_and(|known|known!=target)) => beat,
                 _ => {
                     beats.push(Beat { id: beats.len() as u32, root: index, lead: index, key: event.kind.key(), features: Features::default(), evidence: Vec::new(), span: (event.tick, event.tick), significance: 0, followups: Vec::new(), storylet: None, sweep: None });
                     beats.len() as u32 - 1
@@ -310,7 +310,7 @@ impl<'a> Reading<'a> {
                     if let Some(at) = hold(actor) && let Some((held, provenance, _)) = holdings[at].weapon && held == equipment { features.item_provenance = provenance; holdings[at].weapon = None; }
                     if features.actor.is_none() { features.actor = Some(actor); }
                 }
-                EventKind::ItemRecovered { actor, equipment, part } => {
+                EventKind::ItemRecovered { actor, equipment, part } | EventKind::WeaponDrawn {actor,equipment,part} => {
                     features.item = Some(equipment);
                     features.part = Some(part);
                     features.part_of = Some(actor);
@@ -329,7 +329,7 @@ impl<'a> Reading<'a> {
                         features.part = Some(part);
                         features.part_of = Some(actor);
                         features.wound = wound;
-                        features.severed = wound.is_none() && prosthetic.is_none();
+                        features.severed = source.setup.combatants.iter().find(|combatant|combatant.id==actor).is_some_and(|combatant|combatant.injuries.iter().any(|injury|injury.part==part&&injury.detached))&&prosthetic.is_none();
                         features.made = prosthetic.is_some();
                         features.prosthetic = prosthetic;
                     }
@@ -405,6 +405,9 @@ impl<'a> Reading<'a> {
                 }
                 EventKind::Deed {actor,target,kind} => {features.actor=Some(actor);features.target=Some(target);features.deed=Some(kind);}
                 EventKind::SecondWind {actor,..} | EventKind::FirstMove {actor,..} => features.actor=Some(actor),
+                EventKind::BossDefeated {actor,by,..} => {features.actor=Some(actor);features.target=by;}
+                EventKind::PhaseEntered {actor,..}=>features.actor=Some(actor),
+                EventKind::PartDestroyed {actor,part,by}=>{features.actor=by;features.target=Some(actor);features.part=Some(part);features.part_of=Some(actor);}
                 EventKind::TideChanged {by,..} => features.actor=by,
                 EventKind::Opening {kind,..} => features.opening=Some(match kind {a2_battle::tempo::Meeting::Meeting=>crate::pack::OpeningKind::Meeting,a2_battle::tempo::Meeting::Drop(_)=>crate::pack::OpeningKind::Drop,a2_battle::tempo::Meeting::Ambush(_)=>crate::pack::OpeningKind::Ambush,a2_battle::tempo::Meeting::Blunder=>crate::pack::OpeningKind::Blunder}),
                 EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::ZoneChanged { .. } => {}
@@ -427,10 +430,10 @@ impl<'a> Reading<'a> {
             }
         }
         // Blows struck by one action are one move, however many it reached.
-        let mut moves: hashbrown::HashMap<EventId, Vec<u32>> = hashbrown::HashMap::new();
+        let mut moves: hashbrown::HashMap<(EventId,Option<ActorId>,Option<AbilityId>), Vec<u32>> = hashbrown::HashMap::new();
         for beat in &beats {
             let Some(action) = events[beat.root].cause.and_then(|cause| source.log.get(cause)) else { continue; };
-            if matches!(events[beat.root].kind, EventKind::AttackResolved { .. }) && matches!(action.kind, EventKind::ActionResolved { .. }) { moves.entry(action.id).or_default().push(beat.id); }
+            if matches!(events[beat.root].kind, EventKind::AttackResolved { .. }) && matches!(action.kind, EventKind::ActionResolved { .. }) { moves.entry((action.id,beat.features.actor,beat.features.ability)).or_default().push(beat.id); }
         }
         // Each action owns disjoint beats; only its chronicle-ordered blows fix their sweep.
         for blows in moves.values().filter(|blows| blows.len() > 1) { for id in blows { beats[*id as usize].sweep = Some(blows[0]); } }

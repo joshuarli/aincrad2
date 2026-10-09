@@ -207,3 +207,21 @@ phrase "part-condition-changed" when="made=true condition=gone" {
     text "The blow tore {actor}'s made {part} from its straps and sent it spinning away."
     text "{actor}'s made {part} was knocked clean off, and {actor.they} were back to what the old wound had left."
 }
+
+weight "boss-defeated" 1000
+weight "phase-entered" 650
+weight "part-destroyed" 800
+phrase "boss-defeated" {
+    text "{actor} falls, and the main threat is gone."
+}
+phrase "phase-entered" {
+    text "{actor} changes its fighting form."
+}
+phrase "part-destroyed" {
+    text "{victim}'s {part} is destroyed."
+}
+
+weight "weapon-drawn" 500
+phrase "weapon-drawn" {
+    text "{actor} draws {item}."
+}

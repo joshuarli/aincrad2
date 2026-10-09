@@ -46,7 +46,7 @@ impl Heap for Predicate {
 impl Heap for Effect {
     fn heap(&self) -> u64 {
         match self {
-            Effect::Damage(spec) => spec.on_hit.heap(),
+            Effect::Damage(spec) => spec.on_hit.heap()+spec.on_contact.heap()+spec.on_guard.heap()+spec.local_tags.heap()+spec.local_tissues.heap(),
             Effect::Gauge { amount, .. } => amount.heap(),
             Effect::If { when, then, otherwise } => when.heap() + then.heap() + otherwise.heap(),
             Effect::Repeat { effects, .. } => effects.heap(),
@@ -63,8 +63,8 @@ owns!(StatDef { name, terms, scale_by });
 owns!(ChannelDef { name });
 owns!(GaugeDef { name, thresholds });
 owns!(BodyPlanDef { name, parts, capacity_full });
-owns!(PartDef { name, tags, capacities, slots });
-owns!(WoundDef { name, channels, part_tags, treat_tags });
+owns!(PartDef { tissues, name, tags, capacities, slots });
+owns!(WoundDef { tissues, impairs, name, channels, part_tags, treat_tags });
 owns!(FamilyDef { name, abilities });
 owns!(ItemDef { name, mirrors });
 owns!(AbilityDef { name, tags, intents, costs, requires, target_requires, shape, effects, telegraph });
@@ -83,7 +83,7 @@ owns!(BridgeDef { attributes });
 impl Heap for EquipmentDef {
     fn heap(&self) -> u64 {
         self.name.heap() + self.abilities.heap() + self.modifiers.heap() + self.tags.heap() + self.mirrors.heap()
-            + match &self.kind { EquipKind::Armor(armor) => armor.covers.heap() + armor.protection.heap(), EquipKind::Weapon(_) => 0 }
+            + match &self.kind { EquipKind::Armor(armor) => armor.covers.heap() + armor.protection.heap()+armor.occludes.heap(), EquipKind::Weapon(_) => 0 }
     }
 }
 
@@ -118,4 +118,8 @@ impl Heap for crate::setup::ScriptStep {
 impl crate::setup::Setup {
     /// Heap bytes the setup owns beyond its own inline size.
     pub fn heap_bytes(&self) -> u64 { self.arena.zones.heap() + self.sides.heap() + self.combatants.heap() + self.script.heap() + self.opening.as_ref().map_or(0,|o|(o.warned.capacity()*size_of::<crate::ids::ActorId>()+o.ground.capacity()*size_of::<crate::tempo::Ground>()) as u64) }
+}
+
+impl crate::setup::CombatantSetup {
+    pub fn heap_bytes(&self)->u64 {self.heap()}
 }

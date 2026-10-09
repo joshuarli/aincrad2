@@ -67,7 +67,7 @@ battle {
     }
 
     // The bright left-shoulder pin rotates before the chisel arm clips the first shield.
-    species "chisel-golem" body="giant" doctrine="guard-when-low" bulk=2050 tags="giant guardian" mirrors-monster="Chisel Golem" {
+    species "chisel-golem" body="stone-giant" doctrine="guard-when-low" bulk=2050 tags="giant guardian" mirrors-monster="Chisel Golem" {
         attribute "might" 14
         attribute "agility" 8
         attribute "endurance" 13

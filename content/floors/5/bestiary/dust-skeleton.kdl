@@ -52,7 +52,7 @@ battle {
     }
 
     // Ash spills from the empty sockets when the chipped sword starts its unchecked chop.
-    species "dust-skeleton" body="humanoid" doctrine="bold" bulk=920 tags="humanoid bruiser" mirrors-monster="Dust Skeleton" {
+    species "dust-skeleton" body="skeletal-humanoid" doctrine="bold" bulk=920 tags="humanoid bruiser" mirrors-monster="Dust Skeleton" {
         attribute "might" 12
         attribute "agility" 10
         attribute "endurance" 8

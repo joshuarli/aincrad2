@@ -185,7 +185,7 @@ impl Battle<'_> {
             state.next_tick += def.interval;
             let source = by.map_or(actor, usize::from);
             let cause = self.st.root;
-            let ctx = Ctx { actor: source, ability: None, via: None, aim: None, cause, depth: 1, counter: self.bump(actor), quality: 1000 };
+            let ctx = Ctx { actor: source, ability: None, via: None, aim: None, part: None, contact: None, cause, depth: 1, counter: self.bump(actor), quality: 1000 };
             self.apply_effects(&def.periodic, ctx, actor);
         }
     }
@@ -198,7 +198,7 @@ impl Battle<'_> {
     fn fire_effects<'a>(&mut self, owner: usize, other: Option<usize>, lists: impl Iterator<Item = &'a [Effect]>, cause: EventId, depth: u8) {
         for effects in lists {
             if depth >= TRIGGER_DEPTH { let id = self.st.actors[owner].id; self.emit(EventKind::TriggerCapped { actor: id }, Some(cause)); return; }
-            let ctx = Ctx { actor: owner, ability: None, via: None, aim: None, cause, depth: depth + 1, counter: self.bump(owner), quality: 1000 };
+            let ctx = Ctx { actor: owner, ability: None, via: None, aim: None, part: None, contact: None, cause, depth: depth + 1, counter: self.bump(owner), quality: 1000 };
             self.apply_effects(effects, ctx, other.unwrap_or(owner));
         }
     }
@@ -233,7 +233,7 @@ impl Battle<'_> {
             let event = self.emit(EventKind::Reacted { actor: id, ability, against }, Some(cause));
             for (gauge,from) in before {let to=self.st.actors[owner].gauges[gauge.index()].cur;if from!=to {self.emit(EventKind::GaugeChanged {actor:id,gauge,from,to},Some(event));}}
             for &(gauge, _) in &def.costs { self.gauge_thresholds(owner, gauge, event); }
-            let ctx = Ctx { actor: owner, ability: Some(ability), via, aim: None, cause: event, depth: depth + 1, counter: self.bump(owner), quality: 1000 };
+            let ctx = Ctx { actor: owner, ability: Some(ability), via, aim: None, part: None, contact: None, cause: event, depth: depth + 1, counter: self.bump(owner), quality: 1000 };
             self.apply_effects(&def.effects, ctx, other.unwrap_or(owner));
             // A reaction costs ready time like any action.
             let delay = def.reaction.map_or(0, |reaction| reaction.delay);

@@ -125,7 +125,7 @@ fn battle_integrity_loss_wears_each_equipped_armor_piece_and_the_next_setup_keep
         let spent=a2_base::fixed::ceil_div(20*i64::from(full)*i64::from(world.bridge().wear),i64::from(world.battle.equipment[piece.equipment.index()].integrity)*1000);
         assert!(spent>0);(item,full-u16::try_from(spent).unwrap())
     }).collect();
-    world.wear_equipment(me,&carry,&setup.combatants[0]);
+    world.wear_equipment(me,world.players[me.index()].body.location,&carry,&setup.combatants[0]);
     let next=world.combatant(me,a2_battle::ActorId(0),false,&[]);
     for (item,left) in pieces {
         assert_eq!(world.items[item.index()].durability,left);
@@ -208,4 +208,28 @@ fn authored_armor_reduces_actual_first_blow_injuries_to_head_hands_and_legs() {
         assert!(armored_total.1<bare_total.1,"{name}: armor must reduce actual wounds");
         assert!(armored_total.2<=bare_total.2,"{name}: armor must not increase serious wounds");
     }
+}
+
+#[test]
+fn audit_dropped_gear_stays_in_the_world_instead_of_reappearing_on_its_owner() {
+    let mut world=battle_armor_world();let me=PlayerId(0);let location=world.players[0].body.location;
+    let setup=world.encounter_setup(&[me],MonsterId(0),1,EpisodeId(0),0);
+    let mut carry=a2_battle::resolve(&world.battle,&setup,&mut a2_battle::Doctrine::new(&world.battle),a2_battle::Recorder::Off).carryover.remove(0);
+    let item=world.players[0].armor.iter().copied().next().unwrap();let piece=setup.combatants[0].equipment.iter().find(|piece|piece.provenance==item.0+1).unwrap();
+    carry.dropped.push(piece.slot);carry.equipment.retain(|gear|gear.provenance!=item.0+1);
+    world.wear_equipment(me,location,&carry,&setup.combatants[0]);
+    assert_eq!(world.items[item.index()].owner,ItemOwner::Location(location));assert!(!world.players[0].armor.iter().any(|worn|*worn==item));
+    let next=world.combatant(me,a2_battle::ActorId(0),false,&[]);assert!(!next.equipment.iter().any(|gear|gear.provenance==item.0+1));world.validate_invariants().unwrap();
+}
+
+#[test]
+fn audit_carried_descendant_injury_retires_as_history_when_its_tissue_is_gone() {
+    let mut world=battle_armor_world();let me=PlayerId(0);let entered=world.combatant(me,a2_battle::ActorId(0),false,&[]);
+    let hand=world.battle.bodies[entered.body.index()].parts.iter().position(|part|part.name=="left-hand").unwrap() as u8;
+    let fracture=world.battle.wounds.iter().position(|wound|wound.name=="fracture").unwrap() as u8;
+    let mut old=crate::bridge::Wounding::fresh(hand,Some(fracture),3,false,false,world.time,None);old.open_until=Some(a2_base::SimTime(world.time.0+1000));old.infected=true;world.players[0].fighting.injuries.push(old);
+    let setup=world.encounter_setup(&[me],MonsterId(0),1,EpisodeId(0),0);let mut carry=a2_battle::resolve(&world.battle,&setup,&mut a2_battle::Doctrine::new(&world.battle),a2_battle::Recorder::Off).carryover.remove(0);
+    let history=carry.injuries.iter_mut().find(|injury|injury.part.0==hand&&injury.wound.is_some_and(|wound|wound.0==fracture)).unwrap();history.condition=a2_battle::record::Condition::Gone;history.detached=true;
+    world.retain_carried_injuries(me,&carry);let kept=world.players[0].fighting.injuries.iter().find(|injury|injury.part==hand&&injury.wound==Some(fracture)).unwrap();
+    assert_eq!(kept.condition,a2_battle::record::Condition::Gone);assert!(!kept.open(world.time)&&!kept.untended(&world.battle)&&!kept.infected);
 }

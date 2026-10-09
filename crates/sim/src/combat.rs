@@ -233,7 +233,7 @@ impl World {
         // Harm taken on a briefing that was wrong about a phase the fight reached is laid to that briefing.
         let misled=match met {Met::Boss(boss)=>self.misleading_briefing(boss,&party,&outcome),Met::Monsters {..}=>None};
         let bridge=self.bridge();
-        let (injury_limit,weights,stress_gauge)=(usize::from(bridge.injury_limit),bridge.retain,self.battle.core.stress);
+        let (weights,stress_gauge)=(bridge.retain,self.battle.core.stress);
         // Whoever is still on the field when it ends shares what was won and inherits what the dead carried.
         let held:Vec<PlayerId>=party.iter().zip(&outcome.carryover).filter(|(_,carry)|matches!(carry.status,LifeState::Active|LifeState::Downed)).map(|(id,_)|*id).collect();
         let fought_event=self.battle_nerve_outcome(&party,&setup,&outcome,location,decision);
@@ -254,7 +254,7 @@ impl World {
             let ending=crate::life::apothecary::Ending {fled:carry.status==LifeState::Fled,won:carry.alive&&matches!(carry.status,LifeState::Active|LifeState::Downed)&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won),foes:u16::try_from(setup.combatants.len().saturating_sub(party.len())).expect("an encounter fits")};
             self.settle_belt(id,location,carry,ending);
             if let Some(share)=outcome.contribution.iter().find(|share|share.actor==entered.id) {self.count_aid(id,share);}
-            self.wear_equipment(id,carry,entered);
+            self.wear_equipment(id,location,carry,entered);
             // A made part that did not come back is gone for good: the loss it covered is bare again.
             for &part in &aftermath.unmade {
                 let Some(at)=self.players[id.index()].fighting.injuries.iter().position(|injury|injury.part==part&&injury.prosthetic.is_some()) else {continue;};
@@ -271,6 +271,7 @@ impl World {
             if entered.nerve.is_none()&&let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.nerve.stress=u16::try_from(stress_after(entered,stress,*value,stress_gain[slot],if self.content.nerve.levels.len()==5 {stress_limit.min(100)} else {stress_limit})).expect("stress fits");}
             if !carry.alive {self.trim_beliefs(id);continue;}
             if entered.nerve.is_none()&&let Some(cause)=self.content.stress_causes.iter().find(|row|row.name=="fight").map(|row|row.id) {self.nerve_changed(id,nerve_before,Some(cause));}
+            self.retain_carried_injuries(id,carry);
             let fresh=aftermath.fresh.clone();
             for mut wound in aftermath.fresh {
                 self.open_wound(&mut wound,foul,bindings[slot].0);
@@ -278,18 +279,13 @@ impl World {
                 let counts=&mut self.combat_metrics.injuries;
                 let counter=if wound.permanent {maimed+=1;&mut counts.permanent}else if wound.severity>=2 {&mut counts.serious}else{&mut counts.light};
                 *counter=counter.checked_add(1).expect("injury count fits");
-                // A limb lost takes with it whatever was recorded of the parts below it.
-                if wound.wound.is_none() {let below=self.parts_below(wound.part);self.players[id.index()].fighting.injuries.retain(|known|!below.contains(&known.part));}
+                // Removed tissue remains injury history, with its active physiology retired.
                 self.players[id.index()].fighting.injuries.push(wound);
                 if wound.lasting(&self.battle) {self.record(Receipt::LastingInjury {injured:id,injury:wound.chronicle_value()},location);}
             }
             self.after_fight_bleeding(id,&fresh,carry);
-            // A body keeps a bounded record: what is nearest to mended is forgotten first, and never the wound an infection is in.
-            let injuries=&mut self.players[id.index()].fighting.injuries;
-            while injuries.len()>injury_limit {
-                let least=injuries.iter().enumerate().min_by_key(|(_,injury)|(injury.infected,injury.permanent,injury.mends,injury.since)).map(|(at,_)|at).expect("injuries are kept");
-                injuries.remove(least);
-            }
+            // Active impairment is never discarded to meet a presentation budget.
+            // Explicit mending retires healed entries; the chronicle retains their history.
         }
         // Whoever came through a fight with something that poisons knows the place holds one.
         if let Some(&(monster,_,_))=hunted.as_ref() {self.learn_venom(&party,location,monster);}
@@ -685,7 +681,7 @@ pub(crate) mod tests {
         let body=&pack.bodies[pack.species[world.bridge().player_species.index()].body.index()];
         let part=a2_battle::PartId(u8::try_from(body.parts.iter().position(|def|def.name==part).unwrap()).unwrap());
         let wound=wound.map(|name|a2_battle::WoundId(u8::try_from(pack.wounds.iter().position(|def|def.name==name).unwrap()).unwrap()));
-        let injury=a2_battle::Injury {part,wound,severity:wound.map_or(3,|wound|pack.wounds[wound.index()].severity),permanent:wound.is_none_or(|wound|pack.wounds[wound.index()].permanent),treated:false,prosthetic:None};
+        let injury=a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part,wound,severity:wound.map_or(3,|wound|pack.wounds[wound.index()].severity),permanent:wound.is_none_or(|wound|pack.wounds[wound.index()].permanent),treated:false,prosthetic:None};
         let entered=world.combatant(id,ActorId(0),false,&[]);
         let mut carry=a2_battle::resolve(pack,&world.encounter_setup(&[id],BOAR,1,EpisodeId(0),0),&mut a2_battle::Doctrine::new(pack),a2_battle::Recorder::Off).carryover.remove(0);
         carry.injuries=entered.injuries.iter().copied().chain([injury]).collect();
@@ -1018,6 +1014,8 @@ pub(crate) mod tests {
     #[test]
     fn a_fatal_fight_is_kept_with_its_death_receipt_and_resolves_again_to_the_same_end() {
         let mut world=fixture(1);world.players[0].body.hp=10;
+        // This checks lethal attribution; keep its victim from winning or fleeing before the lethal hit.
+        let idle=world.battle.doctrines.iter().position(|doctrine|doctrine.name=="idle").unwrap();std::sync::Arc::make_mut(&mut world.battle).bridge.as_mut().unwrap().player_doctrine=a2_battle::DoctrineId(idle as u16);world.players[0].policy.retreat_below=Permille::ZERO;world.players[0].policy.potion_below=Permille::ZERO;
         let fought=world.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0,None);
         assert!(!fought.won&&!fought.broke_off);
         let fight=&world.fights[0];
@@ -1294,7 +1292,7 @@ pub(crate) mod tests {
         let enemies:Vec<u16>=request.enemies.iter().map(|enemy|enemy.actor).collect();
         let guard=request.options.iter().position(|option|option.ability=="guard").filter(|_|asked%3==2);
         let cut=request.options.iter().position(|option|option.ability=="slash"&&option.target.is_some_and(|target|enemies.contains(&target)));
-        Action::BattleMove {option:u16::try_from(guard.or(cut).unwrap_or(0)).unwrap(),aim:None}
+        Action::BattleMove {option:u32::try_from(guard.or(cut).unwrap_or(0)).unwrap(),aim:None}
     }
 
     #[test]
@@ -1474,7 +1472,7 @@ pub(crate) mod tests {
         std::sync::Arc::make_mut(&mut world.content).facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
         std::sync::Arc::make_mut(&mut world.content).patterns=(0..3).map(|id|PatternDef {id:PatternId(id),name:format!("pattern-{id}")}).collect();
         std::sync::Arc::make_mut(&mut world.content).bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:0});
-        world.bosses.push(BossState {hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1,fallen:None});
+        world.bosses.push(BossState {guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1,fallen:None});
         world.tallies=crate::instrumentation::Tallies::new(world.bosses.len());
         world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:vec![(1,0,Permille::ONE),(2,1,Permille::ONE),(3,2,Permille::ONE)],loot_cursor:0});
         for player in &mut world.players {player.raid=Some(RaidId(0));}
@@ -1538,6 +1536,8 @@ pub(crate) mod tests {
     #[test]
     fn a_lethal_fight_preserves_selected_wrong_belief_evidence() {
         let mut world=fixture(1);world.players[0].body.hp=10;
+        // This checks lethal attribution; keep its victim from winning or fleeing before the lethal hit.
+        let idle=world.battle.doctrines.iter().position(|doctrine|doctrine.name=="idle").unwrap();std::sync::Arc::make_mut(&mut world.battle).bridge.as_mut().unwrap().player_doctrine=a2_battle::DoctrineId(idle as u16);world.players[0].policy.retreat_below=Permille::ZERO;world.players[0].policy.potion_below=Permille::ZERO;
         std::sync::Arc::make_mut(&mut world.content).facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("zone-danger".into()),track:true,floor:0,cap:1000});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
         attribution_episode(&mut world,a2_protocol::Action::Travel {to:LocationId(0)});
         let cause=world.record(Receipt::WrongBeliefUse {user:PlayerId(0),what:FactKey {kind:FactKindId(0),a:0,b:0},actual:1,believed:0},LocationId(0));
@@ -1639,7 +1639,7 @@ pub(crate) mod tests {
     #[test]
     fn wounds_mend_on_their_day_and_stress_eases_while_what_is_permanent_stays() {
         let mut world=fixture(1);let now=world.time;
-        let wound=|mends,permanent|crate::bridge::Wounding {part:1,wound:Some(0),severity:1,permanent,treated:false,since:now,mends,prosthetic:None,dressing:0,open_until:None,tended:a2_base::SimTime(0),foul:0,infected:false};
+        let wound=|mends,permanent|crate::bridge::Wounding {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:1,wound:Some(0),severity:1,permanent,treated:false,since:now,mends,prosthetic:None,dressing:0,open_until:None,tended:a2_base::SimTime(0),foul:0,infected:false};
         world.players[0].fighting.injuries=vec![wound(Some(SimTime(now.0+1440)),false),wound(Some(SimTime(now.0+3*1440)),false),wound(None,true)];
         world.players[0].nerve.stress=25;let fade=u16::try_from(world.bridge().stress_fade).unwrap();
         world.time=SimTime(now.0+1440);world.mend();

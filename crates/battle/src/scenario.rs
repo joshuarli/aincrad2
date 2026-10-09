@@ -11,7 +11,7 @@ use crate::ids::*;
 use crate::pack::{BattlePack, LoadError, frame, unframe};
 use crate::setup::*;
 
-pub const SCENARIO_FORMAT: u32 = 5;
+pub const SCENARIO_FORMAT: u32 = 6;
 pub const SCENARIO_MAGIC: [u8; 4] = *b"A2BS";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -260,7 +260,7 @@ impl Scenario {
                         order_scope:crate::setup::OrderScope::Side,orders:Vec::new(),company:combatant.company,
                         id, side: SideId(side_index as u8), species: combatant.species, body: pack.species[combatant.species.index()].body,
                         attributes: combatant.attributes.clone(), build: combatant.build.clone(),
-                        equipment: combatant.equipment.iter().map(|&equipment| Equipped { slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, quality: 1000, provenance: 0 }).collect(),
+                        equipment: combatant.equipment.iter().map(|&equipment| Equipped {visor_open:false,part:None, slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, quality: 1000, provenance: 0 }).collect(),
                         consumables: combatant.consumables.clone(), qualities: combatant.qualities.clone(), injuries: combatant.injuries.clone(), start_shares: Vec::new(), start_gauges: combatant.start_gauges.clone(), start_statuses: Vec::new(),
                         bonds: Vec::new(), nerve: None, knowledge: combatant.knowledge.clone(), doctrine: combatant.doctrine, placement: combatant.placement, leader: combatant.leader,
                         retreat_below: combatant.retreat_below, potion_below: combatant.potion_below,

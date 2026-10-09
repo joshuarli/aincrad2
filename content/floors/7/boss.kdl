@@ -211,7 +211,7 @@ battle {
     }
 
     // A dark line of ash crossing one channel means the wing is opening; the breath comes from a still chest.
-    species "aghiera-the-igneous-wyrm" body="bird" doctrine="bold" bulk=11800 tags="bird boss fieldboss" {
+    species "aghiera-the-igneous-wyrm" decisive=#true commander=#true body="bird" doctrine="bold" bulk=11800 tags="bird boss fieldboss" {
         attribute "might" 16
         attribute "agility" 12
         attribute "endurance" 18

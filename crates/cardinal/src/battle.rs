@@ -246,9 +246,13 @@ impl Names {
         let kind = at.arg_str(0)?;
         Ok(match kind {
             "damage" => {
-                at.allow(&["channel", "scale", "power", "accuracy", "penetration", "unavoidable"], &["on-hit"])?;
+                at.allow(&["channel", "scale", "power", "accuracy", "penetration", "unavoidable", "local-tags", "local-tissues", "guard-damage"], &["on-hit", "on-contact", "on-guard"])?;
                 let on_hit = match at.kid("on-hit")? { Some(block) => { block.allow(&[], &["effect"])?; self.effects(block)? } None => Vec::new() };
-                Effect::Damage(DamageSpec {
+                Effect::Damage(DamageSpec {guard_damage:at.int_or("guard-damage",0)?.max(0),
+                    local_tags: self.tag_list(at.prop_str("local-tags")),
+                    local_tissues:self.tag_list(at.prop_str("local-tissues")),
+                    on_contact: match at.kid("on-contact")? {Some(block)=>self.effects(block)?,None=>Vec::new()},
+                    on_guard: match at.kid("on-guard")? {Some(block)=>self.effects(block)?,None=>Vec::new()},
                     power: match at.prop_int::<i32>("power")? { Some(power) => Power::Fixed(power), None => Power::Weapon },
                     scale: at.int_or("scale", 1000)?,
                     channel: at.prop_str("channel").map(|channel| self.channel(at, channel)).transpose()?,
@@ -275,6 +279,8 @@ impl Names {
                 if amount<0 {return Err(at.error("strain and ease need a nonnegative amount"));}
                 if kind=="strain" {Effect::Strain {amount,who:who(at)?}} else {Effect::Ease {amount,who:who(at)?}}
             }
+            "visor" => {at.allow(&["open"],&[])?;Effect::Visor {open:at.prop_bool("open")?}},
+            "draw"=>{at.allow(&["equipment"],&[])?;Effect::Draw {equipment:EquipmentId(self.get(at,"equipment",at.need_str("equipment")?)?)}},
             "switch" => {at.allow(&[],&[])?;Effect::Switch}
             "cover" => {at.allow(&["ticks"],&[])?;let ticks=at.need_int("ticks")?;if ticks==0 {return Err(at.error("cover needs positive ticks"));}Effect::Cover {ticks}}
             "treat" => { at.allow(&["class", "who"], &[])?; Effect::Treat { class: self.tag(&format!("treat:{}", at.need_str("class")?)), who: who(at)? } }
@@ -515,14 +521,12 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
         if (def.stump_bleed > 0) != def.stump_treat.is_some() { return Err(at.error("a body whose stumps bleed says what binds them, and only such a body does: stump-bleed and stump-treat go together")); }
         let part_names: Vec<&str> = at.named("part").map(|part| part.arg_str(0)).collect::<Result<_>>()?;
         for part in at.named("part") {
-            part.allow(&["parent", "weight", "integrity", "tags", "severable", "vital-share", "side", "source"], &["capacity", "slot"])?;
+            part.allow(&["parent", "weight", "integrity", "tags", "severable", "vital-share", "side", "source", "tissues", "survival", "height", "inherit-protection"], &["capacity", "slot"])?;
             let name = part.arg_str(0)?;
             let parent = match part.prop_str("parent").unwrap_or("") {
                 "" => None,
                 parent => {
                     let index = part_names.iter().position(|known| *known == parent).ok_or_else(|| part.error(format!("unknown parent part {parent}")))?;
-                    // Parents precede children so losing a part can sweep forward over what hung from it.
-                    if index >= def.parts.len() { return Err(part.error("a part must be declared after its parent")); }
                     Some(PartId(index as u8))
                 }
             };
@@ -539,6 +543,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
             }
             let slots = part.named("slot").map(|slot| Ok(EquipSlot(names.get(slot, "slot", slot.arg_str(0)?)? as u8))).collect::<Result<_>>()?;
             def.parts.push(PartDef {
+                inherit_protection:part.prop_bool("inherit-protection")?,tissues: names.tag_list(part.prop_str("tissues")), survival: part.prop_str("survival").map(|group|names.tag(&format!("survival:{group}"))), height: part.int_or("height",1)?,
                 name: name.to_owned(), name_tag: own, parent, weight: part.need_int("weight")?, integrity: part.need_int("integrity")?, tags,
                 severable: part.prop_bool("severable")?, vital_share: part.int_or("vital-share", 1000)?, capacities, slots,
                 side: match part.prop_str("side").unwrap_or("center") { "center" => BodySide::Center, "left" => BodySide::Left, "right" => BodySide::Right, other => return Err(part.error(format!("unknown side {other}"))) },
@@ -551,12 +556,18 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
             threshold.allow(&["share"], &[])?;
             match threshold.arg_str(0)? { "wounded" => def.wounded_at = threshold.need_int("share")?, "crippled" => def.crippled_at = threshold.need_int("share")?, other => return Err(threshold.error(format!("unknown body threshold {other}; severing is authored per channel"))) }
         }
+        if part_names.iter().enumerate().any(|(i,name)|part_names[..i].contains(name)) {return Err(at.error("duplicate anatomical instance name"));}
+        for start in 0..def.parts.len() {
+            let mut visited=vec![false;def.parts.len()];let mut next=Some(PartId(start as u8));
+            while let Some(part)=next {if visited[part.index()] {return Err(at.error("cyclic anatomy attachment"));}visited[part.index()]=true;next=def.parts[part.index()].parent;}
+        }
+
         pack.bodies.push(def);
     }
 
     for source in of("wound") {
         let at = At::top(source);
-        at.allow(&[], &["channels", "depth", "part-tags", "severity", "bleed", "clots", "penalty", "shock", "permanent", "heal-days", "needs-treatment", "treat", "weight", "cripples"])?;
+        at.allow(&[], &["channels", "depth", "part-tags", "severity", "bleed", "clots", "penalty", "shock", "permanent", "heal-days", "needs-treatment", "treat", "weight", "cripples", "tissues", "impairs", "destroys"])?;
         let depth = at.kid("depth")?.ok_or_else(|| at.error("missing field depth"))?;
         let mut def = WoundDef {
             name: source.name()?.to_owned(), depth_min: depth.arg_int(0)?, depth_max: depth.arg_int(1)?, severity: at.field_int("severity", 1)?, bleed: at.field_int("bleed", 0)?, clots: at.field_int("clots", 0)?,
@@ -566,6 +577,10 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
         if let Some(channels) = at.kid("channels")? { for channel in channels.args_str()? { def.channels.push(names.channel(channels, channel)?); } }
         if let Some(tags) = at.kid("part-tags")? { for tag in tags.args_str()? { def.part_tags.push(names.tag(tag)); } }
         if let Some(treat) = at.kid("treat")? { for class in treat.args_str()? { def.treat_tags.push(names.tag(&format!("treat:{class}"))); } }
+        if let Some(tissues)=at.kid("tissues")? {for tag in tissues.args_str()? {def.tissues.push(names.tag(tag));}}
+        if let Some(impairs)=at.kid("impairs")? {for capacity in impairs.args_str()? {def.impairs.push(CapacityId(names.get(impairs,"capacity",capacity)? as u8));}}
+        def.destroys=at.flag("destroys")?;
+        if def.treat_tags.len()>64 {return Err(at.error("a wound supports at most 64 treatment dimensions"));}
         pack.wounds.push(def);
     }
 
@@ -604,8 +619,8 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
                 })
             }
             (None, Some(armor)) => {
-                armor.allow(&["layer"], &["covers", "protection"])?;
-                let mut def = ArmorDef { layer: armor.int_or("layer", 1)?, ..ArmorDef::default() };
+                armor.allow(&["layer"], &["covers", "protection", "occludes"])?;
+                let mut def = ArmorDef {occludes:match armor.kid("occludes")? {Some(tags)=>tags.args_str()?.into_iter().map(|tag|names.tag(tag)).collect(),None=>Vec::new()}, layer: armor.int_or("layer", 1)?, ..ArmorDef::default() };
                 for covers in armor.named("covers") { let coverage: i32 = covers.arg_int(1)?; if !(0..=1000).contains(&coverage) { return Err(covers.error("coverage is permille")); } def.covers.push((names.tag(covers.arg_str(0)?), coverage)); }
                 for protection in armor.named("protection") { def.protection.push((names.channel(protection, protection.arg_str(0)?)?, protection.arg_int(1)?)); }
                 EquipKind::Armor(def)
@@ -635,7 +650,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
 
     for source in of("ability") {
         let at = At::top(source);
-        at.allow(&["tags"], &["intent", "phases", "cost", "overdraw", "selector", "effect", "telegraph", "interrupt", "cooldown", "charges", "hands", "proficiency", "aimable", "requires", "target-requires", "reaction", "stance"])?;
+        at.allow(&["tags"], &["intent", "phases", "cost", "overdraw", "selector", "effect", "telegraph", "interrupt", "cooldown", "charges", "hands", "proficiency", "aimable", "requires", "target-requires", "reaction", "stance", "restricted", "height"])?;
         let mut def = AbilityDef { name: source.name()?.to_owned(), tags: names.tag_list(at.prop_str("tags")), ..AbilityDef::default() };
         if let Some(intent) = at.kid("intent")? { for word in intent.args_str()? { if let Some(kind) = intent_kind(intent, word)? && !def.intents.contains(&kind) { def.intents.push(kind); } } }
         if let Some(phases) = at.kid("phases")? {
@@ -680,6 +695,9 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
         def.hands = at.field_int("hands", 0)?;
         def.proficiency = at.field_int("proficiency", 0)?;
         def.aimable = at.flag("aimable")?;
+        def.restricted=at.kid("restricted")?.map(|part|part.arg_str(0).map(|tag|names.tag(tag))).transpose()?;
+        def.height=at.kid("height")?.map(|height|height.arg_int::<u8>(0)).transpose()?;
+        if def.height.is_some_and(|height|height>2) {return Err(at.error("attack height is 0, 1 or 2"));}
         def.requires = names.pred(at, at.kid("requires")?.map(|requires| requires.arg_str(0)).transpose()?)?;
         def.target_requires = names.pred(at, at.kid("target-requires")?.map(|requires| requires.arg_str(0)).transpose()?)?;
         if let Some(reaction) = at.kid("reaction")? {
@@ -744,8 +762,9 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
 
     for source in of("species") {
         let at = At::top(source);
-        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster", "nerve", "watch", "stealth", "damage-scale"], &["attribute", "gauges", "natural", "carries", "ability", "source", "scale", "modifier"])?;
+        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster", "nerve", "watch", "stealth", "damage-scale", "decisive", "commander"], &["attribute", "gauges", "natural", "carries", "ability", "source", "scale", "modifier"])?;
         let mut def = SpeciesDef {
+            decisive: at.prop_bool("decisive")?, commander: at.prop_bool("commander")?,
             name: source.name()?.to_owned(), body: BodyPlanId(names.get(at, "body-plan", at.need_str("body")?)?), attributes: vec![0; pack.attributes.len()],
             watch:at.int_or("watch",0)?, stealth:at.int_or("stealth",0)?, nerve: match at.prop_str("nerve").unwrap_or("ordinary") {"ordinary"=>a2_battle::tempo::NerveProfile::Ordinary,"undaunted"=>a2_battle::tempo::NerveProfile::Undaunted,"enraged-by-parts"=>a2_battle::tempo::NerveProfile::EnragedByParts,"sentinel"=>a2_battle::tempo::NerveProfile::Sentinel,other=>return Err(at.error(format!("unknown nerve profile {other}")))},
             doctrine: DoctrineId(names.get(at, "doctrine", at.need_str("doctrine")?)?), tags: names.tag_list(at.prop_str("tags")), downed: at.prop_bool("downed")?, bulk: at.int_or("bulk", 1000)?, mirrors: at.prop_str("mirrors-monster").map(str::to_owned), ..SpeciesDef::default()
@@ -756,6 +775,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
         for carried in at.named("carries") { def.loadout.push(EquipmentId(names.get(carried, "equipment", carried.arg_str(0)?)?)); }
         for ability in at.named("ability") { def.abilities.push(names.ability(ability, ability.arg_str(0)?)?); }
         for clock in at.named("source") { def.sources.push(clock.arg_str(0)?.to_owned()); }
+        if def.sources.len()>256 || def.sources.iter().enumerate().any(|(i,name)|def.sources[..i].contains(name)) {return Err(at.error("a species supports at most 256 distinct source clocks"));}
         for scale in at.named("scale") {
             let amount: i32 = scale.arg_int(1)?;
             if amount <= 0 { return Err(scale.error("a gauge is scaled by a positive permille")); }
@@ -806,7 +826,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
     let mut bridges = nodes.iter().filter(|source| source.category() == "bridge");
     if let Some(source) = bridges.next() {
         let at = At::top(source);
-        at.allow(&[], &["player", "attribute", "proficiency", "use-gain", "searching", "flee-share", "fatigue-stamina", "wear", "stress-fade", "untreated-heal", "convalesce", "stress-shaken", "repair", "loot-claim", "injury-limit", "retained-fights", "retain", "boss"])?;
+        at.allow(&[], &["player", "attribute", "proficiency", "use-gain", "searching", "flee-share", "fatigue-stamina", "wear", "stress-fade", "untreated-heal", "convalesce", "stress-shaken", "repair", "loot-claim", "retained-fights", "retain", "boss"])?;
         let player = at.kid("player")?.ok_or_else(|| at.error("missing field player"))?;
         player.allow(&["species", "doctrine"], &[])?;
         let searching = match at.kid("searching")? {
@@ -830,7 +850,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
             stress_shaken: shaken.arg_int(0)?, shaken_retreat: shaken.need_int("retreat")?,
             repair_base: quality("base")?, repair_skill: quality("skill")?, repair_npc: quality("npc")?,
             loot_claim: at.need_field_int("loot-claim")?,
-            injury_limit: at.need_field_int("injury-limit")?, retained_fights: at.need_field_int("retained-fights")?,
+            retained_fights: at.need_field_int("retained-fights")?,
             retain: RetainWeights { death: retain.int_or("death", 0)?, maimed: retain.int_or("maimed", 0)?, raid: retain.int_or("raid", 0)?, social: retain.int_or("social", 0)? },
             bosses: Vec::new(),
         };
@@ -841,7 +861,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
             let mut mapped = BossBridge { mirrors: boss.need_str("mirrors-boss")?.to_owned(), species: SpeciesId(names.get(boss, "species", boss.need_str("species")?)?),
                 sentinel: boss.prop_str("sentinel").map(|species| names.get(boss, "species", species).map(SpeciesId)).transpose()?, ..BossBridge::default() };
             for phase in boss.named("phase") {
-                phase.allow(&["below", "doctrine", "adds", "per", "status"], &[])?;
+                phase.allow(&["below", "doctrine", "adds", "per", "status", "draw"], &[])?;
                 let below: i32 = phase.need_int("below")?;
                 if !(1..=1000).contains(&below) || mapped.phases.last().is_some_and(|earlier| earlier.below <= below) { return Err(phase.error("phases begin at falling shares of vitality, the first at 1000")); }
                 if mapped.phases.is_empty() && below != 1000 { return Err(phase.error("the first phase is the one the fight opens in: below=1000")); }
@@ -849,12 +869,13 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
                 let adds_per: u16 = phase.int_or("per", 0)?;
                 if adds == 0 && adds_per > 0 { return Err(phase.error("`per` scales the company a phase brings, and this phase brings none")); }
                 if adds > 0 && mapped.sentinel.is_none() { return Err(phase.error("a phase that brings company needs the boss to name its `sentinel`")); }
-                mapped.phases.push(BossPhase {
+                mapped.phases.push(BossPhase {draw:phase.prop_str("draw").map(|equipment|names.get(phase,"equipment",equipment).map(EquipmentId)).transpose()?,
                     below, doctrine: DoctrineId(names.get(phase, "doctrine", phase.need_str("doctrine")?)?), adds, adds_per,
                     status: phase.prop_str("status").map(|status| names.get(phase, "status", status).map(StatusId)).transpose()?,
                 });
             }
             if mapped.phases.is_empty() { return Err(boss.error("a boss fights in at least one phase")); }
+            for phase in &mapped.phases {if let Some(equipment)=phase.draw {if !pack.species[mapped.species.index()].loadout.contains(&equipment)||!matches!(pack.equipment[equipment.index()].kind,EquipKind::Weapon(_)) {return Err(boss.error("a phase must draw a carried weapon from its species loadout"));}}}
             for pattern in boss.named("pattern") { pattern.allow(&["tag"], &[])?; mapped.patterns.push((pattern.arg_str(0)?.to_owned(), names.tag(pattern.need_str("tag")?))); }
             for drop in boss.named("drop") { drop.allow(&["part", "item"], &[])?; mapped.drops.push((names.tag(drop.need_str("part")?), drop.need_str("item")?.to_owned())); }
             def.bosses.push(mapped);
@@ -1245,7 +1266,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                         if !pack.prosthetics[found].part_tags.iter().all(|tag| body.parts[part].tags.contains(tag)) { return Err(injury.error(format!("{name} does not fit the {}", body.parts[part].name))); }
                         Ok(ProstheticId(found as u8))
                     }).transpose()?;
-                    def.injuries.push(Injury { part: PartId(part as u8), wound, severity: wound.map_or(3, |wound| pack.wounds[wound.index()].severity), permanent: wound.is_none_or(|wound| pack.wounds[wound.index()].permanent), treated: injury.prop_bool("treated")?, prosthetic });
+                    def.injuries.push(Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: PartId(part as u8), wound, severity: wound.map_or(3, |wound| pack.wounds[wound.index()].severity), permanent: wound.is_none_or(|wound| pack.wounds[wound.index()].permanent), treated: injury.prop_bool("treated")?, prosthetic });
                 }
                 for bind in combatant.named("bind") {
                     bind.allow(&["attribute", "gauge", "count", "present", "confidence", "about", "level"], &[])?;
@@ -1525,7 +1546,11 @@ mod tests {
                 let EquipKind::Weapon(weapon) = &equipment.kind else { continue; };
                 if equipment.natural { continue; }
                 let mount = body.parts.iter().find(|part| part.slots.contains(&equipment.slot));
-                if !mount.is_some_and(grips) {
+                // A belt carries a stowed blade; drawing it needs a separate gripping
+                // holding mount. The belt itself must not pretend to supply a hand.
+                let stowed = pack.slots[equipment.slot.index()] == "belt";
+                let holding = body.parts.iter().any(|part| grips(part) && part.slots.iter().any(|slot| matches!(pack.slots[slot.index()].as_str(), "main-hand" | "off-hand")));
+                if !mount.is_some_and(|part| grips(part) || stowed && holding) {
                     problems.push(format!("species {:?} carries weapon {:?}, but body {:?} has no gripping mount for slot {:?}", species.name, equipment.name, body.name, pack.slots[equipment.slot.index()]));
                 }
                 if hands < usize::from(weapon.hands) {
@@ -1533,7 +1558,7 @@ mod tests {
                 }
             }
         }
-        assert!(problems.is_empty(), "carried weapons must be usable on an uninjured body:\n  {}", problems.join("\n  "));
+        assert!(problems.is_empty(), "carried weapons need a gripping mount or a stowed mount with a gripping holding mount:\n  {}", problems.join("\n  "));
     }
 
     #[test]

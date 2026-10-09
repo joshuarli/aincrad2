@@ -61,7 +61,7 @@ storylet "heart-put-back" kind="observe" {
 }
 phrase "heart-put-back" {
     text "A companion had put heart back into {heartened}; now {heartened.they} gave it back in a blow."
-    text "{heartened} had been wavering. Someone steadied {heartened.them}, and this was what came of it."
+    text "{heartened} had been wavering. Their nerve steadied, and this was what came of it."
     text "The nerve {heartened} found in a companion's deed carried this blow."
 }
 storylet "overreached" kind="observe" {

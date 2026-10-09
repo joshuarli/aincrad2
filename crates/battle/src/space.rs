@@ -65,10 +65,12 @@ impl Battle<'_> {
         let pack = self.pack;
         let def = &pack.abilities[ability.index()];
         let (me, other) = (&self.st.actors[actor], &self.st.actors[target]);
+        if !self.detects(actor,target) {return false;}
         if !matches!(other.life, LifeState::Active | LifeState::Downed) { return false; }
         if def.effects.iter().any(|effect|matches!(effect,Effect::Cover {..}))&&(target==actor||other.life!=LifeState::Downed||me.protecting.is_some_and(|(ward,until)|usize::from(ward)==target&&until>self.st.now)) {return false;}
         if def.effects.iter().any(|effect|matches!(effect,Effect::Switch))&&(target==actor||other.life!=LifeState::Active||self.helpless(target)||!self.switch_ready(target)||!self.st.actors.iter().any(|enemy|enemy.side!=me.side&&enemy.life==LifeState::Active&&enemy.band==me.band&&enemy.statuses.iter().any(|status|self.pack.statuses[status.status.index()].open&&status.until>self.st.now))) {return false;}
         if def.target==TargetKind::Ally&&def.effects.iter().all(|effect|matches!(effect,Effect::Ease {..}))&&target==actor {return false;}
+        if def.restricted.is_some() && self.eligible_parts(actor,target,ability).is_empty() {return false;}
         let reach = self.reach(actor, ability, via);
         if me.band.abs_diff(other.band) > reach { return false; }
         if !matches!(def.target_requires, crate::expr::Predicate::True) && !crate::expr::holds(&def.target_requires, &crate::stats::TruthLens { battle: self, who: target, actor }) { return false; }
@@ -92,7 +94,7 @@ impl Battle<'_> {
         let pack = self.pack;
         let fighter = &self.st.actors[actor];
         if Some(ability)==pack.core.flee&&!self.st.tempo.escape {return Some(LegalityReason::Requirement);}
-        let known = fighter.abilities.iter().find(|known| known.ability == ability)?;
+        let known = fighter.abilities.iter().filter(|known| known.ability == ability).find(|known| known.clock.is_none_or(|only|only==clock) && known.via.is_none_or(|via|fighter.gear[usize::from(via)].usable)).or_else(||fighter.abilities.iter().find(|known|known.ability==ability))?;
         let def = &pack.abilities[ability.index()];
         if known.clock.is_some_and(|only| only != clock) { return Some(LegalityReason::WrongClock); }
         // A clock that belongs to a part acts only with what that part carries, or waits.
@@ -106,10 +108,10 @@ impl Battle<'_> {
             let equipment = &pack.equipment[gear.def.index()];
             if !gear.usable { return Some(LegalityReason::NoWeapon); }
             if let EquipKind::Weapon(weapon) = &equipment.kind {
-                if !equipment.natural && self.usable_hands(actor) < weapon.hands.max(def.hands) { return Some(LegalityReason::NoGrip); }
+                if !equipment.natural && self.usable_hands(actor).saturating_sub(fighter.gear.iter().enumerate().filter(|(index,_)|*index!=usize::from(known.via.expect("via"))).fold(0u64,|used,(_,gear)|used|gear.grips).count_ones() as u8) < weapon.hands.max(def.hands) { return Some(LegalityReason::NoGrip); }
                 if def.proficiency > 0 && self.proficiency(actor, weapon.family) < def.proficiency { return Some(LegalityReason::Unskilled); }
             }
-        } else if def.hands > 0 && self.usable_hands(actor) < def.hands { return Some(LegalityReason::NoGrip); }
+        } else if def.hands > 0 && self.usable_hands(actor).saturating_sub(fighter.gear.iter().fold(0u64,|used,gear|used|gear.grips).count_ones() as u8) < def.hands { return Some(LegalityReason::NoGrip); }
         for status in &fighter.statuses {
             let held = &pack.statuses[status.status.index()];
             if held.seals.iter().any(|tag| def.tags.contains(tag)) { return Some(LegalityReason::Sealed); }
@@ -130,13 +132,14 @@ impl Battle<'_> {
         if let TargetKind::Zone = def.target { return; }
         let primary = primary.filter(|&target| present(target) && self.distance(actor, target) <= reach);
         let others = |keep: &dyn Fn(usize) -> bool, out: &mut Vec<usize>| {
-            for index in 0..self.st.actors.len() { if Some(index) != primary && index != actor && present(index) && keep(index) { out.push(index); } }
+            for index in 0..self.st.actors.len() { if Some(index) != primary && index != actor && present(index) && self.distance(actor,index)<=reach && keep(index) { out.push(index); } }
         };
         match &def.shape {
             Selector::Allies => { for index in 0..self.st.actors.len() { if present(index) && self.st.actors[index].side == me.side && self.distance(actor, index) <= reach { out.push(index); } } }
             Selector::Enemies => { for index in 0..self.st.actors.len() { if present(index) && self.st.actors[index].side != me.side && self.distance(actor, index) <= reach { out.push(index); } } }
             shape => {
                 let Some(first) = primary else { return; };
+                if matches!(def.shape,Selector::Row(slot) if self.st.actors[first].slot!=slot) {return;}
                 out.push(first);
                 let target = &self.st.actors[first];
                 match shape {
@@ -154,7 +157,7 @@ impl Battle<'_> {
                     Selector::Chain(hops) => {
                         let mut last = first;
                         for _ in 0..*hops {
-                            let next = (0..self.st.actors.len()).filter(|&index| present(index) && index != actor && !out.contains(&index) && self.st.actors[index].side == target.side)
+                            let next = (0..self.st.actors.len()).filter(|&index| present(index) && self.distance(actor,index)<=reach && index != actor && !out.contains(&index) && self.st.actors[index].side == target.side)
                                 .min_by_key(|&index| (self.distance(last, index), index));
                             let Some(next) = next else { break; };
                             out.push(next);
@@ -222,16 +225,15 @@ impl Battle<'_> {
     pub(crate) fn zone_upkeep(&mut self, actor: usize, cause: EventId) {
         let pack = self.pack;
         let band = self.st.actors[actor].band;
-        let mut held = [None; 8];
-        let mut count = 0;
+        let mut held = Vec::new();
         for zone in self.st.zones.iter().filter(|zone| (zone.def.from..=zone.def.to).contains(&band)) {
             for &state in &zone.states {
-                if let Some(status) = pack.zone_tags[usize::from(state)].status && count < held.len() { held[count] = Some(status); count += 1; }
+                if let Some(status) = pack.zone_tags[usize::from(state)].status { held.push(status); }
             }
         }
         // Refreshed every upkeep and lasting just past the next one, so it lifts on leaving.
         let ticks = pack.rules.upkeep_ticks + 1;
-        for status in held.into_iter().flatten() { self.apply_status(actor, crate::statuses::Applying { ticks, ..crate::statuses::Applying::new(status, None) }, cause); }
+        for status in held { self.apply_status(actor, crate::statuses::Applying { ticks, ..crate::statuses::Applying::new(status, None) }, cause); }
     }
 
     /// Sets or clears an environment state on the ground at `band`, making a one-band zone if none covers it.

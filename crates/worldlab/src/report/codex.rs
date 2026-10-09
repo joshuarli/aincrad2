@@ -490,6 +490,8 @@ impl<'a> Ctx<'a> {
             Effect::Swap=>Prose::new("swaps to another weapon"),
             Effect::Warn=>Prose::new("shares the user's read of every incoming blow"),
             Effect::Tell {share}=>Prose::new(format!("tells the target what the user knows, at {} confidence",percent(i64::from(*share)))),
+            Effect::Visor {open}=>Prose::new(if *open {"raises its visor"} else {"closes its visor"}),
+            Effect::Draw {equipment}=>Prose::new(format!("draws {} when its hands can hold it",pack.equipment[equipment.index()].name)),
             Effect::Order {part}=>Prose::new(format!("orders allies onto the target{}",part.map_or(String::new(),|part|format!("'s {}",self.tag(part))))),
         }
     }
@@ -1137,14 +1139,14 @@ impl<'a> Ctx<'a> {
             Word::LevelBand=>Prose::new("The levels a place is meant for. Above it, little experience; below it, deaths."),
             Word::Phase=>Prose::new("A stretch of a boss fight, begun when the boss's health falls below a set share. It can change how the boss fights, call its guard or enrage it."),
             Word::AdvisedPower=>Prose::new("The combined strength lore advises against a boss. A belief, not a rule."),
-            Word::LastBlow=>Prose::new("The blow that fells the last enemy. On a ").then(self.the(Word::FloorBoss)).say(" it wins the boss's reward."),
+            Word::LastBlow=>Prose::new("The blow credited with killing its target. A ").then(self.the(Word::FloorBoss)).say(" reward uses the boss's own killing blow, even if guards fall later."),
             Word::DamageDealt=>self.rule(Rule::Gauge(pack.core.vitality)).say(" a combatant's blows took from others. Overkill is not counted."),
             Word::DamageTaken=>self.rule(Rule::Gauge(pack.core.vitality)).say(" blows took from a combatant."),
             Word::Outcome=>Prose::new("How a combatant left the fight: alive, down, dead, fled or yielded. Someone down lives only if tended."),
             Word::Kills=>Prose::new("Enemies felled by this combatant's blow."),
             Word::Side=>Prose::new("Who fought together: the party, or everything it met."),
             Word::Draughts=>Prose::new("Healing draughts carried into the fight."),
-            Word::OldWounds=>Prose::new(format!("Injuries from earlier fights. At most {} are kept.",bridge.map_or(0,|bridge|bridge.injury_limit))),
+            Word::OldWounds=>Prose::new("Injuries from earlier fights persist until actual recovery. Permanent losses remain recorded."),
             Word::Commission=>Prose::new("A deal for an upgrade: the customer hands over the piece and materials, the smith tries the upgrade, returns it and is paid."),
             Word::FloorBoss=>{
                 let asks=saved.content.floors.iter().filter_map(|floor|floor.boss).map(|boss|&saved.content.bosses[boss.index()]).map(|boss|format!("{}: level {}+, raid of {}+",boss.name,boss.raid_min_level,boss.raid_min_size)).collect::<Vec<_>>().join(" · ");

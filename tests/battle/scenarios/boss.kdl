@@ -74,6 +74,8 @@ scenario "boss-floor1-tail" {
             equip weapon="anneal-blade" armor="kobold-hide-vest"
             carry "herbal-draught" count=2
             proficiency "sword" 800
+            // A part-extraction company is briefed on the lethal overhead blow.
+            knows "signature" about="ability:skull-splitter" confidence=230 from="briefed"
         }
     }
     side "lord" objective="kill" {

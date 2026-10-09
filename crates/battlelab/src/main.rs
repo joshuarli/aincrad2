@@ -49,6 +49,8 @@ Commands:
   check [--full] [--docs] [--only <SUITE>]
       Run the health suites; nonzero exit on any failure. --full includes the heavy sweeps,
       --docs checks that every crate is in the layout blocks instead of running the engine, --only runs a single suite by name.
+  audit
+      Export the complete versioned anatomical, physical, source and narration inventory as JSON.
   help
       Print this help.
 
@@ -63,7 +65,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 11] = ["run", "digests", "sweep", "narrate", "coverage", "explain", "html", "trace-diff", "bench", "tournament", "check"];
+const COMMANDS: [&str; 12] = ["run", "digests", "sweep", "narrate", "coverage", "explain", "html", "trace-diff", "bench", "tournament", "check", "audit"];
 
 struct Cli {
     sources: Sources,
@@ -71,6 +73,7 @@ struct Cli {
 }
 
 enum Cmd {
+    Audit,
     Run { scenario: String, seed: u64, recorder: String, cell: usize, out: Option<PathBuf> },
     Digests { seed: u64 },
     Sweep { scenario: String, seeds: Option<String>, json: bool },
@@ -165,6 +168,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "trace-diff" => { let [a, b] = positionals(values, ["A", "B"])?; Cmd::TraceDiff { a: a.into(), b: b.into() } }
         "bench" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Bench { scenario, fights: fights.unwrap_or(2000) } }
         "tournament" => { positionals(values, [])?; Cmd::Tournament { seeds: seed_count.unwrap_or(a2_battlelab::bounds::TOURNAMENT_SEEDS), only, dashboard, json } }
+        "audit" => {positionals(values,[])?;Cmd::Audit}
         "check" => { positionals(values, [])?; Cmd::Check { full, docs, only } }
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
@@ -264,6 +268,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let scenario = lab.scenario(&scenario)?;
             print!("{}", bench::table(&scenario.name, fights, &bench::measure(&lab, scenario, fights)));
         }
+        Cmd::Audit => {let lab=Lab::load(&cli.sources)?;println!("{}",serde_json::to_string_pretty(&a2_battlelab::audit::inventory(&lab))?);}
         Cmd::Check { full, docs, only } => {
             if docs {
                 return Ok(match check::docs() {

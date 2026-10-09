@@ -56,7 +56,7 @@ battle {
         phases startup=16 resolve=3 recovery=24
         cost stamina=16
         selector "enemy"
-        effect "damage" scale=1200 {
+        effect "damage" local-tags="head" local-tissues="brain" scale=1200 {
             on-hit {
                 effect "apply-status" "stunned"
             }
@@ -168,7 +168,7 @@ text {
         tier 0 "clipped" "glanced off" "brushed"
         tier 1 "struck" "thumped" "battered" "hammered" "rapped" "clubbed" "caught"
         tier 2 "smashed" "cracked" "pounded" "drove into"
-        tier 3 "crushed" "shattered" "broke"
+        tier 3 "struck" "hammered" "pounded"
         finisher "struck down" "beat down" "finished"
     }
     verbs "numbing-impact" ability="numbing-impact" {

@@ -327,7 +327,7 @@ mod tests {
         let players=vec![PlayerId(0),PlayerId(1)];let monster=content.monsters[0].id;
         let setup=world.encounter_setup(&players,monster,1,EpisodeId(0),0);
         let mut fight=FightRecord {id:FightId(10),time:SimTime(10),episode:EpisodeId(0),encounter_index:0,location:content.population.start,raid:None,expedition:None,monster,count:1,boss:None,players,setup,result:FightResult::Defeated,events:vec![],significance:1,digest:[0;32],choices:vec![],rewards:vec![]};
-        fight.setup.combatants[0].injuries.push(a2_battle::Injury {part:a2_battle::PartId(0),wound:None,severity:1,permanent:true,treated:false,prosthetic:None});
+        fight.setup.combatants[0].injuries.push(a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:a2_battle::PartId(0),wound:None,severity:1,permanent:true,treated:false,prosthetic:None});
         world.fights=[(100,vec![PlayerId(0)]),(2,vec![PlayerId(0),PlayerId(0)]),(60,vec![PlayerId(1)])].into_iter().map(|(id,players)|{let mut previous=fight.clone();previous.id=FightId(id);previous.players=players;previous}).collect();
         world.players[1].life=Life::Dead {at:SimTime(40),event:EventId(0)};
         world.chronicle.clear();

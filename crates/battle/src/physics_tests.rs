@@ -24,14 +24,14 @@ fn setup() -> Setup {
         sides:(0..2).map(|raw|SideSetup {id:SideId(raw),objective:Objective::Kill,orders:Vec::new()}).collect(),
         combatants:(0..2).map(|raw|CombatantSetup {
             order_scope:Default::default(),orders:Vec::new(),company:None,id:ActorId(u16::from(raw)),side:SideId(raw),species:SpeciesId(0),body:BodyPlanId(0),attributes:Vec::new(),build:Default::default(),
-            equipment:if raw==1 {vec![Equipped {slot:EquipSlot(0),equipment:EquipmentId(0),integrity:50,quality:1000,provenance:0}]} else {Vec::new()},
+            equipment:if raw==1 {vec![Equipped {visor_open:false,part:None,slot:EquipSlot(0),equipment:EquipmentId(0),integrity:50,quality:1000,provenance:0}]} else {Vec::new()},
             consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),start_shares:Vec::new(),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,
             doctrine:DoctrineId(0),placement:Placement {band:0,slot:0,..Default::default()},leader:false,retreat_below:0,potion_below:0,
         }).collect(),script:Vec::new(),opening:None,
     }
 }
 fn context(battle:&Battle<'_>) -> Ctx {
-    Ctx {actor:0,ability:None,via:None,aim:None,cause:battle.st.root,depth:0,counter:0,quality:1000}
+    Ctx {actor:0,ability:None,via:None,aim:None,part:None,contact:None,cause:battle.st.root,depth:0,counter:0,quality:1000}
 }
 
 #[test]
@@ -39,7 +39,7 @@ fn packed_armor_wear_floor_changes_damage_through_worn_armor() {
     let mut pack=pack();
     let delivered=|pack:&BattlePack| {
         let mut battle=Battle::new(pack,&setup(),Recorder::Full);
-        let spec=DamageSpec {power:Power::Fixed(100),scale:1000,channel:Some(ChannelId(0)),accuracy:1000,penetration:0,unavoidable:false,on_hit:Vec::new()};
+        let spec=DamageSpec {guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),power:Power::Fixed(100),scale:1000,channel:Some(ChannelId(0)),accuracy:1000,penetration:0,unavoidable:false,on_hit:Vec::new()};
         battle.strike(&spec,context(&battle),1).delivered
     };
     assert_eq!(delivered(&pack),25);

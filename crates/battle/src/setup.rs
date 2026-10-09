@@ -21,6 +21,8 @@ pub struct Setup {
     pub opening: Option<crate::tempo::Opening>,
 }
 
+impl Setup {pub fn validate(&self,pack:&crate::pack::BattlePack)->Result<(),String> {crate::boundary::validate_setup(pack,self)}}
+
 /// Structural bounds that end a stuck fight as a recorded stalemate. Never tuning knobs.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Limits {
@@ -186,6 +188,9 @@ pub struct Build {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Equipped {
+    pub visor_open:bool,
+    /// Explicit anatomical mount; absent selects the first compatible slot.
+    pub part:Option<PartId>,
     pub slot: EquipSlot,
     pub equipment: EquipmentId,
     pub integrity: i32,
@@ -199,6 +204,12 @@ pub struct Equipped {
 /// A structural injury. `wound` is `None` for a part that is gone.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub struct Injury {
+    /// Structural state survives encounter boundaries until explicit recovery.
+    pub condition: crate::record::Condition,
+    pub damage: i32,
+    pub detached: bool,
+    /// One bit per authored treatment dimension on this wound.
+    pub care: u64,
     pub part: PartId,
     pub wound: Option<WoundId>,
     pub severity: u8,
@@ -298,6 +309,7 @@ pub enum SideResult {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Carryover {
+    pub equipment: Vec<Equipped>,
     pub nerve_armed: u8,
     pub nerve_reprieve_ticks: u32,
     pub actor: ActorId,
@@ -364,6 +376,9 @@ pub struct Contribution {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Outcome {
+    pub impacts:Vec<crate::record::ImpactRecord>,
+    pub deaths: Vec<DeathRecord>,
+    pub phases: Vec<PhaseRecord>,
     pub nerve_tests: Vec<NerveTest>,
     pub stress: Vec<StressChange>,
     pub tempo: crate::tempo::Tempo,
@@ -382,3 +397,8 @@ pub struct Outcome {
     /// The fight hit a structural limit instead of reaching a result.
     pub stalled: bool,
 }
+
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct DeathRecord {pub target:ActorId,pub by:Option<ActorId>,pub cause:EventId}
+#[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct PhaseRecord {pub actor:ActorId,pub doctrine:DoctrineId,pub cause:EventId,pub observers:Vec<ActorId>}

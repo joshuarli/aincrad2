@@ -212,7 +212,7 @@ battle {
     }
 
     // Watch the floor grooves: Fuscus shifts its weight onto the open corner before striking along a line.
-    species "fuscus-the-vacant-colossus" body="giant" doctrine="guard-when-low" bulk=11800 tags="giant boss fieldboss" {
+    species "fuscus-the-vacant-colossus" decisive=#true commander=#true body="giant" doctrine="guard-when-low" bulk=11800 tags="giant boss fieldboss" {
         attribute "might" 17
         attribute "agility" 12
         attribute "endurance" 18

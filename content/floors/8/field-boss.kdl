@@ -137,7 +137,7 @@ battle {
     }
 
     // A taut thread above the nest means the abdomen is lifting; cut the line before it draws tight.
-    species "silk-matron" body="spider" doctrine="bold" bulk=3900 tags="spider boss fieldboss" {
+    species "silk-matron" decisive=#true commander=#true body="spider" doctrine="bold" bulk=3900 tags="spider boss fieldboss" {
         attribute "might" 16
         attribute "agility" 12
         attribute "endurance" 18

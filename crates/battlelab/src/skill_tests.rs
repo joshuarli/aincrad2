@@ -201,8 +201,8 @@ fn a_draught_restores_strength_and_never_structure() {
         drinker.consumables = vec![(draught, 1)];
         drinker.start_gauges = vec![(lab.pack.core.vitality, 30)];
         drinker.injuries = vec![
-            a2_battle::Injury { part: part("left-arm"), wound: Some(wound(&lab, "fracture")), severity: 2, permanent: false, treated: false, prosthetic: None },
-            a2_battle::Injury { part: part("left-hand"), wound: None, severity: 3, permanent: true, treated: false, prosthetic: None },
+            a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: part("left-arm"), wound: Some(wound(&lab, "fracture")), severity: 2, permanent: false, treated: false, prosthetic: None },
+            a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: part("left-hand"), wound: None, severity: 3, permanent: true, treated: false, prosthetic: None },
         ];
         // The other fighter stands far off and idle: nothing interrupts the drinking.
         let mut bystander = human(&lab, 1, 1);
@@ -225,7 +225,7 @@ fn a_draught_restores_strength_and_never_structure() {
         assert!(after.injuries.iter().any(|injury| injury.part == part("left-arm") && injury.wound == Some(wound(&lab, "fracture")) && !injury.treated), "seed {seed}: the fracture is still a fracture");
         assert!(after.injuries.iter().any(|injury| injury.part == part("left-hand") && injury.wound.is_none()), "seed {seed}: the hand is still gone");
         assert_eq!(battle.state().actors[0].parts[part("left-hand").index()].condition, Condition::Gone);
-        assert_eq!(battle.state().actors[0].parts[part("left-arm").index()].condition, Condition::Sound, "a draught sets no bone and changes no part's condition");
+        assert_eq!(battle.state().actors[0].parts[part("left-arm").index()].condition, Condition::Crippled, "a draught sets no bone and changes no part's condition");
     }
 }
 
@@ -235,7 +235,7 @@ fn a_bandage_stops_the_bleeding_it_is_put_on() {
     let (bandage, blood) = (item(&lab, "bandage"), lab.pack.core.blood.unwrap());
     let mut bleeder = human(&lab, 0, 0);
     bleeder.consumables = vec![(bandage, 1)];
-    bleeder.injuries = vec![a2_battle::Injury { part: a2_battle::PartId(0), wound: Some(wound(&lab, "deep-cut")), severity: 2, permanent: false, treated: false, prosthetic: None }];
+    bleeder.injuries = vec![a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: a2_battle::PartId(0), wound: Some(wound(&lab, "deep-cut")), severity: 2, permanent: false, treated: false, prosthetic: None }];
     let mut bystander = human(&lab, 1, 1);
     bystander.doctrine = doctrine(&lab, "idle");
     bystander.placement.band = 3;
@@ -384,7 +384,7 @@ fn a_coated_blade_poisons_what_it_cuts_and_a_sidearm_must_be_drawn_before_it_is_
     let dagger = lab.pack.equipment.iter().position(|def| def.name == "dagger").unwrap();
     let mut poisoner = human(&lab, 0, 0);
     poisoner.consumables = vec![(phial, 1)];
-    poisoner.equipment.push(a2_battle::Equipped { slot: lab.pack.equipment[dagger].slot, equipment: a2_battle::EquipmentId(dagger as u16), integrity: 60, quality: 1000, provenance: 0 });
+    poisoner.equipment.push(a2_battle::Equipped {visor_open:false,part:None, slot: lab.pack.equipment[dagger].slot, equipment: a2_battle::EquipmentId(dagger as u16), integrity: 60, quality: 1000, provenance: 0 });
     let mut victim = human(&lab, 1, 1);
     victim.doctrine = doctrine(&lab, "idle");
     let mut battle = Battle::new(&lab.pack, &setup(vec![poisoner, victim], 2), Recorder::Log);
@@ -404,7 +404,7 @@ fn a_coated_blade_poisons_what_it_cuts_and_a_sidearm_must_be_drawn_before_it_is_
             Step::Need(request) => battle.submit(request.actor, intent(lab.pack.core.wait, None)).unwrap(),
         }
     };
-    assert!(outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::ItemRecovered { actor, equipment, .. } if actor.0 == 0 && equipment.index() == dagger)), "drawing the sidearm is recorded");
+    assert!(outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::WeaponDrawn { actor, equipment, .. } if actor.0 == 0 && equipment.index() == dagger)), "drawing the sidearm is recorded");
     assert!(outcome.log.events.iter().any(|event| matches!(event.kind, EventKind::StatusApplied { actor, status, by: Some(by), .. } if actor.0 == 1 && status == poisoned && by.0 == 0)), "the coated blade carried the venom in");
     assert!(outcome.carryover.iter().find(|carry| carry.actor.0 == 0).unwrap().consumed.contains(&(phial, 1)));
 }
@@ -485,10 +485,10 @@ fn a_tempo_credit_hands_an_ally_an_early_decision_only_where_the_rules_allow_it(
         let mut calls = Single { want: ability(lab, "call-opening"), wait: lab.pack.core.wait };
         // The companion fights: a credit cuts short the recovery after each cut.
         let mut slow = Single { want: ability(lab, "slash"), wait: lab.pack.core.wait };
-        let mut decisions = 0;
+        let mut decisions = 0;let mut finished=None;
         while battle.state().now < 120 {
             match battle.advance() {
-                Step::Done(_) => break,
+                Step::Done(outcome) => {finished=Some(outcome.log);break;},
                 Step::Need(request) => {
                     if request.actor.0 == 1 { decisions += 1; }
                     // The call is for the companion; a call to oneself hands over nothing.
@@ -497,7 +497,7 @@ fn a_tempo_credit_hands_an_ally_an_early_decision_only_where_the_rules_allow_it(
                 }
             }
         }
-        (battle.log().events.iter().any(|event| matches!(event.kind, EventKind::TempoGranted { actor, by } if actor.0 == 1 && by.0 == 0)), decisions)
+        let log=finished.as_ref().unwrap_or_else(||battle.log());(log.events.iter().any(|event|matches!(event.kind,EventKind::TempoGranted {actor,by} if actor.0==1&&by.0==0)),decisions)
     };
     let with = lab();
     let (granted, decisions_with) = early(&with);
@@ -516,7 +516,7 @@ fn a_made_hand_closes_on_a_hilt_again_but_not_as_a_hand_does_and_can_be_knocked_
     let hand = a2_battle::PartId(body.parts.iter().position(|part| part.name == "left-hand").unwrap() as u8);
     let grip = lab.pack.core.grip.unwrap();
     let iron = a2_battle::ids::ProstheticId(lab.pack.prosthetics.iter().position(|def| def.name == "iron-hand").unwrap() as u8);
-    let lost = |prosthetic| a2_battle::Injury { part: hand, wound: None, severity: 3, permanent: true, treated: true, prosthetic };
+    let lost = |prosthetic| a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: hand, wound: None, severity: 3, permanent: true, treated: true, prosthetic };
     let with = |injury: Option<a2_battle::Injury>| { let mut fighter = human(&lab, 0, 0); fighter.injuries = injury.into_iter().collect(); fighter };
     let closes = |fighter: a2_battle::CombatantSetup| Battle::new(&lab.pack, &setup(vec![fighter, human(&lab, 1, 1)], 1), Recorder::Off).state().actors[0].capacities[grip.index()];
     let (whole, fitted, bare) = (closes(with(None)), closes(with(Some(lost(Some(iron))))), closes(with(Some(lost(None)))));

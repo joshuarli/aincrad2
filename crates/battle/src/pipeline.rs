@@ -13,6 +13,13 @@ use crate::state::Phase;
 /// What a strike did, for effects that follow from it.
 pub(crate) struct Struck {
     pub degree: Degree,
+    pub part: Option<PartId>,
+    pub vitality: i32,
+    pub transfer: i32,
+    pub force: i32,
+    pub guarded: bool,
+    pub contact:bool,
+    pub surface:crate::record::ContactSurface,
     /// Damage that reached the body.
     pub delivered: i32,
     pub target: usize,
@@ -31,11 +38,27 @@ impl Battle<'_> {
     }
 
     /// Resolves one damaging effect from `ctx.actor` against `target`.
-    pub(crate) fn strike(&mut self, spec: &DamageSpec, ctx: Ctx, target: usize) -> Struck {
+    pub(crate) fn strike(&mut self,spec:&DamageSpec,ctx:Ctx,target:usize)->Struck {
+        let redirected=if spec.unavoidable {target} else {self.interceptor(ctx.actor,target).unwrap_or(target)};
+        let mut before=[0i32;64];for (index,part) in self.st.actors[redirected].parts.iter().enumerate() {before[index]=part.damage;}
+        let struck=self.strike_inner(spec,ctx,target);
+        let structural=struck.part.map_or(0,|part|self.st.actors[struck.target].parts[part.index()].damage.saturating_sub(before[part.index()]));
+        let gear=ctx.via.map(|via|self.st.actors[ctx.actor].gear[usize::from(via)]);
+        self.st.impacts.push(crate::record::ImpactRecord {
+            cause:struck.event,attacker:self.st.actors[ctx.actor].id,ability:ctx.ability,source:gear.and_then(|gear|gear.part),equipment:gear.map(|gear|gear.def),
+            intended:self.st.actors[target].id,intended_part:ctx.part,target:self.st.actors[struck.target].id,part:struck.part,surface:struck.surface,
+            degree:struck.degree,force:struck.force,penetration:struck.delivered,transfer:struck.transfer,structural:structural.max(0),vitality:struck.vitality,guarded:struck.guarded,
+        });
+        struck
+    }
+    pub(crate) fn strike_inner(&mut self, spec: &DamageSpec, ctx: Ctx, target: usize) -> Struck {
         let pack = self.pack;
         let rules = &pack.rules;
         let attacker = ctx.actor;
         let mut target = target;
+        let intended = target;
+        let mut guarded=false;
+        let mut surface=crate::record::ContactSurface::None;
         let attacker_id = self.st.actors[attacker].id;
 
         // Interception: a protector with the timing, reach and footing steps into the blow.
@@ -84,7 +107,7 @@ impl Battle<'_> {
             margin = attack - defense + perturbation;
             let precise_at = rules.crit_margin - if open || helpless { rules.open_crit_shift } else { 0 };
             degree = if margin >= precise_at { Degree::Precise } else if margin >= 0 || helpless { Degree::Hit } else if margin >= -rules.graze_band { Degree::Graze } else { Degree::Miss };
-            let located = if degree == Degree::Miss { None } else { self.locate(attacker, target, ctx) };
+            let located = if degree == Degree::Miss { None } else { self.locate(attacker, target, if intended!=target {Ctx {part:None,aim:None,ability:None,..ctx}} else {ctx}) };
             part = located.map(|(part, _, _)| part);
             event = self.emit(EventKind::AttackResolved { attacker: attacker_id, target: target_id, ability: ctx.ability.unwrap_or(pack.core.wait), location: part.map(|part| PartId(part as u8)), margin, degree }, Some(ctx.cause));
             if let Some((part, roll, total)) = located { self.detail(event, Detail::Location { roll, total, part: PartId(part as u8), aimed: ctx.aim }); }
@@ -100,7 +123,7 @@ impl Battle<'_> {
                 if self.on_ground(attacker,crate::tempo::Ground::Soft)&&ctx.ability.is_some_and(|ability|pack.abilities[ability.index()].startup>pack.rules.opening_ticks)&&let Some(staggered)=pack.core.staggered {self.apply_status(attacker,crate::statuses::Applying::new(staggered,Some(attacker)),event);}
                 self.st.actors[attacker].moments[Moment::Missed as usize] = now;
                 if let Some(momentum) = pack.core.momentum { self.change_gauge(attacker, momentum, -rules.momentum_loss, event, false); }
-                return Struck { degree, delivered: 0, target, event };
+                return Struck { degree, delivered: 0, target, event,part:None,vitality:0,transfer:0,force:power,guarded,contact:guarded,surface };
             }
             if degree == Degree::Graze { power = pm(power, rules.graze_damage); }
             // Every blow that lands or is stopped takes something off the weapon that struck it.
@@ -121,7 +144,8 @@ impl Battle<'_> {
 
         // Stage: guard. A held block soaks force for stamina; a parry is all or nothing.
         if !spec.unavoidable && !helpless && let Some((status, defend)) = self.guard_of(target) {
-            let block = (0..self.st.actors[target].gear.len()).filter(|&index| !self.st.actors[target].gear[index].lost).filter_map(|index| match &pack.equipment[self.st.actors[target].gear[index].def.index()].kind { EquipKind::Weapon(weapon) => Some(pm(weapon.block, self.gear_worth(target, index))), EquipKind::Armor(_) => None }).max().unwrap_or(0);
+            let blocking=(0..self.st.actors[target].gear.len()).filter(|&index| self.st.actors[target].gear[index].usable).filter_map(|index| match &pack.equipment[self.st.actors[target].gear[index].def.index()].kind { EquipKind::Weapon(weapon) => Some((pm(weapon.block, self.gear_worth(target, index)),std::cmp::Reverse(index))), EquipKind::Armor(_) => None }).max();
+            let block=blocking.map_or(0,|piece|piece.0);
             let guard = self.stat(target, pack.core.guard) + if self.on_ground(target,crate::tempo::Ground::High(self.st.actors[target].side)) {pack.rules.tempo_high_guard} else {0} + defend.bonus + self.tuned(target, held, Tuned::Guard);
             let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy + tuned_accuracy;
             let toll = (1000 + self.tuned(target, held, Tuned::Toll)).max(0);
@@ -132,6 +156,16 @@ impl Battle<'_> {
             };
             let stamina = pm(pm(absorbed, defend.stamina), toll);
             let poise = if stopped { pm(pm(absorbed, defend.poise), toll) } else { 0 };
+            guarded=absorbed>0;
+            if guarded&&let Some((_,std::cmp::Reverse(piece)))=blocking {surface=crate::record::ContactSurface::Guard(self.st.actors[target].gear[piece].def);}
+            if guarded&&spec.guard_damage>0&&let Some((_,std::cmp::Reverse(piece)))=blocking {
+                let equipment=self.st.actors[target].gear[piece].def;
+                let damage=spec.guard_damage.min(self.st.actors[target].gear[piece].integrity.max(0));
+                self.st.actors[target].gear[piece].integrity-=damage;
+                let broken=self.st.actors[target].gear[piece].integrity==0;
+                if broken {self.st.actors[target].gear[piece].lost=true;self.st.actors[target].gear[piece].dropped_at=Some(self.st.actors[target].band);self.st.actors[target].mods_dirty=true;}
+                self.emit(EventKind::ArmorDamaged {actor:target_id,piece:self.st.actors[target].gear[piece].slot,equipment,amount:damage,broken},Some(event));
+            }
             delivered -= absorbed;
             let guard_event = self.emit(EventKind::GuardResolved { defender: target_id, attacker: attacker_id, kind: defend.kind, held: stopped, absorbed }, Some(event));
             if stopped&&delivered==0&&absorbed>=rules.tempo_telling_deed {self.emit(EventKind::Deed {actor:target_id,target:attacker_id,kind:crate::tempo::Deed::TurnedAside},Some(guard_event));}
@@ -152,24 +186,33 @@ impl Battle<'_> {
                         && let Some(index) = self.st.actors[target].statuses.iter().position(|state| state.status == status) { self.remove_status(target, index, guard_event); }
                 }
             }
-            if delivered <= 0 { return Struck { degree, delivered: 0, target, event }; }
+            if delivered <= 0 { return Struck { degree, delivered: 0, target, event,part:None,vitality:0,transfer:0,force:power,guarded,contact:guarded,surface }; }
         }
 
+        // Stage: barrier, a transient pool in front of the body.
+        if let Some(barrier) = pack.core.barrier && self.st.actors[target].gauges[barrier.index()].present {
+            let absorbed = -self.change_gauge(target, barrier, -(delivered), event, false);
+            if absorbed > 0 {
+                delivered-=absorbed;
+                self.detail(event, Detail::Barrier { absorbed });
+            }
+        }
+
+        if delivered<=0 {surface=crate::record::ContactSurface::Barrier;return Struck {degree,delivered:0,target,event,part:None,vitality:0,transfer:0,force,guarded,contact:false,surface};}
         // Stage: armor, piece by piece from the outside in.
         let mut transfer = 0;
         // What arrived at the armor, and how much of it the body's own hide or shell stopped.
         let (mut arrived, mut shrugged) = (0, 0);
         if let Some(part) = part {
             let penetration = (weapon.map_or(0, |weapon| weapon.penetration) + spec.penetration).clamp(0, 1000);
-            let tags = &pack.bodies[self.st.actors[target].body.index()].parts[part].tags;
-            // At most this many layers can sit over one spot; further pieces are ignored.
-            let mut pieces = [(0u8, 0usize); 6];
-            let mut count = 0;
+            let tags=crate::stats::protection_tags(&pack.bodies[self.st.actors[target].body.index()],part);
+            // Every eligible layer participates, outermost first with stable instance ties.
+            let mut pieces = Vec::new();
             for (index, gear) in self.st.actors[target].gear.iter().enumerate() {
-                if gear.lost || gear.integrity <= 0 || count == pieces.len() { continue; }
-                if let EquipKind::Armor(armor) = &pack.equipment[gear.def.index()].kind && armor.covers.iter().any(|(tag, _)| tags.contains(tag)) { pieces[count] = (armor.layer, index); count += 1; }
+                if gear.lost || gear.integrity <= 0 || !crate::stats::mount_covers(pack,&self.st.actors[target],gear,part) { continue; }
+                if let EquipKind::Armor(armor) = &pack.equipment[gear.def.index()].kind && armor.covers.iter().any(|(tag, _)| tags.contains(tag)) { pieces.push((armor.layer,index)); }
             }
-            let pieces = &mut pieces[..count];
+            let pieces = &mut pieces[..];
             pieces.sort_by_key(|&(layer, index)| (std::cmp::Reverse(layer), index));
             arrived = delivered;
             let mut rolls = stream(self.st.seed, RngTag::Coverage, u64::from(attacker_id.0), u64::from(ctx.counter));
@@ -185,6 +228,7 @@ impl Battle<'_> {
                 let covered = (roll as i32) < coverage;
                 let mut record = Detail::Armor { equipment: gear.def, coverage, roll, covered, protection: 0, absorbed: 0, through: delivered, ablated: 0 };
                 if covered {
+                    surface=crate::record::ContactSurface::Armor(gear.def);
                     let rating = armor.protection.iter().find(|(protected, _)| *protected == channel).map_or(0, |(_, rating)| *rating);
                     // Wear reduces only the condition-sensitive share of the rating.
                     let floor = i32::from(pack.battle_physics.armor_worn_protection_floor);
@@ -219,19 +263,9 @@ impl Battle<'_> {
             }
         }
 
-        // Stage: barrier, a transient pool in front of the body.
-        if let Some(barrier) = pack.core.barrier && self.st.actors[target].gauges[barrier.index()].present {
-            let absorbed = -self.change_gauge(target, barrier, -(delivered + transfer), event, false);
-            if absorbed > 0 {
-                let from_transfer = absorbed.min(transfer);
-                transfer -= from_transfer;
-                delivered -= absorbed - from_transfer;
-                self.detail(event, Detail::Barrier { absorbed });
-            }
-        }
-
         // Stage: the body.
         let already_down = self.st.actors[target].life == LifeState::Downed;
+        if delivered>0||transfer>0 {surface=crate::record::ContactSurface::Body;}
         let reached = self.wound(target, part, delivered, transfer, channel, degree, Some(attacker), event, ctx, force);
         // Stage: poise, momentum, and what the blow interrupts.
         self.shake(target, pm(force, channel_def.poise), Some(attacker), event);
@@ -257,7 +291,7 @@ impl Battle<'_> {
             self.fire(TriggerKind::HitTaken, target, Some(attacker), None, event, ctx.depth);
             self.fire(TriggerKind::HitDealt, attacker, Some(target), None, event, ctx.depth);
         }
-        Struck { degree, delivered: reached, target, event }
+        Struck { degree, delivered: delivered.max(0), target, event,part:part.map(|part|PartId(part as u8)),vitality:reached,transfer,force,guarded,contact:!matches!(surface,crate::record::ContactSurface::None|crate::record::ContactSurface::Barrier),surface }
     }
 
     /// The guard layer a combatant is holding, if any: the earliest-applied wins.
@@ -281,8 +315,17 @@ impl Battle<'_> {
     fn locate(&self, attacker: usize, target: usize, ctx: Ctx) -> Option<(usize, u32, u32)> {
         let pack = self.pack;
         let body = &pack.bodies[self.st.actors[target].body.index()];
+        if let Some(part)=ctx.part {
+            return self.st.actors[target].parts.get(part.index()).filter(|state|state.condition!=Condition::Gone).map(|_|(part.index(),0,1));
+        }
         let weight = |part: usize| -> u32 {
             if self.st.actors[target].parts[part].condition == Condition::Gone { return 0; }
+            if let Some(ability)=ctx.ability {
+                let def=&pack.abilities[ability.index()];
+                if ctx.ability.is_some_and(|ability|pack.abilities[ability.index()].restricted.is_some()) && self.part_reason(attacker,target,ability,PartId(part as u8)).is_some() {return 0;}
+                if !self.part_in_reach(attacker,target,ability,PartId(part as u8)) {return 0;}
+                if def.height.is_some_and(|height|if self.helpless(target) {height!=0} else {body.parts[part].height!=height}) {return 0;}
+            }
             let base = u32::from(body.parts[part].weight);
             match ctx.aim { Some(aim) if body.parts[part].tags.contains(&aim) => base * u32::try_from(pack.rules.aim_focus.max(0)).expect("focus is not negative") / 1000, _ => base }
         };

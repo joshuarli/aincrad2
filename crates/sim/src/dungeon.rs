@@ -150,18 +150,12 @@ impl World {
         let def=&pack.wounds[usize::from(wound)];
         let days=if def.needs_treatment {mul_div(i64::from(def.heal_days),i64::from(bridge.untreated_heal),1000)} else {i64::from(def.heal_days)};
         let mends=(!def.permanent).then(||SimTime(self.time.0.saturating_add(u32::try_from(days).expect("heal days fit").saturating_mul(MINUTES_PER_DAY))));
-        let limit=usize::from(bridge.injury_limit);
         let mut made=Wounding::fresh(part,Some(wound),def.severity,def.permanent,false,self.time,mends);
         self.open_wound(&mut made,self.foul_at(location,0),0);
         let lasting=made.lasting(&self.battle);
         self.players[victim.index()].fighting.injuries.push(made);
         if lasting {self.record(Receipt::LastingInjury {injured:victim,injury:made.chronicle_value()},location);}
-        // A body keeps a bounded record, as after a fight.
-        let injuries=&mut self.players[victim.index()].fighting.injuries;
-        while injuries.len()>limit {
-            let least=injuries.iter().enumerate().min_by_key(|(_,injury)|(injury.infected,injury.permanent,injury.mends,injury.since)).map(|(at,_)|at).expect("injuries are kept");
-            injuries.remove(least);
-        }
+        // A trap cannot erase active impairment or earlier injury history.
     }
 
     /// Each hidden room off a place, in turn: found against its difficulty as a hidden way

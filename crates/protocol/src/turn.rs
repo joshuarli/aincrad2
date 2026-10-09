@@ -50,7 +50,7 @@ contract! {
         /// `options` of the observation's `battle`, and `aim` is one of that option's
         /// `aims`. It is the only action accepted while a fight waits, and is refused
         /// at any other time.
-        BattleMove { option: u16, aim: Option<String> },
+        BattleMove { option: u32, aim: Option<String> },
         /// Make what a recipe makes, at a station for it. `item` is the piece worked on
         /// when the recipe tempers one; with any other recipe it is a made thing of the
         /// recipe's own kind, taken apart to learn how it was made. `patient` is who a

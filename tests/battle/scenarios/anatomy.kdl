@@ -1,0 +1,47 @@
+// Shipped body contracts exercised as ordinary actors, without controller exceptions.
+scenario "audit-two-headed-drake" determinism=#true {
+    seeds 1 30
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="swing" count=3 {
+            equip weapon="longsword" armor="mail-shirt"
+        }
+    }
+    side "drake" objective="kill" {
+        combatant "drake" species="two-headed-drake"
+    }
+}
+scenario "audit-cyclops" determinism=#true {
+    seeds 1 30
+    side "hunter" objective="kill" {
+        combatant "hunter" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    side "cyclops" objective="kill" {
+        combatant "cyclops" species="cyclops"
+    }
+}
+scenario "audit-headless-gel" determinism=#true {
+    seeds 1 30
+    side "hunter" objective="kill" {
+        combatant "hunter" species="human" doctrine="swing" {
+            equip weapon="longsword"
+        }
+    }
+    side "gel" objective="kill" {
+        combatant "gel" species="headless-gel"
+    }
+}
+scenario "audit-large-party" determinism=#true {
+    seeds 1 30
+    side "left" objective="kill" {
+        combatant "left" species="human" doctrine="swing" count=12 {
+            equip weapon="longsword" armor="mail-shirt"
+        }
+    }
+    side "right" objective="kill" {
+        combatant "right" species="human" doctrine="swing" count=12 {
+            equip weapon="longsword" armor="mail-shirt"
+        }
+    }
+}

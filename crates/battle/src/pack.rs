@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 14;
+pub const BATTLE_PACK_FORMAT: u32 = 15;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -95,7 +95,6 @@ pub struct BridgeDef {
     /// fight wins: the drop still goes by turn, but they see it go.
     pub loot_claim: i32,
     /// Most injuries one person keeps a record of.
-    pub injury_limit: u16,
     /// Most fights a run keeps the full record of.
     pub retained_fights: u16,
     /// What makes a fight worth keeping: its weight is the sum over what happened in it.
@@ -126,6 +125,7 @@ pub struct BossBridge {
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct BossPhase {
+    pub draw: Option<EquipmentId>,
     /// The phase begins when the boss's vitality falls below this share, permille. The
     /// first phase is the one the fight opens in.
     pub below: i32,
@@ -154,14 +154,15 @@ impl BossBridge {
         let mut steps = Vec::new();
         let mut arriving = next;
         for phase in self.phases.iter().skip(1) {
-            let when = || ScriptWhen::Once(boss, Predicate::Cmp(Quantity::GaugeShare(pack.core.vitality), Op::Lt, Quantity::Const(phase.below)));
+            let when = || ScriptWhen::Once(boss, Predicate::And(vec![Predicate::Cmp(Quantity::GaugeShare(pack.core.vitality),Op::Gt,Quantity::Const(0)),Predicate::Cmp(Quantity::GaugeShare(pack.core.vitality), Op::Lt, Quantity::Const(phase.below))]));
             steps.push(ScriptStep { when: when(), action: ScriptAction::Doctrine(boss, phase.doctrine) });
+            if let Some(equipment)=phase.draw {steps.push(ScriptStep {when:when(),action:ScriptAction::Effect(boss,Effect::Draw {equipment})});}
             if let Some(status) = phase.status { steps.push(ScriptStep { when: when(), action: ScriptAction::Effect(boss, Effect::ApplyStatus { status, ticks: 0, stacks: 1, who: Who::Target }) }); }
             let Some(sentinel) = self.sentinel else { continue; };
             let species = &pack.species[sentinel.index()];
             let arrive = if phase.adds_per == 0 { usize::from(phase.adds) } else { usize::from(phase.adds) * (against / usize::from(phase.adds_per)) };
             for _ in 0..arrive {
-                let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped { slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
+                let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped {visor_open:false,part:None, slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
                 steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(CombatantSetup {
                     id: ActorId(arriving), side, species: sentinel, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), qualities: Vec::new(), injuries: Vec::new(),
                     start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:crate::setup::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
@@ -561,6 +562,13 @@ pub enum BodySide {
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct PartDef {
+    pub inherit_protection:bool,
+    /// Material and physiology tags, independent of anatomical role.
+    pub tissues: Vec<TagId>,
+    /// Required redundant survival group; at least one member must remain.
+    pub survival: Option<TagId>,
+    /// Standing contact height: 0 low, 1 middle, 2 high.
+    pub height: u8,
     pub name: String,
     /// The tag that names exactly this part, for called shots.
     pub name_tag: TagId,
@@ -581,6 +589,11 @@ pub struct PartDef {
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct WoundDef {
+    pub tissues: Vec<TagId>,
+    /// Empty means all capacities of this part.
+    pub impairs: Vec<CapacityId>,
+    /// A destruction injury consumes this anatomical instance once.
+    pub destroys: bool,
     pub name: String,
     pub channels: Vec<ChannelId>,
     /// Depth band: the blow's damage to the part as permille of part integrity.
@@ -651,6 +664,7 @@ pub struct WeaponDef {
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct ArmorDef {
+    pub occludes:Vec<TagId>,
     /// Parts carrying any of these tags are covered, each at the stated permille.
     pub covers: Vec<(TagId, i32)>,
     pub protection: Vec<(ChannelId, i32)>,
@@ -711,6 +725,10 @@ pub enum IntentKind {
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct AbilityDef {
+    /// A body hit must contact a selected live part with this role.
+    pub restricted: Option<PartTag>,
+    /// Surface height crossed by this action; prone bodies expose all surfaces low.
+    pub height: Option<u8>,
     pub name: String,
     pub tags: Vec<TagId>,
     pub intents: Vec<IntentKind>,
@@ -809,6 +827,12 @@ pub enum Power {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct DamageSpec {
+    pub guard_damage:i32,
+    /// Anatomy required for local follow-ups, independent of actor-level status rules.
+    pub local_tags: Vec<TagId>,
+    pub local_tissues:Vec<TagId>,
+    pub on_contact: Vec<Effect>,
+    pub on_guard: Vec<Effect>,
     pub power: Power,
     /// Share of the power delivered, permille.
     pub scale: i32,
@@ -876,6 +900,8 @@ pub enum Effect {
     Zone { state: u8, present: bool },
     /// The actor stows the weapon in hand and draws one it carries stowed.
     Swap,
+    Draw {equipment:EquipmentId},
+    Visor {open:bool},
     /// The target is given the actor's reading of every blow in flight the actor has read
     /// more sharply than they have. Words carry timing; they move nothing.
     Warn,
@@ -1022,6 +1048,9 @@ pub struct DoctrineDef {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SpeciesDef {
+    /// True defeat changes the encounter even without attribution or witnesses.
+    pub decisive: bool,
+    pub commander: bool,
     /// Multiplier of normal strike force after derived combat power. Ongoing
     /// unavoidable harm uses its authored amount independently of the striker.
     pub damage_scale: i32,
@@ -1056,7 +1085,7 @@ pub struct SpeciesDef {
 }
 
 impl Default for SpeciesDef {
-    fn default()->Self {Self {damage_scale:i32::from(a2_base::Permille::ONE.get()),modifiers:Vec::new(),watch:0,stealth:0,nerve:Default::default(),name:String::new(),body:BodyPlanId(0),attributes:Vec::new(),gauges:Vec::new(),equipment:Vec::new(),abilities:Vec::new(),doctrine:DoctrineId(0),tags:Vec::new(),downed:false,bulk:0,sources:Vec::new(),scales:Vec::new(),mirrors:None,loadout:Vec::new()}}
+    fn default()->Self {Self {decisive:false,commander:false,damage_scale:i32::from(a2_base::Permille::ONE.get()),modifiers:Vec::new(),watch:0,stealth:0,nerve:Default::default(),name:String::new(),body:BodyPlanId(0),attributes:Vec::new(),gauges:Vec::new(),equipment:Vec::new(),abilities:Vec::new(),doctrine:DoctrineId(0),tags:Vec::new(),downed:false,bulk:0,sources:Vec::new(),scales:Vec::new(),mirrors:None,loadout:Vec::new()}}
 }
 
 /// Something a person has made their own beyond what their weapon teaches everyone. A

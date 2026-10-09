@@ -211,7 +211,7 @@ battle {
     }
 
     // A chain moving without a draft means Varang has opened its left wing beneath the beams.
-    species "varang-the-black-wyvern" body="bird" doctrine="cautious" bulk=11800 tags="bird boss fieldboss" {
+    species "varang-the-black-wyvern" decisive=#true commander=#true body="bird" doctrine="cautious" bulk=11800 tags="bird boss fieldboss" {
         attribute "might" 16
         attribute "agility" 12
         attribute "endurance" 18

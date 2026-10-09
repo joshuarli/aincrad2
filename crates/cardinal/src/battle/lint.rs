@@ -17,7 +17,7 @@ fn walk<'a>(effects: &'a [Effect], visit: &mut dyn FnMut(&'a Effect)) {
     for effect in effects {
         visit(effect);
         match effect {
-            Effect::Damage(spec) => walk(&spec.on_hit, visit),
+            Effect::Damage(spec) => {walk(&spec.on_hit,visit);walk(&spec.on_contact,visit);walk(&spec.on_guard,visit);},
             Effect::If { then, otherwise, .. } => { walk(then, visit); walk(otherwise, visit); }
             Effect::Repeat { effects, .. } => walk(effects, visit),
             _ => {}
@@ -36,9 +36,17 @@ fn spontaneous(status: &StatusDef) -> impl Iterator<Item = &[Effect]> {
 }
 
 pub(crate) fn check(pack: &BattlePack, nodes: &[SourceNode]) -> Result<()> {
+    for (index,wound) in pack.wounds.iter().enumerate() {if wound.treat_tags.len()>64||wound.treat_tags.iter().enumerate().any(|(i,tag)|wound.treat_tags[..i].contains(tag)) {return Err(node(nodes,"wound",index).error("wound treatment dimensions must be unique and bounded to 64"));}}
     let ability_node = |index: usize| node(nodes, "ability", index);
     let status_node = |index: usize| node(nodes, "status", index);
 
+    for (index,doctrine) in pack.doctrines.iter().enumerate() {for rule in &doctrine.rules {
+        if let (AbilityRef::Id(id),Some(aim))=(rule.ability,rule.aim) {
+            if let Some(required)=pack.abilities[id.index()].restricted {
+                if !pack.bodies.iter().any(|body|body.parts.iter().any(|part|part.tags.contains(&required)&&part.tags.contains(&aim))) {return Err(node(nodes,"doctrine",index).error("doctrine aim contradicts restricted anatomy"));}
+            }
+        }
+    }}
     // ── abilities: purpose, time, reach of telegraphs, affordability ──────────────
     let granted = |ability: usize| {
         let id = AbilityId(ability as u16);
@@ -56,6 +64,8 @@ pub(crate) fn check(pack: &BattlePack, nodes: &[SourceNode]) -> Result<()> {
     for reaction in &pack.reactions { mark(&reaction.effects); }
     for (index, ability) in pack.abilities.iter().enumerate() {
         let source = ability_node(index);
+        if ability.costs.len()>a2_battle::state::MAX_COSTS {return Err(source.error("an action supports at most three gauge costs"));}
+        if ability.target==TargetKind::Zone {return Err(source.error("zone-target actions are unsupported; use a ground-state effect on an actor"));}
         // The decision layer scores abilities by what they are for; one that says nothing can never be chosen on purpose.
         if ability.intents.is_empty() { return Err(source.error("ability declares no intent, so no doctrine can weigh it")); }
         if !granted(index) && !triggered[index] { return Err(source.error("nothing grants this ability: no species, weapon family, equipment, item or spec node has it, and no effect triggers it")); }
@@ -172,6 +182,15 @@ pub(crate) fn check(pack: &BattlePack, nodes: &[SourceNode]) -> Result<()> {
             let def = &pack.equipment[equipment.index()];
             if !def.natural { return Err(source.error(format!("{} is not natural equipment", def.name))); }
             if !body.parts.iter().any(|part| part.slots.contains(&def.slot)) { return Err(source.error(format!("body plan {} has no part with the slot {} needs", body.name, def.name))); }
+        }
+        if species.sources.len()>256||species.sources.iter().enumerate().any(|(index,name)|species.sources[..index].contains(name)) {return Err(source.error("source instance names must be unique and bounded to 256"));}
+        for (part,def) in body.parts.iter().enumerate() {
+            if let Some(clock)=def.source {
+                if usize::from(clock)>=species.sources.len().max(1)||body.parts[..part].iter().any(|other|other.source==Some(clock)) {return Err(source.error("body source mount is duplicate or absent in this species"));}
+            }
+        }
+        for &equipment in &species.loadout {
+            if !body.parts.iter().any(|part|part.slots.contains(&pack.equipment[equipment.index()].slot)) {return Err(source.error("carried equipment has no authored mount"));}
         }
         // A doctrine rule that asks for "a technique tagged so" takes the first one its
         // fighter holds: weapon in hand before the body's own before what anyone can do,

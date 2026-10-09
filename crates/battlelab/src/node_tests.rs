@@ -33,7 +33,7 @@ fn node(lab: &Lab, name: &str, level: u8) -> HeldNode { HeldNode { node: SpecNod
 fn armed(lab: &Lab, id: u16, side: u8, weapon: &str) -> a2_battle::CombatantSetup {
     let mut fighter = human(lab, id, side);
     let piece = lab.pack.equipment.iter().position(|def| def.name == weapon).unwrap();
-    fighter.equipment = vec![a2_battle::Equipped { slot: lab.pack.equipment[piece].slot, equipment: a2_battle::EquipmentId(piece as u16), integrity: lab.pack.equipment[piece].integrity, quality: 1000, provenance: 0 }];
+    fighter.equipment = vec![a2_battle::Equipped {visor_open:false,part:None, slot: lab.pack.equipment[piece].slot, equipment: a2_battle::EquipmentId(piece as u16), integrity: lab.pack.equipment[piece].integrity, quality: 1000, provenance: 0 }];
     fighter
 }
 

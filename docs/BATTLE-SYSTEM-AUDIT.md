@@ -1,5 +1,7 @@
 # Aincrad2 battle-system audit and implementation plan
 
+Implementation tracking: [qualification record](battle/AUDIT-QUALIFICATION.md) and [completion review](battle/AUDIT-COMPLETION-REVIEW.md). The campaign is incomplete; focused passes do not satisfy the entire acceptance matrix. The original static findings below remain as the campaign specification; implementation and measured qualification status are recorded separately.
+
 ## Audit basis
 
 Repository: `joshuarli/aincrad2`  

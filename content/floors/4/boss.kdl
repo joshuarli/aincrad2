@@ -211,7 +211,7 @@ battle {
     }
 
     // When the water pulls from the west platform, watch the tail instead of the lifted neck.
-    species "wythege-the-hippocampus" body="serpent" doctrine="captain" bulk=11800 tags="serpent boss fieldboss" {
+    species "wythege-the-hippocampus" decisive=#true commander=#true body="serpent" doctrine="captain" bulk=11800 tags="serpent boss fieldboss" {
         attribute "might" 16
         attribute "agility" 12
         attribute "endurance" 18

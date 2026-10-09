@@ -137,7 +137,7 @@ battle {
     }
 
     // The wind dies in the cleft before it drives; keep a foot against the wall when the dust stops moving.
-    species "great-stoneback" body="lizard" doctrine="bold" bulk=3900 tags="beast lizard boss fieldboss" {
+    species "great-stoneback" decisive=#true commander=#true body="lizard" doctrine="bold" bulk=3900 tags="beast lizard boss fieldboss" {
         attribute "might" 16
         attribute "agility" 12
         attribute "endurance" 18

@@ -153,11 +153,11 @@ battle {
     }
 
     // The haft driven forward out of the catch: it moves people more than it hurts them.
-    ability "greataxe-haft-shove" tags="melee counter edged" {
+    ability "greataxe-haft-shove" tags="melee counter blunt" {
         intent "damage" "single"
         selector "enemy"
         cost stamina=5
-        effect "damage" scale=550 {
+        effect "damage" scale=550 channel="blunt" {
             on-hit {
                 effect "drain" gauge="poise" amount=100
             }

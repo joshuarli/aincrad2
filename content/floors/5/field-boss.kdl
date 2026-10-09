@@ -137,7 +137,7 @@ battle {
     }
 
     // A dry scrape from the crest means it is lowering its head; a raised shoulder is a different strike.
-    species "the-buried-centurion" body="giant" doctrine="bold" bulk=3900 tags="giant boss fieldboss" {
+    species "the-buried-centurion" decisive=#true commander=#true body="giant" doctrine="bold" bulk=3900 tags="giant boss fieldboss" {
         attribute "might" 17
         attribute "agility" 12
         attribute "endurance" 18
