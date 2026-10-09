@@ -47,6 +47,7 @@ mod apothecary;
 mod medicine;
 mod garden;
 mod counter;
+mod bar;
 pub(super) use apothecary::{pack, wanted_remedy};
 pub(super) use medicine::urgent as tend_urgently;
 pub(super) use home::{lodging, tenancy_value};
@@ -209,6 +210,9 @@ pub(super) fn cost(view: &AgentView<'_>, act: &Act) -> u64 {
         Act::Order { keeper, kind, grade } => view.here.life.counters.iter().find(|quote| quote.keeper == *keeper)
             .and_then(|quote| quote.servings.iter().find(|serving| serving.kind == *kind && serving.grade == *grade)).map(|serving| u64::from(serving.price))
             .expect("queued order requires its observed counter"),
+        Act::BuyRumour { keeper, fact } => view.here.life.counters.iter().find(|quote| quote.keeper == *keeper)
+            .and_then(|quote| quote.rumours.iter().find(|line| line.fact == *fact)).map(|line| u64::from(line.price))
+            .expect("queued rumour requires its observed counter"),
         Act::Buy { vendor, item, qty } => {
             let shelf = view.here.vendors.iter().find(|quote| quote.vendor == *vendor).and_then(|quote| quote.stock.iter().find(|stock| stock.kind == *item)).map(|stock| stock.buy_price);
             let estate = || view.here.life.housing.estate.iter().filter(|lot| lot.vendor == *vendor && lot.kind == *item).map(|lot| lot.price).min();
@@ -411,7 +415,8 @@ fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act
         .chain(medicine::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
         .chain(garden::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(super::romance::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
-        .chain(counter::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate))).collect();
+        .chain(counter::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
+        .chain(bar::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate))).collect();
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum()).saturating_sub(reserved);
     let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),
         |action,chosen|action_cost(view,content,action,&acts.iter().chain(chosen).cloned().collect::<Vec<_>>()),

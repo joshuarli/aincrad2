@@ -233,6 +233,7 @@ Counted from the day the floor opens (day 0 for the first).
 | Counters standing: houses, stalls and bars | at least 1 | at least 3 | at least 5 |
 | Drinks poured over a counter, of drinks drunk | at least 1% | at least 3% | at least 5% |
 | **Col food takes out of the world (shop makings, cooking fees, stall pitches), of all col taken out** | at least 3% | at least 3% | at least 3% |
+| Drinks mixed to order, of drinks poured over a counter | n/a | at least 5% | at least 10% |
 
 **The fresh-meal share** is the share of every serving of food eaten in the seven days to
 the day that was a dish a person cooked for a sitting, eaten at its table, by its cook or by
@@ -277,7 +278,10 @@ meal, the same meals the fresh-meal share counts; its details name how many peop
 fed so. Meals served at counters counts the dishes sold at houses, stalls and bars, per
 living person; counters standing counts the counters the living keep on the day; drinks
 poured over a counter is of every drink drunk, bottled or made. The bands of all four are
-starting proposals to be fixed against the first measured run.
+starting proposals to be fixed against the first measured run. Drinks mixed to order (a
+watch) counts, over the same seven days, the drinks a counter's keeper mixed from their
+makings when the drink was ordered, of every drink served at a counter; its bands are a
+proposal made before any measurement, and day 7 is not read.
 
 **Col food takes out of the world** keeps food a sink now that shop meals are gone: of all
 col taken out of the world in the seven days to the day (the ledger's sinks), the share
@@ -474,6 +478,20 @@ members of guilds holding a feud that day; with no feud it is unobserved, which 
 | Have read a book | at least 8% | at least 18% | at least 30% |
 | Recipes and facts learned from a book and then used | at least 40% | at least 50% | at least 50% |
 | Useful facts that died with the only person who held them | at most 15% | at most 10% | at most 10% |
+| Rumours sold over a bar's counter in the week, per 100 living | n/a | at least 1 | at least 2 |
+| Secrets let slip to a bartender in the week, per 100 living | n/a | at least 0.5 | at least 1 |
+
+Rumours sold over a bar's counter (a watch) counts the `rumour-sold` events of the seven days to
+the day, per hundred living; its details give the col they fetched, how many bars sold one and how
+many people bought one. Its bands are a proposal made before any measurement. Whether a fact
+bought at a bar changes what its buyer does is shown by a paired scenario
+(`a_warning_bought_at_the_bar_changes_what_a_hungry_person_eats`), not by this count.
+Secrets let slip to a bartender (a watch) counts the `heard-at-the-bar` events of the seven days
+to the day, per hundred living; its details say, of every secret heard at a bar so far, how many
+the bartender who heard it later sold over the counter (a `rumour-sold` of the same fact by the
+same keeper): a secret surfacing elsewhere. A bartender also passes what they hear on in talk,
+which the chronicle does not record; the paired scenario
+`a_secret_heard_at_the_bar_is_sold_on_and_changes_what_its_buyer_does` shows the whole chain.
 
 ## Outings and fights
 
@@ -507,6 +525,15 @@ difficulty budget; these mark how the world uses it.
 | Fame held by the ten most famous | at most 60% | at most 50% | at most 45% |
 | Accepted proposals whose reasons cite a deed | at least 5% | at least 10% | at least 15% |
 | Those who cleared a floor who are known for it in a town they have not stood in, a week after | n/a | at least 50% | at least 60% |
+| Deeds first heard in a tavern song in the week, per 100 living | n/a | at least 2 | at least 5 |
+
+Deeds first heard in a tavern song (a watch) sums, over the seven days to the day, how many
+people at a tavern session heard of a deed for the first time from a song sung there (the
+`song-sung` events' `heard-first`), per hundred living; its details give the songs made in the
+week, those standing and the towns that sing. Its bands are a proposal made before any
+measurement. That a song spreads fame faster than the news does, and that its hearers treat its
+hero differently, is shown by a paired scenario
+(`a_song_reaches_the_whole_room_and_its_hero_is_welcomed_by_those_who_heard_it`).
 
 ## Bands and promises
 

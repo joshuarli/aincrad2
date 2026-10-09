@@ -168,7 +168,12 @@ its item, dish, recipe and codex line like any dish.
 stall's grade and price caps and daily pitch, a restaurant kitchen's cap, a keeper's markup), the counter verbs and
 the chronicle kinds. A house is any dwelling with both `feature "kitchen"` and `feature "shopfront"`: the shopfront's
 front room is the dining room. `floors/<n>/cookshops.kdl` hold cheap leases of that kind in the first three floors'
-main towns, written by hand. A bar is a town's tavern counter and needs no content of its own.
+main towns, written by hand. A bar is a town's tavern counter and needs no content of its own beyond
+`rules/world/bar.kdl`: the `bar "rules"` block (how many rumours a bar posts, and how much more a
+bartender weighs news they lack, since it sells again), the rumour verbs and their chronicle kind. A
+drink of the mixing craft made at once at a kitchen without a cask is mixed to order at a bar; a
+drink may be an ingredient only of such a drink (`larder/drinks.kdl`'s mulled wine, cider punch,
+ale flip and shandy are each made of one).
 
 A `feast-day` may hold a cook-off in every town: `cook-off judged=1080` is the minute of the day it is judged and
 its feast shared (1 to 1439). All five shipped feasts hold one.

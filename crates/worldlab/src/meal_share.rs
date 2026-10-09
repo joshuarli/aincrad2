@@ -31,11 +31,11 @@ enum Class { Food(Serving), Drink(usize) }
 
 /// Servings eaten in a window, by what they were. `traded` counts the cooked-by-other
 /// servings that changed hands in a paid exchange; the rest were given or shared. `served`
-/// counts the dishes sold at a counter, by the kind of counter (house, stall, bar), and
-/// `served_drinks` the drinks poured at one; `fed_by_others` is who ate a fresh meal another
-/// person cooked.
+/// counts the dishes sold at a counter, by the kind of counter (house, stall, bar),
+/// `served_drinks` the drinks poured at one and `mixed_drinks` those of them mixed to order;
+/// `fed_by_others` is who ate a fresh meal another person cooked.
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
-pub(super) struct Tally { servings: [u64; 8], traded: u64, drinks: [u64; 3], served: [u64; 3], served_drinks: u64, fed_by_others: BTreeSet<PlayerId> }
+pub(super) struct Tally { servings: [u64; 8], traded: u64, drinks: [u64; 3], served: [u64; 3], served_drinks: u64, mixed_drinks: u64, fed_by_others: BTreeSet<PlayerId> }
 
 impl Tally {
     fn count(&self, serving: Serving) -> u64 { self.servings[serving as usize] }
@@ -49,6 +49,8 @@ impl Tally {
     pub(super) fn served_meals(&self) -> u64 { self.served.iter().sum() }
     /// Drinks poured at a counter, and every drink drunk.
     pub(super) fn counter_drinks(&self) -> (u64, u64) { (self.served_drinks, self.drinks.iter().sum()) }
+    /// Drinks mixed to order at a counter, and every drink poured at one.
+    pub(super) fn mixed_drinks(&self) -> (u64, u64) { (self.mixed_drinks, self.served_drinks) }
     /// How many people ate a fresh meal someone else cooked.
     pub(super) fn people_fed_by_others(&self) -> u64 { self.fed_by_others.len() as u64 }
     pub(super) fn json(&self) -> Value {
@@ -57,7 +59,8 @@ impl Tally {
         let served: serde_json::Map<String, Value> = a2_protocol::CounterKind::ALL.iter().map(|kind| (kind.name().to_owned(), json!(self.served[*kind as usize]))).collect();
         json!({"servings_of_food": self.food(), "by_source": by, "cooked_by_other_traded": self.traded,
             "fresh_meals": self.fresh_meals(), "other_fed_share": share(self.cooked_by_other(), self.fresh_meals()), "people_fed_by_others": self.people_fed_by_others(),
-            "drinks": drinks, "served_at_counters": served, "drinks_over_a_counter": share(self.served_drinks, self.drinks.iter().sum())})
+            "drinks": drinks, "served_at_counters": served, "drinks_over_a_counter": share(self.served_drinks, self.drinks.iter().sum()),
+            "drinks_mixed_to_order": share(self.mixed_drinks, self.served_drinks)})
     }
 }
 
@@ -83,9 +86,9 @@ fn classify(world: &World, player: PlayerId, item: ItemKindId, from: EatenFrom) 
 pub(super) fn window(world: &World, events: &[TuningEvent], start: u32, end: u32) -> Tally {
     let mut tally = Tally::default();
     for event in events {
-        if let TuningEvent::Served { time, item, counter, .. } = event && time.0 > start && time.0 <= end {
+        if let TuningEvent::Served { time, item, counter, mixed, .. } = event && time.0 > start && time.0 <= end {
             match world.content.items.get(item.index()).map(|def| def.kind) {
-                Some(ItemKind::Drink) => tally.served_drinks += 1,
+                Some(ItemKind::Drink) => { tally.served_drinks += 1; tally.mixed_drinks += u64::from(*mixed); },
                 Some(_) => tally.served[*counter as usize] += 1,
                 None => {},
             }
@@ -415,7 +418,7 @@ mod tests {
     fn a_meal_served_at_a_counter_is_another_cooks_and_is_counted_by_its_counter_and_a_drink_poured_apart() {
         let world = world(); let dish = plain_dish(&world);
         let drink = world.content.items.iter().find(|item| item.kind == ItemKind::Drink).expect("a drink").id;
-        let served = |time: u32, item: ItemKindId, counter: a2_protocol::CounterKind| TuningEvent::Served { time: SimTime(time), keeper: PlayerId(1), diner: PlayerId(0), location: world.players[0].body.location, item, grade: 2, price: 4, counter };
+        let served = |time: u32, item: ItemKindId, counter: a2_protocol::CounterKind| TuningEvent::Served { time: SimTime(time), keeper: PlayerId(1), diner: PlayerId(0), location: world.players[0].body.location, item, grade: 2, price: 4, counter, mixed: false };
         let events = vec![
             served(10, dish, a2_protocol::CounterKind::Stall), eaten(&world, 10, 0, dish, EatenFrom::Cooked { by: PlayerId(1), traded: true }),
             served(20, dish, a2_protocol::CounterKind::House), eaten(&world, 20, 2, dish, EatenFrom::Cooked { by: PlayerId(1), traded: true }),

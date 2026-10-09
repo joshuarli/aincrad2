@@ -628,11 +628,12 @@ instant (any number per turn; its minutes are normally 0).
 | home and store | `rent`, `move-out`, `furnish`, `stow`, `take`, `collect`, `name-heir`, `belt`, `light` |
 | counters | `open-counter(kind, menu)`, `post-menu(menu)`, `close-counter`, and `order(keeper, kind, grade)`, which buys a serving at a counter being kept here and eats or drinks it there (`counters.kdl`) |
 | the tavern | `keep-tavern`, `leave-tavern`, `tavern-credit`, `run-tab`, `tavern-guild` (`verbs-tavern.kdl`; [agents.md](agents.md#taverns)) |
+| bars | `post-rumours(rumours)`, the facts a bar's keeper sells over its counter and their prices; `buy-rumour(keeper, fact)`, which buys one and is told it; and `make-song(subject, deed)`, a song of a deed the maker holds, sung at the town's tavern sessions (`bar.kdl`) |
 | bands and guilds | `found-band`, `leave-group`, `group-policy`, `give-purse`, `pay-from-purse`, `group-stow`, `group-take`, and the guild acts of `guilds.kdl` ([GUILDS.md](GUILDS.md)) |
 | crime, relationships, whimsy | the acts of `crime.kdl`, `violence.kdl`, `verbs-relationships.kdl`, `whimsy.kdl`, `rituals.kdl` and `content/whimsy/` |
 
-There are 24 actions and 91 acts, one resolver each (the registry's `RESOLVERS` lists
-the same 112). `attend` (used in methods) is a step macro over `travel` + `wait`, not
+There are 24 actions and 94 acts, one resolver each (the registry's `RESOLVERS` lists
+the same 118). `attend` (used in methods) is a step macro over `travel` + `wait`, not
 a verb ([agents.md §6](agents.md#6-methods-htn-lite)). The text client's command list
 comes from the verb declarations ([protocol.md](protocol.md)).
 
@@ -764,6 +765,10 @@ for other behavior and adds no per-agent state.
   on an ingredient or a fish; `prepare` needs `raw-risk`. A food or drink recipe that names a prepared
   ingredient carries the same `step`; a `step` must prepare something the recipe asks for, and only a
   food or drink recipe has one. A pack with look-alike doubles has the `ingredient-harm` fact.
+- **What a recipe is made of.** An `ingredient` names an ingredient, a fish, a key or a drink; a
+  drink only in a recipe that makes a drink at once with no cask (a drink mixed from another, as a
+  punch is of cider). A drink of the mixing craft made at once at a kitchen with no cask is one a
+  bar mixes to order (`Content::mixed_to_order`).
 - **Gardens.** One `garden "rules"` block names the four seasons once each by the day of the year
   they begin; a `soil` bears a positive share. A `crop` is named for the ingredient it yields (no
   two crops yield the same one), is sown from an item of kind `seed` that sows nothing else, names

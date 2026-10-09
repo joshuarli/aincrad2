@@ -1613,6 +1613,28 @@ macro_rules! native_chronicles {
                 skill: SkillId => value("skill", Skill, false, 0),
                 pupils: i32 => second("pupils", Number, false, 0),
             }
+            RumourSold("rumour-sold", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                buyer: PlayerId => actor("buyer", Person, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+                price: i32 => value("price", Number, false, 0),
+            }
+            SongMade("song-made", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                subject: PlayerId => actor("subject", Person, false, 0),
+                deed: DeedKindId => value("deed", Deed, false, 0),
+            }
+            SongSung("song-sung", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                subject: PlayerId => actor("subject", Person, false, 0),
+                deed: DeedKindId => value("deed", Deed, false, 0),
+                heard_first: i32 => second("heard-first", Number, false, 0),
+            }
+            HeardAtTheBar("heard-at-the-bar", false, None) {
+                patron: PlayerId => actor("patron", Person, false, 0),
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+            }
         }
     };
 }

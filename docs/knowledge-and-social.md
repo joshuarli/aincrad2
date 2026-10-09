@@ -352,8 +352,32 @@ session, no pairwise race conditions.
    with `lie-allowed`; the heuristic agent never fabricates.
 
 4. **Reception** follows the merge rules in §3.
+
+Before anyone talks, the drunk may let a secret slip (`slips`) and the tavern sings its
+songs: every song of the town ([RENOWN.md §2.3](RENOWN.md#23-fame-is-local-and-late)) is heard
+by everyone at the session but its subject, its deed held at the `bar` rules'
+`song-confidence`, told by the song's maker one hop further from the deed, with the song
+as its known origin, so hearing it again is a repetition. A song that was news to someone is
+chronicled (`song-sung`, with how many). What the songs taught is what the room then holds
+when it talks.
 5. **Relationship effects**: each conversation applies the `conversation` rule (familiarity +10,
    affinity +10) in both directions.
+
+### Bartenders hear things
+
+A drink ordered at a bar (agents.md, Counters) is a word with the bartender: the
+`conversation` rule applies both ways and what each knows of people passes (below), once a day
+for a pair (not when the drinker has already had contact with the keeper that day). A regular,
+someone whose familiarity with the keeper is at least the `bar` rules' `regular-familiarity`,
+may let slip one belief their own share policy keeps to themself, chosen as a drunk's slip at a
+session is: `confide-drunk` per mille a drink when drunk, `confide-sober` otherwise, one draw a
+drink on the `fare` stream. It is told to the keeper as any telling (with the keeper's trust in
+the regular) and chronicled (`heard-at-the-bar`). The bartender passes things on in the same
+talk: with each drink they serve they tell the drinker `bar-talk` of what they hold, the first in
+the tavern's order of topics (as above) that their own share policy allows, that they did not
+hear from that drinker and that they do not sell over the counter (§5, the rumour market). Zero
+`gossip-facts` turns this off as it turns off a session's talk. What a bartender hears thus
+surfaces elsewhere by their own policy and their own trade: told on, or sold.
 
 ### News of people
 
@@ -407,6 +431,29 @@ held knowledge, at most sixteen claims; a partial route, or one their map now sh
 barred, is not offered. The ordinary exchange settles the claims and payment together.
 Receiving the claims does not chart the buyer's map, and native buyers refuse navigation
 they already know to be usable, even when regard for the seller would outweigh the cost.
+
+### The rumour market
+
+A bar ([agents.md §5](agents.md#5-goals), Counters) sells news over its counter. Its keeper
+posts at most the `bar` rules' `rumour-lines` rumours (`post-rumours`): facts they hold (a
+belief at `assumption-confidence` or more, or their map) of kinds that have a price, and that
+nobody has paid them to keep quiet about, each at a price they set. A rumour is named by its
+key, as a fact in an exchange is, and says nothing until it is bought. Anyone at the bar while
+it is kept with a place left in its shift may buy one (`buy-rumour`): the price passes from
+buyer to keeper on the spot, the keeper's sale counts to their week's knowledge sales, the
+buyer is told it as any telling is told (§3: `Told(keeper)`, the buyer's trust in the
+keeper, hop decay), and the sale is chronicled (`rumour-sold`). A line the keeper no longer
+holds surely enough is neither quoted nor sold.
+
+News comes to the bar by the ordinary paid exchange: the knowledge methods' `fact-buyers`
+selector asks a bartender serving where the seller stands first, and the keeper of a bar
+weighs a fact they would receive at `rumour-resale` per mille of what it is worth to anyone
+else, since it sells again over the counter. A bartender posts the dearest of what they hold
+(its kind's price at the confidence they hold it with), and someone at the bar buys, in
+passing and out of what is spare, a rumour that bears on them: whether something in their
+pantry harms whoever eats it, a belief their plan rests on, or where the material their next
+tempering lacks is to be had, when what it is worth to them (its price, for as little as they
+hold it surely) covers the asking.
 
 Each paid `fact-sold` or `guide-sold` event records the whole incoming bundle's
 col payment in `value`, even when one exchange contains several facts or guides.

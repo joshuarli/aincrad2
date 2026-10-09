@@ -177,6 +177,9 @@ impl World {
             Act::PostMenu {menu}=>self.post_menu(id,&menu)?,
             Act::CloseCounter=>self.close_own_counter(id)?,
             Act::Order {keeper,kind,grade}=>self.order(id,keeper,kind,grade)?,
+            Act::PostRumours {rumours}=>self.post_rumours(id,&rumours)?,
+            Act::BuyRumour {keeper,fact}=>self.buy_rumour(id,keeper,&fact)?,
+            Act::MakeSong {subject,deed}=>self.make_song(id,subject,deed)?,
             Act::Read {item} if self.items.get(item.index()).is_some_and(|held|held.owner==ItemOwner::Player(id)&&self.content.items[held.kind.index()].kind==ItemKind::Book)=>self.read_book(id,item)?,
             Act::Read {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id)||self.content.items[instance.kind.index()].kind!=ItemKind::Guide{return Err(Failure::MissingItems);}let facts=instance.facts.clone();let read=self.record(Receipt::GuideRead {reader:id,guide:item},location);for mut belief in facts{belief.evidence.observed_remainder=0;belief.source=Source::Book(item);belief.learned=self.time;belief.confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));belief.hops=belief.hops.saturating_add(1);self.learn_with_causes(id,belief,&[read]);}}
             Act::SetSkillSlot {slot,skill}=>{if slot>=3||skill.index()>=self.content.skills.len(){return Err(Failure::InvalidParams);}let third=self.content.materials_rules.third_slot_level;let p=&mut self.players[id.index()];

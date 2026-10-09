@@ -1135,7 +1135,7 @@ impl World {
     // Charted places and open ways are knowledge a speaker can pass on, even though
     // they no longer occupy belief slots. Freeze them before any conversation so a
     // listener cannot relay something learned earlier in this same session.
-    fn gossip_knowledge(&self,id:PlayerId)->Vec<Belief> {
+    pub(crate) fn gossip_knowledge(&self,id:PlayerId)->Vec<Belief> {
         let player=&self.players[id.index()];
         let mut facts:Vec<_>=player.beliefs.iter().filter(|belief|self.can_tell_crime_fact(id,belief.key)).cloned().collect();
         if let Some(kind)=self.content.runtime.fact(FactName::LocationExists) {
@@ -1165,12 +1165,13 @@ impl World {
         attendees.sort_unstable();
         let exchange_facts=self.content.tuning.gossip_facts>0;
         self.slips(location,&attendees);
+        self.sing(location,&attendees);
         self.sat_together(&attendees);
         self.tavern_evening(location,slot,&attendees);
         let mut capacity:Vec<u8>=attendees.iter().map(|p|self.players[p.index()].policy.tavern_talk.min(4)).collect();
         let mut originals:Vec<Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|&p|self.gossip_knowledge(p)).collect();
         // Earlier conversations cannot rewrite the stakes or beliefs used by later pairs.
-        let contexts:Vec<_>=attendees.iter().filter(|_|exchange_facts).map(|&id|{let player=&self.players[id.index()];crate::topics::TopicContext {time:self.time,subjects:player.relations.iter().map(|edge|(edge.to,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.magnitude.unsigned_abs()).max().unwrap_or(0)))))).collect(),assumptions:player.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())}}).collect();
+        let contexts:Vec<_>=attendees.iter().filter(|_|exchange_facts).map(|&id|crate::topics::TopicContext::of_player(&self.players[id.index()],self.time)).collect();
         // The frozen topics and stakes give each speaker one ordering. Delay its
         // scoring until they actually speak, after that pair's conversation receipt.
         let mut ordered=vec![false;originals.len()];

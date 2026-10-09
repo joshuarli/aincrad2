@@ -239,7 +239,9 @@ contract! {
         /// The counters here whose keepers are serving now, ascending by keeper.
         #[serde(default)] pub counters: Vec<crate::CounterQuote>,
         /// The town's tavern, where the place has one.
-        #[serde(default)] pub tavern: Option<TavernHere> }
+        #[serde(default)] pub tavern: Option<TavernHere>,
+        /// The songs of the tavern of the town here, oldest first.
+        #[serde(default)] pub songs: Vec<crate::SongHere> }
 
     /// The tavern of the town someone stands in, as anyone there sees it.
     pub struct TavernHere {

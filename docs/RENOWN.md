@@ -113,6 +113,17 @@ first floor is nobody on the third until the news walks there. A deed done befor
 witness is no fame until its doer tells it, and a person's account of their own deed
 is held at most at `brag-confidence` (350).
 
+**Songs.** A deed can become a song of a town's tavern ([knowledge-and-social.md
+§4](knowledge-and-social.md#4-gossip)): someone who holds a deed of another's surely, one that
+weighs at least the `bar` rules' `song-weight`, makes a song of it there (`make-song`; nobody
+sings their own, a town sings a deed of one person once and at most `songs-per-town` songs,
+the oldest giving way, and nobody makes a second within `song-days`). At every session of
+that tavern everyone but its subject hears the deed at `song-confidence`, as the maker's
+account one hop on, so the deed reaches the whole room at once where talk passes a few facts a
+pair, and each new holder adds to its subject's name, the Fame figure and the Registry board.
+Hearing the same song again adds nothing: it is one account. Native bartenders make songs of
+the loudest admired deeds they hold.
+
 ### 2.4 What it costs
 
 - **Asked.** Refusing a commission or an escort when the refuser's Fame figure is at
@@ -428,10 +439,10 @@ is; callous is what happened to them.
 | Where | What |
 |---|---|
 | World pack | deed kinds; `deed`, `karma` and `luck` lines on chronicle kinds; facts `deed`, `luck`, `bounty`, `player-attacked`, `player-killed`; chance rows with `lean`; the fortune table; crime, violence and renown rules; the four innate traits |
-| Chronicle | `fortune`, `stole`, `robbed`, `caught-stealing`, `bribe-offered`, `bribe-taken`, `bribe-refused`, `silence-broken`, `false-witness`, `accused`, `posted`, `posting-fell`, `marked`, `penance-done`, `bounty-posted`, `bounty-paid`, `duel`, `duel-lost`, `duel-refused`, `attacked-player`, `killed-player`. A deed passing from mouth to mouth is a propagation record, not a chronicle kind |
-| Protocol | acts `lift`, `steal`, `rob`, `accuse`, `answer-posting`, `attack-player`, `post-bounty`; proposals `Duel`, `Bribe`; `SelfStatus` carries the fame rung, mark and local Registry; a perceived person carries their mark |
+| Chronicle | `fortune`, `stole`, `robbed`, `caught-stealing`, `bribe-offered`, `bribe-taken`, `bribe-refused`, `silence-broken`, `false-witness`, `accused`, `posted`, `posting-fell`, `marked`, `penance-done`, `bounty-posted`, `bounty-paid`, `duel`, `duel-lost`, `duel-refused`, `attacked-player`, `killed-player`, and a deed made a tavern song and sung to people who had not heard of it (`song-made`, `song-sung`). A deed passing from mouth to mouth is a propagation record, not a chronicle kind |
+| Protocol | acts `lift`, `steal`, `rob`, `accuse`, `answer-posting`, `attack-player`, `post-bounty`, `make-song`; proposals `Duel`, `Bribe`; `SelfStatus` carries the fame rung, mark and local Registry; a perceived person carries their mark |
 | RNG | `Fortune` (25), `Crime` (30). Karma's lean draws nothing |
-| State | per-person karma, ceiling, mark, penance and fortune ring; per-town boards; open bounties and postings; the crime ledger. Sizes are in [architecture.md](architecture.md)'s memory budget |
+| State | per-person karma, ceiling, mark, penance and fortune ring; per-town boards and tavern songs; open bounties and postings; the crime ledger. Sizes are in [architecture.md](architecture.md)'s memory budget |
 
 ## 8. Decisions
 

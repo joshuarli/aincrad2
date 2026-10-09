@@ -367,12 +367,35 @@ cook there most cheaply a serving, priced at that serving's share of the makings
 `markup` for the work (a stall's capped). A keeper cooks for the counter while it holds less than an hour's diners,
 keeps it for an hour or two while there is something to serve, sets the price again when the stock is out, and closes it when
 the craft leaves their slot; a mixer holding drink opens the town's bar of an evening, pouring at the shops' price. A
+bartender also offers each drink mixed to order (a mixing recipe made at once at a kitchen, without a cask) that the
+makings they hold make, priced at what those makings cost at the shelves here with the pack's `markup`, never under a
+shop's price for the drink; a mixer in a town's evening with nothing to pour lays in, out of what is spare, the makings
+of an hour's rounds of the cheapest such drink the shelves here make possible and opens the bar to mix it, and a bar
+run dry lays them in again and keeps on. Someone too drunk to work mixes nothing. A
 cook values a shopfront in a home as they value a kitchen. Someone without cooking slotted who is hard up, whose plan
 earns nothing, with three hours of the working day ahead and not too tired to work, may pitch a street stall for their
 keep: plain fare needs no craft, so the menu is the plain fare they can cook there most cheaply, priced as a cook's
 would be, and the pitch comes with the first pot as one choice that takes their time, out of what is free. Daily life
 asks a line or a stalk for their keep first, so a stall is the keep of someone with neither to hand. They keep the
 stall as a cook would while it keeps them, and close it once their purse covers their keep again.
+
+**Rumours.** A bartender posts for sale over the counter the dearest of what they know surely enough
+(`guide-facts`: beliefs held at `assumption-confidence` or more with a price, and what their map shows), at most the
+`bar` rules' `rumour-lines`, each at its kind's price at the confidence they hold it with, whenever that differs from
+what is posted. Someone at a bar being kept buys in passing, out of what is spare and one a turn, a rumour that bears
+on them (whether something in their pantry harms, a belief their plan rests on, or where the material their next
+tempering lacks is to be had) when its price, for as little as they hold it surely, covers the asking. A seller of
+knowledge offers it to a bartender serving where they stand before anyone else (the `fact-buyers` selector), and a
+bartender weighs news they lack at `rumour-resale` per mille of its worth to anyone else.
+
+A drink at a bar is a word with the bartender: a regular may let a secret slip to them, likelier drunk, and the
+bartender tells each drinker something they hold that their own share policy lets them say and that they do not sell
+([knowledge-and-social.md §4](knowledge-and-social.md#4-gossip)); neither is a decision of the drinker's or the keeper's
+beyond the share policy each has set.
+
+**Songs.** The keeper of a bar in a town whose tavern holds sessions makes a song, in passing, of the loudest admired deed
+(regard above nought) they hold at `assumption-confidence` or more of someone else that weighs at least `song-weight` and
+is not sung there yet (`here.life.songs`), when none of the songs there is theirs and younger than `song-days`.
 
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,
 only out of what their purse has to spare beyond the days of bed and board they keep back (`Means::spare`), so a

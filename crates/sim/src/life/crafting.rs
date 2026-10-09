@@ -144,7 +144,11 @@ impl World {
     }
 
     /// Checks a piece of work through and says what doing it takes.
-    fn plan_make(&self,id:PlayerId,recipe:RecipeId,item:Option<ItemId>,patient:Option<PlayerId>,commission:Option<CommitmentId>)->Result<Plan,Failure> {
+    fn plan_make(&self,id:PlayerId,recipe:RecipeId,item:Option<ItemId>,patient:Option<PlayerId>,commission:Option<CommitmentId>)->Result<Plan,Failure> {self.plan_work(id,recipe,item,patient,commission,false)}
+    /// Checks a piece of work through and says what doing it takes. Work done `at_counter`
+    /// is done across a counter the worker keeps, which is its station: it is paid to
+    /// nobody, and is fitted as a restaurant's kitchen is for what the counter serves.
+    fn plan_work(&self,id:PlayerId,recipe:RecipeId,item:Option<ItemId>,patient:Option<PlayerId>,commission:Option<CommitmentId>,at_counter:bool)->Result<Plan,Failure> {
         let content=&self.content;
         let def=content.recipes.get(recipe.index()).ok_or(Failure::InvalidParams)?;
         let output=content.output(def).ok_or(Failure::InvalidParams)?;
@@ -191,7 +195,7 @@ impl World {
         // What stands for days is its maker's to collect, so nothing that stands is made to order.
         if commission.is_some()&&def.batch_days>0 {return Err(Failure::InvalidParams);}
         if let Some(cid)=commission {self.validate_commission(id,cid,recipe,item)?;}
-        let access=self.station_access(id,def.station).ok_or(Failure::NotAllowedHere)?;
+        let access=if at_counter {StationAccess {fee:0,shift:0}} else {self.station_access(id,def.station).ok_or(Failure::NotAllowedHere)?};
         let speed=self.rate(id,Stat::Speed(def.craft)).max(1);
         let slowed=if matches!(work,Work::Make {unknown:true}) {i64::from(content.crafting.work_out_minutes.max(1000))}else{1000};
         let minutes=u32::try_from(ceil_div(i64::from(def.minutes)*slowed,speed).max(1)).expect("a paced duration fits");
@@ -220,11 +224,7 @@ impl World {
         if asked.iter().any(|(kind,qty)|u32::from(player.inventory.get(kind).copied().unwrap_or(0))<*qty) {return Err(Failure::MissingItems);}
 
         let reached=self.craft_reach(id,def.craft,proficiency);
-        let reach=content.reach_grade(reached,def.difficulty,access.shift);
-        let grade=main.map_or(reach,|main|reach.min(main.saturating_add(content.crafting.input_bonus))).clamp(1,5);
-        let grade=grade.min(self.kitchen_cap(id,def.station)).max(1);
-        // A town's water, grain and fruit make a drink laid down there better or worse than the hand alone would.
-        let grade=u8::try_from((i16::from(grade)+i16::from(content.cellar_character(player.body.location,def))).clamp(1,5)).expect("clamped to a grade");
+        let grade=self.work_grade(id,def,reached,main,access.shift,at_counter);
         // What comes out has to have somewhere to go before anything is spent on it.
         let count=self.output_count(id,def);
         match output {
@@ -242,6 +242,78 @@ impl World {
         }
         if def.batch_days>0&&self.batches.iter().filter(|batch|batch.owner==id).count()>=MAX_BATCHES {return Err(Failure::InvalidParams);}
         Ok(Plan {work,craft:def.craft,minutes,fee,grade,taken,stacks,reach:reached,main,cask})
+    }
+    /// The grade a piece of work comes out at for a hand that reaches `reached`, with `main`
+    /// the grade of its main making and `shift` its station's: one more than the main
+    /// making at most, no better than the kitchen it is cooked at (a counter's for work at
+    /// a counter), and for a drink, as the town's cellars make it.
+    fn work_grade(&self,id:PlayerId,def:&RecipeDef,reached:u16,main:Option<u8>,shift:i8,at_counter:bool)->u8 {
+        let content=&self.content;
+        let reach=content.reach_grade(reached,def.difficulty,shift);
+        let grade=main.map_or(reach,|main|reach.min(main.saturating_add(content.crafting.input_bonus))).clamp(1,5);
+        let cap=if at_counter {content.counters.restaurant_kitchen_cap} else {self.kitchen_cap(id,def.station)};
+        let grade=grade.min(cap).max(1);
+        // A town's water, grain and fruit make a drink laid down there better or worse than the hand alone would.
+        u8::try_from((i16::from(grade)+i16::from(content.cellar_character(self.players[id.index()].body.location,def))).clamp(1,5)).expect("clamped to a grade")
+    }
+
+    /// The grade a drink mixed to order by `recipe` would come out at in `keeper`'s hands
+    /// across their counter now, or why it could not be mixed: as any making is checked, with
+    /// what the named finds among its makings do to it and the grade a nerve has cost their
+    /// next piece of work.
+    pub(crate) fn mix_grade(&self,keeper:PlayerId,recipe:RecipeId)->Result<u8,Failure> {
+        let plan=self.plan_work(keeper,recipe,None,None,None,true)?;
+        let grade=self.countryside_grade(&plan.taken,plan.grade);
+        Ok(if self.players[keeper.index()].nerve.course.next_grade_loss {grade.saturating_sub(1).max(1)} else {grade})
+    }
+    /// How many of `kind`, a drink mixed to order, `keeper` could mix one after another from
+    /// what they hold, at the grade the first would come out at, up to `most`: its recipe, that
+    /// grade and the count. Each takes its makings from what the ones before it left, and a
+    /// mix that would come out at another grade ends the count. Nothing when not one can be mixed.
+    pub(crate) fn mixable(&self,keeper:PlayerId,kind:ItemKindId,most:u16)->Option<(RecipeId,u8,u16)> {
+        let def=self.content.mixed_to_order(kind)?;
+        let grade=self.mix_grade(keeper,def.id).ok()?;
+        let player=&self.players[keeper.index()];
+        // A nerve's cost falls on the first piece of work only, so the next would come out at another grade.
+        let most=if player.nerve.course.next_grade_loss {most.min(1)} else {most};
+        let avoided=self.avoided_kinds(keeper);
+        let mut pantry:Vec<Graded>=player.larder.pantry.iter().filter(|held|!avoided.contains(&held.kind)).cloned().collect();
+        let mut carried=player.inventory.clone();
+        let reached=self.craft_proficiency(keeper,def.craft).map_or(0,|held|self.craft_reach(keeper,def.craft,held));
+        let mut count=0u16;
+        while count<most {
+            let Ok((taken,stacks,main))=ingredients_from(&self.content,&pantry,&|kind|carried.get(&kind).copied().unwrap_or(0),def) else {break;};
+            let next=self.countryside_grade(&taken,self.work_grade(keeper,def,reached,main,0,true));
+            if count>0&&next!=grade {break;}
+            for gone in &taken {if let Some(held)=pantry.iter_mut().find(|held|(held.kind,held.grade)==(gone.kind,gone.grade)) {held.qty-=gone.qty;}}
+            pantry.retain(|held|held.qty>0);
+            for (kind,qty) in &stacks {if let Some(held)=carried.get_mut(kind) {*held=held.saturating_sub(*qty);}}
+            count+=1;
+        }
+        (count>0).then_some((def.id,grade,count))
+    }
+    /// `keeper` mixes one drink to order by `recipe` across the counter they keep: what goes
+    /// into it is spent, it is put in their hands to be served at once, and it is work of their
+    /// craft like any other, so they practise and an apprentice at hand has their lesson. The
+    /// counter is its station, so nothing is paid for it and there is no bout. A step of
+    /// preparation cannot go wrong here: what has to be prepared never goes into a recipe that
+    /// does not prepare it, and no drink mixed to order prepares anything.
+    pub(crate) fn mix_to_order(&mut self,keeper:PlayerId,recipe:RecipeId)->Result<(),Failure> {
+        let plan=self.plan_work(keeper,recipe,None,None,None,true)?;
+        let def=self.content.recipes[recipe.index()].clone();
+        let Work::Make {unknown}=plan.work else {return Err(Failure::InvalidParams);};
+        let location=self.players[keeper.index()].body.location;
+        let figures=Figures {reach:Some(plan.reach),main:plan.main,of:self.main_lot(keeper,&def,&plan.taken)};
+        self.garden.making=Some(self.garden_use(recipe));
+        let taken=plan.taken.iter().try_for_each(|held|self.take_graded(keeper,held.kind,held.grade,held.qty, Some(crate::ledger::Loss::Recipe)));
+        self.garden.making=None;taken?;
+        for &(kind,qty) in &plan.stacks {self.consume(keeper,kind,qty, Some(crate::ledger::Loss::Recipe))?;}
+        let grade=self.countryside_grade(&plan.taken,plan.grade);
+        self.put_made(keeper,&def,grade,unknown,None,location,figures,false)?;
+        self.practise(keeper,plan.craft,&def,grade);
+        self.apprentice_lesson(keeper,plan.craft,&def,self.training_tier(&def));
+        self.tuning_recipe_used(keeper,recipe);
+        Ok(())
     }
     /// Where the cask a recipe asks for would come from for this person where they stand:
     /// one they carry, or for what is laid down to stand, the cask of a cellar of their own

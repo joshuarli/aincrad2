@@ -597,7 +597,7 @@ mod tests {
         let dish=before.content.dishes.iter().find(|dish|before.content.cooked_dish(dish.item)).unwrap().item;
         let drink=before.content.items.iter().find(|item|item.kind==ItemKind::Drink).unwrap().id;
         let fee=|time:u32,col:u32,fee:FoodFee|TuningEvent::FoodFee {time:a2_base::SimTime(time),player:PlayerId(0),col,fee};
-        let served=|time:u32,item:ItemKindId,price:u32|TuningEvent::Served {time:a2_base::SimTime(time),keeper:PlayerId(0),diner:PlayerId(1),location:at,item,grade:2,price,counter:a2_protocol::CounterKind::House};
+        let served=|time:u32,item:ItemKindId,price:u32|TuningEvent::Served {time:a2_base::SimTime(time),keeper:PlayerId(0),diner:PlayerId(1),location:at,item,grade:2,price,counter:a2_protocol::CounterKind::House,mixed:false};
         let events=[fee(50,6,FoodFee::Kitchen),fee(60,2,FoodFee::Pitch),fee(500,2,FoodFee::Pitch),served(70,dish,5),served(80,drink,3)];
         assert_eq!(food_col(&before,&events,Some((0,100))),FoodCol {kitchens:6,pitches:2,counter_dishes:5,counter_drinks:3},"only what fell in the window");
         assert_eq!(food_col(&before,&events,None).pitches,4);
@@ -629,7 +629,7 @@ mod tests {
         assert!(!makings_on_the_shelves(&bare,town));
         assert_eq!(town_supply(&bare,Some(&[]),Some(DAY),7)["status"],"unobserved","a capture begun after the week opened cannot say which days a counter served");
         let dish=bare.content.dishes.iter().find(|dish|bare.content.cooked_dish(dish.item)).unwrap().item;
-        let served=vec![TuningEvent::Served {time:a2_base::SimTime(6*DAY+100),keeper:PlayerId(1),diner:PlayerId(0),location:town,item:dish,grade:2,price:5,counter:a2_protocol::CounterKind::Stall}];
+        let served=vec![TuningEvent::Served {time:a2_base::SimTime(6*DAY+100),keeper:PlayerId(1),diner:PlayerId(0),location:town,item:dish,grade:2,price:5,counter:a2_protocol::CounterKind::Stall,mixed:false}];
         let row=town_supply(&bare,Some(&served),Some(0),7);
         assert_eq!(row["status"],"observed");
         let first=row["details"]["per_town"].as_array().unwrap().iter().find(|row|row["town"]==town.0).unwrap().clone();

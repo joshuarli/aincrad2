@@ -24,6 +24,7 @@ mod subsystem_health;
 mod meal_share;
 mod gardens;
 mod anomalies;
+mod bar_markers;
 
 #[cfg(not(feature="allocation-audit"))]
 #[global_allocator]

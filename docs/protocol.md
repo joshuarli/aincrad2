@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`34`), bumped on any breaking change; every observation
+constant in the crate (`35`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -142,7 +142,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 34,
+  "protocol": 35,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -199,8 +199,8 @@ submitting turns after its death or a terminal notification.
 
 `self.counter` is the counter the person keeps, if any: where it stands, its kind and
 posted menu, the places left in the shift under way (none when they are not keeping it),
-and what it has served and taken since it opened. It is absent from observations that
-predate counters.
+what it has served and taken since it opened, and at a bar the rumours posted for sale. It
+is absent from observations that predate counters.
 
 Own party and raid rosters list their members by id and include the leader's
 committed `next_action`, when there is one. They never reveal another group's
@@ -311,7 +311,33 @@ the counter is not being kept or its shift is full, `missing-items` when the kee
 serving of that kind and grade, `insufficient-col`, `invalid-params` off the menu or above a
 stall's grade, `harmful-food` when the keeper knows it harms, and the refusals of `consume`).
 The price passes from diner to keeper. Two diners for the last serving: whichever's turn is
-applied first has it. A counter closes when its keeper travels from it, dies, loses the home
+applied first has it. A drink on the menu of a counter that pours (a bar, or a house whose
+keeper mixes) that the keeper holds none of at the grade asked, and that is mixed to order (a
+drink of the mixing craft made at once at a kitchen without a cask), is mixed in the order
+from the keeper's makings: checked as `make` checks it with the counter as the station (no
+fee), it must come out at the grade asked (`missing-items` otherwise, or without the makings;
+`missing-skill`; `not-allowed-here` for a keeper too drunk to work), and it takes the places
+of the shift its minutes do (`target-unavailable` when fewer are left). An order at a bar is a
+word with the bartender: once a day the two talk, a regular may let slip to the keeper something
+they keep to themself, and the keeper tells the drinker something they hold that their share
+policy allows and they do not sell (knowledge-and-social.md §4).
+
+A bar also sells rumours. `post-rumours` (`rumours`: lines of a `fact` key and a `price`)
+sets the rumours the bar the actor keeps sells, where they stand: at most the pack's
+`rumour-lines`, one line a fact, each a fact they hold (a belief at the pack's assumption
+confidence or more, or their map) of a kind with a price, at a price of at least one col, and
+nothing they were paid to keep quiet about (`invalid-params` otherwise, or at a counter that is
+not a bar); an empty list clears them. `buy-rumour` (`keeper`, `fact`) buys one at the bar
+being kept where the buyer stands: the price passes to the keeper and the buyer is told the
+fact as any telling is told, so its value is learned only now; it takes a place of the shift.
+Refused whole: `target-unavailable` when the bar is not being kept, its shift is full, the fact
+is not posted or the keeper no longer holds it, `insufficient-col`, `not-at-location`.
+`make-song` (`subject`, `deed`) makes a song, in a safe town whose tavern holds sessions, of a
+deed of `subject`'s the actor holds at the pack's assumption confidence or more: refused with
+`not-allowed-here` elsewhere, and `invalid-params` for their own deed, one that weighs less than
+the pack's `song-weight`, one the town already sings of that person, or a second song within
+the pack's `song-days`. Every session of the town's tavern sings it: everyone there but the
+subject is told the deed. A counter closes when its keeper travels from it, dies, loses the home
 a house stands in, or cannot pay a stall's next day.
 
 Private willingness is set by acts and read by nobody else: `set-support-availability`
@@ -421,8 +447,12 @@ that can be seen and are barred (with the boss that bars them, if one does); the
 crime board; and daily life here (weather, waters, bulk prices, beds and dwellings,
 stations, pastimes, who tends the hurt, the game of the place that is in season with
 the head left of each, `life.game: [{game, head}]`, absent from an older observation, and the counters being kept here, each with its
-keeper, kind, the servings on its menu the keeper has with their grade, count and price, and
-the places left in the shift). These are absent when no such service is
+keeper, kind, the servings on its menu the keeper has with their grade, count and price,
+`mixed` marking a drink the keeper does not stock and would mix to order, quoted at the grade
+it would come out at and as many as their makings make at it, the places left in the shift,
+and at a bar the `rumours` it sells, each a fact key and a price; both absent from an older
+observation; and `life.songs`, the songs of the town's tavern, oldest first, each its `subject`,
+`deed`, `maker` and the day it was `made`, absent from an older observation). These are absent when no such service is
 visible and reveal no distant vendors or inventories. A person with a crime mark sees
 a town's services closed to them. Accepted and completed quests stay in `self.quests`
 away from their giver, with the known location, required material and quantity, and

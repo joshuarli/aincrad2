@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 61;
+pub const PACK_FORMAT: u32 = 62;
 
 #[macro_use]
 pub mod stats;
@@ -187,6 +187,8 @@ pub struct Content {
     pub crafting: CraftingDef,
     /// What restaurants, street stalls and bars run on.
     pub counters: CounterDef,
+    /// What a bar runs on beyond what every counter does: the rumours it deals in.
+    pub bar: BarDef,
     /// What brewing runs by, and the towns whose cellars give a drink a character of
     /// their own, in source order.
     pub brewing: BrewingDef,
@@ -349,6 +351,7 @@ impl Content {
             household: HouseholdDef::default(),
             crafting: CraftingDef::default(),
             counters: CounterDef::default(),
+            bar: BarDef::default(),
             brewing: BrewingDef::default(),
             cellars: Vec::new(),
             moments: Vec::new(), ways_of_life: Vec::new(), whimsy: WhimsyDef::default(), countryside: CountrysideDef::default(),

@@ -523,7 +523,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),10);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),37);assert_eq!(first.verbs.len(),115);
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),10);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),37);assert_eq!(first.verbs.len(),118);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
         let death=&first.chronicle_kinds.iter().find(|kind|kind.name=="death").unwrap().schema;
