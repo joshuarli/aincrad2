@@ -274,9 +274,17 @@ pub(crate) fn tabs(saved:&SavedRun)->Vec<Tab> {
     if let Some(floor)=frontier&&since.is_none_or(|last|saved.world.time>last.time) {
         tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:standing(saved,&saved.world)});
     }
-    let reached=frontier.or(completed.last().map(|clear|clear.floor));
-    tabs.push(Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:standing(saved,&saved.world)});
+    tabs.push(current_tab(saved));
     tabs
+}
+
+/// Current-world prose can read a projected tab without historical floor snapshots.
+/// Building all floor tabs is only needed when rendering the complete saved history.
+fn current_tab(saved:&SavedRun)->Tab {
+    let completed=floors::clears(&saved.world,&saved.content);
+    let reached=floors::frontier(&saved.content,&completed).map(|floor|floor.number)
+        .or(completed.last().map(|clear|clear.floor));
+    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:standing(saved,&saved.world)}
 }
 
 /// The life stories of one moment of a run, as its page tells them.

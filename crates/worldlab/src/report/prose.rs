@@ -15,7 +15,7 @@ use crate::storage::SavedRun;
 use super::person::story::StoryItem;
 use super::sheets::{Ctx,Ref};
 use super::ties::TOLD;
-use super::{assets::Assets,biographies,chapters,rich,tabs,Standings};
+use super::{assets::Assets,biographies,chapters,rich,current_tab,Standings};
 
 /// No rung of a scale shown to a reader may hold more than this share of the people or of
 /// the ties it reads, in thousandths: a word most of a world shares tells a reader nothing.
@@ -136,7 +136,7 @@ fn share(part:usize,whole:usize)->u32 {if whole==0 {0} else {u32::try_from(part*
 fn permille(share:u32)->String {format!("{}.{}%",share/10,share%10)}
 
 pub fn measure(saved:&SavedRun,render:bool)->Prose {
-    let tab=tabs(saved).pop().expect("a run has at least one tab");
+    let tab=current_tab(saved);
     let (world,content)=(&tab.saved.world,&tab.saved.content);
     let scores=a2_analysis::notability::scores(world,content);
     let ctx=Ctx::new(&tab.saved,Standings::new(&tab.saved),biographies(&tab.saved,&scores)).made_of(Assets::built_in()).standing(tab.moment(),tab.reached,tab.floor,false).telling_since(None);
@@ -271,7 +271,7 @@ impl Prose {
 /// list of outings, ten lives with their ties, and every death. Five lives are the
 /// highest ranked and five come from a seeded draw, the same for one run every time.
 pub fn packet(saved:&SavedRun)->String {
-    let tab=tabs(saved).pop().expect("a run has at least one tab");
+    let tab=current_tab(saved);
     let (world,content)=(&tab.saved.world,&tab.saved.content);
     let scores=a2_analysis::notability::scores(world,content);
     let standings=Standings::new(&tab.saved);
