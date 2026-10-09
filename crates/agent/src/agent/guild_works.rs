@@ -28,7 +28,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
             acts.push(Act::FormSquad {captain:party.leader,members:party.members.clone()});return;
         }
     }
-    if leader&&guild.aim.is_none() {
+    if leader&&(guild.aim.is_none()||guild.aim.as_ref().is_some_and(|aim|matches!(aim,GuildAim::Boss(boss) if super::routes::believes_fallen(view,content,*boss)))) {
         let ambition=trait_value(view,content,TraitName::Ambition);let curiosity=trait_value(view,content,TraitName::Curiosity);let greed=trait_value(view,content,TraitName::Greed);let sociability=trait_value(view,content,TraitName::Sociability);
         let mut choices=Vec::new();
         if let Some(boss)=super::routes::standing_boss(view,content) {choices.push((ambition,GuildAim::Boss(boss.id)));}
@@ -38,7 +38,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         if let Some((_,aim))=choices.into_iter().max_by_key(|(score,aim)|(*score,std::cmp::Reverse(match aim {GuildAim::Boss(_)=>0,GuildAim::Chart(_)=>1,GuildAim::Purse(_)=>2,GuildAim::Recruits(_)=>3}))) {acts.push(Act::SetAim {aim:Some(aim)});return;}
     }
     if power(GuildPower::Marshal)||guild.squads.iter().any(|squad|squad.captain==view.me.id) {
-        let Some(at)=guild.aim.as_ref().and_then(|aim|match aim {GuildAim::Boss(boss)=>Some(content.bosses[boss.index()].location),GuildAim::Chart(at)=>Some(*at),_=>None}) else {return;};
+        let Some(at)=guild.aim.as_ref().and_then(|aim|match aim {GuildAim::Boss(boss) if !super::routes::believes_fallen(view,content,*boss)=>Some(content.bosses[boss.index()].location),GuildAim::Chart(at)=>Some(*at),_=>None}) else {return;};
         if at==view.me.location {return;}
         let window=Window {start:now(view),end:now(view).plus_minutes(u32::from(content.tuning.max_episode_minutes))};
         let proposal=Proposal::GuildOrder {at,window:window.clone()};
@@ -61,6 +61,95 @@ fn standard_score(view:&Deliberation,content:&Content,standard:GuildStandard)->i
     use super::*;
     use super::super::fixtures::{pack,view,subjective};
     use a2_base::{ids::*,Permille};
+
+    fn boss_aim_coordinator(rank:a2_protocol::GuildRank)->(Content,a2_protocol::Observation,FactKindId) {
+        use a2_protocol::*;
+        let mut content=pack();let mut actor=view();let peer=PlayerId(1);
+        content.guilds.levels=(0..4).map(|_|a2_content::guilds::GuildLevel {members:20,..Default::default()}).collect();
+        for (id,location) in [(BossId(0),LocationId(1)),(BossId(1),LocationId(2))] {
+            content.bosses.push(a2_content::BossDef {id,name:format!("boss-{}",id.0),location,phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:100,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:1});
+        }
+        let fallen=FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(a2_content::FactKindDef {id:fallen,name:"boss-fallen".into(),args:vec![a2_content::FactType::Boss],value:a2_content::FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,floor:0,cap:16,price:0,lie_allowed:false,truth:None,track:false});
+        let ambition=TraitId(u16::try_from(content.traits.len()).unwrap());
+        content.traits.push(a2_content::TraitDef::axis(ambition,"ambition"));
+        actor.mind.traits.push(TraitStatus {kind:ambition,value:Permille::ONE});
+        let leader=if rank==GuildRank::Leader {actor.me.id}else{peer};
+        let officers=if rank==GuildRank::Officer {vec![GuildOfficer {person:actor.me.id,power:GuildPower::Marshal}]}else{Vec::new()};
+        let squads=if rank==GuildRank::Captain {vec![GuildSquad {captain:actor.me.id,members:vec![actor.me.id,peer]}]}else{Vec::new()};
+        actor.me.group=Some(GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(leader),members:vec![actor.me.id,peer],purse:0,dues:1,owed:0,loot:a2_base::GroupLoot::ByTurn,address:actor.me.location,loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:3,capacity:20,prestige:40000,registration_shortfall:0,registration_members:5,registration_fee:600,rule:GuildRule::Founder,officers,halls:Vec::new(),works:Vec::new(),standards:Vec::new(),standards_changed:None,squads,combat_commands:Vec::new(),aim:Some(GuildAim::Boss(BossId(0))),probation_days:0,open_admission:true,shelter:false,red:false,rank,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding::default(),backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:0,missed_fees:0,next_level_fee:None,next_level_mark:None}});
+        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:Some(GuildRank::Member),spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:Some(GroupId(0)),hurt:Default::default(),player:peer,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+        actor.relationships.push(RelationshipStatus {fights:0,player:peer,affinity:200,trust:200,respect:500,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        (content,actor,fallen)
+    }
+
+    #[test] fn a_leader_reselects_a_boss_aim_after_their_own_confident_fall_claim() {
+        use a2_protocol::*;
+        let (mut content,mut actor,fallen)=boss_aim_coordinator(GuildRank::Leader);
+        actor.beliefs.push(BeliefStatus {fact:FactRef {kind:fallen,a:0,b:0},value:1,confidence:Permille::new(i32::from(content.tuning.assumption_confidence)),..super::super::fixtures::zone_belief(0,0)});
+        let held=subjective(&actor,&mut content);
+        assert_eq!(super::super::routes::standing_boss(&held,&content).unwrap().id,BossId(1));
+        let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+        assert_eq!(chosen,vec![Act::SetAim {aim:Some(GuildAim::Boss(BossId(1)))}]);
+    }
+
+    #[test] fn marshals_and_captains_do_not_muster_members_to_a_boss_they_know_fallen() {
+        use a2_protocol::*;
+        for rank in [GuildRank::Officer,GuildRank::Captain] {
+            let (mut content,mut actor,fallen)=boss_aim_coordinator(rank);
+            actor.beliefs.push(BeliefStatus {fact:FactRef {kind:fallen,a:0,b:0},value:1,confidence:Permille::new(i32::from(content.tuning.assumption_confidence)),..super::super::fixtures::zone_belief(0,0)});
+            let held=subjective(&actor,&mut content);let mut chosen=Vec::new();
+            acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+            assert!(chosen.is_empty(),"a known fallen guild objective gives {rank:?} no new muster destination");
+        }
+    }
+
+    #[test] fn boss_aims_keep_mustering_when_the_holder_does_not_know_that_boss_fallen() {
+        use a2_protocol::*;
+        for rank in [GuildRank::Leader,GuildRank::Officer,GuildRank::Captain] {
+            for claim in [None,Some((BossId(0),1,false)),Some((BossId(0),0,true)),Some((BossId(1),1,true))] {
+                let (mut content,mut actor,fallen)=boss_aim_coordinator(rank);
+                if let Some((boss,value,confident))=claim {
+                    let threshold=i32::from(content.tuning.assumption_confidence);
+                    actor.beliefs.push(BeliefStatus {fact:FactRef {kind:fallen,a:u32::from(boss.0),b:0},value,confidence:Permille::new(if confident {threshold}else{threshold-1}),..super::super::fixtures::zone_belief(0,0)});
+                }
+                let held=subjective(&actor,&mut content);let start=now(&held);
+                let window=Window {start,end:start.plus_minutes(u32::from(content.tuning.max_episode_minutes))};
+                let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+                assert_eq!(chosen,vec![Act::GuildOrder {to:PlayerId(1),at:LocationId(1),window}],"{rank:?} claim {claim:?} does not establish this boss's fall");
+            }
+        }
+    }
+
+    #[test] fn a_known_boss_fall_does_not_retarget_chart_purse_or_recruit_aims() {
+        use a2_protocol::*;
+        for rank in [GuildRank::Leader,GuildRank::Officer,GuildRank::Captain] {
+            for aim in [GuildAim::Chart(LocationId(2)),GuildAim::Purse(500),GuildAim::Recruits(3)] {
+                let (mut content,mut actor,fallen)=boss_aim_coordinator(rank);
+                actor.me.group.as_mut().unwrap().guild.aim=Some(aim.clone());
+                actor.beliefs.push(BeliefStatus {fact:FactRef {kind:fallen,a:0,b:0},value:1,confidence:Permille::ONE,..super::super::fixtures::zone_belief(0,0)});
+                let held=subjective(&actor,&mut content);let start=now(&held);
+                let window=Window {start,end:start.plus_minutes(u32::from(content.tuning.max_episode_minutes))};
+                let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+                let expected=if matches!(aim,GuildAim::Chart(_)) {vec![Act::GuildOrder {to:PlayerId(1),at:LocationId(2),window}]}else{Vec::new()};
+                assert_eq!(chosen,expected,"{rank:?} retains the existing {aim:?} purpose");
+            }
+        }
+    }
+
+    #[test] fn reconsidering_a_known_fallen_boss_preserves_the_planned_act_prefix_and_budget() {
+        use a2_protocol::*;
+        for occupied in [MAX_ACTS_PER_TURN-1,MAX_ACTS_PER_TURN] {
+            let (mut content,mut actor,fallen)=boss_aim_coordinator(GuildRank::Leader);
+            actor.beliefs.push(BeliefStatus {fact:FactRef {kind:fallen,a:0,b:0},value:1,confidence:Permille::ONE,..super::super::fixtures::zone_belief(0,0)});
+            let prefix=vec![Act::SetPolicy {policy:actor.me.policy.clone()};occupied];
+            let mut chosen=prefix.clone();let held=subjective(&actor,&mut content);
+            acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+            let mut expected=prefix;if occupied<MAX_ACTS_PER_TURN {expected.push(Act::SetAim {aim:Some(GuildAim::Boss(BossId(1)))});}
+            assert_eq!(chosen,expected);
+        }
+    }
+
     #[test] fn a_follower_marshal_forms_the_existing_consented_partys_squad() {
         use a2_protocol::*;
         let mut content=pack();let mut actor=view();let captain=PlayerId(1);

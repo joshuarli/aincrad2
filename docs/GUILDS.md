@@ -248,7 +248,11 @@ leader learns what they can ask.
 
 A leader may set the guild an **aim** for the week from a short list (this boss;
 this level charted; the purse to a sum; this many recruits). It is a fact members
-hold, and it weights their own goals. It decides nothing for them.
+hold, and it weights their own goals. It decides nothing for them. A leader who
+holds the aimed boss fallen at the required confidence chooses again from the
+same aims. A marshal or squad captain who holds that fall stops proposing new
+movement orders toward that boss. Each uses their own held claim; unknown or
+uncertain falls keep the existing boss aim and orders.
 
 ### 5.3 Orders in a fight
 
