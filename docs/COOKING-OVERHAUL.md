@@ -1,6 +1,6 @@
 # Cooking overhaul: the world eats what its cooks make
 
-Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 (cooking as the default, hosting), C3 (restaurants, stalls, bars), C6.2/C6.3 (breweries, vintages), C5.1/C5.2 (apprenticeship), C7 (hunting game) and C8 (gardening) implemented on their lanes, awaiting the integrator's checks and measurement. The other phases are in lanes or not started.** This is one monolithic campaign. It is
+Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 (cooking as the default, hosting), C3 (restaurants, stalls, bars), C6.2/C6.3 (breweries, vintages), C5.1/C5.2 (apprenticeship), C7 (hunting game), C8 (gardening) and X4 (the C4 remainder that is not a measurement: story patterns naming cooks, the restated markers, the money-flow reader, stalls for one's keep) implemented on their lanes, awaiting the integrator's checks and measurement. The other phases are in lanes or not started.** This is one monolithic campaign. It is
 written to be handed to an agent that works alone, start to finish, with no one to ask.
 Revised after a review of the first draft: the headline metric is now defined exactly (§11.1),
 completion has three outcomes and logged exceptions cannot satisfy a locked requirement
@@ -1899,3 +1899,68 @@ casks and says no `cask-cups` is refused at load (`validate_runtime`); test fixt
 set `Content.brewing` (the crafting fixture now does). (5) The
 gatherer's offer depends on someone holding forage fruit, honey or herbs beside a known brewer; it
 may rarely fire until gardening and hunting add sources.
+
+### X4 (implementer): the C4 remainder that is not a measurement - 2026-10-09
+
+**Outcome: delivered, unverified.** Built under the owner's instruction (features first; the
+integrator runs every test, batch, gate read and determinism check). The workspace compiles with its
+tests (`cargo check --profile iteration-test --workspace --tests`); the world and story packs build
+(`a2-cardinal build content`, `build-story`), which runs every story fixture, the new ones included.
+No test written here has been run. Branch commits: bdfe2207 (story patterns), 40d5aa42 (restated
+markers), 69685503 (money flow), eff38af4 (stalls for one's keep) and the commit that adds this entry.
+Decisions X4.1 to X4.5 in section 14.
+
+**Built.** (1) Eight observe storylets in `content/rules/story/trades.kdl`, each with a fixture: the
+cook everyone waits for (five diners at one counter for a fine dish), a regular at a counter, from a
+stall to a house, an apprentice cook who opened a counter, a pupil who took pupils, the last meal at
+a host's table, a crop lost to blight and grown again, a brewer's casks carried on by the heir
+(X4.2). (2) The restated markers (X4.1, X4.3): the trade ceiling and the all-trades row count
+stalking and gardening and count cooking only as far as it was for others (the cook's share of their
+servings others ate, and counter hours); "Meals eaten that a player cooked" is replaced by the gate
+"Fresh-meal share" at 20 / 45 / 65%; "a plain meal on the shelves" is restated as "a meal to be had
+from any source" with its reader (shelf makings of plain fare with a public fire and a table, a dish
+on a shelf, or a counter that served one that day); the fish row keeps its bands. (3) Money flow
+(X4.5): a passive `FoodFee` trace event (a food recipe's station hours, a stall's pitch); the gate row
+"Col food takes out of the world (shop makings, cooking fees, stall pitches), of all col taken out"
+(at least 3%), with the col passed between people at counters and by exchange and the col in the
+world beside it; `meals.money.food` over the run. (4) A street stall for one's keep (X4.4): someone
+without cooking slotted who is hard up and whose plan earns nothing pitches a stall with its first pot
+of plain fare, behind a line or a stalk for their keep, and closes it once their purse covers their
+keep; with C3's counters this closes the "cook to sell" gap C2 left.
+
+**Contract changes.** No protocol, pack, save, state, `RngTag`, verb or chronicle-kind change. A new
+passive `TuningEvent::FoodFee` and `FoodFee` enum (appended; older `tuning.bin` files still read). The
+balance-marker registry: three rows renamed (the trade ceiling, the fresh-meal share, the meal from
+any source), the fresh-meal share and the money row are gates (thirty-one in all); the registry test's
+implemented-gate count was wrong after C3 (28 against 29 gates, in a test that gives every gate
+readings) and both counts now read 31. `meals.money` gains `food`. The story pack gains eight patterns
+in a file that sorts last (no earlier pattern index moves). An agent rule changed: a stall's keeper
+without cooking slotted closes it only once they are no longer hard up (houses and bars unchanged).
+
+**Tests written (not run).** a2-worldlab `stage_health::tests::cooking_is_a_trade_only_for_what_others_ate_and_a_counters_hours_are_its_keepers_craft`,
+`marker_economy::tests::a_town_has_a_meal_every_day_its_shelves_hold_the_makings_and_otherwise_only_on_days_a_counter_there_served_one`,
+`marker_economy::tests::food_takes_col_out_of_the_world_in_fees_and_passes_it_between_people_at_counters_and_by_exchange`,
+and `balance_markers::tests::all_gate_bands_have_a_review_and_all_gate_readers_complete_coverage` (31);
+a2-sim `life::counter::tests::a_cooks_kitchen_hours_and_a_stalls_pitch_are_traced_as_col_food_takes_out_of_the_world`;
+a2-agent `life::larder::tests::someone_hard_up_whose_plan_earns_nothing_pitches_a_stall_for_their_keep_cook_or_not_and_closes_it_once_kept`
+(and the C3 keeper and stall tests it must leave passing). The story fixtures pass at build.
+
+**For the integrator.** Run: a2-worldlab `stage_health marker_economy balance_markers meal_share`,
+a2-sim `life::counter`, a2-agent `life::larder` (all of it: the counter tests live there), and
+`cargo xtask determinism` (an agent decision changed). On the three-seed batch read: the trade rows
+(`main_work_details.cooking`: minutes cooked against minutes counted for others; restate the bands
+from the measured uptake by a recorded decision); the fresh-meal gate rows and `meals.ramp` for day
+60 and after; "a meal to be had from any source" (at most 1 day in any town is the C3 exit's "no town
+goes more than a day without a meal obtainable by a person with col"); the fish row (met or beaten:
+25 / 40 / 50%); the money gate (at least 3%) and its transfers, and `ledger.col.held` at day 180
+against `batches/c0-200` with `worldlab compare` (within ±20%); `meals.counters.by_kind` for stalls
+kept by non-cooks; the poorest tenth (a stall that sells nothing costs the poor its pitch). Then run
+`worldlab stories <RUN> --story content` over a full-length run and keep, rewrite or drop each
+`trades.kdl` storylet by STORY.md rule 1 (matches in some world, in at most a tenth of lives).
+
+**Known risks.** (1) The story patterns were written before any saved run with counters was read;
+their thresholds are judgement. (2) Hosting is frequent, so household cooks may count as cooking for
+others often enough to push the single-trade ceiling; that would be a finding, and the bands are to be
+restated from the measurement. (3) A stall for one's keep that sells nothing drains its keeper's pitch
+and makings while they stay hard up. (4) Concurrent lanes adding `TuningEvent` variants will conflict
+in the exhaustive matches (`tuning_trace::time`, `worldlab::anomalies`); each is a one-line append.
