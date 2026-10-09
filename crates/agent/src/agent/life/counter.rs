@@ -5,12 +5,15 @@
 //! keeper cooks for the counter while its stock is short of an hour's diners and keeps it
 //! while there is something to serve, in the working day (a bar's in the evening), weighing
 //! the time against what they meant to do like any work. The price follows the cost. A keeper
-//! whose craft has left its slot closes. All of it is read from the person's own view: what
-//! they hold, what the shops here sell and what they know of their own counter.
+//! whose craft has left its slot closes. A bartender also mixes to order what they do not
+//! stock: their menu offers what their makings make, and a bar run dry lays in the makings of
+//! an hour's rounds. All of it is read from the person's own view: what they hold, what the
+//! shops here sell and what they know of their own counter.
 
+use a2_base::ids::ItemKindId;
 use a2_content::runtime::SkillName;
-use a2_content::{Content, ItemKind};
-use a2_protocol::{Act, Action, CounterKind, CounterStatus, MenuLine};
+use a2_content::{Content, IngredientNeed, ItemKind, RecipeDef};
+use a2_protocol::{Act, Action, CounterKind, CounterStatus, Graded, MenuLine};
 use super::{hours, means, outweighs, work_left, Candidate, Hours};
 use super::making::{cookings, makes_dish, Cooking};
 use crate::agent::Deliberation;
@@ -35,8 +38,60 @@ fn dish(view: &AgentView<'_>, content: &Content, kind: CounterKind, free: u32) -
         .min_by_key(|(cooking, price)| (*price, std::cmp::Reverse(cooking.servings), cooking.dish))
 }
 
+/// What the cheapest shelf where the person stands asks for something that fits.
+fn shelf_price(view: &AgentView<'_>, fits: &dyn Fn(ItemKindId) -> bool) -> Option<u32> {
+    view.here.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| fits(stock.kind) && stock.buy_price > 0).map(|stock| stock.buy_price).min()
+}
+/// Whether a line of a recipe takes a thing of this kind.
+fn fits(content: &Content, recipe: &RecipeDef, need: IngredientNeed, kind: ItemKindId) -> bool {
+    match need { IngredientNeed::Item(asked) => kind == asked, IngredientNeed::AnyOf(group) => content.food_group(kind) == Some(group) && content.sound_in(recipe.id, kind) }
+}
+/// Whether the person could mix by this recipe across a counter now: it is of a craft they
+/// have slotted and know, and they are not too drunk to do skilled work.
+fn could_mix(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> bool {
+    let drunk = content.fare.as_ref().is_some_and(|fare| view.me.conditions.iter().any(|held| held.kind == fare.drunk));
+    !drunk && a2_model::craft::craft_proficiency(view, recipe.craft).is_some() && a2_model::craft::can_follow(view, content, recipe)
+}
+/// How many drinks by `recipe` the person could mix one after another from the makings they
+/// hold, up to `most`; nothing they know to harm goes in.
+fn mixes_held(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef, most: u32) -> u32 {
+    let mut pantry: Vec<Graded> = view.me.larder.pantry.iter().filter(|held| !super::larder::knows_harm(view, content, held.kind)).cloned().collect();
+    let mut carried: Vec<(ItemKindId, u16)> = view.me.inventory.iter().filter(|entry| entry.item.is_none()).map(|entry| (entry.kind, entry.qty)).collect();
+    let mut count = 0;
+    while count < most {
+        let left = |kind: ItemKindId| carried.iter().filter(|(held, _)| *held == kind).map(|(_, qty)| *qty).sum::<u16>();
+        let Ok((taken, stacks, _)) = a2_model::reckon::ingredients_from(content, &pantry, &left, recipe) else { break; };
+        for gone in &taken { if let Some(held) = pantry.iter_mut().find(|held| (held.kind, held.grade) == (gone.kind, gone.grade)) { held.qty -= gone.qty; } }
+        pantry.retain(|held| held.qty > 0);
+        for (kind, mut qty) in stacks { for held in carried.iter_mut().filter(|(held, _)| *held == kind) { let taken = qty.min(held.1); held.1 -= taken; qty -= taken; } }
+        count += 1;
+    }
+    count
+}
+/// What a drink mixed to order is asked at: what its makings cost at the shelves here (or at
+/// their listed prices where no shelf here has them), and the pack's markup for the work; never
+/// less than a shop here asks for the drink itself.
+fn mix_price(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> u32 {
+    let cost: u32 = recipe.ingredients.iter().map(|&(need, qty)| {
+        let listed = match need {
+            IngredientNeed::Item(kind) => u32::from(content.items[kind.index()].buy_price),
+            IngredientNeed::AnyOf(group) => content.ingredients.iter().filter(|raw| raw.group == group).map(|raw| u32::from(content.items[raw.item.index()].buy_price)).filter(|price| *price > 0).min().unwrap_or(0),
+        };
+        shelf_price(view, &|kind| fits(content, recipe, need, kind)).unwrap_or(listed) * u32::from(qty)
+    }).sum();
+    let asked = u32::try_from(a2_base::fixed::ceil_div(i64::from(cost) * (1000 + i64::from(content.counters.markup)), 1000)).unwrap_or(u32::MAX).max(1);
+    let a2_content::Made::Item(drink) = recipe.makes else { return asked; };
+    asked.max(shelf_price(view, &|kind| kind == drink).unwrap_or(0))
+}
+/// The drinks mixed to order whose recipes the person could mix by now.
+fn mixed_drinks<'a>(view: &'a AgentView<'_>, content: &'a Content) -> impl Iterator<Item = &'a RecipeDef> + 'a {
+    content.drinks.iter().filter_map(|drink| content.mixed_to_order(drink.item)).filter(move |recipe| could_mix(view, content, recipe))
+}
+
 /// What a bar's keeper pours: each drink they hold, at what the shops here ask for it, or for a
-/// drink no shop here sells, a share of a round's budget. At most the menu's lines.
+/// drink no shop here sells, a share of a round's budget; and each drink they could mix to
+/// order from the makings they hold, at what the makings cost and the markup. At most the
+/// menu's lines.
 fn bar_menu(view: &AgentView<'_>, content: &Content) -> Vec<MenuLine> {
     let mut menu: Vec<MenuLine> = Vec::new();
     for held in view.me.larder.pantry.iter().filter(|held| content.items[held.kind.index()].kind == ItemKind::Drink) {
@@ -45,15 +100,51 @@ fn bar_menu(view: &AgentView<'_>, content: &Content) -> Vec<MenuLine> {
         let price = shop.unwrap_or_else(|| u32::from(content.items[held.kind.index()].buy_price)).max(1);
         menu.push(MenuLine { kind: held.kind, price });
     }
+    for recipe in mixed_drinks(view, content).filter(|recipe| mixes_held(view, content, recipe, 1) > 0) {
+        let a2_content::Made::Item(drink) = recipe.makes else { continue; };
+        if !menu.iter().any(|line| line.kind == drink) { menu.push(MenuLine { kind: drink, price: mix_price(view, content, recipe) }); }
+    }
     menu.sort_by_key(|line| line.kind);
     menu.truncate(usize::from(content.counters.menu_lines));
     menu
 }
 
-/// How many servings on the counter's menu the keeper has to serve.
+/// The makings of an hour's rounds of the cheapest drink the person could mix to order from
+/// what the shelves here sell, bought out of `free`: the purchases, and the menu line it is
+/// poured at. As many rounds as the counter serves in an hour, or as `free` pays for.
+fn mix_makings(view: &AgentView<'_>, content: &Content, free: u32) -> Option<(Vec<Act>, MenuLine)> {
+    let (recipe, lines, each) = mixed_drinks(view, content).filter_map(|recipe| {
+        let lines: Vec<(a2_base::ids::VendorId, ItemKindId, u32, u16)> = recipe.ingredients.iter().map(|&(need, qty)| {
+            view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().map(move |stock| (vendor.vendor, stock)))
+                .filter(|(_, stock)| stock.buy_price > 0 && fits(content, recipe, need, stock.kind) && !super::larder::knows_harm(view, content, stock.kind))
+                .min_by_key(|(vendor, stock)| (stock.buy_price, stock.kind, *vendor)).map(|(vendor, stock)| (vendor, stock.kind, stock.buy_price, qty))
+        }).collect::<Option<_>>()?;
+        let each: u32 = lines.iter().map(|(_, _, price, qty)| price * u32::from(*qty)).sum();
+        (each > 0).then_some((recipe, lines, each))
+    }).min_by_key(|(recipe, _, each)| (*each, recipe.id))?;
+    let rounds = (free / each).min(u32::from(content.counters.diners_per_hour));
+    if rounds == 0 { return None; }
+    let mut acts: Vec<Act> = Vec::new();
+    for (vendor, item, _, qty) in lines {
+        let more = u16::try_from(u32::from(qty) * rounds).ok()?;
+        match acts.iter_mut().find(|act| matches!(act, Act::Buy { vendor: v, item: i, .. } if *v == vendor && *i == item)) {
+            Some(Act::Buy { qty: bought, .. }) => *bought = bought.checked_add(more)?,
+            _ => acts.push(Act::Buy { vendor, item, qty: more }),
+        }
+    }
+    let a2_content::Made::Item(drink) = recipe.makes else { return None; };
+    Some((acts, MenuLine { kind: drink, price: mix_price(view, content, recipe) }))
+}
+
+/// How many servings on the counter's menu the keeper has to serve: what they hold, and at a
+/// counter that pours, the drinks on it they could mix to order from their makings.
 fn stock(view: &AgentView<'_>, content: &Content, counter: &CounterStatus) -> u32 {
-    view.me.larder.pantry.iter().filter(|held| counter.menu.iter().any(|line| line.kind == held.kind) && (counter.kind != CounterKind::Stall || held.grade <= content.counters.stall_grade))
-        .map(|held| u32::from(held.qty)).sum()
+    let held: u32 = view.me.larder.pantry.iter().filter(|held| counter.menu.iter().any(|line| line.kind == held.kind) && (counter.kind != CounterKind::Stall || held.grade <= content.counters.stall_grade))
+        .map(|held| u32::from(held.qty)).sum();
+    let pours = counter.kind == CounterKind::Bar || counter.kind == CounterKind::House && slotted(view, content, SkillName::Mixing);
+    if !pours { return held; }
+    let want = u32::from(content.counters.diners_per_hour);
+    held + mixed_drinks(view, content).filter(|recipe| counter.menu.iter().any(|line| recipe.makes == a2_content::Made::Item(line.kind))).map(|recipe| mixes_held(view, content, recipe, want)).sum::<u32>()
 }
 
 /// The part of the day a counter of `kind` is kept in: a bar's evening, anyone else's working day.
@@ -73,6 +164,11 @@ fn open(view: &Deliberation, content: &Content) -> Option<Candidate> {
     if slotted(view, content, SkillName::Mixing) && hours(view, content) == Hours::Evening {
         let menu = bar_menu(view, content);
         if !menu.is_empty() { return Some(Candidate { score, acts: vec![Act::OpenCounter { kind: CounterKind::Bar, menu }], action: None }); }
+        // Nothing to pour: the makings of an hour's rounds of something to mix, and the bar opened to mix it.
+        if let Some((mut acts, line)) = mix_makings(view, content, purse.spare()) {
+            acts.push(Act::OpenCounter { kind: CounterKind::Bar, menu: vec![line] });
+            return Some(Candidate { score, acts, action: None });
+        }
     }
     if !slotted(view, content, SkillName::Cooking) || work_left(view, content) < 180 { return None; }
     let house = view.me.home.as_ref().is_some_and(|home| { let def = &content.dwellings[home.dwelling.index()]; def.location == at && [a2_content::DwellingFeature::Kitchen, a2_content::DwellingFeature::Shopfront].iter().all(|feature| def.features.contains(feature)) });
@@ -109,11 +205,15 @@ fn keep(view: &Deliberation, content: &Content, counter: &CounterStatus) -> Vec<
         if outweighs(view, content, score, &cooking.action) { offered.push(Candidate { score, acts: cooking.acts, action: Some(cooking.action) }); }
         return offered;
     }
+    let left = if counter.kind == CounterKind::Bar { 120 } else { work_left(view, content) };
+    let action = Action::KeepCounter { hours: u8::try_from((left / 60).clamp(1, 2)).expect("a shift is an hour or two") };
     if held > 0 {
-        let left = if counter.kind == CounterKind::Bar { 120 } else { work_left(view, content) };
-        let hours = u8::try_from((left / 60).clamp(1, 2)).expect("a shift is an hour or two");
-        let action = Action::KeepCounter { hours };
         if outweighs(view, content, score, &action) { offered.push(Candidate { score, acts: Vec::new(), action: Some(action) }); }
+    } else if counter.kind == CounterKind::Bar && let Some((mut acts, line)) = mix_makings(view, content, means(view, content).spare()) {
+        // A bar run dry lays in the makings of an hour's rounds and keeps on, mixing them: what
+        // it posted is all gone, so the menu is what it will mix now.
+        if counter.menu != [line] { acts.push(Act::PostMenu { menu: vec![line] }); }
+        if outweighs(view, content, score, &action) { offered.push(Candidate { score, acts, action: Some(action) }); }
     }
     offered
 }
@@ -124,5 +224,78 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     match view.me.counter.as_deref() {
         Some(counter) => keep(view, content, counter),
         None => open(view, content).into_iter().collect(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::ids::{RecipeId, SkillId, VendorId};
+    use a2_base::Permille;
+    use a2_content::{CounterDef, DrinkDef, DrinkKind, FoodGroup, IngredientDef, ItemKindDef, ItemRarity, Made, Origin, SkillDef, Station};
+    use a2_protocol::{Observation, SkillStatus, VendorStatus, VendorStock};
+    use crate::agent::fixtures::{pack, subjective, view};
+    use crate::agent::life::fixtures::fixture;
+
+    /// An evening in the fixture's town, a grocer here selling apples and a cider, and someone
+    /// who mixes and has the col for it. A punch is mixed to order from a cider and two apples.
+    fn mixer() -> (Content, Observation, [ItemKindId; 3]) {
+        let mut content = pack();
+        let table = fixture::lay(&mut content);
+        content.counters = CounterDef { diners_per_hour: 6, menu_lines: 6, stall_grade: 2, stall_price: 7, stall_fee: 2, restaurant_kitchen_cap: 5, markup: 500 };
+        content.leisure.evening_from = 1080;
+        let mixing = SkillId(u16::try_from(content.skills.len()).unwrap());
+        content.skills.push(SkillDef { id: mixing, name: "mixing".into() });
+        let mut add = |name: &str, kind: ItemKind, price: u16| {
+            let id = ItemKindId(u16::try_from(content.items.len()).unwrap());
+            content.items.push(ItemKindDef { id, name: name.into(), kind, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 1, weapon_type: None, armor_slot: None });
+            id
+        };
+        let (apple, punch) = (add("Apple", ItemKind::Ingredient, 2), add("Punch", ItemKind::Drink, 10));
+        content.ingredients.push(IngredientDef { item: apple, group: FoodGroup::Fruit, from: Origin::Shop(None) });
+        content.drinks.push(DrinkDef { item: punch, kind: DrinkKind::Cider, strength: 200, heals: None });
+        content.recipes.push(RecipeDef { id: RecipeId(u16::try_from(content.recipes.len()).unwrap()), name: "punch".into(), craft: mixing, station: Station::Kitchen, tier: ItemRarity::Common, makes: Made::Item(punch), quantity: 1, difficulty: 0, minutes: 10,
+            fuel: Vec::new(), parts: Vec::new(), keys: Vec::new(), ingredients: vec![(IngredientNeed::Item(table.cider), 1), (IngredientNeed::AnyOf(FoodGroup::Fruit), 2)], servings: None, batch_days: 0, ages: false, needs_cask: false });
+        let mut actor = view();
+        actor.time.minute_of_day = 1140;
+        actor.me.col = 2000;
+        actor.me.skills = vec![SkillStatus { slot: 1, skill: mixing, proficiency: Permille::new(300) }];
+        actor.here.vendors = vec![VendorStatus { vendor: VendorId(9), stock: vec![VendorStock { kind: apple, buy_price: 2, sell_price: 0 }, VendorStock { kind: table.cider, buy_price: 6, sell_price: 0 }], buyback: Vec::new(), services: Vec::new() }];
+        (content, actor, [apple, table.cider, punch])
+    }
+    fn offers(actor: &Observation, content: &Content) -> Vec<Candidate> {
+        let mut content = content.clone();
+        let subject = subjective(actor, &mut content);
+        candidates(&Deliberation::new(&subject, &content), &content)
+    }
+
+    #[test]
+    fn a_bartender_offers_what_they_can_mix_and_lays_in_the_makings_for_an_hours_rounds() {
+        let (content, mut actor, [apple, cider, punch]) = mixer();
+        // Nothing to pour, and the shelves sell what a punch is made of: an hour's six rounds of
+        // makings bought, and the bar opened to mix them, the punch at its makings' ten col and half again.
+        let punch_line = MenuLine { kind: punch, price: 15 };
+        let opened = offers(&actor, &content);
+        assert_eq!(opened.len(), 1, "{opened:?}");
+        assert_eq!(opened[0].acts, [Act::Buy { vendor: VendorId(9), item: cider, qty: 6 }, Act::Buy { vendor: VendorId(9), item: apple, qty: 12 }, Act::OpenCounter { kind: CounterKind::Bar, menu: vec![punch_line] }]);
+        // With makings for one in hand the punch is on the menu beside what is held to pour.
+        actor.me.larder.pantry = vec![Graded { kind: cider, grade: 2, qty: 1 }, Graded { kind: apple, grade: 2, qty: 2 }];
+        let Some(Act::OpenCounter { menu, .. }) = offers(&actor, &content)[0].acts.first().cloned() else { panic!("the bar opens") };
+        assert!(menu.contains(&punch_line), "{menu:?}");
+        // Kept with the punch posted, what the makings make is stock enough to keep the bar.
+        actor.me.counter = Some(CounterStatus { at: actor.me.location, kind: CounterKind::Bar, menu: vec![punch_line], shift: 0, served: 0, takings: 0 });
+        assert!(offers(&actor, &content).iter().any(|offer| matches!(offer.action, Some(Action::KeepCounter { .. }))));
+        // Run dry, the makings are laid in again and the bar kept on.
+        actor.me.larder.pantry.clear();
+        assert!(offers(&actor, &content).iter().any(|offer| matches!(offer.action, Some(Action::KeepCounter { .. })) && offer.acts.contains(&Act::Buy { vendor: VendorId(9), item: cider, qty: 6 })));
+        // Too drunk to mix, nothing is laid in to be mixed.
+        let drunk = content.fare.as_ref().unwrap().drunk;
+        actor.me.counter = None;
+        actor.me.conditions = vec![a2_protocol::ConditionStatus { kind: drunk, grade: 1, until: a2_base::SimTime(100_000) }];
+        assert!(offers(&actor, &content).is_empty());
+        // Nor by someone who does not mix.
+        actor.me.conditions.clear();
+        actor.me.skills.clear();
+        assert!(offers(&actor, &content).is_empty());
     }
 }

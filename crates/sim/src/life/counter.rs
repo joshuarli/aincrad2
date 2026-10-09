@@ -177,19 +177,42 @@ impl World {
         Ok(())
     }
 
+    /// Whether a counter of `kind` kept by `keeper` pours drink: a bar does, and a house does
+    /// where its keeper mixes.
+    fn pours(&self, keeper: PlayerId, kind: CounterKind) -> bool { kind == CounterKind::Bar || kind == CounterKind::House && self.has_skill(keeper, SkillName::Mixing) }
+    /// The places of a shift a drink mixed to order by `recipe` takes: its minutes of the
+    /// keeper's hour, at the pack's diners an hour, and never less than one.
+    fn mix_places(&self, recipe: a2_base::ids::RecipeId) -> u16 {
+        let minutes = self.content.recipes[recipe.index()].minutes;
+        u16::try_from(ceil_div(i64::from(minutes) * i64::from(self.content.counters.diners_per_hour), 60).max(1)).unwrap_or(u16::MAX)
+    }
+
     /// `diner` buys a serving of `kind` at `grade` at the counter `keeper` is keeping where the
-    /// diner stands, pays its price to the keeper, and eats or drinks it at once. Refused whole,
-    /// with nothing moved, if any of it cannot be done. Between two diners for the last serving,
+    /// diner stands, pays its price to the keeper, and eats or drinks it at once. A drink the
+    /// keeper does not hold at that grade, and mixes to order, is mixed for them there from the
+    /// keeper's makings, in the places of the shift its minutes take. Refused whole, with
+    /// nothing moved, if any of it cannot be done. Between two diners for the last serving,
     /// whichever's turn is applied first has it: the world applies turns in one order.
     pub(crate) fn order(&mut self, diner: PlayerId, keeper: PlayerId, kind: ItemKindId, grade: u8) -> Result<(), Failure> {
         if diner == keeper || keeper.index() >= self.players.len() { return Err(Failure::InvalidParams); }
         let Some(counter) = self.players[keeper.index()].counter.as_ref() else { return Err(Failure::TargetUnavailable); };
-        let (at, counter_kind) = (counter.at, counter.kind);
+        let (at, counter_kind, shift) = (counter.at, counter.kind, counter.shift);
         if at != self.players[diner.index()].body.location { return Err(Failure::NotAtLocation); }
         if !self.serving_now(keeper) { return Err(Failure::TargetUnavailable); }
         let price = counter.menu.iter().find(|line| line.kind == kind).ok_or(Failure::InvalidParams)?.price;
         if counter_kind == CounterKind::Stall && grade > self.content.counters.stall_grade { return Err(Failure::InvalidParams); }
-        if !self.players[keeper.index()].larder.pantry.iter().any(|held| (held.kind, held.grade) == (kind, grade)) { return Err(Failure::MissingItems); }
+        let stocked = self.players[keeper.index()].larder.pantry.iter().any(|held| (held.kind, held.grade) == (kind, grade));
+        // What is not stocked at that grade is mixed to order, where the counter pours and the drink is one that is mixed.
+        let mixed = match (stocked, self.content.mixed_to_order(kind).map(|recipe| recipe.id)) {
+            (true, _) => None,
+            (false, Some(recipe)) if self.pours(keeper, counter_kind) => {
+                if self.mix_grade(keeper, recipe)? != grade { return Err(Failure::MissingItems); }
+                Some(recipe)
+            }
+            (false, _) => return Err(Failure::MissingItems),
+        };
+        let places = mixed.map_or(1, |recipe| self.mix_places(recipe));
+        if shift < places { return Err(Failure::TargetUnavailable); }
         self.refuse_harmful_food(keeper, kind)?;
         self.eat_refusal(diner, kind)?;
         if self.players[diner.index()].wallet < price { return Err(Failure::InsufficientCol); }
@@ -198,6 +221,7 @@ impl World {
         let held = pantry.iter().find(|held| (held.kind, held.grade) == (kind, grade)).map(|held| held.qty);
         if held.is_none() && pantry.len() >= crate::life::MAX_PANTRY || held == Some(u16::MAX) { return Err(Failure::NoRoom); }
         self.players[keeper.index()].wallet.checked_add(price).ok_or(Failure::InvalidParams)?;
+        if let Some(recipe) = mixed { self.mix_to_order(keeper, recipe)?; }
         // Across the counter: the serving, what is known of who cooked it, and the col.
         let cut = self.lots_cut(keeper, kind, grade, 1);
         self.tuning_transfer_begin(keeper);
@@ -215,10 +239,10 @@ impl World {
         self.note_spent(diner, item_kind, price);
         self.note_earned(keeper, item_kind, price);
         let counter = self.players[keeper.index()].counter.as_mut().expect("checked above");
-        counter.shift -= 1;
+        counter.shift -= places;
         counter.tally.served = counter.tally.served.saturating_add(1);
         counter.tally.takings = counter.tally.takings.saturating_add(price);
-        if self.tuning_trace.is_some() { self.tuning_event(crate::tuning_trace::TuningEvent::Served { time: self.time, keeper, diner, location: at, item: kind, grade, price, counter: counter_kind }); }
+        if self.tuning_trace.is_some() { self.tuning_event(crate::tuning_trace::TuningEvent::Served { time: self.time, keeper, diner, location: at, item: kind, grade, price, counter: counter_kind, mixed: mixed.is_some() }); }
         self.eat_or_drink(diner, kind, grade).expect("what could be eaten was checked");
         let fine = self.content.fare.as_ref().map_or(u8::MAX, |fare| fare.fine_grade);
         // A fine dish is a meal remembered, and the one who served it with it.
@@ -251,14 +275,27 @@ impl World {
     }
 
     /// The counters being kept where a person stands, with what each has to serve, ascending by keeper.
+    /// A drink on a menu that the counter mixes to order is quoted at the grade the keeper would
+    /// mix it at, as many as their makings make at that grade and the shift has places for; a
+    /// stock of it at that grade is quoted with them.
     pub(crate) fn observe_counters_here(&self, player: &Player) -> Vec<CounterQuote> {
         if !self.counters_on() || !player.is_alive() { return Vec::new(); }
         let at = player.body.location;
         let stall_grade = self.content.counters.stall_grade;
         self.players.iter().filter(|keeper| keeper.id != player.id && keeper.counter.as_ref().is_some_and(|counter| counter.at == at) && self.serving_now(keeper.id)).map(|keeper| {
             let counter = keeper.counter.as_ref().expect("filtered");
-            let servings = counter.menu.iter().flat_map(|line| keeper.larder.pantry.iter().filter(move |held| held.kind == line.kind && (counter.kind != CounterKind::Stall || held.grade <= stall_grade))
-                .map(move |held| CounterServing { kind: held.kind, grade: held.grade, qty: held.qty, price: line.price })).collect();
+            let mut servings: Vec<CounterServing> = counter.menu.iter().flat_map(|line| keeper.larder.pantry.iter().filter(move |held| held.kind == line.kind && (counter.kind != CounterKind::Stall || held.grade <= stall_grade))
+                .map(move |held| CounterServing { kind: held.kind, grade: held.grade, qty: held.qty, price: line.price, mixed: false })).collect();
+            if self.pours(keeper.id, counter.kind) {
+                for line in &counter.menu {
+                    let Some((recipe, grade, _)) = self.mixable(keeper.id, line.kind, 1) else { continue; };
+                    let Some((_, _, count)) = self.mixable(keeper.id, line.kind, counter.shift / self.mix_places(recipe)) else { continue; };
+                    match servings.iter_mut().find(|serving| (serving.kind, serving.grade) == (line.kind, grade)) {
+                        Some(stocked) => stocked.qty = stocked.qty.saturating_add(count),
+                        None => servings.push(CounterServing { kind: line.kind, grade, qty: count, price: line.price, mixed: true }),
+                    }
+                }
+            }
             CounterQuote { keeper: keeper.id, kind: counter.kind, servings, places: counter.shift }
         }).collect()
     }

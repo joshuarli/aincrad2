@@ -130,7 +130,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 32,
+  "protocol": 33,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -294,7 +294,13 @@ the counter is not being kept or its shift is full, `missing-items` when the kee
 serving of that kind and grade, `insufficient-col`, `invalid-params` off the menu or above a
 stall's grade, `harmful-food` when the keeper knows it harms, and the refusals of `consume`).
 The price passes from diner to keeper. Two diners for the last serving: whichever's turn is
-applied first has it. A counter closes when its keeper travels from it, dies, loses the home
+applied first has it. A drink on the menu of a counter that pours (a bar, or a house whose
+keeper mixes) that the keeper holds none of at the grade asked, and that is mixed to order (a
+drink of the mixing craft made at once at a kitchen without a cask), is mixed in the order
+from the keeper's makings: checked as `make` checks it with the counter as the station (no
+fee), it must come out at the grade asked (`missing-items` otherwise, or without the makings;
+`missing-skill`; `not-allowed-here` for a keeper too drunk to work), and it takes the places
+of the shift its minutes do (`target-unavailable` when fewer are left). A counter closes when its keeper travels from it, dies, loses the home
 a house stands in, or cannot pay a stall's next day.
 
 Private willingness is set by acts and read by nobody else: `set-support-availability`
@@ -377,8 +383,10 @@ that can be seen and are barred (with the boss that bars them, if one does); the
 crime board; and daily life here (weather, waters, bulk prices, beds and dwellings,
 stations, pastimes, who tends the hurt, the game of the place that is in season with
 the head left of each, `life.game: [{game, head}]`, absent from an older observation, and the counters being kept here, each with its
-keeper, kind, the servings on its menu the keeper has with their grade, count and price, and
-the places left in the shift). These are absent when no such service is
+keeper, kind, the servings on its menu the keeper has with their grade, count and price,
+`mixed` marking a drink the keeper does not stock and would mix to order, quoted at the grade
+it would come out at and as many as their makings make at it, and the places left in the
+shift). These are absent when no such service is
 visible and reveal no distant vendors or inventories. A person with a crime mark sees
 a town's services closed to them. Accepted and completed quests stay in `self.quests`
 away from their giver, with the known location, required material and quantity, and

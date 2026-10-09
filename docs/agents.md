@@ -359,6 +359,11 @@ cook there most cheaply a serving, priced at that serving's share of the makings
 `markup` for the work (a stall's capped). A keeper cooks for the counter while it holds less than an hour's diners,
 keeps it for an hour or two while there is something to serve, sets the price again when the stock is out, and closes it when
 the craft leaves their slot; a mixer holding drink opens the town's bar of an evening, pouring at the shops' price. A
+bartender also offers each drink mixed to order (a mixing recipe made at once at a kitchen, without a cask) that the
+makings they hold make, priced at what those makings cost at the shelves here with the pack's `markup`, never under a
+shop's price for the drink; a mixer in a town's evening with nothing to pour lays in, out of what is spare, the makings
+of an hour's rounds of the cheapest such drink the shelves here make possible and opens the bar to mix it, and a bar
+run dry lays them in again and keeps on. Someone too drunk to work mixes nothing. A
 cook values a shopfront in a home as they value a kitchen.
 
 **Making and brewing.** A maker buys the makings of their next piece, and pays a station's hours for practice,

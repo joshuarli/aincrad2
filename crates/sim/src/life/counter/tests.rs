@@ -78,7 +78,7 @@ fn a_stall_opens_in_a_town_for_its_pitch_and_serves_a_diner_only_while_it_is_kep
     assert!(world.observe(Q).here.life.counters.is_empty());
     shift(&mut world, 1);
     let quote = world.observe(Q).here.life.counters;
-    assert_eq!(quote, [CounterQuote { keeper: P, kind: CounterKind::Stall, servings: vec![CounterServing { kind: dish, grade: 1, qty: 2, price: 4 }], places: rules.diners_per_hour }]);
+    assert_eq!(quote, [CounterQuote { keeper: P, kind: CounterKind::Stall, servings: vec![CounterServing { kind: dish, grade: 1, qty: 2, price: 4, mixed: false }], places: rules.diners_per_hour }]);
     let (keeper_wallet, diner_wallet) = (world.players[P.index()].wallet, world.players[Q.index()].wallet);
     order(&mut world, Q, dish, 1).unwrap();
     assert_eq!((world.players[P.index()].wallet, world.players[Q.index()].wallet), (keeper_wallet + 4, diner_wallet - 4), "paid on the spot, diner to keeper");
@@ -351,4 +351,111 @@ fn a_fine_dish_served_at_a_counter_is_told_and_the_diner_remembers_who_served_it
     // A plain serving is routine: counted, not told, not remembered.
     order(&mut world, R, dish, 1).unwrap();
     assert_eq!(told(&world, "counter-meal").len(), 1);
+}
+
+/// P mixes drinks and keeps the town's bar for an hour with a cider, sugar and two apples to
+/// hand and no punch made; and someone here old enough to drink.
+fn bar_with_makings(diners_per_hour: u16) -> (World, PlayerId) {
+    let mut world = world();
+    std::sync::Arc::make_mut(&mut world.content).counters.diners_per_hour = diners_per_hour;
+    let of_age = world.content.fare.as_ref().unwrap().drinking_age;
+    let here = world.players[P.index()].body.location;
+    let drinker = world.players.iter().find(|person| person.id != P && person.body.location == here && person.sheet.age >= of_age).expect("someone old enough to drink").id;
+    let mixing = world.content.runtime.skill(SkillName::Mixing).unwrap();
+    world.players[P.index()].slots[1] = Some(mixing);
+    world.players[P.index()].proficiency.insert(mixing, a2_base::Permille::new(200));
+    give(&mut world, P, "Rough Cider", 3, 1);
+    give(&mut world, P, "Sugar", 2, 1);
+    give(&mut world, P, "Crab Apples", 2, 2);
+    let punch = kind(&world.content, "Cider Punch");
+    act(&mut world, P, Act::OpenCounter { kind: CounterKind::Bar, menu: menu(punch, 20) }).unwrap();
+    shift(&mut world, 1);
+    (world, drinker)
+}
+/// The punch as the bar quotes it to `drinker`.
+fn punch_quoted(world: &World, drinker: PlayerId) -> Option<CounterServing> {
+    let punch = kind(&world.content, "Cider Punch");
+    world.observe(drinker).here.life.counters.iter().flat_map(|quote| quote.servings.clone()).find(|serving| serving.kind == punch)
+}
+
+#[test]
+fn a_bar_mixes_to_order_a_drink_it_does_not_stock_from_its_keepers_makings() {
+    let (mut world, drinker) = bar_with_makings(6);
+    let punch = kind(&world.content, "Cider Punch");
+    assert!(held(&world, P, "Cider Punch").is_empty(), "nothing of it is stocked");
+    let serving = punch_quoted(&world, drinker).expect("the punch is offered");
+    assert!(serving.mixed && serving.qty == 1 && serving.price == 20, "{serving:?}: one, mixed to order from what is to hand");
+    let mixing_at = crate::life::crafting::CRAFTS.iter().position(|name| *name == SkillName::Mixing).unwrap();
+    let works = world.players[P.index()].making.works.made[mixing_at].iter().sum::<u16>();
+    let (keeper_wallet, places) = (world.players[P.index()].wallet, world.players[P.index()].counter.as_ref().unwrap().shift);
+    world.players[drinker.index()].activity = None;
+    let report = world.apply(drinker, Turn { acts: vec![Act::Order { keeper: P, kind: punch, grade: serving.grade }], action: Action::Wait { minutes: 1 } });
+    assert!(report.act_failures.is_empty(), "{report:?}");
+    assert!(held(&world, P, "Rough Cider").is_empty() && held(&world, P, "Sugar").is_empty() && held(&world, P, "Crab Apples").is_empty(), "the makings went into it");
+    assert!(held(&world, drinker, "Cider Punch").is_empty(), "drunk at the bar, not carried off");
+    assert!(world.players[drinker.index()].larder.drunk_today > 0);
+    assert_eq!(world.players[P.index()].wallet, keeper_wallet + 20, "paid on the spot");
+    assert_eq!(world.players[P.index()].counter.as_ref().unwrap().shift, places - 1, "a ten-minute mix is one place of an hour that serves six");
+    assert_eq!(world.players[P.index()].making.works.made[mixing_at].iter().sum::<u16>(), works + 1, "it is a piece of the keeper's mixing");
+    // With the makings spent and nothing of it left over, there is no second.
+    if held(&world, P, "Cider Punch").is_empty() {
+        assert!(punch_quoted(&world, drinker).is_none());
+        world.players[drinker.index()].activity = None;
+        let report = world.apply(drinker, Turn { acts: vec![Act::Order { keeper: P, kind: punch, grade: serving.grade }], action: Action::Wait { minutes: 1 } });
+        assert_eq!(report.act_failures, [(0, Failure::MissingItems)]);
+    }
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_mix_the_keeper_cannot_make_is_refused_with_nothing_moved() {
+    let order_punch = |world: &mut World, drinker: PlayerId, grade: u8| {
+        let punch = kind(&world.content, "Cider Punch");
+        world.players[drinker.index()].activity = None;
+        let report = world.apply(drinker, Turn { acts: vec![Act::Order { keeper: P, kind: punch, grade }], action: Action::Wait { minutes: 1 } });
+        report.act_failures.into_iter().next().map_or(Ok(()), |(_, failure)| Err(failure))
+    };
+    let state = |world: &World, drinker: PlayerId| (world.players[drinker.index()].wallet, world.players[P.index()].wallet, world.players[P.index()].larder.pantry.clone(), world.players[P.index()].counter.as_ref().unwrap().shift);
+    // At a grade it would not come out at.
+    let (mut world, drinker) = bar_with_makings(6);
+    let grade = punch_quoted(&world, drinker).unwrap().grade;
+    let before = state(&world, drinker);
+    assert_eq!(order_punch(&mut world, drinker, if grade == 5 { 4 } else { grade + 1 }), Err(Failure::MissingItems));
+    assert_eq!(state(&world, drinker), before, "nothing moved");
+    // Short of a making.
+    let sugar = kind(&world.content, "Sugar");
+    world.take_graded(P, sugar, 2, 1, Some(crate::ledger::Loss::Discarded)).unwrap();
+    assert!(punch_quoted(&world, drinker).is_none(), "not offered without its makings");
+    let before = state(&world, drinker);
+    assert_eq!(order_punch(&mut world, drinker, grade), Err(Failure::MissingItems));
+    assert_eq!(state(&world, drinker), before);
+    // Too drunk to mix.
+    let (mut world, drinker) = bar_with_makings(6);
+    let drunk = world.content.fare.as_ref().unwrap().drunk;
+    world.apply_condition(P, drunk, 1);
+    let before = state(&world, drinker);
+    assert_eq!(order_punch(&mut world, drinker, grade), Err(Failure::NotAllowedHere));
+    assert_eq!(state(&world, drinker), before);
+    // Without the craft in a slot.
+    let (mut world, drinker) = bar_with_makings(6);
+    world.players[P.index()].slots[1] = None;
+    assert_eq!(order_punch(&mut world, drinker, grade), Err(Failure::MissingSkill));
+    world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_mix_spends_the_shift_by_its_minutes() {
+    // Twelve an hour: ten minutes of mixing is two places, and a shift with one left cannot take it.
+    let (mut world, drinker) = bar_with_makings(12);
+    let serving = punch_quoted(&world, drinker).unwrap();
+    assert_eq!(world.players[P.index()].counter.as_ref().unwrap().shift, 12);
+    world.players[P.index()].counter.as_mut().unwrap().shift = 1;
+    assert!(punch_quoted(&world, drinker).is_none(), "no places enough to mix it in");
+    world.players[drinker.index()].activity = None;
+    let report = world.apply(drinker, Turn { acts: vec![Act::Order { keeper: P, kind: serving.kind, grade: serving.grade }], action: Action::Wait { minutes: 1 } });
+    assert_eq!(report.act_failures, [(0, Failure::TargetUnavailable)]);
+    world.players[P.index()].counter.as_mut().unwrap().shift = 12;
+    order(&mut world, drinker, serving.kind, serving.grade).unwrap();
+    assert_eq!(world.players[P.index()].counter.as_ref().unwrap().shift, 10);
+    world.validate_invariants().unwrap();
 }

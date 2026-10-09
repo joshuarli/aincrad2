@@ -25,9 +25,10 @@ contract! {
     pub struct MenuLine { pub kind: ItemKindId, pub price: u32 }
 
     /// A serving to be had at a counter now: the kind, its grade, how many the keeper has
-    /// and the price.
+    /// and the price. A `mixed` serving is a drink the keeper does not stock and mixes to
+    /// order from the makings they hold: `qty` is how many those makings make at this grade.
     #[derive(Copy)]
-    pub struct CounterServing { pub kind: ItemKindId, pub grade: u8, pub qty: u16, pub price: u32 }
+    pub struct CounterServing { pub kind: ItemKindId, pub grade: u8, pub qty: u16, pub price: u32, #[serde(default)] pub mixed: bool }
 
     /// A counter where the person stands whose keeper is serving now, with the servings on
     /// its menu that the keeper has and the places left in the shift.
@@ -62,8 +63,8 @@ mod tests {
         assert_eq!(serde_json::to_value(&action).unwrap(), serde_json::json!({"keep-counter":{"hours":2}}));
         assert_eq!(serde_json::to_value(Failure::HarmfulFood).unwrap(), serde_json::json!("harmful-food"));
         for &kind in CounterKind::ALL { assert_eq!(serde_json::to_value(kind).unwrap(), serde_json::json!(kind.name())); }
-        let quote = CounterQuote { keeper: PlayerId(3), kind: CounterKind::Bar, servings: vec![CounterServing { kind: ItemKindId(9), grade: 3, qty: 2, price: 5 }], places: 4 };
-        assert_eq!(serde_json::to_value(&quote).unwrap(), serde_json::json!({"keeper":3,"kind":"bar","servings":[{"kind":9,"grade":3,"qty":2,"price":5}],"places":4}));
+        let quote = CounterQuote { keeper: PlayerId(3), kind: CounterKind::Bar, servings: vec![CounterServing { kind: ItemKindId(9), grade: 3, qty: 2, price: 5, mixed: true }], places: 4 };
+        assert_eq!(serde_json::to_value(&quote).unwrap(), serde_json::json!({"keeper":3,"kind":"bar","servings":[{"kind":9,"grade":3,"qty":2,"price":5,"mixed":true}],"places":4}));
         assert!(serde_json::from_value::<Act>(serde_json::json!({"order":{"keeper":3,"kind":4}})).is_err(), "a serving is ordered by its grade");
     }
 

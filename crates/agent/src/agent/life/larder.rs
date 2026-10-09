@@ -993,7 +993,7 @@ mod tests {
     /// A counter being kept where the person stands, serving bread at four col.
     fn counter_here(actor: &mut Observation, table: &Table, qty: u16, places: u16) -> PlayerId {
         let keeper = PlayerId(7);
-        actor.here.life.counters = vec![CounterQuote { keeper, kind: CounterKind::Stall, servings: vec![CounterServing { kind: table.bread, grade: 2, qty, price: 4 }], places }];
+        actor.here.life.counters = vec![CounterQuote { keeper, kind: CounterKind::Stall, servings: vec![CounterServing { kind: table.bread, grade: 2, qty, price: 4, mixed: false }], places }];
         keeper
     }
     /// The counter rules a pack with counters has, and a cook's slot for whoever the test makes a cook.

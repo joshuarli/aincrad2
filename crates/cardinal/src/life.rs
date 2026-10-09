@@ -523,7 +523,11 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 let recipe=pack.recipes.iter().find(|def|def.name==name).expect("compiled recipe");
                 if let Some((key,_))=recipe.keys.iter().find(|(key,_)|keys.binary_search(key).is_err()) {return refuse(format!("it asks for the key {}, which is not a key",called(*key)));}
                 if let Made::Tempering {plus,..}=recipe.makes && pack.recipes.iter().any(|other|other.id!=recipe.id && matches!(other.makes,Made::Tempering {plus:same,..} if same==plus)) {return refuse(format!("another recipe tempers to +{plus} as well"));}
-                if let Some(asked)=recipe.ingredients.iter().find_map(|(need,_)|match need {IngredientNeed::Item(asked) if ingredients.binary_search(asked).is_err() && fish.binary_search(asked).is_err() && keys.binary_search(asked).is_err()=>Some(*asked),_=>None}) {return refuse(format!("its ingredient {} is not an ingredient, a fish or a key",called(asked)));}
+                // A drink goes into another drink only where that one is mixed at once and needs no cask: a drink mixed to order.
+                let a_drink=|asked:&ItemKindId|drinks.binary_search(asked).is_ok();
+                let mixes=matches!(recipe.makes,Made::Item(kind) if a_drink(&kind)) && recipe.batch_days==0 && !recipe.needs_cask;
+                if let Some(asked)=recipe.ingredients.iter().find_map(|(need,_)|match need {IngredientNeed::Item(asked) if a_drink(asked) && !mixes=>Some(*asked),_=>None}) {return refuse(format!("its ingredient {} is a drink, which goes only into a drink mixed at once without a cask",called(asked)));}
+                if let Some(asked)=recipe.ingredients.iter().find_map(|(need,_)|match need {IngredientNeed::Item(asked) if ingredients.binary_search(asked).is_err() && fish.binary_search(asked).is_err() && keys.binary_search(asked).is_err() && !a_drink(asked)=>Some(*asked),_=>None}) {return refuse(format!("its ingredient {} is not an ingredient, a fish, a key or a drink",called(asked)));}
                 for (need,_) in &recipe.ingredients {
                     if let IngredientNeed::Item(asked)=need && let Some(step)=pack.hazard(*asked).and_then(|hazard|hazard.prepare) && pack.made_to_swallow(recipe.id) && !pack.performs(recipe.id,step) {return refuse(format!("its ingredient {} has to be prepared by a {} step, which the recipe lacks",called(*asked),step.name()));}
                 }

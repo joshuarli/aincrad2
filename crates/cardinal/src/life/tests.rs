@@ -201,7 +201,7 @@ fn a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong() {
         ("catch \"Test Perch\"","catch \"Test Barley\"","it catches Test Barley, which is not a fish"),
         ("bait=\"Test Grubs\"","bait=\"Test Barley\"","Test Barley is not an ingredient of the bait group"),
         ("key \"Test Fang\" 1","key \"Test Barley\" 1","it asks for the key Test Barley, which is not a key"),
-        ("ingredient \"Test Perch\" 2","ingredient \"Test Bed\" 2","its ingredient Test Bed is not an ingredient, a fish or a key"),
+        ("ingredient \"Test Perch\" 2","ingredient \"Test Bed\" 2","its ingredient Test Bed is not an ingredient, a fish, a key or a drink"),
         ("    teaches \"test-cook-stew\"\n","","recipe test-cook-stew: it is in-book Test Primer, which is not a book that teaches it"),
         ("opens \"Test King\"","opens \"Test Barley\"","it opens Test Barley, which is not a fish"),
         ("    book \"Test Primer\"\n","    book \"Test Bed\"\n","its book Test Bed is not a book"),
@@ -535,4 +535,19 @@ fn a_towns_cellars_give_its_drinks_a_character_and_brewing_has_one_set_of_rules(
         let error=changed(file,from,to).unwrap_err();
         assert!(error.contains(said),"{error}");
     }
+}
+
+#[test]
+fn a_drink_is_an_ingredient_only_of_a_drink_mixed_at_once() {
+    let fixture=Fixture::new();
+    let pack=crate::compile(&fixture.dir).unwrap();
+    let item=|name:&str|pack.items.iter().find(|item|item.name==name).unwrap().id;
+    let (punch,cider)=(item("Cider Punch"),item("Rough Cider"));
+    let recipe=pack.mixed_to_order(punch).expect("a punch is mixed to order");
+    assert_eq!(recipe.ingredients.first().map(|(need,_)|*need),Some(IngredientNeed::Item(cider)),"the drink it is mixed from comes first, so its grade is the punch's main making");
+    assert!(pack.mixed_to_order(cider).is_none(),"what stands in a cask is stocked, never mixed to order");
+    assert!(pack.mixed_to_order(item("Green Tea")).is_some(),"a kitchen drink is mixed to order");
+    // A drink laid down to stand takes no drink.
+    let error=changed("drinks.kdl","ingredient \"Hops\" 1","ingredient \"Rough Cider\" 1").unwrap_err();
+    assert!(error.contains("is a drink, which goes only into a drink mixed at once without a cask"),"{error}");
 }

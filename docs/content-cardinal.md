@@ -763,6 +763,10 @@ for other behavior and adds no per-agent state.
   on an ingredient or a fish; `prepare` needs `raw-risk`. A food or drink recipe that names a prepared
   ingredient carries the same `step`; a `step` must prepare something the recipe asks for, and only a
   food or drink recipe has one. A pack with look-alike doubles has the `ingredient-harm` fact.
+- **What a recipe is made of.** An `ingredient` names an ingredient, a fish, a key or a drink; a
+  drink only in a recipe that makes a drink at once with no cask (a drink mixed from another, as a
+  punch is of cider). A drink of the mixing craft made at once at a kitchen with no cask is one a
+  bar mixes to order (`Content::mixed_to_order`).
 - **Gardens.** One `garden "rules"` block names the four seasons once each by the day of the year
   they begin; a `soil` bears a positive share. A `crop` is named for the ingredient it yields (no
   two crops yield the same one), is sown from an item of kind `seed` that sows nothing else, names

@@ -216,6 +216,7 @@ Counted from the day the floor opens (day 0 for the first).
 | Meals served at counters (houses, stalls and bars), per living person per week | at least 1 | at least 2 | at least 3 |
 | Counters standing: houses, stalls and bars | at least 1 | at least 3 | at least 5 |
 | Drinks poured over a counter, of drinks drunk | at least 1% | at least 3% | at least 5% |
+| Drinks mixed to order, of drinks poured over a counter | n/a | at least 5% | at least 10% |
 
 At 200 players about 1% of meals eaten were player-cooked and about 1% of fish caught
 went into a recipe. Those two rows are where the economy is known to be idle today.
@@ -236,7 +237,10 @@ meal, the same meals the fresh-meal share counts; its details name how many peop
 fed so. Meals served at counters counts the dishes sold at houses, stalls and bars, per
 living person; counters standing counts the counters the living keep on the day; drinks
 poured over a counter is of every drink drunk, bottled or made. The bands of all four are
-starting proposals to be fixed against the first measured run.
+starting proposals to be fixed against the first measured run. Drinks mixed to order (a
+watch) counts, over the same seven days, the drinks a counter's keeper mixed from their
+makings when the drink was ordered, of every drink served at a counter; its bands are a
+proposal made before any measurement, and day 7 is not read.
 
 ## Cohesion
 

@@ -113,6 +113,15 @@ impl Content {
     pub fn bespoke(&self, recipe: &RecipeDef) -> bool {
         match recipe.makes { Made::Tempering { .. } => true, Made::Item(kind) => self.items[kind.index()].kind == ItemKind::Prosthetic, Made::Part(_) => false }
     }
+    /// The recipe by which a bar mixes a drink to order, if the drink is one that is: a
+    /// drink of the mixing craft made at once at a kitchen, with no cask, so it can be made
+    /// across the counter while the drinker waits. What stands for days is stocked, never
+    /// mixed to order.
+    pub fn mixed_to_order(&self, kind: ItemKindId) -> Option<&RecipeDef> {
+        let mixing = self.runtime.skill(crate::runtime::SkillName::Mixing)?;
+        if self.items.get(kind.index())?.kind != ItemKind::Drink { return None; }
+        self.recipes.iter().find(|recipe| recipe.makes == Made::Item(kind) && recipe.craft == mixing && recipe.batch_days == 0 && !recipe.needs_cask && recipe.station == Station::Kitchen)
+    }
     /// Whether a recipe asks, besides what it lists, for one of the keys tempering may
     /// ask for: every tempering that is rare work or better does.
     pub fn asks_tempering_key(&self, recipe: &RecipeDef) -> bool { matches!(recipe.makes, Made::Tempering { .. }) && recipe.tier >= ItemRarity::Rare }
