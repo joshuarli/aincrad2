@@ -1,0 +1,286 @@
+pack "story"
+
+// The shapes of work done for other people's tables and cellars: cooks at their counters,
+// apprentices who became masters, gardens that came back, a brewer's casks carried on. Each
+// is to be tried against saved runs before it is trusted; one that matches in no world, or
+// in more than a tenth of lives, is rewritten or dropped.
+
+// Five different people came to one keeper's counter for a fine dish. A counter's meal is
+// told only when the dish served was fine, so this is a cook people came back for.
+storylet "the-cook-everyone-waits-for" {
+    kind "observe"
+    stage "meal" {
+        kind "counter-meal"
+        bind "keeper" "k"
+        bind "diner" "d"
+    }
+    per "k"
+    distinct "d"
+    at-least 5
+    cast "k"
+    weight 850
+    told "k" "Kept a counter that five different people came to for a fine dish."
+    history "work" "By day {last-day}, five different people had come to {k}'s counter for a fine dish."
+}
+
+fixture "the-cook-everyone-waits-for" {
+    event "m1" kind="counter-meal" day=1 { keeper 1; diner 11; dish-kind 0 }
+    event "m2" kind="counter-meal" day=2 { keeper 1; diner 12; dish-kind 0 }
+    event "back" kind="counter-meal" day=3 { keeper 1; diner 11; dish-kind 0 }
+    event "m3" kind="counter-meal" day=4 { keeper 1; diner 13; dish-kind 0 }
+    event "m4" kind="counter-meal" day=5 { keeper 1; diner 14; dish-kind 0 }
+    event "elsewhere" kind="counter-meal" day=5 minute=30 { keeper 2; diner 15; dish-kind 0 }
+    event "m5" kind="counter-meal" day=6 { keeper 1; diner 15; dish-kind 0 }
+    expect "m5" 1
+    miss "back" at="tally"
+    miss "m4" at="tally"
+    miss "elsewhere" at="tally"
+}
+
+// One diner went back to the same counter for a fine dish a third time: a regular.
+storylet "a-regular-at-the-counter" {
+    kind "observe"
+    stage "meal" {
+        kind "counter-meal"
+        bind "keeper" "k"
+        bind "diner" "d"
+        bind "event" "m"
+    }
+    per "d" "k"
+    distinct "m"
+    at-least 3
+    cast "d" "k"
+    weight 700
+    told "d" "Went back to {k}'s counter for a fine dish, three times over." many="Went back again and again for fine dishes, to {others}."
+    told "k" "Had {d} come back to their counter for a fine dish, three times over."
+    history "company" "{d} came back to {k}'s counter for a fine dish a third time on day {last-day}."
+}
+
+fixture "a-regular-at-the-counter" {
+    event "first" kind="counter-meal" day=1 { keeper 1; diner 2; dish-kind 0 }
+    event "second" kind="counter-meal" day=3 { keeper 1; diner 2; dish-kind 0 }
+    event "elsewhere" kind="counter-meal" day=4 { keeper 3; diner 2; dish-kind 0 }
+    event "third" kind="counter-meal" day=6 { keeper 1; diner 2; dish-kind 0 }
+    expect "third" 2 1
+    miss "second" at="tally"
+    miss "elsewhere" at="tally"
+}
+
+// Someone who began cooking at a street stall opened a house of their own. A counter's
+// kind is recorded as a number: 0 a house, 1 a street stall, 2 a bar. A keeper who goes
+// back and forth is told once; the later turns are repeats.
+storylet "from-a-stall-to-a-house" {
+    kind "observe"
+    stage "stall" {
+        kind "counter-opened"
+        bind "keeper" "k"
+        where "eq(counter, 1)"
+    }
+    stage "house" {
+        kind "counter-opened"
+        bind "keeper" "k"
+        where "eq(counter, 0)"
+    }
+    unless "housed" {
+        kind "counter-opened"
+        bind "keeper" "k"
+        where "eq(counter, 0)"
+        between "stall" "house"
+    }
+    cast "k"
+    weight 750
+    cooldown-minutes 259200
+    told "k" "Began cooking at a street stall and opened a house of their own on day {house.day}."
+    history "work" "{k} began at a street stall on day {stall.day}, and on day {house.day} opened a house of their own."
+}
+
+fixture "from-a-stall-to-a-house" {
+    event "stall" kind="counter-opened" day=1 { keeper 1; counter 1 }
+    event "house" kind="counter-opened" day=9 { keeper 1; counter 0 }
+    event "again" kind="counter-opened" day=10 { keeper 1; counter 0 }
+    event "born-to-it" kind="counter-opened" day=11 { keeper 2; counter 0 }
+    expect "house" 1
+    miss "again" at="unless housed"
+    miss "born-to-it" at="stall"
+}
+
+// An apprentice who finished a term in cooking, and had kept no counter since the term
+// began, opened one of their own.
+storylet "a-cook-of-their-own" {
+    kind "observe"
+    stage "bound" {
+        kind "apprenticed"
+        bind "master" "m"
+        bind "apprentice" "a"
+        bind "term" "t"
+    }
+    stage "graduated" {
+        kind "apprentice-graduated"
+        bind "master" "m"
+        bind "apprentice" "a"
+        bind "term" "t"
+        where "eq(skill, skill:cooking)"
+    }
+    stage "opened" {
+        kind "counter-opened"
+        bind "keeper" "a"
+    }
+    unless "already" {
+        kind "counter-opened"
+        bind "keeper" "a"
+        between "bound" "opened"
+    }
+    cast "a" "m"
+    weight 800
+    told "a" "Learned to cook under {m}, and on day {opened.day} opened a counter of their own."
+    told "m" "Taught {a} to cook, and {a} went on to keep a counter of their own."
+    history "work" "{a} learned to cook under {m}, finished the term on day {graduated.day} and opened a counter on day {opened.day}."
+}
+
+fixture "a-cook-of-their-own" {
+    event "bound" kind="apprenticed" day=1 { master 1; apprentice 2; term 0; skill "cooking" }
+    event "smith-bound" kind="apprenticed" day=1 minute=10 { master 3; apprentice 4; term 1; skill "smithing" }
+    event "done" kind="apprentice-graduated" day=15 { master 1; apprentice 2; term 0; skill "cooking"; lessons 7 }
+    event "smith-done" kind="apprentice-graduated" day=15 minute=10 { master 3; apprentice 4; term 1; skill "smithing"; lessons 7 }
+    event "opened" kind="counter-opened" day=16 { keeper 2; counter 1 }
+    event "smith-stall" kind="counter-opened" day=16 minute=10 { keeper 4; counter 1 }
+    event "reopened" kind="counter-opened" day=17 { keeper 2; counter 1 }
+    expect "opened" 2 1
+    miss "reopened" at="unless already"
+    miss "smith-stall" at="graduated"
+}
+
+// Someone who finished a term under a master came in time to be known for pupils of their
+// own in the same trade: a line of masters.
+storylet "a-pupil-who-took-pupils" {
+    kind "observe"
+    stage "graduated" {
+        kind "apprentice-graduated"
+        bind "master" "m"
+        bind "apprentice" "a"
+        bind "skill" "s"
+    }
+    stage "known" {
+        kind "master-of-pupils"
+        bind "master" "a"
+        bind "skill" "s"
+    }
+    cast "a" "m"
+    weight 850
+    told "a" "Learned their trade under {m}, and in time was known for pupils of their own."
+    told "m" "Trained {a}, who in time was known for pupils of their own."
+    history "work" "{a}, who had learned under {m}, was known by day {known.day} for pupils of their own."
+}
+
+fixture "a-pupil-who-took-pupils" {
+    event "learned" kind="apprentice-graduated" day=1 { master 1; apprentice 2; term 0; skill "smithing"; lessons 6 }
+    event "known" kind="master-of-pupils" day=60 { master 2; skill "smithing"; pupils 3 }
+    event "other-trade" kind="master-of-pupils" day=61 { master 2; skill "cooking"; pupils 3 }
+    event "self-taught" kind="master-of-pupils" day=62 { master 5; skill "smithing"; pupils 3 }
+    expect "known" 2 1
+    miss "other-trade" at="graduated"
+    miss "self-taught" at="graduated"
+}
+
+// A host sat a guest down to a meal at their table, and within a day was mourning them.
+storylet "the-last-meal-at-their-table" {
+    kind "observe"
+    stage "meal" {
+        kind "hosted-meal"
+        bind "host" "h"
+        bind "guest" "v"
+    }
+    stage "loss" {
+        kind "grief"
+        bind "mourner" "h"
+        bind "deceased" "v"
+        within "meal" days=1
+    }
+    cast "h" "v"
+    weight 850
+    told "h" "Sat {v} down to a meal at their table, and within a day was mourning them."
+    history "consequences" "On day {meal.day}, {h} fed {v} at their table; by day {loss.day}, {h} was mourning them."
+}
+
+fixture "the-last-meal-at-their-table" {
+    event "supper" kind="hosted-meal" day=3 minute=600 { host 1; guest 2; dish-kind 0 }
+    event "long-ago" kind="hosted-meal" day=3 minute=610 { host 3; guest 4; dish-kind 0 }
+    event "mourned" kind="grief" day=4 { mourner 1; deceased 2; stress 200 }
+    event "late" kind="grief" day=9 { mourner 3; deceased 4; stress 200 }
+    event "never-fed" kind="grief" day=9 minute=5 { mourner 5; deceased 2; stress 200 }
+    expect "mourned" 1 2
+    miss "late" at="meal"
+    miss "never-fed" at="meal"
+}
+
+// A gardener lost a crop to blight and brought a crop of the same thing in afterwards. A
+// lost crop's cause is recorded as a number: 0 frost, 1 drought, 2 neglect, 3 blight, 4 the
+// plot lost.
+storylet "a-crop-lost-to-blight-and-grown-again" {
+    kind "observe"
+    stage "blighted" {
+        kind "crop-lost"
+        bind "gardener" "g"
+        bind "produce" "p"
+        where "eq(cause, 3)"
+    }
+    stage "harvest" {
+        kind "crop-harvested"
+        bind "gardener" "g"
+        bind "produce" "p"
+    }
+    unless "since" {
+        kind "crop-harvested"
+        bind "gardener" "g"
+        bind "produce" "p"
+        between "blighted" "harvest"
+    }
+    cast "g"
+    weight 650
+    told "g" "Lost their {p} to blight, and brought a crop of it in afterwards."
+    history "work" "{g} lost a crop of {p} to blight on day {blighted.day} and brought one in on day {harvest.day}."
+}
+
+fixture "a-crop-lost-to-blight-and-grown-again" {
+    event "blighted" kind="crop-lost" day=10 { gardener 1; produce 0; cause 3 }
+    event "frosted" kind="crop-lost" day=10 minute=5 { gardener 2; produce 0; cause 0 }
+    event "harvest" kind="crop-harvested" day=30 { gardener 1; produce 0; count 6 }
+    event "after-frost" kind="crop-harvested" day=31 { gardener 2; produce 0; count 4 }
+    event "next-year" kind="crop-harvested" day=60 { gardener 1; produce 0; count 6 }
+    expect "harvest" 1
+    miss "next-year" at="unless since"
+    miss "after-frost" at="blighted"
+}
+
+// An heir came into the drink a brewer left standing, and laid drink down of their own.
+storylet "carried-on-the-brewing" {
+    kind "observe"
+    stage "left" {
+        kind "batch-inherited"
+        bind "heir" "h"
+        bind "deceased" "d"
+    }
+    stage "laid" {
+        kind "brewery-opened"
+        bind "brewer" "h"
+    }
+    unless "again" {
+        kind "brewery-opened"
+        bind "brewer" "h"
+        between "left" "laid"
+    }
+    cast "h" "d"
+    weight 800
+    told "h" "Came into the casks {d} left standing, and laid down drink of their own."
+    history "consequences" "{h} came into the casks {d} left standing on day {left.day}, and laid down drink of their own on day {laid.day}."
+}
+
+fixture "carried-on-the-brewing" {
+    event "left" kind="batch-inherited" day=20 { heir 2; deceased 1; recipe 0 }
+    event "laid" kind="brewery-opened" day=25 { brewer 2; recipe 0 }
+    event "elsewhere" kind="brewery-opened" day=30 { brewer 2; recipe 0 }
+    event "own" kind="brewery-opened" day=31 { brewer 3; recipe 0 }
+    expect "laid" 2 1
+    miss "elsewhere" at="unless again"
+    miss "own" at="left"
+}
