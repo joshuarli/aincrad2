@@ -223,6 +223,8 @@ impl World {
             Truth::RaidMeeting=>self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")),
             Truth::RaidMeetingLocation=>self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).and_then(|c|c.location).map(|at|i32::from(at.0)),
             Truth::DwellingHolder=>self.dwelling_holder(key.a),
+            Truth::TavernStanding=>self.tavern_standing(LocationId(u16::try_from(key.a).ok()?)),
+            Truth::TavernGuild=>self.tavern_at(LocationId(u16::try_from(key.a).ok()?)).and_then(|index|self.taverns[index].guild).map(|group|i32::try_from(group.0).expect("a group fits a fact")),
             Truth::StockPrice=>self.stock_price(LocationId(u16::try_from(key.a).ok()?),*a2_base::Stock::ALL.get(usize::try_from(key.b).ok()?)?).map(|price|i32::try_from(price).expect("a price fits a fact")),
             Truth::KeySource=>self.content.key(ItemKindId(u16::try_from(key.a).ok()?)).and_then(|key|self.key_source(key)).map(|location|i32::from(location.0)),
             Truth::TrapSet=>self.traps.get(usize::try_from(key.a).ok()?).map(|_|1),
@@ -254,11 +256,14 @@ impl World {
                     for vendor in &self.content.vendors {if vendor.location==location{for stock in vendor.stock.iter().filter(|stock|self.price_is_kept(player,&shopping,stock.item)) {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}}
                 },
                 Some(FactName::DwellingHolder)=>keys.extend(self.held_dwellings(def.id,location)),
+                Some(FactName::TavernStanding)=>if self.tavern_at(location).is_some() {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0});},
+                Some(FactName::TavernGuild)=>if self.tavern_at(location).is_some() {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0});},
                 _=>{},
             }
         }
         keys.sort();keys.dedup();
         for key in keys {if let Some(value)=self.truth(&key){self.learn(player,Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}}
+        self.forget_neutral_tavern(player,location);
         self.forget_empty_dwellings(player,location);
         self.read_registry(player);
     }
@@ -1161,6 +1166,7 @@ impl World {
         let exchange_facts=self.content.tuning.gossip_facts>0;
         self.slips(location,&attendees);
         self.sat_together(&attendees);
+        self.tavern_evening(location,slot,&attendees);
         let mut capacity:Vec<u8>=attendees.iter().map(|p|self.players[p.index()].policy.tavern_talk.min(4)).collect();
         let mut originals:Vec<Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|&p|self.gossip_knowledge(p)).collect();
         // Earlier conversations cannot rewrite the stakes or beliefs used by later pairs.
@@ -1196,6 +1202,7 @@ impl World {
                 }).take(usize::from(self.content.tuning.gossip_facts)).cloned().collect::<Vec<_>>() {self.tell_fact_with_cause(speaker,listener,fact,Some(event));}
             }
             self.relation_effect(a,b,RelRuleName::Conversation,event,None);self.relation_effect(b,a,RelRuleName::Conversation,event,None);
+            self.met_on_neutral_ground(location,a,b);
             self.exchange_news(a,b);
         }
         for player in attendees {

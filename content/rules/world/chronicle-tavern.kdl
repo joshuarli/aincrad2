@@ -1,0 +1,59 @@
+pack "world"
+
+// A town's tavern and the person who keeps it.
+
+// Someone took on the keeping of the town's tavern, and its first week's rent.
+chronicle "tavern-kept" {
+    significance 300
+    actor "keeper"
+}
+
+// The keeper gave the house up.
+chronicle "tavern-given-up" {
+    significance 250
+    actor "keeper"
+}
+
+// The keeper could not pay the town its week's rent and lost the house.
+chronicle "tavern-lost" {
+    significance 400
+    actor "keeper"
+}
+
+// The keeper gave the house to their guild: whoever belongs to a guild that feuds with it
+// is turned away from its sessions.
+chronicle "tavern-given-to-guild" {
+    significance 300
+    actor "keeper"
+    value "guild" type="group"
+}
+
+// The keeper made the house neutral ground again.
+chronicle "tavern-made-neutral" {
+    significance 200
+    actor "keeper"
+}
+
+// Two who belong to feuding guilds sat and talked at a house of no guild.
+chronicle "met-on-neutral-ground" {
+    significance 350
+    actor "first"
+    actor "second"
+}
+
+// A house held its night: the keeper sat in on the evening session, and the room had it.
+chronicle "house-event-held" {
+    significance 150
+    actor "keeper"
+    value "pastime" type="pastime"
+    actors "patrons" max=16
+}
+
+// A keeper stood a regular col on the tab, owed back at the house: a promise to pay.
+chronicle "tab-run-up" {
+    significance 200
+    actor "keeper"
+    actor "patron"
+    commitment "tab"
+    value "amount" type="number"
+}

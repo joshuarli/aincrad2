@@ -163,3 +163,50 @@ pastime "market-browsing" {
     liked-by "market-regular" amount=100
     liked-by "sharp-dealer" amount=20
 }
+
+// A tavern's house events: had only at the evening session of a house whose keeper sits
+// in on it, on its night of the week or a feast day.
+
+pastime "singing" {
+    title "A song night"
+    describe "Somebody starts a song everyone half knows, the room finds the chorus on the second pass, and by the third the words that were lost come back from the far end of the bench."
+    needs "house-event"
+    fee 4
+    eases-per-hour 11
+    leaves "in-good-spirits"
+    company "together"
+    liked-by "song-night-regular" amount=100
+}
+
+pastime "quiz" {
+    title "A quiz night"
+    describe "The keeper reads out questions about monsters, floors and the old world, tables argue in whispers, and the winners are bought a round they then have to share."
+    needs "house-event"
+    fee 4
+    eases-per-hour 9
+    leaves "in-good-spirits"
+    company "together"
+    liked-by "quiz-night-regular" amount=100
+}
+
+pastime "storytelling" {
+    title "A storytelling night"
+    describe "The fire is built up, the lamps turned down, and one after another someone tells a thing that happened to them out there, with the room deciding how much of it to believe."
+    needs "house-event"
+    fee 3
+    eases-per-hour 10
+    leaves "in-good-spirits"
+    company "together"
+    liked-by "storyteller" amount=100
+}
+
+pastime "feasting" {
+    title "A feast-day gathering"
+    describe "On a feast day the house fills from noon, tables are pushed together and the day's dish goes round with whatever else people brought, until the town has eaten and sung itself quiet."
+    needs "house-event"
+    fee 5
+    eases-per-hour 12
+    leaves "in-good-spirits"
+    company "together"
+    liked-by "feast-goer" amount=100
+}

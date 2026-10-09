@@ -24,6 +24,7 @@ town "Town of Beginnings" {
     house-drink "Honey Milk"
     bathhouse-fee 15
     kitchen-fee 2
+    rooms 6
     grocer-lacks "Cream"
 }
 
@@ -34,6 +35,7 @@ town "Horunka" {
     house-drink "Horunka Cider"
     brewhouse #true
     kitchen-fee 3
+    rooms 2
     grocer-lacks "Cream"
     grocer-lacks "Coffee Beans"
     grocer-lacks "Rice"
@@ -51,6 +53,7 @@ town "Tolbana" {
     house-drink "Tolbana Black Ale"
     brewhouse #true
     kitchen-fee 2
+    rooms 8
     market-day 5
     grocer-lacks "Cream"
     grocer-lacks "Rice"

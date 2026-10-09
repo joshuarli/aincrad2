@@ -1121,6 +1121,37 @@ macro_rules! native_chronicles {
                 diner: PlayerId => actor("diner", Person, false, 0),
                 dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
             }
+            TavernKept("tavern-kept", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+            }
+            TavernGivenUp("tavern-given-up", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+            }
+            TavernLost("tavern-lost", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+            }
+            TavernGivenToGuild("tavern-given-to-guild", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                guild: GroupId => value("guild", Group, false, 0),
+            }
+            TavernMadeNeutral("tavern-made-neutral", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+            }
+            MetOnNeutralGround("met-on-neutral-ground", false, None) {
+                first: PlayerId => actor("first", Person, false, 0),
+                second: PlayerId => actor("second", Person, false, 0),
+            }
+            HouseEventHeld("house-event-held", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                pastime: PastimeId => value("pastime", Pastime, false, 0),
+                patrons: FixedVec<PlayerId,16> => actors("patrons", Person, false, 16),
+            }
+            TabRunUp("tab-run-up", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                patron: PlayerId => actor("patron", Person, false, 0),
+                tab: CommitmentId => commitment("tab", Commitment, false, 0),
+                amount: i32 => value("amount", Number, false, 0),
+            }
             HomeTaken("home-taken", false, None) {
                 tenant: PlayerId => actor("tenant", Person, false, 0),
                 dwelling: DwellingId => value("dwelling", Dwelling, false, 0),

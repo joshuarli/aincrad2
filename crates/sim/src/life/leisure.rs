@@ -374,6 +374,8 @@ impl World {
             Some(PastimeNeed::Vista)=>if content.vistas.iter().any(|vista|vista.location==here)&&self.knows_vista(player,here) {open} else {return Err(Failure::NotAllowedHere);},
             // A bout is proposed to someone and fought when both have come.
             Some(PastimeNeed::Partner)=>return Err(Failure::NotAllowedHere),
+            // Held at a tavern's session as its house event, and had by sitting in on it.
+            Some(PastimeNeed::HouseEvent)=>return Err(Failure::NotAllowedHere),
         };
         for want in wants {
             match want {
@@ -756,12 +758,12 @@ mod tests {
             pastime(WALK,"walk",Some(PastimeNeed::Vista),0,9,None,Company::Either,Vec::new(),None),
             pastime(EVENING_IN,"evening-in",None,0,12,None,Company::Either,Vec::new(),None),
             pastime(COOKING,"cooking",Some(PastimeNeed::Feature(DwellingFeature::Kitchen)),0,10,None,Company::Either,Vec::new(),None)];
-        let taste=|pastime,temperament,wants,outdoors,rests,feast|a2_content::PastimeTasteDef {pastime,temperament,wants,outdoors,rests,feast,min_age:if pastime==DRINKING {20} else {0}};
+        let taste=|pastime,temperament,wants,outdoors,rests,feast|a2_content::PastimeTasteDef {pastime,temperament,wants,outdoors,rests,feast,min_age:if pastime==DRINKING {20} else {0},house_night:None,gathering:false};
         c.pastime_tastes=vec![taste(BATH,vec![(SOCIABILITY,false,50)],Vec::new(),false,false,false),taste(DRINKING,vec![(SOCIABILITY,true,60)],Vec::new(),false,false,true),
             taste(NAP,Vec::new(),vec![PastimeWant::Field,PastimeWant::Daylight],true,true,false),taste(WALK,Vec::new(),Vec::new(),true,false,false),
             taste(EVENING_IN,Vec::new(),vec![PastimeWant::Home],false,false,false),taste(COOKING,Vec::new(),vec![PastimeWant::Home],false,false,false)];
         c.dwellings.push(a2_content::DwellingDef {id:DwellingId(0),name:"Loft".into(),location:TOWN,rung:a2_content::DwellingRung::LetRoom,rent_weekly:Some(300),price:None,beds:2,comfort:2,features:vec![DwellingFeature::Bath],furnish_slots:2,describe:String::new(),drawback:String::new()});
-        c.towns.push(TownDef {location:TOWN,tavern:"The Test Arms".into(),describe:String::new(),house_dish:ItemKindId(1),house_drink:ItemKindId(1),bathhouse_fee:Some(15),brewhouse:false,kitchen_fee:6,market_day:Some(5),grocer_lacks:Vec::new()});
+        c.towns.push(TownDef {location:TOWN,tavern:"The Test Arms".into(),describe:String::new(),house_dish:ItemKindId(1),house_drink:ItemKindId(1),bathhouse_fee:Some(15),brewhouse:false,kitchen_fee:6,market_day:Some(5),grocer_lacks:Vec::new(),rooms:0});
         c.vistas.push(VistaDef {id:VistaId(0),name:"The Stone".into(),location:FIELD,describe:String::new(),best_at:"dusk".into()});
         c.floor_lives.push(FloorLifeDef {floor:1,weather:vec![(Weather::Clear,600),(Weather::Rain,400)],weather_note:String::new(),scarce:None,tempering_keys:Vec::new()});
         c.feast_days.push(FeastDayDef {id:FeastDayId(0),name:"midwinter".into(),title:"Midwinter".into(),day_of_year:20,describe:String::new(),served:ItemKindId(1)});

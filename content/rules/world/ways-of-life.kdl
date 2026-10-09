@@ -196,3 +196,35 @@ lifestyle "restaurant-regular" {
     each 12
     fades #true
 }
+
+lifestyle "song-night-regular" {
+    pastime "singing"
+    counts "times"
+    first 4
+    each 4
+    fades #true
+}
+
+lifestyle "quiz-night-regular" {
+    pastime "quiz"
+    counts "times"
+    first 4
+    each 4
+    fades #true
+}
+
+lifestyle "storyteller" {
+    pastime "storytelling"
+    counts "times"
+    first 4
+    each 4
+    fades #true
+}
+
+lifestyle "feast-goer" {
+    pastime "feasting"
+    counts "times"
+    first 2
+    each 2
+    fades #true
+}

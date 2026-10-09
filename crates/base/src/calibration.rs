@@ -813,6 +813,22 @@ pub const CALIBRATION: Calibration = Calibration {
         tool_turn_vitality_below: 500,
         tool_turn_min_foes: 3,
         rejected_turn_wait_minutes: 30,
+        tavern_rent_nights: 10,
+        tavern_standing_start: 400,
+        tavern_standing_patron: 60,
+        tavern_standing_keeper: 200,
+        tavern_standing_event: 250,
+        tavern_standing_weight: 200,
+        tavern_walk_per_standing: 10,
+        tavern_regular_evenings: 3,
+        tavern_regulars: 8,
+        tab_nights: 2,
+        tab_days: 7,
+        tab_patrons: 4,
+        keep_reserve_weeks: 3,
+        keep_loss_weeks: 2,
+        keep_sociability: 650,
+        keep_guild_loyalty: 600,
     },
     battle_physics: BattlePhysics {
         narrow_melee_capacity: 2,
@@ -1706,6 +1722,40 @@ pub struct WorldPhysics {
     pub tool_turn_vitality_below: u16,
     pub tool_turn_min_foes: u16,
     pub rejected_turn_wait_minutes: u16,
+    /// A tavern's weekly rent to its town, in nights of the town's bunk.
+    pub tavern_rent_nights: u16,
+    /// The standing, per mille, a tavern has before anyone has spent an evening in it.
+    pub tavern_standing_start: u16,
+    /// What each patron of an evening adds to the standing that evening makes, per mille.
+    pub tavern_standing_patron: u16,
+    /// What its keeper sitting in adds to it.
+    pub tavern_standing_keeper: u16,
+    /// What a house event held that evening adds to it.
+    pub tavern_standing_event: u16,
+    /// How much of a tavern's standing one evening sets, per mille; the rest is kept.
+    pub tavern_standing_weight: u16,
+    /// The minutes further someone walks to a tavern for each hundred of the standing
+    /// they believe it has.
+    pub tavern_walk_per_standing: u16,
+    /// Evenings at a house that make someone one of its regulars.
+    pub tavern_regular_evenings: u8,
+    /// How many of its regular crowd a house keeps track of.
+    pub tavern_regulars: u8,
+    /// What a keeper stands a regular on the tab at most, in nights of the town's bunk.
+    pub tab_nights: u8,
+    /// The days a tab runs before it must be settled.
+    pub tab_days: u8,
+    /// How many regulars a keeper lets run a tab at once.
+    pub tab_patrons: u8,
+    /// Weeks of a tavern's rent someone keeps in hand, beyond a few days' board, before
+    /// taking it on.
+    pub keep_reserve_weeks: u8,
+    /// Weeks in a row a keeper's takings fall short of the rent before they give it up.
+    pub keep_loss_weeks: u8,
+    /// The sociability from which someone settled in a town would keep its tavern.
+    pub keep_sociability: u16,
+    /// The loyalty from which a keeper who belongs to a guild gives the house to it.
+    pub keep_guild_loyalty: u16,
 }
 impl Default for WorldPhysics { fn default() -> Self { CALIBRATION.world_physics } }
 impl WorldPhysics {
@@ -1733,6 +1783,8 @@ impl WorldPhysics {
         bytes.extend_from_slice(&self.tool_turn_vitality_below.to_le_bytes());
         bytes.extend_from_slice(&self.tool_turn_min_foes.to_le_bytes());
         bytes.extend_from_slice(&self.rejected_turn_wait_minutes.to_le_bytes());
+        for value in [self.tavern_rent_nights, self.tavern_standing_start, self.tavern_standing_patron, self.tavern_standing_keeper, self.tavern_standing_event, self.tavern_standing_weight, self.tavern_walk_per_standing, self.keep_sociability, self.keep_guild_loyalty] { bytes.extend_from_slice(&value.to_le_bytes()); }
+        bytes.extend_from_slice(&[self.tavern_regular_evenings, self.tavern_regulars, self.tab_nights, self.tab_days, self.tab_patrons, self.keep_reserve_weeks, self.keep_loss_weeks]);
     }
 }
 

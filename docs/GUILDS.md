@@ -373,6 +373,8 @@ At most eight per guild, set by the leader (`set-stance`):
 - **A feud**: declared by one side, level 4 or more. It makes refusing, outbidding
   and poaching from the other's members the expected thing: a native proposal to or
   from a feuding guild's member is worth `member-weight` less.
+  A guild's tavern turns a feuding guild's members away from its sessions; they meet
+  at taverns of no guild, neutral ground ([agents.md](agents.md#taverns)).
 - **A merger**, above.
 
 ### 7.3 Guilds and crime

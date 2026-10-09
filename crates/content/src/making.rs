@@ -165,7 +165,7 @@ mod tests {
     #[test]
     fn a_station_nobody_owns_stands_where_its_rule_says() {
         let mut content = Content::empty("stations");
-        let town = |location: u16, brewhouse| TownDef { location: LocationId(location), tavern: String::new(), describe: String::new(), house_dish: ItemKindId(0), house_drink: ItemKindId(0), bathhouse_fee: None, brewhouse, kitchen_fee: 6 + location, market_day: None, grocer_lacks: Vec::new() };
+        let town = |location: u16, brewhouse| TownDef { location: LocationId(location), tavern: String::new(), describe: String::new(), house_dish: ItemKindId(0), house_drink: ItemKindId(0), bathhouse_fee: None, brewhouse, kitchen_fee: 6 + location, market_day: None, grocer_lacks: Vec::new(), rooms: 0 };
         content.towns = vec![town(0, false), town(1, true)];
         content.crafting.stations = vec![StationRule { station: Station::Forge, place: StationPlace::Town, fee: Some(10) }, StationRule { station: Station::Kitchen, place: StationPlace::Town, fee: None },
             StationRule { station: Station::Still, place: StationPlace::Brewhouse, fee: Some(12) }, StationRule { station: Station::Campfire, place: StationPlace::Wild, fee: None }];

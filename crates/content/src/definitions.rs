@@ -457,10 +457,12 @@ spelled!(OriginHow { Drop => "drop", Forage => "forage", Shop => "shop", Fish =>
 /// What a pastime cannot be had without: a feature of the home it is had in, or one of
 /// four things found outside one.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum PastimeNeed { Feature(DwellingFeature), Water, Tavern, Vista, Partner }
+pub enum PastimeNeed { Feature(DwellingFeature), Water, Tavern, Vista, Partner,
+    /// Had only as a tavern's house event, at the session its keeper holds it.
+    HouseEvent }
 impl PastimeNeed {
-    pub const fn name(self)->&'static str { match self {PastimeNeed::Feature(feature)=>feature.name(),PastimeNeed::Water=>"water",PastimeNeed::Tavern=>"tavern",PastimeNeed::Vista=>"vista",PastimeNeed::Partner=>"partner"} }
-    pub fn parse(name:&str)->Option<Self> { match name {"water"=>Some(PastimeNeed::Water),"tavern"=>Some(PastimeNeed::Tavern),"vista"=>Some(PastimeNeed::Vista),"partner"=>Some(PastimeNeed::Partner),feature=>DwellingFeature::parse(feature).map(PastimeNeed::Feature)} }
+    pub const fn name(self)->&'static str { match self {PastimeNeed::Feature(feature)=>feature.name(),PastimeNeed::Water=>"water",PastimeNeed::Tavern=>"tavern",PastimeNeed::Vista=>"vista",PastimeNeed::Partner=>"partner",PastimeNeed::HouseEvent=>"house-event"} }
+    pub fn parse(name:&str)->Option<Self> { match name {"water"=>Some(PastimeNeed::Water),"tavern"=>Some(PastimeNeed::Tavern),"vista"=>Some(PastimeNeed::Vista),"partner"=>Some(PastimeNeed::Partner),"house-event"=>Some(PastimeNeed::HouseEvent),feature=>DwellingFeature::parse(feature).map(PastimeNeed::Feature)} }
 }
 /// What an hour of a pastime leaves behind besides ease: practice at a skill, or a step
 /// along a habit.
@@ -619,8 +621,10 @@ impl DwellingDef {
 definition!(VistaDef { id:VistaId, name:String, location:LocationId, describe:String, best_at:String });
 definition!(
     /// What a town or village has for those who live in it. `market_day` is a day of the
-    /// week, 0..=6; `grocer_lacks` are the staples its grocer never has.
-    TownDef { location:LocationId, tavern:String, describe:String, house_dish:ItemKindId, house_drink:ItemKindId, bathhouse_fee:Option<u16>, brewhouse:bool, kitchen_fee:u16, market_day:Option<u8>, grocer_lacks:Vec<ItemKindId> });
+    /// week, 0..=6; `grocer_lacks` are the staples its grocer never has. `rooms` are the
+    /// beds its tavern lets by the night: a tavern with rooms is the town's inn, and whoever
+    /// keeps it takes what its beds are paid.
+    TownDef { location:LocationId, tavern:String, describe:String, house_dish:ItemKindId, house_drink:ItemKindId, bathhouse_fee:Option<u16>, brewhouse:bool, kitchen_fee:u16, market_day:Option<u8>, grocer_lacks:Vec<ItemKindId>, rooms:u8 });
 definition!(
     /// What brewing asks and gives beyond what one recipe says. A drink that stands in a
     /// cask is drawn off by the cup: `cask_cups` of it for each the recipe makes. A
@@ -794,8 +798,10 @@ definition!(
     /// permille for each level, someone leaning to an end of an axis enjoys it (`true` is
     /// the high end). `wants` is what it needs besides its place. `outdoors` is had under
     /// the sky, `rests` gives back fatigue as resting does, and `feast` is worth more on a
-    /// feast day. Nobody younger than `min_age` has it.
-    PastimeTasteDef { pastime:PastimeId, temperament:Vec<(TraitId,bool,u16)>, wants:Vec<PastimeWant>, outdoors:bool, rests:bool, feast:bool, min_age:u8 });
+    /// feast day. Nobody younger than `min_age` has it. A tavern whose keeper sits in on
+    /// its evening session holds the pastime as its house event on `house_night` (a day of
+    /// the week, 0..=6), and on every feast day the one marked `gathering`.
+    PastimeTasteDef { pastime:PastimeId, temperament:Vec<(TraitId,bool,u16)>, wants:Vec<PastimeWant>, outdoors:bool, rests:bool, feast:bool, min_age:u8, house_night:Option<u8>, gathering:bool });
 /// What a lifestyle trait is recognised from: time at a pastime, or a kind of thing the
 /// chronicle says happened to the person.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]

@@ -72,6 +72,14 @@ leisure "rules" {
 
     strain "market-browsing" 0
 
+    strain "singing" 0
+
+    strain "quiz" 0
+
+    strain "storytelling" 0
+
+    strain "feasting" 0
+
     // Mourning: a tie of this warmth or more is mourned, and stress does not fade for the
     // days it lasts.
     grief "grieving" from=300 days=3 warmest=45

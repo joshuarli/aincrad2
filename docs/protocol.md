@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`32`), bumped on any breaking change; every observation
+constant in the crate (`33`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -130,7 +130,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 32,
+  "protocol": 33,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -304,6 +304,29 @@ says whether the person will be confided in (refusing is no betrayal), and
 and `second_spouse`, independent of gender. A `reconcile` proposal names the
 accusation `incident` it is about, and agreeing to it supplies contact;
 `forgive-incident` is a separate, one-sided judgment.
+
+A town's tavern ([agents.md](agents.md), *Taverns*) shows to anyone in the town as
+`here.life.tavern`: its `keeper`, the `guild` it belongs to (none is neutral ground), the
+weekly `rent` asked of a keeper, its `standing` (per mille), its `rooms` and how many are
+still to be let tonight (`rooms_free`), the `events` of today's sessions (`slot`,
+`pastime`), what this person may run up on the tab here now (`credit`) and whether the
+house turns them away (`barred`). A keeper sees the house they keep as `self.keeps`: town,
+since when, rent and the day it is paid to, two weeks of `takings`, the `short_weeks`
+behind them, whom they let run a tab (`credit`) and the regular crowd with their
+evenings. `keep-tavern` takes on the house of the town the actor stands in when nobody
+keeps it, paying the first week's rent (`target-unavailable` if it is kept,
+`invalid-params` for someone who keeps one already); `leave-tavern` gives it up.
+`tavern-credit` (`patrons`) sets whom the keeper lets run a tab (no duplicates, not the
+keeper, the living, at most `tab-patrons`). `run-tab` (`amount`), in the town while its
+keeper is there, has the keeper stand the actor up to their `credit`: col passes at once
+and the actor holds an open `pay` commitment to the keeper, `at` the town, whose window
+opens the next morning and closes after `tab-days`; it settles and breaks as any `pay`
+does (`not-allowed-here` without credit or with a tab open, `invalid-params` beyond it,
+`target-unavailable` when the keeper is away or cannot stand it). `tavern-guild` (`guild`) gives the
+house to the guild the keeper belongs to (`invalid-params` for a keeper in no guild of
+level 1 or more, or when the house is already so); with `false` it makes the house neutral
+ground. A guild's house refuses `hang-out` (`not-allowed-here`) to a member of a guild at
+feud with it.
 
 ## 4. Input log and replay
 

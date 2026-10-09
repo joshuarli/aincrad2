@@ -1020,6 +1020,15 @@ Counted in the same bound but not per player:
 - **Propagation records.** Each native record occupies 32 B; every observation and its
   order are exact. The Rust API constructs a record with typed `FactKey` and `Source`
   values and reads them through `key()` and `source()`.
+- **Taverns.** One `Tavern` for each town of the pack, in the towns' order, whatever
+  the length of the run: the keeper and since when, the day the rent is paid to, two
+  weeks of takings, the weeks short, the standing (`u16` per mille), the night's let
+  beds, and the regular crowd, a sorted `Vec<Regular>` of 12 B entries bounded by
+  `tavern-regulars` (8 shipped: 96 B of backing), and whom the keeper lets run a tab, a
+  sorted `Vec<PlayerId>` bounded by `tab-patrons` (4: 16 B), and the guild the house belongs
+  to (`Option<GroupId>`, 8 B). About 96 B inline per town.
+  A tab is an ordinary commitment and is counted with them. Nothing
+  per player: who keeps a house is found by scanning the towns.
 - **Everything else the world holds**: items (144 B each plus owner, upgrade and fact
   vectors), parties, raids, commitments, messages, location and boss state, price
   rings, the scheduler, storylet cooldowns (pruned at each day start once expired),

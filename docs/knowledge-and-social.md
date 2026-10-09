@@ -631,7 +631,8 @@ Other proposals create commitments for the systems that own them: `Membership`,
 `GuildBacking`, `GuildPact`, `GuildMerger`, `GuildOrder` and `GuildAttackOrder`
 ([GUILDS.md](GUILDS.md)); `Duel` and `Bribe` ([RENOWN.md](RENOWN.md)); `Date`,
 `Marriage`, `Intimacy` and `Reconcile` ([RELATIONSHIPS.md](RELATIONSHIPS.md));
-`Lesson`, `Apprenticeship`, `Outing`, `Spar`, `Tenancy` and `Loan`. An `Exchange` agreed for a later day may
+`Lesson`, `Apprenticeship`, `Outing`, `Spar`, `Tenancy` and `Loan`. A tavern's tab is a `Pay` the world opens when a keeper
+stands a regular col (`run-tab`, [agents.md](agents.md#taverns)), owed from the next morning. An `Exchange` agreed for a later day may
 ask for goods the other does not hold yet: an order.
 
 ### Lessons and apprenticeships

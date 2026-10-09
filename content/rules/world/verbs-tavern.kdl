@@ -1,0 +1,58 @@
+pack "world"
+
+// What a keeper does with a town's tavern.
+
+verb "keep-tavern" {
+    kind "act"
+    resolver "keep-tavern"
+    describe "Take on the tavern of the town you are in, which nobody keeps, and pay the town its first week's rent."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "tavern-kept"
+}
+
+verb "leave-tavern" {
+    kind "act"
+    resolver "leave-tavern"
+    describe "Give up the tavern you keep."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "tavern-given-up"
+}
+
+verb "tavern-credit" {
+    kind "act"
+    resolver "tavern-credit"
+    describe "Say which of your regulars may run a tab at the house you keep."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle
+}
+
+verb "run-tab" {
+    kind "act"
+    resolver "run-tab"
+    describe "Have the keeper of the tavern here stand you col on the tab, to be paid back at the house before the tab's days run out."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "tab-run-up"
+}
+
+verb "tavern-guild" {
+    kind "act"
+    resolver "tavern-guild"
+    describe "Give the tavern you keep to your guild, or make it neutral ground again."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "tavern-given-to-guild" "tavern-made-neutral"
+}

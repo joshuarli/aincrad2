@@ -201,6 +201,21 @@ contract! {
         CloseCounter,
         /// Buy a serving at the counter `keeper` is keeping here, and eat or drink it at once.
         Order { keeper: PlayerId, kind: ItemKindId, grade: u8 },
+        /// Take on the keeping of the tavern of the town the actor is in, which nobody
+        /// keeps, paying the town its first week's rent.
+        KeepTavern,
+        /// Give up the tavern the actor keeps.
+        LeaveTavern,
+        /// The regulars the keeper lets run a tab at the house, in place of whom they let
+        /// before.
+        TavernCredit { patrons: Vec<PlayerId> },
+        /// Run up a tab of `amount` col with the keeper of the tavern here, who stands it now:
+        /// it is owed back to them, at the house, from the next morning until the tab's days
+        /// run out.
+        RunTab { amount: u32 },
+        /// The keeper gives the house to the guild they belong to, or with `guild` false
+        /// makes it neutral ground again.
+        TavernGuild { guild: bool },
     }
 
     #[derive(Copy)]
@@ -449,7 +464,7 @@ mod tests {
         for &stock in Stock::ALL { assert_eq!(serde_json::to_value(stock).unwrap(), serde_json::json!(stock.name())); }
         for &part in Part::ALL { assert_eq!(serde_json::to_value(part).unwrap(), serde_json::json!(part.name())); }
         for &weather in a2_base::Weather::ALL {
-            let shown = serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default(), care: Default::default(), game: vec![crate::GameHere { game: a2_base::ids::GameId(1), head: 7 }], counters: Vec::new() }).unwrap();
+            let shown = serde_json::to_value(crate::LocalLife {tavern:None, weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new(), leisure: Default::default(), care: Default::default(), game: vec![crate::GameHere { game: a2_base::ids::GameId(1), head: 7 }], counters: Vec::new() }).unwrap();
             assert_eq!((&shown["weather"], &shown["waters"], &shown["market"], &shown["housing"], &shown["stations"], &shown["game"]), (&serde_json::json!(weather.name()), &serde_json::json!([{"water": 2, "stock": 40}]), &serde_json::Value::Null, &serde_json::json!({"beds": [], "dwellings": [], "estate": []}), &serde_json::json!([]), &serde_json::json!([{"game": 1, "head": 7}])));
             // A place's life written before game was seen in it reads as a place with none.
             let mut older = shown.clone(); older.as_object_mut().unwrap().remove("game");

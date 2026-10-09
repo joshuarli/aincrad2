@@ -69,7 +69,7 @@ const BOOK:&[Field]=&[opt("craft",T),many("teaches",T),many("fact",T),req("min-p
 const CHEST:&[Field]=&[req("location",T),req("describe",T),req("searching-min",W),opt("book",T),opt("key",T),opt("gear",T),req("col",W)];
 const DWELLING:&[Field]=&[req("location",T),req("rung",T),opt("rent-weekly",W),opt("price",W),req("beds",W),req("comfort",W),many("feature",T),req("furnish-slots",W),req("describe",T),req("drawback",T)];
 const VISTA:&[Field]=&[req("location",T),req("describe",T),req("best-at",T)];
-const TOWN:&[Field]=&[req("tavern",T),req("describe",T),req("house-dish",T),req("house-drink",T),opt("bathhouse-fee",W),opt("brewhouse",F),req("kitchen-fee",W),opt("market-day",W),many("grocer-lacks",T)];
+const TOWN:&[Field]=&[req("tavern",T),req("describe",T),req("house-dish",T),req("house-drink",T),opt("bathhouse-fee",W),opt("brewhouse",F),req("kitchen-fee",W),opt("market-day",W),many("grocer-lacks",T),opt("rooms",W)];
 const FLOOR_LIFE:&[Field]=&[many("weather",TW),req("weather-note",T),opt("scarce",T),many("tempering-key",T)];
 const FEAST_DAY:&[Field]=&[req("title",T),req("day-of-year",W),req("describe",T),req("served",T)];
 const ERRAND:&[Field]=&[req("title",T),req("giver",T),req("summary",T),many("needs",TW),opt("reward-book",T),opt("reward-ingredient",T),opt("reward-key",T),opt("reward-col",W)];
@@ -307,7 +307,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             let market_day:Option<u8>=d.opt_whole("market-day")?;
             if market_day.is_some_and(|day|day>6) {return Err(source.error("market-day is a day of the week, 0..6"));}
             pack.towns.push(TownDef {location:LocationId(d.id("location",&name)?),tavern:d.text("tavern"),describe:d.text("describe"),house_dish:d.item(&d.text("house-dish"))?,house_drink:d.item(&d.text("house-drink"))?,
-                bathhouse_fee:d.opt_whole("bathhouse-fee")?,brewhouse:d.flag("brewhouse"),kitchen_fee:d.whole("kitchen-fee")?,market_day,grocer_lacks:d.items("grocer-lacks")?});
+                bathhouse_fee:d.opt_whole("bathhouse-fee")?,brewhouse:d.flag("brewhouse"),kitchen_fee:d.whole("kitchen-fee")?,market_day,grocer_lacks:d.items("grocer-lacks")?,rooms:d.opt_whole("rooms")?.unwrap_or(0)});
         }
         "floor-life"=>{
             let floor=name.parse::<u8>().ok().filter(|floor|floor.to_string()==name).ok_or_else(||source.error("a floor-life is named by its floor's number"))?;

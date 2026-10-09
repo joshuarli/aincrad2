@@ -927,3 +927,39 @@ trait "restaurant-regular" {
     modifier stat="enjoys:meal-out" kind="scale" amount=60 per-level=#true
     earned-by "Twelve tavern or inn meals bought for pleasure rather than necessity earn level one; every twelve more raise it again."
 }
+
+trait "song-night-regular" {
+    family "lifestyle"
+    title "Song-night regular"
+    describe "Knows the words to most of what a tavern sings, and the harmony to some of it, and turns up on the night whatever the day was like."
+    levels "Song-night regular"
+    modifier stat="enjoys:singing" kind="scale" amount=60 per-level=#true
+    earned-by "Four song nights at a tavern earn the first level, and every four more the next."
+}
+
+trait "quiz-night-regular" {
+    family "lifestyle"
+    title "Quiz-night regular"
+    describe "Has a table and a team, keeps a running grudge against whoever won last week, and remembers things nobody asked about until the quiz does."
+    levels "Quiz-night regular"
+    modifier stat="enjoys:quiz" kind="scale" amount=60 per-level=#true
+    earned-by "Four quiz nights at a tavern earn the first level, and every four more the next."
+}
+
+trait "storyteller" {
+    family "lifestyle"
+    title "Storyteller"
+    describe "Has told the one about the boar three times and it gets better each time; listens to other people's stories for what can be borrowed."
+    levels "Storyteller"
+    modifier stat="enjoys:storytelling" kind="scale" amount=60 per-level=#true
+    earned-by "Four storytelling nights at a tavern earn the first level, and every four more the next."
+}
+
+trait "feast-goer" {
+    family "lifestyle"
+    title "Feast-goer"
+    describe "Keeps the feast days at the tavern's long table rather than alone, and counts the year by them."
+    levels "Feast-goer"
+    modifier stat="enjoys:feasting" kind="scale" amount=60 per-level=#true
+    earned-by "Two feast-day gatherings at a tavern earn the first level, and every two more the next."
+}

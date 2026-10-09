@@ -49,6 +49,19 @@ fn offers<'c>(view: &Deliberation, content: &'c Content) -> Vec<Offer<'c>> {
         && let Some(seen) = view.here.life.waters.iter().filter(|seen| seen.stock > 0).min_by_key(|seen| seen.water) {
         found.push(Offer { pastime, fee: 0, comfort: 0, action: Action::Fish { water: seen.water, hours } });
     }
+    // A house's night is had by sitting in on its session, from the hour before it begins
+    // until it ends; it is held only if the keeper sits in too, which the room will see.
+    let minute = view.time.minute_of_day;
+    if let Some(tavern) = view.here.life.tavern.as_ref() && tavern.keeper.is_some() {
+        for event in &tavern.events {
+            let pastime = &content.pastimes[event.pastime.index()];
+            let Some(&(start, end)) = content.locations[view.me.location.index()].tavern_sessions.get(usize::from(event.slot)) else { continue; };
+            let on = minute + MINUTES_PER_HOUR >= u32::from(start) && minute < u32::from(end);
+            if on && content.taste(pastime.id).is_none_or(|taste| view.me.sheet.age() >= taste.min_age) {
+                found.push(Offer { pastime, fee: u32::from(pastime.fee), comfort: content.leisure.town_comfort, action: Action::HangOut { slot: event.slot } });
+            }
+        }
+    }
     found.sort_by_key(|offer| offer.pastime.id);
     found
 }
@@ -202,7 +215,7 @@ mod tests {
         for (id, name, needs, eases_per_hour, company) in [(BATH, "bath", None, 14, Company::Either), (DRINKING, "drinking", Some(PastimeNeed::Tavern), 12, Company::Together), (SPARRING, "sparring", Some(PastimeNeed::Partner), 7, Company::Together), (WALK, "walk", None, 9, Company::Either), (CARDS, "cards", None, 8, Company::Alone)] {
             content.pastimes.push(PastimeDef { id, name: name.into(), title: name.into(), describe: String::new(), needs, fee: 0, eases_per_hour, leaves: None, company, liked_by: Vec::new(), also_gives: None });
         }
-        let taste = |pastime, temperament, outdoors| PastimeTasteDef { pastime, temperament, wants: Vec::new(), outdoors, rests: false, feast: false, min_age: 0 };
+        let taste = |pastime, temperament, outdoors| PastimeTasteDef { pastime, temperament, wants: Vec::new(), outdoors, rests: false, feast: false, min_age: 0, house_night: None, gathering: false };
         content.pastime_tastes = vec![taste(DRINKING, vec![(SOCIABILITY, true, 60)], false), taste(SPARRING, vec![(BOLDNESS, true, 60)], false), taste(WALK, Vec::new(), true)];
         content.leisure = LeisureDef { stale_per_repeat: 150, fresh_days: 3, stale_floor: 400, company_from: 300, company_bonus: 250, comfort_step: 40, town_comfort: 2, rain_indoors: 300,
             relax_from: 40, urge_per_stress: 20, evening_from: 1080, evening_urge: 600, session_hours: 2, daily_minutes: 180, travel_from: 80, outing_notice_minutes: 30, outing_window_minutes: 180, spar_below: 40, ..LeisureDef::default() };
@@ -537,6 +550,35 @@ mod tests {
         let actor = person(90);
         assert_eq!(candidates(&Deliberation::new(&subjective(&actor, &mut bare), &bare), &bare), []);
     }
+    const SONG: PastimeId = PastimeId(5);
+
+    /// The leisure fixture with a song night held at the town's tavern's evening session,
+    /// which song-night regulars enjoy the more for each level of it.
+    fn song_night(level: Option<u8>, keeper: Option<PlayerId>) -> Vec<Candidate> {
+        let mut content = content();
+        let regular = TraitId(u16::try_from(content.traits.len()).unwrap());
+        content.traits.push(a2_content::TraitDef::axis(regular, "song-night-regular"));
+        content.pastimes.push(PastimeDef { id: SONG, name: "singing".into(), title: "singing".into(), describe: String::new(), needs: Some(PastimeNeed::HouseEvent), fee: 4, eases_per_hour: 11, leaves: None, company: Company::Together, liked_by: vec![(regular, 100)], also_gives: None });
+        content.pastime_tastes.push(PastimeTasteDef { pastime: SONG, temperament: Vec::new(), wants: Vec::new(), outdoors: false, rests: false, feast: false, min_age: 0, house_night: Some(2), gathering: false });
+        content.locations[TOWN.index()].tavern_sessions = vec![(1140, 1260)];
+        let mut actor = person(50);
+        actor.time = Clock { day: 2, minute_of_day: 1150 };
+        actor.here.life.tavern = Some(TavernHere { keeper, guild: None, rent: 100, standing: 400, rooms: 0, rooms_free: 0, events: vec![HouseEventHere { slot: 0, pastime: SONG }], credit: 0, barred: false });
+        if let Some(level) = level { actor.me.leisure.lifestyle.push(SheetTrait { kind: regular, level }); }
+        candidates(&Deliberation::new(&subjective(&actor, &mut content), &content), &content)
+    }
+
+    #[test]
+    fn someone_whom_earlier_song_nights_made_a_regular_sits_in_on_the_next_and_a_newcomer_takes_a_bath() {
+        // Two people differing only in the song nights behind them.
+        let regular = song_night(Some(5), Some(PlayerId(7)));
+        assert_eq!(regular.first().and_then(|chosen| chosen.action.clone()), Some(Action::HangOut { slot: 0 }));
+        let newcomer = song_night(None, Some(PlayerId(7)));
+        assert_eq!(newcomer.first().and_then(|chosen| chosen.action.clone()), Some(relax(BATH)));
+        // A house nobody keeps holds no night.
+        let unkept = song_night(Some(5), None);
+        assert_eq!(unkept.first().and_then(|chosen| chosen.action.clone()), Some(relax(BATH)));
+    }
 }
 
 /// Bring light before going below, and burn what is carried when the party needs it.
@@ -596,4 +638,5 @@ mod picnic_tests {
         assert_eq!(choose(&actor,&mut content),Some(Action::Picnic {moment,food,grade:4,with:friend}));
         actor.here.life.weather=if actor.here.life.weather==Weather::Clear {Weather::Rain}else{Weather::Clear};assert_eq!(choose(&actor,&mut content),None);
     }
+
 }

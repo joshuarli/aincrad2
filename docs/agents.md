@@ -889,3 +889,72 @@ receipt. Confiding and equally priced medical offers prefer care reliability and
 existing personal regard before numeric identity. Medical eligibility still uses
 actual offered qualifications. Gossip partner and initiator priorities share keyed
 jitter; final ties remain ascending IDs.
+
+## Taverns
+
+Each town's tavern is a house with a character: its name, look, dish and drink are the
+town's in content (`town.kdl`); what a run makes of it is kept by the world
+(`crates/sim/src/life/tavern.rs`), one `Tavern` to a town.
+
+- **A keeper.** Nobody keeps a house at first. Someone who lives in the town, is sociable
+  (`keep-sociability`, 650) and holds `keep-reserve-weeks` (3) of its rent beside the
+  days of bed and board they keep back takes it on with `keep-tavern`, paying the town the
+  week's rent: `tavern-rent-nights` (10) nights of the town's bunk. Each week the keeper
+  pays again or loses the house (`tavern-lost`); a week whose takings fell short of the
+  rent is counted, and a keeper `keep-loss-weeks` (2) short weeks in a row gives the house
+  up (`leave-tavern`, `tavern-given-up`). A keeper's death ends the keeping.
+- **Its crowd and its standing.** When a session ends, everyone who sat in it counts an
+  evening among the house's regulars (`tavern-regulars`, 8, kept; one evening a day), and
+  the evening moves the house's standing (per mille, from `tavern-standing-start`, 400)
+  a `tavern-standing-weight` (200 per mille) share of the way toward what it was:
+  `tavern-standing-patron` (60) for each patron and `tavern-standing-keeper` (200) when
+  the keeper sat in. Whoever was there sees how it stands: a `tavern-standing` belief,
+  which everyone in the town also sees each day and which travels by gossip.
+- **Patrons favour a house by its name.** The `tavern` selector picks the known tavern
+  whose travel minutes, less `tavern-walk-per-standing` (10) minutes for each hundred of
+  standing the person believes it has above an unknown house's, are fewest: an evening at
+  a house that stood well draws them further, one that stood badly sends them elsewhere.
+- **Rooms.** A tavern with `rooms` is the town's inn. While its keeper is in the town, the
+  price of each inn bed paid there, up to its rooms a night, goes to the keeper instead of
+  the town (the keeper's takings); beyond its rooms, or with its keeper away, the town's
+  lodging takes it as before. Inn rest and recovery are unchanged.
+- **Tabs and credit.** A keeper says whom they let run a tab (`tavern-credit`): the
+  regulars of `tavern-regular-evenings` (3) evenings or more whom they know and have not
+  been let down by (a tie that is not distrust, a promise record that is not bad, no
+  memory of a broken word), at most `tab-patrons` (4). One of them, in the town for the
+  evening without a home there and short of a bunk and the day's board, has the shortfall
+  stood them (`run-tab`, up to `tab-nights` (2) nights of the bunk, one tab at a time,
+  only while the keeper is in the town). The debt is an ordinary `pay` agreement from the
+  debtor to the keeper at the house, owed from the next morning for `tab-days` (7): it is
+  paid whenever the two stand in the town together with the col, and the debtor goes back
+  to pay it only with the col in hand and its last day within a day of the road there. A
+  tab not paid by then is a broken promise: soft (`insufficient-col`: the keeper holds
+  their word as worth less, and they carry the debt's strain) or, for someone who had the
+  col and stayed away, hard (betrayal, the keeper's memory of it, the broken-word deed).
+  Either way the keeper stops letting them run one.
+- **House events.** A kept house holds a night at its evening session (the first that
+  begins from `evening-from`): cards and dice on the first day of the week, a song night
+  on the third, a quiz night on the fifth, a storytelling night on the seventh, and on a
+  feast day the feast-day gathering (`house-night` and `gathering` in
+  `pastime-tastes.kdl`). It is held only if the keeper sits in on the session; then
+  everyone else in the room pays the pastime's fee to the keeper if they can, has the
+  session's length of the pastime (ease, mood, the way of life it earns) in the company
+  of anyone warm to them there, and the evening counts `tavern-standing-event` (250)
+  more toward the house's standing (`house-event-held`). The song night, quiz night,
+  storytelling night and feast-day gathering are pastimes had only so (`needs
+  "house-event"`). A keeper in the town sits in on a night from the hour before it, weighed
+  as a day's work (`work-urge`); anyone else in the town finds a night among what leisure
+  offers there from the hour before it, valued like any pastime, so the ways of life
+  earned at earlier nights draw them back to the next.
+- **Guild and neutral taverns.** A keeper who belongs to a guild (level 1 or more) and
+  is loyal (`keep-guild-loyalty`, 600) gives the house to it (`tavern-guild`,
+  `tavern-given-to-guild`); any other keeper keeps or makes it neutral ground
+  (`tavern-made-neutral`). A house is a guild's only while its keeper belongs to that
+  guild. A guild's house turns away from its sessions (`hang-out` fails
+  `not-allowed-here`) whoever belongs to a guild at feud with it, either way round; a
+  house of no guild turns nobody away, and when two members of guilds at feud talk at one
+  of its sessions they have met on neutral ground (`met-on-neutral-ground`). Whose a
+  house is shows as `here.life.tavern.guild` and travels as the `tavern-guild` belief
+  (seen by anyone in the town; seeing a house of no guild forgets it); the `tavern`
+  selector passes over a house believed to be a guild's their own guild is at feud with,
+  and nobody sits in at a house that turns them away.
