@@ -213,6 +213,8 @@ fn unspoken(kind: &a2_content::ChronicleKindDef, wordings: &[String], allowed: &
             let by_another_word = spoken.iter().any(|token| match slot {
                 Some(Slot::Value) => says_value(token),
                 Some(Slot::Item | Slot::ItemKind) => says_item(token),
+                // A laying-down's weather and a batch's fault are told in the words the world builds from the second number.
+                Some(Slot::Second) => matches!(*token, "vintage" | "fault"),
                 _ => false,
             });
             // An item field also records its kind (`piece-kind`); saying the piece says the kind.

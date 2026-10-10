@@ -34,7 +34,42 @@ fn as_phrase(sentence: &str) -> String {
 }
 
 impl World {
+    /// A company of people said as a sentence says them: "A", "A and B", "A, B, and C". A long company (a hall's housemates, a raid)
+    /// would fill the sentence with names, so past six it is the first four and a count of the rest.
+    pub fn people_listed<S: AsRef<str>>(names: &[S]) -> String {
+        const NAMED_BEFORE_COUNTING: usize = 6;
+        const NAMED_WHEN_COUNTING: usize = 4;
+        let name = |at: usize| names[at].as_ref();
+        match names.len() {
+            0 => "nobody".to_owned(),
+            1 => name(0).to_owned(),
+            2 => format!("{} and {}", name(0), name(1)),
+            many if many <= NAMED_BEFORE_COUNTING => format!("{}, and {}", (0..many - 1).map(name).collect::<Vec<_>>().join(", "), name(many - 1)),
+            many => format!("{} and {} others", (0..NAMED_WHEN_COUNTING).map(name).collect::<Vec<_>>().join(", "), many - NAMED_WHEN_COUNTING),
+        }
+    }
+
     pub fn told_word(&self, name: &str) -> Option<&str> { self.telling.template(name).map(|template| template.text.as_str()) }
+
+    /// The words for one value of a kind's number: the pack's own for it (`run-ended-outcome-3`), or for a
+    /// made part the name of the body part it stands in for. Nothing where the number is only a figure.
+    pub fn number_words(&self, kind: &str, field: &str, raw: i32) -> Option<String> {
+        if let Some(said) = self.told_word(&format!("{kind}-{field}-{raw}")) { return Some(said.to_owned()); }
+        if field == "part" && matches!(kind, "prosthetic-made" | "prosthetic-lost") {
+            let plan = self.battle.species[self.battle.bridge.as_ref()?.player_species.index()].body;
+            return self.battle.bodies[plan.index()].parts.get(usize::try_from(raw).ok()?).map(|part| part.name.replace('-', " "));
+        }
+        let index = usize::try_from(raw).ok()?;
+        // A guild event's detail is the work built, the standard taken up, or the hall or company the event concerns.
+        let named = |name: &str| name.replace('-', " ");
+        match (kind, field) {
+            ("guild-work-built", "detail") => self.content.guilds.works.get(index).map(|work| named(&work.name)),
+            ("guild-work-dark" | "guild-work-lit", "detail") => self.content.dwellings.get(index).map(|hall| hall.name.clone()),
+            ("guild-standard-chosen" | "guild-standard-used", "detail") => self.content.guilds.standards.get(index).map(|standard| named(&standard.name)),
+            ("guild-schism-founded" | "guild-feud-declared" | "guild-stance-ended" | "guild-merger", "detail") => self.groups.get(index).map(|group| self.content.bands.names[group.name.index()].clone()),
+            _ => None,
+        }
+    }
 
     /// An offer in its storylet's own sentence, the people who made it in the places `{p0}`,
     /// `{p1}` and on that the sentence leaves for them. The sentence ends at a clause here, so
@@ -162,10 +197,13 @@ impl World {
             ChronicleDomain::Deed | ChronicleDomain::Fortune => self.content.domain_word(domain, index).map(|sentence| as_phrase(&sentence)),
             // A small wonder is its title and what it was like, and what it was like ends where a sentence goes on.
             ChronicleDomain::Moment => self.content.moments.get(index).map(|moment| format!("\"{}\": {}", moment.title, moment.describe.trim_end_matches('.'))),
-            // A name kept as an identifier, and a trait's title, are said as the words they are inside a sentence.
+            // A name kept as an identifier, and a trait's or a habit's title, are said as the words they are inside a sentence.
             ChronicleDomain::Chest => self.content.chests.get(index).map(|chest| crate::life::making::chest_words(&self.content, chest.id)),
             ChronicleDomain::Trap | ChronicleDomain::HiddenRoom => self.content.domain_word(domain, index).map(|name| name.replace('-', " ")),
-            ChronicleDomain::Trait => self.content.domain_word(domain, index).map(|title| title.to_lowercase()),
+            ChronicleDomain::Trait | ChronicleDomain::Habit => self.content.domain_word(domain, index).map(|title| title.to_lowercase()),
+            // A cause of strain is its title in lower case, unless the pack words it for the sentence it stands in (`stress-cause-fight`).
+            ChronicleDomain::StressCause => self.content.stress_causes.get(index).and_then(|cause| self.told_word(&format!("stress-cause-{}", cause.name))).map(str::to_owned)
+                .or_else(|| self.content.domain_word(domain, index).map(|title| title.to_lowercase())),
             _ => self.content.domain_word(domain, index),
         }
     }
@@ -180,6 +218,16 @@ mod tests {
         assert_eq!(as_phrase("Kept word."), "kept word");
         assert_eq!(as_phrase("Took another person's goods."), "took another person's goods");
         assert_eq!(as_phrase(""), "");
+    }
+
+    #[test]
+    fn a_company_is_said_in_full_to_six_and_counted_beyond() {
+        assert_eq!(World::people_listed::<&str>(&[]), "nobody");
+        assert_eq!(World::people_listed(&["Agil"]), "Agil");
+        assert_eq!(World::people_listed(&["Agil", "Argo"]), "Agil and Argo");
+        assert_eq!(World::people_listed(&["A", "B", "C"]), "A, B, and C");
+        assert_eq!(World::people_listed(&["A", "B", "C", "D", "E", "F"]), "A, B, C, D, E, and F");
+        assert_eq!(World::people_listed(&["A", "B", "C", "D", "E", "F", "G"]), "A, B, C, D and 3 others");
     }
 
     #[test]
