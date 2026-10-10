@@ -8,7 +8,7 @@ use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},stories::{Recog
 #[cfg(test)] use a2_analysis::history;
 use a2_base::{SimTime,ids::{BossId,EventId,ExpeditionId,ItemId,LocationId,MonsterId,PlayerId}};
 use a2_content::FloorDef;
-use a2_sim::{World,state::{ChronicleEvent,EndReason}};
+use a2_sim::state::{ChronicleEvent,EndReason};
 use crate::storage::SavedRun;
 mod assets;
 mod anchors;
@@ -338,7 +338,7 @@ impl Tab {
 }
 
 /// The run's packs with another moment's world: the run as it stood then.
-fn standing(saved:&SavedRun,world:&World)->SavedRun {
+fn standing(saved:&SavedRun,world:&crate::storage::SharedWorld)->SavedRun {
     // A match rests only on events up to the one that completed it, so the matches of an earlier moment are those completed by then.
     let matches=saved.recognised.matches.iter().filter(|matched|matched.completed.index()<world.chronicle.len()).cloned().collect();
     let recognised=Recognised::from_matches(&saved.story_program,world,&saved.content,matches);

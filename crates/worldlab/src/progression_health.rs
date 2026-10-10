@@ -250,7 +250,7 @@ pub(super) fn observe(saved:&SavedRun,history:Option<&Value>,events:Option<&[Tun
         let Some(opened)=world.floors[index].opened else {return json!({"floor":floor.number,"available":false,"reason":"floor never opened"});};
         let clear=saved.floors.iter().find(|snapshot|snapshot.floor==floor.number);
         let end=clear.map_or(world,|snapshot|&snapshot.world);let from=opened.at.0;let to=end.time.0;
-        let before=saved.floors.iter().find(|snapshot|snapshot.time.0==from).map(|snapshot|&snapshot.world);
+        let before=saved.floors.iter().find(|snapshot|snapshot.time.0==from).map(|snapshot|&*snapshot.world);
         let deaths=deaths(world,from,to);
         let lasting=receipts(world,"lasting-injury",from,to);
         let (recovery,exposure)=episode_costs(&saved.content,events,from,to);
