@@ -10,6 +10,7 @@ use a2_content::{EdgeDef,FloorDef,LocationDef,LocationKind,Opens,runtime::Chroni
 use a2_sim::bridge::FightResult;
 use super::codex::{place_name,Term,Word};
 use super::sheets::{level_band,Ctx,Entry,Facts,Ref};
+use super::presentation::MORE_ROWS;
 use super::strata::{bead_x,room,Strata,BAND,LEFT,NARROW};
 use super::timeline::ground;
 use super::works::{capital,col,plural};
@@ -201,13 +202,20 @@ impl<'a> Ctx<'a> {
             said=>format!("Routes through {}: {} walked by {}",self.label(Ref::Location(id)),plural(i64::try_from(traffic.corridors.len()).expect("ways fit"),"way","ways"),plural(i64::try_from(traffic.read).expect("outings fit"),"outing","outings")),
         }))
     }
+    /// Whether nobody has been to a place, nobody is there, nothing has happened there and no outing has walked through.
+    pub(super) fn unvisited(&self,id:LocationId)->bool {
+        let held=&self.place_figures()[id.index()];
+        held.visitors==0&&held.here.is_empty()&&held.fell.is_empty()&&held.outings.is_empty()&&held.hunts==0
+    }
     pub(super) fn place_sheet(&self,id:LocationId)->Entry {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
         let place:&LocationDef=&content.locations[id.index()];let held=&self.place_figures()[id.index()];
         let ground_word=if place.safe {Word::SafeHaven} else {Word::DangerousGround};
         let people=world.players.len();
-        let mut facts=Facts::default().add("Ground",self.mention(ground_word)).add(self.mention_as(Word::LevelBand,"Level band"),level_band(place))
-            .add("Visited by",format!("{} of {people} players",held.visitors)).add(format!("Here {}",self.moment.when()),held.here.len());
+        // A place no one has been to has no visitors to count, and no one's belief of its danger to set against it.
+        let unvisited=self.unvisited(id);
+        let mut facts=Facts::default().add("Ground",self.mention(ground_word)).add(self.mention_as(Word::LevelBand,"Level band"),level_band(place));
+        if !unvisited {facts=facts.add("Visited by",format!("{} of {people} players",held.visitors)).add(format!("Here {}",self.moment.when()),held.here.len());}
         if content.floors.len()>1&&let Some(floor)=a2_analysis::floors::of_location(content,id) {facts=facts.add("Floor",floor.number);}
         let figures=facts.rows();
         let routes=self.place_routes(id,held);
@@ -217,7 +225,8 @@ impl<'a> Ctx<'a> {
         if let Some(table)=place.encounter_table {
             let groups=&content.encounter_tables[table.index()].groups;
             let whole:i64=groups.iter().map(|group|i64::from(group.weight)).sum::<i64>().max(1);
-            let met=groups.iter().map(|group|self.meta(format!("{} ×{}",self.mention(Ref::Monster(group.monster)),group.count),format!("level {}, {} of meetings",content.monsters[group.monster.index()].level,a2_analysis::scales::percent(mul_div(i64::from(group.weight),1000,whole))))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
+            // Nobody has met them there, so what lives there is told by name and number, not by how often it was met.
+            let met=if unvisited {groups.iter().map(|group|format!("{} ×{}",self.mention(Ref::Monster(group.monster)),group.count)).collect::<Vec<_>>().join(", ")} else {groups.iter().map(|group|self.meta(format!("{} ×{}",self.mention(Ref::Monster(group.monster)),group.count),format!("level {}, {} of meetings",content.monsters[group.monster.index()].level,a2_analysis::scales::percent(mul_div(i64::from(group.weight),1000,whole))))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets))};
             let frequency=i64::from(place.encounters_per_hour)*i64::from(content.encounter_frequency);
             wide=wide.add("What lives here",self.lines([met,self.assets.render_inline("inline-meta-only.html",&[("said",&meetings_said(frequency))])]));
         }
@@ -226,10 +235,10 @@ impl<'a> Ctx<'a> {
         }
         // The drawing marks every death here that it has room for, each opening its sheet, so the row would only say it again.
         if !held.fell.is_empty()&&!(routes.is_some()&&held.fell.len()<=DEATHS_DRAWN) {
-            let told=held.fell.iter().take(LISTED).map(|(player,at,_)|{
+            let told=held.fell.iter().take(MORE_ROWS).map(|(player,at,_)|{
                 self.meta(self.mention_as(Ref::Death(*player),&self.label(Ref::Player(*player))),format!("day {}, {}",at.day(),self.death_cause(*player)))
-            }).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
-            wide=wide.add(format!("Died here ({}): who, the day, and of what",held.fell.len()),self.more(told,held.fell.len(),LISTED));
+            }).collect::<Vec<_>>();
+            wide=wide.add(format!("Died here ({}): who, the day, and of what",held.fell.len()),self.more(told,held.fell.len()));
         }
         // What was found there: chests, waters, views, and the ways that have to be found.
         let mut found=Vec::new();
@@ -263,7 +272,7 @@ impl<'a> Ctx<'a> {
         }
         if !kept.is_empty() {wide=wide.add("Sold and lived in here",kept.join(&crate::report::presentation::line_break(self.assets)));}
         // How dangerous it is taken to be against how dangerous it is.
-        if let Some(actual)=held.actual.filter(|_|!place.safe) {
+        if let Some(actual)=held.actual.filter(|_|!place.safe&&!unvisited) {
             let living=world.players.iter().filter(|player|player.is_alive()).count();
             let said=if held.believed.is_empty() {format!("None of the {living} living hold a belief of its danger; it is level {actual}.")} else {
                 let middle=held.believed[held.believed.len()/2];

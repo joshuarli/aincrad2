@@ -267,11 +267,24 @@ impl<'a> Ctx<'a> {
     pub(super) fn term_entry(&self,term:Term)->Entry {
         let told=self.explain(term);
         let mut facts=Facts::default();
-        for (label,value) in &told.facts {facts=if *label=="Described as" {facts.described_as(self.prose(value))} else {facts.add(label,self.prose(value))};}
+        // Under the sheet it is folded into a term does not say what that sheet says: not what it comes with, the words the
+        // fight tells it in, nor the thresholds every part of one body shares.
+        let folded=self.fold_parent(term);
+        let folded_under=folded.filter(|parent|!matches!(parent,Ref::Index(_)));
+        // What a folded term leaves unsaid is what every other says too: a basic action, a reach that is the weapon's.
+        let left_out=|label:&str,value:&Prose|match label {
+            "Comes with"|"Told as"|"Wounded at"|"Crippled at"|"In the world"=>folded_under.is_some(),
+            // A kind of combatant under its monster's sheet is described there.
+            "Described as"=>matches!(folded,Some(Ref::Monster(_)|Ref::Boss(_)))&&matches!(term,Term::Rule(Rule::Species(_))),
+            "Standing"=>folded.is_some()&&value.text=="Basic",
+            "Reach"=>folded.is_some()&&value.text=="the weapon's, own target",
+            _=>false,
+        };
+        for (label,value) in told.facts.iter().filter(|(label,value)|!left_out(label,value)) {facts=if *label=="Described as" {facts.described_as(self.prose(value))} else {facts.add(label,self.prose(value))};}
         if term==Term::Word(Word::Karma) {
             for row in &self.saved.content.chance_rules {facts=facts.add(readable(row.kind.name()),format!("{} per thousand",row.lean));}
         }
-        let has_facts=!told.facts.is_empty()||(term==Term::Word(Word::Karma)&&!self.saved.content.chance_rules.is_empty());
+        let has_facts=told.facts.iter().any(|(label,value)|!left_out(label,value))||(term==Term::Word(Word::Karma)&&!self.saved.content.chance_rules.is_empty());
         let body=if has_facts {super::sheets::Blocks::default().lede(self.prose(&told.summary)).facts(facts,"wide")} else {super::sheets::Blocks::default().lede(self.prose(&told.summary))}.html(self.assets);
         // A term's tooltip is its lede, which the page's script reads from the sheet.
         let tip=if term==Term::Word(Word::Karma) {let mut lines=vec!["Good karma leans a draw toward the kinder outcome and bad karma against it; blows in a fight are never leaned.".to_owned()];lines.extend(self.saved.content.chance_rules.iter().map(|row|format!("{}: at most {} per thousand",readable(row.kind.name()),row.lean)));lines.join(" ")} else {String::new()};
@@ -748,10 +761,10 @@ impl<'a> Ctx<'a> {
             Term::Rule(Rule::Cue(id))=>{
                 let shown:Vec<Prose>=pack.abilities.iter().enumerate().flat_map(|(index,ability)|ability.telegraph.iter().filter(|tell|tell.cue==id).map(move |tell|(index,tell)))
                     .map(|(index,tell)|Prose::new(self.term_label(Term::Rule(Rule::Ability(AbilityId(index as u16))))).say(format!(" (tick {}, specificity {})",tell.at,tell.specificity))).collect();
-                let thresholds=pack.rules.read_thresholds.iter().map(i32::to_string).collect::<Vec<_>>().join(" / ");
-                Explained::new("Tell",title,Prose::new("What a watcher sees as a technique begins.")).fact("Told as",self.told_as(TermKind::Cue,id.0,&pack.cues[id.index()].name))
-                    .fact("Shown by",Prose::join(shown," · "))
-                    .fact("Read with",Prose::new(format!("perception {thresholds} for ")).name(Rule::Concept(Concept::Specificity),"specificity").say(" 1 / 2 / 3"))
+                // What the telling says a watcher sees, and by which techniques it is shown: all a tell has to say, so its tooltip is its sheet.
+                let quote=self.told_as(TermKind::Cue,id.0,&pack.cues[id.index()].name);
+                let summary=if quote.is_empty() {Prose::new("What a watcher sees as a technique begins.")} else {quote}.say(" Shown by ").then(Prose::join(shown," · ")).say(".");
+                Explained::new("Tell",title,summary)
             },
             Term::Rule(Rule::Attribute(id))=>{
                 let feeds=pack.stats.iter().enumerate().filter(|(_,stat)|stat.terms.iter().any(|term|term.source==StatSource::Attribute(id))).map(|(index,_)|Term::Rule(Rule::Stat(StatId(index as u8))));
@@ -1051,7 +1064,7 @@ impl<'a> Ctx<'a> {
             Concept::Integrity=>Prose::new("How much damage a part or piece of gear takes before it fails."),
             Concept::Severity=>Prose::new("How grave a wound is: 1 light, 2 serious, 3 grave."),
             Concept::Depth=>Prose::new(format!("A blow's damage as a share of the part's integrity; {} for a precise hit. Depth chooses the wound.",times(i64::from(rules.precise_depth)))),
-            Concept::Specificity=>Prose::new("How much a tell gives away: 1 something is coming, 2 when, 3 what."),
+            Concept::Specificity=>Prose::new(format!("How much a tell gives away: 1 something is coming, 2 when, 3 what. A watcher reads specificity 1, 2 and 3 with perception {}.",self.pack().rules.read_thresholds.iter().map(i32::to_string).collect::<Vec<_>>().join(" / "))),
             Concept::Perturbation=>Prose::new(format!("The random part of a blow: up to ±{}, fixed by the fight's seed.",rules.margin_spread)),
             Concept::Posture=>Prose::new(format!("Share of evasion kept: 100% when free, {} during startup, {} during recovery.",percent(i64::from(rules.evasion_startup)),percent(i64::from(rules.evasion_recovery)))),
             Concept::CalledShot=>Prose::new(format!("A blow aimed at a part: the part weighs {} in hit location, for −{} accuracy.",percent(i64::from(rules.aim_focus)),rules.aim_penalty)),

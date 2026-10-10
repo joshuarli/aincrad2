@@ -197,16 +197,16 @@ fn a_things_sheet_follows_the_tab_and_tells_its_story_as_far_as_that_floors_fall
     let second=crate::storage::FloorSnapshot {world:saved.world.clone(),..second};
     saved.floors=vec![first,second];
     let html=render(&saved);
-    let (lower,upper)=(story(entry_in(&html,"floor-1",&key)),story(entry_in(&html,"floor-2",&key)));
+    // A thing's sheet is stored once, whichever tab opens it: it tells the story to the end of the run, and says it is told so far.
     let (seller,buyer)=(name(&saved,0),name(&saved,1));
-    // Both tell the day it came with its owner and the fight kept before the first fall.
-    assert_eq!(lower.len(),4,"{lower:#?}");
-    assert!(lower[2].starts_with(&format!("Day 5 · {seller} had a shop's smith temper it to +1 at "))&&lower[3]==format!("Day 5 · When floor 1 fell it is {seller}'s, in hand."),"{lower:#?}");
-    assert_eq!(upper.len(),5,"{upper:#?}");
-    assert!(upper[3].starts_with(&format!("Day 9 · {seller} sold it to {buyer} for 250 col at "))&&upper[4]==format!("Day 9 · When floor 2 fell it is {buyer}'s."),"{upper:#?}");
+    for tab in ["floor-1","floor-2"] {assert_eq!(entry_in(&html,tab,&key),entry_in(&html,"world",&key),"{tab} opens the one sheet");}
+    let sheet=entry_in(&html,"world",&key);
+    assert!(sheet.contains("<p class=\"asof\">Told so far: day 9, "),"a sheet the tabs would have told differently says when it is told as of: {sheet}");
+    let told=story(sheet);
+    assert!(told.iter().any(|line|line.contains(&format!("{seller} had a shop's smith temper it to +1 at "))),"{told:#?}");
+    assert!(told.iter().any(|line|line.starts_with(&format!("Day 9 · {seller} sold it to {buyer} for 250 col at "))),"{told:#?}");
     // The world stands at the end of the run, and says so.
-    let whole=story(entry_in(&html,"world",&key));
-    assert_eq!(whole.last().unwrap(),&format!("Day 9 · At the end of the run it is {buyer}'s."),"{whole:#?}");
+    assert_eq!(told.last().unwrap(),&format!("Day 9 · At the end of the run it is {buyer}'s."),"{told:#?}");
 }
 
 #[test]
