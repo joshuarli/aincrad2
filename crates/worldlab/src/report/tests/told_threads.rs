@@ -142,7 +142,7 @@ fn a_thing_is_told_in_all_of_its_sentences_and_a_sentence_is_ended_only_outside_
     saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(0),second_spouse:PlayerId(1),began:SimTime(0),ended:None});
     let told=chaptered(&saved);
     let said:Vec<String>=cards(&told).into_iter().flat_map(|chapter|lines(&saved,chapter)).collect();
-    let quoted=said.iter().find(|text|text.contains("with it: \"You and")).expect("an accusation by a spouse is told in the wording with a quotation");
+    let quoted=said.iter().find(|text|text.contains("to their face: \"You and")).expect("an accusation by a spouse is told in the wording with a quotation");
     assert!(quoted.ends_with("I know.\""),"{quoted}");
     let first=super::super::threads::first_sentence;
     assert_eq!(first("Tolbana is quiet. Its bakers rise early."),"Tolbana is quiet.");

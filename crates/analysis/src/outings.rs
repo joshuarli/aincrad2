@@ -68,9 +68,11 @@ impl<'a> Outings<'a> {
 
     /// Where it got to, with how far down the labyrinth that was.
     fn place(&self, outing: &Expedition) -> Told {
-        let place = Told::naming(&self.content.locations[outing.deepest.index()].name, Entity::Location(outing.deepest));
+        // An outing that brought a boss down is told at the boss's own place, the one the fall itself is recorded at.
+        let deepest = match outing.ending { a2_sim::expedition::Ending::BossFell(boss) => self.content.bosses[boss.index()].location, _ => outing.deepest };
+        let place = Told::naming(&self.content.locations[deepest.index()].name, Entity::Location(deepest));
         // A place that is itself a numbered level needs no depth said after it.
-        if outing.depth == 0 || self.content.locations[outing.deepest.index()].name.contains("Level") { place } else { fill(self.world, "outing-where-deep", &[("{place}", place), ("{level}", Told::from(outing.depth.to_string().as_str()))]) }
+        if outing.depth == 0 || self.content.locations[deepest.index()].name.contains("Level") { place } else { fill(self.world, "outing-where-deep", &[("{place}", place), ("{level}", Told::from(outing.depth.to_string().as_str()))]) }
     }
 
     /// What it was for, said as a clause that follows "went out": the plan the leader recorded
@@ -104,7 +106,14 @@ impl<'a> Outings<'a> {
             ChronicleName::HiddenWaterFound => ("outing-found-water", vec![("{water}", words(a2_content::ChronicleDomain::Water)), ("{place}", place)]),
             ChronicleName::KeyTaken => ("outing-found-key", vec![("{key}", words(a2_content::ChronicleDomain::ItemKind))]),
             ChronicleName::BookFound => ("outing-found-book", vec![("{book}", Told::from(event.item.map_or_else(|| "a book".to_owned(), |item| self.content.items[self.world.items[item.index()].kind.index()].name.clone()).as_str())), ("{place}", place)]),
-            ChronicleName::VistaFound => ("outing-found-vista", vec![("{place}", place)]),
+            // A place with one view has its name; one with several is only said to have a view.
+            ChronicleName::VistaFound => {
+                let mut here = self.content.vistas.iter().filter(|vista| vista.location == event.location);
+                match (here.next(), here.next()) {
+                    (Some(vista), None) => ("outing-found-vista-named", vec![("{vista}", Told::from(crate::retelling::inline_name(&vista.name).as_str())), ("{place}", place)]),
+                    _ => ("outing-found-vista", vec![("{place}", place)]),
+                }
+            }
             ChronicleName::Discovery => ("outing-found-place", vec![("{place}", place)]),
             other => panic!("{} is not a thing found", other.name()),
         };
@@ -119,7 +128,12 @@ impl<'a> Outings<'a> {
     fn beat(&self, outing: &Expedition, judged: &Judged) -> Told {
         let (name, values): (&str, Vec<(&str, Told)>) = match judged.beat {
             // A raid went for the boss by name already, so what it did is that the lord was brought down.
-            Beat::BossFell => (if matches!(outing.company, Band::Raid { .. }) { "outing-beat-boss-raid" } else { "outing-beat-boss" }, Vec::new()),
+            // A raid went for the boss by name already. The lord of a floor is the one whose fall opens the next; a field boss is not.
+            Beat::BossFell => match outing.company {
+                Band::Raid { boss, .. } if self.content.bosses[boss.index()].field => ("outing-beat-boss-field", Vec::new()),
+                Band::Raid { .. } => ("outing-beat-boss-raid", Vec::new()),
+                _ => ("outing-beat-boss", Vec::new()),
+            },
             Beat::Lost(who) => ("outing-beat-lost", vec![("{who}", self.player(who))]),
             Beat::Cost { harm, hardest: Some(met) } => ("outing-beat-cost-against", vec![("{harm}", self.figure(harm)), ("{met}", self.met(met))]),
             Beat::Cost { harm, hardest: None } => ("outing-beat-cost", vec![("{harm}", self.figure(harm))]),

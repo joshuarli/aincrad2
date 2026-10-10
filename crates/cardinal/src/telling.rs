@@ -323,6 +323,16 @@ mod tests {
         assert!(pack.check_world(&world.fingerprint()).is_ok());
     }
 
+    /// A kind with several wordings tells them as templates that a reading chooses from the record (who fell, who was refused, how
+    /// the trap hurt); a numbered `sentence "kind-2"` would be chosen by the event's number, which tells nothing about it.
+    #[test]
+    fn no_kind_is_worded_by_the_number_of_its_event() {
+        let world = crate::compile(&shipped()).unwrap();
+        let pack = compile(&shipped(), &world).unwrap();
+        let numbered: Vec<&str> = world.chronicle_kinds.iter().filter(|kind| !pack.words.variants[kind.id.index()].is_empty()).map(|kind| kind.name.as_str()).collect();
+        assert!(numbered.is_empty(), "wordings chosen by event number: {numbered:?}");
+    }
+
     /// A whole telling file in which every kind names everything it records, except as `death` and
     /// `extra` say otherwise; `extra` is appended as it stands.
     fn every(world: &Content, except: &str, death: Option<&str>, extra: &str) -> String {

@@ -7,10 +7,11 @@ pack "telling"
 // for a turn of fortune, the lean is an engine bias; for a new friend, the promise is the friendship.
 
 sentence "death" "{who} died in {loc} from {cause}. In this death game there is no respawn, only another name for the Monument of Life: {reasons}." stakes=1500 family="death" unsaid="danger,believed-danger" frame="befell"
-sentence "death-2" "{who} did not come back from {loc}. It was {cause}: {reasons}."
-sentence "death-3" "{who} was lost to {cause} in {loc}: {reasons}."
-sentence "death-4" "{cause} killed {who} in {loc}: {reasons}."
-sentence "death-5" "{who} died in {loc}, and {cause} was what did it: {reasons}."
+// The sentence above is the world's first death, and says what no later death needs to say again. Every other death is told for how it came.
+template "death-by-creature" { text "{who} was killed by a {cause} in {loc}: {reasons}." }
+template "death-by-boss" { text "{cause} killed {who} in {loc}: {reasons}." }
+template "death-by-person" { text "{who} was killed by {cause} in {loc}: {reasons}." }
+template "death-outside-a-fight" { text "{who} was lost to {cause} in {loc}: {reasons}." }
 sentence "discovery" "{explorer} charted a new corner of the floating castle: {loc}." frame="chose"
 sentence "saved" "{rescuer} saved {saved} during an encounter in {loc}{?weapon, with their {weapon}}." stakes=1000 family="rescue" frame="acted"
 sentence "career-change" "{who} took up a new way to survive, {career}: {reasons}." frame="chose"
@@ -51,16 +52,31 @@ sentence "last-attack" "{winner} struck the last blow on {boss} and took {reward
 sentence "intention-change" "{planner}{?active chose to {method}}{!active gave up the plan they had} at {loc}: {reasons}." frame="chose"
 sentence "misinformed" "{learner} found that {teller} had been wrong about {what} ({reasons})." unsaid="confidence,actual" frame="befell"
 sentence "commitment-refused" "{refuser} turned down {proposer}'s offer of {promise}: {reasons}." stakes=400 family="promises" unsaid="refused-ground" frame="answered"
-sentence "commitment-refused-2" "\"No,\" {refuser} told {proposer}, turning down {promise}: {reasons}."
+// A refusal is told for who was refused; between strangers it is the kind's own sentence.
+template "commitment-refused-friend" { text "{refuser} turned down their friend {proposer}'s offer of {promise}: {reasons}." }
+template "commitment-refused-spouse" { text "{refuser} turned down {proposer}, whom they had married, who had offered {promise}: {reasons}." }
 sentence "commitment-withdrawn" "{withdrawer} withdrew their sworn word{?participants to {participants}} on {promise} before its hour came." family="promises" frame="acted"
 sentence "commitment-void" "{promiser}'s promise of {promise}{?participants to {participants}} lapsed: nothing was left to keep or break." family="promises" frame="settled"
-// This is the wording for a reader who knows only the event: the roster names everyone who went in, the dead among them,
-// so it says who went in beside the leader and not who stood. The retellings below are for a reader who has the record.
-sentence "boss-cleared" "{leader} led the company that brought down {boss} at {loc}; {raiders} went in beside them." stakes=1000 family="boss" frame="chose"
-template "boss-cleared-with" { text "{leader} led the company that brought down the boss at {loc}; {companions} stood beside them." }
-template "boss-cleared-with-fallen" { text "{leader} led the company that brought down the boss at {loc}; {companions} stood beside them, and {fallen} did not live to see it." }
-template "boss-cleared-last" { text "{leader} brought down the boss at {loc}, the last of the company on their feet; {fallen} had fallen in the room." }
-template "boss-cleared-alone" { text "{leader} brought down the boss at {loc} alone." }
+// The kind's own sentence is for a reader who knows only the event: the roster names everyone who went in, the dead and those who ran
+// among them, so it says who went in beside the leader and not who stood. The templates below tell a boss's fall from the record of
+// the fight: who struck the last blow, who stood at the end, who fell and who ran. A company is two or more people.
+sentence "boss-cleared" "{leader} brought down {boss} at {loc}{?raiders, with {raiders} going in beside them}." stakes=1000 family="boss" frame="chose"
+template "boss-cleared-alone" { text "{leader} brought down {boss} at {loc} alone." }
+template "boss-cleared-pair" { text "{leader} brought down {boss} at {loc}, with {companions} beside them." }
+template "boss-cleared-led" { text "{leader} led the company that brought down {boss} at {loc}; {companions} stood beside them." }
+template "boss-cleared-last" { text "{leader} brought down {boss} at {loc}, the last of the company on their feet." }
+template "boss-cleared-struck" { text "{striker} struck the last blow on {boss} at {loc}, in the company {leader} led." }
+template "boss-cleared-struck-with" { text "{striker} struck the last blow on {boss} at {loc}, in the company {leader} led; {companions} stood beside them." }
+template "boss-cleared-struck-lone" { text "{striker} struck the last blow on {boss} at {loc}." }
+template "boss-cleared-struck-lone-with" { text "{striker} struck the last blow on {boss} at {loc}, with {companions} beside them." }
+template "boss-cleared-fell" { text "{boss} fell at {loc}." }
+template "boss-cleared-fell-to" { text "{boss} fell at {loc} to {companions}." }
+template "boss-cleared-after-fallen-led" { text "{leader}, who had led the march, did not live to see it." }
+template "boss-cleared-after-fallen-led-and" { text "{leader}, who had led the march, and {fallen} did not live to see it." }
+template "boss-cleared-after-fallen" { text "{fallen} did not live to see it." }
+template "boss-cleared-after-ran-led" { text "{leader}, who had led the march, ran before the end." }
+template "boss-cleared-after-ran-led-and" { text "{leader}, who had led the march, and {ran} ran before the end." }
+template "boss-cleared-after-ran" { text "{ran} ran before the end." }
 // The payment is the col of the trade, told in the promise's terms.
 sentence "fair-trade" "{proposer} shook hands with {recipient} on {trade}." unsaid="payment" frame="settled"
 sentence "conversation" "{speaker} traded rumors with {partner} at {loc}." frame="acted"
@@ -88,9 +104,9 @@ sentence "flight" "{fugitive} broke from a fight against {opponent} at {loc} and
 sentence "abandoned" "{deserter} ran from a fight against {opponent} at {loc} and left {abandoned} on the ground." stakes=700 frame="acted"
 sentence "friendly-fire" "{striker}'s blow landed on {victim} in the press at {loc}." stakes=700 frame="befell"
 sentence "mercy" "{merciful} had {spared} beaten at {loc} and let them live." stakes=700 family="rescue" frame="acted"
-sentence "mercy-2" "\"Live,\" {merciful} told {spared} at {loc}, and let them go."
+template "mercy-friend" { text "{merciful} had their friend {spared} beaten at {loc} and let them live." }
+template "mercy-spouse" { text "{merciful} had {spared}, whom they had married, beaten at {loc} and let them live." }
 sentence "surrender" "{surrenderer} threw down their weapon against {opponent} at {loc}." stakes=700 frame="chose"
-sentence "surrender-2" "\"Enough,\" {surrenderer} said to {opponent} at {loc}, and threw down their weapon."
 sentence "treated" "{medic} dressed {#wounds-treated wound|wounds} for {patient} at {loc}." family="rescue" frame="chose"
 sentence "convalesced" "{patient} kept to a bed at {loc}{?stress-eased, and what had weighed on them eased}." family="rescue" frame="settled"
 sentence "prosthetic-made" "{maker} made{?patient {patient}}{!patient themself} a {prosthetic} for the {part} that had been lost, and fitted it at {loc}." stakes=400 family="wounds" frame="chose"
@@ -98,6 +114,8 @@ sentence "prosthetic-lost" "{wearer}'s {prosthetic} was knocked from their {part
 sentence "loot-claim" "{claimant} did most of the killing at {loc}, and watched the {piece} go to {recipient}." frame="acted"
 sentence "floor-reached" "{pioneer}{?companions, with {companions},} was the first to stand on floor {value}, at {loc}, and the gate there opened for everyone." family="boss" frame="befell"
 sentence "fortune" "{who} met a turn of fortune in {loc}: {turn}." unsaid="lean" frame="befell"
+template "fortune-good" { text "{who} had a stroke of luck in {loc}: {turn}." }
+template "fortune-bad" { text "{who} had a stroke of bad luck in {loc}: {turn}." }
 sentence "slipped-past" "{who} saw the {monster} first and slipped past at {loc}." frame="befell"
 sentence "turned-fight" "{who} turned a losing fight at {loc}." frame="befell"
 sentence "heartened" "{who} put heart back into {companion} at {loc}." family="nerve" frame="reacted"

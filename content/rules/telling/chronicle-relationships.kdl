@@ -37,7 +37,7 @@ template "widowed-long" { text "{survivor} and {deceased} had been married {days
 
 // A reconciliation is told for the accusation it settled, and an accusation by a spouse is told as a confrontation.
 template "reconciled-over-accusation" { text "{forgiver} and {spouse} sat down together in {loc} over {accuser}'s accusation about {lover}, and chose to put it behind them." }
-template "affair-accused-by-spouse" { text "{accuser} faced {accused} with it: \"You and {lover}. I know.\"" }
+template "affair-accused-by-spouse" { text "{accuser} accused {accused} of an affair with {lover}, to their face: \"You and {lover}. I know.\"" }
 
 // What is said of an affair to the one it wrongs is said in their own words; to anyone else it is the kind's own account.
 template "affair-confessed-to-spouse" { text "{confessor} told {listener}, \"It is true. I have been with {lover}.\"" }

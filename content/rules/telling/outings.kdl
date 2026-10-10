@@ -29,6 +29,7 @@ template "outing-found-water" { text "they found a water nobody had shown them, 
 template "outing-found-key" { text "they came away with {key}" }
 template "outing-found-book" { text "they came on a copy of {book} at {place}" }
 template "outing-found-vista" { text "they found a view from {place}" }
+template "outing-found-vista-named" { text "they found {vista} at {place}" }
 template "outing-found-place" { text "they charted {place}, new ground" }
 
 // Finds counted by the outing's tally where the log kept no event of them.
@@ -43,14 +44,17 @@ template "outing-beat-found-both" { text "they opened {chests} and came upon {hi
 template "outing-beat-takings" { text "it paid {col} col and {xp} XP" }
 template "outing-beat-takings-col" { text "it paid {col} col" }
 template "outing-beat-takings-xp" { text "it paid {xp} XP" }
-template "outing-cost-none" { text ", without losing a point of HP" }
-template "outing-cost-some" { text ", at a cost of {harm} HP" }
+// The hit points an outing lost, summed over every fight, are a bookkeeping figure; a reader is told whether it left a mark.
+template "outing-cost-none" { text ", without a scratch" }
+template "outing-cost-some" { text ", though not without a few knocks" }
 
 template "outing-beat-boss" { text "the boss fell" }
+// The lord of a floor is the boss whose fall opens the next floor; a field boss guards only its own ground.
 template "outing-beat-boss-raid" { text "the lord of the floor was brought down" }
+template "outing-beat-boss-field" { text "the field boss was brought down" }
 template "outing-beat-lost" { text "{who} did not come back" }
-template "outing-beat-cost" { text "it cost {harm} HP" }
-template "outing-beat-cost-against" { text "it cost {harm} HP, the hardest fight being against {met}" }
+template "outing-beat-cost" { text "they were badly hurt" }
+template "outing-beat-cost-against" { text "they were badly hurt, the worst of it against {met}" }
 template "outing-beat-ran" { text "they ran from a fight they could not win" }
 template "outing-beat-ran-from" { text "they ran from {met}" }
 template "outing-beat-trap" { text "a trap turned them" }
@@ -75,7 +79,7 @@ template "outing-paid-for-2" { text "Went out {how}{purpose} and came back from 
 template "outing-paid-for-3" { text "{where}, {how}{purpose}: worth the cost, though {beat}." }
 
 template "outing-narrow" { text "A narrow day {how}{purpose} at {where}: {beat}, and little to show for it." }
-template "outing-narrow-2" { text "Out {how}{purpose}, as far as {where}: they came home hurt and empty-handed, and {beat}." }
+template "outing-narrow-2" { text "Out {how}{purpose}, as far as {where}, and {beat}: they came home empty-handed." }
 template "outing-narrow-3" { text "Out {how}{purpose}, and {where} nearly cost more than it gave: {beat}." }
 
 template "outing-rout" { text "Driven out of {where}, out {how}{purpose}: {beat}." }
