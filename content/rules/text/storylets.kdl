@@ -63,9 +63,9 @@ storylet "rescue-interposed" kind="observe" {
     present "rescue-interposed"
 }
 phrase "rescue-interposed" {
-    text "{threat} had hurt {rescued} once already and came back to finish it, and found {rescuer} there instead."
-    text "{rescued} was bleeding from {threat}'s last blow when the next one came; {rescuer} made sure it never arrived."
-    text "It should have been the end of {rescued}, hurt as {rescued.they} already had been. {rescuer} stood in the way of it."
+    text "{threat} had hurt {rescued} once already and came back to finish the work, and found {rescuer} there instead."
+    text "{rescued} was bleeding from {threat}'s last blow when the next one came; {rescuer} made sure the next never arrived."
+    text "That should have been the end of {rescued}, hurt as {rescued.they} already was. {rescuer} stood in the way."
     text "{rescuer} had seen what {threat} did to {rescued} the first time, and would not allow a second."
 }
 
@@ -82,7 +82,7 @@ storylet "rescue-tended" kind="observe" {
 }
 phrase "rescue-tended" {
     text "{rescued} had lain where {downer} left {rescued.them} ever since; {rescuer} had not forgotten."
-    text "{downer} had put {rescued} on the ground to die there. {rescuer} did not let it end that way."
+    text "{downer} had put {rescued} on the ground to die there. {rescuer} did not let the fall end that way."
     text "{rescued} lived because {rescuer} came back for {rescued.them}, after what {downer} had done."
     text "What {downer} had begun on {rescued}, {rescuer} undid with a strip of cloth."
 }
@@ -110,7 +110,7 @@ phrase "last-stand" {
 }
 phrase "last-stand" when="person=false" {
     text "{stander} was the last of {stander.their} kind still in the fight, with {lost} gone, and did not run yet."
-    text "With {lost} gone, {stander} fought on alone, cornered and no less dangerous for it."
+    text "With {lost} gone, {stander} fought on alone, cornered and no less dangerous for that."
     text "Nothing was left of the pack around {stander} now that {lost} was gone. {stander} kept coming all the same."
 }
 
@@ -158,7 +158,7 @@ phrase "comeback" {
     text "{hero} had been one blow from the end, and it was {fallen} who lay dead."
     text "A moment earlier nobody would have given much for {hero}'s chances. {fallen} was dead all the same."
     text "{hero} was barely standing when {fallen} died, but standing, and that was the difference."
-    text "It had been going against {hero} for a long time. It was {fallen} who did not walk away."
+    text "The fight had been going against {hero} for a long time. {fallen} was the one who did not walk away."
 }
 
 // ── telegraph punished ───────────────────────────────────────────────────────────
@@ -174,16 +174,16 @@ storylet "telegraph-punished" kind="observe" {
 }
 phrase "telegraph-punished" {
     text "{punisher} had seen it coming and struck while {caught} was still winding up."
-    text "{caught} showed too much, too early, and {punisher} hit {caught.them} in the middle of it."
+    text "{caught} showed too much, too early, and {punisher} hit {caught.them} in the middle of the wind-up."
     text "{punisher} read {caught}'s intent before it became a blow, and answered first."
 }
 phrase "telegraph-punished" when="knows=true" {
-    text "{punisher} had seen the {ability} coming and struck while {caught} was still setting it up."
-    text "{caught} showed the {ability} too early, and {punisher} hit {caught.them} before it was half begun."
-    text "{punisher} knew a {ability} when one was being readied, and did not wait for it."
+    text "{punisher} had seen the {ability} coming and struck while {caught} was still setting the {ability} up."
+    text "{caught} showed the {ability} too early, and {punisher} hit {caught.them} before the {ability} was half begun."
+    text "{punisher} knew a {ability} when one was being readied, and did not wait."
 }
 phrase "telegraph-punished" when="person=false" {
-    text "{punisher} had caught the movement and was on {caught} before {caught.they} could finish it."
+    text "{punisher} had caught the movement and was on {caught} before the blow could be finished."
     text "{caught} drew back to strike and gave {punisher} the opening {punisher.they} had been waiting for."
     text "{punisher} went in while {caught} was still gathering for the blow."
 }
@@ -223,14 +223,15 @@ storylet "rout-cascade-after-flight" kind="observe" {
     role "follower" from="event-actor"
     role "first" from="ally-of" of="follower"
     before ticks=120 kind="fled" on="first"
+    supersedes "rout-cascade"
     weight 560
     present "rout-cascade"
 }
 phrase "rout-cascade" {
-    text "{first} had broken first, and {follower} had watched it happen; now it was {follower}'s turn."
+    text "{first} had broken first, and {follower} had watched the line go; now the nerve of {follower} gave."
     text "Fear had gone from {first} to {follower} like fire along a rope."
     text "{follower} had held until {first} gave way. After that there was nothing left to hold for."
-    text "One had gone already: {first}. {follower} was the next, and it was becoming a rout."
+    text "{first} had gone already. {follower} was next, and the rout was spreading."
 }
 
 // ── ironic reversal ──────────────────────────────────────────────────────────────
@@ -247,7 +248,7 @@ storylet "ironic-reversal" kind="observe" {
     present "ironic-reversal"
 }
 phrase "ironic-reversal" {
-    text "{fallen} had maimed {avenger} and not finished the work; it was {avenger} who finished {fallen}."
+    text "{fallen} had maimed {avenger} and not finished the work; {avenger} was the one who finished {fallen}."
     text "The one {fallen} had maimed was the one who killed {fallen.them}: {avenger}, with what was left."
     text "{fallen} had left {avenger} short a limb and with a reason. The reason turned out to be enough."
     text "{avenger} killed {fallen} with what {fallen} had left {avenger.them} to fight with."
@@ -264,7 +265,7 @@ storylet "ironic-reversal-disarmed" kind="observe" {
 }
 phrase "reversal-disarmed" claims="disarmed" {
     text "{fallen} had made {avenger} lose the weapon; {avenger} killed {fallen.them} regardless."
-    text "It was the one {fallen} had disarmed who killed {fallen.them}: {avenger}."
+    text "The one {fallen} had disarmed was the one who killed {fallen.them}: {avenger}."
     text "Losing the weapon to {fallen} had not kept {avenger} from killing {fallen.them}."
     text "Disarming {avenger} had not been enough. {fallen} learned that last of all."
 }
@@ -284,8 +285,8 @@ storylet "near-miss-spoil" kind="observe" {
     present "near-miss-spoil"
 }
 phrase "near-miss-spoil" {
-    text "Had that blow of {striker}'s landed, {spared} would not have seen the end of the fight. It did not land."
-    text "{spared} had nothing left to take another blow with, and {striker} missed. The fight turned on it."
+    text "Had that blow of {striker}'s landed, {spared} would not have seen the end of the fight. The blow missed."
+    text "{spared} had nothing left to take another blow with, and {striker} missed. The fight turned on that miss."
     text "That miss was the one {striker} could not afford: {spared} was all but finished, and lived to win."
     text "{spared} should have died there. {striker} struck wide, and {spared} walked off the field afterward."
 }
@@ -310,16 +311,16 @@ storylet "tell-recognized" kind="observe" {
 phrase "tell-recognized" {
     text "{reader} had seen this before, knew what {caught} was beginning, and ended it there."
     text "{caught} had barely begun when {reader} knew exactly what was coming, and stopped it."
-    text "It was nothing new to {reader}, who had it named before {caught} was halfway into it and was already moving."
+    text "{reader} had seen this before, had it named before {caught} was halfway in, and was already moving."
 }
 phrase "tell-recognized" when="knows=true" {
-    text "{reader} knew the {ability} from its first motion and was on {caught} before it could be loosed."
+    text "{reader} knew the {ability} from the first motion and was on {caught} before the {ability} could be loosed."
     text "{reader} had seen the {ability} begun before and did not need to see this one finished."
-    text "The first sign of the {ability} was all {reader} needed. {caught} never completed it."
+    text "The first sign of the {ability} was all {reader} needed, and {caught} never completed the {ability}."
 }
 phrase "tell-recognized" when="person=false" {
     text "{reader} knew what {caught} was gathering for, having seen its kind do it before, and struck first."
-    text "{caught} drew itself up the way its kind does before the {ability}. {reader} had been waiting for exactly that."
+    text "{caught} drew up the way its kind does before the {ability}. {reader} had been waiting for exactly that."
 }
 
 // Finding out mid-fight that what one was told is wrong, and the same thing when it
@@ -339,15 +340,15 @@ storylet "wrong-briefing-disaster" kind="observe" {
     present "wrong-briefing-disaster"
 }
 phrase "wrong-briefing" {
-    text "{misled} had been told otherwise. What {misled.they} had just seen settled it: the telling was wrong."
-    text "That was not what {misled} had been led to expect, and {misled.they} did not need to see it twice more to stop trusting what {misled.they} had been told."
+    text "{misled} had been told otherwise. What {misled.they} had just seen settled the matter: the telling was wrong."
+    text "That was not what {misled} had been led to expect, and {misled.they} did not need to see another to stop trusting what {misled.they} had been told."
     text "Whoever had told {misled} how to fight this had been wrong, and {misled} now knew it."
     text "{misled} had come in on someone else's word, and {misled.their} own eyes now said different."
 }
 phrase "wrong-briefing-disaster" {
-    text "{misled} had been told wrong, and found it out too late for it to matter."
+    text "{misled} had been told wrong, and found out too late for it to matter."
     text "By the time {misled} understood that what {misled.they} had been told was false, the fight had already been spent on it."
-    text "{misled} had trusted what {misled.they} were told about this. It was wrong, and nothing learned afterward bought back what it cost."
+    text "{misled} had trusted what had been said about this. It was wrong, and nothing learned afterward bought back what it cost."
 }
 
 // Doing the same thing once too often in front of someone who was counting.
@@ -364,14 +365,14 @@ storylet "pattern-exploited" kind="observe" {
     present "pattern-exploited"
 }
 phrase "pattern-exploited" {
-    text "{habit} had done that once too often. {reader} had the timing of it by now and was not there."
-    text "It was the same thing again from {habit}, and by now {reader} could have counted it in."
-    text "{reader} had watched {habit} do exactly that several times over, and this time moved before it arrived."
+    text "{habit} had done that once too often. {reader} had the timing by now and was not there."
+    text "It was the same thing again from {habit}, and by now {reader} could have counted the blows in."
+    text "{reader} had watched {habit} do exactly that several times over, and this time moved before the blow arrived."
     text "{habit} had only the one answer, and {reader} had stopped being surprised by it."
 }
 phrase "pattern-exploited" when="knows=true" {
-    text "{habit} went to the {ability} again. {reader} had seen enough of them to be gone before it landed."
-    text "Another {ability} from {habit}, timed like all the others, and {reader} let it pass through empty air."
+    text "{habit} went to the {ability} again, and {reader} had seen enough of those to be gone before the blow landed."
+    text "Another {ability} from {habit}, timed like all the others, and {reader} let the blow pass through empty air."
 }
 
 // Being taught to expect a technique and then shown the start of it for nothing.
@@ -387,6 +388,6 @@ storylet "conditioned-counter" kind="observe" {
 phrase "conditioned-counter" {
     text "{feinter} had taught {fooled} what to expect, and then did not do it. {fooled} was set for a blow that never came, and open to the one that did."
     text "{fooled} had learned {feinter}'s opening by heart, which was what {feinter} had wanted: this time it was only an opening."
-    text "It began the way the others had. {fooled} answered it the way {fooled.they} had answered the others, and {feinter} had been counting on that."
+    text "The feint began the way the others had. {fooled} answered as {fooled.they} had answered the others, and {feinter} had been counting on that."
     text "{feinter} showed {fooled} the start of something {fooled.they} had already seen twice, and struck while {fooled} was busy answering it."
 }

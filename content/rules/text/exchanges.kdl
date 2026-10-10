@@ -1,0 +1,41 @@
+pack "text"
+
+// Exchanges of blows that decided nothing, told together. `{actor}` is the first striker's
+// side, as far as it took part, and `{rivals}` the other; `{count}` is how many blows were
+// struck by both and `{wounds}` how many of them opened a wound. `degree=miss` says none of
+// them landed, `mutual` that blows landed from both sides, `ahead` that the first striker's
+// side landed more of them and `bleeding` that at least one drew blood.
+
+phrase "exchange-run" {
+    text "{actor} and {target} traded {count} blows."
+}
+
+phrase "exchange-run" when="degree=miss" {
+    text "{actor} and {rivals} tested each other, and {count} blows found nothing."
+    text "{count} blows went between {actor} and {rivals}, and none told."
+    text "{actor} and {rivals} wasted {count} blows on the air between them."
+}
+
+phrase "exchange-run" when="degree=hit mutual=true bleeding=false" {
+    text "{actor} and {rivals} traded {count} blows, and none drew blood."
+    text "{count} blows went each way between {actor} and {rivals}, and nobody was marked."
+}
+phrase "exchange-run" when="degree=hit mutual=true bleeding=true ahead=true" {
+    text "{actor} had the better of {count} blows with {rivals}, though not by much: {wounds} of the blows drew blood."
+    text "{count} blows went each way between {actor} and {rivals}, {wounds} drawing blood, and {actor} landed more."
+}
+phrase "exchange-run" when="degree=hit mutual=true bleeding=true ahead=false" {
+    text "{rivals} had the better of {count} blows with {actor}, though not by much: {wounds} of the blows drew blood."
+    text "{count} blows went each way between {actor} and {rivals}, {wounds} drawing blood, and {rivals} landed more."
+}
+phrase "exchange-run" when="degree=hit mutual=false bleeding=false" {
+    text "{count} blows came and went between {actor} and {rivals}, and none told."
+}
+phrase "exchange-run" when="degree=hit mutual=false bleeding=true ahead=true" {
+    text "{actor} cut at {rivals} through {count} blows, {wounds} drawing blood, and nothing came back."
+    text "{actor} kept at {rivals} for {count} blows without being touched, and {wounds} of the blows drew blood."
+}
+phrase "exchange-run" when="degree=hit mutual=false bleeding=true ahead=false" {
+    text "{rivals} cut at {actor} through {count} blows, {wounds} drawing blood, and nothing came back."
+    text "{actor} had no answer for {count} blows from {rivals}, and {wounds} of the blows drew blood."
+}

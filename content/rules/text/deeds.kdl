@@ -1,0 +1,158 @@
+pack "text"
+
+// A deed is something done that the others in the fight saw. It is told only when it moved
+// someone: `{took-heart}` are the witnesses whose nerve rose and `{lost-heart}` those whose
+// nerve fell, both excluding whoever did the deed, and a deed that moved nobody is left
+// to the blow that was its cause. The verbs here are the same in the singular and the
+// plural, since a group of witnesses is named as one subject.
+//
+// Each kind has a wording for lifting only (`heartening=true`), for unnerving only
+// (`unnerving=true`) and for both.
+
+phrase "deed" {
+    text "{actor} struck a blow the others saw."
+}
+
+// ── the first blood of a fight ───────────────────────────────────────────────────
+phrase "deed" when="deed=first-blood heartening=true unnerving=false" {
+    text "{actor} drew first blood, and {took-heart} took heart."
+    text "With the first blood drawn, {took-heart} stood straighter."
+}
+phrase "deed" when="deed=first-blood heartening=false unnerving=true" {
+    text "{actor} drew first blood, and {lost-heart} faltered."
+    text "The first blood was {target}'s, and {lost-heart} saw it."
+}
+phrase "deed" when="deed=first-blood heartening=true unnerving=true" {
+    text "{actor} drew first blood: {took-heart} took heart, and {lost-heart} faltered."
+}
+
+// ── a blow that turned the fight ────────────────────────────────────────────────
+phrase "deed" when="deed=telling-blow heartening=true unnerving=false turn=true" {
+    text "{actor}'s blow turned the fight, and {took-heart} took heart."
+    text "After {actor}'s stroke the fight was another fight: {took-heart} took heart."
+}
+phrase "deed" when="deed=telling-blow heartening=false unnerving=true turn=true" {
+    text "{actor}'s blow turned the fight, and {lost-heart} faltered."
+}
+phrase "deed" when="deed=telling-blow heartening=true unnerving=true turn=true" {
+    text "{actor}'s blow turned the fight: {took-heart} took heart, and {lost-heart} faltered."
+}
+
+// ── a blow that told ─────────────────────────────────────────────────────────────
+phrase "deed" when="deed=telling-blow heartening=true unnerving=false" {
+    text "{actor}'s blow told, and {took-heart} took heart."
+    text "{took-heart} saw {actor}'s blow land and took heart."
+}
+phrase "deed" when="deed=telling-blow heartening=false unnerving=true" {
+    text "{actor}'s blow told, and {lost-heart} faltered."
+    text "{lost-heart} flinched from {actor}'s blow."
+}
+phrase "deed" when="deed=telling-blow heartening=true unnerving=true" {
+    text "{actor}'s blow told: {took-heart} took heart, and {lost-heart} faltered."
+    text "{lost-heart} faltered at {actor}'s blow, and {took-heart} took heart."
+}
+
+// ── a foe brought down ───────────────────────────────────────────────────────────
+phrase "deed" when="deed=foe-felled heartening=true unnerving=false" {
+    text "With {target} down, {took-heart} held ground more easily."
+    text "{target} was down, and {took-heart} took heart."
+}
+phrase "deed" when="deed=foe-felled heartening=false unnerving=true" {
+    text "{target} was down, and {lost-heart} wavered."
+    text "{lost-heart} wavered as {target} went down."
+}
+phrase "deed" when="deed=foe-felled heartening=true unnerving=true" {
+    text "{target} was down: {took-heart} took heart, and {lost-heart} wavered."
+}
+
+// ── a part broken ────────────────────────────────────────────────────────────────
+phrase "deed" when="deed=part-broken heartening=true unnerving=false" {
+    text "{actor} had broken something in {target}, and {took-heart} took heart."
+    text "{took-heart} saw what {actor} had done to {target} and took heart."
+}
+phrase "deed" when="deed=part-broken heartening=false unnerving=true" {
+    text "{actor} had broken something in {target}, and {lost-heart} faltered."
+    text "{lost-heart} saw what {actor} had done to {target} and faltered."
+}
+phrase "deed" when="deed=part-broken heartening=true unnerving=true" {
+    text "{actor} had broken something in {target}: {took-heart} took heart, and {lost-heart} faltered."
+}
+
+// ── a blow turned aside, a wind-up broken, a rescue ──────────────────────────────
+phrase "deed" when="deed=turned-aside heartening=true unnerving=false" {
+    text "{actor} turned the blow aside, and {took-heart} steadied."
+}
+phrase "deed" when="deed=turned-aside heartening=false unnerving=true" {
+    text "{actor} turned the blow aside, and {lost-heart} faltered."
+}
+phrase "deed" when="deed=turned-aside heartening=true unnerving=true" {
+    text "{actor} turned the blow aside: {took-heart} steadied, and {lost-heart} faltered."
+}
+phrase "deed" when="deed=interrupted heartening=true unnerving=false" {
+    text "{actor} broke the wind-up before it could land, and {took-heart} breathed again."
+}
+phrase "deed" when="deed=interrupted heartening=false unnerving=true" {
+    text "{actor} broke the wind-up before it could land, and {lost-heart} faltered."
+}
+phrase "deed" when="deed=interrupted heartening=true unnerving=true" {
+    text "{actor} broke the wind-up before it could land: {took-heart} breathed again, and {lost-heart} faltered."
+}
+phrase "deed" when="deed=rescued heartening=true unnerving=false" {
+    text "{actor} stood between {target} and the blow, and {took-heart} saw it and took heart."
+}
+phrase "deed" when="deed=rescued heartening=false unnerving=true" {
+    text "{actor} stood between {target} and the blow, and {lost-heart} faltered."
+}
+phrase "deed" when="deed=rescued heartening=true unnerving=true" {
+    text "{actor} stood between {target} and the blow: {took-heart} took heart, and {lost-heart} faltered."
+}
+
+// ── a companion left to it ───────────────────────────────────────────────────────
+phrase "deed" when="deed=abandoned heartening=true unnerving=false" {
+    text "{actor} left {target} to the fight, and {took-heart} stayed where they were."
+}
+phrase "deed" when="deed=abandoned heartening=false unnerving=true" {
+    text "{actor} left {target} to the fight, and {lost-heart} looked towards the way out."
+}
+phrase "deed" when="deed=abandoned heartening=true unnerving=true" {
+    text "{actor} left {target} to the fight: {lost-heart} looked towards the way out, and {took-heart} stayed."
+}
+
+// ── deeds with someone to name, told whether or not a witness moved ──────────────
+phrase "deed" when="deed=rallied" {
+    text "{actor}'s words put heart back into {target}."
+    text "{target} took heart from what {actor} said."
+    text "{actor} called to {target}, and {target} steadied."
+    text "A word from {actor} was enough to settle {target}."
+    text "{target} steadied at {actor}'s word."
+}
+phrase "deed" when="deed=taunted" {
+    text "{actor}'s words shook {target}."
+    text "{target} could not let {actor}'s jeers go."
+    text "{actor} jeered at {target}, and the jeer went home."
+    text "{target} heard {actor}'s taunt and lost the thread of the fight."
+}
+phrase "deed" when="deed=switched" {
+    text "{actor} struck into the opening the switch had made."
+}
+phrase "deed" when="deed=held" {
+    text "{actor} held under the strain."
+}
+phrase "deed" when="deed=expected-phase" {
+    text "{actor} had been told this would come; {actor.their} feet stayed planted."
+}
+phrase "deed" when="deed=unknown-phase" {
+    text "{actor} had not expected this, and {actor.their} nerve wavered."
+}
+
+// A comeback to the balance of the fight and a second wind are the other things the fight
+// itself can say of its course; both are sayable even when nothing else is.
+phrase "tide-changed" {
+    text "The balance of the fight shifted."
+}
+phrase "tide-changed" when="turn=true" {
+    text "The fight turned on {actor}'s work."
+}
+phrase "second-wind" {
+    text "{actor} found a second wind."
+}
