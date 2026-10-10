@@ -95,7 +95,12 @@ pub(super) fn chapter(tab:&Tab,card:&Card,title:String,elsewhere:&HashMap<EventI
     // The beats another chapter tells are a link to it. The clear and the last blow are told in the lead, with the spoils, so that the
     // kill comes first and once.
     let in_the_lead:Vec<EventId>=fall_of(tab,card).into_iter().flat_map(|fall|std::iter::once(fall.event).chain(fall.struck.map(|(_,id)|id))).collect();
-    let beats:Vec<&a2_analysis::cards::CardBeat>=card.beats.iter().filter(|beat|!elsewhere.contains_key(&beat.event)&&!in_the_lead.contains(&beat.event)).collect();
+    // A widowing is the death told again: the lead says whom was lost and the death's own line says how, and the marriage is the card's
+    // reason. A card that holds the death does not hold the widowing as a line of its own.
+    let kind_of=|event:EventId|saved.content.runtime.chronicle_name(world.chronicle[event.index()].kind);
+    let holds_the_death=card.beats.iter().any(|beat|kind_of(beat.event)==Some(a2_content::runtime::ChronicleName::Death));
+    let beats:Vec<&a2_analysis::cards::CardBeat>=card.beats.iter()
+        .filter(|beat|!elsewhere.contains_key(&beat.event)&&!in_the_lead.contains(&beat.event)&&!(holds_the_death&&kind_of(beat.event)==Some(a2_content::runtime::ChronicleName::Widowed))).collect();
     let linked=card.beats.iter().find_map(|beat|elsewhere.get(&beat.event));
     let lead=match linked {
         Some((at,title))=>fill(tab,"front-linked",&[("{sentence}",lead_of(tab,card)),("{link}",htok(*at,title))]),

@@ -122,7 +122,10 @@ template "fall-fell-wed" { text "{names}, married to {spouse} since day {day}, f
 template "fall-ran" { text "{names} ran" }
 template "fall-took" { text "{striker} took {piece}" }
 template "fall-after" { text "{parts}." }
-template "front-people" { text "The people it was about:" }
+// The people under it are the next stories down, each told by one person's turn.
+template "front-people" { text "Others in the news:" }
+// One affair recorded from both sides: each spouse broke the vow with the same lover.
+template "front-affair-both" { text "{first} and {second} were each unfaithful to the other, both with {lover}." }
 
 template "meanwhile-title" { text "Meanwhile" }
 template "records-title" { text "Records" }
