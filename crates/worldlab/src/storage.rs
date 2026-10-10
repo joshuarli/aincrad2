@@ -119,13 +119,45 @@ pub struct FloorMeta {
     pub hash: String,
 }
 
+/// Evaluates jobs that each hold a whole restored world, on at most `workers` workers (and no more
+/// than the tools' own worker budget), with results in input order. A world of a long run carries
+/// its chronicle prefix, a gigabyte or more at 200 people and 60 days, so how many are held at once
+/// is chosen by the caller against its memory. Jobs are dealt out to the workers in turn, so the
+/// split is the same whatever order they finish in.
+pub fn map_worlds<T: Sync, R: Send>(jobs: &[T], workers: usize, operation: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let lanes: Vec<Vec<usize>> = (0..workers).map(|lane| (lane..jobs.len()).step_by(workers).collect()).collect();
+    let mut results: Vec<Option<R>> = jobs.iter().map(|_| None).collect();
+    for lane in a2_base::native_parallel::map(&lanes, |indices| indices.iter().map(|&index| (index, operation(&jobs[index]))).collect::<Vec<_>>()) {
+        for (index, result) in lane { results[index] = Some(result); }
+    }
+    results.into_iter().map(|result| result.expect("every world job completed")).collect()
+}
+
+/// A world that is cloned by reference. A report tab stands at the run's final world or at
+/// a floor's fall, and every tab copy of a world would hold its own copy of the chronicle
+/// prefix, which is most of a long run's memory. Reading goes through to the world;
+/// mutating a world that is shared first takes a copy of its own, so a shared world is
+/// never seen to change.
+#[derive(Clone)]
+pub struct SharedWorld(std::sync::Arc<World>);
+impl From<World> for SharedWorld {
+    fn from(world: World) -> Self { Self(std::sync::Arc::new(world)) }
+}
+impl std::ops::Deref for SharedWorld {
+    type Target = World;
+    fn deref(&self) -> &World { &self.0 }
+}
+impl std::ops::DerefMut for SharedWorld {
+    fn deref_mut(&mut self) -> &mut World { std::sync::Arc::make_mut(&mut self.0) }
+}
+
 /// The world as it stood at the end of the minute a floor's boss fell.
 #[derive(Clone)]
 pub struct FloorSnapshot {
     pub floor: u8,
     pub boss: BossId,
     pub time: SimTime,
-    pub world: World,
+    pub world: SharedWorld,
 }
 
 pub use a2_sim::state::InputRecord as Input;
@@ -145,7 +177,7 @@ pub struct SavedRun {
     pub story_program: a2_story::Program,
     /// What the story program recognised in the run, as its story log holds it.
     pub recognised: a2_analysis::stories::Recognised,
-    pub world: World,
+    pub world: SharedWorld,
     pub inputs: Vec<Input>,
     /// One for each floor `meta` lists, in the same order.
     pub floors: Vec<FloorSnapshot>,
@@ -176,6 +208,19 @@ struct CheckpointRef<'a> { save_format:u32, chronicle_len:u32, hash:[u8;32], wor
 #[derive(Deserialize)]
 struct Checkpoint { save_format:u32, chronicle_len:u32, hash:[u8;32], world:World }
 const CHECKPOINT_MAGIC:&[u8;4]=b"A2CP";
+/// Where a restored world's chronicle prefix comes from: copied out of the run's saved chronicle,
+/// or the whole saved chronicle handed over when the restored world is the one that ends it,
+/// which saves holding the history twice while the run loads.
+enum Prefix<'a> { Borrowed(&'a [a2_sim::ChronicleEvent]), Whole(Vec<a2_sim::ChronicleEvent>) }
+impl Prefix<'_> {
+    fn prefix(self,len:usize)->Result<Vec<a2_sim::ChronicleEvent>> {
+        match self {
+            Prefix::Borrowed(saved)=>Ok(saved.get(..len).ok_or("checkpoint chronicle prefix exceeds saved history")?.to_vec()),
+            Prefix::Whole(saved) if saved.len()==len=>Ok(saved),
+            Prefix::Whole(_)=>Err("final checkpoint does not use the complete saved chronicle".into()),
+        }
+    }
+}
 pub fn write_checkpoint(path:&Path,world:&mut World)->Result<()> {
     world.validate_invariants().map_err(|error|format!("checkpoint {} violates an invariant: {error}",path.display()))?;
     let hash=world.hash();let chronicle=std::mem::take(&mut world.chronicle);
@@ -185,19 +230,19 @@ pub fn write_checkpoint(path:&Path,world:&mut World)->Result<()> {
 pub fn restore_snapshot(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:&[a2_sim::ChronicleEvent])->Result<World> {
     let bytes=fs::read(path)?;
     if !bytes.starts_with(CHECKPOINT_MAGIC) {return World::restore(content,battle,&bytes).map_err(|error|error.into());}
-    restore_checkpoint_bytes(content,battle,path,chronicle,&bytes)
+    restore_checkpoint_bytes(content,battle,path,Prefix::Borrowed(chronicle),&bytes)
 }
-fn restore_shared_checkpoint(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:&[a2_sim::ChronicleEvent])->Result<World> {
+fn restore_shared_checkpoint(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:Prefix<'_>)->Result<World> {
     let bytes=fs::read(path)?;
     if !bytes.starts_with(CHECKPOINT_MAGIC) {return Err(format!("saved checkpoint {} must reference shared chronicle storage",path.display()).into());}
     restore_checkpoint_bytes(content,battle,path,chronicle,&bytes)
 }
-fn restore_checkpoint_bytes(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:&[a2_sim::ChronicleEvent],bytes:&[u8])->Result<World> {
+fn restore_checkpoint_bytes(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:Prefix<'_>,bytes:&[u8])->Result<World> {
     let (mut checkpoint,tail):(Checkpoint,&[u8])=postcard::take_from_bytes(&bytes[CHECKPOINT_MAGIC.len()..])?;
     if !tail.is_empty() {return Err("trailing bytes in checkpoint".into());}
     if checkpoint.save_format!=a2_sim::world::SAVE_FORMAT {return Err(format!("checkpoint save format {}, expected {}",checkpoint.save_format,a2_sim::world::SAVE_FORMAT).into());}
     if !checkpoint.world.chronicle.is_empty() {return Err("checkpoint duplicates its shared chronicle".into());}
-    checkpoint.world.chronicle=chronicle.get(..usize::try_from(checkpoint.chronicle_len)?).ok_or("checkpoint chronicle prefix exceeds saved history")?.to_vec();
+    checkpoint.world.chronicle=chronicle.prefix(usize::try_from(checkpoint.chronicle_len)?)?;
     if checkpoint.world.hash()!=checkpoint.hash {return Err(format!("checkpoint {} differs from its complete world hash",path.display()).into());}
     World::restore_decoded(content,battle,checkpoint.world).map_err(|error|error.into())
 }
@@ -291,8 +336,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let content=packs.content().as_ref().clone();let battle=packs.battle().as_ref().clone();let text=packs.narration().as_ref().clone();
     let story=packs.story().as_ref().clone();let story_program=packs.story_program().as_ref().clone();let codex=packs.codex().as_ref().clone();let telling=packs.telling().clone();
     let chronicle=a2_analysis::chronicle_storage::decode(&fs::read(root.join("chronicle.bin"))?,&content.fingerprint())?;
-    let mut world = restore_shared_checkpoint(&content, &battle, &root.join("snapshots/final.bin"),&chronicle)?;
-    if world.chronicle.len()!=chronicle.len() {return Err("final checkpoint does not use the complete saved chronicle".into());}
+    let mut world = restore_shared_checkpoint(&content, &battle, &root.join("snapshots/final.bin"),Prefix::Whole(chronicle))?;
     world.set_telling(telling.clone());
     if a2_sim::world::hex(&content.fingerprint()) != meta.content_fingerprint
         || world.content_fp != content.fingerprint() {
@@ -317,7 +361,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     }
     let recognised = a2_analysis::stories::Recognised::from_matches(&story_program, &world, &content, story_matches);
     let decisions = crate::decisions::read(root)?;
-    Ok(SavedRun { root: root.to_owned(), meta, release:binding, content, battle, text, story, codex, story_program, recognised, world, inputs, floors, decisions })
+    Ok(SavedRun { root: root.to_owned(), meta, release:binding, content, battle, text, story, codex, story_program, recognised, world:world.into(), inputs, floors, decisions })
 }
 
 /// Each listed floor's stored world, required to be the state the metadata names: of this
@@ -328,7 +372,7 @@ fn load_floors(root: &Path, meta: &RunMeta, content: &Content, battle: &a2_battl
     let mut stored = Vec::with_capacity(meta.floors.len());
     for listed in &meta.floors {
         let mismatch = |what: &str| format!("stored snapshot of floor {} {what}", listed.floor);
-        let mut snapshot = restore_shared_checkpoint(content, battle, &floor_path(root, listed.floor),&world.chronicle)
+        let mut snapshot = restore_shared_checkpoint(content, battle, &floor_path(root, listed.floor),Prefix::Borrowed(&world.chronicle))
             .map_err(|error| mismatch(&format!("cannot be restored: {error}")))?;
         snapshot.set_telling(telling.clone());
         if snapshot.content_fp != world.content_fp || snapshot.seed != meta.seed || snapshot.players.len() != meta.players as usize
@@ -339,7 +383,7 @@ fn load_floors(root: &Path, meta: &RunMeta, content: &Content, battle: &a2_battl
             return Err(mismatch("is not the world at that floor's completion").into());
         };
         if !world.input_log.starts_with(&snapshot.input_log) { return Err(mismatch("holds inputs the run does not").into()); }
-        stored.push(FloorSnapshot { floor: clear.floor, boss: clear.boss, time: clear.time, world: snapshot });
+        stored.push(FloorSnapshot { floor: clear.floor, boss: clear.boss, time: clear.time, world: snapshot.into() });
     }
     let completed = floors::clears(world, content);
     if stored.len() > completed.len() { return Err("run metadata lists a floor the final snapshot has not completed".into()); }
@@ -404,7 +448,6 @@ pub fn saved_day(run:&SavedRun,day:u32)->Result<World> {
     let world=restore_snapshot(&run.content,&run.battle,&path,&run.world.chronicle).map_err(|error|format!("saved snapshot for day {day}: {error}"))?;
     if world.time.0!=minute {return Err(format!("saved snapshot for day {day} is at minute {}, expected {minute}",world.time.0).into());}
     if world.seed!=run.meta.seed||world.players.len()!=usize::try_from(run.meta.players)?||!run.inputs.starts_with(&world.input_log)||world.input_log.last().is_some_and(|input|input.time>world.time) {return Err(format!("saved snapshot for day {day} belongs to another run").into());}
-    world.validate_invariants().map_err(|error|format!("saved snapshot for day {day} violates an invariant: {error}"))?;
     Ok(world)
 }
 

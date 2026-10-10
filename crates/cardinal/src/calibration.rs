@@ -56,24 +56,17 @@ mod tests {
     #[test]
     fn checked_in_exports_match_the_rust_profile_contract() {
         assert_eq!(decode(include_bytes!("../../../calibration/baseline.json")).unwrap(),CalibrationProfile::baseline());
-        let checked_schema:serde_json::Value=serde_json::from_slice(include_bytes!("../../../calibration/profile.schema.json")).unwrap();
-        assert!(checked_schema==schema(),"generated profile schema is stale; run calibration schema");
         let checked_catalogue:serde_json::Value=serde_json::from_slice(include_bytes!("../../../calibration/parameters.json")).unwrap();
         assert!(checked_catalogue==serde_json::to_value(catalogue()).unwrap(),"generated parameter catalogue is stale; run calibration catalogue");
     }
     #[test]
-    fn generated_schema_requires_explicit_nullable_overrides_and_catalogues_them() {
-        let schema=schema();
-        let required=schema["required"].as_array().unwrap();
-        assert!(required.contains(&serde_json::json!("parent_digest")));
-        assert_eq!(schema["properties"]["parent_digest"]["type"],serde_json::json!(["string","null"]));
-        assert_eq!(schema["$defs"]["Pacing"]["properties"]["travel"]["maximum"],serde_json::json!(u32::MAX));
-        assert_eq!(schema["$defs"]["Accuracy"]["properties"]["ordinary"]["minimum"],serde_json::json!(i32::MIN));
-        let tuning=&schema["$defs"]["TuningOverrides"];
-        assert!(tuning["required"].as_array().unwrap().contains(&serde_json::json!("gossip_facts")));
-        assert!(tuning["properties"]["gossip_facts"]["type"].as_array().unwrap().contains(&serde_json::json!("null")));
+    fn complete_profile_serialization_lists_nullable_overrides_in_the_catalogue() {
+        let value=serde_json::to_value(CalibrationProfile::baseline()).unwrap();
+        assert!(value["parent_digest"].is_null(),"a root profile states its null parent explicitly");
+        assert!(value["controls"]["tuning"]["gossip_facts"].is_number());
         let catalogue=catalogue();
         assert!(catalogue.windows(2).all(|pair|pair[0].key<pair[1].key));
+        assert!(catalogue.iter().all(|parameter|parameter.key.starts_with("controls.")));
         assert!(catalogue.iter().any(|parameter|parameter.key=="controls.tuning.gossip_facts"));
         assert!(catalogue.iter().any(|parameter|parameter.key=="controls.world_policy.nerve.support_fatigue"));
         assert!(catalogue.iter().any(|parameter|parameter.key=="controls.world_policy.guilds.dismissal_cost"));
@@ -109,35 +102,6 @@ pub fn read(path: &Path) -> Result<CalibrationProfile> {
     decode(&std::fs::read(path)?)
 }
 pub fn digest(profile: &CalibrationProfile) -> Result<Digest> { a2_release::calibration_profile_digest(profile).map_err(Error::new) }
-pub fn schema() -> serde_json::Value {
-    // Complete serialization emits null overrides too. Its schema therefore
-    // requires every field while retaining null as an explicit authored choice.
-    let settings=schemars::generate::SchemaSettings::default().with(|settings|settings.contract=schemars::generate::Contract::Serialize);
-    let mut schema=serde_json::to_value(settings.into_generator().into_root_schema_for::<CalibrationProfile>()).expect("schema is JSON");
-    fn integer_bounds(value:&mut serde_json::Value) {
-        match value {
-            serde_json::Value::Object(fields)=>{
-                let bounds:Option<(i64,i64)>=match fields.get("format").and_then(serde_json::Value::as_str) {
-                    Some("uint8")=>Some((0,255)),Some("uint16")=>Some((0,65535)),Some("uint32")=>Some((0,4294967295)),
-                    Some("int8")=>Some((-128,127)),Some("int16")=>Some((-32768,32767)),Some("int32")=>Some((-2147483648,2147483647)),_=>None,
-                };
-                if let Some((minimum,maximum))=bounds {
-                    fields.entry("minimum").or_insert_with(||serde_json::json!(minimum));
-                    fields.entry("maximum").or_insert_with(||serde_json::json!(maximum));
-                }
-                for value in fields.values_mut() {integer_bounds(value);}
-            }
-            serde_json::Value::Array(values)=>{for value in values {integer_bounds(value);}}
-            _=>{}
-        }
-    }
-    integer_bounds(&mut schema);
-    schema["properties"]["format"]["const"]=serde_json::json!(CalibrationProfile::FORMAT);
-    schema["properties"]["parent_digest"]["pattern"]=serde_json::json!("^[0-9a-f]{64}$");
-    schema["x-validation"]=serde_json::json!("Complete profile fields are mandatory. Profile domain and cross-field checks run before compilation; authored domain checks run before calibration.");
-    schema
-}
-
 #[derive(Clone, Debug, serde::Serialize)]
 pub struct Parameter {
     pub key: String,
@@ -145,18 +109,19 @@ pub struct Parameter {
     pub scope: String,
     pub affected_packs: Vec<String>,
     pub classification: &'static str,
-    pub legal_range: serde_json::Value,
     pub validation: &'static str,
 }
-/// The schema supplies integer widths and nullability. Pack compilation supplies
-/// authored domain and cross-field checks that cannot be inferred from a scalar.
+/// One entry per control of the complete baseline profile: every field of a
+/// complete serialization is present, null overrides included, so walking its
+/// objects down to their scalar, array and null leaves lists each control once.
+/// Legal ranges are not recorded here; `Calibrator::validate` in
+/// `crates/cardinal/src/calibrate.rs` is the single place that states and enforces them,
+/// together with the cross-field checks, and pack compilation supplies the authored
+/// domain checks.
 pub fn catalogue() -> Vec<Parameter> {
-    fn walk(node: &serde_json::Value, root: &serde_json::Value, path: &str, out: &mut Vec<Parameter>) {
-        if let Some(reference)=node.get("$ref").and_then(serde_json::Value::as_str) {
-            walk(root.pointer(reference.trim_start_matches('#')).expect("generated schema reference exists"),root,path,out); return;
-        }
-        if let Some(properties)=node.get("properties").and_then(serde_json::Value::as_object) {
-            for (key,value) in properties { walk(value,root,&format!("{path}.{key}"),out); }
+    fn walk(node: &serde_json::Value, path: &str, out: &mut Vec<Parameter>) {
+        if let Some(fields)=node.as_object() {
+            for (key,value) in fields { walk(value,&format!("{path}.{key}"),out); }
             return;
         }
         let key=path.trim_start_matches('.');
@@ -168,9 +133,9 @@ pub fn catalogue() -> Vec<Parameter> {
         let classification=if structural {"structural"} else if native {"native-policy-weight"} else {"balance"};
         let units=if *field=="battle_tick_millis" {"milliseconds-per-battle-tick"} else if multiplier {"multiplier-thousandths"} else if field.ends_with("_minutes") {"minutes"} else if field.ends_with("_ticks") {"ticks"} else if field.ends_with("_days") {"days"} else if field.ends_with("_share")||field.ends_with("_confidence") {"thousandths"} else if group=="accuracy" {"signed-accuracy-points"} else {"authored-policy-units"};
         let affected_packs=if matches!(group,"combat"|"conditions") {vec!["world".into(),"battle".into()]} else if matches!(group,"accuracy"|"battle_physics"|"doctrine_scoring"|"battle_policy") {vec!["battle".into()]} else {vec!["world".into()]};
-        out.push(Parameter {key:key.into(),units:units.into(),scope:group.into(),affected_packs,classification,legal_range:node.clone(),validation:"profile ranges and cross-field checks; authored world/battle domain checks at compilation"});
+        out.push(Parameter {key:key.into(),units:units.into(),scope:group.into(),affected_packs,classification,validation:"legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"});
     }
-    let schema=schema(); let mut out=Vec::new(); walk(&schema,&schema,"",&mut out); out.sort_by(|a,b|a.key.cmp(&b.key)); out
+    let baseline=serde_json::to_value(CalibrationProfile::baseline()).expect("the baseline profile serializes"); let mut out=Vec::new(); walk(&baseline,"",&mut out); out.sort_by(|a,b|a.key.cmp(&b.key)); out
 }
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]

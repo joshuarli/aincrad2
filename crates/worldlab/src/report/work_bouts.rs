@@ -100,9 +100,9 @@ impl Ctx<'_> {
     /// Who, when and how it went, in a line.
     fn work_said(&self,bout:&Bout)->String {
         let (record,reading)=(bout.record,&bout.reading);
-        let mut said=format!("Day {} · {} · {} · grade {} · {}/{} signs read",record.time.day(),self.label(Ref::Player(record.player)),self.work_subject_name(record.subject),record.grade,reading.answered,reading.signs);
+        let mut said=self.say_plain("bout-day-grade-signs-read",&[("{day}",(record.time.day()).to_string()),("{player}",(self.label(Ref::Player(record.player))).to_string()),("{subject}",(self.work_subject_name(record.subject)).to_string()),("{grade}",(record.grade).to_string()),("{answered}",(reading.answered).to_string()),("{signs}",(reading.signs).to_string())]);
         for slip in &reading.slips {said.push_str(" · ");said.push_str(slip);}
-        if let Some(product)=&record.product {said.push_str(&format!(" · made {} {}, grade {}",product.qty,self.saved.content.items[product.kind.index()].name,product.grade));}
+        if let Some(product)=&record.product {said.push_str(&self.say_plain("bout-made-grade",&[("{qty}",(product.qty).to_string()),("{name}",(self.saved.content.items[product.kind.index()].name).to_string()),("{grade}",(product.grade).to_string())]));}
         said
     }
     fn work_subject_name(&self,subject:Subject)->String {
@@ -116,9 +116,9 @@ impl Ctx<'_> {
     /// A best or a worst bout: its mark, who and what, and what happened of it.
     fn work_note(&self,bout:&Bout,tone:&str)->Value {
         let (record,reading)=(bout.record,&bout.reading);
-        let mut said=format!("{}/{} signs read",reading.answered,reading.signs);
+        let mut said=self.say_plain("bout-signs-read",&[("{answered}",(reading.answered).to_string()),("{signs}",(reading.signs).to_string())]);
         for slip in &reading.slips {said.push_str(" · ");said.push_str(slip);}
-        if let Some(product)=&record.product {said.push_str(&format!(" · {} made at grade {}",product.qty,product.grade));}
+        if let Some(product)=&record.product {said.push_str(&self.say_plain("bout-made-at-grade",&[("{qty}",(product.qty).to_string()),("{grade}",(product.grade).to_string())]));}
         context! {
             tone,grade=>record.grade,day=>record.time.day(),said,
             player=>html(self.mention(Ref::Player(record.player))),

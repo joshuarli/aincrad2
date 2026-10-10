@@ -5,7 +5,7 @@ pack "telling"
 
 sentence "stole" "{thief} stole{?amount {amount} col}{?thing{?amount and} a {thing}}{!amount{!thing goods}}{?victim from {victim}} at {loc}." stakes=150 family="crime" frame="acted"
 sentence "robbed" "{thief} robbed {victim} of{?amount {amount} col}{?thing{?amount and} a {thing}}{!amount{!thing their goods}} at {loc}." stakes=150 family="crime" frame="acted"
-sentence "caught-stealing" "{witness} saw {thief}{?thing with a {thing}}{!thing with another person's goods} at {loc}." stakes=300 family="crime" frame="reacted"
+sentence "caught-stealing" "{witness} saw {thief}{?thing with a {thing}}{!thing with goods that were not theirs} at {loc}." stakes=300 family="crime" frame="reacted"
 sentence "bribe-offered" "{briber} offered {witness} {amount} col for their voice at {loc}." family="crime" unsaid="promise" frame="acted"
 sentence "bribe-taken" "{witness} took {amount} col from {briber} at {loc}." stakes=700 family="crime" unsaid="promise" frame="answered"
 sentence "bribe-refused" "{witness} refused {briber}'s offer of {amount} col at {loc}." family="crime" unsaid="promise" frame="answered"
@@ -22,9 +22,67 @@ sentence "false-witness" "{liar} gave bought testimony for {briber} at {loc}, sw
 
 // An accusation of theft or robbery is told for the theft the record leads back to, and for whom it was: someone else, the accuser
 // themselves, or nobody the record names. Any other deed is told as the deed the accuser said.
+// A theft is told for a victim the thief had taken from before.
+template "stole-again" { text "{thief} stole {goods} from {victim} at {loc} again." }
+
+// A deed told as a report, with no victim or amount to name, is said in the plain act. The world's own description of a deed is a
+// sentence about it ("Took another person's goods."), which names no one.
+template "deed-thief" { text "stole from someone" }
+template "deed-robber" { text "threatened someone out of their goods" }
+template "deed-briber" { text "bought someone's silence or word" }
+
+// A thief seen with the goods is told for the theft behind it: what was taken, and from whom.
+template "caught-stealing-taken" { text "{witness} saw {thief} holding {goods} taken from {victim} at {loc}." }
+template "caught-stealing-own" { text "{witness} caught {thief} holding {goods} taken from them at {loc}." }
+template "caught-stealing-unowned" { text "{witness} saw {thief} holding {goods} that were not theirs at {loc}." }
 template "accused-theft" { text "{accuser} named {accused} at the Registry in {loc} as the one who had taken {goods} from {victim}." }
 template "accused-theft-own" { text "{accuser} named {accused} at the Registry in {loc} as the one who had taken {goods} from them." }
 template "accused-theft-unowned" { text "{accuser} named {accused} at the Registry in {loc} as the one who had taken {goods}." }
 template "accused-robbery" { text "{accuser} named {accused} at the Registry in {loc} as the one who had threatened {victim} out of {goods}." }
 template "accused-robbery-own" { text "{accuser} named {accused} at the Registry in {loc} as the one who had threatened them out of {goods}." }
 template "accused-deed" { text "{accuser} accused {accused} at the Registry in {loc}, saying they {deed}." }
+
+// ── The crime ledger of the fame and karma panel: its rows, their small facts and how many more there were ──
+
+template "crime-names-more" { text "{count} more" }
+template "crime-robbed" { text "{thief} robbed {from}" }
+template "crime-took" { text "took {goods}" }
+template "crime-unseen" { text "unseen" }
+template "crime-seen-by" { text "seen by {names}" }
+template "crime-recognitions" { text "{count} recognition"; many "{count} recognitions" }
+template "crime-accounts-later" { text "{count} account later"; many "{count} accounts later" }
+template "crime-more-thefts" { text "and {count} more theft"; many "and {count} more thefts" }
+template "crime-more-bribes" { text "and {count} more bribe"; many "and {count} more bribes" }
+template "crime-more-postings" { text "and {count} more posting"; many "and {count} more postings" }
+template "crime-more-fights" { text "and {count} more fight"; many "and {count} more fights" }
+template "crime-more-names" { text "and {count} more name"; many "and {count} more names" }
+template "crime-purpose-silence" { text "silence" }
+template "crime-purpose-false-witness" { text "false testimony" }
+template "crime-purpose-vote" { text "a vote" }
+template "crime-purpose-blind-eye" { text "a blind eye" }
+template "crime-offered" { text "{briber} offered {taker} {amount} for {purpose}" }
+template "crime-posted" { text "{person} posted at {place}" }
+template "crime-weight" { text "weight {weight}" }
+template "crime-accused-by" { text "accused by {names}" }
+template "crime-terms-first-blood" { text "first blood" }
+template "crime-terms-half" { text "half" }
+template "crime-terms-death" { text "the death" }
+template "crime-duel" { text "Duel to {terms}" }
+template "crime-duel-public" { text "Duel to {terms}, public" }
+template "crime-duel-private" { text "Duel to {terms}, private" }
+template "crime-attack" { text "Attack: {situation}" }
+template "crime-attack-defense" { text "defence" }
+template "crime-attack-vengeance" { text "vengeance" }
+template "crime-attack-witness" { text "a witness silenced" }
+template "crime-attack-desperation" { text "desperation" }
+template "crime-attack-order" { text "on orders" }
+template "crime-attack-break" { text "a break" }
+template "crime-attack-bounty" { text "for a bounty" }
+template "crime-attack-evil" { text "for its own sake" }
+template "crime-attacked" { text "{attacker} attacked {target}" }
+template "crime-duelled" { text "{first} duelled {second}" }
+template "crime-won" { text "{who} won" }
+template "crime-no-winner" { text "no winner" }
+template "crime-fell" { text "fell: {names}" }
+template "crime-watching" { text "{count} watching" }
+template "crime-bounty" { text "bounty {amount}" }

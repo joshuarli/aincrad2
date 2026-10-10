@@ -61,7 +61,7 @@ pub(super) fn raided()->SavedRun {
     let log=vec![line(4500,Logged::Event {mark:Mark::Reached,event:arrived}),line(4600,Logged::Event {mark:Mark::BossAttempt,event:attempt}),
         line(4600,Logged::Fight {fight:FightId(0),place:room,monster:saved.world.fights[0].monster,count:1,boss:Some(boss),result:FightResult::Won,harm,remedies:2,xp:1800,col:699}),
         line(4600,Logged::Event {mark:Mark::BossFell,event:fell}),line(4700,Logged::Event {mark:Mark::Came,event:home})];
-    saved.world.expeditions.push(Expedition {nerve:Vec::new(),id,started:SimTime(4400),ended:Some(SimTime(4700)),origin:town,deepest:room,depth:saved.world.depth_of(room),leader:PlayerId(0),purpose:None,company:Band::Raid {raid:RaidId(0),boss},members:people,lost:Vec::new(),
+    let depth=saved.world.depth_of(room);saved.world.expeditions.push(Expedition {nerve:Vec::new(),id,started:SimTime(4400),ended:Some(SimTime(4700)),origin:town,deepest:room,depth,leader:PlayerId(0),purpose:None,company:Band::Raid {raid:RaidId(0),boss},members:people,lost:Vec::new(),
         ending:Ending::BossFell(boss),tally:Tally {won:1,kept:1,harm,remedies:2,xp:1800,col:699,reached:1,..Tally::default()},significance:200,detail:Some(Box::new(Detail {nerve:Vec::new(),path:vec![(SimTime(4500),room),(SimTime(4700),town)],log,unlogged:0}))});
     saved.world.expedition_count=1;saved.world.told=vec![id];saved.world.outings.ended=1;
     let _=parted;
@@ -172,7 +172,7 @@ fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log
     let world=corpus(1).clone();
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
     let (story,story_program,recognised)=story_runtime(content,&world);
-    let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
+    let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![]};
     let ctx=context(&saved);
     let told:Vec<&Expedition>=saved.world.told.iter().filter(|id|ctx.expedition_budget().granted.contains(id)).map(|id|saved.world.expedition(*id).unwrap()).collect();
     assert!(told.len()>=5,"eight days of two hundred people leave outings worth telling: {}",told.len());

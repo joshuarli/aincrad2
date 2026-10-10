@@ -1,14 +1,13 @@
 //! A read-only world history with inspectable entities and no external assets.
 use std::cell::Cell;
 use std::collections::{BTreeMap,BTreeSet};
-use std::fmt::Write;
 use std::sync::Arc;
 use std::time::{Duration,Instant};
 use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},stories::{Recognised,Teller},told::{Entity,Told}};
 #[cfg(test)] use a2_analysis::history;
 use a2_base::{SimTime,ids::{BossId,EventId,ExpeditionId,ItemId,LocationId,MonsterId,PlayerId}};
 use a2_content::FloorDef;
-use a2_sim::{World,state::{ChronicleEvent,EndReason}};
+use a2_sim::state::{ChronicleEvent,EndReason};
 use crate::{storage::SavedRun,story_cards};
 mod assets;
 mod anchors;
@@ -96,8 +95,8 @@ fn grouped(value:u64)->String {
 }
 fn readable(text:&str)->String {text.replace('-'," ")}
 /// Words run together as a list: "a", "a and b", "a, b and c".
-fn list_and(parts:&[String])->String {
-    match parts {[]=>String::new(),[one]=>one.clone(),[rest@..,last]=>format!("{} and {last}",rest.join(", "))}
+fn list_and(telling:&a2_content::telling::TellingPack,parts:&[String])->String {
+    match parts {[]=>String::new(),[one]=>one.clone(),[rest@..,last]=>told::say(telling,"list-and",&[("{rest}",rest.join(", ")),("{last}",last.clone())])}
 }
 fn proper_name(text:&str)->String {
     readable(text).split_whitespace().enumerate().map(|(index,word)| {
@@ -353,7 +352,7 @@ impl Tab {
 }
 
 /// The run's packs with another moment's world: the run as it stood then.
-fn standing(saved:&SavedRun,world:&World)->SavedRun {
+fn standing(saved:&SavedRun,world:&crate::storage::SharedWorld)->SavedRun {
     // A match rests only on events up to the one that completed it, so the matches of an earlier moment are those completed by then.
     let matches=saved.recognised.matches.iter().filter(|matched|matched.completed.index()<world.chronicle.len()).cloned().collect();
     let recognised=Recognised::from_matches(&saved.story_program,world,&saved.content,matches);
@@ -528,16 +527,27 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     let floor=tab.definition();
     // With one floor "the floor" says which; with more, each is named by its number.
     let several=content.floors.len()>1;
-    let the_floor=|capital:bool|match tab.floor {Some(number) if several=>format!("{} {number}",if capital {"Floor"} else {"floor"}),None if several=>if capital {"The world".into()} else {"the world".into()},_=>if capital {"The floor".into()} else {"the floor".into()}};
+    let named_floor=|number:u32|told_template(tab,"floor-numbered",&[("{number}",number.to_string())]);
+    let the_floor=|capital:bool|{
+        let said=match tab.floor {Some(number) if several=>named_floor(number.into()),None if several=>told_template(tab,"floor-the-world",&[]),_=>told_template(tab,"floor-only",&[])};
+        if capital {works::capital(&said)} else {said}
+    };
     let mut chapters=Vec::new();
     // The overview says what the stretch was, from the record of this run and no other.
     let mut opening=Chapter::new("Overview");
     let alive=world.players.iter().filter(|player|match (tab.since,&player.life) {(_,a2_sim::state::Life::Alive)=>true,(Some(before),a2_sim::state::Life::Dead {at,..})=>*at>before.time,(None,_)=>false}).count();
     match tab.since {
         None=>{
-            let fallen:Vec<String>=floors::clears(world,content).iter().map(|clear|told_template(tab,"overview-fell",&[("{floor}",if several {format!("floor {}",clear.floor)} else {"the floor".to_owned()}),("{day}",clear.time.day().to_string())])).collect();
+            let clears=floors::clears(world,content);
+            let fallen:Vec<String>=clears.iter().map(|clear|told_template(tab,"overview-fell",&[("{boss}",btok(clear.boss)),("{floor}",if several {named_floor(clear.floor.into())} else {told_template(tab,"floor-only",&[])}),("{day}",clear.time.day().to_string())])).collect();
             let fell=match fallen.as_slice() {[]=>told_template(tab,"overview-none-fell",&[("{floor}",the_floor(false))]),[one]=>one.clone(),_=>format!("{} and {}",fallen[..fallen.len()-1].join(", "),fallen[fallen.len()-1])};
-            opening.add_counts(told_template(tab,"overview-world",&[("{players}",world.players.len().to_string()),("{start}",ltok(content.population.start)),("{fell}",works::capital(&fell)),("{alive}",alive.to_string()),("{floor_boss}",wtok(Word::FloorBoss,"floor boss"))]));
+            // Where a floor still stood after others fell, the boss behind its door is the next thing in the story.
+            let standing=match floors::frontier(content,&clears).filter(|_|several&&!clears.is_empty()).and_then(|floor|floor.boss.map(|boss|(floor.number,boss))) {
+                Some((number,boss))=>told_template(tab,"overview-standing",&[("{floor}",number.to_string()),("{boss}",btok(boss))]),
+                None=>String::new(),
+            };
+            let dead=world.players.len()-alive;
+            opening.add_counts(told_template(tab,if dead==0 {"overview-world-unscathed"} else {"overview-world"},&[("{players}",world.players.len().to_string()),("{start}",ltok(content.population.start)),("{fell}",works::capital(&fell)),("{dead}",dead.to_string()),("{alive}",alive.to_string()),("{standing}",standing),("{floor_boss}",wtok(Word::FloorBoss,"floor boss"))]));
         },
         Some(before)=>{
             let objective=match floor.and_then(|floor|floor.boss) {Some(boss)=>told_template(tab,"overview-objective",&[("{boss}",btok(boss)),("{floor_boss}",wtok(Word::FloorBoss,"floor boss")),("{floor}",the_floor(false))]),None=>told_template(tab,"overview-no-objective",&[])};
@@ -574,24 +584,29 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     let mut ending_chapter=Chapter::new("Ending");
     let end_text=match (tab.state,&world.ended) {
         (FloorState::Cleared {boss},_)=>{
-            let mut text=format!("On day {}, the players defeated {} and cleared {}.",world.time.day(),btok(boss),the_floor(false));
             let alive=world.players.iter().filter(|player|player.is_alive()).count();
-            write!(text," {alive} of {} players were alive to go on.",world.players.len()).expect("string write");
-            text
+            format!("{} {}",told_template(tab,"ending-cleared",&[("{day}",world.time.day().to_string()),("{boss}",btok(boss)),("{floor}",the_floor(false))]),
+                told_counted(tab,"ending-alive",world.players.len(),&[("{alive}",alive.to_string())]))
         },
         // The world's ending names the floor whose boss fell last, if the pack has several: the last of its floors fell, whether or not the run recorded why it stopped.
         (FloorState::Unfinished,_) if tab.floor.is_none()&&floors::frontier(content,&floors::clears(world,content)).is_none()&&!floors::clears(world,content).is_empty()=>{
             let clears=floors::clears(world,content);let last=clears.last().expect("a floor fell");
-            let cleared=if several {format!("floor {}",last.floor)} else {"the floor".into()};
-            let mut text=format!("On day {}, the players defeated {} and cleared {cleared}.",last.time.day(),btok(last.boss));
-            if several {text.push_str(" No floor of this world was left standing.");}
-            text
+            let cleared=if several {named_floor(last.floor.into())} else {told_template(tab,"floor-only",&[])};
+            let text=told_template(tab,"ending-cleared",&[("{day}",last.time.day().to_string()),("{boss}",btok(last.boss)),("{floor}",cleared)]);
+            if several {format!("{text} {}",told_template(tab,"ending-none-standing",&[]))} else {text}
         },
         // A pack that names no floors still records that its run ended in a clear.
-        (FloorState::Unfinished,Some(EndReason::FloorCleared{boss}))=>format!("On day {}, the players defeated {} and cleared the floor.",world.time.day(),btok(*boss)),
-        (FloorState::Unfinished,Some(EndReason::AllDead))=>format!("By day {}, every player had died. {} remained uncleared.",world.time.day(),the_floor(true)),
-        (FloorState::Unfinished,Some(EndReason::Stalled))=>format!("{} remained uncleared when this run stopped at its {}-day limit.",the_floor(true),saved.meta.day_cap),
-        (FloorState::Unfinished,None)=>format!("This saved history stops on day {} while the run is still in progress.",world.time.day()),
+        (FloorState::Unfinished,Some(EndReason::FloorCleared{boss}))=>told_template(tab,"ending-cleared",&[("{day}",world.time.day().to_string()),("{boss}",btok(*boss)),("{floor}",told_template(tab,"floor-only",&[]))]),
+        (FloorState::Unfinished,Some(EndReason::AllDead))=>told_template(tab,"ending-all-dead",&[("{day}",world.time.day().to_string()),("{floor}",the_floor(true))]),
+        (FloorState::Unfinished,Some(EndReason::Stalled))=>{
+            // The world as a whole says which floor still stood and who held it, where it has floors and some have fallen.
+            let clears=floors::clears(world,content);
+            match floors::frontier(content,&clears).filter(|_|tab.floor.is_none()&&several&&!clears.is_empty()).and_then(|floor|floor.boss.map(|boss|(floor.number,boss))) {
+                Some((number,boss))=>told_template(tab,"ending-stalled-at",&[("{floor}",number.to_string()),("{boss}",btok(boss)),("{limit}",saved.meta.day_cap.to_string())]),
+                None=>told_template(tab,"ending-stalled",&[("{floor}",the_floor(true)),("{limit}",saved.meta.day_cap.to_string())]),
+            }
+        },
+        (FloorState::Unfinished,None)=>told_template(tab,"ending-in-progress",&[("{day}",world.time.day().to_string())]),
     };
     // An attempt records which boss it was on as its value; this floor's are the ones told here.
     let own_boss=floor.and_then(|floor|floor.boss);
@@ -642,9 +657,9 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     let guide=guide(&ctx,tab,chapters);
     // With one floor the day says it all; with more, the dek says which floor this is the history of.
     let dek=match (saved.content.floors.len()>1,tab.floor,tab.state) {
-        (true,Some(floor),FloorState::Cleared {..})=>format!("A history of {} players as it stood when floor {floor} fell, on day {}.",world.players.len(),world.time.day()),
-        (true,Some(floor),FloorState::Unfinished)=>format!("A history of {} players through day {}, with floor {floor} still standing.",world.players.len(),world.time.day()),
-        _=>format!("A history of {} players, through day {}.",world.players.len(),world.time.day()),
+        (true,Some(floor),FloorState::Cleared {..})=>told_counted(tab,"dek-floor-fell",world.players.len(),&[("{floor}",floor.to_string()),("{day}",world.time.day().to_string())]),
+        (true,Some(floor),FloorState::Unfinished)=>told_counted(tab,"dek-floor-standing",world.players.len(),&[("{floor}",floor.to_string()),("{day}",world.time.day().to_string())]),
+        _=>told_counted(tab,"dek-world",world.players.len(),&[("{day}",world.time.day().to_string())]),
     };
     let told:Vec<_>=chapters.iter().enumerate().map(|(index,chapter)| {
         // A fight, a work or an outing a chapter has already opened is not offered again by a later paragraph of it.
@@ -667,7 +682,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         chapters=>told,after=>html(panels::render(&ctx,tab,panels::Place::AfterChapters)),
     });
     let story=cards::apply(&story,&cards::Policy {subject:None,chips:cards::ChipReach::Section});
-    let asof=assets.render("asof.html",context! {said=>format!("Told so far: day {}, {}.",world.time.day(),tab.moment().when())});
+    let asof=assets.render("asof.html",context! {said=>told_template(tab,"report-told-so-far",&[("{day}",world.time.day().to_string()),("{when}",tab.moment().when(&tab.saved.world.telling))])});
     Page {key:tab.key.clone(),label:tab.label(),last:tab.last,home:false,guide,story,entries:ctx.entries(),icons:ctx.icons.take(),asof}
 }
 

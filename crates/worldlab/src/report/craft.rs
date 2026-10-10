@@ -9,7 +9,7 @@ use a2_content::Made;
 use super::codex::Term;
 use super::escape;
 use super::sheets::{Ctx,Entry,Facts,Ref};
-use super::works::plural;
+
 
 /// The grade under which a made thing is not worth a line of its own: the lowest there is.
 pub(super) const LOWEST_GRADE:u8=1;
@@ -58,8 +58,8 @@ impl Ctx<'_> {
         let placed=field.and_then(|field|field.place(who).map(|(place,placing)|(field,place,placing)));
         let craft=self.mention(Term::Skill(skill));
         let lede=match placed {
-            Some((field,place,placing))=>format!("{} stood {} of {} at {craft}: {}.",self.mention(Ref::Player(who)),super::livelihood::ordinal(place),field.placings.len(),self.placing_figures(placing).join(" · ")),
-            None=>format!("{} has no place at {craft}.",self.mention(Ref::Player(who))),
+            Some((field,place,placing))=>self.say_plain("craft-stood",&[("{who}",self.mention(Ref::Player(who))),("{ordinal}",super::livelihood::ordinal(&self.saved.world.telling,place)),("{of}",field.placings.len().to_string()),("{craft}",craft.clone()),("{figures}",self.placing_figures(placing).join(" · "))]),
+            None=>self.say_plain("craft-no-place",&[("{who}",self.mention(Ref::Player(who))),("{craft}",craft.clone())]),
         };
         let made=self.made_in(who,skill);
         let row=|((grade,kind),held):(&(std::cmp::Reverse<u8>,ItemKindId),&Batch)|context! {
@@ -68,10 +68,10 @@ impl Ctx<'_> {
         };
         let (good,poor):(Vec<_>,Vec<_>)=made.iter().partition(|((grade,_),_)|grade.0>LOWEST_GRADE);
         let body=self.assets.render("craft-sheet.html",context! {
-            lede=>html(lede),unexplained=>placed.is_some_and(|(_,_,placing)|placing.best.is_none_or(|best|best>LOWEST_GRADE)),poor_count=>plural(poor.iter().map(|(_,held)|held.count).sum::<u32>(),"thing","things"),
+            lede=>html(lede),unexplained=>placed.is_some_and(|(_,_,placing)|placing.best.is_none_or(|best|best>LOWEST_GRADE)),poor_count=>self.say_counted("expedition-unlogged",poor.iter().map(|(_,held)|held.count).sum::<u32>(),&[]),
             good=>good.into_iter().map(row).collect::<Vec<_>>(),poor=>poor.into_iter().map(row).collect::<Vec<_>>(),
             own=>Facts::default().add("Their own sheet",self.mention(Ref::Player(who))).rows(),
         });
-        Entry {kind:"record",eyebrow:"Work record".into(),title:escape(&self.craft_label(who,skill)),tip:placed.map_or(String::new(),|(field,place,_)|format!("{} of {} at {}",super::livelihood::ordinal(place),field.placings.len(),field.title.to_lowercase())),body,attrs:String::new()}
+        Entry {kind:"record",eyebrow:"Work record".into(),title:escape(&self.craft_label(who,skill)),tip:placed.map_or(String::new(),|(field,place,_)|self.say_plain("craft-tip",&[("{ordinal}",super::livelihood::ordinal(&self.saved.world.telling,place)),("{of}",field.placings.len().to_string()),("{field}",field.title.to_lowercase())])),body,attrs:String::new()}
     }
 }

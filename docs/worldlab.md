@@ -398,10 +398,12 @@ run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 whether it is a repeat), `peak-state-bytes.txt` (the sampled peak allocation bound),
 `weekly.bin` (the compact state and ledger series; §10) and `tuning.bin` (the passive
 trace, written by every simulating command but `play`). Readers add `history.html`
-(§9), `economy-days.bin` (§9), `health.json` and `memory-audit.json`.
+(§9), `economy-days.bin` (§9), `decisions-replayed.bin` (§9), `health.json` and `memory-audit.json`.
 `history`, `prose`, `bio` and `sample` take `--telling DIR` and `--story DIR` (`chronicle` takes `--telling DIR`) to tell a
 saved run in the words and patterns a content tree holds now, without simulating
-anything; `stories` takes `--story DIR` with `--overlay`. `make run` caches the exact executable once in
+anything; `stories` takes `--story DIR` with `--overlay`. A run saved before a template the report calls by name was added is
+told again with `--telling content`; a run saved under an earlier `TELLING_FORMAT` (the pack's own format number, 5 since the
+id-keyed sentence variants were deleted) does not load at all and is read with the `worldlab` that wrote it. `make run` caches the exact executable once in
 `runs/programs/<code digest>` and writes `program.txt` in the run directory with
 a relative pointer to it; it keeps no duplicate executable in each run.
 Packs and snapshots use postcard behind a format header; `inputs.log` uses
@@ -570,7 +572,7 @@ the opening sentence and the lines, each `Day N · …` or `Days N–M · …`:
 Haru (17) — hunter → smith; died day 41
 ...
 Days 2–6 · Kept returning to the hunt with Mei and Taro.
-Day 9 · Refused Ren's proposal, citing an earlier broken promise.
+Day 9 · Refused a proposal from Ren, who had broken their word to them on day 4.
 Day 41 · Died in Boss Room.
 ```
 
@@ -586,7 +588,9 @@ of every surface of every tab (each chapter, each panel and each sheet of the li
 read back as lines, the lines are held to lints and counted for what they repeat, and the
 claims they make are checked against the chronicle. What the page is built from (the lines
 of each life, the tie rows, the outings) is measured beside it, and the Rust sentence
-frames of the report are rendered at several counts from its source. A gate cannot be met
+frames of the report are rendered at several counts from its source (the counted sentences of the report are templates of the
+telling pack, with a `many` wording where a count shows, so what is left in Rust is the rules codex's effect and predicate
+grammar). A gate cannot be met
 by changing how the page is drawn. It prints tables by tab and surface, the first three
 examples behind every lint, and at the end a summary of every measure: its value for each
 tab, its target and PASS, FAIL or WATCH. A failing measure names the item of the
@@ -1480,7 +1484,12 @@ nothing that clears its bar is not shown, and a stretch with none has no list. A
 outing is listed in the tab of the stretch it set out in. Each line is the outing's
 verdict sentence (`outing-<verdict>` in the telling pack, with how it went out, what
 for, where it got to and its defining beat; [STORY.md §6.4](STORY.md#64-the-tellers)),
-and ends in a chip that opens its sheet.
+and ends in a chip that opens its sheet. A verdict has a plain wording and others chosen by what is recorded of the outing, in
+this order: someone did not come back (`-lost`), the leader went alone and the sentence stands in a list so it names them
+(`-solo`), the leader went alone (`-alone`), it went down into the labyrinth (`-deep`); the outing's number never chooses. An
+outing that turned back but brought something home (a good day or a paid one) is told and badged as having come home, and
+only a flight or a turn back with nothing to show is a retreat. The row under "What was found" names up to three of the
+things the outing found, from its log, after the figure.
 
 **An expedition's sheet** is built like a fight's: what it came to, then what happened.
 
@@ -1812,10 +1821,13 @@ boundaries the run stored, on the tools' workers; it prints how many and how lon
 run was saved without the scoring, and no other sheet and no masthead does. `worldlab world` writes its
 page that way, so that a run's own history is quick; `worldlab history RUN` writes it again with the scoring. `worldlab keep-decisions RUN` does
 the same replay once and writes `decisions.bin`, which `history`, `prose` and `motive` then read in place of
-replaying. A replay needs the engine that made the run. Measured on seed 3 (200 people, 60 days, the run took
-169 s): replaying 584 decisions took 40 s and the page 83 s against 57 s with `--no-decisions`; peak memory
-12.5 GB against 6.4 GB. On seed 1 (100 people, 30 days, the run took 24 s): 163 decisions in 14 s; 3.3 GB
-against 1.7 GB.
+replaying. A replay needs the engine that made the run. It runs only the days some wanted window touches, three
+stretches of days at a time, and the decisions it made are kept in `decisions-replayed.bin` beside the run, bound to the
+executable, the run's final hash and the wanted windows, so the next `history`, `prose` or `motive` by the same build reads
+them; any other build replays again and replaces the file. It is derived and safe to delete. Measured on seed 3 (200
+people, 60 days; `docs/PERF.md` has the method and the whole table): the first history of a build, with its decisions and
+its economy cache cold, peaked at 7.7 GB resident (12.8 GB before the report shared its worlds); the next, reading the
+kept decisions, at 4.7 GB and about 14 s of CPU more than `--no-decisions`.
 
 A kept decision is cut down to the four best ways of going on that were open,
 the one chosen wherever it ranked, the four heaviest terms of each, how the way

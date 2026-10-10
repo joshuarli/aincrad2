@@ -45,13 +45,10 @@ struct RaidBattle {
 fn sort_name(sort:Sort)->&'static str {match sort {Sort::Warm=>"warm",Sort::Party=>"party",Sort::House=>"home",Sort::Trade=>"trade",Sort::Harm=>"harm",Sort::Loss=>"loss"}}
 /// The legend's words for a sort of tie, from the telling pack.
 fn sort_template(sort:Sort)->String {format!("tie-sort-{}",sort_name(sort))}
-/// The telling pack's template for the badge a tie wears: what the other person is to this one, from how the tie went.
-fn role_template(arc:Arc)->&'static str {
-    match arc {
-        Arc::Bereaved=>"sheet-role-mourned",Arc::Rivals=>"sheet-role-rival",Arc::Estranged=>"sheet-role-estranged",Arc::Soured=>"sheet-role-soured",
-        Arc::Mended=>"sheet-role-mended",Arc::Owed=>"sheet-role-owed",Arc::OneSided=>"sheet-role-one-sided",
-        Arc::Steadfast=>"sheet-role-companion",Arc::Brief=>"sheet-role-acquaintance",
-    }
+/// The telling pack's template for the badge a tie wears, where what the other person is to this one is a plain fact of the record: a spouse, a
+/// former spouse, or someone they mourned. How a tie went is told in its sentence and not in a label that has to be learned.
+fn role_template(arc:Arc)->Option<&'static str> {
+    match arc {Arc::Bereaved=>Some("sheet-role-mourned"),_=>None}
 }
 fn days(from:u32,to:u32)->String {if from==to {format!("day {from}")} else {format!("days {from}–{to}")}}
 
@@ -182,13 +179,13 @@ impl<'a> Ctx<'a> {
             let evidence:Vec<EventId>=tie.passed.iter().take(PASSED).flat_map(|passed|[passed.first,passed.last]).collect();
             let mut chips=self.work_chips(&evidence);
             for fight in tie.fights.iter().take(2) {chips.push_str(&self.mention(Ref::Fight(*fight)));}
-            context! {who=>html(self.mention(Ref::Player(tie.other))),role=>self.say_plain(role_template(tale.arc),&[]),arc=>tale.arc.name(),tags,told=>html(self.told(&tale.told.text,&tale.told.mentions)),chips=>html(chips)}
+            context! {who=>html(self.mention(Ref::Player(tie.other))),role=>role_template(tale.arc).map_or_else(String::new,|name|self.say_plain(name,&[])),arc=>tale.arc.name(),tags,told=>html(self.told(&tale.told.text,&tale.told.mentions)),chips=>html(chips)}
         }).collect();
         let known=standings.iter().filter(|(_,standing)|standing.familiarity>0).count();
         let by_sight=known.saturating_sub(told.len()+rows.len());
         // The groups they were of, each a link to its own sheet.
         let groups=self.groups();let mut of=Facts::default();
-        let companies:Vec<String>=groups.companies.iter().filter(|company|company.members.contains(&id)).map(|company|self.meta(self.mention(Ref::company(company)),format!("({} hunts)",company.hunts.len()))).collect();
+        let companies:Vec<String>=groups.companies.iter().filter(|company|company.members.contains(&id)).map(|company|self.meta(self.mention(Ref::company(company)),self.say_counted("company-hunts-count",company.hunts.len(),&[]))).collect();
         if !companies.is_empty() {of=of.add("Hunted with",companies.join(&crate::report::presentation::line_break(self.assets)));}
         let homes:Vec<String>=groups.households.iter().filter(|home|home.tenancies.iter().any(|tenancy|tenancy.who==id)).map(|home|self.mention(Ref::Household(home.dwelling))).collect();
         if !homes.is_empty() {of=of.add("Lived at",homes.join(" · "));}
@@ -200,7 +197,7 @@ impl<'a> Ctx<'a> {
         let mut closest:Vec<PlayerId>=Vec::new();
         for other in spouses.iter().copied().chain(told_ties.iter().map(|(tie,_)|tie.other)) {if !closest.contains(&other) {closest.push(other);}}
         let closest:Vec<String>=closest.into_iter().take(3).map(|other|self.label(Ref::Player(other))).collect();
-        let lead=if closest.is_empty() {self.say_plain("sheet-ties-groups",&[])} else {self.say_plain("sheet-ties-closest",&[("{names}",super::list_and(&closest))])};
+        let lead=if closest.is_empty() {self.say_plain("sheet-ties-groups",&[])} else {self.say_plain("sheet-ties-closest",&[("{names}",super::list_and(&self.saved.world.telling,&closest))])};
         let rows:Vec<Value>=rows.into_iter().chain(told).collect();
         let count=if rows.is_empty() {companies.len()+homes.len()+raids.len()} else {rows.len()};
         let ego=if rows.is_empty() {None} else {Some(self.ego(id,&mattered))};
@@ -244,7 +241,7 @@ impl<'a> Ctx<'a> {
         let home=self.household(dwelling);let saved=self.saved;let def=&saved.content.dwellings[dwelling.index()];
         let living=home.living();let people=home.people();
         let tip=format!("{} have lived here, {} at once at the most · {} {}",people,home.most,living.len(),if living.len()==1 {"lives here"} else {"live here"});
-        let now=match living.len() {0=>self.say_html("household-now-none",&[("{when}",self.moment.when().to_string())]),1=>self.say_html("household-now-one",&[("{when}",self.moment.when().to_string())]),count=>self.say_html("household-now-many",&[("{count}",count.to_string()),("{when}",self.moment.when().to_string())])};
+        let now=match living.len() {0=>self.say_html("household-now-none",&[("{when}",self.moment.when(&self.saved.world.telling).to_string())]),1=>self.say_html("household-now-one",&[("{when}",self.moment.when(&self.saved.world.telling).to_string())]),count=>self.say_html("household-now-many",&[("{count}",count.to_string()),("{when}",self.moment.when(&self.saved.world.telling).to_string())])};
         let lede=self.say_html("household-lede",&[("{place}",self.mention(Ref::Location(def.location))),("{people}",plural(i64::try_from(people).expect("tenants fit"),"person","people")),("{most}",home.most.to_string()),("{now}",now)]);
         let mut facts=Facts::default().add("Beds",def.beds);
         if let Some(rent)=def.rent_weekly {facts=facts.add("Rent",format!("{rent} {} a week",self.mention(super::codex::Word::Col)));}
@@ -254,7 +251,7 @@ impl<'a> Ctx<'a> {
         let mut told:Vec<&ties::Tenancy>=ended.clone();
         let length=|tenancy:&ties::Tenancy|tenancy.to.map_or(saved.world.time,|(at,_)|at).0-tenancy.from.0;
         if told.len()>STAYS_TOLD {told.sort_by_key(|tenancy|(std::cmp::Reverse(length(tenancy)),tenancy.from,tenancy.who));told.truncate(STAYS_TOLD);told.sort_by_key(|tenancy|(tenancy.from,tenancy.who));}
-        let stays_title=if told.len()<ended.len() {format!("The {} longest of {} stays that ended",told.len(),ended.len())} else {"Everyone who lived here and left".to_owned()};
+        let stays_title=if told.len()<ended.len() {self.say_counted("household-stays-longest",told.len(),&[("{total}",ended.len().to_string())])} else {self.say_plain("household-stays-all",&[])};
         let stays:Vec<_>=told.into_iter().map(|tenancy| {
             let Some((at,how))=tenancy.to else {unreachable!("only stays that ended are told")};
             let span=capital_days(tenancy.from.day(),at.day());
@@ -309,7 +306,7 @@ impl<'a> Ctx<'a> {
             if let Some(harm)=battle.harm {receipt.push(format!("{} HP lost",super::grouped(u64::from(harm))));}
             if let Some(remedies)=battle.remedies.filter(|count|*count>0) {receipt.push(plural(i64::from(remedies),"remedy used","remedies used"));}
             if battle.xp>0 {receipt.push(format!("{} XP",super::grouped(u64::from(battle.xp))));}
-            if battle.col>0 {receipt.push(format!("{} col",super::works::col(i64::from(battle.col))));}
+            if battle.col>0 {receipt.push(super::works::col(i64::from(battle.col)));}
             context! {
                 id=>battle.id.0,result_key,day=>battle.time.day(),clock=>format!("{:02}:{:02}",battle.time.minute_of_day()/60,battle.time.minute_of_day()%60),
                 enemy=>html(enemy),place=>html(self.mention(Ref::Location(battle.place))),receipt,
@@ -332,8 +329,8 @@ impl<'a> Ctx<'a> {
     /// Which march on its boss a raid company was, counting from the first called.
     fn raid_ordinal(&self,company:&RaidCompany)->String {
         let nth=self.groups().raids.iter().filter(|other|other.boss==company.boss&&(other.formed,other.raid)<=(company.formed,company.raid)).count();
-        let name=if (1..=10).contains(&nth) {format!("ordinal-{nth}")} else {"ordinal-other".to_owned()};
-        self.say_plain(&name,&[("{n}",nth.to_string())])
+        // The first ten are words; after them it is the figure with the suffix its last digits take.
+        if (1..=10).contains(&nth) {self.say_plain(&format!("ordinal-{nth}"),&[])} else {super::livelihood::ordinal(&self.saved.world.telling,nth)}
     }
 
     /// The raid's account in the telling pack's words: the call, who answered and who walked away,
@@ -354,7 +351,12 @@ impl<'a> Ctx<'a> {
             RaidOutcome::BrokeUp=>self.say_html("raid-story-broke-up",&[]),
             RaidOutcome::Mustered=>self.say_html("raid-story-mustered",&[]),
         });
-        if let Some(outing)=world.expeditions_of_raid(company.raid).find(|outing|!outing.open()) {
+        // A raid may set out more than once (to the foot of the labyrinth, then into it): the march told is the one that decided it, the one
+        // that brought the boss down or lost someone, and else the one that went furthest down. The first to come home is the earliest only
+        // where nothing separates them.
+        let decisive=world.expeditions_of_raid(company.raid).filter(|outing|!outing.open())
+            .max_by_key(|outing|(matches!(outing.ending,a2_sim::expedition::Ending::BossFell(_)),outing.lost.len(),outing.depth,std::cmp::Reverse(outing.id)));
+        if let Some(outing)=decisive {
             if let Some((_,told))=self.outings.tell(outing,None) {parts.push(self.say_html("raid-story-march",&[("{outing}",self.told(&told.text,&told.mentions))]));}
         }
         parts.join(" ")

@@ -25,10 +25,11 @@ template "later-day" { text "the next day" }
 template "later-days" { text "{n} days later" }
 template "beat-series" { text "{text} It was one of {times} like it, {when}." }
 // One person's nerve breaking (or holding) again and again over a story is one line: how often, when, what tipped them and what it left.
-template "beat-series-broke" { text "{who} broke under strain {times}, {when}. The last straw: {strains}. What it left: {entries}." }
-template "beat-series-held" { text "{who} was pushed to breaking {times}, {when}, and held. The last straw: {strains}. What it left: {entries}." }
-template "nerve-other-one" { text "one other" }
-template "nerve-others" { text "{count} others" }
+// It is told for the one trouble that tipped them most and the one thing it left most often; what else there was is counted (`nerve-also-*`).
+template "beat-series-broke" { text "{who} broke under {strain} {times}, {when}. It left them with {entry}{rest}." }
+template "beat-series-broke-mixed" { text "{who} broke under strain {times}, {when}, most of all from {strain}. It left them with {entry}{rest}." }
+template "beat-series-held" { text "{who} was pushed to breaking by {strain} {times}, {when}, and held each time. It left them with {entry}{rest}." }
+template "beat-series-held-mixed" { text "{who} was pushed to breaking {times}, {when}, and held each time, most of all against {strain}. It left them with {entry}{rest}." }
 
 // A lord changing its fighting form is told once however many phases it showed, and of a lone raider without "among them".
 template "surprise-the-lord" { text "the lord" }
@@ -55,8 +56,13 @@ template "thread-title-death" { text "The death of {who}" }
 template "thread-title-death-many" { text "The deaths of {who}" }
 template "thread-title-bled-out" { text "The death of {deceased}" }
 template "thread-title-bled-out-many" { text "The deaths of {deceased}" }
+// The lord of a floor is the boss whose fall opens the next floor, a field boss only bars its own ground, and one person alone is no company.
 template "thread-title-boss-cleared" { text "The fall of the floor's lord" }
+template "thread-title-boss-cleared-alone" { text "{leader} alone against the floor's lord" }
+template "thread-title-boss-cleared-field" { text "The fall of a field boss" }
+template "thread-title-boss-cleared-field-alone" { text "{leader} alone against a field boss" }
 template "thread-title-boss-attempt" { text "The march on the floor's lord" }
+template "thread-title-boss-attempt-field" { text "The march on a field boss" }
 template "thread-title-last-attack" { text "The last blow, and whose it was" }
 template "thread-title-boss-retreat" { text "A march that turned back" }
 template "thread-title-raid-announced" { text "A march called by {organizer}" }

@@ -9,18 +9,21 @@ use a2_sim::World;
 use a2_sim::expedition::{Band, Expedition, Why};
 use crate::expeditions::Note;
 use crate::told::{Entity, Told};
-use crate::verdicts::{judge, purpose, Beat, Judged, Met, Ordinary, Purpose, Verdict};
+use crate::verdicts::{is_found, judge, purpose, Beat, Judged, Met, Ordinary, Purpose, Verdict};
 
-/// How many wordings a template name has: itself, then `-2`, `-3` and so on while the pack has them.
-fn wordings(world: &World, name: &str) -> usize {
-    1 + (2..).take_while(|number| world.telling.template(&format!("{name}-{number}")).is_some()).count()
-}
+/// How many of the things an outing found its listing names.
+const NAMED_FINDS: usize = 3;
 
-/// The wording of `name` that `key` chooses. The same key always chooses the same wording.
-fn variant(world: &World, name: &str, key: u32) -> String {
-    let count = wordings(world, name);
-    let at = usize::try_from(key).expect("a key fits") % count;
-    if at == 0 { name.to_owned() } else { format!("{name}-{}", at + 1) }
+/// The wording of a verdict that fits what is recorded of the outing. The features are tried in this order: someone did not
+/// come back, the leader went alone and is named in the sentence because no life is telling it (`solo`), the leader went alone
+/// (`alone`), it went down into the labyrinth. The first for which the pack has a wording (`outing-<verdict>-lost`, `-solo`,
+/// `-alone`, `-deep`) is the one used, and an outing with none of them, or a verdict with no wording for them, is told in the
+/// verdict's plain wording. `named` is whether the sentence has to name the leader: it stands in a list and not in their life.
+fn wording(world: &World, verdict: Verdict, outing: &Expedition, named: bool) -> String {
+    let plain = format!("outing-{}", verdict.name());
+    let alone = outing.company == Band::Alone;
+    let features = [(!outing.lost.is_empty(), "lost"), (alone && named, "solo"), (alone, "alone"), (outing.depth > 0, "deep")];
+    features.into_iter().filter(|(recorded, _)| *recorded).map(|(_, feature)| format!("{plain}-{feature}")).find(|name| world.telling.template(name).is_some()).unwrap_or(plain)
 }
 
 fn fill(world: &World, name: &str, values: &[(&str, Told)]) -> Told {
@@ -95,29 +98,46 @@ impl<'a> Outings<'a> {
     }
 
     /// A thing found, named by the event that records it: "they opened the watch post strongbox".
-    fn found(&self, event: EventId) -> Told {
+    fn found(&self, event: EventId) -> Told { self.found_as(event, "found") }
+
+    /// The same thing as a noun phrase for a list: "the watch post strongbox". `form` is `found` for the clause and `find` for the noun.
+    fn found_as(&self, event: EventId, form: &str) -> Told {
         let event = &self.world.chronicle[event.index()];
         let place = Told::naming(&self.content.locations[event.location.index()].name, Entity::Location(event.location));
         let words = |domain| Told::from(self.world.domain_words(domain, event.value).unwrap_or_else(|| panic!("a found thing names a {}", domain.name())).as_str());
         let name = self.content.runtime.chronicle_name(event.kind).unwrap_or_else(|| panic!("a find is a kind the runtime knows"));
-        let (template, values): (&str, Vec<(&str, Told)>) = match name {
-            ChronicleName::ChestOpened => ("outing-found-chest", vec![("{chest}", words(a2_content::ChronicleDomain::Chest))]),
-            ChronicleName::RoomFound => ("outing-found-room", vec![("{room}", Told::from(crate::expeditions::room_words(self.content, event.value).as_str())), ("{place}", place)]),
-            ChronicleName::HiddenWaterFound => ("outing-found-water", vec![("{water}", words(a2_content::ChronicleDomain::Water)), ("{place}", place)]),
-            ChronicleName::KeyTaken => ("outing-found-key", vec![("{key}", words(a2_content::ChronicleDomain::ItemKind))]),
-            ChronicleName::BookFound => ("outing-found-book", vec![("{book}", Told::from(event.item.map_or_else(|| "a book".to_owned(), |item| self.content.items[self.world.items[item.index()].kind.index()].name.clone()).as_str())), ("{place}", place)]),
+        let (kind, values): (&str, Vec<(&str, Told)>) = match name {
+            ChronicleName::ChestOpened => ("chest", vec![("{chest}", words(a2_content::ChronicleDomain::Chest))]),
+            ChronicleName::RoomFound => ("room", vec![("{room}", Told::from(crate::expeditions::room_words(self.content, event.value).as_str())), ("{place}", place)]),
+            ChronicleName::HiddenWaterFound => ("water", vec![("{water}", words(a2_content::ChronicleDomain::Water)), ("{place}", place)]),
+            ChronicleName::KeyTaken => ("key", vec![("{key}", words(a2_content::ChronicleDomain::ItemKind))]),
+            ChronicleName::BookFound => ("book", vec![("{book}", Told::from(event.item.map_or_else(|| "a book".to_owned(), |item| self.content.items[self.world.items[item.index()].kind.index()].name.clone()).as_str())), ("{place}", place)]),
             // A place with one view has its name; one with several is only said to have a view.
             ChronicleName::VistaFound => {
                 let mut here = self.content.vistas.iter().filter(|vista| vista.location == event.location);
                 match (here.next(), here.next()) {
-                    (Some(vista), None) => ("outing-found-vista-named", vec![("{vista}", Told::from(crate::retelling::inline_name(&vista.name).as_str())), ("{place}", place)]),
-                    _ => ("outing-found-vista", vec![("{place}", place)]),
+                    (Some(vista), None) => ("vista-named", vec![("{vista}", Told::from(crate::retelling::inline_name(&vista.name).as_str())), ("{place}", place)]),
+                    _ => ("vista", vec![("{place}", place)]),
                 }
             }
-            ChronicleName::Discovery => ("outing-found-place", vec![("{place}", place)]),
+            ChronicleName::Discovery => ("place", vec![("{place}", place)]),
             other => panic!("{} is not a thing found", other.name()),
         };
-        fill(self.world, template, &values)
+        fill(self.world, &format!("outing-{form}-{kind}"), &values)
+    }
+
+    /// Up to three of the things an outing found that its log kept, as a list of noun phrases: "the dry cistern, a copy of Lore and a view from the ridge".
+    /// Empty where the log kept none.
+    fn named_finds(&self, outing: &Expedition) -> Option<Told> {
+        let mut seen = Vec::<EventId>::new();
+        for line in crate::expeditions::lines(self.world, self.content, outing) {
+            if let crate::expeditions::Line::Event { mark, event, .. } = line && is_found(self.content, mark, event) && !seen.contains(&event.id) { seen.push(event.id); }
+        }
+        seen.truncate(NAMED_FINDS);
+        let mut named: Vec<Told> = seen.into_iter().map(|event| self.found_as(event, "find")).collect();
+        let last = named.pop()?;
+        if named.is_empty() { return Some(last); }
+        Some(fill(self.world, "outing-list-and", &[("{rest}", Told::join(named, &fill(self.world, "outing-list-separator", &[]).text)), ("{last}", last)]))
     }
 
     /// "a chest" or "3 chests", "a hidden thing" or "2 hidden things".
@@ -161,31 +181,56 @@ impl<'a> Outings<'a> {
     /// The outing in a sentence, or nothing for one that is still out. `viewpoint` is whose life it is told in.
     /// An uneventful outing is told here too: a caller that folds such outings into a working
     /// stretch asks `judged` first and does not ask for its sentence. A lone outing told with no
-    /// viewpoint is headed by the one who went, since "alone" alone would leave them unnamed.
+    /// viewpoint names the one who went, since "alone" alone would leave them unnamed.
     pub fn tell(&self, outing: &Expedition, viewpoint: Option<PlayerId>) -> Option<(Verdict, Told)> {
         let judged = self.judged(outing)?;
-        let name = variant(self.world, &format!("outing-{}", judged.verdict.name()), outing.id.0);
-        let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", self.purpose(outing)), ("{beat}", self.beat(outing, &judged)), ("{cost}", self.cost(outing))];
-        let told = fill(self.world, &name, &values);
-        let told = if viewpoint.is_none() && outing.company == Band::Alone { fill(self.world, "outing-heading-alone", &[("{leader}", self.player(outing.leader)), ("{outing}", told)]) } else { told };
-        Some((judged.verdict, told))
+        let name = wording(self.world, judged.verdict, outing, viewpoint.is_none());
+        let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", self.purpose(outing)), ("{beat}", self.beat(outing, &judged)), ("{cost}", self.cost(outing)), ("{leader}", self.player(outing.leader))];
+        Some((judged.verdict, fill(self.world, &name, &values)))
+    }
+
+    /// Who of a raid's company did not come back from a later march of the same raid, when this march lost no one itself: a raid that
+    /// set out to the foot of the labyrinth and came home is not the end of a company that then went in and lost someone.
+    fn lost_on_a_later_march(&self, outing: &Expedition) -> Option<Told> {
+        let (raid, _) = outing.raid()?;
+        let mut later: Vec<PlayerId> = Vec::new();
+        for other in self.world.expeditions_of_raid(raid).filter(|other| other.id != outing.id && other.started >= outing.started) {
+            for lost in &other.lost { if !later.contains(lost) { later.push(*lost); } }
+        }
+        let names: Vec<Told> = later.iter().map(|who| self.player(*who)).collect();
+        match names.as_slice() {
+            [] => None,
+            [only] => Some(only.clone()),
+            [first, second] => Some(fill(self.world, "outing-two-people", &[("{first}", first.clone()), ("{second}", second.clone())])),
+            [first, rest @ ..] => Some(fill(self.world, "outing-people-and-others", &[("{first}", first.clone()), ("{others}", Told::from(rest.len().to_string().as_str()))])),
+        }
     }
 
     /// What lists an outing under `note`, with its figure: "The richest: 4,808 col."
     pub fn facet(&self, note: Note, outing: &Expedition) -> Told {
         let heads = Told::from(outing.members.len().to_string().as_str());
         let lost = Told::from(outing.lost.len().to_string().as_str());
+        let alone = outing.members.len() == 1;
+        let later = if note == Note::Raid && outing.lost.is_empty() && !matches!(outing.ending, a2_sim::expedition::Ending::BossFell(_)) { self.lost_on_a_later_march(outing) } else { None };
         let (name, values): (&str, Vec<(&str, Told)>) = match note {
-            Note::Raid if matches!(outing.ending, a2_sim::expedition::Ending::BossFell(_)) => ("outing-facet-raid-fell", vec![("{n}", heads)]),
-            Note::Raid if !outing.lost.is_empty() => ("outing-facet-raid-lost", vec![("{lost}", lost), ("{n}", heads)]),
-            Note::Raid => ("outing-facet-raid", vec![("{n}", heads)]),
+            // One person is no raid of one.
+            Note::Raid if matches!(outing.ending, a2_sim::expedition::Ending::BossFell(_)) => if alone { ("outing-facet-raid-fell-alone", Vec::new()) } else { ("outing-facet-raid-fell", vec![("{n}", heads)]) },
+            Note::Raid if !outing.lost.is_empty() => if alone { ("outing-facet-raid-lost-alone", Vec::new()) } else { ("outing-facet-raid-lost", vec![("{lost}", lost), ("{n}", heads)]) },
+            Note::Raid if later.is_some() => ("outing-facet-raid-then-lost", vec![("{n}", heads), ("{who}", later.expect("checked"))]),
+            Note::Raid => if alone { ("outing-facet-raid-alone", Vec::new()) } else { ("outing-facet-raid", vec![("{n}", heads)]) },
             Note::Deepest => {
                 let floor = crate::floors::of_location(self.content, outing.deepest).map_or(0, |floor| floor.number);
                 ("outing-facet-deepest", vec![("{floor}", Told::from(floor.to_string().as_str())), ("{level}", Told::from(outing.depth.to_string().as_str()))])
             }
-            Note::Deadliest => ("outing-facet-deadliest", vec![("{lost}", lost), ("{n}", heads)]),
-            Note::Richest => ("outing-facet-richest", vec![("{col}", self.figure(outing.tally.col))]),
-            Note::Finds => ("outing-facet-finds", vec![("{finds}", self.counted("outing-hidden-one", "outing-hidden-many", outing.tally.finds)), ("{chests}", self.counted("outing-chests-one", "outing-chests-many", outing.tally.chests))]),
+            Note::Deadliest => if alone { ("outing-facet-deadliest-alone", Vec::new()) } else { ("outing-facet-deadliest", vec![("{lost}", lost), ("{n}", heads)]) },
+            Note::Richest => (if alone { "outing-facet-richest-alone" } else { "outing-facet-richest" }, vec![("{col}", self.figure(outing.tally.col))]),
+            Note::Finds => {
+                let finds = self.counted("outing-hidden-one", "outing-hidden-many", outing.tally.finds);
+                match self.named_finds(outing) {
+                    Some(named) => ("outing-facet-finds-named", vec![("{finds}", finds), ("{named}", named)]),
+                    None => ("outing-facet-finds", vec![("{finds}", finds)]),
+                }
+            }
         };
         fill(self.world, name, &values)
     }
@@ -208,7 +253,7 @@ mod tests {
         for outing in world.expeditions.iter().filter(|outing| !outing.open()) {
             let (verdict, first) = outings.tell(outing, Some(outing.leader)).expect("an ended outing is told");
             let (_, second) = outings.tell(outing, Some(outing.leader)).unwrap();
-            assert_eq!(first, second, "the wording is keyed on the outing, so it never changes");
+            assert_eq!(first, second, "an outing is told the same way every time");
             assert!(!first.text.contains('{') && !first.text.is_empty(), "{verdict:?}: {}", first.text);
             assert!(!first.text.contains("worth the walk") && !first.text.contains("something"), "no outing is told as an unnamed find: {}", first.text);
             assert!(!first.text.contains("no one but"), "{}", first.text);
@@ -220,6 +265,30 @@ mod tests {
         assert!(outings.tell(&world.expeditions.iter().find(|outing| outing.open()).cloned().unwrap_or_else(|| { let mut open = world.expeditions[0].clone(); open.ended = None; open }), None).is_none());
     }
 
+    /// The wording of a verdict follows what is recorded of the outing: who did not come back, whether the leader went alone,
+    /// whether it went down. Two outings alike in those are worded alike whatever their numbers, and a verdict that has no
+    /// wording for a feature is told in the next one the outing has.
+    #[test]
+    fn an_outing_is_worded_by_what_is_recorded_of_it_and_never_by_its_number() {
+        let (_, world) = crate::test_run::twelve_days();
+        let mut outing = world.expeditions.iter().find(|outing| !outing.open() && outing.raid().is_none()).cloned().expect("a plain outing");
+        outing.company = Band::Party(a2_base::ids::PartyId(0));
+        outing.depth = 0;
+        outing.lost.clear();
+        for number in [0, 1, 2, 3, 7, 1000] {
+            outing.id = a2_base::ids::ExpeditionId(number);
+            assert_eq!(wording(world, Verdict::Triumph, &outing, false), "outing-triumph", "a party that stayed on the surface and lost no one");
+        }
+        outing.depth = 2;
+        assert_eq!(wording(world, Verdict::Triumph, &outing, false), "outing-triumph-deep");
+        outing.company = Band::Alone;
+        assert_eq!(wording(world, Verdict::Triumph, &outing, false), "outing-triumph-alone", "being alone is told before the depth");
+        assert_eq!(wording(world, Verdict::Triumph, &outing, true), "outing-triumph-solo", "a lone outing in a list names who went");
+        outing.lost = vec![outing.leader];
+        assert_eq!(wording(world, Verdict::Triumph, &outing, false), "outing-triumph-lost", "a loss is told before everything else");
+        assert_eq!(wording(world, Verdict::Disaster, &outing, false), "outing-disaster-alone", "a verdict with no wording for a loss falls to the next feature the outing has");
+    }
+
     /// A row of the notable list says why it is listed, with the figure.
     #[test]
     fn a_listed_outing_says_the_figure_that_listed_it() {
@@ -227,13 +296,30 @@ mod tests {
         let outings = Outings::new(world, content);
         let mut outing = world.expeditions.iter().find(|outing| !outing.open() && outing.raid().is_none() && outing.depth > 0).cloned().expect("an outing that went down");
         outing.tally.col = 4808;
-        assert_eq!(outings.facet(Note::Richest, &outing).text, "The richest: 4,808 col.");
+        assert!(outings.facet(Note::Richest, &outing).text.starts_with("The richest: 4,808 col"));
         let floor = crate::floors::of_location(content, outing.deepest).expect("a labyrinth is on a floor").number;
-        assert_eq!(outings.facet(Note::Deepest, &outing).text, format!("The furthest down: level {} of floor {floor}.", outing.depth));
+        assert_eq!(outings.facet(Note::Deepest, &outing).text, format!("The furthest down: floor {floor}, level {}.", outing.depth));
         outing.lost = outing.members.iter().copied().take(1).collect();
-        assert_eq!(outings.facet(Note::Deadliest, &outing).text, format!("The deadliest: 1 of {} did not come back.", outing.members.len()));
+        let deadliest = if outing.members.len() == 1 { "The deadliest: the one who went did not come back.".to_owned() } else { format!("The deadliest: 1 of {} did not come back.", outing.members.len()) };
+        assert_eq!(outings.facet(Note::Deadliest, &outing).text, deadliest);
         outing.tally.finds = 4;
         assert_eq!(outings.facet(Note::Finds, &outing).text, "The most found: 4 hidden things.");
+    }
+
+    /// The list of an outing that found several things names some of them, from its log; the figure alone is told where the log kept none.
+    #[test]
+    fn the_listing_of_an_outing_that_found_things_names_what_it_found() {
+        let (content, world) = crate::test_run::twelve_days();
+        let outings = Outings::new(world, content);
+        let (outing, named) = world.expeditions.iter().filter(|outing| !outing.open()).find_map(|outing| outings.named_finds(outing).map(|named| (outing.clone(), named))).expect("some outing of the run found something its log kept");
+        let mut outing = outing;
+        outing.tally.finds = 4;
+        let said = outings.facet(Note::Finds, &outing).text;
+        assert_eq!(said, format!("The most found: 4 hidden things, among them {}.", named.text));
+        assert!(!named.text.contains('{'), "{}", named.text);
+        outing.detail = None;
+        outing.id = a2_base::ids::ExpeditionId(u32::MAX);
+        assert_eq!(outings.facet(Note::Finds, &outing).text, "The most found: 4 hidden things.", "an outing with no log names nothing");
     }
 
     /// What a hunt was for is what the method the leader followed says, and an outing that

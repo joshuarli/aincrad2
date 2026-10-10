@@ -18,7 +18,10 @@ pub(in crate::report) struct DeathCard {
     pub(in crate::report) headline:String,
     /// The events the headline stands on, which a chip hangs from.
     pub(in crate::report) headline_events:Vec<EventId>,
+    /// What was believed of the place, where it was wrong.
     pub(in crate::report) why:Option<String>,
+    /// The decision of the dead that put them where they died, whose motive digest is the first word on why.
+    pub(in crate::report) decision:Option<EventId>,
     pub(in crate::report) how:Option<String>,
     pub(in crate::report) cost:Option<String>,
     pub(in crate::report) cost_events:Vec<EventId>,
@@ -75,21 +78,13 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
         None=>headline,
     };
 
-    // Why they were there: what they set out to do, and what they took the place for.
-    let method=story.pursuing.map(|(method,taken)|{
-        let taken=&world.chronicle[taken.index()];
-        say(telling,"death-why",&[("{who}",who.clone()),("{method}",content.methods[method.index()].says.clone()),("{clock}",clock(taken.time)),("{day}",taken.time.day().to_string())])
-    });
-    let believed=match (story.danger.believed,story.danger.actual) {
+    // Why they were there is the motive of the decision that sent them, told from its digest; the errand alone says again what the headline
+    // does. A place misjudged is a reason of its own.
+    let decision=story.pursuing.map(|(_,taken)|taken);
+    let why=match (story.danger.believed,story.danger.actual) {
         // Having judged the place rightly explains nothing; only a wrong judgement is said.
-        (Some(believed),Some(actual)) if believed!=actual=>Some(say(telling,"death-believed-not",&[("{where}",place.clone()),("{believed}",format!("level {believed}")),("{actual}",format!("level {actual}"))])),
+        (Some(believed),Some(actual)) if believed!=actual=>Some(capital(&say(telling,"death-believed-not",&[("{where}",place.clone()),("{believed}",format!("level {believed}")),("{actual}",format!("level {actual}"))]))),
         _=>None,
-    };
-    // The errand alone is not a why: it says again what the headline and the march already do. The slot stays for a reason that is recorded.
-    let why=match (method,believed) {
-        (Some(method),Some(believed))=>Some(format!("{method} {believed}")),
-        (Some(_),None)|(None,None)=>None,
-        (None,Some(believed))=>Some(capital(&believed)),
     };
 
     // How the fight went: who went in, what the lord did, who stood to the end.
@@ -118,7 +113,7 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     }
     let mut cost_parts:Vec<String>=by_heir.iter().take(3).map(|(heir,items)|{
         let things:Vec<String>=items.iter().map(|item|gtok(*item)).collect();
-        say(telling,"death-cost-heir",&[("{heir}",ptok(*heir)),("{things}",list(&things))])
+        say(telling,"death-cost-heir",&[("{heir}",ptok(*heir)),("{things}",list(telling,&things))])
     }).collect();
     if by_heir.len()>3 {cost_parts.push(say(telling,"death-cost-more",&[("{count}",a2_base::prose::number_word(by_heir.len()-3))]));}
     if let Some((heir,event))=death.home_left_to {
@@ -139,14 +134,14 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     let named:Vec<String>=death.named.iter().map(|id|ptok(*id)).collect();
     let mut grief=match count {
         0=>None,
-        1|2|3=>Some(say(telling,"death-grief-few",&[("{names}",list(&death.mourners.iter().map(|id|ptok(*id)).collect::<Vec<_>>())),("{who}",who.clone()),("{day}",day.clone()),("{wakes}",wakes.clone())])),
+        1|2|3=>Some(say(telling,"death-grief-few",&[("{names}",list(telling,&death.mourners.iter().map(|id|ptok(*id)).collect::<Vec<_>>())),("{who}",who.clone()),("{day}",day.clone()),("{wakes}",wakes.clone())])),
         _=>Some(match death.spouse.filter(|spouse|death.mourners.contains(&spouse.who)) {
             Some(spouse)=>{
                 let others:Vec<String>=death.named.iter().filter(|id|**id!=spouse.who).map(|id|ptok(*id)).collect();
-                let values=[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{spouse}",ptok(spouse.who)),("{married}",spouse.married.day().to_string()),("{others}",list(&others)),("{wakes}",wakes)];
+                let values=[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{spouse}",ptok(spouse.who)),("{married}",spouse.married.day().to_string()),("{others}",list(telling,&others)),("{wakes}",wakes)];
                 say(telling,if others.is_empty() {"death-grief-widow-alone"} else {"death-grief-widow"},&values)
             },
-            None=>say(telling,"death-grief",&[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{named}",list(&named)),("{wakes}",wakes)]),
+            None=>say(telling,"death-grief",&[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{named}",list(telling,&named)),("{wakes}",wakes)]),
         }),
     };
     // The one who stood over the dead is said to have only when they were there within the hour, in the words of their own grief.
@@ -164,17 +159,15 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     told.extend(minute_events.iter().filter(|event|named_kind(event,ChronicleName::Flight)||named_kind(event,ChronicleName::Abandoned)).map(|event|event.id));
     let mourned=match count {
         0=>None,
-        1|2|3=>Some(say(telling,"death-mourned-few",&[("{names}",list(&death.mourners.iter().map(|id|ptok(*id)).collect::<Vec<_>>())),("{day}",death.counted_to.to_string())])),
+        1|2|3=>Some(say(telling,"death-mourned-few",&[("{names}",list(telling,&death.mourners.iter().map(|id|ptok(*id)).collect::<Vec<_>>())),("{day}",death.counted_to.to_string())])),
         _=>Some(say(telling,"death-mourned",&[("{count}",count.to_string()),("{day}",death.counted_to.to_string())])),
     };
     let mut changes=Vec::new();
     for (who,_) in death.took_the_room.iter().take(2) {changes.push(say(telling,"after-room",&[("{who}",ptok(*who))]));}
     for (who,_) in death.changed_course.iter().take(2) {changes.push(say(telling,"after-course",&[("{who}",ptok(*who))]));}
     let change=(!changes.is_empty()).then(||changes.join(" "));
-    DeathCard {dead:death.dead,headline,headline_events,why,how,cost,cost_events,grief,change,mourned,told}
+    DeathCard {dead:death.dead,headline,headline_events,why,decision,how,cost,cost_events,grief,change,mourned,told}
 }
 
 /// Some tokens or names as a list in a sentence: "A", "A and B", "A, B and C".
-fn list(items:&[String])->String {
-    match items {[]=>String::new(),[one]=>one.clone(),_=>format!("{} and {}",items[..items.len()-1].join(", "),items[items.len()-1])}
-}
+fn list(telling:&a2_content::telling::TellingPack,items:&[String])->String {super::list_and(telling,items)}

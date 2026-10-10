@@ -11,7 +11,6 @@ Usage: a2-cardinal <COMMAND>
 Commands:
   calibration export-default --out <PROFILE>
   calibration validate <PROFILE>
-  calibration schema --out <SCHEMA>
   calibration catalogue --out <CATALOGUE>
   calibration grid <PLAN> --parent <PROFILE> --out <DIR>
   release diff <BASELINE> <CANDIDATE> [--json]
@@ -72,7 +71,7 @@ enum Cmd {
 }
 
 enum CalibrationCmd {
-    ExportDefault {out:PathBuf}, Validate {profile:PathBuf}, Schema {out:PathBuf}, Catalogue {out:PathBuf},
+    ExportDefault {out:PathBuf}, Validate {profile:PathBuf}, Catalogue {out:PathBuf},
     Grid {plan:PathBuf,parent:PathBuf,out:PathBuf},
 }
 enum Parsed { Help, Command(Cmd) }
@@ -110,7 +109,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             Some(arg)=>return Err(arg.unexpected().into()),
             None=>return Err("missing release command; use build, inspect or verify".into()),
         };
-        if !(if family=="release" { &["build","inspect","verify","diff"][..] } else { &["export-default","validate","schema","catalogue","grid"][..] }).contains(&subcommand.as_str()) { return Err(format!("unknown {family} command '{subcommand}'").into()); }
+        if !(if family=="release" { &["build","inspect","verify","diff"][..] } else { &["export-default","validate","catalogue","grid"][..] }).contains(&subcommand.as_str()) { return Err(format!("unknown {family} command '{subcommand}'").into()); }
         name=format!("{family}-{subcommand}");
     }
     let (mut players,mut floors,mut json)=(None,None,false);
@@ -122,7 +121,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         match (name.as_str(), arg) {
             (_, Short('h') | Long("help")) => return Ok(Parsed::Help),
             (_, Value(value)) => values.push(value),
-            ("calibration-export-default" | "calibration-schema" | "calibration-catalogue" | "calibration-grid" | "release-build" | "build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story" | "build-codex" | "build-telling", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
+            ("calibration-export-default" | "calibration-catalogue" | "calibration-grid" | "release-build" | "build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story" | "build-codex" | "build-telling", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
             ("release-build" | "build" | "build-story" | "story-explain", Long("overlay")) => overlay.push(path(&mut parser)?),
             ("build-battle", Long("with")) => layers.push(path(&mut parser)?),
             ("build-battle-text" | "build-scenarios", Long("battle-pack")) => battle_pack = Some(path(&mut parser)?),
@@ -137,7 +136,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     }
     let cmd = match name.as_str() {
         "release-build"=>{ let [dir]=positionals(values,["DIR"])?; Cmd::ReleaseBuild {dir,out:required(out,"--out")?,overlay,players,floors,calibration} }
-        "calibration-export-default" | "calibration-schema" | "calibration-catalogue"=>{ let []=positionals(values,[])?; let out=required(out,"--out")?; Cmd::Calibration(match name.as_str() {"calibration-export-default"=>CalibrationCmd::ExportDefault {out},"calibration-schema"=>CalibrationCmd::Schema {out},_=>CalibrationCmd::Catalogue {out}}) }
+        "calibration-export-default" | "calibration-catalogue"=>{ let []=positionals(values,[])?; let out=required(out,"--out")?; Cmd::Calibration(match name.as_str() {"calibration-export-default"=>CalibrationCmd::ExportDefault {out},_=>CalibrationCmd::Catalogue {out}}) }
         "calibration-validate"=>{ let [input]=positionals(values,["PROFILE"])?; Cmd::Calibration(CalibrationCmd::Validate {profile:input}) }
         "calibration-grid"=>{ let [input]=positionals(values,["PLAN"])?; Cmd::Calibration(CalibrationCmd::Grid {plan:input,parent:required(parent,"--parent")?,out:required(out,"--out")?}) }
         "release-diff"=>{ let [baseline,candidate]=positionals(values,["BASELINE","CANDIDATE"])?; Cmd::ReleaseDiff {baseline,candidate,json} }
@@ -191,7 +190,6 @@ fn run(cmd: Cmd) -> Result<()> {
             use a2_cardinal::calibration;
             let (out,value)=match command {
                 CalibrationCmd::ExportDefault {out}=>(out,serde_json::to_value(a2_base::calibration::profile::CalibrationProfile::baseline())?),
-                CalibrationCmd::Schema {out}=>(out,calibration::schema()),
                 CalibrationCmd::Catalogue {out}=>(out,serde_json::to_value(calibration::catalogue())?),
                 CalibrationCmd::Validate {profile}=>{ let profile=calibration::read(&profile)?; println!("validated profile {}",calibration::digest(&profile)?.hex()); return Ok(()); }
                 CalibrationCmd::Grid {plan,parent,out}=>{
@@ -376,5 +374,6 @@ mod tests {
         assert!(error(&["build", "a", "b", "-o", "x"]).contains("'b'"));
         assert!(error(&["check-bridge", "content"]).contains("BATTLE"));
         assert!(error(&["cards-schema"]).contains("unknown command"));
+        assert!(error(&["calibration","schema","--out","profile.schema.json"]).contains("unknown calibration command"));
     }
 }

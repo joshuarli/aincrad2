@@ -228,7 +228,7 @@ impl World {
     pub fn event_words(&self,event:&ChronicleEvent)->String {
         let kind=&self.content.chronicle_kinds[event.kind.index()];let content=&self.content;
         // A world with no words tells an event as its kind's name.
-        let Some(sentence)=self.telling.sentence_for(kind.id,event.id.0) else {return kind.name.clone();};
+        let Some(sentence)=self.telling.sentence(kind.id) else {return kind.name.clone();};
         let mut text=Self::counted_nouns(kind,event,Self::optional_clauses(sentence,kind,event));
         text=text.replace("{loc}",&content.locations[event.location.index()].name);
         let mut actors=event.actors.iter().map(|&id|self.player_name(id));
@@ -311,7 +311,7 @@ impl World {
             let close=close.unwrap_or_else(||panic!("chronicle `{}` has an unclosed optional clause",kind.name));
             let field=kind.schema.fields.iter().find(|field|field.name==name);
             // The number a `<` or `>` clause tells the sign of.
-            let number=field.and_then(|field|match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(event.value),a2_content::ChronicleFieldSlot::Second=>event.second,_=>None});
+            let number=field.and_then(|field|match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(event.value),a2_content::ChronicleFieldSlot::Second=>Some(event.second.unwrap_or(0)),_=>None});
             let there=match sign {
                 '<'=>number.unwrap_or_else(||panic!("chronicle `{}` clause `{name}` is not a number field",kind.name))<0,
                 '>'=>number.unwrap_or_else(||panic!("chronicle `{}` clause `{name}` is not a number field",kind.name))>0,
@@ -322,7 +322,8 @@ impl World {
                         let field=field.unwrap_or_else(||panic!("chronicle `{}` clause names no role or field `{name}`",kind.name));
                         match field.slot {
                             a2_content::ChronicleFieldSlot::Value=>event.value!=0,
-                            a2_content::ChronicleFieldSlot::Second=>event.second.is_some_and(|number|number!=0),
+                            // A second that names something (a home, a cause) is there when it was recorded, whatever its number: the first of anything is 0.
+                            a2_content::ChronicleFieldSlot::Second=>event.second.is_some_and(|number|number!=0||matches!(field.value_type,a2_content::ChronicleValueType::Id(_))),
                             a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind=>event.item.is_some(),
                             a2_content::ChronicleFieldSlot::Commitment=>event.commitment.is_some(),
                             a2_content::ChronicleFieldSlot::Fact=>event.fact.is_some(),

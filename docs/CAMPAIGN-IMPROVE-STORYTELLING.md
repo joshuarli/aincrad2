@@ -1473,6 +1473,32 @@ history, commit on `main` only after the merged tree compiles and its focused te
    (error text after the integrity changes), battlelab `every_crate_appears_in_both_layout_blocks` (Docs D fixes the blocks) and the
    battlelab `morale-cascade` fast-check suite (54.7% rout after the leader is removed: decide whether the check or the world is
    wrong, and report; do not tune the sim to pass).
+11. Owner instructions of 2026-10-10 (standing, they bind every lane):
+   (a) **No new lanes until the perf lanes (PERF, PERF-DEV) have finished and settled.**
+   (b) **Inline per-blow HP damage in battle prose is restored** (done on main: `dealt` phrase " for N slash damage", no gate in
+   `Hole::Damage`); the earlier rule that figures live only in the ledger/pills is withdrawn. Pills may repeat it.
+   (c) **No dropdowns in the report, as a rule.** Not for character sheets, not anywhere: no `<details>`/`<summary>`, no
+   click-to-expand sections. The reason is that a collapsed section looks compact and hides bloat; with everything visible, the
+   places that need better summarising show. A reference page measured 4,900 to 7,900 `<details>` elements (r1 9 MB, r3/r5
+   16 MB). Running lanes are told not to add any. A **NO-DROP lane** (after the perf lanes settle) removes every existing one
+   (`<details>` in 13 templates and in `crates/battle-text` step ledgers), restores the compact all-at-once sheet layout the owner
+   liked before, and then trims what the exposed content shows by summarising (not by hiding): measure page size and sheet
+   length before and after, and add a test that fails if the report emits a `<details>` element.
+12. **Owner instruction of 2026-10-10, supersedes the standing order to keep improving without end (item 1):** when the original
+   plan is done, stop. No further ideas, no own-initiative lanes, no extra reader/fix rounds after it. "Done" is: the phases
+   P0 to P7 of this document, plus the owner's own requests (items 9 to 11: docs cleanup, dev-loop lane, failing tests, inline
+   damage, no dropdowns). The remaining work is therefore: merge the running lanes; P1C, SIM-D and BT3 as the plan's own
+   items; the NO-DROP lane; Reader 3 as the plan's acceptance read; Docs F; the P7 audit. Items from the taste backlog and
+   the integrator's own initiatives that are not in the plan are dropped, not queued.
+13. Owner requests of 2026-10-10, outside the storytelling plan, decided with the owner: (a) **drop tokio from the dependency tree**:
+   `postgres`/`tokio-postgres` are the only users and tokio-postgres needs tokio even without its runtime feature, so the
+   driver is replaced by a small synchronous client over `postgres-protocol` (sans-io, no tokio) and a std `TcpStream`,
+   for the queries `a2-server` runs; no async runtime enters the tree. (b) **drop schemars**: delete the generated schemas
+   (`calibration/profile.schema.json`, the card schemas), keep validation in Rust, update docs and checkers. Both touch
+   `a2-base`, so they change the engine identity; run as a **DEPS lane** after the perf lanes settle and the plan's lanes
+   have merged. No new dependency is added except `postgres-protocol` (owner-approved by choosing this option).
+   **Re-prioritised by the owner the same day: schemars first, then tokio, then the rest of the queue.** Both lanes (DEPS-1 schemars,
+   DEPS-2 the Postgres client) were launched at once, ahead of the hold on new lanes, which the owner thereby lifted for them.
 
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
@@ -1600,6 +1626,29 @@ All counts are grep counts on r3's dump (Reader 1's measure), before to after, f
   Queued: P1C (layout: chips that repeat or contradict, outings as ledgers, Overview and Records, small-wonder links);
   SIM-D (the owner-approved scored theft-target experiment C8 and the constant 20 col take, judged by a three-seed batch compare,
   no rate limit without the owner's word); BT3 (remaining battle defects from reader 2 section 1.6); Reader 3.
+
+### Checkpoint 7: W-RUST, PERF, L2D, P3L3 merged; owner requests handled (2026-10-10, integrator)
+
+- **W-RUST** (TELLING_FORMAT 5): `Words.variants` and `sentence_for` deleted; outing verdicts chosen from what is recorded, never
+  by id; about 1,100 new telling templates; codex.rs 219 frames to 12; Rust sentence frames that read wrongly in the gate 16 of 73 to 2
+  of 4 (seed 1). A run saved under an earlier telling format no longer loads at all.
+- **PERF**: shared copy-on-write worlds, bounded replay, replayed-decisions cache. Peak of a cold history with decisions 12.8 to 7.7 GB,
+  prose measure 13.3 to 7.3 GB, output byte-identical. Wall time did not meet +15 s cold (a cold replay is about 110 s CPU; the next
+  render of the same build replays nothing: 188 to 50 s). `REPLAY_WORKERS` stays 3 (4 peaks at 8.5 GB).
+- **L2D**: field boss and lone raider told as such; 'Cardinal's witness' 2,353 to 0; 'broke under strain' 1,365 to 0; 'another
+  person's goods' 23 to 0; repeat theft says 'again'; wording for SIM-C's fields. Left: 'The floor's lord was dead' (4 fight-log lines)
+  lives in `boss.kdl` and rewording it moves the world fingerprint: not done.
+- **P3L3**: one reading of the cause of a death (`a2_analysis::why::death_cause`) shared by life, Monument, card and sheet (wrong
+  causes 0 of 18 on r3); 'Besides these' 38 to 0; 'Of the promises' 194 to 0; tie badges other than spouse or mourned 487 to 0; small
+  wonders told in lives 0 to 26; wonder sheet. Unmet: counted life lines 48.7% (limit 25%), tie specificity 8.6% (80%), independent
+  retell not yet measured.
+- **Owner requests handled by the integrator**: inline per-blow damage restored in battle prose (`dealt` ' for N slash damage');
+  the tests that asserted the opposite follow. The a2-release template-alias test fails only under a symlinked temp directory
+  (macOS `/var`): fixed in `tools/engine_identity.rs`. The worldlab bin floor-fall test passes again. `morale-cascade` still fails
+  (54.7% of fights see a rout after the leader is removed, bound 60%): a balance finding, reported, not tuned. The battlelab
+  fast-check suite also needs network for a dependency download.
+- **Owner decisions** (queue items 11 to 13): no new lanes until the perf lanes settle; no dropdowns anywhere; stop when the original
+  plan is done; replace the Postgres driver with a synchronous `postgres-protocol` client (drops tokio), delete the schemars schemas.
 
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before

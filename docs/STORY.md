@@ -339,7 +339,7 @@ storylet "broken-commitment-refusal" {
     cast "a" "b"
     weight 800
     cooldown-minutes 1440
-    told "a" "Refused {b}'s proposal, citing an earlier broken promise." many="Turned away proposals from {others}, {count} in all, each citing a promise already broken."
+    told "a" "Refused a proposal from {b}, who had broken their word to them on day {broken.day}." many="Turned down proposals from {others}, every one of whom had broken their word to them first."
     history "consequences" "On day {refusal.day}, {a} refused a proposal from {b}. The refusal cites a promise {b} broke on day {broken.day}."
 }
 ```

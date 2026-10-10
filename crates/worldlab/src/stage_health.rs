@@ -555,7 +555,7 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
     for number in 1..=3 {
         let floor=context.saved.floors.iter().find(|floor|floor.floor==number);
         let front=floor.map(|floor|front(&floor.world,floor.boss));let missing=unread("no verified clear snapshot for this floor");
-        let mut add=|marker:&str,value:Value|rows.push(row("The front",marker,None,Some(number),value,floor.map(|floor|&floor.world)));
+        let mut add=|marker:&str,value:Value|rows.push(row("The front",marker,None,Some(number),value,floor.map(|floor|&*floor.world)));
         add("Living people meeting the boss's level ask on the day of the clear",front.as_ref().map(|front|{let mut value=scalar(front["count"].as_i64().expect("front count is an integer"));value["qualifiers"]=front["qualifiers"].clone();value["level_ask"]=front["level_ask"].clone();value}).unwrap_or_else(||missing.clone()));
         add("Of those, fit to fight (above 80% health, no serious wound, nerve not in its two worst levels, a working weapon)",front.as_ref().map(|front|{let mut value=front["fit"].clone();value["definition"]=front["definition"].clone();value}).unwrap_or_else(||missing.clone()));
         add("Their median level",front.as_ref().map(|front|front["median_level"].clone()).unwrap_or_else(||missing.clone()));

@@ -312,7 +312,7 @@ fn chronicle_claims(record:&Record)->Claims {
     let mut claims=Claims {beside:(0,0),company:(0,0),over:(0,0),nerve:(0,0),beside_examples:Examples::default(),company_examples:Examples::default(),over_examples:Examples::default(),nerve_examples:Examples::default()};
     // Only a kind that has a wording saying so can claim it, which keeps the reading to a few kinds.
     let words=&world.telling.words;
-    let claims_nerve:Vec<bool>=(0..content.chronicle_kinds.len()).map(|kind|words.sentences.get(kind).is_some_and(|sentence|sentence.contains(NERVE_FOUND))||words.variants.get(kind).is_some_and(|variants|variants.iter().any(|variant|variant.contains(NERVE_FOUND)))).collect();
+    let claims_nerve:Vec<bool>=(0..content.chronicle_kinds.len()).map(|kind|words.sentences.get(kind).is_some_and(|sentence|sentence.contains(NERVE_FOUND))).collect();
     let mut died=HashMap::<PlayerId,(a2_base::SimTime,a2_base::ids::LocationId)>::new();
     let mut mended_on=BTreeSet::<(PlayerId,u32)>::new();
     for event in &world.chronicle {
@@ -385,13 +385,77 @@ fn comebacks(record:&Record,rendered:&Rendered,examples:&mut Examples)->(usize,u
     let (mut checked,mut wrong)=(0,0);
     for surface in rendered.surfaces.iter().filter(|surface|surface.tab==record.key) {
         for block in &surface.blocks {
-            if !(block.text.contains("won from behind")&&block.text.contains("found their nerve again")) {continue;}
+            if !(block.text.contains("after it had gone against them")&&block.text.contains("found their nerve again")) {continue;}
             let Some(day)=block_day(block) else {continue;};
             let who=record.names.in_line(&block.text);
             let Some(&first)=who.first() else {continue;};
             checked+=1;
             let mended=record.on_day(day).map(|at|record.event(at)).any(|event|record.kind(event)=="nerve-mended"&&event.actors.first()==Some(&first));
             if !mended {wrong+=1;examples.add(||block.text.clone());}
+        }
+    }
+    (wrong,checked)
+}
+
+/// What a death was of, as the words of a surface would claim it.
+#[derive(Clone,Debug,PartialEq,Eq)]
+enum Cause {Creature(String),Boss(String),Trap,Bleeding,Infection}
+
+/// What the record says every death was of, by the one reading all tellers of a death share.
+fn recorded_cause(world:&World,content:&Content,who:PlayerId)->Option<Cause> {
+    use a2_analysis::why::DeathCause;
+    Some(match a2_analysis::why::death_cause(world,content,who)? {
+        DeathCause::Monster(monster)=>Cause::Creature(content.monsters[monster.index()].name.to_lowercase()),
+        DeathCause::Boss(boss)=>Cause::Boss(content.bosses[boss.index()].name.to_lowercase()),
+        DeathCause::Event(cause)=>match record_kind(world,content,cause)? {"trap-sprung"=>Cause::Trap,"bled-out"=>Cause::Bleeding,"died-of-infection"=>Cause::Infection,_=>return None},
+        DeathCause::Unnamed=>return None,
+    })
+}
+fn record_kind<'a>(world:&World,content:&'a Content,event:a2_base::ids::EventId)->Option<&'a str> {
+    world.chronicle.get(event.index()).filter(|known|known.id==event).map(|known|content.chronicle_kinds[known.kind.index()].name.as_str())
+}
+
+/// The causes of death a line claims, each with where in the line it is said.
+fn claimed_causes(content:&Content,line:&str)->Vec<(usize,Cause)> {
+    let lower=line.to_lowercase();
+    let mut claims=Vec::new();
+    for (phrase,cause) in [("trap nobody saw",Cause::Trap),("bled out in",Cause::Bleeding),("wound nobody treated",Cause::Infection)] {
+        if let Some(at)=lower.find(phrase) {claims.push((at,cause));}
+    }
+    let named=content.monsters.iter().map(|monster|(&monster.name,false)).chain(content.bosses.iter().map(|boss|(&boss.name,true)));
+    for (name,boss) in named {
+        let name=name.to_lowercase();
+        let cause=if boss {Cause::Boss(name.clone())} else {Cause::Creature(name.clone())};
+        // A cause is claimed once in a line, by the first of the ways of saying it that the line uses.
+        let found=["fell to a ","fell to an ","fell to ","killed by a ","killed by an ","killed by "].iter().find_map(|lead|lower.find(&format!("{lead}{name}")))
+            .or_else(||lower.find(&format!("{name} killed them")));
+        if let Some(at)=found {claims.push((at,cause));}
+    }
+    claims
+}
+
+/// Every surface that says what killed someone, held to the one reading of the death: the life, the Monument, the chapter and the
+/// death sheet name the same cause, and none names a trap, a wound or a creature the death does not cite.
+fn death_causes(world:&World,content:&Content,rendered:&Rendered,names:&Names,examples:&mut Examples)->(usize,usize) {
+    let (mut checked,mut wrong)=(0,0);
+    let dead:BTreeMap<PlayerId,Option<Cause>>=world.players.iter().filter(|player|matches!(player.life,Life::Dead {..})).map(|player|(player.id,recorded_cause(world,content,player.id))).collect();
+    for surface in &rendered.surfaces {
+        // A sheet of one person says its claims of them; any other surface names the person before the claim.
+        let owner=match surface.group {
+            "player sheet"|"death sheet"=>surface.name.get(1..).and_then(|id|id.parse::<u32>().ok()).map(PlayerId),
+            _=>None,
+        };
+        for block in &surface.blocks {
+            for (at,claim) in claimed_causes(content,&block.text) {
+                let subject=owner.or_else(||names.in_line(&block.text[..at.min(block.text.len())]).last().copied());
+                let Some(subject)=subject else {continue;};
+                let Some(recorded)=dead.get(&subject) else {continue;};
+                checked+=1;
+                if recorded.as_ref()!=Some(&claim) {
+                    wrong+=1;
+                    examples.add(||format!("{} says {claim:?}, the death records {recorded:?}: {}",names.name_of(subject).unwrap_or("?"),block.text));
+                }
+            }
         }
     }
     (wrong,checked)
@@ -412,6 +476,7 @@ pub fn measure(tabs:&[Tab],rendered:&Rendered,names:&Names,report:&mut Report) {
         ("comeback-nerve","a comeback that 'found their nerve again' only with nerve mended on record","0 wrong","P0.8"),
         ("titles-unique-in-tab","chapter titles that repeat inside one tab","0","P0.3"),
         ("titles-equal-across-tabs","one story under different titles in different tabs","0","P0.1"),
+        ("death-cause-agrees","what a life, the Monument, a chapter or a death sheet says killed someone against the cause the death cites","0 wrong","P3"),
     ];
     for (id,measure,target,_) in spec {rows.insert(id,Row::new(id,measure,target));}
     let fix=|id:&str|spec.iter().find(|(known,..)|*known==id).map(|(_,_,_,fix)|*fix).expect("a known measure");
@@ -465,6 +530,11 @@ pub fn measure(tabs:&[Tab],rendered:&Rendered,names:&Names,report:&mut Report) {
     let (level_wrong,level_checked)=level_then_death(rendered,examples.entry("level-then-death").or_default());
     rows.get_mut("level-then-death").expect("a known measure").values.push(("all".into(),Cell::of(level_wrong,level_checked)));
     *totals.entry("level-then-death").or_default()+=level_wrong;
+    if let Some(record)=records.first() {
+        let (wrong,checked)=death_causes(record.world,record.content,rendered,names,examples.entry("death-cause-agrees").or_default());
+        rows.get_mut("death-cause-agrees").expect("a known measure").values.push(("all".into(),Cell::of(wrong,checked)));
+        *totals.entry("death-cause-agrees").or_default()+=wrong;
+    }
     let (doubled,chapters,unequal,stories)=title_clashes(&records,rendered,examples.entry("titles-unique-in-tab").or_default());
     rows.get_mut("titles-unique-in-tab").expect("a known measure").values.push(("all".into(),Cell::of(doubled,chapters)));
     rows.get_mut("titles-equal-across-tabs").expect("a known measure").values.push(("all".into(),Cell::of(unequal,stories)));
@@ -634,12 +704,12 @@ mod tests {
         let names=f.names;
         let record=Record::new("world",&f.world,&f.content,&names);
         let check=|who:&str|{
-            let page=rendered(vec![surface("world","thread","The matter of someone",&[format!("Day 6: {who} won from behind at Somewhere, and found their nerve again.")])]);
+            let page=rendered(vec![surface("world","thread","The matter of someone",&[format!("Day 6: {who} won the fight at Somewhere after it had gone against them, and found their nerve again.")])]);
             comebacks(&record,&page,&mut Examples::default())
         };
         assert_eq!(check(&mended),(0,1));
         assert_eq!(check(&other),(1,1),"nobody's nerve was recorded mended");
-        let page=rendered(vec![surface("world","thread","The matter of someone",&[format!("Day 6: {mended} won from behind at Somewhere.")])]);
+        let page=rendered(vec![surface("world","thread","The matter of someone",&[format!("Day 6: {mended} won the fight at Somewhere after it had gone against them.")])]);
         assert_eq!(comebacks(&record,&page,&mut Examples::default()),(0,0),"a comeback that claims no nerve claims nothing");
     }
 
@@ -709,4 +779,28 @@ mod tests {
         assert_eq!(roster(&worded,"mourned","p1"),Some(14));
         assert_eq!(roster(&block("Nobody came.",Vec::new()),"mourned","p1"),None);
     }
+    /// Every surface that says what killed someone is held to the cause the death cites, not to a trap earlier in the same outing.
+    #[test]
+    fn a_surface_naming_a_cause_the_death_does_not_cite_is_found() {
+        use a2_protocol::{Reason,ReasonRef};
+        let mut f=fixture();
+        let trap=f.push("trap-sprung",Fixture::at(3,6,40),&[1],0);
+        let fought=f.push("fight-fought",Fixture::at(3,6,50),&[1,2],0);
+        let (trap_id,fought_id)=(f.world.chronicle[trap].id,f.world.chronicle[fought].id);
+        f.world.chronicle[fought].reasons.push(Reason {reference:ReasonRef::Event(trap_id),weight:100});
+        let death=f.push("death",Fixture::at(3,6,54),&[1],0);
+        f.world.chronicle[death].reasons.push(Reason {reference:ReasonRef::Event(fought_id),weight:100});
+        f.die(1,Fixture::at(3,6,54),death);
+        let monster=f.content.monsters[0].name.clone();
+        let dead=f.name(1);
+        let page=rendered(vec![
+            surface("library","player sheet","p1",&[format!("Day 3 · A {monster} killed them in West Field.")]),
+            surface("world","monument","monument",&[format!("{dead} fell to a {monster} in West Field at 06:54 on day 3.")]),
+            surface("library","player sheet","p1",&["Day 3 · Died in West Field of a trap nobody saw.".to_owned()]),
+        ]);
+        let names=f.names;
+        let mut examples=Examples::default();
+        assert_eq!(death_causes(&f.world,&f.content,&page,&names,&mut examples),(1,3),"the life that names the trap is the one wrong of three: {:?}",examples.first);
+    }
+
 }

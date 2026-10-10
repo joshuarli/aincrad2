@@ -52,7 +52,7 @@ fn killed_mid_encounter_restores_and_matches_virtual_session() {
     line.clear(); output.read_line(&mut line).unwrap(); assert!(line.contains("ok"), "{line}");
     writeln!(process.stdin.as_mut().unwrap(), "checkpoint").unwrap();
     line.clear(); output.read_line(&mut line).unwrap(); assert!(line.contains("ok"), "{line}");
-    let mut database = postgres::Client::connect(&url, postgres::NoTls).unwrap();
+    let mut database = a2_server::pg::Client::connect(&url, std::time::Duration::from_millis(a2_server::MAX_DATABASE_WAIT_MILLIS), std::time::Duration::from_millis(a2_server::MAX_DATABASE_SILENCE_MILLIS)).unwrap();
     let row = database.query_one("SELECT c.snapshot FROM realm_head h JOIN checkpoints c ON c.id=h.checkpoint WHERE h.realm=$1", &[&realm]).unwrap();
     let snapshot: Vec<u8> = row.get(0);
     let restored = GameSession::restore(release.packs().content(), release.packs().battle(), &snapshot).unwrap();

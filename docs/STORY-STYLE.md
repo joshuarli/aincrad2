@@ -50,7 +50,10 @@ lines, quoted as they were.
     (who, how many, first or last, near or far, tie strength), never by `id % n` and never a synonym rotation of one
     skeleton. A sentence variant exists because the situation differs.
 15. **Battle logs are told like a witness, not like a ledger.** One sentence per exchange; the result, not the
-    preparation, as the verb; groups spoken as groups; gauge arithmetic stays in the chips.
+    preparation, as the verb; groups spoken as groups. A blow's damage is quoted in its sentence ("for 55 slash
+    damage"); the pills may repeat it, they do not replace it. Other gauge arithmetic stays in the pills.
+16. **Nothing is hidden to look short.** The report has no dropdowns or collapsed sections. If a page is too long,
+    summarise it; do not fold it away.
 
 ## 2. A short before and after, from the reviewed pages
 

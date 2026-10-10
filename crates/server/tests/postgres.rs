@@ -16,6 +16,9 @@ fn fixture()->(String,String,PathBuf) {
     let mut store=Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap();store.migrate().unwrap();store.initialize(&realm,&release,17).unwrap();
     (url,realm,release)
 }
+fn database(url:&str)->a2_server::pg::Client {
+    a2_server::pg::Client::connect(url,std::time::Duration::from_millis(a2_server::MAX_DATABASE_WAIT_MILLIS),std::time::Duration::from_millis(a2_server::MAX_DATABASE_SILENCE_MILLIS)).unwrap()
+}
 fn command(at:u32,generation:AuthorityGeneration,opportunity:u32)->Vec<u8> {
     a2_release::canonical_json(&Command{actor:PlayerId(0),generation,not_before:SimTime(at).into(),expires:None,intent:Intent::Act{opportunity,turn:Turn{acts:vec![],action:Action::Wait{minutes:2}}}}).unwrap()
 }
@@ -77,7 +80,7 @@ fn terminated_process_restores_committed_head_without_wall_catchup() {
 fn failed_transaction_quarantines_speculative_session_and_replays_original_head() {
     let (url,realm,_)=fixture();
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();let digest=writer.digest().unwrap();
-    let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    let mut database=database(&url);
     database.batch_execute("CREATE OR REPLACE FUNCTION reject_test_batch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected journal failure'; END $$;").unwrap();
     let trigger=format!("CREATE TRIGGER reject_batch_{} BEFORE INSERT ON journal_batches FOR EACH ROW WHEN (NEW.realm = '{}') EXECUTE FUNCTION reject_test_batch()",std::process::id(),realm);
     database.batch_execute(&trigger).unwrap();
@@ -94,9 +97,8 @@ fn lost_database_commit_acknowledgement_reconciles_the_committed_batch_once() {
     use std::net::{Shutdown,TcpListener,TcpStream};
     use std::sync::{Arc,atomic::AtomicBool};
     let (url,realm,_)=fixture();
-    let config:postgres::Config=url.parse().unwrap();
-    let host=match &config.get_hosts()[0] {postgres::config::Host::Tcp(host)=>host.clone(),_=>panic!("network fault drill requires TCP local PostgreSQL")};
-    let port=config.get_ports().first().copied().unwrap_or(5432);
+    let config=a2_server::pg::Config::parse(&url).unwrap();
+    let host=config.host.clone();let port=config.port;
     let listener=TcpListener::bind("127.0.0.1:0").unwrap();let proxy_port=listener.local_addr().unwrap().port();
     let drop_ack=Arc::new(AtomicBool::new(false));let control=drop_ack.clone();
     let proxy=std::thread::spawn(move|| {
@@ -116,7 +118,7 @@ fn lost_database_commit_acknowledgement_reconciles_the_committed_batch_once() {
         }
         let _=backend.shutdown(Shutdown::Both);let _=caller.shutdown(Shutdown::Both);sender.join().unwrap();
     });
-    let proxy_url=format!("host=127.0.0.1 port={} user={} dbname={}",proxy_port,config.get_user().unwrap(),config.get_dbname().unwrap_or("postgres"));
+    let proxy_url=format!("postgres://{}@127.0.0.1:{}/{}",config.user,proxy_port,config.dbname.as_deref().unwrap_or(""));
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&proxy_url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();
     let position=writer.position();drop_ack.store(true,Ordering::SeqCst);
     assert!(writer.advance(SimTime(1).into()).unwrap_err().contains("uncertain"));assert!(writer.digest().is_err());
@@ -135,7 +137,7 @@ fn authoritative_transaction_failpoints_leave_receipts_head_and_outbox_atomic() 
         let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
         let generation=writer.control("alice",PlayerId(0),true).unwrap();let digest=writer.digest().unwrap();let position=writer.position();
         let mut ingress=Store::connect_nominated_build(&url,binary).unwrap();let existing_events=ingress.events(&realm,"alice",64).unwrap().len();ingress.submit(&realm,"alice","atomic",&command(10,generation,u32::MAX)).unwrap();
-        let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+        let mut database=database(&url);
         database.batch_execute("CREATE OR REPLACE FUNCTION reject_test_batch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected transaction failure'; END $$;").unwrap();
         let name=format!("fail_{}_{}",std::process::id(),NEXT.fetch_add(1,Ordering::SeqCst));
         database.batch_execute(&format!("CREATE TRIGGER {name} BEFORE {operation} ON {table} FOR EACH ROW WHEN (NEW.realm = '{realm}') EXECUTE FUNCTION reject_test_batch()")).unwrap();
@@ -152,14 +154,14 @@ fn checkpoint_write_failure_and_missing_journal_fail_closed() {
     let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
     writer.advance(SimTime(1).into()).unwrap();let digest=writer.digest().unwrap();
-    let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    let mut database=database(&url);
     let before:i64=database.query_one("SELECT checkpoint FROM realm_head WHERE realm=$1",&[&realm]).unwrap().get(0);
     database.batch_execute("CREATE OR REPLACE FUNCTION reject_test_checkpoint() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected checkpoint write failure'; END $$;").unwrap();
     let name=format!("checkpoint_fail_{}",std::process::id());
     database.batch_execute(&format!("CREATE TRIGGER {name} BEFORE INSERT ON checkpoints FOR EACH ROW WHEN (NEW.realm = '{realm}') EXECUTE FUNCTION reject_test_checkpoint()")).unwrap();
     assert!(writer.checkpoint().unwrap_err().contains("checkpoint write failure"));assert_eq!(writer.digest().unwrap(),digest);
     database.batch_execute(&format!("DROP TRIGGER {name} ON checkpoints")).unwrap();
-    assert_eq!(database.query_one("SELECT checkpoint FROM realm_head WHERE realm=$1",&[&realm]).unwrap().get::<_,i64>(0),before);
+    assert_eq!(database.query_one("SELECT checkpoint FROM realm_head WHERE realm=$1",&[&realm]).unwrap().get::<i64>(0),before);
     database.execute("DELETE FROM journal_batches WHERE realm=$1 AND position=1",&[&realm]).unwrap();
     let error=match RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm) {Ok(_)=>panic!("missing journal unexpectedly recovered"),Err(error)=>error};assert!(error.contains("missing journal"),"{error}");
     let mut store=Store::connect_nominated_build(&url,binary).unwrap();assert_eq!(store.health(&realm).unwrap().mode,"recovering");
@@ -167,7 +169,7 @@ fn checkpoint_write_failure_and_missing_journal_fail_closed() {
 #[test]
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn corrupt_checkpoint_and_wrong_runtime_build_refuse_readiness() {
-    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));let mut database=database(&url);
     database.execute("UPDATE checkpoints SET snapshot_digest=$2 WHERE realm=$1",&[&realm,&vec![0u8;32]]).unwrap();
     let error=match RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm) {Ok(_)=>panic!("corrupt checkpoint recovered"),Err(error)=>error};assert!(error.contains("checkpoint byte digest mismatch"),"{error}");
     let (_,other,_)=fixture();let bogus="0".repeat(64);
@@ -187,7 +189,7 @@ fn queue_backpressure_and_drain_preserve_future_accepted_positions() {
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
     let generation=writer.control("alice",PlayerId(0),true).unwrap();
     let payload=command(1000,generation,u32::MAX);let digest=a2_release::Digest::of(&payload).bytes().to_vec();
-    let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    let mut database=database(&url);
     database.execute("INSERT INTO command_requests (realm,principal,request_id,payload_digest,payload,state) SELECT $1,'alice','load-'||number,$2,$3,'received' FROM generate_series(1::bigint,$4) number",&[&realm,&digest,&payload,&a2_server::MAX_PENDING]).unwrap();
     let mut ingress=Store::connect_nominated_build(&url,binary).unwrap();
     assert!(ingress.submit(&realm,"alice","overflow",&payload).unwrap_err().contains("full"));
@@ -215,7 +217,7 @@ fn expired_admission_and_superseded_intention_are_terminal_receipts() {
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn missing_release_archive_reports_required_identity_and_path() {
     let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
-    let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    let mut database=database(&url);
     let row=database.query_one("SELECT r.release_id,r.artifact_path FROM realm_head h JOIN releases r USING(release_id) WHERE h.realm=$1",&[&realm]).unwrap();let release_id:String=row.get(0);let original:String=row.get(1);
     let missing=format!("/tmp/aincrad2-deliberately-missing-{}",realm);
     database.execute("UPDATE releases SET artifact_path=$2 WHERE release_id=$1",&[&release_id,&missing]).unwrap();
@@ -233,13 +235,13 @@ fn durable_ingress_and_transaction_start_connection_failure_reconcile_safely() {
     assert!(url.starts_with("postgres://")||url.starts_with("postgresql://"),"this drill requires a PostgreSQL URL");
     let tag=format!("a2-drill-{}",realm);let tagged=format!("{}{}application_name={}",url,if url.contains('?'){"&"}else{"?"},tag);
     let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&tagged,binary).unwrap(),&realm).unwrap();let generation=writer.control("alice",PlayerId(0),true).unwrap();let digest=writer.digest().unwrap();let position=writer.position();
-    let mut ingress=Store::connect_nominated_build(&url,binary).unwrap();let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    let mut ingress=Store::connect_nominated_build(&url,binary).unwrap();let mut database=database(&url);
     database.batch_execute("CREATE OR REPLACE FUNCTION reject_test_ingress() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected ingress write failure'; END $$;").unwrap();
     let name=format!("ingress_fail_{}",std::process::id());
     database.batch_execute(&format!("CREATE TRIGGER {name} BEFORE INSERT ON command_requests FOR EACH ROW WHEN (NEW.realm = '{realm}') EXECUTE FUNCTION reject_test_ingress()")).unwrap();
     let payload=command(10,generation,u32::MAX);assert!(ingress.submit(&realm,"alice","retry",&payload).unwrap_err().contains("ingress write failure"));assert!(ingress.receipt(&realm,"alice","retry").is_err());
     database.batch_execute(&format!("DROP TRIGGER {name} ON command_requests")).unwrap();assert_eq!(ingress.submit(&realm,"alice","retry",&payload).unwrap().state,ReceiptState::Received);
-    let pid:i32=database.query_one("SELECT pid FROM pg_stat_activity WHERE application_name=$1",&[&tag]).unwrap().get(0);assert!(database.query_one("SELECT pg_terminate_backend($1)",&[&pid]).unwrap().get::<_,bool>(0));
+    let pid:i32=database.query_one("SELECT pid FROM pg_stat_activity WHERE application_name=$1",&[&tag]).unwrap().get(0);assert!(database.query_one("SELECT pg_terminate_backend($1)",&[&pid]).unwrap().get::<bool>(0));
     assert!(writer.advance(SimInstant::ZERO).is_err());assert!(writer.digest().is_err());
     let restored=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();assert_eq!(restored.position(),position);assert_eq!(restored.digest().unwrap(),digest);assert_eq!(ingress.receipt(&realm,"alice","retry").unwrap().state,ReceiptState::Received);
 }
@@ -248,7 +250,7 @@ fn durable_ingress_and_transaction_start_connection_failure_reconcile_safely() {
 #[ignore="requires explicit local PostgreSQL and compiled release"]
 fn slow_database_pacing_records_pause_and_stops_instead_of_catching_up() {
     use std::time::{Duration,Instant};
-    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));let mut database=database(&url);
     database.batch_execute("CREATE OR REPLACE FUNCTION delay_test_journal() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.4); RETURN NEW; END $$;").unwrap();let name=format!("delay_{}",std::process::id());
     database.batch_execute(&format!("CREATE TRIGGER {name} BEFORE INSERT ON journal_batches FOR EACH ROW WHEN (NEW.realm = '{realm}') EXECUTE FUNCTION delay_test_journal()")).unwrap();
     let mut process=Process::new(binary).args(["serve",&url,&realm,"250"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
@@ -297,13 +299,13 @@ fn delayed_received_input_cannot_backdate_a_cutoff_and_recorded_trace_matches_vi
     let after_cutoff=opportunity.cutoff.checked_add_millis(1).unwrap();writer.advance(after_cutoff).unwrap();assert_eq!(ingress.receipt(&realm,"alice","delayed").unwrap().state,ReceiptState::Rejected);
     assert_eq!(ingress.receipt(&realm,"alice","expired-delayed").unwrap().state,ReceiptState::Expired);
     let release=a2_release::load(&release_path,&a2_release::EngineDescriptor::current()).unwrap();let mut virtual_host=GameSession::new(a2_sim::World::new_shared(release.packs().content().clone(),release.packs().battle().clone(),17).told_in(release.packs().telling().clone()));
-    let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    let mut database=database(&url);
     let mut assigned=None;
     for row in database.query("SELECT payload,execution_digest FROM journal_batches WHERE realm=$1 ORDER BY position",&[&realm]).unwrap() {
-        let batch:RecordedBatch=postcard::from_bytes(&row.get::<_,Vec<u8>>(0)).unwrap();assert!(batch.budget>0);
+        let batch:RecordedBatch=postcard::from_bytes(&row.get::<Vec<u8>>(0)).unwrap();assert!(batch.budget>0);
         for input in batch.inputs {if let a2_runtime::SessionInput::Act{..}=&input.input {assigned=Some(input.at);}virtual_host.submit_normalized(input).unwrap();}
         loop {let result=virtual_host.advance_through(batch.through,1).unwrap();if !result.more_due{break;}}
-        assert_eq!(virtual_host.digest().as_slice(),row.get::<_,Vec<u8>>(1));
+        assert_eq!(virtual_host.digest().as_slice(),row.get::<Vec<u8>>(1));
     }
     assert_eq!(assigned,Some(after_cutoff));assert_eq!(virtual_host.digest(),writer.digest().unwrap());
 }

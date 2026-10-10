@@ -239,7 +239,7 @@ fn taken_by_blow(lab: &Lab, told: &crate::tell::Told) -> std::collections::BTree
 }
 
 #[test]
-fn a_blow_is_one_sentence_that_names_its_technique_says_how_it_came_out_and_what_it_left_and_its_figure_is_in_the_ledger() {
+fn a_blow_is_one_sentence_that_names_its_technique_says_how_it_came_out_and_what_it_left_and_its_figure_is_in_the_sentence() {
     use a2_battle::{Degree, EventKind};
     use a2_battle_text::narrate::{Tier, narrate};
     use a2_battle_text::pack::Standing;
@@ -279,10 +279,9 @@ fn a_blow_is_one_sentence_that_names_its_technique_says_how_it_came_out_and_what
                     }
                     continue;
                 };
-                // The blow is told by one sentence, which says nothing of the figure (that is in the ledger beside it) unless the
-                // blow ended a leader; a sentence that does quote a figure quotes the right one.
+                // The blow is told by one sentence, which quotes the figure it took when it tells that blow alone, and quotes the right one.
                 let telling: Vec<_> = full.sentences.iter().filter(|sentence| sentence.storylet.is_none() && lab.text.key("exchange-run") != Some(sentence.key) && sentence.evidence.contains(&event.id) && reading.beats[sentence.beat as usize].evidence.contains(&event.id)).collect();
-                // A minor exchange is told together with the others of its stretch, in a sentence with a count and no figure.
+                // A minor exchange is told together with the others of its stretch, in a sentence with a count.
                 if telling.is_empty() {
                     assert!(full.sentences.iter().any(|sentence| sentence.evidence.contains(&event.id)), "{label}: blow #{} is told by no sentence", event.id.0);
                     continue;
@@ -291,7 +290,7 @@ fn a_blow_is_one_sentence_that_names_its_technique_says_how_it_came_out_and_what
                 let sentence = telling[0];
                 let spans = |wanted: &dyn Fn(Mention) -> bool| sentence.spans.iter().filter(|span| wanted(span.mention)).count();
                 let alone = sentence.evidence.iter().filter(|id| matches!(told.outcome.log.get(**id).map(|other| other.kind), Some(EventKind::AttackResolved { .. }))).count() == 1;
-                if alone && spans(&|mention| matches!(mention, Mention::Damage { .. })) > 0 { assert!(sentence.spans.iter().any(|span| span.mention == Mention::Damage { target, amount: took }), "{label}: `{}` does not say the {took} the blow took", sentence.text); quoted += 1; }
+                if alone { assert!(sentence.spans.iter().any(|span| span.mention == Mention::Damage { target, amount: took }), "{label}: `{}` does not say the {took} the blow took", sentence.text); quoted += 1; }
                 figures += 1;
                 // A technique that stands above a basic blow is named, once; a basic blow is told by its verb.
                 let mentions = spans(&|mention| mention == Mention::Ability(ability));
@@ -306,7 +305,7 @@ fn a_blow_is_one_sentence_that_names_its_technique_says_how_it_came_out_and_what
         }
     }
     assert!(figures > 200 && named > 20 && by_verb > 50 && graded > 20, "blows are told ({figures}), by name ({named}) or by verb ({by_verb}), and by how they came out ({graded})");
-    assert!(quoted < figures / 10, "a figure is quoted in prose only where it is the point ({quoted} of {figures} blows)");
+    assert!(quoted * 2 > figures, "a blow told alone quotes its figure ({quoted} of {figures} blows)");
     assert!(states > 0 && wounds > 0, "a state ({states}) and a wound ({wounds}) a blow left its target with are told in its sentence");
     assert!(stopped > 0, "a graze or a precise blow that was wholly stopped is among them");
 }
