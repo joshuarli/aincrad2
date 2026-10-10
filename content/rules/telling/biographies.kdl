@@ -164,11 +164,11 @@ template "biography-lasting-injury" {
 }
 template "biography-abandoned" {
     text "Was left on the ground in {location} when {other} ran."
-    many "Was left on the ground in {location} when {other} ran, {times} in all."
+    many "Was left on the ground in {location} when {other} ran."
 }
 template "biography-abandoner" {
     text "Ran from a fight in {location} and left {other} behind."
-    many "Ran from fights in {location} and left {other} behind, {times} in all."
+    many "Ran from fights in {location} and left {other} behind."
 }
 template "biography-discovery" {
     text "Discovered a hidden place: {location}."

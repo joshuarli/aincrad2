@@ -2,7 +2,6 @@ pack "telling"
 
 template "biography-moment-found" {
     text "Stopped in {location} and found “{moment}”. {wonder}"
-    many "Found “{moment}” in {location}. {wonder}"
 }
 template "biography-moment-found-2" { text "In {location} they came on “{moment}”. {wonder}" }
 template "biography-moment-found-3" { text "Paused in {location} at “{moment}”. {wonder}" }
