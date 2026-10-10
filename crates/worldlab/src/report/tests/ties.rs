@@ -28,7 +28,7 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
             let teller=a2_analysis::tie_tales::TieTeller::new(world,&saved.content);
             let Some(block)=mattered(sheet) else {
                 let standings=ties::standings(world,player.id);
-                assert!(ranked.iter().all(|tie|teller.tell(tie,standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing)).arc==a2_analysis::tie_tales::Arc::Brief),"{tab}: someone with a tie to tell has a block");continue;
+                assert!(ranked.iter().all(|tie|teller.tell(tie,standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing),true).arc==a2_analysis::tie_tales::Arc::Brief),"{tab}: someone with a tie to tell has a block");continue;
             };
             let standings=ties::standings(world,player.id);
             // The drawing: a dot for each of the first twelve, in rank order, each a link.
@@ -40,7 +40,9 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
             // The rows: the first six, each opening on who it is.
             let listed=rows(block);
             let ctx_ties=weighed.of(world,player.id);
-            let tales:Vec<_>=ctx_ties.iter().map(|tie|{let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);(tie,teller.tell(tie,standing))}).collect();
+            // "Against the record" is said of one friend of a person at most, the first it holds of.
+            let mut said_against_record=false;
+            let tales:Vec<_>=ctx_ties.iter().map(|tie|{let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);let tale=teller.tell(tie,standing,!said_against_record);said_against_record|=tale.contradicts_friend;(tie,tale)}).collect();
             let order:Vec<_>=tales.into_iter().filter(|(_,tale)|tale.arc!=a2_analysis::tie_tales::Arc::Brief).take(super::super::ties::TOLD).collect();
             assert_eq!(listed.len(),order.len(),"the rows are the first few of those with an act to tell");
             for (row,(tie,tale)) in listed.iter().zip(&order) {
@@ -50,7 +52,7 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
                 assert!(told.contains(&format!("data-arc=\"{}\"",tale.arc.name())),"{told}");
                 assert_eq!(unlinked(told.split_once('>').unwrap().1).replace("&#39;","'"),tale.told.text,"the sheet says the tie as the one teller does");
                 let tags=row.split("<small>").nth(1).unwrap().split("</small>").next().unwrap();
-                assert_eq!(tags.starts_with("friend"),standing.is_some_and(|standing|standing.friend),"{tags}");
+                assert_eq!(tags.starts_with("friend"),standing.is_some_and(|standing|standing.friend)&&!tale.marriage,"a friend is tagged, and a spouse is not: {tags}");
                 assert_eq!(tags.contains("died day"),!world.players[tie.other.index()].is_alive());
                 assert!(!unlinked(told).contains(" more."),"no row is cut off with a count: {told}");
                 told_rows+=1;
