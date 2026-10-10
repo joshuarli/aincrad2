@@ -608,7 +608,7 @@ mod tests {
         content.bosses.push(a2_content::BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         world.join_party(PlayerId(0),PlayerId(1)).unwrap();
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(2)],active:true,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(2)],active:true,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
         for player in [PlayerId(0),PlayerId(2)] {world.players[player.index()].raid=Some(RaidId(0));}
         world.propose_membership(PlayerId(0),PlayerId(3),None).unwrap();
         let message=world.players[3].standing.inbox[0];world.reply(PlayerId(3),message,true).unwrap();
@@ -689,7 +689,7 @@ mod tests {
     #[test]
     fn traveling_raid_members_see_the_active_raid_with_their_party_suspended() {
         let mut world=traveling_party();world.parties[0].suspended=true;
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1),PlayerId(2)],active:true,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1),PlayerId(2)],active:true,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
         for player in &mut world.players[..3] {player.raid=Some(RaidId(0));}
         assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1),PlayerId(2),PlayerId(4)]);
         assert_eq!(visible(&world,PlayerId(1)),vec![PlayerId(0),PlayerId(2),PlayerId(4)]);

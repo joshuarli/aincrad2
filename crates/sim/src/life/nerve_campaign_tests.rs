@@ -82,6 +82,25 @@ fn wake_support_is_loss_specific_and_does_not_clear_other_grief() {
     assert!(world.players[0].nerve.course.losses.iter().find(|loss|loss.deceased==dead).unwrap().supported.is_some());
     assert!(world.players[0].nerve.course.losses.iter().find(|loss|loss.deceased==Q).unwrap().supported.is_none());assert_eq!(world.players[0].nerve.leisure.mourning_until,until);
 }
+/// The cause edges of a loss: the death cites the fight that dealt it, and the grief and the wake that follow cite the death.
+#[test]
+fn a_death_in_a_fight_is_cited_by_the_grief_and_the_wake_that_follow() {
+    let mut world=world(true);friendly(&mut world);let dead=PlayerId(2);let at=world.players[0].body.location;
+    let fight=world.record(Receipt::FightFought {members:std::iter::once(dead).collect()},at);
+    world.time=world.time.plus_minutes(1);world.players[2].body.hp=0;
+    world.die(dead,at,&[],&[],&[crate::receipt::event_reason(fight)],DeathCause::Unknown);
+    let crate::Life::Dead {event:death,..}=world.players[2].life else {panic!("they died");};
+    let causes=|world:&World,event:EventId|world.chronicle[event.index()].reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(cause)=>Some(cause),_=>None}).collect::<Vec<_>>();
+    assert_eq!(causes(&world,death),vec![fight]);
+    world.time=world.time.plus_minutes(1);
+    for who in [P,Q] {world.acquaint(who,dead);let tie=world.players[who.index()].relations.iter_mut().find(|tie|tie.to==dead).unwrap();tie.affinity=Signed::new(700);tie.dead=true;world.known_loss(who,dead);}
+    let griefs:Vec<_>=world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Grief)).map(|event|event.id).collect();
+    assert_eq!(griefs.len(),2);
+    for grief in griefs {assert_eq!(causes(&world,grief),vec![death],"a grief follows the death it mourns and nothing else");}
+    world.complete_wake(P,dead).unwrap();
+    let wake=world.chronicle.iter().rev().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::WakeKept)).unwrap().id;
+    assert_eq!(causes(&world,wake),vec![death]);
+}
 #[test]
 fn support_provider_can_decline_without_a_betrayal_or_mirrored_relief() {
     let mut world=world(true);friendly(&mut world);let ties=world.players[0].relations.clone();

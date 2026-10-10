@@ -62,7 +62,7 @@ impl World {
             },
         }};
         let event_start=self.chronicle.len();
-        self.battle_nerve_outcome(&pair,setup,&outcome,location,None);
+        let fought=self.battle_nerve_outcome(&pair,setup,&outcome,location,None);
         self.complete_guild_support(setup,&pair,&outcome);
         let winner=outcome.results.iter().find(|(_,result)|*result==a2_battle::SideResult::Won).map(|(side,_)|pair[usize::from(side.0)]);
         let dead=std::array::from_fn(|slot|!outcome.carryover[slot].alive);
@@ -100,14 +100,15 @@ impl World {
             for mut wound in after.fresh {
                 self.open_wound(&mut wound,foul,bindings[slot].0);
                 if wound.dressing>0 {self.count_dressed(bindings[slot].1,id,wound.dressing,1,true);}
+                wound.dealt_in=Some(fought);
                 self.players[id.index()].fighting.injuries.push(wound);
-                if wound.lasting(&self.battle) {self.record(crate::receipt::Receipt::LastingInjury {injured:id,injury:wound.chronicle_value()},location);}
+                if wound.lasting(&self.battle) {self.record_with_causes(crate::receipt::Receipt::LastingInjury {injured:id,injury:wound.chronicle_value()},location,Some(Vec::new()),vec![crate::receipt::event_reason(fought)],None);}
             }
             self.after_fight_bleeding(id,&fresh,carry);
             // Active impairment and injury history are not evicted for presentation.
         }
         for (slot,&id) in pair.iter().enumerate() {if dead[slot] {
-            self.die(id,location,&[],&[],&[],World::battle_death_cause(ActorId(slot as u16),&outcome,&origins));
+            self.die(id,location,&[],&[],&[crate::receipt::event_reason(fought)],World::battle_death_cause(ActorId(slot as u16),&outcome,&origins));
             if let Some(origin)=death_origins[slot].filter(|origin|origin.episode!=battle.episode||origin.index!=0) {
                 let crate::state::Life::Dead {event,..}=self.players[id.index()].life else {unreachable!("death receipt just recorded");};
                 self.delayed_player_killing(id,origin,event,witnesses);

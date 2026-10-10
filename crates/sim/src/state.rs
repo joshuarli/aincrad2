@@ -129,8 +129,10 @@ pub struct Player {
 impl Player { pub fn is_alive(&self)->bool { self.life==Life::Alive } }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Party { pub id:PartyId, pub leader:PlayerId, pub members:Vec<PlayerId>, pub pending_members:Vec<PlayerId>, pub active:bool, pub suspended:bool, pub hunts:u32, pub loot_cursor:u32 }
+/// A march on a boss. `muster` is the chronicle event of its forming; only a raid assembled outside the
+/// muster (a hand-built world) has none.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Raid { pub id:RaidId, pub leader:PlayerId, pub members:Vec<PlayerId>, pub active:bool, pub loot_cursor:u32, pub boss:BossId, pub prepared:Vec<(u16,i32,Permille)> }
+pub struct Raid { pub id:RaidId, pub leader:PlayerId, pub members:Vec<PlayerId>, pub active:bool, pub muster:Option<EventId>, pub loot_cursor:u32, pub boss:BossId, pub prepared:Vec<(u16,i32,Permille)> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Duty { GuildBacking {group:GroupId,challenger:PlayerId}, GuildPact {group:GroupId}, Membership(GroupId), Dues {group:GroupId,amount:u32}, BePresent, Give(a2_protocol::Bundle),
     /// Make what the recipe makes, on `item` where it works on one.

@@ -625,7 +625,7 @@ impl World {
             if !state.tenants.contains(&heir) {state.bequests.push(Bequest {heir,of:dead});}
             let stood:Vec<ItemId>=state.furnishings.iter().copied().filter(|item|self.items[item.index()].owners.last()==Some(&dead)).collect();
             for item in stood {let owners=&mut self.items[item.index()].owners;if owners.len()>=16 {owners.remove(0);}owners.push(heir);}
-            self.record(Receipt::HomeInherited {heir,deceased:dead,dwelling},location);
+            self.record_with_causes(Receipt::HomeInherited {heir,deceased:dead,dwelling},location,Some(Vec::new()),self.death_reason(dead).into_iter().collect(),None);
         }
         let state=&mut self.dwellings[dwelling.index()];
         if alone {

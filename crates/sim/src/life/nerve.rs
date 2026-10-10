@@ -211,7 +211,7 @@ impl World {
         self.can_keep_wake(id,dead)?;self.pay_sink(id,u32::from(self.content.nerve.wake_cost),crate::ledger::MoneySink::Pastime)?;
         let here=self.players[id.index()].body.location;
         let guests=self.wake_guests(id,dead);
-        let supported=self.record(Receipt::WakeKept {who:id,other:dead,value:i32::try_from(guests.len()).expect("guests fit")},here);
+        let supported=self.record_with_causes(Receipt::WakeKept {who:id,other:dead,value:i32::try_from(guests.len()).expect("guests fit")},here,Some(Vec::new()),self.death_reason(dead).into_iter().collect(),None);
         for guest in guests {if let Some(loss)=self.players[guest.index()].nerve.course.losses.iter_mut().find(|loss|loss.deceased==dead) {loss.supported=Some(supported);}let memorial=u16::try_from(self.guild_work_effect(guest,a2_protocol::GuildWork::Memorial).max(0)).expect("memorial ease fits");self.ease_nerve_from(guest,self.content.nerve.confide_eases.saturating_add(memorial),self.cause_named("wake"));}Ok(())
     }
     pub(crate) fn light_nerve(&mut self,id:PlayerId,kind:ItemKindId)->Result<(),a2_protocol::Failure> {

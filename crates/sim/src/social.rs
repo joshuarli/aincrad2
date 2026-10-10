@@ -1120,7 +1120,8 @@ impl World {
         if let Some(activity)=self.players[player.index()].activity.take(){self.tuning_episode_ended(player,&activity,EpisodeEnd::Interrupted);let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
         self.raids[raid.index()].members.retain(|p|*p!=player);let members=self.raids[raid.index()].members.clone();
-        self.record(Receipt::RaidLeft {leaver:player},self.players[player.index()].body.location);
+        let muster=self.raids[raid.index()].muster.map(crate::receipt::event_reason);
+        self.record_with_causes(Receipt::RaidLeft {leaver:player},self.players[player.index()].body.location,Some(Vec::new()),muster.into_iter().collect(),None);
         if members.len()<usize::from(self.content.bosses[self.raids[raid.index()].boss.index()].raid_min_size){self.dissolve_raid(raid);for member in members {self.reschedule_group_episode(member);}}
         else if was_leader {let leader=self.respected_leader(&members);self.raids[raid.index()].leader=leader;self.reschedule_group_episode(leader);}
         if let Some(party)=self.players[player.index()].party {self.refresh_suspended_party(party);}
@@ -1179,14 +1180,15 @@ impl World {
         for p in &present {if let Some(party)=self.players[p.index()].party {self.parties[party.index()].suspended=true;
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             for pending in std::mem::take(&mut self.parties[party.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}self.finish_wait(*p);self.players[p.index()].raid=Some(raid_id);}
-        self.raids.push(Raid {id:raid_id,leader,members:present.clone(),active:true,boss,prepared,loot_cursor:0});
+        // Told here, before the march exists, so that whoever leaves it later can cite its muster.
+        let muster=self.record(Receipt::RaidFormed {raiders:present.iter().copied().collect(),signup:id,size:present.len() as i32},at);
+        self.raids.push(Raid {id:raid_id,leader,members:present.clone(),active:true,muster:Some(muster),boss,prepared,loot_cursor:0});
         // A suspended party no longer shares its leader's completion wake.
         // Members staying behind finish their retained episodes independently.
         for party in suspended_parties {
             let remaining:Vec<_>=self.parties[party.index()].members.iter().copied().filter(|p|!present.contains(p)&&self.players[p.index()].is_alive()).collect();
             for player in remaining {self.reschedule_group_episode(player);}
         }
-        self.record(Receipt::RaidFormed {raiders:present.iter().copied().collect(),signup:id,size:present.len() as i32},at);
         // The new company changes what its members can pursue. Let their next
         // ordinary career review renew authored purposes even if an earlier
         // failed plan left no goals before the next calendar review.
@@ -2147,6 +2149,30 @@ mod tests {
     }
 
     #[test]
+    fn a_kept_or_broken_word_cites_the_proposal_it_answers() {
+        let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));
+        let promise=w.standing.commitments.last().unwrap().id;
+        let proposal=w.standing.commitments[promise.index()].receipt.expect("the proposal is the promise's first event");
+        assert_eq!(w.content.runtime.chronicle_name(w.chronicle[proposal.index()].kind),Some(ChronicleName::CommitmentProposed));
+        w.time=SimTime(250);
+        w.terminal_obligation(promise,0,OStatus::Met);w.terminal_obligation(promise,1,OStatus::Broken(BreakReason::NoShow));
+        for name in [ChronicleName::CommitmentKept,ChronicleName::CommitmentBroken] {
+            let ended:Vec<_>=w.chronicle.iter().filter(|event|w.content.runtime.chronicle_name(event.kind)==Some(name)).collect();
+            assert_eq!(ended.len(),1);
+            assert!(ended[0].reasons.iter().any(|reason|reason.reference==a2_protocol::ReasonRef::Commitment(promise)),"{name:?} cites the promise's proposal");
+        }
+    }
+    #[test]
+    fn leaving_a_raid_cites_the_muster_that_formed_it() {
+        let mut world=fixture();world.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();let signup=world.standing.commitments[0].id;
+        let muster=world.record(Receipt::RaidFormed {raiders:vec![PlayerId(0),PlayerId(1)].into_iter().collect(),signup,size:2},LocationId(0));
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:Some(muster),boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
+        world.players[0].raid=Some(RaidId(0));world.players[1].raid=Some(RaidId(0));
+        world.time=SimTime(10);world.leave_raid(PlayerId(1),RaidId(0));
+        let left=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::RaidLeft)).unwrap();
+        assert_eq!(left.reasons.iter().map(|reason|reason.reference.clone()).collect::<Vec<_>>(),vec![a2_protocol::ReasonRef::Event(muster)],"the muster is the one cause");
+    }
+    #[test]
     fn refusal_preserves_the_memory_and_original_break_event_as_reasons() {
         let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let promise=w.standing.commitments.last().unwrap().id;let cause=w.record(Receipt::CommitmentBroken {breaker:PlayerId(0),wronged:vec![PlayerId(1)].into_iter().collect(),promise},LocationId(0));w.relation_effect(PlayerId(1),PlayerId(0),RelRuleName::CommitmentBroken,cause,None);
         w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].standing.inbox.last().unwrap();
@@ -2324,7 +2350,7 @@ mod tests {
     #[test]
     fn raid_departure_outside_a_turn_retains_a_future_leaver_review() {
         let mut world=fixture();let raid=RaidId(0);
-        world.raids.push(Raid {id:raid,leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
+        world.raids.push(Raid {id:raid,leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:None,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
         for player in [PlayerId(0),PlayerId(1)] {world.players[player.index()].raid=Some(raid);}
         assert!(world.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
         let peer_episode=world.players[0].activity.clone();world.time=SimTime(10);world.leave_raid(PlayerId(1),raid);

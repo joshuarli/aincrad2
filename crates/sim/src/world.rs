@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=62;
+pub const SAVE_FORMAT:u32=63;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -56,6 +56,10 @@ pub struct World {
     /// The adoption event for each live goal, by person.
     /// Goal slots are fixed at the same three-goal limit as `MindStatus`.
     pub(crate) goal_events:Vec<[Option<(GoalKindId,EventId)>;3]>,
+    /// The event that put each person in the career they follow, by person; none before their first.
+    pub(crate) career_events:Vec<Option<EventId>>,
+    /// The wedding event of each marriage, indexed like `marriages`.
+    pub(crate) wedding_events:Vec<EventId>,
     /// Encounters worth keeping, ascending by id, and how many encounters were fought in all.
     pub fights:Vec<crate::bridge::FightRecord>, pub fight_count:u32,
     /// The expeditions the run holds, ascending by id: every one that is out and the ended ones that weighed something. How many
@@ -161,7 +165,7 @@ impl World {
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
-            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],goal_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
+            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),game:crate::life::game::game_stocks(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),apprenticeships:Vec::new(),songs:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),cook_offs:Vec::new(),dwellings:crate::life::home::dwellings(&content),garden:crate::life::garden::gardens(&content),taverns:crate::life::tavern::taverns(&content),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
@@ -206,7 +210,7 @@ impl World {
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None,unproductive_training:Vec::new()};
             self.players.push(Player {id,name,gender,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,
                 policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:content.world_physics.starting_tavern_talk,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),counter:None,days:Vec::new()});
-            self.goal_events.push([None;3]);
+            self.goal_events.push([None;3]);self.career_events.push(None);
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
             let weapon=self.create_item(crate::sheet::starting_weapon(&self.content,kind),id, crate::ledger::Source::Birth); self.players[id.index()].weapon=Some(weapon);
@@ -412,12 +416,15 @@ impl World {
                 let career=self.players[player.index()].mind.career.as_ref().expect("review adopts a career");
                 // The change the person left behind: the event that put them in the career they are leaving, when there was one.
                 let mut reasons=reasons;
-                if let Some(left)=self.chronicle.iter().rev().find(|event|event.actors.first()==Some(&player)&&self.content.chronicle_kinds[event.kind.index()].name=="career-change") {reasons.push(Reason {reference:ReasonRef::Event(left.id),weight:1000});}
+                if let Some(left)=self.career_events[player.index()] {reasons.push(Reason {reference:ReasonRef::Event(left),weight:1000});}
                 career_event=Some(self.record_with_evidence(Receipt::CareerChange {who:player,career:*career},self.players[player.index()].body.location,reasons,None));
+                self.career_events[player.index()]=career_event;
             }
             for (kind,goal,reasons) in transitions {
                 let mut frozen=self.freeze_memory_causes(player,&reasons);
-                if kind==ChronicleName::GoalAdopted && let Some(event)=career_event {frozen.push(Reason {reference:ReasonRef::Event(event),weight:1000});}
+                // A goal the career itself sets is given by the change that put the person in it, however long ago.
+                let given=if matches!(goal.origin,a2_protocol::GoalOrigin::Career(_)) {career_event.or(self.career_events[player.index()])} else {career_event};
+                if kind==ChronicleName::GoalAdopted && let Some(event)=given {frozen.push(Reason {reference:ReasonRef::Event(event),weight:1000});}
                 if kind!=ChronicleName::GoalAdopted && let Some(adoption)=self.goal_event(player,goal.kind) {
                     frozen.push(Reason {reference:ReasonRef::Event(adoption),weight:1000});
                 }
@@ -647,7 +654,9 @@ impl World {
         }
         self.validate_groups()?;
         self.tallies.validate(self.content.bosses.len())?;
-        if self.goal_events.len()!=self.players.len() {return Err("causal agent references do not match the roster".into());}
+        if self.goal_events.len()!=self.players.len()||self.career_events.len()!=self.players.len() {return Err("causal agent references do not match the roster".into());}
+        if self.wedding_events.len()!=self.marriages.len()||self.wedding_events.iter().zip(&self.marriages).any(|(id,bond)|self.chronicle.get(id.index()).is_none_or(|event|event.id!=*id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Wedding)||event.value!=i32::try_from(bond.id.0).expect("marriage ids fit"))) {return Err("a marriage's wedding event does not name it".into());}
+        if self.raids.iter().any(|raid|raid.muster.is_some_and(|id|self.chronicle.get(id.index()).is_none_or(|event|event.id!=id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::RaidFormed)))) {return Err("a raid's muster event does not name its forming".into());}
         // Only receipts in the preceding prefix can justify a commitment cause.
         // Keep its earliest time/ID pair so repeated causes do not rescan history,
         // including when a malformed chronicle has receipts out of time order.
@@ -719,6 +728,7 @@ impl World {
                     ||!p.mind.goals.iter().any(|active|active.kind==*goal)
             })||goals.iter().enumerate().any(|(slot,entry)|entry.is_some_and(|(goal,_)|goals[..slot].iter().flatten().any(|(previous,_)|*previous==goal)))
                 ||p.mind.goals.iter().any(|goal|!goals.iter().flatten().any(|(kind,_)|*kind==goal.kind)) {return Err("active goal event references violated".into());}
+            if self.career_events[index].is_some_and(|id|self.chronicle.get(id.index()).is_none_or(|event|event.id!=id||event.actors.first()!=Some(&p.id)||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::CareerChange))) {return Err(format!("player {} career event does not name their career change",p.id.0));}
             if let Some(activity)=&p.activity {
                 let minutes=activity.ends.0.checked_sub(activity.started.0).ok_or("activity ends before it starts")?;
                 if !matches!(activity.action,Action::Make {..})&&minutes>u32::from(self.content.tuning.max_episode_minutes) {
@@ -1177,7 +1187,7 @@ mod handoff_boundary_tests {
     #[test]
     fn restored_raid_rosters_cannot_exceed_the_active_raid_domain() {
         let mut world=fixture(49);world.validate_invariants().unwrap();
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:(0..49).map(PlayerId).collect(),active:false,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:(0..49).map(PlayerId).collect(),active:false,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
         let result=World::restore(&world.content,&world.battle,&world.snapshot());
         assert_eq!(result.err().as_deref(),Some("raid roster invariant violated"));
     }
