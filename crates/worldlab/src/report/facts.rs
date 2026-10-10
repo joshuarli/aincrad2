@@ -65,6 +65,14 @@ impl Ctx<'_> {
         let kind=self.mention(Term::Fact(key.kind));
         said(kind,about)
     }
+    /// A fact in the telling pack's words for its kind, with what it is about linked where the page has a sheet
+    /// for it: the same sentence the plain history gives, so a surface that links does not say it differently.
+    pub(super) fn fact_told(&self,key:FactKey)->String {
+        self.saved.world.fact_words_by(key,escape,|of,raw,plain|match self.fact_part(of,i64::from(raw)) {
+            Some(Part::Thing(thing))=>self.mention(thing),
+            _=>escape(plain),
+        })
+    }
     /// The same as plain words, for a title or a link's own name.
     pub(super) fn fact_name(&self,key:FactKey)->String {
         let about:Vec<String>=self.fact_about(key).into_iter().map(|part|self.plain(part)).collect();

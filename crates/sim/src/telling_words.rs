@@ -119,16 +119,24 @@ impl World {
 
     /// A fact by what it is of, from the template of its kind (`fact-zone-danger`: "how
     /// dangerous {a} is"), with `{a}` and `{b}` what its arguments name.
-    pub fn fact_words(&self, fact: FactKey) -> String {
+    pub fn fact_words(&self, fact: FactKey) -> String { self.fact_words_by(fact, |literal| literal.to_owned(), |_, _, plain| plain.to_owned()) }
+
+    /// The same words for a surface that marks some of them up: `literal` renders the template's
+    /// own text and `argument` renders one argument given its type, its raw value and the plain
+    /// words for it. The wording is the template's either way, so every surface says a fact alike.
+    pub fn fact_words_by(&self, fact: FactKey, literal: impl Fn(&str) -> String, argument: impl Fn(a2_content::FactType, u32, &str) -> String) -> String {
         let definition = &self.content.facts[fact.kind.index()];
-        let words: Vec<String> = definition.args.iter().zip([fact.a, fact.b]).map(|(kind, raw)| match kind.domain() {
-            Some(domain) => i32::try_from(raw).ok().and_then(|id| self.domain_words(domain, id)).unwrap_or_else(|| raw.to_string()),
-            None => raw.to_string(),
+        let words: Vec<String> = definition.args.iter().zip([fact.a, fact.b]).map(|(kind, raw)| {
+            let plain = match kind.domain() {
+                Some(domain) => i32::try_from(raw).ok().and_then(|id| self.domain_words(domain, id)).unwrap_or_else(|| raw.to_string()),
+                None => raw.to_string(),
+            };
+            argument(*kind, raw, &plain)
         }).collect();
         if let Some(template) = self.told_word(&format!("fact-{}", definition.name)) {
-            return filled(template, &[("a", words.first().cloned().unwrap_or_default()), ("b", words.get(1).cloned().unwrap_or_default())]);
+            return filled(&literal(template), &[("a", words.first().cloned().unwrap_or_default()), ("b", words.get(1).cloned().unwrap_or_default())]);
         }
-        if words.is_empty() { definition.name.clone() } else { format!("{}({})", definition.name, words.join(", ")) }
+        if words.is_empty() { literal(&definition.name) } else { format!("{}({})", literal(&definition.name), words.join(", ")) }
     }
 
     /// What an id of a chronicle domain names, in the words a sentence wants it in. Goals and

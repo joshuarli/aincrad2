@@ -5,7 +5,7 @@
 //! member "leaving" a band was a death. A reading that has the whole record can: it picks one of
 //! the pack's templates by those facts and says nothing the record does not hold.
 
-use a2_base::ids::PlayerId;
+use a2_base::ids::{GroupId, LocationId, PlayerId};
 use a2_sim::state::{ChronicleEvent, Life};
 use a2_sim::World;
 
@@ -13,8 +13,22 @@ use a2_sim::World;
 /// the mourner to have been standing there.
 const PRESENT_FOR_MINUTES: u32 = 60;
 
-/// The event told by the template its record calls for, or `None` where the kind's own sentence is true of every event of it.
-pub fn retold(world: &World, event: &ChronicleEvent) -> Option<String> {
+/// What a token of a retold template stands for, so that a surface which links the people and
+/// places it names can fill the same template the plain reading does.
+pub enum Named {
+    People(Vec<PlayerId>),
+    Place(LocationId),
+    Band(GroupId),
+}
+
+/// The template an event's record calls for, with what each of its tokens names.
+pub struct Retelling<'a> {
+    pub template: &'a str,
+    pub tokens: Vec<(&'static str, Named)>,
+}
+
+/// The template an event's record calls for, or `None` where the kind's own sentence is true of every event of it.
+pub fn retelling<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     match world.content.chronicle_kinds[event.kind.index()].name.as_str() {
         "boss-cleared" => cleared(world, event),
         "grief" => grief(world, event),
@@ -23,14 +37,24 @@ pub fn retold(world: &World, event: &ChronicleEvent) -> Option<String> {
     }
 }
 
-fn template<'a>(world: &'a World, name: &str) -> Option<&'a str> {
-    world.telling.template(name).map(|template| template.text.as_str())
+/// The event told by the template its record calls for, as plain words.
+pub fn retold(world: &World, event: &ChronicleEvent) -> Option<String> {
+    let retelling = retelling(world, event)?;
+    let mut text = retelling.template.to_owned();
+    for (token, named) in &retelling.tokens { text = text.replace(&format!("{{{token}}}"), &plain(world, named)); }
+    Some(a2_base::prose::agree_articles(&text))
 }
 
-fn filled(text: &str, values: &[(&str, String)]) -> String {
-    let mut text = text.to_owned();
-    for (token, value) in values { text = text.replace(token, value); }
-    a2_base::prose::agree_articles(&text)
+fn plain(world: &World, named: &Named) -> String {
+    match named {
+        Named::People(people) => names(world, people),
+        Named::Place(place) => world.content.locations[place.index()].name.clone(),
+        Named::Band(group) => world.content.bands.names[world.groups[group.index()].name.index()].clone(),
+    }
+}
+
+fn template<'a>(world: &'a World, name: &str) -> Option<&'a str> {
+    world.telling.template(name).map(|template| template.text.as_str())
 }
 
 fn names(world: &World, people: &[PlayerId]) -> String {
@@ -53,7 +77,7 @@ fn dead_before(world: &World, player: PlayerId, event: &ChronicleEvent) -> bool 
 
 /// A floor's lord fell to a company that may have lost some of its own on the way: those who
 /// went in and were already dead did not stand beside anyone when it fell.
-fn cleared(world: &World, event: &ChronicleEvent) -> Option<String> {
+fn cleared<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     let (leader, company) = event.actors.split_first()?;
     let (fallen, standing): (Vec<PlayerId>, Vec<PlayerId>) = company.iter().copied().partition(|player| dead_before(world, *player, event));
     let name = match (standing.is_empty(), fallen.is_empty()) {
@@ -62,28 +86,27 @@ fn cleared(world: &World, event: &ChronicleEvent) -> Option<String> {
         (true, true) => "boss-cleared-alone",
         (true, false) => "boss-cleared-last",
     };
-    let place = &world.content.locations[event.location.index()].name;
-    Some(filled(template(world, name)?, &[("{leader}", world.player_name(*leader).to_owned()), ("{loc}", place.clone()), ("{companions}", names(world, &standing)), ("{fallen}", names(world, &fallen))]))
+    Some(Retelling { template: template(world, name)?, tokens: vec![("leader", Named::People(vec![*leader])), ("loc", Named::Place(event.location)), ("companions", Named::People(standing)), ("fallen", Named::People(fallen))] })
 }
 
 /// Grief at the place of the death, within the hour of it, is a mourner standing over the dead;
 /// grief anywhere else or later is a mourner who heard.
-fn grief(world: &World, event: &ChronicleEvent) -> Option<String> {
+fn grief<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     let [mourner, deceased] = event.actors.as_slice() else { return None; };
     let Life::Dead { event: death, .. } = world.players[deceased.index()].life else { return None; };
     let death = &world.chronicle[death.index()];
     let present = death.location == event.location && event.time.0.abs_diff(death.time.0) <= PRESENT_FOR_MINUTES;
     if !present { return None; }
-    Some(filled(template(world, "grief-present")?, &[("{mourner}", world.player_name(*mourner).to_owned()), ("{deceased}", world.player_name(*deceased).to_owned())]))
+    Some(Retelling { template: template(world, "grief-present")?, tokens: vec![("mourner", Named::People(vec![*mourner])), ("deceased", Named::People(vec![*deceased]))] })
 }
 
 /// A band's member who died is not told as one who left it.
-fn departed_in_death(world: &World, event: &ChronicleEvent) -> Option<String> {
+fn departed_in_death<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     let death = a2_protocol::GroupLeaveReason::ALL.iter().position(|reason| *reason == a2_protocol::GroupLeaveReason::Death)?;
     if event.second != Some(i32::try_from(death).expect("a departure code fits")) { return None; }
     let member = event.actors.first()?;
-    let company = world.groups.get(usize::try_from(event.value).ok()?)?;
-    Some(filled(template(world, "group-left-death")?, &[("{member}", world.player_name(*member).to_owned()), ("{company}", world.content.bands.names[company.name.index()].clone())]))
+    let company = u32::try_from(event.value).ok().filter(|group| (*group as usize) < world.groups.len())?;
+    Some(Retelling { template: template(world, "group-left-death")?, tokens: vec![("member", Named::People(vec![*member])), ("company", Named::Band(GroupId(company)))] })
 }
 
 #[cfg(test)]

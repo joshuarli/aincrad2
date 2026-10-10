@@ -84,6 +84,8 @@ impl<'a> Ctx<'a> {
         }
         // Why someone did it is the decision trace's to say; a work is told without it.
         let plain=||escape(&a2_analysis::history::sentence(&saved.world,event,&[]));
+        // An event the record tells by another template is told by it, as the plain history does.
+        if let Some(retelling)=a2_analysis::retelling::retelling(&saved.world,event) {return self.retold_html(&retelling);}
         let Some(sentence)=saved.world.telling.sentence_for(event.kind,event.id.0) else {return plain();};
         // The clauses a sentence keeps or drops for what the event recorded are settled before its tokens are read.
         let template=a2_sim::World::optional_clauses(&a2_analysis::history::without_reasons(sentence),&content.chronicle_kinds[event.kind.index()],event);
@@ -95,6 +97,23 @@ impl<'a> Ctx<'a> {
             out.push_str(&said);rest=&rest[open+close+1..];
         }
         out.push_str(&escape(rest));out
+    }
+    /// A retold template with each person, place and band it names as a link.
+    fn retold_html(&self,retelling:&a2_analysis::retelling::Retelling)->String {
+        use a2_analysis::retelling::Named;
+        let mut out=escape(retelling.template);
+        for (token,named) in &retelling.tokens {
+            let said=match named {
+                Named::People(people)=>{
+                    let names:Vec<String>=people.iter().map(|id|self.mention(Ref::Player(*id))).collect();
+                    match names.as_slice() {[]=>String::new(),[only]=>only.clone(),[first,last]=>format!("{first} and {last}"),many=>format!("{}, and {}",many[..many.len()-1].join(", "),many[many.len()-1])}
+                },
+                Named::Place(place)=>self.mention(Ref::Location(*place)),
+                Named::Band(group)=>self.mention(Ref::Group(*group)),
+            };
+            out=out.replace(&format!("{{{token}}}"),&said);
+        }
+        out
     }
     /// One token of a chronicle template, as markup. This follows the world's own reading
     /// of a template (`World::event_words`) token for token, naming what it can link.
@@ -141,7 +160,7 @@ impl<'a> Ctx<'a> {
             return Some(match field.slot {
                 ChronicleFieldSlot::Item|ChronicleFieldSlot::ItemKind=>event.item.map_or_else(||"nothing".to_owned(),held),
                 ChronicleFieldSlot::Commitment=>event.commitment.map_or_else(||"nothing".to_owned(),|id|escape(&saved.world.promise_words(id))),
-                ChronicleFieldSlot::Fact=>event.fact.map_or_else(||"nothing".to_owned(),|fact|self.fact_said(fact)),
+                ChronicleFieldSlot::Fact=>event.fact.map_or_else(||"nothing".to_owned(),|fact|self.fact_told(fact)),
                 _=>event.second.map_or_else(||"nothing".to_owned(),|raw|typed(field.value_type,raw)),
             });
         }
