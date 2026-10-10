@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`37`), bumped on any breaking change; every observation
+constant in the crate (`38`), bumped on any breaking change; every observation
 carries it as `protocol`. Nothing is migrated across versions.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -149,7 +149,7 @@ is the complete contract.
 
 ```json
 {
-  "protocol": 37,
+  "protocol": 38,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
