@@ -120,6 +120,22 @@ passes, the owner accepted the final packet, `make ci` passes, the docs say what
 accepted** (everything exists but a gate is unmet or the packet was not accepted; each is listed); **Blocked /
 partial** (something mandatory is missing or violates an invariant; each is listed with evidence).
 
+### 0.7 Running it as lanes
+
+The campaign is run by an integrator who briefs lanes (one agent each, each in its own git worktree and branch,
+`.claude/agents/storytelling-lane.md`) and merges them one at a time. A lane:
+
+- owns the files its brief names and touches no others; a shared file (a registry, `lib.rs`, a test module list) is
+  appended to, never reorganised;
+- builds with `cargo build --profile iteration -p <crate>` and runs only the tests it wrote or changed, by name;
+  the integrator runs the crate suites, `make determinism` and `make ci` after merging;
+- reads saved runs from the main checkout (`/Users/josh/d/aincrad2/runs/...`, read-only) and **always** passes `-o`
+  to a path outside the run directory when it renders, so lanes never overwrite one another's output;
+- commits on its own branch with the attribution line its environment gives, never pushes, never edits this
+  document's decision log or campaign log (it reports to the integrator, who writes both);
+- reports in at most thirty lines: items delivered, files changed, contract changes (types, schemas, pack formats),
+  what it measured, what it left unverified, what it needs from another lane.
+
 ## 1. The brief, and the diagnosis
 
 The owner's words, which this campaign answers point by point:
