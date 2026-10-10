@@ -96,7 +96,7 @@ pub const FEINT_CATCHES: u64 = 300;
 
 
 /// The narration-quality corpus: this many seeded fights, from seed 1, of the first cell of each scenario.
-pub const QUALITY_SEEDS: u64 = 70;
+pub const QUALITY_SEEDS: u64 = 100;
 pub const QUALITY_SCENARIOS: [&str; 4] = ["duel-mirror", "party-3v3-wolves", "party-vs-kobolds", "party-leader-death"];
 /// Seeded fights, from seed 1, of each standard scenario the narration lint reads.
 pub const LINT_SEEDS: u64 = 10;

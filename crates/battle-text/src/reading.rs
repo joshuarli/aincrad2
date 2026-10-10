@@ -673,10 +673,9 @@ impl<'a> Reading<'a> {
                 Deed::FirstBlood | Deed::TellingBlow | Deed::PartBroken | Deed::TurnedAside | Deed::Interrupted | Deed::Rescued | Deed::ExpectedPhase => false,
             }
         };
-        // A rout after the first of its side, by someone who then ran, is told by the flight: the side's nerve broke once.
+        // A rout of someone who then ran is told by the flight: their nerve broke and they went, one telling.
         let quiet_rout: Vec<bool> = events.iter().enumerate().map(|(index, event)| match event.kind {
-            EventKind::Routed { actor } => events[..index].iter().any(|earlier| matches!(earlier.kind, EventKind::Routed { actor: other } if source.side(other) == source.side(actor)))
-                && events[index..].iter().any(|later| matches!(later.kind, EventKind::Fled { actor: ran } | EventKind::Left { actor: ran, how: a2_battle::pack::Leave::Flee } if ran == actor)),
+            EventKind::Routed { actor } => events[index..].iter().any(|later| matches!(later.kind, EventKind::Fled { actor: ran } | EventKind::Left { actor: ran, how: a2_battle::pack::Leave::Flee } if ran == actor)),
             _ => false,
         }).collect();
         let flickers = sight_flickers(source);

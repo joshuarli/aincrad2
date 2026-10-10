@@ -1193,7 +1193,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     } else if beat.significance >= text.line_threshold {
                         self.flush_run(&mut run, &mut carry, &mut sentences);
                         if beat.key == "battle-ended" { self.recall(beat, false, &mut sentences); }
-                        self.beat_sentences(beat, text.line_threshold, &mut sentences);
+                        // Where nothing but creatures held the field, a closing line that only says the dead are dead says nothing new.
+                        let restates_the_dead = beat.key == "battle-ended" && self.ending() == Ending::Killed && self.results().iter().filter(|(_, result)| *result == SideResult::Won).flat_map(|(side, _)| self.side_members(*side)).all(|actor| !self.named(actor));
+                        if restates_the_dead { if omniscient { carry.extend(beat.evidence.iter().copied()); } } else { self.beat_sentences(beat, text.line_threshold, &mut sentences); }
                     }
                     if sentences.len() > before { last_morale = morale; minor_stories.extend(cast); }
                     // A moment with weight that no wording told (the morale a rally moved, when the rally has its own line) rides with what follows.
