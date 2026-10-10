@@ -4,7 +4,8 @@
 //! knowing what the line around it already linked. This pass reads the markup as a person
 //! reads it, in cards, and keeps a page from saying the same thing twice:
 //!
-//! - inside one card (a paragraph, a list item, a table row, a definition) a target is linked
+//! - inside one card (a paragraph, a list item, a table row, a definition, or a row of a list that
+//!   sits in one) a target is linked
 //!   once; a later mention is the same words in the same styling and opens nothing;
 //! - what a heading links is not linked again in the lines it heads, and a sheet does not link
 //!   its own subject;
@@ -42,7 +43,9 @@ pub(super) struct Policy<'a> {
 /// output position and target of a chip whose label is still being read.
 struct Open {tag:String,block:bool,closes_as:Option<&'static str>,wrapper:Option<(usize,usize)>,chip:Option<(usize,String)>,
     /// Whether it is a sheet's opening line, a grid of facts, or a row of one, with the output position that row began at.
-    lede:bool,facts:bool,row:Option<usize>}
+    lede:bool,facts:bool,row:Option<usize>,
+    /// Whether it is a row of a list: a card of its own wherever it stands.
+    list_row:bool}
 
 /// What a row of facts says so far: its words, and what it links.
 #[derive(Default)]
@@ -220,6 +223,7 @@ pub(super) fn apply(html:&str,policy:&Policy<'_>)->String {
                     if restates {out.truncate(start);if let Some(heading)=heading_at.as_mut() {heading.2=true;}}
                     else {earlier_rows.insert((label,said_here));earlier_keys.extend(state.keys);}
                 }
+                if open.list_row {new_card!();}
                 if open.block {
                     if CARD_TAGS.contains(&open.tag.as_str()) {card_depth=card_depth.saturating_sub(1);if card_depth==0 {new_card!();}}
                     else if card_depth==0 {new_card!();}
@@ -255,7 +259,10 @@ pub(super) fn apply(html:&str,policy:&Policy<'_>)->String {
             } else if card_depth==0 {new_card!();}
         }
         let mut open=Open {tag:name.clone(),block:is_block,closes_as:None,wrapper:None,chip:None,
-            lede:name=="p"&&class.split_whitespace().any(|word|word=="lede"),facts:name=="dl"&&class.split_whitespace().any(|word|word=="facts"),row:None};
+            lede:name=="p"&&class.split_whitespace().any(|word|word=="lede"),facts:name=="dl"&&class.split_whitespace().any(|word|word=="facts"),row:None,
+            list_row:name=="div"&&class.split_whitespace().any(|word|word=="row")};
+        // A row of a list is a card of its own, inside whatever card holds the list.
+        if open.list_row {new_card!();}
         // A row of a grid of facts: the grid's own children.
         if name=="div"&&stack.last().is_some_and(|parent|parent.facts) {open.row=Some(out.len());row=Some(Row::default());}
         // A mark that carries words of its own (the figures behind a bout, a reading's note) is no repeated mention.
@@ -424,5 +431,12 @@ mod tests {
         let lede=format!("<p class=\"lede\">Argo hunted at West Field.</p>");
         let html=format!("{lede}<dl class=\"facts\"><div><dt>Where</dt><dd>{}</dd></div></dl>",link("l7","West Field"));
         assert_eq!(apply(&html,&SHEET),html);
+    }
+
+    #[test]
+    fn each_row_of_a_list_is_a_card_even_inside_the_definition_that_holds_it() {
+        let html=format!("<dl><div><dt>Sold</dt><dd><div class=\"row\">{} to {}</div><div class=\"row\">{} to {}</div></dd></div></dl>",link("p1","Argo"),link("p2","Lind"),link("p1","Argo"),link("p1","Argo"));
+        let want=format!("<dl><div><dt>Sold</dt><dd><div class=\"row\">{} to {}</div><div class=\"row\">{} to {}</div></dd></div></dl>",link("p1","Argo"),link("p2","Lind"),link("p1","Argo"),inert("Argo"));
+        assert_eq!(apply(&html,&SHEET),want);
     }
 }

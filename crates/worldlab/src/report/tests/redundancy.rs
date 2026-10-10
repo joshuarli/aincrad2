@@ -39,10 +39,10 @@ fn a_long_list_shows_its_first_rows_and_folds_the_rest_into_a_disclosure() {
     let many=ctx.more(rows(7),7);
     let (shown,folded)=many.split_once("<details class=\"more\"><summary>and 3 more</summary>").expect("the rest is behind a disclosure that counts it");
     assert!(shown.contains("row 4")&&!shown.contains("row 5"),"{shown}");
-    assert!(folded.starts_with("row 5")&&folded.contains("row 7")&&folded.ends_with("</details>"),"{folded}");
+    assert!(folded.starts_with("<div class=\"row\">row 5")&&folded.contains("row 7")&&folded.ends_with("</details>"),"{folded}");
     // A list longer than the rows the sheet wrote says how many it left out, inside the disclosure.
     let long=ctx.more(rows(10),99);
-    assert!(long.contains("<summary>and 95 more</summary>")&&long.contains("and 89 more not listed</details>"),"{long}");
+    assert!(long.contains("<summary>and 95 more</summary>")&&long.contains("and 89 more not listed</div></details>"),"{long}");
 }
 
 #[test]

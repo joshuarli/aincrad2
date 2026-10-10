@@ -56,7 +56,7 @@ const BLOCK_TAGS:&[&str]=&["p","li","tr","h1","h2","h3","h4","h5","h6","summary"
 const VOID_TAGS:&[&str]=&["br","hr","img","input","meta","link","wbr","col","source"];
 const SKIPPED_TAGS:&[&str]=&["svg","style","script"];
 
-struct Open {tag:String,block:bool,chip:bool,gutter:bool,link:Option<usize>,section:Option<String>,card:usize,effects:bool}
+struct Open {tag:String,block:bool,chip:bool,gutter:bool,link:Option<usize>,section:Option<String>,card:usize,effects:bool,row:bool}
 
 /// Elements that are a card of their own when nothing around them is.
 const CARD_TAGS:&[&str]=&["li","tr","p","dd","dt"];
@@ -199,7 +199,7 @@ pub fn blocks(html:&str)->Vec<Block> {
             if name=="a" {
                 let target=attribute(&attrs,"data-ref").or_else(||attribute(&attrs,"data-term")).map(str::to_owned);
                 if let Some(target)=target {
-                    current.links.push(Link {target:target.clone(),label:String::new(),in_chip:chip_depth>0||chip,card:stack.iter().map(|open|open.card).find(|card|*card>0).unwrap_or(0),effect:stack.iter().any(|open|open.effects),own_words:attribute(&attrs,"data-reveal").is_some()||attribute(&attrs,"data-note").is_some()});
+                    current.links.push(Link {target:target.clone(),label:String::new(),in_chip:chip_depth>0||chip,card:stack.iter().rev().find(|open|open.row).or_else(||stack.iter().find(|open|open.card>0)).map_or(0,|open|open.card),effect:stack.iter().any(|open|open.effects),own_words:attribute(&attrs,"data-reveal").is_some()||attribute(&attrs,"data-note").is_some()});
                     link=Some(current.links.len()-1);
                     if chip_depth>0||chip {chip_links.push(current.links.len()-1);}
                 }
@@ -210,9 +210,11 @@ pub fn blocks(html:&str)->Vec<Block> {
             if name!="template" {if let Some(tip)=attribute(&attrs,"data-tip").or_else(||attribute(&attrs,"title")) {current.tips.push(tip.to_owned());}}
             if chip {chip_depth+=1;}
             let section=(name=="section").then(||attribute(&attrs,"id").unwrap_or("").to_owned()).filter(|id|!id.is_empty());
-            let card=if stack.iter().any(|open|open.card>0) {0} else if CARD_TAGS.contains(&name.as_str()) {cards+=1;cards} else {0};
+            // A row of a list is a card of its own, inside whatever card holds the list.
+            let row=name=="div"&&class.split_whitespace().any(|word|word=="row");
+            let card=if row||!stack.iter().any(|open|open.card>0)&&CARD_TAGS.contains(&name.as_str()) {cards+=1;cards} else {0};
             let effects=class.split_whitespace().any(|word|word=="effects");
-            stack.push(Open {tag:name,block:is_block,chip,gutter,link,section,card,effects});
+            stack.push(Open {tag:name,block:is_block,chip,gutter,link,section,card,effects,row});
         } else {
             let end=html[at..].find('<').map_or(bytes.len(),|end|at+end);
             after_inline=false;

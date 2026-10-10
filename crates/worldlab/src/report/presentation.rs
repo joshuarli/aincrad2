@@ -36,13 +36,12 @@ impl Ctx<'_> {
     pub(super) fn more(&self,rows:Vec<String>,total:usize)->String {
         let line=line_break(self.assets);
         if total<=MORE_AFTER {return rows.join(&line);}
+        // Each row of a long list is a line of its own, which the page's policy treats as a card.
+        let lines=|rows:&[String]|rows.iter().map(|row|format!("<div class=\"row\">{row}</div>")).collect::<String>();
         let (head,rest)=rows.split_at(MORE_SHOWN.min(rows.len()));
-        let mut folded=rest.join(&line);
-        if total>rows.len() {
-            if !folded.is_empty() {folded.push_str(&line);}
-            folded.push_str(&format!("and {} more not listed",total-rows.len()));
-        }
-        format!("{}{line}{}",head.join(&line),self.assets.render("inline-more.html",context! {summary=>format!("and {} more",total-head.len()),said=>super::assets::html(folded)}))
+        let mut folded=lines(rest);
+        if total>rows.len() {folded.push_str(&format!("<div class=\"row\">and {} more not listed</div>",total-rows.len()));}
+        format!("{}{}",lines(head),self.assets.render("inline-more.html",context! {summary=>format!("and {} more",total-head.len()),said=>super::assets::html(folded)}))
     }
 }
 

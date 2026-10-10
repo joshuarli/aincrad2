@@ -1209,8 +1209,9 @@ gate measures each part of it on the page:
   (and links nothing the line does not), or what an earlier row of the same label said, is
   left out.
 - **A list of more than six rows** shows its first four and keeps the rest behind a disclosure
-  that says how many (`Ctx::more`); a list longer than a sheet writes (24 rows) says how many
-  it left out.
+  that says how many (`Ctx::more`); each row is a card of its own, so a person is linked in
+  every row they stand in. A list longer than a sheet writes (24 rows) says how many it
+  left out.
 
 The mentions are still the terms the page is made of: a status, wound, body part, gauge, stat,
 damage channel, weapon family, technique and its tells, a piece of equipment as a fight knows

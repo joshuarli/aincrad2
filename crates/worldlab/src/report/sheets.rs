@@ -708,6 +708,8 @@ impl<'a> Ctx<'a> {
                 })} else {None};
                 folded=Some((parent,super::folds::Fold {key:key.clone(),title:entry.title.clone(),eyebrow:entry.eyebrow.clone(),body:rest.unwrap_or_else(||entry.body.clone())}));
                 entry.body=String::new();
+                // It opens as the sheet it is kept in, whose size that is.
+                entry.attrs=entry.attrs.replace(&self.data("size","narrow"),"");
                 entry.attrs.push_str(&self.data("parent",parent.key()));
             }
             let head=self.assets.render_inline("entry-head.html",&[("key",&key),("eyebrow",&entry.eyebrow),("title",&entry.title),("kind",entry.kind),("tip",&entry.tip),("attrs",&entry.attrs)]);
