@@ -231,7 +231,8 @@ phrase "phase-entered" {
     text "{actor} shifted into another way of fighting."
 }
 phrase "part-destroyed" claims="destroyed" {
-    text "{victim}'s {part} was destroyed."
+    text "The blow destroyed {victim}'s {part}."
+    text "{victim}'s {part} was beyond saving."
 }
 
 weight "weapon-drawn" 500

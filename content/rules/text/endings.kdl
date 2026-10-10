@@ -268,7 +268,7 @@ phrase "recall-mender" {
 }
 phrase "recall-scarred" {
     text "{actor} had not gone in whole, and had not been whole for a long while."
-    text "An earlier fight had already taken something from {actor} that was never coming back."
+    text "An earlier fight had already left {actor} with a loss that was never coming back."
     text "{actor} carried an old loss into the fight, one that no rest would mend."
 }
 phrase "recall-wound" {

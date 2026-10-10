@@ -119,6 +119,8 @@ pub struct Narrator<'r, 'a> {
     called: Vec<(AbilityId, Option<SideId>, Option<ActorId>)>,
     /// While a move that struck several is worded: no pronoun can stand for one of them.
     crowd: bool,
+    /// How many sentences the telling had when the last stretch of fighting was told.
+    last_run: Option<usize>,
 }
 
 /// One wording, filled.
@@ -204,6 +206,8 @@ const RUN_GAP: u32 = 40;
 const RUN_LENGTH: usize = 40;
 /// Fewest exchanges that are told as a stretch of fighting.
 const RUN_WORTH: usize = 5;
+/// Sentences told between one stretch of fighting and the next: a fight that is all blows traded is not a list of them.
+const RUN_SPACING: usize = 6;
 
 /// Attempts to get away, by one person, from which they are told as one thing: that they were not let go.
 const HELD_WORTH: usize = 3;
@@ -223,7 +227,7 @@ const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six",
 
 impl<'r, 'a> Narrator<'r, 'a> {
     pub fn new(reading: &'r Reading<'a>, viewpoint: Viewpoint) -> Narrator<'r, 'a> {
-        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), stabilizations: HashMap::new(), said_private: HashMap::new(), recent_private: Vec::new(), recent_shapes: Vec::new(), recent_shapes_private: Vec::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new(), called: Vec::new(), crowd: false, plural: std::cell::Cell::new(false), named_roles: std::cell::RefCell::new(Vec::new()) }
+        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), stabilizations: HashMap::new(), said_private: HashMap::new(), recent_private: Vec::new(), recent_shapes: Vec::new(), recent_shapes_private: Vec::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new(), called: Vec::new(), crowd: false, last_run: None, plural: std::cell::Cell::new(false), named_roles: std::cell::RefCell::new(Vec::new()) }
     }
 
     /// Whether a technique has a name a telling owes it: anything that stands above a basic blow.
@@ -1112,7 +1116,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let evidence: Vec<EventId> = beats.iter().flat_map(|beat| beat.evidence.iter().copied()).collect();
         let wounds = evidence.iter().filter_map(|id| source.log.get(*id)).filter(|event| matches!(event.kind, EventKind::WoundCreated { .. })).count();
         // A couple of exchanges are not a stretch of fighting worth a sentence, and blows that opened nothing are all the ledger beside the next sentence has to say of them: they ride with it.
-        if beats.len() < RUN_WORTH || wounds == 0 {
+        if beats.len() < RUN_WORTH || wounds == 0 || self.last_run.is_some_and(|told| out.len() < told + RUN_SPACING) {
             carry.extend(evidence);
             return;
         }
@@ -1142,7 +1146,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         (self.beat, self.counter) = (id, 1 << 16);
         let essential = evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| matches!(event.kind, EventKind::WoundCreated { .. }));
         let before = out.len();
-        if let Some((sentence, _)) = self.realize("exchange-run", &features, lead, Saying { beat: id, evidence, storylet: None, essential }) { out.push(sentence); }
+        if let Some((sentence, _)) = self.realize("exchange-run", &features, lead, Saying { beat: id, evidence, storylet: None, essential }) { out.push(sentence); self.last_run = Some(out.len()); }
         // A run that could not be worded still counts: what it holds rides with the next sentence.
         if out.len() == before { carry.extend(beats.iter().flat_map(|beat| beat.evidence.iter().copied())); }
     }
@@ -1309,7 +1313,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
 }
 
 impl<'a> Clone for Narrator<'_, 'a> {
-    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), stabilizations: self.stabilizations.clone(), said_private: self.said_private.clone(), recent_private: self.recent_private.clone(), recent_shapes: self.recent_shapes.clone(), recent_shapes_private: self.recent_shapes_private.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone(), called: self.called.clone(), crowd: self.crowd, plural: self.plural.clone(), named_roles: self.named_roles.clone() } }
+    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), stabilizations: self.stabilizations.clone(), said_private: self.said_private.clone(), recent_private: self.recent_private.clone(), recent_shapes: self.recent_shapes.clone(), recent_shapes_private: self.recent_shapes_private.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone(), called: self.called.clone(), crowd: self.crowd, last_run: self.last_run, plural: self.plural.clone(), named_roles: self.named_roles.clone() } }
 }
 
 /// Narrates a battle at one tier from one viewpoint.

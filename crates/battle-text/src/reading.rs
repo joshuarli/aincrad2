@@ -721,13 +721,13 @@ impl<'a> Reading<'a> {
                 }
             };
             let line = source.text.line_threshold;
-            // A deed that decided nothing gives way to what its moment did tell (a rout it set off, a fall).
+            // A deed that decided nothing, or harm no blow dealt (a venom's tick), gives way to what its moment did tell (a rout it set off, a fall).
             // So does a blow that only broke someone's action off and left nothing else behind it: the interruption is the news.
             let breaks_off = matches!(events[beat.lead].kind, EventKind::AttackResolved { .. }) && weight(beat.lead) < line
                 && positions.iter().any(|&index| matches!(events[index].kind, EventKind::ActionInterrupted { .. }))
                 && !positions.iter().any(|&index| matches!(events[index].kind, EventKind::WoundCreated { .. } | EventKind::PartConditionChanged { .. } | EventKind::PartSevered { .. } | EventKind::PartDestroyed { .. } | EventKind::Died { .. } | EventKind::Downed { .. } | EventKind::ItemDropped { .. } | EventKind::StatusApplied { .. } | EventKind::Routed { .. } | EventKind::Fled { .. } | EventKind::Stabilized { .. }));
             let lead_is_action = matches!(events[beat.lead].kind, EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::ScriptEvent { .. })
-                || (matches!(events[beat.lead].kind, EventKind::Deed { .. }) && weight(beat.lead) < line) || breaks_off;
+                || (matches!(events[beat.lead].kind, EventKind::Deed { .. } | EventKind::DamageApplied { .. }) && weight(beat.lead) < line) || breaks_off;
             // A plain action is named for what it did (fled, recovered a weapon, raised a guard),
             // and so is a turn the fight was scripted to take (who arrived, what came over whom).
             if lead_is_action && let Some(&best) = positions.iter().skip(1).max_by_key(|&&index| (weight(index), std::cmp::Reverse(index))) && weight(best) > weight(beat.lead) {
@@ -764,6 +764,8 @@ fn sight_flickers(source: Source<'_>) -> Vec<bool> {
     let mut flickers = vec![false; events.len()];
     // For each body, the event where sight was lost and the counts it had then.
     let mut blind: Vec<(ActorId, usize, (u8, u8))> = Vec::new();
+    // Bodies whose lapse of sight has been told once: a body that goes dark and clears again and again is not told each time.
+    let mut told: Vec<ActorId> = Vec::new();
     for (index, event) in events.iter().enumerate() {
         let EventKind::AnatomyChanged { actor, live_heads, live_eyes, sight, .. } = event.kind else { continue; };
         let now = (live_heads, live_eyes);
@@ -771,7 +773,8 @@ fn sight_flickers(source: Source<'_>) -> Vec<bool> {
             if !blind.iter().any(|(known, ..)| *known == actor) { blind.push((actor, index, now)); }
         } else if let Some(at) = blind.iter().position(|(known, ..)| *known == actor) {
             let (_, lost, held) = blind.remove(at);
-            if held == now && event.tick.saturating_sub(events[lost].tick) < SIGHT_FLICKER { flickers[lost] = true; flickers[index] = true; }
+            let brief = held == now && event.tick.saturating_sub(events[lost].tick) < SIGHT_FLICKER;
+            if brief || told.contains(&actor) { flickers[lost] = true; flickers[index] = true; } else { told.push(actor); }
         }
     }
     flickers

@@ -1094,7 +1094,8 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     let legacy=ctx.legacy_fight_sheet(fight).body;
     let sheet=hydrate_deferred_from_legacy(sheet_in(&library,"e0"),&legacy);
     assert!(sheet.contains("class=\"damage-value\"")&&sheet.contains("data-emphasis=\""),"damage amounts carry color and relative emphasis");
-    assert!(sheet.contains("data-healing=\""),"vitality recovered is shown as a green summary number");
+    // A card with nothing recovered shows no recovery row; one that recovered shows it as a green number.
+    assert_eq!(super::fight::tally(pack,fight,&outcome).iter().any(|row|row.healed>0),sheet.contains("data-healing=\""),"vitality recovered is shown as a green summary number, and only when there was some");
     let style=include_str!("style.css");
     assert!(style.contains(".damage-value { color: var(--bad); }")&&style.contains(".healing-value { color: var(--good); }")&&style.contains(".damage-value[data-emphasis=\"extreme\"], .healing-value[data-emphasis=\"extreme\"] { font-weight: 800; text-shadow:"),"high damage and healing are bold; extreme values glow");
     let (full,calculations)=panels(&sheet);
