@@ -129,16 +129,16 @@ struct Commonness {holders:BTreeMap<String,usize>,several:BTreeMap<&'static str,
 struct Weighed {candidate:Candidate,held:usize}
 /// What a life tells of everything that could be told of it.
 ///
-/// What must be told is told first whatever it is. The rest is ordered by how much it weighs
-/// (the event's significance and what it puts at stake), then by how much it matters in
-/// kind, and only then by how few lives could be told a line of its kind. A kind that one
-/// life in so many has is told only among a life's first so many lines: one in ten among the
-/// first ten, one in three among the first three, and what more than half the lives have
-/// only where nothing else is told. Two lines of a theme at most, and one of a theme whose
-/// lines say the same thing differently, keep one part of a life from crowding out the rest.
-/// Nothing is added to fill spare space.
+/// What must be told is told first, whatever it is: a death, a floor's fall, a marriage, and the
+/// few events that put the most at stake. After them the rarest kind of line is told first,
+/// and significance (with what the event puts at stake) orders only lines equally rare.
+/// A kind that one life in so many has is then told only among a life's first so many
+/// lines: one in ten among the first ten, one in three among the first three, and what
+/// more than half the lives have only where nothing else is told. Two lines of a theme at most,
+/// and one of a theme whose lines say the same thing differently, keep one part of a life from
+/// crowding out the rest. Nothing is added to fill spare space.
 fn select(mut candidates:Vec<Weighed>,lives:usize)->Vec<(BiographyLine,bool)> {
-    candidates.sort_by_key(|Weighed {candidate,held}|(std::cmp::Reverse(candidate.mandatory),std::cmp::Reverse(candidate.score),std::cmp::Reverse(candidate.emphasis),*held,candidate.line.from,candidate.line.evidence.clone()));
+    candidates.sort_by_key(|Weighed {candidate,held}|(std::cmp::Reverse(candidate.mandatory),*held,std::cmp::Reverse(candidate.emphasis),std::cmp::Reverse(candidate.score),candidate.line.from,candidate.line.evidence.clone()));
     let mut selected:Vec<(BiographyLine,bool)>=Vec::new();let mut covered=BTreeSet::new();let mut texts=BTreeSet::new();
     let mut themes=BTreeMap::<Theme,usize>::new();
     for Weighed {candidate,held} in candidates {
@@ -309,7 +309,9 @@ impl Context<'_> {
     /// holds; the rest compete as any line does. This is done on the lines as they will be told, so
     /// that many close calls told as one line are one line that must be told and not several.
     fn weighed(&self,mut lines:Vec<Weighed>)->Vec<Weighed> {
-        let mut weighty:Vec<(u16,i64,usize)>=lines.iter().enumerate().filter(|(_,line)|!line.candidate.mandatory).filter_map(|(at,line)|{
+        // A line the story program recognised or a fight was read as is not an event of the person's own that happened to them: whoever learned of an affair learns of it from the same event as everyone else who did.
+        let own=|line:&Weighed|!matches!(line.candidate.line.kind,RECOGNISED|KEPT_FIGHT);
+        let mut weighty:Vec<(u16,i64,usize)>=lines.iter().enumerate().filter(|(_,line)|!line.candidate.mandatory&&own(line)).filter_map(|(at,line)|{
             let id=*line.candidate.line.evidence.first()?;
             let stakes=self.stakes(self.world.chronicle.get(id.index()).filter(|event|event.id==id)?);
             (stakes>=WEIGHTY_STAKES).then_some((stakes,line.candidate.score,at))
@@ -951,13 +953,13 @@ mod tests {
         let scores=vec![100;world.chronicle.len()];
         let lives=BiographyIndex::new(&world,&content,&scores);
         assert_eq!(lives.lines(PlayerId(0)).iter().map(|line|line.evidence.clone()).collect::<Vec<_>>(),[vec![common[0].0,again[0],again[1]],vec![bout],vec![waited]]);
-        // What weighs more decides before how few have it does, within a theme too: of three lines of company the two that scored most, whatever else is rarer.
+        // Rarity decides before significance does within a theme too: the two rarest of three, whatever they scored.
         let kept=record(&mut world,"outing-kept",&[0,1]);
         for other in 2..20 {record(&mut world,"outing-kept",&[other,other+20]);}
         let scores:Vec<i64>=world.chronicle.iter().map(|event|if [bout,waited].contains(&event.id) {1} else {9999}).collect();
         let lives=BiographyIndex::new(&world,&content,&scores);
         let told:Vec<_>=lives.lines(PlayerId(0)).iter().map(|line|line.evidence.clone()).collect();
-        assert!(told.contains(&vec![kept])&&told.contains(&vec![waited])&&!told.contains(&vec![bout]),"{told:?}");
+        assert!(told.contains(&vec![bout])&&told.contains(&vec![waited])&&!told.contains(&vec![kept]),"{told:?}");
     }
 
     #[test]
