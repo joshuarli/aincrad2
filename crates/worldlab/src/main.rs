@@ -461,7 +461,7 @@ fn execute(cmd:Cmd)->Result<()> {
             let saved=storage::load(&run)?;
             for history in a2_analysis::guilds::histories(&saved.world) {
                 let group=&saved.world.groups[history.group.index()];
-                println!("#{} {} · {} members · {} col",group.id.0,saved.content.bands.names[group.name.index()],group.members.len(),group.purse);
+                println!("#{} {} · {} members · {} col",group.id.0,group.title(&saved.content.bands),group.members.len(),group.purse);
                 for event in history.events {println!("{}",history::render(&saved.world,&saved.content,&saved.world.chronicle[event.index()]));}
             }
         },

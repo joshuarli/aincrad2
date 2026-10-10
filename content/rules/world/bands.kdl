@@ -1,6 +1,9 @@
 pack "world"
 bands {
     names "Lantern Company" "Long Road" "Blue Pennant" "First Light" "Copper Hands" "Hearthward" "Ash Branch" "Hillfolk" "Wayfarers" "Bright Blades" "West Wind" "Oaken Table"
+    // Bands that draw the same name are told apart by these phrases, one after another, so that
+    // no two bands of a world share a title.
+    epithets "of the East Gate" "of the West Gate" "of the Old Bridge" "of the Lower Market" "of the High Street" "of the North Wall" "of the Salt Road" "of the Mill" "of the Long Hall" "of the Red Door" "of the Quiet Well" "of the Green Lane" "of the Cold Spring" "of the Stone Steps" "of the Lamp Row" "of the River Bend" "of the Third Watch" "of the Last Inn" "of the Fallow Field" "of the Crooked Tree" "of the Fisher's Quay" "of the Pine Ridge" "of the Rope Walk" "of the Dry Ford" "of the Hollow Hill" "of the Bell Tower" "of the Cedar Yard" "of the Copper Lane" "of the Reed Marsh" "of the Hawthorn Rise"
     default-loot "by-turn"
     dues 1
     store-places 120

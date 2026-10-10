@@ -118,7 +118,7 @@ impl<'a> Ctx<'a> {
             ChronicleValueType::Id(ChronicleDomain::Group)=>{
                 let group=a2_base::ids::GroupId(u32::try_from(raw).expect("group id is nonnegative"));
                 // A founding names its founder already; the band is told by the name it was founded under.
-                if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::BandFounded) {self.mention_as(Ref::Group(group),&content.bands.names[saved.world.groups[group.index()].name.index()])} else {self.mention(Ref::Group(group))}
+                if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::BandFounded) {self.mention_as(Ref::Group(group),&saved.world.groups[group.index()].title(&content.bands))} else {self.mention(Ref::Group(group))}
             },
             ChronicleValueType::Id(ChronicleDomain::Person)=>person(&PlayerId(u32::try_from(raw).expect("a person's id is nonnegative"))),
             ChronicleValueType::Id(ChronicleDomain::Location)=>self.mention(Ref::Location(a2_base::ids::LocationId(u16::try_from(raw).expect("a place's id fits")))),

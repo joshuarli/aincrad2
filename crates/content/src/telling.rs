@@ -65,8 +65,6 @@ pub const REQUIRED_TEMPLATES: &[&str] = &[
     "why-recorded-promise",
     "way-held",
     "way-lapsed",
-    "band-name-founder",
-    "band-name-nth",
     "promise-to-self",
     "band-ledger",
     "band-ledger-other",
