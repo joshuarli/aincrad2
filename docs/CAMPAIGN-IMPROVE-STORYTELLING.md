@@ -1408,6 +1408,26 @@ The notability test for a death's stakes now follows rarity (the 12-day run has 
 Wave 2 running: P2 (episodes), P1A (redundancy policy and sheet machinery), SIM-A (C6, C5, C11), and BT (battle
 narration) from wave 0.
 
+### Work queue (integrator's standing order, updated at every checkpoint)
+
+Autonomy granted by the owner on 2026-10-09: keep improving beyond the written scope where it serves the brief
+(delightful, curated, grouped, truthful tellings; battle logs terse and varied), never push, never rewrite shared
+history, commit on `main` only after the merged tree compiles and its focused tests pass.
+
+1. Merge in flight: BT (resolving `main` into its branch), P2, P1A, SIM-A. After SIM-A and BT land: regenerate
+   `runs/ref/{r1,r3,r5}` with the new program (`worldlab world --profile exercise --seed N --day-cap D --players P
+   --content content -o runs/ref/rN`, relative paths from the repo root) and keep the old program for "before".
+2. After P1A: lane P1B (sheet skeleton per kind, player sheet, navigation, search, narrow layout, print).
+3. After P2 and SIM-A: P3 highlights, P4 motive (needs C6 and C5), then P5 storylets as episode templates, P6 voice
+   and corpus, P7 final verification (`make ci`). Retune the two life gates per the 2026-10-09 decision in P3.
+4. After each phase: an independent reader lane (fresh agent, no knowledge of the diff) reads the rendered page as
+   the owner would, answers the six questions of §7.3 on the same items before and after, and lists what still
+   reads flat or false; its findings feed the next lane's brief. Packets go under `docs/story-reading/<phase>/`.
+5. Carry-forward from P0 (see Checkpoint 1) and the `pending.kdl` burn-down list (128 kinds) are filler for idle lanes.
+6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
+   fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
+   Cardinal now checks but that still read stiffly ("broke their word to X on a place in a party").
+
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before
 and after, the acceptance register with evidence, every unmet gate, and anything the owner must decide.)
