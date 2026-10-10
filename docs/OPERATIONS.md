@@ -145,3 +145,44 @@ archived executable, and require checkpoint and journal verification plus receip
 outbox inspection before trusting the backup. An application crash with PostgreSQL
 intact keeps every committed effect; database loss follows the backup or replication
 window, and no zero-loss guarantee is made.
+
+## Development loop
+
+Three tiers, cheapest first. Each is a subset of the next; only the last is the gate.
+
+- `make quick` (about two minutes warm, on an idle machine): `cargo check --workspace
+  --all-features --tests` so every test target compiles, then the tests of `a2-base`,
+  `a2-content`, `a2-protocol`, `a2-model`, `a2-battle`, `a2-battle-text`, `a2-story`,
+  `a2-cardinal`, `a2-cards`, `a2-analysis`, `a2-worldlab` and `a2-server` without the tests
+  listed in `tools/slow-tests.txt`. `a2-sim`, `a2-agent`, `a2-runtime`, `a2-release` and
+  `a2-battlelab` are left out (long to build and run; `make ci` covers them). Nothing is
+  weakened: the list names a filter and a reason per line, and `make test` runs them all.
+  The crates are excluded rather than selected with `-p` because cargo resolves features
+  over the selected set, and a different set than `make test` rebuilds every dependency.
+- one crate: `cargo test --profile iteration-test -p a2-sim <name>` for a focused test; add
+  `-- -Zunstable-options --report-time --test-threads=1` to see what a test costs on its own.
+- `make test`: the complete set. `make ci`: the gate.
+
+A slow test belongs in `tools/slow-tests.txt` when it costs more than about ten seconds of
+its own, or is the only reason a large shared fixture would be built. Prefer making it cheaper
+first: share the expensive world through a `OnceLock`, run independent seeds or compile cases
+side by side with `std::thread::scope` (as `crate::tests::each_in_parallel` does in
+`a2-cardinal`), and keep the assertion the same.
+
+### Reference runs
+
+`make refs` (or `scripts/refs.sh [N]`) builds the iteration `worldlab`, copies it to
+`runs/refN/worldlab`, and makes seeds 1, 3 and 5 at 100 people for 30 days, 200 for 60 days and
+200 for 60 days as `runs/refN/r1`, `r3`, `r5`, side by side. A run that is already complete is
+kept, an interrupted one is made again, and `runs/refN/DONE` is written last; the script prints
+one `REFS ...` line with the paths and the commit. After a record-format change make a new N.
+Re-render a ref with its own program: `runs/refN/worldlab history runs/refN/r3 --assets
+crates/worldlab/src/report -o /tmp/lane/h.html`.
+
+### Worktree disk
+
+Each worktree has its own `target/`: 10 to 20 GB after a day of edits, most of it superseded
+builds and incremental caches. `make clean-incremental` drops the caches and timing reports and
+keeps the current builds and binaries; `cargo clean --profile iteration-test` drops the test
+builds as well. Run the first whenever `df` falls below 40 GB, and the second when a lane ends.
+Never point two worktrees at one `CARGO_TARGET_DIR`; they would rebuild each other's crates.

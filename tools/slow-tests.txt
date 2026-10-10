@@ -1,0 +1,37 @@
+# Tests that `make quick` leaves out. `make test` and `make ci` run every one of them.
+#
+# One libtest filter per line, as much of the test's path as keeps it unique, then a
+# reason. A filter that matches nothing skips nothing and costs nothing, so a renamed
+# test falls back into the quick run: the next `make quick` that takes longer than it
+# should is the reminder to update this list.
+#
+# A test is listed when it costs more than about ten seconds of work of its own, or when it
+# is the one reason a large shared fixture would be built at all (a world played for weeks,
+# a rendered report). Measured serially with
+#   cargo test --profile iteration-test -p <crate> -- --test-threads=1 -Zunstable-options --report-time
+
+# a2-cardinal: each compiles many trees of its own, or a whole release
+battle::tests::the_linter_rejects_rules_nobody_could_use_or_stop_with_their_source_line   # 18s
+life::tests::a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong            # 15s, about a hundred compiles
+labyrinth::tests::a_chain_that_could_not_be_climbed_is_refused_where_it_is_written        # 12s
+tests::cast_combat_multipliers_and_affinities_are_validated_without_clamping              # 11s
+release::tests::relocated_sources_produce_identical_complete_releases                     # complete releases
+release::tests::overlay_order_is_preserved_in_effective_values_and_recipe                 # complete releases
+release::tests::complete_profiles_preserve_baseline_bytes_and_freeze_selected_world_and_battle_controls  # complete releases
+release::tests::concurrent_producers_publish_once_and_never_overwrite_a_release           # complete releases
+
+# a2-analysis: the thirty-day world is the dearest shared fixture; the twelve-day one stays in
+timeline::run_tests::the_worlds_timeline_counts_the_dead_the_world_has_and_holds_nothing_later_than_its_moment   # thirty-day world
+why::tests::every_death_has_a_story_that_agrees_with_the_world                            # thirty-day world
+history::tests::every_event_of_a_real_run_is_told_in_full_and_gives_one_chain_however_it_is_asked   # tells every event of a run
+history::tests::no_event_of_a_real_run_is_told_with_an_id_a_name_in_arguments_or_a_stray_stop       # tells every event of a run
+cast::tests::the_authored_are_found_by_name_and_counted_only_where_they_are               # its own four-day world
+
+# a2-worldlab: the rendered eight-day run and the four eight-day corpora
+report::tests::kept_fights_from_real_runs_are_narrated_within_the_quality_bounds          # four worlds of sixteen days
+report::tests::every_kept_fight_of_a_real_run_ends_the_same_under_every_recorder          # two eight-day worlds
+report::tests::a_real_runs_report_says_quantities_in_words_outside_its_calculation_views  # renders an eight-day world
+report::tests::expedition::every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log   # eight-day world
+report::tests::karma_replayed_from_the_chronicle_ends_where_the_world_left_it             # the rendered eight-day run
+report::tests::by_default_every_listed_person_has_the_full_sheet_however_large_the_world  # the rendered eight-day run
+tests::real_pack_multi_seed_checkpoints_preserve_invariants_and_snapshot_continuations    # four worlds of three days

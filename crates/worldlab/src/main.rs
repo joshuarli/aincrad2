@@ -1747,23 +1747,27 @@ mod tests {
     #[test]
     fn real_pack_multi_seed_checkpoints_preserve_invariants_and_snapshot_continuations() {
         use a2_sim::state::OStatus;
-        let content=test_support::content().clone();
-        for seed in 0..4 {
-            let mut seed_content=content.clone();
-            // A full population exercises overlapping invitations that sparse runs miss.
-            if seed==1 {seed_content.population.count=100;}
-            let mut world=World::new(&seed_content,&battle_rules().pack,seed);
-            let mut restored=World::restore(&seed_content,&battle_rules().pack,&world.snapshot()).unwrap();
-            for day in 1..=3 {
-                let until=SimTime(day*1440);world.run_until(until);restored.run_until(until);
-                world.validate_invariants().unwrap();restored.validate_invariants().unwrap();
-                assert_eq!(world.hash(),restored.hash(),"seed {seed} checkpoint {day}");
-                restored=World::restore(&seed_content,&battle_rules().pack,&world.snapshot()).unwrap();
-                assert_eq!(world.hash(),restored.hash(),"seed {seed} restored checkpoint {day}");
-            }
-            world.finish_stalled();world.validate_invariants().unwrap();
-            assert!(world.standing.commitments.iter().flat_map(|commitment|&commitment.obligations).all(|obligation|obligation.status!=OStatus::Pending));
-        }
+        let content=test_support::content();
+        // The seeds are separate worlds over the same pack, so they play side by side.
+        std::thread::scope(|scope| {
+            let seeds:Vec<_>=(0..4).map(|seed| scope.spawn(move || {
+                let mut seed_content=content.clone();
+                // A full population exercises overlapping invitations that sparse runs miss.
+                if seed==1 {seed_content.population.count=100;}
+                let mut world=World::new(&seed_content,&battle_rules().pack,seed);
+                let mut restored=World::restore(&seed_content,&battle_rules().pack,&world.snapshot()).unwrap();
+                for day in 1..=3 {
+                    let until=SimTime(day*1440);world.run_until(until);restored.run_until(until);
+                    world.validate_invariants().unwrap();restored.validate_invariants().unwrap();
+                    assert_eq!(world.hash(),restored.hash(),"seed {seed} checkpoint {day}");
+                    restored=World::restore(&seed_content,&battle_rules().pack,&world.snapshot()).unwrap();
+                    assert_eq!(world.hash(),restored.hash(),"seed {seed} restored checkpoint {day}");
+                }
+                world.finish_stalled();world.validate_invariants().unwrap();
+                assert!(world.standing.commitments.iter().flat_map(|commitment|&commitment.obligations).all(|obligation|obligation.status!=OStatus::Pending));
+            })).collect();
+            for seed in seeds {if let Err(panic)=seed.join() {std::panic::resume_unwind(panic);}}
+        });
     }
     /// Exact daily fixture boundaries exercise floor completions inside arbitrary days;
     /// production runs retain weekly checkpoints and replay intervening days.
