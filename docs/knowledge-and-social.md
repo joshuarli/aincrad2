@@ -580,8 +580,8 @@ point of view:
 | conversation (a tavern session, a Tell, or becoming friends) | `conversation` | +10 | | +10 | | |
 
 **"Saved"** is defined by the battle engine's rule-level social events: a rescue it records
-becomes the chronicle kind `saved` and the rule above, with the `saved` drift for the one
-rescued. Abandonment, friendly fire and mercy come the same way
+becomes the chronicle kind `saved` (which records what the companion was rescued from, as `opponent`)
+and the rule above, with the `saved` drift for the one rescued. Abandonment, friendly fire and mercy come the same way
 ([BATTLE.md §9](BATTLE.md#9-the-world-boundary)). `treated-me` and `made-my-limb` come from the
 verbs that see to a body, and `loot-envy` from whoever did most of the killing watching the
 prize go by turn to another. Each moves trust, and trust is what the holder's `reputation`

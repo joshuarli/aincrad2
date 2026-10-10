@@ -1013,6 +1013,7 @@ macro_rules! native_chronicles {
                 saved: PlayerId => actor("saved", Person, false, 0),
                 rescuer: PlayerId => actor("rescuer", Person, false, 0),
                 weapon: Option<ItemId> => item_optional("weapon", Item, true, 0),
+                opponent: Combatant => value("opponent", Combatant, false, 0),
             }
             Sell("sell", true, Some("seller")) {
                 seller: PlayerId => actor("seller", Person, false, 0),
@@ -1227,6 +1228,7 @@ macro_rules! native_chronicles {
             HeirNamed("heir-named", true, Some("owner")) {
                 owner: PlayerId => actor("owner", Person, false, 0),
                 heir: PlayerId => actor("heir", Person, false, 0),
+                home: Option<DwellingId> => second_optional("home", Dwelling, true, 0),
             }
             HomeInherited("home-inherited", true, None) {
                 heir: PlayerId => actor("heir", Person, false, 0),
@@ -1558,6 +1560,7 @@ macro_rules! native_chronicles {
             DuelRefused("duel-refused", true, None) {
                 refuser: PlayerId => actor("refuser", Person, false, 0),
                 challenger: PlayerId => actor("challenger", Person, false, 0),
+                terms: i32 => value("terms", Number, false, 0),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
             }
             DuelLost("duel-lost", true, None) {
