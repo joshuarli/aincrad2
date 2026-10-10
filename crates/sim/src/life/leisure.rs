@@ -276,7 +276,8 @@ impl World {
         let base=i64::from(content.stress_cause(StressCauseName::FriendDied).map_or(0,|cause|content.leisure.strain_of(cause)));
         let amount=base+mul_div((i64::from(grief.warmest)-base).max(0),warmth-i64::from(grief.from),(1000-i64::from(grief.from)).max(1));
         let until=self.time.day()+u32::from(grief.days)+1;
-        let event=self.record(Receipt::Grief {mourner:id,deceased:dead,stress:i32::try_from(amount).expect("a grief fits")},player.body.location);
+        let (place,causes)=(player.body.location,self.death_reason(dead).into_iter().collect());
+        let event=self.record_with_causes(Receipt::Grief {mourner:id,deceased:dead,stress:i32::try_from(amount).expect("a grief fits")},place,Some(Vec::new()),causes,None);
         let course=&mut self.players[id.index()].nerve.course;
         // Eight exact loss identities; older burden is explicitly anonymous.
         if course.losses.len()==8 {let at=course.losses.iter().enumerate().min_by_key(|(_,loss)|(loss.acute_until,loss.learned,loss.deceased)).unwrap().0;let old=course.losses.remove(at);course.background_loss_until=course.background_loss_until.max(old.acute_until);}
@@ -865,7 +866,7 @@ mod tests {
                 std::sync::Arc::make_mut(&mut previous.content).chronicle_kinds[kind.index()].consequences.clear();
                 let status=OStatus::Broken(reason.clone());
                 current.record_obligation(Receipt::CommitmentBroken {breaker:P[0],wronged:vec![P[1]].into_iter().collect(),promise},current.players[0].body.location,&status);
-                previous.record(Receipt::CommitmentBroken {breaker:P[0],wronged:vec![P[1]].into_iter().collect(),promise},previous.players[0].body.location);
+                previous.record_with_causes(Receipt::CommitmentBroken {breaker:P[0],wronged:vec![P[1]].into_iter().collect(),promise},previous.players[0].body.location,None,vec![crate::receipt::promise_reason(promise)],None);
                 if reason==BreakReason::InsufficientCol {previous.strain(P[0],StressCauseName::Debt);}
                 if !matches!(reason,BreakReason::GoodsUnavailable|BreakReason::InsufficientCol)&&(reason!=BreakReason::NoShow||!breaker_came) {
                     previous.strain(P[0],if reason==BreakReason::InsufficientCol {StressCauseName::Debt} else {StressCauseName::Betrayed});
@@ -939,7 +940,8 @@ mod tests {
     fn a_friends_death_is_mourned_by_how_warm_the_tie_was_and_stress_does_not_fade_while_it_is() {
         let mut world=world(4);
         for (who,affinity) in [(P[0],300),(P[1],1000),(P[2],299)] {tie(&mut world,who,P[3],affinity);}
-        world.players[3].life=Life::Dead {at:world.time,event:EventId(0)};
+        let death=world.record(Receipt::Death {who:P[3],cause:crate::state::DeathCause::Unknown,danger:None,believed_danger:None},world.players[3].body.location);
+        world.players[3].life=Life::Dead {at:world.time,event:death};
         world.learn_death(P[0],P[3]);world.learn_death(P[1],P[3]);
         assert_eq!(stresses(&world),[20,45,0,0]);
         assert_eq!(told(&world,ChronicleName::Grief),[(vec![P[0],P[3]],20),(vec![P[1],P[3]],45)]);

@@ -28,6 +28,7 @@ chronicle "fidelity-breached" {
     actor "unfaithful"
     actor "lover"
     value "bond" type="marriage"
+    caused
 }
 
 chronicle "affair-discovered" {
@@ -36,6 +37,7 @@ chronicle "affair-discovered" {
     actor "accused"
     actor "lover"
     value "evidence" type="number"
+    caused
 }
 
 chronicle "affair-accused" {

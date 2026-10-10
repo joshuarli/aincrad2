@@ -125,7 +125,7 @@ impl World {
             return;
         }
         if let Some(condition)=kind.condition {self.apply_condition(victim,condition,1);}
-        if let Some((part,wound))=self.links.trap_wounds.get(trap.kind as usize).copied().flatten() {self.trap_wound(victim,location,part,wound);}
+        if let Some((part,wound))=self.links.trap_wounds.get(trap.kind as usize).copied().flatten() {self.trap_wound(victim,location,part,wound,sprung);}
         // An alarm brings the place's creatures down on everyone there.
         let Some(table)=self.content.locations[location.index()].encounter_table else {return;};
         let mut groups=self.content.encounter_tables[table.index()].groups.clone();
@@ -145,7 +145,7 @@ impl World {
     }
 
     /// The wound a trap leaves: an ordinary wound, open and undressed, that mends as any does.
-    fn trap_wound(&mut self,victim:PlayerId,location:LocationId,part:u8,wound:u8) {
+    fn trap_wound(&mut self,victim:PlayerId,location:LocationId,part:u8,wound:u8,sprung:EventId) {
         let (pack,bridge)=(&self.battle,self.bridge());
         let def=&pack.wounds[usize::from(wound)];
         let days=if def.needs_treatment {mul_div(i64::from(def.heal_days),i64::from(bridge.untreated_heal),1000)} else {i64::from(def.heal_days)};
@@ -153,9 +153,10 @@ impl World {
         let mut made=Wounding::fresh(part,Some(wound),def.severity,def.permanent,false,self.time,mends);
         made.origin=Some(crate::bridge::WoundOrigin {source:crate::bridge::WorldDamageSource::Environment,episode:self.players[victim.index()].activity.as_ref().map_or(EpisodeId(self.next_episode),|activity|activity.id),index:0});
         self.open_wound(&mut made,self.foul_at(location,0),0);
+        made.dealt_in=Some(sprung);
         let lasting=made.lasting(&self.battle);
         self.add_wounding(victim,made);
-        if lasting {self.record(Receipt::LastingInjury {injured:victim,injury:made.chronicle_value()},location);}
+        if lasting {self.record_with_causes(Receipt::LastingInjury {injured:victim,injury:made.chronicle_value()},location,Some(Vec::new()),vec![crate::receipt::event_reason(sprung)],None);}
         // A trap cannot erase active impairment or earlier injury history.
     }
 

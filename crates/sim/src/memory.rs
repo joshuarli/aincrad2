@@ -56,7 +56,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
         crimes, violence,
         work, seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
-        standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, registries, fame_totals, fame_days, goal_events,
+        standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, registries, fame_totals, fame_days, goal_events, career_events, wedding_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
@@ -79,7 +79,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
             vec_backing(members) + vec_backing(pending_members)
         })
         + table(raids, |raid| {
-            let crate::state::Raid {id: _, leader: _, members, active: _, loot_cursor: _, boss: _, prepared} = raid;
+            let crate::state::Raid {id: _, leader: _, members, active: _, muster: _, loot_cursor: _, boss: _, prepared} = raid;
             vec_backing(members) + vec_backing(prepared)
         })
         + table(commitments, |commitment| proposal_backing(&commitment.proposal)
@@ -93,7 +93,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + observer_allocation_bound(world)
         + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.contribution)+vec_backing(&boss.origins)+vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + vec_backing(game) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + crate::life::making::apprenticeship::terms_backing(apprenticeships) + vec_backing(songs) + vec_backing(first_made) + vec_backing(lots) + table(cook_offs, |cook_off| vec_backing(&cook_off.entries)) + crate::life::home::dwellings_backing(dwellings) + garden.backing() + table(taverns,crate::life::Tavern::backing) + patronage.backing()
-        + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events)
+        + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events) + vec_backing(career_events) + vec_backing(wedding_events)
         + vec_backing(propagation)
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
         + vec_backing(traced)
@@ -220,7 +220,7 @@ fn player_backing(player: &Player) -> u64 {
         + vec_backing(injuries) + build_backing(build) + vec_backing(equipment)
         + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
         + vec_backing(&whimsy.journal) + vec_backing(&whimsy.ways)
-        + making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.losses)+vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
+        + making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.losses)+vec_backing(&course.wakes)+vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
         + counter.as_ref().map_or(0, crate::life::Counter::backing)
         + vec_backing(days)
 }
@@ -1298,7 +1298,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4136,272,376,36,144,112,2,6,4,8,20),"a native player is 4,136 B inline, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4160,272,376,36,144,112,2,6,4,8,20),"a native player is 4,160 B inline, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
     }
 
     #[test]
@@ -1308,7 +1308,7 @@ mod tests {
         world.players[0].nerve.course.recent.reserve_exact(16);world.players[0].nerve.course.marks.reserve_exact(6);
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(16*size_of::<LedgerLine>()+6*size_of::<MarkGrade>()).unwrap());
         eprintln!("campaign sizes: belief={} evidence={} loss={} relationship={} player={} course={} nerve={} mark={}",size_of::<crate::Belief>(),size_of::<a2_protocol::EvidenceStatus>(),size_of::<a2_protocol::LossStatus>(),size_of::<crate::state::Relationship>(),size_of::<Player>(),size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<MarkGrade>());
-        assert_eq!((size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<LedgerLine>(),size_of::<MarkGrade>(),size_of::<crate::expedition::MemberNerve>(),size_of::<crate::expedition::NerveStage>()),(168,320,12,28,16,12));
+        assert_eq!((size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<LedgerLine>(),size_of::<MarkGrade>(),size_of::<crate::expedition::MemberNerve>(),size_of::<crate::expedition::NerveStage>()),(192,344,12,28,16,12));
     }
 
     #[test]

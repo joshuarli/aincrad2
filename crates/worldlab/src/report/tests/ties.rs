@@ -126,7 +126,7 @@ fn a_raids_company_has_a_sheet_that_opens_its_fight_and_says_how_it_came_out() {
     let mut saved=fixture();
     for minute in [100,200] {event(&mut saved,"raid-announced",vec![PlayerId(0)],minute);}
     let muster=event(&mut saved,"raid-formed",vec![PlayerId(0),PlayerId(1)],300);
-    saved.world.raids.push(a2_sim::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:false,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+    saved.world.raids.push(a2_sim::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:false,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
     let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0),PlayerId(1)],320);
     let mut fight=boss_fight(&saved,vec![attempt]);fight.raid=Some(RaidId(0));fight.time=SimTime(320);saved.world.fights.push(fight);
     let found=ties::raids(&saved.world,&saved.content);

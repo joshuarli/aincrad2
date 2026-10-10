@@ -138,7 +138,8 @@ A tie at or above `grief from` is mourned: a `grief` event strains them from the
 `friend-died` amount up to `warmest` for the warmest tie, and stress does not fade for
 `grief days`. Up to eight losses keep their identity, learning time, bond, grief event,
 horizon and whether a wake supported them; an older loss is folded into an anonymous
-background horizon without being relabelled. Ordinary work stays possible.
+background horizon without being relabelled. Ordinary work stays possible. The `grief`
+event cites the death it mourns, however long after the death the person learned of it.
 
 `confide` (an hour, the shared verb) needs mutual trust at `trust-from` (350), both in a
 safe place, the listener available (`set-support-availability`) and not busy, and
@@ -148,7 +149,12 @@ warms both directed ties. Refusing to listen is not a betrayal.
 
 `keep-wake` for a dead friend costs `wake-cost` (25 col) and needs at least two guests
 warm to the dead. Each guest is eased by `confide-eases` (plus a guild memorial's
-ease) and their loss is marked supported. It does not end anyone's mourning.
+ease) and their loss is marked supported. It does not end anyone's mourning. The
+`wake-kept` event cites the death. A host can keep the same wake again, and each
+time pays and eases the guests; but the chronicle tells it once for each host, dead
+friend and night (a night runs from one waking hour to the next), and the loss is
+marked supported by that record. A busy wake was told over a thousand times for one
+death, in the same words.
 
 Treatment, gifts, shelter, escort, teaching and ritual keep their own resource,
 consent and competence rules; no verb moves another person's mood directly.
