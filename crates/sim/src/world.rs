@@ -410,6 +410,9 @@ impl World {
             let mut career_event=None;
             if let Some(reasons)=career_reasons {
                 let career=self.players[player.index()].mind.career.as_ref().expect("review adopts a career");
+                // The change the person left behind: the event that put them in the career they are leaving, when there was one.
+                let mut reasons=reasons;
+                if let Some(left)=self.chronicle.iter().rev().find(|event|event.actors.first()==Some(&player)&&self.content.chronicle_kinds[event.kind.index()].name=="career-change") {reasons.push(Reason {reference:ReasonRef::Event(left.id),weight:1000});}
                 career_event=Some(self.record_with_evidence(Receipt::CareerChange {who:player,career:*career},self.players[player.index()].body.location,reasons,None));
             }
             for (kind,goal,reasons) in transitions {

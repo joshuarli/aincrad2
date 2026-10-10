@@ -242,7 +242,7 @@ impl World {
         state.note(self.time,who,LedgerKind::Founded,0,None);self.groups.push(state);
         for &member in &leaving {self.players[member.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});}
         self.record(Receipt::BandFounded {member:who,company:group,promise:Some(promise)},address);
-        for member in leaving.into_iter().filter(|member|*member!=who) {self.groups[group.index()].note(self.time,member,LedgerKind::Joined,0,None);self.record(Receipt::GroupJoined {member,company:group,promise:Some(promise)},address);}
+        for member in leaving.into_iter().filter(|member|*member!=who) {self.groups[group.index()].note(self.time,member,LedgerKind::Joined,0,None);let evidence=self.joining_evidence(member);self.record_with_evidence(Receipt::GroupJoined {member,company:group,promise:Some(promise)},address,evidence,None);}
         self.guild_event(who,group,PoliticsEvent::Schism as u8,None,i32::try_from(old.0).expect("group fits receipt"));Ok(())
     }
 
@@ -358,7 +358,7 @@ impl World {
             self.players[c.recipient.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});
             let commitment=&mut self.standing.commitments[promise.index()];commitment.window.end=SimTime(u32::MAX);commitment.obligations.push(Obligation {who:c.recipient,duty:Duty::Membership(group),status:OStatus::Pending});
             for who in [c.created_by,c.recipient] {self.players[who.index()].standing.commitments.retain(|id|*id!=promise);}
-            self.record(Receipt::GroupJoined {member:c.recipient,company:group,promise:Some(promise)},self.players[c.recipient.index()].body.location);
+            let evidence=self.joining_evidence(c.recipient);self.record_with_evidence(Receipt::GroupJoined {member:c.recipient,company:group,promise:Some(promise)},self.players[c.recipient.index()].body.location,evidence,None);
         }
         self.guild_event(c.recipient,group,PoliticsEvent::Merger as u8,Some(c.created_by),i32::try_from(own.0).expect("group fits"));
     }

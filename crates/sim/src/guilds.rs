@@ -75,7 +75,7 @@ impl World {
         self.players[to.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});
         let commitment=&mut self.standing.commitments[promise.index()];commitment.window.end=SimTime(u32::MAX);commitment.obligations.push(Obligation {who:to,duty:Duty::Membership(group),status:OStatus::Pending});
         for who in [from,to] {self.players[who.index()].standing.commitments.retain(|&id|id!=promise);}
-        self.record(Receipt::GroupJoined {member:to,company:group,promise:Some(promise)},self.players[to.index()].body.location);
+        let evidence=self.joining_evidence(to);self.record_with_evidence(Receipt::GroupJoined {member:to,company:group,promise:Some(promise)},self.players[to.index()].body.location,evidence,None);
     }
     pub fn leave_group(&mut self,who:PlayerId,reason:GroupLeaveReason)->Result<(),Failure> {
         self.leave_group_caused(who,reason,None)

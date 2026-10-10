@@ -129,6 +129,9 @@ macro_rules! define_receipts {
 }
 a2_content::native_chronicles!(define_receipts);
 
+/// The agreement an act carried out, as the reason it was done.
+pub(crate) fn promise_reason(commitment:CommitmentId)->Reason {Reason {reference:ReasonRef::Commitment(commitment),weight:1000}}
+
 // The retained prefix preserves the first causal weight and leaves repeated
 // noncausal terms intact, without a separate set for these short reason lists.
 fn deduplicate_causal_reasons(reasons:&mut Vec<Reason>) {

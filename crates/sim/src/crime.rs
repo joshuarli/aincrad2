@@ -80,7 +80,9 @@ impl World {
         let at=self.players[id.index()].body.location;
         let victim=match target {TheftTarget::Person(person)=>Some(person),TheftTarget::Home(home)=>self.dwellings[home.index()].tenants.first().copied(),TheftTarget::Group(group)=>self.groups[group.index()].leader};
         let receipt=if robbery {Receipt::Robbed {thief:id,victim:victim.expect("robbery victim"),thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")}} else {Receipt::Stole {thief:id,victim,thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")}};
-        let event=self.record_with_causes(receipt,at,original.map(|_|Vec::new()),original.map(cause).into_iter().collect(),None);
+        // A kept-back entrusted piece is told through the broken word that led to it; any other theft through the nature that drove it.
+        let evidence=if original.is_some() {Vec::new()} else {self.theft_evidence(id)};
+        let event=self.record_with_causes(receipt,at,Some(evidence),original.map(cause).into_iter().collect(),None);
         self.note_crime_attempt(id);
         let group=if let TheftTarget::Group(group)=target {Some(group)}else{None};
         self.crimes.ledger.push(CrimeRecord {event,thief:id,victim,target,goods:goods.clone(),witnesses:witnesses.clone(),recognised:Vec::new()});
