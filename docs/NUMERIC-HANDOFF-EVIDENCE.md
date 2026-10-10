@@ -1,6 +1,9 @@
 # Numeric handoff execution evidence
 
-Implementation baseline: `2899eab993644e93631bc9e9b0aa050eaeb733ab`.
+Initial inspected baseline: `2899eab993644e93631bc9e9b0aa050eaeb733ab`.
+Owner changes advanced the shared branch during implementation; the integrated
+handoff commit is `7170a141`, whose actual parent is `f2b0d3e4`. The bounded
+qualification uses that combined revision rather than the initial baseline.
 The implementation is committed with this register; its commit is recorded in the
 Aincrad3 closure record. Commands ran in Aincrad2 on 2026-10-10 using the pinned
 Rust toolchain and ordinary debug profile, with overflow checks enabled.

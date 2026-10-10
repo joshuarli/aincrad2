@@ -218,6 +218,86 @@ mod tests {
     }
 
     #[test]
+    fn bounded_native_and_owned_controllers_and_snapshot_resume_agree() {
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content=a2_cardinal::compile(&directory).unwrap();
+        content.population.count=200;
+        content.floors.retain(|floor|floor.number<=3);
+        content.resolve_runtime().unwrap();
+        assert_eq!(content.floors.iter().map(|floor|floor.number).collect::<Vec<_>>(),[1,2,3]);
+        let battle=a2_cardinal::battle::compile_battle_for_world(&directory,&content).unwrap();
+        a2_cardinal::battle::check_bridge(&content,&battle).unwrap();
+        let checkpoint=SimTime(1440);
+        let run_limit=SimTime(7*1440);
+        for seed in [1,2,42] {
+            let mut world=World::new(&content,&battle,seed);
+            assert_eq!(world.players.len(),200);
+            assert_bounded_controller_views(&world);
+            world.run_until(checkpoint);
+            assert_eq!(world.time,checkpoint,"seed {seed} must reach the checkpoint");
+            assert_bounded_controller_views(&world);
+            let mut resumed=World::restore(&content,&battle,&world.snapshot()).unwrap();
+            assert_bounded_world_equality(&world,&resumed);
+            world.run_until(run_limit);
+            resumed.run_until(run_limit);
+            let mut uninterrupted=World::new(&content,&battle,seed);
+            uninterrupted.run_until(run_limit);
+            assert_eq!(world.time,run_limit,"seed {seed} must reach seven days");
+            assert_bounded_world_equality(&world,&resumed);
+            assert_bounded_world_equality(&world,&uninterrupted);
+            assert_bounded_controller_views(&world);
+            assert_bounded_controller_views(&resumed);
+            eprintln!("bounded portability seed={seed} people={} floors={} minute={} chronicle={} fights={} snapshot_bytes={} hash={:02x?}",world.players.len(),world.floors.len(),world.time.0,world.chronicle.len(),world.fight_count,world.snapshot().len(),world.hash());
+        }
+    }
+
+    // Decoding both sides compares all persistent fields without treating native
+    // scratch allocation or rebound pack caches as part of saved-world semantics.
+    fn assert_bounded_world_equality(expected:&World,actual:&World) {
+        let expected_bytes=expected.snapshot();
+        let actual_bytes=actual.snapshot();
+        let expected_state:World=postcard::from_bytes(&expected_bytes[8..]).unwrap();
+        let actual_state:World=postcard::from_bytes(&actual_bytes[8..]).unwrap();
+        assert_eq!(actual_state,expected_state,"persistent world structure differs");
+        assert_eq!(actual_bytes,expected_bytes,"canonical world encoding differs");
+        assert_eq!(actual.trace_player,expected.trace_player);
+        assert_eq!(actual.traced,expected.traced);
+        assert_eq!(actual.traces,expected.traces,"decision records outside snapshots differ");
+    }
+
+    fn assert_bounded_controller_views(world:&World) {
+        for player in &world.players {
+            let mut owned=world.observe(player.id);
+            let mut borrowed=world.observe_view_minding(player.id,player.mind.status());
+            let projection=world.observe_projection(player.id,Default::default());
+            let mut frozen=world.borrow_frozen_projection(player.id,&projection,player.mind.status());
+            if borrowed.me.alive&&borrowed.run_end.is_none() {borrowed.set_opportunities(world.offer_opportunities_view(&borrowed));}
+            if frozen.me.alive&&frozen.run_end.is_none() {frozen.set_opportunities(world.offer_opportunities_view(&frozen));}
+            assert_eq!(borrowed.clone().into_observation(),owned);
+            assert_eq!(frozen.clone().into_observation(),owned);
+            for kind in world.content.facts.iter().map(|kind|kind.id) {
+                let expected:Vec<_>=owned.beliefs.iter().filter(|held|held.fact.kind==kind).cloned().collect();
+                assert_eq!(borrowed.beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
+                assert_eq!(frozen.beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
+                assert_eq!(AgentView::from_observation(&owned).beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
+            }
+            if borrowed.run_end.is_some() {continue;}
+            let actual=crate::agent::review_in_view(&mut borrowed,&world.content);
+            let projected=crate::agent::review_in_view(&mut frozen,&world.content);
+            let expected=crate::agent::review_with_transitions(&owned,&world.content);
+            assert_eq!(actual,expected);
+            assert_eq!(projected,expected);
+            assert_eq!(frozen.clone().into_observation(),owned,"review restores every initial subjective field");
+            assert_eq!(frozen.clone().into_projection(),borrowed.clone().into_projection());
+            borrowed.mind=actual.0;frozen.mind=projected.0;owned.mind=expected.0;
+            assert_eq!(crate::agent::decide_with_evidence_view(&borrowed,&world.content),crate::agent::decide_with_evidence(&owned,&world.content));
+            assert_eq!(crate::agent::trace_view(&borrowed,&world.content),crate::agent::trace(&owned,&world.content));
+            assert_eq!(crate::agent::decide_with_evidence_view(&frozen,&world.content),crate::agent::decide_with_evidence(&owned,&world.content));
+            assert_eq!(crate::agent::trace_view(&frozen,&world.content),crate::agent::trace(&owned,&world.content));
+        }
+    }
+
+    #[test]
     fn native_and_owned_controllers_make_the_same_reviews_and_turns() {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let content=a2_cardinal::compile(&directory).unwrap();

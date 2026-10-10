@@ -2,8 +2,8 @@
 
 ## Numeric follow-up implementation (2026-10-10)
 
-The numeric follow-up is implemented. Seven-day portability comparisons and snapshot/replay checks are authorized
-as the next task. Full CI, full-year controller runs, battle qualification and
+The numeric follow-up is implemented. Seven-day current-source view/controller comparisons and snapshot/replay checks
+passed; see [BOUNDED-PORTABILITY-EVIDENCE.md](BOUNDED-PORTABILITY-EVIDENCE.md). Full CI, full-year controller runs, battle qualification and
 performance qualification remain deferred; implementation closure is not final gate success. Historical
 verification below qualifies its recorded source, not this changed revision.
 
