@@ -261,6 +261,32 @@ fn won_boss_fight(saved:&mut SavedRun)->a2_battle::Outcome {
     outcome
 }
 
+/// A reserve the script would bring in only if a condition held, which the fight never met, is on
+/// the record as an entrant but never took part: the fighters are those the fight carried out.
+#[test]
+fn a_reserve_the_fight_never_called_in_is_not_among_its_fighters() {
+    use a2_battle::expr::Predicate;use a2_battle::{ScriptAction,ScriptStep,ScriptWhen};
+    let mut saved=fixture();
+    won_boss_fight(&mut saved);
+    let fight=&mut saved.world.fights[0];
+    let (template,after)=fight.setup.script.iter().find_map(|step|match &step.action {ScriptAction::Spawn(combatant)=>Some(((**combatant).clone(),step.when.clone())),_=>None}).expect("the boss calls in a guard");
+    let ScriptWhen::Once(watched,_)=after else {panic!("the guard comes in on a condition")};
+    let last=a2_analysis::fights::entrants(fight).map(|combatant|combatant.id.0).max().unwrap();
+    let reserve=a2_battle::CombatantSetup {id:a2_battle::ActorId(last+1),..template};
+    let reserve_id=reserve.id;
+    fight.setup.script.push(ScriptStep {when:ScriptWhen::Once(watched,Predicate::Not(Box::new(Predicate::True))),action:ScriptAction::Spawn(Box::new(reserve))});
+    let outcome=a2_analysis::fights::replay(&saved.battle,fight);
+    assert!(outcome.carryover.iter().all(|carry|carry.actor!=reserve_id),"the reserve never entered the fight");
+    saved.world.fights[0].digest=outcome.state_digest;
+    let fight=&saved.world.fights[0];
+    let rows=super::fight::tally(&saved.battle,fight,&outcome);
+    assert_eq!(rows.len(),outcome.carryover.len());
+    let sheet=fight_sheet(&saved);
+    let roster=sheet.split("<div class=\"roster-sides\">").nth(1).unwrap().split("data-battle-sheet").next().unwrap();
+    assert_eq!(roster.matches("<li class=\"fighter\" data-actor=").count(),rows.len());
+    assert!(!roster.contains(&format!("data-actor=\"{}\"",reserve_id.0)));
+}
+
 #[test]
 fn a_fatal_fight_sheet_is_told_from_the_record_and_escapes_every_name() {
     let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
