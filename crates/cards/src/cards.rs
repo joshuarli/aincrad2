@@ -10,14 +10,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 use hashbrown::HashMap;
 
-use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// Floors a pack may describe.
 pub const FLOORS: std::ops::RangeInclusive<u8> = 1..=10;
 
 /// One file of a pack: the shared arsenal, or everything that belongs to one floor.
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PackPart {
     /// `shared`, or `floor-01` to `floor-10`.
@@ -25,7 +24,7 @@ pub struct PackPart {
     pub cards: Vec<Card>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "card", rename_all = "kebab-case")]
 pub enum Card {
     Floor(FloorCard),
@@ -43,7 +42,7 @@ pub enum Card {
     Vendor(VendorCard),
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Kind { Floor, Zone, WeaponType, Weapon, Armor, Move, Status, BodyPlan, Monster, Boss, Item, Quest, Vendor, Cue, Doctrine }
 
@@ -56,27 +55,27 @@ impl Kind {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Channel { Slash, Pierce, Blunt, Fire }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Rarity { Common, Uncommon, Rare, Epic, Unique }
 
 /// Where a thing comes from. `from` names the vendor, monster, boss, quest or zone.
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Source {
     pub how: SourceKind,
     pub from: Option<String>,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum SourceKind { Shop, Drop, Quest, BossReward, Craft, Chest, Starting }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FloorCard {
     /// `floor-01` to `floor-10`.
@@ -95,7 +94,7 @@ pub struct FloorCard {
     pub field_bosses: Vec<String>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Theme {
     /// The one environment the whole floor is: grassland, forest, canals, desert and so on.
@@ -106,11 +105,11 @@ pub struct Theme {
     pub hazards: Vec<String>,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ZoneKind { Town, Village, Field, Forest, Cave, Ruin, Swamp, Mountain, Water, Dungeon, Labyrinth, BossRoom, Hidden }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ZoneCard {
     pub id: String,
@@ -132,14 +131,14 @@ pub struct ZoneCard {
     pub inn_price: Option<u32>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Connection {
     pub to: String,
     pub minutes: u16,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Encounter {
     pub monster: String,
@@ -149,12 +148,12 @@ pub struct Encounter {
     pub weight: u16,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Reach { Short, Medium, Long }
 
 /// A kind of weapon: what it is to fight with one, and the techniques it gives.
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WeaponTypeCard {
     pub id: String,
@@ -173,7 +172,7 @@ pub struct WeaponTypeCard {
     pub first_floor: u8,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WeaponCard {
     pub id: String,
@@ -202,17 +201,17 @@ pub struct WeaponCard {
     pub flavor: String,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ArmorSlot { Head, Torso, Arms, Legs, Shield, Cloak }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ArmorClass { Cloth, Leather, Hide, Mail, Scale, Plate }
 
 /// How much of a blow of each kind a piece stops, 0 to 12: cloth 1 to 2, leather and
 /// hide 3 to 4, mail 5 to 8 against edges and half that against points and weight, plate 8 to 11.
-#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Protection {
     pub slash: u8,
@@ -221,7 +220,7 @@ pub struct Protection {
     pub fire: u8,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ArmorCard {
     pub id: String,
@@ -241,12 +240,12 @@ pub struct ArmorCard {
     pub flavor: String,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum MoveKind { Basic, Skill, Heavy, Area, Defensive, Mobility, Utility }
 
 /// One step of what an onlooker sees before a technique lands.
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tell {
     /// Ticks after the technique starts.
@@ -258,7 +257,7 @@ pub struct Tell {
     pub specificity: u8,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "effect", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum MoveEffect {
     /// Puts a status on whoever is hit (or on the user), for some ticks.
@@ -273,7 +272,7 @@ pub enum MoveEffect {
     Heal { amount: u16 },
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MoveCard {
     pub id: String,
@@ -312,11 +311,11 @@ pub struct MoveCard {
     pub description: String,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ModifierKind { Flat, Permille, Stage }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StatModifier {
     /// One of the engine's stats: `rate`, `accuracy`, `evasion`, `guard`, `power`, `perception`, `resolve`, `fleet`, `toughness`, `footing`.
@@ -325,7 +324,7 @@ pub struct StatModifier {
     pub amount: i32,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StatusCard {
     pub id: String,
@@ -344,7 +343,7 @@ pub struct StatusCard {
     pub seen_as: String,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BodyPart {
     pub id: String,
@@ -360,7 +359,7 @@ pub struct BodyPart {
     pub severable: bool,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BodyPlanCard {
     pub id: String,
@@ -369,12 +368,12 @@ pub struct BodyPlanCard {
     pub notes: String,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Role { Fodder, Skirmisher, Bruiser, PackHunter, Ambusher, Guardian, Caster, Swarm, Elite, FieldBoss }
 
 /// The six attributes, each 1 to 20. A new adventurer has 6 or 7 in each.
-#[derive(Clone, Copy, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Attributes {
     pub might: u8,
@@ -386,7 +385,7 @@ pub struct Attributes {
     pub experience: u8,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NaturalWeapon {
     pub id: String,
@@ -402,11 +401,11 @@ pub struct NaturalWeapon {
     pub penetration: u16,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Focus { Nearest, Weakest, Threat }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Behavior {
     /// An existing doctrine to fight by, from the inventory.
@@ -420,7 +419,7 @@ pub struct Behavior {
     pub notes: String,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ChannelShare {
     pub channel: Channel,
@@ -428,7 +427,7 @@ pub struct ChannelShare {
     pub share: u16,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Breakable {
     /// A part of its body plan.
@@ -439,7 +438,7 @@ pub struct Breakable {
     pub disables: Vec<String>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Drop {
     pub item: String,
@@ -452,7 +451,7 @@ pub struct Drop {
 /// it. Only the hit points are still read, and only for a floor lord: they set how
 /// much more killing it takes than a creature of its level (about 48 hit points a
 /// level) and how its phases divide its life. Attack and defense are accepted and not used.
-#[derive(Clone, Copy, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WorldStats {
     pub hp: u32,
@@ -460,7 +459,7 @@ pub struct WorldStats {
     pub defense: u16,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MonsterCard {
     pub id: String,
@@ -498,7 +497,7 @@ pub struct MonsterCard {
     pub verbs: Vec<String>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Reinforcement {
     pub monster: String,
@@ -507,7 +506,7 @@ pub struct Reinforcement {
     pub per_raiders: u8,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Phase {
     /// The phase begins when the boss's vitality falls below this share, permille; 1000 for the first.
@@ -522,7 +521,7 @@ pub struct Phase {
     pub behavior: String,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Rumor {
     /// The phase the old story is about, counted from 1.
@@ -532,7 +531,7 @@ pub struct Rumor {
     pub moves: Vec<String>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BossCard {
     pub id: String,
@@ -550,11 +549,11 @@ pub struct BossCard {
     pub recommended_level: u8,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ItemKind { Material, Consumable, Quest, Key, Trophy }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "use", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum ItemUse {
     /// Gives back this many hit points.
@@ -567,7 +566,7 @@ pub enum ItemUse {
     Throw { status: String, ticks: u16 },
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ItemCard {
     pub id: String,
@@ -583,14 +582,14 @@ pub struct ItemCard {
     pub used_for: String,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Need {
     pub item: String,
     pub quantity: u8,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct QuestCard {
     pub id: String,
@@ -606,11 +605,11 @@ pub struct QuestCard {
     pub reward_item: Option<String>,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum VendorKind { General, Smith, Armorer, Apothecary }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Stock {
     /// A weapon, armor or item.
@@ -618,7 +617,7 @@ pub struct Stock {
     pub price: u32,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct VendorCard {
     pub id: String,
@@ -898,10 +897,9 @@ impl Inventory {
     pub fn has(&self, kind: Kind, id: &str) -> bool { self.entries.get(&kind).is_some_and(|list| list.iter().any(|(known, _)| known == id)) }
 }
 
-/// The JSON Schema of one pack part.
-pub fn schema() -> String {
-    serde_json::to_string_pretty(&schemars::schema_for!(PackPart)).expect("a schema serializes")
-}
+/// The written format of a pack part, field by field, as the prompt shows it. It is
+/// hand-kept beside the Rust card types; a test fails when it lacks a card kind or a field.
+const FORMAT: &str = include_str!("../../../docs/content/card-format.md");
 
 /// Everything wrong with a pack, each as `part / kind id: what`. An empty list means the
 /// pack is internally whole, refers only to things that exist, and repeats nothing.
@@ -1145,9 +1143,9 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
     problems
 }
 
-/// The prompt that asks for a pack: `template` with `{{INVENTORY}}`, `{{SCHEMA}}` and
-/// `{{EXAMPLES}}` replaced by what exists now, the schema as it is now, and the example
-/// parts as they are now, so that what is asked for is always what would be accepted.
+/// The prompt that asks for a pack: `template` with `{{INVENTORY}}`, `{{FORMAT}}` and
+/// `{{EXAMPLES}}` replaced by what exists now, the card format, and the example parts as
+/// they are now, so that what is asked for is what would be accepted.
 pub fn prompt(template: &str, have: &Inventory, examples: &[(String, String)]) -> Result<String, String> {
     let mut shown = String::new();
     for (name, text) in examples {
@@ -1155,7 +1153,7 @@ pub fn prompt(template: &str, have: &Inventory, examples: &[(String, String)]) -
         shown.push_str(&format!("`{name}`\n\n```json\n{}\n```\n\n", serde_json::to_string_pretty(&part).expect("a part serializes")));
     }
     let mut out = template.to_owned();
-    for (marker, text) in [("{{INVENTORY}}", have.to_json()), ("{{SCHEMA}}", schema()), ("{{EXAMPLES}}", shown.trim_end().to_owned())] {
+    for (marker, text) in [("{{INVENTORY}}", have.to_json()), ("{{FORMAT}}", FORMAT.trim_end().to_owned()), ("{{EXAMPLES}}", shown.trim_end().to_owned())] {
         if out.matches(marker).count() != 1 { return Err(format!("the template needs {marker} exactly once")); }
         out = out.replace(marker, &text);
     }
@@ -1265,13 +1263,111 @@ pub(crate) mod tests {
         assert!(serde_json::from_str::<PackPart>(unknown).unwrap_err().to_string().contains("spell"));
     }
 
-    #[test]
-    fn the_schema_names_every_card_and_closes_every_object() {
-        let schema = schema();
-        for card in ["floor", "zone", "weapon-type", "weapon", "armor", "move", "status", "body-plan", "monster", "boss", "item", "quest", "vendor"] {
-            assert!(schema.contains(&format!("\"const\": \"{card}\"")), "the schema has the {card} card");
+    /// Every value of a closed enum, by its serialized word. The exhaustive match makes the
+    /// compiler refuse an enum that gains a variant until the list at the call is extended.
+    macro_rules! words {
+        ($ty:ident: $($variant:ident),+ $(,)?) => {{
+            #[allow(dead_code)]
+            fn exhaustive(value: $ty) { match value { $($ty::$variant => {}),+ } }
+            [$($ty::$variant),+].map(|value| serde_json::to_value(value).unwrap().as_str().unwrap().to_owned()).to_vec()
+        }};
+    }
+
+    /// One effect and one item use of every variant, each the shape the format must describe.
+    fn every_effect_and_use() -> Vec<serde_json::Value> {
+        #[allow(dead_code)]
+        fn exhaustive(effect: MoveEffect, item_use: ItemUse) {
+            match effect { MoveEffect::ApplyStatus { .. } | MoveEffect::Drain { .. } | MoveEffect::Push { .. } | MoveEffect::Summon { .. } | MoveEffect::Heal { .. } => {} }
+            match item_use { ItemUse::Heal { .. } | ItemUse::Cure { .. } | ItemUse::Grant { .. } | ItemUse::Throw { .. } => {} }
         }
-        assert!(schema.contains("\"additionalProperties\": false"));
+        let text = |value: &str| value.to_owned();
+        [
+            serde_json::to_value(MoveEffect::ApplyStatus { status: text("s"), ticks: 1, on_self: false, chance: 1 }),
+            serde_json::to_value(MoveEffect::Drain { gauge: text("g"), amount: 1 }),
+            serde_json::to_value(MoveEffect::Push { bands: 1 }),
+            serde_json::to_value(MoveEffect::Summon { monster: text("m"), count: 1 }),
+            serde_json::to_value(MoveEffect::Heal { amount: 1 }),
+            serde_json::to_value(ItemUse::Heal { amount: 1 }),
+            serde_json::to_value(ItemUse::Cure { tag: text("t") }),
+            serde_json::to_value(ItemUse::Grant { status: text("s"), ticks: 1 }),
+            serde_json::to_value(ItemUse::Throw { status: text("s"), ticks: 1 }),
+        ].into_iter().map(|value| value.unwrap()).collect()
+    }
+
+    /// The kind word of a card; the exhaustive match refuses a new card kind the test does not know.
+    fn kind_word(card: &Card) -> &'static str {
+        match card {
+            Card::Floor(_) => "floor", Card::Zone(_) => "zone", Card::WeaponType(_) => "weapon-type", Card::Weapon(_) => "weapon",
+            Card::Armor(_) => "armor", Card::Move(_) => "move", Card::Status(_) => "status", Card::BodyPlan(_) => "body-plan",
+            Card::Monster(_) => "monster", Card::Boss(_) => "boss", Card::Item(_) => "item", Card::Quest(_) => "quest", Card::Vendor(_) => "vendor",
+        }
+    }
+
+    /// Every key of a value, at any depth.
+    fn keys(value: &serde_json::Value, found: &mut BTreeSet<String>) {
+        match value {
+            serde_json::Value::Object(fields) => for (key, nested) in fields { found.insert(key.clone()); keys(nested, found); },
+            serde_json::Value::Array(items) => for item in items { keys(item, found); },
+            _ => {}
+        }
+    }
+
+    /// The card format has no machine-readable twin to compare with, and Rust cannot list a
+    /// struct's fields, so the test reads the fields off values that serialize every field
+    /// (an absent optional serializes as null): the sample parts, which hold a card of every
+    /// kind, and one value of every tagged variant. Closed enums are listed through the
+    /// macro above, which the compiler keeps exhaustive. Each card kind needs its own
+    /// section naming its own fields (the `card` tag is stated by the rules); every nested field
+    /// needs a line somewhere in the file.
+    #[test]
+    fn the_card_format_names_every_card_kind_field_and_allowed_word() {
+        let lines_of = |section: &str| -> BTreeSet<String> { section.lines().filter_map(|line| line.trim_start().strip_prefix("- `")).filter_map(|rest| rest.split('`').next()).map(str::to_owned).collect() };
+        let everywhere = lines_of(FORMAT);
+        let mut sections: BTreeMap<&str, &str> = BTreeMap::new();
+        for section in FORMAT.split("\n## ").skip(1) {
+            if let Some(kind) = section.strip_prefix('`').and_then(|rest| rest.split('`').next()) { sections.insert(kind, section); }
+        }
+        let parts: Vec<PackPart> = ["shared", "floor-02"].iter().map(|name| serde_json::from_str(&std::fs::read_to_string(format!("{}/../../tests/cards/sample/{name}.json", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap()).collect();
+        let mut seen = BTreeSet::new();
+        let mut nested = BTreeSet::new();
+        for card in parts.iter().flat_map(|part| &part.cards) {
+            let kind = kind_word(card);
+            seen.insert(kind);
+            let value = serde_json::to_value(card).unwrap();
+            let own = lines_of(sections.get(kind).unwrap_or_else(|| panic!("the format has no section for the {kind} card")));
+            for key in value.as_object().unwrap().keys().filter(|key| *key != "card") { assert!(own.contains(key), "the {kind} section lacks the field `{key}`"); }
+            keys(&value, &mut nested);
+        }
+        assert_eq!(seen.len(), 13, "the sample parts hold a card of every kind: {seen:?}");
+        for value in every_effect_and_use() { keys(&value, &mut nested); }
+        // The tag keys `card`, `effect` and `use` are described by the rules and the variants, which are checked below.
+        for key in nested.iter().filter(|key| !["card", "use"].contains(&key.as_str())) { assert!(everywhere.contains(key), "the format lacks a line for the field `{key}`"); }
+        for (name, words) in [
+            ("channel", words!(Channel: Slash, Pierce, Blunt, Fire)), ("rarity", words!(Rarity: Common, Uncommon, Rare, Epic, Unique)),
+            ("how", words!(SourceKind: Shop, Drop, Quest, BossReward, Craft, Chest, Starting)),
+            ("zone kind", words!(ZoneKind: Town, Village, Field, Forest, Cave, Ruin, Swamp, Mountain, Water, Dungeon, Labyrinth, BossRoom, Hidden)),
+            ("reach", words!(Reach: Short, Medium, Long)), ("slot", words!(ArmorSlot: Head, Torso, Arms, Legs, Shield, Cloak)),
+            ("class", words!(ArmorClass: Cloth, Leather, Hide, Mail, Scale, Plate)),
+            ("move kind", words!(MoveKind: Basic, Skill, Heavy, Area, Defensive, Mobility, Utility)),
+            ("modifier kind", words!(ModifierKind: Flat, Permille, Stage)),
+            ("role", words!(Role: Fodder, Skirmisher, Bruiser, PackHunter, Ambusher, Guardian, Caster, Swarm, Elite, FieldBoss)),
+            ("focus", words!(Focus: Nearest, Weakest, Threat)), ("item kind", words!(ItemKind: Material, Consumable, Quest, Key, Trophy)),
+            ("vendor kind", words!(VendorKind: General, Smith, Armorer, Apothecary)),
+        ] {
+            for word in words { assert!(FORMAT.contains(&format!("`{word}`")), "the format lacks the {name} `{word}`"); }
+        }
+        for tagged in every_effect_and_use() {
+            let word = tagged.get("effect").or_else(|| tagged.get("use")).and_then(|word| word.as_str()).unwrap();
+            assert!(FORMAT.contains(&format!("\"{word}\"")), "the format lacks the tagged variant `{word}`");
+        }
+    }
+
+    #[test]
+    fn the_prompt_carries_the_card_format_and_no_marker_is_left() {
+        let template = "{{INVENTORY}}\n{{FORMAT}}\n{{EXAMPLES}}";
+        let text = prompt(template, &first_floor(), &[("shared.json".to_owned(), include_str!("../../../tests/cards/sample/shared.json").to_owned())]).unwrap();
+        assert!(text.contains(FORMAT.trim_end()) && !text.contains("{{"));
+        assert!(prompt("{{INVENTORY}}\n{{EXAMPLES}}", &first_floor(), &[]).unwrap_err().contains("{{FORMAT}}"));
     }
 
     #[test]

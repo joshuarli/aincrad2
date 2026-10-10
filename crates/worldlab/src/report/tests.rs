@@ -915,10 +915,10 @@ fn betrayal_requires_recorded_causal_evidence_not_adjacent_events() {
     let broken=promised(&mut saved,"commitment-broken",[1,0],10,0);
     let refusal=promised(&mut saved,"commitment-refused",[0,1],20,1);
     recognise_again(&mut saved);
-    assert!(!render(&saved).contains("earlier broken promise"));
+    assert!(!render(&saved).contains("had broken their word to them"));
     saved.world.chronicle[refusal.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(broken),weight:-500});
     recognise_again(&mut saved);
-    assert!(render(&saved).contains("earlier broken promise"));
+    assert!(render(&saved).contains("had broken their word to them"));
 }
 
 /// Fights the simulation itself chose to keep, told by the narrator, must read as well as the
@@ -986,7 +986,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
             let shown:i64=told.split("data-damage=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<i64>().unwrap()).sum();
             let counted:i64=super::fight::tally(pack,fight,&outcome).iter().map(|row|row.taken).sum();
             assert_eq!(shown,counted,"{label}: the blow by blow shows {shown} damage and the summary counts {counted}");
-            // What the blows took is in the ledger beside the sentence that tells them; the prose quotes a figure only where it is the point.
+            // What the blows took is in the ledger beside the sentence that tells them, and the sentence quotes it too.
             ledgered+=told.matches("<span class=\"gauge-change\"><span class=\"damage-value\" data-damage=").count();
             // Nothing is hung after a sentence.
             assert!(!told.contains("class=\"tag")&&!told.contains("class=\"outcome"),"{label}: something trails a sentence");
@@ -1006,8 +1006,8 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     assert!(kinds.len()>=bounds::BEAT_KINDS,"only {} beat kinds across {fights} kept fights",kinds.len());
     assert!(recalled*1000>=recallable*bounds::CALLBACK_SHARE,"only {recalled} of {recallable} tellings recall anything from before the fight");
     assert!(lines>0,"no story shape in {fights} kept fights weighed enough to enter a life");
-    // Every blow's figure is in the ledger beside its sentence, and the prose quotes one rarely.
-    assert!(ledgered>50&&quoted*10<ledgered,"blows say what they took in their ledgers ({ledgered}); the prose quotes a figure only where it is the point ({quoted})");
+    // Every blow's figure is in the ledger beside its sentence, and the prose quotes it for the blows it tells alone.
+    assert!(ledgered>50&&quoted*2>ledgered,"blows say what they took in their ledgers ({ledgered}); the prose quotes it for most ({quoted})");
 }
 #[test]
 fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() {
@@ -2070,7 +2070,7 @@ fn a_floors_tab_lists_only_the_groups_of_its_own_floor_and_stretch() {
     let dwelling=content.dwellings.iter().find(|dwelling|lower.locations.contains(&dwelling.location)).expect("a dwelling on the lower floor");
     let (home,here,there)=(dwelling.id,lower.locations[0],upper.locations[0]);
     let lower_boss=lower.boss.expect("the lower floor has a boss");
-    let company=|name:u32,last:u32,ground:a2_base::ids::LocationId|Company {members:vec![PlayerId(name)],hunts:vec![EventId(name)],wins:0,first:SimTime(0),last:SimTime(last),grounds:vec![(ground,1)],fights:Vec::new(),shared:Default::default(),ended:Ended::Together};
+    let company=|name:u32,last:u32,ground:a2_base::ids::LocationId|Company {members:vec![PlayerId(name)],hunts:vec![EventId(name)],wins:0,first:SimTime(0),last:SimTime(last),grounds:vec![(ground,1)],fights:Vec::new(),prey:Vec::new(),shared:Default::default(),ended:Ended::Together};
     let tenancy=|to:Option<u32>|Tenancy {who:PlayerId(0),from:SimTime(0),to:to.map(|minute|(SimTime(minute),Leaving::MovedOut))};
     let household=|to:Option<u32>|Household {dwelling:home,tenancies:vec![tenancy(to)],most:1,events:Vec::new()};
     let raid=|formed:u32|RaidCompany {raid:RaidId(0),boss:lower_boss,leader:PlayerId(0),mustered:vec![PlayerId(0)],formed:SimTime(formed),muster:EventId(0),place:here,calls_before:0,left:Vec::new(),fights:Vec::new(),outcome:RaidOutcome::BrokeUp};
@@ -2138,7 +2138,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert!(unlinked(later).contains("<p class=\"lede\">")&&unlinked(later).contains(", died on day 7")&&unlinked(later).contains(": #4,")&&later.contains("<p class=\"asof\">Told so far: day 9, "),"{later}");
     // A life story is the life so far, to the end of the run.
     let winner=unlinked(entry_in(&html,"floor-2","p0"));
-    let helped=|page:&str|["Went in with the company that brought down ","Was among the company that brought down ","Went through the door on floor "].iter().map(|words|page.matches(words).count()).sum::<usize>();
+    let helped=|page:&str|page.matches("rought down ").count();
     assert_eq!(helped(&winner),2);
     assert_eq!((unlinked(then).matches("Survived until").count(),unlinked(later).matches("Survived until").count()),(0,0),"a floor's fall is no line of a life it did not touch");
     // What reads the same in both tabs is stored once and serves both: a rule, a creature, the fight kept before either fall.
@@ -2244,7 +2244,7 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     assert_eq!(pager(&html),[pager_entry("world","World","day 9",true),pager_entry("floor-1","Floor 1","cleared day 5",false),pager_entry("floor-2","Floor 2","unfinished · day 9",false)].map(|(key,name,note,_)|{let shown=key=="floor-2";(key,name,note,shown)}));
     let (_,story)=tab_panels(&html,"floor-2");let told=unlinked(story);
     let (_,world)=tab_panels(&html,"world");let whole=unlinked(world);
-    assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("The world remained uncleared when this run stopped at its 10-day limit."),"{whole}");
+    assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("Floor 2 was still to be cleared, with ")&&whole.contains(" behind its door, when this run stopped at its 10-day limit."),"{whole}");
     assert!(told.contains("A history of 6 players through day 9, with floor 2 still standing.")&&told.contains("Floor 2 remained uncleared when this run stopped at its 10-day limit."),"{told}");
     let bosses=entry_in(&html,"floor-2","directory-floor");
     assert!(bosses.contains("<small>Floor boss · fell day 5</small>")&&bosses.contains("<h4>Floor 2</h4>")&&bosses.contains("<small>Floor boss · standing</small>"));

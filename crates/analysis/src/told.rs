@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use a2_base::ids::{BossId, CareerId, ItemId, ItemKindId, LocationId, MonsterId, PlayerId, TraitId};
+use a2_base::ids::{BossId, CareerId, ItemId, ItemKindId, LocationId, MomentId, MonsterId, PlayerId, TraitId};
 use a2_battle::ids::{AbilityId, AttributeId, BodyPlanId, CapacityId, ChannelId, CueId, EquipmentId, FactKey, FamilyId, GaugeId, PartId, ProstheticId, SpeciesId, StanceId, StatId, StatusId, WoundId};
 use a2_battle_text::Concept;
 
@@ -48,6 +48,8 @@ pub enum Entity {
     Career(CareerId),
     /// A dimension of a player's character.
     Trait(TraitId),
+    /// A small wonder a person stopped to notice.
+    Moment(MomentId),
     Rule(Rule),
 }
 

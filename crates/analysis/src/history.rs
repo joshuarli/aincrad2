@@ -316,7 +316,7 @@ mod tests {
         let mut saved=event(0,1440,0,None);saved.kind=content.chronicle_kinds.iter().find(|kind|kind.name=="saved").unwrap().id;
         saved.actors=vec![PlayerId(0),PlayerId(1)];saved.location=content.population.start;
         let text=render(&world,&content,&saved);
-        assert!(text.contains("Riku Sasaki saved Shun Ito during an encounter"));
+        assert!(text.contains("Riku Sasaki saved Shun Ito in a fight against"));
         assert!(!text.contains("zero HP"));assert!(!text.contains("resurrect"));
         assert_eq!(saved.actors,vec![PlayerId(0),PlayerId(1)]);
     }

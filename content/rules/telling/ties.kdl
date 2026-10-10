@@ -23,15 +23,21 @@ template "tie-act-word-kept-by" { text "{other} kept their word to them, day {da
 template "tie-act-broke-word-to" { text "They broke faith with {other}, day {day}." }
 template "tie-act-broke-word-to-over" { text "On day {day}, they broke their word to {other} over {deed}." }
 template "tie-act-broke-word-to-often" { text "They broke their word to {other} {broken}; the first, on day {day}, was over {deed}." }
-template "tie-act-broke-word-to-after-keeping" { text "They kept their word to {other} {kept} and broke it {broken}; the first break, on day {day}, was over {deed}." }
-template "tie-act-broke-word-to-seldom" { text "Of the promises they made {other}, {kept_n} were kept and {broken_n} broken; the first break, on day {day}, was over {deed}." }
+template "tie-act-broke-word-to-again" { text "On day {day}, they broke their word to {other} over {deed}, and broke it again {again}." }
 template "tie-act-broke-word-to-against-kept" { text "They broke their word to {other} {broken}, against {kept} kept; the first break, on day {day}, was over {deed}." }
 template "tie-act-word-broken-by" { text "{other} broke faith with them, day {day}." }
 template "tie-act-broke-word-by-over" { text "On day {day}, {other} broke their word to them over {deed}." }
 template "tie-act-broke-word-by-often" { text "{other} broke their word to them {broken}; the first, on day {day}, was over {deed}." }
-template "tie-act-broke-word-by-after-keeping" { text "{other} kept their word to them {kept} and broke it {broken}; the first break, on day {day}, was over {deed}." }
-template "tie-act-broke-word-by-seldom" { text "Of the promises {other} made them, {kept_n} were kept and {broken_n} broken; the first break, on day {day}, was over {deed}." }
+template "tie-act-broke-word-by-again" { text "On day {day}, {other} broke their word to them over {deed}, and broke it again {again}." }
 template "tie-act-broke-word-by-against-kept" { text "{other} broke their word to them {broken}, against {kept} kept; the first break, on day {day}, was over {deed}." }
+template "tie-act-kept-word-to-over" { text "On day {day}, they kept their word to {other} over {deed}." }
+template "tie-act-word-kept-by-over" { text "On day {day}, {other} kept their word to them over {deed}." }
+template "tie-act-saved-from" { text "They saved {other} from a {opponent}, day {day}." }
+template "tie-act-saved-from-boss" { text "They saved {other} from {opponent}, day {day}." }
+template "tie-act-saved-by-from" { text "{other} saved them from a {opponent}, day {day}." }
+template "tie-act-saved-by-from-boss" { text "{other} saved them from {opponent}, day {day}." }
+template "tie-act-named-heir-home" { text "They named {other} heir to their place in {home}, day {day}." }
+template "tie-act-named-heir-by-home" { text "{other} named them heir to their place in {home}, day {day}." }
 template "tie-act-turned-away" { text "They turned {other} away, day {day}." }
 template "tie-act-turned-away-by" { text "{other} turned them away, day {day}." }
 template "tie-act-moved-in-with" { text "They took a room with {other}, day {day}." }
@@ -107,9 +113,9 @@ template "company-hunted-at" { text "{roster} hunted at {ground} {times}{won}." 
 template "company-hunted-about" { text "{roster} hunted together {times}, most often at {ground}{won}." }
 template "company-hunted" { text "{roster} hunted together {times}{won}." }
 // What the kept fights of exactly these people were against and what came of them; fights the run did not keep are not guessed at.
-template "company-quarry-one" { text "The one fight kept was against {quarry}{take}." }
-template "company-quarry" { text "Of the {n} fights kept, {most} were against {quarry}{take}." }
-template "company-take" { text ", and {col} col came of them" }
+template "company-prey" { text "Their quarry was mostly the {quarry}: {most} of {n} hunts." }
+template "company-prey-all" { text "Every hunt was against the {quarry}." }
+template "company-take" { text "The fights the run kept brought them {col} col between them." }
 template "company-steadied-one" { text "{a} steadied {b} {x}." }
 template "company-steadied-both" { text "{a} steadied {b} {x}, and {b} steadied {a} {y}." }
 template "company-steadied-all" { text "They steadied one another {times}." }
@@ -123,6 +129,7 @@ template "company-heirs-each" { text "Each named the other heir, {a} on day {da}
 template "company-ended-together" { text "They were still one party on day {day}." }
 template "company-ended-died" { text "{who} died on day {day}; the roster did not hunt again." }
 template "company-ended-quarrel-ground" { text "{by} left {against} on the ground on day {day}; the roster did not hunt again." }
+template "company-ended-left" { text "{who} left the party on day {day}; the roster did not hunt again." }
 template "company-ended-quarrel-word" { text "{by} broke faith with {against} on day {day}; the roster did not hunt again." }
 template "household-lede" { text "A home in {place}. {people} have lived there, never more than {most} at once, and {now}." }
 template "household-now-one" { text "one lives there {when}" }
@@ -132,3 +139,6 @@ template "household-row" { text "{home}, in {place}, has housed {people}, never 
 template "raid-row" { text "{raid}: {leader} called it and {count} answered." }
 template "raid-row-alone" { text "{raid}: {leader} went alone." }
 template "company-open" { text "its sheet" }
+template "company-hunts-count" { text "({count} hunt)"; many "({count} hunts)" }
+template "household-stays-longest" { text "The longest of {total} stays that ended"; many "The {count} longest of {total} stays that ended" }
+template "household-stays-all" { text "Everyone who lived here and left" }

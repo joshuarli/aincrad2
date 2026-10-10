@@ -354,7 +354,7 @@ hash with a native one, and Cardinal's compile is inside what must repeat.
 Removed: the browser build (`crates/wasm`, `wasm-bindgen`, `web/`), the MCP server, the TypeScript toolchain and
 contract generation (`ts-rs`, generated TypeScript and JSON Schema, `cargo xtask codegen`). `a2-protocol` stays
 plain Rust types: the boundary between simulation and controllers, heuristic agents and the text client.
-`schemars` is kept only where a Rust-owned JSON Schema is printed (card format; calibration profile, D86).
+No JSON Schema is generated: `schemars` is gone, and with it the calibration profile schema and the card schema. Validation lives in Rust (the profile checks in `Calibrator::validate`, the card checks in `a2-cards`); the card format the pack prompt shows is `docs/content/card-format.md`, kept by hand and tested against the card types.
 Reason: nothing consumed them and each cost a build, a toolchain and gates. Cost: no cross-language contract
 keeps a second protocol implementation honest, no external AI controller exists (external players are the text
 client and scripted inputs), and nothing checks the simulation compiles for a browser.
@@ -646,3 +646,16 @@ foundation work against its pinned reference while this proceeds, re-pinning liv
 contracts only after verified recovery and parity evidence. Engineering verification does not authorise a
 public deployment; product qualification and operational approval remain separate. Contracts:
 `docs/RELEASE-FORMAT.md`, `docs/RELEASE-PRODUCER.md`, `docs/RELEASE-WORLDLAB.md`.
+
+### D87 — A synchronous PostgreSQL client of our own
+Owner decision, 2026-10-10. `a2-server` no longer uses the `postgres` crate: it wraps `tokio-postgres`, which
+depends on tokio and tokio-util even without its runtime feature, so no feature selection keeps an async runtime
+out of the tree. `a2_server::pg` is a small blocking client on a std `TcpStream`. It builds frontend messages
+with the sans-io `postgres-protocol` crate, the one dependency added, and decodes backend messages itself. It
+authenticates by trust only (a password in the URL is ignored; the local development URL carries none), binds
+and returns bigint, integer, boolean, text-family and bytea values in binary with NULL through `Option`, runs
+statement batches and transactions that roll back on drop, and reports each server error with its SQLSTATE. It
+does not support TLS, password or other authentication, COPY, LISTEN/NOTIFY, arrays or other value types, query
+cancellation, Unix sockets or async use; each is refused with an error. `battlelab check` refuses tokio in
+`a2-runtime` and `a2-server`. *Revisit:* if the database leaves a trusted local host, which requires TLS and
+password authentication, or the server needs concurrent database work.

@@ -152,7 +152,7 @@ Every command takes tree roots, never single files; `a2-cardinal --help` lists t
 | `build-telling DIR -o OUT`, `telling-gaps DIR` | the telling pack, against the world pack of the same tree; the kinds whose sentences still leave a recorded field unsaid |
 | `release ...`, `calibration ...` | frozen release artifacts and calibration profiles ([RELEASE-PRODUCER.md](RELEASE-PRODUCER.md)) |
 
-The separate `a2-cards` binary provides `inventory`, `cards-schema`, `pack-prompt`,
+The separate `a2-cards` binary provides `inventory`, `pack-prompt`,
 `check-cards` and `import-cards` (below). `make content` and `make battle-content` run the
 builds into `target/content/`. `worldlab` and `battlelab` compile from a tree directly, and
 `worldlab` runs the bridge check before it starts a world.
@@ -198,7 +198,7 @@ these kinds:
 
 - An **arsenal pack** says how the floors are fought: weapon types, techniques, statuses, body
   plans, creatures, bosses, items, quests, vendors and zones (`crates/cards/src/cards.rs`;
-  `a2-cards cards-schema` prints the schema). Parts: `shared` and `floor-01` to `floor-10`.
+  [`docs/content/card-format.md`](content/card-format.md) is its field-by-field format, shown in the pack prompt and checked against the card types by a test). Parts: `shared` and `floor-01` to `floor-10`.
 - A **life pack** says how they are lived on: scales, conditions, habits, traits, pastimes, the
   larder, materials, gear, recipes, books, chests, towns, dwellings and the cast
   (`crates/cards/src/life.rs`). Parts: `shared-rules`, `shared-larder`, `shared-cast` and
@@ -577,8 +577,15 @@ enforced by `a2-cardinal build-telling`:
   `PROMISE_TERMS` in `crates/content/src/telling.rs`), `fact-<kind>`, `goal-<name>`, `career-<name>`,
   and `<kind>-<field>-<n>` for a number field whose values are codes
   (`rules/telling/chronicle-numbers.kdl`); a few codes are read from the pack instead
-  (`World::number_words`). A pack without one of the first four is refused. A reader never meets
-  `name(args)`, a slug or a bare id.
+  (`World::number_words`). A stress cause is said by `stress-cause-<name>` (else the lives'
+  `felt-cause-<name>`), a deed by `deed-<name>` where the pack gives the plain act, what a nerve gave way to by
+  `nerve-entry-<name>` (a noun phrase after "it left them with") and what a drunk person let slip by
+  `secret-<fact kind>`; Cardinal refuses a pack without the last two for every nerve entry and fact. A pack
+  without one of the first four is refused. A reader never meets `name(args)`, a slug or a bare id.
+- **Variants chosen by what the record shows.** A chapter title may have variants for a boss that only bars its
+  own ground and for one person alone (`thread-title-boss-cleared-field`, `-alone`, `-field-alone`; `-many` for a
+  scene with several people in the role); the most specific one the pack has is used. An optional `second` that
+  names something (a home, a cause) is there whenever it was recorded, even as the first of its kind (0).
 - **Retold events.** Some kinds are worded by what the record knows and the event does not hold
   (`a2_analysis::retelling`): the template is chosen from the record (a grief by what the mourner
   was to the dead, a boss's fall by who struck the last blow, a death by how it came, and so on).

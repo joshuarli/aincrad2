@@ -74,6 +74,10 @@ template "biography-death" {
     text "Died in {location}."
 }
 template "biography-death-2" { text "Their life ended in {location}." }
+template "biography-death-by-creature" { text "Fell to a {monster} in {location}." }
+template "biography-death-by-creature-2" { text "A {monster} killed them in {location}." }
+template "biography-death-by-boss" { text "Fell to {boss} in {location}." }
+template "biography-death-by-boss-2" { text "Was killed by {boss} in {location}." }
 template "biography-death-misinformed" {
     text "Died in {location} after acting on misinformation."
 }
@@ -117,12 +121,24 @@ template "biography-cause-other-close-call" {
     text "{other} nearly dying in {location}"
 }
 // Everyone who went in is in the clear's roster, those who fell on the way among them, so these say only what is true of
-// all of them: they went in with the company that brought the lord down.
+// all of them: they went in with the company that brought the boss down. The lord of a floor is the boss whose fall opens the next
+// floor, a field boss only bars its own ground, and one person who went in alone is no company.
 template "biography-boss-clear" {
     text "Went in with the company that brought down {boss}, the lord of floor {floor}."
 }
-template "biography-boss-clear-2" { text "Was among the company that brought down {boss} on floor {floor}." }
-template "biography-boss-clear-3" { text "Went through the door on floor {floor} with the raid that brought {boss} down." }
+template "biography-boss-clear-alone" { text "Brought down {boss}, the lord of floor {floor}, alone." }
+template "biography-boss-clear-alone-2" { text "Went into the boss room alone and brought down {boss}, the lord of floor {floor}." }
+template "biography-boss-clear-field" { text "Went in with the company that brought down {boss}, a field boss of floor {floor}." }
+template "biography-boss-clear-field-alone" { text "Brought down {boss}, a field boss of floor {floor}, alone." }
+template "biography-boss-clear-field-2" { text "Was among those who brought down {boss}, a field boss of floor {floor}." }
+template "biography-boss-clear-field-alone-2" { text "Took on and brought down {boss}, a field boss of floor {floor}, alone." }
+template "biography-boss-clear-2" { text "Was among the company that brought down {boss}, the lord of floor {floor}." }
+template "biography-boss-clear-3" { text "Went through the boss door with the raid that brought down {boss}, the lord of floor {floor}." }
+// A quarrel over an affair and a death that came within days of it, when both are recorded.
+template "biography-accused-then-died" { text "Accused {other} of an affair with {lover} on day {day}; {other} died {when}." }
+template "biography-same-day" { text "that day" }
+template "biography-next-day" { text "the next day" }
+template "biography-days-later" { text "{days} days later" }
 template "biography-boss-attempt" {
     text "Joined an attempt on the floor boss."
     many "Joined {count} attempts on the floor boss."
@@ -147,13 +163,14 @@ template "biography-lasting-injury" {
     text "Came away from {location} with {injury}."
     many "Took lasting injuries in {location} {times}: {injury}."
 }
+// Each of those who ran is one record of the same fight, so several records are not several times and the count is left out.
 template "biography-abandoned" {
     text "Was left on the ground in {location} when {other} ran."
-    many "Was left on the ground in {location} when {other} ran, {times} in all."
+    many "Was left on the ground in {location} when {other} ran."
 }
 template "biography-abandoner" {
     text "Ran from a fight in {location} and left {other} behind."
-    many "Ran from fights in {location} and left {other} behind, {times} in all."
+    many "Ran from fights in {location} and left {other} behind."
 }
 template "biography-discovery" {
     text "Discovered a hidden place: {location}."
@@ -163,9 +180,8 @@ template "biography-inheritance" {
     text "Recovered {other}'s belongings after their death."
     many "Recovered the belongings of {other} after their deaths."
 }
-template "biography-clear-missed" {
-    text "Missed the clear of the floor, though their heart was set on it."
-}
+template "biography-clear-missed" { text "Was not there when {boss} fell, though their heart was set on it." }
+template "biography-clear-missed-after-march" { text "Had gone in against {boss} before, and was not there when it fell, though their heart was set on it." }
 template "biography-part-maker" {
     text "Made {other} a part to wear where one had been lost, in {location}."
     many "Made parts to wear for {other} where they had lost them, {times} in all."

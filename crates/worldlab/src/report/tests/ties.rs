@@ -50,7 +50,7 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
                 let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
                 let told=row.split("<p class=\"tie-told\"").nth(1).unwrap().split("</p>").next().unwrap();
                 assert!(told.contains(&format!("data-arc=\"{}\"",tale.arc.name())),"{told}");
-                assert_eq!(unlinked(told.split_once('>').unwrap().1).replace("&#39;","'"),tale.told.text,"the sheet says the tie as the one teller does");
+                assert_eq!(unlinked(told.split_once('>').unwrap().1).replace("&#39;","'").replace("&quot;","\""),tale.told.text,"the sheet says the tie as the one teller does");
                 let tags=row.split("<small>").nth(1).unwrap().split("</small>").next().unwrap();
                 assert_eq!(tags.starts_with("friend"),standing.is_some_and(|standing|standing.friend)&&!tale.marriage,"a friend is tagged, and a spouse is not: {tags}");
                 assert_eq!(tags.contains("died day"),!world.players[tie.other.index()].is_alive());

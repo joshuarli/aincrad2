@@ -27,6 +27,7 @@ template "biography-grief" {
     text "Mourned {other}."
     many "Mourned {other}."
 }
+template "biography-grief-closest" { text "{count} people, {closest} the closest to them" }
 template "biography-outing-kept" {
     text "Took to spending time with {other}: {pastime}."
     many "Took to spending time with {other}: {pastime}."

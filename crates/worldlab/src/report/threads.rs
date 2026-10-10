@@ -33,7 +33,6 @@ const EVERYDAY_TIMES_A_PERSON:usize=2;
 /// How many events a line asks chips of: the most notable of what it folds.
 const CHIPPED:usize=8;
 /// How many marks a run of breaks names before it says how many other kinds there were.
-const NERVE_TITLES_SHOWN:usize=3;
 
 fn fill(tab:&Tab,name:&str,values:&[(&str,String)])->String {say(&tab.saved.world.telling,name,values)}
 
@@ -120,28 +119,35 @@ fn moments(tab:&Tab,events:&[EventId])->usize {
     events.iter().map(|id|world.chronicle[id.index()].time).collect::<BTreeSet<_>>().len()
 }
 
-/// The titles of the values some events record in one slot, most often first and the first met first among equals, at most `shown` of them,
-/// lowercased to run on in a sentence; whatever is left over is said as how many other kinds there were.
-fn titles_said(tab:&Tab,values:impl Iterator<Item=Option<String>>,shown:usize)->String {
+/// The words of the value some events record in one slot that comes up most often, the first met first among equals, and how many
+/// kinds of value there were in all.
+fn commonest_said(values:impl Iterator<Item=Option<String>>)->Option<(String,usize)> {
     let mut counted:Vec<(String,usize)>=Vec::new();
-    for title in values.flatten().filter(|title|!title.is_empty()) {
-        match counted.iter_mut().find(|(known,_)|*known==title) {Some((_,count))=>*count+=1,None=>counted.push((title,1))}
+    for said in values.flatten().filter(|said|!said.is_empty()) {
+        match counted.iter_mut().find(|(known,_)|*known==said) {Some((_,count))=>*count+=1,None=>counted.push((said,1))}
     }
-    counted.sort_by_key(|(_,count)|std::cmp::Reverse(*count));
-    let others=counted.len().saturating_sub(shown);
-    let mut said:Vec<String>=counted.into_iter().take(shown).map(|(title,_)|title.to_lowercase()).collect();
-    if others>0 {said.push(fill(tab,if others==1 {"nerve-other-one"} else {"nerve-others"},&[("{count}",a2_base::prose::number_word(others))]));}
-    match said.as_slice() {[]=>String::new(),[one]=>one.clone(),_=>format!("{} and {}",said[..said.len()-1].join(", "),said[said.len()-1])}
+    let kinds=counted.len();
+    // `max_by_key` keeps the last of equals, so the list is reversed to keep the first met.
+    counted.into_iter().rev().max_by_key(|(_,count)|*count).map(|(said,_)|(said,kinds))
 }
 
-/// A run of breaks (or holds) of one person's nerve, told as one: how often, when, what tipped them and what it left.
+/// A run of breaks (or holds) of one person's nerve, told as one: how often, when, what tipped them most and what it left most often,
+/// with what else it left counted and not listed. A run that all came of one trouble says so; one that did not says which was the worst.
 fn nerve_run(tab:&Tab,beat:&Beat,held:bool)->String {
-    let (world,content)=(&tab.saved.world,&tab.saved.content);
+    use a2_content::ChronicleDomain;
+    let world=&tab.saved.world;
     let recorded:Vec<&a2_sim::state::ChronicleEvent>=beat.events.iter().map(|id|&world.chronicle[id.index()]).collect();
-    let entries=titles_said(tab,recorded.iter().map(|event|usize::try_from(event.value).ok().and_then(|at|content.nerve_entries.get(at)).map(|entry|entry.title.clone())),NERVE_TITLES_SHOWN);
-    let strains=titles_said(tab,recorded.iter().map(|event|event.second.and_then(|at|usize::try_from(at).ok()).and_then(|at|content.stress_causes.get(at)).map(|cause|cause.title.clone())),NERVE_TITLES_SHOWN);
-    let values=[("{who}",ptok(beat.first_actor.expect("a nerve event names who it is of"))),("{times}",exactly(&tab.saved.world.telling,moments(tab,&beat.events))),("{when}",days_said(tab,&beat.events)),("{strains}",strains),("{entries}",entries)];
-    fill(tab,if held {"beat-series-held"} else {"beat-series-broke"},&values)
+    let said=|domain:ChronicleDomain,raw:Option<i32>|raw.and_then(|raw|world.domain_words(domain,raw));
+    let (entry,entry_kinds)=commonest_said(recorded.iter().map(|event|said(ChronicleDomain::NerveEntry,Some(event.value)))).expect("a nerve event records what it left");
+    let (strain,strain_kinds)=commonest_said(recorded.iter().map(|event|said(ChronicleDomain::StressCause,event.second))).expect("a nerve event records its strain");
+    let rest=match entry_kinds-1 {
+        0=>String::new(),
+        1=>fill(tab,"nerve-also-one",&[]),
+        more=>fill(tab,"nerve-also-many",&[("{count}",a2_base::prose::number_word(more))]),
+    };
+    let values=[("{who}",ptok(beat.first_actor.expect("a nerve event names who it is of"))),("{times}",exactly(&tab.saved.world.telling,moments(tab,&beat.events))),("{when}",days_said(tab,&beat.events)),("{strain}",strain),("{entry}",entry),("{rest}",rest)];
+    let name=match (held,strain_kinds>1) {(false,false)=>"beat-series-broke",(false,true)=>"beat-series-broke-mixed",(true,false)=>"beat-series-held",(true,true)=>"beat-series-held-mixed"};
+    fill(tab,name,&values)
 }
 
 /// What a beat says: its lead event in the chronicle's words, with what makes it more than that event said about the rest.
@@ -341,8 +347,10 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter,st
     let line=|text:String,label:Option<&'static str>,evidence:Vec<EventId>|ChapterParagraph {text,evidence,counts:false,label,more:Vec::new()};
     for card in &cards {
         chapter.paragraphs.push(line(card.headline.clone(),None,card.headline_events.clone()));
-        // A misjudged place is a why of its own; otherwise the motive digest speaks if it has anything to say.
-        chapter.paragraphs.push(line(card.why.clone().unwrap_or_else(||vtok(card.headline_events[0])),Some("Why"),Vec::new()));
+        // The motive of the decision that sent them leads, where its digest speaks; a misjudged place follows as a why of its own. A death with
+        // neither has no why row: its own digest would only say again what the headline does.
+        let why:Vec<String>=card.decision.map(vtok).into_iter().chain(card.why.clone()).collect();
+        if !why.is_empty() {chapter.paragraphs.push(line(why.join(" "),Some("Why"),Vec::new()));}
     }
     // The fight is one, however many fell in it.
     if let Some(how)=cards.iter().find_map(|card|card.how.clone()) {chapter.paragraphs.push(line(how,Some("How"),cards.iter().map(|card|card.headline_events[0]).collect()));}

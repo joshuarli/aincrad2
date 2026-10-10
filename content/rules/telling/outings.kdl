@@ -7,7 +7,7 @@ template "outing-how-leading" { text "leading a party of {size}" }
 template "outing-how-party" { text "with {leader}'s party of {size}" }
 template "outing-how-raid" { text "on the raid against {boss}" }
 template "outing-how-raid-of" { text "on the raid against {boss}, led by {leader}" }
-template "outing-where-deep" { text "{place}, level {level} of the labyrinth" }
+template "outing-where-deep" { text "{place}, on level {level}" }
 
 // What the outing was for is the method its leader was following: `{says}` is the method's own words.
 // An outing that recorded no purpose is given the plan its leader last made, and says so.
@@ -108,11 +108,20 @@ template "outing-uneventful-solo" { text "{leader} was out {how}{purpose}, as fa
 
 // What lists an outing among the notable ones, with the figure that earned it.
 template "outing-facet-raid-fell" { text "The boss fell to a raid of {n}." }
+template "outing-facet-raid-fell-alone" { text "The boss fell to one person, who went in alone." }
 template "outing-facet-raid-lost" { text "A raid of {n}, and {lost} did not come back." }
+template "outing-facet-raid-lost-alone" { text "One person went in alone, and did not come back." }
 template "outing-facet-raid" { text "A raid of {n} went in." }
-template "outing-facet-deepest" { text "The furthest down: level {level} of floor {floor}." }
+template "outing-facet-raid-alone" { text "One person went in alone." }
+// A march that came home from the foot of the labyrinth, of a company that then went in and lost someone.
+template "outing-facet-raid-then-lost" { text "A raid of {n} went in; {who} did not come back from the march that followed." }
+template "outing-two-people" { text "{first} and {second}" }
+template "outing-people-and-others" { text "{first} and {others} others" }
+template "outing-facet-deepest" { text "The furthest down: floor {floor}, level {level}." }
 template "outing-facet-deadliest" { text "The deadliest: {lost} of {n} did not come back." }
+template "outing-facet-deadliest-alone" { text "The deadliest: the one who went did not come back." }
 template "outing-facet-richest" { text "The richest: {col} col." }
+template "outing-facet-richest-alone" { text "The richest: {col} col, all taken alone." }
 template "outing-facet-finds" { text "The most found: {finds}." }
 
 // A raid company's name and the account its sheet opens with.
@@ -126,7 +135,6 @@ template "ordinal-7" { text "seventh" }
 template "ordinal-8" { text "eighth" }
 template "ordinal-9" { text "ninth" }
 template "ordinal-10" { text "tenth" }
-template "ordinal-other" { text "{n}th" }
 
 template "raid-name-cleared" { text "The {ordinal} march on {boss}, which took it" }
 template "raid-name-repelled" { text "The {ordinal} march on {boss}, turned back in {place}" }

@@ -9,16 +9,34 @@ executable and release, including its engine semantics identity. Archive both be
 booting a realm.
 
 The operator CLI is a trusted local boundary, not an authentication implementation or
-a public API: the principal argument is supplied by the operator and the connection
-uses `NoTls`. Do not expose the CLI or the database port to untrusted callers.
-Character creation, credentials, remote TLS and public transports are out of scope.
+a public API: the principal argument is supplied by the operator and the database
+connection uses neither TLS nor a password. Do not expose the CLI or the database port
+to untrusted callers. Character creation, credentials, remote TLS and public transports
+are out of scope.
+
+## Database client
+
+`a2_server::pg` is the server's own synchronous PostgreSQL client over a plain TCP
+socket; there is no async runtime in the dependency tree. It accepts
+`postgres://USER@HOST[:PORT][/DBNAME][?application_name=NAME]` and authenticates by
+trust only: the database must let that user connect from the server's host without a
+password, and a password in the URL is ignored. A server that asks for a password,
+SCRAM or any other method is refused with an error naming the method. Each connection
+sets `synchronous_commit=on` and 5-second statement and lock timeouts; a connection
+attempt waits at most `MAX_DATABASE_WAIT_MILLIS` and a reply that makes no progress for
+`MAX_DATABASE_SILENCE_MILLIS` fails the call. After a transport failure, a timeout or a
+FATAL server error the connection refuses further use, and the caller reconnects. An
+ordinary SQL error (reported with its SQLSTATE) leaves the connection usable and aborts
+only the open transaction. The client does not support TLS, password authentication,
+COPY, LISTEN/NOTIFY, arrays or value types other than bigint, integer, boolean, text,
+varchar, char, name and bytea, query cancellation or Unix sockets.
 
 ## Start a realm
 
 ```sh
 docker compose -f crates/server/compose.yaml up -d
 cargo build -p a2-server
-export A2_DATABASE_URL='postgres://aincrad:local-development-only@127.0.0.1:55432/aincrad'
+export A2_DATABASE_URL='postgres://aincrad@127.0.0.1:55432/aincrad'
 target/debug/a2-server migrate "$A2_DATABASE_URL"
 target/debug/a2-server init "$A2_DATABASE_URL" local /absolute/path/to/release SEED
 target/debug/a2-server writer "$A2_DATABASE_URL" local
@@ -45,7 +63,8 @@ new fence, recovers and drains; the older daemon stops at its next mutation.
 position from one committed MVCC snapshot, without waiting on the writer's row lock.
 
 Structural limits (`MAX_COMMAND_BYTES`, `MAX_PENDING`, `MAX_BATCH`, `MAX_WORK`,
-`MAX_OUTBOX_PENDING`, `MAX_DATABASE_WAIT_MILLIS` in `crates/server/src/lib.rs`; payload
+`MAX_OUTBOX_PENDING`, `MAX_DATABASE_WAIT_MILLIS`, `MAX_DATABASE_SILENCE_MILLIS` in
+`crates/server/src/lib.rs`; payload
 and checkpoint byte checks in `schema.sql`) bound ingress, per-advance causal work,
 publication backlog, journal payloads, checkpoints and database waits. Exhausting
 causal work records a pause; so does a publication backlog with no room for a bounded
@@ -125,13 +144,19 @@ the backlog is under its reserve.
 
 ## Tests and backups
 
-The PostgreSQL drills need a disposable database and a compiled release; missing
-variables fail them rather than skipping:
+The PostgreSQL drills need a disposable trust-authenticated database and a compiled
+release; missing variables fail them rather than skipping. The release comes from
+`a2-cardinal release build content --out DIR` built from the same tree: its engine
+identity covers `Cargo.toml` and `Cargo.lock`, so rebuild it after a dependency change.
+Without Docker, `initdb -D DIR -U aincrad --auth=trust`, then
+`pg_ctl -D DIR -o "-p PORT -k DIR" start` and `createdb -h 127.0.0.1 -p PORT -U aincrad aincrad`
+give a disposable cluster.
 
 ```sh
 A2_SERVER_TEST_DATABASE="$A2_DATABASE_URL" \
 A2_SERVER_TEST_RELEASE=/absolute/path/to/release \
-cargo test -p a2-server --test postgres -- --ignored --test-threads=1
+cargo test -p a2-server --test postgres --test live_recovery -- --ignored --test-threads=1
+A2_SERVER_TEST_DATABASE="$A2_DATABASE_URL" cargo test -p a2-server --test pg_client -- --ignored
 ```
 
 Library differential tests nominate the native binary with
