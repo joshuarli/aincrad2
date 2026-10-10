@@ -1467,6 +1467,13 @@ history, commit on `main` only after the merged tree compiles and its focused te
    the slowest worldlab/cardinal/sim tests, shared build cache, shared token and required-template lists that do not conflict
    (one name per line is done); start when fewer than 6 agents are running.
 
+10. Owner instruction of 2026-10-10: once the current wave is integrated, the integrator itself gets the failing tests passing:
+   `a2-release` `declared_template_alias_records_target_bytes_and_rejects_retargeting` (workspace-prefix error in
+   `tools/engine_identity.rs`), the worldlab bin test `a_floors_fall_is_stored_at_its_exact_minute_and_checked_when_the_run_is_loaded`
+   (error text after the integrity changes), battlelab `every_crate_appears_in_both_layout_blocks` (Docs D fixes the blocks) and the
+   battlelab `morale-cascade` fast-check suite (54.7% rout after the leader is removed: decide whether the check or the world is
+   wrong, and report; do not tune the sim to pass).
+
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
    Cardinal now checks but that still read stiffly ("broke their word to X on a place in a party").
