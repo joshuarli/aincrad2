@@ -55,7 +55,7 @@ phrase "nerve-test" when="nerve-break=drop nerve-held=false" {
 // damage still says that it took nothing.
 phrase "attack-resolved" when="tide=surging stopped=false degree=hit finisher=false" {
     text "{attacker} kept the pressure on and {verb} {victim} for {damage}."
-    text "{attacker} pressed on, and {victim} took {damage} from the next stroke."
+    text "{attacker} gave {victim} no room, and the next stroke did {damage}."
 }
 phrase "attack-resolved" when="tide=surging stopped=true severity=none finisher=false" {
     text "{attacker} pressed on, but nothing got through to {victim}."

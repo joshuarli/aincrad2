@@ -652,6 +652,9 @@ impl<'a> Reading<'a> {
                 match event.kind {
                     EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..} if !beat.features.anatomy_change => 0,
                     EventKind::AnatomyObserved {..} => anatomy_weight,
+                    // Someone taking heart from a blow is the blow's good news, not a turn of its own; it is told when it turned the fight or when someone else lost heart with it.
+                    EventKind::Deed { kind: a2_battle::tempo::Deed::TellingBlow | a2_battle::tempo::Deed::PartBroken, .. } | EventKind::MoraleStateChanged { .. }
+                        if matches!(beat.features.deed, Some(a2_battle::tempo::Deed::TellingBlow | a2_battle::tempo::Deed::PartBroken)) && !beat.features.turn && beat.features.unnerved.is_empty() => base / 2,
                     // Taking up a stance is not news; what the stance met is told by the blow.
                     EventKind::StatusApplied { status, .. } if renewed[index] || is_stance(status) => 0,
                     // The status a boss's phase lays on it is the turn the fight takes there, however light a status weighs.

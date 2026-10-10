@@ -744,20 +744,72 @@ Prose is never stored in a storylet; `present` keys select **phrasebook template
   This is what lets a log say "the spear that Keiko forged" and "his old rival" without
   the narration crate knowing the world.
 - **Variation without randomness drift.** Phrase choice among equally specific
-  candidates rotates deterministically from `(battle seed, beat id, local counter)` and
-  avoids recent repeats. It uses its own keyed stream, never the engine's.
+  candidates rotates deterministically from `(battle seed, beat id, local counter)`. It
+  uses its own keyed stream, never the engine's. A wording is also chosen against what
+  was just told: not one of the last six wordings, and not a sentence *built* like one of
+  the last eight (a sentence's shape is its skeleton, with names, figures and verb masked).
+  Only sentences every viewpoint tells feed that memory, so what a viewpoint cannot see
+  never changes how the rest is worded; sentences only some viewpoints tell (gauge notes,
+  storylets, a private fact) keep a memory of their own. When every fresh wording is used
+  up, a must-tell moment repeats one and anything else goes unsaid.
+- **Features drive the choice, not the dice.** Phrases condition on who did it, the
+  weapon, the technique, the part, how the blow landed and what it left (`blow=`,
+  `bleeding=`), how the fight stood (`tide=`, `turn=`, `mutual=`, `ahead=`, the stance a
+  fighter is in with `stance=`), who just did what and whether it moved anyone's heart
+  (`heartening=`, `unnerving=`), and whether it is the first of its kind. The more
+  conditions a phrase names the earlier it is tried; the unconditional phrase is the
+  fallback, and a key listed in `BARE_KEYS` (the morale-state notes, among others) has no
+  unconditional wording at all, so a moment that no specific phrase fits is left unsaid.
+- **Agreement and reference.** A pronoun that two people in the same wording answer to
+  says nothing about which is meant, so the name is said instead. Only the people the
+  wording names count, not everyone in the moment. A group named together takes a plural
+  verb (`{winners} was left standing` reads `Ren, Kaito and Mei were left standing`) and
+  a plural possessive (`two great wolves'`). Names, not pronouns, stand for a group of
+  creatures; `They` agrees as `themselves`.
+
+### 5.4a Headline
+
+The headline is one sentence from recorded events only: how the fight ended and what it
+cost. Its shape comes from how the fight ran (a rout, a one-sided fight, a close one, a
+flight), the outcome clause names who fell (`{the-fallen}`) and who held the field, and
+no party is named that the telling never mentions.
 
 ### 5.5 Composition and compression
 
-- **Compression.** Runs of low-significance events (grazes, misses, plain parries,
-  repositioning) are told together while the full typed log is retained for significant
-  fights. Full-tier blows keep their individual calculations.
+The play-by-play is the prose of a fight, not its ledger. The sheet's chip ledger beside
+each step carries gauges (breath, pain, morale, nerve), so prose never tells that a gauge
+moved by itself; it tells a break, a rout, a fall or a rally, which are events. A
+beat is told on its own line from `line-threshold` (330 of 1000) up; the weights in
+`content/rules/text/settings.kdl` are set so that a hunt is a handful of lines and a boss
+fight about a third of what it was.
+
+- **Cause-closed beats.** A moment and what it caused are one beat, so an action's
+  begin and resolve are one sentence, and a consequence the blow's wording already told
+  (a part crippled, a status left, a death) is not told again.
+- **Stretches of fighting.** Blows that decided nothing are told together while the same
+  stretch goes on (`RUN_GAP`, `RUN_LENGTH`): "Eight blows went each way between Ren and
+  the second kobold, four drawing blood, and Ren landed more." The run's sentence says
+  how many landed, how many drew blood, who had the better of it and whether the other
+  side could answer at all. Its blows ride in the evidence of the sentence told next, so
+  coverage stays whole; their damage is what the sheet says between the blows told by name.
+- **Many at once.** The same state falling on several people is one sentence with up to
+  four names and then "and N others". A move that struck several (a sweep) is told whole,
+  where its first blow stands, and says who it reached and who got clear.
+- **Said once.** A call-out or a taunt repeated by the same side to the same target is
+  told the first time; a deed that moves the same people the same way as the sentence
+  just before is one change of heart; two moments that come out in the very same words
+  are told once.
+- **Turns.** The status a boss's phase lays on it, whatever a status weighs, is told: it
+  is the turn the fight takes there.
 - **Ordering** follows time, but causal links pull a cause beside its effect ("the
   wound, then the blood loss, then the retreat").
 - **Callbacks.** Just before the ending a telling may recall one thing known of the
   fight's principal from before it, cited against the dossier (Appendix C.6). A selected
   account of the principal's carried wounds already recalls and cites that history,
   so the telling gives it no duplicate recall that would displace another beat.
+- **Participants.** Nothing folded away is added to the evidence of a participant's
+  telling: only the telling of the one who sees everything carries events on behalf of
+  others.
 
 ### 5.6 Promotion to the life simulation
 
@@ -781,6 +833,15 @@ their holes bound; every engine event kind has at least one fallback template (s
 event is ever silent). `battlelab` adds:
 
 - `narrate` (scenario + seed → prose at a chosen tier and viewpoint);
+- `measure` (scenarios + a seed range → how the tellings read: prose rows per fight, the
+  share of the commonest sentence skeleton, sentences that only move a gauge, and the
+  lint's findings; `--detail` names each finding with the phrase and wording behind it);
+- the **narration lint** (`a2_battle_text::lint`), which fails a telling that has a
+  pronoun with no one or two people to stand for, a sentence that says again what the one
+  before it said of the same people, a sentence that gives a gauge's figures or only
+  moves a gauge, an article or reflexive that reads as an error, a headline that names a
+  party the telling never mentions or leaves the outcome out, or one sentence shape
+  above 15% of a long fight (`narration-reads-well`);
 - **coverage**: which events were narrated by which template/storylet, uncovered kinds,
   and templates never selected;
 - **repetition and diversity metrics**: n-gram repeats, verb variety, beats per fight;
@@ -1330,6 +1391,14 @@ re-approval).
   earlier one and no sentence repeats immediately; at most 15% of five-word runs echo an
   earlier sentence of the same fight; at least 80 of the pack's verbs for a blow are
   reached.
+- `narration-reads-well`: ten fights from each of the ten standard scenarios (the boar
+  hunt, the trooper pair, the kobold and wolf parties, both bosses, the mirror duel, a
+  leader's death, a flight, an ambush): no pronoun without or with more than one thing to
+  stand for, no sentence that gives a gauge's figures or only moves a gauge, no `a`
+  before a vowel sound, a headline that names only parties the telling mentions and says
+  the outcome, no one sentence shape above 15% of a fight of 16 sentences or more, and
+  few enough fights (at most 5%) holding a sentence that says again what the one before
+  said of the same people.
 
 Not a suite: `battlelab tournament` fights every weapon and every doctrine against every
 other, and the styles against each other with each weapon, and exits nonzero while
@@ -1914,8 +1983,8 @@ Declared commanders (`OrderScope::Recipients`) changing a command during a fight
 assigned to that issuer, retaining each recipient's authority share.
 An ordinary party leader keeps `OrderScope::Side` even when they belong to a company.
 
-Narration can condition phrases on tide bands, local turns, fight shapes and reaction
-voices. It classifies the course from the first principal side, gives a lead reversal
+Narration can condition phrases on tide bands, local turns, fight shapes and who took
+heart or lost it. It classifies the course from the first principal side, gives a lead reversal
 space, and compresses even stretches. Opening and tide-turned anchors and twelve
 new observer patterns have executable positive and near-miss fixtures.
 

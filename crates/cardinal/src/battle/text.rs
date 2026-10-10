@@ -92,7 +92,7 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
             "destroyed" => Cond::Destroyed(truth(at, value)?),
             "sight" => Cond::Sight(truth(at, value)?),
             "source-hands-at-least" => Cond::SourceHandsAtLeast(value.parse().map_err(|_| at.error("source-hands-at-least needs a number"))?),
-            "ending" => Cond::Ending(match value { "killed" => Ending::Killed, "routed" => Ending::Routed, "yielded" => Ending::Yielded, "spared" => Ending::Spared, "stalemate" => Ending::Stalemate, other => return Err(at.error(format!("unknown ending {other}"))) }),
+            "ending" => Cond::Ending(match value { "killed" => Ending::Killed, "routed" => Ending::Routed, "yielded" => Ending::Yielded, "spared" => Ending::Spared, "escaped" => Ending::Escaped, "stalemate" => Ending::Stalemate, other => return Err(at.error(format!("unknown ending {other}"))) }),
             other => return Err(at.error(format!("unknown condition {other}"))),
         });
     }

@@ -163,6 +163,8 @@ pub enum Ending {
     Routed,
     Yielded,
     Spared,
+    /// The side that won did so by getting away.
+    Escaped,
     Stalemate,
 }
 

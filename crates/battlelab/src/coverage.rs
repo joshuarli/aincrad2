@@ -140,7 +140,7 @@ fn cond_text(lab: &Lab, cond: &Cond) -> String {
         Cond::Desperate(value) => format!("desperate={}", truth(value)),
         Cond::Killed(value) => format!("killed={}", truth(value)),
         Cond::Dropped(value) => format!("dropped={}", truth(value)),
-        Cond::Ending(ending) => format!("ending={}", match ending { Ending::Killed => "killed", Ending::Routed => "routed", Ending::Yielded => "yielded", Ending::Spared => "spared", Ending::Stalemate => "stalemate" }),
+        Cond::Ending(ending) => format!("ending={}", match ending { Ending::Killed => "killed", Ending::Routed => "routed", Ending::Yielded => "yielded", Ending::Spared => "spared", Ending::Escaped => "escaped", Ending::Stalemate => "stalemate" }),
         Cond::PartWas(condition) => format!("part-was={}", condition_text(condition)),
         Cond::Destroyed(value) => format!("destroyed={}", truth(value)),
         Cond::Sight(value) => format!("sight={}", truth(value)),

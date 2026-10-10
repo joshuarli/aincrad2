@@ -348,7 +348,7 @@ phrase "wrong-briefing" {
 phrase "wrong-briefing-disaster" {
     text "{misled} had been told wrong, and found out too late for it to matter."
     text "By the time {misled} understood that what {misled.they} had been told was false, the fight had already been spent on it."
-    text "{misled} had trusted what {misled.they} were told about this. It was wrong, and nothing learned afterward bought back what it cost."
+    text "{misled} had trusted what had been said about this. It was wrong, and nothing learned afterward bought back what it cost."
 }
 
 // Doing the same thing once too often in front of someone who was counting.

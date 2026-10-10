@@ -382,7 +382,7 @@ phrase "attack-resolved" when="channel=slash severity=serious part-tag=limb" {
 }
 phrase "attack-resolved" when="channel=slash severity=grave part-tag=limb" {
     text "{attacker}'s edge bit to the bone of {victim}'s {part}: {damage}."
-    text "{attacker} put all {attacker.their} weight behind the cut, which went through meat and into the bone of {victim}'s {part} for {damage}."
+    text "{attacker}'s whole weight went behind the cut, which cut through meat and into the bone of {victim}'s {part} for {damage}."
     text "{attacker} {verb} {victim}'s {part} for {damage}; the edge grated on bone."
 }
 phrase "attack-resolved" when="channel=slash severity=serious part-tag=torso" {

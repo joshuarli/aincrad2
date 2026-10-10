@@ -205,7 +205,7 @@ phrase "part-condition-changed" when="made=true" {
 }
 phrase "part-condition-changed" when="made=true condition=gone" {
     text "The blow tore {actor}'s made {part} from its straps and sent it spinning away."
-    text "{actor}'s made {part} was knocked clean off, and {actor.they} were back to what the old wound had left."
+    text "{actor}'s made {part} was knocked clean off, and what the old wound had left was all {actor.they} had."
 }
 
 weight "boss-defeated" 1000

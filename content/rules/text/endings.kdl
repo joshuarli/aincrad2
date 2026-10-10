@@ -67,7 +67,7 @@ phrase "speech-act" {
     text "{actor} called out."
 }
 phrase "speech-act" when="ability=rally" {
-    text "{actor} shouted for the others to hold."
+    text "{actor} shouted for the line to hold."
     text "{actor}'s voice carried over the fight: stand, hold, together."
     text "\"With me!\" {actor} called, and meant it."
 }
@@ -80,13 +80,13 @@ phrase "speech-act" when="ability=taunt" {
 phrase "speech-act" when="ability=warning" {
     text "{actor} shouted a warning."
     text "\"Now! It's coming now!\" {actor} called."
-    text "{actor} had seen the wind-up begin, and yelled for the others to look."
+    text "{actor} had seen the wind-up begin, and yelled for everyone to look."
     text "{actor}'s shout cut across the fight: watch that one."
 }
 phrase "speech-act" when="ability=call-out" {
     text "{actor} called out what {actor.they} knew of these."
     text "{actor} had fought this kind before, and said in a few words what to watch for."
-    text "\"I know these,\" {actor} called, and told the others what to watch for."
+    text "\"I know these,\" {actor} called, and said what to watch for."
 }
 phrase "speech-act" when="ability=order" {
     text "{actor} pointed out {target}: that one, all of you."
@@ -166,6 +166,12 @@ phrase "outcome" when="ending=spared" {
 phrase "outcome" when="ending=spared" {
     text "{winners} let {losers} go, though {the-fallen} fell"
 }
+phrase "outcome" when="ending=escaped" {
+    text "{winners} got away from {losers}, and nobody fell"
+}
+phrase "outcome" when="ending=escaped" {
+    text "{winners} got away from {losers}, though {the-fallen} fell"
+}
 phrase "outcome" when="ending=stalemate" {
     text "nothing was settled, and nobody fell"
 }
@@ -179,7 +185,7 @@ phrase "battle-ended" {
 phrase "battle-ended" when="ending=killed" {
     text "{winners} left {losers} dead."
     text "{losers} did not survive {winners}."
-    text "{winners} were left standing over {losers}."
+    text "{winners} was left standing over {losers}."
 }
 phrase "battle-ended" when="ending=killed duel=true" {
     text "{winners} killed {losers}."
@@ -189,7 +195,7 @@ phrase "battle-ended" when="ending=killed duel=true" {
 phrase "battle-ended" when="ending=routed" {
     text "{winners} held the ground; those of {losers} who could, ran."
     text "{winners} broke {losers}."
-    text "{winners} were left standing, and {losers} scattered."
+    text "{winners} was left standing, and the fight went out of {losers}."
     text "The field was left to {winners}; none of {losers} was left who could still fight."
 }
 phrase "battle-ended" when="ending=yielded" {
@@ -197,6 +203,10 @@ phrase "battle-ended" when="ending=yielded" {
 }
 phrase "battle-ended" when="ending=spared" {
     text "{winners} beat {losers} and let the fight end there."
+}
+phrase "battle-ended" when="ending=escaped" {
+    text "{losers} could not follow, and the fight was over."
+    text "{winners} was away, and {losers} did not follow."
 }
 phrase "battle-ended" when="ending=stalemate" {
     text "Neither side could finish the fight; {parties} parted with nothing settled."

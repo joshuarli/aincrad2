@@ -111,6 +111,8 @@ pub struct Narrator<'r, 'a> {
     stated: Vec<StatusId>,
     /// Whether the last group named was more than one: what follows it agrees in number.
     plural: std::cell::Cell<bool>,
+    /// The people the wording being rendered names: a pronoun is only ambiguous among them.
+    named_roles: std::cell::RefCell<Vec<Role>>,
     /// Calls already told: a call of the same kind, from the same side, to the same one, adds nothing.
     called: Vec<(AbilityId, Option<SideId>, Option<ActorId>)>,
     /// While a move that struck several is worded: no pronoun can stand for one of them.
@@ -216,7 +218,7 @@ const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six",
 
 impl<'r, 'a> Narrator<'r, 'a> {
     pub fn new(reading: &'r Reading<'a>, viewpoint: Viewpoint) -> Narrator<'r, 'a> {
-        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), said_private: HashMap::new(), recent_private: Vec::new(), recent_shapes: Vec::new(), recent_shapes_private: Vec::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new(), called: Vec::new(), crowd: false, plural: std::cell::Cell::new(false) }
+        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), said_private: HashMap::new(), recent_private: Vec::new(), recent_shapes: Vec::new(), recent_shapes_private: Vec::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new(), called: Vec::new(), crowd: false, plural: std::cell::Cell::new(false), named_roles: std::cell::RefCell::new(Vec::new()) }
     }
 
     /// Whether a technique has a name a telling owes it: anything that stands above a basic blow.
@@ -425,7 +427,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let pronouns = self.pronouns(actor);
                 // A pronoun that someone else in the moment answers to as well says nothing about
                 // which of them it means: the name is said instead, so no reader has to guess.
-                let crowded = self.crowd || [features.actor, features.target, features.other, features.fourth].into_iter().flatten().any(|other| other != actor && self.pronouns(other) == pronouns && !(role == Role::Actor && features.chorus.contains(&other)));
+                let crowded = self.crowd || [(Role::Actor, features.actor), (Role::Target, features.target), (Role::Other, features.other), (Role::Fourth, features.fourth)].into_iter().filter(|(named, _)| self.named_roles.borrow().contains(named)).filter_map(|(_, other)| other).any(|other| other != actor && self.pronouns(other) == pronouns && !(role == Role::Actor && features.chorus.contains(&other)));
                 if role == Role::Actor && !features.chorus.is_empty() {
                     let crowded = [features.target, features.other, features.fourth].into_iter().flatten().any(|other| other != actor && !features.chorus.contains(&other) && self.pronouns(other) == Pronouns::They);
                     return match form {
@@ -661,6 +663,19 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let mut verb = None;
         let verbs_before = self.recent_verbs.len();
         self.stated.clear();
+        // The wording names these people; a clause told inside it adds its own.
+        let outer = self.named_roles.borrow().clone();
+        {
+            let mut named = self.named_roles.borrow_mut();
+            for piece in &template.pieces { if let Piece::Hole(Hole::Person(role, _)) = piece && !named.contains(role) { named.push(*role); } }
+        }
+        let rendered = self.render_pieces(template, features, frame, &mut out, &mut wording, &mut verb, verbs_before);
+        *self.named_roles.borrow_mut() = outer;
+        rendered?;
+        Some(Rendered { said: out, verb, wording })
+    }
+
+    fn render_pieces(&mut self, template: &Template, features: &Features, frame: Frame, out: &mut Marked, wording: &mut String, verb: &mut Option<String>, verbs_before: usize) -> Option<()> {
         // Whether the piece just filled named more than one: what follows it agrees in number.
         let mut after_plural = false;
         for piece in &template.pieces {
@@ -673,7 +688,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     out.push(agreed.as_str());
                     wording.push_str(&agreed);
                 }
-                Piece::Hole(hole) => match { self.plural.set(false); self.fill(*hole, features, frame, &mut verb) } {
+                Piece::Hole(hole) => match { self.plural.set(false); self.fill(*hole, features, frame, verb) } {
                     Some(filled) => {
                         after_plural = self.plural.get() || (!features.chorus.is_empty() && matches!(hole, Hole::Person(Role::Actor, _)));
                         // What a technique is called depends on who is telling; which sentence it is does not.
@@ -684,7 +699,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 },
             }
         }
-        Some(Rendered { said: out, verb, wording })
+        Some(())
     }
 
     /// The wordings for `key` whose every condition holds of the moment, the most specific
@@ -748,7 +763,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let features = &projected;
         if self.reading.source.log.events.get(lead).is_some_and(|event| matches!(event.kind, EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..})) {
             if !features.anatomy_change { return None; }
-            if features.anatomy_of.is_some_and(|actor| self.reading.source.log.events[..lead.min(self.reading.source.log.events.len())].iter().any(|event| matches!(event.kind, EventKind::Died { actor: dead, .. } if dead == actor))) { return None; }
+            if features.anatomy_of.is_some_and(|actor| { let at = self.reading.source.log.events.get(lead).map_or(u32::MAX, |event| event.tick); self.reading.source.log.events.iter().any(|event| event.tick <= at && matches!(event.kind, EventKind::Died { actor: dead, .. } if dead == actor)) }) { return None; }
             if matches!(self.viewpoint, Viewpoint::Omniscient) && self.reading.source.log.events.get(lead).is_some_and(|event| matches!(event.kind, EventKind::AnatomyObserved {..})) { return None; }
         }
         let Saying { beat, mut evidence, storylet, essential } = saying;
@@ -893,7 +908,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
             // What became of a limb or a stance hardly matters of someone the same moment killed.
             let dead = |actor: ActorId| beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|other| matches!(other.kind, EventKind::Died { actor: fallen, .. } if fallen == actor));
             let moot = !matches!(event.kind, EventKind::Died { .. } | EventKind::PartSevered { .. }) && crate::storylet::participants(source, index).on.is_some_and(dead);
-            if covered || moot || source.text.weight(event.kind.index()) < floor { continue; }
+            // Sight lost by someone the same moment killed is not news.
+            let blinded_dead = matches!(event.kind, EventKind::AnatomyChanged { actor, .. } | EventKind::AnatomyObserved { actor, .. } if dead(actor));
+            if covered || moot || blinded_dead || source.text.weight(event.kind.index()) < floor { continue; }
             told_now.push((index, self.focus(beat, index)));
         }
         let told_now = self.gravest(told_now);
@@ -998,8 +1015,12 @@ impl<'r, 'a> Narrator<'r, 'a> {
         if results.iter().all(|(_, result)| *result == SideResult::Stalemate) { return Ending::Stalemate; }
         let losers: Vec<ActorId> = results.iter().filter(|(_, result)| *result != SideResult::Won).flat_map(|(side, _)| self.side_members(*side)).collect();
         let died = |actor: &ActorId| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Died { actor: dead, .. } if dead == *actor));
+        // A side that won by getting away left a fight it did not finish.
+        let winners: Vec<ActorId> = results.iter().filter(|(_, result)| *result == SideResult::Won).flat_map(|(side, _)| self.side_members(*side)).collect();
+        let got_away = winners.iter().any(|actor| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Left { actor: left, how: a2_battle::pack::Leave::Flee } if left == *actor)));
         // "Killed" is said only of a side that died to the last; survivors who ran, ran.
         if !losers.is_empty() && losers.iter().all(died) { Ending::Killed }
+        else if got_away && !losers.iter().any(died) { Ending::Escaped }
         else if results.iter().any(|(_, result)| *result == SideResult::Surrendered) { Ending::Yielded }
         else if results.iter().any(|(_, result)| *result == SideResult::Fled) || losers.iter().any(died) { Ending::Routed }
         else { Ending::Spared }
@@ -1171,7 +1192,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
 }
 
 impl<'a> Clone for Narrator<'_, 'a> {
-    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), said_private: self.said_private.clone(), recent_private: self.recent_private.clone(), recent_shapes: self.recent_shapes.clone(), recent_shapes_private: self.recent_shapes_private.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone(), called: self.called.clone(), crowd: self.crowd, plural: self.plural.clone() } }
+    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), said_private: self.said_private.clone(), recent_private: self.recent_private.clone(), recent_shapes: self.recent_shapes.clone(), recent_shapes_private: self.recent_shapes_private.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone(), called: self.called.clone(), crowd: self.crowd, plural: self.plural.clone(), named_roles: self.named_roles.clone() } }
 }
 
 /// Narrates a battle at one tier from one viewpoint.
