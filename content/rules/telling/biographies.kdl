@@ -191,6 +191,9 @@ template "biography-loot-claim" {
     many "Did most of the killing in {location} and watched the prize go to {other}, {times} in all."
 }
 
+// A kept fight's own sentence, set in the place of the fight where the sentence names none.
+template "biography-kept-fight-at" { text "In {location}, {narration}" }
+
 // A life's shape: a line that rests on the one before it, and where the living stand at the end.
 template "life-because" { text "{earlier}, and because of that, {later}" }
 template "life-because-2" { text "{earlier}; because of it, {later}" }
@@ -216,4 +219,9 @@ template "biography-stood-up-for" {
 }
 template "biography-separated" { text "Ended their marriage to {other}." }
 template "biography-separated-by" { text "{other} ended their marriage." }
-template "biography-widowed" { text "Lost {other}, their spouse, and was widowed." }
+// A widowing is told for how long the marriage had lasted, where the wedding is recorded, and always with the day.
+template "biography-widowed" { text "{other}, their spouse, died on day {day}, and they were widowed." }
+template "biography-widowed-same-day" { text "{other} died on the day of the wedding, and they were widowed." }
+template "biography-widowed-next-day" { text "{other} died the day after the wedding, and they were widowed." }
+template "biography-widowed-brief" { text "{other} died on day {day}, {days} days after the wedding, and they were widowed." }
+template "biography-widowed-long" { text "{other} died on day {day}, after {days} days of marriage, and they were widowed." }
