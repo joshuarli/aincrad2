@@ -11,12 +11,6 @@ use super::{escape,proper_name,readable};
 /// sheet for, or plain words.
 enum Part {Thing(Ref),Words(String)}
 
-/// A fact's kind and what it is about as a phrase: "zone danger of West Field", and where it
-/// is about two things "deed of Agil: Kept word".
-fn said(kind:String,about:Vec<String>)->String {
-    match about.as_slice() {[]=>kind,[one]=>format!("{kind} of {one}"),[first,rest @ ..]=>format!("{kind} of {first}: {}",rest.join(", "))}
-}
-
 impl Ctx<'_> {
     fn fact_part(&self,of:FactType,raw:i64)->Option<Part> {
         let content=&self.saved.content;
@@ -59,15 +53,9 @@ impl Ctx<'_> {
         let def=&self.saved.content.facts[key.kind.index()];
         def.args.iter().zip([key.a,key.b]).filter_map(|(of,raw)|self.fact_part(*of,i64::from(raw))).collect()
     }
-    /// What a fact is of: its kind, as a term, and whatever it is about ("zone danger (West Field)").
+    /// What a fact is of, in the telling pack's words for its kind ("the way to Hidden Hollow"), with what it is about linked
+    /// where the page has a sheet for it. The plain history and the chronicle's linked form say it the same way.
     pub(super) fn fact_said(&self,key:FactKey)->String {
-        let about:Vec<String>=self.fact_about(key).into_iter().map(|part|self.linked(part)).collect();
-        let kind=self.mention(Term::Fact(key.kind));
-        said(kind,about)
-    }
-    /// A fact in the telling pack's words for its kind, with what it is about linked where the page has a sheet
-    /// for it: the same sentence the plain history gives, so a surface that links does not say it differently.
-    pub(super) fn fact_told(&self,key:FactKey)->String {
         self.saved.world.fact_words_by(key,escape,|of,raw,plain|match self.fact_part(of,i64::from(raw)) {
             Some(Part::Thing(thing))=>self.mention(thing),
             _=>escape(plain),
@@ -75,9 +63,10 @@ impl Ctx<'_> {
     }
     /// The same as plain words, for a title or a link's own name.
     pub(super) fn fact_name(&self,key:FactKey)->String {
-        let about:Vec<String>=self.fact_about(key).into_iter().map(|part|self.plain(part)).collect();
-        let kind=self.term_label(Term::Fact(key.kind));
-        said(kind,about)
+        self.saved.world.fact_words_by(key,str::to_owned,|of,raw,plain|match self.fact_part(of,i64::from(raw)) {
+            Some(Part::Thing(thing))=>self.label(thing),
+            _=>plain.to_owned(),
+        })
     }
     /// The same value as plain words, for a tooltip.
     pub(super) fn fact_value_name(&self,key:FactKey,value:i32)->String {
