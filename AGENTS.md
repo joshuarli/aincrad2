@@ -10,11 +10,11 @@ of them in the same change and say which.
    must reproduce a run bit-for-bit. `make determinism` (part of `make ci`) checks
    this by running each case twice in separate native processes and requiring
    identical hashes.
-   - No `f32`/`f64` anywhere in `crates/{base,content,protocol,model,agent,sim,analysis,battle,battle-text}`
+   - No `f32`/`f64` anywhere in `crates/{base,content,protocol,model,agent,sim,runtime,analysis,battle,battle-text}`
      (`make lint-floats` bans the tokens outright). Use `Permille`, `Score`, and the integer helpers in
      `a2_base::fixed`.
    - No `HashMap`/`HashSet` in simulation state or causal iteration. `make lint-banned`
-     refuses them in `base`, `content`, `protocol`, `model`, `agent`, `sim` and `battle`.
+     refuses them in `base`, `content`, `protocol`, `model`, `agent`, `sim`, `runtime` and `battle`.
      Use `Vec` indexed by ID, `BTreeMap`, or sorted `Vec`. Read-side analysis,
      narration, story recognition and tools may use `hashbrown` for lookup-only
      indexes; explicitly sort any iteration that contributes observable output.
@@ -76,6 +76,10 @@ of them in the same change and say which.
   `crates/base/src/calibration.rs`; compilation stores their effective values in
   the packs. Do not add scattered gameplay tuning literals or runtime globals.
   Structural limits and unit conversions remain code contracts.
+  Complete producer profiles use the Rust-owned `CalibrationProfile`; the
+  checked-in baseline, schema and parameter catalogue live in `calibration/`.
+  Regenerate those artifacts when their owner changes. Runtime consumers use
+  compiled pack values, never a mutable profile or the producer's defaults.
 - Fights are resolved only by `a2-battle`, and only `a2_sim::bridge` knows both the
   world and the engine. Every world monster, weapon, armor and draught needs one
   battle counterpart (`mirrors-monster` / `mirrors-item`), written in the same file;
@@ -161,10 +165,13 @@ equivalents. The complete gate remains required before claiming full gate succes
 crates/base       a2-base: IDs, fixed-point, time, keyed RNG
 crates/allocation-audit a2-allocation-audit: opt-in native allocation and phase counters
 crates/content    a2-content: compiled pack types, load, fingerprint
+crates/release    a2-release: verified immutable six-pack artifacts and build identities
 crates/protocol   a2-protocol: the controller contract
 crates/model      a2-model: shared state, subjective views, pure reckonings
 crates/agent      a2-agent: deterministic decisions over model views
 crates/sim        a2-sim: world, scheduler, resolvers, bridge
+crates/runtime    a2-runtime: deterministic sessions, plans, timed inputs and checkpoints
+crates/server     a2-server: wall pacing, fenced PostgreSQL durability and committed publication
 crates/analysis   a2-analysis: chronicle queries, bios, metrics
 crates/story      a2-story: bounded recognition over typed chronicle events
 crates/battle     a2-battle: battle engine, pack types, doctrine AI
@@ -173,16 +180,19 @@ crates/battlelab  battlelab CLI: scenarios, sweeps, checks, bench
 crates/cardinal   a2-cardinal: KDL → pack compiler, content ID locks
 crates/cards      a2-cards: content-card checking, schemas, prompts and imports
 crates/worldlab   worldlab CLI
-xtask/            determinism, lint-floats, lint-banned
-content/          one tree for world, battle, narration and story (KDL); see "Content tree" below
+xtask/            determinism, lint-floats, lint-banned, ci
+calibration/      baseline calibration profile, its schema and parameter catalogue
+tools/            build-time engine identity source, icon authoring scripts, release acceptance script
+content/          one tree for every pack (KDL); see "Content tree" below
   pack.kdl        the packs' name and the floors they are built from
-  rules/          world/, battle/, text/, story/: shared rules and authored observer patterns
+  rules/          world/, battle/, text/, story/, codex/, telling/: shared rules per pack and authored observer patterns
   arsenal/        one file per weapon type: techniques, tells, the plain weapon, its words
   floors/<n>/     everything of a floor: world.kdl, items.kdl, boss.kdl, bestiary/<creature>.kdl
+  apothecary/ cast/ garden/ icons/ larder/ whimsy/   floor-independent definitions
   cards/          content-card packs as received (JSON); not compiled
 tests/battle      battle scenarios and a test-only rules layer (KDL)
 tests/cards       a small card pack the card checker's tests and the pack prompt use
 tests/conformance protocol wire fixtures the protocol tests round-trip
-docs/             design
+docs/             design (README.md indexes it)
 experiments/      content overlays + batch configs for A/B runs
 ```

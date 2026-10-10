@@ -164,7 +164,7 @@ impl<'a> Ctx<'a> {
             return Some(match field.slot {
                 ChronicleFieldSlot::Item|ChronicleFieldSlot::ItemKind=>event.item.map_or_else(||"nothing".to_owned(),held),
                 ChronicleFieldSlot::Commitment=>event.commitment.map_or_else(||"nothing".to_owned(),|id|escape(&saved.world.promise_words(id))),
-                ChronicleFieldSlot::Fact=>event.fact.map_or_else(||"nothing".to_owned(),|fact|self.fact_said(fact)),
+                ChronicleFieldSlot::Fact=>event.fact.map_or_else(||"nothing".to_owned(),|fact|self.fact_told(fact)),
                 _=>event.second.map_or_else(||"nothing".to_owned(),|raw|typed(field.value_type,raw)),
             });
         }

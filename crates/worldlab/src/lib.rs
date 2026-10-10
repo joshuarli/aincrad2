@@ -8,6 +8,7 @@ pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + S
 
 pub mod storage;
 pub mod report;
+pub mod story_cards;
 pub mod decisions;
 #[cfg(feature="authoring")]
 pub mod tuning_catalogue;

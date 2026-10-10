@@ -66,9 +66,13 @@ impl<'a> Ctx<'a> {
     pub(super) fn told_ties<'t>(&self,id:PlayerId,mattered:&'t [Tie])->Vec<(&'t Tie,TieTale)> {
         let standings=ties::standings(&self.saved.world,id);
         let teller=self.tie_teller();
+        // That someone counts a person a friend against the record is said of one tie of theirs, the first it holds of.
+        let mut said_against_record=false;
         mattered.iter().map(|tie|{
             let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
-            (tie,teller.tell(tie,standing))
+            let tale=teller.tell(tie,standing,!said_against_record);
+            said_against_record|=tale.contradicts_friend;
+            (tie,tale)
         }).filter(|(_,tale)|tale.arc!=Arc::Brief).take(TOLD).collect()
     }
     pub(super) fn tie_teller(&self)->&TieTeller<'a> {self.tie_teller.get_or_init(||TieTeller::new(&self.saved.world,&self.saved.content))}
@@ -168,7 +172,7 @@ impl<'a> Ctx<'a> {
         let told:Vec<_>=told_ties.iter().filter(|(tie,_)|!spouses.contains(&tie.other)).map(|(tie,tale)| {
             let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
             let mut tags=Vec::new();
-            if standing.is_some_and(|standing|standing.friend) {tags.push(self.say_plain("tie-friend",&[]));}
+            if !tale.marriage&&standing.is_some_and(|standing|standing.friend) {tags.push(self.say_plain("tie-friend",&[]));}
             match (tie.outlived,&world.players[tie.other.index()].life) {
                 (Some(at),_)=>tags.push(self.say_plain("tie-outlived",&[("{day}",at.day().to_string())])),
                 (None,Life::Dead {at,..})=>tags.push(self.say_plain("tie-died",&[("{day}",at.day().to_string())])),

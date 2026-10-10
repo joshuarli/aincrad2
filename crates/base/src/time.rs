@@ -37,6 +37,34 @@ impl SimTime {
     }
 }
 
+/// Fine simulation time uses exact JSON integers and rejects noncanonical fractions.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize)]
+pub struct SimInstant { pub minute: SimTime, pub subminute_millis: u16 }
+
+impl SimInstant {
+    pub const ZERO: Self = Self { minute: SimTime::ZERO, subminute_millis: 0 };
+    pub fn new(minute: SimTime, subminute_millis: u16) -> Result<Self, String> {
+        if subminute_millis >= 60_000 {return Err("subminute milliseconds must be below 60000".into());}
+        Ok(Self {minute,subminute_millis})
+    }
+    pub fn checked_add_millis(self, millis: u32) -> Result<Self, String> {
+        let total=u64::from(self.subminute_millis)+u64::from(millis);
+        let minutes=u32::try_from(total/60_000).map_err(|_|"fine clock overflow")?;
+        let minute=self.minute.0.checked_add(minutes).ok_or("fine clock overflow")?;
+        Self::new(SimTime(minute),u16::try_from(total%60_000).expect("fraction fits"))
+    }
+}
+impl From<SimTime> for SimInstant {
+    fn from(minute:SimTime)->Self {Self {minute,subminute_millis:0}}
+}
+impl<'de> Deserialize<'de> for SimInstant {
+    fn deserialize<D:serde::Deserializer<'de>>(deserializer:D)->Result<Self,D::Error> {
+        #[derive(Deserialize)] struct Fields {minute:SimTime,subminute_millis:u16}
+        let fields=Fields::deserialize(deserializer)?;
+        Self::new(fields.minute,fields.subminute_millis).map_err(serde::de::Error::custom)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

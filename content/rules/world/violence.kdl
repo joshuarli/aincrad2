@@ -85,6 +85,7 @@ chronicle "duel-refused" {
     significance 200
     actor "refuser"
     actor "challenger"
+    value "terms" type="number"
     commitment "promise"
     deed "refuser" "duel-refused"
     caused

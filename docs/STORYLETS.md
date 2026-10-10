@@ -215,6 +215,7 @@ An observe storylet is written in the story pack, with a fixture ([STORY.md §4]
 
 - `worldlab run [--seed N] -o <dir>`: a run; `story.pack` carries the observer program and `story-log.bin` holds typed matches derived from its chronicle.
 - `worldlab stories <RUN> [--storylet <name>] [--actor <player>] [--story <DIR> [--overlay <FILE>]...]`: prints the observe matches saved for the run, one JSON object each (storylet, cast, completing event, evidence events, whether it is a repeat, and what it says); `--story` recognises the run again with another tree's patterns.
+- `worldlab stories <RUN> --cards [--storylet <name>]`: each recognised episode told as a card (title, lead, reasons, tier and score); `--cut` counts what reaches some surface and why the rest does not ([STORY.md §4.5](STORY.md#45-episodes-and-cards)).
 - `worldlab stories <RUN> why-not <STORYLET> [--bind VAR=PLAYER]...`: explains how each trigger event matched or where its binding search stopped.
 - `worldlab chronicle <RUN> --kind storylet-offer`: each offer used, with the actor's reasons.
 - `worldlab why <RUN> <EVENT>`: the causal chain behind an event.

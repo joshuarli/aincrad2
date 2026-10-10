@@ -9,7 +9,13 @@ template "felt-mourned" { text "They were mourning {other} at the time." }
 template "felt-strain" { text "By then they were {level}, under {cause}." }
 template "felt-steadied" { text "{other} put heart back into them there." }
 template "felt-eased" { text "Their nerve eased there, with {cause}." }
+// The same feelings from another place in the same hour, which are not said to have been "there".
+template "felt-broke-around" { text "Around then their nerve broke, under {cause}; it left its mark: {mark}." }
+template "felt-held-around" { text "Around then their nerve held, under {cause}." }
+template "felt-steadied-around" { text "Around then {other} put heart back into them." }
+template "felt-eased-around" { text "Around then their nerve eased, with {cause}." }
 template "felt-cause-friend-died" { text "the death of a friend" }
+template "felt-cause-spouse-died" { text "the death of their spouse" }
 template "felt-cause-saw-death" { text "the sight of a death" }
 template "felt-cause-near-death" { text "a brush with death" }
 template "felt-cause-betrayed" { text "betrayal" }

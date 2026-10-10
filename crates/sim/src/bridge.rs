@@ -3,6 +3,7 @@
 //! `Outcome` back as what the fight left on the people who were in it.
 
 mod nerve;
+pub(crate) use nerve::{NervePublication,NerveSource};
 mod guilds;
 
 use a2_content::runtime::*;
@@ -249,7 +250,7 @@ pub enum FightResult {Won,Fled,Defeated,Stalemate}
 /// XP multipliers and loot ownership belong to world state.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct FightRecord {
-    pub id:FightId,pub time:SimTime,pub episode:EpisodeId,pub encounter_index:u16,
+    pub id:FightId,pub started:SimTime,pub time:SimTime,pub episode:EpisodeId,pub encounter_index:u16,
     pub location:LocationId,pub raid:Option<RaidId>,
     /// The expedition it was fought on: none for a fight between two people in a safe place.
     pub expedition:Option<ExpeditionId>,pub monster:MonsterId,pub count:u16,
@@ -267,6 +268,7 @@ pub struct FightRecord {
     /// The choices made in it by whoever chose for themself, in the order they were made.
     /// Everyone else fought by habit, which needs no record.
     pub choices:Vec<(ActorId,a2_battle::ActionIntent)>,
+    pub boundaries:Vec<a2_battle::engine::BoundaryReceipt>,
     /// XP and loot actually awarded after the fight, ordered by recipient.
     pub rewards:Vec<FightReward>,
 }
@@ -323,6 +325,29 @@ impl a2_battle::Decider for Chosen<'_> {
 impl FightRecord {
     /// The fight again, from what went into it and the choices made in it.
     pub fn resolve(&self,pack:&BattlePack,recorder:a2_battle::Recorder)->a2_battle::Outcome {
+        if !self.boundaries.is_empty() {
+            let mut engine=a2_battle::Battle::new(pack,&self.setup,recorder);
+            let mut choosers:Vec<_>=self.choices.iter().map(|(actor,_)|*actor).collect();choosers.sort();choosers.dedup();
+            let mut deciders=Chosen::new(pack,&choosers,self.choices.iter().cloned());
+            let mut next=0;
+            loop {
+                if let Some(boundary)=self.boundaries.get(next) {
+                    assert!(engine.state().next_event<=boundary.event_watermark,"encounter boundary follows an exact event frontier");
+                    let occurrences=engine.occurrence_watermark();assert!(occurrences<=boundary.occurrence_watermark,"encounter boundary follows an exact occurrence frontier");
+                    // Silent native work can share the receipt's event watermark.
+                    // Finish earlier ticks before injecting the recorded boundary.
+                    if engine.state().next_event==boundary.event_watermark&&occurrences==boundary.occurrence_watermark&&engine.next_tick().is_none_or(|tick|tick>=boundary.tick) {engine.apply_boundary(boundary.tick,boundary.event.clone()).expect("retained encounter boundary is valid");next+=1;continue;}
+                }
+                match engine.advance_through(u32::MAX,1) {
+                    a2_battle::engine::BoundedStep::Need(request)=>{
+                        let intent=a2_battle::Deciders::decider(&mut deciders,request.actor).choose(&request.view);
+                        engine.submit(request.actor,intent).expect("retained encounter intent is legal");
+                    },
+                    a2_battle::engine::BoundedStep::Done(outcome)=>{assert_eq!(next,self.boundaries.len(),"all encounter boundaries were applied");assert!(deciders.waiting.is_none(),"retained encounter holds every submitted choice");return *outcome;},
+                    a2_battle::engine::BoundedStep::Yield {..}=>{},
+                }
+            }
+        }
         if self.choices.is_empty() {return crate::allocation::phase(crate::allocation::Phase::Fight, || a2_battle::resolve(pack,&self.setup,&mut a2_battle::Doctrine::new(pack),recorder));}
         let mut choosers:Vec<ActorId>=self.choices.iter().map(|(actor,_)|*actor).collect();choosers.sort();choosers.dedup();
         let mut deciders=Chosen::new(pack,&choosers,self.choices.iter().cloned());
@@ -594,9 +619,13 @@ impl World {
     /// Reads one person's carryover as hit points and new injuries. Only the change in
     /// vitality is converted, so nothing is lost to rounding by merely having fought.
     pub(crate) fn aftermath(&self,id:PlayerId,carry:&Carryover,entered:&CombatantSetup,origins:&[WoundOrigin])->Aftermath {
+        self.aftermath_at_hp(id,carry,entered,origins,self.players[id.index()].body.hp)
+    }
+
+    pub(crate) fn aftermath_at_hp(&self,id:PlayerId,carry:&Carryover,entered:&CombatantSetup,origins:&[WoundOrigin],starting_hp:u32)->Aftermath {
         let (pack,bridge,body)=(&self.battle,self.bridge(),&self.players[id.index()].body);
         let change=mul_div(i64::from(carry.vitality-carry.vitality_start),i64::from(body.hp_max),i64::from(carry.vitality_max.max(1)));
-        let hp=if carry.alive {u32::try_from((i64::from(body.hp)+change).clamp(1,i64::from(body.hp_max))).expect("clamped")}else{0};
+        let hp=if carry.alive {u32::try_from((i64::from(starting_hp)+change).clamp(1,i64::from(body.hp_max))).expect("clamped")}else{0};
         // What was carried in comes back out with everything new; take the old away one for one.
         let mut old:Vec<Injury>=entered.injuries.clone();let mut fresh=Vec::new();
         for injury in &carry.injuries {
@@ -610,7 +639,7 @@ impl World {
         }
         // A made part that went in and is not worn coming out was knocked off, or went with the limb above it.
         let unmade=entered.injuries.iter().filter(|injury|injury.prosthetic.is_some()&&!carry.injuries.iter().any(|after|after.part==injury.part&&after.prosthetic.is_some())).map(|injury|injury.part.0).collect();
-        Aftermath {hp,harm:body.hp.saturating_sub(hp),fresh,unmade}
+        Aftermath {hp,harm:starting_hp.saturating_sub(hp),fresh,unmade}
     }
 
     /// The parts of a person's body that hang below `part`.
@@ -635,11 +664,12 @@ impl World {
     pub(crate) fn wear_equipment(&mut self,id:PlayerId,location:LocationId,carry:&Carryover,entered:&CombatantSetup) {
         let worn:Vec<_>=entered.equipment.iter().filter_map(|gear|gear.provenance.checked_sub(1).map(ItemId)).collect();
         for item in worn {
-            assert_eq!(self.items[item.index()].owner,crate::state::ItemOwner::Player(id),"battle gear belongs to its entrant");
+            assert!(!self.players[id.index()].is_alive()||self.items[item.index()].owner==crate::state::ItemOwner::Player(id),"live battle gear belongs to its entrant");
             let wear=self.gear_wear(item,carry,entered);
             self.items[item.index()].durability-=wear;
-            if !carry.equipment.iter().any(|gear|gear.provenance==item.0+1) {self.transfer_item(item,crate::state::ItemOwner::Location(location));}
+            if self.items[item.index()].owner==crate::state::ItemOwner::Player(id)&&!carry.equipment.iter().any(|gear|gear.provenance==item.0+1) {self.transfer_item(item,crate::state::ItemOwner::Location(location));}
         }
+        if !self.players[id.index()].is_alive() {return;}
         let mounts=carry.equipment.iter().filter_map(|gear|gear.provenance.checked_sub(1).map(|raw|(ItemId(raw),crate::fighting::EquippedMount {slot:gear.slot,part:gear.part,visor_open:gear.visor_open}))).collect::<Vec<_>>();
         self.players[id.index()].fighting.equipment=mounts;
         self.players[id.index()].fighting.equipment.sort_by_key(|(item,_)|*item);
@@ -667,6 +697,7 @@ impl World {
         let (now,fade)=(self.time,i64::from(self.bridge().stress_fade.max(0)));
         for raw in 0..self.players.len() {
             let id=self.players[raw].id;
+            if self.encounter_for(id).is_some() {continue;}
             // Someone who mourns, or wants what they have come to depend on, does not settle.
             let (mending,easing)=(self.rate(id,Stat::MendingRate),if self.stress_held(id) {0} else {self.rate(id,Stat::StressFade)});
             let pack=&self.battle;
@@ -752,7 +783,7 @@ impl World {
             // The result is the first of the two's: they landed the blow, or broke off, or neither did.
             let result=match winner {Some(winner) if winner==pair[0]=>FightResult::Won,Some(_)=>FightResult::Fled,None=>FightResult::Stalemate};
             if self.tuning_trace.is_some() {self.tuning_duel(id,Some(episode),&pair,location,&outcome,winner);}
-            self.retain_fight(FightRecord {id,time:self.time,episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup,result,rewards:Vec::new(),events:Vec::new(),significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices:Vec::new()});
+            self.retain_fight(FightRecord {boundaries:Vec::new(),id,started:self.time,time:self.time,episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup,result,rewards:Vec::new(),events:Vec::new(),significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices:Vec::new()});
         }
         if !kept&&self.tuning_trace.is_some() {self.tuning_duel(id,None,&pair,location,&outcome,winner);}
         Some(crate::life::leisure::Bout {winner,fight:(kept&&self.fights.iter().any(|fight|fight.id==id)).then_some(id)})
@@ -793,7 +824,7 @@ impl World {
             // its record counts the boss alone; any other fight enters exactly its creatures.
             let creatures=fight.setup.combatants.len().checked_sub(fight.players.len());
             let entered=match fight.boss {Some(_)=>creatures.is_some_and(|creatures|creatures>=usize::from(fight.count)),None=>creatures==Some(usize::from(fight.count))};
-            if fight.id.0>=self.fight_count||fight.time>self.time||fight.location.index()>=self.locations.len()||!bout&&fight.monster.index()>=self.content.monsters.len()||bout&&(fight.players.len()!=2||fight.boss.is_some())||fight.significance==0
+            if fight.id.0>=self.fight_count||fight.started>fight.time||fight.time>self.time||fight.location.index()>=self.locations.len()||!bout&&fight.monster.index()>=self.content.monsters.len()||bout&&(fight.players.len()!=2||fight.boss.is_some())||fight.significance==0
                 ||fight.raid.is_some_and(|raid|raid.index()>=self.raids.len())||fight.players.is_empty()||fight.players.windows(2).any(|pair|pair[0]>=pair[1])
                 ||fight.players.iter().any(|player|player.index()>=self.players.len())||!entered
                 ||fight.events.windows(2).any(|pair|pair[0]>=pair[1])||fight.rewards.windows(2).any(|pair|pair[0].player>=pair[1].player) {
@@ -813,7 +844,7 @@ impl World {
                 }) {return Err("kept fight reward receipt violated".into());}
             }
             for &id in &fight.events {
-                if !self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time==fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}
+                if !self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time>=fight.started&&event.time<=fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}
             }
             fight.setup.validate(&self.battle).map_err(|error|format!("kept fight setup: {error}"))?;
             // The record is the fight: resolving it again must end in the state it ended in.

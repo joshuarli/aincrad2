@@ -209,8 +209,8 @@ storylet "the-leader-they-stopped-following" {
 }
 fixture "the-leader-they-stopped-following" {
     event "collapse" kind="fight-collapse" day=1 { leader 1; companions 2 3 }
-    event "left" kind="party-left" day=3 { leaver 2; because "collapse" }
-    event "unrelated" kind="party-left" day=4 { leaver 3 }
+    event "left" kind="party-left" day=3 { leaver 2; hunts 0; came-apart 1; because "collapse" }
+    event "unrelated" kind="party-left" day=4 { leaver 3; hunts 0; came-apart 1 }
     expect "left" 1 2
     miss "unrelated" at="lost"
 }

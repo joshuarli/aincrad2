@@ -1,5 +1,45 @@
 # worldlab: chronicle, inspection, experiments
 
+`worldlab experiment freeze PLAN.json -o BUNDLE` freezes identified releases,
+the consumer executable and a complete digested experiment request.
+`worldlab experiment run BUNDLE -o OUTPUT` executes that request offline;
+`worldlab experiment report BUNDLE OUTPUT` checks retained outputs and rebuilds
+machine-readable `evidence.json`. These commands also work in the source-free
+consumer build. The [experiment contract and JSON example](../experiments/README.md)
+describe fresh confirmation seeds, explicit gates and complete failure accounting.
+
+`worldlab session run SCENARIO.json --release PATH -o OUTPUT` drives the same
+`GameSession` used by the native service with virtual simulation time. A strict
+scenario contains `format: 1`, a canonical unsigned decimal-string `seed`
+(such as `"42"` or `"18446744073709551615"`), `horizon` (minute and subminute milliseconds),
+positive `work_budget`, and an explicit `inputs` array of normalized authoritative
+inputs with positive increasing orders and a required `after` causal work ordinal.
+Upfront virtual inputs use `after: 0`; admitted live inputs retain the session
+position that preceded admission, including work at the same simulation instant.
+Work budgets change how often the host
+yields; they do not change causal order. Inputs may remain queued beyond the
+requested horizon and remain part of the complete checkpoint digest.
+
+[`session-delay.json`](../experiments/session-delay.json) takes control of two
+actors, leaves one silent and sends the other an invalid opportunity after a
+delay. The rejection is retained in the trace while the world keeps advancing.
+It requires a release with at least two people. Run it with:
+
+```sh
+worldlab session run experiments/session-delay.json --release dist/baseline.a2 -o sessions/delay
+worldlab session verify sessions/delay
+```
+
+Session archives have their own versioned `session.json`, copied release,
+`scenario.json`, `initial.bin`, `final.bin` and `outcomes.json`. The binding names
+the release, engine, recorded executable, scenario digest, committed instant,
+and complete initial/final session digests. `session verify` independently
+recreates the initial state and input trace, restores and continues the initial
+checkpoint, and restores the final checkpoint; all three executions must agree
+on the complete digest and input outcomes. Move the archive without source
+content and verify it with a compatible source-free consumer. A paused scenario
+may commit before its requested horizon; the archive reports the actual instant.
+
 `worldlab` runs simulations, reads their histories, explains outcomes, and
 compares rule sets across many seeds. `cargo run -q -p a2-worldlab -- --help`
 lists every command and flag; this document says what each does.
@@ -262,7 +302,7 @@ fight is the fight's `Setup`, the choices made in it and the digest of its final
 state: resolving the setup again under the run's battle pack reproduces the log
 and trace, and that is how every reader gets them. What is kept and how many is
 in [BATTLE.md](BATTLE.md#kept-fights); the boss attempt is in
-[floor1.md §11](floor1.md#11-the-boss). Kept fights carry explicit chronicle
+[Floor 1, the boss attempt](floors/01-town-of-beginnings.md#the-boss-attempt). Kept fights carry explicit chronicle
 event IDs (not array offsets), and a boss attempt's chronicle events (the
 attempt, each surprise, the retreat or clear, the last attack) are among them.
 
@@ -282,7 +322,7 @@ an unknown command or option is an error). Commands:
   budgets), `batch` (`--metrics-only` saves the runs and metrics and skips the
   biography review and the evaluation), `play` (the text client, which reads an
   observation out in words or, with `--json`, prints it as the protocol carries it;
-  [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
+  [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)).
 - Read a run: `history` (§9), `keep-decisions` (§9), `verify`, `summary`, `stuck`,
   `weekly` (§10), `guilds`, `bio`, `sample`, `prose`, `motive`, `notable`, `player`, `chronicle`,
   `item`, `fact`, `rel`, `stories`, `why`, `trace`.
@@ -950,7 +990,7 @@ review of biographies. The decision is recorded in [DECISIONS.md](DECISIONS.md).
 | Gate | Passes when | How it is evaluated |
 |---|---|---|
 | `native_determinism` | the same seed gives an identical world hash from two separate native runs | `cargo xtask determinism` runs each determinism seed twice in separate processes; the batch evaluation also simulates every seed again in-process and compares the final hash |
-| `replay` | a run replays from its initial snapshot and input log to its stored hash | the evaluation replays every saved run; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client (`experiments/external_replay.py`, [protocol.md §6](protocol.md#external-replay-check)) and reads `pending-local-scripted-inputs` here |
+| `replay` | a run replays from its initial snapshot and input log to its stored hash | the evaluation replays every saved run; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client (`experiments/external_replay.py`, [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)) and reads `pending-local-scripted-inputs` here |
 | `speed` | every run of the batch under 5,000,000 µs | elapsed simulation time of each run; `pending-release-build` unless worldlab was built in the `release` profile, and `pending-uninstrumented-build` when an audit feature is enabled |
 | `memory` | the sampled peak allocation bound under 393,216 bytes (384 KiB) per player | content and all world state except chronicle backing, sampled at the start, daily and at the end, so it can miss an intra-day peak ([architecture.md](architecture.md#11-memory-budget-per-player)) |
 | `chronicle` | the largest `chronicle_storage_bytes_per_player_day` under 2,048 | the lossless encoded history, including the codec envelope and every dictionary; raw postcard size remains a diagnostic |

@@ -243,9 +243,9 @@ pub fn blocks(html:&str)->Vec<Block> {
                     }
                 } else if in_gutter {current.gutter.push_str(&text);}
                 else {
-                    current.text.push_str(&text);
-                    let why=stack.iter().rev().find_map(|open|open.link).and_then(|index|current.links.get(index)).is_some_and(|link|is_why(&link.target));
-                    if why {current.marked.push('\u{2}');} else {current.marked.push_str(&text);}
+                    // A link that opens the reasons behind a line is a button on the page, not a word of it: it cuts the line and says nothing.
+                    let why=stack.iter().rev().find_map(|open|open.link).and_then(|index|current.links.get(index)).is_some_and(|link|is_why(&link.target)||link.target.starts_with('d')&&text.trim()=="?");
+                    if why {current.marked.push('\u{2}');} else {current.text.push_str(&text);current.marked.push_str(&text);}
                     if let Some(index) = stack.iter().rev().find_map(|open|open.link) {if let Some(link)=current.links.get_mut(index) {link.label.push_str(&text);}}
                 }
             }
@@ -316,7 +316,7 @@ mod tests {
     fn a_paragraph_of_told_lines_is_cut_at_its_reasons_links_and_chips() {
         let found=blocks("<p><span class=\"day\">Days 1–4</span>First line. <a data-ref=\"y12\">why</a> Second line, with Kibaou. <span class=\"fights\"><a data-ref=\"x3\">Outing</a></span> Third. <a data-ref=\"y13\">why</a></p>");
         assert_eq!(lines_of(&found[0]),["First line.","Second line, with Kibaou.","Third."]);
-        assert!(found[0].text.contains("why"),"the reader still sees the glyph");
+        assert!(!found[0].text.contains("why"),"the button is not a word of the line: {}",found[0].text);
     }
 
     #[test]

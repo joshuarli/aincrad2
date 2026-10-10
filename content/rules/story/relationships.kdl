@@ -49,7 +49,6 @@ storylet "vow-broken-after-the-wedding" {
     cooldown-minutes 20160
     told "u" "Broke the marriage vow made with {s} on day {wed.day}, with {l}." many="Broke the marriage vow {count} times, the latest on day {last-day}."
     told "s" "Was married to {u} on day {wed.day}, and the vow was broken with {l}." many="Had the marriage vow broken against them {count} times, the latest on day {last-day}."
-    history "consequences" "{u} married {s} on day {wed.day} and broke the vow with {l} on day {breach.day}."
 }
 fixture "vow-broken-after-the-wedding" {
     event "wed" kind="wedding" day=1 { first_spouse 1; second_spouse 2; promise 0; bond 0; }
@@ -73,7 +72,6 @@ storylet "vow-broken-after-the-wedding-by-the-second-spouse" {
     cooldown-minutes 20160
     told "u" "Broke the marriage vow made with {s} on day {wed.day}, with {l}." many="Broke the marriage vow {count} times, the latest on day {last-day}."
     told "s" "Was married to {u} on day {wed.day}, and the vow was broken with {l}." many="Had the marriage vow broken against them {count} times, the latest on day {last-day}."
-    history "consequences" "{u} married {s} on day {wed.day} and broke the vow with {l} on day {breach.day}."
 }
 fixture "vow-broken-after-the-wedding-by-the-second-spouse" {
     event "wed" kind="wedding" day=1 { first_spouse 2; second_spouse 1; promise 0; bond 0; }
@@ -85,6 +83,111 @@ fixture "vow-broken-after-the-wedding-by-the-second-spouse" {
     miss "again" at="unless breached-already"
     miss "other-marriage" at="wed"
     miss "with-the-spouse" at="breach"
+}
+
+// A vow broken and found out. The wedding and the breach of its vow are joined by the marriage's bond, and the
+// breach to the hearing by the cause the hearing cites. However many came to hear of it within a fortnight, and
+// whoever's breach it traced to, it is one episode of one marriage.
+// The wedding names its spouses in no meaningful order, so there is one storylet for each place the unfaithful one may stand.
+storylet "vow-broken-and-found-out" {
+    kind "observe"
+    form "episode"
+    family "love"
+    stakes 700
+    identity "u" "s"
+    episode-gap days=14
+    role "unfaithful" "u"
+    role "spouse" "s"
+    role "lover" "l"
+    role "hearer" "h" many=4
+    stage "wed" { phase "setup"; kind "wedding"; bind "first_spouse" "u"; bind "second_spouse" "s"; bind "bond" "b"; where "ne(u, s)"; }
+    // Breaches of the same marriage by the same one before this one: what makes it a habit and not a slip.
+    stage "habit" { phase "setup"; optional; many; kind "fidelity-breached"; bind "unfaithful" "u"; bind "bond" "b"; }
+    stage "breach" { phase "act"; kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; bind "bond" "b"; where "ne(l, s)"; }
+    stage "heard" { phase "complication"; many; kind "affair-discovered"; bind "learner" "h"; bind "accused" "u"; bind "lover" "l"; because "breach"; }
+    weight 900
+    title "{unfaithful}, {spouse} and the marriage vow"
+    lead "{unfaithful} married {spouse} on day {wed.day} and, {breach.since wed}, broke the vow with {lover} in {breach.place}; {hearer} heard of it."
+    dek "Word of it reached {#heard.count person|people} by day {heard.last-day}."
+    why "precedent" from="habit" "It was not the first: {#habit.count earlier breach|earlier breaches} of that vow, the first on day {habit.first-day}."
+    why "motive" from="breach" "{breach.reasons}"
+    why-gap "Nothing recorded says what led them to it."
+    history "consequences" "{u} married {s} on day {wed.day} and broke the vow with {l} on day {breach.day}."
+}
+fixture "vow-broken-and-found-out" {
+    event "wed" kind="wedding" day=1 { first_spouse 1; second_spouse 2; promise 0; bond 0; }
+    event "wed-too" kind="wedding" day=1 minute=5 { first_spouse 12; second_spouse 11; promise 1; bond 1; }
+    event "spouse-first" kind="fidelity-breached" day=2 { unfaithful 2; lover 6; bond 0; }
+    event "other-spouse-first" kind="fidelity-breached" day=2 minute=5 { unfaithful 11; lover 13; bond 1; }
+    event "slip" kind="fidelity-breached" day=3 { unfaithful 1; lover 4; bond 0; }
+    event "breach" kind="fidelity-breached" day=5 { unfaithful 1; lover 3; bond 0; }
+    event "heard" kind="affair-discovered" day=6 { learner 7; accused 1; lover 3; evidence 0; because "breach" }
+    event "heard-too" kind="affair-discovered" day=6 minute=5 { learner 8; accused 1; lover 3; evidence 0; because "breach" }
+    event "rumour" kind="affair-discovered" day=7 { learner 9; accused 1; lover 3; evidence 1 }
+    event "other-breach" kind="fidelity-breached" day=8 { unfaithful 12; lover 14; bond 1; }
+    event "heard-of-the-other" kind="affair-discovered" day=9 { learner 15; accused 12; lover 14; evidence 0; because "other-breach" }
+    event "much-later" kind="fidelity-breached" day=60 { unfaithful 1; lover 5; bond 0; }
+    event "heard-much-later" kind="affair-discovered" day=61 { learner 7; accused 1; lover 5; evidence 0; because "much-later" }
+    expect "heard" 1 2
+    expect "heard-of-the-other" 12 11
+    expect "heard-much-later" 1 2
+    expect-lead "heard" "p1 married p2 on day 1 and, four days later, broke the vow with p3 in Town of Beginnings; p7 and p8 heard of it."
+    expect-why "heard" "It was not the first: one earlier breach of that vow, the first on day 3."
+    expect-lead "heard-much-later" "p1 married p2 on day 1 and, 59 days later, broke the vow with p5 in Town of Beginnings; p7 heard of it."
+    expect-why "heard-much-later" "It was not the first: two earlier breaches of that vow, the first on day 3."
+    miss "heard-too" at="episode"
+    miss "rumour" at="breach"
+    miss-why "heard-of-the-other" from="habit"
+}
+
+storylet "vow-broken-and-found-out-by-the-second-spouse" {
+    kind "observe"
+    form "episode"
+    family "love"
+    stakes 700
+    identity "u" "s"
+    episode-gap days=14
+    role "unfaithful" "u"
+    role "spouse" "s"
+    role "lover" "l"
+    role "hearer" "h" many=4
+    stage "wed" { phase "setup"; kind "wedding"; bind "first_spouse" "s"; bind "second_spouse" "u"; bind "bond" "b"; where "ne(u, s)"; }
+    stage "habit" { phase "setup"; optional; many; kind "fidelity-breached"; bind "unfaithful" "u"; bind "bond" "b"; }
+    stage "breach" { phase "act"; kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; bind "bond" "b"; where "ne(l, s)"; }
+    stage "heard" { phase "complication"; many; kind "affair-discovered"; bind "learner" "h"; bind "accused" "u"; bind "lover" "l"; because "breach"; }
+    weight 900
+    title "{unfaithful}, {spouse} and the marriage vow"
+    lead "{unfaithful} married {spouse} on day {wed.day} and, {breach.since wed}, broke the vow with {lover} in {breach.place}; {hearer} heard of it."
+    dek "Word of it reached {#heard.count person|people} by day {heard.last-day}."
+    why "precedent" from="habit" "It was not the first: {#habit.count earlier breach|earlier breaches} of that vow, the first on day {habit.first-day}."
+    why "motive" from="breach" "{breach.reasons}"
+    why-gap "Nothing recorded says what led them to it."
+    history "consequences" "{u} married {s} on day {wed.day} and broke the vow with {l} on day {breach.day}."
+}
+fixture "vow-broken-and-found-out-by-the-second-spouse" {
+    event "wed" kind="wedding" day=1 { first_spouse 2; second_spouse 1; promise 0; bond 0; }
+    event "wed-too" kind="wedding" day=1 minute=5 { first_spouse 11; second_spouse 12; promise 1; bond 1; }
+    event "spouse-first" kind="fidelity-breached" day=2 { unfaithful 2; lover 6; bond 0; }
+    event "other-spouse-first" kind="fidelity-breached" day=2 minute=5 { unfaithful 11; lover 13; bond 1; }
+    event "slip" kind="fidelity-breached" day=3 { unfaithful 1; lover 4; bond 0; }
+    event "breach" kind="fidelity-breached" day=5 { unfaithful 1; lover 3; bond 0; }
+    event "heard" kind="affair-discovered" day=6 { learner 7; accused 1; lover 3; evidence 0; because "breach" }
+    event "heard-too" kind="affair-discovered" day=6 minute=5 { learner 8; accused 1; lover 3; evidence 0; because "breach" }
+    event "rumour" kind="affair-discovered" day=7 { learner 9; accused 1; lover 3; evidence 1 }
+    event "other-breach" kind="fidelity-breached" day=8 { unfaithful 12; lover 14; bond 1; }
+    event "heard-of-the-other" kind="affair-discovered" day=9 { learner 15; accused 12; lover 14; evidence 0; because "other-breach" }
+    event "much-later" kind="fidelity-breached" day=60 { unfaithful 1; lover 5; bond 0; }
+    event "heard-much-later" kind="affair-discovered" day=61 { learner 7; accused 1; lover 5; evidence 0; because "much-later" }
+    expect "heard" 1 2
+    expect "heard-of-the-other" 12 11
+    expect "heard-much-later" 1 2
+    expect-lead "heard" "p1 married p2 on day 1 and, four days later, broke the vow with p3 in Town of Beginnings; p7 and p8 heard of it."
+    expect-why "heard" "It was not the first: one earlier breach of that vow, the first on day 3."
+    expect-lead "heard-much-later" "p1 married p2 on day 1 and, 59 days later, broke the vow with p5 in Town of Beginnings; p7 heard of it."
+    expect-why "heard-much-later" "It was not the first: two earlier breaches of that vow, the first on day 3."
+    miss "heard-too" at="episode"
+    miss "rumour" at="breach"
+    miss-why "heard-of-the-other" from="habit"
 }
 
 storylet "faithful-care" {
@@ -120,7 +223,6 @@ storylet "affair-learned" {
     cooldown-minutes 43200
     told "p" "Learned that {u} had broken a marriage vow with {l}." many="Learned of {count} broken marriage vows, the latest on day {last-day}."
     told "u" "The affair with {l} became known to {p}." many="Saw their affairs become known to {count} people, the latest on day {last-day}."
-    history "consequences" "{p} learned of {u}'s affair with {l} on day {learned.day}."
 }
 fixture "affair-learned" {
     event "hidden" kind="fidelity-breached" day=1 { unfaithful 1; lover 2; bond 0; }

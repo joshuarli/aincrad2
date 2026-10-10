@@ -146,6 +146,7 @@ impl World {
         if self.weather_day.is_some_and(|previous|previous<day) {self.weather_history[1]=self.weather_history[0];self.weather_history[0]=Some(self.weather);}
         self.weather_day=Some(day);
         self.weather=self.drawn_weather();
+        self.sync_encounter_weather();
         let content=self.content.clone();
         let rules=&content.leisure;
         let today=self.time.day();
@@ -223,6 +224,7 @@ impl World {
     pub(crate) fn strain_felt_caused(&mut self,player:PlayerId,cause:StressCauseId,felt:i64,event:Option<EventId>) {
         if felt<=0||!self.players[player.index()].is_alive() {return;}
         if self.nerve_mark(player,a2_content::NerveEffect::Cold)&&matches!(self.content.stress_causes[cause.index()].name.as_str(),"friend-died"|"saw-death") {return;}
+        if self.encounter_felt_stress(player,i32::try_from(felt.min(i64::from(u16::MAX))).expect("felt stress fits the world gauge domain"),Some(cause),event) {return;}
         let top=i64::from(self.stress_top());
         if self.players[player.index()].nerve.course.reprieve_until>self.time {return;}
         let before=self.players[player.index()].nerve.stress;
@@ -265,7 +267,8 @@ impl World {
             _=>return,
         };
         let mut actors=vec![by];actors.extend(others.iter().copied().take(1));
-        self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::OutingBroken {absentee:receipt_actors.next().expect("receipt requires absentee"),waiter:receipt_actors.next(),outing:commitment,pastime};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);
+        let evidence=self.absence_evidence(by);
+        self.record_with_evidence({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::OutingBroken {absentee:receipt_actors.next().expect("receipt requires absentee"),waiter:receipt_actors.next(),outing:commitment,pastime};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location,evidence,None);
     }
     pub(crate) fn known_loss(&mut self,id:PlayerId,dead:PlayerId) {
         let content=self.content.clone();let Some(grief)=&content.leisure.grief else {return;};
@@ -1269,6 +1272,23 @@ mod tests {
         world.run_until(SimTime(120));
         assert!(world.standing.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
         assert_eq!((stresses(&world),told(&world,ChronicleName::OutingBroken).len(),told(&world,ChronicleName::CommitmentBroken).len()),(vec![0,0],0,0));
+    }
+
+    #[test]
+    fn whoever_did_not_come_is_recorded_with_the_plan_that_kept_them_and_the_company_they_like() {
+        let mut world=world(2);
+        let window=Window {start:SimTime(60),end:SimTime(120)};
+        agreed(&mut world,P[0],P[1],Proposal::Outing {pastime:DRINKING,at:TOWN,window});
+        world.players[1].body.location=FIELD;
+        world.players[1].mind.traits=vec![a2_protocol::TraitStatus {kind:TraitId(1),value:Permille::new(400)}];
+        let plan=[a2_protocol::Reason {reference:a2_protocol::ReasonRef::Trait(TraitId(0)),weight:300},a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(EventId(0)),weight:1000}];
+        world.players[1].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:a2_base::FixedVec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:plan.into_iter().collect()}).into();
+        world.run_until(SimTime(120));
+        let broken=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::OutingBroken)).expect("the outing was not kept");
+        assert_eq!(broken.reasons,vec![
+            a2_protocol::Reason {reference:a2_protocol::ReasonRef::Trait(TraitId(0)),weight:300},
+            a2_protocol::Reason {reference:a2_protocol::ReasonRef::Trait(TraitId(1)),weight:-400},
+        ],"the plan they were on is for staying away and the company they like is against; the plan's own causes are not reasons here");
     }
 
     #[test]

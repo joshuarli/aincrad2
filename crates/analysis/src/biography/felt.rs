@@ -1,7 +1,7 @@
 //! A feeling told beside a line of a life: only where the person's own event, close to the line's
 //! event, records it, and only in the words the telling pack authors.
 use std::collections::BTreeSet;
-use a2_base::{calibration::highlights as weigh,ids::{EventId,PlayerId}};
+use a2_base::ids::{EventId,PlayerId};
 use a2_content::runtime::ChronicleName;
 use crate::{highlights::{self,Felt},told::{Entity,Told}};
 use super::{BiographyLine,Context};
@@ -12,18 +12,37 @@ impl Context<'_> {
     pub(super) fn felt_near(&self,player:PlayerId,line:&BiographyLine)->Option<Felt> {
         if line.tally {return None;}
         let anchor=self.lead(line)?;
-        // A feeling is told beside what put something at stake, and only one the pack has words for.
-        if self.stakes(anchor)<weigh::MANDATORY_STAKES||self.is_reaction(anchor)||self.content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Death) {return None;}
-        let sayable=|felt:&Felt|felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name)));
+        // A feeling is told beside a line that is not itself a reaction or a death, and only one the pack has words for.
+        if self.is_reaction(anchor)||self.content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Death) {return None;}
+        // Mourning the spouse whose death the line tells is the line again, not a feeling beside it.
+        let widowing=(self.content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Widowed)).then(||anchor.actors.get(1).copied()).flatten();
+        let sayable=|felt:&Felt|!matches!(felt,Felt::Mourned {of,..} if Some(*of)==widowing)&&felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name)));
         highlights::felt_near(self.content,player,self.events[player.index()].iter().map(|(event,_)|*event),anchor,sayable)
     }
+    /// The feeling a line is itself, where its lead event is a recorded reaction of the person's: a break or a hold, a
+    /// mourning, a heartening. The line says it in its own words, so it has no clause beside it, and the event it rests on is the feeling's.
+    pub(super) fn own_felt(&self,player:PlayerId,line:&BiographyLine)->Option<Felt> {
+        if line.tally {return None;}
+        let lead=self.lead(line)?;
+        if !self.is_reaction(lead) {return None;}
+        highlights::felt_of(self.content,player,self.events[player.index()].iter().map(|(event,_)|*event),lead)
+            .filter(|felt|felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name))))
+    }
     /// The line with its felt clause, where it has one; the clause's event is among what the line rests on.
-    pub(super) fn felt(&self,player:PlayerId,mut line:BiographyLine,told:&mut BTreeSet<EventId>)->BiographyLine {
+    /// `told` is the events whose feeling the life has told, and `said` the clauses it has said: the same feeling in the same words is not said twice.
+    pub(super) fn felt(&self,player:PlayerId,mut line:BiographyLine,told:&mut BTreeSet<EventId>,said:&mut BTreeSet<String>)->BiographyLine {
         let Some(felt)=self.felt_near(player,&line).filter(|felt|!told.contains(&felt.event())) else {return line;};
+        // "There" is said only where the line names a place and the feeling was recorded in it; otherwise the feeling is said as around then.
+        let named_place=line.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_)));
+        let there=named_place&&self.lead(&line).zip(self.event(felt.event())).is_some_and(|(anchor,own)|highlights::is_there(own,anchor));
+        // Beside a widowing the death a nerve gave way or held under is the spouse's: the one friend who died then.
+        let spouse=self.lead(&line).is_some_and(|anchor|self.content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Widowed));
+        let clause=self.felt_told(felt,there,spouse);
+        if !said.insert(clause.text.clone()) {return line;}
         told.insert(felt.event());
         let mut told=Told {text:std::mem::take(&mut line.text),mentions:std::mem::take(&mut line.mentions)};
         told.push(" ");
-        told.push(self.felt_told(felt));
+        told.push(clause);
         line.text=told.text;line.mentions=told.mentions;
         if !line.evidence.contains(&felt.event()) {line.evidence.push(felt.event());}
         line.felt=Some(felt);
@@ -34,17 +53,19 @@ impl Context<'_> {
         let name=&self.content.stress_causes[cause.index()].name;
         self.authored(&format!("felt-cause-{name}")).text.as_str().into()
     }
-    fn felt_told(&self,felt:Felt)->Told {
+    fn felt_told(&self,felt:Felt,there:bool,spouse:bool)->Told {
+        let named=|name:&str|if there {name.to_owned()} else {format!("{name}-around")};
+        let cause_phrase=|cause:a2_base::ids::StressCauseId|if spouse&&self.content.stress_causes[cause.index()].name=="friend-died" {self.authored("felt-cause-spouse-died").text.as_str().into()} else {self.cause_phrase(cause)};
         match felt {
             Felt::Broke {entry,cause,..}=>{
                 let mark=&self.content.traits[self.content.nerve_entries[entry.index()].mark.index()];
-                self.template("felt-broke",&[("{cause}",self.cause_phrase(cause)),("{mark}",Told::naming(&mark.title.to_lowercase(),Entity::Trait(mark.id)))])
+                self.template(&named("felt-broke"),&[("{cause}",cause_phrase(cause)),("{mark}",Told::naming(&mark.title.to_lowercase(),Entity::Trait(mark.id)))])
             }
-            Felt::Held {cause,..}=>self.template("felt-held",&[("{cause}",self.cause_phrase(cause))]),
+            Felt::Held {cause,..}=>self.template(&named("felt-held"),&[("{cause}",cause_phrase(cause))]),
             Felt::Mourned {of,..}=>self.template("felt-mourned",&[("{other}",self.player(of))]),
-            Felt::Strain {to,cause,..}=>self.template("felt-strain",&[("{level}",self.content.nerve.levels[usize::from(to)-1].title.as_str().into()),("{cause}",self.cause_phrase(cause))]),
-            Felt::Steadied {by,..}=>self.template("felt-steadied",&[("{other}",self.player(by))]),
-            Felt::Eased {cause,..}=>self.template("felt-eased",&[("{cause}",self.cause_phrase(cause))]),
+            Felt::Strain {to,cause,..}=>self.template("felt-strain",&[("{level}",self.content.nerve.levels[usize::from(to)-1].title.as_str().into()),("{cause}",cause_phrase(cause))]),
+            Felt::Steadied {by,..}=>self.template(&named("felt-steadied"),&[("{other}",self.player(by))]),
+            Felt::Eased {cause,..}=>self.template(&named("felt-eased"),&[("{cause}",cause_phrase(cause))]),
         }
     }
 }

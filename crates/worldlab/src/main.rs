@@ -5,6 +5,9 @@ mod client;
 mod reader;
 mod stuck;
 mod experiments;
+mod release_experiments;
+mod json_seed;
+mod session_host;
 #[cfg(feature="authoring")]
 mod exercise;
 mod health;
@@ -83,6 +86,11 @@ Commands:
   verify <RUN>
   health <RUN|BATCH> [--json]
   matrix <PLAN.json>
+  experiment freeze <PLAN.json> -o <BUNDLE>
+  experiment run <BUNDLE> -o <OUTPUT>
+  experiment report <BUNDLE> <OUTPUT>
+  session run <SCENARIO.json> --release <PATH> -o <OUTPUT>
+  session verify <ARCHIVE>
   summary <RUN>
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
@@ -138,7 +146,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -174,6 +182,9 @@ enum Cmd {
     Summary { run:PathBuf },
     Health { root:PathBuf, json:bool },
     Matrix { plan:PathBuf },
+    Experiment {action:String,input:PathBuf,output:PathBuf},
+    SessionRun {scenario:PathBuf,release:PathBuf,output:PathBuf},
+    SessionVerify {archive:PathBuf},
     Guilds { run:PathBuf },
     Stuck { run:PathBuf, at:Option<u32> },
     Weekly { run:PathBuf },
@@ -189,7 +200,7 @@ enum Cmd {
     Fact { run:PathBuf, kind:String, a:String, b:u32 },
     Rel { run:PathBuf, a:String, b:String },
     /// `story` reads the run again with the story pack of another content tree, and the overlays tried on it.
-    Stories { run:PathBuf, storylet:Option<String>, actor:Option<String>, why_not:Option<String>, bindings:Vec<String>, story:Option<PathBuf>, overlay:Vec<PathBuf> },
+    Stories { run:PathBuf, storylet:Option<String>, actor:Option<String>, why_not:Option<String>, bindings:Vec<String>, story:Option<PathBuf>, overlay:Vec<PathBuf>, cards:bool, cut:bool },
     Why { run:PathBuf, event:u32, deep:bool, retell:Retell },
     Trace { run:PathBuf, player:String, from:String, to:String },
     Batch { seeds:String, options:RunOptions, metrics_only:bool },
@@ -268,7 +279,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut seeds,mut bench_players,mut bench_content)=(None::<String>,None::<String>,None::<PathBuf>);
     let mut bench_day_cap=None;let mut explicit_cap=false;
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
-    let mut bindings=Vec::new();let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
+    let mut bindings=Vec::new();let (mut cards_view,mut cut)=(false,false);let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
     let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
@@ -276,7 +287,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         match arg {
             Short('h')|Long("help")=>return Ok(Parsed::Help),
             Value(value)=>values.push(value),
-            Long("release") if runs=>options.release=Some(path(&mut parser)?),
+            Long("release") if runs||name=="session"=>options.release=Some(path(&mut parser)?),
             Long("seed") if runs=>options.seed=numeric(&mut parser,"--seed")?,
             Long("content") if name=="bench"=>bench_content=Some(path(&mut parser)?),
             Long("content") if runs=>{source_flags.push("--content");options.content=path(&mut parser)?;},
@@ -293,7 +304,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("metrics-only") if name=="batch"=>metrics_only=true,
             Long("profile") if runs=>{source_flags.push("--profile");options.profile=Some(text(&mut parser)?);},
             Long("progress") if name=="world"=>progress=true,
-            Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench")=>options.output=Some(path(&mut parser)?),
+            Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session")=>options.output=Some(path(&mut parser)?),
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
             Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep")=>seeds=Some(text(&mut parser)?),
             Long("only") if name=="ablate"=>only=Some(text(&mut parser)?),
@@ -308,6 +319,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("b") if name=="fact"=>b=Some(numeric(&mut parser,"--b")?),
             Long("storylet") if name=="stories"=>storylet=Some(text(&mut parser)?),
             Long("bind") if name=="stories"=>bindings.push(text(&mut parser)?),
+            Long("cards") if name=="stories"=>cards_view=true,
+            Long("cut") if name=="stories"=>cut=true,
             Long("deep") if name=="why"=>deep=true,
             Long("top") if matches!(name.as_str(),"notable"|"episodes"|"motive")=>top=Some(numeric(&mut parser,"--top")?),
             Long("explain") if name=="notable"=>explain=Some(numeric(&mut parser,"--explain")?),
@@ -326,7 +339,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     }
     if options.release.is_some() {
         if let Some(flag)=source_flags.first() {return Err(format!("--release conflicts with {flag}").into());}
-        if !matches!(name.as_str(),"run"|"world"|"batch"|"play") {return Err(format!("--release conflicts with the source authoring command {name}").into());}
+        if !matches!(name.as_str(),"run"|"world"|"batch"|"play"|"session") {return Err(format!("--release conflicts with the source authoring command {name}").into());}
     }
     #[cfg(not(feature="authoring"))]
     {
@@ -351,6 +364,22 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "verify"=>{let [run]=positionals(values,["RUN"])?;Cmd::Verify {run:run.into()}}
         "health"=>{let [root]=positionals(values,["RUN|BATCH"])?;Cmd::Health {root:root.into(),json}}
         "matrix"=>{let [plan]=positionals(values,["PLAN.json"])?;Cmd::Matrix {plan:plan.into()}}
+        "experiment"=>{
+            let (action,input,output)=if values.first().is_some_and(|value|value=="report") {
+                if options.output.is_some() {return Err("experiment report takes an output directory as its last argument".into());}
+                let [action,input,output]=positionals(values,["ACTION","BUNDLE","OUTPUT"])?;(action,input,PathBuf::from(output))
+            } else {let [action,input]=positionals(values,["ACTION","PLAN|BUNDLE"])?;(action,input,required(options.output,"--output")?)};
+            if !matches!(action.as_str(),"freeze"|"run"|"report") {return Err("experiment action must be freeze, run or report".into());}
+            Cmd::Experiment {action,input:input.into(),output}
+        }
+        "session"=>{
+            let [action,input]=positionals(values,["ACTION","SCENARIO|ARCHIVE"])?;
+            match action.as_str() {
+                "run"=>Cmd::SessionRun {scenario:input.into(),release:required(options.release,"--release")?,output:required(options.output,"--output")?},
+                "verify"=>{if options.release.is_some()||options.output.is_some() {return Err("session verify reads the archived release and takes no run options".into());}Cmd::SessionVerify {archive:input.into()}},
+                _=>return Err("session action must be run or verify".into()),
+            }
+        }
         "summary"=>{let [run]=positionals(values,["RUN"])?;Cmd::Summary {run:run.into()}}
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
@@ -377,7 +406,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             if why_not.is_some()&&storylet.is_some(){return Err("use the positional storylet after why-not, not --storylet".into());}
             if why_not.is_none()&&!bindings.is_empty(){return Err("--bind is only valid with stories why-not".into());}
             if story.is_none()&&!options.overlay.is_empty(){return Err("--overlay is tried on the story pack named by --story".into());}
-            Cmd::Stories {run,storylet,actor,why_not,bindings,story,overlay:options.overlay}
+            Cmd::Stories {run,storylet,actor,why_not,bindings,story,overlay:options.overlay,cards:cards_view,cut}
         }
         "why"=>{let [run,event]=positionals(values,["RUN","EVENT"])?;Cmd::Why {run:run.into(),event:number(&event,"<EVENT>")?,deep,retell}}
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
@@ -484,6 +513,9 @@ fn execute(cmd:Cmd)->Result<()> {
             }
         },
         Cmd::Health {root,json}=>health::show(&root,json)?,
+        Cmd::Experiment {action,input,output}=>match action.as_str() {"freeze"=>release_experiments::freeze(&input,&output)?,"run"=>release_experiments::run(&input,&output)?,"report"=>release_experiments::report(&input,&output)?,_=>unreachable!("validated experiment action")},
+        Cmd::SessionRun {scenario,release,output}=>session_host::run(&scenario,&release,&output)?,
+        Cmd::SessionVerify {archive}=>session_host::verify(&archive)?,
         #[cfg(feature="authoring")]
         Cmd::Matrix {plan}=>matrix::run(&plan)?,
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
@@ -543,7 +575,7 @@ fn execute(cmd:Cmd)->Result<()> {
             for (from,to) in [(a,b),(b,a)] {println!("{} -> {}",history::player_name(&saved.world,&saved.content,from),history::player_name(&saved.world,&saved.content,to));
                 if let Some(edge)=saved.world.players[from.index()].relations.iter().find(|r|r.to==to) { print_json(edge)?; } }
             for event in &saved.world.chronicle {if event.actors.contains(&a)&&event.actors.contains(&b) {println!("{}",history::render(&saved.world,&saved.content,event));}} }
-        Cmd::Stories { run,storylet,actor,why_not,bindings,story,overlay } => { let mut saved=storage::load(&run)?; let actor=actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?;
+        Cmd::Stories { run,storylet,actor,why_not,bindings,story,overlay,cards,cut } => { let mut saved=storage::load(&run)?; let actor=actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?;
             // Matches are derived, so a pattern is tried on a finished run by reading it again and simulating nothing.
             #[cfg(feature="authoring")]
             if let Some(tree)=story {
@@ -557,6 +589,9 @@ fn execute(cmd:Cmd)->Result<()> {
                 let answers=saved.story_program.why_not(&name,&events,&bindings)?;
                 if answers.is_empty(){print_json(&serde_json::json!({"storylet":name,"status":"no-trigger-events"}))?;}
                 else{for answer in &answers {print_json(answer)?;}}
+            } else if cards||cut {
+                if cards {a2_worldlab::story_cards::print_cards(&saved,storylet.as_deref())?;}
+                if cut {a2_worldlab::story_cards::print_cut(&saved)?;}
             } else {
                 let teller=stories::Teller {program:&saved.story_program,world:&saved.world,content:&saved.content};
                 for matched in &saved.recognised.matches {
@@ -615,7 +650,7 @@ fn said(teller:&stories::Teller,matched:&a2_story::StoryMatch)->Vec<String> {
 }
 /// A match as a reader of the story log sees it: by its storylet's name.
 fn told_match(story:&a2_story::StoryPack,matched:&a2_story::StoryMatch)->serde_json::Value {
-    serde_json::json!({"storylet":story.definition.patterns[usize::from(matched.pattern)].name,"cast":matched.cast,"completed":matched.completed,"evidence":matched.evidence,"repeat":matched.repeat})
+    serde_json::json!({"storylet":story.definition.patterns[usize::from(matched.pattern)].name,"cast":matched.cast,"completed":matched.completed,"evidence":matched.evidence,"repeat":matched.repeat,"folds":matched.folds.iter().map(|fold|serde_json::json!({"stage":fold.stage,"events":fold.entries.len()})).collect::<Vec<_>>()})
 }
 fn story_bindings(saved:&SavedRun,bindings:&[String])->Result<BTreeMap<String,a2_story::Value>> {
     let person=saved.story_program.domain_id("person").ok_or("story program has no person domain")?;
@@ -699,7 +734,7 @@ fn load_input(options:&RunOptions)->Result<a2_release::LoadedRelease> {
         #[cfg(feature="authoring")]
         ContentInput::Source(options)=>a2_cardinal::release::compile_release(a2_cardinal::release::BuildOptions {
             world:options.content.clone(),battle:options.battle_content.clone(),narration:options.battle_text.clone(),
-            overlays:options.overlay.clone(),players:options.players,floors:options.floors,
+            overlays:options.overlay.clone(),players:options.players,floors:options.floors,calibration:None,
         },&engine)?,
     };
     eprintln!("Release {}",release.id().hex());
@@ -711,7 +746,7 @@ fn release_for_content(options:&RunOptions,content:&Arc<Content>,battle:&BattleR
     let packs=a2_release::LoadedPacks::new(content.as_ref().clone(),battle.pack.as_ref().clone(),battle.text.clone(),story.clone(),compile_codex(options,content)?,compile_telling(options,content)?.as_ref().clone())?;
     let calibration=a2_release::EffectiveCalibration::new(&a2_base::calibration::CALIBRATION,&packs);
     let mut inputs=a2_cardinal::release::build_inputs(&a2_cardinal::release::BuildOptions {
-        world:options.content.clone(),battle:options.battle_content.clone(),narration:options.battle_text.clone(),overlays:options.overlay.clone(),players:options.players,floors:options.floors,
+        world:options.content.clone(),battle:options.battle_content.clone(),narration:options.battle_text.clone(),overlays:options.overlay.clone(),players:options.players,floors:options.floors,calibration:None,
     },&calibration)?;
     inputs.development_variant=options.development_variant.clone();
     Ok(a2_release::LoadedRelease::from_packs(packs,inputs,calibration,a2_release::EngineDescriptor::current())?)
@@ -1819,7 +1854,9 @@ mod tests {
         assert!(storage::load(&root).is_err(),"the run's first state is not its first floor's fall");
         fs::remove_file(&path).unwrap();assert!(storage::load(&root).is_err());
         fs::write(&path,stored).unwrap();
-        let mut meta=saved.meta.clone();meta.floors.clear();fs::write(root.join("meta.json"),serde_json::to_vec_pretty(&meta).unwrap()).unwrap();
+        let meta_path=root.join("meta.json");
+        let mut meta:serde_json::Value=serde_json::from_slice(&fs::read(&meta_path).unwrap()).unwrap();
+        meta["floors"]=serde_json::json!([]);fs::write(meta_path,serde_json::to_vec_pretty(&meta).unwrap()).unwrap();
         assert!(storage::load(&root).err().expect("a completed floor must be listed").to_string().contains("run lacks the snapshot of floor 1"));
         fs::remove_dir_all(root).unwrap();
     }
