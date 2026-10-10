@@ -1717,6 +1717,15 @@ All counts are grep counts on r3's dump (Reader 1's measure), before to after, f
   went to P1C. Five worst bloat sources summarised (blow ledgers, story card tails, knowledge section, why sheets, long lists). Contract changes:
   a why '?' opens its sheet like any link; death and story cards list only their first few lines; why sheets show 3 causes and 3 effects.
 
+### Checkpoint 12: owner removes mobile styling; test-fix lane (2026-10-10, integrator)
+
+- **Owner instruction**: remove all mobile styling from the report; below a 1440 px viewport the page shows only 'Minimum viewport width
+  required: 1440px.' The plan's 'no horizontal scroll at 390 px' gate is dropped. Given to P1C (it owns the CSS and templates), with a test that the
+  notice and the threshold are present and no narrow-screen media query remains.
+- **After the BT3, SIM-D, NO-DROP and CT merges** four worldlab tests fail on main (294 of 298): an 'a Iron Brazier' article in the linked path, a tie row's
+  told text, the timeline's field-boss mark, and the death sheet's 'who was with them' line. Lane TF finds the root causes (a test is changed only
+  where a deliberate change made its assertion obsolete).
+
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before
 and after, the acceptance register with evidence, every unmet gate, and anything the owner must decide.)
