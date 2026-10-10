@@ -8,7 +8,7 @@
             <article class="field">
                 <h3>{{ card.title }}</h3>
                 <p class="field-by">{{ card.by }}</p>
-                <p class="field-person">{{ card.said }}{% if card.note %}<small>{{ card.note }}</small>{% endif %}</p>
+                <p class="field-person">{{ card.said }}{% if card.note %}{{ " " }}<small>{{ card.note }}</small>{% endif %}</p>
             </article>
         {% endfor %}
     </div>

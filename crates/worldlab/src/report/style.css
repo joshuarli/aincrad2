@@ -1435,6 +1435,9 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     background: color-mix(in srgb, var(--wb) 20%, var(--surface)); color: var(--text);
     font: 600 var(--text-xs) / 1 var(--font-sans); font-style: normal; font-variant-numeric: tabular-nums; text-decoration: none;
 }
+/* The grade is written by the style sheet, so the bare mark carries no digit into the words of the page. */
+.wb-mark::before { content: attr(data-grade); }
+.wb-lead { color: var(--text-muted); }
 .wb-mark[data-grade="1"] { --wb: var(--bad); }
 .wb-mark[data-grade="2"] { --wb: var(--warn); }
 .wb-mark[data-grade="4"] { --wb: color-mix(in srgb, var(--good) 65%, var(--text-muted)); }

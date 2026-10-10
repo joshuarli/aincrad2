@@ -138,25 +138,39 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         // The last decisions, one row each with its margin, and the first close call said in words.
         if story.chain.is_empty() {assert!(sheet.contains("No decision of theirs falls in the half day before"));continue;}
         chained+=1;
-        // The table keeps the courses that had another to weigh them against, a stretch of one course scored the same as one row.
-        let weighed=story.chain.iter().filter(|decision|decision.method.is_some()&&decision.runner_up().is_some()).count();
-        match sheet.split("they weighed, as they were scored</h4>").nth(1) {
-            Some(table)=>{
-                let scored=rows(table);
-                assert!(!scored.is_empty()&&scored.len()<=weighed,"{} rows of {weighed} courses weighed",scored.len());
-                assert_eq!(scored.iter().any(|row|row.contains("data-close")),story.close.is_some_and(|index|story.chain[index].method.is_some()&&story.chain[index].runner_up().is_some()));
-            },
-            None=>assert_eq!(weighed,0,"a death whose last decisions weighed something has the table"),
-        }
+        // The scoring is not on the death's sheet: the choice is one sentence, and the ledger is the sheet its link opens.
+        let weighed=story.chain.iter().filter(|decision|decision.method.is_some()&&!decision.options.is_empty()).count();
+        assert!(!sheet.contains("as they were scored")&&!sheet.contains("<h3>Close calls</h3>")&&!sheet.contains("<h3>The scores</h3>")&&!sheet.contains("<table"),"{sheet}");
+        assert_eq!(sheet.contains("<h3>The choice</h3>"),weighed>0||story.close.is_some(),"a death whose last decisions weighed something tells the choice in a sentence");
         assert!(sheet.contains("<h3>The last 12 hours</h3><div class=\"timeline life last-hours\">")&&sheet.matches("<g class=\"tl-tick\"").count()==story.chain.len(),"the half day before is one strip with a tick for each decision");
         assert_eq!(sheet.contains("The first time another course came close"),story.close.is_some());
-        assert_eq!(sheet.contains("None of their last decisions was a close call"),story.close.is_none());
+        assert!(!sheet.contains("None of their last decisions was a close call"));
     }
     assert!(chained>0,"some of the dead decided something in their last half day");
     assert!(outings>0,"some of the dead died on an outing the run still holds");
     for key in templates(html).iter().filter(|(key,_,_)|key.starts_with('d')&&key[1..].chars().all(|digit|digit.is_ascii_digit())).map(|(key,_,body)|(key,opened(body))).flat_map(|(_,keys)|keys) {
         assert!(html.contains(&format!("<template data-sheet=\"{key}\"")),"{key} is opened from a death and has an entry");
     }
+}
+
+#[test]
+fn a_why_with_no_chain_to_list_is_a_line_under_its_statement_and_one_with_a_chain_is_a_sheet() {
+    let (saved,_)=reasoned();let ctx=context(saved);
+    let mut line=None;let mut sheeted=None;
+    for event in saved.world.chronicle.iter().filter(|event|!event.actors.is_empty()&&ctx.speaks(event.id)) {
+        if ctx.why_has_sheet(event.id) {sheeted.get_or_insert(event.id);} else if line.is_none()&&ctx.why_mention(event.id).contains("why-line") {line=Some(event.id);}
+        if line.is_some()&&sheeted.is_some() {break;}
+    }
+    let (line,sheeted)=(line.expect("some why is only a line"),sheeted.expect("some why has a chain or a ledger"));
+    // A line is words under the statement, and opens no sheet.
+    assert!(ctx.mention(Ref::Why(line)).is_empty()&&ctx.why_key(line).is_none(),"a why that is a line has no sheet to open");
+    let said=ctx.why_mention(line);
+    assert!(said.starts_with("<span class=\"why-line\">")&&!said.contains("data-ref=\"y"),"{said}");
+    // A sheet is the link the statement ends on.
+    assert!(ctx.why_mention(sheeted).contains(&format!("data-ref=\"{}\"",Ref::Why(sheeted).key())));
+    let library=ctx.library();
+    assert!(library.contains(&format!("data-sheet=\"{}\"",Ref::Why(sheeted).key())));
+    assert!(!library.contains(&format!("data-sheet=\"{}\"",Ref::Why(line).key())));
 }
 
 #[test]

@@ -299,9 +299,9 @@ impl Ctx<'_> {
             let level=|mark:&DayMark|i64::from(mark.level);let purse=|mark:&DayMark|i64::from(mark.wallet);
             // The end of a life is ruled through its first line.
             let died=match player.life {Life::Dead {at,..}=>Some(context! {x=>scale.x(at).min(scale.width-1),day=>at.day()}),Life::Alive=>None};
-            courses.push(context! {name=>"Level",figure=>format!("{} → {}",first.level,last.level),path=>line(&level),died,said=>self.say_plain("timeline-level-said",&[("{first}",first.level.to_string()),("{first_day}",first.day.to_string()),("{last}",last.level.to_string()),("{last_day}",last.day.to_string())])});
+            courses.push(context! {name=>"Level",figure=>"",path=>line(&level),died,said=>self.say_plain("timeline-level-said",&[("{first}",first.level.to_string()),("{first_day}",first.day.to_string()),("{last}",last.level.to_string()),("{last_day}",last.day.to_string())])});
             let most=marks.iter().map(|mark|mark.wallet).max().expect("a mark");
-            courses.push(context! {name=>"Purse",died=>None::<Value>,figure=>format!("{} col",grouped(u64::from(last.wallet))),path=>line(&purse),said=>self.say_plain("timeline-purse-said",&[("{first}",grouped(u64::from(first.wallet))),("{first_day}",first.day.to_string()),("{last}",grouped(u64::from(last.wallet))),("{last_day}",last.day.to_string()),("{most}",grouped(u64::from(most)))])});
+            courses.push(context! {name=>"Purse",died=>None::<Value>,figure=>format!("most {} col",grouped(u64::from(most))),path=>line(&purse),said=>self.say_plain("timeline-purse-said",&[("{first}",grouped(u64::from(first.wallet))),("{first_day}",first.day.to_string()),("{last}",grouped(u64::from(last.wallet))),("{last_day}",last.day.to_string()),("{most}",grouped(u64::from(most)))])});
         }
 
         // What they held: a bar through each stretch of days a state lasted. A nerve broken is last, with the course of stress under it.
@@ -355,7 +355,7 @@ impl Ctx<'_> {
                 // Equal daily rises are marked in ascending calendar day order.
                 rises.sort_by_key(|(day,rise,_)|(std::cmp::Reverse(*rise),*day));
                 traces.push(trace(&scale,world.time,Trace {
-                    name:"Fame",figure:fame_level(last).to_owned(),zero:None,low:0,high:i64::from(highest.max(1)),
+                    name:"Fame",figure:grouped(u64::from(last)),zero:None,low:0,high:i64::from(highest.max(1)),
                     said:self.say_plain("timeline-fame-said",&[("{fame}",last.to_string()),("{level}",fame_level(last).to_owned()),("{day}",world.time.day().to_string()),("{highest}",highest.to_string())]),
                     points,
                     dots:rises.into_iter().take(NOTABLE).map(|(day,rise,value)| {

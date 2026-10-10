@@ -335,6 +335,8 @@ function buildModal(key) {
     dialog.querySelector('.label').textContent = entry.dataset.eyebrow;
     dialog.querySelector('h2').textContent = entry.dataset.title;
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
+    // A sheet told as of the tab it is opened in needs no note of when it is told.
+    for (const note of dialog.querySelectorAll('.asof[data-tab]')) if (note.dataset.tab === currentTab) note.remove();
     // An entry kept as its tooltip alone has no sheet: opened from a search, it shows the tooltip's words.
     if (entry.dataset.only === 'tip') dialog.querySelector('.modal-body').append(tipLine('lede', entry.dataset.tip));
     if (entry.dataset.icon) dialog.querySelector('.modal-head').insertAdjacentHTML('afterbegin', iconHtml(entry.dataset.icon));

@@ -201,7 +201,7 @@ fn a_things_sheet_follows_the_tab_and_tells_its_story_as_far_as_that_floors_fall
     let (seller,buyer)=(name(&saved,0),name(&saved,1));
     for tab in ["floor-1","floor-2"] {assert_eq!(entry_in(&html,tab,&key),entry_in(&html,"world",&key),"{tab} opens the one sheet");}
     let sheet=entry_in(&html,"world",&key);
-    assert!(sheet.contains("<p class=\"asof\">Told so far: day 9, "),"a sheet the tabs would have told differently says when it is told as of: {sheet}");
+    assert!(sheet.contains("<p class=\"asof\" data-tab=\"world\">Told so far: day 9, "),"a sheet the tabs would have told differently says when it is told as of: {sheet}");
     let told=story(sheet);
     assert!(told.iter().any(|line|line.contains(&format!("{seller} had a shop's smith temper it to +1 at "))),"{told:#?}");
     assert!(told.iter().any(|line|line.starts_with(&format!("Day 9 · {seller} sold it to {buyer} for 250 col at "))),"{told:#?}");

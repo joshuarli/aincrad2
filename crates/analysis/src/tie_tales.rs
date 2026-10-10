@@ -254,6 +254,8 @@ impl<'a> CompanyTeller<'a> {
         parts.extend(self.prey(company));
         parts.extend(self.take(company));
         let shared = &company.shared;
+        // A wedding between its people is the most that can be said of a company, so it is told first.
+        for (at, a, b) in &shared.weddings { parts.insert(0, self.fill("company-wed", &[("{a}", self.who(*a)), ("{b}", self.who(*b)), ("{day}", self.day(*at))])); }
         match (company.members.len(), shared.steadied.as_slice()) {
             (_, []) => {}
             (2, [(a, b, x)]) => parts.push(self.fill("company-steadied-one", &[("{a}", self.who(*a)), ("{b}", self.who(*b)), ("{x}", self.times(*x))])),
@@ -261,7 +263,6 @@ impl<'a> CompanyTeller<'a> {
             (_, all) => parts.push(self.fill("company-steadied-all", &[("{times}", self.times(all.iter().map(|(_, _, count)| *count).sum()))])),
         }
         match shared.dates { 0 => {} 1 => parts.push(self.fill("company-dates-one", &[])), dates => parts.push(self.fill("company-dates-many", &[("{n}", Told::from(dates.to_string().as_str()))])) }
-        for (at, a, b) in &shared.weddings { parts.push(self.fill("company-wed", &[("{a}", self.who(*a)), ("{b}", self.who(*b)), ("{day}", self.day(*at))])); }
         match shared.heirs.as_slice() {
             [(first_at, owner, heir), (second_at, back_owner, back_heir)] if owner == back_heir && heir == back_owner => parts.push(self.fill("company-heirs-each", &[("{a}", self.who(*owner)), ("{da}", self.day(*first_at)), ("{b}", self.who(*back_owner)), ("{db}", self.day(*second_at))])),
             heirs => for (at, owner, heir) in heirs { parts.push(self.fill("company-heir", &[("{owner}", self.who(*owner)), ("{heir}", self.who(*heir)), ("{day}", self.day(*at))])); },

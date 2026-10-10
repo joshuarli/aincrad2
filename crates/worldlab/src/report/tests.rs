@@ -864,7 +864,7 @@ fn equipment_links_keep_authored_rarity_instance_details_and_escaping() {
     assert!(sheet_in(&html,"p0").contains("data-kind=\"item\" data-rarity=\"epic\""));
     assert!(html.contains("&lt;forged &amp; Blade&gt; +3"));
     let gear=unlinked(sheet_in(&html,&format!("g{}",weapon.0)));
-    assert!(gear.contains("<span class=\"hl-label\">Durability</span><b class=\"hl-value\">17 /"));
+    assert!(gear.contains("<span class=\"hl-label\">Durability</span> <b class=\"hl-value\">17 /"));
     assert!(tip_of(&html,&format!("g{}",weapon.0)).starts_with("Durability 17 / "),"a piece's tooltip gives its wear and not the kind line again");
     assert!(!gear.contains("<dt>Upgrade</dt>")&&!gear.contains("<dt>Class</dt>")&&!gear.contains("<dt>Rarity</dt>"),"the title and the kind line already say the plus, the class and the rarity: {gear}");
     assert!(!html.contains("<forged & blade>"));
@@ -1598,7 +1598,7 @@ fn the_guide_and_inspectors_distinguish_field_bosses_from_floor_bosses() {
     assert!(floor.contains("data-eyebrow=\"Floor 2 boss\""),"Asterius clears the floor: {floor}");
     let lapis=saved.content.locations.iter().find(|place|place.name=="Lapis Labyrinth").unwrap();
     assert!(field.contains("<span class=\"hl-label\">Opens</span>")&&field.contains(&format!("data-ref=\"l{}\"",lapis.id.0))&&!field.contains("<span class=\"hl-label\">Clears</span>"),"the field boss opens its barred labyrinth level: {field}");
-    assert!(floor.contains("<span class=\"hl-label\">Clears</span><b class=\"hl-value\">Floor 2</b>")&&!floor.contains("<span class=\"hl-label\">Opens</span>"),"the floor boss clears Floor 2: {floor}");
+    assert!(floor.contains("<span class=\"hl-label\">Clears</span> <b class=\"hl-value\">Floor 2</b>")&&!floor.contains("<span class=\"hl-label\">Opens</span>"),"the floor boss clears Floor 2: {floor}");
     let directory=sheet(&ctx,Ref::Directory(sheets::Directory::Floor));
     assert!(directory.contains("<h3>Bosses"),"the column includes both roles: {directory}");
     let bosses=directory.split("<h3>Bosses").nth(1).unwrap();
@@ -2166,7 +2166,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     // A person's sheet is one entry whichever tab opens it, told so far: the one who died on the second floor is dead in it.
     let (then,later)=(entry_in(&html,"floor-1","p3"),entry_in(&html,"floor-2","p3"));
     assert_eq!(then,later);
-    assert!(unlinked(later).contains("<p class=\"lede\">")&&unlinked(later).contains(", died on day 7")&&unlinked(later).contains(": #4,")&&later.contains("<p class=\"asof\">Told so far: day 9, "),"{later}");
+    assert!(unlinked(later).contains("<p class=\"lede\">")&&unlinked(later).contains(", died on day 7")&&unlinked(later).contains(": #4,")&&later.contains("<p class=\"asof\" data-tab=\"world\">Told so far: day 9, "),"{later}");
     // A life story is the life so far, to the end of the run.
     let winner=unlinked(entry_in(&html,"floor-2","p0"));
     let helped=|page:&str|page.matches("rought down ").count();
@@ -2262,7 +2262,7 @@ fn a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it() {
     let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
     let html=render(&saved);
     assert_eq!(entry_in(&html,"floor-2","p3"),entry_in(&html,"floor-1","p3"));
-    assert!(entry_in(&html,"floor-2","p3").contains("<p class=\"asof\">Told so far: day 9, "),"a sheet the tabs would have told differently says as of when");
+    assert!(entry_in(&html,"floor-2","p3").contains("<p class=\"asof\" data-tab=\"world\">Told so far: day 9, "),"a sheet the tabs would have told differently says as of when");
     assert_ne!(entry_in(&html,"floor-2","directory-floor"),entry_in(&html,"floor-1","directory-floor"));
     assert_eq!(html.matches("<a href=\"#floor-2\" data-floor=\"floor-2\"").count(),1);
 }
@@ -2337,7 +2337,7 @@ fn a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises() {
         assert!(reveals.iter().any(|reveal|reveal.starts_with(&said)),"{said}: {reveals:?}");
     }
     assert!(life.contains(&format!("Fame {} (",ctx.fame_now(subject))),"{life}");
-    assert!(life.contains("<span class=\"tl-name\">Fame<small>"),"{life}");
+    assert!(life.contains("<span class=\"tl-name\">Fame <small>"),"{life}");
     let figures=ctx.person_highlights(subject);
     assert!(figures.iter().any(|(label,_)|*label=="Fame"),"{figures:?}");
     let page=sheet(&ctx,Ref::Player(subject));
@@ -2399,7 +2399,8 @@ fn recorded_fame_ends_at_the_world_tally_for_every_person() {
         assert!(course.iter().enumerate().all(|(day,mark)|usize::try_from(mark.day).unwrap()==day));
         assert_eq!(course.last().unwrap().fame,world.fame(person.id),"{} ends at the actual living holders' tally",person.id.0);
         assert_eq!(ctx.fame_now(person.id),world.fame(person.id));
-        assert_eq!(ctx.renown_figures(person.id).unwrap().0,renown::fame_level(world.fame(person.id)));
+        let shown=ctx.fame_figure(person.id).unwrap();
+        assert!(shown.starts_with(&format!("{} · #",super::grouped(u64::from(world.fame(person.id))))),"fame is shown as its figure and its place, not as a word everyone shares: {shown}");
     }
 }
 
@@ -2477,7 +2478,7 @@ fn nerve_is_told_with_how_someone_stands_and_a_way_a_test_left_is_a_line_with_th
     assert!(standing.contains("<dt>Fatigue</dt><dd><span class=\"reading-bar\"><span class=\"reading-gauge\" data-reveal=\"Fatigue ")&&!standing.contains("Stress over time")&&!standing.contains("Biggest changes")&&!standing.contains("<h4>Nerve</h4>"),"{standing}");
     // Stress is a course of its own under the states held, with a dot at each of the changes that moved it most.
     let life=ctx.lifeline(id,ctx.biographies.lines(id));
-    assert!(life.contains("<span class=\"tl-name\">Stress<small>20 of 100</small>"),"{life}");
+    assert!(life.contains("<span class=\"tl-name\">Stress <small>20 of 100</small>"),"{life}");
     let cause=&saved.content.stress_causes[cause.index()].title;
     assert!(life.contains(&format!("data-reveal=\"Day 1 · {cause} · +12 · leaving 12 of 100\""))&&life.contains(&format!("data-reveal=\"Day 2 · {cause} · +8 · leaving 20 of 100\"")),"{life}");
     // A way of life they came by since the first day is a line beside its name, from the day a test left it, and has no sheet of its own.

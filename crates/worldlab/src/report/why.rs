@@ -224,6 +224,15 @@ impl<'a> Ctx<'a> {
         self.speaks.borrow_mut().insert(event,speaks);
         speaks
     }
+    /// The event a kept decision was made for: the first thing its person is recorded deciding once it was made, within the reach
+    /// of a decision, where the record holds one.
+    fn decision_event(&self,decision:&Decision)->Option<EventId> {
+        let (world,content)=(&self.saved.world,&self.saved.content);
+        let from=usize::try_from(decision.recorded).expect("a chronicle position fits");
+        world.chronicle.get(from..)?.iter().take_while(|event|event.time.0<=decision.time.0+LAST_MINUTES)
+            .find(|event|event.actors.first()==Some(&decision.player)&&is_decision(content,event)&&self.decisions.behind(content,event).is_some_and(|behind|behind.time==decision.time&&behind.recorded==decision.recorded))
+            .map(|event|event.id)
+    }
     /// Whether the why of an event is worth a sheet of its own: it weighed scored courses or recorded reasons, or it has a chain of
     /// causes and effects to list. Any other why is a line under the statement.
     pub(super) fn why_has_sheet(&self,event:EventId)->bool {
@@ -433,40 +442,26 @@ impl<'a> Ctx<'a> {
             (Some(believed),actual)=>self.say_plain("why-row-that-was-it-was-it",&[("{place}",(place).to_string()),("{believed}",(level(believed)).to_string()),("{it}",(self.aside(format!("Held with a confidence of {}",a2_analysis::scales::percent(i64::from(danger.confidence))),match danger.confidence {0..=399=>"and they were far from sure of it",400..=799=>"and they were fairly sure of it",_=>"and they were sure of it"})).to_string()),("{level}",(actual.map_or_else(||"of a danger the pack cannot say".to_owned(),level)).to_string()),("{whose}",(whose).to_string()),("{learned}",(learned).to_string())]),
             (None,_)=>unreachable!("a belief is held"),
         });}
-        // The decisions of the half day before, earliest first, and the first that was close.
-        // In words: whether any of them was a near thing. The table of them follows.
-        let close_said=match story.close.map(|index|story.chain[index]) {
-            Some(decision)=>{
+        // The choice that put them where they died, in one sentence: the first time another course came close where one did, and
+        // otherwise the last thing they weighed and chose. The scoring behind it is the sheet its link opens.
+        let weighed=story.chain.iter().rev().copied().find(|decision|decision.method.is_some()&&!decision.options.is_empty());
+        let choice=match (story.close.map(|index|story.chain[index]),weighed) {
+            (Some(decision),_)=>{
                 let other=decision.runner_up().expect("a close call has a next best");
                 let (margin,_)=decision.margin().expect("a close call has a margin");
                 let looked=match margin {0=>"just as good as",margin if margin<0=>"a little better than",_=>"almost as good as"};
-                self.say_plain("why-row-the-first-time-another-course",&[("{time}",(when_said(decision.time)).to_string()),("{id}",(self.method(other.id)).to_string()),("{looked}",(looked).to_string()),("{new}",(match decision.tipped() {Some((term,_))=>format!(" What kept them to it was mostly {}.",self.consideration(term)),None=>String::new()}).to_string())])
+                Some((self.say_plain("why-row-the-first-time-another-course",&[("{time}",(when_said(decision.time)).to_string()),("{id}",(self.method(other.id)).to_string()),("{looked}",(looked).to_string()),("{new}",(match decision.tipped() {Some((term,_))=>format!(" What kept them to it was mostly {}.",self.consideration(term)),None=>String::new()}).to_string())]),decision))
             },
-            None=>"None of their last decisions was a close call: no other course looked nearly as good as the one they were on.".to_owned(),
+            (None,Some(decision))=>{
+                let chosen=decision.method.and_then(|method|decision.options.iter().find(|option|option.id==method.0)).expect("a weighed decision chose one of its courses");
+                Some((self.say_plain("why-row-had-open-the-first-thing",&[("{time}",(capital(&when_said(decision.time))).to_string()),("{who}",(name).to_string()),("{courses}",(plural(i64::from(decision.open),"course","courses")).to_string()),("{id}",format!(" and chose to {}",self.method(chosen.id))),("{action}",(action_said(self,&decision.action)).to_string())]),decision))
+            },
+            (None,None)=>None,
         };
-        // The table keeps the courses that had another to be weighed against; a stretch of the same course scored the same is one row,
-        // with the times it began and ended, and what they did in it.
-        struct Row {from:SimTime,to:SimTime,close:bool,did:Vec<String>,course:String,next:String,next_score:i32,ahead:String}
-        let mut rows:Vec<Row>=Vec::new();
-        for (index,decision) in story.chain.iter().enumerate() {
-            let (Some(method),Some(other))=(decision.method,decision.runner_up()) else {continue;};
-            let (course,next,ahead)=(self.method(method.0),self.method(other.id),decision.margin().map_or_else(||"·".to_owned(),|(margin,_)|signed(margin)));
-            let did=action_said(self,&decision.action);
-            match rows.last_mut().filter(|row|row.course==course&&row.next==next&&row.next_score==other.utility&&row.ahead==ahead) {
-                Some(row)=>{row.to=decision.time;row.close|=story.close==Some(index);if !row.did.contains(&did) {row.did.push(did);}},
-                None=>rows.push(Row {from:decision.time,to:decision.time,close:story.close==Some(index),did:vec![did],course,next,next_score:other.utility,ahead}),
-            }
-        }
-        let chain:Vec<_>=rows.iter().map(|row|context! {
-            close=>row.close,when=>if row.from==row.to {clock(row.from)} else {format!("{}–{:02}:{:02}",clock(row.from),row.to.minute_of_day()/60,row.to.minute_of_day()%60)},
-            did=>html(row.did.join(", ")),course=>html(row.course.clone()),next=>html(row.next.clone()),next_score=>row.next_score,ahead=>row.ahead.clone(),
-        }).collect();
-        let chain_count=plural(i64::try_from(chain.len()).expect("courses fit"),"course","courses");
+        let choice=choice.map(|(said,decision)|match self.decision_event(decision).and_then(|event|self.why_ref(event)) {Some(why)=>format!("{said} {}",self.mention(why)),None=>said});
         let body=self.assets.render("death-sheet.html",context! {
-            lede=>html(lede),obituary,aftermath,verdicts,also_wrong,strip,steps,chain,close_said=>html(close_said),
-            has_chain=>!story.chain.is_empty(),chain_count,
+            lede=>html(lede),obituary,aftermath,verdicts,also_wrong,strip,steps,choice=>choice.map(html),
             unchosen=>if saved.decisions.is_empty() {""} else {"No decision of theirs falls in the half day before: they were following another's lead, or had been set on this since before it."},
-            last_decision=>html(story.chain.last().map_or(String::new(),|last|self.decision_said(last))),
             reasons=>html(self.reasons_said(self.event(story.event),None)),unscored=>if saved.decisions.is_empty() {Some(self.say_plain("reasons-unscored",&[]))} else {None},
             own=>Facts::default().add("Their own sheet",self.mention(Ref::Player(id))).rows(),
         });

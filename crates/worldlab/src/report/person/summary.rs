@@ -65,7 +65,7 @@ impl Ctx<'_> {
         };
         figures.push(("Level",level));
         figures.push(("Purse",format!("{} {}",grouped(u64::from(player.wallet)),self.mention(super::super::codex::Word::Col))));
-        if let Some((fame,_))=self.renown_figures(id) {figures.push(("Fame",fame.to_owned()));}
+        if let Some(fame)=self.fame_figure(id) {figures.push(("Fame",fame));}
         match player.life {
             Life::Alive=>figures.push(("Now at",self.mention(Ref::Location(player.body.location)))),
             Life::Dead {event,..}=>figures.push(("Died at",self.mention(Ref::Location(self.saved.world.chronicle[event.index()].location)))),
@@ -83,7 +83,8 @@ impl Ctx<'_> {
     /// The claim over the drawing of their life: how far it went over how many days.
     pub(super) fn lifeline_lead(&self,id:PlayerId)->String {
         let player=&self.saved.world.players[id.index()];
-        let days=player.days.last().map_or(0,|last|u32::from(last.day))+1;
+        // The days it spans, from the first day sampled to the last: a run of thirty days has thirty, not thirty-one.
+        let days=player.days.last().zip(player.days.first()).map_or(1,|(last,first)|u32::from(last.day-first.day).max(1));
         escape(&match (player.days.first(),player.days.last()) {
             (Some(first),Some(last)) if first.level!=last.level=>self.say_counted("sheet-lifeline-rose",days,&[("{from}",first.level.to_string()),("{to}",last.level.to_string())]),
             _=>self.say_counted("sheet-lifeline-held",days,&[("{level}",player.body.level.to_string())]),

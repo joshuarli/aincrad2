@@ -4,12 +4,12 @@
   is its picture beside its name; the script draws the picture a mention's entry names.
 #}
 {% macro tile(item) %}
-<span class="kit-item">{{ item.name }}{% if item.note %}<small>{{ item.note }}</small>{% endif %}</span>
+<span class="kit-item">{{ item.name }}{% if item.note %}{{ " " }}<small>{{ item.note }}</small>{% endif %}</span>
 {% endmacro %}
 
 {% macro line(label, items, note="") %}
 <div class="kit-line">
-    <span class="kit-label">{{ label }}{% if note %}<small>{{ note }}</small>{% endif %}</span>
+    <span class="kit-label">{{ label }}{% if note %}{{ " " }}<small>{{ note }}</small>{% endif %}</span>
     {% if items %}<ul class="kit-items">{% for item in items %}<li>{{ tile(item) }}</li>{% endfor %}</ul>{% else %}<span class="kit-none">none</span>{% endif %}
 </div>
 {% endmacro %}
@@ -20,5 +20,6 @@
     {% for part in made %}{{ line("Made part", [part]) }}{% endfor %}
     {# A belt or a pack with nothing in it is not drawn: what is empty is not mentioned. #}
     {% if belt %}{{ line("Belt", belt) }}{% endif %}
-    {% if pack %}{{ line("Pack", pack, (used ~ " of " ~ places ~ " places") if places else "") }}{% endif %}
+    {# A pack can hold more than its places while a condition has lowered them: it is then said to be over, not at a count above its capacity. #}
+    {% if pack %}{{ line("Pack", pack, ("carrying " ~ used ~ ", over the " ~ places ~ " places it holds" if used > places else used ~ " of " ~ places ~ " places") if places else "") }}{% endif %}
 </div>

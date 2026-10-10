@@ -69,6 +69,16 @@ pub(super) fn raided()->SavedRun {
 }
 
 #[test]
+fn an_outing_that_lost_one_of_its_own_is_not_labelled_as_having_come_home() {
+    let mut saved=raided();
+    saved.world.expeditions[0].ending=Ending::Home;
+    assert!(context(&saved).expedition_label(ExpeditionId(0)).ends_with("came home"),"an outing that lost nobody and ended at home came home");
+    saved.world.expeditions[0].lost=vec![PlayerId(1)];
+    let label=context(&saved).expedition_label(ExpeditionId(0));
+    assert!(label.starts_with("Raid on ")&&!label.contains("came home"),"{label}");
+}
+
+#[test]
 fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_and_links_back() {
     let saved=raided();let ctx=context(&saved);
     let sheet=sheet(&ctx,Ref::Expedition(ExpeditionId(0)));let said=plain(&sheet);

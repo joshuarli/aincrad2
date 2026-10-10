@@ -45,6 +45,24 @@ fn a_long_list_shows_its_first_rows_and_says_in_one_sentence_how_many_it_left_ou
 }
 
 #[test]
+fn an_entry_that_opens_nothing_is_not_stored_as_a_sheet() {
+    let saved=fixture();
+    let page=super::super::fragments::expand_for_test(&compact_render(&saved));
+    // Every `<template data-sheet>` has something to open; the rest are bare elements kept together for the script.
+    let sheets:Vec<&str>=page.split("<template data-sheet=\"").skip(1).collect();
+    assert!(!sheets.is_empty());
+    for sheet in &sheets {
+        let (head,rest)=sheet.split_once('>').unwrap();
+        assert!(!rest.starts_with("</template>"),"a sheet with no body is no sheet: {head}");
+    }
+    let names=page.split("<div id=\"report-names\" hidden>").nth(1).expect("the names are kept together").split("</div>").next().unwrap();
+    assert!(names.contains("<s-n data-sheet=\"")&&names.contains("data-tip=\""),"{names}");
+    assert!(!names.contains("<template"));
+    // The script reads them as entries with nothing in them.
+    assert!(include_str!("../app.js").contains("#report-names > [data-sheet]"));
+}
+
+#[test]
 fn an_entry_that_is_only_its_tooltip_has_no_sheet_and_a_click_pins_the_tooltip() {
     let saved=fixture();let ctx=context(&saved);
     // A word with a line to say and nothing more, and a rule with figures behind it.
@@ -77,7 +95,7 @@ fn a_sheet_the_tabs_would_have_told_differently_is_stored_once_and_says_when_it_
     assert_eq!(keys.len(),distinct.len(),"every sheet about a thing is stored under its key once");
     // The sheet of someone who changed between the tabs tells so, and is told as of the end.
     let sheet=entry_in(&html,"floor-1","p3");
-    assert!(sheet.ends_with("</p>")&&sheet.contains("<p class=\"asof\">Told so far: day 9, at the end of the run.</p>"),"{sheet}");
+    assert!(sheet.ends_with("</p>")&&sheet.contains("<p class=\"asof\" data-tab=\"world\">Told so far: day 9, at the end of the run.</p>"),"{sheet}");
     // A sheet both tabs would have told alike has no note.
     assert!(!entry_in(&html,"floor-2",&Ref::Term(Term::Word(Word::Level)).key()).contains("class=\"asof\""));
 }

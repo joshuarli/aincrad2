@@ -809,7 +809,7 @@ template "kit-durability-defense" { text "Durability {durability} / {durability2
 
 template "bout-day-grade-signs-read" { text "Day {day} · {player} · {subject} · grade {grade} · {answered}/{signs} signs read" }
 template "bout-made-grade" { text " · made {qty} {name}, grade {grade}" }
-template "bout-signs-read" { text "{answered}/{signs} signs read" }
+template "bout-signs-read" { text "{answered} of {signs} signs read" }
 template "bout-made-at-grade" { text " · {qty} made at grade {grade}" }
 
 template "work-row-and-traded-as-they-had" { text "{first} and {second} traded as they had agreed, {event} changing hands." }

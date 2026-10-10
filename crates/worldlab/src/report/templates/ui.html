@@ -111,12 +111,12 @@
 
 {# One lane of a timeline: a name and a figure at the left, the lane's plot beside it on the shared scale of days. #}
 {% macro lane(name, figure, width, height, said, class="") %}
-<div class="tl-lane{% if class %} {{ class }}{% endif %}"><span class="tl-name">{{ name }}<small>{{ figure }}</small></span><svg class="tl-plot" viewBox="0 0 {{ width }} {{ height }}" role="img" aria-label="{{ said }}">{{ caller() }}</svg></div>
+<div class="tl-lane{% if class %} {{ class }}{% endif %}"><span class="tl-name">{{ name }}{{ " " }}<small>{{ figure }}</small></span><svg class="tl-plot" viewBox="0 0 {{ width }} {{ height }}" role="img" aria-label="{{ said }}">{{ caller() }}</svg></div>
 {% endmacro %}
 
 {# A lane that is one drawing with nothing in it to open: its words are its title, which names it and shows under a resting pointer. #}
 {% macro plain_lane(name, figure, width, height, said, class="") %}
-<div class="tl-lane{% if class %} {{ class }}{% endif %}"><span class="tl-name">{{ name }}<small>{{ figure }}</small></span><svg class="tl-plot" viewBox="0 0 {{ width }} {{ height }}" role="img"><title>{{ said }}</title>{{ caller() }}</svg></div>
+<div class="tl-lane{% if class %} {{ class }}{% endif %}"><span class="tl-name">{{ name }}{{ " " }}<small>{{ figure }}</small></span><svg class="tl-plot" viewBox="0 0 {{ width }} {{ height }}" role="img"><title>{{ said }}</title>{{ caller() }}</svg></div>
 {% endmacro %}
 
 {# The days along the foot of a timeline: a rule, a tick at every few days and the day's number under it. #}
