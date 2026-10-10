@@ -24,7 +24,7 @@ fn reasoned()->&'static (SavedRun,String) {
         let mut saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
         let wants=crate::decisions::wanted(&saved);
         let traced=crate::decisions::trace(crate::test_support::told_world(&saved.content,pack,4),&wants,&[],saved.world.time).unwrap();
-        saved.decisions=crate::decisions::within_budget(&saved,traced);
+        saved.decisions=crate::decisions::within_cap(traced).unwrap();
         let html=render(&saved);
         (saved,html)
     })
@@ -37,7 +37,7 @@ fn the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_
     let (saved,_)=reasoned();
     let wants=crate::decisions::wanted(saved);
     let dead=saved.world.players.iter().filter(|player|!player.is_alive()).count();
-    assert!(dead>0&&wants.len()>dead&&!saved.decisions.is_empty()&&saved.decisions.len()<=crate::decisions::BUDGET,"dead {dead} wants {} decisions {} budget {}",wants.len(),saved.decisions.len(),crate::decisions::BUDGET);
+    assert!(dead>0&&wants.len()>dead&&!saved.decisions.is_empty()&&saved.decisions.len()<=crate::decisions::CAP,"dead {dead} wants {} decisions {} cap {}",wants.len(),saved.decisions.len(),crate::decisions::CAP);
     assert_eq!(&wants[..dead],&why::want_deaths(&saved.world)[..],"what led to each death is wanted first");
     assert!(saved.decisions.iter().all(|decision|wants.iter().any(|want|want.player==decision.player&&decision.time>=want.from&&decision.time<=want.to)),"nothing is kept that nothing links to");
     // Replayed in two runs of days from a stored state, as a saved run is, the same decisions come out.
@@ -46,7 +46,7 @@ fn the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_
     let stored=World::restore(&saved.content,pack,&first.snapshot()).unwrap();
     let mut halves=crate::decisions::trace(crate::test_support::told_world(&saved.content,pack,4),&wants,&[],SimTime(3*1440)).unwrap();
     halves.extend(crate::decisions::trace(stored,&wants,&[],saved.world.time).unwrap());
-    assert_eq!(crate::decisions::within_budget(saved,halves),saved.decisions);
+    assert_eq!(crate::decisions::within_cap(halves).unwrap(),saved.decisions);
 }
 
 #[test]
@@ -66,7 +66,7 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
             opened.push((player.id,event,sheet_in(html,key).to_owned(),true));
         }
     }
-    for event in world.chronicle.iter().filter(|event|decisions.behind(content,event).is_some()).take(60) {
+    for event in world.chronicle.iter().filter(|event|decisions.behind(content,event).is_some()&&ctx.speaks(event.id)).take(60) {
         let who=why::decision_maker(content,event).expect("only a decided event has a decision behind it");
         opened.push((who,event,sheet(&ctx,Ref::Why(event.id)),false));
     }
@@ -75,7 +75,7 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
         whys+=usize::from(*linked);
         // Reasons are told for what the person decided; for anything else the sheet shows what the event followed from.
         if content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some() {assert!(why.contains("<h3>Reasons</h3>"));decided+=1;}
-        else {assert!(!why.contains("<h3>Reasons</h3>")&&why.contains("No reason for this is recorded. What is recorded: it happened in ")&&(why.contains("it followed from ")||why.contains("it came of a promise")),"{why}");}
+        else {assert!(!why.contains("<h3>Reasons</h3>")&&why.contains("<ol class=\"motive\">"),"{why}");}
         let Some(decision)=decisions.behind(content,event) else {assert!(!why.contains("not kept"),"no sheet apologises for a choice it cannot show");continue;};
         assert!(why::decision_maker(content,event)==Some(*player),"only a decision of theirs has a decision behind it");
         scored+=1;
@@ -115,7 +115,7 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         let story=why::death_story(world,&saved.content,&decisions,player.id).unwrap();
         let place=escape(&proper_name(&saved.content.locations[story.place.index()].name));
         assert!(sheet.contains(&format!("data-eyebrow=\"Death · day {}\"",at.day())));
-        assert!(unlinked(sheet).contains(&format!(" on day {}",at.day()))&&unlinked(sheet).contains(&format!(" in {place}")),"{}",unlinked(sheet));
+        assert!(unlinked(sheet).contains(&format!(" on day {}",at.day()))&&unlinked(sheet).contains(&place),"{}",unlinked(sheet));
         assert_eq!(sheet.matches("<p class=\"verdict\"").count(),usize::from(story.underrated())+story.wrong.iter().filter(|wrong|wrong.key.kind!=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).unwrap()||wrong.key.a!=u32::from(story.place.0)).count(),"what it came of is said plainly, once");
         assert_eq!(sheet.contains("This death followed from a false belief."),story.underrated());
         let chain=sheet.split("<h3>How it came to this</h3>").nth(1).unwrap().split("</ol>").next().unwrap();
@@ -165,13 +165,16 @@ fn a_run_saved_without_its_decisions_tells_the_reasons_and_says_what_was_not_kep
     // The apology is on the sheets that are partial for it, once each, and nowhere else.
     assert!(death.matches("saved without the scoring").count()==1&&death.contains("<h3>How it came to this</h3>")&&!death.contains("as they were scored"));
     let decided=|event:&&a2_sim::state::ChronicleEvent|saved.content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some()&&!event.reasons.is_empty()&&!event.actors.is_empty();
-    let event=saved.world.chronicle.iter().find(decided).unwrap();
+    let event=saved.world.chronicle.iter().find(|event|decided(event)&&ctx.speaks(event.id)).unwrap();
     let told=sheet(&ctx,Ref::Why(event.id));
     assert!(told.matches("saved without the scoring").count()==1&&told.contains("<h3>Reasons</h3>")&&!told.contains("The choice"));
-    // What nobody decided has no motive to apologise for: what it followed from is told instead.
-    let other=saved.world.chronicle.iter().find(|event|!decided(event)&&!event.actors.is_empty()&&event.reasons.iter().any(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Event(_)))).unwrap();
+    // What nobody decided has no motive to apologise for: its digest and what it followed from are told instead.
+    let other=saved.world.chronicle.iter().find(|event|!decided(event)&&!event.actors.is_empty()&&ctx.speaks(event.id)&&event.reasons.iter().any(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Event(_)))).unwrap();
     let told=sheet(&ctx,Ref::Why(other.id));
-    assert!(!told.contains("saved without the scoring")&&!told.contains("<h3>Reasons</h3>")&&told.contains("No reason for this is recorded.")&&told.contains("it followed from "),"{told}");
+    assert!(!told.contains("saved without the scoring")&&!told.contains("<h3>Reasons</h3>")&&told.contains("<ol class=\"motive\">")&&told.contains("<h3>How it came about</h3>"),"{told}");
+    // An event with nothing to say beyond where and when is offered no why at all.
+    let silent=saved.world.chronicle.iter().find(|event|!event.actors.is_empty()&&!ctx.speaks(event.id)).expect("some event has nothing to say");
+    assert!(ctx.mention(Ref::Why(silent.id)).is_empty(),"a why that says nothing is not linked");
     // No tab's masthead carries the notice, and no why link is worded as "Reasons".
     let page=render(&saved);
     assert!(page.split("<header class=\"masthead column\">").skip(1).all(|header|!header.split("</header>").next().unwrap().contains("saved without the scoring")),"the notice belongs to the sheets that are partial");

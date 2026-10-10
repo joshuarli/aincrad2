@@ -1,9 +1,9 @@
 pack "telling"
 
-sentence "hidden-water-found" "{finder} found a water nobody had shown them: {water}, at {loc}."
-sentence "rare-catch" "{angler} landed a {fish} at {loc}, the first of their life."
-sentence "trophy-catch" "{angler} landed a trophy {fish} at {loc}."
-sentence "named-fish-lost" "{angler} hooked {fish} at {loc}, and lost it."
-sentence "named-fish-landed" "{angler} landed {fish} at {loc}."
+sentence "hidden-water-found" "{finder} found a water nobody had shown them: {water}, at {loc}." frame="befell"
+sentence "rare-catch" "{angler} landed a {fish} at {loc}, the first of their life." frame="befell"
+sentence "trophy-catch" "{angler} landed a trophy {fish} at {loc}." frame="befell"
+sentence "named-fish-lost" "{angler} hooked {fish} at {loc}, and lost it." frame="befell"
+sentence "named-fish-landed" "{angler} landed {fish} at {loc}." frame="befell"
 // The sale is the promise the price was agreed under.
-sentence "water-secret-sold" "{seller} sold {buyer} word of {what} for {price} col." unsaid="sale"
+sentence "water-secret-sold" "{seller} sold {buyer} word of {what} for {price} col." unsaid="sale" frame="acted"

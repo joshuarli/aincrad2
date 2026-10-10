@@ -917,6 +917,21 @@ did not choose never inherits the plan, so a kind with no evidence has no reason
 `worldlab why` possible without a replay. The full scoring of a decision (every career and method candidate,
 proposal and obligation) is regenerated from the observation on demand and stored nowhere (`worldlab trace`).
 
+The telling pack reads reasons through a **frame** declared for every chronicle kind (`frame=` on the kind's
+sentence; Cardinal refuses a kind with none): `chose` (the actor's scored decision, or the adoption of a plan),
+`acted` (an act from a rule or a daily-life candidate, explained only by the evidence its resolver recorded),
+`answered` (a reply to a proposal or demand, explained by the memories and appeal behind it and for a broken word
+by what keeping it scored against the best other course), `reacted` (a response to an earlier event, explained by
+that event and what the two had been to each other), `befell` (told as circumstance and never as a reason) and
+`settled` (a rule's consequence, told by the condition it counted). `a2_analysis::motive` assembles from them a
+digest of two to four sentences: trigger, want, alternatives, opportunity, consequence, in that order, at most
+four sentences and 75 words, none over 28, at most three other people named; over budget it gives up
+alternatives, opportunity, consequence, trigger and want, in that order. A part with nothing recorded behind it is
+left out, and an event nothing explains has no digest and no why link. Each sentence is a template of the telling
+pack (`motive.kdl`: `want-trait-<trait>`, `want-memory-<memory>-<side>`, `want-belief-<fact>`, `motive-tie-<bond>`,
+`settled-<kind>`, `alt-*`) and says whether it was *recorded* or *worked out again* (read from a replayed decision or
+from the state the run ended in).
+
 ## 13. Anti-flatness metrics
 
 Each player carries passive counters no controller reads (`cognition_metrics.rs`); `worldlab` reports them

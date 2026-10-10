@@ -21,16 +21,16 @@ template "biography-killed-by-trap" {
     text "Died in {location} of a trap nobody saw."
 }
 
-sentence "trap-spotted" "{spotters} saw the {trap} at {loc} before anyone stepped in it."
-sentence "trap-disarmed" "{disarmer} made the {trap} at {loc} safe."
-sentence "trap-sprung" "{victim} did not see the {trap} at {loc}, and it took them."
-sentence "room-found" "{discoverers} found the {room}, hidden off {loc}."
-sentence "room-rested" "{resters} rested in the {room}, off {loc}."
-sentence "chance-stranger" "{travelers} came on a hurt party of strangers at {loc}{?reward, saw to them, and were paid {reward} col for it}{!reward, and had nobody who could help them}."
+sentence "trap-spotted" "{spotters} saw the {trap} at {loc} before anyone stepped in it." frame="befell"
+sentence "trap-disarmed" "{disarmer} made the {trap} at {loc} safe." frame="acted"
+sentence "trap-sprung" "{victim} did not see the {trap} at {loc}, and it took them." frame="befell"
+sentence "room-found" "{discoverers} found the {room}, hidden off {loc}." frame="befell"
+sentence "room-rested" "{resters} rested in the {room}, off {loc}." frame="acted"
+sentence "chance-stranger" "{travelers} came on a hurt party of strangers at {loc}{?reward, saw to them, and were paid {reward} col for it}{!reward, and had nobody who could help them}." frame="befell"
 // How much strength the water gave back and how much the dig tired them are the place's own figures.
-sentence "chance-collapse" "The way into {loc} had come down, and {diggers} dug through." unsaid="fatigue"
-sentence "chance-spring" "{drinkers} found clean water running at {loc} and drank." unsaid="healing"
-sentence "chance-cache" "{finders} turned up a cache someone had left at {loc}, with {col} col in it."
-sentence "chance-meeting" "{traveler} met {stranger} in the dark at {loc}, and each told the other what they knew of the place{?facts-told: {#facts-told fact|facts} passed between them}{!facts-told, though neither had anything the other lacked}."
+sentence "chance-collapse" "The way into {loc} had come down, and {diggers} dug through." unsaid="fatigue" frame="befell"
+sentence "chance-spring" "{drinkers} found clean water running at {loc} and drank." unsaid="healing" frame="befell"
+sentence "chance-cache" "{finders} turned up a cache someone had left at {loc}, with {col} col in it." frame="befell"
+sentence "chance-meeting" "{traveler} met {stranger} in the dark at {loc}, and each told the other what they knew of the place{?facts-told: {#facts-told fact|facts} passed between them}{!facts-told, though neither had anything the other lacked}." frame="befell"
 // An expedition's number names nothing a reader can use; the outing is told by who led it and who went.
-sentence "expedition-ended" "The outing {leader} led{?members, with {members},} was over at {loc}." unsaid="expedition"
+sentence "expedition-ended" "The outing {leader} led{?members, with {members},} was over at {loc}." unsaid="expedition" frame="settled"

@@ -1601,3 +1601,14 @@ main > section > h3 { margin-top: var(--space-5); }
     .start .key { display: none; }
     details > summary { list-style: none; }
 }
+
+/* ── A digest of why ─────────────────────────────────────────────────────── */
+/* A few sentences, each with a quiet mark of where it came from. */
+.motive { list-style: none; display: grid; gap: var(--space-2); padding: 0; margin: var(--space-3) 0; font: var(--text-sm) / 1.55 var(--font-serif); }
+.motive li { padding-left: var(--space-3); border-left: 2px solid var(--line-strong); }
+.motive li[data-slot="trigger"] { border-left-color: var(--line); }
+.motive li[data-slot="consequence"] { border-left-color: var(--line); }
+.prov { margin-left: .4em; padding: 0 .5em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); white-space: nowrap; }
+.prov[data-prov="worked out again"] { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
+.rests-list { list-style: none; padding: 0; display: grid; gap: var(--space-1); font-size: var(--text-sm); }
+.rests-list .day { display: inline-block; min-width: 4.5rem; color: var(--text-muted); }

@@ -21,7 +21,8 @@ fn happening(saved:&mut SavedRun,day:u32)->a2_base::ids::EventId {
     event(saved,&kind,vec![PlayerId(0)],day*1440)
 }
 fn theft(saved:&mut SavedRun,col:u32,witnesses:Vec<PlayerId>,recognised:bool)->CrimeRecord {
-    let event=happening(saved,3);
+    // A theft is an event of the theft's kind, which is what the why of a ledger row reads its circumstance from.
+    let event=event(saved,"stole",vec![PlayerId(0),PlayerId(1)],3*1440);
     let item=a2_base::ids::ItemId(0);
     CrimeRecord {event,thief:PlayerId(0),victim:Some(PlayerId(1)),target:TheftTarget::Person(PlayerId(1)),goods:Bundle {goods:vec![Good::Col {amount:col}]},witnesses,recognised:if recognised {vec![(PlayerId(2),item)]}else{Vec::new()}}
 }
@@ -52,9 +53,9 @@ fn thefts_show_the_richest_few_with_how_they_ended_and_count_the_rest() {
     for said in ["<dt>Thefts</dt><dd>8</dd>","<dt>Got away</dt><dd>6</dd>","<dt>Caught</dt><dd>1</dd>","<dt>Worth taken</dt><dd>3,600 col</dd>"] {assert!(strip.contains(said),"{said}: {strip}");}
     // Thief and victim are links; a tone says how it ended.
     let first=thefts.split("<li data-tone=\"").nth(1).unwrap();
-    assert!(first.starts_with("good\"")&&first.split("<p class=\"crime-head\">").nth(1).unwrap().split("</p>").next().unwrap().matches("<a ").count()==2);
-    // A theft opens its why only where the why says something beyond where and when: these events record no reasons.
-    assert_eq!(thefts.matches("<a class=\"why\" data-ref=\"y").count(),0,"{thefts}");
+    assert!(first.starts_with("good\"")&&first.split("<p class=\"crime-head\">").nth(1).unwrap().split("</p>").next().unwrap().matches("<a class=\"ref\"").count()==2,"{first}");
+    // A theft opens its why only where the why speaks: this one's digest names the temperament behind the deed, and it is offered once.
+    assert_eq!(first.split("</li>").next().unwrap().matches("<a class=\"why\" data-ref=\"y").count(),1,"{first}");
 }
 
 #[test]
