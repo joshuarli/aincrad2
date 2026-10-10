@@ -18,12 +18,13 @@ storylet "first-blood" kind="observe" {
     role "bled" from="event-target"
     require "first-of-kind"
     require "different-side" a="striker" b="bled"
+    // A first wound on someone who later fell is not a first worth telling: the fall is the story.
+    require "survived" of="bled"
     weight 420
     present "first-blood"
 }
 phrase "first-blood" {
-    text "First blood went to {striker}."
-    text "{striker} had drawn first blood."
+    text "{striker} drew first blood, and it was {bled}'s."
     text "{bled} was the first to bleed, and {striker} the one who saw to it."
     text "Until then nobody had been hurt. {striker} changed that, and {bled} paid for it."
 }
@@ -81,7 +82,7 @@ storylet "rescue-tended" kind="observe" {
     present "rescue-tended"
 }
 phrase "rescue-tended" {
-    text "{rescued} had lain where {downer} left {rescued.them} ever since; {rescuer} had not forgotten."
+    text "{rescued} had been on the ground ever since {downer}'s last blow; {rescuer} had not forgotten."
     text "{downer} had put {rescued} on the ground to die there. {rescuer} did not let the fall end that way."
     text "{rescued} lived because {rescuer} came back for {rescued.them}, after what {downer} had done."
     text "What {downer} had begun on {rescued}, {rescuer} undid with a strip of cloth."
@@ -219,6 +220,8 @@ storylet "rout-cascade" kind="observe" {
     role "follower" from="event-actor"
     role "first" from="ally-of" of="follower"
     before ticks=120 kind="routed" on="first"
+    // Nerve spreading is told of the one who then left the fight; one who fell as it broke has the fall to tell.
+    require "survived" of="first"
     weight 560
     present "rout-cascade"
 }

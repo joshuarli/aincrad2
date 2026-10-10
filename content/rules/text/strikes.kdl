@@ -486,7 +486,7 @@ phrase "attack-resolved" when="ability-tag=skill degree=precise" {
 phrase "attack-resolved" when="ability-tag=skill severity=serious part-tag=limb" {
     text "{attacker}'s {ability} laid {victim}'s {part} open{damage}."
     text "{attacker}'s {ability} went past everything {victim} put in its way and opened {victim.their} {part} to the meat{damage}."
-    text "{attacker} let the {ability} go; it took {victim} across the {part}, and deep{damage}."
+    text "{attacker} let the {ability} go, and the blow went deep across {victim}'s {part}{damage}."
 }
 phrase "attack-resolved" when="ability-tag=skill severity=serious part-tag=torso" {
     text "{attacker}'s {ability} opened {victim}'s side{damage}."
@@ -499,7 +499,7 @@ phrase "attack-resolved" when="ability-tag=skill severity=serious part-tag=head"
 }
 phrase "attack-resolved" when="ability-tag=skill severity=grave finisher=false" {
     text "{attacker}'s {ability} went into {victim}'s {part} and through what held it together{damage}."
-    text "There was nothing left to stop {attacker}'s {ability}: it ruined {victim}'s {part}{damage}."
+    text "There was nothing left to stop {attacker}'s {ability}, and the blow ruined {victim}'s {part}{damage}."
 }
 phrase "attack-resolved" when="ability-tag=skill degree=miss" {
     text "{attacker}'s {ability} cut nothing, and left {attacker.them} wide open."
@@ -588,7 +588,7 @@ phrase "attack-resolved" when="finisher=true killed=true" {
     text "{attacker}'s {weapon} found {victim}'s {part}, and {victim.they} did not rise."
     text "{attacker}'s {ability} {verb} {victim}{damage}."
     text "{attacker} {verb} {victim} with a last {ability} to the {part}{damage}."
-    text "{attacker}'s {ability} found {victim}'s {part}{damage}; {victim.they} did not rise."
+    text "{attacker}'s {ability} found {victim}'s {part}{damage}; {victim} did not rise."
     text "{attacker}'s {ability} {verb} {victim}."
 }
 phrase "attack-resolved" when="finisher=true killed=false" {

@@ -12,14 +12,14 @@ phrase "exchange-run" {
 }
 
 phrase "exchange-run" when="degree=hit mutual=true bleeding=true ahead=true" {
-    text "{actor} had the better of {count} blows with {rivals}, though not by much: {wounds} of the blows drew blood."
-    text "{count} blows went each way between {actor} and {rivals}, {wounds} drawing blood, and {actor} landed more."
+    text "{actor} had the better of {count} blows with {rivals}: {wounds} of the blows drew blood."
+    text "{count} blows passed between {actor} and {rivals}, {wounds} drawing blood, and {actor} landed more."
     text "The fight went back and forth for {count} blows; {wounds} drew blood, and {actor} came out ahead."
     text "{actor} and {rivals} traded {count} blows, {wounds} drawing blood, and {actor} landed the more."
 }
 phrase "exchange-run" when="degree=hit mutual=true bleeding=true ahead=false" {
-    text "{rivals} had the better of {count} blows with {actor}, though not by much: {wounds} of the blows drew blood."
-    text "{count} blows went each way between {actor} and {rivals}, {wounds} drawing blood, and {rivals} landed more."
+    text "{rivals} had the better of {count} blows with {actor}: {wounds} of the blows drew blood."
+    text "{count} blows passed between {actor} and {rivals}, {wounds} drawing blood, and {rivals} landed more."
     text "The fight went back and forth for {count} blows; {wounds} drew blood, and {rivals} came out ahead."
     text "{actor} and {rivals} traded {count} blows, {wounds} drawing blood, and {rivals} landed the more."
 }

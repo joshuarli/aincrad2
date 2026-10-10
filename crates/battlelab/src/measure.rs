@@ -11,7 +11,7 @@ use a2_battle_text::sheet;
 use crate::lab::Lab;
 
 /// The scenarios a change to the narration is judged on.
-pub const STANDARD: [&str; 10] = ["floor1-frenzy-boar", "floor1-ruin-kobold-trooper-pair", "party-vs-kobolds", "party-3v3-wolves", "boss-floor1", "boss-floor2", "duel-mirror", "party-leader-death", "flee-from-many", "tempo-ambush"];
+pub const STANDARD: [&str; 15] = ["floor1-frenzy-boar", "floor1-ruin-kobold-trooper-pair", "party-vs-kobolds", "party-3v3-wolves", "boss-floor1", "boss-floor2", "duel-mirror", "party-leader-death", "flee-from-many", "tempo-ambush", "floor1-hill-wolf-party", "floor3-dark-elf-skirmisher", "floor2-storm-hornet", "party-vs-windwasps", "solo-vs-windwasps"];
 
 /// What one scenario's fights came to over a seed range.
 #[derive(Default, Debug)]
@@ -31,6 +31,10 @@ pub struct Measure {
     pub nerve_share: Vec<usize>,
     /// The share, permille, of a long fight's sentences that use its commonest verb, per fight.
     pub long_verb_share: Vec<usize>,
+    /// Sentences the full tier tells over the whole range.
+    pub sentences: usize,
+    /// How many different skeletons those sentences have between them.
+    pub distinct_skeletons: usize,
     pub found: Findings,
     pub fights_with_findings: u64,
     pub fights_restating: u64,
@@ -41,6 +45,7 @@ pub fn run(lab: &Lab, name: &str, seeds: std::ops::RangeInclusive<u64>) -> Resul
     let scenario = lab.scenario(name).map_err(|error| error.to_string())?;
     let mut measure = Measure::default();
     let mut skeletons: hashbrown::HashMap<String, usize> = hashbrown::HashMap::new();
+    let mut all_skeletons: hashbrown::HashSet<String> = hashbrown::HashSet::new();
     for seed in seeds {
         let cell = scenario.cells().remove(0);
         let (instance, outcome) = lab.fight(scenario, seed, &cell, Recorder::Full);
@@ -58,6 +63,8 @@ pub fn run(lab: &Lab, name: &str, seeds: std::ops::RangeInclusive<u64>) -> Resul
         measure.skeleton_share.push(count * 1000 / full.sentences.len().max(1));
         if full.sentences.len() >= crate::bounds::SKELETON_MIN_SENTENCES { measure.long_skeleton_share.push(count * 1000 / full.sentences.len()); }
         *skeletons.entry(skeleton).or_default() += count;
+        measure.sentences += full.sentences.len();
+        all_skeletons.extend(full.sentences.iter().map(lint::skeleton));
         let (nerve, total) = lint::nerve_chatter(&full);
         measure.nerve_share.push(nerve * 1000 / total.max(1));
         if total >= crate::bounds::SKELETON_MIN_SENTENCES { measure.long_verb_share.push(lint::commonest_verb(&full).1 * 1000 / total); }
@@ -72,11 +79,13 @@ pub fn run(lab: &Lab, name: &str, seeds: std::ops::RangeInclusive<u64>) -> Resul
         measure.found.headline.extend(found.headline);
         measure.found.unchanged_body.extend(found.unchanged_body);
         measure.found.vague.extend(found.vague);
+        measure.found.deed_twice.extend(found.deed_twice);
     }
     let mut commonest: Vec<(String, usize)> = skeletons.into_iter().collect();
     commonest.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
     commonest.truncate(3);
     measure.commonest = commonest;
+    measure.distinct_skeletons = all_skeletons.len();
     Ok(measure)
 }
 
@@ -86,14 +95,14 @@ fn mean(values: &[usize]) -> usize { values.iter().sum::<usize>() * 10 / values.
 pub fn text(lab: &Lab, name: &str, measure: &Measure, detail: bool) -> String {
     let found = &measure.found;
     let mut out = format!(
-        "{name:<28} fights {:>3}  prose/fight {:>4.1} (max {:>3})  between {:>4.1}  skeleton {:>3.0}‰ mean {:>3}‰ worst  gauge-only {:>4}  gauge-prose {:>3}  unresolved {:>3}  ambiguous {:>3}  restated {:>3}  grammar {:>2}  headline {:>2}  body {:>2}  vague {:>2}  nerve {:>3.0}‰ worst  verb {:>3}‰ worst\n",
+        "{name:<28} fights {:>3}  prose/fight {:>4.1} (max {:>3})  between {:>4.1}  skeleton {:>3.0}‰ mean {:>3}‰ worst  distinct/100 {:>5.1}  gauge-only {:>4}  gauge-prose {:>3}  unresolved {:>3}  ambiguous {:>3}  restated {:>3}  grammar {:>2}  headline {:>2}  body {:>2}  vague {:>2}  twice {:>2}  nerve {:>3.0}‰ worst  verb {:>3}‰ worst\n",
         measure.fights, mean(&measure.prose) as f64 / 10.0, measure.prose.iter().max().copied().unwrap_or(0), mean(&measure.between) as f64 / 10.0,
-        mean(&measure.skeleton_share) as f64 / 10.0, measure.skeleton_share.iter().max().copied().unwrap_or(0), measure.gauge_only,
+        mean(&measure.skeleton_share) as f64 / 10.0, measure.skeleton_share.iter().max().copied().unwrap_or(0), measure.distinct_skeletons as f64 * 100.0 / measure.sentences.max(1) as f64, measure.gauge_only,
         found.gauge_prose.len(), found.unresolved.len(), found.ambiguous.len(), found.restated.len(), found.grammar.len(), found.headline.len(),
-        found.unchanged_body.len(), found.vague.len(), measure.nerve_share.iter().max().copied().unwrap_or(0), measure.long_verb_share.iter().max().copied().unwrap_or(0),
+        found.unchanged_body.len(), found.vague.len(), found.deed_twice.len(), measure.nerve_share.iter().max().copied().unwrap_or(0), measure.long_verb_share.iter().max().copied().unwrap_or(0),
     );
     if detail {
-        for (label, list) in [("unresolved", &found.unresolved), ("ambiguous", &found.ambiguous), ("gauge in prose", &found.gauge_prose), ("restated", &found.restated), ("grammar", &found.grammar), ("headline", &found.headline), ("unchanged body", &found.unchanged_body), ("vague", &found.vague)] {
+        for (label, list) in [("unresolved", &found.unresolved), ("ambiguous", &found.ambiguous), ("gauge in prose", &found.gauge_prose), ("restated", &found.restated), ("grammar", &found.grammar), ("headline", &found.headline), ("unchanged body", &found.unchanged_body), ("vague", &found.vague), ("deed told twice", &found.deed_twice)] {
             let mut counts: std::collections::BTreeMap<&String, usize> = std::collections::BTreeMap::new();
             for item in list { *counts.entry(item).or_default() += 1; }
             let mut ranked: Vec<(&String, usize)> = counts.into_iter().collect();

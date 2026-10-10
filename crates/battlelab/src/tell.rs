@@ -4,7 +4,8 @@
 use a2_battle::scenario::{Instance, Scenario};
 use a2_battle::{EventId, Outcome, Recorder};
 use a2_battle_text::explain;
-use a2_battle_text::narrate::{Narration, Tier, narrate};
+pub use a2_battle_text::narrate::Tier;
+use a2_battle_text::narrate::{Narration, narrate};
 use a2_battle_text::reading::{Reading, Source, Viewpoint};
 use a2_battle_text::{Dossier, sheet};
 use crate::lab::Result;
