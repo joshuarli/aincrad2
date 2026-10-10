@@ -677,7 +677,7 @@ mod tests {
         for _ in 0..2 {griefs.push((false,f.push("grief",Fixture::at(7,9,5),&[5,4],1)));}
         let near_wordings=griefs.iter().filter(|(near,at)|*near&&f.first(*at).contains(" stood over ")).count();
         let far_wordings=griefs.iter().filter(|(near,at)|!*near&&f.first(*at).contains(" stood over ")).count();
-        assert!(near_wordings>0&&far_wordings>0,"the wording that stands over the dead is chosen for some of each");
+        assert!(near_wordings>0&&far_wordings==0,"the wording that stands over the dead is chosen only where the mourner was at the death");
         // A comeback that finds its nerve again, with nerve mended for one of two comebacks.
         f.push("fight-comeback",Fixture::at(8,10,0),&[2],0);
         f.push("nerve-mended",Fixture::at(8,10,1),&[2],0);
@@ -688,7 +688,7 @@ mod tests {
         assert_eq!(claims.beside,(1,2),"one of the two who stood beside was dead before the boss fell");
         assert_eq!(claims.company,(1,2),"a boss that fell to one person fell to no company");
         assert_eq!(claims.over,(far_wordings,near_wordings+far_wordings),"standing over is false only where the death was elsewhere");
-        assert_eq!(claims.nerve,(1,2),"the comeback with no nerve mended claims one that was not");
+        assert_eq!(claims.nerve,(0,0),"a comeback says nothing of nerve, whether or not nerve was mended");
     }
 
     #[test]

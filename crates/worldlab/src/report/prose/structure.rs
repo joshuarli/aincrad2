@@ -62,10 +62,11 @@ fn names_beyond(told:&Told,subjects:&[PlayerId])->bool {
 /// The verdict and the beat an outing was told by, as the words a reader could count.
 fn beat_name(beat:&impl std::fmt::Debug)->String {
     let said=format!("{beat:?}");
-    match said.split_once('(') {
-        Some((name,inside)) if name=="Turned"=>format!("{name}-{}",inside.trim_end_matches(')')),
-        Some((name,_))=>name.to_owned(),
-        None=>said,
+    // A beat may be a bare name, a tuple or a struct; its kind is the leading word.
+    let name=said.split(|c:char|!c.is_alphanumeric()).next().unwrap_or_default();
+    match said.strip_prefix(name).and_then(|rest|rest.strip_prefix('(')) {
+        Some(inside) if name=="Turned"=>format!("{name}-{}",inside.trim_end_matches(')')),
+        _=>name.to_owned(),
     }
 }
 
@@ -298,7 +299,8 @@ mod tests {
     #[test]
     fn a_beat_is_counted_by_its_kind_and_a_turning_back_by_its_reason() {
         assert_eq!(beat_name(&Beat::BossFell),"BossFell");
-        assert_eq!(beat_name(&Beat::Hardest(a2_base::ids::FightId(7))),"Hardest");
+        assert_eq!(beat_name(&Beat::Cost {harm:12,hardest:None}),"Cost");
+        assert_eq!(beat_name(&Beat::Found(a2_base::ids::EventId(7))),"Found");
         assert_eq!(beat_name(&Beat::Lost(PlayerId(2))),"Lost");
         assert_eq!(beat_name(&Beat::Turned(a2_sim::expedition::Why::Hurt)),"Turned-Hurt");
     }
