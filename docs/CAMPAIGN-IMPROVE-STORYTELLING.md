@@ -1490,6 +1490,13 @@ history, commit on `main` only after the merged tree compiles and its focused te
    damage, no dropdowns). The remaining work is therefore: merge the running lanes; P1C, SIM-D and BT3 as the plan's own
    items; the NO-DROP lane; Reader 3 as the plan's acceptance read; Docs F; the P7 audit. Items from the taste backlog and
    the integrator's own initiatives that are not in the plan are dropped, not queued.
+13. Owner requests of 2026-10-10, outside the storytelling plan, decided with the owner: (a) **drop tokio from the dependency tree**:
+   `postgres`/`tokio-postgres` are the only users and tokio-postgres needs tokio even without its runtime feature, so the
+   driver is replaced by a small synchronous client over `postgres-protocol` (sans-io, no tokio) and a std `TcpStream`,
+   for the queries `a2-server` runs; no async runtime enters the tree. (b) **drop schemars**: delete the generated schemas
+   (`calibration/profile.schema.json`, the card schemas), keep validation in Rust, update docs and checkers. Both touch
+   `a2-base`, so they change the engine identity; run as a **DEPS lane** after the perf lanes settle and the plan's lanes
+   have merged. No new dependency is added except `postgres-protocol` (owner-approved by choosing this option).
 
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
