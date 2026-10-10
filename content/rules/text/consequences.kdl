@@ -159,6 +159,11 @@ phrase "action-interrupted" {
     text "{actor} lost the {ability} {actor.they} had begun."
     text "{actor} was knocked out of the {ability} halfway through."
 }
+phrase "action-interrupted" when="ability-tag=bandage" {
+    text "{actor}'s hands were on the wound when the next blow came."
+    text "{actor} never got the binding tied."
+    text "The bandage was half wound when {actor} was hit."
+}
 phrase "action-started" when="ability-tag=potion" {
     text "{actor} got a draught out and the stopper off."
     text "{actor} stepped back and reached for a draught."

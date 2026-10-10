@@ -70,7 +70,10 @@ pub fn shape(source: Source<'_>) -> Shape {
     if first == Some(1) && winner == Some(SideId(1)) && ahead { return Shape::Collapse; }
     if source.log.events.iter().any(|event| matches!(event.kind, EventKind::Routed { actor } if winner.is_none() || source.side(actor) != winner)) { return Shape::Rout; }
     if source.log.events.iter().any(|event| matches!(event.kind, EventKind::Opening { kind: Meeting::Ambush(_), .. })) { return Shape::Ambush; }
-    if first.is_some() && first == winning_direction && reversals == 0 { Shape::WireToWire } else { Shape::Grind }
+    // A side that took a third of what it gave or less was never in it, whichever way the tide first ran.
+    let (won, lost) = match winner { Some(SideId(0)) => (taken[0], taken[1]), Some(_) => (taken[1], taken[0]), None => (0, 0) };
+    let dominated = lost > 0 && won * 3 <= lost;
+    if (first.is_some() && first == winning_direction && reversals == 0) || dominated { Shape::WireToWire } else { Shape::Grind }
 }
 
 #[cfg(test)]

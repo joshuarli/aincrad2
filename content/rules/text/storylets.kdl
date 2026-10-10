@@ -182,6 +182,10 @@ phrase "telegraph-punished" when="knows=true" {
     text "{caught} showed the {ability} too early, and {punisher} hit {caught.them} before the {ability} was half begun."
     text "{punisher} knew a {ability} when one was being readied, and did not wait."
 }
+phrase "telegraph-punished" when="knows=true ability-tag=item" {
+    text "{caught} turned to {caught.their} kit with {punisher} in reach, and paid for it."
+    text "{punisher} saw {caught} go for something in the kit and did not wait for {caught.them} to find it."
+}
 phrase "telegraph-punished" when="person=false" {
     text "{punisher} had caught the movement and was on {caught} before the blow could be finished."
     text "{caught} drew back to strike and gave {punisher} the opening {punisher.they} had been waiting for."
@@ -317,6 +321,10 @@ phrase "tell-recognized" when="knows=true" {
     text "{reader} knew the {ability} from the first motion and was on {caught} before the {ability} could be loosed."
     text "{reader} had seen the {ability} begun before and did not need to see this one finished."
     text "The first sign of the {ability} was all {reader} needed, and {caught} never completed the {ability}."
+}
+phrase "tell-recognized" when="knows=true ability-tag=item" {
+    text "{reader} knew what {caught} was reaching for and did not let {caught.them} get it done."
+    text "{reader} had seen that hand go to the kit before, and moved first."
 }
 phrase "tell-recognized" when="person=false" {
     text "{reader} knew what {caught} was gathering for, having seen its kind do it before, and struck first."

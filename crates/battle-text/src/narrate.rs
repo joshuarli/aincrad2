@@ -1172,8 +1172,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let (chorus, absorbed) = self.choruses();
                 for beat in reading.order.iter().filter(|id| !absorbed.contains(*id)).map(|id| chorus.get(id).unwrap_or(&reading.beats[*id as usize])) {
                     let before = sentences.len();
-                    // A minor story (a habit read, a blow seen coming) happening again among the same people adds nothing to its first telling.
-                    let cast = beat.storylet.filter(|_| beat.significance < text.promote_threshold).map(|story| (story, beat.features.actor, beat.features.target, beat.features.other, beat.features.fourth));
+                    // A minor story (a habit read, a blow seen coming) is told once about each person it is first about; the same thing again adds nothing.
+                    let cast = beat.storylet.filter(|_| beat.significance < text.promote_threshold).map(|story| (story, beat.features.actor));
                     if cast.is_some_and(|cast| minor_stories.contains(&cast)) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
                     if beat.key == "speech-act" && beat.storylet.is_none() && let (Some(actor), Some(ability)) = (beat.features.actor, beat.features.ability) {
                         let call = (ability, reading.source.side(actor), beat.features.target);
@@ -1205,12 +1205,12 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 }
                 self.flush_run(&mut run, &mut carry, &mut sentences);
                 if !carry.is_empty() && let Some(last) = sentences.last_mut() { last.evidence.append(&mut carry); }
-                // An interruption that a storylet tells (it was read coming, or recognized) is told once, as that.
-                let interrupted = text.key("action-interrupted");
+                // An interruption or a dropped weapon that a storylet tells (it was read coming, recognized, or a disarming) is told once, as that.
+                let interrupted = [text.key("action-interrupted"), text.key("item-dropped")];
                 let mut at = 0;
                 while at < sentences.len() {
                     let lead = sentences[at].evidence.first().copied();
-                    let told_as_story = sentences[at].storylet.is_none() && interrupted == Some(sentences[at].key) && lead.is_some_and(|lead| sentences.iter().any(|other| other.storylet.is_some() && other.evidence.contains(&lead)));
+                    let told_as_story = sentences[at].storylet.is_none() && interrupted.contains(&Some(sentences[at].key)) && lead.is_some_and(|lead| sentences.iter().any(|other| other.storylet.is_some() && other.evidence.contains(&lead)));
                     if told_as_story {
                         let plain = sentences.remove(at);
                         if let Some(story) = sentences.iter_mut().find(|other| other.storylet.is_some() && plain.evidence.first().is_some_and(|lead| other.evidence.contains(lead))) { story.evidence.extend(plain.evidence); }

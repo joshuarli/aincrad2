@@ -46,9 +46,9 @@ hits are harmful and are no longer described as doing no harm.
 
 | Viewpoint | Actual sentence | Evidence |
 | --- | --- | --- |
-| Hunter 1, ActorId 0 | The two headed drake had two heads and one eye still attached. | #123 |
-| Hunter 1, ActorId 0 | The two headed drake had two heads and no eyes still attached. | #313 |
-| Omniscient | The two headed drake could not see. | #312 |
+| Hunter 1, ActorId 0 | The two headed drake had one eye left. | #123 |
+| Hunter 1, ActorId 0 | The two headed drake had no eyes left. | #313 |
+| Omniscient | Everything went dark for the two headed drake. | #312 |
 
 At tick 30, #121 destroys part 5. Authoritative #122 records one remaining
 working eye and sight true. Public #123 records one remaining eye, with working

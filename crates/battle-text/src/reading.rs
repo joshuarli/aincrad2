@@ -659,14 +659,16 @@ impl<'a> Reading<'a> {
         // word that rallied someone who had lost heart or shook someone, a turn nobody had foretold, and the fall of the side's leader.
         // The first blood, a part broken, a telling blow, a blow turned aside, a wind-up broken and a rescue are told by
         // the blow or the rescue itself.
-        let decides = |index: usize, kind: a2_battle::tempo::Deed, target: Option<ActorId>| {
+        let decides = |index: usize, kind: a2_battle::tempo::Deed, actor: Option<ActorId>, target: Option<ActorId>| {
             use a2_battle::tempo::Deed;
             // The last thing the log says of someone's nerve before this moment.
             let shaken = |who: Option<ActorId>| who.is_some_and(|who| events[..index].iter().rev().find_map(|event| match event.kind { EventKind::MoraleStateChanged { actor, state } if actor == who => Some(matches!(state, MoraleState::Shaken | MoraleState::Broken)), _ => None }).unwrap_or(false));
             match kind {
                 // Heart put back into someone who had lost it.
                 Deed::Rallied => shaken(target),
-                Deed::Taunted | Deed::Switched | Deed::Held | Deed::UnknownPhase | Deed::Abandoned => true,
+                // Caught unprepared by a turn nobody foretold is news the first time it happens to someone, not each time.
+                Deed::UnknownPhase => !events[..index].iter().any(|earlier| matches!(earlier.kind, EventKind::Deed { kind: Deed::UnknownPhase, actor: caught, .. } if Some(caught) == actor)),
+                Deed::Taunted | Deed::Switched | Deed::Held | Deed::Abandoned => true,
                 Deed::FoeFelled => target.is_some_and(|felled| source.setup.combatants.iter().find(|combatant| combatant.id == felled).is_some_and(|combatant| combatant.leader || source.pack.species[combatant.species.index()].commander)),
                 Deed::FirstBlood | Deed::TellingBlow | Deed::PartBroken | Deed::TurnedAside | Deed::Interrupted | Deed::Rescued | Deed::ExpectedPhase => false,
             }
@@ -682,7 +684,7 @@ impl<'a> Reading<'a> {
         let is_stance = |status: StatusId| stance_tag.is_some_and(|tag| source.pack.statuses[status.index()].tags.contains(&tag));
         for beat in &mut self.beats {
             let positions: Vec<usize> = beat.evidence.iter().filter_map(|id| source.index_of(*id)).collect();
-            let quiet_deed = beat.features.deed.is_some_and(|kind| !decides(beat.lead, kind, beat.features.target));
+            let quiet_deed = beat.features.deed.is_some_and(|kind| !decides(beat.lead, kind, beat.features.actor, beat.features.target));
             let core = &source.pack.core;
             let weight = |index: usize| -> i32 {
                 let event: &Event = &events[index];
@@ -691,10 +693,15 @@ impl<'a> Reading<'a> {
                     EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..} if !beat.features.anatomy_change => 0,
                     // A lapse of sight too brief to matter is the stun that caused it, which the blow already told.
                     EventKind::AnatomyChanged {..} if flickers[index] => anatomy_weight / 4,
-                    EventKind::AnatomyObserved {..} => if event.cause.and_then(|cause| source.index_of(cause)).is_some_and(|cause| flickers[cause]) { anatomy_weight / 4 } else { anatomy_weight },
+                    // A head or an eye lost with sight to spare was told as the part destroyed or severed; the count adds nothing to it.
+                    EventKind::AnatomyObserved { actor, .. } => {
+                        // What was seen of a body's change belongs to the authoritative change it follows.
+                        let change = events[..index].iter().rposition(|earlier| earlier.tick == event.tick && matches!(earlier.kind, EventKind::AnatomyChanged { actor: owner, .. } if owner == actor));
+                        if change.is_some_and(|change| flickers[change]) { anatomy_weight / 4 } else { anatomy_weight }
+                    }
                     // Courage rising or failing in witnesses is the news of the blow that moved them, and the ledger beside it
                     // carries the figures; it is a moment of its own only where something was decided.
-                    EventKind::Deed { kind, target, .. } if !decides(index, kind, Some(target)) => base / 2,
+                    EventKind::Deed { kind, actor, target } if !decides(index, kind, Some(actor), Some(target)) => base / 2,
                     EventKind::Routed { .. } if quiet_rout[index] => 0,
                     // The first form a creature takes is how it came, not a turn; and a turn the fight's script tells in its own words needs no second telling.
                     EventKind::PhaseEntered { .. } if !events[..index].iter().any(|earlier| matches!(earlier.kind, EventKind::AttackResolved { .. })) || events.iter().any(|other| other.tick == event.tick && matches!(other.kind, EventKind::ScriptEvent { .. })) => base / 4,
