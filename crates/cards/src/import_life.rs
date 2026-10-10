@@ -547,7 +547,7 @@ mod tests {
         let arsenal = before.iter().filter(|(path, text)| !owns(path) && text.lines().take(4).any(|line| line == MARK)).count();
         assert!(arsenal > 0, "the shipped tree holds files an arsenal pack wrote");
         // A stale file of its own is replaced; one somebody took over is kept as it is.
-        let stale=before["rules/world/habits.kdl"].replace("gain-per-use 30", "gain-per-use 31");assert_ne!(stale,before["rules/world/habits.kdl"],"the fixture actually changes a marked rule");
+        let stale=before["rules/world/habits.kdl"].replace("gain-per-use 24", "gain-per-use 25");assert_ne!(stale,before["rules/world/habits.kdl"],"the fixture actually changes a marked rule");
         std::fs::write(dir.join("rules/world/habits.kdl"), stale).unwrap();
         assert!(before["rules/world/furnishings.kdl"].lines().take(4).any(|line|line==MARK),"the controlled furnishings file is imported");
         let mine = before["rules/world/furnishings.kdl"].replace(MARK, "// Mine now.");
