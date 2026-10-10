@@ -49,9 +49,9 @@ open, subject to the sequence above:
 1. **Cooking overhaul: acceptance.** The world eats what its cooks make: three tiers of
    food, the carry rule, kitchens, hosting, counters (houses, stalls, bars), taverns and
    breweries, hunting, gardening, apprenticeship and the extensions are built and
-   merged. What is not accepted is listed in the final report of
-   [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md): the poorest-tenth guard, marker bands that
-   are proposals until a run reads them, and evidence that agents use each extension.
+   merged ([COOKING-OVERHAUL.md](COOKING-OVERHAUL.md) describes the system). Not yet
+   accepted: the poorest-tenth guard, marker bands that are proposals until a run reads
+   them, and evidence that agents use each extension.
 2. **Battle audit.** The contracts and what is still unqualified are
    [BATTLE.md](BATTLE.md#anatomical-contracts). A battle
    rebalancing pass is deferred until after Goose cutover; preserve the current

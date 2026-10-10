@@ -1556,9 +1556,9 @@ the dependency declaration itself changes no history format or simulation rule.
 
 **Decision.** Food has three tiers (raw, food that keeps, a meal cooked to be eaten at once). A
 cooked meal belongs to a sitting at a table and is lost with it; what travels is the fed condition
-and food that keeps. Plain fare needs no slotted craft and teaches nothing unslotted. Shops will
-sell raw ingredients only. The decisions made along the way are in the decision log of
-[COOKING-OVERHAUL.md](COOKING-OVERHAUL.md) (rows P1-P13 and C1a.1 onward).
+and food that keeps. Plain fare needs no slotted craft and teaches nothing unslotted. Shops
+sell raw ingredients only. The system as built, with the reasons that still bind, is
+[COOKING-OVERHAUL.md](COOKING-OVERHAUL.md).
 
 **Why.** Shop meals at a few col made cooking pointless, and a meal carried round the world
 made the table nothing. Binding a serving to a checkable sitting keeps the rule an invariant and
@@ -1567,7 +1567,7 @@ not a habit.
 **Constraints.** The carry invariant is validated in every world and property-tested.
 `PACK_FORMAT` 52; content fingerprints changed.
 
-**Closing the sources (C1b).** No shop stocks a dish and Cardinal refuses a table in which anything but a
+**Closing the sources.** No shop stocks a dish and Cardinal refuses a table in which anything but a
 cook's making hands one out (a `genuine` favourite in a chest is the one exception). Raw hazards moved
 into a table keyed by item (`Content.hazards`, so a fish carries one like an ingredient) with a chance
 of its own, and a dish or drink that needs a step of preparation (soak, boil, dress) names it; the
@@ -1577,7 +1577,7 @@ double is a belief (`ingredient-harm`), learned by being made ill and carried in
 Rejected: masking the double as its twin in the pantry observation and translating every act back;
 a per-person list of known doubles beside the beliefs.
 
-**Extensions of the table (C5.7, C5.8, C5.12, C5.13).** Four extensions that need no restaurant.
+**Extensions of the table.** Four extensions that need no restaurant.
 A dish may *soothe* a passing nerve response (`soothes "<mark>" eases=N`, the side table
 `Content.soothing`): eaten at a town's table by someone holding the mark, it ends the response and
 eases, and a person carrying a mark eats or cooks that dish first. A meal is *remembered* for what
@@ -1589,8 +1589,9 @@ last, so the chronicle keeps the line. A feast day holds a *cook-off* in every t
 cooking bout, and its entrants' spare servings feed the town's table. `PACK_FORMAT` 55,
 `PROTOCOL_VERSION` 28, `SAVE_FORMAT` 48. Rejected: provenance on every serving (the lot system's
 bounds); learning a partner's dish by watching (a second way to teach beside lessons); an entry fee
-and purse (col held between entry and judging outside every wallet). The design notes are rows
-C5.7, C5.8, C5.12 and C5.13 of the decision log of [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md).
+and purse (col held between entry and judging outside every wallet). Comfort meals, remembered
+meals, family recipes and cook-offs are described under "Dishes that carry meaning" in
+[COOKING-OVERHAUL.md](COOKING-OVERHAUL.md).
 
 
 ### D84 — Goose cutover precedes world qualification and rebalancing
