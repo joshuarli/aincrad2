@@ -817,10 +817,13 @@ impl<'a> Ctx<'a> {
         } else if let Some(floor)=saved.content.floors.iter().find(|floor|floor.boss==Some(id)) {facts=facts.add("Clears",format!("Floor {}",floor.number));}
         if let Some(mirrored)=mirrored {facts=facts.add("In a fight",self.mention(Rule::Species(mirrored.species)));}
         let phases:Vec<String>=boss.phases.iter().enumerate().map(|(index,phase)| {
-            let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {format!("Below {} of its strength",scales::percent(i64::from(phase.below_hp.get())))}).say(": the ").then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
+            let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {format!("Below {} of its strength",scales::percent(i64::from(phase.below_hp.get())))}).say(if self.term_label(Term::Pattern(phase.pattern)).to_lowercase().starts_with("the ") {": "} else {": the "}).then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
             if let Some(fought)=mirrored.and_then(|mirrored|mirrored.phases.get(index)) {
                 said=said.say(", fought by the ").then(self.the(Term::Doctrine(fought.doctrine))).say(" doctrine");
-                if fought.adds>0 {said=said.say(if fought.adds_per==0 {format!("; {} of its guard arrive",fought.adds)} else {format!("; {} of its guard arrive for every {} who came against it",fought.adds,fought.adds_per)});}
+                if fought.adds>0 {
+                    let arrive=if fought.adds==1 {"arrives"} else {"arrive"};
+                    said=said.say(if fought.adds_per==0 {format!("; {} of its guard {arrive}",fought.adds)} else {format!("; {} of its guard {arrive} for every {} who came against it",fought.adds,fought.adds_per)});
+                }
                 if let Some(status)=fought.status {said=said.say("; it becomes ").then(self.the(Rule::Status(status)));}
             }
             format!("{}.",self.prose(&said))

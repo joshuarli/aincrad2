@@ -269,12 +269,50 @@ mod tests {
         let (content,_)=twelve_days();
         let kept=[decision(0,100,10),decision(0,200,30),decision(1,150,20)];
         let decisions=Decisions::new(2,&kept);
-        let event=|id:u32,time:u32,actor:u32|ChronicleEvent {id:EventId(id),time:SimTime(time),kind:a2_base::ids::ChronicleKindId(0),actors:vec![PlayerId(actor)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:0,expedition:None,fact:None,second:None};
+        // An event of a kind that is a person's decision; a kind that is not has no decision behind it.
+        let (decided,undecided)=person_decision_kind(content);
+        let event=|id:u32,time:u32,actor:u32|ChronicleEvent {id:EventId(id),time:SimTime(time),kind:decided,actors:vec![PlayerId(actor)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:0,expedition:None,fact:None,second:None};
         assert_eq!(decisions.behind(content,&event(35,260,0)).map(|decision|decision.recorded),Some(30));
         assert_eq!(decisions.behind(content,&event(29,200,0)).map(|decision|decision.recorded),Some(10),"an event recorded before the later decision began is the earlier one's");
         assert_eq!(decisions.behind(content,&event(25,180,1)).map(|decision|decision.recorded),Some(20));
         assert!(decisions.behind(content,&event(5,90,0)).is_none(),"nothing was decided before it");
         assert!(decisions.behind(content,&event(40,200+reach(content)+1,0)).is_none(),"a decision out of reach is some other episode's");
+        let not_decided=ChronicleEvent {kind:undecided,..event(35,260,0)};
+        assert!(decisions.behind(content,&not_decided).is_none(),"an event that was nobody's decision came of none");
+    }
+
+    /// A kind whose only actor is its decider, and a kind that declares no decider.
+    fn person_decision_kind(content:&Content)->(a2_base::ids::ChronicleKindId,a2_base::ids::ChronicleKindId) {
+        let decided=content.chronicle_kinds.iter().find(|kind|kind.schema.decided_by.is_some()&&kind.schema.roles.len()==1&&matches!(kind.schema.roles[0].value_type,a2_content::ChronicleValueType::Id(_))).expect("some kind is one person's decision");
+        let undecided=content.chronicle_kinds.iter().find(|kind|kind.schema.decided_by.is_none()).expect("some kind is no decision");
+        (decided.id,undecided.id)
+    }
+
+    #[test]
+    fn the_decider_of_an_event_is_whoever_fills_the_role_its_kind_names_and_a_group_decides_only_when_it_is_one_person() {
+        let (content,_)=twelve_days();
+        let mut checked=0;
+        for kind in &content.chronicle_kinds {
+            let make=|actors:Vec<PlayerId>|ChronicleEvent {id:EventId(0),time:SimTime(0),kind:kind.id,actors,location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:0,expedition:None,fact:None,second:None};
+            let Some(named)=kind.schema.decided_by.as_deref() else {
+                assert_eq!(decision_maker(content,&make(vec![PlayerId(7),PlayerId(8)])),None,"{} declares no decider",kind.name);
+                continue;
+            };
+            let at=kind.schema.roles.iter().position(|role|role.name==named).expect("the decider is a role");
+            // Only the roles before the decider that hold one person each put it at a fixed place.
+            if !kind.schema.roles[..at].iter().all(|role|matches!(role.value_type,a2_content::ChronicleValueType::Id(_))) {continue;}
+            let people:Vec<PlayerId>=(0..=at as u32).map(|index|PlayerId(100+index)).collect();
+            match kind.schema.roles[at].value_type {
+                a2_content::ChronicleValueType::Group {..}=>{
+                    assert_eq!(decision_maker(content,&make(people.clone())),Some(PlayerId(100+at as u32)),"{}: a group of one is its decider",kind.name);
+                    let mut crowd=people;crowd.push(PlayerId(900));
+                    assert_eq!(decision_maker(content,&make(crowd)),None,"{}: which of several decided is not recorded",kind.name);
+                },
+                _=>assert_eq!(decision_maker(content,&make(people)),Some(PlayerId(100+at as u32)),"{}",kind.name),
+            }
+            checked+=1;
+        }
+        assert!(checked>20,"the shipped pack has dozens of decisions: {checked}");
     }
 
     #[test]
@@ -337,7 +375,7 @@ mod trace_tests {
             // Whatever the chronicle has of them after a decision began and before their next came of it.
             for (index,decision) in own.iter().enumerate() {
                 let until=own.get(index+1).map_or(u32::MAX,|next|next.recorded);
-                for event in world.chronicle.iter().filter(|event|event.actors.first()==Some(&player)&&event.id.0>=decision.recorded&&event.id.0<until&&event.time.0<=decision.time.0+reach(content)) {
+                for event in world.chronicle.iter().filter(|event|decision_maker(content,event)==Some(player)&&event.id.0>=decision.recorded&&event.id.0<until&&event.time.0<=decision.time.0+reach(content)) {
                     assert_eq!(decisions.behind(content,event).map(|behind|behind.recorded),Some(decision.recorded));
                 }
             }

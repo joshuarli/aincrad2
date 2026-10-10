@@ -228,7 +228,8 @@ impl<'a> Ctx<'a> {
         let numbered=def.name.rsplit_once("-weapon-").filter(|(_,number)|!number.is_empty()&&number.bytes().all(|digit|digit.is_ascii_digit()));
         match (&def.kind,numbered) {
             (EquipKind::Weapon(weapon),Some((owner,_)))=>format!("{} {}",readable(owner),readable(&pack.families[weapon.family.index()].name)),
-            _=>readable(&def.name),
+            // A key spells a possessive with a hyphen: "weaver-s-beech-staff" is the weaver's beech staff.
+            _=>readable(&def.name).replace(" s ","'s "),
         }
     }
     /// The term's name as a word in a sentence: its key in the pack said as words, since
@@ -1412,7 +1413,7 @@ impl<'a> Ctx<'a> {
             TraitAbout::Weapon(kind)=>parts.push(Prose::new("For the ").name(Term::WeaponType(*kind),self.term_label(Term::WeaponType(*kind)).to_lowercase()).say(".")),
             TraitAbout::Skill(skill)=>parts.push(Prose::new("For ").then(self.the(Term::Skill(*skill))).say(".")),
             TraitAbout::Knack(node)=>parts.push(Prose::new(format!("For {} techniques.",self.knack_techniques(node)))),
-            TraitAbout::Feared(feared)=>{parts.push(Prose::new(format!("Fear of {}.",feared.what)));parts.push(self.fear_in_play(feared));},
+            TraitAbout::Feared(feared)=>{parts.push(Prose::new(format!("Fear of {}.",feared.what)));let in_play=self.fear_in_play(feared);if !in_play.is_empty() {parts.push(in_play);}},
         }
         for entry in self.saved.content.nerve_entries.iter().filter(|entry|entry.mark==def.id) {
             parts.push(Prose::new(format!("{} at level {} leaves this permanent mark, deepening only to III.{}",if entry.held {"Holding"} else {"Breaking"},scales::numeral(entry.level),entry.fight.map_or(String::new(),|effect|format!(" During combat: {}.",effect.name())))));
@@ -1507,7 +1508,7 @@ impl<'a> Ctx<'a> {
                 let afraid=content.fighting.afraid.map_or_else(Prose::default,|afraid|Prose::new("A fight against a feared creature, or in a feared place, starts its holder ").then(self.the(Term::Condition(afraid))).say(", one stack per level; the deepest fear counts."));
                 let per_level=content.fighting.feared_danger_per_level;
                 let danger=if per_level==0 {String::new()} else {format!(" A feared place counts as {} more dangerous per level when choosing where to go.",count(i32::from(per_level),"level"))};
-                Explained::new("","",Prose::new(format!("A flaw about one thing, taken for sheet points back, {levels}. ")).then(afraid).say(danger))
+                Explained::new("","",Prose::new(format!("A flaw about one thing, taken for sheet points back, {levels}.")).say(if afraid.is_empty() {""} else {" "}).then(afraid).say(danger))
             },
             TraitFamily::Aptitude=>{
                 let gains:Vec<i64>=members.iter().flat_map(|def|&def.modifiers).filter(|modifier|matches!(modifier.stat,Stat::FamilyGain(_)|Stat::ProficiencyGain(_))&&modifier.per_level).map(|modifier|i64::from(modifier.amount)).collect();

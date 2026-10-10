@@ -121,9 +121,9 @@ fn a_bands_history_tells_the_most_notable_lines_and_counts_every_other_by_kind()
     let (shown,counted)=ctx.log_split(events.clone());
     assert!(shown.len()<=16&&shown.windows(2).all(|pair|pair[0].id<pair[1].id),"the lines are few and in the order they happened");
     assert_eq!(shown.len()+counted.iter().map(|(_,count)|count).sum::<usize>(),events.len(),"every record is told or counted");
-    // Whoever came or went is told, not counted, for as long as the lines allow.
-    let life:Vec<_>=events.iter().filter(|event|matches!(saved.content.runtime.chronicle_name(event.kind),Some(a2_content::runtime::ChronicleName::BandFounded|a2_content::runtime::ChronicleName::GroupJoined))).collect();
-    assert!(life.iter().take(shown.len().min(life.len())).all(|event|shown.iter().any(|told|told.id==event.id))||life.len()>16);
+    // A company's founding is told, never counted, and so is the first of its arrivals.
+    let life=|event:&&&a2_sim::state::ChronicleEvent|matches!(saved.content.runtime.chronicle_name(event.kind),Some(a2_content::runtime::ChronicleName::BandFounded|a2_content::runtime::ChronicleName::GroupJoined));
+    if let Some(first) = events.iter().find(life) {assert!(shown.iter().any(|told|told.id==first.id),"the first to come is told");}
     let sheet=ctx.band_sheet(busiest.group).body;
     assert!(!sheet.contains("more lines between these")&&sheet.matches("<li>").count()<=16+usize::from(!counted.is_empty()),"{sheet}");
     assert_eq!(sheet.contains("Not told line by line:"),!counted.is_empty());

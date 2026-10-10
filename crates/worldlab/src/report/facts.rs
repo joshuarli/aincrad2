@@ -39,6 +39,7 @@ impl Ctx<'_> {
             // A trap or a hidden room is named by what it is and where, never by its number.
             FactType::Trap=>{let trap=content.traps.get(index?)?;Part::Words(format!("the {} at {}",a2_analysis::expeditions::trap_words(content,i32::try_from(raw).ok()?),self.label(Ref::Location(trap.location))))},
             FactType::Room=>{let room=content.hidden_rooms.get(index?)?;Part::Words(format!("the {} at {}",a2_analysis::expeditions::room_words(content,i32::try_from(raw).ok()?),self.label(Ref::Location(room.location))))},
+            FactType::Stock=>Part::Words(a2_base::Stock::ALL.get(index?)?.name().to_owned()),
             FactType::Phase=>Part::Words(format!("phase {raw}")),
             FactType::Bool=>Part::Words(if raw!=0 {"so".into()} else {"not so".into()}),
             FactType::Level=>Part::Words(format!("level {raw}")),

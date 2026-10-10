@@ -375,7 +375,9 @@ impl<'a> Ctx<'a> {
                 if let Some(recipe)=works::recipe_of(world,content,work) {facts=self.recipe_figures(facts,recipe);}
                 if let Some(item)=event.item {
                     let made=&world.items[item.index()];
-                    if made.grade>0 {facts=facts.add("The piece",format!("{} · grade {} ({}) · {} since · {} killed with it",self.mention(Ref::Gear(item)),numeral(made.grade),escape(content.grade_word(ScaleName::GearGrade,i32::from(made.grade))),plural(i64::try_from(made.owners.len()).expect("owners fit"),"hand","hands"),made.kills));}
+                    if made.grade>0 {facts=facts.add("The piece",format!("{} · grade {} ({}) · {} since{}",self.mention(Ref::Gear(item)),numeral(made.grade),escape(content.grade_word(ScaleName::GearGrade,i32::from(made.grade))),plural(i64::try_from(made.owners.len()).expect("owners fit"),"hand","hands"),
+                        // Only a weapon is for killing.
+                        if content.items[made.kind.index()].kind==a2_content::ItemKind::Weapon {format!(" · {} killed with it",made.kills)} else {String::new()}));}
                 }
                 if let Some(lot)=self.things.lot_of(event.id) {facts=facts.add("What was made",format!("{} · its story is its own sheet's",self.mention(Ref::Lot(lot))));}
                 if let (Some(id),Some(recipe))=(who,works::recipe_of(world,content,work)) {facts=facts.add(format!("{}'s hand",name(id)),stands(id,recipe.craft));}

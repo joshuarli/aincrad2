@@ -87,10 +87,11 @@ template "reason-guild-raid-resolve-against" { text "their guildmates were not b
 
 // The other things a decision can rest on.
 template "reason-belief" { text "they believed {fact} to be {value}" }
-template "reason-belief-held" { text "they went by what they believed of {fact}" }
+template "reason-belief-held" { text "they went by their belief about {fact}" }
 template "reason-memory" { text "they remembered {other}" }
 template "reason-commitment" { text "of a promise they had made on day {day}" }
 template "reason-event" { text "of what had happened on day {day}: {cause}" }
+template "reason-plan" { text "of the plan they took up on day {day}" }
 template "reason-trait" { text "of their {trait}" }
 template "reason-appeal" { text "of how {other} put it" }
 template "reason-condition" { text "they were {condition}" }

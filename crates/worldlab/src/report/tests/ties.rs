@@ -52,7 +52,7 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
                 told_rows+=1;
             }
             for key in opened(block) {assert!(opens_one_entry(serves(key),key),"{tab}: {key} opens one entry of this tab");}
-            assert_eq!(sheet.contains(&format!("<dd>{} players</dd>",ties::acquaintances(world,player.id))),true,"how many they know is read from the same record");
+            assert_eq!(sheet.contains(&format!("<dd>{}</dd>",super::super::works::plural(i64::try_from(ties::acquaintances(world,player.id)).unwrap(),"player","players"))),true,"how many they know is read from the same record");
         }
         assert!(full>0&&told_rows>=full,"{tab}: most people had someone who mattered");
     }

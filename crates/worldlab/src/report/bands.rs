@@ -14,6 +14,8 @@ const ROSTER:usize=6;
 /// them: a company's dues, store and promises are the same line said again, and they are counted.
 const LOG_SHOWN:usize=16;
 const LOG_PER_KIND:usize=5;
+/// How many of those lines are who came and went; a company that turned over more than this is told by lines spread across its life.
+const LOG_LIFE:usize=10;
 impl Ctx<'_> {
     fn band_histories(&self)->&[a2_analysis::guilds::GroupHistory] {self.bands.get_or_init(||a2_analysis::guilds::histories(&self.saved.world))}
     fn band_goods(&self,good:&Good)->String {
@@ -102,20 +104,28 @@ impl Ctx<'_> {
     pub(super) fn is_promise_to_self(&self,event:&ChronicleEvent)->bool {
         self.saved.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::CommitmentProposed)&&matches!(event.actors[..],[proposer,recipient] if proposer==recipient)
     }
-    /// A company's recorded changes split for telling: the most notable of them, at most a few of
-    /// any one kind and in the order they happened, to tell line by line, and the count of every
-    /// other by kind, the most numerous first. Nothing is cut for being early or late.
+    /// A company's recorded changes split for telling: to tell line by line, in the order they
+    /// happened, who came and went (spread across the company's life when there were many) and
+    /// then the most notable of the rest, at most a few of any one kind; and the count of every
+    /// other record by kind, the most numerous first. Nothing is cut for being early or late.
     pub(super) fn log_split<'e>(&self,events:Vec<&'e ChronicleEvent>)->(Vec<&'e ChronicleEvent>,Vec<(ChronicleKindId,usize)>) {
         let (reckoning,world)=(self.notability(),&self.saved.world);
         // Who comes and goes, and whatever the telling pack puts something at stake in, is the company's life and comes first.
         let of_its_life=|event:&ChronicleEvent|matches!(self.saved.content.runtime.chronicle_name(event.kind),Some(ChronicleName::BandFounded|ChronicleName::GroupJoined|ChronicleName::GroupLeft|ChronicleName::GroupDissolved))||world.telling.stakes(event.kind)>0;
-        let mut ranked=events;
-        ranked.sort_by_key(|event|(!of_its_life(event),std::cmp::Reverse(reckoning.parts(event.id.index()).total()),event.id));
-        let (mut shown,mut counted)=(Vec::new(),BTreeMap::<ChronicleKindId,usize>::new());
+        let (mut life,mut rest):(Vec<&ChronicleEvent>,Vec<&ChronicleEvent>)=events.into_iter().partition(|event|of_its_life(event));
+        life.sort_by_key(|event|event.id);
+        let mut shown:Vec<&ChronicleEvent>=Vec::new();
+        let mut counted=BTreeMap::<ChronicleKindId,usize>::new();
+        if life.len()<=LOG_LIFE {shown.append(&mut life);} else {
+            let last=life.len()-1;
+            let spread:Vec<usize>=(0..LOG_LIFE).map(|slot|slot*last/(LOG_LIFE-1)).collect();
+            for (at,event) in life.into_iter().enumerate() {if spread.contains(&at) {shown.push(event);} else {*counted.entry(event.kind).or_default()+=1;}}
+        }
         let mut of_kind=BTreeMap::<ChronicleKindId,usize>::new();
-        for event in ranked {
+        rest.sort_by_key(|event|(std::cmp::Reverse(reckoning.parts(event.id.index()).total()),event.id));
+        for event in rest {
             let taken=of_kind.entry(event.kind).or_default();
-            if shown.len()<LOG_SHOWN&&(of_its_life(event)||*taken<LOG_PER_KIND) {*taken+=1;shown.push(event);} else {*counted.entry(event.kind).or_default()+=1;}
+            if shown.len()<LOG_SHOWN&&*taken<LOG_PER_KIND {*taken+=1;shown.push(event);} else {*counted.entry(event.kind).or_default()+=1;}
         }
         shown.sort_by_key(|event|event.id);
         let mut counted:Vec<(ChronicleKindId,usize)>=counted.into_iter().collect();

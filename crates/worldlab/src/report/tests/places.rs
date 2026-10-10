@@ -78,7 +78,7 @@ fn a_place_has_a_sheet_of_what_lives_there_who_hunted_and_died_there_and_how_dan
                         assert!(rest.starts_with(&format!("{} hunts by ",grouped(u64::from(held.hunts)))));
                         let listed=rest.split("</dd>").next().unwrap();
                         assert_eq!(opened(listed),held.hunters.iter().take(5).map(|(player,_,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
-                        assert!(listed.contains(&format!("{} hunts, {} fights won",held.hunters[0].1,held.hunters[0].2)));
+                        assert!(listed.contains(&format!("{}, {} won",super::super::works::plural(held.hunters[0].1,"hunt","hunts"),super::super::works::plural(held.hunters[0].2,"fight","fights"))));
                         hunted+=1;
                     },
                     None=>assert!(held.hunters.is_empty()),

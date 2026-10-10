@@ -181,6 +181,8 @@ impl<'a> Ctx<'a> {
             ReasonRef::Commitment(promise)=>say("reason-commitment",&[("{day}",self.saved.world.standing.commitments[promise.index()].created.day().to_string())]),
             ReasonRef::Event(cause)=>{
                 let cause=self.event(*cause);
+                // The plan a decision was made under is the event that recorded taking it up.
+                if content.runtime.chronicle_name(cause.kind)==Some(ChronicleName::IntentionChange) {return say("reason-plan",&[("{day}",cause.time.day().to_string())]);}
                 let told=if plain {a2_analysis::history::sentence(&self.saved.world,cause,&[])} else {self.told_event(cause)};
                 say("reason-event",&[("{day}",cause.time.day().to_string()),("{cause}",told.trim_end_matches('.').to_owned())])
             },
