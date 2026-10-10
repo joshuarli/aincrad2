@@ -59,7 +59,10 @@ use sheets::{Ctx,Moment,Ref,Template};
 /// `counts` says the paragraph is a count over the whole run, which rests on no one event. `label` is the word that leads it, and
 /// `more` the lines that wait behind it: a paragraph with some is the summary of a disclosure.
 struct ChapterParagraph {text:String,evidence:Vec<EventId>,counts:bool,label:Option<&'static str>,more:Vec<ChapterParagraph>}
-struct Chapter {title:String,paragraphs:Vec<ChapterParagraph>}
+/// A chapter: its title, its paragraphs, and how the page lays it out beyond them. `headline` is one sentence over the paragraphs that says what
+/// they come to, `heads` the sub-heads that stand before the paragraphs at the places given, and `table` that the paragraphs are rows of a
+/// table when each reads as a day, a place and what was said there.
+struct Chapter {title:String,paragraphs:Vec<ChapterParagraph>,headline:Option<String>,heads:Vec<(usize,&'static str)>,table:bool}
 /// The chips one section of the page (a chapter, a paragraph of a life) has offered so far, so that each fight, notable
 /// work and outing is offered once there however many of its lines rest on the same events.
 #[derive(Default)]
@@ -75,7 +78,7 @@ impl Ctx<'_> {
     }
 }
 impl Chapter {
-    fn new(title:impl Into<String>)->Self {Self {title:title.into(),paragraphs:vec![]}}
+    fn new(title:impl Into<String>)->Self {Self {title:title.into(),paragraphs:vec![],headline:None,heads:Vec::new(),table:false}}
     fn add(&mut self,text:String,events:impl IntoIterator<Item=EventId>) {
         self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect(),counts:false,label:None,more:Vec::new()});
     }
@@ -512,6 +515,8 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     // The records: the premise of the stretch, and what it leaves out of the cards. Statistics that tell no story are not here.
     let mut records=Chapter::new("Records");
     if let Some(first)=deaths.first() {
+        records.headline=Some(format!("{} in this stretch.",works::plural(i64::try_from(deaths.len()).expect("deaths fit"),"person died","people died")));
+        records.heads.push((0,"Deaths"));
         // How long nobody died is the fact that sets the first death apart; it is told as a premise once it is long enough to be one.
         let since=tab.since.map_or(0,|before|before.time.0);
         let quiet=first.time.0.saturating_sub(since)/a2_base::time::MINUTES_PER_DAY;
@@ -522,10 +527,10 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     } else {
         records.add(told_template(tab,if tab.since.is_some() {"records-no-deaths-on-floor"} else {"records-no-deaths"},&[]),Vec::new());
     }
-    if let Some(discovery)=tab.events("discovery").first() {records.add(threads::said_event(tab,discovery),[discovery.id]);}
+    if let Some(discovery)=tab.events("discovery").first() {records.heads.push((records.paragraphs.len(),"Exploration"));records.add(threads::said_event(tab,discovery),[discovery.id]);}
     // The claim of an event is a link and not a retelling; the records name no one a card has told.
     if !records.paragraphs.is_empty() {records.title=threads_title(tab);chapters.push(records);}
-    chapters.extend(threads::gazette(tab,&claimed));
+    chapters.extend(threads::gazette(tab,&claimed).map(|gazette|Chapter {table:true,..gazette}));
     let mut ending_chapter=Chapter::new("Ending");
     let end_text=match (tab.state,&world.ended) {
         (FloorState::Cleared {boss},_)=>{
@@ -603,8 +608,15 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         // A fight, a work or an outing a chapter has already opened is not offered again by a later paragraph of it.
         let mut shown=Shown::default();
         let link=|at:usize|(at<chapters.len()).then(||tab.anchor(at));
-        let paragraphs:Vec<_>=chapter.paragraphs.iter().map(|paragraph|html(paragraph_html(&ctx,paragraph,&mut shown,&link))).collect();
-        context! {anchor=>tab.anchor(index),title=>chapter.title.clone(),paragraphs}
+        // A table of the day, the place and what was said there where every paragraph reads so; otherwise the paragraphs as they are.
+        let rows=chapter.table.then(||gazette_rows(&ctx,chapter,&mut shown,&link)).flatten();
+        let headline=match (&chapter.headline,&rows) {
+            (Some(headline),_)=>Some(headline.clone()),
+            (None,Some(rows))=>Some(format!("Talk worth telling from {}, in {}.",works::plural(i64::try_from(rows.iter().map(|row|row.2).collect::<BTreeSet<_>>().len()).expect("days fit"),"day","days"),works::plural(i64::try_from(rows.iter().map(|row|row.1).collect::<BTreeSet<_>>().len()).expect("places fit"),"town","towns"))),
+            (None,None)=>None,
+        };
+        let paragraphs:Vec<_>=if rows.is_some() {Vec::new()} else {chapter.paragraphs.iter().enumerate().map(|(at,paragraph)|html(chapter.heads.iter().find(|(head,_)|*head==at).map_or(String::new(),|(_,head)|format!("<h3>{}</h3>",escape(head)))+&paragraph_html(&ctx,paragraph,&mut shown,&link))).collect()};
+        context! {anchor=>tab.anchor(index),title=>chapter.title.clone(),headline,paragraphs,rows=>rows.map(|rows|rows.into_iter().map(|row|row.0).collect::<Vec<_>>())}
     }).collect();
     let story=assets.render("story.html",context! {
         dek,
@@ -614,6 +626,23 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     let story=cards::apply(&story,&cards::Policy {subject:None,chips:cards::ChipReach::Section});
     let asof=assets.render("asof.html",context! {said=>format!("Told so far: day {}, {}.",world.time.day(),tab.moment().when())});
     Page {key:tab.key.clone(),label:tab.label(),last:tab.last,guide,story,entries:ctx.entries(),icons:ctx.icons.take(),asof}
+}
+
+/// The rows of a chapter laid out as a table, as markup, with each row's place for counting: a paragraph that begins with its day and its
+/// place, as the gazette tells them. A paragraph that does not read so leaves the chapter as paragraphs.
+fn gazette_rows(ctx:&Ctx,chapter:&Chapter,shown:&mut Shown,chapter_link:&dyn Fn(usize)->Option<String>)->Option<Vec<(minijinja::Value,LocationId,u32)>> {
+    let mut rows=Vec::new();
+    for paragraph in &chapter.paragraphs {
+        let rest=paragraph.text.strip_prefix("Day ")?;
+        let (day,rest)=rest.split_once(", ")?;
+        let day:u32=day.parse().ok()?;
+        let rest=rest.strip_prefix('\0')?;
+        let (token,said)=rest.split_once("\0: ")?;
+        let Ref::Location(place)=token_ref(token).0 else {return None;};
+        // The row's chips are those of its sentences; the paragraph is marked up once, so a chip is offered once to the table.
+        rows.push((context! {day,place=>html(ctx.mention(Ref::Location(place))),said=>html(rich_in(ctx,said,chapter_link)+&ctx.chips(&paragraph.evidence,shown))},place,day));
+    }
+    (!rows.is_empty()).then_some(rows)
 }
 
 /// One paragraph of a chapter as markup: its words with their links, the chips its evidence asks for, and the lines behind it when it

@@ -555,7 +555,7 @@ fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
         let mut fight=boss_fight(&saved,vec![attempt]);fight.raid=raid;fight.result=FightResult::Fled;
         saved.world.fights.push(fight);let html=render(&saved);
         let label=if raid.is_some() {"Raid battle"} else {"Boss battle"};
-        assert!(html.contains(&format!("{label} · Retreated</a>")),"the chip says what kind of fight it was");
+        assert!(html.contains(&format!("{label} · "))&&html.contains(" · Retreated</a>"),"the chip says what kind of fight it was, against what, and how it ended");
         let sheet=fight_sheet(&saved);
         assert!(sheet.contains(" vs Illfang the Kobold Lord\"")&&!sheet.contains("Kobold Lord ×"),"a boss is named, not counted: {sheet}");
         let story=html.split("<template").next().unwrap();
@@ -819,7 +819,7 @@ fn equipment_links_keep_authored_rarity_instance_details_and_escaping() {
     assert!(sheet_in(&html,"p0").contains("data-kind=\"item\" data-rarity=\"epic\""));
     assert!(html.contains("&lt;forged &amp; Blade&gt; +3"));
     let gear=unlinked(sheet_in(&html,&format!("g{}",weapon.0)));
-    assert!(gear.contains("<dt>Durability</dt><dd>17 /"));
+    assert!(gear.contains("<span class=\"hl-label\">Durability</span><b class=\"hl-value\">17 /"));
     assert!(tip_of(&html,&format!("g{}",weapon.0)).starts_with("Durability 17 / "),"a piece's tooltip gives its wear and not the kind line again");
     assert!(!gear.contains("<dt>Upgrade</dt>")&&!gear.contains("<dt>Class</dt>")&&!gear.contains("<dt>Rarity</dt>"),"the title and the kind line already say the plus, the class and the rarity: {gear}");
     assert!(!html.contains("<forged & blade>"));
@@ -1031,7 +1031,7 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
     }
     let creature_sheet=sheet_in(&library,&Ref::Monster(monster).key());
     assert!(creature_sheet.contains("data-title=\"&lt;enemy &amp; Teeth&gt;\""),"the creature's sheet carries the world's name for it");
-    assert!(unlinked(creature_sheet).contains("<dt>Level</dt>")&&unlinked(creature_sheet).contains("<dt>Drops</dt>"));
+    assert!(unlinked(creature_sheet).contains("<span class=\"hl-label\">Level</span>")&&unlinked(creature_sheet).contains("Drops"));
 }
 #[test]
 fn links_inside_a_sheet_open_through_the_same_handler_as_links_in_the_story() {
@@ -1334,7 +1334,9 @@ fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     let creature=sheet_in(&html,&Ref::Monster(saved.world.fights[0].monster).key());
     for named in ["data-term=\"kind-","data-term=\"word-level\"","data-term=\"word-drops\""] {assert!(creature.contains(named),"a creature names {named}");}
     let place=sheet_in(&html,&Ref::Location(saved.content.population.start).key());
-    for named in ["data-term=\"word-safe-haven\"","data-term=\"word-level-band\""] {assert!(place.contains(named),"a place names {named}");}
+    assert!(place.contains("data-term=\"word-safe-haven\""),"a town names its ground");
+    let field=sheet_in(&html,&Ref::Location(saved.content.locations.iter().find(|place|place.level_max>0).expect("a place with a level band").id).key());
+    assert!(field.contains("data-term=\"word-level-band\""),"a place with a level band names it");
     // And each of those is explained exactly once in the page.
     for key in ["word-level","word-col","word-safe-haven"] {assert_eq!(html.matches(&format!("data-sheet=\"{key}\"")).count(),1,"{key}");}
 }
@@ -1530,8 +1532,8 @@ fn the_guide_and_inspectors_distinguish_field_bosses_from_floor_bosses() {
     assert!(field.contains("data-eyebrow=\"Field boss\"")&&!field.contains("data-eyebrow=\"Floor 2 boss\""),"Bullbous is the field boss: {field}");
     assert!(floor.contains("data-eyebrow=\"Floor 2 boss\""),"Asterius clears the floor: {floor}");
     let lapis=saved.content.locations.iter().find(|place|place.name=="Lapis Labyrinth").unwrap();
-    assert!(field.contains("<dt>Opens</dt>")&&field.contains(&format!("data-ref=\"l{}\"",lapis.id.0))&&!field.contains("<dt>Clears</dt>"),"the field boss opens its barred labyrinth level: {field}");
-    assert!(floor.contains("<dt>Clears</dt><dd>Floor 2</dd>")&&!floor.contains("<dt>Opens</dt>"),"the floor boss clears Floor 2: {floor}");
+    assert!(field.contains("<span class=\"hl-label\">Opens</span>")&&field.contains(&format!("data-ref=\"l{}\"",lapis.id.0))&&!field.contains("<span class=\"hl-label\">Clears</span>"),"the field boss opens its barred labyrinth level: {field}");
+    assert!(floor.contains("<span class=\"hl-label\">Clears</span><b class=\"hl-value\">Floor 2</b>")&&!floor.contains("<span class=\"hl-label\">Opens</span>"),"the floor boss clears Floor 2: {floor}");
     let directory=sheet(&ctx,Ref::Directory(sheets::Directory::Floor));
     assert!(directory.contains("<h3>Bosses"),"the column includes both roles: {directory}");
     let bosses=directory.split("<h3>Bosses").nth(1).unwrap();
@@ -2062,7 +2064,7 @@ fn every_floor_tab_opens_its_records_with_the_one_fact_of_its_stretch_and_tells_
         let records=told.split("<h2>Records</h2>").nth(1).unwrap_or_else(||panic!("{tab} has records: {told}")).split("</section>").next().unwrap();
         assert!(story.contains("<h2>Records</h2>")&&!story.contains("<h2>Nerve</h2>"),"{tab} counts what the threads leave out under Records");
         assert!(guide.contains(">Records</a>")&&!guide.contains(">Nerve</a>"),"{tab}'s guide lists it");
-        assert!(records.trim_start_matches("<p>").starts_with(premise),"{tab}: {records}");
+        assert!(records.contains(premise),"{tab}: {records}");
         assert!(!records.contains("nerve")&&!records.contains("different places")&&!records.contains("purchases"),"a count that tells no story is not told: {records}");
     }
 }
@@ -2529,7 +2531,7 @@ fn a_boss_sheet_links_every_attempt_on_it_floor_boss_and_field_boss_alike() {
         let body=sheet(&ctx,Ref::Boss(boss));
         let attempts:Vec<FightId>=saved.world.fights.iter().filter(|fight|fight.boss==Some(boss)).map(|fight|fight.id).collect();
         assert!(attempts.len()>=3);
-        assert!(body.contains(&format!("Battles against it ({})",attempts.len())),"{boss:?}: {body}");
+        assert!(body.contains(&format!("{} against it",super::works::plural(i64::try_from(attempts.len()).unwrap(),"battle","battles"))),"{boss:?}: {body}");
         for fight in attempts {assert!(body.contains(&format!("data-ref=\"{}\"",Ref::Fight(fight).key())),"{boss:?} links attempt {fight:?}: {}",body.split("Battles against").nth(1).unwrap_or_default());}
         for words in ["retreated","defeated","victory"] {assert!(body.contains(words),"{boss:?} says how an attempt ended: {words}");}
     }

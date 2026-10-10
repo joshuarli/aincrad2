@@ -301,23 +301,25 @@ impl<'a> Ctx<'a> {
         let whose=match (danger.told_by,danger.read) {(Some(by),_)=>format!("{}'s word",self.mention(Ref::Player(by))),(None,true)=>"a book's word".into(),(None,false)=>"their own reading".into()};
         let learned=danger.learned.map_or(String::new(),|learned|format!(", held since day {}",learned.day()));
         let verdict=|untrue:bool,said:String|context! {false=>untrue,said=>html(said)};
-        let verdicts=vec![match (danger.believed,danger.actual) {
-            (Some(believed),Some(actual)) if believed<actual=>verdict(true,format!("This death followed from a false belief. {name} took {place} for {} and it was {}. It was {whose}{learned}.",level(believed),level(actual))),
-            (Some(believed),Some(actual))=>verdict(false,format!("Nothing they believed of the place was false: they took it for {} and it was {}. It was {whose}{learned}.",level(believed),level(actual))),
-            (None,Some(actual))=>verdict(false,format!("They held no belief of how dangerous the place was. It was {}.",level(actual))),
-            _=>verdict(false,"The pack has no way to say how dangerous the place was.".to_owned()),
-        }];
+        // A belief that was right, or none held, is nothing to say of a death; only one that was false is.
+        let verdicts:Vec<_>=match (danger.believed,danger.actual) {
+            (Some(believed),Some(actual)) if believed<actual=>vec![verdict(true,format!("This death followed from a false belief. {name} took {place} for {} and it was {}. It was {whose}{learned}.",level(believed),level(actual)))],
+            _=>Vec::new(),
+        };
         let also_wrong:Vec<_>=story.wrong.iter().filter(|wrong|Some(wrong.key)!=key).map(|wrong|self.believed_said(wrong)).collect();
         let mut steps=Vec::new();
         let mut step=|head:&str,said:String|steps.push(context! {head,said=>html(said)});
         // The fight.
         // The outing they died on tells what led up to the fight and what came of it, where the run still holds it.
-        let outing=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event))
-            .map_or(String::new(),|outing|format!(" The outing they were on: {}",self.fight_chips(self.mention(Ref::Expedition(outing.id)))));
-        step("The fight",match story.fight {
-            Some(fight)=>format!("Kept blow by blow: {}",self.fight_chips(self.mention(Ref::Fight(fight)))),
-            None=>"Not kept blow by blow: a run keeps the fights it weighs most, and every attempt on a boss.".to_owned(),
-        }+&outing);
+        // The page offers a fight or an outing once to a sheet: what the opening, the obituary, the aftermath or the strip already opened is not
+        // offered again, and a step with nothing left to offer is not written.
+        let (lede,obituary,aftermath,strip)=(lede,html(self.obituary(&story)),html(self.aftermath_said(id)),html(self.death_strip(&story)));
+        let offered=format!("{lede}{obituary}{aftermath}{strip}");
+        let new_to_the_sheet=|target:Ref|self.has_sheet(target)&&!offered.contains(&format!("data-ref=\"{}\"",target.key()));
+        let mut found=Vec::new();
+        if let Some(fight)=story.fight.filter(|fight|new_to_the_sheet(Ref::Fight(*fight))) {found.push(format!("Kept blow by blow: {}",self.fight_chips(self.mention(Ref::Fight(fight)))));}
+        if let Some(outing)=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event)).filter(|outing|new_to_the_sheet(Ref::Expedition(outing.id))) {found.push(format!("The outing they were on: {}",self.fight_chips(self.mention(Ref::Expedition(outing.id)))));}
+        if !found.is_empty() {step("The fight",found.join(" "));}
         // Who was with them.
         step("Companions",if story.with.is_empty() {"Nobody: they were alone.".to_owned()} else {
             story.with.iter().map(|(other,did)|format!("{} {}",self.mention(Ref::Player(*other)),match did {Did::Fled=>"left the fight while it was going",Did::LeftThem=>"ran and left them on the ground",Did::Fell=>"died in it too",Did::Stood=>"was there to the end and lived"})).collect::<Vec<_>>().join("; ")+"."
@@ -336,10 +338,11 @@ impl<'a> Ctx<'a> {
         if let Some((method,taken))=story.pursuing {write!(there," They had set out to {} on {}{}.",self.method(method.0),clock(self.event(taken).time),match self.why_ref(taken) {Some(why)=>format!(" ({})",self.mention(why)),None=>String::new()}).expect("string write");}
         step("Why there",there);
         // What they believed of the danger.
-        step("Danger believed",match (danger.believed,danger.actual) {
+        // Said only where it is something: a belief of a place that has no level to be wrong about is not.
+        if danger.believed.is_some()&&danger.actual.is_some_and(|actual|actual>0) {step("Danger believed",match (danger.believed,danger.actual) {
             (Some(believed),actual)=>format!("That {place} was {}, {}; it was {}. It was {whose}{learned}.",level(believed),self.aside(format!("Held with a confidence of {}",a2_analysis::scales::percent(i64::from(danger.confidence))),match danger.confidence {0..=399=>"and they were far from sure of it",400..=799=>"and they were fairly sure of it",_=>"and they were sure of it"}),actual.map_or_else(||"of a danger the pack cannot say".to_owned(),level)),
-            (None,_)=>"They held no belief of its danger.".to_owned(),
-        });
+            (None,_)=>unreachable!("a belief is held"),
+        });}
         // The decisions of the half day before, earliest first, and the first that was close.
         // In words: whether any of them was a near thing. The table of them waits behind the disclosure.
         let close_said=match story.close.map(|index|story.chain[index]) {
@@ -359,7 +362,7 @@ impl<'a> Ctx<'a> {
             ahead=>decision.margin().map_or_else(||"·".to_owned(),|(margin,_)|signed(margin)),
         }).collect();
         let body=self.assets.render("death-sheet.html",context! {
-            lede=>html(lede),obituary=>html(self.obituary(&story)),aftermath=>html(self.aftermath_said(id)),verdicts,also_wrong,strip=>html(self.death_strip(&story)),steps,chain,close_said=>html(close_said),
+            lede=>html(lede),obituary,aftermath,verdicts,also_wrong,strip,steps,chain,close_said=>html(close_said),
             chain_count=>plural(i64::try_from(story.chain.len()).expect("decisions fit"),"decision","decisions"),
             unchosen=>if saved.decisions.is_empty() {""} else {"No decision of theirs falls in the half day before: they were following another's lead, or had been set on this since before it."},
             last_decision=>html(story.chain.last().map_or(String::new(),|last|self.decision_said(last))),
@@ -374,7 +377,7 @@ impl<'a> Ctx<'a> {
         let id=story.player;
         let reckoning=self.notability();
         // What they are remembered for is the most notable thing told of their life apart from its end.
-        let known=self.biographies.lines(id).iter().filter(|line|line.evidence.iter().all(|event|*event!=story.event)).max_by_key(|line|line.evidence.iter().map(|event|reckoning.parts(event.index()).total()).max().unwrap_or(0));
+        let known=self.biographies.lines(id).iter().filter(|line|!line.tally&&line.evidence.iter().all(|event|*event!=story.event)).max_by_key(|line|line.evidence.iter().map(|event|reckoning.parts(event.index()).total()).max().unwrap_or(0));
         let parts=vec![match known {
             Some(line)=>self.say_html("obit-known",&[("{line}",self.told(&line.text,&line.mentions))]),
             None=>self.say_html("obit-unknown",&[]),

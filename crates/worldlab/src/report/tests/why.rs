@@ -116,10 +116,13 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         let place=escape(&proper_name(&saved.content.locations[story.place.index()].name));
         assert!(sheet.contains(&format!("data-eyebrow=\"Death · day {}\"",at.day())));
         assert!(unlinked(sheet).contains(&format!(" on day {}",at.day()))&&unlinked(sheet).contains(&format!(" in {place}")),"{}",unlinked(sheet));
-        assert_eq!(sheet.matches("<p class=\"verdict\"").count(),1+story.wrong.iter().filter(|wrong|wrong.key.kind!=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).unwrap()||wrong.key.a!=u32::from(story.place.0)).count(),"what it came of is said plainly, once");
+        assert_eq!(sheet.matches("<p class=\"verdict\"").count(),usize::from(story.underrated())+story.wrong.iter().filter(|wrong|wrong.key.kind!=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).unwrap()||wrong.key.a!=u32::from(story.place.0)).count(),"what it came of is said plainly, once");
         assert_eq!(sheet.contains("This death followed from a false belief."),story.underrated());
         let chain=sheet.split("<h3>How it came to this</h3>").nth(1).unwrap().split("</ol>").next().unwrap();
-        for step in ["The fight","Companions","Carried","Why there","Danger believed"] {assert!(chain.contains(&format!("<span class=\"day\">{step}</span>")),"{step}");}
+        // A step with nothing to say is not written: the danger believed is told only of a place that has a level to be wrong about.
+        let danger_told=story.danger.believed.is_some()&&story.danger.actual.is_some_and(|actual|actual>0);
+        for step in ["Companions","Carried","Why there"] {assert!(chain.contains(&format!("<span class=\"day\">{step}</span>")),"{step}");}
+        assert_eq!(chain.contains("<span class=\"day\">Danger believed</span>"),danger_told);
         // Retained fights are named; only the tab's budget gives them linked sheets.
         if let Some(fight)=story.fight {
             let target=Ref::Fight(fight);let key=target.key();let admitted=ctx.has_sheet(target);

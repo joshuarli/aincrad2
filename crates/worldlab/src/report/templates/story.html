@@ -12,7 +12,14 @@
     {% for chapter in chapters %}
         <section id="{{ chapter.anchor }}">
             <h2>{{ chapter.title }}</h2>
+            {% if chapter.headline %}<p class="lede">{{ chapter.headline }}</p>{% endif %}
             {% for paragraph in chapter.paragraphs %}{{ paragraph }}{% endfor %}
+            {% if chapter.rows %}
+                <table class="gazette">
+                    <thead><tr><th scope="col">Day</th><th scope="col">Where</th><th scope="col">What was told</th></tr></thead>
+                    <tbody>{% for row in chapter.rows %}<tr><th scope="row">Day {{ row.day }}</th><td>{{ row.place }}</td><td>{{ row.said }}</td></tr>{% endfor %}</tbody>
+                </table>
+            {% endif %}
         </section>
     {% endfor %}
     {{ after }}

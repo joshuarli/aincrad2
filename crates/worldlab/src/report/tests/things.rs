@@ -15,7 +15,7 @@ fn thing_event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32,item:
 fn name(saved:&SavedRun,player:u32)->String {escape(history::player_name(&saved.world,&saved.content,PlayerId(player)))}
 /// The dated lines of a sheet's story, with their links and the chips after them taken away.
 fn story(sheet:&str)->Vec<String> {
-    let told=sheet.split("<h3>Its story</h3><ol class=\"story\">").nth(1).expect("the sheet tells a story").split("</ol>").next().unwrap();
+    let told=super::section_of(sheet,"story").expect("the sheet tells a story").split("<ol class=\"story\">").nth(1).expect("a story").split("</ol>").next().unwrap();
     told.split("<li>").skip(1).map(|line|unlinked(line.split("</li>").next().unwrap().split("<span class=\"fights\">").next().unwrap()).replace("<span class=\"day\">","").replace("</span>"," · ")).collect()
 }
 /// A sale of a thing or of goods between two people, agreed and kept.
@@ -110,7 +110,7 @@ fn a_plain_shop_thing_gets_no_long_story_and_a_thing_lost_with_its_owner_says_so
     thing_event(&mut saved,"repair",vec![PlayerId(2)],1440,Some(plain),0);
     let before=sheet(&context(&fixture()),Ref::Gear(plain));
     let after=sheet(&context(&saved),Ref::Gear(plain));
-    assert!(!after.contains("Its story")&&!after.contains("class=\"lede\""),"{after}");
+    assert!(!after.contains("data-section=\"story\""),"{after}");
     assert_eq!(after,before,"a plain thing's sheet is the short one it always had");
     // A rare thing bought on day 1, lying where its owner fell on day 3.
     let rare=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Weapon&&item.rarity>=a2_content::ItemRarity::Rare).expect("the pack has a rare weapon").id;
