@@ -1656,6 +1656,21 @@ All counts are grep counts on r3's dump (Reader 1's measure), before to after, f
 - **Owner decisions** (queue items 11 to 13): no new lanes until the perf lanes settle; no dropdowns anywhere; stop when the original
   plan is done; replace the Postgres driver with a synchronous `postgres-protocol` client (drops tokio), delete the schemars schemas.
 
+### Checkpoint 8: P5b, DEPS-1, DEPS-2 merged; main green for worldlab (2026-10-10, integrator)
+
+- **P5b** (STORY_FORMAT 9): `horizon`, `bind-pair`, `bind-group`, `unordered`, `also-this-stretch`, `expect-outcome`; tier A leads the page,
+  B are chapters, C one line each under 'Also this stretch', D in lives; cards 27 to 52 and matches reaching a surface 152 to 162 (r3);
+  'to their face' 58 to 11; solo boss kills and the Sasha/Sota and Hina Sato callbacks told. Unmet: `death-sections` on floor 2 (3, limit 2),
+  14 other prose-gate rows, two cards can still tell one scene.
+- **DEPS-1**: `schemars` and the generated schemas gone (`profile.schema.json`, `calibration schema`, `cards-schema`); the 897-parameter
+  catalogue is key-for-key identical (only `legal_range` dropped); every removed range attribute has a matching check in
+  `Calibrator::validate` (none unenforced); card shapes now come from `docs/content/card-format.md`, held complete by a test.
+- **DEPS-2**: `tokio`, `tokio-postgres`, `postgres` and 45 more packages gone from `Cargo.lock`; `a2-server` talks through `crates/server/src/pg.rs`
+  over `postgres-protocol`, trust authentication only, drills pass against PostgreSQL 18.4 (15 + live recovery + 4 client tests).
+- Main after the merges: worldlab lib 294 passed, bin 210 passed; analysis, cardinal, content, story, base, cards, release, server unit tests
+  pass; `battlelab check --only dependencies` ok. Known failing: `morale-cascade` only (balance finding), and the fast-check suite's
+  dependency step needs network offline.
+
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before
 and after, the acceptance register with evidence, every unmet gate, and anything the owner must decide.)
