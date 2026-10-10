@@ -101,12 +101,13 @@ impl<'a> TieTeller<'a> {
             // The one a broken vow was broken with is the second one the event names.
             let lover = self.world.chronicle[passed.first.index()].actors.get(1).copied().map_or_else(Told::default, |lover| self.player(lover));
             let same_day = wedding == Some(day) && passed.bond != Bond::Wed;
-            let name = match (passed.bond, same_day) {
-                (Bond::Wed, _) => "tie-act-wed".to_owned(),
-                (bond, true) => format!("tie-marriage-{}-same-day", bond.name()),
-                (bond, false) => format!("tie-marriage-{}", bond.name()),
+            let name = match (passed.bond, same_day, passed.count > 1) {
+                (Bond::Wed, ..) => "tie-act-wed".to_owned(),
+                (bond @ (Bond::Unfaithful | Bond::Betrayed), _, true) => format!("tie-marriage-{}-often", bond.name()),
+                (bond, true, _) => format!("tie-marriage-{}-same-day", bond.name()),
+                (bond, false, _) => format!("tie-marriage-{}", bond.name()),
             };
-            sentences.push(self.fill(&name, &[("{other}", other.clone()), ("{day}", self.number(day)), ("{lover}", lover)]));
+            sentences.push(self.fill(&name, &[("{other}", other.clone()), ("{day}", self.number(day)), ("{lover}", lover), ("{times}", self.times(passed.count))]));
         }
         (Told::join(sentences, " "), acts.iter().map(|passed| passed.first).collect())
     }

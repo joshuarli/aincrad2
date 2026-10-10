@@ -28,14 +28,7 @@ impl Context<'_> {
             let Some((previous, previous_turn, previous_joinable)) = out.last_mut() else { out.push((line, turn, joinable)); continue; };
             if !joinable || !*previous_joinable || previous.to > line.from || !self.caused_by(previous, &line) { out.push((line, turn, joinable)); continue; }
             let earlier = Told { text: previous.text.trim_end_matches('.').to_owned(), mentions: previous.mentions.clone() };
-            // A sentence that begins on a name keeps its capital; one that begins on a verb does not.
-            let mut later = Told { text: line.text.clone(), mentions: line.mentions.clone() };
-            if !later.mentions.iter().any(|mention| mention.range.start == 0) {
-                if let Some(first) = later.text.chars().next() {
-                    let lower: String = first.to_lowercase().collect();
-                    if lower.len() == first.len_utf8() { later.text.replace_range(..first.len_utf8(), &lower); }
-                }
-            }
+            let later = super::decapitalised(Told { text: line.text.clone(), mentions: line.mentions.clone() });
             // What followed on the same day is said with "and because of that"; what followed later, as the consequence it was.
             let name = if previous.from.day() == line.from.day() { "life-because" } else { "life-because-2" };
             let told = Told::fill(name, &self.authored(name).text, &[("{earlier}", earlier), ("{later}", later)]);

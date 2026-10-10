@@ -191,6 +191,9 @@ template "biography-loot-claim" {
     many "Did most of the killing in {location} and watched the prize go to {other}, {times} in all."
 }
 
+// A kept fight's own sentence, set in the place of the fight where the sentence names none.
+template "biography-kept-fight-at" { text "In {location}, {narration}" }
+
 // A life's shape: a line that rests on the one before it, and where the living stand at the end.
 template "life-because" { text "{earlier}, and because of that, {later}" }
 template "life-because-2" { text "{earlier}; because of it, {later}" }

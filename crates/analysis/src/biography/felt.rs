@@ -14,7 +14,9 @@ impl Context<'_> {
         let anchor=self.lead(line)?;
         // A feeling is told beside a line that is not itself a reaction or a death, and only one the pack has words for.
         if self.is_reaction(anchor)||self.content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Death) {return None;}
-        let sayable=|felt:&Felt|felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name)));
+        // Mourning the spouse whose death the line tells is the line again, not a feeling beside it.
+        let widowing=(self.content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Widowed)).then(||anchor.actors.get(1).copied()).flatten();
+        let sayable=|felt:&Felt|!matches!(felt,Felt::Mourned {of,..} if Some(*of)==widowing)&&felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name)));
         highlights::felt_near(self.content,player,self.events[player.index()].iter().map(|(event,_)|*event),anchor,sayable)
     }
     /// The line with its felt clause, where it has one; the clause's event is among what the line rests on.

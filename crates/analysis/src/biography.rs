@@ -16,8 +16,10 @@ use shape::Placed;
 
 // How many of a row of people, places or things a line names before it says how many more there were.
 const MAX_LISTED:usize=3;
-/// The fewest of one kind of turn that a life's closing count tells: below it the figure is no point of the life.
-const MIN_REST_FIGURE:usize=3;
+/// The fewest of one kind of turn that a life's closing count tells, and the share of everything in the life that put
+/// something at stake it must be, as a fraction: below either the figure is no point of the life.
+const MIN_REST_FIGURE:usize=5;
+const REST_SHARE_OF:usize=2;
 
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct BiographyLine {
@@ -142,6 +144,16 @@ impl Repeats {
         let Some(lead)=candidate.line.evidence.first() else {return 0;};
         self.0.get(&candidate.line.repeat).and_then(|events|events.iter().position(|known|*known==(candidate.line.from,*lead))).unwrap_or(0)
     }
+}
+/// A sentence set after other words: its first letter is lower case unless it begins on a name.
+fn decapitalised(mut told:Told)->Told {
+    if !told.mentions.iter().any(|mention|mention.range.start==0) {
+        if let Some(first)=told.text.chars().next() {
+            let lower:String=first.to_lowercase().collect();
+            if lower.len()==first.len_utf8() {told.text.replace_range(..first.len_utf8(),&lower);}
+        }
+    }
+    told
 }
 /// A figure as a reader writes a long one: digits in threes, so that "11163" is "11,163".
 fn grouped(figure:usize)->String {
@@ -428,7 +440,7 @@ impl Context<'_> {
         lines.extend(front.into_iter().chain(back).map(|(_,placed)|placed));
     }
     /// The turns that put something at stake and were not told one by one, said as a count where one figure of them is the
-    /// point: at least `MIN_REST_FIGURE`, and a quarter of everything in the life that put something at stake. The kind there
+    /// point: at least `MIN_REST_FIGURE`, and half of everything in the life that put something at stake. The kind there
     /// is most of is named, and the one it was most to or from where that is half of it or more.
     fn rest(&self,player:PlayerId,counted:&[Candidate],stakes_told:usize)->Option<BiographyLine> {
         let total=stakes_told+counted.iter().map(|candidate|candidate.line.count).sum::<usize>();
@@ -438,7 +450,7 @@ impl Context<'_> {
         let (kind,group)=kinds.into_iter().max_by_key(|(kind,group)|(figure(group),std::cmp::Reverse(*kind)))?;
         let count=figure(&group);
         let phrase=format!("{kind}-rest");
-        if count<MIN_REST_FIGURE||count*4<total||!self.has(&phrase) {return None;}
+        if count<MIN_REST_FIGURE||count*REST_SHARE_OF<total||!self.has(&phrase) {return None;}
         let mut evidence=Vec::new();
         for id in group.iter().flat_map(|candidate|&candidate.line.evidence) {if !evidence.contains(id) {evidence.push(*id);}}
         let (from,to)=(group.iter().map(|candidate|candidate.line.from).min()?,group.iter().map(|candidate|candidate.line.to).max()?);
@@ -872,8 +884,11 @@ impl Context<'_> {
                 _=>{},
             }
         }
+        // A spouse's death is told as the widowing, with the day; the mourning of the same person is the same fact again.
+        let widowed_of:BTreeSet<PlayerId>=events.iter().filter(|(event,_)|self.kind(event)=="widowed"&&event.actors.first()==Some(&player)).filter_map(|(event,_)|event.actors.get(1).copied()).collect();
         for (event,score) in events {
             if ended.contains(&event.id) {continue;}
+            if self.kind(event)=="grief"&&event.actors.first()==Some(&player)&&event.actors.get(1).is_some_and(|dead|widowed_of.contains(dead)) {continue;}
             // A death is always told, and so is each floor's fall for whoever was in the room:
             // two floors' falls read alike and are still two days of a life.
             let own_must=self.kind(event)=="death"&&event.actors.first()==Some(&player)||self.clears.iter().any(|clear|clear.event==event.id);
@@ -896,8 +911,12 @@ impl Context<'_> {
             candidates.push(Candidate {line:Telling {line:BiographyLine {from:story.from,to:story.to,text:story.told.text.clone(),mentions:story.told.mentions.clone(),evidence:story.evidence.clone(),tally:false,felt:None},kind:RECOGNISED,values:Vec::new(),repeat:self.story_repeat(player,story),count:1},theme:Theme::Recognition,score:i64::from(story.weight),mandatory:false,role:Role::Event});
         }
         // What a kept fight was read as is part of the life of whoever was in it, in the narrator's own words.
+        // A sentence that names no place is set in the fight's.
         for told in self.promoted.iter().filter(|told|told.player==player) {
-            candidates.push(Candidate {line:Telling {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),mentions:told.mentions.clone(),evidence:told.evidence.clone(),tally:false,felt:None},kind:KEPT_FIGHT,values:Vec::new(),repeat:String::new(),count:1},theme:Theme::Survival,score:i64::from(told.weight),mandatory:false,role:Role::Event});
+            let narrated=Told {text:told.text.clone(),mentions:told.mentions.clone()};
+            let place=told.evidence.first().and_then(|id|self.event(*id)).map(|event|event.location).filter(|_|!narrated.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_))));
+            let narrated=match place {Some(place)=>self.template("biography-kept-fight-at",&[("{location}",self.place(place)),("{narration}",decapitalised(narrated))]),None=>narrated};
+            candidates.push(Candidate {line:Telling {line:BiographyLine {from:told.time,to:told.time,text:narrated.text,mentions:narrated.mentions,evidence:told.evidence.clone(),tally:false,felt:None},kind:KEPT_FIGHT,values:Vec::new(),repeat:String::new(),count:1},theme:Theme::Survival,score:i64::from(told.weight),mandatory:false,role:Role::Event});
         }
         candidates.extend(self.fare_lines(player));
         candidates
@@ -1013,7 +1032,7 @@ mod tests {
     }
 
     /// What a world puts at stake for a person is always told, up to a few lines. What does not fit is counted only where
-    /// one kind of it is a figure worth telling: three or more, and a quarter of everything of the life that put something at stake.
+    /// one kind of it is a figure worth telling: five or more, and half of everything of the life that put something at stake.
     #[test]
     fn the_events_that_put_most_at_stake_are_told_up_to_a_few_and_a_figure_of_the_rest_is_counted_once() {
         let (content,mut world)=fixture();
@@ -1037,18 +1056,18 @@ mod tests {
         // What is left over is two single turns of different kinds, which is no figure: nothing is added to count them.
         assert!(own.iter().all(|line|!line.text.starts_with("Besides these")),"{own:?}");
         let _=(parted,widowed,left);
-        // Three words broken, by three different people, in a life that has put four other things at stake: three is a figure, and a
-        // quarter of seven, so it is told, and named for what it was.
+        // Six words broken, all to one person, in a life that has put four other things at stake: six is a figure, and over half of ten, so
+        // it is told, and named for what it was. Four would be no figure, and a life of twenty things at stake would not tell six.
         let (content,mut world)=fixture();
         let mut id=0;
         let mut record=|world:&mut World,day:u32,kind:&str,actors:&[u32]|{world.chronicle.push(recorded(&content,id,day*1440,kind,actors,0));id+=1;EventId(id-1)};
         for (day,kind,actors) in [(1,"near-death",vec![0]),(2,"wedding",vec![0,1]),(5,"grief",vec![0,3]),(6,"abandoned",vec![0,4])] {record(&mut world,day,kind,&actors);}
-        let broken:Vec<EventId>=(10..13).map(|day|record(&mut world,day,"commitment-broken",&[0,5])).collect();
+        let broken:Vec<EventId>=(10..16).map(|day|record(&mut world,day,"commitment-broken",&[0,5])).collect();
         world.time=SimTime(30*1440);
         let lives=BiographyIndex::new(&world,&content,&vec![10;world.chronicle.len()]);
         let own=lives.lines(PlayerId(0));
         let closing=own.last().unwrap();
-        assert!(closing.text.starts_with("Besides these, they broke their word three times")&&broken.iter().all(|event|closing.evidence.contains(event)),"{}",closing.text);
+        assert!(closing.text.starts_with("Besides these, they broke their word 6 times")&&broken.iter().all(|event|closing.evidence.contains(event)),"{}",closing.text);
         // All three were to one person, and the count says so.
         assert!(closing.text.contains(history::player_name(&world,&content,PlayerId(5))),"{}",closing.text);
         assert!(own.iter().all(|line|!line.text.contains("other turns as heavy")),"{own:?}");
