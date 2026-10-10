@@ -1394,7 +1394,7 @@ mod tests {
         assert!(told(2).iter().any(|line|line.starts_with("Was left on the ground")&&line.contains(history::player_name(&world,&content,PlayerId(3)))));
         assert!(told(3).iter().any(|line|line.starts_with("Ran from a fight")&&line.contains(history::player_name(&world,&content,PlayerId(2)))));
         let event=&world.chronicle[0];
-        assert!(history::render(&world,&content,event).contains("with a scarred hand in the right hand"),"the chronicle names the injury the same way");
+        assert!(history::render(&world,&content,event).contains("with a scarred right hand"),"the chronicle names the injury the same way");
     }
     #[test]
     fn gifted_keepsake_biographies_name_the_unique_item_in_both_lives() {
