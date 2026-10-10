@@ -1497,6 +1497,8 @@ history, commit on `main` only after the merged tree compiles and its focused te
    (`calibration/profile.schema.json`, the card schemas), keep validation in Rust, update docs and checkers. Both touch
    `a2-base`, so they change the engine identity; run as a **DEPS lane** after the perf lanes settle and the plan's lanes
    have merged. No new dependency is added except `postgres-protocol` (owner-approved by choosing this option).
+   **Re-prioritised by the owner the same day: schemars first, then tokio, then the rest of the queue.** Both lanes (DEPS-1 schemars,
+   DEPS-2 the Postgres client) were launched at once, ahead of the hold on new lanes, which the owner thereby lifted for them.
 
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
