@@ -86,6 +86,15 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
             if !templates.iter().any(|template| template.name == name) { return Err(Error::new(format!("the telling pack has no template {name}: consideration {} must be said both ways", consideration.name))); }
         }
     }
+    // A chapter is titled for the people of the roles its title names in the lead event, so a title for a kind may name only that kind's roles.
+    for template in &templates {
+        let Some(titled) = template.name.strip_prefix("thread-title-").filter(|titled| *titled != "other") else { continue };
+        let kind = world.chronicle_kinds.iter().find(|kind| kind.name == titled.strip_suffix("-many").unwrap_or(titled))
+            .ok_or_else(|| Error::new(format!("template {} is the title of no chronicle kind", template.name)))?;
+        for token in template.text.split('{').skip(1).filter_map(|rest| rest.split_once('}').map(|(token, _)| token)) {
+            if !kind.schema.roles.iter().any(|role| role.name == token) { return Err(Error::new(format!("title {} names {{{token}}}, which is no role of kind {}", template.name, kind.name))); }
+        }
+    }
     for required in a2_content::telling::REQUIRED_TEMPLATES { if !templates.iter().any(|template| template.name == *required) { return Err(Error::new(format!("the telling pack has no template {required}, which a teller asks for"))); } }
     for storylet in world.storylets.iter().filter(|def| !world.is_retired(def.id)) {
         if !templates.iter().any(|template| template.name == storylet.present) { return Err(Error::new(format!("storylet {} presents itself as {}, which is no template", storylet.name, storylet.present))); }
@@ -166,6 +175,20 @@ mod tests {
         let stray = compile(&only("stray", &every("none", "{who} died of {nothing}.")), &world).unwrap_err().to_string();
         assert!(stray.contains("{nothing}") && stray.contains("death"), "{stray}");
         compile(&only("fine", &every("none", "{who} died at {loc}.")), &world).unwrap();
+    }
+
+    #[test]
+    fn a_chapter_title_naming_a_role_its_kind_does_not_have_is_refused() {
+        let root = std::env::temp_dir().join(format!("a2-telling-title-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        copy(&shipped(), &root);
+        let world = crate::compile(&root).unwrap();
+        let file = root.join("rules/telling/threads.kdl");
+        let text = std::fs::read_to_string(&file).unwrap();
+        std::fs::write(&file, text.replacen("\"The death of {who}\"", "\"The death of {survivor}\"", 1)).unwrap();
+        let refused = compile(&root, &world).unwrap_err().to_string();
+        assert!(refused.contains("thread-title-death") && refused.contains("{survivor}"), "{refused}");
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

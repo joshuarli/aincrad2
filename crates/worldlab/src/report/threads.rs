@@ -28,18 +28,19 @@ const NOT_NEWS:[&str;2]=["trait-drift","misinformed"];
 const EVERYDAY_TIMES_A_PERSON:usize=2;
 
 /// One telling-pack template with its tokens put in.
-fn fill(tab:&Tab,name:&str,values:&[(&str,String)])->String {
-    let mut text=tab.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
+fn say(telling:&a2_content::telling::TellingPack,name:&str,values:&[(&str,String)])->String {
+    let mut text=telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
     for (token,value) in values {text=text.replace(token,value);}
     text
 }
+fn fill(tab:&Tab,name:&str,values:&[(&str,String)])->String {say(&tab.saved.world.telling,name,values)}
 
 /// An event in the chronicle's words, its people and place put as tokens a page turns into links.
 fn said(tab:&Tab,event:&ChronicleEvent)->String {
     let saved=&tab.saved;let (world,content)=(&saved.world,&saved.content);
-    // A thread tells each thing in its first sentence; the chronicle's second sentence is a refrain.
-    let full=history::sentence(world,event,&[]);
-    let mut text=full.split_once(". ").map_or(full.clone(),|(first,_)|format!("{first}."));
+    // The whole of what the chronicle says: it is never cut at a full stop, since what follows may be what a quoted person
+    // goes on to say, or the point of the thing.
+    let mut text=history::sentence(world,event,&[]);
     let mut named:Vec<(String,String)>=event.actors.iter().map(|id|(history::player_name(world,content,*id).to_owned(),ptok(*id))).collect();
     named.push((content.locations[event.location.index()].name.clone(),ltok(event.location)));
     named.sort_by_key(|(name,_)|std::cmp::Reverse(name.len()));named.dedup_by(|a,b|a.0==b.0);
@@ -47,13 +48,111 @@ fn said(tab:&Tab,event:&ChronicleEvent)->String {
     text
 }
 
-/// The hour of a minute of the world, as a time of day.
-fn hour_words(minute:u32)->&'static str {
-    match minute%a2_base::time::MINUTES_PER_DAY/60 {0..=4=>"in the small hours",5..=7=>"at dawn",8..=11=>"in the morning",12..=13=>"at midday",14..=16=>"in the afternoon",17..=19=>"at dusk",_=>"at night"}
+/// The first sentence of some text: up to the first full stop, question mark or exclamation mark that ends a sentence outside
+/// quotation marks, with the closing quotation mark that follows it. Text with no such end is one sentence.
+pub(super) fn first_sentence(text:&str)->&str {
+    let (mut inside,mut ended)=(false,false);
+    for (at,letter) in text.char_indices() {
+        match letter {
+            // A straight quotation mark opens and closes by turns; the curly ones say which they are.
+            '"'=>inside=!inside,
+            '\u{201c}'=>inside=true,
+            '\u{201d}'=>inside=false,
+            '.'|'!'|'?'=>ended=true,
+            // A closing quotation that is followed by more of the same sentence ("Wait." and left.) does not end it.
+            _ if letter.is_whitespace()&&ended&&!inside&&text[at..].trim_start().chars().next().is_none_or(|next|!next.is_lowercase())=>return &text[..at],
+            _ if matches!(letter,'\''|'\u{2019}')=>{}
+            _=>ended=false,
+        }
+    }
+    text
+}
+
+/// The hour of the clock at a moment of the world, as a time of day. The world's clock does not start at midnight,
+/// so the hour is read from the clock and never from the minutes since the world began.
+fn hour_words(time:a2_base::SimTime)->&'static str {
+    match time.minute_of_day()/60 {0..=4=>"in the small hours",5..=7=>"at dawn",8..=11=>"in the morning",12..=13=>"at midday",14..=16=>"in the afternoon",17..=19=>"at dusk",_=>"at night"}
 }
 
 fn staged(tab:&Tab,event:&ChronicleEvent)->String {
     fill(tab,"thread-stage",&[("{day}",event.time.day().to_string()),("{sentence}",said(tab,event))])
+}
+
+/// The people an event is about in one of its roles: the role's own place among the event's actors, and for a group every place from there on.
+fn in_role(content:&a2_content::Content,event:&ChronicleEvent,role:&str)->Vec<PlayerId> {
+    let schema=&content.chronicle_kinds[event.kind.index()].schema;
+    let Some(at)=schema.roles.iter().position(|known|known.name==role) else {return Vec::new();};
+    match schema.roles[at].value_type {
+        a2_content::ChronicleValueType::Group{..}=>event.actors.get(at..).unwrap_or_default().to_vec(),
+        _=>event.actors.get(at).copied().into_iter().collect(),
+    }
+}
+
+/// The roles a title template names, in the order it names them.
+fn title_roles(text:&str)->Vec<&str> {
+    text.split('{').skip(1).filter_map(|rest|rest.split_once('}').map(|(role,_)|role)).collect()
+}
+
+/// A chapter's title. It is about whoever its lead event is about, in the roles the kind's title template names; a
+/// thread that holds several of that kind (two who died on one march) names them all. Which tab a chapter is on
+/// never changes it, since it rests on the lead event alone and not on who is named most.
+fn title(tab:&Tab,thread:&threads::Thread)->String {
+    let saved=&tab.saved;let (world,content)=(&saved.world,&saved.content);
+    let lead=&world.chronicle[thread.lead.index()];
+    let title_name=format!("thread-title-{}",content.chronicle_kinds[lead.kind.index()].name);
+    let named=|ids:&[PlayerId]|ids.iter().map(|id|history::player_name(world,content,*id).to_owned()).collect::<Vec<_>>();
+    // A kind without a title of its own is told of the first person its event names.
+    let Some(own)=world.telling.template(&title_name) else {
+        return fill(tab,"thread-title-other",&[("{who}",named(&[lead.actors.first().copied().unwrap_or(thread.cast[0])]).remove(0))]);
+    };
+    let roles=title_roles(&own.text);
+    let several=format!("{title_name}-many");
+    let mut name=title_name;
+    let mut values:Vec<(String,String)>=Vec::new();
+    for role in &roles {
+        let mut people=in_role(content,lead,role);
+        // Where the title is of one role and the pack has a title for several, every one of that kind's people in the thread is named.
+        if roles.len()==1&&world.telling.template(&several).is_some() {
+            for id in &thread.events {
+                let event=&world.chronicle[id.index()];
+                if event.kind==lead.kind {for who in in_role(content,event,role) {if !people.contains(&who) {people.push(who);}}}
+            }
+            if people.len()>1 {name=several.clone();}
+        }
+        values.push((format!("{{{role}}}"),if people.is_empty() {"nobody".to_owned()} else {roster(&world.telling,people.len(),|at|named(&people[at..=at]).remove(0))}));
+    }
+    let values:Vec<(&str,String)>=values.iter().map(|(token,said)|(token.as_str(),said.clone())).collect();
+    fill(tab,&name,&values)
+}
+
+/// Chapters that would be listed under one title are told apart: first by the place their story is set in, then, where that
+/// is the same too, by the day it began. A title that is its chapter's alone is left as it is.
+pub(super) fn tell_apart(tab:&Tab,chapters:&mut [Chapter]) {
+    let content=&tab.saved.content;
+    for (name,suffix) in [("chapter-title-at",true),("chapter-title-from",false)] {
+        let titles:Vec<String>=chapters.iter().map(|chapter|chapter.title.clone()).collect();
+        for chapter in chapters.iter_mut() {
+            let Some((place,day))=chapter.set else {continue};
+            if titles.iter().filter(|title|**title==chapter.title).count()<2 {continue;}
+            let values=if suffix {("{place}",content.locations[place.index()].name.clone())} else {("{day}",day.to_string())};
+            chapter.title=fill(tab,name,&[("{title}",chapter.title.clone()),values]);
+        }
+    }
+}
+
+/// How many names a roster shows before it says how many more there are.
+const ROSTER_SHOWN:usize=3;
+
+/// A list of names in a sentence: all of them up to three, and for more the first three and how many others there are.
+/// Whoever calls it has already taken out a name that appears twice. `name` says the one at a place of the roster, and is asked only for those that are shown.
+pub(super) fn roster(telling:&a2_content::telling::TellingPack,count:usize,name:impl Fn(usize)->String)->String {
+    let items:Vec<String>=(0..count.min(ROSTER_SHOWN)).map(name).collect();
+    if count<=ROSTER_SHOWN {
+        return match items.as_slice() {[]=>String::new(),[one]=>one.clone(),_=>format!("{} and {}",items[..items.len()-1].join(", "),items[items.len()-1])};
+    }
+    let more=count-ROSTER_SHOWN;
+    let others=if more==1 {say(telling,"roster-one-other",&[])} else {say(telling,"roster-others",&[("{count}",a2_base::prose::number_word(more))])};
+    say(telling,"roster-more",&[("{shown}",items.join(", ")),("{others}",others)])
 }
 
 /// A story of the story program, with the events it rests on.
@@ -106,12 +205,9 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
     let mut lead_places=HashSet::<LocationId>::new();
     for thread in &found.threads {
         let lead=event(thread.lead);
-        let kind=&content.chronicle_kinds[lead.kind.index()].name;
-        let title_name=format!("thread-title-{kind}");
-        let title_name=if saved.world.telling.template(&title_name).is_some() {title_name} else {"thread-title-other".to_owned()};
-        let who=history::player_name(world,content,thread.cast[0]).to_owned();
-        let mut chapter=Chapter::new(fill(tab,&title_name,&[("{who}",who)]));
+        let mut chapter=Chapter::new(title(tab,thread));
         let (first,last)=(event(thread.events[0]).time.day(),event(*thread.events.last().expect("a thread has events")).time.day());
+        chapter.set=Some((lead.location,first));
         let place=match a2_analysis::floors::of_location(content,lead.location).map(|floor|floor.number) {
             Some(floor)=>fill(tab,"thread-where",&[("{place}",ltok(lead.location)),("{floor}",floor.to_string())]),
             None=>fill(tab,"thread-where-bare",&[("{place}",ltok(lead.location))]),
@@ -120,24 +216,25 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
         // What the place is like, the first time a thread is set in it.
         if lead_places.insert(lead.location) {
             if let Some((_,says))=saved.codex.lore.places.iter().find(|(known,_)|*known==lead.location) {
-                let first_sentence=says.split_once(". ").map_or(says.clone(),|(first,_)|format!("{first}."));
-                chapter.add(fill(tab,"thread-place",&[("{says}",first_sentence)]),[thread.lead]);
+                chapter.add(fill(tab,"thread-place",&[("{says}",first_sentence(says).to_owned())]),[thread.lead]);
             }
         }
-        // The stages: its most notable events in the order they happened, with the stories of the story program that rest on it.
-        let mut ranked:Vec<EventId>=thread.events.clone();ranked.sort_by_key(|id|(std::cmp::Reverse(score(*id)),*id));ranked.truncate(threads::STAGES);
-        // The same thing said again and again is said once, with how often.
+        // The same thing said again and again is said once, with how often: every event of the thread is counted
+        // before the stages are chosen, so that how often does not depend on how many of them made the cut.
         let mut once:Vec<(String,Vec<EventId>)>=Vec::new();
-        for id in &ranked {
+        for id in &thread.events {
             let sentence=said(tab,event(*id));
             match once.iter_mut().find(|(known,_)|*known==sentence) {Some((_,ids))=>ids.push(*id),None=>once.push((sentence,vec![*id]))}
         }
+        // The stages: its most notable things in the order they happened, with the stories of the story program that rest on it.
+        let best=|ids:&[EventId]|ids.iter().map(|id|score(*id)).max().unwrap_or(0);
+        once.sort_by_key(|(_,ids)|(std::cmp::Reverse(best(ids)),ids[0]));once.truncate(threads::STAGES);
         let mut items:Vec<(a2_base::SimTime,EventId,String,Vec<EventId>)>=once.into_iter().map(|(sentence,mut ids)|{
             ids.sort_unstable();
             let first=event(ids[0]);
             // What put something at risk is told at the hour it happened.
             let timed=world.telling.stakes(first.kind)>0;
-            let mut text=if timed {fill(tab,"thread-stage-timed",&[("{day}",first.time.day().to_string()),("{when}",hour_words(first.time.0).to_owned()),("{sentence}",sentence)])} else {fill(tab,"thread-stage",&[("{day}",first.time.day().to_string()),("{sentence}",sentence)])};
+            let mut text=if timed {fill(tab,"thread-stage-timed",&[("{day}",first.time.day().to_string()),("{when}",hour_words(first.time).to_owned()),("{sentence}",sentence)])} else {fill(tab,"thread-stage",&[("{day}",first.time.day().to_string()),("{sentence}",sentence)])};
             if ids.len()>1 {text=fill(tab,"thread-repeat",&[("{text}",text.clone()),("{times}",history::times_word(world,ids.len()))]);}
             (first.time,ids[0],text,ids)
         }).collect();

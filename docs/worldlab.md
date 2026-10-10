@@ -380,7 +380,7 @@ stored) with the turns logged up to it, so it is a state the run passed through.
 A run saved inside the minute of a clear lists that floor at its next save.
 Readers that replay take a floor's snapshot as a stored state like any day's.
 
-`meta.format` is `RUN_FORMAT` (`16`); the other formats are in
+`meta.format` is `RUN_FORMAT` (`18`); the other formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). A directory with another
 format, or whose packs, final snapshot, hash and input log disagree, is
 refused. So is one with a listed floor whose snapshot is missing, is not at the

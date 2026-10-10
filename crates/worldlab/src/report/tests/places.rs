@@ -118,7 +118,7 @@ fn a_places_sheet_draws_every_recorded_outing_through_it_as_worn_routes_and_mark
     let mut saved=super::expedition::raided();
     let (town,room)=(saved.content.population.start,saved.content.bosses[0].location);
     // A second, lighter outing walks the same way, so the way is worn by two.
-    let lone=Expedition {nerve:Vec::new(),id:ExpeditionId(1),started:SimTime(5000),ended:Some(SimTime(5100)),origin:town,deepest:room,depth:saved.world.depth_of(room),leader:PlayerId(3),company:Band::Alone,members:vec![PlayerId(3)],lost:Vec::new(),
+    let lone=Expedition {nerve:Vec::new(),id:ExpeditionId(1),started:SimTime(5000),ended:Some(SimTime(5100)),origin:town,deepest:room,depth:saved.world.depth_of(room),leader:PlayerId(3),purpose:None,company:Band::Alone,members:vec![PlayerId(3)],lost:Vec::new(),
         ending:Ending::Home,tally:Tally::default(),significance:50,detail:Some(Box::new(Detail {nerve:Vec::new(),path:vec![(SimTime(5040),room),(SimTime(5100),town)],log:Vec::new(),unlogged:0}))};
     saved.world.expeditions.push(lone);saved.world.expedition_count=2;
     // Someone who never went with either of them fell in the room.

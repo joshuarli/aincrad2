@@ -29,7 +29,7 @@ pub struct Thread {
     /// Its events, in the order they happened.
     pub events: Vec<EventId>,
     pub score: i64,
-    /// The people it is about, the most often named first.
+    /// The people it is about: those its lead event names first, in the order of the event's roles, then the rest by how often they are named.
     pub cast: Vec<PlayerId>,
     /// The most notable of its events.
     pub lead: EventId,
@@ -103,9 +103,11 @@ pub fn threads(world: &World, content: &Content, reckoning: &Reckoning, tells: i
         events.sort_unstable();
         let mut named = HashMap::<PlayerId, usize>::new();
         for slot in &members { for actor in &world.chronicle[order[*slot]].actors { *named.entry(*actor).or_default() += 1; } }
-        let mut cast: Vec<(usize, PlayerId)> = named.into_iter().map(|(player, count)| (count, player)).collect();
-        cast.sort_by_key(|(count, player)| (std::cmp::Reverse(*count), *player));
-        Thread { events, score, cast: cast.into_iter().take(4).map(|(_, player)| player).collect(), lead }
+        // The people the lead event is about come first, in the order its roles name them; the rest follow by how often they are named.
+        let lead_actors = &world.chronicle[lead.index()].actors;
+        let mut cast: Vec<(usize, usize, PlayerId)> = named.into_iter().map(|(player, count)| (lead_actors.iter().position(|actor| *actor == player).unwrap_or(usize::MAX), count, player)).collect();
+        cast.sort_by_key(|(role, count, player)| (*role, std::cmp::Reverse(*count), *player));
+        Thread { events, score, cast: cast.into_iter().take(4).map(|(_, _, player)| player).collect(), lead }
     }).collect();
     made.sort_by_key(|thread| (std::cmp::Reverse(thread.score), thread.events[0]));
     made.truncate(limit);

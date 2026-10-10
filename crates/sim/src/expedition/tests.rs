@@ -216,3 +216,54 @@ fn a_raid_that_marches_is_an_expedition_found_by_its_raid_and_told_whole() {
     assert!(expedition.significance>=150,"a raid that brought a boss down is told");
     world.validate_invariants().unwrap();
 }
+
+fn adopting(method:MethodId)->crate::mind::Intention {
+    crate::mind::Intention::from(Some(a2_protocol::IntentionStatus {goal:0,method,step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:a2_base::FixedVec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}))
+}
+
+#[test]
+fn an_outing_records_the_method_of_its_leaders_intention_and_nothing_when_there_is_none() {
+    let mut world=world_of(&outing_content(2));
+    let purpose=|world:&World|world.expeditions.last().expect("an outing is out").purpose;
+    world.players[Q.index()].mind.intention=adopting(MethodId(3));
+    world.begin_expedition(P,&[P],TOWN);
+    let alone=purpose(&world);
+    world.begin_expedition(Q,&[Q],TOWN);
+    let planned=purpose(&world);
+    // A follower's own plan does not stand for the group's: the leader's does.
+    world.players[P.index()].mind.intention=adopting(MethodId(7));
+    world.begin_expedition(Q,&[P,Q],TOWN);
+    assert_eq!((alone,planned,purpose(&world)),(None,Some(MethodId(3)),Some(MethodId(3))));
+}
+
+/// The first outings of a small shipped world each carry the method that put their
+/// leader on the road, and recording it moves nothing: a second run of the same seed
+/// reaches the same bytes.
+#[test]
+fn the_first_outings_of_a_shipped_world_carry_the_method_that_started_them_and_the_world_reproduces() {
+    let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=16u16.max(u16::try_from(content.cast_present().count()).unwrap());content.resolve_runtime().unwrap();
+    let battle=a2_cardinal::battle::compile_battle(&root).unwrap();
+    let run=||{
+        let mut world=World::new(&content,&battle,1);
+        let mut seen=Vec::new();
+        // One minute at a time, so that a leader's plan cannot have changed between setting out and being looked at.
+        for minute in 1..=3*24*60 {
+            let before=world.expedition_count;
+            world.run_until(SimTime(minute));
+            for id in before..world.expedition_count {
+                let expedition=world.expedition(ExpeditionId(id)).expect("an outing that has just begun is out");
+                let current=world.players[expedition.leader.index()].mind.intention.as_ref().map(|intention|intention.method);
+                assert_eq!(expedition.purpose,current,"outing {id} led by {:?}",expedition.leader);
+                seen.push(expedition.purpose);
+            }
+            if seen.len()>=6 {break;}
+        }
+        (world.hash(),seen)
+    };
+    let (hash,seen)=run();
+    assert!(seen.len()>=3,"a few outings set out in three days, saw {}",seen.len());
+    let method=seen.iter().flatten().next().copied().expect("some outing was started by a method");
+    assert!(!content.methods[method.index()].says.is_empty(),"the method that started it has words");
+    assert_eq!(run().0,hash);
+}

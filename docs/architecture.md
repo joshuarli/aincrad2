@@ -355,7 +355,8 @@ where they are made (`World::record`, the end of `engage`, `start_action`).
 
 - **While it is out** it is whole: when it set out, where from, the furthest place it
   got to and how many labyrinth levels down, its leader, what it set out as (`Band`:
-  alone, a party, a raid against a boss), its members and its lost, how it would end if
+  alone, a party, a raid against a boss), its purpose (the method of the leader's
+  intention when they set out, if they had one; recorded, never read by a rule), its members and its lost, how it would end if
   it turned for home now (`Ending`: home, turned back and why, fled, wiped out, a boss
   fell), a fixed `Tally` (fights by outcome, harm, remedies, experience and col, chests,
   finds, traps, chance events, wounds, things left behind, places first stood in), and
@@ -374,7 +375,7 @@ where they are made (`World::record`, the end of `engage`, `start_action`).
   is then its count and no more. Its chronicle events still carry its id, which is
   what groups them. Most outings are of this kind; keeping a header for every one
   would grow with the length of the run.
-- **Of the rest**, the `kept` heaviest keep their record without the detail (160 B and
+- **Of the rest**, the `kept` heaviest keep their record without the detail (168 B and
   20 B a member), and the `told` heaviest of those keep the detail as well. Among
   equals the oldest goes first. `World::expeditions` is ascending by id and holds
   exactly these and the ones that are out; `World::told` lists the ones with a log.
@@ -823,7 +824,7 @@ nested owned allocations.
 | Patronage | World-owned, no per-person field. `World.patronage` holds `visits`, each person's last meal at a counter while it may still be reviewed (diner, keeper, dish kind, grade, day: 16 B each, at most one a person, dropped at the day's turn after the patronage rules' `review-days` or when reviewed), and `reviews`, the reviews standing on the towns' notice boards (town, keeper, critic, stars, day, event: 20 B each, at most one per keeper on each town's board, dropped after `review-stands` days). Both are bounded by the population, not run length; their backing is counted. Ingredient orders are ordinary commitments, a soup kitchen is an ordinary guild work, and meals given are chronicle events, so none adds state. `Content.in_season` (an item kind and its seasons, about 30 rows) and `Content.patronage` (the rules' scalars and two deed ids, under 32 B) are content, loaded once and shared |
 | Home and nerve | `Home` is 36 B inline. `Nerve` is 320 B and its `Course` 168 B. Recent ledger: at most 16 × 12 B. Response provenance: 28 B per grade, at most three grades per authored entry, including onset event and optional expiry. Exact loss identities: at most eight; overflow preserves an explicitly anonymous maximum burden horizon. All vector backing and spare capacity are included in the allocation bound |
 | Marriage and courtship | `Romance` adds 112 B inline: the active `MarriageId`, three vector handles, the shared-consent reservation and recent invitation/care times. Canonical bounds are eight courtships at 20 B each and eight evidence records at 40 B each: 480 B backing at those lengths, plus spare capacity. Own marriage-history references use 4 B per record and survive relationship-memory eviction. World-owned marriage records are 28 B each and retained through separation and death. Own history references avoid scanning every marriage when projecting a view. All collection capacities are counted by the memory audit |
-| Expedition | `Player.expedition` and `Activity.expedition`, each an `Option<ExpeditionId>` of 8 B inline, no heap, counted within the `Player`'s inline size. The expedition itself is world-owned |
+| Expedition | `Player.expedition` and `Activity.expedition`, each an `Option<ExpeditionId>` of 8 B inline, no heap, counted within the `Player`'s inline size. The expedition itself is world-owned; its `purpose: Option<MethodId>` (the method of the leader's intention when it set out) is 4 B inline in the 168 B record, which grew from 160 B by 8 B of alignment, so a kept outing costs 8 B more and a person nothing |
 | Passive cognition metrics | 136 B inline, including four `u32` attempted-turn, rejected-action, rejected-act and retry-fallback counters, decision, switch and intention counters, a duration-frequency map (grows with distinct completed intention durations), a daily persistence vector (grows with run length) and the current day's intention vector. They are causal snapshot state, never controller inputs, and are counted |
 
 Native entry sizes such as the belief's are measured in
@@ -1005,13 +1006,13 @@ Counted in the same bound but not per player:
   world, and never reach a controller. World-level tempo metrics are integer counters.
 - **Expeditions.** Bounded by the pack's `expeditions` block, whatever the length of
   the run. Each outing that is out, and each of at most `kept` (2,000 shipped) ended
-  ones, is a 160 B record with 4 B for each member, 16 B for their nerve tally (entry
+  ones, is a 168 B record (its `purpose`, an `Option<MethodId>`, is 4 B of that) with 4 B for each member, 16 B for their nerve tally (entry
   and after stress, total strain and easing) and 4 B for each lost. While it is out,
   and afterwards for at most `told` (96 shipped) of them, an 80 B `Detail` more plus
   8 B for each place it came to, 12 B for each retained nerve stage and 36 B for each
   log line, at most `log-entries` (400 shipped): 14.4 KB for a full log. Every other
   ended outing costs nothing: it is in the 88 B of `OutingCounts`. At the shipped
-  bounds that is under 300 KB of records and under 1.4 MB of logs if every log were
+  bounds that is about 340 KB of records before their people and under 1.4 MB of logs if every log were
   full. The person's recent nerve ring is for live inspection; retained chronicle
   events reconstruct a report's complete nerve course. Passive, hashed with the world,
   never shown to a controller.

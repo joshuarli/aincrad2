@@ -123,7 +123,7 @@ mod tests {
 
     fn outing(ending: Ending, tally: Tally, members: u32, lost: &[u32]) -> Expedition {
         Expedition {
-            id: ExpeditionId(0), started: SimTime(100), ended: Some(SimTime(400)), origin: LocationId(0), deepest: LocationId(0), depth: 0, leader: PlayerId(0),
+            id: ExpeditionId(0), started: SimTime(100), ended: Some(SimTime(400)), origin: LocationId(0), deepest: LocationId(0), depth: 0, leader: PlayerId(0), purpose: None,
             company: Band::Party(a2_base::ids::PartyId(0)), members: (0..members).map(PlayerId).collect(), lost: lost.iter().copied().map(PlayerId).collect(),
             ending, tally, nerve: Vec::new(), significance: 0, detail: None,
         }

@@ -3,6 +3,7 @@ use a2_base::ids::PlayerId;
 use minijinja::context;
 use super::super::assets::html;
 use super::super::sheets::Ctx;
+use super::super::Shown;
 
 /// One item of a life story: a line of the biography, or an outing the biography does not tell.
 pub(in crate::report) enum StoryItem<'l,'e> {Line(&'l a2_analysis::biography::BiographyLine),Outing(&'e a2_sim::expedition::Expedition)}
@@ -53,11 +54,12 @@ impl Ctx<'_> {
         let nerve=self.biographies.nerve(id);
         if chapters.is_empty()&&nerve.is_empty() {return String::new();}
         let opening=self.biographies.opening(id);
-        let told=|item:&StoryItem|match item {
-            StoryItem::Outing(expedition)=>{let (_,told)=self.expedition_told(expedition,id);context! {told=>html(told),why=>"",opens=>""}},
+        // Through the whole life each fight, work and outing is offered once, and an outing told in its own line is not offered again by a line that rests on it.
+        let told=|item:&StoryItem,shown:&mut Shown|match item {
+            StoryItem::Outing(expedition)=>{shown.told_outing(expedition.id);let (_,told)=self.expedition_told(expedition,id);context! {told=>html(told),why=>"",opens=>""}},
             StoryItem::Line(line)=>context! {
                 told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),
-                opens=>html(self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)+&self.expedition_chips(&line.evidence)),
+                opens=>html(self.chips(&line.evidence,shown)),
             },
         };
         let days=|items:&[StoryItem]|{
@@ -65,11 +67,13 @@ impl Ctx<'_> {
             let (from,to)=(items.iter().map(|item|day(item).0).min().unwrap_or(0),items.iter().map(|item|day(item).1).max().unwrap_or(0));
             if from==to {format!("Day {from}")} else {format!("Days {from}–{to}")}
         };
-        let paragraphs:Vec<_>=chapters.iter().map(|items|context! {days=>days(items),lines=>items.iter().map(told).collect::<Vec<_>>()}).collect();
+        let mut shown=Shown::default();
+        let paragraphs:Vec<_>=chapters.iter().map(|items|context! {days=>days(items),lines=>items.iter().map(|item|told(item,&mut shown)).collect::<Vec<_>>()}).collect();
+        let mut nerve_fights=BTreeSet::new();
         let nerve:Vec<_>=nerve.iter().map(|line|context! {
             days=>if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())},
             told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),
-            opens=>html(self.fights(&line.evidence,&mut BTreeSet::new())),
+            opens=>html(self.fights(&line.evidence,&mut nerve_fights)),
         }).collect();
         let closing=self.biographies.closing(id).map(|closing|html(self.told(&closing.text,&closing.mentions)));
         self.assets.render("life-story.html",context! {opening=>html(self.told(&opening.text,&opening.mentions)),paragraphs,closing,nerve})
