@@ -155,16 +155,20 @@ fn company_specificity(rendered:&surfaces::Rendered)->(usize,usize) {
 /// Puts a directory of the measure's own where the run's directory was, holding a link to everything the
 /// run holds except the economy cache. Rendering the economy keeps its daily reductions beside the run,
 /// and a measure of a run must not write into it; here that file lands in the stand-in, which a later
-/// measure of the same run by the same build reads again.
+/// measure of the same run by the same build reads again. The stand-in is named for the run and the
+/// build, so that measures by different builds, which cannot use each other's cache, do not share one.
 #[cfg(unix)]
 pub fn stand_in_for_the_run(saved:&mut SavedRun)->crate::Result<()> {
-    let name=a2_sim::world::hex(blake3::hash(saved.root.to_string_lossy().as_bytes()).as_bytes());
+    let key=format!("{}\n{}",saved.root.to_string_lossy(),crate::storage::code_identity()?);
+    let name=a2_sim::world::hex(blake3::hash(key.as_bytes()).as_bytes());
     let dir=std::env::temp_dir().join("worldlab-prose").join(&name[..16]);
     std::fs::create_dir_all(&dir)?;
     for entry in std::fs::read_dir(&saved.root)? {
         let entry=entry?;
         if entry.file_name()=="economy-days.bin" {continue;}
         let link=dir.join(entry.file_name());
+        // A link already there that points at the same place is left as it is.
+        if std::fs::read_link(&link).is_ok_and(|target|target==entry.path()) {continue;}
         if std::fs::symlink_metadata(&link).is_ok() {std::fs::remove_file(&link)?;}
         std::os::unix::fs::symlink(entry.path(),&link)?;
     }

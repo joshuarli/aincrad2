@@ -165,7 +165,7 @@ fn chips(rendered:&Rendered,report:&mut Report) {
                     }}
                 }
                 if let Some(most)=shown.values().max().copied().filter(|most|*most>=2) {
-                    if most as f64/blocks.len().max(1) as f64>worst.0 as f64/worst.1.max(1) as f64 || worst.1==0 {worst=(most,blocks.len());}
+                    if worst.1==0||most*worst.1>worst.0*blocks.len() {worst=(most,blocks.len());}
                 }
             }
         }

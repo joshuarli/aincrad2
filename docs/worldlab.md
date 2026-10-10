@@ -595,7 +595,7 @@ A sheet that reads the same in several tabs is one surface of the library.
 | Rust sentence frames that read wrongly when rendered at 0, 1, 2 and many | 0 |
 | largest share of told outings with one verdict; with one beat | at most 60%; at most 40% |
 | told outing, tie and company sentences naming a creature, item, boss or person beyond who and where | at least 80% |
-| events in each person's top 3% by notability with stakes of 500 or more, told in their life, a tie or an outing | at least 95% |
+| events in each person's top 3% by notability with stakes of 500 or more, told in their life, a tie or an outing (a line that counts them will count too, once the page has one) | at least 95% |
 | weddings told | all |
 | lives with a told story; lives sharing a line; ended outings without a verdict; outings told twice; tie rows cut off; tie skeletons; crowded words; distinct shapes; sentences with no evidence; noisy storylets; kinds a storylet reads | as before |
 

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write;
 
 /// Whether a measure meets its target. A watch measure is printed and never blocks; a failing
-/// measure names the item of the campaign that will make it pass.
+/// measure carries the tag of the change expected to make it pass.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub enum Status {Pass,Fail,Watch,Skipped}
 impl Status {
@@ -36,7 +36,7 @@ pub struct Row {
     pub values:Vec<(String,Cell)>,
     pub target:String,
     pub status:Status,
-    /// The item of the campaign that will make a failing measure pass.
+    /// The tag of the change expected to make a failing measure pass.
     pub fix:Option<&'static str>,
 }
 
@@ -140,7 +140,7 @@ impl Report {
         let (pass,fail,watch)=self.rows.iter().fold((0,0,0),|(pass,fail,watch),row|match row.status {Status::Pass=>(pass+1,fail,watch),Status::Fail=>(pass,fail+1,watch),Status::Watch=>(pass,fail,watch+1),Status::Skipped=>(pass,fail,watch)});
         writeln!(out,"\n{pass} pass · {fail} fail · {watch} watch").expect("string write");
         if !self.timings.is_empty() {
-            writeln!(out,"time: {}",self.timings.iter().map(|(phase,millis)|format!("{phase} {:.1}s",*millis as f64/1000.0)).collect::<Vec<_>>().join(" · ")).expect("string write");
+            writeln!(out,"time: {}",self.timings.iter().map(|(phase,millis)|format!("{phase} {}.{}s",millis/1000,millis%1000/100)).collect::<Vec<_>>().join(" · ")).expect("string write");
         }
         out
     }
