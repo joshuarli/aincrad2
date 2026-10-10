@@ -1086,6 +1086,21 @@ mod tests {
         assert!(own.iter().all(|line|!line.text.contains("other turns as heavy")),"{own:?}");
     }
 
+    /// A nerve that gave way beside a widowing gave way under the spouse's death, which is the death a friend's was.
+    #[test]
+    fn a_nerve_that_gave_way_beside_a_widowing_is_said_to_have_given_way_under_the_spouses_death() {
+        let (content,mut world)=fixture();
+        let entry=content.nerve_entries.iter().find(|entry|!entry.held).unwrap();
+        let cause=content.stress_causes.iter().find(|cause|cause.name=="friend-died").unwrap();
+        world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(0),second_spouse:PlayerId(1),began:SimTime(12*1440),ended:None});
+        let mut broke=recorded(&content,2,18*1440+10,"broke",&[0],i32::from(entry.id.0));broke.second=Some(i32::from(cause.id.0));
+        world.chronicle=vec![recorded(&content,0,12*1440,"wedding",&[0,1],0),recorded(&content,1,18*1440,"widowed",&[0,1],0),broke];world.time=SimTime(20*1440);
+        let lives=BiographyIndex::new(&world,&content,&[1000,1000,1000]);
+        let widowed=lives.lines(PlayerId(0)).iter().find(|line|line.evidence.first()==Some(&EventId(1))).expect("the widowing is told");
+        assert!(widowed.text.contains("and they were widowed. Around then their nerve broke, under the death of their spouse;"),"{}",widowed.text);
+        assert_eq!(widowed.felt.map(Felt::event),Some(EventId(2)));
+    }
+
     /// The closing count names whom it was most to or from only where one person has more of it than anyone else.
     #[test]
     fn the_closing_count_names_the_one_it_was_most_to_only_where_there_is_one() {

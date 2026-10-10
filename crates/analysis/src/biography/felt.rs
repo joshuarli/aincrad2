@@ -35,7 +35,9 @@ impl Context<'_> {
         // "There" is said only where the line names a place and the feeling was recorded in it; otherwise the feeling is said as around then.
         let named_place=line.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_)));
         let there=named_place&&self.lead(&line).zip(self.event(felt.event())).is_some_and(|(anchor,own)|highlights::is_there(own,anchor));
-        let clause=self.felt_told(felt,there);
+        // Beside a widowing the death a nerve gave way or held under is the spouse's: the one friend who died then.
+        let spouse=self.lead(&line).is_some_and(|anchor|self.content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Widowed));
+        let clause=self.felt_told(felt,there,spouse);
         if !said.insert(clause.text.clone()) {return line;}
         told.insert(felt.event());
         let mut told=Told {text:std::mem::take(&mut line.text),mentions:std::mem::take(&mut line.mentions)};
@@ -51,18 +53,19 @@ impl Context<'_> {
         let name=&self.content.stress_causes[cause.index()].name;
         self.authored(&format!("felt-cause-{name}")).text.as_str().into()
     }
-    fn felt_told(&self,felt:Felt,there:bool)->Told {
+    fn felt_told(&self,felt:Felt,there:bool,spouse:bool)->Told {
         let named=|name:&str|if there {name.to_owned()} else {format!("{name}-around")};
+        let cause_phrase=|cause:a2_base::ids::StressCauseId|if spouse&&self.content.stress_causes[cause.index()].name=="friend-died" {self.authored("felt-cause-spouse-died").text.as_str().into()} else {self.cause_phrase(cause)};
         match felt {
             Felt::Broke {entry,cause,..}=>{
                 let mark=&self.content.traits[self.content.nerve_entries[entry.index()].mark.index()];
-                self.template(&named("felt-broke"),&[("{cause}",self.cause_phrase(cause)),("{mark}",Told::naming(&mark.title.to_lowercase(),Entity::Trait(mark.id)))])
+                self.template(&named("felt-broke"),&[("{cause}",cause_phrase(cause)),("{mark}",Told::naming(&mark.title.to_lowercase(),Entity::Trait(mark.id)))])
             }
-            Felt::Held {cause,..}=>self.template(&named("felt-held"),&[("{cause}",self.cause_phrase(cause))]),
+            Felt::Held {cause,..}=>self.template(&named("felt-held"),&[("{cause}",cause_phrase(cause))]),
             Felt::Mourned {of,..}=>self.template("felt-mourned",&[("{other}",self.player(of))]),
-            Felt::Strain {to,cause,..}=>self.template("felt-strain",&[("{level}",self.content.nerve.levels[usize::from(to)-1].title.as_str().into()),("{cause}",self.cause_phrase(cause))]),
+            Felt::Strain {to,cause,..}=>self.template("felt-strain",&[("{level}",self.content.nerve.levels[usize::from(to)-1].title.as_str().into()),("{cause}",cause_phrase(cause))]),
             Felt::Steadied {by,..}=>self.template(&named("felt-steadied"),&[("{other}",self.player(by))]),
-            Felt::Eased {cause,..}=>self.template(&named("felt-eased"),&[("{cause}",self.cause_phrase(cause))]),
+            Felt::Eased {cause,..}=>self.template(&named("felt-eased"),&[("{cause}",cause_phrase(cause))]),
         }
     }
 }

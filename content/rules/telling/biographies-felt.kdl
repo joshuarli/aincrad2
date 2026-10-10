@@ -15,6 +15,7 @@ template "felt-held-around" { text "Around then their nerve held, under {cause}.
 template "felt-steadied-around" { text "Around then {other} put heart back into them." }
 template "felt-eased-around" { text "Around then their nerve eased, with {cause}." }
 template "felt-cause-friend-died" { text "the death of a friend" }
+template "felt-cause-spouse-died" { text "the death of their spouse" }
 template "felt-cause-saw-death" { text "the sight of a death" }
 template "felt-cause-near-death" { text "a brush with death" }
 template "felt-cause-betrayed" { text "betrayal" }
