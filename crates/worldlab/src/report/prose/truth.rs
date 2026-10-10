@@ -521,7 +521,7 @@ mod tests {
         Surface {tab:tab.into(),served:vec![tab.into()],group,name:name.into(),voice:Voice::Told,blocks:lines.iter().map(|line|Block {tag:"p".into(),text:line.clone(),..Block::default()}).collect(),chapter:None,head:None}
     }
     fn rendered(surfaces:Vec<Surface>)->Rendered {
-        Rendered {surfaces,tabs:vec![TabNames {key:"world".into(),chapters:Vec::new()}],variants:Vec::new()}
+        Rendered {surfaces,tabs:vec![TabNames {key:"world".into()}],variants:Vec::new()}
     }
 
     #[test]

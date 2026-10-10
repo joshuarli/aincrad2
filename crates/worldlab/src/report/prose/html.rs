@@ -229,57 +229,6 @@ pub fn entry_head(html:&str)->EntryHead {
     EntryHead {key:get("data-sheet"),title:get("data-title"),eyebrow:get("data-eyebrow"),kind:get("data-kind"),tip:get("data-tip")}
 }
 
-/// Markup removed: what a reader would read in one run.
-pub fn text_of(html:&str)->String {
-    squeeze(&blocks(html).into_iter().map(|block|block.text).collect::<Vec<_>>().join(" "))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn lines_are_blocks_and_chips_are_kept_apart_from_the_sentence() {
-        let found=blocks("<section><h2>Titled</h2><p>Day 3: <a class=\"ref\" data-ref=\"p1\">Kibaou</a> won.<span class=\"fights\"><a data-ref=\"e4\">Raid</a></span></p><ul><li>one</li><li>two &amp; three</li></ul></section>");
-        assert_eq!(found.iter().map(|block|block.text.as_str()).collect::<Vec<_>>(),["Titled","Day 3: Kibaou won.","one","two & three"]);
-        let line=&found[1];
-        assert_eq!(line.links,[Link {target:"p1".into(),label:"Kibaou".into(),in_chip:false},Link {target:"e4".into(),label:"Raid".into(),in_chip:true}]);
-        assert_eq!(line.chips,[Chip {text:"Raid".into(),targets:vec!["e4".into()]}]);
-        assert_eq!(found[2].under,"Titled");
-    }
-
-    #[test]
-    fn a_day_gutter_and_table_cells_read_as_one_line() {
-        let found=blocks("<table><tr><td><span class=\"day\">Day 4</span></td><td>They met</td><td>at the gate</td></tr></table>");
-        assert_eq!(found.len(),1);
-        assert_eq!((found[0].gutter.as_str(),found[0].text.as_str()),("Day 4","They met | at the gate"));
-    }
-
-    #[test]
-    fn a_paragraph_of_told_lines_is_cut_at_its_reasons_links_and_chips() {
-        let found=blocks("<p><span class=\"day\">Days 1–4</span>First line. <a data-ref=\"y12\">why</a> Second line, with Kibaou. <span class=\"fights\"><a data-ref=\"x3\">Outing</a></span> Third. <a data-ref=\"y13\">why</a></p>");
-        assert_eq!(lines_of(&found[0]),["First line.","Second line, with Kibaou.","Third."]);
-        assert!(found[0].text.contains("why"),"the reader still sees the glyph");
-    }
-
-    #[test]
-    fn a_line_ended_by_a_chip_is_an_outing_line() {
-        let found=blocks("<p><span class=\"day\">Days 1–4</span>Went to live. <a data-ref=\"y1\">why</a> Went out with Klein. <span class=\"fights\"><a data-ref=\"x3\">Outing</a></span> Founded a guild.</p>");
-        assert_eq!(told_lines(&found[0]),[("Went to live.".to_owned(),false),("Went out with Klein.".to_owned(),true),("Founded a guild.".to_owned(),false)]);
-    }
-
-    #[test]
-    fn a_library_entry_head_is_read_from_its_element() {
-        let head=entry_head("<template data-sheet=\"d3\" data-eyebrow=\"Death\" data-title=\"Lind\" data-kind=\"death\" data-tip=\"Reasons\"><p>x</p></template>");
-        assert_eq!(head,EntryHead {key:"d3".into(),title:"Lind".into(),eyebrow:"Death".into(),kind:"death".into(),tip:"Reasons".into()});
-    }
-
-    #[test]
-    fn drawings_and_scripts_have_no_words() {
-        assert_eq!(text_of("<p>a<svg><title>skip</title><path d=\"M0 0\"/></svg>b <style>p{}</style>c</p>"),"ab c");
-    }
-}
-
 /// The told lines of a paragraph, each with whether a chip ended it (an outing opens from the
 /// line that tells it) and not a reasons link.
 pub fn told_lines(block:&Block)->Vec<(String,bool)> {

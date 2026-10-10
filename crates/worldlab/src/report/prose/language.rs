@@ -11,7 +11,7 @@ use super::text;
 /// How a line is judged: as a sentence told of this run, as a row of figures or reference text,
 /// or not at all.
 #[derive(Clone,Copy,PartialEq,Eq)]
-enum Scope {Told,Data,Skip}
+enum Scope {Told,Data}
 
 /// The headings of a player's sheet under which the page tells sentences; the rest is figures.
 const TOLD_UNDER:&[&str]=&["Life story","Nerve","Relationships","Marriage"];
@@ -81,7 +81,7 @@ pub fn measure(rendered:&Rendered,words:&Words,report:&mut Report) {
     for surface in &rendered.surfaces {
         for block in &surface.blocks {
             if is_heading(block) {continue;}
-            let data=match scope(surface,block) {Scope::Skip=>continue,Scope::Told=>false,Scope::Data=>true};
+            let data=scope(surface,block)==Scope::Data;
             // An explanatory note and an authored vignette say "something" on purpose.
             let vague_allowed=!data&&!block.class.split_whitespace().any(|word|word=="note")&&surface.group!="small wonders";
             let classes:&[Class]=if vague_allowed {&[Class::Vague,Class::Machine,Class::Plural,Class::Note]} else {&[Class::Machine,Class::Plural,Class::Note]};
@@ -194,7 +194,7 @@ mod tests {
         Surface {tab:"world".into(),served:vec!["world".into()],group,name:group.into(),voice,blocks,chapter:None,head:None}
     }
     fn measured(surfaces:Vec<Surface>)->Report {
-        let rendered=Rendered {surfaces,tabs:vec![TabNames {key:"world".into(),chapters:Vec::new()}],variants:Vec::new()};
+        let rendered=Rendered {surfaces,tabs:vec![TabNames {key:"world".into()}],variants:Vec::new()};
         let mut report=Report::default();
         measure(&rendered,&Words::default(),&mut report);
         report

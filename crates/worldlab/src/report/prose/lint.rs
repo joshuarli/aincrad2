@@ -7,9 +7,6 @@ use std::ops::Range;
 
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
 pub enum Class {Vague,Machine,Plural,Note}
-impl Class {
-    pub fn name(self)->&'static str {match self {Class::Vague=>"vague referent",Class::Machine=>"machine token",Class::Plural=>"number and plural",Class::Note=>"developer note"}}
-}
 
 /// What the lints need to know of the run's own words: the kebab-case ids of its content (so a
 /// hyphenated word is an id only when the content has one) and every proper name it uses (so a

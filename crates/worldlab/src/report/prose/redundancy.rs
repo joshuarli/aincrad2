@@ -79,9 +79,11 @@ fn repetition(rendered:&Rendered,report:&mut Report) {
     let mut neighbour_row=Row::new("same-shape-neighbours","adjacent lines in one surface of one shape with the names and figures taken out","watch");
     let mut by_line_row=Row::new("headline-in-by-line","front-page by-lines that repeat a headline word for word","0");
     let mut life_row=Row::new("same-shape-life-neighbours","adjacent life lines of one shape","watch");
+    let mut gazette_row=Row::new("gazette-repeated-shapes","gazette sentences of a shape an earlier sentence of the same gazette already had","watch");
     for tab in rendered.tabs.iter().map(|tab|&tab.key) {
         let (mut mirrored,mut neighbours)=(0usize,0usize);
         let (mut by_lines,mut repeated)=(0usize,0usize);
+        let (mut gazette_sentences,mut gazette_repeats)=(0usize,0usize);
         for surface in page_surfaces(rendered,tab).filter(|surface|surface.group!="masthead") {
             let lines:Vec<&Block>=surface.blocks.iter().filter(|block|!is_heading(block)&&block.tag=="p"&&block.text.split_whitespace().count()>=4).collect();
             let shapes:Vec<String>=lines.iter().map(|block|text::skeleton(&strip_date(&block.text))).collect();
@@ -92,6 +94,17 @@ fn repetition(rendered:&Rendered,report:&mut Report) {
                 if runs.len()<2 {continue;}
                 let held=seen.entry((shapes[at].clone(),runs)).or_insert(at);
                 if *held!=at {mirrored+=1;}
+            }
+            if surface.group=="gazette" {
+                let mut seen=BTreeSet::new();
+                for block in &lines {
+                    for sentence in text::sentences(&strip_date(&block.text).split_once(": ").map_or(block.text.clone(),|(_,rest)|rest.to_owned())) {
+                        let shape=text::skeleton(&sentence);
+                        if shape.split_whitespace().count()<4 {continue;}
+                        gazette_sentences+=1;
+                        if !seen.insert(shape) {gazette_repeats+=1;}
+                    }
+                }
             }
             if surface.group=="front page" {
                 let headlines:BTreeSet<String>=lines.iter().filter_map(|block|text::dated(&block.text).map(|(_,_,body)|body.to_owned())).collect();
@@ -104,6 +117,7 @@ fn repetition(rendered:&Rendered,report:&mut Report) {
         mirrored_row=mirrored_row.value(tab.clone(),Cell::count(mirrored));
         neighbour_row=neighbour_row.value(tab.clone(),Cell::count(neighbours));
         by_line_row=by_line_row.value(tab.clone(),Cell::of(repeated,by_lines));
+        gazette_row=gazette_row.value(tab.clone(),Cell::of(gazette_repeats,gazette_sentences));
     }
     let mut lives=0usize;let mut life_lines_total=0usize;
     for surface in rendered.surfaces.iter().filter(|surface|surface.group=="player sheet") {
@@ -117,6 +131,7 @@ fn repetition(rendered:&Rendered,report:&mut Report) {
     report.rows.push(neighbour_row.watch());
     report.rows.push(by_line_row.watch());
     report.rows.push(life_row.watch());
+    report.rows.push(gazette_row.watch());
 }
 
 fn strip_date(line:&str)->String {text::dated(line).map_or_else(||line.to_owned(),|(_,_,body)|body.to_owned())}
@@ -186,12 +201,13 @@ fn links(rendered:&Rendered,report:&mut Report) {
 
 /// Tooltips that say nothing the reader does not already see, and sheets that are only their own tooltip.
 fn tooltips(rendered:&Rendered,report:&mut Report) {
-    let (mut entries,mut weak,mut own)=(0usize,0usize,0usize);
+    let (mut entries,mut weak,mut own,mut silent)=(0usize,0usize,0usize,0usize);
     let mut examples=Vec::<String>::new();
     for surface in rendered.surfaces.iter().filter(|surface|surface.tab==LIBRARY) {
         let Some(head)=&surface.head else {continue;};
         entries+=1;
         let tip=head.tip.trim();
+        silent+=usize::from(tip.is_empty());
         let weak_tip=tip.eq_ignore_ascii_case("reasons")||(!tip.is_empty()&&tip==head.title.trim());
         weak+=usize::from(weak_tip);
         if weak_tip&&examples.len()<3 {examples.push(format!("{} ({}): tooltip {tip:?}",head.key,head.title));}
@@ -199,6 +215,7 @@ fn tooltips(rendered:&Rendered,report:&mut Report) {
         own+=usize::from(!tip.is_empty()&&body.len()==1&&body[0].trim()==tip);
     }
     report.rows.push(Row::new("tooltips-saying-nothing","tooltips that read 'Reasons' or are the label they hang from","0").value(LIBRARY,Cell::of(weak,entries)).gate(weak==0,"P0.10, P1"));
+    report.rows.push(Row::new("sheets-without-a-tooltip","sheets a mention opens that carry no tooltip (a mention of them says nothing on hover)","watch").value(LIBRARY,Cell::of(silent,entries)).watch());
     report.rows.push(Row::new("sheets-that-are-their-tooltip","sheets whose whole body is their tooltip","0").value(LIBRARY,Cell::of(own,entries)).watch());
     if !examples.is_empty() {report.notes.push(format!("tooltips saying nothing, first three:\n{}",examples.iter().map(|line|format!("  {line}")).collect::<Vec<_>>().join("\n")));}
 }
@@ -229,7 +246,7 @@ mod tests {
         Surface {tab:tab.into(),served:vec![tab.into()],group,name:group.into(),voice:Voice::Told,blocks:lines.iter().map(|line|Block {tag:"p".into(),text:(*line).into(),..Block::default()}).collect(),chapter:None,head:None}
     }
     fn rendered(surfaces:Vec<Surface>)->Rendered {
-        Rendered {surfaces,tabs:vec![super::super::surfaces::TabNames {key:"world".into(),chapters:Vec::new()}],variants:Vec::new()}
+        Rendered {surfaces,tabs:vec![super::super::surfaces::TabNames {key:"world".into()}],variants:Vec::new()}
     }
     fn row<'r>(report:&'r Report,id:&str)->&'r Row {report.rows.iter().find(|row|row.id==id).unwrap_or_else(||panic!("no row {id}"))}
 
@@ -281,6 +298,13 @@ mod tests {
         let mut report=Report::default();
         repetition(&rendered(vec![chapter("world","front page",&["Day 31: Daichi Yamada led the company at the Chamber.","Day 6: A wolf killed Dale in West Field.","Daichi Yamada: Daichi Yamada led the company at the Chamber.","Mio Tanaka: Mio Tanaka sat by the fire for a while."])]),&mut report);
         assert_eq!(row(&report,"headline-in-by-line").values[0].1.shown,"1 of 2");
+    }
+
+    #[test]
+    fn a_gazette_that_tells_one_thing_of_many_people_repeats_its_shape() {
+        let mut report=Report::default();
+        repetition(&rendered(vec![chapter("world","gazette",&["Day 54, Urbus: Yuna Tanaka found, that a day without it had become a day to be got through. Keita abandoned the raid.","Day 55, Urbus: Koharu Abe found, that a day without it had become a day to be got through. Dale sold loot at the market.","Day 56, Tolbana: Aoi Sasaki ended the infection Dale carried, and nobody was lost."])]),&mut report);
+        assert_eq!(row(&report,"gazette-repeated-shapes").values[0].1.shown,"1 of 5");
     }
 
     #[test]

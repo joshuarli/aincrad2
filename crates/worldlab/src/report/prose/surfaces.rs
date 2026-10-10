@@ -30,10 +30,6 @@ pub struct Surface {
     pub head:Option<EntryHead>,
 }
 
-impl Surface {
-    pub fn words(&self)->usize {self.blocks.iter().map(|block|block.text.split_whitespace().count()).sum()}
-}
-
 /// The chapters of a tab, named by what they are by their titles in the telling pack.
 fn chapter_group(tab:&Tab,title:&str,index:usize,count:usize)->&'static str {
     let said=|name:&str|tab.saved.world.telling.template(name).map(|template|template.text.as_str());
@@ -84,8 +80,8 @@ pub struct Rendered {
     /// The keys of sheets whose body differs between tabs, with the tabs each body serves.
     pub variants:Vec<(String,Vec<Vec<String>>)>,
 }
-/// A tab's name and what its chapters are.
-pub struct TabNames {pub key:String,pub chapters:Vec<(String,&'static str)>}
+/// A tab's name.
+pub struct TabNames {pub key:String}
 
 pub(super) fn render(saved:&SavedRun)->(Rendered,Vec<Tab>) {
     let assets=Assets::built_in();
@@ -100,7 +96,7 @@ pub(super) fn render(saved:&SavedRun)->(Rendered,Vec<Tab>) {
         let scores=a2_analysis::notability::scores(&tab.saved.world,&tab.saved.content);
         let told=chapters(tab,&scores);
         let made:Page=page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&told,&scores,progression.clone(),moment_of[index],snapshots.clone(),assets);
-        names.push(TabNames {key:tab.key.clone(),chapters:told.iter().enumerate().map(|(at,chapter)|(chapter.title.clone(),chapter_group(tab,&chapter.title,at,told.len()))).collect()});
+        names.push(TabNames {key:tab.key.clone()});
         surfaces.extend(story_surfaces(tab,&told,&made.story));
         let mut sheets=BTreeMap::new();
         for (key,template) in made.entries {
