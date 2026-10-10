@@ -175,3 +175,12 @@ inside a run.
   threads finish in.
 - A parallel scheduler bolted onto the serial one: either decisions are made in parallel
   and applied in order, or the world is sharded by design.
+
+## Report grouping
+
+The history page groups the final world once (`a2_analysis::episodes`, built by
+`report/told.rs`) and every tab slices that grouping by its stretch. On a 4.6 million
+event chronicle (a 200 person, 60 day run) the grouping takes about 1.5 seconds. Its work is one pass over the
+told events, a union-find over their edges with capped scene sizes
+(`SCENE_EVENTS`), and a fold per scene; nothing in it grows with the number of tabs.
+`worldlab episodes` prints the timing with the run's cause coverage.

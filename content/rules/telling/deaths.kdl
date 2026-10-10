@@ -11,7 +11,6 @@ template "death-march-took" { text ", on the march that took the floor" }
 template "death-march-turned" { text ", on a march that turned back" }
 
 template "death-why" { text "{who} had set out to {method} at {clock} on day {day}." }
-template "death-believed-so" { text "They took {where} for {believed}, and it was {actual}." }
 template "death-believed-not" { text "They took {where} for {believed}; it was {actual}." }
 
 template "death-how-went" { text "{count} went in." }

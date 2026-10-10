@@ -553,13 +553,37 @@ keep rarity scores of their own, and the Monument lists every death in order.
 - **Ties** (`a2_analysis::tie_tales`): a tie is a sentence about two people with an arc
   (`steadfast`, `soured`, `mended`, `owed`, `one-sided`, `rivals`, `estranged`,
   `bereaved`, `brief`), how they met, the act it turned on and where it stands.
-- **Threads** (`a2_analysis::threads`): a floor's story is its most notable connected
-  stories. The most notable events are joined by direct cause, a shared commitment, a
-  shared outing, or two or more shared people within two days; each component is ranked
-  by its heaviest events and told through time with an opening, a line per stage and a
-  close. Storylet `history` lines are told inside the thread they belong to. A front page
-  (the latest falls of a floor's lord first, then headlines, at most two of a family), the
-  people with by-lines and a daily gazette are read from the same reckoning.
+- **Episodes and threads** (`a2_analysis::episodes`): the history is grouped once, from the
+  final world, by a pure core over a small event type and a per-kind rules table (the world
+  only fills them in; `episodes/world.rs`). An *episode* is a scene: events joined only on
+  tight edges, in two passes. The recorded edges come first: one outing at one place, a
+  cause at the same place, one promise within a day. Then the two that bridge gaps in the
+  record: one person, place and minute, and the aftermath of a death (grief, wakes, heirs,
+  a dead reader's lost books) within `AFTERMATH_DAYS`. `worldlab episodes` prints how often
+  each edge was needed and each kind's cause coverage. Inside a scene a *fold* runs before
+  any ranking or truncation: a crowd (one thing done by many, one place varying), a repeat
+  (the same thing again), a mirror (two sides of one record), a series (the same thing
+  again across the scenes of a story) and a story beat (a recognised story that replaces
+  the lines it rests on). Kinds with no stakes that nothing followed are bookkeeping and
+  appear only in a scene's disclosure. An event's `value` tells moments apart where the kind
+  records which thing happened (a last straw, a boss's phase); a count does not. Beats are
+  ordered by phase (why, how, event, cost, grief, change), then time. A *thread* joins the
+  scenes of one subject (a person, a pair, a place or a band) within a window; a death is its
+  own thread.
+- **Told once** (`worldlab`'s `report/told.rs`, `deaths.rs`, `threads.rs`): the grouping and
+  one card per death are built once per run and held by every tab, which only slices them by
+  its stretch. A death is told by one teller, a card: the headline once with clock and
+  place, why (only a wrong belief or a purpose), how, cost, grief as one crowd beat (the
+  count with one link to the roster) and change. The chapter, the Monument row, the
+  Records line and the death sheet say the same card, so a mourner count never differs. The
+  other shapes (theft, a liaison, duels, a founding, a march on the lord) are cards of the
+  same shape: a header with where, when and who, the turning point first, then up to five
+  dated beats with a day said once, and the rest behind a disclosure. A title names the turning
+  point's subject, is unique inside a tab and equal in every tab. A told-once ledger passes
+  through the surfaces in order (deaths, cards, front page, people, meanwhile, gazette,
+  records, the notable lists): what an earlier surface told, a later one links and does not
+  retell. The front page pins each floor's fall with what it cost and takes headlines whose
+  turning event carries stakes; the Records open on the single most notable fact.
 - **Deaths** (`a2_analysis::aftermath`): an obituary, what followed (who mourned, who
   inherited, who took the room, who changed course) and the Monument, every death in
   order.

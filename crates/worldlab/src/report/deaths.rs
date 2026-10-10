@@ -75,7 +75,8 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
         say(telling,"death-why",&[("{who}",who.clone()),("{method}",content.methods[method.index()].says.clone()),("{clock}",clock(taken.time)),("{day}",taken.time.day().to_string())])
     });
     let believed=match (story.danger.believed,story.danger.actual) {
-        (Some(believed),Some(actual))=>Some(say(telling,if believed==actual {"death-believed-so"} else {"death-believed-not"},&[("{where}",place.clone()),("{believed}",format!("level {believed}")),("{actual}",format!("level {actual}"))])),
+        // Having judged the place rightly explains nothing; only a wrong judgement is said.
+        (Some(believed),Some(actual)) if believed!=actual=>Some(say(telling,"death-believed-not",&[("{where}",place.clone()),("{believed}",format!("level {believed}")),("{actual}",format!("level {actual}"))])),
         _=>None,
     };
     let why=match (method,believed) {

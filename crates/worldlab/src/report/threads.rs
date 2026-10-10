@@ -4,7 +4,7 @@
 //! A surface that comes later never tells again what an earlier one claimed: it links to it.
 use std::collections::{BTreeMap,BTreeSet};
 use hashbrown::{HashMap,HashSet};
-use a2_analysis::episodes::{Beat,BeatKind,Role,Shape,Thread};
+use a2_analysis::episodes::{Beat,BeatKind,Role,Shape,Subject,Thread};
 use a2_analysis::history;
 use a2_base::calibration::storytelling as tuning;
 use a2_base::ids::{EventId,LocationId,PlayerId};
@@ -19,7 +19,7 @@ const PEOPLE:usize=5;
 /// How many single events are told beyond the stories.
 const MEANWHILE:usize=12;
 /// How many of the latest falls of a floor's lord are the banner of the front page.
-const FALLS_ON_THE_FRONT:usize=2;
+const FALLS_ON_THE_FRONT:usize=4;
 /// How many days from the end of the stretch the gazette tells, and how many things a town's day is.
 const GAZETTE_DAYS:u32=7;
 const A_TOWNS_DAY:usize=2;
@@ -213,7 +213,13 @@ fn card(tab:&Tab,one:&Told1,absorbed:&mut Vec<Vec<EventId>>)->Chapter {
         return chapter;
     }
     // The header: the place, the days of what is shown and the people. Dates are claimed only for lines the card shows.
-    let rank=|beat:&Beat|(std::cmp::Reverse(beat.events.contains(&thread.turning)),std::cmp::Reverse(beat.score),beat.lead);
+    // The turn first, then what is about the story's own people, then the rest by worth: a scene holds what happened around its people too.
+    let about=|beat:&Beat|match thread.subject {
+        Subject::Person(who)=>beat.roster.contains(&who),
+        Subject::Pair(first,second)=>beat.roster.contains(&first)||beat.roster.contains(&second),
+        Subject::Place(_)|Subject::Band(_)=>true,
+    };
+    let rank=|beat:&Beat|(std::cmp::Reverse(beat.events.contains(&thread.turning)),std::cmp::Reverse(about(beat)),std::cmp::Reverse(beat.score),beat.lead);
     let mut ranked:Vec<&Beat>=one.beats.iter().collect();
     ranked.sort_by_key(|beat|rank(beat));
     let shown_count=(tuning::BEATS_SHOWN+1).min(ranked.len());
