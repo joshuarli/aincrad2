@@ -20,6 +20,8 @@ const MAX_LISTED:usize=3;
 /// something at stake it must be, as a fraction: below either the figure is no point of the life.
 const MIN_REST_FIGURE:usize=5;
 const REST_SHARE_OF:usize=2;
+/// The fewest times one person must be the other party for a count to say it was most often them.
+const MIN_MOST_OFTEN:usize=3;
 
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct BiographyLine {
@@ -417,7 +419,7 @@ impl Context<'_> {
             }
         }
         out.sort_by_key(|placed|(placed.line.from,placed.line.evidence.first().copied().unwrap_or(EventId(u32::MAX))));
-        self.lead_first(&mut out);
+        self.lead_first(player,&mut out);
         // How they got by comes after what happened to them, and what could not be told one by one closes the account.
         out.extend(working.map(|working|Placed {line:working.line.line.clone(),turn:false,joinable:false}));
         out.extend(rest.map(|rest|Placed {line:rest,turn:false,joinable:false}));
@@ -425,17 +427,19 @@ impl Context<'_> {
     }
     /// Whether an event is a turn of a marriage, and what it put at stake, for the events a life leads with: a wedding, a
     /// widowing, a parting, a vow broken, and a floor's lord brought down.
-    fn leading(&self,event:&ChronicleEvent)->Option<(bool,u16)> {
+    fn leading(&self,player:PlayerId,event:&ChronicleEvent)->Option<(bool,u16)> {
         match self.content.runtime.chronicle_name(event.kind)? {
-            ChronicleName::Wedding|ChronicleName::Widowed|ChronicleName::Separated|ChronicleName::FidelityBreached=>Some((true,self.stakes(event))),
+            ChronicleName::Wedding|ChronicleName::Widowed|ChronicleName::Separated=>event.actors.contains(&player).then(||(true,self.stakes(event))),
+            // A vow broken is the marriage's of the one who broke it and of the spouse it was broken against, who is not among the event's actors.
+            ChronicleName::FidelityBreached=>(event.actors.first()==Some(&player)||self.world.marriages.iter().any(|bond|i64::from(bond.id.0)==i64::from(event.value)&&bond.other(player).is_some())).then(||(true,self.stakes(event))),
             ChronicleName::BossCleared=>Some((false,self.stakes(event))),
             _=>None,
         }
     }
     /// A life leads with the heaviest turn it has, by what it put at stake and then which came last: all of its marriage, in
     /// the order it happened, or the lord it helped bring down. The rest follows in the order it happened.
-    fn lead_first(&self,lines:&mut Vec<Placed>) {
-        let leads=|placed:&Placed|placed.line.evidence.iter().filter_map(|id|self.event(*id)).filter_map(|event|self.leading(event)).collect::<Vec<_>>();
+    fn lead_first(&self,player:PlayerId,lines:&mut Vec<Placed>) {
+        let leads=|placed:&Placed|placed.line.evidence.iter().filter_map(|id|self.event(*id)).filter_map(|event|self.leading(player,event)).collect::<Vec<_>>();
         let Some((best,_))=lines.iter().enumerate().filter_map(|(at,placed)|leads(placed).into_iter().map(|(_,stakes)|stakes).max().map(|stakes|(at,(stakes,placed.line.from)))).max_by_key(|(_,rank)|*rank) else {return;};
         let of_marriage=|placed:&Placed|leads(placed).iter().any(|(marriage,_)|*marriage);
         let marriage_leads=of_marriage(&lines[best]);
@@ -444,7 +448,7 @@ impl Context<'_> {
     }
     /// The turns that put something at stake and were not told one by one, said as a count where one figure of them is the
     /// point: at least `MIN_REST_FIGURE`, and half of everything in the life that put something at stake. The kind there
-    /// is most of is named, and the one it was most to or from where that is half of it or more.
+    /// is most of is named, and the one it was most to or from where there is one.
     fn rest(&self,player:PlayerId,counted:&[Candidate],stakes_told:usize)->Option<BiographyLine> {
         let total=stakes_told+counted.iter().map(|candidate|candidate.line.count).sum::<usize>();
         let mut kinds=BTreeMap::<&'static str,Vec<&Candidate>>::new();
@@ -457,11 +461,17 @@ impl Context<'_> {
         let mut evidence=Vec::new();
         for id in group.iter().flat_map(|candidate|&candidate.line.evidence) {if !evidence.contains(id) {evidence.push(*id);}}
         let (from,to)=(group.iter().map(|candidate|candidate.line.from).min()?,group.iter().map(|candidate|candidate.line.to).max()?);
+        // Whom it was most to or from, counted from the events themselves: the one with more than anyone else, and at least three.
         let mut people=BTreeMap::<PlayerId,usize>::new();
-        for candidate in &group {
-            for mention in &candidate.line.mentions {if let Entity::Player(who)=mention.entity {if who!=player {*people.entry(who).or_default()+=candidate.line.count;}}}
+        for id in &evidence {
+            // Of what the person did, those it was done to; of what was done to them, the one who did it.
+            let Some(event)=self.event(*id) else {continue;};
+            let others:Vec<PlayerId>=if event.actors.first()==Some(&player) {event.actors[1..].to_vec()} else {event.actors.first().copied().into_iter().collect()};
+            for who in others.into_iter().filter(|who|*who!=player) {*people.entry(who).or_default()+=1;}
         }
-        let most=people.into_iter().max_by_key(|(who,times)|(*times,std::cmp::Reverse(*who))).filter(|(_,times)|*times>=2&&times*2>=count);
+        let mut ranked:Vec<(PlayerId,usize)>=people.into_iter().collect();
+        ranked.sort_by_key(|(who,times)|(std::cmp::Reverse(*times),*who));
+        let most=ranked.first().copied().filter(|(_,times)|*times>=MIN_MOST_OFTEN&&ranked.get(1).is_none_or(|(_,next)|next<times));
         let said=match most.filter(|_|self.has(&format!("{phrase}-most"))) {
             Some((who,_))=>self.template(&format!("{phrase}-most"),&[("{times}",self.times(count)),("{other}",self.player(who))]),
             None=>self.template(&phrase,&[("{times}",self.times(count))]),
@@ -1074,6 +1084,21 @@ mod tests {
         // All three were to one person, and the count says so.
         assert!(closing.text.contains(history::player_name(&world,&content,PlayerId(5))),"{}",closing.text);
         assert!(own.iter().all(|line|!line.text.contains("other turns as heavy")),"{own:?}");
+    }
+
+    /// The closing count names whom it was most to or from only where one person has more of it than anyone else.
+    #[test]
+    fn the_closing_count_names_the_one_it_was_most_to_only_where_there_is_one() {
+        let (content,mut world)=fixture();
+        let mut id=0;
+        for (day,wronged) in [(1,1),(2,1),(3,2),(4,2),(5,3),(6,3)] {world.chronicle.push(recorded(&content,id,day*1440,"commitment-broken",&[0,wronged],0));id+=1;}
+        for day in 7..13 {world.chronicle.push(recorded(&content,id,day*1440,"commitment-broken",&[4,5],0));id+=1;}
+        world.time=SimTime(30*1440);
+        let lives=BiographyIndex::new(&world,&content,&vec![10;world.chronicle.len()]);
+        let split=lives.lines(PlayerId(0)).last().unwrap();
+        assert!(split.text.starts_with("Besides these, they broke their word 6 times")&&!split.text.contains("most often"),"{}",split.text);
+        let one=lives.lines(PlayerId(4)).last().unwrap();
+        assert!(one.text.contains("most often to")&&one.text.contains(history::player_name(&world,&content,PlayerId(5))),"{}",one.text);
     }
 
     /// A life leads with its marriage and what became of it, in the order it happened, with the days and the names; how
