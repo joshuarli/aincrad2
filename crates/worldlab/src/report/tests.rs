@@ -915,10 +915,10 @@ fn betrayal_requires_recorded_causal_evidence_not_adjacent_events() {
     let broken=promised(&mut saved,"commitment-broken",[1,0],10,0);
     let refusal=promised(&mut saved,"commitment-refused",[0,1],20,1);
     recognise_again(&mut saved);
-    assert!(!render(&saved).contains("earlier broken promise"));
+    assert!(!render(&saved).contains("had broken their word to them"));
     saved.world.chronicle[refusal.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(broken),weight:-500});
     recognise_again(&mut saved);
-    assert!(render(&saved).contains("earlier broken promise"));
+    assert!(render(&saved).contains("had broken their word to them"));
 }
 
 /// Fights the simulation itself chose to keep, told by the narrator, must read as well as the
@@ -2138,7 +2138,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert!(unlinked(later).contains("<p class=\"lede\">")&&unlinked(later).contains(", died on day 7")&&unlinked(later).contains(": #4,")&&later.contains("<p class=\"asof\">Told so far: day 9, "),"{later}");
     // A life story is the life so far, to the end of the run.
     let winner=unlinked(entry_in(&html,"floor-2","p0"));
-    let helped=|page:&str|["Went in with the company that brought down ","Brought down "].iter().map(|words|page.matches(words).count()).sum::<usize>();
+    let helped=|page:&str|page.matches("rought down ").count();
     assert_eq!(helped(&winner),2);
     assert_eq!((unlinked(then).matches("Survived until").count(),unlinked(later).matches("Survived until").count()),(0,0),"a floor's fall is no line of a life it did not touch");
     // What reads the same in both tabs is stored once and serves both: a rule, a creature, the fight kept before either fall.
