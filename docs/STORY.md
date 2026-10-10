@@ -112,8 +112,8 @@ goal keeps its origin.
 Where the resolver knows what an event follows, it records the edge and nothing reconstructs it. A `death`
 cites the fight (`fight-fought`) it fell in and the decision that sent the fighter in, the trap that sprang,
 or the bleeding or infection that killed them with the fight or trap that dealt the wound. `grief`,
-`wake-kept` and `home-inherited` cite the death they follow. `heir-named` is `decided-by` its owner and cites
-the plan they were acting on. `fidelity-breached` cites the wedding of the marriage it breaks, and a repeat
+`wake-kept` and `home-inherited` cite the death they follow. `heir-named` is `decided-by` its owner, cites
+the plan they were acting on and records the home the owner held when they named the heir. `fidelity-breached` cites the wedding of the marriage it breaks, and a repeat
 cites the wedding, not the earlier breach. `affair-discovered` cites what the teller had the affair from: their
 own breach, or the sighting, telling or rumour they heard it in. `commitment-kept` and `commitment-broken` cite
 their promise, which resolves to its proposal. `raid-left` cites the raid's muster. `goal-adopted` cites the

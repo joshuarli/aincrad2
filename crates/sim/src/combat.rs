@@ -404,7 +404,7 @@ impl World {
                 (SocialKind::AllyRescued,Some(saved))=>{
                     self.combat_metrics.rescues=self.combat_metrics.rescues.checked_add(1).expect("rescue count fits");
                     if !self.players[saved.index()].is_alive() {continue;}
-                    let event=self.record_with_evidence(Receipt::Saved {saved,rescuer:subject,weapon:(self.players[subject.index()].weapon)},location,fight_cause.clone(),None);
+                    let event=self.record_with_evidence(Receipt::Saved {saved,rescuer:subject,weapon:(self.players[subject.index()].weapon),opponent:combatant},location,fight_cause.clone(),None);
                     self.medic_saved(subject,saved,location);
                     self.relation_effect(saved,subject,RelRuleName::Saved,event,None);self.apply_drift(saved,DriftName::Saved);event
                 },
@@ -1535,6 +1535,7 @@ pub(crate) mod tests {
         let (world,_)=episode_where(&world,&members,HILL_WOLF,1,|world,fought|fought.won&&world.players[0].is_alive()&&world.combat_metrics.rescues==1);
         let saved=events(&world,"saved")[0];
         assert_eq!(saved.actors,vec![PlayerId(0),PlayerId(1)]);
+        assert_eq!(saved.value,i32::from(HILL_WOLF.0),"the rescue records what the companion was rescued from");
         let hunt=events(&world,"hunt")[0];
         assert!(saved.reasons.iter().any(|reason|reason.reference==ReasonRef::Event(hunt.id)));
         assert!(hunt.actors.contains(&PlayerId(0)),"someone carried off the field alive still held it");

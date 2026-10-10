@@ -340,8 +340,8 @@ the line can still kill; it was agreed to, so nobody is marked.
 - **Fame.** The winner gains `duel-won`, worth more for a public duel, for one to the
   death, and by the loser's name as the witness holds it. A challenger who loses a
   public duel gains `duel-lost`. Refusing a public challenge from someone not far
-  stronger (`equal-strength`, 1.5 times one's level) is `duel-refused`; refusing
-  someone far stronger costs nothing.
+  stronger (`equal-strength`, 1.5 times one's level) is `duel-refused` (which records the terms it was
+  made on); refusing someone far stronger costs nothing.
 - **Karma judges the cause, not the form.** A duel is righteous when the loser is
   marked or their karma is below −300: the winner gains karma. A death in a duel that
   was not righteous costs the winner karma.

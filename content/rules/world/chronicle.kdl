@@ -22,6 +22,7 @@ chronicle "saved" {
     actor "saved"
     actor "rescuer"
     item "weapon" optional=#true
+    value "opponent" type="combatant"
     caused
     deed "rescuer" "saved-life"
     karma "rescuer" 80
@@ -96,6 +97,8 @@ chronicle "party-formed" {
 chronicle "party-left" {
     significance 100
     actor "leaver"
+    value "hunts" type="number"
+    second "came-apart" type="number"
     decided-by "leaver"
     caused
 }

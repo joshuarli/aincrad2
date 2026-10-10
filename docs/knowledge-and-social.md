@@ -580,8 +580,8 @@ point of view:
 | conversation (a tavern session, a Tell, or becoming friends) | `conversation` | +10 | | +10 | | |
 
 **"Saved"** is defined by the battle engine's rule-level social events: a rescue it records
-becomes the chronicle kind `saved` and the rule above, with the `saved` drift for the one
-rescued. Abandonment, friendly fire and mercy come the same way
+becomes the chronicle kind `saved` (which records what the companion was rescued from, as `opponent`)
+and the rule above, with the `saved` drift for the one rescued. Abandonment, friendly fire and mercy come the same way
 ([BATTLE.md §9](BATTLE.md#9-the-world-boundary)). `treated-me` and `made-my-limb` come from the
 verbs that see to a body, and `loot-envy` from whoever did most of the killing watching the
 prize go by turn to another. Each moves trust, and trust is what the holder's `reputation`
@@ -857,7 +857,9 @@ in a raid), the number of `hunts` together and a `loot_cursor` for round-robin l
   action conflicts with their obligations, exceeds their risk tolerance, or
   they've soured on the leader; after leaving, their own action can proceed. A
   party left with fewer than two members dissolves; when the leader leaves, the
-  lowest-ID member leads. Leaving is chronicled (`party-left`).
+  lowest-ID member leads. Leaving is chronicled (`party-left`), with the hunts the party had made
+  (`hunts`) and whether the leaving ended it (`came-apart`: one or none left in the party), so a party
+  left as soon as it formed can be told apart from one that hunted together and then went its ways.
 - **Dungeon company**: native scouting adds the authored
   `dungeon-caution-by-companions` penalty to subjective labyrinth danger: two
   levels alone, one with one companion, none with two or more. Only perceived,

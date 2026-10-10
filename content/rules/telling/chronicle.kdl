@@ -5,6 +5,7 @@ pack "telling"
 // for an upgrade, the customer is named and the commission is the work itself; for a misinformed learner, how sure they were and the true value are figures in the fact's unit;
 // for a refusal, the promise already names the place; for a fact sold, the price and the fact are told and the sale is the exchange of them;
 // for a turn of fortune, the lean is an engine bias; for a new friend, the promise is the friendship.
+// Not yet worded, though recorded: for a rescue, what the companion was rescued from; for a party that was left, the hunts it had made and whether the leaving ended it.
 
 sentence "death" "{who} died in {loc} from {cause}. In this death game there is no respawn, only another name for the Monument of Life: {reasons}." stakes=1500 family="death" unsaid="danger,believed-danger" frame="befell"
 // The sentence above is the world's first death, and says what no later death needs to say again. Every other death is told for how it came.
@@ -13,7 +14,7 @@ template "death-by-boss" { text "{cause} killed {who} in {loc}: {reasons}." }
 template "death-by-person" { text "{who} was killed by {cause} in {loc}: {reasons}." }
 template "death-outside-a-fight" { text "{who} was lost to {cause} in {loc}: {reasons}." }
 sentence "discovery" "{explorer} charted a new corner of the floating castle: {loc}." frame="chose"
-sentence "saved" "{rescuer} saved {saved} during an encounter in {loc}{?weapon, with their {weapon}}." stakes=1000 family="rescue" frame="acted"
+sentence "saved" "{rescuer} saved {saved} during an encounter in {loc}{?weapon, with their {weapon}}." stakes=1000 family="rescue" unsaid="opponent" frame="acted"
 sentence "career-change" "{who} took up a new way to survive, {career}: {reasons}." frame="chose"
 sentence "goal-adopted" "{seeker} set their sights on {goal} at {loc}: {reasons}." frame="chose"
 sentence "goal-abandoned" "{seeker} let go of {goal} at {loc}: {reasons}." frame="chose"
@@ -22,7 +23,7 @@ sentence "commitment-kept" "{keeper} kept their sworn word{?beneficiaries to {be
 sentence "commitment-broken" "{breaker} broke their word{?wronged to {wronged}} on {promise}: {reasons}." stakes=700 family="promises" frame="answered"
 sentence "friend-added" "{befriender} and {friend} became friends; on this floor, that means someone who watches your back." unsaid="promise" frame="acted"
 sentence "party-formed" "{members} linked HP bars." frame="chose"
-sentence "party-left" "{leaver} walked away from the party: {reasons}." frame="answered"
+sentence "party-left" "{leaver} walked away from the party: {reasons}." unsaid="hunts,came-apart" frame="answered"
 sentence "repair" "{owner} {service} their {piece} at {loc}." frame="chose"
 sentence "quest-taken" "{quester} took on the quest \"{quest}\" at {loc} ({reasons})." frame="chose"
 sentence "quest-completed" "{quester} turned in the quest \"{quest}\" at {loc}{?reward and was given {reward}} ({reasons})." frame="chose"

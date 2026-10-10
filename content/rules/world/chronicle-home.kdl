@@ -49,6 +49,7 @@ chronicle "heir-named" {
     significance 300
     actor "owner"
     actor "heir"
+    second "home" type="dwelling" optional=#true
     decided-by "owner"
     caused
 }

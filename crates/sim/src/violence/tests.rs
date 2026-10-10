@@ -51,6 +51,18 @@ fn an_agreed_first_blood_duel_leaves_real_harm_and_no_mark() {
 }
 
 #[test]
+fn a_refused_public_challenge_records_the_terms_it_was_made_on() {
+    for terms in [DuelTerms::FirstBlood,DuelTerms::Half] {
+        let mut world=world();let at=world.players[0].body.location;
+        let window=Window {start:world.time,end:world.time.plus_minutes(60)};
+        world.propose_duel(PlayerId(0),PlayerId(1),terms,true,at,&window,None).unwrap();
+        world.refused_duel(CommitmentId(0));
+        let refused=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="duel-refused").expect("an equal's public challenge is refused in the open");
+        assert_eq!((refused.actors.clone(),refused.value),(vec![PlayerId(1),PlayerId(0)],terms.value()));
+    }
+}
+
+#[test]
 fn delayed_bleed_keeps_original_law_context_and_only_teaches_joint_witnesses() {
     for dead_source in [false,true] {
         let mut world=world_with_population(4);let (killer,victim,current,unbriefed)=(PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3));

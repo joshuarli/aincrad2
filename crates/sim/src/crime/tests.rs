@@ -201,3 +201,61 @@ fn an_unnoticed_theft_is_absent_from_the_victims_journal_as_well_as_beliefs() {
     let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;world.lift(PlayerId(0),PlayerId(1),coins(1)).unwrap();
     assert!(world.journal(PlayerId(1)).iter().all(|entry|world.content.runtime.chronicle_name(entry.kind)!=Some(a2_content::runtime::ChronicleName::Stole)));assert!(world.journal(PlayerId(0)).iter().any(|entry|world.content.runtime.chronicle_name(entry.kind)==Some(a2_content::runtime::ChronicleName::Stole)));
 }
+fn last_event<'a>(world:&'a World,name:&str)->&'a crate::state::ChronicleEvent {
+    world.chronicle.iter().rev().find(|event|world.content.chronicle_kinds[event.kind.index()].name==name).unwrap_or_else(||panic!("no {name} event"))
+}
+fn deed_belief(world:&mut World,who:PlayerId,key:crate::state::FactKey) {
+    world.learn(who,crate::state::Belief {origin:None,evidence:Default::default(),key,value:1,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:world.time,contested:false});
+}
+fn offer_silence(world:&mut World,briber:PlayerId,witness:PlayerId,amount:u32)->crate::state::FactKey {
+    let key=crime_key(world,briber);
+    for who in [briber,witness] {deed_belief(world,who,key);}
+    let at=world.players[briber.index()].body.location;
+    let window=a2_protocol::Window {start:world.time.plus_minutes(1),end:world.time.plus_minutes(60)};
+    world.propose(briber,witness,a2_protocol::Proposal::Bribe {amount,purpose:BribePurpose::Silence {fact:key.into()},at,window},None).unwrap();
+    key
+}
+#[test]
+fn an_offered_bribe_records_the_belief_of_the_deed_it_would_bury() {
+    let mut world=world();
+    let key=offer_silence(&mut world,PlayerId(0),PlayerId(1),50);
+    assert_eq!(last_event(&world,"bribe-offered").reasons,vec![Reason {reference:ReasonRef::Belief(key.into()),weight:1000}]);
+}
+#[test]
+fn a_taken_bribe_records_greed_for_it_and_the_sum_over_the_price() {
+    let mut world=world();let (briber,witness)=(PlayerId(0),PlayerId(1));
+    let greed=world.content.runtime.trait_kind(a2_content::runtime::TraitName::Greed).unwrap();
+    world.players[1].mind.traits=vec![a2_protocol::TraitStatus {kind:greed,value:a2_base::Permille::new(700)}];
+    let key=offer_silence(&mut world,briber,witness,100);
+    let message=*world.players[1].standing.inbox.last().unwrap();world.reply(witness,message,true).unwrap();
+    world.time=world.time.plus_minutes(1);world.settle_commitments(briber);
+    let price=i32::from(world.content.crime.bribe_price);
+    let reasons=&last_event(&world,"bribe-taken").reasons;
+    assert!(reasons.contains(&Reason {reference:ReasonRef::Trait(greed),weight:700}),"{reasons:?}");
+    assert!(reasons.contains(&Reason {reference:ReasonRef::Belief(key.into()),weight:100-price}),"{reasons:?}");
+}
+#[test]
+fn a_refused_bribe_records_the_nature_that_will_not_sell_and_the_sum_short_of_the_price() {
+    let mut world=world();let (briber,witness)=(PlayerId(0),PlayerId(1));
+    let vain=world.content.runtime.trait_kind(a2_content::runtime::TraitName::Vain).unwrap();world.players[1].sheet.hold(vain,1);
+    let key=offer_silence(&mut world,briber,witness,10);
+    let message=*world.players[1].standing.inbox.last().unwrap();world.reply(witness,message,false).unwrap();
+    let price=i32::from(world.content.crime.bribe_price);
+    let reasons=&last_event(&world,"bribe-refused").reasons;
+    assert!(reasons.contains(&Reason {reference:ReasonRef::Trait(vain),weight:-1000}),"{reasons:?}");
+    assert!(reasons.contains(&Reason {reference:ReasonRef::Belief(key.into()),weight:10-price}),"{reasons:?}");
+}
+#[test]
+fn a_refused_challenge_records_the_name_the_challenger_has_with_the_refuser() {
+    let mut world=world();let (challenger,refuser)=(PlayerId(0),PlayerId(1));
+    let key=crime_key(&world,challenger);deed_belief(&mut world,refuser,key);
+    let boldness=world.content.runtime.trait_kind(a2_content::runtime::TraitName::Boldness).unwrap();
+    world.players[1].mind.traits=vec![a2_protocol::TraitStatus {kind:boldness,value:a2_base::Permille::new(300)}];
+    let at=world.players[0].body.location;
+    let window=a2_protocol::Window {start:world.time,end:world.time.plus_minutes(60)};
+    world.propose_duel(challenger,refuser,a2_protocol::DuelTerms::FirstBlood,true,at,&window,None).unwrap();
+    world.refused_duel(CommitmentId(0));
+    let reasons=&last_event(&world,"duel-refused").reasons;
+    assert!(reasons.contains(&Reason {reference:ReasonRef::Trait(boldness),weight:300}),"{reasons:?}");
+    assert!(reasons.iter().any(|reason|matches!(&reason.reference,ReasonRef::Belief(fact) if crate::state::FactKey::from(fact)==key&&reason.weight<0)),"a thief's name weighs against taking up their challenge: {reasons:?}");
+}

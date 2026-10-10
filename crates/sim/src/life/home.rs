@@ -830,7 +830,7 @@ impl World {
         }
         if self.players[id.index()].home.heir==heir {return Ok(());}
         self.players[id.index()].home.heir=heir;
-        if let Some(heir)=heir {self.record(Receipt::HeirNamed {owner:id,heir},self.players[id.index()].body.location);}
+        if let Some(heir)=heir {self.record(Receipt::HeirNamed {owner:id,heir,home:self.players[id.index()].home.dwelling},self.players[id.index()].body.location);}
         Ok(())
     }
     /// Asks someone to share the proposer's home. Accepted, it is theirs to move in for
