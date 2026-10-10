@@ -87,7 +87,7 @@ Each crate's `Cargo.toml` is the only list of its dependencies. What is a contra
 | All crates are `a2-*`, `publish = false`, inherit `[workspace.package]`; all but `a2-allocation-audit` inherit `[workspace.lints]` (`unsafe_code = "forbid"`). Every dependency version lives in `[workspace.dependencies]` | one place to change editions, lints and versions |
 | `AGENTS.md` and this document's layout blocks name every crate under `crates/`; `battlelab check --docs` enforces it | the layout cannot drift |
 
-## 4. Contracts
+## 4. The contracts
 
 Each constant lives beside its format; `grep -rn "_FORMAT: *u32\|PROTOCOL_VERSION" crates` lists them. A
 version bumps on every change that makes an old file misread. Any other value is
