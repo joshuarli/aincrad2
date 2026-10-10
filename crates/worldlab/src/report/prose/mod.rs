@@ -16,6 +16,9 @@ use super::person::story::StoryItem;
 use super::sheets::{Ctx,Ref};
 use super::ties::TOLD;
 use super::{assets::Assets,biographies,chapters,rich,current_tab,Standings};
+mod html;
+mod lint;
+mod surfaces;
 
 /// No rung of a scale shown to a reader may hold more than this share of the people or of
 /// the ties it reads, in thousandths: a word most of a world shares tells a reader nothing.
@@ -380,4 +383,18 @@ mod tests {
         assert!(carries_count("fought 5 fights")&&carries_count("in eleven fights")&&carries_count("a party of 2"));
         assert!(!carries_count("fought three fights, twice")&&!carries_count("on day 12 at level 5, with the +3 sword")&&!carries_count("a 7-year-old"));
     }
+}
+
+/// Every surface of every tab written as plain text under `dir`, one file for each, so that a
+/// person can read exactly what the measures read.
+pub fn dump(saved:&SavedRun,dir:&std::path::Path)->crate::Result<()> {
+    let rendered=surfaces::render(saved);
+    for surface in &rendered.surfaces {
+        let folder=dir.join(&surface.tab).join(surface.group.replace(' ',"-"));
+        std::fs::create_dir_all(&folder)?;
+        let name:String=surface.name.chars().map(|letter|if letter.is_ascii_alphanumeric()||letter=='-' {letter} else {'_'}).take(60).collect();
+        let file=match surface.chapter {Some(at)=>format!("{at:02}-{name}.txt"),None=>format!("{name}.txt")};
+        std::fs::write(folder.join(file),surfaces::dump(surface))?;
+    }
+    Ok(())
 }
