@@ -49,6 +49,8 @@ chronicle "heir-named" {
     significance 300
     actor "owner"
     actor "heir"
+    decided-by "owner"
+    caused
 }
 
 chronicle "home-inherited" {
@@ -56,6 +58,7 @@ chronicle "home-inherited" {
     actor "heir"
     actor "deceased"
     value "dwelling" type="dwelling"
+    caused
 }
 
 chronicle "estate-sale" {

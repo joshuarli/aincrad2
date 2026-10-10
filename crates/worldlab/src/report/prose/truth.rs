@@ -527,7 +527,7 @@ mod tests {
         Surface {tab:tab.into(),served:vec![tab.into()],group,name:name.into(),voice:Voice::Told,blocks:lines.iter().map(|line|Block {tag:"p".into(),text:line.clone(),..Block::default()}).collect(),chapter:None,head:None}
     }
     fn rendered(surfaces:Vec<Surface>)->Rendered {
-        Rendered {surfaces,tabs:vec![TabNames {key:"world".into()}],variants:Vec::new()}
+        Rendered {surfaces,tabs:vec![TabNames {key:"world".into()}]}
     }
 
     #[test]
@@ -699,7 +699,7 @@ mod tests {
 
     #[test]
     fn a_roster_counts_those_it_links_and_those_it_counts_and_not_the_dead() {
-        let link=|target:&str,label:&str|super::super::html::Link {target:target.into(),label:label.into(),in_chip:false};
+        let link=|target:&str,label:&str|super::super::html::Link {target:target.into(),label:label.into(),in_chip:false,..Default::default()};
         let block=|text:&str,links:Vec<super::super::html::Link>|Block {tag:"p".into(),text:text.into(),links,..Block::default()};
         let row=block("Dale died in West Field. Dynamm, Issin and Klein mourned them.",vec![link("p1","Dale"),link("l4","West Field"),link("p2","Dynamm"),link("p3","Issin"),link("p4","Klein")]);
         assert_eq!(roster(&row,"mourned","p1"),Some(3));

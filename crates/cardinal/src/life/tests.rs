@@ -349,7 +349,7 @@ fn relationship_rules_compile_and_roundtrip_with_native_receipts() {
     let breach=pack.chronicle_kinds.iter().find(|definition|definition.name=="fidelity-breached").unwrap();
     assert_eq!(breach.schema.roles.iter().map(|role|role.name.as_str()).collect::<Vec<_>>(),["unfaithful","lover"]);
     assert!(breach.schema.decided_by.is_none());
-    assert!(!breach.schema.caused);
+    assert!(breach.schema.caused,"a breach cites its wedding");
     let bond=breach.schema.fields.iter().find(|field|field.name=="bond").unwrap();
     assert_eq!(bond.value_type,ChronicleValueType::Id(ChronicleDomain::Marriage));
     assert_eq!(ChronicleDomain::ALL.last(),Some(&(ChronicleDomain::Marriage,"marriage")));

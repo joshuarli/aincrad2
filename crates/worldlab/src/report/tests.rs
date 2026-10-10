@@ -15,6 +15,7 @@ mod economy;
 mod livelihood;
 mod knowledge;
 mod places;
+mod redundancy;
 mod sheet_text;
 mod things;
 mod told_threads;
@@ -180,7 +181,7 @@ fn context(saved:&SavedRun)->Ctx<'_> {
 /// The inert template for one sheet, after requesting its mention.
 fn sheet(ctx:&Ctx,target:Ref)->String {
     ctx.mention(target);let library=ctx.library();
-    library.split(&format!("data-sheet=\"{}\"",target.key())).nth(1).expect("the mention queued its sheet").split("</template>").next().unwrap().to_owned()
+    sheet_in(&library,&target.key()).to_owned()
 }
 fn fight_sheet(saved:&SavedRun)->String {sheet(&context(saved),Ref::Fight(FightId(0)))}
 fn hydrated_fight_sheet(saved:&SavedRun)->String {
@@ -222,7 +223,15 @@ fn unlinked(html:&str)->String {
         let end=start+rest[start..].find('>').expect("a link tag closes");
         rest=&rest[end+1..];
     }
-    out.push_str(rest);out.replace("</a>","")
+    out.push_str(rest);
+    // A later mention in the same card is the same words and opens nothing: read as the words.
+    let mut out=out.replace("</a>","");
+    while let Some(start)=out.find("<span class=\"ref quiet\"").or_else(||out.find("<span class=\"quiet\"")) {
+        let end=start+out[start..].find('>').expect("a quiet mention's tag closes");
+        let close=end+out[end..].find("</span>").expect("a quiet mention closes");
+        out=format!("{}{}{}",&out[..start],&out[end+1..close],&out[close+"</span>".len()..]);
+    }
+    out
 }
 /// The parts of a fight sheet: the blow by blow, which is the whole sheet, and the
 /// calculations opened inside it.
@@ -233,7 +242,30 @@ fn panels(sheet:&str)->(String,String) {
     (told.to_owned(),calculations)
 }
 fn sheet_in<'a>(html:&'a str,key:&str)->&'a str {
-    html.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the sheet is in the library").split("</template>").next().unwrap()
+    let own=html.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the sheet is in the library").split("</template>").next().unwrap();
+    // A term folded into another sheet is read where it is kept: under its own head, with its tooltip for its opening line.
+    let Some(parent)=own.split(" data-parent=\"").nth(1).map(|rest|rest.split('"').next().unwrap()) else {return own;};
+    let (head,_)=own.split_once('>').unwrap();
+    Box::leak(format!("{head}>{}",folded_sheet(sheet_in(html,parent),key,own)).into_boxed_str())
+}
+/// What a folded term would have had for a sheet: its tooltip for an opening line, then the disclosure it is kept in.
+/// `own` is the term's own template, which carries the tooltip.
+fn folded_sheet(kept:&str,key:&str,own:&str)->String {
+    let opening=format!("<details data-fold=\"{key}\">");
+    let from=kept.find(&opening).expect("a folded term is held where it is folded")+opening.len();
+    let (mut depth,mut end)=(1,from);
+    while depth>0 {
+        let close=kept[end..].find("</details>").expect("a disclosure closes");
+        match kept[end..].find("<details").filter(|open|*open<close) {
+            Some(open)=>{depth+=1;end+=open+"<details".len();},
+            None=>{depth-=1;end+=close+"</details>".len();},
+        }
+    }
+    let fold=&kept[from..end-"</details>".len()];
+    let tip=own.split("data-tip=\"").nth(1).map_or("",|rest|rest.split('"').next().unwrap());
+    let body=fold.split_once("</summary>").map_or(fold,|(_,rest)|rest);
+    // A term whose opening line carries links keeps it in the disclosure; the others have it in the tooltip alone.
+    if body.starts_with("<p class=\"lede\">") {body.to_owned()} else {format!("<p class=\"lede\">{tip}</p>{body}")}
 }
 /// The tooltip text an entry's template carries; a term carries none, for its tooltip is the sheet's opening line.
 fn tip_of<'a>(library:&'a str,key:&str)->&'a str {
@@ -413,13 +445,19 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     assert_eq!(ctx.work_chips(&[opened,opened,bouts[0]]).matches("class=\"chip work\"").count(),1);
     assert!(ctx.work_chips(&bouts).is_empty());
     let library=ctx.library();let sheet=sheet_in(&library,&format!("w{}",opened.0));
-    for said in ["<dt>Who</dt>","<dt>Where</dt>","<dt>When</dt><dd>Day 2, 20:00</dd>","<dt>How rare</dt><dd>The only one in this world</dd>","<dt>What it held</dt>",&format!("<dd>1 of {} in this world at the end of the run</dd>",saved.content.chests.len())] {
+    // Who and where are in the opening line, which says them with their links: a row would say them again.
+    assert!(!sheet.contains("<dt>Who</dt>")&&!sheet.contains("<dt>Where</dt>"),"{sheet}");
+    assert!(sheet.contains("<p class=\"lede\"><a class=\"ref\" data-ref=\"p2\"")&&sheet.contains("data-ref=\"l4\""),"{sheet}");
+    for said in ["<dt>When</dt><dd>Day 2, 20:00</dd>","<dt>How rare</dt><dd>The only one in this world</dd>","<dt>What it held</dt>",&format!("<dd>1 of {} in this world at the end of the run</dd>",saved.content.chests.len())] {
         assert!(sheet.contains(said),"{said}: {sheet}");
     }
     assert!(sheet.contains("data-kind=\"work\"")&&sheet.contains("data-field=\"finds\""));
     assert!(tip_of(&library,&format!("w{}",opened.0)).starts_with("Day 2 · "));
-    // Whoever it happened to carries it on their own sheet.
-    assert!(sheet_in(&library,"p2").contains(&format!("<h3>Notable events</h3><span class=\"fights\"><a class=\"chip work\" data-ref=\"w{}\"",opened.0)));
+    // Whoever it happened to carries it on their own sheet, once: the life story tells it with its chip,
+    // so a Notable events section would only offer the same chip again and is not written.
+    let finder_sheet=sheet_in(&library,"p2");
+    assert_eq!(finder_sheet.matches(&format!("<a class=\"chip work\" data-ref=\"w{}\"",opened.0)).count(),1,"{finder_sheet}");
+    assert!(!finder_sheet.contains("<h3>Notable events</h3>"),"a section with nothing left to offer is not written");
     assert!(!sheet_in(&library,"p1").contains("<h3>Notable events</h3>"));
     // The page lists it after its chapters and names the section in its guide.
     let scores=history::significance_scores(&saved.world,&saved.content);
@@ -445,7 +483,7 @@ fn a_work_is_listed_in_the_tab_of_the_stretch_it_happened_in() {
     assert!(!story.contains("class=\"works\"")&&!guide.contains("Notable events"),"nothing notable had happened when floor 1 fell");
     let key=format!("w{}",opened.0);
     let serving:Vec<_>=templates(&html).into_iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves).collect();
-    assert_eq!(serving,vec![Some(vec!["floor-2","world"])],"the sheet is stored once, for the tabs that tell it: the floor and the world that stands where it ends");
+    assert_eq!(serving.len(),1,"the sheet is stored once, whatever tabs open it");
     assert!(entry_in(&html,"floor-2",&key).contains("<dt>When</dt><dd>Day 8, "));
 }
 #[test]
@@ -611,8 +649,12 @@ fn repeated_mentions_share_one_link_and_one_sheet_that_reaches_nested_entities()
     saved.world.fights.push(kept_fight(&saved,vec![death]));
     let ctx=context(&saved);
     let link=ctx.mention(Ref::Player(PlayerId(0)));
+    // Written, every mention is a link to the one entry; it is the card that has them linked once.
     assert_eq!(rich(&ctx,"Before \0P0\0 & after \0P0\0"),format!("Before {link} &amp; after {link}"));
     assert!(link.contains("&lt;reader&gt; &amp; friend</a>"));
+    let card=cards::apply(&format!("<p>{}</p><p>{}</p>",rich(&ctx,"Before \0P0\0 & after \0P0\0"),rich(&ctx,"Again \0P0\0")),&cards::Policy {subject:None,chips:cards::ChipReach::Section});
+    let quiet=link.replacen("<a ","<span ",1).replacen("class=\"ref\"","class=\"ref quiet\"",1).replace(" data-ref=\"p0\"","").replacen("</a>","</span>",1);
+    assert_eq!(card,format!("<p>Before {link} &amp; after {quiet}</p><p>Again {link}</p>"),"in one card the second mention opens nothing, and the next card links again");
     let library=ctx.library();
     assert_eq!(library.matches("data-sheet=\"p0\"").count(),1);
     // The life story links the fight, and the fight links its place: both sheets exist.
@@ -663,6 +705,17 @@ fn entities_render_as_links_whose_sheets_and_tooltips_live_once_in_the_library()
     let name=&saved.content.names[saved.world.players[0].name.index()];
     assert!(html.contains(&format!("data-title=\"{}\"",escape(name))),"sheet titles carry the escaped name");
     assert!(!html.contains("class=\"pill"),"hover cards are gone");
+    // A card links each target once: no paragraph, list item, row or definition of the page names the same entry twice as links.
+    let cards=html.replace("<template","\u{1}").replace("<p ","\u{1}").replace("<p>","\u{1}").replace("<li","\u{1}").replace("<tr","\u{1}").replace("<dd","\u{1}");
+    for card in cards.split('\u{1}') {
+        let mut linked=BTreeSet::new();
+        for anchor in card.split("<a ").skip(1) {
+            let tag=anchor.split('>').next().unwrap();
+            if tag.contains("class=\"chip")||tag.contains("class=\"why")||tag.contains("data-reveal")||tag.contains("data-note") {continue;}
+            let Some(key)=tag.split("data-ref=\"").nth(1).or_else(||tag.split("data-term=\"").nth(1)).and_then(|rest|rest.split('"').next()) else {continue;};
+            assert!(linked.insert(key),"{key} is linked twice in one card: {card}");
+        }
+    }
 }
 #[test]
 fn wallet_loss_is_recorded_but_not_repeated_as_a_life_story_beat() {
@@ -1130,7 +1183,9 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     let (def,text)=(&pack.abilities[ability.index()],entry_text(&library,&key));
     // Wherever it is named and on its own sheet, a technique says where it stands.
     let standing=format!(" data-standing=\"{}\"",saved.text.standing(pack,ability).name());
-    assert!(full.contains(&format!("<a data-term=\"{key}\"{standing}>"))&&sheet_in(&library,&key).contains(&standing)&&text.contains("<dt>Standing</dt>"),"{key} carries its standing: {text}");
+    // A basic action is the common case and says nothing in its sheet; the others say where they stand.
+    let says_standing=saved.text.standing(pack,ability).name()=="basic"||text.contains("<dt>Standing</dt>");
+    assert!(full.contains(&format!("<a data-term=\"{key}\"{standing}>"))&&sheet_in(&library,&key).contains(&standing)&&says_standing,"{key} carries its standing: {text}");
     assert!(text.contains(&format!("{} tick",def.startup))&&text.contains(&format!("{} recovery",def.recovery)),"its timings: {text}");
     for (gauge,cost) in &def.costs {assert!(text.contains(&format!("{cost} {}",pack.gauges[gauge.index()].name.replace('-'," "))),"what it costs: {text}");}
     for tell in &def.telegraph {assert!(text.contains(&format!("tick {}: {}",tell.at,pack.cues[tell.cue.index()].name.replace('-'," "))),"what it looks like: {text}");}
@@ -1305,6 +1360,21 @@ fn outside_links(html:&str)->String {
         rest=&rest[start+rest[start..].find("</a>").expect("a link closes")+4..];
     }
     out.push_str(rest);
+    // A disclosure's key is an address, not words.
+    while let Some(start)=out.find(" data-fold=\"") {
+        let close=start+" data-fold=\"".len()+out[start+" data-fold=\"".len()..].find('"').expect("a key closes")+1;
+        out=format!("{}{}",&out[..start],&out[close..]);
+    }
+    // The name a disclosure opens on introduces a term and does not use it.
+    while let Some(start)=out.find("<summary>") {
+        let close=start+out[start..].find("</summary>").expect("a summary closes");
+        out=format!("{}{}",&out[..start],&out[close+"</summary>".len()..]);
+    }
+    // A later mention in a card is the term as well: its words are not left plain.
+    while let Some(start)=out.find("<span class=\"quiet\">") {
+        let close=start+out[start..].find("</span>").expect("a quiet mention closes");
+        out=format!("{}{}",&out[..start],&out[close+"</span>".len()..]);
+    }
     let mut bare=String::new();let mut quoted=false;
     for letter in unlinked(&out).replace("&#39;","'").chars() {match letter {'“'=>quoted=true,'”'=>quoted=false,_=>if !quoted {bare.push(letter);}}}
     bare
@@ -1342,12 +1412,13 @@ fn no_explanation_names_a_status_wound_gauge_or_stat_without_linking_it() {
     // A name that two terms share is not any one of them.
     let shared:Vec<String>=names.iter().filter(|(name,_)|names.iter().filter(|(other,_)|other==name).count()>1).map(|(name,_)|name.clone()).collect();
     let mut checked=0;
-    for key in library.split("data-sheet=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).filter(|key|key.contains('-')) {
-        let text=outside_links(sheet_in(&library,key)).to_lowercase();
+    for key in library.split("data-sheet=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).filter(|key|key.contains('-')&&!key.starts_with("index-")) {
+        let whole=sheet_in(&library,key);
+        let text=outside_links(whole).to_lowercase();
         for (name,kind) in names.iter().filter(|(name,_)|!shared.contains(name)) {
             let found=text.match_indices(name.as_str()).any(|(at,_)|!text[..at].ends_with(|letter:char|letter.is_alphabetic())&&!text[at+name.len()..].starts_with(|letter:char|letter.is_alphabetic()));
-            // An entry is about its own name and may say it plainly.
-            let own=sheet_in(&library,key).contains(&format!("data-title=\"{}\"",proper_name(name)));
+            // An entry is about its own name and may say it plainly, and so may a sheet about the terms folded into it.
+            let own=whole.contains(&format!("data-title=\"{}\"",proper_name(name)))||whole.split("<details data-fold=\"").skip(1).any(|fold|fold.split("<summary>").nth(1).and_then(|rest|rest.split("</summary>").next())==Some(proper_name(name).as_str()));
             assert!(!found||own,"{key} says the {kind} `{name}` without linking it: {text}");
         }
         checked+=1;
@@ -1492,12 +1563,12 @@ fn a_floor_capped_guide_excludes_bosses_outside_the_runtime_order() {
     }
 }
 #[test]
-fn tooltips_wait_for_hover_intent_and_a_mention_inside_one_opens_another_on_top() {
+fn tooltips_wait_for_hover_intent_are_one_level_deep_and_say_something() {
     let script=include_str!("app.js");
     assert!(script.contains("const HOVER_DELAY = 120;")&&!script.contains("GRACE")&&!script.contains("closingTimer"),"hover waits briefly before opening, with no delayed exit");
     assert!(script.contains("const shown = [];")&&!script.contains("let shown = null;"),"the open tooltips form a chain, outermost first");
     assert!(script.contains("pendingTarget = target;")&&script.contains("if (pendingTarget !== target) return;")&&script.contains("openTip(target, pointer);"),"a quick pass over a mention cancels before the tooltip appears");
-    assert!(script.contains("const depth = tipDepth(target);")&&script.contains("closeTip(depth);"),"a tooltip opened from a mention inside another leaves that one open");
+    assert!(script.contains("const depth = tipDepth(target);")&&script.contains("closeTip(depth);"),"a tooltip is opened at its own depth");
     let pointerout=script.split("document.addEventListener('pointerout'").nth(1).unwrap_or("");
     assert!(pointerout.contains("holder.contains(into)")&&pointerout.contains("shown.slice(at + 1).some(tip => tip.el.contains(into))")&&pointerout.contains("closeTip(at);"),"leaving a tooltip closes it and those opened from it, unless the pointer goes into one of them");
     let pointerover=script.split("document.addEventListener('pointerover'").nth(1).unwrap().split("document.addEventListener('pointerout'").next().unwrap();
@@ -1505,6 +1576,14 @@ fn tooltips_wait_for_hover_intent_and_a_mention_inside_one_opens_another_on_top(
     let close_previous=pointerover.find("closeTip(depth);").unwrap();
     let schedule_next=pointerover.find("scheduleTip(mention, event);").unwrap();
     assert!(close_previous<schedule_next,"moving to a different mention closes the tooltips beyond it before the new delay");
+    // A tooltip is one level deep: a mention inside one is a link and opens no tooltip of its own.
+    assert!(pointerover.contains("if (mention && depth === 0) scheduleTip(mention, event);"),"a mention inside a tooltip schedules none");
+    assert!(script.contains("if (tipDepth(target) === 0 && !handingBack) openTip(target, null);")||script.contains("tipDepth(target) === 0 && !handingBack"),"nor does focus on one");
+    // Nothing to say beyond the name the mention shows: no tooltip. The lede that stands for a tooltip carries no links.
+    assert!(script.contains("if (texts.length === 0 && effects.length === 0 && !target.dataset.note) return;"));
+    assert!(script.contains("for (const link of text.querySelectorAll(MENTION)) link.replaceWith(link.textContent);"));
+    // An entry that is only its tooltip is pinned by a click, and a why opens in the line it explains.
+    assert!(script.contains("dataset.only === 'tip'")&&script.contains("openTip(mention, null, true);")&&script.contains("function toggleWhy(link) {"));
     let style=include_str!("style.css");
     assert!(!style.contains("tip-timer")&&!style.contains("tip-grace"),"immediate exit needs no grace timer");
     assert!(style.contains(".tip[data-side=\"above\"]::before { top: 100%; }")&&style.contains(".tip[data-side=\"below\"]::before { bottom: 100%; }"),"the transparent bridge lets the pointer enter the tooltip with immediate exit");
@@ -1646,7 +1725,9 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     let sheet=sheet_in(&library,"p0");
     let outside=background.first_line.replace("{age}","16");
     let who=sheet.split("<h3>Character</h3>").nth(1).unwrap().split("<h3>").next().unwrap();
-    assert_eq!(unlinked(who),format!("<dl class=\"facts wide\"><div><dt>Outside</dt><dd>{outside}</dd></div><div><dt>Background</dt><dd>{} · age 16 · comfort food: {}</dd></div><div><dt>Temperament</dt><dd>{}</dd></div><div><dt>Gifts</dt><dd>Hardy II</dd></div><div><dt>Fears</dt><dd>Afraid of insects I</dd></div><div><dt>Aptitudes</dt><dd>Sword Aptitude III</dd></div><div><dt>Knacks</dt><dd>Parry I</dd></div></dl>",
+    // The outside story is the sheet's opening line, so it is not a row as well.
+    assert!(unlinked(sheet).contains(&outside),"the sheet tells the outside story once");
+    assert_eq!(unlinked(who),format!("<dl class=\"facts wide\"><div><dt>Background</dt><dd>{} · age 16 · comfort food: {}</dd></div><div><dt>Temperament</dt><dd>{}</dd></div><div><dt>Gifts</dt><dd>Hardy II</dd></div><div><dt>Fears</dt><dd>Afraid of insects I</dd></div><div><dt>Aptitudes</dt><dd>Sword Aptitude III</dd></div><div><dt>Knacks</dt><dd>Parry I</dd></div></dl>",
         background.title,content.comfort_foods[background.comfort_foods[0].index()],bold.low[3]),"an axis in its middle band is not listed");
     let key=|term:Term|Ref::Term(term).key();
     for term in [Term::Background(background.id),Term::Trait(bold.id),Term::Trait(hardy.id),Term::Trait(insects.id),Term::Trait(sword.id),Term::Trait(parry.id)] {assert!(who.contains(&format!("data-term=\"{}\"",key(term))),"{} opens from the sheet",key(term));}
@@ -1687,7 +1768,9 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     // A background and a kind of weapon are entries too.
     let (eyebrow,text)=entry(Term::Background(background.id));
     assert!(eyebrow=="Background"&&text.contains(&background.first_line.replace("{age}",&format!("{}-to-{}",background.age_min,background.age_max))[1..])&&text.contains(&format!("<dt>Players</dt><dd>{} of 6</dd>",saved.world.players.iter().filter(|player|player.sheet.background==background.id).count())),"{text}");
-    assert_eq!((row(&text,"Ages").unwrap(),row(&text,"Points cost").unwrap(),row(&text,"Comes with").unwrap()),(format!("{} to {}",background.age_min,background.age_max),"2 of 20 sheet points".to_owned(),"Sword Aptitude I · Parry I".to_owned()));
+    // The ages are in the opening line ("a 16-to-17-year-old ..."), so no row says them again.
+    assert!(row(&text,"Ages").is_none()&&text.contains(&format!("{}-to-{}",background.age_min,background.age_max)),"{text}");
+    assert_eq!((row(&text,"Points cost").unwrap(),row(&text,"Comes with").unwrap()),("2 of 20 sheet points".to_owned(),"Sword Aptitude I · Parry I".to_owned()));
     assert_eq!(row(&text,"Comfort foods").unwrap(),background.comfort_foods.iter().map(|dish|content.comfort_foods[dish.index()].as_str()).collect::<Vec<_>>().join(" · "));
     let (eyebrow,text)=entry(Term::WeaponType(kind));
     assert!(eyebrow=="Weapon type"&&text.contains(&format!("data-title=\"{blade}\""))&&row(&text,"Aptitude").unwrap()=="Sword Aptitude"&&row(&text,"Weapons").is_some()&&row(&text,"Family in a fight").unwrap().starts_with("sword"),"{text}");
@@ -1921,7 +2004,13 @@ fn full_sheet<'a>(html:&'a str,tab:&str,person:PlayerId)->Option<&'a str> {
 /// The entry a tab opens for a key: the one template that serves it there.
 fn entry_in<'a>(html:&'a str,tab:&str,key:&str)->&'a str {
     let serving:Vec<&str>=templates(html).into_iter().filter(|(known,serves,_)|*known==key&&serves.as_ref().is_none_or(|tabs|tabs.contains(&tab))).map(|(_,_,body)|body).collect();
-    assert_eq!(serving.len(),1,"{tab} has one entry for {key}");serving[0]
+    assert_eq!(serving.len(),1,"{tab} has one entry for {key}");
+    // A term folded into another sheet is read where it is kept.
+    let own=html.split(&format!("data-sheet=\"{key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
+    match own.split(" data-parent=\"").nth(1).map(|rest|rest.split('"').next().unwrap()) {
+        Some(parent)=>Box::leak(folded_sheet(entry_in(html,tab,parent),key,own).into_boxed_str()),
+        None=>serving[0],
+    }
 }
 /// The players of a guide panel's leaderboard, first to last.
 fn leaderboard(html:&str,tab:&str)->Vec<u32> {
@@ -1985,28 +2074,26 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert_eq!(leaderboard(&html,"floor-1"),[5,4,3,2,1,0],"when the first floor fell the sixth player led");
     assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1],"by the second the first player had passed them all");
     assert!(entry_in(&html,"floor-1","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"0\"")&&entry_in(&html,"floor-2","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
-    // So is each person's sheet: the one who died on the second floor is alive in the first tab's.
+    // A person's sheet is one entry whichever tab opens it, told so far: the one who died on the second floor is dead in it.
     let (then,later)=(entry_in(&html,"floor-1","p3"),entry_in(&html,"floor-2","p3"));
-    assert!(unlinked(then).contains("<p class=\"lede\">Alive · level 1")&&!then.contains("Died day"),"{then}");
-    assert!(unlinked(later).contains("<p class=\"lede\">Died day 7")&&unlinked(later).contains("<dt>Server rank</dt><dd>#4</dd>"),"{later}");
-    assert!(unlinked(then).contains("<dt>Server rank</dt><dd>#3</dd>"));
-    // A life story is the life so far: the second floor's fall is in neither tab for one who was not there to see the first.
-    let (winner_then,winner_later)=(unlinked(entry_in(&html,"floor-1","p0")),unlinked(entry_in(&html,"floor-2","p0")));
+    assert_eq!(then,later);
+    assert!(unlinked(later).contains("<p class=\"lede\">Died day 7")&&unlinked(later).contains("<dt>Server rank</dt><dd>#4</dd>")&&later.contains("<p class=\"asof\">Told so far: day 9, "),"{later}");
+    // A life story is the life so far, to the end of the run.
+    let winner=unlinked(entry_in(&html,"floor-2","p0"));
     let helped=|page:&str|["Went in with the company that brought down ","Was among the company that brought down ","Went through the door on floor "].iter().map(|words|page.matches(words).count()).sum::<usize>();
-    assert_eq!((helped(&winner_then),helped(&winner_later)),(1,2));
+    assert_eq!(helped(&winner),2);
     assert_eq!((unlinked(then).matches("Survived until").count(),unlinked(later).matches("Survived until").count()),(0,0),"a floor's fall is no line of a life it did not touch");
     // What reads the same in both tabs is stored once and serves both: a rule, a creature, the fight kept before either fall.
     let all=templates(&html);
     let stored=|key:&str|all.iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves.clone()).collect::<Vec<_>>();
     let level=Ref::Term(Term::Word(Word::Level)).key();
     for shared in [level.as_str(),"m0",&Ref::Term(Term::Rule(a2_analysis::told::Rule::Gauge(saved.battle.core.vitality))).key()] {assert_eq!(stored(shared),[None],"{shared} is stored once for every tab");}
-    // The fight kept before either fall is of the first floor's stretch and the world's, and of the second floor's none.
-    assert_eq!(stored("e0"),[Some(vec!["floor-1","world"])],"e0 is stored once for the tabs whose stretch holds it");
-    for own in ["p0","p3"] {
-        let kept=stored(own);
-        assert_eq!(kept[0],Some(vec!["floor-1"]),"{own} differs between the floors and is kept for the first alone");
-        assert!(kept.iter().all(Option::is_some)&&kept.len()>=2,"{own} is kept for each tab it differs in: {kept:?}");
-    }
+    // The fight kept before either fall is stored once. The sheets of the later tabs open it, so every tab has it.
+    assert_eq!(stored("e0"),[None],"e0 is stored once for every tab that opens it");
+    // A sheet that the tabs would have told differently is stored once for every tab that opens it.
+    for own in ["p0","p3"] {assert_eq!(stored(own),[None],"{own} is stored once, whichever tab opens it");}
+    // The guide to the floor is each tab's own.
+    assert_eq!(stored("directory-floor"),[Some(vec!["floor-1"]),Some(vec!["floor-2","world"])],"a tab keeps its own guide, shared only with a tab that reads the same");
     assert!(all.len()<3*all.iter().filter(|(_,serves,_)|serves.as_ref().is_none_or(|tabs|tabs.contains(&"world"))).count()*3/4,"three tabs store far fewer than three libraries");
     // An entry kept for several tabs does not say where a player stands: the page's script reads that from the tab's own leaderboard.
     let fight=entry_in(&html,"floor-1","e0");
@@ -2026,7 +2113,8 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert_eq!((lower_directory.matches("data-kind=\"location\"").count(),upper_directory.matches("data-kind=\"location\"").count()),(saved.content.locations.len()-1,saved.content.locations.len()));
     assert!(lower_directory.contains("<h4>Floor 1</h4>")&&lower_directory.contains("<small>Floor boss · fell day 5</small>")&&!lower_directory.contains("<h4>Floor 2</h4>"));
     assert!(upper_directory.contains("<small>Floor boss · fell day 5</small>")&&upper_directory.contains("<h4>Floor 2</h4>")&&upper_directory.contains("<small>Floor boss · fell day 9</small>"));
-    assert_eq!(stored("b1"),[Some(vec!["floor-2","world"])],"the upper lord has an entry only where his floor has been reached");
+    // The sheets are told to the end of the run, so a tab that opens one has what it opens; the guide to the floors still names only the floors reached.
+    assert_eq!(stored("b1"),[None],"the upper lord has an entry wherever a sheet that opens him is served");
     assert!(html.contains("data-eyebrow=\"Floor 2 boss\"")&&html.contains("data-eyebrow=\"Floor 1 boss\""));
     // Each tab's chapters tell its own floor, between the fall below and its own.
     let (lower,upper)=(unlinked(lower_story),unlinked(upper_story));
@@ -2047,14 +2135,14 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     let page=html.split("<template").next().unwrap();
     let ids:Vec<&str>=page.split(" id=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect();
     assert_eq!(ids.iter().collect::<BTreeSet<_>>().len(),ids.len(),"every id in the page is one element's: {ids:?}");
-    // What an earlier moment's codex counts, it counts as of that moment.
-    let counted:Vec<&str>=all.iter().filter(|(key,serves,_)|["skill-","career-","fact-"].iter().any(|family|key.starts_with(family))&&serves.as_deref()==Some(&["floor-1"][..])).map(|(key,_,_)|*key).collect();
-    assert!(!counted.is_empty(),"some skill, career or kind of fact is counted in both tabs");
-    for key in counted {
-        let (then,later)=(unlinked(entry_in(&html,"floor-1",key)),unlinked(entry_in(&html,"world",key)));
-        assert!(then.contains("when floor 1 fell")&&!then.contains("the run"),"{key} at the first fall: {then}");
-        assert!((later.contains("ended the run")||later.contains("at the end of the run"))&&!later.contains("when floor"),"{key} at the ending: {later}");
-    }
+    // What a codex term counts, it counts as of the end of the run, and says so; the tabs read the one sheet, in which the
+    // skills, careers and kinds of fact are folded.
+    let (then,later)=(entry_in(&html,"floor-1","glossary-lore"),entry_in(&html,"world","glossary-lore"));
+    assert_eq!(then,later,"the glossary of traits and lore is one sheet");
+    let folded:Vec<&str>=later.split("<details data-fold=\"").skip(1).filter_map(|fold|fold.split('"').next()).collect();
+    assert!(later.contains("class=\"asof\"")&&["skill-","career-","fact-"].iter().any(|family|folded.iter().any(|key|key.starts_with(family))),"it holds the skills, careers and kinds of fact and says when it is told: {folded:?}");
+    let later=unlinked(later);
+    assert!((later.contains("ended the run")||later.contains("at the end of the run"))&&!later.contains("when floor 1 fell"),"{later}");
     // The page keeps to words in every tab.
     let told=without_calculations(&html);
     assert!(!told.contains('‰')&&!told.contains("permille"),"no tab counts in thousandths outside a calculation");
@@ -2080,10 +2168,13 @@ fn a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it() {
     assert!(script.contains("mention.setAttribute('href', `#${addressOf(tab, key)}`);")&&script.contains("dress(dialog, currentTab);")&&script.contains("for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];"));
     let style=include_str!("style.css");
     assert!(style.contains(".floor-panel { display: contents; }")&&style.contains(".floor-panel[hidden] { display: none; }"),"a tab's panels lay out as the page always did, and the others are gone");
-    // What the script resolves against is in the page: the second tab's sheet for someone is a different entry from the first's.
+    // What the script resolves against is in the page: a person's sheet is one entry whichever tab opens it, told so far,
+    // while the guide to the floor is each tab's own.
     let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
     let html=render(&saved);
-    assert_ne!(entry_in(&html,"floor-2","p3"),entry_in(&html,"floor-1","p3"));
+    assert_eq!(entry_in(&html,"floor-2","p3"),entry_in(&html,"floor-1","p3"));
+    assert!(entry_in(&html,"floor-2","p3").contains("<p class=\"asof\">Told so far: day 9, "),"a sheet the tabs would have told differently says as of when");
+    assert_ne!(entry_in(&html,"floor-2","directory-floor"),entry_in(&html,"floor-1","directory-floor"));
     assert_eq!(html.matches("<a href=\"#floor-2\" data-floor=\"floor-2\"").count(),1);
 }
 #[test]

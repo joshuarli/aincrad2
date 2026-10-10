@@ -123,6 +123,20 @@ fn a_trap_noticed_while_searching_is_made_safe_by_a_hand_that_can_and_stays_so_f
 }
 
 #[test]
+fn a_wound_from_a_trap_remembers_the_springing_and_a_lasting_one_cites_it() {
+    let mut content=dungeon_content(1);trap(&mut content,TrapKind::Dart,400);
+    let mut world=afield(&content);
+    let sprung=world.record(Receipt::TrapSprung {victim:P,trap:DART},FIELD);
+    world.time=world.time.plus_minutes(1);
+    let (part,_)=world.links.trap_wounds[TrapKind::Dart as usize].expect("a dart leaves a wound");
+    let lasting=world.battle.wounds.iter().position(|wound|wound.needs_treatment).expect("some wound needs treatment");
+    world.trap_wound(P,FIELD,part,u8::try_from(lasting).unwrap(),sprung);
+    assert_eq!(world.players[0].fighting.injuries.last().unwrap().dealt_in,Some(sprung));
+    let injury=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="lasting-injury").expect("a wound that needs setting is a lasting injury");
+    assert_eq!(injury.reasons.iter().map(|reason|reason.reference.clone()).collect::<Vec<_>>(),vec![ReasonRef::Event(sprung)]);
+}
+
+#[test]
 fn a_trap_can_kill_and_the_death_is_laid_to_it() {
     let mut content=dungeon_content(2);trap(&mut content,TrapKind::Pit,2000);
     let mut world=afield(&content);

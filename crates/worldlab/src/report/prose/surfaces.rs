@@ -1,9 +1,8 @@
 //! The surfaces of a page: every tab's chapters, panels and library sheets as the lines a person
 //! reads, each named for what it is so a measure can be printed per tab and per surface.
-use std::collections::BTreeMap;
 use std::sync::Arc;
 use crate::storage::SavedRun;
-use super::super::{assets::Assets,chapters,economy,page,tabs,Chapter,Page,Tab};
+use super::super::{assets::Assets,chapters,economy,stored_sheets,page,tabs,Chapter,Page,Tab};
 use super::html::{self,Block,EntryHead};
 
 /// Whether a surface tells something that happened, where a reader meets sentences made for
@@ -77,8 +76,6 @@ pub const LIBRARY:&str="library";
 pub struct Rendered {
     pub surfaces:Vec<Surface>,
     pub tabs:Vec<TabNames>,
-    /// The keys of sheets whose body differs between tabs, with the tabs each body serves.
-    pub variants:Vec<(String,Vec<Vec<String>>)>,
 }
 /// A tab's name.
 pub struct TabNames {pub key:String}
@@ -90,37 +87,24 @@ pub(super) fn render(saved:&SavedRun)->(Rendered,Vec<Tab>) {
     let progression=Arc::new(moments);
     let snapshots=Arc::new(economy::DailyEconomies::default());
     let mut surfaces=Vec::new();let mut names=Vec::new();
-    // Each sheet body by key, with the tabs that hold it.
-    let mut sheets_by_key=BTreeMap::<String,Vec<(String,Vec<String>,Surface)>>::new();
+    let mut pages=Vec::<Page>::new();
     for (index,tab) in tabs.iter().enumerate() {
         let scores=a2_analysis::notability::scores(&tab.saved.world,&tab.saved.content);
         let told=chapters(tab,&scores);
         let made:Page=page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&told,&scores,progression.clone(),moment_of[index],snapshots.clone(),assets);
         names.push(TabNames {key:tab.key.clone()});
         surfaces.extend(story_surfaces(tab,&told,&made.story));
-        let mut sheets=BTreeMap::new();
-        for (key,template) in made.entries {
-            let markup=template.html(assets,None);
-            sheets.insert(key,markup);
-        }
-        for (key,markup) in sheets {
-            let head=html::entry_head(&markup);
-            let (group,voice)=sheet_group(&key,&head.kind);
-            let blocks=html::blocks(&markup);
-            let body=blocks.iter().map(|block|block.text.as_str()).collect::<Vec<_>>().join("\n");
-            let held=sheets_by_key.entry(key.clone()).or_default();
-            match held.iter_mut().find(|(known,..)|*known==body) {
-                Some((_,tabs,_))=>tabs.push(tab.key.clone()),
-                None=>held.push((body,vec![tab.key.clone()],Surface {tab:LIBRARY.into(),served:Vec::new(),group,name:key,voice,blocks,chapter:None,head:Some(head)})),
-            }
-        }
+        pages.push(made);
     }
-    let mut variants=Vec::new();
-    for (key,bodies) in sheets_by_key {
-        if bodies.len()>1 {variants.push((key,bodies.iter().map(|(_,tabs,_)|tabs.clone()).collect()));}
-        surfaces.extend(bodies.into_iter().map(|(_,tabs,mut surface)|{surface.served=tabs;surface}));
+    // The sheets as the page stores them: one body for each key.
+    for sheet in stored_sheets(&pages) {
+        let markup=sheet.template.html(assets,None);
+        let head=html::entry_head(&markup);
+        let (group,voice)=sheet_group(&sheet.key,&head.kind);
+        let served=sheet.serves.unwrap_or_else(||pages.iter().map(|page|page.key.clone()).collect());
+        surfaces.push(Surface {tab:LIBRARY.into(),served,group,name:sheet.key,voice,blocks:html::blocks(&markup),chapter:None,head:Some(head)});
     }
-    (Rendered {surfaces,tabs:names,variants},tabs)
+    (Rendered {surfaces,tabs:names},tabs)
 }
 
 /// The reading column of a tab split at its sections: one surface for each chapter and panel.

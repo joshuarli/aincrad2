@@ -13,9 +13,11 @@ use crate::storage::SavedRun;
 mod assets;
 mod anchors;
 mod bands;
+mod cards;
 mod craft;
 mod crime;
 mod effects;
+mod folds;
 mod lives;
 mod board;
 mod whimsy;
@@ -569,7 +571,11 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
 
 /// One tab, rendered: its name on the tab bar, its part of the guide, its story, and the
 /// entries its mentions open.
-struct Page {key:String,label:(String,String),last:bool,guide:String,story:String,entries:BTreeMap<String,Template>,icons:BTreeSet<icons::Used>}
+struct Page {
+    key:String,label:(String,String),last:bool,guide:String,story:String,entries:BTreeMap<String,Template>,icons:BTreeSet<icons::Used>,
+    /// The moment the page stands at, said as the note a sheet carries when this page's body is the one kept for its key.
+    asof:String,
+}
 
 /// `shared` says the page has other tabs.
 /// `before` is the tab told before this one, where there is one.
@@ -604,7 +610,9 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         header=>html(panels::render(&ctx,tab,panels::Place::Header)),before=>html(panels::render(&ctx,tab,panels::Place::BeforeChapters)),
         chapters=>told,after=>html(panels::render(&ctx,tab,panels::Place::AfterChapters)),
     });
-    Page {key:tab.key.clone(),label:tab.label(),last:tab.last,guide,story,entries:ctx.entries(),icons:ctx.icons.take()}
+    let story=cards::apply(&story,&cards::Policy {subject:None,chips:cards::ChipReach::Section});
+    let asof=assets.render("asof.html",context! {said=>format!("Told so far: day {}, {}.",world.time.day(),tab.moment().when())});
+    Page {key:tab.key.clone(),label:tab.label(),last:tab.last,guide,story,entries:ctx.entries(),icons:ctx.icons.take(),asof}
 }
 
 /// One paragraph of a chapter as markup: its words with their links, the chips its evidence asks for, and the lines behind it when it
@@ -652,23 +660,55 @@ fn document(saved:&SavedRun,pages:Vec<Page>,assets:&Assets,timings:&mut RenderTi
     out
 }
 
-/// Every tab's entries as inert templates. A key whose entry is the same in every tab is
-/// stored once and serves them all; where tabs differ, each distinct entry is stored once
-/// and names the tabs it serves.
-fn library(pages:&[Page],assets:&Assets)->String {
+/// A sheet as the page stores it, and the tabs it serves: none named means every tab.
+struct Stored {key:String,template:Template,serves:Option<Vec<String>>}
+
+/// The entries as the page stores them. A sheet about a thing is stored once under its key, as
+/// the last tab that has it wrote it, since that is the fullest account of it; it serves the
+/// tabs that mention it, and every tab that serves it serves what it opens, so that no link in it
+/// is dead in a tab. A key whose body differs from tab to tab is told once, with a note that it
+/// is told so far, as of the moment of the tab it came from. The guide to a tab's floor is no sheet
+/// about a thing but that tab's own view, so each tab keeps its own.
+fn stored_sheets(pages:&[Page])->Vec<Stored> {
     let keys:BTreeSet<&String>=pages.iter().flat_map(|page|page.entries.keys()).collect();
-    let mut out=String::new();
+    let named=|tabs:&BTreeSet<usize>|(tabs.len()!=pages.len()).then(||tabs.iter().map(|tab|pages[*tab].key.clone()).collect::<Vec<_>>());
+    let mut stored=Vec::new();
+    let mut things=Vec::<(String,Template,BTreeSet<usize>)>::new();
     for key in keys {
-        let mut distinct:Vec<(&Template,Vec<&str>)>=Vec::new();
-        for page in pages {
-            let Some(entry)=page.entries.get(key) else{continue;};
-            match distinct.iter_mut().find(|(known,_)|*known==entry) {Some((_,serves))=>serves.push(&page.key),None=>distinct.push((entry,vec![&page.key]))}
-        }
-        for (entry,serves) in distinct {
-            out.push_str(&entry.html(assets,if serves.len()==pages.len() {None} else {Some(serves.join(" "))}.as_deref()));
+        let holders:Vec<(usize,&Template)>=pages.iter().enumerate().filter_map(|(at,page)|page.entries.get(key).map(|entry|(at,entry))).collect();
+        if sheets::is_view(key) {
+            let mut distinct:Vec<(&Template,BTreeSet<usize>)>=Vec::new();
+            for (at,entry) in &holders {
+                match distinct.iter_mut().find(|(known,_)|known==entry) {Some((_,tabs))=>{tabs.insert(*at);},None=>distinct.push((entry,BTreeSet::from([*at])))}
+            }
+            stored.extend(distinct.into_iter().map(|(entry,tabs)|Stored {key:key.clone(),template:entry.clone(),serves:named(&tabs)}));
+        } else {
+            let (last,entry)=*holders.last().expect("a key comes from a page that has it");
+            let differs=holders.iter().any(|(_,known)|known!=&entry);
+            let template=if differs {entry.told_as_of(&pages[last].asof)} else {entry.clone()};
+            things.push((key.clone(),template,holders.iter().map(|(at,_)|*at).collect()));
         }
     }
-    out
+    // What a sheet opens is there in every tab that has the sheet.
+    let at:BTreeMap<String,usize>=things.iter().enumerate().map(|(at,(key,..))|(key.clone(),at)).collect();
+    loop {
+        let mut grew=false;
+        for from in 0..things.len() {
+            let (opened,tabs)=(things[from].1.opens().into_iter().filter_map(|key|at.get(key).copied()).collect::<Vec<_>>(),things[from].2.clone());
+            for to in opened {
+                for tab in &tabs {grew|=things[to].2.insert(*tab);}
+            }
+        }
+        if !grew {break;}
+    }
+    stored.extend(things.into_iter().map(|(key,template,tabs)|Stored {key,template,serves:named(&tabs)}));
+    stored.sort_by(|a,b|a.key.cmp(&b.key));
+    stored
+}
+
+/// Every tab's entries as inert templates.
+fn library(pages:&[Page],assets:&Assets)->String {
+    stored_sheets(pages).iter().map(|sheet|sheet.template.html(assets,sheet.serves.as_ref().map(|tabs|tabs.join(" ")).as_deref())).collect()
 }
 mod fragments;
 
