@@ -398,4 +398,14 @@ mod tests {
         assert_ne!(told_before.fingerprint(), told_after.fingerprint());
         std::fs::remove_dir_all(&root).unwrap();
     }
+
+    #[test]
+    fn the_words_for_a_vintage_and_a_fault_say_the_second_number_they_are_built_from() {
+        let world = crate::compile(&shipped()).unwrap();
+        let (_, audit) = read(&shipped(), &world).unwrap();
+        for name in ["vintage-laid", "batch-spoiled"] {
+            let kind = world.chronicle_kinds.iter().find(|kind| kind.name == name).expect("the pack has the kind");
+            assert!(audit.unspoken[kind.id.index()].is_empty(), "{name} leaves {:?} unsaid", audit.unspoken[kind.id.index()]);
+        }
+    }
 }

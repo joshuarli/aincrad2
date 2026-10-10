@@ -44,7 +44,10 @@ pub fn retelling<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelli
         "wedding" => wedding(world, event),
         "widowed" => widowed(world, event),
         "reconciled" => reconciled(world, event),
-        "affair-accused" => affair_accused(world, event),
+        "affair-accused" => told_to_a_spouse(world, event, "affair-accused-by-spouse"),
+        "affair-confessed" => told_to_a_spouse(world, event, "affair-confessed-to-spouse"),
+        "affair-denied" => told_to_a_spouse(world, event, "affair-denied-to-spouse"),
+        "fidelity-breached" => fidelity_breached(world, event),
         "moment-echo" => echo(world, event),
         _ => None,
     }
@@ -244,12 +247,23 @@ fn reconciled<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<
     Some(Retelling { template: template(world, "reconciled-over-accusation")?, tokens: vec![("forgiver", person(*forgiver)), ("spouse", person(*spouse)), ("loc", Named::Place(event.location)), ("accuser", person(*accuser)), ("lover", person(*lover))] })
 }
 
-/// An accusation of an affair, made by the accused's own spouse, is a spouse confronting; made by anyone else it is an accusation.
-fn affair_accused<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
-    let [accuser, accused, lover] = event.actors.as_slice() else { return None; };
-    let married = world.marriages.iter().any(|bond| bond.ended.is_none() && ((bond.first_spouse == *accuser && bond.second_spouse == *accused) || (bond.first_spouse == *accused && bond.second_spouse == *accuser)));
+/// What is said of an affair to the one it wrongs, or by them, is a spoken word between spouses; said between anyone else it is the
+/// kind's own account. The speaker is the first person the event names, the one spoken to is the second, and the lover is the third.
+fn told_to_a_spouse<'a>(world: &'a World, event: &ChronicleEvent, name: &str) -> Option<Retelling<'a>> {
+    let [speaker, spoken_to, lover] = event.actors.as_slice() else { return None; };
+    // An accusation is made to the accused; a confession and a denial are made to the one wronged, who is the speaker's spouse.
+    let married = world.marriages.iter().any(|bond| bond.ended.is_none() && ((bond.first_spouse == *speaker && bond.second_spouse == *spoken_to) || (bond.first_spouse == *spoken_to && bond.second_spouse == *speaker)));
     if !married { return None; }
-    Some(Retelling { template: template(world, "affair-accused-by-spouse")?, tokens: vec![("accuser", person(*accuser)), ("accused", person(*accused)), ("lover", person(*lover))] })
+    let (first, second) = if name == "affair-accused-by-spouse" { ("accuser", "accused") } else if name == "affair-confessed-to-spouse" { ("confessor", "listener") } else { ("denier", "listener") };
+    Some(Retelling { template: template(world, name)?, tokens: vec![(first, person(*speaker)), (second, person(*spoken_to)), ("lover", person(*lover))] })
+}
+
+/// A breach of faith is told as the wrong it did the spouse, where the marriage is on record.
+fn fidelity_breached<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let [unfaithful, lover] = event.actors.as_slice() else { return None; };
+    let bond = world.marriages.get(usize::try_from(event.value).ok()?)?;
+    let spouse = bond.other(*unfaithful)?;
+    Some(Retelling { template: template(world, "fidelity-breached-spouse")?, tokens: vec![("unfaithful", person(*unfaithful)), ("spouse", person(spouse)), ("lover", person(*lover))] })
 }
 
 /// Another visit to a small wonder is told for who had found it first.
@@ -433,5 +447,21 @@ mod tests {
         let told = retold(&world, &reconciled).expect("the incident is an accusation of an affair");
         let (accuser, lover) = (world.player_name(PlayerId(2)).to_owned(), world.player_name(PlayerId(3)).to_owned());
         assert!(told.contains(&format!("over {accuser}'s accusation about {lover}")), "{told}");
+    }
+
+    #[test]
+    fn what_is_said_of_an_affair_to_a_spouse_is_their_own_word_and_to_anyone_else_the_kinds_account() {
+        let (content, mut world) = fixture();
+        let confessed = recorded(&content, 0, 100, "affair-confessed", &[0, 1, 2], 0, None);
+        let denied = recorded(&content, 1, 110, "affair-denied", &[0, 1, 2], 0, None);
+        let accused = recorded(&content, 2, 120, "affair-accused", &[1, 0, 2], 1, None);
+        for event in [&confessed, &denied, &accused] { assert_eq!(retold(&world, event), None, "strangers' words are the kind's own sentence"); }
+        marriage(&mut world, 0, 1, 0);
+        assert!(retold(&world, &confessed).unwrap().contains("\"It is true. I have been with"));
+        assert!(retold(&world, &denied).unwrap().contains("\"It is not true,\""));
+        assert!(retold(&world, &accused).unwrap().contains("with it: \"You and"));
+        let breach = recorded(&content, 3, 130, "fidelity-breached", &[0, 2], 0, None);
+        let (spouse, lover) = (world.player_name(PlayerId(1)).to_owned(), world.player_name(PlayerId(2)).to_owned());
+        assert!(retold(&world, &breach).unwrap().ends_with(&format!("was unfaithful to {spouse}, with {lover}.")));
     }
 }

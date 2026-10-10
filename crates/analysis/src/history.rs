@@ -518,6 +518,11 @@ mod tests {
         assert!(said("repair", 1, None).contains("had a shop mend"));
         assert!(said("marked", 2, None).contains("a red cursor, a killer's"));
         assert!(said("counter-closed", 2, None).contains("for they had died"));
+        // A term that ended before any lesson says so, and one that gave lessons counts them; a zero is never told as a figure.
+        let released = |lessons: i32| said("apprentice-released", 0, Some(lessons));
+        assert!(released(0).contains("before a single lesson had been given") && !released(0).contains("0 lessons"), "{}", released(0));
+        assert!(released(1).contains("after 1 lesson ") || released(1).ends_with("after 1 lesson."), "{}", released(1));
+        assert!(released(3).contains("after 3 lessons"), "{}", released(3));
         let habit = content.habits.iter().position(|habit| habit.name == "caffeine").expect("a habit of caffeine");
         assert!(said("became-dependent", i32::try_from(habit).unwrap(), None).contains("a day without caffeine"), "{}", said("became-dependent", 0, None));
         let work = content.guilds.works.iter().position(|work| work.name == "library").expect("a library to build");
