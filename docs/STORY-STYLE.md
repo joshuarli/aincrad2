@@ -1,9 +1,9 @@
 # House style for the history's words
 
-Written by the integrator as arbiter of taste, from reading the pages of a real run (seed 1, 100 people, 30 days)
-after the first campaign wave. It is a reading standard for authors of telling-pack sentences, storylets, tellers and
-reviewers. It binds nothing in code; the gates in `worldlab prose` catch the mechanical part of it. Examples are real
-lines, quoted as they were.
+A reading standard for authors of telling-pack sentences, storylets and tellers, and for reviewers of the pages. It
+binds nothing in code; the gates in `worldlab prose` catch the mechanical part of it ([worldlab.md](worldlab.md)),
+and the rules of telling in [STORY.md](STORY.md#63-rules-of-telling) are the structural side of the same standard.
+Examples are real lines from the pages of a run (seed 1, 100 people, 30 days), quoted as they were.
 
 ## 1. Rules
 
@@ -51,10 +51,12 @@ lines, quoted as they were.
     skeleton. A sentence variant exists because the situation differs.
 15. **Battle logs are told like a witness, not like a ledger.** One sentence per exchange; the result, not the
     preparation, as the verb; groups spoken as groups. A blow's damage is quoted in its sentence ("for 55 slash
-    damage"); the pills may repeat it, they do not replace it. Other gauge arithmetic stays in the pills.
-16. **Nothing is hidden to look short.** The report has no dropdowns, collapsed sections or click-to-expand controls (a test fails on
-    one). If a page is too long, summarise it: fold repeated rows into a count in one sentence, merge near-identical lines,
-    drop rows that add nothing; do not fold it away.
+    damage"); the ledger beside the sentence may repeat the figure, it does not replace it. The rest of the gauge
+    arithmetic (breath, pain, nerve) stays in the ledger and the calculation sheets, and prose never recites it.
+16. **Nothing is hidden to look short.** The report has no dropdowns, collapsed sections or click-to-expand controls
+    (`report/tests/no_dropdowns.rs` fails on `<details>`, `<summary>` and the old toggle hooks). If a page is too
+    long, summarise it: fold repeated rows into a count in one sentence, merge near-identical lines, drop rows that
+    add nothing; do not fold it away.
 
 ## 2. A short before and after, from the reviewed pages
 
