@@ -16,7 +16,7 @@ pub mod shape;
 // How many of a row of people, places or things a line names before it says how many more there were.
 const MAX_LISTED:usize=3;
 /// How many kinds of turn the closing count of a life names; the rest are "other".
-const MAX_REST_KINDS:usize=3;
+const MAX_REST_KINDS:usize=2;
 
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct BiographyLine {

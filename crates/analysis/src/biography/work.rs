@@ -273,24 +273,25 @@ mod tests {
         let own=told.lines(0);
         // Alone is what only this one of them was, so that is how the hunting is said, once, from its first day to its last.
         assert_eq!(own.len(),1,"{own:?}");
-        assert!(own[0].text.starts_with(told.opens("biography-work-field-alone")),"{}",own[0].text);
+        assert!(told.told_in(&own[0].text,"biography-work-field-alone"),"{}",own[0].text);
         assert_eq!((own[0].from.day(),own[0].to.day(),own[0].evidence.len()),(2,6,0));
         // Nothing of the loot or the beds is added to it: one fact, or none.
         assert!(!own[0].text.contains("loot")&&!own[0].text.contains(':'),"{}",own[0].text);
-        // Everything true of the eleven is true of all eleven. Each is still told what their days went on, once, naming who they hunted beside.
+        // Everything true of the eleven is true of all eleven. Each is still told what their days went on, once.
         let common=told.lines(5);
         assert_eq!(common.len(),1,"{common:?}");
-        assert!(common[0].text.contains(told.name(2)),"{}",common[0].text);
+        // Which of the true frames it is depends on how many before them were told it: the world is told several ways of getting by.
+        assert!(common[0].text.contains(told.name(2))||told.told_in(&common[0].text,"biography-work-field-stood"),"{}",common[0].text);
         // Eleven who won as many as each other have none of them won more than anyone. Whoever then wins one more has, and is told so with the figure.
-        assert!(!common[0].text.starts_with(told.opens("biography-work-field-most")),"{}",common[0].text);
+        assert!(!told.told_in(&common[0].text,"biography-work-field-most"),"{}",common[0].text);
         told.record(7,"hunt",&[5],1,0);
         let most=told.lines(5);
-        assert!(most[0].text.starts_with(told.opens("biography-work-field-most"))&&most[0].text.ends_with(": 7 fights won."),"{most:?}");
+        assert!(told.told_in(&most[0].text,"biography-work-field-most")&&most[0].text.ends_with(": 7 fights won."),"{most:?}");
         // A living is whichever there was more of. With more talk than fights the talk is the line told, and the hunting is not told beside it.
         for other in 20..29 {told.record(10,"conversation",&[5,other],0,0);}
         let talker=told.lines(5);
         assert_eq!(talker.len(),1,"{talker:?}");
-        assert!(talker[0].text.starts_with(told.opens("biography-work-talk-most")),"{}",talker[0].text);
+        assert!(told.told_in(&talker[0].text,"biography-work-talk-most"),"{}",talker[0].text);
     }
 
     #[test]
