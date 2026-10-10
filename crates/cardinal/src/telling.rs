@@ -107,7 +107,6 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
     let mut sentences: Vec<Option<String>> = vec![None; world.chronicle_kinds.len()];
     let mut problems: Vec<String> = Vec::new();
     let mut stakes_of: Vec<u16> = vec![0; world.chronicle_kinds.len()];
-    let mut variants_of: Vec<Vec<(u32, String)>> = vec![Vec::new(); world.chronicle_kinds.len()];
     let mut families_of: Vec<String> = vec![String::new(); world.chronicle_kinds.len()];
     let mut frames_of: Vec<Option<Frame>> = vec![None; world.chronicle_kinds.len()];
     let mut unsaid_of: Vec<Vec<String>> = vec![Vec::new(); world.chronicle_kinds.len()];
@@ -132,16 +131,6 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
                 check_fields(source, &source.node, &[], &["stakes", "family", "unsaid", "frame"])?;
                 let name = source.name()?;
                 let said = string(&source.node, 1).filter(|said| !said.is_empty()).ok_or_else(|| source.error("a sentence is nonempty text"))?;
-                // `name-2`, `name-3` and on are other wordings of the sentence of kind `name`.
-                if let Some((base, number)) = name.rsplit_once('-')
-                    && number.parse::<u32>().is_ok_and(|number| number >= 2)
-                    && let Some(kind) = world.chronicle_kinds.iter().find(|kind| kind.name == base) {
-                    if source.node.prop("frame").is_some() { return Err(source.error(format!("{name} is another wording of {base}; the frame is declared on the sentence of {base}"))); }
-                    if let Err(error) = check_tokens(source, name, said, kind) { problems.push(error.to_string()); }
-                    variants_of[kind.id.index()].push((number.parse().expect("checked"), said.to_owned()));
-                    wordings[kind.id.index()].push(said.to_owned());
-                    continue;
-                }
                 let kind = world.chronicle_kinds.iter().find(|kind| kind.name == name).ok_or_else(|| source.error(format!("no chronicle kind {name}")))?;
                 if sentences[kind.id.index()].replace(said.to_owned()).is_some() { return Err(source.error(format!("kind {name} has two sentences"))); }
                 if let Some(stakes) = source.node.prop("stakes") {
@@ -206,8 +195,7 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
     let missing: Vec<&str> = world.chronicle_kinds.iter().filter(|kind| frames_of[kind.id.index()].is_none()).map(|kind| kind.name.as_str()).collect();
     if !missing.is_empty() { return Err(Error::new(format!("chronicle kinds with no frame (frame=\"chose|acted|answered|reacted|befell|settled\" on the sentence): {}", missing.join(", ")))); }
     let frames: Vec<Frame> = frames_of.into_iter().map(|frame| frame.expect("checked")).collect();
-    let pack = TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told, stakes: stakes_of, families: families_of, frames,
-        variants: variants_of.into_iter().map(|mut found| { found.sort(); found.into_iter().map(|(_, said)| said).collect() }).collect() } };
+    let pack = TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told, stakes: stakes_of, families: families_of, frames } };
     Ok((pack, Audit { unspoken, pending }))
 }
 
@@ -326,11 +314,11 @@ mod tests {
     /// A kind with several wordings tells them as templates that a reading chooses from the record (who fell, who was refused, how
     /// the trap hurt); a numbered `sentence "kind-2"` would be chosen by the event's number, which tells nothing about it.
     #[test]
-    fn no_kind_is_worded_by_the_number_of_its_event() {
+    fn a_numbered_wording_of_a_kind_is_refused() {
         let world = crate::compile(&shipped()).unwrap();
-        let pack = compile(&shipped(), &world).unwrap();
-        let numbered: Vec<&str> = world.chronicle_kinds.iter().filter(|kind| !pack.words.variants[kind.id.index()].is_empty()).map(|kind| kind.name.as_str()).collect();
-        assert!(numbered.is_empty(), "wordings chosen by event number: {numbered:?}");
+        let numbered = every(&world, "none", None, "sentence \"death-2\" \"{who} was lost at {loc}.\" frame=\"befell\"\n");
+        let refused = compile(&only("numbered", &numbered), &world).unwrap_err().to_string();
+        assert!(refused.contains("no chronicle kind death-2"), "{refused}");
     }
 
     /// A whole telling file in which every kind names everything it records, except as `death` and

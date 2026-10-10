@@ -28,3 +28,48 @@ template "accused-theft-unowned" { text "{accuser} named {accused} at the Regist
 template "accused-robbery" { text "{accuser} named {accused} at the Registry in {loc} as the one who had threatened {victim} out of {goods}." }
 template "accused-robbery-own" { text "{accuser} named {accused} at the Registry in {loc} as the one who had threatened them out of {goods}." }
 template "accused-deed" { text "{accuser} accused {accused} at the Registry in {loc}, saying they {deed}." }
+
+// ── The crime ledger of the fame and karma panel: its rows, their small facts and how many more there were ──
+
+template "crime-names-more" { text "{count} more" }
+template "crime-robbed" { text "{thief} robbed {from}" }
+template "crime-took" { text "took {goods}" }
+template "crime-unseen" { text "unseen" }
+template "crime-seen-by" { text "seen by {names}" }
+template "crime-recognitions" { text "{count} recognition"; many "{count} recognitions" }
+template "crime-accounts-later" { text "{count} account later"; many "{count} accounts later" }
+template "crime-more-thefts" { text "and {count} more theft"; many "and {count} more thefts" }
+template "crime-more-bribes" { text "and {count} more bribe"; many "and {count} more bribes" }
+template "crime-more-postings" { text "and {count} more posting"; many "and {count} more postings" }
+template "crime-more-fights" { text "and {count} more fight"; many "and {count} more fights" }
+template "crime-more-names" { text "and {count} more name"; many "and {count} more names" }
+template "crime-purpose-silence" { text "silence" }
+template "crime-purpose-false-witness" { text "false testimony" }
+template "crime-purpose-vote" { text "a vote" }
+template "crime-purpose-blind-eye" { text "a blind eye" }
+template "crime-offered" { text "{briber} offered {taker} {amount} for {purpose}" }
+template "crime-posted" { text "{person} posted at {place}" }
+template "crime-weight" { text "weight {weight}" }
+template "crime-accused-by" { text "accused by {names}" }
+template "crime-terms-first-blood" { text "first blood" }
+template "crime-terms-half" { text "half" }
+template "crime-terms-death" { text "the death" }
+template "crime-duel" { text "Duel to {terms}" }
+template "crime-duel-public" { text "Duel to {terms}, public" }
+template "crime-duel-private" { text "Duel to {terms}, private" }
+template "crime-attack" { text "Attack: {situation}" }
+template "crime-attack-defense" { text "defence" }
+template "crime-attack-vengeance" { text "vengeance" }
+template "crime-attack-witness" { text "a witness silenced" }
+template "crime-attack-desperation" { text "desperation" }
+template "crime-attack-order" { text "on orders" }
+template "crime-attack-break" { text "a break" }
+template "crime-attack-bounty" { text "for a bounty" }
+template "crime-attack-evil" { text "for its own sake" }
+template "crime-attacked" { text "{attacker} attacked {target}" }
+template "crime-duelled" { text "{first} duelled {second}" }
+template "crime-won" { text "{who} won" }
+template "crime-no-winner" { text "no winner" }
+template "crime-fell" { text "fell: {names}" }
+template "crime-watching" { text "{count} watching" }
+template "crime-bounty" { text "bounty {amount}" }

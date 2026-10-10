@@ -1280,7 +1280,7 @@ mod tests {
         world.players[0].conditions.reserve_exact(MAX_CONDITIONS);world.players[0].habits.reserve_exact(MAX_HABITS);
         let expected=world.players[0].conditions.capacity()*size_of::<ActiveCondition>()+world.players[0].habits.capacity()*size_of::<HabitState>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<ActiveCondition>(),size_of::<HabitState>()),(8,8),"at their bounds a person's conditions are 64 B of backing and their habits 32 B");
+        assert_eq!((size_of::<ActiveCondition>(),size_of::<HabitState>()),(8,8),"at their bounds a person's conditions are 80 B of backing and their habits 32 B");
         let before=state_allocation_bound(&world);
         let content=std::sync::Arc::make_mut(&mut world.content);
         content.conditions.push(a2_content::ConditionDef {id:ConditionId(0),name:String::with_capacity(3),title:String::with_capacity(5),slot:None,describe:String::with_capacity(7),lasts_minutes:1,graded:false,modifiers:Vec::with_capacity(4),in_a_fight:Some(String::with_capacity(11)),then:None});

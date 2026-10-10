@@ -36,6 +36,10 @@ pub(super) struct Moment {pub(super) minute:u32,pub(super) economy:Economy}
 
 /// Where a run keeps the reductions of its daily states, beside the states themselves.
 const CACHE:&str="economy-days.bin";
+/// How many days are decoded side by side. Each holds a day's whole world with the chronicle up to
+/// it, and the first render of a build decodes every day, so at four the peak of a 200-person,
+/// 60-day history was several gigabytes higher than at two.
+const DAYS_READ_AT_ONCE:usize=2;
 
 /// Daily states belong to the run, so every tab can reuse their validated economy.
 /// Keep only the reduction, not the decoded world; absent checkpoints have no point.
@@ -89,7 +93,7 @@ impl DailyEconomies {
         let started=super::RenderClock::start();
         if !self.cache_read.replace(true) {self.days.borrow_mut().extend(Self::kept(saved));}
         let missing:Vec<u32>=days.iter().copied().filter(|day|!self.days.borrow().contains_key(day)).collect();
-        let moments=a2_base::native_parallel::map(&missing,|&day|Self::read(saved,day));
+        let moments=crate::storage::map_worlds(&missing,DAYS_READ_AT_ONCE,|&day|Self::read(saved,day));
         let mut decoded=false;
         for (day,moment) in missing.into_iter().zip(moments) {
             let moment=moment.unwrap_or_else(|error|panic!("{error}"));
@@ -113,9 +117,14 @@ fn share(amount:u64,total:u64)->String {percent(mul_div_wide(i64::try_from(amoun
 
 /// What each stretch between two kept moments added to a running count, in words: the
 /// figure a row's tooltip gives for each day.
-fn by_day(moments:&[Arc<Moment>],what:&str,count:impl Fn(&Economy)->u64)->String {
+fn by_day(telling:&a2_content::telling::TellingPack,moments:&[Arc<Moment>],what:&str,count:impl Fn(&Economy)->u64)->String {
     let added:Vec<(u32,u64)>=moments.windows(2).map(|pair|(pair[1].minute,count(&pair[1].economy).saturating_sub(count(&pair[0].economy)))).collect();
-    format!("{what}, by the day it ended on: {}",added.iter().map(|(minute,amount)|format!("day {} {}",minute.div_ceil(MINUTES_PER_DAY),grouped(*amount))).collect::<Vec<_>>().join(", "))
+    let days=added.iter().map(|(minute,amount)|day_figure(telling,minute.div_ceil(MINUTES_PER_DAY),*amount)).collect::<Vec<_>>().join(", ");
+    super::told::say(telling,"economy-by-day",&[("{what}",what.to_owned()),("{days}",days)])
+}
+/// A figure and the day it belongs to, for a tooltip that reads a line day by day.
+fn day_figure(telling:&a2_content::telling::TellingPack,day:u32,figure:u64)->String {
+    super::told::say(telling,"economy-day-figure",&[("{day}",day.to_string()),("{figure}",grouped(figure))])
 }
 
 impl Ctx<'_> {
@@ -133,7 +142,7 @@ impl Ctx<'_> {
                 let piece=&world.items[story.item.index()];
                 let Some(making)=story.making() else {continue;};
                 if !of_rarity(piece.kind)||!within(piece.created) {continue;}
-                found.push((story.weight,self.mention(Ref::Gear(story.item)),format!("made by {} on day {}",self.mention(Ref::Player(making.maker)),piece.created.day())));
+                found.push((story.weight,self.mention(Ref::Gear(story.item)),self.say_plain("economy-rare-made-by",&[("{maker}",self.mention(Ref::Player(making.maker))),("{day}",piece.created.day().to_string())])));
             }
         }
         for story in &noted.lots {
@@ -147,17 +156,18 @@ impl Ctx<'_> {
                 _=>false,
             };
             if !counts {continue;}
-            let how=if matches!(story.came,LotCame::Made(_)) {"made"} else {"caught"};
-            found.push((story.weight,self.mention(Ref::Lot(story.lot)),format!("{} {how} by {} on day {}",lot.count,self.mention(Ref::Player(story.maker())),origin.time.day())));
+            let how=if matches!(story.came,LotCame::Made(_)) {"economy-rare-lot-made"} else {"economy-rare-lot-caught"};
+            found.push((story.weight,self.mention(Ref::Lot(story.lot)),self.say_plain(how,&[("{count}",lot.count.to_string()),("{maker}",self.mention(Ref::Player(story.maker()))),("{day}",origin.time.day().to_string())])));
         }
         found.sort_by_key(|(weight,..)|std::cmp::Reverse(*weight));
         let total=self.economy().tallies.iter().find(|tally|tally.by_rarity==Some(counted)).and_then(|tally|tally.lines.iter().find(|line|line.label==rarity.name())).map_or(0,|line|line.amount);
-        let (noun,did)=match counted {Counted::Crafted=>("pieces of work","made"),Counted::Caught=>("fish","landed"),Counted::Eaten=>("meals, cups and drinks","taken")};
-        let lede=format!("{} {noun} of {} kind {} {did}. {}",grouped(total),rarity.name(),if total==1 {"was"} else {"were"},if found.is_empty() {"None of them was followed by name.".to_owned()} else {format!("{} followed by name:",found.len())});
+        let amount=self.say_counted(match counted {Counted::Crafted=>"economy-rare-crafted",Counted::Caught=>"economy-rare-caught",Counted::Eaten=>"economy-rare-eaten"},total,&[("{rarity}",rarity.name().to_owned())]);
+        let followed=if found.is_empty() {self.say_plain("economy-rare-followed-none",&[])} else {self.say_counted("economy-rare-followed",found.len(),&[])};
+        let lede=self.say_plain("economy-rare-lede",&[("{amount}",amount),("{followed}",followed)]);
         let left=found.len().saturating_sub(RARE_LISTED);
         let mut facts=Facts::default();
         for (_,thing,told) in found.into_iter().take(RARE_LISTED) {facts=facts.add(thing,told);}
-        if left>0 {facts=facts.add("And",format!("{left} more, not listed"));}
+        if left>0 {facts=facts.add("And",self.say_counted("economy-rare-more",left,&[]));}
         let body=Blocks::default().lede(lede.clone()).facts(facts,"wide").html(self.assets);
         Entry {kind:"record",eyebrow:"Economy".into(),title:format!("{}: {}",counted_title(counted),rarity.name()),tip:lede,body,attrs:self.data("rarity",super::rarity_name(rarity))}
     }
@@ -208,11 +218,11 @@ impl Ctx<'_> {
         let step=(days/8+1).max(1);
         context! {
             width,height,left,right=>width-right,floor=>height-bottom,
-            said=>format!("Col in circulation over {} days",days),
+            said=>self.say_counted("economy-circulation-said",days,&[]),
             lines=>lines.iter().map(|(name,said,of)| {
                 let last=moments.last().expect("a history has a moment");
                 context! {name=>*name,said=>*said,now=>grouped(of(&last.economy)),x=>x(last.minute),y=>y(of(&last.economy)),points=>moments.iter().map(|moment|format!("{},{}",x(moment.minute),y(of(&moment.economy)))).collect::<Vec<_>>().join(" "),
-                    told=>moments.iter().map(|moment|format!("day {} {}",moment.minute/MINUTES_PER_DAY,grouped(of(&moment.economy)))).collect::<Vec<_>>().join(", ")}
+                    told=>moments.iter().map(|moment|day_figure(&self.saved.world.telling,moment.minute/MINUTES_PER_DAY,of(&moment.economy))).collect::<Vec<_>>().join(", ")}
             }).collect::<Vec<_>>(),
             rules=>(0..=4).map(|step|{let col=u64::try_from(most).expect("col is not negative")*step/4;context! {y=>y(col),col=>grouped(col)}}).collect::<Vec<_>>(),
             days=>(first_day..=last_day).filter(|day|(day-first_day)%step==0).map(|day|context! {day,x=>x(u32::try_from(day).expect("days fit")*MINUTES_PER_DAY)}).collect::<Vec<_>>(),
@@ -254,7 +264,7 @@ impl Ctx<'_> {
         context! {
             width,height=>top+tall+10,node,trunk_x=>middle,trunk_y=>top,trunk_w=>trunk,trunk_h=>tall,
             ins=>side(&ins,left,middle,left-6,"end"),outs=>side(&outs,right,middle+trunk,right+node+6,"start"),
-            said=>format!("Where {} col came from and where it went",grouped(u64::try_from(whole).expect("col is not negative"))),
+            said=>self.say_plain("economy-flow-said",&[("{col}",grouped(u64::try_from(whole).expect("col is not negative")))]),
         }
     }
     /// The economy as a section of the story, or nothing in a world where nothing changed hands.
@@ -273,7 +283,7 @@ impl Ctx<'_> {
                 lines=>tally.lines.iter().map(|held|context! {label=>held.label.clone(),amount=>grouped(held.amount),share=>held.amount*100/most,
                     // A rarity worth following opens the things of it that were: the plainer rows are only counts.
                     link=>tally.by_rarity.and_then(|counted|ItemRarity::ALL.iter().copied().find(|rarity|rarity.name()==held.label).filter(|rarity|rarity.is_followed()).map(|rarity|html(self.mention_as(Ref::Rare(counted,rarity),&held.label)))),
-                    by_day=>by_day(moments,&held.label,|economy|economy.tallies.iter().find(|known|known.title==tally.title).and_then(|known|known.lines.iter().find(|known|known.label==held.label)).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
+                    by_day=>by_day(&self.saved.world.telling,moments,&held.label,|economy|economy.tallies.iter().find(|known|known.title==tally.title).and_then(|known|known.lines.iter().find(|known|known.label==held.label)).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
             }
         }).collect();
         let stocks:Vec<Value>=economy.markets.first().map_or(Vec::new(),|first|first.stocks.iter().enumerate().map(|(row,(stock,_))| {
@@ -287,8 +297,8 @@ impl Ctx<'_> {
                 let (first,now)=(i64::from(weekly[0]),i64::from(*weekly.last().expect("a market has a price for the first week")));
                 let moved=(now-first)*100/first.max(1);
                 let against=if now>average+band {"above"} else if now<average-band {"below"} else {"level"};
-                let moved=match moved.signum() {1=>format!("▲ {moved}%"),-1=>format!("▼ {}%",-moved),_=>"no change".to_owned()};
-                context! {now,moved,against,said=>format!("{} in {}, week by week: {}",stock.name(),self.label(Ref::Location(market.location)),weekly.iter().map(u32::to_string).collect::<Vec<_>>().join(", "))}
+                let moved=match moved.signum() {1=>format!("▲ {moved}%"),-1=>format!("▼ {}%",-moved),_=>self.say_plain("economy-moved-none",&[])};
+                context! {now,moved,against,said=>self.say_plain("economy-market-said",&[("{stock}",stock.name().to_owned()),("{place}",self.label(Ref::Location(market.location))),("{prices}",weekly.iter().map(u32::to_string).collect::<Vec<_>>().join(", "))])}
             }).collect();
             context! {name=>stock.name(),prices}
         }).collect());

@@ -77,8 +77,8 @@ impl<'a> Ctx<'a> {
         let when=believed.learned.map_or(String::new(),|learned|format!(" on day {}",learned.day()));
         match (believed.told_by,believed.read,believed.learned) {
             (Some(by),_,_)=>format!("{}'s word{when}{}",self.mention(Ref::Player(by)),if believed.hops>1 {format!(", at {} removes from whoever saw it",believed.hops)} else {String::new()}),
-            (None,true,_)=>format!("read in a book{when}"),
-            (None,false,Some(_))=>format!("their own eyes{when}"),
+            (None,true,_)=>self.say_plain("why-row-read-in-a-book",&[("{when}",(when).to_string())]),
+            (None,false,Some(_))=>self.say_plain("why-row-their-own-eyes",&[("{when}",(when).to_string())]),
             (None,false,None)=>"no longer held when it was acted on".into(),
         }
     }
@@ -126,7 +126,7 @@ impl<'a> Ctx<'a> {
             width=>PLOT_WIDTH,places=>plural(i64::try_from(stays.len()).expect("stays fit"),"place","places"),stays,died=>clock(story.at),
             stress=>context! {before,last,path,trend=>if last>before {"rising"} else if last<before {"easing"} else {"steady"}},
             ticks=>story.chain.iter().enumerate().map(|(index,decision)|context! {close=>story.close==Some(index),x=>x(decision.time.0).clamp(1,PLOT_WIDTH-1),
-                said=>html(format!("{}: chose to {}, then {}",clock(decision.time),decision.method.map_or_else(||"nothing".to_owned(),|method|self.method(method.0)),unlinked_action(self,&decision.action)))}).collect::<Vec<_>>(),
+                said=>html(self.say_plain("why-row-chose-to-then",&[("{time}",(clock(decision.time)).to_string()),("{method}",(decision.method.map_or_else(||"nothing".to_owned(),|method|self.method(method.0))).to_string()),("{action}",(unlinked_action(self,&decision.action)).to_string())]))}).collect::<Vec<_>>(),
             hours=>[hours,hours/2,0].iter().map(|back|context! {x=>PLOT_WIDTH-a2_base::fixed::mul_div(*back,PLOT_WIDTH,hours.max(1)),anchor=>if *back==0 {"end"} else if *back==hours {"start"} else {"middle"},said=>if *back==0 {"death".to_owned()} else {format!("{back} h before")}}).collect::<Vec<_>>(),
         })
     }
@@ -137,21 +137,21 @@ impl<'a> Ctx<'a> {
             let chosen=decision.method.and_then(|method|decision.options.iter().find(|option|option.id==method.0));
             // In words first: what was chosen over what, how clearly, and what decided it. The figures wait behind the disclosure.
             let who=self.label(Ref::Player(decision.player));
-            let mut said=vec![format!("{}, {who} had {} open{}; the first thing they did was {}.",capital(&when_said(decision.time)),plural(i64::from(decision.open),"course","courses"),chosen.map_or(String::new(),|chosen|format!(" and chose to {}",self.bold(self.method(chosen.id)))),action_said(self,&decision.action))];
+            let mut said=vec![self.say_plain("why-row-had-open-the-first-thing",&[("{time}",(capital(&when_said(decision.time))).to_string()),("{who}",(who).to_string()),("{courses}",(plural(i64::from(decision.open),"course","courses")).to_string()),("{id}",(chosen.map_or(String::new(),|chosen|format!(" and chose to {}",self.bold(self.method(chosen.id))))).to_string()),("{action}",(action_said(self,&decision.action)).to_string())])];
             let mut figures=Vec::new();
             if let (Some((margin,close)),Some(other),Some(chosen))=(decision.margin(),decision.runner_up(),chosen) {
                 let held=decision.held.map_or(0,|held|held.inertia);
                 let scores=format!("{} points to {}",chosen.utility,other.utility);
                 said.push(match (margin>=0,close) {
-                    (true,false)=>format!("It was a clear choice over the next best, to {}.",self.method(other.id)),
-                    (true,true)=>format!("It was a close call: the next best, to {}, looked almost as good.",self.method(other.id)),
-                    (false,_)=>format!("To {} looked a little better, but they stayed with what they had begun: a course already under way is kept unless another is clearly better{}.",self.method(other.id),if decision.held.is_some_and(|held|held.protected) {", and this one had only just been taken up"} else {""}),
+                    (true,false)=>self.say_plain("why-row-it-was-a-clear-choice",&[("{id}",(self.method(other.id)).to_string())]),
+                    (true,true)=>self.say_plain("why-row-it-was-a-close-call",&[("{id}",(self.method(other.id)).to_string())]),
+                    (false,_)=>self.say_plain("why-row-to-looked-a-little-better",&[("{id}",(self.method(other.id)).to_string()),("{up}",(if decision.held.is_some_and(|held|held.protected) {", and this one had only just been taken up"} else {""}).to_string())]),
                 });
-                figures.push(if margin>=0 {format!("The next best, to {}, was {margin} points behind ({scores}).",self.method(other.id))} else {format!("To {} scored {} points higher ({scores}).",self.method(other.id),-margin)});
-                figures.push(format!("A course already under way is preferred by {held} points."));
+                figures.push(if margin>=0 {self.say_plain("why-row-the-next-best-to-was",&[("{id}",(self.method(other.id)).to_string()),("{margin}",(margin).to_string()),("{scores}",(scores).to_string())])} else {self.say_plain("why-row-to-scored-points-higher",&[("{id}",(self.method(other.id)).to_string()),("{margin}",(-margin).to_string()),("{scores}",(scores).to_string())])});
+                figures.push(self.say_plain("why-row-a-course-already-under-way",&[("{held}",(held).to_string())]));
                 if let Some((term,more))=decision.tipped() {
-                    said.push(format!("What decided it most was {}.",self.consideration(term)));
-                    figures.push(format!("On this alone the chosen course led by {more} points: {}.",self.consideration(term)));
+                    said.push(self.say_plain("why-row-what-decided-it-most-was",&[("{term}",(self.consideration(term)).to_string())]));
+                    figures.push(self.say_plain("why-row-on-this-alone-the-chosen",&[("{more}",(more).to_string()),("{term}",(self.consideration(term)).to_string())]));
                 }
             }
             let options:Vec<_>=decision.options.iter().map(|option|self.option_row(option,decision.method.is_some_and(|method|method.0==option.id),&|id|self.method(id))).collect();
@@ -306,7 +306,7 @@ impl<'a> Ctx<'a> {
             reasons=>html(self.reasons_said(event,decision)),recorded=>html(if digest.lines.is_empty() {self.recorded_said(event)} else {String::new()}),
             unscored=>if unscored {Some(self.say_plain("reasons-unscored",&[]))} else {None},
         });
-        Entry {kind:"why",eyebrow:format!("Why · day {}",event.time.day()),title:format!("{who}: {kind}"),tip,body,attrs:String::new()}
+        Entry {kind:"why",eyebrow:self.say_plain("why-row-why-day",&[("{day}",(event.time.day()).to_string())]),title:format!("{who}: {kind}"),tip,body,attrs:String::new()}
     }
 
     /// What killed them, in a clause.
@@ -314,7 +314,7 @@ impl<'a> Ctx<'a> {
         match (story.monster,story.boss,story.of) {
             (Some(monster),_,_)=>format!("killed by {}",self.mention_as(Ref::Monster(monster),&format!("a {}",self.label(Ref::Monster(monster))))),
             (None,Some(boss),_)=>format!("killed by {}",self.mention(Ref::Boss(boss))),
-            (None,None,Some(cause))=>format!("of what day {} tells: {}",self.event(cause).time.day(),self.told_event(self.event(cause))),
+            (None,None,Some(cause))=>self.say_plain("why-row-of-what-day-tells",&[("{day}",(self.event(cause).time.day()).to_string()),("{cause}",(self.told_event(self.event(cause))).to_string())]),
             (None,None,None)=>"of a cause the chronicle does not name".to_owned(),
         }
     }
@@ -329,11 +329,11 @@ impl<'a> Ctx<'a> {
         let key=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).map(|kind|a2_sim::state::FactKey {kind,a:u32::from(story.place.0),b:0});
         let level=|value:i32|key.map_or_else(||value.to_string(),|key|self.fact_value(key,value));
         let whose=match (danger.told_by,danger.read) {(Some(by),_)=>format!("{}'s word",self.mention(Ref::Player(by))),(None,true)=>"a book's word".into(),(None,false)=>"their own reading".into()};
-        let learned=danger.learned.map_or(String::new(),|learned|format!(", held since day {}",learned.day()));
+        let learned=danger.learned.map_or(String::new(),|learned|self.say_plain("why-row-held-since-day",&[("{day}",(learned.day()).to_string())]));
         let verdict=|untrue:bool,said:String|context! {false=>untrue,said=>html(said)};
         // A belief that was right, or none held, is nothing to say of a death; only one that was false is.
         let verdicts:Vec<_>=match (danger.believed,danger.actual) {
-            (Some(believed),Some(actual)) if believed<actual=>vec![verdict(true,format!("This death followed from a false belief. {name} took {place} for {} and it was {}. It was {whose}{learned}.",level(believed),level(actual)))],
+            (Some(believed),Some(actual)) if believed<actual=>vec![verdict(true,self.say_plain("why-row-this-death-followed-from-a",&[("{name}",(name).to_string()),("{place}",(place).to_string()),("{believed}",(level(believed)).to_string()),("{actual}",(level(actual)).to_string()),("{whose}",(whose).to_string()),("{learned}",(learned).to_string())]))],
             _=>Vec::new(),
         };
         let also_wrong:Vec<_>=story.wrong.iter().filter(|wrong|Some(wrong.key)!=key).map(|wrong|self.believed_said(wrong)).collect();
@@ -345,7 +345,7 @@ impl<'a> Ctx<'a> {
         // offered again, and a step with nothing left to offer is not written.
         let (lede,obituary,aftermath,strip)=(lede,html(self.obituary(&story).unwrap_or_default()),html(self.aftermath_said(id)),html(self.death_strip(&story)));
         let offered=format!("{lede}{obituary}{aftermath}{strip}");
-        let new_to_the_sheet=|target:Ref|self.has_sheet(target)&&!offered.contains(&format!("data-ref=\"{}\"",target.key()));
+        let new_to_the_sheet=|target:Ref|self.has_sheet(target)&&!offered.contains(&self.say_plain("why-row-data-ref",&[("{key}",(target.key()).to_string())]));
         // The fight and the outing are each a row in words, with the chip that opens its own sheet where the page has one.
         let article=|label:String|format!("{} {label}",if a2_base::prose::takes_an(&label) {"an"} else {"a"});
         let enemy=match (story.monster,story.boss) {
@@ -380,9 +380,9 @@ impl<'a> Ctx<'a> {
         step("Carried",format!("{} {}",if carried.is_empty() {"Nothing to drink or bind with was on them at the end.".to_owned()} else {format!("Still on them at the end: {}.",carried.join(" · "))},if ran_out.is_empty() {"They are not recorded running out of anything in the half day before.".to_owned()} else {format!("They had run out of {}.",ran_out.join(" · "))}));
         // Why they were there: when they came, and what drove the decision that sent them, where its digest speaks.
         let mut there=match (story.arrived,story.on_the_way_from) {
-            (Some((at,_)),_)=>format!("They came to {place} on {}.",clock(at)),
-            (None,Some(from))=>format!("They never reached it: they had set out from {} and died on the way to {place}.",self.mention(Ref::Location(from))),
-            (None,None)=>format!("They had not left {place} since the first day."),
+            (Some((at,_)),_)=>self.say_plain("why-row-they-came-to-on",&[("{place}",(place).to_string()),("{at}",(clock(at)).to_string())]),
+            (None,Some(from))=>self.say_plain("why-row-they-never-reached-it-they",&[("{Location}",(self.mention(Ref::Location(from))).to_string()),("{place}",(place).to_string())]),
+            (None,None)=>self.say_plain("why-row-they-had-not-left-since",&[("{place}",(place).to_string())]),
         };
         if let Some((_,taken))=story.pursuing.filter(|(_,taken)|self.speaks(*taken)) {
             let digest=self.motive().digest(self.event(taken));
@@ -396,7 +396,7 @@ impl<'a> Ctx<'a> {
         // Said only where it is something: a belief of a place that has no level to be wrong about is not.
         // Having judged it rightly, and being sure of it, is no reason for a death.
         if danger.believed.is_some()&&danger.actual.is_some_and(|actual|actual>0&&danger.believed!=Some(actual)) {step("Danger believed",match (danger.believed,danger.actual) {
-            (Some(believed),actual)=>format!("That {place} was {}, {}; it was {}. It was {whose}{learned}.",level(believed),self.aside(format!("Held with a confidence of {}",a2_analysis::scales::percent(i64::from(danger.confidence))),match danger.confidence {0..=399=>"and they were far from sure of it",400..=799=>"and they were fairly sure of it",_=>"and they were sure of it"}),actual.map_or_else(||"of a danger the pack cannot say".to_owned(),level)),
+            (Some(believed),actual)=>self.say_plain("why-row-that-was-it-was-it",&[("{place}",(place).to_string()),("{believed}",(level(believed)).to_string()),("{it}",(self.aside(format!("Held with a confidence of {}",a2_analysis::scales::percent(i64::from(danger.confidence))),match danger.confidence {0..=399=>"and they were far from sure of it",400..=799=>"and they were fairly sure of it",_=>"and they were sure of it"})).to_string()),("{level}",(actual.map_or_else(||"of a danger the pack cannot say".to_owned(),level)).to_string()),("{whose}",(whose).to_string()),("{learned}",(learned).to_string())]),
             (None,_)=>unreachable!("a belief is held"),
         });}
         // The decisions of the half day before, earliest first, and the first that was close.
@@ -406,8 +406,7 @@ impl<'a> Ctx<'a> {
                 let other=decision.runner_up().expect("a close call has a next best");
                 let (margin,_)=decision.margin().expect("a close call has a margin");
                 let looked=match margin {0=>"just as good as",margin if margin<0=>"a little better than",_=>"almost as good as"};
-                format!("The first time another course came close was {}: to {} looked {looked} what they had set out to do.{}",when_said(decision.time),self.method(other.id),
-                    match decision.tipped() {Some((term,_))=>format!(" What kept them to it was mostly {}.",self.consideration(term)),None=>String::new()})
+                self.say_plain("why-row-the-first-time-another-course",&[("{time}",(when_said(decision.time)).to_string()),("{id}",(self.method(other.id)).to_string()),("{looked}",(looked).to_string()),("{new}",(match decision.tipped() {Some((term,_))=>format!(" What kept them to it was mostly {}.",self.consideration(term)),None=>String::new()}).to_string())])
             },
             None=>"None of their last decisions was a close call: no other course looked nearly as good as the one they were on.".to_owned(),
         };
@@ -438,7 +437,7 @@ impl<'a> Ctx<'a> {
             own=>Facts::default().add("Their own sheet",self.mention(Ref::Player(id))).rows(),
         });
         let tip=format!("Day {} · {}{}",story.at.day(),match (story.monster,story.boss) {(Some(monster),_)=>format!("killed by a {}",self.label(Ref::Monster(monster))),(None,Some(boss))=>format!("killed by {}",self.label(Ref::Boss(boss))),(None,None)=>"not in a fight".to_owned()},if story.underrated() {" · followed from a false belief"} else {""});
-        Entry {kind:"death",eyebrow:format!("Death · day {}",story.at.day()),title:format!("The death of {name}"),tip:capital(&tip),body,attrs:String::new()}
+        Entry {kind:"death",eyebrow:self.say_plain("why-row-death-day",&[("{day}",(story.at.day()).to_string())]),title:self.say_plain("why-row-the-death-of",&[("{name}",(name).to_string())]),tip:capital(&tip),body,attrs:String::new()}
     }
     /// What they are remembered for, in the telling pack's words: the most notable turn of their life that is no part of its end, and only
     /// where there is one. A wedding, a lord brought down, a rescue or a wonder found is a thing a person is remembered for; a fight lost, a
@@ -466,7 +465,7 @@ impl<'a> Ctx<'a> {
     pub(super) fn why_label(&self,target:Ref)->String {
         match target {
             Ref::Why(_)=>"?".into(),
-            Ref::Death(id)=>match self.saved.world.players[id.index()].life {Life::Dead {at,..}=>format!("died day {}",at.day()),Life::Alive=>"alive".into()},
+            Ref::Death(id)=>match self.saved.world.players[id.index()].life {Life::Dead {at,..}=>self.say_plain("why-row-died-day",&[("{day}",(at.day()).to_string())]),Life::Alive=>"alive".into()},
             _=>unreachable!("only a why or a death is named here"),
         }
     }

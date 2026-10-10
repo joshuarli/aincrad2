@@ -16,3 +16,18 @@ sentence "group-taken" "{member} took goods from {company} store." unsaid="promi
 sentence "group-loot-carried" "{member} carried {piece} for {company} store, to take home." frame="settled"
 sentence "group-loot-changed" "{member} set {company} loot to {policy}." frame="settled"
 sentence "group-dissolved" "{member} was the last to leave {company}; the purse went with them, and the store was cleared." frame="settled"
+
+// ── The bands page and a band's sheet ──
+
+template "bands-members" { text "{count} member"; many "{count} members" }
+template "bands-founded" { text "{count} band was"; many "{count} bands were" }
+template "bands-tip" { text "{count} band"; many "{count} bands" }
+template "bands-tip-in-one" { text "{count} band · in one now"; many "{count} bands · in one now" }
+template "bands-card-tip" { text "{count} member, {purse} col in the purse"; many "{count} members, {purse} col in the purse" }
+template "bands-leader" { text "{who} · leader" }
+template "bands-dues" { text "{count} tenth of weekly earnings"; many "{count} tenths of weekly earnings" }
+template "bands-loot-turn" { text "by turn" }
+template "bands-loot-claim" { text "by claim" }
+template "bands-loot-store" { text "to the store" }
+template "bands-together" { text "still together" }
+template "bands-put-by" { text "put there by {who}" }

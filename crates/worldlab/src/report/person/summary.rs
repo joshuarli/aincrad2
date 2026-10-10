@@ -50,7 +50,7 @@ impl Ctx<'_> {
         // Each part is markup: the clause of a death opens the death's own sheet.
         let rank=rank.to_string();
         let mut parts=vec![escape(&match career {Some(career)=>self.say_plain("sheet-person-ranked",&[("{rank}",rank),("{career}",career)]),None=>self.say_plain("sheet-person-ranked-bare",&[("{rank}",rank)])}),escape(&self.say_plain("sheet-person-level",&[("{level}",player.body.level.to_string())]))];
-        parts.push(match player.life {Life::Alive=>escape(&self.say_plain("sheet-person-alive",&[("{when}",self.moment.when().to_string())])),Life::Dead {..}=>self.mention_as(Ref::Death(id),&self.death_clause(id))});
+        parts.push(match player.life {Life::Alive=>escape(&self.say_plain("sheet-person-alive",&[("{when}",self.moment.when(&self.saved.world.telling).to_string())])),Life::Dead {..}=>self.mention_as(Ref::Death(id),&self.death_clause(id))});
         parts.extend(self.person_deed(id).map(|deed|escape(&deed)));
         self.say_html("sheet-person-lede",&[("{who}",escape(&self.label(Ref::Player(id)))),("{parts}",parts.join(", "))])
     }
@@ -109,7 +109,7 @@ impl Ctx<'_> {
         let background=self.term_label(Term::Background(sheet.background));
         let leanings:Vec<String>=player.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|word.to_lowercase())).take(3).collect();
         let values=[("{background}",background),("{age}",sheet.age.to_string())];
-        escape(&if leanings.is_empty() {self.say_plain("sheet-identity",&values)} else {self.say_plain("sheet-identity-leans",&[values[0].clone(),values[1].clone(),("{leanings}",super::super::list_and(&leanings))])})
+        escape(&if leanings.is_empty() {self.say_plain("sheet-identity",&values)} else {self.say_plain("sheet-identity-leans",&[values[0].clone(),values[1].clone(),("{leanings}",super::super::list_and(&self.saved.world.telling,&leanings))])})
     }
 
     /// How they stand, in a sentence: body and nerve in words for the living, and how many people they know.
@@ -129,7 +129,7 @@ impl Ctx<'_> {
         if let Some(career)=player.mind.career {parts.push(self.say_plain("sheet-work-career",&[("{career}",super::super::works::capital(&self.term_label(Term::Career(career)))),("{day}",player.mind.career_since.day().to_string())]));}
         let fought=self.saved.content.runtime.skill(a2_content::runtime::SkillName::Combat);
         let best=self.fields().iter().filter(|field|field.skill!=fought).filter_map(|field|field.place(id).map(|(place,_)|(place,field))).min_by_key(|(place,field)|(*place,field.title.clone()));
-        if let Some((place,field))=best {parts.push(self.say_plain("sheet-work-placing",&[("{place}",ordinal(place)),("{of}",field.placings.len().to_string()),("{field}",field.title.to_lowercase())]));}
+        if let Some((place,field))=best {parts.push(self.say_plain("sheet-work-placing",&[("{place}",ordinal(&self.saved.world.telling,place)),("{of}",field.placings.len().to_string()),("{field}",field.title.to_lowercase())]));}
         escape(&parts.join("; "))
     }
 

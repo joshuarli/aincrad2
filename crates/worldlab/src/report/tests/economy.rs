@@ -154,7 +154,7 @@ fn daily_economies_are_shared_without_sharing_a_tabs_final_state_or_reading_its_
     // A snapshot at the tab's own minute is not an earlier point and must not be opened.
     std::fs::write(saved.root.join("snapshots/d003.bin"),b"not a snapshot").unwrap();
     let expected=a2_analysis::economy::economy(&daily,&saved.content);
-    saved.world=daily.clone();saved.world.time=SimTime(3*1440);
+    saved.world=daily.clone().into();saved.world.time=SimTime(3*1440);
     saved.world.players[0].wallet-=25;saved.world.players[0].home.inn_paid+=25;saved.world.money_sinks+=25;
     saved.world.ledger.money_sinks[MoneySink::Beds as usize]+=25;saved.world.ledger.services[Service::Beds as usize]+=25;
     let snapshots=Arc::new(super::super::economy::DailyEconomies::default());
@@ -191,7 +191,7 @@ fn run_with_a_stored_day(name:&str)->(SavedRun,a2_analysis::economy::Economy) {
     let mut daily=crate::test_support::told_world(&saved.content,&saved.battle,saved.meta.seed);
     daily.run_until(SimTime(1440));
     crate::storage::write_snapshot(&saved.root.join("snapshots/d001.bin"),&daily).unwrap();
-    saved.world=daily.clone();saved.world.time=SimTime(3*1440);
+    saved.world=daily.clone().into();saved.world.time=SimTime(3*1440);
     let expected=a2_analysis::economy::economy(&daily,&saved.content);
     (saved,expected)
 }

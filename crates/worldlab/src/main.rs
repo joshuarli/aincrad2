@@ -560,7 +560,7 @@ fn execute(cmd:Cmd)->Result<()> {
             }
         }
         Cmd::Player { run,player,at } => { let saved=storage::load(&run)?; let id=resolve_player(&saved,&player)?;
-            let world=if let Some(at)=at { let at=parse_time(&at)?;if at>saved.world.time{return Err("requested time follows the end of the recorded run".into());}require_reproduction(&saved,at,at)?;replay(&saved,Some(at),at)? } else {saved.world.clone()};
+            let world=if let Some(at)=at { let at=parse_time(&at)?;if at>saved.world.time{return Err("requested time follows the end of the recorded run".into());}require_reproduction(&saved,at,at)?;replay(&saved,Some(at),at)? } else {(*saved.world).clone()};
             print_json(&world.players[id.index()])?; }
         Cmd::Chronicle { run,kind,actor,from,to,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             let filter=ChronicleFilter {kind:kind.as_deref(),actor:actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?,from:from.as_deref().map(parse_time).transpose()?,to:to.as_deref().map(parse_time).transpose()?};
@@ -1605,7 +1605,7 @@ mod tests {
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
         let story=story_pack(&content);let story_program=story.program().unwrap();
-        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone()};
+        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone().into()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);

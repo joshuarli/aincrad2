@@ -53,11 +53,11 @@ fn climb()->&'static (SavedRun,String) {
         let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
         world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id,actors:vec![by],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None,fact:None,second:None});
         world.validate_invariants().unwrap();
-        let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone()};
+        let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone().into()};
         world.run_until(SimTime(8*1440));
         let meta=RunMeta {format:RUN_FORMAT,seed:3,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
-        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![first]};
+        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![first]};
         let html=render(&saved);
         (saved,html)
     })
@@ -95,7 +95,7 @@ fn make_fixture()->SavedRun {
     let mut world=crate::test_support::told_world(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
     let (story,story_program,recognised)=story_runtime(&content,&world);
-    SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]}
+    SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![]}
 }
 /// The worlds of the floors a corpus run completed, as a saved run keeps them: each as the run stood when its boss fell.
 fn floors_completed(world:&World,seed:u64)->Vec<crate::storage::FloorSnapshot> {
@@ -105,7 +105,7 @@ fn floors_completed(world:&World,seed:u64)->Vec<crate::storage::FloorSnapshot> {
         cache.entry((seed,u32::from(clear.floor),clear.time.0)).or_insert_with(|| {
             let mut then=crate::test_support::told_world(crate::test_support::content(),&battle().0,seed);
             then.run_until(clear.time);
-            crate::storage::FloorSnapshot {floor:clear.floor,boss:clear.boss,time:clear.time,world:then}
+            crate::storage::FloorSnapshot {floor:clear.floor,boss:clear.boss,time:clear.time,world:then.into()}
         }).clone()
     }).collect()
 }
@@ -135,7 +135,7 @@ fn fame_fixture()->&'static SavedRun {
         let floors=floors_completed(&world,world.seed);
         SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),
             codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},
-            story,story_program,recognised,world,inputs:vec![],floors}
+            story,story_program,recognised,world:world.into(),inputs:vec![],floors}
     })
 }
 /// Reads the run's chronicle for stories again, after a test has written events into it.
@@ -340,7 +340,7 @@ fn a_fatal_fight_sheet_is_told_from_the_record_and_escapes_every_name() {
     saved.content.names[saved.world.players[0].name.index()]="<fighter & friend>".into();
     let weapon=saved.world.players[0].weapon.unwrap();let kind=saved.world.items[weapon.index()].kind;
     saved.content.items[kind.index()].name="<old & blade>".into();
-    saved.world.fights.push(kept_fight(&saved,vec![death]));
+    let pushed_fight=kept_fight(&saved,vec![death]);saved.world.fights.push(pushed_fight);
     saved.content.monsters[saved.world.fights[0].monster.index()].name="<enemy & teeth>".into();
     let html=render(&saved);
     assert!(html.contains("Fatal battle"));
@@ -363,7 +363,7 @@ fn a_fatal_fight_sheet_is_told_from_the_record_and_escapes_every_name() {
 #[test]
 fn a_fight_sheet_switches_tiers_and_keeps_each_calculation_inside_its_blow() {
     let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
-    saved.world.fights.push(kept_fight(&saved,vec![death]));
+    let pushed_fight=kept_fight(&saved,vec![death]);saved.world.fights.push(pushed_fight);
     let sheet=fight_sheet(&saved);
     assert_eq!(sheet.matches("data-battle-sheet").count(),1);
     assert!(!sheet.contains("<button"),"the sheet has no tiers to switch between");
@@ -378,7 +378,7 @@ fn a_fight_sheet_switches_tiers_and_keeps_each_calculation_inside_its_blow() {
 #[test]
 fn deferred_fight_references_expand_to_the_legacy_html_byte_for_byte() {
     let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
-    saved.world.fights.push(kept_fight(&saved,vec![death]));
+    let pushed_fight=kept_fight(&saved,vec![death]);saved.world.fights.push(pushed_fight);
     let fight=&saved.world.fights[0];
     let deferred=context(&saved).fight_sheet(fight).body;
     let legacy=context(&saved).legacy_fight_sheet(fight).body;
@@ -418,7 +418,7 @@ fn fight_labels_use_death_event_ids_and_preserve_boss_and_raid_priority() {
 #[test]
 fn fight_chips_use_explicit_event_ids_and_deduplicate_each_fight() {
     let mut saved=fixture();
-    saved.world.fights.push(boss_fight(&saved,vec![EventId(901),EventId(902)]));
+    let pushed_fight=boss_fight(&saved,vec![EventId(901),EventId(902)]);saved.world.fights.push(pushed_fight);
     let mut hunt=kept_fight(&saved,vec![EventId(903)]);hunt.id=FightId(1);saved.world.fights.push(hunt);
     let ctx=context(&saved);
     assert_eq!(ctx.fights(&[EventId(901),EventId(902),EventId(901)],&mut BTreeSet::new()).matches("class=\"chip\"").count(),1);
@@ -556,7 +556,7 @@ fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
     let mut told=0;
     for seed in [1,2] {
         let world=corpus(seed).clone();let (story,story_program,recognised)=story_runtime(&content,&world);
-        let run=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
+        let run=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![]};
         let ctx=context(&run);
         for work in a2_analysis::works::notable(&run.world,&run.content) {
             for id in std::iter::once(work.event).chain(work.story.iter().copied()) {
@@ -650,7 +650,7 @@ fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
 #[test]
 fn chapter_fight_chips_deduplicate_across_paragraphs_without_receipt_ids() {
     let mut saved=fixture();let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0)],100);
-    saved.world.fights.push(boss_fight(&saved,vec![attempt]));
+    let pushed_fight=boss_fight(&saved,vec![attempt]);saved.world.fights.push(pushed_fight);
     let mut chapter=Chapter::new("The attempt");
     chapter.add("The party entered the arena.".into(),[attempt]);
     chapter.add("The party withdrew.".into(),[attempt]);
@@ -687,7 +687,7 @@ fn a_persons_sheet_shows_their_map_and_what_they_know_of_the_people_they_know() 
 fn repeated_mentions_share_one_link_and_one_sheet_that_reaches_nested_entities() {
     let mut saved=fixture();saved.content.names[saved.world.players[0].name.index()]="<reader> & friend".into();
     let death=event(&mut saved,"death",vec![PlayerId(0)],100);
-    saved.world.fights.push(kept_fight(&saved,vec![death]));
+    let pushed_fight=kept_fight(&saved,vec![death]);saved.world.fights.push(pushed_fight);
     let ctx=context(&saved);
     let link=ctx.mention(Ref::Player(PlayerId(0)));
     // Written, every mention is a link to the one entry; it is the card that has them linked once.
@@ -821,7 +821,7 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
 #[test]
 fn sidebar_leaderboard_lists_every_player_and_every_mention_shares_the_rank() {
     let mut saved=fixture();
-    saved.content.population.count=12;saved.world=crate::test_support::told_world(&saved.content,&a2_battle::BattlePack::default(),1);saved.world.chronicle.clear();
+    saved.content.population.count=12;saved.world=crate::test_support::told_world(&saved.content,&a2_battle::BattlePack::default(),1).into();saved.world.chronicle.clear();
     for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(index).unwrap();}
     event(&mut saved,"death",vec![PlayerId(11)],100);
     let html=render(&saved);
@@ -943,7 +943,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
         let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let (story,story_program,recognised)=story_runtime(&content,&world);
         let floors=floors_completed(&world,seed);
-        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
+        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors};
         let ctx=context(&saved);
         // What the tellings recall from before each fight is in the dossier, or this fails naming the sentence.
         let recollection=a2_analysis::fights::recollection(&saved.world,&saved.content,text).unwrap();
@@ -1019,7 +1019,7 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
     // An episode whose telling names the blade, so that its links are there to be checked:
     // most do not, so this is the first seeded episode that does.
     let (saved,sheet)=(0..200).find_map(|episode|{
-        let mut trial=saved.clone();trial.world.fights.push(kept_fight_of(&trial,vec![death],episode));
+        let mut trial=saved.clone();let pushed_fight=kept_fight_of(&trial,vec![death],episode);trial.world.fights.push(pushed_fight);
         let monster=trial.world.fights[0].monster;trial.content.monsters[monster.index()].name="<enemy & teeth>".into();
         let sheet=hydrated_fight_sheet(&trial);let ctx=context(&trial);
         let named=trial.world.players[..2].iter().filter_map(|player|player.weapon).filter(|item|trial.world.items[item.index()].kind==kind).any(|item|panels(&sheet).0.contains(&ctx.mention_as(Ref::Gear(item),"<old & blade>")));
@@ -1353,7 +1353,7 @@ fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
 fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     let mut saved=fixture();
     let death=event(&mut saved,"death",vec![PlayerId(0)],100);
-    saved.world.fights.push(kept_fight(&saved,vec![death]));
+    let pushed_fight=kept_fight(&saved,vec![death]);saved.world.fights.push(pushed_fight);
     let html=render(&saved);
     let story=html.split("<template").next().unwrap();
     let term=|word:Word|{let key=Ref::Term(Term::Word(word)).key();format!("<a data-term=\"{key}\">")};
@@ -1589,7 +1589,7 @@ fn a_floor_capped_guide_excludes_bosses_outside_the_runtime_order() {
     let (pack,text)=battle();let world=crate::test_support::told_world(&content,pack,1);world.validate_invariants().unwrap();
     let (story,story_program,recognised)=story_runtime(&content,&world);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:0,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
-    let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
+    let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![]};
     let boss=|name:&str|saved.content.bosses.iter().find(|boss|boss.name==name).unwrap();
     let built=[boss("Bullbous Bow"),boss("Asterius The Taurus King")];
     let future=[boss("Nephila Regina"),boss("Nerius The Evil Treant")];
@@ -1668,14 +1668,14 @@ fn a_real_runs_report_says_quantities_in_words_outside_its_calculation_views() {
     let mut world=corpus(3).clone();
     // Someone the standings name, alive and practiced at a slotted skill, so their sheet is in the page.
     let (story,story_program,recognised)=story_runtime(&content,&world);
-    let run=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.clone(),inputs:vec![],floors:floors_completed(&world,3)};
+    let run=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.clone().into(),inputs:vec![],floors:floors_completed(&world,3)};
     let practiced=|player:&a2_sim::state::Player|player.slots.iter().flatten().find_map(|skill|player.proficiency.get(skill).filter(|held|held.get()>0).map(|held|(*skill,i32::from(held.get()))));
     let (player,(skill,held))=Standings::new(&run).order.iter().take(10).find_map(|id|{let player=&world.players[id.index()];practiced(player).filter(|_|player.is_alive()).map(|found|(*id,found))}).expect("one of the ten strongest is alive and practiced");
     let condition=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition");
     world.apply_condition(player,condition.id,3);
     let habit=&content.habits[0];
     world.use_habit(player,habit.id);
-    let saved=SavedRun {world,..run};
+    let saved=SavedRun {world:world.into(),..run};
     let html=render(&saved);
     assert!(html.contains("<div class=\"calc\">"),"the run kept a fight with arithmetic to fold away");
     let told=without_calculations(&html);
@@ -1704,7 +1704,7 @@ fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fi
     let (condition,status)=saved.world.links.conditions.iter().enumerate().find_map(|(index,status)|status.map(|status|(&saved.content.conditions[index],status))).map(|(condition,status)|(condition.clone(),status)).expect("the fight rules mirror a condition");
     saved.world.apply_condition(PlayerId(1),condition.id,2);
     let death=event(&mut saved,"death",vec![PlayerId(0)],100);
-    saved.world.fights.push(kept_fight(&saved,vec![death]));
+    let pushed_fight=kept_fight(&saved,vec![death]);saved.world.fights.push(pushed_fight);
     assert_eq!(saved.world.fights[0].setup.combatants[1].start_statuses.iter().map(|(status,_)|*status).collect::<Vec<_>>(),vec![status]);
     let ctx=context(&saved);ctx.mention(Ref::Fight(FightId(0)));ctx.mention(Term::Condition(condition.id));
     let library=ctx.library();
@@ -1982,7 +1982,7 @@ fn two_floors()->(SavedRun,crate::storage::FloorSnapshot,crate::storage::FloorSn
     let mut boss=saved.content.bosses[0].clone();boss.id=lord;boss.name="Asterius the Taurus King".into();boss.location=throne;saved.content.bosses.push(boss);
     saved.content.floors.push(a2_content::FloorDef {number:2,locations:vec![throne],monsters:vec![],boss:Some(lord),items:vec![],vendors:vec![],quests:vec![]});
     saved.content.resolve_runtime().unwrap();
-    saved.world=crate::test_support::told_world(&saved.content,&saved.battle,1);saved.world.chronicle.clear();
+    saved.world=crate::test_support::told_world(&saved.content,&saved.battle,1).into();saved.world.chronicle.clear();
     for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(100*index).unwrap();}
     let hurt=event(&mut saved,"near-death",vec![PlayerId(0)],100);
     let fight=kept_fight(&saved,vec![hurt]);saved.world.fights.push(fight);

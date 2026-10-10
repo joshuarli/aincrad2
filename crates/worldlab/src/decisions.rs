@@ -10,8 +10,11 @@
 //! the page links more of them than a history keeps. The keep-decisions command does the
 //! same on request and writes them as `decisions.bin`, which a history then reads in place
 //! of replaying. Rendering a history from decisions replays nothing; a run rendered without
-//! them tells its reasons and says the options were not kept.
+//! them tells its reasons and says the options were not kept. What a history did replay is
+//! kept beside the run for the next render by the same build of the same links.
+use std::fs;
 use std::path::{Path,PathBuf};
+use serde::{Deserialize,Serialize};
 use a2_analysis::why::{self,Decision,Want};
 use a2_base::SimTime;
 use a2_base::time::MINUTES_PER_DAY;
@@ -28,7 +31,8 @@ pub fn path(root:&Path)->PathBuf {root.join("decisions.bin")}
 /// The stretches of decisions this run's page links to: before each death, then behind each line.
 pub fn wanted(saved:&SavedRun)->Vec<Want> {
     let mut wants=why::want_deaths(&saved.world);
-    let mut lines:Vec<Want>=crate::report::explained(saved).into_iter().filter_map(|event|why::want_for(&saved.world,&saved.world.chronicle[event.index()])).collect();
+    let explained=crate::report::explained(saved);
+    let mut lines:Vec<Want>=explained.into_iter().filter_map(|event|why::want_for(&saved.world,&saved.world.chronicle[event.index()])).collect();
     lines.sort();lines.dedup();
     wants.extend(lines);wants
 }
@@ -56,32 +60,76 @@ pub fn trace(mut world:World,wants:&[Want],inputs:&[Input],until:SimTime)->Resul
     Ok(kept)
 }
 
-/// How many stretches of days a run is replayed in at once: each restores one stored day
-/// boundary and runs on from it, so more of them trade restoring for waiting.
-const REPLAYS:u32=8;
+/// How many days a stretch of replay runs for at most: each restores one stored day boundary and
+/// runs on from it, so a longer stretch means fewer restores and a shorter one means more of them
+/// can run side by side.
+const LONGEST_STRETCH_DAYS:u32=8;
+
+/// How many stretches are replayed side by side. Each holds a world with the chronicle so far, so on
+/// a 200-person, 60-day run four at once raised the peak resident size of a history by about 0.7 GB
+/// over three, for a replay a quarter shorter.
+const REPLAY_WORKERS:usize=3;
+
+/// A stretch of days to replay: the stored day boundary it restores and the minute it runs to.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub struct Stretch {pub first_day:u32,pub until:SimTime}
+
+/// The stretches of days that cover every want and nothing else: a day no want touches is not
+/// run, and the last day of a stretch is run only to the last minute some want asks for in it.
+/// A stretch is cut at `longest` days.
+pub fn stretches(wants:&[Want],longest:u32)->Vec<Stretch> {
+    // For each day a want touches, how far into it the world must run: the whole day unless the
+    // want ends inside it, and then through the minute it ends on.
+    let mut needed=std::collections::BTreeMap::<u32,u32>::new();
+    for want in wants {
+        let (from,to)=(want.from.0/MINUTES_PER_DAY,want.to.0/MINUTES_PER_DAY);
+        for day in from..=to {
+            let reach=if day<to {MINUTES_PER_DAY} else {(want.to.0%MINUTES_PER_DAY+1).min(MINUTES_PER_DAY)};
+            let slot=needed.entry(day).or_insert(0);*slot=(*slot).max(reach);
+        }
+    }
+    let mut stretches=Vec::new();
+    let mut open:Option<(u32,u32)>=None;
+    let close=|stretches:&mut Vec<Stretch>,(first,last):(u32,u32)|stretches.push(Stretch {first_day:first,until:SimTime(last*MINUTES_PER_DAY+needed[&last])});
+    for (&day,_) in &needed {
+        open=match open {
+            Some((first,last)) if last+1==day&&day-first<longest=>Some((first,day)),
+            Some(done)=>{close(&mut stretches,done);Some((day,day))},
+            None=>Some((day,day)),
+        };
+    }
+    if let Some(done)=open {close(&mut stretches,done);}
+    stretches
+}
 
 /// The decisions this run's page links to, from `decisions.bin` where it was kept and otherwise
 /// regenerated from the day boundaries the run stored. Nothing is regenerated for a run with
 /// nothing to link.
 pub fn for_page(saved:&SavedRun)->Result<Vec<Decision>> {
     if !saved.decisions.is_empty() {return Ok(saved.decisions.clone());}
-    keep(saved)
+    storage::require_execution(saved)?;
+    let wants=wanted(saved);
+    let (code,run)=(storage::code_identity()?,&saved.meta.final_hash);
+    if let Some(kept)=Replayed::read(&saved.root,&code,run,&wants)? {return Ok(kept);}
+    let kept=replay(saved,&wants)?;
+    Replayed::keep(&saved.root,&code,run,&wants,&kept)?;
+    Ok(kept)
 }
 
 /// The decisions this run's page links to, regenerated from the day boundaries the run
-/// stored. The days from the first stretch wanted to the last are replayed once, in a
-/// few runs of days side by side on the tools' workers.
+/// stored. Only the days some stretch wanted touches are replayed, each once, in stretches of days
+/// side by side.
 pub fn keep(saved:&SavedRun)->Result<Vec<Decision>> {
     storage::require_execution(saved)?;
-    let wants=wanted(saved);
-    let (Some(first),Some(last))=(wants.iter().map(|want|want.from.0/MINUTES_PER_DAY).min(),wants.iter().map(|want|want.to).max()) else {return Ok(Vec::new());};
-    let days=last.0.div_ceil(MINUTES_PER_DAY).max(first+1)-first;
-    let each=days.div_ceil(REPLAYS);
-    let jobs:Vec<(u32,u32)>=(0..REPLAYS).map(|job|(first+job*each,(first+(job+1)*each).min(first+days))).filter(|(from,to)|from<to).collect();
-    let replayed=a2_base::native_parallel::map(&jobs,|(from,to)|->std::result::Result<Vec<Decision>,String> {
-        let start=SimTime(from*MINUTES_PER_DAY);
+    replay(saved,&wanted(saved))
+}
+
+fn replay(saved:&SavedRun,wants:&[Want])->Result<Vec<Decision>> {
+    let stretches=stretches(wants,LONGEST_STRETCH_DAYS);
+    let replayed=storage::map_worlds(&stretches,REPLAY_WORKERS,|stretch|->std::result::Result<Vec<Decision>,String> {
+        let start=SimTime(stretch.first_day*MINUTES_PER_DAY);
         let world=storage::nearest_snapshot(saved,start).map_err(|error|error.to_string())?;
-        let decisions=trace(world,&wants,&saved.inputs,SimTime(to*MINUTES_PER_DAY).min(last)).map_err(|error|error.to_string())?;
+        let decisions=trace(world,wants,&saved.inputs,stretch.until).map_err(|error|error.to_string())?;
         Ok(decisions.into_iter().filter(|decision|decision.time>=start).collect())
     });
     let mut kept=Vec::new();
@@ -98,9 +146,80 @@ pub fn within_cap(mut kept:Vec<Decision>)->Result<Vec<Decision>> {
     Ok(kept)
 }
 
+/// What a history replayed for its page, kept beside the run so that the next render of the same
+/// wants by the same build reads it instead of replaying: a replay costs as much as simulating
+/// the days it touches. It is bound to the executable that replayed it, as the economy cache is,
+/// because the scoring it records is that executable's reading of the replay; a different build,
+/// run or set of wants finds nothing here and replaces it.
+#[derive(Serialize,Deserialize)]
+struct Replayed {code:String,run:String,wants:Vec<(u32,u32,u32)>,decisions:Vec<Decision>}
+/// The file name, for a tool that links a run's files and must not write into the run.
+pub const REPLAYED_FILE:&str="decisions-replayed.bin";
+impl Replayed {
+    fn wants(wants:&[Want])->Vec<(u32,u32,u32)> {wants.iter().map(|want|(want.player.0,want.from.0,want.to.0)).collect()}
+    fn read(root:&Path,code:&str,run:&str,wants:&[Want])->Result<Option<Vec<Decision>>> {
+        let path=root.join(REPLAYED_FILE);
+        let bytes=match fs::read(&path) {Ok(bytes)=>bytes,Err(error) if error.kind()==std::io::ErrorKind::NotFound=>return Ok(None),Err(error)=>return Err(format!("{} could not be read: {error}",path.display()).into())};
+        let kept:Self=postcard::from_bytes(&bytes).map_err(|error|format!("{} is damaged ({error}); delete it and it is made again",path.display()))?;
+        Ok((kept.code==code&&kept.run==run&&kept.wants==Self::wants(wants)).then_some(kept.decisions))
+    }
+    /// Written whole and then moved into place, so a render that stops partway never leaves half a file.
+    fn keep(root:&Path,code:&str,run:&str,wants:&[Want],decisions:&[Decision])->Result<()> {
+        let kept=Self {code:code.to_owned(),run:run.to_owned(),wants:Self::wants(wants),decisions:decisions.to_vec()};
+        let (path,partial)=(root.join(REPLAYED_FILE),root.join(format!("{REPLAYED_FILE}.{}",std::process::id())));
+        fs::write(&partial,storage::encode(&kept)?).and_then(|()|fs::rename(&partial,&path)).map_err(|error|format!("{} could not be written: {error}",path.display()))?;
+        Ok(())
+    }
+}
+
 pub fn write(root:&Path,kept:&[Decision])->Result<()> {storage::write_binary(&path(root),&kept.to_vec())}
 /// The decisions kept beside a run; none where the run was saved without them.
 pub fn read(root:&Path)->Result<Vec<Decision>> {
     let stored=path(root);
     if stored.exists() {storage::read_binary(&stored)} else {Ok(Vec::new())}
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::ids::PlayerId;
+
+    fn want(from:u32,to:u32)->Want {Want {player:PlayerId(0),from:SimTime(from),to:SimTime(to)}}
+    const DAY:u32=MINUTES_PER_DAY;
+
+    fn decision(minute:u32)->Decision {
+        Decision {time:SimTime(minute),player:PlayerId(0),recorded:minute,method:None,action:a2_protocol::Action::Explore,options:Vec::new(),open:0,held:None,careers:Vec::new(),beliefs:Vec::new(),owed:Vec::new()}
+    }
+
+    #[test]
+    fn replayed_decisions_are_read_back_only_by_the_build_and_run_and_wants_that_replayed_them() {
+        let root=std::env::temp_dir().join(format!("a2-replayed-decisions-{}",std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let (wants,kept)=([want(100,200)],vec![decision(150)]);
+        assert!(Replayed::read(&root,"build","run",&wants).unwrap().is_none(),"nothing is kept before a replay");
+        Replayed::keep(&root,"build","run",&wants,&kept).unwrap();
+        assert_eq!(Replayed::read(&root,"build","run",&wants).unwrap(),Some(kept.clone()));
+        assert!(Replayed::read(&root,"another build","run",&wants).unwrap().is_none());
+        assert!(Replayed::read(&root,"build","another run",&wants).unwrap().is_none());
+        assert!(Replayed::read(&root,"build","run",&[want(100,201)]).unwrap().is_none());
+        std::fs::write(root.join(REPLAYED_FILE),b"damaged").unwrap();
+        assert!(Replayed::read(&root,"build","run",&wants).unwrap_err().to_string().contains("damaged"));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn replay_skips_days_no_want_touches_and_stops_at_the_last_minute_wanted() {
+        let wants=[want(2*DAY+100,2*DAY+500),want(5*DAY+10,5*DAY+20)];
+        assert_eq!(stretches(&wants,8),[Stretch {first_day:2,until:SimTime(2*DAY+501)},Stretch {first_day:5,until:SimTime(5*DAY+21)}]);
+    }
+
+    #[test]
+    fn replay_runs_whole_the_days_a_want_crosses_and_cuts_a_long_run_into_stretches() {
+        // A want from day 1 into day 2 needs all of day 1; consecutive wanted days are one stretch until it is too long.
+        let crossing=[want(DAY+1300,2*DAY+60)];
+        assert_eq!(stretches(&crossing,8),[Stretch {first_day:1,until:SimTime(2*DAY+61)}]);
+        let every_day:Vec<Want>=(0..5).map(|day|want(day*DAY+10,day*DAY+20)).collect();
+        assert_eq!(stretches(&every_day,2),[Stretch {first_day:0,until:SimTime(DAY+21)},Stretch {first_day:2,until:SimTime(3*DAY+21)},Stretch {first_day:4,until:SimTime(4*DAY+21)}]);
+        assert_eq!(stretches(&[],8),[]);
+    }
 }

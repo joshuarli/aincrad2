@@ -1,15 +1,15 @@
-# Release format 1
+# Release format
 
-`a2-release` defines an immutable directory artifact shared by Cardinal and
-Worldlab. It has no normal or build dependency on Cardinal, Worldlab, analysis,
-or the simulation. Pack owners retain their existing encodings and version
-constants. Packaging alone changes neither a pack format nor the causal world
-hash. This document describes the implemented contract; acceptance evidence and
-commands actually run belong in the milestone evidence packet.
+`a2-release` (`crates/release`) defines the immutable directory artifact that Cardinal produces
+([RELEASE-PRODUCER.md](RELEASE-PRODUCER.md)) and Worldlab consumes ([RELEASE-WORLDLAB.md](RELEASE-WORLDLAB.md)).
+It depends on no Cardinal, Worldlab, analysis or simulation code. Pack owners keep their own encodings and
+version constants; packaging changes neither a pack format nor the causal world hash.
 
-The directory contains exactly these nine regular files, with no symlinks:
+The directory holds exactly these nine regular files and nothing else (no symlinks, nested directories,
+compression or extra files). Roles are a closed roster, in identity order; each path is the fixed filename.
+Every format constant below is the version a reader enforces; the code is the table of record.
 
-| Role, in identity order | Path | Version owner |
+| Role | Path | Version constant |
 | --- | --- | --- |
 | manifest | `release.json` | `a2_release::RELEASE_FORMAT` |
 | build-inputs | `build-inputs.json` | `a2_release::BUILD_INPUTS_FORMAT` |
@@ -21,286 +21,144 @@ The directory contains exactly these nine regular files, with no symlinks:
 | codex | `codex.pack` | `a2_content::codex::CODEX_FORMAT` |
 | telling | `telling.pack` | `a2_content::telling::TELLING_FORMAT` |
 
-Payload roles and paths form a closed roster. Every path is the corresponding
-fixed filename. Absolute paths, traversal, nested directories, extra files,
-directory entries, duplicate roles, arbitrary hooks and compression are refused.
-Build provenance outside identity belongs beside this directory, not inside it.
+Build provenance outside identity (timings, logs) belongs beside the directory, not in it.
 
 ## Manifest and identity
 
-The Rust schema has these fields, all required unless their type is explicitly
-optional:
+`ReleaseManifest { release_format, release_id, core }`. `core` is `ReleaseCore { engine_requirement:
+EngineDescriptor, origin: ReleaseOrigin { class, recipe_digest }, entries: [PayloadEntry] }`. An entry is
+`{ role, path, length_decimal, blake3, format_version }` and entries follow the role order of the table
+(the eight payload roles; the manifest does not list itself). `EngineDescriptor` is
+`{ engine_contract_version, semantics_source_id, required_causal_features, supported_time_contract }`.
+Fields are exact: unknown, missing or duplicate keys (recursively, after escape decoding) are refused, and
+a parser must consume its whole input. Optional fields may hold `null`.
 
-```text
-ReleaseManifest {
-  release_format: u32,
-  release_id: Digest,
-  core: ReleaseCore {
-    engine_requirement: EngineDescriptor {
-      engine_contract_version: u32,
-      semantics_source_id: Digest,
-      required_causal_features: [String],
-      supported_time_contract: String
-    },
-    origin: ReleaseOrigin { class: "authored", recipe_digest: Digest },
-    entries: [PayloadEntry {
-      role: PayloadRole, path: String, length_decimal: String,
-      blake3: Digest, format_version: u32
-    }]
-  }
-}
-```
-
-`Digest` is 32 bytes encoded as exactly 64 lowercase hexadecimal characters.
-Lengths are canonical decimal strings: digits only, no sign or leading zero,
-except `"0"`, and within `u64`. Entries follow the role order in the table.
-Causal feature names are nonempty, sorted and unique.
-
-Release identity is BLAKE3 over the byte prefix
-`aincrad2-release-core-v1` followed by one NUL byte and the canonical core JSON.
-The release ID and the manifest's own byte digest are separate: the latter
-identifies the actual retained `release.json` bytes, including any whitespace.
-Equivalent accepted manifest object orderings produce the same release ID.
-Every payload's digest is over its exact complete file bytes.
-
-Canonicalization follows [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785.html)
-on the declared integer-only schema. Object
-keys sort by UTF-16 code units; arrays retain order; strings use JSON escaping
-without Unicode normalization; output has no whitespace. Numbers must be exact
-integers within `-(2^53-1)..=(2^53-1)`. Release schema numbers are narrower than
-that; file lengths and wider calibration identity inputs are strings. The
-encoder rejects floating numbers and integers outside this range. It is not a
-general floating-number RFC 8785 implementation. Tests pin literal canonical
-bytes, Unicode string escaping, and UTF-16 key order.
-
-All three JSON files reject duplicate keys recursively, including keys equal
-after escape decoding. Their typed schemas reject unknown and missing required
-fields, and each parser requires complete input consumption. Optional Rust
-fields may contain `null`; they do not silently invent provenance.
+- `Digest`: 32 bytes as 64 lowercase hex characters. Lengths are canonical decimal strings (no sign, no
+  leading zero except `"0"`, within `u64`). Causal feature names are nonempty, sorted, unique.
+- **Release ID** is BLAKE3 over `aincrad2-release-core-v1`, one NUL byte, then the canonical core JSON.
+  The manifest's own byte digest is separate: it identifies the retained `release.json` bytes. Payload
+  digests cover each file's exact bytes.
+- **Canonical JSON** follows [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785.html) on an integer-only
+  schema: keys sort by UTF-16 code unit, arrays keep order, no whitespace, no Unicode normalization,
+  integers within +/-(2^53-1). The encoder rejects floats and larger integers, and is not a general RFC
+  8785 implementation; file lengths and wide calibration inputs are strings. Tests pin literal bytes.
+- **Origin class** is closed to `authored`. There is no legacy import; an `imported-legacy` label is
+  rejected. Preserved older runs need their preserved executable.
 
 ## Recipe and calibration report
 
-`BuildInputs` contains `format`, `sources`, ordered `overlays`,
-`calibration_digest`, optional `players` and `floors`, optional
-`development_variant`, and `producer`.
-A source is `{path, blake3}` with a safe logical repository-relative path.
-Sources within one group are sorted and unique. An overlay group is
-`{name, sources}`; the outer overlay order is preserved.
+`BuildInputs` (`build-inputs.json`): `format`, `sources`, ordered `overlays`, `calibration_digest`,
+optional `players` and `floors`, optional `development_variant`, and `producer`. A source is
+`{path, blake3}` with a safe logical repository-relative path; sources in a group are sorted and unique.
+An overlay group is `{name, sources}` and the outer overlay order is preserved. The recipe digest
+(`origin.recipe_digest`) is BLAKE3 of the canonical `BuildInputs` JSON.
 
-`ProducerIdentity` contains `semantics_source_id`, `producer_source_id`,
-optional `source_commit`, `dirty`, and `toolchain`. If Git is unavailable,
-`source_commit` is null and the dirty flag does not claim known-clean provenance.
-Both source digests are still computed from the actual bytes. Producer identity
-includes compiler sources even when an edit happens to preserve emitted packs.
-Dirty-source artifacts remain laboratory artifacts; this format supplies no
+`ProducerIdentity`: `semantics_source_id`, `producer_source_id`, optional `source_commit`, `dirty`,
+`toolchain`. Without Git, `source_commit` is null and `dirty` claims no clean provenance; both source
+digests are still computed from bytes. Dirty artifacts are laboratory artifacts: this format supplies no
 production qualification or publisher trust.
 
-The recipe digest is BLAKE3 of canonical `BuildInputs` JSON.
-`EffectiveCalibration` format 2 contains `format`, `calibration_digest`,
-`calibration_identity_hex`, `calibration_description`, the required complete typed
-`profile` and its domain-separated `profile_digest`, world and battle fingerprints, effective `players`,
-and ordered effective `floors`. The hexadecimal identity records all bytes
-returned by the selected `Calibration::identity_bytes()`, including every
-selected calibration control. Its digest must match the recipe and its
-effective pack identities/population/floor roster must match the six-pack set.
-Explicit population and highest-floor selections in the recipe must also match
-the frozen population and highest selected floor.
-The description is deterministic pretty Debug output from the same selected
-typed calibration. It shows control names and values for review, is required
-to be nonempty and within the report byte budget, and is informational rather
-than a parser-stable input format. The identity bytes remain authoritative for
-the selected input. This report never reapplies calibration to loaded content. Detailed mechanics
-remain authoritative in the world and battle packs.
+`EffectiveCalibration` (`effective-calibration.json`): `format`, `calibration_digest`,
+`calibration_identity_hex`, `calibration_description`, the complete typed `profile` with its
+domain-separated `profile_digest`, `world_fingerprint`, `battle_fingerprint`, effective `players` and
+sorted effective `floors`. The identity hex is all of `Calibration::identity_bytes()` and must hash to
+`calibration_digest`, which must equal the recipe's. Fingerprints, population and floor roster must match
+the packs, and explicit `players`/`floors` in the recipe must match the frozen population and highest
+floor. The description is deterministic pretty Debug output for review (nonempty, within the JSON payload
+limit); it is informational, not a parse-stable input. The report is never reapplied to loaded content.
 
-`DevelopmentVariant` is a closed record of existing laboratory transforms:
-`{format: 1, baseline_world_overlays, numeric_override, disabled_subsystems}`.
-Baseline overlays retain the exact ordered source groups used for the baseline
-world that compiled shared battle/narration packs. Top-level overlays describe
-the candidate world's source recipe. A numeric override records
-the resolved `canonical_selector` and its canonical signed-i64 `value_decimal`
-string. The selector must be bounded, nonempty, and end in a canonical
-`.arg[index]` or `.prop[name]` slot; archive loading does not resolve it against
-source. Disabled subsystems are the existing `eating`, `leisure`, `medicine`,
-`shelf`, `styles`, `cast`, and `gossip` cases. Duplicates are rejected and the
-actual supplied order is retained. Ordinary source builds record null. The
-record participates in recipe identity, but the loader never executes a
-numeric edit or an ablation: the resulting pack bytes are already frozen.
-
-The origin class is closed to `authored`. There is no legacy import operation;
-an `imported-legacy` label is rejected rather than implying reconstructed
-provenance. Preserved older runs require their preserved executable.
+`DevelopmentVariant` is `{format, baseline_world_overlays, numeric_override, disabled_subsystems}`, a
+closed record of laboratory transforms already applied to the frozen packs. The loader never executes it.
+`numeric_override` is `{canonical_selector, value_decimal}`: a bounded selector ending in `.arg[index]` or
+`.prop[name]` and a canonical signed-`i64` string. Disabled subsystems are the `Subsystem` enum
+(`eating`, `leisure`, `medicine`, `shelf`, `styles`, `cast`, `gossip`); duplicates are rejected and
+order is kept. Ordinary builds record null. `baseline_world_overlays` holds the ordered source groups of
+the baseline world that compiled the shared battle and narration packs; top-level `overlays` describe the
+candidate world. Transforms apply in this order: source overlays, numeric override, population/floor
+selection, subsystem removal.
 
 ## Engine compatibility
 
-`tools/engine_identity.rs` is the shared build-time routine invoked by the
-release crate's build script. It hashes sorted logical paths, framed path and
-file lengths, and current file bytes for all Rust sources and manifests in
-base, content, protocol, model, agent, sim and battle. The closure also includes
-the root manifest, dependency lock, pinned toolchain, Cargo configuration,
-numeric envelope, identity helper itself, actual compiler version, encoded
-rustc flags and Cargo target triple. The target distinguishes architecture and
-target-dependent configuration even when source files and toolchains match.
-The causal feature selection is explicitly empty today: optional
-simulation features only instrument allocations or memory. Introducing a
-causal feature requires changing both the identity input and runtime descriptor.
+`tools/engine_identity.rs`, invoked by the release crate's `build.rs`, emits two digests.
 
-The producer digest extends that closure with Cardinal, battle-text, story,
-release and Worldlab authoring sources. Worldlab stays outside the causal
-engine closure. Its existing battle-template alias is identified by the logical
-link path and declared relative destination; every target file's bytes also
-enter the producer closure. Retargeting the alias or adding other source links
-fails explicitly. Causal source links remain unsupported. Directory and file Cargo rerun directives include additions
-and removals. No absolute path, wall-clock time, selected Cargo profile, or
-Worldlab `authoring` switch enters engine identity. Cross-profile equivalence
-still requires recorded parity evidence; source identity is not proof of it.
-Source archives without Git remain describable. Commit and dirty status are
-supplementary build provenance, not the semantics digest.
+- **Semantics source ID** (`EngineDescriptor::semantics_source_id`): sorted logical paths, framed lengths
+  and bytes of every `.rs` and `.toml` file in the crates listed in `CAUSAL_CRATES` (that list is
+  authoritative), plus the root `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`,
+  `docs/NUMERIC-ENVELOPE.md`, `.cargo/config.toml` when present, the identity helper itself, the rustc
+  version, encoded rustc flags, the Cargo target triple and the empty causal feature set. No absolute
+  path, clock, Cargo profile or Worldlab `authoring` switch enters it. Editing the numeric envelope
+  document therefore changes engine identity.
+- **Producer source ID** extends that closure with the `PRODUCER_CRATES`. Worldlab's one declared
+  battle-template alias is identified by its link path and destination plus the target files' bytes;
+  retargeting it or adding any other source symlink fails the build.
 
-Engine contract 1 uses `checked-u32-minutes-subminute-millis-v2`: checked minute
-arithmetic and a validated fraction below 60,000 milliseconds. Authoritative loading compares
-the complete descriptor, including causal features and time contract, with
-the host. Matching pack formats alone never establish matching engines.
-The actual runtime executable digest remains a separate run-metadata field.
+Commit and dirty status are supplementary provenance, not part of the semantics digest. Source archives
+without Git remain describable. Cross-profile equivalence still needs recorded parity evidence; identical
+source identity is not proof of it.
+
+The causal feature set is empty: the optional simulation features only instrument allocation and memory.
+A future causal feature must enter both the identity input and the runtime descriptor. The time contract
+is `a2_release::TIME_CONTRACT` (checked `u32` minutes plus a validated sub-minute fraction below 60,000
+ms). Authoritative loading compares the complete descriptor with the host's; matching pack formats alone
+never establish matching engines. The executable's own digest is a separate run-metadata field.
 
 ## Bounded loading and validation
 
-Current format-1 acceptance limits are:
+Acceptance limits are the constants in `crates/release/src/lib.rs`: `MAX_MANIFEST_BYTES`,
+`MAX_JSON_PAYLOAD_BYTES`, `MAX_PACK_BYTES`, `MAX_TOTAL_PAYLOAD_BYTES` and `DECODE_LIMITS` (items per
+container, items across all six packs, decoded string bytes, nesting depth). They bound loading; they
+are not simulation capacities. Byte size alone does not bound cardinality, which is why the decode
+budget exists.
 
-| Input or decoded quantity | Limit |
-| --- | --- |
-| manifest bytes | 65,536 |
-| each JSON payload | 8,388,608 |
-| each pack | 33,554,432 |
-| all payload bytes combined | 134,217,728 |
-| each decoded sequence/map, including tuple fields | 65,536 items |
-| all decoded containers across six packs | 2,000,000 items |
-| aggregate decoded string/buffer bytes | 67,108,864 |
-| active nested Serde calls | 128 |
+Order of work: bound and parse the manifest; verify strict schema and core identity; check the exact
+regular-file roster; read each payload within its bound; check length and digest; decode the same retained
+buffers. No file is reopened between hashing, decoding and archival copying. Every pack decoder must
+consume its whole body and keeps its own magic, format and embedded identity checks.
 
-These are loader acceptance limits, not simulation capacities. The bounded
-portability seed-1 retained packs measured on 2026-10-10 are: world 495,821 B,
-battle 187,144 B, narration 159,129 B, story 155,014 B, codex 4,592,891 B,
-and telling 82,128 B. The largest encoded payload fits the per-pack bound with
-more than sevenfold headroom. A complete producer artifact built with six people
-and one selected floor on 2026-10-10 used 327,551 decoded container items and
-5,329,982 string bytes, about 16.4% and 7.9% of the aggregate limits. Its release
-ID is `5cc552166c178e5b900f22a91c04873239d4dfa66ddbc3b24482bd617f3b5894`;
-the producer's build-time engine source ID is
-`639904da4928970784fd9ea58a9b2298c77ac463214bdd8589851599074ee1ca`.
-The fixture and inspection are retained in `.work/m1-producer-release.a2` and
-`.work/m1-producer-inspection.json`. This was an interim implementation artifact
-before the required description and development metadata fields were added;
-the current strict schema rejects it. It is preserved as evidence of the
-executed earlier tests, with the later fixture recorded separately. Byte size alone does not establish
-cardinality, and these aggregate measurements do not establish the maximum
-individual container size or nesting depth.
+`a2_base::decode` ignores untrusted container size hints, charges actual elements (options, newtypes,
+enum variants and zero-size elements included) before constructing them, and shares cardinality, string
+and depth budgets across packs. Exceeding a limit is a typed failure, never a fallback. It bounds
+decoded cardinality and string bytes, not allocator heap.
 
-The later described artifact `.work/m1-release-described.a2` has release ID
-`ed711361c9eccd94c7574f861e7adab4ab695c33d9ddae3797adea07848bd85b`,
-engine source ID
-`ac6479978395acd474dfd9fda2c25692942f1544ef4bbcac166138cc4df87bef`,
-and producer source ID
-`d3b9c74706910bf59c4b4d0d6b9947a34392844173ab9dea416d603f55c3589c`.
-It records dirty source based on commit
-`cd0f5037211990c5d4db5fe44bc7aabbe9210ad7`, rustc
-`1.100.0-nightly (574ff7d98 2026-09-14)`, six people and floor 1. Its nine files
-total 6,015,881 B, including a 32,626 B calibration description. Its six pack
-sizes match the earlier six-person artifact. Bounded decoding measured
-327,551 container items and 5,329,982 string bytes for this artifact as well.
-This artifact predates the target
-identity input and later source integration; tests may inspect it or use its
-declared descriptor for loader checks, but it does not establish execution
-compatibility with a subsequently rebuilt host.
+Validation then runs, always, in full: world integrity and runtime reconstruction; battle structure; the
+world/battle bridge (calibration-stamp equality, mirror coverage, equipment families and slots,
+conditions, work profiles, boss mappings); and presentation (fingerprints, IDs and shapes, required
+narration and telling assets, codex links, reconstruction of the story program). A self-consistent
+artifact is not thereby trusted for production.
 
-The loader bounds the manifest before parsing, checks strict schema and core
-identity, verifies the exact regular-file roster, bounds payload reads, checks
-lengths and byte digests, then decodes the same retained verified buffers.
-No file is reopened between hashing and decoding or archival copying.
-Each pack decoder requires complete body consumption. All pack owners retain
-their magic, format and embedded identity checks.
+The artifact root and payloads must be regular filesystem objects; Linux opens payloads with
+`O_NOFOLLOW`. The parent directory is a trusted local boundary: there is no portable directory-relative
+open, so callers must not publish into an adversarially mutable parent. Atomic publication is the
+producer's job.
 
-`a2_base::decode` suppresses untrusted container allocation hints, charges
-actual nested elements before constructing them, and shares cardinality,
-string and nesting budgets across packs. Options, newtypes and enum variants
-participate. Zero-size element types are counted. Exceeding a limit is a typed
-failure, not an allocation request or fallback. The budget bounds decoded
-cardinality and string bytes; it does not claim an exact allocator heap bound.
+## API and failures
 
-World integrity validation precedes indexed runtime reconstruction. Full native
-world validation is unconditional for a release, regardless of source metadata
-or retired definitions. Battle structural validation precedes bridge checks.
-The pure world/battle checker preserves calibration-stamp equality, mirror
-coverage, equipment families/slots, conditions, work profiles and boss mappings.
-Presentation validation checks fingerprints, IDs and shapes, required narration
-and telling assets, codex links, and reconstruction of the checked story program.
+- `LoadedPacks::new` takes the six owned packs, validates the set and builds the story program. Its
+  fields are private so one member cannot be swapped.
+- `inspect(path) -> InspectedRelease`: validated packs, metadata and retained verified bytes, without
+  claiming this engine reproduces the history. `into_execution(host)` checks the engine descriptor and
+  returns `LoadedRelease`; `load(path, host)` does both. `LoadedRelease::from_packs` is the construction
+  path for both source authoring and artifact production (there is no source-directory fallback): it
+  canonicalizes recipe, report and manifest under the current engine descriptor, then decodes the encoded
+  buffers through the same bounded path.
+- `write_to` creates a new private directory from the retained bytes; it never overwrites a destination
+  or rereads sources. `decode_usage` reports decoded items and string bytes for inspection only.
+- `ReleaseError` (`crates/release/src/error.rs`) has a variant for each failure class: unsupported
+  release, development-variant or pack format; invalid JSON or manifest; duplicate field or role; missing,
+  undeclared or unsafe payloads; input and decode limits; length, digest and core-identity mismatch;
+  trailing pack bytes; invalid runtime content; cross-pack link failures; engine mismatch; contextual I/O.
 
-The artifact root and payloads must be regular filesystem objects. Linux payload
-opening also uses `O_NOFOLLOW` against final-component symlink replacement.
-The directory's parent is a trusted local filesystem boundary: this API does
-not provide a portable directory-handle-relative open operation against a
-concurrently renamed parent. Identity still uses the same bounded bytes read
-from each opened file. Callers must not publish into an adversarially mutable
-parent directory. Atomic publication belongs to the producer, which builds a
-private complete stage before making it visible.
+## Ownership and determinism
 
-## Shared API and failure types
+The world is the sole owner of live simulation state. A `LoadedRelease` owns immutable verified bytes and
+the validated pack set; a saved run copies it. These are static inputs, never player observations.
+Validation and identity computation read explicit values without observable mutation; filesystem reads,
+staging and publication are separate tool operations. Loading performs no calibration, tuning, scheduling
+or RNG draws, and execution keeps the world's existing mutation, event and RNG order. Limits fail with
+named errors and never drop fields or change gameplay. Local publication is exclusive and atomic for
+cooperating producers; it is not a registry or durability protocol.
 
-`LoadedPacks::new` takes all six owned pack values and validates the complete
-set before returning private shared pack values and a checked story program.
-`LoadedRelease::from_packs` adds canonical recipe/report/manifest bytes under
-the current engine descriptor, then applies the same bounded decoding path to
-the encoded pack buffers. Both source authoring and artifact production
-use this shared construction path. There is no source-directory fallback.
-
-`inspect(path)` returns an immutable `InspectedRelease` with validated packs,
-metadata and retained verified bytes. This allows compatible stored content to
-be read without claiming that the current engine reproduced its history.
-`into_execution(host)` checks engine compatibility and returns `LoadedRelease`;
-`load(path, host)` performs both operations. Fields are private and getters
-borrow immutable values. `decode_usage` reports aggregate decoded container
-items and string bytes as informational inspection measurements; it is not
-part of causal state or release identity. `write_to` creates a new private directory from the
-retained bytes; it never overwrites a destination or rereads source files.
-
-Typed errors distinguish unsupported release/pack formats, invalid JSON/schema,
-duplicate fields/roles, missing or undeclared payloads, unsafe paths, input and
-decode limits, length/digest/core mismatches, trailing pack bytes, structural
-content failures, cross-pack link failures, engine mismatch and contextual I/O.
-Digests detect mismatch; a self-consistent artifact still undergoes every
-structural/runtime check and is not thereby trusted for production.
-
-## Ownership and deterministic boundary
-
-The world remains the sole owner of live simulation state. `LoadedRelease` owns
-immutable, verified payload bytes and the validated six-pack set; a saved run
-copies that retained release. These are authoritative static inputs, never
-additional player observations or another owner of the live world.
-
-`validate_runtime`, cross-pack link checks and canonical identity computation
-read explicit values and return results without observable state mutation.
-Filesystem reads, staging and publication are separate native tool operations.
-Validation uses the same retained bytes that were hashed, before indexes are
-used or a world is created. Private loaded-pack fields prevent replacing one
-member of a validated set. Read-only inspection and engine-authorized execution
-have distinct result types.
-
-Compilation preserves ordered overlays and existing development-transform order.
-Artifact loading performs no calibration, tuning, event scheduling or RNG draws.
-Execution keeps the existing world and battle mutation, event and RNG order.
-Build staging lives until publication or failure; decoded data and verified bytes
-live with the release, with shared immutable ownership and no recycled handles.
-
-The boundary holds no pending simulation events or decisions. Byte, element,
-string and depth limits bound artifact ingestion and fail with named errors;
-they never drop a field or substitute gameplay behavior. Runtime storage and
-simulation progress retain their existing contracts. Local publication is
-exclusive and atomic for cooperating producers; it is not a registry or a
-production durability protocol.
-
-The deterministic oracle is the equivalent source-based execution under the
-same engine. Producer relocation/overlay tests, codec and validator negatives,
-source/artifact state comparisons, saved-run replay and the compiler-free graph
-guard check this boundary. Executed counts, storage measurements and supported
-build profiles belong in the evidence packet. No throughput or memory advantage
-is claimed. Legacy import, publisher trust, production promotion, remote
-registries and live-world scheduling changes remain unsupported here.
+The deterministic oracle is source-based execution under the same engine. Checks: producer relocation and
+overlay tests, codec and validator negatives, source/artifact state comparison, saved-run replay, and the
+compiler-free graph guard (`crates/worldlab/tests/consumer_graph.rs`). Legacy import, publisher trust,
+production promotion and remote registries are unsupported.

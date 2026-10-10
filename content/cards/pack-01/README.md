@@ -51,8 +51,8 @@ left out or changed and why.
 
 ## State at the original import
 
-The following observations describe the original imported pack. Current production
-review and qualification are tracked in `docs/battle/STATUS.md`:
+The following observations describe the original imported pack, not the current
+production content (re-measure with `battlelab sweep` and `worldlab batch`):
 
 - **Not calibrated.** Three level-10 adventurers kill two level-10 Trembling Oxen in
   200 of 200 fights without a death. Creature numbers are derived by rule from the

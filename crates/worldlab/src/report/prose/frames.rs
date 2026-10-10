@@ -189,7 +189,7 @@ pub fn measure(report:&mut Report) {
             if holes(frame).iter().any(is_count) {counted+=1;}
             if let Some(failure)=judge(frame) {
                 wrong+=1;
-                if shown.len()<8 {shown.push(format!("{}:{} at {}: {:?}",frame.file,frame.line,failure.count,failure.rendered));}
+                if shown.len()<64 {shown.push(format!("{}:{} at {}: {:?}",frame.file,frame.line,failure.count,failure.rendered));}
             }
         }
         counted_total+=counted as usize;wrong_total+=wrong as usize;
