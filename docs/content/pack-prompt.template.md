@@ -188,8 +188,8 @@ floors the same.
   long for one message, stop at the end of a card, close the JSON properly, and continue
   in the next message with a **new object with the same `part`** and the remaining cards.
 - Every card is an object with `"card": "<kind>"` and exactly the fields of that kind.
-  **Every field is required**; where the schema allows `null` or an empty list, write
-  `null` or `[]`. No comments, no trailing commas, no extra fields, no `...`.
+  **Every field is required**; where the format says "or null" or a list may be empty,
+  write `null` or `[]`. No comments, no trailing commas, no extra fields, no `...`.
 - **Ids** are lowercase words joined by hyphens, unique within their kind across the
   whole pack and against the inventory. Refer to things only by id. A cue id used in a
   `tell` is defined by using it; reuse one cue id for the same sight everywhere.
@@ -200,13 +200,9 @@ floors the same.
   body plan, a doctrine, moves, drops and at least three verbs; every boss phase uses
   only moves its creature has.
 
-### Schema
+### Format
 
-The exact shape of a part. Field descriptions carry the scales.
-
-```json
-{{SCHEMA}}
-```
+{{FORMAT}}
 
 ### Example
 

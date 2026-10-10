@@ -33,7 +33,6 @@ blake3 = { version = "1.8", default-features = false }
 miniz_oxide = { version = "=0.8.8", default-features = false, features = ["with-alloc"] }
 
 # JSON Schema of the content-card format; only a2-cards uses it
-schemars = { version = "1.2", default-features = false, features = ["derive", "std"] }
 
 # Lookup-only indexes keep their output order explicit and use the default hasher.
 hashbrown = { version = "0.17.1", default-features = false, features = ["default-hasher", "inline-more"] }

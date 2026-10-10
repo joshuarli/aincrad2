@@ -354,7 +354,7 @@ hash with a native one, and Cardinal's compile is inside what must repeat.
 Removed: the browser build (`crates/wasm`, `wasm-bindgen`, `web/`), the MCP server, the TypeScript toolchain and
 contract generation (`ts-rs`, generated TypeScript and JSON Schema, `cargo xtask codegen`). `a2-protocol` stays
 plain Rust types: the boundary between simulation and controllers, heuristic agents and the text client.
-`schemars` is kept only where a Rust-owned JSON Schema is printed (card format; calibration profile, D86).
+No JSON Schema is generated: `schemars` is gone, and with it the calibration profile schema and the card schema. Validation lives in Rust (the profile checks in `Calibrator::validate`, the card checks in `a2-cards`); the card format the pack prompt shows is `docs/content/card-format.md`, kept by hand and tested against the card types.
 Reason: nothing consumed them and each cost a build, a toolchain and gates. Cost: no cross-language contract
 keeps a second protocol implementation honest, no external AI controller exists (external players are the text
 client and scripted inputs), and nothing checks the simulation compiles for a browser.

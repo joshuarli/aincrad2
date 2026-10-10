@@ -1,0 +1,417 @@
+The exact shape of a part. A part is one JSON object:
+
+- `part` (string): `shared`, or `floor-01` to `floor-10`.
+- `cards` (list of cards): the cards of the part, each one of the kinds below.
+
+Rules that hold everywhere:
+
+- Every card is an object with `"card": "<kind>"` and exactly the fields listed for that
+  kind. A field that is not listed is refused, and so is a card kind that is not listed.
+- Every field is written. A field described as "or null" is written as `null` when it has
+  no value; a list with nothing in it is written as `[]`.
+- Integers are whole numbers within the stated range; there are no decimals anywhere.
+  Share and chance fields are permille (0 to 1000 unless stated).
+- Ids and references are lowercase words joined by hyphens.
+- Choosing among named values: the value is one of the words listed, spelled exactly.
+
+Value ranges by integer width, used below: `u8` 0 to 255, `u16` 0 to 65535, `u32` 0 to
+4294967295, `i8` -128 to 127, `i32` -2147483648 to 2147483647.
+
+## `floor` card
+
+One per floor.
+
+- `id` (string): `floor-01` to `floor-10`.
+- `floor` (u8): the floor number.
+- `name` (string)
+- `theme` (Theme, below)
+- `summary` (string): two or three sentences: what the floor is like to live and fight on.
+- `level_min` (u8): level of the weakest thing that lives here.
+- `level_max` (u8): level of the strongest.
+- `towns` (list of strings): zone ids of its towns and villages.
+- `labyrinth` (string): zone id of its labyrinth.
+- `boss` (string): boss id.
+- `field_bosses` (list of strings): monster ids.
+
+## `zone` card
+
+- `id` (string)
+- `floor` (u8)
+- `name` (string)
+- `kind` (one of `town`, `village`, `field`, `forest`, `cave`, `ruin`, `swamp`, `mountain`, `water`, `dungeon`, `labyrinth`, `boss-room`, `hidden`)
+- `safe` (boolean): nothing attacks here and people can rest.
+- `hidden` (boolean): has to be found before anyone can go there.
+- `level_min` (u8)
+- `level_max` (u8)
+- `description` (string)
+- `connects` (list of Connection)
+- `encounters` (list of Encounter)
+- `encounters_per_hour` (u8): how many encounters an hour of hunting here meets; 0 where nothing is met.
+- `inn_price` (u32 or null): Col for a night at the inn; null where there is none.
+
+## `weapon-type` card
+
+A kind of weapon: what it is to fight with one, and the techniques it gives.
+
+- `id` (string)
+- `name` (string)
+- `plural` (string)
+- `hands` (u8): 1 or 2.
+- `reach` (one of `short`, `medium`, `long`)
+- `channels` (list of damage kinds, see Damage kinds)
+- `identity` (string): one sentence: what choosing this over the others gets and costs.
+- `basic_move` (string): move id of the plain attack anyone holding one can make.
+- `moves` (list of strings): move ids.
+- `first_floor` (u8): floor on which the first weapon of the type can be had.
+
+## `weapon` card
+
+- `id` (string)
+- `name` (string)
+- `type` (string): weapon type id.
+- `floor` (u8)
+- `rarity` (Rarity)
+- `power` (u8): tier, 1 to 12. The Recruit's Practice Blade is 1, a first-floor shop sword 2, the first floor's rare quest blade 3. A floor's shop weapons sit about one above its number, its rare finds one more, a boss's reward two more.
+- `channel` (damage kind)
+- `accuracy` (i8): added to every attack's accuracy, -20 to 20.
+- `penetration` (u16): share of armor this weapon ignores, permille.
+- `durability` (u16)
+- `encumbrance` (u8): 0 (a knife) to 20 (a great hammer).
+- `upgrade_cap` (u8): highest `+N` a smith can bring it to.
+- `buy_price` (u32 or null)
+- `sell_price` (u32)
+- `sources` (list of Source)
+- `flavor` (string)
+
+## `armor` card
+
+- `id` (string)
+- `name` (string)
+- `floor` (u8)
+- `rarity` (Rarity)
+- `slot` (one of `head`, `torso`, `arms`, `legs`, `shield`, `cloak`)
+- `class` (one of `cloth`, `leather`, `hide`, `mail`, `scale`, `plate`)
+- `protection` (Protection)
+- `coverage` (u16): share of blows to the covered part that meet the armor, permille.
+- `encumbrance` (u8)
+- `durability` (u16)
+- `buy_price` (u32 or null)
+- `sell_price` (u32)
+- `sources` (list of Source)
+- `flavor` (string)
+
+## `move` card
+
+A technique, of a weapon type or of a creature's own body.
+
+- `id` (string)
+- `name` (string): what it is when nobody knows its name: "rapid diagonal cut".
+- `known_as` (string or null): the name it is known by once learned: "Slant". Null for plain attacks.
+- `user` (string): the weapon type that grants it, or `natural` for a creature's own.
+- `kind` (one of `basic`, `skill`, `heavy`, `area`, `defensive`, `mobility`, `utility`)
+- `channel` (damage kind or null)
+- `damage` (u16): damage as permille of the weapon's ordinary blow; 0 for a technique that does none.
+- `accuracy` (i8)
+- `startup` (u16): ticks from starting to landing.
+- `active` (u16): ticks while landing.
+- `recovery` (u16): ticks before the user can act again.
+- `stamina` (u16)
+- `cooldown` (u16): ticks before it can be used again; 0 for none.
+- `aimable` (boolean): can be placed on a chosen part of the body.
+- `area` (boolean): catches everyone in reach rather than one target.
+- `min_proficiency` (u16): skill with the weapon needed to use it, permille.
+- `interruptible` (boolean): a stagger while it is winding up stops it.
+- `effects` (list of Effect)
+- `tells` (list of Tell)
+- `lookalike_of` (string or null): another technique that looks the same until late; null if none.
+- `verbs` (list of strings): verbs a narrator can use for it landing, third person past: "raked", "hewed".
+- `description` (string)
+
+## `status` card
+
+- `id` (string)
+- `name` (string)
+- `tags` (list of strings)
+- `duration` (u16): ticks it lasts when nothing says otherwise.
+- `modifiers` (list of StatModifier)
+- `damage_over_time` (u16): vitality lost every 20 ticks while it lasts; 0 for none.
+- `control` (boolean): stops its bearer from acting. Needs a nonzero `immunity`.
+- `immunity` (u16): ticks after it ends during which it cannot be put on again.
+- `seen_as` (string): how it reads on someone, to finish "X was ___ now".
+
+## `body-plan` card
+
+- `id` (string)
+- `name` (string)
+- `parts` (list of BodyPart): each part comes after the one it hangs from.
+- `notes` (string)
+
+## `monster` card
+
+- `id` (string)
+- `name` (string)
+- `plural` (string)
+- `floor` (u8)
+- `zones` (list of strings): zone ids where it lives.
+- `level` (u8)
+- `role` (one of `fodder`, `skirmisher`, `bruiser`, `pack-hunter`, `ambusher`, `guardian`, `caster`, `swarm`, `elite`, `field-boss`)
+- `body` (string): body plan id.
+- `bulk` (u32): mass against a grown person's, permille: a boar 900, an ogre 4000.
+- `attributes` (Attributes)
+- `natural_weapons` (list of NaturalWeapon)
+- `wears` (list of strings): armor ids it wears.
+- `hide` (Protection or null): its own hide, if it wears nothing.
+- `moves` (list of strings): move ids.
+- `behavior` (Behavior)
+- `group_min` (u8)
+- `group_max` (u8)
+- `resists` (list of ChannelShare)
+- `weak_to` (list of ChannelShare)
+- `breakable` (list of Breakable)
+- `drops` (list of Drop)
+- `col_min` (u32)
+- `col_max` (u32)
+- `world` (WorldStats)
+- `lore` (string): two sentences: what it is and what meeting one is like.
+- `tell` (string): what a fighter who knows it knows: the thing worth being told beforehand.
+- `verbs` (list of strings): verbs for its attacks landing, third person past.
+
+## `boss` card
+
+- `id` (string)
+- `title` (string)
+- `floor` (u8)
+- `room` (string): zone id of the boss room.
+- `creature` (a monster card without its `"card"` field, with the fields of the `monster` card above): the boss as a creature. Its `id` is the boss's own.
+- `phases` (list of Phase)
+- `rumor` (Rumor): what those who were here before wrongly believe about one phase.
+- `reward` (string): what whoever strikes the last blow receives; a weapon, armor or item id.
+- `recommended_party` (u8)
+- `recommended_level` (u8)
+
+## `item` card
+
+- `id` (string)
+- `name` (string)
+- `floor` (u8)
+- `kind` (one of `material`, `consumable`, `quest`, `key`, `trophy`)
+- `rarity` (Rarity)
+- `buy_price` (u32 or null)
+- `sell_price` (u32)
+- `effect` (ItemUse or null): what using it does; null for things that are not used.
+- `sources` (list of Source)
+- `used_for` (string): what people want it for.
+
+## `quest` card
+
+- `id` (string)
+- `name` (string)
+- `floor` (u8)
+- `giver` (string): the zone it is taken in.
+- `summary` (string)
+- `min_level` (u8)
+- `needs` (list of Need)
+- `reward_col` (u32)
+- `reward_xp` (u32)
+- `reward_item` (string or null): weapon, armor or item id.
+
+## `vendor` card
+
+- `id` (string)
+- `name` (string)
+- `floor` (u8)
+- `zone` (string): the zone it stands in.
+- `kind` (one of `general`, `smith`, `armorer`, `apothecary`)
+- `stock` (list of Stock)
+
+## Shared values
+
+Damage kinds: one of `slash`, `pierce`, `blunt`, `fire`.
+
+Rarity: one of `common`, `uncommon`, `rare`, `epic`, `unique`.
+
+## Nested shapes
+
+Each is an object with exactly these fields.
+
+### Theme
+
+- `environment` (string): the one environment the whole floor is: grassland, forest, canals, desert and so on.
+- `climate` (string)
+- `mood` (string)
+- `hazards` (list of strings): what the ground and weather do to a fight here, in plain words.
+
+### Connection
+
+- `to` (string): zone id.
+- `minutes` (u16): travel time.
+
+### Encounter
+
+- `monster` (string): monster id.
+- `count_min` (u8)
+- `count_max` (u8)
+- `weight` (u16): relative likelihood among the zone's encounters.
+
+### Source
+
+Where a thing comes from.
+
+- `how` (one of `shop`, `drop`, `quest`, `boss-reward`, `craft`, `chest`, `starting`)
+- `from` (string or null): the vendor, monster, boss, quest or zone it comes from.
+
+### Protection
+
+How much of a blow of each kind a piece stops, each 0 to 12: cloth 1 to 2, leather and hide 3 to 4, mail 5 to 8 against edges and half that against points and weight, plate 8 to 11.
+
+- `slash` (u8)
+- `pierce` (u8)
+- `blunt` (u8)
+- `fire` (u8)
+
+### Tell
+
+One step of what an onlooker sees before a technique lands.
+
+- `at` (u16): ticks after the technique starts.
+- `cue` (string): cue id; a cue is defined by using it.
+- `looks_like` (string): the cue in words, as a noun phrase: "the axe going up overhead".
+- `specificity` (u8): 1 could be several things, 2 narrows it, 3 is unmistakable.
+
+### Effect
+
+An entry of a move's `effects`: an object with an `"effect"` field naming one of the
+following, and exactly that variant's fields.
+
+- `"effect": "apply-status"`: puts a status on whoever is hit, or on the user.
+  - `status` (string): status id.
+  - `ticks` (u16)
+  - `on_self` (boolean): true to put it on the user.
+  - `chance` (u16): permille.
+- `"effect": "drain"`: takes this much of a gauge from whoever is hit.
+  - `gauge` (string): `stamina`, `poise`, `shock`, `focus` or `morale`.
+  - `amount` (u16)
+- `"effect": "push"`: moves whoever is hit away from the user.
+  - `bands` (u8): how many range bands.
+- `"effect": "summon"`: brings allies into the fight.
+  - `monster` (string): monster id.
+  - `count` (u8)
+- `"effect": "heal"`: gives the user back vitality.
+  - `amount` (u16): permille of vitality.
+
+### ItemUse
+
+The `effect` of an item: an object with a `"use"` field naming one of the following, and
+exactly that variant's fields.
+
+- `"use": "heal"`: gives back hit points.
+  - `amount` (u16)
+- `"use": "cure"`: lifts statuses carrying a tag.
+  - `tag` (string)
+- `"use": "grant"`: puts a status on the user for some ticks.
+  - `status` (string): status id.
+  - `ticks` (u16)
+- `"use": "throw"`: thrown; puts a status on whoever it hits.
+  - `status` (string): status id.
+  - `ticks` (u16)
+
+### StatModifier
+
+- `stat` (string): one of the engine's stats: `rate`, `accuracy`, `evasion`, `guard`, `power`, `perception`, `resolve`, `fleet`, `toughness`, `footing`.
+- `kind` (one of `flat`, `permille`, `stage`)
+- `amount` (i32)
+
+### BodyPart
+
+- `id` (string)
+- `parent` (string or null): id of the part it hangs from; null for the root.
+- `weight` (u16): share of blows that land here among all parts, as a relative weight.
+- `integrity` (u16): how much it takes before it stops working; a man's torso is 100, his hand 18.
+- `tags` (list of strings): from vital, torso, head, sense, limb, arm, hand, leg, wing, tail, horn, shell.
+- `vital_share` (u16): share of damage here that the creature's life also loses, permille.
+- `severable` (boolean)
+
+### Attributes
+
+The six attributes, each 1 to 20. A new adventurer has 6 or 7 in each.
+
+- `might` (u8)
+- `agility` (u8)
+- `endurance` (u8)
+- `perception` (u8)
+- `will` (u8)
+- `experience` (u8): how practised a fighter it is; close to its level.
+
+### NaturalWeapon
+
+- `id` (string)
+- `name` (string)
+- `type` (string): the weapon type whose techniques it uses; creature types are cards like any other.
+- `power` (u8): how hard it hits for a creature of its level, 1 to 10: 5 is ordinary, 8 a brute's main weapon, 2 a nuisance.
+- `channel` (damage kind)
+- `accuracy` (i8)
+- `penetration` (u16): permille.
+
+### Behavior
+
+- `doctrine` (string): an existing doctrine to fight by, from the inventory.
+- `boldness` (u16): 0 (never commits) to 1000 (never holds back).
+- `retreat_below` (u16): share of vitality below which it breaks off, permille; 0 fights to the death.
+- `focus` (one of `nearest`, `weakest`, `threat`)
+- `notes` (string): what it does that the doctrine does not say, in plain words.
+
+### ChannelShare
+
+- `channel` (damage kind)
+- `share` (u16): share of such damage it shrugs off (in `resists`) or takes on top (in `weak_to`), permille.
+
+### Breakable
+
+- `part` (string): a part of its body plan.
+- `drop` (string or null): what breaking it yields, if anything.
+- `disables` (list of strings): move ids it loses with the part.
+
+### Drop
+
+- `item` (string): item id.
+- `chance` (u16): permille per kill.
+- `quantity` (u8)
+
+### WorldStats
+
+The rough numbers the world once used to judge a creature before anyone has fought it. Only the hit points are still read, and only for a floor lord: they set how much more killing it takes than a creature of its level (about 48 hit points a level) and how its phases divide its life. Attack and defense are accepted and not used.
+
+- `hp` (u32)
+- `attack` (u16)
+- `defense` (u16)
+
+### Phase
+
+- `below` (u16): the phase begins when the boss's vitality falls below this share, permille; 1000 for the first.
+- `pattern` (string): what people call what it does in this phase: "Axe and Buckler".
+- `moves` (list of strings): move ids.
+- `adds` (Reinforcement or null)
+- `status` (string or null): a status the phase puts on the boss, if any (an enrage).
+- `behavior` (string): how its fighting changes, in plain words.
+
+### Reinforcement
+
+- `monster` (string): monster id.
+- `count` (u8)
+- `per_raiders` (u8): that many for every this many raiders; 0 for a fixed number.
+
+### Rumor
+
+- `phase` (u8): the phase the old story is about, counted from 1.
+- `believed` (string): the pattern the old story names: one this boss never uses, with its own look-alike techniques.
+- `moves` (list of strings): move ids.
+
+### Need
+
+- `item` (string): item id.
+- `quantity` (u8)
+
+### Stock
+
+- `sells` (string): a weapon, armor or item id.
+- `price` (u32)

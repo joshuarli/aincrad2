@@ -152,7 +152,7 @@ Every command takes tree roots, never single files; `a2-cardinal --help` lists t
 | `build-telling DIR -o OUT`, `telling-gaps DIR` | the telling pack, against the world pack of the same tree; the kinds whose sentences still leave a recorded field unsaid |
 | `release ...`, `calibration ...` | frozen release artifacts and calibration profiles ([RELEASE-PRODUCER.md](RELEASE-PRODUCER.md)) |
 
-The separate `a2-cards` binary provides `inventory`, `cards-schema`, `pack-prompt`,
+The separate `a2-cards` binary provides `inventory`, `pack-prompt`,
 `check-cards` and `import-cards` (below). `make content` and `make battle-content` run the
 builds into `target/content/`. `worldlab` and `battlelab` compile from a tree directly, and
 `worldlab` runs the bridge check before it starts a world.
@@ -198,7 +198,7 @@ these kinds:
 
 - An **arsenal pack** says how the floors are fought: weapon types, techniques, statuses, body
   plans, creatures, bosses, items, quests, vendors and zones (`crates/cards/src/cards.rs`;
-  `a2-cards cards-schema` prints the schema). Parts: `shared` and `floor-01` to `floor-10`.
+  [`docs/content/card-format.md`](content/card-format.md) is its field-by-field format, shown in the pack prompt and checked against the card types by a test). Parts: `shared` and `floor-01` to `floor-10`.
 - A **life pack** says how they are lived on: scales, conditions, habits, traits, pastimes, the
   larder, materials, gear, recipes, books, chests, towns, dwellings and the cast
   (`crates/cards/src/life.rs`). Parts: `shared-rules`, `shared-larder`, `shared-cast` and

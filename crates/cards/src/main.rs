@@ -24,8 +24,6 @@ Usage: a2-cards <COMMAND>
 Commands:
   inventory <WORLD> <BATTLE>
       Print what the world and battle packs already define, as JSON: what a content pack is written against.
-  cards-schema
-      Print the JSON Schema of one part of a content-card pack.
   pack-prompt --world <WORLD> --battle <BATTLE> --template <TEMPLATE> --examples <EXAMPLES>
       Print the prompt that asks for a content-card pack, from its template and what exists now.
       --examples is a directory of example parts shown in the prompt; they must themselves pass the check.
@@ -57,11 +55,10 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 5] = ["inventory", "cards-schema", "pack-prompt", "import-cards", "check-cards"];
+const COMMANDS: [&str; 4] = ["inventory", "pack-prompt", "import-cards", "check-cards"];
 
 enum Cmd {
     Inventory { world: PathBuf, battle: PathBuf },
-    CardsSchema,
     PackPrompt { world: PathBuf, battle: PathBuf, template: PathBuf, examples: PathBuf },
     ImportCards { dirs: Vec<PathBuf>, into: PathBuf, dry_run: bool, deepen: Vec<u8> },
     CheckCards { dirs: Vec<PathBuf>, world: PathBuf, battle: PathBuf },
@@ -121,7 +118,6 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     }
     let cmd = match name.as_str() {
         "inventory" => { let [world, battle] = positionals(values, ["WORLD", "BATTLE"])?; Cmd::Inventory { world, battle } }
-        "cards-schema" => { positionals(values, [])?; Cmd::CardsSchema }
         "pack-prompt" => { positionals(values, [])?; Cmd::PackPrompt { world: required(world, "--world")?, battle: required(battle, "--battle")?, template: required(template, "--template")?, examples: required(examples, "--examples")? } }
         "import-cards" => Cmd::ImportCards { dirs: directories(values)?, into: required(into, "--into")?, dry_run, deepen },
         "check-cards" => Cmd::CheckCards { dirs: directories(values)?, world: required(world, "--world")?, battle: required(battle, "--battle")? },
@@ -145,13 +141,6 @@ fn run(cmd: Cmd) -> Result<()> {
             #[allow(clippy::print_stdout)]
             {
                 println!("{}", inventory.to_json());
-            }
-            Ok(())
-        }
-        Cmd::CardsSchema => {
-            #[allow(clippy::print_stdout)]
-            {
-                println!("{}", cards::schema());
             }
             Ok(())
         }
@@ -243,9 +232,10 @@ mod tests {
     #[test]
     fn card_commands_require_their_inputs() {
         assert!(error(&["check-cards", "cards", "--world", "content"]).contains("--battle"));
-        assert!(error(&["cards-schema", "--out", "x"]).contains("--out"));
+        assert!(error(&["pack-prompt", "--world", "w", "--battle", "b", "--template", "t"]).contains("--examples"));
         assert!(error(&["build"]).contains("unknown command"));
-        assert!(matches!(parsed(&["cards-schema", "--help"]), Ok(Parsed::Help)));
+        assert!(error(&["cards-schema"]).contains("unknown command"));
+        assert!(matches!(parsed(&["pack-prompt", "--help"]), Ok(Parsed::Help)));
         assert!(matches!(command(&["inventory", "world", "battle"]), Cmd::Inventory { .. }));
     }
 
