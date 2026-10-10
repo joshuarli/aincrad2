@@ -18,6 +18,11 @@ template "motive-chose" { text "{who} chose to {method} because {for}." }
 template "motive-chose-though" { text "{who} chose to {method} because {for}, though {against}." }
 template "motive-plan" { text "It was part of {who}'s plan to {method}, which they took up because {for}." }
 template "motive-plan-though" { text "It was part of {who}'s plan to {method}, which they took up because {for}, though {against}." }
+// A plan with no reason of its own recorded but the goal it served: the goal is the reason. A course the scores had trailing is kept by what is
+// under way.
+template "motive-chose-goal" { text "{who} chose to {method}, having set their sights on {goal} on day {day}." }
+template "motive-plan-goal" { text "It was part of {who}'s plan to {method}, which they took up in pursuit of {goal} from day {day}." }
+template "motive-held" { text "{who} stayed with the plan to {method}: a course already under way is kept unless another is clearly better." }
 template "motive-because" { text "Because {for}." }
 template "motive-because-though" { text "Because {for}, though {against}." }
 

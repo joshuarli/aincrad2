@@ -380,3 +380,17 @@ fn the_front_page_leads_with_a_card_of_the_story_pack_and_links_to_its_chapter()
     assert!(first.starts_with(&format!("{} accused {}",name(&saved,1),name(&saved,2))),"{first}");
     assert!(first.contains("More:"),"{first}");
 }
+
+#[test]
+fn a_fact_about_the_people_in_a_story_is_background_and_never_offered_as_the_reason_why() {
+    let mut saved=recorded(&[("wedding",&[1,2],at(30,9,0)),("affair-accused",&[1,2,3],at(38,9,0)),("death",&[2],at(39,6,0))]);
+    // A wedding records the promise it kept.
+    saved.world.chronicle[0].commitment=Some(a2_base::ids::CommitmentId(0));
+    recognise_again(&mut saved);
+    let told=chaptered(&saved);
+    let (accuser,accused)=(name(&saved,1),name(&saved,2));
+    let story=told.iter().find(|chapter|plainly(&saved,&chapter.title)==format!("{accuser}'s charge against {accused}, and the loss that followed")).expect("the scene is a chapter");
+    let said=lines(&saved,story);
+    assert!(said.iter().any(|line|*line==format!("Background {accuser} and {accused} had been married since day 30.")),"{said:?}");
+    assert!(!said.iter().any(|line|line.starts_with("Why ")&&line.contains("married since")),"{said:?}");
+}

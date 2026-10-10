@@ -63,6 +63,12 @@ pub(super) fn titles(tab:&Tab,cards:&[&Card])->Vec<String> {
     }).collect()
 }
 
+/// What a reason of a card is called. Only a motive is a why: what came before and the circumstance an act was done in are told under their own
+/// names, so that a fact is never offered as a cause.
+fn why_label(kind:WhyKind)->&'static str {
+    match kind {WhyKind::Motive=>"Why",WhyKind::Precedent=>"Before",WhyKind::Circumstance=>"Background"}
+}
+
 /// A card as a chapter. `elsewhere` holds the events another chapter already tells (a death has a card of its own) with that chapter's place and
 /// title; a line resting on one of them is a link to it and is not told again.
 pub(super) fn chapter(tab:&Tab,card:&Card,title:String,elsewhere:&HashMap<EventId,(usize,String)>)->Chapter {
@@ -95,7 +101,7 @@ pub(super) fn chapter(tab:&Tab,card:&Card,title:String,elsewhere:&HashMap<EventI
     }
     // Reasons are told as the record gives them; where it gives none, the card says what it lacks.
     for why in card.whys.iter().filter(|why|why.kind!=WhyKind::Motive||!tokens(&why.told).is_empty()) {
-        chapter.paragraphs.push(ChapterParagraph {text:tokens(&why.told),evidence:vec![why.event],counts:false,label:Some("Why"),more:Vec::new()});
+        chapter.paragraphs.push(ChapterParagraph {text:tokens(&why.told),evidence:vec![why.event],counts:false,label:Some(why_label(why.kind)),more:Vec::new()});
     }
     if card.whys.is_empty() {
         if let Some(gap)=&card.gap {chapter.paragraphs.push(ChapterParagraph {text:gap.clone(),evidence:Vec::new(),counts:false,label:Some("Why"),more:Vec::new()});}

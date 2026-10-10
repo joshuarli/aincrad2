@@ -36,7 +36,7 @@ use a2_content::telling::EVENT_WORDS;
 const MOTIVE_TEMPLATES: &[&str] = &[
     "motive-when-before-day", "motive-when-before-next-day", "motive-when-before-same-day",
     "motive-when-after-day", "motive-when-after-next-day", "motive-when-after-same-day",
-    "motive-goal", "motive-chose", "motive-chose-though", "motive-plan", "motive-plan-though", "motive-because", "motive-because-though", "motive-acted", "motive-acted-though",
+    "motive-goal", "motive-chose-goal", "motive-plan-goal", "motive-held", "motive-chose", "motive-chose-though", "motive-plan", "motive-plan-though", "motive-because", "motive-because-though", "motive-acted", "motive-acted-though",
     "motive-asked", "motive-promised",
     "want-trait", "clause-trait-against", "clause-trait-for", "want-memory-sour", "want-memory-warm", "clause-memory-sour", "clause-memory-warm", "clause-trait", "clause-appeal",
     "want-appeal", "want-condition",
