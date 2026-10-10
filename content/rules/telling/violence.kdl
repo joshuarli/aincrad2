@@ -1,7 +1,7 @@
 pack "telling"
 
-sentence "duel" "{challenger} and {opponent} fought {terms} in {loc}{?public, in front of onlookers}{?winner; the winner was {winner}}{!winner; neither won}." stakes=400 family="duels" unsaid="promise"
-sentence "duel-lost" "{challenger} lost the duel they called against {opponent}{?promise, fought as {promise}}." stakes=700 family="duels"
-sentence "duel-refused" "{refuser} refused {challenger}'s public challenge to {promise}." family="duels"
-sentence "attacked-player" "{attacker} attacked {victim} in {loc}, with situation {situation}." family="duels"
-sentence "killed-player" "{killer} killed {victim} in {loc}, with situation {situation}." stakes=1500 family="duels"
+sentence "duel" "{challenger} and {opponent} fought {terms} in {loc}{?public, in front of onlookers}{?winner; the winner was {winner}}{!winner; neither won}." stakes=400 family="duels" unsaid="promise" frame="acted"
+sentence "duel-lost" "{challenger} lost the duel they called against {opponent}{?promise, fought as {promise}}." stakes=700 family="duels" frame="befell"
+sentence "duel-refused" "{refuser} refused {challenger}'s public challenge to {promise}." family="duels" frame="answered"
+sentence "attacked-player" "{attacker} attacked {victim} in {loc}, with situation {situation}." family="duels" frame="chose"
+sentence "killed-player" "{killer} killed {victim} in {loc}, with situation {situation}." stakes=1500 family="duels" frame="acted"

@@ -31,10 +31,10 @@ template "biography-creature-enraged" {
     many "Enraged {monster} by offering {thing}."
 }
 
-sentence "named-find" "{finder} gathered {ingredient_kind} in {loc}."
-sentence "look-alike-taken" "{finder} mistook {ingredient_kind} for its harmless double in {loc}."
-sentence "look-alike-spotted" "{finder} recognized {ingredient_kind} and left it where it grew in {loc}."
-sentence "treat-taken" "{monster} took {ingredient_kind}, leaving {giver} and their party free to leave."
-sentence "treat-wasted" "{giver} threw {ingredient_kind}, but {monster} ignored it."
-sentence "creature-driven-off" "{monster} kept its distance from {ingredient_kind} held by {giver}."
-sentence "creature-enraged" "{ingredient_kind} offered by {giver} sent {monster} into a rage."
+sentence "named-find" "{finder} gathered {ingredient_kind} in {loc}." frame="befell"
+sentence "look-alike-taken" "{finder} mistook {ingredient_kind} for its harmless double in {loc}." frame="befell"
+sentence "look-alike-spotted" "{finder} recognized {ingredient_kind} and left it where it grew in {loc}." frame="befell"
+sentence "treat-taken" "{monster} took {ingredient_kind}, leaving {giver} and their party free to leave." frame="acted"
+sentence "treat-wasted" "{giver} threw {ingredient_kind}, but {monster} ignored it." frame="befell"
+sentence "creature-driven-off" "{monster} kept its distance from {ingredient_kind} held by {giver}." frame="acted"
+sentence "creature-enraged" "{ingredient_kind} offered by {giver} sent {monster} into a rage." frame="befell"

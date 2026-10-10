@@ -12,7 +12,7 @@
 use serde::{Deserialize, Serialize};
 use crate::TemplateDef;
 
-pub const TELLING_FORMAT: u32 = 3;
+pub const TELLING_FORMAT: u32 = 4;
 const TELLING_MAGIC: [u8; 4] = *b"A2TL";
 
 /// The words every event can say beside its kind's roles and fields: what the interpreter derives from the event itself.
@@ -308,6 +308,32 @@ pub const PROMISE_TERMS: &[(&str, &[&str])] = &[
 /// first and second arguments name, as many as the kind has. The template is `fact-<kind>`.
 pub const FACT_TERMS: &[&str] = &["a", "b"];
 
+/// How an event came of its actor, which decides what a motive digest may say of it. A frame is declared
+/// for every kind of chronicle event, so that no event is explained by a kind of cause it does not have.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Frame {
+    /// The actor's scored decision: a goal, a method, its reasons and the way not taken.
+    Chose,
+    /// An act from a rule or a daily-life candidate, explained by the evidence its resolver recorded.
+    Acted,
+    /// A reply to a proposal or a demand, explained by the memories and the appeal behind it.
+    Answered,
+    /// A response to an earlier event: the digest tells that event and the tie to it.
+    Reacted,
+    /// Something that happened to them: told as circumstance, never as a reason.
+    Befell,
+    /// A rule's consequence: the digest names the condition that was counted.
+    Settled,
+}
+
+impl Frame {
+    pub const ALL: [Frame; 6] = [Frame::Chose, Frame::Acted, Frame::Answered, Frame::Reacted, Frame::Befell, Frame::Settled];
+    pub fn name(self) -> &'static str {
+        match self { Frame::Chose => "chose", Frame::Acted => "acted", Frame::Answered => "answered", Frame::Reacted => "reacted", Frame::Befell => "befell", Frame::Settled => "settled" }
+    }
+    pub fn parse(name: &str) -> Option<Frame> { Frame::ALL.into_iter().find(|frame| frame.name() == name) }
+}
+
 /// What a pack tells in. `sentences` has one entry for each chronicle kind of the world
 /// pack, in kind id order, so a kind's sentence is found by its id; `stakes` is how much a
 /// kind puts at risk when it happens to someone (a life, a limb, a tie that turned), in the
@@ -321,6 +347,8 @@ pub struct Words {
     /// The family a kind belongs to, in kind id order, empty for a kind of no family: kinds of
     /// one family are the same story told again, and a front page tells at most a few of one.
     pub families: Vec<String>,
+    /// How each kind of event came of its actor, in kind id order.
+    pub frames: Vec<Frame>,
     /// Other wordings of a kind's sentence, in kind id order (`sentence "death-2"` and on): an event
     /// is told in the sentence its own number chooses among the first and these, so that a run of
     /// one kind does not read as one line said again.
@@ -411,6 +439,11 @@ impl TellingPack {
         self.words.families.get(kind.index()).map_or("", String::as_str)
     }
 
+    /// How events of a kind came of their actor; `None` for a kind the pack declares no frame for.
+    pub fn frame(&self, kind: a2_base::ids::ChronicleKindId) -> Option<Frame> {
+        self.words.frames.get(kind.index()).copied()
+    }
+
     /// The sentence of a chronicle kind, if the pack tells that kind.
     pub fn sentence(&self, kind: a2_base::ids::ChronicleKindId) -> Option<&str> {
         self.words.sentences.get(kind.index()).map(String::as_str)
@@ -436,6 +469,7 @@ mod tests {
             sentences: vec!["{who} died at {loc}.".into()],
             stakes: vec![1500],
             families: vec!["deaths".into()],
+            frames: vec![Frame::Befell],
             variants: vec![vec!["{who} was lost at {loc}.".into()]],
         } };
         let loaded = TellingPack::from_bytes(&pack.to_bytes()).unwrap();

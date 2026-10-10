@@ -1,10 +1,10 @@
 pack "telling"
 
-sentence "tavern-kept" "{keeper} took on the tavern in {loc}, and the town its rent."
-sentence "tavern-given-up" "{keeper} gave up the tavern in {loc}."
-sentence "tavern-lost" "{keeper} could not find the week's rent and lost the tavern in {loc}." stakes=300
-sentence "tab-run-up" "{patron} ran up a tab of {value} col with {keeper} at the tavern in {loc}."
-sentence "house-event-held" "The tavern in {loc} held its night, {keeper} keeping it, and {patrons} had it: {pastime}."
-sentence "tavern-given-to-guild" "{keeper} gave the tavern in {loc} to {guild}."
-sentence "tavern-made-neutral" "{keeper} made the tavern in {loc} neutral ground again."
-sentence "met-on-neutral-ground" "{first} and {second}, of guilds at feud, sat and talked at the neutral tavern in {loc}." stakes=300
+sentence "tavern-kept" "{keeper} took on the tavern in {loc}, and the town its rent." frame="acted"
+sentence "tavern-given-up" "{keeper} gave up the tavern in {loc}." frame="acted"
+sentence "tavern-lost" "{keeper} could not find the week's rent and lost the tavern in {loc}." stakes=300 frame="settled"
+sentence "tab-run-up" "{patron} ran up a tab of {value} col with {keeper} at the tavern in {loc}." frame="acted"
+sentence "house-event-held" "The tavern in {loc} held its night, {keeper} keeping it, and {patrons} had it: {pastime}." frame="acted"
+sentence "tavern-given-to-guild" "{keeper} gave the tavern in {loc} to {guild}." frame="acted"
+sentence "tavern-made-neutral" "{keeper} made the tavern in {loc} neutral ground again." frame="acted"
+sentence "met-on-neutral-ground" "{first} and {second}, of guilds at feud, sat and talked at the neutral tavern in {loc}." stakes=300 frame="acted"

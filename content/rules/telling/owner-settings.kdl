@@ -1,3 +1,3 @@
 pack "telling"
-sentence "support-availability-changed" "{who} changed whether they were available to listen."
-sentence "romantic-preference-changed" "{who} changed their romantic preference."
+sentence "support-availability-changed" "{who} changed whether they were available to listen." frame="settled"
+sentence "romantic-preference-changed" "{who} changed their romantic preference." frame="settled"
