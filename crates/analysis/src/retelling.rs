@@ -3,10 +3,13 @@
 //! A kind's sentence is chosen by the event alone, so it cannot know who of a company was still
 //! alive when the lord fell, whether a mourner was standing where the death happened, or that a
 //! member "leaving" a band was a death. A reading that has the whole record can: it picks one of
-//! the pack's templates by those facts and says nothing the record does not hold.
+//! the pack's templates by those facts and says nothing the record does not hold. A wording is
+//! never chosen by an event's number: a sentence has several wordings only where the situations
+//! differ, and the situation is read from the record.
 
+use std::borrow::Cow;
 use a2_base::ids::{EventId, GroupId, LocationId, PlayerId};
-use a2_content::runtime::{ChronicleName, FactName};
+use a2_content::runtime::{ChronicleName, FactName, DEATHS_OUTSIDE_A_FIGHT};
 use a2_sim::state::{ChronicleEvent, Life};
 use a2_sim::World;
 
@@ -30,7 +33,8 @@ pub enum Named {
 
 /// The template an event's record calls for, with what each of its tokens names.
 pub struct Retelling<'a> {
-    pub template: &'a str,
+    /// A pack template, or several of its templates told one after the other.
+    pub template: Cow<'a, str>,
     pub tokens: Vec<(&'static str, Named)>,
 }
 
@@ -38,6 +42,15 @@ pub struct Retelling<'a> {
 pub fn retelling<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     match world.content.chronicle_kinds[event.kind.index()].name.as_str() {
         "boss-cleared" => cleared(world, event),
+        "death" => death(world, event),
+        "trap-sprung" => trap_sprung(world, event),
+        "vista-found" => vista_found(world, event),
+        "heir-named" => heir_named(world, event),
+        "outing-broken" => outing_broken(world, event),
+        "outing-kept" => outing_kept(world, event),
+        "commitment-refused" => refused(world, event),
+        "mercy" => mercy(world, event),
+        "fortune" => fortune(world, event),
         "grief" => grief(world, event),
         "group-left" => departed_in_death(world, event),
         "accused" => accused(world, event),
@@ -56,7 +69,7 @@ pub fn retelling<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelli
 /// The event told by the template its record calls for, as plain words.
 pub fn retold(world: &World, event: &ChronicleEvent) -> Option<String> {
     let retelling = retelling(world, event)?;
-    let mut text = retelling.template.to_owned();
+    let mut text = retelling.template.to_string();
     for (token, named) in &retelling.tokens { text = text.replace(&format!("{{{token}}}"), &plain(world, named)); }
     Some(a2_base::prose::agree_articles(&text))
 }
@@ -70,8 +83,18 @@ fn plain(world: &World, named: &Named) -> String {
     }
 }
 
-fn template<'a>(world: &'a World, name: &str) -> Option<&'a str> {
-    world.telling.template(name).map(|template| template.text.as_str())
+fn template<'a>(world: &'a World, name: &str) -> Option<Cow<'a, str>> {
+    world.telling.template(name).map(|template| Cow::Borrowed(template.text.as_str()))
+}
+
+/// Several of the pack's templates told one after the other with a space between, or `None` if the pack lacks any.
+fn told_together<'a>(world: &'a World, names: &[&str]) -> Option<Cow<'a, str>> {
+    let mut text = String::new();
+    for name in names {
+        if !text.is_empty() { text.push(' '); }
+        text.push_str(&world.telling.template(name)?.text);
+    }
+    Some(Cow::Owned(text))
 }
 
 fn names(world: &World, people: &[PlayerId]) -> String {
@@ -93,18 +116,207 @@ fn dead_before(world: &World, player: PlayerId, event: &ChronicleEvent) -> bool 
     }
 }
 
-/// A floor's lord fell to a company that may have lost some of its own on the way: those who
-/// went in and were already dead did not stand beside anyone when it fell.
+/// How long before a boss's fall its fight can have begun; a fight's record is searched back no further.
+const FIGHT_WITHIN_MINUTES: u32 = 12 * 60;
+
+/// What the record holds of the fight a boss fell in, beyond the roster of those who went in.
+struct Fight {
+    /// Who struck the last blow, where the record has it.
+    striker: Option<PlayerId>,
+    /// Those who ran from the fight or broke from it, in the order the record names them.
+    ran: Vec<PlayerId>,
+}
+
+/// The fight a boss fell in: back from its fall to the door being stepped through, at the boss's place.
+fn the_fight(world: &World, cleared: &ChronicleEvent) -> Fight {
+    // A combatant of a fight is numbered after the monsters, bosses next.
+    let opponent = cleared.value + i32::try_from(world.content.monsters.len()).expect("monsters fit");
+    let before = world.chronicle.partition_point(|known| (known.time, known.id) < (cleared.time, cleared.id));
+    let mut fight = Fight { striker: None, ran: Vec::new() };
+    for earlier in world.chronicle[..before].iter().rev().take_while(|earlier| cleared.time.0.saturating_sub(earlier.time.0) <= FIGHT_WITHIN_MINUTES) {
+        if earlier.location != cleared.location { continue; }
+        let runner = match world.content.runtime.chronicle_name(earlier.kind) {
+            Some(ChronicleName::BossAttempt) if earlier.value == cleared.value => break,
+            Some(ChronicleName::LastAttack) if earlier.value == cleared.value => { fight.striker = fight.striker.or_else(|| earlier.actors.first().copied()); None }
+            // The deserter is the second person the event names; the first is who was left.
+            Some(ChronicleName::Abandoned) if earlier.value == opponent => earlier.actors.get(1),
+            Some(ChronicleName::Flight) if earlier.value == opponent => earlier.actors.first(),
+            _ => None,
+        };
+        if let Some(runner) = runner && !fight.ran.contains(runner) { fight.ran.push(*runner); }
+    }
+    fight
+}
+
+/// A boss fell to a company that may have lost some of its own on the way, and some who ran. It is told for who struck the
+/// last blow, who stood at the end, who fell and who ran: the leader of the march is not always the one on their feet, and a
+/// company is two or more.
 fn cleared<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
-    let (leader, company) = event.actors.split_first()?;
-    let (fallen, standing): (Vec<PlayerId>, Vec<PlayerId>) = company.iter().copied().partition(|player| dead_before(world, *player, event));
-    let name = match (standing.is_empty(), fallen.is_empty()) {
-        (false, true) => "boss-cleared-with",
-        (false, false) => "boss-cleared-with-fallen",
-        (true, true) => "boss-cleared-alone",
-        (true, false) => "boss-cleared-last",
+    let leader = *event.actors.first()?;
+    let fight = the_fight(world, event);
+    let (fallen, rest): (Vec<PlayerId>, Vec<PlayerId>) = event.actors.iter().copied().partition(|player| dead_before(world, *player, event));
+    let (ran, standing): (Vec<PlayerId>, Vec<PlayerId>) = rest.into_iter().partition(|player| fight.ran.contains(player));
+    let leader_stood = standing.contains(&leader);
+    // Everyone else on their feet: not the leader, whom the sentence names first, nor the one who struck the blow.
+    let others: Vec<PlayerId> = standing.iter().copied().filter(|player| *player != leader && Some(*player) != fight.striker).collect();
+    let others_fallen: Vec<PlayerId> = fallen.iter().copied().filter(|player| *player != leader).collect();
+    let others_ran: Vec<PlayerId> = ran.iter().copied().filter(|player| *player != leader).collect();
+    let went_in_alone = event.actors.len() == 1;
+    let main = match (fight.striker.filter(|striker| *striker != leader), leader_stood, others.len()) {
+        (Some(_), true, 0) => "boss-cleared-struck",
+        (Some(_), true, _) => "boss-cleared-struck-with",
+        (Some(_), false, 0) => "boss-cleared-struck-lone",
+        (Some(_), false, _) => "boss-cleared-struck-lone-with",
+        (None, true, _) if went_in_alone => "boss-cleared-alone",
+        (None, true, 0) => "boss-cleared-last",
+        (None, true, 1) => "boss-cleared-pair",
+        (None, true, _) => "boss-cleared-led",
+        (None, false, 0) => "boss-cleared-fell",
+        (None, false, _) => "boss-cleared-fell-to",
     };
-    Some(Retelling { template: template(world, name)?, tokens: vec![("leader", person(*leader)), ("loc", Named::Place(event.location)), ("companions", Named::People(standing)), ("fallen", Named::People(fallen))] })
+    // What befell those who did not stand at the end, one sentence for the dead and one for those who ran.
+    let fell = match (fallen.contains(&leader), others_fallen.is_empty()) {
+        (true, true) => Some("boss-cleared-after-fallen-led"),
+        (true, false) => Some("boss-cleared-after-fallen-led-and"),
+        (false, false) => Some("boss-cleared-after-fallen"),
+        (false, true) => None,
+    };
+    let fled = match (ran.contains(&leader), others_ran.is_empty()) {
+        (true, true) => Some("boss-cleared-after-ran-led"),
+        (true, false) => Some("boss-cleared-after-ran-led-and"),
+        (false, false) => Some("boss-cleared-after-ran"),
+        (false, true) => None,
+    };
+    let names: Vec<&str> = std::iter::once(main).chain(fell).chain(fled).collect();
+    let boss = usize::try_from(event.value).ok().and_then(|boss| world.content.bosses.get(boss)).map_or_else(|| "the boss".to_owned(), |boss| boss.name.clone());
+    // The striker is named only where the template names them; the leader stands in where the record has no striker.
+    Some(Retelling { template: told_together(world, &names)?, tokens: vec![
+        ("leader", person(leader)), ("striker", person(fight.striker.unwrap_or(leader))), ("boss", Named::Words(boss)), ("loc", Named::Place(event.location)),
+        ("companions", Named::People(others)), ("fallen", Named::People(others_fallen)), ("ran", Named::People(others_ran)),
+    ] })
+}
+
+/// A name said inside a sentence: "The Rim" is "the Rim" there.
+pub(crate) fn inline_name(name: &str) -> String {
+    match name.strip_prefix("The ") { Some(rest) => format!("the {rest}"), None => name.to_owned() }
+}
+
+/// A death is told for how it came: a creature, a boss, a person's blow, or one of the ways to die outside a fight. The first death
+/// of a world is the kind's own sentence, which says there is no coming back; saying it at every death would make it a refrain.
+fn death<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let [who] = event.actors.as_slice() else { return None; };
+    let first = world.chronicle.iter().find(|known| kind_is(world, known, ChronicleName::Death));
+    if first.is_none_or(|first| first.id == event.id) { return None; }
+    let (monsters, bosses) = (world.content.monsters.len(), world.content.bosses.len());
+    let at = usize::try_from(event.value).ok()?;
+    let name = if at < monsters { "death-by-creature" }
+        else if at < monsters + bosses { "death-by-boss" }
+        else if at < monsters + bosses + DEATHS_OUTSIDE_A_FIGHT.len() { "death-outside-a-fight" }
+        else { "death-by-person" };
+    let cause = world.domain_words(a2_content::ChronicleDomain::DeathCause, event.value)?;
+    Some(Retelling { template: template(world, name)?, tokens: vec![("who", person(*who)), ("loc", Named::Place(event.location)), ("cause", Named::Words(cause))] })
+}
+
+/// The share of a person's hit points, in thousandths, up to which a trap only grazes them.
+const GRAZE_PERMILLE: u16 = 50;
+
+/// A trap that went off is told for what it did to the one it caught: it killed them, or it left them unhurt, grazed or hurt, by
+/// what that kind of trap takes. Where the death it caused is on record, the death is the outcome.
+fn trap_sprung<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    use a2_protocol::ReasonRef;
+    let [victim] = event.actors.as_slice() else { return None; };
+    // The way to die that a trap is, numbered after every creature and boss.
+    let by_a_trap = world.content.monsters.len() + world.content.bosses.len() + DEATHS_OUTSIDE_A_FIGHT.iter().position(|way| *way == "a trap")?;
+    let killed = match world.players[victim.index()].life {
+        Life::Dead { event: death, .. } => recorded(world, death).is_some_and(|death| usize::try_from(death.value) == Ok(by_a_trap) && death.reasons.iter().any(|reason| reason.reference == ReasonRef::Event(event.id))),
+        Life::Alive => false,
+    };
+    let trap = world.content.traps.get(usize::try_from(event.value).ok()?)?;
+    let name = if killed { "trap-sprung-killed" } else {
+        match world.content.trap_kind(trap.kind)?.harm {
+            0 => "trap-sprung-unhurt",
+            1..=GRAZE_PERMILLE => "trap-sprung-grazed",
+            _ => "trap-sprung-hurt",
+        }
+    };
+    // The trap is named by its kind, as the kind's own sentence names it.
+    let words = world.content.trap_kind(trap.kind)?.title.to_lowercase();
+    Some(Retelling { template: template(world, name)?, tokens: vec![("victim", person(*victim)), ("trap", Named::Words(words)), ("loc", Named::Place(event.location))] })
+}
+
+/// A view found is told by its name where the place has just one.
+fn vista_found<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let [finder] = event.actors.as_slice() else { return None; };
+    let mut here = world.content.vistas.iter().filter(|vista| vista.location == event.location);
+    let (vista, None) = (here.next()?, here.next()) else { return None; };
+    Some(Retelling { template: template(world, "vista-found-named")?, tokens: vec![("finder", person(*finder)), ("vista", Named::Words(inline_name(&vista.name))), ("loc", Named::Place(event.location))] })
+}
+
+/// Where someone lived when the event happened, if the record says: the home they took or moved into last, unless they have left
+/// or been put out of one since.
+fn home_of(world: &World, who: PlayerId, event: &ChronicleEvent) -> Option<String> {
+    let before = world.chronicle.partition_point(|known| (known.time, known.id) < (event.time, event.id));
+    for earlier in world.chronicle[..before].iter().rev() {
+        if earlier.actors.first() != Some(&who) { continue; }
+        match world.content.runtime.chronicle_name(earlier.kind) {
+            Some(ChronicleName::HomeTaken | ChronicleName::HouseholdFormed) => return world.content.dwellings.get(usize::try_from(earlier.value).ok()?).map(|home| home.name.clone()),
+            Some(ChronicleName::HouseholdSplit | ChronicleName::Evicted) => return None,
+            _ => {}
+        }
+    }
+    None
+}
+
+/// An heir named is told with the place the owner left them, where the record puts the owner in one.
+fn heir_named<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let [owner, heir] = event.actors.as_slice() else { return None; };
+    let home = inline_name(&home_of(world, *owner, event)?);
+    Some(Retelling { template: template(world, "heir-named-at")?, tokens: vec![("owner", person(*owner)), ("heir", person(*heir)), ("dwelling", Named::Words(home))] })
+}
+
+/// What a pastime is called inside a sentence.
+fn pastime_words(world: &World, value: i32) -> Option<String> {
+    Some(world.content.pastimes.get(usize::try_from(value).ok()?)?.title.to_lowercase())
+}
+
+/// A plan that came to nothing is told as a promise unkept, and by whom it left waiting.
+fn outing_broken<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let (absentee, waiter) = (event.actors.first()?, event.actors.get(1));
+    let pastime = Named::Words(pastime_words(world, event.value)?);
+    match waiter {
+        Some(waiter) => Some(Retelling { template: template(world, "outing-broken-waited")?, tokens: vec![("absentee", person(*absentee)), ("waiter", person(*waiter)), ("loc", Named::Place(event.location)), ("pastime", pastime)] }),
+        None => Some(Retelling { template: template(world, "outing-broken-unmet")?, tokens: vec![("absentee", person(*absentee)), ("loc", Named::Place(event.location)), ("pastime", pastime)] }),
+    }
+}
+
+/// A plan kept is told by what the two met for.
+fn outing_kept<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let [organizer, guest] = event.actors.as_slice() else { return None; };
+    let pastime = Named::Words(pastime_words(world, event.value)?);
+    Some(Retelling { template: template(world, "outing-kept-met")?, tokens: vec![("organizer", person(*organizer)), ("guest", person(*guest)), ("loc", Named::Place(event.location)), ("pastime", pastime)] })
+}
+
+/// A refusal is told for who was refused: a friend or a spouse, or otherwise the kind's own sentence.
+fn refused<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let [refuser, proposer] = event.actors.as_slice() else { return None; };
+    let name = match tie_to(world, *refuser, *proposer) { Tie::Spouse => "commitment-refused-spouse", Tie::Friend => "commitment-refused-friend", Tie::Other => return None };
+    let promise = Named::Words(world.promise_words(event.commitment?));
+    Some(Retelling { template: template(world, name)?, tokens: vec![("refuser", person(*refuser)), ("proposer", person(*proposer)), ("promise", promise)] })
+}
+
+/// Mercy is told for who was spared: a friend or a spouse, or otherwise the kind's own sentence.
+fn mercy<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let [spared, merciful] = event.actors.as_slice() else { return None; };
+    let name = match tie_to(world, *merciful, *spared) { Tie::Spouse => "mercy-spouse", Tie::Friend => "mercy-friend", Tie::Other => return None };
+    Some(Retelling { template: template(world, name)?, tokens: vec![("spared", person(*spared)), ("merciful", person(*merciful)), ("loc", Named::Place(event.location))] })
+}
+
+/// A turn of fortune is told as good luck or bad, as the turn itself was.
+fn fortune<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let [who] = event.actors.as_slice() else { return None; };
+    let good = world.content.fortunes.get(usize::try_from(event.value).ok()?)?.good;
+    let turn = world.domain_words(a2_content::ChronicleDomain::Fortune, event.value)?;
+    Some(Retelling { template: template(world, if good { "fortune-good" } else { "fortune-bad" })?, tokens: vec![("who", person(*who)), ("loc", Named::Place(event.location)), ("turn", Named::Words(turn))] })
 }
 
 /// What a mourner was to the dead: a spouse they had married, a friend, or neither.
@@ -325,17 +537,54 @@ mod tests {
 
         let told = retold(&world, &clear(2, &[1, 2])).unwrap();
         assert!(told.contains(&leader) && told.contains("the last of the company on their feet"), "{told}");
-        assert!(told.contains(&format!("{lind} and {mori} had fallen")), "{told}");
-        assert!(!told.contains("stood beside"), "the dead did not stand beside anyone: {told}");
+        assert!(told.contains(&format!("{lind} and {mori} did not live to see it")), "{told}");
+        assert!(!told.contains("stood beside") && !told.contains("beside them"), "the dead did not stand beside anyone: {told}");
 
+        // One who stood beside the leader is no company: a company is two or more on their feet.
         let told = retold(&world, &clear(3, &[1, 3])).unwrap();
-        assert!(told.contains(&format!("{kept} stood beside them")) && told.contains(&format!("{lind} did not live to see it")), "{told}");
+        assert!(told.contains(&format!("with {kept} beside them")) && told.contains(&format!("{lind} did not live to see it")) && !told.contains("company"), "{told}");
 
         let told = retold(&world, &clear(4, &[3, 4])).unwrap();
-        assert!(!told.contains("did not live") && told.contains("stood beside them"), "a company that lost nobody is told as one: {told}");
+        assert!(!told.contains("did not live") && told.contains("led the company") && told.contains("stood beside them"), "a company that lost nobody is told as one: {told}");
 
         let told = retold(&world, &clear(5, &[])).unwrap();
         assert!(told.contains("alone") && !told.contains("company"), "a leader on their own led no company: {told}");
+    }
+
+    /// A raid of `roster`, led by the first, that went in at minute 400 and whose boss fell at minute 460, with `fight` recorded between.
+    fn raid_world(fight: Vec<ChronicleEvent>, roster: &[u32]) -> (World, ChronicleEvent) {
+        let (content, mut world) = fixture();
+        let mut events = vec![recorded(&content, 0, 400, "boss-attempt", roster, 0, None)];
+        events.extend(fight);
+        let cleared = recorded(&content, 9, 460, "boss-cleared", roster, 0, None);
+        events.push(cleared.clone());
+        world.chronicle = events;
+        (world, cleared)
+    }
+
+    #[test]
+    fn a_boss_that_fell_to_a_blow_from_someone_other_than_the_leader_is_told_for_who_struck_who_fell_and_who_ran() {
+        let (content, _) = fixture();
+        let combatant = i32::try_from(content.monsters.len()).unwrap();
+        let fight = vec![
+            recorded(&content, 1, 420, "abandoned", &[0, 2], combatant, None),
+            recorded(&content, 2, 430, "death", &[0], 0, None),
+            recorded(&content, 3, 440, "last-attack", &[1], 0, None),
+        ];
+        let (mut world, cleared) = raid_world(fight.clone(), &[0, 1, 2]);
+        died(&mut world, 0, &fight[1]);
+        let (leader, striker, runner) = (world.player_name(PlayerId(0)).to_owned(), world.player_name(PlayerId(1)).to_owned(), world.player_name(PlayerId(2)).to_owned());
+        let told = retold(&world, &cleared).unwrap();
+        assert!(told.starts_with(&format!("{striker} struck the last blow on ")), "{told}");
+        assert!(told.contains(&format!("{leader}, who had led the march, did not live to see it")), "the leader who fell is not said to have led a company: {told}");
+        assert!(told.contains(&format!("{runner} ran before the end")) && !told.contains("company"), "{told}");
+
+        // The same fight with the leader on their feet: the blow was another's, and the company was the leader's.
+        let (mut world, cleared) = raid_world(vec![recorded(&content, 3, 440, "last-attack", &[1], 0, None), recorded(&content, 4, 445, "flight", &[3], combatant, None)], &[0, 1, 2, 3]);
+        world.players[3].life = Life::Alive;
+        let told = retold(&world, &cleared).unwrap();
+        assert!(told.contains("in the company") && told.contains(&format!("{leader} led")) && told.contains(&format!("{} ran before the end", world.player_name(PlayerId(3)))), "{told}");
+        assert!(told.contains(&format!("{runner} stood beside them")), "{told}");
     }
 
     #[test]
@@ -469,9 +718,101 @@ mod tests {
         let after = recorded(&content, 4, 600, "affair-confessed", &[0, 1, 2], 0, None);
         assert_eq!(retold(&world, &after), None, "and was not one once it had ended");
         assert!(retold(&world, &denied).unwrap().contains("\"It is not true,\""));
-        assert!(retold(&world, &accused).unwrap().contains("with it: \"You and"));
+        assert!(retold(&world, &accused).unwrap().contains("of an affair with ") && retold(&world, &accused).unwrap().contains("\"You and"));
         let breach = recorded(&content, 3, 130, "fidelity-breached", &[0, 2], 0, None);
         let (spouse, lover) = (world.player_name(PlayerId(1)).to_owned(), world.player_name(PlayerId(2)).to_owned());
         assert!(retold(&world, &breach).unwrap().ends_with(&format!("was unfaithful to {spouse}, with {lover}.")));
+    }
+
+    #[test]
+    fn a_trap_that_went_off_is_told_for_what_it_did_to_the_one_it_caught() {
+        let (content, mut world) = fixture();
+        let by_a_trap = i32::try_from(content.monsters.len() + content.bosses.len()).unwrap();
+        // One trap of each kind of harm the pack has: none, a graze, and more than a graze.
+        let kinds = [(0u16, "unhurt"), (GRAZE_PERMILLE, "with a scratch"), (GRAZE_PERMILLE + 1, "hurt")];
+        for (harm, said) in kinds {
+            let Some(trap) = content.traps.iter().find(|trap| { let own = content.trap_kind(trap.kind).unwrap().harm; if harm == 0 { own == 0 } else if harm == GRAZE_PERMILLE { (1..=GRAZE_PERMILLE).contains(&own) } else { own > GRAZE_PERMILLE } }) else { continue };
+            let sprung = recorded(&content, 0, 100, "trap-sprung", &[1], i32::from(trap.id.0), None);
+            world.chronicle = vec![sprung.clone()];
+            let told = retold(&world, &sprung).unwrap();
+            assert!(told.contains(said) && !told.contains("killed"), "{told}");
+        }
+        // The same trap, when the death it caused is on record, killed them; a death that merely followed did not.
+        let trap = &content.traps[0];
+        let sprung = recorded(&content, 0, 100, "trap-sprung", &[1], i32::from(trap.id.0), None);
+        let mut death = recorded(&content, 1, 100, "death", &[1], by_a_trap, None);
+        death.reasons = vec![a2_protocol::Reason { reference: a2_protocol::ReasonRef::Event(sprung.id), weight: 1000 }];
+        world.chronicle = vec![sprung.clone(), death.clone()];
+        died(&mut world, 1, &death);
+        assert!(retold(&world, &sprung).unwrap().contains("was killed by it"));
+        world.chronicle[1].value = 0;
+        assert!(!retold(&world, &sprung).unwrap().contains("killed"), "a death by a creature after the trap is not the trap's");
+    }
+
+    #[test]
+    fn a_death_is_told_for_how_it_came_and_the_first_for_what_it_meant() {
+        let (content, mut world) = fixture();
+        let first = recorded(&content, 0, 100, "death", &[1], 0, None);
+        let second = recorded(&content, 1, 200, "death", &[2], 0, None);
+        world.chronicle = vec![first.clone(), second.clone()];
+        assert_eq!(retold(&world, &first), None, "the first death is the kind's own sentence, which says there is no coming back");
+        let told = retold(&world, &second).unwrap();
+        assert!(told.contains("was killed by a ") && !told.contains("respawn"), "{told}");
+        let boss = i32::try_from(content.monsters.len()).unwrap();
+        let by_a_boss = recorded(&content, 2, 300, "death", &[3], boss, None);
+        assert!(retold(&world, &by_a_boss).unwrap().contains(" killed "), "a boss is not said to be 'a' anything");
+        let outside = recorded(&content, 3, 400, "death", &[3], i32::try_from(content.monsters.len() + content.bosses.len()).unwrap(), None);
+        assert!(retold(&world, &outside).unwrap().contains("was lost to a trap"));
+    }
+
+    #[test]
+    fn a_view_is_found_by_name_and_an_heir_is_named_with_the_place_the_record_gives_the_owner() {
+        let (content, mut world) = fixture();
+        let vista = &content.vistas[0];
+        let mut found = recorded(&content, 0, 100, "vista-found", &[1], 0, None);
+        found.location = vista.location;
+        let told = retold(&world, &found).unwrap();
+        assert!(told.contains(&crate::retelling::inline_name(&vista.name)) && !told.contains("worth the walk"), "{told}");
+
+        let named = recorded(&content, 5, 300, "heir-named", &[1, 2], 0, None);
+        assert_eq!(retold(&world, &named), None, "an owner the record does not put in a home is told by the kind's own sentence");
+        let taken = recorded(&content, 3, 200, "home-taken", &[1], 0, None);
+        world.chronicle = vec![taken.clone(), named.clone()];
+        let told = retold(&world, &named).unwrap();
+        assert!(told.contains(&inline_name(&content.dwellings[0].name)), "{told}");
+        // Having left the home since, they are in none.
+        let left = recorded(&content, 4, 250, "household-split", &[1], 0, None);
+        world.chronicle = vec![taken, left, named.clone()];
+        assert_eq!(retold(&world, &named), None);
+    }
+
+    #[test]
+    fn a_plan_that_came_to_nothing_names_what_was_planned_and_who_waited() {
+        let (content, world) = fixture();
+        let pastime = content.pastimes[0].title.to_lowercase();
+        let broken = recorded(&content, 0, 100, "outing-broken", &[0, 1], 0, None);
+        let told = retold(&world, &broken).unwrap();
+        assert!(told.contains(&format!("who had promised {pastime} and never came")) && told.contains(" waited at "), "{told}");
+        let alone = recorded(&content, 1, 100, "outing-broken", &[0], 0, None);
+        assert!(retold(&world, &alone).unwrap().contains(&format!("had promised {pastime} at ")));
+        let kept = recorded(&content, 2, 100, "outing-kept", &[0, 1], 0, None);
+        assert!(retold(&world, &kept).unwrap().contains(&format!("for {pastime}, as they had planned")));
+    }
+
+    #[test]
+    fn a_refusal_a_mercy_and_a_turn_of_fortune_are_told_for_who_they_were_to_and_which_way_it_went() {
+        let (content, mut world) = fixture();
+        let mut refused = recorded(&content, 0, 100, "commitment-refused", &[0, 1], 0, None);
+        refused.commitment = Some(a2_base::ids::CommitmentId(0));
+        let spared = recorded(&content, 1, 100, "mercy", &[1, 0], 0, None);
+        assert_eq!((retold(&world, &refused), retold(&world, &spared)), (None, None), "between strangers the kind's own sentence is true");
+        marriage(&mut world, 0, 1, 0);
+        assert!(retold(&world, &refused).unwrap().contains("whom they had married, who had offered"));
+        assert!(retold(&world, &spared).unwrap().contains("whom they had married, beaten"));
+        let good = content.fortunes.iter().position(|fortune| fortune.good).expect("the pack has good fortune");
+        let bad = content.fortunes.iter().position(|fortune| !fortune.good).expect("the pack has bad fortune");
+        let fortune = |turn: usize| recorded(&content, 2, 100, "fortune", &[0], i32::try_from(turn).unwrap(), Some(0));
+        assert!(retold(&world, &fortune(good)).unwrap().contains("a stroke of luck"));
+        assert!(retold(&world, &fortune(bad)).unwrap().contains("a stroke of bad luck"));
     }
 }

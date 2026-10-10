@@ -101,7 +101,8 @@ impl<'a> Ctx<'a> {
     /// A retold template with each person, place and band it names as a link.
     fn retold_html(&self,retelling:&a2_analysis::retelling::Retelling)->String {
         use a2_analysis::retelling::Named;
-        let mut out=escape(retelling.template);
+        // A work is told without why; the reasons a retold sentence would give are left off.
+        let mut out=escape(&a2_analysis::history::without_reasons(&retelling.template));
         for (token,named) in &retelling.tokens {
             let said=match named {
                 Named::People(people)=>{

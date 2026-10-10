@@ -89,7 +89,13 @@ sentence "feast-alone" "{celebrant} spent {feast} alone at {loc}."
 // The strain a grief put on the mourner is a figure on the stress scale, told by the nerve events.
 sentence "grief" "{mourner} mourned {deceased}." unsaid="stress" stakes=700 family="death"
 template "grief-present" { text "{mourner} stood over {deceased}, and for a while said nothing." }
-sentence "vista-found" "{finder} found a view worth the walk at {loc}." family="wonders"
+// A place with one view is told by the view's name; the kind's own sentence is for a place with several.
+sentence "vista-found" "{finder} found a view at {loc}." family="wonders"
+template "vista-found-named" { text "{finder} found {vista} at {loc}." }
+// A plan unkept or kept is told for what the two had planned, in the pastime's own name.
+template "outing-broken-waited" { text "{waiter} waited at {loc} for {absentee}, who had promised {pastime} and never came." }
+template "outing-broken-unmet" { text "{absentee} had promised {pastime} at {loc} and never came." }
+template "outing-kept-met" { text "{organizer} and {guest} met at {loc} for {pastime}, as they had planned." }
 
 // A mourner is told for what they were to the dead.
 template "grief-present-spouse" { text "{mourner} stood over {deceased}, whom they had married, and for a while said nothing." }

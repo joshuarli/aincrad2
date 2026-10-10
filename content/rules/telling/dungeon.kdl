@@ -23,7 +23,12 @@ template "biography-killed-by-trap" {
 
 sentence "trap-spotted" "{spotters} saw the {trap} at {loc} before anyone stepped in it."
 sentence "trap-disarmed" "{disarmer} made the {trap} at {loc} safe."
-sentence "trap-sprung" "{victim} did not see the {trap} at {loc}, and it took them."
+// The kind's own sentence says only that the trap went off; the templates tell what it did to the one it caught.
+sentence "trap-sprung" "{victim} did not see the {trap} at {loc}, and it went off."
+template "trap-sprung-killed" { text "{victim} did not see the {trap} at {loc}, and was killed by it." }
+template "trap-sprung-unhurt" { text "{victim} did not see the {trap} at {loc}, and came through it unhurt." }
+template "trap-sprung-grazed" { text "{victim} did not see the {trap} at {loc}, and came through it with a scratch." }
+template "trap-sprung-hurt" { text "{victim} did not see the {trap} at {loc}, and came away from it hurt." }
 sentence "room-found" "{discoverers} found the {room}, hidden off {loc}."
 sentence "room-rested" "{resters} rested in the {room}, off {loc}."
 sentence "chance-stranger" "{travelers} came on a hurt party of strangers at {loc}{?reward, saw to them, and were paid {reward} col for it}{!reward, and had nobody who could help them}."
