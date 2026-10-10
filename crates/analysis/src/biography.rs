@@ -380,7 +380,7 @@ impl Context<'_> {
         // A line that tells nothing another does not is the same thing told twice: the one that tells more stays, and between
         // equals the better. A death, a wedding and a floor's fall stand in their own words whatever else tells them.
         let key=|at:usize|(entries[at].mandatory,entries[at].parts.total());
-        let stands=|candidate:&Candidate|candidate.line.kind.starts_with("biography-death")||candidate.line.kind.starts_with("biography-wedding")||candidate.line.kind=="biography-boss-clear";
+        let stands=|candidate:&Candidate|candidate.line.kind.starts_with("biography-death")||candidate.line.kind.starts_with("biography-wedding")||candidate.line.kind.starts_with("biography-boss-clear");
         let kept:Vec<usize>=(0..events.len()).filter(|&at|{
             let line=&events[at].line.line;
             line.evidence.is_empty()||stands(&events[at])||!(0..events.len()).any(|other|other!=at&&{
@@ -613,11 +613,22 @@ impl Context<'_> {
             // Whoever died before the floor fell was among those in the room, and the fall is told in the account of their death.
             "boss-cleared" if self.alive_at(player,event)=>{
                 let boss=a2_base::ids::BossId(u16::try_from(event.value).expect("a boss id fits"));
-                Some((self.point(event,"biography-boss-clear",&[("{boss}",Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss)))]),Theme::Boss))
+                // The lord of a floor and a field boss are told apart, and one person alone is no company.
+                let template=match (self.content.bosses[boss.index()].field,event.actors.len()==1) {
+                    (false,false)=>"biography-boss-clear",(false,true)=>"biography-boss-clear-alone",
+                    (true,false)=>"biography-boss-clear-field",(true,true)=>"biography-boss-clear-field-alone",
+                };
+                Some((self.point(event,template,&[("{boss}",Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss)))]),Theme::Boss))
             }
             // A floor's fall is told to those who were in the room and to those who missed it with their heart set on it:
             // that every other life lived to see it is a thing true of nearly all of them, and is told of none.
-            "clear-missed" if personal=>Some((self.point(event,"biography-clear-missed",&[]),Theme::Boss)),
+            "clear-missed" if personal=>{
+                let boss=a2_base::ids::BossId(u16::try_from(event.value).expect("a boss id fits"));
+                // Someone who had already gone in against the boss and was not there at the end is told apart from someone who never set out.
+                let gone_in_before=self.events[player.index()].iter().any(|(earlier,_)|earlier.value==event.value&&earlier.time<event.time&&self.kind(earlier)=="boss-attempt");
+                let template=if gone_in_before {"biography-clear-missed-after-march"} else {"biography-clear-missed"};
+                Some((self.point(event,template,&[("{boss}",Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss)))]),Theme::Boss))
+            }
             "boss-attempt"=>Some((self.point(event,"biography-boss-attempt",&[]),Theme::Boss)),
             "boss-surprise"=>Some((self.point(event,"biography-boss-surprise",&[]),Theme::Boss)),
             "boss-retreat"|"retreated" if kind=="boss-retreat"||self.content.locations[event.location.index()].kind==LocationKind::Boss=>{
@@ -691,6 +702,8 @@ impl Context<'_> {
             // The one who broke their word is recorded before those it was given to.
             "commitment-broken" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-promise-broken-to",&[("{other}",self.player(event.actors[1]))]),Theme::Promises)),
             "commitment-broken" if event.actors[1..].contains(&player)=>Some((self.point(event,"biography-promise-broken-by",&[("{other}",self.player(primary))]),Theme::Promises)),
+            // The leader of a company that lost a fight it was winning is told apart from someone who fought it alone.
+            "fight-collapse" if personal&&event.actors.len()>1=>Some((self.point(event,"biography-fight-lost-led",&[("{other}",self.list(event.actors[1..].iter().map(|who|self.player(*who))))]),Theme::Survival)),
             "fight-collapse" if personal=>Some((self.point(event,"biography-fight-lost",&[]),Theme::Survival)),
             "fight-collapse" if event.actors[1..].contains(&player)=>Some((self.point(event,"biography-fight-lost-with",&[("{other}",self.player(primary))]),Theme::Survival)),
             "heir-named" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-heir-named",&[("{other}",self.player(event.actors[1]))]),Theme::Home)),
@@ -1582,8 +1595,9 @@ mod tests {
         world.players[2].life=Life::Dead {at:SimTime(4*1440),event:EventId(4)};world.time=SimTime(6*1440);
         let lives=index(&world,&content);
         // A clear is told in whichever wording the pack gives it, with the boss it was; here that is "helped".
-        let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.contains("floor")||line.text.contains("clear")).map(|line|(line.from.day(),if line.text.contains("Illfang")||line.text.contains("Asterius") {"helped"} else {line.text.as_str()},line.evidence.clone())).collect::<Vec<_>>();
-        let (missed,helped)=("Missed the clear of the floor, though their heart was set on it.","helped");
+        let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.contains("floor")||line.text.contains("clear")||line.text.contains("not there")).map(|line|(line.from.day(),if line.text.starts_with("Went in")||line.text.starts_with("Brought down") {"helped"} else {line.text.as_str()},line.evidence.clone())).collect::<Vec<_>>();
+        let missed=format!("Was not there when {} fell, though their heart was set on it.",content.bosses[first.index()].name);
+        let (missed,helped)=(missed.as_str(),"helped");
         // The lord brought down leads, as the heavier turn, and the floor missed follows.
         assert_eq!(told(0),[(SimTime(6*1440).day(),helped,vec![EventId(5)]),(SimTime(2*1440).day(),missed,vec![EventId(3)])]);
         assert_eq!(told(1),[(SimTime(2*1440).day(),helped,vec![EventId(2)])]);
@@ -1592,8 +1606,8 @@ mod tests {
         // The history as it stood when the first floor fell says nothing of the second.
         world.chronicle.truncate(4);world.players[2].life=Life::Alive;world.time=SimTime(2*1440);
         let earlier=index(&world,&content);
-        assert_eq!(earlier.lines(PlayerId(0)).iter().filter(|line|line.text.contains("floor")).count(),1);
-        assert!(earlier.lines(PlayerId(2)).iter().all(|line|!line.text.contains("floor")));
+        assert_eq!(earlier.lines(PlayerId(0)).iter().filter(|line|line.text.contains("not there")).count(),1);
+        assert!(earlier.lines(PlayerId(2)).iter().all(|line|!line.text.contains("floor")&&!line.text.contains("not there")));
     }
     #[test]
     fn a_maiming_and_an_abandonment_are_told_in_the_lives_of_those_they_happened_to() {
