@@ -108,7 +108,9 @@ impl<'a> TieTeller<'a> {
             let day = self.day(passed.first);
             if let (Some((theirs, others)), Bond::Unfaithful | Bond::Betrayed) = (both, passed.bond) {
                 if !std::mem::replace(&mut said_both, true) {
-                    sentences.push(self.fill("tie-marriage-both-broke", &[("{other}", other.clone()), ("{day}", self.number(self.day(others.first))), ("{lover}", lover_of(others)), ("{their_day}", self.number(self.day(theirs.first))), ("{their_lover}", lover_of(theirs))]));
+                    // Both with the same person is said once.
+                    let same_lover = self.world.chronicle[theirs.first.index()].actors.get(1) == self.world.chronicle[others.first.index()].actors.get(1);
+                    sentences.push(self.fill(if same_lover { "tie-marriage-both-broke-with-one" } else { "tie-marriage-both-broke" }, &[("{other}", other.clone()), ("{day}", self.number(self.day(others.first))), ("{lover}", lover_of(others)), ("{their_day}", self.number(self.day(theirs.first))), ("{their_lover}", lover_of(theirs))]));
                 }
                 continue;
             }
@@ -373,7 +375,7 @@ mod tests {
         record(&content, &mut world, 3, "wedding", &[0, 1], 0, None);
         record(&content, &mut world, 4, "fidelity-breached", &[0, 2], i32::try_from(both.0).unwrap(), None);
         record(&content, &mut world, 5, "fidelity-breached", &[1, 2], i32::try_from(both.0).unwrap(), None);
-        assert_eq!(told_of(&world, &content, 0, 1, false, true).told.text, "They married Ren Kato, day 3. Both broke the vow: Ren Kato with Yui Shimizu, day 5, and they with Yui Shimizu, day 4.");
+        assert_eq!(told_of(&world, &content, 0, 1, false, true).told.text, "They married Ren Kato, day 3. Both broke the vow with Yui Shimizu: Ren Kato on day 5, and they on day 4.");
     }
 
     /// Faith broken is told with what the promise was and against the faith kept, and "against the record" is said once, and only where the harm outweighs the faith.

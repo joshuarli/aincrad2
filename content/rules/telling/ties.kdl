@@ -74,6 +74,7 @@ template "tie-marriage-separated-by-same-day" { text "{other} ended the marriage
 template "tie-marriage-unfaithful" { text "They broke the vow with {lover}, day {day}." }
 template "tie-marriage-unfaithful-often" { text "They broke the vow {times}, the first with {lover}, day {day}." }
 template "tie-marriage-unfaithful-same-day" { text "They broke the vow with {lover} the same day." }
+template "tie-marriage-both-broke-with-one" { text "Both broke the vow with {lover}: {other} on day {day}, and they on day {their_day}." }
 template "tie-marriage-both-broke" { text "Both broke the vow: {other} with {lover}, day {day}, and they with {their_lover}, day {their_day}." }
 template "tie-marriage-betrayed" { text "{other} broke the vow with {lover}, day {day}." }
 template "tie-marriage-betrayed-often" { text "{other} broke the vow {times}, the first with {lover}, day {day}." }
