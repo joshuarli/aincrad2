@@ -129,6 +129,23 @@ fn packed_narrow_capacity_changes_whether_another_melee_attacker_can_join() {
 }
 
 
+#[test]
+fn a_ward_already_covered_is_not_offered_again_until_the_cover_lapses() {
+    let mut pack=pack();
+    pack.abilities.push(AbilityDef {target:TargetKind::Ally,effects:vec![Effect::Cover {ticks:90}],..Default::default()});
+    pack.species[0].abilities.push(AbilityId(1));
+    let mut setup=setup();
+    let mut protector=setup.combatants[1].clone();protector.id=ActorId(2);setup.combatants.push(protector);
+    let mut battle=Battle::new(&pack,&setup,Recorder::Log);
+    battle.st.actors[1].life=LifeState::Downed;
+    let offered=|battle:&Battle<'_>|{let mut view=crate::CombatView::default();let mut spare=Vec::new();battle.build_view(2,0,&mut view,&mut spare);view.legal.iter().any(|intent|intent.ability==AbilityId(1)&&intent.target==Some(ActorId(1)))};
+    assert!(offered(&battle),"a fallen friend may be covered");
+    let now=battle.st.now;battle.st.actors[2].protecting=Some((1,now+90));
+    assert!(!offered(&battle),"not again while the cover holds");
+    battle.st.actors[2].protecting=Some((1,now));
+    assert!(offered(&battle),"once it lapses it may be renewed");
+}
+
 #[cfg(test)]
 mod completion {
     use super::*;
