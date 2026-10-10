@@ -546,7 +546,7 @@ stored on every intention. A chronicle entry carries reasons in two ways only. A
 is a scored decision, and its entry takes the deciding person's current intention reasons (plus an event reason
 for that intention) unless its writer supplies others (career changes, goal adoption, achievement and
 abandonment, refusals and the like). Any other kind records explicit evidence that its resolver names and nothing
-else: a theft the light-fingered or evil nature behind it, a challenge the vanity and the grudge, an affair the
+else: a theft the light-fingered or evil nature behind it and the sourest memory the thief keeps of the person lifted from, a challenge the vanity and the grudge, an affair the
 temperament for and against and the sourest memory of the spouse, a bribe the belief of the deed it would bury
 and greed for it, a plan nobody came to the plan the absentee was on instead. These weights are for or against
 the act the event records, except that those of an answer to an offer are for or against taking it up, so a

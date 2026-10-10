@@ -21,6 +21,28 @@ crime "crime" {
     selfless-chance 8
     vain-chance 80
     light-fingered-chance 60
+    // How a thief weighs a person to lift from. Each term runs 0 to 1000 and is weighted;
+    // the best-scoring person present is the target.
+    theft-weight-resentment 1000
+    theft-weight-purse 600
+    theft-weight-unnoticed 300
+    theft-weight-alone 400
+    // The purse a thief takes a person to carry, from what shows: col per level they have
+    // reached, plus a share (permille) of what their visible weapon would fetch. A purse
+    // of `theft-purse-scale` col counts as full for scoring.
+    theft-purse-per-level 10
+    theft-purse-kit-share 300
+    theft-purse-scale 400
+    // Permille the chance of going unnoticed moves for each level the thief stands above
+    // (or below) the person.
+    theft-level-edge 100
+    // The share (permille) of the believed purse a thief reaches for, plus up to
+    // `theft-need-share` more as their own purse falls from `theft-need-col` to nothing.
+    // No reach is above `theft-take-cap` col or below `theft-col`.
+    theft-take-share 250
+    theft-need-share 500
+    theft-need-col 200
+    theft-take-cap 150
 }
 
 deed "thief" { witness "actors"; unit "event"; every 1; describe "Took another person's goods."; weight 300; regard -700; news 950; decay-per-day 8; }
@@ -36,7 +58,9 @@ verb "accuse" {kind "act"; resolver "accuse"; describe "Submit a damaging held d
 verb "answer-posting" {kind "act"; resolver "answer-posting"; describe "Present held counterevidence against an accusation posted at the Registry."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns "deed"; chronicle "posting-fell";}
 verb "post-bounty" {kind "act"; resolver "post-bounty"; describe "Deposit col at the Registry against someone marked."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "bounty-posted";}
 
-chronicle "stole" {significance 600; actor "thief"; actor "victim" optional=#true; item "thing" optional=#true; value "amount" type="number"; caused; karma "thief" -20;}
+// `grounds` is what weighed most when the thief chose this person, as a code: 1 a grudge held, 2 a purse that
+// looked full, 3 a person unlikely to notice, 4 being alone with them. A theft that was not weighed has none.
+chronicle "stole" {significance 600; actor "thief"; actor "victim" optional=#true; item "thing" optional=#true; value "amount" type="number"; second "grounds" type="number" optional=#true; caused; karma "thief" -20;}
 chronicle "robbed" {significance 750; actor "thief"; actor "victim"; item "thing" optional=#true; value "amount" type="number"; caused; karma "thief" -40;}
 chronicle "caught-stealing" {significance 650; actor "thief"; actor "witness"; item "thing" optional=#true; caused;}
 // Settlement also keeps ordinary attendance and payment promises. These judgments

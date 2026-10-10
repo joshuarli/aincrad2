@@ -161,6 +161,28 @@ never readable by a controller.
 
 An entrusted unique piece kept past its return joins the private theft ledger.
 
+**Choosing whom to lift from.** A thief with the nature for it (or an evil one who is hard up) weighs every
+non-friend in sight and lifts from the best-scoring one; ties go to the lower ID. The shared reckoning is
+`a2_model::theft`, so a deciding thief and the `lift` resolver weigh the same sight. Four terms, each 0 to 1000,
+are weighted by the `theft-weight-*` rules of the `crime` block:
+
+| Term | Read from |
+|---|---|
+| resentment | the thief's own affinity and trust toward the person: the worse of the two, below zero |
+| purse | what the thief takes the person to carry: `theft-purse-per-level` col for each visible level plus `theft-purse-kit-share` of what their visible weapon would fetch, against `theft-purse-scale`. The person's real purse is not visible and is never read |
+| unnoticed | an even chance, moved `theft-level-edge` for each level the thief stands above the person |
+| alone | one over the number of others in sight, the thief and the person aside |
+
+How much to reach for is `theft-take-share` of the believed purse, plus up to `theft-need-share` more as the thief's own
+col falls from `theft-need-col` to nothing, between `theft-col` and `theft-take-cap`. The resolver holds the reach to truth:
+a hand in a purse brings out at most what the purse holds, and an empty purse is refused. The crime board no longer lists a
+person's purse, only their visible weapon and the stores the thief may enter; a thief with nobody to lift from takes from
+the first store listed. What was weighed is kept in the crime ledger (`CrimeRecord.weighed`: resentment, believed purse,
+unnoticed, alone) and the heaviest ground is the `grounds` field of `stole` (1 a grudge, 2 a purse that looked full, 3 a
+person unlikely to notice, 4 being alone with them; none for a store theft or an entrusted piece kept). The event also
+cites the thief's sourest memory of the person as a reason. A thief may lift again the next day: there is no rate limit
+on the compulsion.
+
 A stolen one-of-a-kind weapon or armour worn openly is **recognised** by a co-located former owner, maker
 or witness of the theft (`caught-stealing`), who then hold the *current carrier* a thief: an innocent later
 buyer can be suspected, and recognition never reveals an unknown earlier thief. Col and common stock are
