@@ -36,6 +36,9 @@ template "thread-title-guild-leader-deposed" { text "A leader unseated" }
 template "thread-title-nerve-broken" { text "{sufferer} and a nerve that broke" }
 template "thread-title-hidden-water-found" { text "{finder} and a hidden water" }
 template "thread-title-other" { text "The matter of {who}" }
+// Two chapters under one title are told apart by the place their story is set in and, if that is the same, by the day it began.
+template "chapter-title-at" { text "{title} at {place}" }
+template "chapter-title-from" { text "{title}, from day {day}" }
 
 // A list of names in a sentence shows three and then how many others there are.
 template "roster-more" { text "{shown} and {others}" }

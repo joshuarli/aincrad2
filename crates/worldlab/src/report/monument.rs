@@ -3,6 +3,7 @@
 use minijinja::context;
 use a2_analysis::why;
 use a2_base::SimTime;
+use a2_base::ids::PlayerId;
 use a2_sim::state::Life;
 use super::assets::html;
 use super::sheets::{Ctx,Ref};
@@ -18,6 +19,13 @@ impl Ctx<'_> {
         let mut dead:Vec<_>=self.saved.world.players.iter().filter_map(|player|match player.life {Life::Dead {at,..} if scope.tells(at)=>Some((at,player.id)),_=>None}).collect();
         dead.sort();dead
     }
+    /// A roster of people in a sentence: each once however often they are recorded, three of them by name and the rest counted.
+    /// A sheet and the Monument tell the same mourners in the same words.
+    pub(super) fn roster(&self,who:&[PlayerId])->String {
+        let mut once=Vec::<PlayerId>::new();
+        for id in who {if !once.contains(id) {once.push(*id);}}
+        super::threads::roster(&self.saved.world.telling,once.len(),|at|self.mention(Ref::Player(once[at])))
+    }
     pub(super) fn monument_section(&self,anchor:&str,scope:Scope)->String {
         if self.deaths_in(scope).is_empty() {return String::new();}
         let rows:Vec<_>=self.deaths_in(scope).into_iter().map(|(at,id)| {
@@ -27,7 +35,7 @@ impl Ctx<'_> {
             let mourners=a2_analysis::aftermath::of(&self.saved.world,&self.saved.content,id).map(|after|after.mourners.into_iter().map(|(who,_)|who).collect::<Vec<_>>()).unwrap_or_default();
             let values=[("{who}",names),("{place}",self.mention(Ref::Location(story.place))),("{cause}",self.killed_by(&story))];
             let told=if mourners.is_empty() {self.say_html("monument-row",&values)} else {
-                let mut with=values.to_vec();with.push(("{people}",self.people(&mourners)));
+                let mut with=values.to_vec();with.push(("{people}",self.roster(&mourners)));
                 self.say_html("monument-row-mourned",&with)
             };
             context! {when=>format!("Day {}",at.day()),told=>html(format!("{told} {who}"))}

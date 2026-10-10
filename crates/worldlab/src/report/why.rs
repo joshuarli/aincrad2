@@ -333,7 +333,7 @@ impl<'a> Ctx<'a> {
     fn aftermath_said(&self,dead:PlayerId)->String {
         let Some(after)=a2_analysis::aftermath::of(&self.saved.world,&self.saved.content,dead) else {return String::new();};
         let mut parts=Vec::new();
-        if !after.mourners.is_empty() {parts.push(self.say_html("after-mourned",&[("{people}",self.people(&after.mourners.iter().map(|(who,_)|*who).collect::<Vec<_>>()))]));}
+        if !after.mourners.is_empty() {parts.push(self.say_html("after-mourned",&[("{people}",self.roster(&after.mourners.iter().map(|(who,_)|*who).collect::<Vec<_>>()))]));}
         for (heir,item,_) in after.heirs.iter().take(3) {parts.push(self.say_html("after-heir",&[("{heir}",self.mention(Ref::Player(*heir))),("{thing}",self.mention(Ref::Gear(*item)))]));}
         if let Some((heir,_))=after.home_left_to {parts.push(self.say_html("after-home",&[("{heir}",self.mention(Ref::Player(heir)))]));}
         for (who,_) in after.took_the_room.iter().take(2) {parts.push(self.say_html("after-room",&[("{who}",self.mention(Ref::Player(*who)))]));}

@@ -82,7 +82,10 @@ impl<'a> Ctx<'a> {
     fn day_of(&self,event:EventId)->u32 {self.saved.world.chronicle[event.index()].time.day()}
     /// Everyone named, as links, in a sentence's list.
     pub(super) fn people(&self,who:&[PlayerId])->String {
-        let named:Vec<String>=who.iter().map(|id|self.mention(Ref::Player(*id))).collect();
+        // Someone recorded twice is named once.
+        let mut once=Vec::<PlayerId>::new();
+        for id in who {if !once.contains(id) {once.push(*id);}}
+        let named:Vec<String>=once.iter().map(|id|self.mention(Ref::Player(*id))).collect();
         match named.as_slice() {[]=>"nobody".into(),[one]=>one.clone(),[first,second]=>format!("{first} and {second}"),_=>format!("{} and {}",named[..named.len()-1].join(", "),named[named.len()-1])}
     }
     /// A roster under the names of its first two and how many more there are.
