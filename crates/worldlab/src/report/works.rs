@@ -84,9 +84,11 @@ impl<'a> Ctx<'a> {
         }
         // Why someone did it is the decision trace's to say; a work is told without it.
         let plain=||escape(&a2_analysis::history::sentence(&saved.world,event,&[]));
+        // An event the record tells by another template is told by it, as the plain history does.
+        if let Some(retelling)=a2_analysis::retelling::retelling(&saved.world,event) {return self.retold_html(&retelling);}
         let Some(sentence)=saved.world.telling.sentence_for(event.kind,event.id.0) else {return plain();};
         // The clauses a sentence keeps or drops for what the event recorded are settled before its tokens are read.
-        let template=a2_sim::World::optional_clauses(&a2_analysis::history::without_reasons(sentence),&content.chronicle_kinds[event.kind.index()],event);
+        let template=a2_sim::World::counted_nouns(&content.chronicle_kinds[event.kind.index()],event,a2_sim::World::optional_clauses(&a2_analysis::history::without_reasons(sentence),&content.chronicle_kinds[event.kind.index()],event));
         let (mut out,mut rest)=(String::new(),template.as_str());
         while let Some(open)=rest.find('{') {
             out.push_str(&escape(&rest[..open]));
@@ -95,6 +97,24 @@ impl<'a> Ctx<'a> {
             out.push_str(&said);rest=&rest[open+close+1..];
         }
         out.push_str(&escape(rest));out
+    }
+    /// A retold template with each person, place and band it names as a link.
+    fn retold_html(&self,retelling:&a2_analysis::retelling::Retelling)->String {
+        use a2_analysis::retelling::Named;
+        let mut out=escape(retelling.template);
+        for (token,named) in &retelling.tokens {
+            let said=match named {
+                Named::People(people)=>{
+                    let names:Vec<String>=people.iter().map(|id|self.mention(Ref::Player(*id))).collect();
+                    if names.is_empty() {String::new()} else {a2_sim::World::people_listed(&names)}
+                },
+                Named::Place(place)=>self.mention(Ref::Location(*place)),
+                Named::Band(group)=>self.mention(Ref::Group(*group)),
+                Named::Words(words)=>escape(words),
+            };
+            out=out.replace(&format!("{{{token}}}"),&said);
+        }
+        out
     }
     /// One token of a chronicle template, as markup. This follows the world's own reading
     /// of a template (`World::event_words`) token for token, naming what it can link.
@@ -108,7 +128,7 @@ impl<'a> Ctx<'a> {
             return Some(match schema.roles[at].value_type {
                 ChronicleValueType::Group {..}=>{
                     let names:Vec<String>=event.actors.get(at..).unwrap_or_default().iter().map(person).collect();
-                    match names.as_slice() {[]=>"nobody".to_owned(),[only]=>only.clone(),[first,last]=>format!("{first} and {last}"),many=>format!("{}, and {}",many[..many.len()-1].join(", "),many[many.len()-1])}
+                    a2_sim::World::people_listed(&names)
                 }
                 _=>event.actors.get(at).map_or_else(||"nobody".to_owned(),person),
             });
@@ -134,7 +154,7 @@ impl<'a> Ctx<'a> {
         // A number the pack gives words for, one value at a time, is told in them.
         if let Some(field)=field.filter(|field|field.value_type==ChronicleValueType::Number) {
             let raw=match field.slot {ChronicleFieldSlot::Value=>Some(event.value),ChronicleFieldSlot::Second=>event.second,_=>None};
-            if let Some(said)=raw.and_then(|raw|saved.world.told_word(&format!("{}-{}-{raw}",content.chronicle_kinds[event.kind.index()].name,field.name))) {return Some(escape(said));}
+            if let Some(said)=raw.and_then(|raw|saved.world.number_words(&content.chronicle_kinds[event.kind.index()].name,&field.name,raw)) {return Some(escape(&said));}
         }
         // A kind's own words are words for its first number; every other field is said as what it names.
         if let Some(field)=field.filter(|field|field.slot!=ChronicleFieldSlot::Value) {
@@ -489,7 +509,7 @@ impl<'a> Ctx<'a> {
             Good::Col {amount}=>col(*amount),
             Good::Items {kind,qty}=>format!("{qty} {}",self.mention(Ref::Kind(*kind))),
             Good::Item {item}=>self.mention(Ref::Gear(*item)),
-            Good::Fact {fact}=>format!("what they know of {}",self.mention(Term::Fact(fact.kind))),
+            Good::Fact {fact}=>format!("what they know of {}",self.fact_said(a2_sim::state::FactKey::from(fact))),
             Good::Stock {stock,amount}=>format!("{amount} {}",stock.name()),
             Good::Parts {part,qty}=>format!("{qty} {}",part.name()),
             Good::Graded {kind,grade,qty}=>format!("{qty} {} of grade {}",self.mention(Ref::Kind(*kind)),numeral(*grade)),

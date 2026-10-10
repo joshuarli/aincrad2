@@ -137,11 +137,12 @@ fn a_section_offers_each_chip_once_and_an_outing_it_told_in_its_own_words_is_not
 
 #[test]
 fn a_thing_is_told_in_all_of_its_sentences_and_a_sentence_is_ended_only_outside_a_quotation() {
-    // An accusation is told in three wordings, one of which is a quotation with a full stop inside.
-    let saved=recorded(&[("affair-accused",&[0,1,2],at(5,9,10)),("affair-accused",&[1,2,3],at(5,9,20)),("affair-accused",&[2,3,4],at(5,9,30))]);
+    // An accusation by the accused's own spouse is told as a quotation with a full stop inside.
+    let mut saved=recorded(&[("affair-accused",&[0,1,2],at(5,9,10)),("affair-accused",&[1,2,3],at(5,9,20)),("affair-accused",&[2,3,4],at(5,9,30))]);
+    saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(0),second_spouse:PlayerId(1),began:SimTime(0),ended:None});
     let told=chaptered(&saved);
     let said:Vec<String>=cards(&told).into_iter().flat_map(|chapter|lines(&saved,chapter)).collect();
-    let quoted=said.iter().find(|text|text.contains("to their face")).expect("one accusation is told in the wording with a quotation");
+    let quoted=said.iter().find(|text|text.contains("with it: \"You and")).expect("an accusation by a spouse is told in the wording with a quotation");
     assert!(quoted.ends_with("I know.\""),"{quoted}");
     let first=super::super::threads::first_sentence;
     assert_eq!(first("Tolbana is quiet. Its bakers rise early."),"Tolbana is quiet.");

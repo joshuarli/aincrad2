@@ -51,23 +51,25 @@ template "biography-forage-found" {
 }
 
 sentence "wound-infected" "{patient} carried {injury} that went bad at {loc}." family="wounds" frame="befell"
-sentence "infection-worsened" "The infection {patient} carried grew worse at {loc}, untreated." family="wounds" frame="befell"
-sentence "infection-cured" "The infection {patient} carried was ended at {loc}." stakes=1000 family="wounds" frame="befell"
-sentence "infection-cured-by" "{healer} ended the infection {patient} carried, at {loc}." stakes=1000 family="wounds" frame="befell"
+// How far an infection had gone is a rung on its own scale.
+sentence "infection-worsened" "The infection {patient} carried grew worse at {loc}, untreated." unsaid="stage" family="wounds" frame="befell"
+sentence "infection-cured" "The infection {patient} carried was ended at {loc}." unsaid="stage" stakes=1000 family="wounds" frame="befell"
+sentence "infection-cured-by" "{healer} ended the infection {patient} carried, at {loc}." unsaid="stage" stakes=1000 family="wounds" frame="befell"
 sentence "limb-taken" "A wound {patient} carried was past saving: at {loc} the limb was taken off to save the rest, leaving {injury}." stakes=1500 family="wounds" frame="befell"
 sentence "limb-taken-by" "A wound {patient} carried was past saving: at {loc} {healer} took the limb off to save the rest, leaving {injury}." stakes=1500 family="wounds" frame="befell"
 sentence "limb-lost-to-rot" "Nobody treated the wound {patient} carried, and at {loc} it took the limb: {injury}." stakes=1500 family="wounds" frame="befell"
-sentence "died-of-infection" "Nobody ended the infection {deceased} carried, and at {loc} it killed them." stakes=1500 family="death" frame="befell"
-sentence "bled-out" "{deceased} bled out at {loc} with nobody to bind the wound in time." stakes=1500 family="rescue" frame="befell"
+sentence "died-of-infection" "Nobody ended the infection {deceased} carried, and at {loc} it killed them{?heirs-present, with {#heirs-present companion|companions} by}{!heirs-present, alone}." stakes=1500 family="death" frame="befell"
+sentence "bled-out" "{deceased} bled out at {loc} with nobody to bind the wound in time{?heirs-present, {#heirs-present companion|companions} looking on}{!heirs-present, alone}." stakes=1500 family="rescue" frame="befell"
 // The quality of a dressing is a figure on a scale the reader never meets, so it is left unsaid.
 sentence "bleeding-stopped" "{patient} was bleeding out at {loc}, and it was stopped in time." stakes=1000 family="rescue" unsaid="quality" frame="befell"
 sentence "bleeding-stopped-by" "{patient} was bleeding out at {loc}, and {healer} stopped it in time." stakes=1000 family="rescue" unsaid="quality" frame="befell"
-sentence "tended-self" "{patient} saw to their own wounds at {loc}." family="rescue" frame="acted"
+sentence "tended-self" "{patient} saw to {#wounds-treated wound|wounds} of their own at {loc}." family="rescue" frame="acted"
 sentence "patient-seen" "{healer} saw {patient} at their practice in {loc}, for {value} col." frame="acted"
 sentence "healer-visited" "{patient} was seen by the healer of {loc}, for {value} col." frame="acted"
-sentence "practice-opened" "{healer} opened a practice at {loc}." frame="acted"
+// A healer's first-aid level is a rung on the skill's scale.
+sentence "practice-opened" "{healer} opened a practice at {loc}." unsaid="aid-level" frame="acted"
 sentence "practice-closed" "{healer} closed the practice they kept at {loc}." frame="acted"
-sentence "forage" "{foragers} went off the path at {loc} after what grows there." frame="acted"
-sentence "forage-found" "Off the path after herbs, {finder} came on a way to {loc} that nobody had shown them." frame="befell"
+sentence "forage" "{foragers} went off the path at {loc} after what grows there{?gathered, and came back with {#gathered plant|plants}}{!gathered, and came back with nothing}." frame="acted"
+sentence "forage-found" "Off the path after herbs near {origin}, {finder} came on a way to {loc} that nobody had shown them." frame="befell"
 
-sentence "stalk" "{stalkers} went quietly after the game at {loc}." frame="acted"
+sentence "stalk" "{stalkers} went quietly after the game at {loc}{?taken, and brought down {#taken beast|beasts}}{!taken, and came away with nothing}." frame="acted"

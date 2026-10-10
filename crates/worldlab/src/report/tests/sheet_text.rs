@@ -39,10 +39,10 @@ fn a_place_sheet_says_its_level_band_and_its_meetings_without_jargon_or_a_wrong_
 #[test]
 fn a_fact_of_a_trap_or_a_hidden_room_is_named_by_what_it_is_and_where() {
     let (saved,_)=climb();let ctx=context(saved);let content=&saved.content;
-    for (fact,thing) in [("trap-set","trap"),("hidden-room","room")] {
+    for (fact,thing,opening) in [("trap-set","trap","where the "),("hidden-room","room","the hidden ")] {
         let kind=content.facts.iter().find(|known|known.name==fact).expect("the pack has the fact").id;
         let said=ctx.fact_name(FactKey {kind,a:0,b:0});
-        assert!(!said.ends_with(" of 0")&&said.contains(" of the ")&&said.contains(" at "),"{thing}: {said}");
+        assert!(said.starts_with(opening)&&!said.contains('0')&&!said.contains('{'),"{thing}: {said}");
     }
 }
 

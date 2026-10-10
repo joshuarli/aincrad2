@@ -1,6 +1,6 @@
 pack "telling"
 
-sentence "rumour-sold" "{keeper} sold {buyer} a rumour across the bar in {loc} for {value} col." frame="acted"
+sentence "rumour-sold" "{keeper} sold {buyer} a rumour about {what} across the bar in {loc} for {value} col." frame="acted"
 sentence "song-made" "{maker} made a song in {loc} of a deed of {subject}'s: {deed}" frame="acted"
-sentence "song-sung" "The tavern in {loc} sang {maker}'s song of {subject}, and {heard-first} heard of it there for the first time." frame="acted"
-sentence "heard-at-the-bar" "{patron}, over a drink in {loc}, told {keeper} what they had meant to keep to themself." stakes=300 frame="befell"
+sentence "song-sung" "The tavern in {loc} sang {maker}'s song of how {subject} {deed}, and {#heard-first person|people} heard of it for the first time." frame="acted"
+sentence "heard-at-the-bar" "{patron}, over a drink in {loc}, let {keeper} in on {what}." stakes=300 frame="befell"

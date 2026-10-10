@@ -26,9 +26,11 @@ sentence "trap-disarmed" "{disarmer} made the {trap} at {loc} safe." frame="acte
 sentence "trap-sprung" "{victim} did not see the {trap} at {loc}, and it took them." frame="befell"
 sentence "room-found" "{discoverers} found the {room}, hidden off {loc}." frame="befell"
 sentence "room-rested" "{resters} rested in the {room}, off {loc}." frame="acted"
-sentence "chance-stranger" "{travelers} came on a hurt party of strangers at {loc}." frame="befell"
-sentence "chance-collapse" "The way into {loc} had come down, and {diggers} dug through." frame="befell"
-sentence "chance-spring" "{drinkers} found clean water running at {loc} and drank." frame="befell"
-sentence "chance-cache" "{finders} turned up a cache someone had left at {loc}." frame="befell"
-sentence "chance-meeting" "{traveler} met {stranger} in the dark at {loc}, and each told the other what they knew of the place." frame="befell"
-sentence "expedition-ended" "The outing {leader} led was over at {loc}." frame="settled"
+sentence "chance-stranger" "{travelers} came on a hurt party of strangers at {loc}{?reward, saw to them, and were paid {reward} col for it}{!reward, and had nobody who could help them}." frame="befell"
+// How much strength the water gave back and how much the dig tired them are the place's own figures.
+sentence "chance-collapse" "The way into {loc} had come down, and {diggers} dug through." unsaid="fatigue" frame="befell"
+sentence "chance-spring" "{drinkers} found clean water running at {loc} and drank." unsaid="healing" frame="befell"
+sentence "chance-cache" "{finders} turned up a cache someone had left at {loc}, with {col} col in it." frame="befell"
+sentence "chance-meeting" "{traveler} met {stranger} in the dark at {loc}, and each told the other what they knew of the place{?facts-told: {#facts-told fact|facts} passed between them}{!facts-told, though neither had anything the other lacked}." frame="befell"
+// An expedition's number names nothing a reader can use; the outing is told by who led it and who went.
+sentence "expedition-ended" "The outing {leader} led{?members, with {members},} was over at {loc}." unsaid="expedition" frame="settled"

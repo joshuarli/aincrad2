@@ -27,5 +27,6 @@ template "biography-gift-slight-received" {
 
 sentence "picnic" "{host} and {companion} shared {food} at {moment} in {loc}." family="wonders" frame="acted"
 sentence "picnic-spoiled" "{host} brought {food} for {companion}, but their picnic at {moment} was spoiled." family="wonders" frame="befell"
-sentence "gift-welcomed" "{giver} gave {gift} to {recipient}, who welcomed it." family="wonders" frame="reacted"
-sentence "gift-slighted" "{giver} gave {gift} to {recipient}, who took it as a slight." family="wonders" frame="reacted"
+// A keepsake given is the gift itself, and a food's grade is a rung on its scale.
+sentence "gift-welcomed" "{giver} gave {gift} to {recipient}, who welcomed it." unsaid="keepsake,keepsake-kind,grade" family="wonders" frame="reacted"
+sentence "gift-slighted" "{giver} gave {gift} to {recipient}, who took it as a slight." unsaid="keepsake,keepsake-kind,grade" family="wonders" frame="reacted"

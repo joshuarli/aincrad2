@@ -1,6 +1,6 @@
 pack "telling"
 
-sentence "counter-opened" "{keeper} opened a counter in {loc} and began serving whoever came." frame="acted"
-sentence "counter-closed" "{keeper} shut the counter they had kept in {loc}." frame="acted"
+sentence "counter-opened" "{keeper} began serving whoever came in {loc}, from {counter}." frame="acted"
+sentence "counter-closed" "{keeper} shut the counter they had kept in {loc}{reason}." frame="acted"
 sentence "counter-shift" "{keeper} kept their counter in {loc} for a while and served {value}." frame="acted"
-sentence "counter-meal" "{keeper} served {diner} a meal in {loc} that {diner} would remember." frame="acted"
+sentence "counter-meal" "{keeper} served {diner} {dish-kind} in {loc} that {diner} would remember." frame="acted"
