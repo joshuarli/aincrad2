@@ -24,11 +24,13 @@ template "tie-act-broke-word-to" { text "They broke faith with {other}, day {day
 template "tie-act-broke-word-to-over" { text "On day {day}, they broke their word to {other} over {deed}." }
 template "tie-act-broke-word-to-often" { text "They broke their word to {other} {broken}; the first, on day {day}, was over {deed}." }
 template "tie-act-broke-word-to-after-keeping" { text "They kept their word to {other} {kept} and broke it {broken}; the first break, on day {day}, was over {deed}." }
+template "tie-act-broke-word-to-seldom" { text "Of the promises they made {other}, {kept_n} were kept and {broken_n} broken; the first break, on day {day}, was over {deed}." }
 template "tie-act-broke-word-to-against-kept" { text "They broke their word to {other} {broken}, against {kept} kept; the first break, on day {day}, was over {deed}." }
 template "tie-act-word-broken-by" { text "{other} broke faith with them, day {day}." }
 template "tie-act-broke-word-by-over" { text "On day {day}, {other} broke their word to them over {deed}." }
 template "tie-act-broke-word-by-often" { text "{other} broke their word to them {broken}; the first, on day {day}, was over {deed}." }
 template "tie-act-broke-word-by-after-keeping" { text "{other} kept their word to them {kept} and broke it {broken}; the first break, on day {day}, was over {deed}." }
+template "tie-act-broke-word-by-seldom" { text "Of the promises {other} made them, {kept_n} were kept and {broken_n} broken; the first break, on day {day}, was over {deed}." }
 template "tie-act-broke-word-by-against-kept" { text "{other} broke their word to them {broken}, against {kept} kept; the first break, on day {day}, was over {deed}." }
 template "tie-act-turned-away" { text "They turned {other} away, day {day}." }
 template "tie-act-turned-away-by" { text "{other} turned them away, day {day}." }
@@ -72,6 +74,7 @@ template "tie-marriage-separated-by-same-day" { text "{other} ended the marriage
 template "tie-marriage-unfaithful" { text "They broke the vow with {lover}, day {day}." }
 template "tie-marriage-unfaithful-often" { text "They broke the vow {times}, the first with {lover}, day {day}." }
 template "tie-marriage-unfaithful-same-day" { text "They broke the vow with {lover} the same day." }
+template "tie-marriage-both-broke" { text "Both broke the vow: {other} with {lover}, day {day}, and they with {their_lover}, day {their_day}." }
 template "tie-marriage-betrayed" { text "{other} broke the vow with {lover}, day {day}." }
 template "tie-marriage-betrayed-often" { text "{other} broke the vow {times}, the first with {lover}, day {day}." }
 template "tie-marriage-betrayed-same-day" { text "{other} broke the vow with {lover} the same day." }

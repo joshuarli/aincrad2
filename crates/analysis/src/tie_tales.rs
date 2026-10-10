@@ -50,6 +50,9 @@ pub fn arc(tie: &Tie, mourned: bool) -> Arc {
 /// does not describe.
 pub struct TieTale { pub arc: Arc, pub told: Told, pub contradicts_friend: bool, pub marriage: bool, pub skeleton: String, pub evidence: Vec<EventId> }
 
+/// How many promises kept to each one broken make the breaking a seldom thing among them.
+const SELDOM_BROKEN: u32 = 5;
+
 pub struct TieTeller<'a> { world: &'a World, content: &'a Content }
 
 /// How much a kind of thing that passed between two people counts toward being the one thing told of them. A
@@ -96,10 +99,20 @@ impl<'a> TieTeller<'a> {
         acts.sort_by_key(|passed| (passed.first, passed.bond));
         let wedding = acts.iter().find(|passed| passed.bond == Bond::Wed).map(|passed| self.day(passed.first));
         let mut sentences = Vec::new();
+        // The one a broken vow was broken with is the second one the event names.
+        let lover_of = |passed: &Passed| self.world.chronicle[passed.first.index()].actors.get(1).copied().map_or_else(Told::default, |lover| self.player(lover));
+        // Where each broke it, it is one sentence about the marriage, told at the first of the two.
+        let both = acts.iter().find(|passed| passed.bond == Bond::Unfaithful).zip(acts.iter().find(|passed| passed.bond == Bond::Betrayed));
+        let mut said_both = false;
         for passed in &acts {
             let day = self.day(passed.first);
-            // The one a broken vow was broken with is the second one the event names.
-            let lover = self.world.chronicle[passed.first.index()].actors.get(1).copied().map_or_else(Told::default, |lover| self.player(lover));
+            if let (Some((theirs, others)), Bond::Unfaithful | Bond::Betrayed) = (both, passed.bond) {
+                if !std::mem::replace(&mut said_both, true) {
+                    sentences.push(self.fill("tie-marriage-both-broke", &[("{other}", other.clone()), ("{day}", self.number(self.day(others.first))), ("{lover}", lover_of(others)), ("{their_day}", self.number(self.day(theirs.first))), ("{their_lover}", lover_of(theirs))]));
+                }
+                continue;
+            }
+            let lover = lover_of(passed);
             let same_day = wedding == Some(day) && passed.bond != Bond::Wed;
             let name = match (passed.bond, same_day, passed.count > 1) {
                 (Bond::Wed, ..) => "tie-act-wed".to_owned(),
@@ -109,7 +122,7 @@ impl<'a> TieTeller<'a> {
             };
             sentences.push(self.fill(&name, &[("{other}", other.clone()), ("{day}", self.number(day)), ("{lover}", lover), ("{times}", self.times(passed.count))]));
         }
-        let course = acts.iter().map(|passed| passed.bond.name()).collect::<Vec<_>>().join("+");
+        let course = acts.iter().map(|passed| if both.is_some() && matches!(passed.bond, Bond::Unfaithful | Bond::Betrayed) { "both-broke" } else { passed.bond.name() }).collect::<std::collections::BTreeSet<_>>().into_iter().collect::<Vec<_>>().join("+");
         (Told::join(sentences, " "), acts.iter().map(|passed| passed.first).collect(), format!("marriage:{course}"))
     }
 
@@ -124,10 +137,12 @@ impl<'a> TieTeller<'a> {
             let name = match (lead.count > 1, kept) {
                 (false, _) => format!("tie-act-broke-word-{side}-over"),
                 (true, 0) => format!("tie-act-broke-word-{side}-often"),
+                // A promise broken now and then among very many kept is said as a share of them.
+                (true, kept) if kept >= lead.count * SELDOM_BROKEN => format!("tie-act-broke-word-{side}-seldom"),
                 (true, kept) if kept >= lead.count => format!("tie-act-broke-word-{side}-after-keeping"),
                 (true, _) => format!("tie-act-broke-word-{side}-against-kept"),
             };
-            return (self.fill(&name, &values(vec![("{deed}", deed), ("{broken}", self.times(lead.count)), ("{kept}", self.times(kept))])), name);
+            return (self.fill(&name, &values(vec![("{deed}", deed), ("{broken}", self.times(lead.count)), ("{kept}", self.times(kept)), ("{broken_n}", self.number(lead.count)), ("{kept_n}", self.number(kept))])), name);
         }
         // A lesson names the recipe it taught.
         if let Bond::Taught | Bond::TaughtBy = lead.bond {
@@ -353,6 +368,12 @@ mod tests {
         assert_eq!(told_of(&world, &content, 4, 3, false, true).told.text, "They married Sasha Abe, day 12. They died on day 18, leaving Sasha Abe widowed.");
         // The one who broke the vow is told the same wedding and what they did.
         assert_eq!(told_of(&world, &content, 6, 7, false, true).told.text, "They married Kaede Ikeda, day 51. They broke the vow with Yui Shimizu the same day.");
+        // Where each broke it, the marriage says so once, with each one's lover and day.
+        let both = marry(&mut world, 0, 1, 3);
+        record(&content, &mut world, 3, "wedding", &[0, 1], 0, None);
+        record(&content, &mut world, 4, "fidelity-breached", &[0, 2], i32::try_from(both.0).unwrap(), None);
+        record(&content, &mut world, 5, "fidelity-breached", &[1, 2], i32::try_from(both.0).unwrap(), None);
+        assert_eq!(told_of(&world, &content, 0, 1, false, true).told.text, "They married Ren Kato, day 3. Both broke the vow: Ren Kato with Yui Shimizu, day 5, and they with Yui Shimizu, day 4.");
     }
 
     /// Faith broken is told with what the promise was and against the faith kept, and "against the record" is said once, and only where the harm outweighs the faith.
@@ -372,6 +393,11 @@ mod tests {
         let mixed = told_of(&world, &content, 7, 6, true, true);
         assert_eq!(mixed.told.text, format!("Daichi Ishikawa kept their word to them 5 times and broke it three times; the first break, on day 6, was over a meeting at {town} by day 40."));
         assert!(!mixed.contradicts_friend, "five kept against three broken does not go against a friend");
+        // A break now and then among very many kept is said as a share of the promises.
+        world.standing.commitments.push(meeting(2, 2, 7));
+        for day in 11..=22 { record(&content, &mut world, day, "commitment-kept", &[2], 0, Some(2)); }
+        for day in 23..=24 { record(&content, &mut world, day, "commitment-broken", &[2, 7], 0, Some(2)); }
+        assert_eq!(told_of(&world, &content, 7, 2, false, true).told.text, format!("Of the promises Yui Shimizu made them, 12 were kept and 2 broken; the first break, on day 23, was over a meeting at {town} by day 40."));
         let never_kept = told_of(&world, &content, 7, 5, true, true);
         assert_eq!(never_kept.told.text, format!("Taro Abe broke their word to them twice; the first, on day 9, was over a meeting at {town} by day 40. They still count Taro Abe a friend, against the record."));
         assert!(never_kept.contradicts_friend);
