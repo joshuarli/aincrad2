@@ -11,16 +11,14 @@ use crate::expeditions::Note;
 use crate::told::{Entity, Told};
 use crate::verdicts::{judge, purpose, Beat, Judged, Met, Ordinary, Purpose, Verdict};
 
-/// How many wordings a template name has: itself, then `-2`, `-3` and so on while the pack has them.
-fn wordings(world: &World, name: &str) -> usize {
-    1 + (2..).take_while(|number| world.telling.template(&format!("{name}-{number}")).is_some()).count()
-}
-
-/// The wording of `name` that `key` chooses. The same key always chooses the same wording.
-fn variant(world: &World, name: &str, key: u32) -> String {
-    let count = wordings(world, name);
-    let at = usize::try_from(key).expect("a key fits") % count;
-    if at == 0 { name.to_owned() } else { format!("{name}-{}", at + 1) }
+/// The wording of a verdict that fits what is recorded of the outing. The features are tried in this order: someone did not
+/// come back, the leader went alone, it went down into the labyrinth. The first for which the pack has a wording
+/// (`outing-<verdict>-lost`, `-alone`, `-deep`) is the one used, and an outing with none of them, or a verdict
+/// with no wording for them, is told in the verdict's plain wording.
+fn wording(world: &World, verdict: Verdict, outing: &Expedition) -> String {
+    let plain = format!("outing-{}", verdict.name());
+    let features = [(!outing.lost.is_empty(), "lost"), (outing.company == Band::Alone, "alone"), (outing.depth > 0, "deep")];
+    features.into_iter().filter(|(recorded, _)| *recorded).map(|(_, feature)| format!("{plain}-{feature}")).find(|name| world.telling.template(name).is_some()).unwrap_or(plain)
 }
 
 fn fill(world: &World, name: &str, values: &[(&str, Told)]) -> Told {
@@ -164,7 +162,7 @@ impl<'a> Outings<'a> {
     /// viewpoint is headed by the one who went, since "alone" alone would leave them unnamed.
     pub fn tell(&self, outing: &Expedition, viewpoint: Option<PlayerId>) -> Option<(Verdict, Told)> {
         let judged = self.judged(outing)?;
-        let name = variant(self.world, &format!("outing-{}", judged.verdict.name()), outing.id.0);
+        let name = wording(self.world, judged.verdict, outing);
         let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", self.purpose(outing)), ("{beat}", self.beat(outing, &judged)), ("{cost}", self.cost(outing))];
         let told = fill(self.world, &name, &values);
         let told = if viewpoint.is_none() && outing.company == Band::Alone { fill(self.world, "outing-heading-alone", &[("{leader}", self.player(outing.leader)), ("{outing}", told)]) } else { told };
@@ -208,7 +206,7 @@ mod tests {
         for outing in world.expeditions.iter().filter(|outing| !outing.open()) {
             let (verdict, first) = outings.tell(outing, Some(outing.leader)).expect("an ended outing is told");
             let (_, second) = outings.tell(outing, Some(outing.leader)).unwrap();
-            assert_eq!(first, second, "the wording is keyed on the outing, so it never changes");
+            assert_eq!(first, second, "an outing is told the same way every time");
             assert!(!first.text.contains('{') && !first.text.is_empty(), "{verdict:?}: {}", first.text);
             assert!(!first.text.contains("worth the walk") && !first.text.contains("something"), "no outing is told as an unnamed find: {}", first.text);
             assert!(!first.text.contains("no one but"), "{}", first.text);
@@ -218,6 +216,29 @@ mod tests {
         }
         assert!(told > 0);
         assert!(outings.tell(&world.expeditions.iter().find(|outing| outing.open()).cloned().unwrap_or_else(|| { let mut open = world.expeditions[0].clone(); open.ended = None; open }), None).is_none());
+    }
+
+    /// The wording of a verdict follows what is recorded of the outing: who did not come back, whether the leader went alone,
+    /// whether it went down. Two outings alike in those are worded alike whatever their numbers, and a verdict that has no
+    /// wording for a feature is told in the next one the outing has.
+    #[test]
+    fn an_outing_is_worded_by_what_is_recorded_of_it_and_never_by_its_number() {
+        let (_, world) = crate::test_run::twelve_days();
+        let mut outing = world.expeditions.iter().find(|outing| !outing.open() && outing.raid().is_none()).cloned().expect("a plain outing");
+        outing.company = Band::Party(a2_base::ids::PartyId(0));
+        outing.depth = 0;
+        outing.lost.clear();
+        for number in [0, 1, 2, 3, 7, 1000] {
+            outing.id = a2_base::ids::ExpeditionId(number);
+            assert_eq!(wording(world, Verdict::Triumph, &outing), "outing-triumph", "a party that stayed on the surface and lost no one");
+        }
+        outing.depth = 2;
+        assert_eq!(wording(world, Verdict::Triumph, &outing), "outing-triumph-deep");
+        outing.company = Band::Alone;
+        assert_eq!(wording(world, Verdict::Triumph, &outing), "outing-triumph-alone", "being alone is told before the depth");
+        outing.lost = vec![outing.leader];
+        assert_eq!(wording(world, Verdict::Triumph, &outing), "outing-triumph-lost", "a loss is told before everything else");
+        assert_eq!(wording(world, Verdict::Disaster, &outing), "outing-disaster-alone", "a verdict with no wording for a loss falls to the next feature the outing has");
     }
 
     /// A row of the notable list says why it is listed, with the figure.

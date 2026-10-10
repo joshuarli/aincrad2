@@ -1,7 +1,6 @@
 pack "telling"
 
 // How an outing is told: who went, how far, what it was for, how it went and the beat that made it so.
-// Each verdict has several wordings (`-2`, `-3`) and the outing's own number chooses between them.
 
 template "outing-how-alone" { text "alone" }
 template "outing-how-leading" { text "leading a party of {size}" }
@@ -66,33 +65,38 @@ template "outing-beat-turned-trapped" { text "a trap was sprung on them" }
 template "outing-beat-turned-nerve" { text "nerve gave out" }
 template "outing-beat-nothing" { text "nothing came of it" }
 
+// A verdict is worded by what is recorded of the outing, in this order: someone did not come back (`-lost`), the leader went alone
+// (`-alone`), it went down into the labyrinth (`-deep`); an outing with none of these is told in the verdict's plain wording.
+// A verdict whose beat already names who did not come back has no `-lost` wording.
+
 template "outing-triumph" { text "Went out {how}{purpose}, and brought down the boss in {where}." }
-template "outing-triumph-2" { text "In {where}, {beat}: out {how}{purpose}." }
-template "outing-triumph-3" { text "A triumph in {where}, going {how}{purpose}: {beat}." }
+template "outing-triumph-lost" { text "In {where}, {beat}, but not everyone who went out {how}{purpose} came home." }
+template "outing-triumph-alone" { text "In {where}, {beat}, and it was done {how}{purpose}." }
+template "outing-triumph-deep" { text "A triumph in {where}, going {how}{purpose}: {beat}." }
 
 template "outing-good-day" { text "A good day {how}{purpose}, as far as {where}: {beat}{cost}." }
-template "outing-good-day-2" { text "Out {how}{purpose}, they got as far as {where}, and {beat}{cost}." }
-template "outing-good-day-3" { text "Came home from {where}, where they had gone {how}{purpose}, the better for it: {beat}{cost}." }
+template "outing-good-day-alone" { text "Out {how}{purpose}, and the day paid: as far as {where}, {beat}{cost}." }
+template "outing-good-day-deep" { text "Came home from {where}, where they had gone {how}{purpose}, the better for it: {beat}{cost}." }
 
 template "outing-paid-for" { text "It paid, and not cheaply: out {how}{purpose}, as far as {where}, and {beat}." }
-template "outing-paid-for-2" { text "Went out {how}{purpose} and came back from {where}, the better for it, though {beat}." }
-template "outing-paid-for-3" { text "{where}, {how}{purpose}: worth the cost, though {beat}." }
+template "outing-paid-for-alone" { text "Went out {how}{purpose} and came back from {where}, the better for it, though {beat}." }
+template "outing-paid-for-deep" { text "{where}, {how}{purpose}: worth the cost, though {beat}." }
 
 template "outing-narrow" { text "A narrow day {how}{purpose} at {where}: {beat}, and little to show for it." }
-template "outing-narrow-2" { text "Out {how}{purpose}, as far as {where}, and {beat}: they came home empty-handed." }
-template "outing-narrow-3" { text "Out {how}{purpose}, and {where} nearly cost more than it gave: {beat}." }
+template "outing-narrow-alone" { text "Out {how}{purpose}, as far as {where}, and {beat}: they came home empty-handed." }
+template "outing-narrow-deep" { text "Out {how}{purpose}, and {where} nearly cost more than it gave: {beat}." }
 
 template "outing-rout" { text "Driven out of {where}, out {how}{purpose}: {beat}." }
-template "outing-rout-2" { text "Went out {how}{purpose} and was routed at {where}; {beat}." }
-template "outing-rout-3" { text "{where} sent them running, {how}{purpose}: {beat}." }
+template "outing-rout-alone" { text "Went out {how}{purpose} and was routed at {where}; {beat}." }
+template "outing-rout-deep" { text "{where} sent them running, {how}{purpose}: {beat}." }
 
 template "outing-disaster" { text "Went out {how}{purpose}, and it went badly in {where}: {beat}." }
-template "outing-disaster-2" { text "{where} took its price, {how}{purpose}: {beat}." }
-template "outing-disaster-3" { text "A day to forget {how}{purpose} at {where}; {beat}." }
+template "outing-disaster-alone" { text "A day to forget {how}{purpose} at {where}; {beat}." }
+template "outing-disaster-deep" { text "{where} took its price, {how}{purpose}: {beat}." }
 
 template "outing-wasted" { text "Turned back at {where}, out {how}{purpose}: {beat}, and nothing gained." }
-template "outing-wasted-2" { text "Out {how}{purpose}, they got as far as {where}, and {beat}; they went home with nothing." }
-template "outing-wasted-3" { text "A wasted walk {how}{purpose}: {beat} at {where}." }
+template "outing-wasted-alone" { text "A wasted walk {how}{purpose}: {beat} at {where}." }
+template "outing-wasted-deep" { text "Out {how}{purpose}, they got as far as {where}, and {beat}; they went home with nothing." }
 
 template "outing-uneventful" { text "Out {how}{purpose}, as far as {where}: {beat}." }
 
