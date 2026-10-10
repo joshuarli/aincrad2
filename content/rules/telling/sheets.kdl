@@ -35,3 +35,119 @@ template "band-ledger-commitment-kept" { text "a promise kept"; many "{count} pr
 template "band-ledger-commitment-broken" { text "a promise broken"; many "{count} promises broken" }
 template "band-ledger-commitment-withdrawn" { text "a promise withdrawn"; many "{count} promises withdrawn" }
 template "band-ledger-commitment-void" { text "a promise lapsed with nothing left to keep"; many "{count} promises lapsed with nothing left to keep" }
+
+// ── The rules codex: the figures a rule is told with ──
+
+template "codex-sheet-points" { text "{cost} of {count} sheet point"; many "{cost} of {count} sheet points" }
+template "codex-stump-open" { text "stays open {count} day by dressing quality; bound crudely, it is likely to go bad"; many "stays open {count} days by dressing quality; bound crudely, it is likely to go bad" }
+template "codex-feared-rates" { text " Rates {places} {count} level more dangerous per level when choosing where to go."; many " Rates {places} {count} levels more dangerous per level when choosing where to go." }
+template "codex-feared-place" { text " A feared place counts as {count} level more dangerous per level when choosing where to go."; many " A feared place counts as {count} levels more dangerous per level when choosing where to go." }
+template "codex-refund-cap" { text " At most {count} point back per sheet"; many " At most {count} points back per sheet" }
+template "codex-holders" { text "{holders} of {count} player holds at least one"; many "{holders} of {count} players hold at least one" }
+
+// ── A thing's story, and the story of a counted lot of food or fish ──
+
+template "things-capped" { text " It could be no more than {count} grade above its main ingredient, which was grade {main}: grade {grade}."; many " It could be no more than {count} grades above its main ingredient, which was grade {main}: grade {grade}." }
+template "things-ages" { text " What stands by this recipe is a grade better for every {count} day it is left once ready, to grade {cap} at most."; many " What stands by this recipe is a grade better for every {count} days it is left once ready, to grade {cap} at most." }
+template "things-from-the-dead" { text "{taker} took it up{at} when {dead} died." }
+template "things-lot-none-left" { text "{when} none of it is left." }
+template "things-lot-left" { text "{when} {count} is left: {held}."; many "{when} {count} are left: {held}." }
+template "things-lot-held" { text "{qty} with {who}" }
+template "things-lot-held-dead" { text "{qty} with {who}, who is dead" }
+template "things-lot-had" { text "{count} person had some of it{again}."; many "{count} people had some of it{again}." }
+template "things-lot-again" { text ", and {count} came back for more: {names}" }
+template "things-lot-unaccounted" { text "{amount} went a way the record does not follow: {into}into a home's store, onto a hook as bait or to an errand." }
+template "things-lot-it" { text "It" }
+template "things-lot-some-of-it" { text "{qty} of it" }
+template "things-lot-into-work" { text "into other work, " }
+template "things-lot-made-by" { text "{count} serving made by {maker} on day {day}"; many "{count} servings made by {maker} on day {day}" }
+template "things-lot-landed-by" { text "landed by {who} on day {day}" }
+template "things-lot-passed-to" { text "passed to {count} other"; many "passed to {count} others" }
+template "things-lot-had-by" { text "had by {count} person"; many "had by {count} people" }
+template "things-lot-sold-one" { text "sold to a shop" }
+template "things-lot-sold" { text "{qty} sold to a shop" }
+template "things-lot-cooked" { text "cooked into other work" }
+template "things-lot-none" { text "none left" }
+template "things-lot-some-left" { text "{qty} left" }
+
+// ── Notable works and events: how rare each was, the terms it rested on and where its things come from ──
+
+template "works-rarity-largest" { text "the largest of {times} in this world; the middle one came to {middle}" }
+template "works-rarity-only" { text "the only one in this world" }
+template "works-rarity-first" { text "the first of {times} in this world" }
+template "works-rarity-among" { text "one of {times} in this world, among {with} of {count} person"; many "one of {times} in this world, among {with} of {count} people" }
+template "works-fish-row" { text "{fish} · {rarity} · a shop pays {price} for a plain one" }
+template "works-dish-price" { text " · {price} at a tavern that serves it" }
+template "works-habit" { text "{habit} · it has hold of someone from {from} and lets go after {count} day without"; many "{habit} · it has hold of someone from {from} and lets go after {count} days without" }
+template "works-ages" { text "what ages is a grade better for every {count} day it is left once ready, to grade {cap} at most"; many "what ages is a grade better for every {count} days it is left once ready, to grade {cap} at most" }
+template "works-chests-opened" { text "{opened} of {all} in this world {when}" }
+template "works-nerve-broken" { text "{condition} for {count} day at least, and for as long after as stress stays at {at} or over: they do not leave town"; many "{condition} for {count} days at least, and for as long after as stress stays at {at} or over: they do not leave town" }
+template "works-nerve-mended" { text "mended on day {day}, {count} day later, at stress {stress}"; many "mended on day {day}, {count} days later, at stress {stress}" }
+template "works-goods-nothing" { text "nothing" }
+template "works-goods-fact" { text "what they know of {fact}" }
+template "works-goods-graded" { text "{qty} {kind} of grade {grade}" }
+template "works-proposal-exchange" { text "{asker} gave {gave} and {asked} gave {wanted}" }
+template "works-proposal-commission" { text "{asker} asked {asked} to make {made} from {materials} and to be paid {payment}" }
+template "works-proposal-lesson" { text "{asker} was to teach {asked} to make {made} for {fee}" }
+template "works-proposal-pay" { text "{asker} was to pay {asked} {amount}" }
+template "works-proposal-loan" { text "{asker} lent {asked} {item}, to be given back" }
+template "works-proposal-outing" { text "{asker} and {asked} were to meet: {pastime}" }
+template "works-proposal-spar" { text "{asker} and {asked} were to meet for a practice bout" }
+template "works-proposal-date" { text "{asker} invited {asked} to spend a date together" }
+template "works-proposal-marriage" { text "{asker} proposed a wedding and an exclusive marriage to {asked}" }
+template "works-proposal-intimacy" { text "{asker} invited {asked} to share private time together" }
+template "works-proposal-reconcile" { text "{asker} asked {asked} to talk through the accusation and reconcile" }
+template "works-proposal-meet" { text "{asker} and {asked} were to meet at {place}" }
+template "works-proposal-escort" { text "{asker} and {asked} were to travel together to {place}, for {payment}" }
+template "works-proposal-membership" { text "{asker} offered {asked} membership in a band" }
+template "works-proposal-tenancy" { text "{asker} asked {asked} to share {dwelling}" }
+template "works-stands-kept" { text "kept on both sides" }
+template "works-stands-closed" { text "closed with {count} duty broken"; many "closed with {count} duties broken" }
+template "works-stands-open" { text "still open {when}, {met} of {count} duty done"; many "still open {when}, {met} of {count} duties done" }
+template "works-origin-taken" { text "taken from {from}" }
+template "works-origin-foraged" { text "foraged at {place}" }
+template "works-origin-found" { text "found at {place}" }
+template "works-origin-fish" { text "left by the great fish of {water}" }
+template "works-origin-game" { text "taken from the {game} of {place}" }
+template "works-origin-chest" { text "kept in {chest}" }
+template "works-origin-quest" { text "given for {errand}" }
+template "works-origin-shop" { text "sold in a shop" }
+template "works-origin-garden" { text "grown in a garden" }
+template "works-note-events" { text "What was caught, found, kept and lost that few in this world did. Whatever happened more than {count} time among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it."; many "What was caught, found, kept and lost that few in this world did. Whatever happened more than {count} times among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it." }
+template "works-note-works" { text "What was made, and made well, that few in this world did. Whatever happened more than {count} time among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it."; many "What was made, and made well, that few in this world did. Whatever happened more than {count} times among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it." }
+
+// ── A person's sheet: the figures behind a bar, who they know, where they have been and how they have tended ──
+
+template "facts-health" { text "Health {hp} of {max} HP" }
+template "facts-fatigue" { text "Fatigue {fatigue} of 1000" }
+template "facts-stress" { text "Stress {stress} of 100 · nerve level {level}" }
+template "facts-known-career" { text " · {career}" }
+template "facts-known-seen" { text " · last seen in {place} on day {day}" }
+template "facts-known-dead" { text " · known to be dead" }
+template "facts-map" { text "{places} · {count} way known{barred}"; many "{places} · {count} ways known{barred}" }
+template "facts-map-barred" { text ", {barred} barred when last seen" }
+template "facts-injury-wound" { text "{wound} in the {part}" }
+template "facts-injury-lost" { text "the {part} lost" }
+template "facts-injury-dressed" { text ", {dressing}" }
+template "facts-injury-bad" { text ", {bad}" }
+template "facts-gone-bad" { text "gone bad" }
+template "facts-bleeding-out" { text "a stump or a deep wound unbound" }
+template "facts-practice" { text "keeps a {practice} in {place}" }
+template "facts-patients" { text "{count} patient seen for {fees} col"; many "{count} patients seen for {fees} col" }
+template "facts-dressed" { text "{count} wound of their own dressed and {others} of other people's"; many "{count} wounds of their own dressed and {others} of other people's" }
+template "facts-staunched" { text "{count} bleed stopped"; many "{count} bleeds stopped" }
+template "facts-cured" { text "{count} infection ended"; many "{count} infections ended" }
+template "facts-limbs" { text "{count} limb taken off"; many "{count} limbs taken off" }
+template "facts-went-bad" { text "{count} wound of their own gone bad"; many "{count} wounds of their own gone bad" }
+template "facts-paid" { text "{col} col paid to be tended" }
+template "facts-forage" { text "{time} of {foraging}, {things} found{ways}" }
+template "facts-things" { text "{count} thing"; many "{count} things" }
+template "facts-forage-ways" { text " and {count} hidden way"; many " and {count} hidden ways" }
+
+template "sheet-eyebrow-boss-field" { text "Field boss" }
+template "sheet-eyebrow-boss-floor" { text "Floor boss" }
+template "sheet-eyebrow-boss-numbered" { text "Floor {number} boss" }
+template "sheet-boss-tip" { text "{count} phase\nadvised power {power}"; many "{count} phases\nadvised power {power}" }
+template "sheet-item-preview-prices" { text "Buy {buy} · sell {sell} col" }
+template "fight-title-two" { text "{first} and {second}" }
+template "fight-title-more" { text "{first}, {second} and {count} more" }

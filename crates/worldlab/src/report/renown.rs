@@ -81,7 +81,7 @@ pub(super) fn section(ctx:&Ctx,anchor:&str,scope:super::Scope)->String {
                 let course:Vec<i64>=weeks.iter().map(|week|boards.iter().filter(|board|board.day==*week).flat_map(|board|&board.names).filter(|name|name.person==*person).map(|name|i64::from(name.weight)).max().unwrap_or(0)).collect();
                 context! {
                     name=>name(*person),deed=>deed_words(&content.deeds[deed.index()]),held=>plural(i64::try_from(posted[person].len()).expect("postings fit"),"week","weeks"),
-                    course=>html(super::timeline::spark(ctx.assets,&course,&format!("How loudly the Registries posted their name over {} weekly postings",weeks.len()))),
+                    course=>html(super::timeline::spark(ctx.assets,&course,&super::told::say_counted(&ctx.saved.world.telling,"renown-postings-said",u64::try_from(weeks.len()).expect("weeks fit"),&[]))),
                 }
             }).collect();
             registries.push(context! {day,weeks=>weeks.len(),names,towns=>towns.iter().map(|town|html(ctx.mention(Ref::Location(*town)))).collect::<Vec<_>>()});

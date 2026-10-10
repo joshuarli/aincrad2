@@ -680,11 +680,7 @@ impl<'a> Ctx<'a> {
     }
     /// A counting template as plain text: its `many` wording unless the count is one, and `{count}` the figure with its digits grouped.
     pub(super) fn say_counted(&self,name:&str,count:impl TryInto<u64,Error:std::fmt::Debug>,values:&[(&str,String)])->String {
-        let count=count.try_into().expect("a count is not negative");
-        let template=self.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}"));
-        let mut text=if count==1 {&template.text} else {template.many.as_ref().unwrap_or(&template.text)}.replace("{count}",&super::grouped(count));
-        for (token,value) in values {text=text.replace(token,value);}
-        text
+        super::told::say_counted(&self.saved.world.telling,name,count.try_into().expect("a count is not negative"),values)
     }
     /// The same with values that are already markup: the template's own words are escaped.
     pub(super) fn say_html(&self,name:&str,values:&[(&str,String)])->String {
@@ -947,8 +943,8 @@ impl<'a> Ctx<'a> {
         }
         let body=sheet.html(self.assets);
         // Field bosses open a labyrinth route; only the floor's completion boss clears it.
-        let eyebrow=if boss.field {"Field boss".into()} else {match a2_analysis::floors::of_boss(&saved.content,id) {Some(floor) if saved.content.floors.len()>1=>format!("Floor {} boss",floor.number),_=>"Floor boss".into()}};
-        Entry {kind:"boss",eyebrow,title:self.label(Ref::Boss(id)),tip:format!("{} phases\nadvised power {}",boss.phases.len(),boss.recommended_power),body,attrs:String::new()}
+        let eyebrow=if boss.field {self.say_plain("sheet-eyebrow-boss-field",&[])} else {match a2_analysis::floors::of_boss(&saved.content,id) {Some(floor) if saved.content.floors.len()>1=>self.say_plain("sheet-eyebrow-boss-numbered",&[("{number}",floor.number.to_string())]),_=>self.say_plain("sheet-eyebrow-boss-floor",&[])}};
+        Entry {kind:"boss",eyebrow,title:self.label(Ref::Boss(id)),tip:self.say_counted("sheet-boss-tip",boss.phases.len(),&[("{power}",boss.recommended_power.to_string())]),body,attrs:String::new()}
     }
     /// A kind of creature: what it is, where it is met and what it may leave behind.
     fn monster_sheet(&self,id:MonsterId)->Entry {
@@ -1078,7 +1074,7 @@ impl<'a> Ctx<'a> {
             a2_content::ItemKind::Consumable=>if let Some(remedy)=saved.content.remedy(id) {preview.push(remedy.kind.name().replace('-'," "));},
             _=>{},
         }
-        if item.buy_price>0 {preview.push(format!("Buy {} · sell {} col",super::grouped(u64::from(item.buy_price)),super::grouped(u64::from(item.sell_price))));}
+        if item.buy_price>0 {preview.push(self.say_plain("sheet-item-preview-prices",&[("{buy}",super::grouped(u64::from(item.buy_price))),("{sell}",super::grouped(u64::from(item.sell_price)))]));}
         if instance.is_none() {let followed=self.lots_of_kind(id);if !followed.is_empty() {facts=facts.add("Followed",followed);}}
         // A thing of note opens on its story in a line and closes on the whole of it.
         let story=instance.and_then(|instance|self.thing_story(instance));

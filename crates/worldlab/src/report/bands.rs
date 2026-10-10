@@ -5,7 +5,7 @@ use a2_base::ids::{ChronicleKindId,GroupId,PlayerId};
 use a2_content::runtime::ChronicleName;
 use a2_protocol::{Good,GroupLoot};
 use a2_sim::state::ChronicleEvent;
-use super::{Scope,assets::html,escape,grouped,works::plural,sheets::{Ctx,Entry,Facts,Ref}};
+use super::{Scope,assets::html,escape,grouped,works::col,sheets::{Ctx,Entry,Facts,Ref}};
 pub(super) const TITLE:&str="Bands and guilds";
 /// How many companies the panel gives a card, and how many members a card names.
 const SHOWN:usize=12;
@@ -46,17 +46,17 @@ impl Ctx<'_> {
         gone.extend(together.split_off(together.len().min(SHOWN)));
         gone.sort_by_key(|group|(group.founded,group.id));
         let name=|id:GroupId|html(self.mention(Ref::Group(id)));
-        let members=|count:usize|plural(i64::try_from(count).expect("members fit"),"member","members");
+        let members=|count:usize|self.say_counted("bands-members",count,&[]);
         self.assets.render("bands.html",context! {
             anchor,title=>TITLE,when=>self.moment.when(),
-            founded=>plural(i64::try_from(groups.len()).expect("groups fit"),"band was","bands were"),
+            founded=>self.say_counted("bands-founded",groups.len(),&[]),
             together=>groups.iter().filter(|group|group.dissolved.is_none()&&group.members.len()>1).count(),
             bands=>together.iter().map(|group|context! {
                 name=>name(group.id),founded=>group.founded.day(),members=>group.members.len(),purse=>grouped(u64::from(group.purse)),
                 roster=>group.members.iter().take(ROSTER).map(|member|html(self.mention(Ref::Player(*member)))).collect::<Vec<_>>(),
                 unnamed=>group.members.len().saturating_sub(ROSTER),
             }).collect::<Vec<_>>(),
-            rest=>gone.iter().map(|group|context! {name=>name(group.id),note=>group.dissolved.map_or_else(||members(group.members.len()),|at|format!("days {}–{}",group.founded.day(),at.day()))}).collect::<Vec<_>>(),
+            rest=>gone.iter().map(|group|context! {name=>name(group.id),note=>group.dissolved.map_or_else(||members(group.members.len()),|at|self.say_plain("expedition-days",&[("{from}",group.founded.day().to_string()),("{to}",at.day().to_string())]).to_lowercase())}).collect::<Vec<_>>(),
         })
     }
     /// The bands someone has been of: every one whose history names them.
@@ -74,7 +74,7 @@ impl Ctx<'_> {
             bands=>groups.iter().map(|history|context! {name=>html(self.mention(Ref::Group(history.group))),slot=>if member(history.group) {"member"} else {"formerly"}}).collect::<Vec<_>>(),
             history,ledger=>html(ledger),
         });
-        let tip=format!("{}{}",plural(i64::try_from(groups.len()).expect("bands fit"),"band","bands"),if groups.iter().any(|history|member(history.group)) {" · in one now"} else {""});
+        let tip=self.say_counted(if groups.iter().any(|history|member(history.group)) {"bands-tip-in-one"} else {"bands-tip"},groups.len(),&[]);
         Entry {kind:"record",eyebrow:"Bands".into(),title:format!("{}: bands",self.label(Ref::Player(who))),tip,body,attrs:String::new()}
     }
     /// Whether a promise was sworn to the one who swore it. A company's leader owes their own
@@ -115,7 +115,7 @@ impl Ctx<'_> {
         let (shown,counted)=self.log_split(events);
         let entries:Vec<String>=counted.iter().map(|(kind,count)|self.ledger_entry(*kind,*count)).collect();
         let ledger=if entries.is_empty() {String::new()} else {self.say_html("band-ledger",&[("{entries}",escape(&entries.join("; ")))])};
-        let lines=shown.into_iter().map(|event|context! {day=>format!("Day {}",event.time.day()),told=>html(self.told_event(event))}).collect();
+        let lines=shown.into_iter().map(|event|context! {day=>self.say_plain("expedition-day",&[("{day}",event.time.day().to_string())]),told=>html(self.told_event(event))}).collect();
         (lines,ledger)
     }
     /// Some number of one kind of record, in the telling pack's words for that kind where it has them.
@@ -129,19 +129,19 @@ impl Ctx<'_> {
     }
     pub(super) fn band_sheet(&self,id:GroupId)->Entry {
         let group=&self.saved.world.groups[id.index()];
-        let roster=group.members.iter().map(|member|format!("{}{}",self.mention(Ref::Player(*member)),if group.leader==Some(*member){" · leader"}else{""})).collect::<Vec<_>>().join(", ");
-        let facts=Facts::default().add("Founded",format!("day {}",group.founded.day())).add("Members",roster)
-            .add("Purse",format!("{} col",grouped(u64::from(group.purse)))).add("Dues",format!("{} of weekly earnings",plural(i64::from(group.dues),"tenth","tenths")))
-            .add("Loot",match group.loot {GroupLoot::ByTurn=>"by turn",GroupLoot::ByClaim=>"by claim",GroupLoot::ToTheStore=>"to the store"})
-            .add("Store",self.mention(Ref::Location(group.address))).add("Ended",group.dissolved.map_or_else(||"still together".into(),|at|format!("day {}",at.day())));
+        let roster=group.members.iter().map(|member|if group.leader==Some(*member) {self.say_plain("bands-leader",&[("{who}",self.mention(Ref::Player(*member)))])} else {self.mention(Ref::Player(*member))}).collect::<Vec<_>>().join(", ");
+        let facts=Facts::default().add("Founded",self.say_plain("timeline-day",&[("{day}",group.founded.day().to_string())])).add("Members",roster)
+            .add("Purse",col(i64::from(group.purse))).add("Dues",self.say_counted("bands-dues",group.dues,&[]))
+            .add("Loot",self.say_plain(match group.loot {GroupLoot::ByTurn=>"bands-loot-turn",GroupLoot::ByClaim=>"bands-loot-claim",GroupLoot::ToTheStore=>"bands-loot-store"},&[]))
+            .add("Store",self.mention(Ref::Location(group.address))).add("Ended",group.dissolved.map_or_else(||self.say_plain("bands-together",&[]),|at|self.say_plain("timeline-day",&[("{day}",at.day().to_string())])));
         // What happened to the company, its members' promises to it and their keeping among it;
         // the many that are alike are counted and the notable are told.
         let (history,ledger)=self.band_log(self.band_histories()[id.index()].events.iter().map(|event|&self.saved.world.chronicle[event.index()]).filter(|event|!self.is_promise_to_self(event)).collect());
         let body=self.assets.render("band-sheet.html",context! {
             facts_rows=>facts.rows(),
-            store=>group.store.iter().map(|lot|context! {name=>html(self.band_goods(&lot.good)),slot=>html(format!("put there by {}",self.mention(Ref::Player(lot.by))))}).collect::<Vec<_>>(),
+            store=>group.store.iter().map(|lot|context! {name=>html(self.band_goods(&lot.good)),slot=>html(self.say_plain("bands-put-by",&[("{who}",self.mention(Ref::Player(lot.by)))]))}).collect::<Vec<_>>(),
             history,ledger=>html(ledger),
         });
-        Entry {kind:"group",eyebrow:"Band".into(),title:self.label(Ref::Group(id)),tip:escape(&format!("{}, {} col in the purse",plural(i64::try_from(group.members.len()).expect("members fit"),"member","members"),grouped(u64::from(group.purse)))),body,attrs:String::new()}
+        Entry {kind:"group",eyebrow:"Band".into(),title:self.label(Ref::Group(id)),tip:escape(&self.say_counted("bands-card-tip",group.members.len(),&[("{purse}",grouped(u64::from(group.purse)))])),body,attrs:String::new()}
     }
 }

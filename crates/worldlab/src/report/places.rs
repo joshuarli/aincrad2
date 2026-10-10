@@ -14,7 +14,7 @@ use super::skeleton::{Skeleton,MAX_HIGHLIGHTS};
 use super::presentation::MORE_ROWS;
 use super::strata::{bead_x,room,Strata,BAND,LEFT,NARROW};
 use super::timeline::ground;
-use super::works::{capital,col,plural};
+use super::works::{capital,col};
 use super::{escape,grouped,proper_name};
 
 /// A map's width in its own units, how far apart its rows sit, and its margins.
@@ -36,9 +36,9 @@ const TOLD_FROM:u16=500;
 /// The largest whole number whose square is no more than `value`.
 /// How often hunting meets something, from the meetings an hour in thousandths: "1 meeting an
 /// hour", "2 meetings an hour", "0.5 meetings an hour".
-pub(super) fn meetings_said(thousandths:i64)->String {
+pub(super) fn meetings_said(telling:&a2_content::telling::TellingPack,thousandths:i64)->String {
     let number=if thousandths%1000==0 {(thousandths/1000).to_string()} else {format!("{}.{:03}",thousandths/1000,thousandths%1000).trim_end_matches('0').to_owned()};
-    format!("{number} {} an hour of hunting",if thousandths==1000 {"meeting"} else {"meetings"})
+    super::told::say(telling,if thousandths==1000 {"places-meetings-one"} else {"places-meetings"},&[("{number}",number)])
 }
 fn root(value:usize)->i64 {let mut root=0i64;while (root+1)*(root+1)<=i64::try_from(value).expect("a count fits") {root+=1;}root}
 
@@ -48,7 +48,7 @@ impl<'a> Ctx<'a> {
     fn floors_told(&self)->Vec<&'a FloorDef> {self.saved.content.floors.iter().filter(|floor|self.reached.is_none_or(|reached|floor.number<=reached)&&self.floor.is_none_or(|told|floor.number==told)).collect()}
     /// Why a way is shut, where the pack makes it wait on something.
     fn waits_on(&self,edge:&EdgeDef)->String {
-        match edge.opens {Opens::Always=>String::new(),Opens::Fallen(boss)=>format!("closed until {} falls",self.label(Ref::Boss(boss))),Opens::Reached(floor)=>format!("closed until someone stands on floor {floor}")}
+        match edge.opens {Opens::Always=>String::new(),Opens::Fallen(boss)=>self.say_plain("places-closed-boss",&[("{boss}",self.label(Ref::Boss(boss)))]),Opens::Reached(floor)=>self.say_plain("places-closed-floor",&[("{floor}",floor.to_string())])}
     }
     /// One floor as a schematic: its places where the layout stands them, its ways between
     /// them, and at each place how many are there and a square for each who died there.
@@ -69,7 +69,7 @@ impl<'a> Ctx<'a> {
         let mut spurs=vec![0i64;content.locations.len()];
         for edge in content.edges.iter().filter(|edge|!content.is_retired(edge.id)) {
             let open=places::way_open(world,content,edge);
-            let said=format!("{} to {}: {} minutes{}{}",name(edge.from),name(edge.to),edge.minutes,if edge.hidden {", hidden until found"} else {""},if open {String::new()} else {format!(", {}",self.waits_on(edge))});
+            let said=self.say_counted("places-way-said",edge.minutes,&[("{from}",name(edge.from)),("{to}",name(edge.to)),("{hidden}",if edge.hidden {self.say_plain("places-way-hidden",&[])} else {String::new()}),("{closed}",if open {String::new()} else {self.say_plain("places-way-closed",&[("{why}",self.waits_on(edge))])})]);
             match (layout.spot(edge.from),layout.spot(edge.to)) {
                 (Some(from),Some(to))=>{
                     let ((x0,y0),(x1,y1))=(at(from),at(to));
@@ -93,9 +93,9 @@ impl<'a> Ctx<'a> {
         let drawn:Vec<_>=layout.spots.iter().map(|spot| {
             let (x,y)=at(spot);let place=&content.locations[spot.place.index()];let held=&figures[spot.place.index()];
             let radius=7+root(held.here.len());
-            let mut note=vec![format!("{} here",held.here.len())];
-            if !held.fell.is_empty() {note.push(format!("{} died here",held.fell.len()));}
-            if held.hunts>0 {note.push(format!("{} hunts",grouped(u64::from(held.hunts))));}
+            let mut note=vec![self.say_plain("places-here",&[("{count}",held.here.len().to_string())])];
+            if !held.fell.is_empty() {note.push(self.say_plain("places-died-here",&[("{count}",held.fell.len().to_string())]));}
+            if held.hunts>0 {note.push(self.say_counted("places-hunts",held.hunts,&[]));}
             let under=!spot.deep&&spot.column%2==1;
             // The dead: a square each under the place, a row of eight at most.
             let below=y+radius+if under {17} else {3};
@@ -133,10 +133,14 @@ impl<'a> Ctx<'a> {
         }).collect();
         self.assets.render("danger.html",context! {width=>i64::from(high-low+1)*18,bars})
     }
+    /// How a fight the outings met ended, as a clause that follows "met it and".
+    pub(super) fn fight_how(&self,result:FightResult)->String {
+        self.say_plain(match result {FightResult::Won=>"fight-how-won",FightResult::Fled=>"fight-how-ran",FightResult::Defeated=>"fight-how-lost",FightResult::Stalemate=>"fight-how-broke-off"},&[])
+    }
     /// What a death was of, in a few words: the creature or the boss, or that it was not in a fight.
     fn death_cause(&self,player:PlayerId)->String {
         let story=a2_analysis::why::death_story(&self.saved.world,&self.saved.content,&self.decisions,player).expect("the dead have a story");
-        match (story.monster,story.boss) {(Some(monster),_)=>format!("a {}",self.label(Ref::Monster(monster))),(None,Some(boss))=>self.label(Ref::Boss(boss)),(None,None)=>"not in a fight".into()}
+        match (story.monster,story.boss) {(Some(monster),_)=>self.say_plain("sheet-killer-monster",&[("{monster}",self.label(Ref::Monster(monster)))]),(None,Some(boss))=>self.label(Ref::Boss(boss)),(None,None)=>self.say_plain("places-cause-none",&[])}
     }
     /// Everyone's recorded outings through a place, drawn on the ground of its floor as an
     /// outing's route is: each way walked a stroke that thickens and darkens with the outings
@@ -161,20 +165,20 @@ impl<'a> Ctx<'a> {
             let mut marks=Vec::new();
             let fell=&figures[place.index()].fell;
             for (player,when,_) in fell.iter().take(DEATHS_DRAWN) {
-                marks.push(("death",Some(self.key(Ref::Death(*player))),"death","",format!("{} died on day {}, of {}",self.label(Ref::Player(*player)),day(*when),self.death_cause(*player))));
+                marks.push(("death",Some(self.key(Ref::Death(*player))),"death","",self.say_plain("places-death-mark",&[("{who}",self.label(Ref::Player(*player))),("{day}",day(*when).to_string()),("{cause}",self.death_cause(*player))])));
             }
-            if fell.len()>DEATHS_DRAWN {marks.push(("note",None,"","",format!("{} more died here",fell.len()-DEATHS_DRAWN)));}
+            if fell.len()>DEATHS_DRAWN {marks.push(("note",None,"","",self.say_counted("places-more-died",fell.len()-DEATHS_DRAWN,&[])));}
             for fought in traffic.notable.iter().filter(|fought|fought.place==*place) {
                 let met=match fought.boss {Some(boss)=>self.label(Ref::Boss(boss)),None=>self.label(Ref::Monster(fought.monster))};
-                let how=match fought.result {FightResult::Won=>"won",FightResult::Fled=>"ran",FightResult::Defeated=>"lost",FightResult::Stalemate=>"broke off with nothing settled"};
+                let how=self.fight_how(fought.result);
                 marks.push((if fought.boss.is_some() {"boss"} else {"fight"},fought.kept.then(||self.kept_fight_key(fought.fight)).flatten(),"battle",super::fight::result_name(fought.result).1,
-                    format!("Met {met} and {how}, {} HP lost, on {}",grouped(u64::from(fought.harm)),self.expedition_label(fought.expedition))));
+                    self.say_plain("places-fought",&[("{met}",met),("{how}",how),("{harm}",grouped(u64::from(fought.harm))),("{outing}",self.expedition_label(fought.expedition))])));
             }
             marked|=!marks.is_empty();
             let (stood,fought)=(traffic.stood[place],traffic.fought.get(place).copied().unwrap_or(0));
-            let mut note=vec![format!("{stood} of {} outings stood here",traffic.read)];
-            if fought>0 {note.push(plural(i64::from(fought),"fight","fights"));}
-            if !fell.is_empty() {note.push(format!("{} died here",fell.len()));}
+            let mut note=vec![self.say_counted("places-outings-stood",traffic.read,&[("{stood}",stood.to_string())])];
+            if fought>0 {note.push(self.say_counted("places-fights",fought,&[]));}
+            if !fell.is_empty() {note.push(self.say_plain("places-died-here",&[("{count}",fell.len().to_string())]));}
             let here_x=x;at.insert(*place,here_x);
             x+=room(marks.len(),Some(&name));
             context! {
@@ -191,7 +195,7 @@ impl<'a> Ctx<'a> {
             context! {
                 key=>self.key(Ref::Expedition(corridor.weightiest)),d=>format!("M{x0} {y0}C{x0} {middle} {x1} {middle} {x1} {y1}"),
                 width=>2+mul_div(busy,8,busiest),opacity=>format!("0.{:02}",30+mul_div(busy,55,busiest)),
-                said=>format!("{} and {}: walked {} by the outings read; opens the weightiest, {}",self.label(Ref::Location(corridor.a)),self.label(Ref::Location(corridor.b)),plural(i64::from(corridor.walked),"time","times"),self.expedition_label(corridor.weightiest)),
+                said=>self.say_counted("places-corridor-said",corridor.walked,&[("{a}",self.label(Ref::Location(corridor.a))),("{b}",self.label(Ref::Location(corridor.b))),("{outing}",self.expedition_label(corridor.weightiest))]),
             }
         }).collect();
         if ways.is_empty()&&!marked {return None;}
@@ -200,7 +204,7 @@ impl<'a> Ctx<'a> {
             width,height=>strata.height(),band=>BAND,levels=>strata.levels(),ways,stops,
             scroll=>if width>NARROW {width} else {0},
             read=>traffic.read,unread=>traffic.unread,
-            said=>format!("Routes through {}: {} walked by {}",self.label(Ref::Location(id)),plural(i64::try_from(traffic.corridors.len()).expect("ways fit"),"way","ways"),plural(i64::try_from(traffic.read).expect("outings fit"),"outing","outings")),
+            said=>self.say_plain("places-routes-said",&[("{place}",self.label(Ref::Location(id))),("{ways}",self.say_counted("places-routes-ways",traffic.corridors.len(),&[])),("{outings}",self.say_counted("places-routes-outings",traffic.read,&[]))]),
         }))
     }
     /// Whether nobody has been to a place, nobody is there, nothing has happened there and no outing has walked through.
@@ -254,7 +258,7 @@ impl<'a> Ctx<'a> {
                 [first,second]=>self.say_plain("sheet-place-home-two",&[("{a}",first.clone()),("{b}",second.clone())]),
                 [first,second,..]=>self.say_counted("sheet-place-home-many",names.len()-2,&[("{a}",first.clone()),("{b}",second.clone())]),
             };
-            if !names.is_empty() {sheet=sheet.section("creatures",escape(&lead),Some(kinds.len()),format!("<p>{}</p>",self.lines([met,self.assets.render_inline("inline-meta-only.html",&[("said",&meetings_said(frequency))])])));}
+            if !names.is_empty() {sheet=sheet.section("creatures",escape(&lead),Some(kinds.len()),format!("<p>{}</p>",self.lines([met,self.assets.render_inline("inline-meta-only.html",&[("said",&meetings_said(&saved.world.telling,frequency))])])));}
         }
         // How dangerous it is taken to be against how dangerous it is; a place no one has been to has no belief to set against it.
         if let Some(actual)=held.actual.filter(|_|!place.safe&&!unvisited) {
@@ -274,25 +278,29 @@ impl<'a> Ctx<'a> {
         let routes=self.place_routes(id,held);
         if !held.fell.is_empty()&&!(routes.is_some()&&held.fell.len()<=DEATHS_DRAWN) {
             let told=held.fell.iter().take(MORE_ROWS).map(|(player,at,_)|{
-                self.meta(self.mention_as(Ref::Death(*player),&self.label(Ref::Player(*player))),format!("day {}, {}",at.day(),self.death_cause(*player)))
+                self.meta(self.mention_as(Ref::Death(*player),&self.label(Ref::Player(*player))),self.say_plain("places-died-row",&[("{day}",at.day().to_string()),("{cause}",self.death_cause(*player))]))
             }).collect::<Vec<_>>();
             sheet=sheet.section("died",escape(&self.say_counted("sheet-place-died",held.fell.len(),&[])),Some(held.fell.len()),format!("<p>{}</p>",self.more(told,held.fell.len())));
         }
         // What was found there: chests, waters, views, and the ways that have to be found.
         let mut found=Vec::new();
         for (chest,state) in content.chests.iter().zip(&world.chests).filter(|(chest,_)|chest.location==id) {
-            found.push(format!("a chest, {}: {}",escape(&proper_name(&chest.name)),state.opened_by.map_or_else(||"unopened".to_owned(),|by|format!("opened by {}",self.mention(Ref::Player(by))))));
+            found.push(match state.opened_by {
+                Some(by)=>self.say_plain("places-found-chest-opened",&[("{name}",escape(&proper_name(&chest.name))),("{who}",self.mention(Ref::Player(by)))]),
+                None=>self.say_plain("places-found-chest-unopened",&[("{name}",escape(&proper_name(&chest.name)))]),
+            });
         }
         for (water,state) in content.waters.iter().zip(&world.waters).filter(|(water,_)|water.location==id) {
             let caught:u32=state.tally.caught.iter().flatten().sum();
-            found.push(format!("{}, a {}water: {} hours fished, {} fish landed{}; rising here: {}",escape(&proper_name(&water.name)),if water.hidden {"hidden "} else {""},state.tally.hours,caught,match water.named_fish {Some(fish)=>format!(", its named fish {} landed {}",self.mention(Ref::Kind(fish)),plural(i64::from(state.tally.landed),"time","times")),None=>String::new()},water.catches.iter().map(|catch|self.mention(Ref::Kind(catch.fish))).collect::<Vec<_>>().join(", ")));
+            let named=match water.named_fish {Some(fish)=>self.say_plain("places-found-water-named",&[("{fish}",self.mention(Ref::Kind(fish))),("{times}",self.say_counted("places-times",state.tally.landed,&[]))]),None=>String::new()};
+            found.push(self.say_plain(if water.hidden {"places-found-water-hidden"} else {"places-found-water"},&[("{name}",escape(&proper_name(&water.name))),("{hours}",self.say_counted("places-hours-fished",state.tally.hours,&[])),("{caught}",self.say_counted("places-fish-landed",caught,&[])),("{named}",named),("{rising}",water.catches.iter().map(|catch|self.mention(Ref::Kind(catch.fish))).collect::<Vec<_>>().join(", "))]));
         }
         let views=self.events_at(id).iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::VistaFound)).count();
-        for vista in content.vistas.iter().filter(|vista|vista.location==id) {found.push(format!("a view, {}",escape(&proper_name(&vista.name))));}
-        if views>0 {found.push(format!("{} of a view here",plural(i64::try_from(views).expect("finds fit"),"finding","findings")));}
+        for vista in content.vistas.iter().filter(|vista|vista.location==id) {found.push(self.say_plain("places-found-view",&[("{name}",escape(&proper_name(&vista.name)))]));}
+        if views>0 {found.push(self.say_counted("places-found-views",views,&[]));}
         for edge in content.edges.iter().filter(|edge|edge.hidden&&(edge.from==id||edge.to==id)&&!content.is_retired(edge.id)) {
             let other=if edge.from==id {edge.to} else {edge.from};
-            if self.reached_location(other) {found.push(format!("a hidden way to {}",self.mention(Ref::Location(other))));}
+            if self.reached_location(other) {found.push(self.say_plain("places-found-way",&[("{place}",self.mention(Ref::Location(other)))]));}
         }
         if !found.is_empty() {sheet=sheet.section("found",escape(&self.say_counted("sheet-place-found",found.len(),&[])),Some(found.len()),format!("<p>{}</p>",found.join(&line)));}
         // What is sold and lived in there.
@@ -300,7 +308,8 @@ impl<'a> Ctx<'a> {
         let mut sells=Vec::new();
         for vendor in content.vendors.iter().filter(|vendor|vendor.location==id) {
             sells.push(self.say_plain("sheet-sells-vendor",&[]));
-            kept.push(format!("{}{}: {}",escape(&proper_name(&vendor.name)),if vendor.smith {", a smith"} else {""},vendor.stock.iter().take(LISTED).map(|stock|self.meta(self.mention(Ref::Kind(stock.item)),col(stock.price))).collect::<Vec<_>>().join(", ")+&if vendor.stock.len()>LISTED {format!(" and {} more",vendor.stock.len()-LISTED)} else {String::new()}));
+            let stock=vendor.stock.iter().take(LISTED).map(|stock|self.meta(self.mention(Ref::Kind(stock.item)),col(stock.price))).collect::<Vec<_>>().join(", ")+&if vendor.stock.len()>LISTED {self.say_counted("places-stock-more",vendor.stock.len()-LISTED,&[])} else {String::new()};
+            kept.push(self.say_plain(if vendor.smith {"places-vendor-smith"} else {"places-vendor"},&[("{name}",escape(&proper_name(&vendor.name))),("{stock}",stock)]));
         }
         if place.inn_price>0 {sells.push(self.say_plain("sheet-sells-inn",&[]));kept.push(self.say_plain("sheet-kept-inn",&[("{col}",col(place.inn_price))]));}
         if let Some(town)=content.towns.iter().find(|town|town.location==id) {sells.push(self.say_plain("sheet-sells-tavern",&[]));kept.push(self.say_plain("sheet-kept-tavern",&[("{name}",escape(&proper_name(&town.tavern)))]));}
@@ -309,7 +318,7 @@ impl<'a> Ctx<'a> {
             let tenants:usize=homes.iter().map(|(_,state)|state.tenants.len()).sum();
             let shared:Vec<String>=self.groups().households.iter().filter(|home|content.dwellings[home.dwelling.index()].location==id).map(|home|self.mention(Ref::Household(home.dwelling))).collect();
             sells.push(self.say_plain("sheet-sells-homes",&[]));
-            kept.push(format!("{} to live in, {} living in them {}{}",plural(i64::try_from(homes.len()).expect("homes fit"),"home","homes"),tenants,self.moment.when(),if shared.is_empty() {String::new()} else {format!("; households: {}",shared.join(" · "))}));
+            kept.push(self.say_counted("places-homes",homes.len(),&[("{tenants}",tenants.to_string()),("{when}",self.moment.when().to_string()),("{households}",if shared.is_empty() {String::new()} else {self.say_plain("places-households",&[("{list}",shared.join(" · "))])})]));
         }
         if !kept.is_empty() {
             sheet=sheet.section("kept",escape(&self.say_plain("sheet-place-kept",&[("{list}",super::list_and(&sells))])),Some(kept.len()),format!("<p>{}</p>",kept.join(&line)));
@@ -332,8 +341,8 @@ impl<'a> Ctx<'a> {
         });
         if !told.is_empty() {sheet=sheet.section("chronicle",escape(&self.say_counted("sheet-place-chronicle",told.len(),&[])),Some(told.len()),chronicle);}
         let body=sheet.html(self.assets);
-        let mut tip=vec![self.term_label(Term::Word(ground_word)),level_band(place),format!("{} here",held.here.len())];
-        if !held.fell.is_empty() {tip.push(format!("{} died here",held.fell.len()));}
+        let mut tip=vec![self.term_label(Term::Word(ground_word)),level_band(place),self.say_plain("places-here",&[("{count}",held.here.len().to_string())])];
+        if !held.fell.is_empty() {tip.push(self.say_plain("places-died-here",&[("{count}",held.fell.len().to_string())]));}
         Entry {kind:"location",eyebrow:proper_name(&place_name(place.kind)),title:self.label(Ref::Location(id)),tip:capital(&tip.join("\n")),body,attrs:String::new()}
     }
 }

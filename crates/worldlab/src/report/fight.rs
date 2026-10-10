@@ -187,8 +187,8 @@ impl<'a> Ctx<'a> {
         let party=match names.as_slice() {
             [] => String::new(),
             [one] => one.clone(),
-            [first,second] => format!("{first} and {second}"),
-            [first,second,rest @ ..] => format!("{first}, {second} and {} more",rest.len()),
+            [first,second] => self.say_plain("fight-title-two",&[("{first}",first.clone()),("{second}",second.clone())]),
+            [first,second,rest @ ..] => self.say_counted("fight-title-more",rest.len(),&[("{first}",first.clone()),("{second}",second.clone())]),
         };
         format!("{party} vs {}",self.fight_enemy(fight))
     }

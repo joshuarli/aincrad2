@@ -83,14 +83,14 @@ impl<'a> Ctx<'a> {
             let cap=making.main.map(|main|main.saturating_add(rules.input_bonus).min(5));
             let capped=cap.is_some_and(|cap|grade==cap&&base>cap);
             match making.main {
-                Some(main) if capped=>write!(out," It could be no more than {} above its main ingredient, which was grade {}: grade {}.",plural(rules.input_bonus,"grade","grades"),numeral(main),numeral(grade)).expect("string write"),
+                Some(main) if capped=>out.push_str(&self.say_counted("things-capped",rules.input_bonus,&[("{main}",numeral(main).to_string()),("{grade}",numeral(grade).to_string())])),
                 main=>{
                     if grade!=base {write!(out," Where it was made moved that to grade {}.",numeral(grade)).expect("string write");}
                     if let Some(main)=main {write!(out," Its main ingredient was grade {}.",numeral(main)).expect("string write");}
                 },
             }
         } else if recipe.is_some_and(|recipe|stood&&recipe.ages) {
-            write!(out," What stands by this recipe is a grade better for every {} it is left once ready, to grade {} at most.",plural(rules.age_days,"day","days"),numeral(rules.age_cap)).expect("string write");
+            out.push_str(&self.say_counted("things-ages",rules.age_days,&[("{cap}",numeral(rules.age_cap).to_string())]));
         }
         if let Some(recipe)=recipe {
             let mut goes:Vec<String>=recipe.fuel.iter().map(|(stock,amount)|format!("{amount} {}",stock.name())).chain(recipe.parts.iter().map(|(part,count)|format!("{count} {}",part.name().replace('-'," ")))).collect();
@@ -177,7 +177,7 @@ impl<'a> Ctx<'a> {
                     How::Returned=>format!("{giver} gave it back to {taker}{at}."),
                     How::Delivered=>format!("{giver} handed it over to {taker}{at}, the work that was asked for done."),
                     How::ForWork=>format!("{giver} handed it to {taker}{at} to be worked on."),
-                    How::FromTheDead {dead}=>format!("{taker} took it up{at} when {} died.",self.who(*dead)),
+                    How::FromTheDead {dead}=>self.say_plain("things-from-the-dead",&[("{taker}",taker),("{at}",at),("{dead}",self.who(*dead))]),
                     How::PickedUp {since}=>format!("{taker} picked it up{at}{}.",since.map_or(String::new(),|since|format!(", where it had lain since day {}",since.day()))),
                     How::Estate {of,col:paid}=>format!("{taker} bought it for {}{at} from the sale of what {} left.",col(*paid),self.who(*of)),
                     How::FromGroup {group}=>format!("{taker} took it from {} store{at}.",self.mention(Ref::Group(*group))),
@@ -355,18 +355,20 @@ impl<'a> Ctx<'a> {
         let world=&self.saved.world;
         let lot=&world.lots[story.lot.index()];
         let when=capital(&self.moment.when());
-        let mut told=if story.held.is_empty() {format!("{when} none of it is left.")} else {
-            format!("{when} {} left: {}.",plural(i64::from(story.held.iter().map(|(_,qty)|*qty).sum::<u16>()),"is","are"),story.held.iter().map(|(holder,qty)|{
-                if world.players[holder.index()].is_alive() {format!("{qty} with {}",self.who(*holder))} else {format!("{qty} with {}, who is dead",self.who(*holder))}
-            }).collect::<Vec<_>>().join("; "))
+        let mut told=if story.held.is_empty() {self.say_plain("things-lot-none-left",&[("{when}",when.clone())])} else {
+            self.say_counted("things-lot-left",story.held.iter().map(|(_,qty)|*qty).sum::<u16>(),&[("{when}",when.clone()),("{held}",story.held.iter().map(|(holder,qty)|{
+                self.say_plain(if world.players[holder.index()].is_alive() {"things-lot-held"} else {"things-lot-held-dead"},&[("{qty}",qty.to_string()),("{who}",self.who(*holder))])
+            }).collect::<Vec<_>>().join("; "))])
         };
         let again:Vec<String>=story.had.iter().filter(|(_,qty)|*qty>1).map(|(who,qty)|format!("{} ({qty})",self.who(*who))).collect();
         if lot.count>1&&!story.had.is_empty() {
-            write!(told," {} had some of it{}.",plural(i64::try_from(story.had.len()).expect("people fit"),"person","people"),if again.is_empty() {String::new()} else {format!(", and {} came back for more: {}",again.len(),again.join(", "))}).expect("string write");
+            told.push(' ');
+            told.push_str(&self.say_counted("things-lot-had",story.had.len(),&[("{again}",if again.is_empty() {String::new()} else {self.say_counted("things-lot-again",again.len(),&[("{names}",again.join(", "))])})]));
         }
         if story.unaccounted>0 {
             let into=!self.things.made_of(story.lot).is_empty();
-            write!(told," {} went a way the record does not follow: {}into a home's store, onto a hook as bait or to an errand.",if lot.count==1 {"It".to_owned()} else {format!("{} of it",story.unaccounted)},if into {"into other work, "} else {""}).expect("string write");
+            told.push(' ');
+            told.push_str(&self.say_plain("things-lot-unaccounted",&[("{amount}",if lot.count==1 {self.say_plain("things-lot-it",&[])} else {self.say_plain("things-lot-some-of-it",&[("{qty}",story.unaccounted.to_string())])}),("{into}",if into {self.say_plain("things-lot-into-work",&[])} else {String::new()})]));
         }
         told
     }
@@ -376,17 +378,17 @@ impl<'a> Ctx<'a> {
         let who=|id:PlayerId|if links {self.who(id)} else {a2_analysis::history::player_name(world,content,id).to_owned()};
         let day=story.steps.first().map_or(0,|step|step.time.day());
         let mut parts=vec![match &story.came {
-            LotCame::Made(making)=>format!("{} made by {} on day {day}",plural(i64::from(lot.count),"serving","servings"),who(making.maker)),
-            LotCame::Caught {by,..}=>format!("landed by {} on day {day}",who(*by)),
+            LotCame::Made(making)=>self.say_counted("things-lot-made-by",lot.count,&[("{maker}",who(making.maker)),("{day}",day.to_string())]),
+            LotCame::Caught {by,..}=>self.say_plain("things-lot-landed-by",&[("{who}",who(*by)),("{day}",day.to_string())]),
         }];
         let passed:BTreeSet<PlayerId>=story.steps.iter().filter_map(|step|match step.what {LotWhat::Passed {to,..}=>Some(to),_=>None}).collect();
-        if !passed.is_empty() {parts.push(format!("passed to {}",plural(i64::try_from(passed.len()).expect("people fit"),"other","others")));}
-        if !story.had.is_empty() {parts.push(format!("had by {}",plural(i64::try_from(story.had.len()).expect("people fit"),"person","people")));}
-        if story.sold>0 {parts.push(if lot.count==1 {"sold to a shop".to_owned()} else {format!("{} sold to a shop",story.sold)});}
+        if !passed.is_empty() {parts.push(self.say_counted("things-lot-passed-to",passed.len(),&[]));}
+        if !story.had.is_empty() {parts.push(self.say_counted("things-lot-had-by",story.had.len(),&[]));}
+        if story.sold>0 {parts.push(if lot.count==1 {self.say_plain("things-lot-sold-one",&[])} else {self.say_plain("things-lot-sold",&[("{qty}",story.sold.to_string())])});}
         let into=self.things.made_of(story.lot);
-        if !into.is_empty() {parts.push("cooked into other work".to_owned());}
+        if !into.is_empty() {parts.push(self.say_plain("things-lot-cooked",&[]));}
         let left:u16=story.held.iter().map(|(_,qty)|*qty).sum();
-        parts.push(if left==0 {"none left".to_owned()} else {format!("{left} left")});
+        parts.push(if left==0 {self.say_plain("things-lot-none",&[])} else {self.say_plain("things-lot-some-left",&[("{qty}",left.to_string())])});
         parts.join(", ")
     }
 

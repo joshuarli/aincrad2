@@ -923,7 +923,7 @@ impl<'a> Ctx<'a> {
                 let lived=saved.world.players.iter().filter(|player|player.sheet.background==id).count();
                 Explained::new("Background",def.title.clone(),sentence(Prose::new(character::first_line_of_all(def))))
                     .fact("Ages",Prose::new(if def.age_min==def.age_max {def.age_min.to_string()} else {format!("{} to {}",def.age_min,def.age_max)}))
-                    .fact("Points cost",Prose::new(format!("{} of {} sheet points",def.cost,content.population.sheet_budget)))
+                    .fact("Points cost",Prose::new(self.say_counted("codex-sheet-points",content.population.sheet_budget,&[("{cost}",def.cost.to_string())])))
                     .fact("Comes with",Prose::join(def.grants.iter().map(|(kind,level)|self.the(Term::Trait(*kind)).say(format!(" {}",scales::numeral(*level))))," · "))
                     .fact("Comfort foods",Prose::new(def.comfort_foods.iter().map(|dish|content.comfort_foods[dish.index()].as_str()).collect::<Vec<_>>().join(" · ")))
                     .fact("Players",Prose::new(format!("{lived} of {}",saved.world.players.len())))
@@ -1121,7 +1121,7 @@ impl<'a> Ctx<'a> {
                     .fact("After a fight",Prose::new(format!("bleeding out with an unbound stump, or an unclotted wound losing {}+ blood per upkeep",rules.heavy_bleed)))
                     .fact("Time left",Prose::new(format!("{} at full blood, less the share already lost, at least {}",scales::duration(u32::from(rules.bleed_minutes)),scales::duration(u32::from(rules.bleed_floor)))))
                     .fact("Stopped by",Prose::new("any ").name(Word::Dressing,"dressing").say(" begun in time: their own, a companion's, a medic's or a town healer's"))
-                    .fact("A stump",Prose::new(format!("stays open {} days by dressing quality; bound crudely, it is likely to go bad",rules.close_days)))
+                    .fact("A stump",Prose::new(self.say_counted("codex-stump-open",rules.close_days,&[])))
             }
             Word::PaidCare=>Explained::new("",title,Prose::new("Treatment bought from a town healer or a player medic."))
                 .fact("Town healer",Prose::new(format!("in every town and village; dresses at quality {} and ends any infection",rules.town_quality)))
@@ -1484,7 +1484,7 @@ impl<'a> Ctx<'a> {
         };
         let per_level=content.fighting.feared_danger_per_level;
         if per_level>0&&!feared.places.is_empty() {
-            said=said.say(format!(" Rates {} {} more dangerous per level when choosing where to go.",feared.places.iter().map(kind).collect::<Vec<_>>().join(" and "),count(i32::from(per_level),"level")));
+            said=said.say(self.say_counted("codex-feared-rates",per_level,&[("{places}",feared.places.iter().map(kind).collect::<Vec<_>>().join(" and "))]));
         }
         said
     }
@@ -1520,7 +1520,7 @@ impl<'a> Ctx<'a> {
             TraitFamily::Fear=>{
                 let afraid=content.fighting.afraid.map_or_else(Prose::default,|afraid|Prose::new("A fight against a feared creature, or in a feared place, starts its holder ").then(self.the(Term::Condition(afraid))).say(", one stack per level; the deepest fear counts."));
                 let per_level=content.fighting.feared_danger_per_level;
-                let danger=if per_level==0 {String::new()} else {format!(" A feared place counts as {} more dangerous per level when choosing where to go.",count(i32::from(per_level),"level"))};
+                let danger=if per_level==0 {String::new()} else {self.say_counted("codex-feared-place",per_level,&[])};
                 Explained::new("","",Prose::new(format!("A flaw about one thing, taken for sheet points back, {levels}.")).say(if afraid.is_empty() {""} else {" "}).then(afraid).say(danger))
             },
             TraitFamily::Aptitude=>{
@@ -1553,10 +1553,10 @@ impl<'a> Ctx<'a> {
         let holders=saved.world.players.iter().filter(|player|player.sheet.traits.iter().any(|(kind,_)|content.traits[kind.index()].family==family)).count();
         let price=format!("weight × {steps} points for levels {} to {}",scales::numeral(1),scales::numeral(5));
         told.fact("Price",Prose::new(if bought {format!("{price}, out of {budget} sheet points{weights}. Background grants are free")} else {String::new()}))
-            .fact("Gives back",Prose::new(if matches!(family,TraitFamily::Flaw|TraitFamily::Fear) {format!("{price}{weights}. At most {} back per sheet",count(a2_content::sheet::refund_cap(content,budget),"point"))} else {String::new()}))
+            .fact("Gives back",Prose::new(if matches!(family,TraitFamily::Flaw|TraitFamily::Fear) {format!("{price}{weights}.{}",self.say_counted("codex-refund-cap",a2_content::sheet::refund_cap(content,budget),&[]))} else {String::new()}))
             .fact("Dealt",Prose::new(dealt))
             .fact("Changes",stats(&changed))
-            .fact("Held by",Prose::new(format!("{holders} of {} players hold at least one",saved.world.players.len())))
+            .fact("Held by",Prose::new(self.say_counted("codex-holders",saved.world.players.len(),&[("{holders}",holders.to_string())])))
     }
 }
 

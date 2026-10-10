@@ -14,9 +14,9 @@ fn a_count_is_grouped_and_agrees_with_its_noun_at_nought_one_two_and_many() {
     assert_eq!(plural(29051u32,"col","col"),"29,051 col");
     // Places beyond the fourth are numerals, and the numerals agree: 21st, 22nd, 23rd, 11th.
     assert_eq!([ordinal(1),ordinal(4),ordinal(5),ordinal(11),ordinal(21),ordinal(22),ordinal(23)],["first","fourth","5th","11th","21st","22nd","23rd"]);
-    assert_eq!(super::super::places::meetings_said(1000),"1 meeting an hour of hunting");
-    assert_eq!(super::super::places::meetings_said(2000),"2 meetings an hour of hunting");
-    assert_eq!(super::super::places::meetings_said(500),"0.5 meetings an hour of hunting");
+    assert_eq!(super::super::places::meetings_said(&crate::test_support::telling(crate::test_support::content()),1000),"1 meeting an hour of hunting");
+    assert_eq!(super::super::places::meetings_said(&crate::test_support::telling(crate::test_support::content()),2000),"2 meetings an hour of hunting");
+    assert_eq!(super::super::places::meetings_said(&crate::test_support::telling(crate::test_support::content()),500),"0.5 meetings an hour of hunting");
 }
 
 #[test]
