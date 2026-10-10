@@ -1,15 +1,15 @@
 <section id="{{ anchor }}" class="wb"><h2>{{ title }}</h2>
 {# The tally is the legend: grade 1 to 5, worst to best, and how many kept bouts earned each. #}
-<p class="wb-tally"><span class="wb-keys" role="list" aria-label="Kept bouts by grade, worst to best">{% for g in grades %}<span class="wb-key" role="listitem"><i class="wb-mark" data-grade="{{ g.grade }}">{{ g.grade }}</i>{{ g.count }}</span>{% endfor %}</span><span class="wb-key"><i class="wb-dot"></i>slipped {{ slips }}</span><small>{{ kept }} kept</small></p>
+<p class="wb-tally"><span class="wb-lead">{{ kept }} kept {{ "bout" if kept == 1 else "bouts" }}, by grade from the worst to the best:</span>{{ " " }}<span class="wb-keys" role="list" aria-label="Kept bouts by grade, worst to best">{% for g in grades %}<span class="wb-key" role="listitem"><i class="wb-mark" data-grade="{{ g.grade }}"></i>{{ " " }}{{ g.count }}</span>{% endfor %}</span><span class="wb-key"><i class="wb-dot"></i>{{ " " }}slipped in {{ slips }}</span></p>
 {% for side in sides %}
-<div class="wb-side"><h3>{{ side.name }}</h3> <small>{% if side.held is number %}{{ side.held }} bouts, {% endif %}{{ side.kept }} kept</small>
+<div class="wb-side"><h3>{{ side.name }}</h3> <small>{% if side.held is number %}{{ side.held }} {{ "bout" if side.held == 1 else "bouts" }} played, {% endif %}{{ side.kept }} kept</small>
 <ol class="wb-rows">
-{% for row in side.rows %}<li class="wb-row"><span class="wb-name">{{ row.name }}</span><span class="wb-run">{% for cell in row.cells %}<a class="wb-mark" data-grade="{{ cell.grade }}"{% if cell.slips %} data-slips="{{ cell.slips }}"{% endif %}{% if cell.best %} data-best="true"{% endif %} data-ref="{{ cell.opens }}" data-kind="player" data-reveal="{{ cell.said }}">{{ cell.grade }}</a>{% endfor %}</span></li>
+{% for row in side.rows %}<li class="wb-row"><span class="wb-name">{{ row.name }}</span><span class="wb-run">{% for cell in row.cells %}<a class="wb-mark" data-grade="{{ cell.grade }}"{% if cell.slips %} data-slips="{{ cell.slips }}"{% endif %}{% if cell.best %} data-best="true"{% endif %} data-ref="{{ cell.opens }}" data-kind="player" data-reveal="{{ cell.said }}"></a>{% endfor %}</span></li>
 {% endfor %}
 </ol>
-{% if side.folded_rows %}<p class="wb-fold">+{{ side.folded_rows }} more {{ side.things }}, {{ side.folded_bouts }} bouts</p>{% endif %}
+{% if side.folded_rows %}<p class="wb-fold">+{{ side.folded_rows }} more {{ side.thing if side.folded_rows == 1 else side.things }}, {{ side.folded_bouts }} {{ "bout" if side.folded_bouts == 1 else "bouts" }}</p>{% endif %}
 {% if side.notes %}<ul class="wb-notes">
-{% for note in side.notes %}<li class="wb-note" data-tone="{{ note.tone }}"><span class="wb-tag" role="img" aria-label="{% if note.tone == 'good' %}best{% else %}worst{% endif %}">{% if note.tone == 'good' %}★{% else %}✕{% endif %}</span><i class="wb-mark" data-grade="{{ note.grade }}">{{ note.grade }}</i> {{ note.player }} · {{ note.subject }} <small>day {{ note.day }} · {{ note.said }}</small></li>
+{% for note in side.notes %}<li class="wb-note" data-tone="{{ note.tone }}"><span class="wb-tag" role="img" aria-label="{% if note.tone == 'good' %}best{% else %}worst{% endif %}">{% if note.tone == 'good' %}★{% else %}✕{% endif %}</span><i class="wb-mark" data-grade="{{ note.grade }}"></i> {{ note.player }} with {{ note.subject }} on day {{ note.day }}: <small>{{ note.said }}</small></li>
 {% endfor %}
 </ul>{% endif %}
 </div>

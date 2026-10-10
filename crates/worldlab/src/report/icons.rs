@@ -56,14 +56,14 @@ fn whole_numbers(markup:&str)->String {
     out
 }
 
-/// Hatching strokes (`M x y L x y L …`) with only every third vertex kept, and the last: they are
-/// drawn a few units apart, which at the size they are shown is a point every few hundredths of a pixel.
+/// Hatching reduced to every third stroke, each a straight line between its first and last vertex: strokes are drawn a few units
+/// apart and shown a tenth of their size, where a stroke is a point of texture, the bend of one is far below a pixel and the
+/// strokes between are most of the bytes the page spends on pictures.
 fn thinned(d:&str)->String {
-    d.split('M').filter(|stroke|!stroke.is_empty()).map(|stroke| {
+    d.split('M').filter(|stroke|!stroke.is_empty()).enumerate().filter(|(at,_)|at%3==0).map(|(_,stroke)| {
         let points:Vec<&str>=stroke.split('L').collect();
-        let last=points.len()-1;
-        let kept:Vec<&str>=points.iter().enumerate().filter(|(index,_)|index%3==0||*index==last).map(|(_,point)|*point).collect();
-        format!("M{}",kept.join("L"))
+        let (first,last)=(points[0],points[points.len()-1]);
+        if points.len()>2 {format!("M{first}L{last}")} else {format!("M{}",points.join("L"))}
     }).collect()
 }
 
@@ -92,7 +92,7 @@ mod tests {
         assert_eq!(super::whole_numbers("<path class=\"a\" d=\"M116.4 78.5L-3.5 -0.2l4.99-1\"/><circle cx=\"1.5\"/>"),"<path class=\"a\" d=\"M116 79L-4 0l5-1\"/><circle cx=\"1.5\"/>");
     }
     #[test]
-    fn hatching_keeps_every_third_vertex_and_the_last() {
-        assert_eq!(super::whole_numbers("<path class=\"h\" d=\"M0 0L1 1L2 2L3 3L4 4L5 5M9 9L8 8\"/>"),"<path class=\"h\" d=\"M0 0L3 3L5 5M9 9L8 8\"/>");
+    fn hatching_keeps_every_third_stroke_between_its_ends() {
+        assert_eq!(super::whole_numbers("<path class=\"h\" d=\"M0 0L1 1L2 2L3 3L4 4L5 5M9 9L8 8M1 1L2 2M3 3L4 4\"/>"),"<path class=\"h\" d=\"M0 0L5 5M3 3L4 4\"/>");
     }
 }

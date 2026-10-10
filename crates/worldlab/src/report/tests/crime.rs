@@ -63,8 +63,10 @@ fn thefts_show_the_richest_few_with_how_they_ended_and_count_the_rest() {
     // Thief and victim are links; a tone says how it ended.
     let first=thefts.split("<li data-tone=\"").nth(1).unwrap();
     assert!(first.starts_with("good\"")&&first.split("<p class=\"crime-head\">").nth(1).unwrap().split("</p>").next().unwrap().matches("<a class=\"ref\"").count()==2,"{first}");
-    // A theft opens its why only where the why speaks: this one's digest names the temperament behind the deed, and it is offered once.
-    assert_eq!(first.split("</li>").next().unwrap().matches("<a class=\"why\" data-ref=\"y").count(),1,"{first}");
+    // A theft says why only where the record names a motive, and then in a line under it and not a sheet: this one's digest holds only
+    // its circumstances (how many thefts, who watched), so the row offers no why at all.
+    let row=first.split("</li>").next().unwrap();
+    assert!(!row.contains("<span class=\"why-line\">")&&!row.contains("<a class=\"why\""),"{first}");
 }
 
 #[test]

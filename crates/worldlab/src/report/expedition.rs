@@ -72,13 +72,20 @@ impl<'a> Ctx<'a> {
     }
     pub(super) fn expedition_label(&self,id:ExpeditionId)->String {
         let expedition=self.expedition(id);
-        let ended=match self.expedition_result(id) {"won"=>"expedition-label-boss","defeated"=>"expedition-label-wiped","retreated"=>if expedition.ending==Ending::Fled {"expedition-label-fled"} else {"expedition-label-turned"},"out"=>return self.expedition_band(expedition),_=>"expedition-label-home"};
+        // An outing that lost one of its own did not simply come home, and a label that says it did is not what the record says.
+        let lost=!expedition.lost.is_empty();
+        let ended=match self.expedition_result(id) {"won"=>"expedition-label-boss","defeated"=>"expedition-label-wiped","retreated"=>if expedition.ending==Ending::Fled {"expedition-label-fled"} else {"expedition-label-turned"},"out"=>return self.expedition_band(expedition),_ if lost=>return self.expedition_band(expedition),_=>"expedition-label-home"};
         self.say_plain("expedition-label",&[("{band}",self.expedition_band(expedition)),("{ended}",self.say_plain(ended,&[]))])
     }
     /// Chips for the expeditions behind some evidence that are worth opening from a line of
     /// prose: the ones whose logs were kept, and every raid.
     /// An outing `shown` holds is not offered again; the ones offered here are held after.
     pub(super) fn expedition_chips(&self,evidence:&[EventId],shown:&mut BTreeSet<ExpeditionId>)->String {
+        let offered=self.offered_outings(evidence,shown);
+        self.outing_chips(&offered)
+    }
+    /// The outings behind some evidence that are worth a chip and that `shown` does not hold yet; they are held after.
+    pub(super) fn offered_outings(&self,evidence:&[EventId],shown:&mut BTreeSet<ExpeditionId>)->Vec<ExpeditionId> {
         let world=&self.saved.world;
         let mut offered=Vec::new();
         for event in evidence {
@@ -86,8 +93,11 @@ impl<'a> Ctx<'a> {
             let Some(expedition)=world.expedition(id) else {continue;};
             if (expedition.detail.is_some()&&!expedition.open()||expedition.raid().is_some())&&shown.insert(id) {offered.push(id);}
         }
+        offered
+    }
+    pub(super) fn outing_chips(&self,offered:&[ExpeditionId])->String {
         if offered.is_empty() {return String::new();}
-        self.fight_chips(offered.into_iter().map(|id|self.mention(Ref::Expedition(id))).collect::<String>())
+        self.fight_chips(offered.iter().map(|id|self.mention(Ref::Expedition(*id))).collect::<String>())
     }
     /// The told expeditions someone went on, in the order they set out: the ones whose logs
     /// were kept, and every raid, for a life story to tell among its other lines.

@@ -8,7 +8,8 @@ const { join } = require('node:path');
 const report = process.env.A2_SEARCH_REPORT;
 if (!report) throw new Error('A2_SEARCH_REPORT must name an exported HTML history');
 
-async function inReport(run, viewport) {
+// The page lays out for 1440 px and wider and shows only a notice below that.
+async function inReport(run, viewport = { width: 1440, height: 900 }) {
     const browser = await chromium.launch({ headless: true });
     try {
         const page = await browser.newPage({ viewport });
@@ -29,20 +30,18 @@ async function inReport(run, viewport) {
     }
 }
 
-for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 700 }]) {
-    test(`search stays still from no results to many at ${viewport.width}px`, () => inReport(async page => {
-        await page.locator('[data-shortcut="search"]').click();
-        await page.locator('#search-query').fill('xyzzyunmentioned');
-        await page.waitForFunction(() => document.getElementById('search-status').textContent === 'No matching entries.');
-        const before = await page.locator('#report-search').boundingBox();
-        const inputBefore = await page.locator('#search-query').boundingBox();
-        await page.locator('#search-query').fill('sword');
-        await page.locator('#search-results a').first().waitFor();
-        assert.deepEqual(await page.locator('#report-search').boundingBox(), before);
-        assert.deepEqual(await page.locator('#search-query').boundingBox(), inputBefore);
-        assert.ok(await page.locator('#search-results').evaluate(list => list.scrollHeight > list.clientHeight));
-    }, viewport));
-}
+test('search stays still from no results to many', () => inReport(async page => {
+    await page.locator('[data-shortcut="search"]').click();
+    await page.locator('#search-query').fill('xyzzyunmentioned');
+    await page.waitForFunction(() => document.getElementById('search-status').textContent === 'No matching entries.');
+    const before = await page.locator('#report-search').boundingBox();
+    const inputBefore = await page.locator('#search-query').boundingBox();
+    await page.locator('#search-query').fill('sword');
+    await page.locator('#search-results a').first().waitFor();
+    assert.deepEqual(await page.locator('#report-search').boundingBox(), before);
+    assert.deepEqual(await page.locator('#search-query').boundingBox(), inputBefore);
+    assert.ok(await page.locator('#search-results').evaluate(list => list.scrollHeight > list.clientHeight));
+}));
 
 test('/ opens search, typing stays literal, and x closes only the top dialog', () => inReport(async page => {
     await page.keyboard.press('/');

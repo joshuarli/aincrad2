@@ -91,7 +91,7 @@ pub(super) fn section(ctx:&Ctx,anchor:&str,scope:super::Scope)->String {
         anchor,title=>TITLE,karma_word=>html(ctx.mention_as(super::codex::Word::Karma,"karma")),
         known=>plural(i64::try_from(famous.len()).expect("people fit"),"person","people"),
         // In a later tab a place among the famous says how it moved since the floor before fell.
-        famous=>famous.iter().take(RANKED).enumerate().map(|(index,(fame,id))|context! {name=>name(*id),level=>fame_level(*fame),moved=>ctx.before.as_ref().and_then(|before|super::board::moved(before.famous.iter().position(|known|known==id).map(|at|at+1),index+1))}).collect::<Vec<_>>(),
+        famous=>famous.iter().take(RANKED).enumerate().map(|(index,(fame,id))|context! {name=>name(*id),level=>super::grouped(u64::from(*fame)),moved=>ctx.before.as_ref().and_then(|before|super::board::moved(before.famous.iter().position(|known|known==id).map(|at|at+1),index+1))}).collect::<Vec<_>>(),
         people=>karma.len(),limit=>limit.max(1),spread=>karma_spread(&karma,limit),
         lowest=>lowest.iter().take(RANKED).map(|(value,id)|context! {name=>name(*id),karma=>karma_bar(*value,limit)}).collect::<Vec<_>>(),
         registries,crime=>html(super::crime::section(ctx,scope)),
@@ -102,7 +102,9 @@ pub(super) struct KarmaMove {pub time:SimTime,pub event:EventId,pub kind:Chronic
 #[derive(Default)]
 /// `deed_events` are the chronicle events that made someone the subject of a deed, in order.
 struct PersonRenown {karma_moves:Vec<KarmaMove>,heard_deeds:BTreeMap<u32,(i64,DeedKindId)>,deed_events:Vec<(SimTime,DeedKindId,EventId)>}
-pub(super) struct RenownIndex {people:Vec<PersonRenown>}
+pub(super) struct RenownIndex {people:Vec<PersonRenown>,
+    /// Each person's place among everyone by fame, the first being 1; people with equal fame stand in ascending ID order.
+    fame_place:Vec<usize>}
 
 impl RenownIndex {
     fn new(ctx:&Ctx)->Self {
@@ -156,7 +158,11 @@ impl RenownIndex {
                 } else if let Some(actor)=event.actors.get(start) {people[actor.index()].karma_moves.push(judged);}
             }
         }
-        Self {people}
+        let mut order:Vec<PlayerId>=world.players.iter().map(|person|person.id).collect();
+        order.sort_by_key(|id|(std::cmp::Reverse(ctx.fame_now(*id)),*id));
+        let mut fame_place=vec![0;world.players.len()];
+        for (at,id) in order.into_iter().enumerate() {fame_place[id.index()]=at+1;}
+        Self {people,fame_place}
     }
 }
 
@@ -167,13 +173,21 @@ impl Ctx<'_> {
         self.aside(format!("Karma leans these odds by at most {} per thousand",self.saved.content.chance_rule(kind).lean),text)
     }
 
-    /// What the world makes of someone and what the game does, for the head of their sheet:
-    /// the level of their fame, and their hidden karma as a bar. Nothing in a pack with no deeds.
-    pub(super) fn renown_figures(&self,id:PlayerId)->Option<(&'static str,String)> {
+    /// What the world makes of someone, for the head of their sheet: their fame as a figure and their place among everyone. The
+    /// level's word is the same for most of a world, so it distinguishes nobody and is left to the drawing's tooltip.
+    /// Nothing in a pack with no deeds.
+    pub(super) fn fame_figure(&self,id:PlayerId)->Option<String> {
+        if self.saved.content.deeds.is_empty() {return None;}
+        Some(format!("{} · #{} of {}",super::grouped(u64::from(self.fame_now(id))),self.renown_index().fame_place[id.index()],self.saved.world.players.len()))
+    }
+    /// Their hidden karma as a bar, where it tells them from others. Karma held at the limit either way is held by many and the
+    /// course of it is drawn on their lifeline, so the bar is left off.
+    pub(super) fn karma_figure(&self,id:PlayerId)->Option<String> {
         let content=&self.saved.content;
         if content.deeds.is_empty() {return None;}
-        let karma=karma_bar(self.saved.world.players[id.index()].renown.karma,content.renown.karma_limit);
-        Some((fame_level(self.fame_now(id)),self.assets.render("karma-bar.html",context! {karma})))
+        let karma=self.saved.world.players[id.index()].renown.karma;
+        if karma.unsigned_abs()>=content.renown.karma_limit.unsigned_abs() {return None;}
+        Some(self.assets.render("karma-bar.html",context! {karma=>karma_bar(karma,content.renown.karma_limit)}))
     }
 
     /// The authoritative daily tally of living holders' beliefs, including forgotten

@@ -58,8 +58,6 @@ pub(super) enum Ref {Directory(Directory),Index(IndexPart),Group(a2_base::ids::G
     Expedition(ExpeditionId),
     /// One person's record in one craft: what they made of it.
     Craft(PlayerId,a2_base::ids::SkillId),
-    /// One person's history with a way of life they came by: what gave it, deepened it and took it away.
-    Way(PlayerId,a2_base::ids::TraitId),
     /// The bands one person has been of, and their part in each.
     Bands(PlayerId),
     /// A small wonder, and who first stopped for it.
@@ -94,7 +92,6 @@ impl Ref {
             Self::Why(id)=>format!("y{}",id.0),Self::Death(id)=>format!("d{}",id.0),
             Self::Fact(key)=>format!("f{}x{}x{}",key.kind.0,key.a,key.b),
             Self::Craft(who,skill)=>format!("q{}x{}",who.0,skill.0),
-            Self::Way(who,kind)=>format!("a{}x{}",who.0,kind.0),
             Self::Bands(who)=>format!("n{}",who.0),
             Self::Wonder(id)=>format!("o{}",id.0),
             Self::Rare(counted,rarity)=>format!("t{}x{}",counted as u8,rarity as u8),
@@ -203,13 +200,25 @@ impl Template {
     pub(super) fn opens(&self)->Vec<&str> {
         ["data-ref=\"","data-term=\"","data-deferred-ref=\"","data-fold=\""].iter().flat_map(|attribute|self.body.split(attribute).skip(1).filter_map(|rest|rest.split('"').next())).collect()
     }
+    /// Whether it opens nothing: a name with its tooltip.
+    pub(super) fn is_name_only(&self)->bool {self.body.is_empty()}
     /// The same entry with the note that it is told as of a moment, after everything it says.
     pub(super) fn told_as_of(&self,note:&str)->Template {Template {head:self.head.clone(),body:format!("{}{note}",self.body)}}
     /// The template element. `tabs` names the tabs it serves when it does not serve them all.
     pub(super) fn html(&self,assets:&super::Assets,tabs:Option<&str>)->String {
         let floors=tabs.map_or(String::new(),|tabs|super::presentation::data(assets,"floors",tabs));
+        // An entry with nothing to open is only a name, a tooltip and where it is kept. It is not a sheet, so it is not
+        // stored as one: the page's script keeps it in the library beside the sheets.
+        if self.body.is_empty() {return assets.render_inline("library-stub.html",&[("head",&self.head),("floors",&floors)]);}
         assets.render_inline("library-entry.html",&[("head",&self.head),("floors",&floors),("body",&self.body)])
     }
+}
+
+/// A page's library as tests read it: the entries that open nothing are stored as bare elements, and are read here as the empty
+/// templates they stand for.
+#[cfg(test)]
+pub(super) fn as_templates(html:&str)->String {
+    html.replace("<s-n ","<template ").replace("</s-n>","</template>").replace("<div id=\"report-names\" hidden>","")
 }
 
 /// Draw the selected default ranking immediately; the browser redraws it when another
@@ -384,6 +393,8 @@ pub(super) struct Ctx<'a> {
     pub(super) cause_index:OnceCell<a2_analysis::motive::CauseIndex<'a>>,
     /// Whether the digest of an event says anything, for the rows that link to it.
     pub(super) speaks:RefCell<HashMap<EventId,bool>>,
+    /// Whether the why of an event is a sheet of its own, by event.
+    pub(super) why_sheets:RefCell<HashMap<EventId,bool>>,
     /// What passed between every two people, and the groups they formed, gathered the first time either is asked for.
     pub(super) ties:OnceCell<a2_analysis::ties::Ties>,pub(super) notable:OnceCell<a2_analysis::notability::Reckoning>,pub(super) tie_teller:OnceCell<a2_analysis::tie_tales::TieTeller<'a>>,pub(super) groups:OnceCell<super::ties::Groups>,
     /// The run's days and where each life was spent, read the first time either is drawn.
@@ -397,7 +408,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),speaks:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),run:OnceCell::new()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),speaks:RefCell::default(),why_sheets:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),run:OnceCell::new()}
     }
     /// The same history told from the run's stories as already grouped.
     pub(super) fn run_told(self,told:Arc<super::told::Told>)->Self {let _=self.run.set(told);self}
@@ -539,8 +550,8 @@ impl<'a> Ctx<'a> {
     fn link(&self,target:Ref,label:Option<&str>,note:Option<&str>)->String {self.link_marked(target,label,note,"")}
     /// The same with attributes of this one mention's own on a term's link.
     fn link_marked(&self,target:Ref,label:Option<&str>,note:Option<&str>,mark:&str)->String {
-        // A why with nothing to say beyond where and when is not offered.
-        if let Ref::Why(event)=target&&!self.speaks(event) {return String::new();}
+        // A why that is not a sheet of its own is a line under its statement, not a link.
+        if let Ref::Why(event)=target&&!self.why_has_sheet(event) {return String::new();}
         if !self.has_sheet(target) {return escape(&label.map_or_else(||self.label(target),str::to_owned));}
         let key=self.key(target);
         // A shared sheet reads a player's current standing from the active tab, keeping
@@ -570,7 +581,6 @@ impl<'a> Ctx<'a> {
                 ("ref","player",format!("{}{}{}",self.data("tier",standing.strength),rank_attrs(self.assets,standing.rank),if self.saved.world.players[id.index()].is_alive() {String::new()} else {self.data("gone","true")}))
             },
             Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>("ref","item",self.data("rarity",rarity_name(self.item_of(target).rarity))),
-            Ref::Way(_,kind)=>("ref","record",self.valence_attr(Term::Trait(kind))),
             Ref::Rare(_,rarity)=>("ref","record",self.data("rarity",rarity_name(rarity))),
             Ref::Directory(_)|Ref::Index(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)|Ref::Wonder(_)=>("ref",entity_kind(target),String::new()),
             Ref::Raid(id)=>("ref",entity_kind(target),self.data("result",self.raid_result(id))),
@@ -650,7 +660,6 @@ impl<'a> Ctx<'a> {
             Ref::Fact(key)=>self.fact_name(key),
             Ref::Expedition(id)=>self.expedition_label(id),
             Ref::Craft(who,skill)=>self.craft_label(who,skill),
-            Ref::Way(who,kind)=>self.way_label(who,kind),
             Ref::Wonder(id)=>self.wonder_title(id),
             Ref::Bands(who)=>format!("{}: bands",self.label(Ref::Player(who))),
             Ref::Rare(counted,rarity)=>format!("{}: {}",super::economy::counted_title(counted),rarity.name()),
@@ -716,9 +725,13 @@ impl<'a> Ctx<'a> {
     }
     /// Chips for the recorded fights behind some evidence. `shown` lets a
     /// caller list each fight once across several passages.
-    pub(super) fn fights(&self,evidence:&[EventId],shown:&mut BTreeSet<usize>)->String {
+    pub(super) fn fights(&self,evidence:&[EventId],shown:&mut BTreeSet<usize>)->String {self.fights_except(evidence,shown,|_|false)}
+    /// The same, leaving out the fights `skip` says another chip already stands for; those are not counted as shown.
+    pub(super) fn fights_except(&self,evidence:&[EventId],shown:&mut BTreeSet<usize>,skip:impl Fn(FightId)->bool)->String {
         // A kept fight this tab gives no sheet has nothing to open, so it is not offered.
-        let chips:String=self.battles.fights(evidence).into_iter().filter(|index|shown.insert(*index))
+        let chips:String=self.battles.fights(evidence).into_iter()
+            .filter(|index|!matches!(self.battles.targets[*index],Ref::Fight(id) if skip(id)))
+            .filter(|index|shown.insert(*index))
             .filter(|index|matches!(self.battles.targets[*index],Ref::Fight(id) if self.fight_budget().granted.contains(&id)))
             .map(|index|self.mention(self.battles.targets[index])).collect();
         if chips.is_empty() {String::new()} else {self.fight_chips(chips)}
@@ -780,7 +793,7 @@ impl<'a> Ctx<'a> {
     }
     /// The entries as the inert templates of a page with this one history in it.
     #[cfg(test)]
-    pub(super) fn library(&self)->String {self.entries().values().map(|template|template.html(self.assets,None)).collect()}
+    pub(super) fn library(&self)->String {as_templates(&self.entries().values().map(|template|template.html(self.assets,None)).collect::<String>())}
 
     fn entry(&self,target:Ref)->Entry {
         let saved=self.saved;
@@ -807,7 +820,6 @@ impl<'a> Ctx<'a> {
             Ref::Fact(key)=>self.fact_sheet(key),
             Ref::Expedition(id)=>self.expedition_sheet(id),
             Ref::Craft(who,skill)=>self.craft_sheet(who,skill),
-            Ref::Way(who,kind)=>self.way_sheet(who,kind),
             Ref::Wonder(id)=>self.wonder_sheet(id),
             Ref::Bands(who)=>self.bands_sheet(who),
             Ref::Rare(counted,rarity)=>self.rare_sheet(counted,rarity),
@@ -1153,7 +1165,7 @@ fn only_a_lede(body:&str)->Option<&str> {
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Directory(_)=>"directory",Ref::Index(_)=>"glossary",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)|Ref::Bands(_)|Ref::Rare(..)|Ref::Wonder(_)=>"record"}
+    match target {Ref::Directory(_)=>"directory",Ref::Index(_)=>"glossary",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Bands(_)|Ref::Rare(..)|Ref::Wonder(_)=>"record"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

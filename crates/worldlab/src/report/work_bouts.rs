@@ -31,14 +31,14 @@ impl Ctx<'_> {
         let grades:Vec<Value>=(1..=TOP_GRADE).map(|grade|context! {grade,count=>bouts.iter().filter(|bout|bout.record.grade==grade).count()}).collect();
         let slips=bouts.iter().filter(|bout|bout.slipped()>0).count();
         let sides=[
-            self.work_side("Kitchen","dishes",cooking,&bouts,|subject|matches!(subject,Subject::Recipe(_))),
-            self.work_side("Line","catches",fishing,&bouts,|subject|matches!(subject,Subject::Fish(_))),
+            self.work_side("Kitchen","dish","dishes",cooking,&bouts,|subject|matches!(subject,Subject::Recipe(_))),
+            self.work_side("Line","catch","catches",fishing,&bouts,|subject|matches!(subject,Subject::Fish(_))),
         ];
         self.assets.render("work-bouts.html",context! {anchor,title=>TITLE,kept=>bouts.len(),grades,slips,sides=>sides.into_iter().flatten().collect::<Vec<_>>()})
     }
 
     /// One side's strip and notes, or nothing where it kept no bout.
-    fn work_side(&self,name:&str,things:&str,held:Option<u32>,bouts:&[Bout],on_side:fn(Subject)->bool)->Option<Value> {
+    fn work_side(&self,name:&str,thing:&str,things:&str,held:Option<u32>,bouts:&[Bout],on_side:fn(Subject)->bool)->Option<Value> {
         let side:Vec<&Bout>=bouts.iter().filter(|bout|on_side(bout.record.subject)).collect();
         let best=side.iter().map(|bout|bout.record.grade).max()?;
         let mut stations:Vec<(Subject,Vec<&Bout>)>=Vec::new();
@@ -63,7 +63,7 @@ impl Ctx<'_> {
         let notes:Vec<Value>=bests.into_iter().take(BESTS).map(|bout|(bout,"good")).chain(worst.into_iter().take(WORST).map(|bout|(bout,"bad")))
             .map(|(bout,tone)|self.work_note(bout,tone)).collect();
         Some(context! {
-            name,things,held,kept=>side.len(),rows,notes,
+            name,thing,things,held,kept=>side.len(),rows,notes,
             folded_rows=>folded.len(),folded_bouts=>folded.iter().map(|(_,run)|run.len()).sum::<usize>(),
         })
     }
@@ -117,7 +117,7 @@ impl Ctx<'_> {
     fn work_note(&self,bout:&Bout,tone:&str)->Value {
         let (record,reading)=(bout.record,&bout.reading);
         let mut said=self.say_plain("bout-signs-read",&[("{answered}",(reading.answered).to_string()),("{signs}",(reading.signs).to_string())]);
-        for slip in &reading.slips {said.push_str(" · ");said.push_str(slip);}
+        for slip in &reading.slips {said.push_str("; ");said.push_str(slip);}
         if let Some(product)=&record.product {said.push_str(&self.say_plain("bout-made-at-grade",&[("{qty}",(product.qty).to_string()),("{grade}",(product.grade).to_string())]));}
         context! {
             tone,grade=>record.grade,day=>record.time.day(),said,

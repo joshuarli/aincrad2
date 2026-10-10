@@ -10,7 +10,7 @@
     <p class="note">The reader can see acts that nobody in the world discovered. <span class="crime-key"><span class="crime-badge" data-tone="good">Answered</span><span class="crime-badge" data-tone="warn">Open</span><span class="crime-badge" data-tone="bad">Stands</span></span></p>
     {% for part in parts %}
         <div class="crime-part" data-part="{{ part.key }}">
-            <h4 class="crime-part-head">{{ part.title }}<small>{{ part.count }}</small></h4>
+            <h4 class="crime-part-head">{{ part.title }}{{ " " }}<small>{{ part.count }}</small></h4>
             {{ facts(part.stats, "summary") }}
             {% if part.tally %}
                 <p class="crime-tally"><span>Killings</span>{% for kind in part.tally %}<span class="crime-chip">{{ kind.kind }} <b>{{ kind.count }}</b></span>{% endfor %}</p>

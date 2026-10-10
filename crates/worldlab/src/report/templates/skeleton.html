@@ -6,7 +6,7 @@
 <p class="lede">{{ lede }}</p>
 {% if highlights %}
     <ul class="highlights">
-        {% for highlight in highlights %}<li><span class="hl-label">{{ highlight.label }}</span><b class="hl-value">{{ highlight.value }}</b></li>{% endfor %}
+        {% for highlight in highlights %}<li><span class="hl-label">{{ highlight.label }}</span>{{ " " }}<b class="hl-value">{{ highlight.value }}</b></li>{% endfor %}
     </ul>
 {% endif %}
 {% if sections %}<div class="sections">{% for section in sections %}<div class="section" data-section="{{ section.key }}"><h3 class="section-head"><span class="lead">{{ section.lead }}</span>{% if section.count is not none %}<small class="count">{{ section.count }}</small>{% endif %}</h3><div class="section-body">{{ section.body }}</div></div>{% endfor %}</div>{% endif %}

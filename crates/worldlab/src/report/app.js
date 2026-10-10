@@ -86,6 +86,13 @@ const libraries = new Map(tabs.map(tab => [tab, new Map()]));
 for (const template of document.querySelectorAll('template[data-sheet]')) {
     for (const tab of template.dataset.floors?.split(' ') ?? tabs) libraries.get(tab).set(template.dataset.sheet, template);
 }
+// An entry that opens nothing (a name and its tooltip, or the sheet its words are kept in) is stored as a bare
+// element and is not counted among the sheets; the page treats it as a template with no content.
+for (const name of document.querySelectorAll('#report-names > [data-sheet]')) {
+    const template = document.createElement('template');
+    Object.assign(template.dataset, name.dataset);
+    for (const tab of template.dataset.floors?.split(' ') ?? tabs) libraries.get(tab).set(template.dataset.sheet, template);
+}
 // Chapters and overview panels have prose of their own. Give search a sheet for
 // each, while their original page anchors continue to scroll to the reading column.
 for (const tab of tabs) {
@@ -328,6 +335,8 @@ function buildModal(key) {
     dialog.querySelector('.label').textContent = entry.dataset.eyebrow;
     dialog.querySelector('h2').textContent = entry.dataset.title;
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
+    // A sheet told as of the tab it is opened in needs no note of when it is told.
+    for (const note of dialog.querySelectorAll('.asof[data-tab]')) if (note.dataset.tab === currentTab) note.remove();
     // An entry kept as its tooltip alone has no sheet: opened from a search, it shows the tooltip's words.
     if (entry.dataset.only === 'tip') dialog.querySelector('.modal-body').append(tipLine('lede', entry.dataset.tip));
     if (entry.dataset.icon) dialog.querySelector('.modal-head').insertAdjacentHTML('afterbegin', iconHtml(entry.dataset.icon));
@@ -789,18 +798,6 @@ const spy = new IntersectionObserver(entries => {
 }, { rootMargin: '-25% 0px -65% 0px' });
 for (const section of sections.keys()) spy.observe(section);
 for (const nav of document.querySelectorAll('.chapter-nav')) chaptersOf(nav)[0]?.setAttribute('aria-current', 'true');
-
-// On a narrow screen the guide is folded behind a button, and choosing a chapter folds it away again.
-const navToggle = document.querySelector('.nav-toggle');
-function setGuideOpen(open) {
-    if (open) page.dataset.nav = 'open';
-    else delete page.dataset.nav;
-    navToggle.setAttribute('aria-expanded', String(open));
-}
-navToggle.addEventListener('click', () => setGuideOpen(!('nav' in page.dataset)));
-document.querySelector('.world-sidebar').addEventListener('click', event => {
-    if (event.target.closest('.chapter-nav a')) setGuideOpen(false);
-});
 
 // Every mention in the page opens its entry in the tab it stands in.
 for (const tab of tabs) for (const panel of document.querySelectorAll(`[data-floor-panel="${CSS.escape(tab)}"]`)) dress(panel, tab);

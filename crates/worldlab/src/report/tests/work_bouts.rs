@@ -48,12 +48,12 @@ fn the_kitchen_and_the_line_marks_every_kept_bout_but_lists_only_the_notable() {
     assert!(marks.iter().all(|mark|mark.contains("data-kind=\"player\"")&&mark.contains("data-reveal=\"Day ")));
     assert!(page.contains(&format!("data-ref=\"{}\"",Ref::Player(kept[0].player).key())));
     assert_eq!(page.matches("class=\"wb-row\"").count(),7,"six dishes and the line");
-    assert!(page.contains("+1 more dishes, 2 bouts"),"the dish that does not fit is counted: {page}");
+    assert!(page.contains("+1 more dish, 2 bouts"),"the dish that does not fit is counted: {page}");
     // Grades are tallied for every kept bout, folded or not, and a slip is counted.
     let tally=page.split("<p class=\"wb-tally\">").nth(1).unwrap().split("</p>").next().unwrap();
     assert_eq!(tally.matches("<i class=\"wb-mark\"").count(),5);
-    assert!(tally.contains(&format!("{} kept",kept.len())));
-    assert!(tally.contains(&format!("slipped {}",kept.iter().filter(|bout|!a2_analysis::work_bouts::reading(&saved.battle,bout).slips.is_empty()).count())));
+    assert!(tally.contains(&format!("{} kept bouts",kept.len())));
+    assert!(tally.contains(&format!("slipped in {}",kept.iter().filter(|bout|!a2_analysis::work_bouts::reading(&saved.battle,bout).slips.is_empty()).count())));
     // The best of a side is ringed, and the notes are few: the best in green, the worst in red.
     assert!(page.contains("data-best=\"true\""));
     assert!(page.matches("class=\"wb-note\"").count()<=2*(3+2));
@@ -69,6 +69,6 @@ fn the_kitchen_and_the_line_marks_every_kept_bout_but_lists_only_the_notable() {
     let told=kept.iter().filter(|bout|bout.time>after).count();
     let tally=later.split("<p class=\"wb-tally\">").nth(1).unwrap().split("</p>").next().unwrap();
     assert!(told>0&&told<kept.len()&&tally.contains(&format!("{told} kept")),"{tally}");
-    assert!(page.contains("40 bouts")&&!later.contains(" bouts, "),"only the whole run knows how many bouts were played: {later}");
+    assert!(page.contains("40 bouts played")&&!later.contains(" played, "),"only the whole run knows how many bouts were played: {later}");
     assert!(ctx.work_bouts_section("work-bouts",Scope {since:Some(kept.last().unwrap().time),places:None}).is_empty(),"a stretch that kept no bout has no section");
 }

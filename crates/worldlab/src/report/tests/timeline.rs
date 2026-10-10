@@ -7,7 +7,7 @@ use a2_sim::state::Life;
 fn figure(story:&str)->&str {story.split("<figure id=\"").nth(1).expect("a timeline under the masthead").split("</figure>").next().unwrap()}
 /// A lane of a timeline by its name: the figure under the name, and its drawing.
 fn lane<'a>(timeline:&'a str,name:&str)->Option<(&'a str,&'a str)> {
-    let rest=timeline.split(&format!("<span class=\"tl-name\">{name}<small>")).nth(1)?;
+    let rest=timeline.split(&format!("<span class=\"tl-name\">{name} <small>")).nth(1)?;
     let (figure,rest)=rest.split_once("</small>").unwrap();
     Some((figure,rest.split("</svg>").next().unwrap()))
 }
@@ -143,8 +143,8 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
             keys.extend(marked(life));
             // The line of a life is its own days and no later ones: the level and purse it shows are that moment's.
             let (first,last)=(player.days.first().unwrap(),player.days.last().unwrap());
-            assert_eq!(lane(life,"Level").unwrap().0,format!("{} → {}",first.level,last.level));
-            assert_eq!(lane(life,"Purse").unwrap().0,format!("{} col",grouped(u64::from(last.wallet))));
+            assert_eq!(lane(life,"Level").unwrap().0,"");
+            assert_eq!(lane(life,"Purse").unwrap().0,format!("most {} col",grouped(u64::from(player.days.iter().map(|mark|mark.wallet).max().unwrap()))),"the purse the sheet heads with is today's, so the line says its highest");
             assert!(u32::from(last.day)<=world.time.day());
             match player.life {
                 Life::Dead {at,..}=>assert!(life.contains(&format!("<title>Died day {}</title>",at.day()))),
@@ -192,7 +192,7 @@ fn a_lifeline_shows_what_a_life_held_and_the_courses_of_stress_karma_and_fame_wi
             held+=days;
         }
         // Nerve broken is the last of the states, and the courses follow it in a fixed order.
-        let order:Vec<_>=["Nerve broken","Stress","Karma","Fame"].into_iter().filter_map(|name|life.find(&format!("<span class=\"tl-name\">{name}<small>"))).collect();
+        let order:Vec<_>=["Nerve broken","Stress","Karma","Fame"].into_iter().filter_map(|name|life.find(&format!("<span class=\"tl-name\">{name} <small>"))).collect();
         assert!(order.windows(2).all(|pair|pair[0]<pair[1]),"{order:?}");
         // A course has at most five dots, each saying what it was when pointed at.
         for name in ["Stress","Karma","Fame"] {
@@ -225,7 +225,11 @@ fn a_month_in_one_town_and_a_level_that_stopped_are_said_in_figures() {
     let life=lifeline(&sheet);
     let town=escape(&proper_name(&saved.content.locations[saved.content.population.start.index()].name));
     assert!(unlinked(life).contains(&format!("Longest in one place: 40 days in {town}, days 0–40. Level 3 since day 5: 35 days without another. Nothing is told of days 0–40: 40 days.")),"{}",unlinked(life));
-    assert_eq!(lane(life,"Level").unwrap().0,"1 → 3");
+    // The level is the head of the sheet's figures and is not said again beside its line.
+    assert_eq!(lane(life,"Level").unwrap().0,"");
+    // Days 0 to 40 span forty days, not forty-one, and the sheet's figures are one purse and one place among everyone, however many share a word.
+    assert!(unlinked(&sheet).contains("Rose from level 1 to 3 over 40 days"),"{}",unlinked(life));
+    assert!(sheet.contains("<span class=\"hl-label\">Purse</span> <b class=\"hl-value\">"),"a label and its figure are apart in the words of the page");
 }
 
 #[test]

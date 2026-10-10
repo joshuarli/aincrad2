@@ -71,9 +71,13 @@ impl Shown {
     pub(in crate::report) fn told_outing(&mut self,outing:ExpeditionId) {self.outings.insert(outing);}
 }
 impl Ctx<'_> {
-    /// Chips for what some evidence rests on that this section has not offered yet: kept fights, notable works, then outings.
+    /// Chips for what some evidence rests on that this section has not offered yet: kept fights, notable works, then outings. A fight
+    /// fought on an outing the section offers is not offered as well: the outing's chip says how it ended and its sheet tells the fight.
     pub(in crate::report) fn chips(&self,evidence:&[EventId],shown:&mut Shown)->String {
-        self.fights(evidence,&mut shown.fights)+&self.work_chips_new(evidence,&mut shown.works)+&self.expedition_chips(evidence,&mut shown.outings)
+        let outings=self.offered_outings(evidence,&mut shown.outings);
+        let world=&self.saved.world;
+        let fights=self.fights_except(evidence,&mut shown.fights,|fight|world.expedition_of_fight(fight).is_some_and(|outing|shown.outings.contains(&outing.id)));
+        fights+&self.work_chips_new(evidence,&mut shown.works)+&self.outing_chips(&outings)
     }
 }
 impl Chapter {
@@ -674,7 +678,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         chapters=>told,after=>html(panels::render(&ctx,tab,panels::Place::AfterChapters)),
     });
     let story=cards::apply(&story,&cards::Policy {subject:None,chips:cards::ChipReach::Section});
-    let asof=assets.render("asof.html",context! {said=>told_template(tab,"report-told-so-far",&[("{day}",world.time.day().to_string()),("{when}",tab.moment().when(&tab.saved.world.telling))])});
+    let asof=assets.render("asof.html",context! {tab=>&tab.key,said=>told_template(tab,"report-told-so-far",&[("{day}",world.time.day().to_string()),("{when}",tab.moment().when(&tab.saved.world.telling))])});
     Page {key:tab.key.clone(),label:tab.label(),last:tab.last,home:false,guide,story,entries:ctx.entries(),icons:ctx.icons.take(),asof}
 }
 
@@ -827,7 +831,10 @@ fn stored_sheets(pages:&[Page])->Vec<Stored> {
 
 /// Every tab's entries as inert templates.
 fn library(pages:&[Page],assets:&Assets)->String {
-    stored_sheets(pages).iter().map(|sheet|sheet.template.html(assets,sheet.serves.as_ref().map(|tabs|tabs.join(" ")).as_deref())).collect()
+    let stored=stored_sheets(pages);
+    let (names,sheets):(Vec<&Stored>,Vec<&Stored>)=stored.iter().partition(|sheet|sheet.template.is_name_only());
+    let said=|sheets:Vec<&Stored>|sheets.into_iter().map(|sheet|sheet.template.html(assets,sheet.serves.as_ref().map(|tabs|tabs.join(" ")).as_deref())).collect::<String>();
+    format!("{}<div id=\"report-names\" hidden>{}</div>",said(sheets),said(names))
 }
 mod fragments;
 

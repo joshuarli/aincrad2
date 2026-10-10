@@ -12,7 +12,7 @@ impl Ctx<'_> {
         // Where they stand among everyone, then how the body and nerves stand.
         let standing=self.standings.players[id.index()];
         let mut held_facts=Facts::default().add(self.mention_as(Word::Rank,"Server rank"),format!("#{}",standing.rank)).add(self.mention_as(Word::Xp,"Total XP"),grouped(standing.xp));
-        if let Some((_,karma))=self.renown_figures(id) {held_facts=held_facts.add(format!("Hidden {}",self.mention_as(Word::Karma,"karma")),karma);}
+        if let Some(karma)=self.karma_figure(id) {held_facts=held_facts.add(format!("Hidden {}",self.mention_as(Word::Karma,"karma")),karma);}
         // How the body and nerves stand is said of the living only, and in words: the figures are behind them.
         let known=a2_analysis::ties::acquaintances(&saved.world,id);
         if player.is_alive() {

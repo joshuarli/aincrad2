@@ -409,13 +409,14 @@ impl<'a> Ctx<'a> {
     pub(super) fn groups_section(&self,anchor:&str,scope:Scope)->String {
         let groups=self.scoped_groups(scope);
         if groups.is_empty() {return String::new();}
-        let row=|when:String,told:String|context! {when,told=>html(told)};
+        let row=|when:String,told:String|context! {when=>html(when),told=>html(told)};
         let mut lists=Vec::new();
         if !groups.companies.is_empty() {
             let teller=CompanyTeller::new(&self.saved.world,&self.saved.content);
             let rows:Vec<_>=groups.companies.iter().take(LISTED).map(|company|{
                 let told=teller.row(company);
-                row(capital_days(company.first.day(),company.last.day()),format!("{} {}",self.told(&told.text,&[]),self.mention_as(Ref::company(company),&self.say_plain("company-open",&[]))))
+                // The days it hunted over open its sheet; the sentence is the company's own record and is not followed by a link that only says so.
+                row(self.mention_as(Ref::company(company),&capital_days(company.first.day(),company.last.day())),self.told(&told.text,&[]))
             }).collect();
             lists.push(context! {title=>"Hunting parties",rows,more=>groups.companies.len().saturating_sub(LISTED)});
         }

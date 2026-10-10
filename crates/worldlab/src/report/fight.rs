@@ -147,8 +147,14 @@ pub(super) fn doings(rows:&[Tally],outcome:&Outcome)->Vec<Doings> {
 pub(super) fn label(ctx:&Ctx,fight:&FightRecord)->&'static str {
     if fight.raid.is_some() {"Raid battle"}
     else if fight.boss.is_some() {"Boss battle"}
-    else if ctx.death_events.get_or_init(||ctx.saved.world.chronicle.iter().filter(|event|kind(ctx.saved,event)=="death").map(|event|event.id).collect()).iter().any(|event|fight.events.binary_search(event).is_ok()) {"Fatal battle"}
+    else if ctx.death_events().iter().any(|event|fight.events.binary_search(event).is_ok()) {"Fatal battle"}
     else {"Hard battle"}
+}
+impl Ctx<'_> {
+    /// Every death the chronicle holds, in order.
+    pub(super) fn death_events(&self)->&[a2_base::ids::EventId] {
+        self.death_events.get_or_init(||self.saved.world.chronicle.iter().filter(|event|kind(self.saved,event)=="death").map(|event|event.id).collect())
+    }
 }
 pub(super) fn result_name(result:FightResult)->(&'static str,&'static str) {
     match result {FightResult::Won=>("Victory","won"),FightResult::Stalemate=>("Unresolved","unresolved"),FightResult::Fled=>("Retreated","retreated"),FightResult::Defeated=>("Defeated","defeated")}

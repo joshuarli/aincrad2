@@ -201,15 +201,15 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     }
     let modal=triples.values().copied().max().unwrap_or(0);
     // Fame is read on the people rather than on ties.
-    let mut fame=BTreeMap::<&'static str,usize>::new();
-    for player in &world.players {if let Some((level,_))=ctx.renown_figures(player.id) {*fame.entry(level).or_default()+=1;}}
+    let mut fame=BTreeMap::<String,usize>::new();
+    for player in &world.players {if let Some(shown)=ctx.fame_figure(player.id) {*fame.entry(shown).or_default()+=1;}}
     let mut crowded=0usize;
     for crowding in a2_analysis::ties::descriptor_crowding(world,content) {
         // An over-full rung stays on the sheet; the gate is whether the page shows it as if it told ties apart.
         let held=share(crowding.held as usize,crowding.of as usize);
         report.rungs.push(format!("{}: '{}' reads {} of {} ties{}",crowding.scale,crowding.word,permille(held),crowding.of,if held>MAX_RUNG_SHARE {" — over the limit, so tie rows say it relative to this world"} else {""}));
     }
-    if let Some((word,count))=fame.iter().max_by_key(|(word,count)|(**count,std::cmp::Reverse(**word))) {
+    if let Some((word,count))=fame.iter().max_by_key(|(word,count)|(**count,std::cmp::Reverse(word.as_str()))) {
         let held=share(*count,world.players.len());if held>MAX_RUNG_SHARE {crowded+=1;}
         report.rungs.push(format!("fame: '{word}' reads {} of {} people{}",permille(held),world.players.len(),if held>MAX_RUNG_SHARE {" — over the limit"} else {""}));
     }
