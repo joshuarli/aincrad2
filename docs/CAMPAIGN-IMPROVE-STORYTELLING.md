@@ -1499,6 +1499,12 @@ history, commit on `main` only after the merged tree compiles and its focused te
    have merged. No new dependency is added except `postgres-protocol` (owner-approved by choosing this option).
    **Re-prioritised by the owner the same day: schemars first, then tokio, then the rest of the queue.** Both lanes (DEPS-1 schemars,
    DEPS-2 the Postgres client) were launched at once, ahead of the hold on new lanes, which the owner thereby lifted for them.
+14. Owner decisions of 2026-10-10 ("take your recommendations for all decisions"): P1C, SIM-D and BT3 are part of the plan and run before
+   the audit, with one fix pass after Reader 3 for plan gates it shows still failing (no further rounds); the fight-log
+   "The floor's lord was dead" lines in `content/floors/1/boss.kdl` are reworded and the world fingerprint is allowed to move (it moves
+   anyway with the dependency work); the `death-sections` gate on floor 2 is met by rewording the "More: The death of X" link text,
+   not by merging the death chapter into the story chapter. Order after PERF-DEV settles: refs, Reader 3 and NO-DROP, P1C, SIM-D and
+   BT3 (wave 5, at most five code lanes at once), the fix pass, Docs F, the P7 audit.
 
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
