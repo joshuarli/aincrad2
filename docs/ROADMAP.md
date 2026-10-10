@@ -6,7 +6,8 @@ docs; why it is shaped as it is is in [DECISIONS.md](DECISIONS.md).
 ## In flight
 
 1. **Storytelling.** Turning the chronicle into episodes and stories a person wants to
-   read, recognised from history and never manufactured. Plan, evidence and work queue:
+   read, recognised from history and never manufactured. The campaign's work queue is
+   empty; its record, unmet gates and the open items for the owner are in
    [CAMPAIGN-IMPROVE-STORYTELLING.md](CAMPAIGN-IMPROVE-STORYTELLING.md); the design
    that binds it is [STORY.md](STORY.md) and [STORYLETS.md](STORYLETS.md).
 2. **Release artifact and port reference (owner-run).** Aincrad2 is the pinned,

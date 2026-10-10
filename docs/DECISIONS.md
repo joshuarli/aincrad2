@@ -659,3 +659,29 @@ does not support TLS, password or other authentication, COPY, LISTEN/NOTIFY, arr
 cancellation, Unix sockets or async use; each is refused with an error. `battlelab check` refuses tokio in
 `a2-runtime` and `a2-server`. *Revisit:* if the database leaves a trusted local host, which requires TLS and
 password authentication, or the server needs concurrent database work.
+
+### D88 — Schemars and generated schemas are gone
+Owner decision, 2026-10-10. The `schemars` dependency and every generated JSON Schema (the calibration profile
+schema, the card schema, `cards-schema`) are removed; D53 records the earlier removal of generated contracts.
+Validation lives in Rust (`Calibrator::validate`, the checks in `a2-cards`), and the card format the pack prompt
+shows is `docs/content/card-format.md`, kept by hand and tested against the card types. Reason: nothing consumed
+the schemas and each cost a build step. *Revisit:* if a second implementation of a contract appears.
+
+### D89 — The report hides nothing: no dropdowns
+Owner decision, 2026-10-10. The history report has no `<details>`, collapsed sections or click-to-expand
+controls on any page, sheet or fight; a test (`report/tests/no_dropdowns.rs`) fails on one. A page that runs long
+is summarised: repeated rows become a count in a sentence, near-identical lines merge, rows that add nothing go.
+Reason: hidden text is unread text, and the reader should judge the whole telling. Cost: the page is larger, which
+is tracked as a size budget rather than answered by hiding.
+
+### D90 — The report is desktop-only: 1440 px minimum viewport
+Owner decision, 2026-10-10. The report carries no mobile layout and no narrow-screen media queries. Below a
+1440 px viewport it shows only "Minimum viewport width required: 1440px." Reason: the report is a reading
+instrument for a wide screen, and a second layout doubled the surface to keep readable. Print styling and colour
+scheme queries are unaffected. The earlier "no horizontal scroll at 390 px" gate is dropped.
+
+### D91 — A blow's damage is quoted in its battle sentence
+Owner decision, 2026-10-10. A battle log sentence for a blow says its damage in words ("for 55 slash damage");
+the pills beside it may repeat the figure but do not replace it. The rest of the gauge arithmetic stays in the
+pills and calculation sheets. Reason: a log read as prose should not need a table to say how hard a blow landed.
+Rule 15 of `docs/STORY-STYLE.md` carries the wording rule.

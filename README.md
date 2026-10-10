@@ -52,16 +52,18 @@ Run output paths must be new directories.
 | [docs/STRUCTURE.md](docs/STRUCTURE.md) | Crate layout, dependency boundaries, formats and versions, Makefile |
 | [docs/architecture.md](docs/architecture.md) | Simulation core: time, scheduler, state, numbers, RNG, determinism, storage, memory budget |
 | [docs/protocol.md](docs/protocol.md) | Controllers, lockstep, the text client |
-| [docs/RELEASE-FORMAT.md](docs/RELEASE-FORMAT.md), [RELEASE-PRODUCER.md](docs/RELEASE-PRODUCER.md), [RELEASE-WORLDLAB.md](docs/RELEASE-WORLDLAB.md), [OPERATIONS.md](docs/OPERATIONS.md) | Immutable release artifacts, producing and consuming them, the local realm server |
+| [docs/RELEASE-FORMAT.md](docs/RELEASE-FORMAT.md), [RELEASE-PRODUCER.md](docs/RELEASE-PRODUCER.md), [RELEASE-WORLDLAB.md](docs/RELEASE-WORLDLAB.md), [PACK-DECODING.md](docs/PACK-DECODING.md), [OPERATIONS.md](docs/OPERATIONS.md) | Immutable release artifacts, producing and consuming them, bounded pack decoding; the local realm server and the development loop |
+| [docs/PORTABILITY.md](docs/PORTABILITY.md), [NUMERIC-ENVELOPE.md](docs/NUMERIC-ENVELOPE.md) | What a port must preserve; the arithmetic envelope of the Rust reference (hashed into the engine identity: edit it only deliberately) |
 | [docs/agents.md](docs/agents.md), [knowledge-and-social.md](docs/knowledge-and-social.md) | Agent cognition; facts and beliefs, gossip, relationships, commitments, parties |
 | [docs/RELATIONSHIPS.md](docs/RELATIONSHIPS.md), [GUILDS.md](docs/GUILDS.md), [RENOWN.md](docs/RENOWN.md), [STRESS.md](docs/STRESS.md), [TEMPO.md](docs/TEMPO.md), [WHIMSY.md](docs/WHIMSY.md) | Courtship and marriage; guilds; deeds, fame and crime; nerve; fight tempo; moments and the journal |
-| [docs/BATTLE.md](docs/BATTLE.md), [battle/STATUS.md](docs/battle/STATUS.md), [battle/AUTHORING.md](docs/battle/AUTHORING.md), [battle/GRAMMAR.md](docs/battle/GRAMMAR.md) | The battle system, where it stands, how to author for it, the scenario and narration grammar |
+| [docs/BATTLE.md](docs/BATTLE.md), [battle/STATUS.md](docs/battle/STATUS.md), [battle/AUTHORING.md](docs/battle/AUTHORING.md), [battle/GRAMMAR.md](docs/battle/GRAMMAR.md), [battle/NARRATION-EXAMPLES.md](docs/battle/NARRATION-EXAMPLES.md) | The battle system, where it stands, how to author for it, the scenario and narration grammar, a gallery of how a fight reads |
 | [docs/STORY.md](docs/STORY.md), [STORYLETS.md](docs/STORYLETS.md), [STORY-STYLE.md](docs/STORY-STYLE.md) | Story recognition and the telling; offer storylets; house style |
+| [docs/story-reading/](docs/story-reading/reader-1.md) | Reader reports ([1](docs/story-reading/reader-1.md), [2](docs/story-reading/reader-2.md), [3](docs/story-reading/reader-3.md)) and the page dumps and answer sheets they read from |
 | [docs/worldlab.md](docs/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation, the report |
-| [docs/content-cardinal.md](docs/content-cardinal.md), [ICONS.md](docs/ICONS.md) | Cardinal: the content tree, KDL, verbs, the compiler; icons |
-| [docs/CONTENT.md](docs/CONTENT.md), [CASTLE.md](docs/CASTLE.md), [docs/floors/](docs/floors/) | The floors as built and how one is made; the castle's rules; a book per floor (Floor 1's also holds its rules) |
+| [docs/content-cardinal.md](docs/content-cardinal.md), [ICONS.md](docs/ICONS.md), [content/card-format.md](docs/content/card-format.md), [content/pack-prompt.template.md](docs/content/pack-prompt.template.md) | Cardinal: the content tree, KDL, verbs, the compiler; icons; the content-card format and the request template for a large pack |
+| [docs/CONTENT.md](docs/CONTENT.md), [CASTLE.md](docs/CASTLE.md), [COOKING-OVERHAUL.md](docs/COOKING-OVERHAUL.md), [docs/floors/](docs/floors/) | The floors as built and how one is made; the castle's rules; cooking and provisioning; a book per floor (Floor 1's also holds its rules) |
 | [docs/TUNING.md](docs/TUNING.md), [BALANCE.md](docs/BALANCE.md), [BALANCE-MARKERS.md](docs/BALANCE-MARKERS.md) | How to tune; current settings and why; what a working world looks like as numbers |
 | [docs/PERF.md](docs/PERF.md), [INSTRUMENTATION.md](docs/INSTRUMENTATION.md) | Performance budgets; inspecting a stalled world |
-| [docs/CAMPAIGN-IMPROVE-STORYTELLING.md](docs/CAMPAIGN-IMPROVE-STORYTELLING.md) | The storytelling campaign in flight |
+| [docs/CAMPAIGN-IMPROVE-STORYTELLING.md](docs/CAMPAIGN-IMPROVE-STORYTELLING.md) | Record of the storytelling campaign: decisions that bind, results, unmet gates, open items |
 | [experiments/README.md](experiments/README.md) | Content overlays, experiment plans and the batch report scripts |
 | [AGENTS.md](AGENTS.md) | Engineering invariants for anyone (human or AI) writing code here |
