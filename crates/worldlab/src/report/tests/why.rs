@@ -196,7 +196,8 @@ fn a_death_is_told_as_an_obituary_with_what_followed_and_the_monument_lists_ever
         // What they are remembered for is a turn of their life that is no part of its end, and a life with none says nothing.
         assert_eq!(death.contains("<p class=\"obituary\">"),death.contains("remembered for this"),"{death}");
         assert!(!death.contains("Little is told of them"));
-        assert!(death.contains("Nobody was with them.")||death.contains("with them")||death.contains("to the end")||death.contains("left them")||death.contains("died in it too")||death.contains("left the fight"),"and who was with them");
+        // Who was with them is a step of how it came to this: a lone death says nobody was, and the others say what each did.
+        assert!(death.contains("<span class=\"day\">Companions</span>"),"and who was with them");
     }
     let monument=ctx.monument_section("monument",crate::report::Scope::WHOLE);
     assert!(monument.contains("The Monument"));
