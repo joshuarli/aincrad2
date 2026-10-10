@@ -702,6 +702,8 @@ impl<'a> Reading<'a> {
                     // carries the figures; it is a moment of its own only where something was decided.
                     EventKind::Deed { kind, actor, target } if !decides(index, kind, Some(actor), Some(target)) => base / 2,
                     EventKind::Routed { .. } if quiet_rout[index] => 0,
+                    // Two sides meeting with neither a step ahead of the other is what the fight's first sentence already says.
+                    EventKind::Opening { kind: a2_battle::tempo::Meeting::Meeting, .. } => base / 4,
                     // The first form a creature takes is how it came, not a turn; and a turn the fight's script tells in its own words needs no second telling.
                     EventKind::PhaseEntered { .. } if !events[..index].iter().any(|earlier| matches!(earlier.kind, EventKind::AttackResolved { .. })) || events.iter().any(|other| other.tick == event.tick && matches!(other.kind, EventKind::ScriptEvent { .. })) => base / 4,
                     EventKind::MoraleStateChanged { .. } if quiet_deed => 0,
@@ -752,20 +754,17 @@ fn anatomy_matters(before: (u8, u8, u8, u8, bool), now: (u8, u8, u8, u8, bool)) 
 const SIGHT_FLICKER: u32 = 60;
 
 /// For each event of the log, whether it is one end of a lapse of sight shorter than `SIGHT_FLICKER`
-/// in a body whose heads and eyes were otherwise as they had been.
+/// in a body that lost no head or eye while it lasted.
 fn sight_flickers(source: Source<'_>) -> Vec<bool> {
     let events = &source.log.events;
     let mut flickers = vec![false; events.len()];
     // For each body, the event where sight was lost and the counts it had then.
     let mut blind: Vec<(ActorId, usize, (u8, u8))> = Vec::new();
-    let mut counts: Vec<(ActorId, (u8, u8))> = Vec::new();
     for (index, event) in events.iter().enumerate() {
         let EventKind::AnatomyChanged { actor, live_heads, live_eyes, sight, .. } = event.kind else { continue; };
         let now = (live_heads, live_eyes);
-        let before = counts.iter().find(|(known, _)| *known == actor).map(|(_, held)| *held);
-        match counts.iter_mut().find(|(known, _)| *known == actor) { Some(entry) => entry.1 = now, None => counts.push((actor, now)) }
         if !sight {
-            if before == Some(now) && !blind.iter().any(|(known, ..)| *known == actor) { blind.push((actor, index, now)); }
+            if !blind.iter().any(|(known, ..)| *known == actor) { blind.push((actor, index, now)); }
         } else if let Some(at) = blind.iter().position(|(known, ..)| *known == actor) {
             let (_, lost, held) = blind.remove(at);
             if held == now && event.tick.saturating_sub(events[lost].tick) < SIGHT_FLICKER { flickers[lost] = true; flickers[index] = true; }

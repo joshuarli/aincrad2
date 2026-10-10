@@ -99,7 +99,7 @@ phrase "entered-hurt" {
 }
 phrase "entered-hurt" when="count-at-least=2" {
     text "{actor} entered with {count} old injuries affecting {hurt-parts}."
-    text "Earlier injuries still affected {actor} in {hurt-parts}; there were {count} of them."
+    text "{actor} carried {count} earlier injuries into the fight, among them {hurt-parts}."
 }
 phrase "entered-hurt" when="severed=true" {
     text "{actor} entered with {actor.their} {part} already missing."
