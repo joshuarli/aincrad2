@@ -387,11 +387,11 @@ mod tests {
         use super::super::storage::{FloorSnapshot,RunMeta,SavedRun};
         let content=(*world.content).clone();let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
         let boss=content.floors[0].boss.unwrap();
-        let floors=clear.into_iter().map(|world|FloorSnapshot {floor:1,boss,time:world.time,world}).collect();
+        let floors=clear.into_iter().map(|world|FloorSnapshot {floor:1,boss,time:world.time,world:world.into()}).collect();
         SavedRun {release:crate::test_support::binding(),root:std::path::PathBuf::new(),meta:RunMeta {format:super::super::storage::RUN_FORMAT,seed:world.seed,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),
             players:world.players.len() as u32,day_cap:30,end_reason:"running".into(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()},
             battle:(*world.battle).clone(),text:a2_battle_text::NarrationPack::default(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},
-            story_program:story.program().unwrap(),story,recognised:Default::default(),content,world,inputs:Vec::new(),floors,decisions:Vec::new()}
+            story_program:story.program().unwrap(),story,recognised:Default::default(),content,world:world.into(),inputs:Vec::new(),floors,decisions:Vec::new()}
     }
 
     #[test]
