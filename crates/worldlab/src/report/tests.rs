@@ -552,7 +552,7 @@ fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
     let outcome=a2_analysis::fights::replay(&saved.battle,fight);
     let nodachi=a2_battle::EquipmentId(saved.battle.equipment.iter().position(|equipment|equipment.name=="lord-nodachi").unwrap() as u16);
     assert!(outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::WeaponDrawn {actor:a2_battle::ActorId(3),equipment,..} if equipment==nodachi)),"the fixture reaches the lord's last-quarter weapon draw");
-    assert!(sheet.contains("Kobold Lord draws long blade"),"the last-quarter draw is told by its authored weapon-drawn phrase: {sheet}");
+    assert!(told(&["drew the long blade from its back","came on with the long blade","What the Kobold Lord drew in its place was longer"]),"the last-quarter draw is told by the lord's own weapon-drawn phrase");
     assert!(told(&["That was the blow that ended","had struck last","the last blow had a name on it"]),"and so is whose blow ended it");
     assert!(!sheet.contains("Something outside the fight")&&!sheet.contains("omeone"),"nothing in it is unnamed");
     // Everyone in it is a link: the lord and the guard he called, in the summary, the blow by blow and the calculations.
@@ -910,7 +910,8 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     assert!(kinds.len()>=bounds::BEAT_KINDS,"only {} beat kinds across {fights} kept fights",kinds.len());
     assert!(recalled*1000>=recallable*bounds::CALLBACK_SHARE,"only {recalled} of {recallable} tellings recall anything from before the fight");
     assert!(lines>0,"no story shape in {fights} kept fights weighed enough to enter a life");
-    assert!(figures>50&&figures>between,"blows say what they took in their own sentence ({figures}); only what no blow took is said between them ({between})");
+    // Minor exchanges are told together as one stretch of fighting, so what they took is said between the blows told by name; those rows may not outnumber the named blows twice over.
+    assert!(figures>50&&between<2*figures,"blows say what they took in their own sentence ({figures}); only what no blow took is said between them ({between})");
 }
 #[test]
 fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() {

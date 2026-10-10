@@ -12,16 +12,6 @@ phrase "status-applied" when="status=wasp-venom" {
     text "There was venom in the wound, and {actor} knew it."
     text "The place {actor} had been stung went hot, then numb."
 }
-phrase "status-applied" when="status=guarding" {
-    text "{actor} brought {actor.their} guard up."
-    text "{actor} set {actor.themself} behind {actor.their} guard."
-    text "{actor} covered up."
-}
-phrase "status-applied" when="status=dodging" {
-    text "{actor} slipped aside."
-    text "{actor} gave ground on a slant."
-    text "{actor} moved off the line."
-}
 phrase "status-applied" when="status=staggered" {
     text "{actor} reeled, footing gone."
     text "{actor} was knocked off balance."
@@ -29,7 +19,7 @@ phrase "status-applied" when="status=staggered" {
 }
 phrase "status-applied" when="status=faint" {
     text "{actor} was going grey; there was a great deal of blood on the ground."
-    text "{actor} was slowing, and it was the bleeding."
+    text "{actor} was slowing, and the bleeding was the cause."
     text "The blood {actor} had lost was beginning to tell."
 }
 phrase "status-applied" when="status=winded" {
@@ -39,7 +29,7 @@ phrase "status-applied" when="status=winded" {
 }
 phrase "status-applied" when="status=reeling" {
     text "Pain was telling on {actor}."
-    text "{actor} was fighting through the pain, and it showed."
+    text "{actor} was fighting through the pain, and the strain showed."
     text "{actor} had begun to flinch before the blows landed."
     text "Every movement was costing {actor} something now."
 }
@@ -74,28 +64,8 @@ phrase "status-applied" when="status=broken" {
 }
 phrase "status-applied" when="status=taunted" {
     text "{actor} stopped looking at anyone else."
-    text "It worked: {actor} wanted the one who had said it, and nobody but."
+    text "The jeer had worked: {actor} wanted the one who had made it, and nobody else."
     text "{actor} turned on the voice and forgot the rest of the field."
-}
-phrase "status-applied" when="status=protecting" {
-    text "{actor} set {actor.themself} to shield a companion."
-    text "{actor} stepped in close to cover someone else."
-}
-phrase "status-applied" when="status=parrying" {
-    text "{actor} angled the blade to turn what was coming."
-    text "{actor} waited on the blow with the blade ready."
-}
-phrase "status-applied" when="status=binding" {
-    text "{actor} set the haft across what was coming."
-    text "{actor} waited on the blow with the haft braced across the line."
-}
-phrase "status-applied" when="status=beating" {
-    text "{actor} cocked the weapon's head to knock the blow aside."
-    text "{actor} waited on the blow, meaning to beat it off its line."
-}
-phrase "status-applied" when="status=slipping" {
-    text "{actor} turned the knife to guide the blow past."
-    text "{actor} waited on the blow, light on {actor.their} feet."
 }
 phrase "status-applied" when="status=stabilized" {
     text "{actor} was breathing easier, though still down."
@@ -121,7 +91,7 @@ phrase "status-expired" when="status=shaken" {
     text "Whatever had shaken {actor} passed; {actor.they} set {actor.their} feet."
 }
 phrase "status-expired" when="status=staggered" {
-    text "{actor} got {actor.their} feet back under {actor.them}."
+    text "{actor} got {actor.their} feet back under {actor.themself}."
     text "{actor} found {actor.their} balance again."
 }
 phrase "status-expired" when="status=slept-rough" {
@@ -150,34 +120,34 @@ phrase "morale-state-changed" {
     text "{actor}'s morale became {morale}."
 }
 phrase "moved" {
-    text "{actor} changed position from band {from} to band {to}."
+    text "{actor} changed position."
 }
 phrase "moved" when="ability=advance" {
-    text "{actor} came forward from band {from} to band {to}."
-    text "{actor} closed the distance, from band {from} to band {to}."
-    text "{actor} stepped up to meet them, from band {from} to band {to}."
-    text "{actor} moved up into the line, from band {from} to band {to}."
+    text "{actor} came forward."
+    text "{actor} closed the distance."
+    text "{actor} stepped up to meet the others."
+    text "{actor} moved up into the line."
 }
 phrase "moved" when="ability=withdraw" {
-    text "{actor} fell back from band {from} to band {to}."
-    text "{actor} gave ground, moving from band {from} to band {to}."
-    text "{actor} drew off from band {from} to band {to}."
+    text "{actor} fell back."
+    text "{actor} gave ground."
+    text "{actor} drew off."
 }
 phrase "moved" when="ability=disengage" {
-    text "{actor} backed carefully out of reach, from band {from} to band {to}."
-    text "{actor} worked {actor.their} way clear of the press, from band {from} to band {to}."
+    text "{actor} backed carefully out of reach."
+    text "{actor} worked {actor.their} way clear of the press."
 }
 phrase "moved" when="ability=advance species=great-wolf" {
-    text "{actor} padded closer, from band {from} to band {to}."
-    text "{actor} came on, low to the ground, from band {from} to band {to}."
-    text "{actor} circled in from band {from} to band {to}."
-    text "{actor} slunk forward, hackles up, from band {from} to band {to}."
+    text "{actor} padded closer."
+    text "{actor} came on, low to the ground."
+    text "{actor} circled in."
+    text "{actor} slunk forward, hackles up."
 }
 phrase "moved" when="ability=advance species=kobold" {
-    text "{actor} came on from band {from} to band {to}."
-    text "{actor} scuttled forward from band {from} to band {to}."
-    text "{actor} shouldered up into the line, from band {from} to band {to}."
-    text "{actor} advanced, hissing, from band {from} to band {to}."
+    text "{actor} came on."
+    text "{actor} scuttled forward."
+    text "{actor} shouldered up into the line."
+    text "{actor} advanced, hissing."
 }
 phrase "engaged" {
     text "{actor} closed with {target}."
@@ -219,88 +189,10 @@ phrase "opening" {
 phrase "first-move" {
     text "{actor} brought {actor.their} weapon to hand."
 }
-phrase "deed" {
-    text "{actor}'s deed changed how the watching fighters held themselves."
-}
-phrase "tide-changed" {
-    text "The fight swung, and those still standing felt it."
-}
 
-phrase "deed" when="deed=first-blood" {
-    text "{actor} drew the first blood, and stood a little straighter."
-}
-phrase "deed" when="deed=telling-blow" {
-    text "The sight of {actor}'s blow put heart into the others."
-}
-phrase "deed" when="deed=foe-felled" {
-    text "With {target} fallen, {actor}'s companions held their ground."
-}
-phrase "deed" when="deed=part-broken" {
-    text "What {actor} broke in {target} gave the others hope."
-}
-phrase "deed" when="deed=turned-aside" {
-    text "Seeing {actor} turn the blow aside steadied the others."
-}
-phrase "deed" when="deed=rescued" {
-    text "{actor} stood between {target} and danger, and the others saw."
-}
 
-phrase "deed" when="deed=interrupted" {
-    text "{actor} broke the wind-up before it could land, and the others breathed again."
-}
-phrase "deed" when="deed=abandoned" {
-    text "{actor} left {target} to it, and the others looked towards the way out."
-}
-phrase "deed" when="deed=expected-phase" {
-    text "{actor} had been told this would come; their feet stayed planted."
-}
-phrase "deed" when="deed=unknown-phase" {
-    text "{actor} had not expected this, and their nerve wavered."
-}
 
-phrase "second-wind" {
-    text "{actor} found a second wind."
-}
 
-phrase "deed" when="deed=rallied" {
-    text "{actor}'s words put heart back into {target}."
-}
-phrase "deed" when="deed=taunted" {
-    text "{actor}'s words shook {target}."
-}
 
 // Repeated deeds are counted across the fight when their individual moments do not fit.
 // The doer, affected combatant and kind must match before their evidence is combined.
-phrase "deed" when="deed=telling-blow count-at-least=2" {
-    text "{count} of {actor}'s blows put heart into the others."
-}
-phrase "deed" when="deed=foe-felled count-at-least=2" {
-    text "{actor} brought {target} down {count} times, steadying the others."
-}
-phrase "deed" when="deed=part-broken count-at-least=2" {
-    text "{actor} broke parts of {target} {count} times, giving the others hope."
-}
-phrase "deed" when="deed=turned-aside count-at-least=2" {
-    text "{actor} turned aside {count} blows, steadying the others."
-}
-phrase "deed" when="deed=rescued count-at-least=2" {
-    text "{count} times {actor} stood between {target} and danger, and the others saw."
-}
-phrase "deed" when="deed=interrupted count-at-least=2" {
-    text "{actor} broke {count} wind-ups before they could land, and the others breathed again."
-}
-phrase "deed" when="deed=abandoned count-at-least=2" {
-    text "{count} times {actor} left {target} to it, turning the others towards the way out."
-}
-phrase "deed" when="deed=expected-phase count-at-least=2" {
-    text "{actor} faced {count} expected changes in the fight without wavering."
-}
-phrase "deed" when="deed=unknown-phase count-at-least=2" {
-    text "{count} unexpected changes in the fight shook {actor}'s nerve."
-}
-phrase "deed" when="deed=rallied count-at-least=2" {
-    text "{count} times {actor}'s words put heart back into {target}."
-}
-phrase "deed" when="deed=taunted count-at-least=2" {
-    text "{count} times {actor}'s words shook {target}."
-}

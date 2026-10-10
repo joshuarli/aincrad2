@@ -164,3 +164,27 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
     Ok(format!("{} fights: every event kind that occurred is told except bookkeeping below the line threshold ({}); {} beat kinds; {fired} of {} storylets fired; at most {worst_repeats}‰ repeated sentences in a fight; {echo}‰ of five-word runs echo an earlier sentence; {} of {} verbs used",
         coverage.fights, bookkeeping.join(", "), coverage.distinct_keys(), coverage.fired.len(), used.len(), vocabulary.len()))
 }
+
+/// What a reader would stumble on, over the standard scenarios: a pronoun with no one or two
+/// to stand for, a gauge told in prose, "a" before a vowel, a headline that names or leaves out
+/// what the telling does not, one sentence shape standing in too much of a long fight, and (rarely) a
+/// sentence that says again what the one before it said.
+pub fn reads_well(lab: &Lab, _: bool) -> SuiteResult {
+    let (mut fights, mut restating, mut worst) = (0u64, 0u64, 0usize);
+    for name in crate::measure::STANDARD {
+        let measure = crate::measure::run(lab, name, 1..=crate::bounds::LINT_SEEDS)?;
+        let found = &measure.found;
+        for (kind, list) in [("unresolved pronoun", &found.unresolved), ("ambiguous pronoun", &found.ambiguous), ("gauge in prose", &found.gauge_prose), ("grammar", &found.grammar), ("headline", &found.headline)] {
+            if let Some(first) = list.first() { return Err(format!("{name}: {} {kind} finding(s) in seeds 1..={}, for instance {first}", list.len(), crate::bounds::LINT_SEEDS)); }
+        }
+        if measure.gauge_only > 0 { return Err(format!("{name}: {} sentence(s) tell only that a gauge moved", measure.gauge_only)); }
+        if let Some(share) = measure.long_skeleton_share.iter().max().filter(|share| **share > crate::bounds::SKELETON_SHARE) {
+            return Err(format!("{name}: one sentence shape makes up {share}\u{2030} of a long fight; at most {}\u{2030} allowed (`battlelab measure {name} --detail` names it)", crate::bounds::SKELETON_SHARE));
+        }
+        worst = worst.max(measure.long_skeleton_share.iter().copied().max().unwrap_or(0));
+        fights += measure.fights;
+        restating += measure.fights_restating;
+    }
+    if restating * 1000 > fights * crate::bounds::RESTATING_FIGHTS { return Err(format!("{restating} of {fights} fights hold a sentence that says again what the one before it said; at most {}\u{2030} allowed", crate::bounds::RESTATING_FIGHTS)); }
+    Ok(format!("{fights} fights over {} scenarios: no unresolved or ambiguous pronoun, gauge prose, grammar slip or headline fault; {restating} restate; commonest shape at most {worst}\u{2030} of a long fight", crate::measure::STANDARD.len()))
+}

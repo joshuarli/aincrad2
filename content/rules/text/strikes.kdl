@@ -52,41 +52,41 @@ phrase "attack-resolved" when="degree=hit" {
     text "{attacker}'s {ability} {verb} {victim}'s {part} for {damage}."
     text "{attacker} came in with the {ability} and {verb} {victim}'s {part} for {damage}."
     text "{victim} gave a step, and {attacker}'s {ability} still {verb} {victim.their} {part} for {damage}."
-    text "{attacker} pressed, and the {ability} {verb} {victim}'s {part} for {damage}."
+    text "{attacker} pressed, and the blow {verb} {victim}'s {part} for {damage}."
     text "{attacker}'s {ability} {verb} {victim}'s {part}."
 }
 phrase "attack-resolved" when="degree=precise" {
     text "{attacker} found the opening and {verb} {victim}'s {part} for {damage}."
     text "{attacker} picked the spot and {verb} {victim}'s {part} for {damage}."
-    text "{attacker}'s {weapon} went exactly where it was meant to: it {verb} {victim}'s {part} for {damage}."
+    text "{attacker}'s {weapon} found the exact spot and {verb} {victim}'s {part} for {damage}."
     text "{victim} was a breath too slow, and {attacker} {verb} {victim.their} {part} for {damage}."
-    text "{attacker} waited for the gap, and {verb} {victim}'s {part} through it for {damage}."
+    text "{attacker} waited for the gap, and {verb} {victim}'s {part} through the opening for {damage}."
     text "{victim} left {victim.their} {part} open for an instant; {attacker} {verb} it for {damage}."
     text "{attacker} picked the spot and {verb} {victim}'s {part}."
     text "{attacker}'s {ability} found the opening and {verb} {victim}'s {part} for {damage}."
-    text "{attacker} picked the spot for the {ability}; it {verb} {victim}'s {part} for {damage}."
+    text "{attacker} picked the spot for the {ability}, and the blow {verb} {victim}'s {part} for {damage}."
     text "{victim} was a breath too slow for {attacker}'s {ability}, which {verb} {victim.their} {part} for {damage}."
     text "{victim} left {victim.their} {part} open for an instant, and {attacker}'s {ability} {verb} it for {damage}."
-    text "{attacker}'s {ability} went exactly where it was meant to."
+    text "{attacker}'s {ability} found the exact spot."
 }
 phrase "attack-resolved" when="degree=graze" {
     text "{attacker} only {verb} {victim}'s {part}: {damage}."
     text "{attacker}'s {weapon} barely {verb} {victim}'s {part} for {damage}."
     text "{victim} twisted away, and {attacker} {verb} {victim.their} {part} for no more than {damage}."
     text "{attacker} {verb} {victim}'s {part} in passing for {damage}."
-    text "{victim} was nearly clear of it: {attacker} just {verb} {victim.their} {part} for {damage}."
+    text "{victim} was nearly clear: {attacker} just {verb} {victim.their} {part} for {damage}."
     text "{attacker} only {verb} {victim}'s {part}, and that was all."
     text "{victim} twisted away; {attacker} {verb} {victim.their} {part} and no more."
     text "{attacker}'s {ability} only {verb} {victim}'s {part}: {damage}."
     text "{victim} twisted away from {attacker}'s {ability}, which {verb} {victim.their} {part} for no more than {damage}."
-    text "{victim} was nearly clear of {attacker}'s {ability}; it just {verb} {victim.their} {part} for {damage}."
+    text "{victim} was nearly clear of {attacker}'s {ability}, which just {verb} {victim.their} {part} for {damage}."
     text "{attacker}'s {ability} only {verb} {victim}'s {part}, and that was all."
 }
 phrase "attack-resolved" when="degree=miss" {
     text "{attacker} swung wide of {victim}."
     text "{attacker}'s {weapon} found only air."
     text "{victim} was not there when {attacker}'s blow arrived."
-    text "{attacker} misjudged it and struck nothing."
+    text "{attacker} misjudged the distance and struck nothing."
     text "{victim} leaned out of the way of {attacker}'s blow."
     text "{attacker} struck where {victim} had been a moment before."
     text "{attacker}'s {ability} found only air."
@@ -142,7 +142,7 @@ phrase "attack-resolved" when="degree=hit family=hammer" {
     text "{attacker} brought the {weapon} round short and {verb} {victim}'s {part} for {damage}."
     text "The head of {attacker}'s {weapon} {verb} {victim}'s {part} for {damage}."
     text "{attacker} put a shoulder behind the {weapon} and {verb} {victim}'s {part} for {damage}."
-    text "{victim}'s {armor} took some of it; {attacker} still {verb} {victim.their} {part} for {damage}."
+    text "{victim}'s {armor} took some of the force; {attacker} still {verb} {victim.their} {part} for {damage}."
 }
 phrase "attack-resolved" when="degree=hit family=unarmed" {
     text "{attacker} stepped inside and {verb} {victim}'s {part} for {damage}."
@@ -159,8 +159,8 @@ phrase "attack-resolved" when="degree=hit family=bite" {
 phrase "attack-resolved" when="degree=hit family=cleaver" {
     text "{attacker} hacked in with the {weapon} and {verb} {victim}'s {part} for {damage}."
     text "{attacker}'s {weapon} came down and {verb} {victim}'s {part} for {damage}."
-    text "{attacker} swung the {weapon} overhand; it {verb} {victim}'s {part} for {damage}."
-    text "{attacker} crowded in close, and the {weapon} {verb} {victim}'s {part} for {damage}."
+    text "{attacker} swung the {weapon} overhand, and the blow {verb} {victim}'s {part} for {damage}."
+    text "{attacker} crowded in close, and the blow {verb} {victim}'s {part} for {damage}."
     text "{attacker}'s {weapon} {verb} {victim}'s {part} through the {armor} for {damage}."
 }
 
@@ -183,8 +183,8 @@ phrase "attack-resolved" when="degree=hit family=lash" {
     text "A vine came round from the side and {verb} {victim}'s {part} for {damage}."
     text "{attacker} whipped a vine out and {verb} {victim}'s {part} for {damage}."
     text "{attacker}'s vine cracked across the gap and {verb} {victim}'s {part} for {damage}."
-    text "{attacker} drew a vine back and let it go; it {verb} {victim}'s {part} for {damage}."
-    text "One of {attacker}'s vines {verb} {victim}'s {part} before {victim.they} saw it move: {damage}."
+    text "{attacker} drew a vine back and let it go, and the blow {verb} {victim}'s {part} for {damage}."
+    text "One of {attacker}'s vines {verb} {victim}'s {part} before {victim.they} saw the vine move: {damage}."
 }
 phrase "attack-resolved" when="degree=hit family=claw" {
     text "{attacker} reared and {verb} {victim}'s {part} for {damage}."
@@ -209,27 +209,27 @@ phrase "attack-resolved" when="degree=hit family=kobold-spear" {
 phrase "attack-resolved" when="degree=hit family=kobold-blade" {
     text "{attacker} hacked in with the {weapon} and {verb} {victim}'s {part} for {damage}."
     text "{attacker}'s {weapon} came down and {verb} {victim}'s {part} for {damage}."
-    text "{attacker} swung the {weapon} overhand; it {verb} {victim}'s {part} for {damage}."
-    text "{attacker} crowded in close, and the {weapon} {verb} {victim}'s {part} for {damage}."
+    text "{attacker} swung the {weapon} overhand, and the blow {verb} {victim}'s {part} for {damage}."
+    text "{attacker} crowded in close, and the blow {verb} {victim}'s {part} for {damage}."
     text "{attacker} yapped, swung, and {verb} {victim}'s {part} for {damage}."
 }
 phrase "attack-resolved" when="degree=hit family=kobold-maul" {
     text "{attacker} brought the {weapon} round and {verb} {victim}'s {part} for {damage}."
     text "{attacker}'s {weapon} came across flat and {verb} {victim}'s {part} for {damage}."
     text "{attacker} put its shoulder behind the {weapon} and {verb} {victim}'s {part} for {damage}."
-    text "{attacker} swung the {weapon} low to high; it {verb} {victim}'s {part} for {damage}."
+    text "{attacker} swung the {weapon} low to high, and the blow {verb} {victim}'s {part} for {damage}."
 }
 // The one thing each of them does that is worth fearing.
 phrase "attack-resolved" when="ability-tag=heavy degree=hit" {
-    text "{attacker}'s {ability} got home: it {verb} {victim}'s {part} for {damage}."
-    text "{victim} saw {attacker}'s {ability} coming and was still there when it arrived; it {verb} {victim.their} {part} for {damage}."
+    text "{attacker}'s {ability} got home, and the blow {verb} {victim}'s {part} for {damage}."
+    text "{victim} saw {attacker}'s {ability} coming and was still in the way; the blow {verb} {victim.their} {part} for {damage}."
     text "This was what {attacker} had been waiting to do. The {ability} {verb} {victim}'s {part} for {damage}."
-    text "{attacker} committed everything to the {ability}, and it {verb} {victim}'s {part} for {damage}."
+    text "{attacker} committed everything to the {ability}, and the blow {verb} {victim}'s {part} for {damage}."
     text "{attacker}'s {ability} got home on {victim}'s {part}."
 }
 phrase "attack-resolved" when="ability-tag=heavy degree=miss" {
     text "{attacker}'s {ability} went through the place {victim} had been standing."
-    text "{victim} was already moving when {attacker}'s {ability} came, and it found nothing."
+    text "{victim} was already moving when {attacker}'s {ability} came, and the blow found nothing."
     text "{attacker} threw everything into the {ability} and met only air."
     text "{attacker}'s {ability} was slow enough to see. {victim} was not there for it."
 }
@@ -248,7 +248,7 @@ phrase "attack-resolved" when="degree=hit part-tag=head" {
     text "{victim} jerked back too late, and {attacker} {verb} {victim.their} {part} for {damage}."
     text "{attacker}'s {ability} went high and {verb} {victim}'s {part} for {damage}."
     text "{attacker}'s {ability} {verb} {victim}'s {part} for {damage}; for a moment {victim} saw two of everything."
-    text "{victim} jerked back too late from {attacker}'s {ability}; it {verb} {victim.their} {part} for {damage}."
+    text "{victim} jerked back too late from {attacker}'s {ability}, and the blow {verb} {victim.their} {part} for {damage}."
 }
 phrase "attack-resolved" when="degree=hit part-tag=leg" {
     text "{attacker} went low and {verb} {victim}'s {part} for {damage}."
@@ -262,10 +262,10 @@ phrase "attack-resolved" when="degree=hit part-tag=leg" {
 }
 phrase "attack-resolved" when="degree=hit part-tag=arm" {
     text "{attacker} got inside {victim}'s reach and {verb} {victim.their} {part} for {damage}."
-    text "{attacker} {verb} {victim}'s {part} as it came up to ward the blow: {damage}."
+    text "{attacker} {verb} {victim}'s {part} as the {part} came up to ward the blow: {damage}."
     text "{attacker} {verb} {victim}'s {part} on the backswing for {damage}."
     text "{victim} reached too far, and {attacker} {verb} {victim.their} {part} for it: {damage}."
-    text "{attacker}'s {ability} {verb} {victim}'s {part} as it came up to ward the blow: {damage}."
+    text "{attacker}'s {ability} {verb} {victim}'s {part} as the {part} came up to ward the blow: {damage}."
     text "{victim} reached too far, and {attacker}'s {ability} {verb} {victim.their} {part} for it: {damage}."
     text "{attacker} got inside {victim}'s reach with the {ability} and {verb} {victim.their} {part} for {damage}."
 }
@@ -294,8 +294,8 @@ phrase "attack-resolved" when="degree=precise part-was=wounded" {
     text "{attacker} knew where {victim} was hurt, and {verb} {victim.their} {part} again for {damage}."
     text "{attacker} aimed for the wound: {attacker.they} {verb} {victim}'s {part} a hand's breadth from it for {damage}."
     text "{victim} had been guarding the hurt {part}, and not well enough; {attacker} {verb} it for {damage}."
-    text "{attacker} knew where {victim} was hurt, and the {ability} {verb} {victim.their} {part} again for {damage}."
-    text "{attacker} aimed the {ability} for the wound: it {verb} {victim}'s {part} a hand's breadth from it for {damage}."
+    text "{attacker} knew where {victim} was hurt, and the blow {verb} {victim.their} {part} again for {damage}."
+    text "{attacker} aimed the {ability} for the wound, and the blow {verb} {victim}'s {part} a hand's breadth from it for {damage}."
 }
 phrase "attack-resolved" when="degree=hit part-was=crippled" {
     text "{attacker} {verb} {victim}'s ruined {part} for {damage}."
@@ -307,10 +307,10 @@ phrase "attack-resolved" when="degree=hit part-was=crippled" {
 phrase "attack-resolved" when="channel=slash severity=serious part-was=wounded" {
     text "{attacker}'s edge opened {victim}'s {part} again, beside the earlier wound and deeper, for {damage}."
     text "{attacker} cut into {victim}'s {part} where it was already bleeding for {damage}."
-    text "{victim}'s {part} had one cut in it already. {attacker} gave it a worse one for {damage}."
+    text "{victim}'s {part} had one cut in it already, and {attacker} gave it a worse one for {damage}."
 }
 phrase "attack-resolved" when="channel=blunt severity=serious part-was=wounded" {
-    text "{attacker}'s {weapon} landed on {victim}'s {part} where it was already hurt, and this time something gave: {damage}."
+    text "{attacker}'s {weapon} landed on {victim}'s {part} where the {part} was already hurt, and this time something gave: {damage}."
     text "{victim}'s bruised {part} took {attacker}'s {weapon} again and did not take it well: {damage}."
     text "{attacker} struck {victim}'s {part} on the old hurt, harder, for {damage}."
 }
@@ -347,7 +347,7 @@ phrase "attack-resolved" when="guard=block held=true" {
     text "{victim} took {attacker}'s {ability} on {victim.their} {ward} and felt it through both arms: {damage}."
     text "{attacker}'s {ability} drove through {victim}'s {ward} and {verb} {victim.their} {part} for {damage}."
     text "{victim} got {victim.their} {ward} in the way of {attacker}'s {ability}, which still {verb} {victim.their} {part} for {damage}."
-    text "{victim}'s {ward} took the edge off {attacker}'s {ability}; it {verb} {victim.their} {part} even so, for {damage}."
+    text "{victim}'s {ward} took the edge off {attacker}'s {ability}, and the blow {verb} {victim.their} {part} even so, for {damage}."
     text "{victim} took {attacker}'s {ability} on {victim.their} {ward}."
 }
 phrase "attack-resolved" when="guard=block held=true stopped=true severity=none" {
@@ -375,28 +375,28 @@ phrase "attack-resolved" when="guard=parry held=true" {
 
 phrase "attack-resolved" when="channel=slash severity=serious part-tag=limb" {
     text "{attacker}'s blade opened {victim}'s {part} for {damage}; the blood came quickly."
-    text "{attacker} drew the edge across {victim}'s {part} and it parted to the muscle: {damage}."
+    text "{attacker} drew the edge across {victim}'s {part}, which parted to the muscle: {damage}."
     text "{attacker} {verb} {victim}'s {part} for {damage}; the cut was long, and deep enough to matter."
     text "{attacker}'s edge went into the meat of {victim}'s {part} and came out red: {damage}."
     text "A hard cut from {attacker} left {victim}'s {part} hanging open: {damage}."
 }
 phrase "attack-resolved" when="channel=slash severity=grave part-tag=limb" {
     text "{attacker}'s edge bit to the bone of {victim}'s {part}: {damage}."
-    text "{attacker} put all {attacker.their} weight behind the cut; it went through meat and into the bone of {victim}'s {part} for {damage}."
+    text "{attacker}'s whole weight went behind the cut, which cut through meat and into the bone of {victim}'s {part} for {damage}."
     text "{attacker} {verb} {victim}'s {part} for {damage}; the edge grated on bone."
 }
 phrase "attack-resolved" when="channel=slash severity=serious part-tag=torso" {
     text "{attacker} opened a long cut across {victim}'s body for {damage}."
-    text "{attacker}'s {weapon} laid {victim}'s side open for {damage}."
+    text "{attacker}'s edge swung wide and found {victim}'s ribs for {damage}."
     text "{attacker} {verb} {victim}'s {part} for {damage}; {victim} folded an arm over the place."
-    text "{attacker}'s edge crossed {victim}'s ribs and left them showing: {damage}."
+    text "{attacker}'s edge crossed {victim}'s ribs and left the ribs showing: {damage}."
 }
 phrase "attack-resolved" when="channel=slash severity=grave part-tag=torso" {
     text "{attacker}'s {weapon} went deep into {victim}'s body, deeper than a body can spare: {damage}."
     text "{attacker} {verb} {victim}'s {part} for {damage}; what came out of the wound was not only blood."
 }
 phrase "attack-resolved" when="channel=slash severity=serious part-tag=head" {
-    text "{attacker}'s edge laid {victim}'s scalp open for {damage}; blood ran into {victim.their} eyes."
+    text "{attacker}'s edge split {victim}'s scalp for {damage}; blood ran into {victim.their} eyes."
     text "{attacker} {verb} {victim}'s {part} for {damage}; half {victim.their} face was red at once."
     text "{attacker}'s cut took {victim} across the brow for {damage}; {victim.they} fought on with blood across the brow."
 }
@@ -404,7 +404,7 @@ phrase "attack-resolved" when="family=spear severity=serious" {
     text "{attacker}'s point went deep into {victim}'s {part}: {damage}."
     text "{attacker} drove the {weapon} into {victim}'s {part} and wrenched it free: {damage}."
     text "{attacker} {verb} {victim}'s {part} for {damage}; a hand's length of the {weapon} went in."
-    text "{attacker} leaned on the {weapon} until it stood in {victim}'s {part}: {damage}."
+    text "{attacker} leaned on the {weapon} until the {weapon} stood in {victim}'s {part}: {damage}."
 }
 phrase "attack-resolved" when="family=spear severity=grave" {
     text "{attacker}'s {weapon} went into {victim}'s {part} and out the other side: {damage}."
@@ -424,10 +424,10 @@ phrase "attack-resolved" when="family=bite severity=grave" {
 }
 phrase "attack-resolved" when="family=bite finisher=true killed=true" {
     text "{attacker} pulled {victim} down for {damage}; {victim.they} did not get up."
-    text "{attacker} had {victim} by the {part} for {damage}; it was over quickly."
+    text "{attacker} had {victim} by the {part} for {damage}, and the fight was over quickly."
     text "{attacker} {verb} {victim} for {damage}; the jaws did not open until the struggling stopped."
     text "{attacker} pulled {victim} down, and {victim.they} did not get up."
-    text "{attacker} had {victim} by the {part}; it was over quickly."
+    text "{attacker} had {victim} by the {part}, and the fight was over quickly."
     text "{attacker} {verb} {victim} and did not let go until the struggling stopped."
 }
 phrase "attack-resolved" when="channel=blunt severity=serious part-tag=limb" {
@@ -467,19 +467,19 @@ phrase "attack-resolved" when="family=cleaver severity=serious part-tag=torso" {
 // by what it looked like.
 
 phrase "attack-resolved" when="ability-tag=skill degree=hit" {
-    text "{attacker} loosed the {ability}; it {verb} {victim}'s {part} for {damage}."
+    text "{attacker} loosed the {ability}, and the blow {verb} {victim}'s {part} for {damage}."
     text "{attacker}'s {ability} {verb} {victim}'s {part} for {damage}."
-    text "{attacker} let the {ability} go, and it {verb} {victim}'s {part} for {damage}."
+    text "{attacker} let the {ability} go, and the blow {verb} {victim}'s {part} for {damage}."
     text "{attacker} went to the {ability} and {verb} {victim}'s {part} for {damage}."
     text "The {ability} came off {attacker}'s {weapon} and {verb} {victim}'s {part} for {damage}."
-    text "{victim} read {attacker}'s {ability} a moment late; it {verb} {victim.their} {part} for {damage}."
+    text "{victim} read {attacker}'s {ability} a moment late, and the blow {verb} {victim.their} {part} for {damage}."
     text "{attacker}'s {ability} landed on {victim}'s {part}."
 }
 phrase "attack-resolved" when="ability-tag=skill degree=precise" {
     text "{attacker}'s {ability} came exactly as meant and {verb} {victim}'s {part} for {damage}."
-    text "There was no answering {attacker}'s {ability}: it {verb} {victim}'s {part} for {damage}."
-    text "{attacker}'s {ability} was faster than {victim} could follow; it {verb} {victim.their} {part} for {damage}."
-    text "{attacker} waited for the gap and put the {ability} through it; it {verb} {victim}'s {part} for {damage}."
+    text "There was no answering {attacker}'s {ability}, and the blow {verb} {victim}'s {part} for {damage}."
+    text "{attacker}'s {ability} was faster than {victim} could follow, and the blow {verb} {victim.their} {part} for {damage}."
+    text "{attacker} waited for the gap and put the {ability} through it, and the blow {verb} {victim}'s {part} for {damage}."
     text "{attacker}'s {ability} came exactly as meant."
 }
 // A skill that does real harm is still told as the skill it was.
@@ -520,16 +520,16 @@ phrase "action-started" when="ability-tag=skill" {
 
 phrase "attack-resolved" when="ability-tag=ultimate degree=hit finisher=false" {
     text "{attacker} had been building to this. The {ability} {verb} {victim}'s {part} for {damage}."
-    text "Everything {attacker} had went into the {ability}: it {verb} {victim}'s {part} for {damage}."
+    text "Everything {attacker} had went into the {ability}, and the blow {verb} {victim}'s {part} for {damage}."
     text "{attacker}'s {ability} came all the way through and {verb} {victim}'s {part} for {damage}."
-    text "{victim} had seen {attacker}'s {ability} begin and could not get out from under it: it {verb} {victim.their} {part} for {damage}."
+    text "{victim} had seen {attacker}'s {ability} begin and could not get out from under it, and the blow {verb} {victim.their} {part} for {damage}."
     text "{attacker}'s {ability} came all the way through onto {victim}'s {part}."
 }
 phrase "attack-resolved" when="ability-tag=ultimate degree=precise finisher=false" {
-    text "{attacker}'s {ability} went exactly where the whole fight had been pointing: it {verb} {victim}'s {part} for {damage}."
+    text "{attacker}'s {ability} went exactly where the whole fight had been pointing, and the blow {verb} {victim}'s {part} for {damage}."
     text "There was no stopping {attacker}'s {ability} once it had begun. It {verb} {victim}'s {part} for {damage}."
-    text "{attacker} loosed the {ability} into the one gap {victim} had left; it {verb} {victim.their} {part} for {damage}."
-    text "{attacker}'s {ability} went exactly where it was meant to."
+    text "{attacker} loosed the {ability} into the one gap {victim} had left, and the blow {verb} {victim.their} {part} for {damage}."
+    text "{attacker}'s {ability} found the exact spot."
 }
 phrase "attack-resolved" when="ability-tag=ultimate degree=graze finisher=false" {
     text "{victim} got most of the way out from under {attacker}'s {ability}; it still {verb} {victim.their} {part} for {damage}."
@@ -543,8 +543,8 @@ phrase "attack-resolved" when="ability-tag=ultimate degree=miss finisher=false" 
 }
 phrase "attack-resolved" when="ability-tag=ultimate finisher=true killed=true" {
     text "{attacker}'s {ability} {verb} {victim} for {damage}. Nothing was left to answer it."
-    text "{attacker} ended it with the {ability}: {damage}. {victim} did not rise."
-    text "{attacker}'s {ability} {verb} {victim}, and that was the end of it."
+    text "{attacker} ended the fight with the {ability}: {damage}. {victim} did not rise."
+    text "{attacker}'s {ability} {verb} {victim}, and that was the end."
 }
 phrase "attack-resolved" when="ability-tag=ultimate finisher=true killed=false" {
     text "{attacker}'s {ability} {verb} {victim} for {damage}; {victim.they} went down under it and stayed down."
@@ -555,10 +555,10 @@ phrase "attack-resolved" when="ability-tag=ultimate finisher=true killed=false" 
 
 phrase "attack-resolved" when="severed=true" {
     text "{attacker}'s {weapon} took {victim}'s {part} off: {damage}."
-    text "{attacker} cut through {victim}'s {part} for {damage}; it fell away."
+    text "{attacker} cut through {victim}'s {part} for {damage}, and the {part} fell away."
     text "{attacker}'s stroke went clean through {victim}'s {part}: {damage}."
     text "{attacker}'s {weapon} took {victim}'s {part} off."
-    text "{attacker} cut through {victim}'s {part}; it fell away."
+    text "{attacker} cut through {victim}'s {part}, and the {part} fell away."
     text "{attacker}'s {ability} took {victim}'s {part} off: {damage}."
     text "{attacker}'s {ability} went clean through {victim}'s {part}: {damage}."
     text "{attacker}'s {ability} took {victim}'s {part} off."
@@ -602,21 +602,21 @@ phrase "attack-resolved" when="finisher=true killed=false" {
     text "{attacker}'s {ability} {verb} {victim}, who went down and stayed there, breathing."
 }
 phrase "attack-resolved" when="finisher=true killed=true desperate=true" {
-    text "{attacker} {verb} {victim} for {damage}; {victim.they} had nothing left to stop it with."
-    text "{attacker} ended it: one more blow to the {part} for {damage}. {victim} was still."
-    text "{attacker} {verb} {victim} for {damage}. It had been coming for some time."
-    text "{attacker} {verb} {victim}, who had nothing left to stop it with."
-    text "{attacker} ended it: one more blow to the {part}, and {victim} was still."
-    text "{attacker}'s {ability} {verb} {victim} for {damage}; {victim.they} had nothing left to stop it with."
-    text "{attacker} ended it with the {ability}: {damage}. {victim} was still."
-    text "{attacker}'s {ability} {verb} {victim}, who had nothing left to stop it with."
+    text "{attacker} {verb} {victim} for {damage}; {victim.they} had nothing left to stop the blow with."
+    text "{attacker} ended the fight: one more blow to the {part} for {damage}. {victim} was still."
+    text "{attacker} {verb} {victim} for {damage}. The end had been coming for some time."
+    text "{attacker} {verb} {victim}, who had nothing left to stop the blow with."
+    text "{attacker} ended the fight: one more blow to the {part}, and {victim} was still."
+    text "{attacker}'s {ability} {verb} {victim} for {damage}, with nothing left to stop the blow."
+    text "{attacker} ended the fight with the {ability}: {damage}. {victim} was still."
+    text "{attacker}'s {ability} {verb} {victim}, who had nothing left to stop the blow with."
 }
 phrase "attack-resolved" when="finisher=true killed=true channel=slash" {
     text "{attacker}'s last cut took {victim} across the {part} for {damage}; there was no getting up from it."
     text "{attacker} {verb} {victim}: the edge went in at the {part} for {damage}. That was the end."
-    text "{attacker} {verb} {victim} for {damage}; {victim.they} saw the cut coming and could do nothing about it."
+    text "{attacker} {verb} {victim} for {damage}; {victim.they} saw the cut coming and could do nothing."
     text "{attacker}'s last cut took {victim} across the {part}; there was no getting up from it."
-    text "{attacker} {verb} {victim}, who saw the cut coming and could do nothing about it."
+    text "{attacker} {verb} {victim}, who saw the cut coming and could do nothing."
 }
 phrase "attack-resolved" when="finisher=true killed=true channel=blunt" {
     text "{attacker}'s {weapon} came down once more, on the {part}, for {damage}; {victim} did not move again."
@@ -640,22 +640,22 @@ phrase "attack-resolved" when="finisher=true killed=true family=spear" {
 
 phrase "sweep" {
     text "{attacker}'s {ability} {reached}."
-    text "{attacker} brought the {ability} round, and it {reached}."
-    text "{attacker}'s {ability} went through the rank: it {reached}."
-    text "{attacker}'s {ability} {reached}. {missed} got clear of it."
-    text "{attacker} brought the {ability} round, and it {reached}. It did not reach {missed}."
-    text "{attacker}'s {ability} went through the rank: it {reached}. {missed} slipped it."
-    text "{attacker}'s {ability} met no one: {missed} got clear of it."
-    text "{attacker} brought the {ability} round and it found nobody; {missed} had moved."
+    text "{attacker} brought the {ability} round, and the blow {reached}."
+    text "{attacker}'s {ability} went through the rank and {reached}."
+    text "{attacker}'s {ability} {reached}. {missed} got clear."
+    text "{attacker} brought the {ability} round, and the blow {reached}. {missed} was out of reach."
+    text "{attacker}'s {ability} went through the rank and {reached}; {missed} slipped clear."
+    text "{attacker}'s {ability} met no one: {missed} got clear."
+    text "{attacker} brought the {ability} round and found nobody; {missed} had moved."
     text "{attacker}'s {ability} went through the place {missed} had been standing."
 }
 
 phrase "sweep" when="ability-tag=ultimate" {
-    text "{attacker} loosed the {ability}, and it {reached}."
-    text "{attacker}'s {ability} came round through everyone in reach: it {reached}."
-    text "{attacker} loosed the {ability}, and it {reached}. {missed} got out from under it."
-    text "{attacker}'s {ability} came round through everyone in reach: it {reached}. It did not find {missed}."
-    text "{attacker} loosed the {ability} and it found no one; {missed} had read it and gone."
+    text "{attacker} loosed the {ability}, and the blow {reached}."
+    text "{attacker}'s {ability} came round through everyone in reach and {reached}."
+    text "{attacker} loosed the {ability}, and the blow {reached}. {missed} got out from under."
+    text "{attacker}'s {ability} came round through everyone in reach and {reached}; {missed} was not found."
+    text "{attacker} loosed the {ability} and found no one; {missed} had read the blow and gone."
     text "{attacker}'s {ability} came round through empty air where {missed} had stood."
 }
 
@@ -741,18 +741,3 @@ phrase "spent" {
 
 // ── several exchanges nobody needs blow by blow ──────────────────────────────────
 
-phrase "exchange-run" {
-    text "{attacker} and {victim} traded {count} blows."
-    text "{count} more exchanges passed between {attacker} and {victim}."
-    text "{count} exchanges went by between {attacker} and {victim} with little to show."
-}
-phrase "exchange-run" when="count-at-least=4" {
-    text "{attacker} and {victim} circled and struck, {count} times, neither giving way."
-    text "For a while it was only steel and breath: {count} exchanges."
-    text "{count} times {attacker} and {victim} came together and broke apart with nothing decided."
-}
-phrase "exchange-run" when="degree=miss" {
-    text "{attacker} and {victim} tested each other; {count} blows found nothing."
-    text "{count} feints and misses passed between {attacker} and {victim}."
-    text "{attacker} and {victim} wasted {count} blows on the air between them."
-}

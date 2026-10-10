@@ -53,7 +53,7 @@ phrase "part-condition-changed" when="condition=crippled part-tag=head" {
 }
 // A place that was already hurt when the blow that finished it came.
 phrase "part-condition-changed" when="condition=crippled part-was=wounded part-tag=leg" {
-    text "{actor}'s {part} had been going for a while. Now it went."
+    text "{actor}'s {part} had been going for a while, and now it was gone."
     text "The {part} had carried {actor} hurt; it would not carry {actor.them} any longer."
     text "That was one blow too many for {actor}'s {part}: it folded."
 }
@@ -63,9 +63,9 @@ phrase "part-condition-changed" when="condition=crippled part-was=wounded part-t
     text "The {part} had been bleeding already; now {actor} could not lift it at all."
 }
 phrase "part-condition-changed" when="condition=crippled part-was=wounded part-tag=torso" {
-    text "{actor}'s body had taken too much. {actor.they} bent double and could not straighten."
-    text "It was the last of several hurts to {actor}'s body, and the one that told."
-    text "{actor} had been carrying those wounds upright. After this one {actor.they} could not."
+    text "{actor}'s body had taken too much, and {actor.they} bent double and could not straighten."
+    text "That was the last of several hurts to {actor}'s body, and the one that told."
+    text "{actor} had been carrying those wounds upright, and after this one {actor.they} could not."
 }
 phrase "part-condition-changed" when="condition=crippled part-was=wounded part-tag=head" {
     text "{actor} had been shaking off blows to the head; this one stayed."
@@ -79,7 +79,7 @@ phrase "part-condition-changed" when="condition=gone" {
 
 phrase "part-severed" {
     text "{victim}'s {part} was gone."
-    text "{victim}'s {part} lay on the ground between them."
+    text "{victim}'s {part} lay on the ground nearby."
     text "{victim} stared at where {victim.their} {part} had been."
     text "{victim}'s {part} was off, and lying apart from {victim.them}."
 }
@@ -89,7 +89,7 @@ phrase "item-dropped" {
     text "{actor} lost hold of {actor.their} {item}."
     text "The {item} dropped from {actor}'s grip."
     text "{actor}'s {item} slid out of fingers that could no longer hold it."
-    text "{actor} could not keep hold of the {item}; it went to the ground."
+    text "{actor} could not keep hold of the {item}, and the {item} went to the ground."
 }
 // What someone brought into the fight from an earlier one.
 phrase "entered-hurt" {
@@ -127,7 +127,7 @@ phrase "died" {
     text "{actor} died."
     text "{actor} was dead before {actor.they} finished falling."
     text "{actor} did not get up again."
-    text "{actor} fell, and that was all."
+    text "{actor} fell and did not rise."
 }
 // Already down: finished where they lay, or simply never woke.
 phrase "died" when="desperate=true" {
@@ -143,7 +143,7 @@ phrase "died" when="person=false" {
     text "{actor} went over on {actor.their} side and did not move again."
 }
 phrase "stabilized" {
-    text "{by} reached {actor} in time and stopped the worst of it."
+    text "{by} reached {actor} in time and stopped the worst of the bleeding."
     text "{by} knelt by {actor} and held the life in."
     text "{by} got to {actor} and bound what could be bound."
 }
@@ -157,7 +157,7 @@ phrase "stabilized" when="count-at-least=2" {
 phrase "action-interrupted" {
     text "{actor}'s {ability} never landed."
     text "{actor} lost the {ability} {actor.they} had begun."
-    text "{actor} was knocked out of the {ability} before it was finished."
+    text "{actor} was knocked out of the {ability} before the {ability} was finished."
 }
 phrase "action-started" when="ability-tag=potion" {
     text "{actor} got a draught out and the stopper off."
@@ -167,7 +167,7 @@ phrase "action-started" when="ability-tag=potion" {
 }
 phrase "action-interrupted" when="ability-tag=potion" {
     text "The draught went into the dirt, not into {actor}."
-    text "{actor} lost the draught, most of it down {actor.their} front."
+    text "{actor} spilled the draught down {actor.their} front."
     text "{actor} never got to swallow."
     text "The blow took the draught out of {actor}'s hand."
 }
@@ -211,37 +211,42 @@ phrase "part-condition-changed" when="made=true" {
 }
 phrase "part-condition-changed" when="made=true condition=gone" {
     text "The blow tore {actor}'s made {part} from its straps and sent it spinning away."
-    text "{actor}'s made {part} was knocked clean off, and {actor.they} were back to what the old wound had left."
+    text "{actor}'s made {part} was knocked clean off, and what the old wound had left was all {actor.they} had."
 }
 
 weight "boss-defeated" 1000
 weight "phase-entered" 650
 weight "part-destroyed" 800
 phrase "boss-defeated" {
-    text "{actor} falls, and the main threat is gone."
+    text "{actor} fell, and the main threat was gone."
 }
 phrase "phase-entered" {
-    text "{actor} changes its fighting form."
+    text "{actor} changed its fighting form."
+    text "{actor} shifted into another way of fighting."
 }
 phrase "part-destroyed" claims="destroyed" {
-    text "{victim}'s {part} is destroyed."
+    text "{victim}'s {part} was destroyed."
 }
 
 weight "weapon-drawn" 500
 phrase "weapon-drawn" {
-    text "{actor} draws {item}."
+    text "{actor} drew the {item}."
+    text "The {item} came out in {actor}'s hand."
+    text "{actor} put a hand to the {item} and brought it out."
 }
 
 weight "anatomy-changed" 400
 weight "anatomy-observed" 0
 phrase "anatomy-changed" {
-    text "{actor} had {live-heads} and {live-eyes} left; {working-heads} and {working-eyes} still worked."
+    text "{actor} was down to {live-heads} and {live-eyes}, with {working-heads} and {working-eyes} in working order."
 }
 phrase "anatomy-observed" {
     text "{actor}'s condition was apparent."
 }
 phrase "anatomy-changed" when="sight=false" claims="blinded" {
     text "{actor} could not see."
+    text "The room went dark for {actor}."
+    text "{actor} could see nothing now."
 }
 phrase "anatomy-observed" when="sight=false" claims="blinded" {
     text "{actor} could not see."
