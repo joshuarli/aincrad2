@@ -505,7 +505,7 @@ text {
 
     phrase "lord-felled" {
         text "That was the blow that ended {lord}, and it was {slayer}'s. Everyone in the room knew what the last blow was worth."
-        text "{slayer} had struck last. Whatever {lord} had kept in that room was there to be taken now, and nobody who saw it would forget whose hand had done it."
-        text "The fight was over, and {slayer} was the one standing closest at the end. {lord} was dead, and the last blow was {slayer}'s."
+        text "{slayer} had struck last. Whatever {lord} had kept in that room belonged to the company now, and nobody there would forget whose hand had done it."
+        text "The fight was over, and {slayer} was the one standing closest at the end. The floor's lord was dead, and the last blow was {slayer}'s."
     }
 }
