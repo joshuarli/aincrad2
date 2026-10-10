@@ -23,6 +23,6 @@ pub use condition::Condition;
 pub use equipment::ArmorLoadout;
 pub use identity::Gender;
 pub use fixed::{mul_div_wide, mul_div_wide_u64, try_mul_div_wide, Curve, Permille, Score, Signed};
-pub use time::SimTime;
+pub use time::{SimInstant, SimTime};
 pub use fixed_vec::FixedVec;
 pub use lists::{ArmorSlot, GroupLoot, Lodging, Part, Station, Stock, Weather};

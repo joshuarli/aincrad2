@@ -10,11 +10,11 @@ of them in the same change and say which.
    must reproduce a run bit-for-bit. `make determinism` (part of `make ci`) checks
    this by running each case twice in separate native processes and requiring
    identical hashes.
-   - No `f32`/`f64` anywhere in `crates/{base,content,protocol,model,agent,sim,analysis,battle,battle-text}`
+   - No `f32`/`f64` anywhere in `crates/{base,content,protocol,model,agent,sim,runtime,analysis,battle,battle-text}`
      (`make lint-floats` bans the tokens outright). Use `Permille`, `Score`, and the integer helpers in
      `a2_base::fixed`.
    - No `HashMap`/`HashSet` in simulation state or causal iteration. `make lint-banned`
-     refuses them in `base`, `content`, `protocol`, `model`, `agent`, `sim` and `battle`.
+     refuses them in `base`, `content`, `protocol`, `model`, `agent`, `sim`, `runtime` and `battle`.
      Use `Vec` indexed by ID, `BTreeMap`, or sorted `Vec`. Read-side analysis,
      narration, story recognition and tools may use `hashbrown` for lookup-only
      indexes; explicitly sort any iteration that contributes observable output.
@@ -76,6 +76,10 @@ of them in the same change and say which.
   `crates/base/src/calibration.rs`; compilation stores their effective values in
   the packs. Do not add scattered gameplay tuning literals or runtime globals.
   Structural limits and unit conversions remain code contracts.
+  Complete producer profiles use the Rust-owned `CalibrationProfile`; the
+  checked-in baseline, schema and parameter catalogue live in `calibration/`.
+  Regenerate those artifacts when their owner changes. Runtime consumers use
+  compiled pack values, never a mutable profile or the producer's defaults.
 - Fights are resolved only by `a2-battle`, and only `a2_sim::bridge` knows both the
   world and the engine. Every world monster, weapon, armor and draught needs one
   battle counterpart (`mirrors-monster` / `mirrors-item`), written in the same file;
@@ -161,10 +165,13 @@ equivalents. The complete gate remains required before claiming full gate succes
 crates/base       a2-base: IDs, fixed-point, time, keyed RNG
 crates/allocation-audit a2-allocation-audit: opt-in native allocation and phase counters
 crates/content    a2-content: compiled pack types, load, fingerprint
+crates/release    a2-release: verified immutable six-pack artifacts and build identities
 crates/protocol   a2-protocol: the controller contract
 crates/model      a2-model: shared state, subjective views, pure reckonings
 crates/agent      a2-agent: deterministic decisions over model views
 crates/sim        a2-sim: world, scheduler, resolvers, bridge
+crates/runtime    a2-runtime: deterministic sessions, plans, timed inputs and checkpoints
+crates/server     a2-server: wall pacing, fenced PostgreSQL durability and committed publication
 crates/analysis   a2-analysis: chronicle queries, bios, metrics
 crates/story      a2-story: bounded recognition over typed chronicle events
 crates/battle     a2-battle: battle engine, pack types, doctrine AI

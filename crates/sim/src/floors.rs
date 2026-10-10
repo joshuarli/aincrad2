@@ -63,7 +63,8 @@ impl World {
     /// Everything a boss's fall changes beyond the fight it fell in. It stays fallen: the
     /// time it was to recover in is forgotten, and every call and every company still
     /// gathered against it is over. Where it completed a floor the way up stands open,
-    /// and where that was the highest floor the run is over.
+    /// and where that was the highest floor a laboratory run is over. Live realms
+    /// keep their surviving inhabitants after securing the authored frontier.
     pub(crate) fn boss_fell(&mut self,boss:BossId,by:PlayerId) {
         self.bosses[boss.index()].fallen=Some((self.time,by));self.bosses[boss.index()].engaged_by=None;
         self.queue.retain(|_,event|!matches!(event,EventKind::BossReset {boss:pending} if *pending==boss));
@@ -81,7 +82,7 @@ impl World {
             for member in members {if self.players[member.index()].is_alive()&&!matches!(self.players[member.index()].activity.as_ref().map(|activity|&activity.action),Some(Action::FightBoss)) {self.reschedule_group_episode(member);}}
         }
         if let Some(index)=self.content.floors.iter().position(|floor|floor.boss==Some(boss)) && let Some(above)=self.floors.get_mut(index+1) && above.opened.is_none() {above.opened=Some(Opening {at:self.time,by:Some(by)});}
-        if self.ends_run(boss) {self.finish(EndReason::FloorCleared {boss});}
+        if !self.live_encounters&&self.ends_run(boss) {self.finish(EndReason::FloorCleared {boss});}
     }
     /// A group has come to stand at `location`. If nobody had stood on its floor before,
     /// the first of them is who reached it, and the gates up to it open for everyone.

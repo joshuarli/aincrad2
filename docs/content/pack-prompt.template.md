@@ -114,11 +114,12 @@ drops and quests. Do not rewrite what is there.
 
 Things that belong to no one floor.
 
-- **Weapon types for players.** The game has `sword`, `spear`, `hammer` and `knife`.
-  Add about ten more so that fourteen or so exist, each with a clear identity: for
-  example rapier, curved sword, two-handed sword, hand axe, two-handed axe, mace, halberd,
-  war pick, staff, claws, whip, katana (first found on Floor 10, by way of the curved
-  sword). Say on which floor each first appears; spread them over floors 1 to 6.
+- **Weapon types for players.** The inventory above lists the types that exist. Aim for
+  fourteen or so, each with a clear identity: sword, spear, hammer, knife, rapier, curved
+  sword, two-handed sword, hand axe, two-handed axe, mace, halberd, war pick, staff, katana
+  (first found on Floor 10, by way of the curved sword), and claws or a whip if you want
+  more. Add only those the inventory lacks. Say on which floor each first appears; spread
+  them over floors 1 to 6.
 - **Moves for each weapon type**: 7 to 10 each. One basic attack, one aimed attack that
   can be placed on a body part, one defensive or parting move, and 4 to 7 sword skills
   with rising `min_proficiency`. Give every skill tells. Within and across weapon types,

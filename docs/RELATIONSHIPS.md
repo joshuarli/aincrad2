@@ -1,218 +1,145 @@
 # Relationships: marriage, intimacy and fidelity
 
-Courtship, marriage, intimacy and fidelity extend the existing relationships,
-commitments, households, beliefs and memories. They give private choices consequences
-in an ordinary life. The directed ties they build on (familiarity, integrity trust,
-affinity, respect, reliability) are in
-[knowledge-and-social.md §7](knowledge-and-social.md#7-relationships).
-
-Code: `crates/sim/src/relationships.rs`, native choices in
-`crates/agent/src/agent/romance.rs`, types in `crates/protocol/src/romance.rs`.
-Content: `content/rules/world/{relationships,verbs-relationships,chronicle-relationships}.kdl`,
-the preference and support verbs in `zz-owner-settings.kdl`, and story patterns in
-`content/rules/story/relationships.kdl`.
+Courtship, marriage, intimacy and fidelity, built on the directed ties of
+[knowledge-and-social.md §7](knowledge-and-social.md#7-relationships). Code:
+`crates/sim/src/relationships.rs` (resolvers), `crates/agent/src/agent/romance.rs` (native
+choices), `crates/protocol/src/romance.rs` (wire types). Content:
+`content/rules/world/{relationships,verbs-relationships,chronicle-relationships}.kdl` (numbers:
+`relationships "ordinary"`), the preference and support verbs in
+`zz-owner-settings.kdl`, and `content/rules/story/relationships.kdl`.
 
 ## 1. Rules
 
-- **Adults only.** Courtship, marriage and intimacy require both people to be at least
-  18 by the existing character-sheet age, checked at every validation. Adulthood and
-  gender are never inferred from a name, portrait or friendship, and no authored
-  character is aged up.
+- **Adults only.** Both people must be at least 18 by sheet age, checked at every
+  validation.
 - **Fresh consent for each episode.** Every date, marriage and intimate encounter is an
-  ordinary proposal that the other person must accept. Consent to one grants no
-  consent to another. Either participant can withdraw before or during the episode,
-  and a refusal or withdrawal is not a broken duty.
-- **Preference is the person's own.** Each person holds a `RomanticPreference`: `any`
-  (the default), `men`, `women` or `none`. It is permission for a modeled consensual
-  relationship, not a measured orientation distribution, and a person may change their
-  own (`SetRomanticPreference`; native agents never do). It is checked when a proposal
-  is accepted, started and completed, not when it is made, so an incompatible
-  recipient simply cannot accept. No rule compares the two people's genders.
-- **One spouse.** Each person has at most one living, active spouse. Forming a second
-  marriage is invalid; an affair does not create another marriage.
+  ordinary proposal the other must accept; consent to one grants none to another. Either
+  may withdraw before or during it, and that is not a broken duty.
+- **Preference is the person's own.** `RomanticPreference` (`any` by default, `men`,
+  `women`, `none`) permits a modeled consensual relationship; it is not an orientation
+  distribution. Only its owner changes it (`SetRomanticPreference`; native agents
+  never). It is checked at acceptance, start and completion, so an incompatible recipient
+  cannot accept.
+- **One spouse.** At most one living, active marriage; an affair creates none.
 - **The agreement is the couple's.** A marriage proposal names whether it is exclusive.
-  Intimacy with someone other than an active spouse breaches only an exclusive
-  agreement, and only the married participant breaches their own vow; an unmarried
-  partner acquires no spouse through it.
-- **Private and non-graphic.** Intimacy is a shared episode presented with a fade to
-  black and a brief account of its emotional aftermath.
-- **Endings.** Separation ends a marriage. Death ends the active bond and leaves
-  widowhood and its history. Remarriage is possible once the old bond has ended.
+  Intimacy with someone other than the spouse breaches only an exclusive agreement, and
+  only the married participant breaches their own vow.
+- **Endings.** Separation or death ends a marriage; remarriage is then possible. Marriage
+  grants no stat bonus.
 
-Gender changes neither fighting ability nor eligibility for work, command, ownership
-or ordinary friendship. Marriage grants no stat bonus: fidelity, care and trust matter
-through their consequences.
+## 2. State and identity
 
-## 2. Identity
+`a2_base::Gender` is `Man` or `Woman`; every cast file declares one and the population
+block weights generated people (`gender "<g>" share=N`) on the independent `Gender` RNG
+stream. Observations carry a person's own gender and preference, and the gender, age and
+spouse of people present.
 
-`Gender` is `Man` or `Woman`. Each cast declaration requires `gender "man"` or
-`gender "woman"`. Population declarations weight generated people with
-`gender "man" share=1` and `gender "woman" share=1`: shares are positive 16-bit
-integers, each gender at most once, at least one required; the canonical population
-gives both an equal share. Generated gender draws use the person ID on the independent
-`Gender` stream (RNG tag 31), so changing the weights preserves sheets, temperaments and
-names. Cardinal rejects missing cast identity and invalid weights. A person's own
-observation carries their gender and preference; present people carry their gender,
-sheet age and spouse, in native and external projections alike.
+`Romance` holds the preference, active `MarriageId`, marriage history, courtships and
+allegations (bounded by `courtship-cap`, `evidence-cap`), the reserved episode, and when
+they last asked and cared. Marriages are an append-only `Vec` indexed by `MarriageId`
+(spouses, exclusivity, beginning, end by `separation` or `death`); `validate_romances`
+checks both sides of each active bond agree. Marriage is a standing bond, not an expiring
+promise; wallets and goods keep their ordinary rules.
 
-## 3. State
-
-Each person's `Romance` holds their optional active `MarriageId`, their ended
-marriages, up to `courtship-cap` (8) courtships, up to `evidence-cap` (8) affair
-allegations, the reserved episode, and the days they last asked and last cared.
-
-Marriages are an append-only `Vec` of records indexed by `MarriageId`: both spouses,
-whether exclusive, the beginning, and the end with its reason (`separation` or
-`death`). Each active reference resolves to exactly one record and both sides agree.
-Ended records and deceased players are kept so the chronicle can name them, and a
-spouse reference survives ordinary relationship-memory eviction.
-
-Marriage is a standing bond beside band and household membership; it does not occupy
-or expire like an ordinary work promise. Ending a run closes pending invitations, not a
-living marriage. Wedding expenses, gifts, tenancy, goods and wallets keep their
-existing ownership and transfer rules: there is no implicit merger of inventories and
-no cancellation of outside obligations. Sizes are in the memory budget of
-[architecture.md](architecture.md).
-
-## 4. Episodes and consent
+## 3. Episodes and consent
 
 The shared proposals are `Date`, `Marriage { exclusive }`, `Intimacy` and
-`Reconcile { incident }`; each runs as one timed `Relationship` action resolved the
-same way for every controller.
+`Reconcile { incident }`; each runs as one timed `Relationship` action for every controller.
 
-- **Eligibility**, rechecked atomically at acceptance, start and completion: both adult,
-  compatible preferences, alive, at the same safe place, not in a party, raid or
-  pending party, not collapsed or wandering, and doing nothing but waiting. A date
-  costs each 10 col and a wedding 50. A marriage needs both unmarried and at least
-  `dates-before-marriage` (2) dates kept together. Two acceptances in one minute
-  cannot produce two spouses.
-- **Reservation.** Acceptance reserves both people's availability. A reserved pair
-  cannot be invited to or join a party, settle other commitments, form a raid, keep a
-  ritual or start other work; a turn during the episode may contain only withdrawals.
-- **Release.** Withdrawal, death, a nerve break that walks out, isolates, collapses or
-  wanders, and the end of the run each close the episode for both, clear its unread
-  invitations and wake both people. No decision is orphaned.
-- **Effects.** A completed episode warms both people's ties to each other
-  (`company-affinity`, and `company-trust` or, for a reconciliation, `forgive-trust`)
-  and eases their nerve; a wedding also records the agreement.
+- **Eligibility** (`validate_romantic`), rechecked at acceptance, start and completion:
+  both adult, preferences compatible, alive, together at a safe place, in no party, raid or
+  pending party, not collapsed or wandering, doing nothing but waiting. Dates and weddings
+  cost each `date-cost` / `wedding-cost`; a marriage needs both unmarried and
+  `dates-before-marriage` dates together.
+- **Reservation.** Acceptance reserves both: no party, raid, other commitment or work;
+  their turns may hold only withdrawals.
+- **Release.** Withdrawal, death, separation, or a nerve break that walks out, isolates,
+  collapses or wanders, closes the episode and wakes both.
+- **Effects.** Completion warms both ties (`company-affinity`, plus `company-trust`, or
+  `forgive-trust` for a reconciliation) and eases both nerves by `care-eases`.
 
-## 5. Privacy, allegations and repair
+## 4. Privacy, allegations and repair
 
-Private intimacy is known only to its actual participants. Being named as the wronged
-spouse in an omniscient receipt does not make someone a witness or teach them what
-happened: event visibility follows the shared contract in
-[knowledge-and-social.md](knowledge-and-social.md#who-learns-of-an-event). Marriage
-declarations can be witnessed and learned from public records.
+Private intimacy is known only to its participants; being named in a receipt does not make
+someone a witness (`event_known`, `event_witness_allowed`;
+[knowledge-and-social.md](knowledge-and-social.md#who-learns-of-an-event)). Others learn
+of an affair only by:
 
-Other people learn of an affair only through:
+- **Observation.** When a married person dates someone other than their spouse, the spouse
+  and the spouse's friends present hold an allegation at `accusation-confidence`. A date
+  proves nothing private, so the allegation can be mistaken.
+- **Disclosure** (`tell-affair`). From a participant it arrives at certainty; from anyone
+  else as a rumor capped by the teller's confidence and `confidence-tell`. A spouse who
+  comes to hold the claim loses `betrayal-trust` and takes `grief-strain`.
 
-- **Observation.** When a married person keeps a date with someone other than their
-  spouse, the spouse and the spouse's friends present (and not passing through) hold
-  an allegation at `accusation-confidence` (650), sourced to that observation. A public
-  date never establishes that anything private happened, so the allegation can be
-  mistaken.
-- **Disclosure** (`tell-affair`): someone holding an allegation tells another, asserting
-  it or denying it. From a participant it arrives as a disclosure at certainty; from
-  anyone else as a rumor no surer than the teller's hold and `confidence-tell`. A spouse
-  who comes to hold the claim loses trust (`betrayal-trust`) and takes betrayal strain.
-
-An allegation is not a fact kind: it is bounded evidence on the holder's romance state,
-with its accused, lover, confidence, source and incident, and whether it was
-confronted, answered and forgiven. Answered disputes not yet forgiven are never
-evicted.
+An allegation is bounded evidence on the holder (`AffairBelief`), not a fact kind: accused,
+lover, confidence, source, incident and progress (confronted, answered, forgiven,
+disclosed). Confronted, unforgiven disputes are never evicted.
 
 | Step | Act | Effect |
 |---|---|---|
-| **Accuse** | `accuse-affair` | needs a held allegation at `accusation-confidence` (650) or more; the accused now holds the confronted claim |
-| **Answer** | `answer-accusation` | a confession (rejected unless an affair truly happened) sets the accuser's confidence to certainty; a denial scales it down |
-| **Reconcile** | the `Reconcile` episode | about one answered, unforgiven incident: contact and a modest trust gain (`forgive-trust`); it does not forgive |
-| **Forgive** | `forgive-incident` | unilateral and scoped to one answered incident; grants no trust, no renewed consent and no renewed marriage |
-| **Separate** | `separate` | ends the active marriage for both |
+| Accuse | `accuse-affair` | needs a held claim at `accusation-confidence`; the accused holds the confronted claim |
+| Answer | `answer-accusation` | a confession (rejected unless an affair truly happened) sets confidence to certainty; a denial scales it by `affair-denial-confidence-share` |
+| Reconcile | `Reconcile` episode | spouses, one answered unforgiven incident: contact and `forgive-trust`, no forgiveness |
+| Forgive | `forgive-incident` | unilateral, one answered incident; grants no trust or consent |
+| Separate | `separate` | ends the marriage; trust in the leaver falls by `separation-trust` |
 
-Accusation, discovery, denial, confession and reconciliation are recorded distinctly,
-so a true hidden affair and a believed false accusation produce different histories.
-Forgiveness does not erase what happened or restore trust to its former value.
+Each step is recorded distinctly, so a true hidden affair and a believed false one make
+different histories. A breach carries private judgment (karma on its chronicle kind,
+`guilt-strain`) and is otherwise silent; care (`faithful-care`) and admission
+(`admitted-betrayal`) are deeds with `actors` witnesses, so they spread only as ordinary
+sourced deed beliefs.
 
-Relationship changes in a spouse or bystander require what that person knows; nobody
-reacts to hidden truth. Participants remember their own acts at once. A fidelity breach
-carries private judgment (karma, guilt strain) and is otherwise silent. Care
-(`faithful-care`) and an admission (`admitted-betrayal`) are deeds with `actors`
-witnesses, so they travel through ordinary sourced deed beliefs and never tell an
-unaware spouse anything. Guild politics, Nerve and Renown respond through their
-existing event consequences and subjective beliefs.
+## 5. After the wedding
 
-## 6. A life together, and after
+**Care** (`care-for-spouse`) eases a spouse's nerve (`care-eases`), fatigue and wounds
+(`care-recovers`) and is a `faithful-care` deed. **Widowhood:** the survivor learns at once, takes `grief-strain`, mourns for `cooldown-days`
+([STRESS.md](STRESS.md) §3.4) and may remarry.
 
-A couple chooses an ordinary home and meals, helps each other's work, makes gifts and
-revises travel plans through existing verbs; those costs and benefits make a
-relationship matter to the raid, a craft and a household. **Care** (`care-for-spouse`)
-eases a spouse's nerve and fatigue and mends a little, warms their tie and is a
-`faithful-care` deed.
+## 6. Family recipes
 
-**Family recipes.** Spouses, and those courting, are family (`a2_model::reckon::family`).
-A home recipe (a dish cooked to be eaten at once, not plain fare, of common tier, at a
-kitchen or campfire) passes between them by an ordinary lesson, free, to a pupil who
-need not cook: the pupil may cook it ever after without the craft slotted, at a
-beginner's hand, and learns no craft from it. Each hand-down is told
-(`recipe-handed-down`) with how many hands the recipe has passed through, caused by the
-teacher's own hand-down of it, so the chronicle keeps the line ("her mother's stew"). A
-cook offers family standing with them a home recipe, the dish of their own home first;
-a pupil cooks a dish handed down to them first when the one who taught it is at the
-table. A person holds at most eight recipes handed down.
-
-When a spouse dies the survivor is **widowed**: the bond ends with reason `death`, the
-loss is recorded with its grief and mourning ([STRESS.md](STRESS.md) §3.4), and the
-survivor can later remarry.
+Spouses and those courting are family (`a2_model::reckon::family`). A home recipe (a dish
+cooked to be eaten at once, not plain fare) passes between family by an ordinary free
+lesson to a pupil who need not cook: they may cook it ever after without the craft
+slotted, at a beginner's hand. Each hand-down is told (`recipe-handed-down`) with how many hands it has passed through,
+caused by the teacher's own hand-down. At most
+`MAX_HANDED_DOWN` (`crates/sim/src/life/making.rs`) are held. Code:
+`crates/sim/src/life/making/family.rs`, `crates/agent/src/agent/life/making/family.rs`.
 
 ## 7. Native decisions
 
-Native choices read the person's own bond, ties and subjective allegations from the
-`AgentView`; external controllers receive the same in their `Observation` and use the
-same acts. In each turn a native person may:
+`candidates` in `romance.rs` reads only the person's own bond, ties and allegations;
+replies use the same gates as proposals (`proposal_allowed`).
 
-- **Answer** an accusation: confess if they took part and their loyalty is at least
-  `faithfulness`, otherwise deny.
-- **Disclose**, after a cooldown: a loyal participant tells their spouse; others may
-  tell a trusted friend who is present.
-- **Forgive** an answered incident still held below accusation confidence (which only
-  a denial leaves) when they hold enough affinity for the accused.
-- **Accuse** a present spouse on a confident allegation, and **separate** after an
-  answer when trust has fallen to `separation-trust` and loyalty is below
-  `faithfulness`.
-- **Care** for a spouse who visibly shows a nerve band or wounds, after a cooldown,
-  when it outweighs current work.
-- **Propose** at most once a turn: to a spouse, reconciliation over an open dispute or
-  intimacy; to someone else, a date, a marriage (after two dates, with
-  `marriage-affinity` and `marriage-trust`, always exclusive) or intimacy. Mourning
-  blocks dates and marriage proposals.
+- **Answer** an accusation: confess if they took part and loyalty is at least
+  `faithfulness`, else deny.
+- **Disclose** after `cooldown-days`: a loyal participant tells their spouse, others a
+  trusted friend.
+- **Forgive** an answered incident held below `accusation-confidence` (only a denial
+  leaves one) when affinity for the accused reaches `marriage-affinity`.
+- **Accuse** a present spouse on a confident allegation; **separate** after an answer when
+  trust is at or below `separation-trust` and loyalty is below `faithfulness`.
+- **Care** for a spouse visibly showing a nerve band or wounds, if it outweighs work.
+- **Propose**, at most once per `cooldown-days`: to a spouse, reconciliation over an open
+  dispute, else intimacy; to anyone else, dates, then an exclusive marriage once
+  `marriage-affinity` and `marriage-trust` are met, and intimacy only if one of the two
+  is married and they have dated. Mourning blocks dates and marriage.
 
-Infidelity is the person's own choice, not a random betrayal timer and not reserved for
-the evil: an exclusively married person is willing when sociability, boldness and any
-shortfall of trust in their spouse, less `faithfulness` scaled by loyalty, reach
-`affair-interest`. Replies use the same eligibility gates as proposals.
+Infidelity is the person's own choice: an exclusively married person is
+willing when sociability and boldness plus any shortfall of trust in their spouse, less
+`faithfulness` scaled by loyalty, reach `affair-interest` (`affair_willing`).
 
 ## 8. History and stories
 
-Chronicle kinds, each with typed roles, significance and a sentence: `date-kept`,
-`wedding`, `intimacy-shared`, `fidelity-breached`, `affair-discovered`,
-`affair-accused`, `affair-denied`, `affair-confessed`, `reconciled`, `spouse-cared`,
-`separated`, `widowed`, `relationship-interrupted`, `forgave-incident`, and
-`romantic-preference-changed`. Story patterns, each with its fixture and near miss:
-`courtship-kept`, `marriage-declared`, `faithful-care`, `affair-learned`,
-`false-affair-accusation`, `reconciliation-after-confession`, `spouse-bereaved`.
-
-The exercise overlay (`experiments/exercise.kdl`) eases affinity, familiarity, costs
-and willingness so a short run shows relationships; adult identity, fresh acceptance,
-exclusivity and sourced knowledge stay fixed. Its counters are in
-`experiments/exercise-counters.kdl`. No target number of weddings or affairs is
-authored.
+Chronicle kinds: `chronicle-relationships.kdl`. `experiments/exercise.kdl` (counters in
+`experiments/exercise-counters.kdl`) eases ties, costs and willingness so a short run shows
+relationships; consent, exclusivity and sourced knowledge stay fixed.
 
 ## 9. Open
 
 - **The false-accusation story cannot match in a run.** `affair-accused` records the
-  accuser's own claim, which is always an affair, rather than whether one happened; only
-  the pattern's fixture supplies a false one.
-- **`reconciled` names its proposer as the forgiver**, so
-  `reconciliation-after-confession` matches only when the wronged spouse proposes it.
-- **A widowed spouse learns of the death at once**, wherever they are, rather than
-  through delivered news.
+  accuser's claim, always an affair, not whether one happened; only the pattern's fixture
+  supplies a false one.
+- **`reconciled` names its proposer as the forgiver**, so `reconciliation-after-confession`
+  matches only if the wronged spouse proposes.
+- **A widow learns of the death at once**, wherever they are, not through delivered news.

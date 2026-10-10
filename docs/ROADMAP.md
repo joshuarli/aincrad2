@@ -3,20 +3,29 @@
 What is left to do, in the order it is meant to happen. What exists is in the
 subsystem docs; why it is shaped as it is is in [DECISIONS.md](DECISIONS.md).
 
-## Port first, then qualify the world
+## Release runtime and the pinned port reference
 
-Owner sequencing decision, 2026-10-10:
+Owner sequencing decisions, 2026-10-10:
+
+M1 is approved. Calibration, deterministic sessions, retained live encounters and
+the local durable server milestones M2–M5 are engineering-complete in Aincrad2;
+[the evidence packet](RELEASE-M2-M5-EVIDENCE.md) retains bounded tests and the
+inherited morale failure. Aincrad3 foundation work remains pinned to M1. Re-pin
+the live runtime only after committing and reviewing this tested Rust reference.
+World qualification and intentional rebalancing remain deferred.
 
 1. **Finish Rust portability and verification.** The numeric handoff is implemented;
    [bounded seven-day and snapshot/replay evidence](BOUNDED-PORTABILITY-EVIDENCE.md)
-   is recorded. The full `make ci` gate is being checked separately. CI covers
+   is recorded. Two full `make ci` gates ran; the
+   [engineering evidence](RELEASE-M2-M5-EVIDENCE.md) records remaining failures and
+   focused fixes. CI covers
    software correctness, reproducibility and battle checks; it does not execute
    the twenty-seed world qualification below or impose its world-clear rates.
-2. **Complete the release-artifact M1 in Aincrad2.** Follow
-   [the release-runtime campaign](../aincrad2-release-runtime-campaign.md#6-m1--first-class-release-artifact-consumed-by-worldlab)
-   to freeze the six packs, support source-free execution and retain self-contained
-   saved runs. This is preparation for the port, not a balance campaign. Later
-   scheduler, server and deployment milestones are not prerequisites for it.
+2. **Release-artifact M1 in Aincrad2 is approved.** Freeze the six packs, support
+   source-free execution and retain self-contained saved runs
+   ([RELEASE-FORMAT.md](RELEASE-FORMAT.md)). This is preparation for the port, not a
+   balance campaign. Later scheduler, server and deployment milestones are not
+   prerequisites for it.
 3. **Complete the Goose reimplementation in sibling `../aincrad3`.** Its
    [port plan](../../aincrad3/docs/PORTING.md) and
    [architecture](../../aincrad3/docs/ARCHITECTURE.md) govern the candidate.
@@ -36,7 +45,7 @@ Aincrad3; the candidate must not chase an unversioned moving reference.
 
 ## In flight
 
-Campaign expansion stopped on 2026-10-09. These reference acceptance items remain
+Release/runtime engineering through M5 is complete. These reference acceptance items remain
 open, subject to the sequence above:
 
 1. **Cooking overhaul: acceptance.** The world eats what its cooks make: three tiers of
@@ -135,8 +144,8 @@ prerequisites for the native Goose port; its accepted plan governs implementatio
   contracts and the projection layout were removed during prototyping
   ([D53](DECISIONS.md)); their return needs a browser/runtime design for the accepted implementation,
   a read-only projection, a renderer, one inspector panel and browser play with the
-  human as an `External` controller. Select that design after Goose cutover; the old
-  Rust/Wasm direction is not a port prerequisite. Gate:
+  human as an `External` controller. Select that design after Goose cutover; the browser is a client of the persistent server; the old
+  Rust/Wasm authority direction is superseded. Gate:
   the same seed headless and through the browser runtime gives an identical world hash;
   100 players at 60 fps; a person who has never seen the project can watch a seed and
   point at a story.
@@ -150,8 +159,8 @@ prerequisites for the native Goose port; its accepted plan governs implementatio
   spatial layer, the human's seat in the battle engine (the pause API as an interface,
   so their fights are the same fights with one decider replaced), a director that
   recognises rather than manufactures ([STORYLETS.md](STORYLETS.md)), a quest journal
-  from offer storylets, dialogue as the speech-act menu, time compression, presentation
-  and save/ironman UX. Gate: playtesters recount a story that happened to them which
+  from offer storylets, dialogue as the speech-act menu, wall-paced shared time, presentation
+  and persistent-life UX. Gate: playtesters recount a story that happened to them which
   nobody scripted, and want another seed; the simulation's gates still pass with the
   human present.
 - **Depth and scale.** A floor authoring pipeline toward floor 25; a real DSL only if
@@ -162,10 +171,9 @@ prerequisites for the native Goose port; its accepted plan governs implementatio
   fallback; generative music. Gate: random biographies on floor 20 read as well as on
   floor 1, and societies of 5,000 still produce recognisable individuals.
 - **The full castle.** 100 floors, their content written ahead top-down from
-  [CASTLE.md](CASTLE.md) and unbuilt until the floors below are calibrated; the original
-  end condition (floor 100 cleared, or everyone dead); chronicle and snapshot
-  compaction; a public benchmark mode where AI agents live in Aincrad over MCP; static
-  distribution with saves in the browser.
+  [CASTLE.md](CASTLE.md) and unbuilt until the floors below are calibrated; persistent realm lifecycle and admission; offline experiments may retain
+  their terminal floor-clear or all-dead conditions; chronicle and snapshot
+  compaction; a public benchmark mode where AI agents live in Aincrad over MCP; browser clients of durable realms.
 
 ## Throughout
 

@@ -1,5 +1,45 @@
 # worldlab: chronicle, inspection, experiments
 
+`worldlab experiment freeze PLAN.json -o BUNDLE` freezes identified releases,
+the consumer executable and a complete digested experiment request.
+`worldlab experiment run BUNDLE -o OUTPUT` executes that request offline;
+`worldlab experiment report BUNDLE OUTPUT` checks retained outputs and rebuilds
+machine-readable `evidence.json`. These commands also work in the source-free
+consumer build. The [experiment contract and JSON example](../experiments/README.md)
+describe fresh confirmation seeds, explicit gates and complete failure accounting.
+
+`worldlab session run SCENARIO.json --release PATH -o OUTPUT` drives the same
+`GameSession` used by the native service with virtual simulation time. A strict
+scenario contains `format: 1`, a canonical unsigned decimal-string `seed`
+(such as `"42"` or `"18446744073709551615"`), `horizon` (minute and subminute milliseconds),
+positive `work_budget`, and an explicit `inputs` array of normalized authoritative
+inputs with positive increasing orders and a required `after` causal work ordinal.
+Upfront virtual inputs use `after: 0`; admitted live inputs retain the session
+position that preceded admission, including work at the same simulation instant.
+Work budgets change how often the host
+yields; they do not change causal order. Inputs may remain queued beyond the
+requested horizon and remain part of the complete checkpoint digest.
+
+[`session-delay.json`](../experiments/session-delay.json) takes control of two
+actors, leaves one silent and sends the other an invalid opportunity after a
+delay. The rejection is retained in the trace while the world keeps advancing.
+It requires a release with at least two people. Run it with:
+
+```sh
+worldlab session run experiments/session-delay.json --release dist/baseline.a2 -o sessions/delay
+worldlab session verify sessions/delay
+```
+
+Session archives have their own versioned `session.json`, copied release,
+`scenario.json`, `initial.bin`, `final.bin` and `outcomes.json`. The binding names
+the release, engine, recorded executable, scenario digest, committed instant,
+and complete initial/final session digests. `session verify` independently
+recreates the initial state and input trace, restores and continues the initial
+checkpoint, and restores the final checkpoint; all three executions must agree
+on the complete digest and input outcomes. Move the archive without source
+content and verify it with a compatible source-free consumer. A paused scenario
+may commit before its requested horizon; the archive reports the actual instant.
+
 `worldlab` runs simulations, reads their histories, explains outcomes, and
 compares rule sets across many seeds. `cargo run -q -p a2-worldlab -- --help`
 lists every command and flag; this document says what each does.

@@ -209,6 +209,27 @@ fn a_room_to_rest_in_mends_each_time_and_a_lair_is_cleared_once() {
 }
 
 #[test]
+fn live_lair_pauses_room_search_and_finishes_work_once_after_restart() {
+    let mut content=dungeon_content(1);content.tuning.max_episode_minutes=60;
+    content.locations[FIELD.index()].encounters_per_hour=0;
+    let lair=room(&mut content,0,RoomHolds::Lair {monster:MonsterId(0),count:1});
+    let cache=room(&mut content,0,RoomHolds::Cache {col:500,item:None});
+    let mut world=afield(&content);world.live_encounters=true;
+    let player=&mut world.players[0];player.body.level=6;player.body.hp_max=440;player.body.hp=440;player.policy.retreat_below=Permille::ZERO;
+    let report=world.apply(P,a2_protocol::Turn {acts:Vec::new(),action:Action::Explore});assert_eq!(report.action_failure,None);
+    assert_eq!(world.advance_bounded(world.players[0].activity.as_ref().unwrap().ends,1),1);
+    assert!(world.players[0].activity.is_some());assert!(world.live_episodes[0].finished_work.is_some());
+    assert!(!world.rooms[lair.index()].emptied);assert!(!world.rooms[cache.index()].emptied,"rooms beyond the lair await its actual outcome");
+    let content=world.content.clone();let pack=world.battle.clone();
+    while let Some(next)=world.next_encounter_instant() {world.advance_encounters_through(next,1).unwrap();world=World::restore(&content,&pack,&world.snapshot()).unwrap();}
+    assert!(world.rooms[lair.index()].emptied);assert!(world.rooms[cache.index()].emptied);
+    let explores=told(&world,"explore").len();assert_eq!(explores,1);
+    world.time=world.players[0].activity.as_ref().unwrap().ends;world.complete_episode(P);
+    assert!(world.players[0].activity.is_none());assert!(world.live_episodes.is_empty());assert!(world.active_encounters.is_empty());
+    assert_eq!(told(&world,"explore").len(),explores);
+}
+
+#[test]
 fn chance_brings_one_thing_to_a_group_coming_in_and_what_depends_on_who_is_there() {
     let mut content=dungeon_content(3);
     content.chances=vec![ChanceDef {kind:ChanceKind::Stranger,describe:String::new(),amount:120},ChanceDef {kind:ChanceKind::Spring,describe:String::new(),amount:250},ChanceDef {kind:ChanceKind::Meeting,describe:String::new(),amount:0}];
