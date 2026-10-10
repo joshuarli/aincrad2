@@ -37,10 +37,22 @@ pub fn without_reasons(template: &str) -> String { template.replace(" ({reasons}
 /// What happened, as the event's kind tells it, giving `reasons` for it. A reader who may
 /// not know everyone's reasons is told the event with the ones they do know.
 pub fn sentence(world: &World, event: &ChronicleEvent, reasons: &[a2_protocol::Reason]) -> String {
-    let text = tidy(&crate::retelling::retold(world, event).unwrap_or_else(|| world.event_words(event)));
-    if reasons.is_empty() { return without_reasons(&text); }
-    text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", "))
+    let text = words(world, event);
+    let told = if reasons.is_empty() { without_reasons(&text) } else { text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", ")) };
+    match inferred_cause(world, event).zip(world.told_word("inferred-cause")) {
+        Some((cause, template)) => {
+            let cause = without_reasons(&words(world, cause));
+            let inferred = template.replace("{cause}", cause.trim_end_matches('.'));
+            // The inference goes before the sentence's full stop, so it reads as part of it.
+            match told.strip_suffix('.') { Some(bare) => format!("{bare}{inferred}."), None => format!("{told}{inferred}") }
+        }
+        None => told,
+    }
 }
+
+/// An event in its words, retold where the record lets it be and with the stumbles of filling a
+/// template taken out: its reasons are still to be given.
+fn words(world: &World, event: &ChronicleEvent) -> String { tidy(&crate::retelling::retold(world, event).unwrap_or_else(|| world.event_words(event))) }
 
 /// A sentence with the stumbles that filling a template with text leaves in it taken out: a signed
 /// number that was already negative ("+-1"), a full stop met by the comma or full stop that follows
@@ -64,19 +76,46 @@ pub fn without_place(text: &str, place: &str) -> String {
     tidy(&text.replace(&format!(", in {place},"), "").replace(&format!(", at {place},"), "").replace(&format!(" in {place}"), "").replace(&format!(" at {place}"), ""))
 }
 
-/// A reason by what it was. How much it weighed is arithmetic, which a decision trace
-/// keeps and a told event leaves out.
+/// The event a wound is most likely from, where the record does not say: the latest duel or
+/// fight of the same person within the hour before it. This is a guess made at reading time,
+/// and the sentence that tells it says so; a recorded cause would replace it.
+pub fn inferred_cause<'a>(world: &'a World, event: &ChronicleEvent) -> Option<&'a ChronicleEvent> {
+    use a2_content::runtime::ChronicleName as Kind;
+    const HOUR: u32 = 60;
+    let name = |event: &ChronicleEvent| world.content.runtime.chronicle_name(event.kind);
+    if !matches!(name(event), Some(Kind::LastingInjury | Kind::BleedingStopped | Kind::BleedingStoppedBy)) { return None; }
+    // The one hurt is the first person an injury names and the patient of a treatment.
+    let hurt = if matches!(name(event), Some(Kind::BleedingStoppedBy)) { event.actors.get(1) } else { event.actors.first() }?;
+    let at = world.chronicle.get(event.id.index()).filter(|known| known.id == event.id).map_or_else(|| world.chronicle.iter().rposition(|known| known.id == event.id), |_| Some(event.id.index()))?;
+    world.chronicle[..at].iter().rev()
+        .take_while(|earlier| earlier.time.0 + HOUR >= event.time.0)
+        .find(|earlier| earlier.actors.contains(hurt) && matches!(name(earlier), Some(
+            Kind::Duel | Kind::DuelLost | Kind::AttackedPlayer | Kind::KilledPlayer | Kind::Hunt | Kind::HuntEpisode | Kind::FightFought
+            | Kind::FightRout | Kind::FightCollapse | Kind::Flight | Kind::Abandoned | Kind::FriendlyFire | Kind::TrapSprung)))
+}
+
+/// A reason by what it was, in the telling pack's words: a consideration as the clause it is
+/// ("they were bold", or the clause against where it counted against), a belief by what it
+/// was a belief of, a promise by its terms, and an earlier event by what it told. How much it
+/// weighed is arithmetic, which a decision trace keeps and a told event leaves out. A world with
+/// no words for a reason names it by what it refers to.
 pub fn reason_text(world: &World, reason: &a2_protocol::Reason) -> String {
     use a2_protocol::ReasonRef;
+    let said = |template: &str, values: &[(&str, String)]| world.told_word(template).map(|text| values.iter().fold(text.to_owned(), |said, (token, value)| said.replace(&format!("{{{token}}}"), value)));
     match &reason.reference {
-        ReasonRef::Consideration { name, .. } => name.clone(),
-        ReasonRef::Belief(fact) => format!("belief {}({},{})",world.content.facts[fact.kind.index()].name,fact.a,fact.b),
-        ReasonRef::Memory { about, .. } => format!("memory of {}",world.player_name(*about)),
-        ReasonRef::Commitment(id) => format!("commitment {}",id.0),
-        ReasonRef::Event(id) => format!("event {}",id.0),
-        ReasonRef::Trait(kind) => world.content.traits[kind.index()].name.clone(),
-        ReasonRef::Appeal(by) => format!("how {} put it",world.player_name(*by)),
-        ReasonRef::Condition(kind) => format!("being {}",world.content.conditions[kind.index()].title.to_lowercase()),
+        ReasonRef::Consideration { name, .. } => said(&format!("reason-{name}{}", if reason.weight < 0 { "-against" } else { "" }), &[]).unwrap_or_else(|| name.clone()),
+        ReasonRef::Belief(fact) => said("reason-belief-told", &[("fact", world.fact_words(a2_sim::state::FactKey::from(fact)))])
+            .unwrap_or_else(|| format!("belief {}({},{})", world.content.facts[fact.kind.index()].name, fact.a, fact.b)),
+        ReasonRef::Memory { about, .. } => said("reason-memory", &[("other", world.player_name(*about).to_owned())]).unwrap_or_else(|| format!("memory of {}", world.player_name(*about))),
+        ReasonRef::Commitment(id) => said("reason-promise", &[("promise", world.promise_words(*id))]).unwrap_or_else(|| format!("commitment {}", id.0)),
+        ReasonRef::Event(id) => match world.chronicle.get(id.index()).filter(|cause| cause.id == *id) {
+            // What led to this is told by the event itself, once: its own reasons are its own to give.
+            Some(cause) => said("reason-cause", &[("cause", without_reasons(&words(world, cause)).trim_end_matches('.').to_owned())]).unwrap_or_else(|| format!("event {}", id.0)),
+            None => format!("event {}", id.0),
+        },
+        ReasonRef::Trait(kind) => said("reason-trait", &[("trait", world.content.traits[kind.index()].name.to_lowercase())]).unwrap_or_else(|| world.content.traits[kind.index()].name.clone()),
+        ReasonRef::Appeal(by) => said("reason-appeal", &[("other", world.player_name(*by).to_owned())]).unwrap_or_else(|| format!("how {} put it", world.player_name(*by))),
+        ReasonRef::Condition(kind) => said("reason-condition", &[("condition", world.content.conditions[kind.index()].title.to_lowercase())]).unwrap_or_else(|| format!("being {}", world.content.conditions[kind.index()].title.to_lowercase())),
     }
 }
 

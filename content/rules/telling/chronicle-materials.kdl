@@ -2,7 +2,7 @@ pack "telling"
 
 sentence "key-taken" "{finder} came away from {loc} with {thing}."
 sentence "harvest-spoiled" "{harvester} wanted {thing} from the fight at {loc}, and the fight ruined what it is taken from."
-sentence "chest-opened" "{opener} found {chest} at {loc} and opened it."
+sentence "chest-opened" "{opener} found the {chest} at {loc} and opened it{?find, taking a {find}}{!find, finding nothing to take}."
 sentence "chest-empty" "{finder} went looking for {chest} at {loc} and found that someone had been there first."
 sentence "book-read" "{reader} read {held} at {loc} and understood it." family="books"
 sentence "book-bought" "{buyer} bought {held} from a shop at {loc}." family="books"

@@ -94,6 +94,11 @@ template "reason-event" { text "of what had happened on day {day}: {cause}" }
 template "reason-plan" { text "of the plan they took up on day {day}" }
 template "reason-trait" { text "of their {trait}" }
 template "reason-appeal" { text "of how {other} put it" }
+
+// The same reasons as they stand in a one-line telling of an event, where a belief is a notion of something, a promise is its terms and an earlier event is what it told.
+template "reason-belief-told" { text "they had their own idea of {fact}" }
+template "reason-promise" { text "they had agreed on {promise}" }
+template "reason-cause" { text "after {cause}" }
 template "reason-condition" { text "they were {condition}" }
 
 // Three reasons, one sentence.

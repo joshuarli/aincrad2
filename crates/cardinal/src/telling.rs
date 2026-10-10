@@ -74,7 +74,14 @@ impl Audit {
 
     fn gap_lines(&self, world: &Content) -> Vec<String> {
         world.chronicle_kinds.iter().filter(|kind| !self.unspoken[kind.id.index()].is_empty() || self.pending.contains(&kind.id.index()))
-            .map(|kind| format!("{}: leaves unsaid {}{}", kind.name, self.unspoken[kind.id.index()].join(", "), if self.pending.contains(&kind.id.index()) { "" } else { " (not marked pending: compile refuses it)" })).collect()
+            .map(|kind| {
+                let (left, listed) = (&self.unspoken[kind.id.index()], self.pending.contains(&kind.id.index()));
+                match (left.is_empty(), listed) {
+                    (true, _) => format!("{}: told in full; delete its `pending` line", kind.name),
+                    (false, true) => format!("{}: leaves unsaid {}", kind.name, left.join(", ")),
+                    (false, false) => format!("{}: leaves unsaid {} (not marked pending: compile refuses it)", kind.name, left.join(", ")),
+                }
+            }).collect()
     }
 }
 
@@ -161,6 +168,13 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
             if !kind.schema.roles.iter().any(|role| role.name == token) { return Err(Error::new(format!("title {} names {{{token}}}, which is no role of kind {}", template.name, kind.name))); }
         }
     }
+    // What an event refers to by id is told in templates of its own: a promise by its terms, a fact by what it is of, and a goal and a career in English.
+    for (name, allowed) in referred_templates(world) {
+        let template = templates.iter().find(|template| template.name == name).ok_or_else(|| Error::new(format!("the telling pack has no template {name}, which tells what an event refers to by id")))?;
+        for token in spoken_names(&template.text) {
+            if !allowed.contains(&token) { return Err(Error::new(format!("template {name} names {{{token}}}, which it is not given; it may name {allowed:?}"))); }
+        }
+    }
     for required in a2_content::telling::REQUIRED_TEMPLATES { if !templates.iter().any(|template| template.name == *required) { return Err(Error::new(format!("the telling pack has no template {required}, which a teller asks for"))); } }
     for storylet in world.storylets.iter().filter(|def| !world.is_retired(def.id)) {
         if !templates.iter().any(|template| template.name == storylet.present) { return Err(Error::new(format!("storylet {} presents itself as {}, which is no template", storylet.name, storylet.present))); }
@@ -168,6 +182,17 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
     let pack = TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told, stakes: stakes_of, families: families_of,
         variants: variants_of.into_iter().map(|mut found| { found.sort(); found.into_iter().map(|(_, said)| said).collect() }).collect() } };
     Ok((pack, Audit { unspoken, pending }))
+}
+
+/// The templates a world's ids are told in, each with the tokens it may name: a promise for each
+/// kind of proposal, a fact for each kind of fact, a goal and a career.
+fn referred_templates(world: &Content) -> Vec<(String, &'static [&'static str])> {
+    let mut named: Vec<(String, &'static [&'static str])> = Vec::new();
+    for (kind, tokens) in a2_content::telling::PROMISE_TERMS { named.push((format!("promise-{kind}"), tokens)); }
+    for fact in &world.facts { named.push((format!("fact-{}", fact.name), &a2_content::telling::FACT_TERMS[..fact.args.len()])); }
+    for goal in &world.goals { named.push((format!("goal-{}", goal.name), &[])); }
+    for career in &world.careers { named.push((format!("career-{}", career.name), &[])); }
+    named
 }
 
 /// The roles and fields of a kind that some wording of its sentence leaves unsaid, other than
@@ -207,7 +232,10 @@ fn spoken_names(said: &str) -> BTreeSet<&str> {
         let after = &rest[open + 1..];
         let Some(end) = after.find(['{', '}']) else { break };
         let token = &after[..end];
-        names.insert(match token.strip_prefix(['?', '#']) { Some(clause) => clause.split([' ', ',']).next().unwrap_or(clause), None => token });
+        // A clause kept for the want of a field says nothing of it.
+        if !token.starts_with('!') {
+            names.insert(match token.strip_prefix(['?', '#', '<', '>', '+', '%']) { Some(clause) => clause.split([' ', ',']).next().unwrap_or(clause), None => token });
+        }
         rest = &after[end..];
     }
     names
@@ -225,7 +253,7 @@ fn check_tokens(source: &SourceNode, name: &str, said: &str, kind: &a2_content::
         let after = &rest[open + 1..];
         let end = after.find(['{', '}']).ok_or_else(|| source.error(format!("sentence {name} has an unclosed brace")))?;
         let token = &after[..end];
-        let token = match token.strip_prefix(['?', '#']) { Some(clause) => clause.split([' ', ',']).next().unwrap_or(clause), None => token };
+        let token = match token.strip_prefix(['?', '#', '!', '<', '>', '+', '%']) { Some(clause) => clause.split([' ', ',']).next().unwrap_or(clause), None => token };
         if !known.contains(token) { return Err(source.error(format!("sentence {name} names {{{token}}}, which kind {name} does not record"))); }
         rest = &after[end..];
     }
@@ -282,6 +310,7 @@ mod tests {
         }
         for storylet in &world.storylets { text.push_str(&format!("template {:?} {{ text \"offer\" }}\n", storylet.present)); }
         for name in a2_content::telling::REQUIRED_TEMPLATES { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
+        for (name, _) in referred_templates(world) { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
         for consideration in &world.considerations { for name in [format!("reason-{}", consideration.name), format!("reason-{}-against", consideration.name)] { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); } }
         text.push_str(extra);
         text
@@ -331,6 +360,23 @@ mod tests {
         let refused = compile(&root, &world).unwrap_err().to_string();
         assert!(refused.contains("thread-title-death") && refused.contains("{survivor}"), "{refused}");
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn what_an_event_refers_to_by_id_must_be_told_in_tokens_it_is_given() {
+        let world = crate::compile(&shipped()).unwrap();
+        let whole = every(&world, "none", None, "");
+        // A promise template may name only what its proposal holds.
+        let stray = whole.replacen("template \"promise-meet\" { text \"words\" }", "template \"promise-meet\" { text \"a meeting with {whom}\" }", 1);
+        let refused = compile(&only("promise-stray", &stray), &world).unwrap_err().to_string();
+        assert!(refused.contains("promise-meet") && refused.contains("{whom}"), "{refused}");
+        // Every kind of fact, goal and career has its words.
+        let first_fact = format!("template \"fact-{}\" {{ text \"words\" }}\n", world.facts[0].name);
+        assert!(whole.contains(&first_fact));
+        let refused = compile(&only("fact-missing", &whole.replacen(&first_fact, "", 1)), &world).unwrap_err().to_string();
+        assert!(refused.contains(&format!("fact-{}", world.facts[0].name)), "{refused}");
+        let refused = compile(&only("fact-stray", &whole.replacen(&first_fact, &format!("template \"fact-{}\" {{ text \"{{b}}\" }}\n", world.facts[0].name), 1)), &world);
+        assert_eq!(world.facts[0].args.len() == 1, refused.is_err(), "the second argument is named only where the fact has one");
     }
 
     #[test]
