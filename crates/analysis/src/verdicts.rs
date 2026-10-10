@@ -23,6 +23,9 @@ impl Verdict {
     pub const fn name(self) -> &'static str {
         match self { Verdict::Triumph => "triumph", Verdict::GoodDay => "good-day", Verdict::PaidFor => "paid-for", Verdict::Narrow => "narrow", Verdict::Rout => "rout", Verdict::Disaster => "disaster", Verdict::Wasted => "wasted", Verdict::Uneventful => "uneventful" }
     }
+    /// Whether an outing told this way came home with something to show for it. That is what separates an outing that turned back
+    /// with its takings from a retreat.
+    pub const fn paid(self) -> bool { matches!(self, Verdict::Triumph | Verdict::GoodDay | Verdict::PaidFor) }
     /// Worst-to-best order for sorting by how well it went: higher is better.
     pub const fn goodness(self) -> u8 {
         match self { Verdict::Triumph => 7, Verdict::GoodDay => 6, Verdict::PaidFor => 5, Verdict::Uneventful => 4, Verdict::Narrow => 3, Verdict::Wasted => 2, Verdict::Rout => 1, Verdict::Disaster => 0 }
@@ -115,7 +118,7 @@ pub fn hurt_over(ordinary: Middle, hit_points_head: u32) -> u32 {
 }
 
 /// Whether a logged event is a thing found: a chest, a hidden way, water, view or book, a room, or a key.
-fn is_found(content: &Content, mark: Mark, event: &a2_sim::state::ChronicleEvent) -> bool {
+pub(crate) fn is_found(content: &Content, mark: Mark, event: &a2_sim::state::ChronicleEvent) -> bool {
     match mark {
         Mark::Chest | Mark::Found | Mark::RoomFound => true,
         Mark::Loot => content.runtime.chronicle(ChronicleName::KeyTaken) == Some(event.kind),

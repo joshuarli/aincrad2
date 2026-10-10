@@ -8,6 +8,7 @@ use a2_sim::World;
 use a2_sim::bridge::FightResult;
 use a2_sim::expedition::{mark_of,Band,Ending,Expedition,Logged,Mark};
 use a2_sim::state::{ChronicleEvent,OStatus};
+use crate::verdicts::Verdict;
 
 /// One line of an outing, as it is told.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
@@ -90,22 +91,41 @@ pub fn room_words(content:&Content,value:i32)->String {
     usize::try_from(value).ok().and_then(|at|content.hidden_rooms.get(at)).map_or_else(||"hidden room".to_owned(),|room|room.name.replace('-'," "))
 }
 
-/// How an expedition ended, in a word for a badge and a phrase for a sentence.
-pub fn ending_words(content:&Content,expedition:&Expedition)->(&'static str,String) {
-    if expedition.open() {return ("out","was still out".into());}
+/// Whether an outing was a retreat: it fled, or it turned back and brought nothing home. One that turned back
+/// with takings, a find or a boss's fall behind it came home, and is not called a retreat. `verdict` is how the outing went.
+pub fn retreated(expedition:&Expedition,verdict:Option<Verdict>)->bool {
     match expedition.ending {
-        Ending::Home=>("home","came home".into()),
-        Ending::TurnedBack(why)=>("turned-back",format!("turned back, {}",match why {
-            a2_sim::expedition::Why::Hurt=>"too hurt to go on",
-            a2_sim::expedition::Why::PackFull=>"with a pack that would hold no more",
-            a2_sim::expedition::Why::RemediesGone=>"with nothing left on the belt",
-            a2_sim::expedition::Why::LostSomeone=>"having lost one of its own",
-            a2_sim::expedition::Why::Nerve=>"with their nerve shaken",
-            a2_sim::expedition::Why::Trapped=>"after a trap was sprung on it",
-        })),
-        Ending::Fled=>("fled","was driven off".into()),
-        Ending::WipedOut=>("wiped-out","did not come back".into()),
-        Ending::BossFell(boss)=>("boss-fell",format!("brought down {}",content.bosses[boss.index()].name)),
+        Ending::Fled=>true,
+        Ending::TurnedBack(_)=>!verdict.is_some_and(Verdict::paid),
+        _=>false,
+    }
+}
+
+/// How an expedition ended, in a word for a badge and a phrase for a sentence. `verdict` is how the outing went:
+/// it decides whether turning back was a retreat.
+pub fn ending_words(world:&World,content:&Content,expedition:&Expedition,verdict:Option<Verdict>)->(&'static str,String) {
+    let say=|name:&str,values:&[(&str,&str)]| {
+        let mut text=world.telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
+        for (token,value) in values {text=text.replace(token,value);}
+        text
+    };
+    if expedition.open() {return ("out",say("expedition-ending-out",&[]));}
+    match expedition.ending {
+        Ending::Home=>("home",say("expedition-ending-home",&[])),
+        Ending::TurnedBack(why)=>{
+            let why=say(match why {
+                a2_sim::expedition::Why::Hurt=>"expedition-why-hurt",
+                a2_sim::expedition::Why::PackFull=>"expedition-why-pack",
+                a2_sim::expedition::Why::RemediesGone=>"expedition-why-remedies",
+                a2_sim::expedition::Why::LostSomeone=>"expedition-why-lost",
+                a2_sim::expedition::Why::Nerve=>"expedition-why-nerve",
+                a2_sim::expedition::Why::Trapped=>"expedition-why-trapped",
+            },&[]);
+            if retreated(expedition,verdict) {("turned-back",say("expedition-ending-turned",&[("{why}",&why)]))} else {("home",say("expedition-ending-home-with",&[("{why}",&why)]))}
+        },
+        Ending::Fled=>("fled",say("expedition-ending-fled",&[])),
+        Ending::WipedOut=>("wiped-out",say("expedition-ending-wiped",&[])),
+        Ending::BossFell(boss)=>("boss-fell",say("expedition-ending-boss",&[("{boss}",&content.bosses[boss.index()].name)])),
     }
 }
 
@@ -228,6 +248,24 @@ mod tests {
     use a2_base::ids::{EventId,PartyId};
     use a2_sim::expedition::{Detail,Tally};
     use a2_sim::state::Life;
+
+    /// Turning back is a retreat only when nothing was brought home: an outing that turned back with takings came home, and the
+    /// badge and the sentence say so, while one that came home with nothing turned back.
+    #[test]
+    fn turning_back_is_a_retreat_only_when_nothing_was_brought_home() {
+        use crate::verdicts::Verdict;
+        let (content,world)=crate::test_run::twelve_days();
+        let mut outing=world.expeditions.iter().find(|outing|!outing.open()).cloned().expect("an ended outing");
+        outing.ending=Ending::TurnedBack(a2_sim::expedition::Why::Hurt);
+        assert!(retreated(&outing,Some(Verdict::Wasted)) && retreated(&outing,Some(Verdict::Narrow)) && retreated(&outing,None));
+        assert!(!retreated(&outing,Some(Verdict::GoodDay)) && !retreated(&outing,Some(Verdict::PaidFor)));
+        assert_eq!(ending_words(world,content,&outing,Some(Verdict::Wasted)),("turned-back","turned back, too hurt to go on".to_owned()));
+        assert_eq!(ending_words(world,content,&outing,Some(Verdict::GoodDay)),("home","came home, too hurt to go on".to_owned()));
+        outing.ending=Ending::Fled;
+        assert!(retreated(&outing,Some(Verdict::GoodDay)),"a flight is a retreat whatever it carried off");
+        outing.ending=Ending::Home;
+        assert!(!retreated(&outing,Some(Verdict::Wasted)));
+    }
 
     /// The shipped pack with five people in it, nobody yet gone anywhere.
     fn shipped()->(Content,World) {

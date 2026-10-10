@@ -200,7 +200,7 @@ impl<'a> Ctx<'a> {
         let mut closest:Vec<PlayerId>=Vec::new();
         for other in spouses.iter().copied().chain(told_ties.iter().map(|(tie,_)|tie.other)) {if !closest.contains(&other) {closest.push(other);}}
         let closest:Vec<String>=closest.into_iter().take(3).map(|other|self.label(Ref::Player(other))).collect();
-        let lead=if closest.is_empty() {self.say_plain("sheet-ties-groups",&[])} else {self.say_plain("sheet-ties-closest",&[("{names}",super::list_and(&closest))])};
+        let lead=if closest.is_empty() {self.say_plain("sheet-ties-groups",&[])} else {self.say_plain("sheet-ties-closest",&[("{names}",super::list_and(&self.saved.world.telling,&closest))])};
         let rows:Vec<Value>=rows.into_iter().chain(told).collect();
         let count=if rows.is_empty() {companies.len()+homes.len()+raids.len()} else {rows.len()};
         let ego=if rows.is_empty() {None} else {Some(self.ego(id,&mattered))};
@@ -244,7 +244,7 @@ impl<'a> Ctx<'a> {
         let home=self.household(dwelling);let saved=self.saved;let def=&saved.content.dwellings[dwelling.index()];
         let living=home.living();let people=home.people();
         let tip=format!("{} have lived here, {} at once at the most · {} {}",people,home.most,living.len(),if living.len()==1 {"lives here"} else {"live here"});
-        let now=match living.len() {0=>self.say_html("household-now-none",&[("{when}",self.moment.when().to_string())]),1=>self.say_html("household-now-one",&[("{when}",self.moment.when().to_string())]),count=>self.say_html("household-now-many",&[("{count}",count.to_string()),("{when}",self.moment.when().to_string())])};
+        let now=match living.len() {0=>self.say_html("household-now-none",&[("{when}",self.moment.when(&self.saved.world.telling).to_string())]),1=>self.say_html("household-now-one",&[("{when}",self.moment.when(&self.saved.world.telling).to_string())]),count=>self.say_html("household-now-many",&[("{count}",count.to_string()),("{when}",self.moment.when(&self.saved.world.telling).to_string())])};
         let lede=self.say_html("household-lede",&[("{place}",self.mention(Ref::Location(def.location))),("{people}",plural(i64::try_from(people).expect("tenants fit"),"person","people")),("{most}",home.most.to_string()),("{now}",now)]);
         let mut facts=Facts::default().add("Beds",def.beds);
         if let Some(rent)=def.rent_weekly {facts=facts.add("Rent",format!("{rent} {} a week",self.mention(super::codex::Word::Col)));}

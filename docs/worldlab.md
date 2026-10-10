@@ -302,7 +302,7 @@ fight is the fight's `Setup`, the choices made in it and the digest of its final
 state: resolving the setup again under the run's battle pack reproduces the log
 and trace, and that is how every reader gets them. What is kept and how many is
 in [BATTLE.md](BATTLE.md#kept-fights); the boss attempt is in
-[floor1.md §11](floor1.md#11-the-boss). Kept fights carry explicit chronicle
+[Floor 1, the boss attempt](floors/01-town-of-beginnings.md#the-boss-attempt). Kept fights carry explicit chronicle
 event IDs (not array offsets), and a boss attempt's chronicle events (the
 attempt, each surprise, the retreat or clear, the last attack) are among them.
 
@@ -322,7 +322,7 @@ an unknown command or option is an error). Commands:
   budgets), `batch` (`--metrics-only` saves the runs and metrics and skips the
   biography review and the evaluation), `play` (the text client, which reads an
   observation out in words or, with `--json`, prints it as the protocol carries it;
-  [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
+  [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)).
 - Read a run: `history` (§9), `keep-decisions` (§9), `verify`, `summary`, `stuck`,
   `weekly` (§10), `guilds`, `bio`, `sample`, `prose`, `motive`, `notable`, `player`, `chronicle`,
   `item`, `fact`, `rel`, `stories`, `why`, `trace`.
@@ -401,7 +401,9 @@ trace, written by every simulating command but `play`). Readers add `history.htm
 (§9), `economy-days.bin` (§9), `health.json` and `memory-audit.json`.
 `history`, `prose`, `bio` and `sample` take `--telling DIR` and `--story DIR` (`chronicle` takes `--telling DIR`) to tell a
 saved run in the words and patterns a content tree holds now, without simulating
-anything; `stories` takes `--story DIR` with `--overlay`. `make run` caches the exact executable once in
+anything; `stories` takes `--story DIR` with `--overlay`. A run saved before a template the report calls by name was added is
+told again with `--telling content`; a run saved under an earlier `TELLING_FORMAT` (the pack's own format number, 5 since the
+id-keyed sentence variants were deleted) does not load at all and is read with the `worldlab` that wrote it. `make run` caches the exact executable once in
 `runs/programs/<code digest>` and writes `program.txt` in the run directory with
 a relative pointer to it; it keeps no duplicate executable in each run.
 Packs and snapshots use postcard behind a format header; `inputs.log` uses
@@ -586,7 +588,9 @@ of every surface of every tab (each chapter, each panel and each sheet of the li
 read back as lines, the lines are held to lints and counted for what they repeat, and the
 claims they make are checked against the chronicle. What the page is built from (the lines
 of each life, the tie rows, the outings) is measured beside it, and the Rust sentence
-frames of the report are rendered at several counts from its source. A gate cannot be met
+frames of the report are rendered at several counts from its source (the counted sentences of the report are templates of the
+telling pack, with a `many` wording where a count shows, so what is left in Rust is the rules codex's effect and predicate
+grammar). A gate cannot be met
 by changing how the page is drawn. It prints tables by tab and surface, the first three
 examples behind every lint, and at the end a summary of every measure: its value for each
 tab, its target and PASS, FAIL or WATCH. A failing measure names the item of the
@@ -986,7 +990,7 @@ review of biographies. The decision is recorded in [DECISIONS.md](DECISIONS.md).
 | Gate | Passes when | How it is evaluated |
 |---|---|---|
 | `native_determinism` | the same seed gives an identical world hash from two separate native runs | `cargo xtask determinism` runs each determinism seed twice in separate processes; the batch evaluation also simulates every seed again in-process and compares the final hash |
-| `replay` | a run replays from its initial snapshot and input log to its stored hash | the evaluation replays every saved run; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client (`experiments/external_replay.py`, [protocol.md §6](protocol.md#external-replay-check)) and reads `pending-local-scripted-inputs` here |
+| `replay` | a run replays from its initial snapshot and input log to its stored hash | the evaluation replays every saved run; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client (`experiments/external_replay.py`, [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)) and reads `pending-local-scripted-inputs` here |
 | `speed` | every run of the batch under 5,000,000 µs | elapsed simulation time of each run; `pending-release-build` unless worldlab was built in the `release` profile, and `pending-uninstrumented-build` when an audit feature is enabled |
 | `memory` | the sampled peak allocation bound under 393,216 bytes (384 KiB) per player | content and all world state except chronicle backing, sampled at the start, daily and at the end, so it can miss an intra-day peak ([architecture.md](architecture.md#11-memory-budget-per-player)) |
 | `chronicle` | the largest `chronicle_storage_bytes_per_player_day` under 2,048 | the lossless encoded history, including the codec envelope and every dictionary; raw postcard size remains a diagnostic |
@@ -1480,7 +1484,12 @@ nothing that clears its bar is not shown, and a stretch with none has no list. A
 outing is listed in the tab of the stretch it set out in. Each line is the outing's
 verdict sentence (`outing-<verdict>` in the telling pack, with how it went out, what
 for, where it got to and its defining beat; [STORY.md §6.4](STORY.md#64-the-tellers)),
-and ends in a chip that opens its sheet.
+and ends in a chip that opens its sheet. A verdict has a plain wording and others chosen by what is recorded of the outing, in
+this order: someone did not come back (`-lost`), the leader went alone and the sentence stands in a list so it names them
+(`-solo`), the leader went alone (`-alone`), it went down into the labyrinth (`-deep`); the outing's number never chooses. An
+outing that turned back but brought something home (a good day or a paid one) is told and badged as having come home, and
+only a flight or a turn back with nothing to show is a retreat. The row under "What was found" names up to three of the
+things the outing found, from its log, after the figure.
 
 **An expedition's sheet** is built like a fight's: what it came to, then what happened.
 

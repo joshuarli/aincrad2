@@ -10,7 +10,7 @@ impl Ctx<'_> {
         let content=&saved.content;let sheet=&player.sheet;
         // The life they had outside opens the life story, so it is not a row here as well.
         let mut who=Facts::default()
-            .add("Background",format!("{} · age {} · comfort food: {}",self.mention(Term::Background(sheet.background)),sheet.age,escape(&content.comfort_foods[sheet.comfort_food.index()])));
+            .add("Background",self.say_plain("identity-age-comfort-food",&[("{background}",(self.mention(Term::Background(sheet.background))).to_string()),("{age}",(sheet.age).to_string()),("{index}",(escape(&content.comfort_foods[sheet.comfort_food.index()])).to_string())]));
         let leanings:Vec<String>=player.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|self.mention_as(Term::Trait(*axis),word))).collect();
         if !leanings.is_empty() {who=who.add(self.mention_as(Word::Temperament,character::family_words(a2_content::TraitFamily::Temperament).1),leanings.join(" · "));}
         // What they came with, and after it the ways of life they have come by since: from how

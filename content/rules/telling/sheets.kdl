@@ -35,3 +35,835 @@ template "band-ledger-commitment-kept" { text "a promise kept"; many "{count} pr
 template "band-ledger-commitment-broken" { text "a promise broken"; many "{count} promises broken" }
 template "band-ledger-commitment-withdrawn" { text "a promise withdrawn"; many "{count} promises withdrawn" }
 template "band-ledger-commitment-void" { text "a promise lapsed with nothing left to keep"; many "{count} promises lapsed with nothing left to keep" }
+
+// ── The rules codex: the figures a rule is told with ──
+
+template "codex-sheet-points" { text "{cost} of {count} sheet point"; many "{cost} of {count} sheet points" }
+template "codex-stump-open" { text "stays open {count} day by dressing quality; bound crudely, it is likely to go bad"; many "stays open {count} days by dressing quality; bound crudely, it is likely to go bad" }
+template "codex-feared-rates" { text " Rates {places} {count} level more dangerous per level when choosing where to go."; many " Rates {places} {count} levels more dangerous per level when choosing where to go." }
+template "codex-feared-place" { text " A feared place counts as {count} level more dangerous per level when choosing where to go."; many " A feared place counts as {count} levels more dangerous per level when choosing where to go." }
+template "codex-refund-cap" { text " At most {count} point back per sheet"; many " At most {count} points back per sheet" }
+template "codex-holders" { text "{holders} of {count} player holds at least one"; many "{holders} of {count} players hold at least one" }
+
+// ── A thing's story, and the story of a counted lot of food or fish ──
+
+template "things-capped" { text " It could be no more than {count} grade above its main ingredient, which was grade {main}: grade {grade}."; many " It could be no more than {count} grades above its main ingredient, which was grade {main}: grade {grade}." }
+template "things-ages" { text " What stands by this recipe is a grade better for every {count} day it is left once ready, to grade {cap} at most."; many " What stands by this recipe is a grade better for every {count} days it is left once ready, to grade {cap} at most." }
+template "things-from-the-dead" { text "{taker} took it up{at} when {dead} died." }
+template "things-lot-none-left" { text "{when} none of it is left." }
+template "things-lot-left" { text "{when} {count} is left: {held}."; many "{when} {count} are left: {held}." }
+template "things-lot-held" { text "{qty} with {who}" }
+template "things-lot-held-dead" { text "{qty} with {who}, who is dead" }
+template "things-lot-had" { text "{count} person had some of it{again}."; many "{count} people had some of it{again}." }
+template "things-lot-again" { text ", and {count} came back for more: {names}" }
+template "things-lot-unaccounted" { text "{amount} went a way the record does not follow: {into}into a home's store, onto a hook as bait or to an errand." }
+template "things-lot-it" { text "It" }
+template "things-lot-some-of-it" { text "{qty} of it" }
+template "things-lot-into-work" { text "into other work, " }
+template "things-lot-made-by" { text "{count} serving made by {maker} on day {day}"; many "{count} servings made by {maker} on day {day}" }
+template "things-lot-landed-by" { text "landed by {who} on day {day}" }
+template "things-lot-passed-to" { text "passed to {count} other"; many "passed to {count} others" }
+template "things-lot-had-by" { text "had by {count} person"; many "had by {count} people" }
+template "things-lot-sold-one" { text "sold to a shop" }
+template "things-lot-sold" { text "{qty} sold to a shop" }
+template "things-lot-cooked" { text "cooked into other work" }
+template "things-lot-none" { text "none left" }
+template "things-lot-some-left" { text "{qty} left" }
+
+// ── Notable works and events: how rare each was, the terms it rested on and where its things come from ──
+
+template "works-rarity-largest" { text "the largest of {times} in this world; the middle one came to {middle}" }
+template "works-rarity-only" { text "the only one in this world" }
+template "works-rarity-first" { text "the first of {times} in this world" }
+template "works-rarity-among" { text "one of {times} in this world, among {with} of {count} person"; many "one of {times} in this world, among {with} of {count} people" }
+template "works-fish-row" { text "{fish} · {rarity} · a shop pays {price} for a plain one" }
+template "works-dish-price" { text " · {price} at a tavern that serves it" }
+template "works-habit" { text "{habit} · it has hold of someone from {from} and lets go after {count} day without"; many "{habit} · it has hold of someone from {from} and lets go after {count} days without" }
+template "works-ages" { text "what ages is a grade better for every {count} day it is left once ready, to grade {cap} at most"; many "what ages is a grade better for every {count} days it is left once ready, to grade {cap} at most" }
+template "works-chests-opened" { text "{opened} of {all} in this world {when}" }
+template "works-nerve-broken" { text "{condition} for {count} day at least, and for as long after as stress stays at {at} or over: they do not leave town"; many "{condition} for {count} days at least, and for as long after as stress stays at {at} or over: they do not leave town" }
+template "works-nerve-mended" { text "mended on day {day}, {count} day later, at stress {stress}"; many "mended on day {day}, {count} days later, at stress {stress}" }
+template "works-goods-nothing" { text "nothing" }
+template "works-goods-fact" { text "what they know of {fact}" }
+template "works-goods-graded" { text "{qty} {kind} of grade {grade}" }
+template "works-proposal-exchange" { text "{asker} gave {gave} and {asked} gave {wanted}" }
+template "works-proposal-commission" { text "{asker} asked {asked} to make {made} from {materials} and to be paid {payment}" }
+template "works-proposal-lesson" { text "{asker} was to teach {asked} to make {made} for {fee}" }
+template "works-proposal-pay" { text "{asker} was to pay {asked} {amount}" }
+template "works-proposal-loan" { text "{asker} lent {asked} {item}, to be given back" }
+template "works-proposal-outing" { text "{asker} and {asked} were to meet: {pastime}" }
+template "works-proposal-spar" { text "{asker} and {asked} were to meet for a practice bout" }
+template "works-proposal-date" { text "{asker} invited {asked} to spend a date together" }
+template "works-proposal-marriage" { text "{asker} proposed a wedding and an exclusive marriage to {asked}" }
+template "works-proposal-intimacy" { text "{asker} invited {asked} to share private time together" }
+template "works-proposal-reconcile" { text "{asker} asked {asked} to talk through the accusation and reconcile" }
+template "works-proposal-meet" { text "{asker} and {asked} were to meet at {place}" }
+template "works-proposal-escort" { text "{asker} and {asked} were to travel together to {place}, for {payment}" }
+template "works-proposal-membership" { text "{asker} offered {asked} membership in a band" }
+template "works-proposal-tenancy" { text "{asker} asked {asked} to share {dwelling}" }
+template "works-stands-kept" { text "kept on both sides" }
+template "works-stands-closed" { text "closed with {count} duty broken"; many "closed with {count} duties broken" }
+template "works-stands-open" { text "still open {when}, {met} of {count} duty done"; many "still open {when}, {met} of {count} duties done" }
+template "works-origin-taken" { text "taken from {from}" }
+template "works-origin-foraged" { text "foraged at {place}" }
+template "works-origin-found" { text "found at {place}" }
+template "works-origin-fish" { text "left by the great fish of {water}" }
+template "works-origin-game" { text "taken from the {game} of {place}" }
+template "works-origin-chest" { text "kept in {chest}" }
+template "works-origin-quest" { text "given for {errand}" }
+template "works-origin-shop" { text "sold in a shop" }
+template "works-origin-garden" { text "grown in a garden" }
+template "works-note-events" { text "What was caught, found, kept and lost that few in this world did. Whatever happened more than {count} time among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it."; many "What was caught, found, kept and lost that few in this world did. Whatever happened more than {count} times among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it." }
+template "works-note-works" { text "What was made, and made well, that few in this world did. Whatever happened more than {count} time among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it."; many "What was made, and made well, that few in this world did. Whatever happened more than {count} times among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it." }
+
+// ── A person's sheet: the figures behind a bar, who they know, where they have been and how they have tended ──
+
+template "facts-health" { text "Health {hp} of {max} HP" }
+template "facts-fatigue" { text "Fatigue {fatigue} of 1000" }
+template "facts-stress" { text "Stress {stress} of 100 · nerve level {level}" }
+template "facts-known-career" { text " · {career}" }
+template "facts-known-seen" { text " · last seen in {place} on day {day}" }
+template "facts-known-dead" { text " · known to be dead" }
+template "facts-map" { text "{places} · {count} way known{barred}"; many "{places} · {count} ways known{barred}" }
+template "facts-map-barred" { text ", {barred} barred when last seen" }
+template "facts-injury-wound" { text "{wound} in the {part}" }
+template "facts-injury-lost" { text "the {part} lost" }
+template "facts-injury-dressed" { text ", {dressing}" }
+template "facts-injury-bad" { text ", {bad}" }
+template "facts-gone-bad" { text "gone bad" }
+template "facts-bleeding-out" { text "a stump or a deep wound unbound" }
+template "facts-practice" { text "keeps a {practice} in {place}" }
+template "facts-patients" { text "{count} patient seen for {fees} col"; many "{count} patients seen for {fees} col" }
+template "facts-dressed" { text "{count} wound of their own dressed and {others} of other people's"; many "{count} wounds of their own dressed and {others} of other people's" }
+template "facts-staunched" { text "{count} bleed stopped"; many "{count} bleeds stopped" }
+template "facts-cured" { text "{count} infection ended"; many "{count} infections ended" }
+template "facts-limbs" { text "{count} limb taken off"; many "{count} limbs taken off" }
+template "facts-went-bad" { text "{count} wound of their own gone bad"; many "{count} wounds of their own gone bad" }
+template "facts-paid" { text "{col} col paid to be tended" }
+template "facts-forage" { text "{time} of {foraging}, {things} found{ways}" }
+template "facts-things" { text "{count} thing"; many "{count} things" }
+template "facts-forage-ways" { text " and {count} hidden way"; many " and {count} hidden ways" }
+
+template "sheet-eyebrow-boss-field" { text "Field boss" }
+template "sheet-eyebrow-boss-floor" { text "Floor boss" }
+template "sheet-eyebrow-boss-numbered" { text "Floor {number} boss" }
+template "sheet-boss-tip" { text "{count} phase\nadvised power {power}"; many "{count} phases\nadvised power {power}" }
+template "sheet-item-preview-prices" { text "Buy {buy} · sell {sell} col" }
+template "fight-title-two" { text "{first} and {second}" }
+template "fight-title-more" { text "{first}, {second} and {count} more" }
+
+// ── A person's work and living ──
+
+template "ordinal-suffix-st" { text "st" }
+template "ordinal-suffix-nd" { text "nd" }
+template "ordinal-suffix-rd" { text "rd" }
+template "ordinal-suffix-th" { text "th" }
+template "ordinal-word-1" { text "first" }
+template "ordinal-word-2" { text "second" }
+template "ordinal-word-3" { text "third" }
+template "ordinal-word-4" { text "fourth" }
+template "life-trade" { text "{career} since day {day}" }
+template "life-placing" { text "{ordinal} of {of}{figures}{link}" }
+template "life-placing-figures" { text " · {figures}" }
+template "life-more" { text " · and {count} more" }
+template "life-recipes" { text "{count} recipe known"; many "{count} recipes known" }
+template "life-meals" { text "{count} meal"; many "{count} meals" }
+template "life-fed" { text "fed on {fed} of {count} day"; many "fed on {fed} of {count} days" }
+template "life-cups" { text "{count} cup"; many "{count} cups" }
+template "life-drinks" { text "{count} drink"; many "{count} drinks" }
+template "life-cups-drinks" { text "{cups} and {drinks}" }
+template "life-drunk-days" { text "{count} day ended drunk"; many "{count} days ended drunk" }
+template "life-nights-home" { text "{count} at home" }
+template "life-nights-inn" { text "{count} in an inn room" }
+template "life-nights-bunk" { text "{count} in a bunk" }
+template "life-nights-rough" { text "{count} rough" }
+template "life-spent-food" { text "{col} on food" }
+template "life-spent-drink" { text "{col} on drink" }
+template "life-spent-beds" { text "{col} on beds" }
+template "life-spent-rent" { text "{col} on rent" }
+template "craft-stood" { text "{who} stood {ordinal} of {of} at {craft}: {figures}." }
+template "craft-no-place" { text "{who} has no place at {craft}." }
+template "craft-tip" { text "{ordinal} of {of} at {field}" }
+template "works-rent" { text "due each week from whoever lives there; a tenant who cannot pay is given grace and is put out at the {ordinal} week missed, owing what was missed" }
+
+// ── What a notable work or event is called on its chip and at the head of its sheet ──
+
+template "work-label-hidden-water-found" { text "{water} found" }
+template "work-label-rare-catch" { text "The first {thing}" }
+template "work-label-trophy-catch" { text "A trophy {thing}" }
+template "work-label-named-fish-lost" { text "{thing} hooked and lost" }
+template "work-label-named-fish-landed" { text "{thing} landed" }
+template "work-label-water-secret-sold" { text "The way to a hidden water sold" }
+template "work-label-fine-meal" { text "A fine meal: {thing}" }
+template "work-label-taste-of-home" { text "A taste of home: {thing}" }
+template "work-label-first-drunk" { text "A first drunk night" }
+template "work-label-secret-slipped" { text "A secret slipped" }
+template "work-label-drunk-promise" { text "A drunk promise" }
+template "work-label-became-dependent" { text "Dependent on {habit}" }
+template "work-label-got-out" { text "Free of {habit}" }
+template "work-label-finest-yet" { text "{recipe}: the finest {craft} yet" }
+template "work-label-made" { text "{recipe} made" }
+template "work-label-recipe-first" { text "The first {recipe}" }
+template "work-label-made-rare" { text "{held}, {grade} work" }
+template "work-label-masterwork" { text "A masterwork: {held}" }
+template "work-label-made-to-order" { text "{recipe} made to order" }
+template "work-label-batch-opened" { text "The first {grade} batch" }
+template "work-label-recipe-worked-out" { text "{recipe} worked out" }
+template "work-label-taken-apart" { text "{held} taken apart" }
+template "work-label-prosthetic-made" { text "{held} made" }
+template "work-label-key-taken" { text "The first {thing}" }
+template "work-label-key-taken-to-order" { text "{thing} taken to order" }
+template "work-label-harvest-spoiled" { text "{thing} spoiled" }
+template "work-label-chest-opened" { text "{chest} opened" }
+template "work-label-chest-empty" { text "{chest} found empty" }
+template "work-label-book-read" { text "{held} read" }
+template "work-label-book-bought" { text "{held} bought" }
+template "work-label-book-sold" { text "{held} sold" }
+template "work-label-book-lent" { text "{held} lent" }
+template "work-label-book-copied" { text "{held} copied" }
+template "work-label-book-found" { text "{held} found" }
+template "work-label-book-lost" { text "{held} lost" }
+template "work-label-lesson-given" { text "A lesson in {recipe}" }
+template "work-label-last-reader-died" { text "{thing} without a reader" }
+template "work-label-home-taken" { text "{home} taken" }
+template "work-label-household-formed" { text "A household at {home}" }
+template "work-label-household-split" { text "{home} left" }
+template "work-label-rent-missed" { text "Rent missed on {home}" }
+template "work-label-evicted" { text "Put out of {home}" }
+template "work-label-home-furnished" { text "{home} furnished" }
+template "work-label-heir-named" { text "{person} names an heir" }
+template "work-label-home-inherited" { text "{home} inherited" }
+template "work-label-estate-sale" { text "{home} cleared and sold" }
+template "work-label-estate-bought" { text "Bought from an estate" }
+template "work-label-store-emptied" { text "The store of {home} emptied" }
+template "work-label-fair-trade" { text "The largest deal between two people: {col}" }
+template "work-label-sell" { text "The largest sale to a shop: {col}" }
+template "work-label-buy" { text "The largest purchase from a shop: {col}" }
+template "work-label-fact-sold" { text "The dearest fact: {col}" }
+template "work-label-nerve-broken" { text "{person}'s nerve broke" }
+template "work-label-lifestyle-earned" { text "The first {lifestyle}" }
+template "work-label-lifestyle-lost" { text "{lifestyle} no longer" }
+template "work-label-outing-broken" { text "A plan that came to nothing" }
+template "work-label-spar" { text "A practice bout" }
+template "work-label-feast-alone" { text "{feast} alone" }
+template "work-label-grief" { text "{person} mourned" }
+template "work-label-vista-found" { text "A view found" }
+
+// What stands in a work's name where the record does not say which one.
+template "work-noun-something" { text "something" }
+template "work-noun-home" { text "a home" }
+template "work-noun-someone" { text "someone" }
+template "work-noun-name" { text "a name" }
+template "work-noun-habit" { text "a habit" }
+template "work-noun-chest" { text "a chest" }
+template "work-noun-hidden-water" { text "A hidden water" }
+template "work-noun-feast" { text "A feast day" }
+template "work-noun-work" { text "work" }
+
+// ── The figures a notable work's sheet gives of the rule behind it ──
+
+template "works-stands" { text "{skill} of 1000 in {craft} {when}" }
+template "works-bites-share" { text "{share} of what bites in {water}" }
+template "works-bites-fishing" { text "fishing {level} or better" }
+template "works-bites-hours" { text "between {from}:00 and {to}:59" }
+template "works-bites-weather" { text "in {weather} weather" }
+template "works-bites-bait" { text "on {bait}" }
+template "works-bites-rod" { text "on a rod that can hold it" }
+template "works-hours" { text "{count} hour"; many "{count} hours" }
+template "works-fish" { text "{count} fish" }
+template "works-water-kept" { text "{hours} fished in {water} {when}, {empty} of them for nothing; {landed} of this rarity landed" }
+template "works-water-named" { text "; {fish} hooked {times}, lost {lost} and landed {landed}" }
+template "works-catch-grade" { text "grade I, one better for each {step} of fishing past {level}, one for each step of the rod, and one more {luck} of the time; a trophy is grade V" }
+template "works-fight" { text "{count} round, and the line must hold in it. A round holds {even} of the time, more by a thousandth for each point of fishing and by {rod} for each step of the rod, less by the fish's strength of {strength}; never under {floor} nor over {cap}"; many "{count} rounds, and the line must hold in every one. A round holds {even} of the time, more by a thousandth for each point of fishing and by {rod} for each step of the rod, less by the fish's strength of {strength}; never under {floor} nor over {cap}" }
+template "works-odds" { text "{stands}: with a bare line {round} a round, {all} to land it" }
+template "works-hand-best" { text "; their best {fish} is grade {grade}, worth {worth} at a shop" }
+template "works-finding-water" { text "a search of the place turns it up {share} of the time, more by a thousandth for each point of searching or of fishing, whichever is better" }
+template "works-who-knows" { text "{knowing} of {count} person {when}"; many "{knowing} of {count} people {when}" }
+template "works-water-given" { text "{hours} fished and {fish} landed {when}" }
+template "works-purse" { text "{col} {when}" }
+template "works-grade-suffix" { text ", grade {grade}" }
+template "works-sale-uncounted" { text "loot, food or stock by the count; the chronicle keeps what the shop paid or was paid for it, and not what it was" }
+template "works-finest" { text "grade {grade}; no one in this world had made anything of the craft above grade {below} before, and a shop's plain work is grade {plain}" }
+template "works-piece" { text "{piece} · grade {grade} ({word}) · {count} hand since{kills}"; many "{piece} · grade {grade} ({word}) · {count} hands since{kills}" }
+template "works-piece-kills" { text " · {kills} killed with it" }
+template "works-made-lot" { text "{lot} · its story is its own sheet's" }
+template "works-take-apart" { text "the piece is destroyed; how it is made is learned {base} of the time, more by a thousandth for each point of the craft over the recipe's difficulty, and never less than {floor}. {outcome}" }
+template "works-take-apart-learned" { text "It was learned." }
+template "works-take-apart-nothing" { text "Nothing was learned." }
+template "works-prosthetic-fee" { text "{fee}, or as much of it as the patient had" }
+template "works-batch" { text "grade {grade} ({word})" }
+template "works-key-got" { text "{origin} · got {share} of the time" }
+template "works-key-harvest" { text ", and only when the fight leaves the {part} {state}" }
+template "works-key-said" { text "{key} · {said}" }
+template "works-chest-search" { text "a search of the place by someone with searching {level} or better" }
+template "works-chest-any" { text "any search of the place turns it up" }
+template "works-recipes" { text "{count} recipe"; many "{count} recipes" }
+template "works-terms-rent" { text "{col} a week" }
+template "works-terms-price" { text "{col} outright" }
+template "works-place" { text "{name} · {rung} · {terms} · comfort {comfort} · {count} bed"; many "{name} · {rung} · {terms} · comfort {comfort} · {count} beds" }
+template "works-estate-sale" { text "what was kept there is sold in the town at {share} of its price for {count} day"; many "what was kept there is sold in the town at {share} of its price for {count} days" }
+template "works-at-breaking" { text "{stress} at {value}; a nerve breaks at {at}" }
+template "works-between-outing" { text "an outing kept" }
+template "works-between-feast" { text "a feast day kept in company" }
+template "works-between-spar" { text "a practice bout" }
+template "works-between-treated" { text "a wound treated" }
+template "works-between-view" { text "a view found" }
+template "works-between-times" { text "{what} ×{count}" }
+template "works-pastime-day" { text "{pastime} (day {day})" }
+template "works-last-pastimes" { text "of their last pastimes: {pastimes}" }
+template "works-done-nothing" { text "nothing the chronicle kept" }
+template "works-not-mended-dead" { text "not mended: they died first" }
+template "works-not-mended" { text "not mended {when}; stress stands at {stress}" }
+template "works-name" { text "{name} · {describe}" }
+template "works-holders" { text "{holders} of {count} person"; many "{holders} of {count} people" }
+template "works-grief-cost" { text "{value} of stress" }
+template "works-grief" { text "{condition}; stress does not fade for {count} day"; many "{condition}; stress does not fade for {count} days" }
+template "works-bout-decided" { text "decided by a clean blow" }
+template "works-bout-called" { text "called with no clean blow landed" }
+template "works-view" { text "{name} · {describe} · best {best}" }
+template "works-recipe" { text "{made} · {craft} · at the {station} · {rarity} work · difficulty {difficulty} · {count} minute"; many "{made} · {craft} · at the {station} · {rarity} work · difficulty {difficulty} · {count} minutes" }
+template "works-recipe-grade" { text "grade I, and one better for each {step} of the craft over the difficulty of {difficulty}, moved by the station it is made at; never more than {count} grade above its main ingredient"; many "grade I, and one better for each {step} of the craft over the difficulty of {difficulty}, moved by the station it is made at; never more than {count} grades above its main ingredient" }
+template "works-shop-none" { text "no shop does work of this rarity" }
+template "works-shop-does" { text "a shop will do this work" }
+template "works-book-of" { text "a book of {craft}{hand}" }
+template "works-book-hand" { text " for a hand of {level} or better" }
+template "works-book-copies" { text "{count} copy in the world"; many "{count} copies in the world" }
+template "works-book-any-copies" { text "any number of copies" }
+template "works-book-price" { text "{price} in a shop" }
+
+// ── What happened to a thing, in order: how it was made, passed on, fought with, and where it rests ──
+
+template "things-at" { text " at {place}" }
+template "things-had-drank" { text "drank" }
+template "things-had-ate" { text "ate" }
+template "things-had-used" { text "used" }
+template "things-it" { text "it" }
+template "things-one-of-it" { text "one of it" }
+template "things-all-of-it" { text "all of it" }
+template "things-some-of-it" { text "{qty} of it" }
+template "things-made-batch" { text "{maker} took {what} from a batch that had stood{at}" }
+template "things-made" { text "{maker} made {what}{at}{station}" }
+template "things-made-station" { text ", at the {station}" }
+template "things-made-grade" { text ": {word} work, grade {grade}." }
+template "things-reach" { text " Their {craft} reached {word} ({reach} of 1000) in this work against the {difficulty} the recipe asks, and a grade is won for each {step} over: grade {grade}." }
+template "things-moved" { text " Where it was made moved that to grade {grade}." }
+template "things-main-grade" { text " Its main ingredient was grade {grade}." }
+template "things-of-any" { text "{count} of any {group}" }
+template "things-took" { text " It took {list}." }
+template "things-main-lot" { text " Its main ingredient was {lot}." }
+template "things-key-origin" { text " {key} is {origin}" }
+template "things-key-taken" { text "; {who} had come away from {place} with one on day {day}." }
+template "things-order" { text " It was made to {customer}'s order." }
+template "things-order-terms" { text " It was made to {customer}'s order: they handed over {materials} and were to pay {payment}." }
+template "things-also-first" { text " It was the first {name} anyone in this world had made." }
+template "things-also-finest" { text " Nothing of its craft in this world had yet been as good." }
+template "things-also-rare" { text " It is work of a kind no shop sells." }
+template "things-also-masterwork" { text " It is a masterwork." }
+template "things-also-fitted" { text " It was fitted to {patient} where a part had been lost." }
+template "things-bought" { text "{who} bought it from a shop{at} for {col}." }
+template "things-kit" { text "{who} had it from the first day." }
+template "things-won" { text "It fell from {monster} in a fight{at}. {credit}{chips}" }
+template "things-won-took" { text "{who} did most to win it, and took it." }
+template "things-won-went" { text "{claimant} did most to win it, and it went to {who}." }
+template "things-prize" { text "It was the prize for the last blow against {boss}: {who} struck it{at}." }
+template "things-reward-quest" { text "{who} was given it{at} for the quest {quest}." }
+template "things-reward-errand" { text "{who} was given it{at} for an errand run." }
+template "things-chest" { text "{who} found it in {chest}{at}." }
+template "things-moment" { text "{who} kept it from {title}{at}. {describe}" }
+template "things-came-on" { text "{who} came on it{at}." }
+template "things-written" { text "{who} wrote it{at}." }
+template "things-unknown-by" { text "{who} came by it; how was not kept." }
+template "things-unknown" { text "Nothing was kept of how it came into the world." }
+template "things-someone" { text "Someone" }
+template "things-sold" { text "{giver} sold it to {taker} for {col}{at}." }
+template "things-traded" { text "{giver} traded it to {taker}{at}{for}." }
+template "things-traded-for" { text " for {goods}" }
+template "things-given" { text "{giver} gave it to {taker}{at}." }
+template "things-lent" { text "{giver} lent it to {taker}{at}, to be given back." }
+template "things-returned" { text "{giver} gave it back to {taker}{at}." }
+template "things-delivered" { text "{giver} handed it over to {taker}{at}, the work that was asked for done." }
+template "things-for-work" { text "{giver} handed it to {taker}{at} to be worked on." }
+template "things-picked-up" { text "{taker} picked it up{at}{lain}." }
+template "things-lain" { text ", where it had lain since day {day}" }
+template "things-estate" { text "{taker} bought it for {col}{at} from the sale of what {of} left." }
+template "things-from-group" { text "{taker} took it from {group} store{at}." }
+template "things-from-home" { text "{taker} took it out of a home{at}." }
+template "things-passed-unknown" { text "It passed from {giver} to {taker}{at}; how was not kept." }
+template "things-came-to-have" { text "{taker} came to have it{at}." }
+template "things-left-fell" { text "It lay where {who} fell{at}, with nobody to carry it out." }
+template "things-left" { text "{who} left it lying{at}." }
+template "things-stored" { text "{who} put it in {group} store{at}." }
+template "things-a-home" { text "a home" }
+template "things-stood" { text "{who} stood it in {home}{at}." }
+template "things-put-by" { text "{who} put it by in {home}{at}." }
+template "things-taken-apart" { text "{who} took it apart{at} to learn how it was made, and {learned}. It is gone." }
+template "things-learned" { text "learned it" }
+template "things-learned-nothing" { text "learned nothing" }
+template "things-sold-shop" { text "{who} sold it to a shop{at} for {col}." }
+template "things-knocked-off" { text "It was knocked from {who} in a fight{at}, and is gone." }
+template "things-gone-unknown" { text "It went out of the world in {who}'s hands; how was not kept." }
+template "things-temper-for" { text " for {customer}" }
+template "things-temper-shop-won" { text "{who} had a shop's smith temper it to +{plus}{at}." }
+template "things-temper-shop-failed" { text "{who} paid a shop's smith to temper it to +{plus}{at}, and the attempt failed: what went in was spent." }
+template "things-temper-won" { text "{who} tempered it to +{plus}{at}{whose}." }
+template "things-temper-failed" { text "{who} tried to temper it to +{plus}{at}{whose}, and the attempt failed: what went in was spent." }
+template "things-mend-times" { text " {times} times" }
+template "things-mend-shop" { text "{who} had a shop mend it{often}{at}." }
+template "things-mend" { text "{who} mended it{often}{at}." }
+template "things-carried" { text "carried it" }
+template "things-wore" { text "wore it" }
+template "things-had" { text "had it" }
+template "things-fought-boss" { text "{who} {carried} against {boss}{at}, and the boss fell." }
+template "things-fought" { text "{who} {carried} into a fight against {enemy}{at}: {result}." }
+template "things-result-won" { text "it was won" }
+template "things-result-fled" { text "it was run from" }
+template "things-result-lost" { text "it was lost" }
+template "things-result-stalemate" { text "nothing was settled" }
+template "things-kills-in-it" { text " {kills} fell to {who} in it." }
+template "things-in-hand" { text ", in hand" }
+template "things-worn" { text ", worn" }
+template "things-worn-lost" { text ", worn where a part was lost" }
+template "things-rests-with" { text "{when} it is {who}'s{how}." }
+template "things-rests-dead" { text "{when} it is with {who}, who is dead." }
+template "things-rests-lying-fell" { text "{when} it lies at {place}, where {who} fell." }
+template "things-rests-lying" { text "{when} it lies at {place}." }
+template "things-rests-group" { text "In {group} store." }
+template "things-rests-standing" { text "{when} it stands in {home} at {place}." }
+template "things-rests-gone" { text "{when} it is gone." }
+template "things-kills-all" { text "{kills} fell to it in all, in fights kept and not." }
+template "things-sum-made" { text "made by {who} on day {day}" }
+template "things-sum-bought" { text "bought by {who} on day {day}" }
+template "things-sum-kit" { text "{who}'s from the first day" }
+template "things-sum-won" { text "won from {from} on day {day}" }
+template "things-sum-prize" { text "the prize for the last blow against {boss}" }
+template "things-sum-reward" { text "given to {who} for a quest on day {day}" }
+template "things-sum-chest" { text "found in a chest by {who} on day {day}" }
+template "things-sum-found" { text "found by {who} on day {day}" }
+template "things-sum-written" { text "written by {who} on day {day}" }
+template "things-sum-hands" { text "passed through {hands} hands" }
+template "things-sum-tempered" { text "tempered to +{plus}" }
+template "things-sum-fights" { text "carried into {count} kept fight"; many "carried into {count} kept fights" }
+template "things-sum-fall" { text "at the fall of {boss}" }
+template "things-sum-now" { text "now {who}'s" }
+template "things-sum-last" { text "last {who}'s" }
+template "things-sum-lying" { text "lying at {place}{fell}" }
+template "things-sum-where-fell" { text " where {who} fell" }
+template "things-sum-standing" { text "standing in {home}" }
+template "things-sum-gone" { text "gone" }
+template "things-lot-caught" { text "{event} It came out of the water at grade {grade}, {word}." }
+template "things-lot-sold-to" { text "{giver} sold {some} to {taker} for {col}{at}." }
+template "things-lot-traded" { text "{giver} traded {some} to {taker}{at}{deal}." }
+template "things-lot-deal" { text ", in a deal that brought {goods}" }
+template "things-lot-delivered" { text "{giver} handed {some} over to {taker}{at}, whose order it was made to." }
+template "things-lot-given" { text "{giver} gave {some} to {taker}{at}." }
+template "things-lot-passed" { text "{giver} passed {some} to {taker}{at}." }
+template "things-lot-used" { text "{who} {had} {amount}{at}." }
+template "things-effect-taste" { text " It tasted to them nearly like home." }
+template "things-effect-fine-meal" { text " It was a meal they would still be describing a week later." }
+template "things-effect-saved" { text " They were nearly gone, and it was what kept them alive." }
+template "things-effect-turned" { text " The fight went the other way." }
+template "things-effect-ran-out" { text " It was the last they had, and they reached for more." }
+template "things-lot-sold-shop" { text "{who} sold {some} to a shop{at}." }
+template "things-lot-into" { text "{who} made {lot} with it{at}." }
+template "things-strip-row" { text "{thing}: {summary}." }
+template "things-strip-more" { text "And {count} more, each on the sheet of whoever made or carried it." }
+template "things-strip-note" { text "The few made, won and found things of this stretch with the most happening to them: changes of hands, temperings, kept fights, a boss's fall, someone's supper. Each opens its own story, in order." }
+
+// ── Counted nouns the rules codex uses: a number and what it counts ──
+
+template "codex-and-more" { text " · and {count} more" }
+template "count-band" { text "{count} band"; many "{count} bands" }
+template "count-day" { text "{count} day"; many "{count} days" }
+template "count-hand" { text "{count} hand"; many "{count} hands" }
+template "count-level" { text "{count} level"; many "{count} levels" }
+template "count-more-group" { text "{count} more group"; many "{count} more groups" }
+template "count-part" { text "{count} part"; many "{count} parts" }
+template "count-point" { text "{count} point"; many "{count} points" }
+template "count-relationship-rule" { text "{count} relationship rule"; many "{count} relationship rules" }
+template "count-tick" { text "{count} tick"; many "{count} ticks" }
+template "count-time" { text "{count} time"; many "{count} times" }
+template "count-upkeep" { text "{count} upkeep"; many "{count} upkeeps" }
+template "count-enemy" { text "{count} enemy"; many "{count} enemies" }
+template "count-stage" { text "{count} stage"; many "{count} stages" }
+
+// Words run together as a list: "a", "a and b", "a, b and c".
+template "list-and" { text "{rest} and {last}" }
+
+// ── The rules codex: how a quantity, a condition and an effect of the fight rules are put in words ──
+// Each template is filled with the prose of its parts, so the terms inside it stay links.
+
+template "codex-q-stacks" { text "stacks of {status}" }
+template "codex-q-part-condition" { text "worst {tag} part's condition" }
+template "codex-q-part-integrity" { text "weakest {tag} part's integrity" }
+template "codex-q-count" { text "combatants counted" }
+template "codex-q-ticks-since" { text "ticks since {moment}" }
+template "codex-q-confidence" { text "confidence in {fact}" }
+template "codex-q-threat-eta" { text "ticks to the next incoming blow" }
+template "codex-q-of-actor" { text "the user's {quantity}" }
+template "codex-q-proficiency" { text "weapon {proficiency}" }
+template "codex-q-retreat" { text "its retreat threshold" }
+template "codex-q-potion" { text "its drinking threshold" }
+template "codex-q-threat" { text "damage taken from them" }
+template "codex-q-distance" { text "distance in bands" }
+template "codex-q-threat-read" { text "read of the incoming blow (0–3)" }
+template "codex-q-tide" { text "the tide for its side" }
+template "codex-q-watched-read" { text "read of a blow at someone else (0–3)" }
+template "codex-p-within" { text "within {bands}" }
+template "codex-p-below" { text "{left} below {right}" }
+template "codex-p-at-most" { text "{left} at most {right}" }
+template "codex-p-exactly" { text "{left} exactly {right}" }
+template "codex-p-at-least" { text "{left} at least {right}" }
+template "codex-p-above" { text "{left} above {right}" }
+template "codex-p-not" { text "not ({predicate})" }
+template "codex-p-and" { text " and " }
+template "codex-p-or" { text "({predicates})" }
+template "codex-p-or-between" { text " or " }
+template "codex-p-knows" { text "knows {fact}" }
+template "codex-p-exposed" { text "an unarmored {tag}part is exposed" }
+template "codex-p-exposed-tag" { text "{tag} " }
+template "codex-p-in-range" { text "an enemy is {within}" }
+template "codex-p-ready" { text "{ability} is ready" }
+template "codex-p-opening" { text "an enemy {within} is open" }
+template "codex-p-believes" { text "believes {fact} is {value}" }
+template "codex-p-expects" { text "expects a {tag} move" }
+template "codex-p-leads" { text "leads its side" }
+template "codex-p-ally-shaken" { text "an active companion is shaken or broken" }
+template "codex-p-awaiting-switch" { text "a heard switch invitation is still pending" }
+template "codex-p-switch-opening" { text "a timely switch leaves an opening for a full technique" }
+template "codex-e-self" { text " (self)" }
+template "codex-e-power-weapon" { text "{share} weapon" }
+template "codex-e-power-share" { text "{share} of {power}" }
+template "codex-e-damage-channel" { text "{power} {channel} damage" }
+template "codex-e-damage" { text "{power} damage" }
+template "codex-e-accuracy" { text ", accuracy {accuracy}" }
+template "codex-e-penetration" { text ", ignores {share} of armor" }
+template "codex-e-unavoidable" { text ", unavoidable" }
+template "codex-e-on-hit" { text "; on hit: {effects}" }
+template "codex-e-gauge-share" { text "{share} of maximum {gauge}{on}" }
+template "codex-e-gauge-const" { text "{value} {gauge}{on}" }
+template "codex-e-gauge-by" { text "{gauge} changes by {amount}{thousandths}{on}" }
+template "codex-e-thousandths" { text " thousandths of maximum" }
+template "codex-e-strain" { text "adds {amount} stress{on}" }
+template "codex-e-ease" { text "eases {amount} stress{on}" }
+template "codex-e-switch" { text "calls a companion into the opening; timing improves with fights together" }
+template "codex-e-cover" { text "stands over a fallen companion for {ticks}" }
+template "codex-e-treat" { text "treats {class}{on}" }
+template "codex-e-apply" { text "applies {status}{stacks}{lasting}{on}" }
+template "codex-e-stacks" { text " ×{stacks}" }
+template "codex-e-for-ticks" { text " for {ticks}" }
+template "codex-e-remove" { text "removes {tag} statuses{on}" }
+template "codex-e-wound" { text "leaves {wound} on a {part} part" }
+template "codex-e-sever" { text "severs a {part} part" }
+template "codex-e-delay" { text "delays the next action by {ticks}{on}" }
+template "codex-e-hasten" { text "hastens the next action by {ticks}{on}" }
+template "codex-e-move-closer" { text "moves {bands} closer{careful}" }
+template "codex-e-move-away" { text "moves {bands} away{careful}" }
+template "codex-e-carefully" { text ", carefully" }
+template "codex-e-push" { text "pushes the target {bands}" }
+template "codex-e-pull" { text "pulls the target {bands}" }
+template "codex-e-summon" { text "summons {count} {species}" }
+template "codex-e-reveal" { text "reveals {fact}" }
+template "codex-e-trigger" { text "sets off {ability}" }
+template "codex-e-if" { text "if {when}: {then}" }
+template "codex-e-otherwise" { text "; otherwise {effects}" }
+template "codex-e-repeat" { text "{times} times: {effects}" }
+template "codex-e-flee" { text "flees the fight" }
+template "codex-e-surrender" { text "surrenders" }
+template "codex-e-stabilize" { text "stabilizes a downed combatant" }
+template "codex-e-protect" { text "takes blows aimed at the target ({status}, {ticks})" }
+template "codex-e-tempo" { text "the target acts at once" }
+template "codex-e-rearm" { text "picks a dropped weapon back up" }
+template "codex-e-rouse" { text "revives a stabilized combatant at {vitality} {gauge}" }
+template "codex-e-zone-leaves" { text "leaves {zone} where the target stands" }
+template "codex-e-zone-clears" { text "clears {zone} where the target stands" }
+template "codex-e-ground-state" { text "a ground state" }
+template "codex-e-swap" { text "swaps to another weapon" }
+template "codex-e-warn" { text "shares the user's read of every incoming blow" }
+template "codex-e-tell" { text "tells the target what the user knows, at {share} confidence" }
+template "codex-e-report-defeat" { text "reports a witnessed or credibly heard decisive defeat to allies who can hear, at {share} confidence" }
+template "codex-e-visor-up" { text "raises its visor" }
+template "codex-e-visor-down" { text "closes its visor" }
+template "codex-e-draw" { text "draws {equipment} when its hands can hold it" }
+template "codex-e-order" { text "orders allies onto the target{part}" }
+template "codex-e-order-part" { text "'s {part}" }
+
+template "codex-m" { text "{stat} {amount}{stack}" }
+template "codex-m-per-stack" { text " per stack" }
+template "codex-pm-per" { text " per {step}" }
+template "codex-pm-fight" { text "{amount} {attribute} {fight}" }
+template "codex-pm-in-a-fight" { text "in a fight" }
+template "codex-pm-nerve-shaken" { text "nerve is shaken" }
+template "codex-pm-shaken-later" { text "{nerve} {points} of stress later" }
+template "codex-pm-shaken-sooner" { text "{nerve} {points} of stress sooner" }
+template "codex-pm-lead-habit" { text "{habit} {lead}" }
+template "codex-pm-lead-skill" { text "{lead} {skill}" }
+template "codex-pm-lead-family" { text "{lead} the {family}" }
+template "codex-pm-change" { text "{lead} {by} {direction}" }
+template "codex-pm-from" { text " from {cause}" }
+template "codex-pm-at" { text " at {skill}" }
+
+template "codex-rule-per-thousand" { text "{lean} per thousand" }
+template "codex-rule-at-most-per-thousand" { text "{name}: at most {lean} per thousand" }
+template "codex-rule-below-vitality" { text " below {below} vitality" }
+template "codex-rule-precise-hits-land-easier-against" { text "precise hits land {open_crit_shift} easier against it" }
+template "codex-rule-incoming-blows-at-guard" { text " incoming blows at guard {bonus}" }
+template "codex-rule-only-actions" { text "only {intent} actions" }
+template "codex-rule-its-gauge-recovering-past-the" { text "its gauge recovering {threshold_slack} past the threshold" }
+template "codex-rule-after-it-ends-against-control" { text "{immunity} after it ends, against control of its kind" }
+template "codex-rule-severity-wound" { text "Severity {severity} wound" }
+template "codex-rule-blood-per-upkeep-until-treated" { text "{bleed} blood per upkeep until treated" }
+template "codex-rule-blood-per-upkeep-for" { text "{bleed} blood per upkeep for {upkeep}" }
+template "codex-rule-a-blow-deep-into" { text "a blow {depth_max} deep into {part}" }
+template "codex-rule-the-part-gives-less" { text "the part gives {penalty} less" }
+template "codex-rule-of-blows-that-land" { text "{struck} of blows that land" }
+template "codex-rule-of-damage-to-it-also" { text "{vital_share} of damage to it also comes off " }
+template "codex-rule-integrity-lost" { text "{wounded_at} integrity lost" }
+template "codex-rule-integrity-lost-2" { text "{crippled_at} integrity lost" }
+template "codex-rule-when-not-recognized" { text "“{text}” when not recognized" }
+template "codex-rule-the-weapon-s-target" { text "the weapon's, {target} target" }
+template "codex-rule-per-fight" { text "{charges} per fight" }
+template "codex-rule-every-toward-of-maximum" { text " every {upkeep_ticks}, toward {rest} of maximum" }
+template "codex-rule-in-coarse-bands" { text "in {health_bands} coarse bands" }
+template "codex-rule-of-what-armor-absorbs" { text "{ablation} of what armor absorbs" }
+template "codex-rule-of-what-armor-absorbs-as" { text "{transfer} of what armor absorbs, as blunt trauma" }
+template "codex-rule-of-landed-force-comes-off" { text "{poise} of landed force comes off " }
+template "codex-rule-of-a-part-s-integrity" { text "{sever_at} of a part's integrity" }
+template "codex-rule-of-damage-to-the-body" { text "{shock} of damage to the body, as " }
+template "codex-rule-each-action-teaches-of-the" { text "each action teaches {use_gain} of the proficiency still to learn" }
+template "codex-rule-tick-specificity" { text " (tick {at}, specificity {specificity})" }
+template "codex-rule-per-level-past-the-first" { text "{base}, {per_level} per level past the first" }
+template "codex-rule-gives-of-its-share" { text "gives {capacity_wounded} of its share" }
+template "codex-rule-gives-of-its-share-2" { text "gives {capacity_crippled} of its share" }
+template "codex-rule-of-the-part-s" { text "{share} of the part's " }
+template "codex-rule-replaces-a-lost-part" { text "Replaces a lost {part_tags} part." }
+template "codex-rule-after-damage-equal-to-of" { text "after damage equal to {integrity} of the part's integrity" }
+template "codex-rule-slows-its-bearer" { text "slows its bearer {encumbrance}" }
+template "codex-rule-of-the-body-plan-s" { text "{bulk} of the body plan's" }
+template "codex-rule-below-vitality-2" { text "below {share} vitality" }
+template "codex-rule-any-action" { text "any {value} action" }
+template "codex-rule-and-more" { text " · and {value} more" }
+template "codex-rule-ignores-of-danger-to-itself" { text "ignores {boldness} of danger to itself" }
+template "codex-rule-of-a-part-s-integrity-2" { text "{wounded_at} of a part's integrity lost" }
+template "codex-rule-of-a-part-s-integrity-3" { text "{crippled_at} of a part's integrity lost" }
+template "codex-rule-true-or-false-about" { text ", true or false, about {about}." }
+template "codex-rule-about-the-of" { text " about the {other} of {about}." }
+template "codex-rule-fades-a-day-unless-confirmed" { text "fades {decay_per_day} a day unless confirmed" }
+template "codex-rule-a-career-scoring-better-on" { text "a career scoring {career_margin} better on {career_reviews} reviews running" }
+template "codex-rule-below-health" { text " below {get} health" }
+template "codex-rule-one-at-a-time" { text "{name} (one at a time)" }
+template "codex-rule-of-maximum-health" { text "-{harm} of maximum health" }
+template "codex-rule-in-the-open-until-dressed" { text "{replace} in the {replace2}, open until dressed" }
+template "codex-rule-of-the-place-s-creatures" { text "{group} of the place's creatures attacks" }
+template "codex-rule-walking-or-searching-less-the" { text " + {notice_walking} walking or {notice_searching} searching, less the trap's difficulty, per thousand. Certain if anyone present believes it is set" }
+template "codex-rule-for-noticed-while-walking-it" { text " {disarm}+, for {rearm_minutes}; noticed while walking, it is walked round" }
+template "codex-rule-sprung-spotted-disarmed" { text "sprung {sprung}, spotted {spotted}, disarmed {disarmed} {when}" }
+template "codex-rule-each-armed-crossing-draws-a" { text "Each armed crossing draws a break or a hold. A level rearms below the threshold beneath it; each test grants {reprieve_minutes} minutes of reprieve. Marks remain and deepen to III." }
+template "codex-rule-a-night-s-comfort-eases" { text "A night's comfort eases {comfort_eases} per point; confiding eases {confide_eases}; camp eases {camp_eases} per hour; a quiet room eases {quiet_eases} per hour. Rallying, steady words, witnessed deeds and winning ease combat strain." }
+template "codex-rule-changes-add-up-any-one" { text "changes add up; any one trait or condition gives ±{fight_attribute_step} at most" }
+template "codex-rule-below-no-effect" { text " below −{graze_band}. No effect." }
+template "codex-rule-from-to-below-lands-at" { text " from −{graze_band} to below 0. Lands at {graze_damage} power." }
+template "codex-rule-from-to-below-lands-in" { text " from 0 to below {crit_margin}. Lands in full." }
+template "codex-rule-or-more-less-against-an" { text " {crit_margin} or more ({open_crit_shift} less against an open target). Armor covers {crit_coverage} as much; wounds go {precise_depth} as deep." }
+template "codex-rule-a-damaged-part-gives-of" { text "A damaged part: gives {capacity_wounded} of its share." }
+template "codex-rule-a-part-past-use-gives" { text "A part past use: gives {capacity_crippled} of its share and drops what it held." }
+template "codex-rule-out-of-the-fight-for" { text "Out of the fight for good. A downed combatant left untreated dies after {upkeep}." }
+template "codex-rule-seeing-a-blow-coming-evasion" { text "Seeing a blow coming: evasion {read_evasion} if timed within {read_slack}, {misread_evasion} if mistimed." }
+template "codex-rule-attack-defense-up-to-at" { text "Attack − defense ± up to {margin_spread} at random. Below −{graze_band}: miss. Below 0: graze. {crit_margin} or more: precise." }
+template "codex-rule-the-fight-s-unit-of" { text "The fight's unit of time. Upkeep comes every {upkeep_ticks}." }
+template "codex-rule-a-blow-s-damage-as" { text "A blow's damage as a share of the part's integrity; {precise_depth} for a precise hit. Depth chooses the wound." }
+template "codex-rule-how-much-a-tell-gives" { text "How much a tell gives away: 1 something is coming, 2 when, 3 what. A watcher reads specificity 1, 2 and 3 with perception {join}." }
+template "codex-rule-the-random-part-of-a" { text "The random part of a blow: up to ±{margin_spread}, fixed by the fight's seed." }
+template "codex-rule-share-of-evasion-kept-when" { text "Share of evasion kept: 100% when free, {evasion_startup} during startup, {evasion_recovery} during recovery." }
+template "codex-rule-a-blow-aimed-at-a" { text "A blow aimed at a part: the part weighs {aim_focus} in hit location, for −{aim_penalty} accuracy." }
+template "codex-rule-chance-a-piece-of-armor" { text "Chance a piece of armor is in the way at a spot; {crit_coverage} of that against a precise hit." }
+template "codex-rule-per-points" { text "1, +1 per {quality_step} points" }
+template "codex-rule-per-level-of-first-aid" { text "{hand_points} per level of first aid, up to 5 levels" }
+template "codex-rule-per-grade-above-plain-bare" { text "{kits}; {kit_per_grade} per grade above plain; bare hands 0" }
+template "codex-rule-of-the-wound-s-days" { text "{mend_share} of the wound's days undressed; {share} at quality 1 to 5" }
+template "codex-rule-cured-by-a-dressing-of" { text "{stage} ({stage2}; cured by a dressing of quality {at}+; passes unaided {at2})" }
+template "codex-rule-a-day-per-day-open" { text "{chance} a day, +{rise} per day open" }
+template "codex-rule-a-day-per-day-at" { text "{chance} a day, +{rise} per day, at quality 1 to 5" }
+template "codex-rule-light-serious-grave-of-that" { text "light {severity_share}, serious {severity_share2}, grave {severity_share3} of that chance" }
+template "codex-rule-a-poultice-ends-a-town" { text "a poultice ends {stages}; a town healer ends any stage, for a fee" }
+template "codex-rule-a-limb-wound-takes-the" { text "a limb wound takes the limb and spares the life {rot_limb} of the time; any other wound kills. Care that cannot cure the last stage in a limb amputates, which always saves the life" }
+template "codex-rule-shifts-these-odds-by-up" { text "shifts these odds by up to {karma} per thousand" }
+template "codex-rule-a-stump-loses-blood-per" { text "a stump loses {stump_bleed} blood per upkeep, of {blood}, until bound" }
+template "codex-rule-bleeding-out-with-an-unbound" { text "bleeding out with an unbound stump, or an unclotted wound losing {heavy_bleed}+ blood per upkeep" }
+template "codex-rule-at-full-blood-less-the" { text "{bleed_minutes} at full blood, less the share already lost, at least {bleed_floor}" }
+template "codex-rule-in-every-town-and-village" { text "in every town and village; dresses at quality {town_quality} and ends any infection" }
+template "codex-rule-a-visit-to-stop-a" { text "{visit_fee} a visit, +{staunch_fee} to stop a bleed, +{fee} to end an infection by stage" }
+template "codex-rule-needs-first-aid-slotted-at" { text "needs first aid slotted at level {max}+; treats anyone in their town for {practice_share} of the healer's fee" }
+template "codex-rule-per-hour-at-full-foraging" { text "{forage_per_hour} per hour; +{forage_skill} at full foraging reach; +{forage_aid} per level of first aid" }
+template "codex-rule-of-a-hunter-s-in" { text "{forage_encounters} of a hunter's in the same place" }
+template "codex-rule-every-off-the-path-of" { text "every {explore_minutes} off the path, {forage_discovery} of an explorer's chance at each, by the better of searching and foraging" }
+template "codex-rule-the-first-level-costs" { text "The first level costs {xp_first_level} " }
+template "codex-rule-each-following-cost-is-more" { text "; each following cost is {xp_growth} more than the one before, rounding down. Each level gives +{hp_per_level} maximum health." }
+template "codex-rule-experience-earned-by-winning-challenging" { text "Experience. Earned by winning challenging encounters and by discoveries ({discovery_xp} each). The first level costs {xp_first_level}; later costs grow exponentially." }
+template "codex-rule-money-everyone-starts-with" { text "Money. Everyone starts with {wallet}." }
+template "codex-rule-hit-points-outside-a-fight" { text "Hit points outside a fight: {hp_base} + {hp_per_level} per level for a player. A fight uses vitality; the share lost there is the share of health lost." }
+template "codex-rule-scale-grows-with-use-in" { text " scale ({join}). Grows with use. In a fight, {proficiency} of the combat skill counts for the weapon in hand, plus what its family has taught." }
+template "codex-rule-what-a-player-holds-true" { text "What a player holds true, with a confidence and a source (seen, told or read). At most {belief_limit}. Players act on beliefs, never on the truth." }
+template "codex-rule-use-left-in-a-piece" { text "Use left in a piece. A fight costs {wear} of the integrity lost there; mending restores it." }
+template "codex-rule-forge-work-that-raises-a" { text "Forge work that raises a weapon's plus; each plus adds attack. A try takes {minutes} minutes and materials, and can fail." }
+template "codex-rule-what-a-creature-may-leave" { text "What a creature may leave when killed, each with its own chance. Karma shifts the odds by up to {lean} per thousand." }
+template "codex-rule-level-raid-of" { text "{name}: level {raid_min_level}+, raid of {raid_min_size}+" }
+template "codex-rule-stress-from" { text "stress from {cause}" }
+template "codex-rule-habit-gain" { text "{to_lowercase} habit gain" }
+template "codex-rule-learning-of-the" { text "learning of the {to_lowercase}" }
+template "codex-rule-fatigue-per-hour-this-stat" { text "fatigue per hour × this stat: hunting {hunt_fatigue}, exploring {explore_fatigue}, travelling {travel_fatigue}, of 1000. Hunts are planned to stay under {fatigue_penalty_at}{fatigue_stamina}" }
+template "codex-rule-an-hour-of-rest-clears" { text "an hour of rest clears {rest_fatigue_per_hour} fatigue × this stat" }
+template "codex-rule-of-rest-restores-full-health" { text "{rest_full_hp_minutes} of rest restores full health; each hour restores its share × this stat" }
+template "codex-rule-daily-each-tended-wound-closes" { text "daily: each tended wound closes {MINUTES_PER_DAY} sooner per 10% above 100%, later per 10% below" }
+template "codex-rule-bed-rest-each-hour-takes" { text "bed rest: each hour takes {positive} more off every mending wound × this stat" }
+template "codex-rule-daily-stress-this-stat" { text "daily: -{max} stress × this stat" }
+template "codex-rule-bed-rest-stress-per-hour" { text "bed rest: -{max} stress per hour × this stat" }
+template "codex-rule-each-accepted-combat-strain-this" { text "each accepted combat strain × this stat before testing, up to the gauge's {max_base}" }
+template "codex-rule-how-much-stress-puts-on" { text "How much stress {cause} puts on a person." }
+template "codex-rule-strain-from-this-stat-a" { text "strain from {cause} × this stat. A reprieve blocks new strain" }
+template "codex-rule-nerve-thresholds-shift-by-this" { text "nerve thresholds ({join}) shift by this stat, within 1 to 100" }
+template "codex-rule-at-or-above-this-by" { text "at or above this ({stress_shaken} by default) a person leaves a fight at {shaken_retreat} of their usual retreat share" }
+template "codex-rule-warmth-gained-toward-someone-this" { text "warmth gained toward someone × this stat ({relationship} give warmth, at most {affinity} for {name}). Warmth lost is not scaled" }
+template "codex-rule-each-point-adds-to-the" { text "each point adds {persuasion_weight} to the worth of a proposal they send; one is accepted at {proposal_threshold} or more" }
+template "codex-rule-how-fast-work-at-goes" { text "How fast work at {id} goes." }
+template "codex-rule-searching-a-field-takes-a" { text "searching a field takes {explore_minutes}, a dungeon {dungeon_explore_minutes} ÷ this stat" }
+template "codex-rule-how-fast-takes-hold-with" { text "How fast {to_lowercase} takes hold with each use." }
+template "codex-rule-points-added-to-for-a" { text "Points added to {name} for a fight." }
+template "codex-rule-how-fast-practice-at-becomes" { text "How fast practice at {id} becomes proficiency." }
+template "codex-rule-a-won-encounter-teaches-up" { text "a won encounter teaches up to {combat_skill_gain} of the proficiency still to learn × this stat, while slotted" }
+template "codex-rule-an-hour-hunting-or-exploring" { text "an hour hunting or exploring teaches up to {searching_skill_gain} of the proficiency still to learn × this stat, while slotted" }
+template "codex-rule-a-repair-teaches-of-the" { text "a repair teaches {smithing_skill_gain} of the proficiency still to learn, an upgrade try as much per plus tried ({time} over on success), × this stat, while slotted" }
+template "codex-rule-how-fast-fighting-with-the" { text "How fast fighting with the {to_lowercase} becomes proficiency." }
+template "codex-rule-each-action-in-a-fight" { text "each action in a fight with one teaches {use_gain} of the family proficiency still to learn × this stat" }
+template "codex-rule-each-point-is-to-the" { text "each point is +{pack_per_carry} to the pack's {pack_places} places, never under 1. A place holds 1 spare item, {stack} of a stack, {remedy} of one remedy or field tool, {stock} units of bulk stock, or {parts} made parts" }
+template "codex-rule-each-point-is-beliefs-over" { text "each point is {belief_capacity_step} beliefs over the base {belief_limit}, up to {MAX_BELIEFS}" }
+template "codex-rule-each-point-takes-off-a" { text "each point takes {haggle_step} off a vendor's price and adds as much to what it pays" }
+template "codex-rule-how-far-proficiency-at-reaches" { text "How far proficiency at {id} reaches." }
+template "codex-rule-how-much-finds-or-makes" { text "How much {id} finds or makes." }
+template "codex-rule-how-much-more-eases-a" { text "How much more {to_lowercase} eases a person." }
+template "codex-rule-how-much-more-a-dish" { text "How much more a dish of {name} pleases a person." }
+template "codex-rule-at-the-end-at-the" { text "{at_low} at the {low} end, {at_high} at the {high} end" }
+template "codex-rule-a-proposal-is-accepted-at" { text "a proposal is accepted at {proposal_threshold} or more" }
+template "codex-rule-drinks-a-draught-in-a" { text "drinks a draught in a fight below a share of health: {eval}" }
+template "codex-rule-turns-back-after-an-encounter" { text "turns back after an encounter when anyone in the group is below a share of health: {eval}{flee_share}" }
+template "codex-rule-avoids-places-believed-more-than" { text "avoids places believed more than this many levels above their own, and leaves a group going there: {level}{weighed}" }
+template "codex-rule-each-along-the-axis-cancels" { text "each 10% along the axis cancels one level of believed danger at a known hunting ground. Weighed by: {weighed}" }
+template "codex-rule-a-call-to-join-a" { text "a call to join a raid is worth less by {worth}; {needed}" }
+template "codex-rule-a-call-to-join-a-2" { text "a call to join a raid is worth {worth}; {needed}" }
+template "codex-rule-warmth-toward-whoever-took-the" { text "warmth toward whoever took the last blow on a floor boss falls by {point}" }
+template "codex-rule-an-exchange-commission-or-escort" { text "an exchange, commission or escort offered to them is worth more by {eval}; {needed}" }
+template "codex-rule-a-fact-given-away-in" { text "a fact given away in an exchange counts as costing them a share of its price: {ends}" }
+template "codex-rule-what-they-will-share" { text "what they will share: {said}" }
+template "codex-rule-keeping-a-commitment-is-worth" { text "keeping a commitment is worth {obligation_base}, and more by {weight}, against whatever else they could be doing" }
+template "codex-rule-staying-with-a-party-headed" { text "staying with a party headed elsewhere than their own plan is worth more by {weight}" }
+template "codex-rule-trust-gained-from-what-someone" { text "trust gained from what someone does is {into}; trust lost is {into2}" }
+template "codex-rule-trust-in-someone-not-met" { text "trust in someone not met that day fades by {fades}" }
+template "codex-rule-how-many-people-they-talk" { text "how many people they talk with at one tavern sitting: {partners}" }
+template "codex-rule-an-offer-of-friendship-a" { text "an offer of friendship, a party or a meeting is worth {worth}; {needed}" }
+template "codex-rule-only-from-along-the-axis" { text "only from {offer_trait_threshold} along the axis: " }
+template "codex-rule-up-to-at-the-end" { text ", up to {most} at the {low} end" }
+template "codex-rule-open-only" { text "open only {curve}: " }
+template "codex-rule-a-career-is-left-for" { text ". A career is left for one scoring {career_margin} higher at {career_reviews} reviews running" }
+template "codex-rule-work-in-hand-is-dropped" { text ". Work in hand is dropped for work scoring {method_margin} higher" }
+template "codex-rule-runs-from-to" { text "Runs from {low} (0%) to {high} (100%). " }
+template "codex-rule-read-by-a-person-s" { text "Read by a person's own decisions: {join}." }
+template "codex-rule-an-axis-is-named-once" { text " An axis is named once it stands {at} from the middle, at level {value} to {value2}." }
+template "codex-rule-each-axis-is-drawn-on" { text "each axis is drawn on arrival between {least} and {most}, most often near {usual}" }
+template "codex-rule-a-value-from-to-on" { text "A value from 0% to 100% on each of {axes}, read by a person's own decisions.{named}" }
+template "codex-rule-events-move-an-axis-by" { text "events move an axis by fixed amounts, given in its entry, at most {trait_drift_limit} from where it began; a week's drift past {trait_drift_significance} is told in their life" }
+template "codex-rule-for-techniques" { text "For {node} techniques." }
+template "codex-rule-at-level-leaves-this-permanent" { text "{Breaking} at level {level} leaves this permanent mark, deepening only to III.{name}" }
+template "codex-rule-weapon-power" { text "{amount} weapon power" }
+template "codex-rule-guard-cost" { text "{amount} guard cost" }
+template "codex-rule-startup-time" { text "{amount} startup time" }
+template "codex-rule-to-what-it-restores-and" { text "{amount} to what it restores and how long what it applies lasts" }
+template "codex-rule-against-any" { text "against any {value}" }
+template "codex-rule-starts-a-fight" { text "Starts a fight {or} " }
+template "codex-rule-chance-of-a-first-flaw" { text "{flaw_chance} chance of a first flaw or fear, then {flaw_chance2} of a second; drawn evenly from both families, at level {value} {flaw_level_two} of the time, else {value2}" }
+template "codex-rule-leftover-sheet-points-are-spent" { text "leftover sheet points are spent one purchase at a time: a new {one} {share} of the time while affordable{raise}" }
+template "codex-rule-bought-with-sheet-points-fixed" { text "Bought with sheet points, {levels}. {acts} Fixed after arrival." }
+template "codex-rule-taken-for-sheet-points-back" { text "Taken for sheet points back, {levels}. {acts} Fixed after arrival." }
+template "codex-rule-a-flaw-about-one-thing" { text "A flaw about one thing, taken for sheet points back, {levels}." }
+template "codex-rule-each-level-turns-practice-into" { text " Each level turns practice into proficiency {least} faster." }
+template "codex-rule-each-level-turns-practice-into-2" { text " Each level turns practice into proficiency {least} to {most} faster." }
+template "codex-rule-most-often-for-the" { text ", most often for the {to_lowercase} ({total})" }
+template "codex-rule-a-sheet-with-no-weapon" { text "a sheet with no weapon aptitude from its background gets one at level {value}, by the population's shares{common}{dealt}" }
+template "codex-rule-bought-with-sheet-points-for" { text "Bought with sheet points, {levels}, for one weapon type or one skill.{faster} A person's highest weapon aptitude sets their weapon type." }
+template "codex-rule-wields-and-buys-their-own" { text "wields and buys their own type first; takes another type only when its attack is more than {weapon_type_margin} higher" }
+template "codex-rule-bought-with-sheet-points-for-2" { text "Bought with sheet points, {levels}, for one kind of fight technique; one per sheet. Improves every technique of that kind by a fixed amount per level, given in its entry. Does nothing with a weapon that has no such technique." }
+template "codex-rule-bought-with-sheet-points" { text "Bought with sheet points, {levels}." }
+template "codex-rule-each-arrival-is-dealt-each" { text "each arrival is dealt each nature separately: {evil_chance} evil, {selfless_chance} selfless, {vain_chance} vain, {light_fingered_chance} light-fingered" }
+template "codex-rule-weight-points-for-levels-to" { text "weight × {steps} points for levels {value} to {value2}" }
+template "codex-rule-out-of-sheet-points-background" { text "{price}, out of {budget} sheet points{weights}. Background grants are free" }
+
+template "effect-line-from-other-draughts-meanwhile" { text "-{sick_share}% from other draughts meanwhile" }
+
+template "roster-the-gone" { text "the {part} gone" }
+template "roster-the-crippled" { text "the {part} crippled" }
+template "roster-the-hurt" { text "the {part} hurt" }
+template "roster-the-made-good" { text "the {part} made good" }
+
+template "identity-age-comfort-food" { text "{background} · age {age} · comfort food: {index}" }
+
+template "kit-durability-defense" { text "Durability {durability} / {durability2} · Defense {defense}" }
+
+template "bout-day-grade-signs-read" { text "Day {day} · {player} · {subject} · grade {grade} · {answered}/{signs} signs read" }
+template "bout-made-grade" { text " · made {qty} {name}, grade {grade}" }
+template "bout-signs-read" { text "{answered}/{signs} signs read" }
+template "bout-made-at-grade" { text " · {qty} made at grade {grade}" }
+
+template "work-row-and-traded-as-they-had" { text "{first} and {second} traded as they had agreed, {event} changing hands." }
+template "work-row-work-noun" { text "work-noun-{name}" }
+template "work-row-work-label" { text "work-label-{name}" }
+template "work-row-and-more-of-the-same" { text "And {STORY_LINES} more of the same story in the chronicle." }
+template "work-row-what-missed" { text "What {id} missed" }
+template "work-row-living-there" { text "Living there {when}" }
+template "work-row-works-proposal" { text "works-proposal-{name}" }
+
+template "sheet-row-fell-day" { text "fell day {day}" }
+template "sheet-row-below-of-its-strength" { text "Below {get} of its strength" }
+template "sheet-row-of-its-guard" { text "; {adds} of its guard {arrive}" }
+template "sheet-row-of-its-guard-for-every" { text "; {adds} of its guard {arrive} for every {adds_per} who came against it" }
+template "sheet-row-ol-class-phases-ol" { text "<ol class=\"phases\">{String}</ol>{p}" }
+template "sheet-row-ol-class-attempts-ol" { text "<ol class=\"attempts\">{String}</ol>" }
+template "sheet-row-died-day" { text "Died day {day}" }
+template "sheet-row-of-the-usual-for-its" { text "{potency}% of the usual for its kind" }
+template "sheet-row-effect-for-each-grade-above" { text "±{per_grade}% effect for each grade above or below plain" }
+template "sheet-row-per-pack-place" { text "{remedy} per pack place{to_owned}" }
+template "sheet-row-per-upgrade" { text "+{per_plus} per upgrade" }
+template "sheet-row-last-on-day-by" { text "{mended}, last on day {day} by {by}" }
+
+template "why-row-read-in-a-book" { text "read in a book{when}" }
+template "why-row-their-own-eyes" { text "their own eyes{when}" }
+template "why-row-chose-to-then" { text "{time}: chose to {method}, then {action}" }
+template "why-row-had-open-the-first-thing" { text "{time}, {who} had {courses} open{id}; the first thing they did was {action}." }
+template "why-row-it-was-a-clear-choice" { text "It was a clear choice over the next best, to {id}." }
+template "why-row-it-was-a-close-call" { text "It was a close call: the next best, to {id}, looked almost as good." }
+template "why-row-to-looked-a-little-better" { text "To {id} looked a little better, but they stayed with what they had begun: a course already under way is kept unless another is clearly better{up}." }
+template "why-row-the-next-best-to-was" { text "The next best, to {id}, was {margin} points behind ({scores})." }
+template "why-row-to-scored-points-higher" { text "To {id} scored {margin} points higher ({scores})." }
+template "why-row-a-course-already-under-way" { text "A course already under way is preferred by {held} points." }
+template "why-row-what-decided-it-most-was" { text "What decided it most was {term}." }
+template "why-row-on-this-alone-the-chosen" { text "On this alone the chosen course led by {more} points: {term}." }
+template "why-row-why-day" { text "Why · day {day}" }
+template "why-row-of-what-day-tells" { text "of what day {day} tells: {cause}" }
+template "why-row-held-since-day" { text ", held since day {day}" }
+template "why-row-this-death-followed-from-a" { text "This death followed from a false belief. {name} took {place} for {believed} and it was {actual}. It was {whose}{learned}." }
+template "why-row-data-ref" { text "data-ref=\"{key}\"" }
+template "why-row-kept-blow-by-blow" { text "Kept blow by blow: {fight}" }
+template "why-row-the-outing-they-were-on" { text "The outing they were on: {id}" }
+template "why-row-they-came-to-on" { text "They came to {place} on {at}." }
+template "why-row-they-never-reached-it-they" { text "They never reached it: they had set out from {Location} and died on the way to {place}." }
+template "why-row-they-had-not-left-since" { text "They had not left {place} since the first day." }
+template "why-row-that-was-it-was-it" { text "That {place} was {believed}, {it}; it was {level}. It was {whose}{learned}." }
+template "why-row-the-first-time-another-course" { text "The first time another course came close was {time}: to {id} looked {looked} what they had set out to do.{new}" }
+template "why-row-death-day" { text "Death · day {day}" }
+template "why-row-the-death-of" { text "The death of {name}" }
+template "why-row-died-day" { text "died day {day}" }
+
+// ── When a history stands: the end of the run, or the fall of a floor ──
+
+template "moment-end" { text "at the end of the run" }
+template "moment-floor-fell" { text "when floor {floor} fell" }
+template "moment-count-end" { text "{holders} of {count} player {ended}"; many "{holders} of {count} players {ended}" }
+template "moment-count-floor-fell" { text "{holders} of {count} player {stood} when floor {floor} fell"; many "{holders} of {count} players {stood} when floor {floor} fell" }
+template "report-told-so-far" { text "Told so far: day {day}, {when}." }

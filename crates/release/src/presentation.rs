@@ -203,13 +203,13 @@ use a2_content::telling::EVENT_WORDS;
 fn validate_telling(world: &Content, telling: &TellingPack) -> Result<(), String> {
     let words = &telling.words;
     let count = world.chronicle_kinds.len();
-    if [words.sentences.len(), words.stakes.len(), words.families.len(), words.variants.len()].iter().any(|len| *len != count) { return Err("telling parallel tables must match chronicle kinds".into()); }
+    if [words.sentences.len(), words.stakes.len(), words.families.len()].iter().any(|len| *len != count) { return Err("telling parallel tables must match chronicle kinds".into()); }
     unique("telling templates", words.templates.iter().map(|def| def.name.as_str()))?;
     if words.templates.iter().any(|def| def.text.is_empty()) { return Err("telling template has empty text".into()); }
     for kind in &world.chronicle_kinds {
         index("telling chronicle kind", kind.id.index(), count)?;
         let known: BTreeSet<_> = kind.schema.roles.iter().map(|role| role.name.as_str()).chain(kind.schema.fields.iter().map(|field| field.name.as_str())).chain(EVENT_WORDS.iter().copied()).collect();
-        for said in std::iter::once(&words.sentences[kind.id.index()]).chain(&words.variants[kind.id.index()]) {
+        for said in std::iter::once(&words.sentences[kind.id.index()]) {
             if said.is_empty() { return Err(format!("telling {} has an empty sentence", kind.name)); }
             for token in a2_content::telling::token_names(said).map_err(|()| format!("telling {} has an unclosed brace",kind.name))? {
                 if !known.contains(token) { return Err(format!("telling {} names unrecorded token {{{token}}}",kind.name)); }

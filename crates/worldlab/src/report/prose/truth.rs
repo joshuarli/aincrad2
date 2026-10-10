@@ -312,7 +312,7 @@ fn chronicle_claims(record:&Record)->Claims {
     let mut claims=Claims {beside:(0,0),company:(0,0),over:(0,0),nerve:(0,0),beside_examples:Examples::default(),company_examples:Examples::default(),over_examples:Examples::default(),nerve_examples:Examples::default()};
     // Only a kind that has a wording saying so can claim it, which keeps the reading to a few kinds.
     let words=&world.telling.words;
-    let claims_nerve:Vec<bool>=(0..content.chronicle_kinds.len()).map(|kind|words.sentences.get(kind).is_some_and(|sentence|sentence.contains(NERVE_FOUND))||words.variants.get(kind).is_some_and(|variants|variants.iter().any(|variant|variant.contains(NERVE_FOUND)))).collect();
+    let claims_nerve:Vec<bool>=(0..content.chronicle_kinds.len()).map(|kind|words.sentences.get(kind).is_some_and(|sentence|sentence.contains(NERVE_FOUND))).collect();
     let mut died=HashMap::<PlayerId,(a2_base::SimTime,a2_base::ids::LocationId)>::new();
     let mut mended_on=BTreeSet::<(PlayerId,u32)>::new();
     for event in &world.chronicle {

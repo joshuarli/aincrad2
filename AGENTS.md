@@ -180,16 +180,19 @@ crates/battlelab  battlelab CLI: scenarios, sweeps, checks, bench
 crates/cardinal   a2-cardinal: KDL → pack compiler, content ID locks
 crates/cards      a2-cards: content-card checking, schemas, prompts and imports
 crates/worldlab   worldlab CLI
-xtask/            determinism, lint-floats, lint-banned
-content/          one tree for world, battle, narration and story (KDL); see "Content tree" below
+xtask/            determinism, lint-floats, lint-banned, ci
+calibration/      baseline calibration profile, its schema and parameter catalogue
+tools/            build-time engine identity source, icon authoring scripts, release acceptance script
+content/          one tree for every pack (KDL); see "Content tree" below
   pack.kdl        the packs' name and the floors they are built from
-  rules/          world/, battle/, text/, story/: shared rules and authored observer patterns
+  rules/          world/, battle/, text/, story/, codex/, telling/: shared rules per pack and authored observer patterns
   arsenal/        one file per weapon type: techniques, tells, the plain weapon, its words
   floors/<n>/     everything of a floor: world.kdl, items.kdl, boss.kdl, bestiary/<creature>.kdl
+  apothecary/ cast/ garden/ icons/ larder/ whimsy/   floor-independent definitions
   cards/          content-card packs as received (JSON); not compiled
 tests/battle      battle scenarios and a test-only rules layer (KDL)
 tests/cards       a small card pack the card checker's tests and the pack prompt use
 tests/conformance protocol wire fixtures the protocol tests round-trip
-docs/             design
+docs/             design (README.md indexes it)
 experiments/      content overlays + batch configs for A/B runs
 ```

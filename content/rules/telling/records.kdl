@@ -17,8 +17,7 @@ template "overview-world" { text "{players} players began in {start}, with a {fl
 template "overview-world-unscathed" { text "{players} players began in {start}, with a {floor_boss} on each floor between them and the way up. {fell}, and nobody died before the end.{standing}" }
 template "overview-fell" { text "{floor} fell with {boss} on day {day}" }
 template "overview-standing" { text " Floor {floor} still stood, with {boss} behind its door." }
-template "ending-stalled" { text "{floor} remained uncleared when this run stopped at its {days}-day limit." }
-template "ending-stalled-at" { text "Floor {floor} was still to be cleared, with {boss} behind its door, when this run stopped at its {days}-day limit." }
+template "ending-stalled-at" { text "Floor {floor} was still to be cleared, with {boss} behind its door, when this run stopped at its {limit}-day limit." }
 template "overview-none-fell" { text "{floor} still stood" }
 template "overview-floor" { text "{alive} of {players} players were alive when floor {floor} fell on day {day}. {objective}" }
 template "overview-objective" { text "The objective that followed was {boss}, the {floor_boss} of {floor}." }

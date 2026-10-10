@@ -2,7 +2,7 @@
 //! prose, including mentions; the templates own its surrounding markup.
 use std::fmt::Display;
 use minijinja::context;
-use super::{Assets,sheets::Ctx};
+use super::{escape,Assets,sheets::Ctx};
 
 /// A list longer than this shows only its first `MORE_SHOWN` rows and folds the rest away.
 const MORE_AFTER:usize=6;
@@ -40,8 +40,8 @@ impl Ctx<'_> {
         let lines=|rows:&[String]|rows.iter().map(|row|format!("<div class=\"row\">{row}</div>")).collect::<String>();
         let (head,rest)=rows.split_at(MORE_SHOWN.min(rows.len()));
         let mut folded=lines(rest);
-        if total>rows.len() {folded.push_str(&format!("<div class=\"row\">and {} more not listed</div>",total-rows.len()));}
-        format!("{}{}",lines(head),self.assets.render("inline-more.html",context! {summary=>format!("and {} more",total-head.len()),said=>super::assets::html(folded)}))
+        if total>rows.len() {folded.push_str(&format!("<div class=\"row\">{}</div>",escape(&self.say_counted("sheet-more-unlisted",total-rows.len(),&[]))));}
+        format!("{}{}",lines(head),self.assets.render("inline-more.html",context! {summary=>self.say_counted("sheet-more",total-head.len(),&[]),said=>super::assets::html(folded)}))
     }
 }
 
