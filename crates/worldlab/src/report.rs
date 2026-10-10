@@ -535,9 +535,16 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     let alive=world.players.iter().filter(|player|match (tab.since,&player.life) {(_,a2_sim::state::Life::Alive)=>true,(Some(before),a2_sim::state::Life::Dead {at,..})=>*at>before.time,(None,_)=>false}).count();
     match tab.since {
         None=>{
-            let fallen:Vec<String>=floors::clears(world,content).iter().map(|clear|told_template(tab,"overview-fell",&[("{floor}",if several {format!("floor {}",clear.floor)} else {"the floor".to_owned()}),("{day}",clear.time.day().to_string())])).collect();
+            let clears=floors::clears(world,content);
+            let fallen:Vec<String>=clears.iter().map(|clear|told_template(tab,"overview-fell",&[("{boss}",btok(clear.boss)),("{floor}",if several {format!("floor {}",clear.floor)} else {"the floor".to_owned()}),("{day}",clear.time.day().to_string())])).collect();
             let fell=match fallen.as_slice() {[]=>told_template(tab,"overview-none-fell",&[("{floor}",the_floor(false))]),[one]=>one.clone(),_=>format!("{} and {}",fallen[..fallen.len()-1].join(", "),fallen[fallen.len()-1])};
-            opening.add_counts(told_template(tab,"overview-world",&[("{players}",world.players.len().to_string()),("{start}",ltok(content.population.start)),("{fell}",works::capital(&fell)),("{alive}",alive.to_string()),("{floor_boss}",wtok(Word::FloorBoss,"floor boss"))]));
+            // Where a floor still stood after others fell, the boss behind its door is the next thing in the story.
+            let standing=match floors::frontier(content,&clears).filter(|_|several&&!clears.is_empty()).and_then(|floor|floor.boss.map(|boss|(floor.number,boss))) {
+                Some((number,boss))=>told_template(tab,"overview-standing",&[("{floor}",number.to_string()),("{boss}",btok(boss))]),
+                None=>String::new(),
+            };
+            let dead=world.players.len()-alive;
+            opening.add_counts(told_template(tab,if dead==0 {"overview-world-unscathed"} else {"overview-world"},&[("{players}",world.players.len().to_string()),("{start}",ltok(content.population.start)),("{fell}",works::capital(&fell)),("{dead}",dead.to_string()),("{alive}",alive.to_string()),("{standing}",standing),("{floor_boss}",wtok(Word::FloorBoss,"floor boss"))]));
         },
         Some(before)=>{
             let objective=match floor.and_then(|floor|floor.boss) {Some(boss)=>told_template(tab,"overview-objective",&[("{boss}",btok(boss)),("{floor_boss}",wtok(Word::FloorBoss,"floor boss")),("{floor}",the_floor(false))]),None=>told_template(tab,"overview-no-objective",&[])};
@@ -590,7 +597,14 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
         // A pack that names no floors still records that its run ended in a clear.
         (FloorState::Unfinished,Some(EndReason::FloorCleared{boss}))=>format!("On day {}, the players defeated {} and cleared the floor.",world.time.day(),btok(*boss)),
         (FloorState::Unfinished,Some(EndReason::AllDead))=>format!("By day {}, every player had died. {} remained uncleared.",world.time.day(),the_floor(true)),
-        (FloorState::Unfinished,Some(EndReason::Stalled))=>format!("{} remained uncleared when this run stopped at its {}-day limit.",the_floor(true),saved.meta.day_cap),
+        (FloorState::Unfinished,Some(EndReason::Stalled))=>{
+            // The world as a whole says which floor still stood and who held it, where it has floors and some have fallen.
+            let clears=floors::clears(world,content);
+            match floors::frontier(content,&clears).filter(|_|tab.floor.is_none()&&several&&!clears.is_empty()).and_then(|floor|floor.boss.map(|boss|(floor.number,boss))) {
+                Some((number,boss))=>told_template(tab,"ending-stalled-at",&[("{floor}",number.to_string()),("{boss}",btok(boss)),("{days}",saved.meta.day_cap.to_string())]),
+                None=>told_template(tab,"ending-stalled",&[("{floor}",the_floor(true)),("{days}",saved.meta.day_cap.to_string())]),
+            }
+        },
         (FloorState::Unfinished,None)=>format!("This saved history stops on day {} while the run is still in progress.",world.time.day()),
     };
     // An attempt records which boss it was on as its value; this floor's are the ones told here.

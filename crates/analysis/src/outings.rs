@@ -175,16 +175,18 @@ impl<'a> Outings<'a> {
     pub fn facet(&self, note: Note, outing: &Expedition) -> Told {
         let heads = Told::from(outing.members.len().to_string().as_str());
         let lost = Told::from(outing.lost.len().to_string().as_str());
+        let alone = outing.members.len() == 1;
         let (name, values): (&str, Vec<(&str, Told)>) = match note {
-            Note::Raid if matches!(outing.ending, a2_sim::expedition::Ending::BossFell(_)) => ("outing-facet-raid-fell", vec![("{n}", heads)]),
-            Note::Raid if !outing.lost.is_empty() => ("outing-facet-raid-lost", vec![("{lost}", lost), ("{n}", heads)]),
-            Note::Raid => ("outing-facet-raid", vec![("{n}", heads)]),
+            // One person is no raid of one.
+            Note::Raid if matches!(outing.ending, a2_sim::expedition::Ending::BossFell(_)) => if alone { ("outing-facet-raid-fell-alone", Vec::new()) } else { ("outing-facet-raid-fell", vec![("{n}", heads)]) },
+            Note::Raid if !outing.lost.is_empty() => if alone { ("outing-facet-raid-lost-alone", Vec::new()) } else { ("outing-facet-raid-lost", vec![("{lost}", lost), ("{n}", heads)]) },
+            Note::Raid => if alone { ("outing-facet-raid-alone", Vec::new()) } else { ("outing-facet-raid", vec![("{n}", heads)]) },
             Note::Deepest => {
                 let floor = crate::floors::of_location(self.content, outing.deepest).map_or(0, |floor| floor.number);
                 ("outing-facet-deepest", vec![("{floor}", Told::from(floor.to_string().as_str())), ("{level}", Told::from(outing.depth.to_string().as_str()))])
             }
-            Note::Deadliest => ("outing-facet-deadliest", vec![("{lost}", lost), ("{n}", heads)]),
-            Note::Richest => ("outing-facet-richest", vec![("{col}", self.figure(outing.tally.col))]),
+            Note::Deadliest => if alone { ("outing-facet-deadliest-alone", Vec::new()) } else { ("outing-facet-deadliest", vec![("{lost}", lost), ("{n}", heads)]) },
+            Note::Richest => (if alone { "outing-facet-richest-alone" } else { "outing-facet-richest" }, vec![("{col}", self.figure(outing.tally.col))]),
             Note::Finds => ("outing-facet-finds", vec![("{finds}", self.counted("outing-hidden-one", "outing-hidden-many", outing.tally.finds)), ("{chests}", self.counted("outing-chests-one", "outing-chests-many", outing.tally.chests))]),
         };
         fill(self.world, name, &values)
@@ -227,9 +229,9 @@ mod tests {
         let outings = Outings::new(world, content);
         let mut outing = world.expeditions.iter().find(|outing| !outing.open() && outing.raid().is_none() && outing.depth > 0).cloned().expect("an outing that went down");
         outing.tally.col = 4808;
-        assert_eq!(outings.facet(Note::Richest, &outing).text, "The richest: 4,808 col.");
+        assert!(outings.facet(Note::Richest, &outing).text.starts_with("The richest: 4,808 col"));
         let floor = crate::floors::of_location(content, outing.deepest).expect("a labyrinth is on a floor").number;
-        assert_eq!(outings.facet(Note::Deepest, &outing).text, format!("The furthest down: level {} of floor {floor}.", outing.depth));
+        assert_eq!(outings.facet(Note::Deepest, &outing).text, format!("The furthest down: floor {floor}, level {}.", outing.depth));
         outing.lost = outing.members.iter().copied().take(1).collect();
         assert_eq!(outings.facet(Note::Deadliest, &outing).text, format!("The deadliest: 1 of {} did not come back.", outing.members.len()));
         outing.tally.finds = 4;

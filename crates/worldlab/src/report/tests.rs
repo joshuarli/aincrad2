@@ -2215,7 +2215,7 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     assert_eq!(pager(&html),[pager_entry("world","World","day 9",true),pager_entry("floor-1","Floor 1","cleared day 5",false),pager_entry("floor-2","Floor 2","unfinished · day 9",false)].map(|(key,name,note,_)|{let shown=key=="floor-2";(key,name,note,shown)}));
     let (_,story)=tab_panels(&html,"floor-2");let told=unlinked(story);
     let (_,world)=tab_panels(&html,"world");let whole=unlinked(world);
-    assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("The world remained uncleared when this run stopped at its 10-day limit."),"{whole}");
+    assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("Floor 2 was still to be cleared, with ")&&whole.contains(" behind its door, when this run stopped at its 10-day limit."),"{whole}");
     assert!(told.contains("A history of 6 players through day 9, with floor 2 still standing.")&&told.contains("Floor 2 remained uncleared when this run stopped at its 10-day limit."),"{told}");
     let bosses=entry_in(&html,"floor-2","directory-floor");
     assert!(bosses.contains("<small>Floor boss · fell day 5</small>")&&bosses.contains("<h4>Floor 2</h4>")&&bosses.contains("<small>Floor boss · standing</small>"));

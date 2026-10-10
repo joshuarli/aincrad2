@@ -8,7 +8,7 @@ template "outing-how-leading" { text "leading a party of {size}" }
 template "outing-how-party" { text "with {leader}'s party of {size}" }
 template "outing-how-raid" { text "on the raid against {boss}" }
 template "outing-how-raid-of" { text "on the raid against {boss}, led by {leader}" }
-template "outing-where-deep" { text "{place}, level {level} of the labyrinth" }
+template "outing-where-deep" { text "{place}, on level {level}" }
 
 // A lone outing in a list names who went, since "alone" alone would leave them unnamed.
 template "outing-heading-alone" { text "{leader}: {outing}" }
@@ -98,11 +98,16 @@ template "outing-uneventful" { text "Out {how}{purpose}, as far as {where}: {bea
 
 // What lists an outing among the notable ones, with the figure that earned it.
 template "outing-facet-raid-fell" { text "The boss fell to a raid of {n}." }
+template "outing-facet-raid-fell-alone" { text "The boss fell to one person, who went in alone." }
 template "outing-facet-raid-lost" { text "A raid of {n}, and {lost} did not come back." }
+template "outing-facet-raid-lost-alone" { text "One person went in alone, and did not come back." }
 template "outing-facet-raid" { text "A raid of {n} went in." }
-template "outing-facet-deepest" { text "The furthest down: level {level} of floor {floor}." }
+template "outing-facet-raid-alone" { text "One person went in alone." }
+template "outing-facet-deepest" { text "The furthest down: floor {floor}, level {level}." }
 template "outing-facet-deadliest" { text "The deadliest: {lost} of {n} did not come back." }
+template "outing-facet-deadliest-alone" { text "The deadliest: the one who went did not come back." }
 template "outing-facet-richest" { text "The richest: {col} col." }
+template "outing-facet-richest-alone" { text "The richest: {col} col, all taken alone." }
 template "outing-facet-finds" { text "The most found: {finds}." }
 
 // A raid company's name and the account its sheet opens with.

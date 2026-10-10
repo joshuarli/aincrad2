@@ -354,7 +354,12 @@ impl<'a> Ctx<'a> {
             RaidOutcome::BrokeUp=>self.say_html("raid-story-broke-up",&[]),
             RaidOutcome::Mustered=>self.say_html("raid-story-mustered",&[]),
         });
-        if let Some(outing)=world.expeditions_of_raid(company.raid).find(|outing|!outing.open()) {
+        // A raid may set out more than once (to the foot of the labyrinth, then into it): the march told is the one that decided it, the one
+        // that brought the boss down or lost someone, and else the one that went furthest down. The first to come home is the earliest only
+        // where nothing separates them.
+        let decisive=world.expeditions_of_raid(company.raid).filter(|outing|!outing.open())
+            .max_by_key(|outing|(matches!(outing.ending,a2_sim::expedition::Ending::BossFell(_)),outing.lost.len(),outing.depth,std::cmp::Reverse(outing.id)));
+        if let Some(outing)=decisive {
             if let Some((_,told))=self.outings.tell(outing,None) {parts.push(self.say_html("raid-story-march",&[("{outing}",self.told(&told.text,&told.mentions))]));}
         }
         parts.join(" ")

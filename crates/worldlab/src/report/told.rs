@@ -130,7 +130,8 @@ pub(in crate::report) fn fall_said(saved:&SavedRun,fall:&episodes::Fall)->String
     if let (Some((striker,_)),Some(piece),true)=(fall.struck,fall.reward,fall.company.len()>1) {after.push(say(telling,"fall-took",&[("{striker}",ptok(striker)),("{piece}",content.items[piece.index()].name.clone())]));}
     let mut text=opening;
     if !after.is_empty() {text.push(' ');text.push_str(&say(telling,"fall-after",&[("{parts}",after.join("; "))]));}
-    if fell.is_empty() {text.push(' ');text.push_str(&say(telling,"front-banner-free",&[]));}
+    // Nobody was lost is news of a company; for one person alone it only says again that they came out.
+    if fell.is_empty()&&fall.company.len()>1 {text.push(' ');text.push_str(&say(telling,"front-banner-free",&[]));}
     text
 }
 
@@ -170,6 +171,22 @@ fn in_role(content:&a2_content::Content,event:&ChronicleEvent,role:&str)->Vec<Pl
 /// Whether a thread is told in a chapter of its own when its tab comes to it: a death, or a story of more than one line.
 pub(in crate::report) fn tellable(thread:&Thread)->bool {matches!(thread.shape,Shape::Death {..})||thread.beats.len()>=2}
 
+/// The title a march or a fall on a boss is told under, from what the boss is and how many went in: the lord of a floor is the
+/// one whose fall opens the next floor, a field boss only bars its own ground, and one person is no company. The most specific
+/// title the pack has is taken, and the kind's own where it has none of these.
+fn boss_title(saved:&SavedRun,turning:&ChronicleEvent)->Option<String> {
+    use a2_content::runtime::ChronicleName;
+    let (world,content)=(&saved.world,&saved.content);
+    let kind=content.runtime.chronicle_name(turning.kind)?;
+    if !matches!(kind,ChronicleName::BossCleared|ChronicleName::BossAttempt) {return None;}
+    let field=content.bosses.get(usize::try_from(turning.value).ok()?)?.field;
+    let alone=turning.actors.len()==1;
+    let base=format!("thread-title-{}",content.chronicle_kinds[turning.kind.index()].name);
+    [(field,alone),(field,false),(false,alone)].into_iter().filter(|(field,alone)|*field||*alone)
+        .map(|(field,alone)|format!("{base}{}{}",if field {"-field"} else {""},if alone {"-alone"} else {""}))
+        .find(|name|world.telling.template(name).is_some())
+}
+
 /// A thread's title before any two are told apart. It names the people of the role its turning point is about, in the words of the
 /// pack's title for that kind of event; a death names everyone who died in the scene.
 fn base_title(saved:&SavedRun,thread:&Thread)->String {
@@ -180,7 +197,7 @@ fn base_title(saved:&SavedRun,thread:&Thread)->String {
         return say(telling,if dead.len()>1 {"thread-title-death-many"} else {"thread-title-death"},&[("{who}",roster(telling,dead.len(),|at|named(dead[at])))]);
     }
     let turning=&world.chronicle[thread.turning.index()];
-    let title_name=format!("thread-title-{}",content.chronicle_kinds[turning.kind.index()].name);
+    let title_name=boss_title(saved,turning).unwrap_or_else(||format!("thread-title-{}",content.chronicle_kinds[turning.kind.index()].name));
     // A kind without a title of its own is told of the first person its event names.
     let Some(own)=telling.template(&title_name) else {
         return say(telling,"thread-title-other",&[("{who}",turning.actors.first().map_or_else(||"nobody".to_owned(),|id|named(*id)))]);

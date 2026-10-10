@@ -184,7 +184,9 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
     // A chapter is titled for the people of the roles its title names in the lead event, so a title for a kind may name only that kind's roles.
     for template in &templates {
         let Some(titled) = template.name.strip_prefix("thread-title-").filter(|titled| *titled != "other") else { continue };
-        let kind = world.chronicle_kinds.iter().find(|kind| kind.name == titled.strip_suffix("-many").unwrap_or(titled))
+        // A kind's title may have variants for what the record shows of the scene (`-many` for a scene with several people in the role,
+        // `-field` and `-alone` for a boss that bars only its own ground and for one person alone), so the kind is the longest name it begins with.
+        let kind = world.chronicle_kinds.iter().filter(|kind| titled == kind.name || titled.strip_prefix(kind.name.as_str()).is_some_and(|rest| rest.starts_with('-'))).max_by_key(|kind| kind.name.len())
             .ok_or_else(|| Error::new(format!("template {} is the title of no chronicle kind", template.name)))?;
         for token in template.text.split('{').skip(1).filter_map(|rest| rest.split_once('}').map(|(token, _)| token)) {
             if !kind.schema.roles.iter().any(|role| role.name == token) { return Err(Error::new(format!("title {} names {{{token}}}, which is no role of kind {}", template.name, kind.name))); }
