@@ -30,19 +30,19 @@ crime "crime" {
     // The purse a thief takes a person to carry, from what shows: col per level they have
     // reached, plus a share (permille) of what their visible weapon would fetch. A purse
     // of `theft-purse-scale` col counts as full for scoring.
-    theft-purse-per-level 10
-    theft-purse-kit-share 300
-    theft-purse-scale 400
+    theft-purse-per-level 200
+    theft-purse-kit-share 1000
+    theft-purse-scale 1000
     // Permille the chance of going unnoticed moves for each level the thief stands above
     // (or below) the person.
-    theft-level-edge 100
+    theft-level-edge 150
     // The share (permille) of the believed purse a thief reaches for, plus up to
     // `theft-need-share` more as their own purse falls from `theft-need-col` to nothing.
     // No reach is above `theft-take-cap` col or below `theft-col`.
-    theft-take-share 250
-    theft-need-share 500
-    theft-need-col 200
-    theft-take-cap 150
+    theft-take-share 100
+    theft-need-share 150
+    theft-need-col 300
+    theft-take-cap 300
 }
 
 deed "thief" { witness "actors"; unit "event"; every 1; describe "Took another person's goods."; weight 300; regard -700; news 950; decay-per-day 8; }
