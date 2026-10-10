@@ -1408,6 +1408,15 @@ The notability test for a death's stakes now follows rarity (the 12-day run has 
 Wave 2 running: P2 (episodes), P1A (redundancy policy and sheet machinery), SIM-A (C6, C5, C11), and BT (battle
 narration) from wave 0.
 
+Arbiter's read of real kept fights in `runs/ref16/r3` (21 fight sheets, program after the BT merge), for BT2: 12 of
+21 sheets say 'X was down to one head and two eyes, with one head and two eyes in working order' (also 'the kobold
+sentinel ... with no heads and no eyes in working order') for ordinary bodies where nothing was lost: the anatomy
+telling must fire only for a creature that really lost or regained a head or eye (or sight), never to state a normal
+body; 232 'took N pierce damage between blows' lines survive across those 21 fights (the folding BT measured on
+scenarios does not reach the real ones: find why, e.g. damage over time from venom or bleeding); the roster table is a
+wall ('cut on the right hand by Storm Hornet 2 of 3 x2 ...', 'wasp venom by Storm Hornet 2 of 3 x27'): fold repeats
+into counts per source, and name individual monsters ('the second hornet') the way the prose does.
+
 ### Work queue (integrator's standing order, updated at every checkpoint)
 
 Standing order (owner, 2026-10-09): do not stop improving until the owner stops the campaign; when the written plan is
