@@ -223,6 +223,13 @@ fn unspoken(kind: &a2_content::ChronicleKindDef, wordings: &[String], allowed: &
     left
 }
 
+/// The role or field a clause is about: the run of letters, digits and hyphens it begins with,
+/// as the world reads it, so a clause may go straight on in a comma, a semicolon or a space.
+fn clause_name(clause: &str) -> &str {
+    let end = clause.find(|letter: char| !(letter.is_ascii_alphanumeric() || letter == '-' || letter == '_')).unwrap_or(clause.len());
+    &clause[..end]
+}
+
 /// The names a sentence's tokens refer to: plain tokens, and the field a conditional or counted
 /// clause is about.
 fn spoken_names(said: &str) -> BTreeSet<&str> {
@@ -234,7 +241,7 @@ fn spoken_names(said: &str) -> BTreeSet<&str> {
         let token = &after[..end];
         // A clause kept for the want of a field says nothing of it.
         if !token.starts_with('!') {
-            names.insert(match token.strip_prefix(['?', '#', '<', '>', '+', '%']) { Some(clause) => clause.split([' ', ',']).next().unwrap_or(clause), None => token });
+            names.insert(match token.strip_prefix(['?', '#', '<', '>', '+']) { Some(clause) => clause_name(clause), None => token });
         }
         rest = &after[end..];
     }
@@ -253,7 +260,7 @@ fn check_tokens(source: &SourceNode, name: &str, said: &str, kind: &a2_content::
         let after = &rest[open + 1..];
         let end = after.find(['{', '}']).ok_or_else(|| source.error(format!("sentence {name} has an unclosed brace")))?;
         let token = &after[..end];
-        let token = match token.strip_prefix(['?', '#', '!', '<', '>', '+', '%']) { Some(clause) => clause.split([' ', ',']).next().unwrap_or(clause), None => token };
+        let token = match token.strip_prefix(['?', '#', '!', '<', '>', '+']) { Some(clause) => clause_name(clause), None => token };
         if !known.contains(token) { return Err(source.error(format!("sentence {name} names {{{token}}}, which kind {name} does not record"))); }
         rest = &after[end..];
     }

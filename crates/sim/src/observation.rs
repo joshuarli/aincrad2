@@ -250,7 +250,7 @@ impl World {
             let counted=|raw:i32|self.told_word(&format!("{}-{}-{raw}",kind.name,field.name)).map_or_else(||raw.to_string(),str::to_owned);
             let typed=|raw:i32|if kind.name=="group-loot-changed"&&field.name=="policy" {a2_base::GroupLoot::ALL[usize::try_from(raw).expect("loot code is nonnegative")].name().replace('-'," ")}else if kind.name=="group-left"&&field.name=="reason" {a2_protocol::GroupLeaveReason::ALL[usize::try_from(raw).expect("departure code is nonnegative")].words().to_owned()}else if kind.name=="crop-lost"&&field.name=="cause" {a2_content::CropLoss::ALL[usize::try_from(raw).expect("a loss is nonnegative")].words().to_owned()}else {match field.value_type {
                 // An offer is told in its own sentence, with the people who made it in its places.
-                a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Storylet)=>self.offer_words(raw,&event.actors).unwrap_or_else(||panic!("chronicle `{}` field `{}` names an unknown storylet id {raw}",kind.name,field.name)),
+                a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Storylet)=>self.offer_words(raw,&event.actors).or_else(||self.domain_words(a2_content::ChronicleDomain::Storylet,raw)).unwrap_or_else(||panic!("chronicle `{}` field `{}` names an unknown storylet id {raw}",kind.name,field.name)),
                 a2_content::ChronicleValueType::Id(domain)=>self.domain_words(domain,raw).unwrap_or_else(||panic!("chronicle `{}` field `{}` names an unknown {} id {raw}",kind.name,field.name,domain.name())),
                 _=>counted(raw),
             }};
@@ -276,12 +276,11 @@ impl World {
         crate::life::lots::lot_words(self,event,&mut text);
         text=self.making_words(event,text);
         fields(&mut text,true);
-        // A number said without its sign (`{+plus}`) and as a share of a thousand in hundredths (`{%hp-share}`).
+        // A number said without its sign (`{+plus}`), for a clause that has already said which way it went.
         for field in kind.schema.fields.iter().filter(|field|field.value_type==a2_content::ChronicleValueType::Number) {
             let raw=match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(event.value),a2_content::ChronicleFieldSlot::Second=>event.second,_=>None};
             if let Some(raw)=raw {
                 text=text.replace(&format!("{{+{}}}",field.name),&raw.unsigned_abs().to_string());
-                text=text.replace(&format!("{{%{}}}",field.name),&a2_base::fixed::mul_div(i64::from(raw),1,10).to_string());
             }
         }
         text=text.replace("{value}",&event.value.to_string());

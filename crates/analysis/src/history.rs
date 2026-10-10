@@ -313,7 +313,8 @@ mod tests {
         adopted.reasons=vec![Reason {reference:ReasonRef::Consideration {id:a2_base::ids::ConsiderationId(0),name:"timid".into()},weight:801},
             Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:fact.id,a:4,b:0}),weight:-998},
             Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:2},weight:-640},Reason {reference:ReasonRef::Trait(held.id),weight:73}];
-        let told=format!("timid, belief {}(4,0), memory of Riku Sasaki, {}",fact.name,held.name);
+        // A reason is the clause the pack has for it, a belief is told by what it was a belief of, and no figure survives.
+        let told=format!("they were careful, they had their own idea of {}, they remembered Riku Sasaki, of their {}",world.fact_words(a2_sim::state::FactKey {kind:fact.id,a:4,b:0}),held.name.to_lowercase());
         let text=render(&world,&content,&adopted);
         assert!(text.contains(&told),"{text}");
         for figure in ["801","998","640","73","slot"] {assert!(!text.contains(figure),"{figure} is the trace's to show: {text}");}
@@ -333,6 +334,150 @@ mod tests {
         assert!(told.contains("Riku Sasaki")&&!told.contains("on 0 col"),"{told}");
     }
 
+    /// A world of the shipped pack with two named people, and a way to record an event of a kind by name.
+    fn two_people() -> (Content, World) {
+        let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count = 2;
+        content.names[0] = "Shun Ito".into();
+        content.names[1] = "Riku Sasaki".into();
+        let mut world = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
+        world.players[0].name = a2_base::ids::NameId(0);
+        world.players[1].name = a2_base::ids::NameId(1);
+        (content, world)
+    }
+    fn of_kind(content: &Content, name: &str, id: u32, minute: u32, actors: &[u32], value: i32) -> ChronicleEvent {
+        let mut recorded = event(id, minute, actors[0], None);
+        recorded.kind = content.chronicle_kinds.iter().find(|kind| kind.name == name).unwrap().id;
+        recorded.actors = actors.iter().map(|actor| PlayerId(*actor)).collect();
+        recorded.location = content.population.start;
+        recorded.value = value;
+        recorded
+    }
+
+    #[test]
+    fn a_theft_names_whose_goods_and_how_much() {
+        let (content, world) = two_people();
+        let theft = |actors: &[u32], amount: i32| sentence(&world, &of_kind(&content, "stole", 1, 10, actors, amount), &[]);
+        assert_eq!(theft(&[0, 1], 20), "Shun Ito stole 20 col from Riku Sasaki at Town of Beginnings.");
+        assert_eq!(theft(&[0], 20), "Shun Ito stole 20 col at Town of Beginnings.");
+        assert_eq!(theft(&[0, 1], 0), "Shun Ito stole goods from Riku Sasaki at Town of Beginnings.");
+        assert_eq!(sentence(&world, &of_kind(&content, "robbed", 2, 10, &[0, 1], 45), &[]), "Shun Ito robbed Riku Sasaki of 45 col at Town of Beginnings.");
+    }
+
+    #[test]
+    fn a_gain_and_a_loss_are_told_in_their_own_words_and_a_missing_part_leaves_no_gap() {
+        let (content, world) = two_people();
+        let trait_name = content.traits[0].title.to_lowercase();
+        let drift = |change: i32| { let mut drifted = of_kind(&content, "trait-drift", 1, 10, &[0], change); drifted.second = Some(0); sentence(&world, &drifted, &[]) };
+        assert_eq!(drift(120), format!("Shun Ito's {trait_name} rose by 120 at Town of Beginnings."));
+        assert_eq!(drift(-140), format!("Shun Ito's {trait_name} fell by 140 at Town of Beginnings."));
+        // A plan taken up names its method and one let go says so; neither leaves a space or a word behind.
+        let method = &content.methods[0].says;
+        let mut plan = of_kind(&content, "intention-change", 2, 10, &[0], 1);
+        plan.second = Some(0);
+        assert_eq!(sentence(&world, &plan, &[]), format!("Shun Ito chose to {method} at Town of Beginnings."));
+        // A moment with no keepsake and no strain eased is only found.
+        let mut found = of_kind(&content, "moment-found", 3, 10, &[0], 0);
+        found.second = Some(0);
+        let told = sentence(&world, &found, &[]);
+        assert!(told.starts_with("Shun Ito stopped in Town of Beginnings and found \"") && told.ends_with('.') && !told.contains("taking") && !told.contains("easing") && !told.contains(".."), "{told}");
+    }
+
+    #[test]
+    fn a_broken_promise_is_told_by_its_terms_for_each_kind_of_proposal() {
+        use a2_protocol::{Proposal, Window};
+        let (content, mut world) = two_people();
+        let win = || Window { start: SimTime(0), end: SimTime(1440 * 12) };
+        let at = content.population.start;
+        let proposals = [
+            (Proposal::Meet { at, window: win() }, "a meeting at Town of Beginnings by day 12"),
+            (Proposal::Date { at, window: win() }, "a date at Town of Beginnings by day 12"),
+            (Proposal::Pay { amount: 90, at, window: win() }, "a payment of 90 col at Town of Beginnings by day 12"),
+            (Proposal::Duel { terms: a2_protocol::DuelTerms::Death, public: true, at, window: win() }, "a duel to the death at Town of Beginnings by day 12"),
+            (Proposal::Exchange { give: a2_protocol::Bundle { goods: vec![a2_protocol::Good::Col { amount: 120 }] }, want: a2_protocol::Bundle { goods: vec![a2_protocol::Good::Items { kind: a2_base::ids::ItemKindId(0), qty: 3 }] }, at, window: win() },
+                &format!("an exchange of 120 col for 3 {} at Town of Beginnings by day 12", content.items[0].name)),
+            (Proposal::Escort { to: at, payment: a2_protocol::Bundle { goods: vec![a2_protocol::Good::Col { amount: 40 }, a2_protocol::Good::Col { amount: 5 }] }, window: win() }, "an escort to Town of Beginnings by day 12, paid with 40 col and 5 col"),
+            (Proposal::Lesson { recipe: a2_base::ids::RecipeId(0), fee: 30, at, window: win() }, &format!("a lesson in making {}, for 30 col, at Town of Beginnings by day 12", content.made_name(&content.recipes[0]))),
+            (Proposal::RaidSignup { boss: a2_base::ids::BossId(0) }, &format!("a place in the raid on {}", content.bosses[0].name)),
+            (Proposal::Outing { pastime: a2_base::ids::PastimeId(0), at, window: win() }, &format!("an outing for {} at Town of Beginnings by day 12", content.pastimes[0].title.to_lowercase())),
+        ];
+        for (index, (proposal, terms)) in proposals.into_iter().enumerate() {
+            let id = a2_base::ids::CommitmentId(u32::try_from(index).unwrap());
+            world.standing.commitments.push(a2_sim::state::Commitment { id, created: SimTime(0), created_by: PlayerId(0), recipient: PlayerId(1), proposal, window: win(), location: None, obligations: Vec::new(), phase: a2_sim::state::CPhase::Open, via: None, receipt: None });
+            let mut broken = of_kind(&content, "commitment-broken", u32::try_from(index).unwrap(), 10, &[0, 1], 0);
+            broken.commitment = Some(id);
+            assert_eq!(sentence(&world, &broken, &[]), format!("Shun Ito broke their word to Riku Sasaki on {terms}."));
+        }
+    }
+
+    #[test]
+    fn every_kind_of_proposal_gives_the_tokens_its_template_may_name() {
+        use a2_protocol::{Proposal, Window};
+        let (content, world) = two_people();
+        let win = || Window { start: SimTime(0), end: SimTime(60) };
+        let at = content.population.start;
+        let nothing = a2_protocol::Bundle { goods: Vec::new() };
+        let proposals = vec![
+            Proposal::Duel { terms: a2_protocol::DuelTerms::Half, public: false, at, window: win() }, Proposal::Bribe { amount: 1, purpose: a2_protocol::BribePurpose::BlindEye { group: a2_base::ids::GroupId(0) }, at, window: win() },
+            Proposal::Exchange { give: nothing.clone(), want: nothing.clone(), at, window: win() }, Proposal::Commission { recipe: a2_base::ids::RecipeId(0), item: None, materials: nothing.clone(), payment: nothing.clone(), at, window: win() },
+            Proposal::Pay { amount: 1, at, window: win() }, Proposal::Meet { at, window: win() }, Proposal::Escort { to: at, payment: nothing, window: win() },
+            Proposal::GuildAttackOrder { target: PlayerId(1) }, Proposal::GuildBacking { challenger: PlayerId(1), bribe: 1 }, Proposal::GuildOrder { at, window: win() },
+            Proposal::Membership, Proposal::PartyInvite, Proposal::Friend, Proposal::RaidSignup { boss: a2_base::ids::BossId(0) },
+            Proposal::Lesson { recipe: a2_base::ids::RecipeId(0), fee: 1, at, window: win() }, Proposal::Apprenticeship { skill: a2_base::ids::SkillId(0), fee: 1, days: 1, at, window: win() },
+            Proposal::Outing { pastime: a2_base::ids::PastimeId(0), at, window: win() }, Proposal::Spar { at, window: win() }, Proposal::Tenancy { dwelling: a2_base::ids::DwellingId(0) },
+            Proposal::Date { at, window: win() }, Proposal::Marriage { exclusive: true, at, window: win() }, Proposal::Intimacy { at, window: win() },
+            Proposal::Reconcile { incident: EventId(0), at, window: win() }, Proposal::Meal { dish: a2_base::ids::ItemKindId(0), at, window: win() },
+        ];
+        for proposal in &proposals {
+            let (kind, values) = world.promise_terms(proposal);
+            let table = a2_content::telling::PROMISE_TERMS.iter().find(|(known, _)| *known == kind).unwrap_or_else(|| panic!("promise kind {kind} is in the table")).1;
+            assert_eq!(values.iter().map(|(token, _)| *token).collect::<Vec<_>>(), table, "the tokens {kind} fills are the tokens its template may name");
+        }
+    }
+
+    #[test]
+    fn a_fact_is_told_by_what_it_is_of_and_not_by_its_name_and_arguments() {
+        let (content, mut world) = two_people();
+        let deed = content.facts.iter().find(|fact| fact.name == "deed").unwrap().id;
+        let kept = content.deeds.iter().find(|deed| deed.name == "kept-word").unwrap().id;
+        let mut sold = of_kind(&content, "fact-sold", 1, 10, &[0, 1], 280);
+        sold.fact = Some(a2_sim::state::FactKey { kind: deed, a: 0, b: u32::from(kept.0) });
+        assert_eq!(sentence(&world, &sold, &[]), "Shun Ito sold Riku Sasaki word of what Shun Ito did: kept word for 280 col.");
+        let skill = content.facts.iter().find(|fact| fact.name == "player-skill").unwrap().id;
+        sold.fact = Some(a2_sim::state::FactKey { kind: skill, a: 1, b: 0 });
+        assert_eq!(sentence(&world, &sold, &[]), format!("Shun Ito sold Riku Sasaki word of what Riku Sasaki can do with {} for 280 col.", content.skills[0].name));
+        world.telling = std::sync::Arc::new(Default::default());
+        assert!(!sentence(&world, &sold, &[]).contains("what Riku"), "a world with no words falls back to the kind's name");
+    }
+
+    #[test]
+    fn a_plan_is_told_by_its_method_and_a_reason_by_the_event_it_follows() {
+        let (content, mut world) = two_people();
+        let method = &content.methods[0];
+        let mut chose = of_kind(&content, "intention-change", 5, 30, &[0], 1);
+        chose.second = Some(0);
+        let theft = of_kind(&content, "stole", 4, 10, &[1, 0], 20);
+        let cause = a2_protocol::Reason { reference: ReasonRef::Event(EventId(4)), weight: 1000 };
+        world.chronicle = vec![event(0, 0, 0, None), event(1, 0, 0, None), event(2, 0, 0, None), event(3, 0, 0, None), theft, event(5, 30, 0, None)];
+        world.chronicle[5] = chose.clone();
+        assert_eq!(sentence(&world, &chose, &[cause]), format!("Shun Ito chose to {} at Town of Beginnings: after Riku Sasaki stole 20 col from Shun Ito at Town of Beginnings.", method.says));
+        chose.value = 0;
+        chose.second = None;
+        assert_eq!(sentence(&world, &chose, &[]), "Shun Ito gave up the plan they had at Town of Beginnings.");
+    }
+
+    #[test]
+    fn a_wound_with_no_recorded_cause_names_the_nearest_earlier_fight_and_says_it_is_a_guess() {
+        let (content, mut world) = two_people();
+        world.chronicle = vec![of_kind(&content, "duel-lost", 0, 100, &[0, 1], 0), of_kind(&content, "bleeding-stopped", 1, 130, &[0], 80), of_kind(&content, "bleeding-stopped", 2, 400, &[0], 80), of_kind(&content, "bleeding-stopped", 3, 410, &[1], 80)];
+        let told = sentence(&world, &world.chronicle[1], &[]);
+        assert!(told.contains("(probably after Shun Ito lost the duel they called against Riku Sasaki; inferred, not recorded)") && told.ends_with('.'), "{told}");
+        // Beyond the hour, or of someone who was not in a fight, nothing is guessed.
+        assert!(!sentence(&world, &world.chronicle[2], &[]).contains("inferred"));
+        let other = sentence(&world, &world.chronicle[3], &[]);
+        assert!(other.contains("Riku Sasaki") && !other.contains("inferred"), "{other}");
+    }
+
     #[test]
     fn every_event_of_a_real_run_is_told_in_full_and_gives_one_chain_however_it_is_asked() {
         let (content,world)=crate::test_run::twelve_days();
@@ -348,6 +493,23 @@ mod tests {
         // Every person's journal is the same telling with their own reasons, and none of it panics.
         for player in &world.players {assert!(world.journal(player.id).iter().all(|entry|!entry.text.contains('{')));}
     }
+    #[test]
+    fn no_event_of_a_real_run_is_told_with_an_id_a_name_in_arguments_or_a_stray_stop() {
+        let (content,world)=crate::test_run::twelve_days();
+        let ids:Vec<&str>=content.goals.iter().map(|goal|goal.name.as_str()).chain(content.careers.iter().map(|career|career.name.as_str())).chain(content.methods.iter().map(|method|method.name.as_str())).filter(|name|name.contains('-')).collect();
+        for recorded in &world.chronicle {
+            let told=sentence(world,recorded,&recorded.reasons);
+            let kind=&content.chronicle_kinds[recorded.kind.index()].name;
+            for stray in ["commitment ","event ","belief ","+-"," ()","..",".,",", ."," ;"] {
+                // "event " may begin a sentence only as a word of the sentence ("event" is no one's name), never followed by a figure.
+                let found=told.match_indices(stray).any(|(at,_)|!matches!(stray,"commitment "|"event ")||told[at+stray.len()..].starts_with(|next:char|next.is_ascii_digit()));
+                assert!(!found,"`{kind}` is told with `{stray}`: {told}");
+            }
+            for fact in &content.facts {assert!(!told.contains(&format!("{}(",fact.name)),"`{kind}` names a fact as name(args): {told}");}
+            for id in &ids {assert!(!told.contains(id),"`{kind}` names `{id}` as the pack does: {told}");}
+        }
+    }
+
     #[test]
     fn causal_references_survive_cycles_without_duplicate_events() {
         let content=Content::empty("causes");let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);

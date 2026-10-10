@@ -241,6 +241,8 @@ fn run(cmd: Cmd) -> Result<()> {
         Cmd::BuildTelling { dir, out } => {
             let world = a2_cardinal::compile(&dir)?;
             let pack = a2_cardinal::telling::compile(&dir, &world)?;
+            let pending = a2_cardinal::telling::gaps(&dir, &world)?.len();
+            if pending > 0 { eprintln!("warning: {pending} kinds of chronicle event still leave a recorded field unsaid; `a2-cardinal telling-gaps {}` lists them", dir.display()); }
             write(&out, pack.to_bytes(), pack.fingerprint())
         }
         Cmd::CodexGaps { dir } => {

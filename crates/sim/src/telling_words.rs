@@ -62,7 +62,7 @@ impl World {
 
     /// The name of a proposal's kind and the values its promise template may name, in the order
     /// `a2_content::telling::PROMISE_TERMS` lists them.
-    pub(crate) fn promise_terms(&self, proposal: &Proposal) -> (&'static str, Vec<(&'static str, String)>) {
+    pub fn promise_terms(&self, proposal: &Proposal) -> (&'static str, Vec<(&'static str, String)>) {
         let (content, place) = (&self.content, |at: &a2_base::ids::LocationId| self.content.locations[at.index()].name.clone());
         let by = |window: &a2_protocol::Window| window.end.day().to_string();
         let made = |recipe: &a2_base::ids::RecipeId| content.made_name(&content.recipes[recipe.index()]);

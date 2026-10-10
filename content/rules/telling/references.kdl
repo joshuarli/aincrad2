@@ -118,3 +118,6 @@ template "item-transferred-destination-4" { text "changed hands with a company t
 
 // A wound whose cause the record does not hold is told with the nearest earlier fight of the same person, and says it is a guess.
 template "inferred-cause" { text " (probably after {cause}; inferred, not recorded)" }
+template "duel-terms-0" { text "a duel to first blood" }
+template "duel-terms-1" { text "a duel to half strength" }
+template "duel-terms-2" { text "a duel to the death" }
