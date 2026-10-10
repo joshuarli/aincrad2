@@ -293,7 +293,7 @@ fn a_run_of_breaks_is_one_line_with_its_count_and_a_death_names_its_spouse_and_c
     assert!(said[0].contains(&format!("They had been married to {spouse} since day 3")),"the headline names the spouse: {}",said[0]);
     let grief=said.iter().find(|line|line.starts_with("Grief")).expect("the card tells who grieved");
     assert!(grief.contains("four people mourned")&&grief.contains(&format!("{spouse}, their spouse since day 3")),"the one who died in the same minute did not mourn, and the widow comes first: {grief}");
-    let broke:Vec<&String>=said.iter().filter(|line|line.contains("broke under strain")).collect();
+    let broke:Vec<&String>=said.iter().filter(|line|line.contains(" broke under ")).collect();
     assert_eq!(broke.len(),1,"three breaks of one nerve are one line: {said:?}");
     assert!(broke[0].contains("three times"),"{broke:?}");
 }

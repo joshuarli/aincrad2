@@ -194,7 +194,13 @@ impl World {
                 None => self.content.domain_word(domain, index),
             },
             ChronicleDomain::Method =>self.content.methods.get(index).map(|method| method.says.clone()),
-            ChronicleDomain::Deed | ChronicleDomain::Fortune => self.content.domain_word(domain, index).map(|sentence| as_phrase(&sentence)),
+            // A deed is the pack's own phrase for it where it has one (`deed-thief`), else what the world's description of it says.
+            ChronicleDomain::Deed => self.told_word(&format!("deed-{}", self.content.deeds.get(index)?.name)).map(str::to_owned).or_else(|| self.content.domain_word(domain, index).map(|sentence| as_phrase(&sentence))),
+            ChronicleDomain::Fortune => self.content.domain_word(domain, index).map(|sentence| as_phrase(&sentence)),
+            // A kind of fact is what a drunk person let slip, said in the pack's words for it (`secret-moment-place`).
+            ChronicleDomain::Fact => self.content.facts.get(index).and_then(|fact| self.told_word(&format!("secret-{}", fact.name))).map(str::to_owned).or_else(|| self.content.domain_word(domain, index)),
+            // What a nerve gave way to is the pack's plain behaviour for it (`nerve-entry-off-food`: "could not eat for a day"), else the entry's title.
+            ChronicleDomain::NerveEntry => self.told_word(&format!("nerve-entry-{}", self.content.nerve_entries.get(index)?.name)).map(str::to_owned).or_else(|| self.content.domain_word(domain, index)),
             // A small wonder is its title and what it was like, and what it was like ends where a sentence goes on.
             ChronicleDomain::Moment => self.content.moments.get(index).map(|moment| format!("\"{}\": {}", moment.title, moment.describe.trim_end_matches('.'))),
             // A name kept as an identifier, and a trait's or a habit's title, are said as the words they are inside a sentence.
@@ -202,7 +208,9 @@ impl World {
             ChronicleDomain::Trap | ChronicleDomain::HiddenRoom => self.content.domain_word(domain, index).map(|name| name.replace('-', " ")),
             ChronicleDomain::Trait | ChronicleDomain::Habit => self.content.domain_word(domain, index).map(|title| title.to_lowercase()),
             // A cause of strain is its title in lower case, unless the pack words it for the sentence it stands in (`stress-cause-fight`).
-            ChronicleDomain::StressCause => self.content.stress_causes.get(index).and_then(|cause| self.told_word(&format!("stress-cause-{}", cause.name))).map(str::to_owned)
+            // The pack words a cause as a noun phrase that follows "under" or "from" (`stress-cause-betrayed`: "betrayal"), the lives' words for it
+            // (`felt-cause-*`) when the sentence has none of its own, and the title otherwise.
+            ChronicleDomain::StressCause => self.content.stress_causes.get(index).and_then(|cause| self.told_word(&format!("stress-cause-{}", cause.name)).or_else(|| self.told_word(&format!("felt-cause-{}", cause.name)))).map(str::to_owned)
                 .or_else(|| self.content.domain_word(domain, index).map(|title| title.to_lowercase())),
             _ => self.content.domain_word(domain, index),
         }

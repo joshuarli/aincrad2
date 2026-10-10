@@ -1,0 +1,47 @@
+pack "telling"
+
+// What a nerve gave way to or held with, said as the plain thing a person is left with and not as the label the world files it
+// under. Each is a noun phrase that follows "it left them with", "eased" or "got over", so that every sentence that names one
+// reads whether the nerve broke or recovered.
+
+// Breaking at the first level.
+template "nerve-entry-bad-night" { text "a night without rest" }
+template "nerve-entry-snapped" { text "a short temper" }
+template "nerve-entry-off-food" { text "a loss of appetite for a day" }
+template "nerve-entry-shaking-hand" { text "hands that would not stay steady at their work" }
+// Breaking at the second level.
+template "nerve-entry-quarrel" { text "a grudge against those around them" }
+template "nerve-entry-night-of-it" { text "a night of drinking and a lighter purse" }
+template "nerve-entry-let-down" { text "doubt that they could keep up" }
+template "nerve-entry-bad-dreams" { text "a week of bad dreams" }
+// Breaking at the third level.
+template "nerve-entry-acquired-fear" { text "a fear they had not had before" }
+template "nerve-entry-fear-water" { text "a new fear of deep water" }
+template "nerve-entry-fear-heights" { text "a new fear of heights" }
+template "nerve-entry-fear-insects" { text "a new fear of insects" }
+template "nerve-entry-fear-blood" { text "a new fear of blood" }
+template "nerve-entry-gambled" { text "a share of their purse lost at gambling" }
+template "nerve-entry-overwhelming-dreams" { text "a week of dreams they could not shake" }
+// Breaking at the fourth level.
+template "nerve-entry-walked-out" { text "a wish to be anywhere but here" }
+template "nerve-entry-turned-on-friend" { text "a suspicion of a friend" }
+template "nerve-entry-gave-up-craft" { text "no heart for their craft" }
+template "nerve-entry-clinging" { text "a need to cling to whoever was near" }
+template "nerve-entry-solitary" { text "a need to be alone" }
+template "nerve-entry-struck" { text "an urge to strike out" }
+// Breaking at the fifth level.
+template "nerve-entry-collapse" { text "a week in bed" }
+template "nerve-entry-done-dungeon" { text "a dread of the dungeon" }
+template "nerve-entry-wandered" { text "three days of wandering, not themselves" }
+template "nerve-entry-went-cold" { text "a coldness that nothing seemed to reach" }
+// Holding.
+template "nerve-entry-steady-hands" { text "steady hands" }
+template "nerve-entry-clear-headed" { text "a clear head" }
+template "nerve-entry-unbowed" { text "their spirit unbowed" }
+template "nerve-entry-iron" { text "a nerve like iron" }
+template "nerve-entry-came-through-it" { text "a sense of having come through it" }
+
+// A run of one person's breaks or holds, told as one when the same trouble came again and again: how often, when, what tipped them
+// most and what it left them with. Whatever else it left is counted and not listed.
+template "nerve-also-one" { text ", and one other thing" }
+template "nerve-also-many" { text ", and {count} other things" }

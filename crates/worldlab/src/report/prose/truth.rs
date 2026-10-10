@@ -385,7 +385,7 @@ fn comebacks(record:&Record,rendered:&Rendered,examples:&mut Examples)->(usize,u
     let (mut checked,mut wrong)=(0,0);
     for surface in rendered.surfaces.iter().filter(|surface|surface.tab==record.key) {
         for block in &surface.blocks {
-            if !(block.text.contains("won from behind")&&block.text.contains("found their nerve again")) {continue;}
+            if !(block.text.contains("after it had gone against them")&&block.text.contains("found their nerve again")) {continue;}
             let Some(day)=block_day(block) else {continue;};
             let who=record.names.in_line(&block.text);
             let Some(&first)=who.first() else {continue;};
@@ -634,12 +634,12 @@ mod tests {
         let names=f.names;
         let record=Record::new("world",&f.world,&f.content,&names);
         let check=|who:&str|{
-            let page=rendered(vec![surface("world","thread","The matter of someone",&[format!("Day 6: {who} won from behind at Somewhere, and found their nerve again.")])]);
+            let page=rendered(vec![surface("world","thread","The matter of someone",&[format!("Day 6: {who} won the fight at Somewhere after it had gone against them, and found their nerve again.")])]);
             comebacks(&record,&page,&mut Examples::default())
         };
         assert_eq!(check(&mended),(0,1));
         assert_eq!(check(&other),(1,1),"nobody's nerve was recorded mended");
-        let page=rendered(vec![surface("world","thread","The matter of someone",&[format!("Day 6: {mended} won from behind at Somewhere.")])]);
+        let page=rendered(vec![surface("world","thread","The matter of someone",&[format!("Day 6: {mended} won the fight at Somewhere after it had gone against them.")])]);
         assert_eq!(comebacks(&record,&page,&mut Examples::default()),(0,0),"a comeback that claims no nerve claims nothing");
     }
 

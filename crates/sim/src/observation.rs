@@ -311,7 +311,7 @@ impl World {
             let close=close.unwrap_or_else(||panic!("chronicle `{}` has an unclosed optional clause",kind.name));
             let field=kind.schema.fields.iter().find(|field|field.name==name);
             // The number a `<` or `>` clause tells the sign of.
-            let number=field.and_then(|field|match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(event.value),a2_content::ChronicleFieldSlot::Second=>event.second,_=>None});
+            let number=field.and_then(|field|match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(event.value),a2_content::ChronicleFieldSlot::Second=>Some(event.second.unwrap_or(0)),_=>None});
             let there=match sign {
                 '<'=>number.unwrap_or_else(||panic!("chronicle `{}` clause `{name}` is not a number field",kind.name))<0,
                 '>'=>number.unwrap_or_else(||panic!("chronicle `{}` clause `{name}` is not a number field",kind.name))>0,
@@ -322,7 +322,8 @@ impl World {
                         let field=field.unwrap_or_else(||panic!("chronicle `{}` clause names no role or field `{name}`",kind.name));
                         match field.slot {
                             a2_content::ChronicleFieldSlot::Value=>event.value!=0,
-                            a2_content::ChronicleFieldSlot::Second=>event.second.is_some_and(|number|number!=0),
+                            // A second that names something (a home, a cause) is there when it was recorded, whatever its number: the first of anything is 0.
+                            a2_content::ChronicleFieldSlot::Second=>event.second.is_some_and(|number|number!=0||matches!(field.value_type,a2_content::ChronicleValueType::Id(_))),
                             a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind=>event.item.is_some(),
                             a2_content::ChronicleFieldSlot::Commitment=>event.commitment.is_some(),
                             a2_content::ChronicleFieldSlot::Fact=>event.fact.is_some(),

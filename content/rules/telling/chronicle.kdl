@@ -5,7 +5,6 @@ pack "telling"
 // for an upgrade, the customer is named and the commission is the work itself; for a misinformed learner, how sure they were and the true value are figures in the fact's unit;
 // for a refusal, the promise already names the place; for a fact sold, the price and the fact are told and the sale is the exchange of them;
 // for a turn of fortune, the lean is an engine bias; for a new friend, the promise is the friendship.
-// Not yet worded, though recorded: for a rescue, what the companion was rescued from; for a party that was left, the hunts it had made and whether the leaving ended it.
 
 sentence "death" "{who} died in {loc} from {cause}. In this death game there is no respawn, only another name for the Monument of Life: {reasons}." stakes=1500 family="death" unsaid="danger,believed-danger" frame="befell"
 // The sentence above is the world's first death, and says what no later death needs to say again. Every other death is told for how it came.
@@ -14,16 +13,16 @@ template "death-by-boss" { text "{cause} killed {who} in {loc}: {reasons}." }
 template "death-by-person" { text "{who} was killed by {cause} in {loc}: {reasons}." }
 template "death-outside-a-fight" { text "{who} was lost to {cause} in {loc}: {reasons}." }
 sentence "discovery" "{explorer} charted a new corner of the floating castle: {loc}." frame="chose"
-sentence "saved" "{rescuer} saved {saved} during an encounter in {loc}{?weapon, with their {weapon}}." stakes=1000 family="rescue" unsaid="opponent" frame="acted"
+sentence "saved" "{rescuer} saved {saved} in a fight against {opponent} at {loc}{?weapon, with their {weapon}}." stakes=1000 family="rescue" frame="acted"
 sentence "career-change" "{who} took up a new way to survive, {career}: {reasons}." frame="chose"
 sentence "goal-adopted" "{seeker} set their sights on {goal} at {loc}: {reasons}." frame="chose"
 sentence "goal-abandoned" "{seeker} let go of {goal} at {loc}: {reasons}." frame="chose"
-sentence "commitment-proposed" "{proposer} promised {recipient} {promise}, under Cardinal's witness." family="promises" frame="chose"
-sentence "commitment-kept" "{keeper} kept their sworn word{?beneficiaries to {beneficiaries}} on {promise}." family="promises" frame="settled"
+sentence "commitment-proposed" "{proposer} promised {recipient} {promise}." family="promises" frame="chose"
+sentence "commitment-kept" "{keeper} kept their word{?beneficiaries to {beneficiaries}} on {promise}." family="promises" frame="settled"
 sentence "commitment-broken" "{breaker} broke their word{?wronged to {wronged}} on {promise}: {reasons}." stakes=700 family="promises" frame="answered"
 sentence "friend-added" "{befriender} and {friend} became friends; on this floor, that means someone who watches your back." unsaid="promise" frame="acted"
 sentence "party-formed" "{members} linked HP bars." frame="chose"
-sentence "party-left" "{leaver} walked away from the party: {reasons}." unsaid="hunts,came-apart" frame="answered"
+sentence "party-left" "{leaver} walked away from the party{?hunts, after {#hunts hunt|hunts} together}{!hunts, before it had hunted at all}{>came-apart, and it came apart with them}: {reasons}." frame="answered"
 sentence "repair" "{owner} {service} their {piece} at {loc}." frame="chose"
 sentence "quest-taken" "{quester} took on the quest \"{quest}\" at {loc} ({reasons})." frame="chose"
 sentence "quest-completed" "{quester} turned in the quest \"{quest}\" at {loc}{?reward and was given {reward}} ({reasons})." frame="chose"
@@ -44,7 +43,7 @@ sentence "sell" "{seller} sold{?sale a {sale}}{!sale goods} for {price} col at {
 sentence "guide-read" "{reader} studied a hand-drawn guide at {loc} ({reasons})." unsaid="guide,guide-kind" frame="chose"
 sentence "lie" "{liar} lied to {listener} at {loc} ({reasons})." frame="chose"
 sentence "travel" "{travelers} set out across the floor from {loc} ({reasons})." unsaid="minutes" frame="chose"
-sentence "hunt" "{hunters} prevailed over {opponent} in a hunt for col and steel at {loc} ({reasons})." frame="acted"
+sentence "hunt" "{hunters} brought down {opponent} in a hunt at {loc} ({reasons})." frame="acted"
 sentence "hunt-episode" "{hunters} hunted the wilds at {loc}, winning {#value fight|fights} ({reasons})." frame="chose"
 sentence "explore" "{explorers} pushed into unmapped ground at {loc} ({reasons})." frame="chose"
 sentence "guide-copied" "{copyist} copied a guide by lamplight at {loc} ({reasons})." unsaid="copy,copy-kind" frame="chose"
@@ -56,7 +55,7 @@ sentence "commitment-refused" "{refuser} turned down {proposer}'s offer of {prom
 // A refusal is told for who was refused; between strangers it is the kind's own sentence.
 template "commitment-refused-friend" { text "{refuser} turned down their friend {proposer}'s offer of {promise}: {reasons}." }
 template "commitment-refused-spouse" { text "{refuser} turned down {proposer}, whom they had married, who had offered {promise}: {reasons}." }
-sentence "commitment-withdrawn" "{withdrawer} withdrew their sworn word{?participants to {participants}} on {promise} before its hour came." family="promises" frame="acted"
+sentence "commitment-withdrawn" "{withdrawer} withdrew their word{?participants to {participants}} on {promise} before its hour came." family="promises" frame="acted"
 sentence "commitment-void" "{promiser}'s promise of {promise}{?participants to {participants}} lapsed: nothing was left to keep or break." family="promises" frame="settled"
 // The kind's own sentence is for a reader who knows only the event: the roster names everyone who went in, the dead and those who ran
 // among them, so it says who went in beside the leader and not who stood. The templates below tell a boss's fall from the record of
@@ -121,22 +120,22 @@ sentence "slipped-past" "{who} saw the {monster} first and slipped past at {loc}
 sentence "turned-fight" "{who} turned a losing fight at {loc}." frame="befell"
 sentence "heartened" "{who} put heart back into {companion} at {loc}." family="nerve" frame="reacted"
 sentence "lost-heart-first" "{who} lost heart first during the fight at {loc}." family="nerve" frame="reacted"
-sentence "fight-comeback" "{who} won from behind at {loc}." frame="befell"
+sentence "fight-comeback" "{who} won the fight at {loc} after it had gone against them." frame="befell"
 sentence "fight-rout" "{who} left the field in a rout at {loc}." frame="befell"
 sentence "encounter-disagreed" "{member} disagreed with {leader}'s choice to{?declined steer clear of}{!declined fight} the {monster} at {loc}." frame="befell"
 sentence "level-reached" "{who}'s strain rose to nerve level {value} at {loc}." frame="settled"
-sentence "broke" "{who} broke under strain at {loc}. The last straw: {strain}. What it left: {entry}." family="nerve" frame="reacted"
-sentence "held" "{who} was pushed to breaking at {loc} and held. The last straw: {strain}. What it left: {entry}." family="nerve" frame="reacted"
+sentence "broke" "{who} broke under {strain} at {loc}, and it left them with {entry}." family="nerve" frame="reacted"
+sentence "held" "{who} was pushed to breaking by {strain} at {loc} and held; it left them with {entry}." family="nerve" frame="reacted"
 sentence "nerve-eased" "{who}'s stress eased to {value} of 100 at {loc}{?source, through {source}}." family="nerve" frame="reacted"
 // Confiding costs the listener some effort, a figure of the exchange and not of the story; turning back and pushing on carry no figure at all.
 sentence "confided" "{who} confided in {other} at {loc}." unsaid="value" family="nerve" frame="acted"
 sentence "wake-kept" "{who} kept a wake for {other} at {loc}, with {#value person|people} gathered." family="nerve" frame="acted"
 sentence "turned-back" "{who} turned back for {other} at {loc}." unsaid="value" frame="acted"
 sentence "pushed-on" "{who} pushed on past {other} at {loc}." unsaid="value" frame="acted"
-sentence "nerve-strained" "{who}'s stress rose to {value} of 100 at {loc}, from this: {source}." family="nerve" frame="reacted"
+sentence "nerve-strained" "{who}'s stress rose to {value} of 100 at {loc}, from {source}." family="nerve" frame="reacted"
 // The nerve level they asked at is a rung on a scale, not a thing the account tells.
 sentence "turn-back-asked" "{who} asked {leader} to turn back at {loc}." unsaid="level" frame="acted"
 sentence "fight-collapse" "{?companions{leader}'s company, with {companions}, lost a fight after having the upper hand at {loc}.}{!companions{leader} lost a fight after having the upper hand at {loc}.}" stakes=700 frame="befell"
 sentence "fight-fought" "{members} fought at {loc}." frame="befell"
 
-sentence "nerve-recovered" "{who}'s acute response, {entry}, eased at {loc}." family="nerve" frame="reacted"
+sentence "nerve-recovered" "{who} got over {entry} at {loc}." family="nerve" frame="reacted"
