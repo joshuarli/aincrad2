@@ -88,7 +88,7 @@ pub struct Rendered {
 pub struct TabNames {pub key:String,pub chapters:Vec<(String,&'static str)>}
 
 pub(super) fn render(saved:&SavedRun)->(Rendered,Vec<Tab>) {
-    let assets=Assets::built_in();let t0=std::time::Instant::now();
+    let assets=Assets::built_in();
     let tabs=tabs(saved);
     let (moments,moment_of)=super::super::board::progression(&tabs);
     let progression=Arc::new(moments);
@@ -97,13 +97,10 @@ pub(super) fn render(saved:&SavedRun)->(Rendered,Vec<Tab>) {
     // Each sheet body by key, with the tabs that hold it.
     let mut sheets_by_key=BTreeMap::<String,Vec<(String,Vec<String>,Surface)>>::new();
     for (index,tab) in tabs.iter().enumerate() {
-        let lap=std::time::Instant::now();
         let scores=a2_analysis::notability::scores(&tab.saved.world,&tab.saved.content);
         let told=chapters(tab,&scores);
-        eprintln!("  render {}: chapters {:.1}s",tab.key,lap.elapsed().as_secs_f64());
         let made:Page=page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&told,&scores,progression.clone(),moment_of[index],snapshots.clone(),assets);
         names.push(TabNames {key:tab.key.clone(),chapters:told.iter().enumerate().map(|(at,chapter)|(chapter.title.clone(),chapter_group(tab,&chapter.title,at,told.len()))).collect()});
-        eprintln!("  render {}: page {:.1}s",tab.key,t0.elapsed().as_secs_f64());
         surfaces.extend(story_surfaces(tab,&told,&made.story));
         let mut sheets=BTreeMap::new();
         for (key,template) in made.entries {
@@ -122,7 +119,6 @@ pub(super) fn render(saved:&SavedRun)->(Rendered,Vec<Tab>) {
             }
         }
     }
-    eprintln!("  render: sheets parsed {:.1}s",t0.elapsed().as_secs_f64());
     let mut variants=Vec::new();
     for (key,bodies) in sheets_by_key {
         if bodies.len()>1 {variants.push((key,bodies.iter().map(|(_,tabs,_)|tabs.clone()).collect()));}

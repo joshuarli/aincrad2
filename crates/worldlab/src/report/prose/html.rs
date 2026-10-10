@@ -123,7 +123,7 @@ pub fn blocks(html:&str)->Vec<Block> {
     let mut at=0;let bytes=html.as_bytes();
     let mut heading=String::new();
     let flush=|current:&mut Block,out:&mut Vec<Block>,heading:&mut String,section:&str,next_tag:&str,next_class:&str| {
-        let text=squeeze(&current.text);current.text=text;current.marked=squeeze(&current.marked);current.gutter=squeeze(&current.gutter);
+        let text=squeeze(&current.text);current.text=text.trim_end_matches(['|',' ']).to_owned();current.marked=squeeze(&current.marked);current.gutter=squeeze(&current.gutter);
         let keep=!current.text.is_empty()||!current.chips.is_empty()||!current.gutter.is_empty();
         if keep {
             if matches!(current.tag.as_str(),"h1"|"h2"|"h3"|"h4"|"h5"|"h6"|"summary") {*heading=current.text.clone();}
@@ -187,7 +187,7 @@ pub fn blocks(html:&str)->Vec<Block> {
                 }
             }
             // Cells of a row that are spans butted against each other read as separate words.
-            if matches!(name.as_str(),"span"|"small")&&after_inline&&!current.text.is_empty()&&!current.text.ends_with(' ') {current.text.push(' ');current.marked.push(' ');}
+            if matches!(name.as_str(),"span"|"small")&&after_inline&&!current.text.is_empty()&&!current.text.ends_with(' ')&&!current.text.ends_with('|') {current.text.push_str(" | ");current.marked.push_str(" | ");}
             after_inline=false;
             if name!="template" {if let Some(tip)=attribute(&attrs,"data-tip").or_else(||attribute(&attrs,"title")) {current.tips.push(tip.to_owned());}}
             if chip {chip_depth+=1;}
@@ -263,6 +263,12 @@ mod tests {
     }
 
     #[test]
+    fn a_line_ended_by_a_chip_is_an_outing_line() {
+        let found=blocks("<p><span class=\"day\">Days 1–4</span>Went to live. <a data-ref=\"y1\">why</a> Went out with Klein. <span class=\"fights\"><a data-ref=\"x3\">Outing</a></span> Founded a guild.</p>");
+        assert_eq!(told_lines(&found[0]),[("Went to live.".to_owned(),false),("Went out with Klein.".to_owned(),true),("Founded a guild.".to_owned(),false)]);
+    }
+
+    #[test]
     fn a_library_entry_head_is_read_from_its_element() {
         let head=entry_head("<template data-sheet=\"d3\" data-eyebrow=\"Death\" data-title=\"Lind\" data-kind=\"death\" data-tip=\"Reasons\"><p>x</p></template>");
         assert_eq!(head,EntryHead {key:"d3".into(),title:"Lind".into(),eyebrow:"Death".into(),kind:"death".into(),tip:"Reasons".into()});
@@ -274,8 +280,27 @@ mod tests {
     }
 }
 
+/// The told lines of a paragraph, each with whether a chip ended it (an outing opens from the
+/// line that tells it) and not a reasons link.
+pub fn told_lines(block:&Block)->Vec<(String,bool)> {
+    let mut out=Vec::new();let mut current=String::new();
+    for letter in block.marked.chars() {
+        match letter {
+            '\u{1}'|'\u{2}'=>{
+                let line=current.trim_matches(['|',' ']).to_owned();
+                if !line.is_empty() {out.push((line,letter=='\u{1}'));}
+                current.clear();
+            },
+            _=>current.push(letter),
+        }
+    }
+    let line=current.trim_matches(['|',' ']).to_owned();
+    if !line.is_empty() {out.push((line,false));}
+    out
+}
+
 /// The told lines of a paragraph: it is cut where a reasons link or a chip stands, since each
 /// line of a life story is followed by one or the other when it rests on an event.
 pub fn lines_of(block:&Block)->Vec<String> {
-    block.marked.split(['\u{1}','\u{2}']).map(|part|part.trim().to_owned()).filter(|part|!part.is_empty()).collect()
+    block.marked.split(['\u{1}','\u{2}']).map(|part|part.trim_matches(['|',' ']).to_owned()).filter(|part|!part.is_empty()).collect()
 }

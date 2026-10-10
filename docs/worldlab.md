@@ -540,34 +540,82 @@ sample every time.
 
 ### `prose`
 
-`prose <run> [--packet] [--no-render] [--telling DIR] [--story DIR]` measures how the
-history page's own sentences read. It reads the structures the page is built from (the
-lines of each life as the page tells them, the tie rows a sheet tells, the chapters) and
-the chronicle's sentences, prints each measure with its gate, and exits non-zero while a
-gated measure is unmet. The gates are invariants of the telling
-([STORY.md §6.3](STORY.md#63-rules-of-telling)):
+`prose <run> [--packet] [--no-render] [--json] [--dump DIR] [--telling DIR] [--story DIR]`
+measures how the history page reads. It judges what a reader is shown: the finished markup
+of every surface of every tab (each chapter, each panel and each sheet of the library) is
+read back as lines, the lines are held to lints and counted for what they repeat, and the
+claims they make are checked against the chronicle. What the page is built from (the lines
+of each life, the tie rows, the outings) is measured beside it, and the Rust sentence
+frames of the report are rendered at several counts from its source. A gate cannot be met
+by changing how the page is drawn. It prints tables by tab and surface, the first three
+examples behind every lint, and at the end a summary of every measure: its value for each
+tab, its target and PASS, FAIL or WATCH. A failing measure names the item of the
+storytelling campaign that will make it pass. The exit status is non-zero while a gated
+measure fails; a WATCH measure is printed and never blocks.
 
-| Measure | Gate |
+`--json` prints the same as one JSON document (rows with a number and its shown form for
+each tab, the tables, every lint hit with its examples, and the timings), so that a change
+can be diffed before and after. `--no-render` skips the page and measures only the
+structures it is built from; that is the quick form. `--dump DIR` writes every surface of
+every tab as plain text under `DIR/<tab>/<surface>/`, exactly the lines the measures read.
+Rendering the economy keeps its daily reductions beside the run, so the render is made
+over a stand-in directory of links in the system temporary directory, and nothing is
+written into the run's own.
+
+The surfaces are the tabs (`world` and each floor), and in each: the front page, every
+thread, meanwhile, records, gazette, overview and ending chapters; each panel (the notable
+events, works, expeditions and things lists, companies, bands, the Monument, fame and
+karma, what was known, small wonders, the kitchen and the line, economy, floors); and, as
+the one `library` every tab opens into, every sheet by kind: player (read as lives, nerve,
+ties, marriage and figures), death, why (and their Reasons), outing, company, raid, guild,
+household, work, fact, craft, way of life, place, item, creature, fight, and rule or word.
+A sheet that reads the same in several tabs is one surface of the library.
+
+| Measure | Target |
 |---|---|
-| lives with a told story | all |
-| dated life lines carrying a count (a figure, or a number word past three) | under 15% |
-| lives sharing their commonest line | under 20% |
-| ended outings told without a verdict | 0 |
-| outings told twice in one life | 0 |
-| tie rows cut off with "and N more" | 0 |
-| the commonest tie sentence skeleton (arc, how it began, the turn, where it stands), as a share of told tie rows | under 15% |
-| crowded words shown as if they told ties apart (a scale rung holding more than 60%) | 0 |
-| known grammar defects in told sentences, and in chronicle sentences | 0 each |
-| distinct sentence shapes per 100 life lines | at least 66 |
-| told sentences with no evidence | 0 |
-| storylets told in over a tenth of lives | 0 |
-| chronicle kinds a storylet reads | at least 100 |
+| vague referents in told sentences: `something`, `another person's`, `a promise` without terms, `an item`, `a quest`, `a pact`, `a member`, `an officer`, `a guild`, `it` after "without" or "found that", `what was theirs`, `a way of life` | 0 |
+| machine tokens: content ids in kebab-case, `name(args)`, `(7)` after a noun, `commitment 42`, `+-`, `.,`, `..`, `, that`, a capital label after a colon, signed numbers, `of 100`, `per thousand`, a belief with no value | 0 |
+| bad plurals and ungrouped numbers: `1 meetings`, `Levels 1–1`, five digits with no commas | 0 |
+| developer notes shown to a reader | 0 |
+| known grammar defects in rendered sentences (one sentence at a time) | 0 |
+| dated life lines saying a quantity in a word (several, many, dozens, hundreds, thousands, once, twice, again and again) or counting with a figure | at most 25% |
+| mean characters of a life story | at most 600 |
+| chapter lines on a day an earlier line of the chapter already told | at most 10% |
+| sections of the page that tell one death, outside the Monument and the sheets | at most 2 |
+| chips repeating a target inside one section | 0 |
+| links repeating a target inside one card | at most 5% |
+| tooltips reading "Reasons" or equal to their label | 0 |
+| clock word of a thread's stage line against the minute of its event | 0 wrong |
+| chapter title against the person its lead event is about | 0 wrong |
+| "It happened N times" against the events of the thread that say it | 0 wrong |
+| "stood beside" a boss-clear leader only if alive; "company" only for two or more; "stood over" only where and when the death was; "found their nerve again" only with nerve mended on record (on the page and on every event of the chronicle) | 0 wrong |
+| a level reached and a death in one line | 0 |
+| chapter titles repeated in one tab; one story under two titles in two tabs | 0 |
+| mourners counted differently by the Monument, the death sheet or another tab; the longest roster before "mourned" | 0; at most 4 names then "N others" |
+| Rust sentence frames that read wrongly when rendered at 0, 1, 2 and many | 0 |
+| largest share of told outings with one verdict; with one beat | at most 60%; at most 40% |
+| told outing, tie and company sentences naming a creature, item, boss or person beyond who and where | at least 80% |
+| events in each person's top 3% by notability with stakes of 500 or more, told in their life, a tie or an outing | at least 95% |
+| weddings told | all |
+| lives with a told story; lives sharing a line; ended outings without a verdict; outings told twice; tie rows cut off; tie skeletons; crowded words; distinct shapes; sentences with no evidence; noisy storylets; kinds a storylet reads | as before |
 
-Unless `--no-render` is given it also renders the page and records its size and render
-time, which are reported and not gated. A line a person's own totals tell
-(`BiographyLine.tally`) and a paragraph that is a count over the run need no event. Each
-grammar-defect pattern (`PATTERNS` in `report/prose.rs`) is printed with a sentence that
-shows it; a defect found by reading is added there with the sentence that showed it.
+Watch measures, printed and never blocking: lines that tell one death; mirrored pairs, same-shape
+neighbours and a headline said again as a by-line; sheets whose body differs between tabs;
+sheets that are only their own tooltip; told lives with no line resting on an event with
+something at stake; variety of kinds behind a life's lines; felt clauses grounded in a
+recorded event (none are marked yet, so it reads 0 of 0).
+
+How a measure reads the page. A lint applies to sentences told of this run; the lines of a
+figures table, a reference sheet or an authored vignette are held only to the lints that
+fit them (a stat line may say "5 of 100"). A stage line is matched to the chronicle events
+of its day that name its people and begin with its sentence; the hour, title and count are
+then checked against those events, and the sentences of the chronicle itself are checked
+for the claims the page repeats. The frames are found in the source of the report
+(`format!`, `write!`): each with a count in it is rendered at 0, 1, 2 and a few, and at
+a figure with thousands where it counts money or strength, and the result is held to the
+plural and digit-grouping lints. A defect found by reading is added to the lints
+(`report/prose/lint.rs`, or `PATTERNS` in `report/prose/mod.rs` for grammar) with the
+sentence that showed it and a near miss that must stay clean.
 
 `--packet` prints instead the reading packet, plain text for judging the page by reading:
 every chapter of the last tab (front page, threads, meanwhile, records, gazette, ending),
@@ -2096,7 +2144,7 @@ entry per key; `search.js` and `minisearch.js`; `deferred-ref.js`); `templates/`
 `assets.rs` and `assets/` (the template set and the scalar templates); `panels.rs`
 (the panel registry); `sheets.rs` (mentions, the library and the budgets);
 `anchors.rs`, `fragments.rs` and `icons.rs` (page machinery); `threads.rs` (the
-front page, threads and gazette); `monument.rs`; `prose.rs` (the `prose` gate);
+front page, threads and gazette); `monument.rs`; `prose/` (the `prose` measures: the markup reader, the lints, the truth checks);
 `person.rs` and `person/`, `fight.rs` and `fight/` (their section registries);
 `board.rs` (field rankings for the player directory); `codex.rs`; `why.rs` (whys and
 deaths); `knowledge.rs` and `facts.rs`; `places.rs` and `strata.rs` (the floors as

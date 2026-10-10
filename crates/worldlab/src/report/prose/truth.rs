@@ -22,12 +22,16 @@ const CLOCK_WORDS:&[(&str,std::ops::RangeInclusive<u32>)]=&[
     ("in the afternoon",14..=16),("at dusk",17..=19),("at night",20..=23),
 ];
 
+/// What a comeback says of the nerve it found.
+const NERVE_FOUND:&str="found their nerve again";
+
 /// The chronicle of one tab as the checks look things up in it.
 struct Record<'a> {
     key:&'a str,
     world:&'a World,
     content:&'a Content,
     names:&'a Names,
+    reckoning:a2_analysis::notability::Reckoning,
     scores:Vec<i64>,
     /// The chronicle's first slot of each day, ending with its length.
     days:Vec<usize>,
@@ -42,7 +46,8 @@ impl<'a> Record<'a> {
             while days.len()<=day {days.push(at);}
         }
         days.push(world.chronicle.len());
-        Self {key,world,content,names,scores:a2_analysis::notability::scores(world,content),days,first_sentences:RefCell::default()}
+        let reckoning=a2_analysis::notability::Reckoning::new(world,content);
+        Self {key,world,content,names,scores:reckoning.scores(),reckoning,days,first_sentences:RefCell::default()}
     }
     fn event(&self,at:usize)->&ChronicleEvent {&self.world.chronicle[at]}
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
@@ -288,6 +293,62 @@ fn boss_clear_lines(record:&Record,rendered:&Rendered,beside:&mut Examples,compa
     ((beside_wrong,beside_checked),(company_wrong,company_checked))
 }
 
+
+/// What the chronicle's own sentences claim, held to the chronicle: the sentence of a boss clear
+/// names who stood beside the leader, the sentence of a grief names who stood over the dead, and
+/// the sentence of a comeback says a nerve was found again. These are true or false whichever
+/// surface tells them, so they are checked on every event and not only on the lines a page chose.
+struct Claims {
+    beside:(usize,usize),company:(usize,usize),over:(usize,usize),nerve:(usize,usize),
+    beside_examples:Examples,company_examples:Examples,over_examples:Examples,nerve_examples:Examples,
+}
+
+fn chronicle_claims(record:&Record)->Claims {
+    let (world,content)=(record.world,record.content);
+    let kind=|name:&str|content.chronicle_kinds.iter().find(|known|known.name==name).map(|known|known.id);
+    let (cleared,grief,mended,death)=(kind("boss-cleared"),kind("grief"),kind("nerve-mended"),kind("death"));
+    let mut claims=Claims {beside:(0,0),company:(0,0),over:(0,0),nerve:(0,0),beside_examples:Examples::default(),company_examples:Examples::default(),over_examples:Examples::default(),nerve_examples:Examples::default()};
+    // Only a kind that has a wording saying so can claim it, which keeps the reading to a few kinds.
+    let words=&world.telling.words;
+    let claims_nerve:Vec<bool>=(0..content.chronicle_kinds.len()).map(|kind|words.sentences.get(kind).is_some_and(|sentence|sentence.contains(NERVE_FOUND))||words.variants.get(kind).is_some_and(|variants|variants.iter().any(|variant|variant.contains(NERVE_FOUND)))).collect();
+    let mut died=HashMap::<PlayerId,(a2_base::SimTime,a2_base::ids::LocationId)>::new();
+    let mut mended_on=BTreeSet::<(PlayerId,u32)>::new();
+    for event in &world.chronicle {
+        if Some(event.kind)==death {if let Some(who)=event.actors.first() {died.entry(*who).or_insert((event.time,event.location));}}
+        if Some(event.kind)==mended {if let Some(who)=event.actors.first() {mended_on.insert((*who,event.time.day()));}}
+    }
+    for (at,event) in world.chronicle.iter().enumerate() {
+        if Some(event.kind)==cleared {
+            claims.company.1+=1;
+            if event.actors.len()<2 {claims.company.0+=1;claims.company_examples.add(||record.first_sentence(at));}
+            for raider in event.actors.iter().skip(1) {
+                claims.beside.1+=1;
+                if let Life::Dead {at: gone,..}=world.players[raider.index()].life&&gone<=event.time {
+                    claims.beside.0+=1;
+                    claims.beside_examples.add(||format!("{} died on day {} before the boss fell on day {}: {}",record.names.name_of(*raider).unwrap_or("?"),gone.day(),event.time.day(),record.first_sentence(at)));
+                }
+            }
+        }
+        if Some(event.kind)==grief {
+            let sentence=record.first_sentence(at);
+            if sentence.contains(" stood over ")&&let [_,deceased,..]=event.actors[..] {
+                claims.over.1+=1;
+                let there=died.get(&deceased).is_some_and(|(time,place)|*place==event.location&&time.0.abs_diff(event.time.0)<MINUTES_PER_DAY);
+                if !there {claims.over.0+=1;claims.over_examples.add(||format!("{} (the death of {} was {})",sentence,record.names.name_of(deceased).unwrap_or("?"),died.get(&deceased).map_or("not recorded".to_owned(),|(time,place)|format!("on day {} in {}",time.day(),content.locations[place.index()].name))));}
+            }
+        }
+        if Some(event.kind)!=mended&&claims_nerve[event.kind.index()] {
+            let sentence=record.first_sentence(at);
+            if sentence.contains(NERVE_FOUND) {
+                claims.nerve.1+=1;
+                let backed=event.actors.first().is_some_and(|who|mended_on.contains(&(*who,event.time.day())));
+                if !backed {claims.nerve.0+=1;claims.nerve_examples.add(||sentence);}
+            }
+        }
+    }
+    claims
+}
+
 /// Every day in which a block is dated: its gutter or its own stage prefix.
 fn block_day(block:&Block)->Option<u32> {
     text::dated(&block.text).map(|(day,..)|day).or_else(||block.gutter.strip_prefix("Day ").and_then(|day|day.trim().parse().ok()))
@@ -360,8 +421,7 @@ pub fn measure(tabs:&[Tab],rendered:&Rendered,names:&Names,report:&mut Report) {
     for record in &records {
         let tab=record.key.to_owned();
         let located=locate_chapters(record,rendered);
-        let reckoning=a2_analysis::notability::Reckoning::new(record.world,record.content);
-        let threads=a2_analysis::threads::threads(record.world,record.content,&reckoning,|time|tab_of[&record.key].tells(time),super::super::threads::THREADS);
+        let threads=a2_analysis::threads::threads(record.world,record.content,&record.reckoning,|time|tab_of[&record.key].tells(time),super::super::threads::THREADS);
         let thread_events:Vec<Vec<a2_base::ids::EventId>>=threads.threads.into_iter().map(|thread|thread.events).collect();
         let mut put=|id:&'static str,(wrong,checked):(usize,usize)| {
             *totals.entry(id).or_default()+=wrong;
@@ -383,6 +443,18 @@ pub fn measure(tabs:&[Tab],rendered:&Rendered,names:&Names,report:&mut Report) {
         put("stood-over-present",stood_over(record,rendered,examples.entry("stood-over-present").or_default()));
         put("comeback-nerve",comebacks(record,rendered,examples.entry("comeback-nerve").or_default()));
         mourners(record,rendered,&mut mourner_counts,&mut longest);
+    }
+    if let Some(record)=records.iter().find(|record|record.key=="world") {
+        let claims=chronicle_claims(record);
+        let mut put=|id:&'static str,(wrong,checked):(usize,usize),found:Examples| {
+            *totals.entry(id).or_default()+=wrong;
+            rows.get_mut(id).expect("a known measure").values.push(("chronicle".to_owned(),Cell::of(wrong,checked)));
+            for line in found.first {examples.entry(id).or_default().add(||line);}
+        };
+        put("stood-beside-the-living",claims.beside,claims.beside_examples);
+        put("company-of-two",claims.company,claims.company_examples);
+        put("stood-over-present",claims.over,claims.over_examples);
+        put("comeback-nerve",claims.nerve,claims.nerve_examples);
     }
     let (level_wrong,level_checked)=level_then_death(rendered,examples.entry("level-then-death").or_default());
     rows.get_mut("level-then-death").expect("a known measure").values.push(("all".into(),Cell::of(level_wrong,level_checked)));
@@ -586,6 +658,37 @@ mod tests {
         let world=Record::new("world",&f.world,&f.content,&names);
         let two_tabs=rendered(vec![surface("world","thread",&title,&[first.clone()]),surface("floor-1","thread","The matter of someone",&[first])]);
         assert_eq!(title_clashes(&[world,floor],&two_tabs,&mut Examples::default()),(0,2,1,1),"one story, two titles");
+    }
+
+    #[test]
+    fn the_chronicles_own_sentences_are_held_to_the_chronicle() {
+        let mut f=fixture();
+        // A boss falls to a leader and two others, one of whom was already dead; another falls to a leader alone.
+        let fell=Fixture::at(5,12,0);
+        let cleared=f.push("boss-cleared",fell,&[0,1,2],0);
+        f.die(1,SimTime(fell.0-60),cleared);
+        f.push("boss-cleared",Fixture::at(6,12,0),&[3],0);
+        // A grief told as standing over the dead: once where they died, once three days and a town away.
+        let death=f.push("death",Fixture::at(4,9,0),&[4],0);
+        f.die(4,Fixture::at(4,9,0),death);
+        // A kind words itself by the event's place in the chronicle, so two of each are told.
+        let mut griefs=Vec::new();
+        for _ in 0..2 {griefs.push((true,f.push("grief",Fixture::at(4,9,5),&[5,4],0)));}
+        for _ in 0..2 {griefs.push((false,f.push("grief",Fixture::at(7,9,5),&[5,4],1)));}
+        let near_wordings=griefs.iter().filter(|(near,at)|*near&&f.first(*at).contains(" stood over ")).count();
+        let far_wordings=griefs.iter().filter(|(near,at)|!*near&&f.first(*at).contains(" stood over ")).count();
+        assert!(near_wordings>0&&far_wordings>0,"the wording that stands over the dead is chosen for some of each");
+        // A comeback that finds its nerve again, with nerve mended for one of two comebacks.
+        f.push("fight-comeback",Fixture::at(8,10,0),&[2],0);
+        f.push("nerve-mended",Fixture::at(8,10,1),&[2],0);
+        f.push("fight-comeback",Fixture::at(9,10,0),&[3],0);
+        let names=f.names;
+        let record=Record::new("world",&f.world,&f.content,&names);
+        let claims=chronicle_claims(&record);
+        assert_eq!(claims.beside,(1,2),"one of the two who stood beside was dead before the boss fell");
+        assert_eq!(claims.company,(1,2),"a boss that fell to one person fell to no company");
+        assert_eq!(claims.over,(far_wordings,near_wordings+far_wordings),"standing over is false only where the death was elsewhere");
+        assert_eq!(claims.nerve,(1,2),"the comeback with no nerve mended claims one that was not");
     }
 
     #[test]

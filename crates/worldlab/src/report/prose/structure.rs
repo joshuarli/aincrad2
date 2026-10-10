@@ -97,13 +97,11 @@ fn chronicle_defects(world:&a2_sim::World)->BTreeMap<&'static str,(usize,Option<
 
 /// One tab's worth of structure: the world as it ended.
 pub fn measure(saved:&SavedRun,report:&mut Report) {
-    let t0=std::time::Instant::now();let lap=|what:&str|eprintln!("  structure {what}: {:.1}s",t0.elapsed().as_secs_f64());
     let tab=current_tab(saved);
     let (world,content)=(&tab.saved.world,&tab.saved.content);
     let reckoning=a2_analysis::notability::Reckoning::new(world,content);
     let scores=reckoning.scores();
     let ctx=Ctx::new(&tab.saved,Standings::new(&tab.saved),biographies(&tab.saved,&scores)).made_of(Assets::built_in()).standing(tab.moment(),tab.reached,tab.floor,false).telling_since(None);
-    lap("ctx");
     let mut life=Vec::<Sentence>::new();let mut ties=Vec::<Sentence>::new();let mut chaptered=Vec::<Sentence>::new();
     let (mut told_lives,mut doubled)=(0usize,0usize);
     let mut holders=BTreeMap::<String,usize>::new();
@@ -150,7 +148,6 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
         for shape in mine {*holders.entry(shape).or_default()+=1;}
     }
     let (commonest,commonest_shape)=holders.iter().max_by_key(|(shape,lives)|(**lives,std::cmp::Reverse(shape.to_owned()))).map_or((0,String::new()),|(shape,lives)|(*lives,shape.clone()));
-    lap("lives");
     let lines_told=life.len();
     let counted=life.iter().filter(|sentence|carries_count(&sentence.text)||text::has_quantity_word(&sentence.text)).count();
     // The tie rows a sheet tells, each by the arc it has and where it says it stands.
@@ -174,7 +171,6 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
             ties.push(Sentence {text:tale.told.text.clone(),evidence:true});
         }
     }
-    lap("ties");
     let modal=triples.values().copied().max().unwrap_or(0);
     // Fame is read on the people rather than on ties.
     let mut fame=BTreeMap::<&'static str,usize>::new();
@@ -191,12 +187,10 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     }
     // The chapters, as a reader meets them.
     for chapter in chapters(&tab,&scores) {for paragraph in &chapter.paragraphs {chaptered.push(Sentence {text:plain(&rich(&ctx,&paragraph.text)),evidence:paragraph.counts||!paragraph.evidence.is_empty()});}}
-    lap("chapters");
     let mut found=BTreeMap::new();
     for sentence in life.iter().chain(&ties).chain(&chaptered) {defects(&sentence.text,&mut found);}
     // Every event of the chronicle in its kind's words, which the page tells wherever it opens one.
     let chronicle_found=chronicle_defects(world);
-    lap("chronicle sentences");
     let evidence_missing=life.iter().chain(&ties).chain(&chaptered).filter(|sentence|!sentence.evidence).count();
     // Storylets: how many lives each touches, and how much of the chronicle they read.
     let program=&saved.story_program;
@@ -210,7 +204,6 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     let read:BTreeSet<&str>=program.definition.patterns.iter().flat_map(|pattern|pattern.stages.iter().chain(pattern.unless.iter().map(|negative|&negative.stage))).flat_map(|stage|stage.kinds.iter().map(String::as_str)).collect();
     let unjudged=world.expeditions.iter().filter(|outing|!outing.open()&&ctx.outings.tell(outing,None).is_none()).count();
 
-    lap("storylets");
     // The outings the page tells, by the verdict and the beat that made each what it was.
     let told_outings:Vec<&Expedition>=world.expeditions.iter().filter(|outing|(outing.detail.is_some()&&!outing.open())||outing.raid().is_some()).collect();
     let (mut verdicts,mut beats)=(BTreeMap::<&'static str,usize>::new(),BTreeMap::<String,usize>::new());
@@ -250,7 +243,6 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     lost.sort_by_key(|(name,count)|(std::cmp::Reverse(*count),name.clone()));
     if !lost.is_empty() {report.notes.push(format!("notable events no life, tie or outing tells, by kind: {}",lost.iter().take(8).map(|(name,count)|format!("{name} {count}")).collect::<Vec<_>>().join(", ")));}
 
-    lap("recall");
     let players=world.players.len();
     let all=|row:Row,cell:Cell|row.value("world",cell);
     let rows_out=[
@@ -279,4 +271,41 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     report.rows.extend(rows_out);
     report.rows.push(Row::new("specificity","told outing, tie and company sentences that name a creature, item, boss or person beyond who and where","at least 80.0%")
         .value("outings",Cell::share(outing_specific,outings_judged)).value("ties",Cell::share(tie_specific,tie_told)).watch());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::ids::{BossId,LocationId};
+    use a2_analysis::verdicts::Beat;
+
+    fn told(text:&str,mentions:&[(&str,Entity)])->Told {
+        Told {text:text.into(),mentions:mentions.iter().map(|(name,entity)|{let at=text.find(name).expect("a name in the text");Mentioned {range:at..at+name.len(),entity:*entity}}).collect()}
+    }
+
+    #[test]
+    fn a_sentence_is_specific_when_it_names_a_creature_a_boss_or_a_stranger_and_not_a_place() {
+        let (kibaou,dale)=(PlayerId(0),PlayerId(1));
+        let with_place=told("Kibaou went out and got as far as Hornet Cave",&[("Kibaou",Entity::Player(kibaou)),("Hornet Cave",Entity::Location(LocationId(3)))]);
+        assert!(!names_beyond(&with_place,&[kibaou]),"the subject and the place are not what makes a sentence specific");
+        let with_boss=told("Kibaou brought down Illfang",&[("Kibaou",Entity::Player(kibaou)),("Illfang",Entity::Boss(BossId(0)))]);
+        assert!(names_beyond(&with_boss,&[kibaou]));
+        let with_friend=told("Kibaou went out with Dale's party of 3",&[("Kibaou",Entity::Player(kibaou)),("Dale",Entity::Player(dale))]);
+        assert!(names_beyond(&with_friend,&[kibaou]));
+        assert!(!names_beyond(&with_friend,&[kibaou,dale]),"the other person of a tie is its subject too");
+    }
+
+    #[test]
+    fn a_beat_is_counted_by_its_kind_and_a_turning_back_by_its_reason() {
+        assert_eq!(beat_name(&Beat::BossFell),"BossFell");
+        assert_eq!(beat_name(&Beat::Hardest(a2_base::ids::FightId(7))),"Hardest");
+        assert_eq!(beat_name(&Beat::Lost(PlayerId(2))),"Lost");
+        assert_eq!(beat_name(&Beat::Turned(a2_sim::expedition::Why::Hurt)),"Turned-Hurt");
+    }
+
+    #[test]
+    fn two_lives_say_one_thing_when_only_the_people_and_figures_differ() {
+        assert_eq!(shape("Won 5 fights with Kaito",&[Mentioned {range:15..20,entity:Entity::Player(PlayerId(1))}]),shape("Won 9 fights with Kaito",&[Mentioned {range:15..20,entity:Entity::Player(PlayerId(1))}]));
+        assert_ne!(shape("Won 5 fights",&[]),shape("Lost 5 fights",&[]));
+    }
 }

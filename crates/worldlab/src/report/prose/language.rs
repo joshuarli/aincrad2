@@ -49,34 +49,59 @@ fn life_length(surface:&Surface)->Option<usize> {
 #[derive(Default,Clone)]
 struct Counts {lines:u64,words:u64,vague:u64,machine:u64,plural:u64,note:u64,grammar:u64}
 
+/// What the lines of a block are called in the table: the surface, and for a sheet the part of
+/// it the line stands in, so that lives, ties and reasons are read apart.
+fn part(surface:&Surface,block:&Block)->String {
+    match (surface.group,block.under.as_str()) {
+        ("player sheet","Life story")=>"lives".to_owned(),
+        ("player sheet","Nerve")=>"lives (nerve)".to_owned(),
+        ("player sheet","Relationships")=>"ties".to_owned(),
+        ("player sheet","Marriage")=>"marriage".to_owned(),
+        ("player sheet",_)=>"player sheet (figures)".to_owned(),
+        (group,"Reasons")=>format!("{group} · Reasons"),
+        (group,_)=>group.to_owned(),
+    }
+}
+
+/// The lines a block holds for the measures: each told line of a life paragraph on its own, with
+/// the outing lines named as such, and any other block as one.
+fn units(surface:&Surface,block:&Block)->Vec<(String,String)> {
+    if surface.group=="player sheet"&&block.under=="Life story"&&block.tag=="p"&&!block.gutter.is_empty() {
+        return html::told_lines(block).into_iter().map(|(line,outing)|(if outing {"outing lines (in lives)".to_owned()} else {"lives".to_owned()},line)).collect();
+    }
+    vec![(part(surface,block),block.text.clone())]
+}
+
 /// The lints of the language measures, by tab and surface.
 pub fn measure(rendered:&Rendered,words:&Words,report:&mut Report) {
-    let mut by_surface=BTreeMap::<(String,&'static str),Counts>::new();
+    let mut by_surface=BTreeMap::<(String,String),Counts>::new();
     let tab_keys:Vec<String>=rendered.tabs.iter().map(|tab|tab.key.clone()).chain(std::iter::once(LIBRARY.to_owned())).collect();
     let mut totals=BTreeMap::<Class,BTreeMap<String,usize>>::new();
     let mut grammar_total=BTreeMap::<String,usize>::new();
     for surface in &rendered.surfaces {
-        let counts=by_surface.entry((surface.tab.clone(),surface.group)).or_default();
         for block in &surface.blocks {
             if is_heading(block) {continue;}
-            counts.lines+=1;counts.words+=block.text.split_whitespace().count() as u64;
             let data=match scope(surface,block) {Scope::Skip=>continue,Scope::Told=>false,Scope::Data=>true};
             // An explanatory note and an authored vignette say "something" on purpose.
             let vague_allowed=!data&&!block.class.split_whitespace().any(|word|word=="note")&&surface.group!="small wonders";
             let classes:&[Class]=if vague_allowed {&[Class::Vague,Class::Machine,Class::Plural,Class::Note]} else {&[Class::Machine,Class::Plural,Class::Note]};
-            for hit in lint::check(&block.text,words,classes,data) {
-                match hit.class {Class::Vague=>counts.vague+=1,Class::Machine=>counts.machine+=1,Class::Plural=>counts.plural+=1,Class::Note=>counts.note+=1}
-                *totals.entry(hit.class).or_default().entry(surface.tab.clone()).or_default()+=1;
-                report.hits.entry((hit.lint.to_owned(),surface.tab.clone(),surface.group.to_owned())).or_default().add(||hit.example.clone());
-            }
-            if !data {
-                // The patterns look at one sentence at a time.
-                for sentence in html::lines_of(block).iter().flat_map(|line|text::sentences(line)) {
-                    let mut found=BTreeMap::new();
-                    super::defects(&sentence,&mut found);
-                    for (name,(count,_)) in found {
-                        counts.grammar+=count as u64;*grammar_total.entry(surface.tab.clone()).or_default()+=count;
-                        report.hits.entry((format!("grammar: {name}"),surface.tab.clone(),surface.group.to_owned())).or_default().add(||sentence.clone());
+            for (label,line) in units(surface,block) {
+                let counts=by_surface.entry((surface.tab.clone(),label)).or_default();
+                counts.lines+=1;counts.words+=line.split_whitespace().count() as u64;
+                for hit in lint::check(&line,words,classes,data) {
+                    match hit.class {Class::Vague=>counts.vague+=1,Class::Machine=>counts.machine+=1,Class::Plural=>counts.plural+=1,Class::Note=>counts.note+=1}
+                    *totals.entry(hit.class).or_default().entry(surface.tab.clone()).or_default()+=1;
+                    report.hits.entry((hit.lint.to_owned(),surface.tab.clone(),surface.group.to_owned())).or_default().add(||hit.example.clone());
+                }
+                if !data {
+                    // The patterns look at one sentence at a time.
+                    for sentence in text::sentences(&line) {
+                        let mut found=BTreeMap::new();
+                        super::defects(&sentence,&mut found);
+                        for (name,(count,_)) in found {
+                            counts.grammar+=count as u64;*grammar_total.entry(surface.tab.clone()).or_default()+=count;
+                            report.hits.entry((format!("grammar: {name}"),surface.tab.clone(),surface.group.to_owned())).or_default().add(||sentence.clone());
+                        }
                     }
                 }
             }
@@ -156,4 +181,82 @@ fn life_lengths(rendered:&Rendered,report:&mut Report) {
         row=row.value(tab.clone(),Cell::text(format!("{mean} chars over {count} lives"),i64::try_from(mean).expect("a length fits")));
     }
     report.rows.push(row.gate(worst<=600,"P3"));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::super::surfaces::TabNames;
+    use super::super::table::Status;
+
+    fn block(tag:&str,under:&str,text:&str)->Block {Block {tag:tag.into(),under:under.into(),text:text.into(),marked:text.into(),..Block::default()}}
+    fn surface(group:&'static str,voice:Voice,blocks:Vec<Block>)->Surface {
+        Surface {tab:"world".into(),served:vec!["world".into()],group,name:group.into(),voice,blocks,chapter:None,head:None}
+    }
+    fn measured(surfaces:Vec<Surface>)->Report {
+        let rendered=Rendered {surfaces,tabs:vec![TabNames {key:"world".into(),chapters:Vec::new()}],variants:Vec::new()};
+        let mut report=Report::default();
+        measure(&rendered,&Words::default(),&mut report);
+        report
+    }
+    fn row<'r>(report:&'r Report,id:&str)->&'r Row {report.rows.iter().find(|row|row.id==id).unwrap_or_else(||panic!("no row {id}"))}
+
+    #[test]
+    fn a_told_sentence_with_a_vague_referent_fails_and_a_named_one_does_not() {
+        let report=measured(vec![surface("thread",Voice::Told,vec![block("p","","Day 4: they turned up something worth the walk."),block("p","","Day 5: Lind took a Warden's Key from the strongbox.")])]);
+        assert_eq!(row(&report,"vague-referents").status,Status::Fail);
+        assert_eq!(row(&report,"vague-referents").values[0].1.number,1);
+        let report=measured(vec![surface("thread",Voice::Told,vec![block("p","","Day 5: Lind took a Warden's Key from the strongbox.")])]);
+        assert_eq!(row(&report,"vague-referents").status,Status::Pass);
+        // An explanatory note and an authored vignette may say 'something'.
+        let mut noted=block("p","","Whatever happened to something untrue is counted here.");noted.class="note".into();
+        let report=measured(vec![surface("what was known",Voice::Told,vec![noted]),surface("small wonders",Voice::Told,vec![block("p","","Something has walked the whole road under the moon.")])]);
+        assert_eq!(row(&report,"vague-referents").status,Status::Pass);
+    }
+
+    #[test]
+    fn a_row_of_figures_is_held_only_to_the_lints_that_fit_figures() {
+        let sheet=|text:&str|surface("player sheet",Voice::Told,vec![block("li","Lifeline",text)]);
+        let report=measured(vec![sheet("Stress 5 of 100"),sheet("Karma -256")]);
+        assert_eq!(row(&report,"machine-tokens").status,Status::Pass,"a stat line says 'of 100' and a sign on purpose");
+        let report=measured(vec![surface("player sheet",Voice::Told,vec![block("p","Relationships","Their stress eased to 5 of 100 at the inn.")])]);
+        assert_eq!(row(&report,"machine-tokens").status,Status::Fail,"a told sentence does not");
+        let report=measured(vec![surface("item sheet",Voice::Reference,vec![block("li","","Buy 29051 col")])]);
+        assert_eq!(row(&report,"plurals-and-numbers").status,Status::Fail,"a reference sheet still groups its digits");
+    }
+
+    #[test]
+    fn quantity_words_count_as_much_as_figures_and_a_plain_line_counts_for_nothing() {
+        let life=|lines:&[&str]|{
+            let mut paragraph=block("p","Life story","");
+            paragraph.gutter="Days 1–9".into();
+            paragraph.marked=lines.join("\u{2}");paragraph.text=lines.join(" ");
+            surface("player sheet",Voice::Told,vec![paragraph])
+        };
+        let report=measured(vec![life(&["Spent their talk with Kaito: thousands of conversations.","Won 5 fights.","Went to live with Mito.","Lost their nerve several times.","Founded a guild."])]);
+        let found=row(&report,"quantifier-lines");
+        assert_eq!(found.values[0].1.number,600,"three of five lines say a quantity or count");
+        assert_eq!(found.status,Status::Fail);
+        let report=measured(vec![life(&["Went to live with Mito.","Founded a guild.","Took the Market Cookshop in Tolbana.","Lost their nerve at the door."])]);
+        assert_eq!(row(&report,"quantifier-lines").status,Status::Pass);
+    }
+
+    #[test]
+    fn a_life_story_is_as_long_as_its_story_section_and_no_longer() {
+        let sheet=|text:&str|surface("player sheet",Voice::Told,vec![block("p","Life story",text),block("li","Relationships","Not part of the story but of the ties.")]);
+        let report=measured(vec![sheet(&"x".repeat(700))]);
+        assert_eq!(row(&report,"life-story-length").values[0].1.number,700);
+        assert_eq!(row(&report,"life-story-length").status,Status::Fail);
+        let report=measured(vec![sheet(&"x".repeat(500))]);
+        assert_eq!(row(&report,"life-story-length").status,Status::Pass);
+    }
+
+    #[test]
+    fn grammar_patterns_look_at_one_sentence_at_a_time() {
+        // Two sentences that together repeat four words; neither does alone.
+        let report=measured(vec![surface("thread",Voice::Told,vec![block("p","","Kibaou went to Illfang's Chamber. Dale went to Illfang's Chamber too.")])]);
+        assert_eq!(row(&report,"grammar-defects-on-the-page").status,Status::Pass);
+        let report=measured(vec![surface("thread",Voice::Told,vec![block("p","","Walked into 26 traps: a alarm wire, snare and pit.")])]);
+        assert_eq!(row(&report,"grammar-defects-on-the-page").status,Status::Fail);
+    }
 }

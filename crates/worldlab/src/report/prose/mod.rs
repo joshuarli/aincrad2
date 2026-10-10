@@ -152,6 +152,26 @@ fn company_specificity(rendered:&surfaces::Rendered)->(usize,usize) {
     (specific,told)
 }
 
+/// Puts a directory of the measure's own where the run's directory was, holding a link to everything the
+/// run holds except the economy cache. Rendering the economy keeps its daily reductions beside the run,
+/// and a measure of a run must not write into it; here that file lands in the stand-in, which a later
+/// measure of the same run by the same build reads again.
+#[cfg(unix)]
+pub fn stand_in_for_the_run(saved:&mut SavedRun)->crate::Result<()> {
+    let name=a2_sim::world::hex(blake3::hash(saved.root.to_string_lossy().as_bytes()).as_bytes());
+    let dir=std::env::temp_dir().join("worldlab-prose").join(&name[..16]);
+    std::fs::create_dir_all(&dir)?;
+    for entry in std::fs::read_dir(&saved.root)? {
+        let entry=entry?;
+        if entry.file_name()=="economy-days.bin" {continue;}
+        let link=dir.join(entry.file_name());
+        if std::fs::symlink_metadata(&link).is_ok() {std::fs::remove_file(&link)?;}
+        std::os::unix::fs::symlink(entry.path(),&link)?;
+    }
+    saved.root=dir;
+    Ok(())
+}
+
 /// Measures the page. With `render` the whole page is made, tab by tab, and its surfaces are
 /// read; without it only the structures the page is built from are.
 pub fn measure(saved:&SavedRun,render:bool)->Report {

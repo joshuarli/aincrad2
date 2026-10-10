@@ -478,6 +478,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Prose { run,packet,render,json,dump,retell } => {
             let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             if packet {print!("{}",a2_worldlab::report::prose::packet(&saved));return Ok(());}
+            if render||dump.is_some() {a2_worldlab::report::prose::stand_in_for_the_run(&mut saved)?;}
             if let Some(dir)=dump {return a2_worldlab::report::prose::dump(&saved,&dir);}
             let measured=a2_worldlab::report::prose::measure(&saved,render);
             if json {print_json(&measured.json())?;} else {print!("{}",measured.render());}
