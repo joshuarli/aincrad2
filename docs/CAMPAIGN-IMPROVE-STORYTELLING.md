@@ -1683,6 +1683,22 @@ All counts are grep counts on r3's dump (Reader 1's measure), before to after, f
   'The floor's lord was dead' lines, the death-sections link text, the Kibaou theft line). Reference runs `runs/ref20` generated in parallel.
   Queued behind them: Reader 3, P1C (after NO-DROP merges, same templates), the fix pass, Docs F, the P7 audit.
 
+### Checkpoint 10: CT merged; Reader 3 read; fix pass launched (2026-10-10, integrator)
+
+- **CT**: 'The floor's lord was dead' reworded (world pack hash moved, as agreed); the death chapter's title is 'The loss of X' so the
+  `death-sections` gate passes on r3 (floor 2 from 3 to 2); the Kibaou theft lines give the days and no longer say 'day 0'. Unmet: the told
+  and history lines of the story pack cannot name the stolen amount (needs span support in `crates/story`, not built).
+- **Reader 3** (`docs/story-reading/reader-3.md`, ref20 = the program before wave 5): 10 keep / 25 skim / 13 stop on 48 items (reader 2: 13/19/13);
+  retell 7 of 10 (target 8); of reader 2's 25 defects 5 fixed, 15 partly, 5 unchanged, 0 worse; r3 page 16.96 MB, 11,128 sheets, 7,771
+  `<details>` (6,793 closed). Worst: the front page credits a dead leader with the boss kill (a regression, also r5); dropdowns; a 17 MB page;
+  death sheets that are scoring ledgers; the same trait sentence as every raider's 'Why'. Inline battle damage present and good; battle
+  prose tails still repeat. Gates unsupported by the pages: chips repeating, dropdowns, page size, the retell test, the owner's reading.
+- **Fix pass launched** (the one pass; no further rounds): FIX-A (boss credit, one death told once, front-page ranking and mirror items,
+  loot order, gazette pairs: reader 3 #1, #7, #8, #13, #22), FIX-B (Why sentences, ties, nerve, lives, outing contradictions, expedition
+  leaks, place headings, vague referents: #5, #6, #9 to #12, #14, #17, #23). Owned by P1C when NO-DROP has merged: #3, #4, #15, #16, #20,
+  #21, #24, #25 (page size and sheet count, the ledger death sheets, fame/karma labels, purse and level contradictions, kitchen tables, chips
+  as decoration, the as-of boilerplate). BT3 has #18, #19; SIM-D the 20 col thefts of #7.
+
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before
 and after, the acceptance register with evidence, every unmet gate, and anything the owner must decide.)

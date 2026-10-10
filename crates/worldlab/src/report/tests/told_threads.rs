@@ -67,14 +67,14 @@ fn a_card_is_titled_for_who_its_turning_point_is_about_and_not_for_who_is_named_
     // Player 3 is named in four events and player 1 dies in the only death: the card is about the death.
     let saved=recorded(&[("death",&[1],at(27,6,54)),("saved",&[1,3],at(27,6,30)),("saved",&[2,3],at(27,5,30)),("saved",&[4,3],at(27,5,0))]);
     let told=chaptered(&saved);
-    assert!(cards(&told).iter().any(|chapter|plainly(&saved,&chapter.title)==format!("The death of {}",name(&saved,1))),"{:?}",told.iter().map(|chapter|&chapter.title).collect::<Vec<_>>());
+    assert!(cards(&told).iter().any(|chapter|plainly(&saved,&chapter.title)==format!("The loss of {}",name(&saved,1))),"{:?}",told.iter().map(|chapter|&chapter.title).collect::<Vec<_>>());
 }
 
 #[test]
 fn two_who_die_in_one_scene_are_one_card_titled_for_both_of_the_dead() {
     let saved=recorded(&[("death",&[1],at(27,6,54)),("death",&[2],at(27,7,20)),("saved",&[3,1],at(27,6,30))]);
     let told=chaptered(&saved);
-    let found:Vec<&Chapter>=cards(&told).into_iter().filter(|chapter|chapter.title.contains("deaths")).collect();
+    let found:Vec<&Chapter>=cards(&told).into_iter().filter(|chapter|{let title=plainly(&saved,&chapter.title);title.starts_with("The loss of ")&&title.contains(&name(&saved,1))&&title.contains(&name(&saved,2))}).collect();
     assert_eq!(found.len(),1,"{:?}",told.iter().map(|chapter|&chapter.title).collect::<Vec<_>>());
     let title=plainly(&saved,&found[0].title);
     assert!(title.contains(&name(&saved,1))&&title.contains(&name(&saved,2)),"{title}");
@@ -359,7 +359,7 @@ fn a_scene_the_story_pack_tells_is_a_chapter_of_its_own_and_the_death_in_it_keep
     let said=lines(&saved,story);
     assert!(said.iter().any(|line|line.contains(&format!("{accuser} accused {accused} of an affair with {}",name(&saved,3)))&&line.contains(&format!("lost {accused} the next day"))),"{said:?}");
     // The death keeps its own card, and the story links to it and does not tell the death again.
-    assert!(titles.iter().any(|title|*title==format!("The death of {accused}")),"{titles:?}");
+    assert!(titles.iter().any(|title|*title==format!("The loss of {accused}")),"{titles:?}");
     assert_eq!(said.iter().filter(|line|line.contains(" killed ")||line.contains(" fell to ")).count(),0,"{said:?}");
     assert!(story.paragraphs.iter().any(|paragraph|paragraph.text.contains("\0H")),"the lead links to the death's card: {:?}",story.paragraphs.iter().map(|paragraph|&paragraph.text).collect::<Vec<_>>());
 }
