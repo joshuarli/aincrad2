@@ -73,16 +73,26 @@ template "biography-pastime-days" {
     text "{pastime} on {days} days"
 }
 
-sentence "nerve-broken" "{sufferer}'s nerve broke at {loc}. They would not leave town." stakes=400 family="nerve"
-sentence "nerve-mended" "{sufferer} found their nerve again at {loc}." family="nerve"
+// How hard the nerve gave way is a figure on the stress scale, told by the strain and easing events around it.
+sentence "nerve-broken" "{sufferer}'s nerve broke at {loc}. They would not leave town." unsaid="stress" stakes=400 family="nerve"
+sentence "nerve-mended" "{sufferer} found their nerve again at {loc}." unsaid="stress" family="nerve"
 sentence "lifestyle-earned" "{holder} had earned a name by now: {trait}."
 sentence "lifestyle-lost" "{holder} was {trait} no longer."
-sentence "outing-kept" "{organizer} and {guest} met at {loc} as they had planned: {pastime}."
-sentence "outing-broken" "{absentee} never came to {loc}, where {waiter} waited: {pastime}."
-sentence "spar" "{fighter} and {opponent} fought a practice bout at {loc}, to the first clean blow." family="duels"
+// The outing is the promise the two had made, whose place, pastime and day the sentence tells.
+sentence "outing-kept" "{organizer} and {guest} met at {loc} as they had planned: {pastime}." unsaid="outing"
+sentence "outing-broken" "{absentee} never came to {loc}{?waiter, where {waiter} waited}: {pastime}." unsaid="outing"
+// The bout is the promise the practice was arranged under.
+sentence "spar" "{fighter} and {opponent} fought a practice bout at {loc}, to the first clean blow{?decisive, which one of them landed}{!decisive, and neither landed it}." unsaid="bout" family="duels"
 sentence "feast-kept" "{celebrant} kept {feast} with {companion} at {loc}."
 sentence "feast-alone" "{celebrant} spent {feast} alone at {loc}."
 // A mourner is told standing over the dead only when the record puts them at the place of the death within the hour of it.
-sentence "grief" "{mourner} mourned {deceased}." stakes=700 family="death"
+// The strain a grief put on the mourner is a figure on the stress scale, told by the nerve events.
+sentence "grief" "{mourner} mourned {deceased}." unsaid="stress" stakes=700 family="death"
 template "grief-present" { text "{mourner} stood over {deceased}, and for a while said nothing." }
 sentence "vista-found" "{finder} found a view worth the walk at {loc}." family="wonders"
+
+// A mourner is told for what they were to the dead.
+template "grief-present-spouse" { text "{mourner} stood over {deceased}, whom they had married, and for a while said nothing." }
+template "grief-present-friend" { text "{mourner} stood over their friend {deceased}, and for a while said nothing." }
+template "grief-far-spouse" { text "{mourner} mourned {deceased}, whom they had married." }
+template "grief-far-friend" { text "{mourner} mourned their friend {deceased}." }

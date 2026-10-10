@@ -13,9 +13,15 @@ pub struct Membership {pub group:GroupId,pub commitment:CommitmentId,pub earning
 pub enum LedgerKind { Founded,Joined,Left,DuesPaid,DuesBroken,Given,Paid,Stored,Taken,Policy }
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct LedgerEntry {pub at:SimTime,pub who:PlayerId,pub kind:LedgerKind,pub amount:u32,pub reason:Option<GroupLeaveReason>,pub counterparty:Option<PlayerId>,pub good:Option<Good>}
+impl Group {
+    /// The name the band goes by, unique among the bands of a world.
+    pub fn title(&self,bands:&a2_content::BandRules)->String {bands.title(self.name,self.name_serial)}
+}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct Group {
-    pub id:GroupId,pub name:GroupNameId,pub founded:SimTime,pub dissolved:Option<SimTime>,
+    pub id:GroupId,pub name:GroupNameId,
+    /// How many bands took this bank name before this one: with the name it identifies the band uniquely.
+    pub name_serial:u32,pub founded:SimTime,pub dissolved:Option<SimTime>,
     pub leader:Option<PlayerId>,pub members:Vec<PlayerId>,pub purse:u32,pub address:LocationId,
     /// Pieces carried home for the store; ownership remains with their carrier until delivery.
     pub loot_due:Vec<ItemId>,pub store:Vec<a2_protocol::Lot>,pub ledger:Vec<LedgerEntry>,pub dues:u8,pub loot:GroupLoot,
@@ -41,6 +47,13 @@ impl Group {
     }
 }
 impl World {
+    /// Draws the bank name of a band being founded and counts the bands, ended ones too, that
+    /// took it before: that count makes its title unique in the world. The draw is keyed by
+    /// the band and its founder.
+    pub(crate) fn fresh_group_name(&self,id:GroupId,founder:PlayerId)->(GroupNameId,u32) {
+        let name=GroupNameId(u16::try_from(crate::rng::stream(self.seed,crate::rng::RngTag::GroupNames,u64::from(id.0),u64::from(founder.0)).range(0,u32::try_from(self.content.bands.names.len()).expect("name bank fits"))).expect("group name fits"));
+        (name,u32::try_from(self.groups.iter().filter(|group|group.name==name).count()).expect("bands fit"))
+    }
     pub(crate) fn validate_membership(&self,from:PlayerId,to:PlayerId)->Result<(),Failure> {
         if !self.social_can_talk(from,to)||self.players[from.index()].body.location!=self.players[to.index()].body.location {return Err(Failure::TargetUnavailable);}
         if self.content.bands.names.is_empty()||self.players[to.index()].group.is_some_and(|held|self.players[from.index()].group.is_none_or(|inviter|held.group==inviter.group)||self.groups[self.players[from.index()].group.expect("registered inviter").group.index()].guild.level==0) {return Err(Failure::InvalidParams);}
@@ -61,9 +74,9 @@ impl World {
         let (from,to)={let c=&self.standing.commitments[promise.index()];(c.created_by,c.recipient)};
         let group=if let Some(member)=self.players[from.index()].group {member.group} else {
             let id=GroupId(u32::try_from(self.groups.len()).expect("groups fit"));
-            let name=GroupNameId(u16::try_from(crate::rng::stream(self.seed,crate::rng::RngTag::GroupNames,u64::from(id.0),u64::from(from.0)).range(0,u32::try_from(self.content.bands.names.len()).expect("name bank fits"))).expect("group name fits"));
+            let (name,name_serial)=self.fresh_group_name(id,from);
             let address=self.players[from.index()].home.dwelling.map_or(self.players[from.index()].body.location,|home|self.content.dwellings[home.index()].location);
-            self.groups.push(Group {id,name,founded:self.time,dissolved:None,leader:Some(from),members:vec![from],purse:0,address,loot_due:Vec::new(),store:Vec::new(),ledger:Vec::new(),dues:self.content.bands.dues,loot:self.content.bands.loot,last_dues_week:calendar_week(self.time),guild:GuildState::default()});
+            self.groups.push(Group {id,name,name_serial,founded:self.time,dissolved:None,leader:Some(from),members:vec![from],purse:0,address,loot_due:Vec::new(),store:Vec::new(),ledger:Vec::new(),dues:self.content.bands.dues,loot:self.content.bands.loot,last_dues_week:calendar_week(self.time),guild:GuildState::default()});
             self.players[from.index()].group=Some(Membership {group:id,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});
             self.standing.commitments[promise.index()].obligations.push(Obligation {who:from,duty:Duty::Membership(id),status:OStatus::Pending});
             self.groups[id.index()].note(self.time,from,LedgerKind::Founded,0,None);
@@ -75,7 +88,7 @@ impl World {
         self.players[to.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});
         let commitment=&mut self.standing.commitments[promise.index()];commitment.window.end=SimTime(u32::MAX);commitment.obligations.push(Obligation {who:to,duty:Duty::Membership(group),status:OStatus::Pending});
         for who in [from,to] {self.players[who.index()].standing.commitments.retain(|&id|id!=promise);}
-        self.record(Receipt::GroupJoined {member:to,company:group,promise:Some(promise)},self.players[to.index()].body.location);
+        let evidence=self.joining_evidence(to);self.record_with_evidence(Receipt::GroupJoined {member:to,company:group,promise:Some(promise)},self.players[to.index()].body.location,evidence,None);
     }
     pub fn leave_group(&mut self,who:PlayerId,reason:GroupLeaveReason)->Result<(),Failure> {
         self.leave_group_caused(who,reason,None)
@@ -227,11 +240,14 @@ impl World {
     }
     pub(crate) fn observe_group(&self,who:PlayerId)->Option<GroupStatus> {
         let member=self.players[who.index()].group?;let group=&self.groups[member.group.index()];
-        Some(GroupStatus {group:group.id,name:self.content.bands.names[group.name.index()].clone(),leader:group.leader,members:group.members.clone(),purse:group.purse,dues:group.dues,owed:if group.guild.level>=2 {0}else{u32::try_from(a2_base::fixed::mul_div(i64::from(member.earnings),i64::from(group.dues),10)).expect("dues fit")},loot:group.loot,address:group.address,loot_due:group.loot_due.iter().copied().filter(|item|self.items[item.index()].owner==ItemOwner::Player(who)).collect(),store:if self.players[who.index()].body.location==group.address {group.store.clone()}else{Vec::new()},guild:self.guild_status(who,group)})
+        Some(GroupStatus {group:group.id,name:group.title(&self.content.bands),leader:group.leader,members:group.members.clone(),purse:group.purse,dues:group.dues,owed:if group.guild.level>=2 {0}else{u32::try_from(a2_base::fixed::mul_div(i64::from(member.earnings),i64::from(group.dues),10)).expect("dues fit")},loot:group.loot,address:group.address,loot_due:group.loot_due.iter().copied().filter(|item|self.items[item.index()].owner==ItemOwner::Player(who)).collect(),store:if self.players[who.index()].body.location==group.address {group.store.clone()}else{Vec::new()},guild:self.guild_status(who,group)})
     }
     pub(crate) fn validate_groups(&self)->Result<(),String> {
+        let mut taken=vec![0u32;self.content.bands.names.len()];
         for (index,group) in self.groups.iter().enumerate() {
             self.validate_guild_state(group)?;
+            // Titles are unique: each band holds the next unused serial of its bank name.
+            if let Some(held)=taken.get_mut(group.name.index()) {if group.name_serial!=*held {return Err("group title is not the next of its name".into());}*held+=1;}
             if group.id.index()!=index||group.name.index()>=self.content.bands.names.len()||group.members.len()>self.guild_capacity(group.id)||group.members.windows(2).any(|pair|pair[0]>=pair[1])||group.ledger.len()>LEDGER_ENTRIES||group.store.len()>a2_model::reckon::MAX_STORE||group.address.index()>=self.locations.len(){return Err("group bounds violated".into());}
             if group.dues>10||group.loot_due.len()>self.guild_capacity(group.id)*16||group.loot_due.windows(2).any(|pair|pair[0]>=pair[1])||group.loot_due.iter().any(|item|!self.items.get(item.index()).is_some_and(|item|matches!(item.owner,ItemOwner::Player(who) if group.members.contains(&who)))) {return Err("carried group loot violated".into());}
             let sound=|good:&Good|match good {

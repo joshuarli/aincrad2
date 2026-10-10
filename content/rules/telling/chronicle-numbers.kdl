@@ -1,0 +1,51 @@
+pack "telling"
+
+// Words for the codes some kinds record as a number. A sentence names the field and the interpreter reads the template
+// named for the kind, the field and the value (`run-ended-outcome-1`); a value with no template is told as the figure it is.
+
+// How the record ended: the top floor built fell, everyone was lost, or the days given to it ran out.
+template "run-ended-outcome-1" { text "the last floor built was cleared" }
+template "run-ended-outcome-2" { text "nobody was left alive" }
+template "run-ended-outcome-3" { text "the days given to the record ran out" }
+
+// A repair is done by the owner's own hand or paid for at a shop.
+template "repair-service-0" { text "mended" }
+template "repair-service-1" { text "had a shop mend" }
+
+// The Registry's marks, as the cursors they put on a person: orange for a criminal, red for a killer.
+template "marked-mark-1" { text "an orange cursor, a criminal's" }
+template "marked-mark-2" { text "a red cursor, a killer's" }
+
+// The three ways a keeper serves: from their own house, from a stall in the street, from the tavern's bar.
+template "counter-opened-counter-0" { text "the front room of their house" }
+template "counter-opened-counter-1" { text "a street stall" }
+template "counter-opened-counter-2" { text "the tavern's bar" }
+
+// Why a counter shut: the keeper's choice, a keeper who went elsewhere or died, a house lost, a town's fee unpaid.
+template "counter-closed-reason-0" { text ", of their own accord" }
+template "counter-closed-reason-1" { text ", having gone off elsewhere" }
+template "counter-closed-reason-2" { text ", for they had died" }
+template "counter-closed-reason-3" { text ", having lost the house it stood in" }
+template "counter-closed-reason-4" { text ", the town's fee unpaid" }
+
+// A private preference is one of four, kept as a number.
+template "romantic-preference-changed-preference-0" { text "anyone" }
+template "romantic-preference-changed-preference-1" { text "men" }
+template "romantic-preference-changed-preference-2" { text "women" }
+template "romantic-preference-changed-preference-3" { text "no one" }
+
+// The weekly aim a guild's leader sets: nothing, a boss, ground to chart, a purse to fill, recruits to take in.
+template "guild-aim-set-detail-0" { text ", clearing it" }
+template "guild-aim-set-detail-1" { text " on a boss to bring down" }
+template "guild-aim-set-detail-2" { text " on charting new ground" }
+template "guild-aim-set-detail-3" { text " on filling the purse" }
+template "guild-aim-set-detail-4" { text " on taking in recruits" }
+
+// The four rules a guild can be governed by.
+template "guild-constitution-changed-detail-0" { text "the founder's word" }
+template "guild-constitution-changed-detail-1" { text "a council of officers" }
+template "guild-constitution-changed-detail-2" { text "an assembly of the members" }
+template "guild-constitution-changed-detail-3" { text "the strongest blade" }
+
+// A cause of strain is its title in lower case; where the title does not stand in a sentence ("through fight"), the pack words it.
+template "stress-cause-fight" { text "the fight itself" }

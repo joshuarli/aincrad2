@@ -67,11 +67,11 @@ template "fact-player-skill" { text "what {a} can do with {b}" }
 template "fact-reputation" { text "what people think of {a}" }
 template "fact-monster-technique" { text "how the {a} fights" }
 template "fact-boss-fallen" { text "whether {a} has fallen" }
-template "fact-deed" { text "what {a} did: {b}" }
+template "fact-deed" { text "the report that {a} {b}" }
 template "fact-luck" { text "how lucky {a} is" }
 template "fact-ingredient-harm" { text "whether {a} does harm" }
 template "fact-plot" { text "whether {b} is plotting in {a}" }
-template "fact-guild-deed" { text "what {a} did: {b}" }
+template "fact-guild-deed" { text "the report that {a} {b}" }
 template "fact-guild-attacked" { text "whether {a} has struck {b}" }
 template "fact-vista" { text "the view at {a}" }
 template "fact-signature-dish" { text "what {a} is known for cooking" }
@@ -116,8 +116,10 @@ template "item-transferred-destination-2" { text "was destroyed in the hands of"
 template "item-transferred-destination-3" { text "was put away in a home by" }
 template "item-transferred-destination-4" { text "changed hands with a company through" }
 
-// A wound whose cause the record does not hold is told with the nearest earlier fight of the same person, and says it is a guess.
-template "inferred-cause" { text " (probably after {cause}; inferred, not recorded)" }
+// A wound whose cause the record does not hold is read against the nearest earlier fight of the same person. The sentence says
+// so only when a clash between people adds who the wounded one was set against; the note is for a chip that marks it a reading.
+template "inferred-cause" { text "Probably after {cause}; read from the record, not recorded as the cause." }
+template "inferred-cause-clash" { text ", after a clash with {others}" }
 template "duel-terms-0" { text "a duel to first blood" }
 template "duel-terms-1" { text "a duel to half strength" }
 template "duel-terms-2" { text "a duel to the death" }

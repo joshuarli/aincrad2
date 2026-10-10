@@ -18,7 +18,7 @@ use super::works::plural;
 use super::{proper_name,Scope};
 
 /// How many of the people who mattered a sheet tells in words, and how many it draws.
-pub(super) const TOLD:usize=6;
+pub(super) const TOLD:usize=a2_base::calibration::highlights::MAX_TIES_TOLD;
 const DRAWN:usize=12;
 /// How many things that passed a row tells of one tie.
 pub(super) const PASSED:usize=3;
@@ -53,16 +53,15 @@ impl Ref {
 }
 
 impl<'a> Ctx<'a> {
-    /// The ties a sheet tells, in the order it tells them: those with a shape first, each by the weight of
-    /// what passed, then the passing acquaintances, up to as many as it tells in all.
+    /// The ties a sheet tells in words, the weightiest first and no more than a few: those that have an act to tell. A tie
+    /// that held nothing but goods traded and proposals turned down is not told, and a person with no other is told no ties.
     pub(super) fn told_ties<'t>(&self,id:PlayerId,mattered:&'t [Tie])->Vec<(&'t Tie,TieTale)> {
         let standings=ties::standings(&self.saved.world,id);
         let teller=self.tie_teller();
-        let (shaped,brief):(Vec<_>,Vec<_>)=mattered.iter().map(|tie|{
+        mattered.iter().map(|tie|{
             let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
-            (tie,teller.tell(id,tie,standing))
-        }).partition(|(_,tale)|tale.arc!=Arc::Brief);
-        shaped.into_iter().chain(brief).take(TOLD).collect()
+            (tie,teller.tell(tie,standing))
+        }).filter(|(_,tale)|tale.arc!=Arc::Brief).take(TOLD).collect()
     }
     pub(super) fn tie_teller(&self)->&TieTeller<'a> {self.tie_teller.get_or_init(||TieTeller::new(&self.saved.world,&self.saved.content))}
     pub(super) fn ties(&self)->&Ties {self.ties.get_or_init(||Ties::new(&self.saved.world,&self.saved.content))}

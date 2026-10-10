@@ -77,8 +77,6 @@ pub enum Cond {
     Tide(a2_battle::tempo::TideBand),
     Turn(bool),
     Shape(crate::tempo::Shape),
-    TraitReaction(Reaction),
-    Lifted(bool),
     NerveHeld(bool),
     NerveBreak(NerveBreak),
     Opening(OpeningKind),
@@ -93,6 +91,22 @@ pub enum Cond {
     Severity(u8),
     Wound(WoundId),
     Status(StatusId),
+    /// The one struck was holding this stance (a dodge, a guard) when the blow came.
+    Stance(StatusId),
+    /// Someone watching took heart from the deed.
+    Heartening(bool),
+    /// Someone watching lost heart at the deed.
+    Unnerving(bool),
+    /// A run of exchanges in which blows landed from both sides.
+    Mutual(bool),
+    /// A run of exchanges that opened at least one wound.
+    Bleeding(bool),
+    /// The moment holds a blow (rather than, say, a death from wounds taken earlier).
+    Blow(bool),
+    /// Someone fell in the fight.
+    Casualties(bool),
+    /// A run of exchanges in which the first striker's side landed more blows.
+    Ahead(bool),
     Condition(Condition),
     Guard(GuardKind),
     /// The guard held (or failed).
@@ -143,15 +157,14 @@ pub enum NerveBreak { Hold, Freeze, Run, Berserk, Drop }
 pub enum OpeningKind { Meeting, Drop, Ambush, Blunder }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Reaction { Bold, Cautious, Quiet }
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 /// How a battle ended for those who did not win it.
 pub enum Ending {
     Killed,
     Routed,
     Yielded,
     Spared,
+    /// The side that won did so by getting away.
+    Escaped,
     Stalemate,
 }
 
@@ -274,6 +287,24 @@ pub enum Hole {
     HurtParts,
     /// The prosthetic replacing an absent body part when someone entered.
     Prosthetic,
+    /// The witnesses of a deed whose nerve rose.
+    Heartened,
+    /// The witnesses of a deed whose nerve fell.
+    Unnerved,
+    /// The other side of a run of exchanges, as a group.
+    Rivals,
+    /// How many wounds a run of exchanges opened, as a number word.
+    Wounds,
+    /// The first side of the fight, and the rest of it, as groups.
+    FirstSide,
+    SecondSide,
+    /// Everyone who died in the fight.
+    Fallen,
+    /// How a fight ended and what it cost, worded by the `outcome` phrases.
+    Outcome,
+    /// The side that saw the other first at the opening of a fight, and everyone else.
+    LeadingSide,
+    OtherSide,
 }
 
 /// Verbs for one way of striking, by how much the blow did.
@@ -357,10 +388,15 @@ impl NarrationPack {
     }
 }
 
+/// Event kinds whose bare wording (a phrase with no conditions) exists only so the pack can say any
+/// event at all. The telling leaves such a moment unsaid unless a wording that asks something of
+/// it fits: a status nobody wrote a line for, a deed that moved no one, a gauge that only changed.
+pub const BARE_KEYS: [&str; 7] = ["deed", "status-applied", "status-expired", "gauge-changed", "tide-changed", "speech-act", "morale-state-changed"];
+
 /// Phrase keys that word a part of a sentence rather than a sentence: what a blow dealt and
 /// left behind it, how a blow that took nothing came out, and a technique that reached
 /// several at once with what it did to each.
-pub const CLAUSE_KEYS: [&str; 5] = ["dealt", "left", "spent", "sweep", "sweep-struck"];
+pub const CLAUSE_KEYS: [&str; 6] = ["dealt", "left", "spent", "sweep", "sweep-struck", "outcome"];
 
 /// Which roles a phrase for an event kind may mention, and under what names.
 /// `actor` is whoever the event is about; the aliases read better in templates.
@@ -394,6 +430,7 @@ pub fn owed(key: &str) -> &'static [Hole] {
         "dealt" => &[Hole::Degree, Hole::Ward],
         "left" => &[Hole::Wound, Hole::States],
         "spent" => &[Hole::Degree],
+        "outcome" => &[Hole::Fallen],
         _ => &[],
     }
 }
@@ -416,6 +453,12 @@ pub fn offered(key: &str, hole: Hole) -> bool {
         Hole::Consumable => key == "item-used",
         Hole::HurtParts => key == "entered-hurt",
         Hole::Prosthetic => key == "entered-hurt",
+        Hole::Heartened | Hole::Unnerved => key == "deed",
+        Hole::Rivals | Hole::Wounds => key == "exchange-run",
+        Hole::FirstSide | Hole::SecondSide => matches!(key, "battle-started" | "battle-ended" | "fight-shape" | "opening"),
+        Hole::Fallen => matches!(key, "battle-ended" | "fight-shape" | "outcome"),
+        Hole::Outcome => matches!(key, "battle-ended" | "fight-shape"),
+        Hole::LeadingSide | Hole::OtherSide => key == "opening",
         _ => true,
     }
 }
@@ -466,7 +509,9 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         Hole::BandFrom | Hole::BandTo => key == "moved",
         Hole::Morale => key == "morale-state-changed",
         Hole::HurtParts => key == "entered-hurt",
-        Hole::Prosthetic => false,
+        Hole::Prosthetic | Hole::Heartened | Hole::Unnerved | Hole::Rivals | Hole::Wounds | Hole::Fallen | Hole::LeadingSide | Hole::OtherSide => false,
+        Hole::Outcome => matches!(key, "battle-ended" | "fight-shape"),
+        Hole::FirstSide | Hole::SecondSide => matches!(key, "battle-started" | "battle-ended" | "fight-shape" | "opening"),
         Hole::Fact => matches!(key, "fact-learned"),
     }
 }

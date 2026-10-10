@@ -4,8 +4,9 @@ use std::collections::{BTreeMap,BTreeSet};
 use std::fmt::Write;
 use std::sync::Arc;
 use std::time::{Duration,Instant};
-use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},history,stories::{Recognised,Teller},told::{Entity,Told}};
-use a2_base::{SimTime,ids::{BossId,EventId,ExpeditionId,LocationId,PlayerId}};
+use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},stories::{Recognised,Teller},told::{Entity,Told}};
+#[cfg(test)] use a2_analysis::history;
+use a2_base::{SimTime,ids::{BossId,EventId,ExpeditionId,ItemId,LocationId,MonsterId,PlayerId}};
 use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
@@ -44,6 +45,9 @@ mod strata;
 mod presentation;
 mod monument;
 mod threads;
+mod deaths;
+mod told;
+pub use told::diagnose;
 pub mod prose;
 pub use assets::Assets;
 use assets::html;
@@ -51,10 +55,10 @@ use minijinja::context;
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 
-/// `counts` says the paragraph is a count over the whole run, which rests on no one event.
-struct ChapterParagraph {text:String,evidence:Vec<EventId>,counts:bool}
-/// `set` is where and when a chapter's story began, for the chapters that are one story among several told alike.
-struct Chapter {title:String,paragraphs:Vec<ChapterParagraph>,set:Option<(LocationId,u32)>}
+/// `counts` says the paragraph is a count over the whole run, which rests on no one event. `label` is the word that leads it, and
+/// `more` the lines that wait behind it: a paragraph with some is the summary of a disclosure.
+struct ChapterParagraph {text:String,evidence:Vec<EventId>,counts:bool,label:Option<&'static str>,more:Vec<ChapterParagraph>}
+struct Chapter {title:String,paragraphs:Vec<ChapterParagraph>}
 /// The chips one section of the page (a chapter, a paragraph of a life) has offered so far, so that each fight, notable
 /// work and outing is offered once there however many of its lines rest on the same events.
 #[derive(Default)]
@@ -70,11 +74,11 @@ impl Ctx<'_> {
     }
 }
 impl Chapter {
-    fn new(title:impl Into<String>)->Self {Self {title:title.into(),paragraphs:vec![],set:None}}
+    fn new(title:impl Into<String>)->Self {Self {title:title.into(),paragraphs:vec![]}}
     fn add(&mut self,text:String,events:impl IntoIterator<Item=EventId>) {
-        self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect(),counts:false});
+        self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect(),counts:false,label:None,more:Vec::new()});
     }
-    fn add_counts(&mut self,text:String) {self.paragraphs.push(ChapterParagraph {text,evidence:Vec::new(),counts:true});}
+    fn add_counts(&mut self,text:String) {self.paragraphs.push(ChapterParagraph {text,evidence:Vec::new(),counts:true,label:None,more:Vec::new()});}
 }
 fn escape(text:&str)->String {
     let mut out=String::with_capacity(text.len());
@@ -109,6 +113,14 @@ fn names(_saved:&SavedRun,actors:&[PlayerId])->String {
 fn ptok(id:PlayerId)->String {format!("\0P{}\0",id.0)}
 fn ltok(id:LocationId)->String {format!("\0L{}\0",id.0)}
 fn btok(id:BossId)->String {format!("\0B{}\0",id.0)}
+/// A creature under the words a sentence uses for it ("a Storm Hornet").
+fn mtok(id:MonsterId,label:&str)->String {format!("\0M{}:{label}\0",id.0)}
+/// A piece of gear under its name.
+fn gtok(id:ItemId)->String {format!("\0G{}\0",id.0)}
+/// A person's death sheet under the words a sentence uses for it ("49 people").
+fn dtok(id:PlayerId,label:&str)->String {format!("\0D{}:{label}\0",id.0)}
+/// A chapter of the same tab, by its place among the tab's chapters, under the words a sentence uses for it.
+fn htok(chapter:usize,label:&str)->String {format!("\0H{chapter}:{label}\0")}
 /// A word of the chapter's own that is a term of the game: `label` is what the sentence
 /// says, and the term is what it opens.
 fn wtok(word:Word,label:&str)->String {format!("\0W{}:{label}\0",Word::ALL.iter().position(|known|*known==word).expect("every word is listed"))}
@@ -123,18 +135,32 @@ fn token_ref(token:&str)->(Ref,Option<&str>) {
         "P"=>Ref::Player(PlayerId(raw.parse().expect("player token carries an ID"))),
         "L"=>Ref::Location(LocationId(raw.parse().expect("location token carries an ID"))),
         "B"=>Ref::Boss(BossId(raw.parse().expect("boss token carries an ID"))),
+        "M"=>Ref::Monster(MonsterId(raw.parse().expect("creature token carries an ID"))),
+        "G"=>Ref::Gear(ItemId(raw.parse().expect("gear token carries an ID"))),
+        "D"=>Ref::Death(PlayerId(raw.parse().expect("death token carries an ID"))),
         "W"=>Ref::Term(Term::Word(Word::ALL[raw.parse::<usize>().expect("word token carries an index")])),
         "C"=>Ref::Term(Term::Career(a2_base::ids::CareerId(raw.parse().expect("career token carries an ID")))),
         _=>panic!("unknown entity token {token}"),
     };
     (target,label)
 }
-fn rich(ctx:&Ctx,text:&str)->String {
+fn rich(ctx:&Ctx,text:&str)->String {rich_in(ctx,text,&|_|None)}
+/// As `rich`, where `chapter_link` gives the page address of a chapter of the tab being written; a chapter it knows no address for is
+/// named in plain words.
+fn rich_in(ctx:&Ctx,text:&str,chapter_link:&dyn Fn(usize)->Option<String>)->String {
     let mut out=String::new();let mut token=false;
     for part in text.split('\0') {
         if token {
-            let (target,label)=token_ref(part);
-            out.push_str(&match label {Some(label)=>ctx.mention_as(target,label),None=>ctx.mention(target)});
+            if let Some(rest)=part.strip_prefix('H') {
+                let (chapter,label)=rest.split_once(':').expect("a chapter token carries its words");
+                match chapter.parse().ok().and_then(chapter_link) {
+                    Some(anchor)=>out.push_str(&format!("<a class=\"thread-link\" href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a>",escape(label))),
+                    None=>out.push_str(&escape(label)),
+                }
+            } else {
+                let (target,label)=token_ref(part);
+                out.push_str(&match label {Some(label)=>ctx.mention_as(target,label),None=>ctx.mention(target)});
+            }
         } else {out.push_str(&escape(part));}
         token= !token;
     }
@@ -186,28 +212,28 @@ fn tokens(told:&Told)->String {
     }
     text.push_str(&told.text[at..]);text
 }
-/// What the story pack's storylets say in one chapter of a tab. Each line is said of the
-/// one match of its storylet that rests on the most significant events, among those some
-/// of whose evidence happened in the stretch the tab tells. Says how many lines it added.
-fn recognised(tab:&Tab,scores:&[i64],chapter:a2_story::Chapter,into:&mut Chapter)->usize {
+/// What the story pack's storylets say of a tab's stretch. Each line is said of the one match of its storylet that rests on the most
+/// significant events, among those some of whose evidence happened in the stretch the tab tells; a story is weighed by the
+/// reckoning of the events it rests on.
+fn recognised(tab:&Tab)->Vec<threads::Story> {
     let saved=&tab.saved;let teller=Teller {program:&saved.story_program,world:&saved.world,content:&saved.content};
-    let weight=|matched:&a2_story::StoryMatch|matched.evidence.iter().take(8).map(|id|scores[id.index()]).sum::<i64>();
-    let mut added=0;
-    // The weightiest story leads its chapter, so a page that has room for few tells the ones that rest on the most.
+    let reckoning=&tab.told.reckoning;
+    let weight=|matched:&a2_story::StoryMatch|matched.evidence.iter().take(8).map(|id|reckoning.parts(id.index()).total()).sum::<i64>();
     let mut best=Vec::new();
     for pattern in 0..saved.story.definition.patterns.len() {
         let pattern=u16::try_from(pattern).expect("a story pack's storylets fit their index");
-        let Some(matched)=saved.recognised.matches.iter().filter(|matched|matched.pattern==pattern&&!matched.repeat&&matched.evidence.iter().any(|id|tab.tells(saved.world.chronicle[id.index()].time)))
+        let Some(matched)=saved.recognised.matches.iter().filter(|matched|matched.pattern==pattern&&!matched.repeat&&matched.evidence.iter().all(|id|id.index()<saved.world.chronicle.len())&&matched.evidence.iter().any(|id|tab.tells(saved.world.chronicle[id.index()].time)))
             .min_by_key(|matched|(std::cmp::Reverse(weight(matched)),matched.completed,matched.cast.clone())) else{continue;};
         best.push((pattern,matched));
     }
     best.sort_by_key(|(pattern,matched)|(std::cmp::Reverse(weight(matched)),*pattern));
+    let mut out=Vec::new();
     for (pattern,matched) in best {
-        for line in saved.story_program.history(pattern).iter().filter(|line|line.chapter==chapter) {
-            into.add(tokens(&teller.say(matched,&line.pieces,&[])),matched.evidence.iter().take(8).copied());added+=1;
-        }
+        let lines:Vec<String>=saved.story_program.history(pattern).iter().map(|line|tokens(&teller.say(matched,&line.pieces,&[]))).collect();
+        if lines.is_empty() {continue;}
+        out.push(threads::Story {text:lines.join(" "),evidence:matched.evidence.clone(),weight:weight(matched)});
     }
-    added
+    out
 }
 
 /// The title of the chapter that holds the counts the threads leave out.
@@ -240,6 +266,10 @@ struct Tab {
     last:bool,
     /// The run's packs with the world of this tab's moment.
     saved:SavedRun,
+    /// The run's stories, grouped once from its final world and shared by every tab.
+    told:Arc<told::Told>,
+    /// The events the tab's cards and front page have told, set when its chapters are made: a list that comes after them leaves those out.
+    claimed:std::cell::OnceCell<hashbrown::HashSet<EventId>>,
 }
 /// What one tab tells: the stretch of time it covers and, for a floor, the places that are its
 /// own. A tab holds the whole world as it stood at its moment, so a section that lists
@@ -262,6 +292,8 @@ impl Tab {
     fn scope(&self)->Scope<'_> {Scope {since:self.since.map(|fall|fall.time),places:self.definition().map(|floor|&floor.locations[..])}}
     /// Whether something recorded at `time` is in the stretch this tab tells.
     fn tells(&self,time:SimTime)->bool {self.since.is_none_or(|since|time>since.time)}
+    /// Whether a card or the front page of this tab has told an event, so that a list does not tell it again.
+    fn claimed(&self,id:EventId)->bool {self.claimed.get().is_some_and(|claimed|claimed.contains(&id))}
     fn events(&self,name:&str)->Vec<&ChronicleEvent> {events(&self.saved,name).into_iter().filter(|event|self.tells(event.time)).collect()}
     fn definition(&self)->Option<&FloorDef> {self.floor.and_then(|number|self.saved.content.floors.iter().find(|floor|floor.number==number))}
     /// What the tab is called on the tab bar, and the line under it.
@@ -292,30 +324,31 @@ fn standing(saved:&SavedRun,world:&World)->SavedRun {
 pub(crate) fn tabs(saved:&SavedRun)->Vec<Tab> {
     let content=&saved.content;let completed=floors::clears(&saved.world,content);
     let mut tabs=Vec::new();let mut since=None;
+    let told=Arc::new(told::Told::new(saved));
     for (index,clear) in completed.iter().enumerate() {
         // A run saved inside the minute of a clear has no settled world for it but its last.
         let world=match saved.floors.get(index) {
             Some(stored)=>{assert_eq!((stored.floor,stored.time),(clear.floor,clear.time),"the stored floors are the completed floors in order");&stored.world},
             None=>{assert_eq!(saved.world.time,clear.time,"floor {}'s world at its completion is stored with the run",clear.floor);&saved.world},
         };
-        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:standing(saved,world)});
+        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:standing(saved,world),told:told.clone(),claimed:Default::default()});
         since=Some(*clear);
     }
     let frontier=floors::frontier(content,&completed).map(|floor|floor.number);
     if let Some(floor)=frontier&&since.is_none_or(|last|saved.world.time>last.time) {
-        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:standing(saved,&saved.world)});
+        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:standing(saved,&saved.world),told:told.clone(),claimed:Default::default()});
     }
-    tabs.push(current_tab(saved));
+    tabs.push(current_tab(saved,told));
     tabs
 }
 
 /// Current-world prose can read a projected tab without historical floor snapshots.
 /// Building all floor tabs is only needed when rendering the complete saved history.
-fn current_tab(saved:&SavedRun)->Tab {
+fn current_tab(saved:&SavedRun,told:Arc<told::Told>)->Tab {
     let completed=floors::clears(&saved.world,&saved.content);
     let reached=floors::frontier(&saved.content,&completed).map(|floor|floor.number)
         .or(completed.last().map(|clear|clear.floor));
-    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:standing(saved,&saved.world)}
+    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:standing(saved,&saved.world),told,claimed:Default::default()}
 }
 
 /// The life stories of one moment of a run, as its page tells them.
@@ -445,151 +478,53 @@ fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
 /// The chapters of one tab and how its floor ended. Standing facts (who lives, who holds
 /// what) are the tab's moment's; what happened is what happened in the stretch it tells.
 fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
+    let _=scores;
     let saved=&tab.saved;let world=&saved.world;let content=&saved.content;
-    // What the story program recognised is told inside the threads it belongs to, and the rest of what was counted is the records.
-    let mut stories=Chapter::new("Stories");let mut records=Chapter::new("Records");
     let deaths=tab.events("death");
     let floor=tab.definition();
     // With one floor "the floor" says which; with more, each is named by its number.
     let several=content.floors.len()>1;
     let the_floor=|capital:bool|match tab.floor {Some(number) if several=>format!("{} {number}",if capital {"Floor"} else {"floor"}),None if several=>if capital {"The world".into()} else {"the world".into()},_=>if capital {"The floor".into()} else {"the floor".into()}};
-    // An earlier tab stands at its floor's fall, where the last stands at the ending.
-    let fell=match tab.moment() {Moment::End=>None,Moment::FloorFell(number)=>Some(number)};
     let mut chapters=Vec::new();
+    // The overview says what the stretch was, from the record of this run and no other.
     let mut opening=Chapter::new("Overview");
+    let alive=world.players.iter().filter(|player|match (tab.since,&player.life) {(_,a2_sim::state::Life::Alive)=>true,(Some(before),a2_sim::state::Life::Dead {at,..})=>*at>before.time,(None,_)=>false}).count();
     match tab.since {
-        None=>opening.add_counts(format!("{} players began in {}. The shared objective was to defeat the {boss}; the paths toward it passed through hunting grounds, workshops, markets and meetings between players. Some lives stayed close to the opening town; others reached the farthest paths.",world.players.len(),ltok(content.population.start),boss=wtok(Word::FloorBoss,"floor boss")),),
+        None=>{
+            let fallen:Vec<String>=floors::clears(world,content).iter().map(|clear|told_template(tab,"overview-fell",&[("{floor}",if several {format!("floor {}",clear.floor)} else {"the floor".to_owned()}),("{day}",clear.time.day().to_string())])).collect();
+            let fell=match fallen.as_slice() {[]=>told_template(tab,"overview-none-fell",&[("{floor}",the_floor(false))]),[one]=>one.clone(),_=>format!("{} and {}",fallen[..fallen.len()-1].join(", "),fallen[fallen.len()-1])};
+            opening.add_counts(told_template(tab,"overview-world",&[("{players}",world.players.len().to_string()),("{start}",ltok(content.population.start)),("{fell}",works::capital(&fell)),("{alive}",alive.to_string()),("{floor_boss}",wtok(Word::FloorBoss,"floor boss"))]));
+        },
         Some(before)=>{
-            let alive=world.players.iter().filter(|player|match player.life {a2_sim::state::Life::Alive=>true,a2_sim::state::Life::Dead {at,..}=>at>before.time}).count();
-            let objective=match floor.and_then(|floor|floor.boss) {Some(boss)=>format!("The objective that followed was {}, the {} of {}",btok(boss),wtok(Word::FloorBoss,"floor boss"),the_floor(false)),None=>"No floor stood above it to clear".into()};
-            opening.add(format!("{alive} of {} players were alive when floor {} fell on day {}. {objective}; the paths from there passed through hunting grounds, workshops, markets and meetings between players.",world.players.len(),before.floor,before.time.day()),[before.event]);
+            let objective=match floor.and_then(|floor|floor.boss) {Some(boss)=>told_template(tab,"overview-objective",&[("{boss}",btok(boss)),("{floor_boss}",wtok(Word::FloorBoss,"floor boss")),("{floor}",the_floor(false))]),None=>told_template(tab,"overview-no-objective",&[])};
+            opening.add(told_template(tab,"overview-floor",&[("{alive}",alive.to_string()),("{players}",world.players.len().to_string()),("{floor}",before.floor.to_string()),("{day}",before.time.day().to_string()),("{objective}",objective)]),[before.event]);
         },
     }
     chapters.push(opening);
 
-    let mut beginnings=Chapter::new("Beginnings");
-    let visited:BTreeSet<_>=world.players.iter().flat_map(|p|p.map.places()).collect();
-    let highest=world.players.iter().map(|p|p.body.level).max().unwrap_or(0);
-    let mut careers=BTreeMap::new();
-    for player in &world.players {if let Some(career)=&player.mind.career {*careers.entry((readable(&world.content.careers[career.index()].name),career)).or_insert(0usize)+=1;}}
-    let mut roles:Vec<_>=careers.into_iter().collect();roles.sort_by_key(|(role,count)|(std::cmp::Reverse(*count),role.clone()));
-    let roles=roles.iter().take(3).map(|((role,id),count)|format!("{count} {}",ctok(**id,&format!("{role}{}",if *count==1 {""}else{"s"})))).collect::<Vec<_>>().join(", ");
-    let roles=if roles.is_empty(){"no settled careers"}else{&roles};
-    beginnings.add_counts(match fell {
-        None=>format!("Across the run, players visited {} different places, and the highest {level} reached was {}. Their careers at the ending included {}.",visited.len(),highest,roles,level=wtok(Word::Level,"level")),
-        Some(number)=>format!("By the time floor {number} fell, players had visited {} different places, and the highest {level} reached was {}. Their careers then included {}.",visited.len(),highest,roles,level=wtok(Word::Level,"level")),
-    });
+    // What the story program recognised, the stories none of the cards took in.
+    let stories=recognised(tab);
+    let (told_chapters,claimed)=threads::chapters(tab,stories);
+    chapters.extend(told_chapters);
+    let _=tab.claimed.set(claimed.events.clone());
+
+    // The records: the premise of the stretch, and what it leaves out of the cards. Statistics that tell no story are not here.
+    let mut records=Chapter::new("Records");
     if let Some(first)=deaths.first() {
         // How long nobody died is the fact that sets the first death apart; it is told as a premise once it is long enough to be one.
         let since=tab.since.map_or(0,|before|before.time.0);
         let quiet=first.time.0.saturating_sub(since)/a2_base::time::MINUTES_PER_DAY;
         let floor=tab.since.map_or(0,|before|before.floor);
         let name=match (tab.since.is_some(),quiet>=QUIET_DAYS_A_PREMISE) {(false,false)=>"records-first-death",(false,true)=>"records-first-death-after-quiet",(true,false)=>"records-first-death-on-floor",(true,true)=>"records-first-death-on-floor-after-quiet"};
-        beginnings.add(told_template(tab,name,&[("{who}",names(saved,&first.actors)),("{day}",first.time.day().to_string()),("{where}",ltok(first.location)),("{days}",quiet.to_string()),("{floor}",floor.to_string())]),[first.id]);
+        records.add(told_template(tab,name,&[("{who}",names(saved,&first.actors)),("{day}",first.time.day().to_string()),("{where}",ltok(first.location)),("{days}",quiet.to_string()),("{floor}",floor.to_string())]),[first.id]);
+        if deaths.len()>1 {records.add(told_template(tab,"records-deaths",&[("{count}",works::capital(&a2_base::prose::number_word(deaths.len()-1))),("{rest}",if deaths.len()==2 {"other".to_owned()} else {"others".to_owned()})]),Vec::new());}
+    } else {
+        records.add(told_template(tab,if tab.since.is_some() {"records-no-deaths-on-floor"} else {"records-no-deaths"},&[]),Vec::new());
     }
-    records.paragraphs.extend(beginnings.paragraphs);
-
-    let mut society=Chapter::new("Parties");
-    if recognised(tab,scores,a2_story::Chapter::Company,&mut stories)==0 {
-        let formed=tab.events("party-formed");
-        if let Some(first)=formed.first() {society.add(format!("There {} recorded {party} {}. One early meeting joined {} on day {}. Forming a party and sustaining it are different achievements: in this stretch, no group is recorded returning to the hunt together often enough to be told as one.",if formed.len()==1 {"was 1".to_owned()} else {format!("were {}",formed.len())},if formed.len()==1 {"formation"} else {"formations"},names(saved,&first.actors),first.time.day(),party=wtok(Word::Party,"party")),[first.id]);}
-    }
-    records.paragraphs.extend(society.paragraphs);
-
-    let mut work=Chapter::new("Work and trade");
-    let commissions:Vec<_>=world.standing.commitments.iter().filter(|c|tab.tells(c.created)&&matches!(c.proposal,a2_protocol::Proposal::Commission{..})).collect();
-    let kept=commissions.iter().filter(|c|c.phase==a2_sim::state::CPhase::Closed&&c.obligations.iter().all(|o|o.status==a2_sim::state::OStatus::Met)).count();
-    let upgrades:Vec<_>=world.chronicle.iter().filter(|e|tab.tells(e.time)&&kind(saved,e)=="upgrade"&&e.value>0&&e.actors.len()>=2&&e.actors[0]!=e.actors[1]).collect();
-    if !commissions.is_empty(){
-        let (asked,done)=(commissions.len(),kept);
-        let upgraded=upgrades.len();
-        work.add(format!("Players proposed {asked} {commissions} for equipment work; {done} {were} completed through the return and payment. An {upgrade} could fail even when the promised work was done. There {were_upgrades} {upgraded} recorded successful {upgrades_noun} for another player.",
-            commissions=wtok(Word::Commission,if asked==1 {"commission"} else {"commissions"}),were=if done==1 {"was"} else {"were"},upgrade=wtok(Word::Upgrade,"upgrade"),were_upgrades=if upgraded==1 {"was"} else {"were"},upgrades_noun=if upgraded==1 {"upgrade"} else {"upgrades"}),upgrades.iter().take(3).map(|e|e.id));
-    }
-    if recognised(tab,scores,a2_story::Chapter::Work,&mut stories)==0 {
-        if let Some(upgrade)=upgrades.iter().max_by_key(|e|(scores[e.id.index()],std::cmp::Reverse(e.id))) {
-            work.add(format!("One completed piece of work joined {}: on day {}, {} successfully brought the customer's weapon to +{}.",names(saved,&upgrade.actors[..2]),upgrade.time.day(),names(saved,&upgrade.actors[..1]),upgrade.value),[upgrade.id]);
-        }
-        let sales:Vec<_>=world.chronicle.iter().filter(|e|tab.tells(e.time)&&matches!(kind(saved,e),"fact-sold"|"guide-sold")).collect();
-        let customers:BTreeSet<_>=sales.iter().filter_map(|e|e.actors.get(1)).collect();
-        if let Some(first)=sales.first(){work.add(format!("The recorded information sales reached {}. One exchange involved {} on day {}.",works::plural(i64::try_from(customers.len()).expect("buyers fit"),"different buyer","different buyers"),names(saved,&first.actors),first.time.day()),[first.id]);}
-    }
-    if let Some(wealthiest)=world.players.iter().filter(|p|p.is_alive()).min_by_key(|p|(std::cmp::Reverse(p.wallet),p.id)) {
-        // The purse is the moment's; the dealings behind it are the whole of the life so far.
-        let trades:Vec<_>=world.chronicle.iter().filter(|e|matches!(kind(saved,e),"buy"|"sell"|"fair-trade")&&e.actors.first()==Some(&wealthiest.id)).collect();
-        if !trades.is_empty(){
-            let career=wealthiest.mind.career.as_ref().map(|c|ctok(*c,&readable(&world.content.careers[c.index()].name))).unwrap_or_else(||"no settled profession".into());
-            let partners:BTreeSet<_>=world.standing.commitments.iter().filter(|c|c.created_by==wealthiest.id||c.recipient==wealthiest.id).filter(|c|matches!(c.proposal,a2_protocol::Proposal::Exchange{..})).map(|c|if c.created_by==wealthiest.id {c.recipient}else{c.created_by}).collect();
-            let (at,held)=match fell {None=>("at the ending".to_owned(),"final profession was"),Some(number)=>(format!("when floor {number} fell"),"profession then was")};
-            work.add(format!("The largest surviving purse belonged to {}, with {} {col} {at}. This player's {held} {}, and the history includes {}, alongside exchange proposals involving {}.",names(saved,&[wealthiest.id]),grouped(u64::try_from(i64::from(wealthiest.wallet).max(0)).expect("a purse is not negative")),career,works::plural(i64::try_from(trades.len()).expect("trades fit"),"purchase, sale or completed trade","purchases, sales and completed trades"),works::plural(i64::try_from(partners.len()).expect("partners fit"),"other player","other players"),col=wtok(Word::Col,"col")),trades.iter().rev().take(2).map(|e|e.id));
-        }
-    }
-    records.paragraphs.extend(work.paragraphs);
-
-    let mut consequences=Chapter::new("Consequences");
-    recognised(tab,scores,a2_story::Chapter::Consequences,&mut stories);
-    if consequences.paragraphs.is_empty()&&let Some(last)=deaths.last() {
-        consequences.add(match tab.since {
-            None=>format!("By day {}, the chronicle had recorded {}. Its last recorded loss was {} in {}.",last.time.day(),works::plural(i64::try_from(deaths.len()).expect("deaths fit"),"death","deaths"),names(saved,&last.actors),ltok(last.location)),
-            Some(before)=>format!("Between the fall of floor {} and day {}, the chronicle recorded {} death{}. The last was {} in {}.",before.floor,last.time.day(),deaths.len(),if deaths.len()==1 {""} else {"s"},names(saved,&last.actors),ltok(last.location)),
-        },[last.id]);
-    }
-    if let Some(inherited)=tab.events("loot-after-death").first()&&inherited.actors.len()>=2 {
-        consequences.add(format!("Possessions outlasted their owners too. On day {}, {} received an item after {} died.",inherited.time.day(),names(saved,&inherited.actors[..1]),names(saved,&inherited.actors[1..2])),[inherited.id]);
-    }
-    records.paragraphs.extend(consequences.paragraphs);
-
-    let mut nerve=Chapter::new("Nerve");
-    // Storylets tell only the notable nerve stories; without one, the plain counts of breaks and holds still say how the stretch went.
-    if recognised(tab,scores,a2_story::Chapter::Nerve,&mut stories)==0 {
-        let breaks=tab.events("broke");let holds=tab.events("held");
-        let plural=|count:usize|if count==1 {""}else{"s"};
-        if let Some(first)=breaks.first() {
-            let broken:BTreeSet<_>=breaks.iter().filter_map(|event|event.actors.first()).collect();
-            nerve.add(format!("Nerve gave out {} time{} among {} player{}. The first break was {}'s on day {}, in {}.",breaks.len(),plural(breaks.len()),broken.len(),plural(broken.len()),names(saved,&first.actors[..first.actors.len().min(1)]),first.time.day(),ltok(first.location)),breaks.iter().take(3).map(|e|e.id));
-        }
-        if let Some(first)=holds.first() {
-            nerve.add(format!("{} time{} a player pushed to breaking held instead, the first being {} on day {}.",holds.len(),plural(holds.len()),names(saved,&first.actors[..first.actors.len().min(1)]),first.time.day()),holds.iter().take(3).map(|e|e.id));
-        }
-        if nerve.paragraphs.is_empty() {nerve.add(format!("No one's nerve is recorded giving out or holding in {}.",if tab.since.is_some() {"this stretch"} else {"the run"}),[]);}
-    }
-    records.paragraphs.extend(nerve.paragraphs);
-
-    let mut frontier=Chapter::new("Exploration");
-    let discoveries=tab.events("discovery");
-    if let Some(discovery)=discoveries.first() {
-        frontier.add(format!("On day {}, {} discovered {}. {} new place{} {} discovered during {}.",discovery.time.day(),names(saved,&discovery.actors),ltok(discovery.location),discoveries.len(),if discoveries.len()==1 {""}else{"s"},if discoveries.len()==1 {"was"}else{"were"},if tab.since.is_some() {"this stretch"} else {"the run"}),[discovery.id]);
-    }
-    recognised(tab,scores,a2_story::Chapter::Reach,&mut stories);
-    // The deep places are this floor's own: its labyrinth and its boss room.
-    let deep:Vec<_>=content.locations.iter().filter(|place|floor.is_none_or(|floor|floor.locations.contains(&place.id))&&matches!(place.kind,a2_content::LocationKind::Labyrinth|a2_content::LocationKind::Boss)).collect();
-    if let Some(place)=deep.iter().filter(|place|world.players.iter().any(|p|p.map.been(place.id))).max_by_key(|place|(place.level_max,std::cmp::Reverse(place.id))) {
-        let visitors:Vec<_>=world.players.iter().filter(|p|p.map.been(place.id)).collect();
-        let casualties=deaths.iter().filter(|e|e.location==place.id).count();
-        let arrivals:Vec<_>=world.chronicle.iter().filter(|e|kind(saved,e)=="travel-arrived"&&e.location==place.id).collect();
-        let losses=match casualties {0=>String::new(),1=>" One player died there.".into(),count=>format!(" {count} players died there.")};
-        frontier.add(format!("{} reached {}, one of the deepest places visited in this run.{} The routes into this part of the floor brought a smaller cast beyond the opening fields: {} {} among its visitors.",works::plural(i64::try_from(visitors.len()).expect("visitors fit"),"player","players"),ltok(place.id),losses,names(saved,&visitors.iter().take(3).map(|p|p.id).collect::<Vec<_>>()),if visitors.len()==1 {"was"} else {"were"}),arrivals.iter().take(2).map(|e|e.id));
-    }
-    // An attempt records which boss it was on as its value; this floor's are the ones told here.
-    let own_boss=floor.and_then(|floor|floor.boss);
-    let on_this_boss=|event:&&ChronicleEvent|own_boss.is_none_or(|boss|event.value==i32::from(boss.0));
-    let attempts:Vec<_>=tab.events("boss-attempt").into_iter().filter(on_this_boss).collect();
-    if let Some(first)=attempts.first() {
-        let challenges=if attempts.len()==1 {"once".into()}else{format!("{} times",attempts.len())};
-        let retreats=match tab.events("boss-retreat").into_iter().filter(on_this_boss).count() {0=>String::new(),1=>" The expedition retreated from one attempt.".into(),count=>format!(" The expedition retreated from {count} attempts.")};
-        frontier.add(format!("The floor boss was challenged {challenges}. The first recorded attempt came on day {}, with {} among the participants.{retreats}",first.time.day(),names(saved,&first.actors.iter().take(3).copied().collect::<Vec<_>>())),attempts.iter().take(3).map(|e|e.id));
-    }else{frontier.add(match tab.since {
-        None=>"No boss attempt appears in this run's chronicle. The journeys, commissions and meetings above stopped short of a challenge to the floor's final enemy.".into(),
-        Some(_)=>format!("No attempt on the boss of {} appears in the chronicle. The journeys, commissions and meetings above stopped short of a challenge to the floor's final enemy.",the_floor(false)),
-    },[]);}
-    records.paragraphs.extend(frontier.paragraphs);
-
-    let reckoning=a2_analysis::notability::Reckoning::new(world,content);
-    let told:Vec<threads::Story>=stories.paragraphs.into_iter().map(|paragraph|threads::Story {text:paragraph.text,evidence:paragraph.evidence}).collect();
-    chapters.extend(threads::chapters(tab,&reckoning,told));
-    threads::tell_apart(tab,&mut chapters);
+    if let Some(discovery)=tab.events("discovery").first() {records.add(threads::said_event(tab,discovery),[discovery.id]);}
+    // The claim of an event is a link and not a retelling; the records name no one a card has told.
     if !records.paragraphs.is_empty() {records.title=threads_title(tab);chapters.push(records);}
-    chapters.extend(threads::gazette(tab,&reckoning));
+    chapters.extend(threads::gazette(tab,&claimed));
     let mut ending_chapter=Chapter::new("Ending");
     let end_text=match (tab.state,&world.ended) {
         (FloorState::Cleared {boss},_)=>{
@@ -612,6 +547,9 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
         (FloorState::Unfinished,Some(EndReason::Stalled))=>format!("{} remained uncleared when this run stopped at its {}-day limit.",the_floor(true),saved.meta.day_cap),
         (FloorState::Unfinished,None)=>format!("This saved history stops on day {} while the run is still in progress.",world.time.day()),
     };
+    // An attempt records which boss it was on as its value; this floor's are the ones told here.
+    let own_boss=floor.and_then(|floor|floor.boss);
+    let on_this_boss=|event:&&ChronicleEvent|own_boss.is_none_or(|boss|event.value==i32::from(boss.0));
     let clear_events:Vec<EventId>=tab.events("boss-cleared").into_iter().filter(on_this_boss).map(|event|event.id).collect();
     ending_chapter.add(end_text,tab.events("run-ended").iter().map(|event|event.id).chain(clear_events));chapters.push(ending_chapter);
     chapters
@@ -646,7 +584,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
     let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores)).made_of(assets).with_field_progression(progression,progression_index).with_economy_snapshots(snapshots)
-        .standing(tab.moment(),tab.reached,tab.floor,shared).telling_since(tab.since.map(|fall|fall.time))
+        .standing(tab.moment(),tab.reached,tab.floor,shared).telling_since(tab.since.map(|fall|fall.time)).run_told(tab.told.clone())
         .after(before.zip(tab.since).map(|(before,_)|{
             let then=&before.saved;
             let mut famous:Vec<_>=then.world.players.iter().map(|person|(then.world.fame_series(person.id).last().expect("every person has an initial fame sample").fame,person.id)).filter(|(fame,_)|*fame>0).collect();
@@ -663,7 +601,8 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     let told:Vec<_>=chapters.iter().enumerate().map(|(index,chapter)| {
         // A fight, a work or an outing a chapter has already opened is not offered again by a later paragraph of it.
         let mut shown=Shown::default();
-        let paragraphs:Vec<_>=chapter.paragraphs.iter().map(|paragraph|html(rich(&ctx,&paragraph.text)+&ctx.chips(&paragraph.evidence,&mut shown))).collect();
+        let link=|at:usize|(at<chapters.len()).then(||tab.anchor(at));
+        let paragraphs:Vec<_>=chapter.paragraphs.iter().map(|paragraph|html(paragraph_html(&ctx,paragraph,&mut shown,&link))).collect();
         context! {anchor=>tab.anchor(index),title=>chapter.title.clone(),paragraphs}
     }).collect();
     let story=assets.render("story.html",context! {
@@ -674,6 +613,16 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     let story=cards::apply(&story,&cards::Policy {subject:None,chips:cards::ChipReach::Section});
     let asof=assets.render("asof.html",context! {said=>format!("Told so far: day {}, {}.",world.time.day(),tab.moment().when())});
     Page {key:tab.key.clone(),label:tab.label(),last:tab.last,guide,story,entries:ctx.entries(),icons:ctx.icons.take(),asof}
+}
+
+/// One paragraph of a chapter as markup: its words with their links, the chips its evidence asks for, and the lines behind it when it
+/// is the summary of a disclosure.
+fn paragraph_html(ctx:&Ctx,paragraph:&ChapterParagraph,shown:&mut Shown,chapter_link:&dyn Fn(usize)->Option<String>)->String {
+    let lead=paragraph.label.map_or(String::new(),|label|format!("<strong class=\"lead\">{}</strong> ",escape(label)));
+    let body=rich_in(ctx,&paragraph.text,chapter_link)+&ctx.chips(&paragraph.evidence,shown);
+    if paragraph.more.is_empty() {return format!("<p>{lead}{body}</p>");}
+    let inside:String=paragraph.more.iter().map(|line|paragraph_html(ctx,line,shown,chapter_link)).collect();
+    format!("<details class=\"more\"><summary>{lead}{body}</summary>{inside}</details>")
 }
 
 /// A one-tab page of the run as it ended, telling the chapters given.

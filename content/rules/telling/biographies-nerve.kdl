@@ -1,15 +1,17 @@
 pack "telling"
 
-template "biography-nerve-broke" { text "Broke under {cause} in {location}; {entry} left them {mark}."; many "Broke {times} under {cause}; each crossing deepened {mark}." }
-template "biography-nerve-broke-2" { text "Lost their nerve under {cause} in {location}; {entry} left them {mark}."; many "Lost their nerve {times} under {cause}; each time it deepened {mark}." }
-template "biography-nerve-broke-3" { text "Gave way under {cause} in {location}, and {entry} left them {mark}."; many "Gave way {times} under {cause}; each break deepened {mark}." }
-template "biography-nerve-held" { text "Held under {cause} in {location}, and came away {mark}."; many "Held {times} under {cause}, deepening {mark}." }
-template "biography-nerve-held-2" { text "Kept their nerve under {cause} in {location}, and came away {mark}."; many "Kept their nerve {times} under {cause}, deepening {mark}." }
-template "biography-nerve-held-3" { text "Stood up to {cause} in {location} and came out {mark}."; many "Stood up to {cause} {times}, and grew {mark}." }
-template "biography-nerve-turned-back" { text "Turned back in {location} when {other} could not face going on." }
-template "biography-nerve-pushed-on" { text "Pushed on in {location} after {other} asked to turn back." }
+template "biography-nerve-broke" { text "Broke under {cause} in {location}; it left its mark: {mark}."; many "Broke {times} under {cause}; it left its marks: {mark}." }
+template "biography-nerve-broke-2" { text "Lost their nerve under {cause} in {location}; it left its mark: {mark}."; many "Lost their nerve {times} under {cause}; it left its marks: {mark}." }
+template "biography-nerve-broke-3" { text "Gave way under {cause} in {location}; it left its mark: {mark}."; many "Gave way {times} under {cause}; it left its marks: {mark}." }
+template "biography-nerve-held" { text "Held under {cause} in {location}; it left its mark: {mark}."; many "Held {times} under {cause}; it left its marks: {mark}." }
+template "biography-nerve-held-2" { text "Kept their nerve under {cause} in {location}; it left its mark: {mark}."; many "Kept their nerve {times} under {cause}; it left its marks: {mark}." }
+template "biography-nerve-held-3" { text "Stood up to {cause} in {location}; it left its mark: {mark}."; many "Stood up to {cause} {times}; it left its marks: {mark}." }
+template "biography-nerve-turned-back" { text "Could not face going on in {location}, and {other} turned back for them." }
+template "biography-nerve-pushed-on" { text "Asked to turn back in {location}, and {other} pushed on past them." }
 template "biography-nerve-confided" { text "Found someone to confide in: {other}."; many "Returned to {other} to confide {times}." }
 template "biography-nerve-course" { text "Reached nerve level {level}: they broke {breaks} and held {holds}. It left its mark: {marks}." }
+template "biography-nerve-course-broke" { text "Reached nerve level {level}: they broke {breaks}. It left its mark: {marks}." }
+template "biography-nerve-course-held" { text "Reached nerve level {level}: they held {holds}. It left its mark: {marks}." }
 template "biography-turned-fight" { text "Turned a losing fight in {location}."; many "Turned {count} losing fights in {location}." }
 template "biography-turned-fight-2" { text "Pulled a losing fight round in {location}."; many "Pulled {count} losing fights round in {location}." }
 template "biography-turned-fight-3" { text "Saved a fight that was going badly in {location}."; many "Saved {count} fights that were going badly in {location}." }

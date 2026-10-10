@@ -120,7 +120,7 @@ fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_w
     let section=html.split("<section id=\"knowledge\" class=\"knowledge\">").nth(1).unwrap().split("</section>").next().unwrap();
     let card=unlinked(section.split("<h3>The costliest falsehood</h3>").nth(1).unwrap().split("</article>").next().unwrap());
     let (victim,teller,place)=(escape(history::player_name(&saved.world,&saved.content,PlayerId(0))),escape(history::player_name(&saved.world,&saved.content,PlayerId(1))),escape(&proper_name(&saved.content.locations[field.index()].name)));
-    assert!(card.contains(&format!("{victim} acted on zone danger of {place} as level 2 when it was level 5, and lost 37 strength on day 0. It was {teller}'s word.")),"{card}");
+    assert!(card.contains(&format!("{victim} acted on how dangerous {place} is as level 2 when it was level 5, and lost 37 strength on day 0. It was {teller}'s word.")),"{card}");
     // The fact's own sheet tells the cost too, and who had it from whom.
     let sheet=sheet_in(&html,&Ref::Fact(key).key());
     assert!(sheet.contains("<h3>What acting on it cost</h3>")&&unlinked(sheet).contains(&format!("first held by {victim} on day 0, from {teller}.")),"{}",unlinked(sheet));

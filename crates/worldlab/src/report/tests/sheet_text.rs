@@ -39,10 +39,10 @@ fn a_place_sheet_says_its_level_band_and_its_meetings_without_jargon_or_a_wrong_
 #[test]
 fn a_fact_of_a_trap_or_a_hidden_room_is_named_by_what_it_is_and_where() {
     let (saved,_)=climb();let ctx=context(saved);let content=&saved.content;
-    for (fact,thing) in [("trap-set","trap"),("hidden-room","room")] {
+    for (fact,thing,opening) in [("trap-set","trap","where the "),("hidden-room","room","the hidden ")] {
         let kind=content.facts.iter().find(|known|known.name==fact).expect("the pack has the fact").id;
         let said=ctx.fact_name(FactKey {kind,a:0,b:0});
-        assert!(!said.ends_with(" of 0")&&said.contains(" of the ")&&said.contains(" at "),"{thing}: {said}");
+        assert!(said.starts_with(opening)&&!said.contains('0')&&!said.contains('{'),"{thing}: {said}");
     }
 }
 
@@ -93,23 +93,14 @@ fn a_craft_record_where_every_piece_is_of_the_lowest_grade_says_nothing_of_a_bes
 }
 
 #[test]
-fn a_band_name_two_bands_share_is_told_by_founder_or_place_and_no_two_bands_read_alike() {
+fn a_band_is_told_by_the_title_it_was_founded_with_and_no_two_bands_read_alike() {
     let (saved,_)=climb();
     assert!(saved.world.groups.len()>=2,"the sample holds bands");
-    let mut shared=saved.clone();
-    let name=shared.world.groups[0].name;
-    shared.world.groups[1].name=name;
-    let ctx=context(&shared);
-    let (first,second)=(ctx.group_name(shared.world.groups[0].id),ctx.group_name(shared.world.groups[1].id));
-    assert_ne!(first,second,"two bands of one name are told apart");
-    let base=&shared.content.bands.names[name.index()];
-    assert!(first.contains(base.as_str())&&second.contains(base.as_str()),"{first} / {second}");
-    // A name only one band holds is left as it is.
-    let alone=context(saved);
-    for group in &saved.world.groups {
-        let held=saved.world.groups.iter().filter(|other|other.name==group.name).count();
-        if held==1 {assert_eq!(&alone.group_name(group.id),&saved.content.bands.names[group.name.index()]);}
-    }
+    let ctx=context(saved);
+    let told:Vec<String>=saved.world.groups.iter().map(|group|ctx.group_name(group.id)).collect();
+    for (group,name) in saved.world.groups.iter().zip(&told) {assert_eq!(name,&group.title(&saved.content.bands));}
+    let mut distinct=told.clone();distinct.sort();distinct.dedup();
+    assert_eq!(distinct.len(),told.len(),"two bands read alike: {told:?}");
 }
 
 #[test]

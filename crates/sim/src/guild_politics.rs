@@ -234,15 +234,15 @@ impl World {
         for &member in &leaving {self.guild_finish_backing(member,old,who,OStatus::Met);}
         for &member in &leaving {self.leave_group(member,GroupLeaveReason::Company)?;}
         let group=GroupId(u32::try_from(self.groups.len()).expect("groups fit"));
-        let name=GroupNameId(u16::try_from(crate::rng::stream(self.seed,crate::rng::RngTag::GroupNames,u64::from(group.0),u64::from(who.0)).range(0,u32::try_from(self.content.bands.names.len()).expect("names fit"))).expect("name fits"));
+        let (name,name_serial)=self.fresh_group_name(group,who);
         let promise=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("promises fit"));
         let recipient=*leaving.iter().find(|member|**member!=who).expect("schism has consenting companion");
         self.standing.commitments.push(Commitment {id:promise,created:self.time,created_by:who,recipient,proposal:Proposal::Membership,window:Window {start:self.time,end:SimTime(u32::MAX)},location:Some(address),obligations:leaving.iter().map(|member|Obligation {who:*member,duty:Duty::Membership(group),status:OStatus::Pending}).collect(),phase:CPhase::Open,via:None,receipt:None});
-        let mut state=Group {id:group,name,founded:self.time,dissolved:None,leader:Some(who),members:leaving.clone(),purse:0,address,loot_due:Vec::new(),store:Vec::new(),ledger:Vec::new(),dues:self.content.bands.dues,loot:self.content.bands.loot,last_dues_week:calendar_week(self.time),guild:GuildState::default()};
+        let mut state=Group {id:group,name,name_serial,founded:self.time,dissolved:None,leader:Some(who),members:leaving.clone(),purse:0,address,loot_due:Vec::new(),store:Vec::new(),ledger:Vec::new(),dues:self.content.bands.dues,loot:self.content.bands.loot,last_dues_week:calendar_week(self.time),guild:GuildState::default()};
         state.note(self.time,who,LedgerKind::Founded,0,None);self.groups.push(state);
         for &member in &leaving {self.players[member.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});}
         self.record(Receipt::BandFounded {member:who,company:group,promise:Some(promise)},address);
-        for member in leaving.into_iter().filter(|member|*member!=who) {self.groups[group.index()].note(self.time,member,LedgerKind::Joined,0,None);self.record(Receipt::GroupJoined {member,company:group,promise:Some(promise)},address);}
+        for member in leaving.into_iter().filter(|member|*member!=who) {self.groups[group.index()].note(self.time,member,LedgerKind::Joined,0,None);let evidence=self.joining_evidence(member);self.record_with_evidence(Receipt::GroupJoined {member,company:group,promise:Some(promise)},address,evidence,None);}
         self.guild_event(who,group,PoliticsEvent::Schism as u8,None,i32::try_from(old.0).expect("group fits receipt"));Ok(())
     }
 
@@ -358,7 +358,7 @@ impl World {
             self.players[c.recipient.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});
             let commitment=&mut self.standing.commitments[promise.index()];commitment.window.end=SimTime(u32::MAX);commitment.obligations.push(Obligation {who:c.recipient,duty:Duty::Membership(group),status:OStatus::Pending});
             for who in [c.created_by,c.recipient] {self.players[who.index()].standing.commitments.retain(|id|*id!=promise);}
-            self.record(Receipt::GroupJoined {member:c.recipient,company:group,promise:Some(promise)},self.players[c.recipient.index()].body.location);
+            let evidence=self.joining_evidence(c.recipient);self.record_with_evidence(Receipt::GroupJoined {member:c.recipient,company:group,promise:Some(promise)},self.players[c.recipient.index()].body.location,evidence,None);
         }
         self.guild_event(c.recipient,group,PoliticsEvent::Merger as u8,Some(c.created_by),i32::try_from(own.0).expect("group fits"));
     }

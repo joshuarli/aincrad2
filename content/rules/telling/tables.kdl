@@ -3,6 +3,6 @@ pack "telling"
 sentence "signature-dish" "In {loc}, {cook}'s {dish-kind} had come to be called by their name."
 sentence "signature-meal" "{diner} ate {cook}'s own {dish-kind} in {loc}, the dish people knew them by."
 sentence "became-regular" "{diner} had come back to {keeper}'s counter in {loc} often enough to be a regular there."
-sentence "meal-returned" "{host}, who had eaten at {guest}'s table, sat {guest} down at their own in {loc}: a meal returned."
+sentence "meal-returned" "{host} paid back {guest}'s hospitality in {loc} with a meal of {dish-kind} at their own table."
 sentence "bad-meal" "{diner} was taken ill after a meal of {dish-kind} that {server} had served them in {loc}, and would not eat from them again." stakes=200
 sentence "usual-served" "{keeper} set {dish-kind} before {diner}, a regular, in {loc}: the nearest thing to home there was, and the usual."

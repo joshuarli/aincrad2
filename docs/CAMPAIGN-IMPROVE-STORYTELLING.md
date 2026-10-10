@@ -1370,7 +1370,132 @@ One entry per decision: date, the question, the choice, why, what it costs. Appe
   accepted (D9), reading packets in the repo (D10). Cost: C5 to C6 and C11 change world hashes and the chronicle
   encoding, so every saved run before them stops loading and the reference runs are regenerated once after each.
 
+- 2026-10-09, owner ("go with your recs on all decisions"): (1) A10 prevails over the two older gates. Every wedding is
+  told in the lives of its people; the gates "commonest life line" and "no storylet in more than a tenth of lives"
+  are measured after masking names and numbers and exempt lines and storylets that tell a mandatory stakes event
+  (a wedding, a death), which every world has some of; the wedding line itself must carry the spouse and the day so
+  that it is a different sentence for each couple (P3 owns the retuned gates). (2) `NARRATION_FORMAT` 16 is accepted;
+  the reference runs are regenerated after the sim lane lands. (3) Lanes stay on Sonnet; difficult phases get a
+  second review pass instead of a bigger model. (4) The `a2-release` engine-identity test failure belongs to the
+  owner's release work and is not chased here. (5) C9 and C10 are decided by what P2 reports (read-side heuristics
+  first; a sim-side record only for an edge the heuristics miss more than 10% of the time).
+
 ## 14. Campaign log
+
+### Checkpoint 1: P0 lanes merged (2026-10-09, integrator)
+
+Landed on `main` (merged lane by lane; later rebased by the owner onto their pulled release work, reconciled at
+`614e3076`): P0.0 `Expedition.purpose` (SAVE_FORMAT 60, RUN_FORMAT 18); P0.11 the repaired `worldlab prose` (per tab and
+surface, `--json`, `--dump`); P0.1 to P0.4 threads (clock, titles by role tokens in `thread-title-<kind>`, counts,
+rosters, chips once per section, no cut quotations); P0.5 and P0.6 outings, companies, ties and lives (weddings
+mandatory in lives; `Ended::Quarrel`; `Bond::{Wed,Intimate,DateKept,Steadied}`); P0.7 the what of the first wave of
+kinds plus Cardinal's sentence-completeness check (`unsaid=`, `pending.kdl` burn-down list of 128 kinds,
+`a2-cardinal telling-gaps`); P0.8 and P0.12 false sentences and storylets (see the L3 notes in git history);
+P0.9 and P0.10 sheet text and why sheets (reasons only for `decided-by` kinds). Also a fight-roster fix (a reserve
+never called in has no card). Shared token grammar now lives in `a2_content::telling` (`token_names`, `EVENT_WORDS`)
+and is used by Cardinal and by release validation.
+
+Not delivered from P0, carried forward: biography boss-clear line needs an alive-at check (`biography.rs`);
+"Meanwhile" still fills in chapter order; the grief variant is chosen by presence only, not tie strength;
+`boss-attempt` names no odds (not in the event); ungrouped col figures in `analysis/fields.rs`; plural bugs in
+`board.rs:48` and two fare telling files; gazette "Rambler faded to level 0" lines; 128 kinds in `pending.kdl`.
+Open question for the owner: A10 (every wedding told) conflicts with the old gates "commonest life line <= x%" and
+"no storylet in more than a tenth of lives": 32 of 100 people married in r1 and all say "Married X".
+Known test fallout: `a2-release` `declared_template_alias_records_target_bytes_and_rejects_retargeting` fails with a
+workspace-prefix error in `tools/engine_identity.rs` (comes with the pulled release work, not this campaign).
+The notability test for a death's stakes now follows rarity (the 12-day run has more deaths than the rarity limit).
+
+Wave 2 running: P2 (episodes), P1A (redundancy policy and sheet machinery), SIM-A (C6, C5, C11), and BT (battle
+narration) from wave 0.
+
+Arbiter's read of real kept fights in `runs/ref16/r3` (21 fight sheets, program after the BT merge), for BT2: 12 of
+21 sheets say 'X was down to one head and two eyes, with one head and two eyes in working order' (also 'the kobold
+sentinel ... with no heads and no eyes in working order') for ordinary bodies where nothing was lost: the anatomy
+telling must fire only for a creature that really lost or regained a head or eye (or sight), never to state a normal
+body; 232 'took N pierce damage between blows' lines survive across those 21 fights (the folding BT measured on
+scenarios does not reach the real ones: find why, e.g. damage over time from venom or bleeding); the roster table is a
+wall ('cut on the right hand by Storm Hornet 2 of 3 x2 ...', 'wasp venom by Storm Hornet 2 of 3 x27'): fold repeats
+into counts per source, and name individual monsters ('the second hornet') the way the prose does.
+
+### Work queue (integrator's standing order, updated at every checkpoint)
+
+Standing order (owner, 2026-10-09): do not stop improving until the owner stops the campaign; when the written plan is
+finished, run further read-and-improve rounds (reader lane, then fixes) instead of declaring done.
+Autonomy granted by the owner on 2026-10-09: keep improving beyond the written scope where it serves the brief
+(delightful, curated, grouped, truthful tellings; battle logs terse and varied), never push, never rewrite shared
+history, commit on `main` only after the merged tree compiles and its focused tests pass.
+
+1. Merge in flight: BT (resolving `main` into its branch), P2, P1A, SIM-A. After SIM-A and BT land: regenerate
+   `runs/ref/{r1,r3,r5}` with the new program (`worldlab world --profile exercise --seed N --day-cap D --players P
+   --content content -o runs/ref/rN`, relative paths from the repo root) and keep the old program for "before".
+2. After P1A: lane P1B (sheet skeleton per kind, player sheet, navigation, search, narrow layout, print).
+3. After P2 and SIM-A: P3 highlights, P4 motive (needs C6 and C5), then P5 storylets as episode templates, P6 voice
+   and corpus, P7 final verification (`make ci`). Retune the two life gates per the 2026-10-09 decision in P3.
+4. After each phase: an independent reader lane (fresh agent, no knowledge of the diff) reads the rendered page as
+   the owner would, answers the six questions of §7.3 on the same items before and after, and lists what still
+   reads flat or false; its findings feed the next lane's brief. Packets go under `docs/story-reading/<phase>/`.
+5. Carry-forward from P0 (see Checkpoint 1) and the `pending.kdl` burn-down list (128 kinds) are filler for idle lanes.
+7. Taste backlog (arbiter's read of r1 at checkpoint 1; see `docs/STORY-STYLE.md`; assign after P2 merges, since
+   several sit in P2's files): gazette 'Klein found that a day without it had become a day to be got through' ('it'
+   = drink; name it) and 'came to an end after 0 lessons'; 'a raid of 1' (a raid of one is 'X alone'); notable
+   expedition rows say the boss fell twice ('the lord of the floor was brought down: out on the raid against
+   Illfang'); small wonders print '<Name>'s The baker whistles back' (possessive on a title) and a blank 'Day 1 |'
+   before each; Monument rows end with a redundant 'died day 15' tag and 'mourned them' for one person;
+   'accused ... saying what X did: took another person's goods' (name victim and thing from the cause event);
+   wedding lines ('accepting a shared marriage agreement'); the heir/bunk line ('what was theirs ... first call on
+   the bed'); chips with no names ('Raid battle · Victory' x3); the identical Overview paragraph.
+
+6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
+   fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
+   Cardinal now checks but that still read stiffly ("broke their word to X on a place in a party").
+
+### Checkpoint 2: battle narration merged (2026-10-10, integrator)
+
+BT merged (NARRATION_FORMAT 16; `battlelab measure`; the `narration-reads-well` suite). Lines per fight: boss-floor1
+138 to 53, 3v3 wolves 82 to 43, ambush 73 to 21, duel 29 to 14; gauge-only, unresolved-pronoun, restated-sentence,
+grammar and headline findings 0 on the ten standard scenarios. Reference runs for the merged program are in
+`runs/ref16/{r1,r3,r5}` (the older `runs/ref` stays for lanes that have not merged yet). Known failing tests on main
+at this point, none from the campaign's own areas: `a2-release` `declared_template_alias_...` (workspace-prefix path),
+battlelab `every_crate_appears_in_both_layout_blocks` (AGENTS.md lacks `crates/release`), battlelab
+`morale-cascade` suite (54.7% of fights rout after the leader is removed; a balance finding), and the worldlab test
+`a_work_is_told_in_the_chronicles_own_words...` (two wordings of one fact; L2B is unifying them).
+
+Arbiter's read of the new battle text (`battlelab narrate party-vs-kobolds --seed 2`, 56 lines for a 3v3): far
+better and varied, but still (a) morale chatter dominates ('took heart', 'faltered', 'turned the fight' about eight
+times; a kobold's blow 'turned the fight' while the party is winning), (b) 'Ren had broken something in the third
+kobold' is vague, (c) every blow still carries its damage figure in the prose although the chip ledger holds it
+(the design says prose carries no figures), (d) 'The nerve Mei found in a companion's deed carried this blow' is
+strained causality. Queued as lane BT2: fold morale reactions into one line per change of the fight's course,
+state only turning points, drop per-blow figures from prose (keep the wound class and the fatal blow), target about
+25 lines for a 3v3 and about 35 for a boss fight, rewrite the vague 'broken something' lines.
+
+### Checkpoint 3: P2, P3 (lives), SIM-A, L2B merged (2026-10-10, integrator)
+
+- **P2 episodes** (`analysis::episodes`, `worldlab episodes`, one death teller `report/deaths.rs`/`told.rs`, titles
+  unique in a tab and equal across tabs, budgets in `calibration::storytelling`). `worldlab prose` gates on r1/r3/r5:
+  chapter lines sharing a day 72-86% to 0%; sections telling the same death 3-4 to 2; mourner counts differing across
+  surfaces 1 of 4/14/17 to 0; longest roster before 'mourned' 54/88/37 to 0/3/3. Still failing: chips repeated within a
+  section (P1A), long 'broke under strain' runs fill a 'more lines' disclosure, a thief taken as the first actor when
+  the first actor is the witness. C9/C10 findings (r3, 4.6 M events): death, grief, wake-kept, home-inherited,
+  fidelity-breached, affair-discovered, commitment-broken record no causes; 90% of grief and 100% of home-inherited,
+  wake-kept and fidelity-breached events needed the read-side bridge; about 1000 wake-kept per death. By the owner's
+  10% rule SIM-B records the cause edges and folds the wake volume.
+- **P3 lives** (`analysis::highlights`, `biography` rework, `couple`, `felt`; ties tell at most three acts): life story
+  length ~1400 to 593 chars (r3); quantifier-word life lines 48.7% to 0.6%; commonest life line 32% to 4%; weddings
+  told 33/33, 10/10, 35/35; padded lives 22 to 0; recall of the notable 26.8% to 98.4%; storylets over a tenth of
+  lives 3 to 0 (gates retuned per the owner's decision). Unmet: felt clauses cover ~7% of highlights (watch 40%); tie
+  rows name only the other person (needs the act's object recorded); the closing count has noise ('had word of an
+  affair of theirs go round 230 times'). Packet: `docs/story-reading/p3-lives/` (author's own read).
+- **SIM-A** C6 (acts record resolver evidence; `sim/evidence.rs`), C5 (only decided-by kinds take the plan as their
+  reasons; chronicle -11.1%), C11 (unique band titles via an epithet bank; `Group::title`). Formats SAVE 62, RUN 21,
+  PACK 67. Three-seed batch compares: hashes change on every seed; paired differences for crime, karma, Registry,
+  money and funnel rows are zero.
+- **L2B**: `pending.kdl` burned down from 128 kinds to 0 (every field spoken or `unsaid=` with a reason); report and
+  history share one fact wording (`World::fact_words_by`); accusation, wedding, widowing, reconciliation, grief,
+  affair kinds are worded from the record; small-wonder headings read 'The baker whistles back, found by X'.
+  Remaining id-keyed variants: death, refusal, fortune.
+- Disk: worktrees of merged lanes are removed after merging (each is 4-12 GB).
+- Running: P1A, BT2, SIM-B, P4. Next: regenerate refs (`runs/ref17`), P1B after P1A, reader lane, P5.
 
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before

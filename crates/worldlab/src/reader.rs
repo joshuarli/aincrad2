@@ -116,7 +116,7 @@ impl Reader<'_> {
             FactType::Chest=>named(index.and_then(|index|content.chests.get(index)).map(|chest|&chest.name)),
             FactType::Trap=>named(index.and_then(|index|content.traps.get(index)).map(|trap|&trap.name)),
             FactType::Deed=>named(index.and_then(|index|content.deeds.get(index)).map(|deed|&deed.name)),
-            FactType::Group=>u32::try_from(raw).map_or_else(|_|raw.to_string(),|id|self.world.groups.get(id as usize).map_or_else(||format!("group {id}"),|group|self.content().bands.names.get(group.name.index()).map_or_else(||format!("group {id}"),|name|format!("{name} ({id})")))),
+            FactType::Group=>u32::try_from(raw).map_or_else(|_|raw.to_string(),|id|self.world.groups.get(id as usize).map_or_else(||format!("group {id}"),|group|format!("{} ({id})",group.title(&self.content().bands)))),
             FactType::Room=>named(index.and_then(|index|content.hidden_rooms.get(index)).map(|room|&room.name)),
             FactType::Bool=>if raw!=0 {"yes".into()} else {"no".into()},
             FactType::Minutes=>u32::try_from(raw).map_or_else(|_|raw.to_string(),scales::duration),

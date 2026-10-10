@@ -1,0 +1,204 @@
+Reading packet, lane P2 (episodes). Run r3 (seed 3, 200 people), world tab.
+Before: the base binary (main at the NARRATION_FORMAT 16 merge) on runs/ref16/r3.
+After: this branch on the same run, with this branch's content as telling and story pack.
+Plain text of the page, as `worldlab prose RUN --dump DIR` writes it; bracketed text is a chip.
+
+
+FIVE DEATHS
+
+
+========================================================================
+
+deaths_of_Shun_Takahashi
+
+--- BEFORE (tab: world)
+
+## The deaths of Shun Takahashi and Hayato Yamamoto
+It began on day 41, at Throne Approach on floor 2, and was last heard of on day 41. It was about Shun Takahashi, Hayato Yamamoto, Rin Inoue and Ren Hayashi.  [Fatal battle · Victory]  [Hayato Yamamoto's party of 2 · none came back]
+A steep stair of dark blue stone between tall pillars, the veins in the walls thick as ropes.
+Day 41, in the morning: Hayato Yamamoto was nearly gone at Throne Approach, and Sting Salve was what kept them alive.
+Day 41, in the morning: Lapis Winder killed Shun Takahashi in Throne Approach.
+Day 41, in the morning: Rin Inoue lost their spouse Shun Takahashi and became widowed.
+Day 41: Hayato Yamamoto took up Shun Takahashi's Recruit's Practice Spear at Throne Approach.
+Day 41: Hayato Yamamoto took up Shun Takahashi's Novice's Traveling Cloak at Throne Approach.
+Day 41: Hayato Yamamoto took up Shun Takahashi's On the Curing of Hides at Throne Approach.
+Day 41: Hayato Yamamoto took up Shun Takahashi's Mesa Guard at Throne Approach.
+Day 41, in the morning: Shun Takahashi left Ren Hayashi what was theirs in The Windbreak Loft in Taran, and the first call on the bed.  [The Windbreak Loft inherited]
+Day 41, in the morning: Hayato Yamamoto was lost to a trap in Throne Approach.
+Day 41: On the Curing of Hides lay where Hayato Yamamoto fell at Throne Approach, with nobody to carry it out.  [On the Curing of Hides lost]
+The last of it came on day 41.
+
+--- AFTER (tab: world)
+
+## The deaths of Shun Takahashi and Hayato Yamamoto
+Shun Takahashi fell to a Lapis Winder in Throne Approach at 08:11 on day 41.  [Fatal battle · Victory]  [Hayato Yamamoto's party of 2 · none came back]
+Hayato Yamamoto did not see the pit at Throne Approach, and it took them, at 08:11 on day 41.
+Why Hayato Yamamoto had set out to look for new ground to train on at 07:43 on day 41.
+How Two went in. Hayato Yamamoto died in it too.
+Cost Hayato Yamamoto was left Recruit's Practice Spear +1, Novice's Traveling Cloak, On the Curing of Hides, Windward Cap, Redstone Spear, Mesa Hide Bracers, Mesa Plain Leggings and Mesa Guard. Shun Takahashi left Ren Hayashi their place in The Windbreak Loft.  [The Windbreak Loft inherited]
+Grief 88 people mourned Shun Takahashi by day 44, among them Godfree and Rin Inoue; 42 kept wakes.
+Change Mio Yamaguchi changed their way of getting by within days.
+Cost Hayato Yamamoto left Ren Shimizu their place in The Brookside House.  [The Brookside House inherited]
+Grief 25 people mourned Hayato Yamamoto by day 44, among them Misaki Takahashi and Diavel; ten kept wakes.
+## eight other things recorded in that scene
+Day 41: Hayato Yamamoto prevailed over Lapis Winder in a hunt for col and steel at Throne Approach.
+Hayato Yamamoto won from behind at Throne Approach.
+Shun Takahashi did not see the snare at Throne Approach, and it took them.
+Shun Takahashi did not see the alarm wire at Throne Approach, and it took them.
+Hayato Yamamoto was nearly gone at Throne Approach, and Sting Salve was what kept them alive.
+Hayato Yamamoto did not see the pit at Throne Approach, and it took them.
+Hayato Yamamoto broke under strain at Throne Approach. The last straw: Friend died. What it left: Off food.
+Schmitt broke under strain at Throne Approach. The last straw: Dark. What it left: Shaking hand.
+
+========================================================================
+
+death_of_Emiko_Ito
+
+--- BEFORE (tab: floor-1)
+
+## The death of Emiko Ito
+It began on day 16, at Illfang's Chamber on floor 1, and was last heard of on day 18. It was about Emiko Ito, Jiro Inoue, Haruto Watanabe and Sho Nakamura.  [Raid battle · Retreated]  [Emiko Ito mourned]  [The Forester's Spare Room inherited]  [On the Curing of Hides lost]  [Raid on Illfang the Kobold Lord · came home]  [Raid on Illfang the Kobold Lord · driven off]
+A long pillared hall at the head of the tower, lit by iron fire-baskets, with the lord's seat at the far end.
+Day 16: Jiro Inoue chose to go on with the raid they had joined at Town of Beginnings.
+Day 16, in the morning: Emiko Ito, Jiro Inoue, and Haruto Watanabe stepped through the door to Illfang the Kobold Lord at Illfang's Chamber.
+Jiro Inoue stepped through the boss's door on day 16 and broke in the chamber.
+Emiko Ito died in the boss's room on day 16, and the company turned back on day 16.
+Day 16, in the morning: Haruto Watanabe came away from Illfang's Chamber with tendon damage in the left arm (probably after Emiko Ito, Jiro Inoue, and Haruto Watanabe fought at Illfang's Chamber; inferred, not recorded).
+Day 16, in the morning: Emiko Ito died in Illfang's Chamber, and Illfang the Kobold Lord was what did it.
+Day 16, in the morning: Emiko Ito left Sho Nakamura what was theirs in The Forester's Spare Room in Horunka, and the first call on the bed.
+Day 16: On the Curing of Hides lay where Emiko Ito fell at Illfang's Chamber, with nobody to carry it out.
+Day 16, in the morning: Jiro Inoue ran from a fight against Illfang the Kobold Lord at Illfang's Chamber and left Emiko Ito on the ground.
+Day 16, in the morning: Haruto Watanabe ran from a fight against Illfang the Kobold Lord at Illfang's Chamber and left Emiko Ito on the ground.
+Day 16, in the morning: Emiko Ito, Jiro Inoue, and Haruto Watanabe fled the chamber of Illfang the Kobold Lord at Illfang's Chamber.
+Day 16, in the morning: Haruto Watanabe was bleeding out at Illfang's Chamber, and it was stopped in time (probably after Haruto Watanabe ran from a fight against Illfang the Kobold Lord at Illfang's Chamber and left Emiko Ito on the ground; inferred, not recorded).
+The last of it came on day 18.
+
+--- AFTER (tab: world)
+
+## The death of Emiko Ito
+Emiko Ito fell to Illfang the Kobold Lord in Illfang's Chamber at 10:35 on day 16, on a march that turned back.  [Raid battle · Retreated]  [Raid on Illfang the Kobold Lord · driven off]
+Why Emiko Ito had set out to go on with the raid they had joined at 08:10 on day 16.
+How Three went in. Jiro Inoue and Haruto Watanabe ran and left them on the ground.
+Cost Emiko Ito left Sho Nakamura their place in The Forester's Spare Room.  [The Forester's Spare Room inherited]
+Grief twelve people mourned Emiko Ito by day 19, among them Jiro Inoue and Sho Nakamura; seven kept wakes. Jiro Inoue stood over Emiko Ito, and for a while said nothing.
+## six other things recorded in that scene
+Day 16, in the morning: Jiro Inoue stepped through the boss's door on day 16 and broke in the chamber.
+Jiro Inoue broke their word to Nanami Shimizu on a place in a party.
+Haruto Watanabe was bleeding out at Illfang's Chamber, and it was stopped in time.
+Haruto Watanabe came away from Illfang's Chamber with tendon damage in the left arm.
+Jiro Inoue and Haruto Watanabe broke under strain at Illfang's Chamber. The last straw: Fight. What it left: Off food.
+Emiko Ito broke under strain at Illfang's Chamber. The last straw: Fight. What it left: Shaking hand.
+
+========================================================================
+
+death_of_Sota_Suzuki
+
+--- BEFORE (tab: floor-1)
+
+## The death of Sota Suzuki
+It began on day 17, at Illfang's Chamber on floor 1, and was last heard of on day 19. It was about Sota Suzuki, Lind, Diavel and Sasha.  [Raid battle · Retreated]  [Raid on Illfang the Kobold Lord · driven off]
+Day 17, at dawn: Sasha accused Sota Suzuki of an affair with Ren Sasaki.
+Day 18: Sota Suzuki chose to go on with the raid they had joined at Town of Beginnings.
+Day 18, in the morning: Diavel, Lind, and Sota Suzuki stepped through the door to Illfang the Kobold Lord at Illfang's Chamber.
+Day 18, in the morning: Illfang the Kobold Lord killed Sota Suzuki in Illfang's Chamber.
+Day 18, in the morning: Sasha lost their spouse Sota Suzuki and became widowed.
+Sasha lost their spouse Sota Suzuki on day 18.
+Day 18, in the morning: Sota Suzuki's company lost a fight after having the upper hand at Illfang's Chamber.
+Day 18, in the morning: Diavel ran from a fight against Illfang the Kobold Lord at Illfang's Chamber and left Sota Suzuki on the ground.
+Day 18, in the morning: Lind ran from a fight against Illfang the Kobold Lord at Illfang's Chamber and left Sota Suzuki on the ground.
+Day 18: At Illfang's Chamber the boss bared a new blade in phase 1, and Diavel, Lind, and Sota Suzuki had not been ready for it.
+A march was caught out by the boss's ways and turned back on day 18.
+Day 18, in the morning: Diavel, Lind, and Sota Suzuki fled the chamber of Illfang the Kobold Lord at Illfang's Chamber.
+The last of it came on day 19.
+
+--- AFTER (tab: world)
+
+## The death of Sota Suzuki
+Sota Suzuki fell to Illfang the Kobold Lord in Illfang's Chamber at 09:27 on day 18, on a march that turned back.  [Raid battle · Retreated]  [Raid on Illfang the Kobold Lord · driven off]
+Why Sota Suzuki had set out to go on with the raid they had joined at 05:45 on day 18.
+How Three went in. The lord changed its fighting form. Diavel and Lind ran and left them on the ground.
+Grief 76 people mourned Sota Suzuki by day 21, among them Aoi Mori and Ren Sasaki; 72 kept wakes.
+Change Jiro Mori changed their way of getting by within days. Taro Abe changed their way of getting by within days.
+## nine other things recorded in that scene
+Day 18, in the morning: Sota Suzuki stepped through the boss's door on day 18 and broke in the chamber.
+Sota Suzuki's company lost a fight after having the upper hand at Illfang's Chamber.
+A march was caught out by the boss's ways and turned back on day 18.
+"No," Diavel told Lind, turning down a place in the raid on Illfang the Kobold Lord.
+Daichi Yamaguchi joined Hearthward.
+Sota Suzuki broke under strain at Illfang's Chamber. The last straw: Fight. What it left: Bad dreams.
+Diavel broke under strain at Illfang's Chamber. The last straw: Friend died. What it left: Shaking hand.
+Lind was pushed to breaking at Illfang's Chamber and held. The last straw: Friend died. What it left: Steady hands.
+Sota Suzuki put heart back into Diavel at Illfang's Chamber.
+
+========================================================================
+
+death_of_Mito
+
+--- BEFORE (tab: world)
+
+## The death of Mito
+It began on day 21, at Illfang's Chamber on floor 1, and was last heard of on day 21. It was about Mito, Asuna and Shigeru Hayashi.  [Raid battle · Victory]  [Raid on Illfang the Kobold Lord · boss fell]
+Mito named Asuna heir on day 3, and Asuna was left their belongings on day 21.
+Day 21, at dawn: Asuna, Mito, and Shigeru Hayashi stepped through the door to Illfang the Kobold Lord at Illfang's Chamber.
+Day 21, at dawn: Mito died in Illfang's Chamber, and Illfang the Kobold Lord was what did it.
+Day 21: Asuna took up Mito's Recruit's Practice Halberd at Illfang's Chamber.
+Day 21, at dawn: Shigeru Hayashi ran from a fight against Illfang the Kobold Lord at Illfang's Chamber and left Mito on the ground.
+Day 21: At Illfang's Chamber the boss bared a new blade in phase 2, and Asuna, Mito, and Shigeru Hayashi had not been ready for it.
+Day 21: At Illfang's Chamber the boss bared a new blade in phase 3, and Asuna, Mito, and Shigeru Hayashi had not been ready for it.
+Day 21: Asuna came on a copy of The Lord's Armory at Illfang's Chamber.  [The Lord's Armory found]
+Day 21: Asuna struck the last blow on Illfang the Kobold Lord and took Coat of Midnight.
+Day 21, at dawn: Mito led the company that brought down the boss at Illfang's Chamber; Asuna and Shigeru Hayashi stood beside them.
+Day 21: Shigeru Hayashi was the first to stand on floor 2, at Urbus, and the gate there opened for everyone.
+The last of it came on day 21.
+
+--- AFTER (tab: floor-1)
+
+## The death of Mito
+Mito fell to Illfang the Kobold Lord in Illfang's Chamber at 05:36 on day 21, on the march that took the floor.  [Raid battle · Victory]  [Raid on Illfang the Kobold Lord]
+Why Mito had set out to go on with the raid they had joined at 02:18 on day 21.
+How Three went in. The lord changed its fighting form twice, each a different phase. Asuna stood to the end. Shigeru Hayashi ran and left them on the ground.
+Cost Asuna was left Recruit's Practice Halberd +1, Novice's Traveling Cloak and Kobold Hide Vest.
+Grief 24 people mourned Mito by day 24, among them Asuna and Keiko Tanaka; 15 kept wakes. Asuna stood over Mito, and for a while said nothing.
+## seven other things recorded in that scene
+Day 21, at dawn: Asuna, Mito, and Shigeru Hayashi stepped through the door to Illfang the Kobold Lord at Illfang's Chamber.
+Asuna and Shigeru Hayashi won from behind at Illfang's Chamber.
+Asuna struck the last blow on Illfang the Kobold Lord and took Coat of Midnight.
+Asuna set the weekly aim of West Wind.
+Asuna broke under strain at Illfang's Chamber. The last straw: Friend died. What it left: Shaking hand.
+Mito put heart back into Asuna at Illfang's Chamber.
+Shigeru Hayashi broke under strain at Illfang's Chamber. The last straw: Dark. What it left: Shaking hand.
+
+========================================================================
+
+death_of_Hina_Sato
+
+--- BEFORE (tab: world)
+
+## The death of Hina Sato
+It began on day 21, at South Pasture on floor 2, and was last heard of on day 21. It was about Hina Sato, Daiki Yoshida and Sakura Takahashi.  [Fatal battle · Defeated]  [The Trough Loft inherited]  [Hoops and Hinges lost]  [Hoops and Hinges lost]
+Knee-high yellow grass running unbroken to the tarn, with wild leek and rye along the water's rim.
+Day 21, at midday: Hina Sato was lost to Windwasp in South Pasture.
+Day 21, at midday: Daiki Yoshida said it aloud for the first time: Hina Sato was gone, and they were widowed.
+Day 21, at midday: Hina Sato left Sakura Takahashi what was theirs in The Trough Loft in Taran, and the first call on the bed.
+Day 21: Hoops and Hinges lay where Hina Sato fell at South Pasture, with nobody to carry it out. It happened twice.
+Day 21, at midday: Hina Sato's company lost a fight after having the upper hand at South Pasture.
+The last of it came on day 21.
+
+--- AFTER (tab: floor-1)
+
+## The matter of Hina Sato at East Hills, from day 7
+East Hills, floor 1 · days 7 to 18 · Hina Sato, Daiki Yoshida, Sakura Takahashi and one other
+Hina Sato swore to Daiki Yoshida that Sakura Takahashi was nothing to them. It was one of two like it, on days 8 and 15.
+Day 7: Daiki Yoshida and Hina Sato shared private intimacy. The moment passed quietly, leaving them closer. It was one of four like it, from day 7 to day 18.
+Daiki Yoshida accused Hina Sato of an affair with Sakura Takahashi. It was one of two like it, on days 8 and 15.
+Daiki Yoshida privately forgave one answered accusation concerning Hina Sato. It was one of two like it, on days 8 and 15.
+Day 15, in the small hours: Daiki Yoshida heard a sourced claim of an affair between Hina Sato and Sakura Takahashi.
+Daiki Yoshida was pushed to breaking at Town of Beginnings and held. The last straw: Betrayed. What it left: Steady hands.
+## seven more lines of this story
+Daiki Yoshida and Hina Sato prevailed over Hill Wolf in a hunt for col and steel at East Hills.
+Hina Sato sat Daiki Yoshida down at their table in Town of Beginnings to a meal of their own cooking.
+Hina Sato joined First Light.
+Day 18: Daiki Yoshida and Grimlock met at Town of Beginnings as they had planned: An evening in.
+Grimlock heard a sourced claim of an affair between Hina Sato and Sakura Takahashi.
+Daiki Yoshida put heart back into Hina Sato at East Hills.
+Daiki Yoshida broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Night of it.

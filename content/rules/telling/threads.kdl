@@ -1,20 +1,30 @@
 pack "telling"
 
-// The world told as threads: the most notable connected stories of a stretch, a front page,
-// what else was said, and a gazette of the days nearest its end.
+// The world told as stories: a card for each of the most notable connected stories of a stretch, a front page that links to them, what
+// else was said in the meantime, and a gazette of the days nearest its end.
 
-template "thread-open" { text "It began on day {first}, {where}, and was last heard of on day {last}. It was about {cast}." }
-template "thread-where" { text "at {place} on floor {floor}" }
-template "thread-where-bare" { text "at {place}" }
-template "thread-place" { text "{says}" }
+// A card opens with where, when and who, then the turn; the lines after it are dated by the first of them to stand on a day.
+template "thread-meta" { text "{where} · {when} · {cast}" }
+template "thread-where" { text "{place}, floor {floor}" }
+template "thread-where-bare" { text "{place}" }
+template "thread-days-one" { text "day {day}" }
+template "thread-days" { text "days {first} to {last}" }
 template "thread-stage-timed" { text "Day {day}, {when}: {sentence}" }
 template "thread-stage" { text "Day {day}: {sentence}" }
-template "thread-close" { text "The last of it came on day {day}." }
+template "thread-more" { text "{count} more lines of this story" }
+template "thread-more-one" { text "One more line of this story" }
 
-// A title names the people of the one role of the lead event that it is about, and that role is written in it:
-// `{who}` is the dead of a death, `{survivor}` the one who is left. A kind that has a `-many` title is told in it when
-// the thread holds that kind of event more than once, with all of the people of that role. The telling compiler
-// checks that a title names only a role of its own kind.
+// What a folded line says of how often and when: a thing done again, and the same kind of thing done again and again by one person.
+template "thread-repeat" { text "{text} It happened {times}, {when}." }
+template "beat-series" { text "{text} It was one of {times} like it, {when}." }
+template "beat-day" { text "on day {day}" }
+template "beat-days" { text "on days {days}" }
+template "beat-days-span" { text "from day {first} to day {last}" }
+template "beat-crowd-also" { text "{text} {people} were in it too." }
+
+// A title names the people of the one role of the turning point that it is about, and that role is written in it:
+// `{who}` is the dead of a death, `{survivor}` the one who is left. A scene with more than one death is told in the `-many` title with all
+// of the dead. The telling compiler checks that a title names only a role of its own kind.
 template "thread-title-death" { text "The death of {who}" }
 template "thread-title-death-many" { text "The deaths of {who}" }
 template "thread-title-bled-out" { text "The death of {deceased}" }
@@ -23,6 +33,8 @@ template "thread-title-boss-cleared" { text "The fall of the floor's lord" }
 template "thread-title-boss-attempt" { text "The march on the floor's lord" }
 template "thread-title-last-attack" { text "The last blow, and whose it was" }
 template "thread-title-boss-retreat" { text "A march that turned back" }
+template "thread-title-raid-announced" { text "A march called by {organizer}" }
+template "thread-title-raid-left" { text "{leaver} and a march left" }
 template "thread-title-commitment-broken" { text "{breaker} and a broken promise" }
 template "thread-title-commitment-refused" { text "{refuser} and a promise remembered" }
 template "thread-title-wedding" { text "The wedding of {first_spouse} and {second_spouse}" }
@@ -30,15 +42,27 @@ template "thread-title-widowed" { text "{survivor} widowed" }
 template "thread-title-affair-discovered" { text "{accused} and an affair found out" }
 template "thread-title-affair-accused" { text "{accused} accused" }
 template "thread-title-fidelity-breached" { text "{unfaithful} and a broken vow" }
+template "thread-title-intimacy-shared" { text "{lover} and {partner}" }
 template "thread-title-near-death" { text "{survivor} nearly lost" }
 template "thread-title-lasting-injury" { text "What the dark cost {injured}" }
 template "thread-title-guild-leader-deposed" { text "A leader unseated" }
 template "thread-title-nerve-broken" { text "{sufferer} and a nerve that broke" }
 template "thread-title-hidden-water-found" { text "{finder} and a hidden water" }
+template "thread-title-stole" { text "The thefts of {thief}" }
+template "thread-title-robbed" { text "The thefts of {thief}" }
+template "thread-title-caught-stealing" { text "{thief}, caught thieving" }
+template "thread-title-accused" { text "{accused} accused" }
+template "thread-title-posted" { text "{accused} posted at the Registry" }
+template "thread-title-duel" { text "{challenger} and {opponent} at odds" }
+template "thread-title-duel-lost" { text "{challenger} and {opponent} at odds" }
+template "thread-title-band-founded" { text "A band founded by {member}" }
+template "thread-title-guild-registered" { text "A guild registered by {member}" }
 template "thread-title-other" { text "The matter of {who}" }
-// Two chapters under one title are told apart by the place their story is set in and, if that is the same, by the day it began.
+// Stories that would be listed under one title are told apart for the whole run by the place their story is set in and, if that is the
+// same, by the day it began, and where even that is the same by their order.
 template "chapter-title-at" { text "{title} at {place}" }
 template "chapter-title-from" { text "{title}, from day {day}" }
+template "chapter-title-nth" { text "{title} ({nth})" }
 
 // A list of names in a sentence shows three and then how many others there are.
 template "roster-more" { text "{shown} and {others}" }
@@ -46,12 +70,13 @@ template "roster-one-other" { text "one other" }
 template "roster-others" { text "{count} others" }
 
 template "front-title" { text "The front page" }
-template "front-headlines" { text "The ten things most told of this stretch:" }
+template "front-headlines" { text "The things most told of this stretch:" }
+template "front-linked" { text "{sentence} More: {link}." }
+template "front-banner-cost" { text "It cost {count} {lives}: {names}." }
+template "front-banner-free" { text "Nobody was lost taking it." }
 template "front-people" { text "The people it was about:" }
-template "front-person" { text "{who}: {sentence}" }
 
 template "meanwhile-title" { text "Meanwhile" }
 template "records-title" { text "Records" }
 template "gazette-title" { text "Gazette" }
 template "gazette-day" { text "Day {day}, {town}: {sentences}" }
-template "thread-repeat" { text "{text} It happened {times}." }

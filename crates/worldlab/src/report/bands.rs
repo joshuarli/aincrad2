@@ -5,7 +5,7 @@ use a2_base::ids::{ChronicleKindId,GroupId,PlayerId};
 use a2_content::runtime::ChronicleName;
 use a2_protocol::{Good,GroupLoot};
 use a2_sim::state::ChronicleEvent;
-use super::{Scope,assets::html,escape,grouped,works::{ordinal,plural},sheets::{Ctx,Entry,Facts,Ref}};
+use super::{Scope,assets::html,escape,grouped,works::plural,sheets::{Ctx,Entry,Facts,Ref}};
 pub(super) const TITLE:&str="Bands and guilds";
 /// How many companies the panel gives a card, and how many members a card names.
 const SHOWN:usize=12;
@@ -27,32 +27,10 @@ impl Ctx<'_> {
             Good::Col {..}|Good::Fact {..}=>unreachable!("company stores contain physical goods"),
         }
     }
-    /// Who founded a company: the one the founding is recorded of.
-    fn founder(&self,id:GroupId)->Option<PlayerId> {
-        let world=&self.saved.world;
-        self.band_histories()[id.index()].events.iter().map(|event|&world.chronicle[event.index()])
-            .find(|event|self.saved.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::BandFounded)).and_then(|event|event.actors.first().copied())
-    }
-    /// A company's name as the page uses it. The bank of names is shorter than the companies of
-    /// a long run, so a name that more than one company holds is told with its founder
-    /// ("Kibaou's First Light"), and a company whose founder already has one of that name by its
-    /// place among them ("the second First Light").
+    /// A company's name as the page uses it: the title it was given when it was founded, which no other
+    /// company of the world shares.
     pub(super) fn group_name(&self,id:GroupId)->String {
-        let world=&self.saved.world;
-        let name=&self.saved.content.bands.names[world.groups[id.index()].name.index()];
-        let mut namesakes:Vec<&a2_sim::guilds::Group>=world.groups.iter().filter(|group|group.name==world.groups[id.index()].name).collect();
-        if namesakes.len()==1 {return name.clone();}
-        namesakes.sort_by_key(|group|(group.founded,group.id));
-        let mut named:Vec<PlayerId>=Vec::new();
-        for (place,group) in namesakes.iter().enumerate() {
-            let founder=self.founder(group.id).filter(|founder|!named.contains(founder));
-            if group.id!=id {named.extend(founder);continue;}
-            return match founder {
-                Some(founder)=>self.say_plain("band-name-founder",&[("{founder}",self.label(Ref::Player(founder))),("{name}",name.clone())]),
-                None=>self.say_plain("band-name-nth",&[("{ordinal}",ordinal(u8::try_from(place+1).unwrap_or(u8::MAX))),("{name}",name.clone())]),
-            };
-        }
-        unreachable!("a company is among those that share its name")
+        self.saved.world.groups[id.index()].title(&self.saved.content.bands)
     }
     /// The bands that existed in the stretch told: those that ended before it began are an earlier tab's.
     pub(super) fn scoped_bands(&self,scope:Scope)->Vec<&a2_sim::guilds::Group> {

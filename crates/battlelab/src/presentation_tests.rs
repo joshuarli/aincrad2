@@ -103,7 +103,7 @@ fn finite_eye_damage_is_harmful_without_vitality_loss_and_foreign_sight_stays_un
             assert!(!sentence.text.contains("no harm")&&!sentence.text.contains("any harm")&&!sentence.text.contains("cost it nothing"),"a damaged eye is not narrated as harmless: {}",sentence.text);
         }
         match viewpoint {
-            Viewpoint::Omniscient=>assert!(narration.sentences.iter().any(|sentence|sentence.evidence.contains(&blind)&&sentence.text.contains("could not see"))),
+            Viewpoint::Omniscient=>assert!(narration.sentences.iter().any(|sentence|sentence.evidence.contains(&blind)&&["could not see","went dark","see nothing"].iter().any(|words|sentence.text.contains(words))),"blindness is told, in whichever of its wordings was chosen"),
             Viewpoint::Participant(_)=>{
                 assert!(narration.sentences.iter().any(|sentence|sentence.evidence.contains(&one_eye)&&sentence.text.contains("one eye")),"visible inventory change is told from observer evidence");
                 assert!(narration.sentences.iter().any(|sentence|sentence.evidence.contains(&no_eyes)&&sentence.text.contains("no eyes")),"the consequential eye count is not replaced by an unchanged head count");

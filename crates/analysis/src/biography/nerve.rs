@@ -12,11 +12,14 @@ impl Context<'_> {
             let held=tests.iter().filter(|event|self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Held)).count();
             let highest=tests.iter().map(|event|self.content.nerve_entries[usize::try_from(event.value).expect("nerve entry fits")].level).max().expect("at least one test");
             let marks=self.list(tests.iter().map(|event|self.content.nerve_entries[usize::try_from(event.value).expect("nerve entry fits")].mark).collect::<std::collections::BTreeSet<_>>().into_iter().take(2).map(|kind|crate::told::Told::naming(&self.content.traits[kind.index()].title.to_lowercase(),crate::told::Entity::Trait(kind))));
-            lines.push(self.told(first.time,last.time,"biography-nerve-course",vec![("{level}",crate::scales::numeral(highest).into()),("{breaks}",self.times(tests.len()-held)),("{holds}",self.times(held)),("{marks}",marks)],tests.iter().map(|event|event.id).collect()).line);
+            lines.push(self.told(first.time,last.time,if held==0 {"biography-nerve-course-broke"} else if held==tests.len() {"biography-nerve-course-held"} else {"biography-nerve-course"},vec![("{level}",crate::scales::numeral(highest).into()),("{breaks}",self.times(tests.len()-held)),("{holds}",self.times(held)),("{marks}",marks)],tests.iter().map(|event|event.id).collect()).line);
         }
+        // Someone turned back for, or pushed on past, is the second actor: the stake is theirs.
+        let second:Vec<_>=self.events[id.index()].iter().map(|(event,_)|*event).filter(|event|event.actors.get(1)==Some(&id)).collect();
         for kind in [ChronicleName::Confided,ChronicleName::TurnedBack,ChronicleName::PushedOn] {
-            if let Some(event)=events.iter().rev().find(|event|self.content.runtime.chronicle_name(event.kind)==Some(kind)) {
-                if let Some((line,_,_))=self.leisure_turn(event,id,self.kind(event),id) {lines.push(line.line);}
+            let held=if kind==ChronicleName::Confided {&events} else {&second};
+            if let Some(event)=held.iter().rev().find(|event|self.content.runtime.chronicle_name(event.kind)==Some(kind)) {
+                if let Some((line,_))=self.leisure_turn(event,id,self.kind(event),id) {lines.push(line.line);}
             }
         }
         lines.sort_by_key(|line|(line.from,line.evidence.first().copied()));lines

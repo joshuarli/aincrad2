@@ -71,12 +71,4 @@ template "biography-table" {
 template "biography-habit" {
     text "Was a {word} user of {habit} by the end."
 }
-template "biography-habit-2" { text "{habit} had them in its hold by the end, to a {word} degree." }
 template "biography-habit-3" { text "By the end {habit} was a {word} part of their days." }
-// What someone drank over the whole life and what it cost them.
-template "biography-cup" {
-    text "Drank {times} and was never drunk; {col} col went on it."
-}
-template "biography-cup-drunk" {
-    text "Drank {times} and was drunk {drunk}; {col} col went on it."
-}

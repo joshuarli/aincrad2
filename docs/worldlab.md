@@ -1141,16 +1141,19 @@ biography is generated once per tab and stored once. Each tab tells its stretch 
 1. **The masthead**: the title, a line on the run, and the timeline (`#timeline`).
 2. **Before the chapters**: the floors as maps (`#places`), then the economy
    (`#economy`).
-3. **The chapters** (`#chapter-N`, from 0): an overview; the front page (ten
-   headlines, the latest falls of a floor's lord pinned first and at most two of one
-   family, then up to twelve living people, each with a by-line from their most
-   notable deed); up to eight threads; a meanwhile of up to twelve single notable
-   events; the records (the counts the threads leave out: beginnings, parties, work and
-   trade, consequences, nerve, exploration); the gazette (the last seven days, up to
-   three towns a day, two things each); and the ending, which says how the floor or the
-   run ended, a stall or a still-running boundary included. Threads, the front page
-   and the gazette read the notability reckoning; storylet `history` lines are told
-   inside their threads (at most three a thread) or in the meanwhile
+3. **The chapters** (`#chapter-N`, from 0): an overview (a line from the run's own
+   record); the front page (the falls of a floor's lord pinned first, each with what it
+   cost, then headlines whose turning event carries stakes, at most two of a family, and a
+   few living people, each by their own deed, each linked to its card when it has one); up to
+   eight episode cards (the three weightiest deaths in full, then the best of the rest);
+   a meanwhile of notable single events and recognised stories no card took in; the records
+   (the single most notable fact, the deaths not on a card, and a first discovery; counts that
+   tell no story are not told); the gazette (the last seven days, up to
+   three towns a day, two things each, skipping what a surface above told); and the ending,
+   which says how the floor or the run ended, a stall or a still-running boundary included.
+   Every surface reads one grouping (`worldlab episodes RUN [--top N] [--telling DIR]
+   [--story DIR]` prints it: cause coverage by kind, what the bridging edges rescued, the
+   largest scenes and best stories, every death's counts)
    ([STORY.md §6.4](STORY.md#64-the-tellers)).
 4. **After the chapters**, in this order: the kitchen and the line (`#work-bouts`),
    notable events (`#events`), notable works (`#works`), notable expeditions
@@ -2208,7 +2211,7 @@ entry per key; `search.js` and `minisearch.js`; `deferred-ref.js`); `templates/`
 `assets.rs` and `assets/` (the template set and the scalar templates); `panels.rs`
 (the panel registry); `sheets.rs` (mentions, the library and the budgets);
 `anchors.rs`, `fragments.rs` and `icons.rs` (page machinery); `threads.rs` (the
-front page, threads and gazette); `monument.rs`; `prose/` (the `prose` measures: the markup reader, the lints, the truth checks);
+front page, cards and gazette); `told.rs` (the grouping, built once per run, and the titles); `deaths.rs` (the death card); `monument.rs`; `prose/` (the `prose` measures: the markup reader, the lints, the truth checks);
 `person.rs` and `person/`, `fight.rs` and `fight/` (their section registries);
 `board.rs` (field rankings for the player directory); `codex.rs`; `why.rs` (whys and
 deaths); `knowledge.rs` and `facts.rs`; `places.rs` and `strata.rs` (the floors as

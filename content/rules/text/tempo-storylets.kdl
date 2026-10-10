@@ -1,7 +1,8 @@
 pack "text"
 
 storylet "caught-napping" kind="observe" {
-    anchor on="opening"
+    // Told as the fight ends: what the opening came to is the ending's to say.
+    anchor on="battle-ended"
     role "caught" from="member-of-losing-side"
     require "surprised" of="caught"
     require "never-recovered" of="caught"
@@ -14,9 +15,11 @@ phrase "caught-napping" {
     text "{caught} lost without ever finding even ground again."
 }
 storylet "turned-the-ambush" kind="observe" {
-    anchor on="opening"
+    // Told as the fight ends: what the opening came to is the ending's to say.
+    anchor on="battle-ended"
     role "survivor" from="member-of-winning-side"
     require "surprised" of="survivor"
+    require "survived" of="survivor"
     weight 700
     present "turned-the-ambush"
 }
@@ -48,8 +51,8 @@ storylet "the-turn" kind="observe" {
     present "the-turn"
 }
 phrase "the-turn" {
-    text "That was the turn: {doer}'s deed, and {lifted} standing straighter for it."
-    text "{doer} had turned the fight. Nobody felt it more than {lifted}."
+    text "{doer}'s deed turned the fight, and {lifted} stood straighter for the sight."
+    text "{doer} had turned the fight, and {lifted} felt the change most."
     text "After what {doer} did, the fight never went back. {lifted} felt the difference first."
 }
 storylet "heart-put-back" kind="observe" {
@@ -60,8 +63,8 @@ storylet "heart-put-back" kind="observe" {
     present "heart-put-back"
 }
 phrase "heart-put-back" {
-    text "A companion had put heart back into {heartened}; now {heartened.they} gave it back in a blow."
-    text "{heartened} had been wavering. Their nerve steadied, and this was what came of it."
+    text "A companion had put heart back into {heartened}, and this blow was the answer."
+    text "{heartened} had been wavering; {heartened.their} nerve steadied, and this blow was the result."
     text "The nerve {heartened} found in a companion's deed carried this blow."
 }
 storylet "overreached" kind="observe" {
@@ -98,7 +101,7 @@ storylet "stood-over" kind="observe" {
     present "stood-over"
 }
 phrase "stood-over" {
-    text "{coverer} stayed over {fallen} until it was decided."
+    text "{coverer} stayed over {fallen} until the fight was decided."
     text "Whatever the ending brought for {fallen}, {coverer} was there for it."
     text "{coverer} never left {fallen} to face the end alone."
 }
@@ -136,19 +139,20 @@ storylet "nerve-went-first" kind="observe" {
     present "nerve-went-first"
 }
 phrase "nerve-went-first" {
-    text "{runner}'s side had most of its strength left. Its nerve went first."
-    text "There was still strength to fight beside {runner}, and no heart to use it."
+    text "Most of the strength on {runner}'s side was still there when the nerve went."
+    text "Strength was left beside {runner}; heart was what had run out."
     text "The blows had taken less than fear took from {runner}'s side."
 }
 storylet "see-saw" kind="observe" {
     anchor on="battle-ended"
     role "survivor" from="member-of-winning-side"
+    require "survived" of="survivor"
     require "turns-at-least" count=3
     weight 750
     present "see-saw"
 }
 phrase "see-saw" {
-    text "The fight had swung at least three times before it belonged to {survivor}."
+    text "The fight had swung at least three times before the field belonged to {survivor}."
     text "Neither side kept the tide for long, until {survivor}'s side kept the ending."
     text "{survivor} had fought through turn after turn to reach this ending."
 }

@@ -6,4 +6,4 @@ template "biography-overcome-by-fear" {
     many "Went into fights in {location} {fear}, and lost them to the fear, {times} in all."
 }
 
-sentence "overcome-by-fear" "{fighter} met at {loc} the thing they feared most, and it cost them the fight."
+sentence "overcome-by-fear" "{fighter}, {fear}, met at {loc} the thing they feared most, and it cost them the fight."

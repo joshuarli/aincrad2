@@ -213,6 +213,8 @@ fn unspoken(kind: &a2_content::ChronicleKindDef, wordings: &[String], allowed: &
             let by_another_word = spoken.iter().any(|token| match slot {
                 Some(Slot::Value) => says_value(token),
                 Some(Slot::Item | Slot::ItemKind) => says_item(token),
+                // A laying-down's weather and a batch's fault are told in the words the world builds from the second number.
+                Some(Slot::Second) => matches!(*token, "vintage" | "fault"),
                 _ => false,
             });
             // An item field also records its kind (`piece-kind`); saying the piece says the kind.
@@ -395,5 +397,15 @@ mod tests {
         assert_eq!(before.fingerprint(), after.fingerprint(), "a reworded sentence is not a different world");
         assert_ne!(told_before.fingerprint(), told_after.fingerprint());
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn the_words_for_a_vintage_and_a_fault_say_the_second_number_they_are_built_from() {
+        let world = crate::compile(&shipped()).unwrap();
+        let (_, audit) = read(&shipped(), &world).unwrap();
+        for name in ["vintage-laid", "batch-spoiled"] {
+            let kind = world.chronicle_kinds.iter().find(|kind| kind.name == name).expect("the pack has the kind");
+            assert!(audit.unspoken[kind.id.index()].is_empty(), "{name} leaves {:?} unsaid", audit.unspoken[kind.id.index()]);
+        }
     }
 }
