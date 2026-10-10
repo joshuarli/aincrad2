@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use a2_base::{calibration::storytelling as tuning, fixed::mul_div, ids::{EventId, PlayerId}};
 use a2_content::{ChronicleDomain, Content};
 use a2_sim::World;
-use a2_story::{CardSegs, Facts, Form, Phase, Program, Seg, StoryError, StoryMatch, Value, WhyKind};
+use a2_story::{CardSegs, Facts, Form, Program, Seg, StoryError, StoryMatch, Value, WhyKind};
 use crate::{history, notability::{self, Reckoning}, stories::{Teller, Typist}, told::Told};
 
 /// Where a card stands in the list: the top few lead the front page and have chapters, the next have chapters, the next

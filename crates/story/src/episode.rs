@@ -119,6 +119,7 @@ impl Facts<'_> {
             Guard::Variable(variable) => self.matched.values[*variable].is_some(),
             Guard::Roster(role) => !self.roster(*role).0.is_empty(),
             Guard::Stage(stage) => self.present(*stage),
+            Guard::Again(stage) => self.entries(*stage).len() > 1,
             Guard::Field(stage, field) => self.earliest(*stage).is_some_and(|event| !matches!(self.field(*stage, *field, event), None | Some(Value::Number(0)))),
         }
     }
@@ -153,6 +154,10 @@ impl Facts<'_> {
                 Part::Variable(variable) => if let Some(value) = &self.matched.values[*variable] { segs.push(Seg::Value(value.clone())); },
                 Part::Roster(role) => { let (values, more) = self.roster(*role); self.list(values, more, segs); }
                 Part::Stage(stage, what) => self.say_stage(*stage, *what, segs),
+                Part::Counted(stage, singular, plural) => {
+                    let found = self.entries(*stage).len();
+                    segs.push(Seg::Text(format!("{} {}", number_word(found), if found == 1 { singular } else { plural })));
+                }
                 Part::Gap(from, to) => if let Some(days) = self.days_between(*from, *to) {
                     segs.push(Seg::Text(match days { 0 => glue.same_day.clone(), 1 => glue.one_day.clone(), n => glue.days.replace("{n}", &number_word(n as usize)) }));
                 },

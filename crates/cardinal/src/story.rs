@@ -601,3 +601,70 @@ mod nerve_tempo_tests {
         assert!(pack.definition.patterns.iter().any(|pattern|pattern.history.iter().any(|line|line.chapter==a2_story::Chapter::Nerve)));
     }
 }
+
+#[cfg(test)]
+mod episode_tests {
+    use super::*;
+
+    /// The shipped tree with one more storylet, tried as an overlay; says why it was refused, or nothing.
+    fn tried(name: &str, text: &str) -> String {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let world = crate::compile(&root).unwrap();
+        let dir = std::env::temp_dir().join(format!("a2-story-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let overlay = dir.join("overlay.kdl");
+        std::fs::write(&overlay, format!("pack \"story\"\n{text}")).unwrap();
+        compile(&root, &[overlay], &world).err().map(|error| error.to_string()).unwrap_or_default()
+    }
+
+    #[test]
+    fn a_lead_that_is_the_chronicles_own_sentence_does_not_build() {
+        let error = tried("restated", r#"storylet "accusation-restated" {
+    kind "observe"
+    form "episode"
+    stage "accusation" { kind "accused"; bind "accuser" "a"; bind "accused" "u"; }
+    role "accuser" "a"
+    role "accused" "u"
+    weight 500
+    title "{accuser} and {accused}"
+    lead "{accuser} accused {accused} at the Registry in {accusation.place}, saying {accusation.what}."
+    why-gap "Nothing recorded says why."
+}"#);
+        assert!(error.contains("restates the chronicle's own sentence for `accused`"), "{error}");
+    }
+
+    #[test]
+    fn a_motive_is_told_only_of_an_event_that_records_a_reason_of_its_own() {
+        let error = tried("befell", r#"storylet "death-explained" {
+    kind "observe"
+    form "episode"
+    stage "death" { kind "death"; bind "who" "w"; bind "cause" "c"; }
+    role "deceased" "w"
+    role "cause" "c"
+    weight 500
+    title "{deceased} and {cause}"
+    lead "{deceased} died of {cause} at {death.place}."
+    why "motive" from="death" "{death.reasons}"
+    why-gap "Nothing recorded says why."
+}"#);
+        assert!(error.contains("records no reason of its own"), "{error}");
+    }
+
+    #[test]
+    fn a_sound_episode_tried_as_an_overlay_builds() {
+        let error = tried("sound", r#"storylet "accusation-told" {
+    kind "observe"
+    form "episode"
+    stage "accusation" { kind "accused"; bind "accuser" "a"; bind "accused" "u"; }
+    role "accuser" "a"
+    role "accused" "u"
+    weight 500
+    title "{accuser} and {accused}"
+    lead "{accuser} stood up in {accusation.place} and named {accused} on day {accusation.day}."
+    why "motive" from="accusation" "{accusation.reasons}"
+    why-gap "Nothing recorded says why."
+}"#);
+        assert_eq!(error, "", "an episode that passes the checks builds");
+    }
+}

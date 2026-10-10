@@ -31,6 +31,7 @@ fn words() -> EpisodeDef {
         dek: Some("Seen {seen.count} times. {outcome}".into()),
         whys: vec![WhyDef { kind: WhyKind::Precedent, from: Some("habit".into()), text: "It was not the first time: {habit.count} earlier, the first on day {habit.first-day}.".into() }],
         outcomes: vec![OutcomeDef { when: OutcomeWhen::Stage("seen".into()), text: "The last sighting was on day {seen.last-day}.".into() }],
+        why_gap: Some("Nothing recorded says why.".into()),
         ..EpisodeDef::default()
     }
 }
@@ -175,6 +176,7 @@ fn a_flat_episode_does_not_build() {
     // No reason and no admission of the gap.
     let mut unexplained = words();
     unexplained.whys.clear();
+    unexplained.why_gap = None;
     assert!(refused(unexplained, &[]).contains("why-gap"));
 }
 

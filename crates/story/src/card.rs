@@ -36,6 +36,8 @@ pub enum Guard {
     Stage(usize),
     /// A field of a stage's event that is there and not zero: an amount that was taken, an item that was.
     Field(usize, usize),
+    /// A folded stage that found more than one event.
+    Again(usize),
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -46,6 +48,8 @@ pub enum Part {
     /// The distinct values a folded stage found for a role, a few named and the rest counted.
     Roster(usize),
     Stage(usize, StageWhat),
+    /// How many events a folded stage found, with the noun that agrees with the number: "one theft", "three thefts".
+    Counted(usize, String, String),
     /// The time between two stages' events, in days.
     Gap(usize, usize),
     /// The same, said from the later event's side.
@@ -114,11 +118,11 @@ impl Compiler<'_> {
             let slot = Slot::Why(why.kind, from);
             whys.push(PlannedWhy { kind: why.kind, from, parts: compile(&why.text, slot, guards, stages)? });
         }
-        // A precedent or circumstance is read from earlier events and is there whenever they are; a motive is there only if the event
-        // recorded one. Where nothing is surely there, the card says what the record lacks.
-        let from_events = whys.iter().any(|why| why.kind != WhyKind::Motive);
-        if !from_events && words.why_gap.is_none() { return fail("gives no reason that earlier events supply and does not say what the record lacks: write a precedent, a circumstance or a `why-gap`".into()); }
-        if from_events && words.why_gap.is_some() { return fail("gives a reason from earlier events and also says the record lacks one".into()); }
+        // A precedent or circumstance read from a stage every match has is there whenever the card is; a motive, and anything read from an
+        // optional stage, is there only if the record has it. Where nothing is surely there, the card says what the record lacks.
+        let surely = whys.iter().any(|why| why.kind != WhyKind::Motive && why.from.is_some_and(|stage| !source.stages[stage].optional));
+        if !surely && words.why_gap.is_none() { return fail("gives no reason that is surely there and does not say what the record lacks: write a precedent or circumstance from a stage every match has, or a `why-gap`".into()); }
+        if surely && words.why_gap.is_some() { return fail("gives a reason that is surely there and also says the record lacks one".into()); }
         if words.why_gap.as_deref().is_some_and(|gap| gap.is_empty() || gap.contains('{')) { return fail("says what the record lacks in plain words, with no tokens".into()); }
         let mut outcomes: Vec<(OutcomeAt, Vec<Part>)> = Vec::new();
         for outcome in &words.outcomes {
@@ -178,6 +182,10 @@ impl Compiler<'_> {
         if let Some(stage) = self.source.stages.iter().position(|stage| stage.name == key) { return Ok(Guard::Stage(stage)); }
         if let Some((stage_name, field)) = key.split_once('.') {
             let stage = self.stage_index(stage_name)?;
+            if field == "again" {
+                if !self.source.stages[stage].many { return fail(format!("span is kept for `{key}`, and stage `{stage_name}` is not `many`")); }
+                return Ok(Guard::Again(stage));
+            }
             let field = self.field(&mut stages[stage], field)?.ok_or_else(|| StoryError(format!("span is kept for `{key}`, and stage `{stage_name}` has no such field")))?;
             return Ok(Guard::Field(stage, field));
         }
@@ -205,6 +213,14 @@ impl Compiler<'_> {
             return Ok(Part::Outcome);
         }
         if token == "as-of.day" { return Ok(Part::AsOfDay); }
+        if let Some(counted) = token.strip_prefix('#') {
+            let (count, nouns) = counted.split_once(' ').ok_or_else(|| StoryError(format!("`{{{token}}}` is written {{#stage.count one|many}}")))?;
+            let (singular, plural) = nouns.split_once('|').ok_or_else(|| StoryError(format!("`{{{token}}}` is written {{#stage.count one|many}}")))?;
+            let stage = count.strip_suffix(".count").map(|name| self.stage_index(name)).transpose()?.ok_or_else(|| StoryError(format!("`{{{token}}}` counts `stage.count`")))?;
+            if !self.source.stages[stage].many { return fail(format!("`{{{token}}}` counts a stage that is not `many`")); }
+            told_stage(stage)?;
+            return Ok(Part::Counted(stage, singular.to_owned(), plural.to_owned()));
+        }
         for (word, gap) in [(".gap ", true), (".since ", false)] {
             if let Some((from, to)) = token.split_once(word) {
                 let (from, to) = (self.stage_index(from)?, self.stage_index(to)?);

@@ -265,6 +265,8 @@ fn carded(tab:&Tab)->Vec<threads::Story> {
     let ranked=story_cards::ranked(&tab.saved,&tab.told.reckoning).expect("the cards of a tab are told");
     ranked.placed.iter().filter(|placed|matches!(placed.tier,Some(a2_analysis::cards::Tier::A|a2_analysis::cards::Tier::B|a2_analysis::cards::Tier::C)))
         .map(|placed|{let card=&placed.card;let mut text=tokens(&card.lead);if let Some(dek)=&card.dek {text.push(' ');text.push_str(&tokens(dek));}
+            // What came before is told as chronology beside the lead; the reasons the record gives for the act itself have sheets of their own.
+            for why in card.whys.iter().filter(|why|why.kind!=a2_story::WhyKind::Motive) {text.push(' ');text.push_str(&tokens(&why.told));}
             threads::Story {text,evidence:card.events.clone(),weight:card.score.total}}).collect()
 }
 

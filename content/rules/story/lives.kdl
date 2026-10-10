@@ -514,26 +514,78 @@ fixture "the-one-who-stopped-the-bleeding" {
     miss "p2" at="tally"
 }
 
-// A grudge that was settled again and again.
+// A grudge that was settled again and again: three duels the same one called against the same one and lost, however
+// many more followed within ten days of the one before.
 storylet "the-duel-that-kept-being-called" {
     kind "observe"
-    stage "lost" { kind "duel-lost"; bind "challenger" "c"; bind "opponent" "o"; bind "promise" "k"; }
-    per "c" "o"
-    distinct "k"
-    at-least 3
-    cast "c" "o"
+    form "episode"
+    family "duels"
+    stakes 400
+    identity "c" "o"
+    episode-gap days=10
+    role "challenger" "c"
+    role "opponent" "o"
+    stage "first" { phase "setup"; kind "duel-lost"; bind "challenger" "c"; bind "opponent" "o"; bind "promise" "k1"; }
+    stage "second" { phase "act"; kind "duel-lost"; bind "challenger" "c"; bind "opponent" "o"; bind "promise" "k2"; where "ne(k1, k2)"; }
+    stage "third" { phase "turn"; many; kind "duel-lost"; bind "challenger" "c"; bind "opponent" "o"; bind "promise" "k3"; where "and(ne(k1, k3), ne(k2, k3))"; }
     weight 800
+    title "{challenger} and the duels lost to {opponent}"
+    lead "{challenger} called {opponent} out and lost on day {first.day}, again on day {second.day} and a third time at {third.place} on day {third.day}."
+    dek "{?third.again|{#third.count more duel|more duels} followed, the last on day {third.last-day}.}"
+    why-gap "Duels record no stake or grievance, so nothing recorded says what they were fought over."
     told "c" "Called {o} out three times, and three times lost to them."
     told "o" "Beat {c} three times, each time at the one's own calling."
-    history "company" "{c} lost three duels they called against {o} by day {last-day}."
 }
 fixture "the-duel-that-kept-being-called" {
     event "d1" kind="duel-lost" day=1 { challenger 1; opponent 2; promise 0 }
     event "d2" kind="duel-lost" day=2 { challenger 1; opponent 2; promise 1 }
+    event "other" kind="duel-lost" day=2 minute=5 { challenger 1; opponent 3; promise 3 }
     event "d3" kind="duel-lost" day=3 { challenger 1; opponent 2; promise 2 }
-    event "other" kind="duel-lost" day=3 { challenger 1; opponent 3; promise 3 }
+    event "d4" kind="duel-lost" day=5 { challenger 1; opponent 2; promise 4 }
+    event "again-and-again" kind="duel-lost" day=30 { challenger 2; opponent 1; promise 5 }
     expect "d3" 1 2
-    miss "d2" at="tally"
+    expect-lead "d3" "p1 called p2 out and lost on day 1, again on day 2 and a third time at Town of Beginnings on day 3."
+    miss "d2" at="first"
+    miss "d4" at="episode"
+    miss "other" at="second"
+}
+
+// A march on a boss that took the door and brought it down. Marches on the same boss that turned back before are its precedent.
+storylet "the-call-that-held" {
+    kind "observe"
+    form "episode"
+    family "boss"
+    stakes 1000
+    role "leader" "l"
+    role "boss" "b"
+    role "raider" "r" many=6
+    stage "retreat" { phase "setup"; optional; many; kind "boss-retreat"; bind "boss" "b"; }
+    // Those who stepped through the door beside the leader; a leader who went in alone has none.
+    stage "attempt" { phase "act"; optional; many; kind "boss-attempt"; bind "boss" "b"; bind "raiders" "r"; where "ne(r, l)"; }
+    stage "cleared" { phase "resolution"; kind "boss-cleared"; bind "leader" "l"; bind "boss" "b"; where "boss-door(place)"; directly-because "attempt"; }
+    weight 900
+    title "{leader}'s march on {boss}"
+    lead "{leader} brought down {boss} at {cleared.place} on day {cleared.day}{?raider|, with {raider} beside them}{?retreat|, after {#retreat.count march|marches} had turned back from it}."
+    dek "{cleared.sentence}"
+    why "precedent" from="retreat" "It was not the first march on {boss}: {#retreat.count march|marches} had turned back before it, the last on day {retreat.last-day}."
+    why "motive" from="cleared" "{cleared.reasons}"
+    why-gap "Nothing recorded says why they went in when they did."
+}
+fixture "the-call-that-held" {
+    event "turned-back" kind="boss-retreat" day=2 place="Illfang's Chamber" { raiders 1 2 3; boss 0 }
+    event "other-boss" kind="boss-retreat" day=2 minute=5 place="West Field" { raiders 4 5; boss 1 }
+    event "door" kind="boss-attempt" day=5 place="Illfang's Chamber" { raiders 1 4 6; boss 0 }
+    event "cleared" kind="boss-cleared" day=5 minute=90 place="Illfang's Chamber" { leader 1; raiders 4 6; boss 0; because "door" }
+    event "alone-door" kind="boss-attempt" day=9 place="Illfang's Chamber" { raiders 7; boss 2 }
+    event "alone-cleared" kind="boss-cleared" day=9 minute=90 place="Illfang's Chamber" { leader 7; boss 2; because "alone-door" }
+    event "uncited" kind="boss-cleared" day=12 place="West Field" { leader 8; raiders 9; boss 1 }
+    expect "cleared"
+    expect "alone-cleared"
+    expect-lead "cleared" "p1 brought down Illfang the Kobold Lord at Illfang's Chamber on day 5, with p4 and p6 beside them, after one march had turned back from it."
+    expect-why "cleared" "It was not the first march on Illfang the Kobold Lord: one march had turned back before it, the last on day 2."
+    expect-lead "alone-cleared" "p7 brought down Bullbous Bow at Illfang's Chamber on day 9."
+    miss "uncited" at="cleared"
+    miss-why "alone-cleared" from="retreat"
 }
 
 // A breach of the marriage vow, and the telling of it.

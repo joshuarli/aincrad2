@@ -4,31 +4,47 @@ pack "story"
 
 // A theft that was seen is one story, however many saw it: the cast is the thief and the one robbed, and the
 // witnesses after the first fall inside the cooldown as repeats of it.
-storylet "thief-seen" {
+storylet "theft-exposed" {
     kind "observe"
+    form "episode"
     family "crime"
     stakes 400
-    stage "theft" { kind "stole"; bind "thief" "t"; bind "victim" "v"; }
-    stage "seen" { kind "caught-stealing"; bind "thief" "t"; bind "witness" "w"; where "ne(t, w)"; directly-because "theft"; }
-    cast "t" "v"
+    identity "t"
+    episode-gap days=14
+    role "thief" "t"
+    role "victim" "v"
+    role "witness" "w" many=6
+    // Takings by the same hand in the fortnight before: what makes this one the latest of a run and not the first.
+    stage "habit" { phase "setup"; optional; many; kind "stole" "robbed"; bind "thief" "t"; }
+    stage "taking" { phase "act"; kind "stole" "robbed"; bind "thief" "t"; bind "victim" "v"; within "habit" days=14; }
+    // Every sighting of this thief inside the gap is the same episode; the first is where it begins.
+    stage "seen" { phase "complication"; many; kind "caught-stealing"; bind "thief" "t"; bind "witness" "w"; where "ne(t, w)"; directly-because "taking"; }
     weight 700
-    cooldown-minutes 1440
-    title "{t} and the goods taken from {v}"
-    lead "{t} took{?theft.amount| {theft.amount} col}{?theft.thing-kind| a {theft.thing-kind}} from {v} at {theft.place}, and {w} saw it."
-    dek "Seen {seen.since theft}."
-    why "motive" from="theft" "{theft.reasons}"
+    title "{thief} and the goods taken from {victim}"
+    lead "{thief} took{?taking.amount| {taking.amount} col}{?taking.thing-kind| a {taking.thing-kind}} from {victim} at {taking.place} on day {taking.day}, and {seen.people} saw it."
+    why "precedent" from="habit" "It was not the first time: {#habit.count theft|thefts} by {thief} before it, the first on day {habit.first-day}."
+    why "motive" from="taking" "{taking.reasons}"
     why-gap "Nothing recorded says what drove the theft."
     told "t" "Was seen by {w} with goods taken from {v}." many="Was seen with stolen goods {count} times, the latest on day {last-day}."
     told "v" "Had goods taken by {t}, and {w} saw the thief with them." many="Had goods taken by {others}, {count} times in all, each time seen."
-    history "consequences" "{w} saw {t} with goods taken from {v} on day {seen.day}, after the theft on day {theft.day}."
 }
-fixture "thief-seen" {
-    event "theft" kind="stole" day=1 { thief 1; victim 2; amount 20 }
-    event "seen" kind="caught-stealing" day=1 { thief 1; witness 3; because "theft" }
-    event "unconnected" kind="caught-stealing" day=1 minute=5 { thief 1; witness 4 }
-    expect "seen" 1 2
-    expect-lead "seen" "p1 took 20 col from p2 at Town of Beginnings, and p3 saw it."
-    miss "unconnected" at="theft"
+fixture "theft-exposed" {
+    event "elsewhere" kind="stole" day=1 { thief 9; victim 2; amount 20 }
+    event "early" kind="stole" day=1 minute=30 { thief 1; victim 5; amount 20 }
+    event "taking" kind="stole" day=3 { thief 1; victim 2; amount 20 }
+    event "seen" kind="caught-stealing" day=3 { thief 1; witness 3; because "taking" }
+    event "seen-again" kind="caught-stealing" day=3 minute=5 { thief 1; witness 4; because "taking" }
+    event "unconnected" kind="caught-stealing" day=3 minute=9 { thief 1; witness 6 }
+    event "much-later" kind="stole" day=40 { thief 1; victim 2; amount 20 }
+    event "seen-much-later" kind="caught-stealing" day=40 minute=5 { thief 1; witness 3; because "much-later" }
+    expect "seen" 1
+    expect "seen-much-later" 1
+    expect-lead "seen" "p1 took 20 col from p2 at Town of Beginnings on day 3, and p3 and p4 saw it."
+    expect-why "seen" "It was not the first time: one theft by p1 before it, the first on day 1."
+    expect-lead "seen-much-later" "p1 took 20 col from p2 at Town of Beginnings on day 40, and p3 saw it."
+    miss "seen-again" at="episode"
+    miss "unconnected" at="taking"
+    miss-why "seen-much-later" from="habit"
 }
 
 storylet "thief-posted" {

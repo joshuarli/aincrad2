@@ -51,22 +51,21 @@ impl CardPlan {
         let is_person = |value_type: Type| matches!(value_type, Type::Id(domain) if Some(domain) == person);
 
         // What the lead says when only the stages every match has are found: the words outside every span.
-        let mut people = BTreeSet::new();
+        let mut named = BTreeSet::new();
         let mut nouns = 0usize;
         let mut distinct: Vec<&Part> = Vec::new();
         walk(&self.lead, false, &mut |part| {
             if matches!(part, Part::Text(_)) { return; }
             if !distinct.contains(&part) { distinct.push(part); }
             match part {
-                Part::Variable(variable) if is_person(compiler.variables[*variable].1) => { people.insert(*variable); }
-                Part::Variable(variable) if !matches!(compiler.variables[*variable].1, Type::Number) => nouns += 1,
-                Part::Roster(role) => { people.insert(roles[*role].variable); }
+                Part::Variable(variable) => { named.insert(*variable); if !is_person(compiler.variables[*variable].1) && !matches!(compiler.variables[*variable].1, Type::Number) { nouns += 1; } }
+                Part::Roster(role) => { named.insert(roles[*role].variable); }
                 Part::Stage(_, StageWhat::Place | StageWhat::Count) => nouns += 1,
                 Part::Stage(stage, StageWhat::Field(field)) => if !is_person(stages[*stage].fields[*field].1) && !matches!(stages[*stage].fields[*field].1, Type::Event | Type::Fact | Type::Group(..)) { nouns += 1; },
                 _ => {}
             }
         });
-        if people.len() < 2 { return fail(format!("lead names {} of the story's people outside optional spans; it must name at least two", people.len())); }
+        if named.len() < 2 { return fail(format!("lead names {} of the story's parts outside optional spans; it must name at least two", named.len())); }
         if nouns == 0 { return fail("lead names no place, item, amount or count besides its people".into()); }
         if distinct.len() < 3 { return fail(format!("lead has {} distinct token(s) outside optional spans; it needs at least three", distinct.len())); }
 
