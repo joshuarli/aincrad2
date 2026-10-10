@@ -214,8 +214,11 @@ pub fn death_story<'a>(world:&World,content:&Content,decisions:&'a Decisions,pla
     let Life::Dead {at,event}=world.players[player.index()].life else {return None;};
     let record=&world.chronicle[event.index()];let place=record.location;
     let name=|event:&ChronicleEvent|content.runtime.chronicle_name(event.kind);
-    // A death outside a fight cites the event that tells what it was of.
-    let of=record.reasons.iter().find_map(|reason|match reason.reference {ReasonRef::Event(cause)=>Some(cause),_=>None});
+    // A death in a fight cites the fight first (and then the decision that sent them in), which say where it was fought and not what it
+    // was of: that is the creature or the boss. A death outside a fight cites the event that tells what it was of.
+    let cited:Vec<EventId>=record.reasons.iter().filter_map(|reason|match reason.reference {ReasonRef::Event(cause)=>Some(cause),_=>None}).collect();
+    let in_a_fight=cited.first().is_some_and(|first|world.chronicle.get(first.index()).filter(|known|known.id==*first).is_some_and(|known|name(known)==Some(ChronicleName::FightFought)));
+    let of=cited.first().copied().filter(|_|!in_a_fight);
     let kept=world.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok());
     let fight=kept.map(|fight|fight.id);
     // Every attempt on a boss is kept, and a death in one records the boss where another records the creature.

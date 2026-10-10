@@ -139,6 +139,7 @@ impl<'a> CompanyTeller<'a> {
             (_, Some((place, _))) => self.fill("company-hunted-about", &[("{roster}", roster), ("{ground}", self.place(*place)), ("{times}", self.times(hunts)), ("{won}", won)]),
             (_, None) => self.fill("company-hunted", &[("{roster}", roster), ("{times}", self.times(hunts)), ("{won}", won)]),
         }];
+        parts.extend(self.quarry(company));
         let shared = &company.shared;
         match (company.members.len(), shared.steadied.as_slice()) {
             (_, []) => {}
@@ -153,6 +154,25 @@ impl<'a> CompanyTeller<'a> {
             heirs => for (at, owner, heir) in heirs { parts.push(self.fill("company-heir", &[("{owner}", self.who(*owner)), ("{heir}", self.who(*heir)), ("{day}", self.day(*at))])); },
         }
         Told::join(parts, " ")
+    }
+
+    /// What they fought and what it brought, from the fights the run kept of exactly these people: the creature they met most and the
+    /// col that came of those fights. Nothing is said of fights the run did not keep.
+    fn quarry(&self, company: &Company) -> Option<Told> {
+        let kept: Vec<&a2_sim::bridge::FightRecord> = company.fights.iter().filter_map(|id| self.world.fights.binary_search_by_key(id, |fight| fight.id).ok().map(|at| &self.world.fights[at])).collect();
+        let mut met: Vec<(a2_base::ids::MonsterId, u32)> = Vec::new();
+        for fight in kept.iter().filter(|fight| fight.boss.is_none()) {
+            match met.iter_mut().find(|(monster, _)| *monster == fight.monster) { Some((_, count)) => *count += 1, None => met.push((fight.monster, 1)) }
+        }
+        met.sort_by_key(|(monster, count)| (std::cmp::Reverse(*count), *monster));
+        let (monster, most) = *met.first()?;
+        let label = &self.content.monsters[monster.index()].name;
+        let quarry = Told::fill("company-quarry", "a {name}", &[("{name}", Told::naming(label, Entity::Monster(monster)))]);
+        let col: u32 = kept.iter().flat_map(|fight| fight.rewards.iter()).filter(|reward| company.members.contains(&reward.player)).map(|reward| reward.col).sum();
+        let take = if col == 0 { Told::default() } else { self.fill("company-take", &[("{col}", Told::from(crate::outings::grouped(u64::from(col)).as_str()))]) };
+        let fights = u32::try_from(kept.len()).expect("fights fit");
+        let values = [("{n}", Told::from(fights.to_string().as_str())), ("{most}", Told::from(most.to_string().as_str())), ("{quarry}", quarry), ("{take}", take)];
+        Some(self.fill(if fights == 1 { "company-quarry-one" } else { "company-quarry" }, &values))
     }
 
     /// How their hunting stopped, where a death, a recorded wrong or still being together says so.

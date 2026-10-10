@@ -29,7 +29,7 @@ fn fill(world: &World, name: &str, values: &[(&str, Told)]) -> Told {
 }
 
 /// A figure with its thousands set off by commas: 4,808.
-fn grouped(value: u64) -> String {
+pub(crate) fn grouped(value: u64) -> String {
     let digits = value.to_string();
     let mut out = String::new();
     for (at, digit) in digits.chars().enumerate() {

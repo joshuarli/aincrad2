@@ -231,7 +231,11 @@ pub fn injury_words(pack:&BattlePack,value:i32)->String {
             let name=pack.wounds[usize::from(wound)].name.replace('-'," ");
             // "nerve damage" and "cracked ribs" are said as they are; anything else takes its article.
             let article=if name.ends_with("damage")||name.ends_with('s') {""} else if name.starts_with(['a','e','i','o','u']) {"an "} else {"a "};
-            format!("{article}{name} in the {part}")
+            // A wound that already names the part ("scarred hand") takes the side the part adds: "a scarred right hand".
+            match name.rsplit_once(' ').filter(|(_, last)| part.ends_with(last)) {
+                Some((kind, _)) => format!("{article}{kind} {part}"),
+                None => format!("{article}{name} in the {part}"),
+            }
         }
         None=>format!("the loss of the {part}"),
     }

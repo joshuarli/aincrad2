@@ -9,7 +9,7 @@ use a2_base::ids::PlayerId;
 use a2_sim::state::ChronicleEvent;
 use crate::storage::SavedRun;
 use super::deaths::{self,DeathCard};
-use super::{ltok,ptok};
+use super::{btok,ltok,ptok};
 
 pub(in crate::report) struct Told {
     pub(in crate::report) reckoning:Reckoning,
@@ -17,6 +17,8 @@ pub(in crate::report) struct Told {
     pub(in crate::report) episodes:Episodes,
     /// Every death of the run, in the order they came.
     pub(in crate::report) deaths:Vec<Death>,
+    /// Every boss that fell, in the order they did, as the fight records how.
+    pub(in crate::report) falls:Vec<episodes::Fall>,
     /// How each death is told, by who died: the same words on every surface and every tab.
     pub(in crate::report) cards:BTreeMap<PlayerId,DeathCard>,
     /// The title of each thread worth a chapter, by the thread's place among the run's; empty for one that is not. No two are alike.
@@ -44,9 +46,10 @@ impl Told {
         let (events,quiet)=episodes::events_of(world,&reckoning,&rules);
         let episodes=episodes::build(&events,&quiet,&hits,&rules);
         let deaths=episodes::deaths_of(world,content);
+        let falls=episodes::falls_of(world,content);
         let cards=deaths.iter().map(|death|(death.dead,deaths::card(saved,death))).collect();
         let titles=titles(saved,&episodes);
-        Self {reckoning,rules,episodes,deaths,cards,titles,hits:texts}
+        Self {reckoning,rules,episodes,deaths,falls,cards,titles,hits:texts}
     }
 }
 
@@ -61,6 +64,8 @@ pub(in crate::report) fn say(telling:&a2_content::telling::TellingPack,name:&str
 /// sentence: a cause the record does not hold is not put into it.
 pub(in crate::report) fn said(saved:&SavedRun,event:&ChronicleEvent)->String {
     let (world,content)=(&saved.world,&saved.content);
+    // The clear of a boss names everyone who went in; who struck the last blow, who fell and who ran is what the fight records.
+    if let Some(fall)=episodes::fall_at(world,content,event.id.index()) {return fall_said(saved,&fall);}
     // The whole of what the chronicle says: it is never cut at a full stop, since what follows may be what a quoted person
     // goes on to say, or the point of the thing.
     let mut text=history::recorded_sentence(world,event,&[]);
@@ -68,6 +73,64 @@ pub(in crate::report) fn said(saved:&SavedRun,event:&ChronicleEvent)->String {
     named.push((content.locations[event.location.index()].name.clone(),ltok(event.location)));
     named.sort_by_key(|(name,_)|std::cmp::Reverse(name.len()));named.dedup_by(|a,b|a.0==b.0);
     for (name,token) in named {if !name.is_empty() {text=text.replace(&name,&token);}}
+    text
+}
+
+/// How often something happened, said exactly: "once", "twice", "5 times".
+pub(in crate::report) fn exactly(telling:&a2_content::telling::TellingPack,count:usize)->String {
+    match count {1=>say(telling,"times-once",&[]),2=>say(telling,"times-twice",&[]),_=>say(telling,"times-many",&[("{n}",a2_base::prose::number_word(count))])}
+}
+
+/// A lord changing its fighting form, told once for however many phases it showed: who was caught out and whether they knew. The events
+/// are the surprises of one fight, in order; one lone raider is not "among them".
+pub(in crate::report) fn surprise_said(saved:&SavedRun,events:&[&ChronicleEvent])->String {
+    let (world,content)=(&saved.world,&saved.content);
+    let telling=&world.telling;
+    let mut raiders:Vec<PlayerId>=events.iter().flat_map(|event|event.actors.iter().copied()).collect();
+    raiders.sort_unstable();raiders.dedup();
+    let boss=content.bosses.iter().find(|boss|boss.location==events[0].location).map_or_else(||say(telling,"surprise-the-lord",&[]),|boss|btok(boss.id));
+    let people=roster(telling,raiders.len(),|at|ptok(raiders[at]));
+    // A confidence of nothing is no confidence: the plan was a fact to learn, and nobody had.
+    let wrong=events.iter().any(|event|event.second.is_some_and(|confidence|confidence!=0));
+    let unplanned=events.iter().all(|event|event.fact.is_none());
+    let name=match (events.len()==1,wrong,unplanned) {
+        (true,true,_)=>"surprise-wrong-one",(false,true,_)=>"surprise-wrong-many",
+        (true,false,true)=>"surprise-bare-one",(false,false,true)=>"surprise-bare-many",
+        (true,false,false)=>"surprise-unknown-one",(false,false,false)=>"surprise-unknown-many",
+    };
+    say(telling,name,&[("{raiders}",people),("{boss}",boss),("{phase}",events[0].value.to_string()),("{times}",exactly(telling,events.len()))])
+}
+
+/// How a boss fell, told from the fight: who struck the last blow, then who fell in the room, who ran and who stood to the end.
+pub(in crate::report) fn fall_said(saved:&SavedRun,fall:&episodes::Fall)->String {
+    let (world,content)=(&saved.world,&saved.content);
+    let telling=&world.telling;
+    let people=|who:&[PlayerId]|roster(telling,who.len(),|at|ptok(who[at]));
+    let (boss,place)=(btok(fall.boss),ltok(fall.place));
+    let opening=match (fall.struck.map(|(striker,_)|striker),fall.company.len()) {
+        (_,1) if fall.reward.is_some()=>say(telling,"fall-alone-took",&[("{who}",ptok(fall.leader)),("{boss}",boss),("{loc}",place),("{piece}",fall.reward.map_or_else(String::new,|piece|content.items[piece.index()].name.clone()))]),
+        (_,1)=>say(telling,"fall-alone",&[("{who}",ptok(fall.leader)),("{boss}",boss),("{loc}",place)]),
+        (Some(striker),_) if striker==fall.leader=>say(telling,"fall-led-struck",&[("{leader}",ptok(fall.leader)),("{boss}",boss),("{loc}",place)]),
+        (Some(striker),_)=>say(telling,"fall-struck",&[("{striker}",ptok(striker)),("{leader}",ptok(fall.leader)),("{boss}",boss),("{loc}",place)]),
+        (None,_)=>say(telling,"fall-led",&[("{leader}",ptok(fall.leader)),("{boss}",boss),("{loc}",place)]),
+    };
+    let fell:Vec<PlayerId>=fall.fell.iter().map(|(who,_)|*who).collect();
+    let mut after=Vec::new();
+    // The opening has named whoever led, and leading and not falling or running is standing to the end: only the others are told.
+    let stood:Vec<PlayerId>=fall.stood.iter().copied().filter(|who|*who!=fall.leader).collect();
+    if !stood.is_empty() {after.push(say(telling,"fall-stood",&[("{names}",people(&stood))]));}
+    if !fell.is_empty() {
+        let widow=if let [only]=fell.as_slice() {episodes::widow_of(world,content,*only)} else {None};
+        after.push(match widow {
+            Some(spouse)=>say(telling,"fall-fell-wed",&[("{names}",people(&fell)),("{spouse}",ptok(spouse.who)),("{day}",spouse.married.day().to_string())]),
+            None=>say(telling,"fall-fell",&[("{names}",people(&fell))]),
+        });
+    }
+    if !fall.ran.is_empty() {after.push(say(telling,"fall-ran",&[("{names}",people(&fall.ran))]));}
+    if let (Some((striker,_)),Some(piece),true)=(fall.struck,fall.reward,fall.company.len()>1) {after.push(say(telling,"fall-took",&[("{striker}",ptok(striker)),("{piece}",content.items[piece.index()].name.clone())]));}
+    let mut text=opening;
+    if !after.is_empty() {text.push(' ');text.push_str(&say(telling,"fall-after",&[("{parts}",after.join("; "))]));}
+    if fell.is_empty() {text.push(' ');text.push_str(&say(telling,"front-banner-free",&[]));}
     text
 }
 
@@ -163,7 +226,7 @@ pub fn diagnose(saved:&SavedRun,top:usize)->String {
     let mut out=String::new();
     let quiet:u32=found.measure.kinds.iter().map(|kind|kind.quiet).sum();
     writeln!(out,"{} events in the chronicle: {} told, {} bookkeeping, in {} scenes and {} threads ({} deaths); grouped in {} ms",world.chronicle.len(),found.measure.events,quiet,found.episodes.len(),found.threads.len(),told.deaths.len(),started.elapsed().as_millis()).expect("string write");
-    writeln!(out,"\nedges that made a union (the last two bridge a gap in the record):").expect("string write");
+    writeln!(out,"\nedges that made a union (the last bridges a gap in the record):").expect("string write");
     for (name,count) in EDGE_NAMES.iter().zip(found.measure.joined) {writeln!(out,"  {count:>8}  {name}").expect("string write");}
     writeln!(out,"  {:>8}  events that were alone until a bridging edge joined them",found.measure.rescued).expect("string write");
     writeln!(out,"\ncause coverage by kind (the told kinds with the most events): events, share that name a cause, share some later event names as its cause, rescued by a bridge, bookkeeping of the kind").expect("string write");

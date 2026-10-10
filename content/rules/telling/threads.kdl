@@ -16,7 +16,33 @@ template "thread-more-one" { text "One more line of this story" }
 
 // What a folded line says of how often and when: a thing done again, and the same kind of thing done again and again by one person.
 template "thread-repeat" { text "{text} It happened {times}, {when}." }
+template "thread-again" { text "{text} It happened again {later}." }
+template "later-minute" { text "a minute later" }
+template "later-minutes" { text "{n} minutes later" }
+template "later-hour" { text "an hour later" }
+template "later-hours" { text "{n} hours later" }
+template "later-day" { text "the next day" }
+template "later-days" { text "{n} days later" }
 template "beat-series" { text "{text} It was one of {times} like it, {when}." }
+// One person's nerve breaking (or holding) again and again over a story is one line: how often, when, what tipped them and what it left.
+template "beat-series-broke" { text "{who} broke under strain {times}, {when}. The last straw: {strains}. What it left: {entries}." }
+template "beat-series-held" { text "{who} was pushed to breaking {times}, {when}, and held. The last straw: {strains}. What it left: {entries}." }
+template "nerve-other-one" { text "one other" }
+template "nerve-others" { text "{count} others" }
+
+// A lord changing its fighting form is told once however many phases it showed, and of a lone raider without "among them".
+template "surprise-the-lord" { text "the lord" }
+template "surprise-unknown-one" { text "{raiders} had not been ready for {boss}: nobody had known how it fought in phase {phase}." }
+template "surprise-unknown-many" { text "{raiders} had not been ready for {boss}: nobody knew how it fought, and it changed form {times}." }
+template "surprise-wrong-one" { text "{raiders} had gone in sure of how {boss} would fight in phase {phase}, and were wrong." }
+template "surprise-wrong-many" { text "{raiders} had gone in sure of how {boss} would fight, and were wrong: it changed form {times}." }
+template "surprise-bare-one" { text "{boss} changed form in phase {phase}, and {raiders} had not been ready for it." }
+template "surprise-bare-many" { text "{boss} changed form {times}, and {raiders} had not been ready for it." }
+
+// How often, said exactly where the number is the point.
+template "times-once" { text "once" }
+template "times-twice" { text "twice" }
+template "times-many" { text "{n} times" }
 template "beat-day" { text "on day {day}" }
 template "beat-days" { text "on days {days}" }
 template "beat-days-span" { text "from day {first} to day {last}" }
@@ -43,8 +69,9 @@ template "thread-title-affair-discovered" { text "{accused} and an affair found 
 template "thread-title-affair-accused" { text "{accused} accused" }
 template "thread-title-fidelity-breached" { text "{unfaithful} and a broken vow" }
 template "thread-title-intimacy-shared" { text "{lover} and {partner}" }
-template "thread-title-near-death" { text "{survivor} nearly lost" }
-template "thread-title-lasting-injury" { text "What the dark cost {injured}" }
+// A title says what the turning point plainly is and promises nothing the lines under it do not hold.
+template "thread-title-near-death" { text "{survivor} nearly died" }
+template "thread-title-lasting-injury" { text "{injured} wounded for good" }
 template "thread-title-guild-leader-deposed" { text "A leader unseated" }
 template "thread-title-nerve-broken" { text "{sufferer} and a nerve that broke" }
 template "thread-title-hidden-water-found" { text "{finder} and a hidden water" }
@@ -72,8 +99,21 @@ template "roster-others" { text "{count} others" }
 template "front-title" { text "The front page" }
 template "front-headlines" { text "The things most told of this stretch:" }
 template "front-linked" { text "{sentence} More: {link}." }
-template "front-banner-cost" { text "It cost {count} {lives}: {names}." }
 template "front-banner-free" { text "Nobody was lost taking it." }
+
+// How a lord fell, told from the fight and not from the list of those who went in: who struck the last blow, then who fell in the
+// room, who ran and who stood to the end.
+template "fall-alone" { text "{who} brought down {boss} at {loc} alone." }
+template "fall-alone-took" { text "{who} brought down {boss} at {loc} alone and took {piece}." }
+template "fall-led-struck" { text "{leader} led the company that brought down {boss} at {loc}, and struck the last blow." }
+template "fall-struck" { text "{striker} struck the last blow and brought down {boss} at {loc}, in the company {leader} led." }
+template "fall-led" { text "{leader} led the company that brought down {boss} at {loc}." }
+template "fall-stood" { text "{names} stood to the end" }
+template "fall-fell" { text "{names} fell in the room" }
+template "fall-fell-wed" { text "{names}, married to {spouse} since day {day}, fell in the room" }
+template "fall-ran" { text "{names} ran" }
+template "fall-took" { text "{striker} took {piece}" }
+template "fall-after" { text "{parts}." }
 template "front-people" { text "The people it was about:" }
 
 template "meanwhile-title" { text "Meanwhile" }

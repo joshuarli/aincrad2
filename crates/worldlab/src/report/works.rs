@@ -76,6 +76,9 @@ impl<'a> Ctx<'a> {
         if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Death)&&let Some(dead)=event.actors.first() {
             return format!("{} died in {}.",self.mention(Ref::Player(*dead)),self.mention(Ref::Location(event.location)));
         }
+        // A boss's fall and its changes of form are told from the fight, as every other surface tells them.
+        if let Some(fall)=a2_analysis::episodes::fall_at(&saved.world,content,event.id.index()) {return super::rich(self,&super::told::fall_said(saved,&fall));}
+        if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::BossSurprise) {return super::rich(self,&super::told::surprise_said(saved,&[event]));}
         // A promise sworn to oneself is the leader's own dues, not a promise between people.
         if self.is_promise_to_self(event) {return self.say_html("promise-to-self",&[("{who}",self.mention(Ref::Player(event.actors[0])))]);}
         // A trade's event does not hold what it came to; the terms it closed do.

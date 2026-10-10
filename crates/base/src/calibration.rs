@@ -1945,7 +1945,7 @@ pub mod highlights {
 /// How history is grouped into stories and how much of each is shown. These shape only what a reader is told: the
 /// simulation never reads them and no pack stores them, so retuning one never moves a world's fingerprint.
 pub mod storytelling {
-    /// Two events of one outing at one place, or a cause and its effect at one place, belong to one scene when they
+    /// Two events of one outing at one place, or a cause and its effect wherever each happened, belong to one scene when they
     /// are no further apart than this many minutes.
     pub const SCENE_MINUTES: u32 = 120;
     /// What follows a death (grief, wakes, an inherited home, loot) is told with the death when it comes within this many days.

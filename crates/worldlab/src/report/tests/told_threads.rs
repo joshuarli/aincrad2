@@ -97,14 +97,16 @@ fn how_often_a_thing_happened_counts_every_time_and_says_when() {
 }
 
 #[test]
-fn the_phases_of_a_boss_are_three_moments_not_one_thing_said_again() {
+fn the_phases_of_a_boss_are_one_line_that_says_it_changed_form_three_times() {
     let mut saved=recorded(&[("boss-attempt",&[1,2],at(5,9,0)),("boss-surprise",&[1,2],at(5,9,10)),("boss-surprise",&[1,2],at(5,9,20)),("boss-surprise",&[1,2],at(5,9,30))]);
     let surprises:Vec<usize>=saved.world.chronicle.iter().enumerate().filter(|(_,event)|saved.content.chronicle_kinds[event.kind.index()].name=="boss-surprise").map(|(at,_)|at).collect();
     for (phase,at) in surprises.into_iter().enumerate() {saved.world.chronicle[at].value=i32::try_from(phase+1).unwrap();}
     let told=chaptered(&saved);
     let said:Vec<String>=cards(&told).into_iter().flat_map(|chapter|lines(&saved,chapter)).collect();
-    for phase in 1..=3 {assert_eq!(said.iter().filter(|text|text.contains(&format!("phase {phase},"))).count(),1,"phase {phase} is told once: {said:?}");}
-    assert!(said.iter().all(|text|!text.contains("It happened")),"three phases are not one thing said again: {said:?}");
+    let changed:Vec<&String>=said.iter().filter(|text|text.contains("changed form")).collect();
+    assert_eq!(changed.len(),1,"the three phases are one line: {said:?}");
+    assert!(changed[0].contains("changed form three times")&&!changed[0].contains("among them"),"{changed:?}");
+    assert!(said.iter().all(|text|!text.contains("bared a new blade")&&!text.contains("It happened")),"three phases are not one thing said again: {said:?}");
 }
 
 #[test]
@@ -205,17 +207,17 @@ fn a_death_counts_its_mourners_once_each_the_same_on_the_sheet_the_monument_and_
     let sheet=bare(&sheet(&ctx,Ref::Death(PlayerId(1))));
     assert!(sheet.contains("five people mourned"),"{sheet}");
     let monument=bare(&ctx.monument_section("monument",crate::report::Scope::WHOLE));
-    assert!(monument.contains("Five people mourned them by day 8"),"{monument}");
+    assert!(monument.contains("Mourned by 5 people by day 8"),"{monument}");
     let told=chaptered(&saved);
     let card=lines(&saved,card_of(&told,&saved,1));
     assert!(card.iter().any(|line|line.starts_with("Grief five people mourned")),"{card:?}");
-    // The roster is behind one disclosure on the sheet, past three names.
-    assert!(sheet.contains("All 5 who mourned"),"{sheet}");
+    // Past three, a death names the closest few and counts the rest: there is no wall of names.
+    assert!(!sheet.contains("who mourned"),"{sheet}");
     // With three it is their names.
     let three=mourned(&[0,2,3,2]);
     let said=bare(&sheet_of(&three));
     assert!(said.contains(&format!("{}, {} and {} mourned",name(&three,0),name(&three,2),name(&three,3))),"{said}");
-    assert!(!said.contains("All 3 who mourned"),"a roster of three needs no disclosure");
+
 }
 
 #[test]
@@ -232,4 +234,103 @@ fn the_records_open_with_the_one_fact_that_sets_the_stretch_apart_and_count_the_
     assert!(records.iter().any(|text|text.starts_with("Nobody died for ")),"{records:?}");
     assert!(records.iter().any(|text|text=="One other died in this stretch; each has a row on the Monument."),"{records:?}");
     assert!(records.iter().all(|text|!text.contains("different places")&&!text.contains("purchases")),"a statistic that tells no story is not told: {records:?}");
+}
+
+/// A boss that is no floor's, which the pack of one floor has none of.
+fn with_a_field_boss(saved:&mut SavedRun)->a2_base::ids::BossId {
+    let id=a2_base::ids::BossId(u16::try_from(saved.content.bosses.len()).unwrap());
+    let mut boss=saved.content.bosses[0].clone();boss.id=id;boss.name="Bullbous Bow".into();saved.content.bosses.push(boss);
+    let kept=saved.world.bosses[0].clone();saved.world.bosses.push(kept);
+    let own=saved.content.bosses[id.index()].clone();std::sync::Arc::make_mut(&mut saved.world.content).bosses.push(own);
+    id
+}
+
+#[test]
+fn a_fall_is_told_from_the_fight_and_not_from_the_list_of_those_who_went_in() {
+    // The first led and fell, the second struck the last blow, the third ran.
+    let mut saved=recorded(&[("boss-attempt",&[1,2,3],at(5,9,0)),("death",&[1],at(5,9,20)),("flight",&[3],at(5,9,25)),("last-attack",&[2],at(5,9,30)),("boss-cleared",&[1,2,3],at(5,9,31))]);
+    let field=with_a_field_boss(&mut saved);
+    for event in saved.world.chronicle.iter_mut().filter(|event|event.id.0>=3) {event.value=i32::from(field.0);}
+    let told=chaptered(&saved);
+    let front=told.iter().find(|chapter|chapter.title=="The front page").expect("a fall makes a front page");
+    let said=lines(&saved,front);
+    let fall=said.iter().find(|line|line.contains("struck the last blow")).unwrap_or_else(||panic!("the fall is told: {said:?}"));
+    let (striker,leader,runner)=(name(&saved,2),name(&saved,1),name(&saved,3));
+    assert!(fall.starts_with(&format!("{striker} struck the last blow")),"{fall}");
+    assert!(fall.contains(&format!("in the company {leader} led"))&&fall.contains(&format!("{leader} fell in the room"))&&fall.contains(&format!("{runner} ran")),"{fall}");
+    assert!(!fall.contains("stood beside")&&!fall.contains("Nobody was lost"),"the one who ran did not stand beside anyone, and a life was lost: {fall}");
+}
+
+#[test]
+fn a_floors_first_fall_leads_the_front_page_over_a_later_one() {
+    // Floor 1 fell on day 5 and floor 2 on day 9; a field boss fell after them, which the newest-first order would have put first.
+    let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
+    let field=with_a_field_boss(&mut saved);
+    saved.world.time=SimTime(9*1440+120);
+    let fell=event(&mut saved,"boss-cleared",vec![PlayerId(4)],9*1440+60);
+    saved.world.chronicle[fell.index()].value=i32::from(field.0);
+    let told=super::super::threads::chapters(&tabs(&saved).pop().unwrap(),Vec::new()).0;
+    let front=lines(&saved,told.iter().find(|chapter|chapter.title=="The front page").expect("falls make a front page"));
+    let fall_at=|words:&str|front.iter().position(|line|line.contains(words)).unwrap_or_else(||panic!("{words} is on the front page: {front:?}"));
+    let (lower,upper,other)=(fall_at(&name(&saved,1)),fall_at("Taurus Throne"),fall_at(&name(&saved,4)));
+    assert!(lower<upper&&upper<other,"each floor's first fall leads the fall of a lord that is no floor's, though it came last: {front:?}");
+}
+
+#[test]
+fn a_run_of_breaks_is_one_line_with_its_count_and_a_death_names_its_spouse_and_counts_who_mourned() {
+    let mut saved=recorded(&[("wedding",&[1,2],at(3,9,0)),("death",&[1],at(5,9,0)),("death",&[4],at(5,9,0)),("widowed",&[2,1],at(5,9,1)),
+        ("grief",&[3,1],at(5,9,2)),("grief",&[4,1],at(5,9,2)),("grief",&[5,1],at(5,9,3)),("grief",&[2,1],at(5,9,4)),("grief",&[0,1],at(5,9,5)),
+        ("broke",&[2],at(5,9,10)),("broke",&[2],at(5,9,20)),("broke",&[2],at(5,9,30))]);
+    saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(1),second_spouse:PlayerId(2),began:at(3,9,0),ended:None});
+    // A break that nothing followed from is bookkeeping unless the pack stakes something on it, as the real pack does.
+    let broke=saved.content.chronicle_kinds.iter().find(|kind|kind.name=="broke").unwrap().id;
+    std::sync::Arc::make_mut(&mut saved.world.telling).words.stakes[broke.index()]=350;
+    let breaks:Vec<usize>=saved.world.chronicle.iter().enumerate().filter(|(_,event)|saved.content.chronicle_kinds[event.kind.index()].name=="broke").map(|(at,_)|at).collect();
+    for (value,at) in breaks.into_iter().enumerate() {saved.world.chronicle[at].value=i32::try_from(value).unwrap();}
+    let told=chaptered(&saved);
+    let said=lines(&saved,card_of(&told,&saved,1));
+    let spouse=name(&saved,2);
+    assert!(said[0].contains(&format!("They had been married to {spouse} since day 3")),"the headline names the spouse: {}",said[0]);
+    let grief=said.iter().find(|line|line.starts_with("Grief")).expect("the card tells who grieved");
+    assert!(grief.contains("four people mourned")&&grief.contains(&format!("{spouse}, their spouse since day 3")),"the one who died in the same minute did not mourn, and the widow comes first: {grief}");
+    let broke:Vec<&String>=said.iter().filter(|line|line.contains("broke under strain")).collect();
+    assert_eq!(broke.len(),1,"three breaks of one nerve are one line: {said:?}");
+    assert!(broke[0].contains("three times"),"{broke:?}");
+}
+
+#[test]
+fn a_death_that_cites_its_fight_is_told_as_a_death_by_what_killed_them_and_not_as_the_fight() {
+    let mut saved=recorded(&[("fight-fought",&[1,2],at(5,9,0)),("death",&[1],at(5,9,5))]);
+    let fight=saved.world.chronicle[0].id;
+    saved.world.chronicle[1].reasons=vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(fight),weight:100}];
+    let told=chaptered(&saved);
+    let said=lines(&saved,card_of(&told,&saved,1));
+    let monster=&saved.content.monsters[0].name;
+    let article=if a2_base::prose::takes_an(monster) {"an"} else {"a"};
+    assert!(said[0].starts_with(&format!("{} fell to {article} {monster} in ",name(&saved,1)))&&said[0].contains("at 09:05 on day 5"),"{}",said[0]);
+    assert!(!said[0].contains(" fought "),"the fight a death cites says where it was fought and not what killed them: {}",said[0]);
+}
+
+#[test]
+fn marches_mustered_on_one_boss_are_one_line_that_says_how_many_never_set_out_and_which_took_it() {
+    use a2_analysis::ties::{RaidCompany,RaidOutcome};
+    use a2_base::ids::{BossId,RaidId};
+    let saved=fixture();
+    let here=saved.content.population.start;
+    let march=|raid:u32,day:u32,leader:u32,outcome:RaidOutcome|RaidCompany {raid:RaidId(raid),boss:BossId(0),leader:PlayerId(leader),mustered:vec![PlayerId(leader),PlayerId(5)],formed:at(day,9,0),muster:EventId(raid),place:here,calls_before:0,left:Vec::new(),fights:Vec::new(),outcome};
+    let ctx=context(&saved);
+    assert!(ctx.groups.set(crate::report::ties::Groups {companies:Vec::new(),households:Vec::new(),raids:vec![march(0,3,1,RaidOutcome::BrokeUp),march(1,5,2,RaidOutcome::BrokeUp),march(2,8,3,RaidOutcome::Cleared(at(8,12,0)))]}).is_ok());
+    let said=unlinked(&ctx.groups_section("groups",crate::report::Scope::WHOLE));
+    let boss=&saved.content.bosses[0].name;
+    assert!(said.contains(&format!("Three marches were mustered on {boss}, from day 3 to day 8; two never set out. The third march, {}&#39;s, took it.",name(&saved,3))),"{said}");
+    assert_eq!(said.matches("never set out").count(),1,"three marches are not three lines: {said}");
+}
+
+#[test]
+fn walking_away_from_a_party_is_said_once_for_each_who_did_and_not_at_all_of_an_outing_of_one() {
+    let saved=recorded(&[("party-left",&[1],at(5,9,0)),("party-left",&[1],at(5,10,0)),("party-left",&[2],at(5,11,0)),("death",&[3],at(5,12,0))]);
+    let events:Vec<&ChronicleEvent>=saved.world.chronicle.iter().collect();
+    let said=|members:usize|super::super::expedition::walking_away_once(events.clone(),&saved.content,members).iter().map(|event|saved.content.chronicle_kinds[event.kind.index()].name.clone()).collect::<Vec<_>>();
+    assert_eq!(said(1),["death"],"one person alone had no party to walk away from");
+    assert_eq!(said(2),["party-left","party-left","death"],"each who left once, however often");
 }

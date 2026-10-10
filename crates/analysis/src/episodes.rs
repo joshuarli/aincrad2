@@ -12,10 +12,11 @@
 //! | series | the same person doing the same kind of thing over a whole story |
 //! | story | events a recognised story of the story program summarises |
 //!
-//! Scenes join events on tight edges only: one outing at one place, a cause and its effect at one place, one
-//! promise, one person at one place in one minute, and the aftermath of a death. Where the record leaves a gap
-//! (a death names no cause, a grief is not caused by it) the last two edges bridge it, and the count of what each
-//! edge was needed for is kept ([`Measure`]) so the gap can be judged. Scenes about the same subject join into
+//! Scenes join events on tight edges only: one outing at one place, a recorded cause and its effect (wherever each
+//! happened, near in time; a cause that is only bookkeeping, such as a fight that is just recorded, stands for the told
+//! events its own record names), one promise, and one person at one place in one minute. The last bridges what the
+//! record leaves out, and the count of what each edge was needed for is kept ([`Measure`]) so the gap can be judged.
+//! What follows a death is joined to it by the death it cites, with the aftermath window as its reach. Scenes about the same subject join into
 //! threads. The core works on [`Ev`], a small copy of what an event records, and a [`Rules`] value, and never
 //! reads a world; [`rules_of`] and [`events_of`] build both from one.
 //!
@@ -27,8 +28,10 @@ use a2_base::calibration::storytelling as tuning;
 use a2_base::ids::{ChronicleKindId, CommitmentId, EventId, ExpeditionId, GroupId, LocationId, PlayerId};
 
 mod death;
+mod fall;
 mod world;
-pub use death::{Death, deaths_of};
+pub use death::{Death, Spouse, deaths_of, widow_of};
+pub use fall::{Fall, fall_at, falls_of};
 pub use world::{events_of, rules_of};
 
 /// One event as episodes see it: what it records and nothing about the world around it.
@@ -44,8 +47,10 @@ pub struct Ev {
     pub commitment: Option<CommitmentId>,
     pub value: i32,
     pub second: Option<i32>,
-    /// The earlier events its record names as its causes.
+    /// The earlier told events its record names as its causes, or that a cause it names which is bookkeeping names in its turn.
     pub causes: Vec<EventId>,
+    /// Whether its record names any cause at all, told or not.
+    pub cited: bool,
     /// What it is worth telling: the reckoning of the whole run.
     pub score: i64,
 }
@@ -71,8 +76,8 @@ pub enum Role {
     Plain,
     /// The first actor died.
     Death,
-    /// What followed the death of the actor at this place of the roles; it joins that death's scene within the aftermath window.
-    Aftermath { dead_at: u8 },
+    /// What followed a death; it cites the death in its record, and the scene of the death is told with it.
+    Aftermath,
     Theft,
     Liaison,
     Duel,
@@ -95,9 +100,12 @@ pub struct KindRule {
     pub must_tell: bool,
     /// The value of an event tells it from another of its kind among the same people: three phases of a fight are three moments.
     pub by_value: bool,
+    /// Though its value tells one event from another within a scene, the same person doing it again over a whole story is one line: a nerve
+    /// that breaks again leaves a different mark each time, and a lord that changes form shows a different phase each time.
+    pub folds_in_story: bool,
 }
 impl KindRule {
-    pub const PLAIN: Self = Self { role: Role::Plain, phase: Phase::Event, family: 0, bookkeeping: false, mirror: None, must_tell: false, by_value: false };
+    pub const PLAIN: Self = Self { role: Role::Plain, phase: Phase::Event, family: 0, bookkeeping: false, mirror: None, must_tell: false, by_value: false, folds_in_story: false };
 }
 
 /// The rules of a world's kinds, indexed by kind.
@@ -136,15 +144,21 @@ pub struct Beat {
     /// For a crowd, the place among the actors that varies.
     pub varies: Option<u8>,
     pub first_actor: Option<PlayerId>,
+    /// The lead's value and second number, which tell which thing of its kind it was.
+    pub marks: (i32, Option<i32>),
     pub span: (SimTime, SimTime),
     pub score: i64,
     /// The recognised story that absorbed it: an index into the stories given to [`build`].
     pub story: Option<usize>,
 }
 impl Beat {
-    /// Whether it records something that must be told wherever its story is.
+    /// How many events it folds.
     pub fn count(&self) -> usize { self.events.len() }
 }
+
+/// The order a story is told in: by the day it began, so that the days of a story read forward, and inside a day by phase, so that a
+/// call that came after the attempt it explains still opens it. One scene lies within a few days, so its phases keep their order.
+pub fn told_order(beat: &Beat) -> (u32, Phase, SimTime, EventId) { (beat.span.0.day(), beat.phase, beat.span.0, beat.lead) }
 
 /// What a story is about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -209,8 +223,8 @@ pub struct Thread {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Measure {
     pub kinds: Vec<KindMeasure>,
-    /// Unions made by each edge: outing, cause, promise, same person at one place in one minute, aftermath.
-    pub joined: [u32; 5],
+    /// Unions made by each edge: outing, cause, promise, same person at one place in one minute.
+    pub joined: [u32; 4],
     /// Events that were alone after the recorded edges and in a scene of others after the bridging ones.
     pub rescued: u32,
     pub events: u32,
@@ -225,7 +239,7 @@ pub struct KindMeasure {
     pub rescued: u32,
     pub quiet: u32,
 }
-pub const EDGE_NAMES: [&str; 5] = ["same outing and place", "cause at the same place", "same promise", "same person, place and minute", "aftermath of a death"];
+pub const EDGE_NAMES: [&str; 4] = ["same outing and place", "recorded cause", "same promise", "same person, place and minute"];
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Episodes {
@@ -267,7 +281,7 @@ pub fn build(events: &[Ev], quiet: &[Quiet], stories: &[StoryHit<'_>], rules: &R
     for event in &events {
         let kind = &mut measure.kinds[event.kind.index()];
         kind.events += 1;
-        kind.caused += u32::from(!event.causes.is_empty());
+        kind.caused += u32::from(event.cited);
     }
     let mut cited = vec![false; events.len()];
     for event in &events { for cause in &event.causes { if let Some(at) = position.get(cause) { cited[*at] = true; } } }
@@ -282,8 +296,12 @@ pub fn build(events: &[Ev], quiet: &[Quiet], stories: &[StoryHit<'_>], rules: &R
     for (at, event) in events.iter().enumerate() {
         for cause in &event.causes {
             let Some(cause_at) = position.get(cause).copied() else { continue; };
-            let cause = events[cause_at];
-            if cause.place == event.place && event.time.0.abs_diff(cause.time.0) <= SCENE && sets.join(at, cause_at, cap) { measure.joined[1] += 1; }
+            // A recorded cause joins wherever it happened: the grief at a mourner's home cites the death far away. What bounds a scene is time,
+            // so that a chain of causes does not run through the weeks. What follows a death is after it for the aftermath window, and all of
+            // it is counted whatever the scene's size.
+            let after_a_death = matches!(rules.of(event.kind).role, Role::Aftermath) && matches!(rules.of(events[cause_at].kind).role, Role::Death);
+            let (within, cap) = if after_a_death { (tuning::AFTERMATH_DAYS * DAY, usize::MAX) } else { (SCENE, cap) };
+            if event.time.0.abs_diff(events[cause_at].time.0) <= within && sets.join(at, cause_at, cap) { measure.joined[1] += 1; }
         }
         if let Some(outing) = event.outing {
             if let Some(last) = by_outing.insert((outing, event.place), at) {
@@ -297,26 +315,14 @@ pub fn build(events: &[Ev], quiet: &[Quiet], stories: &[StoryHit<'_>], rules: &R
         }
     }
     let alone_before: Vec<bool> = (0..events.len()).map(|at| sets.alone(at)).collect();
-    // The edges that bridge what the record leaves out: one person, one place, one minute; and what follows a death.
+    // The edge that bridges what the record leaves out: one person, one place, one minute.
     let mut by_minute: HashMap<(PlayerId, LocationId, SimTime), usize> = HashMap::new();
-    let mut deaths: HashMap<PlayerId, usize> = HashMap::new();
     for (at, event) in events.iter().enumerate() {
-        if matches!(rules.of(event.kind).role, Role::Death) { if let Some(dead) = event.actors.first() { deaths.insert(*dead, at); } }
-    }
-    for (at, event) in events.iter().enumerate() {
-        // What follows a death is the death's by the window alone: the mourner's other doings in that minute are not.
-        if matches!(rules.of(event.kind).role, Role::Aftermath { .. }) { continue; }
+        // What follows a death is the death's by its recorded cause: the mourner's other doings in that minute are not.
+        if matches!(rules.of(event.kind).role, Role::Aftermath) { continue; }
         for actor in event.actors.iter().take(tuning::SCENE_ACTORS) {
             if let Some(last) = by_minute.insert((*actor, event.place, event.time), at) { if sets.join(at, last, cap) { measure.joined[3] += 1; } }
         }
-    }
-    // Aftermath is never refused for the scene's size: a count of mourners must be a count of all of them.
-    for (at, event) in events.iter().enumerate() {
-        let Role::Aftermath { dead_at } = rules.of(event.kind).role else { continue; };
-        let Some(dead) = event.actors.get(usize::from(dead_at)) else { continue; };
-        let Some(death) = deaths.get(dead).copied() else { continue; };
-        let after = event.time.0.checked_sub(events[death].time.0);
-        if after.is_some_and(|after| after <= tuning::AFTERMATH_DAYS * DAY) && sets.join(at, death, usize::MAX) { measure.joined[4] += 1; }
     }
     for at in 0..events.len() {
         if alone_before[at] && !sets.alone(at) {
@@ -427,7 +433,7 @@ fn fold(list: &[&Ev], rules: &Rules) -> Vec<Beat> {
     for (at, event) in list.iter().enumerate() {
         if taken[at] { continue; }
         // What follows a death is one crowd wherever and whenever in the aftermath it came.
-        let place = if matches!(rules.of(event.kind).role, Role::Aftermath { .. }) { None } else { Some(event.place) };
+        let place = if matches!(rules.of(event.kind).role, Role::Aftermath) { None } else { Some(event.place) };
         buckets.entry((event.kind, place, rules.of(event.kind).by_value.then_some((event.value, event.second)))).or_default().push(at);
     }
     let mut keys: Vec<_> = buckets.keys().copied().collect();
@@ -458,7 +464,10 @@ fn fold(list: &[&Ev], rules: &Rules) -> Vec<Beat> {
         for group in open {
             if group.members.len() == 1 { continue; }
             for at in &group.members { taken[*at] = true; }
-            let kind = if group.varies.is_some() { BeatKind::Crowd } else { BeatKind::Repeat };
+            // The same people doing the same thing in one minute are one thing recorded more than once (a lending told from each
+            // party's record), not a thing that happened again.
+            let one_moment = group.members.iter().all(|at| list[*at].time == list[group.members[0]].time);
+            let kind = if group.varies.is_some() { BeatKind::Crowd } else if one_moment { BeatKind::Mirror } else { BeatKind::Repeat };
             beats.push(beat(list, &group.members, kind, group.varies.map(|place| u8::try_from(place).expect("a role place fits")), rules));
         }
     }
@@ -481,7 +490,7 @@ fn beat(list: &[&Ev], members: &[usize], kind: BeatKind, varies: Option<u8>, rul
     let last = members.iter().map(|at| list[*at].time).max().expect("a beat has events");
     // A crowd is worth its best member and a little for each of the rest; a repeat the same.
     let extra = i64::try_from(members.len().saturating_sub(1)).unwrap_or(i64::MAX).min(8) * lead.score / 16;
-    Beat { phase: rules.of(lead.kind).phase, kind, lead: lead.id, lead_kind: lead.kind, place: lead.place, events, roster, varies, first_actor: lead.actors.first().copied(), span: (first, last), score: lead.score + extra, story: None }
+    Beat { phase: rules.of(lead.kind).phase, kind, lead: lead.id, lead_kind: lead.kind, place: lead.place, events, roster, varies, first_actor: lead.actors.first().copied(), marks: (lead.value, lead.second), span: (first, last), score: lead.score + extra, story: None }
 }
 
 /// Files bookkeeping under the scene it happened in: the same outing at the same place within a scene's reach of one of its events, or
@@ -531,7 +540,7 @@ fn absorb_stories(episodes: &mut [Episode], stories: &[StoryHit<'_>], rules: &Ru
         roster.sort_unstable();
         roster.dedup();
         let story_beat = Beat {
-            phase: lead.phase, kind: BeatKind::Story, lead: lead.lead, lead_kind: lead.lead_kind, place: lead.place, events, roster, varies: None, first_actor: lead.first_actor,
+            phase: lead.phase, kind: BeatKind::Story, lead: lead.lead, lead_kind: lead.lead_kind, place: lead.place, events, roster, varies: None, first_actor: lead.first_actor, marks: lead.marks,
             span: (absorbed.iter().map(|beat| beat.span.0).min().expect("some"), absorbed.iter().map(|beat| beat.span.1).max().expect("some")),
             score: absorbed.iter().map(|beat| beat.score).max().expect("some"), story: Some(index),
         };
@@ -589,7 +598,8 @@ fn thread(episodes: &[Episode], subjects: &[Subject], scenes: Vec<usize>, rules:
     let lead = &episodes[best];
     let mut beats: Vec<Beat> = scenes.iter().flat_map(|at| episodes[*at].beats.iter().cloned()).collect();
     beats = series(beats, rules);
-    beats.sort_by_key(|beat| (beat.phase, beat.span.0, beat.lead));
+    beats = gatherings(beats, rules);
+    beats.sort_by_key(told_order);
     let score = worth(scenes.iter().map(|at| episodes[*at].score));
     let mut cast: Vec<PlayerId> = lead.cast.clone();
     for at in &scenes { for who in &episodes[*at].cast { if !cast.contains(who) && cast.len() < 8 { cast.push(*who); } } }
@@ -602,8 +612,9 @@ fn thread(episodes: &[Episode], subjects: &[Subject], scenes: Vec<usize>, rules:
 fn series(beats: Vec<Beat>, rules: &Rules) -> Vec<Beat> {
     let mut at: HashMap<(ChronicleKindId, Vec<PlayerId>), Vec<usize>> = HashMap::new();
     for (index, beat) in beats.iter().enumerate() {
-        // What the value tells apart is never one thing done again.
-        if rules.of(beat.lead_kind).by_value { continue; }
+        // What the value tells apart is never one thing done again, unless the kind says its repeats are one line.
+        let rule = rules.of(beat.lead_kind);
+        if rule.by_value && !rule.folds_in_story { continue; }
         let who: Vec<PlayerId> = match (beat.kind, beat.first_actor) {
             (BeatKind::Single | BeatKind::Repeat, Some(first)) => vec![first],
             (BeatKind::Mirror, _) => beat.roster.clone(),
@@ -624,12 +635,45 @@ fn series(beats: Vec<Beat>, rules: &Rules) -> Vec<Beat> {
         roster.dedup();
         for index in &members { folded[*index] = true; }
         out.push(Beat {
-            phase: lead.phase, kind: BeatKind::Series, lead: lead.lead, lead_kind: lead.lead_kind, place: lead.place, events, roster, varies: None, first_actor: lead.first_actor,
+            phase: lead.phase, kind: BeatKind::Series, lead: lead.lead, lead_kind: lead.lead_kind, place: lead.place, events, roster, varies: None, first_actor: lead.first_actor, marks: lead.marks,
             span: (members.iter().map(|index| beats[*index].span.0).min().expect("some"), members.iter().map(|index| beats[*index].span.1).max().expect("some")),
             score: lead.score + members.len().min(8) as i64 * lead.score / 16, story: None,
         });
     }
     out.extend(beats.into_iter().enumerate().filter(|(index, _)| !folded[*index]).map(|(_, beat)| beat));
+    out
+}
+
+/// The same single act by many different people over a story, of a kind whose act is joining one thing (a band, a guild), is one crowd
+/// beat: who joined, the first day to the last. Only acts done by one person alone are gathered, and only where the thing they joined
+/// is the same.
+fn gatherings(beats: Vec<Beat>, rules: &Rules) -> Vec<Beat> {
+    let mut at: HashMap<(ChronicleKindId, (i32, Option<i32>)), Vec<usize>> = HashMap::new();
+    for (index, beat) in beats.iter().enumerate() {
+        let rule = rules.of(beat.lead_kind);
+        if beat.kind == BeatKind::Single && matches!(rule.role, Role::Founding) && rule.by_value && beat.roster.len() == 1 {
+            at.entry((beat.lead_kind, beat.marks)).or_default().push(index);
+        }
+    }
+    let mut gathered = vec![false; beats.len()];
+    let mut out: Vec<Beat> = Vec::new();
+    let mut groups: Vec<Vec<usize>> = at.into_values().filter(|members| members.len() > 1).collect();
+    groups.sort();
+    for members in groups {
+        let lead = members.iter().map(|index| &beats[*index]).max_by_key(|beat| (beat.score, std::cmp::Reverse(beat.lead))).expect("a gathering has beats");
+        let mut events: Vec<EventId> = members.iter().flat_map(|index| beats[*index].events.iter().copied()).collect();
+        events.sort_unstable();
+        let mut roster: Vec<PlayerId> = members.iter().flat_map(|index| beats[*index].roster.iter().copied()).collect();
+        roster.sort_unstable();
+        roster.dedup();
+        for index in &members { gathered[*index] = true; }
+        out.push(Beat {
+            phase: lead.phase, kind: BeatKind::Crowd, lead: lead.lead, lead_kind: lead.lead_kind, place: lead.place, events, roster, varies: Some(0), first_actor: lead.first_actor, marks: lead.marks,
+            span: (members.iter().map(|index| beats[*index].span.0).min().expect("some"), members.iter().map(|index| beats[*index].span.1).max().expect("some")),
+            score: lead.score + members.len().min(8) as i64 * lead.score / 16, story: None,
+        });
+    }
+    out.extend(beats.into_iter().enumerate().filter(|(index, _)| !gathered[*index]).map(|(_, beat)| beat));
     out
 }
 

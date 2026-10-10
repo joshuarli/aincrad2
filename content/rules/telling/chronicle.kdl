@@ -135,7 +135,7 @@ sentence "pushed-on" "{who} pushed on past {other} at {loc}." unsaid="value" fra
 sentence "nerve-strained" "{who}'s stress rose to {value} of 100 at {loc}, from this: {source}." family="nerve" frame="reacted"
 // The nerve level they asked at is a rung on a scale, not a thing the account tells.
 sentence "turn-back-asked" "{who} asked {leader} to turn back at {loc}." unsaid="level" frame="acted"
-sentence "fight-collapse" "{leader}'s company{?companions, with {companions},} lost a fight after having the upper hand at {loc}." stakes=700 frame="befell"
+sentence "fight-collapse" "{?companions{leader}'s company, with {companions}, lost a fight after having the upper hand at {loc}.}{!companions{leader} lost a fight after having the upper hand at {loc}.}" stakes=700 frame="befell"
 sentence "fight-fought" "{members} fought at {loc}." frame="befell"
 
 sentence "nerve-recovered" "{who}'s acute response, {entry}, eased at {loc}." family="nerve" frame="reacted"

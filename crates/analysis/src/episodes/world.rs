@@ -17,11 +17,11 @@ fn character(name: N) -> (Role, Phase, Option<u8>, bool) {
     use Phase::*;
     match name {
         N::Death | N::BledOut | N::DiedOfInfection => (Role::Death, Event, None, true),
-        N::Grief | N::WakeKept | N::Widowed => (Role::Aftermath { dead_at: 1 }, Grief, None, false),
-        N::LootAfterDeath => (Role::Aftermath { dead_at: 1 }, Cost, None, false),
-        N::HomeInherited => (Role::Aftermath { dead_at: 1 }, Change, None, false),
+        N::Grief | N::WakeKept | N::Widowed => (Role::Aftermath, Grief, None, false),
+        N::LootAfterDeath => (Role::Aftermath, Cost, None, false),
+        N::HomeInherited => (Role::Aftermath, Change, None, false),
         // What a dead reader left lying is part of what the death cost; the owner is the first actor.
-        N::BookLost => (Role::Aftermath { dead_at: 0 }, Cost, None, false),
+        N::BookLost => (Role::Aftermath, Cost, None, false),
         N::Stole | N::Robbed | N::CaughtStealing | N::BribeOffered | N::BribeTaken | N::BribeRefused | N::SilenceBroken | N::Posted | N::PostingFell | N::Marked | N::PenanceDone | N::BountyPosted | N::BountyPaid | N::FalseWitness => (Role::Theft, Event, None, false),
         N::Accused => (Role::Theft, Event, None, true),
         N::IntimacyShared | N::FidelityBreached => (Role::Liaison, Event, Some(LIAISON), false),
@@ -78,7 +78,7 @@ pub fn rules_of(world: &World, content: &Content, reckoning: &Reckoning, stories
         };
         let quiet_by_kind = name.is_some_and(is_bookkeeping);
         let bookkeeping = matches!(role, Role::Plain) && (quiet_by_kind || world.telling.stakes(kind.id) == 0 && !followed[kind.id.index()] && !told[kind.id.index()] && !promised[kind.id.index()]);
-        KindRule { role, phase, family, bookkeeping, mirror, must_tell, by_value: matches!(name, Some(N::BossSurprise)) || names_what_happened(kind) }
+        KindRule { role, phase, family, bookkeeping, mirror, must_tell, by_value: matches!(name, Some(N::BossSurprise)) || names_what_happened(kind), folds_in_story: matches!(name, Some(N::BossSurprise | N::Broke | N::Held)) }
     }).collect();
     Rules { kinds }
 }
@@ -94,10 +94,62 @@ pub fn events_of(world: &World, reckoning: &Reckoning, rules: &Rules) -> (Vec<Ev
             quiet.push(Quiet { id: event.id, time: event.time, place: event.location, kind: event.kind, outing: event.expedition, first: event.actors.first().copied() });
             continue;
         }
-        let direct: Vec<EventId> = causes.direct(event);
-        told.push(Ev { id: event.id, time: event.time, place: event.location, kind: event.kind, actors: event.actors.clone(), outing: event.expedition, commitment: event.commitment, value: event.value, second: event.second, causes: direct, score });
+        let direct = causes.direct(event);
+        let cited = !direct.is_empty();
+        let resolved = told_causes(world, &causes, reckoning, rules, event, direct);
+        told.push(Ev { id: event.id, time: event.time, place: event.location, kind: event.kind, actors: event.actors.clone(), outing: event.expedition, commitment: event.commitment, value: event.value, second: event.second, causes: resolved, cited, score });
     }
     (told, quiet)
+}
+
+/// How many links of bookkeeping a cause may be followed through to reach something told.
+const QUIET_LINKS: u8 = 3;
+
+/// The told events an event's record puts it after. A cause that is told is itself; a cause that is bookkeeping (a fight that is only
+/// recorded, a fact learned) stands for the told events its own record names, so that a death is after what led to its fight. Only
+/// bookkeeping at the same place stands for its causes: a rumour does not carry a scene across the world.
+fn told_causes(world: &World, causes: &Causes, reckoning: &Reckoning, rules: &Rules, event: &a2_sim::state::ChronicleEvent, direct: Vec<EventId>) -> Vec<EventId> {
+    let told = |position: usize| reckoning.parts(position).total() > 0 && !rules.kinds[world.chronicle[position].kind.index()].bookkeeping;
+    let mut found: Vec<EventId> = Vec::new();
+    let mut frontier: Vec<(EventId, u8)> = direct.into_iter().map(|id| (id, 0)).collect();
+    let mut seen: Vec<EventId> = Vec::new();
+    while let Some((id, depth)) = frontier.pop() {
+        if seen.contains(&id) { continue; }
+        seen.push(id);
+        let Some(position) = causes.position_of(id) else { continue; };
+        if told(position) { found.push(id); continue; }
+        let cause = &world.chronicle[position];
+        if depth < QUIET_LINKS && cause.location == event.location { frontier.extend(causes.direct(cause).into_iter().map(|next| (next, depth + 1))); }
+    }
+    found.sort_unstable();
+    found
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A told event's causes are told events before it, whether the record cites them directly or through bookkeeping at its place,
+    /// and an event that cites something is marked as citing even when everything it cites is bookkeeping.
+    #[test]
+    fn what_an_event_is_after_is_told_events_before_it_reached_through_bookkeeping_at_its_place() {
+        let (content, world) = crate::test_run::twelve_days();
+        let reckoning = Reckoning::new(world, content);
+        let rules = rules_of(world, content, &reckoning, &[]);
+        let (events, _) = events_of(world, &reckoning, &rules);
+        let told: std::collections::BTreeMap<EventId, usize> = events.iter().enumerate().map(|(at, event)| (event.id, at)).collect();
+        let mut resolved = 0;
+        let causes = Causes::new(world);
+        for event in &events {
+            for cause in &event.causes {
+                let at = *told.get(cause).expect("a cause an event is after is a told event");
+                assert!((events[at].time, events[at].id) < (event.time, event.id), "a cause comes first");
+                resolved += 1;
+            }
+            assert!(!event.cited || !causes.direct(&world.chronicle[event.id.index()]).is_empty());
+        }
+        assert!(resolved > 0, "a run's told events cite each other");
+    }
 }
 
 /// Whether what a kind records in its value or second slot says which thing happened (a last straw, a place, a fact) and not how
