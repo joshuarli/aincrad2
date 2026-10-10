@@ -6,14 +6,14 @@ use std::collections::BTreeMap;
 use a2_base::{SimTime, ids::EventId};
 use crate::*;
 
-const DAY: u32 = 1440;
-const PERSON: u16 = 1;
+pub(crate) const DAY: u32 = 1440;
+pub(crate) const PERSON: u16 = 1;
 
 fn id(domain: &str) -> ValueType { ValueType::Id(domain.into()) }
 fn schema(kind: &str, caused: bool, fields: &[(&str, ValueType, bool)]) -> SchemaDef {
     SchemaDef { kind: kind.into(), caused, fields: fields.iter().map(|(name, value_type, optional)| FieldDef { name: (*name).into(), value_type: value_type.clone(), optional: *optional }).collect() }
 }
-fn definition(patterns: Vec<PatternDef>) -> ProgramDef {
+pub(crate) fn definition(patterns: Vec<PatternDef>) -> ProgramDef {
     ProgramDef {
         domains: ["location", "person", "fact", "career", "company"].map(String::from).to_vec(),
         constants: vec![ConstantDef { domain: "career".into(), name: "smith".into(), id: 0 }, ConstantDef { domain: "fact".into(), name: "water-here".into(), id: 7 }],
@@ -26,31 +26,39 @@ fn definition(patterns: Vec<PatternDef>) -> ProgramDef {
             schema("learned", false, &[("learner", id("person"), false), ("teller", id("person"), true), ("what", ValueType::Fact, false), ("hops", ValueType::Number, false)]),
             schema("fished", false, &[("angler", id("person"), false), ("water", id("location"), false)]),
             schema("hunt", false, &[("members", ValueType::Group { domain: "person".into(), max: 6 }, false)]),
+            schema("stole", true, &[("thief", id("person"), false), ("victim", id("person"), true), ("amount", ValueType::Number, false)]),
+            schema("seen", true, &[("thief", id("person"), false), ("witness", id("person"), false)]),
+            schema("accused", true, &[("accuser", id("person"), false), ("accused", id("person"), false)]),
         ],
         patterns,
+        glue: Glue {
+            same_day: "the same day".into(), one_day: "a day".into(), days: "{n} days".into(), day_after: "the day after".into(), days_after: "{n} days after".into(),
+            more: "and {n} more".into(), separator: ", ".into(), last_separator: " and ".into(),
+            day_parts: vec![(0, "in the small hours".into()), (5, "at dawn".into()), (8, "in the morning".into()), (12, "at midday".into()), (14, "in the afternoon".into()), (17, "at dusk".into()), (20, "at night".into())],
+        },
     }
 }
-fn stage(name: &str, kinds: &[&str], binds: &[(&str, &[&str])], filters: &[&str], links: &[(LinkKind, &str, u32)]) -> StageDef {
+pub(crate) fn stage(name: &str, kinds: &[&str], binds: &[(&str, &[&str])], filters: &[&str], links: &[(LinkKind, &str, u32)]) -> StageDef {
     StageDef { name: name.into(), kinds: kinds.iter().map(|kind| (*kind).into()).collect(), binds: binds.iter().map(|(field, variables)| BindDef { field: (*field).into(), variables: variables.iter().map(|variable| (*variable).into()).collect() }).collect(),
-        filters: filters.iter().map(|filter| (*filter).into()).collect(), links: links.iter().map(|(kind, stage, minutes)| LinkDef { kind: *kind, stage: (*stage).into(), minutes: *minutes }).collect() }
+        filters: filters.iter().map(|filter| (*filter).into()).collect(), links: links.iter().map(|(kind, stage, minutes)| LinkDef { kind: *kind, stage: (*stage).into(), minutes: *minutes }).collect(), ..StageDef::default() }
 }
-fn pattern(name: &str, stages: Vec<StageDef>, cast: &[&str]) -> PatternDef {
-    PatternDef { name: name.into(), stages, unless: Vec::new(), tally: None, cast: cast.iter().map(|variable| CastDef { variable: (*variable).into(), as_domain: None }).collect(), weight: 500, cooldown_minutes: 0, required: false, told: Vec::new(), history: Vec::new() }
+pub(crate) fn pattern(name: &str, stages: Vec<StageDef>, cast: &[&str]) -> PatternDef {
+    PatternDef { name: name.into(), stages, unless: Vec::new(), tally: None, cast: cast.iter().map(|variable| CastDef { variable: (*variable).into(), as_domain: None }).collect(), weight: 500, ..PatternDef::default() }
 }
-fn person(id: u32) -> Value { Value::Entity(EntityId { domain: DomainId(PERSON), id }) }
-fn place(id: u32) -> Value { Value::Entity(EntityId { domain: DomainId(0), id }) }
-fn of(domain: u16, id: u32) -> Value { Value::Entity(EntityId { domain: DomainId(domain), id }) }
+pub(crate) fn person(id: u32) -> Value { Value::Entity(EntityId { domain: DomainId(PERSON), id }) }
+pub(crate) fn place(id: u32) -> Value { Value::Entity(EntityId { domain: DomainId(0), id }) }
+pub(crate) fn of(domain: u16, id: u32) -> Value { Value::Entity(EntityId { domain: DomainId(domain), id }) }
 
 /// A chronicle under construction: each event takes the next id, in the order given.
-struct Chronicle<'a> { program: &'a Program, events: Vec<Event> }
+pub(crate) struct Chronicle<'a> { pub(crate) program: &'a Program, pub(crate) events: Vec<Event> }
 impl Chronicle<'_> {
-    fn add(&mut self, kind: &str, minute: u32, values: Vec<Option<Value>>, causes: &[u32]) -> u32 {
+    pub(crate) fn add(&mut self, kind: &str, minute: u32, values: Vec<Option<Value>>, causes: &[u32]) -> u32 {
         let id = self.events.len() as u32;
         self.events.push(Event { id: EventId(id), time: SimTime(minute), kind: self.program.kind_id(kind).unwrap(), place: EntityId { domain: DomainId(0), id: 0 }, values, causes: causes.iter().copied().map(EventId).collect() });
         id
     }
-    fn completed(&self) -> Vec<(u32, Vec<Value>)> { recognise(self.program, &self.events).unwrap().into_iter().map(|matched| (matched.completed.0, matched.cast)).collect() }
-    fn stopped(&self, name: &str, event: u32) -> String { self.program.why_not(name, &self.events, &BTreeMap::new()).unwrap().into_iter().find(|answer| answer.event == EventId(event)).unwrap().stopped_at.unwrap() }
+    pub(crate) fn completed(&self) -> Vec<(u32, Vec<Value>)> { recognise(self.program, &self.events).unwrap().into_iter().map(|matched| (matched.completed.0, matched.cast)).collect() }
+    pub(crate) fn stopped(&self, name: &str, event: u32) -> String { self.program.why_not(name, &self.events, &BTreeMap::new()).unwrap().into_iter().find(|answer| answer.event == EventId(event)).unwrap().stopped_at.unwrap() }
 }
 
 #[test]

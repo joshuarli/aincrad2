@@ -71,6 +71,16 @@ pub(crate) struct Stage {
     /// Whether the match's identity is fixed before this stage is searched, so that the
     /// latest candidate that completes is the only one wanted.
     pub settled: bool,
+    pub optional: bool,
+    pub many: bool,
+    pub phase: Option<Phase>,
+    /// For a folded stage, the one variable only it binds: the values a roster is drawn from.
+    pub roster: Option<usize>,
+}
+
+impl Stage {
+    /// Whether a match may lack this stage's event, or has it only as a fold, so that nothing else may depend on it.
+    pub(crate) fn soft(&self, trigger: bool) -> bool { self.optional || (self.many && !trigger) }
 }
 
 #[derive(Clone, Debug)]
@@ -89,6 +99,10 @@ pub struct ToldLine { pub of: Vec<usize>, pub pieces: Vec<Piece>, pub many: Opti
 #[derive(Clone, Debug)]
 pub struct HistoryLine { pub chapter: Chapter, pub pieces: Vec<Piece> }
 
+/// A named part of an episode, resolved to its variable and, for a roster, to the folded stage that binds it.
+#[derive(Clone, Debug)]
+pub struct Role { pub name: String, pub variable: usize, pub optional: bool, pub many: Option<u8>, pub stage: Option<usize> }
+
 #[derive(Clone, Debug)]
 pub(crate) struct Pattern {
     pub variables: Vec<String>,
@@ -99,7 +113,15 @@ pub(crate) struct Pattern {
     pub cast: Vec<(usize, Option<DomainId>)>,
     pub told: Vec<ToldLine>,
     pub history: Vec<HistoryLine>,
+    pub form: Form,
+    pub roles: Vec<Role>,
+    /// How matches fold into episodes, when they do: matches of one identity (the cast) within the gap are one.
+    pub episode: Option<Episode>,
+    pub card: Option<crate::card::CardPlan>,
 }
+
+#[derive(Clone, Debug)]
+pub(crate) struct Episode { pub gap_minutes: u32 }
 
 #[derive(Clone, Debug)]
 pub struct Program {
@@ -119,6 +141,17 @@ const GROUP_CHOICES: usize = 64;
 pub(crate) const CAUSE_DEPTH: usize = 8;
 
 fn fail<T>(message: String) -> Result<T, StoryError> { Err(StoryError(message)) }
+
+/// The words cards are glued with must all be there, or a card would silently lose a gap or a roster's overflow.
+fn check_glue(glue: &Glue) -> Result<(), StoryError> {
+    for (name, words, needs_count) in [("same-day", &glue.same_day, false), ("one-day", &glue.one_day, false), ("days", &glue.days, true), ("day-after", &glue.day_after, false), ("days-after", &glue.days_after, true), ("more", &glue.more, true), ("separator", &glue.separator, false), ("last-separator", &glue.last_separator, false)] {
+        if words.is_empty() || (needs_count && !words.contains("{n}")) { return fail(format!("the pack's words for cards lack `{name}`{}", if needs_count { " with its {n}" } else { "" })); }
+    }
+    if glue.day_parts.first().map(|(hour, _)| *hour) != Some(0) || glue.day_parts.windows(2).any(|pair| pair[0].0 >= pair[1].0) || glue.day_parts.iter().any(|(hour, words)| *hour >= 24 || words.is_empty()) {
+        return fail("the pack's parts of the day start at hour 0 and ascend within the day".into());
+    }
+    Ok(())
+}
 
 impl Program {
     pub fn build(definition: ProgramDef) -> Result<Self, StoryError> {
@@ -163,13 +196,14 @@ impl Program {
             values.sort();
             tables.push(values);
         }
+        if definition.patterns.iter().any(|pattern| pattern.episode.is_some()) { check_glue(&definition.glue)?; }
         let mut program = Self { definition, schemas, patterns: Vec::new(), tables, lookups: BTreeSet::new(), kinds, domains };
         let mut names = BTreeSet::new();
         for index in 0..program.definition.patterns.len() {
             let source = &program.definition.patterns[index];
             if u16::try_from(index).is_err() { return fail("too many storylets".into()); }
             if !names.insert(source.name.clone()) { return fail(format!("duplicate storylet `{}`", source.name)); }
-            let pattern = Compiler { program: &program, constants: &constants, tables: &table_names, source, variables: Vec::new(), binders: Vec::new() }.pattern()
+            let pattern = Compiler { program: &program, constants: &constants, tables: &table_names, source, variables: Vec::new(), binders: Vec::new(), firm_binders: Vec::new(), binding: Vec::new() }.pattern()
                 .map_err(|error| StoryError(format!("storylet `{}`: {}", source.name, error.0)))?;
             for stage in pattern.stages.iter().chain(pattern.negatives.iter().map(|negative| &negative.stage)) {
                 if let Path::Lookup { field, .. } = stage.path {
@@ -188,24 +222,37 @@ impl Program {
     pub fn variables(&self, pattern: u16) -> &[String] { &self.patterns[usize::from(pattern)].variables }
     pub fn told(&self, pattern: u16) -> &[ToldLine] { &self.patterns[usize::from(pattern)].told }
     pub fn history(&self, pattern: u16) -> &[HistoryLine] { &self.patterns[usize::from(pattern)].history }
+    pub fn form(&self, pattern: u16) -> Form { self.patterns[usize::from(pattern)].form }
+    /// Whether a storylet is told as a card of its own.
+    pub fn has_card(&self, pattern: u16) -> bool { self.patterns[usize::from(pattern)].card.is_some() }
+    pub fn stage_names(&self, pattern: u16) -> Vec<&str> { self.definition.patterns[usize::from(pattern)].stages.iter().map(|stage| stage.name.as_str()).collect() }
+    pub(crate) fn pattern_plan(&self, pattern: u16) -> &Pattern { &self.patterns[usize::from(pattern)] }
 }
 
-struct Compiler<'a> {
+pub(crate) struct Compiler<'a> {
     program: &'a Program,
     constants: &'a BTreeMap<String, Option<Value>>,
     tables: &'a BTreeMap<String, usize>,
-    source: &'a PatternDef,
-    variables: Vec<(String, Type)>,
+    pub(crate) source: &'a PatternDef,
+    pub(crate) variables: Vec<(String, Type)>,
     /// For each variable, the positive stage that binds it first in the search: the last
     /// in stage order.
     binders: Vec<Option<usize>>,
+    /// As `binders`, counting only stages every match has an event of: a variable only an optional or folded
+    /// stage binds may be unbound in a match, and nothing but its own stage may depend on it.
+    pub(crate) firm_binders: Vec<Option<usize>>,
+    /// Every positive stage that binds each variable.
+    pub(crate) binding: Vec<BTreeSet<usize>>,
 }
 
 impl Compiler<'_> {
+    pub(crate) fn program(&self) -> &Program { self.program }
+
     fn pattern(mut self) -> Result<Pattern, StoryError> {
         let source = self.source;
         if source.stages.is_empty() { return fail("has no stage".into()); }
-        if source.cast.is_empty() { return fail("has no cast".into()); }
+        if source.cast.is_empty() && source.roles.is_empty() { return fail("has no cast".into()); }
+        if !source.roles.is_empty() && !source.cast.is_empty() { return fail("names its roles and also lists a cast; roles replace the cast".into()); }
         let mut names = BTreeSet::new();
         for stage in source.stages.iter().chain(source.unless.iter().map(|negative| &negative.stage)) {
             if stage.name.is_empty() || !names.insert(&stage.name) { return fail(format!("has an empty or repeated stage name `{}`", stage.name)); }
@@ -213,6 +260,10 @@ impl Compiler<'_> {
         let trigger = source.stages.len() - 1;
         if source.stages[trigger].kinds.is_empty() { return fail(format!("its last stage `{}` needs a kind: a stage with no kind is reached only as a cause", source.stages[trigger].name)); }
         let index_of = |name: &str| source.stages.iter().position(|stage| stage.name == name);
+        if source.stages[trigger].optional { return fail(format!("its last stage `{}` is the core of the shape and cannot be optional", source.stages[trigger].name)); }
+        if source.tally.is_some() && (source.stages.iter().any(|stage| stage.optional || stage.many) || !source.roles.is_empty() || !source.identity.is_empty() || source.episode.is_some() || source.episode_gap_minutes.is_some()) {
+            return fail("is a tally, which is kept by its key; optional and folded stages, roles and episodes are for shapes found whole".into());
+        }
 
         // Bindings first, last stage to first, which is the order the search binds them in.
         let mut stages = vec![None; source.stages.len()];
@@ -222,6 +273,11 @@ impl Compiler<'_> {
             stages[index] = Some(stage);
         }
         let mut stages: Vec<Stage> = stages.into_iter().map(|stage| stage.expect("every stage was compiled")).collect();
+        for (index, stage) in stages.iter_mut().enumerate().filter(|(_, stage)| stage.many) {
+            let fresh: Vec<usize> = (0..self.variables.len()).filter(|variable| self.binding[*variable].iter().eq([index].iter())).collect();
+            if fresh.len() > 1 { return fail(format!("folded stage `{}` binds several variables nothing else binds ({}); a fold names at most one", stage.name, fresh.iter().map(|variable| self.variables[*variable].0.as_str()).collect::<Vec<_>>().join(", "))); }
+            stage.roster = fresh.first().copied();
+        }
 
         for (later, stage) in source.stages.iter().enumerate() {
             for link in &stage.links {
@@ -229,13 +285,17 @@ impl Compiler<'_> {
                 if matches!(link.kind, LinkKind::Because | LinkKind::DirectlyBecause) && let Some(kind) = stages[later].kinds.iter().find(|kind| !self.program.schemas[usize::from(kind.0)].caused) {
                     return fail(format!("stage `{}` cites a cause, but chronicle kind `{}` records none", stage.name, self.program.schemas[usize::from(kind.0)].name));
                 }
+                if matches!(link.kind, LinkKind::Because | LinkKind::DirectlyBecause) {
+                    if stages[later].many && later != trigger { return fail(format!("stage `{}` is folded and cannot cite `{}` as its cause: a fold has no one event to take causes from", stage.name, link.stage)); }
+                    if stages[later].optional && !stages[earlier].optional { return fail(format!("stage `{}` is found from the causes of optional stage `{}`, so it must be optional too", link.stage, stage.name)); }
+                }
                 stages[earlier].links.push(Link { later, kind: link.kind, minutes: link.minutes });
             }
         }
 
         stages[trigger].path = Path::Trigger;
         for index in 0..trigger {
-            let known = |variable: usize| self.binders[variable].is_some_and(|binder| binder > index);
+            let known = |variable: usize| self.firm_binders[variable].is_some_and(|binder| binder > index);
             let cause = stages[index].links.iter().filter(|link| matches!(link.kind, LinkKind::Because | LinkKind::DirectlyBecause)).min_by_key(|link| (link.later, link.kind == LinkKind::Because))
                 .map(|link| if link.kind == LinkKind::DirectlyBecause { Path::DirectCauses(link.later) } else { Path::Ancestors(link.later) });
             let path = match cause {
@@ -254,6 +314,7 @@ impl Compiler<'_> {
             for text in &stage.filters {
                 let mut needs = index;
                 let expr = self.filter(text, Some(index), &mut stages, None, &mut needs).map_err(|error| StoryError(format!("stage `{}` filter `{text}`: {}", stage.name, error.0)))?;
+                if needs != index && stages[index].soft(index == trigger) { return fail(format!("stage `{}` filter `{text}` reads what only the stages before it bind; a stage that may be absent or is a fold is decided as it is found", stage.name)); }
                 stages[needs].decides.push(filters.len());
                 filters.push(Filter { stage: index, expr, source: text.clone() });
             }
@@ -266,6 +327,7 @@ impl Compiler<'_> {
             let between = [&negative.between[0], &negative.between[1]].map(|boundary| index_of(boundary));
             let [Some(from), Some(to)] = between else { return fail(format!("unless `{name}` lies between stages that do not exist")); };
             if from >= to { return fail(format!("unless `{name}` lies between stages that are out of order")); }
+            if let Some(soft) = [from, to].into_iter().find(|boundary| stages[*boundary].soft(*boundary == trigger)) { return fail(format!("unless `{name}` lies between stage `{}`, which may be absent or is a fold", stages[soft].name)); }
             let mut stage = self.stage(&negative.stage)?;
             if stage.kinds.is_empty() { return fail(format!("unless `{name}` needs a kind")); }
             for (bind, names) in stage.binds.iter_mut().zip(&negative.stage.binds) { self.declare(bind, &stage.fields, name, &names.variables, None)?; }
@@ -284,8 +346,47 @@ impl Compiler<'_> {
             let variable = bound(&entry.variable)?;
             let domain = entry.as_domain.as_ref().map(|name| self.program.domain_id(name).ok_or_else(|| StoryError(format!("cast `{}` is read as unknown domain `{name}`", entry.variable)))).transpose()?;
             if let (Some(domain), Type::Id(actual)) = (domain, self.variables[variable].1) && domain != actual { return fail(format!("cast `{}` is read as a domain it is not", entry.variable)); }
+            if self.firm_binders[variable].is_none() { return fail(format!("cast `{}` is bound only by an optional or folded stage, so a match might lack it", entry.variable)); }
             cast.push((variable, domain));
         }
+        let mut roles = Vec::new();
+        for role in &source.roles {
+            if role.name.is_empty() || roles.iter().any(|known: &Role| known.name == role.name) { return fail(format!("has an empty or repeated role `{}`", role.name)); }
+            let variable = bound(&role.variable)?;
+            let firm = self.firm_binders[variable].is_some();
+            let stage = match role.many {
+                Some(shown) => {
+                    if shown == 0 { return fail(format!("role `{}` is a roster of none", role.name)); }
+                    let fold = self.binding[variable].iter().next().copied().filter(|stage| self.binding[variable].len() == 1 && stages[*stage].many && stages[*stage].roster == Some(variable));
+                    Some(fold.ok_or_else(|| StoryError(format!("roster `{}` must be bound by one folded stage and by no other", role.name)))?)
+                }
+                None => None,
+            };
+            if role.many.is_some() && role.optional { return fail(format!("role `{}` is a roster, which may be empty without being optional", role.name)); }
+            if role.many.is_none() && role.optional && firm { return fail(format!("role `{}` is optional, but `{}` is bound by a stage every match has", role.name, role.variable)); }
+            if role.many.is_none() && !role.optional && !firm { return fail(format!("role `{}` is bound only by an optional or folded stage; mark it optional", role.name)); }
+            roles.push(Role { name: role.name.clone(), variable, optional: role.optional, many: role.many, stage });
+        }
+        if !roles.is_empty() {
+            let identity = if source.identity.is_empty() { roles.iter().filter(|role| role.many.is_none() && !role.optional).map(|role| role.variable).collect::<Vec<_>>() }
+                else { source.identity.iter().map(|name| bound(name)).collect::<Result<Vec<_>, _>>()? };
+            for variable in &identity {
+                if self.firm_binders[*variable].is_none() || roles.iter().any(|role| role.variable == *variable && (role.many.is_some() || role.optional)) { return fail(format!("`{}` cannot be the identity of a shape: a match might lack it or it is a roster", self.variables[*variable].0)); }
+            }
+            if identity.is_empty() { return fail("has no role that every match has to be its identity".into()); }
+            cast = identity.iter().map(|variable| (*variable, None)).collect();
+        } else if !source.identity.is_empty() || source.episode_gap_minutes.is_some() || stages.iter().any(|stage| stage.many) {
+            return fail("folds matches into episodes and so needs its parts named with `role`".into());
+        }
+        let episode = match (source.episode_gap_minutes, stages[trigger].many) {
+            (Some(gap_minutes), true) => {
+                if source.cooldown_minutes != 0 { return fail("has an episode gap and a cooldown; an episode ends by its gap".into()); }
+                Some(Episode { gap_minutes })
+            }
+            (None, false) => None,
+            (Some(_), false) => return fail("has an episode gap, and its last stage folds nothing: mark the last stage `many`".into()),
+            (None, true) => return fail("folds its last stage, which needs an episode gap to say when an episode ends".into()),
+        };
         let tally = source.tally.as_ref().map(|tally| -> Result<Tally, StoryError> {
             if tally.per.is_empty() || tally.at_least == 0 { return fail("a tally needs a key and a positive threshold".into()); }
             let keyed = |name: &String| { let variable = bound(name)?; if self.variables[variable].1.keys() { Ok(variable) } else { fail(format!("`{name}` is a number, and a tally is kept and counted by ids")) } };
@@ -299,18 +400,26 @@ impl Compiler<'_> {
         for (index, stage) in stages.iter_mut().enumerate() { stage.settled = identity.iter().all(|variable| self.binders[*variable].is_some_and(|binder| binder > index)); }
 
         let told = source.told.iter().map(|line| {
-            let of = line.of.iter().map(|name| bound(name).and_then(|variable| if cast.iter().any(|(member, _)| *member == variable) { Ok(variable) } else { fail(format!("a line is told of `{name}`, who is not in the cast")) })).collect::<Result<Vec<_>, _>>()?;
+            let of = line.of.iter().map(|name| bound(name).and_then(|variable| if cast.iter().any(|(member, _)| *member == variable) || roles.iter().any(|role| role.variable == variable && role.many.is_none()) { Ok(variable) } else { fail(format!("a line is told of `{name}`, who is not in the cast")) })).collect::<Result<Vec<_>, _>>()?;
             if of.is_empty() { return fail("a told line names nobody it is told of".into()); }
             Ok(ToldLine { of, pieces: self.line(&line.text, tally.as_ref(), true)?, many: line.many.as_deref().map(|many| self.many_line(many)).transpose()? })
         }).collect::<Result<Vec<_>, StoryError>>()?;
         let history = source.history.iter().map(|line| Ok(HistoryLine { chapter: line.chapter, pieces: self.line(&line.text, tally.as_ref(), false)? })).collect::<Result<Vec<_>, StoryError>>()?;
-        Ok(Pattern { variables: self.variables.into_iter().map(|(name, _)| name).collect(), stages, filters, negatives, tally, cast, told, history })
+
+        let form = source.form.unwrap_or(if tally.is_some() { Form::Habit } else if stages.len() == 1 { Form::Moment } else { Form::Episode });
+        if form == Form::Habit && source.episode.is_some() { return fail("is a habit, which is told in the lives it touches and has no card".into()); }
+        let card = match &source.episode {
+            Some(words) => Some(self.card(words, &roles, &mut stages)?),
+            None => None,
+        };
+        if source.family.as_deref() == Some("") { return fail("has an empty family".into()); }
+        Ok(Pattern { variables: self.variables.into_iter().map(|(name, _)| name).collect(), stages, filters, negatives, tally, cast, told, history, form, roles, episode, card })
     }
 
     /// A stage's kinds and the fields its bindings read, before any variable is declared.
     fn stage(&self, source: &StageDef) -> Result<Stage, StoryError> {
         let kinds = source.kinds.iter().map(|name| self.program.kind_id(name).ok_or_else(|| StoryError(format!("stage `{}` names unknown chronicle kind `{name}`", source.name)))).collect::<Result<Vec<_>, _>>()?;
-        let mut stage = Stage { name: source.name.clone(), kinds, fields: Vec::new(), binds: Vec::new(), path: Path::Trigger, links: Vec::new(), decides: Vec::new(), settled: false };
+        let mut stage = Stage { name: source.name.clone(), kinds, fields: Vec::new(), binds: Vec::new(), path: Path::Trigger, links: Vec::new(), decides: Vec::new(), settled: false, optional: source.optional, many: source.many, phase: source.phase, roster: None };
         let mut bound = BTreeSet::new();
         for bind in &source.binds {
             if !bound.insert(&bind.field) { return fail(format!("stage `{}` binds `{}` twice", source.name, bind.field)); }
@@ -322,7 +431,7 @@ impl Compiler<'_> {
 
     /// Finds or adds a field the stage reads. A stage of several kinds reads a field only
     /// if each kind has it with one type; a stage of no kind reads only what every event has.
-    fn field(&self, stage: &mut Stage, name: &str) -> Result<Option<usize>, StoryError> {
+    pub(crate) fn field(&self, stage: &mut Stage, name: &str) -> Result<Option<usize>, StoryError> {
         if let Some(index) = stage.fields.iter().position(|(known, ..)| known == name) { return Ok(Some(index)); }
         let common = match name { "event" => Some((Access::Event, Type::Event)), "time" => Some((Access::Time, Type::Number)), "place" => self.program.domain_id("location").map(|domain| (Access::Place, Type::Id(domain))), _ => None };
         let (value_type, accesses) = if let Some((access, value_type)) = common { (value_type, vec![access; stage.kinds.len().max(1)]) } else {
@@ -355,11 +464,16 @@ impl Compiler<'_> {
                 if self.variables[variable].1 == Type::Any { self.variables[variable].1 = value_type; }
                 variable
             }
-            None => { self.variables.push((name.to_owned(), value_type)); self.binders.push(None); self.variables.len() - 1 }
+            None => { self.variables.push((name.to_owned(), value_type)); self.binders.push(None); self.firm_binders.push(None); self.binding.push(BTreeSet::new()); self.variables.len() - 1 }
         };
         match binder {
-            Some(stage) => self.binders[variable] = self.binders[variable].max(Some(stage)),
-            None if self.binders[variable].is_none() => return fail(format!("`{name}` is used by an unless stage but bound by no stage")),
+            Some(stage) => {
+                self.binders[variable] = self.binders[variable].max(Some(stage));
+                self.binding[variable].insert(stage);
+                let source = &self.source.stages[stage];
+                if !(source.optional || (source.many && stage + 1 != self.source.stages.len())) { self.firm_binders[variable] = self.firm_binders[variable].max(Some(stage)); }
+            }
+            None if self.firm_binders[variable].is_none() => return fail(format!("`{name}` is used by an unless stage but bound by no stage every match has")),
             None => {}
         }
         Ok(variable)
@@ -430,6 +544,7 @@ impl Compiler<'_> {
                 if let Some((stage, field)) = name.split_once('.') {
                     let index = stages.iter().position(|candidate| candidate.name == stage).ok_or_else(|| StoryError(format!("`{name}` reads a stage that does not exist")))?;
                     let field = self.field(&mut stages[index], field)?.ok_or_else(|| StoryError(format!("`{name}` reads a field stage `{stage}` does not have")))?;
+                    if stages[index].soft(index + 1 == stages.len()) && own != Some(index) { return fail(format!("`{name}` reads stage `{stage}`, which may be absent or is a fold; only that stage's own filters can read it")); }
                     *needs = (*needs).min(index);
                     return Ok((Expr::Field { stage: Some(index), field }, stages[index].fields[field].1));
                 }
@@ -438,7 +553,13 @@ impl Compiler<'_> {
                 let stage = match trying { Some(stage) => &mut **stage, None => &mut stages[own.expect("a positive filter has its stage")] };
                 if let Some(field) = self.field(stage, name)? { return Ok((Expr::Field { stage: of, field }, stage.fields[field].1)); }
                 let variable = self.variables.iter().position(|(known, _)| known == name).ok_or_else(|| StoryError(format!("`{name}` is neither a field of this stage nor a variable")))?;
-                *needs = (*needs).min(self.binders[variable].ok_or_else(|| StoryError(format!("`{name}` is bound by no stage")))?);
+                let binder = self.binders[variable].ok_or_else(|| StoryError(format!("`{name}` is bound by no stage")))?;
+                let binder = match self.firm_binders[variable] {
+                    Some(firm) => firm,
+                    None if own.is_some_and(|own| trying.is_none() && self.binding[variable].contains(&own)) => binder,
+                    None => return fail(format!("`{name}` is bound only by optional or folded stages, so only their own filters can read it")),
+                };
+                *needs = (*needs).min(binder);
                 Ok((Expr::Var(variable), self.variables[variable].1))
             }
             Source::Call { name, args } => {
@@ -536,6 +657,8 @@ impl Program {
                 Path::Lookup { field, var } => format!("events with {} = {}", stage.fields[*field].0, pattern.variables[*var]),
             };
             let mut clauses = binds(stage);
+            if stage.optional { clauses.push("optional: a match without it is the same match".to_owned()); }
+            if stage.many { clauses.push(format!("folded: every event that fits{}", stage.roster.map_or_else(String::new, |variable| format!(", roster of {}", pattern.variables[variable])))); }
             clauses.extend(stage.links.iter().map(|link| match link.kind {
                 LinkKind::After => format!("at least {} minutes before {}", link.minutes, pattern.stages[link.later].name),
                 LinkKind::Within => format!("at most {} minutes before {}", link.minutes, pattern.stages[link.later].name),
@@ -556,7 +679,13 @@ impl Program {
             out.push_str(&format!("  tally    {} per {} at least {}{}\n", tally.distinct.as_ref().map_or_else(|| "instances".to_owned(), |variable| format!("distinct {variable}")), tally.per.join(", "), tally.at_least,
                 tally.span_minutes.map_or_else(String::new, |minutes| format!(" within {minutes} minutes"))));
         }
-        out.push_str(&format!("  cast {}\n", source.cast.iter().map(|cast| cast.variable.as_str()).collect::<Vec<_>>().join(", ")));
+        if pattern.roles.is_empty() {
+            out.push_str(&format!("  cast {}\n", source.cast.iter().map(|cast| cast.variable.as_str()).collect::<Vec<_>>().join(", ")));
+        } else {
+            out.push_str(&format!("  roles {}\n", pattern.roles.iter().map(|role| format!("{} = {}{}", role.name, pattern.variables[role.variable], if role.many.is_some() { " (roster)" } else if role.optional { " (optional)" } else { "" })).collect::<Vec<_>>().join(", ")));
+            out.push_str(&format!("  identity {}\n", pattern.cast.iter().map(|(variable, _)| pattern.variables[*variable].as_str()).collect::<Vec<_>>().join(", ")));
+        }
+        if let Some(episode) = &pattern.episode { out.push_str(&format!("  one episode while its identity recurs within {} days\n", episode.gap_minutes / 1440)); }
         Ok(out)
     }
 }

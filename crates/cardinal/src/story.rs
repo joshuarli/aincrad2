@@ -6,7 +6,7 @@ use hashbrown::HashMap;
 use std::path::{Path, PathBuf};
 use a2_base::{SimTime, ids::EventId};
 use a2_content::{ChronicleDomain, ChronicleValueType, Content, FactType, ItemKind};
-use a2_story::{BindDef, CastDef, Chapter, ConstantDef, DomainId, EntityId, Event, FieldDef, HistoryDef, LinkDef, LinkKind, NegativeDef, PatternDef, Program, ProgramDef, SchemaDef, StageDef, StoryPack, TableDef, TallyDef, ToldDef, Value, ValueType};
+use a2_story::{BeatDef, BindDef, CastDef, Chapter, ConstantDef, DomainId, EntityId, EpisodeDef, Event, FieldDef, Form, Glue, HistoryDef, LinkDef, LinkKind, NegativeDef, OutcomeDef, OutcomeWhen, PatternDef, Phase, Program, ProgramDef, RoleDef, SchemaDef, StageDef, StoryPack, TableDef, TallyDef, ToldDef, Value, ValueType, WhyDef, WhyKind};
 use crate::{Error, Result, kdl::Node, source::{self, Facet, SourceNode, children, integer, string}};
 
 /// Compiles the observation half of the content into its independent story pack. The
@@ -21,10 +21,12 @@ pub fn compile(tree: &Path, overlays: &[PathBuf], world: &Content) -> Result<Sto
     }
     let mut patterns = Vec::new();
     let mut fixtures = Vec::new();
+    let mut glue = None;
     for source in authored.iter().chain(&tried) {
         match source.category() {
             "storylet" => patterns.push(parse_pattern(source)?),
             "fixture" => fixtures.push(source),
+            "words" => if glue.replace(parse_glue(source)?).is_some() { return Err(source.error("the pack's words for cards are declared once")); },
             other => return Err(source.error(format!("unknown story declaration `{other}`"))),
         }
     }
@@ -38,25 +40,165 @@ pub fn compile(tree: &Path, overlays: &[PathBuf], world: &Content) -> Result<Sto
         kind:kind.name.clone(),caused:kind.schema.caused,
         fields:kind.schema.roles.iter().map(|role|field(&role.name,role.value_type,role.optional)).chain(kind.schema.fields.iter().map(|slot|field(&slot.name,slot.value_type,slot.optional))).collect(),
     }).collect();
-    let definition = ProgramDef { domains: ChronicleDomain::ALL.iter().map(|(_, name)| (*name).to_owned()).collect(), constants: constants(world), schemas, tables: tables(world), patterns };
+    let definition = ProgramDef { domains: ChronicleDomain::ALL.iter().map(|(_, name)| (*name).to_owned()).collect(), constants: constants(world), schemas, tables: tables(world), patterns, glue: glue.unwrap_or_default() };
     let program = Program::build(definition.clone()).map_err(Error::new)?;
+    let telling = Telling::read(tree)?;
+    for source in authored.iter().chain(&tried).filter(|source| source.category() == "storylet") { check_words(source, world, &program, &telling)?; }
     for source in &fixtures { check_fixture(source, world, &program)?; }
     for source in authored.iter().filter(|source| source.category() == "storylet") {
         let proven = |clause: &str| fixtures.iter().any(|fixture| string(&fixture.node, 0) == string(&source.node, 0) && children(&fixture.node).iter().any(|node| node.name() == clause));
         if !proven("expect") || !proven("miss") { return Err(source.error("a storylet enters the pack with a fixture that expects a match and one that names what a near miss lacked")); }
+        let name = string(&source.node, 0).unwrap_or_default();
+        let pattern = program.pattern_id(name).map(|index| &program.definition.patterns[usize::from(index)]);
+        if let Some(episode) = pattern.and_then(|pattern| pattern.episode.as_ref()) {
+            if !proven("expect-lead") { return Err(source.error("an episode enters the pack with its golden words: a fixture that says its lead with `expect-lead`")); }
+            if episode.whys.iter().any(|why| why.kind != WhyKind::Motive) && !proven("miss-why") { return Err(source.error("an episode that gives a precedent or circumstance enters the pack with a fixture that names where it must not be told: `miss-why`")); }
+        }
     }
     Ok(StoryPack { world_fingerprint: world.fingerprint(), definition })
 }
 
+/// The words cards are glued with: how a gap between events is said, how a roster runs over and how the day is divided.
+fn parse_glue(source: &SourceNode) -> Result<Glue> {
+    let mut glue = Glue::default();
+    for node in children(&source.node) {
+        let text = || { validate_string_args(source, node, 1, 1, &[], false)?; Ok::<String, Error>(string(node, 0).expect("validated").to_owned()) };
+        match node.name() {
+            "same-day" => glue.same_day = text()?,
+            "one-day" => glue.one_day = text()?,
+            "days" => glue.days = text()?,
+            "day-after" => glue.day_after = text()?,
+            "days-after" => glue.days_after = text()?,
+            "more" => glue.more = text()?,
+            "separator" => glue.separator = text()?,
+            "last-separator" => glue.last_separator = text()?,
+            "day-part" => {
+                validate_shape(source, node, 2, 2, &[], false)?;
+                let hour = integer(node, 0).and_then(|hour| u8::try_from(hour).ok()).ok_or_else(|| source.error("a part of the day begins at an hour from 0 to 23"))?;
+                let words = string(node, 1).filter(|words| !words.is_empty()).ok_or_else(|| source.error("a part of the day has words"))?;
+                glue.day_parts.push((hour, words.to_owned()));
+            }
+            other => return Err(source.error(format!("unknown word for cards `{other}`"))),
+        }
+    }
+    Ok(glue)
+}
+
+/// What the telling pack says of each chronicle kind, read from its source: the words of each wording and the frame of the kind.
+struct Telling { sentences: BTreeMap<String, String>, frames: BTreeMap<String, String>, present: bool }
+
+impl Telling {
+    fn read(tree: &Path) -> Result<Self> {
+        let mut telling = Telling { sentences: BTreeMap::new(), frames: BTreeMap::new(), present: false };
+        for file in source::read_facet(tree, Facet::Telling)? {
+            for node in file.nodes.iter().filter(|source| source.category() == "sentence") {
+                let (Some(kind), Some(words)) = (string(&node.node, 0), string(&node.node, 1)) else { continue; };
+                telling.present = true;
+                telling.sentences.insert(kind.to_owned(), words.to_owned());
+                if let Some(frame) = node.node.prop("frame").and_then(|value| value.as_string()) { telling.frames.insert(kind.to_owned(), frame.to_owned()); }
+            }
+        }
+        Ok(telling)
+    }
+
+    /// Every wording of a kind: its own sentence, and `<kind>-2` and on.
+    fn wordings<'a>(&'a self, kind: &'a str) -> impl Iterator<Item = &'a String> {
+        self.sentences.iter().filter(move |(name, _)| name.as_str() == kind || name.strip_prefix(kind).and_then(|rest| rest.strip_prefix('-')).is_some_and(|rest| !rest.is_empty() && rest.chars().all(|character| character.is_ascii_digit()))).map(|(_, words)| words)
+    }
+}
+
+/// A line with its tokens and spans taken out, to compare what is said and not who it is said of.
+fn skeleton(text: &str) -> String {
+    let mut out = String::new();
+    let mut depth = 0usize;
+    for character in text.chars() {
+        match character {
+            '{' => { if depth == 0 { out.push('_'); } depth += 1; }
+            '}' => depth = depth.saturating_sub(1),
+            _ if depth > 0 => {}
+            other => out.push(other),
+        }
+    }
+    out.to_lowercase().split_whitespace().collect::<Vec<_>>().join(" ").trim_matches(|character: char| !character.is_alphanumeric() && character != '_').to_owned()
+}
+
+/// The checks on an episode's words that need the telling pack: a lead is more than the chronicle's sentence for one of its events,
+/// and a motive is told only of an event that records why it happened.
+fn check_words(source: &SourceNode, world: &Content, program: &Program, telling: &Telling) -> Result<()> {
+    let name = source.name()?;
+    let Some(pattern) = program.pattern_id(name).map(|index| &program.definition.patterns[usize::from(index)]) else { return Ok(()); };
+    let Some(episode) = &pattern.episode else { return Ok(()); };
+    if !telling.present { return Ok(()); }
+    let lead = skeleton(&episode.lead);
+    for stage in &pattern.stages {
+        for kind in &stage.kinds {
+            if telling.wordings(kind).any(|words| skeleton(words) == lead) {
+                return Err(source.error(format!("lead restates the chronicle's own sentence for `{kind}`; a lead says who, what, where and when across the episode")));
+            }
+        }
+    }
+    for why in episode.whys.iter().filter(|why| why.kind == WhyKind::Motive) {
+        let stage = match &why.from { Some(from) => pattern.stages.iter().find(|stage| stage.name == *from), None => pattern.stages.last() };
+        for kind in stage.into_iter().flat_map(|stage| &stage.kinds) {
+            let records_why = world.chronicle_kinds.iter().find(|known| known.name == *kind).is_some_and(|known| known.schema.decided_by.is_some())
+                || telling.frames.get(kind).is_some_and(|frame| matches!(frame.as_str(), "chose" | "answered" | "acted"));
+            if !records_why { return Err(source.error(format!("a motive is told of `{kind}`, which records no reason of its own: it is only ever an ambient intention, or something that befell"))); }
+        }
+    }
+    Ok(())
+}
+
 fn parse_pattern(source: &SourceNode) -> Result<PatternDef> {
     validate_shape(source,&source.node,1,1,&[],true)?;
-    let mut pattern = PatternDef { name: source.name()?.to_owned(), stages: Vec::new(), unless: Vec::new(), tally: None, cast: Vec::new(), weight: 0, cooldown_minutes: 0, required: false, told: Vec::new(), history: Vec::new() };
+    let mut pattern = PatternDef { name: source.name()?.to_owned(), ..PatternDef::default() };
     let mut per = Vec::new();
     let (mut distinct, mut at_least, mut span_minutes, mut weight) = (None, None, None, None);
     let mut seen = BTreeSet::new();
+    let mut episode = EpisodeDef::default();
+    let mut has_words = false;
     let number = |node: &Node| u32::try_from(integer(node,0).expect("validated")).map_err(|_|source.error(format!("{} is outside its valid range",node.name())));
     for node in children(&source.node) {
         match node.name() {
+            "form" => { unique_child(source,node,&mut seen)?; validate_string_args(source,node,1,1,&[],false)?; pattern.form=Some(Form::parse(string(node,0).expect("validated")).ok_or_else(||source.error("form is episode, habit or moment"))?); }
+            "family" => { unique_child(source,node,&mut seen)?; validate_string_args(source,node,1,1,&[],false)?; pattern.family=Some(string(node,0).expect("validated").to_owned()); }
+            "stakes" => { unique_child(source,node,&mut seen)?; validate_integer(source,node,false)?; pattern.stakes=u16::try_from(integer(node,0).expect("validated")).map_err(|_|source.error("stakes are points, at most 65535"))?; }
+            "role" => {
+                validate_string_args(source,node,2,2,&[("optional",PropertyType::Bool),("many",PropertyType::Integer)],false)?;
+                let many=node.prop("many").and_then(|value|value.as_integer()).map(|shown|u8::try_from(shown).ok().filter(|shown|*shown>0).ok_or_else(||source.error("a roster shows 1 to 255 names"))).transpose()?;
+                pattern.roles.push(RoleDef { name: string(node,0).expect("validated").to_owned(), variable: string(node,1).expect("validated").to_owned(), optional: node.prop("optional").and_then(|value|value.as_bool()).unwrap_or(false), many });
+            }
+            "identity" => { unique_child(source,node,&mut seen)?; validate_string_args(source,node,1,usize::MAX,&[],false)?; pattern.identity=positional_strings(node).map(str::to_owned).collect(); }
+            "episode-gap" => {
+                unique_child(source,node,&mut seen)?;
+                validate_string_args(source,node,0,0,&[("days",PropertyType::Integer)],false)?;
+                let days=node.prop("days").and_then(|value|value.as_integer()).filter(|days|*days>0).ok_or_else(||source.error("episode-gap needs days=<a positive number>"))?;
+                pattern.episode_gap_minutes=Some(days.checked_mul(1440).and_then(|minutes|u32::try_from(minutes).ok()).ok_or_else(||source.error("episode-gap exceeds simulation time"))?);
+            }
+            "title" | "lead" | "dek" | "why-gap" => {
+                unique_child(source,node,&mut seen)?;
+                validate_string_args(source,node,1,1,&[],false)?;
+                let text=string(node,0).expect("validated").to_owned();
+                has_words=true;
+                match node.name() { "title" => episode.title=text, "lead" => episode.lead=text, "dek" => episode.dek=Some(text), _ => episode.why_gap=Some(text) }
+            }
+            "beat" | "feel" => {
+                validate_string_args(source,node,2,2,&[],false)?;
+                has_words=true;
+                let line=BeatDef { stage: string(node,0).expect("validated").to_owned(), text: string(node,1).expect("validated").to_owned() };
+                if node.name()=="beat" { episode.beats.push(line) } else { episode.feels.push(line) }
+            }
+            "why" => {
+                validate_string_args(source,node,2,2,&[("from",PropertyType::String)],false)?;
+                has_words=true;
+                let kind=WhyKind::parse(string(node,0).expect("validated")).ok_or_else(||source.error("a reason is a motive, a precedent or a circumstance"))?;
+                episode.whys.push(WhyDef { kind, from: node.prop("from").and_then(|value|value.as_string()).map(str::to_owned), text: string(node,1).expect("validated").to_owned() });
+            }
+            "outcome" => {
+                validate_string_args(source,node,2,2,&[],false)?;
+                has_words=true;
+                let when=match string(node,0).expect("validated") { "lapsed" => OutcomeWhen::Lapsed, "open" => OutcomeWhen::Open, stage => OutcomeWhen::Stage(stage.to_owned()) };
+                episode.outcomes.push(OutcomeDef { when, text: string(node,1).expect("validated").to_owned() });
+            }
             "kind" => {
                 unique_child(source,node,&mut seen)?;
                 validate_string_args(source,node,1,1,&[],false)?;
@@ -98,6 +240,10 @@ fn parse_pattern(source: &SourceNode) -> Result<PatternDef> {
     }
     if !seen.contains("kind") { return Err(source.error("story pattern requires kind \"observe\"")); }
     pattern.weight = weight.ok_or_else(|| source.error("story pattern requires weight"))?;
+    if has_words {
+        if episode.lead.is_empty() || episode.title.is_empty() { return Err(source.error("an episode is told with a title and a lead, and neither can be left out")); }
+        pattern.episode = Some(episode);
+    }
     if at_least.is_some() || !per.is_empty() || distinct.is_some() || span_minutes.is_some() {
         pattern.tally = Some(TallyDef { per, distinct, at_least: at_least.ok_or_else(|| source.error("a tally requires at-least"))?, span_minutes });
     }
@@ -107,11 +253,14 @@ fn parse_pattern(source: &SourceNode) -> Result<PatternDef> {
 fn parse_stage(source: &SourceNode, node: &Node, negative: bool) -> Result<(StageDef,Option<[String;2]>)> {
     validate_shape(source,node,1,1,&[],true)?;
     let name = string(node, 0).filter(|name|!name.is_empty()).ok_or_else(|| source.error(format!("{} requires a name", node.name())))?.to_owned();
-    let mut stage = StageDef { name, kinds: Vec::new(), binds: Vec::new(), filters: Vec::new(), links: Vec::new() };
+    let mut stage = StageDef { name, ..StageDef::default() };
     let mut between=None;
     for clause in children(node) {
         let first = || string(clause,0).expect("validated").to_owned();
         match clause.name() {
+            "phase" if !negative => { validate_string_args(source,clause,1,1,&[],false)?; stage.phase=Some(Phase::parse(&first()).ok_or_else(||source.error("a phase is setup, act, complication, turn, resolution, aftermath or feeling"))?); }
+            "optional" if !negative => { validate_shape(source,clause,0,0,&[],false)?; stage.optional=true; }
+            "many" if !negative => { validate_shape(source,clause,0,0,&[],false)?; stage.many=true; }
             "kind" => { validate_string_args(source,clause,1,usize::MAX,&[],false)?; stage.kinds.extend(positional_strings(clause).map(str::to_owned)); }
             "bind" => {
                 validate_string_args(source,clause,2,usize::MAX,&[],false)?;
@@ -141,7 +290,7 @@ fn parse_stage(source: &SourceNode, node: &Node, negative: bool) -> Result<(Stag
 }
 
 #[derive(Clone,Copy)]
-enum PropertyType { Integer, String }
+enum PropertyType { Integer, String, Bool }
 
 fn validate_shape(source:&SourceNode,node:&Node,min:usize,max:usize,properties:&[(&str,PropertyType)],nested:bool)->Result<()> {
     let positional=node.entries().iter().filter(|entry|entry.name().is_none()).count();
@@ -153,7 +302,7 @@ fn validate_shape(source:&SourceNode,node:&Node,min:usize,max:usize,properties:&
         if !seen.insert(name) { return Err(source.error(format!("duplicate property {name} on {}",node.name()))); }
         let kind=properties.iter().find(|(known,_)|*known==name).map(|(_,kind)|*kind).ok_or_else(||source.error(format!("unknown property {name} on {}",node.name())))?;
         if matches!(kind,PropertyType::Integer)&&matches!(entry.value(),crate::kdl::Value::UnsignedInteger(_)) {return Err(source.error(format!("{name} on {} is outside the signed integer range",node.name())));}
-        let valid=match kind { PropertyType::Integer=>entry.value().as_integer().is_some(),PropertyType::String=>entry.value().as_string().is_some() };
+        let valid=match kind { PropertyType::Integer=>entry.value().as_integer().is_some(),PropertyType::String=>entry.value().as_string().is_some(),PropertyType::Bool=>entry.value().as_bool().is_some() };
         if !valid { return Err(source.error(format!("invalid property type for {name} on {}",node.name()))); }
     }
     Ok(())
@@ -177,7 +326,8 @@ fn positional_strings(node:&Node)->impl Iterator<Item=&str> {
 }
 
 fn unique_child(source:&SourceNode,node:&Node,seen:&mut std::collections::BTreeSet<&'static str>)->Result<()> {
-    let name=match node.name() { "kind"=>"kind","distinct"=>"distinct","at-least"=>"at-least","span-days"=>"span-days","weight"=>"weight","cooldown-minutes"=>"cooldown-minutes","required"=>"required",_=>unreachable!() };
+    let name=match node.name() { "kind"=>"kind","distinct"=>"distinct","at-least"=>"at-least","span-days"=>"span-days","weight"=>"weight","cooldown-minutes"=>"cooldown-minutes","required"=>"required",
+        "form"=>"form","family"=>"family","stakes"=>"stakes","identity"=>"identity","episode-gap"=>"episode-gap","title"=>"title","lead"=>"lead","dek"=>"dek","why-gap"=>"why-gap",_=>unreachable!() };
     if !seen.insert(name) { return Err(source.error(format!("story pattern has one {name} field"))); }
     Ok(())
 }
@@ -273,6 +423,7 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
     let mut names = HashMap::new();
     let mut events = Vec::new();
     let (mut expected, mut missed) = (Vec::new(), Vec::new());
+    let (mut leads, mut told_whys, mut missed_whys) = (Vec::new(), Vec::new(), Vec::new());
     for node in children(&source.node) {
         let named = |names: &HashMap<String, u32>, name: &str| names.get(name).copied().map(EventId).ok_or_else(|| source.error(format!("fixture refers to event `{name}` before it happens")));
         match node.name() {
@@ -323,6 +474,12 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
             }
             "expect" => expected.push((named(&names, string(node, 0).ok_or_else(|| source.error("expect names an event"))?)?, node.entries()[1..].iter().map(|entry| entry.value().clone()).collect::<Vec<_>>())),
             "miss" => missed.push((named(&names, string(node, 0).ok_or_else(|| source.error("miss names an event"))?)?, node.prop("at").and_then(|value| value.as_string()).ok_or_else(|| source.error("miss says at=\"<the clause that stops it>\""))?)),
+            "expect-lead" | "expect-why" => {
+                let event = named(&names, string(node, 0).ok_or_else(|| source.error(format!("{} names an event", node.name())))?)?;
+                let words = string(node, 1).ok_or_else(|| source.error(format!("{} gives the words it must tell", node.name())))?.to_owned();
+                if node.name() == "expect-lead" { leads.push((event, words)); } else { told_whys.push((event, words)); }
+            }
+            "miss-why" => missed_whys.push((named(&names, string(node, 0).ok_or_else(|| source.error("miss-why names an event"))?)?, node.prop("from").and_then(|value| value.as_string()).ok_or_else(|| source.error("miss-why says from=\"<the stage whose reason must not be told>\""))?)),
             other => return Err(source.error(format!("unknown fixture clause `{other}`"))),
         }
     }
@@ -345,7 +502,56 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
             return Err(source.error(format!("`{storylet}` at `{}` was expected to stop at `{at}`, and {}", said(event), if answer.matched { "matched".to_owned() } else { format!("stopped at `{}`: {}", answer.stopped_at.as_deref().unwrap_or("nothing"), answer.detail) })));
         }
     }
+    if (!leads.is_empty() || !told_whys.is_empty() || !missed_whys.is_empty()) && !program.has_card(pattern) { return Err(source.error(format!("`{storylet}` has no episode, so there are no words to expect"))); }
+    if program.has_card(pattern) {
+        let record = FixtureRecord(&events);
+        let card = |matched: &a2_story::StoryMatch| a2_story::Facts { program, pattern, matched, record: &record, visible: u32::try_from(events.len()).expect("a fixture is short"), as_of: events.last().map_or(SimTime::ZERO, |event| event.time) }.card();
+        let name = |value: &Value| fixture_name(program, &events, value);
+        let say = |segs: &[a2_story::Seg]| a2_story::plain(segs, &name, &|event| format!("[{}]", program.definition.schemas[usize::from(events[event.0 as usize].kind.0)].kind), &|_| "[reasons]".to_owned());
+        let at = |event: EventId| matches.iter().find(|matched| matched.completed == event);
+        for (event, golden) in &leads {
+            let matched = at(*event).ok_or_else(|| source.error(format!("expect-lead names `{}`, where `{storylet}` does not match", said(*event))))?;
+            let lead = say(&card(matched).lead);
+            if lead != *golden { return Err(source.error(format!("`{storylet}` tells its lead at `{}` as {lead:?}, and the fixture expects {golden:?}", said(*event)))); }
+        }
+        for (event, golden) in &told_whys {
+            let matched = at(*event).ok_or_else(|| source.error(format!("expect-why names `{}`, where `{storylet}` does not match", said(*event))))?;
+            let card = card(matched);
+            if !card.whys.iter().any(|why| say(&why.segs) == *golden) { return Err(source.error(format!("`{storylet}` at `{}` tells its reasons as {:?}, and the fixture expects {golden:?}", said(*event), card.whys.iter().map(|why| say(&why.segs)).collect::<Vec<_>>()))); }
+        }
+        for (event, from) in &missed_whys {
+            let matched = at(*event).ok_or_else(|| source.error(format!("miss-why names `{}`, where `{storylet}` does not match", said(*event))))?;
+            let stage = program.stage_names(pattern).iter().position(|stage| stage == from).ok_or_else(|| source.error(format!("miss-why names unknown stage `{from}`")))?;
+            if card(matched).whys.iter().any(|why| why.from == stage) { return Err(source.error(format!("`{storylet}` at `{}` tells a reason from `{from}`, which the fixture says it must not", said(*event)))); }
+        }
+    }
     Ok(())
+}
+
+/// A fixture's chronicle, for telling a card without a world.
+struct FixtureRecord<'a>(&'a [Event]);
+
+impl a2_story::Record for FixtureRecord<'_> {
+    fn event(&self, id: EventId) -> Event { self.0[id.0 as usize].clone() }
+}
+
+/// How a fixture names a value in a golden line: people by number (`p3`), what the pack names by its name, numbers as they are.
+fn fixture_name(program: &Program, events: &[Event], value: &Value) -> String {
+    match value {
+        Value::Number(number) => number.to_string(),
+        Value::Bool(truth) => truth.to_string(),
+        Value::Event(event) => events.get(event.0 as usize).map_or_else(|| "?".to_owned(), |event| program.definition.schemas[usize::from(event.kind.0)].kind.clone()),
+        Value::Fact(parts) => parts.iter().map(|part| fixture_name(program, events, part)).collect::<Vec<_>>().join(" "),
+        Value::Group(members) => members.iter().map(|member| fixture_name(program, events, &Value::Entity(*member))).collect::<Vec<_>>().join(", "),
+        Value::Entity(entity) => {
+            let domain = &program.definition.domains[usize::from(entity.domain.0)];
+            match program.definition.constants.iter().find(|constant| constant.domain == *domain && constant.id == entity.id) {
+                Some(constant) => constant.name.clone(),
+                None if domain == "person" => format!("p{}", entity.id),
+                None => format!("{domain}#{}", entity.id),
+            }
+        }
+    }
 }
 
 #[cfg(test)]

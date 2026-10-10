@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use hashbrown::{HashMap, HashSet};
 use a2_base::ids::EventId;
 use serde::Serialize;
-use crate::{StoryError, build::{Access, Bind, CAUSE_DEPTH, Expr, Op, Path, Pattern, Program, Stage, Tally, Type}, model::*};
+use crate::{StoryError, build::{Access, Bind, CAUSE_DEPTH, Episode, Expr, Op, Path, Pattern, Program, Stage, Tally, Type}, model::*};
 
 type Env = Vec<Option<Value>>;
 const UNBOUND: u32 = u32::MAX;
@@ -19,7 +19,7 @@ struct Index<'a> {
     keyed: HashMap<(KindId, Access), HashMap<Value, Vec<u32>>>,
 }
 
-fn read(event: &Event, access: Access) -> Option<Value> {
+pub(crate) fn read(event: &Event, access: Access) -> Option<Value> {
     match access {
         Access::Event => Some(Value::Event(event.id)),
         Access::Time => i32::try_from(event.time.0).ok().map(Value::Number),
@@ -115,7 +115,18 @@ pub struct WhyNot { pub event: EventId, pub matched: bool, pub stopped_at: Optio
 /// Where a search for one trigger got furthest before it failed.
 struct Trace { depth: usize, stopped_at: String, nearest: Option<EventId>, detail: String }
 
-struct Instance { env: Env, events: Vec<u32> }
+/// An event a folded stage found, and the value its roster variable took there.
+#[derive(Clone)]
+struct FoldHit { event: u32, value: Option<Value> }
+
+/// One way a pattern completed. `events` holds each stage's event, and `UNBOUND` for an optional stage that was
+/// absent; a folded stage stands there by its earliest event and keeps all its hits in `folds`.
+struct Instance { env: Env, events: Vec<u32>, folds: Vec<Vec<FoldHit>> }
+
+/// The event of the nearest stage after `at` that was found: every stage before it must come earlier.
+fn before(bound: &[u32], at: usize) -> u32 {
+    bound[at + 1..].iter().copied().find(|event| *event != UNBOUND).expect("the trigger is bound before any earlier stage")
+}
 
 struct Search<'a> {
     program: &'a Program,
@@ -199,9 +210,11 @@ impl<'a> Search<'a> {
     /// The events that could be stage `at`, latest first.
     fn candidates(&self, at: usize, env: &Env, bound: &[u32]) -> Vec<u32> {
         let stage = &self.pattern.stages[at];
-        let before = bound[at + 1];
+        let before = before(bound, at);
         let mut found = match &stage.path {
             Path::Trigger => unreachable!("only the last stage is a trigger"),
+            // A stage found from the causes of an optional stage that was absent has nothing to be found from.
+            Path::DirectCauses(later) | Path::Ancestors(later) if bound[*later] == UNBOUND => Vec::new(),
             Path::DirectCauses(later) => { let mut causes: Vec<_> = self.index.event(bound[*later]).causes.iter().map(|cause| self.index.position(*cause)).collect(); causes.sort_unstable(); causes }
             Path::Ancestors(later) => { let mut causes = self.index.ancestors(bound[*later]); causes.reverse(); causes }
             Path::Lookup { field, var } => env[*var].as_ref().map_or_else(Vec::new, |key| self.index.keyed(stage, *field, key, None, before)),
@@ -211,12 +224,12 @@ impl<'a> Search<'a> {
         found
     }
 
-    /// Tries one event as stage `at`, and through it every earlier stage. Says whether
-    /// any instance was completed.
-    fn stage(&mut self, at: usize, event: u32, env: &Env, bound: &mut [u32], out: &mut Vec<Instance>) -> bool {
+    /// Whether an event can be stage `at` as far as the stages after it go: every link to a later stage that was found.
+    fn links_hold(&mut self, at: usize, event: u32, bound: &[u32]) -> bool {
         let (pattern, index) = (self.pattern, self.index);
         let (stage, depth) = (&pattern.stages[at], pattern.stages.len() - at);
         for link in &stage.links {
+            if bound[link.later] == UNBOUND { continue; }
             let (earlier, later) = (index.event(event), index.event(bound[link.later]));
             let gap = later.time.0 - earlier.time.0;
             let holds = match link.kind {
@@ -235,31 +248,90 @@ impl<'a> Search<'a> {
                 return false;
             }
         }
+        true
+    }
+
+    /// Every environment in which an event is stage `at`: its links to the later stages hold and its bindings agree with what is bound.
+    fn admit(&mut self, at: usize, event: u32, env: &Env, bound: &[u32]) -> Vec<Env> {
+        let (pattern, index) = (self.pattern, self.index);
+        let (stage, depth) = (&pattern.stages[at], pattern.stages.len() - at);
+        if !self.links_hold(at, event, bound) { return Vec::new(); }
         let mut envs = vec![env.clone()];
         for bind in &stage.binds {
             envs = self.apply(stage, bind, index.event(event), envs);
-            if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} is not {}", stage.fields[bind.field].0, bind.vars.iter().map(|variable| pattern.variables[*variable].as_str()).collect::<Vec<_>>().join(", "))); return false; }
+            if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} is not {}", stage.fields[bind.field].0, bind.vars.iter().map(|variable| pattern.variables[*variable].as_str()).collect::<Vec<_>>().join(", "))); return envs; }
         }
+        envs
+    }
+
+    /// Whether an environment satisfies the filters decided once stage `at` is bound.
+    fn decided(&mut self, at: usize, env: &Env, bound: &[u32]) -> bool {
+        let (pattern, depth) = (self.pattern, self.pattern.stages.len() - at);
+        for filter in &pattern.stages[at].decides {
+            let filter = &pattern.filters[*filter];
+            if self.value(&filter.expr, env, bound, None) != Some(Value::Bool(true)) { self.note(depth, &pattern.stages[filter.stage].name, Some(bound[filter.stage]), || format!("where {}", filter.source)); return false; }
+        }
+        true
+    }
+
+    /// Tries one event as stage `at`, and through it every earlier stage. Says whether
+    /// any instance was completed.
+    fn stage(&mut self, at: usize, event: u32, env: &Env, bound: &mut [u32], folds: &mut Vec<Vec<FoldHit>>, out: &mut Vec<Instance>) -> bool {
+        let envs = self.admit(at, event, env, bound);
         bound[at] = event;
         let mut found = false;
-        'envs: for env in envs {
-            for filter in &stage.decides {
-                let filter = &pattern.filters[*filter];
-                if self.value(&filter.expr, &env, bound, None) != Some(Value::Bool(true)) { self.note(depth, &pattern.stages[filter.stage].name, Some(bound[filter.stage]), || format!("where {}", filter.source)); continue 'envs; }
-            }
-            if at == 0 { found |= self.complete(&env, bound, out); continue; }
-            let candidates = self.candidates(at - 1, &env, bound);
-            if candidates.is_empty() { self.note(depth + 1, &pattern.stages[at - 1].name, None, || "no candidate".to_owned()); }
-            for candidate in candidates {
-                // Once the identity is fixed, the latest earlier events that complete it are the match.
-                if self.stage(at - 1, candidate, &env, bound, out) { found = true; if pattern.stages[at - 1].settled { break; } }
-            }
+        for env in envs {
+            if !self.decided(at, &env, bound) { continue; }
+            found |= if at == 0 { self.complete(&env, bound, folds, out) } else { self.earlier(at - 1, &env, bound, folds, out) };
         }
         bound[at] = UNBOUND;
         found
     }
 
-    fn complete(&mut self, env: &Env, bound: &[u32], out: &mut Vec<Instance>) -> bool {
+    /// Finds stage `at` and every stage before it, given the stages after it. A folded stage takes every event that fits; an
+    /// optional one is left out of a match that has nothing to put there.
+    fn earlier(&mut self, at: usize, env: &Env, bound: &mut [u32], folds: &mut Vec<Vec<FoldHit>>, out: &mut Vec<Instance>) -> bool {
+        let (pattern, depth) = (self.pattern, self.pattern.stages.len() - at);
+        let stage = &pattern.stages[at];
+        let mut found = false;
+        if stage.many {
+            let hits = self.fold(at, env, bound);
+            if hits.is_empty() { self.note(depth, &stage.name, None, || "no candidate".to_owned()); }
+            if hits.is_empty() && !stage.optional { return false; }
+            bound[at] = hits.iter().map(|hit| hit.event).min().unwrap_or(UNBOUND);
+            folds[at] = hits;
+            found = if at == 0 { self.complete(env, bound, folds, out) } else { self.earlier(at - 1, env, bound, folds, out) };
+            bound[at] = UNBOUND;
+            folds[at] = Vec::new();
+            return found;
+        }
+        let candidates = self.candidates(at, env, bound);
+        if candidates.is_empty() { self.note(depth, &stage.name, None, || "no candidate".to_owned()); }
+        for candidate in candidates {
+            // Once the identity is fixed, the latest earlier events that complete it are the match.
+            if self.stage(at, candidate, env, bound, folds, out) { found = true; if stage.settled { break; } }
+        }
+        if !found && stage.optional {
+            bound[at] = UNBOUND;
+            found = if at == 0 { self.complete(env, bound, folds, out) } else { self.earlier(at - 1, env, bound, folds, out) };
+        }
+        found
+    }
+
+    /// Every event that fits a folded stage, latest first, with the roster variable's value at each.
+    fn fold(&mut self, at: usize, env: &Env, bound: &mut [u32]) -> Vec<FoldHit> {
+        let roster = self.pattern.stages[at].roster;
+        let mut hits = Vec::new();
+        for event in self.candidates(at, env, bound) {
+            let envs = self.admit(at, event, env, bound);
+            bound[at] = event;
+            for env in envs { if self.decided(at, &env, bound) { hits.push(FoldHit { event, value: roster.and_then(|variable| env[variable].clone()) }); } }
+            bound[at] = UNBOUND;
+        }
+        hits
+    }
+
+    fn complete(&mut self, env: &Env, bound: &[u32], folds: &[Vec<FoldHit>], out: &mut Vec<Instance>) -> bool {
         let (pattern, index) = (self.pattern, self.index);
         for negative in &pattern.negatives {
             let Path::Lookup { field, var } = &negative.stage.path else { unreachable!("a negative stage is looked up") };
@@ -277,7 +349,7 @@ impl<'a> Search<'a> {
         }
         // A cast member read as a domain is one only where the value turned out to be of it.
         if pattern.cast.iter().any(|(variable, domain)| domain.is_some_and(|domain| !matches!(&env[*variable], Some(Value::Entity(entity)) if entity.domain == domain))) { return false; }
-        out.push(Instance { env: env.clone(), events: bound.to_vec() });
+        out.push(Instance { env: env.clone(), events: bound.to_vec(), folds: folds.to_vec() });
         true
     }
 
@@ -292,7 +364,7 @@ impl<'a> Search<'a> {
         for event in triggers {
             let mut found = Vec::new();
             self.trace = None;
-            self.stage(trigger, event, given, &mut vec![UNBOUND; pattern.stages.len()], &mut found);
+            self.stage(trigger, event, given, &mut vec![UNBOUND; pattern.stages.len()], &mut vec![Vec::new(); pattern.stages.len()], &mut found);
             each(event, self.trace.take());
             // Stable, so of two bindings with one identity the one found first, from the latest events, is kept.
             found.sort_by_cached_key(|instance| identity(pattern, &instance.env));
@@ -339,8 +411,47 @@ fn tally(pattern: &Pattern, tally: &Tally, number: u16, index: &Index<'_>, insta
         evidence.dedup();
         let values = instance.env.iter().enumerate().map(|(variable, value)| value.clone().filter(|_| tally.per.contains(&variable))).collect();
         matches.push(StoryMatch { pattern: number, cast: pattern.cast.iter().map(|(variable, _)| instance.env[*variable].clone().expect("the cast is part of the key")).collect(), values,
-            completed: index.event(trigger).id, evidence: evidence.into_iter().map(|event| index.event(event).id).collect(), repeat: false });
+            completed: index.event(trigger).id, evidence: evidence.into_iter().map(|event| index.event(event).id).collect(), repeat: false, stage_events: Vec::new(), folds: Vec::new() });
         latched.insert(key, trigger);
+    }
+    matches
+}
+
+/// A match from the instance that first completes it. A folded stage keeps every event it found, earliest first.
+fn staged(pattern: &Pattern, number: u16, index: &Index<'_>, instance: Instance) -> StoryMatch {
+    let stage_events: Vec<Option<EventId>> = instance.events.iter().map(|event| (*event != UNBOUND).then(|| index.event(*event).id)).collect();
+    let folds = instance.folds.iter().enumerate().filter(|(_, hits)| !hits.is_empty()).map(|(stage, hits)| {
+        let mut hits: Vec<&FoldHit> = hits.iter().collect();
+        hits.sort_by_key(|hit| hit.event);
+        Fold { stage: u16::try_from(stage).expect("a pattern has few stages"), entries: hits.into_iter().map(|hit| (index.event(hit.event).id, hit.value.clone())).collect() }
+    }).collect();
+    StoryMatch {
+        pattern: number, cast: identity(pattern, &instance.env), completed: index.event(*instance.events.last().expect("an instance has its trigger")).id,
+        evidence: stage_events.iter().flatten().copied().collect(), stage_events, folds, values: instance.env, repeat: false,
+    }
+}
+
+/// Folds the instances of an episode into one match each: instances of one identity, each within the gap of the one before it,
+/// are one episode that began at the first, and the last stage's events are folded into it.
+fn episodes(pattern: &Pattern, episode: &Episode, number: u16, index: &Index<'_>, instances: Vec<Instance>) -> Vec<StoryMatch> {
+    let trigger = pattern.stages.len() - 1;
+    let mut matches: Vec<StoryMatch> = Vec::new();
+    let mut open = HashMap::<Vec<Value>, (usize, u32)>::new();
+    for instance in instances {
+        let key = identity(pattern, &instance.env);
+        let event = index.event(*instance.events.last().expect("an instance has its trigger"));
+        let value = pattern.stages[trigger].roster.and_then(|variable| instance.env[variable].clone());
+        if let Some((at, last)) = open.get_mut(&key) && event.time.0 - *last <= episode.gap_minutes {
+            let fold = matches[*at].folds.iter_mut().find(|fold| usize::from(fold.stage) == trigger).expect("an episode folds its last stage");
+            fold.entries.push((event.id, value));
+            *last = event.time.0;
+            continue;
+        }
+        let mut found = staged(pattern, number, index, instance);
+        found.folds.retain(|fold| usize::from(fold.stage) != trigger);
+        found.folds.push(Fold { stage: u16::try_from(trigger).expect("a pattern has few stages"), entries: vec![(event.id, value)] });
+        open.insert(key, (matches.len(), event.time.0));
+        matches.push(found);
     }
     matches
 }
@@ -348,10 +459,8 @@ fn tally(pattern: &Pattern, tally: &Tally, number: u16, index: &Index<'_>, insta
 fn matches_of(program: &Program, number: u16, index: &Index<'_>, instances: Vec<Instance>, progress: &mut HashMap<u32, Progress>) -> Vec<StoryMatch> {
     let pattern = &program.patterns[usize::from(number)];
     if let Some(counted) = &pattern.tally { return tally(pattern, counted, number, index, instances, progress); }
-    instances.into_iter().map(|instance| StoryMatch {
-        pattern: number, cast: identity(pattern, &instance.env), completed: index.event(*instance.events.last().expect("an instance has its trigger")).id,
-        evidence: instance.events.iter().map(|event| index.event(*event).id).collect(), values: instance.env, repeat: false,
-    }).collect()
+    if let Some(episode) = &pattern.episode { return episodes(pattern, episode, number, index, instances); }
+    instances.into_iter().map(|instance| staged(pattern, number, index, instance)).collect()
 }
 
 /// Rebuilds every match from a whole chronicle. Events must be in chronicle order, each
@@ -370,6 +479,8 @@ pub fn recognise(program: &Program, events: &[Event]) -> Result<Vec<StoryMatch>,
     // completed less than the storylet's cooldown before it.
     let mut told = HashMap::<(u16, Vec<Value>), u32>::new();
     for matched in &mut matches {
+        // An episode ends by its gap, and folds what repeats it.
+        if program.patterns[usize::from(matched.pattern)].episode.is_some() { continue; }
         let time = index.event(index.position(matched.completed)).time.0;
         let key = (matched.pattern, matched.cast.clone());
         matched.repeat = told.get(&key).is_some_and(|last| time - last < program.definition.patterns[usize::from(matched.pattern)].cooldown_minutes);
@@ -395,11 +506,16 @@ impl Program {
         let mut traces = Vec::new();
         let instances = search.instances(&given, |event, trace| traces.push((event, trace)));
         let mut progress = HashMap::new();
-        let matched: HashSet<EventId> = matches_of(self, number, &index, instances, &mut progress).into_iter().map(|matched| matched.completed).collect();
+        let found = matches_of(self, number, &index, instances, &mut progress);
+        let matched: HashSet<EventId> = found.iter().map(|matched| matched.completed).collect();
+        // The events an episode folded in are matches of it, but not where it began.
+        let folded: HashMap<EventId, EventId> = found.iter().flat_map(|matched| matched.folds.iter().filter(|fold| usize::from(fold.stage) + 1 == pattern.stages.len() && pattern.episode.is_some())
+            .flat_map(move |fold| fold.entries.iter().skip(1).map(move |(event, _)| (*event, matched.completed)))).collect();
         let source = &self.definition.patterns[usize::from(number)];
         Ok(traces.into_iter().map(|(at, trace)| {
             let event = index.event(at).id;
             if matched.contains(&event) { return WhyNot { event, matched: true, stopped_at: None, nearest: None, detail: "matched".into() }; }
+            if let Some(began) = folded.get(&event) { return WhyNot { event, matched: false, stopped_at: Some("episode".into()), nearest: Some(*began), detail: format!("one more of the episode that began at event {}", began.0) }; }
             match (progress.get(&at), trace) {
                 (Some(Progress::Latched(first)), _) => WhyNot { event, matched: false, stopped_at: Some("tally".into()), nearest: Some(index.event(*first).id), detail: "its key had already matched".into() },
                 (Some(Progress::Counted(count)), _) => { let tally = source.tally.as_ref().expect("only a tally counts"); WhyNot { event, matched: false, stopped_at: Some("tally".into()), nearest: None, detail: format!("{count} of {} {}", tally.at_least, if tally.distinct.is_some() { "distinct" } else { "instances" }) } }
