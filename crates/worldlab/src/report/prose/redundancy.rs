@@ -11,7 +11,7 @@ use super::surfaces::{Rendered,Surface,LIBRARY};
 use super::table::{Cell,Report,Row};
 use super::text::{self,Names};
 
-fn is_heading(block:&Block)->bool {matches!(block.tag.as_str(),"h1"|"h2"|"h3"|"h4"|"h5"|"h6"|"summary")}
+fn is_heading(block:&Block)->bool {matches!(block.tag.as_str(),"h1"|"h2"|"h3"|"h4"|"h5"|"h6")}
 
 /// The surfaces of a tab's reading column, in the order the page has them.
 fn page_surfaces<'r>(rendered:&'r Rendered,tab:&str)->impl Iterator<Item=&'r Surface> {

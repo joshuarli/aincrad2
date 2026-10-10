@@ -81,7 +81,7 @@ fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_a
     let route=sheet.split("<h3>The route</h3><figure class=\"route\">").nth(1).expect("the sheet draws the route").split("</figure>").next().unwrap();
     assert_eq!(route.matches("class=\"tl-mark route-stop\"").count(),3,"out from the town, the boss's room, and home: {route}");
     assert!(route.contains("data-ground=\"boss\"")&&route.contains("<circle class=\"tl-boss\"")&&route.contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\""),"{route}");
-    assert!(sheet.find("<h3>The route</h3>").unwrap()<sheet.find("<summary>The log, line by line (").expect("the log waits behind a disclosure"));
+    assert!(sheet.find("<h3>The route</h3>").unwrap()<sheet.find("<h3>The log, line by line (").expect("the log follows the route"));
     assert!(said.contains(&format!("Raid on {boss} set out from")));assert!(said.contains(&format!("and brought down {}, having got as far as",saved.content.bosses[0].name)));
     for fact in ["Set outDay 3 · 19:20","Out for5 hours","Went3 people","Came back3 of 3","Lostnobody","Fights1 won (1 kept)","1,800 XP · 699 col (600 XP and 233 col a head)"] {assert!(said.contains(fact),"{fact}: {said}");}
     assert_eq!(summary_fights(&sheet),[1,0,0,0]);

@@ -4,7 +4,7 @@
 //! term of the rules each have an explanation, and almost none is read on its own: a reader
 //! meets a technique with the weapon family that grants it, a natural weapon with the creature
 //! that carries it, a status among the words the rules use. So the explanation is kept in the
-//! sheet it belongs under, one disclosure to a term, and what is stored under the term's own
+//! sheet it belongs under, one block to a term, and what is stored under the term's own
 //! key is its tooltip and the name of that sheet. A mention still says the term's line on hover;
 //! a click opens the sheet it is folded into at the term.
 //!
@@ -103,7 +103,7 @@ impl Ctx<'_> {
         Entry {kind:"glossary",eyebrow:"Glossary".into(),title:part.title().into(),tip:String::new(),body,attrs:self.data("size","sheet")}
     }
 
-    /// The terms folded into one sheet, as the disclosures that end it.
+    /// The terms folded into one sheet, as the blocks that end it.
     pub(super) fn folded_section(&self,parent:Ref,mut folds:Vec<Fold>)->String {
         folds.sort_by(|a,b|(&a.eyebrow,&a.title,&a.key).cmp(&(&b.eyebrow,&b.title,&b.key)));
         let mut groups:Vec<(String,Vec<Fold>)>=Vec::new();

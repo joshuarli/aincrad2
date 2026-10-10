@@ -416,10 +416,9 @@ struct Blow {
     calculation: Value,
 }
 
-/// A sentence as a step: the sentence and nothing after it, expandable in place when it
-/// has a calculation behind it. A sentence that tells several blows, whether one move
-/// reaching several targets or a series of attacks, opens each calculation under whoever
-/// that blow targeted.
+/// A sentence as a step: the sentence, then the calculation behind it when it has one. A sentence
+/// that tells several blows, whether one move reaching several targets or a series of attacks,
+/// shows each calculation under whoever that blow targeted.
 fn step(reading: &Reading<'_>, sentence: &Sentence, index: usize, accounts: &Accounts, tick_gap: u32, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links, templates: &dyn Templates) -> String {
     let source = reading.source;
     let beat = &reading.beats[sentence.beat as usize];
@@ -456,7 +455,7 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, index: usize, accounts: &Acc
 fn tick_spacing(ticks: u32) -> u32 { ticks.min(8) * 4 }
 
 /// The fragment: a non-repeating headline and one
-/// continuous timeline whose strikes open onto their calculation.
+/// continuous timeline whose strikes carry their calculation under them.
 pub fn sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links) -> String {
     sheet_with_templates(reading, viewpoint, links, built_in())
 }
@@ -466,8 +465,8 @@ pub fn sheet_with_templates(reading: &Reading<'_>, viewpoint: Viewpoint, links: 
     render_sheet(reading, viewpoint, links, links, templates)
 }
 
-/// The same fight sheet, leaving world references in expandable calculations keyed until
-/// their hit opens. The page's reader replaces those markers with the ordinary links.
+/// The same fight sheet, leaving world references in calculations keyed until the page builds the
+/// sheet. The page's reader replaces those markers with the ordinary links.
 pub fn sheet_deferred(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn DeferredLinks) -> String {
     sheet_deferred_with_templates(reading, viewpoint, links, built_in())
 }

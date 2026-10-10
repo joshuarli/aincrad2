@@ -15,11 +15,11 @@
 {% endmacro %}
 
 <p class="lede">{{ lede }}</p>
-{# What is above the lowest grade is shown; the rest is one line that opens. #}
+{# What is above the lowest grade, then the lowest grade. #}
 {% if good %}<h3>What they made</h3>{{ made_table(good) }}{% endif %}
 {% if poor %}
     {% if not good %}<h3>What they made</h3><p class="note">Nothing above the lowest grade.</p>{% endif %}
-    <details class="more"><summary>{{ poor_count }} of the lowest grade</summary>{{ made_table(poor) }}</details>
+    <h4>{{ poor_count }} of the lowest grade</h4>{{ made_table(poor) }}
 {% endif %}
 {% if not good and not poor and unexplained %}<p class="note">The run holds none of it piece by piece: what was made was used up, or was never followed. The figures above are the run's own count.</p>{% endif %}
 {{ facts(own, "wide") }}

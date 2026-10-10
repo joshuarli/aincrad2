@@ -135,7 +135,7 @@ impl<'a> Ctx<'a> {
         let mut choice=None;
         if !decision.options.is_empty() {
             let chosen=decision.method.and_then(|method|decision.options.iter().find(|option|option.id==method.0));
-            // In words first: what was chosen over what, how clearly, and what decided it. The figures wait behind the disclosure.
+            // In words first: what was chosen over what, how clearly, and what decided it. The figures follow.
             let who=self.label(Ref::Player(decision.player));
             let mut said=vec![self.say_plain("why-row-had-open-the-first-thing",&[("{time}",(capital(&when_said(decision.time))).to_string()),("{who}",(who).to_string()),("{courses}",(plural(i64::from(decision.open),"course","courses")).to_string()),("{id}",(chosen.map_or(String::new(),|chosen|format!(" and chose to {}",self.bold(self.method(chosen.id))))).to_string()),("{action}",(action_said(self,&decision.action)).to_string())])];
             let mut figures=Vec::new();
@@ -400,7 +400,7 @@ impl<'a> Ctx<'a> {
             (None,_)=>unreachable!("a belief is held"),
         });}
         // The decisions of the half day before, earliest first, and the first that was close.
-        // In words: whether any of them was a near thing. The table of them waits behind the disclosure.
+        // In words: whether any of them was a near thing. The table of them follows.
         let close_said=match story.close.map(|index|story.chain[index]) {
             Some(decision)=>{
                 let other=decision.runner_up().expect("a close call has a next best");

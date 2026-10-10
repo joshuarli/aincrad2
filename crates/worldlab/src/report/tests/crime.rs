@@ -5,9 +5,18 @@ use a2_sim::crime::{BribeAgreement,CrimeRecord,Posting};
 use a2_sim::state::{CPhase,Commitment};
 use a2_sim::violence::{ViolenceKind,ViolenceRecord};
 
-/// One part of the ledger as the page writes it, from its disclosure to the end of it.
+/// One part of the ledger as the page writes it, from its heading to the end of the block that holds it.
 fn part<'a>(html:&'a str,key:&str)->&'a str {
-    html.split(&format!("<details class=\"crime-part\" data-part=\"{key}\"")).nth(1).unwrap_or_else(||panic!("no {key} part")).split("</details>").next().unwrap()
+    let rest=html.split(&format!("<div class=\"crime-part\" data-part=\"{key}\"")).nth(1).unwrap_or_else(||panic!("no {key} part"));
+    let (mut depth,mut end)=(1,0);
+    while depth>0 {
+        let close=end+rest[end..].find("</div>").expect("a part closes");
+        match rest[end..close].find("<div") {
+            Some(open)=>{depth+=1;end+=open+"<div".len();},
+            None=>{depth-=1;end=close+"</div>".len();},
+        }
+    }
+    &rest[..end]
 }
 /// The lines of a part as (outcome word, text with links taken away).
 fn lines(part:&str)->Vec<(String,String)> {
@@ -20,7 +29,7 @@ fn happening(saved:&mut SavedRun,day:u32)->a2_base::ids::EventId {
     let kind=saved.content.chronicle_kinds[0].name.clone();
     event(saved,&kind,vec![PlayerId(0)],day*1440)
 }
-fn theft(saved:&mut SavedRun,col:u32,witnesses:Vec<PlayerId>,recognised:bool)->CrimeRecord {
+pub(super) fn theft(saved:&mut SavedRun,col:u32,witnesses:Vec<PlayerId>,recognised:bool)->CrimeRecord {
     // A theft is an event of the theft's kind, which is what the why of a ledger row reads its circumstance from.
     let event=event(saved,"stole",vec![PlayerId(0),PlayerId(1)],3*1440);
     let item=a2_base::ids::ItemId(0);

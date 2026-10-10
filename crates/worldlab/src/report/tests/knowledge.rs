@@ -85,8 +85,8 @@ fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they
             let noted=travels.iter().filter(|travel|held.iter().any(|belief|belief.key==travel.key)&&travel.hearings.iter().any(|hearing|hearing.learner==player.id)).count();
             let dealings=&dealings[player.id.index()];
             let Some(block)=knew(sheet) else {assert!(wrong==0&&noted==0&&dealings.sold.is_empty()&&dealings.told==0);continue;};
-            assert_eq!(block.contains(&format!("{} of note</summary>",super::super::works::plural(i64::try_from(noted).unwrap(),"fact","facts"))),noted>0,"{tab}");
-            assert_eq!(block.contains(&format!("{} {}</summary>",super::super::works::plural(i64::try_from(wrong).unwrap(),"belief","beliefs"),if wrong==1 {"that was wrong"} else {"that were wrong"})),wrong>0,"{tab}: what is false is counted");
+            assert_eq!(block.contains(&format!("{} of note</p>",super::super::works::plural(i64::try_from(noted).unwrap(),"fact","facts"))),noted>0,"{tab}");
+            assert_eq!(block.contains(&format!("{} {}</p>",super::super::works::plural(i64::try_from(wrong).unwrap(),"belief","beliefs"),if wrong==1 {"that was wrong"} else {"that were wrong"})),wrong>0,"{tab}: what is false is counted");
             assert_eq!(block.contains(&format!("Sold {} for ",super::super::works::plural(i64::try_from(dealings.sold.len()).unwrap(),"fact","facts"))),!dealings.sold.is_empty());
             assert_eq!(block.contains("<dt>Told</dt>"),dealings.told>0);
             assert_eq!(block.contains("First of anyone to hold "),!dealings.first.is_empty());

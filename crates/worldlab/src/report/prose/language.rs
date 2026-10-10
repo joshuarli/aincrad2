@@ -24,7 +24,7 @@ fn scope(surface:&Surface,block:&Block)->Scope {
     }
 }
 
-fn is_heading(block:&Block)->bool {matches!(block.tag.as_str(),"h1"|"h2"|"h3"|"h4"|"h5"|"h6"|"summary")}
+fn is_heading(block:&Block)->bool {matches!(block.tag.as_str(),"h1"|"h2"|"h3"|"h4"|"h5"|"h6")}
 
 /// The lines of a life story on a player's sheet: each told sentence of a dated paragraph, and
 /// each line of the nerve list.

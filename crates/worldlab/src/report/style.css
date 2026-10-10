@@ -342,9 +342,8 @@ main > section :is(h3, h4) { margin: var(--space-5) 0 var(--space-2); font: 600 
 .ref:hover { background: color-mix(in srgb, var(--ref) 13%, transparent); text-decoration-color: var(--ref); }
 /* The terms of the rules folded into the sheet they belong under: a disclosure to a term. */
 .folded { margin-top: var(--space-3); }
-.folded > details { border-top: 1px solid var(--line); padding: var(--space-1) 0; }
-.folded > details > summary { cursor: pointer; font-weight: 600; }
-.folded > details[open] > summary { margin-bottom: var(--space-2); }
+.folded > .fold { border-top: 1px solid var(--line); padding: var(--space-2) 0; }
+.folded > .fold > h4 { font-weight: 600; }
 .folded .fold-tip { display: block; font-weight: 400; color: var(--text-muted); }
 /* The reasons behind a line, opened in place under the glyph that asks for them. */
 .why-open { display: block; margin: var(--space-2) 0 var(--space-2) var(--space-4); padding: var(--space-2) var(--space-3); border-left: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--sunken); font-size: var(--text-sm); }
@@ -762,24 +761,22 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
    The columns are flexible boxes that wrap, so a narrow window gets one column with no
    breakpoint of its own. */
 /* The shape every sheet shares: a lede, a row of highlights, then sections each headed by a sentence that
-   makes a claim, with how many things it holds at its right. The first section is open. */
+   makes a claim, with how many things it holds at its right. Every section is shown, flowing down two columns
+   where the sheet is wide enough, so a long sheet shows where it needs summarising. */
 .modal-body .lede { max-width: 46rem; font: var(--text-prose) / 1.5 var(--font-serif); }
 .highlights { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); list-style: none; margin: var(--space-4) 0 0; padding: var(--space-3) 0; border-block: 1px solid var(--line); }
 .highlights li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .hl-label { color: var(--text-muted); font: 600 var(--text-xs) / 1.2 var(--font-serif); text-transform: uppercase; letter-spacing: .04em; }
 .hl-value { font: 600 var(--text-md) / 1.3 var(--font-serif); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .hl-value .ref, .hl-value a { font-weight: 600; }
-details.section { margin-top: var(--space-4); border-top: 1px solid var(--line); }
-details.section > summary { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; font: 600 var(--text-md) / 1.4 var(--font-serif); cursor: pointer; list-style: none; }
-details.section > summary::-webkit-details-marker { display: none; }
-details.section > summary::before { content: "▸"; flex: none; width: 1em; color: var(--text-muted); transition: transform var(--duration-1); }
-details.section[open] > summary::before { transform: rotate(90deg); }
-details.section > summary:hover { color: var(--accent); }
-details.section > summary .lead { flex: 1; min-width: 0; }
-details.section > summary .count { flex: none; padding: 0 .6em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: 600 var(--text-xs) / 1.7 var(--font-serif); font-variant-numeric: tabular-nums; }
-.section-body { padding: var(--space-1) 0 var(--space-4) var(--space-5); }
-.section-body > * + * { margin-top: var(--space-4); }
-.section-body h4 { margin-top: var(--space-4); }
+.sections { columns: 2 26rem; column-gap: var(--space-6); column-rule: 1px solid var(--line); }
+.section { margin-top: var(--space-3); border-top: 1px solid var(--line); }
+.section-head { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-2) 0; font: 600 var(--text-md) / 1.4 var(--font-serif); break-after: avoid; }
+.section-head .lead { flex: 1; min-width: 0; }
+.section-head .count { flex: none; padding: 0 .6em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: 600 var(--text-xs) / 1.7 var(--font-serif); font-variant-numeric: tabular-nums; }
+.section-body { padding: 0 0 var(--space-3); font-size: var(--text-sm); line-height: 1.45; }
+.section-body > * + * { margin-top: var(--space-2); }
+.section-body h4 { margin-top: var(--space-3); }
 /* A life's chapters stand against a gutter of the days they cover. */
 .life .opening { color: var(--text-muted); font-style: italic; }
 .life p.chapter, .nerve > li { position: relative; max-width: 46rem; padding: var(--space-2) 0 var(--space-2) 6.5rem; border-top: 1px solid var(--line); }
@@ -811,11 +808,11 @@ details.section > summary .count { flex: none; padding: 0 .6em; border-radius: v
 .kit-item .ref:hover { background: none; text-decoration: underline; }
 .kit-item .ic { width: 1.5rem; height: 1.5rem; margin: 0; }
 .kit-item small { color: var(--text-muted); font: var(--text-xs) / 1.2 var(--font-serif); font-variant-numeric: tabular-nums; }
-/* What a section keeps out of the way until it is asked for. */
-.more { margin-top: var(--space-3); font: var(--text-sm) / 1.5 var(--font-serif); }
-.more > summary { width: fit-content; color: var(--text-muted); font-weight: 600; cursor: pointer; }
-.more > summary:hover { color: var(--text); }
-.more[open] > summary { margin-bottom: var(--space-2); }
+/* A short list under a line that says what it is, and a table or list that follows its own heading. */
+.rest { margin-top: var(--space-3); font: var(--text-sm) / 1.5 var(--font-serif); }
+.rest-lead { color: var(--text-muted); font-weight: 600; }
+.scores { margin-top: var(--space-3); }
+.scores > h4 { font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--text-muted); }
 .modal-body .empty { color: var(--text-muted); }
 .modal-body .note { margin-bottom: 0; }
 .modal[data-size="wide"] .modal-body { padding: var(--space-5) var(--space-6); }
@@ -970,8 +967,6 @@ details.section > summary .count { flex: none; padding: 0 .6em; border-radius: v
 .roster-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--space-3); align-items: start; }
 .roster-side h4 { margin: 0 0 var(--space-2); font: 600 var(--text-sm) / 1.2 var(--font-serif); color: var(--text-muted); }
 .fighter, .enemy { border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); }
-.hit > summary { list-style: none; cursor: pointer; }
-.hit > summary::-webkit-details-marker { display: none; }
 /* A fighter is a card: who they are and how they stood, their vitality and nerve, what they
    tallied, what they struck with and what was done to them, then how they went in. */
 .fighter { display: grid; gap: var(--space-3); padding: var(--space-3); }
@@ -1023,9 +1018,7 @@ details.section > summary .count { flex: none; padding: 0 .6em; border-radius: v
 .steps > li { position: relative; border-bottom: 1px solid var(--line); }
 .steps > li::before { content: ""; position: absolute; inset: 1.05rem auto auto -1.24rem; width: .38rem; height: .38rem; border: 1px solid color-mix(in srgb, var(--c-battle) 55%, var(--line)); border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 2px var(--surface); }
 .steps > li + li { margin-block-start: var(--tick-space, 0px); }
-.hit > summary, .beat { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: var(--space-1); align-items: baseline; padding: var(--space-2) var(--space-2); border-radius: var(--radius-1); }
-.hit > summary:hover { background: var(--sunken); }
-.hit[open] > summary { background: var(--sunken); }
+.hit > .beat-head, .beat { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: var(--space-1); align-items: baseline; padding: var(--space-2) var(--space-2); border-radius: var(--radius-1); }
 .hit .line, .beat .line { font-size: var(--text-sm); }
 .dmg { --tone: var(--bad); font: 700 var(--text-md) / 1 var(--font-serif); color: var(--tone); font-variant-numeric: tabular-nums; text-align: right; }
 .hit[data-direction="dealt"] .dmg { --tone: var(--good); }
@@ -1480,8 +1473,8 @@ a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 .crime-ledger { margin-top: var(--space-6); }
 .crime-key { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); margin-left: var(--space-2); vertical-align: middle; }
 .crime-part { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 2px solid var(--line-strong); }
-.crime-part > summary { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); font: 600 var(--text-md) / 1.3 var(--font-serif); cursor: pointer; }
-.crime-part > summary small { padding: 0 .6em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: 600 var(--text-xs) / 1.7 var(--font-serif); font-variant-numeric: tabular-nums; }
+.crime-part-head { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); font: 600 var(--text-md) / 1.3 var(--font-serif); }
+.crime-part-head small { padding: 0 .6em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: 600 var(--text-xs) / 1.7 var(--font-serif); font-variant-numeric: tabular-nums; }
 .crime-part h4 { margin-top: var(--space-4); font: 600 var(--text-sm) / 1.3 var(--font-serif); }
 .crime-tally { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin-top: var(--space-3); font: var(--text-xs) / 1.5 var(--font-serif); color: var(--text-muted); }
 .crime-chip { padding: .05em .6em; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-variant-numeric: tabular-nums; }
@@ -1537,7 +1530,7 @@ main > section > h3 { margin-top: var(--space-5); }
 .start-read { font: 600 var(--text-sm) / 1.5 var(--font-serif); }
 .start-note { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
 .key { font: var(--text-xs) / 1.5 var(--font-serif); color: var(--text-muted); }
-.key > summary { width: fit-content; cursor: pointer; font-weight: 600; }
+.key-title { font-weight: 600; }
 .key ul { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); }
 .key .ref, .key .why, .key .chip { pointer-events: none; }
 .modal-body > .key { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px solid var(--line); }
@@ -1597,9 +1590,8 @@ main > section > h3 { margin-top: var(--space-5); }
     /* Chapters flow across pages; a line, a row and a drawing do not split. */
     main > section { break-inside: auto; }
     p, li, tr, figure, .timeline, .tl-lane { break-inside: avoid; }
-    h2, h3, summary { break-after: avoid; }
+    h2, h3 { break-after: avoid; }
     .start .key { display: none; }
-    details > summary { list-style: none; }
 }
 
 /* ── A digest of why ─────────────────────────────────────────────────────── */

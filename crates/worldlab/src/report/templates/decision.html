@@ -1,7 +1,7 @@
 {% from "ui.html" import belief %}
 {#
   What a kept decision weighed. In words first: what was chosen over what, how clearly, and
-  what decided it. The figures wait behind the disclosure. Then the beliefs it rested on.
+  what decided it. The figures follow. Then the beliefs it rested on.
 #}
 {% if choice %}{% set plot = choice.plot %}
     <h3>The choice</h3>
@@ -22,8 +22,8 @@
         <figcaption>How good each course looked to them, better to the right. The filled dot is the one they chose.</figcaption>
     </figure>
     {% endif %}
-    <details class="more">
-        <summary>The scores</summary>
+    <div class="scores">
+        <h4>The scores</h4>
         <p class="note">{{ choice.figures }} Below, the best of the courses with the considerations that counted most in each.</p>
         <div class="tally-scroll">
             <table class="tally-table scored">
@@ -40,7 +40,7 @@
                 </tbody>
             </table>
         </div>
-    </details>
+    </div>
 {% endif %}
 {% if beliefs %}
     <h3>Beliefs acted on</h3>

@@ -95,7 +95,7 @@ test('a term folded into a sheet is found by its own entry and not by the sheet 
     };
     const family = {
         dataset: { title: 'Spear', eyebrow: 'Weapon family', tip: '' },
-        content: element('div', {}, [text('Weapons that share techniques. '), element('details', { 'data-fold': 'move-3' }, [text('Fatal Thrust costs stamina.')])]),
+        content: element('div', {}, [text('Weapons that share techniques. '), element('div', { 'data-fold': 'move-3' }, [text('Fatal Thrust costs stamina.')])]),
     };
     const move = entry('Fatal Thrust', 'Technique', '', 'Strikes for the heart.');
     const search = await createReportSearch(new Map([['family-1', family], ['move-3', move]]));

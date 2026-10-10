@@ -41,11 +41,6 @@
 </ul>
 {% endmacro %}
 
-{# What a section keeps out of the way until it is asked for. #}
-{% macro more(summary) %}
-<details class="more"><summary>{{ summary }}</summary>{{ caller() }}</details>
-{% endmacro %}
-
 {# The tint of something that is to someone's good or ill; nothing for what is neither. #}
 {% macro valence(lean) %}{% if lean %} data-valence="{{ lean }}"{% endif %}{% endmacro %}
 

@@ -733,8 +733,8 @@ fn gazette_rows(ctx:&Ctx,chapter:&Chapter,shown:&mut Shown,chapter_link:&dyn Fn(
     (!rows.is_empty()).then_some(rows)
 }
 
-/// One paragraph of a chapter as markup: its words with their links, the chips its evidence asks for, and the lines behind it when it
-/// is the summary of a disclosure.
+/// One paragraph of a chapter as markup: its words with their links, the chips its evidence asks for, and the lines under it when it
+/// introduces a few more.
 fn paragraph_html(ctx:&Ctx,paragraph:&ChapterParagraph,shown:&mut Shown,chapter_link:&dyn Fn(usize)->Option<String>)->String {
     let lead=paragraph.label.map_or(String::new(),|label|format!("<strong class=\"lead\">{}</strong> ",escape(label)));
     let said=rich_in(ctx,&paragraph.text,chapter_link);
@@ -743,7 +743,7 @@ fn paragraph_html(ctx:&Ctx,paragraph:&ChapterParagraph,shown:&mut Shown,chapter_
     let body=said+&ctx.chips(&paragraph.evidence,shown);
     if paragraph.more.is_empty() {return format!("<p>{lead}{body}</p>");}
     let inside:String=paragraph.more.iter().map(|line|paragraph_html(ctx,line,shown,chapter_link)).collect();
-    format!("<details class=\"more\"><summary>{lead}{body}</summary>{inside}</details>")
+    format!("<div class=\"rest\"><p>{lead}{body}</p>{inside}</div>")
 }
 
 /// A one-tab page of the run as it ended, telling the chapters given.
