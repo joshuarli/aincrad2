@@ -5,8 +5,6 @@ local engineering verification; it does not approve a content rebalance or publi
 deployment. M2–M5 engineering work is complete. Two complete integration gates
 ran; their new defects are fixed and final artifact/recovery checks and isolated
 cost measurements pass. The inherited morale gate remains failed.
-The work-package register is
-[the campaign status](../aincrad2-release-runtime-campaign-status.md).
 
 ## Artifact binding
 

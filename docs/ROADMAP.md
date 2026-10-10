@@ -21,11 +21,11 @@ World qualification and intentional rebalancing remain deferred.
    focused fixes. CI covers
    software correctness, reproducibility and battle checks; it does not execute
    the twenty-seed world qualification below or impose its world-clear rates.
-2. **Release-artifact M1 in Aincrad2 is approved.** Follow
-   [the release-runtime campaign](../aincrad2-release-runtime-campaign.md#6-m1--first-class-release-artifact-consumed-by-worldlab)
-   to freeze the six packs, support source-free execution and retain self-contained
-   saved runs. This is preparation for the port, not a balance campaign. Later
-   scheduler, server and deployment milestones are not prerequisites for it.
+2. **Release-artifact M1 in Aincrad2 is approved.** Freeze the six packs, support
+   source-free execution and retain self-contained saved runs
+   ([RELEASE-FORMAT.md](RELEASE-FORMAT.md)). This is preparation for the port, not a
+   balance campaign. Later scheduler, server and deployment milestones are not
+   prerequisites for it.
 3. **Complete the Goose reimplementation in sibling `../aincrad3`.** Its
    [port plan](../../aincrad3/docs/PORTING.md) and
    [architecture](../../aincrad3/docs/ARCHITECTURE.md) govern the candidate.
