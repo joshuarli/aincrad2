@@ -1372,6 +1372,32 @@ One entry per decision: date, the question, the choice, why, what it costs. Appe
 
 ## 14. Campaign log
 
+### Checkpoint 1: P0 lanes merged (2026-10-09, integrator)
+
+Landed on `main` (merged lane by lane; later rebased by the owner onto their pulled release work, reconciled at
+`614e3076`): P0.0 `Expedition.purpose` (SAVE_FORMAT 60, RUN_FORMAT 18); P0.11 the repaired `worldlab prose` (per tab and
+surface, `--json`, `--dump`); P0.1 to P0.4 threads (clock, titles by role tokens in `thread-title-<kind>`, counts,
+rosters, chips once per section, no cut quotations); P0.5 and P0.6 outings, companies, ties and lives (weddings
+mandatory in lives; `Ended::Quarrel`; `Bond::{Wed,Intimate,DateKept,Steadied}`); P0.7 the what of the first wave of
+kinds plus Cardinal's sentence-completeness check (`unsaid=`, `pending.kdl` burn-down list of 128 kinds,
+`a2-cardinal telling-gaps`); P0.8 and P0.12 false sentences and storylets (see the L3 notes in git history);
+P0.9 and P0.10 sheet text and why sheets (reasons only for `decided-by` kinds). Also a fight-roster fix (a reserve
+never called in has no card). Shared token grammar now lives in `a2_content::telling` (`token_names`, `EVENT_WORDS`)
+and is used by Cardinal and by release validation.
+
+Not delivered from P0, carried forward: biography boss-clear line needs an alive-at check (`biography.rs`);
+"Meanwhile" still fills in chapter order; the grief variant is chosen by presence only, not tie strength;
+`boss-attempt` names no odds (not in the event); ungrouped col figures in `analysis/fields.rs`; plural bugs in
+`board.rs:48` and two fare telling files; gazette "Rambler faded to level 0" lines; 128 kinds in `pending.kdl`.
+Open question for the owner: A10 (every wedding told) conflicts with the old gates "commonest life line <= x%" and
+"no storylet in more than a tenth of lives": 32 of 100 people married in r1 and all say "Married X".
+Known test fallout: `a2-release` `declared_template_alias_records_target_bytes_and_rejects_retargeting` fails with a
+workspace-prefix error in `tools/engine_identity.rs` (comes with the pulled release work, not this campaign).
+The notability test for a death's stakes now follows rarity (the 12-day run has more deaths than the rarity limit).
+
+Wave 2 running: P2 (episodes), P1A (redundancy policy and sheet machinery), SIM-A (C6, C5, C11), and BT (battle
+narration) from wave 0.
+
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before
 and after, the acceptance register with evidence, every unmet gate, and anything the owner must decide.)
