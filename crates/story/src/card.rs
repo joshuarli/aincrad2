@@ -30,7 +30,13 @@ pub enum StageWhat {
 
 /// What must have been found for a span of words to be told.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Guard { Variable(usize), Roster(usize), Stage(usize) }
+pub enum Guard {
+    Variable(usize),
+    Roster(usize),
+    Stage(usize),
+    /// A field of a stage's event that is there and not zero: an amount that was taken, an item that was.
+    Field(usize, usize),
+}
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Part {
@@ -108,8 +114,11 @@ impl Compiler<'_> {
             let slot = Slot::Why(why.kind, from);
             whys.push(PlannedWhy { kind: why.kind, from, parts: compile(&why.text, slot, guards, stages)? });
         }
-        if whys.is_empty() && words.why_gap.is_none() { return fail("gives no reason and does not say what the record lacks: write a `why` or a `why-gap`".into()); }
-        if !whys.is_empty() && words.why_gap.is_some() { return fail("gives a reason and also says the record lacks one".into()); }
+        // A precedent or circumstance is read from earlier events and is there whenever they are; a motive is there only if the event
+        // recorded one. Where nothing is surely there, the card says what the record lacks.
+        let from_events = whys.iter().any(|why| why.kind != WhyKind::Motive);
+        if !from_events && words.why_gap.is_none() { return fail("gives no reason that earlier events supply and does not say what the record lacks: write a precedent, a circumstance or a `why-gap`".into()); }
+        if from_events && words.why_gap.is_some() { return fail("gives a reason from earlier events and also says the record lacks one".into()); }
         if words.why_gap.as_deref().is_some_and(|gap| gap.is_empty() || gap.contains('{')) { return fail("says what the record lacks in plain words, with no tokens".into()); }
         let mut outcomes: Vec<(OutcomeAt, Vec<Part>)> = Vec::new();
         for outcome in &words.outcomes {
@@ -151,7 +160,7 @@ impl Compiler<'_> {
             let token = &rest[open + 1..close];
             if let Some(span) = token.strip_prefix('?') {
                 let (key, words) = span.split_once('|').ok_or_else(|| StoryError(format!("span `{{{token}}}` is written {{?name|words}}")))?;
-                let guard = self.guard(key, roles)?;
+                let guard = self.guard(key, roles, stages)?;
                 guards.push(guard);
                 let inner = self.parts_in(words, slot, guards, roles, stages);
                 guards.pop();
@@ -165,8 +174,13 @@ impl Compiler<'_> {
         Ok(parts)
     }
 
-    fn guard(&self, key: &str, roles: &[Role]) -> Result<Guard, StoryError> {
+    fn guard(&self, key: &str, roles: &[Role], stages: &mut [Stage]) -> Result<Guard, StoryError> {
         if let Some(stage) = self.source.stages.iter().position(|stage| stage.name == key) { return Ok(Guard::Stage(stage)); }
+        if let Some((stage_name, field)) = key.split_once('.') {
+            let stage = self.stage_index(stage_name)?;
+            let field = self.field(&mut stages[stage], field)?.ok_or_else(|| StoryError(format!("span is kept for `{key}`, and stage `{stage_name}` has no such field")))?;
+            return Ok(Guard::Field(stage, field));
+        }
         if let Some(index) = roles.iter().position(|role| role.name == key) {
             return Ok(if roles[index].many.is_some() { Guard::Roster(index) } else { Guard::Variable(roles[index].variable) });
         }

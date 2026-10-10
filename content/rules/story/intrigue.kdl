@@ -6,20 +6,28 @@ pack "story"
 // witnesses after the first fall inside the cooldown as repeats of it.
 storylet "thief-seen" {
     kind "observe"
+    family "crime"
+    stakes 400
     stage "theft" { kind "stole"; bind "thief" "t"; bind "victim" "v"; }
     stage "seen" { kind "caught-stealing"; bind "thief" "t"; bind "witness" "w"; where "ne(t, w)"; directly-because "theft"; }
     cast "t" "v"
     weight 700
     cooldown-minutes 1440
+    title "{t} and the goods taken from {v}"
+    lead "{t} took{?theft.amount| {theft.amount} col}{?theft.thing-kind| a {theft.thing-kind}} from {v} at {theft.place}, and {w} saw it."
+    dek "Seen {seen.since theft}."
+    why "motive" from="theft" "{theft.reasons}"
+    why-gap "Nothing recorded says what drove the theft."
     told "t" "Was seen by {w} with goods taken from {v}." many="Was seen with stolen goods {count} times, the latest on day {last-day}."
     told "v" "Had goods taken by {t}, and {w} saw the thief with them." many="Had goods taken by {others}, {count} times in all, each time seen."
     history "consequences" "{w} saw {t} with goods taken from {v} on day {seen.day}, after the theft on day {theft.day}."
 }
 fixture "thief-seen" {
-    event "theft" kind="stole" day=1 { thief 1; victim 2; thing 0; thing-kind 0; amount 20 }
-    event "seen" kind="caught-stealing" day=1 { thief 1; witness 3; thing 0; thing-kind 0; because "theft" }
-    event "unconnected" kind="caught-stealing" day=1 minute=5 { thief 1; witness 4; thing 0; thing-kind 0 }
+    event "theft" kind="stole" day=1 { thief 1; victim 2; amount 20 }
+    event "seen" kind="caught-stealing" day=1 { thief 1; witness 3; because "theft" }
+    event "unconnected" kind="caught-stealing" day=1 minute=5 { thief 1; witness 4 }
     expect "seen" 1 2
+    expect-lead "seen" "p1 took 20 col from p2 at Town of Beginnings, and p3 saw it."
     miss "unconnected" at="theft"
 }
 

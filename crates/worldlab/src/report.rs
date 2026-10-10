@@ -9,7 +9,7 @@ use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},stories::{Recog
 use a2_base::{SimTime,ids::{BossId,EventId,ExpeditionId,ItemId,LocationId,MonsterId,PlayerId}};
 use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
-use crate::storage::SavedRun;
+use crate::{storage::SavedRun,story_cards};
 mod assets;
 mod anchors;
 mod bands;
@@ -242,6 +242,8 @@ fn recognised(tab:&Tab)->Vec<threads::Story> {
     let mut best=Vec::new();
     for pattern in 0..saved.story.definition.patterns.len() {
         let pattern=u16::try_from(pattern).expect("a story pack's storylets fit their index");
+        // A storylet with an episode is told as cards, below, and not as the one line of its best match.
+        if saved.story_program.has_card(pattern) {continue;}
         let Some(matched)=saved.recognised.matches.iter().filter(|matched|matched.pattern==pattern&&!matched.repeat&&matched.evidence.iter().all(|id|id.index()<saved.world.chronicle.len())&&matched.evidence.iter().any(|id|tab.tells(saved.world.chronicle[id.index()].time)))
             .min_by_key(|matched|(std::cmp::Reverse(weight(matched)),matched.completed,matched.cast.clone())) else{continue;};
         best.push((pattern,matched));
@@ -253,7 +255,17 @@ fn recognised(tab:&Tab)->Vec<threads::Story> {
         if lines.is_empty() {continue;}
         out.push(threads::Story {text:lines.join(" "),evidence:matched.evidence.clone(),weight:weight(matched)});
     }
+    out.extend(carded(tab));
     out
+}
+
+/// The cards of the tab's moment that its chapters and lines can tell, from the one ranked list: each as its lead and dek, resting on the
+/// events it rests on, worth its score.
+fn carded(tab:&Tab)->Vec<threads::Story> {
+    let ranked=story_cards::ranked(&tab.saved,&tab.told.reckoning).expect("the cards of a tab are told");
+    ranked.placed.iter().filter(|placed|matches!(placed.tier,Some(a2_analysis::cards::Tier::A|a2_analysis::cards::Tier::B|a2_analysis::cards::Tier::C)))
+        .map(|placed|{let card=&placed.card;let mut text=tokens(&card.lead);if let Some(dek)=&card.dek {text.push(' ');text.push_str(&tokens(dek));}
+            threads::Story {text,evidence:card.events.clone(),weight:card.score.total}}).collect()
 }
 
 /// The title of the chapter that holds the counts the threads leave out.

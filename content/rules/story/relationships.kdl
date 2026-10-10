@@ -41,12 +41,18 @@ fixture "marriage-declared" {
 // breach is joined to the marriage by the bond both record, once for each place the unfaithful one may stand.
 storylet "vow-broken-after-the-wedding" {
     kind "observe"
+    family "love"
+    stakes 700
     stage "wed" { kind "wedding"; bind "first_spouse" "u"; bind "second_spouse" "s"; bind "bond" "b"; where "ne(u, s)"; }
     stage "breach" { kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; bind "bond" "b"; where "ne(l, s)"; }
     unless "breached-already" { kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; bind "bond" "b"; between "wed" "breach"; }
     cast "u" "s" "l"
     weight 900
     cooldown-minutes 20160
+    title "{u}, {s} and the marriage vow"
+    lead "{u} married {s} on day {wed.day}, and {breach.since wed} broke the vow with {l} in {breach.place}."
+    why "motive" from="breach" "{breach.reasons}"
+    why-gap "Nothing recorded says what led them to it."
     told "u" "Broke the marriage vow made with {s} on day {wed.day}, with {l}." many="Broke the marriage vow {count} times, the latest on day {last-day}."
     told "s" "Was married to {u} on day {wed.day}, and the vow was broken with {l}." many="Had the marriage vow broken against them {count} times, the latest on day {last-day}."
     history "consequences" "{u} married {s} on day {wed.day} and broke the vow with {l} on day {breach.day}."
@@ -58,6 +64,7 @@ fixture "vow-broken-after-the-wedding" {
     event "other-marriage" kind="fidelity-breached" day=7 { unfaithful 1; lover 4; bond 1; }
     event "with-the-spouse" kind="fidelity-breached" day=8 { unfaithful 1; lover 2; bond 0; }
     expect "breach" 1 2 3
+    expect-lead "breach" "p1 married p2 on day 1, and four days later broke the vow with p3 in Town of Beginnings."
     miss "again" at="unless breached-already"
     miss "other-marriage" at="wed"
     miss "with-the-spouse" at="breach"
@@ -65,12 +72,18 @@ fixture "vow-broken-after-the-wedding" {
 
 storylet "vow-broken-after-the-wedding-by-the-second-spouse" {
     kind "observe"
+    family "love"
+    stakes 700
     stage "wed" { kind "wedding"; bind "first_spouse" "s"; bind "second_spouse" "u"; bind "bond" "b"; where "ne(u, s)"; }
     stage "breach" { kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; bind "bond" "b"; where "ne(l, s)"; }
     unless "breached-already" { kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; bind "bond" "b"; between "wed" "breach"; }
     cast "u" "s" "l"
     weight 900
     cooldown-minutes 20160
+    title "{u}, {s} and the marriage vow"
+    lead "{u} married {s} on day {wed.day}, and {breach.since wed} broke the vow with {l} in {breach.place}."
+    why "motive" from="breach" "{breach.reasons}"
+    why-gap "Nothing recorded says what led them to it."
     told "u" "Broke the marriage vow made with {s} on day {wed.day}, with {l}." many="Broke the marriage vow {count} times, the latest on day {last-day}."
     told "s" "Was married to {u} on day {wed.day}, and the vow was broken with {l}." many="Had the marriage vow broken against them {count} times, the latest on day {last-day}."
     history "consequences" "{u} married {s} on day {wed.day} and broke the vow with {l} on day {breach.day}."
@@ -82,6 +95,7 @@ fixture "vow-broken-after-the-wedding-by-the-second-spouse" {
     event "other-marriage" kind="fidelity-breached" day=7 { unfaithful 1; lover 4; bond 1; }
     event "with-the-spouse" kind="fidelity-breached" day=8 { unfaithful 1; lover 2; bond 0; }
     expect "breach" 1 2 3
+    expect-lead "breach" "p1 married p2 on day 1, and four days later broke the vow with p3 in Town of Beginnings."
     miss "again" at="unless breached-already"
     miss "other-marriage" at="wed"
     miss "with-the-spouse" at="breach"

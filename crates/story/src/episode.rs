@@ -50,7 +50,7 @@ pub struct CardSegs {
     pub feels: Vec<CardBeat>,
     pub whys: Vec<CardWhy>,
     pub outcome: Option<Vec<Seg>>,
-    /// What the record lacks to say why, when no reason was told.
+    /// What the record lacks to say why, to be told if the teller could give no reason (a motive is given only where one was recorded).
     pub gap: Option<String>,
     /// The phases of the stages that were found.
     pub phases: Vec<Phase>,
@@ -87,6 +87,21 @@ impl Facts<'_> {
         (values, more)
     }
 
+    /// Every value that plays a part in the episode as of now: each role's, and for a roster all of it, not only the names shown.
+    pub fn cast(&self) -> Vec<Value> {
+        // A storylet that names no roles has its cast.
+        let mut cast = if self.pattern().roles.is_empty() { self.matched.cast.clone() } else { Vec::new() };
+        for role in &self.pattern().roles {
+            match role.stage {
+                Some(stage) => cast.extend(self.entries(stage).into_iter().filter_map(|(_, value)| value)),
+                None => cast.extend(self.matched.values[role.variable].clone()),
+            }
+        }
+        cast.sort();
+        cast.dedup();
+        cast
+    }
+
     fn earliest(&self, stage: usize) -> Option<EventId> { self.entries(stage).first().map(|(event, _)| *event) }
 
     /// Every event the card rests on that had happened, each once, in id order.
@@ -104,7 +119,15 @@ impl Facts<'_> {
             Guard::Variable(variable) => self.matched.values[*variable].is_some(),
             Guard::Roster(role) => !self.roster(*role).0.is_empty(),
             Guard::Stage(stage) => self.present(*stage),
+            Guard::Field(stage, field) => self.earliest(*stage).is_some_and(|event| !matches!(self.field(*stage, *field, event), None | Some(Value::Number(0)))),
         }
+    }
+
+    /// A field of a stage's event.
+    fn field(&self, stage: usize, field: usize, event: EventId) -> Option<Value> {
+        let event = self.record.event(event);
+        let stage: &Stage = &self.pattern().stages[stage];
+        read(&event, stage.fields[field].2[stage.kinds.iter().position(|kind| *kind == event.kind).unwrap_or(0)])
     }
 
     fn list(&self, values: Vec<Value>, more: usize, segs: &mut Vec<Seg>) {
@@ -156,15 +179,11 @@ impl Facts<'_> {
             StageWhat::Count => segs.push(Seg::Text(number_word(entries.len()))),
             StageWhat::FirstDay => segs.push(Seg::Text(first.time.day().to_string())),
             StageWhat::LastDay => segs.push(Seg::Text(entries.iter().map(|(event, _)| self.day(*event)).max().unwrap_or(0).to_string())),
-            StageWhat::Field(field) => {
-                let stage: &Stage = &self.pattern().stages[stage];
-                let access = stage.fields[field].2[stage.kinds.iter().position(|kind| *kind == first.kind).unwrap_or(0)];
-                match read(&first, access) {
-                    Some(Value::Number(number)) => segs.push(Seg::Text(number.to_string())),
-                    Some(value) => segs.push(Seg::Value(value)),
-                    None => {}
-                }
-            }
+            StageWhat::Field(field) => match self.field(stage, field, *event) {
+                Some(Value::Number(number)) => segs.push(Seg::Text(number.to_string())),
+                Some(value) => segs.push(Seg::Value(value)),
+                None => {}
+            },
         }
     }
 
@@ -189,7 +208,7 @@ impl Facts<'_> {
             dek: plan.dek.as_ref().map(|dek| tell(dek, outcome.as_deref())),
             beats: plan.beats.iter().filter_map(beat).collect(),
             feels: plan.feels.iter().filter_map(beat).collect(),
-            gap: if whys.is_empty() { plan.why_gap.clone() } else { None },
+            gap: plan.why_gap.clone(),
             whys,
             outcome,
             phases,
