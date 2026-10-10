@@ -1410,6 +1410,8 @@ narration) from wave 0.
 
 ### Work queue (integrator's standing order, updated at every checkpoint)
 
+Standing order (owner, 2026-10-09): do not stop improving until the owner stops the campaign; when the written plan is
+finished, run further read-and-improve rounds (reader lane, then fixes) instead of declaring done.
 Autonomy granted by the owner on 2026-10-09: keep improving beyond the written scope where it serves the brief
 (delightful, curated, grouped, truthful tellings; battle logs terse and varied), never push, never rewrite shared
 history, commit on `main` only after the merged tree compiles and its focused tests pass.
