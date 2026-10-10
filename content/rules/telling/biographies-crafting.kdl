@@ -52,11 +52,3 @@ template "biography-maker-made" {
 template "biography-maker-carried" {
     text "the work carried by {others}"
 }
-template "biography-maker-orders" {
-    text "one of them made to order"
-    many "made to order {times}"
-}
-template "biography-maker-tempered" {
-    text "one weapon tempered for someone else"
-    many "{count} weapons tempered for others"
-}

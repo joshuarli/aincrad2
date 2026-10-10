@@ -44,26 +44,10 @@ template "biography-water-trade-3" { text "The water was their trade: {clauses}.
 template "biography-water-leisure" {
     text "Fished when there was time: {clauses}."
 }
-template "biography-water-hours" {
-    text "one hour by the water"
-    many "{count} hours by the water"
-}
 template "biography-water-caught" {
     text "one fish landed"
     many "{count} fish landed"
 }
 template "biography-water-best" {
     text "the best of them {fish}"
-}
-template "biography-water-sold" {
-    text "one sold for {col} col"
-    many "sold {times} for {col} col"
-}
-template "biography-water-cooks" {
-    text "one passed to someone who cooks"
-    many "passed {times} to those who cook"
-}
-template "biography-water-traded" {
-    text "one traded away"
-    many "traded away {times}"
 }

@@ -18,6 +18,14 @@ pub fn has_quantity_word(line:&str)->bool {
     QUANTITY_WORDS.iter().any(|word|lower.match_indices(word).any(|(at,found)|lower.len()==line.len()&&word_boundary(&lower,at,at+found.len())))
 }
 
+/// Whether a line says a quantity in a word that stands in for a figure its record holds: the fog
+/// of "several conversations" and "hundreds of col". An exact count ("twice", "11 times") is not.
+pub fn has_fog_word(line:&str)->bool {
+    const FOG_WORDS:&[&str]=&["several","many","dozens","hundreds","thousands","again and again"];
+    let lower=line.to_lowercase();
+    FOG_WORDS.iter().any(|word|lower.match_indices(word).any(|(at,found)|lower.len()==line.len()&&word_boundary(&lower,at,at+found.len())))
+}
+
 /// The day a stage line is dated, and the clock it states between the day and the colon:
 /// `Day 22, at midday: ...` is day 22 at midday, `Day 5: ...` is day 5 with no clock.
 pub fn dated(line:&str)->Option<(u32,Option<&str>,&str)> {
@@ -69,6 +77,18 @@ pub fn skeleton(line:&str)->String {
         }
         masked=false;
         out.push_str(&word.to_lowercase());out.push(' ');
+    }
+    out.trim().to_owned()
+}
+
+/// A line's shape with its numbers taken out as well as its names: the figures and the number
+/// words, so that "twice" and "5 times" are one count and two lines that differ only in how many are one line.
+pub fn masked(line:&str)->String {
+    const COUNT_WORDS:&[&str]=&["once","twice","thrice","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+    let mut out=String::new();
+    for word in skeleton(line).split_whitespace() {
+        let bare=word.trim_matches(|letter:char|!letter.is_alphanumeric());
+        if COUNT_WORDS.contains(&bare) {if !out.ends_with('#') {out.push_str("# ");}} else {out.push_str(word);out.push(' ');}
     }
     out.trim().to_owned()
 }
@@ -131,6 +151,12 @@ mod tests {
     fn a_quantity_word_is_found_whole_and_a_word_that_holds_it_is_not() {
         assert!(has_quantity_word("thousands of conversations")&&has_quantity_word("They lost their nerve several times, again and again")&&has_quantity_word("Once, in Tolbana, they won"));
         assert!(!has_quantity_word("a manyfold house and a twiceborn child, someone's stonce")&&!has_quantity_word("fought 5 fights"));
+    }
+
+    #[test]
+    fn fog_is_a_word_for_a_quantity_and_an_exact_count_is_not() {
+        assert!(has_fog_word("Hundreds of conversations")&&has_fog_word("Lost their nerve several times")&&has_fog_word("it came again and again"));
+        assert!(!has_fog_word("Broke their word twice")&&!has_fog_word("Lost money 11 times")&&!has_fog_word("a manyfold house"));
     }
 
     #[test]

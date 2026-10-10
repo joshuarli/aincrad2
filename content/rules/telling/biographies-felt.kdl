@@ -1,0 +1,58 @@
+pack "telling"
+
+// How a person felt, told beside a line of their life only where one event of theirs near it records
+// it. A strain or a break is said "under" its cause and a relief "with" it, so each cause is a noun
+// phrase in the pack's words, written once for every cause of stress and relief the world has.
+template "felt-broke" { text "Their nerve broke there, under {cause}; it left its mark: {mark}." }
+template "felt-held" { text "Their nerve held there, under {cause}." }
+template "felt-mourned" { text "They were mourning {other} at the time." }
+template "felt-strain" { text "By then they were {level}, under {cause}." }
+template "felt-steadied" { text "{other} put heart back into them there." }
+template "felt-eased" { text "Their nerve eased there, with {cause}." }
+template "felt-cause-friend-died" { text "the death of a friend" }
+template "felt-cause-saw-death" { text "the sight of a death" }
+template "felt-cause-near-death" { text "a brush with death" }
+template "felt-cause-betrayed" { text "betrayal" }
+template "felt-cause-debt" { text "debt" }
+template "felt-cause-slept-rough" { text "nights in the open" }
+template "felt-cause-unfed" { text "going unfed" }
+template "felt-cause-craving" { text "craving" }
+template "felt-cause-homesick" { text "homesickness" }
+template "felt-cause-fear" { text "fear" }
+template "felt-cause-alone" { text "being alone" }
+template "felt-cause-sickness" { text "sickness" }
+template "felt-cause-dungeon" { text "the dungeon" }
+template "felt-cause-dark" { text "the dark" }
+template "felt-cause-trap" { text "a trap" }
+template "felt-cause-drink-return" { text "the morning after drink" }
+template "felt-cause-fight" { text "the fight" }
+template "felt-cause-rout" { text "a routed company" }
+template "felt-cause-bath" { text "a bath" }
+template "felt-cause-drink" { text "a drink" }
+template "felt-cause-confiding" { text "someone to confide in" }
+template "felt-cause-wake" { text "a wake" }
+template "felt-cause-camp" { text "a camp" }
+template "felt-cause-quiet-room" { text "a quiet place" }
+template "felt-cause-meal" { text "a good meal" }
+template "felt-cause-remedy" { text "a nerve remedy" }
+template "felt-cause-clear-day" { text "a clear day" }
+template "felt-cause-inspiration" { text "inspiration" }
+template "felt-cause-fishing" { text "fishing" }
+template "felt-cause-meal-out" { text "a meal out" }
+template "felt-cause-evening-drinking" { text "an evening's drinking" }
+template "felt-cause-nap-in-grass" { text "a nap in the grass" }
+template "felt-cause-sparring" { text "sparring" }
+template "felt-cause-dice" { text "dice" }
+template "felt-cause-walk-to-view" { text "a walk to a view" }
+template "felt-cause-reading" { text "reading" }
+template "felt-cause-eating-together" { text "eating together" }
+template "felt-cause-cooking-at-home" { text "cooking at home" }
+template "felt-cause-evening-in" { text "an evening in" }
+template "felt-cause-feasting" { text "a feast" }
+template "felt-cause-having-done-harm" { text "the harm they had done" }
+template "felt-cause-market-browsing" { text "a stroll through the market" }
+template "felt-cause-passed-by-trouble" { text "trouble that passed them by" }
+template "felt-cause-quiz" { text "a quiz night" }
+template "felt-cause-singing" { text "singing" }
+template "felt-cause-storytelling" { text "storytelling" }
+template "felt-cause-tending-plot" { text "tending a plot" }

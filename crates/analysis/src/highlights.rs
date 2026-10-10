@@ -77,6 +77,10 @@ impl Felt {
     pub fn who(self)->PlayerId {
         match self {Self::Strain {who,..}|Self::Broke {who,..}|Self::Held {who,..}|Self::Steadied {who,..}|Self::Eased {who,..}|Self::Mourned {who,..}=>who}
     }
+    /// The cause of stress or relief it was read from, where it has one.
+    pub fn cause(self)->Option<StressCauseId> {
+        match self {Self::Strain {cause,..}|Self::Broke {cause,..}|Self::Held {cause,..}|Self::Eased {cause,..}=>Some(cause),Self::Steadied {..}|Self::Mourned {..}=>None}
+    }
     /// Which is told when more than one is recorded near a line: a break, a hold, a mourning, a level crossed, a heartening, a relief.
     fn rank(self)->u8 {
         match self {Self::Broke {..}=>0,Self::Held {..}=>1,Self::Mourned {..}=>2,Self::Strain {..}=>3,Self::Steadied {..}=>4,Self::Eased {..}=>5}
@@ -91,8 +95,8 @@ pub fn nerve_level(content:&Content,stress:i32)->u8 {
 /// The feeling of `person` recorded close to `anchor`: an event of their own, in the same place or
 /// outing, from `FELT_BEFORE_MINUTES` before it to `FELT_AFTER_MINUTES` after. `own` is every
 /// event of the person's, in chronicle order. Nothing is read from anywhere else, and a person with
-/// no such event has no felt clause.
-pub fn felt_near<'a>(content:&Content,person:PlayerId,own:impl IntoIterator<Item=&'a ChronicleEvent>+Clone,anchor:&ChronicleEvent)->Option<Felt> {
+/// no such event has no felt clause. `sayable` says which feelings the pack has words for.
+pub fn felt_near<'a>(content:&Content,person:PlayerId,own:impl IntoIterator<Item=&'a ChronicleEvent>+Clone,anchor:&ChronicleEvent,sayable:impl Fn(&Felt)->bool)->Option<Felt> {
     let (from,to)=(anchor.time.0.saturating_sub(weigh::FELT_BEFORE_MINUTES),anchor.time.0.saturating_add(weigh::FELT_AFTER_MINUTES));
     let here=|event:&ChronicleEvent|event.id!=anchor.id&&(from..=to).contains(&event.time.0)&&(event.location==anchor.location||event.expedition.is_some()&&event.expedition==anchor.expedition);
     let mut found:Vec<(Felt,SimTime)>=Vec::new();
@@ -114,7 +118,7 @@ pub fn felt_near<'a>(content:&Content,person:PlayerId,own:impl IntoIterator<Item
             }
             _=>None,
         };
-        if let Some(felt)=felt {found.push((felt,event.time));}
+        if let Some(felt)=felt.filter(|felt|sayable(felt)) {found.push((felt,event.time));}
     }
     found.into_iter().min_by_key(|(felt,time)|(felt.rank(),*time,felt.event())).map(|(felt,_)|felt)
 }
@@ -176,14 +180,26 @@ mod tests {
         let elsewhere=at(&content,13,1020,ChronicleName::Broke,&[1],entry,Some(2));
         let late=at(&content,14,1000+weigh::FELT_AFTER_MINUTES+1,ChronicleName::Broke,&[0],entry,Some(3));
         let all=[&anchor,&relief,&broke,&elsewhere,&late];
-        let felt=felt_near(&content,PlayerId(0),all.iter().copied(),&anchor).expect("a break near the anchor is felt");
+        let felt=felt_near(&content,PlayerId(0),all.iter().copied(),&anchor,|_|true).expect("a break near the anchor is felt");
         assert!(matches!(felt,Felt::Broke {who,event,..} if who==PlayerId(0)&&event==EventId(12)),"{felt:?}");
         // Someone else's break, a break outside the window and the anchor itself are no one's feeling.
-        assert_eq!(felt_near(&content,PlayerId(2),all.iter().copied(),&anchor),None);
-        assert_eq!(felt_near(&content,PlayerId(0),[&anchor,&elsewhere,&late],&anchor),None);
+        assert_eq!(felt_near(&content,PlayerId(2),all.iter().copied(),&anchor,|_|true),None);
+        assert_eq!(felt_near(&content,PlayerId(0),[&anchor,&elsewhere,&late],&anchor,|_|true),None);
         assert_eq!(felt.who(),PlayerId(0));
         // The relief alone is felt as itself.
-        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&relief],&anchor),Some(Felt::Eased {event,..}) if event==EventId(11)));
+        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&relief],&anchor,|_|true),Some(Felt::Eased {event,..}) if event==EventId(11)));
+    }
+
+    #[test]
+    fn a_feeling_the_pack_has_no_words_for_is_not_told_and_the_next_one_is() {
+        let (content,_)=world();
+        let entry=i32::from(content.nerve_entries[0].id.0);
+        let anchor=at(&content,30,2000,ChronicleName::BossAttempt,&[0],0,None);
+        let broke=at(&content,31,2010,ChronicleName::Broke,&[0],entry,Some(2));
+        let relief=at(&content,32,2020,ChronicleName::NerveEased,&[0],5,Some(0));
+        let felt=felt_near(&content,PlayerId(0),[&anchor,&broke,&relief],&anchor,|felt|felt.cause()!=Some(StressCauseId(2)));
+        assert!(matches!(felt,Some(Felt::Eased {event,..}) if event==EventId(32)),"{felt:?}");
+        assert_eq!(felt_near(&content,PlayerId(0),[&anchor,&broke,&relief],&anchor,|_|false),None);
     }
 
     #[test]
@@ -192,11 +208,11 @@ mod tests {
         let Some(rung)=content.nerve.levels.iter().map(|level|i32::from(level.at)).find(|at|*at>0) else {return;};
         let anchor=at(&content,20,5000,ChronicleName::Hunt,&[0,1],0,None);
         let lifted=at(&content,21,5010,ChronicleName::Heartened,&[1,0],0,None);
-        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&lifted],&anchor),Some(Felt::Steadied {by,who,..}) if by==PlayerId(1)&&who==PlayerId(0)));
-        assert_eq!(felt_near(&content,PlayerId(1),[&anchor,&lifted],&anchor),None,"whoever lifted another is not the one steadied");
+        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&lifted],&anchor,|_|true),Some(Felt::Steadied {by,who,..}) if by==PlayerId(1)&&who==PlayerId(0)));
+        assert_eq!(felt_near(&content,PlayerId(1),[&anchor,&lifted],&anchor,|_|true),None,"whoever lifted another is not the one steadied");
         let up=at(&content,22,5020,ChronicleName::NerveStrained,&[0],rung,Some(1));
         let same=at(&content,23,5030,ChronicleName::NerveStrained,&[0],rung,Some(1));
-        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&up],&anchor),Some(Felt::Strain {event,..}) if event==EventId(22)));
-        assert_eq!(felt_near(&content,PlayerId(0),[&anchor,&up,&same],&anchor).map(Felt::event),Some(EventId(22)),"the second event stays at the level the first reached");
+        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&up],&anchor,|_|true),Some(Felt::Strain {event,..}) if event==EventId(22)));
+        assert_eq!(felt_near(&content,PlayerId(0),[&anchor,&up,&same],&anchor,|_|true).map(Felt::event),Some(EventId(22)),"the second event stays at the level the first reached");
     }
 }

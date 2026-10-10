@@ -1907,6 +1907,10 @@ pub mod highlights {
     /// What an event of a kind must put at risk for the person it happens to (a life, a limb, a
     /// tie that turned) for their life to tell it whatever else it holds.
     pub const MANDATORY_STAKES: u16 = 700;
+    /// From this much at stake an event is told one by one whatever its score; below it, only if it was notable in its world.
+    pub const MANDATORY_ALWAYS: u16 = 1000;
+    /// How notable (the notability reckoning's total) an event that puts 700 at stake must be to be told one by one.
+    pub const NOTABLE_SCORE: i64 = 300;
     /// The most events a life must tell one by one; the rest of what it must tell is counted in one line.
     pub const MAX_MANDATORY: usize = 4;
     /// The most highlights a life tells in all, those it must tell included.

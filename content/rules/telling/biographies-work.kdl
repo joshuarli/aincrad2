@@ -1,105 +1,92 @@
 pack "telling"
 
-// A working life: what someone's days went on, counted and told once, from the first day
-// of it to the last. Each line is a frame with a row of clauses, and a clause is told
-// only where there is something to count: its `text` is for one of the thing and its
-// `many` for more. The water, the bench, a home and the cup have theirs beside the rest
-// of their words.
+// A working life, told once, from the first day of it to the last. Each line is a frame, and a
+// frame may end on one fact worth a figure: the `{clauses}` of a frame, which is empty or a
+// colon and that fact. Nothing is counted in a word such as "several" or "many": a figure is
+// told where it is the point, and otherwise the frame says what marks the life and no more.
+//
 // The field: where they fought most and beside whom most. The first two are true of
 // anyone who won a fight; each of the others says one thing that marks a way of hunting:
 // more fights won than anyone, one companion in most of them, more run from than won,
 // none run from, one ground only, and no ground for as many as half.
+template "biography-fact-lead" {
+    text ": {fact}"
+}
 template "biography-work-field" {
-    text "Hunted {place} more than anywhere, most often beside {other}: {clauses}."
+    text "Hunted {place} more than anywhere, most often beside {other}{clauses}."
 }
 template "biography-work-field-alone" {
-    text "Hunted {place} more than anywhere, and never beside anyone: {clauses}."
+    text "Hunted {place} more than anywhere, and never beside anyone{clauses}."
 }
 template "biography-work-field-most" {
-    text "Won more fights than anyone else in the world, most of them in {place}: {clauses}."
+    text "Won more fights than anyone else in the world, most of them in {place}{clauses}."
 }
 template "biography-work-field-pair" {
-    text "Went out to {place} beside {other} more often than without: {clauses}."
+    text "Went out to {place} beside {other} more often than without{clauses}."
 }
 template "biography-work-field-ran" {
-    text "Ran from more fights than were won, most of them in {place}: {clauses}."
+    text "Ran from more fights than were won, most of them in {place}{clauses}."
 }
 template "biography-work-field-stood" {
-    text "Hunted {place} and never once ran from a fight: {clauses}."
+    text "Hunted {place} and never once ran from a fight{clauses}."
 }
-template "biography-work-field-stood-2" { text "Hunted {place} and never once ran: {clauses}." }
-template "biography-work-field-stood-3" { text "Hunted {place}, and stood every fight: {clauses}." }
+template "biography-work-field-stood-2" { text "Hunted {place} and never once ran{clauses}." }
+template "biography-work-field-stood-3" { text "Hunted {place}, and stood every fight{clauses}." }
 template "biography-work-field-kept" {
-    text "Hunted {place} and nowhere else: {clauses}."
+    text "Hunted {place} and nowhere else{clauses}."
 }
-template "biography-work-field-kept-2" { text "Kept to {place} for their hunting: {clauses}." }
-template "biography-work-field-kept-3" { text "Their hunting was all in {place}: {clauses}." }
+template "biography-work-field-kept-2" { text "Kept to {place} for their hunting{clauses}." }
+template "biography-work-field-kept-3" { text "Their hunting was all in {place}{clauses}." }
 template "biography-work-field-roamed" {
-    text "Hunted wherever the hunting was, {place} a little more than the rest: {clauses}."
+    text "Hunted wherever the hunting was, {place} a little more than the rest{clauses}."
 }
 template "biography-work-won" {
     text "one fight won"
     many "{count} fights won"
-}
-template "biography-work-fled" {
-    text "one run from"
-    many "run from {times}"
-}
-template "biography-work-laid-up" {
-    text "one spell in bed with wounds"
-    many "{count} spells in bed with wounds"
-}
-template "biography-work-explored" {
-    text "one push into unmapped ground"
-    many "{count} pushes into unmapped ground"
-}
-template "biography-work-loot" {
-    text "one load of loot sold for {col} col"
-    many "{count} loads of loot sold for {col} col"
 }
 // The town: where they talked most and with whom most, and what passed with the talk.
 // The first is true of anyone who talked; the others mark more conversations than
 // anyone, one person in most of them, one town only, a bargain struck, knowledge sold, a
 // guide written, and a life with no fight won in it.
 template "biography-work-talk" {
-    text "Did their talking in {place}, most of it with {other}: {clauses}."
+    text "Did their talking in {place}, most of it with {other}{clauses}."
 }
-template "biography-work-talk-2" { text "Spent their talk in {place}, mostly with {other}: {clauses}." }
-template "biography-work-talk-3" { text "Talked most in {place}, and most with {other}: {clauses}." }
+template "biography-work-talk-2" { text "Spent their talk in {place}, mostly with {other}{clauses}." }
+template "biography-work-talk-3" { text "Talked most in {place}, and most with {other}{clauses}." }
 template "biography-work-talk-most" {
-    text "Talked more than anyone else in the world, mostly in {place} and mostly with {other}: {clauses}."
+    text "Talked more than anyone else in the world, mostly in {place} and mostly with {other}{clauses}."
 }
 template "biography-work-talk-pair" {
-    text "Had more to say to {other} than to everyone else together, in {place}: {clauses}."
+    text "Had more to say to {other} than to everyone else together, in {place}{clauses}."
 }
 template "biography-work-talk-kept" {
-    text "Never talked anywhere but {place}, and most with {other}: {clauses}."
+    text "Never talked anywhere but {place}, and most with {other}{clauses}."
 }
-template "biography-work-talk-kept-2" { text "Talked in {place} and nowhere else, and chiefly with {other}: {clauses}." }
-template "biography-work-talk-kept-3" { text "Kept their talk to {place}, and to {other} above all: {clauses}." }
+template "biography-work-talk-kept-2" { text "Talked in {place} and nowhere else, and chiefly with {other}{clauses}." }
+template "biography-work-talk-kept-3" { text "Kept their talk to {place}, and to {other} above all{clauses}." }
 template "biography-work-talk-dealer" {
-    text "Did their dealing in {place}, most of it with {partner}: {clauses}."
+    text "Did their dealing in {place}, most of it with {partner}{clauses}."
 }
-template "biography-work-talk-dealer-2" { text "Did most of their dealing in {place}, with {partner}: {clauses}." }
-template "biography-work-talk-dealer-3" { text "Dealt in {place}, chiefly with {partner}: {clauses}." }
+template "biography-work-talk-dealer-2" { text "Did most of their dealing in {place}, with {partner}{clauses}." }
+template "biography-work-talk-dealer-3" { text "Dealt in {place}, chiefly with {partner}{clauses}." }
 template "biography-work-talk-seller" {
-    text "Sold what they knew in {place}, most of it to {buyer}: {clauses}."
+    text "Sold what they knew in {place}, most of it to {buyer}{clauses}."
 }
-template "biography-work-talk-seller-2" { text "Passed on what they knew in {place}, most of it to {buyer}: {clauses}." }
-template "biography-work-talk-seller-3" { text "Their knowledge sold in {place}, mostly to {buyer}: {clauses}." }
+template "biography-work-talk-seller-2" { text "Passed on what they knew in {place}, most of it to {buyer}{clauses}." }
+template "biography-work-talk-seller-3" { text "Their knowledge sold in {place}, mostly to {buyer}{clauses}." }
 template "biography-work-talk-writer" {
-    text "Wrote down what they knew, and talked it over in {place}, most often with {other}: {clauses}."
+    text "Wrote down what they knew, and talked it over in {place}, most often with {other}{clauses}."
 }
 template "biography-work-talk-only" {
-    text "Never won a fight, and lived by talk in {place}, most of it with {other}: {clauses}."
+    text "Never won a fight, and lived by talk in {place}, most of it with {other}{clauses}."
 }
 template "biography-work-talks" {
     text "one conversation"
     many "{count} conversations"
 }
 template "biography-work-told" {
-    text "one thing they knew sold for {col} col"
-    many "{count} things they knew sold for {col} col"
+    text "one thing they knew sold"
+    many "{count} things they knew sold"
 }
 template "biography-work-deals" {
     text "one bargain struck"
@@ -108,22 +95,4 @@ template "biography-work-deals" {
 template "biography-work-guides" {
     text "one field guide written"
     many "{count} field guides written"
-}
-// Their word: never broken, broken more often than kept, or neither.
-template "biography-word-kept" {
-    text "Never broke their word: {clauses}."
-}
-template "biography-word-broken" {
-    text "Broke their word more often than they kept it: {clauses}."
-}
-template "biography-word" {
-    text "Kept their word more often than not: {clauses}."
-}
-template "biography-word-kept-count" {
-    text "one promise kept"
-    many "{count} promises kept"
-}
-template "biography-word-broken-count" {
-    text "one broken"
-    many "broken {times}"
 }

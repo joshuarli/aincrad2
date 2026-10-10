@@ -38,49 +38,25 @@ template "biography-store-emptied" {
 template "biography-store-robbed" {
     text "{others} left {dwelling} in {location} and took what was kept in its store."
 }
-// Where someone slept, told once of the whole life: a home and who shared it, the open,
-// or inns. What is counted is each long rest, of which a day may hold more than one. A
-// clause's `text` is for one of the thing and its `many` for more.
+// Where someone slept, told once of the whole life, and only where nothing else of the working life is.
 template "biography-home-kept" {
-    text "Had a place of their own by the end, {dwelling}: {clauses}."
+    text "Had a place of their own by the end, {dwelling}."
 }
-template "biography-home-kept-2" { text "Kept a place of their own to the end, {dwelling}: {clauses}." }
-template "biography-home-kept-3" { text "Ended with a home of their own, {dwelling}: {clauses}." }
+template "biography-home-kept-2" { text "Kept a place of their own to the end, {dwelling}." }
+template "biography-home-kept-3" { text "Ended with a home of their own, {dwelling}." }
 template "biography-home-shared" {
-    text "Was living at {dwelling} by the end, with {others}: {clauses}."
+    text "Was living at {dwelling} by the end, with {others}."
 }
-template "biography-home-shared-2" { text "By the end they lived at {dwelling} with {others}: {clauses}." }
-template "biography-home-shared-3" { text "Shared {dwelling} with {others} at the last: {clauses}." }
+template "biography-home-shared-2" { text "By the end they lived at {dwelling} with {others}." }
+template "biography-home-shared-3" { text "Shared {dwelling} with {others} at the last." }
 template "biography-home-rough" {
-    text "Was more often without a roof than under one: {clauses}."
+    text "Was more often without a roof than under one."
 }
 template "biography-home-room" {
-    text "Took a room of their own at the inn more often than a bunk: {clauses}."
+    text "Took a room of their own at the inn more often than a bunk."
 }
-template "biography-home-room-2" { text "Slept in a room of their own at the inn more than in a bunk: {clauses}." }
-template "biography-home-room-3" { text "The inn gave them a room of their own more often than a bunk: {clauses}." }
+template "biography-home-room-2" { text "Slept in a room of their own at the inn more than in a bunk." }
+template "biography-home-room-3" { text "The inn gave them a room of their own more often than a bunk." }
 template "biography-home-inn" {
-    text "Lived out of inns: {clauses}."
-}
-template "biography-home-nights" {
-    text "slept at home once"
-    many "slept at home {times}"
-}
-template "biography-home-bunk-nights" {
-    text "slept in a bunk once"
-    many "slept in a bunk {times}"
-}
-template "biography-home-room-nights" {
-    text "slept in a room of their own once"
-    many "slept in a room of their own {times}"
-}
-template "biography-home-rough-nights" {
-    text "slept in the open once"
-    many "slept in the open {times}"
-}
-template "biography-home-rent" {
-    text "paid {col} col in rent"
-}
-template "biography-home-inn-paid" {
-    text "paid {col} col to innkeepers"
+    text "Lived out of inns."
 }

@@ -1,0 +1,36 @@
+pack "telling"
+
+// A marriage is told to each of the two who made it, with the day and, where the chronicle holds
+// it, what the two had done together: the dates they kept and the hunts they made before the
+// wedding, the heirs they named, and whether they were still married at the end. The first four
+// say what came before; `{more}` is empty or a space and the sentences that came after.
+template "biography-wedding" {
+    text "Married {other} in {location} on day {day}.{more}"
+}
+template "biography-wedding-dates" {
+    text "Married {other} in {location} on day {day}, after {dates}.{more}"
+}
+template "biography-wedding-hunts" {
+    text "Married {other} in {location} on day {day}, having hunted side by side before.{more}"
+}
+template "biography-wedding-both" {
+    text "Married {other} in {location} on day {day}, after {dates} and hunting side by side.{more}"
+}
+template "biography-courtship-a-date" { text "a date" }
+template "biography-courtship-two-dates" { text "two dates" }
+template "biography-courtship-three-dates" { text "three dates" }
+template "biography-courtship-dates" { text "a courtship of dates" }
+template "biography-wedding-heirs-each" { text "Each named the other heir, on day {first} and on day {second}." }
+template "biography-wedding-heir-named" { text "They named {other} their heir on day {when}." }
+template "biography-wedding-heir-got" { text "{other} named them heir on day {when}." }
+template "biography-wedding-heir-named-before" { text "They had already named {other} their heir, on day {when}." }
+template "biography-wedding-heir-got-before" { text "{other} had already named them heir, on day {when}." }
+template "biography-wedding-together" { text "They were still married at the end." }
+template "biography-fidelity-breached" { text "Broke their marriage vow with {other}." }
+template "biography-fidelity-shared" { text "Shared intimacy with {other}, who was bound by a marriage vow." }
+template "biography-affair-heard" {
+    text "Word of their affair with {other} reached {learner}."
+    many "Word of their affair with {other} spread to {learner}."
+}
+template "biography-heir-named" { text "Named {other} their heir." }
+template "biography-named-heir" { text "Was named heir by {other}." }

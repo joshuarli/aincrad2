@@ -8,14 +8,28 @@ use super::super::Shown;
 /// One item of a life story: a line of the biography, or an outing the biography does not tell.
 pub(in crate::report) enum StoryItem<'l,'e> {Line(&'l a2_analysis::biography::BiographyLine),Outing(&'e a2_sim::expedition::Expedition)}
 
+/// How many outings a life story tells beside its lines. A life tells its highlights, and an outing is one of them
+/// only if its lines chose it; the one outing the lines did not tell that was most worth it is told as well.
+const OUTINGS_TOLD:usize=1;
+
 impl Ctx<'_> {
+    /// The outings of a life that its lines do not tell, those most worth telling, in the order they began: an
+    /// outing the boss fell in or someone was lost in first, then the ones that went best or worst.
+    fn outings_told(&self,id:PlayerId,covered:&BTreeSet<a2_base::ids::ExpeditionId>)->Vec<&a2_sim::expedition::Expedition> {
+        let mut outings:Vec<_>=self.expeditions_of(id).into_iter().filter(|expedition|!covered.contains(&expedition.id)).collect();
+        let interest=|expedition:&a2_sim::expedition::Expedition|self.outings.judged(expedition).map_or((false,0),|judged|(matches!(judged.beat,a2_analysis::verdicts::Beat::BossFell|a2_analysis::verdicts::Beat::Lost(_)),judged.verdict.goodness().abs_diff(4)));
+        outings.sort_by_key(|expedition|(std::cmp::Reverse(interest(expedition)),expedition.id));
+        outings.truncate(OUTINGS_TOLD);
+        outings.sort_by_key(|expedition|(expedition.started,expedition.id));
+        outings
+    }
     /// The life as one chronology: each line of the biography and each expedition they went
     /// on, in the order they began. An outing a line already tells, by the events it rests
     /// on, is told once, as that line; the outing's own sheet opens from the line.
     pub(in crate::report) fn story_items(&self,id:PlayerId)->Vec<StoryItem<'_,'_>> {
         let life=self.biographies.lines(id);
         let told:BTreeSet<_>=life.iter().flat_map(|line|&line.evidence).filter_map(|event|self.saved.world.chronicle.get(event.index()).and_then(|event|event.expedition)).collect();
-        let outings=self.expeditions_of(id).into_iter().filter(|expedition|!told.contains(&expedition.id));
+        let outings=self.outings_told(id,&told).into_iter();
         // The lines and the outings between them, in the order they began.
         let mut outings=outings.peekable();
         let mut merged=Vec::with_capacity(life.len());
@@ -31,7 +45,7 @@ impl Ctx<'_> {
     fn story_chapters(&self,id:PlayerId)->Vec<Vec<StoryItem<'_,'_>>> {
         let chapters=self.biographies.chapters(id);
         let covered:BTreeSet<_>=self.biographies.lines(id).iter().flat_map(|line|&line.evidence).filter_map(|event|self.saved.world.chronicle.get(event.index()).and_then(|event|event.expedition)).collect();
-        let mut outings=self.expeditions_of(id).into_iter().filter(|expedition|!covered.contains(&expedition.id)).peekable();
+        let mut outings=self.outings_told(id,&covered).into_iter().peekable();
         let mut out:Vec<Vec<StoryItem>>=Vec::new();
         for (at,chapter) in chapters.iter().enumerate() {
             let until=chapters.get(at+1).map(|next|next[0].from);

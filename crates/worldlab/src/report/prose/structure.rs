@@ -5,6 +5,7 @@ use std::collections::{BTreeMap,BTreeSet};
 use a2_analysis::{history,stories::StoryLine,told::{Entity,Mentioned,Told}};
 use a2_base::ids::{EventId,PlayerId};
 use a2_sim::expedition::Expedition;
+use a2_sim::state::Life;
 use crate::storage::SavedRun;
 use super::super::person::story::StoryItem;
 use super::super::{assets::Assets,biographies,chapters,current_tab,rich,Standings};
@@ -37,6 +38,20 @@ const MAX_STORYLET_LIVES:u32=100;
 const NOTABLE_TOP:usize=30;
 /// The least a chronicle kind must put at stake to be one a life has to tell.
 const STAKES_TOLD:u16=500;
+/// What an event must put at stake to be one a life must tell or count: a line that tells one is exempt from the
+/// gates that count how many lives share a line or a storylet, which every world has some of for its weddings and deaths.
+const MANDATORY_STAKES:u16=a2_base::calibration::highlights::MANDATORY_STAKES;
+/// The most characters a life story holds on average: its lines, its outings, its nerve and its close.
+const MAX_STORY_CHARS:usize=600;
+
+/// Whether an event is the person's to have told: it happened while they lived, and where it says someone heard
+/// of a thing that happened to others, they are not the one it happened to.
+fn bears_stake(world:&a2_sim::World,content:&a2_content::Content,event:&a2_sim::state::ChronicleEvent,who:usize)->bool {
+    use a2_content::runtime::ChronicleName;
+    let died_before=matches!(world.players[who].life,Life::Dead {at,..} if at<event.time);
+    let heard_of_others=content.runtime.chronicle_name(event.kind)==Some(ChronicleName::AffairDiscovered)&&event.actors.first()==Some(&PlayerId(u32::try_from(who).expect("a player ID fits")));
+    !died_before&&!heard_of_others
+}
 
 fn share(part:usize,whole:usize)->u32 {if whole==0 {0} else {u32::try_from(part*1000/whole).expect("a share fits")}}
 fn permille(share:u32)->String {format!("{}.{}%",share/10,share%10)}
@@ -113,6 +128,9 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     let mut told_of:Vec<BTreeSet<EventId>>=vec![BTreeSet::new();world.players.len()];
     let mut variety=Vec::<usize>::new();
     let mut lives_without_stake=0usize;
+    // The words of each told life, the felt clauses and whether each is read from an event of its person's, and the lives padded past two sentences.
+    let mut lengths=Vec::<usize>::new();let (mut felt_total,mut felt_grounded,mut highlights)=(0usize,0usize,0usize);
+    let tells_stakes=|events:&[EventId]|events.iter().any(|event|world.chronicle.get(event.index()).is_some_and(|event|world.telling.stakes(event.kind)>=MANDATORY_STAKES));
     for player in &world.players {
         let items=ctx.story_items(player.id);let nerve=ctx.biographies.nerve(player.id);
         if !items.is_empty()||!nerve.is_empty() {told_lives+=1;}
@@ -120,11 +138,19 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
         let mut mine=BTreeSet::new();
         let mut covered=BTreeSet::new();
         let mut staked=false;let mut kinds_here=Vec::<String>::new();
+        let (mut chars,mut sentences)=(0usize,0usize);
         for item in &items {
             match item {
                 StoryItem::Line(line)=>{
                     life.push(Sentence {text:line.text.clone(),evidence:line.tally||!line.evidence.is_empty()});
-                    mine.insert(shape(&line.text,&line.mentions));shapes.insert(shape(&line.text,&line.mentions));biography_lines+=1;
+                    // A line that tells a wedding, a death or another event that put something at stake is as alike across lives as the world is.
+                    if !tells_stakes(&line.evidence) {mine.insert(text::masked(&line.text));}
+                    shapes.insert(shape(&line.text,&line.mentions));biography_lines+=1;
+                    chars+=line.text.chars().count();sentences+=1;highlights+=usize::from(!line.tally);
+                    if let Some(felt)=line.felt {
+                        felt_total+=1;
+                        felt_grounded+=usize::from(felt.who()==player.id&&line.evidence.contains(&felt.event())&&world.chronicle.get(felt.event().index()).is_some_and(|event|event.id==felt.event()&&event.actors.contains(&felt.who())));
+                    }
                     covered.extend(line.evidence.iter().filter_map(|event|world.chronicle.get(event.index()).and_then(|event|event.expedition)));
                     told_of[player.id.index()].extend(line.evidence.iter().copied());
                     kinds_here.push(line.evidence.first().map_or(if line.tally {"tally".to_owned()} else {"none".to_owned()},|event|content.chronicle_kinds[world.chronicle[event.index()].kind.index()].name.clone()));
@@ -132,6 +158,7 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
                 },
                 StoryItem::Outing(expedition)=>{
                     life.push(Sentence {text:ctx.outings.tell(expedition,Some(player.id)).map_or_else(String::new,|(_,told)|told.text),evidence:true});
+                    chars+=life.last().map_or(0,|sentence|sentence.text.chars().count());sentences+=1;
                     told_of[player.id.index()].extend(world.chronicle.iter().filter(|event|event.expedition==Some(expedition.id)).map(|event|event.id));
                 },
             }
@@ -139,18 +166,23 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
         // An outing a line tells and the page also tells as an item of its own is a doubled line.
         doubled+=items.iter().filter(|item|matches!(item,StoryItem::Outing(expedition) if covered.contains(&expedition.id))).count();
         for line in nerve {
+            chars+=line.text.chars().count();sentences+=1;
             life.push(Sentence {text:line.text.clone(),evidence:line.tally||!line.evidence.is_empty()});
             told_of[player.id.index()].extend(line.evidence.iter().copied());
             staked|=line.evidence.iter().any(|event|world.telling.stakes(world.chronicle[event.index()].kind)>0);
         }
-        lives_without_stake+=usize::from(!staked&&!items.is_empty());
+        // The close is a sentence of the story; a life with no stake in it is plainly told in two, its work and its close.
+        if let Some(closing)=ctx.biographies.closing(player.id) {chars+=closing.text.chars().count();sentences+=1;}
+        if !items.is_empty()||!nerve.is_empty() {lengths.push(chars);}
+        lives_without_stake+=usize::from(!staked&&sentences>2);
         // How varied the kinds of event are that a life tells, as a share of its lines.
         if kinds_here.len()>=3 {variety.push(kinds_here.iter().collect::<BTreeSet<_>>().len()*100/kinds_here.len());}
         for shape in mine {*holders.entry(shape).or_default()+=1;}
     }
     let (commonest,commonest_shape)=holders.iter().max_by_key(|(shape,lives)|(**lives,std::cmp::Reverse(shape.to_owned()))).map_or((0,String::new()),|(shape,lives)|(*lives,shape.clone()));
     let lines_told=life.len();
-    let counted=life.iter().filter(|sentence|carries_count(&sentence.text)||text::has_quantity_word(&sentence.text)).count();
+    let counted=life.iter().filter(|sentence|text::has_fog_word(&sentence.text)).count();
+    let counting=life.iter().filter(|sentence|carries_count(&sentence.text)||text::has_quantity_word(&sentence.text)).count();
     // The tie rows a sheet tells, each by the arc it has and where it says it stands.
     let mut crowded_shown=0usize;
     let (mut rows,mut cut,mut triples)=(0usize,0usize,BTreeMap::<String,usize>::new());
@@ -198,8 +230,9 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     // A storylet is noise by the lives its line is told in, not by the lives it recognises: a shape that is
     // true of many may still be told of few.
     let mut by_pattern=BTreeMap::<u16,BTreeSet<PlayerId>>::new();
-    for StoryLine {player,pattern,told,..} in &saved.recognised.lines {
-        if told_texts.contains(&(*player,told.text.clone())) {by_pattern.entry(*pattern).or_default().insert(*player);}
+    for StoryLine {player,pattern,told,evidence,..} in &saved.recognised.lines {
+        // A storylet that tells a wedding or a death is as common as those are.
+        if told_texts.contains(&(*player,told.text.clone()))&&!tells_stakes(evidence) {by_pattern.entry(*pattern).or_default().insert(*player);}
     }
     let noisy:Vec<String>=by_pattern.iter().filter(|(_,lives)|share(lives.len(),world.players.len())>MAX_STORYLET_LIVES).map(|(pattern,lives)|format!("{} ({} lives)",program.definition.patterns[usize::from(*pattern)].name,lives.len())).collect();
     let read:BTreeSet<&str>=program.definition.patterns.iter().flat_map(|pattern|pattern.stages.iter().chain(pattern.unless.iter().map(|negative|&negative.stage))).flat_map(|stage|stage.kinds.iter().map(String::as_str)).collect();
@@ -232,7 +265,7 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     for (who,events) in named_in.iter_mut().enumerate() {
         events.sort_by_key(|at|(std::cmp::Reverse(scores[*at]),*at));
         let top=(events.len()*NOTABLE_TOP/1000).max(usize::from(!events.is_empty()));
-        for at in events[..top].iter().filter(|at|world.telling.stakes(world.chronicle[**at].kind)>=STAKES_TOLD) {
+        for at in events[..top].iter().filter(|at|world.telling.stakes(world.chronicle[**at].kind)>=STAKES_TOLD&&bears_stake(world,content,&world.chronicle[**at],who)) {
             let event=&world.chronicle[*at];
             pairs+=1;
             if told_of[who].contains(&event.id) {recalled+=1;} else {*lost_kinds.entry(content.chronicle_kinds[event.kind.index()].name.clone()).or_default()+=1;}
@@ -248,7 +281,8 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     let all=|row:Row,cell:Cell|row.value("world",cell);
     let rows_out=[
         all(Row::new("lives-with-a-told-story","lives with a told story","all"),Cell::of(told_lives,players)).gate(told_lives==players,"P3"),
-        all(Row::new("quantifier-lines-as-built","dated life lines, as the lives are built, that carry a figure or say a quantity in a word",format!("under {}",permille(MAX_COUNTED_LINES))),Cell::share(counted,lines_told)).gate(share(counted,lines_told)<MAX_COUNTED_LINES,"P3"),
+        all(Row::new("quantifier-lines-as-built","dated life lines, as the lives are built, that say a quantity in a word where a figure belongs (several, many, dozens, hundreds, thousands)",format!("under {}",permille(MAX_COUNTED_LINES))),Cell::share(counted,lines_told)).gate(share(counted,lines_told)<MAX_COUNTED_LINES,"P3"),
+        all(Row::new("counting-lines-as-built","dated life lines that carry any count, a figure or an exact word such as twice","watch"),Cell::share(counting,lines_told)).watch(),
         all(Row::new("lives-sharing-a-line","lives sharing their commonest line",format!("under {}",permille(MAX_COMMONEST_LINE))),Cell::text(format!("{} ({:?})",permille(share(commonest,told_lives)),commonest_shape.trim()),i64::from(share(commonest,told_lives)))).gate(share(commonest,told_lives)<MAX_COMMONEST_LINE,"P3"),
         all(Row::new("outings-without-verdict","ended outings told without a verdict","0"),Cell::count(unjudged)).gate(unjudged==0,"P0.5"),
         all(Row::new("outings-told-twice","outings told twice in one life","0"),Cell::count(doubled)).gate(doubled==0,"P0.5"),
@@ -265,9 +299,11 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
         all(Row::new("beat-spread","largest share of told outings with one beat","at most 40.0%"),Cell::text(format!("{} {beat_name_} ({beat_count}/{outings_judged})",permille(share(beat_count,outings_judged))),i64::from(share(beat_count,outings_judged)))).gate(share(beat_count,outings_judged) as usize<=MAX_BEAT_SHARE,"P0.5"),
         all(Row::new("recall-of-the-notable","events in the top 3% by notability with stakes of 500 or more, told to each person they name","at least 95.0%"),Cell::share(recalled,pairs)).gate(share(recalled,pairs) as usize>=MIN_RECALL||pairs==0,"P0.6, P3"),
         all(Row::new("weddings-told","weddings told in the life or a tie of either spouse","all"),Cell::of(weddings_told,weddings.len())).gate(weddings_told==weddings.len(),"P0.6"),
-        all(Row::new("lives-without-a-stake","told lives with no line resting on an event that put something at stake","0 padded"),Cell::of(lives_without_stake,told_lives)).watch(),
+        all(Row::new("lives-without-a-stake","told lives with no line resting on an event that put something at stake and more than two sentences (padded)","0 padded"),Cell::of(lives_without_stake,told_lives)).gate(lives_without_stake==0,"P3"),
+        all(Row::new("life-story-length","mean characters of a life story: its lines, outings, nerve and close, without who they were on arrival",format!("at most {MAX_STORY_CHARS}")),Cell::text(format!("{} (of {} told lives)",lengths.iter().sum::<usize>().checked_div(lengths.len()).unwrap_or(0),lengths.len()),i64::try_from(lengths.iter().sum::<usize>().checked_div(lengths.len()).unwrap_or(0)).expect("a length fits"))).gate(lengths.iter().sum::<usize>().checked_div(lengths.len()).unwrap_or(0)<=MAX_STORY_CHARS,"P3"),
         all(Row::new("variety-by-kind","mean share of a life's lines (of lives with three or more) that rest on a kind of event no other line of that life rests on","watch"),Cell::text(format!("{}%",variety.iter().sum::<usize>().checked_div(variety.len()).unwrap_or(0)),i64::try_from(variety.iter().sum::<usize>().checked_div(variety.len()).unwrap_or(0)).expect("a share fits"))).watch(),
-        all(Row::new("felt-clauses","felt clauses grounded in an actor's recorded event","every one; none is marked yet"),Cell::text("0 of 0 felt clauses",0)).watch(),
+        all(Row::new("felt-clauses","felt clauses read from an event of their person's own that the line rests on","every one"),Cell::of(felt_grounded,felt_total)).gate(felt_grounded==felt_total,"P3"),
+        all(Row::new("felt-share","highlights told with a felt clause","at least 40% (watch)"),Cell::share(felt_total,highlights)).watch(),
     ];
     report.rows.extend(rows_out);
     report.rows.push(Row::new("specificity","told outing, tie and company sentences that name a creature, item, boss or person beyond who and where","at least 80.0%")
