@@ -120,7 +120,7 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         assert_eq!(sheet.contains("This death followed from a false belief."),story.underrated());
         let chain=sheet.split("<h3>How it came to this</h3>").nth(1).unwrap().split("</ol>").next().unwrap();
         // A step with nothing to say is not written: the danger believed is told only of a place that has a level to be wrong about.
-        let danger_told=story.danger.believed.is_some()&&story.danger.actual.is_some_and(|actual|actual>0);
+        let danger_told=story.danger.believed.is_some()&&story.danger.actual.is_some_and(|actual|actual>0&&story.danger.believed!=Some(actual));
         for step in ["Companions","Carried","Why there"] {assert!(chain.contains(&format!("<span class=\"day\">{step}</span>")),"{step}");}
         assert_eq!(chain.contains("<span class=\"day\">Danger believed</span>"),danger_told);
         // Retained fights are named; only the tab's budget gives them linked sheets.
@@ -138,11 +138,15 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         // The last decisions, one row each with its margin, and the first close call said in words.
         if story.chain.is_empty() {assert!(sheet.contains("No decision of theirs falls in the half day before"));continue;}
         chained+=1;
-        let scored=rows(sheet.split("as they were scored</summary>").nth(1).unwrap());
-        assert_eq!(scored.len(),story.chain.len());
-        for (index,(row,decision)) in scored.iter().zip(&story.chain).enumerate() {
-            assert_eq!(row.contains("data-close"),story.close==Some(index));
-            if let Some((margin,_))=decision.margin() {assert!(row.contains(&format!("<td class=\"num\">{}{}</td>",if margin<0 {"−"} else {"+"},margin.unsigned_abs())),"{row}");}
+        // The table keeps the courses that had another to weigh them against, a stretch of one course scored the same as one row.
+        let weighed=story.chain.iter().filter(|decision|decision.method.is_some()&&decision.runner_up().is_some()).count();
+        match sheet.split("they weighed, as they were scored</summary>").nth(1) {
+            Some(table)=>{
+                let scored=rows(table);
+                assert!(!scored.is_empty()&&scored.len()<=weighed,"{} rows of {weighed} courses weighed",scored.len());
+                assert_eq!(scored.iter().any(|row|row.contains("data-close")),story.close.is_some_and(|index|story.chain[index].method.is_some()&&story.chain[index].runner_up().is_some()));
+            },
+            None=>assert_eq!(weighed,0,"a death whose last decisions weighed something has the table behind its disclosure"),
         }
         assert!(sheet.contains("<h3>The last 12 hours</h3><div class=\"timeline life last-hours\">")&&sheet.matches("<g class=\"tl-tick\"").count()==story.chain.len(),"the half day before is one strip with a tick for each decision");
         assert_eq!(sheet.contains("The first time another course came close"),story.close.is_some());
@@ -189,8 +193,9 @@ fn a_death_is_told_as_an_obituary_with_what_followed_and_the_monument_lists_ever
     assert!(!dead.is_empty(),"the corpus holds a death");
     for player in &dead {
         let death=sheet(&ctx,Ref::Death(player.id));
-        assert!(death.contains("<p class=\"obituary\">"),"{death}");
-        assert!(death.contains("remembered for this")||death.contains("Little is told of them"),"an obituary says what they were known for, or that little is told");
+        // What they are remembered for is a turn of their life that is no part of its end, and a life with none says nothing.
+        assert_eq!(death.contains("<p class=\"obituary\">"),death.contains("remembered for this"),"{death}");
+        assert!(!death.contains("Little is told of them"));
         assert!(death.contains("Nobody was with them.")||death.contains("with them")||death.contains("to the end")||death.contains("left them")||death.contains("died in it too")||death.contains("left the fight"),"and who was with them");
     }
     let monument=ctx.monument_section("monument",crate::report::Scope::WHOLE);

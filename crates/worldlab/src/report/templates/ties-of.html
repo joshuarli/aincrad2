@@ -24,7 +24,7 @@
     <ol class="ties">
         {% for tie in ties %}
             <li>
-                <div class="tie-who">{{ tie.who }}<span class="badge" data-role="{{ tie.role }}">{{ tie.role }}</span><small>{{ tie.tags|join(" · ") }}</small></div>
+                <div class="tie-who">{{ tie.who }}{% if tie.role %}<span class="badge" data-role="{{ tie.role }}">{{ tie.role }}</span>{% endif %}<small>{{ tie.tags|join(" · ") }}</small></div>
                 <p class="tie-told" data-arc="{{ tie.arc }}">{{ tie.told }}</p>
                 {# What made the tie opens where the page has a sheet for it. #}
                 {% if tie.chips %}<span class="fights">{{ tie.chips }}</span>{% endif %}

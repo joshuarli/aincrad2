@@ -50,14 +50,6 @@ template "sheet-players-known" { text "{count} player"; many "{count} players" }
 // ── Who the other person is to this one: the badge on a tie, and how a marriage went ──
 
 template "sheet-role-mourned" { text "mourned" }
-template "sheet-role-rival" { text "rival" }
-template "sheet-role-estranged" { text "estranged" }
-template "sheet-role-soured" { text "soured" }
-template "sheet-role-mended" { text "mended" }
-template "sheet-role-owed" { text "owed a favour" }
-template "sheet-role-one-sided" { text "one-sided" }
-template "sheet-role-companion" { text "companion" }
-template "sheet-role-acquaintance" { text "acquaintance" }
 template "sheet-role-spouse" { text "spouse" }
 template "sheet-role-former-spouse" { text "former spouse" }
 template "sheet-marriage" { text "Married on day {began}." }

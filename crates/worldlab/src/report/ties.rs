@@ -45,13 +45,10 @@ struct RaidBattle {
 fn sort_name(sort:Sort)->&'static str {match sort {Sort::Warm=>"warm",Sort::Party=>"party",Sort::House=>"home",Sort::Trade=>"trade",Sort::Harm=>"harm",Sort::Loss=>"loss"}}
 /// The legend's words for a sort of tie, from the telling pack.
 fn sort_template(sort:Sort)->String {format!("tie-sort-{}",sort_name(sort))}
-/// The telling pack's template for the badge a tie wears: what the other person is to this one, from how the tie went.
-fn role_template(arc:Arc)->&'static str {
-    match arc {
-        Arc::Bereaved=>"sheet-role-mourned",Arc::Rivals=>"sheet-role-rival",Arc::Estranged=>"sheet-role-estranged",Arc::Soured=>"sheet-role-soured",
-        Arc::Mended=>"sheet-role-mended",Arc::Owed=>"sheet-role-owed",Arc::OneSided=>"sheet-role-one-sided",
-        Arc::Steadfast=>"sheet-role-companion",Arc::Brief=>"sheet-role-acquaintance",
-    }
+/// The telling pack's template for the badge a tie wears, where what the other person is to this one is a plain fact of the record: a spouse, a
+/// former spouse, or someone they mourned. How a tie went is told in its sentence and not in a label that has to be learned.
+fn role_template(arc:Arc)->Option<&'static str> {
+    match arc {Arc::Bereaved=>Some("sheet-role-mourned"),_=>None}
 }
 fn days(from:u32,to:u32)->String {if from==to {format!("day {from}")} else {format!("days {from}–{to}")}}
 
@@ -182,7 +179,7 @@ impl<'a> Ctx<'a> {
             let evidence:Vec<EventId>=tie.passed.iter().take(PASSED).flat_map(|passed|[passed.first,passed.last]).collect();
             let mut chips=self.work_chips(&evidence);
             for fight in tie.fights.iter().take(2) {chips.push_str(&self.mention(Ref::Fight(*fight)));}
-            context! {who=>html(self.mention(Ref::Player(tie.other))),role=>self.say_plain(role_template(tale.arc),&[]),arc=>tale.arc.name(),tags,told=>html(self.told(&tale.told.text,&tale.told.mentions)),chips=>html(chips)}
+            context! {who=>html(self.mention(Ref::Player(tie.other))),role=>role_template(tale.arc).map_or_else(String::new,|name|self.say_plain(name,&[])),arc=>tale.arc.name(),tags,told=>html(self.told(&tale.told.text,&tale.told.mentions)),chips=>html(chips)}
         }).collect();
         let known=standings.iter().filter(|(_,standing)|standing.familiarity>0).count();
         let by_sight=known.saturating_sub(told.len()+rows.len());

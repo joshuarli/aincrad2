@@ -7,7 +7,7 @@
 //! counts once more each time its count doubles. Talk is counted and weighs nothing.
 //! Everything is read from the chronicle and the world's records; nothing is resolved again.
 use std::collections::{BTreeMap,BTreeSet};
-use a2_base::{SimTime,ids::{BossId,DwellingId,EventId,FightId,LocationId,PlayerId,RaidId}};
+use a2_base::{SimTime,ids::{BossId,DwellingId,EventId,FightId,LocationId,MonsterId,PlayerId,RaidId}};
 use a2_content::{Content,runtime::ChronicleName};
 use a2_sim::{World,bridge::FightResult,state::Life};
 
@@ -249,7 +249,7 @@ pub enum Wrong {
     BrokenWord,
 }
 /// How a company's hunting together stopped. A party's routine dissolution says nothing of why
-/// it stopped, so only a death, a recorded wrong between two of them or still being together is told.
+/// it stopped, so only a death, a recorded wrong between two of them, one of them recorded leaving the party, or still being together is told.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub enum Ended {
     /// Every one of them is alive and in one party at the world's moment.
@@ -258,7 +258,9 @@ pub enum Ended {
     Died {who:PlayerId,at:SimTime},
     /// One of them wronged another within a day of their last hunt together, as the chronicle records it.
     Quarrel {wrong:Wrong,by:PlayerId,against:PlayerId,at:SimTime,event:EventId},
-    /// Nobody died and no wrong is recorded: they have not hunted together since.
+    /// One of them is recorded leaving their party within a day of their last hunt together.
+    Left {who:PlayerId,at:SimTime},
+    /// Nobody died and no wrong or leaving is recorded: they have not hunted together since.
     Apart,
 }
 /// What a company's people did for and with each other besides hunting, from the chronicle
@@ -288,6 +290,8 @@ pub struct Company {
     pub grounds:Vec<(LocationId,u32)>,
     /// The kept fights exactly these people fought, ascending.
     pub fights:Vec<FightId>,
+    /// What they hunted and how often, most first, from the hunts the chronicle records of exactly these people.
+    pub prey:Vec<(MonsterId,u32)>,
     pub shared:Shared,
     pub ended:Ended,
 }
@@ -301,8 +305,9 @@ pub fn companies(world:&World,content:&Content)->Vec<Company> {
     }
     // The few kinds of event that say what a company's people were to one another, read once.
     let named=|name:ChronicleName|content.runtime.chronicle(name);
-    let (heartened,dated,wed,heir,abandoned,broke)=(named(ChronicleName::Heartened),named(ChronicleName::DateKept),named(ChronicleName::Wedding),named(ChronicleName::HeirNamed),named(ChronicleName::Abandoned),named(ChronicleName::CommitmentBroken));
-    let between:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle.iter().filter(|event|[heartened,dated,wed,heir,abandoned,broke].contains(&Some(event.kind))).collect();
+    let (heartened,dated,wed,heir,abandoned,broke,left)=(named(ChronicleName::Heartened),named(ChronicleName::DateKept),named(ChronicleName::Wedding),named(ChronicleName::HeirNamed),named(ChronicleName::Abandoned),named(ChronicleName::CommitmentBroken),named(ChronicleName::PartyLeft));
+    let between:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle.iter().filter(|event|[heartened,dated,wed,heir,abandoned,broke,left].contains(&Some(event.kind))).collect();
+    let hunted=named(ChronicleName::Hunt);
     let mut found:Vec<Company>=rosters.into_iter().filter(|(_,hunts)|hunts.len()>=COMPANY_HUNTS as usize).map(|(members,hunts)|{
         let (first,last)=(hunts[0].time,hunts[hunts.len()-1].time);
         let mut grounds=BTreeMap::<LocationId,u32>::new();
@@ -314,6 +319,7 @@ pub fn companies(world:&World,content:&Content)->Vec<Company> {
         let only_them=|event:&a2_sim::state::ChronicleEvent|event.actors.len()>=2&&event.actors.iter().all(|actor|members.contains(actor));
         let mut shared=Shared::default();
         let mut quarrel=None;
+        let mut parted=None;
         for event in between.iter().copied() {
             let kind=Some(event.kind);
             if kind==heartened&&only_them(event)&&event.time>=first&&event.time<=last {
@@ -322,6 +328,7 @@ pub fn companies(world:&World,content:&Content)->Vec<Company> {
             } else if kind==dated&&only_them(event) {shared.dates+=1;}
             else if kind==wed&&only_them(event) {shared.weddings.push((event.time,event.actors[0],event.actors[1]));}
             else if kind==heir&&only_them(event) {shared.heirs.push((event.time,event.actors[0],event.actors[1]));}
+            else if kind==left&&event.value>=i32::try_from(COMPANY_HUNTS).expect("a count fits")&&event.time>=last&&event.time.0-last.0<=QUARREL_WINDOW&&members.contains(&event.actors[0]) {parted=parted.or(Some((event.actors[0],event.time)));}
             else if event.time>=last&&event.time.0-last.0<=QUARREL_WINDOW&&quarrel.is_none() {
                 // The one left on the ground is named first and the one who ran second; the one who broke a promise first and those wronged after.
                 let wrong=if kind==abandoned&&only_them(event) {Some((Wrong::LeftOnTheGround,event.actors[1],event.actors[0]))}
@@ -334,10 +341,21 @@ pub fn companies(world:&World,content:&Content)->Vec<Company> {
             (Some((at,who)),Some(Ended::Quarrel {at:fell_out,..})) if at<=fell_out=>Ended::Died {who,at},
             (_,Some(quarrel))=>quarrel,
             (Some((at,who)),None)=>Ended::Died {who,at},
-            (None,None)=>Ended::Apart,
+            (None,None)=>parted.map_or(Ended::Apart,|(who,at)|Ended::Left {who,at}),
         }};
+        // What the hunts were against: each hunt of exactly these people records its opponent in the same minute and place.
+        let mut prey=BTreeMap::<MonsterId,u32>::new();
+        for hunt in &hunts {
+            let from=world.chronicle.partition_point(|known|known.time<hunt.time);
+            for met in world.chronicle[from..].iter().take_while(|known|known.time==hunt.time).filter(|known|Some(known.kind)==hunted&&known.location==hunt.location) {
+                let mut hunters=met.actors.clone();hunters.sort();hunters.dedup();
+                if hunters!=members {continue;}
+                if let Some(monster)=usize::try_from(met.value).ok().filter(|index|*index<content.monsters.len()).and_then(|index|u16::try_from(index).ok()) {*prey.entry(MonsterId(monster)).or_default()+=1;}
+            }
+        }
+        let mut prey:Vec<_>=prey.into_iter().collect();prey.sort_by_key(|(monster,count)|(std::cmp::Reverse(*count),*monster));
         let fights=world.fights.iter().filter(|fight|{let mut fought=fight.players.clone();fought.sort();fought==members}).map(|fight|fight.id).collect();
-        Company {wins:hunts.iter().map(|hunt|u32::try_from(hunt.value.max(0)).expect("wins fit")).sum(),hunts:hunts.iter().map(|hunt|hunt.id).collect(),members,first,last,grounds,fights,shared,ended}
+        Company {wins:hunts.iter().map(|hunt|u32::try_from(hunt.value.max(0)).expect("wins fit")).sum(),hunts:hunts.iter().map(|hunt|hunt.id).collect(),members,first,last,grounds,fights,prey,shared,ended}
     }).collect();
     found.sort_by_key(|company|(std::cmp::Reverse(company.hunts.len()),company.members.clone()));
     found
@@ -547,6 +565,7 @@ mod tests {
                 Ended::Together=>assert!(company.members.iter().all(|member|world.players[member.index()].is_alive()&&world.players[member.index()].party==world.players[company.members[0].index()].party)),
                 Ended::Died {who,at}=>assert!(company.members.contains(&who)&&at>=company.last&&!world.players[who.index()].is_alive()),
                 Ended::Quarrel {by,against,at,event,..}=>assert!(company.members.contains(&by)&&company.members.contains(&against)&&by!=against&&at>=company.last&&at.0-company.last.0<=QUARREL_WINDOW&&world.chronicle[event.index()].time==at),
+                Ended::Left {who,at}=>assert!(company.members.contains(&who)&&at>=company.last&&at.0-company.last.0<=QUARREL_WINDOW),
                 Ended::Apart=>assert!(company.members.iter().all(|member|world.players[member.index()].is_alive())),
             }
         }

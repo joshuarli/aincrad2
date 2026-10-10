@@ -13,7 +13,6 @@ template "death-march-turned" { text ", on a march that turned back" }
 // A spouse the death left behind is told with the headline, on every surface that tells the death.
 template "death-spouse" { text "They had been married to {spouse} since day {day}." }
 
-template "death-why" { text "{who} had set out to {method} at {clock} on day {day}." }
 template "death-believed-not" { text "They took {where} for {believed}; it was {actual}." }
 
 template "death-how-went" { text "{count} went in." }
@@ -46,7 +45,6 @@ template "death-more" { text "{count} other things recorded in that scene" }
 template "death-more-one" { text "One other thing recorded in that scene" }
 
 template "obit-known" { text "They are remembered for this: {line}" }
-template "obit-unknown" { text "Little is told of them beyond the day they died." }
 
 template "after-room" { text "{who} took the room they had slept in." }
 template "after-course" { text "{who} changed their way of getting by within days." }
@@ -54,3 +52,10 @@ template "after-nothing" { text "Nothing in the record followed from it." }
 
 template "monument-note" { text "Every death in this stretch, in the order they came. Each opens how it came about, and what followed." }
 template "monument-toll" { text "{place} took {count} of them, the first on day {first} and the last on day {last}." }
+
+// The rows of a death sheet that name the fight and the outing it ended, each with the chip that opens its own sheet.
+template "death-step-fight" { text "They died in a fight with {enemy}, which the run kept blow by blow: {fight}" }
+template "death-step-fight-bare" { text "The run kept the fight they died in blow by blow: {fight}" }
+template "death-step-outing-alone" { text "They were out alone, and the outing is told in full: {outing}" }
+template "death-step-outing-led" { text "They led an outing of {count}, told in full: {outing}" }
+template "death-step-outing" { text "They were out with {leader}'s party of {count}, told in full: {outing}" }

@@ -18,7 +18,10 @@ pub(in crate::report) struct DeathCard {
     pub(in crate::report) headline:String,
     /// The events the headline stands on, which a chip hangs from.
     pub(in crate::report) headline_events:Vec<EventId>,
+    /// What was believed of the place, where it was wrong.
     pub(in crate::report) why:Option<String>,
+    /// The decision of the dead that put them where they died, whose motive digest is the first word on why.
+    pub(in crate::report) decision:Option<EventId>,
     pub(in crate::report) how:Option<String>,
     pub(in crate::report) cost:Option<String>,
     pub(in crate::report) cost_events:Vec<EventId>,
@@ -75,21 +78,13 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
         None=>headline,
     };
 
-    // Why they were there: what they set out to do, and what they took the place for.
-    let method=story.pursuing.map(|(method,taken)|{
-        let taken=&world.chronicle[taken.index()];
-        say(telling,"death-why",&[("{who}",who.clone()),("{method}",content.methods[method.index()].says.clone()),("{clock}",clock(taken.time)),("{day}",taken.time.day().to_string())])
-    });
-    let believed=match (story.danger.believed,story.danger.actual) {
+    // Why they were there is the motive of the decision that sent them, told from its digest; the errand alone says again what the headline
+    // does. A place misjudged is a reason of its own.
+    let decision=story.pursuing.map(|(_,taken)|taken);
+    let why=match (story.danger.believed,story.danger.actual) {
         // Having judged the place rightly explains nothing; only a wrong judgement is said.
-        (Some(believed),Some(actual)) if believed!=actual=>Some(say(telling,"death-believed-not",&[("{where}",place.clone()),("{believed}",format!("level {believed}")),("{actual}",format!("level {actual}"))])),
+        (Some(believed),Some(actual)) if believed!=actual=>Some(capital(&say(telling,"death-believed-not",&[("{where}",place.clone()),("{believed}",format!("level {believed}")),("{actual}",format!("level {actual}"))]))),
         _=>None,
-    };
-    // The errand alone is not a why: it says again what the headline and the march already do. The slot stays for a reason that is recorded.
-    let why=match (method,believed) {
-        (Some(method),Some(believed))=>Some(format!("{method} {believed}")),
-        (Some(_),None)|(None,None)=>None,
-        (None,Some(believed))=>Some(capital(&believed)),
     };
 
     // How the fight went: who went in, what the lord did, who stood to the end.
@@ -171,7 +166,7 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     for (who,_) in death.took_the_room.iter().take(2) {changes.push(say(telling,"after-room",&[("{who}",ptok(*who))]));}
     for (who,_) in death.changed_course.iter().take(2) {changes.push(say(telling,"after-course",&[("{who}",ptok(*who))]));}
     let change=(!changes.is_empty()).then(||changes.join(" "));
-    DeathCard {dead:death.dead,headline,headline_events,why,how,cost,cost_events,grief,change,mourned,told}
+    DeathCard {dead:death.dead,headline,headline_events,why,decision,how,cost,cost_events,grief,change,mourned,told}
 }
 
 /// Some tokens or names as a list in a sentence: "A", "A and B", "A, B and C".

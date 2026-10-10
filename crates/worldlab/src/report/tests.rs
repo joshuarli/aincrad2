@@ -2041,7 +2041,7 @@ fn a_floors_tab_lists_only_the_groups_of_its_own_floor_and_stretch() {
     let dwelling=content.dwellings.iter().find(|dwelling|lower.locations.contains(&dwelling.location)).expect("a dwelling on the lower floor");
     let (home,here,there)=(dwelling.id,lower.locations[0],upper.locations[0]);
     let lower_boss=lower.boss.expect("the lower floor has a boss");
-    let company=|name:u32,last:u32,ground:a2_base::ids::LocationId|Company {members:vec![PlayerId(name)],hunts:vec![EventId(name)],wins:0,first:SimTime(0),last:SimTime(last),grounds:vec![(ground,1)],fights:Vec::new(),shared:Default::default(),ended:Ended::Together};
+    let company=|name:u32,last:u32,ground:a2_base::ids::LocationId|Company {members:vec![PlayerId(name)],hunts:vec![EventId(name)],wins:0,first:SimTime(0),last:SimTime(last),grounds:vec![(ground,1)],fights:Vec::new(),prey:Vec::new(),shared:Default::default(),ended:Ended::Together};
     let tenancy=|to:Option<u32>|Tenancy {who:PlayerId(0),from:SimTime(0),to:to.map(|minute|(SimTime(minute),Leaving::MovedOut))};
     let household=|to:Option<u32>|Household {dwelling:home,tenancies:vec![tenancy(to)],most:1,events:Vec::new()};
     let raid=|formed:u32|RaidCompany {raid:RaidId(0),boss:lower_boss,leader:PlayerId(0),mustered:vec![PlayerId(0)],formed:SimTime(formed),muster:EventId(0),place:here,calls_before:0,left:Vec::new(),fights:Vec::new(),outcome:RaidOutcome::BrokeUp};

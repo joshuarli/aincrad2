@@ -24,7 +24,7 @@ template "biography-fight-lost-with" {
 // What had to be told of a life and had no room to be told one by one: the one kind of it that is a figure worth telling,
 // in these words. A kind with no phrase of its own is not counted, and neither is an affair heard of, which is told as an
 // affair or not at all. Where most of a kind was to or from one person, the `-most` wording names them.
-template "biography-rest" { text "Besides these, they {parts}." }
+template "biography-rest" { text "{parts}." }
 template "biography-wealth-loss-rest" { text "lost money {times}" }
 template "biography-promise-broken-to-rest" { text "broke their word {times}" }
 template "biography-promise-broken-to-rest-most" { text "broke their word {times}, most often to {other}" }

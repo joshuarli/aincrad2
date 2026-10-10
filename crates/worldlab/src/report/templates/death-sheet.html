@@ -4,7 +4,7 @@
   something false, where they were, who was with them, what they carried, and what they chose.
 #}
 <p class="lede">{{ lede }}</p>
-<p class="obituary">{{ obituary }}</p>
+{% if obituary %}<p class="obituary">{{ obituary }}</p>{% endif %}
 {% if aftermath %}<h3>Afterwards</h3>
 <div class="aftermath">{{ aftermath }}</div>{% endif %}
 {# Said plainly: whether the death followed from something false, and whose word it was. #}
@@ -17,17 +17,17 @@
     {% for step in steps %}<li><span class="day">{{ step.head }}</span>{{ step.said }}</li>{% endfor %}
 </ol>
 {# The decisions of the half day before, earliest first, and the first that was close. #}
-{% if not chain %}
+{% if not has_chain %}
     {% if unchosen %}<p class="note">{{ unchosen }}</p>{% endif %}
     {% if unscored %}<p class="note">{{ unscored }}</p>{% endif %}
 {% else %}
     <h3>Close calls</h3>
     <p>{{ close_said }}</p>
-    <details class="more">
-        <summary>The last {{ chain_count }}, as they were scored</summary>
+    {% if chain %}<details class="more">
+        <summary>The {{ chain_count }} they weighed, as they were scored</summary>
         <div class="tally-scroll">
             <table class="tally-table scored">
-                <thead><tr><th scope="col">When</th><th scope="col">Went on to</th><th scope="col">Their course</th><th scope="col">Next best</th><th scope="col" class="num">Ahead by</th></tr></thead>
+                <thead><tr><th scope="col">When</th><th scope="col">Then</th><th scope="col">Their course</th><th scope="col">Next best</th><th scope="col" class="num">Ahead by</th></tr></thead>
                 <tbody>
                     {% for decision in chain %}
                         <tr{% if decision.close %} data-close{% endif %}>
@@ -41,7 +41,7 @@
                 </tbody>
             </table>
         </div>
-    </details>
+    </details>{% endif %}
     {{ last_decision }}
 {% endif %}
 {{ reasons }}
