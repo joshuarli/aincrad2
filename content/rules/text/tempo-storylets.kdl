@@ -55,18 +55,6 @@ phrase "the-turn" {
     text "{doer} had turned the fight, and {lifted} felt the change most."
     text "After what {doer} did, the fight never went back. {lifted} felt the difference first."
 }
-storylet "heart-put-back" kind="observe" {
-    anchor on="deed"
-    role "heartened" from="event-actor"
-    require "heartened-blow" of="heartened"
-    weight 650
-    present "heart-put-back"
-}
-phrase "heart-put-back" {
-    text "A companion had put heart back into {heartened}, and this blow was the answer."
-    text "{heartened} had been wavering; {heartened.their} nerve steadied, and this blow was the result."
-    text "The nerve {heartened} found in a companion's deed carried this blow."
-}
 storylet "overreached" kind="observe" {
     anchor on="downed"
     role "fallen" from="event-actor"
@@ -130,18 +118,6 @@ phrase "late-to-the-switch" {
     text "{caller} called the switch, but {fresh} came late and paid for it."
     text "The opening closed before {fresh} reached what {caller} had made. A blow came back instead."
     text "{fresh} took a blow where {caller} had meant to give {fresh.them} an opening."
-}
-storylet "nerve-went-first" kind="observe" {
-    anchor on="routed"
-    role "runner" from="event-actor"
-    require "nerve-first" of="runner"
-    weight 700
-    present "nerve-went-first"
-}
-phrase "nerve-went-first" {
-    text "Most of the strength on {runner}'s side was still there when the nerve went."
-    text "Strength was left beside {runner}; heart was what had run out."
-    text "The blows had taken less than fear took from {runner}'s side."
 }
 storylet "see-saw" kind="observe" {
     anchor on="battle-ended"

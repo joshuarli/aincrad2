@@ -647,7 +647,7 @@ fn storylet_beats_are_told_after_their_moment_and_explained_by_name() {
 #[test]
 fn the_narration_quality_corpus_passes() {
     let summary = crate::prose::quality(&lab(), false).unwrap();
-    assert!(summary.starts_with("200 fights"), "{summary}");
+    assert!(summary.starts_with(&format!("{} fights", crate::bounds::QUALITY_SEEDS * crate::bounds::QUALITY_SCENARIOS.len() as u64)), "{summary}");
 }
 
 #[test]
@@ -756,6 +756,41 @@ fn tempo_opening(kind: a2_battle::tempo::Meeting) -> EventKind {
 }
 
 #[test]
+fn a_fight_is_named_for_the_course_it_took() {
+    use a2_battle_text::tempo::{Shape, shape};
+    let lab = lab();
+    let setup = setup(&lab, &[(0, 0), (1, 1)]);
+    let dossier = dossier(&setup);
+    let surging = lab.pack.rules.tempo_tide_surging;
+    let shaped = |log: &Log| shape(Source { pack: &lab.pack, text: &lab.text, setup: &setup, dossier: &dossier, log, trace: None });
+    // The party took a beating at the start (the tide ran against it) and then won: a comeback.
+    let mut script = Script::new();
+    script.wound(1, 1, 0, 200);
+    script.at(1, None, EventKind::TideChanged { from: 0, to: -surging, by: Some(ActorId(1)) });
+    script.wound(2, 0, 1, 300);
+    script.wound(3, 0, 1, 300);
+    script.at(3, None, EventKind::TideChanged { from: -surging, to: surging, by: Some(ActorId(0)) });
+    assert_eq!(shaped(&script.end(10, &[0, 1])), Shape::Comeback);
+    // The tide ran against the party for a moment but it never took more than a scratch to the lord's thousand: not a comeback.
+    let mut script = Script::new();
+    script.wound(1, 1, 0, 10);
+    script.at(1, None, EventKind::TideChanged { from: 0, to: -surging, by: Some(ActorId(1)) });
+    script.wound(2, 0, 1, 500);
+    script.wound(3, 0, 1, 500);
+    script.at(3, None, EventKind::TideChanged { from: -surging, to: surging, by: Some(ActorId(0)) });
+    assert_ne!(shaped(&script.end(10, &[0, 1])), Shape::Comeback);
+    // One of the winners losing heart and running does not make the fight a rout; the losers running does.
+    let mut script = Script::new();
+    script.wound(1, 0, 1, 100);
+    script.at(2, None, EventKind::Routed { actor: ActorId(0) });
+    assert_ne!(shaped(&script.end(10, &[0, 1])), Shape::Rout);
+    let mut script = Script::new();
+    script.wound(1, 0, 1, 100);
+    script.at(2, None, EventKind::Routed { actor: ActorId(1) });
+    assert_eq!(shaped(&script.end(10, &[0, 1])), Shape::Rout);
+}
+
+#[test]
 fn tempo_storylets_each_have_a_positive_and_a_near_miss() {
     use a2_battle::tempo::{Deed, Meeting};
     use a2_battle::record::MoraleState;
@@ -778,7 +813,6 @@ fn tempo_storylets_each_have_a_positive_and_a_near_miss() {
     fixtures.push(("the-turn",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the lead did not stay"));
     let mut yes=Script::new();yes.at(1,None,EventKind::StatusApplied {actor:ActorId(0),status:shaken,by:None,stacks:1, scope: a2_battle::state::ControlScope::Body, until: 0 });let deed=yes.at(2,None,EventKind::Deed {actor:ActorId(1),target:ActorId(2),kind:Deed::TellingBlow});yes.at(2,Some(deed),EventKind::GaugeChanged {actor:ActorId(0),gauge:morale,from:10,to:30});yes.at(3,None,EventKind::Deed {actor:ActorId(0),target:ActorId(2),kind:Deed::TellingBlow});
     let mut no=Script {events:yes.events.clone()};no.events[3].cause=None;
-    fixtures.push(("heart-put-back",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the lift was not caused by a companion's deed"));
     let mut yes=Script::new();yes.at(1,None,EventKind::MoraleStateChanged {actor:ActorId(0),state:MoraleState::Exultant});yes.at(3,None,EventKind::Downed {actor:ActorId(0),by:Some(ActorId(2))});
     let mut no=Script::new();no.at(1,None,EventKind::MoraleStateChanged {actor:ActorId(0),state:MoraleState::Exultant});no.at(2,None,EventKind::MoraleStateChanged {actor:ActorId(0),state:MoraleState::Steady});no.at(3,None,EventKind::Downed {actor:ActorId(0),by:Some(ActorId(2))});
     fixtures.push(("overreached",yes.end(20,&[1,0]),no.end(20,&[1,0]),"exultation had ended before the fall"));
@@ -796,7 +830,6 @@ fn tempo_storylets_each_have_a_positive_and_a_near_miss() {
     fixtures.push(("late-to-the-switch",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the late arrival took no blow"));
     let mut yes=Script::new();yes.at(1,None,EventKind::Routed {actor:ActorId(0)});yes.at(20,None,EventKind::SideResolved {side:SideId(0),result:SideResult::Fled});
     let mut no=Script::new();let hp=vitality(&lab,&setup);no.wound(1,2,0,hp);no.wound(2,2,1,hp);no.at(3,None,EventKind::Routed {actor:ActorId(0)});no.at(20,None,EventKind::SideResolved {side:SideId(0),result:SideResult::Fled});
-    fixtures.push(("nerve-went-first",yes.end(20,&[1]),no.end(20,&[1]),"less than half the side's strength remained"));
     let mut yes=Script::new();yes.at(1,None,tide(0,pressing,0));yes.at(2,None,tide(pressing,-pressing,2));yes.at(3,None,tide(-pressing,surging,0));yes.at(4,None,tide(surging,-pressing,2));
     let no=Script {events:yes.events[..4].to_vec()};
     fixtures.push(("see-saw",yes.end(20,&[0,1]),no.end(20,&[0,1]),"there were fewer than three turns"));
@@ -816,8 +849,8 @@ fn tempo_phrases_reactions_and_stress_are_visible_without_changing_the_fight() {
     setup.combatants[0].nerve=Some(NerveSetup {armed:1,strain_share:1000,levels:vec![NerveLevel {level:1,threshold:60,rearm_below:0,hold_permille:0,entries:vec![NerveEntry {entry:7,mark:3,weight:1,held:false,effect:NerveEffect::Freeze {ticks:90}}]}],reprieve_ticks:0,reprieve_remaining:0});
     let mut dossier=dossier(&setup);dossier.people[1].traits.push("warm-hearted".into());dossier.people[2].traits.push("rattled-easily".into());
     let mut script=Script::new();script.at(0,None,tempo_opening(a2_battle::tempo::Meeting::Meeting));
-    script.blow(1,0,2,Degree::Hit);
-    let deed=script.at(2,None,EventKind::Deed {actor:ActorId(0),target:ActorId(2),kind:Deed::TellingBlow});
+    let first=script.blow(1,0,2,Degree::Hit);
+    let deed=script.at(2,Some(first),EventKind::Deed {actor:ActorId(0),target:ActorId(2),kind:Deed::TellingBlow});
     script.at(2,Some(deed),EventKind::GaugeChanged {actor:ActorId(1),gauge:morale,from:20,to:25});
     script.at(2,Some(deed),EventKind::MoraleStateChanged {actor:ActorId(1),state:a2_battle::record::MoraleState::Heartened});
     script.at(2,Some(deed),EventKind::GaugeChanged {actor:ActorId(2),gauge:morale,from:40,to:20});
@@ -831,13 +864,14 @@ fn tempo_phrases_reactions_and_stress_are_visible_without_changing_the_fight() {
     let full=narrate(&reading,Tier::Full,Viewpoint::Omniscient);
     // Morale that moved only a gauge is not prose: nobody changed state, so nothing is said of it.
     assert!(!full.text().contains("way out")&&!full.sentences.iter().any(|sentence|sentence.text.contains("morale")),"{}",full.text());
-    assert!(full.sentences.iter().any(|sentence|lab.text.phrases[sentence.phrase as usize].when.contains(&a2_battle_text::pack::Cond::Turn(true))),"turn register was unused");
+    // A telling blow the others saw is the blow's own news: whoever it heartened or shook is in the ledger beside the blow, not a sentence of its own.
+    assert!(!full.text().contains("took heart")&&!full.text().contains("faltered")&&!full.text().contains("turned the fight"),"{}",full.text());
     assert!(full.text().contains("P0 froze"),"{}",full.text());
     let participant=narrate(&reading,Tier::Full,Viewpoint::Participant(ActorId(1)));
     assert!(!participant.text().contains("P2 looked at the way out"),"private morale was exposed");
     let sheet=a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient,&a2_battle_text::Plain);
     assert!(sheet.contains("Stress entering: 30") && sheet.contains("Stress after: 70"),"{sheet}");
-    assert!(sheet.contains("data-stress=\"true\"") && sheet.contains("data-tide-turn=\"true\""),"{sheet}");
+    assert!(sheet.contains("data-stress=\"true\"") && sheet.contains("tide-chip"),"{sheet}");
     assert!(sheet.contains("A one-sided fight: P0 and P1 against P2; P0 and P1 let P2 go, and nobody fell."),"{sheet}");
     let private=a2_battle_text::sheet::sheet(&reading,Viewpoint::Participant(ActorId(1)),&a2_battle_text::Plain);
     assert!(!private.contains("Stress entering: 30")&&!private.contains("Stress after: 70"),"private stress was exposed");

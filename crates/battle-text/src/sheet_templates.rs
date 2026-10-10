@@ -14,7 +14,7 @@ macro_rules! templates {($($name:literal),* $(,)?)=>{[$((concat!("battle/",$name
 /// Canonical sources a page registers alongside its other templates.
 pub const BUILT_IN_TEMPLATES: &[(&str, &str)] = &templates![
     "sheet.html", "deferred.html", "damage.html", "healing.html", "calc.html",
-    "chips.html", "step.html", "between.html",
+    "chips.html", "step.html",
     "orders.html",
 ];
 

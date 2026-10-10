@@ -2,7 +2,7 @@ pack "text"
 
 weight "nerve-test" 700
 weight "switched" 450
-weight "covered" 650
+weight "covered" 300
 phrase "nerve-test" {
     text "The strain tested {actor}."
 }
@@ -54,15 +54,15 @@ phrase "nerve-test" when="nerve-break=drop nerve-held=false" {
 // A side that is pressing or fighting for room says so in its blows; a blow that told no
 // damage still says that it took nothing.
 phrase "attack-resolved" when="tide=surging stopped=false degree=hit finisher=false" {
-    text "{attacker} kept the pressure on and {verb} {victim} for {damage}."
-    text "{attacker} gave {victim} no room, and the next stroke did {damage}."
+    text "{attacker} kept the pressure on and {verb} {victim}{damage}."
+    text "{attacker} gave {victim} no room, and the next stroke went home{damage}."
 }
 phrase "attack-resolved" when="tide=surging stopped=true severity=none finisher=false" {
     text "{attacker} pressed on, but nothing got through to {victim}."
 }
 phrase "attack-resolved" when="tide=back-foot stopped=false degree=hit finisher=false" {
-    text "{attacker} fought for the opening and {verb} {victim} for {damage}."
-    text "{attacker} found room at last and {verb} {victim} for {damage}."
+    text "{attacker} fought for the opening and {verb} {victim}{damage}."
+    text "{attacker} found room at last and {verb} {victim}{damage}."
 }
 phrase "attack-resolved" when="tide=back-foot stopped=true severity=none finisher=false" {
     text "{attacker} fought for the opening, but nothing got through to {victim}."

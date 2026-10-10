@@ -27,6 +27,10 @@ pub struct Measure {
     pub skeleton_share: Vec<usize>,
     /// The same, for the fights long enough that one shape in every few sentences is a pattern.
     pub long_skeleton_share: Vec<usize>,
+    /// The share, permille, of a fight's sentences that tell nerve moving (courage taken or lost, a turn of the tide), per fight.
+    pub nerve_share: Vec<usize>,
+    /// The share, permille, of a long fight's sentences that use its commonest verb, per fight.
+    pub long_verb_share: Vec<usize>,
     pub found: Findings,
     pub fights_with_findings: u64,
     pub fights_restating: u64,
@@ -54,6 +58,9 @@ pub fn run(lab: &Lab, name: &str, seeds: std::ops::RangeInclusive<u64>) -> Resul
         measure.skeleton_share.push(count * 1000 / full.sentences.len().max(1));
         if full.sentences.len() >= crate::bounds::SKELETON_MIN_SENTENCES { measure.long_skeleton_share.push(count * 1000 / full.sentences.len()); }
         *skeletons.entry(skeleton).or_default() += count;
+        let (nerve, total) = lint::nerve_chatter(&full);
+        measure.nerve_share.push(nerve * 1000 / total.max(1));
+        if total >= crate::bounds::SKELETON_MIN_SENTENCES { measure.long_verb_share.push(lint::commonest_verb(&full).1 * 1000 / total); }
         let found = lint::findings(source, &full, &headline);
         if !found.is_empty() { measure.fights_with_findings += 1; }
         if !found.restated.is_empty() { measure.fights_restating += 1; }
@@ -63,6 +70,8 @@ pub fn run(lab: &Lab, name: &str, seeds: std::ops::RangeInclusive<u64>) -> Resul
         measure.found.restated.extend(found.restated);
         measure.found.grammar.extend(found.grammar);
         measure.found.headline.extend(found.headline);
+        measure.found.unchanged_body.extend(found.unchanged_body);
+        measure.found.vague.extend(found.vague);
     }
     let mut commonest: Vec<(String, usize)> = skeletons.into_iter().collect();
     commonest.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
@@ -77,13 +86,14 @@ fn mean(values: &[usize]) -> usize { values.iter().sum::<usize>() * 10 / values.
 pub fn text(lab: &Lab, name: &str, measure: &Measure, detail: bool) -> String {
     let found = &measure.found;
     let mut out = format!(
-        "{name:<28} fights {:>3}  prose/fight {:>4.1} (max {:>3})  between {:>4.1}  skeleton {:>3.0}‰ mean {:>3}‰ worst  gauge-only {:>4}  gauge-prose {:>3}  unresolved {:>3}  ambiguous {:>3}  restated {:>3}  grammar {:>2}  headline {:>2}\n",
+        "{name:<28} fights {:>3}  prose/fight {:>4.1} (max {:>3})  between {:>4.1}  skeleton {:>3.0}‰ mean {:>3}‰ worst  gauge-only {:>4}  gauge-prose {:>3}  unresolved {:>3}  ambiguous {:>3}  restated {:>3}  grammar {:>2}  headline {:>2}  body {:>2}  vague {:>2}  nerve {:>3.0}‰ worst  verb {:>3}‰ worst\n",
         measure.fights, mean(&measure.prose) as f64 / 10.0, measure.prose.iter().max().copied().unwrap_or(0), mean(&measure.between) as f64 / 10.0,
         mean(&measure.skeleton_share) as f64 / 10.0, measure.skeleton_share.iter().max().copied().unwrap_or(0), measure.gauge_only,
         found.gauge_prose.len(), found.unresolved.len(), found.ambiguous.len(), found.restated.len(), found.grammar.len(), found.headline.len(),
+        found.unchanged_body.len(), found.vague.len(), measure.nerve_share.iter().max().copied().unwrap_or(0), measure.long_verb_share.iter().max().copied().unwrap_or(0),
     );
     if detail {
-        for (label, list) in [("unresolved", &found.unresolved), ("ambiguous", &found.ambiguous), ("gauge in prose", &found.gauge_prose), ("restated", &found.restated), ("grammar", &found.grammar), ("headline", &found.headline)] {
+        for (label, list) in [("unresolved", &found.unresolved), ("ambiguous", &found.ambiguous), ("gauge in prose", &found.gauge_prose), ("restated", &found.restated), ("grammar", &found.grammar), ("headline", &found.headline), ("unchanged body", &found.unchanged_body), ("vague", &found.vague)] {
             let mut counts: std::collections::BTreeMap<&String, usize> = std::collections::BTreeMap::new();
             for item in list { *counts.entry(item).or_default() += 1; }
             let mut ranked: Vec<(&String, usize)> = counts.into_iter().collect();

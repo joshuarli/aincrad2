@@ -23,7 +23,7 @@ weight "item-dropped" 600
 weight "status-applied" 200
 weight "status-expired" 30
 weight "gauge-changed" 30
-weight "morale-state-changed" 450
+weight "morale-state-changed" 200
 weight "moved" 60
 weight "intercepted" 650
 weight "speech-act" 350

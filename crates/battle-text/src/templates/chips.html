@@ -1,5 +1,6 @@
 {% for group in gauges %}
-<span class="gauge-group"><span class="gauge-actors">{% for actor in group.actors %}{{ actor }}{% if not loop.last %}{% if loop.revindex == 2 and not group.more %} and {% else %}, {% endif %}{% endif %}{% endfor %}{% if group.more %} and {{ group.more }} more{% endif %}:</span>{% for chip in group.chips %}
+<span class="gauge-group"><span class="gauge-actors">{% for actor in group.actors %}{{ actor }}{% if not loop.last %}{% if loop.revindex == 2 and not group.more %} and {% else %}, {% endif %}{% endif %}{% endfor %}{% if group.more %} and {{ group.more }} more{% endif %}:</span>{% for chip in group.damage %}
+<span class="gauge-chip" data-tone="bad">{{ chip.channel }} <span class="gauge-change"><span class="damage-value" data-damage="{{ chip.amount }}" data-emphasis="{{ chip.emphasis }}">−{{ chip.amount }}</span>{% if chip.hits > 1 %} ×{{ chip.hits }}{% endif %}</span></span>{% endfor %}{% for chip in group.chips %}
 <span class="gauge-chip" data-stress="{{ chip.stress }}" data-tone="{{ chip.tone }}" data-cause="{{ chip.cause }}">{{ chip.gauge }} <span class="gauge-change" data-emphasis="{{ chip.emphasis }}">{{ chip.change }}</span></span>{% endfor %}</span>
 {% endfor %}
 {% if tide %}<span class="tide-chip"><span class="tide-label">{{ tide.label }}</span><span class="tide-from">{{ tide.from }}</span><span class="tide-arrow" aria-hidden="true">→</span><span class="tide-to">{{ tide.to }}</span></span>{% endif %}

@@ -1,6 +1,6 @@
 <article class="battle-sheet" data-battle-sheet>
 <header class="battle-summary"><p class="battle-headline">{{ headline }}</p>
-{% for gauge in stress %}<p class="stress-summary">{{ gauge.actor }}: Stress entering: {{ gauge.start }}; Stress after: {{ gauge.end }}</p>{% endfor %}</header>
+{% for gauge in stress %}{% if gauge.start or gauge.end %}<p class="stress-summary">{{ gauge.actor }}: Stress entering: {{ gauge.start }}; Stress after: {{ gauge.end }}</p>{% endif %}{% endfor %}</header>
 {{ orders }}
 <ol class="steps">{% for step in steps %}{{ step }}{% endfor %}</ol>
 </article>
