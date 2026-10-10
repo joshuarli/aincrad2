@@ -321,7 +321,7 @@ impl<'a> Ctx<'a> {
             kept.push(self.say_counted("places-homes",homes.len(),&[("{tenants}",tenants.to_string()),("{when}",self.moment.when().to_string()),("{households}",if shared.is_empty() {String::new()} else {self.say_plain("places-households",&[("{list}",shared.join(" · "))])})]));
         }
         if !kept.is_empty() {
-            sheet=sheet.section("kept",escape(&self.say_plain("sheet-place-kept",&[("{list}",super::list_and(&sells))])),Some(kept.len()),format!("<p>{}</p>",kept.join(&line)));
+            sheet=sheet.section("kept",escape(&self.say_plain("sheet-place-kept",&[("{list}",super::list_and(&self.saved.world.telling,&sells))])),Some(kept.len()),format!("<p>{}</p>",kept.join(&line)));
         }
         if let Some(routes)=routes {
             sheet=sheet.section("routes",escape(&self.say_counted("sheet-place-routes",held.outings.len(),&[])),Some(held.outings.len()),routes);

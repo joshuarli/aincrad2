@@ -1082,6 +1082,21 @@ pub const REQUIRED_TEMPLATES: &[&str] = &[
     "things-strip-row",
     "things-strip-more",
     "things-strip-note",
+    "codex-and-more",
+    "count-band",
+    "count-day",
+    "count-hand",
+    "count-level",
+    "count-more-group",
+    "count-part",
+    "count-point",
+    "count-relationship-rule",
+    "count-tick",
+    "count-time",
+    "count-upkeep",
+    "count-enemy",
+    "count-stage",
+    "list-and",
 ];
 
 /// How a promise is told: one template, `promise-<kind>`, for each kind of proposal a commitment

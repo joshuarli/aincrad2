@@ -196,7 +196,7 @@ impl<'a> Ctx<'a> {
         let mut closest:Vec<PlayerId>=Vec::new();
         for other in spouses.iter().copied().chain(told_ties.iter().map(|(tie,_)|tie.other)) {if !closest.contains(&other) {closest.push(other);}}
         let closest:Vec<String>=closest.into_iter().take(3).map(|other|self.label(Ref::Player(other))).collect();
-        let lead=if closest.is_empty() {self.say_plain("sheet-ties-groups",&[])} else {self.say_plain("sheet-ties-closest",&[("{names}",super::list_and(&closest))])};
+        let lead=if closest.is_empty() {self.say_plain("sheet-ties-groups",&[])} else {self.say_plain("sheet-ties-closest",&[("{names}",super::list_and(&self.saved.world.telling,&closest))])};
         let rows:Vec<Value>=rows.into_iter().chain(told).collect();
         let count=if rows.is_empty() {companies.len()+homes.len()+raids.len()} else {rows.len()};
         let ego=if rows.is_empty() {None} else {Some(self.ego(id,&mattered))};

@@ -468,3 +468,23 @@ template "things-lot-into" { text "{who} made {lot} with it{at}." }
 template "things-strip-row" { text "{thing}: {summary}." }
 template "things-strip-more" { text "And {count} more, each on the sheet of whoever made or carried it." }
 template "things-strip-note" { text "The few made, won and found things of this stretch with the most happening to them: changes of hands, temperings, kept fights, a boss's fall, someone's supper. Each opens its own story, in order." }
+
+// ── Counted nouns the rules codex uses: a number and what it counts ──
+
+template "codex-and-more" { text " · and {count} more" }
+template "count-band" { text "{count} band"; many "{count} bands" }
+template "count-day" { text "{count} day"; many "{count} days" }
+template "count-hand" { text "{count} hand"; many "{count} hands" }
+template "count-level" { text "{count} level"; many "{count} levels" }
+template "count-more-group" { text "{count} more group"; many "{count} more groups" }
+template "count-part" { text "{count} part"; many "{count} parts" }
+template "count-point" { text "{count} point"; many "{count} points" }
+template "count-relationship-rule" { text "{count} relationship rule"; many "{count} relationship rules" }
+template "count-tick" { text "{count} tick"; many "{count} ticks" }
+template "count-time" { text "{count} time"; many "{count} times" }
+template "count-upkeep" { text "{count} upkeep"; many "{count} upkeeps" }
+template "count-enemy" { text "{count} enemy"; many "{count} enemies" }
+template "count-stage" { text "{count} stage"; many "{count} stages" }
+
+// Words run together as a list: "a", "a and b", "a, b and c".
+template "list-and" { text "{rest} and {last}" }

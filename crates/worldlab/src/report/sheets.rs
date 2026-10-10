@@ -966,7 +966,7 @@ impl<'a> Ctx<'a> {
         let where_lead=match (named.as_slice(),haunt_ids.len()) {
             ([],_)=>self.say_plain("sheet-monster-met-nowhere",&[]),
             ([first],1)=>self.say_plain("sheet-monster-met-one",&[("{a}",first.clone())]),
-            (_,count) if count<=3=>self.say_plain("sheet-monster-met-few",&[("{list}",super::list_and(&named))]),
+            (_,count) if count<=3=>self.say_plain("sheet-monster-met-few",&[("{list}",super::list_and(&self.saved.world.telling,&named))]),
             (_,count)=>self.say_counted("sheet-monster-met-many",count-2,&[("{a}",named[0].clone()),("{b}",named[1].clone())]),
         };
         sheet=sheet.section("where",escape(&where_lead),Some(haunt_ids.len()),whereabouts.html(self.assets,"wide"));

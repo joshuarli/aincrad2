@@ -361,7 +361,9 @@ trace, written by every simulating command but `play`). Readers add `history.htm
 (§9), `economy-days.bin` (§9), `health.json` and `memory-audit.json`.
 `history`, `prose`, `bio` and `sample` take `--telling DIR` and `--story DIR` (`chronicle` takes `--telling DIR`) to tell a
 saved run in the words and patterns a content tree holds now, without simulating
-anything; `stories` takes `--story DIR` with `--overlay`. `make run` caches the exact executable once in
+anything; `stories` takes `--story DIR` with `--overlay`. A run saved before a template the report calls by name was added is
+told again with `--telling content`; a run saved under an earlier `TELLING_FORMAT` (the pack's own format number, 5 since the
+id-keyed sentence variants were deleted) does not load at all and is read with the `worldlab` that wrote it. `make run` caches the exact executable once in
 `runs/programs/<code digest>` and writes `program.txt` in the run directory with
 a relative pointer to it; it keeps no duplicate executable in each run.
 Packs and snapshots use postcard behind a format header; `inputs.log` uses
@@ -546,7 +548,9 @@ of every surface of every tab (each chapter, each panel and each sheet of the li
 read back as lines, the lines are held to lints and counted for what they repeat, and the
 claims they make are checked against the chronicle. What the page is built from (the lines
 of each life, the tie rows, the outings) is measured beside it, and the Rust sentence
-frames of the report are rendered at several counts from its source. A gate cannot be met
+frames of the report are rendered at several counts from its source (the counted sentences of the report are templates of the
+telling pack, with a `many` wording where a count shows, so what is left in Rust is the rules codex's effect and predicate
+grammar). A gate cannot be met
 by changing how the page is drawn. It prints tables by tab and surface, the first three
 examples behind every lint, and at the end a summary of every measure: its value for each
 tab, its target and PASS, FAIL or WATCH. A failing measure names the item of the
@@ -1440,7 +1444,12 @@ nothing that clears its bar is not shown, and a stretch with none has no list. A
 outing is listed in the tab of the stretch it set out in. Each line is the outing's
 verdict sentence (`outing-<verdict>` in the telling pack, with how it went out, what
 for, where it got to and its defining beat; [STORY.md §6.4](STORY.md#64-the-tellers)),
-and ends in a chip that opens its sheet.
+and ends in a chip that opens its sheet. A verdict has a plain wording and others chosen by what is recorded of the outing, in
+this order: someone did not come back (`-lost`), the leader went alone and the sentence stands in a list so it names them
+(`-solo`), the leader went alone (`-alone`), it went down into the labyrinth (`-deep`); the outing's number never chooses. An
+outing that turned back but brought something home (a good day or a paid one) is told and badged as having come home, and
+only a flight or a turn back with nothing to show is a retreat. The row under "What was found" names up to three of the
+things the outing found, from its log, after the figure.
 
 **An expedition's sheet** is built like a fight's: what it came to, then what happened.
 

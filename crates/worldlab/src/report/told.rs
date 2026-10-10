@@ -153,7 +153,7 @@ pub(in crate::report) const ROSTER_SHOWN:usize=a2_base::calibration::storytellin
 pub(in crate::report) fn roster(telling:&a2_content::telling::TellingPack,count:usize,name:impl Fn(usize)->String)->String {
     let items:Vec<String>=(0..count.min(ROSTER_SHOWN)).map(name).collect();
     if count<=ROSTER_SHOWN {
-        return match items.as_slice() {[]=>String::new(),[one]=>one.clone(),_=>format!("{} and {}",items[..items.len()-1].join(", "),items[items.len()-1])};
+        return super::list_and(telling,&items);
     }
     let more=count-ROSTER_SHOWN;
     let others=if more==1 {say(telling,"roster-one-other",&[])} else {say(telling,"roster-others",&[("{count}",a2_base::prose::number_word(more))])};

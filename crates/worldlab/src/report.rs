@@ -95,8 +95,8 @@ fn grouped(value:u64)->String {
 }
 fn readable(text:&str)->String {text.replace('-'," ")}
 /// Words run together as a list: "a", "a and b", "a, b and c".
-fn list_and(parts:&[String])->String {
-    match parts {[]=>String::new(),[one]=>one.clone(),[rest@..,last]=>format!("{} and {last}",rest.join(", "))}
+fn list_and(telling:&a2_content::telling::TellingPack,parts:&[String])->String {
+    match parts {[]=>String::new(),[one]=>one.clone(),[rest@..,last]=>told::say(telling,"list-and",&[("{rest}",rest.join(", ")),("{last}",last.clone())])}
 }
 fn proper_name(text:&str)->String {
     readable(text).split_whitespace().enumerate().map(|(index,word)| {

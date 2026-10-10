@@ -109,7 +109,7 @@ impl Ctx<'_> {
         let background=self.term_label(Term::Background(sheet.background));
         let leanings:Vec<String>=player.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|word.to_lowercase())).take(3).collect();
         let values=[("{background}",background),("{age}",sheet.age.to_string())];
-        escape(&if leanings.is_empty() {self.say_plain("sheet-identity",&values)} else {self.say_plain("sheet-identity-leans",&[values[0].clone(),values[1].clone(),("{leanings}",super::super::list_and(&leanings))])})
+        escape(&if leanings.is_empty() {self.say_plain("sheet-identity",&values)} else {self.say_plain("sheet-identity-leans",&[values[0].clone(),values[1].clone(),("{leanings}",super::super::list_and(&self.saved.world.telling,&leanings))])})
     }
 
     /// How they stand, in a sentence: body and nerve in words for the living, and how many people they know.
