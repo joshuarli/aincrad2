@@ -26,7 +26,7 @@ impl Ctx<'_> {
                 // Stress is read on the track nerve is read on; the nerve level it has reached is behind the word.
                 .add("Stress",bar("stress",i64::from(player.nerve.stress.min(100)),"Stress",said(ScaleName::Stress,i32::from(player.nerve.stress)),format!("Stress {} of 100 · nerve level {level}",player.nerve.stress)));
         }
-        held_facts=held_facts.add(if player.is_alive() {"Knows"} else {"Knew"},plural(i64::try_from(known).expect("acquaintances fit"),"player","players"));
+        held_facts=held_facts.add(if player.is_alive() {"Knows"} else {"Knew"},self.say_counted("sheet-players-known",known,&[]));
         let skills:Vec<String>=player.slots.iter().flatten().map(|skill|format!("{} {}",self.mention(Term::Skill(*skill)),read(ScaleName::SkillProficiency,player.proficiency.get(skill).map_or(0,|held|i32::from(held.get())),""))).collect();
         if !skills.is_empty() {held_facts=held_facts.add(self.mention_as(Word::SkillSlot,"Skills"),skills.join(" · "));}
         // What is being carried for now, with its grade where it has one and how long it still runs.

@@ -62,7 +62,7 @@ struct ChapterParagraph {text:String,evidence:Vec<EventId>,counts:bool,label:Opt
 /// A chapter: its title, its paragraphs, and how the page lays it out beyond them. `headline` is one sentence over the paragraphs that says what
 /// they come to, `heads` the sub-heads that stand before the paragraphs at the places given, and `table` that the paragraphs are rows of a
 /// table when each reads as a day, a place and what was said there.
-struct Chapter {title:String,paragraphs:Vec<ChapterParagraph>,headline:Option<String>,heads:Vec<(usize,&'static str)>,table:bool}
+struct Chapter {title:String,paragraphs:Vec<ChapterParagraph>,headline:Option<String>,heads:Vec<(usize,String)>,table:bool}
 /// The chips one section of the page (a chapter, a paragraph of a life) has offered so far, so that each fight, notable
 /// work and outing is offered once there however many of its lines rest on the same events.
 #[derive(Default)]
@@ -95,6 +95,10 @@ fn grouped(value:u64)->String {
     digits.as_bytes().rchunks(3).rev().map(|group|std::str::from_utf8(group).expect("ASCII digits")).collect::<Vec<_>>().join(",")
 }
 fn readable(text:&str)->String {text.replace('-'," ")}
+/// Words run together as a list: "a", "a and b", "a, b and c".
+fn list_and(parts:&[String])->String {
+    match parts {[]=>String::new(),[one]=>one.clone(),[rest@..,last]=>format!("{} and {last}",rest.join(", "))}
+}
 fn proper_name(text:&str)->String {
     readable(text).split_whitespace().enumerate().map(|(index,word)| {
         if index>0&&matches!(word,"of"|"the"|"and") {return word.to_owned();}
@@ -107,6 +111,13 @@ const QUIET_DAYS_A_PREMISE:u32=4;
 /// A telling-pack template with its tokens put in.
 fn told_template(tab:&Tab,name:&str,values:&[(&str,String)])->String {
     let mut text=tab.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
+    for (token,value) in values {text=text.replace(token,value);}
+    text
+}
+/// A counting template of the telling pack: its `many` wording unless the count is one, `{count}` the grouped figure.
+fn told_counted(tab:&Tab,name:&str,count:usize,values:&[(&str,String)])->String {
+    let template=tab.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}"));
+    let mut text=if count==1 {&template.text} else {template.many.as_ref().unwrap_or(&template.text)}.replace("{count}",&grouped(u64::try_from(count).expect("a count fits")));
     for (token,value) in values {text=text.replace(token,value);}
     text
 }
@@ -523,8 +534,8 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     // The records: the premise of the stretch, and what it leaves out of the cards. Statistics that tell no story are not here.
     let mut records=Chapter::new("Records");
     if let Some(first)=deaths.first() {
-        records.headline=Some(format!("{} in this stretch.",works::plural(i64::try_from(deaths.len()).expect("deaths fit"),"person died","people died")));
-        records.heads.push((0,"Deaths"));
+        records.headline=Some(told_counted(tab,"sheet-records-deaths",deaths.len(),&[]));
+        records.heads.push((0,told_template(tab,"sheet-records-head-deaths",&[])));
         // How long nobody died is the fact that sets the first death apart; it is told as a premise once it is long enough to be one.
         let since=tab.since.map_or(0,|before|before.time.0);
         let quiet=first.time.0.saturating_sub(since)/a2_base::time::MINUTES_PER_DAY;
@@ -535,7 +546,7 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     } else {
         records.add(told_template(tab,if tab.since.is_some() {"records-no-deaths-on-floor"} else {"records-no-deaths"},&[]),Vec::new());
     }
-    if let Some(discovery)=tab.events("discovery").first() {records.heads.push((records.paragraphs.len(),"Exploration"));records.add(threads::said_event(tab,discovery),[discovery.id]);}
+    if let Some(discovery)=tab.events("discovery").first() {records.heads.push((records.paragraphs.len(),told_template(tab,"sheet-records-head-exploration",&[])));records.add(threads::said_event(tab,discovery),[discovery.id]);}
     // The claim of an event is a link and not a retelling; the records name no one a card has told.
     if !records.paragraphs.is_empty() {records.title=threads_title(tab);chapters.push(records);}
     chapters.extend(threads::gazette(tab,&claimed).map(|gazette|Chapter {table:true,..gazette}));
@@ -622,7 +633,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         let rows=chapter.table.then(||gazette_rows(&ctx,chapter,&mut shown,&link)).flatten();
         let headline=match (&chapter.headline,&rows) {
             (Some(headline),_)=>Some(headline.clone()),
-            (None,Some(rows))=>Some(format!("Talk worth telling from {}, in {}.",works::plural(i64::try_from(rows.iter().map(|row|row.2).collect::<BTreeSet<_>>().len()).expect("days fit"),"day","days"),works::plural(i64::try_from(rows.iter().map(|row|row.1).collect::<BTreeSet<_>>().len()).expect("places fit"),"town","towns"))),
+            (None,Some(rows))=>Some(told_template(tab,"sheet-gazette-lede",&[("{days}",told_counted(tab,"sheet-gazette-days",rows.iter().map(|row|row.2).collect::<BTreeSet<_>>().len(),&[])),("{towns}",told_counted(tab,"sheet-gazette-towns",rows.iter().map(|row|row.1).collect::<BTreeSet<_>>().len(),&[]))])),
             (None,None)=>None,
         };
         let paragraphs:Vec<_>=if rows.is_some() {Vec::new()} else {chapter.paragraphs.iter().enumerate().map(|(at,paragraph)|html(chapter.heads.iter().find(|(head,_)|*head==at).map_or(String::new(),|(_,head)|format!("<h3>{}</h3>",escape(head)))+&paragraph_html(&ctx,paragraph,&mut shown,&link))).collect()};
@@ -654,8 +665,25 @@ fn start_here(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<
         .map(|(at,chapter)|context! {anchor=>tab.anchor(at),title=>chapter.title.clone()}).collect();
     context! {
         lead=>lead.map(|paragraph|html(rich_in(ctx,&paragraph.text,link))),reads,
-        note=>format!("Told from the record of one simulated run (seed {}): every line rests on something that happened. Open any name for its sheet, or press / to search.",tab.saved.meta.seed),
-        key=>html(ctx.assets.render("key.html",context! {})),
+        title=>told_template(tab,"sheet-start-title",&[]),read=>told_template(tab,"sheet-start-read",&[]),
+        note=>told_template(tab,"sheet-start-note",&[("{seed}",tab.saved.meta.seed.to_string())]),
+        key=>html(ctx.key_html()),
+    }
+}
+
+impl Ctx<'_> {
+    /// What the small marks of the page mean, drawn with the marks themselves. It stands once at the head of each tab and is offered
+    /// again at the foot of every sheet that uses the marks.
+    fn key_html(&self)->String {
+        let mark=|attrs:&str,label:&str|format!("<span {attrs}>{}</span>",escape(&self.say_plain(label,&[])));
+        let items=[
+            ("sheet-key-dot",mark("class=\"ref\" data-kind=\"player\" data-tier=\"1\"","sheet-key-dot-mark")),
+            ("sheet-key-disc",mark("class=\"ref\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\"","sheet-key-disc-mark")),
+            ("sheet-key-gone",mark("class=\"ref\" data-kind=\"player\" data-tier=\"2\" data-gone=\"true\"","sheet-key-gone-mark")),
+            ("sheet-key-why","<span class=\"why\">?</span>".to_owned()),
+            ("sheet-key-chip",mark("class=\"chip\"","sheet-key-chip-mark")),
+        ].map(|(line,mark)|html(self.say_html(line,&[("{mark}",mark)])));
+        self.assets.render("key.html",context! {title=>self.say_plain("sheet-key-title",&[]),items})
     }
 }
 

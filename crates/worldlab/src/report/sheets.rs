@@ -22,7 +22,6 @@ use a2_sim::state::Life;
 use super::codex::{class_name,NamedTerms,Term,Word};
 use super::{escape,gear_name,proper_name,rarity_name,Standings};
 use super::skeleton::Skeleton;
-use super::works::plural;
 use crate::storage::SavedRun;
 
 /// A directory opened from the world guide.
@@ -176,6 +175,18 @@ impl<T:Ord+Copy> Budget<T> {
 struct Library {known:HashSet<String>,queued:VecDeque<Ref>,sheets:BTreeMap<String,Template>,
     /// The terms folded into each sheet, by the key of the sheet they stand in.
     folds:BTreeMap<String,(Ref,Vec<super::folds::Fold>)>}
+
+/// A wording whose own words are escaped and whose `{tokens}` are replaced by markup.
+fn say_words(name:&str,text:&str,values:&[(&str,String)])->String {
+    let (mut out,mut rest)=(String::new(),text);
+    while let Some(open)=rest.find('{') {
+        let close=open+rest[open..].find('}').expect("a token closes");
+        out.push_str(&escape(&rest[..open]));
+        out.push_str(&values.iter().find(|(token,_)|*token==&rest[open..=close]).unwrap_or_else(||panic!("unresolved token in {name}")).1);
+        rest=&rest[close+1..];
+    }
+    out.push_str(&escape(rest));out
+}
 
 /// A frozen reference keeps its styling metadata across every mention in one history.
 struct LinkMetadata {class:&'static str,kind:&'static str,attrs:String,label:String}
@@ -667,17 +678,26 @@ impl<'a> Ctx<'a> {
         for (token,value) in values {text=text.replace(token,value);}
         text
     }
+    /// A counting template as plain text: its `many` wording unless the count is one, and `{count}` the figure with its digits grouped.
+    pub(super) fn say_counted(&self,name:&str,count:impl TryInto<u64,Error:std::fmt::Debug>,values:&[(&str,String)])->String {
+        let count=count.try_into().expect("a count is not negative");
+        let template=self.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}"));
+        let mut text=if count==1 {&template.text} else {template.many.as_ref().unwrap_or(&template.text)}.replace("{count}",&super::grouped(count));
+        for (token,value) in values {text=text.replace(token,value);}
+        text
+    }
     /// The same with values that are already markup: the template's own words are escaped.
     pub(super) fn say_html(&self,name:&str,values:&[(&str,String)])->String {
         let text=&self.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text;
-        let (mut out,mut rest)=(String::new(),text.as_str());
-        while let Some(open)=rest.find('{') {
-            let close=open+rest[open..].find('}').expect("a token closes");
-            out.push_str(&escape(&rest[..open]));
-            out.push_str(&values.iter().find(|(token,_)|*token==&rest[open..=close]).unwrap_or_else(||panic!("unresolved token in {name}")).1);
-            rest=&rest[close+1..];
-        }
-        out.push_str(&escape(rest));out
+        say_words(name,text,values)
+    }
+    /// A counting template with values that are already markup.
+    pub(super) fn say_counted_html(&self,name:&str,count:impl TryInto<u64,Error:std::fmt::Debug>,values:&[(&str,String)])->String {
+        let count=count.try_into().expect("a count is not negative");
+        let template=self.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}"));
+        let wording=if count==1 {&template.text} else {template.many.as_ref().unwrap_or(&template.text)};
+        let mut values=values.to_vec();values.push(("{count}",super::grouped(count)));
+        say_words(name,wording,&values)
     }
     pub(super) fn told(&self,text:&str,mentions:&[Mentioned])->String {
         let mut out=String::new();let mut at=0;
@@ -895,11 +915,12 @@ impl<'a> Ctx<'a> {
         } else if let Some(floor)=saved.content.floors.iter().find(|floor|floor.boss==Some(id)) {figures.push(("Clears".into(),format!("Floor {}",floor.number)));}
         // It stands or it fell, and the headline says which and by whose blow.
         let fate=match saved.world.bosses[id.index()].fallen {
-            Some((at,by))=>format!("It fell on day {}, to {}.",at.day(),self.mention(Ref::Player(by))),
-            None=>"It still stands.".to_owned(),
+            Some((at,by))=>self.say_html("sheet-boss-fell",&[("{day}",at.day().to_string()),("{who}",self.mention(Ref::Player(by)))]),
+            None=>self.say_html("sheet-boss-stands",&[]),
         };
         let attempts_made=saved.world.fights.iter().filter(|fight|fight.boss==Some(id)).count();
-        let lede=format!("{} in {}: {} {fate}",if boss.field {"A field boss"} else {"A floor boss"},self.mention(Ref::Location(boss.location)),if attempts_made==0 {"nobody has fought it yet.".to_owned()} else {format!("{} on it so far.",plural(i64::try_from(attempts_made).expect("attempts fit"),"attempt","attempts"))});
+        let tried=if attempts_made==0 {self.say_html("sheet-boss-unfought",&[])} else {self.say_counted_html("sheet-boss-attempts",attempts_made,&[])};
+        let lede=self.say_html("sheet-boss-lede",&[("{kind}",self.say_html(if boss.field {"sheet-boss-field"} else {"sheet-boss-floor"},&[])),("{place}",self.mention(Ref::Location(boss.location))),("{tried}",tried),("{fate}",fate)]);
         sheet=Some(figures.into_iter().take(super::skeleton::MAX_HIGHLIGHTS).fold(Skeleton::new(lede),|sheet,(label,value)|sheet.highlight(label,value)));
         let phases:Vec<String>=boss.phases.iter().enumerate().map(|(index,phase)| {
             let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {format!("Below {} of its strength",scales::percent(i64::from(phase.below_hp.get())))}).say(if self.term_label(Term::Pattern(phase.pattern)).to_lowercase().starts_with("the ") {": "} else {": the "}).then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
@@ -916,13 +937,12 @@ impl<'a> Ctx<'a> {
         // Every attempt on the boss is kept, so every one is here, in the order they were made.
         let attempts:Vec<String>=saved.world.fights.iter().filter(|fight|fight.boss==Some(id)).map(|fight|format!("Day {} · {} · {} {}",fight.time.day(),super::works::plural(i64::try_from(fight.players.len()).expect("a party fits"),"fighter","fighters"),super::fight::result_name(fight.result).0.to_lowercase(),self.mention(Ref::Fight(fight.id)))).collect();
         let mut sheet=sheet.expect("the sheet was begun");
-        let forms=plural(i64::try_from(phases.len()).expect("phases fit"),"form","forms");
-        let fought_by=mirrored.map_or(String::new(),|mirrored|format!("{}{}",self.mention(Rule::Species(mirrored.species))," is how the rules know it"));
-        let steps=format!("<ol class=\"phases\">{}</ol>{}",phases.iter().map(|step|format!("<li>{step}</li>")).collect::<String>(),if fought_by.is_empty() {String::new()} else {format!("<p class=\"note\">{fought_by}.</p>")});
-        sheet=sheet.section("phases",escape(&format!("It fights in {forms}, each below a share of its strength")),Some(phases.len()),steps);
+        let fought_by=mirrored.map_or(String::new(),|mirrored|self.say_html("sheet-boss-rules-know",&[("{species}",self.mention(Rule::Species(mirrored.species)))]));
+        let steps=format!("<ol class=\"phases\">{}</ol>{}",phases.iter().map(|step|format!("<li>{step}</li>")).collect::<String>(),if fought_by.is_empty() {String::new()} else {format!("<p class=\"note\">{fought_by}</p>")});
+        sheet=sheet.section("phases",escape(&self.say_counted("sheet-boss-phases",phases.len(),&[])),Some(phases.len()),steps);
         if !attempts.is_empty() {
             let won=saved.world.fights.iter().filter(|fight|fight.boss==Some(id)&&matches!(fight.result,a2_sim::bridge::FightResult::Won)).count();
-            let lead=if won>0 {format!("{} against it, {} won",plural(i64::try_from(attempts.len()).expect("attempts fit"),"battle","battles"),won)} else {format!("{} against it, none won",plural(i64::try_from(attempts.len()).expect("attempts fit"),"battle","battles"))};
+            let lead=if won>0 {self.say_counted("sheet-boss-battles-won",attempts.len(),&[("{won}",won.to_string())])} else {self.say_counted("sheet-boss-battles-none",attempts.len(),&[])};
             sheet=sheet.section("attempts",escape(&lead),Some(attempts.len()),format!("<ol class=\"attempts\">{}</ol>",attempts.iter().map(|attempt|format!("<li>{attempt}</li>")).collect::<String>()));
         }
         let body=sheet.html(self.assets);
@@ -938,22 +958,27 @@ impl<'a> Ctx<'a> {
         let lore=saved.codex.creature(id);
         let col=if monster.col_min==monster.col_max {super::grouped(u64::from(monster.col_max))} else {format!("{}–{}",super::grouped(u64::from(monster.col_min)),super::grouped(u64::from(monster.col_max)))};
         // The lede is what it is, in the codex's words where it has them.
-        let mut sheet=Skeleton::new(lore.map_or_else(||escape(&format!("A level {} creature.",monster.level)),|lore|escape(&lore.says)));
+        let mut sheet=Skeleton::new(lore.map_or_else(||escape(&self.say_plain("sheet-monster-lede",&[("{level}",monster.level.to_string())])),|lore|escape(&lore.says)));
         sheet=sheet.highlight(self.mention_as(Word::Level,"Level"),monster.level).highlight(self.mention_as(Word::Col,"Col"),col);
-        if !haunt_ids.is_empty() {sheet=sheet.highlight("Met in",plural(i64::try_from(haunt_ids.len()).expect("places fit"),"place","places"));}
-        if !monster.drops.is_empty() {sheet=sheet.highlight(self.mention_as(Word::Drops,"Drops"),plural(i64::try_from(monster.drops.len()).expect("drops fit"),"kind","kinds"));}
+        if !haunt_ids.is_empty() {sheet=sheet.highlight("Met in",self.say_counted("sheet-monster-places",haunt_ids.len(),&[]));}
+        if !monster.drops.is_empty() {sheet=sheet.highlight(self.mention_as(Word::Drops,"Drops"),self.say_counted("sheet-monster-kinds",monster.drops.len(),&[]));}
         // Where it is met, and what it guards.
         let mut whereabouts=Facts::default();
         if !haunt_ids.is_empty() {whereabouts=whereabouts.add("Met in",haunt_ids.iter().map(|place|self.mention(Ref::Location(*place))).collect::<Vec<_>>().join(" · "));}
         if !guarded.is_empty() {whereabouts=whereabouts.add("Summoned by",guarded.join(" · "));}
         let named:Vec<String>=haunt_ids.iter().take(3).map(|place|self.label(Ref::Location(*place))).collect();
-        let where_lead=match (named.as_slice(),haunt_ids.len()) {([],_)=>"Met nowhere the page has reached".to_owned(),([first],1)=>format!("Met in {first}"),(_,count) if count<=3=>format!("Met in {} and {}",named[..named.len()-1].join(", "),named[named.len()-1]),(_,count)=>format!("Met in {}, {} and {} more places",named[0],named[1],count-2)};
+        let where_lead=match (named.as_slice(),haunt_ids.len()) {
+            ([],_)=>self.say_plain("sheet-monster-met-nowhere",&[]),
+            ([first],1)=>self.say_plain("sheet-monster-met-one",&[("{a}",first.clone())]),
+            (_,count) if count<=3=>self.say_plain("sheet-monster-met-few",&[("{list}",super::list_and(&named))]),
+            (_,count)=>self.say_counted("sheet-monster-met-many",count-2,&[("{a}",named[0].clone()),("{b}",named[1].clone())]),
+        };
         sheet=sheet.section("where",escape(&where_lead),Some(haunt_ids.len()),whereabouts.html(self.assets,"wide"));
         // What it may leave behind.
         let drops:Vec<String>=monster.drops.iter().map(|drop|format!("{}{} · {}",self.mention(Ref::Kind(drop.item)),if drop.quantity>1 {format!(" ×{}",drop.quantity)} else {String::new()},scales::percent(i64::from(drop.chance.get())))).collect();
         if !drops.is_empty() {
             let chief=monster.drops.iter().max_by_key(|drop|(drop.chance.get(),std::cmp::Reverse(drop.item))).expect("a drop");
-            sheet=sheet.section("drops",escape(&format!("Most likely to leave {}",self.label(Ref::Kind(chief.item)).to_lowercase())),Some(drops.len()),Facts::default().add(self.mention_as(Word::Drops,"Drops"),self.lines(drops)).html(self.assets,"wide"));
+            sheet=sheet.section("drops",escape(&self.say_plain("sheet-monster-drops",&[("{item}",self.label(Ref::Kind(chief.item)).to_lowercase())])),Some(drops.len()),Facts::default().add(self.mention_as(Word::Drops,"Drops"),self.lines(drops)).html(self.assets,"wide"));
         }
         // What it eats and what eats it, and the sign it leaves.
         let mut diet=Facts::default();
@@ -973,7 +998,7 @@ impl<'a> Ctx<'a> {
         let eaten=lore.is_some_and(|lore|lore.eats_nothing);
         // How the fight rules know it stands with how it lives.
         if let Some(species)=saved.world.links.monsters.get(id.index()).copied().flatten() {diet=diet.add("In a fight",self.mention(Rule::Species(species)));}
-        let diet_lead=if eaten {"It eats nothing".to_owned()} else if eaters.is_empty() {"How it lives and fights".to_owned()} else {format!("Eaten by {}",plural(i64::try_from(eaters.len()).expect("eaters fit"),"other creature","other creatures"))};
+        let diet_lead=if eaten {self.say_plain("sheet-monster-eats-nothing",&[])} else if eaters.is_empty() {self.say_plain("sheet-monster-lives",&[])} else {self.say_counted("sheet-monster-eaten-by",eaters.len(),&[])};
         sheet=sheet.section("diet",escape(&diet_lead),None,diet.html(self.assets,"wide"));
         Entry {kind:"monster",eyebrow:"Creature".into(),title:self.label(Ref::Monster(id)),tip:format!("Level {}",monster.level),body:sheet.html(self.assets),attrs:self.icon_attr(saved.codex.creature_icon(id))}
     }
@@ -1030,7 +1055,7 @@ impl<'a> Ctx<'a> {
         }
         if let Some(made)=links.prosthetics.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Prosthetic(made)));}
         let col=self.mention(Word::Col);
-        if item.buy_price>0 {figures.push((self.mention_as(Word::Vendor,"Vendor"),format!("Buy for {} · sell for {} {col}",super::grouped(u64::from(item.buy_price)),super::grouped(u64::from(item.sell_price)))));}
+        if item.buy_price>0 {figures.push((self.mention_as(Word::Vendor,"Vendor"),self.say_html("sheet-item-prices",&[("{buy}",super::grouped(u64::from(item.buy_price))),("{sell}",super::grouped(u64::from(item.sell_price))),("{col}",col)])));}
         let class=format!("{} {}",proper_name(rarity_name(item.rarity)),class_name(item.kind));
         let mut preview=Vec::new();
         if let Some(instance)=instance {
@@ -1067,7 +1092,7 @@ impl<'a> Ctx<'a> {
         let description=saved.codex.item(id).map(|text|format!("<p>{}</p>",escape(text))).unwrap_or_default();
         let mut sheet=match &story {
             Some((lede,..))=>Skeleton::new(lede),
-            None=>Skeleton::new(saved.codex.item(id).map_or_else(||escape(&format!("A {} {}.",rarity_name(item.rarity),class_name(item.kind))),|text|escape(text))),
+            None=>Skeleton::new(saved.codex.item(id).map_or_else(||escape(&self.say_plain("sheet-item-lede",&[("{rarity}",rarity_name(item.rarity).to_owned()),("{class}",class_name(item.kind).to_owned())])),|text|escape(text))),
         };
         let description=if story.is_some() {description} else {String::new()};
         for (label,value) in figures.into_iter().take(super::skeleton::MAX_HIGHLIGHTS) {sheet=sheet.highlight(label,value);}
@@ -1078,9 +1103,9 @@ impl<'a> Ctx<'a> {
             sheet=sheet.section("story",escape(&summary),Some(told_lines),self.assets.render("item-story.html",context! {lines=>told.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()}));
         }
         let class_line=match item.kind {
-            a2_content::ItemKind::Weapon=>format!("A {} that strikes for {} and takes up to +{}",item.weapon_type.map_or_else(||"weapon".to_owned(),|kind|saved.content.weapon_types[kind.index()].title.to_lowercase()),item.attack,item.max_plus),
-            a2_content::ItemKind::Armor=>format!("Armor worn on the {}, defense {}",item.armor_slot.expect("armor has a slot").name(),item.defense),
-            _=>format!("{} {}",proper_name(rarity_name(item.rarity)),class_name(item.kind)),
+            a2_content::ItemKind::Weapon=>self.say_plain("sheet-item-weapon",&[("{kind}",item.weapon_type.map_or_else(||self.say_plain("sheet-item-weapon-generic",&[]),|kind|saved.content.weapon_types[kind.index()].title.to_lowercase())),("{attack}",item.attack.to_string()),("{max}",item.max_plus.to_string())]),
+            a2_content::ItemKind::Armor=>self.say_plain("sheet-item-armor",&[("{slot}",item.armor_slot.expect("armor has a slot").name().to_owned()),("{defense}",item.defense.to_string())]),
+            _=>self.say_plain("sheet-item-other",&[("{rarity}",proper_name(rarity_name(item.rarity))),("{class}",class_name(item.kind).to_owned())]),
         };
         sheet=sheet.section("rules",escape(&class_line),None,rules);
         let body=sheet.html(self.assets);

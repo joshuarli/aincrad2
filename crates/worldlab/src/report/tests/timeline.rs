@@ -239,7 +239,7 @@ fn the_one_snapshot_player_directory_shows_a_life_graph_for_each_person() {
 
 #[test]
 fn a_later_tab_says_what_changed_since_the_floor_before_and_folds_what_an_earlier_tab_told() {
-    let (saved,html)=climb();
+    let (_,html)=climb();
     let (_,story)=tab_panels(html,"floor-2");let (_,first)=tab_panels(html,"floor-1");
     assert!(!story.contains("class=\"since\"")&&!first.contains("class=\"tl-stretch\""),"no tab shows a since block, and the first tab has nothing before it");
     assert!(!story.contains("already cleared")&&!first.contains("already cleared"),"an earlier floor is not folded away: the floors are one line of the map each");

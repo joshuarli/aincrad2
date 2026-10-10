@@ -45,12 +45,12 @@ struct RaidBattle {
 fn sort_name(sort:Sort)->&'static str {match sort {Sort::Warm=>"warm",Sort::Party=>"party",Sort::House=>"home",Sort::Trade=>"trade",Sort::Harm=>"harm",Sort::Loss=>"loss"}}
 /// The legend's words for a sort of tie, from the telling pack.
 fn sort_template(sort:Sort)->String {format!("tie-sort-{}",sort_name(sort))}
-/// The badge a tie wears: what the other person is to this one, from how the tie went.
-fn role_of(arc:Arc)->&'static str {
+/// The telling pack's template for the badge a tie wears: what the other person is to this one, from how the tie went.
+fn role_template(arc:Arc)->&'static str {
     match arc {
-        Arc::Bereaved=>"mourned",Arc::Rivals=>"rival",Arc::Estranged=>"estranged",Arc::Soured=>"soured",
-        Arc::Mended=>"mended",Arc::Owed=>"owed a favour",Arc::OneSided=>"one-sided",
-        Arc::Steadfast=>"companion",Arc::Brief=>"acquaintance",
+        Arc::Bereaved=>"sheet-role-mourned",Arc::Rivals=>"sheet-role-rival",Arc::Estranged=>"sheet-role-estranged",Arc::Soured=>"sheet-role-soured",
+        Arc::Mended=>"sheet-role-mended",Arc::Owed=>"sheet-role-owed",Arc::OneSided=>"sheet-role-one-sided",
+        Arc::Steadfast=>"sheet-role-companion",Arc::Brief=>"sheet-role-acquaintance",
     }
 }
 fn days(from:u32,to:u32)->String {if from==to {format!("day {from}")} else {format!("days {from}–{to}")}}
@@ -155,10 +155,11 @@ impl<'a> Ctx<'a> {
         let rows:Vec<Value>=world.marriages.iter().filter_map(|bond|{
             let spouse=bond.other(id)?;
             spouses.push(spouse);
+            let began=("{began}",bond.began.day().to_string());
             let (role,said)=match bond.ended {
-                None=>("spouse",format!("Married on day {}.",bond.began.day())),
-                Some((at,a2_protocol::MarriageEnd::Death))=>("former spouse",format!("Married on day {}; widowed on day {}.",bond.began.day(),at.day())),
-                Some((at,a2_protocol::MarriageEnd::Separation))=>("former spouse",format!("Married on day {}; parted on day {}.",bond.began.day(),at.day())),
+                None=>(self.say_plain("sheet-role-spouse",&[]),self.say_plain("sheet-marriage",&[began])),
+                Some((at,a2_protocol::MarriageEnd::Death))=>(self.say_plain("sheet-role-former-spouse",&[]),self.say_plain("sheet-marriage-widowed",&[began,("{ended}",at.day().to_string())])),
+                Some((at,a2_protocol::MarriageEnd::Separation))=>(self.say_plain("sheet-role-former-spouse",&[]),self.say_plain("sheet-marriage-parted",&[began,("{ended}",at.day().to_string())])),
             };
             Some(context! {who=>html(self.mention(Ref::Player(spouse))),role,arc=>"married",tags=>Vec::<String>::new(),told=>said,chips=>html(String::new())})
         }).collect();
@@ -177,7 +178,7 @@ impl<'a> Ctx<'a> {
             let evidence:Vec<EventId>=tie.passed.iter().take(PASSED).flat_map(|passed|[passed.first,passed.last]).collect();
             let mut chips=self.work_chips(&evidence);
             for fight in tie.fights.iter().take(2) {chips.push_str(&self.mention(Ref::Fight(*fight)));}
-            context! {who=>html(self.mention(Ref::Player(tie.other))),role=>role_of(tale.arc),arc=>tale.arc.name(),tags,told=>html(self.told(&tale.told.text,&tale.told.mentions)),chips=>html(chips)}
+            context! {who=>html(self.mention(Ref::Player(tie.other))),role=>self.say_plain(role_template(tale.arc),&[]),arc=>tale.arc.name(),tags,told=>html(self.told(&tale.told.text,&tale.told.mentions)),chips=>html(chips)}
         }).collect();
         let known=standings.iter().filter(|(_,standing)|standing.familiarity>0).count();
         let by_sight=known.saturating_sub(told.len()+rows.len());
@@ -195,13 +196,7 @@ impl<'a> Ctx<'a> {
         let mut closest:Vec<PlayerId>=Vec::new();
         for other in spouses.iter().copied().chain(told_ties.iter().map(|(tie,_)|tie.other)) {if !closest.contains(&other) {closest.push(other);}}
         let closest:Vec<String>=closest.into_iter().take(3).map(|other|self.label(Ref::Player(other))).collect();
-        let lead=match closest.as_slice() {
-            []=>"Groups they were part of".to_owned(),
-            [one]=>format!("Closest to {one}"),
-            [first,second]=>format!("Closest to {first} and {second}"),
-            [first,second,third]=>format!("Closest to {first}, {second} and {third}"),
-            _=>unreachable!("at most three are named"),
-        };
+        let lead=if closest.is_empty() {self.say_plain("sheet-ties-groups",&[])} else {self.say_plain("sheet-ties-closest",&[("{names}",super::list_and(&closest))])};
         let rows:Vec<Value>=rows.into_iter().chain(told).collect();
         let count=if rows.is_empty() {companies.len()+homes.len()+raids.len()} else {rows.len()};
         let ego=if rows.is_empty() {None} else {Some(self.ego(id,&mattered))};

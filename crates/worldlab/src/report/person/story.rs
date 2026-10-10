@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use a2_base::ids::PlayerId;
 use minijinja::context;
 use super::super::assets::html;
-use super::super::{escape,sheets::Ctx,works::plural};
+use super::super::{escape,sheets::Ctx};
 use super::super::Shown;
 
 /// One item of a life story: a line of the biography, or an outing the biography does not tell.
@@ -94,7 +94,7 @@ impl Ctx<'_> {
             opens=>html(self.fights(&line.evidence,&mut nerve_fights)),
         }).collect();
         // The close says where the life stands, which is the claim the section makes; it is not told again below.
-        let lead=self.biographies.closing(id).map_or_else(||escape(&plural(i64::try_from(chapters.len()).expect("chapters fit"),"chapter","chapters")),|closing|escape(&closing.text));
+        let lead=self.biographies.closing(id).map_or_else(||escape(&self.say_counted("sheet-chapters",chapters.len(),&[])),|closing|escape(&closing.text));
         let body=self.assets.render("life-story.html",context! {opening=>html(self.told(&opening.text,&opening.mentions)),paragraphs,nerve});
         Some((lead,chapters.len(),body))
     }

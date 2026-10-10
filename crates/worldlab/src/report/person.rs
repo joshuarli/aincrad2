@@ -4,7 +4,8 @@
 use a2_base::ids::PlayerId;
 use super::sheets::{Ctx,Entry,Ref,rank_attrs};
 use super::skeleton::Skeleton;
-use super::works::{plural,Shelf};
+use super::escape;
+use super::works::Shelf;
 mod facts;
 mod identity;
 mod lifeline;
@@ -31,7 +32,7 @@ impl Ctx<'_> {
         for (label,value) in self.person_highlights(id) {sheet=sheet.highlight(label,value);}
         // In a very large world someone the page does not itself name has the brief sheet: who they are in a line and their figures.
         let body=if self.is_brief(id) {
-            sheet.html(self.assets)+"<p class=\"note\">A brief sheet. In a world this large the page keeps the full sheet for the people its own story, panels and standings name.</p>"
+            sheet.html(self.assets)+&format!("<p class=\"note\">{}</p>",self.say_html("sheet-brief-note",&[]))
         } else {
             // A section with nothing to say is left out, and the first written is open: the life, then how it was drawn and who was in it.
             if let Some((lead,chapters,body))=self.person_story(id) {sheet=sheet.section("story",lead,Some(chapters).filter(|chapters|*chapters>0),body);}
@@ -39,7 +40,7 @@ impl Ctx<'_> {
             if let Some((lead,count,body))=self.ties_section(id) {sheet=sheet.section("relationships",lead,Some(count),body);}
             if let Some((lead,count,body))=self.knowledge_section_of(id) {sheet=sheet.section("knowledge",lead,Some(count),body);}
             let (marks,body)=self.marks_of(id);
-            sheet=sheet.section("noted",plural(i64::try_from(marks).expect("works fit"),"thing of theirs the world noted","things of theirs the world noted"),Some(marks),body);
+            sheet=sheet.section("noted",escape(&self.say_counted("sheet-noted",marks,&[])),Some(marks),body);
             // How they stand, each a sentence over what it holds.
             sheet=sheet.section("kit",self.kit_lead(id),None,self.person_kit(id));
             sheet=sheet.section("character",self.identity_lead(id),None,self.person_identity(id));
@@ -47,7 +48,7 @@ impl Ctx<'_> {
             let (work,living)=self.livelihood(id);
             sheet=sheet.section("work",self.work_lead(id),None,work).section("living",self.living_lead(id),None,living);
             if let Some((count,body))=self.things_section(id) {
-                sheet=sheet.section("things",plural(i64::try_from(count).expect("things fit"),"thing of note passed through their hands","things of note passed through their hands"),Some(count),body);
+                sheet=sheet.section("things",escape(&self.say_counted("sheet-things",count,&[])),Some(count),body);
             }
             sheet.html(self.assets)
         };

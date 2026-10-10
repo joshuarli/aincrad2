@@ -1,0 +1,188 @@
+pack "telling"
+
+// The words a sheet opens with: its lede, the claim that heads each section, and the one-line summary of a section kept shut.
+// The page fills the tokens from the record; none of these says a fact of its own.
+
+// ── A person ──────────────────────────────────────────────────────────────────
+
+template "sheet-person-lede" { text "{who}: {parts}." }
+template "sheet-person-ranked" { text "#{rank} {career}" }
+template "sheet-person-ranked-bare" { text "#{rank}" }
+template "sheet-person-level" { text "level {level}" }
+template "sheet-person-alive" { text "alive {when}" }
+template "sheet-died" { text "died on day {day}" }
+template "sheet-died-by" { text "died on day {day}, killed by {killer}" }
+template "sheet-killer-monster" { text "a {monster}" }
+template "sheet-deed-led-cleared-raid" { text "led the raid that killed {boss}" }
+template "sheet-deed-last-blow" { text "struck the last blow on {boss}" }
+template "sheet-deed-led-raid" { text "led a raid on {boss}" }
+template "sheet-deed-married" { text "married {spouse} on day {day}" }
+template "sheet-deed-widowed" { text "widowed on day {day}" }
+template "sheet-deed-separated" { text "separated from {spouse} on day {day}" }
+template "sheet-band-none" { text "none now" }
+template "sheet-band-history" { text "history" }
+template "sheet-lifeline-rose" { text "Rose from level {from} to {to} over {count} day"; many "Rose from level {from} to {to} over {count} days" }
+template "sheet-lifeline-held" { text "Held level {level} over {count} day"; many "Held level {level} over {count} days" }
+template "sheet-kit-no-weapon" { text "no weapon" }
+template "sheet-kit-weapon-a" { text "a {weapon}" }
+template "sheet-kit-weapon-an" { text "an {weapon}" }
+template "sheet-kit-no-armor" { text "no armor" }
+template "sheet-kit-armor" { text "{count} piece of armor"; many "{count} pieces of armor" }
+template "sheet-kit-kinds" { text "{count} kind of thing"; many "{count} kinds of thing" }
+template "sheet-kit-carries" { text "Carries {weapon} and {armor}, with {kinds} on the belt and in the pack" }
+template "sheet-kit-carries-only" { text "Carries {weapon} and {armor}, and nothing else" }
+template "sheet-identity" { text "{background}, aged {age}" }
+template "sheet-identity-leans" { text "{background}, aged {age}; leans {leanings}" }
+template "sheet-standing-alive" { text "In {health} health and {nerve} nerve; knows {count} person"; many "In {health} health and {nerve} nerve; knows {count} people" }
+template "sheet-standing-dead" { text "Knew {count} person"; many "Knew {count} people" }
+template "sheet-work-career" { text "{career} since day {day}" }
+template "sheet-work-placing" { text "{place} of {of} at {field}" }
+template "sheet-living-meals" { text "ate {count} meal"; many "ate {count} meals" }
+template "sheet-living-nights" { text "slept at home {count} night"; many "slept at home {count} nights" }
+template "sheet-living-rough" { text "lived rough" }
+
+template "sheet-brief-note" { text "A brief sheet. In a world this large the page keeps the full sheet for the people its own story, panels and standings name." }
+template "sheet-chapters" { text "{count} chapter"; many "{count} chapters" }
+template "sheet-noted" { text "{count} thing of theirs the world noted"; many "{count} things of theirs the world noted" }
+template "sheet-things" { text "{count} thing of note passed through their hands"; many "{count} things of note passed through their hands" }
+template "sheet-players-known" { text "{count} player"; many "{count} players" }
+
+// ── Who the other person is to this one: the badge on a tie, and how a marriage went ──
+
+template "sheet-role-mourned" { text "mourned" }
+template "sheet-role-rival" { text "rival" }
+template "sheet-role-estranged" { text "estranged" }
+template "sheet-role-soured" { text "soured" }
+template "sheet-role-mended" { text "mended" }
+template "sheet-role-owed" { text "owed a favour" }
+template "sheet-role-one-sided" { text "one-sided" }
+template "sheet-role-companion" { text "companion" }
+template "sheet-role-acquaintance" { text "acquaintance" }
+template "sheet-role-spouse" { text "spouse" }
+template "sheet-role-former-spouse" { text "former spouse" }
+template "sheet-marriage" { text "Married on day {began}." }
+template "sheet-marriage-widowed" { text "Married on day {began}; widowed on day {ended}." }
+template "sheet-marriage-parted" { text "Married on day {began}; parted on day {ended}." }
+template "sheet-ties-closest" { text "Closest to {names}" }
+template "sheet-ties-groups" { text "Groups they were part of" }
+
+// ── What a person knew, got wrong and passed on ──
+
+template "sheet-knowledge-claim-facts" { text "{count} fact of note"; many "{count} facts of note" }
+template "sheet-knowledge-kept-all" { text "all reports of promises kept" }
+template "sheet-knowledge-kept-almost" { text "almost all reports of promises kept" }
+template "sheet-knowledge-kept-some" { text "{kept} of them reports of promises kept" }
+template "sheet-knowledge-claim-wrong" { text "{count} belief wrong"; many "{count} beliefs wrong" }
+template "sheet-knowledge-claim-wrong-also" { text "; {count} belief was wrong"; many "; {count} beliefs were wrong" }
+template "sheet-knowledge-dealings" { text "What they sold and passed on" }
+template "sheet-knowledge-facts" { text "{count} fact of note"; many "{count} facts of note" }
+template "sheet-knowledge-heard" { text "day {day}, {how}" }
+template "sheet-knowledge-wrong" { text "{count} belief that was wrong"; many "{count} beliefs that were wrong" }
+template "sheet-knowledge-wrong-row" { text "{fact}: believed {value}, though it is {truth}" }
+template "sheet-knowledge-word-of" { text "{who}'s word" }
+template "sheet-knowledge-from-book" { text "a book" }
+template "sheet-knowledge-from-eyes" { text "their own eyes" }
+template "sheet-knowledge-from" { text "from {from}, day {day}" }
+template "sheet-knowledge-sold" { text "Sold {count} fact for {col} col"; many "Sold {count} facts for {col} col" }
+template "sheet-knowledge-sale" { text "Day {day}: {fact} to {buyer} for {col}" }
+template "sheet-knowledge-a-fact" { text "a fact" }
+template "sheet-knowledge-first" { text "First of anyone to hold {count} fact"; many "First of anyone to hold {count} facts" }
+template "sheet-more-unlisted" { text "and {count} more not listed" }
+
+// ── An outing's cost, and what became of a lot ──
+
+template "sheet-cost-remedies" { text "{count} remedy used"; many "{count} remedies used" }
+template "sheet-cost-wounds" { text "{count} lasting wound"; many "{count} lasting wounds" }
+template "sheet-cost-died" { text "{count} died" }
+template "sheet-serving-claim" { text "A serving leaves whoever eats it fed for {minutes} minutes" }
+template "sheet-serving" { text "A serving leaves whoever eats it {condition} at grade {grade} for {minutes} minutes." }
+template "sheet-had" { text "{count} person had some of it"; many "{count} people had some of it" }
+
+// ── A place ──
+
+template "sheet-place-lede" { text "{kind}." }
+template "sheet-place-lede-floor" { text "{kind} on floor {floor}." }
+template "sheet-place-meeting" { text "level {level}, {share} of meetings" }
+template "sheet-place-home-one" { text "Home to the {a}" }
+template "sheet-place-home-two" { text "Home to the {a} and the {b}" }
+template "sheet-place-home-many" { text "Home to the {a}, the {b} and {count} more" }
+template "sheet-place-danger-unbelieved" { text "Nobody holds a belief of its danger; it is level {actual}." }
+template "sheet-place-danger-believed" { text "{believed} of the {living} living believe it is between level {low} and level {high}, most often near level {middle}; it is level {actual}, and {under} take it for less." }
+template "sheet-place-danger-term" { text "Danger believed and danger there is" }
+template "sheet-hunter-hunts" { text "{count} hunt"; many "{count} hunts" }
+template "sheet-hunter-won" { text "{count} fight won"; many "{count} fights won" }
+template "sheet-hunter-row" { text "{hunts}, {won}" }
+template "sheet-place-hunted" { text "{count} person hunted here {times} times in all"; many "{count} people hunted here {times} times in all" }
+template "sheet-place-died" { text "{count} person died here"; many "{count} people died here" }
+template "sheet-place-found" { text "{count} thing to be found here"; many "{count} things to be found here" }
+template "sheet-sells-vendor" { text "a vendor" }
+template "sheet-sells-inn" { text "an inn" }
+template "sheet-sells-tavern" { text "a tavern" }
+template "sheet-sells-homes" { text "homes" }
+template "sheet-kept-inn" { text "a bed at the inn for {col} a night" }
+template "sheet-kept-tavern" { text "a tavern, {name}" }
+template "sheet-place-kept" { text "Here are {list}" }
+template "sheet-place-routes" { text "{count} outing walked through here"; many "{count} outings walked through here" }
+template "sheet-place-chronicle" { text "{count} thing of weight on record here"; many "{count} things of weight on record here" }
+
+// ── A boss ──
+
+template "sheet-boss-lede" { text "{kind} in {place}: {tried} {fate}" }
+template "sheet-boss-field" { text "A field boss" }
+template "sheet-boss-floor" { text "A floor boss" }
+template "sheet-boss-unfought" { text "nobody has fought it yet." }
+template "sheet-boss-attempts" { text "{count} attempt on it so far."; many "{count} attempts on it so far." }
+template "sheet-boss-fell" { text "It fell on day {day}, to {who}." }
+template "sheet-boss-stands" { text "It still stands." }
+template "sheet-boss-phases" { text "It fights in {count} form, each below a share of its strength"; many "It fights in {count} forms, each below a share of its strength" }
+template "sheet-boss-rules-know" { text "{species} is how the rules know it." }
+template "sheet-boss-battles-won" { text "{count} battle against it, {won} won"; many "{count} battles against it, {won} won" }
+template "sheet-boss-battles-none" { text "{count} battle against it, none won"; many "{count} battles against it, none won" }
+
+// ── A creature ──
+
+template "sheet-monster-lede" { text "A level {level} creature." }
+template "sheet-monster-places" { text "{count} place"; many "{count} places" }
+template "sheet-monster-kinds" { text "{count} kind"; many "{count} kinds" }
+template "sheet-monster-met-nowhere" { text "Met nowhere the page has reached" }
+template "sheet-monster-met-one" { text "Met in {a}" }
+template "sheet-monster-met-few" { text "Met in {list}" }
+template "sheet-monster-met-many" { text "Met in {a}, {b} and {count} more place"; many "Met in {a}, {b} and {count} more places" }
+template "sheet-monster-drops" { text "Most likely to leave {item}" }
+template "sheet-monster-eats-nothing" { text "It eats nothing" }
+template "sheet-monster-lives" { text "How it lives and fights" }
+template "sheet-monster-eaten-by" { text "Eaten by {count} other creature"; many "Eaten by {count} other creatures" }
+
+// ── A thing ──
+
+template "sheet-item-lede" { text "A {rarity} {class}." }
+template "sheet-item-weapon" { text "A {kind} that strikes for {attack} and takes up to +{max}" }
+template "sheet-item-weapon-generic" { text "weapon" }
+template "sheet-item-armor" { text "Armor worn on the {slot}, defense {defense}" }
+template "sheet-item-other" { text "{rarity} {class}" }
+template "sheet-item-prices" { text "Buy for {buy} · sell for {sell} {col}" }
+
+// ── The records and the gazette ──
+
+template "sheet-records-deaths" { text "{count} person died in this stretch."; many "{count} people died in this stretch." }
+template "sheet-records-head-deaths" { text "Deaths" }
+template "sheet-records-head-exploration" { text "Exploration" }
+template "sheet-gazette-lede" { text "Talk worth telling from {days}, in {towns}." }
+template "sheet-gazette-days" { text "{count} day"; many "{count} days" }
+template "sheet-gazette-towns" { text "{count} town"; many "{count} towns" }
+
+// ── Where to start, and the key to the marks ──
+
+template "sheet-start-title" { text "Where to start" }
+template "sheet-start-read" { text "Read next:" }
+template "sheet-start-note" { text "Told from the record of one simulated run (seed {seed}): every line rests on something that happened. Open any name for its sheet, or press / to search." }
+template "sheet-key-title" { text "Key to the marks" }
+template "sheet-key-dot-mark" { text "A dot" }
+template "sheet-key-disc-mark" { text "A disc" }
+template "sheet-key-gone-mark" { text "A hollow dot and a dagger" }
+template "sheet-key-chip-mark" { text "A label" }
+template "sheet-key-dot" { text "{mark} shows how strong someone is among everyone, from grey for the weakest to violet for the strongest." }
+template "sheet-key-disc" { text "{mark} marks first, second and third by experience; the rest of the top ten are in bold with a ringed dot." }
+template "sheet-key-gone" { text "{mark} mark someone who has died." }
+template "sheet-key-why" { text "{mark} opens the reasons behind a line, where the record has any." }
+template "sheet-key-chip" { text "{mark} under a line opens the fight, outing or work the line tells of." }

@@ -1,14 +1,8 @@
 {#
-  What the small marks of the page mean, drawn with the marks themselves. It stands once at the head of each tab and is
-  offered again at the foot of every sheet that uses the marks.
+  What the small marks of the page mean, drawn with the marks themselves; their words are the telling pack's. It stands once at the
+  head of each tab and is offered again at the foot of every sheet that uses the marks.
 #}
 <details class="key">
-    <summary>Key to the marks</summary>
-    <ul>
-        <li><span class="ref" data-kind="player" data-tier="1">A dot</span> shows how strong someone is among everyone, from grey for the weakest to violet for the strongest.</li>
-        <li><span class="ref" data-kind="player" data-tier="4" data-rank="1" data-medal="gold">A disc</span> marks first, second and third by experience; the rest of the top ten are in bold with a ringed dot.</li>
-        <li><span class="ref" data-kind="player" data-tier="2" data-gone="true">A hollow dot and a dagger</span> mark someone who has died.</li>
-        <li><span class="why">?</span> opens the reasons behind a line, where the record has any.</li>
-        <li><span class="chip">A label</span> under a line opens the fight, outing or work the line tells of.</li>
-    </ul>
+    <summary>{{ title }}</summary>
+    <ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>
 </details>

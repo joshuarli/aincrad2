@@ -1194,7 +1194,10 @@ Every sheet of a person, item, creature, boss, place or lot has one skeleton
 (`report/skeleton.rs`): a lede that says who or what it is in a sentence, a row of three to
 five figures, then sections each headed by a claim sentence with a count (the first open,
 the rest collapsed). A fight, raid, outing, death or band sheet keeps a headline over its
-data. Records and the Gazette open on a headline; Records has sub-heads, and the Gazette is
+data. The words of a lede, a section's claim, the start note and the key are templates of the telling pack
+(`content/rules/telling/sheets-skeleton.kdl`, required by name so a pack without one is refused when it is compiled);
+the page only fills their tokens, and a counting template has a `many` wording. A run saved before a template was
+added is told again with `--telling content`. Records and the Gazette open on a headline; Records has sub-heads, and the Gazette is
 a table of day, town and what was told.
 
 Search is narrowed by kind: results are grouped as stories, people, places, things, fights

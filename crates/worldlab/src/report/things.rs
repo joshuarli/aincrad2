@@ -405,9 +405,9 @@ impl<'a> Ctx<'a> {
         // What having one of it does, by the rule its kind is eaten or drunk under.
         if let (ItemKind::Food,Some(fare))=(kind.kind,content.fare.as_ref()) {
             let fed=&content.conditions[fare.fed.index()];
-            sheet=sheet.section("serving",escape(&format!("A serving leaves whoever eats it fed for {} minutes",fed.lasts_minutes)),None,format!("<p>A serving leaves whoever eats it {} at grade {} for {} minutes.</p>",self.mention(Term::Condition(fare.fed)),numeral(lot.grade),fed.lasts_minutes));
+            sheet=sheet.section("serving",escape(&self.say_plain("sheet-serving-claim",&[("{minutes}",fed.lasts_minutes.to_string())])),None,format!("<p>{}</p>",self.say_html("sheet-serving",&[("{condition}",self.mention(Term::Condition(fare.fed))),("{grade}",escape(&numeral(lot.grade).to_string())),("{minutes}",fed.lasts_minutes.to_string())])));
         }
-        if !story.had.is_empty() {sheet=sheet.section("had",escape(&format!("{} had some of it",plural(i64::try_from(story.had.len()).expect("people fit"),"person","people"))),Some(story.had.len()),format!("<p>{}</p>",story.had.iter().map(|(who,qty)|format!("{} ×{qty}",self.who(*who))).collect::<Vec<_>>().join(" · ")));}
+        if !story.had.is_empty() {sheet=sheet.section("had",escape(&self.say_counted("sheet-had",story.had.len(),&[])),Some(story.had.len()),format!("<p>{}</p>",story.had.iter().map(|(who,qty)|format!("{} ×{qty}",self.who(*who))).collect::<Vec<_>>().join(" · ")));}
         let body=sheet.html(self.assets);
         let made=matches!(story.came,LotCame::Made(_));
         Entry {kind:"item",eyebrow:format!("{} {} · {}",proper_name(rarity_name(kind.rarity)),if made {"batch"} else {"catch"},content.grade_word(ScaleName::FareGrade,i32::from(lot.grade))),title:self.lot_label(id),

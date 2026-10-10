@@ -132,27 +132,27 @@ impl<'a> Ctx<'a> {
         wrong.sort_by_key(|belief|(std::cmp::Reverse(belief.confidence),belief.key));
         let mut parts=String::new();
         if !known.is_empty() {
-            let told=known.iter().take(DISCLOSED).map(|(travel,hearing)|self.meta(self.mention(Ref::Fact(travel.key)),format!("day {}, {}",hearing.time.day(),self.hearing_said(hearing,true)))).collect::<Vec<_>>();
-            parts.push_str(&self.disclosure(plural(i64::try_from(known.len()).expect("facts fit"),"fact of note","facts of note"),told,known.len()));
+            let told=known.iter().take(DISCLOSED).map(|(travel,hearing)|self.meta(self.mention(Ref::Fact(travel.key)),self.say_plain("sheet-knowledge-heard",&[("{day}",hearing.time.day().to_string()),("{how}",self.hearing_said(hearing,true))]))).collect::<Vec<_>>();
+            parts.push_str(&self.disclosure(self.say_counted("sheet-knowledge-facts",known.len(),&[]),told,known.len()));
         }
         if !wrong.is_empty() {
             let told=wrong.iter().take(DISCLOSED).map(|belief|{
-                let said=format!("{}: believed {}, though it is {}",self.fact_said(belief.key),self.fact_value(belief.key,belief.value),self.fact_value(belief.key,belief.truth.expect("a wrong belief has a truth")));
-                let from=match (belief.told_by,belief.read) {(Some(by),_)=>format!("{}'s word",self.mention(Ref::Player(by))),(None,true)=>"a book".into(),(None,false)=>"their own eyes".into()};
-                self.meta(said,format!("from {from}, day {}",belief.learned.day()))
+                let said=self.say_plain("sheet-knowledge-wrong-row",&[("{fact}",self.fact_said(belief.key)),("{value}",self.fact_value(belief.key,belief.value)),("{truth}",self.fact_value(belief.key,belief.truth.expect("a wrong belief has a truth")))]);
+                let from=match (belief.told_by,belief.read) {(Some(by),_)=>self.say_plain("sheet-knowledge-word-of",&[("{who}",self.mention(Ref::Player(by)))]),(None,true)=>self.say_plain("sheet-knowledge-from-book",&[]),(None,false)=>self.say_plain("sheet-knowledge-from-eyes",&[])};
+                self.meta(said,self.say_plain("sheet-knowledge-from",&[("{from}",from),("{day}",belief.learned.day().to_string())]))
             }).collect::<Vec<_>>();
-            parts.push_str(&self.disclosure(format!("{} {}",plural(i64::try_from(wrong.len()).expect("beliefs fit"),"belief","beliefs"),if wrong.len()==1 {"that was wrong"} else {"that were wrong"}),told,wrong.len()));
+            parts.push_str(&self.disclosure(self.say_counted("sheet-knowledge-wrong",wrong.len(),&[]),told,wrong.len()));
         }
         if !dealings.sold.is_empty() {
             let col:u64=dealings.sold.iter().map(|sale|u64::from(sale.3)).sum();
-            let told=dealings.sold.iter().take(DISCLOSED).map(|(event,buyer,key,col)|format!("Day {}: {} to {} for {}",world.chronicle[event.index()].time.day(),match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||"a fact".to_owned(),|key|self.fact_said(key))},self.mention(Ref::Player(*buyer)),col_said(*col))).collect::<Vec<_>>();
-            parts.push_str(&self.disclosure(format!("Sold {} for {} col",plural(i64::try_from(dealings.sold.len()).expect("sales fit"),"fact","facts"),grouped(col)),told,dealings.sold.len()));
+            let told=dealings.sold.iter().take(DISCLOSED).map(|(event,buyer,key,col)|self.say_plain("sheet-knowledge-sale",&[("{day}",world.chronicle[event.index()].time.day().to_string()),("{fact}",match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||self.say_plain("sheet-knowledge-a-fact",&[]),|key|self.fact_said(key))}),("{buyer}",self.mention(Ref::Player(*buyer))),("{col}",col_said(*col))])).collect::<Vec<_>>();
+            parts.push_str(&self.disclosure(self.say_counted("sheet-knowledge-sold",dealings.sold.len(),&[("{col}",grouped(col))]),told,dealings.sold.len()));
         }
         let mut facts=Facts::default();
         if dealings.told>0 {facts=facts.add("Told",format!("{} of facts the world tracks, taken in by {}",plural(i64::from(dealings.told),"telling","tellings"),plural(i64::try_from(dealings.told_to).expect("people fit"),"person","people")));}
         if !dealings.first.is_empty() {
             let first=dealings.first.iter().take(DISCLOSED/2).map(|key|self.mention(Ref::Fact(*key))).collect::<Vec<_>>();
-            parts.push_str(&self.disclosure(format!("First of anyone to hold {}",plural(i64::try_from(dealings.first.len()).expect("facts fit"),"fact","facts")),first,dealings.first.len()));
+            parts.push_str(&self.disclosure(self.say_counted("sheet-knowledge-first",dealings.first.len(),&[]),first,dealings.first.len()));
         }
         let body=parts+&facts.html(self.assets,"wide");
         if body.trim().is_empty() {return None;}
@@ -161,10 +161,10 @@ impl<'a> Ctx<'a> {
             let key=travel.key;
             content.facts[key.kind.index()].name=="deed"&&content.deeds.get(usize::try_from(key.b).unwrap_or(usize::MAX)).is_some_and(|deed|deed.name=="kept-word")
         }).count();
-        let mut said=vec![format!("{} of note",plural(i64::try_from(known.len()).expect("facts fit"),"fact","facts"))];
-        if kept>0 {said.push(if kept==known.len() {"all reports of promises kept".to_owned()} else if kept*10>=known.len()*8 {"almost all reports of promises kept".to_owned()} else {format!("{kept} of them reports of promises kept")});}
-        let lead=if known.is_empty() {if wrong.is_empty() {"What they sold and passed on".to_owned()} else {format!("{} wrong",plural(i64::try_from(wrong.len()).expect("beliefs fit"),"belief","beliefs"))}} else {
-            let wrong_said=if wrong.is_empty() {String::new()} else {format!("; {} {} wrong",wrong.len(),if wrong.len()==1 {"belief was"} else {"beliefs were"})};
+        let mut said=vec![self.say_counted("sheet-knowledge-claim-facts",known.len(),&[])];
+        if kept>0 {said.push(if kept==known.len() {self.say_plain("sheet-knowledge-kept-all",&[])} else if kept*10>=known.len()*8 {self.say_plain("sheet-knowledge-kept-almost",&[])} else {self.say_plain("sheet-knowledge-kept-some",&[("{kept}",kept.to_string())])});}
+        let lead=if known.is_empty() {if wrong.is_empty() {self.say_plain("sheet-knowledge-dealings",&[])} else {self.say_counted("sheet-knowledge-claim-wrong",wrong.len(),&[])}} else {
+            let wrong_said=if wrong.is_empty() {String::new()} else {self.say_counted("sheet-knowledge-claim-wrong-also",wrong.len(),&[])};
             format!("{}{wrong_said}",said.join(", "))
         };
         Some((escape(&lead),if known.is_empty() {wrong.len()+dealings.sold.len()} else {known.len()},body))
@@ -174,7 +174,7 @@ impl<'a> Ctx<'a> {
     /// same disclosure.
     fn disclosure(&self,summary:impl std::fmt::Display,rows:Vec<String>,total:usize)->String {
         let lines:String=rows.iter().map(|row|format!("<div class=\"row\">{row}</div>")).collect();
-        let rest=if total>rows.len() {format!("<div class=\"row\">and {} more not listed</div>",total-rows.len())} else {String::new()};
+        let rest=if total>rows.len() {format!("<div class=\"row\">{}</div>",escape(&self.say_counted("sheet-more-unlisted",total-rows.len(),&[])))} else {String::new()};
         self.assets.render("inline-more.html",context! {summary=>summary.to_string(),said=>html(lines+&rest)})
     }
 
