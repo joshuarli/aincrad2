@@ -23,7 +23,12 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
             let Some(sheet)=full_sheet(html,tab,player.id) else {continue;};
             full+=1;
             let ranked=weighed.of(world,player.id);
-            let Some(block)=mattered(sheet) else {assert!(ranked.is_empty(),"{tab}: someone nothing passed with has no block");continue;};
+            // A tie with no act of either to tell is not told, so a person whose every tie is of that kind has no block.
+            let teller=a2_analysis::tie_tales::TieTeller::new(world,&saved.content);
+            let Some(block)=mattered(sheet) else {
+                let standings=ties::standings(world,player.id);
+                assert!(ranked.iter().all(|tie|teller.tell(tie,standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing)).arc==a2_analysis::tie_tales::Arc::Brief),"{tab}: someone with a tie to tell has a block");continue;
+            };
             let standings=ties::standings(world,player.id);
             // The drawing: a dot for each of the first twelve, in rank order, each a link.
             let drawing=block.split("<figure class=\"ego\">").nth(1).unwrap().split("</figure>").next().unwrap();
@@ -34,11 +39,9 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
             // The rows: the first six, each opening on who it is.
             let listed=rows(block);
             let ctx_ties=weighed.of(world,player.id);
-            let teller=a2_analysis::tie_tales::TieTeller::new(world,&saved.content);
-            let tales:Vec<_>=ctx_ties.iter().map(|tie|{let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);(tie,teller.tell(player.id,tie,standing))}).collect();
-            let (shaped,passing):(Vec<_>,Vec<_>)=tales.into_iter().partition(|(_,tale)|tale.arc!=a2_analysis::tie_tales::Arc::Brief);
-            let order:Vec<_>=shaped.into_iter().chain(passing).take(6).collect();
-            assert_eq!(listed.len(),order.len(),"the rows are the first six, those with a shape first");
+            let tales:Vec<_>=ctx_ties.iter().map(|tie|{let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);(tie,teller.tell(tie,standing))}).collect();
+            let order:Vec<_>=tales.into_iter().filter(|(_,tale)|tale.arc!=a2_analysis::tie_tales::Arc::Brief).take(super::super::ties::TOLD).collect();
+            assert_eq!(listed.len(),order.len(),"the rows are the first few of those with an act to tell");
             for (row,(tie,tale)) in listed.iter().zip(&order) {
                 assert_eq!(opened(row)[0],Ref::Player(tie.other).key());
                 let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);

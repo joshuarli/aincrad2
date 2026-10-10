@@ -47,6 +47,7 @@ chronicle "book-sold" {
     actor "buyer"
     item "book"
     commitment "sale"
+    caused
     value "price" type="number"
 }
 
@@ -56,6 +57,7 @@ chronicle "book-lent" {
     actor "borrower"
     item "book"
     commitment "loan"
+    caused
 }
 
 chronicle "book-returned" {
@@ -64,6 +66,7 @@ chronicle "book-returned" {
     actor "lender"
     item "book"
     commitment "loan"
+    caused
 }
 
 chronicle "book-copied" {

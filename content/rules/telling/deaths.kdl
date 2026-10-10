@@ -1,25 +1,51 @@
 pack "telling"
 
-// A death told as an obituary and an aftermath, and the Monument that lists every one.
+// A death told once, in the same words on every surface: a headline that says who fell, to what, where and when; why they were there;
+// how the fight went; what they left; who grieved; and what changed. The Monument lists every one.
+
+template "death-headline" { text "{who} fell to {killer} in {where} at {clock} on day {day}{march}." }
+template "death-headline-of" { text "{cause}, at {clock} on day {day}." }
+template "death-headline-of-in" { text "{cause}, in {where} at {clock} on day {day}." }
+template "death-headline-unnamed" { text "{who} died in {where} at {clock} on day {day}, of a cause the record does not name." }
+template "death-march-took" { text ", on the march that took the floor" }
+template "death-march-turned" { text ", on a march that turned back" }
+
+template "death-why" { text "{who} had set out to {method} at {clock} on day {day}." }
+template "death-believed-not" { text "They took {where} for {believed}; it was {actual}." }
+
+template "death-how-went" { text "{count} went in." }
+template "death-how-alone" { text "{who} met it alone." }
+template "death-how-phase" { text "The lord changed its fighting form." }
+template "death-how-phase-unready" { text "The lord changed its fighting form, and none of it had been planned for." }
+template "death-how-phases" { text "The lord changed its fighting form {times}, each a different phase." }
+template "death-how-phases-unready" { text "The lord changed its fighting form {times}, each a different phase, and none of it had been planned for." }
+template "death-how-stood" { text "{names} stood to the end." }
+template "death-how-fled" { text "{names} left the fight while it was going." }
+template "death-how-left" { text "{names} ran and left them on the ground." }
+template "death-how-fell" { text "{names} died in it too." }
+
+template "death-cost-heir" { text "{heir} was left {things}." }
+template "death-cost-more" { text "{count} more were left pieces of it." }
+template "death-cost-home" { text "{who} left {heir} their place in {home}." }
+template "death-cost-home-bare" { text "{who} left {heir} their home." }
+
+template "death-grief" { text "{count} mourned {who} by day {day}, among them {named}{wakes}." }
+template "death-grief-few" { text "{names} mourned {who} by day {day}{wakes}." }
+template "death-wakes" { text "; {count} kept wakes" }
+template "death-wakes-one" { text "; one kept a wake" }
+template "death-mourned" { text "{count} mourned them by day {day}." }
+template "death-mourned-few" { text "{names} mourned them." }
+template "death-roster" { text "All {count} who mourned" }
+
+template "death-more" { text "{count} other things recorded in that scene" }
+template "death-more-one" { text "One other thing recorded in that scene" }
 
 template "obit-known" { text "They are remembered for this: {line}" }
 template "obit-unknown" { text "Little is told of them beyond the day they died." }
-template "obit-alone" { text "Nobody was with them." }
-template "obit-with" { text "{people}." }
-template "obit-did-fled" { text "{who} left the fight while it was going" }
-template "obit-did-left-them" { text "{who} ran and left them on the ground" }
-template "obit-did-fell" { text "{who} died in it too" }
-template "obit-did-stood" { text "{who} was there to the end and lived" }
-template "obit-false" { text "They had believed something of {place} that was not so." }
 
-template "after-mourned" { text "{people} mourned them." }
-template "after-heir" { text "{heir} was left {thing}." }
-template "after-home" { text "{heir} was left their home." }
 template "after-room" { text "{who} took the room they had slept in." }
 template "after-course" { text "{who} changed their way of getting by within days." }
 template "after-nothing" { text "Nothing in the record followed from it." }
 
-template "monument-row" { text "{who} died in {place}, {cause}." }
-template "monument-row-mourned" { text "{who} died in {place}, {cause}. {people} mourned them." }
 template "monument-note" { text "Every death in this stretch, in the order they came. Each opens how it came about, and what followed." }
 template "monument-toll" { text "{place} took {count} of them, the first on day {first} and the last on day {last}." }

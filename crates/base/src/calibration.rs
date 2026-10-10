@@ -1899,3 +1899,83 @@ impl BattlePhysics {
         bytes.extend_from_slice(&self.crippled_integrity_estimate.to_le_bytes());
     }
 }
+
+/// How a history chooses what to tell of a life or a tie. These weigh words on a page and
+/// never touch a rule of the world, so they are not baked into any pack and do not move a
+/// fingerprint. All are whole numbers in the one unit of a highlight's score.
+pub mod highlights {
+    /// What an event of a kind must put at risk for the person it happens to (a life, a limb, a
+    /// tie that turned) for their life to tell it whatever else it holds.
+    pub const MANDATORY_STAKES: u16 = 700;
+    /// From this much at stake an event is told one by one whatever its score; below it, only if it was notable in its world.
+    pub const MANDATORY_ALWAYS: u16 = 1000;
+    /// How notable (the notability reckoning's total) an event that puts 700 at stake must be to be told one by one.
+    pub const NOTABLE_SCORE: i64 = 300;
+    /// The most events a life must tell one by one; the rest of what it must tell is counted in one line.
+    pub const MAX_MANDATORY: usize = 4;
+    /// The most highlights a life tells in all, those it must tell included.
+    pub const MAX_LIFE_HIGHLIGHTS: usize = 5;
+    /// The least a chosen highlight must score, parts summed: a life with nothing above it is told plainly.
+    pub const LIFE_FLOOR: i32 = 900;
+    /// A candidate's surprise is its significance score divided by this, up to the cap.
+    pub const SURPRISE_DIVISOR: i64 = 2;
+    pub const SURPRISE_CAP: i32 = 600;
+    /// For each distinct thing a line names beyond who and where (a monster, an item, a boss, another person), up to the cap.
+    pub const SPECIFICITY_EACH: i32 = 100;
+    pub const SPECIFICITY_CAP: i32 = 300;
+    /// A line whose event is a recorded reaction (a break, a hold, a grief, a heartening), or that carries a felt clause.
+    pub const EMOTION: i32 = 250;
+    /// Taken off a line for each earlier life that was told the same kind of line about the same object, up to the cap: a
+    /// vignette is told in full to whoever came on it first and fades in the lives that follow.
+    pub const REPEAT_DISCOUNT: i32 = 150;
+    pub const REPEAT_CAP: i32 = 4;
+    /// Taken off a frame of the working life for each earlier life that was told that frame about the same place, so that a
+    /// world is not told the same few ways of getting by; in the unit of a frame's own weights, which differ by a few.
+    pub const WORKING_REPEAT: i64 = 2;
+    pub const WORKING_REPEAT_CAP: i64 = 6;
+    /// Taken off a line about where someone slept, a way of life or a pastime: bookkeeping, told only where nothing else is.
+    pub const TRIVIA_PENALTY: i32 = 600;
+    /// A felt clause is built only from the person's own recorded event this many minutes before and after the line's event.
+    pub const FELT_BEFORE_MINUTES: u32 = 30;
+    pub const FELT_AFTER_MINUTES: u32 = 90;
+    /// The most ties a person's sheet tells in words.
+    pub const MAX_TIES_TOLD: usize = 3;
+}
+
+/// How history is grouped into stories and how much of each is shown. These shape only what a reader is told: the
+/// simulation never reads them and no pack stores them, so retuning one never moves a world's fingerprint.
+pub mod storytelling {
+    /// Two events of one outing at one place, or a cause and its effect at one place, belong to one scene when they
+    /// are no further apart than this many minutes.
+    pub const SCENE_MINUTES: u32 = 120;
+    /// What follows a death (grief, wakes, an inherited home, loot) is told with the death when it comes within this many days.
+    pub const AFTERMATH_DAYS: u32 = 3;
+    /// Events resting on one promise belong to one scene when no further apart than this many days.
+    pub const PROMISE_DAYS: u32 = 1;
+    /// Scenes about the same two people and the same kind of thing are one story when no further apart than this many days.
+    pub const PAIR_DAYS: u32 = 14;
+    /// Scenes about the same person and the same kind of thing are one story when no further apart than this many days.
+    pub const PERSON_DAYS: u32 = 3;
+    /// Scenes at the same place of the same kind of march are one story when no further apart than this many days.
+    pub const PLACE_DAYS: u32 = 21;
+    /// An event with more people than this is joined to others only through its first actors, so a crowd does not tie a town together.
+    pub const SCENE_ACTORS: usize = 6;
+    /// The most events one scene gathers before what would join it is left to stand alone.
+    pub const SCENE_EVENTS: usize = 400;
+    /// The most scenes one story gathers.
+    pub const STORY_SCENES: usize = 40;
+    /// The dated lines a story card shows before the rest wait behind a count.
+    pub const BEATS_SHOWN: usize = 5;
+    /// Stories a tab tells in full, and how many of them may be of one telling family.
+    pub const STORIES_SHOWN: usize = 8;
+    pub const STORIES_A_FAMILY: usize = 2;
+    /// Deaths of a tab told in full; the rest are one row each on the Monument.
+    pub const DEATHS_IN_FULL: usize = 3;
+    /// A roster of more names than this is its first names and "N others".
+    pub const ROSTER_SHOWN: usize = 3;
+    /// A story's worth: its best this many lines in full and the rest by a quarter.
+    pub const SCORED_IN_FULL: usize = 6;
+    /// A story is a headline of the front page only when the event that turns it is worth at least this much in the telling pack's stakes;
+    /// a band named or a standard chosen is the band's own news.
+    pub const HEADLINE_STAKES: u16 = 150;
+}

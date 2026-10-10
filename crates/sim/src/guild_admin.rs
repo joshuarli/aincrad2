@@ -225,7 +225,7 @@ impl World {
     }
     pub(crate) fn guild_registry(&self,location:LocationId)->Vec<GuildRegistryEntry> {
         if self.content.locations[location.index()].kind!=a2_content::LocationKind::Town{return Vec::new();}
-        let mut groups:Vec<_>=self.groups.iter().filter(|group|group.guild.level>0&&group.dissolved.is_none()).map(|group|GuildRegistryEntry {leader:group.leader,group:group.id,name:self.content.bands.names[group.name.index()].clone(),level:group.guild.level,prestige:group.guild.prestige,red:group.guild.red}).collect();
+        let mut groups:Vec<_>=self.groups.iter().filter(|group|group.guild.level>0&&group.dissolved.is_none()).map(|group|GuildRegistryEntry {leader:group.leader,group:group.id,name:group.title(&self.content.bands),level:group.guild.level,prestige:group.guild.prestige,red:group.guild.red}).collect();
         groups.sort_by_key(|group|(std::cmp::Reverse(group.prestige),group.group));groups
     }
 }

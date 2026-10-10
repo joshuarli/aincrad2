@@ -1,0 +1,264 @@
+Reading packet, lane P2 (episodes). Run r3 (seed 3, 200 people), world tab.
+Before: the base binary (main at the NARRATION_FORMAT 16 merge) on runs/ref16/r3.
+After: this branch on the same run, with this branch's content as telling and story pack.
+Plain text of the page, as `worldlab prose RUN --dump DIR` writes it; bracketed text is a chip.
+
+
+FIVE CHAPTERS (the first five that are not deaths)
+
+
+========================================================================
+
+05-The_fall_of_the_floor_s_lord_at_Queen_Spider_Cave.txt
+
+--- AFTER
+
+## The fall of the floor's lord at Queen Spider Cave
+Queen Spider Cave, floor 3 · day 51 · Kaede Yamamoto  [Raid battle · Victory]  [Raid on Nephila Regina · boss fell]
+Kaede Yamamoto brought down the boss at Queen Spider Cave alone.
+Kaede Yamamoto stepped through the door to Nephila Regina at Queen Spider Cave.
+Kaede Yamamoto won from behind at Queen Spider Cave.
+At Queen Spider Cave the boss bared a new blade in phase 2, and Kaede Yamamoto had not been ready for it.
+Kaede Yamamoto struck the last blow on Nephila Regina and took Regina Fang Blade.
+Kaede Yamamoto came away from Queen Spider Cave with a ruined knee in the right leg.
+
+========================================================================
+
+06-Jiro_Kobayashi_accused.txt
+
+--- AFTER
+
+## Jiro Kobayashi accused
+Town of Beginnings, floor 1 · days 31 to 48 · Shigeru Ikeda, Jiro Kobayashi, Ayaka Shimizu and five others
+"I know about you and Keiko Yamazaki," Shigeru Ikeda said to Jiro Kobayashi. It was one of eight like it, from day 31 to day 34.
+Day 32: Shigeru Ikeda privately forgave one answered accusation concerning Jiro Kobayashi. It was one of six like it, on days 32 and 33.
+Jiro Kobayashi swore to Shigeru Ikeda that Keiko Yamazaki was nothing to them. It was one of six like it, on days 32, 33 and 35.
+Day 33, in the afternoon: "No," Tatsuya Matsumoto told Shigeru Ikeda, turning down a place in a band.
+Day 44: Shigeru Ikeda was pushed to breaking at Town of Beginnings and held. The last straw: Betrayed. What it left: Unbowed.
+Day 48: Shigeru Ikeda was pushed to breaking at Town of Beginnings and held. The last straw: Betrayed. What it left: Steady hands.
+## 41 more lines of this story
+Jiro Kobayashi denied to Shigeru Ikeda having an affair with Keiko Yamazaki and Ayaka Shimizu.
+Shigeru Ikeda heard a sourced claim of an affair between Jiro Kobayashi and Mio Takahashi. It was one of twelve like it, from day 32 to day 59.
+Shigeru Ikeda broke their word to Jiro Kobayashi, Riku Suzuki and Tatsuya Matsumoto on a lesson in making Big Apple Bake, for 0 col, at Town of Beginnings by day 32.
+Shigeru Ikeda and Jiro Kobayashi shared private intimacy. The moment passed quietly, leaving them closer. It was one of three like it, on days 33, 37 and 49.
+Riku Suzuki heard a sourced claim of an affair between Jiro Kobayashi and Ayaka Shimizu. It was one of three like it, on days 33, 34 and 44.
+Mio Takahashi sold Hayato Takahashi word of where a small wonder may be seen for 12 col.
+Mio Takahashi shook hands with Hayato Takahashi on a trade, 12 col changing hands.
+Day 34: Shigeru Ikeda and Haruto Suzuki kept their date in Town of Beginnings.
+Shigeru Ikeda cooked Butter and Sugar Toast in Town of Beginnings with Jiro Kobayashi at the table, and it became a meal to remember.
+Day 37: Yui Ito heard a sourced claim of an affair between Daichi Yamamoto and Haruto Suzuki. It happened three times, on day 37.
+Haruto Suzuki heard a sourced claim of an affair between Jiro Kobayashi and Keiko Yamazaki. It was one of seven like it, on days 37 and 49.
+Shun Sasaki cooked Barley Gruel in Town of Beginnings with Daichi Yamamoto at the table, and it became a meal to remember.
+Shigeru Ikeda and Riku Suzuki heard a sourced claim of an affair between Jiro Kobayashi and Mio Takahashi.
+Haruto Suzuki lent Small Beer and Better to Shun Tanaka at Town of Beginnings. It happened twice, on day 44.
+Shun Tanaka gave Small Beer and Better back to Haruto Suzuki at Town of Beginnings. It happened twice, on day 44.
+Haruto Suzuki taught Daichi Yamamoto to make Sleepy Pear Preserve at Town of Beginnings.
+Haruto Suzuki handed their way with Sleepy Pear Preserve down to Daichi Yamamoto in Town of Beginnings, 4 hands from the first who cooked it so.
+Shigeru Ikeda broke their word to Yui Ito, Riku Suzuki and Haruto Suzuki on a place in a party.
+Day 49: Jiro Kobayashi cooked Barley Gruel in Town of Beginnings with Riku Suzuki at the table, and it became a meal to remember.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Irritable.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Resentful.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Gambled.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Suspicious of a friend.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Went cold.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Bad night.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Doubtful of keeping up.
+Day 40: Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Irritable.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Resentful.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Bad night.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Bad dreams.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Clinging.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Distracted.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Resentful.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: A fear takes hold.
+Day 56: Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Off food.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Resentful.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Gambled.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Irritable.
+Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Resentful.
+Day 57: Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Gambled.
+Day 59: Shigeru Ikeda broke under strain at Town of Beginnings. The last straw: Betrayed. What it left: Gambled.
+
+========================================================================
+
+07-Kaede_Abe_accused.txt
+
+--- AFTER
+
+## Kaede Abe accused
+Tolbana, floor 1 · days 37 to 49 · Ayaka Yamaguchi, Kaede Abe, Daichi Sato and two others
+Ayaka Yamaguchi told Kaede Abe to their face, "You and Daichi Sato. I know." It was one of three like it, on days 37, 45 and 47.
+"It is not true," Kaede Abe told Ayaka Yamaguchi, of Daichi Sato. It was one of three like it, on days 37, 45 and 47.
+Ayaka Yamaguchi privately forgave one answered accusation concerning Kaede Abe. It was one of two like it, on days 37 and 47.
+Day 42: Kaede Abe accused Ayaka Yamaguchi of an affair with Daichi Sato. It was one of five like it, from day 42 to day 49.
+"It is not true," Ayaka Yamaguchi told Kaede Abe, of Daichi Sato. It was one of four like it, from day 42 to day 49.
+Kaede Abe privately forgave one answered accusation concerning Ayaka Yamaguchi. It was one of five like it, from day 42 to day 49.
+## 31 more lines of this story
+Day 47: Ayaka Yamaguchi and Daichi Sato prevailed over Ruin Kobold Trooper in a hunt for col and steel at Burrow Depths.
+Day 20: Ayaka Yamaguchi and Kaede Abe shared private intimacy. The moment passed quietly, leaving them closer. It was one of three like it, on days 20, 23 and 32.
+Day 32: Daichi Sato and Ayaka Yamaguchi met at Tolbana as they had planned: An evening's drinking.
+Day 34: Kaede Abe and Ayaka Yamaguchi shared private intimacy. The moment passed quietly, leaving them closer. It was one of two like it, on days 34 and 36.
+Ayaka Yamaguchi heard a sourced claim of an affair between Kaede Abe and Daichi Sato. It was one of four like it, from day 37 to day 49.
+Day 39: Kaede Abe heard a sourced claim of an affair between Ayaka Yamaguchi and Daichi Sato. It was one of five like it, from day 39 to day 50.
+Kaede Abe cooked Fish on a Stick in Tolbana with Daichi Sato at the table, and it became a meal to remember.
+Saburo Kato heard a sourced claim of an affair between Kaede Abe and Daichi Sato.
+Day 45: Daichi Sato cooked Barley Porridge in Tolbana with Ayaka Yamaguchi at the table, and it became a meal to remember.
+Kaede Abe confided in Ayaka Yamaguchi at Tolbana.
+Ayaka Yamaguchi appointed Ren Kobayashi an officer of Oaken Table.
+Ayaka Yamaguchi broke under strain at Tolbana. The last straw: Betrayed. What it left: Irritable.
+Ayaka Yamaguchi broke under strain at Tolbana. The last straw: Betrayed. What it left: Bad dreams.
+Kaede Abe broke under strain at Tolbana. The last straw: Betrayed. What it left: Irritable.
+Kaede Abe broke under strain at Tolbana. The last straw: Betrayed. What it left: Resentful.
+Kaede Abe broke under strain at Tolbana. The last straw: Betrayed. What it left: Off food.
+Kaede Abe broke under strain at Tolbana. The last straw: Betrayed. What it left: Resentful.
+Ayaka Yamaguchi was pushed to breaking at Tolbana and held. The last straw: Betrayed. What it left: Steady hands.
+Ayaka Yamaguchi was pushed to breaking at Tolbana and held. The last straw: Betrayed. What it left: Clear headed.
+Daichi Sato put heart back into Ayaka Yamaguchi at Burrow Depths.
+Ayaka Yamaguchi broke under strain at Burrow Depths. The last straw: Betrayed. What it left: Shaking hand.
+Ayaka Yamaguchi broke under strain at Burrow Depths. The last straw: Betrayed. What it left: Resentful.
+Kaede Abe broke under strain at Tolbana. The last straw: Betrayed. What it left: Irritable.
+Kaede Abe broke under strain at Tolbana. The last straw: Betrayed. What it left: Doubtful of keeping up.
+Kaede Abe broke under strain at Tolbana. The last straw: Betrayed. What it left: Gambled.
+Day 48: Kaede Abe broke under strain at Tolbana. The last straw: Betrayed. What it left: Gambled.
+Kaede Abe broke under strain at Tolbana. The last straw: Betrayed. What it left: Clinging.
+Day 49: Ayaka Yamaguchi broke under strain at Tolbana. The last straw: Betrayed. What it left: Bad night.
+Ayaka Yamaguchi broke under strain at Tolbana. The last straw: Betrayed. What it left: Resentful.
+Day 50: Kaede Abe broke under strain at Tolbana. The last straw: Betrayed. What it left: Irritable.
+Kaede Abe broke under strain at Tolbana. The last straw: Betrayed. What it left: Resentful.
+
+========================================================================
+
+08-The_fall_of_the_floor_s_lord_at_Taurus_Throne.txt
+
+--- AFTER
+
+## The fall of the floor's lord at Taurus Throne
+Taurus Throne, floor 2 · day 50 · Taro Abe, Diavel, Kibaou and one other  [Raid battle · Victory]  [Raid on Asterius The Taurus King · boss fell]
+Taro Abe led the company that brought down the boss at Taurus Throne; Diavel, Kibaou, and Ren Kato stood beside them.
+Diavel, Kibaou, Taro Abe, and Ren Kato stepped through the door to Asterius The Taurus King at Taurus Throne.
+At Taurus Throne the boss bared a new blade in phase 1, and Diavel, Kibaou, Taro Abe, and Ren Kato had not been ready for it.
+At Taurus Throne the boss bared a new blade in phase 2, and Diavel, Kibaou, Taro Abe, and Ren Kato had not been ready for it.
+At Taurus Throne the boss bared a new blade in phase 3, and Diavel, Kibaou, Taro Abe, and Ren Kato had not been ready for it.
+Kibaou struck the last blow on Asterius The Taurus King and took Kingbreaker Axe.
+## two more lines of this story
+Diavel, Kibaou, Taro Abe, and Ren Kato won from behind at Taurus Throne.
+Taro Abe put heart back into Diavel at Taurus Throne.
+
+========================================================================
+
+09-Mio_Yamaguchi__caught_thieving.txt
+
+--- AFTER
+
+## Mio Yamaguchi, caught thieving
+Town of Beginnings, floor 1 · days 0 to 7 · Mio Yamaguchi, Yuki Yamamoto, Kibaou and five others
+Yuki Yamamoto saw Mio Yamaguchi with goods taken from Kibaou on day 0, after the theft on day 0.
+Day 1: Mio Yamaguchi stole 20 col from Grimlock at Town of Beginnings. It was one of six like it, from day 1 to day 7.
+Mio Yamaguchi did not see the alarm wire at Town Watch Beat, and it took them.
+Mio Yamaguchi did not see the snare at Town Watch Beat, and it took them.
+Day 5: Mio Yamaguchi and Riku Hayashi stole 20 col from Kirito at Horunka.
+Mio Yamaguchi and Akari Yamazaki took up a new way to survive, scouting.
+## eight more lines of this story
+Yuki Yamamoto promised Akari Yamazaki a place in a band, under Cardinal's witness.
+Yuki Yamamoto founded a band, Copper Hands, at Town of Beginnings.
+Akari Yamazaki joined Copper Hands.
+Mio Yamaguchi did not see the pit at Town Watch Beat, and it took them.
+Mio Yamaguchi did not see the dart trap at Town Watch Beat, and it took them.
+Mio Yamaguchi did not see the charnel pit at Town Watch Beat, and it took them.
+Yuki Yamamoto took up a new way to survive, brokering.
+Kaede Yamamoto and Kibaou took up a new way to survive, fighting on the front line.
+
+========================================================================
+
+BEFORE: the base page's chapters in the same places (those that are not deaths)
+
+
+----------------------------------------
+
+02-What_the_dark_cost_Haruto_Watanabe.txt
+
+## What the dark cost Haruto Watanabe
+It began on day 16, at Illfang's Chamber on floor 1, and was last heard of on day 16. It was about Haruto Watanabe, Emiko Ito, Jiro Inoue and Sho Nakamura.  [Raid battle · Retreated]  [The Forester's Spare Room inherited]  [On the Curing of Hides lost]  [Raid on Illfang the Kobold Lord · came home]  [Raid on Illfang the Kobold Lord · driven off]
+A long pillared hall at the head of the tower, lit by iron fire-baskets, with the lord's seat at the far end.
+Day 16: Jiro Inoue chose to go on with the raid they had joined at Town of Beginnings.
+Day 16, in the morning: Emiko Ito, Jiro Inoue, and Haruto Watanabe stepped through the door to Illfang the Kobold Lord at Illfang's Chamber.
+Jiro Inoue stepped through the boss's door on day 16 and broke in the chamber.
+Emiko Ito died in the boss's room on day 16, and the company turned back on day 16.
+Day 16, in the morning: Haruto Watanabe came away from Illfang's Chamber with tendon damage in the left arm (probably after Emiko Ito, Jiro Inoue, and Haruto Watanabe fought at Illfang's Chamber; inferred, not recorded).
+Day 16, in the morning: Emiko Ito died in Illfang's Chamber, and Illfang the Kobold Lord was what did it.
+Day 16, in the morning: Emiko Ito left Sho Nakamura what was theirs in The Forester's Spare Room in Horunka, and the first call on the bed.
+Day 16: On the Curing of Hides lay where Emiko Ito fell at Illfang's Chamber, with nobody to carry it out.
+Day 16, in the morning: Jiro Inoue ran from a fight against Illfang the Kobold Lord at Illfang's Chamber and left Emiko Ito on the ground.
+Day 16, in the morning: Haruto Watanabe ran from a fight against Illfang the Kobold Lord at Illfang's Chamber and left Emiko Ito on the ground.
+Day 16, in the morning: Emiko Ito, Jiro Inoue, and Haruto Watanabe fled the chamber of Illfang the Kobold Lord at Illfang's Chamber.
+Day 16, in the morning: Haruto Watanabe was bleeding out at Illfang's Chamber, and it was stopped in time (probably after Haruto Watanabe ran from a fight against Illfang the Kobold Lord at Illfang's Chamber and left Emiko Ito on the ground; inferred, not recorded).
+The last of it came on day 16.
+
+----------------------------------------
+
+04-Sasha_widowed.txt
+
+## Sasha widowed
+It began on day 17, at Town of Beginnings on floor 1, and was last heard of on day 18. It was about Sasha, Sota Suzuki, Diavel and Lind.  [Raid battle · Retreated]  [The Common Pot lost]  [Raid on Illfang the Kobold Lord · driven off]
+It stands where it does because of gravel.
+Day 18: Sota Suzuki chose to go on with the raid they had joined at Town of Beginnings.
+Day 18, in the morning: Diavel, Lind, and Sota Suzuki stepped through the door to Illfang the Kobold Lord at Illfang's Chamber.
+Day 18, in the morning: Illfang the Kobold Lord killed Sota Suzuki in Illfang's Chamber.
+Day 18, in the morning: Sasha lost their spouse Sota Suzuki and became widowed.
+Sasha lost their spouse Sota Suzuki on day 18.
+Day 18: The Common Pot lay where Sota Suzuki fell at Illfang's Chamber, with nobody to carry it out.
+Day 18, in the morning: Sota Suzuki's company lost a fight after having the upper hand at Illfang's Chamber.
+Day 18, in the morning: Diavel ran from a fight against Illfang the Kobold Lord at Illfang's Chamber and left Sota Suzuki on the ground.
+Day 18, in the morning: Lind ran from a fight against Illfang the Kobold Lord at Illfang's Chamber and left Sota Suzuki on the ground.
+Day 18: At Illfang's Chamber the boss bared a new blade in phase 1, and Diavel, Lind, and Sota Suzuki had not been ready for it.
+A march was caught out by the boss's ways and turned back on day 18.
+Day 18, in the morning: Diavel, Lind, and Sota Suzuki fled the chamber of Illfang the Kobold Lord at Illfang's Chamber.
+The last of it came on day 18.
+
+----------------------------------------
+
+06-A_leader_unseated.txt
+
+## A leader unseated
+It began on day 7, at East Hills on floor 1, and was last heard of on day 8. It was about Ren Kato, Takumi Suzuki, Taro Abe and Ayaka Yamaguchi.
+Bare grass over sandstone, thyme between the stones, sorrel in the cracks of the field walls.
+Day 7: Taro Abe made a song in Town of Beginnings of a deed of Takumi Suzuki's: founded a registered guild
+Takumi Suzuki was given office in a guild on day 7; it came apart on day 7.
+Day 7: Ren Kato called an assembly of Oaken Table at the challenge of Ren Kato. It happened twice.
+Day 7: Ren Kato cast a vote in Oaken Table. It happened twice.
+Day 7, at dawn: Ren Kato changed leadership of Oaken Table, putting Takumi Suzuki aside.
+Day 7: Takumi Suzuki called an assembly of Oaken Table at the challenge of Takumi Suzuki.
+Day 7: Takumi Suzuki cast a vote in Oaken Table.
+Day 7, at dawn: Takumi Suzuki changed leadership of Oaken Table, putting Ren Kato aside.
+Day 7: Ayaka Yamaguchi cast a vote in Oaken Table.
+Day 7: Yui Matsumoto cast a vote in Oaken Table.
+Day 8: Ren Kato leased a hall for Oaken Table.
+The last of it came on day 8.
+
+----------------------------------------
+
+08-The_matter_of_Nanami_Shimizu.txt
+
+## The matter of Nanami Shimizu
+It began on day 1, at Town of Beginnings on floor 1, and was last heard of on day 1. It was about Nanami Shimizu, Kaede Yamamoto, Haruto Watanabe and Griselda.
+Day 1, in the small hours: Kaede Yamamoto stole 20 col from Griselda at West Field.
+Nanami Shimizu saw Kaede Yamamoto with goods taken from Griselda on day 1, after the theft on day 1.
+Day 1, in the small hours: Nanami Shimizu saw Kaede Yamamoto with another person's goods at West Field.
+Day 1, in the small hours: Haruto Watanabe saw Kaede Yamamoto with another person's goods at West Field.
+Day 1, in the small hours: Nanami Shimizu accused Kaede Yamamoto at the Registry in Town of Beginnings, saying what Kaede Yamamoto did: took another person's goods.
+Day 1, in the small hours: Haruto Watanabe accused Kaede Yamamoto at the Registry in Town of Beginnings, saying what Kaede Yamamoto did: took another person's goods.
+The last of it came on day 1.
+
+----------------------------------------
+
+09-What_the_dark_cost_Kaede_Yamamoto.txt
+
+## What the dark cost Kaede Yamamoto
+It began on day 51, at Queen Spider Cave on floor 3, and was last heard of on day 51. It was about Kaede Yamamoto.  [Raid battle · Victory]  [Raid on Nephila Regina · boss fell]
+Low passages divided by hanging web, each chamber warmer than the last.
+Day 51, at dusk: Kaede Yamamoto stepped through the door to Nephila Regina at Queen Spider Cave.
+Day 51, at dusk: Kaede Yamamoto came away from Queen Spider Cave with a ruined knee in the right leg (probably after Kaede Yamamoto fought at Queen Spider Cave; inferred, not recorded).
+Day 51: At Queen Spider Cave the boss bared a new blade in phase 2, and Kaede Yamamoto had not been ready for it.
+Day 51: Kaede Yamamoto struck the last blow on Nephila Regina and took Regina Fang Blade.
+Day 51, at dusk: Kaede Yamamoto brought down the boss at Queen Spider Cave alone.
+The last of it came on day 51.

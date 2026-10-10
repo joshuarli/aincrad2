@@ -129,11 +129,12 @@ fn title_subject<'t>(record:&Record,title:&'t str)->Option<(String,&'t str)> {
 }
 
 /// Whether a chapter's title is about the person its lead event is about.
-fn titles(record:&Record,located:&[Located],examples:&mut Examples)->(usize,usize) {
+/// The lead of a chapter is the turning point of the story it tells where the grouping names one, and else its most notable line.
+fn titles(record:&Record,located:&[Located],turning:&HashMap<String,usize>,examples:&mut Examples)->(usize,usize) {
     let (mut checked,mut wrong)=(0,0);
     for chapter in located {
         let events:BTreeSet<usize>=chapter.lines.iter().flat_map(|(_,_,events)|events.iter().copied()).collect();
-        let Some(lead)=events.iter().copied().max_by_key(|at|(record.scores[*at],std::cmp::Reverse(*at))) else {continue;};
+        let Some(lead)=turning.get(&chapter.surface.name).copied().or_else(||events.iter().copied().max_by_key(|at|(record.scores[*at],std::cmp::Reverse(*at)))) else {continue;};
         let Some((_,who))=title_subject(record,&chapter.surface.name) else {continue;};
         let Some(subject)=record.event(lead).actors.first().copied() else {continue;};
         checked+=1;
@@ -149,7 +150,8 @@ fn titles(record:&Record,located:&[Located],examples:&mut Examples)->(usize,usiz
 fn happened_times(body:&str)->Option<(&str,&str)> {
     let at=body.rfind(" It happened ")?;
     let said=body[at+" It happened ".len()..].strip_suffix('.')?;
-    Some((&body[..at],said))
+    // The count is what comes before the clause that says when.
+    Some((&body[..at],said.split_once(", ").map_or(said,|(count,_)|count)))
 }
 
 /// "It happened N times" against the events of the thread that tell the same sentence.
@@ -160,18 +162,18 @@ fn repeats(record:&Record,located:&[Located],threads:&[Vec<a2_base::ids::EventId
         for (block,day,events) in &chapter.lines {
             let Some((_,_,body))=text::dated(&block.text) else {continue;};
             let Some((sentence,said))=happened_times(body) else {continue;};
-            let Some(first)=events.first() else {continue;};
-            let id=record.event(*first).id;
-            let Some(thread)=threads.iter().find(|thread|thread.contains(&id)) else {continue;};
-            let members=thread.iter().filter(|member|{
-                let at=member.index();
-                sentence==record.first_sentence(at)
-            }).count();
+            // A line is located by day, people and words, so it may be any of several events that read alike: it is right if it is right of
+            // the story of one of them.
+            let counts:Vec<usize>=events.iter().filter_map(|at|{
+                let id=record.event(*at).id;
+                threads.iter().find(|thread|thread.contains(&id)).map(|thread|thread.iter().filter(|member|sentence==record.first_sentence(member.index())).count())
+            }).collect();
+            let Some(first)=counts.first().copied() else {continue;};
             checked+=1;
-            let expected=history::times_word(world,members);
-            if said!=expected {
+            if !counts.iter().any(|members|said==history::times_word(world,*members)) {
                 wrong+=1;
-                examples.add(||format!("day {day}: says {said:?}, the thread holds {members} such events ({expected:?}): {}",block.text));
+                let expected=history::times_word(world,first);
+                examples.add(||format!("day {day}: says {said:?}, the thread holds {first} such events ({expected:?}): {}",block.text));
             }
         }
     }
@@ -421,15 +423,19 @@ pub fn measure(tabs:&[Tab],rendered:&Rendered,names:&Names,report:&mut Report) {
     for record in &records {
         let tab=record.key.to_owned();
         let located=locate_chapters(record,rendered);
-        let threads=a2_analysis::threads::threads(record.world,record.content,&record.reckoning,|time|tab_of[&record.key].tells(time),super::super::threads::THREADS);
-        let thread_events:Vec<Vec<a2_base::ids::EventId>>=threads.threads.into_iter().map(|thread|thread.events).collect();
+        let told_tab=&tab_of[&record.key];
+        // The events of every story the tab tells.
+        let thread_events:Vec<Vec<a2_base::ids::EventId>>=told_tab.told.episodes.threads.iter().filter(|thread|told_tab.tells(thread.turning_time)).map(|thread|{
+            let mut all:Vec<a2_base::ids::EventId>=thread.beats.iter().flat_map(|beat|beat.events.iter().copied()).filter(|id|id.index()<record.world.chronicle.len()).collect();all.sort_unstable();all
+        }).collect();
         let mut put=|id:&'static str,(wrong,checked):(usize,usize)| {
             *totals.entry(id).or_default()+=wrong;
             let row=rows.get_mut(id).expect("a known measure");
             row.values.push((tab.clone(),Cell::of(wrong,checked)));
         };
         put("clock-words",clocks(record,&located,examples.entry("clock-words").or_default(),&mut unknown_clock));
-        put("chapter-title-subject",titles(record,&located,examples.entry("chapter-title-subject").or_default()));
+        let turning:HashMap<String,usize>=told_tab.told.titles.iter().zip(&told_tab.told.episodes.threads).filter(|(title,_)|!title.is_empty()).map(|(title,thread)|(title.clone(),thread.turning.index())).collect();
+        put("chapter-title-subject",titles(record,&located,&turning,examples.entry("chapter-title-subject").or_default()));
         put("happened-n-times",repeats(record,&located,&thread_events,examples.entry("happened-n-times").or_default()));
         let (beside,company)={
             let (mut beside_examples,mut company_examples)=(Examples::default(),Examples::default());
@@ -554,7 +560,7 @@ mod tests {
         let record=Record::new("world",&f.world,&f.content,&names);
         let check=|title:&str|{
             let page=rendered(vec![surface("world","thread",title,&[line.clone()])]);
-            titles(&record,&locate_chapters(&record,&page),&mut Examples::default())
+            titles(&record,&locate_chapters(&record,&page),&HashMap::new(),&mut Examples::default())
         };
         assert_eq!(check(&right),(0,1));
         assert_eq!(check(&wrong),(1,1),"a bystander is not who the chapter is about");

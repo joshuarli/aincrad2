@@ -5,7 +5,7 @@ use a2_base::ids::{ItemKindId,PlayerId};
 use a2_content::runtime::ScaleName;
 use a2_sim::state::{ChronicleEvent,Life};
 use crate::told::{Entity,Told};
-use super::{Candidate,Context,Emphasis,Telling,Theme};
+use super::{Candidate,Context,Role,Telling,Theme};
 
 impl Context<'_> {
     fn dish(&self,value:i32)->Told {
@@ -21,28 +21,28 @@ impl Context<'_> {
         [("commitment-broken","biography-drunk-promise-broken"),("commitment-kept","biography-drunk-promise-kept"),("commitment-withdrawn","biography-drunk-promise-withdrawn")].into_iter()
             .find_map(|(kind,template)|later.clone().rfind(|event|self.kind(event)==kind).map(|event|(event,template)))
     }
-    pub(super) fn fare_turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(Telling,Emphasis,Theme)> {
+    pub(super) fn fare_turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(Telling,Theme)> {
         let primary=event.actors.first().copied()?;
         let personal=primary==player;
         let other=event.actors.get(1).copied();
         match self.kind(event) {
-            "fine-meal" if personal=>Some((self.point(event,"biography-fine-meal",&[("{dish}",self.dish(event.value))]),Emphasis::Recognition,Theme::Table)),
-            "taste-of-home" if personal=>Some((self.point(event,"biography-taste-of-home",&[("{dish}",self.dish(event.value))]),Emphasis::Consequence,Theme::Table)),
-            "meal-shared" if personal=>Some((self.point(event,"biography-meal-shared",&[("{dish}",self.dish(event.value)),("{other}",self.player(other?))]),Emphasis::Recognition,Theme::Table)),
-            "meal-shared" if event.actors.contains(&player)=>Some((self.point(event,"biography-meal-shared-with",&[("{dish}",self.dish(event.value)),("{other}",self.player(primary))]),Emphasis::Recognition,Theme::Relationships)),
-            "victory-meal" if personal=>Some((self.point(event,"biography-victory-meal",&[("{dish}",self.dish(event.value))]),Emphasis::Recognition,Theme::Table)),
-            "meal-recalled" if personal=>Some((self.point(event,"biography-meal-recalled",&[("{dish}",self.dish(event.value))]),Emphasis::CausalConsequence,Theme::Table)),
-            "first-drunk" if personal=>Some((self.point(event,"biography-first-drunk",&[]),Emphasis::Recognition,Theme::Cup)),
-            "secret-slipped" if personal=>Some((self.point(event,"biography-secret-slipped",&[("{other}",self.player(other?))]),Emphasis::Consequence,Theme::Cup)),
-            "secret-slipped" if event.actors.contains(&player)=>Some((self.point(event,"biography-secret-heard",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
+            "fine-meal" if personal=>Some((self.point(event,"biography-fine-meal",&[("{dish}",self.dish(event.value))]),Theme::Table)),
+            "taste-of-home" if personal=>Some((self.point(event,"biography-taste-of-home",&[("{dish}",self.dish(event.value))]),Theme::Table)),
+            "meal-shared" if personal=>Some((self.point(event,"biography-meal-shared",&[("{dish}",self.dish(event.value)),("{other}",self.player(other?))]),Theme::Table)),
+            "meal-shared" if event.actors.contains(&player)=>Some((self.point(event,"biography-meal-shared-with",&[("{dish}",self.dish(event.value)),("{other}",self.player(primary))]),Theme::Relationships)),
+            "victory-meal" if personal=>Some((self.point(event,"biography-victory-meal",&[("{dish}",self.dish(event.value))]),Theme::Table)),
+            "meal-recalled" if personal=>Some((self.point(event,"biography-meal-recalled",&[("{dish}",self.dish(event.value))]),Theme::Table)),
+            "first-drunk" if personal=>Some((self.point(event,"biography-first-drunk",&[]),Theme::Cup)),
+            "secret-slipped" if personal=>Some((self.point(event,"biography-secret-slipped",&[("{other}",self.player(other?))]),Theme::Cup)),
+            "secret-slipped" if event.actors.contains(&player)=>Some((self.point(event,"biography-secret-heard",&[("{other}",self.player(primary))]),Theme::Relationships)),
             "drunk-promise" if personal=>{
                 let outcome=self.drunk_promise_outcome(event,player);
                 let mut line=self.point(event,outcome.map_or("biography-drunk-promise",|(_,template)|template),&[("{other}",self.player(other?))]);
                 if let Some((settled,_))=outcome {line.to=settled.time;line.evidence.push(settled.id);}
-                Some((line,if outcome.is_some() {Emphasis::CausalConsequence}else{Emphasis::Consequence},Theme::Promises))
+                Some((line,Theme::Promises))
             }
-            "became-dependent" if personal=>Some((self.point(event,"biography-became-dependent",&[("{habit}",self.habit(event.value))]),Emphasis::Consequence,Theme::Cup)),
-            "got-out" if personal=>Some((self.point(event,"biography-got-out",&[("{habit}",self.habit(event.value))]),Emphasis::Consequence,Theme::Cup)),
+            "became-dependent" if personal=>Some((self.point(event,"biography-became-dependent",&[("{habit}",self.habit(event.value))]),Theme::Cup)),
+            "got-out" if personal=>Some((self.point(event,"biography-got-out",&[("{habit}",self.habit(event.value))]),Theme::Cup)),
             _=>None,
         }
     }
@@ -54,7 +54,7 @@ impl Context<'_> {
         let Some(fare)=self.content.fare.as_ref() else {return Vec::new();};
         let person=&self.world.players[player.index()];
         let at=match person.life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at};
-        let line=|template:&'static str,values:Vec<(&'static str,Told)>,theme:Theme|Candidate {line:self.tallied(at,at,template,values),emphasis:Emphasis::Recognition,theme,score:0,mandatory:false,living:false};
+        let line=|template:&'static str,values:Vec<(&'static str,Told)>,theme:Theme|Candidate {line:self.tallied(at,at,template,values),theme,score:0,mandatory:false,role:Role::Filler};
         let mut lines=Vec::new();
         let unfed=person.larder.tally.days-person.larder.tally.fed_days;
         if u32::from(unfed)*2>u32::from(person.larder.tally.days) {lines.push(line("biography-table",vec![("{days}",self.count(usize::from(unfed)))],Theme::Table));}
@@ -90,10 +90,9 @@ mod tests {
             self.world.chronicle.push(ChronicleEvent {id,time:SimTime(day*1440),kind:self.content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:commitment.map(CommitmentId),value,expedition:None,fact:None,second:None});
             id
         }
-        /// Each line of a life as what it stands on and what it says.
+        /// Each line that could be told of a life as what it stands on and what it says, before any is chosen.
         fn lines(&self,player:u32)->Vec<(Vec<EventId>,String)> {
-            let index=BiographyIndex::new(&self.world,&self.content,&vec![100;self.world.chronicle.len()]);
-            index.lines(PlayerId(player)).iter().map(|line|(line.evidence.clone(),line.text.clone())).collect()
+            BiographyIndex::candidates_of(&self.world,&self.content,&vec![100;self.world.chronicle.len()],PlayerId(player)).into_iter().map(|line|(line.evidence,line.text)).collect()
         }
     }
 

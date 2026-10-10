@@ -228,7 +228,7 @@ pub fn dump(saved:&SavedRun,dir:&std::path::Path)->crate::Result<()> {
 /// list of outings, ten lives with their ties, and every death. Five lives are the
 /// highest ranked and five come from a seeded draw, the same for one run every time.
 pub fn packet(saved:&SavedRun)->String {
-    let tab=current_tab(saved);
+    let tab=current_tab(saved,std::sync::Arc::new(super::told::Told::new(saved)));
     let (world,content)=(&tab.saved.world,&tab.saved.content);
     let scores=a2_analysis::notability::scores(world,content);
     let standings=Standings::new(&tab.saved);

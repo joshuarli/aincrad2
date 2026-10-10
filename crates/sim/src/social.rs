@@ -477,7 +477,11 @@ impl World {
         self.players[player.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
         self.send_proposal_message(player,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
-        self.record(Receipt::CommitmentProposed {proposer:player,recipient:to,promise:id},self.players[player.index()].body.location);
+        let receipt=Receipt::CommitmentProposed {proposer:player,recipient:to,promise:id};
+        let location=self.players[player.index()].body.location;
+        // A challenge is not a scored choice, so the plan the challenger holds says nothing of it.
+        if matches!(self.standing.commitments[id.index()].proposal,Proposal::Duel {..}) {let evidence=self.challenge_evidence(player,to);self.record_with_evidence(receipt,location,evidence,None);}
+        else {self.record(receipt,location);}
         Ok(())
     }
 
@@ -632,7 +636,7 @@ impl World {
         if let Proposal::Membership=c.proposal {self.accept_membership(id);return;}
         if let Proposal::Friend=c.proposal {
             for (a,b) in [(c.created_by,c.recipient),(c.recipient,c.created_by)] {
-                let event=self.record(Receipt::FriendAdded {befriender:a,friend:b,promise:id},self.players[a.index()].body.location);
+                let evidence=self.companionship_evidence(a,b);let event=self.record_with_evidence(Receipt::FriendAdded {befriender:a,friend:b,promise:id},self.players[a.index()].body.location,evidence,None);
                 self.relation_effect(a,b,RelRuleName::Conversation,event,Some(id));
                 self.players[a.index()].relations.iter_mut().find(|r|r.to==b).expect("friendship edge").friend=true;
             }

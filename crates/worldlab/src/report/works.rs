@@ -138,7 +138,7 @@ impl<'a> Ctx<'a> {
             ChronicleValueType::Id(ChronicleDomain::Group)=>{
                 let group=a2_base::ids::GroupId(u32::try_from(raw).expect("group id is nonnegative"));
                 // A founding names its founder already; the band is told by the name it was founded under.
-                if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::BandFounded) {self.mention_as(Ref::Group(group),&content.bands.names[saved.world.groups[group.index()].name.index()])} else {self.mention(Ref::Group(group))}
+                if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::BandFounded) {self.mention_as(Ref::Group(group),&saved.world.groups[group.index()].title(&content.bands))} else {self.mention(Ref::Group(group))}
             },
             ChronicleValueType::Id(ChronicleDomain::Person)=>person(&PlayerId(u32::try_from(raw).expect("a person's id is nonnegative"))),
             ChronicleValueType::Id(ChronicleDomain::Location)=>self.mention(Ref::Location(a2_base::ids::LocationId(u16::try_from(raw).expect("a place's id fits")))),
@@ -509,7 +509,7 @@ impl<'a> Ctx<'a> {
             Good::Col {amount}=>col(*amount),
             Good::Items {kind,qty}=>format!("{qty} {}",self.mention(Ref::Kind(*kind))),
             Good::Item {item}=>self.mention(Ref::Gear(*item)),
-            Good::Fact {fact}=>format!("what they know of {}",self.mention(Term::Fact(fact.kind))),
+            Good::Fact {fact}=>format!("what they know of {}",self.fact_said(a2_sim::state::FactKey::from(fact))),
             Good::Stock {stock,amount}=>format!("{amount} {}",stock.name()),
             Good::Parts {part,qty}=>format!("{qty} {}",part.name()),
             Good::Graded {kind,grade,qty}=>format!("{qty} {} of grade {}",self.mention(Ref::Kind(*kind)),numeral(*grade)),
@@ -595,8 +595,8 @@ pub(super) fn ordinal(n:u8)->String {match n {1=>"first".into(),2=>"second".into
 /// The page's list of a shelf's notable things: the best of each field that `tells` admits, each a
 /// dated line of the chronicle with a chip that opens its sheet. Empty when nothing of
 /// the stretch is notable.
-pub(super) fn section(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
-    let shown=works::shown(&ctx.works.works,|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time),PER_FIELD,PER_KIND);
+pub(super) fn section(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool,untold:impl Fn(EventId)->bool,anchor:&str)->String {
+    let shown=works::shown(&ctx.works.works,|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time)&&untold(work.event),PER_FIELD,PER_KIND);
     if shown.is_empty() {return String::new();}
     let people=ctx.saved.world.players.len();
     // A heading for each field, in the order the fields come.
@@ -614,4 +614,4 @@ pub(super) fn section(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool,anchor:&
 }
 
 /// Whether a history has anything for a shelf's section to list.
-pub(super) fn any(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool)->bool {ctx.works.works.iter().any(|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time))}
+pub(super) fn any(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool,untold:impl Fn(EventId)->bool)->bool {ctx.works.works.iter().any(|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time)&&untold(work.event))}

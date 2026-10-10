@@ -651,7 +651,7 @@ macro_rules! native_chronicles {
                 book: ItemId => item("book", Item, false, 0),
                 recovered: i32 => value("recovered", Number, false, 0),
             }
-            BookLent("book-lent", false, None) {
+            BookLent("book-lent", true, None) {
                 lender: PlayerId => actor("lender", Person, false, 0),
                 borrower: PlayerId => actor("borrower", Person, false, 0),
                 book: ItemId => item("book", Item, false, 0),
@@ -666,13 +666,13 @@ macro_rules! native_chronicles {
                 book: ItemId => item("book", Item, false, 0),
                 lessons_learned: i32 => value("lessons-learned", Number, false, 0),
             }
-            BookReturned("book-returned", false, None) {
+            BookReturned("book-returned", true, None) {
                 borrower: PlayerId => actor("borrower", Person, false, 0),
                 lender: PlayerId => actor("lender", Person, false, 0),
                 book: ItemId => item("book", Item, false, 0),
                 loan: CommitmentId => commitment("loan", Commitment, false, 0),
             }
-            BookSold("book-sold", false, None) {
+            BookSold("book-sold", true, None) {
                 seller: PlayerId => actor("seller", Person, false, 0),
                 buyer: PlayerId => actor("buyer", Person, false, 0),
                 book: ItemId => item("book", Item, false, 0),

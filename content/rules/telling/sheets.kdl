@@ -4,10 +4,6 @@ pack "telling"
 template "way-held" { text "{who} holds the way of life “{way}”." }
 template "way-lapsed" { text "{who} held the way of life “{way}” for a time." }
 
-// A band's name where more than one band holds it: by its founder, else by its place among those of the name.
-template "band-name-founder" { text "{founder}'s {name}" }
-template "band-name-nth" { text "the {ordinal} {name}" }
-
 // A promise sworn to oneself: a band's leader owes their own dues to its purse.
 template "promise-to-self" { text "{who} bound themselves to their word, under Cardinal's witness." }
 

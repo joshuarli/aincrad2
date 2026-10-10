@@ -65,7 +65,7 @@ fn plain(world: &World, named: &Named) -> String {
     match named {
         Named::People(people) => names(world, people),
         Named::Place(place) => world.content.locations[place.index()].name.clone(),
-        Named::Band(group) => world.content.bands.names[world.groups[group.index()].name.index()].clone(),
+        Named::Band(group) => world.groups[group.index()].title(&world.content.bands),
         Named::Words(words) => words.clone(),
     }
 }

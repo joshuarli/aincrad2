@@ -46,21 +46,6 @@ template "biography-amount-hundreds" {
 template "biography-amount-thousands" {
     text "thousands of"
 }
-template "biography-col-none" {
-    text "no"
-}
-template "biography-col-few" {
-    text "a few"
-}
-template "biography-col-hundreds" {
-    text "hundreds of"
-}
-template "biography-col-thousands" {
-    text "thousands of"
-}
-template "biography-col-many-thousands" {
-    text "tens of thousands of"
-}
 template "biography-times-0" {
     text "never"
 }
@@ -224,9 +209,6 @@ template "life-after-keep-company" { text ", still keeping company" }
 template "life-after-stay-safe" { text ", still keeping out of harm's way" }
 template "biography-places-several" { text "{count} different places" }
 
-// A marriage is told to each of the two who made it.
-template "biography-wedding" { text "Married {other} in {location}." }
-template "biography-wedding-2" { text "Took {other} as their spouse in {location}." }
 // Waited for someone who had arranged a pastime with them and did not come.
 template "biography-stood-up-for" {
     text "Waited in {location} for {other}, who never came: {pastime}."

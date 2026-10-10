@@ -195,7 +195,7 @@ impl World {
         Ok(())
     }
     pub(crate) fn complete_confide(&mut self,id:PlayerId,to:PlayerId)->Result<(),a2_protocol::Failure> {
-        self.can_confide(id,to)?;let cost=u16::try_from(self.stat(to,a2_content::stats::Stat::FatigueRate,i32::from(self.content.nerve.support_fatigue)).clamp(0,1000)).expect("bounded effort").min(1000-self.players[to.index()].body.fatigue);let event=self.record(Receipt::Confided {who:id,other:to,value:i32::from(cost)},self.players[id.index()].body.location);
+        self.can_confide(id,to)?;let cost=u16::try_from(self.stat(to,a2_content::stats::Stat::FatigueRate,i32::from(self.content.nerve.support_fatigue)).clamp(0,1000)).expect("bounded effort").min(1000-self.players[to.index()].body.fatigue);let evidence=self.companionship_evidence(id,to);let event=self.record_with_evidence(Receipt::Confided {who:id,other:to,value:i32::from(cost)},self.players[id.index()].body.location,evidence,None);
         self.ease_nerve_from(id,self.content.nerve.confide_eases,self.cause_named("confiding"));
         self.players[to.index()].body.fatigue=self.players[to.index()].body.fatigue.saturating_add(cost).min(1000);
         for (from,target) in [(id,to),(to,id)] {self.players[from.index()].nerve.course.confided_day=Some(self.time.day());self.relation_effect(from,target,a2_content::runtime::RelRuleName::Confided,event,None);}
