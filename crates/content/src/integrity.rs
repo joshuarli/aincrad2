@@ -352,8 +352,9 @@ mod tests {
             let decoded=Content::from_bytes(&content.to_bytes()).unwrap();
             assert_eq!(decoded.world_physics.battle_tick_millis,ticks);
         }
-        let mut old_format=content.to_bytes();old_format[4..8].copy_from_slice(&65u32.to_le_bytes());
-        assert!(matches!(Content::from_bytes(&old_format),Err(LoadError::Format {found:65,expected:66})));
+        let older=crate::PACK_FORMAT-1;
+        let mut old_format=content.to_bytes();old_format[4..8].copy_from_slice(&older.to_le_bytes());
+        assert!(matches!(Content::from_bytes(&old_format),Err(LoadError::Format {found,expected}) if found==older&&expected==crate::PACK_FORMAT));
         content.world_physics.battle_tick_millis=0;
         assert!(Content::from_bytes(&content.to_bytes()).is_err());
     }

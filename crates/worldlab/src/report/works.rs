@@ -85,10 +85,6 @@ impl<'a> Ctx<'a> {
         if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::FairTrade)&&let [first,second]=event.actors[..] {
             return format!("{} and {} traded as they had agreed, {} changing hands.",self.mention(Ref::Player(first)),self.mention(Ref::Player(second)),col(works::traded_col(&saved.world,event)));
         }
-        // The shared retelling distinguishes grief at the death from grief upon hearing.
-        if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Grief)&&a2_analysis::retelling::retold(&saved.world,event).is_some() {
-            return self.say_html("grief-present",&[("{mourner}",self.mention(Ref::Player(event.actors[0]))),("{deceased}",self.mention(Ref::Player(event.actors[1])))]);
-        }
         // Why someone did it is the decision trace's to say; a work is told without it.
         let plain=||escape(&a2_analysis::history::sentence(&saved.world,event,&[]));
         // An event the record tells by another template is told by it, as the plain history does.
