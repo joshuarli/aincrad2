@@ -21,8 +21,8 @@ docs; why it is shaped as it is is in [DECISIONS.md](DECISIONS.md).
    before it is re-pinned.
 3. **Acceptance still open.** The cooking overhaul (poorest-tenth guard; marker bands
    that are proposals until a run reads them; evidence that agents use each extension,
-   [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md)); the battle audit
-   ([BATTLE-SYSTEM-AUDIT.md](BATTLE-SYSTEM-AUDIT.md); a battle rebalancing pass waits
+   [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md)); the open battle findings
+   ([battle/STATUS.md](battle/STATUS.md); a battle rebalancing pass waits
    for the port); the human 100-biography review and the scripted external replay
    ([success criteria](worldlab.md#success-criteria)).
 

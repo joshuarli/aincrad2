@@ -55,7 +55,7 @@ Run output paths must be new directories.
 | [docs/RELEASE-FORMAT.md](docs/RELEASE-FORMAT.md), [RELEASE-PRODUCER.md](docs/RELEASE-PRODUCER.md), [RELEASE-WORLDLAB.md](docs/RELEASE-WORLDLAB.md), [OPERATIONS.md](docs/OPERATIONS.md) | Immutable release artifacts, producing and consuming them, the local realm server |
 | [docs/agents.md](docs/agents.md), [knowledge-and-social.md](docs/knowledge-and-social.md) | Agent cognition; facts and beliefs, gossip, relationships, commitments, parties |
 | [docs/RELATIONSHIPS.md](docs/RELATIONSHIPS.md), [GUILDS.md](docs/GUILDS.md), [RENOWN.md](docs/RENOWN.md), [STRESS.md](docs/STRESS.md), [TEMPO.md](docs/TEMPO.md), [WHIMSY.md](docs/WHIMSY.md) | Courtship and marriage; guilds; deeds, fame and crime; nerve; fight tempo; moments and the journal |
-| [docs/BATTLE.md](docs/BATTLE.md), [battle/STATUS.md](docs/battle/STATUS.md), [battle/AUTHORING.md](docs/battle/AUTHORING.md) | The battle system, where it stands, how to author for it |
+| [docs/BATTLE.md](docs/BATTLE.md), [battle/STATUS.md](docs/battle/STATUS.md), [battle/AUTHORING.md](docs/battle/AUTHORING.md), [battle/GRAMMAR.md](docs/battle/GRAMMAR.md) | The battle system, where it stands, how to author for it, the scenario and narration grammar |
 | [docs/STORY.md](docs/STORY.md), [STORYLETS.md](docs/STORYLETS.md), [STORY-STYLE.md](docs/STORY-STYLE.md) | Story recognition and the telling; offer storylets; house style |
 | [docs/worldlab.md](docs/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation, the report |
 | [docs/content-cardinal.md](docs/content-cardinal.md), [ICONS.md](docs/ICONS.md) | Cardinal: the content tree, KDL, verbs, the compiler; icons |

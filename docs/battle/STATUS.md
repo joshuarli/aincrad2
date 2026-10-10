@@ -76,6 +76,4 @@ for every lint column on the ten standard scenarios.
    `battlelab explain <scenario> --seed N --event ID` for one blow's calculation.
 3. `make battle-dashboard`: who beats whom, and the technique budget.
 4. `make battle-check` (`FULL=1` for the heavy suites) and the gates in BATTLE.md §10.
-5. Qualification and audit records: [../BATTLE-SYSTEM-AUDIT.md](../BATTLE-SYSTEM-AUDIT.md),
-   [AUDIT-QUALIFICATION.md](AUDIT-QUALIFICATION.md),
-   [AUDIT-COMPLETION-REVIEW.md](AUDIT-COMPLETION-REVIEW.md).
+5. The earlier audit and qualification records are in git history.

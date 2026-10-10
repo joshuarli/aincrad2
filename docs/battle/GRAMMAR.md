@@ -345,6 +345,4 @@ a claim, a field-specific reason, a disposition, evidence pointers into the cont
 a fixture that names a real `#[test]`. It fails on a missing or stale row or digest, a
 `missing` disposition and an impossible reference; it does not run the fixtures. Run it
 after any mechanical content edit, update the mechanism or its wording, review the changed
-fields, then update the digest. It also runs as a battlelab test. The
-[compiler acceptance ledger](compiler-acceptance.json) records execution evidence
-separately.
+fields, then update the digest. It also runs as a battlelab test. 
