@@ -69,8 +69,7 @@ Run output paths must be new directories.
 | [docs/worldlab.md](docs/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation, the report |
 | [docs/content-cardinal.md](docs/content-cardinal.md) | Cardinal: the content tree, KDL, verbs, the compiler |
 | [docs/CONTENT.md](docs/CONTENT.md) | The ten floors as built, how a floor is made, the voice, what is open |
-| [docs/CASTLE.md](docs/CASTLE.md), [docs/floors/](docs/floors/) | The castle and its floors: the rules of the setting, and a book per floor |
-| [docs/floor1.md](docs/floor1.md) | The Floor 1 world: places, bodies, economy, the boss |
+| [docs/CASTLE.md](docs/CASTLE.md), [docs/floors/](docs/floors/) | The castle and its floors: the rules of the setting, and a book per floor (Floor 1's also holds its rules) |
 | [docs/ICONS.md](docs/ICONS.md) | Icons: shapes, materials, recipes |
 | [docs/TUNING.md](docs/TUNING.md), [BALANCE.md](docs/BALANCE.md), [BALANCE-MARKERS.md](docs/BALANCE-MARKERS.md) | How to tune; the current settings and why; what a working world looks like as numbers |
 | [docs/PERF.md](docs/PERF.md), [INSTRUMENTATION.md](docs/INSTRUMENTATION.md) | Performance budgets; inspecting a stalled world |
