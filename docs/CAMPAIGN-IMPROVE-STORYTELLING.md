@@ -1510,6 +1510,28 @@ state only turning points, drop per-blow figures from prose (keep the wound clas
 - Disk: worktrees of merged lanes are removed after merging (each is 4-12 GB).
 - Running: P1A, BT2, SIM-B, P4. Next: regenerate refs (`runs/ref17`), P1B after P1A, reader lane, P5.
 
+### Checkpoint 4: P1A, SIM-B, P4 merged; reader 1 read; wave 3 running (2026-10-10, integrator)
+
+- **P1A**: redundancy policy as a markup pass (`report/cards.rs`), one body per sheet key with an as-of note, tooltip-only
+  sheets, engine-reference sheets folded under their parents (`report/folds.rs`), long lists as `<details>`. Page size r1
+  11.78 to 8.49 MB (target 8.5 met), r3/r5 about 25.5 to 15 MB; every redundancy gate PASS on r1/r3/r5 (links repeated in a
+  card 0.0%, repeated chips 0, empty or 'Reasons' tooltips 0, nested tooltips 0).
+- **SIM-B** C9 (cause edges for death, grief, wake-kept, home-inherited, fidelity-breached, affair-discovered,
+  commitment-kept/broken, raid-left, goal-adopted, injuries; coverage 0 to 100% on those kinds) and C10 (wake-kept folded to
+  one event per host, dead friend and night: seed 1 2,956 to 311; effects unchanged). SAVE 64, RUN 23, PACK 68. Three-seed
+  batch compares: no gameplay metric moved. Notability: consequence of seed-1 deaths 444/44/0/0 to 1153/679/258/259.
+- **P4** motive: `frame=` on every kind (Cardinal refuses a kind without one), `analysis::motive` digests (budget 4
+  sentences/75 words, provenance chips), why links only where the digest speaks, replay of the decisions behind displayed
+  chose/answered events at export (`--no-decisions` skips; more than 3,000 is a hard error), `worldlab motive`, gate 'motive
+  lines built from ambient reasons' = 0. Cost: seed 3 (200 people, 60 days) 584 decisions took 40 s; page 83 s against 57 s;
+  peak memory 12.5 GB against 6.4 GB (a concern on a 32 GB machine with other builds: P7 must re-measure or reduce).
+  Weak: nine of 75 listed chose/answered events have no recorded reason (outing-broken, duel-refused, bribe kinds);
+  refusals read like a form; boss-attempt digests thin. Telling pack format 4.
+- Reader 1 (`docs/story-reading/reader-1.md`) drove wave 3: P2B (grouping and folds, running), BT2 (battle, running),
+  L2C (sentences, running), P1B (skeleton, navigation, layout, running), P3L2 (lives and ties, running).
+- Known failing tests on main: `a2-release` template-alias and the worldlab bin test about a floor's fall are from the
+  owner's upstream work; the rest pass (cardinal 235, content 88, analysis 209, worldlab lib 276).
+
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before
 and after, the acceptance register with evidence, every unmet gate, and anything the owner must decide.)

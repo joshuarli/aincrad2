@@ -189,8 +189,8 @@ fn a_lifeline_shows_what_a_life_held_and_the_courses_of_stress_karma_and_fame_wi
             if let Some((_,drawing))=lane(life,name) {
                 let count=drawing.matches("class=\"tl-dot\"").count();
                 assert!(count<=5,"{name}: {count}");dots+=count;
-                // A dot opens the event it marks; stress and karma always know theirs.
-                if name!="Fame" {assert_eq!(drawing.matches("<a class=\"tl-dot\" data-ref=\"y").count(),count,"{name}: every dot opens its event");}
+                // A dot opens the why of the event it marks where that has anything to say, and is a plain dot where it has not.
+                if name!="Fame" {assert!(drawing.matches("<a class=\"tl-dot\" data-ref=\"y").count()<=count,"{name}: no dot opens more than its event");}
             }
         }
         // The life story is one chronology: no marker on the lifeline points at its lines.

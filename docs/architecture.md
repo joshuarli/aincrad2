@@ -698,7 +698,7 @@ both to reach the saved hash. Behavior drift is judged separately with multi-see
 | 1 | initial snapshot: full `World`; daily, final and floor checkpoints: live state plus a shared chronicle prefix and complete world hash | initial state, elapsed-day boundaries, floor completions and the end | replay, worldlab |
 | 1 | weekly aggregate state, prices and classified flow differences | initial state, elapsed-week boundaries and one replaceable final checkpoint | worldlab inspection |
 | 2 | chronicle: significant events with reason codes; fight records; propagation records; derived typed story matches (never read by the simulation) | always, bounded | biographies, worldlab |
-| 3 | decision traces with full consideration breakdowns | on demand, by replaying between two snapshots with a trace player set; `keep-decisions` stores the ones a history links to | worldlab only |
+| 3 | decision traces with full consideration breakdowns | on demand, by replaying between two snapshots with a trace player set; `history` replays the ones its page links to and `keep-decisions` stores them | worldlab only |
 
 A run lives in a directory:
 
