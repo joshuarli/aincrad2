@@ -371,7 +371,10 @@ mod tests {
             let Life::Dead {at,event}=player.life else {assert!(story.is_none());continue;};
             let story=story.expect("the dead have a story");
             assert_eq!((story.at,story.event,story.place),(at,event,world.chronicle[event.index()].location));
-            assert_eq!(usize::from(story.monster.is_some())+usize::from(story.boss.is_some())+usize::from(story.of.is_some()),1,"a death is of a creature, of a boss or of what an event tells: {} at {:?}",content.chronicle_kinds[world.chronicle[event.index()].kind.index()].name,world.chronicle[event.index()].time);
+            // A death is of a creature, of a boss or of what an event tells; one the record itself calls an unknown cause is of none.
+            let named=usize::from(story.monster.is_some())+usize::from(story.boss.is_some())+usize::from(story.of.is_some());
+            let unknown_cause=usize::try_from(world.chronicle[event.index()].value).ok().and_then(|value|value.checked_sub(content.monsters.len()+content.bosses.len())).and_then(|outside|a2_content::runtime::DEATHS_OUTSIDE_A_FIGHT.get(outside))==Some(&"an unknown cause");
+            assert_eq!(named,usize::from(!unknown_cause),"a death is of one thing, or of an unknown cause the record says it does not know (value {})",world.chronicle[event.index()].value);
             if let Some((arrived,arrival))=story.arrived {assert!(arrived<=at&&world.chronicle[arrival.index()].location==story.place);}
             assert!(story.arrived.is_none()||story.on_the_way_from.is_none(),"they had come to the place or were on the way to it");
             if let Some(from)=story.on_the_way_from {assert!(from!=story.place&&player.map.been(from));}
