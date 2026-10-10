@@ -1,129 +1,95 @@
-# Rust reference before the Goose port
+# Portability contracts
 
-The Rust simplification preserves supported game results, canonical serialization,
-keyed randomness and subjective decision boundaries. It does not implement the port.
-The historical tested portability reference is commit `3c3daa9e`, compared against
-the frozen owner revision `a6838097`. The current numeric/capacity follow-up is
-recorded in [PORTABILITY-HANDOFF.md](PORTABILITY-HANDOFF.md); its focused checks
-do not requalify the historical world comparisons below.
+The Rust code is the reference for a port. Supported game results, canonical
+serialization, keyed randomness and the subjective decision boundary must survive
+it. This document holds the arithmetic, parsing, capacity and presentation contracts
+that code enforces; [NUMERIC-ENVELOPE.md](NUMERIC-ENVELOPE.md) holds the per-field
+widths, bounds and overflow policy. Overflow checks are on in every build profile:
+an overflow is an integrity failure with a named message, never wraparound.
 
-## Numeric contract
+## Arithmetic
 
-`fixed::mul_div(a,b,c)` requires `c > 0` and a checked signed 64-bit product. It
-returns `floor(a*b/c)` and panics on an unsupported product. Its former promise of
-arbitrary wide products is intentionally removed. Supported products retain a wide
-test oracle; overflow and nonpositive divisors have separate regressions.
-
-The operational envelope includes 100 floors and 10,000 people, while arithmetic
-boundaries retain the full existing `u16` population, `u32` wallets/time and `u64`
-seeds/lifetime ledgers. [NUMERIC-ENVELOPE.md](NUMERIC-ENVELOPE.md) enumerates
-owner fields, bounds, derivations, saturation and named failures. The full minute
-clock is 4,294,967,295 minutes; narrower calendar and trip-identity fields can
-stop a run earlier. This is not proof of an 8,171-year campaign.
-Wallets, IDs, counters and keyed RNG state have their original widths. Existing
-wrapping RNG constants, rotations, rejection and draw order are unchanged.
-
-| Boundary | Enforced domain |
+| Helper (`a2_base::fixed`) | Contract |
 |---|---|
-| Curve construction and every serde decode | 2–8 strictly ascending active points; `dy * (span - 1)` fits `i64`. Flat extreme spans and clamped endpoint queries remain supported. |
-| Gini and rarity population | At most `u16::MAX` people, including every `u32` wallet. |
-| Rarity weight/count/limit | Nonnegative `u16` significance plus an `i32` curve; up to `u32::MAX + 1` events; limit derived from the population. |
-| Pastime occasion | Enjoyment 0–`i32::MAX`, freshness 0–`u16::MAX`, matching their real input sources. |
-| Alcohol tolerance | 0–140735340806, the maximum personal `i32` stat adjusted by a `u16` habit coefficient. |
-| Direct doctrine views and viewed pantry | Existing actor identity range and 24-entry pantry capacity. |
-| Decoded/direct content | Existing authored angling odds/order, catch weights totaling 1000, deed regard and draw-lean bounds. |
-| Restored state | Existing roster, activity duration, rest hours, raid-signup and expedition-log invariants. Paced crafting keeps its longer duration. |
-| Native stress history | Complete readings fit their existing `u16` meter; signed changes and reasons keep their domains. |
-| Imported marker minutes | Full `u32` simulation time. |
+| `mul_div(a,b,c)` | `floor(a*b/c)`; `c > 0` and a checked `i64` product, else panic. |
+| `mul_div_wide(a,b,c)` | Exact floor over the full `i128` product; `c > 0`; quotient must fit `i64`. |
+| `try_mul_div_wide` | Same, returning the `TryFromIntError` on quotient overflow (benchmark readings that must not panic). |
+| `mul_div_wide_u64(a,b,c: u64)` | Same with an unsigned divisor above `i64::MAX`; used by Gini, whose `n*sum` reaches 1.8e19. |
+| `ceil_div`, `ceil_div_u64` | Ceiling division without forming `a + b - 1`; a positive amount of work never rounds to zero time. |
 
-Genuine wide intermediates use `fixed::mul_div_wide(a,b,c)`: positive signed
-divisor, exact floor rounding and a checked signed quotient. Its fallible form
-preserves error propagation in timing reports. Gini uses `mul_div_wide_u64` for
-a lawful denominator above `i64::MAX`. [WIDE-ARITHMETIC.md](WIDE-ARITHMETIC.md)
-records all 45 migrated production quotient sites and their divisor proofs.
-Every existing stage floor and earlier checked sum/product retains its order. Infection
-keeps its original checked severity product, then implements the existing
-probability cap with an exact certainty threshold before fouling multiplication.
-Persistence statistics retain causal day rows in their original order, including
-repeated days from shared episode completion; their count ratio uses the shared
-wide helper rather than imposing calendar ordering on those records.
-
-`SimTime::plus_minutes` now checks addition and panics with `simulation time
-overflow`; ordinary healing and trap deadlines no longer bypass it through
-saturation. RNG state has a read-only diagnostic accessor and its append-only
-name/discriminant table is tested without changing constants or draw order.
-[FIXED-CAPACITIES.md](FIXED-CAPACITIES.md) derives every remaining inline bound
-and records the growable historical-participant repair. Trip identities fail
-before recycling; oversized legacy market prices fail before becoming signed
-beliefs. Per-field supported domains and intentional saturations remain explicit.
-
-The original simplification retained Curve padding and pack/snapshot/protocol/run
-layouts. The follow-up widens group schema maxima and bumps world pack format to
-65 and story pack format to 6. Historical commitment participants use growable
-actor lists; event encoding, protocol 38 and world save 59 remain unchanged.
-Compiled packs must be rebuilt, and old snapshots cannot bind to a different
-content fingerprint. Calibration provenance still changes with compiler source;
-new group schema differences are substantive payload changes and are not
-normalized away as provenance-only differences.
+- Use `mul_div_wide*` only where the product can exceed `i64`. Each call site must
+  guarantee a positive divisor by constant, clamp (`max(1)`) or an earlier guard; a
+  zero denominator in a report is "absent evidence", handled before the call.
+  Earlier checked sums and products and later caps keep their order.
+- `Score` addition saturates. Every other `i32` utility sum is checked.
+- `Curve` holds 2 to 8 strictly ascending points; construction and every decode
+  require `dy * (span - 1)` to fit `i64`. Endpoint queries clamp.
+- `SimTime::plus_minutes` is checked (`simulation time overflow`). The clock is a `u32`
+  of minutes starting at 18:00.
+- `RngTag` discriminants are append-only (`RngTag::ALL` is tested against names and
+  values). `Pcg32::state()` is a read-only diagnostic accessor; wrapping RNG
+  constants, rotations, rejection and draw order never change.
+- The envelope covers 100 floors and 10,000 people but keeps the storage widths of
+  the full `u16` roster, `u32` wallets and minutes, and `u64` seeds and lifetime ledgers.
+  Narrower calendar fields can stop a run earlier than the clock does.
 
 ## Compiler integers
 
-The KDL AST stores `Integer(i64)` and an explicit unsigned `u64` variant. Decimal
-values below `i64::MIN` or above `u64::MAX` are rejected at the token start. Full
-unsigned scenario seeds and native exercise budgets remain accepted. Gameplay
-fields use checked signed extraction; a present unsigned value never becomes an
-optional default. `NumericDeclared.value` and `as_integer()` now use `i64`.
+The KDL value type is `Integer(i64)` or `UnsignedInteger(u64)`; a decimal outside
+`i64::MIN..=u64::MAX` is rejected at the token. Full unsigned scenario seeds and
+exercise budgets are accepted. Gameplay fields use checked signed extraction: a present
+unsigned value is an error, never an optional default. Source spans, Unicode columns
+and CRLF normalization are part of the parser contract.
 
-Unicode columns, CRLF normalization, source spans and mutable AST behavior remain
-part of the parser contract. Story fixture time uses checked signed intermediates;
-malformed present time fields now error, and arbitrary wide cancellation is no
-longer promised. Sweep overflow means passing the requested signed endpoint.
+## Bounded sequences
 
-## Semantic boundaries
+`FixedVec<T, N>` is the inline sequence used in protocol observations, chronicle
+receipts and instrumentation. `push`, `insert`, `extend`, collection and array
+conversion panic past `N`; `try_push` returns the rejected element; `TryFrom<Vec>`
+returns the vector intact; serde decode rejects an oversized sequence rather than
+truncating. The wire form is the plain ordered sequence (JSON and postcard), so
+capacity is not serialized. A failure means a producer broke its invariant or the
+input is unsupported; no game action silently drops an actor.
 
-HTML sheets and reports share strict MiniJinja evaluation, streaming five-character
-escaping, explicit safe markup and lowercase Booleans. Existing scalar templates,
-asset ownership, line joining and plain explanation spans remain intact.
-[TEMPLATE-NUMBERS.md](TEMPLATE-NUMBERS.md) identifies the two raw full-`u64`
-display fields and the future Goose adapter's exact decimal-string policy.
+| N | Owners | Bound |
+|---|---|---|
+| 3 | `MindStatus.goals`, `Mind.goals`; `IntentionStatus.reasons`; `StoryletOffer.cast` | three concurrent goals; three largest utility contributions; three authored storylet roles besides the anchor. |
+| 4 | `IntentionStatus.assumptions`; `SecretSlipped.listeners`; `CookOffWon.rivals` | four plan assumptions; `MAX_SLIP_WITNESSES`; winner plus next four ranked. |
+| 6 | `PartyFormed.members`, `PartyHunt.members` | party limit, enforced by `validate_party_join` and on restore. |
+| 7 | `FeastShared.cooks` | one named cook plus seven contributors. |
+| 8 | `IntentionStatus.steps` | `MAX_INTENTION_STEPS`, including expanded submethods; the compiler checks it. |
+| 16 | `HouseEventHeld.patrons` | first sixteen named patrons. |
+| 32 | instrumentation `Touched.inline` | storage choice only: further keys spill to a `Vec` in insertion order. |
+| 47 | `FloorReached.companions`, `BossCleared.raiders` | raid limit of 48 minus the separately recorded leader. |
+| 48 | fight, raid, hunt, explore, rest and travel receipt lists | raid limit of 48 pending signers including the organizer. |
+| 63 | household receipt lists, `StoreEmptied.owners`, `ExpeditionEnded.members` | 64 beds (`DwellingDef::validate_beds`) minus the primary tenant; expeditions keep the same spare room. |
+| 64 | dungeon and countryside receipt lists | authored actor-group limit of 64. |
+| growable | `CommitmentBroken.wronged`, `CommitmentKept.beneficiaries`, `CommitmentVoid.participants`, `CommitmentWithdrawn.participants` | withdrawn signers make history larger than a raid, so these hold up to 65,534 distinct other people; schema maxima are `u16`. |
 
-Recorded battle choices use the actor in `view.me.id` for queue lookup and the first
-waiting request. The redundant private actor latch is removed. Frozen native
-perception, borrowed self state, owned external observations, optimized battle
-run/pause behavior and the truth boundary remain intact.
+The `FixedVec<PlayerId, N>` fields in `crates/content/src/native_chronicles.rs` are
+the complete inventory; the compiler checks each authored schema against it. A raid
+hunt records `HuntEpisode` with its full roster and does not count a hunt for a
+suspended party (`PartyHunt` stays at six). Single-member story bindings traverse every
+member linearly; multi-member bindings keep a named refusal when their combinations
+exceed 64.
 
-## Historical verification record
+## Presentation numbers
 
-Current basis: `a6838097`, after the owner's pull. The earlier `898521c0` evidence is
-retained separately and is not presented as evidence for changed cooking content.
-Exact executables, source manifests, inputs, packs, saved state and transcripts are
-under `.work/portability-resume/`, with refreshed material in `post-pull/`.
+Worldlab reports and battle sheets share strict MiniJinja (3.0) evaluation,
+streaming escaping of five characters, explicit safe markup and lowercase Booleans.
+Two template fields carry a raw full-`u64`: `document.seed` and the margin
+explanation `counter`. Rust prints exact digits. A port whose template integers are
+signed 64-bit must pass both as plain unsigned decimal strings (no sign, commas,
+exponent or float) and must not cast, clamp, wrap or substitute zero. Lifetime money
+and other `u64` ledger values already reach templates as grouped strings; economy
+charts check them against `i64` (`col fits`) before rendering, which is a reporting
+limit, not a rendering fallback.
 
-- Seeds 1, 2 and 42, 200 people and three floors, seven days: the candidate replays
-  every frozen baseline to its exact complete world hash. Fresh native runs also
-  match every daily/final state payload, full chronicle, fight records, propagation,
-  story log and inputs after accounting explicitly for compiler provenance and
-  the checkpoint hashes derived from it. All seven pack payloads match under
-  that same provenance comparison.
-- All marked seed-1 battle digests match exactly. Snapshot resume passes for 95
-  battles; view isolation passes across 219 decisions in 40 twin duels.
-- Rendering the same frozen seed-1 run produces byte-identical complete HTML.
-- Focused arithmetic, parser, content, presentation and controller regressions
-  cover the changed contracts. The full-`u32` meal-week regression passes; it is
-  ignored by default because it allocates approximately 1.3 GB.
+## Formats and compatibility
 
-These runs establish portability equivalence within their recorded scope. The
-319 bounded checks pass. They are not a campaign qualification or a complete CI
-gate. The full-year native/owned comparison failed after 782 seconds when seed 42
-made 12,801 decisions at minute 293,688 without advancing time. It did not reach
-the final controller comparison; no hash or controller mismatch was established.
-The frozen earlier baseline separately reproduces the same execution-failure
-class on seed 3. Specific instant-journey/supplier repairs and diagnostic
-improvements have since landed. The counter's shared, local, unsaved stop contract
-is documented and has focused regressions; the final full-year rerun remains
-explicitly deferred. No ceiling-stopped run is a completed comparison.
-
-Compilation and execution are measured separately using the existing optimized
-`iteration` and assertion-enabled `iteration-test` profiles. LTO was already off
-for iteration. Parallel battle work and the intervening pull must be accounted for
-before comparing timings; no speedup is claimed from unmatched measurements.
+Pack, save, run, session and protocol versions are the `*_FORMAT` and
+`PROTOCOL_VERSION` constants in their crates (`PACK_FORMAT` in `a2-content`,
+`SAVE_FORMAT` in `a2-sim`, `PROTOCOL_VERSION` in `a2-protocol`). A breaking change
+bumps the constant; a snapshot never binds to a different content fingerprint, and
+packs must be rebuilt. Pack decoding limits are in [PACK-DECODING.md](PACK-DECODING.md);
+the release layout is in [RELEASE-FORMAT.md](RELEASE-FORMAT.md).

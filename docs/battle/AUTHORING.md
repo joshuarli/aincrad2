@@ -615,6 +615,4 @@ Run `battlelab audit --check` after any mechanical content edit. Missing or stal
 rows and impossible field/fixture references fail. Adding a row with a missing
 mechanism fails too. Update the actual mechanism or correct its wording, review
 the changed fields, then update its digest; a row count cannot substitute for this
-review. This check also runs as a battlelab test in the repository gate. The
-[compiler acceptance ledger](compiler-acceptance.json) records execution evidence
-separately from the review artifact and the causal pack fingerprint.
+review. This check also runs as a battlelab test in the repository gate.

@@ -8,8 +8,8 @@ in an `Outcome` (a typed event log, per-combatant carryover and the facts the wo
 should keep). The document folds in a broad survey of RPG, tactics, roguelike, action and
 tabletop combat; Appendix A records what was adopted, adapted or rejected, and why.
 
-Where the system stands (what is calibrated, what is known to be missing) is in
-[battle/STATUS.md](battle/STATUS.md). How to add a weapon, creature, status, doctrine,
+What is calibrated is judged afresh by the checks of §10 (`battlelab check`, `sweep`,
+`tournament`) and by world batches; no measurement is kept here. How to add a weapon, creature, status, doctrine,
 phrase or story shape is in [battle/AUTHORING.md](battle/AUTHORING.md); its examples are
 compiled by a test.
 
@@ -940,7 +940,7 @@ explicit equipment replacement selects the new item through the ordinary equip v
 - **Injury frequency is a calibration target**, set by simulation, starting from
   roughly **death : severe permanent injury : meaningful temporary injury = 1 : 2–4 :
   15–30**. Too frequent and adventuring stops or injury becomes banal; too rare and
-  anatomy is decoration. The measured ratio is in [STATUS.md](battle/STATUS.md).
+  anatomy is decoration. Read the ratio from a world batch (`worldlab batch`).
 - **Prosthetics and the craft economy** close the loop: a severed arm leads to a smith
   and a changed fighting style (a new biography line). A made part stands for the lost
   part and everything below it, gives back only the capacities it was built for (an iron
@@ -1467,8 +1467,7 @@ Not a suite: `battlelab tournament` fights every weapon and every doctrine again
 other, and the styles against each other with each weapon, and exits nonzero while
 anything wins 70% or more against 80% of the field or a style cannot be fought with a
 weapon people are handed
-(`make battle-dashboard` writes the tables as a page). It is run as a matter of course
-and its present result is in [STATUS.md](battle/STATUS.md).
+(`make battle-dashboard` writes the tables as a page). It is run as a matter of course.
 
 ### Tuning a fight
 
@@ -1536,7 +1535,7 @@ layer exercises spells (`tests/battle/content`), and Floor 1 spells would be a c
 change. Prosthetics exist, made by smiths (§6). Every Floor 1 monster has its own anatomy
 or doctrine, and a test refuses a built floor with two monsters that share both. The
 concrete lethality and injury numbers come from `battlelab` sweeps and world batches, not
-intuition; the present figures are in [STATUS.md](battle/STATUS.md).
+intuition; the present figures come from running them.
 
 **Open**
 
@@ -1669,9 +1668,6 @@ and whether it maps to an existing primitive or needs a new one.
 
 - Harvest conditions: drops that depend on which parts a fight broke or spared. The
   engine already knows (`Carryover.broken`); the world can use it to shape material drops.
-- A fighting style per person, chosen from who they are. The doctrines are balanced for
-  it with a sword in hand; the other weapon families have no return blow and no parry yet
-  (see [STATUS.md](battle/STATUS.md), "The answers to a blow belong to the sword alone").
 - Raid roles and orders used by world raids, once raids are large enough to need them.
 - Ground and weather in a fight: the engine has zones with environment states; no Floor 1
   fight uses one.
@@ -2051,7 +2047,7 @@ heart or lost it. It classifies the course from the first principal side, gives 
 space, and compresses even stretches. Opening and tide-turned anchors and twelve
 new observer patterns have executable positive and near-miss fixtures.
 
-## Anatomical audit implementation
+## Anatomical contracts
 
 The original design above describes the pre-audit model in several places.
 The current executable contracts, carried injury fields, source release policy
