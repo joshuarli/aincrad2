@@ -1595,7 +1595,7 @@ mod tests {
         let lives=recognising(&world,&content);
         let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.starts_with("Turned down")).map(|line|(line.text.clone(),line.evidence.clone())).collect::<Vec<_>>();
         // Two people each turned away with a break cited is one counted line of a life, naming both; the second refusal of the same person is not one more.
-        assert_eq!(told(0),[("Turned down proposals from Riku Sasaki and Mio Abe, two in all, every one of whom had broken their word to them first.".to_owned(),[0,1,2,3,4,6].map(EventId).to_vec())]);
+        assert_eq!(told(0),[("Turned down proposals from Riku Sasaki and Mio Abe, every one of whom had broken their word to them first.".to_owned(),[0,1,2,3,4,6].map(EventId).to_vec())]);
         // Whoever was turned away has the broken promise itself, and no line for the refusal.
         assert!(told(2).is_empty()&&told(1).is_empty(),"the one turned away is not told the refusal");
         assert!(lives.lines(PlayerId(1)).iter().chain(lives.lines(PlayerId(2))).all(|line|line.text.contains("Broke their word")),"they have the broken promise itself");

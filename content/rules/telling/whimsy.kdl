@@ -1,26 +1,26 @@
 pack "telling"
 
 template "biography-moment-found" {
-    text "Stopped in {location} and found {moment}. {wonder}"
-    many "Found {moment} in {location}. {wonder}"
+    text "Stopped in {location} and found “{moment}”. {wonder}"
+    many "Found “{moment}” in {location}. {wonder}"
 }
-template "biography-moment-found-2" { text "In {location} they came on {moment}. {wonder}" }
-template "biography-moment-found-3" { text "Paused in {location} at {moment}. {wonder}" }
+template "biography-moment-found-2" { text "In {location} they came on “{moment}”. {wonder}" }
+template "biography-moment-found-3" { text "Paused in {location} at “{moment}”. {wonder}" }
 template "biography-moment-shared" {
-    text "Shared {moment} with {other} in {location}."
-    many "Shared {moment} with {other} in {location}."
+    text "Shared “{moment}” with {other} in {location}."
+    many "Shared “{moment}” with {other} in {location}."
 }
 template "biography-moment-named" {
-    text "Put their name to {moment}, and it has been theirs since."
-    many "Put their name to {moment}, and it has been theirs since."
+    text "Put their name to “{moment}”, and it has been theirs since."
+    many "Put their name to “{moment}”, and it has been theirs since."
 }
 template "biography-keepsake-given" {
-    text "Gave {thing} to {other}, with the story of {moment}."
-    many "Gave {thing} to {other}, with the story of {moment}."
+    text "Gave {thing} to {other}, with the story of “{moment}”."
+    many "Gave {thing} to {other}, with the story of “{moment}”."
 }
 template "biography-keepsake-received" {
-    text "Received {thing} from {other}, with the story of {moment}."
-    many "Received {thing} from {other}, with the story of {moment}."
+    text "Received {thing} from {other}, with the story of “{moment}”."
+    many "Received {thing} from {other}, with the story of “{moment}”."
 }
 template "biography-way-earned" {
     text "A broadening journal made them {way}, at level {level}."
