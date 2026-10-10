@@ -1445,6 +1445,19 @@ history, commit on `main` only after the merged tree compiles and its focused te
    wedding lines ('accepting a shared marriage agreement'); the heir/bunk line ('what was theirs ... first call on
    the bed'); chips with no names ('Raid battle · Victory' x3); the identical Overview paragraph.
 
+8. Reader 1's ranked defects (`docs/story-reading/reader-1.md`, r3; 45 items: 9 keep reading, 23 skim, 13 stop) are the
+   acceptance list of the next wave, by owner: P2B (running): 2, 3 (tautological Why), 4, 5, 7, 14, 17, 22, 23, 24 and
+   the spouse on the death page; BT2 (running): 10, 11, 12; P4 (running): 1, 3, 6 (name the charge), 8 (callbacks).
+   Queued, in this order as slots free: L2C telling sentences: 2 (boss-fall line wording), 6, 9 ('it took them' for a
+   death and a graze), 13 ('worth the walk' finds unnamed; link the Small Wonders text), 15 (HP 'cost' and 'turned
+   back'), 16 (floor-boss naming and day contradictions), 25 (households 'what was theirs', 'moved out while others
+   stayed', gazette 'An evening in.'); P3L2 lives and ties: 8 (lead a life with its marriage, widowhood or death), 18
+   (ties name the deed; 371 'broke faith with' lines), 19 (cut the 'Besides these, they were let down 17 times' tail
+   in every life), 20, 21, 22; P1B sheet skeleton, player sheet, navigation, narrow layout and print, no why link on
+   an empty why, death-sheet junk ('The fight | Kept blow by blow:'); SIM-C sim records the reader found missing:
+   the party of one (#14), a field boss versus a floor boss in names and days (#16), the act's object in ties.
+   Reader 2 runs after this wave on a fresh run and must compare against reader-1.md's counts.
+
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
    Cardinal now checks but that still read stiffly ("broke their word to X on a place in a party").

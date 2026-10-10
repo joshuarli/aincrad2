@@ -84,3 +84,22 @@ test('large index construction yields and includes the last batch before resolvi
     const search = await ready;
     assert.equal(search.search('Account 250')[0].id, 'p250');
 });
+
+test('a term folded into a sheet is found by its own entry and not by the sheet it is kept in', async () => {
+    // A sheet whose body holds a disclosure for a folded term: the sheet's words are read, the term's are left to the term.
+    const text = (words) => ({ nodeType: 3, textContent: words, nextSibling: null });
+    const element = (localName, attributes, children) => {
+        const node = { nodeType: 1, localName, getAttribute: name => attributes[name] ?? null, hasAttribute: name => name in attributes, firstChild: children[0] ?? null, nextSibling: null };
+        children.forEach((child, at) => { child.nextSibling = children[at + 1] ?? null; });
+        return node;
+    };
+    const family = {
+        dataset: { title: 'Spear', eyebrow: 'Weapon family', tip: '' },
+        content: element('div', {}, [text('Weapons that share techniques. '), element('details', { 'data-fold': 'move-3' }, [text('Fatal Thrust costs stamina.')])]),
+    };
+    const move = entry('Fatal Thrust', 'Technique', '', 'Strikes for the heart.');
+    const search = await createReportSearch(new Map([['family-1', family], ['move-3', move]]));
+    assert.equal(search.search('Fatal')[0].id, 'move-3');
+    assert.deepEqual(search.search('stamina'), []);
+    assert.deepEqual(search.search('share').map(result => result.id), ['family-1']);
+});

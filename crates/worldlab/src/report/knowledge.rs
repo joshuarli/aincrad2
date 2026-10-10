@@ -9,6 +9,7 @@ use a2_analysis::knowledge::{self,Hearing,Travel};
 use a2_base::ids::PlayerId;
 use a2_sim::state::FactKey;
 use super::sheets::{Ctx,Entry,Facts,Ref};
+use super::presentation::MORE_ROWS;
 use super::timeline::{axis,Scale,LIFE_WIDTH};
 use super::works::{capital,col as col_said,plural};
 use super::{escape,grouped,Scope};
@@ -92,8 +93,8 @@ impl<'a> Ctx<'a> {
         let mut facts=Facts::default();
         if travel.tracked {facts=facts.add("Told",format!("{} taken in, first hearings and later ones",plural(i64::from(travel.tellings),"telling","tellings")));}
         if !travel.sales.is_empty() {
-            let sales=travel.sales.iter().take(LISTED).map(|(event,seller,buyer,col)|format!("Day {}: {} to {} for {}",world.chronicle[event.index()].time.day(),self.mention(Ref::Player(*seller)),self.mention(Ref::Player(*buyer)),col_said(*col))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
-            facts=facts.add("Sold",self.lines([format!("{} for {} col in all",plural(i64::try_from(travel.sales.len()).expect("sales fit"),"time","times"),grouped(travel.col())),self.more(sales,travel.sales.len(),LISTED)]));
+            let sales=travel.sales.iter().take(MORE_ROWS).map(|(event,seller,buyer,col)|format!("Day {}: {} to {} for {}",world.chronicle[event.index()].time.day(),self.mention(Ref::Player(*seller)),self.mention(Ref::Player(*buyer)),col_said(*col))).collect::<Vec<_>>();
+            facts=facts.add("Sold",self.lines([format!("{} for {} col in all",plural(i64::try_from(travel.sales.len()).expect("sales fit"),"time","times"),grouped(travel.col())),self.more(sales,travel.sales.len())]));
         }
         let who=|id:PlayerId|html(self.mention(Ref::Player(id)));
         let body=self.assets.render("fact-sheet.html",context! {
@@ -125,20 +126,20 @@ impl<'a> Ctx<'a> {
         }).collect();
         known.sort_by_key(|(travel,hearing)|(hearing.time,travel.key));
         if !known.is_empty() {
-            let told=known.iter().take(LISTED).map(|(travel,hearing)|self.meta(self.mention(Ref::Fact(travel.key)),format!("day {}, {}",hearing.time.day(),self.hearing_said(hearing,true)))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
-            facts=facts.add(format!("Notable facts ({})",known.len()),self.more(told,known.len(),LISTED));
+            let told=known.iter().take(MORE_ROWS).map(|(travel,hearing)|self.meta(self.mention(Ref::Fact(travel.key)),format!("day {}, {}",hearing.time.day(),self.hearing_said(hearing,true)))).collect::<Vec<_>>();
+            facts=facts.add(format!("Notable facts ({})",known.len()),self.more(told,known.len()));
         }
         // What they hold that is not so at this moment, the surest first.
         let mut wrong:Vec<&knowledge::Held>=held.iter().filter(|belief|belief.wrong()==Some(true)).collect();
         wrong.sort_by_key(|belief|(std::cmp::Reverse(belief.confidence),belief.key));
         if !wrong.is_empty() {
-            let told=wrong.iter().take(LISTED).map(|belief|self.meta(format!("{}: holds {}; it is {}",self.fact_said(belief.key),self.fact_value(belief.key,belief.value),self.fact_value(belief.key,belief.truth.expect("a wrong belief has a truth"))),format!("{}, day {}",match (belief.told_by,belief.read) {(Some(by),_)=>format!("{}'s word",self.mention(Ref::Player(by))),(None,true)=>"a book".into(),(None,false)=>"their own eyes".into()},belief.learned.day()))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
-            facts=facts.add(format!("False beliefs {} ({} of {})",self.moment.when(),wrong.len(),held.len()),self.more(told,wrong.len(),LISTED));
+            let told=wrong.iter().take(MORE_ROWS).map(|belief|self.meta(format!("{}: holds {}; it is {}",self.fact_said(belief.key),self.fact_value(belief.key,belief.value),self.fact_value(belief.key,belief.truth.expect("a wrong belief has a truth"))),format!("{}, day {}",match (belief.told_by,belief.read) {(Some(by),_)=>format!("{}'s word",self.mention(Ref::Player(by))),(None,true)=>"a book".into(),(None,false)=>"their own eyes".into()},belief.learned.day()))).collect::<Vec<_>>();
+            facts=facts.add(format!("False beliefs {} ({} of {})",self.moment.when(),wrong.len(),held.len()),self.more(told,wrong.len()));
         }
         if !dealings.sold.is_empty() {
             let col:u64=dealings.sold.iter().map(|sale|u64::from(sale.3)).sum();
-            let told=dealings.sold.iter().take(LISTED).map(|(event,buyer,key,col)|format!("Day {}: {} to {} for {}",world.chronicle[event.index()].time.day(),match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||"a fact".to_owned(),|key|self.fact_said(key))},self.mention(Ref::Player(*buyer)),col_said(*col))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
-            facts=facts.add(format!("Sold ({} for {} col)",dealings.sold.len(),grouped(col)),self.more(told,dealings.sold.len(),LISTED));
+            let told=dealings.sold.iter().take(MORE_ROWS).map(|(event,buyer,key,col)|format!("Day {}: {} to {} for {}",world.chronicle[event.index()].time.day(),match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||"a fact".to_owned(),|key|self.fact_said(key))},self.mention(Ref::Player(*buyer)),col_said(*col))).collect::<Vec<_>>();
+            facts=facts.add(format!("Sold ({} for {} col)",dealings.sold.len(),grouped(col)),self.more(told,dealings.sold.len()));
         }
         if dealings.told>0 {facts=facts.add("Told",format!("{} of facts the world tracks, taken in by {}",plural(i64::from(dealings.told),"telling","tellings"),plural(i64::try_from(dealings.told_to).expect("people fit"),"person","people")));}
         if !dealings.first.is_empty() {facts=facts.add("Learned first",dealings.first.iter().map(|key|self.mention(Ref::Fact(*key))).collect::<Vec<_>>().join(" · "));}

@@ -9,7 +9,8 @@ function reportSearchText(root) {
             parts.push(node.textContent);
             return;
         }
-        if (node.nodeType === 1 && (['script', 'style', 'button'].includes(node.localName) || node.getAttribute('aria-hidden') === 'true')) return;
+        // A term folded into a sheet is found by its own entry, not by the sheet it is kept in.
+        if (node.nodeType === 1 && (['script', 'style', 'button'].includes(node.localName) || node.getAttribute('aria-hidden') === 'true' || node.hasAttribute('data-fold'))) return;
         const separates = searchBreaks.has(node.localName);
         if (separates) parts.push(' ');
         let child = (node.localName === 'template' ? node.content : node).firstChild;

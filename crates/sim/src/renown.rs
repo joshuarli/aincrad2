@@ -390,7 +390,7 @@ mod tests {
             let mut world=audience_world(0,a2_content::DeedWitness::LocalAudience);let person=PlayerId(0);let location=world.players[0].body.location;
             world.players[0].controller=controller;
             world.join_party(person,PlayerId(1)).unwrap();
-            world.raids.push(crate::state::Raid {id:RaidId(0),leader:person,members:vec![person,PlayerId(2)],active:true,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+            world.raids.push(crate::state::Raid {id:RaidId(0),leader:person,members:vec![person,PlayerId(2)],active:true,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
             for member in [person,PlayerId(2)] {world.players[member.index()].raid=Some(RaidId(0));}
             world.propose_membership(person,PlayerId(3),None).unwrap();let message=world.players[3].standing.inbox[0];world.reply(PlayerId(3),message,true).unwrap();
             for friend in [PlayerId(4),PlayerId(9),PlayerId(10),PlayerId(11)] {world.acquaint(person,friend).friend=true;}

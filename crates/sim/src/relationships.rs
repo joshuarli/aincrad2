@@ -121,7 +121,9 @@ impl World {
                 let (first_spouse,second_spouse)=(pair[0],pair[1]);
                 let bond=MarriageId(u32::try_from(self.marriages.len()).expect("marriages fit"));self.marriages.push(MarriageStatus {exclusive,id:bond,first_spouse,second_spouse,began:self.time,ended:None});
                 for player in pair {self.players[player.index()].romance.marriage=Some(bond);self.players[player.index()].romance.history.push(bond);}
-                self.record(Receipt::Wedding {first_spouse,second_spouse,promise:id,bond},location)
+                let wedding=self.record(Receipt::Wedding {first_spouse,second_spouse,promise:id,bond},location);
+                self.wedding_events.push(wedding);
+                wedding
             },
             Proposal::Intimacy {..}=> {
                 let event=self.record(Receipt::IntimacyShared {lover:pair[0],partner:pair[1],promise:id},location);
@@ -129,7 +131,10 @@ impl World {
                 for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {
                     self.courtship(who,with).last_intimacy=Some(now);
                     if let Some(bond)=self.players[who.index()].romance.marriage&&self.marriages[bond.index()].exclusive&&self.spouse(who)!=Some(with) {
-                        let evidence=self.infidelity_evidence(who,with);let breach=self.record_with_evidence(Receipt::FidelityBreached {unfaithful:who,lover:with,bond},location,evidence,None);
+                        let evidence=self.infidelity_evidence(who,with);
+                        // Every breach of a marriage follows its wedding, and nothing else is claimed as its cause: a repeat does not cite the first.
+                        let wedding=crate::receipt::event_reason(self.wedding_events[bond.index()]);
+                        let breach=self.record_with_causes(Receipt::FidelityBreached {unfaithful:who,lover:with,bond},location,Some(evidence),vec![wedding],None);
                         for knower in pair {self.keep_affair(knower,AffairBelief {incident:None,accused:who,lover:with,claim:true,confidence:Permille::ONE,source:AffairSource::Participant,learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});}
                         self.strain_romantic(who,rules.guilt_strain,"betrayed",breach);
                     }
@@ -194,11 +199,20 @@ impl World {
             for observer in observers {self.keep_affair(observer,AffairBelief {incident:None,accused,lover,claim:true,confidence:Permille::new(i32::from(self.content.relationships.accusation_confidence)),source:AffairSource::Observation {event},learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});}
         }
     }
+    /// The latest breach of faith between these two, which a participant in it tells from.
+    fn breach_between(&self,accused:PlayerId,lover:PlayerId)->Option<EventId> {
+        self.chronicle.iter().rev().find(|event|self.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::FidelityBreached)&&event.actors==[accused,lover]).map(|event|event.id)
+    }
     fn actual_affair(&self,accused:PlayerId,lover:PlayerId)->bool {self.chronicle.iter().any(|event|self.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::FidelityBreached)&&event.actors==[accused,lover])}
     pub(crate) fn tell_affair(&mut self,who:PlayerId,to:PlayerId,accused:PlayerId,lover:PlayerId,claim:bool)->Result<(),Failure> {
         if !self.social_can_talk(who,to)||!self.players.get(accused.index()).is_some_and(Player::is_alive)||lover.index()>=self.players.len(){return Err(Failure::TargetUnavailable);}
         let held=self.players[who.index()].romance.evidence.iter().find(|belief|belief.accused==accused&&belief.lover==lover).cloned().ok_or(Failure::InvalidParams)?;
-        let event=self.record(Receipt::AffairDiscovered {learner:to,accused,lover,evidence:i32::from(held.claim&&claim)},self.players[who.index()].body.location);
+        // What the teller learned it from is what the telling follows: their own part in it, or what they saw or were told.
+        let learned_from=match held.source {
+            AffairSource::Participant=>self.breach_between(accused,lover),
+            AffairSource::Observation {event}|AffairSource::Disclosure {event,..}|AffairSource::Rumor {event,..}=>Some(event),
+        };
+        let event=self.record_with_causes(Receipt::AffairDiscovered {learner:to,accused,lover,evidence:i32::from(held.claim&&claim)},self.players[who.index()].body.location,Some(Vec::new()),learned_from.map(crate::receipt::event_reason).into_iter().collect(),None);
         let source=if held.source==AffairSource::Participant {AffairSource::Disclosure {speaker:who,event}}else {AffairSource::Rumor {speaker:who,event}};
         let confidence=if held.source==AffairSource::Participant {Permille::ONE}else {held.confidence.min(Permille::new(i32::from(self.content.tuning.confidence_tell)))};
         self.keep_affair(to,AffairBelief {incident:None,accused,lover,claim,confidence,source,learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});
@@ -328,6 +342,27 @@ mod tests {
         for started in [false,true] {let mut world=fixture();let (promise,message)=invite(&mut world,A,B,2);world.reply(B,message,true).unwrap();if started {world.start_romantic(A,promise).unwrap();world.time=world.time.plus_minutes(10);}
             let report=world.apply(B,Turn {acts:vec![Act::Withdraw {commitment:promise}],action:Action::Wait {minutes:1}});assert!(report.act_failures.is_empty());assert_eq!(report.action_failure,None);
             assert!(world.players.iter().all(|person|person.romance.episode.is_none()));assert!(world.players[A.index()].activity.is_none());assert_eq!(count(&world,a2_content::runtime::ChronicleName::IntimacyShared),0);world.queue.clear();world.validate_invariants().unwrap();}
+    }
+    fn causes_of(world:&World,event:&ChronicleEvent)->Vec<EventId> {let _=world;event.reasons.iter().filter_map(|reason|match reason.reference {ReasonRef::Event(cause)=>Some(cause),_=>None}).collect()}
+    fn events_of(world:&World,name:a2_content::runtime::ChronicleName)->Vec<ChronicleEvent> {world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(name)).cloned().collect()}
+    #[test]
+    fn every_breach_cites_the_wedding_alone_and_an_affair_told_cites_what_the_teller_had_it_from() {
+        use a2_content::runtime::ChronicleName::{AffairDiscovered,FidelityBreached,Wedding};
+        let mut world=fixture();marry(&mut world,A,B);
+        let wedding=events_of(&world,Wedding)[0].id;
+        episode(&mut world,A,C,2);world.time=world.time.plus_minutes(3*1440);episode(&mut world,A,C,2);
+        let breaches=events_of(&world,FidelityBreached);
+        assert_eq!(breaches.len(),2);
+        for breach in &breaches {assert_eq!(causes_of(&world,breach),vec![wedding],"a repeat cites the wedding, not the first breach");}
+        // Someone who was in it tells the spouse: the telling follows their own breach.
+        world.players[A.index()].body.location=world.players[B.index()].body.location;world.players[C.index()].body.location=world.players[B.index()].body.location;world.players[3].body.location=world.players[B.index()].body.location;
+        world.tell_affair(A,B,A,C,true).unwrap();
+        let told=events_of(&world,AffairDiscovered);
+        assert_eq!(causes_of(&world,&told[0]),vec![breaches[1].id]);
+        // The spouse passes it on: that telling follows the one they heard it in.
+        world.tell_affair(B,PlayerId(3),A,C,true).unwrap();
+        let passed=events_of(&world,AffairDiscovered);
+        assert_eq!(causes_of(&world,&passed[1]),vec![told[0].id]);
     }
     #[test]
     fn a_hidden_affair_has_no_effect_or_private_projection_in_an_unaware_spouse() {

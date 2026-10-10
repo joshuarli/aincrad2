@@ -445,6 +445,30 @@ fn furnishing_adds_comfort_up_to_what_the_rung_can_be_brought_to() {
     world.validate_invariants().unwrap();
 }
 
+/// What a naming and an inheritance follow: the plan the owner adopted, and the death.
+#[test]
+fn naming_an_heir_follows_the_plan_and_the_inheritance_follows_the_death() {
+    let fixture=fixture();let mut world=world(&fixture);
+    for id in [A,B] {fund(&mut world,id,1_000);}
+    befriend(&mut world,A,B);
+    let here=world.players[A.index()].body.location;
+    let adoption=world.record(Receipt::IntentionChange {planner:A,active:1,method:None},here);
+    world.players[A.index()].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:a2_base::FixedVec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();
+    world.players[A.index()].mind.intention.record_adoption(adoption);
+    world.time=world.time.plus_minutes(1);
+    world.name_heir(A,Some(B)).unwrap();
+    let causes=|world:&World,kind:&str|{
+        let event=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name==kind).unwrap();
+        event.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(cause)=>Some(cause),_=>None}).collect::<Vec<_>>()
+    };
+    assert_eq!(causes(&world,"heir-named"),vec![adoption]);
+    world.rent(A,LOFT).unwrap();
+    world.time=world.time.plus_minutes(1);
+    kill(&mut world,A);
+    let crate::state::Life::Dead {event:death,..}=world.players[A.index()].life else {panic!("they died");};
+    assert_eq!(causes(&world,"home-inherited"),vec![death]);
+}
+
 #[test]
 fn an_heir_is_left_what_was_theirs_and_the_first_call_on_the_bed() {
     let fixture=fixture();let mut world=world(&fixture);

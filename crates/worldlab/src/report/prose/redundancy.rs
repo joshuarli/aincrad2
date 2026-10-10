@@ -136,14 +136,24 @@ fn repetition(rendered:&Rendered,report:&mut Report) {
 
 fn strip_date(line:&str)->String {text::dated(line).map_or_else(||line.to_owned(),|(_,_,body)|body.to_owned())}
 
+/// The words of a line, lower case, letters and digits only.
+fn words(text:&str)->String {
+    text.split(|letter:char|!letter.is_alphanumeric()).filter(|word|!word.is_empty()).map(str::to_lowercase).collect::<Vec<_>>().join(" ")
+}
+
+/// Whether a run of whole words stands in a line (both as `words` gives them).
+fn contains_words(line:&str,label:&str)->bool {!label.is_empty()&&format!(" {line} ").contains(&format!(" {label} "))}
+
 /// Chips shown again inside one section, and the paragraphs a single chip is hung on.
 fn chips(rendered:&Rendered,report:&mut Report) {
     let mut row=Row::new("chips-repeated-in-section","chips that repeat a target an earlier chip of the same section already showed","0");
     let mut worst_row=Row::new("chip-on-every-paragraph","the most paragraphs of one section that carry one chip","watch");
-    let mut any=0;
+    let mut restating_row=Row::new("chips-restating-their-line","chips whose label is already words of the line they follow","0");
+    let (mut any,mut any_restating)=(0,0);
+    let mut restated=Vec::<String>::new();
     let mut tabs:Vec<String>=rendered.tabs.iter().map(|tab|tab.key.clone()).collect();tabs.push(LIBRARY.to_owned());
     for tab in &tabs {
-        let (mut chips,mut repeated)=(0usize,0usize);
+        let (mut chips,mut repeated,mut restating)=(0usize,0usize,0usize);
         let mut worst=(0usize,0usize);
         for surface in page_surfaces(rendered,tab) {
             // A sheet is cut into sections at its headings; a chapter or a panel is one.
@@ -156,6 +166,10 @@ fn chips(rendered:&Rendered,report:&mut Report) {
                 let mut shown=BTreeMap::<&str,usize>::new();
                 for block in blocks {
                     let mut here=BTreeSet::new();
+                    for chip in block.chips.iter().filter(|chip|!chip.targets.is_empty()&&contains_words(&words(block.text.get(..chip.after).unwrap_or(&block.text)),&words(&chip.text))) {
+                        restating+=1;
+                        if restated.len()<3 {restated.push(format!("  {} · chip {:?} in {:?}",surface.name,chip.text,block.text.chars().take(120).collect::<String>()));}
+                    }
                     for chip in &block.chips {for target in &chip.targets {
                         chips+=1;
                         if !here.insert(target.as_str()) {repeated+=1;continue;}
@@ -169,27 +183,33 @@ fn chips(rendered:&Rendered,report:&mut Report) {
                 }
             }
         }
-        any+=repeated;
+        any+=repeated;any_restating+=restating;
         row=row.value(tab.clone(),Cell::of(repeated,chips));
+        restating_row=restating_row.value(tab.clone(),Cell::of(restating,chips));
         worst_row=worst_row.value(tab.clone(),Cell::of(worst.0,worst.1));
     }
-    report.rows.push(row.gate(any==0,"P0.3"));
+    report.rows.push(row.gate(any==0,"P0.3, P1"));
+    report.rows.push(restating_row.gate(any_restating==0,"P1"));
+    if !restated.is_empty() {report.notes.push(format!("chips restating their line, first three:\n{}",restated.join("\n")));}
     report.rows.push(worst_row.watch());
 }
 
 /// Links that point again at a target already linked in the same paragraph, row or card.
 fn links(rendered:&Rendered,report:&mut Report) {
+    let mut offenders=BTreeMap::<(&str,String,String),usize>::new();
     let mut row=Row::new("links-repeating-in-card","links to a target already linked in the same paragraph, row or card","at most 5.0%");
     let mut worst=0;
     let mut tabs:Vec<String>=rendered.tabs.iter().map(|tab|tab.key.clone()).collect();tabs.push(LIBRARY.to_owned());
     for tab in &tabs {
         let (mut links,mut repeated)=(0usize,0usize);
         for surface in page_surfaces(rendered,tab) {
-            for block in &surface.blocks {
-                let mut seen=BTreeSet::new();
-                for link in &block.links {
+            // A card is the outermost row, item or paragraph around a link; a link in none is judged with the line it stands in.
+            let mut seen=BTreeSet::<(bool,usize,&str)>::new();
+            for (at,block) in surface.blocks.iter().enumerate() {
+                for link in block.links.iter().filter(|link|!link.own_words) {
                     links+=1;
-                    if !seen.insert(link.target.as_str()) {repeated+=1;}
+                    let card=if link.card>0 {(true,link.card,link.target.as_str())} else {(false,at,link.target.as_str())};
+                    if !seen.insert(card) {repeated+=1;*offenders.entry((surface.group,block.tag.clone(),block.class.clone())).or_default()+=1;}
                 }
             }
         }
@@ -197,34 +217,100 @@ fn links(rendered:&Rendered,report:&mut Report) {
         row=row.value(tab.clone(),cell);
     }
     report.rows.push(row.gate(worst<=50,"P1"));
+    let mut worst_blocks:Vec<_>=offenders.into_iter().collect();
+    worst_blocks.sort_by_key(|(key,count)|(std::cmp::Reverse(*count),key.clone()));
+    if !worst_blocks.is_empty() {report.notes.push(format!("repeated links, by surface and block:\n{}",worst_blocks.iter().take(12).map(|((group,tag,class),count)|format!("  {count:6}  {group} · {tag}.{class}")).collect::<Vec<_>>().join("\n")));}
 }
 
-/// Tooltips that say nothing the reader does not already see, and sheets that are only their own tooltip.
-fn tooltips(rendered:&Rendered,report:&mut Report) {
-    let (mut entries,mut weak,mut own,mut silent)=(0usize,0usize,0usize,0usize);
+/// Rows of a sheet's grid of facts whose words are the opening line's.
+fn rows(rendered:&Rendered,report:&mut Report) {
+    let (mut held,mut restated)=(0usize,0usize);
     let mut examples=Vec::<String>::new();
     for surface in rendered.surfaces.iter().filter(|surface|surface.tab==LIBRARY) {
-        let Some(head)=&surface.head else {continue;};
-        entries+=1;
-        let tip=head.tip.trim();
-        silent+=usize::from(tip.is_empty());
-        let weak_tip=tip.eq_ignore_ascii_case("reasons")||(!tip.is_empty()&&tip==head.title.trim());
-        weak+=usize::from(weak_tip);
-        if weak_tip&&examples.len()<3 {examples.push(format!("{} ({}): tooltip {tip:?}",head.key,head.title));}
-        let body:Vec<&str>=surface.blocks.iter().filter(|block|!is_heading(block)).map(|block|block.text.as_str()).collect();
-        own+=usize::from(!tip.is_empty()&&body.len()==1&&body[0].trim()==tip);
+        let opening=surface.blocks.iter().find(|block|block.tag=="p"&&block.class=="lede");
+        let lede=opening.map(|block|words(&block.text)).unwrap_or_default();
+        // What the opening line links: a row that links something else adds a way in.
+        let opened:BTreeSet<&str>=opening.map(|block|block.links.iter().map(|link|link.target.as_str()).collect()).unwrap_or_default();
+        // The opening line speaks for the rows before any heading.
+        for block in surface.blocks.iter().take_while(|block|!is_heading(block)).filter(|block|block.tag=="dd") {
+            let said=words(&block.text);
+            if said.len()<8||!said.contains(' ') {continue;}
+            held+=1;
+            if contains_words(&lede,&said)&&!block.links.iter().any(|link|!opened.contains(link.target.as_str())) {
+                restated+=1;
+                if examples.len()<3 {examples.push(format!("  {} · {:?}",surface.name,block.text.chars().take(80).collect::<String>()));}
+            }
+        }
     }
-    report.rows.push(Row::new("tooltips-saying-nothing","tooltips that read 'Reasons' or are the label they hang from","0").value(LIBRARY,Cell::of(weak,entries)).gate(weak==0,"P0.10, P1"));
-    report.rows.push(Row::new("sheets-without-a-tooltip","sheets a mention opens that carry no tooltip (a mention of them says nothing on hover)","watch").value(LIBRARY,Cell::of(silent,entries)).watch());
-    report.rows.push(Row::new("sheets-that-are-their-tooltip","sheets whose whole body is their tooltip","0").value(LIBRARY,Cell::of(own,entries)).watch());
-    if !examples.is_empty() {report.notes.push(format!("tooltips saying nothing, first three:\n{}",examples.iter().map(|line|format!("  {line}")).collect::<Vec<_>>().join("\n")));}
+    report.rows.push(Row::new("rows-restating-the-lede","rows of facts, before the first heading, whose words are the sheet's opening line's","0").value(LIBRARY,Cell::of(restated,held)).gate(restated==0,"P1"));
+    if !examples.is_empty() {report.notes.push(format!("rows restating the lede, first three:\n{}",examples.join("\n")));}
 }
 
-/// Sheets whose body differs from one tab to another.
+/// What hovering over a mention of a sheet's entry says: its own tip, or else its opening line.
+fn tooltip_of(surface:&Surface,head:&super::html::EntryHead)->String {
+    let tip=head.tip.trim();
+    if !tip.is_empty() {return tip.to_owned();}
+    surface.blocks.first().filter(|block|block.tag=="p"&&block.class=="lede").map_or_else(String::new,|block|block.text.clone())
+}
+
+/// Whether a tooltip's chain of links runs back to a tooltip already in it, from `at`.
+fn loops(at:&str,graph:&BTreeMap<&str,Vec<&str>>,path:&mut Vec<String>,known:&mut BTreeSet<String>)->bool {
+    if path.iter().any(|held| held==at) {return true;}
+    if known.contains(at) {return false;}
+    path.push(at.to_owned());
+    let found=graph.get(at).is_some_and(|next|next.iter().any(|to| loops(to,graph,path,known)));
+    path.pop();
+    known.insert(at.to_owned());
+    found
+}
+
+/// Tooltips that say nothing the reader does not already see, sheets that are only their own tooltip,
+/// and tooltips that open other tooltips.
+fn tooltips(rendered:&Rendered,report:&mut Report) {
+    let (mut entries,mut weak,mut own,mut only,mut silent,mut folded)=(0usize,0usize,0usize,0usize,0usize,0usize);
+    let mut examples=Vec::<String>::new();
+    // The links a tooltip carries from its sheet: its list of effects.
+    let mut carried=BTreeMap::<&str,Vec<&str>>::new();
+    for surface in rendered.surfaces.iter().filter(|surface|surface.tab==LIBRARY) {
+        let Some(head)=&surface.head else {continue;};
+        if super::super::sheets::is_view(&head.key) {continue;}
+        entries+=1;
+        let tip=tooltip_of(surface,head);
+        // The page shows no tooltip for an entry that has nothing to say, so none is empty.
+        silent+=usize::from(tip.is_empty());
+        let weak_tip=!tip.is_empty()&&(tip.eq_ignore_ascii_case("reasons")||words(&tip)==words(&head.title));
+        weak+=usize::from(weak_tip);
+        if weak_tip&&examples.len()<3 {examples.push(format!("{} ({}): tooltip {tip:?}",head.key,head.title));}
+        let body:Vec<&Block>=surface.blocks.iter().filter(|block|!is_heading(block)).collect();
+        folded+=usize::from(!head.parent.is_empty());
+        only+=usize::from(body.is_empty()&&head.parent.is_empty());
+        let is_own=!tip.is_empty()&&body.len()==1&&body[0].class=="lede"&&body[0].text.trim()==tip;
+        own+=usize::from(is_own);
+        if is_own&&examples.len()<6 {examples.push(format!("{} ({}) is only its tooltip {tip:?}",head.key,head.title));}
+        let links:Vec<&str>=surface.blocks.iter().flat_map(|block|&block.links).filter(|link|link.effect&&link.target!=head.key).map(|link|link.target.as_str()).collect();
+        if !links.is_empty() {carried.insert(surface.name.as_str(),links);}
+    }
+    let nested=carried.iter().filter(|(_,links)|links.iter().any(|to|carried.contains_key(to))).count();
+    let (mut cyclic,mut known)=(0usize,BTreeSet::new());
+    for key in carried.keys() {if loops(key,&carried,&mut Vec::new(),&mut known) {cyclic+=1;}}
+    report.rows.push(Row::new("tooltips-saying-nothing","tooltips that read 'Reasons' or are the label they hang from","0").value(LIBRARY,Cell::of(weak,entries)).gate(weak==0,"P1"));
+    report.rows.push(Row::new("mentions-without-a-tooltip","entries with nothing to say on hover, whose mentions show no tooltip","watch").value(LIBRARY,Cell::of(silent,entries)).watch());
+    report.rows.push(Row::new("sheets-that-are-their-tooltip","sheets whose whole body is their tooltip (they are stored as the tooltip alone)","0").value(LIBRARY,Cell::of(own,entries)).gate(own==0,"P1"));
+    report.rows.push(Row::new("sheets-stored-as-their-tooltip","entries stored as a tooltip alone, which a click on a mention pins","watch").value(LIBRARY,Cell::of(only,entries)).watch());
+    report.rows.push(Row::new("terms-folded-into-a-sheet","entries whose explanation is kept in the sheet they belong under: their tooltip stays, a click opens that sheet at the term","watch").value(LIBRARY,Cell::of(folded,entries)).watch());
+    report.rows.push(Row::new("sheets-with-a-body","entries that are a sheet of their own (neither a tooltip alone nor folded into another)","watch").value(LIBRARY,Cell::of(entries-only-folded,entries)).watch());
+    report.rows.push(Row::new("tooltips-opening-tooltips","tooltips with a link in them whose own tooltip has links, and tooltips that lead back to themselves","0").value(LIBRARY,Cell::text(format!("{nested} nested, {cyclic} in a cycle (of {} with links)",carried.len()),i64::try_from(nested+cyclic).expect("a count fits"))).gate(nested+cyclic==0,"P1"));
+    if !examples.is_empty() {report.notes.push(format!("tooltips saying nothing, and sheets that are only their tooltip:\n{}",examples.iter().map(|line|format!("  {line}")).collect::<Vec<_>>().join("\n")));}
+}
+
+/// Sheets stored under one key more than once, and those told once so far where tabs would have differed.
 fn variants(rendered:&Rendered,report:&mut Report) {
-    let keys=rendered.surfaces.iter().filter(|surface|surface.head.is_some()).map(|surface|&surface.name).collect::<BTreeSet<_>>().len();
-    let extra:usize=rendered.variants.iter().map(|(_,bodies)|bodies.len()-1).sum();
-    report.rows.push(Row::new("sheets-with-several-bodies","sheet keys whose body differs between tabs (extra copies stored)","0").value(LIBRARY,Cell::text(format!("{} of {keys} ({extra} extra copies)",rendered.variants.len()),i64::try_from(rendered.variants.len()).expect("a count fits"))).watch());
+    let mut held=BTreeMap::<&str,usize>::new();
+    for surface in rendered.surfaces.iter().filter(|surface|surface.head.is_some()&&!super::super::sheets::is_view(&surface.name)) {*held.entry(surface.name.as_str()).or_default()+=1;}
+    let extra:usize=held.values().map(|count|count-1).sum();
+    let so_far=rendered.surfaces.iter().filter(|surface|surface.head.is_some()&&surface.blocks.last().is_some_and(|block|block.class=="asof")).count();
+    report.rows.push(Row::new("sheets-with-several-bodies","extra copies stored of a sheet key (one body for each key)","0").value(LIBRARY,Cell::of(extra,held.len())).gate(extra==0,"P1"));
+    report.rows.push(Row::new("sheets-told-so-far","sheets whose tabs would have told them differently, stored once with their as-of note","watch").value(LIBRARY,Cell::of(so_far,held.len())).watch());
 }
 
 pub fn measure(saved:&SavedRun,rendered:&Rendered,names:&Names,report:&mut Report) {
@@ -233,6 +319,7 @@ pub fn measure(saved:&SavedRun,rendered:&Rendered,names:&Names,report:&mut Repor
     repetition(rendered,report);
     chips(rendered,report);
     links(rendered,report);
+    rows(rendered,report);
     tooltips(rendered,report);
     variants(rendered,report);
 }
@@ -246,7 +333,7 @@ mod tests {
         Surface {tab:tab.into(),served:vec![tab.into()],group,name:group.into(),voice:Voice::Told,blocks:lines.iter().map(|line|Block {tag:"p".into(),text:(*line).into(),..Block::default()}).collect(),chapter:None,head:None}
     }
     fn rendered(surfaces:Vec<Surface>)->Rendered {
-        Rendered {surfaces,tabs:vec![super::super::surfaces::TabNames {key:"world".into()}],variants:Vec::new()}
+        Rendered {surfaces,tabs:vec![super::super::surfaces::TabNames {key:"world".into()}]}
     }
     fn row<'r>(report:&'r Report,id:&str)->&'r Row {report.rows.iter().find(|row|row.id==id).unwrap_or_else(||panic!("no row {id}"))}
 
@@ -264,7 +351,7 @@ mod tests {
 
     #[test]
     fn a_chip_shown_again_in_one_section_is_a_repeat_and_one_per_section_is_not() {
-        let with_chip=|text:&str,chip:&str|Block {tag:"p".into(),text:text.into(),chips:vec![super::super::html::Chip {text:chip.into(),targets:vec![chip.into()]}],..Block::default()};
+        let with_chip=|text:&str,chip:&str|Block {tag:"p".into(),text:text.into(),chips:vec![super::super::html::Chip {text:chip.into(),targets:vec![chip.into()],after:text.len()}],..Block::default()};
         let mut section=chapter("world","thread",&[]);
         section.blocks=vec![with_chip("one","x1"),with_chip("two","x1"),with_chip("three","x1")];
         let mut report=Report::default();
@@ -280,7 +367,7 @@ mod tests {
 
     #[test]
     fn a_target_linked_twice_in_one_card_is_a_repeat_and_once_in_each_card_is_not() {
-        let link=|target:&str|super::super::html::Link {target:target.into(),label:target.into(),in_chip:false};
+        let link=|target:&str|super::super::html::Link {target:target.into(),label:target.into(),in_chip:false,..Default::default()};
         let mut section=chapter("world","thread",&[]);
         section.blocks=vec![Block {tag:"p".into(),text:"x".into(),links:vec![link("p1"),link("p2"),link("p1")],..Block::default()}];
         let mut report=Report::default();

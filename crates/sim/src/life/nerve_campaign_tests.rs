@@ -82,6 +82,49 @@ fn wake_support_is_loss_specific_and_does_not_clear_other_grief() {
     assert!(world.players[0].nerve.course.losses.iter().find(|loss|loss.deceased==dead).unwrap().supported.is_some());
     assert!(world.players[0].nerve.course.losses.iter().find(|loss|loss.deceased==Q).unwrap().supported.is_none());assert_eq!(world.players[0].nerve.leisure.mourning_until,until);
 }
+/// The cause edges of a loss: the death cites the fight that dealt it, and the grief and the wake that follow cite the death.
+#[test]
+fn a_death_in_a_fight_is_cited_by_the_grief_and_the_wake_that_follow() {
+    let mut world=world(true);friendly(&mut world);let dead=PlayerId(2);let at=world.players[0].body.location;
+    let fight=world.record(Receipt::FightFought {members:std::iter::once(dead).collect()},at);
+    world.time=world.time.plus_minutes(1);world.players[2].body.hp=0;
+    world.die(dead,at,&[],&[],&[crate::receipt::event_reason(fight)],DeathCause::Unknown);
+    let crate::Life::Dead {event:death,..}=world.players[2].life else {panic!("they died");};
+    let causes=|world:&World,event:EventId|world.chronicle[event.index()].reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(cause)=>Some(cause),_=>None}).collect::<Vec<_>>();
+    assert_eq!(causes(&world,death),vec![fight]);
+    world.time=world.time.plus_minutes(1);
+    for who in [P,Q] {world.acquaint(who,dead);let tie=world.players[who.index()].relations.iter_mut().find(|tie|tie.to==dead).unwrap();tie.affinity=Signed::new(700);tie.dead=true;world.known_loss(who,dead);}
+    let griefs:Vec<_>=world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Grief)).map(|event|event.id).collect();
+    assert_eq!(griefs.len(),2);
+    for grief in griefs {assert_eq!(causes(&world,grief),vec![death],"a grief follows the death it mourns and nothing else");}
+    world.complete_wake(P,dead).unwrap();
+    let wake=world.chronicle.iter().rev().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::WakeKept)).unwrap().id;
+    assert_eq!(causes(&world,wake),vec![death]);
+}
+/// A host who keeps the same wake again the same night pays and eases the guests again, but the chronicle tells it once.
+#[test]
+fn a_wake_kept_again_the_same_night_costs_and_eases_as_before_and_is_told_once() {
+    let mut world=world(true);friendly(&mut world);let dead=PlayerId(2);let at=world.players[0].body.location;
+    let death=world.record(Receipt::Death {who:dead,cause:DeathCause::Unknown,danger:None,believed_danger:None},at);world.players[2].life=crate::Life::Dead {at:world.time,event:death};world.players[2].body.hp=0;
+    for who in [P,Q] {world.acquaint(who,dead);let tie=world.players[who.index()].relations.iter_mut().find(|tie|tie.to==dead).unwrap();tie.affinity=Signed::new(700);tie.dead=true;world.known_loss(who,dead);}
+    let wakes=|world:&World|world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::WakeKept)).map(|event|event.id).collect::<Vec<_>>();
+    let cost=u32::from(world.content.nerve.wake_cost);
+    {let wallet=&mut world.players[0].wallet;world.money_initial=world.money_initial-u64::from(*wallet)+u64::from(10*cost);*wallet=10*cost;world.ledger.money_sources[crate::ledger::MoneySource::Birth as usize]=world.money_initial;}
+    world.players[0].nerve.stress=90;world.players[1].nerve.stress=90;
+    world.complete_wake(P,dead).unwrap();
+    let (guest,purse)=(world.players[1].nerve.stress,world.players[0].wallet);
+    assert!(guest<90,"the first wake eases the guest");
+    world.complete_wake(P,dead).unwrap();
+    assert!(world.players[1].nerve.stress<guest,"the second eases them again");
+    assert_eq!(world.players[0].wallet,purse-cost,"and costs again");
+    let first=wakes(&world);
+    assert_eq!(first.len(),1,"but the night holds one wake of theirs for this friend");
+    assert_eq!(world.players[1].nerve.course.losses[0].supported,Some(first[0]),"the loss is supported by that record");
+    world.validate_invariants().unwrap();
+    // The next night is another wake, and another friend's the same night is another.
+    world.time=world.time.plus_minutes(1440);world.complete_wake(P,dead).unwrap();
+    assert_eq!(wakes(&world).len(),2);
+}
 #[test]
 fn support_provider_can_decline_without_a_betrayal_or_mirrored_relief() {
     let mut world=world(true);friendly(&mut world);let ties=world.players[0].relations.clone();

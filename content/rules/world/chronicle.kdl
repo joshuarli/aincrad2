@@ -64,6 +64,7 @@ chronicle "commitment-kept" {
     commitment "promise"
     deed "keeper" "kept-word"
     karma "keeper" 10
+    caused
 }
 
 chronicle "commitment-broken" {
@@ -76,6 +77,7 @@ chronicle "commitment-broken" {
     commitment "promise"
     deed "breaker" "broken-word"
     karma "breaker" -40
+    caused
 }
 chronicle "friend-added" {
     significance 100
@@ -451,7 +453,6 @@ chronicle "npc-upgrade" {
 chronicle "raid-left" {
     significance 400
     actor "leaver"
-    decided-by "leaver"
     caused
 }
 
@@ -500,6 +501,7 @@ chronicle "lasting-injury" {
     significance 650
     actor "injured"
     value "injury" type="number"
+    caused
 }
 
 chronicle "flight" {
@@ -688,6 +690,7 @@ chronicle "wake-kept" {
     actor "who"
     actor "other"
     value "value" type="number"
+    caused
 }
 
 chronicle "turned-back" {

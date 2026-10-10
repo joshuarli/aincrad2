@@ -14,7 +14,8 @@ fn rows(block:&str)->Vec<&str> {block.split("<ol class=\"ties\">").nth(1).unwrap
 fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stand_now() {
     let (saved,html)=climb();
     let entries=templates(html);
-    for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
+    // A sheet is told once, as of the end of the run, so it is read against that world and not against an earlier tab's.
+    for (tab,world) in [("floor-2",&saved.world)] {
         let weighed=Ties::new(world,&saved.content);
         let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
         let (mut told_rows,mut full)=(0,0);
@@ -82,6 +83,8 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
             Some(listed)=>assert_eq!(opened(listed.split("</ul>").next().unwrap()),scoped.iter().take(6).map(|company|Ref::company(company).key()).collect::<Vec<_>>()),
             None=>assert!(scoped.is_empty(),"{tab}: companies at it in the stretch are listed"),
         }
+        // A sheet is told once, as of the end of the run, so it is read against that world and not against an earlier tab's.
+        if tab!="floor-2" {continue;}
         for company in &companies {
             let key=Ref::company(company).key();
             // Everyone in a company links to it from their own sheet, and its sheet says what the world holds of it.
@@ -106,7 +109,7 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
             for tenant in tenants {if let Some(sheet)=full_sheet(html,tab,*tenant) {assert!(sheet.contains(&format!("data-ref=\"{}\"",Ref::Household(home.dwelling).key())),"{tab}: a tenant's sheet links their household");}}
         }
     }
-    // A company that hunted on after the first fall has more hunts in the later tab, and one that did not is stored once.
+    // A company that hunted on after the first fall has more hunts in the later tab, and is stored once, told as of the later.
     let (early,late)=(ties::companies(&saved.floors[0].world,&saved.content),ties::companies(&saved.world,&saved.content));
     assert!(late.len()>=early.len());
     let entries=templates(html);
@@ -114,7 +117,7 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
         let key=Ref::company(company).key();
         let later=late.iter().find(|other|other.members==company.members).expect("a company of the first tab is one of the second");
         let stored=entries.iter().filter(|(known,_,_)|*known==key).count();
-        if stored>0&&later.hunts.len()>company.hunts.len() {assert_eq!(stored,2,"{key} tells more in the later tab");}
+        if stored>0&&later.hunts.len()>company.hunts.len() {assert_eq!(stored,1,"{key} is stored once, as the later tab tells it");}
     }
 }
 
@@ -123,7 +126,7 @@ fn a_raids_company_has_a_sheet_that_opens_its_fight_and_says_how_it_came_out() {
     let mut saved=fixture();
     for minute in [100,200] {event(&mut saved,"raid-announced",vec![PlayerId(0)],minute);}
     let muster=event(&mut saved,"raid-formed",vec![PlayerId(0),PlayerId(1)],300);
-    saved.world.raids.push(a2_sim::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:false,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+    saved.world.raids.push(a2_sim::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:false,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
     let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0),PlayerId(1)],320);
     let mut fight=boss_fight(&saved,vec![attempt]);fight.raid=Some(RaidId(0));fight.time=SimTime(320);saved.world.fights.push(fight);
     let found=ties::raids(&saved.world,&saved.content);

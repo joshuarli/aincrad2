@@ -569,7 +569,7 @@ karma, what was known, small wonders, the kitchen and the line, economy, floors)
 the one `library` every tab opens into, every sheet by kind: player (read as lives, nerve,
 ties, marriage and figures), death, why (and their Reasons), outing, company, raid, guild,
 household, work, fact, craft, way of life, place, item, creature, fight, and rule or word.
-A sheet that reads the same in several tabs is one surface of the library.
+A sheet is one surface of the library however many tabs open it.
 
 | Measure | Target |
 |---|---|
@@ -582,9 +582,14 @@ A sheet that reads the same in several tabs is one surface of the library.
 | mean characters of a life story | at most 600 |
 | chapter lines on a day an earlier line of the chapter already told | at most 10% |
 | sections of the page that tell one death, outside the Monument and the sheets | at most 2 |
-| chips repeating a target inside one section | 0 |
-| links repeating a target inside one card | at most 5% |
+| chips repeating a target inside one section (one sheet, for a sheet) | 0 |
+| chips whose label is words of the line they follow | 0 |
+| links repeating a target inside one card (links that carry words of their own are not counted) | at most 5% |
+| rows of a sheet's facts, before its first heading, whose words are the opening line's | 0 |
 | tooltips reading "Reasons" or equal to their label | 0 |
+| sheets whose whole body is their tooltip | 0 |
+| tooltips with a link in them whose own tooltip has links, and tooltips that lead back to themselves | 0 |
+| extra copies stored of a sheet key | 0 |
 | clock word of a thread's stage line against the minute of its event | 0 wrong |
 | chapter title against the person its lead event is about | 0 wrong |
 | "It happened N times" against the events of the thread that say it | 0 wrong |
@@ -600,8 +605,10 @@ A sheet that reads the same in several tabs is one surface of the library.
 | lives with a told story; lives sharing a line; ended outings without a verdict; outings told twice; tie rows cut off; tie skeletons; crowded words; distinct shapes; sentences with no evidence; noisy storylets; kinds a storylet reads | as before |
 
 Watch measures, printed and never blocking: lines that tell one death; mirrored pairs, same-shape
-neighbours and a headline said again as a by-line; sheets whose body differs between tabs;
-sheets that are only their own tooltip; told lives with no line resting on an event with
+neighbours and a headline said again as a by-line; the sheets told so far where tabs would
+have told them differently; entries stored as a tooltip alone and terms folded into another
+sheet, with how many entries are a sheet of their own; entries with nothing to say on hover;
+told lives with no line resting on an event with
 something at stake; variety of kinds behind a life's lines; felt clauses grounded in a
 recorded event (none are marked yet, so it reads 0 of 0).
 
@@ -1129,7 +1136,7 @@ scroll position in the other floor's history.
 ### The page
 
 Repeated mentions share one entry in the page's library, so each player
-biography is generated once per tab. Each tab tells its stretch in this order:
+biography is generated once per tab and stored once. Each tab tells its stretch in this order:
 
 1. **The masthead**: the title, a line on the run, and the timeline (`#timeline`).
 2. **Before the chapters**: the floors as maps (`#places`), then the economy
@@ -1202,30 +1209,61 @@ mustered, over which days, how many never set out and which one decided it.
 
 ### Mentions, tooltips and sheets
 
-Every entity in the prose (player, place, boss, creature, item, recorded fight) is a
-link, battle logs included, and so is every term of the game: a status, wound, body
-part, gauge, stat, damage channel, weapon family, technique and its tells, a piece
-of equipment as a fight knows it, a kind of combatant, a doctrine, a skill, a kind
-of fact, a career, a boss pattern, a condition, a habit, a scale, and the report's
-own words (level, col, karma, last blow, damage dealt). An entity link is underlined in its kind's colour; a term has
-a dotted rule and a quiet tint by its family.
+An entity or a term the prose names is a mention: a short link that opens its entry. A
+mention is not drawn as a link every time it is written. The page keeps to one policy,
+applied to the finished markup of every sheet and panel (`report/cards.rs`), and the prose
+gate measures each part of it on the page:
 
-Hovering briefly or focusing any of them shows a small tooltip: what kind of thing
-it is, its name, and what its sheet opens with, links and all. A mention that stands
-for someone's figure carries a line of its own, shown under the name: the figure
-behind the word. A hover waits 120 ms before showing its tooltip, so a quick pass
-does not open one. A mention inside a tooltip opens a tooltip of its own on top of it, and the chain
-stays open while the pointer is in any of it. Leaving a mention closes
-its tooltip, and those opened from it, immediately; a clear strip bridges the small gap to the tooltip so it
-remains reachable. Moving to another mention closes the old tooltip before the new
-hover delay. Karma's tooltip also lists the maximum lean for each eligible draw.
-Terms inside a tooltip can be clicked. Tooltips work inside open sheets
+- **A card links a target once.** A card is the outermost list item, table row,
+  paragraph or definition around a link. A later mention of the same target in the card
+  is the same words in the same styling that opens nothing (`.ref.quiet`; for a term,
+  plain words). The next card links it again.
+- **A heading's links are not repeated in the lines it heads**, and a sheet does not link
+  its own subject. A mark that carries words of its own (a bout's figures, a reading's
+  note) is never a repeat, and a mark in a drawing is not a mention.
+- **A term's tooltip is offered on its first mention in a card only.**
+- **A chip** (the small label that opens a fight, an outing or a notable work) is shown once
+  to a section of the page and once to a sheet. A chip is left out when its target is
+  already linked in its card, or when its label only repeats words of the line it follows or
+  of the heading above it; a heading left with nothing under it goes with it.
+- **A row of a sheet's grid of facts** that only says again what the sheet's opening line says
+  (and links nothing the line does not), or what an earlier row of the same label said, is
+  left out.
+- **A list of more than six rows** shows its first four and keeps the rest behind a disclosure
+  that says how many (`Ctx::more`); each row is a card of its own, so a person is linked in
+  every row they stand in. A list longer than a sheet writes (24 rows) says how many it
+  left out.
+
+The mentions are still the terms the page is made of: a status, wound, body part, gauge, stat,
+damage channel, weapon family, technique and its tells, a piece of equipment as a fight knows
+it, a kind of combatant, a doctrine, a skill, a kind of fact, a career, a boss pattern, a
+condition, a habit, a scale, and the report's own words (level, col, karma, last blow, damage
+dealt), battle logs included. An entity link is underlined in its kind's colour; a term has a
+dotted rule and a quiet tint by its family.
+
+Hovering briefly or focusing a mention shows a small tooltip: what kind of thing it is, its
+name, and one thing it adds to the name. That is the entry's own tip, or else its opening
+line as plain words, and the lists of effects a sheet carries (these have links). A tooltip is
+one level deep: a mention inside one is a link to its sheet and opens no tooltip of its own,
+so no tooltip leads to another or back to itself. An entry with nothing to say gets no tooltip;
+none reads "Reasons" or is the label it hangs from. A mention that stands for someone's figure
+carries a line of its own, shown under the name: the figure behind the word. A hover waits
+120 ms before showing its tooltip, so a quick pass does not open one. Leaving a mention closes
+its tooltip immediately; a clear strip bridges the small gap to the tooltip so it remains
+reachable. Moving to another mention closes the old tooltip before the new hover delay.
+Karma's tooltip also lists the maximum lean for each eligible draw.
+Links inside a tooltip can be clicked. Tooltips work inside open sheets
 as in the story and are announced through `aria-describedby`; Escape closes a
 tooltip before a dialog.
 Weapon and armor tooltips include current durability, combat values, upgrade limits,
 weapon type where applicable, and vendor prices.
 Touch has no hover, so a tap goes straight to the sheet. Clicking opens the full
-sheet as a floating dialog. Dialogs stack: a link inside a sheet opens another on
+sheet as a floating dialog, except for three kinds of entry. An entry that is only its tooltip
+(a rule or word with nothing to add to its opening line; `data-only="tip"` on its template)
+has no sheet: a click pins the tooltip until Escape or a click elsewhere, and opened from the
+search it shows the tooltip's words. A term folded into another sheet (below) opens that
+sheet with its disclosure open. A why (the glyph after a line) opens in the line it explains,
+and a second click closes it. Dialogs stack: a link inside a sheet opens another on
 top, a step down and to the right, leaving the one beneath as it was. Escape, the
 close button and a click on the dimmed surround each dismiss the topmost only, and
 focus returns to the link that opened it. A link to something already open returns
@@ -1252,12 +1290,27 @@ fight 12) opens that sheet directly. The keys (`Ref::key` in `report/sheets.rs`)
 | `a{P}x{T}` | one person's history with a way of life |
 | `t{counted}x{rarity}` | the followed things of one rarity |
 
-Terms of the rules and the Floor guide have keys of their own. An address may name a
-tab before the key (see below); without one it means the World tab.
+Terms of the rules, the glossary and the Floor guide have keys of their own. An address may
+name a tab before the key (see below); without one it means the World tab.
+
+**Folded terms.** Most terms of the rules are never read on their own, so a technique, a tell, a
+piece of fighting gear, a kind of combatant, a body part and a term of the rules are stored as
+their tooltip and the key of the sheet they belong under (`data-parent`), and their
+explanation ends that sheet as a disclosure (`<details data-fold="{key}">`;
+`report/folds.rs`). A technique goes to the weapon family that grants it, else to the item,
+creature or boss that carries it; a piece of gear to its item or its creature; a body part, a
+kind of combatant and a doctrine to the creature; what belongs to none of them to a part of the
+glossary (`glossary-conditions`, `-stats`, `-words`, `-lore`, `-fight`). A tell is only its
+tooltip (what the telling says a watcher sees, and which techniques show it). The places no
+one has been to are the disclosures of one index sheet, `index-places`, without the visitors
+and beliefs they have none of. A folded term leaves out what its parent says: what it comes
+with, the words the fight tells it in, the thresholds every part of one body shares, and a
+default (a basic action, a reach that is the weapon's). Search finds a folded term by its own
+entry, not by the words of the sheet it is kept in.
 
 Each entry is rendered once into an inert `<template>` library with its tooltip text,
-however often it is mentioned, and a mention carries only its key, so file size grows
-with entities and terms rather than with mentions. The term library contains
+however often it is mentioned and however many tabs open it, and a mention carries only its
+key, so file size grows with entities and terms rather than with mentions. The term library contains
 only terms reachable from the rendered history, entity sheets and their nested
 explanations; it does not eagerly render the entire content vocabulary.
 
@@ -1482,8 +1535,7 @@ A floor's chapters tell its floor: what was recorded after the floor below fell
 (from the start, for the first) up to its own moment. What a chapter says of how
 things stand (who lives, careers, the largest purse) is the tab's moment's, and
 a pattern is told in the tab whose stretch holds some of its evidence. The
-ending chapter says how that floor ended. What a codex entry counts across
-players it counts at the tab's moment, and says so ("when floor 1 fell"). The
+ending chapter says how that floor ended. The
 panels of a floor's tab (groups, bands, the kitchen and the line, small wonders,
 the economy, knowledge, the registries and the crime ledger) cover only its
 stretch and its floor's own places; fame and karma are standings at its moment.
@@ -1497,13 +1549,16 @@ returns to the tab before; opening and closing sheets rewrites the address in
 place, tab included. Sheets, tooltips and the guide work inside the shown tab, and
 a mention opens that tab's entry and no other's.
 
-Each tab's entries are rendered from its own world. An entry that comes out
-byte-identical in several tabs (a term of the rules, a creature, an item or a
-kept fight that has not changed) is stored once and serves them all; where tabs
-differ, each distinct entry is stored once and names the tabs it serves in
-`data-floors`. Where a player stands differs from tab to tab, so in a page of
-several tabs a player mention inside an entry does not carry it: the script
-gives it the standing of the shown tab's directory.
+A sheet about a thing is stored once under its key, whichever tab opens it, as the last
+tab that has the key wrote it, since that is the fullest account; the as-of rule is that a
+sheet is told to the end of the run so far. Where the tabs would have told a sheet
+differently it ends with "Told so far: day N, at the end of the run", and what a codex entry
+counts across players it counts at that moment. A sheet serves every tab that opens it and,
+so that no link in it is dead, every entry it opens. Only the Floor guide is a tab's own
+view and is stored once for each tab where it differs (`data-floors` names them). A floor
+tab's story and panels still stand at its moment; the sheets behind their links are told to
+the end. Where a player stands differs from tab to tab, so a player mention inside an entry
+does not carry it: the script gives it the standing of the shown tab's directory.
 
 ### Economy
 
@@ -2122,11 +2177,10 @@ they died, and opens that death; pointing at it says the day.
 
 ### Size and scaling
 
-The export is one self-contained file, and its bytes are mostly sheets. An entry
-identical in every tab is stored once, but a sheet that says how things stood at a
-tab's moment (a person's, a place's, a fact's) is stored once for each tab where it
-differs, so the page grows with listed entities times tabs, not with mentions. What
-keeps it in bounds:
+The export is one self-contained file, and its bytes are mostly sheets. A sheet is stored
+once however many tabs open it (the as-of rule above), so the page grows with listed entities
+and not with tabs times entities; only the Floor guide is stored for each tab where it differs.
+What keeps it in bounds:
 
 - **Scoped tabs.** A floor's tab lists only its stretch and its floor's own places, so
   a later floor mentions far fewer entities.
@@ -2154,9 +2208,12 @@ keeps it in bounds:
   decodes everything eagerly and holds it all in memory; compression is worth having
   only per shard and lazily, or free from a static server's gzip.
 
-Open: bytes grow with tabs, so a run of tens of floors is not yet a file a browser
-should open. Not built: storing each entity once with its per-tab differences as
-data; shipping records (references, a shared string table, one template per kind)
+Open: the story, the panels and the Floor guide still grow with tabs, so a run of tens of
+floors is not yet a file a browser should open. The sheets do not: a sheet is one body
+told to the end of the run, and the terms of the rules are folded under their parents, though a
+folded term keeps a head and a tooltip of its own (about 160 bytes each, a tenth of the
+sheets' weight). Not built: shortening those heads; shipping records (references, a shared
+string table, one template per kind)
 and rendering them in the page; a directory export (an index page with the search,
 plus one `<script src>` shard per tab, since `fetch` fails from `file://`), which
 would give up the single file; budgets derived from the number of tabs; minified
