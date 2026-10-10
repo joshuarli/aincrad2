@@ -32,6 +32,9 @@ sentence "guild-leader-deposed" "{member} changed leadership of {company}{?other
 sentence "guild-schism-founded" "{member} split from {detail} to found {company}." family="guild" unsaid="other" stakes=700 frame="acted"
 sentence "guild-plot-backed" "{member} backed {other} against the leadership of {company}{?detail, for {detail} col}." family="guild" frame="acted"
 sentence "guild-pact-made" "{member} made a pact for {company} with {other}." family="guild" unsaid="detail" frame="acted"
+// The detail of a pact is the other company, which the kind's own sentence cannot name; a reading that has the record does.
+template "guild-pact-between" { text "{member} and {other} made a pact between {company} and {detail}." }
+template "guild-pact-between-alone" { text "{member} made a pact between {company} and {detail}." }
 sentence "guild-feud-declared" "{member} declared a feud for {company} against {detail}." family="guild" unsaid="other" stakes=700 frame="acted"
 sentence "guild-stance-ended" "{member} ended the stance of {company} toward {detail}." family="guild" unsaid="other" frame="settled"
 sentence "guild-merger" "{member} agreed the merger of {company} with {detail}{?other, as {other} had proposed}." family="guild" frame="acted"

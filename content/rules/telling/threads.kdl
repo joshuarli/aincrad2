@@ -131,3 +131,5 @@ template "meanwhile-title" { text "Meanwhile" }
 template "records-title" { text "Records" }
 template "gazette-title" { text "Gazette" }
 template "gazette-day" { text "Day {day}, {town}: {sentences}" }
+// What befell the same two people the day after, told after what came first on its row.
+template "gazette-next-day" { text "The next day, {sentence}" }

@@ -430,6 +430,25 @@ fn a_death_is_told_once_where_a_story_holds_it_and_its_widowing_is_not_a_second_
 }
 
 #[test]
+fn the_gazette_tells_what_befell_the_same_two_on_the_day_after_as_one_item_with_the_first() {
+    // A pair married one day and the next one of them broke the vow with someone else: one item of the town, the second told after the first.
+    let mut saved=recorded(&[("wedding",&[1,2],at(38,9,0)),("fidelity-breached",&[1,3],at(39,9,0)),("fidelity-breached",&[4,5],at(40,10,0))]);
+    saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(1),second_spouse:PlayerId(2),began:at(38,9,0),ended:None});
+    saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(1),first_spouse:PlayerId(4),second_spouse:PlayerId(0),began:at(20,9,0),ended:None});
+    saved.world.chronicle[2].value=1;
+    saved.world.time=at(41,0,0);
+    let tab=tabs(&saved).pop().unwrap();
+    let nothing_told=super::super::threads::Claimed {events:Default::default(),places:Vec::new()};
+    let gazette=super::super::threads::gazette(&tab,&nothing_told).expect("the last days held talk");
+    let said=lines(&saved,&gazette);
+    let (spouse,other)=(name(&saved,2),name(&saved,5));
+    let first=said.iter().find(|line|line.contains(&format!("married"))).unwrap_or_else(||panic!("the wedding is told: {said:?}"));
+    assert!(first.contains(&format!("The next day, {} was unfaithful to {spouse}",name(&saved,1))),"the breach follows the wedding of the same two: {first}");
+    let strangers=said.iter().find(|line|line.contains(&other)).unwrap_or_else(||panic!("the other breach is told: {said:?}"));
+    assert!(!strangers.contains("The next day"),"a breach by people who were not just married is another item: {strangers}");
+}
+
+#[test]
 fn what_the_death_cites_as_how_it_came_is_not_told_again_in_the_scene_behind_a_count() {
     // The trap that killed them is the way they died; the death's own line says it.
     let mut saved=recorded(&[("trap-sprung",&[1],at(5,9,0)),("death",&[1],at(5,9,0)),("near-death",&[1],at(5,9,10))]);

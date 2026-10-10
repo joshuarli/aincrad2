@@ -656,6 +656,8 @@ pub(super) fn gazette(tab:&Tab,claimed:&Claimed)->Option<Chapter> {
     for ((day,town),things) in &days {best.entry(*day).or_default().push((things.iter().map(|(worth,_)|*worth).max().unwrap_or(0),*town));}
     for towns in best.values_mut() {towns.sort_by_key(|(worth,town)|(std::cmp::Reverse(*worth),*town));towns.truncate(TOWNS_A_DAY);}
     let days:BTreeMap<_,_>=days.into_iter().filter(|((day,town),_)|best[day].iter().any(|(_,kept)|kept==town)).collect();
+    // The things each town's day tells, before they are worded.
+    let mut rows:Vec<(u32,LocationId,Vec<EventId>)>=Vec::new();
     for ((day,town),mut things) in days {
         things.sort_by_key(|(worth,id)|(std::cmp::Reverse(*worth),*id));
         // One of each kind of thing in a town's day, so that it is not three of the same.
@@ -667,9 +669,39 @@ pub(super) fn gazette(tab:&Tab,claimed:&Claimed)->Option<Chapter> {
             if kinds.contains(&key) {false} else {kinds.push(key);true}
         });
         things.truncate(A_TOWNS_DAY);
+        rows.push((day,town,things.into_iter().map(|(_,id)|id).collect()));
+    }
+    // What befell the same two people in a town on the day after is the same item: it is told after what came first, not as an
+    // item of its own on another row.
+    let people_of=|id:EventId|{
+        let recorded=&world.chronicle[id.index()];
+        let mut people:Vec<PlayerId>=recorded.actors.clone();
+        // A broken vow is also the spouse's.
+        if let (Some((bond,_)),Some(unfaithful))=(affair_of(content,recorded),recorded.actors.first()) {
+            if let Some(spouse)=usize::try_from(bond).ok().and_then(|bond|world.marriages.get(bond)).and_then(|marriage|marriage.other(*unfaithful)) {people.push(spouse);}
+        }
+        people.sort_unstable();people.dedup();people
+    };
+    let mut next_day:Vec<Vec<EventId>>=vec![Vec::new();rows.len()];
+    for at in 1..rows.len() {
+        let (day,town)=(rows[at].0,rows[at].1);
+        let mut kept=Vec::new();
+        for id in std::mem::take(&mut rows[at].2) {
+            let people=people_of(id);
+            let first=(0..at).rev().take_while(|before|rows[*before].0+1>=day).find(|before|{
+                rows[*before].0+1==day&&rows[*before].1==town&&rows[*before].2.iter().any(|earlier|people_of(*earlier).iter().filter(|who|people.contains(who)).count()>=2)
+            });
+            match first {Some(before)=>next_day[before].push(id),None=>kept.push(id)}
+        }
+        rows[at].2=kept;
+    }
+    for ((day,town,things),next) in rows.into_iter().zip(next_day) {
+        if things.is_empty() {continue;}
         // The paragraph is headed by its town, so no sentence of it says "in" or "at" that town again.
-        let sentences:Vec<String>=things.iter().map(|(_,id)|history::without_place(&said(saved,&world.chronicle[id.index()]),&ltok(town))).collect();
-        chapter.add(fill(tab,"gazette-day",&[("{day}",day.to_string()),("{town}",ltok(town)),("{sentences}",sentences.join(" "))]),things.iter().map(|(_,id)|*id));
+        let told=|id:&EventId|history::without_place(&said(saved,&world.chronicle[id.index()]),&ltok(town));
+        let mut sentences:Vec<String>=things.iter().map(told).collect();
+        sentences.extend(next.iter().map(|id|fill(tab,"gazette-next-day",&[("{sentence}",told(id))])));
+        chapter.add(fill(tab,"gazette-day",&[("{day}",day.to_string()),("{town}",ltok(town)),("{sentences}",sentences.join(" "))]),things.iter().chain(&next).copied());
     }
     (!chapter.paragraphs.is_empty()).then_some(chapter)
 }
