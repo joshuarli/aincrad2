@@ -1251,9 +1251,8 @@ Search is narrowed by kind: results are grouped as stories, people, places, thin
 and outings, reasons and the rest, a chip above the results offers each group with its
 count, and stories and people rank above the stub of a reason.
 
-The page lays out in one column at 52 rem and narrower: the guide folds behind a
-"Contents" button, dialogs fill the screen, timelines stack their lanes and a wide table
-scrolls inside its own frame, so the page itself never scrolls sideways. Printing sets out
+The page is laid out for a viewport of 1440 px or wider and has no narrower layout: below that
+width it shows only the notice "Minimum viewport width required: 1440px." Printing sets out
 the chapters of the tab in view, or the sheet that is open when one is, as they are on the
 screen; the sidebar, pager, tooltips and search are left out.
 
@@ -2185,7 +2184,7 @@ need no JavaScript toolchain. `node --test crates/worldlab/src/report/search.tes
 checks matching, and `report::tests::history_is_offline_escaped_repeatable_and_honest_about_stalling`
 that the page stays offline. `search.browser.test.cjs` drives an exported page (named
 by `A2_SEARCH_REPORT`) with an existing Playwright installation: steady geometry at
-desktop and phone widths, shortcuts, literal input, result details, returning from a
+1440 px, shortcuts, literal input, result details, returning from a
 result to the preserved search, and input during a large index build.
 
 ### Fame and karma, small wonders

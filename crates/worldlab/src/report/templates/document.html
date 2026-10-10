@@ -32,6 +32,8 @@
     <style>{{ style }}</style>
 </head>
 <body>
+    {# The layout assumes 1440 px or more; a narrower window shows this and nothing else (the style sheet hides the rest). #}
+    <p id="viewport-notice" role="alert">Minimum viewport width required: 1440px.</p>
     <noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>
     <div id="page" data-anchor-kinds="{{ anchor_kinds }}">
         <aside class="world-sidebar">
@@ -40,8 +42,6 @@
                 <button class="shortcut" type="button" data-shortcut="search" aria-haspopup="dialog" aria-controls="report-search" title="Search history (/)"><kbd>/</kbd> search</button>
                 <button class="shortcut" type="button" data-shortcut="world" aria-haspopup="dialog" title="Floor guide (w)"><kbd>w</kbd> world</button>
             </nav>
-            {# On a narrow screen the guide folds away behind this button; the chapters are one tap off. #}
-            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="guide">Contents</button>
             <div id="guide">{% for page in pages %}{{ floor_panel(page, page.guide) }}{% endfor %}</div>
         </aside>
         <div class="reading">{% for page in pages %}{{ floor_panel(page, page.story) }}{% endfor %}</div>

@@ -790,18 +790,6 @@ const spy = new IntersectionObserver(entries => {
 for (const section of sections.keys()) spy.observe(section);
 for (const nav of document.querySelectorAll('.chapter-nav')) chaptersOf(nav)[0]?.setAttribute('aria-current', 'true');
 
-// On a narrow screen the guide is folded behind a button, and choosing a chapter folds it away again.
-const navToggle = document.querySelector('.nav-toggle');
-function setGuideOpen(open) {
-    if (open) page.dataset.nav = 'open';
-    else delete page.dataset.nav;
-    navToggle.setAttribute('aria-expanded', String(open));
-}
-navToggle.addEventListener('click', () => setGuideOpen(!('nav' in page.dataset)));
-document.querySelector('.world-sidebar').addEventListener('click', event => {
-    if (event.target.closest('.chapter-nav a')) setGuideOpen(false);
-});
-
 // Every mention in the page opens its entry in the tab it stands in.
 for (const tab of tabs) for (const panel of document.querySelectorAll(`[data-floor-panel="${CSS.escape(tab)}"]`)) dress(panel, tab);
 

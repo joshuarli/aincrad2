@@ -797,7 +797,16 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
     assert!(style.contains("html[data-modal] { overflow: hidden; }"),"the page behind a dialog holds still");
     let tip=style.split("\n.tip {").nth(1).unwrap().split('}').next().unwrap();
     assert!(!tip.contains("pointer-events: none;"),"a tooltip takes the pointer, so the reader can move into it");
-    assert!(style.contains("#tips, .world-sidebar, .floor-pager, .nav-toggle, .modal-close, .search-dialog { display: none !important; }")&&style.contains("html[data-modal] #page { display: none; }"),"print sets out the chapters, or the sheet that is open and nothing else");
+    assert!(style.contains("#tips, .world-sidebar, .floor-pager, .modal-close, .search-dialog { display: none !important; }")&&style.contains("html[data-modal] #page { display: none; }"),"print sets out the chapters, or the sheet that is open and nothing else");
+}
+#[test]
+fn the_page_is_laid_out_for_1440_px_and_says_so_below_that_without_a_narrow_layout() {
+    let html=render(&fixture());
+    assert!(html.contains("<p id=\"viewport-notice\" role=\"alert\">Minimum viewport width required: 1440px.</p>"));
+    let style=include_str!("style.css");
+    assert!(style.contains("@media screen and (width < 1440px) {")&&style.contains("body > :not(#viewport-notice) { display: none !important; }"),"under 1440 px the notice replaces the page");
+    assert!(!style.contains("max-width:")||style.lines().filter(|line|line.trim_start().starts_with("@media")).all(|line|!line.contains("max-width")),"no narrow-screen media query remains");
+    assert!(!html.contains("nav-toggle")&&!include_str!("app.js").contains("nav-toggle"),"there is no collapsible guide");
 }
 #[test]
 fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
