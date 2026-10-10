@@ -16,6 +16,8 @@ template "motive-when-after-same-day" { text "Later that day" }
 template "motive-goal" { text "{who} had been after {goal} since day {day}." }
 template "motive-chose" { text "{who} chose to {method} because {for}." }
 template "motive-chose-though" { text "{who} chose to {method} because {for}, though {against}." }
+template "motive-plan" { text "It was part of {who}'s plan to {method}, which they took up because {for}." }
+template "motive-plan-though" { text "It was part of {who}'s plan to {method}, which they took up because {for}, though {against}." }
 template "motive-because" { text "Because {for}." }
 template "motive-because-though" { text "Because {for}, though {against}." }
 
@@ -133,7 +135,8 @@ template "motive-tie-turned-away-by" { text "{other} had turned {who} away on da
 // What befell someone: what the outing they were on was for, said as the circumstance and never as the reason.
 template "befell-doing" { text "{who} was out to {method}." }
 
-// What the dead took the place for, against what it was.
+// Who the dead left behind, and what the dead took the place for, against what it was.
+template "motive-death-married" { text "{who} had been married to {other} since day {day}." }
 template "motive-misjudged" { text "{who} had taken {place} for {believed}; it was {actual}." }
 template "motive-misjudged-told" { text "{who} had taken {place} for {believed}, on {by}'s word; it was {actual}." }
 

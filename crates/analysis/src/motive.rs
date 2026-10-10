@@ -113,8 +113,8 @@ impl Built {
 }
 
 /// The kinds whose writers pass the reasons they weighed explicitly, though no decider is declared:
-/// the adoption and abandonment of a goal, a change of career and a change of plan.
-const WEIGHED:[ChronicleName;4]=[ChronicleName::GoalAdopted,ChronicleName::GoalAbandoned,ChronicleName::CareerChange,ChronicleName::IntentionChange];
+/// the adoption, achievement and abandonment of a goal, a change of career and a change of plan.
+pub const WEIGHED:[ChronicleName;5]=[ChronicleName::GoalAdopted,ChronicleName::GoalAchieved,ChronicleName::GoalAbandoned,ChronicleName::CareerChange,ChronicleName::IntentionChange];
 
 /// The cause relation of a chronicle read both ways, built once for a run.
 pub struct CauseIndex<'a> {
@@ -370,11 +370,13 @@ impl<'a,'b> Motive<'a,'b> {
         let method=self.method_said(event,actor,decision);
         let who=self.person(actor);
         // As many of the reasons as the sentence can hold, the heaviest first.
+        // The choice itself is told as a choice; a step of a plan taken up earlier is told as part of the plan.
+        let chosen=self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::IntentionChange);
         let told=(1..=for_it.len()).rev().filter_map(|kept|{
             let for_them=join(&for_it[..kept]);
             let told=match (&method,against.is_empty()) {
-                (Some(method),true)=>self.say("motive-chose",&[("{who}",who.clone()),("{method}",method.clone()),("{for}",for_them)]),
-                (Some(method),false)=>self.say("motive-chose-though",&[("{who}",who.clone()),("{method}",method.clone()),("{for}",for_them),("{against}",join(&against))]),
+                (Some(method),true)=>self.say(if chosen {"motive-chose"} else {"motive-plan"},&[("{who}",who.clone()),("{method}",method.clone()),("{for}",for_them)]),
+                (Some(method),false)=>self.say(if chosen {"motive-chose-though"} else {"motive-plan-though"},&[("{who}",who.clone()),("{method}",method.clone()),("{for}",for_them),("{against}",join(&against))]),
                 (None,true)=>self.say("motive-because",&[("{for}",for_them)]),
                 (None,false)=>self.say("motive-because-though",&[("{for}",for_them),("{against}",join(&against))]),
             }?;
@@ -384,6 +386,8 @@ impl<'a,'b> Motive<'a,'b> {
     }
     /// What they set out to do, in the pack's words for the method, where the event is part of a plan.
     fn method_said(&self,event:&ChronicleEvent,actor:PlayerId,decision:Option<&Decision>)->Option<Told> {
+        // Taking up a goal or a way of living comes before the plan that serves it, and the plan before it is not its plan.
+        if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::GoalAdopted|ChronicleName::GoalAbandoned|ChronicleName::CareerChange)) {return None;}
         let method=decision.and_then(|decision|decision.method).or_else(||self.plan_of(actor,event))?;
         Some(Told::from(self.content.methods[method.index()].says.clone()))
     }
@@ -484,7 +488,9 @@ impl<'a,'b> Motive<'a,'b> {
         let method=Told::from(self.content.methods[usize::from(other.id)].says.clone());
         let name=match (margin>=0,close) {(true,false)=>"alt-clear",(true,true)=>"alt-close",(false,_)=>"alt-held"};
         let tipped=decision.tipped().and_then(|(term,_)|self.say("alt-tipped",&[("{term}",self.plain(self.content.considerations[term.index()].says.clone()))])).unwrap_or_default();
-        built.push(self.say(name,&[("{method}",method),("{tipped}",tipped)]).map(|told|Part::worked_out(Slot::Alternatives,told)));
+        // What tipped it is told if the sentence can hold it.
+        let told=[tipped,Told::default()].into_iter().filter_map(|tipped|self.say(name,&[("{method}",method.clone()),("{tipped}",tipped)])).find(|told|words(&told.text)<=MAX_SENTENCE_WORDS);
+        built.push(told.map(|told|Part::worked_out(Slot::Alternatives,told)));
     }
     /// The best other way of living a career change was weighed against.
     fn career_alternative(&self,event:&ChronicleEvent,decision:&Decision)->Option<Part> {
@@ -661,6 +667,8 @@ impl<'a,'b> Motive<'a,'b> {
         // A death is told by what the dead believed of the place, which is a circumstance and not an errand.
         if self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Death) {
             built.push(self.misjudged_place(event));
+            let spouse=self.left_a_spouse(event,built);
+            built.push(spouse);
             return;
         }
         let Some(outing)=self.world.expedition_of_event(event.id).filter(|outing|outing.raid().is_none()) else {return;};
@@ -669,6 +677,20 @@ impl<'a,'b> Motive<'a,'b> {
         built.push(self.say("befell-doing",&[("{who}",self.person(actor)),("{method}",says)]).map(|told|Part::recorded(Slot::Opportunity,told)));
     }
 
+    /// Whom the dead was married to, where the marriage still stood: the one who is left by it.
+    fn left_a_spouse(&self,event:&ChronicleEvent,built:&mut Built)->Option<Part> {
+        let &dead=event.actors.first()?;
+        // The marriage ends with the death, and the same minute records who was widowed by it.
+        let at=self.causes.position_of(event.id)?;
+        let widowed=self.content.runtime.chronicle(ChronicleName::Widowed)?;
+        let spouse=self.world.chronicle[at+1..].iter().take_while(|next|next.time==event.time)
+            .find(|next|next.kind==widowed&&next.actors.get(1)==Some(&dead)).and_then(|next|next.actors.first().copied())?;
+        let tie=self.ties.of(self.world,dead).into_iter().find(|tie|tie.other==spouse)?;
+        let wedding=tie.passed.iter().find(|passed|passed.bond==Bond::Wed)?;
+        let wedding=&self.world.chronicle[wedding.last.index()];
+        built.rest(Rest::Person(spouse));built.rest(Rest::Event(wedding.id));
+        self.say("motive-death-married",&[("{who}",self.person(dead)),("{other}",self.person(spouse)),("{day}",self.day(wedding.time.day()))]).map(|told|Part::recorded(Slot::Opportunity,told))
+    }
     /// What the dead took the place they died in for, where it was less dangerous than it was, and whose word that was.
     fn misjudged_place(&self,event:&ChronicleEvent)->Option<Part> {
         let &dead=event.actors.first()?;

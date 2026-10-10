@@ -77,16 +77,22 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
         }
     }
     // The data behind it: considerations recorded on kinds that are neither a scored decision nor one of the few that weigh their reasons.
+    let mut by_kind=std::collections::BTreeMap::<&str,usize>::new();
     let inherited=world.chronicle.iter().filter(|event|{
         let kind=&content.chronicle_kinds[event.kind.index()];
-        kind.schema.decided_by.is_none()
-            &&!matches!(content.runtime.chronicle_name(event.kind),Some(a2_content::runtime::ChronicleName::GoalAdopted|a2_content::runtime::ChronicleName::GoalAbandoned|a2_content::runtime::ChronicleName::CareerChange|a2_content::runtime::ChronicleName::IntentionChange))
-            &&event.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Consideration {..}))
+        let inherits=kind.schema.decided_by.is_none()
+            &&!content.runtime.chronicle_name(event.kind).is_some_and(|name|motive::WEIGHED.contains(&name))
+            &&event.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Consideration {..}));
+        if inherits {*by_kind.entry(kind.name.as_str()).or_default()+=1;}
+        inherits
     }).count();
+    let mut kinds:Vec<_>=by_kind.into_iter().collect();
+    kinds.sort_by_key(|(name,count)|(std::cmp::Reverse(*count),*name));
+    if !kinds.is_empty() {report.notes.push(format!("considerations are recorded on kinds that are no decision: {}",kinds.iter().take(6).map(|(name,count)|format!("{name} {count}")).collect::<Vec<_>>().join(", ")));}
     report.rows.push(Row::new("motive-ambient","motive lines built from ambient reasons (a plan the event only inherited)","0")
         .value("all",Cell::of(ambient,shown.len())).gate(ambient==0,"P4"));
-    report.rows.push(Row::new("motive-inherited-reasons","events recorded with the considerations of a plan though their kind is no decision","0 (watch)")
-        .value("all",Cell::of(inherited,world.chronicle.len())).watch());
+    report.rows.push(Row::new("motive-inherited-reasons","events recorded with the considerations of a plan though their kind is no decision","0")
+        .value("all",Cell::of(inherited,world.chronicle.len())).gate(inherited==0,"P4"));
     report.rows.push(Row::new("motive-budget","digests over four sentences, 75 words, 28 words a sentence","0")
         .value("all",Cell::of(over_budget,shown.len())).gate(over_budget==0,"P4"));
     report.rows.push(Row::new("motive-silent-rows","events a row could open a why on whose digest has nothing to say, so that the row has no link","watch")
