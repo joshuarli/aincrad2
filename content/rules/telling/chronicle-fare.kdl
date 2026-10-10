@@ -3,7 +3,7 @@ pack "telling"
 sentence "fine-meal" "{diner} sat down in {loc} to a meal of {dish-kind}, one they would still be describing a week later." frame="acted"
 sentence "taste-of-home" "{diner} ate {dish-kind} in {loc}, and it tasted nearly like home." frame="befell"
 sentence "hosted-meal" "{host} sat {guest} down at their table in {loc} to a meal of {dish-kind} they had cooked themselves." frame="acted"
-sentence "soothed" "{diner} ate {dish-kind} at a table in {loc}, and it eased what the last bad spell had left: {entry}." family="nerve" frame="befell"
+sentence "soothed" "{diner} ate {dish-kind} at a table in {loc}, and it eased what the last bad spell had left them with: {entry}." family="nerve" frame="befell"
 sentence "meal-shared" "{cook} cooked {dish-kind} in {loc} with {loved} at the table, and it became a meal to remember." frame="acted"
 sentence "victory-meal" "{cook} cooked {dish-kind} in {loc}, the first meal after {boss} fell, and it became a meal to remember." frame="acted"
 sentence "meal-recalled" "{eater} sat down in {loc} to {dish-kind} again{?loved, the dish they had once shared with {loved}}{!loved, for what it remembered}." frame="befell"
@@ -11,8 +11,49 @@ sentence "recipe-handed-down" "{teacher} handed their way with {recipe} down to 
 sentence "cook-off-won" "{winner} won the feast-day cook-off in {loc} with {dish-kind}, against {rivals}, {entrants} cooks in all." frame="befell"
 sentence "feast-shared" "The cooks of {loc}'s feast, {cook} and {cooks}, shared {servings} servings out to the town for {feast}." frame="acted"
 sentence "first-drunk" "{drinker} got drunk in {loc}, for the first time since the gates closed." frame="befell"
-// A secret is named by the catalogue's own name for its kind, which a reader has no use for; what was said stays with the listeners.
-sentence "secret-slipped" "{speaker}, drunk at a table in {loc}, said in front of {listeners} what they had meant to keep." unsaid="secret-kind" stakes=400 frame="acted"
+// What was let slip is the kind of thing it was (`secret-<fact kind>`), since the record keeps the kind of fact and not the fact.
+sentence "secret-slipped" "{speaker}, drunk at a table in {loc}, let slip in front of {listeners} {secret-kind}." stakes=400 frame="acted"
 sentence "drunk-promise" "{promiser}, drunk, gave {recipient} their word on {promise}." frame="acted"
 sentence "became-dependent" "{user} found, in {loc}, that a day without {habit} had become a day to be got through." frame="settled"
 sentence "got-out" "{user} had gone without {habit} for long enough that it no longer had hold of them." frame="acted"
+
+// What a drunk person let slip, by the kind of fact it was.
+template "secret-boss-fallen" { text "whether a boss had fallen" }
+template "secret-boss-pattern" { text "how a boss fought" }
+template "secret-boss-strength" { text "how strong a boss was" }
+template "secret-bounty" { text "who had a price on their head" }
+template "secret-chest-unopened" { text "which chest was still shut" }
+template "secret-deed" { text "what someone had done" }
+template "secret-dwelling-holder" { text "who kept a certain home" }
+template "secret-fish-rises" { text "where a fish would rise" }
+template "secret-guild-attacked" { text "which band had struck another" }
+template "secret-guild-deed" { text "what a band had done" }
+template "secret-hidden-room" { text "where a room lay hidden" }
+template "secret-hidden-water" { text "where a hidden water lay" }
+template "secret-home-dish" { text "what someone cooked at home" }
+template "secret-ingredient-harm" { text "which ingredient did harm" }
+template "secret-key-source" { text "where a key was to be had" }
+template "secret-location-exists" { text "the way to a place few knew" }
+template "secret-luck" { text "how lucky someone was" }
+template "secret-market-price" { text "what something fetched" }
+template "secret-moment-place" { text "where a small wonder may be seen" }
+template "secret-monster-technique" { text "how a creature fought" }
+template "secret-player-attacked" { text "who had struck whom" }
+template "secret-player-killed" { text "who had killed whom" }
+template "secret-player-skill" { text "what someone could do" }
+template "secret-plot" { text "who was plotting" }
+template "secret-quest-available" { text "where a quest was to be had" }
+template "secret-raid-meeting-location" { text "where a raid was to meet" }
+template "secret-raid-meeting" { text "when a raid was to meet" }
+template "secret-reputation" { text "what people thought of someone" }
+template "secret-route" { text "a road few knew" }
+template "secret-signature-dish" { text "what someone was known for cooking" }
+template "secret-stock-price" { text "what stock cost" }
+template "secret-tavern-guild" { text "which band kept a tavern" }
+template "secret-tavern-standing" { text "what a tavern was known for" }
+template "secret-trap-set" { text "where a trap was set" }
+template "secret-vendor-price" { text "what a shop charged" }
+template "secret-vista" { text "where a view was to be found" }
+template "secret-zone-danger" { text "how dangerous a place was" }
+template "secret-zone-material" { text "where a material was to be found" }
+template "secret-zone-venom" { text "where venom lurked" }

@@ -1,15 +1,13 @@
 pack "telling"
 
-// Not yet worded, though recorded: the home an owner held when they named an heir.
-
 sentence "home-taken" "{tenant} took {dwelling} in {loc}." family="homes" frame="acted"
 sentence "household-formed" "{joiner} moved in with {housemates} at {dwelling} in {loc}." family="homes" frame="acted"
 sentence "household-split" "{leaver} left {dwelling} in {loc} and {housemates} stayed on." family="homes" frame="settled"
 sentence "rent-missed" "{tenant} could not meet the week's rent on {dwelling} in {loc} and was given a week's grace{?housemates; the rent was shared with {housemates}}." family="homes" frame="settled"
 sentence "evicted" "{tenant} was put out of {dwelling} in {loc} with the rent unpaid{?housemates, which {housemates} had shared}." stakes=400 family="homes" frame="settled"
 sentence "home-furnished" "{furnisher} put a {furnishing} into {dwelling} in {loc}{?housemates, where {housemates} also lived}." family="homes" frame="acted"
-// Told with the place where the record puts the owner; the kind's own sentence is for an owner it does not.
-sentence "heir-named" "{owner} named {heir} the one to have what was theirs." stakes=400 family="homes" unsaid="home" frame="acted"
+// Where the owner's home is recorded with the naming, the kind's own sentence says it; this is for a naming made before the home was recorded, told with the place where the record puts the owner.
+sentence "heir-named" "{owner} named {heir} the one to have what was theirs{?home, beginning with their place at {home}}." stakes=400 family="homes" frame="acted"
 template "heir-named-at" { text "{owner} named {heir} to have their place at {dwelling} when they were gone." }
 // A household's sheet lists each stay that ended under the days it lasted; the household is the sheet's own subject, so the line says only how the stay ended.
 template "household-stay-moved-out" { text "{who} moved out." }

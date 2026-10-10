@@ -5,7 +5,7 @@ template "way-held" { text "{who} holds the way of life “{way}”." }
 template "way-lapsed" { text "{who} held the way of life “{way}” for a time." }
 
 // A promise sworn to oneself: a band's leader owes their own dues to its purse.
-template "promise-to-self" { text "{who} bound themselves to their word, under Cardinal's witness." }
+template "promise-to-self" { text "{who} bound themselves to their word." }
 
 // What a band's history leaves out of the lines it tells, counted by kind of record.
 template "band-ledger" { text "Not told line by line: {entries}." }

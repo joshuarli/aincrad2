@@ -309,7 +309,7 @@ impl<'a> Ctx<'a> {
             if let Some(harm)=battle.harm {receipt.push(format!("{} HP lost",super::grouped(u64::from(harm))));}
             if let Some(remedies)=battle.remedies.filter(|count|*count>0) {receipt.push(plural(i64::from(remedies),"remedy used","remedies used"));}
             if battle.xp>0 {receipt.push(format!("{} XP",super::grouped(u64::from(battle.xp))));}
-            if battle.col>0 {receipt.push(format!("{} col",super::works::col(i64::from(battle.col))));}
+            if battle.col>0 {receipt.push(super::works::col(i64::from(battle.col)));}
             context! {
                 id=>battle.id.0,result_key,day=>battle.time.day(),clock=>format!("{:02}:{:02}",battle.time.minute_of_day()/60,battle.time.minute_of_day()%60),
                 enemy=>html(enemy),place=>html(self.mention(Ref::Location(battle.place))),receipt,
@@ -354,7 +354,12 @@ impl<'a> Ctx<'a> {
             RaidOutcome::BrokeUp=>self.say_html("raid-story-broke-up",&[]),
             RaidOutcome::Mustered=>self.say_html("raid-story-mustered",&[]),
         });
-        if let Some(outing)=world.expeditions_of_raid(company.raid).find(|outing|!outing.open()) {
+        // A raid may set out more than once (to the foot of the labyrinth, then into it): the march told is the one that decided it, the one
+        // that brought the boss down or lost someone, and else the one that went furthest down. The first to come home is the earliest only
+        // where nothing separates them.
+        let decisive=world.expeditions_of_raid(company.raid).filter(|outing|!outing.open())
+            .max_by_key(|outing|(matches!(outing.ending,a2_sim::expedition::Ending::BossFell(_)),outing.lost.len(),outing.depth,std::cmp::Reverse(outing.id)));
+        if let Some(outing)=decisive {
             if let Some((_,told))=self.outings.tell(outing,None) {parts.push(self.say_html("raid-story-march",&[("{outing}",self.told(&told.text,&told.mentions))]));}
         }
         parts.join(" ")

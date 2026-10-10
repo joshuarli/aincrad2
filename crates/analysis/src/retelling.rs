@@ -54,6 +54,9 @@ pub fn retelling<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelli
         "grief" => grief(world, event),
         "group-left" => departed_in_death(world, event),
         "accused" => accused(world, event),
+        "stole" => stole(world, event),
+        "caught-stealing" => caught_stealing(world, event),
+        "forgave-incident" => forgave_incident(world, event),
         "wedding" => wedding(world, event),
         "widowed" => widowed(world, event),
         "reconciled" => reconciled(world, event),
@@ -270,7 +273,9 @@ fn home_of(world: &World, who: PlayerId, event: &ChronicleEvent) -> Option<Strin
 /// An heir named is told with the place the owner left them, where the record puts the owner in one.
 fn heir_named<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     let [owner, heir] = event.actors.as_slice() else { return None; };
-    let home = inline_name(&home_of(world, *owner, event)?);
+    // The home the naming recorded is the owner's; a naming recorded without one is told for the place the record puts the owner.
+    let recorded_home = event.second.and_then(|home| usize::try_from(home).ok()).and_then(|home| world.content.dwellings.get(home)).map(|home| home.name.clone());
+    let home = inline_name(&recorded_home.or_else(|| home_of(world, *owner, event))?);
     Some(Retelling { template: template(world, "heir-named-at")?, tokens: vec![("owner", person(*owner)), ("heir", person(*heir)), ("dwelling", Named::Words(home))] })
 }
 
@@ -410,6 +415,40 @@ fn accused<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>
     }
     let deed = world.domain_words(a2_content::ChronicleDomain::Deed, i32::try_from(fact.b).ok()?)?;
     Some(Retelling { template: template(world, "accused-deed")?, tokens: tokens(vec![("deed", Named::Words(deed))]) })
+}
+
+/// A theft is told for a victim the thief had taken from before; any other is the kind's own sentence.
+fn stole<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let [thief, victim] = event.actors.as_slice() else { return None; };
+    let before = world.chronicle.partition_point(|known| (known.time, known.id) < (event.time, event.id));
+    let from_victim_before = world.chronicle[..before].iter().any(|known| kind_is(world, known, ChronicleName::Stole) && known.actors.first() == Some(thief) && known.actors.get(1) == Some(victim));
+    if !from_victim_before { return None; }
+    Some(Retelling { template: template(world, "stole-again")?, tokens: vec![("thief", person(*thief)), ("victim", person(*victim)), ("goods", Named::Words(goods_taken(world, event))), ("loc", Named::Place(event.location))] })
+}
+
+/// A thief seen with the goods is told for the theft the record leads back to: what was taken and from whom, and whether the one who
+/// saw is the one it was taken from.
+fn caught_stealing<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let [witness, thief] = event.actors.as_slice() else { return None; };
+    let theft = theft_behind(world, event, *thief)?;
+    let victim = theft.actors.get(1).copied();
+    let name = match victim {
+        Some(victim) if victim == *witness => "caught-stealing-own",
+        Some(_) => "caught-stealing-taken",
+        None => "caught-stealing-unowned",
+    };
+    let mut tokens = vec![("witness", person(*witness)), ("thief", person(*thief)), ("goods", Named::Words(goods_taken(world, theft))), ("loc", Named::Place(event.location))];
+    tokens.extend(victim.map(|victim| ("victim", person(victim))));
+    Some(Retelling { template: template(world, name)?, tokens })
+}
+
+/// A private forgiveness is told for the accusation of an affair it settled: the forgiver's own, against the person forgiven.
+fn forgave_incident<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let [forgiver, accused] = event.actors.as_slice() else { return None; };
+    let before = world.chronicle.partition_point(|known| (known.time, known.id) < (event.time, event.id));
+    let accusation = world.chronicle[..before].iter().rev().find(|known| kind_is(world, known, ChronicleName::AffairAccused) && known.actors.first() == Some(forgiver) && known.actors.get(1) == Some(accused))?;
+    let lover = *accusation.actors.get(2)?;
+    Some(Retelling { template: template(world, "forgave-incident-affair")?, tokens: vec![("forgiver", person(*forgiver)), ("accused", person(*accused)), ("lover", person(lover))] })
 }
 
 /// A wedding is told for what the record knows of the two before it: a spouse already lost, or dates already kept together.
@@ -646,7 +685,53 @@ mod tests {
         // Nothing behind it that the record holds: the deed, in the pack's words.
         accusation.reasons.clear();
         let told = retold(&world, &accusation).unwrap();
-        assert!(told.contains("saying they took another person's goods"), "{told}");
+        assert!(told.contains("saying they stole from someone"), "{told}");
+    }
+
+    #[test]
+    fn a_thief_seen_with_the_goods_names_what_was_taken_and_from_whom() {
+        let (content, mut world) = fixture();
+        let cause = |id: u32| a2_protocol::Reason { reference: a2_protocol::ReasonRef::Event(EventId(id)), weight: 1000 };
+        let theft = recorded(&content, 0, 100, "stole", &[3, 1], 20, None);
+        let mut seen = recorded(&content, 1, 110, "caught-stealing", &[2, 3], 0, None);
+        seen.reasons = vec![cause(0)];
+        world.chronicle = vec![theft, seen.clone()];
+        let (thief, victim, witness) = (world.player_name(PlayerId(3)).to_owned(), world.player_name(PlayerId(1)).to_owned(), world.player_name(PlayerId(2)).to_owned());
+        let told = retold(&world, &seen).expect("a theft stands behind the sighting");
+        assert!(told.starts_with(&format!("{witness} saw {thief} holding 20 col taken from {victim}")), "{told}");
+        // The one who saw is the one it was taken from.
+        world.chronicle[0].actors = vec![PlayerId(3), PlayerId(2)];
+        assert!(retold(&world, &seen).unwrap().starts_with(&format!("{witness} caught {thief} holding 20 col taken from them")));
+        // Nothing behind it that the record holds: the kind's own sentence.
+        world.chronicle[1].reasons.clear();
+        assert_eq!(retold(&world, &world.chronicle[1].clone()), None);
+    }
+
+    #[test]
+    fn a_theft_is_told_for_a_victim_taken_from_before() {
+        let (content, mut world) = fixture();
+        let first = recorded(&content, 0, 100, "stole", &[3, 1], 20, None);
+        let again = recorded(&content, 1, 200, "stole", &[3, 1], 20, None);
+        let other = recorded(&content, 2, 300, "stole", &[3, 2], 20, None);
+        world.chronicle = vec![first.clone(), again.clone(), other.clone()];
+        let thief = world.player_name(PlayerId(3)).to_owned();
+        assert_eq!(retold(&world, &first), None, "a first theft is the kind's own sentence");
+        let told = retold(&world, &again).unwrap();
+        assert!(told.ends_with("again.") && told.starts_with(&format!("{thief} stole 20 col from")), "{told}");
+        assert_eq!(retold(&world, &other), None, "a theft from someone new is the kind's own sentence");
+    }
+
+    #[test]
+    fn a_private_forgiveness_names_the_accusation_of_an_affair_it_settled() {
+        let (content, mut world) = fixture();
+        let accusation = recorded(&content, 0, 100, "affair-accused", &[2, 3, 4], 0, None);
+        let forgave = recorded(&content, 1, 200, "forgave-incident", &[2, 3], 0, None);
+        world.chronicle = vec![accusation, forgave.clone()];
+        let name = |at: u32| world.player_name(PlayerId(at)).to_owned();
+        assert_eq!(retold(&world, &forgave).unwrap(), format!("{} privately forgave {}, whom they had accused of an affair with {}.", name(2), name(3), name(4)));
+        // The forgiver had accused someone else: nothing the record holds says what was forgiven.
+        world.chronicle[0].actors = vec![PlayerId(2), PlayerId(5), PlayerId(4)];
+        assert_eq!(retold(&world, &forgave), None);
     }
 
     #[test]

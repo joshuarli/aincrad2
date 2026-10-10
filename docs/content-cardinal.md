@@ -577,8 +577,15 @@ enforced by `a2-cardinal build-telling`:
   `PROMISE_TERMS` in `crates/content/src/telling.rs`), `fact-<kind>`, `goal-<name>`, `career-<name>`,
   and `<kind>-<field>-<n>` for a number field whose values are codes
   (`rules/telling/chronicle-numbers.kdl`); a few codes are read from the pack instead
-  (`World::number_words`). A pack without one of the first four is refused. A reader never meets
-  `name(args)`, a slug or a bare id.
+  (`World::number_words`). A stress cause is said by `stress-cause-<name>` (else the lives'
+  `felt-cause-<name>`), a deed by `deed-<name>` where the pack gives the plain act, what a nerve gave way to by
+  `nerve-entry-<name>` (a noun phrase after "it left them with") and what a drunk person let slip by
+  `secret-<fact kind>`; Cardinal refuses a pack without the last two for every nerve entry and fact. A pack
+  without one of the first four is refused. A reader never meets `name(args)`, a slug or a bare id.
+- **Variants chosen by what the record shows.** A chapter title may have variants for a boss that only bars its
+  own ground and for one person alone (`thread-title-boss-cleared-field`, `-alone`, `-field-alone`; `-many` for a
+  scene with several people in the role); the most specific one the pack has is used. An optional `second` that
+  names something (a home, a cause) is there whenever it was recorded, even as the first of its kind (0).
 - **Retold events.** Some kinds are worded by what the record knows and the event does not hold
   (`a2_analysis::retelling`): the template is chosen from the record (a grief by what the mourner
   was to the dead, a boss's fall by who struck the last blow, a death by how it came, and so on).

@@ -20,6 +20,8 @@ sentence "widowed" "{survivor} lost their spouse {deceased} and became widowed."
 // The promise is the shared time the two had arranged; the sentence tells that it ended early.
 sentence "relationship-interrupted" "{withdrawer} and {companion} cut short the time they had arranged together." unsaid="promise" frame="befell"
 
+// A private forgiveness is told for the accusation of an affair it settled, where the record has that accusation.
+template "forgave-incident-affair" { text "{forgiver} privately forgave {accused}, whom they had accused of an affair with {lover}." }
 sentence "forgave-incident" "{forgiver} privately forgave one answered accusation concerning {accused}." stakes=200 family="love" frame="reacted"
 
 sentence "fabrication-admitted" "{speaker} told {listener} they had deliberately fabricated the claim about {what}." stakes=300 family="words" frame="reacted"
