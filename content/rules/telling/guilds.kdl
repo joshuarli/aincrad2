@@ -31,8 +31,8 @@ sentence "guild-vote-cast" "{member} voted{?detail for}{!detail against} {other}
 sentence "guild-leader-deposed" "{member} changed leadership of {company}{?other, putting {other} aside}." stakes=700 family="guild" unsaid="detail" frame="reacted"
 sentence "guild-schism-founded" "{member} split from {detail} to found {company}." family="guild" unsaid="other" stakes=700 frame="acted"
 sentence "guild-plot-backed" "{member} backed {other} against the leadership of {company}{?detail, for {detail} col}." family="guild" frame="acted"
-// The detail is the company the pact was made with.
-sentence "guild-pact-made" "{member} made a pact between {company} and {detail}{?other, agreed by {other}}." family="guild" frame="acted"
+// The person named is the leader of the company on the other side of the pact.
+sentence "guild-pact-made" "{member} made a pact for {company} with {other}, who leads the company on the other side." family="guild" unsaid="detail" frame="acted"
 sentence "guild-feud-declared" "{member} declared a feud for {company} against {detail}." family="guild" unsaid="other" stakes=700 frame="acted"
 sentence "guild-stance-ended" "{member} ended the stance of {company} toward {detail}." family="guild" unsaid="other" frame="settled"
 sentence "guild-merger" "{member} agreed the merger of {company} with {detail}{?other, as {other} had proposed}." family="guild" frame="acted"
