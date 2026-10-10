@@ -91,8 +91,8 @@ storylet "accused-then-lost" {
     stage "mourned" { phase "aftermath"; many; horizon days=3; kind "grief"; bind "mourner" "m"; bind "deceased" "d"; }
     stage "remarried" { phase "aftermath"; horizon days=45; kind "wedding"; bind-pair "first_spouse" "second_spouse" "a" "n"; where "ne(n, d)"; after "widowed" minutes=1; }
     weight 850
-    title "{accuser}'s charge against {accused}, and {accused}'s death"
-    lead "{accuser} accused {accused} of an affair with {lover} on day {accusation.day}, and {accused} died {accusation.since death} at {death.place}."
+    title "{accuser}'s charge against {accused}, and the loss that followed"
+    lead "{accuser} accused {accused} of an affair with {lover} on day {accusation.day}, and lost {accused} {accusation.since death} at {death.place}."
     dek "{outcome}"
     beat "denied" "{denied.sentence}"
     beat "death" "{death.sentence}"
@@ -104,8 +104,8 @@ storylet "accused-then-lost" {
     outcome "remarried" "{accuser} married {new} on day {remarried.day}."
     outcome "lapsed" "{?widowed|{accuser} did not marry again.}"
     outcome "open" "{?widowed|{accuser} had not married again by day {as-of.day}.}"
-    told "a" "On day {accusation.day}, accused {d} of an affair with {l}; on day {death.day}, {d} died."
-    told "d" "On day {accusation.day}, was accused by {a} of an affair with {l}, and died on day {death.day}."
+    told "a" "Accused {d} of an affair with {l} on day {accusation.day}, and lost them within the week."
+    told "d" "Was accused by {a} of an affair with {l} on day {accusation.day}, and died within the week."
 }
 fixture "accused-then-lost" {
     event "wed" kind="wedding" day=1 { first_spouse 2; second_spouse 1; promise 0; bond 0; }
@@ -127,7 +127,7 @@ fixture "accused-then-lost" {
     expect "death" 1 2 3
     expect "unwed-death" 6 7 8
     expect "spouse-death" 10 11 12
-    expect-lead "death" "p1 accused p2 of an affair with p3 on day 10, and p2 died the next day at Town of Beginnings."
+    expect-lead "death" "p1 accused p2 of an affair with p3 on day 10, and lost p2 the next day at Town of Beginnings."
     expect-why "death" "p1 and p2 had been married since day 1."
     expect-outcome "death" day=11 standing="open" "p1 had not married again by day 11."
     expect-outcome "death" day=40 standing="settled" "p1 married p4 on day 40."

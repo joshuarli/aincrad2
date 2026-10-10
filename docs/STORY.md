@@ -560,8 +560,9 @@ ignores it, so trying a pattern leaves the world fingerprint unchanged.
 **Cards and reach.** `worldlab stories <RUN> --cards [--storylet S]` prints each card as it reads, with its tier and score;
 `worldlab stories <RUN> --cut` counts the matches and told lines that reach some surface (the page, a life story) and, for those that do not, says why
 (budget, family cap, tier, merged into the card it stands behind, outweighed by the storylet's best match).
-The page model there is the one the report is wired to: the tab's lines of what else was said hold a dozen, and the
-cards of tiers A to C compete for them with the one line each storylet without a card keeps.
+The page model there is the one the report is wired to: the cards of tiers A and B are chapters, the tab's lines of what else was said hold
+a dozen, and the cards of tier C compete for them with the one line each storylet without a card keeps. `--cut` also counts the cards
+that await something after their core by how they stand (open within the horizon, lapsed, settled).
 
 **`explain`** (`a2-cardinal story-explain <tree> <storylet>`) prints the plan: the
 trigger, each stage's access path and key, where each variable is first bound, the bound

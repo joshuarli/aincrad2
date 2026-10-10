@@ -348,9 +348,9 @@ fn a_scene_the_story_pack_tells_is_a_chapter_of_its_own_and_the_death_in_it_keep
     let told=chaptered(&saved);
     let titles:Vec<String>=told.iter().map(|chapter|plainly(&saved,&chapter.title)).collect();
     let (accuser,accused)=(name(&saved,1),name(&saved,2));
-    let story=told.iter().find(|chapter|plainly(&saved,&chapter.title)==format!("{accuser}'s charge against {accused}, and {accused}'s death")).unwrap_or_else(||panic!("the scene is a chapter: {titles:?}"));
+    let story=told.iter().find(|chapter|plainly(&saved,&chapter.title)==format!("{accuser}'s charge against {accused}, and the loss that followed")).unwrap_or_else(||panic!("the scene is a chapter: {titles:?}"));
     let said=lines(&saved,story);
-    assert!(said.iter().any(|line|line.contains(&format!("{accuser} accused {accused} of an affair with {}",name(&saved,3)))&&line.contains("died the next day")),"{said:?}");
+    assert!(said.iter().any(|line|line.contains(&format!("{accuser} accused {accused} of an affair with {}",name(&saved,3)))&&line.contains(&format!("lost {accused} the next day"))),"{said:?}");
     // The death keeps its own card, and the story links to it and does not tell the death again.
     assert!(titles.iter().any(|title|*title==format!("The death of {accused}")),"{titles:?}");
     assert_eq!(said.iter().filter(|line|line.contains(" killed ")||line.contains(" fell to ")).count(),0,"{said:?}");
