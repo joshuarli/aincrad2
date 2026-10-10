@@ -1,0 +1,137 @@
+pack "telling"
+
+// The words of a motive digest: two to four sentences that say why an event happened from what the record holds.
+// A sentence is told only where the record has the evidence for it; none of these is a fallback.
+
+// The event that began it, and the events that came of it. The event is told by its own sentence, led by a name, so it
+// follows the comma in lower case when it is not.
+template "motive-trigger" { text "On day {day}, {cause}." }
+template "motive-trigger-next-day" { text "The day before, {cause}." }
+template "motive-trigger-same-day" { text "Earlier that day, {cause}." }
+template "motive-effect" { text "On day {day}, {effect}." }
+template "motive-effect-next-day" { text "The next day, {effect}." }
+template "motive-effect-same-day" { text "Later that day, {effect}." }
+
+// A plan carried out: the goal it served, when it was taken up, what it was chosen for.
+template "motive-goal" { text "{who} had been after {goal} since day {day}." }
+template "motive-chose" { text "{who} chose to {method} because {for}." }
+template "motive-chose-though" { text "{who} chose to {method} because {for}, though {against}." }
+template "motive-because" { text "They had {for}." }
+template "motive-because-though" { text "They had {for}, though {against}." }
+
+// An act driven by what the person is and what they remember: the clauses follow the name.
+template "motive-acted" { text "{who} {for}." }
+template "motive-acted-though" { text "{who} {for}, though {against}." }
+
+// A reply: the proposal that was answered.
+template "motive-asked" { text "{asker} had put {promise} to {asked} on day {day}." }
+template "motive-promised" { text "{asker} had promised {asked} {promise} on day {day}." }
+
+// What a trait of the person says of why. A line for a trait is its own, in the words of its nature; a trait with none says what it is.
+template "want-trait" { text "is {trait}" }
+template "want-trait-against" { text "their {trait} weighed against it" }
+template "want-trait-light-fingered" { text "is light-fingered and lifts things when the hand can go unseen, for the having of them" }
+template "want-trait-evil" { text "is evil, and harming others costs them no inward strain" }
+template "want-trait-vain" { text "is vain and wants a name, weighing who will hear what they did" }
+template "want-trait-sociability" { text "likes company" }
+template "want-trait-against-sociability" { text "is not one to seek company" }
+template "want-trait-boldness" { text "is bold" }
+template "want-trait-against-boldness" { text "is not bold" }
+template "want-trait-ambition" { text "is ambitious" }
+template "want-trait-against-ambition" { text "has little ambition" }
+template "want-trait-loyalty" { text "is loyal" }
+template "want-trait-against-loyalty" { text "holds loyalty dear" }
+
+// What a person remembers of another, by the kind of memory; and when the kind is not told, only which side it was on.
+template "want-memory-sour" { text "held a grudge against {other}" }
+template "want-memory-warm" { text "thought well of {other}" }
+template "want-memory-saved" { text "remembered {other} saving their life on day {day}" }
+template "want-memory-abandoned" { text "remembered {other} running and leaving them on the ground on day {day}" }
+template "want-memory-spared" { text "remembered {other} sparing them on day {day}" }
+template "want-memory-treated-me" { text "remembered {other} tending their wounds on day {day}" }
+template "want-memory-commitment-broken" { text "remembered {other} breaking faith on day {day}" }
+template "want-memory-commitment-kept" { text "remembered {other} keeping their word on day {day}" }
+template "want-memory-refused-my-proposal" { text "remembered {other} turning them down on day {day}" }
+template "want-memory-misinformed-me" { text "remembered {other} giving them bad word on day {day}" }
+template "want-memory-loot-envy" { text "still resented how {other} had shared out the spoils" }
+template "want-memory-last-attack-envy" { text "still resented {other} taking the last blow" }
+template "want-memory-confided" { text "remembered {other} confiding in them on day {day}" }
+template "want-memory-party-member-died" { text "remembered {other} dying beside them on day {day}" }
+template "want-memory-boss-clear" { text "remembered standing with {other} when the boss fell on day {day}" }
+template "want-memory-killed-friend" { text "remembered {other} killing a friend on day {day}" }
+template "want-memory-hosted-me" { text "remembered {other}'s hospitality on day {day}" }
+template "want-memory-taught-me" { text "remembered {other} teaching them on day {day}" }
+template "want-memory-fed-me" { text "remembered {other} feeding them on day {day}" }
+
+// The same in a list of what counted for a choice ("because ...").
+template "clause-memory-sour" { text "they held a grudge against {other}" }
+template "clause-memory-warm" { text "they thought well of {other}" }
+template "clause-memory-saved" { text "{other} had saved their life on day {day}" }
+template "clause-memory-abandoned" { text "{other} had run and left them on the ground on day {day}" }
+template "clause-memory-commitment-broken" { text "{other} had broken faith with them on day {day}" }
+template "clause-memory-refused-my-proposal" { text "{other} had turned them down on day {day}" }
+template "clause-trait" { text "they were {trait}" }
+template "clause-appeal" { text "{other} had put it to them" }
+
+// A belief the act rested on, by the kind of fact. {about} is the fact in words and {value} what was believed of it.
+template "want-belief" { text "believed {about} to be {value}" }
+template "want-belief-deed" { text "had learned {about}" }
+template "want-belief-zone-danger" { text "took the danger of the place for {value}" }
+template "want-appeal" { text "went by how {other} put it" }
+template "want-condition" { text "was {condition}" }
+
+// Why a promise went unmet, as the promise's own record says.
+template "want-broken-no-show" { text "{who} was not there when it fell due" }
+template "want-broken-goods-unavailable" { text "{who} did not have the goods when it fell due" }
+template "want-broken-insufficient-col" { text "{who} could not pay what it called for" }
+template "want-broken-left-early" { text "{who} left before it was done" }
+
+// What the choice was set against: the best other course, how near it ran, what tipped it. {tipped} may be empty.
+template "alt-clear" { text "The next best course, to {method}, was well behind.{tipped}" }
+template "alt-close" { text "It was close: to {method} looked almost as good.{tipped}" }
+template "alt-held" { text "To {method} looked a little better, but a course already under way is kept unless another is clearly better.{tipped}" }
+template "alt-tipped" { text " What tipped it was that {term}." }
+template "alt-career" { text "The best other way of getting by was {career}." }
+template "alt-promise-lost" { text "{who} put going to {method} ahead of it: keeping the promise weighed less." }
+template "alt-promise-weighed" { text "{who} meant to keep it and weighed it above going to {method}, yet it went unmet." }
+
+// The circumstance an act was done in, from the event's own fields and its ledger.
+template "opportunity-theft-unseen" { text "Nobody was watching in {place}." }
+template "opportunity-theft-seen" { text "{count} people were watching in {place}." }
+
+// What a person had been to the one they react to, by the bond that passed between them.
+template "motive-tie-befriended" { text "{who} and {other} had been friends since day {day}." }
+template "motive-tie-hunted-with" { text "{who} and {other} had hunted in one party since day {day}." }
+template "motive-tie-saved-by" { text "{other} had saved {who} on day {day}." }
+template "motive-tie-saved" { text "{who} had saved {other} on day {day}." }
+template "motive-tie-left-behind-by" { text "{other} had run and left {who} on the ground on day {day}." }
+template "motive-tie-left-behind" { text "{who} had run and left {other} on the ground on day {day}." }
+template "motive-tie-traded" { text "{who} and {other} had traded fairly on day {day}." }
+template "motive-tie-kept-word-to" { text "{who} had kept their word to {other} on day {day}." }
+template "motive-tie-word-kept-by" { text "{other} had kept their word to {who} on day {day}." }
+template "motive-tie-broke-word-to" { text "{who} had broken faith with {other} on day {day}." }
+template "motive-tie-word-broken-by" { text "{other} had broken faith with {who} on day {day}." }
+template "motive-tie-moved-in-with" { text "{who} had taken a room with {other} on day {day}." }
+template "motive-tie-joined-by" { text "{other} had taken a room with {who} on day {day}." }
+template "motive-tie-tended" { text "{who} had tended {other}'s wounds on day {day}." }
+template "motive-tie-tended-by" { text "{other} had tended {who}'s wounds on day {day}." }
+template "motive-tie-wed" { text "{who} and {other} had married on day {day}." }
+template "motive-tie-intimate" { text "{who} and {other} had shared a private hour on day {day}." }
+template "motive-tie-date-kept" { text "{who} and {other} had kept a date on day {day}." }
+template "motive-tie-steadied" { text "{who} had put heart back into {other} on day {day}." }
+template "motive-tie-steadied-by" { text "{other} had put heart back into {who} on day {day}." }
+template "motive-tie-kept-company" { text "{who} and {other} had kept company on day {day}." }
+template "motive-tie-taught" { text "{who} had taught {other} a recipe on day {day}." }
+template "motive-tie-taught-by" { text "{other} had taught {who} a recipe on day {day}." }
+template "motive-tie-named-heir" { text "{who} had named {other} their heir on day {day}." }
+template "motive-tie-named-heir-by" { text "{other} had named {who} their heir on day {day}." }
+template "motive-tie-misled-by" { text "{other} had given {who} word that proved wrong on day {day}." }
+template "motive-tie-turned-away" { text "{who} had turned {other} away on day {day}." }
+template "motive-tie-turned-away-by" { text "{other} had turned {who} away on day {day}." }
+
+// What befell someone: the plan they were on, said as the circumstance and never as the reason.
+template "befell-doing" { text "{who} had set out to {method}." }
+
+// The condition a rule counted.
+template "settled-rent-missed" { text "{who} had {amount} col of rent to pay and did not have it." }
+template "settled-evicted" { text "{who} had missed {times} rents running." }

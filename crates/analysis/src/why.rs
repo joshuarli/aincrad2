@@ -5,8 +5,8 @@
 //! replaying it with tracing on. A history keeps the scoring of the decisions it links
 //! to, cut down to the few best options and their heaviest terms (`Decision`), and reads
 //! the rest from the chronicle and the world. Nothing here replays anything.
-use a2_base::{SimTime,ids::{ConsiderationId,EventId,FightId,ItemKindId,LocationId,MethodId,MonsterId,PlayerId}};
-use a2_content::{Content,runtime::{ChronicleName,FactName}};
+use a2_base::{SimTime,ids::{CommitmentId,ConsiderationId,EventId,FightId,ItemKindId,LocationId,MethodId,MonsterId,PlayerId}};
+use a2_content::{Content,runtime::{ChronicleName,FactName},telling::Frame};
 use a2_protocol::{Action,ReasonRef};
 use a2_sim::state::{ChronicleEvent,DecisionRecord,FactKey,Life,Source};
 use a2_sim::World;
@@ -33,6 +33,9 @@ impl Believed {
 /// How the method in hand stood against the best other when the decision was made.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct Held {pub current:i32,pub alternative:i32,pub inertia:i32,pub protected:bool,pub retained:bool}
+/// A promise a decision weighed keeping against the best other course while it was due.
+#[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
+pub struct Owed {pub commitment:CommitmentId,pub keep:i32,pub alternative:i32}
 /// One decision as a history keeps it.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct Decision {
@@ -48,6 +51,8 @@ pub struct Decision {
     /// The ways of living scored, best first.
     pub careers:Vec<Scored>,
     pub beliefs:Vec<Believed>,
+    /// The promises that were due and what keeping each scored against the best other course.
+    pub owed:Vec<Owed>,
 }
 fn best(candidates:&[a2_sim::agent::CandidateScore],keep:usize,must:Option<u16>)->Vec<Scored> {
     let mut ranked:Vec<&a2_sim::agent::CandidateScore>=candidates.iter().collect();
@@ -72,7 +77,8 @@ impl Decision {
             beliefs:record.beliefs.iter().map(|used|{
                 let (told_by,read,hops,learned)=match &used.held {Some((source,hops,learned))=>(match source {Source::Told(by)=>Some(*by),_=>None},matches!(source,Source::Book(_)),*hops,Some(*learned)),None=>(None,false,0,None)};
                 Believed {key:used.key,value:used.value,truth:used.truth,told_by,read,hops,learned}
-            }).collect()}
+            }).collect(),
+            owed:trace.obligations.iter().filter(|score|score.due).map(|score|Owed {commitment:score.commitment,keep:score.keep,alternative:score.alternative}).collect()}
     }
     /// The option that was chosen, where it is among those kept.
     pub fn chosen(&self)->Option<&Scored> {self.method.and_then(|method|self.options.iter().find(|option|option.id==method.0))}
@@ -118,9 +124,14 @@ pub fn decision_maker(content:&Content,event:&ChronicleEvent)->Option<PlayerId> 
     }
     None
 }
+/// Who weighed the choice an event came of: the one the kind names as its decider, and for a
+/// reply to a proposal or a demand, the one who replied.
+pub fn weigher(world:&World,event:&ChronicleEvent)->Option<PlayerId> {
+    decision_maker(&world.content,event).or_else(||(world.telling.frame(event.kind)==Some(Frame::Answered)).then(||event.actors.first().copied()).flatten())
+}
 /// The stretch that holds the decision behind an event, where the event records one.
-pub fn want_for(content:&Content,event:&ChronicleEvent)->Option<Want> {
-    Some(Want {player:decision_maker(content,event)?,from:SimTime(event.time.0.saturating_sub(reach(content))),to:event.time})
+pub fn want_for(world:&World,event:&ChronicleEvent)->Option<Want> {
+    Some(Want {player:weigher(world,event)?,from:SimTime(event.time.0.saturating_sub(reach(&world.content))),to:event.time})
 }
 /// The stretches that hold what led to each death of a world.
 pub fn want_deaths(world:&World)->Vec<Want> {
@@ -141,11 +152,15 @@ impl Decisions {
     pub fn between(&self,player:PlayerId,from:SimTime,to:SimTime)->Vec<&Decision> {self.by[player.index()].iter().filter(|decision|decision.time>=from&&decision.time<=to).collect()}
     /// The decision an event came of, for an event that records one: its decider's last
     /// one made before the event was recorded, where that lies within reach of it.
-    pub fn behind(&self,content:&Content,event:&ChronicleEvent)->Option<&Decision> {
-        let own=&self.by[decision_maker(content,event)?.index()];
+    pub fn behind(&self,content:&Content,event:&ChronicleEvent)->Option<&Decision> {self.last_of(decision_maker(content,event)?,content,event)}
+    /// The last decision a person made before an event was recorded, where it lies within reach of it.
+    pub fn last_of(&self,player:PlayerId,content:&Content,event:&ChronicleEvent)->Option<&Decision> {
+        let own=&self.by[player.index()];
         let at=own.partition_point(|decision|decision.recorded<=event.id.0);
         own[..at].last().filter(|decision|decision.time<=event.time&&decision.time.0+reach(content)>=event.time.0)
     }
+    /// Someone's kept decisions, in the order they were made.
+    pub fn of(&self,player:PlayerId)->&[Decision] {&self.by[player.index()]}
 }
 
 /// What one of those with the dead did in the fight that killed them.
@@ -251,7 +266,7 @@ mod tests {
 
     fn scored(id:u16,utility:i32,terms:&[(u16,i32)])->Scored {Scored {id,utility,allowed:true,terms:terms.iter().map(|(id,weight)|(ConsiderationId(*id),*weight)).collect()}}
     fn decision(player:u32,time:u32,recorded:u32)->Decision {
-        Decision {time:SimTime(time),player:PlayerId(player),recorded,method:Some(MethodId(1)),action:Action::Explore,options:vec![scored(2,900,&[(0,500)]),scored(1,850,&[(0,300),(4,400)])],open:2,held:Some(Held {current:850,alternative:900,inertia:100,protected:false,retained:true}),careers:Vec::new(),beliefs:Vec::new()}
+        Decision {time:SimTime(time),player:PlayerId(player),recorded,method:Some(MethodId(1)),action:Action::Explore,options:vec![scored(2,900,&[(0,500)]),scored(1,850,&[(0,300),(4,400)])],open:2,held:Some(Held {current:850,alternative:900,inertia:100,protected:false,retained:true}),careers:Vec::new(),beliefs:Vec::new(),owed:Vec::new()}
     }
 
     #[test]

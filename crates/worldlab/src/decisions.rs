@@ -26,7 +26,7 @@ pub fn path(root:&Path)->PathBuf {root.join("decisions.bin")}
 /// The stretches of decisions this run's page links to: before each death, then behind each line.
 pub fn wanted(saved:&SavedRun)->Vec<Want> {
     let mut wants=why::want_deaths(&saved.world);
-    let mut lines:Vec<Want>=crate::report::explained(saved).into_iter().filter_map(|event|why::want_for(&saved.content,&saved.world.chronicle[event.index()])).collect();
+    let mut lines:Vec<Want>=crate::report::explained(saved).into_iter().filter_map(|event|why::want_for(&saved.world,&saved.world.chronicle[event.index()])).collect();
     lines.sort();lines.dedup();
     wants.extend(lines);wants
 }
