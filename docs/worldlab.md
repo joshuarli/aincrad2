@@ -1195,6 +1195,12 @@ widow first, and there is no list of every name.
 
 ### The stories of a tab
 
+Events are joined into scenes by what the record says: one outing at one place, one promise, and the
+causes an event cites, wherever each happened and within the scene's reach in time (a cause that is only
+bookkeeping, such as the fight a death cites, stands for the told events its own record names at the same place).
+What follows a death joins it through the death it cites, for the aftermath window. One edge bridges what a record
+leaves out, one person at one place in one minute, and `worldlab episodes` counts what each edge was needed for.
+
 A story is folded before it is told (`analysis::episodes`). One person's nerve
 breaking (or holding) again and again over a story is one line with its count, its
 days, what tipped them and what it left; a lord changing form is one line however

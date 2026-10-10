@@ -116,10 +116,9 @@ template "item-transferred-destination-2" { text "was destroyed in the hands of"
 template "item-transferred-destination-3" { text "was put away in a home by" }
 template "item-transferred-destination-4" { text "changed hands with a company through" }
 
-// A wound whose cause the record does not hold is read against the nearest earlier fight of the same person. The sentence says
-// so only when a clash between people adds who the wounded one was set against; the note is for a chip that marks it a reading.
-template "inferred-cause" { text "Probably after {cause}; read from the record, not recorded as the cause." }
-template "inferred-cause-clash" { text ", after a clash with {others}" }
+// A wound cites the fight, duel or trap it came of. The sentence says whom the wounded one was set against only when a clash
+// between people adds it; a fight with the same company would restate what the sentence already says.
+template "wound-clash" { text ", after a clash with {others}" }
 template "duel-terms-0" { text "a duel to first blood" }
 template "duel-terms-1" { text "a duel to half strength" }
 template "duel-terms-2" { text "a duel to the death" }

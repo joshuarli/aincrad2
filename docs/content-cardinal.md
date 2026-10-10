@@ -865,10 +865,9 @@ A kind's sentence (`content/rules/telling/`) says what its event records. The ru
   is said as four names and a count.
 - **Reasons** are the clauses of `reason-*`; a cause that is an earlier event reads as that event's own
   sentence (`reason-cause`), a belief as what it was a belief of (`reason-belief-told`), a promise as its terms
-  (`reason-promise`). A wound whose cause the record does not hold is read against the nearest earlier duel
-  or fight of the same person within the hour. The sentence says only whom the wounded one was set against, when
-  a clash between people tells it (`inferred-cause-clash`); `inferred-cause` is the note a page marks as a reading,
-  not a record (`history::inferred_note`). It is a read-side guess that a recorded cause replaces.
+  (`reason-promise`). A wound cites the fight, duel or trap it came of. The sentence says only whom the wounded
+  one was set against, when a clash between people tells it (`wound-clash`); a wound that cites nothing is told
+  with no cause, and nothing is read against the nearest fight.
 - Rewording a sentence changes the telling pack's fingerprint and never the world pack's.
 
 ## 8. Overlays (A/B experiments)

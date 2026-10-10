@@ -3,7 +3,7 @@
 //! there when the lord fell.
 use a2_base::SimTime;
 use a2_base::calibration::storytelling as tuning;
-use a2_base::ids::{BossId, EventId, ItemId, LocationId, PlayerId};
+use a2_base::ids::{BossId, EventId, ItemKindId, LocationId, PlayerId};
 use a2_content::Content;
 use a2_content::runtime::ChronicleName;
 use a2_sim::World;
@@ -20,8 +20,8 @@ pub struct Fall {
     pub company: Vec<PlayerId>,
     /// The one who struck the last blow, with the event that records it.
     pub struck: Option<(PlayerId, EventId)>,
-    /// What the last blow took from the lord.
-    pub reward: Option<ItemId>,
+    /// What kind of thing the last blow took from the lord.
+    pub reward: Option<ItemKindId>,
     /// Who died in the room in the fight, in the order they died, with the event that records each death.
     pub fell: Vec<(PlayerId, EventId)>,
     /// Who broke from the fight or left a companion on the ground, ascending.
@@ -56,7 +56,7 @@ pub fn fall_at(world: &World, content: &Content, at: usize) -> Option<Fall> {
     let (mut fell, mut ran): (Vec<(PlayerId, EventId)>, Vec<PlayerId>) = (Vec::new(), Vec::new());
     for recorded in world.chronicle[first..=at].iter().filter(|recorded| recorded.location == clear.location) {
         match name(recorded) {
-            Some(ChronicleName::LastAttack) if u16::try_from(recorded.value).ok().map(BossId) == Some(boss) => struck = recorded.actors.first().map(|who| (*who, recorded.id)),
+            Some(ChronicleName::LastAttack) if u16::try_from(recorded.value).ok().map(BossId) == Some(boss) => { struck = recorded.actors.first().map(|who| (*who, recorded.id)); reward = recorded.item.and_then(|item| world.items.get(item.index())).map(|piece| piece.kind); }
             Some(ChronicleName::Death) => if let Some(dead) = recorded.actors.first().filter(|dead| company.contains(dead)) { if fell.iter().all(|(known, _)| known != dead) { fell.push((*dead, recorded.id)); } },
             // The one who ran is the fugitive, or the deserter of a pair; the other is the one left behind.
             Some(ChronicleName::Flight) => if let Some(runner) = recorded.actors.first().filter(|runner| company.contains(runner)) { ran.push(*runner); },

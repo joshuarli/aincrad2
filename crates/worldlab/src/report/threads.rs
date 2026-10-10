@@ -356,7 +356,7 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter,st
         let name=tab.saved.content.runtime.chronicle_name(beat.lead_kind);
         // A lost fight of someone who is the only one who died in it is the death told again, and "company" would be false of one person.
         let the_death_again=name==Some(ChronicleName::FightCollapse)&&beat.roster.iter().all(|who|dead.contains(who));
-        beat.place==place&&!matches!(rule.role,Role::Death|Role::Aftermath {..})&&!beat.events.iter().all(|id|covered.contains(id))&&name!=Some(ChronicleName::BossSurprise)&&!the_death_again
+        beat.place==place&&!matches!(rule.role,Role::Death|Role::Aftermath)&&!beat.events.iter().all(|id|covered.contains(id))&&name!=Some(ChronicleName::BossSurprise)&&!the_death_again
     }).collect();
     if rest.is_empty() {return;}
     rest.sort_by_key(|beat|told_order(beat));
@@ -400,7 +400,7 @@ pub(super) fn chapters(tab:&Tab,stories:Vec<Story>)->(Vec<Chapter>,Claimed) {
         if cards.iter().any(|one|one.index==index)||!told_here(tab,thread.turning)||matches!(thread.shape,Shape::Death {..}) {continue;}
         let in_a_story=|beat:&Beat|beat.kind!=BeatKind::Story&&tab.told.hits.iter().any(|hit|beat.events.iter().any(|id|hit.evidence.contains(id)));
         let untold=thread.beats.iter().filter(|beat|!in_a_story(beat)).filter_map(|beat|clip(tab,beat))
-            .filter(|beat|beat.events.iter().all(|id|!claimed.contains_key(id))&&!matches!(told.rules.kinds[beat.lead_kind.index()].role,Role::Aftermath {..}))
+            .filter(|beat|beat.events.iter().all(|id|!claimed.contains_key(id))&&!matches!(told.rules.kinds[beat.lead_kind.index()].role,Role::Aftermath))
             .max_by_key(|beat|(beat.score,std::cmp::Reverse(beat.lead)));
         let Some(beat)=untold else {continue;};
         candidates.push(Candidate {worth:thread.score,text:beat_text(tab,&beat,&|hit|story_words(tab,hit)),evidence:beat.events.iter().copied().take(CHIPPED).collect(),story:false,events:beat.events.clone(),beat:Some(beat)});
@@ -477,7 +477,7 @@ fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&
         if lines.len()>=HEADLINES {break;}
         let thread=&told.episodes.threads[index];
         let turning=event(thread.turning);
-        if taken.contains(&thread.turning)||world.telling.stakes(turning.kind)<tuning::HEADLINE_STAKES||left_to_a_story(tab,thread)||matches!(told.rules.kinds[turning.kind.index()].role,Role::Aftermath {..}) {continue;}
+        if taken.contains(&thread.turning)||world.telling.stakes(turning.kind)<tuning::HEADLINE_STAKES||left_to_a_story(tab,thread)||matches!(told.rules.kinds[turning.kind.index()].role,Role::Aftermath) {continue;}
         // The telling pack's family of the kind, or the kind itself.
         let family={let known=world.telling.family(turning.kind);if known.is_empty() {content.chronicle_kinds[turning.kind.index()].name.clone()} else {known.to_owned()}};
         let count=families.entry(family).or_default();
@@ -503,7 +503,7 @@ fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&
         let turning=event(thread.turning);
         let Some(who)=turning.actors.first().copied() else {continue;};
         if taken.contains(&thread.turning)||claimed.contains_key(&thread.turning)||world.telling.stakes(turning.kind)<tuning::HEADLINE_STAKES||left_to_a_story(tab,thread)||!world.players[who.index()].is_alive()||people.iter().any(|(known,..)|*known==who) {continue;}
-        if matches!(told.rules.kinds[turning.kind.index()].role,Role::Aftermath {..}|Role::Death) {continue;}
+        if matches!(told.rules.kinds[turning.kind.index()].role,Role::Aftermath|Role::Death) {continue;}
         let words=turning_words(tab,thread);
         if lines.iter().any(|(text,_)|text.starts_with(&words))||people.iter().any(|(_,_,known)|*known==words) {continue;}
         let count=kinds.entry(turning.kind).or_default();
@@ -551,7 +551,7 @@ pub(super) fn gazette(tab:&Tab,claimed:&Claimed)->Option<Chapter> {
     for (at,recorded) in world.chronicle.iter().enumerate().rev().take_while(|(_,recorded)|recorded.time.day()>=from) {
         if !tab.tells(recorded.time)||content.locations[recorded.location.index()].kind!=LocationKind::Town||repeats[at]||everyday(recorded.kind)||NOT_NEWS.contains(&content.chronicle_kinds[recorded.kind.index()].name.as_str()) {continue;}
         let rule=&tab.told.rules.kinds[recorded.kind.index()];
-        if rule.bookkeeping||matches!(rule.role,Role::Aftermath {..})||claimed.events.contains(&recorded.id) {continue;}
+        if rule.bookkeeping||matches!(rule.role,Role::Aftermath)||claimed.events.contains(&recorded.id) {continue;}
         let worth=reckoning.parts(at).total();
         if worth>0 {days.entry((recorded.time.day(),recorded.location)).or_default().push((worth,recorded.id));}
     }

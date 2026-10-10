@@ -104,6 +104,7 @@ template "front-banner-free" { text "Nobody was lost taking it." }
 // How a lord fell, told from the fight and not from the list of those who went in: who struck the last blow, then who fell in the
 // room, who ran and who stood to the end.
 template "fall-alone" { text "{who} brought down {boss} at {loc} alone." }
+template "fall-alone-took" { text "{who} brought down {boss} at {loc} alone and took {piece}." }
 template "fall-led-struck" { text "{leader} led the company that brought down {boss} at {loc}, and struck the last blow." }
 template "fall-struck" { text "{striker} struck the last blow and brought down {boss} at {loc}, in the company {leader} led." }
 template "fall-led" { text "{leader} led the company that brought down {boss} at {loc}." }

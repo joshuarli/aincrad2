@@ -365,7 +365,9 @@ impl<'a> Ctx<'a> {
         let id=story.player;
         let reckoning=self.notability();
         // What they are remembered for is the most notable thing told of their life apart from its end.
-        let known=self.biographies.lines(id).iter().filter(|line|line.evidence.iter().all(|event|*event!=story.event)).max_by_key(|line|line.evidence.iter().map(|event|reckoning.parts(event.index()).total()).max().unwrap_or(0));
+        // The line that counts the turns a life had no room to tell one by one is a tally and not a deed to be remembered for.
+        let tally_opens=self.saved.world.telling.template("biography-rest").map(|rest|rest.text.split('{').next().unwrap_or_default().to_owned()).filter(|opening|!opening.is_empty());
+        let known=self.biographies.lines(id).iter().filter(|line|line.evidence.iter().all(|event|*event!=story.event)&&!tally_opens.as_ref().is_some_and(|opening|line.text.starts_with(opening.as_str()))).max_by_key(|line|line.evidence.iter().map(|event|reckoning.parts(event.index()).total()).max().unwrap_or(0));
         let parts=vec![match known {
             Some(line)=>self.say_html("obit-known",&[("{line}",self.told(&line.text,&line.mentions))]),
             None=>self.say_html("obit-unknown",&[]),

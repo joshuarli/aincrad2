@@ -38,23 +38,16 @@ pub fn without_reasons(template: &str) -> String { template.replace(" ({reasons}
 /// not know everyone's reasons is told the event with the ones they do know.
 pub fn sentence(world: &World, event: &ChronicleEvent, reasons: &[a2_protocol::Reason]) -> String {
     let told = recorded_sentence(world, event, reasons);
-    match inferred_cause(world, event).and_then(|cause| clash_clause(world, event, cause)) {
+    match recorded_cause(world, event).and_then(|cause| clash_clause(world, event, cause)) {
         // The clause goes before the sentence's full stop, so it reads as part of it.
         Some(clause) => match told.strip_suffix('.') { Some(bare) => format!("{bare}{clause}."), None => format!("{told}{clause}") },
         None => told,
     }
 }
 
-/// What a surface that can mark provenance says of an inferred cause: the cause as the record tells it, and that it was
-/// read from the record and not recorded as the cause. The sentence itself carries no hedge; a page puts this in a chip.
-pub fn inferred_note(world: &World, event: &ChronicleEvent) -> Option<String> {
-    let (cause, template) = inferred_cause(world, event).zip(world.told_word("inferred-cause"))?;
-    Some(template.replace("{cause}", without_reasons(&words(world, cause)).trim_end_matches('.')))
-}
-
 /// The cause of a wound, in the sentence, only where it adds someone the sentence does not name: a duel, a blow or a
 /// killing between people tells who the wounded one was set against. A fight in the same place with the same company
-/// would restate what the sentence already says, so it is left to the note.
+/// would restate what the sentence already says, so it is left unsaid.
 fn clash_clause(world: &World, event: &ChronicleEvent, cause: &ChronicleEvent) -> Option<String> {
     use a2_content::runtime::ChronicleName as Kind;
     if !matches!(world.content.runtime.chronicle_name(cause.kind), Some(Kind::Duel | Kind::DuelLost | Kind::AttackedPlayer | Kind::KilledPlayer | Kind::FriendlyFire)) { return None; }
@@ -66,7 +59,7 @@ fn clash_clause(world: &World, event: &ChronicleEvent, cause: &ChronicleEvent) -
         [first, last] => format!("{first} and {last}"),
         many => format!("{}, and {}", many[..many.len() - 1].join(", "), many[many.len() - 1]),
     };
-    Some(world.told_word("inferred-cause-clash")?.replace("{others}", &names))
+    Some(world.told_word("wound-clash")?.replace("{others}", &names))
 }
 
 /// The one a wound or a bleeding is of: the first person an injury names, and the patient of a treatment.
@@ -108,21 +101,15 @@ pub fn without_place(text: &str, place: &str) -> String {
     tidy(&text.replace(&format!(", in {place},"), "").replace(&format!(", at {place},"), "").replace(&format!(" in {place}"), "").replace(&format!(" at {place}"), ""))
 }
 
-/// The event a wound is most likely from, where the record does not say: the latest duel or
-/// fight of the same person within the hour before it. This is a guess made at reading time,
-/// and the sentence that tells it says so; a recorded cause would replace it.
-pub fn inferred_cause<'a>(world: &'a World, event: &ChronicleEvent) -> Option<&'a ChronicleEvent> {
+/// The event the record cites as the cause of a wound or a bleeding stopped: the earlier event its reasons name, a fight or a trap.
+pub fn recorded_cause<'a>(world: &'a World, event: &ChronicleEvent) -> Option<&'a ChronicleEvent> {
     use a2_content::runtime::ChronicleName as Kind;
-    const HOUR: u32 = 60;
-    let name = |event: &ChronicleEvent| world.content.runtime.chronicle_name(event.kind);
-    if !matches!(name(event), Some(Kind::LastingInjury | Kind::BleedingStopped | Kind::BleedingStoppedBy)) { return None; }
-    let hurt = hurt_of(world, event)?;
-    let at = world.chronicle.get(event.id.index()).filter(|known| known.id == event.id).map_or_else(|| world.chronicle.iter().rposition(|known| known.id == event.id), |_| Some(event.id.index()))?;
-    world.chronicle[..at].iter().rev()
-        .take_while(|earlier| earlier.time.0 + HOUR >= event.time.0)
-        .find(|earlier| earlier.actors.contains(hurt) && matches!(name(earlier), Some(
-            Kind::Duel | Kind::DuelLost | Kind::AttackedPlayer | Kind::KilledPlayer | Kind::Hunt | Kind::HuntEpisode | Kind::FightFought
-            | Kind::FightRout | Kind::FightCollapse | Kind::Flight | Kind::Abandoned | Kind::FriendlyFire | Kind::TrapSprung)))
+    use a2_protocol::ReasonRef;
+    if !matches!(world.content.runtime.chronicle_name(event.kind), Some(Kind::LastingInjury | Kind::BleedingStopped | Kind::BleedingStoppedBy)) { return None; }
+    event.reasons.iter().find_map(|reason| match reason.reference {
+        ReasonRef::Event(id) => world.chronicle.get(id.index()).filter(|known| known.id == id).or_else(|| world.chronicle.iter().rfind(|known| known.id == id)),
+        _ => None,
+    })
 }
 
 /// A reason by what it was, in the telling pack's words: a consideration as the clause it is
@@ -536,27 +523,34 @@ mod tests {
         assert_eq!(world.number_words("guild-work-built", "detail", 999), None, "a figure that names nothing is told as the figure");
     }
 
+    /// The wound at `at` in the chronicle names the event at `cause` among its reasons, as the record of a real run does.
+    fn citing(world: &mut World, at: usize, cause: usize) {
+        let id = world.chronicle[cause].id;
+        world.chronicle[at].reasons = vec![a2_protocol::Reason { reference: a2_protocol::ReasonRef::Event(id), weight: 100 }];
+    }
+
     #[test]
-    fn a_wound_with_no_recorded_cause_names_who_it_was_set_against_and_keeps_the_hedge_in_a_note() {
+    fn a_wound_names_who_it_was_set_against_from_the_cause_the_record_cites_and_guesses_nothing() {
         let (content, mut world) = two_people();
-        world.chronicle = vec![of_kind(&content, "duel-lost", 0, 100, &[0, 1], 0), of_kind(&content, "bleeding-stopped", 1, 130, &[0], 80), of_kind(&content, "bleeding-stopped", 2, 400, &[0], 80), of_kind(&content, "bleeding-stopped", 3, 410, &[1], 80)];
+        world.chronicle = vec![of_kind(&content, "duel-lost", 0, 100, &[0, 1], 0), of_kind(&content, "bleeding-stopped", 1, 130, &[0], 80), of_kind(&content, "bleeding-stopped", 2, 140, &[0], 80), of_kind(&content, "bleeding-stopped", 3, 410, &[1], 80)];
+        citing(&mut world, 1, 0);
         let told = sentence(&world, &world.chronicle[1], &[]);
-        assert!(told.contains(", after a clash with Riku Sasaki") && told.ends_with('.') && !told.contains("inferred") && !told.contains("probably"), "{told}");
-        let note = inferred_note(&world, &world.chronicle[1]).expect("a duel an hour before is a likely cause");
-        assert!(note.contains("Riku Sasaki") && note.contains("not recorded"), "{note}");
-        // Beyond the hour, or of someone who was not in a fight, nothing is guessed.
-        assert!(!sentence(&world, &world.chronicle[2], &[]).contains("clash") && inferred_note(&world, &world.chronicle[2]).is_none());
-        let other = sentence(&world, &world.chronicle[3], &[]);
-        assert!(other.contains("Riku Sasaki") && !other.contains("clash"), "{other}");
+        let (_, clash) = told.split_once(", after a clash with ").unwrap_or_else(|| panic!("a duel the record cites is a clash: {told}"));
+        assert!(clash.ends_with('.') && !told.contains("inferred") && !told.contains("probably"), "{told}");
+        assert!(clash.starts_with(world.player_name(PlayerId(0))) || clash.starts_with(world.player_name(PlayerId(1))), "it names one of the two who fought: {told}");
+        // A wound that cites nothing is not tied to the duel an hour before it: nothing is guessed.
+        assert!(!sentence(&world, &world.chronicle[2], &[]).contains("clash") && recorded_cause(&world, &world.chronicle[2]).is_none());
+        assert!(!sentence(&world, &world.chronicle[3], &[]).contains("clash"), "a wound of someone else that cites nothing is told plainly");
     }
 
     #[test]
     fn a_wound_after_a_fight_in_the_same_place_does_not_restate_the_fight_in_its_sentence() {
         let (content, mut world) = two_people();
         world.chronicle = vec![of_kind(&content, "fight-fought", 0, 100, &[0, 1], 0), of_kind(&content, "bleeding-stopped", 1, 130, &[0], 80)];
+        citing(&mut world, 1, 0);
         let told = sentence(&world, &world.chronicle[1], &[]);
         assert!(!told.contains("fought") && !told.contains("after"), "{told}");
-        assert!(inferred_note(&world, &world.chronicle[1]).is_some_and(|note| note.contains("fought")), "the note still carries the fight");
+        assert!(recorded_cause(&world, &world.chronicle[1]).is_some_and(|cause| cause.id == world.chronicle[0].id), "the recorded cause is the fight");
     }
 
     #[test]

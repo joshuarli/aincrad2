@@ -299,6 +299,19 @@ fn a_run_of_breaks_is_one_line_with_its_count_and_a_death_names_its_spouse_and_c
 }
 
 #[test]
+fn a_death_that_cites_its_fight_is_told_as_a_death_by_what_killed_them_and_not_as_the_fight() {
+    let mut saved=recorded(&[("fight-fought",&[1,2],at(5,9,0)),("death",&[1],at(5,9,5))]);
+    let fight=saved.world.chronicle[0].id;
+    saved.world.chronicle[1].reasons=vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(fight),weight:100}];
+    let told=chaptered(&saved);
+    let said=lines(&saved,card_of(&told,&saved,1));
+    let monster=&saved.content.monsters[0].name;
+    let article=if a2_base::prose::takes_an(monster) {"an"} else {"a"};
+    assert!(said[0].starts_with(&format!("{} fell to {article} {monster} in ",name(&saved,1)))&&said[0].contains("at 09:05 on day 5"),"{}",said[0]);
+    assert!(!said[0].contains(" fought "),"the fight a death cites says where it was fought and not what killed them: {}",said[0]);
+}
+
+#[test]
 fn marches_mustered_on_one_boss_are_one_line_that_says_how_many_never_set_out_and_which_took_it() {
     use a2_analysis::ties::{RaidCompany,RaidOutcome};
     use a2_base::ids::{BossId,RaidId};

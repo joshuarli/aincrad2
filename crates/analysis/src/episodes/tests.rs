@@ -23,8 +23,8 @@ const JOINED: u16 = 16;
 fn rules() -> Rules {
     let mut kinds = vec![KindRule::PLAIN; 17];
     kinds[usize::from(DEATH)] = KindRule { role: Role::Death, must_tell: true, ..KindRule::PLAIN };
-    kinds[usize::from(GRIEF)] = KindRule { role: Role::Aftermath { dead_at: 1 }, phase: Phase::Grief, ..KindRule::PLAIN };
-    kinds[usize::from(WAKE)] = KindRule { role: Role::Aftermath { dead_at: 1 }, phase: Phase::Grief, ..KindRule::PLAIN };
+    kinds[usize::from(GRIEF)] = KindRule { role: Role::Aftermath, phase: Phase::Grief, ..KindRule::PLAIN };
+    kinds[usize::from(WAKE)] = KindRule { role: Role::Aftermath, phase: Phase::Grief, ..KindRule::PLAIN };
     kinds[usize::from(STOLE)] = KindRule { role: Role::Theft, ..KindRule::PLAIN };
     kinds[usize::from(SAW)] = KindRule { role: Role::Theft, ..KindRule::PLAIN };
     kinds[usize::from(DUEL)] = KindRule { role: Role::Duel, mirror: Some(1), ..KindRule::PLAIN };
@@ -49,10 +49,12 @@ impl Chronicle {
     fn new() -> Self { Self { events: Vec::new(), quiet: Vec::new() } }
     fn put(&mut self, kind: u16, time: SimTime, place: u16, actors: &[u32], score: i64) -> EventId {
         let id = EventId(u32::try_from(self.events.len() + self.quiet.len()).unwrap());
-        self.events.push(Ev { id, time, place: LocationId(place), kind: ChronicleKindId(kind), actors: actors.iter().map(|who| PlayerId(*who)).collect(), outing: None, commitment: None, value: 0, second: None, causes: Vec::new(), score });
+        self.events.push(Ev { id, time, place: LocationId(place), kind: ChronicleKindId(kind), actors: actors.iter().map(|who| PlayerId(*who)).collect(), outing: None, commitment: None, value: 0, second: None, causes: Vec::new(), cited: false, score });
         id
     }
     fn last(&mut self) -> &mut Ev { self.events.last_mut().unwrap() }
+    /// The event just put names these earlier events as its causes.
+    fn caused_by(&mut self, causes: &[EventId]) { let last = self.last(); last.causes = causes.to_vec(); last.cited = true; }
     fn quiet(&mut self, time: SimTime, place: u16, first: u32) -> EventId {
         let id = EventId(u32::try_from(self.events.len() + self.quiet.len()).unwrap());
         self.quiet.push(Quiet { id, time, place: LocationId(place), kind: ChronicleKindId(NOISE), outing: None, first: Some(PlayerId(first)) });
@@ -68,7 +70,9 @@ fn a_death_at_ten_to_seven_is_one_scene_with_its_fight_its_grief_and_the_bookkee
     run.put(PLAIN, when, 4, &[1, 2], 300);
     let death = run.put(DEATH, when, 4, &[1], 1500);
     run.put(GRIEF, SimTime(when.0 + 1), 4, &[2, 1], 200);
+    run.caused_by(&[death]);
     run.put(GRIEF, SimTime(when.0 + 1), 4, &[3, 1], 200);
+    run.caused_by(&[death]);
     run.quiet(when, 4, 2);
     // Nothing joins it from another place or another day.
     run.put(PLAIN, at(27, 6, 54), 9, &[8, 9], 400);
@@ -87,8 +91,9 @@ fn two_who_die_in_one_raid_are_one_scene_naming_both() {
     let mut run = Chronicle::new();
     run.put(ATTEMPT, at(27, 6, 40), 4, &[1, 2, 3], 400);
     run.put(DEATH, at(27, 6, 54), 4, &[1], 1500);
-    run.put(DEATH, at(27, 7, 20), 4, &[2], 1500);
+    let second = run.put(DEATH, at(27, 7, 20), 4, &[2], 1500);
     run.put(GRIEF, at(27, 7, 21), 4, &[3, 2], 100);
+    run.caused_by(&[second]);
     for event in &mut run.events { event.outing = Some(ExpeditionId(7)); }
     let found = run.build();
     let deaths: Vec<_> = found.episodes.iter().filter(|scene| matches!(scene.shape, Shape::Death { .. })).collect();
@@ -100,11 +105,12 @@ fn two_who_die_in_one_raid_are_one_scene_naming_both() {
 fn forty_nine_mourners_are_one_beat_with_a_roster_of_forty_nine() {
     let mut run = Chronicle::new();
     let when = at(27, 6, 54);
-    run.put(DEATH, when, 4, &[0], 1500);
+    let death = run.put(DEATH, when, 4, &[0], 1500);
     for who in 1..=49 {
-        // Each grieves, and each keeps a wake on each of three nights, at other places than the death.
+        // Each grieves, and each keeps a wake on each of three nights, at other places than the death; each cites the death.
         run.put(GRIEF, SimTime(when.0 + 5 + who), 4, &[who, 0], 200);
-        for night in 1..=3 { run.put(WAKE, SimTime(when.0 + night * 600 + who), u16::try_from(who % 5).unwrap(), &[who, 0], 20); }
+        run.caused_by(&[death]);
+        for night in 1..=3 { run.put(WAKE, SimTime(when.0 + night * 600 + who), u16::try_from(who % 5).unwrap(), &[who, 0], 20); run.caused_by(&[death]); }
     }
     let found = run.build();
     assert_eq!(found.episodes.len(), 1, "everything that followed the death is its aftermath, wherever it was kept");
@@ -121,13 +127,15 @@ fn forty_nine_mourners_are_one_beat_with_a_roster_of_forty_nine() {
 fn aftermath_past_the_window_is_not_the_deaths() {
     let mut run = Chronicle::new();
     let when = at(10, 6, 0);
-    run.put(DEATH, when, 4, &[0], 1500);
+    let death = run.put(DEATH, when, 4, &[0], 1500);
     run.put(GRIEF, SimTime(when.0 + 10), 4, &[1, 0], 200);
+    run.caused_by(&[death]);
     run.put(GRIEF, SimTime(when.0 + tuning::AFTERMATH_DAYS * 1440 + 10), 9, &[2, 0], 200);
+    run.caused_by(&[death]);
     let found = run.build();
     let death = found.episodes.iter().find(|scene| matches!(scene.shape, Shape::Death { .. })).unwrap();
     assert_eq!(death.events, 2);
-    assert_eq!(found.measure.joined[4], 1, "one union was made by the aftermath edge and the late grief made none");
+    assert_eq!(found.measure.joined[1], 1, "one union was made by the recorded cause and the late grief, past the window, made none");
 }
 
 #[test]
@@ -135,7 +143,7 @@ fn three_who_saw_a_theft_are_one_crowd_of_witnesses() {
     let mut run = Chronicle::new();
     let when = at(3, 2, 15);
     let theft = run.put(STOLE, when, 2, &[5, 9], 600);
-    for witness in [1, 2, 3] { run.put(SAW, SimTime(when.0 + 1), 2, &[5, witness], 300); run.last().causes = vec![theft]; }
+    for witness in [1, 2, 3] { run.put(SAW, SimTime(when.0 + 1), 2, &[5, witness], 300); run.caused_by(&[theft]); }
     let found = run.build();
     assert_eq!(found.episodes.len(), 1);
     let scene = &found.episodes[0];
@@ -213,7 +221,7 @@ fn a_raid_called_four_times_is_four_marches_on_one_place_and_one_story() {
 }
 
 #[test]
-fn a_record_that_names_no_cause_is_bridged_by_the_scene_and_the_aftermath_and_the_bridges_are_counted() {
+fn a_record_that_names_no_cause_is_bridged_by_the_minute_and_the_bridge_is_counted() {
     let mut run = Chronicle::new();
     let when = at(5, 9, 0);
     run.put(PLAIN, when, 4, &[1, 2], 300);
@@ -221,27 +229,30 @@ fn a_record_that_names_no_cause_is_bridged_by_the_scene_and_the_aftermath_and_th
     run.put(GRIEF, SimTime(when.0 + 30), 6, &[2, 1], 200);
     run.put(PLAIN, at(6, 9, 0), 4, &[7], 100);
     let found = run.build();
-    assert_eq!(found.measure.joined, [0, 0, 0, 1, 1], "the death joined its fight by the person at the place in the minute and its grief by the window");
-    assert_eq!(found.measure.rescued, 3, "the fight, the death and the grief were each alone until a bridge joined them");
+    assert_eq!(found.measure.joined, [0, 0, 0, 1], "the death joined its fight by the person at the place in the minute; a grief that cites nothing is not the death's");
+    assert_eq!(found.measure.rescued, 2, "the fight and the death were each alone until the bridge joined them");
     let death = &found.measure.kinds[usize::from(DEATH)];
     assert_eq!((death.events, death.caused), (1, 0), "the death names no cause");
 }
 
 #[test]
-fn a_cause_at_the_same_place_within_the_scene_window_joins_and_one_elsewhere_does_not() {
+fn a_recorded_cause_joins_wherever_it_happened_but_not_days_later() {
     let mut run = Chronicle::new();
     let first = run.put(PLAIN, at(5, 9, 0), 4, &[1], 300);
-    run.put(HEARTENED, at(5, 9, 30), 4, &[2], 300);
-    run.last().causes = vec![first];
-    run.put(HEARTENED, at(5, 9, 40), 5, &[3], 300);
-    run.last().causes = vec![first];
-    run.put(HEARTENED, at(5, 13, 0), 4, &[4], 300);
-    run.last().causes = vec![first];
+    // At another place, within the hour: the record says it followed, so it is the same scene.
+    run.put(HEARTENED, at(5, 9, 50), 6, &[2], 300);
+    run.caused_by(&[first]);
+    // Days later it is another scene, however it is recorded.
+    run.put(HEARTENED, at(7, 13, 0), 4, &[3], 300);
+    run.caused_by(&[first]);
+    // Nothing is joined by being near: this one names no cause.
+    run.put(HEARTENED, at(5, 9, 40), 4, &[4], 300);
     let found = run.build();
     assert_eq!(found.episodes.len(), 3);
     assert_eq!(found.episodes.iter().map(|scene| scene.events).max(), Some(2));
     assert_eq!(found.measure.joined[1], 1);
-    assert_eq!(found.measure.kinds[usize::from(PLAIN)].causing, 1, "the first is named as the cause of three events and counted once");
+    assert_eq!(found.measure.kinds[usize::from(PLAIN)].causing, 1, "the first is named as the cause of two events and counted once");
+    assert_eq!(found.measure.kinds[usize::from(HEARTENED)].caused, 2);
 }
 
 #[test]

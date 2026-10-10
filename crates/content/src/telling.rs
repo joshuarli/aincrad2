@@ -216,7 +216,6 @@ pub const REQUIRED_TEMPLATES: &[&str] = &[
     "reason-belief-told",
     "reason-promise",
     "reason-cause",
-    "inferred-cause",
     "outing-triumph",
     "outing-good-day",
     "outing-paid-for",

@@ -12,10 +12,11 @@
 //! | series | the same person doing the same kind of thing over a whole story |
 //! | story | events a recognised story of the story program summarises |
 //!
-//! Scenes join events on tight edges only: one outing at one place, a cause and its effect at one place, one
-//! promise, one person at one place in one minute, and the aftermath of a death. Where the record leaves a gap
-//! (a death names no cause, a grief is not caused by it) the last two edges bridge it, and the count of what each
-//! edge was needed for is kept ([`Measure`]) so the gap can be judged. Scenes about the same subject join into
+//! Scenes join events on tight edges only: one outing at one place, a recorded cause and its effect (wherever each
+//! happened, near in time; a cause that is only bookkeeping, such as a fight that is just recorded, stands for the told
+//! events its own record names), one promise, and one person at one place in one minute. The last bridges what the
+//! record leaves out, and the count of what each edge was needed for is kept ([`Measure`]) so the gap can be judged.
+//! What follows a death is joined to it by the death it cites, with the aftermath window as its reach. Scenes about the same subject join into
 //! threads. The core works on [`Ev`], a small copy of what an event records, and a [`Rules`] value, and never
 //! reads a world; [`rules_of`] and [`events_of`] build both from one.
 //!
@@ -46,8 +47,10 @@ pub struct Ev {
     pub commitment: Option<CommitmentId>,
     pub value: i32,
     pub second: Option<i32>,
-    /// The earlier events its record names as its causes.
+    /// The earlier told events its record names as its causes, or that a cause it names which is bookkeeping names in its turn.
     pub causes: Vec<EventId>,
+    /// Whether its record names any cause at all, told or not.
+    pub cited: bool,
     /// What it is worth telling: the reckoning of the whole run.
     pub score: i64,
 }
@@ -73,8 +76,8 @@ pub enum Role {
     Plain,
     /// The first actor died.
     Death,
-    /// What followed the death of the actor at this place of the roles; it joins that death's scene within the aftermath window.
-    Aftermath { dead_at: u8 },
+    /// What followed a death; it cites the death in its record, and the scene of the death is told with it.
+    Aftermath,
     Theft,
     Liaison,
     Duel,
@@ -220,8 +223,8 @@ pub struct Thread {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Measure {
     pub kinds: Vec<KindMeasure>,
-    /// Unions made by each edge: outing, cause, promise, same person at one place in one minute, aftermath.
-    pub joined: [u32; 5],
+    /// Unions made by each edge: outing, cause, promise, same person at one place in one minute.
+    pub joined: [u32; 4],
     /// Events that were alone after the recorded edges and in a scene of others after the bridging ones.
     pub rescued: u32,
     pub events: u32,
@@ -236,7 +239,7 @@ pub struct KindMeasure {
     pub rescued: u32,
     pub quiet: u32,
 }
-pub const EDGE_NAMES: [&str; 5] = ["same outing and place", "cause at the same place", "same promise", "same person, place and minute", "aftermath of a death"];
+pub const EDGE_NAMES: [&str; 4] = ["same outing and place", "recorded cause", "same promise", "same person, place and minute"];
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Episodes {
@@ -278,7 +281,7 @@ pub fn build(events: &[Ev], quiet: &[Quiet], stories: &[StoryHit<'_>], rules: &R
     for event in &events {
         let kind = &mut measure.kinds[event.kind.index()];
         kind.events += 1;
-        kind.caused += u32::from(!event.causes.is_empty());
+        kind.caused += u32::from(event.cited);
     }
     let mut cited = vec![false; events.len()];
     for event in &events { for cause in &event.causes { if let Some(at) = position.get(cause) { cited[*at] = true; } } }
@@ -293,8 +296,12 @@ pub fn build(events: &[Ev], quiet: &[Quiet], stories: &[StoryHit<'_>], rules: &R
     for (at, event) in events.iter().enumerate() {
         for cause in &event.causes {
             let Some(cause_at) = position.get(cause).copied() else { continue; };
-            let cause = events[cause_at];
-            if cause.place == event.place && event.time.0.abs_diff(cause.time.0) <= SCENE && sets.join(at, cause_at, cap) { measure.joined[1] += 1; }
+            // A recorded cause joins wherever it happened: the grief at a mourner's home cites the death far away. What bounds a scene is time,
+            // so that a chain of causes does not run through the weeks. What follows a death is after it for the aftermath window, and all of
+            // it is counted whatever the scene's size.
+            let after_a_death = matches!(rules.of(event.kind).role, Role::Aftermath) && matches!(rules.of(events[cause_at].kind).role, Role::Death);
+            let (within, cap) = if after_a_death { (tuning::AFTERMATH_DAYS * DAY, usize::MAX) } else { (SCENE, cap) };
+            if event.time.0.abs_diff(events[cause_at].time.0) <= within && sets.join(at, cause_at, cap) { measure.joined[1] += 1; }
         }
         if let Some(outing) = event.outing {
             if let Some(last) = by_outing.insert((outing, event.place), at) {
@@ -308,26 +315,14 @@ pub fn build(events: &[Ev], quiet: &[Quiet], stories: &[StoryHit<'_>], rules: &R
         }
     }
     let alone_before: Vec<bool> = (0..events.len()).map(|at| sets.alone(at)).collect();
-    // The edges that bridge what the record leaves out: one person, one place, one minute; and what follows a death.
+    // The edge that bridges what the record leaves out: one person, one place, one minute.
     let mut by_minute: HashMap<(PlayerId, LocationId, SimTime), usize> = HashMap::new();
-    let mut deaths: HashMap<PlayerId, usize> = HashMap::new();
     for (at, event) in events.iter().enumerate() {
-        if matches!(rules.of(event.kind).role, Role::Death) { if let Some(dead) = event.actors.first() { deaths.insert(*dead, at); } }
-    }
-    for (at, event) in events.iter().enumerate() {
-        // What follows a death is the death's by the window alone: the mourner's other doings in that minute are not.
-        if matches!(rules.of(event.kind).role, Role::Aftermath { .. }) { continue; }
+        // What follows a death is the death's by its recorded cause: the mourner's other doings in that minute are not.
+        if matches!(rules.of(event.kind).role, Role::Aftermath) { continue; }
         for actor in event.actors.iter().take(tuning::SCENE_ACTORS) {
             if let Some(last) = by_minute.insert((*actor, event.place, event.time), at) { if sets.join(at, last, cap) { measure.joined[3] += 1; } }
         }
-    }
-    // Aftermath is never refused for the scene's size: a count of mourners must be a count of all of them.
-    for (at, event) in events.iter().enumerate() {
-        let Role::Aftermath { dead_at } = rules.of(event.kind).role else { continue; };
-        let Some(dead) = event.actors.get(usize::from(dead_at)) else { continue; };
-        let Some(death) = deaths.get(dead).copied() else { continue; };
-        let after = event.time.0.checked_sub(events[death].time.0);
-        if after.is_some_and(|after| after <= tuning::AFTERMATH_DAYS * DAY) && sets.join(at, death, usize::MAX) { measure.joined[4] += 1; }
     }
     for at in 0..events.len() {
         if alone_before[at] && !sets.alone(at) {
@@ -438,7 +433,7 @@ fn fold(list: &[&Ev], rules: &Rules) -> Vec<Beat> {
     for (at, event) in list.iter().enumerate() {
         if taken[at] { continue; }
         // What follows a death is one crowd wherever and whenever in the aftermath it came.
-        let place = if matches!(rules.of(event.kind).role, Role::Aftermath { .. }) { None } else { Some(event.place) };
+        let place = if matches!(rules.of(event.kind).role, Role::Aftermath) { None } else { Some(event.place) };
         buckets.entry((event.kind, place, rules.of(event.kind).by_value.then_some((event.value, event.second)))).or_default().push(at);
     }
     let mut keys: Vec<_> = buckets.keys().copied().collect();
