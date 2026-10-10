@@ -9,7 +9,6 @@
 use super::assets::html;
 use minijinja::context;
 use std::collections::BTreeSet;
-use std::fmt::Write;
 use a2_analysis::scales::numeral;
 use a2_analysis::things::{Came,Gone,How,ItemStory,LotCame,LotStory,LotWhat,Making,Rests,Step,What};
 use a2_base::SimTime;
@@ -21,7 +20,7 @@ use a2_sim::state::ItemInstance;
 use super::codex::Term;
 use super::sheets::{Ctx,Entry,Facts,Ref};
 use super::skeleton::Skeleton;
-use super::works::{capital,col,plural};
+use super::works::{capital,col};
 use super::{escape,proper_name,rarity_name};
 
 /// The most things a person's sheet names in one row, and the most the page's strip lists.
@@ -41,7 +40,7 @@ pub(super) struct Noted {pub(super) items:Vec<ItemStory>,pub(super) lots:Vec<Lot
 
 impl<'a> Ctx<'a> {
     fn who(&self,id:PlayerId)->String {self.mention(Ref::Player(id))}
-    fn at(&self,at:Option<LocationId>)->String {at.map_or(String::new(),|at|format!(" at {}",self.mention(Ref::Location(at))))}
+    fn at(&self,at:Option<LocationId>)->String {at.map_or(String::new(),|at|self.say_plain("things-at",&[("{place}",self.mention(Ref::Location(at)))]))}
     pub(super) fn noted(&self)->&Noted {
         self.noted.get_or_init(||{
             let (world,content)=(&self.saved.world,&self.saved.content);
@@ -59,7 +58,7 @@ impl<'a> Ctx<'a> {
         format!("{whose}'s {}",proper_name(&content.items[lot.kind.index()].name))
     }
     /// What having one of a kind of thing is called.
-    fn had(&self,kind:ItemKindId)->&'static str {match self.saved.content.items[kind.index()].kind {ItemKind::Drink=>"drank",ItemKind::Food|ItemKind::Ingredient=>"ate",_=>"used"}}
+    fn had(&self,kind:ItemKindId)->String {self.say_plain(match self.saved.content.items[kind.index()].kind {ItemKind::Drink=>"things-had-drank",ItemKind::Food|ItemKind::Ingredient=>"things-had-ate",_=>"things-had-used"},&[])}
 
     /// A making in sentences: who, where and at what, how good and why, what went in and
     /// where it came from, whose order it was, and what else the chronicle said of it.
@@ -70,23 +69,22 @@ impl<'a> Ctx<'a> {
         let (world,content)=(&self.saved.world,&self.saved.content);
         let maker=self.who(making.maker);
         let recipe=making.recipe.map(|id|&content.recipes[id.index()]);
-        let what=count.map_or_else(||"it".to_owned(),|count|format!("{count} of it"));
+        let what=count.map_or_else(||self.say_plain("things-it",&[]),|count|self.say_plain("things-some-of-it",&[("{qty}",count.to_string())]));
         let stood=recipe.is_some_and(|recipe|recipe.batch_days>0);
-        let mut out=if stood {format!("{maker} took {what} from a batch that had stood{}",self.at(at))}
-            else {format!("{maker} made {what}{}{}",self.at(at),recipe.map_or(String::new(),|recipe|format!(", at the {}",recipe.station.name())))};
-        write!(out,": {} work, grade {}.",self.grade(kind,grade),numeral(grade)).expect("string write");
+        let mut out=if stood {self.say_plain("things-made-batch",&[("{maker}",maker),("{what}",what),("{at}",self.at(at))])}
+            else {self.say_plain("things-made",&[("{maker}",maker),("{what}",what),("{at}",self.at(at)),("{station}",recipe.map_or(String::new(),|recipe|self.say_plain("things-made-station",&[("{station}",recipe.station.name().to_owned())])))])};
+        out.push_str(&self.say_plain("things-made-grade",&[("{word}",self.grade(kind,grade)),("{grade}",numeral(grade).to_string())]));
         let rules=&content.crafting;
         if let (Some(recipe),Some(reach))=(recipe,making.reach) {
             let base=content.reach_grade(reach,recipe.difficulty,0);
-            write!(out," Their {} reached {} ({reach} of 1000) in this work against the {} the recipe asks, and a grade is won for each {} over: grade {}.",self.mention(Term::Skill(recipe.craft)),
-                escape(self.scale(ScaleName::SkillProficiency).read(i32::from(reach)).word()),recipe.difficulty,rules.grade_step,numeral(base)).expect("string write");
+            out.push_str(&self.say_plain("things-reach",&[("{craft}",self.mention(Term::Skill(recipe.craft))),("{word}",escape(self.scale(ScaleName::SkillProficiency).read(i32::from(reach)).word())),("{reach}",reach.to_string()),("{difficulty}",recipe.difficulty.to_string()),("{step}",rules.grade_step.to_string()),("{grade}",numeral(base).to_string())]));
             let cap=making.main.map(|main|main.saturating_add(rules.input_bonus).min(5));
             let capped=cap.is_some_and(|cap|grade==cap&&base>cap);
             match making.main {
                 Some(main) if capped=>out.push_str(&self.say_counted("things-capped",rules.input_bonus,&[("{main}",numeral(main).to_string()),("{grade}",numeral(grade).to_string())])),
                 main=>{
-                    if grade!=base {write!(out," Where it was made moved that to grade {}.",numeral(grade)).expect("string write");}
-                    if let Some(main)=main {write!(out," Its main ingredient was grade {}.",numeral(main)).expect("string write");}
+                    if grade!=base {out.push_str(&self.say_plain("things-moved",&[("{grade}",numeral(grade).to_string())]));}
+                    if let Some(main)=main {out.push_str(&self.say_plain("things-main-grade",&[("{grade}",numeral(main).to_string())]));}
                 },
             }
         } else if recipe.is_some_and(|recipe|stood&&recipe.ages) {
@@ -95,36 +93,35 @@ impl<'a> Ctx<'a> {
         if let Some(recipe)=recipe {
             let mut goes:Vec<String>=recipe.fuel.iter().map(|(stock,amount)|format!("{amount} {}",stock.name())).chain(recipe.parts.iter().map(|(part,count)|format!("{count} {}",part.name().replace('-'," ")))).collect();
             goes.extend(recipe.keys.iter().map(|(kind,count)|format!("{count} {}",self.mention(Ref::Kind(*kind)))));
-            goes.extend(recipe.ingredients.iter().map(|(need,count)|match need {IngredientNeed::Item(kind)=>format!("{count} {}",self.mention(Ref::Kind(*kind))),IngredientNeed::AnyOf(group)=>format!("{count} of any {}",group.name())}));
-            if !goes.is_empty() {write!(out," It took {}.",goes.join(", ")).expect("string write");}
-            if let Some(of)=of {write!(out," Its main ingredient was {}.",self.mention(Ref::Lot(of))).expect("string write");}
+            goes.extend(recipe.ingredients.iter().map(|(need,count)|match need {IngredientNeed::Item(kind)=>format!("{count} {}",self.mention(Ref::Kind(*kind))),IngredientNeed::AnyOf(group)=>self.say_plain("things-of-any",&[("{count}",count.to_string()),("{group}",group.name().to_owned())])}));
+            if !goes.is_empty() {out.push_str(&self.say_plain("things-took",&[("{list}",goes.join(", "))]));}
+            if let Some(of)=of {out.push_str(&self.say_plain("things-main-lot",&[("{lot}",self.mention(Ref::Lot(of)))]));}
             // Where a key it asks for comes from, and the last time its maker, or whoever ordered it, took one.
             let taken=content.runtime.chronicle(ChronicleName::KeyTaken);
             for (key,_) in &recipe.keys {
                 let Some(def)=content.key(*key) else {continue;};
-                write!(out," {} is {}",self.mention(Ref::Kind(*key)),self.origin(def.from)).expect("string write");
+                out.push_str(&self.say_plain("things-key-origin",&[("{key}",self.mention(Ref::Kind(*key))),("{origin}",self.origin(def.from))]));
                 let took=world.chronicle.iter().take_while(|event|event.time<=time).filter(|event|Some(event.kind)==taken&&event.value==i32::from(key.0)&&event.actors.first().is_some_and(|taker|*taker==making.maker||Some(*taker)==making.customer)).last();
                 match took {
-                    Some(took)=>write!(out,"; {} had come away from {} with one on day {}.",self.who(took.actors[0]),self.mention(Ref::Location(took.location)),took.time.day()).expect("string write"),
+                    Some(took)=>out.push_str(&self.say_plain("things-key-taken",&[("{who}",self.who(took.actors[0])),("{place}",self.mention(Ref::Location(took.location))),("{day}",took.time.day().to_string())])),
                     None=>out.push('.'),
                 }
             }
         }
         if let Some(customer)=making.customer {
-            write!(out," It was made to {}'s order",self.who(customer)).expect("string write");
             match making.commission.and_then(|id|world.standing.commitments.get(id.index())).map(|order|&order.proposal) {
-                Some(a2_protocol::Proposal::Commission {materials,payment,..})=>write!(out,": they handed over {} and were to pay {}.",self.goods(materials),self.goods(payment)).expect("string write"),
-                _=>out.push('.'),
+                Some(a2_protocol::Proposal::Commission {materials,payment,..})=>out.push_str(&self.say_plain("things-order-terms",&[("{customer}",self.who(customer)),("{materials}",self.goods(materials)),("{payment}",self.goods(payment))])),
+                _=>out.push_str(&self.say_plain("things-order",&[("{customer}",self.who(customer))])),
             }
         }
         for also in &making.also {
             let event=&world.chronicle[also.index()];
             match content.runtime.chronicle_name(event.kind) {
-                Some(ChronicleName::RecipeFirst)=>write!(out," It was the first {} anyone in this world had made.",escape(&content.items[kind.index()].name)).expect("string write"),
-                Some(ChronicleName::FinestYet)=>out.push_str(" Nothing of its craft in this world had yet been as good."),
-                Some(ChronicleName::MadeRare)=>out.push_str(" It is work of a kind no shop sells."),
-                Some(ChronicleName::Masterwork)=>out.push_str(" It is a masterwork."),
-                Some(ChronicleName::ProstheticMade)=>if let Some(patient)=event.actors.get(1) {write!(out," It was fitted to {} where a part had been lost.",self.who(*patient)).expect("string write");},
+                Some(ChronicleName::RecipeFirst)=>out.push_str(&self.say_plain("things-also-first",&[("{name}",escape(&content.items[kind.index()].name))])),
+                Some(ChronicleName::FinestYet)=>out.push_str(&self.say_plain("things-also-finest",&[])),
+                Some(ChronicleName::MadeRare)=>out.push_str(&self.say_plain("things-also-rare",&[])),
+                Some(ChronicleName::Masterwork)=>out.push_str(&self.say_plain("things-also-masterwork",&[])),
+                Some(ChronicleName::ProstheticMade)=>if let Some(patient)=event.actors.get(1) {out.push_str(&self.say_plain("things-also-fitted",&[("{patient}",self.who(*patient))]));},
                 _=>{},
             }
         }
@@ -139,87 +136,83 @@ impl<'a> Ctx<'a> {
         match &step.what {
             What::Came(came)=>match came {
                 Came::Made(making)=>self.making_told(making,step.time,step.at,piece.kind,piece.grade,None,None),
-                Came::Bought {by,col:paid}=>format!("{} bought it from a shop{at} for {}.",self.who(*by),col(*paid)),
-                Came::Kit {of}=>format!("{} had it from the first day.",self.who(*of)),
-                Came::Won {by,from,claimant,fight}=>format!("It fell from {} in a fight{at}. {}{}",self.mention(Ref::Monster(*from)),
-                    if claimant==by {format!("{} did most to win it, and took it.",self.who(*by))} else {format!("{} did most to win it, and it went to {}.",self.who(*claimant),self.who(*by))},
-                    fight.map_or(String::new(),|fight|self.fight_chips(self.mention(Ref::Fight(fight))))),
-                Came::Prize {by,boss}=>format!("It was the prize for the last blow against {}: {} struck it{at}.",self.mention(Ref::Boss(*boss)),self.who(*by)),
+                Came::Bought {by,col:paid}=>self.say_plain("things-bought",&[("{who}",self.who(*by)),("{at}",at.clone()),("{col}",col(*paid))]),
+                Came::Kit {of}=>self.say_plain("things-kit",&[("{who}",self.who(*of))]),
+                Came::Won {by,from,claimant,fight}=>self.say_plain("things-won",&[("{monster}",self.mention(Ref::Monster(*from))),("{at}",at.clone()),
+                    ("{credit}",if claimant==by {self.say_plain("things-won-took",&[("{who}",self.who(*by))])} else {self.say_plain("things-won-went",&[("{claimant}",self.who(*claimant)),("{who}",self.who(*by))])}),
+                    ("{chips}",fight.map_or(String::new(),|fight|self.fight_chips(self.mention(Ref::Fight(fight)))))]),
+                Came::Prize {by,boss}=>self.say_plain("things-prize",&[("{boss}",self.mention(Ref::Boss(*boss))),("{who}",self.who(*by)),("{at}",at.clone())]),
                 Came::Reward {by,quest}=>match content.quests.get(quest.index()) {
-                    Some(quest)=>format!("{} was given it{at} for the quest {}.",self.who(*by),escape(&proper_name(&quest.name))),
+                    Some(quest)=>self.say_plain("things-reward-quest",&[("{who}",self.who(*by)),("{at}",at.clone()),("{quest}",escape(&proper_name(&quest.name)))]),
                     // An errand is told under the same kind of event, and its number names no quest.
-                    None=>format!("{} was given it{at} for an errand run.",self.who(*by)),
+                    None=>self.say_plain("things-reward-errand",&[("{who}",self.who(*by)),("{at}",at.clone())]),
                 },
-                Came::Chest {by,chest}=>format!("{} found it in {}{at}.",self.who(*by),escape(&a2_sim::life::making::chest_words(content,*chest))),
+                Came::Chest {by,chest}=>self.say_plain("things-chest",&[("{who}",self.who(*by)),("{chest}",escape(&a2_sim::life::making::chest_words(content,*chest))),("{at}",at.clone())]),
                 Came::Found {by}=>{
                     if let Some(event)=step.event.map(|id|&world.chronicle[id.index()]).filter(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::MomentFound)) {
                         let moment=&content.moments[usize::try_from(event.value).expect("moment id is nonnegative")];
-                        format!("{} kept it from {}{at}. {}",self.who(*by),escape(&moment.title),escape(&moment.describe))
-                    }else {format!("{} came on it{at}.",self.who(*by))}
+                        self.say_plain("things-moment",&[("{who}",self.who(*by)),("{title}",escape(&moment.title)),("{at}",at.clone()),("{describe}",escape(&moment.describe))])
+                    }else {self.say_plain("things-came-on",&[("{who}",self.who(*by)),("{at}",at.clone())])}
                 },
-                Came::Written {by}=>format!("{} wrote it{at}.",self.who(*by)),
-                Came::Unknown {by:Some(by)}=>format!("{} came by it; how was not kept.",self.who(*by)),
-                Came::Unknown {by:None}=>"Nothing was kept of how it came into the world.".to_owned(),
+                Came::Written {by}=>self.say_plain("things-written",&[("{who}",self.who(*by)),("{at}",at.clone())]),
+                Came::Unknown {by:Some(by)}=>self.say_plain("things-unknown-by",&[("{who}",self.who(*by))]),
+                Came::Unknown {by:None}=>self.say_plain("things-unknown",&[]),
             },
             What::Passed {from,to,how,commitment}=>{
                 let (giver,taker)=(from.map(|from|self.who(from)),self.who(*to));
-                let giver=giver.unwrap_or_else(||"Someone".to_owned());
+                let giver=giver.unwrap_or_else(||self.say_plain("things-someone",&[]));
+                let passed=|name:&str|self.say_plain(name,&[("{giver}",giver.clone()),("{taker}",taker.clone()),("{at}",at.clone())]);
                 match how {
-                    How::Sold {col:paid}=>format!("{giver} sold it to {taker} for {}{at}.",col(*paid)),
+                    How::Sold {col:paid}=>self.say_plain("things-sold",&[("{giver}",giver.clone()),("{taker}",taker.clone()),("{col}",col(*paid)),("{at}",at.clone())]),
                     How::Traded=>{
                         // What it was traded for is in the terms the two agreed.
                         let got=commitment.and_then(|id|world.standing.commitments.get(id.index())).and_then(|agreed|match &agreed.proposal {
                             a2_protocol::Proposal::Exchange {give,want,..}=>Some(if Some(agreed.created_by)==*from {want} else {give}),_=>None});
-                        format!("{giver} traded it to {taker}{at}{}.",got.map_or(String::new(),|got|format!(" for {}",self.goods(got))))
+                        self.say_plain("things-traded",&[("{giver}",giver.clone()),("{taker}",taker.clone()),("{at}",at.clone()),("{for}",got.map_or(String::new(),|got|self.say_plain("things-traded-for",&[("{goods}",self.goods(got))])))])
                     },
-                    How::Given=>format!("{giver} gave it to {taker}{at}."),
-                    How::Lent=>format!("{giver} lent it to {taker}{at}, to be given back."),
-                    How::Returned=>format!("{giver} gave it back to {taker}{at}."),
-                    How::Delivered=>format!("{giver} handed it over to {taker}{at}, the work that was asked for done."),
-                    How::ForWork=>format!("{giver} handed it to {taker}{at} to be worked on."),
+                    How::Given=>passed("things-given"),
+                    How::Lent=>passed("things-lent"),
+                    How::Returned=>passed("things-returned"),
+                    How::Delivered=>passed("things-delivered"),
+                    How::ForWork=>passed("things-for-work"),
                     How::FromTheDead {dead}=>self.say_plain("things-from-the-dead",&[("{taker}",taker),("{at}",at),("{dead}",self.who(*dead))]),
-                    How::PickedUp {since}=>format!("{taker} picked it up{at}{}.",since.map_or(String::new(),|since|format!(", where it had lain since day {}",since.day()))),
-                    How::Estate {of,col:paid}=>format!("{taker} bought it for {}{at} from the sale of what {} left.",col(*paid),self.who(*of)),
-                    How::FromGroup {group}=>format!("{taker} took it from {} store{at}.",self.mention(Ref::Group(*group))),
-                    How::FromHome=>format!("{taker} took it out of a home{at}."),
-                    How::Unknown=>match from {Some(_)=>format!("It passed from {giver} to {taker}{at}; how was not kept."),None=>format!("{taker} came to have it{at}.")},
+                    How::PickedUp {since}=>self.say_plain("things-picked-up",&[("{taker}",taker.clone()),("{at}",at.clone()),("{lain}",since.map_or(String::new(),|since|self.say_plain("things-lain",&[("{day}",since.day().to_string())])))]),
+                    How::Estate {of,col:paid}=>self.say_plain("things-estate",&[("{taker}",taker.clone()),("{col}",col(*paid)),("{at}",at.clone()),("{of}",self.who(*of))]),
+                    How::FromGroup {group}=>self.say_plain("things-from-group",&[("{taker}",taker.clone()),("{group}",self.mention(Ref::Group(*group))),("{at}",at.clone())]),
+                    How::FromHome=>passed("things-from-home"),
+                    How::Unknown=>match from {Some(_)=>passed("things-passed-unknown"),None=>passed("things-came-to-have")},
                 }
             },
-            What::Left {by,fell:true}=>format!("It lay where {} fell{at}, with nobody to carry it out.",self.who(*by)),
-            What::Left {by,fell:false}=>format!("{} left it lying{at}.",self.who(*by)),
-            What::Stored {by,group}=>format!("{} put it in {} store{at}.",self.who(*by),self.mention(Ref::Group(*group))),
+            What::Left {by,fell:true}=>self.say_plain("things-left-fell",&[("{who}",self.who(*by)),("{at}",at.clone())]),
+            What::Left {by,fell:false}=>self.say_plain("things-left",&[("{who}",self.who(*by)),("{at}",at.clone())]),
+            What::Stored {by,group}=>self.say_plain("things-stored",&[("{who}",self.who(*by)),("{group}",self.mention(Ref::Group(*group))),("{at}",at.clone())]),
             What::Stood {by,dwelling,furnishing}=>{
-                let home=dwelling.map_or_else(||"a home".to_owned(),|dwelling|escape(&content.dwellings[dwelling.index()].name));
-                if *furnishing {format!("{} stood it in {home}{at}.",self.who(*by))} else {format!("{} put it by in {home}{at}.",self.who(*by))}
+                let home=dwelling.map_or_else(||self.say_plain("things-a-home",&[]),|dwelling|escape(&content.dwellings[dwelling.index()].name));
+                self.say_plain(if *furnishing {"things-stood"} else {"things-put-by"},&[("{who}",self.who(*by)),("{home}",home),("{at}",at.clone())])
             },
             What::Destroyed {by,how}=>match how {
-                Gone::TakenApart {learned}=>format!("{} took it apart{at} to learn how it was made, and {}. It is gone.",self.who(*by),if *learned {"learned it"} else {"learned nothing"}),
-                Gone::SoldToShop {col:paid}=>format!("{} sold it to a shop{at} for {}.",self.who(*by),col(*paid)),
-                Gone::KnockedOff=>format!("It was knocked from {} in a fight{at}, and is gone.",self.who(*by)),
-                Gone::Unknown=>format!("It went out of the world in {}'s hands; how was not kept.",self.who(*by)),
+                Gone::TakenApart {learned}=>self.say_plain("things-taken-apart",&[("{who}",self.who(*by)),("{at}",at.clone()),("{learned}",self.say_plain(if *learned {"things-learned"} else {"things-learned-nothing"},&[]))]),
+                Gone::SoldToShop {col:paid}=>self.say_plain("things-sold-shop",&[("{who}",self.who(*by)),("{at}",at.clone()),("{col}",col(*paid))]),
+                Gone::KnockedOff=>self.say_plain("things-knocked-off",&[("{who}",self.who(*by)),("{at}",at.clone())]),
+                Gone::Unknown=>self.say_plain("things-gone-unknown",&[("{who}",self.who(*by))]),
             },
             What::Tempered {by,customer,plus,won,shop}=>{
-                let whose=customer.filter(|customer|customer!=by).map_or(String::new(),|customer|format!(" for {}",self.who(customer)));
-                match (shop,won) {
-                    (true,true)=>format!("{} had a shop's smith temper it to +{plus}{at}.",self.who(*by)),
-                    (true,false)=>format!("{} paid a shop's smith to temper it to +{plus}{at}, and the attempt failed: what went in was spent.",self.who(*by)),
-                    (false,true)=>format!("{} tempered it to +{plus}{at}{whose}.",self.who(*by)),
-                    (false,false)=>format!("{} tried to temper it to +{plus}{at}{whose}, and the attempt failed: what went in was spent.",self.who(*by)),
-                }
+                let whose=customer.filter(|customer|customer!=by).map_or(String::new(),|customer|self.say_plain("things-temper-for",&[("{customer}",self.who(customer))]));
+                self.say_plain(match (shop,won) {(true,true)=>"things-temper-shop-won",(true,false)=>"things-temper-shop-failed",(false,true)=>"things-temper-won",(false,false)=>"things-temper-failed"},&[("{who}",self.who(*by)),("{plus}",plus.to_string()),("{at}",at.clone()),("{whose}",whose)])
             },
             What::Mended {by,shop,times}=>{
-                let often=if *times==1 {String::new()} else {format!(" {times} times")};
-                if *shop {format!("{} had a shop mend it{often}{at}.",self.who(*by))} else {format!("{} mended it{often}{at}.",self.who(*by))}
+                let often=if *times==1 {String::new()} else {self.say_plain("things-mend-times",&[("{times}",times.to_string())])};
+                self.say_plain(if *shop {"things-mend-shop"} else {"things-mend"},&[("{who}",self.who(*by)),("{often}",often),("{at}",at.clone())])
             },
             What::Fought {fight,holder,kills}=>{
                 let record=self.fight(*fight);
-                let carried=if weapon {"carried it"} else if content.items[piece.kind.index()].kind==ItemKind::Armor {"wore it"} else {"had it"};
+                let carried=self.say_plain(if weapon {"things-carried"} else if content.items[piece.kind.index()].kind==ItemKind::Armor {"things-wore"} else {"things-had"},&[]);
                 let mut told=match (record.boss,record.result) {
-                    (Some(boss),FightResult::Won)=>format!("{} {carried} against {}{at}, and the boss fell.",self.who(*holder),self.mention(Ref::Boss(boss))),
-                    (_,result)=>format!("{} {carried} into a fight against {}{at}: {}.",self.who(*holder),self.fight_enemy_html(record),match result {
-                        FightResult::Won=>"it was won",FightResult::Fled=>"it was run from",FightResult::Defeated=>"it was lost",FightResult::Stalemate=>"nothing was settled"}),
+                    (Some(boss),FightResult::Won)=>self.say_plain("things-fought-boss",&[("{who}",self.who(*holder)),("{carried}",carried),("{boss}",self.mention(Ref::Boss(boss))),("{at}",at.clone())]),
+                    (_,result)=>self.say_plain("things-fought",&[("{who}",self.who(*holder)),("{carried}",carried),("{enemy}",self.fight_enemy_html(record)),("{at}",at.clone()),("{result}",self.say_plain(match result {
+                        FightResult::Won=>"things-result-won",FightResult::Fled=>"things-result-fled",FightResult::Defeated=>"things-result-lost",FightResult::Stalemate=>"things-result-stalemate"},&[]))]),
                 };
-                if weapon&&*kills>0 {write!(told," {} fell to {} in it.",kills,self.who(*holder)).expect("string write");}
+                if weapon&&*kills>0 {told.push_str(&self.say_plain("things-kills-in-it",&[("{kills}",kills.to_string()),("{who}",self.who(*holder))]));}
                 told.push_str(&self.fight_chips(self.mention(Ref::Fight(*fight))));told
             },
             What::Told=>step.event.map_or(String::new(),|event|self.told_event(&world.chronicle[event.index()])),
@@ -242,16 +235,16 @@ impl<'a> Ctx<'a> {
         let mut told=match story.rests {
             Rests::With {holder}=>{
                 let player=&world.players[holder.index()];
-                let how=if player.weapon==Some(piece.id) {", in hand"} else if player.armor.contains(piece.id) {", worn"} else if player.fighting.injuries.iter().any(|injury|injury.prosthetic==Some(piece.id)) {", worn where a part was lost"} else {""};
-                if player.is_alive() {format!("{when} it is {}'s{how}.",self.who(holder))} else {format!("{when} it is with {}, who is dead.",self.who(holder))}
+                let how=if player.weapon==Some(piece.id) {self.say_plain("things-in-hand",&[])} else if player.armor.contains(piece.id) {self.say_plain("things-worn",&[])} else if player.fighting.injuries.iter().any(|injury|injury.prosthetic==Some(piece.id)) {self.say_plain("things-worn-lost",&[])} else {String::new()};
+                if player.is_alive() {self.say_plain("things-rests-with",&[("{when}",when.clone()),("{who}",self.who(holder)),("{how}",how)])} else {self.say_plain("things-rests-dead",&[("{when}",when.clone()),("{who}",self.who(holder))])}
             },
-            Rests::Lying {at,fell:Some(fell)}=>format!("{when} it lies at {}, where {} fell.",self.mention(Ref::Location(at)),self.who(fell)),
-            Rests::Lying {at,fell:None}=>format!("{when} it lies at {}.",self.mention(Ref::Location(at))),
-            Rests::Group {group}=>format!("In {} store.",self.mention(Ref::Group(group))),
-            Rests::Standing {dwelling}=>{let home=&content.dwellings[dwelling.index()];format!("{when} it stands in {} at {}.",escape(&home.name),self.mention(Ref::Location(home.location)))},
-            Rests::Gone=>format!("{when} it is gone."),
+            Rests::Lying {at,fell:Some(fell)}=>self.say_plain("things-rests-lying-fell",&[("{when}",when.clone()),("{place}",self.mention(Ref::Location(at))),("{who}",self.who(fell))]),
+            Rests::Lying {at,fell:None}=>self.say_plain("things-rests-lying",&[("{when}",when.clone()),("{place}",self.mention(Ref::Location(at)))]),
+            Rests::Group {group}=>self.say_plain("things-rests-group",&[("{group}",self.mention(Ref::Group(group)))]),
+            Rests::Standing {dwelling}=>{let home=&content.dwellings[dwelling.index()];self.say_plain("things-rests-standing",&[("{when}",when.clone()),("{home}",escape(&home.name)),("{place}",self.mention(Ref::Location(home.location)))])},
+            Rests::Gone=>self.say_plain("things-rests-gone",&[("{when}",when.clone())]),
         };
-        if piece.kills>0 {write!(told," {} fell to it in all, in fights kept and not.",piece.kills).expect("string write");}
+        if piece.kills>0 {told.push(' ');told.push_str(&self.say_plain("things-kills-all",&[("{kills}",piece.kills.to_string())]));}
         told
     }
 
@@ -265,30 +258,30 @@ impl<'a> Ctx<'a> {
         if let Some(first)=story.steps.first() && let What::Came(came)=&first.what {
             let day=first.time.day();
             parts.extend(match came {
-                Came::Made(making)=>Some(format!("made by {} on day {day}",who(making.maker))),
-                Came::Bought {by,..}=>Some(format!("bought by {} on day {day}",who(*by))),
-                Came::Kit {of}=>Some(format!("{}'s from the first day",who(*of))),
-                Came::Won {from,..}=>Some(format!("won from {} on day {day}",if links {self.mention(Ref::Monster(*from))} else {proper_name(&content.monsters[from.index()].name)})),
-                Came::Prize {boss,..}=>Some(format!("the prize for the last blow against {}",if links {self.mention(Ref::Boss(*boss))} else {proper_name(&content.bosses[boss.index()].name)})),
-                Came::Reward {by,..}=>Some(format!("given to {} for a quest on day {day}",who(*by))),
-                Came::Chest {by,..}=>Some(format!("found in a chest by {} on day {day}",who(*by))),
-                Came::Found {by}=>Some(format!("found by {} on day {day}",who(*by))),
-                Came::Written {by}=>Some(format!("written by {} on day {day}",who(*by))),
+                Came::Made(making)=>Some(self.say_plain("things-sum-made",&[("{who}",who(making.maker)),("{day}",day.to_string())])),
+                Came::Bought {by,..}=>Some(self.say_plain("things-sum-bought",&[("{who}",who(*by)),("{day}",day.to_string())])),
+                Came::Kit {of}=>Some(self.say_plain("things-sum-kit",&[("{who}",who(*of))])),
+                Came::Won {from,..}=>Some(self.say_plain("things-sum-won",&[("{from}",if links {self.mention(Ref::Monster(*from))} else {proper_name(&content.monsters[from.index()].name)}),("{day}",day.to_string())])),
+                Came::Prize {boss,..}=>Some(self.say_plain("things-sum-prize",&[("{boss}",if links {self.mention(Ref::Boss(*boss))} else {proper_name(&content.bosses[boss.index()].name)})])),
+                Came::Reward {by,..}=>Some(self.say_plain("things-sum-reward",&[("{who}",who(*by)),("{day}",day.to_string())])),
+                Came::Chest {by,..}=>Some(self.say_plain("things-sum-chest",&[("{who}",who(*by)),("{day}",day.to_string())])),
+                Came::Found {by}=>Some(self.say_plain("things-sum-found",&[("{who}",who(*by)),("{day}",day.to_string())])),
+                Came::Written {by}=>Some(self.say_plain("things-sum-written",&[("{who}",who(*by)),("{day}",day.to_string())])),
                 Came::Unknown {..}=>None,
             });
         }
         let hands=story.hands.iter().collect::<BTreeSet<_>>().len();
-        if hands>1 {parts.push(format!("passed through {hands} hands"));}
-        if piece.plus>0 {parts.push(format!("tempered to +{}",piece.plus));}
+        if hands>1 {parts.push(self.say_plain("things-sum-hands",&[("{hands}",hands.to_string())]));}
+        if piece.plus>0 {parts.push(self.say_plain("things-sum-tempered",&[("{plus}",piece.plus.to_string())]));}
         let fights=story.kept_fights();
-        if fights>0 {parts.push(format!("carried into {}",plural(i64::try_from(fights).expect("fights fit"),"kept fight","kept fights")));}
-        for boss in &story.boss_falls {parts.push(format!("at the fall of {}",if links {self.mention(Ref::Boss(*boss))} else {proper_name(&content.bosses[boss.index()].name)}));}
+        if fights>0 {parts.push(self.say_counted("things-sum-fights",fights,&[]));}
+        for boss in &story.boss_falls {parts.push(self.say_plain("things-sum-fall",&[("{boss}",if links {self.mention(Ref::Boss(*boss))} else {proper_name(&content.bosses[boss.index()].name)})]));}
         parts.push(match story.rests {
-            Rests::With {holder}=>format!("{} {}'s",if world.players[holder.index()].is_alive() {"now"} else {"last"},who(holder)),
-            Rests::Lying {at,fell}=>format!("lying at {}{}",if links {self.mention(Ref::Location(at))} else {proper_name(&content.locations[at.index()].name)},fell.map_or(String::new(),|fell|format!(" where {} fell",who(fell)))),
-            Rests::Group {group}=>format!("In {} store.",self.mention(Ref::Group(group))),
-            Rests::Standing {dwelling}=>format!("standing in {}",plain(&content.dwellings[dwelling.index()].name)),
-            Rests::Gone=>"gone".to_owned(),
+            Rests::With {holder}=>self.say_plain(if world.players[holder.index()].is_alive() {"things-sum-now"} else {"things-sum-last"},&[("{who}",who(holder))]),
+            Rests::Lying {at,fell}=>self.say_plain("things-sum-lying",&[("{place}",if links {self.mention(Ref::Location(at))} else {proper_name(&content.locations[at.index()].name)}),("{fell}",fell.map_or(String::new(),|fell|self.say_plain("things-sum-where-fell",&[("{who}",who(fell))])))]),
+            Rests::Group {group}=>self.say_plain("things-rests-group",&[("{group}",self.mention(Ref::Group(group)))]),
+            Rests::Standing {dwelling}=>self.say_plain("things-sum-standing",&[("{home}",plain(&content.dwellings[dwelling.index()].name))]),
+            Rests::Gone=>self.say_plain("things-sum-gone",&[]),
         });
         parts.join(", ")
     }
@@ -311,42 +304,43 @@ impl<'a> Ctx<'a> {
         let (world,content)=(&self.saved.world,&self.saved.content);
         let lot=&world.lots[story.lot.index()];
         let at=self.at(step.at);
-        let some=|qty:u16|if qty==lot.count&&qty>1 {"all of it".to_owned()} else if lot.count==1 {"it".to_owned()} else {format!("{qty} of it")};
+        let some=|qty:u16|if qty==lot.count&&qty>1 {self.say_plain("things-all-of-it",&[])} else if lot.count==1 {self.say_plain("things-it",&[])} else {self.say_plain("things-some-of-it",&[("{qty}",qty.to_string())])};
         match &step.what {
             LotWhat::Came=>match &story.came {
                 LotCame::Made(making)=>self.making_told(making,step.time,step.at,lot.kind,lot.grade,Some(lot.count),lot.of),
-                LotCame::Caught {event,..}=>format!("{} It came out of the water at grade {}, {}.",self.told_event(&world.chronicle[event.index()]),numeral(lot.grade),self.grade(lot.kind,lot.grade)),
+                LotCame::Caught {event,..}=>self.say_plain("things-lot-caught",&[("{event}",self.told_event(&world.chronicle[event.index()])),("{grade}",numeral(lot.grade).to_string()),("{word}",self.grade(lot.kind,lot.grade))]),
             },
             LotWhat::Passed {from,to,how,commitment}=>{
                 let (giver,taker)=(self.who(*from),self.who(*to));
                 match how {
-                    How::Sold {col:paid}=>format!("{giver} sold {} to {taker} for {}{at}.",some(step.qty),col(*paid)),
+                    How::Sold {col:paid}=>self.say_plain("things-lot-sold-to",&[("{giver}",giver.clone()),("{some}",some(step.qty)),("{taker}",taker.clone()),("{col}",col(*paid)),("{at}",at.clone())]),
                     How::Traded=>{
                         let got=commitment.and_then(|id|world.standing.commitments.get(id.index())).and_then(|agreed|match &agreed.proposal {
                             a2_protocol::Proposal::Exchange {give,want,..}=>Some(if agreed.created_by==*from {want} else {give}),_=>None});
-                        format!("{giver} traded {} to {taker}{at}{}.",some(step.qty),got.map_or(String::new(),|got|format!(", in a deal that brought {}",self.goods(got))))
+                        self.say_plain("things-lot-traded",&[("{giver}",giver.clone()),("{some}",some(step.qty)),("{taker}",taker.clone()),("{at}",at.clone()),("{deal}",got.map_or(String::new(),|got|self.say_plain("things-lot-deal",&[("{goods}",self.goods(got))])))])
                     },
-                    How::Delivered=>format!("{giver} handed {} over to {taker}{at}, whose order it was made to.",some(step.qty)),
-                    How::Given=>format!("{giver} gave {} to {taker}{at}.",some(step.qty)),
-                    _=>format!("{giver} passed {} to {taker}{at}.",some(step.qty)),
+                    How::Delivered=>self.say_plain("things-lot-delivered",&[("{giver}",giver.clone()),("{some}",some(step.qty)),("{taker}",taker.clone()),("{at}",at.clone())]),
+                    How::Given=>self.say_plain("things-lot-given",&[("{giver}",giver.clone()),("{some}",some(step.qty)),("{taker}",taker.clone()),("{at}",at.clone())]),
+                    _=>self.say_plain("things-lot-passed",&[("{giver}",giver.clone()),("{some}",some(step.qty)),("{taker}",taker.clone()),("{at}",at.clone())]),
                 }
             },
             LotWhat::Used {by,effects}=>{
-                let mut told=format!("{} {} {}{at}.",self.who(*by),self.had(lot.kind),if lot.count==1 {"it".to_owned()} else if step.qty==1 {"one of it".to_owned()} else {format!("{} of it",step.qty)});
+                let amount=if lot.count==1 {self.say_plain("things-it",&[])} else if step.qty==1 {self.say_plain("things-one-of-it",&[])} else {self.say_plain("things-some-of-it",&[("{qty}",step.qty.to_string())])};
+                let mut told=self.say_plain("things-lot-used",&[("{who}",self.who(*by)),("{had}",self.had(lot.kind)),("{amount}",amount),("{at}",at.clone())]);
                 for effect in effects {
-                    told.push_str(match content.runtime.chronicle_name(world.chronicle[effect.index()].kind) {
-                        Some(ChronicleName::TasteOfHome)=>" It tasted to them nearly like home.",
-                        Some(ChronicleName::FineMeal)=>" It was a meal they would still be describing a week later.",
-                        Some(ChronicleName::RemedySaved)=>" They were nearly gone, and it was what kept them alive.",
-                        Some(ChronicleName::ToolTurnedFight)=>" The fight went the other way.",
-                        Some(ChronicleName::RemedyRanOut)=>" It was the last they had, and they reached for more.",
-                        _=>"",
+                    told.push_str(&match content.runtime.chronicle_name(world.chronicle[effect.index()].kind) {
+                        Some(ChronicleName::TasteOfHome)=>self.say_plain("things-effect-taste",&[]),
+                        Some(ChronicleName::FineMeal)=>self.say_plain("things-effect-fine-meal",&[]),
+                        Some(ChronicleName::RemedySaved)=>self.say_plain("things-effect-saved",&[]),
+                        Some(ChronicleName::ToolTurnedFight)=>self.say_plain("things-effect-turned",&[]),
+                        Some(ChronicleName::RemedyRanOut)=>self.say_plain("things-effect-ran-out",&[]),
+                        _=>String::new(),
                     });
                 }
                 told
             },
-            LotWhat::SoldToShop {by}=>format!("{} sold {} to a shop{at}.",self.who(*by),some(step.qty)),
-            LotWhat::Into {by,lot:into}=>format!("{} made {} with it{at}.",self.who(*by),self.mention(Ref::Lot(*into))),
+            LotWhat::SoldToShop {by}=>self.say_plain("things-lot-sold-shop",&[("{who}",self.who(*by)),("{some}",some(step.qty)),("{at}",at.clone())]),
+            LotWhat::Into {by,lot:into}=>self.say_plain("things-lot-into",&[("{who}",self.who(*by)),("{lot}",self.mention(Ref::Lot(*into))),("{at}",at.clone())]),
         }
     }
 
@@ -422,7 +416,7 @@ impl<'a> Ctx<'a> {
         let of:Vec<&LotStory>=self.noted().lots.iter().filter(|story|world.lots[story.lot.index()].kind==kind).collect();
         let more=of.len().saturating_sub(PER_ROW);
         let mut shown:Vec<String>=of.iter().take(PER_ROW).map(|story|self.mention(Ref::Lot(story.lot))).collect();
-        if more>0 {shown.push(format!("and {more} more"));}
+        if more>0 {shown.push(self.say_counted("sheet-more",more,&[]));}
         shown.join(" · ")
     }
 
@@ -431,7 +425,7 @@ impl<'a> Ctx<'a> {
     pub(super) fn things_section(&self,id:PlayerId)->Option<(usize,String)> {
         let world=&self.saved.world;
         let noted=self.noted();
-        let row=|shown:Vec<String>,all:usize|{let mut shown=shown;if all>PER_ROW {shown.push(format!("and {} more",all-PER_ROW));}shown.join(" · ")};
+        let row=|shown:Vec<String>,all:usize|{let mut shown=shown;if all>PER_ROW {shown.push(self.say_counted("sheet-more",all-PER_ROW,&[]));}shown.join(" · ")};
         let made:Vec<&ItemStory>=noted.items.iter().filter(|story|story.making().is_some_and(|making|making.maker==id)).collect();
         let carried:Vec<&ItemStory>=noted.items.iter().filter(|story|story.hands.contains(&id)&&story.making().is_none_or(|making|making.maker!=id)).collect();
         let (batches,catches):(Vec<&LotStory>,Vec<&LotStory>)=noted.lots.iter().filter(|story|story.maker()==id).partition(|story|matches!(story.came,LotCame::Made(_)));
@@ -468,11 +462,11 @@ pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!with_a_history(
 pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
     let found=with_a_history(ctx,&tells);
     if found.is_empty() {return String::new();}
-    let mut rows:Vec<_>=found.iter().take(IN_STRIP).map(|(_,target,since,summary)|minijinja::context! {when=>format!("Day {}",since.day()),told=>html(format!("{}: {summary}.",ctx.mention(*target))),lean=>"",opens=>""}).collect();
-    if found.len()>IN_STRIP {rows.push(minijinja::context! {when=>"",told=>format!("And {} more, each on the sheet of whoever made or carried it.",found.len()-IN_STRIP),lean=>"",opens=>""});}
+    let mut rows:Vec<_>=found.iter().take(IN_STRIP).map(|(_,target,since,summary)|minijinja::context! {when=>ctx.say_plain("expedition-day",&[("{day}",since.day().to_string())]),told=>html(ctx.say_plain("things-strip-row",&[("{thing}",ctx.mention(*target)),("{summary}",summary.clone())])),lean=>"",opens=>""}).collect();
+    if found.len()>IN_STRIP {rows.push(minijinja::context! {when=>"",told=>ctx.say_counted("things-strip-more",found.len()-IN_STRIP,&[]),lean=>"",opens=>""});}
     ctx.assets.render("records.html",minijinja::context! {
         anchor,class=>"works things",title=>TITLE,key=>"",
-        note=>html("The few made, won and found things of this stretch with the most happening to them: changes of hands, temperings, kept fights, a boss's fall, someone's supper. Each opens its own story, in order."),
+        note=>html(ctx.say_plain("things-strip-note",&[])),
         lists=>[minijinja::context! {title=>"",rows}],
     })
 }

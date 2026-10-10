@@ -1,7 +1,6 @@
 //! A read-only world history with inspectable entities and no external assets.
 use std::cell::Cell;
 use std::collections::{BTreeMap,BTreeSet};
-use std::fmt::Write;
 use std::sync::Arc;
 use std::time::{Duration,Instant};
 use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},stories::{Recognised,Teller},told::{Entity,Told}};

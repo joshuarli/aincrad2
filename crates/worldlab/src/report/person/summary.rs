@@ -129,7 +129,7 @@ impl Ctx<'_> {
         if let Some(career)=player.mind.career {parts.push(self.say_plain("sheet-work-career",&[("{career}",super::super::works::capital(&self.term_label(Term::Career(career)))),("{day}",player.mind.career_since.day().to_string())]));}
         let fought=self.saved.content.runtime.skill(a2_content::runtime::SkillName::Combat);
         let best=self.fields().iter().filter(|field|field.skill!=fought).filter_map(|field|field.place(id).map(|(place,_)|(place,field))).min_by_key(|(place,field)|(*place,field.title.clone()));
-        if let Some((place,field))=best {parts.push(self.say_plain("sheet-work-placing",&[("{place}",ordinal(place)),("{of}",field.placings.len().to_string()),("{field}",field.title.to_lowercase())]));}
+        if let Some((place,field))=best {parts.push(self.say_plain("sheet-work-placing",&[("{place}",ordinal(&self.saved.world.telling,place)),("{of}",field.placings.len().to_string()),("{field}",field.title.to_lowercase())]));}
         escape(&parts.join("; "))
     }
 

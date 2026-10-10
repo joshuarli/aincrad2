@@ -1,7 +1,7 @@
 use a2_analysis::{history,scales,told::Rule};
 use a2_base::{fixed::mul_div,ids::PlayerId};
 use a2_content::runtime::ScaleName;
-use super::super::{grouped,codex::{Term,Word},sheets::{Ctx,Facts,Ref},works::plural};
+use super::super::{grouped,codex::{Term,Word},sheets::{Ctx,Facts,Ref}};
 
 impl Ctx<'_> {
     /// What takes a line to say of how they stand: a row each.

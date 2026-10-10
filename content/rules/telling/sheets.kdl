@@ -151,3 +151,320 @@ template "sheet-boss-tip" { text "{count} phase\nadvised power {power}"; many "{
 template "sheet-item-preview-prices" { text "Buy {buy} · sell {sell} col" }
 template "fight-title-two" { text "{first} and {second}" }
 template "fight-title-more" { text "{first}, {second} and {count} more" }
+
+// ── A person's work and living ──
+
+template "ordinal-suffix-st" { text "st" }
+template "ordinal-suffix-nd" { text "nd" }
+template "ordinal-suffix-rd" { text "rd" }
+template "ordinal-suffix-th" { text "th" }
+template "ordinal-word-1" { text "first" }
+template "ordinal-word-2" { text "second" }
+template "ordinal-word-3" { text "third" }
+template "ordinal-word-4" { text "fourth" }
+template "life-trade" { text "{career} since day {day}" }
+template "life-placing" { text "{ordinal} of {of}{figures}{link}" }
+template "life-placing-figures" { text " · {figures}" }
+template "life-more" { text " · and {count} more" }
+template "life-recipes" { text "{count} recipe known"; many "{count} recipes known" }
+template "life-meals" { text "{count} meal"; many "{count} meals" }
+template "life-fed" { text "fed on {fed} of {count} day"; many "fed on {fed} of {count} days" }
+template "life-cups" { text "{count} cup"; many "{count} cups" }
+template "life-drinks" { text "{count} drink"; many "{count} drinks" }
+template "life-cups-drinks" { text "{cups} and {drinks}" }
+template "life-drunk-days" { text "{count} day ended drunk"; many "{count} days ended drunk" }
+template "life-nights-home" { text "{count} at home" }
+template "life-nights-inn" { text "{count} in an inn room" }
+template "life-nights-bunk" { text "{count} in a bunk" }
+template "life-nights-rough" { text "{count} rough" }
+template "life-spent-food" { text "{col} on food" }
+template "life-spent-drink" { text "{col} on drink" }
+template "life-spent-beds" { text "{col} on beds" }
+template "life-spent-rent" { text "{col} on rent" }
+template "craft-stood" { text "{who} stood {ordinal} of {of} at {craft}: {figures}." }
+template "craft-no-place" { text "{who} has no place at {craft}." }
+template "craft-tip" { text "{ordinal} of {of} at {field}" }
+template "works-rent" { text "due each week from whoever lives there; a tenant who cannot pay is given grace and is put out at the {ordinal} week missed, owing what was missed" }
+
+// ── What a notable work or event is called on its chip and at the head of its sheet ──
+
+template "work-label-hidden-water-found" { text "{water} found" }
+template "work-label-rare-catch" { text "The first {thing}" }
+template "work-label-trophy-catch" { text "A trophy {thing}" }
+template "work-label-named-fish-lost" { text "{thing} hooked and lost" }
+template "work-label-named-fish-landed" { text "{thing} landed" }
+template "work-label-water-secret-sold" { text "The way to a hidden water sold" }
+template "work-label-fine-meal" { text "A fine meal: {thing}" }
+template "work-label-taste-of-home" { text "A taste of home: {thing}" }
+template "work-label-first-drunk" { text "A first drunk night" }
+template "work-label-secret-slipped" { text "A secret slipped" }
+template "work-label-drunk-promise" { text "A drunk promise" }
+template "work-label-became-dependent" { text "Dependent on {habit}" }
+template "work-label-got-out" { text "Free of {habit}" }
+template "work-label-finest-yet" { text "{recipe}: the finest {craft} yet" }
+template "work-label-made" { text "{recipe} made" }
+template "work-label-recipe-first" { text "The first {recipe}" }
+template "work-label-made-rare" { text "{held}, {grade} work" }
+template "work-label-masterwork" { text "A masterwork: {held}" }
+template "work-label-made-to-order" { text "{recipe} made to order" }
+template "work-label-batch-opened" { text "The first {grade} batch" }
+template "work-label-recipe-worked-out" { text "{recipe} worked out" }
+template "work-label-taken-apart" { text "{held} taken apart" }
+template "work-label-prosthetic-made" { text "{held} made" }
+template "work-label-key-taken" { text "The first {thing}" }
+template "work-label-key-taken-to-order" { text "{thing} taken to order" }
+template "work-label-harvest-spoiled" { text "{thing} spoiled" }
+template "work-label-chest-opened" { text "{chest} opened" }
+template "work-label-chest-empty" { text "{chest} found empty" }
+template "work-label-book-read" { text "{held} read" }
+template "work-label-book-bought" { text "{held} bought" }
+template "work-label-book-sold" { text "{held} sold" }
+template "work-label-book-lent" { text "{held} lent" }
+template "work-label-book-copied" { text "{held} copied" }
+template "work-label-book-found" { text "{held} found" }
+template "work-label-book-lost" { text "{held} lost" }
+template "work-label-lesson-given" { text "A lesson in {recipe}" }
+template "work-label-last-reader-died" { text "{thing} without a reader" }
+template "work-label-home-taken" { text "{home} taken" }
+template "work-label-household-formed" { text "A household at {home}" }
+template "work-label-household-split" { text "{home} left" }
+template "work-label-rent-missed" { text "Rent missed on {home}" }
+template "work-label-evicted" { text "Put out of {home}" }
+template "work-label-home-furnished" { text "{home} furnished" }
+template "work-label-heir-named" { text "{person} names an heir" }
+template "work-label-home-inherited" { text "{home} inherited" }
+template "work-label-estate-sale" { text "{home} cleared and sold" }
+template "work-label-estate-bought" { text "Bought from an estate" }
+template "work-label-store-emptied" { text "The store of {home} emptied" }
+template "work-label-fair-trade" { text "The largest deal between two people: {col}" }
+template "work-label-sell" { text "The largest sale to a shop: {col}" }
+template "work-label-buy" { text "The largest purchase from a shop: {col}" }
+template "work-label-fact-sold" { text "The dearest fact: {col}" }
+template "work-label-nerve-broken" { text "{person}'s nerve broke" }
+template "work-label-lifestyle-earned" { text "The first {lifestyle}" }
+template "work-label-lifestyle-lost" { text "{lifestyle} no longer" }
+template "work-label-outing-broken" { text "A plan that came to nothing" }
+template "work-label-spar" { text "A practice bout" }
+template "work-label-feast-alone" { text "{feast} alone" }
+template "work-label-grief" { text "{person} mourned" }
+template "work-label-vista-found" { text "A view found" }
+
+// What stands in a work's name where the record does not say which one.
+template "work-noun-something" { text "something" }
+template "work-noun-home" { text "a home" }
+template "work-noun-someone" { text "someone" }
+template "work-noun-name" { text "a name" }
+template "work-noun-habit" { text "a habit" }
+template "work-noun-chest" { text "a chest" }
+template "work-noun-hidden-water" { text "A hidden water" }
+template "work-noun-feast" { text "A feast day" }
+template "work-noun-work" { text "work" }
+
+// ── The figures a notable work's sheet gives of the rule behind it ──
+
+template "works-stands" { text "{skill} of 1000 in {craft} {when}" }
+template "works-bites-share" { text "{share} of what bites in {water}" }
+template "works-bites-fishing" { text "fishing {level} or better" }
+template "works-bites-hours" { text "between {from}:00 and {to}:59" }
+template "works-bites-weather" { text "in {weather} weather" }
+template "works-bites-bait" { text "on {bait}" }
+template "works-bites-rod" { text "on a rod that can hold it" }
+template "works-hours" { text "{count} hour"; many "{count} hours" }
+template "works-fish" { text "{count} fish" }
+template "works-water-kept" { text "{hours} fished in {water} {when}, {empty} of them for nothing; {landed} of this rarity landed" }
+template "works-water-named" { text "; {fish} hooked {times}, lost {lost} and landed {landed}" }
+template "works-catch-grade" { text "grade I, one better for each {step} of fishing past {level}, one for each step of the rod, and one more {luck} of the time; a trophy is grade V" }
+template "works-fight" { text "{count} round, and the line must hold in it. A round holds {even} of the time, more by a thousandth for each point of fishing and by {rod} for each step of the rod, less by the fish's strength of {strength}; never under {floor} nor over {cap}"; many "{count} rounds, and the line must hold in every one. A round holds {even} of the time, more by a thousandth for each point of fishing and by {rod} for each step of the rod, less by the fish's strength of {strength}; never under {floor} nor over {cap}" }
+template "works-odds" { text "{stands}: with a bare line {round} a round, {all} to land it" }
+template "works-hand-best" { text "; their best {fish} is grade {grade}, worth {worth} at a shop" }
+template "works-finding-water" { text "a search of the place turns it up {share} of the time, more by a thousandth for each point of searching or of fishing, whichever is better" }
+template "works-who-knows" { text "{knowing} of {count} person {when}"; many "{knowing} of {count} people {when}" }
+template "works-water-given" { text "{hours} fished and {fish} landed {when}" }
+template "works-purse" { text "{col} {when}" }
+template "works-grade-suffix" { text ", grade {grade}" }
+template "works-sale-uncounted" { text "loot, food or stock by the count; the chronicle keeps what the shop paid or was paid for it, and not what it was" }
+template "works-finest" { text "grade {grade}; no one in this world had made anything of the craft above grade {below} before, and a shop's plain work is grade {plain}" }
+template "works-piece" { text "{piece} · grade {grade} ({word}) · {count} hand since{kills}"; many "{piece} · grade {grade} ({word}) · {count} hands since{kills}" }
+template "works-piece-kills" { text " · {kills} killed with it" }
+template "works-made-lot" { text "{lot} · its story is its own sheet's" }
+template "works-take-apart" { text "the piece is destroyed; how it is made is learned {base} of the time, more by a thousandth for each point of the craft over the recipe's difficulty, and never less than {floor}. {outcome}" }
+template "works-take-apart-learned" { text "It was learned." }
+template "works-take-apart-nothing" { text "Nothing was learned." }
+template "works-prosthetic-fee" { text "{fee}, or as much of it as the patient had" }
+template "works-batch" { text "grade {grade} ({word})" }
+template "works-key-got" { text "{origin} · got {share} of the time" }
+template "works-key-harvest" { text ", and only when the fight leaves the {part} {state}" }
+template "works-key-said" { text "{key} · {said}" }
+template "works-chest-search" { text "a search of the place by someone with searching {level} or better" }
+template "works-chest-any" { text "any search of the place turns it up" }
+template "works-recipes" { text "{count} recipe"; many "{count} recipes" }
+template "works-terms-rent" { text "{col} a week" }
+template "works-terms-price" { text "{col} outright" }
+template "works-place" { text "{name} · {rung} · {terms} · comfort {comfort} · {count} bed"; many "{name} · {rung} · {terms} · comfort {comfort} · {count} beds" }
+template "works-estate-sale" { text "what was kept there is sold in the town at {share} of its price for {count} day"; many "what was kept there is sold in the town at {share} of its price for {count} days" }
+template "works-at-breaking" { text "{stress} at {value}; a nerve breaks at {at}" }
+template "works-between-outing" { text "an outing kept" }
+template "works-between-feast" { text "a feast day kept in company" }
+template "works-between-spar" { text "a practice bout" }
+template "works-between-treated" { text "a wound treated" }
+template "works-between-view" { text "a view found" }
+template "works-between-times" { text "{what} ×{count}" }
+template "works-pastime-day" { text "{pastime} (day {day})" }
+template "works-last-pastimes" { text "of their last pastimes: {pastimes}" }
+template "works-done-nothing" { text "nothing the chronicle kept" }
+template "works-not-mended-dead" { text "not mended: they died first" }
+template "works-not-mended" { text "not mended {when}; stress stands at {stress}" }
+template "works-name" { text "{name} · {describe}" }
+template "works-holders" { text "{holders} of {count} person"; many "{holders} of {count} people" }
+template "works-grief-cost" { text "{value} of stress" }
+template "works-grief" { text "{condition}; stress does not fade for {count} day"; many "{condition}; stress does not fade for {count} days" }
+template "works-bout-decided" { text "decided by a clean blow" }
+template "works-bout-called" { text "called with no clean blow landed" }
+template "works-view" { text "{name} · {describe} · best {best}" }
+template "works-recipe" { text "{made} · {craft} · at the {station} · {rarity} work · difficulty {difficulty} · {count} minute"; many "{made} · {craft} · at the {station} · {rarity} work · difficulty {difficulty} · {count} minutes" }
+template "works-recipe-grade" { text "grade I, and one better for each {step} of the craft over the difficulty of {difficulty}, moved by the station it is made at; never more than {count} grade above its main ingredient"; many "grade I, and one better for each {step} of the craft over the difficulty of {difficulty}, moved by the station it is made at; never more than {count} grades above its main ingredient" }
+template "works-shop-none" { text "no shop does work of this rarity" }
+template "works-shop-does" { text "a shop will do this work" }
+template "works-book-of" { text "a book of {craft}{hand}" }
+template "works-book-hand" { text " for a hand of {level} or better" }
+template "works-book-copies" { text "{count} copy in the world"; many "{count} copies in the world" }
+template "works-book-any-copies" { text "any number of copies" }
+template "works-book-price" { text "{price} in a shop" }
+
+// ── What happened to a thing, in order: how it was made, passed on, fought with, and where it rests ──
+
+template "things-at" { text " at {place}" }
+template "things-had-drank" { text "drank" }
+template "things-had-ate" { text "ate" }
+template "things-had-used" { text "used" }
+template "things-it" { text "it" }
+template "things-one-of-it" { text "one of it" }
+template "things-all-of-it" { text "all of it" }
+template "things-some-of-it" { text "{qty} of it" }
+template "things-made-batch" { text "{maker} took {what} from a batch that had stood{at}" }
+template "things-made" { text "{maker} made {what}{at}{station}" }
+template "things-made-station" { text ", at the {station}" }
+template "things-made-grade" { text ": {word} work, grade {grade}." }
+template "things-reach" { text " Their {craft} reached {word} ({reach} of 1000) in this work against the {difficulty} the recipe asks, and a grade is won for each {step} over: grade {grade}." }
+template "things-moved" { text " Where it was made moved that to grade {grade}." }
+template "things-main-grade" { text " Its main ingredient was grade {grade}." }
+template "things-of-any" { text "{count} of any {group}" }
+template "things-took" { text " It took {list}." }
+template "things-main-lot" { text " Its main ingredient was {lot}." }
+template "things-key-origin" { text " {key} is {origin}" }
+template "things-key-taken" { text "; {who} had come away from {place} with one on day {day}." }
+template "things-order" { text " It was made to {customer}'s order." }
+template "things-order-terms" { text " It was made to {customer}'s order: they handed over {materials} and were to pay {payment}." }
+template "things-also-first" { text " It was the first {name} anyone in this world had made." }
+template "things-also-finest" { text " Nothing of its craft in this world had yet been as good." }
+template "things-also-rare" { text " It is work of a kind no shop sells." }
+template "things-also-masterwork" { text " It is a masterwork." }
+template "things-also-fitted" { text " It was fitted to {patient} where a part had been lost." }
+template "things-bought" { text "{who} bought it from a shop{at} for {col}." }
+template "things-kit" { text "{who} had it from the first day." }
+template "things-won" { text "It fell from {monster} in a fight{at}. {credit}{chips}" }
+template "things-won-took" { text "{who} did most to win it, and took it." }
+template "things-won-went" { text "{claimant} did most to win it, and it went to {who}." }
+template "things-prize" { text "It was the prize for the last blow against {boss}: {who} struck it{at}." }
+template "things-reward-quest" { text "{who} was given it{at} for the quest {quest}." }
+template "things-reward-errand" { text "{who} was given it{at} for an errand run." }
+template "things-chest" { text "{who} found it in {chest}{at}." }
+template "things-moment" { text "{who} kept it from {title}{at}. {describe}" }
+template "things-came-on" { text "{who} came on it{at}." }
+template "things-written" { text "{who} wrote it{at}." }
+template "things-unknown-by" { text "{who} came by it; how was not kept." }
+template "things-unknown" { text "Nothing was kept of how it came into the world." }
+template "things-someone" { text "Someone" }
+template "things-sold" { text "{giver} sold it to {taker} for {col}{at}." }
+template "things-traded" { text "{giver} traded it to {taker}{at}{for}." }
+template "things-traded-for" { text " for {goods}" }
+template "things-given" { text "{giver} gave it to {taker}{at}." }
+template "things-lent" { text "{giver} lent it to {taker}{at}, to be given back." }
+template "things-returned" { text "{giver} gave it back to {taker}{at}." }
+template "things-delivered" { text "{giver} handed it over to {taker}{at}, the work that was asked for done." }
+template "things-for-work" { text "{giver} handed it to {taker}{at} to be worked on." }
+template "things-picked-up" { text "{taker} picked it up{at}{lain}." }
+template "things-lain" { text ", where it had lain since day {day}" }
+template "things-estate" { text "{taker} bought it for {col}{at} from the sale of what {of} left." }
+template "things-from-group" { text "{taker} took it from {group} store{at}." }
+template "things-from-home" { text "{taker} took it out of a home{at}." }
+template "things-passed-unknown" { text "It passed from {giver} to {taker}{at}; how was not kept." }
+template "things-came-to-have" { text "{taker} came to have it{at}." }
+template "things-left-fell" { text "It lay where {who} fell{at}, with nobody to carry it out." }
+template "things-left" { text "{who} left it lying{at}." }
+template "things-stored" { text "{who} put it in {group} store{at}." }
+template "things-a-home" { text "a home" }
+template "things-stood" { text "{who} stood it in {home}{at}." }
+template "things-put-by" { text "{who} put it by in {home}{at}." }
+template "things-taken-apart" { text "{who} took it apart{at} to learn how it was made, and {learned}. It is gone." }
+template "things-learned" { text "learned it" }
+template "things-learned-nothing" { text "learned nothing" }
+template "things-sold-shop" { text "{who} sold it to a shop{at} for {col}." }
+template "things-knocked-off" { text "It was knocked from {who} in a fight{at}, and is gone." }
+template "things-gone-unknown" { text "It went out of the world in {who}'s hands; how was not kept." }
+template "things-temper-for" { text " for {customer}" }
+template "things-temper-shop-won" { text "{who} had a shop's smith temper it to +{plus}{at}." }
+template "things-temper-shop-failed" { text "{who} paid a shop's smith to temper it to +{plus}{at}, and the attempt failed: what went in was spent." }
+template "things-temper-won" { text "{who} tempered it to +{plus}{at}{whose}." }
+template "things-temper-failed" { text "{who} tried to temper it to +{plus}{at}{whose}, and the attempt failed: what went in was spent." }
+template "things-mend-times" { text " {times} times" }
+template "things-mend-shop" { text "{who} had a shop mend it{often}{at}." }
+template "things-mend" { text "{who} mended it{often}{at}." }
+template "things-carried" { text "carried it" }
+template "things-wore" { text "wore it" }
+template "things-had" { text "had it" }
+template "things-fought-boss" { text "{who} {carried} against {boss}{at}, and the boss fell." }
+template "things-fought" { text "{who} {carried} into a fight against {enemy}{at}: {result}." }
+template "things-result-won" { text "it was won" }
+template "things-result-fled" { text "it was run from" }
+template "things-result-lost" { text "it was lost" }
+template "things-result-stalemate" { text "nothing was settled" }
+template "things-kills-in-it" { text " {kills} fell to {who} in it." }
+template "things-in-hand" { text ", in hand" }
+template "things-worn" { text ", worn" }
+template "things-worn-lost" { text ", worn where a part was lost" }
+template "things-rests-with" { text "{when} it is {who}'s{how}." }
+template "things-rests-dead" { text "{when} it is with {who}, who is dead." }
+template "things-rests-lying-fell" { text "{when} it lies at {place}, where {who} fell." }
+template "things-rests-lying" { text "{when} it lies at {place}." }
+template "things-rests-group" { text "In {group} store." }
+template "things-rests-standing" { text "{when} it stands in {home} at {place}." }
+template "things-rests-gone" { text "{when} it is gone." }
+template "things-kills-all" { text "{kills} fell to it in all, in fights kept and not." }
+template "things-sum-made" { text "made by {who} on day {day}" }
+template "things-sum-bought" { text "bought by {who} on day {day}" }
+template "things-sum-kit" { text "{who}'s from the first day" }
+template "things-sum-won" { text "won from {from} on day {day}" }
+template "things-sum-prize" { text "the prize for the last blow against {boss}" }
+template "things-sum-reward" { text "given to {who} for a quest on day {day}" }
+template "things-sum-chest" { text "found in a chest by {who} on day {day}" }
+template "things-sum-found" { text "found by {who} on day {day}" }
+template "things-sum-written" { text "written by {who} on day {day}" }
+template "things-sum-hands" { text "passed through {hands} hands" }
+template "things-sum-tempered" { text "tempered to +{plus}" }
+template "things-sum-fights" { text "carried into {count} kept fight"; many "carried into {count} kept fights" }
+template "things-sum-fall" { text "at the fall of {boss}" }
+template "things-sum-now" { text "now {who}'s" }
+template "things-sum-last" { text "last {who}'s" }
+template "things-sum-lying" { text "lying at {place}{fell}" }
+template "things-sum-where-fell" { text " where {who} fell" }
+template "things-sum-standing" { text "standing in {home}" }
+template "things-sum-gone" { text "gone" }
+template "things-lot-caught" { text "{event} It came out of the water at grade {grade}, {word}." }
+template "things-lot-sold-to" { text "{giver} sold {some} to {taker} for {col}{at}." }
+template "things-lot-traded" { text "{giver} traded {some} to {taker}{at}{deal}." }
+template "things-lot-deal" { text ", in a deal that brought {goods}" }
+template "things-lot-delivered" { text "{giver} handed {some} over to {taker}{at}, whose order it was made to." }
+template "things-lot-given" { text "{giver} gave {some} to {taker}{at}." }
+template "things-lot-passed" { text "{giver} passed {some} to {taker}{at}." }
+template "things-lot-used" { text "{who} {had} {amount}{at}." }
+template "things-effect-taste" { text " It tasted to them nearly like home." }
+template "things-effect-fine-meal" { text " It was a meal they would still be describing a week later." }
+template "things-effect-saved" { text " They were nearly gone, and it was what kept them alive." }
+template "things-effect-turned" { text " The fight went the other way." }
+template "things-effect-ran-out" { text " It was the last they had, and they reached for more." }
+template "things-lot-sold-shop" { text "{who} sold {some} to a shop{at}." }
+template "things-lot-into" { text "{who} made {lot} with it{at}." }
+template "things-strip-row" { text "{thing}: {summary}." }
+template "things-strip-more" { text "And {count} more, each on the sheet of whoever made or carried it." }
+template "things-strip-note" { text "The few made, won and found things of this stretch with the most happening to them: changes of hands, temperings, kept fights, a boss's fall, someone's supper. Each opens its own story, in order." }
