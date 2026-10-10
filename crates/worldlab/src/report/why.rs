@@ -232,17 +232,22 @@ impl<'a> Ctx<'a> {
             context! {told=>html(self.told(&line.told.text,&line.told.mentions)),slot=>format!("{:?}",line.slot).to_lowercase(),mark,named}
         }).collect()
     }
-    /// What a digest rests on: the natures, the people, the events and the beliefs it used, each once.
+    /// What a digest rests on: the natures, the people, the events and the beliefs it used, each once, a line to a kind of thing. A nature is
+    /// named and linked, for its sheet says what it is.
     fn rests_said(&self,digest:&a2_analysis::motive::Digest)->Vec<Value> {
         use a2_analysis::motive::Rest;
-        let content=&self.saved.content;
-        digest.rests_on.iter().map(|rest|match rest {
-            Rest::Trait(kind)=>context! {what=>"Trait",said=>html(format!("{}: {}",self.mention(Ref::Term(Term::Trait(*kind))),escape(content.traits[kind.index()].describe.trim_end_matches('.'))))},
-            Rest::Person(person)=>context! {what=>"Person",said=>html(self.mention(Ref::Player(*person)))},
-            Rest::Event(event)=>{let event=self.event(*event);context! {what=>"Event",said=>html(format!("day {}: {}",event.time.day(),escape(&a2_analysis::history::recorded_sentence(&self.saved.world,event,&[]))))}},
-            Rest::Promise(promise)=>context! {what=>"Promise",said=>html(escape(&self.saved.world.promise_words(*promise)))},
-            Rest::Fact(key)=>context! {what=>"Belief",said=>html(self.fact_said(*key))},
-        }).collect()
+        let mut kinds:Vec<(&str,Vec<String>)>=Vec::new();
+        for rest in &digest.rests_on {
+            let (what,said)=match rest {
+                Rest::Trait(kind)=>("Trait",self.mention(Ref::Term(Term::Trait(*kind)))),
+                Rest::Person(person)=>("Person",self.mention(Ref::Player(*person))),
+                Rest::Event(event)=>{let event=self.event(*event);("Event",format!("day {}: {}",event.time.day(),escape(&a2_analysis::history::recorded_sentence(&self.saved.world,event,&[]))))},
+                Rest::Promise(promise)=>("Promise",escape(&self.saved.world.promise_words(*promise))),
+                Rest::Fact(key)=>("Belief",self.fact_said(*key)),
+            };
+            match kinds.iter_mut().find(|(known,_)|*known==what) {Some((_,held))=>held.push(said),None=>kinds.push((what,vec![said]))}
+        }
+        kinds.into_iter().map(|(what,held)|context! {what,said=>html(held.join(if what=="Event" {"<br>"} else {" · "}))}).collect()
     }
     /// A list of events told, one line each with its day, for what a sheet's event came of and what came of it.
     fn chain_said(&self,events:&[&ChronicleEvent])->Vec<Value> {

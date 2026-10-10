@@ -192,6 +192,37 @@ fn explain_tells_a_blow_in_pipeline_order_and_only_from_the_trace() {
 }
 
 #[test]
+fn the_gauges_that_move_after_a_blow_are_one_line_of_its_calculation_for_each_combatant() {
+    use a2_battle::EventKind;
+    use a2_battle_text::explain::{explain, fold_gauge_moves, GAUGE_MOVES};
+    let lab = lab();
+    let vitality = lab.pack.core.vitality;
+    let mut folded_any = false;
+    for (name, seed) in [("floor1-hill-wolf-pair", 3), ("floor1-thornback-wasp-pair", 2), ("duel-mirror", 5)] {
+        let told = crate::tell::Told::new(&lab, lab.scenario(name).unwrap(), seed, 0).unwrap();
+        let source = told.source(&lab);
+        for strike in told.outcome.log.events.iter().filter(|event| matches!(event.kind, EventKind::AttackResolved { .. })) {
+            let lines = explain(source, strike.id);
+            let shown = fold_gauge_moves(source, lines.clone(), vitality);
+            folded_any |= shown.len() < lines.len();
+            // A combatant keeps fewer than GAUGE_MOVES changes as lines of their own, vitality aside, which the sheet counts blow by blow;
+            // a line that says several is the only one of its combatant's and tells a span of ticks.
+            let mut alone: Vec<a2_battle::ActorId> = Vec::new();
+            for line in shown.iter().filter(|line| line.stage == "event") {
+                if let Some(EventKind::GaugeChanged { actor, gauge, .. }) = source.log.get(line.event).map(|event| event.kind) {
+                    if gauge != vitality && line.text.contains(" tick ") { alone.push(actor); }
+                }
+            }
+            for actor in &alone { assert!(alone.iter().filter(|other| *other == actor).count() < GAUGE_MOVES, "{name}: one combatant's gauge changes after a blow are not folded"); }
+            // Nothing but those lines is dropped: the stages of the calculation and every other event stay.
+            assert_eq!(lines.iter().filter(|line| line.stage != "event").count(), shown.iter().filter(|line| line.stage != "event").count(), "{name}");
+            assert!(shown.iter().filter(|line| line.stage == "event").count() <= lines.iter().filter(|line| line.stage == "event").count());
+        }
+    }
+    assert!(folded_any, "gauges set moving by a blow are folded somewhere in these fights");
+}
+
+#[test]
 fn the_battle_sheet_has_one_article_no_tier_switches_and_strikes_that_carry_their_calculation() {
     use a2_battle_text::reading::{Reading, Viewpoint};
     let lab = lab();

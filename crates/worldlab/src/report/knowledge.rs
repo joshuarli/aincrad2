@@ -135,9 +135,17 @@ impl<'a> Ctx<'a> {
         let mut wrong:Vec<&knowledge::Held>=held.iter().filter(|belief|belief.wrong()==Some(true)).collect();
         wrong.sort_by_key(|belief|(std::cmp::Reverse(belief.confidence),belief.key));
         let mut parts=String::new();
-        if !known.is_empty() {
-            let told=known.iter().take(KNOWN_ROWS).map(|(travel,hearing)|self.meta(self.mention(Ref::Fact(travel.key)),self.say_plain("sheet-knowledge-heard",&[("{day}",hearing.time.day().to_string()),("{how}",self.hearing_said(hearing,true))]))).collect::<Vec<_>>();
-            parts.push_str(&self.kind_of_knowledge(self.say_counted("sheet-knowledge-facts",known.len(),&[]),told,known.len()));
+        // A report of a promise kept is counted in the claim above and is one more of the same however many there are, so the rows
+        // are the facts of note that are something else.
+        let kept_word=|travel:&Travel|{
+            let key=travel.key;
+            content.facts[key.kind.index()].name=="deed"&&content.deeds.get(usize::try_from(key.b).unwrap_or(usize::MAX)).is_some_and(|deed|deed.name=="kept-word")
+        };
+        let kept=known.iter().filter(|(travel,_)|kept_word(travel)).count();
+        let other:Vec<&(&Travel,&Hearing)>=known.iter().filter(|(travel,_)|!kept_word(travel)).collect();
+        if !other.is_empty() {
+            let told=other.iter().take(KNOWN_ROWS).map(|(travel,hearing)|self.meta(self.mention(Ref::Fact(travel.key)),self.say_plain("sheet-knowledge-heard",&[("{day}",hearing.time.day().to_string()),("{how}",self.hearing_said(hearing,true))]))).collect::<Vec<_>>();
+            parts.push_str(&self.kind_of_knowledge(None,told,other.len()));
         }
         if !wrong.is_empty() {
             let told=wrong.iter().take(KNOWN_ROWS).map(|belief|{
@@ -145,26 +153,22 @@ impl<'a> Ctx<'a> {
                 let from=match (belief.told_by,belief.read) {(Some(by),_)=>self.say_plain("sheet-knowledge-word-of",&[("{who}",self.mention(Ref::Player(by)))]),(None,true)=>self.say_plain("sheet-knowledge-from-book",&[]),(None,false)=>self.say_plain("sheet-knowledge-from-eyes",&[])};
                 self.meta(said,self.say_plain("sheet-knowledge-from",&[("{from}",from),("{day}",belief.learned.day().to_string())]))
             }).collect::<Vec<_>>();
-            parts.push_str(&self.kind_of_knowledge(self.say_counted("sheet-knowledge-wrong",wrong.len(),&[]),told,wrong.len()));
+            parts.push_str(&self.kind_of_knowledge(None,told,wrong.len()));
         }
         if !dealings.sold.is_empty() {
             let col:u64=dealings.sold.iter().map(|sale|u64::from(sale.3)).sum();
             let told=dealings.sold.iter().take(KNOWN_ROWS).map(|(event,buyer,key,col)|self.say_plain("sheet-knowledge-sale",&[("{day}",world.chronicle[event.index()].time.day().to_string()),("{fact}",match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||self.say_plain("sheet-knowledge-a-fact",&[]),|key|self.fact_said(key))}),("{buyer}",self.mention(Ref::Player(*buyer))),("{col}",col_said(*col))])).collect::<Vec<_>>();
-            parts.push_str(&self.kind_of_knowledge(self.say_counted("sheet-knowledge-sold",dealings.sold.len(),&[("{col}",grouped(col))]),told,dealings.sold.len()));
+            parts.push_str(&self.kind_of_knowledge(Some(self.say_counted("sheet-knowledge-sold",dealings.sold.len(),&[("{col}",grouped(col))])),told,dealings.sold.len()));
         }
         let mut facts=Facts::default();
         if dealings.told>0 {facts=facts.add("Told",self.say_counted("knowledge-dealt",dealings.told,&[("{to}",self.say_counted("knowledge-persons",dealings.told_to,&[]))]));}
+        // Being first to hold a fact is said once with its count: the facts themselves are the world's, and each has its own sheet.
         if !dealings.first.is_empty() {
-            let first=dealings.first.iter().take(KNOWN_ROWS/2).map(|key|self.mention(Ref::Fact(*key))).collect::<Vec<_>>();
-            parts.push_str(&self.kind_of_knowledge(self.say_counted("sheet-knowledge-first",dealings.first.len(),&[]),first,dealings.first.len()));
+            parts.push_str(&self.kind_of_knowledge(Some(self.say_counted("sheet-knowledge-first",dealings.first.len(),&[])),Vec::new(),0));
         }
         let body=parts+&facts.html(self.assets,"wide");
         if body.trim().is_empty() {return None;}
         // The claim: how much they knew, how much of it was a promise kept, and how much was wrong.
-        let kept=known.iter().filter(|(travel,_)|{
-            let key=travel.key;
-            content.facts[key.kind.index()].name=="deed"&&content.deeds.get(usize::try_from(key.b).unwrap_or(usize::MAX)).is_some_and(|deed|deed.name=="kept-word")
-        }).count();
         let mut said=vec![self.say_counted("sheet-knowledge-claim-facts",known.len(),&[])];
         if kept>0 {said.push(if kept==known.len() {self.say_plain("sheet-knowledge-kept-all",&[])} else if kept*10>=known.len()*8 {self.say_plain("sheet-knowledge-kept-almost",&[])} else {self.say_plain("sheet-knowledge-kept-some",&[("{kept}",kept.to_string())])});}
         let lead=if known.is_empty() {if wrong.is_empty() {self.say_plain("sheet-knowledge-dealings",&[])} else {self.say_counted("sheet-knowledge-claim-wrong",wrong.len(),&[])}} else {
@@ -174,11 +178,13 @@ impl<'a> Ctx<'a> {
         Some((escape(&lead),if known.is_empty() {wrong.len()+dealings.sold.len()} else {known.len()},body))
     }
 
-    /// A kind of what someone knew: a line that says how much, then the first few rows of it and a sentence for the rest.
-    fn kind_of_knowledge(&self,summary:impl std::fmt::Display,rows:Vec<String>,total:usize)->String {
+    /// A kind of what someone knew: a line that says how much where the claim above does not, then the first few rows of it and a
+    /// sentence for the rest. Nothing where there is neither a line nor a row.
+    fn kind_of_knowledge(&self,summary:Option<String>,rows:Vec<String>,total:usize)->String {
+        if summary.is_none()&&rows.is_empty() {return String::new();}
         let lines:String=rows.iter().map(|row|format!("<div class=\"row\">{row}</div>")).collect();
-        let rest=if total>rows.len() {format!("<div class=\"row\">{}</div>",escape(&self.say_counted("sheet-more-unlisted",total-rows.len(),&[])))} else {String::new()};
-        self.assets.render("knowledge-kind.html",context! {summary=>summary.to_string(),said=>html(lines+&rest)})
+        let rest=if total>rows.len()&&!rows.is_empty() {format!("<div class=\"row\">{}</div>",escape(&self.say_counted("sheet-more-unlisted",total-rows.len(),&[])))} else {String::new()};
+        self.assets.render("knowledge-kind.html",context! {summary,said=>html(lines+&rest)})
     }
 
     /// The world's knowledge as a section of the story: a few cards of what stands out.

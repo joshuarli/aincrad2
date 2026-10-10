@@ -1,1 +1,1 @@
-<div class="rest"><p class="rest-lead">{{ summary }}</p>{{ said|safe }}</div>
+<div class="rest">{% if summary %}<p class="rest-lead">{{ summary }}</p>{% endif %}{{ said|safe }}</div>

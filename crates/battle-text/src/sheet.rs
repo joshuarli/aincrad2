@@ -50,8 +50,12 @@ pub fn escape(text: &str) -> String {
 /// One of the sheet's own words for a notion of the rules.
 fn word(links: &dyn Links, concept: Concept, label: &str) -> String { links.link(Mention::Concept(concept), label) }
 
-/// The recorded calculation of one blow: its stages in the pipeline's order, then what it caused.
+/// The recorded calculation of one blow: its stages in the pipeline's order, then what it caused, with the
+/// movement of each combatant's gauges said in one line.
 fn calc(lines: &[Line], source: Source<'_>, accounts: &Accounts, links: &dyn Links, templates: &dyn Templates) -> String {
+    // The changes to one combatant's gauges after a blow are one line for them, not one for each change.
+    let folded = explain::fold_gauge_moves(source, lines.to_vec(), source.pack.core.vitality);
+    let lines = folded.as_slice();
     let stages: Vec<Value> = lines.iter().filter(|line| line.stage != "event").map(|line| {
         let label = explain::stage_concept(line.stage).map_or_else(|| escape(line.stage), |concept| word(links, concept, line.stage));
         context! {stage => line.stage, label => html(label), body => html(calc_line(line, source, accounts, links, templates))}

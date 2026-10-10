@@ -9,7 +9,7 @@
 {% if recorded %}<p>{{ recorded }}</p>{% endif %}
 {% if rests %}
     <h3>What it rests on</h3>
-    <ul class="rests-list">{% for rest in rests %}<li><span class="day">{{ rest.what }}</span>{{ rest.said }}</li>{% endfor %}</ul>
+    <dl class="facts compact">{% for rest in rests %}<div><dt>{{ rest.what }}</dt><dd>{{ rest.said }}</dd></div>{% endfor %}</dl>
 {% endif %}
 {% if came %}
     <h3>How it came about</h3>

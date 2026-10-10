@@ -85,8 +85,11 @@ fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they
             let noted=travels.iter().filter(|travel|held.iter().any(|belief|belief.key==travel.key)&&travel.hearings.iter().any(|hearing|hearing.learner==player.id)).count();
             let dealings=&dealings[player.id.index()];
             let Some(block)=knew(sheet) else {assert!(wrong==0&&noted==0&&dealings.sold.is_empty()&&dealings.told==0);continue;};
-            assert_eq!(block.contains(&format!("{} of note</p>",super::super::works::plural(i64::try_from(noted).unwrap(),"fact","facts"))),noted>0,"{tab}");
-            assert_eq!(block.contains(&format!("{} {}</p>",super::super::works::plural(i64::try_from(wrong).unwrap(),"belief","beliefs"),if wrong==1 {"that was wrong"} else {"that were wrong"})),wrong>0,"{tab}: what is false is counted");
+            // What they knew and what was wrong are counted in the claim the section is headed by, and not again under it.
+            let claim=super::lead_of(sheet,"knowledge").expect("a section with a block has a claim");
+            assert_eq!(claim.contains(&format!("{} of note",super::super::works::plural(i64::try_from(noted).unwrap(),"fact","facts"))),noted>0,"{tab}: {claim}");
+            assert_eq!(claim.contains(&super::super::works::plural(i64::try_from(wrong).unwrap(),"belief","beliefs")),wrong>0,"{tab}: what is false is counted: {claim}");
+            assert!(!block.contains(" of note</p>")&&!block.contains("that were wrong</p>"),"{tab}: the claim is not said again over its rows");
             assert_eq!(block.contains(&format!("Sold {} for ",super::super::works::plural(i64::try_from(dealings.sold.len()).unwrap(),"fact","facts"))),!dealings.sold.is_empty());
             assert_eq!(block.contains("<dt>Told</dt>"),dealings.told>0);
             assert_eq!(block.contains("First of anyone to hold "),!dealings.first.is_empty());
