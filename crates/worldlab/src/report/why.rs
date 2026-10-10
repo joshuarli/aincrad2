@@ -428,10 +428,10 @@ impl<'a> Ctx<'a> {
             close=>row.close,when=>if row.from==row.to {clock(row.from)} else {format!("{}–{:02}:{:02}",clock(row.from),row.to.minute_of_day()/60,row.to.minute_of_day()%60)},
             did=>html(row.did.join(", ")),course=>html(row.course.clone()),next=>html(row.next.clone()),next_score=>row.next_score,ahead=>row.ahead.clone(),
         }).collect();
+        let chain_count=plural(i64::try_from(chain.len()).expect("courses fit"),"course","courses");
         let body=self.assets.render("death-sheet.html",context! {
             lede=>html(lede),obituary,aftermath,verdicts,also_wrong,strip,steps,chain,close_said=>html(close_said),
-            has_chain=>!story.chain.is_empty(),
-            chain_count=>plural(i64::try_from(chain.len()).expect("courses fit"),"course","courses"),
+            has_chain=>!story.chain.is_empty(),chain_count,
             unchosen=>if saved.decisions.is_empty() {""} else {"No decision of theirs falls in the half day before: they were following another's lead, or had been set on this since before it."},
             last_decision=>html(story.chain.last().map_or(String::new(),|last|self.decision_said(last))),
             reasons=>html(self.reasons_said(self.event(story.event),None)),unscored=>if saved.decisions.is_empty() {Some(self.say_plain("reasons-unscored",&[]))} else {None},

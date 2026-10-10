@@ -592,7 +592,7 @@ impl Context<'_> {
         match kind {
             "moment-found"|"moment-shared"|"moment-named"|"keepsake-given"=>{
                 let moment=self.content.moments.get(usize::try_from(event.value).ok()?)?;
-                let mut values=vec![("{moment}",moment.title.clone().into()),("{wonder}",moment.describe.clone().into())];
+                let mut values=vec![("{moment}",Told::naming(&moment.title,Entity::Moment(moment.id))),("{wonder}",moment.describe.clone().into())];
                 let template=match kind {
                     "moment-found" if personal=>"biography-moment-found",
                     "moment-shared" if event.actors.contains(&player)=>{let other=event.actors.iter().copied().find(|&id|id!=player)?;values.push(("{other}",self.player(other)));"biography-moment-shared"},
@@ -606,7 +606,7 @@ impl Context<'_> {
                 let moment=self.content.moments.get(usize::try_from(event.value).ok()?)?;
                 let food=self.content.items.get(usize::try_from(event.second?).ok()?)?;
                 let other=event.actors.iter().copied().find(|&id|id!=player)?;
-                Some((self.point(event,if kind=="picnic" {"biography-picnic"}else{"biography-picnic-spoiled"},&[("{moment}",moment.title.clone().into()),("{food}",Told::naming(&food.name,Entity::Kind(food.id))),("{other}",self.player(other))]),Theme::Company))
+                Some((self.point(event,if kind=="picnic" {"biography-picnic"}else{"biography-picnic-spoiled"},&[("{moment}",Told::naming(&moment.title,Entity::Moment(moment.id))),("{food}",Told::naming(&food.name,Entity::Kind(food.id))),("{other}",self.player(other))]),Theme::Company))
             },
             "gift-welcomed"|"gift-slighted" if event.actors.contains(&player)=>{
                 let other=event.actors.iter().copied().find(|&id|id!=player)?;
@@ -682,14 +682,14 @@ impl Context<'_> {
                 Some((self.point(event,template,&[("{boss}",Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss)))]),Theme::Boss))
             }
             // A quarrel over an affair and a death that came soon after it are one thing in a life when both are recorded.
-            "affair-accused" if event.actors.len()>=3&&event.actors[..2].contains(&player)=>{
-                let (accuser,accused,lover)=(event.actors[0],event.actors[1],event.actors[2]);
-                let other=if personal {accused} else {accuser};
+            // The accused is told their own death in the line that tells it, so this is the accuser's.
+            "affair-accused" if personal&&event.actors.len()>=3=>{
+                let (other,lover)=(event.actors[1],event.actors[2]);
                 let Life::Dead {at,event:death}=self.world.players[other.index()].life else {return None;};
                 let gap=at.day().checked_sub(event.time.day()).filter(|gap|*gap<=CALLBACK_DAYS)?;
                 if (at,death)<(event.time,event.id) {return None;}
                 let when=match gap {0=>self.template("biography-same-day",&[]),1=>self.template("biography-next-day",&[]),_=>self.template("biography-days-later",&[("{days}",gap.to_string().into())])};
-                let mut line=self.point(event,if personal {"biography-accused-then-died"} else {"biography-accused-by-then-died"},&[("{other}",self.player(other)),("{lover}",self.player(lover)),("{day}",event.time.day().to_string().into()),("{when}",when)]);
+                let mut line=self.point(event,"biography-accused-then-died",&[("{other}",self.player(other)),("{lover}",self.player(lover)),("{day}",event.time.day().to_string().into()),("{when}",when)]);
                 line.line.evidence.push(death);
                 Some((line,Theme::Relationships))
             }
@@ -998,7 +998,7 @@ impl Context<'_> {
                 let others_death=line.kind=="biography-other-death";
                 let bonus=if self.kind(event)=="expedition-ended" {self.outing_bonus(event)} else {0};
                 // A quarrel and the death that followed it are the point of the line, and so is the first wonder anyone found.
-                let callback=matches!(line.kind,"biography-accused-then-died"|"biography-accused-by-then-died")||self.first_wonder(event,player);
+                let callback=line.kind=="biography-accused-then-died"||self.first_wonder(event,player);
                 candidates.push(Candidate {line,theme,score:*score+bonus,mandatory:own_must||callback||!others_death&&self.must(event,*score),role:Role::Event});
             }
         }
@@ -1223,6 +1223,103 @@ mod tests {
         assert_eq!(crate::why::death_cause(&world,&content,PlayerId(0)),Some(crate::why::DeathCause::Monster(monster.id)));
         let second=death(1);
         assert!(second.contains("trap nobody saw"),"a death that cites the trap is the trap's: {second}");
+    }
+
+    /// A life ends on its last turn. How they got by (where they talked, what they traded) is told only of a life with nothing else to tell,
+    /// or where it marks the person; what could not be told one by one is told where it began, in a sentence of its own, and not as a closing tally.
+    #[test]
+    fn a_life_does_not_close_on_bookkeeping_and_a_count_of_what_befell_them_stands_among_the_rest() {
+        let (content,mut world)=fixture();
+        let mut id=0;
+        let mut record=|world:&mut World,day:u32,kind:&str,actors:&[u32]|{world.chronicle.push(recorded(&content,id,day*1440,kind,actors,0));id+=1;EventId(id-1)};
+        // Someone else talked more than anyone, and this person has a marriage and promises broken to them six times.
+        for day in 1..=6 {record(&mut world,day,"conversation",&[9,20+day]);record(&mut world,day,"conversation",&[9,20+day]);}
+        for day in 1..=2 {record(&mut world,day,"conversation",&[0,20+day]);}
+        record(&mut world,8,"wedding",&[0,1]);
+        let broken:Vec<EventId>=(10..16).map(|day|record(&mut world,day,"commitment-broken",&[5,0])).collect();
+        record(&mut world,20,"wedding",&[0,2]);
+        let last=record(&mut world,22,"near-death",&[0]);
+        world.time=SimTime(30*1440);
+        let lives=BiographyIndex::new(&world,&content,&vec![10;world.chronicle.len()]);
+        let own=lives.lines(PlayerId(0));
+        assert!(own.iter().all(|line|!line.evidence.is_empty()),"a life with its marriages to tell closes on no tally of where they talked: {own:?}");
+        assert_eq!(own.last().unwrap().evidence.first(),Some(&last),"it ends on its last turn: {own:?}");
+        let count=own.iter().find(|line|broken.iter().all(|event|line.evidence.contains(event))).expect("six words broken to them are a figure");
+        assert!(count.text.starts_with("Were let down 6 times"),"{}",count.text);
+        // The same person with nothing else to tell is told how their days went.
+        let (content,mut world)=fixture();
+        world.chronicle=vec![recorded(&content,0,1440,"conversation",&[0,1],0),recorded(&content,1,2*1440,"conversation",&[0,2],0)];world.time=SimTime(30*1440);
+        let own=BiographyIndex::new(&world,&content,&[10,10]).lines(PlayerId(0)).to_vec();
+        assert_eq!(own.len(),1,"{own:?}");assert!(own[0].evidence.is_empty());
+    }
+
+    /// Several mournings are one line that names the person the loss was heaviest for.
+    #[test]
+    fn mourning_three_people_names_the_closest_and_counts_the_rest() {
+        let (content,mut world)=fixture();
+        let edge=|to:u32,friend:bool,familiarity:i32|a2_sim::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(to),familiarity:a2_base::Permille::new(familiarity),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend,last_contact:0,memories:vec![],seen:None,dead:true,occupation:None};
+        world.players[0].relations=vec![edge(1,false,900),edge(2,true,300),edge(3,false,100)];
+        for (day,dead) in [(1u32,1u32),(2,2),(3,3)] {
+            world.chronicle.push(recorded(&content,day-1,day*1440,"grief",&[0,dead],0));
+        }
+        world.time=SimTime(30*1440);
+        let lives=index(&world,&content);
+        let own=lives.lines(PlayerId(0));
+        assert_eq!(own.len(),1,"{own:?}");
+        let name=|player:u32|history::player_name(&world,&content,PlayerId(player)).to_owned();
+        assert_eq!(own[0].text,format!("Mourned three people, {} the closest to them.",name(2)),"a friend outranks a better-known stranger");
+        assert!(own[0].mentions.iter().any(|mention|mention.entity==Entity::Player(PlayerId(2))));
+    }
+
+    /// A boss is told as who went in: a company, or one person alone; and as a field boss when its fall was not a floor's.
+    #[test]
+    fn a_boss_brought_down_is_told_alone_or_with_a_company() {
+        let (content,mut world)=fixture();
+        let boss=content.bosses[0].id;
+        world.chronicle=vec![recorded(&content,0,1440,"boss-cleared",&[0],i32::from(boss.0)),recorded(&content,1,2*1440,"boss-cleared",&[1,2],i32::from(boss.0))];
+        world.time=SimTime(30*1440);
+        let lives=everything(&world,&content);
+        let text=|player:u32|lives.lines(PlayerId(player)).iter().find(|line|line.evidence.first().is_some_and(|id|id.0<2)).map(|line|line.text.clone()).expect("the clear is told");
+        let (alone,company)=(text(0),text(2));
+        assert!(alone.contains("alone")&&!alone.contains("company"),"{alone}");
+        assert!(!company.contains("alone"),"{company}");
+        assert!(alone.contains(&content.bosses[0].name)&&company.contains(&content.bosses[0].name));
+    }
+
+    /// An accusation of an affair and the death of the accused soon after are one thing in the accuser's life, when both are recorded.
+    #[test]
+    fn an_accusation_and_a_death_the_next_day_are_told_together_in_the_accusers_life() {
+        let (content,mut world)=fixture();
+        world.chronicle=vec![recorded(&content,0,17*1440,"affair-accused",&[0,1,2],0),recorded(&content,1,18*1440,"death",&[1],0)];
+        world.players[1].life=Life::Dead {at:SimTime(18*1440),event:EventId(1)};world.time=SimTime(30*1440);
+        let lives=index(&world,&content);
+        let name=|player:u32|history::player_name(&world,&content,PlayerId(player)).to_owned();
+        let accuser=lives.lines(PlayerId(0)).iter().find(|line|line.evidence.contains(&EventId(0))).expect("the accuser is told it");
+        assert_eq!(accuser.text,format!("Accused {} of an affair with {} on day 17; {} died the next day.",name(1),name(2),name(1)));
+        assert_eq!(accuser.evidence,[EventId(0),EventId(1)]);
+        // The accused is told their death in its own line, and not the accusation again.
+        assert!(lives.lines(PlayerId(1)).iter().all(|line|!line.text.contains("ccused")));
+        // An accusation answered by no death is no line of a life.
+        world.players[1].life=Life::Alive;world.chronicle.truncate(1);
+        assert!(index(&world,&content).lines(PlayerId(0)).iter().all(|line|!line.text.contains("Accused")));
+    }
+
+    /// The first person to find a small wonder is told it, whatever else their life holds; the next to find it is not.
+    #[test]
+    fn the_first_to_find_a_wonder_is_told_it_and_the_next_to_find_it_is_not() {
+        let (content,mut world)=fixture();
+        let mut first=recorded(&content,0,1440,"moment-found",&[0],0);first.second=Some(0);
+        let mut again=recorded(&content,1,2*1440,"moment-found",&[1],0);again.second=Some(0);
+        // Each also has a wedding, which a life tells before a find that scored nothing.
+        world.chronicle=vec![first,again,recorded(&content,2,3*1440,"wedding",&[0,3],0),recorded(&content,3,3*1440,"wedding",&[1,4],0)];
+        world.moments[0].first_finder=Some(PlayerId(0));world.moments[0].found=Some(SimTime(1440));
+        world.time=SimTime(30*1440);
+        // Scored as nothing in a world where it is common, which would leave it out of any life that has anything else.
+        let lives=BiographyIndex::new(&world,&content,&[0,0,1000,1000]);
+        let title=&content.moments[0].title;
+        let told=|player:u32|lives.lines(PlayerId(player)).iter().any(|line|line.text.contains(title.as_str())&&line.mentions.iter().any(|mention|mention.entity==Entity::Moment(content.moments[0].id)));
+        assert!(told(0),"the first finder is told it, and the wonder is a name a page can link");
+        assert!(!told(1),"the second finder found what was found before");
     }
 
     /// A life leads with its marriage and what became of it, in the order it happened, with the days and the names; how

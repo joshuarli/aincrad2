@@ -1,0 +1,6 @@
+{% from "ui.html" import facts %}
+{#
+  A small wonder: what it was like, where it is, and who stopped for it first.
+#}
+<p class="lede">{{ lede }}</p>
+{{ facts(rows, "wide") }}

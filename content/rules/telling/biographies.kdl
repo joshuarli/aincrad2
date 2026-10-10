@@ -135,7 +135,6 @@ template "biography-boss-clear-2" { text "Was among the company that brought dow
 template "biography-boss-clear-3" { text "Went through the door on floor {floor} with the raid that brought {boss} down." }
 // A quarrel over an affair and a death that came within days of it, when both are recorded.
 template "biography-accused-then-died" { text "Accused {other} of an affair with {lover} on day {day}; {other} died {when}." }
-template "biography-accused-by-then-died" { text "Was accused by {other} of an affair with {lover} on day {day}, and died {when}." }
 template "biography-same-day" { text "that day" }
 template "biography-next-day" { text "the next day" }
 template "biography-days-later" { text "{days} days later" }

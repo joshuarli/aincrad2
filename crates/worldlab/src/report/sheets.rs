@@ -62,6 +62,8 @@ pub(super) enum Ref {Directory(Directory),Index(IndexPart),Group(a2_base::ids::G
     Way(PlayerId,a2_base::ids::TraitId),
     /// The bands one person has been of, and their part in each.
     Bands(PlayerId),
+    /// A small wonder, and who first stopped for it.
+    Wonder(a2_base::ids::MomentId),
     /// The things of one rarity that the economy counts as made, landed or eaten, and were followed.
     Rare(a2_analysis::economy::Counted,a2_content::ItemRarity)}
 /// Whether an entry is a tab's own view of itself and not a sheet about a thing, so that each tab keeps its own.
@@ -71,7 +73,7 @@ impl From<Entity> for Ref {
         match entity {
             Entity::Player(id)=>Self::Player(id),Entity::Location(id)=>Self::Location(id),Entity::Monster(id)=>Self::Monster(id),
             Entity::Boss(id)=>Self::Boss(id),Entity::Kind(id)=>Self::Kind(id),Entity::Gear(id)=>Self::Gear(id),Entity::Rule(rule)=>Self::Term(Term::Rule(rule)),
-            Entity::Career(id)=>Self::Term(Term::Career(id)),Entity::Trait(id)=>Self::Term(Term::Trait(id)),
+            Entity::Career(id)=>Self::Term(Term::Career(id)),Entity::Trait(id)=>Self::Term(Term::Trait(id)),Entity::Moment(id)=>Self::Wonder(id),
         }
     }
 }
@@ -94,6 +96,7 @@ impl Ref {
             Self::Craft(who,skill)=>format!("q{}x{}",who.0,skill.0),
             Self::Way(who,kind)=>format!("a{}x{}",who.0,kind.0),
             Self::Bands(who)=>format!("n{}",who.0),
+            Self::Wonder(id)=>format!("o{}",id.0),
             Self::Rare(counted,rarity)=>format!("t{}x{}",counted as u8,rarity as u8),
         }
     }
@@ -563,7 +566,7 @@ impl<'a> Ctx<'a> {
             Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>("ref","item",self.data("rarity",rarity_name(self.item_of(target).rarity))),
             Ref::Way(_,kind)=>("ref","record",self.valence_attr(Term::Trait(kind))),
             Ref::Rare(_,rarity)=>("ref","record",self.data("rarity",rarity_name(rarity))),
-            Ref::Directory(_)|Ref::Index(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)=>("ref",entity_kind(target),String::new()),
+            Ref::Directory(_)|Ref::Index(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)|Ref::Wonder(_)=>("ref",entity_kind(target),String::new()),
             Ref::Raid(id)=>("ref",entity_kind(target),self.data("result",self.raid_result(id))),
             Ref::Fight(id)=>("chip","battle",self.data("result",super::fight::result_name(self.fight(id).result).1)),
             Ref::Why(_)=>("why","why"," aria-label=\"Why\"".to_owned()),
@@ -642,6 +645,7 @@ impl<'a> Ctx<'a> {
             Ref::Expedition(id)=>self.expedition_label(id),
             Ref::Craft(who,skill)=>self.craft_label(who,skill),
             Ref::Way(who,kind)=>self.way_label(who,kind),
+            Ref::Wonder(id)=>self.wonder_title(id),
             Ref::Bands(who)=>format!("{}: bands",self.label(Ref::Player(who))),
             Ref::Rare(counted,rarity)=>format!("{}: {}",super::economy::counted_title(counted),rarity.name()),
         }
@@ -802,6 +806,7 @@ impl<'a> Ctx<'a> {
             Ref::Expedition(id)=>self.expedition_sheet(id),
             Ref::Craft(who,skill)=>self.craft_sheet(who,skill),
             Ref::Way(who,kind)=>self.way_sheet(who,kind),
+            Ref::Wonder(id)=>self.wonder_sheet(id),
             Ref::Bands(who)=>self.bands_sheet(who),
             Ref::Rare(counted,rarity)=>self.rare_sheet(counted,rarity),
         }
@@ -1146,7 +1151,7 @@ fn only_a_lede(body:&str)->Option<&str> {
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Directory(_)=>"directory",Ref::Index(_)=>"glossary",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)|Ref::Bands(_)|Ref::Rare(..)=>"record"}
+    match target {Ref::Directory(_)=>"directory",Ref::Index(_)=>"glossary",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)|Ref::Bands(_)|Ref::Rare(..)|Ref::Wonder(_)=>"record"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

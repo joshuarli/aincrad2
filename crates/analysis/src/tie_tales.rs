@@ -430,6 +430,39 @@ mod tests {
         assert_eq!(told_of(&world, &content, 0, 1, false, true).told.text, "They married Ren Kato, day 3. Both broke the vow with Yui Shimizu: Ren Kato on day 5, and they on day 4.");
     }
 
+    /// A tie says the deed that mattered and what the record holds of it: what a rescue was from, the home an heir was named to, what a kept
+    /// promise was about; and a private hour between two who are not married is the tie, over a promise kept.
+    #[test]
+    fn a_tie_names_what_a_rescue_was_from_the_home_an_heir_was_named_to_and_an_affair_is_the_tie() {
+        let (content, mut world) = people(8);
+        let monster = &content.monsters[0];
+        // The saved member is recorded before the rescuer.
+        let rescue = record(&content, &mut world, 4, "saved", &[1, 2], 0, None);
+        assert_eq!(world.chronicle[rescue.index()].value, 0);
+        let rescued = told_of(&world, &content, 1, 2, false, true).told.text;
+        assert_eq!(rescued, format!("Yui Shimizu saved them from a {}, day 4.", monster.name));
+        assert_eq!(told_of(&world, &content, 2, 1, false, true).told.text, format!("They saved Ren Kato from a {}, day 4.", monster.name));
+        // An heir named to a home names it.
+        let named = record(&content, &mut world, 6, "heir-named", &[3, 4], 0, None);
+        world.chronicle[named.index()].second = Some(0);
+        let home = &content.dwellings[0].name;
+        assert_eq!(told_of(&world, &content, 3, 4, false, true).told.text, format!("They named Emiko Ito heir to their place in {home}, day 6."));
+        // An hour shared by two who are not married outweighs the promises kept between them.
+        record(&content, &mut world, 7, "intimacy-shared", &[5, 6], 0, None);
+        for day in 1..=5 { record(&content, &mut world, day, "commitment-kept", &[5, 6], 0, None); }
+        let told = told_of(&world, &content, 5, 6, false, true).told.text;
+        assert!(told.contains("private hour") && !told.contains("kept"), "{told}");
+    }
+
+    /// The day a promise fell due and a fee of nothing are not the deed.
+    #[test]
+    fn a_deed_is_told_without_the_day_it_fell_due_or_a_fee_of_nothing() {
+        assert_eq!(trimmed_deed("a meeting at Hornet Cave by day 34"), "a meeting at Hornet Cave");
+        assert_eq!(trimmed_deed("a lesson in making Sardines on Toast, for 0 col, at Town of Beginnings by day 58"), "a lesson in making Sardines on Toast, at Town of Beginnings");
+        assert_eq!(trimmed_deed("an exchange of 10 hide for 90 col at Town of Beginnings by day 5"), "an exchange of 10 hide for 90 col at Town of Beginnings");
+        assert_eq!(trimmed_deed("a place in a party"), "a place in a party");
+    }
+
     /// Faith broken is told with what the promise was and against the faith kept, and "against the record" is said once, and only where the harm outweighs the faith.
     #[test]
     fn faith_broken_names_the_promise_and_the_faith_kept_and_a_friend_against_the_record_is_said_once() {

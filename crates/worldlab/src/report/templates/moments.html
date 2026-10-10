@@ -7,7 +7,7 @@
             <article class="field wonder">
                 <span class="day">Day {{ wonder.day }}</span>
                 <h3>{{ wonder.name }}</h3>
-                <p class="field-by">{{ wonder.place }}</p>
+                <p class="field-by">{{ wonder.place }}{% if wonder.finder %} · found by {{ wonder.finder }}{% endif %}</p>
                 <p class="wonder-text">{{ wonder.described }}</p>
             </article>
         {% endfor %}

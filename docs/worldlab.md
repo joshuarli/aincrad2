@@ -530,7 +530,7 @@ the opening sentence and the lines, each `Day N · …` or `Days N–M · …`:
 Haru (17) — hunter → smith; died day 41
 ...
 Days 2–6 · Kept returning to the hunt with Mei and Taro.
-Day 9 · Refused Ren's proposal; Ren had broken their word to them on day 4.
+Day 9 · Refused a proposal from Ren, who had broken their word to them on day 4.
 Day 41 · Died in Boss Room.
 ```
 

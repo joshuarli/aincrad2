@@ -605,6 +605,27 @@ mod tests {
             actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None,fact:None,second:None});
     }
 
+    /// A company is told by what it hunted and where the party ended: the creature most hunts were against, from the hunts the chronicle
+    /// records of exactly these people, and one of them leaving a party that had hunted together many times.
+    #[test]
+    fn a_company_is_told_its_quarry_and_the_leaving_that_ended_a_party_that_had_hunted_together() {
+        let (content,mut world)=bare();
+        for day in 1..=4 {
+            note(&content,&mut world,day*1440,"party-hunt",&[0,1],2);
+            // Three of the four hunts were of one creature, the other of another; a hunt of someone else at the same minute is theirs.
+            note(&content,&mut world,day*1440,"hunt",&[0,1],if day==4 {1} else {0});
+            note(&content,&mut world,day*1440,"hunt",&[5,6],2);
+        }
+        note(&content,&mut world,4*1440+30,"party-left",&[1],4);
+        let company=&companies(&world,&content)[0];
+        assert_eq!(company.prey,vec![(a2_base::ids::MonsterId(0),3),(a2_base::ids::MonsterId(1),1)]);
+        assert_eq!(company.ended,Ended::Left {who:PlayerId(1),at:SimTime(4*1440+30)});
+        let teller=crate::tie_tales::CompanyTeller::new(&world,&content);
+        let said=teller.row(company).text;
+        assert!(said.contains(&format!("Their quarry was mostly the {}: 3 of 4 hunts.",content.monsters[0].name)),"{said}");
+        assert!(said.ends_with(&format!("left the party on day {}; the roster did not hunt again.",SimTime(4*1440+30).day())),"{said}");
+    }
+
     /// A party that breaks up after every outing says nothing of why. A company's end is told only
     /// for a death, a wrong recorded between two of them close to the last hunt, or still being together.
     #[test]
