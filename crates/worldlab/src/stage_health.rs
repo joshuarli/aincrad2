@@ -1,4 +1,5 @@
 //! Bounded observations of first-floor balance over saved evidence.
+use a2_base::fixed::mul_div_wide;
 use std::collections::{BTreeMap,BTreeSet};
 use a2_base::{SimTime,ids::*};
 use a2_sim::{World,state::{Life,Source},tuning_trace::{HarmCause,TuningEvent}};
@@ -12,7 +13,7 @@ pub(super) fn unread(reason:&str)->Value {json!({"status":"unread","value":null,
 // scaled share can fit after a product that exceeds i64.
 pub(super) fn share(count:usize,total:usize)->Value {
     if total==0 {let mut value=unread("zero denominator");value["numerator"]=json!(count);value["denominator"]=json!(total);return value;}
-    json!({"status":"measured","numerator":count,"denominator":total,"value_milli":i64::try_from((i128::from(count as i64)*i128::from(1000)).div_euclid(i128::from(total as i64))).expect("stage share fits")})
+    json!({"status":"measured","numerator":count,"denominator":total,"value_milli":mul_div_wide(count as i64,1000,total as i64)})
 }
 fn living_at(world:&World,time:SimTime)->BTreeSet<PlayerId> {
     world.players.iter().filter(|player|match player.life {Life::Alive=>true,Life::Dead {at,..}=>at>time}).map(|player|player.id).collect()

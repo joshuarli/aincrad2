@@ -1,4 +1,6 @@
 //! Native receipt contracts shared by pack validation and the simulation recorder.
+//! Lifecycle groups retain distinct historical participants; the primary actor is
+//! separate, leaving at most 65,534 others in the full unsigned 16-bit roster.
 
 #[macro_export]
 macro_rules! native_chronicles {
@@ -720,12 +722,12 @@ macro_rules! native_chronicles {
             }
             CommitmentBroken("commitment-broken", false, None) {
                 breaker: PlayerId => actor("breaker", Person, false, 0),
-                wronged: FixedVec<PlayerId,49> => actors("wronged", Person, false, 49),
+                wronged: Vec<PlayerId> => actors("wronged", Person, false, 65534),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
             }
             CommitmentKept("commitment-kept", false, None) {
                 keeper: PlayerId => actor("keeper", Person, false, 0),
-                beneficiaries: FixedVec<PlayerId,49> => actors("beneficiaries", Person, false, 49),
+                beneficiaries: Vec<PlayerId> => actors("beneficiaries", Person, false, 65534),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
             }
             CommitmentProposed("commitment-proposed", true, Some("proposer")) {
@@ -741,12 +743,12 @@ macro_rules! native_chronicles {
             }
             CommitmentVoid("commitment-void", true, None) {
                 promiser: PlayerId => actor("promiser", Person, false, 0),
-                participants: FixedVec<PlayerId,49> => actors("participants", Person, false, 49),
+                participants: Vec<PlayerId> => actors("participants", Person, false, 65534),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
             }
             CommitmentWithdrawn("commitment-withdrawn", true, None) {
                 withdrawer: PlayerId => actor("withdrawer", Person, false, 0),
-                participants: FixedVec<PlayerId,49> => actors("participants", Person, false, 49),
+                participants: Vec<PlayerId> => actors("participants", Person, false, 65534),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
             }
             Convalesced("convalesced", false, None) {

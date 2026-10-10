@@ -1,5 +1,44 @@
 # Rust simplification before the Goose port: handoff
 
+## Numeric follow-up implementation (2026-10-10)
+
+The numeric follow-up is implemented. Seven-day portability comparisons and snapshot/replay checks are authorized
+as the next task. Full CI, full-year controller runs, battle qualification and
+performance qualification remain deferred; implementation closure is not final gate success. Historical
+verification below qualifies its recorded source, not this changed revision.
+
+| Item | Implementation disposition |
+|---|---|
+| A: shared wide quotients | Done: all 45 production quotients use checked shared helpers, including Gini's unsigned divisor and fallible timing ratios. Existing floors, caps and narrowing order are retained. [WIDE-ARITHMETIC.md](WIDE-ARITHMETIC.md). |
+| B: positive divisors | Done: each site has a source-derived constant, guard or positive construction recorded beside the migration inventory. |
+| C: numeric envelope | Done: [NUMERIC-ENVELOPE.md](NUMERIC-ENVELOPE.md) records 114 owner/field/loop rows, exact bounds or explicit checked failure, saturation, full-width inputs and earlier calendar limits. Trip identity wrapping and a legacy market-price signed cast were reproduced and repaired. |
+| D: checked clock | Done: const `SimTime::plus_minutes` checks addition. Ordinary healing and trap deadlines use it, with checked day-to-minute conversion. Existing window sentinels and intentional retrospective clamps remain. |
+| E: progress contract | Done within implementation scope: existing instant-journey/supplier repairs retained; the shared minute budget, diagnostic, unsaved restart and integrity stop are documented and tested. A separate per-person threshold is declined to preserve accepted shared wake batches. Final year completion is unverified. |
+| F: inline capacities | Done: all 54 original instantiations audited; four historical participant lists now grow. Their native/authored group bound is the roster minus the primary actor. Raid hunt classification now respects the acting group rather than its suspended party handle. [FIXED-CAPACITIES.md](FIXED-CAPACITIES.md). |
+| G: RNG hooks | Done: read-only `Pcg32::state()` and exhaustive tests for all 33 append-only tag names/discriminants; no RNG constants, wrapping or draw order changed. |
+| H: template integers | Done: `document.seed` and margin explanation `counter` are raw full-`u64` display fields. Rust remains exact; a future Goose adapter must encode them as plain decimal strings. [TEMPLATE-NUMBERS.md](TEMPLATE-NUMBERS.md). |
+
+World pack format is now 65 and story pack format 6; compiled packs must be
+rebuilt. Event actor sequences were already growable, so protocol 38 and world
+save 59 are unchanged. A changed content fingerprint still prevents rebinding
+an old snapshot to a different pack. Larger historical groups are retained
+without imposing a new lifetime signup cap. Single-person story bindings are
+linear; existing multi-person recognition limits remain explicit.
+
+Supported numeric results retain their rounding and widths. Deliberate behavior
+changes are named quotient-overflow diagnostics, fatal clock/trip exhaustion,
+fatal unrepresentable legacy market means, stricter restored roster/actor bounds,
+and correct raid-sized hunt receipts/counters. Successful raid hunts previously
+mislabelled as party hunts now emit `HuntEpisode` and do not increment a
+suspended party's hunt counter. No whole-world outcome equivalence is inferred
+from focused tests after that repair.
+
+Focused execution evidence is in `.work/numeric-handoff/` and the linked owner
+documents. The coordinator's compact command/result register is
+[NUMERIC-HANDOFF-EVIDENCE.md](NUMERIC-HANDOFF-EVIDENCE.md). Final qualification is
+a separate task; the owner explicitly excludes full-year verification from the
+next release-artifact milestone as well.
+
 ## Implementation
 
 The portability implementation is committed as `3c3daa9e`. [PORTABILITY.md](PORTABILITY.md)

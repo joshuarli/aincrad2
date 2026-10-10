@@ -3,7 +3,7 @@
 //! content: ordered gambit rules, then a utility score over the legal choices.
 
 use serde::{Deserialize, Serialize};
-use a2_base::fixed::mul_div;
+use a2_base::fixed::{mul_div,mul_div_wide};
 
 use crate::expr::{FAR, Selector, holds, quantity};
 use crate::ids::*;
@@ -195,14 +195,14 @@ impl<'p> Doctrine<'p> {
                 IntentKind::Idle | IntentKind::Work => i64::from(scoring.idle_work),
             };
             // Situation totals are wider than individual doctrine coefficients.
-            score += i64::try_from((i128::from(situation)*i128::from(weight(kind))).div_euclid(1000)).expect("doctrine situation utility fits");
+            score += mul_div_wide(situation,i64::from(weight(kind)),1000);
         }
         // Bold fighters discount what protects them; cautious ones what exposes them.
-        if def.intents.contains(&IntentKind::Defense) || def.intents.contains(&IntentKind::Escape) { score = i64::try_from((i128::from(score)*(i128::from(scoring.cautious_defense_baseline)-i128::from(doctrine.boldness.clamp(0,1000)))).div_euclid(1000)).expect("cautious doctrine utility fits"); }
+        if def.intents.contains(&IntentKind::Defense) || def.intents.contains(&IntentKind::Escape) { score = mul_div_wide(score,i64::from(scoring.cautious_defense_baseline)-i64::from(doctrine.boldness.clamp(0,1000)),1000); }
         // An action that would empty the tank is worth less than one that would not.
         for &(gauge, amount) in &def.costs {
             let (current, _) = view.me.gauges.get(gauge.index()).copied().unwrap_or((0, 0));
-            if amount > 0 && i64::from(current) < i64::from(amount) * i64::from(scoring.low_resource_cost_multiple) { score = i64::try_from((i128::from(score)*i128::from(scoring.low_resource_utility_share)).div_euclid(1000)).expect("resource-adjusted doctrine utility fits"); }
+            if amount > 0 && i64::from(current) < i64::from(amount) * i64::from(scoring.low_resource_cost_multiple) { score = mul_div_wide(score,i64::from(scoring.low_resource_utility_share),1000); }
         }
         i32::try_from(score.clamp(i64::from(i32::MIN), i64::from(i32::MAX))).expect("clamped")
     }

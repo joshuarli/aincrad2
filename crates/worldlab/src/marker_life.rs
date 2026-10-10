@@ -1,4 +1,5 @@
 //! Saved observations of nerve, physical care, homes and leisure.
+use a2_base::fixed::mul_div_wide;
 use super::Result;
 use a2_sim::World;
 use a2_sim::tuning_trace::TuningEvent;
@@ -12,7 +13,7 @@ fn reading(section:&str,marker:&str,day:u32,numerator:Option<u64>,denominator:Op
     let reason=if valid {None}else{Some(reason.unwrap_or("zero denominator"))};
     json!({"section":section,"marker":marker,"day":day,"status":if valid {"observed"}else{"unobserved"},
         "numerator":numerator,"denominator":denominator,
-        "value_milli":if valid {Some(i64::try_from((i128::from(i64::try_from(numerator.unwrap()).expect("marker numerator fits"))*i128::from(1000)).div_euclid(i128::from(i64::try_from(denominator.unwrap()).expect("marker denominator fits")))).expect("life rate fits"))}else{None},"reason":reason})
+        "value_milli":if valid {Some(mul_div_wide(i64::try_from(numerator.unwrap()).expect("marker numerator fits"),1000,i64::try_from(denominator.unwrap()).expect("marker denominator fits")))}else{None},"reason":reason})
 }
 fn share(section:&str,marker:&str,day:u32,count:usize,total:usize)->Value {reading(section,marker,day,Some(count as u64),Some(total as u64),None)}
 fn missing(section:&str,marker:&str,day:u32,reason:&str)->Value {reading(section,marker,day,None,None,Some(reason))}

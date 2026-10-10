@@ -91,7 +91,7 @@ impl World {
         if def.is_some_and(|def|def.needs_treatment)&&!wound.treated {share=share.max(i64::from(self.bridge().untreated_heal));}
         // A practised hand has it mending sooner still, as it always did.
         let sooner=1000+hand.map_or(0,|hand|i64::from(self.aid_level(hand))*i64::from(self.content.apothecary.aid_mends)+i64::from(self.guild_work_effect(hand,a2_protocol::GuildWork::Infirmary).max(0)));
-        let after=|days:u32|SimTime(self.time.0.saturating_add(u32::try_from(mul_div(mul_div(i64::from(days)*i64::from(MINUTES_PER_DAY),share,1000),1000,sooner)).expect("a mending fits")));
+        let after=|days:u32|self.time.plus_minutes(u32::try_from(mul_div(mul_div(i64::from(days)*i64::from(MINUTES_PER_DAY),share,1000),1000,sooner)).expect("a mending fits"));
         match def.filter(|_|!wound.permanent) {
             Some(def)=>{let mends=after(u32::from(def.heal_days));(Some(mends),mends)},
             None=>(None,after(u32::from(rules.close_days))),

@@ -1,4 +1,5 @@
 //! A saved frontier read as counts, recorded attendance and evaluated gates.
+use a2_base::fixed::mul_div_wide;
 use std::fmt::Write;
 use std::path::Path;
 use a2_analysis::{history,stuck};
@@ -13,7 +14,7 @@ fn phase(phase:&CPhase)->&'static str {match phase {CPhase::Proposed=>"proposed"
 // exceed i64 before division while the bounded share still fits.
 fn gate(out:&mut String,name:&str,counts:&GateCounts) {
     if counts.attempts==0 {writeln!(out,"  {name}: not evaluated").expect("string write");return;}
-    let share=i64::try_from((i128::from(i64::try_from(counts.passed).expect("passes fit"))*i128::from(1000)).div_euclid(i128::from(i64::try_from(counts.attempts).expect("evaluations fit")))).expect("gate share fits");
+    let share=mul_div_wide(i64::try_from(counts.passed).expect("passes fit"),1000,i64::try_from(counts.attempts).expect("evaluations fit"));
     write!(out,"  {name}: {} evaluated, {} passed ({share}/1000)",counts.attempts,counts.passed).expect("string write");
     for (reason,count) in &counts.reasons {write!(out,"; {} {count}",reason.name()).expect("string write");}
     out.push('\n');

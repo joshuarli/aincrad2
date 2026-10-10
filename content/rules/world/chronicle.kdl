@@ -60,7 +60,7 @@ chronicle "commitment-proposed" {
 chronicle "commitment-kept" {
     significance 100
     actor "keeper"
-    actors "beneficiaries" max=49
+    actors "beneficiaries" max=65534
     commitment "promise"
     deed "keeper" "kept-word"
     karma "keeper" 10
@@ -69,7 +69,7 @@ chronicle "commitment-kept" {
 chronicle "commitment-broken" {
     significance 900
     actor "breaker"
-    actors "wronged" max=49
+    actors "wronged" max=65534
     strain "breaker" "betrayed" when="broken-word"
     strain "breaker" "debt" when="debt"
     strain "wronged" "betrayed" when="let-down"
@@ -327,7 +327,7 @@ chronicle "commitment-refused" {
 chronicle "commitment-withdrawn" {
     significance 400
     actor "withdrawer"
-    actors "participants" max=49
+    actors "participants" max=65534
     commitment "promise"
     caused
 }
@@ -335,7 +335,7 @@ chronicle "commitment-withdrawn" {
 chronicle "commitment-void" {
     significance 400
     actor "promiser"
-    actors "participants" max=49
+    actors "participants" max=65534
     commitment "promise"
     caused
 }

@@ -2,8 +2,10 @@
 
 The Rust simplification preserves supported game results, canonical serialization,
 keyed randomness and subjective decision boundaries. It does not implement the port.
-The tested portability reference is commit `3c3daa9e`, compared against the frozen
-owner revision `a6838097`. Later cooking and battle changes need their own checks.
+The historical tested portability reference is commit `3c3daa9e`, compared against
+the frozen owner revision `a6838097`. The current numeric/capacity follow-up is
+recorded in [PORTABILITY-HANDOFF.md](PORTABILITY-HANDOFF.md); its focused checks
+do not requalify the historical world comparisons below.
 
 ## Numeric contract
 
@@ -12,8 +14,12 @@ returns `floor(a*b/c)` and panics on an unsupported product. Its former promise 
 arbitrary wide products is intentionally removed. Supported products retain a wide
 test oracle; overflow and nonpositive divisors have separate regressions.
 
-The envelope includes 100 floors, 10,000 people and years of play, within the full
-existing `u16` population, `u32` wallets/time and `u64` seeds/lifetime ledgers.
+The operational envelope includes 100 floors and 10,000 people, while arithmetic
+boundaries retain the full existing `u16` population, `u32` wallets/time and `u64`
+seeds/lifetime ledgers. [NUMERIC-ENVELOPE.md](NUMERIC-ENVELOPE.md) enumerates
+owner fields, bounds, derivations, saturation and named failures. The full minute
+clock is 4,294,967,295 minutes; narrower calendar and trip-identity fields can
+stop a run earlier. This is not proof of an 8,171-year campaign.
 Wallets, IDs, counters and keyed RNG state have their original widths. Existing
 wrapping RNG constants, rotations, rejection and draw order are unchanged.
 
@@ -30,25 +36,35 @@ wrapping RNG constants, rotations, rejection and draw order are unchanged.
 | Native stress history | Complete readings fit their existing `u16` meter; signed changes and reasons keep their domains. |
 | Imported marker minutes | Full `u32` simulation time. |
 
-Genuine wide intermediates remain inside their domain calculations: successive
-relief/weather and fishing valuation, commercial surplus, composed doctrine
-utility, theft notice, caused strain, recovery and paced fatigue, Gini, and
-lifetime reporting ratios. There is no generic replacement wide helper. Every
-existing stage floor and earlier checked sum/product retains its order. Infection
+Genuine wide intermediates use `fixed::mul_div_wide(a,b,c)`: positive signed
+divisor, exact floor rounding and a checked signed quotient. Its fallible form
+preserves error propagation in timing reports. Gini uses `mul_div_wide_u64` for
+a lawful denominator above `i64::MAX`. [WIDE-ARITHMETIC.md](WIDE-ARITHMETIC.md)
+records all 45 migrated production quotient sites and their divisor proofs.
+Every existing stage floor and earlier checked sum/product retains its order. Infection
 keeps its original checked severity product, then implements the existing
 probability cap with an exact certainty threshold before fouling multiplication.
 Persistence statistics retain causal day rows in their original order, including
-repeated days from shared episode completion; their count ratio uses local wide
-arithmetic instead of imposing calendar ordering on those records.
+repeated days from shared episode completion; their count ratio uses the shared
+wide helper rather than imposing calendar ordering on those records.
 
-These are native API/accepted-domain changes. Valid Curve storage retains all eight
-point pairs and its length, including unused decoded padding. Pack, snapshot,
-protocol and run layouts are unchanged by portability; their version constants
-remain those of the pulled source.
-Fresh compilation changes the existing calibration provenance stamp because it
-hashes the compiler source. That stamp is the only changed payload in each pack;
-the fingerprint algorithm is unchanged. Existing packs retain their original
-bytes and fingerprints when loaded and replayed.
+`SimTime::plus_minutes` now checks addition and panics with `simulation time
+overflow`; ordinary healing and trap deadlines no longer bypass it through
+saturation. RNG state has a read-only diagnostic accessor and its append-only
+name/discriminant table is tested without changing constants or draw order.
+[FIXED-CAPACITIES.md](FIXED-CAPACITIES.md) derives every remaining inline bound
+and records the growable historical-participant repair. Trip identities fail
+before recycling; oversized legacy market prices fail before becoming signed
+beliefs. Per-field supported domains and intentional saturations remain explicit.
+
+The original simplification retained Curve padding and pack/snapshot/protocol/run
+layouts. The follow-up widens group schema maxima and bumps world pack format to
+65 and story pack format to 6. Historical commitment participants use growable
+actor lists; event encoding, protocol 38 and world save 59 remain unchanged.
+Compiled packs must be rebuilt, and old snapshots cannot bind to a different
+content fingerprint. Calibration provenance still changes with compiler source;
+new group schema differences are substantive payload changes and are not
+normalized away as provenance-only differences.
 
 ## Compiler integers
 
@@ -68,13 +84,15 @@ longer promised. Sweep overflow means passing the requested signed endpoint.
 HTML sheets and reports share strict MiniJinja evaluation, streaming five-character
 escaping, explicit safe markup and lowercase Booleans. Existing scalar templates,
 asset ownership, line joining and plain explanation spans remain intact.
+[TEMPLATE-NUMBERS.md](TEMPLATE-NUMBERS.md) identifies the two raw full-`u64`
+display fields and the future Goose adapter's exact decimal-string policy.
 
 Recorded battle choices use the actor in `view.me.id` for queue lookup and the first
 waiting request. The redundant private actor latch is removed. Frozen native
 perception, borrowed self state, owned external observations, optimized battle
 run/pause behavior and the truth boundary remain intact.
 
-## Verification record
+## Historical verification record
 
 Current basis: `a6838097`, after the owner's pull. The earlier `898521c0` evidence is
 retained separately and is not presented as evidence for changed cooking content.
@@ -100,7 +118,10 @@ gate. The full-year native/owned comparison failed after 782 seconds when seed 4
 made 12,801 decisions at minute 293,688 without advancing time. It did not reach
 the final controller comparison; no hash or controller mismatch was established.
 The frozen earlier baseline separately reproduces the same execution-failure
-class on seed 3. The decision-loop repair belongs to the remaining battle gate.
+class on seed 3. Specific instant-journey/supplier repairs and diagnostic
+improvements have since landed. The counter's shared, local, unsaved stop contract
+is documented and has focused regressions; the final full-year rerun remains
+explicitly deferred. No ceiling-stopped run is a completed comparison.
 
 Compilation and execution are measured separately using the existing optimized
 `iteration` and assertion-enabled `iteration-test` profiles. LTO was already off

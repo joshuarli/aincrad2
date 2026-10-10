@@ -98,7 +98,7 @@ impl World {
             let hand=living.iter().copied().max_by_key(|member|(self.reach(*member,SkillName::Searching),std::cmp::Reverse(*member))).expect("someone is living");
             if self.reach(hand,SkillName::Searching)<kind.disarm {continue;}
             let state=&mut self.traps[trap.id.index()];
-            state.safe_until=SimTime(self.time.0.saturating_add(rules.rearm_minutes));state.disarmed=state.disarmed.saturating_add(1);
+            state.safe_until=self.time.plus_minutes(rules.rearm_minutes);state.disarmed=state.disarmed.saturating_add(1);
             self.traps[trap.id.index()].idol_active=false;
             self.record(Receipt::TrapDisarmed {disarmer:hand,trap:trap.id},location);
             self.grow_skill(hand,SkillName::Searching,rules.practice,SkillLearningSource::TrapDisarmed,None);
@@ -149,7 +149,7 @@ impl World {
         let (pack,bridge)=(&self.battle,self.bridge());
         let def=&pack.wounds[usize::from(wound)];
         let days=if def.needs_treatment {mul_div(i64::from(def.heal_days),i64::from(bridge.untreated_heal),1000)} else {i64::from(def.heal_days)};
-        let mends=(!def.permanent).then(||SimTime(self.time.0.saturating_add(u32::try_from(days).expect("heal days fit").saturating_mul(MINUTES_PER_DAY))));
+        let mends=(!def.permanent).then(||self.time.plus_minutes(u32::try_from(days).expect("heal days fit").checked_mul(MINUTES_PER_DAY).expect("healing duration overflows simulation time")));
         let mut made=Wounding::fresh(part,Some(wound),def.severity,def.permanent,false,self.time,mends);
         made.origin=Some(crate::bridge::WoundOrigin {source:crate::bridge::WorldDamageSource::Environment,episode:self.players[victim.index()].activity.as_ref().map_or(EpisodeId(self.next_episode),|activity|activity.id),index:0});
         self.open_wound(&mut made,self.foul_at(location,0),0);

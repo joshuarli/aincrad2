@@ -334,7 +334,7 @@ pub enum ChronicleValueType {
     Number,
     Id(ChronicleDomain),
     Fact,
-    Group { max:u8 },
+    Group { max:u16 },
 }
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub enum ChronicleFieldSlot { Item, ItemKind, Commitment, Fact, Value, Second }

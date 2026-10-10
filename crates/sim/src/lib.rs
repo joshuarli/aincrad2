@@ -58,3 +58,6 @@ mod state_groups_tests;
 
 #[cfg(test)]
 mod armor_tests;
+
+#[cfg(test)]
+mod numeric_envelope_tests;

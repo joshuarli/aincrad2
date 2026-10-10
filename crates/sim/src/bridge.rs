@@ -596,7 +596,7 @@ impl World {
             if let Some(at)=old.iter().position(|known|known.id==injury.id) {old.swap_remove(at);continue;}
             let def=injury.wound.map(|wound|&pack.wounds[wound.index()]);
             let days=def.map_or_else(||pack.wounds.iter().filter(|def|!def.permanent&&def.heal_days>0&&def.tissues.iter().all(|tag|pack.bodies[entered.body.index()].parts[injury.part.index()].tissues.contains(tag))).map(|def|i64::from(def.heal_days)).min().unwrap_or(0),|def|{let days=i64::from(def.heal_days);if def.needs_treatment&&!injury.treated {mul_div(days,i64::from(bridge.untreated_heal),1000)}else{days}});
-            let mends=if injury.permanent||days==0 {None}else{Some(SimTime(self.time.0.saturating_add(u32::try_from(days).expect("heal days fit").saturating_mul(MINUTES_PER_DAY))))};
+            let mends=if injury.permanent||days==0 {None}else{Some(self.time.plus_minutes(u32::try_from(days).expect("heal days fit").checked_mul(MINUTES_PER_DAY).expect("healing duration overflows simulation time")))};
             let mut made=Wounding::fresh(injury.part.0,injury.wound.map(|wound|wound.0),injury.severity,injury.permanent,injury.treated,self.time,mends);
             made.id=injury.id;made.origin=injury.origin.map(|origin|origins[origin.index()]);made.origin_event=injury.origin_event;made.bled=injury.bled;made.condition=injury.condition;made.damage=injury.damage;made.detached=injury.detached;made.care=injury.care;
             fresh.push(made);

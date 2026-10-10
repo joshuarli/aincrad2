@@ -655,6 +655,8 @@ impl World {
                 return Err("stress reading exceeds the meter storage domain".into());
             }
             let schema=&self.content.chronicle_kinds[event.kind.index()].schema;
+            let (min_actors,max_actors)=crate::receipt::actor_count_bounds(schema);
+            if !(min_actors..=max_actors).contains(&event.actors.len()) {return Err("chronicle actor cardinality violates schema".into());}
             let mut causes=0usize;
             for reason in &event.reasons {match &reason.reference {
                 ReasonRef::Event(prior)=>{
@@ -763,6 +765,10 @@ impl World {
         for (index,party) in self.parties.iter().enumerate() {
             if party.id.index()!=index||party.members.len()+party.pending_members.len()>6||party.members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.iter().any(|id|party.members.contains(id)||id.index()>=self.players.len()) {return Err("party roster invariant violated".into());}
             if party.active&&!party.members.contains(&party.leader){return Err("party leader absent from roster".into());}
+        }
+        for (index,raid) in self.raids.iter().enumerate() {
+            if raid.id.index()!=index||raid.members.len()>48||raid.members.windows(2).any(|pair|pair[0]>=pair[1])||raid.members.iter().any(|id|id.index()>=self.players.len()) {return Err("raid roster invariant violated".into());}
+            if raid.active&&!raid.members.contains(&raid.leader) {return Err("raid leader absent from roster".into());}
         }
         for c in &self.standing.commitments {
             if matches!(c.proposal,a2_protocol::Proposal::RaidSignup {..})&&c.obligations.len()>self.players.len() {
@@ -1114,5 +1120,72 @@ mod curve_ingress_tests {
             let bytes=postcard::to_allocvec(&EncodedCurve {points,len:2}).unwrap();
             assert!(postcard::from_bytes::<Curve>(&bytes).is_err());
         }
+    }
+}
+
+#[cfg(test)]
+mod handoff_boundary_tests {
+    use super::*;
+
+    fn fixture(count:u16)->World {
+        let mut content=crate::tests::fixture();content.population.count=count;
+        content.names=(0..count).map(|id|format!("Person {id}")).collect();
+        for curve in &crate::tests::shipped_pack().curves {
+            if !content.curves.iter().any(|existing|existing.name==curve.name) {
+                let mut curve=curve.clone();curve.id=CurveId(u16::try_from(content.curves.len()).expect("fixture curves fit"));content.curves.push(curve);
+            }
+        }
+        content.resolve_runtime().unwrap();
+        let mut world=World::new(&content,&BattlePack::default(),7);
+        world.queue.clear();world.decision_queue.clear();world
+    }
+
+    #[test]
+    fn a_healing_deadline_can_reach_the_last_clock_minute() {
+        let mut world=fixture(2);world.time=SimTime(u32::MAX-1440);
+        assert_eq!(world.set_until(PlayerId(0),1),SimTime(u32::MAX));
+    }
+
+    #[test]
+    #[should_panic(expected="simulation time overflow")]
+    fn a_healing_deadline_cannot_hide_clock_exhaustion() {
+        let mut world=fixture(2);world.time=SimTime(u32::MAX-1439);
+        world.set_until(PlayerId(0),1);
+    }
+
+    #[test]
+    #[should_panic(expected="minute 0 does not end: 129 decisions")]
+    fn same_minute_decisions_stop_after_the_shared_roster_budget() {
+        let mut world=fixture(2);
+        world.decision_queue=vec![PlayerId(0);DECISIONS_A_MINUTE_EACH*2+1];
+        world.run_until(SimTime(0));
+    }
+
+    #[test]
+    fn same_minute_decision_budget_is_shared_and_restarts_on_reentry() {
+        let mut world=fixture(2);
+        for _ in 0..2 {
+            world.decision_queue=vec![PlayerId(0);DECISIONS_A_MINUTE_EACH*2];
+            world.run_until(SimTime(0));
+            assert_eq!(world.time,SimTime(0));assert!(world.decision_queue.is_empty());
+        }
+    }
+
+    #[test]
+    fn restored_raid_rosters_cannot_exceed_the_active_raid_domain() {
+        let mut world=fixture(49);world.validate_invariants().unwrap();
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:(0..49).map(PlayerId).collect(),active:false,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+        let result=World::restore(&world.content,&world.battle,&world.snapshot());
+        assert_eq!(result.err().as_deref(),Some("raid roster invariant violated"));
+    }
+
+    #[test]
+    fn restored_chronicle_actor_counts_obey_the_recording_schema() {
+        let mut world=fixture(2);
+        let event=world.record_with_decision(Receipt::Travel {travelers:[PlayerId(0)].into(),minutes:1},LocationId(0),PlayerId(0));
+        world.validate_invariants().unwrap();
+        world.chronicle[event.index()].actors=vec![PlayerId(0);49];
+        let result=World::restore(&world.content,&world.battle,&world.snapshot());
+        assert_eq!(result.err().as_deref(),Some("chronicle actor cardinality violates schema"));
     }
 }

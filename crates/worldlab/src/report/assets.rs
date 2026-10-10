@@ -120,6 +120,25 @@ mod tests {
     }
 
     #[test]
+    fn full_unsigned_display_values_preserve_decimal_digits() {
+        let assets=set(&[("row.html","{{ number }}|{{ text }}|{{ markup }}")]);
+        for (number,digits) in [(i64::MAX as u64+1,"9223372036854775808"),(u64::MAX,"18446744073709551615")] {
+            assert_eq!(assets.render("row.html",context! {number,text=>number.to_string(),markup=>html(number.to_string())}),format!("{digits}|{digits}|{digits}"));
+        }
+    }
+
+    #[test]
+    fn document_seeds_and_sheet_figures_preserve_full_unsigned_values() {
+        let assets=Assets::built_in();
+        for (seed,digits,grouped_digits) in [(i64::MAX as u64+1,"9223372036854775808","9,223,372,036,854,775,808"),(u64::MAX,"18446744073709551615","18,446,744,073,709,551,615")] {
+            let document=assets.render("document.html",context! {seed,style=>html(""),bar=>Vec::<Value>::new(),pages=>Vec::<Value>::new(),icons=>html(""),library=>html(""),anchor_kinds=>"",script=>html("")});
+            assert!(document.contains(&format!("<title>A world history · seed {digits}</title>")));
+            let sheet=super::super::sheets::Facts::default().add("Total XP",super::super::grouped(seed)).html(assets,"");
+            assert!(sheet.contains(grouped_digits),"{sheet}");
+        }
+    }
+
+    #[test]
     fn caller_owned_and_standalone_battle_templates_write_identical_bytes() {
         let assets=Assets::built_in();
         let standalone=a2_battle_text::sheet::built_in();

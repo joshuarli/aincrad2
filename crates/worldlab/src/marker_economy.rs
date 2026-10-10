@@ -1,4 +1,5 @@
 //! Economy and trade observations over saved states and actual transaction receipts.
+use a2_base::fixed::mul_div_wide;
 use super::*;
 use a2_base::{ids::*, Stock};
 use a2_content::{runtime::SkillName, ItemKind};
@@ -66,7 +67,7 @@ fn fraction(section: &str, marker: &str, day: u32, numerator: i64, denominator: 
     }
     json!({"section":section,"marker":marker,"day":day,"status":"observed",
         "numerator":numerator,"denominator":denominator,
-        "value_milli":i64::try_from((i128::from(numerator)*i128::from(1000)).div_euclid(i128::from(denominator))).expect("economy rate fits")})
+        "value_milli":mul_div_wide(numerator,1000,denominator)})
 }
 fn count(section: &str, marker: &str, day: u32, value: i64) -> Value {
     fraction(section, marker, day, value, 1)

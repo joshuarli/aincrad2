@@ -2,7 +2,7 @@
 use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_base::{Permille,SimTime};
-use a2_base::fixed::mul_div;
+use a2_base::fixed::{mul_div,mul_div_wide};
 use a2_content::ItemKind;
 use a2_content::runtime::{ChronicleName, DriftName, MemoryName, RelRuleName, SkillName, VerbName};
 use a2_content::stats::Stat;
@@ -487,7 +487,7 @@ impl World {
             let divisor=i64::from(self.content.tuning.rest_full_hp_minutes)*1000;
             assert!(divisor>0,"rest healing divisor must be positive");
             // Recovery is capped by maximum HP only after this exact rounded amount.
-            let heal=i64::try_from((i128::from(work)*i128::from(recovery)).div_euclid(i128::from(divisor))).expect("rest healing fits");
+            let heal=mul_div_wide(work,recovery,divisor);
             p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");
             self.awaken_after_vitality_recovery(member,before);
         }
@@ -558,7 +558,15 @@ impl World {
             Action::Confide {to}=>{let result=self.complete_confide(id,to);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
             Action::KeepWake {dead}=>{let result=self.complete_wake(id,dead);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
             Action::Rest {..}=>{if self.depth_of(location)>0 {self.camp_nerve(&members,location,minutes);} else {self.rest(&members,minutes);}self.slept(&members,minutes);self.record_with_decision(Receipt::Rest {resters:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},location,id);},
-            Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record_with_decision(Receipt::PartyHunt {members:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share,SkillLearningSource::HuntingSearch);self.observe_facts(member);}}if self.players[id.index()].party.is_none(){self.record_with_decision(Receipt::HuntEpisode {hunters:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}},
+            Action::Hunt {..}=>{
+                // Encounters can dissolve a raid and restore its suspended parties.
+                // Its hunters still belong to the raid episode, not the retained party.
+                let hunted_in_raid=self.players[id.index()].raid.is_some_and(|raid|self.raids[raid.index()].active);
+                let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;
+                let hunting_party=self.players[id.index()].party.filter(|party|!hunted_in_raid&&self.parties[party.index()].active&&!self.parties[party.index()].suspended);
+                if let Some(party)=hunting_party {self.parties[party.index()].hunts+=1;self.record_with_decision(Receipt::PartyHunt {members:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}
+                for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share,SkillLearningSource::HuntingSearch);self.observe_facts(member);}}
+                if hunting_party.is_none() {self.record_with_decision(Receipt::HuntEpisode {hunters:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}},
             Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);self.life_explore(member,location,activity.id);}
                 // Searching a place is what teaches searching, whatever was met there: all of the time counts. Driven off, only what the fight taught does.
                 self.grow_searching_for_episode(member,minutes,if encounter.retreated {encounter.danger_share}else{1000},SkillLearningSource::Exploration);self.observe_facts(member);}
@@ -636,7 +644,7 @@ impl World {
         let mut decisions=survivors;decisions.sort_by_key(|&player|(self.group_leader(player).is_some_and(|leader|leader!=player),player));for &member in &decisions{self.settle_commitments(member);}self.decision_queue.retain(|player|!decisions.contains(player));self.decision_queue.splice(0..0,decisions);
     }
     fn grow_searching_for_episode(&mut self,id:PlayerId,minutes:u32,share:u16,source:SkillLearningSource){let gain=mul_div(i64::from(self.content.tuning.searching_skill_gain)*i64::from(minutes),i64::from(share),60_000).min(1000);self.grow_skill(id,SkillName::Searching,u16::try_from(gain).expect("searching gain fits"),source,Some(minutes));}
-    pub(crate) fn fatigue(&mut self,id:PlayerId,minutes:u32,per_hour:u16){let work=i64::from(minutes)*i64::from(per_hour);let extra=i64::try_from((i128::from(work)*i128::from(self.rate(id,Stat::FatigueRate))).div_euclid(60_000)).expect("episode fatigue fits");let p=&mut self.players[id.index()];p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)+extra).min(1000)).expect("fatigue fits");}
+    pub(crate) fn fatigue(&mut self,id:PlayerId,minutes:u32,per_hour:u16){let work=i64::from(minutes)*i64::from(per_hour);let extra=mul_div_wide(work,self.rate(id,Stat::FatigueRate),60_000);let p=&mut self.players[id.index()];p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)+extra).min(1000)).expect("fatigue fits");}
     /// What finding a place is worth to whoever reaches it or the way to it, once each. Their map is drawn by whoever calls.
     fn discover(&mut self,id:PlayerId,location:LocationId){let first=!self.locations[location.index()].discovered;self.locations[location.index()].discovered=true;
         if !self.players[id.index()].rewarded_discoveries.contains(&location){self.players[id.index()].rewarded_discoveries.push(location);self.players[id.index()].rewarded_discoveries.sort();self.gain_xp(id,u32::from(self.content.tuning.discovery_xp));}

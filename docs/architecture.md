@@ -15,6 +15,11 @@ pub struct SimTime(pub u32); // minutes since t0
   impossible. One year is 525,600 minutes, comfortably inside `u32`.
 - `day(t) = (t + 18*60) / 1440`, `minute_of_day(t) = (t + 18*60) % 1440`.
 - There is no global tick. Time jumps from event to event.
+- Adding a duration is checked. A deadline beyond `u32::MAX` panics with
+  `simulation time overflow`; healing and trap deadlines follow the same rule.
+  Explicit `u32::MAX` window sentinels remain values, not saturated additions.
+  The clock width does not remove narrower calendar or lifetime-counter limits;
+  [NUMERIC-ENVELOPE.md](NUMERIC-ENVELOPE.md) records those stops.
 
 Decisions happen at three timescales, but only the first is scheduled:
 
@@ -156,6 +161,18 @@ past a completed travel step when the person's own location proves arrival.
 Replacement-weapon routes require room for the remembered item alongside purchases
 already queued in the turn. A full pack therefore cannot send someone between
 instant gates seeking stock they could not buy at either destination.
+
+Instant work is permitted while it makes finite progress. An `advance_to` call
+counts decisions since its clock last changed and panics after
+`64 * max(retained_population, 1)` decisions in one minute. This is a shared
+budget: one person may consume it, and the diagnostic ranks the last decision
+makers with their latest turns. A separate per-person ceiling is deliberately
+not added; it would change accepted cooperative wake batches. The counter and
+diagnostic tail are local, unsaved data and restart on every re-entry, including
+an external decision or restore in the same minute. A tripped ceiling is an
+integrity failure, not `Wait`, an action refusal, or a recorded run end. The
+general ceiling and the fixed instant-journey/supplier regressions do not
+establish that the final full-year controller comparison completes.
 
 An external controller is not called by the world. `run_until` returns with
 `pending` set; the harness reads the observation, calls

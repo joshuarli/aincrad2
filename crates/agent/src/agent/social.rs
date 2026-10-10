@@ -1,4 +1,5 @@
 //! Proposal values, reply reasons and commitment checks.
+use a2_base::fixed::mul_div_wide;
 use super::*;
 
 /// Curves already clamp beyond their endpoints; narrowing their input domain has
@@ -269,7 +270,7 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
             let surrendered = bundle_value_for(view, content, want, false);
             let difference=acquired-surrendered;
             // Complete bundle values stay exact until commercial surplus is normalised.
-            let surplus=score_input(i64::try_from((i128::from(difference)*1000).div_euclid(i128::from(surrendered.max(1)))).expect("commercial surplus fits"));
+            let surplus=score_input(mul_div_wide(difference,1000,surrendered.max(1)));
             content.runtime.curve(CurveName::ProposalExchangeSurplus).map(|id| &content.curves[id.index()]).expect("commercial surplus curve exists").curve.eval(surplus)
         },
         Proposal::Commission { payment, .. } | Proposal::Escort { payment, .. } => score_input(bundle_value(view, content, payment)),

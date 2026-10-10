@@ -1,7 +1,7 @@
 //! Cohesion and combat observations from complete passive traces and saved snapshots.
 
 use super::Result;
-use a2_base::fixed::mul_div;
+use a2_base::fixed::{mul_div,mul_div_wide};
 use a2_base::ids::{EpisodeId,FightId,PlayerId};
 use a2_protocol::{Action,Proposal};
 use a2_sim::state::{CPhase,OStatus};
@@ -41,7 +41,7 @@ fn reading(section:&str,marker:&str,day:u32,numerator:Option<u64>,denominator:Op
     let observed=reason.is_none()&&numerator.is_some()&&denominator.is_some_and(|n|n>0);
     json!({"section":section,"marker":marker,"day":day,"status":if observed {"observed"}else{"unobserved"},
         "numerator":numerator,"denominator":denominator,
-        "value_milli":if observed {Some(i64::try_from((i128::from(i64::try_from(numerator.unwrap()).expect("marker numerator fits"))*i128::from(1000)).div_euclid(i128::from(i64::try_from(denominator.unwrap()).expect("marker denominator fits")))).expect("combat rate fits"))}else{None},
+        "value_milli":if observed {Some(mul_div_wide(i64::try_from(numerator.unwrap()).expect("marker numerator fits"),1000,i64::try_from(denominator.unwrap()).expect("marker denominator fits")))}else{None},
         "reason":if observed {None}else{Some(reason.unwrap_or("zero denominator"))}})
 }
 fn share(section:&str,marker:&str,day:u32,count:u64,total:u64)->Value {reading(section,marker,day,Some(count),Some(total),None)}

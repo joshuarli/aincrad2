@@ -343,3 +343,7 @@ mod tests {
         assert!(!decide(&timid, &content).acts.iter().any(|a| matches!(a, Act::SetPolicy { .. })));
     }
 }
+
+#[cfg(test)]
+#[path="scoring_numeric_envelope_tests.rs"]
+mod numeric_envelope_tests;

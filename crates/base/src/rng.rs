@@ -154,6 +154,12 @@ impl Pcg32 {
         rng
     }
 
+    /// Diagnostic state and stream increment, in that order. Reading them does
+    /// not consume a draw or change the stream.
+    pub fn state(&self) -> (u64, u64) {
+        (self.state, self.inc)
+    }
+
     #[inline]
     pub fn next_u32(&mut self) -> u32 {
         let old = self.state;
@@ -208,6 +214,75 @@ mod tests {
                 0xa15c02b7, 0x7b47f409, 0xba1d3330, 0x83d2f293, 0xbfa4784b, 0xcbed606e
             ]
         );
+    }
+
+    #[test]
+    fn diagnostic_state_preserves_the_stream() {
+        let mut rng = Pcg32::new(42, 54);
+        let mut untouched = rng.clone();
+        let initial = rng.state();
+        assert_eq!(initial, (rng.state, rng.inc));
+        assert_eq!(initial.1, 109);
+        assert_eq!(rng.state(), initial);
+        for _ in 0..6 {
+            assert_eq!(rng.next_u32(), untouched.next_u32());
+            assert_eq!(rng.state(), (untouched.state, untouched.inc));
+        }
+        assert_ne!(rng.state().0, initial.0);
+        assert_eq!(rng.state().1, initial.1);
+    }
+
+    #[test]
+    fn rng_tags_keep_the_append_only_stream_keys() {
+        // Exhaustiveness makes a new purpose require an explicit table update;
+        // the expected names and numbers preserve all existing stream keys.
+        fn expected(tag: RngTag) -> (&'static str, u64) {
+            match tag {
+                RngTag::Spawn => ("spawn", 1),
+                RngTag::Traits => ("traits", 2),
+                RngTag::Names => ("names", 3),
+                RngTag::Encounter => ("encounter", 4),
+                RngTag::Combat => ("combat", 5),
+                RngTag::Drop => ("drop", 6),
+                RngTag::Upgrade => ("upgrade", 7),
+                RngTag::Gossip => ("gossip", 8),
+                RngTag::Boss => ("boss", 9),
+                RngTag::LastAttack => ("last-attack", 10),
+                RngTag::Storylet => ("storylet", 11),
+                RngTag::BattleSeed => ("battle-seed", 12),
+                RngTag::Character => ("character", 13),
+                RngTag::Fishing => ("fishing", 14),
+                RngTag::Making => ("making", 15),
+                RngTag::Chest => ("chest", 16),
+                RngTag::Weather => ("weather", 17),
+                RngTag::Fare => ("fare", 18),
+                RngTag::Market => ("market", 19),
+                RngTag::Infection => ("infection", 20),
+                RngTag::Forage => ("forage", 21),
+                RngTag::Trap => ("trap", 22),
+                RngTag::Room => ("room", 23),
+                RngTag::Chance => ("chance", 24),
+                RngTag::Fortune => ("fortune", 25),
+                RngTag::Moment => ("moment", 26),
+                RngTag::GroupNames => ("group-names", 27),
+                RngTag::Break => ("break", 28),
+                RngTag::LocalAttention => ("local-attention", 29),
+                RngTag::Crime => ("crime", 30),
+                RngTag::Gender => ("gender", 31),
+                RngTag::Stalking => ("stalking", 32),
+                RngTag::Garden => ("garden", 33),
+            }
+        }
+        assert_eq!(RngTag::ALL.len(), 33);
+        for (index, &tag) in RngTag::ALL.iter().enumerate() {
+            let (name, number) = expected(tag);
+            assert_eq!(number, index as u64 + 1, "missing or reordered RNG tag");
+            assert_eq!(tag as u64, number, "renumbered RNG tag {name}");
+            assert_eq!(tag.name(), name);
+            assert_eq!(RngTag::parse(name), Some(tag));
+        }
+        assert_eq!(RngTag::parse(""), None);
+        assert_eq!(RngTag::parse("unknown-purpose"), None);
     }
 
     #[test]

@@ -28,7 +28,7 @@ pub struct Event {
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum ValueType { Number, Id(String), Fact, Group { domain: String, max: u8 } }
+pub enum ValueType { Number, Id(String), Fact, Group { domain: String, max: u16 } }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct FieldDef { pub name: String, pub value_type: ValueType, pub optional: bool }

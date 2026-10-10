@@ -1,5 +1,6 @@
 //! Houses and tables: what meals served to others leave behind, read from a day's state and
 //! the chronicle up to it. Every row here is a watch row.
+use a2_base::fixed::mul_div_wide;
 use super::*;
 use a2_content::runtime::ChronicleName;
 use serde_json::{json, Value};
@@ -21,7 +22,7 @@ fn fraction(marker: &str, day: u32, numerator: i64, denominator: i64) -> Value {
         row["numerator"] = json!(numerator); row["denominator"] = json!(denominator); return row;
     }
     json!({"section":TABLES,"marker":marker,"day":day,"status":"observed","numerator":numerator,"denominator":denominator,
-        "value_milli":i64::try_from((i128::from(numerator) * 1000).div_euclid(i128::from(denominator))).expect("a table rate fits")})
+        "value_milli":mul_div_wide(numerator,1000,denominator)})
 }
 fn count(marker: &str, day: u32, value: usize) -> Value { fraction(marker, day, i64::try_from(value).expect("a count fits"), 1) }
 

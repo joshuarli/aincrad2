@@ -103,6 +103,31 @@ pub fn mul_div(a: i64, b: i64, c: i64) -> i64 {
     a.checked_mul(b).expect("mul_div product overflows i64").div_euclid(c)
 }
 
+/// `floor(a * b / c)` with a full signed 64-bit input product.
+/// Panics unless the divisor is positive and the quotient fits i64.
+#[inline]
+pub fn mul_div_wide(a:i64,b:i64,c:i64)->i64 {
+    try_mul_div_wide(a,b,c).expect("mul_div_wide quotient overflows i64")
+}
+
+/// The wide floor quotient with a checked result for fallible report generation.
+/// Panics unless the divisor is positive; returns an error if the quotient exceeds i64.
+#[inline]
+pub fn try_mul_div_wide(a:i64,b:i64,c:i64)->Result<i64,core::num::TryFromIntError> {
+    assert!(c>0,"mul_div_wide divisor must be positive");
+    // Every i64 product fits i128, including MIN * MIN; positive division cannot overflow.
+    i64::try_from((i128::from(a)*i128::from(b)).div_euclid(i128::from(c)))
+}
+
+/// A wide floor quotient whose positive divisor can use the complete u64 domain.
+/// Population-weighted wallet sums exceed i64 while their inequality ratio fits.
+/// Panics if the divisor is zero or the quotient exceeds i64.
+#[inline]
+pub fn mul_div_wide_u64(a:i64,b:i64,c:u64)->i64 {
+    assert!(c>0,"mul_div_wide_u64 divisor must be positive");
+    i64::try_from((i128::from(a)*i128::from(b)).div_euclid(i128::from(c))).expect("mul_div_wide_u64 quotient overflows i64")
+}
+
 /// `ceil(a / b)` for a non-negative `a` and a positive `b`. Durations use this so
 /// a positive amount of work never rounds down to zero time.
 #[inline]
@@ -203,6 +228,51 @@ impl Curve {
         }
         last.1
     }
+}
+
+#[cfg(test)]
+mod wide_quotient_tests {
+    use super::{mul_div_wide, mul_div_wide_u64, try_mul_div_wide};
+
+    #[test]
+    fn wide_products_keep_exact_signed_floor_and_quotient_boundaries() {
+        let edges=[i64::MIN,i64::MIN+1,-1_000_001,-1000,-7,-1,0,1,7,1000,1_000_001,i64::MAX-1,i64::MAX];
+        for a in edges {for b in edges {for c in [1,2,3,1000,i64::MAX] {
+            let exact=(i128::from(a)*i128::from(b)).div_euclid(i128::from(c));
+            match i64::try_from(exact) {
+                Ok(value)=>assert_eq!(mul_div_wide(a,b,c),value,"{a} * {b} / {c}"),
+                Err(_)=>assert!(try_mul_div_wide(a,b,c).is_err(),"{a} * {b} / {c}"),
+            }
+        }}}
+        assert_eq!(mul_div_wide(i64::MIN,i64::MAX,i64::MAX),i64::MIN);
+        assert_eq!(mul_div_wide(i64::MAX,i64::MAX,i64::MAX),i64::MAX);
+    }
+
+    #[test]
+    fn unsigned_wide_divisors_keep_the_full_gini_domain_and_signed_floor() {
+        for a in [i64::MIN,-7,-1,0,1,7,i64::MAX] {for b in [-1000,-1,0,1,1000] {for c in [1,2,i64::MAX as u64,i64::MAX as u64+1,u64::MAX] {
+            let exact=(i128::from(a)*i128::from(b)).div_euclid(i128::from(c));
+            if let Ok(value)=i64::try_from(exact) {assert_eq!(mul_div_wide_u64(a,b,c),value,"{a} * {b} / {c}");}
+        }}}
+        let n=u64::from(u16::MAX);let sum=n*u64::from(u32::MAX);
+        assert_eq!(mul_div_wide_u64(0,1000,n*sum),0);
+    }
+
+    #[test]
+    fn wide_quotients_reject_nonpositive_divisors() {
+        for divisor in [0,-1,i64::MIN] {
+            assert!(std::panic::catch_unwind(||mul_div_wide(0,0,divisor)).is_err());
+        }
+        assert!(std::panic::catch_unwind(||mul_div_wide_u64(0,0,0)).is_err());
+    }
+
+    #[test]
+    #[should_panic(expected="mul_div_wide quotient overflows i64")]
+    fn signed_wide_quotient_rejects_a_result_above_i64() {mul_div_wide(i64::MIN,-1,1);}
+
+    #[test]
+    #[should_panic(expected="mul_div_wide_u64 quotient overflows i64")]
+    fn unsigned_divisor_rejects_a_result_below_i64() {mul_div_wide_u64(i64::MIN,2,1);}
 }
 
 #[cfg(test)]

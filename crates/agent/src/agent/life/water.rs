@@ -2,7 +2,7 @@
 //! fish, whom to sell to and when the great fish of a water is within reach. All of it
 //! is read from what the person sees, holds and believes.
 
-use a2_base::fixed::mul_div;
+use a2_base::fixed::{mul_div,mul_div_wide};
 use a2_base::ids::*;
 use a2_content::runtime::{CareerName, FactName, SkillName, VerbName};
 use a2_content::{CatchDef, Content, FoodGroup, ItemKind, ItemRarity, LocationKind, ToolKind, WaterDef};
@@ -86,13 +86,13 @@ pub(in crate::agent) fn hour_worth(view: &Deliberation, content: &Content, water
         let cash=|grade|{
             let base=i64::from(graded_worth(content,line.fish,grade));
             let share=(1000+i64::from(view.stat(content,a2_content::stats::Stat::Haggle,0))*i64::from(content.tuning.haggle_step)).max(0);
-            i64::try_from((i128::from(base)*i128::from(share)).div_euclid(1000)).expect("expected catch payment fits")
+            mul_div_wide(base,share,1000)
         };
         let mut worth=cash(grade)*(1000-i64::from(rules.grade_luck))+cash(grade+1)*i64::from(rules.grade_luck);
         if water.named_fish==Some(line.fish) {
             let strength=content.fish.iter().find(|fish|fish.item==line.fish).and_then(|fish|fish.strength).unwrap_or(0);
             let hold=(i64::from(rules.contest_even)+reached+i64::from(shift)*i64::from(rules.rod_pull)-i64::from(strength)).clamp(i64::from(rules.contest_floor),i64::from(rules.contest_cap));
-            for _ in 0..rules.contest_rounds {worth=i64::try_from((i128::from(worth)*i128::from(hold)).div_euclid(1000)).expect("contest catch payment fits");}
+            for _ in 0..rules.contest_rounds {worth=mul_div_wide(worth,hold,1000);}
         }
         // Every bite consumes its bait, even when a named fish escapes.
         let bait=line.bait.map_or(0,|bait|view.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|quote.kind==bait).map(|quote|quote.buy_price).min().unwrap_or(u32::from(content.items[bait.index()].buy_price)));
@@ -117,7 +117,7 @@ pub(in crate::agent) fn fishing_water<'c>(view: &Deliberation, content: &'c Cont
         .filter_map(|water| {
             let walk = i64::from(route(view, content, water.location)?.1);
             let worth = if named { i64::from(named_within_reach(view, content, water)) } else { hour_worth(view, content, water) };
-            (worth > 0).then(|| (i64::try_from((i128::from(worth)*i128::from(bout)).div_euclid(i128::from(bout+walk))).expect("travel-adjusted catch worth fits"), std::cmp::Reverse(walk), std::cmp::Reverse(water.id), water))
+            (worth > 0).then(|| (mul_div_wide(worth,bout,bout+walk), std::cmp::Reverse(walk), std::cmp::Reverse(water.id), water))
         }).max_by_key(|(rate, walk, id, _)| (*rate, *walk, *id)).map(|(_, _, _, water)| water)
 }
 /// The water a day's work would be done at now: the one most worth going to, while the

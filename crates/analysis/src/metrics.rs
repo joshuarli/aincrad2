@@ -1,5 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
-use a2_base::fixed::mul_div;
+use a2_base::fixed::{mul_div,mul_div_wide};
 use a2_base::ids::PlayerId;
 use a2_content::{Content, LocationKind};
 use a2_content::runtime::TraitName;
@@ -154,7 +154,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         let counts=world.tallies.count(stage);
         values.insert(format!("funnel.{}.attempts",stage.name()),i64::try_from(counts.attempts).expect("gate attempts fit metrics"));
         values.insert(format!("funnel.{}.passed",stage.name()),i64::try_from(counts.passed).expect("gate passes fit metrics"));
-        if counts.attempts>0 {values.insert(format!("funnel.{}.rate_permille",stage.name()),i64::try_from((i128::from(i64::try_from(counts.passed).expect("gate passes fit"))*1000).div_euclid(i128::from(i64::try_from(counts.attempts).expect("gate attempts fit")))).expect("lifetime counter share fits"));}else{metrics.unavailable.push(format!("funnel.{}.rate_permille",stage.name()));}
+        if counts.attempts>0 {values.insert(format!("funnel.{}.rate_permille",stage.name()),mul_div_wide(i64::try_from(counts.passed).expect("gate passes fit"),1000,i64::try_from(counts.attempts).expect("gate attempts fit")));}else{metrics.unavailable.push(format!("funnel.{}.rate_permille",stage.name()));}
         for (reason,count) in counts.reasons {values.insert(format!("funnel.{}.refused.{}",stage.name(),reason.name()),i64::try_from(count).expect("gate refusals fit metrics"));}
         for boss in &content.bosses {
             let counts=world.tallies.boss(boss.id,stage);
@@ -162,14 +162,14 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
             let prefix=format!("funnel.boss{}.{}",boss.id.0,stage.name());
             values.insert(format!("{prefix}.attempts"),i64::try_from(counts.attempts).expect("boss attempts fit metrics"));
             values.insert(format!("{prefix}.passed"),i64::try_from(counts.passed).expect("boss passes fit metrics"));
-            values.insert(format!("{prefix}.rate_permille"),i64::try_from((i128::from(i64::try_from(counts.passed).expect("boss passes fit"))*1000).div_euclid(i128::from(i64::try_from(counts.attempts).expect("boss attempts fit")))).expect("lifetime counter share fits"));
+            values.insert(format!("{prefix}.rate_permille"),mul_div_wide(i64::try_from(counts.passed).expect("boss passes fit"),1000,i64::try_from(counts.attempts).expect("boss attempts fit")));
             for (reason,count) in counts.reasons {values.insert(format!("{prefix}.refused.{}",reason.name()),i64::try_from(count).expect("boss refusal count fits"));}
         }
     }
     for boss in &content.bosses {
         let called=world.tallies.boss(boss.id,a2_sim::instrumentation::Stage::BossCalled).passed;
         let formed=world.tallies.boss(boss.id,a2_sim::instrumentation::Stage::BossMuster).passed;
-        if called>0 {values.insert(format!("funnel.boss{}.formed_per_called_permille",boss.id.0),i64::try_from((i128::from(i64::try_from(formed).expect("formed raids fit"))*1000).div_euclid(i128::from(i64::try_from(called).expect("calls fit")))).expect("lifetime counter share fits"));}else{metrics.unavailable.push(format!("funnel.boss{}.formed_per_called_permille",boss.id.0));}
+        if called>0 {values.insert(format!("funnel.boss{}.formed_per_called_permille",boss.id.0),mul_div_wide(i64::try_from(formed).expect("formed raids fit"),1000,i64::try_from(called).expect("calls fit")));}else{metrics.unavailable.push(format!("funnel.boss{}.formed_per_called_permille",boss.id.0));}
     }
     let mut held_items=world.items.iter().filter(|item|item.owner!=a2_sim::ItemOwner::Destroyed).count() as u64;
     for player in &world.players {held_items+=player.inventory.values().map(|quantity|u64::from(*quantity)).sum::<u64>()+player.larder.pantry.iter().map(|held|u64::from(held.qty)).sum::<u64>();}
@@ -290,10 +290,10 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("retry_fallback_count".into(),world.players.iter().map(|player|i64::from(player.cognition.retry_fallbacks)).sum());
     if attempts>0 {values.insert("rejected_action_share_permille".into(),mul_div(rejected,1000,attempts));}
     values.insert("voluntary_intention_switches".into(),switches);
-    if !world.players.is_empty()&&world.time.0>0 {values.insert("voluntary_switches_per_player_day_milli".into(),i64::try_from((i128::from(switches)*1_440_000).div_euclid(i128::from(world.players.len() as i64*i64::from(world.time.0)))).expect("career switch rate fits"));}
+    if !world.players.is_empty()&&world.time.0>0 {values.insert("voluntary_switches_per_player_day_milli".into(),mul_div_wide(switches,1_440_000,world.players.len() as i64*i64::from(world.time.0)));}
     let waking:i64=world.players.iter().map(|player|i64::try_from(player.cognition.waking_minutes).expect("waking time fits")).sum();
     let aligned:i64=world.players.iter().map(|player|i64::try_from(player.cognition.career_aligned_minutes).expect("aligned time fits")).sum();
-    if waking>0 {values.insert("career_aligned_waking_share_permille".into(),i64::try_from((i128::from(aligned)*1000).div_euclid(i128::from(waking))).expect("aligned lifetime share fits"));}
+    if waking>0 {values.insert("career_aligned_waking_share_permille".into(),mul_div_wide(aligned,1000,waking));}
     let completed:i64=world.players.iter().map(|player|i64::from(player.cognition.intentions_completed)).sum();
     let durations:i64=world.players.iter().map(|player|i64::try_from(player.cognition.completed_intention_minutes).expect("intention time fits")).sum();
     if completed>0 {values.insert("completed_intention_duration_mean_minutes".into(),mul_div(durations,1,completed));}
@@ -336,8 +336,8 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     let chronicle_storage_bytes = crate::chronicle_storage::encode(&world.chronicle,&content.fingerprint()).expect("chronicle storage encodes").len() as i64;
     values.insert("chronicle_storage_bytes".into(), chronicle_storage_bytes);
     if !world.players.is_empty() && world.time.0 > 0 {
-        values.insert("chronicle_bytes_per_player_day".into(), i64::try_from((i128::from(chronicle_bytes)*1440).div_euclid(i128::from(world.players.len() as i64*i64::from(world.time.0)))).expect("chronicle byte rate fits"));
-        values.insert("chronicle_storage_bytes_per_player_day".into(), i64::try_from((i128::from(chronicle_storage_bytes)*1440).div_euclid(i128::from(world.players.len() as i64*i64::from(world.time.0)))).expect("chronicle byte rate fits"));
+        values.insert("chronicle_bytes_per_player_day".into(), mul_div_wide(chronicle_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));
+        values.insert("chronicle_storage_bytes_per_player_day".into(), mul_div_wide(chronicle_storage_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));
     }
     values.insert("snapshot_bytes".into(), world.snapshot().len() as i64);
     for kind in ["duel","bribe","exchange","commission","pay","meet","escort","party-invite","friend","raid-signup","date","marriage","intimacy","reconcile"] {
@@ -478,8 +478,8 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("home.rent_paid".into(),i64::try_from(homes.rent_paid).expect("rent fits"));
     values.insert("home.inn_paid".into(),i64::try_from(homes.inn_paid).expect("inn fees fit"));
     if world.money_sinks>0 {
-        values.insert("home.rent_share_of_spending_permille".into(),i64::try_from((i128::from(i64::try_from(homes.rent_paid).expect("rent fits"))*1000).div_euclid(i128::from(i64::try_from(world.money_sinks).expect("spending fits")))).expect("lifetime counter share fits"));
-        values.insert("home.inn_share_of_spending_permille".into(),i64::try_from((i128::from(i64::try_from(homes.inn_paid).expect("inn fees fit"))*1000).div_euclid(i128::from(i64::try_from(world.money_sinks).expect("spending fits")))).expect("lifetime counter share fits"));
+        values.insert("home.rent_share_of_spending_permille".into(),mul_div_wide(i64::try_from(homes.rent_paid).expect("rent fits"),1000,i64::try_from(world.money_sinks).expect("spending fits")));
+        values.insert("home.inn_share_of_spending_permille".into(),mul_div_wide(i64::try_from(homes.inn_paid).expect("inn fees fit"),1000,i64::try_from(world.money_sinks).expect("spending fits")));
     }
     values.insert("home.store.places".into(),i64::from(homes.places));
     values.insert("home.store.places_used".into(),i64::from(homes.places_used));
@@ -720,7 +720,7 @@ fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
         }
     }
     values.insert("gear.sold_by_makers".into(),sales);
-    if shop>0 {values.insert("gear.maker_price_permille".into(),i64::try_from((i128::from(paid)*1000).div_euclid(i128::from(shop))).expect("maker payment share fits"));}
+    if shop>0 {values.insert("gear.maker_price_permille".into(),mul_div_wide(paid,1000,shop));}
     values.insert("wares.parts_sold".into(),parts);values.insert("wares.servings_sold".into(),servings);values.insert("wares.draughts_sold".into(),draughts);
     // Everything of the shelf, by where it came from: a made remedy is used wherever a bought one is.
     let draughts_made:i64=world.players.iter().map(|player|i64::from(player.apothecary.shelf.made)).sum();
@@ -792,7 +792,7 @@ fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recogn
 fn persistence_share_permille(above:usize,total:usize)->i64 {
     assert!(total>0&&above<=total,"persistence sample counts are invalid");
     let (above,total)=(i64::try_from(above).expect("sample count fits"),i64::try_from(total).expect("sample count fits"));
-    i64::try_from((i128::from(above)*1000).div_euclid(i128::from(total))).expect("persistence share fits")
+    mul_div_wide(above,1000,total)
 }
 
 #[cfg(test)]

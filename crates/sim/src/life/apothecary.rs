@@ -190,9 +190,10 @@ impl World {
             kinds.push(kind);
         }
         let safe=self.content.locations[player.body.location.index()].safe;
+        let packed_for=if safe {player.apothecary.trips.checked_add(1).expect("trip identity exhausted")} else {player.apothecary.packed_for};
         let held=&mut self.players[id.index()].apothecary;
         held.belt=places.iter().map(|place|(place.kind,place.grade)).collect();
-        if safe {held.packed_for=held.trips.wrapping_add(1);}
+        held.packed_for=packed_for;
         Ok(())
     }
     /// How practised someone is at tending people: nothing unless the skill is in a slot,
@@ -206,7 +207,7 @@ impl World {
     /// sooner for each level of the hand that set it.
     pub(crate) fn set_until(&self,healer:PlayerId,days:u32)->a2_base::SimTime {
         let sooner=1000+i64::from(self.aid_level(healer))*i64::from(self.content.apothecary.aid_mends);
-        a2_base::SimTime(self.time.0.saturating_add(u32::try_from(mul_div(i64::from(days)*1440,1000,sooner)).expect("no longer than its days")))
+        self.time.plus_minutes(u32::try_from(mul_div(i64::from(days)*1440,1000,sooner)).expect("no longer than its days"))
     }
     /// Counts what someone did for others in a fight, which is practice at it, and what
     /// it gave them back.
@@ -380,10 +381,11 @@ impl World {
         let table=place.encounter_table?;
         Some(i32::from(self.content.encounter_tables[table.index()].groups.iter().any(|group|self.links.poisoners.get(group.monster.index()).copied().unwrap_or(false))))
     }
-    /// Someone has set out from a safe place for one that is not.
+    /// Someone has set out from a safe place for one that is not. Trip identities
+    /// cannot wrap: a reused identity could credit an old belt to the new trip.
     pub(crate) fn departed(&mut self,id:PlayerId) {
         let held=&mut self.players[id.index()].apothecary;
-        held.trips=held.trips.wrapping_add(1);
+        held.trips=held.trips.checked_add(1).expect("trip identity exhausted");
     }
     /// Pack capacity warnings carry only the carrier and place, with no attempted-item payload.
     pub(crate) fn record_pack_full(&mut self,id:PlayerId,location:LocationId)->EventId {
@@ -419,7 +421,7 @@ impl World {
         let clamp=|places:u32|u16::try_from(places).unwrap_or(u16::MAX);
         PackStatus {places:clamp(pack_places(&self.content,player)),used:clamp(pack_used(&self.content,player)),belt_places:self.content.apothecary.belt_places,
             belt:player.apothecary.belt.iter().map(|&(kind,grade)|Graded {kind,grade,qty:self.belt_reach(player,kind,grade)}).collect(),
-            packed:player.apothecary.packed_for==player.apothecary.trips.wrapping_add(1),
+            packed:player.apothecary.packed_for==player.apothecary.trips.checked_add(1).expect("trip identity exhausted"),
             style:self.fighting_style(player.id).map(|style|u16::try_from(style).expect("styles fit"))}
     }
     pub(crate) fn validate_apothecary(&self)->Result<(),String> {

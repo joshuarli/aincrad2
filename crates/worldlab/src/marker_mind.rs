@@ -1,5 +1,6 @@
 //! Read-only soundness and life-history measurements with explicit evidence gaps.
 
+use a2_base::fixed::mul_div_wide;
 use super::Result;
 use super::balance_markers::Context;
 use a2_base::SimTime;
@@ -15,7 +16,7 @@ fn reading(section:&str,marker:&str,day:u32,numerator:u64,denominator:u64)->Valu
     json!({"section":section,"marker":marker,"day":day,
         "status":if denominator>0 {"observed"}else{"unobserved"},
         "numerator":numerator,"denominator":denominator,
-        "value_milli":if denominator>0 {Some(i64::try_from((i128::from(i64::try_from(numerator).expect("marker count fits"))*i128::from(1000)).div_euclid(i128::from(i64::try_from(denominator).expect("marker denominator fits")))).expect("mind rate fits"))}else{None},
+        "value_milli":if denominator>0 {Some(mul_div_wide(i64::try_from(numerator).expect("marker count fits"),1000,i64::try_from(denominator).expect("marker denominator fits")))}else{None},
         "reason":if denominator>0 {None}else{Some("zero denominator")}})
 }
 fn missing(section:&str,marker:&str,day:u32,reason:&str)->Value {

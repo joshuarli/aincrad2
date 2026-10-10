@@ -152,4 +152,22 @@ pub fn act_gate(act:&a2_protocol::Act)->Option<(Stage,Option<BossId>)> {
     }
 }
 
+#[cfg(test)]
+mod capacity_tests {
+    use super::*;
+    #[test]
+    fn touched_keys_spill_past_inline_storage_without_losing_counts() {
+        let mut local=DecisionTallies::default();
+        for stage in Stage::ALL {local.note(stage,None,Ok(()));}
+        assert_eq!(local.touched.borrow().inline.len(),32);
+        assert_eq!(local.touched.borrow().overflow.len(),Stage::ALL.len()-32);
+        let mut totals=Tallies::new(0);totals.merge(&mut local);
+        for stage in Stage::ALL {assert_eq!(totals.count(stage).passed,1);}
+        assert!(local.touched.borrow().inline.is_empty());
+        assert!(local.touched.borrow().overflow.is_empty());
+        totals.merge(&mut local);
+        for stage in Stage::ALL {assert_eq!(totals.count(stage).passed,1);}
+    }
+}
+
 

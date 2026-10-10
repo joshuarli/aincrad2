@@ -3,6 +3,7 @@
 //! shop, the cook or the finding, and nothing here asks the lot system, which follows only
 //! some goods and stops at its bounds. A serving the capture cannot follow is counted as
 //! of unknown maker, never dropped and never guessed at.
+use a2_base::fixed::mul_div_wide;
 use super::*;
 use a2_base::ids::{ItemKindId, PlayerId};
 use a2_content::{ItemKind, runtime::SkillName};
@@ -115,7 +116,7 @@ pub(super) fn covers(trace_from: Option<u32>, start: u32) -> bool { trace_from.i
 fn share(numerator: u64, denominator: u64) -> Value {
     if denominator == 0 { return json!({"numerator": numerator, "denominator": 0, "value_milli": null}); }
     let (n, d) = (i64::try_from(numerator).expect("count fits"), i64::try_from(denominator).expect("count fits"));
-    let value=i64::try_from((i128::from(n)*1000).div_euclid(i128::from(d))).expect("meal share fits");
+    let value=mul_div_wide(n,1000,d);
     json!({"numerator": numerator, "denominator": denominator, "value_milli": value})
 }
 

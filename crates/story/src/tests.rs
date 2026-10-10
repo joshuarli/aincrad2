@@ -170,6 +170,21 @@ fn a_group_binds_distinct_members_as_one_cast_and_a_repeat_is_marked_and_kept() 
 }
 
 #[test]
+fn a_single_group_binding_preserves_every_member_past_the_combinatorial_budget() {
+    let binding=pattern("participant",vec![stage("hunt",&["hunt"],&[("members",&["who"])],&[],&[])],&["who"]);
+    let mut def=definition(vec![binding]);
+    let max=u16::MAX-1;
+    def.schemas[6].fields[0].value_type=ValueType::Group {domain:"person".into(),max};
+    let program=Program::build(def).unwrap();
+    let members=(0..u32::from(max)).map(|id|EntityId {domain:DomainId(PERSON),id}).collect();
+    let mut chronicle=Chronicle {program:&program,events:Vec::new()};
+    chronicle.add("hunt",0,vec![Some(Value::Group(members))],&[]);
+    let matches=recognise(&program,&chronicle.events).unwrap();
+    assert_eq!(matches.len(),usize::from(max));
+    assert_eq!(matches.iter().map(|matched|matched.cast.clone()).collect::<Vec<_>>(),(0..u32::from(max)).map(|id|vec![person(id)]).collect::<Vec<_>>());
+}
+
+#[test]
 fn a_pattern_with_no_bounded_plan_or_ill_typed_parts_is_refused_naming_what_is_wrong() {
     let refused = |pattern: PatternDef| Program::build(definition(vec![pattern])).unwrap_err().0;
     let unbound = refused(pattern("p", vec![stage("before", &["quarrel"], &[("who", &["q"])], &[], &[]), stage("after", &["trade"], &[("who", &["p"])], &[], &[])], &["p"]));

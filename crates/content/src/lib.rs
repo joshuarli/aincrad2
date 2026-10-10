@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 64;
+pub const PACK_FORMAT: u32 = 65;
 
 #[macro_use]
 pub mod stats;
@@ -561,6 +561,20 @@ mod tests {
         content.dwellings[0].beds=65;
         let error=Content::from_bytes(&content.to_bytes()).unwrap_err().to_string();
         assert!(error.contains("Test Loft")&&error.contains("65")&&error.contains("64"),"{error}");
+    }
+
+    #[test]
+    fn chronicle_groups_load_full_roster_bounds_and_reject_zero_or_wider_storage() {
+        for max in [1,64,u16::MAX-1,u16::MAX] {
+            let mut content=Content::empty("group-capacity");
+            content.chronicle_kinds.push(ChronicleKindDef {id:a2_base::ids::ChronicleKindId(0),name:"custom-group".into(),significance:0,magnitude_curve:None,
+                schema:ChronicleSchemaDef {roles:vec![ChronicleRoleDef {name:"people".into(),value_type:ChronicleValueType::Group {max},optional:false}],fields:Vec::new(),caused:false,decided_by:None},consequences:Vec::new()});
+            assert_eq!(Content::from_bytes(&content.to_bytes()).unwrap().chronicle_kinds[0].schema.roles[0].value_type,ChronicleValueType::Group {max});
+            content.chronicle_kinds[0].schema.roles[0].value_type=ChronicleValueType::Group {max:0};
+            assert!(matches!(Content::from_bytes(&content.to_bytes()),Err(LoadError::Runtime(_))));
+        }
+        let excess=postcard::to_allocvec(&(3u8,u32::from(u16::MAX)+1)).unwrap();
+        assert!(postcard::from_bytes::<ChronicleValueType>(&excess).is_err());
     }
 
     #[test]

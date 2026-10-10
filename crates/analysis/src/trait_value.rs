@@ -8,7 +8,7 @@
 //! are what is resampled, since the people of one world share its luck and are not
 //! independent draws.
 
-use a2_base::fixed::mul_div;
+use a2_base::fixed::{mul_div,mul_div_wide};
 use a2_base::ids::TraitId;
 use a2_content::{Content,TraitFamily};
 use a2_sim::World;
@@ -124,7 +124,7 @@ fn effect(people:&[Person],runs:usize,measure:Measure,key:u64,in_group:&dyn Fn(&
     let pooled=|drawn:&[usize]|{
         let mut total=[(0i64,0i64);2];
         for &run in drawn {for (side,of_run) in total.iter_mut().zip(&sides[run]) {side.0+=of_run.0;side.1+=of_run.1;}}
-        (total[0].1>0&&total[1].1>0).then(||(i64::try_from((i128::from(total[0].0)*1000).div_euclid(i128::from(total[0].1))).expect("cohort mean fits"),i64::try_from((i128::from(total[1].0)*1000).div_euclid(i128::from(total[1].1))).expect("cohort mean fits")))
+        (total[0].1>0&&total[1].1>0).then(||(mul_div_wide(total[0].0,1000,total[0].1),mul_div_wide(total[1].0,1000,total[1].1)))
     };
     let every:Vec<usize>=(0..runs).collect();
     let (group,rest)=pooled(&every)?;

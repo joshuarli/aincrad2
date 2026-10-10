@@ -481,13 +481,16 @@ contract! {
         pub goal: u8,
         pub method: MethodId,
         pub step: u8,
+        /// The authored and expanded intention budget is eight executable steps.
         pub steps: FixedVec<BoundStep,8>,
         pub last_step_at: SimTime,
+        /// Deliberation retains the four most consequential assumptions in its plan.
         pub assumptions: FixedVec<AssumptionStatus,4>,
         pub utility: i32,
         pub started: SimTime,
         pub protected_until: SimTime,
         pub failures: u8,
+        /// The three largest utility contributions explain the chosen method.
         pub reasons: FixedVec<Reason,3>,
     }
 
@@ -505,6 +508,7 @@ contract! {
         pub last_review_day: Option<u32>,
         pub recent_shock: Option<ShockStatus>,
         pub unproductive_training: Vec<UnproductiveTrainingStatus>,
+        /// A person pursues at most three simultaneous goals, admitted by priority.
         pub goals: FixedVec<GoalStatus,3>,
         pub intention: Option<IntentionStatus>,
     }
@@ -969,6 +973,21 @@ mod bounded_sequence_tests {
         assert_eq!(serde_json::to_string(&values).unwrap(),"[1,2,3]");
         assert_eq!(serde_json::from_str::<FixedVec<u8,3>>("[1,2,3]").unwrap(),values);
         assert!(serde_json::from_str::<FixedVec<u8,3>>("[1,2,3,4]").is_err());
+    }
+    #[test]
+    fn every_domain_capacity_keeps_json_sequences_and_rejects_overflow() {
+        fn boundary<const N:usize>() {
+            let items:Vec<usize>=(0..N).collect();
+            let values=FixedVec::<_,N>::try_from(items.clone()).unwrap();
+            let json=serde_json::to_string(&items).unwrap();
+            assert_eq!(serde_json::to_string(&values).unwrap(),json);
+            assert_eq!(serde_json::from_str::<FixedVec<usize,N>>(&json).unwrap(),values);
+            let mut excess=items;excess.push(N);
+            assert!(serde_json::from_str::<FixedVec<usize,N>>(&serde_json::to_string(&excess).unwrap()).is_err());
+        }
+        boundary::<0>();boundary::<3>();boundary::<4>();boundary::<6>();boundary::<7>();
+        boundary::<8>();boundary::<16>();boundary::<32>();boundary::<47>();
+        boundary::<48>();boundary::<49>();boundary::<63>();boundary::<64>();
     }
 }
 

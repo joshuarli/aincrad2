@@ -1,5 +1,6 @@
 //! Passive review candidates and hard consistency failures from captured actor histories.
 
+use a2_base::fixed::mul_div_wide;
 use std::collections::{BTreeMap,BTreeSet};
 use hashbrown::HashSet;
 use a2_base::{SimTime,ids::*,time::{MINUTES_PER_DAY,T0_MINUTE_OF_DAY}};
@@ -31,7 +32,7 @@ struct Window {
 // Captured lifetime counts keep their original report range while their ratio
 // may fit after division even when scaling the numerator exceeds i64.
 fn share(n:u64,d:u64)->Option<i64> {
-    if d==0 {None} else {Some(i64::try_from((i128::from(i64::try_from(n).expect("measurement numerator fits"))*i128::from(1000)).div_euclid(i128::from(i64::try_from(d).expect("measurement denominator fits")))).expect("measurement ratio fits"))}
+    if d==0 {None} else {Some(mul_div_wide(i64::try_from(n).expect("measurement numerator fits"),1000,i64::try_from(d).expect("measurement denominator fits")))}
 }
 
 impl Window {

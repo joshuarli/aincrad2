@@ -152,6 +152,16 @@ implementation. Everything else is a module inside `sim`.
 | **Telling pack** and **codex pack** | `crates/content` (+ Cardinal) | worldlab, the report | postcard behind a magic and format header | `TELLING_FORMAT`, `CODEX_FORMAT` |
 | **Content identity** | `content/ids.lock`, `content/battle.ids.lock`, `content/text.ids.lock` | Cardinal | KDL, dense source-order IDs | content fingerprint |
 | **World snapshot** | `crates/sim` | worldlab | postcard behind the magic `A2SV` and the format | `SAVE_FORMAT` |
+
+World pack format 65 and story pack format 6 widen chronicle group schema maxima
+to `u16`, matching the roster domain. Commitment lifecycle receipts preserve
+all historical participants in growable actor lists; their group bound is the
+maximum roster minus their separately named primary actor. Compiled world and
+story packs must be rebuilt. Single-person story bindings enumerate the actual
+group linearly; multi-person combinatorial limits remain explicit. Stored event
+actors already use sequences, so their encoding and world save format 59 remain
+unchanged. The protocol remains version 38. A changed pack fingerprint prevents
+an old snapshot from being loaded against different compiled content.
 | **Run directory** (`meta.json`, snapshots, input log, packs) | `crates/worldlab` | worldlab | postcard and JSON | `RUN_FORMAT` |
 
 Each version constant lives beside its format (`PROTOCOL_VERSION` in

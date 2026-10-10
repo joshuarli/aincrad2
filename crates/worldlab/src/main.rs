@@ -36,6 +36,7 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 #[global_allocator]
 static ALLOCATOR: a2_allocation_audit::AuditAllocator<mimalloc::MiMalloc> = a2_allocation_audit::AuditAllocator(mimalloc::MiMalloc);
 
+use a2_base::fixed::try_mul_div_wide;
 #[cfg(feature="allocation-audit")]
 use a2_allocation_audit::unmeasured;
 #[cfg(not(feature="allocation-audit"))]
@@ -662,8 +663,8 @@ fn run_metrics(run:&MeasuredRun)->Result<Metrics> {
     let decisions=measured.values["decision_count"];
     // Full-population decision totals and native elapsed time may need wide unit
     // conversion products even when their final rates fit the report contract.
-    if elapsed>0 {measured.values.insert("decisions_per_second".into(),i64::try_from((i128::from(decisions)*1_000_000).div_euclid(i128::from(elapsed)))?);}
-    if decisions>0 {measured.values.insert("ns_per_decision".into(),i64::try_from((i128::from(elapsed)*1000).div_euclid(i128::from(decisions)))?);}
+    if elapsed>0 {measured.values.insert("decisions_per_second".into(),try_mul_div_wide(decisions,1_000_000,elapsed)?);}
+    if decisions>0 {measured.values.insert("ns_per_decision".into(),try_mul_div_wide(elapsed,1000,decisions)?);}
     measured.values.insert("peak_allocation_bound_bytes".into(),i64::try_from(run.peak_state.bytes)?);
     for (name,value) in [("minute",u64::from(run.peak_state.at.0)),("propagation_bytes",run.peak_state.propagation_bytes),("observer_bytes",run.peak_state.observer_bytes),("other_bytes",run.peak_state.bytes-run.peak_state.propagation_bytes-run.peak_state.observer_bytes)] {
         measured.values.insert(format!("peak_allocation_bound.{name}"),i64::try_from(value)?);

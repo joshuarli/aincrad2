@@ -7,12 +7,26 @@ use crate::state::{Combatant, DeathCause, FactKey, OStatus, BreakReason, Chronic
 use a2_protocol::{Reason, ReasonRef};
 use crate::World;
 
+// A group can be empty even when its role is required. Required individual roles
+// determine the minimum; all individual roles and the group bound determine the maximum.
+pub(crate) fn actor_count_bounds(schema:&a2_content::ChronicleSchemaDef)->(usize,usize) {
+    let group=schema.roles.iter().find_map(|role|match role.value_type {ChronicleValueType::Group {max}=>Some(max),_=>None});
+    let singles=schema.roles.iter().filter(|role|matches!(role.value_type,ChronicleValueType::Id(_))).count();
+    let required_singles=schema.roles.iter().filter(|role|!role.optional&&matches!(role.value_type,ChronicleValueType::Id(_))).count();
+    (required_singles,singles+usize::from(group.unwrap_or(0)))
+}
+
 trait ReceiptField {const TYPE:ChronicleValueType;}
 impl ReceiptField for i32 {const TYPE:ChronicleValueType=ChronicleValueType::Number;}
 impl ReceiptField for FactKey {const TYPE:ChronicleValueType=ChronicleValueType::Fact;}
 impl<T:ReceiptField> ReceiptField for Option<T> {const TYPE:ChronicleValueType=T::TYPE;}
 impl<const N:usize> ReceiptField for FixedVec<PlayerId,N> {
-    const TYPE:ChronicleValueType={assert!(N>0&&N<=64);ChronicleValueType::Group {max:N as u8}};
+    const TYPE:ChronicleValueType={assert!(N>0&&N<=u16::MAX as usize);ChronicleValueType::Group {max:N as u16}};
+}
+// Lifecycle receipts name every historical participant except their primary actor.
+// Withdrawals free active raid slots, so this set is bounded by the roster instead.
+impl ReceiptField for Vec<PlayerId> {
+    const TYPE:ChronicleValueType=ChronicleValueType::Group {max:u16::MAX-1};
 }
 const fn same_type(a:ChronicleValueType,b:ChronicleValueType)->bool {
     match (a,b) {
@@ -215,14 +229,9 @@ impl World {
     fn validate_record_schema(&self,kind:ChronicleKindId,actors:&[PlayerId],item:Option<ItemId>,commitment:Option<CommitmentId>,fact:Option<FactKey>,value:i32,second:Option<i32>,reasons:&[Reason]) {
         let definition=&self.content.chronicle_kinds[kind.index()];
         let schema=&definition.schema;
-        let group=schema.roles.iter().find_map(|role|match role.value_type {a2_content::ChronicleValueType::Group {max}=>Some((role.optional,max)),_=>None});
-        let singles=schema.roles.iter().filter(|role|matches!(role.value_type,a2_content::ChronicleValueType::Id(_))).count();
-        let required_singles=schema.roles.iter().filter(|role|!role.optional&&matches!(role.value_type,a2_content::ChronicleValueType::Id(_))).count();
-        let max_actors=singles+usize::from(group.map_or(0,|(_,max)|max));
-        let min_actors=required_singles;
+        let (min_actors,max_actors)=actor_count_bounds(schema);
         assert!((min_actors..=max_actors).contains(&actors.len()),"chronicle `{}` has {} actors; its schema allows {min_actors}..={max_actors}",definition.name,actors.len());
         assert!(actors.iter().all(|actor|actor.index()<self.players.len()),"chronicle `{}` names an unknown actor",definition.name);
-        if let Some((_,max))=group {assert!(actors.len().saturating_sub(singles)<=usize::from(max),"chronicle `{}` exceeds its group role bound",definition.name);}
         let has_item=schema.fields.iter().any(|field|matches!(field.slot,a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind));
         let item_required=schema.fields.iter().any(|field|matches!(field.slot,a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind)&&!field.optional);
         assert!(!item_required||item.is_some(),"chronicle `{}` is missing its required item",definition.name);
@@ -279,6 +288,29 @@ mod tests {
     use a2_protocol::{IntentionStatus, Proposal, Window};
 
     fn world()->World {World::new(&crate::tests::fixture(),&a2_battle::BattlePack::default(),3)}
+    #[test]
+    fn actor_bounds_allow_empty_groups_and_require_individual_roles() {
+        assert_eq!(actor_count_bounds(&ChronicleName::RoomRested.native_schema()),(0,64));
+        assert_eq!(actor_count_bounds(&ChronicleName::StoryletOffer.native_schema()),(1,4));
+        assert_eq!(actor_count_bounds(&ChronicleName::CommitmentWithdrawn.native_schema()),(1,usize::from(u16::MAX)));
+    }
+    #[test]
+    fn lifecycle_receipts_hold_every_other_person_in_the_full_roster() {
+        let content=Content::empty("lifecycle-roster");
+        let others:Vec<_>=(1..u32::from(u16::MAX)).map(PlayerId).collect();
+        let receipts=[
+            Receipt::CommitmentBroken {breaker:PlayerId(0),wronged:others.clone(),promise:CommitmentId(0)},
+            Receipt::CommitmentKept {keeper:PlayerId(0),beneficiaries:others.clone(),promise:CommitmentId(0)},
+            Receipt::CommitmentVoid {promiser:PlayerId(0),participants:others.clone(),promise:CommitmentId(0)},
+            Receipt::CommitmentWithdrawn {withdrawer:PlayerId(0),participants:others.clone(),promise:CommitmentId(0)},
+        ];
+        for receipt in receipts {
+            let payload=receipt.into_payload(&content);
+            assert_eq!(payload.actors.len(),usize::from(u16::MAX));
+            assert_eq!(payload.actors[0],PlayerId(0));
+            assert_eq!(&payload.actors[1..],others);
+        }
+    }
     #[test]
     fn stress_receipts_keep_the_meter_range_at_recording_and_restore() {
         let mut content=crate::tests::fixture();

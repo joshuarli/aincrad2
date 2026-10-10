@@ -138,6 +138,21 @@ mod tests {
         assert_eq!(FixedVec::<_,2>::try_from(vec![1,2,3]),Err(vec![1,2,3]));
     }
     #[test]
+    fn every_domain_capacity_accepts_its_boundary_without_losing_an_excess_value() {
+        fn boundary<const N:usize>() {
+            let items:Vec<_>=(0..N).collect();
+            let mut values=FixedVec::<_,N>::try_from(items.clone()).unwrap();
+            assert_eq!(values.iter().copied().collect::<Vec<_>>(),items);
+            assert_eq!(values.try_push(N),Err(N));
+            assert_eq!(values.iter().copied().collect::<Vec<_>>(),items);
+            let excess:Vec<_>=(0..=N).collect();
+            assert_eq!(FixedVec::<_,N>::try_from(excess.clone()),Err(excess));
+        }
+        boundary::<0>();boundary::<3>();boundary::<4>();boundary::<6>();boundary::<7>();
+        boundary::<8>();boundary::<16>();boundary::<32>();boundary::<47>();
+        boundary::<48>();boundary::<49>();boundary::<63>();boundary::<64>();
+    }
+    #[test]
     #[should_panic(expected="fixed vector capacity exceeded")]
     fn overflow_panics_instead_of_truncating() {let _:FixedVec<_,1>=[1,2].into();}
 }

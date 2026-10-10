@@ -151,7 +151,7 @@ fn chronicle_schema(source:&SourceNode)->Result<ChronicleSchemaDef> {
             "actor"=>roles.push(ChronicleRoleDef {name:name.ok_or_else(||source.error("actor requires a role name"))?,value_type:ChronicleValueType::Id(ChronicleDomain::Person),optional}),
             "actors"=>{
                 let role=name.ok_or_else(||source.error("actors requires a role name"))?;
-                let max=child.prop("max").and_then(|value|value.as_integer()).and_then(|value|u8::try_from(value).ok()).filter(|value|(1..=64).contains(value)).ok_or_else(||source.error("actors requires max=N within 1..=64"))?;
+                let max=child.prop("max").and_then(|value|value.as_integer()).and_then(|value|u16::try_from(value).ok()).filter(|value|*value>0).ok_or_else(||source.error("actors requires max=N within 1..=65535"))?;
                 roles.push(ChronicleRoleDef {name:role,value_type:ChronicleValueType::Group {max},optional});
             }
         "item"=>{

@@ -3,6 +3,7 @@
 //! someone warm to join them. A line in a water where they stand is among what is to be
 //! had, and is had with `fish`.
 
+use a2_base::fixed::mul_div_wide;
 use a2_base::ids::{LocationId, PlayerId};
 use a2_base::time::MINUTES_PER_HOUR;
 use a2_base::Weather;
@@ -28,7 +29,7 @@ fn worth(view: &Deliberation, content: &Content, pastime: &PastimeDef, comfort: 
     // Rain sends people indoors: what is had under the sky is worth less to choose, and what is had under a roof more.
     let weather = if view.here.life.weather != Weather::Rain { 1000 } else if taste.is_some_and(|taste| taste.outdoors) { 1000 - i64::from(rules.rain_indoors) } else { 1000 + i64::from(rules.rain_indoors) };
     // Weather scales the complete relief after its own successive rounded shares.
-    i64::try_from((i128::from(eased)*i128::from(weather.max(0))).div_euclid(1000)).expect("weather-adjusted relief fits")
+    mul_div_wide(eased,weather.max(0),1000)
 }
 
 fn warm(view: &Deliberation, content: &Content, other: PlayerId) -> bool {

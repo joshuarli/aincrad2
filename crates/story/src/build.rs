@@ -12,7 +12,7 @@ pub(crate) enum Access { Event, Time, Place, Slot(u16), Part(u16, u8) }
 
 /// `Any` is a fact's argument, whose type its fact kind decides and a schema cannot know.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum Type { Number, Bool, Id(DomainId), Fact, Group(DomainId, u8), Event, Any }
+pub(crate) enum Type { Number, Bool, Id(DomainId), Fact, Group(DomainId, u16), Event, Any }
 
 impl Type {
     /// Whether a lookup may be keyed by a value of this type: anything but a number.
@@ -374,7 +374,9 @@ impl Compiler<'_> {
             Type::Group(domain, max) => {
                 if names.len() > usize::from(max) { return fail(format!("stage `{stage}` binds {} members of `{field}`, which holds at most {max}", names.len())); }
                 let choices = if names.len() == 1 { usize::from(max) } else { combinations(usize::from(max), names.len()) };
-                if choices > GROUP_CHOICES { return fail(format!("stage `{stage}` binds {} members of `{field}` (up to {max}), which is {choices} choices and more than {GROUP_CHOICES}", names.len())); }
+                // One member is a linear traversal of the actual group. Multiple
+                // members combine choices and retain the declared complexity bound.
+                if names.len()>1 && choices > GROUP_CHOICES { return fail(format!("stage `{stage}` binds {} members of `{field}` (up to {max}), which is {choices} choices and more than {GROUP_CHOICES}", names.len())); }
                 for name in names { let variable = self.variable(name, Type::Id(domain), binder)?; bind.vars.push(variable); }
             }
             _ if names.len() != 1 => return fail(format!("stage `{stage}` binds several variables to `{field}`, which is not a group")),

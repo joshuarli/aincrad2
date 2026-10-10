@@ -217,7 +217,13 @@ impl World {
             },
             Truth::QuestAvailable=>self.content.quests.get(usize::try_from(key.b).ok()?).map(|q|i32::from(u32::from(q.location.0)==key.a)),
             Truth::VendorPrice=>self.content.vendors.iter().filter(|v|u32::from(v.location.0)==key.a).flat_map(|v|&v.stock).find(|s|u32::from(s.item.0)==key.b).map(|s|i32::from(s.price)),
-            Truth::MarketPrice=> {let prices=self.market.get(usize::try_from(key.a).ok()?)?;if prices.is_empty(){None}else{Some(mul_div(prices.iter().map(|p|i64::from(*p)).sum(),1,prices.len() as i64) as i32)}},
+            Truth::MarketPrice=> {
+                let prices=self.market.get(usize::try_from(key.a).ok()?)?;
+                if prices.is_empty(){return None;}
+                let total=prices.iter().try_fold(0i64,|sum,price|sum.checked_add(i64::from(*price))).expect("market price sum overflow");
+                let count=i64::try_from(prices.len()).expect("market sample count fits");
+                Some(i32::try_from(mul_div(total,1,count)).expect("market price fits belief"))
+            },
             Truth::BossPattern=>self.content.bosses.get(usize::try_from(key.a).ok()?)?.phases.get(usize::try_from(key.b.checked_sub(1)?).ok()?).map(|p|i32::from(p.pattern.0)),
             Truth::BossStrength=>self.content.bosses.get(usize::try_from(key.a).ok()?).map(|b|i32::try_from(b.recommended_power).expect("power fits fact")),
             Truth::RaidMeeting=>self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")),
@@ -1330,6 +1336,27 @@ mod tests {
         assert!(World::restore_decoded(&content,&battle,world).unwrap_err().contains("raid signup obligations exceed"));
     }
 
+    #[test]
+    fn replacement_raid_signers_retain_every_historical_participant_in_receipts() {
+        let mut content=fixture().content.as_ref().clone();
+        content.population.count=51;content.names=(0..51).map(|id|format!("Player {id}")).collect();
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.queue.clear();
+        world.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+        for raw in 1..51 {
+            let signer=PlayerId(raw);
+            world.propose(signer,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();
+            reply_latest(&mut world,PlayerId(0));
+            world.withdraw(signer,CommitmentId(0)).unwrap();
+        }
+        assert_eq!(world.standing.commitments[0].obligations.len(),51);
+        let receipt=world.chronicle.last().unwrap();
+        assert_eq!(world.content.chronicle_kinds[receipt.kind.index()].name,"commitment-withdrawn");
+        assert_eq!(receipt.actors,std::iter::once(PlayerId(50)).chain((0..50).map(PlayerId)).collect::<Vec<_>>());
+        world.validate_invariants().unwrap();
+        let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        assert_eq!(restored.chronicle.last().unwrap(),receipt);
+    }
+
     fn native_fixture()->World {
         let mut content=fixture().content.as_ref().clone();
         for name in ["policy-potion-by-boldness","policy-retreat-by-boldness","policy-talk-by-sociability","policy-share-by-greed"] {
@@ -2180,6 +2207,42 @@ mod tests {
     fn raid_suspends_existing_party_and_restores_it_on_dissolution() {
         let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();w.propose(PlayerId(1),PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));w.time=SimTime(40);w.open_commitment(CommitmentId(0));
         assert_eq!(w.players[0].party,Some(PartyId(0)));assert_eq!(w.players[1].party,Some(PartyId(0)));assert!(w.parties[0].suspended);w.dissolve_raid(RaidId(0));assert!(!w.parties[0].suspended);assert!(w.raids[0].members.iter().all(|p|w.players[p.index()].raid.is_none()));assert_eq!(w.group_members(PlayerId(0)),vec![PlayerId(0),PlayerId(1)]);
+    }
+    #[test]
+    fn a_raid_hunt_with_a_suspended_party_records_every_raider() {
+        for (count,raid) in [(6u32,false),(3,true),(7,true),(48,true)] {
+            let mut content=fixture().content.as_ref().clone();
+            content.population.count=u16::try_from(count).unwrap();content.names=(0..count).map(|id|format!("Player {id}")).collect();
+            for name in ["hunt","party-hunt"] {
+                let id=ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
+                content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
+            }
+            let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.queue.clear();
+            world.join_party(PlayerId(0),PlayerId(1)).unwrap();
+            if raid {
+                world.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+                for raw in 1..count {
+                    world.propose(PlayerId(raw),PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();
+                    reply_latest(&mut world,PlayerId(0));
+                }
+                world.time=SimTime(40);world.open_commitment(CommitmentId(0));
+                assert!(world.parties[0].suspended);
+                assert_eq!(world.raids[0].members.len(),usize::try_from(count).unwrap());
+            } else {
+                for raw in 2..count {world.join_party(PlayerId(0),PlayerId(raw)).unwrap();}
+                world.time=SimTime(40);
+            }
+            let content=std::sync::Arc::make_mut(&mut world.content);
+            content.locations[0].safe=false;content.locations[0].encounter_table=Some(EncounterTableId(0));
+            content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"quiet field".into(),groups:Vec::new()});
+            content.resolve_runtime().unwrap();
+            assert!(world.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Hunt {hours:1}}).action_failure.is_none());
+            world.time=SimTime(100);world.complete_episode(PlayerId(0));
+            let receipt=world.chronicle.iter().rev().find(|receipt|matches!(world.content.chronicle_kinds[receipt.kind.index()].name.as_str(),"party-hunt"|"hunt-episode")).unwrap();
+            assert_eq!(world.content.chronicle_kinds[receipt.kind.index()].name,if raid {"hunt-episode"}else{"party-hunt"});
+            assert_eq!(receipt.actors,(0..count).map(PlayerId).collect::<Vec<_>>());
+            assert_eq!(world.parties[0].hunts,u32::from(!raid));
+        }
     }
     #[test]
     fn absent_organizer_raid_uses_highest_peer_respect_then_lowest_id() {

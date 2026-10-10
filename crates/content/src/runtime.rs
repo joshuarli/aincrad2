@@ -1070,7 +1070,7 @@ impl Content {
                 if role.name.is_empty()||!names.insert(role.name.as_str()) {return Err(format!("chronicle `{}` has a duplicate or empty role",kind.name));}
                 match &role.value_type {
                     ChronicleValueType::Id(ChronicleDomain::Person)=>{},
-                    ChronicleValueType::Group {max} if (1..=64).contains(max)=>{},
+                    ChronicleValueType::Group {max} if *max>0=>{},
                     _=>return Err(format!("chronicle `{}` has a role that is not a person or bounded person group",kind.name)),
                 }
                 if role.optional&&index+1!=schema.roles.len() {return Err(format!("chronicle `{}` has an optional role before its final role",kind.name));}

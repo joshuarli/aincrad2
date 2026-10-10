@@ -106,6 +106,18 @@ mod tests {
     use crate::mention::Mention;
 
     #[test]
+    fn margin_explanations_preserve_full_unsigned_stream_counters() {
+        for (counter,digits) in [(i64::MAX as u64+1,"9223372036854775808"),(u64::MAX,"18446744073709551615")] {
+            let values=context! {attack=>10,aim=>0,defense=>2,helpless=>false,evasion=>"evasion",posture=>1000,posture_word=>"posture",perturbation_word=>"perturbation",perturbation=>0,stream=>1,actor=>3,counter,margin=>8,miss=>"miss",miss_below=>-1,graze=>"graze",precise=>"precise",precise_at=>10};
+            let (text,spans)=render("detail","margin",values.clone(),&[]).into_parts();
+            assert_eq!(text,format!("attack 10 − defense 2 (evasion at 1000‰ posture) + perturbation 0 [stream 1/actor 3/counter {digits}] = 8; miss below -1, graze below 0, precise from 10"));
+            assert!(spans.is_empty());
+            let adapted=context! {counter=>counter.to_string(),..values};
+            assert_eq!(render("detail","margin",adapted,&[]).into_parts().0,text);
+        }
+    }
+
+    #[test]
     fn fragments_keep_unicode_spans_and_literal_delimiters_when_repeated_and_reordered() {
         let actor = Marked::mention("ŉ <name> \u{1f}0\u{1e}", Mention::Combatant(ActorId(3)));
         let other = Marked::mention("狼", Mention::Combatant(ActorId(4)));

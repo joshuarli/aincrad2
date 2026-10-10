@@ -1,5 +1,5 @@
 //! Theft is judged through testimony. Its objective ledger is for the reader alone.
-use a2_base::{ids::*,fixed::mul_div,Permille};
+use a2_base::{ids::*,fixed::{mul_div,mul_div_wide},Permille};
 use a2_content::{runtime::FactName,LocationKind};
 use a2_protocol::{BribePurpose,Bundle,CrimeBoard,CrimePosting,Failure,Good,Mark,Proposal,Reason,ReasonRef,StoreTarget,TheftChoice,TheftTarget,WantedEntry,Window};
 use serde::{Deserialize,Serialize};
@@ -67,7 +67,7 @@ impl World {
             let watch=notice.checked_mul(watch).expect("watch fits");
             let hand=hand.checked_mul(1000).expect("hand fits");
             // The hand divisor can offset a wide noticing product without reducing the odds.
-            let notice=u32::try_from((i128::from(base)*i128::from(watch)).div_euclid(i128::from(hand))).expect("notice fits");
+            let notice=u32::try_from(mul_div_wide(i64::from(base),watch,hand)).expect("notice fits");
             // A crowd conceals each hand and supplies independent eyes. Scaling the
             // draw range preserves small notice chances without rounding them to zero.
             self.chance(a2_content::DrawKind::CrimeNotice,id,attempt,u64::from(person.id.0),crate::chance::Odds::range(0,crowd.checked_mul(1000).expect("crowd odds fit"))).value<notice

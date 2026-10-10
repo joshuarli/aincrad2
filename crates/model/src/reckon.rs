@@ -2,7 +2,7 @@
 //! eases, what a stat comes to. Each reads the pack and plain values, never the world, so
 //! that what a person expects and what then happens are computed by one definition.
 use a2_base::ids::*;
-use a2_base::fixed::{mul_div, Permille};
+use a2_base::fixed::{mul_div,mul_div_wide, Permille};
 use a2_content::making::PLAIN;
 use a2_content::stats::{ModifierDef, Stat};
 use a2_content::{CatchDef, Company, Content, FareDef, IngredientNeed, ItemKind, LeisureDef, PastimeDef, RecipeDef, TemperamentEnd, ToolKind, TraitAbout};
@@ -57,7 +57,7 @@ pub fn eases(rules:&LeisureDef,pastime:&PastimeDef,minutes:u32,occasion:&Occasio
     let mut worth=i64::from(pastime.eases_per_hour)*i64::from(minutes)*1000;
     for share in [enjoys,fresh,1000+if company {i64::from(rules.company_bonus)} else {0},1000+i64::from(comfort)*i64::from(rules.comfort_step),1000+if feast {i64::from(rules.feast_bonus)} else {0}] {
         // Amplified relief can exceed an i64 product while each rounded stage still fits.
-        worth=i64::try_from((i128::from(worth)*i128::from(share)).div_euclid(1000)).expect("pastime relief fits");
+        worth=mul_div_wide(worth,share,1000);
     }
     mul_div(worth,1,60)
 }

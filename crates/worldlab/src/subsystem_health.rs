@@ -1,4 +1,5 @@
 //! Physical delivery and observed benefits, with provenance kept separate from totals.
+use a2_base::fixed::mul_div_wide;
 use super::*;
 use a2_base::ids::{ItemKindId,LotId};
 use a2_content::{ItemKind,ToolKind};
@@ -25,7 +26,7 @@ fn vendor_margin(earned:u64,cost:u64)->Result<i64> {
 // by minute and permille units requires a wider temporary product.
 fn per_hour(numerator:i64,minutes:u64,unit:&str)->Result<Value> {
     let denominator=i64::try_from(minutes)?;
-    let value=(denominator>0).then(||i64::try_from((i128::from(numerator)*i128::from(60000)).div_euclid(i128::from(denominator))).expect("hourly vendor margin fits"));
+    let value=(denominator>0).then(||mul_div_wide(numerator,60000,denominator));
     Ok(json!({"numerator":numerator,"work_minutes":minutes,"value_milli":value,"unit":unit,
         "unavailable":if denominator==0 {Some("zero denominator")} else {None}}))
 }
