@@ -208,6 +208,16 @@ impl<'a> Facts<'a> {
         cast
     }
 
+    /// The people and things the episode is about: each part it names that is one value, and not its rosters.
+    pub fn principals(&self) -> Vec<Value> {
+        let mut principals = if self.pattern().roles.is_empty() { self.matched.cast.clone() } else {
+            self.pattern().roles.iter().filter(|role| role.stage.is_none()).filter_map(|role| self.values[role.variable].clone()).collect()
+        };
+        principals.sort();
+        principals.dedup();
+        principals
+    }
+
     fn earliest(&self, stage: usize) -> Option<EventId> { self.entries(stage).first().map(|(event, _)| *event) }
 
     /// Every event the card rests on that had happened, each once, in id order.
@@ -236,7 +246,7 @@ impl<'a> Facts<'a> {
     }
 
     /// The moment after which what a stage after the core awaits can no longer come, when an ending depends on one.
-    fn awaited_until(&self) -> Option<SimTime> {
+    pub fn awaited_until(&self) -> Option<SimTime> {
         let core = self.pattern().stages.len();
         let core_time = self.record.event(self.matched.completed).time;
         self.plan().outcomes.iter().filter_map(|(at, _)| match at { OutcomeAt::Stage(stage) if *stage >= core => self.stage(*stage).horizon_minutes, _ => None }).max()

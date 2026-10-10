@@ -69,6 +69,8 @@ pub struct Card {
     /// What the record lacks to say why, when no reason was given.
     pub gap: Option<String>,
     pub people: Vec<PlayerId>,
+    /// The people it is about, not counting a roster of those who heard or mourned.
+    pub principals: Vec<PlayerId>,
     /// Every event the card rests on that had happened, in id order.
     pub events: Vec<EventId>,
     pub score: Score,
@@ -165,11 +167,14 @@ fn card_of(teller: &Teller<'_>, reader: &Reader<'_>, reckoning: &Reckoning, inde
     let world = teller.world;
     let facts = Facts::new(program, matched.pattern, matched, reader, u32::try_from(world.chronicle.len()).expect("a chronicle fits its ids"), world.time);
     let segs: CardSegs = facts.card();
+    // A card is open only while what it awaits can still come; one told open past its horizon is a bug in the reading, not a page to print.
+    assert!(segs.standing != Standing::Open || facts.awaited_until().is_some_and(|until| world.time <= until), "card of event {} is open past its horizon", matched.completed.0);
     let say = |segs: &[Seg]| told(teller, segs, motive);
     let whys: Vec<CardWhy> = segs.whys.iter().filter_map(|why| Some(CardWhy { kind: why.kind, event: why.event, told: say(&why.segs)? })).collect();
     let pattern = &program.definition.patterns[usize::from(matched.pattern)];
     let events = facts.events();
     let people: Vec<PlayerId> = facts.cast().into_iter().filter_map(|value| match value { Value::Entity(named) if named.domain.0 == ChronicleDomain::Person as u16 => Some(PlayerId(named.id)), _ => None }).collect();
+    let principals: Vec<PlayerId> = facts.principals().into_iter().filter_map(|value| match value { Value::Entity(named) if named.domain.0 == ChronicleDomain::Person as u16 => Some(PlayerId(named.id)), _ => None }).collect();
     let phases = i64::try_from(segs.phases.iter().filter(|phase| phase.closes()).count()).expect("a few phases");
     let explained = !whys.is_empty();
     let gap = if whys.is_empty() { segs.gap.clone() } else { None };
@@ -184,7 +189,7 @@ fn card_of(teller: &Teller<'_>, reader: &Reader<'_>, reckoning: &Reckoning, inde
         dek: segs.dek.as_deref().and_then(say),
         beats: beat(&segs.beats), feels: beat(&segs.feels), whys,
         outcome: segs.outcome.as_deref().and_then(say), standing: segs.standing, gap,
-        people, events,
+        people, principals, events,
         score: Score { events: worth.iter().take(12).sum(), rarity: 0, phases, explained, total: 0 },
     }
 }

@@ -33,7 +33,7 @@ pub struct Surface {
 fn chapter_group(tab:&Tab,title:&str,index:usize,count:usize)->&'static str {
     let said=|name:&str|tab.saved.world.telling.template(name).map(|template|template.text.as_str());
     if Some(title)==said("front-title") {"front page"}
-    else if Some(title)==said("meanwhile-title") {"meanwhile"}
+    else if Some(title)==said("meanwhile-title")||title==tab.saved.story_program.definition.glue.also_this_stretch {"meanwhile"}
     else if Some(title)==said("records-title") {"records"}
     else if Some(title)==said("gazette-title") {"gazette"}
     else if index==0 {"overview"}

@@ -667,6 +667,18 @@ mod episode_tests {
         compile(&root, &[overlay], &world).err().map(|error| error.to_string()).unwrap_or_default()
     }
 
+    /// A story tree of nothing but the pack's words and one storylet with its fixture; says why it was refused, or nothing.
+    fn alone(name: &str, text: &str) -> String {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let world = crate::compile(&root).unwrap();
+        let dir = std::env::temp_dir().join(format!("a2-story-tree-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("words.kdl"), std::fs::read_to_string(root.join("rules/story/words.kdl")).unwrap()).unwrap();
+        std::fs::write(dir.join("episode.kdl"), format!("pack \"story\"\n{text}")).unwrap();
+        compile(&dir, &[], &world).err().map(|error| error.to_string()).unwrap_or_default()
+    }
+
     #[test]
     fn a_lead_that_is_the_chronicles_own_sentence_does_not_build() {
         let error = tried("restated", r#"storylet "accusation-restated" {
@@ -698,6 +710,72 @@ mod episode_tests {
     why-gap "Nothing recorded says why."
 }"#);
         assert!(error.contains("records no reason of its own"), "{error}");
+    }
+
+    #[test]
+    fn an_episode_that_awaits_something_must_prove_each_way_it_can_stand() {
+        let error = alone("awaits", r#"storylet "accusation-answered-once" {
+    kind "observe"
+    form "episode"
+    stage "accusation" { kind "affair-accused"; bind "accuser" "a"; bind "accused" "u"; where "ne(a, u)"; }
+    stage "denied" { horizon days=2; kind "affair-denied"; bind "denier" "u"; bind "listener" "a"; }
+    role "accuser" "a"
+    role "accused" "u"
+    weight 500
+    title "{accuser} and {accused}"
+    lead "{accuser} stood up in {accusation.place} and named {accused} on day {accusation.day}."
+    dek "{outcome}"
+    why-gap "Nothing recorded says why."
+    outcome "denied" "{accused} denied it on day {denied.day}."
+    outcome "lapsed" "{accused} never answered."
+    outcome "open" "{accused} had not yet answered."
+}
+fixture "accusation-answered-once" {
+    event "accusation" kind="affair-accused" day=1 { accuser 1; accused 2; lover 3; claim 1 }
+    event "denied" kind="affair-denied" day=1 minute=5 { denier 2; listener 1; lover 3 }
+    event "oneself" kind="affair-accused" day=2 { accuser 7; accused 7; lover 8; claim 1 }
+    event "stranger" kind="affair-accused" day=9 { accuser 4; accused 5; lover 6; claim 1 }
+    expect "accusation" 1 2
+    expect "stranger" 4 5
+    expect-lead "accusation" "p1 stood up in Town of Beginnings and named p2 on day 1."
+    miss "oneself" at="accusation"
+}"#);
+        assert!(error.contains("expect-outcome") && error.contains("settled"), "{error}");
+    }
+
+    #[test]
+    fn an_ending_the_fixture_tells_as_another_standing_does_not_build() {
+        let error = alone("standing", r#"storylet "accusation-answered-twice" {
+    kind "observe"
+    form "episode"
+    stage "accusation" { kind "affair-accused"; bind "accuser" "a"; bind "accused" "u"; where "ne(a, u)"; }
+    stage "denied" { horizon days=2; kind "affair-denied"; bind "denier" "u"; bind "listener" "a"; }
+    role "accuser" "a"
+    role "accused" "u"
+    weight 500
+    title "{accuser} and {accused}"
+    lead "{accuser} stood up in {accusation.place} and named {accused} on day {accusation.day}."
+    dek "{outcome}"
+    why-gap "Nothing recorded says why."
+    outcome "denied" "{accused} denied it on day {denied.day}."
+    outcome "lapsed" "{accused} never answered."
+    outcome "open" "{accused} had not yet answered."
+}
+fixture "accusation-answered-twice" {
+    event "accusation" kind="affair-accused" day=1 { accuser 1; accused 2; lover 3; claim 1 }
+    event "denied" kind="affair-denied" day=1 minute=5 { denier 2; listener 1; lover 3 }
+    event "oneself" kind="affair-accused" day=2 { accuser 7; accused 7; lover 8; claim 1 }
+    event "stranger" kind="affair-accused" day=9 { accuser 4; accused 5; lover 6; claim 1 }
+    expect "accusation" 1 2
+    expect "stranger" 4 5
+    expect-lead "accusation" "p1 stood up in Town of Beginnings and named p2 on day 1."
+    expect-outcome "stranger" day=9 standing="lapsed" "p5 never answered."
+    expect-outcome "stranger" day=70 standing="lapsed" "p5 never answered."
+    expect-outcome "accusation" day=1 standing="settled" "p2 denied it on day 1."
+    miss "oneself" at="accusation"
+}"#);
+        // On the day it was made, the answer still had time to come: the fixture says it had lapsed.
+        assert!(error.contains("is open") && error.contains("expects it lapsed"), "{error}");
     }
 
     #[test]

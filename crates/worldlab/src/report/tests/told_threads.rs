@@ -50,7 +50,7 @@ fn lines(saved:&SavedRun,chapter:&Chapter)->Vec<String> {
 }
 /// The chapters of the stories, not the overview, front page, meanwhile or records.
 fn cards(told:&[Chapter])->Vec<&Chapter> {
-    told.iter().filter(|chapter|!["The front page","Meanwhile"].contains(&chapter.title.as_str())).collect()
+    told.iter().filter(|chapter|!["The front page","Meanwhile","Also this stretch"].contains(&chapter.title.as_str())).collect()
 }
 fn card_of<'t>(told:&'t [Chapter],saved:&SavedRun,who:u32)->&'t Chapter {
     let named=name(saved,who);
@@ -333,4 +333,37 @@ fn walking_away_from_a_party_is_said_once_for_each_who_did_and_not_at_all_of_an_
     let said=|members:usize|super::super::expedition::walking_away_once(events.clone(),&saved.content,members).iter().map(|event|saved.content.chronicle_kinds[event.kind.index()].name.clone()).collect::<Vec<_>>();
     assert_eq!(said(1),["death"],"one person alone had no party to walk away from");
     assert_eq!(said(2),["party-left","party-left","death"],"each who left once, however often");
+}
+
+/// The pages a run gives the scene of an accusation and the death of the one accused the next day, told by the story pack's own card.
+fn accused_then_lost()->SavedRun {
+    let mut saved=recorded(&[("affair-accused",&[1,2,3],at(38,9,0)),("death",&[2],at(39,6,0))]);
+    recognise_again(&mut saved);
+    saved
+}
+
+#[test]
+fn a_scene_the_story_pack_tells_is_a_chapter_of_its_own_and_the_death_in_it_keeps_its_card() {
+    let saved=accused_then_lost();
+    let told=chaptered(&saved);
+    let titles:Vec<String>=told.iter().map(|chapter|plainly(&saved,&chapter.title)).collect();
+    let (accuser,accused)=(name(&saved,1),name(&saved,2));
+    let story=told.iter().find(|chapter|plainly(&saved,&chapter.title)==format!("{accuser}'s charge against {accused}, and {accused}'s death")).unwrap_or_else(||panic!("the scene is a chapter: {titles:?}"));
+    let said=lines(&saved,story);
+    assert!(said.iter().any(|line|line.contains(&format!("{accuser} accused {accused} of an affair with {}",name(&saved,3)))&&line.contains("died the next day")),"{said:?}");
+    // The death keeps its own card, and the story links to it and does not tell the death again.
+    assert!(titles.iter().any(|title|*title==format!("The death of {accused}")),"{titles:?}");
+    assert_eq!(said.iter().filter(|line|line.contains(" killed ")||line.contains(" fell to ")).count(),0,"{said:?}");
+    assert!(story.paragraphs.iter().any(|paragraph|paragraph.text.contains("\0H")),"the lead links to the death's card: {:?}",story.paragraphs.iter().map(|paragraph|&paragraph.text).collect::<Vec<_>>());
+}
+
+#[test]
+fn the_front_page_leads_with_a_card_of_the_story_pack_and_links_to_its_chapter() {
+    let saved=accused_then_lost();
+    let tab=tabs(&saved).pop().unwrap();
+    let told=super::super::threads::chapters(&tab,Vec::new()).0;
+    let front=told.iter().find(|chapter|chapter.title=="The front page").expect("a front page");
+    let first=plainly(&saved,&front.paragraphs.iter().find(|paragraph|paragraph.text.contains("charge against")).expect("the card leads").text);
+    assert!(first.starts_with(&format!("{} accused {}",name(&saved,1),name(&saved,2))),"{first}");
+    assert!(first.contains("More:"),"{first}");
 }

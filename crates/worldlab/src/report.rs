@@ -9,7 +9,7 @@ use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},stories::{Recog
 use a2_base::{SimTime,ids::{BossId,EventId,ExpeditionId,ItemId,LocationId,MonsterId,PlayerId}};
 use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
-use crate::{storage::SavedRun,story_cards};
+use crate::storage::SavedRun;
 mod assets;
 mod anchors;
 mod bands;
@@ -46,6 +46,7 @@ mod strata;
 mod presentation;
 mod monument;
 mod threads;
+mod story_cards;
 mod deaths;
 mod told;
 pub use told::diagnose;
@@ -261,20 +262,10 @@ fn recognised(tab:&Tab)->Vec<threads::Story> {
         if lines.is_empty() {continue;}
         out.push(threads::Story {text:lines.join(" "),evidence:matched.evidence.clone(),weight:weight(matched)});
     }
-    out.extend(carded(tab));
+    // The cards of tier C are a line each; the cards that are chapters are told by the chapters.
+    let ranked=story_cards::ranked(tab);
+    out.extend(story_cards::lines(&ranked,threads::chapter_room(tab)));
     out
-}
-
-/// The cards of the tab's moment that its chapters and lines can tell, from the one ranked list of the episodes that completed in its stretch: each as its lead and dek, resting on the
-/// events it rests on, worth its score.
-fn carded(tab:&Tab)->Vec<threads::Story> {
-    let among:Vec<a2_story::StoryMatch>=tab.saved.recognised.matches.iter().filter(|matched|tab.tells(tab.saved.world.chronicle[matched.completed.index()].time)).cloned().collect();
-    let ranked=story_cards::ranked_among(&tab.saved,&tab.told.reckoning,&among).expect("the cards of a tab are told");
-    ranked.placed.iter().filter(|placed|matches!(placed.tier,Some(a2_analysis::cards::Tier::A|a2_analysis::cards::Tier::B|a2_analysis::cards::Tier::C)))
-        .map(|placed|{let card=&placed.card;let mut text=tokens(&card.lead);if let Some(dek)=&card.dek {text.push(' ');text.push_str(&tokens(dek));}
-            // What came before is told as chronology beside the lead; the reasons the record gives for the act itself have sheets of their own.
-            for why in card.whys.iter().filter(|why|why.kind!=a2_story::WhyKind::Motive) {text.push(' ');text.push_str(&tokens(&why.told));}
-            threads::Story {text,evidence:card.events.clone(),weight:card.score.total}}).collect()
 }
 
 /// The title of the chapter that holds the counts the threads leave out.
@@ -311,6 +302,8 @@ struct Tab {
     told:Arc<told::Told>,
     /// The events the tab's cards and front page have told, set when its chapters are made: a list that comes after them leaves those out.
     claimed:std::cell::OnceCell<hashbrown::HashSet<EventId>>,
+    /// The cards of the tab's moment, ranked once.
+    ranked:std::cell::OnceCell<Arc<a2_analysis::cards::Ranked>>,
 }
 /// What one tab tells: the stretch of time it covers and, for a floor, the places that are its
 /// own. A tab holds the whole world as it stood at its moment, so a section that lists
@@ -372,12 +365,12 @@ pub(crate) fn tabs(saved:&SavedRun)->Vec<Tab> {
             Some(stored)=>{assert_eq!((stored.floor,stored.time),(clear.floor,clear.time),"the stored floors are the completed floors in order");&stored.world},
             None=>{assert_eq!(saved.world.time,clear.time,"floor {}'s world at its completion is stored with the run",clear.floor);&saved.world},
         };
-        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:standing(saved,world),told:told.clone(),claimed:Default::default()});
+        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:standing(saved,world),told:told.clone(),claimed:Default::default(),ranked:Default::default()});
         since=Some(*clear);
     }
     let frontier=floors::frontier(content,&completed).map(|floor|floor.number);
     if let Some(floor)=frontier&&since.is_none_or(|last|saved.world.time>last.time) {
-        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:standing(saved,&saved.world),told:told.clone(),claimed:Default::default()});
+        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:standing(saved,&saved.world),told:told.clone(),claimed:Default::default(),ranked:Default::default()});
     }
     tabs.push(current_tab(saved,told));
     tabs
@@ -389,7 +382,7 @@ fn current_tab(saved:&SavedRun,told:Arc<told::Told>)->Tab {
     let completed=floors::clears(&saved.world,&saved.content);
     let reached=floors::frontier(&saved.content,&completed).map(|floor|floor.number)
         .or(completed.last().map(|clear|clear.floor));
-    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:standing(saved,&saved.world),told,claimed:Default::default()}
+    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:standing(saved,&saved.world),told,claimed:Default::default(),ranked:Default::default()}
 }
 
 /// The life stories of one moment of a run, as its page tells them.
