@@ -82,7 +82,7 @@ impl<'a> Ctx<'a> {
         if self.is_promise_to_self(event) {return self.say_html("promise-to-self",&[("{who}",self.mention(Ref::Player(event.actors[0])))]);}
         // A trade's event does not hold what it came to; the terms it closed do.
         if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::FairTrade)&&let [first,second]=event.actors[..] {
-            return format!("{} and {} traded as they had agreed, {} changing hands.",self.mention(Ref::Player(first)),self.mention(Ref::Player(second)),col(works::traded_col(&saved.world,event)));
+            return self.say_plain("work-row-and-traded-as-they-had",&[("{first}",(self.mention(Ref::Player(first))).to_string()),("{second}",(self.mention(Ref::Player(second))).to_string()),("{event}",(col(works::traded_col(&saved.world,event))).to_string())]);
         }
         // Why someone did it is the decision trace's to say; a work is told without it.
         let plain=||escape(&a2_analysis::history::sentence(&saved.world,event,&[]));
@@ -208,7 +208,7 @@ impl<'a> Ctx<'a> {
         use ChronicleName as N;
         let saved=self.saved;let content=&saved.content;let work=self.work(id);let event=self.chronicled(id);
         let named=usize::try_from(event.value).ok();
-        let noun=|name:&str|self.say_plain(&format!("work-noun-{name}"),&[]);
+        let noun=|name:&str|self.say_plain(&self.say_plain("work-row-work-noun",&[("{name}",(name).to_string())]),&[]);
         let thing=||named.and_then(|at|content.items.get(at)).map_or_else(||noun("something"),|item|item.name.clone());
         let held=||event.item.map_or_else(||noun("something"),|item|content.items[saved.world.items[item.index()].kind.index()].name.clone());
         let home=||named.and_then(|at|content.dwellings.get(at)).map_or_else(||noun("home"),|dwelling|dwelling.name.clone());
@@ -240,7 +240,7 @@ impl<'a> Ctx<'a> {
             N::FeastAlone=>(work.kind.name().into(),vec![("{feast}",named.and_then(|at|content.feast_days.get(at)).map_or_else(||noun("feast"),|feast|feast.title.clone()))]),
             _=>return capital(&readable(work.kind.name())),
         };
-        self.say_plain(&format!("work-label-{name}"),&tokens)
+        self.say_plain(&self.say_plain("work-row-work-label",&[("{name}",(name).to_string())]),&tokens)
     }
 
     /// How rare a work was, in the figures it was chosen by.
@@ -303,7 +303,7 @@ impl<'a> Ctx<'a> {
         if !work.story.is_empty() {
             // What happened to a thing is told as the thing's own story tells it.
             let mut rest:Vec<(String,String)>=work.story.iter().take(STORY_LINES).map(|part|{let part=self.chronicled(*part);(format!("Day {}",part.time.day()),part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)))}).collect();
-            if work.story.len()>STORY_LINES {rest.push((String::new(),format!("And {} more of the same story in the chronicle.",work.story.len()-STORY_LINES)));}
+            if work.story.len()>STORY_LINES {rest.push((String::new(),self.say_plain("work-row-and-more-of-the-same",&[("{STORY_LINES}",(work.story.len()-STORY_LINES).to_string())])));}
             body=body.heading("The rest of it").story(rest);
         }
         let body=body.html(self.assets);
@@ -319,7 +319,7 @@ impl<'a> Ctx<'a> {
         let who=event.actors.first().copied();
         let name=|id:PlayerId|escape(a2_analysis::history::player_name(world,content,id));
         let skill=|id:PlayerId,skill:SkillId|world.players[id.index()].proficiency.get(&skill).map_or(0,|held|i64::from(held.get()));
-        let stands=|id:PlayerId,craft:SkillId|self.say_plain("works-stands",&[("{skill}",skill(id,craft).to_string()),("{craft}",self.mention(Term::Skill(craft))),("{when}",self.moment.when().to_string())]);
+        let stands=|id:PlayerId,craft:SkillId|self.say_plain("works-stands",&[("{skill}",skill(id,craft).to_string()),("{craft}",self.mention(Term::Skill(craft))),("{when}",self.moment.when(&self.saved.world.telling).to_string())]);
         let thing=|kind:ItemKindId|self.mention(Ref::Kind(kind));
         let mut facts=Facts::default();
         match work.kind {
@@ -338,7 +338,7 @@ impl<'a> Ctx<'a> {
                     facts=facts.add("Where it bites",asks.join(" · "));
                     let tally=&world.waters[water.id.index()].tally;
                     let landed:u32=tally.caught[fish.rarity as usize].iter().sum();
-                    let mut kept=self.say_plain("works-water-kept",&[("{hours}",self.say_counted("works-hours",tally.hours,&[])),("{water}",escape(&water.name)),("{when}",self.moment.when().to_string()),("{empty}",tally.empty.to_string()),("{landed}",self.say_counted("works-fish",landed,&[]))]);
+                    let mut kept=self.say_plain("works-water-kept",&[("{hours}",self.say_counted("works-hours",tally.hours,&[])),("{water}",escape(&water.name)),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{empty}",tally.empty.to_string()),("{landed}",self.say_counted("works-fish",landed,&[]))]);
                     if water.named_fish==Some(fish.id) {kept.push_str(&self.say_plain("works-water-named",&[("{fish}",escape(&fish.name)),("{times}",self.say_counted("places-times",tally.hooked,&[])),("{lost}",tally.lost.to_string()),("{landed}",tally.landed.to_string())]));}
                     facts=facts.add("The water",kept);
                     if matches!(work.kind,N::RareCatch|N::TrophyCatch) {
@@ -366,11 +366,11 @@ impl<'a> Ctx<'a> {
                 let landed:u32=tally.caught.iter().flatten().sum();
                 facts=facts.add("The water",escape(&water.describe))
                     .add("Finding it",self.say_plain("works-finding-water",&[("{share}",percent(i64::from(content.angling.find_base)))]))
-                    .add("Who knows of it",self.say_counted("works-who-knows",world.players.len(),&[("{knowing}",knowing.to_string()),("{when}",self.moment.when().to_string())]))
-                    .add("What it has given",self.say_plain("works-water-given",&[("{hours}",self.say_counted("works-hours",tally.hours,&[])),("{fish}",self.say_counted("works-fish",landed,&[])),("{when}",self.moment.when().to_string())]));
+                    .add("Who knows of it",self.say_counted("works-who-knows",world.players.len(),&[("{knowing}",knowing.to_string()),("{when}",self.moment.when(&self.saved.world.telling).to_string())]))
+                    .add("What it has given",self.say_plain("works-water-given",&[("{hours}",self.say_counted("works-hours",tally.hours,&[])),("{fish}",self.say_counted("works-fish",landed,&[])),("{when}",self.moment.when(&self.saved.world.telling).to_string())]));
                 if let Some(fish)=water.named_fish {facts=facts.add("Its great fish",thing(fish));}
             },
-            N::FairTrade=>if let Some(id)=who {facts=facts.add(format!("{}'s purse",name(id)),self.say_plain("works-purse",&[("{col}",col(world.players[id.index()].wallet)),("{when}",self.moment.when().to_string())]));},
+            N::FairTrade=>if let Some(id)=who {facts=facts.add(format!("{}'s purse",name(id)),self.say_plain("works-purse",&[("{col}",col(world.players[id.index()].wallet)),("{when}",self.moment.when(&self.saved.world.telling).to_string())]));},
             N::WaterSecretSold|N::BookSold|N::EstateBought|N::Sell|N::Buy|N::FactSold=>{
                 facts=facts.add("The price",col(event.value));
                 if matches!(work.kind,N::Sell|N::Buy) {
@@ -380,7 +380,7 @@ impl<'a> Ctx<'a> {
                         None=>self.say_plain("works-sale-uncounted",&[]),
                     });
                 }
-                if let Some(id)=who {facts=facts.add(format!("{}'s purse",name(id)),self.say_plain("works-purse",&[("{col}",col(world.players[id.index()].wallet)),("{when}",self.moment.when().to_string())]));}
+                if let Some(id)=who {facts=facts.add(format!("{}'s purse",name(id)),self.say_plain("works-purse",&[("{col}",col(world.players[id.index()].wallet)),("{when}",self.moment.when(&self.saved.world.telling).to_string())]));}
                 if work.kind==N::BookSold {facts=self.book_figures(facts,event);}
             },
             N::FineMeal|N::TasteOfHome=>{
@@ -388,7 +388,7 @@ impl<'a> Ctx<'a> {
                 let served=content.dishes.iter().find(|def|def.item==dish.id);
                 facts=facts.add("The dish",format!("{}{}",thing(dish.id),served.and_then(|def|def.price).map_or(String::new(),|price|self.say_plain("works-dish-price",&[("{price}",col(price))]))));
                 if let (N::TasteOfHome,Some(id))=(work.kind,who) {
-                    facts=facts.add(format!("What {} missed",name(id)),escape(&content.comfort_foods[world.players[id.index()].sheet.comfort_food.index()]));
+                    facts=facts.add(self.say_plain("work-row-what-missed",&[("{id}",(name(id)).to_string())]),escape(&content.comfort_foods[world.players[id.index()].sheet.comfort_food.index()]));
                 }
             },
             N::BecameDependent|N::GotOut=>if let Some(habit)=named.and_then(|at|content.habits.get(at)) {
@@ -435,7 +435,7 @@ impl<'a> Ctx<'a> {
                 let opened=world.chests.iter().filter(|state|state.opened_by.is_some()).count();
                 facts=facts.add("The chest",escape(&chest.describe)).add("Finding it",if chest.searching_min>0 {self.say_plain("works-chest-search",&[("{level}",chest.searching_min.to_string())])} else {self.say_plain("works-chest-any",&[])})
                     .add("What it held",if held.is_empty() {self.say_plain("works-goods-nothing",&[])} else {held.join(" · ")})
-                    .add("Chests opened",self.say_plain("works-chests-opened",&[("{opened}",opened.to_string()),("{all}",content.chests.len().to_string()),("{when}",self.moment.when().to_string())]));
+                    .add("Chests opened",self.say_plain("works-chests-opened",&[("{opened}",opened.to_string()),("{all}",content.chests.len().to_string()),("{when}",self.moment.when(&self.saved.world.telling).to_string())]));
             },
             N::BookRead|N::BookBought|N::BookLent|N::BookCopied|N::BookFound|N::BookLost=>{
                 facts=self.book_figures(facts,event);
@@ -448,7 +448,7 @@ impl<'a> Ctx<'a> {
                 let terms=match (dwelling.rent_weekly,dwelling.price) {(Some(rent),_)=>self.say_plain("works-terms-rent",&[("{col}",col(rent))]),(None,Some(price))=>self.say_plain("works-terms-price",&[("{col}",col(price))]),(None,None)=>self.say_plain("works-goods-nothing",&[])};
                 facts=facts.add("The place",self.say_counted("works-place",dwelling.beds,&[("{name}",escape(&dwelling.name)),("{rung}",readable(dwelling.rung.name())),("{terms}",terms),("{comfort}",dwelling.comfort.to_string())]));
                 let state=&world.dwellings[dwelling.id.index()];
-                facts=facts.add(format!("Living there {}",self.moment.when()),if state.tenants.is_empty() {self.say_plain("expedition-nobody",&[])} else {state.tenants.iter().map(|tenant|self.mention(Ref::Player(*tenant))).collect::<Vec<_>>().join(" · ")});
+                facts=facts.add(self.say_plain("work-row-living-there",&[("{when}",(self.moment.when(&self.saved.world.telling)).to_string())]),if state.tenants.is_empty() {self.say_plain("expedition-nobody",&[])} else {state.tenants.iter().map(|tenant|self.mention(Ref::Player(*tenant))).collect::<Vec<_>>().join(" · ")});
                 if matches!(work.kind,N::RentMissed|N::Evicted) {
                     facts=facts.add("Rent",self.say_plain("works-rent",&[("{ordinal}",ordinal(&self.saved.world.telling,rules.evict_after))]));
                 }
@@ -477,13 +477,13 @@ impl<'a> Ctx<'a> {
                     facts=facts.add("How it ended",match mended {
                         Some(mended)=>self.say_counted("works-nerve-mended",mended.time.day()-event.time.day(),&[("{day}",mended.time.day().to_string()),("{stress}",mended.value.to_string())]),
                         None if !world.players[id.index()].is_alive()=>self.say_plain("works-not-mended-dead",&[]),
-                        None=>self.say_plain("works-not-mended",&[("{when}",self.moment.when().to_string()),("{stress}",world.players[id.index()].nerve.stress.to_string())]),
+                        None=>self.say_plain("works-not-mended",&[("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{stress}",world.players[id.index()].nerve.stress.to_string())]),
                     });
                 }
             },
             N::LifestyleEarned|N::LifestyleLost=>if let Some(held)=named.and_then(|at|content.traits.get(at)) {
                 let holders=world.players.iter().filter(|player|player.nerve.leisure.lifestyle.iter().any(|(kind,_)|*kind==held.id)).count();
-                facts=facts.add("The name",self.say_plain("works-name",&[("{name}",self.mention(Term::Trait(TraitId(held.id.0)))),("{describe}",escape(&held.describe))])).add(format!("Who is it {}",self.moment.when()),self.say_counted("works-holders",world.players.len(),&[("{holders}",holders.to_string())]));
+                facts=facts.add("The name",self.say_plain("works-name",&[("{name}",self.mention(Term::Trait(TraitId(held.id.0)))),("{describe}",escape(&held.describe))])).add(format!("Who is it {}",self.moment.when(&self.saved.world.telling)),self.say_counted("works-holders",world.players.len(),&[("{holders}",holders.to_string())]));
             },
             N::Grief=>{
                 facts=facts.add("What it cost",self.say_plain("works-grief-cost",&[("{value}",event.value.to_string())]));
@@ -521,7 +521,7 @@ impl<'a> Ctx<'a> {
         let (asker,asked)=(self.mention(Ref::Player(commitment.created_by)),self.mention(Ref::Player(commitment.recipient)));
         let agreed=|name:&str,values:&[(&str,String)]|{
             let mut values=values.to_vec();values.push(("{asker}",asker.clone()));values.push(("{asked}",asked.clone()));
-            self.say_plain(&format!("works-proposal-{name}"),&values)
+            self.say_plain(&self.say_plain("work-row-works-proposal",&[("{name}",(name).to_string())]),&values)
         };
         let agreed=match &commitment.proposal {
             Proposal::Exchange {give,want,..}=>agreed("exchange",&[("{gave}",goods(give)),("{wanted}",goods(want))]),
@@ -542,7 +542,7 @@ impl<'a> Ctx<'a> {
             _=>return facts,
         };
         let (met,broken)=(commitment.obligations.iter().filter(|duty|duty.status==OStatus::Met).count(),commitment.obligations.iter().filter(|duty|matches!(duty.status,OStatus::Broken(_))).count());
-        let stands=match commitment.phase {CPhase::Closed if broken==0=>self.say_plain("works-stands-kept",&[]),CPhase::Closed=>self.say_counted("works-stands-closed",broken,&[]),_=>self.say_counted("works-stands-open",commitment.obligations.len(),&[("{when}",self.moment.when().to_string()),("{met}",met.to_string())])};
+        let stands=match commitment.phase {CPhase::Closed if broken==0=>self.say_plain("works-stands-kept",&[]),CPhase::Closed=>self.say_counted("works-stands-closed",broken,&[]),_=>self.say_counted("works-stands-open",commitment.obligations.len(),&[("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{met}",met.to_string())])};
         facts=facts.add("What was agreed",agreed).add("How it stands",stands);
         facts
     }

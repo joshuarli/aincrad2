@@ -50,7 +50,7 @@ impl Ctx<'_> {
         // Each part is markup: the clause of a death opens the death's own sheet.
         let rank=rank.to_string();
         let mut parts=vec![escape(&match career {Some(career)=>self.say_plain("sheet-person-ranked",&[("{rank}",rank),("{career}",career)]),None=>self.say_plain("sheet-person-ranked-bare",&[("{rank}",rank)])}),escape(&self.say_plain("sheet-person-level",&[("{level}",player.body.level.to_string())]))];
-        parts.push(match player.life {Life::Alive=>escape(&self.say_plain("sheet-person-alive",&[("{when}",self.moment.when().to_string())])),Life::Dead {..}=>self.mention_as(Ref::Death(id),&self.death_clause(id))});
+        parts.push(match player.life {Life::Alive=>escape(&self.say_plain("sheet-person-alive",&[("{when}",self.moment.when(&self.saved.world.telling).to_string())])),Life::Dead {..}=>self.mention_as(Ref::Death(id),&self.death_clause(id))});
         parts.extend(self.person_deed(id).map(|deed|escape(&deed)));
         self.say_html("sheet-person-lede",&[("{who}",escape(&self.label(Ref::Player(id)))),("{parts}",parts.join(", "))])
     }

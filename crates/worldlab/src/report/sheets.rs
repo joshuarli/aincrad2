@@ -230,11 +230,17 @@ pub(super) enum Moment {End,FloorFell(u8)}
 impl Moment {
     /// "12 of 100 players ended the run in it", or of an earlier moment "12 of 100 players
     /// were in it when floor 1 fell": `ended` and `stood` are how each is said.
-    pub(super) fn count(self,holders:usize,of:usize,ended:&str,stood:&str)->String {
-        match self {Self::End=>format!("{holders} of {of} players {ended}"),Self::FloorFell(floor)=>format!("{holders} of {of} players {stood} when floor {floor} fell")}
+    pub(super) fn count(self,telling:&a2_content::telling::TellingPack,holders:usize,of:usize,ended:&str,stood:&str)->String {
+        let values=[("{holders}",holders.to_string()),("{ended}",ended.to_owned()),("{stood}",stood.to_owned())];
+        match self {
+            Self::End=>super::told::say_counted(telling,"moment-count-end",u64::try_from(of).expect("a count fits"),&values),
+            Self::FloorFell(floor)=>super::told::say_counted(telling,"moment-count-floor-fell",u64::try_from(of).expect("a count fits"),&[values.as_slice(),&[("{floor}",floor.to_string())]].concat()),
+        }
     }
     /// "at the end of the run", or "when floor 1 fell".
-    pub(super) fn when(self)->String {match self {Self::End=>"at the end of the run".into(),Self::FloorFell(floor)=>format!("when floor {floor} fell")}}
+    pub(super) fn when(self,telling:&a2_content::telling::TellingPack)->String {
+        match self {Self::End=>super::told::say(telling,"moment-end",&[]),Self::FloorFell(floor)=>super::told::say(telling,"moment-floor-fell",&[("{floor}",floor.to_string())])}
+    }
 }
 
 /// One thing the page can open. `kind` styles it and `tip` is what hovering over a
@@ -822,7 +828,7 @@ impl<'a> Ctx<'a> {
         }
         let mut bosses:BTreeMap<Option<u8>,Vec<Value>>=BTreeMap::new();
         for boss in content.bosses.iter().filter(|boss|self.reached_boss(boss.id)) {
-            let status=self.saved.world.bosses[boss.id.index()].fallen.map_or_else(||"standing".to_owned(),|(time,_)|format!("fell day {}",time.day()));
+            let status=self.saved.world.bosses[boss.id.index()].fallen.map_or_else(||"standing".to_owned(),|(time,_)|self.say_plain("sheet-row-fell-day",&[("{day}",(time.day()).to_string())]));
             let role=if boss.field {"Field boss"} else {"Floor boss"};
             bosses.entry(super::floors::of_location(content,boss.location).map(|floor|floor.number)).or_default().push(row(self.mention(Ref::Boss(boss.id)),format!("{role} · {status}")));
         }
@@ -919,12 +925,12 @@ impl<'a> Ctx<'a> {
         let lede=self.say_html("sheet-boss-lede",&[("{kind}",self.say_html(if boss.field {"sheet-boss-field"} else {"sheet-boss-floor"},&[])),("{place}",self.mention(Ref::Location(boss.location))),("{tried}",tried),("{fate}",fate)]);
         sheet=Some(figures.into_iter().take(super::skeleton::MAX_HIGHLIGHTS).fold(Skeleton::new(lede),|sheet,(label,value)|sheet.highlight(label,value)));
         let phases:Vec<String>=boss.phases.iter().enumerate().map(|(index,phase)| {
-            let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {format!("Below {} of its strength",scales::percent(i64::from(phase.below_hp.get())))}).say(if self.term_label(Term::Pattern(phase.pattern)).to_lowercase().starts_with("the ") {": "} else {": the "}).then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
+            let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {self.say_plain("sheet-row-below-of-its-strength",&[("{get}",(scales::percent(i64::from(phase.below_hp.get()))).to_string())])}).say(if self.term_label(Term::Pattern(phase.pattern)).to_lowercase().starts_with("the ") {": "} else {": the "}).then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
             if let Some(fought)=mirrored.and_then(|mirrored|mirrored.phases.get(index)) {
                 said=said.say(", fought by the ").then(self.the(Term::Doctrine(fought.doctrine))).say(" doctrine");
                 if fought.adds>0 {
                     let arrive=if fought.adds==1 {"arrives"} else {"arrive"};
-                    said=said.say(if fought.adds_per==0 {format!("; {} of its guard {arrive}",fought.adds)} else {format!("; {} of its guard {arrive} for every {} who came against it",fought.adds,fought.adds_per)});
+                    said=said.say(if fought.adds_per==0 {self.say_plain("sheet-row-of-its-guard",&[("{adds}",(fought.adds).to_string()),("{arrive}",(arrive).to_string())])} else {self.say_plain("sheet-row-of-its-guard-for-every",&[("{adds}",(fought.adds).to_string()),("{arrive}",(arrive).to_string()),("{adds_per}",(fought.adds_per).to_string())])});
                 }
                 if let Some(status)=fought.status {said=said.say("; it becomes ").then(self.the(Rule::Status(status)));}
             }
@@ -934,12 +940,12 @@ impl<'a> Ctx<'a> {
         let attempts:Vec<String>=saved.world.fights.iter().filter(|fight|fight.boss==Some(id)).map(|fight|format!("Day {} · {} · {} {}",fight.time.day(),super::works::plural(i64::try_from(fight.players.len()).expect("a party fits"),"fighter","fighters"),super::fight::result_name(fight.result).0.to_lowercase(),self.mention(Ref::Fight(fight.id)))).collect();
         let mut sheet=sheet.expect("the sheet was begun");
         let fought_by=mirrored.map_or(String::new(),|mirrored|self.say_html("sheet-boss-rules-know",&[("{species}",self.mention(Rule::Species(mirrored.species)))]));
-        let steps=format!("<ol class=\"phases\">{}</ol>{}",phases.iter().map(|step|format!("<li>{step}</li>")).collect::<String>(),if fought_by.is_empty() {String::new()} else {format!("<p class=\"note\">{fought_by}</p>")});
+        let steps=self.say_plain("sheet-row-ol-class-phases-ol",&[("{String}",(phases.iter().map(|step|format!("<li>{step}</li>")).collect::<String>()).to_string()),("{p}",(if fought_by.is_empty() {String::new()} else {format!("<p class=\"note\">{fought_by}</p>")}).to_string())]);
         sheet=sheet.section("phases",escape(&self.say_counted("sheet-boss-phases",phases.len(),&[])),Some(phases.len()),steps);
         if !attempts.is_empty() {
             let won=saved.world.fights.iter().filter(|fight|fight.boss==Some(id)&&matches!(fight.result,a2_sim::bridge::FightResult::Won)).count();
             let lead=if won>0 {self.say_counted("sheet-boss-battles-won",attempts.len(),&[("{won}",won.to_string())])} else {self.say_counted("sheet-boss-battles-none",attempts.len(),&[])};
-            sheet=sheet.section("attempts",escape(&lead),Some(attempts.len()),format!("<ol class=\"attempts\">{}</ol>",attempts.iter().map(|attempt|format!("<li>{attempt}</li>")).collect::<String>()));
+            sheet=sheet.section("attempts",escape(&lead),Some(attempts.len()),self.say_plain("sheet-row-ol-class-attempts-ol",&[("{String}",(attempts.iter().map(|attempt|format!("<li>{attempt}</li>")).collect::<String>()).to_string())]));
         }
         let body=sheet.html(self.assets);
         // Field bosses open a labyrinth route; only the floor's completion boss clears it.
@@ -1007,7 +1013,7 @@ impl<'a> Ctx<'a> {
         let career=match &player.mind.career {Some(held)=>self.the(Term::Career(*held)),None=>Prose::new("no settled profession")};
         match player.life {
             Life::Alive=>Prose::new("Alive · ").name(Word::Level,"level").say(format!(" {} · ",player.body.level)).then(career),
-            Life::Dead {at,..}=>Prose::default().name(Ref::Death(player.id),format!("Died day {}",at.day())).say(" · ").then(career),
+            Life::Dead {at,..}=>Prose::default().name(Ref::Death(player.id),self.say_plain("sheet-row-died-day",&[("{day}",(at.day()).to_string())])).say(" · ").then(career),
         }
     }
 
@@ -1029,12 +1035,12 @@ impl<'a> Ctx<'a> {
         if let Some(remedy)=saved.content.remedy(id) {
             let (rules,places)=(&saved.content.apothecary,&saved.content.household.places);
             figures.push(("Kind".to_owned(),remedy.kind.name().replace('-'," ")));
-            if remedy.potency!=1000 {facts=facts.add("Potency",format!("{}% of the usual for its kind",remedy.potency/10));}
+            if remedy.potency!=1000 {facts=facts.add("Potency",self.say_plain("sheet-row-of-the-usual-for-its",&[("{potency}",(remedy.potency/10).to_string())]));}
             if let Some(grade)=grade {facts=facts.add("Grade",format!("{} · {}",scales::numeral(grade),self.grade(id,grade)));}
             let outside=self.remedy_lines(remedy,quality);
             facts=facts.add("Outside a fight",if outside.is_empty() {"no effect".to_owned()} else {self.effect_list("Outside a fight",&outside)});
-            facts=facts.add("Per grade",format!("±{}% effect for each grade above or below plain",rules.per_grade/10));
-            facts=facts.add("Carried",format!("{} per pack place{}",places.remedy,if remedy.kind.fought_with() {format!("; {} per belt place in a fight, of {} places",places.remedy,rules.belt_places)} else {"; not on a belt".to_owned()}));
+            facts=facts.add("Per grade",self.say_plain("sheet-row-effect-for-each-grade-above",&[("{per_grade}",(rules.per_grade/10).to_string())]));
+            facts=facts.add("Carried",self.say_plain("sheet-row-per-pack-place",&[("{remedy}",(places.remedy).to_string()),("{to_owned}",(if remedy.kind.fought_with() {format!("; {} per belt place in a fight, of {} places",places.remedy,rules.belt_places)} else {"; not on a belt".to_owned()}).to_string())]));
         }
         if let Some(instance) = instance {
             let held=&saved.world.items[instance.index()];
@@ -1066,7 +1072,7 @@ impl<'a> Ctx<'a> {
                 let attack=u32::from(item.attack)+u32::from(item.per_plus)*u32::from(plus);
                 let attack=if durability==0 {attack/2}else{attack};
                 preview.push(format!("Attack {attack}"));
-                preview.push(format!("+{} per upgrade",item.per_plus));
+                preview.push(self.say_plain("sheet-row-per-upgrade",&[("{per_plus}",(item.per_plus).to_string())]));
                 preview.push(format!("maximum +{}",item.max_plus));
                 if let Some(kind)=item.weapon_type {preview.push(format!("Type {}",saved.content.weapon_types[kind.index()].title));}
             },
@@ -1081,7 +1087,7 @@ impl<'a> Ctx<'a> {
         if let Some(instance)=instance {
             let held=&saved.world.items[instance.index()];
             if held.grade>0 {facts=facts.add("Grade",format!("{} · {}",scales::numeral(held.grade),self.grade(id,held.grade)));}
-            if let Some(mended)=held.mended {facts=facts.add("Mended",format!("{}, last on day {} by {}",if mended.count==1 {"once".to_owned()} else {format!("{} times",mended.count)},mended.time.day(),mended.by.map_or_else(||"a shop".to_owned(),|by|self.mention(Ref::Player(by)))));}
+            if let Some(mended)=held.mended {facts=facts.add("Mended",self.say_plain("sheet-row-last-on-day-by",&[("{mended}",(if mended.count==1 {"once".to_owned()} else {format!("{} times",mended.count)}).to_string()),("{day}",(mended.time.day()).to_string()),("{by}",(mended.by.map_or_else(||"a shop".to_owned(),|by|self.mention(Ref::Player(by)))).to_string())]));}
         }
         // The lede says what it is: a thing of note, how it stands now, and any other thing in the codex's words. The codex's words for a thing
         // of note head what the rules say of it, and its story is a section under a sentence of its own.

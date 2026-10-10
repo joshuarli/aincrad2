@@ -48,7 +48,7 @@ impl Ctx<'_> {
         let name=|id:GroupId|html(self.mention(Ref::Group(id)));
         let members=|count:usize|self.say_counted("bands-members",count,&[]);
         self.assets.render("bands.html",context! {
-            anchor,title=>TITLE,when=>self.moment.when(),
+            anchor,title=>TITLE,when=>self.moment.when(&self.saved.world.telling),
             founded=>self.say_counted("bands-founded",groups.len(),&[]),
             together=>groups.iter().filter(|group|group.dissolved.is_none()&&group.members.len()>1).count(),
             bands=>together.iter().map(|group|context! {

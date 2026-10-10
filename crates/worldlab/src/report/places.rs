@@ -118,7 +118,7 @@ impl<'a> Ctx<'a> {
             (!layout.spots.is_empty()).then(||context! {floor=>floor.number,map=>html(self.floor_map(floor,&layout))})
         }).collect();
         if maps.is_empty() {return String::new();}
-        self.assets.render("places.html",context! {anchor,when=>self.moment.when(),maps})
+        self.assets.render("places.html",context! {anchor,when=>self.moment.when(&self.saved.world.telling),maps})
     }
 
     /// How dangerous the living take a place to be, as a few bars by level with what it is marked.
@@ -318,7 +318,7 @@ impl<'a> Ctx<'a> {
             let tenants:usize=homes.iter().map(|(_,state)|state.tenants.len()).sum();
             let shared:Vec<String>=self.groups().households.iter().filter(|home|content.dwellings[home.dwelling.index()].location==id).map(|home|self.mention(Ref::Household(home.dwelling))).collect();
             sells.push(self.say_plain("sheet-sells-homes",&[]));
-            kept.push(self.say_counted("places-homes",homes.len(),&[("{tenants}",tenants.to_string()),("{when}",self.moment.when().to_string()),("{households}",if shared.is_empty() {String::new()} else {self.say_plain("places-households",&[("{list}",shared.join(" · "))])})]));
+            kept.push(self.say_counted("places-homes",homes.len(),&[("{tenants}",tenants.to_string()),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{households}",if shared.is_empty() {String::new()} else {self.say_plain("places-households",&[("{list}",shared.join(" · "))])})]));
         }
         if !kept.is_empty() {
             sheet=sheet.section("kept",escape(&self.say_plain("sheet-place-kept",&[("{list}",super::list_and(&self.saved.world.telling,&sells))])),Some(kept.len()),format!("<p>{}</p>",kept.join(&line)));

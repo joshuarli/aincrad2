@@ -231,7 +231,7 @@ impl<'a> Ctx<'a> {
     /// Where a thing is at this history's moment, as the closing line of its story.
     fn rests_told(&self,piece:&ItemInstance,story:&ItemStory)->String {
         let (world,content)=(&self.saved.world,&self.saved.content);
-        let when=capital(&self.moment.when());
+        let when=capital(&self.moment.when(&self.saved.world.telling));
         let mut told=match story.rests {
             Rests::With {holder}=>{
                 let player=&world.players[holder.index()];
@@ -348,7 +348,7 @@ impl<'a> Ctx<'a> {
     fn lot_rests(&self,story:&LotStory)->String {
         let world=&self.saved.world;
         let lot=&world.lots[story.lot.index()];
-        let when=capital(&self.moment.when());
+        let when=capital(&self.moment.when(&self.saved.world.telling));
         let mut told=if story.held.is_empty() {self.say_plain("things-lot-none-left",&[("{when}",when.clone())])} else {
             self.say_counted("things-lot-left",story.held.iter().map(|(_,qty)|*qty).sum::<u16>(),&[("{when}",when.clone()),("{held}",story.held.iter().map(|(holder,qty)|{
                 self.say_plain(if world.players[holder.index()].is_alive() {"things-lot-held"} else {"things-lot-held-dead"},&[("{qty}",qty.to_string()),("{who}",self.who(*holder))])

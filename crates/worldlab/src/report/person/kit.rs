@@ -19,7 +19,7 @@ impl Ctx<'_> {
         let armor:Vec<Value>=a2_base::ArmorSlot::ALL.iter().map(|&slot|context! {
             label=>super::super::proper_name(slot.name()),item=>player.armor.get(slot).map(|item|{
                 let held=&self.saved.world.items[item.index()];let def=&content.items[held.kind.index()];
-                thing(Ref::Gear(item),format!("Durability {} / {} · Defense {}",held.durability,def.durability,def.defense))
+                thing(Ref::Gear(item),self.say_plain("kit-durability-defense",&[("{durability}",(held.durability).to_string()),("{durability2}",(def.durability).to_string()),("{defense}",(def.defense).to_string())]))
             }),
         }).collect();
         self.assets.render("kit.html",context! {

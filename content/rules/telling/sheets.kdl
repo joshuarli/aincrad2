@@ -488,3 +488,382 @@ template "count-stage" { text "{count} stage"; many "{count} stages" }
 
 // Words run together as a list: "a", "a and b", "a, b and c".
 template "list-and" { text "{rest} and {last}" }
+
+// ── The rules codex: how a quantity, a condition and an effect of the fight rules are put in words ──
+// Each template is filled with the prose of its parts, so the terms inside it stay links.
+
+template "codex-q-stacks" { text "stacks of {status}" }
+template "codex-q-part-condition" { text "worst {tag} part's condition" }
+template "codex-q-part-integrity" { text "weakest {tag} part's integrity" }
+template "codex-q-count" { text "combatants counted" }
+template "codex-q-ticks-since" { text "ticks since {moment}" }
+template "codex-q-confidence" { text "confidence in {fact}" }
+template "codex-q-threat-eta" { text "ticks to the next incoming blow" }
+template "codex-q-of-actor" { text "the user's {quantity}" }
+template "codex-q-proficiency" { text "weapon {proficiency}" }
+template "codex-q-retreat" { text "its retreat threshold" }
+template "codex-q-potion" { text "its drinking threshold" }
+template "codex-q-threat" { text "damage taken from them" }
+template "codex-q-distance" { text "distance in bands" }
+template "codex-q-threat-read" { text "read of the incoming blow (0–3)" }
+template "codex-q-tide" { text "the tide for its side" }
+template "codex-q-watched-read" { text "read of a blow at someone else (0–3)" }
+template "codex-p-within" { text "within {bands}" }
+template "codex-p-below" { text "{left} below {right}" }
+template "codex-p-at-most" { text "{left} at most {right}" }
+template "codex-p-exactly" { text "{left} exactly {right}" }
+template "codex-p-at-least" { text "{left} at least {right}" }
+template "codex-p-above" { text "{left} above {right}" }
+template "codex-p-not" { text "not ({predicate})" }
+template "codex-p-and" { text " and " }
+template "codex-p-or" { text "({predicates})" }
+template "codex-p-or-between" { text " or " }
+template "codex-p-knows" { text "knows {fact}" }
+template "codex-p-exposed" { text "an unarmored {tag}part is exposed" }
+template "codex-p-exposed-tag" { text "{tag} " }
+template "codex-p-in-range" { text "an enemy is {within}" }
+template "codex-p-ready" { text "{ability} is ready" }
+template "codex-p-opening" { text "an enemy {within} is open" }
+template "codex-p-believes" { text "believes {fact} is {value}" }
+template "codex-p-expects" { text "expects a {tag} move" }
+template "codex-p-leads" { text "leads its side" }
+template "codex-p-ally-shaken" { text "an active companion is shaken or broken" }
+template "codex-p-awaiting-switch" { text "a heard switch invitation is still pending" }
+template "codex-p-switch-opening" { text "a timely switch leaves an opening for a full technique" }
+template "codex-e-self" { text " (self)" }
+template "codex-e-power-weapon" { text "{share} weapon" }
+template "codex-e-power-share" { text "{share} of {power}" }
+template "codex-e-damage-channel" { text "{power} {channel} damage" }
+template "codex-e-damage" { text "{power} damage" }
+template "codex-e-accuracy" { text ", accuracy {accuracy}" }
+template "codex-e-penetration" { text ", ignores {share} of armor" }
+template "codex-e-unavoidable" { text ", unavoidable" }
+template "codex-e-on-hit" { text "; on hit: {effects}" }
+template "codex-e-gauge-share" { text "{share} of maximum {gauge}{on}" }
+template "codex-e-gauge-const" { text "{value} {gauge}{on}" }
+template "codex-e-gauge-by" { text "{gauge} changes by {amount}{thousandths}{on}" }
+template "codex-e-thousandths" { text " thousandths of maximum" }
+template "codex-e-strain" { text "adds {amount} stress{on}" }
+template "codex-e-ease" { text "eases {amount} stress{on}" }
+template "codex-e-switch" { text "calls a companion into the opening; timing improves with fights together" }
+template "codex-e-cover" { text "stands over a fallen companion for {ticks}" }
+template "codex-e-treat" { text "treats {class}{on}" }
+template "codex-e-apply" { text "applies {status}{stacks}{lasting}{on}" }
+template "codex-e-stacks" { text " ×{stacks}" }
+template "codex-e-for-ticks" { text " for {ticks}" }
+template "codex-e-remove" { text "removes {tag} statuses{on}" }
+template "codex-e-wound" { text "leaves {wound} on a {part} part" }
+template "codex-e-sever" { text "severs a {part} part" }
+template "codex-e-delay" { text "delays the next action by {ticks}{on}" }
+template "codex-e-hasten" { text "hastens the next action by {ticks}{on}" }
+template "codex-e-move-closer" { text "moves {bands} closer{careful}" }
+template "codex-e-move-away" { text "moves {bands} away{careful}" }
+template "codex-e-carefully" { text ", carefully" }
+template "codex-e-push" { text "pushes the target {bands}" }
+template "codex-e-pull" { text "pulls the target {bands}" }
+template "codex-e-summon" { text "summons {count} {species}" }
+template "codex-e-reveal" { text "reveals {fact}" }
+template "codex-e-trigger" { text "sets off {ability}" }
+template "codex-e-if" { text "if {when}: {then}" }
+template "codex-e-otherwise" { text "; otherwise {effects}" }
+template "codex-e-repeat" { text "{times} times: {effects}" }
+template "codex-e-flee" { text "flees the fight" }
+template "codex-e-surrender" { text "surrenders" }
+template "codex-e-stabilize" { text "stabilizes a downed combatant" }
+template "codex-e-protect" { text "takes blows aimed at the target ({status}, {ticks})" }
+template "codex-e-tempo" { text "the target acts at once" }
+template "codex-e-rearm" { text "picks a dropped weapon back up" }
+template "codex-e-rouse" { text "revives a stabilized combatant at {vitality} {gauge}" }
+template "codex-e-zone-leaves" { text "leaves {zone} where the target stands" }
+template "codex-e-zone-clears" { text "clears {zone} where the target stands" }
+template "codex-e-ground-state" { text "a ground state" }
+template "codex-e-swap" { text "swaps to another weapon" }
+template "codex-e-warn" { text "shares the user's read of every incoming blow" }
+template "codex-e-tell" { text "tells the target what the user knows, at {share} confidence" }
+template "codex-e-report-defeat" { text "reports a witnessed or credibly heard decisive defeat to allies who can hear, at {share} confidence" }
+template "codex-e-visor-up" { text "raises its visor" }
+template "codex-e-visor-down" { text "closes its visor" }
+template "codex-e-draw" { text "draws {equipment} when its hands can hold it" }
+template "codex-e-order" { text "orders allies onto the target{part}" }
+template "codex-e-order-part" { text "'s {part}" }
+
+template "codex-m" { text "{stat} {amount}{stack}" }
+template "codex-m-per-stack" { text " per stack" }
+template "codex-pm-per" { text " per {step}" }
+template "codex-pm-fight" { text "{amount} {attribute} {fight}" }
+template "codex-pm-in-a-fight" { text "in a fight" }
+template "codex-pm-nerve-shaken" { text "nerve is shaken" }
+template "codex-pm-shaken-later" { text "{nerve} {points} of stress later" }
+template "codex-pm-shaken-sooner" { text "{nerve} {points} of stress sooner" }
+template "codex-pm-lead-habit" { text "{habit} {lead}" }
+template "codex-pm-lead-skill" { text "{lead} {skill}" }
+template "codex-pm-lead-family" { text "{lead} the {family}" }
+template "codex-pm-change" { text "{lead} {by} {direction}" }
+template "codex-pm-from" { text " from {cause}" }
+template "codex-pm-at" { text " at {skill}" }
+
+template "codex-rule-per-thousand" { text "{lean} per thousand" }
+template "codex-rule-at-most-per-thousand" { text "{name}: at most {lean} per thousand" }
+template "codex-rule-below-vitality" { text " below {below} vitality" }
+template "codex-rule-precise-hits-land-easier-against" { text "precise hits land {open_crit_shift} easier against it" }
+template "codex-rule-incoming-blows-at-guard" { text " incoming blows at guard {bonus}" }
+template "codex-rule-only-actions" { text "only {intent} actions" }
+template "codex-rule-its-gauge-recovering-past-the" { text "its gauge recovering {threshold_slack} past the threshold" }
+template "codex-rule-after-it-ends-against-control" { text "{immunity} after it ends, against control of its kind" }
+template "codex-rule-severity-wound" { text "Severity {severity} wound" }
+template "codex-rule-blood-per-upkeep-until-treated" { text "{bleed} blood per upkeep until treated" }
+template "codex-rule-blood-per-upkeep-for" { text "{bleed} blood per upkeep for {upkeep}" }
+template "codex-rule-a-blow-deep-into" { text "a blow {depth_max} deep into {part}" }
+template "codex-rule-the-part-gives-less" { text "the part gives {penalty} less" }
+template "codex-rule-of-blows-that-land" { text "{struck} of blows that land" }
+template "codex-rule-of-damage-to-it-also" { text "{vital_share} of damage to it also comes off " }
+template "codex-rule-integrity-lost" { text "{wounded_at} integrity lost" }
+template "codex-rule-integrity-lost-2" { text "{crippled_at} integrity lost" }
+template "codex-rule-when-not-recognized" { text "“{text}” when not recognized" }
+template "codex-rule-the-weapon-s-target" { text "the weapon's, {target} target" }
+template "codex-rule-per-fight" { text "{charges} per fight" }
+template "codex-rule-every-toward-of-maximum" { text " every {upkeep_ticks}, toward {rest} of maximum" }
+template "codex-rule-in-coarse-bands" { text "in {health_bands} coarse bands" }
+template "codex-rule-of-what-armor-absorbs" { text "{ablation} of what armor absorbs" }
+template "codex-rule-of-what-armor-absorbs-as" { text "{transfer} of what armor absorbs, as blunt trauma" }
+template "codex-rule-of-landed-force-comes-off" { text "{poise} of landed force comes off " }
+template "codex-rule-of-a-part-s-integrity" { text "{sever_at} of a part's integrity" }
+template "codex-rule-of-damage-to-the-body" { text "{shock} of damage to the body, as " }
+template "codex-rule-each-action-teaches-of-the" { text "each action teaches {use_gain} of the proficiency still to learn" }
+template "codex-rule-tick-specificity" { text " (tick {at}, specificity {specificity})" }
+template "codex-rule-per-level-past-the-first" { text "{base}, {per_level} per level past the first" }
+template "codex-rule-gives-of-its-share" { text "gives {capacity_wounded} of its share" }
+template "codex-rule-gives-of-its-share-2" { text "gives {capacity_crippled} of its share" }
+template "codex-rule-of-the-part-s" { text "{share} of the part's " }
+template "codex-rule-replaces-a-lost-part" { text "Replaces a lost {part_tags} part." }
+template "codex-rule-after-damage-equal-to-of" { text "after damage equal to {integrity} of the part's integrity" }
+template "codex-rule-slows-its-bearer" { text "slows its bearer {encumbrance}" }
+template "codex-rule-of-the-body-plan-s" { text "{bulk} of the body plan's" }
+template "codex-rule-below-vitality-2" { text "below {share} vitality" }
+template "codex-rule-any-action" { text "any {value} action" }
+template "codex-rule-and-more" { text " · and {value} more" }
+template "codex-rule-ignores-of-danger-to-itself" { text "ignores {boldness} of danger to itself" }
+template "codex-rule-of-a-part-s-integrity-2" { text "{wounded_at} of a part's integrity lost" }
+template "codex-rule-of-a-part-s-integrity-3" { text "{crippled_at} of a part's integrity lost" }
+template "codex-rule-true-or-false-about" { text ", true or false, about {about}." }
+template "codex-rule-about-the-of" { text " about the {other} of {about}." }
+template "codex-rule-fades-a-day-unless-confirmed" { text "fades {decay_per_day} a day unless confirmed" }
+template "codex-rule-a-career-scoring-better-on" { text "a career scoring {career_margin} better on {career_reviews} reviews running" }
+template "codex-rule-below-health" { text " below {get} health" }
+template "codex-rule-one-at-a-time" { text "{name} (one at a time)" }
+template "codex-rule-of-maximum-health" { text "-{harm} of maximum health" }
+template "codex-rule-in-the-open-until-dressed" { text "{replace} in the {replace2}, open until dressed" }
+template "codex-rule-of-the-place-s-creatures" { text "{group} of the place's creatures attacks" }
+template "codex-rule-walking-or-searching-less-the" { text " + {notice_walking} walking or {notice_searching} searching, less the trap's difficulty, per thousand. Certain if anyone present believes it is set" }
+template "codex-rule-for-noticed-while-walking-it" { text " {disarm}+, for {rearm_minutes}; noticed while walking, it is walked round" }
+template "codex-rule-sprung-spotted-disarmed" { text "sprung {sprung}, spotted {spotted}, disarmed {disarmed} {when}" }
+template "codex-rule-each-armed-crossing-draws-a" { text "Each armed crossing draws a break or a hold. A level rearms below the threshold beneath it; each test grants {reprieve_minutes} minutes of reprieve. Marks remain and deepen to III." }
+template "codex-rule-a-night-s-comfort-eases" { text "A night's comfort eases {comfort_eases} per point; confiding eases {confide_eases}; camp eases {camp_eases} per hour; a quiet room eases {quiet_eases} per hour. Rallying, steady words, witnessed deeds and winning ease combat strain." }
+template "codex-rule-changes-add-up-any-one" { text "changes add up; any one trait or condition gives ±{fight_attribute_step} at most" }
+template "codex-rule-below-no-effect" { text " below −{graze_band}. No effect." }
+template "codex-rule-from-to-below-lands-at" { text " from −{graze_band} to below 0. Lands at {graze_damage} power." }
+template "codex-rule-from-to-below-lands-in" { text " from 0 to below {crit_margin}. Lands in full." }
+template "codex-rule-or-more-less-against-an" { text " {crit_margin} or more ({open_crit_shift} less against an open target). Armor covers {crit_coverage} as much; wounds go {precise_depth} as deep." }
+template "codex-rule-a-damaged-part-gives-of" { text "A damaged part: gives {capacity_wounded} of its share." }
+template "codex-rule-a-part-past-use-gives" { text "A part past use: gives {capacity_crippled} of its share and drops what it held." }
+template "codex-rule-out-of-the-fight-for" { text "Out of the fight for good. A downed combatant left untreated dies after {upkeep}." }
+template "codex-rule-seeing-a-blow-coming-evasion" { text "Seeing a blow coming: evasion {read_evasion} if timed within {read_slack}, {misread_evasion} if mistimed." }
+template "codex-rule-attack-defense-up-to-at" { text "Attack − defense ± up to {margin_spread} at random. Below −{graze_band}: miss. Below 0: graze. {crit_margin} or more: precise." }
+template "codex-rule-the-fight-s-unit-of" { text "The fight's unit of time. Upkeep comes every {upkeep_ticks}." }
+template "codex-rule-a-blow-s-damage-as" { text "A blow's damage as a share of the part's integrity; {precise_depth} for a precise hit. Depth chooses the wound." }
+template "codex-rule-how-much-a-tell-gives" { text "How much a tell gives away: 1 something is coming, 2 when, 3 what. A watcher reads specificity 1, 2 and 3 with perception {join}." }
+template "codex-rule-the-random-part-of-a" { text "The random part of a blow: up to ±{margin_spread}, fixed by the fight's seed." }
+template "codex-rule-share-of-evasion-kept-when" { text "Share of evasion kept: 100% when free, {evasion_startup} during startup, {evasion_recovery} during recovery." }
+template "codex-rule-a-blow-aimed-at-a" { text "A blow aimed at a part: the part weighs {aim_focus} in hit location, for −{aim_penalty} accuracy." }
+template "codex-rule-chance-a-piece-of-armor" { text "Chance a piece of armor is in the way at a spot; {crit_coverage} of that against a precise hit." }
+template "codex-rule-per-points" { text "1, +1 per {quality_step} points" }
+template "codex-rule-per-level-of-first-aid" { text "{hand_points} per level of first aid, up to 5 levels" }
+template "codex-rule-per-grade-above-plain-bare" { text "{kits}; {kit_per_grade} per grade above plain; bare hands 0" }
+template "codex-rule-of-the-wound-s-days" { text "{mend_share} of the wound's days undressed; {share} at quality 1 to 5" }
+template "codex-rule-cured-by-a-dressing-of" { text "{stage} ({stage2}; cured by a dressing of quality {at}+; passes unaided {at2})" }
+template "codex-rule-a-day-per-day-open" { text "{chance} a day, +{rise} per day open" }
+template "codex-rule-a-day-per-day-at" { text "{chance} a day, +{rise} per day, at quality 1 to 5" }
+template "codex-rule-light-serious-grave-of-that" { text "light {severity_share}, serious {severity_share2}, grave {severity_share3} of that chance" }
+template "codex-rule-a-poultice-ends-a-town" { text "a poultice ends {stages}; a town healer ends any stage, for a fee" }
+template "codex-rule-a-limb-wound-takes-the" { text "a limb wound takes the limb and spares the life {rot_limb} of the time; any other wound kills. Care that cannot cure the last stage in a limb amputates, which always saves the life" }
+template "codex-rule-shifts-these-odds-by-up" { text "shifts these odds by up to {karma} per thousand" }
+template "codex-rule-a-stump-loses-blood-per" { text "a stump loses {stump_bleed} blood per upkeep, of {blood}, until bound" }
+template "codex-rule-bleeding-out-with-an-unbound" { text "bleeding out with an unbound stump, or an unclotted wound losing {heavy_bleed}+ blood per upkeep" }
+template "codex-rule-at-full-blood-less-the" { text "{bleed_minutes} at full blood, less the share already lost, at least {bleed_floor}" }
+template "codex-rule-in-every-town-and-village" { text "in every town and village; dresses at quality {town_quality} and ends any infection" }
+template "codex-rule-a-visit-to-stop-a" { text "{visit_fee} a visit, +{staunch_fee} to stop a bleed, +{fee} to end an infection by stage" }
+template "codex-rule-needs-first-aid-slotted-at" { text "needs first aid slotted at level {max}+; treats anyone in their town for {practice_share} of the healer's fee" }
+template "codex-rule-per-hour-at-full-foraging" { text "{forage_per_hour} per hour; +{forage_skill} at full foraging reach; +{forage_aid} per level of first aid" }
+template "codex-rule-of-a-hunter-s-in" { text "{forage_encounters} of a hunter's in the same place" }
+template "codex-rule-every-off-the-path-of" { text "every {explore_minutes} off the path, {forage_discovery} of an explorer's chance at each, by the better of searching and foraging" }
+template "codex-rule-the-first-level-costs" { text "The first level costs {xp_first_level} " }
+template "codex-rule-each-following-cost-is-more" { text "; each following cost is {xp_growth} more than the one before, rounding down. Each level gives +{hp_per_level} maximum health." }
+template "codex-rule-experience-earned-by-winning-challenging" { text "Experience. Earned by winning challenging encounters and by discoveries ({discovery_xp} each). The first level costs {xp_first_level}; later costs grow exponentially." }
+template "codex-rule-money-everyone-starts-with" { text "Money. Everyone starts with {wallet}." }
+template "codex-rule-hit-points-outside-a-fight" { text "Hit points outside a fight: {hp_base} + {hp_per_level} per level for a player. A fight uses vitality; the share lost there is the share of health lost." }
+template "codex-rule-scale-grows-with-use-in" { text " scale ({join}). Grows with use. In a fight, {proficiency} of the combat skill counts for the weapon in hand, plus what its family has taught." }
+template "codex-rule-what-a-player-holds-true" { text "What a player holds true, with a confidence and a source (seen, told or read). At most {belief_limit}. Players act on beliefs, never on the truth." }
+template "codex-rule-use-left-in-a-piece" { text "Use left in a piece. A fight costs {wear} of the integrity lost there; mending restores it." }
+template "codex-rule-forge-work-that-raises-a" { text "Forge work that raises a weapon's plus; each plus adds attack. A try takes {minutes} minutes and materials, and can fail." }
+template "codex-rule-what-a-creature-may-leave" { text "What a creature may leave when killed, each with its own chance. Karma shifts the odds by up to {lean} per thousand." }
+template "codex-rule-level-raid-of" { text "{name}: level {raid_min_level}+, raid of {raid_min_size}+" }
+template "codex-rule-stress-from" { text "stress from {cause}" }
+template "codex-rule-habit-gain" { text "{to_lowercase} habit gain" }
+template "codex-rule-learning-of-the" { text "learning of the {to_lowercase}" }
+template "codex-rule-fatigue-per-hour-this-stat" { text "fatigue per hour × this stat: hunting {hunt_fatigue}, exploring {explore_fatigue}, travelling {travel_fatigue}, of 1000. Hunts are planned to stay under {fatigue_penalty_at}{fatigue_stamina}" }
+template "codex-rule-an-hour-of-rest-clears" { text "an hour of rest clears {rest_fatigue_per_hour} fatigue × this stat" }
+template "codex-rule-of-rest-restores-full-health" { text "{rest_full_hp_minutes} of rest restores full health; each hour restores its share × this stat" }
+template "codex-rule-daily-each-tended-wound-closes" { text "daily: each tended wound closes {MINUTES_PER_DAY} sooner per 10% above 100%, later per 10% below" }
+template "codex-rule-bed-rest-each-hour-takes" { text "bed rest: each hour takes {positive} more off every mending wound × this stat" }
+template "codex-rule-daily-stress-this-stat" { text "daily: -{max} stress × this stat" }
+template "codex-rule-bed-rest-stress-per-hour" { text "bed rest: -{max} stress per hour × this stat" }
+template "codex-rule-each-accepted-combat-strain-this" { text "each accepted combat strain × this stat before testing, up to the gauge's {max_base}" }
+template "codex-rule-how-much-stress-puts-on" { text "How much stress {cause} puts on a person." }
+template "codex-rule-strain-from-this-stat-a" { text "strain from {cause} × this stat. A reprieve blocks new strain" }
+template "codex-rule-nerve-thresholds-shift-by-this" { text "nerve thresholds ({join}) shift by this stat, within 1 to 100" }
+template "codex-rule-at-or-above-this-by" { text "at or above this ({stress_shaken} by default) a person leaves a fight at {shaken_retreat} of their usual retreat share" }
+template "codex-rule-warmth-gained-toward-someone-this" { text "warmth gained toward someone × this stat ({relationship} give warmth, at most {affinity} for {name}). Warmth lost is not scaled" }
+template "codex-rule-each-point-adds-to-the" { text "each point adds {persuasion_weight} to the worth of a proposal they send; one is accepted at {proposal_threshold} or more" }
+template "codex-rule-how-fast-work-at-goes" { text "How fast work at {id} goes." }
+template "codex-rule-searching-a-field-takes-a" { text "searching a field takes {explore_minutes}, a dungeon {dungeon_explore_minutes} ÷ this stat" }
+template "codex-rule-how-fast-takes-hold-with" { text "How fast {to_lowercase} takes hold with each use." }
+template "codex-rule-points-added-to-for-a" { text "Points added to {name} for a fight." }
+template "codex-rule-how-fast-practice-at-becomes" { text "How fast practice at {id} becomes proficiency." }
+template "codex-rule-a-won-encounter-teaches-up" { text "a won encounter teaches up to {combat_skill_gain} of the proficiency still to learn × this stat, while slotted" }
+template "codex-rule-an-hour-hunting-or-exploring" { text "an hour hunting or exploring teaches up to {searching_skill_gain} of the proficiency still to learn × this stat, while slotted" }
+template "codex-rule-a-repair-teaches-of-the" { text "a repair teaches {smithing_skill_gain} of the proficiency still to learn, an upgrade try as much per plus tried ({time} over on success), × this stat, while slotted" }
+template "codex-rule-how-fast-fighting-with-the" { text "How fast fighting with the {to_lowercase} becomes proficiency." }
+template "codex-rule-each-action-in-a-fight" { text "each action in a fight with one teaches {use_gain} of the family proficiency still to learn × this stat" }
+template "codex-rule-each-point-is-to-the" { text "each point is +{pack_per_carry} to the pack's {pack_places} places, never under 1. A place holds 1 spare item, {stack} of a stack, {remedy} of one remedy or field tool, {stock} units of bulk stock, or {parts} made parts" }
+template "codex-rule-each-point-is-beliefs-over" { text "each point is {belief_capacity_step} beliefs over the base {belief_limit}, up to {MAX_BELIEFS}" }
+template "codex-rule-each-point-takes-off-a" { text "each point takes {haggle_step} off a vendor's price and adds as much to what it pays" }
+template "codex-rule-how-far-proficiency-at-reaches" { text "How far proficiency at {id} reaches." }
+template "codex-rule-how-much-finds-or-makes" { text "How much {id} finds or makes." }
+template "codex-rule-how-much-more-eases-a" { text "How much more {to_lowercase} eases a person." }
+template "codex-rule-how-much-more-a-dish" { text "How much more a dish of {name} pleases a person." }
+template "codex-rule-at-the-end-at-the" { text "{at_low} at the {low} end, {at_high} at the {high} end" }
+template "codex-rule-a-proposal-is-accepted-at" { text "a proposal is accepted at {proposal_threshold} or more" }
+template "codex-rule-drinks-a-draught-in-a" { text "drinks a draught in a fight below a share of health: {eval}" }
+template "codex-rule-turns-back-after-an-encounter" { text "turns back after an encounter when anyone in the group is below a share of health: {eval}{flee_share}" }
+template "codex-rule-avoids-places-believed-more-than" { text "avoids places believed more than this many levels above their own, and leaves a group going there: {level}{weighed}" }
+template "codex-rule-each-along-the-axis-cancels" { text "each 10% along the axis cancels one level of believed danger at a known hunting ground. Weighed by: {weighed}" }
+template "codex-rule-a-call-to-join-a" { text "a call to join a raid is worth less by {worth}; {needed}" }
+template "codex-rule-a-call-to-join-a-2" { text "a call to join a raid is worth {worth}; {needed}" }
+template "codex-rule-warmth-toward-whoever-took-the" { text "warmth toward whoever took the last blow on a floor boss falls by {point}" }
+template "codex-rule-an-exchange-commission-or-escort" { text "an exchange, commission or escort offered to them is worth more by {eval}; {needed}" }
+template "codex-rule-a-fact-given-away-in" { text "a fact given away in an exchange counts as costing them a share of its price: {ends}" }
+template "codex-rule-what-they-will-share" { text "what they will share: {said}" }
+template "codex-rule-keeping-a-commitment-is-worth" { text "keeping a commitment is worth {obligation_base}, and more by {weight}, against whatever else they could be doing" }
+template "codex-rule-staying-with-a-party-headed" { text "staying with a party headed elsewhere than their own plan is worth more by {weight}" }
+template "codex-rule-trust-gained-from-what-someone" { text "trust gained from what someone does is {into}; trust lost is {into2}" }
+template "codex-rule-trust-in-someone-not-met" { text "trust in someone not met that day fades by {fades}" }
+template "codex-rule-how-many-people-they-talk" { text "how many people they talk with at one tavern sitting: {partners}" }
+template "codex-rule-an-offer-of-friendship-a" { text "an offer of friendship, a party or a meeting is worth {worth}; {needed}" }
+template "codex-rule-only-from-along-the-axis" { text "only from {offer_trait_threshold} along the axis: " }
+template "codex-rule-up-to-at-the-end" { text ", up to {most} at the {low} end" }
+template "codex-rule-open-only" { text "open only {curve}: " }
+template "codex-rule-a-career-is-left-for" { text ". A career is left for one scoring {career_margin} higher at {career_reviews} reviews running" }
+template "codex-rule-work-in-hand-is-dropped" { text ". Work in hand is dropped for work scoring {method_margin} higher" }
+template "codex-rule-runs-from-to" { text "Runs from {low} (0%) to {high} (100%). " }
+template "codex-rule-read-by-a-person-s" { text "Read by a person's own decisions: {join}." }
+template "codex-rule-an-axis-is-named-once" { text " An axis is named once it stands {at} from the middle, at level {value} to {value2}." }
+template "codex-rule-each-axis-is-drawn-on" { text "each axis is drawn on arrival between {least} and {most}, most often near {usual}" }
+template "codex-rule-a-value-from-to-on" { text "A value from 0% to 100% on each of {axes}, read by a person's own decisions.{named}" }
+template "codex-rule-events-move-an-axis-by" { text "events move an axis by fixed amounts, given in its entry, at most {trait_drift_limit} from where it began; a week's drift past {trait_drift_significance} is told in their life" }
+template "codex-rule-for-techniques" { text "For {node} techniques." }
+template "codex-rule-at-level-leaves-this-permanent" { text "{Breaking} at level {level} leaves this permanent mark, deepening only to III.{name}" }
+template "codex-rule-weapon-power" { text "{amount} weapon power" }
+template "codex-rule-guard-cost" { text "{amount} guard cost" }
+template "codex-rule-startup-time" { text "{amount} startup time" }
+template "codex-rule-to-what-it-restores-and" { text "{amount} to what it restores and how long what it applies lasts" }
+template "codex-rule-against-any" { text "against any {value}" }
+template "codex-rule-starts-a-fight" { text "Starts a fight {or} " }
+template "codex-rule-chance-of-a-first-flaw" { text "{flaw_chance} chance of a first flaw or fear, then {flaw_chance2} of a second; drawn evenly from both families, at level {value} {flaw_level_two} of the time, else {value2}" }
+template "codex-rule-leftover-sheet-points-are-spent" { text "leftover sheet points are spent one purchase at a time: a new {one} {share} of the time while affordable{raise}" }
+template "codex-rule-bought-with-sheet-points-fixed" { text "Bought with sheet points, {levels}. {acts} Fixed after arrival." }
+template "codex-rule-taken-for-sheet-points-back" { text "Taken for sheet points back, {levels}. {acts} Fixed after arrival." }
+template "codex-rule-a-flaw-about-one-thing" { text "A flaw about one thing, taken for sheet points back, {levels}." }
+template "codex-rule-each-level-turns-practice-into" { text " Each level turns practice into proficiency {least} faster." }
+template "codex-rule-each-level-turns-practice-into-2" { text " Each level turns practice into proficiency {least} to {most} faster." }
+template "codex-rule-most-often-for-the" { text ", most often for the {to_lowercase} ({total})" }
+template "codex-rule-a-sheet-with-no-weapon" { text "a sheet with no weapon aptitude from its background gets one at level {value}, by the population's shares{common}{dealt}" }
+template "codex-rule-bought-with-sheet-points-for" { text "Bought with sheet points, {levels}, for one weapon type or one skill.{faster} A person's highest weapon aptitude sets their weapon type." }
+template "codex-rule-wields-and-buys-their-own" { text "wields and buys their own type first; takes another type only when its attack is more than {weapon_type_margin} higher" }
+template "codex-rule-bought-with-sheet-points-for-2" { text "Bought with sheet points, {levels}, for one kind of fight technique; one per sheet. Improves every technique of that kind by a fixed amount per level, given in its entry. Does nothing with a weapon that has no such technique." }
+template "codex-rule-bought-with-sheet-points" { text "Bought with sheet points, {levels}." }
+template "codex-rule-each-arrival-is-dealt-each" { text "each arrival is dealt each nature separately: {evil_chance} evil, {selfless_chance} selfless, {vain_chance} vain, {light_fingered_chance} light-fingered" }
+template "codex-rule-weight-points-for-levels-to" { text "weight × {steps} points for levels {value} to {value2}" }
+template "codex-rule-out-of-sheet-points-background" { text "{price}, out of {budget} sheet points{weights}. Background grants are free" }
+
+template "effect-line-from-other-draughts-meanwhile" { text "-{sick_share}% from other draughts meanwhile" }
+
+template "roster-the-gone" { text "the {part} gone" }
+template "roster-the-crippled" { text "the {part} crippled" }
+template "roster-the-hurt" { text "the {part} hurt" }
+template "roster-the-made-good" { text "the {part} made good" }
+
+template "identity-age-comfort-food" { text "{background} · age {age} · comfort food: {index}" }
+
+template "kit-durability-defense" { text "Durability {durability} / {durability2} · Defense {defense}" }
+
+template "bout-day-grade-signs-read" { text "Day {day} · {player} · {subject} · grade {grade} · {answered}/{signs} signs read" }
+template "bout-made-grade" { text " · made {qty} {name}, grade {grade}" }
+template "bout-signs-read" { text "{answered}/{signs} signs read" }
+template "bout-made-at-grade" { text " · {qty} made at grade {grade}" }
+
+template "work-row-and-traded-as-they-had" { text "{first} and {second} traded as they had agreed, {event} changing hands." }
+template "work-row-work-noun" { text "work-noun-{name}" }
+template "work-row-work-label" { text "work-label-{name}" }
+template "work-row-and-more-of-the-same" { text "And {STORY_LINES} more of the same story in the chronicle." }
+template "work-row-what-missed" { text "What {id} missed" }
+template "work-row-living-there" { text "Living there {when}" }
+template "work-row-works-proposal" { text "works-proposal-{name}" }
+
+template "sheet-row-fell-day" { text "fell day {day}" }
+template "sheet-row-below-of-its-strength" { text "Below {get} of its strength" }
+template "sheet-row-of-its-guard" { text "; {adds} of its guard {arrive}" }
+template "sheet-row-of-its-guard-for-every" { text "; {adds} of its guard {arrive} for every {adds_per} who came against it" }
+template "sheet-row-ol-class-phases-ol" { text "<ol class=\"phases\">{String}</ol>{p}" }
+template "sheet-row-ol-class-attempts-ol" { text "<ol class=\"attempts\">{String}</ol>" }
+template "sheet-row-died-day" { text "Died day {day}" }
+template "sheet-row-of-the-usual-for-its" { text "{potency}% of the usual for its kind" }
+template "sheet-row-effect-for-each-grade-above" { text "±{per_grade}% effect for each grade above or below plain" }
+template "sheet-row-per-pack-place" { text "{remedy} per pack place{to_owned}" }
+template "sheet-row-per-upgrade" { text "+{per_plus} per upgrade" }
+template "sheet-row-last-on-day-by" { text "{mended}, last on day {day} by {by}" }
+
+template "why-row-read-in-a-book" { text "read in a book{when}" }
+template "why-row-their-own-eyes" { text "their own eyes{when}" }
+template "why-row-chose-to-then" { text "{time}: chose to {method}, then {action}" }
+template "why-row-had-open-the-first-thing" { text "{time}, {who} had {courses} open{id}; the first thing they did was {action}." }
+template "why-row-it-was-a-clear-choice" { text "It was a clear choice over the next best, to {id}." }
+template "why-row-it-was-a-close-call" { text "It was a close call: the next best, to {id}, looked almost as good." }
+template "why-row-to-looked-a-little-better" { text "To {id} looked a little better, but they stayed with what they had begun: a course already under way is kept unless another is clearly better{up}." }
+template "why-row-the-next-best-to-was" { text "The next best, to {id}, was {margin} points behind ({scores})." }
+template "why-row-to-scored-points-higher" { text "To {id} scored {margin} points higher ({scores})." }
+template "why-row-a-course-already-under-way" { text "A course already under way is preferred by {held} points." }
+template "why-row-what-decided-it-most-was" { text "What decided it most was {term}." }
+template "why-row-on-this-alone-the-chosen" { text "On this alone the chosen course led by {more} points: {term}." }
+template "why-row-why-day" { text "Why · day {day}" }
+template "why-row-of-what-day-tells" { text "of what day {day} tells: {cause}" }
+template "why-row-held-since-day" { text ", held since day {day}" }
+template "why-row-this-death-followed-from-a" { text "This death followed from a false belief. {name} took {place} for {believed} and it was {actual}. It was {whose}{learned}." }
+template "why-row-data-ref" { text "data-ref=\"{key}\"" }
+template "why-row-kept-blow-by-blow" { text "Kept blow by blow: {fight}" }
+template "why-row-the-outing-they-were-on" { text "The outing they were on: {id}" }
+template "why-row-they-came-to-on" { text "They came to {place} on {at}." }
+template "why-row-they-never-reached-it-they" { text "They never reached it: they had set out from {Location} and died on the way to {place}." }
+template "why-row-they-had-not-left-since" { text "They had not left {place} since the first day." }
+template "why-row-that-was-it-was-it" { text "That {place} was {believed}, {it}; it was {level}. It was {whose}{learned}." }
+template "why-row-the-first-time-another-course" { text "The first time another course came close was {time}: to {id} looked {looked} what they had set out to do.{new}" }
+template "why-row-death-day" { text "Death · day {day}" }
+template "why-row-the-death-of" { text "The death of {name}" }
+template "why-row-died-day" { text "died day {day}" }
+
+// ── When a history stands: the end of the run, or the fall of a floor ──
+
+template "moment-end" { text "at the end of the run" }
+template "moment-floor-fell" { text "when floor {floor} fell" }
+template "moment-count-end" { text "{holders} of {count} player {ended}"; many "{holders} of {count} players {ended}" }
+template "moment-count-floor-fell" { text "{holders} of {count} player {stood} when floor {floor} fell"; many "{holders} of {count} players {stood} when floor {floor} fell" }
+template "report-told-so-far" { text "Told so far: day {day}, {when}." }

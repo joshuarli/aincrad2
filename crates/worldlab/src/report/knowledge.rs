@@ -90,10 +90,10 @@ impl<'a> Ctx<'a> {
         let lede=if travel.tracked {
             let first=self.say_plain("knowledge-lede-first",&[("{fact}",capital(&self.fact_said(key))),("{who}",self.mention(Ref::Player(found.learner))),("{day}",found.time.day().to_string()),("{how}",self.hearing_said(found,true))]);
             let came=self.say_counted("knowledge-came",people,&[("{heard}",heard.to_string()),("{never}",(people-heard.min(people)).to_string())]);
-            let holders=self.say_counted("knowledge-holders",travel.holders,&[("{when}",self.moment.when().to_string())]);
+            let holders=self.say_counted("knowledge-holders",travel.holders,&[("{when}",self.moment.when(&self.saved.world.telling).to_string())]);
             format!("{first} {came} {holders}")
         } else {
-            self.say_counted("knowledge-lede-held",people,&[("{fact}",capital(&self.fact_said(key))),("{heard}",heard.to_string()),("{when}",self.moment.when().to_string()),("{who}",self.mention(Ref::Player(found.learner))),("{day}",found.time.day().to_string())])
+            self.say_counted("knowledge-lede-held",people,&[("{fact}",capital(&self.fact_said(key))),("{heard}",heard.to_string()),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{who}",self.mention(Ref::Player(found.learner))),("{day}",found.time.day().to_string())])
         };
         let mut facts=Facts::default();
         if travel.tracked {facts=facts.add("Told",self.say_counted("knowledge-tellings",travel.tellings,&[]));}
@@ -206,7 +206,7 @@ impl<'a> Ctx<'a> {
         if let Some((who,times))=board.first {
             card("Most often first to know","The first of anyone to hold a fact the world tracks.",self.mention(Ref::Player(who)),self.say_counted("knowledge-facts",times,&[]));
         }
-        self.assets.render("knowledge.html",context! {anchor,title=>TITLE,when=>self.moment.when(),cards,omitted=>self.fact_budget().omitted,sheets=>super::sheets::FACT_SHEETS})
+        self.assets.render("knowledge.html",context! {anchor,title=>TITLE,when=>self.moment.when(&self.saved.world.telling),cards,omitted=>self.fact_budget().omitted,sheets=>super::sheets::FACT_SHEETS})
     }
 }
 

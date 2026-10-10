@@ -653,7 +653,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         chapters=>told,after=>html(panels::render(&ctx,tab,panels::Place::AfterChapters)),
     });
     let story=cards::apply(&story,&cards::Policy {subject:None,chips:cards::ChipReach::Section});
-    let asof=assets.render("asof.html",context! {said=>format!("Told so far: day {}, {}.",world.time.day(),tab.moment().when())});
+    let asof=assets.render("asof.html",context! {said=>told_template(tab,"report-told-so-far",&[("{day}",world.time.day().to_string()),("{when}",tab.moment().when(&tab.saved.world.telling))])});
     Page {key:tab.key.clone(),label:tab.label(),last:tab.last,home:false,guide,story,entries:ctx.entries(),icons:ctx.icons.take(),asof}
 }
 
