@@ -1,5 +1,8 @@
 pack "telling"
 
+// Why a field is left unsaid (`unsaid=`) in this file: an accusation's weight is a score, and the promise a bribe, a silence or a false witness rests on
+// is its amount and what was sworn, which the sentence tells.
+
 sentence "stole" "{thief} stole{?amount {amount} col}{?thing{?amount and} a {thing}}{!amount{!thing goods}}{?victim from {victim}} at {loc}." stakes=150 family="crime"
 sentence "robbed" "{thief} robbed {victim} of{?amount {amount} col}{?thing{?amount and} a {thing}}{!amount{!thing their goods}} at {loc}." stakes=150 family="crime"
 sentence "caught-stealing" "{witness} saw {thief}{?thing with a {thing}}{!thing with another person's goods} at {loc}." stakes=300 family="crime"

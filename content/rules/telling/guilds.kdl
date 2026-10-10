@@ -1,5 +1,8 @@
 pack "telling"
 
+// Why a field is left unsaid (`unsaid=`) in this file: a guild event's `detail` is a code whose meaning is the kind's own (a rule, a work, a dwelling,
+// a group), and `other` is told wherever the event records a person.
+
 sentence "guild-registered" "{member} registered {company}." family="guild" unsaid="other,detail"
 sentence "guild-level-raised" "{member} raised {company} to level {detail}." family="guild" unsaid="other"
 sentence "guild-level-lost" "{member} lost a level of {company}, which fell to level {detail}." family="guild" unsaid="other"

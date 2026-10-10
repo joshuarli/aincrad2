@@ -1,5 +1,11 @@
 pack "telling"
 
+// Why a field is left unsaid (`unsaid=`) in this file: for a death, the belief it went in on is told in its reasons and its level is a bare figure;
+// for a fact learned, the value is in the fact's own unit and hops counts retellings; for an offer, its own sentence names the people;
+// for an upgrade, the customer is named and the commission is the work itself; for a misinformed learner, how sure they were and the true value are figures in the fact's unit;
+// for a refusal, the promise already names the place; for a fact sold, the price and the fact are told and the sale is the exchange of them;
+// for a turn of fortune, the lean is an engine bias; for a new friend, the promise is the friendship.
+
 sentence "death" "{who} died in {loc} from {cause}. In this death game there is no respawn, only another name for the Monument of Life: {reasons}." stakes=1500 family="death" unsaid="danger,believed-danger"
 sentence "death-2" "{who} did not come back from {loc}. It was {cause}: {reasons}."
 sentence "death-3" "{who} was lost to {cause} in {loc}: {reasons}."
