@@ -1,5 +1,6 @@
 //! Criminal choices use held testimony, visible marks and one's own nature.
 use super::*;
+use a2_model::theft;
 use a2_protocol::{AttackSituation,BribePurpose,DuelTerms,Mark,StoreTarget,TheftTarget};
 
 pub(super) fn nature(view:&AgentView<'_>,content:&Content,name:TraitName)->bool {
@@ -24,6 +25,23 @@ pub(super) fn duel_value(view:&AgentView<'_>,content:&Content,from:PlayerId,term
     let wronged=view.relationships.with(from).is_some_and(|tie|tie.affinity<0||tie.trust<0);
     if terms==DuelTerms::Death&&!wronged {return -i32::from(content.tuning.proposal_threshold);}
     trait_value(view,content,TraitName::Boldness)
+}
+
+/// A thief lifts from the non-friend in sight whose weighing scores highest (a grudge, a purse that looks
+/// full, someone unlikely to notice, few eyes on them), reaching for the col their own need and that
+/// purse suggest; ties go to the lower ID. With nobody to lift from, they take from a store they may
+/// enter, the first one listed.
+fn theft_act(view:&Deliberation<'_,'_>,content:&Content)->Option<Act> {
+    let seen:&AgentView<'_>=view;
+    let target=seen.here.players.iter().filter(|other|!seen.relationships.is_friend(other.player))
+        .map(|other|(theft::weigh(content,&theft::sight(seen,content,other)),other.player))
+        .max_by(|(first,first_id),(second,second_id)|first.score.cmp(&second.score).then(second_id.cmp(first_id)));
+    if let Some((weighing,from))=target {return Some(Act::Lift {from,goods:Bundle {goods:vec![Good::Col {amount:weighing.ask}]}});}
+    seen.here.crime.thefts.iter().find_map(|choice|match choice.target {
+        TheftTarget::Home(home)=>Some(Act::Steal {target:StoreTarget::Home(home),goods:choice.goods.clone()}),
+        TheftTarget::Group(group)=>Some(Act::Steal {target:StoreTarget::Group(group),goods:choice.goods.clone()}),
+        TheftTarget::Person(_)=>None,
+    })
 }
 
 pub(super) fn acts(view:&Deliberation<'_,'_>,content:&Content,acts:&mut Vec<Act>) {
@@ -64,9 +82,7 @@ pub(super) fn acts(view:&Deliberation<'_,'_>,content:&Content,acts:&mut Vec<Act>
         }
     }
     if nature(view,content,TraitName::LightFingered)||evil&&view.me.col<u32::from(content.crime.theft_col) {
-        if let Some(choice)=view.here.crime.thefts.iter().find(|choice|!matches!(choice.target,TheftTarget::Person(person) if view.relationships.with(person).is_some_and(|tie|tie.friend))) {
-            acts.push(match choice.target {TheftTarget::Person(from)=>Act::Lift {from,goods:choice.goods.clone()},TheftTarget::Home(home)=>Act::Steal {target:StoreTarget::Home(home),goods:choice.goods.clone()},TheftTarget::Group(group)=>Act::Steal {target:StoreTarget::Group(group),goods:choice.goods.clone()}});return;
-        }
+        if let Some(act)=theft_act(view,content) {acts.push(act);return;}
     }
     let proud=nature(view,content,TraitName::Vain);
     if !view.commitments.iter().any(|promise|matches!(promise.proposal,Proposal::Duel {..})&&matches!(promise.state,CommitmentState::Proposed|CommitmentState::Accepted|CommitmentState::Active)) {
@@ -90,15 +106,65 @@ mod tests {
         let view=fixtures::subjective(&observation,&mut content);let deliberation=Deliberation::new(&view,&content);let mut chosen=Vec::new();acts(&deliberation,&content,&mut chosen);
         assert!(chosen.is_empty());
     }
-    #[test]
-    fn a_light_fingered_choice_uses_only_the_visible_request_and_stops_after_a_theft() {
+    fn present(id:u32,level:u8)->PerceivedPlayer {
+        PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,mark:Mark::Clear,group:None,nerve_band:0,asked_turnback:false,player:PlayerId(id),level,weapon:None,missing_parts:Vec::new(),party:None,raid:None,hurt:Default::default()}
+    }
+    fn tie(id:u32,affinity:i16,friend:bool)->RelationshipStatus {
+        RelationshipStatus {reliability:[0;4],routine_kept:0,routine_broken:0,fights:0,player:PlayerId(id),affinity,trust:0,respect:0,familiarity:Permille::ONE,friend,memories:Vec::new(),seen:None,dead:false,occupation:None}
+    }
+    fn thief_pack()->(Content,TraitId) {
         let mut content=fixtures::pack();let kind=with_nature(&mut content,"light-fingered");
+        let rules=&mut content.crime;
+        rules.theft_col=20;rules.theft_weight_resentment=1000;rules.theft_weight_purse=600;rules.theft_weight_unnoticed=300;rules.theft_weight_alone=400;
+        rules.theft_purse_per_level=10;rules.theft_purse_kit_share=300;rules.theft_purse_scale=400;rules.theft_level_edge=100;
+        rules.theft_take_share=250;rules.theft_need_share=500;rules.theft_need_col=200;rules.theft_take_cap=150;
+        (content,kind)
+    }
+    fn chosen(content:&Content,observation:&Observation)->Vec<Act> {
+        let view=AgentView::from_observation(observation);let deliberation=Deliberation::new(&view,content);let mut chosen=Vec::new();acts(&deliberation,content,&mut chosen);chosen
+    }
+    #[test]
+    fn a_light_fingered_thief_lifts_from_whom_they_hold_a_grudge_against_and_stops_after_a_theft() {
+        let (mut content,kind)=thief_pack();
         let mut observation=fixtures::view();observation.me.sheet.traits.push(SheetTrait {kind,level:1});
-        observation.here.crime.thefts.push(a2_protocol::TheftChoice {target:TheftTarget::Person(PlayerId(1)),goods:Bundle {goods:vec![Good::Col {amount:7}]}});
-        let view=fixtures::subjective(&observation,&mut content);let deliberation=Deliberation::new(&view,&content);let mut chosen=Vec::new();acts(&deliberation,&content,&mut chosen);
-        assert!(matches!(&chosen[..],[Act::Lift {from:PlayerId(1),goods}] if goods==&observation.here.crime.thefts[0].goods));
-        observation.here.crime.attempted_today=true;
-        let view=AgentView::from_observation(&observation);let deliberation=Deliberation::new(&view,&content);let mut chosen=Vec::new();acts(&deliberation,&content,&mut chosen);assert!(chosen.is_empty());
+        // Person 1 has the lower ID and looks as full a purse; person 2 is the one the thief resents.
+        observation.here.players=vec![present(1,5),present(2,5)];
+        observation.relationships=vec![tie(2,-800,false)];
+        fixtures::subjective(&observation,&mut content);
+        assert!(matches!(&chosen(&content,&observation)[..],[Act::Lift {from:PlayerId(2),..}]));
+        observation.here.crime.attempted_today=true;assert!(chosen(&content,&observation).is_empty());
+    }
+    #[test]
+    fn a_thief_never_lifts_from_a_friend_and_ties_go_to_the_lower_id() {
+        let (mut content,kind)=thief_pack();
+        let mut observation=fixtures::view();observation.me.sheet.traits.push(SheetTrait {kind,level:1});
+        observation.here.players=vec![present(3,5),present(2,5),present(1,5)];
+        observation.relationships=vec![tie(1,0,true)];
+        fixtures::subjective(&observation,&mut content);
+        assert!(matches!(&chosen(&content,&observation)[..],[Act::Lift {from:PlayerId(2),..}]));
+    }
+    #[test]
+    fn what_a_thief_reaches_for_follows_the_purse_they_believe_and_their_own_need() {
+        let (mut content,kind)=thief_pack();
+        let mut observation=fixtures::view();observation.me.sheet.traits.push(SheetTrait {kind,level:1});
+        observation.here.players=vec![present(1,20)];
+        fixtures::subjective(&observation,&mut content);
+        let reach=|observation:&Observation|match &chosen(&content,observation)[..] {[Act::Lift {goods,..}]=>goods.goods.clone(),other=>panic!("{other:?}")};
+        observation.me.col=500;
+        assert_eq!(reach(&observation),vec![Good::Col {amount:50}]);
+        observation.me.col=0;
+        assert_eq!(reach(&observation),vec![Good::Col {amount:150}]);
+        observation.here.players=vec![present(1,2)];
+        assert_eq!(reach(&observation),vec![Good::Col {amount:20}],"a poor-looking purse is still worth the least reach");
+    }
+    #[test]
+    fn with_nobody_to_lift_from_a_thief_takes_from_a_store_they_may_enter() {
+        let (mut content,kind)=thief_pack();
+        let mut observation=fixtures::view();observation.me.sheet.traits.push(SheetTrait {kind,level:1});
+        let goods=Bundle {goods:vec![Good::Col {amount:7}]};
+        observation.here.crime.thefts.push(a2_protocol::TheftChoice {target:TheftTarget::Home(DwellingId(0)),goods:goods.clone()});
+        fixtures::subjective(&observation,&mut content);
+        assert!(matches!(&chosen(&content,&observation)[..],[Act::Steal {target:StoreTarget::Home(DwellingId(0)),goods:taken}] if taken==&goods));
     }
     #[test]
     fn the_selfless_and_vain_do_not_sell_their_voice() {

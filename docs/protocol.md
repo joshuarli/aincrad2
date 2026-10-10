@@ -106,7 +106,8 @@ back). Nothing reveals distant players, other rosters or private intentions.
 
 `here` also carries what the place offers: the inn's fee, vendors' stock, buyback,
 repair and upgrade quotes (with recipe and advertised chance), routes with minutes and
-fees, barred ways and the boss that bars them, the crime board, and daily life
+fees, barred ways and the boss that bars them, the crime board (postings, wanted entries and the weapons and
+stores a thief could take; never a purse, whose size a thief reckons for themselves), and daily life
 (`here.life`: weather, waters, prices, beds, stations, pastimes, healers, game in season,
 counters being kept, the tavern, songs, the cook-off). A service nobody visible offers is
 absent, and a person with a crime mark sees a town's services closed to them.

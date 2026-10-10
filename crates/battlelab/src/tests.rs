@@ -192,7 +192,38 @@ fn explain_tells_a_blow_in_pipeline_order_and_only_from_the_trace() {
 }
 
 #[test]
-fn the_battle_sheet_has_one_article_tier_switches_and_strikes_that_expand_in_place() {
+fn the_gauges_that_move_after_a_blow_are_one_line_of_its_calculation_for_each_combatant() {
+    use a2_battle::EventKind;
+    use a2_battle_text::explain::{explain, fold_gauge_moves, GAUGE_MOVES};
+    let lab = lab();
+    let vitality = lab.pack.core.vitality;
+    let mut folded_any = false;
+    for (name, seed) in [("floor1-hill-wolf-pair", 3), ("floor1-thornback-wasp-pair", 2), ("duel-mirror", 5)] {
+        let told = crate::tell::Told::new(&lab, lab.scenario(name).unwrap(), seed, 0).unwrap();
+        let source = told.source(&lab);
+        for strike in told.outcome.log.events.iter().filter(|event| matches!(event.kind, EventKind::AttackResolved { .. })) {
+            let lines = explain(source, strike.id);
+            let shown = fold_gauge_moves(source, lines.clone(), vitality);
+            folded_any |= shown.len() < lines.len();
+            // A combatant keeps fewer than GAUGE_MOVES changes as lines of their own, vitality aside, which the sheet counts blow by blow;
+            // a line that says several is the only one of its combatant's and tells a span of ticks.
+            let mut alone: Vec<a2_battle::ActorId> = Vec::new();
+            for line in shown.iter().filter(|line| line.stage == "event") {
+                if let Some(EventKind::GaugeChanged { actor, gauge, .. }) = source.log.get(line.event).map(|event| event.kind) {
+                    if gauge != vitality && line.text.contains(" tick ") { alone.push(actor); }
+                }
+            }
+            for actor in &alone { assert!(alone.iter().filter(|other| *other == actor).count() < GAUGE_MOVES, "{name}: one combatant's gauge changes after a blow are not folded"); }
+            // Nothing but those lines is dropped: the stages of the calculation and every other event stay.
+            assert_eq!(lines.iter().filter(|line| line.stage != "event").count(), shown.iter().filter(|line| line.stage != "event").count(), "{name}");
+            assert!(shown.iter().filter(|line| line.stage == "event").count() <= lines.iter().filter(|line| line.stage == "event").count());
+        }
+    }
+    assert!(folded_any, "gauges set moving by a blow are folded somewhere in these fights");
+}
+
+#[test]
+fn the_battle_sheet_has_one_article_no_tier_switches_and_strikes_that_carry_their_calculation() {
     use a2_battle_text::reading::{Reading, Viewpoint};
     let lab = lab();
     let told = crate::tell::Told::new(&lab, lab.scenario("duel-mirror").unwrap(), 5, 0).unwrap();
@@ -205,8 +236,9 @@ fn the_battle_sheet_has_one_article_tier_switches_and_strikes_that_expand_in_pla
     // The headline is the fight's, placed above its sheet by the report, so the sheet itself tells none.
     assert!(!sheet.contains("data-tier-text=\"headline\""), "the sheet leaves the headline to the fight");
     assert!(!a2_battle_text::sheet::headline_with_templates(&reading, Viewpoint::Omniscient, &a2_battle_text::Plain, a2_battle_text::sheet::built_in()).is_empty(), "the fight has a headline");
-    // A strike opens onto its recorded calculation where it stands; nothing is computed in the page.
-    let strikes = sheet.matches("<details class=\"hit\"").count();
+    // A strike carries its recorded calculation under it; nothing is computed in the page.
+    assert!(!sheet.contains("<details") && !sheet.contains("<summary") && !sheet.contains("data-toggle"), "a fight's blows and calculations are shown whole, behind no control");
+    let strikes = sheet.matches("<div class=\"hit\"").count();
     assert!(strikes > 0 && strikes == sheet.matches("<div class=\"calc\">").count());
     assert!(sheet.contains("data-stage=\"margin\"") && sheet.contains("data-stage=\"location\"") && sheet.contains("data-stage=\"damage\""));
     assert_eq!(sheet.matches("<ol class=\"steps\">").count(), 1, "the blow by blow is one list, each step placed by when it happened");
@@ -257,7 +289,7 @@ fn a_blow_is_one_sentence_that_names_its_technique_says_how_it_came_out_and_what
             // A step is its sentence: nothing is hung after it.
             assert!(!sheet.contains("class=\"tag") && !sheet.contains("class=\"outcome"), "{label}: something trails a sentence");
             for line in sheet.split("<span class=\"line\">").skip(1) {
-                let end = ["</span></summary>", "</span></div>"].iter().filter_map(|close| line.find(close)).min().unwrap();
+                let end = line.find("</span></div>").unwrap();
                 assert!(plain_text(&line[..end]).ends_with(['.', '!', '?', '"']), "{label}: `{}` does not end as a sentence", plain_text(&line[..end]));
             }
             // The figures beside the sentences (and the few a sentence quotes) never exceed what the log recorded as taken from
@@ -349,9 +381,9 @@ fn a_technique_that_strikes_several_at_once_is_told_as_one_move_with_a_calculati
                 assert_eq!(sentence.spans.iter().any(|span| span.mention == Mention::Damage { target, amount: took }), took > 0, "seed {seed}: `{}` and the {took} it took from one it was at", sentence.text);
                 missed += u32::from(degree == a2_battle::Degree::Miss);
             }
-            // The step opens onto one calculation for each blow.
-            let step = sheet.split("<details class=\"hit\"").find(|step| { let opening = &step[..step.find('>').unwrap_or(step.len())]; opening.contains(&format!(" data-beat=\"{}\"", sentence.beat)) && opening.contains(&format!(" data-blows=\"{}\"", blows.len())) }).unwrap_or_else(|| panic!("seed {seed}: no step of {} blows for `{}`", blows.len(), sentence.text));
-            let step = &step[..step.find("</details>").unwrap()];
+            // The step carries one calculation for each blow.
+            let step = sheet.split("<div class=\"hit\"").find(|step| { let opening = &step[..step.find('>').unwrap_or(step.len())]; opening.contains(&format!(" data-beat=\"{}\"", sentence.beat)) && opening.contains(&format!(" data-blows=\"{}\"", blows.len())) }).unwrap_or_else(|| panic!("seed {seed}: no step of {} blows for `{}`", blows.len(), sentence.text));
+            let step = step.split("<div class=\"beat\"").next().unwrap();
             assert_eq!(step.matches("<section class=\"blow\"").count(), blows.len(), "seed {seed}");
             assert_eq!(step.matches("data-stage=\"margin\"").count(), blows.len(), "seed {seed}: each blow has its own margin");
             moves += 1;

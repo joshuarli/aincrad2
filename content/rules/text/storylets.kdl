@@ -18,23 +18,24 @@ storylet "first-blood" kind="observe" {
     role "bled" from="event-target"
     require "first-of-kind"
     require "different-side" a="striker" b="bled"
+    // A first wound on someone who later fell is not a first worth telling: the fall is the story.
+    require "survived" of="bled"
     weight 420
     present "first-blood"
 }
 phrase "first-blood" {
-    text "First blood went to {striker}."
-    text "{striker} had drawn first blood."
+    text "{striker} drew first blood, and it was {bled}'s."
     text "{bled} was the first to bleed, and {striker} the one who saw to it."
     text "Until then nobody had been hurt. {striker} changed that, and {bled} paid for it."
 }
 phrase "first-blood" when="channel=slash" {
     text "First blood went to {striker}: a line opened across {bled}'s {part}."
-    text "That was the first blood of the fight, {bled}'s, off the edge of {striker}'s {weapon}."
+    text "{striker}'s {weapon} drew the first blood of the fight: {bled}'s."
     text "{bled} was the first to bleed, from the {part}, where {striker}'s edge had been."
 }
 phrase "first-blood" when="family=spear" {
     text "First blood went to {striker}, whose point had found {bled}'s {part}."
-    text "That was the first blood of the fight, {bled}'s, on the point of {striker}'s {weapon}."
+    text "The point of {striker}'s {weapon} drew the first blood of the fight: {bled}'s."
     text "{bled} was the first to bleed, from a hole in the {part} that {striker} had put there."
 }
 phrase "first-blood" when="family=bite" {
@@ -81,7 +82,7 @@ storylet "rescue-tended" kind="observe" {
     present "rescue-tended"
 }
 phrase "rescue-tended" {
-    text "{rescued} had lain where {downer} left {rescued.them} ever since; {rescuer} had not forgotten."
+    text "{rescued} had been on the ground ever since {downer}'s last blow; {rescuer} had not forgotten."
     text "{downer} had put {rescued} on the ground to die there. {rescuer} did not let the fall end that way."
     text "{rescued} lived because {rescuer} came back for {rescued.them}, after what {downer} had done."
     text "What {downer} had begun on {rescued}, {rescuer} undid with a strip of cloth."
@@ -109,9 +110,9 @@ phrase "last-stand" {
     text "{stander} had no one left to fight beside since {lost} was lost, and did not stop for that."
 }
 phrase "last-stand" when="person=false" {
-    text "{stander} was all that was left of that side, with {lost} gone, and did not run yet."
+    text "{stander} was all that was left of that side now that {lost} was gone, and had not run yet."
     text "With {lost} gone, {stander} fought on alone, cornered and no less dangerous for that."
-    text "Nothing was left of the pack around {stander} now that {lost} was gone. {stander} kept coming all the same."
+    text "Nothing was left of the others around {stander} now that {lost} was gone. {stander} kept coming all the same."
 }
 
 // ── disarm ───────────────────────────────────────────────────────────────────────
@@ -219,6 +220,8 @@ storylet "rout-cascade" kind="observe" {
     role "follower" from="event-actor"
     role "first" from="ally-of" of="follower"
     before ticks=120 kind="routed" on="first"
+    // Nerve spreading is told of the one who then left the fight; one who fell as it broke has the fall to tell.
+    require "survived" of="first"
     weight 560
     present "rout-cascade"
 }
@@ -232,7 +235,7 @@ storylet "rout-cascade-after-flight" kind="observe" {
     present "rout-cascade"
 }
 phrase "rout-cascade" {
-    text "{first} had broken first, and {follower} had watched the line go; now the nerve of {follower} gave."
+    text "{first} had broken first, and {follower} had watched the line go; now {follower.their} nerve gave."
     text "Fear had gone from {first} to {follower} like fire along a rope."
     text "{follower} had held until {first} gave way. After that there was nothing left to hold for."
     text "{first} had gone already. {follower} was next, and the rout was spreading."

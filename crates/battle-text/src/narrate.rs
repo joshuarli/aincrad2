@@ -507,10 +507,12 @@ impl<'r, 'a> Narrator<'r, 'a> {
             Hole::Winners | Hole::Losers => {
                 let winners = hole == Hole::Winners;
                 let died = |actor: &ActorId| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Died { actor: dead, .. } if dead == *actor));
-                // The winners are those of the winning side still standing; the losers are all of theirs, fallen or not.
-                // Someone who ran did not hold the field, even for the side that won it.
+                // The winners are those of the winning side still standing. The losers are all of theirs when the fight
+                // ended with every one of them dead; otherwise those who lived to run, yield or be let go, since the
+                // fallen are told by their own clause and "broke and ran" is not said of the dead.
+                // Someone who ran did not hold the field, even for the side that won it; unless winning was getting away, when those who ran are the winners.
                 let ran = |actor: &ActorId| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Fled { actor: gone } | EventKind::Surrendered { actor: gone } | EventKind::Left { actor: gone, how: a2_battle::pack::Leave::Flee } if gone == *actor));
-                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).filter(|actor| !winners || (!died(actor) && !ran(actor))).collect();
+                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).filter(|actor| if winners { !died(actor) && (!ran(actor) || features.ending == Some(Ending::Escaped)) } else { features.ending == Some(Ending::Killed) || !died(actor) }).collect();
                 if members.is_empty() { return None; }
                 self.list(&members)
             }
@@ -523,6 +525,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 self.stated = features.left.clone();
                 marked!(dealt, left)
             }
+            // When every blow of the run opened a wound, "five of the five blows drew blood" is said as "all".
+            Hole::Wounds if u32::from(features.wounds) == features.count => "all".into(),
             Hole::Wounds => NUMBERS.get(usize::from(features.wounds)).map_or_else(|| features.wounds.to_string(), |word| (*word).to_owned()).into(),
             Hole::Rivals => self.group(*features.rivals.first()?, &features.rivals[1..]),
             Hole::Heartened => self.group(*features.uplifted.first()?, &features.uplifted[1..]),
@@ -552,7 +556,13 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let noun = if count == 1 { name } else { term.and_then(|term| term.plural.clone()).unwrap_or_else(|| format!("{name}s")) };
                 format!("{} {noun}", NUMBERS.get(usize::from(count)).map_or_else(|| count.to_string(), |number| (*number).to_owned())).into()
             }
-            Hole::Part => self.part(features.part_of?, features.part?, features.part_holds)?,
+            Hole::Part => {
+                let part = self.part(features.part_of?, features.part?, features.part_holds)?;
+                // A part named in the plural ("roots", "spinnerets") takes a plural verb after it.
+                let name = part.as_str();
+                if name.ends_with('s') && !name.ends_with("ss") && !name.ends_with("us") { self.plural.set(true); }
+                part
+            }
             Hole::Ability => {
                 let ability = features.ability?;
                 let name = &pack.abilities[ability.index()].name;
@@ -630,7 +640,11 @@ impl<'r, 'a> Narrator<'r, 'a> {
             Hole::Degree => {
                 let degree = features.degree?;
                 let (word, concept) = match degree { Degree::Miss => ("miss", Concept::Miss), Degree::Graze => ("graze", Concept::Graze), Degree::Hit => ("hit", Concept::Hit), Degree::Precise => ("precise hit", Concept::Precise) };
-                Marked::concept(&self.term(TermKind::Degree, degree as u16, word), concept)
+                // A degree may be worded several ways, separated by `|` in its term; one is drawn for the beat.
+                let words = self.term(TermKind::Degree, degree as u16, word);
+                let options: Vec<&str> = words.split('|').collect();
+                let chosen = options[self.draw(options.len())].to_owned();
+                Marked::concept(&chosen, concept)
             }
             Hole::Ward => {
                 let kind = features.guard?;
@@ -1196,6 +1210,25 @@ impl<'r, 'a> Narrator<'r, 'a> {
                         if broken_off.contains(&(actor, ability)) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
                         broken_off.push((actor, ability));
                     }
+                    // A part destroyed in the very blow that killed its owner is the manner of the fall, which the fall tells.
+                    if beat.storylet.is_none() && beat.key == "part-destroyed" && let Some(Event { tick, kind: EventKind::PartDestroyed { actor, .. }, .. }) = reading.source.log.events.get(beat.lead)
+                        && reading.source.log.events.iter().any(|event| event.tick == *tick && matches!(event.kind, EventKind::Died { actor: dead, .. } if dead == *actor)) {
+                        if omniscient { carry.extend(beat.evidence.iter().copied()); }
+                        continue;
+                    }
+                    // A word to the line, or an order for it, from someone with no one in the line beside them, is said to no one.
+                    if beat.key == "speech-act" && beat.storylet.is_none() && let (Some(actor), Some(ability)) = (beat.features.actor, beat.features.ability)
+                        && reading.source.side(actor).map_or(0, |side| self.side_members(side).len()) < 2 {
+                        let said_to_the_line = match reading.source.pack.abilities[ability.index()].name.as_str() {
+                            "order" => true,
+                            "call-out" | "warning" | "rally" => beat.features.target.is_none_or(|target| target == actor),
+                            _ => false,
+                        };
+                        if said_to_the_line {
+                            if omniscient { carry.extend(beat.evidence.iter().copied()); }
+                            continue;
+                        }
+                    }
                     if beat.key == "speech-act" && beat.storylet.is_none() && let (Some(actor), Some(ability)) = (beat.features.actor, beat.features.ability) {
                         let call = (ability, reading.source.side(actor), beat.features.target);
                         if self.called.contains(&call) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
@@ -1214,8 +1247,13 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     } else if beat.significance >= text.line_threshold {
                         self.flush_run(&mut run, &mut carry, &mut sentences);
                         if beat.key == "battle-ended" { self.recall(beat, false, &mut sentences); }
-                        // Where nothing but creatures held the field, a closing line that only says the dead are dead says nothing new.
-                        let restates_the_dead = beat.key == "battle-ended" && self.ending() == Ending::Killed && self.results().iter().filter(|(_, result)| *result == SideResult::Won).flat_map(|(side, _)| self.side_members(*side)).all(|actor| !self.named(actor));
+                        // A closing line that only says the dead are dead says nothing new where nothing but creatures held the
+                        // field, and where the side that died was one combatant, whose fall has a sentence of its own.
+                        let restates_the_dead = beat.key == "battle-ended" && self.ending() == Ending::Killed && {
+                            let results = self.results();
+                            let alone = results.iter().filter(|(_, result)| *result != SideResult::Won).map(|(side, _)| self.side_members(*side).len()).sum::<usize>() == 1;
+                            alone || results.iter().filter(|(_, result)| *result == SideResult::Won).flat_map(|(side, _)| self.side_members(*side)).all(|actor| !self.named(actor))
+                        };
                         if restates_the_dead { if omniscient { carry.extend(beat.evidence.iter().copied()); } } else { self.beat_sentences(beat, text.line_threshold, &mut sentences); }
                     }
                     if sentences.len() > before { last_morale = morale; minor_stories.extend(cast); }

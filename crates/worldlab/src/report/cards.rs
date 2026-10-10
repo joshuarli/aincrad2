@@ -20,10 +20,10 @@ use std::collections::HashSet;
 
 /// Elements that start a new line of reading. A link's card is the outermost of the card
 /// elements around it, or else the line it stands in.
-const BLOCK_TAGS:&[&str]=&["p","li","tr","h1","h2","h3","h4","h5","h6","summary","dt","dd","div","section","article","header","main","ul","ol","table","dl","details","figure","figcaption","blockquote","template","aside","caption","thead","tbody","nav","footer"];
+const BLOCK_TAGS:&[&str]=&["p","li","tr","h1","h2","h3","h4","h5","h6","dt","dd","div","section","article","header","main","ul","ol","table","dl","figure","figcaption","blockquote","template","aside","caption","thead","tbody","nav","footer"];
 const CARD_TAGS:&[&str]=&["li","tr","p","dd","dt"];
 const VOID_TAGS:&[&str]=&["br","hr","img","input","meta","link","wbr","col","source"];
-const HEADING_TAGS:&[&str]=&["h1","h2","h3","h4","h5","h6","summary"];
+const HEADING_TAGS:&[&str]=&["h1","h2","h3","h4","h5","h6"];
 const SECTION_TAGS:&[&str]=&["section","article"];
 
 /// How far a chip's claim reaches: a panel is told in sections under its headings, and a sheet
@@ -45,7 +45,9 @@ struct Open {tag:String,block:bool,closes_as:Option<&'static str>,wrapper:Option
     /// Whether it is a sheet's opening line, a grid of facts, or a row of one, with the output position that row began at.
     lede:bool,facts:bool,row:Option<usize>,
     /// Whether it is a row of a list: a card of its own wherever it stands.
-    list_row:bool}
+    list_row:bool,
+    /// Whether it is the heading line of a sheet's section, which stays even when every line under it is left out.
+    section_head:bool}
 
 /// What a row of facts says so far: its words, and what it links.
 #[derive(Default)]
@@ -227,7 +229,7 @@ pub(super) fn apply(html:&str,policy:&Policy<'_>)->String {
                 if open.block {
                     if CARD_TAGS.contains(&open.tag.as_str()) {card_depth=card_depth.saturating_sub(1);if card_depth==0 {new_card!();}}
                     else if card_depth==0 {new_card!();}
-                    if HEADING_TAGS.contains(&open.tag.as_str()) {in_heading=false;heading_normal=normal(&heading_said);heading_at=heading_started.take().filter(|_|open.tag!="summary").map(|start|(start,out.len(),false));}
+                    if HEADING_TAGS.contains(&open.tag.as_str()) {in_heading=false;heading_normal=normal(&heading_said);heading_at=heading_started.take().filter(|_|!open.section_head).map(|start|(start,out.len(),false));}
                     if SECTION_TAGS.contains(&open.tag.as_str()) {heading_links.clear();heading_normal.clear();if policy.chips==ChipReach::Section {shown_chips.clear();}}
                 }
             }
@@ -260,7 +262,8 @@ pub(super) fn apply(html:&str,policy:&Policy<'_>)->String {
         }
         let mut open=Open {tag:name.clone(),block:is_block,closes_as:None,wrapper:None,chip:None,
             lede:name=="p"&&class.split_whitespace().any(|word|word=="lede"),facts:name=="dl"&&class.split_whitespace().any(|word|word=="facts"),row:None,
-            list_row:name=="div"&&class.split_whitespace().any(|word|word=="row")};
+            list_row:name=="div"&&class.split_whitespace().any(|word|word=="row"),
+            section_head:name=="h3"&&class.split_whitespace().any(|word|word=="section-head")};
         // A row of a list is a card of its own, inside whatever card holds the list.
         if open.list_row {new_card!();}
         // A row of a grid of facts: the grid's own children.
@@ -313,7 +316,7 @@ fn balanced(markup:&str)->bool {
 
 /// Whether markup holds no words and no mention: nothing a reader would miss.
 fn plain_is_empty(markup:&str)->bool {
-    if ["<svg","<img","<table","<dl","<ul","<ol","<details"].iter().any(|content|markup.contains(content)) {return false;}
+    if ["<svg","<img","<table","<dl","<ul","<ol"].iter().any(|content|markup.contains(content)) {return false;}
     let mut tag=false;
     for letter in markup.chars() {
         match letter {'<'=>tag=true,'>'=>tag=false,_ if tag=>{},letter if letter.is_whitespace()=>{},_=>return false}

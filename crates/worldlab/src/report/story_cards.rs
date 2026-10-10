@@ -101,19 +101,19 @@ pub(super) fn chapter(tab:&Tab,card:&Card,title:String,elsewhere:&HashMap<EventI
     }
     // Reasons are told as the record gives them; where it gives none, the card says what it lacks.
     for why in card.whys.iter().filter(|why|why.kind!=WhyKind::Motive||!tokens(&why.told).is_empty()) {
-        chapter.paragraphs.push(ChapterParagraph {text:tokens(&why.told),evidence:vec![why.event],counts:false,label:Some(why_label(why.kind)),more:Vec::new()});
+        chapter.paragraphs.push(ChapterParagraph {text:tokens(&why.told),evidence:vec![why.event],counts:false,label:Some(why_label(why.kind))});
     }
     if card.whys.is_empty() {
-        if let Some(gap)=&card.gap {chapter.paragraphs.push(ChapterParagraph {text:gap.clone(),evidence:Vec::new(),counts:false,label:Some("Why"),more:Vec::new()});}
+        if let Some(gap)=&card.gap {chapter.paragraphs.push(ChapterParagraph {text:gap.clone(),evidence:Vec::new(),counts:false,label:Some("Why")});}
     }
     for feel in &card.feels {
-        chapter.paragraphs.push(ChapterParagraph {text:tokens(&feel.told),evidence:vec![feel.event],counts:false,label:Some("Cost"),more:Vec::new()});
+        chapter.paragraphs.push(ChapterParagraph {text:tokens(&feel.told),evidence:vec![feel.event],counts:false,label:Some("Cost")});
     }
     // The ending is the dek's own words when the dek tells it; otherwise it is a line of its own.
     if let Some(outcome)=&card.outcome {
         let ending=tokens(outcome);
         if !ending.is_empty()&&!card.dek.as_ref().is_some_and(|dek|tokens(dek).contains(&ending)) {
-            chapter.paragraphs.push(ChapterParagraph {text:ending,evidence:Vec::new(),counts:false,label:Some("Ending"),more:Vec::new()});
+            chapter.paragraphs.push(ChapterParagraph {text:ending,evidence:Vec::new(),counts:false,label:Some("Ending")});
         }
     }
     chapter

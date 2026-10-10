@@ -735,7 +735,7 @@ keep rarity scores of their own, and the Monument lists every death in order.
   (the same thing again), a mirror (two sides of one record), a series (the same thing
   again across the scenes of a story) and a story beat (a recognised story that replaces
   the lines it rests on). Kinds with no stakes that nothing followed are bookkeeping and
-  appear only in a scene's disclosure. An event's `value` tells moments apart where the kind
+  appear only in the count of what else a scene holds. An event's `value` tells moments apart where the kind
   records which thing happened (a last straw, a boss's phase); a count does not. Beats are
   ordered by phase (why, how, event, cost, grief, change), then time. A *thread* joins the
   scenes of one subject (a person, a pair, a place or a band) within a window; a death is its
@@ -748,7 +748,7 @@ keep rarity scores of their own, and the Monument lists every death in order.
   Records line and the death sheet say the same card, so a mourner count never differs. The
   other shapes (theft, a liaison, duels, a founding, a march on the lord) are cards of the
   same shape: a header with where, when and who, the turning point first, then up to five
-  dated beats with a day said once, and the rest behind a disclosure. A title names the turning
+  dated beats with a day said once, and the rest as a count in one sentence. A title names the turning
   point's subject, is unique inside a tab and equal in every tab. A told-once ledger passes
   through the surfaces in order (deaths, cards, front page, people, meanwhile, gazette,
   records, the notable lists): what an earlier surface told, a later one links and does not

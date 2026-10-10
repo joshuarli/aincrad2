@@ -135,7 +135,7 @@ fn story_surfaces(tab:&Tab,told:&[Chapter],story:&str)->Vec<Surface> {
 pub fn dump(surface:&Surface)->String {
     let mut out=String::new();
     for block in &surface.blocks {
-        let heading=matches!(block.tag.as_str(),"h1"|"h2"|"h3"|"h4"|"h5"|"h6"|"summary");
+        let heading=matches!(block.tag.as_str(),"h1"|"h2"|"h3"|"h4"|"h5"|"h6");
         if heading {out.push_str("## ");}
         if !block.gutter.is_empty() {out.push_str(&block.gutter);out.push_str(" | ");}
         out.push_str(&block.text);

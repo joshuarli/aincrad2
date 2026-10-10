@@ -13,9 +13,9 @@ pack "text"
 // - `{damage}` is in a wording exactly when the blow took vitality. It stands straight
 //   after the words that tell where the blow landed, and is worded by the `dealt` and
 //   `left` phrases near the end of this file: the wound and states the blow left (", a
-//   gash that left it shaken"), or nothing when it left neither. The blow's figure is in
-//   the ledger beside the sentence and is quoted only for the fall of a leader. Whatever
-//   follows it in a sentence starts after a full stop or a semicolon.
+//   gash that left it shaken"), or nothing when it left neither. The blow's damage is
+//   quoted in its own sentence ("for 55 slash damage"); the ledger beside the sentence may
+//   repeat it. Whatever follows it in a sentence starts after a full stop or a semicolon.
 // - `{ability}` is in a wording exactly when the technique stands above a basic blow (a
 //   skill, a heavy blow, an ultimate). The technique is then the subject or the object of
 //   the sentence and the verb is only a verb. A basic blow has no name worth saying: its
@@ -68,6 +68,12 @@ phrase "attack-resolved" when="degree=precise" {
     text "{victim} was a breath too slow for {attacker}'s {ability}, which {verb} {victim.their} {part}{damage}."
     text "{victim} left {victim.their} {part} open for an instant, and {attacker}'s {ability} {verb} it{damage}."
     text "{attacker}'s {ability} found the exact spot."
+    // How it came out is said by the sentence itself, so the damage is not "a precise 51".
+    text "A {degree} blow from {attacker} {verb} {victim}'s {part}{damage}."
+    text "{attacker}'s blow was {degree}, and it {verb} {victim}'s {part}{damage}."
+    text "{victim} had no answer to {attacker}'s {degree} blow, which {verb} {victim.their} {part}{damage}."
+    text "A {degree} {ability} from {attacker} {verb} {victim}'s {part}{damage}."
+    text "{attacker}'s {ability} was {degree}, and it {verb} {victim}'s {part}{damage}."
 }
 phrase "attack-resolved" when="degree=graze" {
     text "{attacker} only {verb} {victim}'s {part}{damage}."
@@ -81,6 +87,8 @@ phrase "attack-resolved" when="degree=graze" {
     text "{victim} twisted away from {attacker}'s {ability}, which only {verb} {victim.their} {part}{damage}."
     text "{victim} was nearly clear of {attacker}'s {ability}, which just {verb} {victim.their} {part}{damage}."
     text "{attacker}'s {ability} only {verb} {victim}'s {part}, and that was all."
+    text "A {degree} blow from {attacker} just {verb} {victim}'s {part}{damage}."
+    text "A {degree} {ability} from {attacker} only {verb} {victim}'s {part}{damage}."
 }
 phrase "attack-resolved" when="degree=miss" {
     text "{attacker} swung wide of {victim}."
@@ -486,7 +494,7 @@ phrase "attack-resolved" when="ability-tag=skill degree=precise" {
 phrase "attack-resolved" when="ability-tag=skill severity=serious part-tag=limb" {
     text "{attacker}'s {ability} laid {victim}'s {part} open{damage}."
     text "{attacker}'s {ability} went past everything {victim} put in its way and opened {victim.their} {part} to the meat{damage}."
-    text "{attacker} let the {ability} go; it took {victim} across the {part}, and deep{damage}."
+    text "{attacker} let the {ability} go, and the blow went deep across {victim}'s {part}{damage}."
 }
 phrase "attack-resolved" when="ability-tag=skill severity=serious part-tag=torso" {
     text "{attacker}'s {ability} opened {victim}'s side{damage}."
@@ -499,7 +507,7 @@ phrase "attack-resolved" when="ability-tag=skill severity=serious part-tag=head"
 }
 phrase "attack-resolved" when="ability-tag=skill severity=grave finisher=false" {
     text "{attacker}'s {ability} went into {victim}'s {part} and through what held it together{damage}."
-    text "There was nothing left to stop {attacker}'s {ability}: it ruined {victim}'s {part}{damage}."
+    text "There was nothing left to stop {attacker}'s {ability}, and the blow ruined {victim}'s {part}{damage}."
 }
 phrase "attack-resolved" when="ability-tag=skill degree=miss" {
     text "{attacker}'s {ability} cut nothing, and left {attacker.them} wide open."
@@ -588,7 +596,7 @@ phrase "attack-resolved" when="finisher=true killed=true" {
     text "{attacker}'s {weapon} found {victim}'s {part}, and {victim.they} did not rise."
     text "{attacker}'s {ability} {verb} {victim}{damage}."
     text "{attacker} {verb} {victim} with a last {ability} to the {part}{damage}."
-    text "{attacker}'s {ability} found {victim}'s {part}{damage}; {victim.they} did not rise."
+    text "{attacker}'s {ability} found {victim}'s {part}{damage}; {victim} did not rise."
     text "{attacker}'s {ability} {verb} {victim}."
 }
 phrase "attack-resolved" when="finisher=true killed=false" {

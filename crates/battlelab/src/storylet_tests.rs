@@ -661,7 +661,8 @@ fn coverage_reports_what_spoke_what_stayed_silent_and_what_never_fired() {
     assert_eq!(coverage.narrated[kind("attack-resolved")], coverage.occurred[kind("attack-resolved")]);
     assert!(!coverage.silent().contains(&kind("action-started")));
     let first_blood = lab.text.storylets.iter().position(|storylet| storylet.name == "first-blood").unwrap();
-    assert_eq!(coverage.fired[first_blood], 10, "every fight has a first wound");
+    // A first wound is told as a first only of someone who lived: for one who fell, the fall is the story.
+    assert!((3..=10).contains(&coverage.fired[first_blood]), "first blood fired in {} of 10 fights", coverage.fired[first_blood]);
     assert!(coverage.tellers.contains_key(&(kind("wound-created"), crate::coverage::Teller::Storylet(first_blood as u16))));
     let report = crate::coverage::text(&lab, &scenario.name, &coverage);
     for heading in ["event kinds told", "event kinds that occurred and were never told", "phrases never selected", "storylets (beats recognized"] { assert!(report.contains(heading), "{report}"); }
@@ -872,7 +873,8 @@ fn tempo_phrases_reactions_and_stress_are_visible_without_changing_the_fight() {
     let sheet=a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient,&a2_battle_text::Plain);
     assert!(sheet.contains("Stress entering: 30") && sheet.contains("Stress after: 70"),"{sheet}");
     assert!(sheet.contains("data-stress=\"true\"") && sheet.contains("tide-chip"),"{sheet}");
-    assert!(sheet.contains("A one-sided fight: P0 and P1 against P2; P0 and P1 let P2 go, and nobody fell."),"{sheet}");
+    assert!(sheet.contains("P0 and P1 against P2") && sheet.contains("; P0 and P1 let P2 go, and nobody fell."),"{sheet}");
+    assert!(!sheet.contains("one-sided fight:"),"a fight is named in a clause after its sides, not by a label before them: {sheet}");
     let private=a2_battle_text::sheet::sheet(&reading,Viewpoint::Participant(ActorId(1)),&a2_battle_text::Plain);
     assert!(!private.contains("Stress entering: 30")&&!private.contains("Stress after: 70"),"private stress was exposed");
     assert_eq!(log,before,"telling cannot mutate its source");

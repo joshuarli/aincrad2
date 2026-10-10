@@ -1236,8 +1236,11 @@ out, and what is empty is not mentioned.
 
 Every sheet of a person, item, creature, boss, place or lot has one skeleton
 (`report/skeleton.rs`): a lede that says who or what it is in a sentence, a row of three to
-five figures, then sections each headed by a claim sentence with a count (the first open,
-the rest collapsed). A fight, raid, outing, death or band sheet keeps a headline over its
+five figures, then sections each headed by a claim sentence with a count, every one shown,
+flowing down two columns where the sheet is wide enough. The report has no dropdowns: no
+`<details>`, no collapsed section and no click-to-expand control anywhere (a test over a fight,
+a death, an outing, a decision ledger, a craft record and a crime ledger fails on one). A page that
+runs long is summarised, never folded away. A fight, raid, outing, death or band sheet keeps a headline over its
 data. The words of a lede, a section's claim, the start note and the key are templates of the telling pack
 (`content/rules/telling/sheets-skeleton.kdl`, required by name so a pack without one is refused when it is compiled);
 the page only fills their tokens, and a counting template has a `many` wording. A run saved before a template was
@@ -1251,8 +1254,8 @@ count, and stories and people rank above the stub of a reason.
 The page lays out in one column at 52 rem and narrower: the guide folds behind a
 "Contents" button, dialogs fill the screen, timelines stack their lanes and a wide table
 scrolls inside its own frame, so the page itself never scrolls sideways. Printing sets out
-the chapters of the tab in view, or the sheet that is open when one is, with every
-disclosure opened; the sidebar, pager, tooltips and search are left out.
+the chapters of the tab in view, or the sheet that is open when one is, as they are on the
+screen; the sidebar, pager, tooltips and search are left out.
 
 ### The Monument
 
@@ -1306,10 +1309,9 @@ gate measures each part of it on the page:
 - **A row of a sheet's grid of facts** that only says again what the sheet's opening line says
   (and links nothing the line does not), or what an earlier row of the same label said, is
   left out.
-- **A list of more than six rows** shows its first four and keeps the rest behind a disclosure
-  that says how many (`Ctx::more`); each row is a card of its own, so a person is linked in
-  every row they stand in. A list longer than a sheet writes (24 rows) says how many it
-  left out.
+- **A list of more than six rows** shows its first six and says in one sentence how many it
+  left out (`Ctx::capped`); each row is a card of its own, so a person is linked in
+  every row they stand in.
 
 The mentions are still the terms the page is made of: a status, wound, body part, gauge, stat,
 damage channel, weapon family, technique and its tells, a piece of equipment as a fight knows
@@ -1339,8 +1341,8 @@ sheet as a floating dialog, except for three kinds of entry. An entry that is on
 (a rule or word with nothing to add to its opening line; `data-only="tip"` on its template)
 has no sheet: a click pins the tooltip until Escape or a click elsewhere, and opened from the
 search it shows the tooltip's words. A term folded into another sheet (below) opens that
-sheet with its disclosure open. A why (the glyph after a line) opens in the line it explains,
-and a second click closes it. Dialogs stack: a link inside a sheet opens another on
+sheet scrolled to the term. A why (the glyph after a line) is a link like any other and
+opens its sheet. Dialogs stack: a link inside a sheet opens another on
 top, a step down and to the right, leaving the one beneath as it was. Escape, the
 close button and a click on the dimmed surround each dismiss the topmost only, and
 focus returns to the link that opened it. A link to something already open returns
@@ -1373,16 +1375,16 @@ name a tab before the key (see below); without one it means the World tab.
 **Folded terms.** Most terms of the rules are never read on their own, so a technique, a tell, a
 piece of fighting gear, a kind of combatant, a body part and a term of the rules are stored as
 their tooltip and the key of the sheet they belong under (`data-parent`), and their
-explanation ends that sheet as a disclosure (`<details data-fold="{key}">`;
+explanation ends that sheet as a block under its own head (`<div class="fold" data-fold="{key}">`;
 `report/folds.rs`). A technique goes to the weapon family that grants it, else to the item,
 creature or boss that carries it; a piece of gear to its item or its creature; a body part, a
 kind of combatant and a doctrine to the creature; what belongs to none of them to a part of the
 glossary (`glossary-conditions`, `-stats`, `-words`, `-lore`, `-fight`). A tell is only its
 tooltip (what the telling says a watcher sees, and which techniques show it). The places no
-one has been to are the disclosures of one index sheet, `index-places`, without the visitors
+one has been to are the blocks of one index sheet, `index-places`, without the visitors
 and beliefs they have none of. A folded term leaves out what its parent says: what it comes
 with, the words the fight tells it in, the thresholds every part of one body shares, and a
-default (a basic action, a reach that is the weapon's). Search finds a folded term by its own
+default (a basic action, a reach that is the weapon's, a stop by a stagger in the startup). Search finds a folded term by its own
 entry, not by the words of the sheet it is kept in.
 
 Each entry is rendered once into an inert `<template>` library with its tooltip text,
@@ -1528,7 +1530,7 @@ things the outing found, from its log, after the figure.
   worn into it (see *Where it happened*). A place is named under its first stop. A long outing keeps
   its scale and scrolls sideways.
 - **Who went**, each with what became of them.
-- **The log**, behind a disclosure. Every line dated to the minute, in the order things happened: each place
+- **The log**, line by line. Every line dated to the minute, in the order things happened: each place
   come to (and by whom, once a group has parted), each fight with what was met, how it
   ended and what it cost and gave, and whatever else the log holds, told in the
   chronicle's words with its people, places and things as links. A fight the run kept
@@ -1810,10 +1812,10 @@ inherited and that none is over its budget.
 
 A why sheet is, in order: the event told, naming who, how much and of what; the digest, each sentence with a
 small mark of where it came from (*recorded* by the event or the chronicle, *worked out again* from a
-replayed decision or the state the run ended in); a disclosure of what it rests on (the natures, people,
+replayed decision or the state the run ended in); a line to each kind of what it rests on (the natures, people,
 events, promises and beliefs it used, each linked once); how the event came about and what followed, from the
-cause relation (the events its reasons cite, and the events that cite it down to three steps, the most
-notable first); and the figures of a kept decision.
+cause relation (the three nearest events its reasons cite, and the three most notable of the events that
+cite it down to three steps); and the figures of a kept decision.
 
 What they were choosing between is not part of a run: a decision's scoring is regenerated by replaying it
 with tracing on (§4). **`worldlab history` does that for the page it writes**, for the decisions behind the
@@ -1854,7 +1856,7 @@ the run and not only those a row opens a why on; `--per-kind` takes the most not
   decided it most, a link to the trait where it reads one. Under the sentences every kept option is a dot on one
   line, better to the right, the chosen one filled. The figures (how many points
   apart, both scores, the margin, and a row for each option with its score and
-  the considerations that counted most) are behind a disclosure. A method and a consideration are said in the pack's own words
+  the considerations that counted most) follow, as a table. A method and a consideration are said in the pack's own words
   for them (`says`).
   Then *what they believed that mattered*: each belief the decision used, what was
   believed, whether it was true then and what was so, and whose word it was. Then
@@ -2089,7 +2091,7 @@ vitality is green, with the same relative emphasis.
 
 Below the summary: who went in, each with the strength they entered at as a word
 of the health scale and any status they entered in because of a condition
-("enters hungry from Hungry"); expanding one gives the shares of strength below
+("enters hungry from Hungry"), the shares of strength below
 which they drink and leave, the draughts brought and old wounds. Then comes the
 fight as the battle narrator tells it from the record resolved again: a headline unless
 its sentence is already in the summary or full narration. Blow by blow is shown first;
@@ -2112,7 +2114,7 @@ carries the turns the fight took (the lord drawing back behind his guard, his
 sentinel arriving, the tail broken, whose blow ended it).
 
 Inside a fight's telling every entity and term is a link: the headline, summary,
-blow by blow and each opened calculation. The narrator marks which words name a
+blow by blow and each calculation under its blow. The narrator marks which words name a
 combatant, a kind of creature, a piece of equipment, its maker, or a term of the
 rules (a status, wound, part, technique, gauge, stat, channel, tell, or an engine
 notion such as a graze) and says nothing about pages; the report decides what a
@@ -2139,9 +2141,9 @@ phrases, and gives local turns room for a named witness's reaction. The kept fig
 sheet includes how the sides met (with the recorded notice calculations and first
 moments behind its line), a tide strip, and causal gauge chips. Three inline changes
 are shown beside each step, followed by an overflow count. A sentence that says
-only that a gauge moved is left out of the telling until the reader ticks the box
-above it, and has no chip of its own; the full ledger remains available below,
-behind a disclosure that says how many changes it holds. A fight nobody turned,
+only that a gauge moved is left out of the telling and has no chip of its own; under each
+blow its calculation and what it caused are shown, with the changes to each combatant's gauges
+said in one line (`explain::fold_gauge_moves`). A fight nobody turned,
 with nothing recorded of anyone's heart, has no heart panel. Authored mechanic notes
 appear once per fight. Nerve rows show outlined greyscale start and end bars, low
 values with five pips and accumulated stress; per-step stress chips retain the
@@ -2199,7 +2201,7 @@ opens.
   named, and the last Registry posting (one list for towns that posted the same
   names) with the weeks each name has been posted. Under them is the crime ledger, which shows the reader acts no one in
   the world discovered. It is curated, not exhaustive: Wanted names, Thefts, Bribes and
-  accusations, and Duels and killings are each an open disclosure with a strip of
+  accusations, and Duels and killings are each a part with a strip of
   figures over every act of the kind, the five most notable as lines, and "and N more".
   Notable means the largest haul (col plus shop price of what was taken, then most
   witnesses) for thefts, the largest sum for bribes (refused offers included) and the
@@ -2245,11 +2247,11 @@ floor snapshots through that tab and none later.
 **A work record** (`q`, the player's id, `x` and the skill's; `report/craft.rs`)
 opens from someone's figures in a craft, in the player directory and on their own
 sheet: what they made that the run still holds, by kind and grade, each named
-piece a link. Work of the lowest grade is counted behind a disclosure and is not
+piece a link. Work of the lowest grade is listed after the rest and is not
 among anyone's best works; the directory includes every worker when sorted by
 that craft, including those whose best is the lowest grade.
 
-Prose says a thing in words and leaves its figures behind a disclosure or a
+Prose says a thing in words and leaves its figures to a table under it or a
 tooltip. Three drawings carry what lists did:
 
 - **Every life in small** (`report/lives.rs`): in a tab with a single floor snapshot,
@@ -2265,8 +2267,7 @@ tooltip. Three drawings carry what lists did:
 - **A death's last half day** is one strip above its chain: where they were as
   bands tinted by ground, their stress as a line, and a tick for each decision,
   the close call in the warning colour, ending at the death. Whether any of
-  those decisions was a near thing is said in a sentence; the table of them is
-  behind a disclosure.
+  those decisions was a near thing is said in a sentence; the table of them follows.
 
 A chronicle line says an injury as its part and wound and a goal or career in
 words. A fact is named as its kind and what it is about (`zone danger of West
@@ -2422,9 +2423,9 @@ changed. These are serialized disk costs, not resident allocation measurements.
 departures with reasons, dues, policy changes and movements of purse and store.
 The history page gives a card to each of the twelve largest companies still together
 with more than one member (who is in it, when it was founded, what its purse holds)
-and names the rest, ended or dwindled, behind a disclosure. Each opens a roster,
+and names the rest, ended or dwindled, in a line under them. Each opens a roster,
 address, holdings and chronological history: what happened to the company itself is
-in view, and the promises sworn to it wait behind a disclosure. A person's sheet
+told, and the promises sworn to it are counted. A person's sheet
 links every band they were of. These readers
 only reconstruct typed receipts and never advance a simulation.
 

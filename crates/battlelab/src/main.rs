@@ -23,10 +23,11 @@ Commands:
   sweep <SCENARIO> [--seeds <A..B>] [--json]
       Run every cell of a scenario over a seed range and count what happened. The range is
       inclusive and defaults to the scenario's own.
-  narrate <SCENARIO> [--seed <SEED>] [--tier <TIER>] [--viewpoint <VIEWPOINT>] [--explain] [--cell <CELL>]
+  narrate <SCENARIO> [--seed <SEED> | --seeds <A..B>] [--tier <TIER>] [--viewpoint <VIEWPOINT>] [--explain] [--cell <CELL>]
       Tell one fight as prose. --seed defaults to 1, --tier to full, --viewpoint to omniscient
       (or a combatant's scenario name), --cell to 0. --explain shows, after each sentence,
-      the template and evidence behind it.
+      the template and evidence behind it. --seeds tells every fight of an inclusive range, each
+      under a line naming its seed and followed by its headline, to read many fights in one go.
   coverage <SCENARIO> [--seeds <A..B>]
       Narrate a seed range and report what told which events, and what never spoke. The range
       is inclusive and defaults to the scenario's own.
@@ -83,7 +84,7 @@ enum Cmd {
     Run { scenario: String, seed: u64, recorder: String, cell: usize, out: Option<PathBuf> },
     Digests { seed: u64 },
     Sweep { scenario: String, seeds: Option<String>, json: bool },
-    Narrate { scenario: String, seed: u64, tier: String, viewpoint: String, explain: bool, cell: usize },
+    Narrate { scenario: String, seed: u64, seeds: Option<String>, tier: String, viewpoint: String, explain: bool, cell: usize },
     Coverage { scenario: String, seeds: Option<String> },
     Measure { scenarios: Vec<String>, seeds: Option<String>, detail: bool },
     Explain { scenario: String, seed: u64, event: u32, cell: usize },
@@ -150,7 +151,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             (Some("narrate"), Long("tier")) => tier = Some(text(&mut parser)?),
             (Some("narrate" | "html"), Long("viewpoint")) => viewpoint = Some(text(&mut parser)?),
             (Some("narrate"), Long("explain")) => explain = true,
-            (Some("sweep" | "coverage" | "measure"), Long("seeds")) => seeds = Some(text(&mut parser)?),
+            (Some("sweep" | "coverage" | "measure" | "narrate"), Long("seeds")) => seeds = Some(text(&mut parser)?),
             (Some("sweep" | "tournament"), Long("json")) => json = true,
             (Some("explain"), Long("event")) => event = Some(number(&mut parser, "--event")?),
             (Some("bench"), Long("fights")) => fights = Some(number(&mut parser, "--fights")?),
@@ -171,7 +172,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "run" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Run { scenario, seed, recorder: recorder_mode.unwrap_or_else(|| "log".to_owned()), cell, out } }
         "digests" => { positionals(values, [])?; Cmd::Digests { seed } }
         "sweep" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Sweep { scenario, seeds, json } }
-        "narrate" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Narrate { scenario, seed, tier: tier.unwrap_or_else(|| "full".to_owned()), viewpoint: viewpoint.unwrap_or_else(|| "omniscient".to_owned()), explain, cell } }
+        "narrate" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Narrate { scenario, seed, seeds, tier: tier.unwrap_or_else(|| "full".to_owned()), viewpoint: viewpoint.unwrap_or_else(|| "omniscient".to_owned()), explain, cell } }
         "coverage" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Coverage { scenario, seeds } }
         "measure" => Cmd::Measure { scenarios: values.into_iter().map(|value| value.string()).collect::<std::result::Result<Vec<_>, _>>()?, seeds, detail },
         "explain" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Explain { scenario, seed, event: required(event, "--event")?, cell } }
@@ -235,10 +236,20 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let result = sweep::run(&lab, scenario, seeds);
             if json { println!("{}", serde_json::to_string_pretty(&result)?); } else { print!("{}", sweep::text(&result)); }
         }
-        Cmd::Narrate { scenario, seed, tier, viewpoint, explain, cell } => {
+        Cmd::Narrate { scenario, seed, seeds, tier, viewpoint, explain, cell } => {
             let lab = Lab::load(&cli.sources)?;
-            let told = tell::Told::new(&lab, lab.scenario(&scenario)?, seed, cell)?;
-            print!("{}", tell::prose(&lab, &told, tell::tier(&tier)?, told.viewpoint(&viewpoint)?, explain));
+            if let Some(seeds) = seeds {
+                let (from, to) = sweep::parse_seeds(&seeds).map_err(|error| error.to_string())?;
+                for seed in from..=to {
+                    let told = tell::Told::new(&lab, lab.scenario(&scenario)?, seed, cell)?;
+                    println!("== {scenario} seed {seed}");
+                    println!("{}", tell::prose(&lab, &told, tell::Tier::Headline, told.viewpoint(&viewpoint)?, false).trim_end());
+                    print!("{}", tell::prose(&lab, &told, tell::tier(&tier)?, told.viewpoint(&viewpoint)?, explain));
+                }
+            } else {
+                let told = tell::Told::new(&lab, lab.scenario(&scenario)?, seed, cell)?;
+                print!("{}", tell::prose(&lab, &told, tell::tier(&tier)?, told.viewpoint(&viewpoint)?, explain));
+            }
         }
         Cmd::Coverage { scenario, seeds } => {
             let lab = Lab::load(&cli.sources)?;

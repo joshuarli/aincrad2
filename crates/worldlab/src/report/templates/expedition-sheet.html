@@ -84,12 +84,10 @@
 {% endif %}
 {# The route shows where everything happened; the log says each thing in words. #}
 {% if log %}
-    <details class="more">
-        <summary>The log, line by line ({{ log|length }})</summary>
-        <ol class="story" data-expedition-log>
-            {% for line in log %}<li data-line="{{ line.kind }}"><span class="day">{{ line.when }}</span>{{ line.told }}{% if line.fight %}<span class="fights">{{ line.fight }}</span>{% endif %}</li>{% endfor %}
-        </ol>
-    </details>
+    <h3>The log, line by line ({{ log|length }})</h3>
+    <ol class="story" data-expedition-log>
+        {% for line in log %}<li data-line="{{ line.kind }}"><span class="day">{{ line.when }}</span>{{ line.told }}{% if line.fight %}<span class="fights">{{ line.fight }}</span>{% endif %}</li>{% endfor %}
+    </ol>
 {% else %}
     <h3>The log</h3><p class="empty">Nothing the chronicle tells happened on it.</p>
 {% endif %}
