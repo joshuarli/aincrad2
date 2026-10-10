@@ -41,7 +41,7 @@ hashbrown = { version = "0.17.1", default-features = false, features = ["default
 # tools (native only)
 serde_json = "1"
 lexopt = "0.3"
-postgres = "0.19"
+postgres-protocol = { version = "0.6", default-features = false }
 # Presentation templates for history pages and battle narration.
 minijinja = { version = "3.0", default-features = false, features = ["builtins", "macros", "multi_template", "serde", "debug"] }
 mimalloc = "0.1.52"
