@@ -1180,6 +1180,11 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let (chorus, absorbed) = self.choruses();
                 for beat in reading.order.iter().filter(|id| !absorbed.contains(*id)).map(|id| chorus.get(id).unwrap_or(&reading.beats[*id as usize])) {
                     let before = sentences.len();
+                    // A rescue not told is still counted, so the one that is told later says how many there were.
+                    if beat.key == "stabilized" && beat.storylet.is_none() && let Some(Event { id, kind: EventKind::Stabilized { actor, by }, .. }) = reading.source.log.events.get(beat.lead) {
+                        self.stabilizations.entry((*actor, *by)).or_default().insert(*id);
+                        if beat.significance < text.line_threshold { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
+                    }
                     // A minor story (a habit read, a blow seen coming) is told once about each person it is first about; the same thing again adds nothing.
                     let cast = beat.storylet.filter(|_| beat.significance < text.promote_threshold).map(|story| (story, beat.features.actor));
                     if cast.is_some_and(|cast| minor_stories.contains(&cast)) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }

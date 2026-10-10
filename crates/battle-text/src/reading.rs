@@ -679,6 +679,14 @@ impl<'a> Reading<'a> {
             _ => false,
         }).collect();
         let flickers = sight_flickers(source);
+        // Of one person's rescues of another, the first and the last are told (the last says how many there were); those between are the count.
+        let middle_rescue: Vec<bool> = events.iter().enumerate().map(|(index, event)| match event.kind {
+            EventKind::Stabilized { actor, by } => {
+                let same = |other: &Event| matches!(other.kind, EventKind::Stabilized { actor: patient, by: rescuer } if (patient, rescuer) == (actor, by));
+                events[..index].iter().any(same) && events[index + 1..].iter().any(same)
+            }
+            _ => false,
+        }).collect();
         let stance_tag = source.pack.tag("stance");
         let is_stance = |status: StatusId| stance_tag.is_some_and(|tag| source.pack.statuses[status.index()].tags.contains(&tag));
         for beat in &mut self.beats {
@@ -702,6 +710,7 @@ impl<'a> Reading<'a> {
                     // carries the figures; it is a moment of its own only where something was decided.
                     EventKind::Deed { kind, actor, target } if !decides(index, kind, Some(actor), Some(target)) => base / 2,
                     EventKind::Routed { .. } if quiet_rout[index] => 0,
+                    EventKind::Stabilized { .. } if middle_rescue[index] => base / 4,
                     // Two sides meeting with neither a step ahead of the other is what the fight's first sentence already says.
                     EventKind::Opening { kind: a2_battle::tempo::Meeting::Meeting, .. } => base / 4,
                     // The first form a creature takes is how it came, not a turn; and a turn the fight's script tells in its own words needs no second telling.
