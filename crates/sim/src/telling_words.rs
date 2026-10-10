@@ -137,12 +137,18 @@ impl World {
             ChronicleDomain::Commitment => Some(self.promise_words(CommitmentId(u32::try_from(raw).ok()?))),
             ChronicleDomain::Goal => self.content.goals.get(index).map(|goal| self.told_word(&format!("goal-{}", goal.name)).map_or_else(|| goal.name.clone(), str::to_owned)),
             ChronicleDomain::Career => self.content.careers.get(index).map(|career| self.told_word(&format!("career-{}", career.name)).map_or_else(|| career.name.clone(), str::to_owned)),
-            ChronicleDomain::Method => self.content.methods.get(index).map(|method| method.says.clone()),
+            // Past the monsters, the bosses and the few ways to die outside a fight, a cause is a person's blow.
+            ChronicleDomain::DeathCause => match index.checked_sub(self.content.monsters.len() + self.content.bosses.len() + a2_content::runtime::DEATHS_OUTSIDE_A_FIGHT.len()) {
+                Some(killer) => self.players.get(killer).map(|killer| format!("{}'s blow", self.player_name(killer.id))),
+                None => self.content.domain_word(domain, index),
+            },
+            ChronicleDomain::Method =>self.content.methods.get(index).map(|method| method.says.clone()),
             ChronicleDomain::Deed | ChronicleDomain::Fortune => self.content.domain_word(domain, index).map(|sentence| as_phrase(&sentence)),
             // A small wonder is its title and what it was like, and what it was like ends where a sentence goes on.
             ChronicleDomain::Moment => self.content.moments.get(index).map(|moment| format!("\"{}\": {}", moment.title, moment.describe.trim_end_matches('.'))),
             // A name kept as an identifier, and a trait's title, are said as the words they are inside a sentence.
-            ChronicleDomain::Trap | ChronicleDomain::HiddenRoom | ChronicleDomain::Chest => self.content.domain_word(domain, index).map(|name| name.replace('-', " ").trim_start_matches("the ").to_owned()),
+            ChronicleDomain::Chest => self.content.chests.get(index).map(|chest| crate::life::making::chest_words(&self.content, chest.id)),
+            ChronicleDomain::Trap | ChronicleDomain::HiddenRoom => self.content.domain_word(domain, index).map(|name| name.replace('-', " ")),
             ChronicleDomain::Trait => self.content.domain_word(domain, index).map(|title| title.to_lowercase()),
             _ => self.content.domain_word(domain, index),
         }

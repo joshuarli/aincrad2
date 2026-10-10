@@ -1,6 +1,6 @@
 pack "telling"
 
-sentence "death" "{who} died in {loc} from {cause}. In this death game there is no respawn, only another name for the Monument of Life: {reasons}." stakes=1500 family="death"
+sentence "death" "{who} died in {loc} from {cause}. In this death game there is no respawn, only another name for the Monument of Life: {reasons}." stakes=1500 family="death" unsaid="danger,believed-danger"
 sentence "death-2" "{who} did not come back from {loc}. It was {cause}: {reasons}."
 sentence "death-3" "{who} was lost to {cause} in {loc}: {reasons}."
 sentence "death-4" "{cause} killed {who} in {loc}: {reasons}."

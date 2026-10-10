@@ -365,6 +365,21 @@ mod tests {
     }
 
     #[test]
+    fn a_death_names_its_cause_in_every_wording_whoever_dealt_it() {
+        let (content, world) = two_people();
+        let past_the_fight = content.monsters.len() + content.bosses.len() + a2_content::runtime::DEATHS_OUTSIDE_A_FIGHT.len();
+        let cause = |value: usize, id: u32| sentence(&world, &of_kind(&content, "death", id, 10, &[0], i32::try_from(value).unwrap()), &[]);
+        for wording in 0..5 {
+            let by_a_person = cause(past_the_fight + 1, wording);
+            assert!(by_a_person.contains("Riku Sasaki's blow") && !by_a_person.contains("player "), "{by_a_person}");
+            let by_a_wound = cause(content.monsters.len() + content.bosses.len() + 1, wording);
+            assert!(by_a_wound.contains("bleeding out"), "{by_a_wound}");
+            let by_a_monster = cause(0, wording);
+            assert!(by_a_monster.contains(&content.monsters[0].name), "{by_a_monster}");
+        }
+    }
+
+    #[test]
     fn a_gain_and_a_loss_are_told_in_their_own_words_and_a_missing_part_leaves_no_gap() {
         let (content, world) = two_people();
         let trait_name = content.traits[0].title.to_lowercase();

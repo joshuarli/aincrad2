@@ -88,7 +88,7 @@ impl Fault {
     pub fn from_value(value:i32)->Option<Self> {Self::ALL.into_iter().find(|fault|fault.value()==value)}
 }
 /// A chest as it is told: its name is written as an id, so it is said as the words the id is made of.
-pub fn chest_words(content:&Content,chest:ChestId)->String {format!("the {}",content.chests[chest.index()].name.replace('-'," "))}
+pub fn chest_words(content:&Content,chest:ChestId)->String {let words=content.chests[chest.index()].name.replace('-'," ");if words.starts_with("the ") {words} else {format!("the {words}")}}
 /// A recipe as it is told: by the thing it makes, since its own name is only an id.
 pub fn recipe_words(content:&Content,recipe:RecipeId)->&str {
     match content.recipes[recipe.index()].makes {a2_content::Made::Item(kind)=>&content.items[kind.index()].name,a2_content::Made::Part(part)=>part.name(),a2_content::Made::Tempering {..}=>"tempering"}

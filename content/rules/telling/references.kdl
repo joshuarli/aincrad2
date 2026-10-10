@@ -49,7 +49,7 @@ template "fact-tavern-standing" { text "what the tavern at {a} is known for" }
 template "fact-tavern-guild" { text "which band keeps the tavern at {a}" }
 template "fact-stock-price" { text "what stock costs at {a}" }
 template "fact-key-source" { text "where {a} is to be had" }
-template "fact-chest-unopened" { text "whether the {a} is still shut" }
+template "fact-chest-unopened" { text "whether {a} is still shut" }
 template "fact-hidden-water" { text "whether {a} lies hidden" }
 template "fact-fish-rises" { text "whether fish rise to {b} at {a}" }
 template "fact-location-exists" { text "the way to {a}" }

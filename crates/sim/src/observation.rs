@@ -295,7 +295,7 @@ impl World {
     /// role, item, promise, fact or second number when the event recorded it. `{>name words}`
     /// and `{<name words}` are kept for a number above and below zero, so that a gain and a
     /// loss are not told in one breath. A clause may hold clauses of its own.
-    fn optional_clauses(sentence:&str,kind:&a2_content::ChronicleKindDef,event:&ChronicleEvent)->String {
+    pub fn optional_clauses(sentence:&str,kind:&a2_content::ChronicleKindDef,event:&ChronicleEvent)->String {
         let mut rest=sentence;let mut text=String::with_capacity(rest.len());
         while let Some(open)=["{?","{!","{<","{>"].iter().filter_map(|opener|rest.find(opener)).min() {
             text.push_str(&rest[..open]);

@@ -85,7 +85,8 @@ impl<'a> Ctx<'a> {
         // Why someone did it is the decision trace's to say; a work is told without it.
         let plain=||escape(&a2_analysis::history::sentence(&saved.world,event,&[]));
         let Some(sentence)=saved.world.telling.sentence_for(event.kind,event.id.0) else {return plain();};
-        let template=a2_analysis::history::without_reasons(sentence);
+        // The clauses a sentence keeps or drops for what the event recorded are settled before its tokens are read.
+        let template=a2_sim::World::optional_clauses(&a2_analysis::history::without_reasons(sentence),&content.chronicle_kinds[event.kind.index()],event);
         let (mut out,mut rest)=(String::new(),template.as_str());
         while let Some(open)=rest.find('{') {
             out.push_str(&escape(&rest[..open]));
@@ -163,6 +164,12 @@ impl<'a> Ctx<'a> {
             // An injury is recorded as one number for the part and the wound; it is said as both.
             "injury"=>escape(&a2_sim::bridge::injury_words(&saved.battle,event.value)),
             "reasons"=>String::new(),
+            // A number without its sign, for a clause that has already said which way it went.
+            unsigned if unsigned.starts_with('+')=>match schema.fields.iter().find(|field|field.name==unsigned[1..])?.slot {
+                ChronicleFieldSlot::Value=>event.value.unsigned_abs().to_string(),
+                ChronicleFieldSlot::Second=>event.second?.unsigned_abs().to_string(),
+                _=>return None,
+            },
             "value"=>event.value.to_string(),
             _=>typed(field?.value_type,event.value),
         })
