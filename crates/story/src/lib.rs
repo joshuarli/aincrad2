@@ -18,7 +18,7 @@ mod tests;
 
 pub use build::{HistoryLine, Program, ToldLine};
 pub use card::{CardPlan, Guard, OutcomeAt, Part, PlannedWhy, StageWhat};
-pub use episode::{CardBeat, CardSegs, CardWhy, Facts, Record, Seg, plain};
+pub use episode::{CardBeat, CardSegs, CardWhy, Facts, Record, Seg, Standing, plain};
 pub use model::*;
 pub use recognize::{WhyNot, recognise};
 
@@ -31,7 +31,7 @@ impl core::fmt::Display for StoryError {
 }
 impl std::error::Error for StoryError {}
 
-pub const STORY_FORMAT: u32 = 7;
+pub const STORY_FORMAT: u32 = 9;
 const STORY_MAGIC: [u8; 4] = *b"A2ST";
 
 impl StoryPack {

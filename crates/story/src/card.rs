@@ -22,6 +22,8 @@ pub enum StageWhat {
     Count,
     FirstDay,
     LastDay,
+    /// How many days a folded stage's events run over, first day to last counted: "four days".
+    Span,
     /// The recorded reasons of the event; a motive line reads them and no other line may.
     Reasons,
     /// A field of the event, by its place in the stage's field list.
@@ -89,7 +91,7 @@ impl Compiler<'_> {
         let source = self.source;
         if words.title.is_empty() || words.lead.is_empty() { return fail("an episode needs a title and a lead".into()); }
         let index_of = |name: &str| source.stages.iter().position(|stage| stage.name == name).ok_or_else(|| StoryError(format!("names unknown stage `{name}`")));
-        let trigger = source.stages.len() - 1;
+        let trigger = self.core;
         let compile = |text: &str, slot: Slot, guards: Vec<Guard>, stages: &mut [Stage]| -> Result<Vec<Part>, StoryError> {
             self.parts(text, slot, guards, roles, stages).map_err(|error| StoryError(format!("{}: `{text}`", error.0)))
         };
@@ -132,9 +134,15 @@ impl Compiler<'_> {
                 OutcomeWhen::Open => (OutcomeAt::Open, Vec::new()),
             };
             if outcomes.iter().any(|(known, _)| *known == at) { return fail("tells one ending twice".into()); }
-            if !matches!(at, OutcomeAt::Stage(_)) { return fail("tells a lapsed or open ending, which needs a stage after the core to wait for".into()); }
+            if !matches!(at, OutcomeAt::Stage(_)) && !source.stages[trigger + 1..].iter().any(|stage| words.outcomes.iter().any(|outcome| outcome.when == OutcomeWhen::Stage(stage.name.clone()))) {
+                return fail("tells a lapsed or open ending, which needs a stage after the core with an ending of its own to wait for".into());
+            }
             let slot = Slot::Outcome(match at { OutcomeAt::Stage(stage) => stage, _ => trigger });
             outcomes.push((at, compile(&outcome.text, slot, guards, stages)?));
+        }
+        let awaits = outcomes.iter().any(|(at, _)| matches!(at, OutcomeAt::Stage(stage) if *stage > trigger));
+        if awaits && !(outcomes.iter().any(|(at, _)| *at == OutcomeAt::Lapsed) && outcomes.iter().any(|(at, _)| *at == OutcomeAt::Open)) {
+            return fail("awaits something after its core and so says how it stands while it is open and when it lapsed: write both a `lapsed` and an `open` outcome".into());
         }
         outcomes.sort_by_key(|(at, _)| match at { OutcomeAt::Stage(stage) => *stage, _ => usize::MAX });
         let dek = words.dek.as_deref().map(|text| compile(text, Slot::Dek, Vec::new(), stages)).transpose().map_err(|error| StoryError(format!("dek {}", error.0)))?;
@@ -203,7 +211,6 @@ impl Compiler<'_> {
     fn may_lack(&self, stage: usize) -> bool { self.source.stages[stage].optional }
 
     fn token(&self, token: &str, slot: Slot, guards: &[Guard], roles: &[Role], stages: &mut [Stage]) -> Result<Part, StoryError> {
-        let trigger = self.source.stages.len() - 1;
         let told_stage = |stage: usize| -> Result<(), StoryError> {
             if self.may_lack(stage) && !guards.contains(&Guard::Stage(stage)) { return fail(format!("reads stage `{}`, which may be absent: write it inside {{?{}|…}}", self.source.stages[stage].name, self.source.stages[stage].name)); }
             Ok(())
@@ -239,10 +246,11 @@ impl Compiler<'_> {
                 "sentence" => StageWhat::Sentence,
                 "time-of-day" => StageWhat::TimeOfDay,
                 "day" => StageWhat::Day,
-                "count" | "first-day" | "last-day" if !folded => return fail(format!("`{{{token}}}` counts a stage that is not `many`")),
+                "count" | "first-day" | "last-day" | "span" if !folded => return fail(format!("`{{{token}}}` counts a stage that is not `many`")),
                 "count" => StageWhat::Count,
                 "first-day" => StageWhat::FirstDay,
                 "last-day" => StageWhat::LastDay,
+                "span" => StageWhat::Span,
                 "reasons" => {
                     if !matches!(slot, Slot::Why(WhyKind::Motive, _)) { return fail("`.reasons` belongs to a motive line".into()); }
                     StageWhat::Reasons
@@ -266,13 +274,17 @@ impl Compiler<'_> {
                 if self.may_lack(stage) && !guards.contains(&Guard::Roster(index)) && !guards.contains(&Guard::Stage(stage)) { return fail(format!("roster `{token}` may be empty: write it inside {{?{token}|…}}")); }
                 return Ok(Part::Roster(index));
             }
-            if role.optional && !guards.contains(&Guard::Variable(role.variable)) { return fail(format!("role `{token}` is optional: write it inside {{?{token}|…}}")); }
+            if role.optional && !guards.contains(&Guard::Variable(role.variable)) && !self.told_by_its_stage(role.variable, guards) { return fail(format!("role `{token}` is optional: write it inside {{?{token}|…}}")); }
             return Ok(Part::Variable(role.variable));
         }
         let variable = self.variables.iter().position(|(known, _)| known == token).filter(|variable| self.binders_known(*variable)).ok_or_else(|| StoryError(format!("has unknown token `{{{token}}}`")))?;
-        if self.firm_binders[variable].is_none() && !guards.contains(&Guard::Variable(variable)) { return fail(format!("`{{{token}}}` may be unbound: write it inside {{?{token}|…}}")); }
-        let _ = trigger;
+        if self.firm_binders[variable].is_none() && !guards.contains(&Guard::Variable(variable)) && !self.told_by_its_stage(variable, guards) { return fail(format!("`{{{token}}}` may be unbound: write it inside {{?{token}|…}}")); }
         Ok(Part::Variable(variable))
+    }
+
+    /// Whether a line is guarded by the stage that binds the variable: where that stage was found, the variable is there.
+    fn told_by_its_stage(&self, variable: usize, guards: &[Guard]) -> bool {
+        self.binding[variable].iter().any(|stage| guards.contains(&Guard::Stage(*stage)))
     }
 
     fn binders_known(&self, variable: usize) -> bool { !self.binding[variable].is_empty() }

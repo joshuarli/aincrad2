@@ -49,7 +49,7 @@ impl Parser<'_> {
         }
         let arity_fits = match name.as_str() {
             "and" | "or" => args.len() >= 2,
-            name if COMPARISONS.contains(&name) => args.len() == 2,
+            name if COMPARISONS.contains(&name) || name == "member" => args.len() == 2,
             // `not`, and every content table.
             _ => args.len() == 1,
         };

@@ -12,8 +12,8 @@ use std::collections::BTreeMap;
 use a2_base::{calibration::storytelling as tuning, fixed::mul_div, ids::{EventId, PlayerId}};
 use a2_content::{ChronicleDomain, Content};
 use a2_sim::World;
-use a2_story::{CardSegs, Facts, Form, Program, Seg, StoryError, StoryMatch, Value, WhyKind};
-use crate::{history, notability::{self, Reckoning}, stories::{Teller, Typist}, told::Told};
+use a2_story::{CardSegs, Facts, Form, Program, Seg, Standing, StoryError, StoryMatch, Value, WhyKind};
+use crate::{history, notability::{self, Reckoning}, stories::{Reader, Teller}, told::Told};
 
 /// Where a card stands in the list: the top few lead the front page and have chapters, the next have chapters, the next
 /// are a line each in what else was said, and the rest are told only in lives and the people index.
@@ -64,6 +64,8 @@ pub struct Card {
     pub feels: Vec<CardBeat>,
     pub whys: Vec<CardWhy>,
     pub outcome: Option<Told>,
+    /// Whether what the card awaits after its core had come, was still awaited within its horizon, or had not come in time.
+    pub standing: Standing,
     /// What the record lacks to say why, when no reason was given.
     pub gap: Option<String>,
     pub people: Vec<PlayerId>,
@@ -158,10 +160,10 @@ fn told(teller: &Teller<'_>, segs: &[Seg], motive: &dyn Fn(EventId) -> Option<To
     Some(told)
 }
 
-fn card_of(teller: &Teller<'_>, typist: &Typist<'_>, reckoning: &Reckoning, index: usize, matched: &StoryMatch, motive: &dyn Fn(EventId) -> Option<Told>) -> Card {
+fn card_of(teller: &Teller<'_>, reader: &Reader<'_>, reckoning: &Reckoning, index: usize, matched: &StoryMatch, motive: &dyn Fn(EventId) -> Option<Told>) -> Card {
     let program = teller.program;
     let world = teller.world;
-    let facts = Facts { program, pattern: matched.pattern, matched, record: typist, visible: u32::try_from(world.chronicle.len()).expect("a chronicle fits its ids"), as_of: world.time };
+    let facts = Facts::new(program, matched.pattern, matched, reader, u32::try_from(world.chronicle.len()).expect("a chronicle fits its ids"), world.time);
     let segs: CardSegs = facts.card();
     let say = |segs: &[Seg]| told(teller, segs, motive);
     let whys: Vec<CardWhy> = segs.whys.iter().filter_map(|why| Some(CardWhy { kind: why.kind, event: why.event, told: say(&why.segs)? })).collect();
@@ -181,7 +183,7 @@ fn card_of(teller: &Teller<'_>, typist: &Typist<'_>, reckoning: &Reckoning, inde
         title: say(&segs.title).unwrap_or_default(), lead: say(&segs.lead).unwrap_or_default(),
         dek: segs.dek.as_deref().and_then(say),
         beats: beat(&segs.beats), feels: beat(&segs.feels), whys,
-        outcome: segs.outcome.as_deref().and_then(say), gap,
+        outcome: segs.outcome.as_deref().and_then(say), standing: segs.standing, gap,
         people, events,
         score: Score { events: worth.iter().take(12).sum(), rarity: 0, phases, explained, total: 0 },
     }
@@ -191,10 +193,10 @@ fn card_of(teller: &Teller<'_>, typist: &Typist<'_>, reckoning: &Reckoning, inde
 /// is not told. `motive` gives the reasons recorded for an event, or nothing where it records none.
 pub fn rank(program: &Program, world: &World, content: &Content, reckoning: &Reckoning, matches: &[StoryMatch], motive: &dyn Fn(EventId) -> Option<Told>) -> Result<Ranked, StoryError> {
     let teller = Teller { program, world, content };
-    let typist = Typist::new(world, content, program)?;
+    let reader = Reader::new(world, content, program)?;
     let mut cards: Vec<Card> = matches.iter().enumerate()
         .filter(|(_, matched)| !matched.repeat && program.has_card(matched.pattern) && program.form(matched.pattern) != Form::Habit && matched.completed.index() < world.chronicle.len())
-        .map(|(index, matched)| card_of(&teller, &typist, reckoning, index, matched, motive)).collect();
+        .map(|(index, matched)| card_of(&teller, &reader, reckoning, index, matched, motive)).collect();
     // How common an episode of this storylet is in this world decides how much its authored weight is worth.
     let limit = notability::rare_limit(world.players.len());
     let mut times = BTreeMap::<u16, i64>::new();

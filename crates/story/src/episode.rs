@@ -3,7 +3,7 @@
 //! chronicle's own sentence, with a decision's reasons).
 
 use a2_base::{SimTime, ids::EventId, prose::number_word};
-use crate::{build::{Pattern, Program, Stage}, card::*, model::*, recognize::read};
+use crate::{build::{CAUSE_DEPTH, Pattern, Program, Stage}, card::*, model::*, recognize::{bind_event, bind_pairs, eval, field_of}};
 
 /// A piece of a told line.
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -20,17 +20,37 @@ pub enum Seg {
 /// Reads events by id. The story crate never holds the chronicle; whoever tells a card does, and answers here.
 pub trait Record {
     fn event(&self, id: EventId) -> Event;
+    /// The recorded direct causes of an event.
+    fn causes(&self, id: EventId) -> Vec<EventId>;
+    /// The events of these kinds recorded after one event and no later than a moment, among those with an id below `visible`, earliest
+    /// first. A stage read forward is awaited only within its horizon, so the window is short.
+    fn later(&self, kinds: &[KindId], after: EventId, until: SimTime, visible: u32) -> Vec<Event>;
+}
+
+/// How an episode stood at the moment it is told, by what was awaited after its core.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Standing {
+    /// Nothing is awaited, or what was awaited has come.
+    Settled,
+    /// What is awaited has not come, and its horizon has not yet passed.
+    Open,
+    /// What was awaited did not come within its horizon.
+    Lapsed,
 }
 
 /// Everything told of one match as of one moment: the events that had happened by then and the time it was.
 pub struct Facts<'a> {
-    pub program: &'a Program,
-    pub pattern: u16,
-    pub matched: &'a StoryMatch,
-    pub record: &'a dyn Record,
+    program: &'a Program,
+    pattern: u16,
+    matched: &'a StoryMatch,
+    record: &'a dyn Record,
     /// Events with an id below this had happened.
-    pub visible: u32,
-    pub as_of: SimTime,
+    visible: u32,
+    as_of: SimTime,
+    /// The match's variables, and the ones a stage after the core bound when it was read.
+    values: Vec<Option<Value>>,
+    /// The events each stage after the core found, with the value its roster variable took there.
+    ahead: Vec<Vec<(EventId, Option<Value>)>>,
 }
 
 /// A stage told as a stage.
@@ -54,18 +74,104 @@ pub struct CardSegs {
     pub gap: Option<String>,
     /// The phases of the stages that were found.
     pub phases: Vec<Phase>,
+    pub standing: Standing,
 }
 
-impl Facts<'_> {
+impl<'a> Facts<'a> {
+    /// Everything told of one match as of one moment. The stages after the core are read from the record now: the events that had
+    /// happened by then and fall within their horizons, so a tab told earlier finds less.
+    pub fn new(program: &'a Program, pattern: u16, matched: &'a StoryMatch, record: &'a dyn Record, visible: u32, as_of: SimTime) -> Self {
+        let plan = program.pattern_plan(pattern);
+        let mut facts = Self { program, pattern, matched, record, visible, as_of, values: matched.values.clone(), ahead: vec![Vec::new(); plan.forward.len()] };
+        facts.read_ahead();
+        facts
+    }
+
+    /// Whether `earlier` is among the causes of `event`, within the links a `because` may cross.
+    fn caused_by(&self, event: EventId, earlier: &[EventId], deep: bool) -> bool {
+        let mut frontier = vec![event];
+        let mut seen = vec![event];
+        for _ in 0..(if deep { CAUSE_DEPTH } else { 1 }) {
+            let mut next = Vec::new();
+            for at in frontier {
+                for cause in self.record.causes(at) {
+                    if earlier.contains(&cause) { return true; }
+                    if !seen.contains(&cause) { seen.push(cause); next.push(cause); }
+                }
+            }
+            if next.is_empty() { break; }
+            frontier = next;
+        }
+        false
+    }
+
+    fn read_ahead(&mut self) {
+        let program = self.program;
+        let pattern = program.pattern_plan(self.pattern);
+        if pattern.forward.is_empty() { return; }
+        let core = pattern.stages.len() - 1;
+        let core_event = self.matched.completed;
+        let core_time = self.record.event(core_event).time;
+        for (at, forward) in pattern.forward.iter().enumerate() {
+            let stage = &forward.stage;
+            // What had not yet happened at the moment told cannot have been awaited.
+            let until = SimTime(core_time.0.saturating_add(stage.horizon_minutes.expect("a stage after the core has a horizon")).min(self.as_of.0));
+            let mut entries: Vec<(EventId, Option<Value>)> = Vec::new();
+            let mut fresh: Option<Vec<Option<Value>>> = None;
+            // A stage that must follow one that was not found is not found either.
+            let held: Vec<Vec<(EventId, Option<Value>)>> = forward.links.iter().map(|link| self.entries(link.earlier)).collect();
+            if held.iter().all(|earlier| !earlier.is_empty()) {
+                for event in self.record.later(&stage.kinds, core_event, until, self.visible) {
+                    let holds = forward.links.iter().zip(&held).all(|(link, earlier)| {
+                        let ids: Vec<EventId> = earlier.iter().map(|(id, _)| *id).collect();
+                        let before = self.record.event(ids[0]).time;
+                        match link.kind {
+                            LinkKind::After => event.time.0 >= before.0.saturating_add(link.minutes),
+                            LinkKind::Within => event.time.0 <= before.0.saturating_add(link.minutes),
+                            LinkKind::DirectlyBecause => self.caused_by(event.id, &ids, false),
+                            LinkKind::Because => self.caused_by(event.id, &ids, true),
+                        }
+                    });
+                    if !holds { continue; }
+                    let mut envs = vec![self.values.clone()];
+                    for bind in &stage.binds { envs = bind_event(stage, bind, &event, envs); }
+                    if !stage.pairs.is_empty() { envs = bind_pairs(stage, &event, envs); }
+                    let own = at + core + 1;
+                    envs.retain(|env| forward.filters.iter().all(|filter| eval(&program.tables, filter, env, &|name, field| {
+                        let name = name.expect("a filter of a stage after the core reads stages");
+                        if name == own { return field_of(stage, field, &event); }
+                        let (id, _) = self.entries(name).into_iter().next()?;
+                        field_of(&pattern.stages[name], field, &self.record.event(id))
+                    }) == Some(Value::Bool(true))));
+                    for env in envs {
+                        if fresh.is_none() { fresh = Some(env.clone()); }
+                        entries.push((event.id, stage.roster.and_then(|variable| env[variable].clone())));
+                    }
+                    if !stage.many && !entries.is_empty() { break; }
+                }
+            }
+            if let Some(env) = fresh {
+                // What this stage alone bound is now known, but for the roster, which has a value for each event.
+                for (variable, value) in env.into_iter().enumerate() {
+                    if self.values[variable].is_none() && stage.roster != Some(variable) { self.values[variable] = value; }
+                }
+            }
+            self.ahead[at] = entries;
+        }
+    }
+
     fn pattern(&self) -> &Pattern { self.program.pattern_plan(self.pattern) }
     fn plan(&self) -> &CardPlan { self.pattern().card.as_ref().expect("only a storylet with an episode is told as a card") }
     fn glue(&self) -> &Glue { &self.program.definition.glue }
 
     /// The events of a stage that had happened, earliest first, each with the value of its roster variable.
     pub fn entries(&self, stage: usize) -> Vec<(EventId, Option<Value>)> {
-        let mut entries: Vec<(EventId, Option<Value>)> = match self.matched.folds.iter().find(|fold| usize::from(fold.stage) == stage) {
-            Some(fold) => fold.entries.clone(),
-            None => self.matched.stage_events.get(stage).copied().flatten().map(|event| (event, None)).into_iter().collect(),
+        let core = self.pattern().stages.len();
+        let mut entries: Vec<(EventId, Option<Value>)> = if stage >= core { self.ahead[stage - core].clone() } else {
+            match self.matched.folds.iter().find(|fold| usize::from(fold.stage) == stage) {
+                Some(fold) => fold.entries.clone(),
+                None => self.matched.stage_events.get(stage).copied().flatten().map(|event| (event, None)).into_iter().collect(),
+            }
         };
         entries.retain(|(event, _)| event.0 < self.visible);
         let mut keyed: Vec<_> = entries.into_iter().map(|entry| (self.record.event(entry.0).time, entry)).collect();
@@ -94,7 +200,7 @@ impl Facts<'_> {
         for role in &self.pattern().roles {
             match role.stage {
                 Some(stage) => cast.extend(self.entries(stage).into_iter().filter_map(|(_, value)| value)),
-                None => cast.extend(self.matched.values[role.variable].clone()),
+                None => cast.extend(self.values[role.variable].clone()),
             }
         }
         cast.sort();
@@ -106,7 +212,7 @@ impl Facts<'_> {
 
     /// Every event the card rests on that had happened, each once, in id order.
     pub fn events(&self) -> Vec<EventId> {
-        let mut events: Vec<EventId> = (0..self.pattern().stages.len()).flat_map(|stage| self.entries(stage)).map(|(event, _)| event).collect();
+        let mut events: Vec<EventId> = (0..self.pattern().stages.len() + self.pattern().forward.len()).flat_map(|stage| self.entries(stage)).map(|(event, _)| event).collect();
         events.sort();
         events.dedup();
         events
@@ -116,7 +222,7 @@ impl Facts<'_> {
 
     fn guarded(&self, guard: &Guard) -> bool {
         match guard {
-            Guard::Variable(variable) => self.matched.values[*variable].is_some(),
+            Guard::Variable(variable) => self.values[*variable].is_some(),
             Guard::Roster(role) => !self.roster(*role).0.is_empty(),
             Guard::Stage(stage) => self.present(*stage),
             Guard::Again(stage) => self.entries(*stage).len() > 1,
@@ -124,11 +230,33 @@ impl Facts<'_> {
         }
     }
 
+    fn stage(&self, stage: usize) -> &Stage {
+        let pattern = self.pattern();
+        pattern.stages.get(stage).unwrap_or_else(|| &pattern.forward[stage - pattern.stages.len()].stage)
+    }
+
+    /// The moment after which what a stage after the core awaits can no longer come, when an ending depends on one.
+    fn awaited_until(&self) -> Option<SimTime> {
+        let core = self.pattern().stages.len();
+        let core_time = self.record.event(self.matched.completed).time;
+        self.plan().outcomes.iter().filter_map(|(at, _)| match at { OutcomeAt::Stage(stage) if *stage >= core => self.stage(*stage).horizon_minutes, _ => None }).max()
+            .map(|horizon| SimTime(core_time.0.saturating_add(horizon)))
+    }
+
+    /// What was awaited after the core, as of now: nothing, or it came, or it has not yet and may, or it did not and cannot.
+    pub fn standing(&self) -> Standing {
+        let core = self.pattern().stages.len();
+        let came = self.plan().outcomes.iter().any(|(at, _)| matches!(at, OutcomeAt::Stage(stage) if *stage >= core && self.present(*stage)));
+        match self.awaited_until() {
+            Some(until) if !came => if self.as_of <= until { Standing::Open } else { Standing::Lapsed },
+            _ => Standing::Settled,
+        }
+    }
+
     /// A field of a stage's event.
     fn field(&self, stage: usize, field: usize, event: EventId) -> Option<Value> {
         let event = self.record.event(event);
-        let stage: &Stage = &self.pattern().stages[stage];
-        read(&event, stage.fields[field].2[stage.kinds.iter().position(|kind| *kind == event.kind).unwrap_or(0)])
+        field_of(self.stage(stage), field, &event)
     }
 
     fn list(&self, values: Vec<Value>, more: usize, segs: &mut Vec<Seg>) {
@@ -151,7 +279,7 @@ impl Facts<'_> {
         for part in parts {
             match part {
                 Part::Text(text) => segs.push(Seg::Text(text.clone())),
-                Part::Variable(variable) => if let Some(value) = &self.matched.values[*variable] { segs.push(Seg::Value(value.clone())); },
+                Part::Variable(variable) => if let Some(value) = &self.values[*variable] { segs.push(Seg::Value(value.clone())); },
                 Part::Roster(role) => { let (values, more) = self.roster(*role); self.list(values, more, segs); }
                 Part::Stage(stage, what) => self.say_stage(*stage, *what, segs),
                 Part::Counted(stage, singular, plural) => {
@@ -183,6 +311,10 @@ impl Facts<'_> {
             StageWhat::Day => segs.push(Seg::Text(first.time.day().to_string())),
             StageWhat::Count => segs.push(Seg::Text(number_word(entries.len()))),
             StageWhat::FirstDay => segs.push(Seg::Text(first.time.day().to_string())),
+            StageWhat::Span => {
+                let days = entries.iter().map(|(event, _)| self.day(*event)).max().unwrap_or(0) - first.time.day() + 1;
+                segs.push(Seg::Text(if days == 1 { self.glue().one_day.clone() } else { self.glue().days.replace("{n}", &number_word(days as usize)) }));
+            }
             StageWhat::LastDay => segs.push(Seg::Text(entries.iter().map(|(event, _)| self.day(*event)).max().unwrap_or(0).to_string())),
             StageWhat::Field(field) => match self.field(stage, field, *event) {
                 Some(Value::Number(number)) => segs.push(Seg::Text(number.to_string())),
@@ -197,14 +329,18 @@ impl Facts<'_> {
         let plan = self.plan();
         let pattern = self.pattern();
         let tell = |parts: &[Part], outcome: Option<&[Seg]>| { let mut segs = Vec::new(); self.say(parts, outcome, &mut segs); segs };
-        // The ending reached is the latest stage found that has one.
-        let outcome = plan.outcomes.iter().rev().find(|(at, _)| matches!(at, OutcomeAt::Stage(stage) if self.present(*stage))).map(|(_, parts)| tell(parts, None));
+        // The ending reached is the latest stage found that has one; failing that, what was awaited has not come yet, or never came.
+        let standing = self.standing();
+        let outcome = plan.outcomes.iter().rev().find(|(at, _)| matches!(at, OutcomeAt::Stage(stage) if self.present(*stage)))
+            .or_else(|| plan.outcomes.iter().find(|(at, _)| matches!((at, standing), (OutcomeAt::Open, Standing::Open) | (OutcomeAt::Lapsed, Standing::Lapsed)))).map(|(_, parts)| tell(parts, None))
+            // An ending whose words were all in spans that were not kept says nothing, and is no ending.
+            .filter(|segs| segs.iter().any(|seg| !matches!(seg, Seg::Text(text) if text.is_empty())));
         let beat = |(stage, parts): &(usize, Vec<Part>)| self.earliest(*stage).map(|event| CardBeat { stage: *stage, event, segs: tell(parts, None) });
         let whys: Vec<CardWhy> = plan.whys.iter().filter_map(|why| {
             let from = why.from.expect("a reason has its stage");
             self.earliest(from).map(|event| CardWhy { kind: why.kind, from, event, segs: tell(&why.parts, None) })
         }).collect();
-        let mut phases: Vec<Phase> = pattern.stages.iter().enumerate().filter(|(index, _)| self.present(*index)).filter_map(|(_, stage)| stage.phase).collect();
+        let mut phases: Vec<Phase> = (0..pattern.stages.len() + pattern.forward.len()).filter(|index| self.present(*index)).filter_map(|index| self.stage(index).phase).collect();
         phases.sort();
         phases.dedup();
         CardSegs {
@@ -217,6 +353,7 @@ impl Facts<'_> {
             whys,
             outcome,
             phases,
+            standing,
         }
     }
 }
