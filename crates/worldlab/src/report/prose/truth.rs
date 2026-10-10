@@ -426,12 +426,10 @@ fn claimed_causes(content:&Content,line:&str)->Vec<(usize,Cause)> {
     for (name,boss) in named {
         let name=name.to_lowercase();
         let cause=if boss {Cause::Boss(name.clone())} else {Cause::Creature(name.clone())};
-        for lead in ["fell to a ","fell to an ","fell to ","killed by a ","killed by an ","killed by "] {
-            if let Some(at)=lower.find(&format!("{lead}{name}")) {claims.push((at,cause.clone()));}
-        }
-        for lead in ["a ","an ",""] {
-            if let Some(at)=lower.find(&format!("{lead}{name} killed them")) {claims.push((at,cause.clone()));}
-        }
+        // A cause is claimed once in a line, by the first of the ways of saying it that the line uses.
+        let found=["fell to a ","fell to an ","fell to ","killed by a ","killed by an ","killed by "].iter().find_map(|lead|lower.find(&format!("{lead}{name}")))
+            .or_else(||lower.find(&format!("{name} killed them")));
+        if let Some(at)=found {claims.push((at,cause));}
     }
     claims
 }

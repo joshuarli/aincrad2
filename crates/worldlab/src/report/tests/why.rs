@@ -206,3 +206,43 @@ fn a_death_is_told_as_an_obituary_with_what_followed_and_the_monument_lists_ever
     let days:Vec<u32>=monument.split("Day ").skip(1).filter_map(|rest|rest.split(|letter:char|!letter.is_ascii_digit()).next()?.parse().ok()).collect();
     assert!(days.windows(2).all(|pair|pair[0]<=pair[1]),"in the order they came: {days:?}");
 }
+
+/// What killed someone is one reading, the death's own, and every surface that tells it names that cause: the life, the Monument, the
+/// chapter's card and the sheet. A trap earlier in the same outing is not what a fight later killed them.
+#[test]
+fn the_life_the_monument_and_the_sheet_name_the_one_cause_of_a_death() {
+    let (saved,_)=reasoned();
+    let (world,content)=(&saved.world,&saved.content);
+    let ctx=context(saved);
+    let monument=unlinked(&ctx.monument_section("monument",crate::report::Scope::WHOLE));
+    let mut checked=0;
+    for player in world.players.iter().filter(|player|!player.is_alive()) {
+        let cause=why::death_cause(world,content,player.id).expect("the dead have a cause");
+        // The words a surface would use for it, in lower case.
+        let words:Vec<String>=match cause {
+            why::DeathCause::Monster(monster)=>vec![content.monsters[monster.index()].name.to_lowercase()],
+            why::DeathCause::Boss(boss)=>vec![content.bosses[boss.index()].name.to_lowercase()],
+            why::DeathCause::Event(event)=>match content.chronicle_kinds[world.chronicle[event.index()].kind.index()].name.as_str() {
+                "trap-sprung"=>vec!["trap".into(),"pit".into(),"wire".into(),"snare".into(),"dart".into()],
+                "bled-out"=>vec!["bled".into(),"bleeding".into()],
+                "died-of-infection"=>vec!["wound".into(),"infection".into()],
+                _=>continue,
+            },
+            why::DeathCause::Unnamed=>continue,
+        };
+        let says=|text:&str|{let text=text.to_lowercase();words.iter().any(|word|text.contains(word.as_str()))};
+        let Life::Dead {event,..}=player.life else {unreachable!()};
+        let life=ctx.biographies.lines(player.id).iter().find(|line|line.evidence.first()==Some(&event)).map(|line|line.text.clone());
+        let name=ctx.label(Ref::Player(player.id));
+        let row=monument.split("Day ").find(|row|row.contains(&format!("{name} fell to")));
+        let card=unlinked(&rich(&ctx,&ctx.run().cards[&player.id].headline));
+        let sheet=unlinked(&sheet(&ctx,Ref::Death(player.id)));
+        // The life may be told by the story program in its own words, and a Monument row is the card's headline.
+        if let Some(life)=life.filter(|life|life.contains("Fell to")||life.contains("killed")||life.contains("Died in")||life.contains("Bled out")) {assert!(says(&life),"the life of {name} names the cause: {life}");}
+        assert!(says(&sheet.to_lowercase()),"the sheet of {name} names the cause: {sheet}");
+        assert!(row.is_none_or(|row|says(row)),"the Monument names the cause of {name}: {row:?}");
+        assert!(says(&card),"the card names the cause of {name}: {card}");
+        checked+=1;
+    }
+    assert!(checked>0,"the corpus holds a death with a cause the surfaces name");
+}
