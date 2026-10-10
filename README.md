@@ -56,6 +56,7 @@ Run output paths must be new directories.
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What is left to do, and later directions |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions made so far and why |
 | [docs/STRUCTURE.md](docs/STRUCTURE.md) | Workspace layout, crate graph, boundaries, formats and versions, Makefile |
+| [docs/RELEASE-M1-EVIDENCE.md](docs/RELEASE-M1-EVIDENCE.md) | Release artifact implementation checks and pending isolated acceptance |
 | [docs/architecture.md](docs/architecture.md) | Simulation core: time, scheduler, state, numbers, RNG, determinism, storage, memory budget |
 | [docs/agents.md](docs/agents.md) | Agent cognition: traits, goals, careers, methods, intentions, replanning |
 | [docs/knowledge-and-social.md](docs/knowledge-and-social.md) | Facts and beliefs, gossip, relationships, commitments, parties |

@@ -220,31 +220,6 @@ impl World {
     }
     /// Whether a person has any notion of a way between two places: it is on their map, or they believe in one.
     pub(crate) fn knows_route(&self,player:PlayerId,from:LocationId,to:LocationId)->bool {if self.edge_between(from,to).is_some_and(|edge|self.players[player.index()].map.has_way(edge.id)){return true;}let Some(kind)=self.content.runtime.fact(FactName::Route) else{return false;};self.players[player.index()].beliefs.iter().any(|b|b.key.kind==kind&&((b.key.a==u32::from(from.0)&&b.key.b==u32::from(to.0))||(b.key.b==u32::from(from.0)&&b.key.a==u32::from(to.0)))&&b.confidence>a2_base::Permille::ZERO)}
-    /// The words for one id of a domain: the pack's for what it defines, and the run's for
-    /// its own people and things.
-    pub fn domain_words(&self,domain:a2_content::ChronicleDomain,raw:i32)->Option<String> {
-        use a2_content::ChronicleDomain;
-        let index=usize::try_from(raw).ok()?;
-        match domain {
-            ChronicleDomain::Person=>self.players.get(index).map(|player|self.player_name(player.id).to_owned()),
-            ChronicleDomain::Item=>Some(self.content.items[self.items.get(index)?.kind.index()].name.clone()),
-            ChronicleDomain::Marriage=>self.marriages.get(index).map(|bond|format!("the marriage of {} and {}",self.player_name(bond.first_spouse),self.player_name(bond.second_spouse))),
-            ChronicleDomain::Group=>self.groups.get(index).map(|group|self.content.bands.names[group.name.index()].clone()),
-            ChronicleDomain::Expedition=>Some(format!("expedition {raw}")),
-            ChronicleDomain::Commitment=>Some(format!("commitment {raw}")),
-            _=>self.content.domain_word(domain,index),
-        }
-    }
-    /// A fact by its kind and what its arguments name.
-    pub fn fact_words(&self,fact:FactKey)->String {
-        let definition=&self.content.facts[fact.kind.index()];
-        let words:Vec<String>=definition.args.iter().zip([fact.a,fact.b]).map(|(kind,raw)|match kind.domain() {
-            Some(domain)=>i32::try_from(raw).ok().and_then(|id|self.domain_words(domain,id)).unwrap_or_else(||raw.to_string()),
-            None if *kind==a2_content::FactType::Bool=>if raw==0 {"false".into()} else {"true".into()},
-            None=>raw.to_string(),
-        }).collect();
-        if words.is_empty(){definition.name.clone()}else{format!("{}({})",definition.name,words.join(", "))}
-    }
     /// An event told in its kind's words, short of its reasons: the place, the words only
     /// some kinds of event have, each role by the names of who filled it, and each typed
     /// field by what it names. `{reasons}` is left for whoever tells it, since not everyone
@@ -271,13 +246,17 @@ impl World {
         // A kind's own words are words for its first number, so they are read before that field
         // is said as what it plainly names, and after every other field is.
         let fields=|text:&mut String,first:bool|for field in kind.schema.fields.iter().filter(|field|first==(field.slot==a2_content::ChronicleFieldSlot::Value)) {
+            // A number the pack gives words for, one value at a time (`item-transferred-destination-3`), is told in them.
+            let counted=|raw:i32|self.told_word(&format!("{}-{}-{raw}",kind.name,field.name)).map_or_else(||raw.to_string(),str::to_owned);
             let typed=|raw:i32|if kind.name=="group-loot-changed"&&field.name=="policy" {a2_base::GroupLoot::ALL[usize::try_from(raw).expect("loot code is nonnegative")].name().replace('-'," ")}else if kind.name=="group-left"&&field.name=="reason" {a2_protocol::GroupLeaveReason::ALL[usize::try_from(raw).expect("departure code is nonnegative")].words().to_owned()}else if kind.name=="crop-lost"&&field.name=="cause" {a2_content::CropLoss::ALL[usize::try_from(raw).expect("a loss is nonnegative")].words().to_owned()}else {match field.value_type {
+                // An offer is told in its own sentence, with the people who made it in its places.
+                a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Storylet)=>self.offer_words(raw,&event.actors).or_else(||self.domain_words(a2_content::ChronicleDomain::Storylet,raw)).unwrap_or_else(||panic!("chronicle `{}` field `{}` names an unknown storylet id {raw}",kind.name,field.name)),
                 a2_content::ChronicleValueType::Id(domain)=>self.domain_words(domain,raw).unwrap_or_else(||panic!("chronicle `{}` field `{}` names an unknown {} id {raw}",kind.name,field.name,domain.name())),
-                _=>raw.to_string(),
+                _=>counted(raw),
             }};
             let said=match field.slot {
                 a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind=>event.item.map(|item|content.items[self.items[item.index()].kind.index()].name.clone()),
-                a2_content::ChronicleFieldSlot::Commitment=>event.commitment.map(|id|format!("commitment {}",id.0)),
+                a2_content::ChronicleFieldSlot::Commitment=>event.commitment.map(|id|self.promise_words(id)),
                 a2_content::ChronicleFieldSlot::Fact=>event.fact.map(|fact|self.fact_words(fact)),
                 a2_content::ChronicleFieldSlot::Value=>Some(typed(event.value)),
                 a2_content::ChronicleFieldSlot::Second=>event.second.map(typed),
@@ -297,18 +276,30 @@ impl World {
         crate::life::lots::lot_words(self,event,&mut text);
         text=self.making_words(event,text);
         fields(&mut text,true);
+        // A number said without its sign (`{+plus}`), for a clause that has already said which way it went.
+        for field in kind.schema.fields.iter().filter(|field|field.value_type==a2_content::ChronicleValueType::Number) {
+            let raw=match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(event.value),a2_content::ChronicleFieldSlot::Second=>event.second,_=>None};
+            if let Some(raw)=raw {
+                text=text.replace(&format!("{{+{}}}",field.name),&raw.unsigned_abs().to_string());
+            }
+        }
         text=text.replace("{value}",&event.value.to_string());
         if let Some(id)=event.item{text=text.replace("{item}",&content.items[self.items[id.index()].kind.index()].name);}
         // A template cannot know the sound of the noun it is given, so "a" is settled here.
         a2_base::prose::agree_articles(&text)
     }
-    /// The kind's template with each clause `{?field, words}` kept as `, words` when its
-    /// number field is not zero and left out when it is, so that a sentence need not
-    /// say that nothing happened ("easing 0 points of strain").
-    fn optional_clauses(sentence:&str,kind:&a2_content::ChronicleKindDef,event:&ChronicleEvent)->String {
+    /// The kind's template with each clause `{?name, words}` kept as `, words` when what it
+    /// names is there and left out when it is not, and each clause `{!name words}` kept when
+    /// it is not, so that a sentence need not say that nothing happened ("easing 0 points of
+    /// strain") or that someone was nobody. A number is there when it is not zero; an optional
+    /// role, item, promise, fact or second number when the event recorded it. `{>name words}`
+    /// and `{<name words}` are kept for a number above and below zero, so that a gain and a
+    /// loss are not told in one breath. A clause may hold clauses of its own.
+    pub fn optional_clauses(sentence:&str,kind:&a2_content::ChronicleKindDef,event:&ChronicleEvent)->String {
         let mut rest=sentence;let mut text=String::with_capacity(rest.len());
-        while let Some(open)=rest.find("{?") {
+        while let Some(open)=["{?","{!","{<","{>"].iter().filter_map(|opener|rest.find(opener)).min() {
             text.push_str(&rest[..open]);
+            let sign=rest[open+1..].chars().next().expect("an opener was found");
             let tail=&rest[open+2..];
             let name_end=tail.find(|letter:char|!(letter.is_ascii_alphanumeric()||letter=='-'||letter=='_')).unwrap_or_else(||panic!("chronicle `{}` has an unclosed optional clause",kind.name));
             let name=&tail[..name_end];
@@ -318,9 +309,29 @@ impl World {
                 match letter {'{'=>depth+=1,'}'=>{depth-=1;if depth==0 {close=Some(name_end+at);break;}},_=>{}}
             }
             let close=close.unwrap_or_else(||panic!("chronicle `{}` has an unclosed optional clause",kind.name));
-            let field=kind.schema.fields.iter().find(|field|field.name==name).unwrap_or_else(||panic!("chronicle `{}` clause names no field `{name}`",kind.name));
-            let number=match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(event.value),a2_content::ChronicleFieldSlot::Second=>event.second,_=>panic!("chronicle `{}` clause `{name}` is not a number field",kind.name)};
-            if number.is_some_and(|number|number!=0) {text.push_str(&tail[name_end..close]);}
+            let field=kind.schema.fields.iter().find(|field|field.name==name);
+            // The number a `<` or `>` clause tells the sign of.
+            let number=field.and_then(|field|match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(event.value),a2_content::ChronicleFieldSlot::Second=>event.second,_=>None});
+            let there=match sign {
+                '<'=>number.unwrap_or_else(||panic!("chronicle `{}` clause `{name}` is not a number field",kind.name))<0,
+                '>'=>number.unwrap_or_else(||panic!("chronicle `{}` clause `{name}` is not a number field",kind.name))>0,
+                _=>{
+                    let present=if let Some(at)=kind.schema.roles.iter().position(|role|role.name==name) {
+                        event.actors.len()>at
+                    } else {
+                        let field=field.unwrap_or_else(||panic!("chronicle `{}` clause names no role or field `{name}`",kind.name));
+                        match field.slot {
+                            a2_content::ChronicleFieldSlot::Value=>event.value!=0,
+                            a2_content::ChronicleFieldSlot::Second=>event.second.is_some_and(|number|number!=0),
+                            a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind=>event.item.is_some(),
+                            a2_content::ChronicleFieldSlot::Commitment=>event.commitment.is_some(),
+                            a2_content::ChronicleFieldSlot::Fact=>event.fact.is_some(),
+                        }
+                    };
+                    present==(sign=='?')
+                }
+            };
+            if there {text.push_str(&Self::optional_clauses(&tail[name_end..close],kind,event));}
             rest=&tail[close+1..];
         }
         text.push_str(rest);text

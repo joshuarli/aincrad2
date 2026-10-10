@@ -1,9 +1,9 @@
 pack "telling"
 
-sentence "date-kept" "{suitor} and {companion} kept their date in {loc}." family="love"
-sentence "wedding" "{first_spouse} and {second_spouse} married in {loc}, accepting a shared marriage agreement." stakes=700 family="love"
+sentence "date-kept" "{suitor} and {companion} kept their date in {loc}." family="love" unsaid="promise"
+sentence "wedding" "{first_spouse} and {second_spouse} married in {loc}, accepting a shared marriage agreement." stakes=700 family="love" unsaid="bond,promise"
 sentence "intimacy-shared" "{lover} and {partner} shared private intimacy. The moment passed quietly, leaving them closer." family="love"
-sentence "fidelity-breached" "{unfaithful} shared intimacy with {lover}, breaking their marriage vow." stakes=700 family="love"
+sentence "fidelity-breached" "{unfaithful} shared intimacy with {lover}, breaking their vow in {bond}." stakes=700 family="love"
 sentence "affair-discovered" "{learner} heard a sourced claim of an affair between {accused} and {lover}." stakes=700 family="love"
 sentence "affair-accused" "{accuser} accused {accused} of an affair with {lover}." stakes=400 family="love"
 sentence "affair-accused-2" "{accuser} told {accused} to their face, \"You and {lover}. I know.\""

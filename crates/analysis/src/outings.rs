@@ -2,12 +2,14 @@
 //! beat that made it so. A life story, a list of outings and a raid's sheet say an outing
 //! through this function and the telling pack's templates, so they cannot disagree.
 
-use a2_base::ids::PlayerId;
+use a2_base::ids::{EventId, PlayerId};
 use a2_content::Content;
+use a2_content::runtime::ChronicleName;
 use a2_sim::World;
 use a2_sim::expedition::{Band, Expedition, Why};
+use crate::expeditions::Note;
 use crate::told::{Entity, Told};
-use crate::verdicts::{judge, purpose, Beat, Judged, Ordinary, Verdict};
+use crate::verdicts::{judge, purpose, Beat, Judged, Met, Ordinary, Purpose, Verdict};
 
 /// How many wordings a template name has: itself, then `-2`, `-3` and so on while the pack has them.
 fn wordings(world: &World, name: &str) -> usize {
@@ -26,6 +28,17 @@ fn fill(world: &World, name: &str, values: &[(&str, Told)]) -> Told {
     Told::fill(name, text, values)
 }
 
+/// A figure with its thousands set off by commas: 4,808.
+fn grouped(value: u64) -> String {
+    let digits = value.to_string();
+    let mut out = String::new();
+    for (at, digit) in digits.chars().enumerate() {
+        if at > 0 && (digits.len() - at) % 3 == 0 { out.push(','); }
+        out.push(digit);
+    }
+    out
+}
+
 /// An outing as it is told.
 pub struct Outings<'a> { world: &'a World, content: &'a Content, ordinary: Ordinary }
 
@@ -36,6 +49,8 @@ impl<'a> Outings<'a> {
 
     fn player(&self, id: PlayerId) -> Told { Told::naming(crate::history::player_name(self.world, self.content, id), Entity::Player(id)) }
 
+    fn figure(&self, value: impl Into<u64>) -> Told { Told::from(grouped(value.into()).as_str()) }
+
     /// Who went and how: "alone", "leading a party of 3", "with Klein's party of 3", "on the raid against Illfang".
     /// Told from `viewpoint`'s side where there is one, and by the leader's name where there is not.
     fn how(&self, outing: &Expedition, viewpoint: Option<PlayerId>) -> Told {
@@ -44,8 +59,7 @@ impl<'a> Outings<'a> {
         let (name, values): (&str, Vec<(&str, Told)>) = match (outing.company, viewpoint) {
             (Band::Raid { boss, .. }, Some(_)) => ("outing-how-raid", vec![("{boss}", Told::naming(&self.content.bosses[boss.index()].name, Entity::Boss(boss)))]),
             (Band::Raid { boss, .. }, None) => ("outing-how-raid-of", vec![("{boss}", Told::naming(&self.content.bosses[boss.index()].name, Entity::Boss(boss))), ("{leader}", leader)]),
-            (Band::Alone, Some(_)) => ("outing-how-alone", Vec::new()),
-            (Band::Alone, None) => ("outing-how-alone-of", vec![("{leader}", leader)]),
+            (Band::Alone, _) => ("outing-how-alone", Vec::new()),
             (Band::Party(_), Some(who)) if who == outing.leader => ("outing-how-leading", vec![("{size}", size)]),
             (Band::Party(_), _) => ("outing-how-party", vec![("{leader}", leader), ("{size}", size)]),
         };
@@ -59,43 +73,118 @@ impl<'a> Outings<'a> {
         if outing.depth == 0 || self.content.locations[outing.deepest.index()].name.contains("Level") { place } else { fill(self.world, "outing-where-deep", &[("{place}", place), ("{level}", Told::from(outing.depth.to_string().as_str()))]) }
     }
 
-    /// What it was for, said as a clause that follows "went out", or nothing where the pack has no words for it.
+    /// What it was for, said as a clause that follows "went out": the plan the leader recorded
+    /// when they set out, or for an outing that recorded none the plan they last made, said to
+    /// be inferred. A raid is for its boss and says nothing else.
     fn purpose(&self, outing: &Expedition) -> Told {
-        let Some(goal) = purpose(self.world, self.content, outing) else { return Told::default(); };
-        let name = format!("outing-purpose-{}", self.content.goals[goal.index()].name);
-        if self.world.telling.template(&name).is_some() { fill(self.world, &name, &[]) } else { Told::default() }
+        if outing.raid().is_some() { return Told::default(); }
+        let Some(found) = purpose(self.world, self.content, outing) else { return Told::default(); };
+        let says = &self.content.methods[found.method().index()].says;
+        if says.is_empty() { return Told::default(); }
+        fill(self.world, if matches!(found, Purpose::Recorded(_)) { "outing-purpose" } else { "outing-purpose-inferred" }, &[("{says}", Told::from(says.as_str()))])
+    }
+
+    /// A kind of creature and how many of it: "a Frenzy Boar", "a Frenzy Boar and 2 more of its kind".
+    fn met(&self, met: Met) -> Told {
+        let name = Told::naming(&self.content.monsters[met.monster.index()].name, Entity::Monster(met.monster));
+        if met.count <= 1 { fill(self.world, "outing-met-one", &[("{monster}", name)]) } else {
+            fill(self.world, "outing-met-many", &[("{monster}", name), ("{more}", Told::from((met.count - 1).to_string().as_str()))])
+        }
+    }
+
+    /// A thing found, named by the event that records it: "they opened the watch post strongbox".
+    fn found(&self, event: EventId) -> Told {
+        let event = &self.world.chronicle[event.index()];
+        let place = Told::naming(&self.content.locations[event.location.index()].name, Entity::Location(event.location));
+        let words = |domain| Told::from(self.world.domain_words(domain, event.value).unwrap_or_else(|| panic!("a found thing names a {}", domain.name())).as_str());
+        let name = self.content.runtime.chronicle_name(event.kind).unwrap_or_else(|| panic!("a find is a kind the runtime knows"));
+        let (template, values): (&str, Vec<(&str, Told)>) = match name {
+            ChronicleName::ChestOpened => ("outing-found-chest", vec![("{chest}", words(a2_content::ChronicleDomain::Chest))]),
+            ChronicleName::RoomFound => ("outing-found-room", vec![("{room}", Told::from(crate::expeditions::room_words(self.content, event.value).as_str())), ("{place}", place)]),
+            ChronicleName::HiddenWaterFound => ("outing-found-water", vec![("{water}", words(a2_content::ChronicleDomain::Water)), ("{place}", place)]),
+            ChronicleName::KeyTaken => ("outing-found-key", vec![("{key}", words(a2_content::ChronicleDomain::ItemKind))]),
+            ChronicleName::BookFound => ("outing-found-book", vec![("{book}", Told::from(event.item.map_or_else(|| "a book".to_owned(), |item| self.content.items[self.world.items[item.index()].kind.index()].name.clone()).as_str())), ("{place}", place)]),
+            ChronicleName::VistaFound => ("outing-found-vista", vec![("{place}", place)]),
+            ChronicleName::Discovery => ("outing-found-place", vec![("{place}", place)]),
+            other => panic!("{} is not a thing found", other.name()),
+        };
+        fill(self.world, template, &values)
+    }
+
+    /// "a chest" or "3 chests", "a hidden thing" or "2 hidden things".
+    fn counted(&self, one: &str, many: &str, count: u8) -> Told {
+        if count == 1 { fill(self.world, one, &[]) } else { fill(self.world, many, &[("{n}", Told::from(count.to_string().as_str()))]) }
     }
 
     fn beat(&self, outing: &Expedition, judged: &Judged) -> Told {
-        let (name, values): (String, Vec<(&str, Told)>) = match judged.beat {
+        let (name, values): (&str, Vec<(&str, Told)>) = match judged.beat {
             // A raid went for the boss by name already, so what it did is that the lord was brought down.
-            Beat::BossFell => (if matches!(outing.company, Band::Raid { .. }) { "outing-beat-boss-raid" } else { "outing-beat-boss" }.into(), Vec::new()),
-            Beat::Lost(who) => ("outing-beat-lost".into(), vec![("{who}", self.player(who))]),
-            Beat::Hardest(_) => ("outing-beat-hardest".into(), Vec::new()),
-            Beat::Ran(_) => ("outing-beat-ran".into(), Vec::new()),
-            Beat::Found => ("outing-beat-found".into(), Vec::new()),
-            Beat::Trap => ("outing-beat-trap".into(), Vec::new()),
-            Beat::Turned(why) => (format!("outing-beat-turned-{}", match why { Why::Hurt => "hurt", Why::PackFull => "pack", Why::RemediesGone => "remedies", Why::LostSomeone => "lost", Why::Trapped => "trapped", Why::Nerve => "nerve" }), Vec::new()),
-            Beat::Nothing => ("outing-beat-nothing".into(), Vec::new()),
+            Beat::BossFell => (if matches!(outing.company, Band::Raid { .. }) { "outing-beat-boss-raid" } else { "outing-beat-boss" }, Vec::new()),
+            Beat::Lost(who) => ("outing-beat-lost", vec![("{who}", self.player(who))]),
+            Beat::Cost { harm, hardest: Some(met) } => ("outing-beat-cost-against", vec![("{harm}", self.figure(harm)), ("{met}", self.met(met))]),
+            Beat::Cost { harm, hardest: None } => ("outing-beat-cost", vec![("{harm}", self.figure(harm))]),
+            Beat::Ran(Some(met)) => ("outing-beat-ran-from", vec![("{met}", self.met(met))]),
+            Beat::Ran(None) => ("outing-beat-ran", Vec::new()),
+            Beat::Found(event) => return self.found(event),
+            Beat::FoundCounted { chests, finds: 0 } => ("outing-beat-found-chests", vec![("{chests}", self.counted("outing-chests-one", "outing-chests-many", chests))]),
+            Beat::FoundCounted { chests: 0, finds } => ("outing-beat-found-hidden", vec![("{hidden}", self.counted("outing-hidden-one", "outing-hidden-many", finds))]),
+            Beat::FoundCounted { chests, finds } => ("outing-beat-found-both", vec![("{chests}", self.counted("outing-chests-one", "outing-chests-many", chests)), ("{hidden}", self.counted("outing-hidden-one", "outing-hidden-many", finds))]),
+            Beat::Takings { col, xp: 0 } => ("outing-beat-takings-col", vec![("{col}", self.figure(col))]),
+            Beat::Takings { col: 0, xp } => ("outing-beat-takings-xp", vec![("{xp}", self.figure(xp))]),
+            Beat::Takings { col, xp } => ("outing-beat-takings", vec![("{col}", self.figure(col)), ("{xp}", self.figure(xp))]),
+            Beat::Trap => ("outing-beat-trap", Vec::new()),
+            Beat::Turned(why) => (match why { Why::Hurt => "outing-beat-turned-hurt", Why::PackFull => "outing-beat-turned-pack", Why::RemediesGone => "outing-beat-turned-remedies", Why::LostSomeone => "outing-beat-turned-lost", Why::Trapped => "outing-beat-turned-trapped", Why::Nerve => "outing-beat-turned-nerve" }, Vec::new()),
+            Beat::Nothing => ("outing-beat-nothing", Vec::new()),
         };
-        let _ = outing;
-        fill(self.world, &name, &values)
+        fill(self.world, name, &values)
+    }
+
+    /// What a good day cost, said as a clause that follows its beat: nothing lost, or the hit points that were.
+    fn cost(&self, outing: &Expedition) -> Told {
+        if outing.tally.harm == 0 { fill(self.world, "outing-cost-none", &[]) } else { fill(self.world, "outing-cost-some", &[("{harm}", self.figure(outing.tally.harm))]) }
     }
 
     /// The outing in a sentence, or nothing for one that is still out. `viewpoint` is whose life it is told in.
     /// An uneventful outing is told here too: a caller that folds such outings into a working
-    /// stretch asks `judged` first and does not ask for its sentence.
+    /// stretch asks `judged` first and does not ask for its sentence. A lone outing told with no
+    /// viewpoint is headed by the one who went, since "alone" alone would leave them unnamed.
     pub fn tell(&self, outing: &Expedition, viewpoint: Option<PlayerId>) -> Option<(Verdict, Told)> {
         let judged = self.judged(outing)?;
         let name = variant(self.world, &format!("outing-{}", judged.verdict.name()), outing.id.0);
-        let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", self.purpose(outing)), ("{beat}", self.beat(outing, &judged))];
-        Some((judged.verdict, fill(self.world, &name, &values)))
+        let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", self.purpose(outing)), ("{beat}", self.beat(outing, &judged)), ("{cost}", self.cost(outing))];
+        let told = fill(self.world, &name, &values);
+        let told = if viewpoint.is_none() && outing.company == Band::Alone { fill(self.world, "outing-heading-alone", &[("{leader}", self.player(outing.leader)), ("{outing}", told)]) } else { told };
+        Some((judged.verdict, told))
+    }
+
+    /// What lists an outing under `note`, with its figure: "The richest: 4,808 col."
+    pub fn facet(&self, note: Note, outing: &Expedition) -> Told {
+        let heads = Told::from(outing.members.len().to_string().as_str());
+        let lost = Told::from(outing.lost.len().to_string().as_str());
+        let (name, values): (&str, Vec<(&str, Told)>) = match note {
+            Note::Raid if matches!(outing.ending, a2_sim::expedition::Ending::BossFell(_)) => ("outing-facet-raid-fell", vec![("{n}", heads)]),
+            Note::Raid if !outing.lost.is_empty() => ("outing-facet-raid-lost", vec![("{lost}", lost), ("{n}", heads)]),
+            Note::Raid => ("outing-facet-raid", vec![("{n}", heads)]),
+            Note::Deepest => {
+                let floor = crate::floors::of_location(self.content, outing.deepest).map_or(0, |floor| floor.number);
+                ("outing-facet-deepest", vec![("{floor}", Told::from(floor.to_string().as_str())), ("{level}", Told::from(outing.depth.to_string().as_str()))])
+            }
+            Note::Deadliest => ("outing-facet-deadliest", vec![("{lost}", lost), ("{n}", heads)]),
+            Note::Richest => ("outing-facet-richest", vec![("{col}", self.figure(outing.tally.col))]),
+            Note::Finds => ("outing-facet-finds", vec![("{finds}", self.counted("outing-hidden-one", "outing-hidden-many", outing.tally.finds)), ("{chests}", self.counted("outing-chests-one", "outing-chests-many", outing.tally.chests))]),
+        };
+        fill(self.world, name, &values)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn figures_are_grouped_by_thousands() {
+        assert_eq!([grouped(0), grouped(999), grouped(1000), grouped(4808), grouped(1_234_567)], ["0", "999", "1,000", "4,808", "1,234,567"]);
+    }
 
     #[test]
     fn every_ended_outing_of_a_real_run_is_told_by_its_verdict_and_the_same_way_every_time() {
@@ -107,9 +196,51 @@ mod tests {
             let (_, second) = outings.tell(outing, Some(outing.leader)).unwrap();
             assert_eq!(first, second, "the wording is keyed on the outing, so it never changes");
             assert!(!first.text.contains('{') && !first.text.is_empty(), "{verdict:?}: {}", first.text);
+            assert!(!first.text.contains("worth the walk") && !first.text.contains("something"), "no outing is told as an unnamed find: {}", first.text);
+            assert!(!first.text.contains("no one but"), "{}", first.text);
+            let listed = outings.tell(outing, None).expect("an ended outing is told").1;
+            if outing.company == Band::Alone { assert!(listed.text.starts_with(&crate::history::player_name(world, content, outing.leader).to_owned()), "a lone outing in a list is headed by who went: {}", listed.text); }
             told += 1;
         }
         assert!(told > 0);
         assert!(outings.tell(&world.expeditions.iter().find(|outing| outing.open()).cloned().unwrap_or_else(|| { let mut open = world.expeditions[0].clone(); open.ended = None; open }), None).is_none());
+    }
+
+    /// A row of the notable list says why it is listed, with the figure.
+    #[test]
+    fn a_listed_outing_says_the_figure_that_listed_it() {
+        let (content, world) = crate::test_run::twelve_days();
+        let outings = Outings::new(world, content);
+        let mut outing = world.expeditions.iter().find(|outing| !outing.open() && outing.raid().is_none() && outing.depth > 0).cloned().expect("an outing that went down");
+        outing.tally.col = 4808;
+        assert_eq!(outings.facet(Note::Richest, &outing).text, "The richest: 4,808 col.");
+        let floor = crate::floors::of_location(content, outing.deepest).expect("a labyrinth is on a floor").number;
+        assert_eq!(outings.facet(Note::Deepest, &outing).text, format!("The furthest down: level {} of floor {floor}.", outing.depth));
+        outing.lost = outing.members.iter().copied().take(1).collect();
+        assert_eq!(outings.facet(Note::Deadliest, &outing).text, format!("The deadliest: 1 of {} did not come back.", outing.members.len()));
+        outing.tally.finds = 4;
+        assert_eq!(outings.facet(Note::Finds, &outing).text, "The most found: 4 hidden things.");
+    }
+
+    /// What a hunt was for is what the method the leader followed says, and an outing that
+    /// recorded nothing says so rather than passing a guess off as a record.
+    #[test]
+    fn an_outing_is_for_the_method_it_recorded_and_an_old_one_says_its_purpose_is_inferred() {
+        let (content, world) = crate::test_run::twelve_days();
+        let outings = Outings::new(world, content);
+        let method = content.methods.iter().find(|method| !method.says.is_empty()).expect("the pack has methods that say what they are for");
+        let plain = || world.expeditions.iter().filter(|outing| !outing.open() && outing.raid().is_none());
+        let mut recorded_one = plain().next().cloned().expect("a plain outing");
+        recorded_one.purpose = Some(method.id);
+        let (_, recorded) = outings.tell(&recorded_one, Some(recorded_one.leader)).unwrap();
+        assert!(recorded.text.contains(&format!(" to {}", method.says)) && !recorded.text.contains("their last plan"), "{}", recorded.text);
+        // An outing that recorded nothing is told from the leader's last change of plan, and says so.
+        let old = plain().cloned().map(|mut outing| { outing.purpose = None; outing }).find(|outing| matches!(purpose(world, content, outing), Some(Purpose::Inferred(_)))).expect("some outing follows a recorded change of plan");
+        let Some(Purpose::Inferred(method)) = purpose(world, content, &old) else { unreachable!() };
+        let (_, inferred) = outings.tell(&old, Some(old.leader)).unwrap();
+        assert!(inferred.text.contains(&format!("by their last plan, to {}", content.methods[method.index()].says)), "{}", inferred.text);
+        let mut planless = old.clone();
+        planless.leader = PlayerId(u32::MAX);
+        assert_eq!(purpose(world, content, &planless), None, "a leader who changed no plan has no purpose to infer");
     }
 }

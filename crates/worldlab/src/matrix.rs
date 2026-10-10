@@ -92,6 +92,7 @@ fn compile_candidates(plan:&Plan,root:&Path,report:&mut Report)->Result<(Vec<Pre
         let mut changed_options=options.clone();changed_options.overlay=variant.overlays.clone();
         let content=if let Some(change)=variant.changes.first() {
             let parameter=tuning_catalogue::resolve_parameter(&plan.content,&change.parameter)?;
+            changed_options.development_variant=Some(a2_release::DevelopmentVariant {baseline_world_overlays:Vec::new(),format:a2_release::DEVELOPMENT_VARIANT_FORMAT,numeric_override:Some(a2_release::NumericOverride {canonical_selector:parameter.selector.clone(),value_decimal:change.value.to_string()}),disabled_subsystems:Vec::new()});
             if parameter.category=="population"&&parameter.selector.ends_with(".count.arg[0]") {return Err("matrix scalar population count conflicts with players".into());}
             match tuning_catalogue::compile_variant_with_overlays(&plan.content,&root.join("variants").join(&variant.name),&parameter.selector,change.value,&variant.overlays) {
                 Ok(mut content)=>{apply_run_overrides(&mut content,&changed_options)?;Arc::new(content)},
@@ -102,6 +103,10 @@ fn compile_candidates(plan:&Plan,root:&Path,report:&mut Report)->Result<(Vec<Pre
         } else {compile(&changed_options)?};
         let disabled=if variant.disable.is_empty() {Vec::new()} else {experiments::selection(Some(&variant.disable.join(",")))?};
         let content=experiments::without(&content,&disabled)?;
+        if changed_options.development_variant.is_some()||!variant.disable.is_empty()||!variant.overlays.is_empty() {
+            let recipe=changed_options.development_variant.get_or_insert(a2_release::DevelopmentVariant {baseline_world_overlays:Vec::new(),format:a2_release::DEVELOPMENT_VARIANT_FORMAT,numeric_override:None,disabled_subsystems:Vec::new()});
+            recipe.disabled_subsystems=disabled;
+        }
         packs.push(prepared(&variant.name,changed_options,content,&battle)?);
     }
     for pack in &packs {
@@ -253,6 +258,13 @@ mod tests {
             let rows:Vec<BatchRow>=serde_json::from_slice(&fs::read(root.join("parallel").join(name).join("metrics.json")).unwrap()).unwrap();assert_eq!(rows.iter().map(|row|row.seed).collect::<Vec<_>>(),vec![42,1]);
             for seed in [42,1] {assert!(root.join("parallel").join(name).join(format!("s{seed}/job.json")).exists());}
         }
+        let baseline=a2_release::inspect(&root.join("parallel/baseline/s42/release")).unwrap();
+        let ablated=a2_release::inspect(&root.join("parallel/without-eating/s42/release")).unwrap();
+        assert!(baseline.build_inputs().development_variant.is_none());
+        let recipe=ablated.build_inputs().development_variant.as_ref().unwrap();
+        assert_eq!(recipe.disabled_subsystems,vec![a2_release::Subsystem::Eating]);
+        assert!(recipe.numeric_override.is_none());assert!(recipe.baseline_world_overlays.is_empty());
+        assert_ne!(baseline.id(),ablated.id());
         fs::remove_dir_all(root).unwrap();
     }
     #[test]

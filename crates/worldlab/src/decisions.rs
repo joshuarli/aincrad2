@@ -62,6 +62,7 @@ const REPLAYS:u32=8;
 /// stored. The days from the first stretch wanted to the last are replayed once, in a
 /// few runs of days side by side on the tools' workers.
 pub fn keep(saved:&SavedRun)->Result<Vec<Decision>> {
+    storage::require_execution(saved)?;
     let wants=wanted(saved);
     let (Some(first),Some(last))=(wants.iter().map(|want|want.from.0/MINUTES_PER_DAY).min(),wants.iter().map(|want|want.to).max()) else {return Ok(Vec::new());};
     let days=last.0.div_ceil(MINUTES_PER_DAY).max(first+1)-first;

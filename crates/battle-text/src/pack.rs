@@ -3,7 +3,7 @@
 //! No prose lives anywhere else; the engine never sees any of this.
 
 use a2_battle::ids::*;
-use a2_battle::pack::{GuardKind, LoadError, frame, unframe};
+use a2_battle::pack::{GuardKind, LoadError, frame, unframe_bounded};
 use a2_battle::record::{Condition, Degree, EVENT_KINDS};
 use serde::{Deserialize, Serialize};
 
@@ -358,7 +358,13 @@ pub struct Term {
 
 impl NarrationPack {
     pub fn to_bytes(&self) -> Vec<u8> { frame(NARRATION_MAGIC, NARRATION_FORMAT, self) }
-    pub fn from_bytes(bytes: &[u8]) -> Result<NarrationPack, LoadError> { unframe(NARRATION_MAGIC, NARRATION_FORMAT, bytes) }
+    pub fn from_bytes(bytes: &[u8]) -> Result<NarrationPack, LoadError> {
+        Self::from_bytes_bounded(bytes, &mut a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED))
+    }
+    /// Decodes one complete pack while charging the caller's shared allocation budget.
+    pub fn from_bytes_bounded(bytes: &[u8], budget: &mut a2_base::decode::DecodeBudget) -> Result<NarrationPack, LoadError> {
+        unframe_bounded(NARRATION_MAGIC, NARRATION_FORMAT, bytes, budget)
+    }
     pub fn fingerprint(&self) -> [u8; 32] { *blake3::hash(&self.to_bytes()).as_bytes() }
     pub fn key(&self, name: &str) -> Option<KeyId> { self.keys.iter().position(|key| key == name).map(|index| KeyId(index as u16)) }
     pub fn weight(&self, kind: usize) -> i32 { self.weights.get(kind).copied().unwrap_or(0) }
@@ -508,4 +514,28 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         Hole::FirstSide | Hole::SecondSide => matches!(key, "battle-started" | "battle-ended" | "fight-shape" | "opening"),
         Hole::Fact => matches!(key, "fact-learned"),
     }
+}
+
+#[cfg(test)]
+mod strict_decode_tests {
+    use super::*;
+
+    #[test]
+    fn trailing_pack_bytes_are_rejected() {
+        let pack = NarrationPack::default();
+        let mut bytes = pack.to_bytes();
+        bytes.push(0);
+        assert!(matches!(NarrationPack::from_bytes(&bytes), Err(LoadError::TrailingBytes { remaining: 1 })));
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(matches!(NarrationPack::from_bytes_bounded(&bytes, &mut budget), Err(LoadError::TrailingBytes { remaining: 1 })));
+    }
+    #[test]
+    fn bounded_pack_decoding_enforces_limits() {
+        let bytes = NarrationPack::default().to_bytes();
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(NarrationPack::from_bytes_bounded(&bytes, &mut budget).is_ok());
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits { max_depth: 0, ..a2_base::decode::DecodeLimits::UNLIMITED });
+        assert!(matches!(NarrationPack::from_bytes_bounded(&bytes, &mut budget), Err(LoadError::Limit(limit)) if limit.kind == a2_base::decode::LimitKind::Depth));
+    }
+
 }

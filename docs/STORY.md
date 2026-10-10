@@ -426,16 +426,16 @@ a saved run with a tree's current patterns.
 
 ### 5.1 The corpus
 
-`content/rules/story/` holds 75 storylets in eight files:
+`content/rules/story/` holds 77 storylets in eight files:
 
 | File | What it recognises |
 |---|---|
 | `observers.kdl` | the original six: `specialist-smith`, `information-broker`, `broken-commitment-refusal`, `recurring-party` (the one `required` storylet), `death-caused-career-change`, `hidden-location-three-hops` |
 | `enrichment.kdl` | shapes of everyday life: a drunk promise kept, drink taken to in grief, three mourned, a chest found empty, the healer everyone went to, the room that fell vacant |
-| `lives.kdl` | the shape of a life: heirs, homes and rent, books, errands, outings made up, names earned and lost, comebacks, vows and confessions |
-| `intrigue.kdl` | thieves seen and posted, friends who broke faith, rivals, and guild aims, offices, pacts, plots and halls |
-| `nerve-tempo.kdl` | nerve and leadership: who broke at the door, held where others ran, turned fights, pushed on, was confided in |
-| `relationships.kdl` | courtship, marriage, care, affairs and false accusations, reconciliation, widowhood |
+| `lives.kdl` | the shape of a life: heirs, homes and rent, books, errands, outings made up, a raid left before it went, a death in the boss's room before the lord fell or the company turned back, names worn for a week and lost, comebacks, vows and confessions |
+| `intrigue.kdl` | thieves seen (one story per theft, however many saw) and posted, friends who broke faith (the first time), rivals, and guild aims, offices, pacts, plots and halls. Guild meetings, votes and standing reviews are no storylet: a count of routine acts is a statistic (rule 8) |
+| `nerve-tempo.kdl` | nerve and leadership: who broke in the boss's room after stepping through its door, held where others ran, turned fights, was pushed past and broke, was confided in |
+| `relationships.kdl` | courtship, marriage, the breach of its vow (joined by the bond the wedding and the breach both record, once for each place the unfaithful spouse may stand in the wedding), care, affairs and false accusations, reconciliation (the first mending after a confession), widowhood |
 | `trades.kdl` | work done for other people's tables: a regular at a counter, a stall that became a house, an apprentice cook who opened a counter, a pupil who took pupils, the last meal at a host's table, a crop lost to blight and grown again, a brewer's casks carried on by the heir. Written from the chronicle kinds the counters, apprenticeships, gardens and breweries record, before saved runs were read for them: each is to be confirmed or dropped against a full-length batch (rule 1) |
 | `cooks.kdl` | cooks and tables: `the-cook-everyone-waits-for`, eight different diners served a cook's named dish after it took their name |
 

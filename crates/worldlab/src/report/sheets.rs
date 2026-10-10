@@ -150,22 +150,6 @@ pub(super) struct Before {
     pub(super) economy:a2_analysis::economy::Economy,
 }
 
-/// How much of a long dated timeline a sheet tells: its first `STORY_HEAD` lines and its
-/// last `STORY_TAIL`, with a line saying how many came between. A band's sworn promises or a
-/// busy life run to hundreds of lines nobody reads through, and every tab that mentions them stores them again.
-pub(super) const STORY_HEAD:usize=8;
-pub(super) const STORY_TAIL:usize=16;
-/// Items cut to `head` at the front and `tail` at the back, and how many lay between them.
-pub(super) fn trimmed<T>(mut items:Vec<T>,head:usize,tail:usize)->(Vec<T>,usize,Vec<T>) {
-    if items.len()<=head+tail+1 {return (items,0,Vec::new());}
-    let back=items.split_off(items.len()-tail);
-    let between=items.len()-head;
-    items.truncate(head);
-    (items,between,back)
-}
-/// The line a timeline tells in place of the lines left out.
-pub(super) fn gap_said(between:usize)->String {format!("{between} more lines between these, not told here")}
-
 /// The things of one category that get a sheet, chosen up front by rank, and how many of
 /// the category's candidates did not make it.
 pub(super) struct Budget<T> {pub(super) granted:BTreeSet<T>,pub(super) omitted:usize}
@@ -542,7 +526,7 @@ impl<'a> Ctx<'a> {
             Ref::Directory(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)=>("ref",entity_kind(target),String::new()),
             Ref::Raid(id)=>("ref",entity_kind(target),self.data("result",self.raid_result(id))),
             Ref::Fight(id)=>("chip","battle",self.data("result",super::fight::result_name(self.fight(id).result).1)),
-            Ref::Why(_)=>("why","why",String::new()),
+            Ref::Why(_)=>("why","why"," aria-label=\"Why\"".to_owned()),
             Ref::Death(_)=>("ref","death",String::new()),
             Ref::Work(id)=>("chip work","work",format!("{}{}",self.data("field",self.work_field(id)),self.work_valence_attr(id))),
             Ref::Expedition(id)=>("chip outing","expedition",self.data("result",self.expedition_result(id))),
@@ -605,7 +589,7 @@ impl<'a> Ctx<'a> {
             Ref::Term(term)=>self.term_label(term),
             Ref::Work(id)=>self.work_label(id),
             Ref::Lot(id)=>self.lot_label(id),
-            Ref::Group(id)=>self.saved.content.bands.names[self.saved.world.groups[id.index()].name.index()].clone(),
+            Ref::Group(id)=>self.group_name(id),
             Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>self.group_label(target),
             Ref::Why(_)|Ref::Death(_)=>self.why_label(target),
             Ref::Fact(key)=>self.fact_name(key),
@@ -833,10 +817,13 @@ impl<'a> Ctx<'a> {
         } else if let Some(floor)=saved.content.floors.iter().find(|floor|floor.boss==Some(id)) {facts=facts.add("Clears",format!("Floor {}",floor.number));}
         if let Some(mirrored)=mirrored {facts=facts.add("In a fight",self.mention(Rule::Species(mirrored.species)));}
         let phases:Vec<String>=boss.phases.iter().enumerate().map(|(index,phase)| {
-            let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {format!("Below {} of its strength",scales::percent(i64::from(phase.below_hp.get())))}).say(": the ").then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
+            let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {format!("Below {} of its strength",scales::percent(i64::from(phase.below_hp.get())))}).say(if self.term_label(Term::Pattern(phase.pattern)).to_lowercase().starts_with("the ") {": "} else {": the "}).then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
             if let Some(fought)=mirrored.and_then(|mirrored|mirrored.phases.get(index)) {
                 said=said.say(", fought by the ").then(self.the(Term::Doctrine(fought.doctrine))).say(" doctrine");
-                if fought.adds>0 {said=said.say(if fought.adds_per==0 {format!("; {} of its guard arrive",fought.adds)} else {format!("; {} of its guard arrive for every {} who came against it",fought.adds,fought.adds_per)});}
+                if fought.adds>0 {
+                    let arrive=if fought.adds==1 {"arrives"} else {"arrive"};
+                    said=said.say(if fought.adds_per==0 {format!("; {} of its guard {arrive}",fought.adds)} else {format!("; {} of its guard {arrive} for every {} who came against it",fought.adds,fought.adds_per)});
+                }
                 if let Some(status)=fought.status {said=said.say("; it becomes ").then(self.the(Rule::Status(status)));}
             }
             format!("{}.",self.prose(&said))
@@ -857,7 +844,7 @@ impl<'a> Ctx<'a> {
         let guarded:Vec<String>=saved.content.bosses.iter().filter(|boss|self.reached_boss(boss.id)&&boss.sentinel==id).map(|boss|self.mention(Ref::Boss(boss.id))).collect();
         let drops:Vec<String>=monster.drops.iter().map(|drop|format!("{}{} · {}",self.mention(Ref::Kind(drop.item)),if drop.quantity>1 {format!(" ×{}",drop.quantity)} else {String::new()},scales::percent(i64::from(drop.chance.get())))).collect();
         let mut facts=Facts::default().add(self.mention_as(Word::Level,"Level"),monster.level)
-            .add(self.mention_as(Word::Col,"Col"),format!("{}–{}",monster.col_min,monster.col_max));
+            .add(self.mention_as(Word::Col,"Col"),if monster.col_min==monster.col_max {super::grouped(u64::from(monster.col_max))} else {format!("{}–{}",super::grouped(u64::from(monster.col_min)),super::grouped(u64::from(monster.col_max)))});
         if let Some(species)=saved.world.links.monsters.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Species(species)));}
         if !haunts.is_empty() {facts=facts.add("Met in",haunts.join(" · "));}
         if !guarded.is_empty() {facts=facts.add("Summoned by",guarded.join(" · "));}
@@ -930,7 +917,7 @@ impl<'a> Ctx<'a> {
         }
         if let Some(made)=links.prosthetics.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Prosthetic(made)));}
         let col=self.mention(Word::Col);
-        if item.buy_price>0 {facts=facts.add(self.mention_as(Word::Vendor,"Vendor"),format!("Buys at {} · sells at {} {col}",item.buy_price,item.sell_price));}
+        if item.buy_price>0 {facts=facts.add(self.mention_as(Word::Vendor,"Vendor"),format!("Buy for {} · sell for {} {col}",super::grouped(u64::from(item.buy_price)),super::grouped(u64::from(item.sell_price))));}
         let class=format!("{} {}",proper_name(rarity_name(item.rarity)),class_name(item.kind));
         let mut preview=Vec::new();
         if let Some(instance)=instance {
@@ -953,7 +940,7 @@ impl<'a> Ctx<'a> {
             a2_content::ItemKind::Consumable=>if let Some(remedy)=saved.content.remedy(id) {preview.push(remedy.kind.name().replace('-'," "));},
             _=>{},
         }
-        if item.buy_price>0 {preview.push(format!("Buy {} · sell {} col",item.buy_price,item.sell_price));}
+        if item.buy_price>0 {preview.push(format!("Buy {} · sell {} col",super::grouped(u64::from(item.buy_price)),super::grouped(u64::from(item.sell_price))));}
         if instance.is_none() {let followed=self.lots_of_kind(id);if !followed.is_empty() {facts=facts.add("Followed",followed);}}
         // A thing of note opens on its story in a line and closes on the whole of it.
         let story=instance.and_then(|instance|self.thing_story(instance));
@@ -987,7 +974,8 @@ pub(super) fn rank_attrs(assets:&super::Assets,rank:usize)->String {
 }
 
 pub(super) fn level_band(place:&a2_content::LocationDef)->String {
-    if place.level_max>0 {format!("Levels {}–{}",place.level_min,place.level_max)} else {"No level band".into()}
+    if place.level_max==0 {return "No level band".into();}
+    if place.level_min==place.level_max {format!("Level {}",place.level_max)} else {format!("Levels {}–{}",place.level_min,place.level_max)}
 }
 
 #[cfg(test)]

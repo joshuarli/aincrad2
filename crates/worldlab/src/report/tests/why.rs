@@ -21,7 +21,7 @@ fn reasoned()->&'static (SavedRun,String) {
         let meta=RunMeta {format:RUN_FORMAT,seed:4,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:world.time.day(),end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
         let floors=floors_completed(&world,4);
-        let mut saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
+        let mut saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
         let wants=crate::decisions::wanted(&saved);
         let traced=crate::decisions::trace(crate::test_support::told_world(&saved.content,pack,4),&wants,&[],saved.world.time).unwrap();
         saved.decisions=crate::decisions::within_budget(&saved,traced);
@@ -51,9 +51,10 @@ fn the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_
 
 #[test]
 fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
-    let (saved,html)=reasoned();let world=&saved.world;let content=&saved.content;
+    let (saved,html)=reasoned();let world=&saved.world;let content=&saved.content;let ctx=context(saved);
     let decisions=Decisions::new(world.players.len(),&saved.decisions);
-    let (mut whys,mut scored)=(0,0);
+    // The whys a life story opens, and the whys of the decisions the run kept for the half day before each death.
+    let mut opened:Vec<(PlayerId,&a2_sim::state::ChronicleEvent,String,bool)>=Vec::new();
     for player in &world.players {
         let sheet=sheet_in(html,&Ref::Player(player.id).key());
         let Some(story)=sheet.split("<ol class=\"story\">").nth(1).map(|rest|rest.split("</ol>").next().unwrap()) else {continue;};
@@ -62,31 +63,41 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
             if key==Ref::Death(player.id).key() {assert!(!player.is_alive());continue;}
             let event=&world.chronicle[key[1..].parse::<usize>().unwrap()];
             assert!(key.starts_with('y')&&event.actors.first()==Some(&player.id)&&!event.reasons.is_empty());
-            let why=sheet_in(html,key);whys+=1;
-            assert!(why.contains("<h3>Reasons</h3>"));
-            let Some(decision)=decisions.behind(content,event) else {assert!(!why.contains("not kept"),"no sheet apologises for a choice it cannot show");continue;};
-            scored+=1;
-            if decision.options.is_empty() {continue;}
-            let options=rows(why.split("<h3>The choice</h3>").nth(1).expect("the options are told"));
-            assert_eq!(options.len(),decision.options.len());
-            for (row,option) in options.iter().zip(&decision.options) {
-                let name=escape(&content.methods[usize::from(option.id)].says);
-                assert!(row.contains(&format!("<th scope=\"row\">{name}"))&&row.contains(&format!("<td class=\"num\">{}</td>",option.utility)),"{row}");
-                assert_eq!(row.contains("data-chosen"),decision.method.is_some_and(|method|method.0==option.id));
-                assert_eq!(row.matches(" +").count()+row.matches(" −").count(),option.terms.len(),"each term is said with its weight: {row}");
-            }
-            if let (Some((margin,_)),Some(other))=(decision.margin(),decision.runner_up()) {
-                let other=escape(&content.methods[usize::from(other.id)].says);
-                // The prose says it in words; the figures are behind the disclosure, and every scored course is a dot.
-                assert!(unlinked(why).contains(&if margin>=0 {format!("The next best, to {other}, was {margin} points behind")} else {format!("To {other} scored {} points higher",-margin)}),"{}",unlinked(why));
-                assert!(unlinked(why).contains(&if margin>=0 {format!("the next best, to {other}")} else {format!("To {other} looked a little better")}),"{}",unlinked(why));
-                assert_eq!(why.matches("<g class=\"score-row\"").count(),decision.options.len());
-            }
-            assert_eq!(why.matches("<ul class=\"believed\">").count(),usize::from(!decision.beliefs.is_empty()),"the beliefs it rested on are told where it rested on any");
+            opened.push((player.id,event,sheet_in(html,key).to_owned(),true));
         }
     }
-    // Only the full sheets tell a life story, and the few places in the standings that have one are what the whys come of.
-    assert!(whys>10&&scored*10>=whys*8,"most whys of {whys} have their scoring kept: {scored}");
+    for event in world.chronicle.iter().filter(|event|decisions.behind(content,event).is_some()).take(60) {
+        let who=why::decision_maker(content,event).expect("only a decided event has a decision behind it");
+        opened.push((who,event,sheet(&ctx,Ref::Why(event.id)),false));
+    }
+    let (mut whys,mut decided,mut scored)=(0,0,0);
+    for (player,event,why,linked) in &opened {
+        whys+=usize::from(*linked);
+        // Reasons are told for what the person decided; for anything else the sheet shows what the event followed from.
+        if content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some() {assert!(why.contains("<h3>Reasons</h3>"));decided+=1;}
+        else {assert!(!why.contains("<h3>Reasons</h3>")&&why.contains("No reason for this is recorded. What is recorded: it happened in ")&&why.contains("it followed from "),"{why}");}
+        let Some(decision)=decisions.behind(content,event) else {assert!(!why.contains("not kept"),"no sheet apologises for a choice it cannot show");continue;};
+        assert!(why::decision_maker(content,event)==Some(*player),"only a decision of theirs has a decision behind it");
+        scored+=1;
+        if decision.options.is_empty() {continue;}
+        let options=rows(why.split("<h3>The choice</h3>").nth(1).expect("the options are told"));
+        assert_eq!(options.len(),decision.options.len());
+        for (row,option) in options.iter().zip(&decision.options) {
+            let name=escape(&content.methods[usize::from(option.id)].says);
+            assert!(row.contains(&format!("<th scope=\"row\">{name}"))&&row.contains(&format!("<td class=\"num\">{}</td>",option.utility)),"{row}");
+            assert_eq!(row.contains("data-chosen"),decision.method.is_some_and(|method|method.0==option.id));
+            assert_eq!(row.matches(" +").count()+row.matches(" −").count(),option.terms.len(),"each term is said with its weight: {row}");
+        }
+        if let (Some((margin,_)),Some(other))=(decision.margin(),decision.runner_up()) {
+            let other=escape(&content.methods[usize::from(other.id)].says);
+            // The prose says it in words; the figures are behind the disclosure, and every scored course is a dot.
+            assert!(unlinked(why).contains(&if margin>=0 {format!("The next best, to {other}, was {margin} points behind")} else {format!("To {other} scored {} points higher",-margin)}),"{}",unlinked(why));
+            assert!(unlinked(why).contains(&if margin>=0 {format!("the next best, to {other}")} else {format!("To {other} looked a little better")}),"{}",unlinked(why));
+            assert_eq!(why.matches("<g class=\"score-row\"").count(),decision.options.len());
+        }
+        assert_eq!(why.matches("<ul class=\"believed\">").count(),usize::from(!decision.beliefs.is_empty()),"the beliefs it rested on are told where it rested on any");
+    }
+    assert!(whys>10&&decided>0&&scored>0&&scored*10>=decided*8,"the {decided} decided whys of {whys} opened from stories and the kept decisions: {scored} scored");
 }
 
 #[test]
@@ -148,13 +159,20 @@ fn a_run_saved_without_its_decisions_tells_the_reasons_and_says_what_was_not_kep
     let ctx=context(&saved);
     let dead=saved.world.players.iter().find(|player|!player.is_alive()).unwrap();
     let death=sheet(&ctx,Ref::Death(dead.id));
-    assert!(!death.contains("saved without the scoring"),"the apology is said once on the page and not on each sheet");
-    assert!(death.contains("<h3>How it came to this</h3>")&&!death.contains("as they were scored"));
-    let event=saved.world.chronicle.iter().find(|event|!event.reasons.is_empty()&&!event.actors.is_empty()).unwrap();
+    // The apology is on the sheets that are partial for it, once each, and nowhere else.
+    assert!(death.matches("saved without the scoring").count()==1&&death.contains("<h3>How it came to this</h3>")&&!death.contains("as they were scored"));
+    let decided=|event:&&a2_sim::state::ChronicleEvent|saved.content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some()&&!event.reasons.is_empty()&&!event.actors.is_empty();
+    let event=saved.world.chronicle.iter().find(decided).unwrap();
     let told=sheet(&ctx,Ref::Why(event.id));
-    assert!(!told.contains("saved without the scoring")&&told.contains("<h3>Reasons</h3>")&&!told.contains("The choice"));
+    assert!(told.matches("saved without the scoring").count()==1&&told.contains("<h3>Reasons</h3>")&&!told.contains("The choice"));
+    // What nobody decided has no motive to apologise for: what it followed from is told instead.
+    let other=saved.world.chronicle.iter().find(|event|!decided(event)&&!event.actors.is_empty()&&event.reasons.iter().any(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Event(_)))).unwrap();
+    let told=sheet(&ctx,Ref::Why(other.id));
+    assert!(!told.contains("saved without the scoring")&&!told.contains("<h3>Reasons</h3>")&&told.contains("No reason for this is recorded.")&&told.contains("it followed from "),"{told}");
+    // No tab's masthead carries the notice, and no why link is worded as "Reasons".
     let page=render(&saved);
-    assert_eq!(page.matches("This run was saved without the scoring of its decisions").count(),crate::report::tabs(&saved).len(),"said once in the header of each tab and on no sheet");
+    assert!(page.split("<header class=\"masthead column\">").skip(1).all(|header|!header.split("</header>").next().unwrap().contains("saved without the scoring")),"the notice belongs to the sheets that are partial");
+    assert!(!page.contains("data-tip=\"Reasons\""));
 }
 
 #[test]

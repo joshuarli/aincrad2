@@ -19,6 +19,7 @@
 {# The decisions of the half day before, earliest first, and the first that was close. #}
 {% if not chain %}
     {% if unchosen %}<p class="note">{{ unchosen }}</p>{% endif %}
+    {% if unscored %}<p class="note">{{ unscored }}</p>{% endif %}
 {% else %}
     <h3>Close calls</h3>
     <p>{{ close_said }}</p>

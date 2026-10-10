@@ -5,8 +5,10 @@ mod client;
 mod reader;
 mod stuck;
 mod experiments;
+#[cfg(feature="authoring")]
 mod exercise;
 mod health;
+#[cfg(feature="authoring")]
 mod matrix;
 mod tuning;
 mod progression_health;
@@ -82,12 +84,12 @@ Commands:
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
   weekly <RUN>
-  prose <RUN> [--packet] [--no-render] [--telling <DIR>] [--story <DIR>]   Measure the page's sentences against the prose gate; --packet prints the reading packet instead
+  prose <RUN> [--packet] [--no-render] [--json] [--dump <DIR>] [--telling <DIR>] [--story <DIR>]   Measure the page's sentences against the prose gate; --packet prints the reading packet instead; --dump writes each surface as text
   notable <RUN> [--top <N>] [--explain <EVENT>]   The most notable events of a run with the parts of each score; --explain says why one scored as it did
   bio <RUN> <PLAYER> [--why] [--telling <DIR>] [--story <DIR>]
   sample <RUN> [--alive <N>] [--dead <N>] [--why] [--telling <DIR>] [--story <DIR>]
   player <RUN> <PLAYER> [--at <TIME>]
-  chronicle <RUN> [--kind <KIND>] [--actor <ACTOR>] [--from <TIME>] [--to <TIME>]
+  chronicle <RUN> [--kind <KIND>] [--actor <ACTOR>] [--from <TIME>] [--to <TIME>] [--telling <DIR>]
   item <RUN> <ITEM>
   fact <RUN> <KIND> <A> [--b <B>]
   rel <RUN> <A> <B>
@@ -109,6 +111,7 @@ Commands:
 
 RUN OPTIONS (run, world, batch, ablate, sweep and play):
   --seed <SEED>                  [default: 1]
+  --release <PATH>               Immutable compiled release; conflicts with source/build options
   --content <CONTENT>            [default: content]
   --battle-content <DIR>         The battle rules directory fights are resolved under [default: content]
   --battle-text <DIR>            The narration directory kept fights are told with [default: content]
@@ -136,6 +139,8 @@ const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature=
 #[derive(Clone)]
 struct RunOptions {
     seed:u64,
+    release:Option<PathBuf>,
+    development_variant:Option<a2_release::DevelopmentVariant>,
     content:PathBuf,
     /// The battle rules directory fights are resolved under.
     battle_content:PathBuf,
@@ -150,7 +155,7 @@ struct RunOptions {
 }
 
 impl Default for RunOptions {
-    fn default()->Self { RunOptions {seed:1,content:"content".into(),battle_content:"content".into(),battle_text:"content".into(),players:None,floors:None,overlay:Vec::new(),day_cap:365,output:None,profile:None} }
+    fn default()->Self { RunOptions {seed:1,release:None,development_variant:None,content:"content".into(),battle_content:"content".into(),battle_text:"content".into(),players:None,floors:None,overlay:Vec::new(),day_cap:365,output:None,profile:None} }
 }
 
 enum Cmd {
@@ -168,12 +173,12 @@ enum Cmd {
     Guilds { run:PathBuf },
     Stuck { run:PathBuf, at:Option<u32> },
     Weekly { run:PathBuf },
-    Prose { run:PathBuf, packet:bool, render:bool, retell:Retell },
+    Prose { run:PathBuf, packet:bool, render:bool, json:bool, dump:Option<PathBuf>, retell:Retell },
     Notable { run:PathBuf, top:usize, explain:Option<u32> },
     Bio { run:PathBuf, player:String, why:bool, retell:Retell },
     Sample { run:PathBuf, alive:usize, dead:usize, why:bool, retell:Retell },
     Player { run:PathBuf, player:String, at:Option<String> },
-    Chronicle { run:PathBuf, kind:Option<String>, actor:Option<String>, from:Option<String>, to:Option<String> },
+    Chronicle { run:PathBuf, kind:Option<String>, actor:Option<String>, from:Option<String>, to:Option<String>, retell:Retell },
     Item { run:PathBuf, item:u32 },
     Fact { run:PathBuf, kind:String, a:String, b:u32 },
     Rel { run:PathBuf, a:String, b:String },
@@ -185,6 +190,7 @@ enum Cmd {
     Exercise { options:RunOptions },
     Probe { options:RunOptions },
     Ablate { seeds:String, options:RunOptions, only:Option<String> },
+    #[cfg(feature="authoring")]
     Sweep { seeds:String, options:RunOptions, range:experiments::Sweep },
     Compare { a:PathBuf, b:PathBuf },
     /// `json` prints every measured row as data in place of the tables.
@@ -204,11 +210,15 @@ enum Parsed { Help, Command(Cmd) }
 struct Retell { telling:Option<PathBuf>, story:Option<PathBuf> }
 impl Retell {
     fn apply(&self,saved:&mut SavedRun)->Result<()> {
+        #[cfg(not(feature="authoring"))]
+        if self.telling.is_some()||self.story.is_some() {return Err("retelling from source requires the authoring feature".into());}
+        #[cfg(feature="authoring")]
         if let Some(tree)=&self.telling {
             let pack=Arc::new(a2_cardinal::telling::compile(tree,&saved.content)?);
             saved.world.set_telling(Arc::clone(&pack));
             for floor in &mut saved.floors {floor.world.set_telling(Arc::clone(&pack));}
         }
+        #[cfg(feature="authoring")]
         if let Some(tree)=&self.story {
             saved.story=a2_cardinal::story::compile(tree,&[],&saved.content)?;
             saved.story_program=saved.story.program()?;
@@ -248,32 +258,34 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     if !COMMANDS.contains(&name.as_str()) {return Err(format!("unknown command '{name}'; see --help").into());}
     let mut values=Vec::new();let mut metrics_only=false;
     let mut options=RunOptions::default();
+    let mut source_flags=Vec::new();
     let (mut seeds,mut bench_players,mut bench_content)=(None::<String>,None::<String>,None::<PathBuf>);
     let mut bench_day_cap=None;let mut explicit_cap=false;
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let mut bindings=Vec::new();let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render)=(false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render)=(false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut dump=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
             Short('h')|Long("help")=>return Ok(Parsed::Help),
             Value(value)=>values.push(value),
+            Long("release") if runs=>options.release=Some(path(&mut parser)?),
             Long("seed") if runs=>options.seed=numeric(&mut parser,"--seed")?,
             Long("content") if name=="bench"=>bench_content=Some(path(&mut parser)?),
-            Long("content") if runs=>options.content=path(&mut parser)?,
-            Long("battle-content") if runs=>options.battle_content=path(&mut parser)?,
-            Long("battle-text") if runs=>options.battle_text=path(&mut parser)?,
+            Long("content") if runs=>{source_flags.push("--content");options.content=path(&mut parser)?;},
+            Long("battle-content") if runs=>{source_flags.push("--battle-content");options.battle_content=path(&mut parser)?;},
+            Long("battle-text") if runs=>{source_flags.push("--battle-text");options.battle_text=path(&mut parser)?;},
             Long("players") if name=="bench"=>bench_players=Some(text(&mut parser)?),
-            Long("players") if runs=>options.players=Some(numeric(&mut parser,"--players")?),
-            Long("floors") if runs=>options.floors=Some(numeric(&mut parser,"--floors")?),
-            Long("overlay") if runs||name=="stories"=>options.overlay.push(path(&mut parser)?),
+            Long("players") if runs=>{source_flags.push("--players");options.players=Some(numeric(&mut parser,"--players")?);},
+            Long("floors") if runs=>{source_flags.push("--floors");options.floors=Some(numeric(&mut parser,"--floors")?);},
+            Long("overlay") if runs||name=="stories"=>{source_flags.push("--overlay");options.overlay.push(path(&mut parser)?);},
             Long("story") if matches!(name.as_str(),"stories"|"history"|"prose"|"bio"|"sample")=>story=Some(path(&mut parser)?),
-            Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample")=>telling=Some(path(&mut parser)?),
+            Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample"|"chronicle")=>telling=Some(path(&mut parser)?),
             Long("day-cap") if name=="bench"=>bench_day_cap=Some(numeric(&mut parser,"--day-cap")?),
             Long("day-cap") if runs=>{options.day_cap=numeric(&mut parser,"--day-cap")?;explicit_cap=true;},
             Long("metrics-only") if name=="batch"=>metrics_only=true,
-            Long("profile") if runs=>options.profile=Some(text(&mut parser)?),
+            Long("profile") if runs=>{source_flags.push("--profile");options.profile=Some(text(&mut parser)?);},
             Long("progress") if name=="world"=>progress=true,
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench")=>options.output=Some(path(&mut parser)?),
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
@@ -295,14 +307,28 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("explain") if name=="notable"=>explain=Some(numeric(&mut parser,"--explain")?),
             Long("packet") if name=="prose"=>packet=true,
             Long("no-render") if name=="prose"=>no_render=true,
+            Long("dump") if name=="prose"=>dump=Some(path(&mut parser)?),
             Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
             Long("as") if name=="play"=>player=Some(text(&mut parser)?),
-            Long("json") if matches!(name.as_str(),"play"|"trait-value"|"health")=>json=true,
+            Long("json") if matches!(name.as_str(),"play"|"trait-value"|"health"|"prose")=>json=true,
             arg=>return Err(arg.unexpected().into()),
         }
     }
+    if options.release.is_some() {
+        if let Some(flag)=source_flags.first() {return Err(format!("--release conflicts with {flag}").into());}
+        if !matches!(name.as_str(),"run"|"world"|"batch"|"play") {return Err(format!("--release conflicts with the source authoring command {name}").into());}
+    }
+    #[cfg(not(feature="authoring"))]
+    {
+        if matches!(name.as_str(),"exercise"|"probe"|"ablate"|"sweep"|"matrix"|"bench") {return Err(format!("{name} requires the authoring feature").into());}
+        if !source_flags.is_empty()||story.is_some()||telling.is_some() {return Err("source options require the authoring feature".into());}
+        if matches!(name.as_str(),"run"|"world"|"batch"|"play")&&options.release.is_none() {return Err("source input requires the authoring feature; supply --release <PATH>".into());}
+    }
+    #[cfg(feature="authoring")]
     if matches!(name.as_str(),"exercise"|"probe") {options.profile=Some("exercise".into());}
+    #[cfg(feature="authoring")]
     if options.profile.is_some() {exercise::apply_profile(&mut options,explicit_cap).map_err(|error|error.to_string())?;}
+    #[cfg(feature="authoring")]
     if name=="probe" {exercise::apply_probe(&mut options,explicit_cap).map_err(|error|error.to_string())?;}
     let retell=Retell {telling:telling.take(),story:if name=="stories" {None} else {story.take()}};
     let cmd=match name.as_str() {
@@ -320,11 +346,11 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
         "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
         "notable"=>{let [run]=positionals(values,["RUN"])?;Cmd::Notable {run:run.into(),top:top.unwrap_or(25),explain}}
-        "prose"=>{let [run]=positionals(values,["RUN"])?;Cmd::Prose {run:run.into(),packet,render:!no_render,retell}}
+        "prose"=>{let [run]=positionals(values,["RUN"])?;Cmd::Prose {run:run.into(),packet,render:!no_render,json,dump,retell}}
         "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why,retell}}
         "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why,retell}}
         "player"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Player {run:run.into(),player,at}}
-        "chronicle"=>{let [run]=positionals(values,["RUN"])?;Cmd::Chronicle {run:run.into(),kind,actor,from,to}}
+        "chronicle"=>{let [run]=positionals(values,["RUN"])?;Cmd::Chronicle {run:run.into(),kind,actor,from,to,retell}}
         "item"=>{let [run,item]=positionals(values,["RUN","ITEM"])?;Cmd::Item {run:run.into(),item:number(&item,"<ITEM>")?}}
         "fact"=>{let [run,kind,a]=positionals(values,["RUN","KIND","A"])?;Cmd::Fact {run:run.into(),kind,a,b:b.unwrap_or(0)}}
         "rel"=>{let [run,a,b]=positionals(values,["RUN","A","B"])?;Cmd::Rel {run:run.into(),a,b}}
@@ -347,6 +373,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "probe"=>{positionals(values,[])?;Cmd::Probe {options}}
         "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,metrics_only}}
         "ablate"=>{positionals(values,[])?;Cmd::Ablate {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,only}}
+        #[cfg(feature="authoring")]
         "sweep"=>{let [range]=positionals(values,["NAME=A..B[:STEP]"])?;let range=experiments::Sweep::parse(&range).map_err(|error|error.to_string())?;Cmd::Sweep {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,range}}
         "compare"=>{let [a,b]=positionals(values,["A","B"])?;Cmd::Compare {a:a.into(),b:b.into()}}
         "trait-value"=>{let [batch]=positionals(values,["BATCH"])?;Cmd::TraitValue {batch:batch.into(),json}}
@@ -403,6 +430,8 @@ fn main() -> ExitCode {
 
 fn execute(cmd:Cmd)->Result<()> {
     match cmd {
+        #[cfg(not(feature="authoring"))]
+        Cmd::Matrix {..}|Cmd::Exercise {..}|Cmd::Probe {..}|Cmd::Ablate {..}|Cmd::Bench {..}=>return Err("command requires the authoring feature".into()),
         Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
         Cmd::Told { options,progress } => { let path=run_world_with_progress(&options,progress)?;println!("{}",path.display()); }
         Cmd::History { run,output,assets,retell } => {
@@ -437,6 +466,7 @@ fn execute(cmd:Cmd)->Result<()> {
             }
         },
         Cmd::Health {root,json}=>health::show(&root,json)?,
+        #[cfg(feature="authoring")]
         Cmd::Matrix {plan}=>matrix::run(&plan)?,
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
         Cmd::Stuck { run,at } => stuck::show(&run,at)?,
@@ -445,11 +475,13 @@ fn execute(cmd:Cmd)->Result<()> {
             let saved=storage::load(&run)?;let series=weekly::read(&run,&saved.world)?;
             print_json(&serde_json::json!({"columns":{"money_sources":MoneySource::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"money_sinks":MoneySink::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"services":Service::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"sources":Source::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"losses":Loss::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"stock_prices":a2_base::Stock::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>()},"series":series}))?;
         },
-        Cmd::Prose { run,packet,render,retell } => {
+        Cmd::Prose { run,packet,render,json,dump,retell } => {
             let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             if packet {print!("{}",a2_worldlab::report::prose::packet(&saved));return Ok(());}
+            if render||dump.is_some() {a2_worldlab::report::prose::stand_in_for_the_run(&mut saved)?;}
+            if let Some(dir)=dump {return a2_worldlab::report::prose::dump(&saved,&dir);}
             let measured=a2_worldlab::report::prose::measure(&saved,render);
-            print!("{}",measured.render());
+            if json {print_json(&measured.json())?;} else {print!("{}",measured.render());}
             if !measured.passes() {return Err("the prose gate is not met".into());}
         }
         Cmd::Notable { run,top,explain } => {
@@ -468,7 +500,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Player { run,player,at } => { let saved=storage::load(&run)?; let id=resolve_player(&saved,&player)?;
             let world=if let Some(at)=at { let at=parse_time(&at)?;if at>saved.world.time{return Err("requested time follows the end of the recorded run".into());}require_reproduction(&saved,at,at)?;replay(&saved,Some(at),at)? } else {saved.world.clone()};
             print_json(&world.players[id.index()])?; }
-        Cmd::Chronicle { run,kind,actor,from,to } => { let saved=storage::load(&run)?;
+        Cmd::Chronicle { run,kind,actor,from,to,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             let filter=ChronicleFilter {kind:kind.as_deref(),actor:actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?,from:from.as_deref().map(parse_time).transpose()?,to:to.as_deref().map(parse_time).transpose()?};
             for event in history::query(&saved.world,&saved.content,&filter) {println!("{}",history::render(&saved.world,&saved.content,event));} }
         Cmd::Item { run,item } => { let saved=storage::load(&run)?; let item=saved.world.items.get(ItemId(item).index()).ok_or_else(||format!("unknown item {item}"))?;
@@ -483,6 +515,7 @@ fn execute(cmd:Cmd)->Result<()> {
             for event in &saved.world.chronicle {if event.actors.contains(&a)&&event.actors.contains(&b) {println!("{}",history::render(&saved.world,&saved.content,event));}} }
         Cmd::Stories { run,storylet,actor,why_not,bindings,story,overlay } => { let mut saved=storage::load(&run)?; let actor=actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?;
             // Matches are derived, so a pattern is tried on a finished run by reading it again and simulating nothing.
+            #[cfg(feature="authoring")]
             if let Some(tree)=story {
                 saved.story=a2_cardinal::story::compile(&tree,&overlay,&saved.content)?;
                 saved.story_program=saved.story.program()?;
@@ -518,13 +551,18 @@ fn execute(cmd:Cmd)->Result<()> {
             if deep {let actor=event.actors.first().ok_or("system event has no player decision")?; trace(&saved,*actor,SimTime(event.time.0.saturating_sub(1440)),event.time)?;} }
         Cmd::Trace { run,player,from,to } => {let saved=storage::load(&run)?;trace(&saved,resolve_player(&saved,&player)?,parse_time(&from)?,parse_time(&to)?)?;}
         Cmd::Batch { seeds,options,metrics_only } => batch(&seeds,&options,metrics_only)?,
+        #[cfg(feature="authoring")]
         Cmd::Exercise { options } => exercise::run(&options)?,
+        #[cfg(feature="authoring")]
         Cmd::Probe { options } => exercise::probe(&options)?,
+        #[cfg(feature="authoring")]
         Cmd::Ablate { seeds,options,only } => experiments::ablate(&seeds,&options,only.as_deref())?,
+        #[cfg(feature="authoring")]
         Cmd::Sweep { seeds,options,range } => experiments::sweep(&seeds,&options,&range)?,
         Cmd::Compare { a,b } => compare(&a,&b)?,
         Cmd::TraitValue { batch,json } => trait_value(&batch,json)?,
         Cmd::Cast { batch } => cast(&batch)?,
+        #[cfg(feature="authoring")]
         Cmd::Bench { players,content,day_cap,output } => bench(&players,&content,day_cap,&output)?,
         Cmd::Play { player,options,json } => play(&player,&options,json)?,
     }
@@ -559,11 +597,13 @@ fn parse_time(value:&str)->Result<SimTime> {
     } else {Ok(SimTime(value.parse()?))}
 }
 fn cap_time(days:u32)->Result<SimTime> {if days==0 {return Err("day cap must be positive".into());}Ok(SimTime(days.checked_mul(1440).ok_or("day cap exceeds time range")?))}
+#[cfg(feature="authoring")]
 fn compile(options:&RunOptions)->Result<Arc<Content>> {
     let mut content=a2_cardinal::compile_with_overlays(&options.content,&options.overlay)?;
     apply_run_overrides(&mut content,options)?;
     Ok(Arc::new(content))
 }
+#[cfg(feature="authoring")]
 fn apply_run_overrides(content:&mut Content,options:&RunOptions)->Result<()> {
     if let Some(players)=options.players { if players==0 {return Err("players must be positive".into());}
         // A handle names only its owner, so the generated names are the rest, and only the people nobody wrote need one.
@@ -579,29 +619,71 @@ fn apply_run_overrides(content:&mut Content,options:&RunOptions)->Result<()> {
     content.resolve_runtime()?;
     Ok(())
 }
+#[cfg(feature="authoring")]
 fn compile_codex(options:&RunOptions,content:&Content)->Result<a2_content::codex::CodexPack> {
     Ok(a2_cardinal::codex::compile(&options.content,content)?)
 }
+#[cfg(feature="authoring")]
 fn compile_telling(options:&RunOptions,content:&Content)->Result<Arc<a2_content::telling::TellingPack>> {
     Ok(Arc::new(a2_cardinal::telling::compile(&options.content,content)?))
 }
+#[cfg(feature="authoring")]
 fn compile_story(options:&RunOptions,content:&Content)->Result<a2_story::StoryPack> {
     Ok(a2_cardinal::story::compile(&options.content,&options.overlay,content)?)
 }
 /// What fights are resolved under and told with.
 struct BattleRules {pack:Arc<a2_battle::BattlePack>,text:a2_battle_text::NarrationPack}
 /// The battle pack beside a world pack, refused unless it covers every monster and piece of gear in it.
+#[cfg(feature="authoring")]
 fn compile_battle(options:&RunOptions,content:&Content)->Result<BattleRules> {
     let pack=a2_cardinal::battle::compile_battle_for_world(&options.battle_content,content)?;
     a2_cardinal::battle::check_bridge(content,&pack)?;
     let text=a2_cardinal::battle::text::compile_text(&options.battle_text,&pack)?;
     Ok(BattleRules {pack:Arc::new(pack),text})
 }
+enum ContentInput<'a> {
+    Release(&'a Path),
+    #[cfg(feature="authoring")]
+    Source(&'a RunOptions),
+}
+impl RunOptions {
+    fn input(&self)->Result<ContentInput<'_>> {
+        if let Some(path)=&self.release {return Ok(ContentInput::Release(path));}
+        #[cfg(feature="authoring")]
+        {Ok(ContentInput::Source(self))}
+        #[cfg(not(feature="authoring"))]
+        {Err("source input requires the authoring feature; supply --release <PATH>".into())}
+    }
+}
+fn load_input(options:&RunOptions)->Result<a2_release::LoadedRelease> {
+    let engine=a2_release::EngineDescriptor::current();
+    let release=match options.input()? {
+        ContentInput::Release(path)=>a2_release::load(path,&engine)?,
+        #[cfg(feature="authoring")]
+        ContentInput::Source(options)=>a2_cardinal::release::compile_release(a2_cardinal::release::BuildOptions {
+            world:options.content.clone(),battle:options.battle_content.clone(),narration:options.battle_text.clone(),
+            overlays:options.overlay.clone(),players:options.players,floors:options.floors,
+        },&engine)?,
+    };
+    eprintln!("Release {}",release.id().hex());
+    Ok(release)
+}
+/// Development experiments may construct a causal variant before freezing all six packs.
+#[cfg(feature="authoring")]
+fn release_for_content(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,story:&a2_story::StoryPack)->Result<a2_release::LoadedRelease> {
+    let packs=a2_release::LoadedPacks::new(content.as_ref().clone(),battle.pack.as_ref().clone(),battle.text.clone(),story.clone(),compile_codex(options,content)?,compile_telling(options,content)?.as_ref().clone())?;
+    let calibration=a2_release::EffectiveCalibration::new(&a2_base::calibration::CALIBRATION,&packs);
+    let mut inputs=a2_cardinal::release::build_inputs(&a2_cardinal::release::BuildOptions {
+        world:options.content.clone(),battle:options.battle_content.clone(),narration:options.battle_text.clone(),overlays:options.overlay.clone(),players:options.players,floors:options.floors,
+    },&calibration)?;
+    inputs.development_variant=options.development_variant.clone();
+    Ok(a2_release::LoadedRelease::from_packs(packs,inputs,calibration,a2_release::EngineDescriptor::current())?)
+}
 fn run(options:&RunOptions)->Result<MeasuredRun> {
     run_with_progress(options,false)
 }
 fn run_with_progress(options:&RunOptions,progress:bool)->Result<MeasuredRun> {
-    let content=compile(options)?; let story=compile_story(options,&content)?; let battle=compile_battle(options,&content)?; run_with_content_progress(options,&content,&battle,&story,progress)
+    let release=load_input(options)?;run_with_release_progress(options,&release,progress)
 }
 /// What a story pack recognises in a world as it stands, and how many microseconds finding it took.
 fn recognise(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognised,u64)> {
@@ -611,10 +693,17 @@ fn recognise(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognis
     let recognised=stories::Recognised::of(&program,world,&world.content)?;
     Ok((recognised,u64::try_from(start.elapsed().as_micros())?))
 }
+#[cfg(feature="authoring")]
 fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,story:&a2_story::StoryPack,progress:bool)->Result<MeasuredRun> {
+    let release=release_for_content(options,content,battle,story)?;
+    run_with_release_progress(options,&release,progress)
+}
+fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRelease,progress:bool)->Result<MeasuredRun> {
+    let packs=release.packs();let content=packs.content();let story=packs.story();
+    let battle=packs.battle();
     let simulate=|| -> Result<(World,stories::Recognised,u64,u64,PeakState,Option<u64>)> {
-    let mut world=World::new_shared(Arc::clone(content),Arc::clone(&battle.pack),options.seed).told_in(compile_telling(options,content)?);
-    let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create(root,content,&battle.pack,&battle.text,story,&compile_codex(options,content)?,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
+    let mut world=World::new_shared(Arc::clone(content),Arc::clone(battle),options.seed).told_in(Arc::clone(packs.telling()));
+    let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create_release(root,release,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=PeakState::default();peak.sample(&world);let mut day100=None;
     for day in 1..=options.day_cap {
@@ -764,7 +853,7 @@ fn save_final(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:
     storage::write_binary(&root.join("fights.bin"),&world.fights)?;
     storage::write_binary(&root.join("propagation.bin"),&world.propagation)?;
     storage::write_binary(&root.join("story-log.bin"),&recognised.matches)?;
-    fs::write(root.join("story.pack"),story.to_bytes())?;
+
     fs::write(root.join("observations.json"),serde_json::to_vec_pretty(&recognised.matches.iter().map(|matched|told_match(story,matched)).collect::<Vec<_>>())?)?;
     fs::write(root.join("peak-state-bytes.txt"),peak.to_string())?;
     storage::finish(root,&meta,world)
@@ -782,6 +871,7 @@ fn require_reproduction(saved:&SavedRun,from:SimTime,until:SimTime)->Result<()> 
     Ok(())
 }
 fn replay(saved:&SavedRun,nearest:Option<SimTime>,until:SimTime)->Result<World> {
+    storage::require_execution(saved)?;
     let mut world=if let Some(time)=nearest {storage::nearest_snapshot(saved,time)?}else{
         let initial=World::restore(&saved.content,&saved.battle,&fs::read(saved.root.join("snapshots/d000.bin"))?).map_err(|e|e.to_string())?;
         let mut fresh=World::new(&saved.content,&saved.battle,saved.meta.seed).told_in(saved.world.telling.clone());
@@ -830,6 +920,8 @@ fn print_bio(saved:&SavedRun,player:PlayerId,why:bool,biographies:&BiographyInde
     for line in biographies.lines(player) {println!("{}",line.render(why));}println!();
 }
 fn print_summary(saved:&SavedRun)->Result<()> {
+    println!("Release {}",saved.release.release_id.hex());
+    if saved.release.execution.engine!=a2_release::EngineDescriptor::current() {println!("Stored-state inspection; this engine differs from the recorded engine");}
     println!("Seed {}: {} at day {}; hash {}",saved.meta.seed,saved.meta.end_reason,saved.world.time.day(),saved.meta.final_hash);
     // Each floor that fell and when, then the floor the run was on when it stopped.
     let cleared=floors::clears(&saved.world,&saved.content);
@@ -880,13 +972,13 @@ fn seeds(value:&str)->Result<Vec<u64>> {
 fn batch(seed_text:&str,options:&RunOptions,metrics_only:bool)->Result<()> {
     let root=options.output.as_ref().ok_or("batch requires --output")?;
     let seeds=experiment_seeds(seed_text)?;
-    let content=compile(options)?;let battle=compile_battle(options,&content)?;let story=compile_story(options,&content)?;
-    let rows=batch_kernel(&seeds,options,&content,&battle,&story)?;
+    let release=load_input(options)?;
+    let rows=batch_release_kernel(&seeds,options,&release)?;
     write_batch_metrics(root,&rows)?;
     // Saved runs and invariant-checked measurements are complete; narrative review is optional.
     if metrics_only {return Ok(());}
     biography_review(root,&rows)?;
-    evaluation(root,&rows,&story)
+    evaluation(root,&rows,release.packs().story())
 }
 fn experiment_seeds(text:&str)->Result<Vec<u64>> {
     let seeds=seeds(text)?;let mut seen=BTreeSet::new();
@@ -896,15 +988,22 @@ fn experiment_seeds(text:&str)->Result<Vec<u64>> {
 }
 /// Independent worlds share frozen packs and are collected in requested seed order.
 /// A caller may omit output when comparing semantic results in memory.
+#[cfg(feature="authoring")]
 fn batch_kernel(seeds:&[u64],options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,story:&a2_story::StoryPack)->Result<Vec<BatchRow>> {
+    let release=release_for_content(options,content,battle,story)?;
+    batch_release_kernel(seeds,options,&release)
+}
+fn batch_release_kernel(seeds:&[u64],options:&RunOptions,release:&a2_release::LoadedRelease)->Result<Vec<BatchRow>> {
+    let packs=release.packs();
+    let narration=packs.narration();
     if let Some(root)=&options.output {if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}fs::create_dir(root)?;}
     let operation=|&seed:&u64| -> Result<(BatchRow,String)> {
         let mut per_run=options.clone();per_run.seed=seed;per_run.output=options.output.as_ref().map(|root|root.join(format!("s{seed}")));
-        let run=run_with_content_progress(&per_run,content,battle,story,false)?;
+        let run=run_with_release_progress(&per_run,release,false)?;
         let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
         let mut measured=run_metrics(&run)?;
         // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
-        let recalled=a2_analysis::fights::recollection(world,&world.content,&battle.text).map_err(|error|format!("seed {seed}: {error}"))?;
+        let recalled=a2_analysis::fights::recollection(world,&world.content,narration).map_err(|error|format!("seed {seed}: {error}"))?;
         measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
         let patterns:Vec<String>=run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect();
         let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
@@ -958,6 +1057,7 @@ fn evaluation(root:&Path,rows:&[BatchRow],story:&a2_story::StoryPack)->Result<()
     let checks:Vec<Result<(bool,bool,bool,bool)>>=a2_base::native_parallel::map(rows, |row| {
         let saved=storage::load(&root.join(format!("s{}",row.seed)))?;
         let replayed=replay(&saved,None,saved.world.time)?;
+        storage::require_execution(&saved)?;
         let mut duplicate=World::new(&saved.content,&saved.battle,saved.meta.seed);duplicate.run_until(cap_time(saved.meta.day_cap)?);duplicate.finish_stalled();
         Ok((saved.meta.players==u32::from(saved.content.population.count)&&saved.meta.day_cap==365,replayed.hash()==saved.world.hash(),duplicate.hash()==saved.world.hash(),!saved.inputs.is_empty()))
     });
@@ -1114,13 +1214,14 @@ fn trait_value(root:&Path,json:bool)->Result<()> {
     for row in &value.temperament {println!("{} | {} | {} | {}",row.title,row.third,row.measured.people,effect_cells(&row.measured));}
     Ok(())
 }
+#[cfg(feature="authoring")]
 fn bench(players:&str,path:&Path,day_cap:u32,output:&Path)->Result<()> {
     let _=cap_time(day_cap)?;
     let mut rows:Vec<BenchRow>=if output.exists() {serde_json::from_slice(&fs::read(output)?)?}else{Vec::new()};
     let code=storage::code_identity()?;
     for count in players.split(',') {
         let count:u16=count.parse()?;if count==0 {return Err("benchmark population must be positive".into());}
-        let options=RunOptions {seed:42,content:path.to_owned(),players:Some(count),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap,output:None,profile:None};
+        let options=RunOptions {release:None,development_variant:None,seed:42,content:path.to_owned(),players:Some(count),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap,output:None,profile:None};
         let run=run(&options)?;run.world.validate_invariants().map_err(|error|format!("benchmark population {count}: {error}"))?;
         let metrics=run_metrics(&run)?;
         println!("native {count}, cap {day_cap} days: {} µs, {} snapshot bytes",run.elapsed_micros,metrics.values["snapshot_bytes"]);
@@ -1146,10 +1247,11 @@ fn advance_play(world:&mut World,until:SimTime,root:Option<&Path>,mut weekly:Opt
 /// observation, inspection and report is printed as the protocol carries it, which is what a
 /// program driving the client parses.
 fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
-    let content=compile(options)?;let story=compile_story(options,&content)?;let battle=compile_battle(options,&content)?;let mut world=World::new_shared(Arc::clone(&content),Arc::clone(&battle.pack),options.seed).told_in(compile_telling(options,&content)?);
+    let release=load_input(options)?;let packs=release.packs();let content=packs.content();let story=packs.story();let battle=packs.battle();
+    let mut world=World::new_shared(Arc::clone(content),Arc::clone(battle),options.seed).told_in(Arc::clone(packs.telling()));
     let id=if let Ok(raw)=player.parse::<u32>() {PlayerId(raw)}else{let ids:Vec<_>=world.players.iter().filter(|p|content.names[p.name.index()]==player).map(|p|p.id).collect();match ids.as_slice(){[id]=>*id,_=>return Err("player name is absent or ambiguous; use an ID".into())}};
     world.setup_external(id,0).map_err(|e|e.to_string())?;
-    let mut weekly=options.output.as_ref().map(|root|{storage::create(root,&content,&battle.pack,&battle.text,&story,&compile_codex(options,&content)?,&world)?;weekly::Writer::resume(root,&world)}).transpose()?;
+    let mut weekly=options.output.as_ref().map(|root|{storage::create_release(root,&release,&world)?;weekly::Writer::resume(root,&world)}).transpose()?;
     #[allow(clippy::disallowed_types)]
     let start=Instant::now();let until=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);let stdin=io::stdin();let mut lines=stdin.lock().lines();let mut draft=Vec::new();let mut last_observation=None;
     loop {
@@ -1185,7 +1287,7 @@ fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
 #[cfg(test)]
 mod test_support;
 
-#[cfg(test)]
+#[cfg(all(test,feature="authoring"))]
 mod tests {
     use super::*;
 
@@ -1254,6 +1356,76 @@ mod tests {
         }
     }
 
+    #[test]
+    fn release_execution_archives_verified_bytes_and_survives_relocation() {
+        let source=history_options("release-source");
+        let base=source.output.as_ref().unwrap().with_extension("artifact");let moved=base.with_extension("moved");let artifact=base.with_extension("a2");
+        for path in [source.output.as_ref().unwrap(),&base,&moved,&artifact] {let _=fs::remove_dir_all(path);}
+        let release=load_input(&source).unwrap();release.write_to(&artifact).unwrap();
+        let source_run=run(&source).unwrap();
+        let artifact_options=RunOptions {release:Some(artifact.clone()),seed:source.seed,day_cap:source.day_cap,output:Some(base.clone()),..Default::default()};
+        let retained=load_input(&artifact_options).unwrap();
+        fs::write(artifact.join("content.pack"),b"original artifact changed after validation").unwrap();
+        let candidate=run_with_release_progress(&artifact_options,&retained,false).unwrap();
+        assert_eq!(source_run.world.hash(),candidate.world.hash());
+        assert_eq!(source_run.world.content_fp,candidate.world.content_fp);assert_eq!(source_run.world.battle_fp,candidate.world.battle_fp);
+        for role in a2_release::PayloadRole::ALL {assert_eq!(fs::read(source.output.as_ref().unwrap().join("release").join(role.filename())).unwrap(),fs::read(base.join("release").join(role.filename())).unwrap());}
+        assert!(!base.join("content.pack").exists(),"release is the sole pack location");
+        fs::rename(&base,&moved).unwrap();fs::remove_dir_all(&artifact).unwrap();
+        let saved=storage::load(&moved).unwrap();assert_eq!(saved.release.release_id,release.id());
+        assert_eq!(replay(&saved,None,saved.world.time).unwrap().hash(),saved.world.hash());
+        assert!(!a2_worldlab::report::render(&saved).is_empty());
+        for path in [source.output.as_ref().unwrap(),&moved] {fs::remove_dir_all(path).unwrap();}
+    }
+
+    #[test]
+    fn release_presentation_changes_identity_without_changing_causal_records() {
+        let baseline_options=history_options("presentation-baseline");
+        let baseline_root=baseline_options.output.as_ref().unwrap();let changed_root=baseline_root.with_extension("changed");let copied=baseline_root.with_extension("source");
+        for path in [baseline_root,&changed_root,&copied] {let _=fs::remove_dir_all(path);}
+        fn copy_content(source:&Path,destination:&Path) {
+            fs::create_dir(destination).unwrap();
+            for entry in fs::read_dir(source).unwrap() {
+                let entry=entry.unwrap();let target=destination.join(entry.file_name());
+                if entry.file_type().unwrap().is_dir() {copy_content(&entry.path(),&target);} else {fs::copy(entry.path(),target).unwrap();}
+            }
+        }
+        copy_content(&baseline_options.content,&copied);
+        let words_path=copied.join("rules/telling/chronicle.kdl");let words=fs::read_to_string(&words_path).unwrap();
+        let changed_words=words.replacen("{who} died in {loc} from {cause}","{who} passed away in {loc} from {cause}",1);
+        assert_ne!(words,changed_words);fs::write(words_path,changed_words).unwrap();
+        let changed_options=RunOptions {content:copied.clone(),output:Some(changed_root.clone()),..baseline_options.clone()};
+        let baseline=load_input(&baseline_options).unwrap();let changed=load_input(&changed_options).unwrap();
+        assert_ne!(baseline.id(),changed.id());assert_ne!(baseline.build_inputs().identity().unwrap(),changed.build_inputs().identity().unwrap());
+        for role in [a2_release::PayloadRole::World,a2_release::PayloadRole::Battle,a2_release::PayloadRole::Narration,a2_release::PayloadRole::Story,a2_release::PayloadRole::Codex] {assert_eq!(baseline.payload_bytes(role),changed.payload_bytes(role));}
+        assert_ne!(baseline.payload_bytes(a2_release::PayloadRole::Telling),changed.payload_bytes(a2_release::PayloadRole::Telling));
+        let first=run_with_release_progress(&baseline_options,&baseline,false).unwrap();let second=run_with_release_progress(&changed_options,&changed,false).unwrap();
+        assert_eq!(first.world.content_fp,second.world.content_fp);assert_eq!(first.world.battle_fp,second.world.battle_fp);assert_eq!(first.world.hash(),second.world.hash());
+        for name in ["snapshots/d000.bin","snapshots/final.bin","chronicle.bin","fights.bin","propagation.bin","story-log.bin","weekly.bin","inputs.log"] {assert_eq!(fs::read(baseline_root.join(name)).unwrap(),fs::read(changed_root.join(name)).unwrap(),"{name}");}
+        for path in [baseline_root,&changed_root,&copied] {fs::remove_dir_all(path).unwrap();}
+    }
+
+    #[test]
+    fn moved_release_run_replays_its_actual_external_input() {
+        let options=history_options("release-input");let root=options.output.as_ref().unwrap();let moved=root.with_extension("moved");
+        for path in [root,&moved] {let _=fs::remove_dir_all(path);}
+        let release=load_input(&options).unwrap();let packs=release.packs();
+        let mut world=World::new_shared(packs.content().clone(),packs.battle().clone(),options.seed).told_in(packs.telling().clone());
+        world.setup_external(PlayerId(0),0).unwrap();storage::create_release(root,&release,&world).unwrap();
+        let mut weekly=weekly::Writer::resume(root,&world).unwrap();let mut peak=state_bytes(&world);
+        let until=cap_time(options.day_cap).unwrap();advance_play(&mut world,until,Some(root),Some(&mut weekly),&mut peak).unwrap();
+        let pending=world.pending_decision().expect("external player reaches a decision").player;
+        let _=world.submit_external(pending,a2_protocol::Turn {acts:Vec::new(),action:a2_protocol::Action::Wait {minutes:60}});
+        advance_play(&mut world,until,Some(root),Some(&mut weekly),&mut peak).unwrap();
+        assert_eq!(world.input_log.len(),1);
+        let recognised=recognise(packs.story(),&world).unwrap().0;
+        save_final(root,packs.content(),packs.story(),&recognised,None,options.day_cap,0,peak,&mut weekly,&mut world).unwrap();
+        fs::rename(root,&moved).unwrap();let saved=storage::load(&moved).unwrap();
+        assert_eq!(saved.inputs,world.input_log);assert_eq!(saved.release.scenario.external_players,vec![0]);
+        assert_eq!(replay(&saved,None,saved.world.time).unwrap().hash(),world.hash());
+        fs::remove_dir_all(moved).unwrap();
+    }
+
     fn run_with_content(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules)->Result<MeasuredRun> {run_with_content_progress(options,content,battle,&story_pack(content),false)}
     fn story_pack(content:&Content)->a2_story::StoryPack {
         let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
@@ -1272,7 +1444,7 @@ mod tests {
     }
     fn history_options(name:&str)->RunOptions {
         let tree=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        RunOptions {seed:42,content:tree.clone(),battle_content:tree.clone(),battle_text:tree,players:Some(6),day_cap:1,output:Some(std::env::temp_dir().join(format!("a2-{name}-{}",std::process::id()))),..Default::default()}
+        RunOptions {release:None,development_variant:None,seed:42,content:tree.clone(),battle_content:tree.clone(),battle_text:tree,players:Some(6),day_cap:1,output:Some(std::env::temp_dir().join(format!("a2-{name}-{}",std::process::id()))),..Default::default()}
     }
     #[test]
     fn default_world_history_preserves_recorded_reasons_without_replaying_choices() {
@@ -1287,7 +1459,9 @@ mod tests {
         let offline=root.join("offline.html");
         execute(Cmd::History {run:root.clone(),output:Some(offline.clone()),assets:None,retell:Retell::default()}).unwrap();
         assert_eq!(fs::read(offline).unwrap(),original,"offline history uses stored causes and reasons");
-        assert!(String::from_utf8(original).unwrap().contains("This run was saved without the scoring of its decisions"),"a run without decision scoring says so on its page");
+        // The notice belongs to the sheets of decisions and deaths that are partial for it, not to every tab's masthead.
+        let page=String::from_utf8(original).unwrap();
+        assert!(page.split("<header class=\"masthead column\">").skip(1).all(|header|!header.split("</header>").next().unwrap().contains("saved without the scoring of its decisions")),"a masthead does not carry the notice");
         assert!(!a2_worldlab::decisions::path(root).exists());
         fs::remove_dir_all(root).unwrap();
     }
@@ -1311,11 +1485,11 @@ mod tests {
         use a2_protocol::{Action,Turn};
         let content=test_support::content().clone();
         let rules=battle_rules();
-        let mut world=World::new(&content,&rules.pack,42);
+        let mut world=test_support::told_world(&content,&rules.pack,42);
         world.setup_external(PlayerId(0),7).unwrap();
         let root=std::env::temp_dir().join(format!("a2-external-run-test-{}",std::process::id()));
         let story=story_pack(&content);
-        storage::create(&root,&content,&rules.pack,&rules.text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
+        test_support::create(&root,&content,&rules.pack,&rules.text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
         let mut weekly=weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(60));
         let rejected=world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Travel {to:LocationId(u16::MAX)}});
@@ -1359,7 +1533,7 @@ mod tests {
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
         let story=story_pack(&content);let story_program=story.program().unwrap();
-        let saved=SavedRun {decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone()};
+        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);
@@ -1394,7 +1568,7 @@ mod tests {
     #[test]
     fn concurrent_batch_preserves_requested_seed_order_and_serial_world_hashes() {
         let root=std::env::temp_dir().join(format!("a2-batch-order-{}",std::process::id()));
-        let options=RunOptions {seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
+        let options=RunOptions {release:None,development_variant:None,seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
         batch("42,1",&options,false).unwrap();let rows=read_rows(&root).unwrap();
         assert_eq!(rows.iter().map(|row|row.seed).collect::<Vec<_>>(),vec![42,1]);
         let content=compile(&options).unwrap();
@@ -1445,13 +1619,13 @@ mod tests {
     #[test]
     fn duplicate_batch_seeds_fail_before_creating_run_outputs() {
         let root=std::env::temp_dir().join(format!("a2-batch-duplicates-{}",std::process::id()));
-        let options=RunOptions {seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
+        let options=RunOptions {release:None,development_variant:None,seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
         assert!(batch("1,1",&options,false).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
     }
     #[test]
     fn world_writes_history_from_one_completed_saved_simulation() {
         let root=std::env::temp_dir().join(format!("a2-history-pipeline-{}",std::process::id()));
-        let options=RunOptions {seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None};
+        let options=RunOptions {release:None,development_variant:None,seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None};
         let path=run_world_with_progress(&options,false).unwrap();let saved=storage::load(&root).unwrap();
         let evidence=tuning::read(&saved).unwrap().expect("saved native runs retain passive tuning evidence");
         assert!(!evidence.events.is_empty());
@@ -1468,7 +1642,7 @@ mod tests {
     #[test]
     fn replay_is_trusted_only_where_it_arrives_at_the_recorded_state() {
         let root=std::env::temp_dir().join(format!("a2-reproduction-guard-{}",std::process::id()));
-        let options=RunOptions {seed:4,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:3,output:Some(root.clone()),profile:None};
+        let options=RunOptions {release:None,development_variant:None,seed:4,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:3,output:Some(root.clone()),profile:None};
         let _=run(&options).unwrap();let saved=storage::load(&root).unwrap();
         // Inside a recorded day, up to its stored boundary; and through to the final state.
         require_reproduction(&saved,SimTime(1500),SimTime(2000)).unwrap();
@@ -1489,7 +1663,7 @@ mod tests {
     #[cfg(feature="memory-audit")]
     fn memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence() {
         let root=std::env::temp_dir().join(format!("a2-memory-audit-cli-{}",std::process::id()));
-        let options=RunOptions {seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None};
+        let options=RunOptions {release:None,development_variant:None,seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None};
         let _=run(&options).unwrap();let original=fs::read(root.join("meta.json")).unwrap();
         audit_memory(&root).unwrap();let saved=storage::load(&root).unwrap();
         let audit:serde_json::Value=serde_json::from_slice(&fs::read(root.join("memory-audit.json")).unwrap()).unwrap();
@@ -1535,7 +1709,7 @@ mod tests {
     fn weekly_checkpoints_share_history_restore_hashes_and_replay_across_missing_days() {
         let root=std::env::temp_dir().join(format!("a2-weekly-checkpoints-{}",std::process::id()));
         let tree=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        let options=RunOptions {seed:42,content:tree.clone(),battle_content:tree.clone(),battle_text:tree,players:Some(6),day_cap:15,output:Some(root.clone()),..Default::default()};
+        let options=RunOptions {release:None,development_variant:None,seed:42,content:tree.clone(),battle_content:tree.clone(),battle_text:tree,players:Some(6),day_cap:15,output:Some(root.clone()),..Default::default()};
         let mut measured=run(&options).unwrap();let saved=storage::load(&root).unwrap();
         let mut names:Vec<_>=fs::read_dir(root.join("snapshots")).unwrap().map(|entry|entry.unwrap().file_name().into_string().unwrap()).collect();names.sort();
         let mut expected=(0..=15).map(|day|format!("d{day:03}.bin")).collect::<Vec<_>>();expected.push("final.bin".into());
@@ -1562,8 +1736,8 @@ mod tests {
         let measured=run_with_content(&options,&content,rules).unwrap();let saved=storage::load(&native).unwrap();assert_eq!(saved.world.hash(),measured.world.hash());
         assert_eq!(weekly::read(&native,&saved.world).unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
         fs::remove_dir_all(native).unwrap();
-        let interactive=std::env::temp_dir().join(format!("a2-weekly-play-{}",std::process::id()));let mut world=World::new(&content,&rules.pack,1);
-        storage::create(&interactive,&content,&rules.pack,&rules.text,&story_pack(&content),&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();let mut weekly=weekly::Writer::resume(&interactive,&world).unwrap();let mut peak=state_bytes(&world);
+        let interactive=std::env::temp_dir().join(format!("a2-weekly-play-{}",std::process::id()));let mut world=test_support::told_world(&content,&rules.pack,1);
+        test_support::create(&interactive,&content,&rules.pack,&rules.text,&story_pack(&content),&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();let mut weekly=weekly::Writer::resume(&interactive,&world).unwrap();let mut peak=state_bytes(&world);
         advance_play(&mut world,SimTime(15*1440),Some(&interactive),Some(&mut weekly),&mut peak).unwrap();save_final(&interactive,&content,&story_pack(&content),&recognise(&story_pack(&content),&world).unwrap().0,None,15,0,peak,&mut weekly,&mut world).unwrap();
         assert_eq!(weekly::read(&interactive,&storage::load(&interactive).unwrap().world).unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
         let day=storage::restore_snapshot(&content,&rules.pack,&interactive.join("snapshots/d007.bin"),&world.chronicle).unwrap();assert_eq!(day.time,SimTime(7*1440));
@@ -1588,7 +1762,7 @@ mod tests {
         assert!(ends.0>0&&ends.0<1440,"the boss falls inside the first day, at minute {}",ends.0);
         let root=std::env::temp_dir().join(format!("a2-floor-snapshot-{}",std::process::id()));
         let story=story_pack(&content);
-        storage::create(&root,&content,&rules.pack,&rules.text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&start).unwrap();
+        test_support::create(&root,&content,&rules.pack,&rules.text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&start).unwrap();
         let mut world=start;run_days(&root,&mut world,3);
         let saved=storage::load(&root).unwrap();
         let cleared=saved.world.chronicle.iter().find(|event|saved.content.chronicle_kinds[event.kind.index()].name=="boss-cleared").expect("the clear is recorded");
@@ -1621,7 +1795,7 @@ mod tests {
         let mut world=test_support::told_world(&content,&rules.pack,5);
         let root=std::env::temp_dir().join(format!("a2-floor-then-on-{}",std::process::id()));
         let story=story_pack(&content);
-        storage::create(&root,&content,&rules.pack,&rules.text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
+        test_support::create(&root,&content,&rules.pack,&rules.text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
         let mut weekly=weekly::Writer::resume(&root,&world).unwrap();world.run_until(SimTime(500));
         let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id;
         world.chronicle.push(a2_sim::state::ChronicleEvent {id:EventId(u32::try_from(world.chronicle.len()).unwrap()),time:SimTime(500),kind,actors:vec![PlayerId(0)],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None,fact:None,second:None});
@@ -1746,5 +1920,58 @@ mod tests {
         assert!(error(&["play"]).contains("--as"));
         assert!(error(&["item","r","x"]).contains("'x'"));
         assert!(error(&["rel","r","a"]).contains("<B>"));
+    }
+}
+
+#[cfg(test)]
+mod release_cli_tests {
+    use super::*;
+
+    fn args(values: &[&str]) -> Vec<OsString> { values.iter().map(OsString::from).collect() }
+
+    #[test]
+    fn release_rejects_every_explicit_source_option_in_both_orders() {
+        for command in ["run", "world", "batch", "play"] {
+            for (flag, value) in [("--content", "content"), ("--battle-content", "content"), ("--battle-text", "content"), ("--overlay", "overlay.kdl"), ("--profile", "exercise"), ("--players", "200"), ("--floors", "3")] {
+                for before in [true, false] {
+                    let mut values=vec![command];
+                    if command=="play" { values.extend(["--as", "0"]); }
+                    if before {values.extend([flag,value,"--release","missing.a2"]);} else {values.extend(["--release","missing.a2",flag,value]);}
+                    let error=parse(args(&values)).err().expect("explicit source option conflicts");
+                    assert!(error.to_string().contains("--release conflicts"), "{values:?}: {error}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn release_cannot_apply_source_experiments_after_loading() {
+        for command in ["exercise","probe","ablate","sweep"] {
+            let error=parse(args(&[command,"--release","missing.a2"])).err().expect("artifact must remain frozen");
+            assert!(error.to_string().contains("--release conflicts"),"{command}: {error}");
+        }
+    }
+
+    #[cfg(not(feature="authoring"))]
+    #[test]
+    fn compiler_free_commands_reject_source_routes_before_reading_files() {
+        for command in ["exercise","probe","ablate","sweep","matrix","bench"] {
+            let error=parse(args(&[command])).err().expect("source command disabled");
+            assert!(error.to_string().contains("authoring feature"),"{command}: {error}");
+        }
+        for values in [vec!["history","missing","--telling","content"],vec!["bio","missing","0","--story","content"],vec!["stories","missing","--story","content"],vec!["run"],vec!["world"],vec!["batch"],vec!["play","--as","0"]] {
+            let error=parse(args(&values)).err().expect("source option disabled");
+            assert!(error.to_string().contains("authoring feature"),"{values:?}: {error}");
+        }
+    }
+
+    #[test]
+    fn release_accepts_scenario_options_without_opening_artifact() {
+        for command in ["run", "world", "batch", "play"] {
+            let mut values=vec![command,"--release","missing.a2","--seed","42","--day-cap","1","-o","output"];
+            if command=="play" {values.extend(["--as","0","--json"]);}
+            if command=="batch" {values.extend(["--seeds","1,2","--metrics-only"]);}
+            assert!(matches!(parse(args(&values)),Ok(Parsed::Command(_))), "{values:?}");
+        }
     }
 }

@@ -44,7 +44,7 @@ impl Ctx<'_> {
         for field in self.fields().iter().filter(|field|field.skill!=fought) {
             let Some((place,placing))=field.place(id) else {continue;};
             let label=match field.skill {Some(skill)=>self.mention_as(Term::Skill(skill),&field.title),None=>super::escape(&field.title)};
-            let figures:Vec<String>=placing.figures.iter().map(|figure|self.told(&figure.text,&figure.mentions)).collect();
+            let figures=self.placing_figures(placing);
             facts=add(0,facts,label,format!("{} of {}{}{}{}",ordinal(place),field.placings.len(),if figures.is_empty() {""} else {" · "},figures.join(" · "),self.craft_link(id,field.skill)));
         }
         // What they made that carries their name, the rarest and best first.

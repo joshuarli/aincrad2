@@ -1182,6 +1182,8 @@ pub enum LoadError {
     Magic,
     Format { found: u32, expected: u32 },
     Decode(postcard::Error),
+    Limit(a2_base::decode::LimitExceeded),
+    TrailingBytes { remaining: usize },
 }
 
 impl core::fmt::Display for LoadError {
@@ -1189,6 +1191,8 @@ impl core::fmt::Display for LoadError {
         match self {
             LoadError::Magic => write!(f, "not the expected pack kind (bad magic)"),
             LoadError::Format { found, expected } => write!(f, "pack format {found}, expected {expected}"),
+            LoadError::Limit(error) => write!(f, "pack decode limit: {error}"),
+            LoadError::TrailingBytes { remaining } => write!(f, "pack has {remaining} trailing bytes"),
             LoadError::Decode(e) => write!(f, "pack decode error: {e}"),
         }
     }
@@ -1206,19 +1210,246 @@ pub fn frame<T: Serialize>(magic: [u8; 4], format: u32, value: &T) -> Vec<u8> {
 }
 
 pub fn unframe<'a, T: Deserialize<'a>>(magic: [u8; 4], format: u32, bytes: &'a [u8]) -> Result<T, LoadError> {
+    unframe_bounded(magic, format, bytes, &mut a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED))
+}
+
+pub fn unframe_bounded<'a, T: Deserialize<'a>>(magic: [u8; 4], format: u32, bytes: &'a [u8], budget: &mut a2_base::decode::DecodeBudget) -> Result<T, LoadError> {
     if bytes.len() < 8 || bytes[..4] != magic { return Err(LoadError::Magic); }
     let found = u32::from_le_bytes(bytes[4..8].try_into().expect("four bytes"));
     if found != format { return Err(LoadError::Format { found, expected: format }); }
-    postcard::from_bytes(&bytes[8..]).map_err(LoadError::Decode)
+    let mut decoder = postcard::Deserializer::from_bytes(&bytes[8..]);
+    let value = a2_base::decode::bounded(&mut decoder, budget).map_err(|error| match budget.failure() {
+        Some(limit) => LoadError::Limit(limit),
+        None => LoadError::Decode(error),
+    })?;
+    let remaining = decoder.finalize().map_err(LoadError::Decode)?;
+    if !remaining.is_empty() { return Err(LoadError::TrailingBytes { remaining: remaining.len() }); }
+    Ok(value)
 }
 
 impl BattlePack {
     pub fn to_bytes(&self) -> Vec<u8> { frame(BATTLE_PACK_MAGIC, BATTLE_PACK_FORMAT, self) }
-    pub fn from_bytes(bytes: &[u8]) -> Result<BattlePack, LoadError> { unframe(BATTLE_PACK_MAGIC, BATTLE_PACK_FORMAT, bytes) }
+    pub fn from_bytes(bytes: &[u8]) -> Result<BattlePack, LoadError> {
+        Self::from_bytes_bounded(bytes, &mut a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED))
+    }
+    /// Decodes one complete pack while charging the caller's shared allocation budget.
+    /// Execution requires separate runtime validation against the full pack set.
+    pub fn from_bytes_bounded(bytes: &[u8], budget: &mut a2_base::decode::DecodeBudget) -> Result<BattlePack, LoadError> {
+        unframe_bounded(BATTLE_PACK_MAGIC, BATTLE_PACK_FORMAT, bytes, budget)
+    }
     /// Identifies the rules a battle was fought under.
     pub fn fingerprint(&self) -> [u8; 32] { *blake3::hash(&self.to_bytes()).as_bytes() }
 
     pub fn tag(&self, name: &str) -> Option<TagId> {
         self.tags.iter().position(|tag| tag == name).map(|index| TagId(index as u16))
     }
+}
+
+#[cfg(test)]
+mod strict_decode_tests {
+    use super::*;
+    fn small_budget() -> a2_base::decode::DecodeBudget {
+        a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits { max_container_items: 4, max_total_items: 32, max_string_bytes: 32, max_depth: 8 })
+    }
+
+    #[test]
+    fn trailing_pack_bytes_are_rejected() {
+        let pack = BattlePack::default();
+        let mut bytes = pack.to_bytes();
+        bytes.push(0);
+        assert!(matches!(BattlePack::from_bytes(&bytes), Err(LoadError::TrailingBytes { remaining: 1 })));
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(matches!(BattlePack::from_bytes_bounded(&bytes, &mut budget), Err(LoadError::TrailingBytes { remaining: 1 })));
+    }
+    #[test]
+    fn tiny_encoding_cannot_expand_into_huge_zero_sized_collection() {
+        let bytes = frame(*b"TEST", 1, &vec![(); 100_000]);
+        assert!(bytes.len() < 16);
+        let mut budget = small_budget();
+        assert!(matches!(unframe_bounded::<Vec<()>>(*b"TEST", 1, &bytes, &mut budget), Err(LoadError::Limit(_))));
+    }
+
+    #[test]
+    fn nested_map_collection_is_bounded() {
+        let mut value = std::collections::BTreeMap::new();
+        value.insert((), vec![(); 100_000]);
+        let bytes = frame(*b"TEST", 1, &value);
+        assert!(bytes.len() < 16);
+        let mut budget = small_budget();
+        assert!(matches!(unframe_bounded::<std::collections::BTreeMap<(), Vec<()>>>(*b"TEST", 1, &bytes, &mut budget), Err(LoadError::Limit(_))));
+    }
+
+    fn decode<T: serde::de::DeserializeOwned>(value: &impl Serialize, limits: a2_base::decode::DecodeLimits) -> (Result<T, LoadError>, a2_base::decode::DecodeBudget) {
+        let bytes = frame(*b"TEST", 1, value);
+        let mut budget = a2_base::decode::DecodeBudget::new(limits);
+        let result = unframe_bounded(*b"TEST", 1, &bytes, &mut budget);
+        (result, budget)
+    }
+
+    #[test]
+    fn exact_sequence_and_map_limits_allow_the_final_none() {
+        use a2_base::decode::DecodeLimits;
+        let limits = DecodeLimits { max_container_items: 2, max_total_items: 2, max_string_bytes: 0, max_depth: 2 };
+        let (result, budget) = decode::<Vec<()>>(&vec![(); 2], limits);
+        assert_eq!(result.unwrap(), vec![(); 2]);
+        assert_eq!(budget.total_items(), 2);
+        let map = std::collections::BTreeMap::from([(1u8, ()), (2, ())]);
+        let (result, budget) = decode::<std::collections::BTreeMap<u8, ()>>(&map, limits);
+        assert_eq!(result.unwrap(), map);
+        assert_eq!(budget.total_items(), 2);
+        let empty = Vec::<()>::new();
+        let (result, _) = decode::<Vec<()>>(&empty, DecodeLimits { max_container_items: 0, max_total_items: 0, ..limits });
+        assert_eq!(result.unwrap(), empty);
+    }
+
+    #[test]
+    fn nested_containers_share_total_item_budget() {
+        use a2_base::decode::{DecodeLimits, LimitKind};
+        let value = vec![vec![(), ()], vec![()]];
+        let limits = DecodeLimits { max_container_items: 2, max_total_items: 5, max_string_bytes: 0, max_depth: 3 };
+        assert_eq!(decode::<Vec<Vec<()>>>(&value, limits).0.unwrap(), value);
+        let (result, budget) = decode::<Vec<Vec<()>>>(&value, DecodeLimits { max_total_items: 4, ..limits });
+        assert!(matches!(result, Err(LoadError::Limit(limit)) if limit.kind == LimitKind::TotalItems));
+        assert_eq!(budget.total_items(), 4);
+    }
+
+    #[test]
+    fn text_bytes_are_aggregate_utf8_bytes() {
+        use a2_base::decode::{DecodeLimits, LimitKind};
+        let value = vec!["é".to_string(), "abc".to_string()];
+        let limits = DecodeLimits { max_container_items: 2, max_total_items: 2, max_string_bytes: 5, max_depth: 2 };
+        let (result, budget) = decode::<Vec<String>>(&value, limits);
+        assert_eq!(result.unwrap(), value);
+        assert_eq!(budget.string_bytes(), 5);
+        let (result, budget) = decode::<Vec<String>>(&value, DecodeLimits { max_string_bytes: 4, ..limits });
+        assert!(matches!(result, Err(LoadError::Limit(limit)) if limit.kind == LimitKind::StringBytes));
+        assert_eq!(budget.string_bytes(), 2);
+    }
+
+    #[test]
+    fn budget_spans_payloads_and_preserves_first_failure() {
+        use a2_base::decode::{DecodeBudget, DecodeLimits, LimitKind};
+        let bytes = frame(*b"TEST", 1, &vec![()]);
+        let mut budget = DecodeBudget::new(DecodeLimits { max_container_items: 1, max_total_items: 1, max_string_bytes: 0, max_depth: 2 });
+        assert!(unframe_bounded::<Vec<()>>(*b"TEST", 1, &bytes, &mut budget).is_ok());
+        assert!(matches!(unframe_bounded::<Vec<()>>(*b"TEST", 1, &bytes, &mut budget), Err(LoadError::Limit(limit)) if limit.kind == LimitKind::TotalItems));
+        let failure = budget.failure().unwrap();
+        let bytes = frame(*b"TEST", 1, &"other".to_string());
+        assert!(matches!(unframe_bounded::<String>(*b"TEST", 1, &bytes, &mut budget), Err(LoadError::Limit(limit)) if limit == failure));
+        assert_eq!(budget.failure(), Some(failure));
+    }
+
+    #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+    struct Newtype(Vec<String>);
+    #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+    enum Wrapped {
+        Unit,
+        Newtype(Option<Newtype>),
+        Tuple(Vec<String>, u8),
+        Struct { values: Vec<String> },
+    }
+
+    #[test]
+    fn options_newtypes_and_every_enum_variant_keep_the_budget() {
+        use a2_base::decode::{DecodeLimits, LimitKind};
+        let limits = DecodeLimits { max_container_items: 8, max_total_items: 16, max_string_bytes: 3, max_depth: 8 };
+        for value in [Wrapped::Unit, Wrapped::Newtype(Some(Newtype(vec!["abc".into()]))), Wrapped::Tuple(vec!["abc".into()], 0), Wrapped::Struct { values: vec!["abc".into()] }] {
+            assert_eq!(decode::<Wrapped>(&value, limits).0.unwrap(), value);
+            if value != Wrapped::Unit {
+                assert!(matches!(decode::<Wrapped>(&value, DecodeLimits { max_string_bytes: 2, ..limits }).0, Err(LoadError::Limit(limit)) if limit.kind == LimitKind::StringBytes));
+            }
+        }
+        let value = Wrapped::Newtype(Some(Newtype(vec!["abc".into()])));
+        assert!(matches!(decode::<Wrapped>(&value, DecodeLimits { max_depth: 3, ..limits }).0, Err(LoadError::Limit(limit)) if limit.kind == LimitKind::Depth));
+    }
+
+    #[test]
+    fn deeply_nested_empty_containers_are_bounded() {
+        use a2_base::decode::{DecodeLimits, LimitKind};
+        let value = vec![vec![Vec::<()>::new()]];
+        let limits = DecodeLimits { max_container_items: 1, max_total_items: 2, max_string_bytes: 0, max_depth: 3 };
+        assert_eq!(decode::<Vec<Vec<Vec<()>>>>(&value, limits).0.unwrap(), value);
+        assert!(matches!(decode::<Vec<Vec<Vec<()>>>>(&value, DecodeLimits { max_depth: 2, ..limits }).0, Err(LoadError::Limit(limit)) if limit.kind == LimitKind::Depth));
+    }
+
+    #[test]
+    fn malformed_encoding_and_trailing_data_have_distinct_errors() {
+        let mut bytes = Vec::from(*b"TEST");
+        bytes.extend_from_slice(&1u32.to_le_bytes());
+        bytes.push(0x80);
+        assert!(matches!(unframe_bounded::<Vec<()>>(*b"TEST", 1, &bytes, &mut small_budget()), Err(LoadError::Decode(_))));
+        let mut bytes = frame(*b"TEST", 1, &vec![()]);
+        bytes.extend_from_slice(&[0, 1]);
+        assert!(matches!(unframe_bounded::<Vec<()>>(*b"TEST", 1, &bytes, &mut small_budget()), Err(LoadError::TrailingBytes { remaining: 2 })));
+    }
+
+    #[test]
+    fn bounded_pack_decoding_enforces_limits() {
+        let bytes = BattlePack::default().to_bytes();
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(BattlePack::from_bytes_bounded(&bytes, &mut budget).is_ok());
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits { max_depth: 0, ..a2_base::decode::DecodeLimits::UNLIMITED });
+        assert!(matches!(BattlePack::from_bytes_bounded(&bytes, &mut budget), Err(LoadError::Limit(limit)) if limit.kind == a2_base::decode::LimitKind::Depth));
+    }
+
+    struct HintlessSequence;
+    impl<'de> Deserialize<'de> for HintlessSequence {
+        fn deserialize<D: serde::Deserializer<'de>>(decoder: D) -> Result<Self, D::Error> {
+            struct Check;
+            impl<'de> serde::de::Visitor<'de> for Check {
+                type Value = HintlessSequence;
+                fn expecting(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { f.write_str("a sequence") }
+                fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut access: A) -> Result<Self::Value, A::Error> {
+                    assert_eq!(access.size_hint(), None);
+                    while access.next_element::<()>()?.is_some() {}
+                    Ok(HintlessSequence)
+                }
+            }
+            decoder.deserialize_seq(Check)
+        }
+    }
+    struct HintlessMap;
+    impl<'de> Deserialize<'de> for HintlessMap {
+        fn deserialize<D: serde::Deserializer<'de>>(decoder: D) -> Result<Self, D::Error> {
+            struct Check;
+            impl<'de> serde::de::Visitor<'de> for Check {
+                type Value = HintlessMap;
+                fn expecting(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { f.write_str("a map") }
+                fn visit_map<A: serde::de::MapAccess<'de>>(self, mut access: A) -> Result<Self::Value, A::Error> {
+                    assert_eq!(access.size_hint(), None);
+                    while access.next_entry::<u8, HintlessSequence>()?.is_some() {}
+                    Ok(HintlessMap)
+                }
+            }
+            decoder.deserialize_map(Check)
+        }
+    }
+    #[test]
+    fn nested_sequence_and_map_allocation_hints_are_suppressed() {
+        let value = std::collections::BTreeMap::from([(1u8, vec![(); 2])]);
+        assert!(decode::<HintlessMap>(&value, a2_base::decode::DecodeLimits::UNLIMITED).0.is_ok());
+    }
+
+    struct NoOwnedText;
+    impl<'de> Deserialize<'de> for NoOwnedText {
+        fn deserialize<D: serde::Deserializer<'de>>(decoder: D) -> Result<Self, D::Error> {
+            struct Construct;
+            impl<'de> serde::de::Visitor<'de> for Construct {
+                type Value = NoOwnedText;
+                fn expecting(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { f.write_str("owned text") }
+                fn visit_str<E: serde::de::Error>(self, _: &str) -> Result<Self::Value, E> {
+                    panic!("owned destination must not be constructed after a byte limit");
+                }
+            }
+            decoder.deserialize_string(Construct)
+        }
+    }
+
+    #[test]
+    fn byte_limit_precedes_owned_text_construction() {
+        use a2_base::decode::{DecodeLimits, LimitKind};
+        let limits = DecodeLimits { max_string_bytes: 2, ..DecodeLimits::UNLIMITED };
+        assert!(matches!(decode::<NoOwnedText>(&"abc", limits).0, Err(LoadError::Limit(limit)) if limit.kind == LimitKind::StringBytes));
+    }
+
 }

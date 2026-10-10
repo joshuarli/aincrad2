@@ -83,6 +83,8 @@ pub enum CodexLoadError {
     NotACodexPack,
     Truncated,
     Decode,
+    Limit(a2_base::decode::LimitExceeded),
+    TrailingBytes { remaining: usize },
     Format { found: u32, expected: u32 },
     WorldFingerprint,
 }
@@ -92,6 +94,8 @@ impl core::fmt::Display for CodexLoadError {
         match self {
             Self::NotACodexPack => write!(f, "not an aincrad2 codex pack (bad magic)"),
             Self::Truncated => write!(f, "codex pack header is truncated"),
+            Self::Limit(error) => write!(f, "pack decode limit: {error}"),
+            Self::TrailingBytes { remaining } => write!(f, "pack has {remaining} trailing bytes"),
             Self::Decode => write!(f, "codex pack decode error"),
             Self::Format { found, expected } => write!(f, "codex pack format {found}, expected {expected}"),
             Self::WorldFingerprint => write!(f, "codex pack was compiled against a different world pack fingerprint"),
@@ -112,11 +116,22 @@ impl CodexPack {
     }
 
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, CodexLoadError> {
+        Self::from_bytes_bounded(bytes, &mut a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED))
+    }
+
+    /// Decodes one complete pack while charging the caller's shared allocation budget.
+    pub fn from_bytes_bounded(bytes: &[u8], budget: &mut a2_base::decode::DecodeBudget) -> Result<Self, CodexLoadError> {
         if bytes.get(..4) != Some(&CODEX_MAGIC) { return Err(CodexLoadError::NotACodexPack); }
         let version = bytes.get(4..8).and_then(|slice| slice.try_into().ok()).map(u32::from_le_bytes).ok_or(CodexLoadError::Truncated)?;
         if version != CODEX_FORMAT { return Err(CodexLoadError::Format { found: version, expected: CODEX_FORMAT }); }
         let world_fingerprint = bytes.get(8..40).ok_or(CodexLoadError::Truncated)?.try_into().map_err(|_| CodexLoadError::Truncated)?;
-        let lore = postcard::from_bytes(&bytes[40..]).map_err(|_| CodexLoadError::Decode)?;
+        let mut decoder = postcard::Deserializer::from_bytes(&bytes[40..]);
+        let lore = a2_base::decode::bounded(&mut decoder, budget).map_err(|_| match budget.failure() {
+            Some(limit) => CodexLoadError::Limit(limit),
+            None => CodexLoadError::Decode,
+        })?;
+        let remaining = decoder.finalize().map_err(|_| CodexLoadError::Decode)?;
+        if !remaining.is_empty() { return Err(CodexLoadError::TrailingBytes { remaining: remaining.len() }); }
         Ok(Self { world_fingerprint, lore })
     }
 
@@ -150,4 +165,28 @@ impl CodexPack {
     pub fn eaters(&self, prey: Eaten) -> impl Iterator<Item = MonsterId> + '_ {
         self.lore.creatures.iter().filter(move |lore| lore.eats.contains(&prey)).map(|lore| lore.monster)
     }
+}
+
+#[cfg(test)]
+mod strict_decode_tests {
+    use super::*;
+
+    #[test]
+    fn trailing_pack_bytes_are_rejected() {
+        let pack = CodexPack { world_fingerprint: [0; 32], lore: Lore::default() };
+        let mut bytes = pack.to_bytes();
+        bytes.push(0);
+        assert!(matches!(CodexPack::from_bytes(&bytes), Err(CodexLoadError::TrailingBytes { remaining: 1 })));
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(matches!(CodexPack::from_bytes_bounded(&bytes, &mut budget), Err(CodexLoadError::TrailingBytes { remaining: 1 })));
+    }
+    #[test]
+    fn bounded_pack_decoding_enforces_limits() {
+        let bytes = CodexPack { world_fingerprint: [0; 32], lore: Lore::default() }.to_bytes();
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(CodexPack::from_bytes_bounded(&bytes, &mut budget).is_ok());
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits { max_depth: 0, ..a2_base::decode::DecodeLimits::UNLIMITED });
+        assert!(matches!(CodexPack::from_bytes_bounded(&bytes, &mut budget), Err(CodexLoadError::Limit(limit)) if limit.kind == a2_base::decode::LimitKind::Depth));
+    }
+
 }

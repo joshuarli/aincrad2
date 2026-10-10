@@ -15,17 +15,336 @@ use crate::TemplateDef;
 pub const TELLING_FORMAT: u32 = 3;
 const TELLING_MAGIC: [u8; 4] = *b"A2TL";
 
+/// The words every event can say beside its kind's roles and fields: what the interpreter derives from the event itself.
+pub const EVENT_WORDS: &[&str] = &["loc", "reasons", "value", "item", "injury", "fish", "trap", "room", "recipe", "gear-grade", "fare-grade", "trait", "thing", "made", "lot", "held", "finest", "finest-grade", "vintage", "fault"];
+
+/// The role, field or event word a clause is about: the run of letters, digits and hyphens it
+/// begins with, so a clause may go straight on in a comma, a semicolon or a space.
+pub fn clause_name(clause: &str) -> &str {
+    let end = clause.find(|letter: char| !(letter.is_ascii_alphanumeric() || letter == '-' || letter == '_')).unwrap_or(clause.len());
+    &clause[..end]
+}
+
+/// The names the tokens of a sentence refer to, in order of appearance: a plain token is its own
+/// name and a conditional, counted or kept-for-want clause (`{?x ...}`, `{#x ...}`, `{!x ...}`,
+/// `{<x ...}`, `{>x ...}`, `{+x ...}`) is about the name it begins with. A clause holds tokens of its
+/// own, so each token is read up to the next brace of either kind. An unclosed brace is an error.
+pub fn token_names(said: &str) -> Result<Vec<&str>, ()> {
+    let mut names = Vec::new();
+    let mut rest = said;
+    while let Some(open) = rest.find('{') {
+        let after = &rest[open + 1..];
+        let end = after.find(['{', '}']).ok_or(())?;
+        let token = &after[..end];
+        names.push(match token.strip_prefix(['?', '#', '!', '<', '>', '+']) { Some(clause) => clause_name(clause), None => token });
+        rest = &after[end..];
+    }
+    Ok(names)
+}
+
 /// Templates a teller asks for by name, so that a pack lacking one is refused when it is
 /// compiled and not when a page is written. Where a template has more wordings (`-2`, `-3`)
 /// the first is the one required.
 pub const REQUIRED_TEMPLATES: &[&str] = &[
-    "outing-how-alone", "outing-how-alone-of", "outing-how-leading", "outing-how-party", "outing-how-raid", "outing-how-raid-of", "outing-where-deep",
-    "outing-beat-boss", "outing-beat-boss-raid", "outing-beat-lost", "outing-beat-hardest", "outing-beat-ran", "outing-beat-found", "outing-beat-trap",
-    "outing-beat-turned-hurt", "outing-beat-turned-pack", "outing-beat-turned-remedies", "outing-beat-turned-lost", "outing-beat-turned-trapped", "outing-beat-turned-nerve", "outing-beat-nothing",
-    "outing-log-repeat", "thread-open", "thread-repeat", "thread-stage", "thread-stage-timed", "thread-where", "thread-where-bare", "thread-place", "thread-close", "thread-title-other", "roster-more", "roster-one-other", "roster-others", "chapter-title-at", "chapter-title-from", "front-title", "front-headlines", "front-people", "front-person", "meanwhile-title", "records-title", "gazette-title", "gazette-day", "obit-known", "obit-unknown", "obit-alone", "obit-with", "obit-did-fled", "obit-did-left-them", "obit-did-fell", "obit-did-stood", "obit-false", "after-mourned", "after-heir", "after-home", "after-room", "after-course", "after-nothing", "monument-row", "monument-row-mourned", "monument-note", "monument-toll", "biography-places-several", "reason-belief", "reason-memory", "reason-commitment", "reason-event", "reason-trait", "reason-appeal", "reason-condition", "reasons-for", "reasons-against", "reasons-both", "reasons-derived", "reasons-unscored", "life-because", "life-because-2", "life-now", "life-now-unsettled", "tie-steadfast", "tie-soured", "tie-mended", "tie-owed", "tie-one-sided", "tie-rivals", "tie-estranged", "tie-bereaved", "tie-brief", "tie-sort-warm", "tie-sort-party", "tie-sort-home", "tie-sort-trade", "tie-sort-harm", "tie-sort-loss", "tie-others", "tie-died", "tie-outlived", "tie-friend", "company-lede", "company-lede-one-day", "company-ended-together", "company-ended-died", "company-ended-left", "company-ended-apart", "company-row", "company-row-one-day", "household-lede", "household-now-one", "household-now-many", "household-now-none", "household-row", "raid-row", "tie-often", "tie-often-one-day", "tie-friend-against-record", "tie-scale-warmth", "tie-scale-trust", "tie-scale-respect", "tie-stands-word", "tie-stands-word-still", "tie-stands-high-still", "tie-stands-high", "tie-stands-low", "tie-began-other", "tie-act-befriended", "tie-act-hunted-with", "tie-act-saved-by", "tie-act-saved", "tie-act-left-behind-by", "tie-act-left-behind", "tie-act-traded", "tie-act-sold-knowledge-to", "tie-act-bought-knowledge-from", "tie-act-kept-word-to", "tie-act-word-kept-by", "tie-act-broke-word-to", "tie-act-word-broken-by", "tie-act-turned-away", "tie-act-turned-away-by", "tie-act-moved-in-with", "tie-act-joined-by", "tie-act-moved-out-on", "tie-act-left-by", "tie-act-mourned", "tie-act-mourned-by", "tie-act-tended", "tie-act-tended-by", "tie-act-misled-by", "tie-act-misled", "tie-act-kept-company", "tie-act-taught", "tie-act-taught-by", "tie-act-named-heir", "tie-act-named-heir-by", "tie-act-inherited-from", "tie-act-left-to", "ordinal-other", "raid-name-cleared", "raid-name-repelled", "raid-name-broke-up", "raid-name-mustered",
-    "raid-story-call", "raid-story-first-call", "raid-story-muster", "raid-story-left", "raid-story-cleared", "raid-story-repelled", "raid-story-broke-up", "raid-story-mustered", "raid-story-march",
-    "outing-triumph", "outing-good-day", "outing-paid-for", "outing-narrow", "outing-rout", "outing-disaster", "outing-wasted", "outing-uneventful",
+    "outing-how-alone",
+    "outing-how-leading",
+    "outing-how-party",
+    "outing-how-raid",
+    "outing-how-raid-of",
+    "outing-where-deep",
+    "outing-beat-boss",
+    "outing-beat-boss-raid",
+    "outing-beat-lost",
+    "outing-beat-cost",
+    "outing-beat-ran",
+    "outing-beat-trap",
+    "reason-belief-held",
+    "why-unrecorded",
+    "why-recorded-where",
+    "why-recorded-caused",
+    "why-recorded-promise",
+    "way-held",
+    "way-lapsed",
+    "band-name-founder",
+    "band-name-nth",
+    "promise-to-self",
+    "band-ledger",
+    "band-ledger-other",
+    "reason-plan",
+    "outing-beat-turned-hurt",
+    "outing-beat-turned-pack",
+    "outing-beat-turned-remedies",
+    "outing-beat-turned-lost",
+    "outing-beat-turned-trapped",
+    "outing-beat-turned-nerve",
+    "outing-beat-nothing",
+    "outing-log-repeat",
+    "thread-open",
+    "thread-repeat",
+    "thread-stage",
+    "thread-stage-timed",
+    "thread-where",
+    "thread-where-bare",
+    "thread-place",
+    "thread-close",
+    "thread-title-other",
+    "roster-more",
+    "roster-one-other",
+    "roster-others",
+    "chapter-title-at",
+    "chapter-title-from",
+    "front-title",
+    "front-headlines",
+    "front-people",
+    "front-person",
+    "meanwhile-title",
+    "records-title",
+    "gazette-title",
+    "gazette-day",
+    "obit-known",
+    "obit-unknown",
+    "obit-alone",
+    "obit-with",
+    "obit-did-fled",
+    "obit-did-left-them",
+    "obit-did-fell",
+    "obit-did-stood",
+    "obit-false",
+    "after-mourned",
+    "after-heir",
+    "after-home",
+    "after-room",
+    "after-course",
+    "after-nothing",
+    "monument-row",
+    "monument-row-mourned",
+    "monument-note",
+    "monument-toll",
+    "biography-places-several",
+    "reason-belief",
+    "reason-memory",
+    "reason-commitment",
+    "reason-event",
+    "reason-trait",
+    "reason-appeal",
+    "reason-condition",
+    "reasons-for",
+    "reasons-against",
+    "reasons-both",
+    "reasons-derived",
+    "reasons-unscored",
+    "life-because",
+    "life-because-2",
+    "life-now",
+    "life-now-unsettled",
+    "tie-steadfast",
+    "tie-soured",
+    "tie-mended",
+    "tie-owed",
+    "tie-one-sided",
+    "tie-rivals",
+    "tie-estranged",
+    "tie-bereaved",
+    "tie-brief",
+    "tie-sort-warm",
+    "tie-sort-party",
+    "tie-sort-home",
+    "tie-sort-trade",
+    "tie-sort-harm",
+    "tie-sort-loss",
+    "tie-others",
+    "tie-died",
+    "tie-outlived",
+    "tie-friend",
+    "company-lede",
+    "company-lede-one-day",
+    "company-ended-together",
+    "company-ended-died",
+    "company-ended-quarrel-ground",
+    "company-ended-quarrel-word",
+    "company-open",
+    "company-times-once",
+    "company-times-twice",
+    "company-times-many",
+    "company-won-one",
+    "company-won-many",
+    "company-hunted-at",
+    "company-hunted-about",
+    "company-hunted",
+    "company-steadied-one",
+    "company-steadied-both",
+    "company-steadied-all",
+    "company-dates-one",
+    "company-dates-many",
+    "company-wed",
+    "company-heir",
+    "company-heirs-each",
+    "household-lede",
+    "household-now-one",
+    "household-now-many",
+    "household-now-none",
+    "household-row",
+    "raid-row",
+    "tie-often",
+    "tie-often-one-day",
+    "tie-friend-against-record",
+    "tie-scale-warmth",
+    "tie-scale-trust",
+    "tie-scale-respect",
+    "tie-stands-word",
+    "tie-stands-word-still",
+    "tie-stands-high-still",
+    "tie-stands-high",
+    "tie-stands-low",
+    "tie-began-other",
+    "tie-act-befriended",
+    "tie-act-hunted-with",
+    "tie-act-saved-by",
+    "tie-act-saved",
+    "tie-act-left-behind-by",
+    "tie-act-left-behind",
+    "tie-act-traded",
+    "tie-act-sold-knowledge-to",
+    "tie-act-bought-knowledge-from",
+    "tie-act-kept-word-to",
+    "tie-act-word-kept-by",
+    "tie-act-broke-word-to",
+    "tie-act-word-broken-by",
+    "tie-act-turned-away",
+    "tie-act-turned-away-by",
+    "tie-act-moved-in-with",
+    "tie-act-joined-by",
+    "tie-act-moved-out-on",
+    "tie-act-left-by",
+    "tie-act-mourned",
+    "tie-act-mourned-by",
+    "tie-act-tended",
+    "tie-act-tended-by",
+    "tie-act-misled-by",
+    "tie-act-misled",
+    "tie-act-kept-company",
+    "tie-act-taught",
+    "tie-act-taught-by",
+    "tie-act-named-heir",
+    "tie-act-named-heir-by",
+    "tie-act-inherited-from",
+    "tie-act-left-to",
+    "tie-act-wed",
+    "tie-act-intimate",
+    "tie-act-date-kept",
+    "tie-act-steadied",
+    "tie-act-steadied-by",
+    "ordinal-other",
+    "raid-name-cleared",
+    "raid-name-repelled",
+    "raid-name-broke-up",
+    "raid-name-mustered",
+    "raid-story-call",
+    "raid-story-first-call",
+    "raid-story-muster",
+    "raid-story-left",
+    "raid-story-cleared",
+    "raid-story-repelled",
+    "raid-story-broke-up",
+    "raid-story-mustered",
+    "raid-story-march",
+    "duel-terms-first-blood",
+    "duel-terms-half",
+    "duel-terms-death",
+    "reason-belief-told",
+    "reason-promise",
+    "reason-cause",
+    "inferred-cause",
+    "outing-triumph",
+    "outing-good-day",
+    "outing-paid-for",
+    "outing-narrow",
+    "outing-rout",
+    "outing-disaster",
+    "outing-wasted",
+    "outing-uneventful",
+    "boss-cleared-with",
+    "boss-cleared-with-fallen",
+    "boss-cleared-last",
+    "boss-cleared-alone",
+    "grief-present",
+    "group-left-death",
+    "records-first-death",
+    "records-first-death-after-quiet",
+    "records-first-death-on-floor",
+    "records-first-death-on-floor-after-quiet",
+    "outing-purpose",
+    "outing-purpose-inferred",
+    "outing-heading-alone",
+    "outing-met-one",
+    "outing-met-many",
+    "outing-found-chest",
+    "outing-found-room",
+    "outing-found-water",
+    "outing-found-key",
+    "outing-found-book",
+    "outing-found-vista",
+    "outing-found-place",
+    "outing-chests-one",
+    "outing-chests-many",
+    "outing-hidden-one",
+    "outing-hidden-many",
+    "outing-beat-found-chests",
+    "outing-beat-found-hidden",
+    "outing-beat-found-both",
+    "outing-beat-takings",
+    "outing-beat-takings-col",
+    "outing-beat-takings-xp",
+    "outing-cost-none",
+    "outing-cost-some",
+    "outing-beat-cost-against",
+    "outing-beat-ran-from",
+    "outing-facet-raid-fell",
+    "outing-facet-raid-lost",
+    "outing-facet-raid",
+    "outing-facet-deepest",
+    "outing-facet-deadliest",
+    "outing-facet-richest",
+    "outing-facet-finds",
 ];
+
+/// How a promise is told: one template, `promise-<kind>`, for each kind of proposal a commitment
+/// can hold, naming only the tokens listed here. The world fills them from the proposal, so the
+/// terms a reader meets are the terms that were agreed and not "commitment 42". A duel's
+/// `{terms}` is the text of `duel-terms-first-blood`, `duel-terms-half` or `duel-terms-death`.
+pub const PROMISE_TERMS: &[(&str, &[&str])] = &[
+    ("duel", &["terms", "at", "by"]),
+    ("bribe", &["amount", "at", "by"]),
+    ("exchange", &["give", "want", "at", "by"]),
+    ("commission", &["made", "materials", "payment", "at", "by"]),
+    ("pay", &["amount", "at", "by"]),
+    ("meet", &["at", "by"]),
+    ("escort", &["to", "payment", "by"]),
+    ("guild-attack-order", &["target"]),
+    ("guild-backing", &["challenger", "bribe"]),
+    ("guild-pact", &["group", "until"]),
+    ("guild-merger", &["group"]),
+    ("guild-order", &["at", "by"]),
+    ("membership", &[]),
+    ("party-invite", &[]),
+    ("friend", &[]),
+    ("raid-signup", &["boss"]),
+    ("lesson", &["made", "fee", "at", "by"]),
+    ("apprenticeship", &["skill", "fee", "days", "at", "by"]),
+    ("outing", &["pastime", "at", "by"]),
+    ("spar", &["at", "by"]),
+    ("tenancy", &["dwelling"]),
+    ("loan", &["item", "at", "by"]),
+    ("date", &["at", "by"]),
+    ("marriage", &["at", "by"]),
+    ("intimacy", &["at", "by"]),
+    ("reconcile", &["at", "by"]),
+    ("meal", &["dish", "at", "by"]),
+];
+
+/// The tokens a template that tells a fact of one kind may name: `{a}` and `{b}` are what its
+/// first and second arguments name, as many as the kind has. The template is `fact-<kind>`.
+pub const FACT_TERMS: &[&str] = &["a", "b"];
 
 /// What a pack tells in. `sentences` has one entry for each chronicle kind of the world
 /// pack, in kind id order, so a kind's sentence is found by its id; `stakes` is how much a
@@ -54,6 +373,8 @@ pub enum TellingLoadError {
     NotATellingPack,
     Truncated,
     Decode,
+    Limit(a2_base::decode::LimitExceeded),
+    TrailingBytes { remaining: usize },
     Format { found: u32, expected: u32 },
     WorldFingerprint,
 }
@@ -63,6 +384,8 @@ impl core::fmt::Display for TellingLoadError {
         match self {
             Self::NotATellingPack => write!(f, "not an aincrad2 telling pack (bad magic)"),
             Self::Truncated => write!(f, "telling pack header is truncated"),
+            Self::Limit(error) => write!(f, "pack decode limit: {error}"),
+            Self::TrailingBytes { remaining } => write!(f, "pack has {remaining} trailing bytes"),
             Self::Decode => write!(f, "telling pack decode error"),
             Self::Format { found, expected } => write!(f, "telling pack format {found}, expected {expected}"),
             Self::WorldFingerprint => write!(f, "telling pack was compiled against a different world pack fingerprint"),
@@ -83,11 +406,22 @@ impl TellingPack {
     }
 
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, TellingLoadError> {
+        Self::from_bytes_bounded(bytes, &mut a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED))
+    }
+
+    /// Decodes one complete pack while charging the caller's shared allocation budget.
+    pub fn from_bytes_bounded(bytes: &[u8], budget: &mut a2_base::decode::DecodeBudget) -> Result<Self, TellingLoadError> {
         if bytes.get(..4) != Some(&TELLING_MAGIC) { return Err(TellingLoadError::NotATellingPack); }
         let version = bytes.get(4..8).and_then(|slice| slice.try_into().ok()).map(u32::from_le_bytes).ok_or(TellingLoadError::Truncated)?;
         if version != TELLING_FORMAT { return Err(TellingLoadError::Format { found: version, expected: TELLING_FORMAT }); }
         let world_fingerprint = bytes.get(8..40).ok_or(TellingLoadError::Truncated)?.try_into().map_err(|_| TellingLoadError::Truncated)?;
-        let words = postcard::from_bytes(&bytes[40..]).map_err(|_| TellingLoadError::Decode)?;
+        let mut decoder = postcard::Deserializer::from_bytes(&bytes[40..]);
+        let words = a2_base::decode::bounded(&mut decoder, budget).map_err(|_| match budget.failure() {
+            Some(limit) => TellingLoadError::Limit(limit),
+            None => TellingLoadError::Decode,
+        })?;
+        let remaining = decoder.finalize().map_err(|_| TellingLoadError::Decode)?;
+        if !remaining.is_empty() { return Err(TellingLoadError::TrailingBytes { remaining: remaining.len() }); }
         Ok(Self { world_fingerprint, words })
     }
 
@@ -152,4 +486,28 @@ mod tests {
         assert_eq!(loaded.check_world(&[8; 32]), Err(TellingLoadError::WorldFingerprint));
         assert_eq!(TellingPack::from_bytes(b"A2CX"), Err(TellingLoadError::NotATellingPack));
     }
+}
+
+#[cfg(test)]
+mod strict_decode_tests {
+    use super::*;
+
+    #[test]
+    fn trailing_pack_bytes_are_rejected() {
+        let pack = TellingPack::default();
+        let mut bytes = pack.to_bytes();
+        bytes.push(0);
+        assert!(matches!(TellingPack::from_bytes(&bytes), Err(TellingLoadError::TrailingBytes { remaining: 1 })));
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(matches!(TellingPack::from_bytes_bounded(&bytes, &mut budget), Err(TellingLoadError::TrailingBytes { remaining: 1 })));
+    }
+    #[test]
+    fn bounded_pack_decoding_enforces_limits() {
+        let bytes = TellingPack::default().to_bytes();
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(TellingPack::from_bytes_bounded(&bytes, &mut budget).is_ok());
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits { max_depth: 0, ..a2_base::decode::DecodeLimits::UNLIMITED });
+        assert!(matches!(TellingPack::from_bytes_bounded(&bytes, &mut budget), Err(TellingLoadError::Limit(limit)) if limit.kind == a2_base::decode::LimitKind::Depth));
+    }
+
 }

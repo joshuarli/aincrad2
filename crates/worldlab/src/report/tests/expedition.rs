@@ -118,6 +118,7 @@ fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_a
     assert!(listed.starts_with("<section id=\"expeditions\" class=\"works expeditions\">")&&crate::report::expedition::any(&ctx,|_|true));
     assert!(listed.contains("<h3>Raids on a boss</h3>")&&listed.contains("<li data-note=\"raid\"><span class=\"day\">Day 3</span>")&&listed.contains("data-ref=\"x0\""));
     assert!(plain(&listed).contains(&format!("on the raid against {boss}"))&&plain(&listed).contains(&name(0)),"{}",plain(&listed));
+    assert!(listed.contains("<strong>The boss fell to a raid of 3.</strong>"),"a listed outing says why it is listed: {listed}");
     assert_eq!(crate::report::expedition::section(&ctx,|time|time<SimTime(4000),"expeditions"),"","an outing is listed in the stretch it set out in and no other");
     // A life that was on it carries its chip on the line that came of it.
     let life=sheet_in(&library,"p0");
@@ -145,6 +146,7 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
     for fact in ["Fights3 won · 1 run from","Found1 chest opened · 3 hidden things found","was driven off"] {assert!(said.contains(fact),"{fact}: {said}");}
     let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
     assert!(listed.contains("data-ref=\"x4\"")&&listed.contains("<h3>What was found</h3>"),"an outing that found several hidden things is listed even outside the labyrinth");
+    assert!(listed.contains("<strong>The most found: 3 hidden things.</strong>"),"{listed}");
     assert!(plain(&listed).contains("The history keeps 1 of them in this stretch."),"the count describes retained outings, rather than all five that ended");
     assert!(crate::report::expedition::any(&ctx,|_|true),"every listed outing has a chapter link in the guide");
     assert!(!crate::report::expedition::any(&ctx,|time|time<SimTime(180)),"the guide only covers the outings in its stretch");
@@ -170,7 +172,7 @@ fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log
     let world=corpus(1).clone();
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
     let (story,story_program,recognised)=story_runtime(content,&world);
-    let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
+    let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
     let ctx=context(&saved);
     let told:Vec<&Expedition>=saved.world.told.iter().filter(|id|ctx.expedition_budget().granted.contains(id)).map(|id|saved.world.expedition(*id).unwrap()).collect();
     assert!(told.len()>=5,"eight days of two hundred people leave outings worth telling: {}",told.len());

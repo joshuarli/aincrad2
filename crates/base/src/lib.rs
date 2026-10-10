@@ -7,6 +7,7 @@
 
 pub mod calibration;
 pub mod condition;
+pub mod decode;
 pub mod fixed;
 pub mod equipment;
 pub mod fixed_vec;

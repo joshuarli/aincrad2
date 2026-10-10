@@ -116,7 +116,8 @@ pub struct Features {
     pub cue: Option<CueId>,
     pub gauge: Option<GaugeId>,
     pub fact: Option<FactKey>,
-    pub count: u16,
+    /// Rendered counts cover the u32 event-identity envelope; authored thresholds are narrower.
+    pub count: u32,
     /// For a run of exchanges: how many of the blows landed.
     pub landed: u16,
     /// For a run of exchanges: how many wounds the blows opened.
@@ -185,15 +186,17 @@ pub struct Reading<'a> {
 impl<'a> Source<'a> {
     pub fn index_of(&self, id: EventId) -> Option<usize> { self.log.events.binary_search_by_key(&id, |event| event.id).ok() }
     /// A combatant as it entered the fight, whether it stood there at the start or was
-    /// brought in by the fight's script.
+    /// actually brought in by the fight's script.
     pub fn entrant(&self, actor: ActorId) -> Option<&'a CombatantSetup> { self.entrants().find(|combatant| combatant.id == actor) }
-    /// Everyone who is ever in the fight: those there at the start, then those who arrive. A
-    /// reserve whose step never ran (a guard called at half vitality in a fight that never got
-    /// there) was never in it.
+    /// Everyone actually in the fight: initial entrants and recorded arrivals. An
+    /// unfired spawn remains a plan, even though its definition is retained in the setup.
     pub fn entrants(&self) -> impl Iterator<Item = &'a CombatantSetup> + 'a {
-        let (setup, log) = (self.setup, self.log);
-        let ran = move |index: usize| log.events.iter().any(|event| matches!(event.kind, EventKind::ScriptEvent { step, .. } if usize::from(step) == index));
-        setup.combatants.iter().chain(setup.script.iter().enumerate().filter_map(move |(index, step)| match &step.action { ScriptAction::Spawn(combatant) if ran(index) => Some(&**combatant), _ => None }))
+        let setup = self.setup;
+        let log=self.log;
+        setup.combatants.iter().chain(setup.script.iter().filter_map(move |step| match &step.action {
+            ScriptAction::Spawn(combatant) if log.events.iter().any(|event|matches!(event.kind,EventKind::Summoned {actor,..} if actor==combatant.id)) => Some(&**combatant),
+            _ => None,
+        }))
     }
     /// The fight as it would open with everyone who is ever in it already there. The
     /// engine's opening state supplies what the log cannot: gauge maxima and what each
@@ -269,7 +272,7 @@ impl<'a> Reading<'a> {
         let is_stance = |status: StatusId| stance_tag.is_some_and(|tag| pack.statuses[status.index()].tags.contains(&tag));
         let mut stances: Vec<(ActorId, StatusId)> = Vec::new();
         // Count catches per runner so later attempts can be worded as repeats.
-        let mut failed_flees: Vec<(ActorId, u16)> = Vec::new();
+        let mut failed_flees: Vec<(ActorId, u32)> = Vec::new();
         for (index, event) in events.iter().enumerate() {
             let parent = event.cause.filter(|cause| Some(*cause) != root).and_then(|cause| source.index_of(cause)).and_then(|at| owner[at]);
             // Everything one combatant brought into the fight from before it is one moment, however many hurts it was.
@@ -372,7 +375,7 @@ impl<'a> Reading<'a> {
                     features.actor = Some(actor);
                 }
                 EventKind::EnteredHurt { actor, part, wound, prosthetic } => {
-                    features.count += 1;
+                    features.count = features.count.checked_add(1).expect("carried injury count fits the u32 event-identity envelope");
                     if prosthetic.is_some() { made.push((actor, part)); }
                     // The gravest of them is the one told by name: a part gone before a wound.
                     if features.actor.is_none() || (wound.is_none() && !features.severed && !features.made) {
@@ -433,7 +436,7 @@ impl<'a> Reading<'a> {
                 }
                 EventKind::Caught { actor, by } => {
                     let count = match failed_flees.iter_mut().find(|(known, _)| *known == actor) {
-                        Some((_, count)) => { *count += 1; *count },
+                        Some((_, count)) => { *count = count.checked_add(1).expect("failed escape count fits the u32 event-identity envelope"); *count },
                         None => { failed_flees.push((actor, 1)); 1 },
                     };
                     features.actor = Some(actor);
@@ -484,8 +487,6 @@ impl<'a> Reading<'a> {
                     features.anatomy_change = events[..index].iter().rev().find_map(|prior| match prior.kind {
                         EventKind::AnatomyChanged { actor: known, live_heads: heads, working_heads: working, live_eyes: eyes, working_eyes: seeing, sight: sees } if known == actor => Some((heads, working, eyes, seeing, sees)), _ => None,
                     }).is_some_and(|before| anatomy_matters(before, (live_heads, working_heads, live_eyes, working_eyes, sight)))
-                        // Sight that comes and goes is lost once, as far as the telling goes.
-                        && !events[..index].iter().any(|prior| matches!(prior.kind, EventKind::AnatomyChanged { actor: known, sight: false, .. } if known == actor))
                         // Heads that stop working in the first instant of an ambush are the surprise, which the opening tells.
                         && !(event.tick == 0 && events[..index].iter().any(|prior| matches!(prior.kind, EventKind::Opening { .. })));
                     features.actor = Some(actor); features.anatomy_of = Some(actor);
@@ -691,11 +692,11 @@ impl<'a> Reading<'a> {
 }
 
 /// Whether a change in a body's heads and eyes (live heads, working heads, live eyes, working eyes,
-/// sight) is news. Sight lost is. A head or an eye lost is told by the part that was destroyed or
-/// severed, and how many of the rest work is a count nobody listening needs, so neither is repeated
-/// here; sight coming back is not told as a loss.
+/// sight) is news. A head or an eye lost is, and sight lost or come back is; whether the one head or
+/// the two eyes of an ordinary body still work, with sight unchanged, is not, since there is nothing
+/// else they could be.
 fn anatomy_matters(before: (u8, u8, u8, u8, bool), now: (u8, u8, u8, u8, bool)) -> bool {
-    before.4 && !now.4
+    before.0 != now.0 || before.2 != now.2 || before.4 != now.4 || (now.0 > 1 && before.1 != now.1) || (now.2 > 2 && before.3 != now.3)
 }
 
 /// For each event of the log, whether it lays a status again on someone still under it.

@@ -111,13 +111,6 @@ pub const ECHOED_RUNS: u64 = 150;
 /// Verbs for a landed blow, of all the pack offers, that the corpus must reach.
 pub const VERBS_USED: usize = 80;
 
-/// The company a floor's lord is measured against, told the truth about him, clears him
-/// in this share of fights, permille: a real chance, and nothing like a sure thing.
-pub const BOSS_CLEAR: (i64, i64) = (350, 750);
-/// Told the old story instead, the same company clears him at least this much less often.
-pub const BOSS_STALE_COST: i64 = 200;
-/// A lone adventurer clears him in under this share of fights.
-pub const BOSS_SHORT_HANDED: i64 = 50;
 /// A company ordered to take the tail breaks it in at least this share of fights, permille.
 pub const TAIL_BROKEN: u64 = 250;
 

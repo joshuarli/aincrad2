@@ -11,6 +11,8 @@ name = "worldlab"
 path = "src/main.rs"
 
 [features]
+default = ["authoring"]
+authoring = ["dep:a2-cardinal"]
 memory-audit = ["a2-sim/memory-audit"]
 allocation-audit = ["dep:a2-allocation-audit", "a2-sim/allocation-audit"]
 
@@ -30,9 +32,21 @@ a2-battle.workspace = true
 a2-battle-text.workspace = true
 a2-analysis.workspace = true
 a2-story.workspace = true
-a2-cardinal.workspace = true
+a2-cardinal = { workspace = true, optional = true }
+a2-release.workspace = true
 lexopt.workspace = true
 minijinja.workspace = true
+
+[[example]]
+name = "social_contract_inventory"
+required-features = ["authoring"]
+
+[[example]]
+name = "tuning_inventory"
+required-features = ["authoring"]
+
+[dev-dependencies]
+a2-cardinal.workspace = true
 
 [lints]
 workspace = true

@@ -89,7 +89,9 @@ fn boss_reference_company_matches_the_authored_minimum_raid() {
     let lab = lab();
     let content = a2_cardinal::compile(&sources().content).unwrap();
     let boss = content.bosses.iter().find(|boss| boss.name == "Illfang the Kobold Lord").unwrap();
-    assert_eq!(crate::boss::reference_company(lab.scenario("boss-floor1").unwrap()).unwrap(), i32::from(boss.raid_min_size));
+    let company = lab.scenario("boss-floor1").unwrap().vary.as_ref().expect("the boss reference varies company size");
+    assert_eq!(company.name, "company");
+    assert_eq!(company.values.first().copied(), Some(i32::from(boss.raid_min_size)));
 }
 
 #[test]
@@ -145,7 +147,8 @@ fn simultaneous_blows_both_land_and_ties_resolve_in_ascending_id() {
     let scenario = lab.scenario("kernel-three-way").unwrap();
     let (_, outcome) = lab.fight(scenario, 1, &scenario.cells()[0], Recorder::Log);
     // All three are ready on the same tick: their first actions start, and resolve, in id order.
-    let started: Vec<u16> = outcome.log.events.iter().filter_map(|event| match event.kind { a2_battle::EventKind::ActionStarted { actor, .. } if event.tick == outcome.log.events[1].tick => Some(actor.0), _ => None }).collect();
+    let first_action = outcome.log.events.iter().find(|event| matches!(event.kind, a2_battle::EventKind::ActionStarted { .. })).expect("the three fighters begin acting").tick;
+    let started: Vec<u16> = outcome.log.events.iter().filter_map(|event| match event.kind { a2_battle::EventKind::ActionStarted { actor, .. } if event.tick == first_action => Some(actor.0), _ => None }).collect();
     assert_eq!(started, [0, 1, 2]);
     let mut last = 0;
     for event in &outcome.log.events { assert!(event.tick >= last, "timestamps never regress"); last = event.tick; }
@@ -493,7 +496,7 @@ fn stabilization_halts_blood_loss_without_restoring_the_fallen() {
     let mut medic = Single { want: ability(&lab, "stabilize"), wait: lab.pack.core.wait };
     let mut enemy = a2_battle::Doctrine::new(&lab.pack);
     let mut idle = Single { want: lab.pack.core.wait, wait: lab.pack.core.wait };
-    let mut blood_after: Option<i32> = None;
+    let mut blood_after: Option<(u32,i32)> = None;
     let outcome = loop {
         match battle.advance() {
             Step::Done(outcome) => break outcome,
@@ -501,8 +504,9 @@ fn stabilization_halts_blood_loss_without_restoring_the_fallen() {
                 let fallen = &battle.state().actors[0];
                 if fallen.stable && fallen.life == LifeState::Downed {
                     let now = fallen.gauges[blood.index()].cur;
-                    assert!(blood_after.is_none_or(|before| now == before), "blood kept falling after stabilization");
-                    blood_after = Some(now);
+                    let window = fallen.statuses.iter().find(|status| Some(status.status) == lab.pack.core.stabilized).expect("a stable fighter has a safety window").uid;
+                    assert!(blood_after.is_none_or(|(previous,before)| window != previous || now == before), "blood kept falling during the stabilization window");
+                    blood_after = Some((window,now));
                     assert_eq!(fallen.gauges[lab.pack.core.vitality.index()].cur, 0, "stabilizing restores nothing");
                 }
                 let intent = match request.actor.0 { 0 => idle.choose(&request.view), 1 => medic.choose(&request.view), _ => enemy.choose(&request.view) };
@@ -604,7 +608,7 @@ family "fixture-lock-family" {
 pub(crate) fn doctrine(lab: &Lab, name: &str) -> a2_battle::DoctrineId { a2_battle::DoctrineId(lab.pack.doctrines.iter().position(|def| def.name == name).unwrap() as u16) }
 
 #[test]
-fn a_view_that_differs_in_something_observable_is_reported_by_the_leak_harness() {
+fn the_leak_harness_stops_at_visible_changes_and_reports_changed_offers() {
     let lab = lab();
     // Hidden differences pass.
     let twin = check::hidden_twin(&lab, 1).unwrap();
@@ -615,7 +619,15 @@ fn a_view_that_differs_in_something_observable_is_reported_by_the_leak_harness()
     visible.b = visible.a.clone();
     visible.b.combatants[1].equipment.push(a2_battle::Equipped {visor_open:false,part:None, slot: lab.pack.equipment[helm].slot, equipment: a2_battle::EquipmentId(helm as u16), integrity: 160, quality: 1000, provenance: 0 });
     visible.edit = |_, _| {};
-    let report = crate::leak::compare(&lab.pack, &visible).unwrap_err();
+    assert_eq!(crate::leak::compare(&lab.pack, &visible).unwrap(), 0, "visible armor establishes the observation boundary before any comparable decision");
+    // An offer mismatch with the same projected observations must still fail.
+    let mut changed = check::hidden_twin(&lab, 1).unwrap();
+    changed.b = changed.a.clone();
+    changed.edit = |pack, state| {
+        let viewer = &mut state.actors[0];
+        for known in &mut viewer.abilities { if pack.abilities[known.ability.index()].intents.contains(&a2_battle::pack::IntentKind::Damage) { known.ready_at = 5000; } }
+    };
+    let report = crate::leak::compare(&lab.pack, &changed).unwrap_err();
     assert!(report.contains("views differ"), "{report}");
 }
 
@@ -744,11 +756,17 @@ fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
     let dossier = a2_battle_text::Dossier { people: fight.combatants.iter().map(|combatant| a2_battle_text::PersonCard { actor: combatant.id, name: if combatant.id.0 == 0 { "Asha".into() } else { "Bren".into() }, ..Default::default() }).collect(), ..Default::default() };
     let source = Source { pack: &lab.pack, text: &lab.text, setup: &fight, dossier: &dossier, log: &outcome.log, trace: None };
     let reading = Reading::new(source);
-    // The one who performs the skill knows its name; the one who only met it this once does not.
-    let (knowing, unknowing) = (narrate(&reading, Tier::Full, Viewpoint::Participant(a2_battle::ActorId(0))), narrate(&reading, Tier::Full, Viewpoint::Participant(a2_battle::ActorId(1))));
+    // Hold the observer and their physical evidence fixed: briefing changes the name
+    // they know, while another participant would also have different private source facts.
+    let mut informed=fight.clone();
+    informed.combatants[1].knowledge.push(a2_battle::KnowledgeFact {key:lab.pack.core.signature.unwrap(),subject:a2_battle::Subject::Ability(slant),value:1,confidence:255,provenance:a2_battle::Provenance::Briefed,last_confirmed:0});
+    let known_source=Source {setup:&informed,..source};
+    let known_reading=Reading::new(known_source);
+    let viewpoint=Viewpoint::Participant(a2_battle::ActorId(1));
+    let (knowing, unknowing) = (narrate(&known_reading, Tier::Full, viewpoint), narrate(&reading, Tier::Full, viewpoint));
     // Authored interpretations can choose knowledge-dependent phrases; ordinary events
     // keep their sentence identity while technique names follow what the viewpoint knows.
-    for (viewpoint,narration) in [(Viewpoint::Participant(a2_battle::ActorId(0)),&knowing),(Viewpoint::Participant(a2_battle::ActorId(1)),&unknowing)] {
+    for (source,narration) in [(known_source,&knowing),(source,&unknowing)] {
         for sentence in &narration.sentences {
             for span in &sentence.spans {
                 if let a2_battle_text::Mention::Ability(ability)=span.mention
@@ -764,7 +782,7 @@ fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
     let public = |sentences: &[a2_battle_text::Sentence]| sentences.iter().enumerate().filter_map(|(index, sentence)| {
         (sentence.storylet.is_none() && sentence.key != gauge_key).then_some(index)
     }).collect::<Vec<_>>();
-    // Private gauge changes and their reactions differ by viewpoint; public blows stay aligned.
+    // Interpreted storylets may change with a briefing; ordinary public events stay aligned.
     let known_events = public(&knowing.sentences);
     let unknown_events = public(&unknowing.sentences);
     let identity = |sentence: &a2_battle_text::Sentence| (sentence.phrase, sentence.variant, sentence.beat);
@@ -1238,6 +1256,7 @@ fn a_medic_stabilizes_once_and_can_get_the_fallen_back_up_when_nothing_is_near()
     fight.sides[1].objective = a2_battle::Objective::Stall;
     // A third side keeps the fight open after the enemy is gone, far away and idle.
     let mut bystander = human(&lab, 3, 2);
+    bystander.doctrine = doctrine(&lab, "idle");
     bystander.placement.band = 3;
     fight.arena.bands = 4;
     fight.sides.push(a2_battle::SideSetup { id: a2_battle::SideId(2), objective: a2_battle::Objective::Stall, orders: vec![] });
@@ -1245,13 +1264,15 @@ fn a_medic_stabilizes_once_and_can_get_the_fallen_back_up_when_nothing_is_near()
     fight.limits.max_ticks = 400;
     let mut battle = Battle::new(&lab.pack, &fight, Recorder::Log);
     let mut enemy = a2_battle::Doctrine::new(&lab.pack);
+    let mut stabilized = false;
     let outcome = loop {
         match battle.advance() {
             Step::Done(outcome) => break outcome,
             Step::Need(request) => {
+                stabilized |= battle.log().events.iter().any(|event| matches!(event.kind, EventKind::Stabilized { actor, by } if actor.0 == 0 && by.0 == 1));
                 let choice = match request.actor.0 {
                     1 => {
-                        let wanted = if request.view.legal.iter().any(|legal| legal.ability == stabilize) { stabilize } else { rouse };
+                        let wanted = if stabilized { rouse } else { stabilize };
                         Single { want: wanted, wait: lab.pack.core.wait }.choose(&request.view)
                     }
                     2 => enemy.choose(&request.view),
@@ -1262,7 +1283,7 @@ fn a_medic_stabilizes_once_and_can_get_the_fallen_back_up_when_nothing_is_near()
         }
     };
     let count = |test: fn(&EventKind) -> bool| outcome.log.events.iter().filter(|event| test(&event.kind)).count();
-    assert_eq!(count(|kind| matches!(kind, EventKind::Stabilized { actor, .. } if actor.0 == 0)), 1, "stabilizing is offered only until it has been done");
+    assert_eq!(count(|kind| matches!(kind, EventKind::Stabilized { actor, .. } if actor.0 == 0)), 1, "the medic stabilizes once before rousing the fighter");
     let roused = outcome.carryover.iter().find(|carry| carry.actor.0 == 0).unwrap();
     assert_eq!(roused.status, LifeState::Active, "the fallen fighter was got back up");
     assert_eq!(roused.vitality, 15, "they rise with what rousing gives and no more");
@@ -1342,11 +1363,12 @@ fn company_first_blood(pack: &a2_battle::BattlePack, companions: usize, reverse:
     }
     alter(&mut state);
     let mut battle=Battle::restore(pack,&state_bytes(pack,&state));
-    let mut doctrine=a2_battle::Doctrine::new(pack);
+    let slash = a2_battle::AbilityId(pack.abilities.iter().position(|ability| ability.name == "slash").unwrap() as u16);
+    let mut striker = Single { want: slash, wait: pack.core.wait };
     for _ in 0..1000 {
         let step=battle.advance();
         if battle.log().events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::Deed {kind:a2_battle::tempo::Deed::FirstBlood,..})) {return battle.state().clone();}
-        match step {Step::Need(request)=>battle.submit(request.actor,doctrine.choose(&request.view)).unwrap(),Step::Done(_)=>panic!("the controlled attack must draw blood")}
+        match step {Step::Need(request)=>battle.submit(request.actor,striker.choose(&request.view)).unwrap(),Step::Done(_)=>panic!("the controlled attack must draw blood")}
     }
     panic!("the controlled attack must resolve");
 }
@@ -1447,19 +1469,32 @@ fn company_scripts(pack: &a2_battle::BattlePack, mut state: a2_battle::state::St
 
 #[test]
 fn tempo_company_one_fall_pays_once_and_an_inactive_doer_adds_no_support() {
-    use a2_battle::{ActorId,Detail,EventKind,LifeState,ScriptAction};use a2_battle::pack::{Effect,Who};use a2_battle::expr::Quantity;
+    use a2_battle::{ActorId,Battle,Detail,EventKind,LifeState,StatusId,Step,WoundId};use a2_battle::pack::{Effect,StatusDef,Who,WoundDef};use a2_battle::expr::Quantity;
+    use a2_battle::state::{ControlScope,Occ,OccPhase,StatusState,What,WoundState};
     let mut pack=company_rules();let scenario=lab().scenario("tempo-prepared").unwrap().clone();
     let foe=scenario.instantiate(&pack,1,&scenario.cells()[0]).setup.combatants[2].species;
     pack.species[foe.index()].downed=true;
+    let collapse=StatusId(pack.statuses.len() as u16);
+    pack.statuses.push(StatusDef {name:"attributed-collapse".into(),interval:1,periodic:vec![Effect::Gauge {gauge:pack.core.vitality,amount:Quantity::Const(-10000),share:false,who:Who::Target}],..Default::default()});
+    let bleeding=WoundId(pack.wounds.len() as u8);
+    pack.wounds.push(WoundDef {name:"attributed-bleeding".into(),bleed:400,..Default::default()});
     for inactive in [false,true] {
         let mut state=company_first_blood(&pack,2,false, |_|{});
         // Another foe keeps both sides in the fight while the first is downed and then dies.
         let mut survivor=state.actors[1].clone();survivor.id=ActorId(4);state.actors.push(survivor);
         if inactive {state.actors[0].life=LifeState::Downed;state.actors[0].stable=true;}
-        let outcome=company_scripts(&pack,state,vec![
-            ScriptAction::Effect(ActorId(1),Effect::Gauge {gauge:pack.core.vitality,amount:Quantity::Const(-10000),share:false,who:Who::Target}),
-            ScriptAction::Effect(ActorId(1),Effect::Gauge {gauge:pack.core.blood.unwrap(),amount:Quantity::Const(-10000),share:false,who:Who::Target}),
-        ]);
+        // Delayed harm keeps its source explicitly; an environmental self-drain
+        // cannot inherit credit from an earlier attacker.
+        let cause=state.impacts[0].cause;let now=state.now;
+        let victim=&mut state.actors[1];let injury=a2_battle::InjuryInstanceId(victim.next_injury);victim.next_injury+=1;
+        victim.wounds.push(WoundState {id:injury,origin:None,origin_event:Some(cause),cause:Some(cause),care:0,by:Some(0),part:a2_battle::PartId(0),wound:bleeding,severity:1,treated:false,bled:0});
+        let blood=&mut victim.gauges[pack.core.blood.unwrap().index()];blood.max=1000;blood.cur=600;
+        victim.statuses.push(StatusState {scope:ControlScope::Body,owner:None,status:collapse,stacks:1,until:0,by:Some(0),next_tick:now+1,uid:state.next_uid,held:false});state.next_uid+=1;
+        state.pending=None;state.queue.clear();
+        state.queue.push(std::cmp::Reverse(Occ {tick:now+1,phase:OccPhase::Upkeep,source:256,seq:state.seq,what:What::Upkeep {actor:1}}));state.seq+=1;
+        let mut battle=Battle::restore(&pack,&state_bytes(&pack,&state));
+        let Step::Done(finished)=battle.advance() else {panic!("delayed harm needs no controller choice");};
+        let mut outcome=battle.state().clone();outcome.log=finished.log;outcome.trace=finished.trace.expect("the fixture records full detail");
         assert!(outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::Downed {actor:ActorId(1),by:Some(ActorId(0))})));
         assert!(outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::Died {actor:ActorId(1),by:Some(ActorId(0))})));
         let falls:Vec<_>=outcome.log.events.iter().filter(|event|matches!(event.kind,EventKind::Deed {target:ActorId(1),kind:a2_battle::tempo::Deed::FoeFelled,..})).collect();
@@ -1613,7 +1648,10 @@ fn tempo_sheet_shows_causes_pips_and_keeps_other_peoples_hidden_gauges_private()
     let own_nerve=a2_battle_text::sheet::nerve_bars(&reading,Viewpoint::Participant(a2_battle::ActorId(0)));
     assert!(own_nerve.iter().all(|bar|bar.actor==a2_battle::ActorId(0)),"a participant sees only their own nerve");
     assert!(!own.contains("nerve-pips"),"the participant's sheet carries no nerve");
-    assert!(full.contains("first blood") || full.contains("first to bleed"));
+    let first_blood=told.outcome.log.events.iter().find(|event|matches!(event.kind,a2_battle::EventKind::Deed {kind:a2_battle::tempo::Deed::FirstBlood,..})).expect("the tempo fixture draws first blood");
+    let narration=a2_battle_text::narrate(&reading,a2_battle_text::Tier::Full,Viewpoint::Omniscient);
+    // First blood is told by its own story where a wound opens; the deed alone is a line only when it moved someone, so here it rides in the evidence of the blow it came with.
+    assert!(narration.covers(first_blood.id),"first blood is accounted for in the telling even when it also turns the tide");
 }
 
 #[test]
@@ -1834,7 +1872,9 @@ fn one_effect_on_a_whole_party_is_one_sentence_and_one_group_of_chips() {
     let mut seen = std::collections::BTreeSet::new();
     for sentence in full.sentences.iter().filter(|sentence| ["action-started", "deed"].iter().any(|key| reading.source.text.key(key) == Some(sentence.key))) {
         let tick = reading.beats[sentence.beat as usize].span.0;
-        assert!(seen.insert((sentence.key, tick, sentence.phrase)), "`{}` repeats an effect already told for the same moment: {sentence:?}, {:?}", sentence.text, reading.beats[sentence.beat as usize]);
+        // Two techniques or targets can share a tick without being one party effect.
+        let features=&reading.beats[sentence.beat as usize].features;
+        assert!(seen.insert((sentence.key, tick, sentence.phrase, features.ability, features.target, features.deed.map(|deed|deed as u8))), "`{}` repeats an effect already told for the same moment: {sentence:?}, {:?}", sentence.text, reading.beats[sentence.beat as usize]);
     }
     let sheet = a2_battle_text::sheet::sheet(&reading, Viewpoint::Omniscient, &a2_battle_text::Plain);
     // Gauge chips are grouped by entity: no entity's name heads two groups in one step's ledger.
@@ -1846,4 +1886,4 @@ fn one_effect_on_a_whole_party_is_one_sentence_and_one_group_of_chips() {
     }
 }
 
-fn state_bytes(pack:&a2_battle::BattlePack,state:&a2_battle::state::State)->Vec<u8> {let mut bytes=b"A2BS".to_vec();bytes.extend_from_slice(&1u32.to_le_bytes());bytes.extend_from_slice(&pack.fingerprint());postcard::to_extend(state,bytes).unwrap()}
+fn state_bytes(pack:&a2_battle::BattlePack,state:&a2_battle::state::State)->Vec<u8> {let mut bytes=b"A2BS".to_vec();bytes.extend_from_slice(&2u32.to_le_bytes());bytes.extend_from_slice(&pack.fingerprint());postcard::to_extend(state,bytes).unwrap()}

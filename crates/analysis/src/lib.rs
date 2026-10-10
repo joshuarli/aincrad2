@@ -5,6 +5,7 @@ pub mod guilds;
 pub mod countryside;
 pub mod statistics;
 pub mod history;
+pub mod retelling;
 pub mod chronicle_storage;
 pub mod biography;
 pub mod cast;

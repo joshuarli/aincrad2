@@ -36,6 +36,10 @@ impl Ctx<'_> {
             FactType::Chest=>Part::Words(proper_name(&content.chests.get(index?)?.name)),
             FactType::Dwelling=>Part::Words(proper_name(&content.dwellings.get(index?)?.name)),
             FactType::Quest=>Part::Words(readable(&content.quests.get(index?)?.name)),
+            // A trap or a hidden room is named by what it is and where, never by its number.
+            FactType::Trap=>{let trap=content.traps.get(index?)?;Part::Words(format!("the {} at {}",a2_analysis::expeditions::trap_words(content,i32::try_from(raw).ok()?),self.label(Ref::Location(trap.location))))},
+            FactType::Room=>{let room=content.hidden_rooms.get(index?)?;Part::Words(format!("the {} at {}",a2_analysis::expeditions::room_words(content,i32::try_from(raw).ok()?),self.label(Ref::Location(room.location))))},
+            FactType::Stock=>Part::Words(a2_base::Stock::ALL.get(index?)?.name().to_owned()),
             FactType::Phase=>Part::Words(format!("phase {raw}")),
             FactType::Bool=>Part::Words(if raw!=0 {"so".into()} else {"not so".into()}),
             FactType::Level=>Part::Words(format!("level {raw}")),
@@ -66,6 +70,10 @@ impl Ctx<'_> {
         let about:Vec<String>=self.fact_about(key).into_iter().map(|part|self.plain(part)).collect();
         let kind=self.term_label(Term::Fact(key.kind));
         said(kind,about)
+    }
+    /// The same value as plain words, for a tooltip.
+    pub(super) fn fact_value_name(&self,key:FactKey,value:i32)->String {
+        match self.fact_part(self.saved.content.facts[key.kind.index()].value,i64::from(value)) {Some(part)=>self.plain(part),None=>value.to_string()}
     }
     /// What one value of a fact says ("level 5", "so", a place).
     pub(super) fn fact_value(&self,key:FactKey,value:i32)->String {

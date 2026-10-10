@@ -82,6 +82,7 @@ sentence "outing-broken" "{absentee} never came to {loc}, where {waiter} waited:
 sentence "spar" "{fighter} and {opponent} fought a practice bout at {loc}, to the first clean blow." family="duels"
 sentence "feast-kept" "{celebrant} kept {feast} with {companion} at {loc}."
 sentence "feast-alone" "{celebrant} spent {feast} alone at {loc}."
+// A mourner is told standing over the dead only when the record puts them at the place of the death within the hour of it.
 sentence "grief" "{mourner} mourned {deceased}." stakes=700 family="death"
-sentence "grief-2" "{mourner} stood over {deceased}, and for a while said nothing."
+template "grief-present" { text "{mourner} stood over {deceased}, and for a while said nothing." }
 sentence "vista-found" "{finder} found a view worth the walk at {loc}." family="wonders"

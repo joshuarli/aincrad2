@@ -157,20 +157,25 @@ fixture "a-shared-home-given-up" {
     miss "late" at="moved-in"
 }
 
+// A name worn for a week and then let go. A name earned and lost within days is the world settling a
+// person's habits, not a turn in their life.
 storylet "a-name-earned-and-lost" {
     kind "observe"
     stage "earned" { kind "lifestyle-earned"; bind "holder" "p"; bind "lifestyle" "l"; }
-    stage "lost" { kind "lifestyle-lost"; bind "holder" "p"; bind "lifestyle" "l"; }
+    stage "lost" { kind "lifestyle-lost"; bind "holder" "p"; bind "lifestyle" "l"; after "earned" days=7; }
     cast "p"
     weight 650
-    told "p" "Came to be known for a way of life, and then let it go."
-    history "company" "{p} earned a name for a way of life on day {earned.day} and lost it on day {lost.day}."
+    cooldown-minutes 20160
+    told "p" "Was known as {l} for a time, and then was so no longer."
+    history "company" "{p} had earned the name {l} by day {earned.day} and lost it on day {lost.day}."
 }
 fixture "a-name-earned-and-lost" {
     event "earned" kind="lifestyle-earned" day=1 { holder 1; lifestyle 4 }
+    event "flicker" kind="lifestyle-lost" day=3 { holder 1; lifestyle 4 }
     event "lost" kind="lifestyle-lost" day=9 { holder 1; lifestyle 4 }
     event "another" kind="lifestyle-lost" day=10 { holder 1; lifestyle 5 }
     expect "lost" 1
+    miss "flicker" at="earned"
     miss "another" at="earned"
 }
 
@@ -332,6 +337,81 @@ fixture "the-march-that-was-surprised" {
 
 
 
+// A raid mustered, and a member abandoned it. The abandonment cites the leaver's own goal, not the muster,
+// so it is joined by the leaver being in the roster the same day.
+storylet "left-the-raid-before-it-went" {
+    kind "observe"
+    stage "mustered" { kind "raid-formed"; bind "raiders" "r"; }
+    stage "left" { kind "raid-left"; bind "leaver" "r"; within "mustered" days=1; }
+    cast "r"
+    weight 750
+    cooldown-minutes 1440
+    told "r" "Mustered with a raid, and abandoned it before it went in." many="Abandoned a raid they had mustered with, {count} times, the latest on day {last-day}."
+    history "reach" "{r} mustered with a raid on day {mustered.day} and abandoned it on day {left.day}."
+}
+fixture "left-the-raid-before-it-went" {
+    event "mustered" kind="raid-formed" day=1 { raiders 1 2 3; signup 0; size 3 }
+    event "left" kind="raid-left" day=1 minute=30 { leaver 2 }
+    event "outsider" kind="raid-left" day=1 minute=40 { leaver 9 }
+    event "late" kind="raid-left" day=5 { leaver 3 }
+    expect "left" 2
+    miss "outsider" at="mustered"
+    miss "late" at="mustered"
+}
+
+// Someone fell in the boss's room and the lord fell after them: dead before it ended, and not among
+// those who stood when it did.
+storylet "died-before-the-lord-fell" {
+    kind "observe"
+    stage "stepped-in" { kind "boss-attempt"; bind "raiders" "d"; bind "boss" "b"; bind "place" "room"; }
+    stage "fell" { kind "death"; bind "who" "d"; bind "place" "room"; within "stepped-in" days=1; }
+    stage "cleared" { kind "boss-cleared"; bind "leader" "l"; bind "boss" "b"; bind "place" "room"; directly-because "stepped-in"; where "ne(l, d)"; }
+    // The clear names the company that went in, the dead among them; the leader told of here stood at the end.
+    unless "leader-fell" { kind "death"; bind "who" "l"; between "stepped-in" "cleared"; }
+    cast "d" "l"
+    weight 950
+    told "d" "Died in the boss's room, and {l}'s company brought the lord down after."
+    told "l" "Brought the lord down after {d} had fallen in the room."
+    history "reach" "{d} died in the boss's room on day {fell.day}, and {l}'s company brought the lord down on day {cleared.day}."
+}
+fixture "died-before-the-lord-fell" {
+    event "door" kind="boss-attempt" day=1 place="Illfang's Chamber" { raiders 1 2 3; boss 0 }
+    event "fell" kind="death" day=1 minute=10 place="Illfang's Chamber" { who 1; cause 0 }
+    event "cleared" kind="boss-cleared" day=1 minute=20 place="Illfang's Chamber" { leader 2; raiders 3; boss 0; because "door" }
+    event "uncited" kind="boss-cleared" day=9 place="West Field" { leader 4; raiders 5; boss 1 }
+    event "other-door" kind="boss-attempt" day=20 place="West Field" { raiders 6 7; boss 1 }
+    event "other-fell" kind="death" day=20 minute=5 place="West Field" { who 6; cause 0 }
+    event "leader-fell" kind="death" day=20 minute=10 place="West Field" { who 7; cause 0 }
+    event "dead-lead" kind="boss-cleared" day=20 minute=20 place="West Field" { leader 7; raiders 6; boss 1; because "other-door" }
+    expect "cleared" 1 2
+    miss "uncited" at="fell"
+    miss "dead-lead" at="unless leader-fell"
+}
+
+// Someone fell in the boss's room and the company turned back.
+storylet "died-before-the-company-fled" {
+    kind "observe"
+    stage "stepped-in" { kind "boss-attempt"; bind "raiders" "d"; bind "boss" "b"; bind "place" "room"; }
+    stage "fell" { kind "death"; bind "who" "d"; bind "place" "room"; within "stepped-in" days=1; }
+    stage "fled" { kind "boss-retreat"; bind "raiders" "r"; bind "boss" "b"; bind "place" "room"; directly-because "stepped-in"; where "ne(r, d)"; }
+    // A retreat names the whole company that went in, the dead among them; only those still alive turned back.
+    unless "fell-too" { kind "death"; bind "who" "r"; between "stepped-in" "fled"; }
+    cast "d" "r"
+    weight 900
+    told "d" "Died in the boss's room, and the company turned back without the lord falling."
+    told "r" "Turned back from the boss's room after {d} fell there."
+    history "reach" "{d} died in the boss's room on day {fell.day}, and the company turned back on day {fled.day}."
+}
+fixture "died-before-the-company-fled" {
+    event "door" kind="boss-attempt" day=1 place="Illfang's Chamber" { raiders 1 2 3; boss 0 }
+    event "fell" kind="death" day=1 minute=10 place="Illfang's Chamber" { who 1; cause 0 }
+    event "fell-too" kind="death" day=1 minute=15 place="Illfang's Chamber" { who 3; cause 0 }
+    event "fled" kind="boss-retreat" day=1 minute=20 place="Illfang's Chamber" { raiders 2 3; boss 0; because "door" }
+    event "uncited" kind="boss-retreat" day=9 place="West Field" { raiders 4 5; boss 1 }
+    expect "fled" 1 2
+    miss "uncited" at="fell"
+}
+
 storylet "friendship-that-became-more" {
     kind "observe"
     stage "friends" { kind "friend-added"; bind "befriender" "a"; bind "friend" "b"; }
@@ -367,21 +447,24 @@ fixture "a-fortune-lost-then-the-roof" {
     miss "other" at="loss"
 }
 
-storylet "died-soon-after-a-level" {
+// The only level the chronicle records is the nerve level a person's strain reaches, so this says that and no more:
+// the order of the two events, not a cause of the death.
+storylet "died-with-strain-climbing" {
     kind "observe"
-    stage "level" { kind "level-reached"; bind "who" "p"; }
-    stage "death" { kind "death"; bind "who" "p"; within "level" days=2 }
+    stage "climbed" { kind "level-reached"; bind "who" "p"; bind "value" "n"; where "ge(value, 3)"; }
+    stage "death" { kind "death"; bind "who" "p"; within "climbed" days=2; }
     cast "p"
     weight 850
-    told "p" "Died within two days of reaching a new level."
-    history "consequences" "{p} reached a new level on day {level.day} and died on day {death.day}."
+    told "p" "Died within two days of their strain climbing to nerve level {n}."
+    history "consequences" "{p}'s strain climbed to nerve level {n} on day {climbed.day}, and {p} died on day {death.day}."
 }
-fixture "died-soon-after-a-level" {
+fixture "died-with-strain-climbing" {
     event "level" kind="level-reached" day=1 { who 1; value 5 }
     event "death" kind="death" day=2 { who 1; cause 0 }
+    event "low" kind="level-reached" day=8 { who 1; value 1 }
     event "late" kind="death" day=9 { who 1; cause 0 }
     expect "death" 1
-    miss "late" at="level"
+    miss "late" at="climbed"
 }
 
 // A claim that went round: several people heard the same thing of the same two.

@@ -369,7 +369,32 @@ another combatant's working organs or sight. Concealed inventories have unknown
 counts rather than a zero count. `{live-heads}`, `{working-heads}`,
 `{live-eyes}` and `{working-eyes}` fill counted noun phrases only from recorded,
 known counts. Baseline inventory is not repeated; subsequent changes compare typed
-records for the same subject and observer.
+records for the same subject and observer. Recurring temporary loss and recovery
+of anatomical function use the narrator's ordinary fresh-wording policy: once their
+wordings are exhausted, the prose can omit them. Distinct changes in live head or
+eye counts, wounds, severings, falls and flights retain mandatory narration,
+even when no fresh wording remains. This presentation policy does not remove any authoritative
+battle event or anatomy observation.
+
+For `stabilized`, the first eligible receipt for one patient and rescuer uses ordinary
+wording. Later receipts can use `{count}` with `count-at-least=2`: the number of distinct
+stabilization receipts admitted to this viewpoint's narration for that same pair,
+including the current receipt. Another patient or rescuer starts its own count.
+Skipped receipts and duplicate admissions do not increase it. Every rescue still
+retains its receipt in its sentence; this count does not replace any battle record.
+An ordinary fallback remains valid even when it does not mention the count.
+
+Rendered `Features.count` is a transient `u32`, bounded by distinct event identities;
+conversions and increments are checked. Authored `count-at-least` thresholds remain
+serialized `u16` values. Narration format 16 requires these stabilization count
+semantics: format 15 consumers would accept the new wording but leave its count at
+zero. Old narration artifacts are therefore rejected and must be rebuilt for the
+matching renderer. The pack's serialized field layout is unchanged.
+
+Fight rosters and narration membership include actual entrants: the initial
+combatants and scripted arrivals with a `summoned` receipt. An unfired spawn remains
+in the retained setup for replay but is not a fighter or an outcome row. Missing
+statistics for an initial entrant or a recorded arrival remain an integrity failure.
 
 Public anatomy observations share an immutable, sorted audience stored in the log.
 Keep that audience registry with archived events: a participant's membership is part

@@ -15,6 +15,7 @@ mod economy;
 mod livelihood;
 mod knowledge;
 mod places;
+mod sheet_text;
 mod things;
 mod told_threads;
 mod ties;
@@ -55,7 +56,7 @@ fn climb()->&'static (SavedRun,String) {
         world.run_until(SimTime(8*1440));
         let meta=RunMeta {format:RUN_FORMAT,seed:3,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
-        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![first]};
+        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![first]};
         let html=render(&saved);
         (saved,html)
     })
@@ -93,7 +94,7 @@ fn make_fixture()->SavedRun {
     let mut world=crate::test_support::told_world(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
     let (story,story_program,recognised)=story_runtime(&content,&world);
-    SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]}
+    SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]}
 }
 /// The worlds of the floors a corpus run completed, as a saved run keeps them: each as the run stood when its boss fell.
 fn floors_completed(world:&World,seed:u64)->Vec<crate::storage::FloorSnapshot> {
@@ -131,7 +132,7 @@ fn fame_fixture()->&'static SavedRun {
         };
         let (story,story_program,recognised)=story_runtime(&content,&world);
         let floors=floors_completed(&world,world.seed);
-        SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),
+        SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),
             codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},
             story,story_program,recognised,world,inputs:vec![],floors}
     })
@@ -252,13 +253,13 @@ fn won_boss_fight(saved:&mut SavedRun)->a2_battle::Outcome {
     let attempt=event(saved,"boss-attempt",vec![PlayerId(0),PlayerId(1),PlayerId(2)],100);
     let players=vec![PlayerId(0),PlayerId(1),PlayerId(2)];
     for player in &players {let body=&mut saved.world.players[player.index()].body;body.level=11;}
+    let nodachi=a2_battle::EquipmentId(saved.battle.equipment.iter().position(|equipment|equipment.name=="lord-nodachi").unwrap() as u16);
     let (setup,outcome)=(0..200).find_map(|episode|{
         let setup=saved.world.boss_setup(&players,BossId(0),EpisodeId(episode),0);
         let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Log);
-        // He must be beaten after the last quarter, where he draws the long blade, for the sheet to have that turn to tell.
-        let drew=outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::record::EventKind::WeaponDrawn {..}));
-        (!outcome.carryover[3].alive&&drew).then_some((setup,outcome))
-    }).expect("three of the eleventh level beat him in some attempt, after he drew the long blade");
+        let drawn=outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::WeaponDrawn {actor:a2_battle::ActorId(3),equipment,..} if equipment==nodachi));
+        (!outcome.carryover[3].alive&&drawn).then_some((setup,outcome))
+    }).expect("three of the eleventh level beat him after his last-quarter weapon draw in some attempt");
     saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None});
     outcome
 }
@@ -476,7 +477,7 @@ fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
     let mut told=0;
     for seed in [1,2] {
         let world=corpus(seed).clone();let (story,story_program,recognised)=story_runtime(&content,&world);
-        let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
+        let run=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
         let ctx=context(&run);
         for work in a2_analysis::works::notable(&run.world,&run.content) {
             for id in std::iter::once(work.event).chain(work.story.iter().copied()) {
@@ -513,6 +514,32 @@ fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
     }
 }
 #[test]
+fn a_fight_roster_omits_a_planned_summon_that_never_entered() {
+    use a2_battle::{ActorId,EventKind,Recorder,ScriptAction,ScriptStep,ScriptWhen};
+    let mut saved=fixture();let mut fight=kept_fight(&saved,Vec::new());
+    let mut late=fight.setup.combatants.last().unwrap().clone();
+    late.id=ActorId(fight.setup.combatants.iter().map(|actor|actor.id.0).max().unwrap().checked_add(1).unwrap());
+    let late_id=late.id;
+    fight.setup.script.push(ScriptStep {when:ScriptWhen::At(fight.setup.limits.max_ticks.checked_add(1).unwrap()),action:ScriptAction::Spawn(Box::new(late))});
+    let outcome=a2_battle::resolve(&saved.battle,&fight.setup,&mut a2_battle::Doctrine::new(&saved.battle),Recorder::Full);
+    assert!(!outcome.carryover.iter().any(|carry|carry.actor==late_id));
+    assert!(!outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::Summoned {actor,..} if actor==late_id)),"the planned arrival never occurred");
+    fight.digest=outcome.state_digest;saved.world.fights.push(fight);
+    let fight=&saved.world.fights[0];let ctx=context(&saved);
+    let roster=ctx.fight_sheet(fight).body;
+    assert_eq!(roster.matches("<li class=\"fighter\" data-actor=").count(),outcome.carryover.len());
+    assert!(!roster.contains(&format!("data-actor=\"{}\"",late_id.0)));
+    let rows=super::fight::tally(&saved.battle,fight,&outcome);
+    for (row,carry) in rows.iter().zip(&outcome.carryover) {assert_eq!((row.actor,row.start,row.end,row.max,row.state,row.kills),(carry.actor,carry.vitality_start,carry.vitality,carry.vitality_max,carry.status,carry.kills));}
+    let dossier=a2_analysis::fights::DossierIndex::new(&saved.world,&saved.content).dossier(fight);
+    let reading=a2_battle_text::Reading::new(a2_battle_text::Source {pack:&saved.battle,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
+    assert_eq!(reading.source.entrants().count(),outcome.carryover.len(),"narration uses actual entrants too");
+    assert!(reading.source.entrant(late_id).is_none());
+    let mut incomplete=outcome.clone();let missing=fight.setup.combatants[0].id;incomplete.carryover.retain(|carry|carry.actor!=missing);
+    assert!(std::panic::catch_unwind(||super::fight::tally(&saved.battle,fight,&incomplete)).is_err(),"missing statistics for an actual entrant remain an integrity failure");
+}
+
+#[test]
 fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
     let mut saved=fixture();won_boss_fight(&mut saved);
     let linked=hydrated_fight_sheet(&saved);let sheet=unlinked(&linked);
@@ -521,7 +548,11 @@ fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
     assert!(told(&["backed to the middle of the room","gave ground for the first time","drew back, covered up"]),"past half he holds back, and the sheet says so");
     assert!(told(&["came through it at a run","with its poleaxe leveled","Armor rang on stone"]),"his sentinel is seen arriving");
     assert!(told(&["It was no longer the company against one","did not mean to finish this alone","what the stories meant by the lord"]),"and what its coming means is said");
-    assert!(told(&["drew the long blade from its back","came on with the long blade","What the Kobold Lord drew in its place was longer"]),"the last quarter is marked");
+    let fight=&saved.world.fights[0];
+    let outcome=a2_analysis::fights::replay(&saved.battle,fight);
+    let nodachi=a2_battle::EquipmentId(saved.battle.equipment.iter().position(|equipment|equipment.name=="lord-nodachi").unwrap() as u16);
+    assert!(outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::WeaponDrawn {actor:a2_battle::ActorId(3),equipment,..} if equipment==nodachi)),"the fixture reaches the lord's last-quarter weapon draw");
+    assert!(told(&["drew the long blade from its back","came on with the long blade","What the Kobold Lord drew in its place was longer"]),"the last-quarter draw is told by the lord's own weapon-drawn phrase");
     assert!(told(&["That was the blow that ended","had struck last","the last blow had a name on it"]),"and so is whose blow ended it");
     assert!(!sheet.contains("Something outside the fight")&&!sheet.contains("omeone"),"nothing in it is unnamed");
     // Everyone in it is a link: the lord and the guard he called, in the summary, the blow by blow and the calculations.
@@ -818,7 +849,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
         let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let (story,story_program,recognised)=story_runtime(&content,&world);
         let floors=floors_completed(&world,seed);
-        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
+        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
         let ctx=context(&saved);
         // What the tellings recall from before each fight is in the dossier, or this fails naming the sentence.
         let recollection=a2_analysis::fights::recollection(&saved.world,&saved.content,text).unwrap();
@@ -1439,7 +1470,7 @@ fn a_floor_capped_guide_excludes_bosses_outside_the_runtime_order() {
     let (pack,text)=battle();let world=crate::test_support::told_world(&content,pack,1);world.validate_invariants().unwrap();
     let (story,story_program,recognised)=story_runtime(&content,&world);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:0,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
-    let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
+    let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
     let boss=|name:&str|saved.content.bosses.iter().find(|boss|boss.name==name).unwrap();
     let built=[boss("Bullbous Bow"),boss("Asterius The Taurus King")];
     let future=[boss("Nephila Regina"),boss("Nerius The Evil Treant")];
@@ -1510,7 +1541,7 @@ fn a_real_runs_report_says_quantities_in_words_outside_its_calculation_views() {
     let mut world=corpus(3).clone();
     // Someone the standings name, alive and practiced at a slotted skill, so their sheet is in the page.
     let (story,story_program,recognised)=story_runtime(&content,&world);
-    let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.clone(),inputs:vec![],floors:floors_completed(&world,3)};
+    let run=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.clone(),inputs:vec![],floors:floors_completed(&world,3)};
     let practiced=|player:&a2_sim::state::Player|player.slots.iter().flatten().find_map(|skill|player.proficiency.get(skill).filter(|held|held.get()>0).map(|held|(*skill,i32::from(held.get()))));
     let (player,(skill,held))=Standings::new(&run).order.iter().take(10).find_map(|id|{let player=&world.players[id.index()];practiced(player).filter(|_|player.is_alive()).map(|found|(*id,found))}).expect("one of the ten strongest is alive and practiced");
     let condition=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition");
@@ -1656,8 +1687,8 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     let (eyebrow,text)=entry(Term::WeaponType(kind));
     assert!(eyebrow=="Weapon type"&&text.contains(&format!("data-title=\"{blade}\""))&&row(&text,"Aptitude").unwrap()=="Sword Aptitude"&&row(&text,"Weapons").is_some()&&row(&text,"Family in a fight").unwrap().starts_with("sword"),"{text}");
 }
-/// The sentence an entry says of something no rule reads.
-const UNREAD:&str="No effect yet: nothing reads it.";
+/// What an entry may not say of something no rule reads: a note to its authors, not to a reader.
+const DEVELOPER_NOTE:&str="No effect";
 #[test]
 fn every_person_stat_names_the_rule_that_reads_it_and_those_nothing_reads_are_exactly_these() {
     use a2_content::stats::Stat;
@@ -1671,10 +1702,10 @@ fn every_person_stat_names_the_rule_that_reads_it_and_those_nothing_reads_are_ex
         let key=Ref::Term(Term::PersonStat(*stat)).key();
         let sheet=sheet_in(&library,&key);
         assert!(sheet.contains("data-eyebrow=\"Person stat\""),"{key} is a person's stat: {sheet}");
-        // An entry either names its readers or says there are none, never both and never neither.
-        let (read,said)=(fact_row(sheet,"Used for").is_some(),tooltip(&library,&key).ends_with(UNREAD));
-        assert_ne!(read,said,"{key}: {sheet}");
-        if said {unread.push(*stat);}
+        // An entry names its readers or has no such row; it never tells a reader that nothing reads it.
+        let read=fact_row(sheet,"Used for").is_some();
+        assert!(!sheet.contains(DEVELOPER_NOTE)&&!tooltip(&library,&key).contains(DEVELOPER_NOTE),"{key}: {sheet}");
+        if !read {unread.push(*stat);}
     }
     // What no rule reads today. Whoever gives one of these a reader takes it off this
     // list and says in its entry which rule reads it, with that rule's numbers.
@@ -1757,7 +1788,7 @@ fn a_temperament_axis_says_what_reads_it_from_the_pack_and_the_one_nothing_reads
     let tip=tooltip(&library,&Ref::Term(Term::Trait(bold.id)).key()).replace("&#39;","'");
     assert!(tip.starts_with(&format!("Runs from {} (0%) to {} (100%). Read by a person's own decisions: ",bold.low[4],bold.levels[4]))&&tip.contains("careers")&&!tip.contains(&bold.describe),"{tip}");
     // Every axis has a reader today: the crafts' careers weigh longing. Whoever leaves one unread adds it here.
-    let said:Vec<&str>=content.traits.iter().filter(|def|def.family==a2_content::TraitFamily::Temperament&&tooltip(&library,&Ref::Term(Term::Trait(def.id)).key()).ends_with(UNREAD)).map(|def|def.name.as_str()).collect();
+    let said:Vec<&str>=content.traits.iter().filter(|def|def.family==a2_content::TraitFamily::Temperament&&!tooltip(&library,&Ref::Term(Term::Trait(def.id)).key()).contains("Read by a person")).map(|def|def.name.as_str()).collect();
     assert!(said.is_empty(),"the axes nothing reads today: {said:?}");
     assert!(fact_row(sheet_in(&library,&Ref::Term(Term::Trait(longing.id)).key()),"Careers").is_some());
     let all=sheet_in(&library,&Ref::Term(Term::Word(Word::Temperament)).key());
@@ -1774,9 +1805,11 @@ fn a_family_of_trait_says_its_price_and_what_it_does_and_those_nothing_reads_are
     ctx.mention(Term::Trait(parry.id));ctx.mention(Term::Trait(insects.id));ctx.mention(Term::Trait(named("afraid-of-dark-places").id));
     let library=ctx.library();
     let key=|family:TraitFamily|Ref::Term(Term::Word(Word::of_family(family))).key();
-    // The families that do nothing in play today. Whoever gives one a reader takes it off this list.
-    let inert:Vec<&str>=TraitFamily::ALL.iter().filter(|family|tooltip(&library,&key(**family)).contains("No effect yet")).map(|family|family.name()).collect();
-    assert_eq!(inert,["keeping","lifestyle"]);
+    // A family that does nothing in play says nothing of it, and neither does a trait whose stat nothing reads.
+    for family in TraitFamily::ALL.iter().filter(|family|**family!=TraitFamily::Temperament) {
+        let sheet=sheet_in(&library,&key(*family));
+        assert!(!sheet.contains(DEVELOPER_NOTE)&&!sheet.contains("Nothing yet reads")&&fact_row(sheet,"Unread").is_none(),"{sheet}");
+    }
     let steps=LEVEL_COST.iter().map(i32::to_string).collect::<Vec<_>>().join(", ");
     let budget=content.population.sheet_budget;
     let gift=sheet_in(&library,&key(TraitFamily::Gift));
@@ -1900,7 +1933,7 @@ fn a_floors_tab_lists_only_the_groups_of_its_own_floor_and_stretch() {
     let dwelling=content.dwellings.iter().find(|dwelling|lower.locations.contains(&dwelling.location)).expect("a dwelling on the lower floor");
     let (home,here,there)=(dwelling.id,lower.locations[0],upper.locations[0]);
     let lower_boss=lower.boss.expect("the lower floor has a boss");
-    let company=|name:u32,last:u32,ground:a2_base::ids::LocationId|Company {members:vec![PlayerId(name)],hunts:vec![EventId(name)],wins:0,first:SimTime(0),last:SimTime(last),grounds:vec![(ground,1)],fights:Vec::new(),ended:Ended::Together};
+    let company=|name:u32,last:u32,ground:a2_base::ids::LocationId|Company {members:vec![PlayerId(name)],hunts:vec![EventId(name)],wins:0,first:SimTime(0),last:SimTime(last),grounds:vec![(ground,1)],fights:Vec::new(),shared:Default::default(),ended:Ended::Together};
     let tenancy=|to:Option<u32>|Tenancy {who:PlayerId(0),from:SimTime(0),to:to.map(|minute|(SimTime(minute),Leaving::MovedOut))};
     let household=|to:Option<u32>|Household {dwelling:home,tenancies:vec![tenancy(to)],most:1,events:Vec::new()};
     let raid=|formed:u32|RaidCompany {raid:RaidId(0),boss:lower_boss,leader:PlayerId(0),mustered:vec![PlayerId(0)],formed:SimTime(formed),muster:EventId(0),place:here,calls_before:0,left:Vec::new(),fights:Vec::new(),outcome:RaidOutcome::BrokeUp};
@@ -1952,7 +1985,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert!(unlinked(then).contains("<dt>Server rank</dt><dd>#3</dd>"));
     // A life story is the life so far: the second floor's fall is in neither tab for one who was not there to see the first.
     let (winner_then,winner_later)=(unlinked(entry_in(&html,"floor-1","p0")),unlinked(entry_in(&html,"floor-2","p0")));
-    let helped=|page:&str|["Helped bring down ","Was among those who brought down ","Stood in the room on floor "].iter().map(|words|page.matches(words).count()).sum::<usize>();
+    let helped=|page:&str|["Went in with the company that brought down ","Was among the company that brought down ","Went through the door on floor "].iter().map(|words|page.matches(words).count()).sum::<usize>();
     assert_eq!((helped(&winner_then),helped(&winner_later)),(1,2));
     assert_eq!((unlinked(then).matches("Survived until").count(),unlinked(later).matches("Survived until").count()),(0,0),"a floor's fall is no line of a life it did not touch");
     // What reads the same in both tabs is stored once and serves both: a rule, a creature, the fight kept before either fall.
@@ -1998,7 +2031,8 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert!(upper.contains("By the time floor 2 fell, players had visited")&&!upper.contains("began in"),"a floor's tab stands where its boss fell");
     // The world tells the whole run, and stands at its ending.
     assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("6 players began in Town of Beginnings.")&&whole.contains("Across the run, players visited"),"{whole}");
-    assert!(whole.contains("The first recorded death was")&&whole.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. No floor of this world was left standing."),"{whole}");
+    assert!(whole.contains("Nobody died for 7 days. Then")&&whole.contains(" did, on day 7, in ")&&!whole.contains("The first recorded death was"),"a first death after a long quiet is told against the quiet: {whole}");
+    assert!(whole.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. No floor of this world was left standing."),"{whole}");
     // A chapter's address is bare in the world's tab and under the tab's name in a floor's, so no two share one.
     assert!(world_story.contains("<section id=\"chapter-0\">")&&world_guide.contains("href=\"#chapter-0\" data-chapter=\"chapter-0\""));
     assert!(upper_story.contains("<section id=\"floor-2/chapter-0\">")&&upper_guide.contains("href=\"#floor-2/chapter-0\" data-chapter=\"floor-2/chapter-0\""));

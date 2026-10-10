@@ -31,7 +31,7 @@ template "biography-way-lost" {
     many "Their {way} way of life faded to level {level} without new experience."
 }
 
-sentence "moment-found" "{finder} stopped in {loc} and discovered {moment}{?eased, easing {#eased point|points} of strain}." family="wonders"
+sentence "moment-found" "{finder} stopped in {loc} and found {moment}{?keepsake, taking {keepsake} home}{?eased, easing {#eased point|points} of strain}." family="wonders"
 sentence "moment-echo" "{finder} found a faint echo of {moment} in {loc}." family="wonders"
 sentence "moment-shared" "{finder} and {companion} shared {moment} in {loc}." family="wonders"
 sentence "moment-named" "{finder} gave {moment} a name of their own." family="wonders"

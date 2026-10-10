@@ -970,7 +970,13 @@ impl<'p> Battle<'p> {
 
     // ── ending ───────────────────────────────────────────────────────────────────
 
-    fn side_active(&self, side: usize) -> bool { self.st.actors.iter().any(|actor| usize::from(actor.side) == side && actor.life == LifeState::Active) }
+    // Structural source loss is permanent within a fight. Temporary control,
+    // recovery and resource costs leave a source that can act again.
+    fn can_still_act(&self, actor: &Fighter) -> bool {
+        actor.life == LifeState::Active && actor.clocks.iter().any(|clock| clock.part.is_none_or(|part| crate::stats::effective(self.pack, &self.pack.bodies[actor.body.index()], &actor.parts, part.index()) < Condition::Crippled))
+    }
+
+    fn side_active(&self, side: usize) -> bool { self.st.actors.iter().any(|actor| usize::from(actor.side) == side && self.can_still_act(actor)) }
 
     /// Ends the battle once at most one side can still act, or an objective is met.
     pub(crate) fn check_end(&mut self) {
@@ -996,7 +1002,7 @@ impl<'p> Battle<'p> {
         }
         // Which sides can still act: a bit per side, so the common case allocates nothing.
         let mut standing = 0u64;
-        for actor in &self.st.actors { if actor.life == LifeState::Active { standing |= 1 << actor.side; } }
+        for actor in &self.st.actors { if self.can_still_act(actor) { standing |= 1 << actor.side; } }
         // A protected combatant's death ends the fight for their protectors.
         let failed = (0..sides).find(|&side| matches!(self.st.sides[side].objective, Objective::Protect(actor) if self.index_of(actor).is_none_or(|actor| self.st.actors[actor].life == LifeState::Dead)));
         if winner.is_none() && standing.count_ones() > 1 && failed.is_none() { return; }
@@ -1015,8 +1021,8 @@ impl<'p> Battle<'p> {
         // Whoever holds the field decides what happens to those who can no longer fight.
         if let Some(side) = winner {
             let merciful = matches!(self.st.sides[side].objective, Objective::Capture | Objective::Incapacitate | Objective::Rout | Objective::Escape | Objective::FirstBlood | Objective::Half)
-                || self.st.actors.iter().filter(|actor| usize::from(actor.side) == side && actor.life == LifeState::Active).all(|actor| pack.doctrines[actor.doctrine.index()].mercy);
-            let victor = self.st.actors.iter().position(|actor| usize::from(actor.side) == side && actor.life == LifeState::Active);
+                || self.st.actors.iter().filter(|actor| usize::from(actor.side) == side && self.can_still_act(actor)).all(|actor| pack.doctrines[actor.doctrine.index()].mercy);
+            let victor = self.st.actors.iter().position(|actor| usize::from(actor.side) == side && self.can_still_act(actor));
             for actor in 0..self.st.actors.len() {
                 if self.st.actors[actor].life != LifeState::Downed { continue; }
                 if usize::from(self.st.actors[actor].side) == side {

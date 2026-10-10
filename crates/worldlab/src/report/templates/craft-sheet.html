@@ -21,5 +21,5 @@
     {% if not good %}<h3>What they made</h3><p class="note">Nothing above the lowest grade.</p>{% endif %}
     <details class="more"><summary>{{ poor_count }} of the lowest grade</summary>{{ made_table(poor) }}</details>
 {% endif %}
-{% if not good and not poor %}<p class="note">The run holds none of it piece by piece: what was made was used up, or was never followed. The figures above are the run's own count.</p>{% endif %}
+{% if not good and not poor and unexplained %}<p class="note">The run holds none of it piece by piece: what was made was used up, or was never followed. The figures above are the run's own count.</p>{% endif %}
 {{ facts(own, "wide") }}

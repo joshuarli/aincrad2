@@ -11,6 +11,7 @@ use a2_content::*;
 use a2_base::calibration;
 
 pub mod battle;
+pub mod release;
 mod calibrate;
 pub mod story;
 pub mod codex;

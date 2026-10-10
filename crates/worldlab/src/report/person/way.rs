@@ -38,13 +38,13 @@ impl Ctx<'_> {
             .map(|mark|format!("day {}: {} — {}, to {}",mark.day,super::super::escape(&content.stress_causes[mark.cause.index()].title.to_lowercase()),super::super::escape(&content.nerve_entries[mark.entry.index()].title.to_lowercase()),scales::numeral(mark.grade))).collect();
         let word=self.way_word(who,kind);
         let grade=self.way_grade(who,kind);
-        let lede=format!("{} {} {}.",self.mention(Ref::Player(who)),if grade.is_some() {"is"} else {"was for a time"},super::super::escape(&word.to_lowercase()));
+        let lede=self.say_html(if grade.is_some() {"way-held"} else {"way-lapsed"},&[("{who}",self.mention(Ref::Player(who))),("{way}",super::super::escape(&word.to_lowercase()))]);
         let tip=format!("{} · {}",grade.map_or_else(||"No longer held".to_owned(),|grade|format!("{word} {}",scales::numeral(grade))),super::super::works::plural(i64::try_from(history.len()).expect("events fit"),"line of its history","lines of its history"));
         let mut facts=Facts::default().add("What it is",self.mention_as(Term::Trait(kind),&content.traits[kind.index()].title))
             .add("Held",grade.map_or_else(||"no longer".to_owned(),|grade|format!("{} {} {}",super::super::escape(&word),scales::numeral(grade),self.moment.when())));
         if !marks.is_empty() {facts=facts.add("Left by",marks.join(&crate::report::presentation::line_break(self.assets)));}
         let body=self.assets.render("way-sheet.html",context! {lede=>html(lede),facts_rows=>facts.rows(),history});
-        // The way is the title, and the sheet opens on whose it is: a search for their name finds their own sheet first.
-        Entry {kind:"record",eyebrow:"Way of life".into(),title:word,tip,body,attrs:String::new()}
+        // The title names whose way it is, so a search for the way does not list one hit per holder.
+        Entry {kind:"record",eyebrow:"Way of life".into(),title:self.way_label(who,kind),tip,body,attrs:String::new()}
     }
 }

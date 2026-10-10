@@ -3,15 +3,10 @@ use super::*;
 use a2_base::fixed::ceil_div;
 use a2_content::stats::Stat;
 use a2_sim::instrumentation::{Reason,Stage,SCHEMA_VERSION};
+#[cfg(feature="authoring")]
 use a2_worldlab::tuning_catalogue::{self,ParameterError};
 
-#[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize)]
-#[serde(rename_all="kebab-case")]
-pub(super) enum Subsystem {Eating,Leisure,Medicine,Shelf,Styles,Cast,Gossip}
-impl Subsystem {
-    const ALL:[Self;7]=[Self::Eating,Self::Leisure,Self::Medicine,Self::Shelf,Self::Styles,Self::Cast,Self::Gossip];
-    fn name(self)->&'static str {match self {Self::Eating=>"eating",Self::Leisure=>"leisure",Self::Medicine=>"medicine",Self::Shelf=>"shelf",Self::Styles=>"styles",Self::Cast=>"cast",Self::Gossip=>"gossip"}}
-}
+pub(super) use a2_release::Subsystem;
 pub(super) fn selection(text:Option<&str>)->Result<Vec<Subsystem>> {
     let Some(text)=text else {return Ok(Subsystem::ALL.to_vec());};
     if text=="none" {return Ok(Vec::new());}
@@ -167,9 +162,10 @@ fn prepare(options:&RunOptions)->Result<PathBuf> {
     if root.exists() {return Err(format!("experiment output already exists: {}",root.display()).into());}
     if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}fs::create_dir(&root)?;Ok(root)
 }
-fn measured(seeds:&[u64],options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,root:&Path)->Result<Vec<BatchRow>> {
+#[cfg(feature="authoring")]
+fn measured(seeds:&[u64],options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,root:&Path,development_variant:Option<a2_release::DevelopmentVariant>)->Result<Vec<BatchRow>> {
     content.validate_runtime_cache()?;content.validate_runtime()?;a2_cardinal::battle::check_bridge(content,&battle.pack)?;
-    let mut options=options.clone();options.output=Some(root.to_owned());
+    let mut options=options.clone();options.output=Some(root.to_owned());options.development_variant=development_variant;
     let story=compile_story(&options,content)?;
     let rows=batch_kernel(seeds,&options,content,battle,&story)?;write_batch_metrics(root,&rows)?;
     for row in &rows {if let Some(error)=&row.invariant_error {return Err(format!("experiment {} seed {} violates an invariant: {error}",root.display(),row.seed).into());}}
@@ -179,34 +175,42 @@ fn report(command:&str,options:&RunOptions,content:&Content,battle:&BattleRules,
     Ok(Report {format:1,command:command.into(),code:storage::code_identity()?,baseline_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&battle.pack.fingerprint()),seeds,day_cap:options.day_cap,players:u32::from(content.population.count),parameter,trials:Vec::new(),notes:"Per-variant metrics and saved runs are preserved. Comparisons pair identical seeds and use deterministic median bootstrap intervals. Unsupported/invalid scalar points are explicit; setup/IO and invariant failures stop the command. Missing rates remain undefined. Seed sensitivity is a pilot estimate from observed bootstrap width, not a power guarantee. Only the variants listed here were measured.".into()})
 }
 fn checkpoint(root:&Path,report:&Report)->Result<()> {fs::write(root.join("experiment.json"),serde_json::to_vec_pretty(report)?).map_err(Into::into)}
+#[cfg(feature="authoring")]
+fn baseline_world_overlays(root:&Path,seed:u64)->Result<Vec<a2_release::SourceGroup>> {
+    Ok(a2_release::inspect(&root.join("whole").join(format!("s{seed}")).join("release"))?.build_inputs().overlays.clone())
+}
+#[cfg(feature="authoring")]
 pub(super) fn ablate(seed_text:&str,options:&RunOptions,only:Option<&str>)->Result<()> {
     let selected=selection(only)?;let seeds=experiment_seeds(seed_text)?;
     let content=compile(options)?;let battle=compile_battle(options,&content)?;let root=prepare(options)?;
     let mut report=report("ablate",options,&content,&battle,seeds.clone(),None)?;
-    let baseline=measured(&seeds,options,&content,&battle,&root.join("whole"))?;checkpoint(&root,&report)?;
+    let baseline=measured(&seeds,options,&content,&battle,&root.join("whole"),None)?;checkpoint(&root,&report)?;
+    let baseline_overlays=baseline_world_overlays(&root,seeds[0])?;
     let variants:Vec<Vec<Subsystem>>=if selected.is_empty() {vec![Vec::new()]} else {selected.into_iter().map(|system|vec![system]).collect()};
     for disabled in variants {
         let name=disabled.first().map_or("none",|system|system.name()).to_owned();let changed=without(&content,&disabled)?;
-        let rows=measured(&seeds,options,&changed,&battle,&root.join(&name))?;let effects=paired(&baseline,&rows,false)?;
+        let rows=measured(&seeds,options,&changed,&battle,&root.join(&name),Some(a2_release::DevelopmentVariant {baseline_world_overlays:baseline_overlays.clone(),format:a2_release::DEVELOPMENT_VARIANT_FORMAT,numeric_override:None,disabled_subsystems:disabled.clone()}))?;let effects=paired(&baseline,&rows,false)?;
         print_effects(&format!("Ablation: {name}"),&effects,true);
         report.trials.push(Trial {name,value:None,disabled,content_fingerprint:Some(a2_sim::world::hex(&changed.fingerprint())),status:TrialStatus::Measured,effects});checkpoint(&root,&report)?;
     }
     println!("experiment: {}",root.join("experiment.json").display());Ok(())
 }
+#[cfg(feature="authoring")]
 pub(super) fn sweep(seed_text:&str,options:&RunOptions,sweep:&Sweep)->Result<()> {
     let parameter=tuning_catalogue::resolve_parameter(&options.content,&sweep.parameter)?;
     if options.players.is_some()&&parameter.category=="population"&&parameter.selector.ends_with(".count.arg[0]") {return Err("sweeping population count conflicts with the --players override".into());}
     let seeds=experiment_seeds(seed_text)?;let content=compile(options)?;let battle=compile_battle(options,&content)?;let root=prepare(options)?;
     let mut report=report("sweep",options,&content,&battle,seeds.clone(),Some(parameter.selector.clone()))?;
     fs::write(root.join("parameter.json"),serde_json::to_vec_pretty(&parameter)?)?;
-    let baseline=measured(&seeds,options,&content,&battle,&root.join("whole"))?;checkpoint(&root,&report)?;
+    let baseline=measured(&seeds,options,&content,&battle,&root.join("whole"),None)?;checkpoint(&root,&report)?;
+    let baseline_overlays=baseline_world_overlays(&root,seeds[0])?;
     for (index,&point) in sweep.values.iter().enumerate() {
         let name=format!("point-{index:04}");let scratch=root.join("variants").join(&name);
         let compiled=tuning_catalogue::compile_variant_with_overlays(&options.content,&scratch,&parameter.selector,point,&options.overlay);
         let (fingerprint,status,effects)=match compiled {
             Ok(mut changed)=>{
                 apply_run_overrides(&mut changed,options)?;let changed=Arc::new(changed);
-                let rows=measured(&seeds,options,&changed,&battle,&root.join(&name))?;let effects=paired(&baseline,&rows,false)?;
+                let rows=measured(&seeds,options,&changed,&battle,&root.join(&name),Some(a2_release::DevelopmentVariant {baseline_world_overlays:baseline_overlays.clone(),format:a2_release::DEVELOPMENT_VARIANT_FORMAT,numeric_override:Some(a2_release::NumericOverride {canonical_selector:parameter.selector.clone(),value_decimal:point.to_string()}),disabled_subsystems:Vec::new()}))?;let effects=paired(&baseline,&rows,false)?;
                 print_effects(&format!("Sweep: {}={point}",parameter.selector),&effects,true);
                 (Some(a2_sim::world::hex(&changed.fingerprint())),TrialStatus::Measured,effects)
             },
@@ -219,7 +223,7 @@ pub(super) fn sweep(seed_text:&str,options:&RunOptions,sweep:&Sweep)->Result<()>
     println!("experiment: {}",root.join("experiment.json").display());Ok(())
 }
 
-#[cfg(test)]
+#[cfg(all(test,feature="authoring"))]
 mod tests {
     use super::*;
     fn row(seed:u64,values:&[(&str,i64)],unavailable:&[&str])->BatchRow {
@@ -305,6 +309,23 @@ mod tests {
         assert!(paired(&whole,&neutral,false).unwrap().iter().all(|effect|effect.difference==0&&effect.interval==(0,0)));
     }
     #[test]
+    fn a_requested_no_op_has_distinct_provenance_without_changing_any_pack() {
+        let (content,battle)=packs();let options=options();let story=compile_story(&options,content).unwrap();
+        let baseline=release_for_content(&options,content,battle,&story).unwrap();
+        let mut variant_options=options.clone();
+        variant_options.development_variant=Some(a2_release::DevelopmentVariant {format:a2_release::DEVELOPMENT_VARIANT_FORMAT,numeric_override:None,disabled_subsystems:Vec::new(),baseline_world_overlays:baseline.build_inputs().overlays.clone()});
+        let variant=release_for_content(&variant_options,content,battle,&story).unwrap();
+        assert_ne!(baseline.id(),variant.id());
+        for role in [a2_release::PayloadRole::World,a2_release::PayloadRole::Battle,a2_release::PayloadRole::Narration,a2_release::PayloadRole::Story,a2_release::PayloadRole::Codex,a2_release::PayloadRole::Telling] {
+            assert_eq!(baseline.payload_bytes(role),variant.payload_bytes(role));
+        }
+        let root=std::env::temp_dir().join(format!("a2-no-op-release-{}",std::process::id()));
+        if root.exists() {fs::remove_dir_all(&root).unwrap();}variant.write_to(&root).unwrap();
+        let loaded=a2_release::load(&root,&a2_release::EngineDescriptor::current()).unwrap();
+        assert_eq!(loaded.build_inputs().development_variant,variant_options.development_variant);
+        assert_eq!(loaded.id(),variant.id());fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
     fn every_named_ablation_runs_with_invariants_and_preserves_battle_mirrors() {
         let (content,battle)=packs();
         for system in Subsystem::ALL {
@@ -321,7 +342,7 @@ mod tests {
         let options=RunOptions {output:Some(root.clone()),..options()};
         let source=options.content.join("rules/world/population.kdl");let source_before=fs::read(&source).unwrap();let locks:Vec<_>=["ids.lock","battle.ids.lock","text.ids.lock"].into_iter().map(|name|{let path=options.content.join(name);let bytes=fs::read(&path).unwrap();(path,bytes)}).collect();
         let parameter=tuning_catalogue::parameters(&options.content).unwrap().into_iter().find(|number|number.category=="population"&&number.selector.ends_with(".wallet.arg[0]")).unwrap();
-        sweep("1,2,42",&options,&Sweep {parameter:parameter.selector,values:vec![-1,parameter.value+7]}).unwrap();
+        sweep("1,2,42",&options,&Sweep {parameter:parameter.selector.clone(),values:vec![-1,parameter.value+7]}).unwrap();
         let report:serde_json::Value=serde_json::from_slice(&fs::read(root.join("experiment.json")).unwrap()).unwrap();
         assert_eq!(report["trials"][0]["status"],"invalid");assert!(!root.join("point-0000").exists());assert_eq!(report["trials"][1]["status"],"measured");
         for seed in [1,2,42] {
@@ -329,6 +350,14 @@ mod tests {
             assert_eq!(variant.world.money_initial,baseline.world.money_initial+21);
             assert_eq!(a2_analysis::economy::economy(&variant.world,&variant.content).began_with,a2_analysis::economy::economy(&baseline.world,&baseline.content).began_with+21);
             assert_ne!(variant.world.hash(),baseline.world.hash());variant.world.validate_invariants().unwrap();
+            let whole=a2_release::inspect(&baseline.root.join("release")).unwrap();
+            let changed=a2_release::inspect(&variant.root.join("release")).unwrap();
+            assert!(whole.build_inputs().development_variant.is_none());
+            let recipe=changed.build_inputs().development_variant.as_ref().unwrap();
+            assert_eq!(recipe.numeric_override,Some(a2_release::NumericOverride {canonical_selector:parameter.selector.clone(),value_decimal:(parameter.value+7).to_string()}));
+            assert!(recipe.disabled_subsystems.is_empty());
+            assert_eq!(recipe.baseline_world_overlays,whole.build_inputs().overlays);
+            assert_ne!(changed.id(),whole.id());
         }
         assert_eq!(fs::read(source).unwrap(),source_before);for (lock,before) in locks {assert_eq!(fs::read(lock).unwrap(),before);}fs::remove_dir_all(root).unwrap();
     }

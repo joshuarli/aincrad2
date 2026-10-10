@@ -22,7 +22,7 @@ template "tie-bereaved-2" { text "{other} is gone, and they know it." }
 template "tie-brief" { text "{other} was a passing acquaintance." }
 template "tie-brief-2" { text "They scarcely knew {other}." }
 
-template "tie-often" { text "{act} It came again and again, {times}, from day {from} to day {to}." }
+template "tie-often" { text "{act} It came {times}, from day {from} to day {to}." }
 template "tie-often-one-day" { text "{act} It happened {times} that day." }
 template "tie-friend-against-record" { text "They still count {other} a friend, against the record." }
 
@@ -36,18 +36,19 @@ template "tie-stands-high-still" { text "Even so, their {scale} toward {other} r
 template "tie-stands-low" { text "Their {scale} toward {other} runs lower than most ties here." }
 
 template "tie-began-party-hunt" { text "They first met on a hunt, day {day}." }
-template "tie-began-conversation" { text "They first talked on day {day}." }
 template "tie-began-friend-added" { text "They became friends on day {day}." }
 template "tie-began-saved" { text "They first met when one saved the other, day {day}." }
 template "tie-began-fair-trade" { text "They first dealt with each other over a trade, day {day}." }
 template "tie-began-fact-sold" { text "They first dealt with each other over knowledge, day {day}." }
 template "tie-began-commitment-broken" { text "They first met over a promise broken, day {day}." }
-template "tie-began-commitment-refused" { text "They first met over a proposal turned down, day {day}." }
-template "tie-began-commitment-kept" { text "They first met over a promise kept, day {day}." }
 template "tie-began-household-formed" { text "They first met under one roof, day {day}." }
 template "tie-began-grief" { text "They first met in mourning, day {day}." }
 template "tie-began-treated" { text "They first met over a wound, day {day}." }
-template "tie-began-misinformed" { text "They first met over something false, day {day}." }
+template "tie-began-misinformed" { text "Their first dealings were over something that turned out wrong, day {day}." }
+template "tie-began-date-kept" { text "They first met on a date, day {day}." }
+template "tie-began-wedding" { text "They first appear together in the record on their wedding day, day {day}." }
+template "tie-began-intimacy-shared" { text "They first appear together in the record in private, day {day}." }
+template "tie-began-heartened" { text "They first met when one put heart back into the other, day {day}." }
 template "tie-began-lesson-given" { text "They first met over a lesson, day {day}." }
 template "tie-began-abandoned" { text "They first met on the ground where one was left, day {day}." }
 template "tie-began-other" { text "They first crossed paths on day {day}." }
@@ -75,8 +76,13 @@ template "tie-act-mourned" { text "They mourned {other}, day {day}." }
 template "tie-act-mourned-by" { text "{other} mourned them, day {day}." }
 template "tie-act-tended" { text "They tended {other}'s wounds, day {day}." }
 template "tie-act-tended-by" { text "{other} tended their wounds, day {day}." }
-template "tie-act-misled-by" { text "{other} told them something false, day {day}." }
-template "tie-act-misled" { text "They told {other} something false, day {day}." }
+template "tie-act-misled-by" { text "They found that something {other} had told them was wrong, day {day}." }
+template "tie-act-misled" { text "Something they told {other} turned out wrong, day {day}." }
+template "tie-act-wed" { text "They married {other}, day {day}." }
+template "tie-act-intimate" { text "They shared a private hour with {other}, day {day}." }
+template "tie-act-date-kept" { text "They kept a date with {other}, day {day}." }
+template "tie-act-steadied" { text "They put heart back into {other}, day {day}." }
+template "tie-act-steadied-by" { text "{other} put heart back into them, day {day}." }
 template "tie-act-kept-company" { text "They kept company with {other}, day {day}." }
 template "tie-act-taught" { text "They taught {other} a recipe, day {day}." }
 template "tie-act-taught-by" { text "{other} taught them a recipe, day {day}." }
@@ -89,8 +95,8 @@ template "tie-act-left-to" { text "They left {other} their home, day {day}." }
 template "tie-sort-warm" { text "friendship, care and company" }
 template "tie-sort-party" { text "hunting in one party" }
 template "tie-sort-home" { text "a room chosen together" }
-template "tie-sort-trade" { text "trade and promises kept" }
-template "tie-sort-harm" { text "harm: left behind, turned away, faith broken, misled" }
+template "tie-sort-trade" { text "trade, promises kept and word passed on" }
+template "tie-sort-harm" { text "harm: left behind, turned away, faith broken" }
 template "tie-sort-loss" { text "loss: mourning and what the dead left" }
 template "tie-others" { text "And {count} others they knew by sight, whom no act of theirs set apart." }
 template "tie-died" { text "died day {day}" }
@@ -100,15 +106,35 @@ template "tie-friend" { text "friend" }
 // Companies and households told from their own turns.
 template "company-lede" { text "{people} began hunting in one party on day {first} and last hunted together on day {last}." }
 template "company-lede-one-day" { text "{people} hunted in one party on day {first}." }
-template "company-ended-together" { text "They are one party {when}." }
+
+// What a company's record holds: where and how often it hunted, what it won, who steadied whom,
+// dates kept, a wedding and heirs named. A count is a figure; a clause is told only if it is recorded.
+template "company-times-once" { text "once" }
+template "company-times-twice" { text "twice" }
+template "company-times-many" { text "{n} times" }
+template "company-won-one" { text " and won a fight" }
+template "company-won-many" { text " and won {n} fights" }
+template "company-hunted-at" { text "{roster} hunted at {ground} {times}{won}." }
+template "company-hunted-about" { text "{roster} hunted together {times}, most often at {ground}{won}." }
+template "company-hunted" { text "{roster} hunted together {times}{won}." }
+template "company-steadied-one" { text "{a} steadied {b} {x}." }
+template "company-steadied-both" { text "{a} steadied {b} {x}, and {b} steadied {a} {y}." }
+template "company-steadied-all" { text "They steadied one another {times}." }
+template "company-dates-one" { text "They kept a date." }
+template "company-dates-many" { text "They kept {n} dates." }
+template "company-wed" { text "{a} and {b} married on day {day}." }
+template "company-heir" { text "{owner} named {heir} their heir on day {day}." }
+template "company-heirs-each" { text "Each named the other heir, {a} on day {da} and {b} on day {db}." }
+
+// How their hunting stopped, told only for a death, a wrong between two of them on the record, or still being one party.
+template "company-ended-together" { text "They were still one party on day {day}." }
 template "company-ended-died" { text "{who} died on day {day}; the roster did not hunt again." }
-template "company-ended-left" { text "{who} walked away from the party on day {day}; the roster did not hunt again." }
-template "company-ended-apart" { text "Nobody died and nobody is recorded walking away: they have not hunted together since day {day}." }
-template "company-row" { text "{roster} hunted together from day {first} to day {last}." }
-template "company-row-one-day" { text "{roster} hunted together on day {first}." }
+template "company-ended-quarrel-ground" { text "{by} left {against} on the ground on day {day}; the roster did not hunt again." }
+template "company-ended-quarrel-word" { text "{by} broke faith with {against} on day {day}; the roster did not hunt again." }
 template "household-lede" { text "A home in {place}. {people} have lived there, never more than {most} at once, and {now}." }
 template "household-now-one" { text "one lives there {when}" }
 template "household-now-many" { text "{count} live there {when}" }
 template "household-now-none" { text "nobody lives there {when}" }
 template "household-row" { text "{home}, in {place}, has housed {people}, never more than {most} at once." }
 template "raid-row" { text "{raid}: {leader} called it and {count} answered." }
+template "company-open" { text "its sheet" }

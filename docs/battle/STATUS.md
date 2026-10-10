@@ -95,7 +95,8 @@ shards a fight wasted on the shell) and 111 against 98 on the second; one cut re
 slipped 0.0%, 47.0%, 43.9%, 42.7%, 39.7% by use; 65.7% of 190 feints catch a watcher
 taught to answer the first sign and none of 334 catch one who waits.
 
-*The lord* (`check --only boss-clears`, `boss-tail`; `battlelab sweep boss-floor1-veterans`):
+*The lord* (`battlelab sweep boss-floor1`; `check --only boss-tail`;
+`battlelab sweep boss-floor1-veterans`; historical measurements):
 the reference raid (three of the eighth level, one draught each) clears him 68.0% told the
 truth, 34.5% told the old story, 20.7% told nothing, and one alone 0.0%. A pair told
 the truth clears 14.2%; it remains a diagnostic, below the authored raid minimum. What worlds

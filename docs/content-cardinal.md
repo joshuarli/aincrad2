@@ -190,7 +190,7 @@ rules layer does), `build-battle-text` the narration pack against a compiled bat
 pack, `build-scenarios` the scenario files, `check-bridge` the pairing of world and
 battle entries, `build-story` the story pack (`story-explain` says why a pattern
 matched or missed), and `build-telling` the telling pack against the world pack of the
-same tree. `build-codex` compiles the codex pack, and `codex-gaps` lists every item,
+same tree (`telling-gaps` lists the chronicle kinds whose sentences still leave a recorded field unsaid). `build-codex` compiles the codex pack, and `codex-gaps` lists every item,
 place and creature it leaves unsaid, every described creature with no sign, every one
 outside the food web, and, once there are shapes, every item and creature with no icon.
 The separate `a2-cards` binary provides `inventory` (what the packs define, as JSON),
@@ -821,6 +821,41 @@ and is outside it. Rewording leaves the world's fingerprint as it was.
 - There are no silent defaults: the typed balance coefficients in `tuning` are all
   required (the divisors must be positive), and a pack that omits one does not
   compile.
+
+### Telling a chronicle event
+
+A kind's sentence (`content/rules/telling/`) says what its event records. The rules, all enforced by
+`a2-cardinal build-telling`:
+
+- **Say every field.** Each role and field of a kind's schema is named by its sentence, in a `{token}`
+  or in a clause about it, or listed in `unsaid="field,..."` beside the sentence with a reason a reader
+  would accept (a score, a code the words already carry, the same fact said by another field). `{loc}` and
+  `{reasons}` are structural and need no allowance; `{value}`, `{item}` and the pack's other words for a
+  kind's first number or item count as naming it. An item's `-kind` companion is named by the item.
+  Every wording of a kind (`name-2`, `name-3`) must do so, not only the first.
+- **The pending list.** `rules/telling/pending.kdl` has one `pending "kind"` line for each kind not yet
+  held to the rule. Cardinal refuses a kind with an unspoken field that is not pending, and refuses a
+  pending kind that has none: fix the sentence, then delete the line. `a2-cardinal telling-gaps DIR` lists
+  the pending kinds with the fields each leaves out, and `a2-cardinal build-telling` is the gate.
+- **Tokens.** `{role}` and `{field}` say who or what (an id is said in its pack's words: a place by its name,
+  a goal and a career by `goal-<name>` and `career-<name>`, a method by its `says`, a promise by its terms, a fact
+  by what it is of, an offer by its storylet's own sentence). `{+field}` is a number without its sign.
+  `{#field one|many}` agrees a noun with a number. A clause is
+  kept when it has something to say: `{?name ...}` when the field is there (a number not zero, an optional
+  role, item, promise or fact recorded), `{!name ...}` when it is not, `{>name ...}` and `{<name ...}` for a
+  number above and below zero. A clause may hold clauses and its words carry their own leading space or
+  comma. Never write a sentence that says "nobody" or "nothing" for what was simply not there.
+- **Words for ids, in templates.** `promise-<kind>` for each kind of proposal (the tokens each may name are
+  `a2_content::telling::PROMISE_TERMS`; a promise reads after "on": "broke their word on a meeting at
+  Tolbana by day 12"), `fact-<kind>` for each kind of fact (`{a}` and `{b}` are its arguments), `goal-<name>`,
+  `career-<name>`, and `<kind>-<field>-<n>` for a number field whose values are codes. A pack without one of
+  the first four is refused. A reader never meets `name(args)`, a slug or a bare id.
+- **Reasons** are the clauses of `reason-*`; a cause that is an earlier event reads as that event's own
+  sentence (`reason-cause`), a belief as what it was a belief of (`reason-belief-told`), a promise as its terms
+  (`reason-promise`). A wound whose cause the record does not hold is told with the nearest earlier duel
+  or fight of the same person within the hour and says it is `inferred-cause`; it is a read-side guess that a recorded
+  cause replaces.
+- Rewording a sentence changes the telling pack's fingerprint and never the world pack's.
 
 ## 8. Overlays (A/B experiments)
 

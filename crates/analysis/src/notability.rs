@@ -32,6 +32,9 @@ const RENOWN_CAP: i64 = 300;
 /// Kinds that close what an earlier event opened: a promise kept or broken, a proposal turned down or taken back.
 const CLOSING: [&str; 5] = ["commitment-kept", "commitment-broken", "commitment-refused", "commitment-withdrawn", "commitment-void"];
 
+/// Kinds that note the run itself and are worth telling to no one: they score nothing, so no list of the notable holds them.
+const NOT_A_HAPPENING: [&str; 1] = ["run-ended"];
+
 /// The rarity threshold for a roster in the u16 population domain.
 pub fn rare_limit(people: usize) -> i64 {
     assert!(people<=usize::from(u16::MAX),"population exceeds the birth domain");
@@ -76,6 +79,8 @@ impl Reckoning {
         let mut weights: Vec<i64> = Vec::with_capacity(events.len());
         for (position, event) in events.iter().enumerate() {
             let kind = &content.chronicle_kinds[event.kind.index()];
+            // The record closing is the tool's note on the run, not something that happened to anyone.
+            if NOT_A_HAPPENING.contains(&kind.name.as_str()) { weights.push(0); parts.push(Parts::default()); continue; }
             let mut weight = i64::from(kind.significance);
             if let Some(curve) = kind.magnitude_curve { weight += i64::from(content.curves[curve.index()].curve.eval(event.value)); }
             let weight = weight.max(0);
@@ -148,7 +153,27 @@ mod tests {
         assert!(followed > 0, "a real run has causes with consequences");
         assert_eq!(reckoning.scores(), scores(world, content), "one reckoning, however it is asked");
         let death = world.chronicle.iter().position(|event| content.chronicle_kinds[event.kind.index()].name == "death");
-        if let Some(death) = death { assert!(reckoning.parts(death).stakes >= 1500, "a death puts a life at stake"); }
+        if let Some(death) = death {
+            // A life at stake is worth all of it while deaths are rare and less as they are not.
+            let deaths = world.chronicle.iter().filter(|event| content.chronicle_kinds[event.kind.index()].name == "death").count();
+            let whole = kept(1500, i64::try_from(deaths).unwrap(), rare_limit(world.players.len()));
+            assert!(reckoning.parts(death).stakes >= whole, "a death puts a life at stake as far as deaths are rare");
+        }
+    }
+
+    #[test]
+    fn the_record_closing_is_worth_nothing_to_tell() {
+        let (content, world) = crate::test_run::twelve_days();
+        let mut world = world.clone();
+        let kind = |name: &str| content.chronicle_kinds.iter().find(|kind| kind.name == name).unwrap().id;
+        let mut closing = world.chronicle[0].clone();
+        closing.kind = kind("run-ended");
+        closing.actors.clear();
+        closing.id = a2_base::ids::EventId(u32::try_from(world.chronicle.len()).unwrap());
+        world.chronicle.push(closing);
+        let reckoning = Reckoning::new(&world, content);
+        assert_eq!(reckoning.parts(world.chronicle.len() - 1), Parts::default());
+        assert!((0..world.chronicle.len() - 1).any(|at| reckoning.parts(at).total() > 0), "the rest of the record is still reckoned");
     }
 }
 

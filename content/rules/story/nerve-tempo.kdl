@@ -1,18 +1,27 @@
 pack "story"
 
-storylet "broke-at-the-door" {
+// A boss place is the lord's whole chamber, not its door: what is recorded is a break in the chamber by
+// someone who had stepped through the door with a raid that day.
+storylet "broke-in-the-boss-room" {
     kind "observe"
-    stage "break" { kind "broke"; bind "who" "p"; bind "entry" "mark"; where "boss-door(place)" }
+    stage "stepped-in" { kind "boss-attempt"; bind "raiders" "p"; bind "boss" "b"; }
+    stage "break" { kind "broke"; bind "who" "p"; bind "place" "room"; where "boss-door(room)"; because "stepped-in"; }
     cast "p"
     weight 850
-    told "p" "Broke at the boss's door, before there was anywhere further to go."
-    history "nerve" "{p} broke at the boss's door on day {break.day}."
+    cooldown-minutes 1440
+    told "p" "Stepped through the boss's door with a raid, and broke in the chamber." many="Broke in the boss's chamber, {count} times, the latest on day {last-day}."
+    history "nerve" "{p} stepped through the boss's door on day {stepped-in.day} and broke in the chamber."
 }
-fixture "broke-at-the-door" {
-    event "door" kind="broke" day=1 place="Illfang's Chamber" { who 1; entry "bad-dreams"; strain "fight" }
-    event "field" kind="broke" day=2 place="West Field" { who 2; entry "bad-dreams"; strain "fight" }
-    expect "door" 1
+fixture "broke-in-the-boss-room" {
+    event "door" kind="boss-attempt" day=1 place="Illfang's Chamber" { raiders 1 2; boss 0 }
+    event "broke" kind="broke" day=1 minute=10 place="Illfang's Chamber" { who 1; entry "bad-dreams"; strain "fight"; because "door" }
+    event "uncited" kind="broke" day=1 minute=15 place="Illfang's Chamber" { who 2; entry "bad-dreams"; strain "fight" }
+    event "field" kind="broke" day=1 minute=20 place="West Field" { who 2; entry "bad-dreams"; strain "fight"; because "door" }
+    event "stranger" kind="broke" day=1 minute=30 place="Illfang's Chamber" { who 3; entry "bad-dreams"; strain "fight"; because "door" }
+    expect "broke" 1
+    miss "uncited" at="stepped-in"
     miss "field" at="break"
+    miss "stranger" at="stepped-in"
 }
 
 storylet "held-where-the-others-ran" {
@@ -66,22 +75,28 @@ fixture "never-went-down-again" {
     miss "dreams" at="break"
 }
 
-storylet "the-leader-who-pushed-on" {
+// Asked to turn back and pushed past, and the one who asked broke within days. Only the order is
+// recorded: a break does not cite the leader's choice, so the lines say what followed, not why.
+storylet "pushed-past-then-broke" {
     kind "observe"
-    stage "pushed" { kind "pushed-on"; bind "who" "leader"; bind "other" "p" }
-    stage "broke" { kind "broke"; bind "who" "p"; because "pushed" }
-    cast "leader" "p"
+    stage "asked" { kind "turn-back-asked"; bind "who" "p"; bind "leader" "l"; }
+    stage "pushed" { kind "pushed-on"; bind "who" "l"; bind "other" "p"; within "asked" days=1; }
+    stage "broke" { kind "broke"; bind "who" "p"; within "pushed" days=5; }
+    cast "l" "p"
     weight 900
-    told "p" "Broke after {leader} pushed on past their asking to turn back."
-    told "leader" "Pushed on until {p} broke; their break named the choice."
-    history "nerve" "{leader} pushed on past {p}'s request to turn back, and was named in the cause when {p} broke."
+    told "p" "Asked {l} to turn back, was pushed past, and broke within days." many="Asked to turn back and was pushed past, {count} times, and broke after."
+    told "l" "Pushed on past {p}'s asking to turn back, and {p} broke within days."
+    history "nerve" "{p} asked {l} to turn back on day {asked.day}; {l} pushed on, and {p} broke on day {broke.day}."
 }
-fixture "the-leader-who-pushed-on" {
-    event "pushed" kind="pushed-on" day=1 { who 1; other 2; value 0 }
-    event "broke" kind="broke" day=2 { who 2; entry "overwhelming-dreams"; strain "dungeon"; because "pushed" }
-    event "unrelated" kind="broke" day=3 { who 2; entry "overwhelming-dreams"; strain "dungeon" }
+fixture "pushed-past-then-broke" {
+    event "asked" kind="turn-back-asked" day=1 { who 2; leader 1; level 3 }
+    event "pushed" kind="pushed-on" day=1 minute=5 { who 1; other 2; value 0 }
+    event "broke" kind="broke" day=3 { who 2; entry "overwhelming-dreams"; strain "dungeon" }
+    event "unasked" kind="broke" day=3 minute=5 { who 3; entry "overwhelming-dreams"; strain "dungeon" }
+    event "late" kind="broke" day=20 { who 2; entry "overwhelming-dreams"; strain "dungeon" }
     expect "broke" 1 2
-    miss "unrelated" at="pushed"
+    miss "late" at="pushed"
+    miss "unasked" at="pushed"
 }
 
 storylet "the-one-they-confide-in" {

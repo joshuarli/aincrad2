@@ -51,7 +51,11 @@ impl WorkIndex {
 fn day_and_hour(time:SimTime)->String {format!("Day {}, {:02}:{:02}",time.day(),time.minute_of_day()/60,time.minute_of_day()%60)}
 pub(super) fn capital(text:&str)->String {let mut letters=text.chars();letters.next().map_or_else(String::new,|first|first.to_uppercase().chain(letters).collect())}
 pub(super) fn col(amount:impl Into<i64>)->String {format!("{} col",grouped(u64::try_from(amount.into().max(0)).expect("nonnegative")))}
-pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {let count=count.into();format!("{count} {}",if count==1 {one} else {many})}
+/// A count with its noun, the digits grouped: "1 way", "2 ways", "1,718 ways".
+pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {
+    let count=count.into();
+    format!("{}{} {}",if count<0 {"−"} else {""},grouped(count.unsigned_abs()),if count==1 {one} else {many})
+}
 
 impl<'a> Ctx<'a> {
     pub(super) fn chronicled(&self,id:EventId)->&'a ChronicleEvent {&self.saved.world.chronicle[id.index()]}
@@ -72,6 +76,8 @@ impl<'a> Ctx<'a> {
         if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Death)&&let Some(dead)=event.actors.first() {
             return format!("{} died in {}.",self.mention(Ref::Player(*dead)),self.mention(Ref::Location(event.location)));
         }
+        // A promise sworn to oneself is the leader's own dues, not a promise between people.
+        if self.is_promise_to_self(event) {return self.say_html("promise-to-self",&[("{who}",self.mention(Ref::Player(event.actors[0])))]);}
         // A trade's event does not hold what it came to; the terms it closed do.
         if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::FairTrade)&&let [first,second]=event.actors[..] {
             return format!("{} and {} traded as they had agreed, {} changing hands.",self.mention(Ref::Player(first)),self.mention(Ref::Player(second)),col(works::traded_col(&saved.world,event)));
@@ -79,7 +85,8 @@ impl<'a> Ctx<'a> {
         // Why someone did it is the decision trace's to say; a work is told without it.
         let plain=||escape(&a2_analysis::history::sentence(&saved.world,event,&[]));
         let Some(sentence)=saved.world.telling.sentence_for(event.kind,event.id.0) else {return plain();};
-        let template=a2_analysis::history::without_reasons(sentence);
+        // The clauses a sentence keeps or drops for what the event recorded are settled before its tokens are read.
+        let template=a2_sim::World::optional_clauses(&a2_analysis::history::without_reasons(sentence),&content.chronicle_kinds[event.kind.index()],event);
         let (mut out,mut rest)=(String::new(),template.as_str());
         while let Some(open)=rest.find('{') {
             out.push_str(&escape(&rest[..open]));
@@ -108,7 +115,11 @@ impl<'a> Ctx<'a> {
         }
         let held=|item:a2_base::ids::ItemId|self.mention_as(Ref::Gear(item),&content.items[saved.world.items[item.index()].kind.index()].name);
         let typed=|value_type:ChronicleValueType,raw:i32|match value_type {
-            ChronicleValueType::Id(ChronicleDomain::Group)=>self.mention(Ref::Group(a2_base::ids::GroupId(u32::try_from(raw).expect("group id is nonnegative")))),
+            ChronicleValueType::Id(ChronicleDomain::Group)=>{
+                let group=a2_base::ids::GroupId(u32::try_from(raw).expect("group id is nonnegative"));
+                // A founding names its founder already; the band is told by the name it was founded under.
+                if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::BandFounded) {self.mention_as(Ref::Group(group),&content.bands.names[saved.world.groups[group.index()].name.index()])} else {self.mention(Ref::Group(group))}
+            },
             ChronicleValueType::Id(ChronicleDomain::Person)=>person(&PlayerId(u32::try_from(raw).expect("a person's id is nonnegative"))),
             ChronicleValueType::Id(ChronicleDomain::Location)=>self.mention(Ref::Location(a2_base::ids::LocationId(u16::try_from(raw).expect("a place's id fits")))),
             // What the world names by its pack name (a goal, a career) is said in words, without the hyphens.
@@ -120,12 +131,17 @@ impl<'a> Ctx<'a> {
             return Some(escape(a2_protocol::GroupLeaveReason::ALL[usize::try_from(event.second.expect("a departure names its reason")).expect("departure code is nonnegative")].words()));
         }
         let field=schema.fields.iter().find(|field|field.name==token);
+        // A number the pack gives words for, one value at a time, is told in them.
+        if let Some(field)=field.filter(|field|field.value_type==ChronicleValueType::Number) {
+            let raw=match field.slot {ChronicleFieldSlot::Value=>Some(event.value),ChronicleFieldSlot::Second=>event.second,_=>None};
+            if let Some(said)=raw.and_then(|raw|saved.world.told_word(&format!("{}-{}-{raw}",content.chronicle_kinds[event.kind.index()].name,field.name))) {return Some(escape(said));}
+        }
         // A kind's own words are words for its first number; every other field is said as what it names.
         if let Some(field)=field.filter(|field|field.slot!=ChronicleFieldSlot::Value) {
             return Some(match field.slot {
                 ChronicleFieldSlot::Item|ChronicleFieldSlot::ItemKind=>event.item.map_or_else(||"nothing".to_owned(),held),
-                ChronicleFieldSlot::Commitment=>event.commitment.map_or_else(||"nothing".to_owned(),|id|format!("commitment {}",id.0)),
-                ChronicleFieldSlot::Fact=>event.fact.map_or_else(||"nothing".to_owned(),|fact|escape(&saved.world.fact_words(fact))),
+                ChronicleFieldSlot::Commitment=>event.commitment.map_or_else(||"nothing".to_owned(),|id|escape(&saved.world.promise_words(id))),
+                ChronicleFieldSlot::Fact=>event.fact.map_or_else(||"nothing".to_owned(),|fact|self.fact_said(fact)),
                 _=>event.second.map_or_else(||"nothing".to_owned(),|raw|typed(field.value_type,raw)),
             });
         }
@@ -153,6 +169,12 @@ impl<'a> Ctx<'a> {
             // An injury is recorded as one number for the part and the wound; it is said as both.
             "injury"=>escape(&a2_sim::bridge::injury_words(&saved.battle,event.value)),
             "reasons"=>String::new(),
+            // A number without its sign, for a clause that has already said which way it went.
+            unsigned if unsigned.starts_with('+')=>match schema.fields.iter().find(|field|field.name==unsigned[1..])?.slot {
+                ChronicleFieldSlot::Value=>event.value.unsigned_abs().to_string(),
+                ChronicleFieldSlot::Second=>event.second?.unsigned_abs().to_string(),
+                _=>return None,
+            },
             "value"=>event.value.to_string(),
             _=>typed(field?.value_type,event.value),
         })
@@ -365,7 +387,9 @@ impl<'a> Ctx<'a> {
                 if let Some(recipe)=works::recipe_of(world,content,work) {facts=self.recipe_figures(facts,recipe);}
                 if let Some(item)=event.item {
                     let made=&world.items[item.index()];
-                    if made.grade>0 {facts=facts.add("The piece",format!("{} · grade {} ({}) · {} since · {} killed with it",self.mention(Ref::Gear(item)),numeral(made.grade),escape(content.grade_word(ScaleName::GearGrade,i32::from(made.grade))),plural(i64::try_from(made.owners.len()).expect("owners fit"),"hand","hands"),made.kills));}
+                    if made.grade>0 {facts=facts.add("The piece",format!("{} · grade {} ({}) · {} since{}",self.mention(Ref::Gear(item)),numeral(made.grade),escape(content.grade_word(ScaleName::GearGrade,i32::from(made.grade))),plural(i64::try_from(made.owners.len()).expect("owners fit"),"hand","hands"),
+                        // Only a weapon is for killing.
+                        if content.items[made.kind.index()].kind==a2_content::ItemKind::Weapon {format!(" · {} killed with it",made.kills)} else {String::new()}));}
                 }
                 if let Some(lot)=self.things.lot_of(event.id) {facts=facts.add("What was made",format!("{} · its story is its own sheet's",self.mention(Ref::Lot(lot))));}
                 if let (Some(id),Some(recipe))=(who,works::recipe_of(world,content,work)) {facts=facts.add(format!("{}'s hand",name(id)),stands(id,recipe.craft));}
@@ -545,7 +569,8 @@ impl<'a> Ctx<'a> {
     }
 }
 
-fn ordinal(n:u8)->String {match n {1=>"first".into(),2=>"second".into(),3=>"third".into(),4=>"fourth".into(),n=>format!("{n}th")}}
+/// "first" to "fourth" in words, and every later place as a numeral ("21st").
+pub(super) fn ordinal(n:u8)->String {match n {1=>"first".into(),2=>"second".into(),3=>"third".into(),4=>"fourth".into(),n=>super::livelihood::ordinal(usize::from(n))}}
 
 /// The page's list of a shelf's notable things: the best of each field that `tells` admits, each a
 /// dated line of the chronicle with a chip that opens its sheet. Empty when nothing of

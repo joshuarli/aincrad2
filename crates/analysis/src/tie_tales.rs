@@ -10,7 +10,7 @@ use a2_content::Content;
 use a2_content::runtime::ScaleName;
 use a2_sim::World;
 use crate::scales;
-use crate::ties::{standings, Bond, Standing, Tie, Valence};
+use crate::ties::{standings, Bond, Company, Ended, Standing, Tie, Valence, Wrong};
 use crate::told::{Entity, Told};
 
 /// The shape of a tie.
@@ -136,8 +136,17 @@ impl<'a> TieTeller<'a> {
     pub fn tell(&self, from: PlayerId, tie: &Tie, standing: Option<&Standing>) -> TieTale {
         let other = Told::naming(crate::history::player_name(self.world, self.content, tie.other), Entity::Player(tie.other));
         let shape = arc(tie, tie.outlived.is_some() || !self.world.players[tie.other.index()].is_alive());
+        // What the tie turned on: where it went wrong, where it was mended, and otherwise the heaviest thing that passed.
+        let turning = match shape {
+            Arc::Soured => tie.seq.iter().rev().find(|(_, bond)| bond.valence() == Valence::Harm).map(|(_, bond)| *bond),
+            Arc::Mended | Arc::Rivals | Arc::Estranged => tie.seq.iter().find(|(_, bond)| bond.valence() == Valence::Harm).map(|(_, bond)| *bond),
+            _ => None,
+        }.or_else(|| tie.passed.iter().find(|passed| passed.bond.valence() != Valence::Neutral || matches!(passed.bond, Bond::Mourned | Bond::MournedBy)).map(|passed| passed.bond));
+        // How they met is told only when nothing recorded between them came earlier, and not again when the act it turned on is that very event.
+        let turning_first = turning.and_then(|bond| tie.passed.iter().find(|passed| passed.bond == bond)).map(|passed| passed.first);
+        let met = tie.met.filter(|met| tie.passed.iter().all(|passed| passed.first >= *met) && turning_first != Some(*met));
         let mut began_kind = String::new();
-        let began = match tie.met {
+        let began = match met {
             Some(event) => {
                 let kind = &self.content.chronicle_kinds[self.world.chronicle[event.index()].kind.index()].name;
                 began_kind = kind.clone();
@@ -147,12 +156,6 @@ impl<'a> TieTeller<'a> {
             }
             None => Told::default(),
         };
-        // What the tie turned on: where it went wrong, where it was mended, and otherwise the heaviest thing that passed.
-        let turning = match shape {
-            Arc::Soured => tie.seq.iter().rev().find(|(_, bond)| bond.valence() == Valence::Harm).map(|(_, bond)| *bond),
-            Arc::Mended | Arc::Rivals | Arc::Estranged => tie.seq.iter().find(|(_, bond)| bond.valence() == Valence::Harm).map(|(_, bond)| *bond),
-            _ => None,
-        }.or_else(|| tie.passed.iter().find(|passed| passed.bond.valence() != Valence::Neutral || matches!(passed.bond, Bond::Mourned | Bond::MournedBy)).map(|passed| passed.bond));
         let turn = match turning.and_then(|bond| tie.passed.iter().find(|passed| passed.bond == bond)) {
             Some(passed) => {
                 let act = self.fill(&format!("tie-act-{}", passed.bond.name()), &[("{other}", other.clone()), ("{day}", self.number(self.day(passed.first)))]);
@@ -186,6 +189,81 @@ impl<'a> TieTeller<'a> {
         let told = Told::join([lead, began, turn, friend, said].into_iter().filter(|part| !part.text.is_empty()), " ");
         TieTale { arc: shape, told, skeleton: format!("{}|{began_kind}|{}|{stands:?}", shape.name(), turning.map_or("-", |bond| bond.name())), stands, contradicts_friend }
     }
+}
+
+/// A company told from what the chronicle holds of it: where and how often it hunted, what it
+/// won, who steadied whom, the dates its people kept, a wedding, heirs named, and how its
+/// hunting stopped where a death or a recorded wrong says so. Every clause is a count or a
+/// recorded act; none is a feeling the record does not hold.
+pub struct CompanyTeller<'a> { world: &'a World, content: &'a Content }
+
+impl<'a> CompanyTeller<'a> {
+    pub fn new(world: &'a World, content: &'a Content) -> Self { Self { world, content } }
+
+    fn fill(&self, name: &str, values: &[(&str, Told)]) -> Told {
+        let text = &self.world.telling.template(name).unwrap_or_else(|| panic!("missing company template {name}")).text;
+        Told::fill(name, text, values)
+    }
+    fn who(&self, id: PlayerId) -> Told { Told::naming(crate::history::player_name(self.world, self.content, id), Entity::Player(id)) }
+    fn day(&self, time: a2_base::SimTime) -> Told { Told::from(time.day().to_string().as_str()) }
+    /// "A and B", "A, B and C".
+    fn people(&self, ids: &[PlayerId]) -> Told {
+        let names: Vec<Told> = ids.iter().map(|id| self.who(*id)).collect();
+        match names.split_last() {
+            Some((last, rest)) if !rest.is_empty() => Told::join([Told::join(rest.iter().cloned(), ", "), last.clone()], " and "),
+            Some((only, _)) => only.clone(),
+            None => Told::default(),
+        }
+    }
+    /// How often: "once", "twice", "11 times".
+    fn times(&self, count: u32) -> Told {
+        match count { 1 => self.fill("company-times-once", &[]), 2 => self.fill("company-times-twice", &[]), _ => self.fill("company-times-many", &[("{n}", Told::from(count.to_string().as_str()))]) }
+    }
+
+    /// What the company did and was to one another, in a few sentences.
+    pub fn tell(&self, company: &Company) -> Told {
+        let roster = self.people(&company.members);
+        let won = match company.wins { 0 => Told::default(), 1 => self.fill("company-won-one", &[]), wins => self.fill("company-won-many", &[("{n}", Told::from(wins.to_string().as_str()))]) };
+        let hunts = u32::try_from(company.hunts.len()).expect("hunts fit");
+        let mut parts = vec![match (company.grounds.as_slice(), company.grounds.first()) {
+            ([_], Some((place, _))) => self.fill("company-hunted-at", &[("{roster}", roster), ("{ground}", self.place(*place)), ("{times}", self.times(hunts)), ("{won}", won)]),
+            (_, Some((place, _))) => self.fill("company-hunted-about", &[("{roster}", roster), ("{ground}", self.place(*place)), ("{times}", self.times(hunts)), ("{won}", won)]),
+            (_, None) => self.fill("company-hunted", &[("{roster}", roster), ("{times}", self.times(hunts)), ("{won}", won)]),
+        }];
+        let shared = &company.shared;
+        match (company.members.len(), shared.steadied.as_slice()) {
+            (_, []) => {}
+            (2, [(a, b, x)]) => parts.push(self.fill("company-steadied-one", &[("{a}", self.who(*a)), ("{b}", self.who(*b)), ("{x}", self.times(*x))])),
+            (2, [(a, b, x), (_, _, y)]) => parts.push(self.fill("company-steadied-both", &[("{a}", self.who(*a)), ("{b}", self.who(*b)), ("{x}", self.times(*x)), ("{y}", self.times(*y))])),
+            (_, all) => parts.push(self.fill("company-steadied-all", &[("{times}", self.times(all.iter().map(|(_, _, count)| *count).sum()))])),
+        }
+        match shared.dates { 0 => {} 1 => parts.push(self.fill("company-dates-one", &[])), dates => parts.push(self.fill("company-dates-many", &[("{n}", Told::from(dates.to_string().as_str()))])) }
+        for (at, a, b) in &shared.weddings { parts.push(self.fill("company-wed", &[("{a}", self.who(*a)), ("{b}", self.who(*b)), ("{day}", self.day(*at))])); }
+        match shared.heirs.as_slice() {
+            [(first_at, owner, heir), (second_at, back_owner, back_heir)] if owner == back_heir && heir == back_owner => parts.push(self.fill("company-heirs-each", &[("{a}", self.who(*owner)), ("{da}", self.day(*first_at)), ("{b}", self.who(*back_owner)), ("{db}", self.day(*second_at))])),
+            heirs => for (at, owner, heir) in heirs { parts.push(self.fill("company-heir", &[("{owner}", self.who(*owner)), ("{heir}", self.who(*heir)), ("{day}", self.day(*at))])); },
+        }
+        Told::join(parts, " ")
+    }
+
+    /// How their hunting stopped, where a death, a recorded wrong or still being together says so.
+    /// A roster that merely stopped hunting together has nothing told of its end.
+    pub fn ended(&self, company: &Company) -> Option<Told> {
+        match company.ended {
+            Ended::Together => Some(self.fill("company-ended-together", &[("{day}", self.day(self.world.time))])),
+            Ended::Died { who, at } => Some(self.fill("company-ended-died", &[("{who}", self.who(who)), ("{day}", self.day(at))])),
+            Ended::Quarrel { wrong, by, against, at, .. } => Some(self.fill(match wrong { Wrong::LeftOnTheGround => "company-ended-quarrel-ground", Wrong::BrokenWord => "company-ended-quarrel-word" }, &[("{by}", self.who(by)), ("{against}", self.who(against)), ("{day}", self.day(at))])),
+            Ended::Apart => None,
+        }
+    }
+
+    /// The whole of it for a list: what they did, then how it ended.
+    pub fn row(&self, company: &Company) -> Told {
+        let ended = self.ended(company);
+        Told::join([self.tell(company)].into_iter().chain(ended), " ")
+    }
+
+    fn place(&self, place: a2_base::ids::LocationId) -> Told { Told::naming(&self.content.locations[place.index()].name, Entity::Location(place)) }
 }
 
 #[cfg(test)]
@@ -222,7 +300,7 @@ mod tests {
     #[test]
     fn every_mirrored_pair_is_one_act_seen_from_both_sides() {
         use Bond::*;
-        let all = [Befriended, HuntedWith, SavedBy, Saved, LeftBehindBy, LeftBehind, Traded, SoldKnowledgeTo, BoughtKnowledgeFrom, KeptWordTo, WordKeptBy, BrokeWordTo, WordBrokenBy, TurnedAway, TurnedAwayBy, MovedInWith, JoinedBy, MovedOutOn, LeftBy, Mourned, MournedBy, Tended, TendedBy, MisledBy, Misled, KeptCompany, Taught, TaughtBy, NamedHeir, NamedHeirBy, InheritedFrom, LeftTo];
+        let all = [Befriended, HuntedWith, SavedBy, Saved, LeftBehindBy, LeftBehind, Traded, SoldKnowledgeTo, BoughtKnowledgeFrom, KeptWordTo, WordKeptBy, BrokeWordTo, WordBrokenBy, TurnedAway, TurnedAwayBy, MovedInWith, JoinedBy, MovedOutOn, LeftBy, Mourned, MournedBy, Tended, TendedBy, MisledBy, Misled, KeptCompany, Taught, TaughtBy, NamedHeir, NamedHeirBy, InheritedFrom, LeftTo, Wed, Intimate, DateKept, Steadied, SteadiedBy];
         let names: std::collections::BTreeSet<_> = all.iter().map(|bond| bond.name()).collect();
         assert_eq!(names.len(), all.len(), "each bond has a name of its own");
         for bond in all {

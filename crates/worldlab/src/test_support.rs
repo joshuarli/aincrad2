@@ -74,3 +74,37 @@ pub(crate) fn telling_for(content: &Content) -> std::sync::Arc<a2_content::telli
 pub(crate) fn told_world(content: &Content, battle: &a2_battle::BattlePack, seed: u64) -> a2_sim::World {
     a2_sim::World::new(content, battle, seed).told_in(telling_for(content))
 }
+
+/// Freeze the synthetic six-pack fixture through the same archive writer as real runs.
+pub(crate) fn create(root:&std::path::Path,content:&Content,battle:&a2_battle::BattlePack,text:&a2_battle_text::NarrationPack,story:&a2_story::StoryPack,codex:&a2_content::codex::CodexPack,world:&a2_sim::World)->super::Result<()> {
+    let telling=world.telling.as_ref().clone();
+    let packs=a2_release::LoadedPacks::new(content.clone(),battle.clone(),text.clone(),story.clone(),codex.clone(),telling)?;
+    let calibration=a2_release::EffectiveCalibration::new(&a2_base::calibration::CALIBRATION,&packs);
+    let inputs=a2_release::BuildInputs {development_variant:None,format:a2_release::BUILD_INPUTS_FORMAT,sources:Vec::new(),overlays:Vec::new(),calibration_digest:calibration.calibration_digest,players:None,floors:None,producer:a2_release::current_producer()};
+    let release=a2_release::LoadedRelease::from_packs(packs,inputs,calibration,a2_release::EngineDescriptor::current())?;
+    super::storage::create_release(root,&release,world)
+}
+
+/// Read-only analysis fixtures have no archived artifact and never claim a recorded replay.
+pub(crate) fn binding()->super::storage::ReleaseBinding {
+    use super::storage::{ExecutionIdentity,ReleaseBinding,Scenario};
+    ReleaseBinding {format:1,release_id:a2_release::Digest::of(b"synthetic analysis fixture"),manifest_digest:a2_release::Digest::of(b"synthetic analysis fixture manifest"),manifest_format:a2_release::RELEASE_FORMAT,
+        execution:ExecutionIdentity {engine:a2_release::EngineDescriptor::current(),executable_digest:a2_release::Digest::of(b"synthetic analysis fixture executable"),target:env!("A2_BUILD_TARGET").into(),toolchain:env!("A2_BUILD_TOOLCHAIN").into(),profile:env!("A2_BUILD_PROFILE").into(),features:Vec::new()},
+        scenario:Scenario {seed:0,day_cap:0,external_players:Vec::new(),profile:None}}
+}
+
+/// A complete shipped vocabulary with no people, for persistence tests of exact clocks.
+pub(crate) fn quiet_release()->&'static a2_release::LoadedRelease {
+    static RELEASE:OnceLock<a2_release::LoadedRelease>=OnceLock::new();
+    RELEASE.get_or_init(|| {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let source=a2_cardinal::release::compile_release(a2_cardinal::release::BuildOptions {world:root.clone(),battle:root.clone(),narration:root,overlays:Vec::new(),players:Some(1),floors:None},&a2_release::EngineDescriptor::current()).unwrap();
+        let pack=source.packs();let mut content=pack.content().as_ref().clone();content.population.count=0;content.population.cast=false;content.resolve_runtime().unwrap();
+        let fingerprint=content.fingerprint();let mut story=pack.story().as_ref().clone();story.world_fingerprint=fingerprint;
+        let mut codex=pack.codex().as_ref().clone();codex.world_fingerprint=fingerprint;let mut telling=pack.telling().as_ref().clone();telling.world_fingerprint=fingerprint;
+        let packs=a2_release::LoadedPacks::new(content,pack.battle().as_ref().clone(),pack.narration().as_ref().clone(),story,codex,telling).unwrap();
+        let calibration=a2_release::EffectiveCalibration::new(&a2_base::calibration::CALIBRATION,&packs);
+        let mut inputs=source.build_inputs().clone();inputs.players=None;
+        a2_release::LoadedRelease::from_packs(packs,inputs,calibration,a2_release::EngineDescriptor::current()).unwrap()
+    })
+}

@@ -1266,6 +1266,9 @@ mod tests {
     fn book_recipe_membership_rebuilds_without_changing_pack_bytes_or_omitting_heap_backing() {
         let mut content=book_lookup_content();let bytes=content.to_bytes();
         content.resolve_runtime().unwrap();assert_eq!(content.to_bytes(),bytes);
+        assert!(Content::from_bytes(&bytes).unwrap_err().to_string().contains("recipes reference 65000"));
+        content.books[0].teaches.retain(|id|*id!=RecipeId(65_000));
+        content.resolve_runtime().unwrap();let bytes=content.to_bytes();
         assert_eq!(Content::from_bytes(&bytes).unwrap(),content);
         let mut without=content.runtime.clone();without.book_recipe_ids.as_mut().unwrap().reserve(7);let before=without.heap_bytes();
         let expected=without.book_recipe_ids.as_ref().unwrap().capacity()*core::mem::size_of::<RecipeId>();
@@ -1278,7 +1281,7 @@ mod tests {
         content.books[1].teaches.clear();
         assert!(content.validate_runtime_cache().unwrap_err().contains("stale"));
         content.resolve_runtime().unwrap();
-        assert_eq!(content.runtime.book_taught_recipes(),[RecipeId(0),RecipeId(3),RecipeId(65_000)]);
+        assert_eq!(content.runtime.book_taught_recipes(),[RecipeId(0),RecipeId(3)]);
         content.books.clear();assert!(content.validate_runtime_cache().unwrap_err().contains("stale"));
         content.resolve_runtime().unwrap();assert!(content.runtime.book_taught_recipes().is_empty());
         assert_eq!(Content::from_bytes(&content.to_bytes()).unwrap(),content);

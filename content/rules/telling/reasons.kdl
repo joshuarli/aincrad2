@@ -86,12 +86,19 @@ template "reason-guild-raid-resolve" { text "they were leading guildmates toward
 template "reason-guild-raid-resolve-against" { text "their guildmates were not behind the raid" }
 
 // The other things a decision can rest on.
-template "reason-belief" { text "they believed {fact}" }
+template "reason-belief" { text "they believed {fact} to be {value}" }
+template "reason-belief-held" { text "they went by their belief about {fact}" }
 template "reason-memory" { text "they remembered {other}" }
-template "reason-commitment" { text "of a promise they had made" }
-template "reason-event" { text "of what had happened on day {day}" }
+template "reason-commitment" { text "of a promise they had made on day {day}" }
+template "reason-event" { text "of what had happened on day {day}: {cause}" }
+template "reason-plan" { text "of the plan they took up on day {day}" }
 template "reason-trait" { text "of their {trait}" }
 template "reason-appeal" { text "of how {other} put it" }
+
+// The same reasons as they stand in a one-line telling of an event, where a belief is a notion of something, a promise is its terms and an earlier event is what it told.
+template "reason-belief-told" { text "they had their own idea of {fact}" }
+template "reason-promise" { text "they had agreed on {promise}" }
+template "reason-cause" { text "after {cause}" }
 template "reason-condition" { text "they were {condition}" }
 
 // Three reasons, one sentence.
@@ -99,7 +106,13 @@ template "reasons-for" { text "Because {for}." }
 template "reasons-against" { text "Though {against}." }
 template "reasons-both" { text "Because {for}, though {against}." }
 template "reasons-derived" { text "This followed from {cause}; the reasons are that event's own." }
-template "reasons-unscored" { text "This run was saved without the scoring of its decisions, so the pages of its whys keep only the reasons recorded on the events." }
+template "reasons-unscored" { text "This run was saved without the scoring of its decisions, so this page keeps only the reasons recorded on the event." }
+
+// What is recorded of an event that was no one's decision, in place of reasons it does not have.
+template "why-unrecorded" { text "No reason for this is recorded. What is recorded: {recorded}." }
+template "why-recorded-where" { text "it happened in {place} on {when}" }
+template "why-recorded-caused" { text "it followed from {causes}" }
+template "why-recorded-promise" { text "it came of a promise sworn on day {day}" }
 
 // The considerations of the crafts, the water and the market.
 template "reason-at-home-here" { text "they felt at home here" }

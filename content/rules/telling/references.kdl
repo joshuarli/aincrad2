@@ -1,0 +1,127 @@
+pack "telling"
+
+// How a sentence names what an event refers to by id. A promise, a fact, a goal and a career are
+// told here in noun phrases a sentence can hang on, so that no reader meets "commitment 42",
+// "zone-danger(4,0)" or "upgrade-weapon".
+
+// A promise by what was agreed. Each names only the tokens its kind of proposal gives it; `{by}` is
+// the day the window closes. They read after "on", "about" or "of": "broke their word on a meeting at
+// Tolbana by day 12".
+template "duel-terms-first-blood" { text "a duel to first blood" }
+template "duel-terms-half" { text "a duel to half strength" }
+template "duel-terms-death" { text "a duel to the death" }
+template "promise-duel" { text "{terms} at {at} by day {by}" }
+template "promise-bribe" { text "a bribe of {amount} col at {at} by day {by}" }
+template "promise-exchange" { text "an exchange of {give} for {want} at {at} by day {by}" }
+template "promise-commission" { text "a commission to make {made} from {materials}, paid with {payment}, at {at} by day {by}" }
+template "promise-pay" { text "a payment of {amount} col at {at} by day {by}" }
+template "promise-meet" { text "a meeting at {at} by day {by}" }
+template "promise-escort" { text "an escort to {to} by day {by}, paid with {payment}" }
+template "promise-guild-attack-order" { text "an order to strike {target}" }
+template "promise-guild-backing" { text "backing {challenger}'s bid to lead, for {bribe} col" }
+template "promise-guild-pact" { text "a pact with {group} until day {until}" }
+template "promise-guild-merger" { text "a merger with {group}" }
+template "promise-guild-order" { text "a muster of the company at {at} by day {by}" }
+template "promise-membership" { text "a place in a band" }
+template "promise-party-invite" { text "a place in a party" }
+template "promise-friend" { text "friendship" }
+template "promise-raid-signup" { text "a place in the raid on {boss}" }
+template "promise-lesson" { text "a lesson in making {made}, for {fee} col, at {at} by day {by}" }
+template "promise-apprenticeship" { text "an apprenticeship in {skill} for {days} days, at {fee} col a lesson, at {at} by day {by}" }
+template "promise-outing" { text "an outing for {pastime} at {at} by day {by}" }
+template "promise-spar" { text "a practice bout at {at} by day {by}" }
+template "promise-tenancy" { text "a place at {dwelling}" }
+template "promise-loan" { text "the loan of {item}, to be given back at {at} by day {by}" }
+template "promise-date" { text "a date at {at} by day {by}" }
+template "promise-marriage" { text "a wedding at {at} by day {by}" }
+template "promise-intimacy" { text "private time together at {at} by day {by}" }
+template "promise-reconcile" { text "a talk to settle an accusation at {at} by day {by}" }
+template "promise-meal" { text "a meal of {dish} at {at} by day {by}" }
+
+// A fact by what it is of, not by its value: "the way to the Amber Pool", "what Lind can do with a
+// blade". `{a}` and `{b}` are what its first and second arguments name.
+template "fact-zone-venom" { text "whether venom lurks around {a}" }
+template "fact-bounty" { text "the bounty on {a} at {b}" }
+template "fact-trap-set" { text "where the {a} was set" }
+template "fact-hidden-room" { text "the hidden {a}" }
+template "fact-dwelling-holder" { text "who keeps {a}" }
+template "fact-tavern-standing" { text "what the tavern at {a} is known for" }
+template "fact-tavern-guild" { text "which band keeps the tavern at {a}" }
+template "fact-stock-price" { text "what stock costs at {a}" }
+template "fact-key-source" { text "where {a} is to be had" }
+template "fact-chest-unopened" { text "whether {a} is still shut" }
+template "fact-hidden-water" { text "whether {a} lies hidden" }
+template "fact-fish-rises" { text "whether fish rise to {b} at {a}" }
+template "fact-location-exists" { text "the way to {a}" }
+template "fact-route" { text "the road from {a} to {b}" }
+template "fact-zone-danger" { text "how dangerous {a} is" }
+template "fact-zone-material" { text "how much {b} there is at {a}" }
+template "fact-quest-available" { text "the quest \"{b}\" at {a}" }
+template "fact-vendor-price" { text "what {b} costs at {a}" }
+template "fact-market-price" { text "what {a} fetches" }
+template "fact-boss-pattern" { text "how {a} fights in phase {b}" }
+template "fact-boss-strength" { text "how strong {a} is" }
+template "fact-raid-meeting" { text "when {b} meets the raid on {a}" }
+template "fact-raid-meeting-location" { text "where {b} meets the raid on {a}" }
+template "fact-player-skill" { text "what {a} can do with {b}" }
+template "fact-reputation" { text "what people think of {a}" }
+template "fact-monster-technique" { text "how the {a} fights" }
+template "fact-boss-fallen" { text "whether {a} has fallen" }
+template "fact-deed" { text "what {a} did: {b}" }
+template "fact-luck" { text "how lucky {a} is" }
+template "fact-ingredient-harm" { text "whether {a} does harm" }
+template "fact-plot" { text "whether {b} is plotting in {a}" }
+template "fact-guild-deed" { text "what {a} did: {b}" }
+template "fact-guild-attacked" { text "whether {a} has struck {b}" }
+template "fact-vista" { text "the view at {a}" }
+template "fact-signature-dish" { text "what {a} is known for cooking" }
+template "fact-home-dish" { text "what {a} cooks at home" }
+template "fact-player-attacked" { text "whether {a} has struck {b}" }
+template "fact-player-killed" { text "whether {a} has killed {b}" }
+template "fact-moment-place" { text "where a small wonder may be seen" }
+
+// A goal, as something a person is after; a career, as what they take up.
+template "goal-work-the-water" { text "work on the water" }
+template "goal-level-up" { text "the next level" }
+template "goal-upgrade-weapon" { text "a better blade" }
+template "goal-acquire-item" { text "something they needed" }
+template "goal-earn-col" { text "coin" }
+template "goal-practice-craft" { text "mastery of their craft" }
+template "goal-discover" { text "what lay past the known map" }
+template "goal-clear-boss" { text "the boss's fall" }
+template "goal-sell-knowledge" { text "selling what they knew" }
+template "goal-trade-for-profit" { text "trading for a profit" }
+template "goal-keep-company" { text "keeping company" }
+template "goal-stay-safe" { text "keeping out of harm's way" }
+template "goal-work-the-land" { text "work on the land" }
+template "career-tailor" { text "tailoring" }
+template "career-carpenter" { text "carpentry" }
+template "career-cook" { text "cooking" }
+template "career-brewer" { text "brewing" }
+template "career-angler" { text "angling" }
+template "career-frontliner" { text "fighting on the front line" }
+template "career-hunter" { text "hunting" }
+template "career-scout" { text "scouting" }
+template "career-smith" { text "smithing" }
+template "career-broker" { text "brokering" }
+template "career-merchant" { text "trading as a merchant" }
+template "career-townie" { text "a quiet life in town" }
+template "career-medic" { text "tending the wounded" }
+template "career-stalker" { text "stalking" }
+
+// Where a thing went when it changed hands, one wording for each code the event records.
+template "item-transferred-destination-0" { text "came into the keeping of" }
+template "item-transferred-destination-1" { text "was left lying by" }
+template "item-transferred-destination-2" { text "was destroyed in the hands of" }
+template "item-transferred-destination-3" { text "was put away in a home by" }
+template "item-transferred-destination-4" { text "changed hands with a company through" }
+
+// A wound whose cause the record does not hold is told with the nearest earlier fight of the same person, and says it is a guess.
+template "inferred-cause" { text " (probably after {cause}; inferred, not recorded)" }
+template "duel-terms-0" { text "a duel to first blood" }
+template "duel-terms-1" { text "a duel to half strength" }
+template "duel-terms-2" { text "a duel to the death" }
+
+// Knowledge traded in a bundle: one matter named, or the first named and the rest counted.
+template "bundle-fact" { text "what they knew of {fact}" }
+template "bundle-facts" { text "what they knew of {fact} and {more} other matters" }
