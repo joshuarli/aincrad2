@@ -22,8 +22,8 @@ template "promise-guild-backing" { text "backing {challenger}'s bid to lead, for
 template "promise-guild-pact" { text "a pact with {group} until day {until}" }
 template "promise-guild-merger" { text "a merger with {group}" }
 template "promise-guild-order" { text "a muster of the company at {at} by day {by}" }
-template "promise-membership" { text "a place in a band" }
-template "promise-party-invite" { text "a place in a party" }
+template "promise-membership" { text "an invitation to join a band" }
+template "promise-party-invite" { text "an invitation to hunt together as a party" }
 template "promise-friend" { text "friendship" }
 template "promise-raid-signup" { text "a place in the raid on {boss}" }
 template "promise-lesson" { text "a lesson in making {made}, for {fee} col, at {at} by day {by}" }

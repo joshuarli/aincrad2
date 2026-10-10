@@ -17,7 +17,7 @@
 //! from a replayed decision or from the state a run ended in, which is not
 //! necessarily the state the event saw.
 use std::collections::BTreeSet;
-use a2_base::ids::{CommitmentId,EventId,MethodId,PlayerId,TraitId};
+use a2_base::ids::{CommitmentId,ConsiderationId,EventId,MethodId,PlayerId,TraitId};
 use a2_content::{ChronicleDomain,Content,FactType,TraitFamily,runtime::ChronicleName,telling::Frame};
 use a2_protocol::{Reason,ReasonRef};
 use a2_sim::World;
@@ -123,22 +123,34 @@ pub struct CauseIndex<'a> {
     led:Vec<Vec<u32>>,
     /// (cause position, effect position), ascending: the cause relation read forwards.
     effects:Vec<(u32,u32)>,
+    /// For each consideration that reads a temperament trait, the weights it carried as a reason in this run, ascending: what that trait
+    /// usually counts for, which a reason must rise above to be worth telling as what set one person apart.
+    spread:Vec<Vec<i32>>,
 }
+/// A temperament reason is told as a person's own only from this share of the run's weights of it upward, in tenths: the top tenth.
+const STANDS_OUT_FROM_TENTH:usize=9;
 impl<'a> CauseIndex<'a> {
     pub fn new(world:&'a World)->Self {
         let causes=Causes::new(world);
         let mut effects=Vec::new();
         let mut led:Vec<Vec<u32>>=vec![Vec::new();world.players.len()];
+        let mut spread:Vec<Vec<i32>>=vec![Vec::new();world.content.considerations.len()];
         for (position,event) in world.chronicle.iter().enumerate() {
+            for reason in &event.reasons {
+                if let ReasonRef::Consideration {id,..}=&reason.reference&&reads_a_trait(&world.content,*id)&&reason.weight>0 {spread[id.index()].push(reason.weight);}
+            }
             if let Some(slot)=event.actors.first().and_then(|first|led.get_mut(first.index())) {slot.push(u32::try_from(position).expect("chronicle fits"));}
             for cause in causes.direct(event) {
                 if let Some(at)=causes.position_of(cause) {effects.push((u32::try_from(at).expect("chronicle fits"),u32::try_from(position).expect("chronicle fits")));}
             }
         }
         effects.sort_unstable();effects.dedup();
-        Self {causes,led,effects}
+        for weights in &mut spread {weights.sort_unstable();}
+        Self {causes,led,effects,spread}
     }
 }
+/// Whether a consideration scores a person's temperament: what every raider or hunter of a kind shares, and no event of their own.
+fn reads_a_trait(content:&Content,consideration:ConsiderationId)->bool {content.considerations[consideration.index()].input=="trait"}
 
 /// Reads digests for the events of one run. It holds only borrows, so making one is free.
 pub struct Motive<'a,'b> {
@@ -146,10 +158,11 @@ pub struct Motive<'a,'b> {
     causes:&'b Causes<'a>,
     led:&'b [Vec<u32>],
     effects:&'b [(u32,u32)],
+    spread:&'b [Vec<i32>],
 }
 impl<'a,'b> Motive<'a,'b> {
     pub fn new(world:&'a World,decisions:&'b Decisions,ties:&'b Ties,notable:&'b Reckoning,index:&'b CauseIndex<'a>)->Self {
-        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,led:&index.led,effects:&index.effects}
+        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,led:&index.led,effects:&index.effects,spread:&index.spread}
     }
 
     /// The digest of one event.
@@ -178,6 +191,12 @@ impl<'a,'b> Motive<'a,'b> {
     fn weighs(&self,event:&ChronicleEvent)->bool {
         self.content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some()
             ||self.content.runtime.chronicle_name(event.kind).is_some_and(|name|WEIGHED.contains(&name))
+    }
+
+    /// Whether a temperament reason of this weight is above what the run's people usually carry for it.
+    fn stands_out(&self,consideration:ConsiderationId,weight:i32)->bool {
+        let weights=&self.spread[consideration.index()];
+        weights.get(weights.len()*STANDS_OUT_FROM_TENTH/10).is_some_and(|usual|weight>=*usual)
     }
 
     // ---- words ----
@@ -322,16 +341,20 @@ impl<'a,'b> Motive<'a,'b> {
     fn chose(&self,event:&ChronicleEvent,built:&mut Built) {
         let actor=self.deciding(event);
         let decision=actor.and_then(|player|self.decisions.last_of(player,self.content,event));
+        let origin=self.goal_origin(event,actor);
         // The goal they were after, when it was taken up.
-        if let Some(goal)=self.goal_origin(event,actor) {
+        let mut trigger=None;
+        if let Some(goal)=origin {
             built.rest(Rest::Event(goal.id));
             let who=self.person(goal.actors[0]);
             let named=self.world.domain_words(ChronicleDomain::Goal,goal.value).map(Told::from);
-            if let Some(named)=named {built.push(self.say("motive-goal",&[("{who}",who),("{goal}",named),("{day}",self.day(goal.time.day()))]).map(|told|Part::recorded(Slot::Trigger,told)));}
+            if let Some(named)=named {trigger=self.say("motive-goal",&[("{who}",who),("{goal}",named),("{day}",self.day(goal.time.day()))]).map(|told|Part::recorded(Slot::Trigger,told));}
         } else {self.trigger_part(event,built);}
         // A change of plan carries no considerations of its own; the ones it was taken up for are those the goal was adopted for.
-        let goal=self.goal_origin(event,actor).filter(|_|!event.reasons.iter().any(|reason|!matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))));
-        self.weighed(event,goal.map_or(&event.reasons,|goal|&goal.reasons),actor,decision,built);
+        let goal=origin.filter(|_|!event.reasons.iter().any(|reason|!matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))));
+        let goal_told=self.weighed(event,goal.map_or(&event.reasons,|goal|&goal.reasons),actor,decision,origin,built);
+        // A goal the want already names is not told twice.
+        if !goal_told {built.push(trigger);}
         if let Some(decision)=decision {self.alternatives(event,decision,built);}
     }
     fn deciding(&self,event:&ChronicleEvent)->Option<PlayerId> {crate::why::weigher(self.world,event).or_else(||event.actors.first().copied())}
@@ -351,44 +374,68 @@ impl<'a,'b> Motive<'a,'b> {
             .find(|earlier|earlier.actors.first()==Some(&actor)&&self.content.runtime.chronicle_name(earlier.kind)==Some(ChronicleName::IntentionChange))
             .and_then(|plan|plan.second.and_then(|method|u16::try_from(method).ok()).map(MethodId)).filter(|method|method.index()<self.content.methods.len())
     }
-    /// What they wanted by it, from the reasons the event records for a decision.
-    fn weighed(&self,event:&ChronicleEvent,reasons:&[Reason],actor:Option<PlayerId>,decision:Option<&Decision>,built:&mut Built) {
-        let Some(actor)=actor else {return;};
+    /// What they wanted by it, from the reasons the event records for a decision. Whether the sentence told the goal the plan served.
+    ///
+    /// A temperament counts for a choice only where it sets the person apart from the run's people or is all the record gives: the same
+    /// boldness and ambition sit behind every raider's choice and explain none of them. Where no reason but temperament is recorded, the plan
+    /// and the goal it served are the reason. A course that the scores had trailing is kept by what is under way, never by a trait.
+    fn weighed(&self,event:&ChronicleEvent,reasons:&[Reason],actor:Option<PlayerId>,decision:Option<&Decision>,origin:Option<&ChronicleEvent>,built:&mut Built)->bool {
+        /// One recorded reason as a clause, and which temperament consideration it came of where it was one.
+        struct Clause {weight:i32,told:Told,provenance:Provenance,temperament:Option<ConsiderationId>}
+        let Some(actor)=actor else {return false;};
         // Running from a fight is the plan coming apart, so the reasons the plan was taken up for are not the reasons for it.
-        if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::Flight|ChronicleName::BossRetreat|ChronicleName::Surrender)) {return;}
-        let mut clauses:Vec<(i32,Told,Provenance)>=Vec::new();
+        if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::Flight|ChronicleName::BossRetreat|ChronicleName::Surrender)) {return false;}
+        let mut clauses:Vec<Clause>=Vec::new();
         for reason in reasons {
-            if let Some((told,provenance))=self.reason_clause(actor,event,reason,decision,built) {clauses.push((reason.weight,told,provenance));}
-        }
-        let heaviest=|a:&(i32,Told,Provenance),b:&(i32,Told,Provenance)|b.0.abs().cmp(&a.0.abs());
-        let (mut for_it,mut against):(Vec<_>,Vec<_>)=clauses.into_iter().partition(|(weight,..)|*weight>=0);
-        for_it.sort_by(heaviest);against.sort_by(heaviest);
-        for_it.truncate(3);against.truncate(1);
-        if for_it.is_empty() {return;}
-        let provenance=if for_it.iter().chain(&against).any(|(_,_,provenance)|*provenance==Provenance::WorkedOut) {Provenance::WorkedOut} else {Provenance::Recorded};
-        let join=|clauses:&[(i32,Told,Provenance)]|{
-            let told:Vec<Told>=clauses.iter().map(|(_,told,_)|told.clone()).collect();
-            match told.len() {
-                0|1=>Told::join(told,""),
-                _=>{let (last,rest)=told.split_last().expect("two or more");let mut joined=Told::join(rest.iter().cloned(),", ");joined.push(" and ");joined.push(last.clone());joined},
+            if let Some((told,provenance))=self.reason_clause(actor,event,reason,decision,built) {
+                let temperament=match &reason.reference {ReasonRef::Consideration {id,..} if reads_a_trait(self.content,*id)=>Some(*id),_=>None};
+                clauses.push(Clause {weight:reason.weight,told,provenance,temperament});
             }
-        };
+        }
+        let heaviest=|a:&Clause,b:&Clause|b.weight.abs().cmp(&a.weight.abs());
+        let (mut for_it,against):(Vec<_>,Vec<_>)=clauses.into_iter().partition(|clause|clause.weight>=0);
+        for_it.sort_by(heaviest);
+        if for_it.is_empty() {return false;}
         let method=self.method_said(event,actor,decision);
         let who=self.person(actor);
-        // As many of the reasons as the sentence can hold, the heaviest first.
         // The choice itself is told as a choice; a step of a plan taken up earlier is told as part of the plan.
         let chosen=self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::IntentionChange);
-        let told=(1..=for_it.len()).rev().filter_map(|kept|{
-            let for_them=join(&for_it[..kept]);
+        // A course in hand that another beat is kept by the inertia of what is under way, whatever it was taken up for.
+        if let (Some(method),Some((margin,_)))=(&method,decision.and_then(Decision::margin))&&margin<0 {
+            built.push(self.say("motive-held",&[("{who}",who),("{method}",method.clone())]).map(|told|Part::recorded(Slot::Want,told)));
+            return false;
+        }
+        let mut against:Vec<Clause>=against.into_iter().filter(|clause|clause.temperament.is_none()).collect();
+        against.sort_by(heaviest);against.truncate(1);
+        let told_for:Vec<&Clause>=for_it.iter().filter(|clause|clause.temperament.is_none_or(|id|self.stands_out(id,clause.weight))).take(3).collect();
+        if told_for.is_empty() {
+            let goal=origin.and_then(|goal|self.world.domain_words(ChronicleDomain::Goal,goal.value).map(|named|(goal,named)));
+            if let (Some(method),Some((goal,named)))=(&method,goal) {
+                let told=self.say(if chosen {"motive-chose-goal"} else {"motive-plan-goal"},&[("{who}",who),("{method}",method.clone()),("{goal}",Told::from(named)),("{day}",self.day(goal.time.day()))]);
+                built.push(told.map(|told|Part::recorded(Slot::Want,told)));
+                return true;
+            }
+        }
+        // Nothing but temperament is recorded and no goal to put in its place: the temperament is what there is to tell.
+        let told_for:Vec<&Clause>=if told_for.is_empty() {for_it.iter().take(2).collect()} else {told_for};
+        let provenance=if told_for.iter().copied().chain(&against).any(|clause|clause.provenance==Provenance::WorkedOut) {Provenance::WorkedOut} else {Provenance::Recorded};
+        let join=|clauses:Vec<Told>|match clauses.len() {
+            0|1=>Told::join(clauses,""),
+            _=>{let (last,rest)=clauses.split_last().expect("two or more");let mut joined=Told::join(rest.iter().cloned(),", ");joined.push(" and ");joined.push(last.clone());joined},
+        };
+        // As many of the reasons as the sentence can hold, the heaviest first.
+        let told=(1..=told_for.len()).rev().filter_map(|kept|{
+            let for_them=join(told_for[..kept].iter().map(|clause|clause.told.clone()).collect());
             let told=match (&method,against.is_empty()) {
                 (Some(method),true)=>self.say(if chosen {"motive-chose"} else {"motive-plan"},&[("{who}",who.clone()),("{method}",method.clone()),("{for}",for_them)]),
-                (Some(method),false)=>self.say(if chosen {"motive-chose-though"} else {"motive-plan-though"},&[("{who}",who.clone()),("{method}",method.clone()),("{for}",for_them),("{against}",join(&against))]),
+                (Some(method),false)=>self.say(if chosen {"motive-chose-though"} else {"motive-plan-though"},&[("{who}",who.clone()),("{method}",method.clone()),("{for}",for_them),("{against}",join(against.iter().map(|clause|clause.told.clone()).collect()))]),
                 (None,true)=>self.say("motive-because",&[("{for}",for_them)]),
-                (None,false)=>self.say("motive-because-though",&[("{for}",for_them),("{against}",join(&against))]),
+                (None,false)=>self.say("motive-because-though",&[("{for}",for_them),("{against}",join(against.iter().map(|clause|clause.told.clone()).collect()))]),
             }?;
             (words(&told.text)<=MAX_SENTENCE_WORDS).then_some(told)
         }).next();
         built.push(told.map(|told|Part {slot:Slot::Want,told,provenance}));
+        false
     }
     /// What they set out to do, in the pack's words for the method, where the event is part of a plan.
     fn method_said(&self,event:&ChronicleEvent,actor:PlayerId,decision:Option<&Decision>)->Option<Told> {
@@ -862,6 +909,56 @@ mod tests {
         let title=content.conditions[0].title.to_lowercase();
         assert!(want.told.text.contains(&format!("was {title}"))&&want.told.text.contains(", though they went by how "),"what weighed against comes first and what weighed for after the though: {}",want.told.text);
         assert!(want.told.text.find(&format!("was {title}")).unwrap()<want.told.text.find("though").unwrap());
+    }
+
+    /// The intention changes of a run whose plan came of a goal adopted for nothing but temperament, with the digest told for each.
+    fn plans_of_temperament_alone<'w>(content:&'w Content,world:&'w World,motive:&Motive)->Vec<(&'w ChronicleEvent,Digest)> {
+        let change=content.runtime.chronicle(ChronicleName::IntentionChange).unwrap();
+        world.chronicle.iter().filter(|event|event.kind==change).filter(|event|{
+            let Some(goal)=motive.goal_origin(event,event.actors.first().copied()) else {return false;};
+            let reasons:Vec<&Reason>=goal.reasons.iter().filter(|reason|!matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))).collect();
+            !reasons.is_empty()&&reasons.iter().all(|reason|matches!(&reason.reference,ReasonRef::Consideration {id,..} if reads_a_trait(content,*id)))
+        }).map(|event|(event,motive.digest(event))).collect()
+    }
+
+    #[test]
+    fn a_plan_whose_goal_was_taken_up_for_temperament_alone_is_told_by_the_goal_not_by_the_temperament() {
+        let (content,world)=twelve_days();
+        let (decisions,ties,notable)=(Decisions::new(world.players.len(),&[]),Ties::new(world,content),Reckoning::new(world,content));
+        let index=CauseIndex::new(world);let motive=Motive::new(world,&decisions,&ties,&notable,&index);
+        let plans=plans_of_temperament_alone(content,world,&motive);
+        assert!(!plans.is_empty(),"some plans of twelve days come of a goal adopted for temperament alone");
+        let (mut by_goal,mut by_temperament)=(0,0);
+        for (event,digest) in &plans {
+            let Some(want)=digest.lines.iter().find(|line|line.slot==Slot::Want) else {continue;};
+            if want.told.text.contains("having set their sights on") {
+                by_goal+=1;
+                assert!(!digest.lines.iter().any(|line|line.slot==Slot::Trigger&&line.told.text.contains("had been after")),"the goal is not told twice: {:?} {}",digest.lines,event.id.0);
+            } else if want.told.text.contains(" because they ") {
+                by_temperament+=1;
+            }
+        }
+        // Temperament is told only where it stands out of the run's people; most plans of the kind say the goal instead.
+        assert!(by_goal>by_temperament,"{by_goal} told by the goal, {by_temperament} by temperament");
+    }
+
+    #[test]
+    fn a_course_the_scores_had_trailing_is_kept_by_what_is_under_way_and_never_by_a_trait() {
+        let (content,world)=twelve_days();
+        let index=CauseIndex::new(world);
+        let (ties,notable)=(Ties::new(world,content),Reckoning::new(world,content));
+        let change=content.runtime.chronicle(ChronicleName::IntentionChange).unwrap();
+        let event=world.chronicle.iter().find(|event|event.kind==change&&event.second.is_some_and(|method|usize::try_from(method).is_ok_and(|method|method<content.methods.len()))).expect("someone changed plan in twelve days");
+        let method=MethodId(u16::try_from(event.second.unwrap()).unwrap());
+        let scored=|id:u16,utility:i32|crate::why::Scored {id,utility,allowed:true,terms:Vec::new()};
+        let other=if method.0==0 {1} else {0};
+        let decision=Decision {time:event.time,player:event.actors[0],recorded:event.id.0,method:Some(method),action:a2_protocol::Action::Explore,
+            options:vec![scored(other,2_000),scored(method.0,200)],open:2,held:None,careers:Vec::new(),beliefs:Vec::new(),owed:Vec::new()};
+        let decisions=Decisions::new(world.players.len(),&[decision]);
+        let motive=Motive::new(world,&decisions,&ties,&notable,&index);
+        let digest=motive.digest(event);
+        let want=digest.lines.iter().find(|line|line.slot==Slot::Want).expect("the plan in hand has its word");
+        assert!(want.told.text.contains("stayed with the plan")&&!want.told.text.contains("because"),"{}",want.told.text);
     }
 
     #[test]

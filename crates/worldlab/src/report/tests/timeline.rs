@@ -58,7 +58,17 @@ fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_wo
     let all=lane(whole,"Floors").unwrap().1;
     assert!(all.contains(&format!(">Floor 1 · opened day 0 · fell day {fell}</text>"))&&all.contains(&format!(">Floor 2 · opened day {fell} · standing</text>")),"{all}");
     assert_eq!(all.matches("class=\"tl-floor\"").count(),2,"a floor nobody has opened is not drawn");
-    assert_eq!(marked(all),vec![Ref::Boss(BossId(0)).key(),Ref::Boss(BossId(2)).key()],"the fall opens the boss where no fight of it was kept, and a field boss that fell has a mark of its own");
+    // Whether a field boss falls within the run's days is the world's to decide, so the marks are read against the bosses that fell.
+    let fallen_field:Vec<_>=saved.content.bosses.iter().filter(|boss|boss.field&&world.bosses[boss.id.index()].fallen.is_some()).map(|boss|Ref::Boss(boss.id).key()).collect();
+    assert_eq!(marked(all),std::iter::once(Ref::Boss(BossId(0)).key()).chain(fallen_field).collect::<Vec<_>>(),"the fall opens the boss where no fight of it was kept, and a field boss that fell has a mark of its own");
+    // A field boss that fell is drawn on its floor whatever the world's own course: the second floor's boss, made to fall on its last day.
+    let mut felled=saved.clone();
+    let field=saved.content.floors[1].locations.iter().find_map(|place|saved.content.bosses.iter().find(|boss|boss.field&&boss.location==*place)).expect("the second floor has a field boss").id;
+    let by=world.bosses[0].fallen.expect("the first floor's boss fell").1;
+    felled.world.bosses[field.index()].fallen=Some((world.time,by));
+    let felled_html=render(&felled);
+    let drawn_felled=lane(figure(tab_panels(&felled_html,"world").1),"Floors").unwrap().1;
+    assert_eq!(marked(drawn_felled),vec![Ref::Boss(BossId(0)).key(),Ref::Boss(field).key()],"a field boss that fell has a mark of its own");
     assert!(drawn.contains(&format!("aria-label=\"Days {fell} to {}\"",world.time.day())),"the days under the lanes are the stretch's");
     // The raids lane counts the stretch's own musters and fights, and is there all the same when there are none.
     let in_stretch=|step:RaidStep|told.raids.iter().filter(|mark|mark.step==step&&mark.time>since).count();

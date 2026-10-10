@@ -66,7 +66,7 @@ impl<'a> Ctx<'a> {
         let leader=a2_analysis::history::player_name(&self.saved.world,&self.saved.content,expedition.leader);
         match expedition.company {
             Band::Raid {boss,..}=>self.say_plain("expedition-band-raid",&[("{boss}",proper_name(&self.saved.content.bosses[boss.index()].name))]),
-            Band::Party(_)=>self.say_counted("expedition-band-party",expedition.members.len(),&[("{leader}",leader.to_owned())]),
+            Band::Party(_)=>self.say_counted("expedition-band-party",expeditions::went(&self.saved.world,expedition).len(),&[("{leader}",leader.to_owned())]),
             Band::Alone=>self.say_plain("expedition-band-alone",&[("{leader}",leader.to_owned())]),
         }
     }
@@ -127,7 +127,7 @@ impl<'a> Ctx<'a> {
     /// One outing in the page's list: the figure that put it under its heading, then what happened.
     pub(super) fn expedition_listed(&self,note:Note,expedition:&Expedition)->String {
         let facet=self.outings.facet(note,expedition);
-        format!("<strong>{}</strong> {}",self.told(&facet.text,&facet.mentions),self.expedition_line(expedition))
+        format!("<strong>{}</strong> {} ",self.told(&facet.text,&facet.mentions),self.expedition_line(expedition))
     }
 
     /// The raid around a march: the call, who signed and who came, the plan and whether it held.
@@ -216,6 +216,7 @@ impl<'a> Ctx<'a> {
     /// five traps unseen at once, are one beat that says how many.
     fn expedition_log(&self,expedition:&Expedition,lines:&[Line<'_>])->Vec<Value> {
         let saved=self.saved;let content=&saved.content;
+        let went=expeditions::went(&saved.world,expedition).len();
         let mut beats:Vec<(String,SimTime,String,Option<String>,usize)>=Vec::new();
         let mut last:Option<(SimTime,Mark)>=None;
         for line in lines {
@@ -233,7 +234,7 @@ impl<'a> Ctx<'a> {
                 },
                 // An arrival is told of whoever arrived: all of them, unless the group had parted.
                 Line::Event {mark:mark @ (Mark::Came|Mark::Reached),event,..}=>{
-                    let who=if event.actors.len()+expedition.lost.len()>=expedition.members.len() {None} else {Some(self.people(&event.actors))};
+                    let who=if event.actors.len()+expedition.lost.len()>=went {None} else {Some(self.people(&event.actors))};
                     let came=match (content.locations[event.location.index()].safe,who.is_some()) {(true,false)=>"expedition-arrive-home",(true,true)=>"expedition-arrive-home-who",(false,false)=>"expedition-arrive",(false,true)=>"expedition-arrive-who"};
                     ("came",self.say_plain(came,&[("{who}",who.unwrap_or_default()),("{place}",self.mention(Ref::Location(event.location))),("{note}",if mark==Mark::Reached {self.say_plain("expedition-arrive-first",&[])} else {String::new()})]),None)
                 },
@@ -261,19 +262,21 @@ impl<'a> Ctx<'a> {
         let tally=&expedition.tally;
         let (ending,ended)=expeditions::ending_words(world,content,expedition,self.expedition_verdict(expedition));
         let until=expedition.ended.unwrap_or(world.time);
-        let back=expedition.returned().count();
+        // Those who left where it began went nowhere: the counts are of those who set out.
+        let went=expeditions::went(world,expedition);
+        let back=went.iter().filter(|member|expedition.ended.is_some()&&!expedition.lost.contains(member)).count();
         let mut totals=Facts::default()
             .add("Set out",clock(expedition.started))
             .add(if expedition.open() {"Out so far"} else {"Out for"},scales::duration(until.0-expedition.started.0))
             .add("Led by",self.mention(Ref::Player(expedition.leader)))
-            .add("Went",self.say_counted("knowledge-persons",expedition.members.len(),&[]))
-            .add("Came back",if expedition.open() {self.say_plain("expedition-still-out-short",&[])} else {self.say_plain("expedition-came-back",&[("{back}",back.to_string()),("{went}",expedition.members.len().to_string())])})
+            .add("Went",self.say_counted("knowledge-persons",went.len(),&[]))
+            .add("Came back",if expedition.open() {self.say_plain("expedition-still-out-short",&[])} else {self.say_plain("expedition-came-back",&[("{back}",back.to_string()),("{went}",went.len().to_string())])})
             .add("Lost",if expedition.lost.is_empty() {self.say_plain("expedition-nobody",&[])} else {self.people(&expedition.lost)});
         // A raid's company has a sheet of its own: who was at the muster, the calls before it and who walked away.
         if let Band::Raid {raid,boss}=expedition.company {totals=totals.add("Against",self.mention(Ref::Boss(boss))).add("Company",self.mention(Ref::Raid(raid)));}
         // Fights by outcome, as the tally has them; the log's own count is the same unless it ran out of room.
         let outcomes=[(tally.won,"expedition-outcome-won"),(tally.fled,"expedition-outcome-fled"),(tally.lost,"expedition-outcome-lost"),(tally.stalled,"expedition-outcome-unresolved")];
-        let heads=u32::try_from(expedition.members.len()).expect("members fit").max(1);
+        let heads=u32::try_from(went.len()).expect("members fit").max(1);
         let mut found=Vec::new();
         for (count,name) in [(tally.chests,"expedition-found-chests"),(tally.finds,"expedition-found-hidden"),(tally.sprung,"expedition-found-sprung"),(tally.spotted,"expedition-found-spotted"),(tally.disarmed,"expedition-found-disarmed"),(tally.chance,"expedition-found-chance"),(tally.reached,"expedition-found-reached"),(tally.left,"expedition-found-left")] {
             if count>0 {found.push(self.say_counted(name,count,&[]));}
@@ -304,7 +307,7 @@ impl<'a> Ctx<'a> {
             log_state,unlogged=>self.say_counted("expedition-unlogged",unlogged,&[]),
             // Where it went comes before who and what: the route is the outing at a glance.
             route=>html(self.expedition_route(expedition,&lines)),raid=>self.raid_part(expedition),
-            members=>expedition.members.iter().map(|member|context! {name=>html(self.mention(Ref::Player(*member))),fate=>if expedition.lost.contains(member) {"died"} else if expedition.open() {if world.players[member.index()].expedition==Some(id) {"still out"} else {"home"}} else {"came back"}}).collect::<Vec<_>>(),
+            members=>went.iter().map(|member|context! {name=>html(self.mention(Ref::Player(*member))),fate=>if expedition.lost.contains(member) {"died"} else if expedition.open() {if world.players[member.index()].expedition==Some(id) {"still out"} else {"home"}} else {"came back"}}).collect::<Vec<_>>(),
             rewards=>html(rewards),
             nerve=>expedition.nerve.iter().map(|member|context! {name=>html(self.mention(Ref::Player(member.player))),entering=>html(self.nerve_bar(member.entered,"Entering")),course=>course(member.player),after=>html(self.nerve_bar(member.after,"After")),strain=>member.strain,eased=>member.eased}).collect::<Vec<_>>(),
             log=>self.expedition_log(expedition,&lines),
@@ -315,7 +318,7 @@ impl<'a> Ctx<'a> {
             Band::Raid {..}=>self.expedition_band(expedition),
             _=>self.say_plain("expedition-title",&[("{band}",self.expedition_band(expedition)),("{place}",proper_name(&content.locations[expedition.deepest.index()].name))]),
         };
-        let tip=format!("{}\n{}\n{}",self.say_counted("knowledge-persons",expedition.members.len(),&[]),self.say_counted("places-fights",expedition.tally.fights(),&[]),ended);
+        let tip=format!("{}\n{}\n{}",self.say_counted("knowledge-persons",went.len(),&[]),self.say_counted("places-fights",expedition.tally.fights(),&[]),ended);
         Entry {kind:"expedition",eyebrow,title,tip,body,attrs:format!("{}{}",self.data("size","wide"),self.data("result",self.expedition_result(id)))}
     }
 }

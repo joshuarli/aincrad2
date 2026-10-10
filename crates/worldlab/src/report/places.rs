@@ -306,8 +306,10 @@ impl<'a> Ctx<'a> {
         // What is sold and lived in there.
         let mut kept=Vec::new();
         let mut sells=Vec::new();
+        let vendors=content.vendors.iter().filter(|vendor|vendor.location==id).count();
+        // Vendors are said once, as a count, however many keep shop there.
+        if vendors>0 {sells.push(self.say_counted("sheet-sells-vendor",vendors,&[]));}
         for vendor in content.vendors.iter().filter(|vendor|vendor.location==id) {
-            sells.push(self.say_plain("sheet-sells-vendor",&[]));
             let stock=vendor.stock.iter().take(LISTED).map(|stock|self.meta(self.mention(Ref::Kind(stock.item)),col(stock.price))).collect::<Vec<_>>().join(", ")+&if vendor.stock.len()>LISTED {self.say_counted("places-stock-more",vendor.stock.len()-LISTED,&[])} else {String::new()};
             kept.push(self.say_plain(if vendor.smith {"places-vendor-smith"} else {"places-vendor"},&[("{name}",escape(&proper_name(&vendor.name))),("{stock}",stock)]));
         }

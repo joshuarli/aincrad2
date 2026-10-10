@@ -149,3 +149,14 @@ fn a_places_sheet_draws_every_recorded_outing_through_it_as_worn_routes_and_mark
     let quiet=saved.content.locations.iter().find(|place|!place.safe&&place.id!=room&&figures[place.id.index()].outings.is_empty()).expect("a place no outing reached").id;
     for place in [quiet,town] {assert!(!sheet(&ctx,Ref::Location(place)).contains("place-routes"));}
 }
+
+/// A place with several vendors says so once, as a count, in the heading of what is kept there.
+#[test]
+fn a_place_with_several_vendors_names_them_once_as_a_count() {
+    let saved=fixture();let ctx=context(&saved);
+    let (place,vendors)=saved.content.locations.iter().map(|place|(place.id,saved.content.vendors.iter().filter(|vendor|vendor.location==place.id).count())).max_by_key(|(_,count)|*count).unwrap();
+    assert!(vendors>=2,"the shipped pack has a place with several vendors");
+    let drawn=sheet(&ctx,Ref::Location(place));
+    let heading=format!("Here are {vendors} vendors");
+    assert!(drawn.contains(&heading)&&!drawn.contains("a vendor, a vendor"),"{}",drawn.split("data-section=\"kept\"").nth(1).unwrap_or(&drawn).chars().take(300).collect::<String>());
+}

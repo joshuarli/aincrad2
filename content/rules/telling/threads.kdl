@@ -33,12 +33,12 @@ template "beat-series-held-mixed" { text "{who} was pushed to breaking {times}, 
 
 // A lord changing its fighting form is told once however many phases it showed, and of a lone raider without "among them".
 template "surprise-the-lord" { text "the lord" }
-template "surprise-unknown-one" { text "{raiders} had not been ready for {boss}: nobody had known how it fought in phase {phase}." }
-template "surprise-unknown-many" { text "{raiders} had not been ready for {boss}: nobody knew how it fought, and it changed form {times}." }
+template "surprise-unknown-one" { text "{raiders} met {boss} in phase {phase} without knowing how it fought." }
+template "surprise-unknown-many" { text "{raiders} met {boss} without knowing how it fought, and it changed form {times}." }
 template "surprise-wrong-one" { text "{raiders} had gone in sure of how {boss} would fight in phase {phase}, and were wrong." }
 template "surprise-wrong-many" { text "{raiders} had gone in sure of how {boss} would fight, and were wrong: it changed form {times}." }
-template "surprise-bare-one" { text "{boss} changed form in phase {phase}, and {raiders} had not been ready for it." }
-template "surprise-bare-many" { text "{boss} changed form {times}, and {raiders} had not been ready for it." }
+template "surprise-bare-one" { text "{boss} changed form in phase {phase}, and {raiders} met the new form." }
+template "surprise-bare-many" { text "{boss} changed form {times}, and {raiders} met each new form." }
 
 // How often, said exactly where the number is the point.
 template "times-once" { text "once" }
@@ -122,9 +122,14 @@ template "fall-fell-wed" { text "{names}, married to {spouse} since day {day}, f
 template "fall-ran" { text "{names} ran" }
 template "fall-took" { text "{striker} took {piece}" }
 template "fall-after" { text "{parts}." }
-template "front-people" { text "The people it was about:" }
+// The people under it are the next stories down, each told by one person's turn.
+template "front-people" { text "Others in the news:" }
+// One affair recorded from both sides: each spouse broke the vow with the same lover.
+template "front-affair-both" { text "{first} and {second} were each unfaithful to the other, both with {lover}." }
 
 template "meanwhile-title" { text "Meanwhile" }
 template "records-title" { text "Records" }
 template "gazette-title" { text "Gazette" }
 template "gazette-day" { text "Day {day}, {town}: {sentences}" }
+// What befell the same two people the day after, told after what came first on its row.
+template "gazette-next-day" { text "The next day, {sentence}" }

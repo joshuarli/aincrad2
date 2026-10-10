@@ -119,6 +119,9 @@ pub struct Tie {
     pub met:Option<EventId>,
     /// What passed that was warm or harmful, in the order it happened, a run of one kind once.
     pub seq:Vec<(EventId,Bond)>,
+    /// Each promise broken between them, in the order it happened, with which way the breaking went (`BrokeWordTo` by this person,
+    /// `WordBrokenBy` by the other).
+    pub breaks:Vec<(EventId,Bond)>,
     /// How often the two talked, which weighs nothing.
     pub talked:u32,
     /// The kept fights both were in, ascending.
@@ -139,7 +142,9 @@ fn weight(once:i64,count:u32)->i64 {once*i64::from(1+count.ilog2())}
 fn rarity(significance:u16,times:u32,limit:u32)->i64 {i64::from(significance)*1000*i64::from(limit+1)/i64::from(limit+times)}
 
 #[derive(Clone,Default)]
-struct Raw {passed:Vec<(Bond,u32,EventId,EventId,a2_base::ids::ChronicleKindId)>,talked:u32,met:Option<EventId>,seq:Vec<(EventId,Bond)>}
+struct Raw {passed:Vec<(Bond,u32,EventId,EventId,a2_base::ids::ChronicleKindId)>,talked:u32,met:Option<EventId>,seq:Vec<(EventId,Bond)>,
+    /// Every broken promise between the two, in the order it happened, with which way the breaking went.
+    breaks:Vec<(EventId,Bond)>}
 /// What passed between every two people of a world, read once.
 pub struct Ties {by:Vec<BTreeMap<PlayerId,Raw>>,
     /// What one event of each chronicle kind weighs in this world.
@@ -155,6 +160,7 @@ impl Ties {
             if !not_meeting.contains(&kind) {raw.met.get_or_insert(event);}
             // The order things happened in, a run of one kind of act told once.
             if bond.valence()!=Valence::Neutral&&raw.seq.last().is_none_or(|last|last.1!=bond) {raw.seq.push((event,bond));}
+            if matches!(bond,Bond::BrokeWordTo|Bond::WordBrokenBy) {raw.breaks.push((event,bond));}
             match raw.passed.iter_mut().find(|known|known.0==bond) {Some(known)=>{known.1+=1;known.3=event;},None=>raw.passed.push((bond,1,event,event,kind))}
         };
         let mut talks:Vec<(PlayerId,PlayerId)>=Vec::new();
@@ -228,7 +234,7 @@ impl Ties {
             passed.sort_by_key(|passed|(std::cmp::Reverse(passed.weight),passed.bond));
             let fights=world.fights.iter().filter(|fight|fight.players.contains(&player)&&fight.players.contains(other)).map(|fight|fight.id).collect();
             let outlived=ended(*other).filter(|at|ended(me.id).is_none_or(|mine|mine>*at));
-            Tie {other:*other,weight:passed.iter().map(|passed|passed.weight).sum(),passed,met:raw.met,seq:raw.seq.clone(),talked:raw.talked,fights,outlived}
+            Tie {other:*other,weight:passed.iter().map(|passed|passed.weight).sum(),passed,met:raw.met,seq:raw.seq.clone(),breaks:raw.breaks.clone(),talked:raw.talked,fights,outlived}
         }).collect();
         ties.sort_by_key(|tie|(std::cmp::Reverse(tie.weight),!friends.contains(&tie.other),tie.other));
         ties

@@ -569,6 +569,12 @@ digest and no why link. Each sentence is a template in `content/rules/telling/mo
 `want-memory-*`, `want-belief-*`, `motive-tie-*`, `settled-*`, `alt-*`) and says whether it was *recorded* or
 *worked out again* (read from a replayed decision or from the state the run ended in).
 
+A scored decision's *want* is told by its situational reasons first. A temperament reason (a consideration that reads a trait: bold,
+ambitious, curious, social, loyal, greedy, careful, longing) is told only where it stands in the top tenth of what that trait weighed in
+the run, since the same boldness and ambition sit behind every raider's choice and explain none of them; where nothing else is recorded
+the plan is told by the goal it served (`motive-chose-goal`, `motive-plan-goal`), and temperament alone only when there is no goal to
+put in its place. A course the replayed scores had trailing is kept by what is under way (`motive-held`) and never by a trait.
+
 ## 13. Anti-flatness metrics
 
 Each player carries passive counters no controller reads (`crates/sim/src/cognition_metrics.rs`); the metrics are

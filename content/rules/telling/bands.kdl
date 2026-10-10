@@ -5,7 +5,7 @@ sentence "band-founded" "{member} founded a band, {company}, at {loc}." unsaid="
 sentence "group-joined" "{member} joined {company}." unsaid="promise" frame="acted"
 sentence "group-left" "{member} left {company} over {reason}." unsaid="promise" frame="acted"
 // A death is the end of a membership, not a departure from it.
-template "group-left-death" { text "{member} died, and {company} lost a member." }
+template "group-left-death" { text "{member} died, and {company} lost them." }
 sentence "group-dues" "{member} paid {amount} col in dues to {company}." unsaid="promise" frame="settled"
 sentence "group-dues-broken" "{member} could not pay {amount} col in dues to {company}." unsaid="promise" frame="settled"
 sentence "group-policy-changed" "{member} set {company} dues to {amount} tenths of earnings." unsaid="promise" frame="acted"

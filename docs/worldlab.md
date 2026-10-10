@@ -1466,8 +1466,10 @@ lists the notable expeditions of its stretch, under `#expeditions`
 `a2_analysis::expeditions::notable`). The list is for what stands out, so each heading
 has a bar and shows at most three outings (`PER_NOTE`), in this order:
 
-- **Raids on a boss**: a march that brought down its boss, lost someone, or went in
-  force (three people or more, `RAID_COMPANY`). A raid call is often signed and walked
+- **Fights with a boss**: an outing that brought down its boss, a lone fighter's too, or
+  a raid march that lost someone or went in force (three people or more,
+  `RAID_COMPANY`, counting those who set out: a person recorded leaving the raid where it
+  began, in the minute it set out, never went). A raid call is often signed and walked
   by one person who comes home having fought nothing; that is not listed. A boss's fall
   ranks first, then the dead, then the company's size and fights.
 - **The furthest down**: a record. An outing is in the running only if it went deeper
@@ -1475,7 +1477,8 @@ has a bar and shows at most three outings (`PER_NOTE`), in this order:
   it, so this names who first got somewhere, not everyone who got there again.
 - **The deadliest**: outings that lost two people or more (`DEADLIEST_LOST`). One
   death is the ordinary price of going out alone and is on that person's own story.
-- **The richest**: a record, as the furthest down is, by col taken.
+- **The richest**: a record, as the furthest down is, by col taken. What a boss's fall paid is told under the fights with a boss and
+  does not count here. The furthest down names each place once, by the outing there that took most.
 - **What was found**: outings that found three hidden things or more (`FINDS_LEAST`);
   a chest does not count.
 

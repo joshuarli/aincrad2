@@ -266,7 +266,7 @@ fn recognised(tab:&Tab)->Vec<threads::Story> {
     }
     // The cards of tier C are a line each; the cards that are chapters are told by the chapters.
     let ranked=story_cards::ranked(tab);
-    out.extend(story_cards::lines(&ranked,threads::chapter_room(tab)));
+    out.extend(story_cards::lines(tab,&ranked,threads::chapter_room(tab)));
     out
 }
 

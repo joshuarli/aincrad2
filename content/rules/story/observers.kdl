@@ -111,7 +111,7 @@ storylet "broken-commitment-refusal" {
     cooldown-minutes 1440
     told "a" "Refused a proposal from {b}, who had broken their word to them on day {broken.day}." many="Turned down proposals from {others}, every one of whom had broken their word to them first."
     // The one turned away has their broken promise told already; this tells the one who refused.
-    history "consequences" "On day {refusal.day}, {a} refused a proposal from {b}. The refusal cites a promise {b} broke on day {broken.day}."
+    history "consequences" "On day {refusal.day}, {a} refused a proposal from {b}. The refusal cites {b}'s broken word over {c}, on day {broken.day}."
 }
 
 fixture "broken-commitment-refusal" {

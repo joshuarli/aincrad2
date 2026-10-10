@@ -126,7 +126,7 @@ fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_a
     // The page lists it among the raids, in the stretch it set out in.
     let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
     assert!(listed.starts_with("<section id=\"expeditions\" class=\"works expeditions\">")&&crate::report::expedition::any(&ctx,|_|true));
-    assert!(listed.contains("<h3>Raids on a boss</h3>")&&listed.contains("<li data-note=\"raid\"><span class=\"day\">Day 3</span>")&&listed.contains("data-ref=\"x0\""));
+    assert!(listed.contains("<h3>Fights with a boss</h3>")&&listed.contains("<li data-note=\"raid\"><span class=\"day\">Day 3</span>")&&listed.contains("data-ref=\"x0\""));
     assert!(plain(&listed).contains(&format!("on the raid against {boss}"))&&plain(&listed).contains(&name(0)),"{}",plain(&listed));
     assert!(listed.contains("<strong>The boss fell to a raid of 3.</strong>"),"a listed outing says why it is listed: {listed}");
     assert_eq!(crate::report::expedition::section(&ctx,|time|time<SimTime(4000),"expeditions"),"","an outing is listed in the stretch it set out in and no other");
@@ -232,4 +232,27 @@ fn the_codex_states_each_kind_of_trap_with_its_numbers_and_its_wound_is_one_the_
     assert!(alarm.contains("1 more group of the place's creatures attacks"),"{alarm}");
     let gas=entry(a2_content::TrapKind::Gas);
     assert!(gas.contains("Gas-sick for 6 hours"),"{gas}");
+}
+
+/// Someone who left the raid where it began, as it set out, never went: the sheet counts those who set out, who they are, and who came back.
+#[test]
+fn those_who_left_a_raid_where_it_began_are_not_counted_among_those_who_went_or_came_back() {
+    let mut saved=raided();
+    let town=saved.content.population.start;
+    let left=event(&mut saved,"raid-left",vec![PlayerId(2)],4400);
+    stamp(&mut saved,left,ExpeditionId(0),town);
+    saved.world.chronicle.sort_by_key(|event|(event.time,event.id));
+    let ctx=context(&saved);
+    let sheet=sheet(&ctx,Ref::Expedition(ExpeditionId(0)));let said=plain(&sheet);
+    for fact in ["Went2 people","Came back2 of 2","Lostnobody"] {assert!(said.contains(fact),"{fact}: {said}");}
+}
+
+/// The page's list puts a space between a sentence and the chip that opens its sheet.
+#[test]
+fn a_listed_outing_is_a_sentence_then_a_space_then_its_chip() {
+    let saved=raided();let ctx=context(&saved);
+    let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
+    let row=listed.split("<li data-note=\"raid\">").nth(1).expect("the raid is listed");
+    let before=row.split("<a class=\"chip").next().unwrap();
+    assert!(before.trim_end_matches("</span>").ends_with(' '),"{before}");
 }
