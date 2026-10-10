@@ -247,13 +247,20 @@ fn reconciled<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<
     Some(Retelling { template: template(world, "reconciled-over-accusation")?, tokens: vec![("forgiver", person(*forgiver)), ("spouse", person(*spouse)), ("loc", Named::Place(event.location)), ("accuser", person(*accuser)), ("lover", person(*lover))] })
 }
 
+/// Whether two people were married to each other when the event happened: the marriage had begun and had not yet ended.
+fn married_when(world: &World, first: PlayerId, second: PlayerId, event: &ChronicleEvent) -> bool {
+    world.marriages.iter().any(|bond| {
+        let pair = (bond.first_spouse == first && bond.second_spouse == second) || (bond.first_spouse == second && bond.second_spouse == first);
+        pair && bond.began <= event.time && bond.ended.is_none_or(|(ended, _)| event.time < ended)
+    })
+}
+
 /// What is said of an affair to the one it wrongs, or by them, is a spoken word between spouses; said between anyone else it is the
 /// kind's own account. The speaker is the first person the event names, the one spoken to is the second, and the lover is the third.
 fn told_to_a_spouse<'a>(world: &'a World, event: &ChronicleEvent, name: &str) -> Option<Retelling<'a>> {
     let [speaker, spoken_to, lover] = event.actors.as_slice() else { return None; };
     // An accusation is made to the accused; a confession and a denial are made to the one wronged, who is the speaker's spouse.
-    let married = world.marriages.iter().any(|bond| bond.ended.is_none() && ((bond.first_spouse == *speaker && bond.second_spouse == *spoken_to) || (bond.first_spouse == *spoken_to && bond.second_spouse == *speaker)));
-    if !married { return None; }
+    if !married_when(world, *speaker, *spoken_to, event) { return None; }
     let (first, second) = if name == "affair-accused-by-spouse" { ("accuser", "accused") } else if name == "affair-confessed-to-spouse" { ("confessor", "listener") } else { ("denier", "listener") };
     Some(Retelling { template: template(world, name)?, tokens: vec![(first, person(*speaker)), (second, person(*spoken_to)), ("lover", person(*lover))] })
 }
@@ -457,7 +464,10 @@ mod tests {
         let accused = recorded(&content, 2, 120, "affair-accused", &[1, 0, 2], 1, None);
         for event in [&confessed, &denied, &accused] { assert_eq!(retold(&world, event), None, "strangers' words are the kind's own sentence"); }
         marriage(&mut world, 0, 1, 0);
-        assert!(retold(&world, &confessed).unwrap().contains("\"It is true. I have been with"));
+        world.marriages[0].ended = Some((a2_base::SimTime(500), a2_protocol::MarriageEnd::Death));
+        assert!(retold(&world, &confessed).unwrap().contains("\"It is true. I have been with"), "a marriage that later ended was a marriage then");
+        let after = recorded(&content, 4, 600, "affair-confessed", &[0, 1, 2], 0, None);
+        assert_eq!(retold(&world, &after), None, "and was not one once it had ended");
         assert!(retold(&world, &denied).unwrap().contains("\"It is not true,\""));
         assert!(retold(&world, &accused).unwrap().contains("with it: \"You and"));
         let breach = recorded(&content, 3, 130, "fidelity-breached", &[0, 2], 0, None);
