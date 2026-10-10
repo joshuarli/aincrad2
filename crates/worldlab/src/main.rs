@@ -89,7 +89,7 @@ Commands:
   bio <RUN> <PLAYER> [--why] [--telling <DIR>] [--story <DIR>]
   sample <RUN> [--alive <N>] [--dead <N>] [--why] [--telling <DIR>] [--story <DIR>]
   player <RUN> <PLAYER> [--at <TIME>]
-  chronicle <RUN> [--kind <KIND>] [--actor <ACTOR>] [--from <TIME>] [--to <TIME>]
+  chronicle <RUN> [--kind <KIND>] [--actor <ACTOR>] [--from <TIME>] [--to <TIME>] [--telling <DIR>]
   item <RUN> <ITEM>
   fact <RUN> <KIND> <A> [--b <B>]
   rel <RUN> <A> <B>
@@ -178,7 +178,7 @@ enum Cmd {
     Bio { run:PathBuf, player:String, why:bool, retell:Retell },
     Sample { run:PathBuf, alive:usize, dead:usize, why:bool, retell:Retell },
     Player { run:PathBuf, player:String, at:Option<String> },
-    Chronicle { run:PathBuf, kind:Option<String>, actor:Option<String>, from:Option<String>, to:Option<String> },
+    Chronicle { run:PathBuf, kind:Option<String>, actor:Option<String>, from:Option<String>, to:Option<String>, retell:Retell },
     Item { run:PathBuf, item:u32 },
     Fact { run:PathBuf, kind:String, a:String, b:u32 },
     Rel { run:PathBuf, a:String, b:String },
@@ -281,7 +281,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("floors") if runs=>{source_flags.push("--floors");options.floors=Some(numeric(&mut parser,"--floors")?);},
             Long("overlay") if runs||name=="stories"=>{source_flags.push("--overlay");options.overlay.push(path(&mut parser)?);},
             Long("story") if matches!(name.as_str(),"stories"|"history"|"prose"|"bio"|"sample")=>story=Some(path(&mut parser)?),
-            Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample")=>telling=Some(path(&mut parser)?),
+            Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample"|"chronicle")=>telling=Some(path(&mut parser)?),
             Long("day-cap") if name=="bench"=>bench_day_cap=Some(numeric(&mut parser,"--day-cap")?),
             Long("day-cap") if runs=>{options.day_cap=numeric(&mut parser,"--day-cap")?;explicit_cap=true;},
             Long("metrics-only") if name=="batch"=>metrics_only=true,
@@ -350,7 +350,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why,retell}}
         "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why,retell}}
         "player"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Player {run:run.into(),player,at}}
-        "chronicle"=>{let [run]=positionals(values,["RUN"])?;Cmd::Chronicle {run:run.into(),kind,actor,from,to}}
+        "chronicle"=>{let [run]=positionals(values,["RUN"])?;Cmd::Chronicle {run:run.into(),kind,actor,from,to,retell}}
         "item"=>{let [run,item]=positionals(values,["RUN","ITEM"])?;Cmd::Item {run:run.into(),item:number(&item,"<ITEM>")?}}
         "fact"=>{let [run,kind,a]=positionals(values,["RUN","KIND","A"])?;Cmd::Fact {run:run.into(),kind,a,b:b.unwrap_or(0)}}
         "rel"=>{let [run,a,b]=positionals(values,["RUN","A","B"])?;Cmd::Rel {run:run.into(),a,b}}
@@ -500,7 +500,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Player { run,player,at } => { let saved=storage::load(&run)?; let id=resolve_player(&saved,&player)?;
             let world=if let Some(at)=at { let at=parse_time(&at)?;if at>saved.world.time{return Err("requested time follows the end of the recorded run".into());}require_reproduction(&saved,at,at)?;replay(&saved,Some(at),at)? } else {saved.world.clone()};
             print_json(&world.players[id.index()])?; }
-        Cmd::Chronicle { run,kind,actor,from,to } => { let saved=storage::load(&run)?;
+        Cmd::Chronicle { run,kind,actor,from,to,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             let filter=ChronicleFilter {kind:kind.as_deref(),actor:actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?,from:from.as_deref().map(parse_time).transpose()?,to:to.as_deref().map(parse_time).transpose()?};
             for event in history::query(&saved.world,&saved.content,&filter) {println!("{}",history::render(&saved.world,&saved.content,event));} }
         Cmd::Item { run,item } => { let saved=storage::load(&run)?; let item=saved.world.items.get(ItemId(item).index()).ok_or_else(||format!("unknown item {item}"))?;

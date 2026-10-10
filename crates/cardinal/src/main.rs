@@ -34,6 +34,8 @@ Commands:
       Compile what is said of the world's things against the world pack of the same tree.
   build-telling <DIR> -o, --out <OUT>
       Compile the words the world is told in against the world pack of the same tree.
+  telling-gaps <DIR>
+      List every kind of chronicle event whose sentence still leaves a field of its own event unsaid (the kinds the telling pack marks `pending`).
   codex-gaps <DIR>
       List every item, place and creature of the tree's world pack the codex leaves unsaid.
 
@@ -42,7 +44,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 11] = ["release", "build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain", "build-codex", "build-telling", "codex-gaps"];
+const COMMANDS: [&str; 12] = ["release", "build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain", "build-codex", "build-telling", "codex-gaps", "telling-gaps"];
 
 enum Cmd {
     ReleaseBuild { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf>, players: Option<u16>, floors: Option<u8> },
@@ -58,6 +60,7 @@ enum Cmd {
     BuildCodex { dir: PathBuf, out: PathBuf },
     BuildTelling { dir: PathBuf, out: PathBuf },
     CodexGaps { dir: PathBuf },
+    TellingGaps { dir: PathBuf },
 }
 
 enum Parsed { Help, Command(Cmd) }
@@ -130,6 +133,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "build-codex" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildCodex { dir, out: required(out, "--out")? } }
         "build-telling" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildTelling { dir, out: required(out, "--out")? } }
         "codex-gaps" => { let [dir] = positionals(values, ["DIR"])?; Cmd::CodexGaps { dir } }
+        "telling-gaps" => { let [dir] = positionals(values, ["DIR"])?; Cmd::TellingGaps { dir } }
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
     Ok(Parsed::Command(cmd))
@@ -245,6 +249,13 @@ fn run(cmd: Cmd) -> Result<()> {
             let gaps = a2_cardinal::codex::gaps(&world, &pack);
             #[allow(clippy::print_stdout)]
             { for gap in &gaps { println!("{gap}"); } println!("{} unsaid", gaps.len()); }
+            Ok(())
+        }
+        Cmd::TellingGaps { dir } => {
+            let world = a2_cardinal::compile(&dir)?;
+            let gaps = a2_cardinal::telling::gaps(&dir, &world)?;
+            #[allow(clippy::print_stdout)]
+            { for gap in &gaps { println!("{gap}"); } println!("{} kinds still leave a field unsaid", gaps.len()); }
             Ok(())
         }
         Cmd::StoryExplain { dir, storylet, overlay } => {

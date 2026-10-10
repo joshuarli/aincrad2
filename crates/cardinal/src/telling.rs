@@ -34,6 +34,51 @@ const EVENT_WORDS: &[&str] = &["loc", "reasons", "value", "item", "injury", "fis
 /// same tree. Every kind of chronicle event has exactly one sentence, a sentence names only
 /// what its kind records, and every offer's presentation template exists.
 pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
+    let (pack, audit) = read(tree, world)?;
+    let problems = audit.problems(world);
+    if !problems.is_empty() { return Err(Error::new(problems.join("\n"))); }
+    Ok(pack)
+}
+
+/// The kinds whose sentences leave a field of their own event unspoken, each with the fields it
+/// leaves out, one line apiece: the work still to do. `compile` accepts only the kinds the pack
+/// marks `pending` and refuses the rest.
+pub fn gaps(tree: &Path, world: &Content) -> Result<Vec<String>> {
+    let (_, audit) = read(tree, world)?;
+    Ok(audit.gap_lines(world))
+}
+
+/// What a sentence leaves unsaid of the kind's event, kind by kind, and which kinds the pack has
+/// declared unfinished.
+struct Audit {
+    /// For each kind in id order, the roles and fields no wording of its sentence names and no
+    /// `unsaid=` allowance covers.
+    unspoken: Vec<Vec<String>>,
+    pending: BTreeSet<usize>,
+}
+
+impl Audit {
+    fn problems(&self, world: &Content) -> Vec<String> {
+        let mut problems = Vec::new();
+        for kind in &world.chronicle_kinds {
+            let (left, listed) = (&self.unspoken[kind.id.index()], self.pending.contains(&kind.id.index()));
+            if !left.is_empty() && !listed {
+                problems.push(format!("sentence {} leaves unsaid {}; name each in the sentence or allow it with unsaid=\"{}\"", kind.name, left.join(", "), left.join(",")));
+            }
+            if left.is_empty() && listed {
+                problems.push(format!("kind {} is told in full; delete its `pending` line", kind.name));
+            }
+        }
+        problems
+    }
+
+    fn gap_lines(&self, world: &Content) -> Vec<String> {
+        world.chronicle_kinds.iter().filter(|kind| !self.unspoken[kind.id.index()].is_empty() || self.pending.contains(&kind.id.index()))
+            .map(|kind| format!("{}: leaves unsaid {}{}", kind.name, self.unspoken[kind.id.index()].join(", "), if self.pending.contains(&kind.id.index()) { "" } else { " (not marked pending: compile refuses it)" })).collect()
+    }
+}
+
+fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
     let nodes: Vec<SourceNode> = source::read_facet(tree, Facet::Telling)?.into_iter().flat_map(|file| file.nodes).collect();
     let mut templates: Vec<TemplateDef> = Vec::new();
     let mut sentences: Vec<Option<String>> = vec![None; world.chronicle_kinds.len()];
@@ -41,8 +86,17 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
     let mut stakes_of: Vec<u16> = vec![0; world.chronicle_kinds.len()];
     let mut variants_of: Vec<Vec<(u32, String)>> = vec![Vec::new(); world.chronicle_kinds.len()];
     let mut families_of: Vec<String> = vec![String::new(); world.chronicle_kinds.len()];
+    let mut unsaid_of: Vec<Vec<String>> = vec![Vec::new(); world.chronicle_kinds.len()];
+    let mut pending: BTreeSet<usize> = BTreeSet::new();
+    let mut wordings: Vec<Vec<String>> = vec![Vec::new(); world.chronicle_kinds.len()];
     for source in &nodes {
         match source.category() {
+            "pending" => {
+                check_fields(source, &source.node, &[], &[])?;
+                let name = source.name()?;
+                let kind = world.chronicle_kinds.iter().find(|kind| kind.name == name).ok_or_else(|| source.error(format!("no chronicle kind {name}")))?;
+                if !pending.insert(kind.id.index()) { return Err(source.error(format!("kind {name} is pending twice"))); }
+            }
             "template" => {
                 check_fields(source, &source.node, &["text", "many"], &[])?;
                 let name = source.name()?;
@@ -51,7 +105,7 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
                 templates.push(TemplateDef { name: name.to_owned(), text: said, many: text(&source.node, "many") });
             }
             "sentence" => {
-                check_fields(source, &source.node, &[], &["stakes", "family"])?;
+                check_fields(source, &source.node, &[], &["stakes", "family", "unsaid"])?;
                 let name = source.name()?;
                 let said = string(&source.node, 1).filter(|said| !said.is_empty()).ok_or_else(|| source.error("a sentence is nonempty text"))?;
                 // `name-2`, `name-3` and on are other wordings of the sentence of kind `name`.
@@ -60,12 +114,23 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
                     && let Some(kind) = world.chronicle_kinds.iter().find(|kind| kind.name == base) {
                     if let Err(error) = check_tokens(source, name, said, kind) { problems.push(error.to_string()); }
                     variants_of[kind.id.index()].push((number.parse().expect("checked"), said.to_owned()));
+                    wordings[kind.id.index()].push(said.to_owned());
                     continue;
                 }
                 let kind = world.chronicle_kinds.iter().find(|kind| kind.name == name).ok_or_else(|| source.error(format!("no chronicle kind {name}")))?;
                 if sentences[kind.id.index()].replace(said.to_owned()).is_some() { return Err(source.error(format!("kind {name} has two sentences"))); }
                 if let Some(stakes) = source.node.prop("stakes") {
                     stakes_of[kind.id.index()] = stakes.as_integer().and_then(|points| u16::try_from(points).ok()).ok_or_else(|| source.error("stakes are whole points from 0 to 65535"))?;
+                }
+                wordings[kind.id.index()].push(said.to_owned());
+                if let Some(unsaid) = source.node.prop("unsaid") {
+                    let names = unsaid.as_string().filter(|names| !names.is_empty()).ok_or_else(|| source.error("unsaid names the roles and fields left out, separated by commas"))?;
+                    for left_out in names.split(',') {
+                        if !kind.schema.roles.iter().map(|role| role.name.as_str()).chain(kind.schema.fields.iter().map(|field| field.name.as_str())).any(|known| known == left_out) {
+                            return Err(source.error(format!("unsaid names {left_out}, which kind {name} does not record")));
+                        }
+                        unsaid_of[kind.id.index()].push(left_out.to_owned());
+                    }
                 }
                 if let Some(family) = source.node.prop("family") {
                     families_of[kind.id.index()] = family.as_string().filter(|family| !family.is_empty()).ok_or_else(|| source.error("a family is a nonempty name"))?.to_owned();
@@ -76,6 +141,7 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
         }
     }
     if !problems.is_empty() { return Err(Error::new(problems.join("\n"))); }
+    let unspoken = world.chronicle_kinds.iter().map(|kind| unspoken(kind, &wordings[kind.id.index()], &unsaid_of[kind.id.index()])).collect();
     let mut told = Vec::with_capacity(sentences.len());
     for (kind, said) in world.chronicle_kinds.iter().zip(sentences) {
         told.push(said.ok_or_else(|| Error::new(format!("chronicle kind {} has no sentence; every kind is told in words", kind.name)))?);
@@ -99,8 +165,52 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
     for storylet in world.storylets.iter().filter(|def| !world.is_retired(def.id)) {
         if !templates.iter().any(|template| template.name == storylet.present) { return Err(Error::new(format!("storylet {} presents itself as {}, which is no template", storylet.name, storylet.present))); }
     }
-    Ok(TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told, stakes: stakes_of, families: families_of,
-        variants: variants_of.into_iter().map(|mut found| { found.sort(); found.into_iter().map(|(_, said)| said).collect() }).collect() } })
+    let pack = TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told, stakes: stakes_of, families: families_of,
+        variants: variants_of.into_iter().map(|mut found| { found.sort(); found.into_iter().map(|(_, said)| said).collect() }).collect() } };
+    Ok((pack, Audit { unspoken, pending }))
+}
+
+/// The roles and fields of a kind that some wording of its sentence leaves unsaid, other than
+/// those the sentence allows to stay unsaid. A reader of the page is told everything the event
+/// recorded, or the pack says why not.
+fn unspoken(kind: &a2_content::ChronicleKindDef, wordings: &[String], allowed: &[String]) -> Vec<String> {
+    use a2_content::ChronicleFieldSlot as Slot;
+    // The words other than a field's own name that say it: the world fills these from the event's
+    // first number or its item.
+    let says_item = |token: &str| matches!(token, "item" | "held" | "made");
+    let says_value = |token: &str| EVENT_WORDS.contains(&token) && !matches!(token, "loc" | "reasons") && !says_item(token);
+    let mut left: Vec<String> = Vec::new();
+    for said in wordings {
+        let spoken = spoken_names(said);
+        let roles = kind.schema.roles.iter().map(|role| (role.name.as_str(), None));
+        let fields = kind.schema.fields.iter().map(|field| (field.name.as_str(), Some(field.slot)));
+        for (name, slot) in roles.chain(fields) {
+            let by_another_word = spoken.iter().any(|token| match slot {
+                Some(Slot::Value) => says_value(token),
+                Some(Slot::Item | Slot::ItemKind) => says_item(token),
+                _ => false,
+            });
+            // An item field also records its kind (`piece-kind`); saying the piece says the kind.
+            let by_its_piece = name.strip_suffix("-kind").is_some_and(|piece| spoken.contains(piece));
+            if !spoken.contains(name) && !by_its_piece && !by_another_word && !allowed.iter().any(|left_out| left_out == name) && !left.iter().any(|known| known == name) { left.push(name.to_owned()); }
+        }
+    }
+    left
+}
+
+/// The names a sentence's tokens refer to: plain tokens, and the field a conditional or counted
+/// clause is about.
+fn spoken_names(said: &str) -> BTreeSet<&str> {
+    let mut names = BTreeSet::new();
+    let mut rest = said;
+    while let Some(open) = rest.find('{') {
+        let after = &rest[open + 1..];
+        let Some(end) = after.find(['{', '}']) else { break };
+        let token = &after[..end];
+        names.insert(match token.strip_prefix(['?', '#']) { Some(clause) => clause.split([' ', ',']).next().unwrap_or(clause), None => token });
+        rest = &after[end..];
+    }
+    names
 }
 
 /// A sentence's `{tokens}` are the kind's roles and fields, the counted and optional forms
@@ -156,25 +266,57 @@ mod tests {
         assert!(pack.check_world(&world.fingerprint()).is_ok());
     }
 
+    /// A whole telling file in which every kind names everything it records, except as `death` and
+    /// `extra` say otherwise; `extra` is appended as it stands.
+    fn every(world: &Content, except: &str, death: Option<&str>, extra: &str) -> String {
+        let mut text = String::from("pack \"telling\"\n");
+        for kind in world.chronicle_kinds.iter().filter(|kind| kind.name != except) {
+            let said = match (kind.name.as_str(), death) {
+                ("death", Some(death)) => death.to_owned(),
+                _ => {
+                    let names = kind.schema.roles.iter().map(|role| &role.name).chain(kind.schema.fields.iter().map(|field| &field.name));
+                    format!("Something happened at {{loc}}{}.", names.map(|name| format!(" {{{name}}}")).collect::<String>())
+                }
+            };
+            text.push_str(&format!("sentence {:?} {:?}\n", kind.name, said));
+        }
+        for storylet in &world.storylets { text.push_str(&format!("template {:?} {{ text \"offer\" }}\n", storylet.present)); }
+        for name in a2_content::telling::REQUIRED_TEMPLATES { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
+        for consideration in &world.considerations { for name in [format!("reason-{}", consideration.name), format!("reason-{}-against", consideration.name)] { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); } }
+        text.push_str(extra);
+        text
+    }
+
     #[test]
     fn a_kind_without_a_sentence_or_with_a_stray_token_is_refused() {
         let world = crate::compile(&shipped()).unwrap();
-        let every = |except: &str, death: &str| -> String {
-            let mut text = String::from("pack \"telling\"\n");
-            for kind in world.chronicle_kinds.iter().filter(|kind| kind.name != except) {
-                let said = if kind.name == "death" { death.to_owned() } else { "Something happened at {loc}.".to_owned() };
-                text.push_str(&format!("sentence {:?} {:?}\n", kind.name, said));
-            }
-            for storylet in &world.storylets { text.push_str(&format!("template {:?} {{ text \"offer\" }}\n", storylet.present)); }
-            for name in a2_content::telling::REQUIRED_TEMPLATES { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
-            for consideration in &world.considerations { for name in [format!("reason-{}", consideration.name), format!("reason-{}-against", consideration.name)] { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); } }
-            text
-        };
-        let missing = compile(&only("missing", &every("death", "unused")), &world).unwrap_err().to_string();
+        let missing = compile(&only("missing", &every(&world, "death", Some("unused"), "")), &world).unwrap_err().to_string();
         assert!(missing.contains("death") && missing.contains("no sentence"), "{missing}");
-        let stray = compile(&only("stray", &every("none", "{who} died of {nothing}.")), &world).unwrap_err().to_string();
+        let stray = compile(&only("stray", &every(&world, "none", Some("{who} died of {nothing}."), "")), &world).unwrap_err().to_string();
         assert!(stray.contains("{nothing}") && stray.contains("death"), "{stray}");
-        compile(&only("fine", &every("none", "{who} died at {loc}.")), &world).unwrap();
+        compile(&only("fine", &every(&world, "none", None, "")), &world).unwrap();
+    }
+
+    #[test]
+    fn a_sentence_that_leaves_a_recorded_field_unsaid_is_refused_unless_it_allows_it_or_is_pending() {
+        let world = crate::compile(&shipped()).unwrap();
+        let brief = "{who} died at {loc}.";
+        let refused = compile(&only("unsaid", &every(&world, "none", Some(brief), "")), &world).unwrap_err().to_string();
+        assert!(refused.contains("sentence death leaves unsaid") && refused.contains("cause"), "{refused}");
+        // A kind listed as pending is accepted and is listed by `gaps`.
+        let pending = every(&world, "none", Some(brief), "pending \"death\"\n");
+        compile(&only("pending", &pending), &world).unwrap();
+        let listed = gaps(&only("listed", &pending), &world).unwrap();
+        assert!(listed.iter().any(|line| line.starts_with("death: leaves unsaid") && line.contains("cause")), "{listed:?}");
+        // Allowing exactly the fields it leaves out is accepted, and a pending line is then stale.
+        let death = world.chronicle_kinds.iter().find(|kind| kind.name == "death").unwrap();
+        let left_out: Vec<&str> = death.schema.roles.iter().map(|role| role.name.as_str()).chain(death.schema.fields.iter().map(|field| field.name.as_str())).filter(|name| *name != "who").collect();
+        let allowed = every(&world, "death", None, &format!("sentence \"death\" {brief:?} unsaid={:?}\n", left_out.join(",")));
+        compile(&only("allowed", &allowed), &world).unwrap();
+        let stale = compile(&only("stale", &format!("{allowed}pending \"death\"\n")), &world).unwrap_err().to_string();
+        assert!(stale.contains("death") && stale.contains("delete its `pending` line"), "{stale}");
+        let unknown = compile(&only("unknown", &every(&world, "death", None, "sentence \"death\" \"{who} died.\" unsaid=\"nothing\"\n")), &world).unwrap_err().to_string();
+        assert!(unknown.contains("unsaid names nothing"), "{unknown}");
     }
 
     #[test]
