@@ -64,7 +64,7 @@ Run output paths must be new directories.
 | [docs/STRESS.md](docs/STRESS.md), [TEMPO.md](docs/TEMPO.md), [WHIMSY.md](docs/WHIMSY.md) | Nerve; how a fight swings; moments and the journal |
 | [docs/STORY.md](docs/STORY.md), [STORYLETS.md](docs/STORYLETS.md) | Story recognition and the telling; offer storylets |
 | [docs/BATTLE.md](docs/BATTLE.md) | The battle system: model, narration, persistence, the world boundary, checks |
-| [docs/battle/STATUS.md](docs/battle/STATUS.md), [AUTHORING.md](docs/battle/AUTHORING.md) | Where the battle system stands; how to author battle content |
+| [docs/battle/AUTHORING.md](docs/battle/AUTHORING.md), [NARRATION-EXAMPLES.md](docs/battle/NARRATION-EXAMPLES.md) | How to author battle content; reading a battle telling |
 | [docs/protocol.md](docs/protocol.md) | Controllers, lockstep, the text client |
 | [docs/worldlab.md](docs/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation, the report |
 | [docs/content-cardinal.md](docs/content-cardinal.md) | Cardinal: the content tree, KDL, verbs, the compiler |

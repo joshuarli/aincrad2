@@ -52,9 +52,8 @@ open, subject to the sequence above:
    merged. What is not accepted is listed in the final report of
    [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md): the poorest-tenth guard, marker bands that
    are proposals until a run reads them, and evidence that agents use each extension.
-2. **Battle audit.** Findings, the acceptance matrix and what is still missing are
-   [BATTLE-SYSTEM-AUDIT.md](BATTLE-SYSTEM-AUDIT.md) and
-   [battle/AUDIT-COMPLETION-REVIEW.md](battle/AUDIT-COMPLETION-REVIEW.md). A battle
+2. **Battle audit.** The contracts and what is still unqualified are
+   [BATTLE.md](BATTLE.md#anatomical-contracts). A battle
    rebalancing pass is deferred until after Goose cutover; preserve the current
    mechanics while completing evidence-backed correctness repairs.
 3. **The Goose port in Aincrad3.** The Rust contracts are in
