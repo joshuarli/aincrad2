@@ -14,7 +14,7 @@
                 {%- for count in fights.counts %}{% if count %}{% if shown.any %} · {% endif %}<span class="outcome" data-result="{{ results[loop.index0] }}">{{ count }} {{ words[loop.index0] }}</span>{% set shown.any = true %}{% endif %}{% endfor -%}
             </span>{% if fights.kept %} <span class="meta">({{ fights.kept }} kept)</span>{% endif %}{% else %}none{% endif -%}
         </dd></div>
-        <div><dt>Cost</dt><dd>{{ cost }}</dd></div>
+        {% if cost %}<div><dt>Cost</dt><dd>{{ cost }}</dd></div>{% endif %}
         <div><dt>Takings</dt><dd>{{ takings.xp }} XP · {{ takings.col }} <span class="meta">({{ takings.xp_a_head }} XP and {{ takings.col_a_head }} a head)</span></dd></div>
         <div><dt>Found</dt><dd>{{ found }}</dd></div>
     </dl>

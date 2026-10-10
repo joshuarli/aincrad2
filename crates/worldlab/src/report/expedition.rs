@@ -263,7 +263,8 @@ impl<'a> Ctx<'a> {
             origin=>html(self.mention(Ref::Location(expedition.origin))),ended,reached=>html(self.place_with_depth(expedition)),
             totals=>totals.rows(),
             fights=>context! {said=>outcomes.iter().filter(|(count,_)|*count>0).map(|(count,word)|format!("{count} {word}")).collect::<Vec<_>>().join(" · "),counts=>[tally.won,tally.fled,tally.lost,tally.stalled],kept=>tally.kept},
-            cost=>format!("{} HP{}{}",grouped(u64::from(tally.harm)),if tally.remedies>0 {format!(" · {}",plural(i64::from(tally.remedies),"remedy","remedies"))} else {String::new()},if tally.wounds>0 {format!(" · {}",plural(i64::from(tally.wounds),"lasting wound","lasting wounds"))} else {String::new()}),
+            // What it cost is what can be held in the mind: the remedies used up, the wounds that lasted and those who died. The damage taken, summed over every blow, is not a cost.
+            cost=>[(tally.remedies>0).then(||self.say_counted("sheet-cost-remedies",tally.remedies,&[])),(tally.wounds>0).then(||self.say_counted("sheet-cost-wounds",tally.wounds,&[])),(!expedition.lost.is_empty()).then(||self.say_counted("sheet-cost-died",expedition.lost.len(),&[]))].into_iter().flatten().collect::<Vec<_>>().join(" · "),
             takings=>context! {xp=>grouped(u64::from(tally.xp)),col=>col(i64::from(tally.col)),xp_a_head=>grouped(u64::from(tally.xp/heads)),col_a_head=>col(i64::from(tally.col/heads))},
             found=>if found.is_empty() {"nothing of note".to_owned()} else {found.join(" · ")},
             log_state,unlogged=>plural(i64::from(unlogged),"thing","things"),

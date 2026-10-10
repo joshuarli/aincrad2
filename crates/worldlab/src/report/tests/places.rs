@@ -76,23 +76,22 @@ fn a_place_has_a_sheet_of_what_lives_there_who_hunted_and_died_there_and_how_dan
                     continue;
                 }
                 let sheet=entry_in(html,tab,&Ref::Location(*place).key());
-                assert!(sheet.contains(&format!("<dd>{} of {} players</dd>",held.visitors,world.players.len()))&&sheet.contains(&format!("<dd>{}</dd>",held.here.len())),"{tab}: {}",def.name);
-                assert_eq!(sheet.contains("<dt>What lives here</dt>"),def.encounter_table.is_some());
+                assert!(sheet.contains(&format!("<b class=\"hl-value\">{} of {}</b>",held.visitors,world.players.len()))&&sheet.contains(&format!("<b class=\"hl-value\">{}</b>",held.here.len())),"{tab}: {}",def.name);
+                assert_eq!(sheet.contains("data-section=\"creatures\""),def.encounter_table.is_some());
                 // Who hunted there most: the first five, in order, with their hunts.
-                match sheet.split("<dt>Who hunted here most (").nth(1) {
+                match super::section_of(sheet,"hunters") {
                     Some(rest)=>{
-                        assert!(rest.starts_with(&format!("{} hunts by ",grouped(u64::from(held.hunts)))));
-                        let listed=rest.split("</dd>").next().unwrap();
-                        assert_eq!(opened(listed),held.hunters.iter().take(5).map(|(player,_,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
-                        assert!(listed.contains(&format!("{}, {} won",super::super::works::plural(held.hunters[0].1,"hunt","hunts"),super::super::works::plural(held.hunters[0].2,"fight","fights"))));
+                        assert!(super::lead_of(sheet,"hunters").unwrap().ends_with(&format!("hunted here {} times in all",grouped(u64::from(held.hunts)))));
+                        assert_eq!(opened(rest),held.hunters.iter().take(5).map(|(player,_,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
+                        assert!(rest.contains(&format!("{}, {} won",super::super::works::plural(held.hunters[0].1,"hunt","hunts"),super::super::works::plural(held.hunters[0].2,"fight","fights"))));
                         hunted+=1;
                     },
                     None=>assert!(held.hunters.is_empty()),
                 }
                 // Who died there, each opening their death: in the row below the drawing of routes through the place, or in the drawing itself when it has room for all of them.
                 let drawn=sheet.contains("class=\"route place-routes\"");
-                match sheet.split(&format!("<dt>Died here ({})",held.fell.len())).nth(1) {
-                    Some(rest)=>{assert_eq!(opened(rest.split("</dd>").next().unwrap()),held.fell.iter().take(8).map(|(player,_,_)|Ref::Death(*player).key()).collect::<Vec<_>>());died+=1;},
+                match super::section_of(sheet,"died") {
+                    Some(rest)=>{assert_eq!(opened(rest),held.fell.iter().take(8).map(|(player,_,_)|Ref::Death(*player).key()).collect::<Vec<_>>());died+=1;},
                     None if drawn&&held.fell.len()<=6=>{
                         let routes=sheet.split("class=\"route place-routes\"").nth(1).unwrap().split("</figure>").next().unwrap();
                         for (player,_,_) in &held.fell {assert!(routes.contains(&format!("data-ref=\"{}\" data-kind=\"death\"",Ref::Death(*player).key())),"{tab}: {} draws the death of {}",def.name,player.0);}
@@ -103,9 +102,9 @@ fn a_place_has_a_sheet_of_what_lives_there_who_hunted_and_died_there_and_how_dan
                 // How dangerous it is taken to be against how dangerous it is, for ground that has a danger.
                 if let Some(actual)=held.actual.filter(|_|!def.safe) {
                     let said=unlinked(sheet);
-                    if held.believed.is_empty() {assert!(said.contains(&format!("None of the {living} living hold a belief of its danger; it is level {actual}.")));}
+                    if held.believed.is_empty() {assert!(said.contains(&format!("Nobody holds a belief of its danger; it is level {actual}.")));}
                     else {
-                        assert!(said.contains(&format!("{} of the {living} living hold a belief of its danger: from level {} to level {}",held.believed.len(),held.believed[0],held.believed[held.believed.len()-1]))&&said.contains(&format!("It is level {actual}; {} take it for less.",held.underrate())),"{said}");
+                        assert!(said.contains(&format!("{} of the {living} living believe it is between level {} and level {}",held.believed.len(),held.believed[0],held.believed[held.believed.len()-1]))&&said.contains(&format!("it is level {actual}, and {} take it for less.",held.underrate())),"{said}");
                         assert_eq!(sheet.matches("class=\"danger-bar\" data-actual").count(),1,"the level it is is marked once");
                         believed+=1;
                     }
@@ -134,7 +133,7 @@ fn a_places_sheet_draws_every_recorded_outing_through_it_as_worn_routes_and_mark
     let figures=ctx.place_figures();
     assert_eq!(figures[room.index()].outings,vec![ExpeditionId(0),ExpeditionId(1)]);
     let drawn=sheet(&ctx,Ref::Location(room));
-    let route=drawn.split("<h3>Routes through here</h3><figure class=\"route place-routes\">").nth(1).expect("the room's sheet draws the routes through it").split("</figure>").next().unwrap();
+    let route=super::section_of(&drawn,"routes").expect("the room's sheet draws the routes through it").split("<figure class=\"route place-routes\">").nth(1).expect("a drawing of routes").split("</figure>").next().unwrap();
     // The one way between the town and the room was walked four times, and opens the weightier outing.
     assert_eq!(route.matches("class=\"place-route\"").count(),2,"one stroke in the drawing and one in its legend: {route}");
     let way=route.split("<a class=\"tl-mark\" data-ref=\"x0\" data-kind=\"expedition\" data-note=\"").nth(1).expect("the way opens the weightiest outing that walked it").split("</a>").next().unwrap();
@@ -145,7 +144,7 @@ fn a_places_sheet_draws_every_recorded_outing_through_it_as_worn_routes_and_mark
     assert_eq!(route.matches("class=\"route-stop\"").count()+route.matches("class=\"tl-mark route-stop\"").count(),2);
     assert!(route.contains("<g class=\"route-stop\" data-here data-ground=\"boss\">"),"the place itself is marked, not linked: {route}");
     // What the drawing says, the facts below it do not say again.
-    assert!(drawn.contains("<dt>Visited by</dt>")&&!drawn.contains("<dt>Died here"),"the death is in the drawing");
+    assert!(drawn.contains("<span class=\"hl-label\">Visited by</span>")&&!drawn.contains("data-section=\"died\""),"the death is in the drawing");
     // A place nobody went through, and safe ground, are told as before.
     let quiet=saved.content.locations.iter().find(|place|!place.safe&&place.id!=room&&figures[place.id.index()].outings.is_empty()).expect("a place no outing reached").id;
     for place in [quiet,town] {assert!(!sheet(&ctx,Ref::Location(place)).contains("place-routes"));}

@@ -1,12 +1,5 @@
-{% from "ui.html" import facts %}
-{# A place's sheet: its figures, what takes a line to say of it, and the weightiest things recorded there. #}
-{% if routes %}<h3>Routes through here</h3>{{ routes }}{% endif %}
-{{ facts(figures, "") }}
-{{ facts(told_rows, "wide") }}
-{% if chronicle %}
-    <h3>Its own chronicle</h3>
-    <ol class="story">
-        {% for event in chronicle %}<li><span class="day">Day {{ event.day }}</span>{{ event.told }}{{ event.fights }}</li>{% endfor %}
-    </ol>
-    {% if of > chronicle|length %}<p class="note">The {{ chronicle|length }} weightiest of {{ of_said }} things of weight recorded here, two of a kind at the most.</p>{% endif %}
-{% endif %}
+{# The chronicle of a place: the weightiest things recorded there, a day to each. #}
+<ol class="story">
+    {% for event in chronicle %}<li><span class="day">Day {{ event.day }}</span>{{ event.told }}{{ event.fights }}</li>{% endfor %}
+</ol>
+{% if of > chronicle|length %}<p class="note">The {{ chronicle|length }} weightiest of {{ of_said }} things of weight recorded here, two of a kind at the most.</p>{% endif %}

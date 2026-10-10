@@ -7,6 +7,7 @@
 //! passed to, who had some and what it did for them, and what is left. What happened is
 //! `a2_analysis::things`'s to say; this only words it.
 use super::assets::html;
+use minijinja::context;
 use std::collections::BTreeSet;
 use std::fmt::Write;
 use a2_analysis::scales::numeral;
@@ -19,6 +20,7 @@ use a2_sim::bridge::FightResult;
 use a2_sim::state::ItemInstance;
 use super::codex::Term;
 use super::sheets::{Ctx,Entry,Facts,Ref};
+use super::skeleton::Skeleton;
 use super::works::{capital,col,plural};
 use super::{escape,proper_name,rarity_name};
 
@@ -393,17 +395,20 @@ impl<'a> Ctx<'a> {
         let (world,content)=(&self.saved.world,&self.saved.content);
         let story=self.things.lot(world,content,id);
         let lot=&world.lots[id.index()];let kind=&content.items[lot.kind.index()];
-        let mut facts=Facts::default().add("What",self.mention(Ref::Kind(lot.kind))).add("Grade",format!("{} · {}",numeral(lot.grade),self.grade(lot.kind,lot.grade)))
-            .add(if matches!(story.came,LotCame::Made(_)) {"Made"} else {"Landed"},if lot.count==1 {"one".to_owned()} else {lot.count.to_string()});
+        let mut sheet=Skeleton::new(format!("{}.",capital(&self.lot_summary(&story,true))))
+            .highlight("What",self.mention(Ref::Kind(lot.kind))).highlight("Grade",format!("{} · {}",numeral(lot.grade),self.grade(lot.kind,lot.grade)))
+            .highlight(if matches!(story.came,LotCame::Made(_)) {"Made"} else {"Landed"},if lot.count==1 {"one".to_owned()} else {lot.count.to_string()});
+        let mut told:Vec<(String,String)>=story.steps.iter().map(|step|(format!("Day {}",step.time.day()),self.lot_told(&story,step))).collect();
+        told.push((format!("Day {}",world.time.day()),self.lot_rests(&story)));
+        let steps=told.len();
+        sheet=sheet.section("story",escape(&capital(&self.lot_summary(&story,false))),Some(steps),self.assets.render("item-story.html",context! {lines=>told.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()}));
         // What having one of it does, by the rule its kind is eaten or drunk under.
         if let (ItemKind::Food,Some(fare))=(kind.kind,content.fare.as_ref()) {
             let fed=&content.conditions[fare.fed.index()];
-            facts=facts.add("A serving",format!("leaves whoever eats it {} at grade {} for {} minutes",self.mention(Term::Condition(fare.fed)),numeral(lot.grade),fed.lasts_minutes));
+            sheet=sheet.section("serving",escape(&self.say_plain("sheet-serving-claim",&[("{minutes}",fed.lasts_minutes.to_string())])),None,format!("<p>{}</p>",self.say_html("sheet-serving",&[("{condition}",self.mention(Term::Condition(fare.fed))),("{grade}",escape(&numeral(lot.grade).to_string())),("{minutes}",fed.lasts_minutes.to_string())])));
         }
-        if !story.had.is_empty() {facts=facts.add("Had by",story.had.iter().map(|(who,qty)|format!("{} ×{qty}",self.who(*who))).collect::<Vec<_>>().join(" · "));}
-        let mut told:Vec<(String,String)>=story.steps.iter().map(|step|(format!("Day {}",step.time.day()),self.lot_told(&story,step))).collect();
-        told.push((format!("Day {}",world.time.day()),self.lot_rests(&story)));
-        let body=super::sheets::Blocks::default().lede(format!("{}.",capital(&self.lot_summary(&story,true)))).facts(facts,"wide").heading("Its story").story(told).html(self.assets);
+        if !story.had.is_empty() {sheet=sheet.section("had",escape(&self.say_counted("sheet-had",story.had.len(),&[])),Some(story.had.len()),format!("<p>{}</p>",story.had.iter().map(|(who,qty)|format!("{} ×{qty}",self.who(*who))).collect::<Vec<_>>().join(" · ")));}
+        let body=sheet.html(self.assets);
         let made=matches!(story.came,LotCame::Made(_));
         Entry {kind:"item",eyebrow:format!("{} {} · {}",proper_name(rarity_name(kind.rarity)),if made {"batch"} else {"catch"},content.grade_word(ScaleName::FareGrade,i32::from(lot.grade))),title:self.lot_label(id),
             tip:capital(&self.lot_summary(&story,false)),body,attrs:format!("{}{}",self.data("rarity",rarity_name(kind.rarity)),self.icon_attr(self.saved.codex.item_icon(lot.kind)))}
@@ -421,7 +426,7 @@ impl<'a> Ctx<'a> {
 
     /// The things of note someone made and the ones they carried, and the followed
     /// counts they made, landed and hold: a block of a person's sheet, heading and all.
-    pub(super) fn things_of(&self,id:PlayerId)->String {
+    pub(super) fn things_section(&self,id:PlayerId)->Option<(usize,String)> {
         let world=&self.saved.world;
         let noted=self.noted();
         let row=|shown:Vec<String>,all:usize|{let mut shown=shown;if all>PER_ROW {shown.push(format!("and {} more",all-PER_ROW));}shown.join(" · ")};
@@ -430,6 +435,7 @@ impl<'a> Ctx<'a> {
         let (batches,catches):(Vec<&LotStory>,Vec<&LotStory>)=noted.lots.iter().filter(|story|story.maker()==id).partition(|story|matches!(story.came,LotCame::Made(_)));
         let holds=&world.players[id.index()].larder.lots;
         let mut facts=Facts::default();let mut rows=0;
+        let total=made.len()+batches.len()+catches.len()+carried.len()+holds.len();
         let things=|stories:&[&ItemStory]|row(stories.iter().take(PER_ROW).map(|story|self.mention(Ref::Gear(story.item))).collect(),stories.len());
         let counts=|stories:&[&LotStory]|row(stories.iter().take(PER_ROW).map(|story|self.mention_as(Ref::Lot(story.lot),&proper_name(&self.saved.content.items[world.lots[story.lot.index()].kind.index()].name))).collect(),stories.len());
         if !made.is_empty() {facts=facts.add("Made",things(&made));rows+=1;}
@@ -437,7 +443,7 @@ impl<'a> Ctx<'a> {
         if !catches.is_empty() {facts=facts.add("Landed",counts(&catches));rows+=1;}
         if !carried.is_empty() {facts=facts.add("Carried",things(&carried));rows+=1;}
         if !holds.is_empty() {facts=facts.add("Holds",row(holds.iter().take(PER_ROW).map(|held|format!("{} ×{}",self.mention(Ref::Lot(held.lot)),held.qty)).collect(),holds.len()));rows+=1;}
-        if rows==0 {String::new()} else {super::sheets::Blocks::default().heading("Things of note").facts(facts,"wide").html(self.assets)}
+        (rows>0).then(||(total,facts.html(self.assets,"wide")))
     }
 }
 

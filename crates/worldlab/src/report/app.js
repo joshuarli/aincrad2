@@ -76,9 +76,10 @@ const page = document.getElementById('page');
 // The pager lists the world first and then each floor.
 const tabLinks = Array.from(document.querySelectorAll('.floor-pager [data-floor]'));
 const tabs = tabLinks.map(link => link.dataset.floor);
-// The world's tab stands at the end of the run. It is the one shown first, and
-// the one a bare name in the address means.
+// The world's tab stands at the end of the run. A bare name in the address means it.
 const lastTab = tabLinks.find(link => link.hasAttribute('data-last')).dataset.floor;
+// The page opens on the floor the run is on; the world is one tab away.
+const homeTab = tabLinks.find(link => link.hasAttribute('data-home')).dataset.floor;
 // An entry that reads the same in several tabs is stored once: a template
 // serves every tab unless it names the ones it serves.
 const libraries = new Map(tabs.map(tab => [tab, new Map()]));
@@ -115,7 +116,7 @@ const standings = new Map(tabs.map(tab => {
     if (!directory) throw new Error(`tab ${tab} has no floor guide`);
     return [tab, new Map(Array.from(directory.content.querySelectorAll('.directory-player [data-ref]'), link => [link.dataset.ref, link.dataset]))];
 }));
-let currentTab = lastTab;
+let currentTab = homeTab;
 let library = libraries.get(currentTab);
 const modals = document.getElementById('modals');
 const tips = document.getElementById('tips');
@@ -127,8 +128,8 @@ const REVEAL = '[data-reveal]';
 const TIPPED = `${MENTION}, ${REVEAL}`;
 const keyOf = mention => mention.dataset.ref ?? mention.dataset.term;
 // What the address says to show `name` (an entry or a chapter) in `tab`. The
-// last tab's names stand bare; an earlier tab's are under the tab's own.
-const addressOf = (tab, name) => (tab === lastTab ? name : name ? `${tab}/${name}` : tab);
+// last tab's names stand bare; an earlier tab's are under the tab's own. No address at all means the home tab.
+const addressOf = (tab, name) => (tab === lastTab ? name || (homeTab === lastTab ? '' : tab) : name ? `${tab}/${name}` : tab === homeTab ? '' : tab);
 
 // Gives the mentions under `root` what only their tab knows: an address that
 // opens the entry in this tab, and for a player where they stand in it.
@@ -178,6 +179,9 @@ const searchStatus = document.getElementById('search-status');
 const searchLaunch = document.querySelector('[data-shortcut="search"]');
 const searchIndexes = new Map();
 let searchRequest = 0;
+// Which kind of entry the results are narrowed to, where one is chosen.
+let searchGroup = null;
+const searchKinds = document.getElementById('search-kinds');
 
 // Prepare the selected floor before a query arrives, sharing the same promise
 // with queries typed during the build.
@@ -194,6 +198,7 @@ async function updateSearch() {
     const query = searchQuery.value.trim();
     searchResults.replaceChildren();
     if (!query) {
+        searchKinds.replaceChildren();
         searchStatus.textContent = 'Type to search this floor’s history. Use ↑ and ↓ to move through results.';
         return;
     }
@@ -206,7 +211,19 @@ async function updateSearch() {
         throw error;
     }
     if (request !== searchRequest || searchLayer.hidden || tab !== currentTab) return;
-    const results = backend.search(query);
+    // The kinds a query finds, each with how many, and the results of the one chosen.
+    const counts = backend.counts(query);
+    if (searchGroup && !counts.has(searchGroup)) searchGroup = null;
+    const results = backend.search(query, searchGroup);
+    searchKinds.replaceChildren(...(counts.size > 1 ? [['', 'All', Array.from(counts.values()).reduce((sum, count) => sum + count, 0)], ...searchGroups.filter(([key]) => counts.has(key)).map(([key, name]) => [key, name, counts.get(key)])] : []).map(([key, name, count]) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'search-kind';
+        chip.dataset.group = key;
+        chip.setAttribute('aria-pressed', String((searchGroup ?? '') === key));
+        chip.textContent = `${name} ${count}`;
+        return chip;
+    }));
     searchStatus.textContent = results.length ? `${results.length === 20 ? 'Top 20' : results.length} results` : 'No matching entries.';
     for (const result of results) {
         const row = document.createElement('li');
@@ -255,6 +272,13 @@ function openWorld(from = document.activeElement) {
 searchLaunch.addEventListener('click', () => openSearch(searchLaunch));
 document.querySelector('[data-shortcut="world"]').addEventListener('click', event => openWorld(event.currentTarget));
 searchQuery.addEventListener('input', updateSearch);
+searchKinds.addEventListener('click', event => {
+    const chip = event.target.closest('.search-kind');
+    if (!chip) return;
+    searchGroup = chip.dataset.group || null;
+    updateSearch();
+    searchQuery.focus();
+});
 searchDialog.addEventListener('click', event => {
     const link = event.target.closest('[data-search-key]');
     if (link) {
@@ -308,6 +332,9 @@ function buildModal(key) {
     if (entry.dataset.only === 'tip') dialog.querySelector('.modal-body').append(tipLine('lede', entry.dataset.tip));
     if (entry.dataset.icon) dialog.querySelector('.modal-head').insertAdjacentHTML('afterbegin', iconHtml(entry.dataset.icon));
     dress(dialog, currentTab);
+    // A sheet that uses the marks of the page carries their key at its foot.
+    const legend = document.querySelector('.start .key');
+    if (legend && dialog.querySelector('.ref[data-kind="player"], a.why, .chip')) dialog.querySelector('.modal-body').append(legend.cloneNode(true));
     // A term folded into this sheet is told beside its name in the words of its tooltip.
     for (const fold of dialog.querySelectorAll('[data-fold]')) {
         const said = fold.querySelector(':scope > .lede') ? '' : library.get(fold.dataset.fold)?.dataset.tip;
@@ -518,7 +545,7 @@ function openFromAddress() {
     const name = decodeURIComponent(location.hash.slice(1));
     const slash = name.indexOf('/');
     const head = slash < 0 ? name : name.slice(0, slash);
-    const tab = libraries.has(head) ? head : lastTab;
+    const tab = name === '' ? homeTab : libraries.has(head) ? head : lastTab;
     const rest = libraries.has(head) ? (slash < 0 ? '' : name.slice(slash + 1)) : name;
     following = true;
     if (tab !== currentTab) {
@@ -714,9 +741,11 @@ function openTip(target, pointer, pinned = false) {
     const box = el.getBoundingClientRect();
     const edge = 8;
     const wide = document.documentElement.clientWidth - edge;
-    const above = anchor.top - box.height - edge;
-    const top = above >= edge ? above : anchor.bottom + edge;
-    el.dataset.side = above >= edge ? 'above' : 'below';
+    // A tip stands under the line it is for, so that it never covers that line or the ones above it; it goes over the line only where there is no room under.
+    const below = anchor.bottom + edge;
+    const fitsBelow = below + box.height <= document.documentElement.clientHeight - edge;
+    const top = fitsBelow ? below : Math.max(edge, anchor.top - box.height - edge);
+    el.dataset.side = fitsBelow ? 'below' : 'above';
     const left = Math.min(Math.max(edge, anchor.left + anchor.width / 2 - box.width / 2), wide - box.width);
     el.style.transform = `translate(${left}px, ${top}px)`;
 }
@@ -789,6 +818,31 @@ const spy = new IntersectionObserver(entries => {
 }, { rootMargin: '-25% 0px -65% 0px' });
 for (const section of sections.keys()) spy.observe(section);
 for (const nav of document.querySelectorAll('.chapter-nav')) chaptersOf(nav)[0]?.setAttribute('aria-current', 'true');
+
+// On a narrow screen the guide is folded behind a button, and choosing a chapter folds it away again.
+const navToggle = document.querySelector('.nav-toggle');
+function setGuideOpen(open) {
+    if (open) page.dataset.nav = 'open';
+    else delete page.dataset.nav;
+    navToggle.setAttribute('aria-expanded', String(open));
+}
+navToggle.addEventListener('click', () => setGuideOpen(!('nav' in page.dataset)));
+document.querySelector('.world-sidebar').addEventListener('click', event => {
+    if (event.target.closest('.chapter-nav a')) setGuideOpen(false);
+});
+
+// A printed page shows every disclosure open: what is folded away on the screen is part of the chapter or the sheet.
+let openedForPrint = [];
+window.addEventListener('beforeprint', () => {
+    for (const details of document.querySelectorAll('.modal details:not([open]), main details:not([open])')) {
+        details.open = true;
+        openedForPrint.push(details);
+    }
+});
+window.addEventListener('afterprint', () => {
+    for (const details of openedForPrint) details.open = false;
+    openedForPrint = [];
+});
 
 // Every mention in the page opens its entry in the tab it stands in.
 for (const tab of tabs) for (const panel of document.querySelectorAll(`[data-floor-panel="${CSS.escape(tab)}"]`)) dress(panel, tab);

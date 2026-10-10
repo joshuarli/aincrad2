@@ -761,12 +761,33 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 /* A person's sheet: the summary across the top, then two columns that scroll as one.
    The columns are flexible boxes that wrap, so a narrow window gets one column with no
    breakpoint of its own. */
-.sheet { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-5) var(--space-7); }
-.sheet-main { flex: 3 1 34rem; min-width: 0; }
-.sheet-aside { flex: 2 1 22rem; min-width: 0; }
-.sheet-main > * + *, .sheet-aside > * + * { margin-top: var(--space-4); }
-.sheet-main > h3:first-child, .sheet-aside > h3:first-child { margin-top: 0; }
-.sheet .lede { font: var(--text-prose) / 1.5 var(--font-serif); }
+/* The shape every sheet shares: a lede, a row of highlights, then sections each headed by a sentence that
+   makes a claim, with how many things it holds at its right. The first section is open. */
+.modal-body .lede { max-width: 46rem; font: var(--text-prose) / 1.5 var(--font-serif); }
+.highlights { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); list-style: none; margin: var(--space-4) 0 0; padding: var(--space-3) 0; border-block: 1px solid var(--line); }
+.highlights li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hl-label { color: var(--text-muted); font: 600 var(--text-xs) / 1.2 var(--font-serif); text-transform: uppercase; letter-spacing: .04em; }
+.hl-value { font: 600 var(--text-md) / 1.3 var(--font-serif); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hl-value .ref, .hl-value a { font-weight: 600; }
+details.section { margin-top: var(--space-4); border-top: 1px solid var(--line); }
+details.section > summary { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; font: 600 var(--text-md) / 1.4 var(--font-serif); cursor: pointer; list-style: none; }
+details.section > summary::-webkit-details-marker { display: none; }
+details.section > summary::before { content: "▸"; flex: none; width: 1em; color: var(--text-muted); transition: transform var(--duration-1); }
+details.section[open] > summary::before { transform: rotate(90deg); }
+details.section > summary:hover { color: var(--accent); }
+details.section > summary .lead { flex: 1; min-width: 0; }
+details.section > summary .count { flex: none; padding: 0 .6em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: 600 var(--text-xs) / 1.7 var(--font-serif); font-variant-numeric: tabular-nums; }
+.section-body { padding: var(--space-1) 0 var(--space-4) var(--space-5); }
+.section-body > * + * { margin-top: var(--space-4); }
+.section-body h4 { margin-top: var(--space-4); }
+/* A life's chapters stand against a gutter of the days they cover. */
+.life .opening { color: var(--text-muted); font-style: italic; }
+.life p.chapter, .nerve > li { position: relative; max-width: 46rem; padding: var(--space-2) 0 var(--space-2) 6.5rem; border-top: 1px solid var(--line); }
+.life p.opening + p.chapter { border-top: 0; }
+.nerve { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.life .day, .nerve .day { position: absolute; left: 0; width: 5.8rem; color: var(--accent); font: 600 var(--text-sm) / 1.7 var(--font-serif); font-variant-numeric: tabular-nums; }
+/* A tie is a row: who they are, the sort of tie as a badge, then its arc in a sentence. */
+.tie-who .badge { margin-left: var(--space-2); }
 /* A figure of how someone stands as a bar beside its word. Health shades as strength
    does anywhere; fatigue is how much of them is used up, in the text's quiet ink. */
 .reading-bar { display: flex; align-items: center; gap: var(--space-3); }
@@ -795,7 +816,6 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .more > summary { width: fit-content; color: var(--text-muted); font-weight: 600; cursor: pointer; }
 .more > summary:hover { color: var(--text); }
 .more[open] > summary { margin-bottom: var(--space-2); }
-.modal-body .lede { font-size: var(--text-md); }
 .modal-body .empty { color: var(--text-muted); }
 .modal-body .note { margin-bottom: 0; }
 .modal[data-size="wide"] .modal-body { padding: var(--space-5) var(--space-6); }
@@ -1402,18 +1422,6 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
 }
-@media print {
-    :root { color-scheme: light; --bg: #fff; --text: #111; }
-    #modals, #tips, .world-sidebar, .floor-pager, .fights { display: none !important; }
-    .timeline { break-inside: avoid; }
-    html[data-modal] { overflow: visible; }
-    body { font-size: 11pt; }
-    .ref, [data-term] { text-decoration: none; color: inherit; }
-    .masthead { padding-block: 0 var(--space-5); }
-    main > section { break-inside: avoid; }
-    #page { display: block; }
-}
-
 .stress-bar { width: 100px; height: 12px; vertical-align: middle; }
 .gauge-chip[data-tone="bad"] { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); color: color-mix(in srgb, var(--bad) 70%, var(--text)); }
 .gauge-chip[data-tone="good"] { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); background: color-mix(in srgb, var(--good) 14%, var(--surface)); color: color-mix(in srgb, var(--good) 70%, var(--text)); }
@@ -1512,10 +1520,87 @@ a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 .place-routes .route-name[data-here] { font-weight: 700; fill: var(--text); }
 .route-legend .place-route { stroke: var(--text); }
 
-/* A life told as paragraphs. */
-.life p.chapter { margin: 0.6em 0; }
-.life p.chapter .day { font-weight: 600; margin-right: 0.5em; opacity: 0.7; }
-.life p.closing { font-style: italic; margin: 0.6em 0; }
+/* The gazette is a table: the day, the place, and what was told there. */
+table.gazette { width: 100%; border-collapse: collapse; font: var(--text-sm) / 1.6 var(--font-serif); }
+table.gazette th, table.gazette td { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.gazette thead th { border-top: 0; color: var(--text-muted); font-weight: 600; }
+table.gazette tbody th { white-space: nowrap; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+main > section > .lede { max-width: var(--measure); color: var(--text); }
+main > section > h3 { margin-top: var(--space-5); }
+
+/* ── Where to start, the key, and the kinds a search can be narrowed to ──────── */
+#guide { display: contents; }
+.nav-toggle { display: none; }
+.start { max-width: var(--measure); margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-left: 3px solid var(--accent); background: var(--sunken); border-radius: 0 var(--radius-2) var(--radius-2) 0; }
+.start > * + * { margin-top: var(--space-2); }
+.start-lead { font: var(--text-md) / 1.5 var(--font-serif); }
+.start-read { font: 600 var(--text-sm) / 1.5 var(--font-serif); }
+.start-note { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
+.key { font: var(--text-xs) / 1.5 var(--font-serif); color: var(--text-muted); }
+.key > summary { width: fit-content; cursor: pointer; font-weight: 600; }
+.key ul { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); }
+.key .ref, .key .why, .key .chip { pointer-events: none; }
+.modal-body > .key { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.search-kinds { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.search-kinds:empty { display: none; }
+.search-kind { padding: 0 .7em; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-muted); font: 600 var(--text-xs) / 1.9 var(--font-serif); cursor: pointer; }
+.search-kind[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
+
+/* ── A narrow screen: one column, the guide folded behind a button ───────────── */
+@media (max-width: 52rem) {
+    #page { display: block; }
+    .world-sidebar { position: static; display: block; height: auto; padding: var(--space-3) var(--space-4); border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+    .shortcuts { gap: var(--space-3); }
+    .nav-toggle { display: inline-flex; margin-top: var(--space-2); padding: var(--space-1) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); font: 600 var(--text-sm) / 1.6 var(--font-serif); cursor: pointer; }
+    #page:not([data-nav]) #guide { display: none; }
+    #page[data-nav] #guide { display: block; margin-top: var(--space-3); max-height: 60vh; overflow-y: auto; }
+    .masthead { padding-block: var(--space-5) var(--space-4); }
+    h2, .dek { overflow-wrap: anywhere; }
+    .floor-pager a { min-width: 0; padding-inline: var(--space-3); }
+    main, .reading { min-width: 0; max-width: 100vw; }
+    /* Drawings and tables keep their proportions inside the column or scroll within their own frame. */
+    svg, img { max-width: 100%; height: auto; }
+    .timeline, .tl-lane { max-width: 100%; }
+    /* A lane's name stands over its drawing, so the drawing has the width of the screen. */
+    .tl-lane { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .tl-name { display: flex; gap: var(--space-2); align-items: baseline; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
+    /* A sheet takes the whole screen, and does not step down and right of the one it was opened from. */
+    .modal-layer { padding: 0; }
+    .modal, .modal[data-size] { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; translate: none; }
+    .modal-body { padding: var(--space-4); overflow-wrap: anywhere; }
+    .modal-body :is(li, dd, p, div, span) { min-width: 0; }
+    [data-reward-player], .fighter-earned { flex-wrap: wrap; }
+    .highlights { gap: var(--space-2) var(--space-4); }
+    .section-body { padding-left: 0; }
+    .life p.chapter, .nerve > li { padding-left: 0; }
+    .life .day, .nerve .day { position: static; display: block; width: auto; }
+    table.gazette tbody th { white-space: normal; }
+    .facts.wide > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+}
+
+/* ── Print: the chapters of the tab in view, or the sheet that is open, set out in full ── */
+@media print {
+    :root { color-scheme: light; --bg: #fff; --text: #111; }
+    #tips, .world-sidebar, .floor-pager, .nav-toggle, .modal-close, .search-dialog { display: none !important; }
+    html[data-modal] { overflow: visible; }
+    body { font-size: 11pt; }
+    .ref, [data-term] { text-decoration: none; color: inherit; }
+    .masthead { padding-block: 0 var(--space-5); }
+    #page { display: block; padding-bottom: 0; }
+    /* A sheet that is open is what is printed; the page under it is left out. */
+    html[data-modal] #page { display: none; }
+    .modal-layer { position: static !important; display: block !important; background: none !important; padding: 0 !important; animation: none !important; }
+    .modal { position: static !important; width: auto !important; height: auto !important; max-height: none !important; box-shadow: none !important; border: 0 !important; transform: none !important; animation: none !important; }
+    .modal-body { overflow: visible !important; padding: 0 !important; }
+    .modal-layer:not(:last-of-type) { display: none !important; }
+    /* Chapters flow across pages; a line, a row and a drawing do not split. */
+    main > section { break-inside: auto; }
+    p, li, tr, figure, .timeline, .tl-lane { break-inside: avoid; }
+    h2, h3, summary { break-after: avoid; }
+    .start .key { display: none; }
+    details > summary { list-style: none; }
+}
 
 /* ── A digest of why ─────────────────────────────────────────────────────── */
 /* A few sentences, each with a quiet mark of where it came from. */

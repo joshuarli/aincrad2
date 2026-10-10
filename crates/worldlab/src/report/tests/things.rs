@@ -15,7 +15,7 @@ fn thing_event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32,item:
 fn name(saved:&SavedRun,player:u32)->String {escape(history::player_name(&saved.world,&saved.content,PlayerId(player)))}
 /// The dated lines of a sheet's story, with their links and the chips after them taken away.
 fn story(sheet:&str)->Vec<String> {
-    let told=sheet.split("<h3>Its story</h3><ol class=\"story\">").nth(1).expect("the sheet tells a story").split("</ol>").next().unwrap();
+    let told=super::section_of(sheet,"story").expect("the sheet tells a story").split("<ol class=\"story\">").nth(1).expect("a story").split("</ol>").next().unwrap();
     told.split("<li>").skip(1).map(|line|unlinked(line.split("</li>").next().unwrap().split("<span class=\"fights\">").next().unwrap()).replace("<span class=\"day\">","").replace("</span>"," · ")).collect()
 }
 /// A sale of a thing or of goods between two people, agreed and kept.
@@ -88,7 +88,7 @@ fn a_made_things_sheet_tells_its_making_and_every_change_of_hands_in_order_with_
     assert!(sheet.contains("<a class=\"chip\" data-ref=\"e0\""),"the fight it was carried into is a chip on its line");
     // Its maker's sheet names it as made and the two who had it after as carried.
     let html=render(&saved);
-    let things=|player:&str|sheet_in(&html,player).split("<h3>Things of note</h3>").nth(1).map(|block|unlinked(block.split("<h3>").next().unwrap().trim_end_matches("</div>")));
+    let things=|player:&str|sheet_in(&html,player).split("data-section=\"things\"").nth(1).map(|block|unlinked(block.split("<div class=\"section-body\">").nth(1).unwrap().split("</div></details>").next().unwrap()));
     let named=escape(&gear_name(&saved,blade));
     assert_eq!(things("p0"),Some(format!("<dl class=\"facts wide\"><div><dt>Made</dt><dd>{named}</dd></div></dl>")));
     // The blade's kind is rare here, so anyone's other piece of that kind is followed too and may be named after it.
@@ -110,7 +110,7 @@ fn a_plain_shop_thing_gets_no_long_story_and_a_thing_lost_with_its_owner_says_so
     thing_event(&mut saved,"repair",vec![PlayerId(2)],1440,Some(plain),0);
     let before=sheet(&context(&fixture()),Ref::Gear(plain));
     let after=sheet(&context(&saved),Ref::Gear(plain));
-    assert!(!after.contains("Its story")&&!after.contains("class=\"lede\""),"{after}");
+    assert!(!after.contains("data-section=\"story\""),"{after}");
     assert_eq!(after,before,"a plain thing's sheet is the short one it always had");
     // A rare thing bought on day 1, lying where its owner fell on day 3.
     let rare=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Weapon&&item.rarity>=a2_content::ItemRarity::Rare).expect("the pack has a rare weapon").id;
@@ -169,7 +169,7 @@ fn a_dish_of_note_names_its_cook_who_it_was_sold_to_and_who_ate_it() {
     for opened in ["p0","p1",&Ref::Kind(dish).key(),&Ref::Location(town).key()] {assert!(sheet.contains(&format!("=\"{opened}\"")),"{opened} is a link in the story");}
     // The cook's sheet names the batch and what they hold of it; the kind's sheet names it too.
     let html=render(&saved);
-    let things=unlinked(sheet_in(&html,"p0").split("<h3>Things of note</h3>").nth(1).expect("the cook has things of note").split("<h3>").next().unwrap().trim_end_matches("</div>"));
+    let things=unlinked(sheet_in(&html,"p0").split("data-section=\"things\"").nth(1).expect("the cook has things of note").split("<div class=\"section-body\">").nth(1).unwrap().split("<details class=\"section\"").next().unwrap().trim_end_matches("</div></details>"));
     let dish_name=escape(&proper_name(&content.items[dish.index()].name));
     assert_eq!(things,format!("<dl class=\"facts wide\"><div><dt>Cooked, brewed and mixed</dt><dd>{dish_name}</dd></div><div><dt>Holds</dt><dd>{cook}&#39;s {dish_name} ×2</dd></div></dl>"),"the batch is named as the page names it: by its cook");
     assert!(sheet_in(&html,&Ref::Kind(dish).key()).contains(&format!("<dt>Followed</dt><dd><a class=\"ref\" data-ref=\"s0\"")));

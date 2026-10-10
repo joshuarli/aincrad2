@@ -1,0 +1,16 @@
+{#
+  The shape of a sheet: the lede, a row of highlights, then sections. A section's summary is a
+  sentence that makes a claim, with the count of what it holds at its right; the first is open.
+#}
+<p class="lede">{{ lede }}</p>
+{% if highlights %}
+    <ul class="highlights">
+        {% for highlight in highlights %}<li><span class="hl-label">{{ highlight.label }}</span><b class="hl-value">{{ highlight.value }}</b></li>{% endfor %}
+    </ul>
+{% endif %}
+{% for section in sections %}
+    <details class="section" data-section="{{ section.key }}"{% if section.open %} open{% endif %}>
+        <summary><span class="lead">{{ section.lead }}</span>{% if section.count is not none %}<small class="count">{{ section.count }}</small>{% endif %}</summary>
+        <div class="section-body">{{ section.body }}</div>
+    </details>
+{% endfor %}

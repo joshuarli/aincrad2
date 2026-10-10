@@ -56,7 +56,19 @@ const BLOCK_TAGS:&[&str]=&["p","li","tr","h1","h2","h3","h4","h5","h6","summary"
 const VOID_TAGS:&[&str]=&["br","hr","img","input","meta","link","wbr","col","source"];
 const SKIPPED_TAGS:&[&str]=&["svg","style","script"];
 
-struct Open {tag:String,block:bool,chip:bool,gutter:bool,link:Option<usize>,section:Option<String>,card:usize,effects:bool,row:bool}
+struct Open {tag:String,block:bool,chip:bool,gutter:bool,link:Option<usize>,section:Option<String>,card:usize,effects:bool,row:bool,
+    /// What a sheet's section is, where this is the disclosure of one (see `section_label`).
+    kind:Option<String>}
+
+/// The name a sheet section of a given kind goes by in the measures: they read a person's story, ties and nerve under the
+/// words that named them before a section was headed by a sentence of its own.
+fn section_label(kind:&str)->Option<&'static str> {
+    Some(match kind {
+        "story"=>"Life story","lifeline"=>"Lifeline","relationships"=>"Relationships","knowledge"=>"Knowledge","noted"=>"Notable events",
+        "kit"=>"Kit","character"=>"Character","standing"=>"Standing","work"=>"Work","living"=>"Living","things"=>"Things of note",
+        _=>return None,
+    })
+}
 
 /// Elements that are a card of their own when nothing around them is.
 const CARD_TAGS:&[&str]=&["li","tr","p","dd","dt"];
@@ -140,11 +152,11 @@ pub fn blocks(html:&str)->Vec<Block> {
     let mut skipping=0usize;let mut after_inline=false;
     let mut at=0;let bytes=html.as_bytes();
     let mut heading=String::new();let mut cards=0usize;
-    let flush=|current:&mut Block,out:&mut Vec<Block>,heading:&mut String,section:&str,next_tag:&str,next_class:&str| {
+    let flush=|current:&mut Block,out:&mut Vec<Block>,heading:&mut String,section:&str,next_tag:&str,next_class:&str,label:Option<&str>| {
         let text=squeeze(&current.text);current.text=text.trim_end_matches(['|',' ']).to_owned();current.marked=squeeze(&current.marked);current.gutter=squeeze(&current.gutter);
         let keep=!current.text.is_empty()||!current.chips.is_empty()||!current.gutter.is_empty();
         if keep {
-            if matches!(current.tag.as_str(),"h1"|"h2"|"h3"|"h4"|"h5"|"h6"|"summary") {*heading=current.text.clone();}
+            if matches!(current.tag.as_str(),"h1"|"h2"|"h3"|"h4"|"h5"|"h6"|"summary") {*heading=label.map_or_else(||current.text.clone(),str::to_owned);}
             current.under=heading.clone();current.section=section.to_owned();
             out.push(std::mem::take(current));
         }
@@ -176,7 +188,9 @@ pub fn blocks(html:&str)->Vec<Block> {
                     }
                     if open.block {
                         let parent=stack.iter().rev().find(|frame|frame.block).map(|frame|frame.tag.clone()).unwrap_or_default();
-                        flush(&mut current,&mut out,&mut heading,&section,&parent,"");
+                        // The summary of a sheet's section heads what is under it by what the section is.
+                        let label=(open.tag=="summary").then(||stack.iter().rev().find_map(|frame|frame.kind.as_deref()).and_then(section_label)).flatten();
+                        flush(&mut current,&mut out,&mut heading,&section,&parent,"",label);
                     }
                 }
                 continue;
@@ -191,7 +205,7 @@ pub fn blocks(html:&str)->Vec<Block> {
             if name=="br" {current.text.push(' ');current.marked.push(' ');continue;}
             if VOID_TAGS.contains(&name.as_str())||inside.ends_with('/') {continue;}
             let is_block=BLOCK_TAGS.contains(&name.as_str());
-            if is_block {let section=section_of(&stack);flush(&mut current,&mut out,&mut heading,&section,&name,&class);}
+            if is_block {let section=section_of(&stack);flush(&mut current,&mut out,&mut heading,&section,&name,&class,None);}
             if matches!(name.as_str(),"td"|"th")&&!current.text.is_empty() {current.text.push_str(" | ");current.marked.push_str(" | ");}
             let chip=(name=="span"&&class.split_whitespace().any(|word|word=="fights"))||(name=="a"&&class.split_whitespace().any(|word|word=="chip"));
             let gutter=name=="span"&&class.split_whitespace().any(|word|word=="day");
@@ -214,7 +228,8 @@ pub fn blocks(html:&str)->Vec<Block> {
             let row=name=="div"&&class.split_whitespace().any(|word|word=="row");
             let card=if row||!stack.iter().any(|open|open.card>0)&&CARD_TAGS.contains(&name.as_str()) {cards+=1;cards} else {0};
             let effects=class.split_whitespace().any(|word|word=="effects");
-            stack.push(Open {tag:name,block:is_block,chip,gutter,link,section,card,effects,row});
+            let kind=(name=="details").then(||attribute(&attrs,"data-section").map(str::to_owned)).flatten();
+            stack.push(Open {tag:name,block:is_block,chip,gutter,link,section,card,effects,row,kind});
         } else {
             let end=html[at..].find('<').map_or(bytes.len(),|end|at+end);
             after_inline=false;
@@ -238,7 +253,7 @@ pub fn blocks(html:&str)->Vec<Block> {
         }
     }
     let section=section_of(&stack);
-    flush(&mut current,&mut out,&mut heading,&section,"","");
+    flush(&mut current,&mut out,&mut heading,&section,"","",None);
     out
 }
 

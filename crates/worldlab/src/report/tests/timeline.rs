@@ -19,7 +19,7 @@ fn marked(drawing:&str)->Vec<&str> {
     }).collect()
 }
 /// A person's lifeline on their sheet.
-fn lifeline(sheet:&str)->&str {sheet.split("<h3>Lifeline</h3><div class=\"timeline life\">").nth(1).expect("a sheet has a lifeline").split("<h3>").next().unwrap()}
+fn lifeline(sheet:&str)->&str {super::section_of(sheet,"lifeline").expect("a sheet has a lifeline")}
 
 #[test]
 fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_worlds() {
@@ -239,10 +239,10 @@ fn the_one_snapshot_player_directory_shows_a_life_graph_for_each_person() {
 
 #[test]
 fn a_later_tab_says_what_changed_since_the_floor_before_and_folds_what_an_earlier_tab_told() {
-    let (saved,html)=climb();
+    let (_,html)=climb();
     let (_,story)=tab_panels(html,"floor-2");let (_,first)=tab_panels(html,"floor-1");
     assert!(!story.contains("class=\"since\"")&&!first.contains("class=\"tl-stretch\""),"no tab shows a since block, and the first tab has nothing before it");
     assert!(!story.contains("already cleared")&&!first.contains("already cleared"),"an earlier floor is not folded away: the floors are one line of the map each");
-    assert_eq!(pager(html).into_iter().map(|(key,_,_,shown)|(key,shown)).collect::<Vec<_>>(),[("world".to_owned(),true),("floor-1".to_owned(),false),("floor-2".to_owned(),false)],"the world and then each floor are a pager whose page in view is the world");
+    assert_eq!(pager(html).into_iter().map(|(key,_,_,shown)|(key,shown)).collect::<Vec<_>>(),[("world".to_owned(),false),("floor-1".to_owned(),false),("floor-2".to_owned(),true)],"the world and then each floor are a pager whose page in view is the floor still being climbed");
     assert!(!html.contains("floor-tabs")&&!html.contains("floor-pick"));
 }

@@ -27,9 +27,9 @@ impl Ctx<'_> {
         let scale=self.scale(if fare {ScaleName::FareGrade} else {ScaleName::GearGrade});
         self.mention_as(Term::Scale(scale.def.id),scale.read(i32::from(grade)).word())
     }
-    /// The work and living blocks of one person's sheet, headings and all; nothing for
-    /// someone of whom there is nothing to say.
-    pub(super) fn livelihood(&self,id:PlayerId)->String {
+    /// The work and living blocks of one person's sheet, each a grid of facts with no heading
+    /// of its own; an empty one for what there is nothing to say of.
+    pub(super) fn livelihood(&self,id:PlayerId)->(String,String) {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
         let player=&world.players[id.index()];
         let mut rows=[0usize;2];
@@ -85,9 +85,7 @@ impl Ctx<'_> {
         for (label,names) in [("Tasted",firsts(|first|match first {First::Dish(kind)=>Some(*kind),_=>None})),("Landed",firsts(|first|match first {First::Fish(kind)=>Some(*kind),_=>None})),("Gathered",firsts(|first|match first {First::Plant(kind)=>Some(*kind),_=>None}))] {
             if !names.is_empty() {living=add(1,living,label.to_owned(),names.join(" · "));}
         }
-        let mut blocks=super::sheets::Blocks::default();
-        if rows[0]>0 {blocks=blocks.heading("Work").facts(facts,"wide");}
-        if rows[1]>0 {blocks=blocks.heading("Living").facts(living,"wide");}
-        blocks.html(self.assets)
+        let block=|facts:Facts,rows:usize|if rows>0 {facts.html(self.assets,"wide")} else {String::new()};
+        (block(facts,rows[0]),block(living,rows[1]))
     }
 }

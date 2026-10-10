@@ -6,8 +6,8 @@ use a2_sim::ledger::{Source,Loss,MoneySource,MoneySink,Service};
 
 /// A block of a sheet by its heading, with its links taken away: from the heading to the next.
 fn block(sheet:&str,heading:&str)->Option<String> {
-    let rest=sheet.split(&format!("<h3>{heading}</h3>")).nth(1)?;
-    Some(unlinked(rest.split("<h3>").next().unwrap()))
+    let rest=super::section_of(sheet,&heading.to_lowercase())?;
+    Some(unlinked(rest))
 }
 
 #[test]
@@ -58,7 +58,7 @@ fn a_sheet_says_what_someone_did_for_a_living_and_what_living_cost_them() {
     assert_eq!(row(&living,"Nights"),"5 at home · 4 in a bunk · 1 rough");
     assert_eq!(row(&living,"Col spent"),"140 on food · 6 on drink · 40 on beds · 300 on rent");
     // The blocks stand between who the person is and their life story, and what they name opens.
-    let at=|heading:&str|sheet.find(&format!("<h3>{heading}</h3>")).unwrap_or_else(||panic!("a {heading} block"));
+    let at=|heading:&str|sheet.find(&format!("data-section=\"{}\"",heading.to_lowercase())).unwrap_or_else(||panic!("a {heading} block"));
     assert!(at("Character")<at("Work")&&at("Work")<at("Living"),"the blocks stand in order beneath who the person is");
     assert!(sheet.find("class=\"kit\"").unwrap()<at("Character"),"what they carry is drawn above who they are");
     for opened in [Ref::Term(Term::Career(angler.id)).key(),Ref::Term(Term::Skill(content.runtime.skill(SkillName::Fishing).unwrap())).key(),Ref::Gear(weapon).key(),Ref::Kind(fish).key(),Ref::Term(Term::Scale(scales::scale(&content,ScaleName::FareGrade).def.id)).key()] {

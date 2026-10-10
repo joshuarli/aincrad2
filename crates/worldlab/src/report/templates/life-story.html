@@ -1,18 +1,17 @@
 {#
-  A life as a few paragraphs: who they were on the first day, then a paragraph for each stretch
-  of it between turns, each sentence ending on what opens the things it tells of, and where they
-  stand at the end.
+  A life as a few chapters: who they were on the first day, then a chapter for each stretch of it
+  between turns, set against a gutter of the days it covers, each sentence ending on what opens the
+  things it tells of. The nerve they kept, a line to each stretch, comes after.
 #}
-<div class="story life">
-    <p class="lede">{{ opening }}</p>
+<div class="life">
+    <p class="opening">{{ opening }}</p>
     {% for paragraph in paragraphs %}
-        <p class="chapter"><span class="day">{{ paragraph.days }}</span>{% for line in paragraph.lines %} {{ line.told }}{% if line.why %} {{ line.why }}{% endif %}{{ line.opens }}{% endfor %}</p>
+        <p class="chapter"><span class="day">{{ paragraph.days }}</span>{% for line in paragraph.lines %}{% if not loop.first %} {% endif %}{{ line.told }}{% if line.why %} {{ line.why }}{% endif %}{{ line.opens }}{% endfor %}</p>
     {% endfor %}
-    {% if closing %}<p class="closing">{{ closing }}</p>{% endif %}
 </div>
 {% if nerve %}
-    <h3>Nerve</h3>
-    <ol class="story">
+    <h4>Nerve</h4>
+    <ol class="nerve">
         {% for line in nerve %}
             <li><span class="day">{{ line.days }}</span>{{ line.told }}{% if line.why %} {{ line.why }}{% endif %}{{ line.opens }}</li>
         {% endfor %}

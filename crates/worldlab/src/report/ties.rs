@@ -10,7 +10,7 @@ use a2_analysis::tie_tales::CompanyTeller;
 use a2_analysis::ties::{self,Company,Household,Leaving,RaidCompany,RaidOutcome,Sort,Tie,Ties};
 use a2_base::ids::{DwellingId,EventId,FightId,LocationId,PlayerId,RaidId};
 use a2_base::SimTime;
-use a2_content::runtime::{ChronicleName,ScaleName};
+use a2_content::runtime::ChronicleName;
 use a2_sim::bridge::FightResult;
 use a2_sim::state::Life;
 use super::sheets::{Ctx,Entry,Facts,Ref};
@@ -45,6 +45,14 @@ struct RaidBattle {
 fn sort_name(sort:Sort)->&'static str {match sort {Sort::Warm=>"warm",Sort::Party=>"party",Sort::House=>"home",Sort::Trade=>"trade",Sort::Harm=>"harm",Sort::Loss=>"loss"}}
 /// The legend's words for a sort of tie, from the telling pack.
 fn sort_template(sort:Sort)->String {format!("tie-sort-{}",sort_name(sort))}
+/// The telling pack's template for the badge a tie wears: what the other person is to this one, from how the tie went.
+fn role_template(arc:Arc)->&'static str {
+    match arc {
+        Arc::Bereaved=>"sheet-role-mourned",Arc::Rivals=>"sheet-role-rival",Arc::Estranged=>"sheet-role-estranged",Arc::Soured=>"sheet-role-soured",
+        Arc::Mended=>"sheet-role-mended",Arc::Owed=>"sheet-role-owed",Arc::OneSided=>"sheet-role-one-sided",
+        Arc::Steadfast=>"sheet-role-companion",Arc::Brief=>"sheet-role-acquaintance",
+    }
+}
 fn days(from:u32,to:u32)->String {if from==to {format!("day {from}")} else {format!("days {from}–{to}")}}
 
 impl Ref {
@@ -136,22 +144,28 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    /// The people who mattered to someone, as a block of their sheet: the drawing, a row
-    /// for each of the weightiest ties, and the groups they were of.
-    pub(super) fn ties_of(&self,id:PlayerId)->String {
+    /// The people who mattered to someone, as a section of their sheet: the sentence that heads it, how many mattered, and under it
+    /// the drawing, a row for each marriage and for each of the weightiest ties, and the groups they were of. A row names the
+    /// person once, with the sort of tie they were as a badge, the arc in a sentence, and what made it as chips.
+    pub(super) fn ties_section(&self,id:PlayerId)->Option<(String,usize,String)> {
         let saved=self.saved;let world=&saved.world;
         let mattered=self.ties().of(world,id);
-        let mut marriage=Facts::default();
-        for bond in world.marriages.iter().filter(|bond|bond.other(id).is_some()) {
-            let spouse=self.mention(Ref::Player(bond.other(id).expect("own marriage names person")));
-            let began=format!("from day {}",bond.began.day());
-            let ended=bond.ended.map_or(String::new(),|(at,reason)|format!(", ended day {} by {}",at.day(),match reason {a2_protocol::MarriageEnd::Death=>"death",a2_protocol::MarriageEnd::Separation=>"separation"}));
-            marriage=marriage.add(if bond.ended.is_some() {"Previous marriage"} else {"Married to"},format!("{spouse}, {began}{ended}"));
-        }
-        let married=marriage.rows();
+        // A marriage is a row of its own, first, and its spouse is not told again among the ties.
+        let mut spouses=Vec::new();
+        let rows:Vec<Value>=world.marriages.iter().filter_map(|bond|{
+            let spouse=bond.other(id)?;
+            spouses.push(spouse);
+            let began=("{began}",bond.began.day().to_string());
+            let (role,said)=match bond.ended {
+                None=>(self.say_plain("sheet-role-spouse",&[]),self.say_plain("sheet-marriage",&[began])),
+                Some((at,a2_protocol::MarriageEnd::Death))=>(self.say_plain("sheet-role-former-spouse",&[]),self.say_plain("sheet-marriage-widowed",&[began,("{ended}",at.day().to_string())])),
+                Some((at,a2_protocol::MarriageEnd::Separation))=>(self.say_plain("sheet-role-former-spouse",&[]),self.say_plain("sheet-marriage-parted",&[began,("{ended}",at.day().to_string())])),
+            };
+            Some(context! {who=>html(self.mention(Ref::Player(spouse))),role,arc=>"married",tags=>Vec::<String>::new(),told=>said,chips=>html(String::new())})
+        }).collect();
         let standings=ties::standings(world,id);
         let told_ties=self.told_ties(id,&mattered);
-        let told:Vec<_>=told_ties.iter().map(|(tie,tale)| {
+        let told:Vec<_>=told_ties.iter().filter(|(tie,_)|!spouses.contains(&tie.other)).map(|(tie,tale)| {
             let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
             let mut tags=Vec::new();
             if standing.is_some_and(|standing|standing.friend) {tags.push(self.say_plain("tie-friend",&[]));}
@@ -164,10 +178,10 @@ impl<'a> Ctx<'a> {
             let evidence:Vec<EventId>=tie.passed.iter().take(PASSED).flat_map(|passed|[passed.first,passed.last]).collect();
             let mut chips=self.work_chips(&evidence);
             for fight in tie.fights.iter().take(2) {chips.push_str(&self.mention(Ref::Fight(*fight)));}
-            context! {who=>html(self.mention(Ref::Player(tie.other))),tags,told=>html(self.told(&tale.told.text,&tale.told.mentions)),arc=>tale.arc.name(),chips=>html(chips)}
+            context! {who=>html(self.mention(Ref::Player(tie.other))),role=>self.say_plain(role_template(tale.arc),&[]),arc=>tale.arc.name(),tags,told=>html(self.told(&tale.told.text,&tale.told.mentions)),chips=>html(chips)}
         }).collect();
         let known=standings.iter().filter(|(_,standing)|standing.familiarity>0).count();
-        let by_sight=known.saturating_sub(told.len());
+        let by_sight=known.saturating_sub(told.len()+rows.len());
         // The groups they were of, each a link to its own sheet.
         let groups=self.groups();let mut of=Facts::default();
         let companies:Vec<String>=groups.companies.iter().filter(|company|company.members.contains(&id)).map(|company|self.meta(self.mention(Ref::company(company)),format!("({} hunts)",company.hunts.len()))).collect();
@@ -176,8 +190,18 @@ impl<'a> Ctx<'a> {
         if !homes.is_empty() {of=of.add("Lived at",homes.join(" · "));}
         let raids:Vec<String>=groups.raids.iter().filter(|company|company.mustered.contains(&id)).map(|company|self.mention(Ref::Raid(company.raid))).collect();
         if !raids.is_empty() {of=of.add("Mustered for",raids.join(" · "));}
-        if married.is_empty()&&mattered.is_empty()&&companies.is_empty()&&homes.is_empty()&&raids.is_empty() {return String::new();}
-        self.assets.render("ties-of.html",context! {marriage=>married,ties=>told,ego=>self.ego(id,&mattered),others=>if by_sight>0 {self.say_plain("tie-others",&[("{count}",by_sight.to_string())])} else {String::new()},groups=>of.rows()})
+        let in_groups=!companies.is_empty()||!homes.is_empty()||!raids.is_empty();
+        if rows.is_empty()&&told.is_empty()&&!in_groups {return None;}
+        // The sentence names the closest, spouse first, as the section's claim.
+        let mut closest:Vec<PlayerId>=Vec::new();
+        for other in spouses.iter().copied().chain(told_ties.iter().map(|(tie,_)|tie.other)) {if !closest.contains(&other) {closest.push(other);}}
+        let closest:Vec<String>=closest.into_iter().take(3).map(|other|self.label(Ref::Player(other))).collect();
+        let lead=if closest.is_empty() {self.say_plain("sheet-ties-groups",&[])} else {self.say_plain("sheet-ties-closest",&[("{names}",super::list_and(&closest))])};
+        let rows:Vec<Value>=rows.into_iter().chain(told).collect();
+        let count=if rows.is_empty() {companies.len()+homes.len()+raids.len()} else {rows.len()};
+        let ego=if rows.is_empty() {None} else {Some(self.ego(id,&mattered))};
+        let body=self.assets.render("ties-of.html",context! {ties=>rows,ego,others=>if by_sight>0 {self.say_plain("tie-others",&[("{count}",by_sight.to_string())])} else {String::new()},groups=>of.rows()});
+        Some((super::escape(&lead),count,body))
     }
 
     /// How their hunting stopped, where a death, a recorded wrong or still being together says so.

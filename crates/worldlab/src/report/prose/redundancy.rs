@@ -85,7 +85,16 @@ fn repetition(rendered:&Rendered,report:&mut Report) {
         let (mut by_lines,mut repeated)=(0usize,0usize);
         let (mut gazette_sentences,mut gazette_repeats)=(0usize,0usize);
         for surface in page_surfaces(rendered,tab).filter(|surface|surface.group!="masthead") {
-            let lines:Vec<&Block>=surface.blocks.iter().filter(|block|!is_heading(block)&&block.tag=="p"&&block.text.split_whitespace().count()>=4).collect();
+            // The gazette is a table of a day, a place and what was told: each row reads as the line it was before it was a row.
+            let rows:Vec<Block>=surface.blocks.iter().map(|block|{
+                let mut block=block.clone();
+                if surface.group=="gazette"&&block.tag=="tr" {
+                    let cells:Vec<&str>=block.text.splitn(3," | ").collect();
+                    if let [day,place,said]=cells[..] {if day.strip_prefix("Day ").is_some_and(|rest|rest.bytes().all(|digit|digit.is_ascii_digit())) {block.text=format!("{day}, {place}: {said}");block.tag="p".into();}}
+                }
+                block
+            }).collect();
+            let lines:Vec<&Block>=rows.iter().filter(|block|!is_heading(block)&&block.tag=="p"&&block.text.split_whitespace().count()>=4).collect();
             let shapes:Vec<String>=lines.iter().map(|block|text::skeleton(&strip_date(&block.text))).collect();
             neighbours+=shapes.windows(2).enumerate().filter(|(at,pair)|pair[0]==pair[1]&&lines[*at].text!=lines[*at+1].text).count();
             let mut seen=BTreeMap::<(String,Vec<String>),usize>::new();

@@ -27,7 +27,7 @@ fn whimsy_history_names_first_finders_tells_keepsake_origins_and_changes_nothing
     let ctx=context(&saved);
     // A person's sheet has no journal of firsts. What they were first to taste is a row of how they lived, with no count, and a place first stood in is not listed.
     let sheet_of=sheet(&ctx,Ref::Player(me));
-    let living=sheet_of.split("<h3>Living</h3>").nth(1).expect("the sheet says how they lived");
+    let living=super::section_of(&sheet_of,"living").expect("the sheet says how they lived");
     assert!(!sheet_of.contains("Journal of firsts")&&!sheet_of.contains("Stood in")&&!sheet_of.contains("Kept from"),"{sheet_of}");
     assert!(living.split("<dt>Tasted</dt><dd>").nth(1).expect("a first dish is a row of Living").split("</dd>").next().unwrap().contains(&format!("data-ref=\"{}\"",Ref::Kind(dish).key())));
     // The record of discoveries names the place and what was found, and nobody's being first.

@@ -266,11 +266,11 @@ impl<'a> Ctx<'a> {
         let chips:String=evidence.iter().filter(|event|self.works.of(**event).is_some()&&shown.insert(**event)).map(|event|self.mention(Ref::Work(*event))).collect();
         if chips.is_empty() {String::new()} else {self.fight_chips(chips)}
     }
-    /// Chips for the notable things of a shelf someone is first in, in the order they happened.
-    pub(super) fn works_of(&self,player:PlayerId,shelf:Shelf)->String {
+    /// The notable things of a shelf someone is first in, in the order they happened.
+    pub(super) fn works_of(&self,player:PlayerId,shelf:Shelf)->Vec<EventId> {
         let mut theirs:Vec<EventId>=self.works.works.iter().filter(|work|shelf.holds(work)&&self.chronicled(work.event).actors.first()==Some(&player)).map(|work|work.event).collect();
         theirs.sort();
-        self.work_chips(&theirs)
+        theirs
     }
 
     /// A notable work's tint follows its authored consequence, with dependence and

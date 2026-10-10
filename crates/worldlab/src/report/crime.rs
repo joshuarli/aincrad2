@@ -29,7 +29,7 @@ impl Tone {
 /// way into why it was done, the small facts after it, and how it ended. A name on the
 /// wanted list is no one act and has no event to ask about.
 fn row(ctx:&Ctx,day:Option<u32>,head:String,why:Option<EventId>,meta:Vec<String>,tone:Tone,outcome:&str)->Value {
-    let head=match why {Some(event)=>format!("{head} {}",ctx.mention(Ref::Why(event))),None=>head};
+    let head=match why.map(|event|ctx.why_mention(event)).filter(|link|!link.is_empty()) {Some(link)=>format!("{head} {link}"),None=>head};
     context! {day,head=>html(head),meta=>meta.into_iter().map(html).collect::<Vec<_>>(),tone=>tone.name(),outcome}
 }
 /// A list's rows, and how many more acts there were than are shown.
