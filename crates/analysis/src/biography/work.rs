@@ -85,7 +85,11 @@ impl Context<'_> {
     fn fact(&self,fact:Option<Told>)->Told {fact.map_or_else(Told::default,|fact|self.template("biography-fact-lead",&[("{fact}",fact)]))}
     fn last_day(&self,player:PlayerId)->SimTime {match self.world.players[player.index()].life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at}}
     pub(super) fn chapter(&self,from:SimTime,to:SimTime,frame:&'static str,values:Vec<(&'static str,Told)>,theme:Theme,score:i64,role:Role)->Candidate {
-        Candidate {line:self.tallied(from,to,frame,values),theme,score,mandatory:false,role}
+        // What a frame of a working life is when lives are compared: the frame and the place it is about.
+        let place=values.iter().find_map(|(_,value)|value.mentions.iter().find_map(|mention|match mention.entity {Entity::Location(place)=>Some(place.0),_=>None}));
+        let mut line=self.tallied(from,to,frame,values);
+        line.repeat=format!("{frame}|{place:?}");
+        Candidate {line,theme,score,mandatory:false,role}
     }
     /// Every line a working life could be told in: the frames of the field and the town, the water or
     /// the bench for whoever took one up as a trade, and where they slept and what they did with a

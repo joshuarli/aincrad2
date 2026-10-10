@@ -68,10 +68,11 @@ impl BiographyIndex {
         let context=Context {world,content,templates,events:&events,stories,promoted,causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
         let repeats=Repeats::of(&lives);
+        let mut used=BTreeMap::<String,i64>::new();
         let mut players=Vec::with_capacity(lives.len());let mut starts=Vec::with_capacity(lives.len());
         for (index,life) in lives.into_iter().enumerate() {
             let player=PlayerId(u32::try_from(index).expect("player ID fits"));
-            let joined=context.join_caused(context.choose(player,context.merged(life),&repeats));
+            let joined=context.join_caused(context.choose(player,context.merged(life),&repeats,&mut used));
             // A feeling is told once. A line that tells one reaction and nothing else gives way to the line the reaction is read beside,
             // and where no line is by, it stands; a feeling the life tells elsewhere in its own words is not told again.
             let alone=|line:&BiographyLine|line.evidence.len()==1&&!line.tally&&context.lead(line).is_some_and(|event|context.is_reaction(event));
@@ -337,7 +338,7 @@ impl Context<'_> {
     /// every event that put something at stake and is not told one by one. A life with nothing
     /// above the floor is told plainly, and nothing is added to fill spare space. The booleans mark
     /// the turns that cut a life into chapters.
-    fn choose(&self,player:PlayerId,candidates:Vec<Candidate>,repeats:&Repeats)->Vec<(BiographyLine,bool)> {
+    fn choose(&self,player:PlayerId,candidates:Vec<Candidate>,repeats:&Repeats,used:&mut BTreeMap<String,i64>)->Vec<(BiographyLine,bool)> {
         let (mut events,others):(Vec<_>,Vec<_>)=candidates.into_iter().partition(|candidate|candidate.role==Role::Event);
         // A death the story program told with its circumstances is told so, and not twice; a line of a fight that rests on the death is the same fact again.
         if let Life::Dead {event:death,..}=self.world.players[player.index()].life {
@@ -365,9 +366,11 @@ impl Context<'_> {
         let counted:Vec<Candidate>=kept.iter().filter_map(|at|events[*at].take_if(|candidate|self.owed(candidate))).collect();
         let rest=(!counted.is_empty()).then(||(self.rest(&counted),false));
         // The working life: the most telling frame of how they got by, and where there is none and nothing else is told, the plainest fact about the whole life.
-        let working=others.iter().filter(|candidate|candidate.role==Role::Working).max_by_key(|candidate|(candidate.score,std::cmp::Reverse(candidate.line.kind)));
+        // A frame already told to earlier lives about the same place counts for a little less, so that a world is told several ways of getting by.
+        let worth=|candidate:&&Candidate|(candidate.score-weigh::WORKING_REPEAT*used.get(&candidate.line.repeat).copied().unwrap_or(0).min(weigh::WORKING_REPEAT_CAP),std::cmp::Reverse(candidate.line.kind));
+        let working=others.iter().filter(|candidate|candidate.role==Role::Working).max_by_key(worth);
         let working=working.or_else(||if out.is_empty() {others.iter().filter(|candidate|candidate.role==Role::Filler).max_by_key(|candidate|(candidate.score,std::cmp::Reverse(candidate.line.kind)))} else {None});
-        if let Some(working)=working {out.push((working.line.line.clone(),false));}
+        if let Some(working)=working {*used.entry(working.line.repeat.clone()).or_default()+=1;out.push((working.line.line.clone(),false));}
         // A life with something recorded and nothing above the floor still says its best.
         if out.is_empty() {
             if let Some(at)=(0..events.len()).filter(|at|events[*at].is_some()).max_by_key(|at|(entries[*at].parts.total(),std::cmp::Reverse(entries[*at].order))) {

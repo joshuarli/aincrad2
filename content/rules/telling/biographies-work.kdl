@@ -15,18 +15,25 @@ template "biography-fact-lead" {
 template "biography-work-field" {
     text "Hunted {place} more than anywhere, most often beside {other}{clauses}."
 }
+template "biography-work-field-2" { text "Fought most in {place}, and most often beside {other}{clauses}." }
+template "biography-work-field-3" { text "{place} was where they hunted, with {other} beside them more than anyone{clauses}." }
 template "biography-work-field-alone" {
     text "Hunted {place} more than anywhere, and never beside anyone{clauses}."
 }
+template "biography-work-field-alone-2" { text "Fought most in {place}, and always on their own{clauses}." }
+template "biography-work-field-alone-3" { text "Went out to {place} more than anywhere and went alone{clauses}." }
 template "biography-work-field-most" {
     text "Won more fights than anyone else in the world, most of them in {place}{clauses}."
 }
+template "biography-work-field-most-2" { text "No one in the world won more fights, and most of theirs were in {place}{clauses}." }
 template "biography-work-field-pair" {
     text "Went out to {place} beside {other} more often than without{clauses}."
 }
+template "biography-work-field-pair-2" { text "More often than not they went to {place} with {other}{clauses}." }
 template "biography-work-field-ran" {
     text "Ran from more fights than were won, most of them in {place}{clauses}."
 }
+template "biography-work-field-ran-2" { text "Left more fights than they won, most of them in {place}{clauses}." }
 template "biography-work-field-stood" {
     text "Hunted {place} and never once ran from a fight{clauses}."
 }
@@ -40,6 +47,7 @@ template "biography-work-field-kept-3" { text "Their hunting was all in {place}{
 template "biography-work-field-roamed" {
     text "Hunted wherever the hunting was, {place} a little more than the rest{clauses}."
 }
+template "biography-work-field-roamed-2" { text "Hunted all over, a little more in {place} than elsewhere{clauses}." }
 template "biography-work-won" {
     text "one fight won"
     many "{count} fights won"
@@ -53,12 +61,17 @@ template "biography-work-talk" {
 }
 template "biography-work-talk-2" { text "Spent their talk in {place}, mostly with {other}{clauses}." }
 template "biography-work-talk-3" { text "Talked most in {place}, and most with {other}{clauses}." }
+template "biography-work-talk-4" { text "Passed their days talking in {place}, above all with {other}{clauses}." }
+template "biography-work-talk-5" { text "In {place} they talked to {other} more than to anyone{clauses}." }
+template "biography-work-talk-6" { text "Their conversation was in {place}, and it was mostly {other}{clauses}." }
 template "biography-work-talk-most" {
     text "Talked more than anyone else in the world, mostly in {place} and mostly with {other}{clauses}."
 }
+template "biography-work-talk-most-2" { text "Nobody in the world talked as much, and most of it was in {place}, with {other}{clauses}." }
 template "biography-work-talk-pair" {
     text "Had more to say to {other} than to everyone else together, in {place}{clauses}."
 }
+template "biography-work-talk-pair-2" { text "Said more to {other} in {place} than to all the rest together{clauses}." }
 template "biography-work-talk-kept" {
     text "Never talked anywhere but {place}, and most with {other}{clauses}."
 }
@@ -69,17 +82,26 @@ template "biography-work-talk-dealer" {
 }
 template "biography-work-talk-dealer-2" { text "Did most of their dealing in {place}, with {partner}{clauses}." }
 template "biography-work-talk-dealer-3" { text "Dealt in {place}, chiefly with {partner}{clauses}." }
+template "biography-work-talk-dealer-4" { text "Traded words and goods in {place}, chiefly with {partner}{clauses}." }
+template "biography-work-talk-dealer-5" { text "Of all the people they dealt with in {place}, most were {partner}{clauses}." }
+template "biography-work-talk-dealer-6" { text "Their bargains were struck in {place}, and most of them with {partner}{clauses}." }
+template "biography-work-talk-dealer-7" { text "Made their deals in {place}, more with {partner} than with anyone{clauses}." }
+template "biography-work-talk-dealer-8" { text "Business in {place} meant {partner}, above all{clauses}." }
 template "biography-work-talk-seller" {
     text "Sold what they knew in {place}, most of it to {buyer}{clauses}."
 }
 template "biography-work-talk-seller-2" { text "Passed on what they knew in {place}, most of it to {buyer}{clauses}." }
 template "biography-work-talk-seller-3" { text "Their knowledge sold in {place}, mostly to {buyer}{clauses}." }
+template "biography-work-talk-seller-4" { text "Sold what they knew to {buyer} above all, in {place}{clauses}." }
+template "biography-work-talk-seller-5" { text "In {place} they sold what they knew, and {buyer} bought most of it{clauses}." }
 template "biography-work-talk-writer" {
     text "Wrote down what they knew, and talked it over in {place}, most often with {other}{clauses}."
 }
+template "biography-work-talk-writer-2" { text "Put what they knew in writing, and went over it in {place}, most often with {other}{clauses}." }
 template "biography-work-talk-only" {
     text "Never won a fight, and lived by talk in {place}, most of it with {other}{clauses}."
 }
+template "biography-work-talk-only-2" { text "Won no fights; their days went on talk in {place}, mostly with {other}{clauses}." }
 template "biography-work-talks" {
     text "one conversation"
     many "{count} conversations"

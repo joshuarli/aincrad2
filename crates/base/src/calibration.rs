@@ -1929,6 +1929,10 @@ pub mod highlights {
     /// vignette is told in full to whoever came on it first and fades in the lives that follow.
     pub const REPEAT_DISCOUNT: i32 = 150;
     pub const REPEAT_CAP: i32 = 4;
+    /// Taken off a frame of the working life for each earlier life that was told that frame about the same place, so that a
+    /// world is not told the same few ways of getting by; in the unit of a frame's own weights, which differ by a few.
+    pub const WORKING_REPEAT: i64 = 2;
+    pub const WORKING_REPEAT_CAP: i64 = 6;
     /// Taken off a line about where someone slept, a way of life or a pastime: bookkeeping, told only where nothing else is.
     pub const TRIVIA_PENALTY: i32 = 600;
     /// A felt clause is built only from the person's own recorded event this many minutes before and after the line's event.

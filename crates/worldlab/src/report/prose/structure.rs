@@ -121,7 +121,7 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     let mut life=Vec::<Sentence>::new();let mut ties=Vec::<Sentence>::new();let mut chaptered=Vec::<Sentence>::new();
     let (mut told_lives,mut doubled)=(0usize,0usize);
     let mut holders=BTreeMap::<String,usize>::new();
-    let mut shapes=BTreeSet::<String>::new();
+    let mut shapes=BTreeSet::<String>::new();let mut shape_counts=BTreeMap::<String,usize>::new();
     let mut biography_lines=0usize;
     let mut told_texts=hashbrown::HashSet::<(PlayerId,String)>::new();
     // What each person's life and ties tell, by event, for the recall of the notable.
@@ -145,7 +145,7 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
                     life.push(Sentence {text:line.text.clone(),evidence:line.tally||!line.evidence.is_empty()});
                     // A line that tells a wedding, a death or another event that put something at stake is as alike across lives as the world is.
                     if !tells_stakes(&line.evidence) {mine.insert(text::masked(&line.text));}
-                    if !tells_stakes(&line.evidence) {shapes.insert(shape(&line.text,&line.mentions));biography_lines+=1;}
+                    if !tells_stakes(&line.evidence) {*shape_counts.entry(shape(&line.text,&line.mentions)).or_default()+=1;shapes.insert(shape(&line.text,&line.mentions));biography_lines+=1;}
                     chars+=line.text.chars().count();sentences+=1;highlights+=usize::from(!line.tally);
                     if let Some(felt)=line.felt {
                         felt_total+=1;
@@ -217,6 +217,7 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     for chapter in chapters(&tab,&scores) {for paragraph in &chapter.paragraphs {chaptered.push(Sentence {text:plain(&rich(&ctx,&paragraph.text)),evidence:paragraph.counts||!paragraph.evidence.is_empty()});}}
     let mut found=BTreeMap::new();
     for sentence in life.iter().chain(&ties).chain(&chaptered) {defects(&sentence.text,&mut found);}
+    for (name,(hits,example)) in &found {report.notes.push(format!("told-sentence defect, {name} ({hits}): {}",example.as_deref().unwrap_or_default()));}
     // Every event of the chronicle in its kind's words, which the page tells wherever it opens one.
     let chronicle_found=chronicle_defects(world);
     let evidence_missing=life.iter().chain(&ties).chain(&chaptered).filter(|sentence|!sentence.evidence).count();
@@ -271,6 +272,11 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     let mut lost:Vec<(String,usize)>=lost_kinds.into_iter().collect();
     lost.sort_by_key(|(name,count)|(std::cmp::Reverse(*count),name.clone()));
     if !lost.is_empty() {report.notes.push(format!("notable events no life, tie or outing tells, by kind: {}",lost.iter().take(8).map(|(name,count)|format!("{name} {count}")).collect::<Vec<_>>().join(", ")));}
+
+    // The shapes most lives share, which are the first to give more than one wording.
+    let mut repeated:Vec<(&String,&usize)>=shape_counts.iter().filter(|(_,count)|**count>1).collect();
+    repeated.sort_by_key(|(shape,count)|(std::cmp::Reverse(**count),shape.as_str()));
+    if !repeated.is_empty() {report.notes.push(format!("life-line shapes told most, outside those that tell a stake: {}",repeated.iter().take(6).map(|(shape,count)|format!("{count}× {:?}",shape.chars().take(70).collect::<String>())).collect::<Vec<_>>().join("; ")));}
 
     let players=world.players.len();
     let all=|row:Row,cell:Cell|row.value("world",cell);
