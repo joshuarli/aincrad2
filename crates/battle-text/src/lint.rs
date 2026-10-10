@@ -134,6 +134,8 @@ fn entities(source: Source<'_>, sentence: &Sentence, within: std::ops::Range<usi
                 let before = text[..span.range.start].trim_end().rsplit(' ').next().unwrap_or("");
                 (if number(before) { Class::They } else { Class::It }, Entity::Kind(species))
             }
+            // A technique's verb stands in the verb's place ("finished the wolf"); it is not a thing in the sentence.
+            Mention::Ability(_) if sentence.verb.as_deref() == Some(&text[span.range.clone()]) => continue,
             Mention::Equipment { .. } | Mention::Ability(_) => (Class::It, Entity::Technique(format!("{:?}", span.mention))),
             Mention::Part { .. } => (Class::It, Entity::Part(format!("{:?}", span.mention))),
             _ => continue,
@@ -176,9 +178,17 @@ fn words(text: &str) -> Vec<(usize, usize, String)> {
     out
 }
 
-fn stems(text: &str) -> HashSet<String> {
-    const SMALL: [&str; 24] = ["that", "this", "with", "from", "into", "have", "their", "there", "were", "when", "then", "than", "them", "they", "what", "been", "will", "would", "could", "about", "again", "still", "only", "just"];
-    words(text).into_iter().map(|(_, _, word)| word.trim_end_matches("'s").to_owned()).filter(|word| word.len() >= 4 && !SMALL.contains(&word.as_str())).collect()
+/// The people and parts a sentence is about.
+fn named_things(sentence: &Sentence) -> HashSet<String> {
+    sentence.spans.iter().filter(|span| matches!(span.mention, Mention::Combatant(_) | Mention::Species(_) | Mention::Part { .. })).map(|span| format!("{:?}", span.mention)).collect()
+}
+
+/// The words a sentence says besides the things it names: what two sentences say alike once
+/// their people, parts, figures and techniques are set aside.
+fn stems(sentence: &Sentence) -> HashSet<String> {
+    const SMALL: [&str; 30] = ["first", "second", "third", "fourth", "fifth", "sixth", "that", "this", "with", "from", "into", "have", "their", "there", "were", "when", "then", "than", "them", "they", "what", "been", "will", "would", "could", "about", "again", "still", "only", "just"];
+    words(&sentence.text).into_iter().filter(|(from, to, _)| !sentence.spans.iter().any(|span| span.range.start < *to && *from < span.range.end))
+        .map(|(_, _, word)| word.trim_end_matches("'s").to_owned()).filter(|word| word.len() >= 4 && !SMALL.contains(&word.as_str())).collect()
 }
 
 /// The stretches of a text between its full stops: a pronoun looks for what it stands for in its own.
@@ -241,11 +251,14 @@ pub fn findings(source: Source<'_>, full: &Narration, headline: &Narration) -> F
         grammar_findings(sentence, &mut out);
         let gauge_figures = sentence.spans.iter().any(|span| matches!(span.mention, Mention::Gauge(_))) && sentence.text.chars().any(|c| c.is_ascii_digit());
         if only_gauges(source, sentence) || gauge_figures { out.gauge_prose.push(format!("`{}`", skeleton(sentence)) + &origin(sentence)); }
-        let content = stems(&sentence.text);
+        let content = stems(sentence);
         if let Some((before, earlier)) = &previous {
             let shared = content.intersection(earlier).count();
             let smaller = content.len().min(earlier.len());
-            if smaller >= 3 && shared * 10 >= smaller * 7 { out.restated.push(format!("`{}` after `{}`", skeleton(sentence), skeleton(before)) + &origin(sentence)); }
+            // Saying the same kind of thing about someone else is the skeleton share's concern; restating is saying it of the same people.
+            let (named, earlier_named) = (named_things(sentence), named_things(before));
+            let same_subjects = named == earlier_named;
+            if smaller >= 3 && shared * 10 >= smaller * 7 && same_subjects { out.restated.push(format!("`{}` after `{}`", skeleton(sentence), skeleton(before)) + &origin(sentence)); }
         }
         previous = Some((sentence, content));
     }

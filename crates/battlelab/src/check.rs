@@ -49,6 +49,7 @@ pub fn suites() -> Vec<Suite> {
         Suite { name: "narration-fallbacks", full_only: false, run: crate::prose::fallbacks },
         Suite { name: "narration-duels", full_only: false, run: crate::prose::mirror_duels },
         Suite { name: "narration-quality", full_only: false, run: crate::prose::quality },
+        Suite { name: "narration-reads-well", full_only: false, run: crate::prose::reads_well },
         Suite { name: "recorder-cost", full_only: true, run: recorder_cost },
     ]
 }

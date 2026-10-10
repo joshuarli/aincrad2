@@ -197,7 +197,7 @@ fn tells(text: &str, spans: &mut Vec<Span>, about: ActorId, mention: Mention) {
 /// Ticks between two minor exchanges beyond which they are not one stretch of fighting, and the
 /// most of them one sentence will gather.
 const RUN_GAP: u32 = 40;
-const RUN_LENGTH: usize = 8;
+const RUN_LENGTH: usize = 16;
 /// Fewest exchanges that are told as a stretch of fighting.
 const RUN_WORTH: usize = 5;
 
@@ -1068,14 +1068,19 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let mut run: Vec<u32> = Vec::new();
                 // Blows folded into no sentence of their own, which ride with the next sentence told.
                 let mut carry: Vec<EventId> = Vec::new();
+                // Who took heart or lost it in the deed told last, when the sentence just before was a deed.
+                let mut last_morale: Option<(&[ActorId], &[ActorId])> = None;
                 let (chorus, absorbed) = self.choruses();
                 for beat in reading.order.iter().filter(|id| !absorbed.contains(*id)).map(|id| chorus.get(id).unwrap_or(&reading.beats[*id as usize])) {
                     let before = sentences.len();
                     if beat.key == "speech-act" && beat.storylet.is_none() && let (Some(actor), Some(ability)) = (beat.features.actor, beat.features.ability) {
                         let call = (ability, reading.source.side(actor), beat.features.target);
-                        if self.called.contains(&call) { continue; }
+                        if self.called.contains(&call) { carry.extend(beat.evidence.iter().copied()); continue; }
                         self.called.push(call);
                     }
+                    // The same people moved the same way by the next deed is one change of heart, not two.
+                    let morale = (beat.key == "deed" && beat.storylet.is_none() && (!beat.features.uplifted.is_empty() || !beat.features.unnerved.is_empty())).then_some((&beat.features.uplifted[..], &beat.features.unnerved[..]));
+                    if morale.is_some() && morale == last_morale { carry.extend(beat.evidence.iter().copied()); continue; }
                     // A move of several blows is told whole, where its first blow stands.
                     if let Some(first) = beat.sweep {
                         if first == beat.id { self.flush_run(&mut run, &mut carry, &mut sentences); self.sweep_sentences(beat, text.line_threshold, &mut sentences); }
@@ -1088,6 +1093,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
                         if beat.key == "battle-ended" { self.recall(beat, false, &mut sentences); }
                         self.beat_sentences(beat, text.line_threshold, &mut sentences);
                     }
+                    if sentences.len() > before { last_morale = morale; }
+                    // A moment with weight that no wording told (the morale a rally moved, when the rally has its own line) rides with what follows.
+                    else if beat.sweep.is_none() && beat.significance >= text.line_threshold && run.is_empty() { carry.extend(beat.evidence.iter().copied()); }
                     // What was folded rides with the first sentence told after it.
                     if sentences.len() > before && !carry.is_empty() { let first = &mut sentences[before]; first.evidence.append(&mut carry); }
                 }

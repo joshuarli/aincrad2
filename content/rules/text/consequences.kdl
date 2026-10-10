@@ -230,13 +230,15 @@ phrase "weapon-drawn" {
 weight "anatomy-changed" 400
 weight "anatomy-observed" 0
 phrase "anatomy-changed" {
-    text "{actor} had {live-heads} and {live-eyes} left; {working-heads} and {working-eyes} still worked."
+    text "{actor} was down to {live-heads} and {live-eyes}, with {working-heads} and {working-eyes} in working order."
 }
 phrase "anatomy-observed" {
     text "{actor}'s condition was apparent."
 }
 phrase "anatomy-changed" when="sight=false" claims="blinded" {
     text "{actor} could not see."
+    text "The room went dark for {actor}."
+    text "{actor} could see nothing now."
 }
 phrase "anatomy-observed" when="sight=false" claims="blinded" {
     text "{actor} could not see."

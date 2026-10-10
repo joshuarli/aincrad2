@@ -98,6 +98,14 @@ pub const FEINT_CATCHES: u64 = 300;
 /// The narration-quality corpus: this many seeded fights, from seed 1, of the first cell of each scenario.
 pub const QUALITY_SEEDS: u64 = 50;
 pub const QUALITY_SCENARIOS: [&str; 4] = ["duel-mirror", "party-3v3-wolves", "party-vs-kobolds", "party-leader-death"];
+/// Seeded fights, from seed 1, of each standard scenario the narration lint reads.
+pub const LINT_SEEDS: u64 = 10;
+/// A fight of at least this many full-tier sentences may have no one sentence shape above
+/// `SKELETON_SHARE` permille of them.
+pub const SKELETON_MIN_SENTENCES: usize = 16;
+pub const SKELETON_SHARE: usize = 150;
+/// Fights in a thousand allowed to hold a sentence that says nearly what the one before it said.
+pub const RESTATING_FIGHTS: u64 = 50;
 /// Five-word runs of a full-tier narration that an earlier sentence of the same fight already used, permille over the corpus.
 pub const ECHOED_RUNS: u64 = 150;
 /// Verbs for a landed blow, of all the pack offers, that the corpus must reach.

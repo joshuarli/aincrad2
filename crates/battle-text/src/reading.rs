@@ -679,11 +679,11 @@ impl<'a> Reading<'a> {
 }
 
 /// Whether a change in a body's heads and eyes (live heads, working heads, live eyes, working eyes,
-/// sight) is news. A head or an eye lost is, and sight lost is; whether the one head or the two eyes
-/// of an ordinary body still work is not, since there is nothing else they could be, and sight
-/// coming back is not told as a loss.
+/// sight) is news. Sight lost is. A head or an eye lost is told by the part that was destroyed or
+/// severed, and how many of the rest work is a count nobody listening needs, so neither is repeated
+/// here; sight coming back is not told as a loss.
 fn anatomy_matters(before: (u8, u8, u8, u8, bool), now: (u8, u8, u8, u8, bool)) -> bool {
-    before.0 > now.0 || before.2 > now.2 || (before.4 && !now.4) || (now.0 > 1 && before.1 != now.1) || (now.2 > 2 && before.3 != now.3)
+    before.4 && !now.4
 }
 
 /// For each event of the log, whether it lays a status again on someone still under it.

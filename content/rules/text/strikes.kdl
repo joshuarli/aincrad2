@@ -387,7 +387,7 @@ phrase "attack-resolved" when="channel=slash severity=grave part-tag=limb" {
 }
 phrase "attack-resolved" when="channel=slash severity=serious part-tag=torso" {
     text "{attacker} opened a long cut across {victim}'s body for {damage}."
-    text "{attacker}'s {weapon} laid {victim}'s side open for {damage}."
+    text "{attacker}'s {weapon} swung wide and found {victim}'s ribs for {damage}."
     text "{attacker} {verb} {victim}'s {part} for {damage}; {victim} folded an arm over the place."
     text "{attacker}'s edge crossed {victim}'s ribs and left the ribs showing: {damage}."
 }
@@ -396,7 +396,7 @@ phrase "attack-resolved" when="channel=slash severity=grave part-tag=torso" {
     text "{attacker} {verb} {victim}'s {part} for {damage}; what came out of the wound was not only blood."
 }
 phrase "attack-resolved" when="channel=slash severity=serious part-tag=head" {
-    text "{attacker}'s edge laid {victim}'s scalp open for {damage}; blood ran into {victim.their} eyes."
+    text "{attacker}'s edge split {victim}'s scalp for {damage}; blood ran into {victim.their} eyes."
     text "{attacker} {verb} {victim}'s {part} for {damage}; half {victim.their} face was red at once."
     text "{attacker}'s cut took {victim} across the brow for {damage}; {victim.they} fought on with blood across the brow."
 }
@@ -607,7 +607,7 @@ phrase "attack-resolved" when="finisher=true killed=true desperate=true" {
     text "{attacker} {verb} {victim} for {damage}. The end had been coming for some time."
     text "{attacker} {verb} {victim}, who had nothing left to stop the blow with."
     text "{attacker} ended the fight: one more blow to the {part}, and {victim} was still."
-    text "{attacker}'s {ability} {verb} {victim} for {damage}; {victim.they} had nothing left to stop the blow with."
+    text "{attacker}'s {ability} {verb} {victim} for {damage}, with nothing left to stop the blow."
     text "{attacker} ended the fight with the {ability}: {damage}. {victim} was still."
     text "{attacker}'s {ability} {verb} {victim}, who had nothing left to stop the blow with."
 }

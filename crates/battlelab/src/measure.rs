@@ -25,8 +25,11 @@ pub struct Measure {
     pub gauge_only: usize,
     /// The share, permille, of a fight's sentences that have its commonest skeleton, per fight.
     pub skeleton_share: Vec<usize>,
+    /// The same, for the fights long enough that one shape in every few sentences is a pattern.
+    pub long_skeleton_share: Vec<usize>,
     pub found: Findings,
     pub fights_with_findings: u64,
+    pub fights_restating: u64,
     pub commonest: Vec<(String, usize)>,
 }
 
@@ -49,9 +52,11 @@ pub fn run(lab: &Lab, name: &str, seeds: std::ops::RangeInclusive<u64>) -> Resul
         measure.gauge_only += full.sentences.iter().filter(|sentence| lint::only_gauges(source, sentence)).count();
         let (skeleton, count) = lint::commonest_skeleton(&full);
         measure.skeleton_share.push(count * 1000 / full.sentences.len().max(1));
+        if full.sentences.len() >= crate::bounds::SKELETON_MIN_SENTENCES { measure.long_skeleton_share.push(count * 1000 / full.sentences.len()); }
         *skeletons.entry(skeleton).or_default() += count;
         let found = lint::findings(source, &full, &headline);
         if !found.is_empty() { measure.fights_with_findings += 1; }
+        if !found.restated.is_empty() { measure.fights_restating += 1; }
         measure.found.unresolved.extend(found.unresolved);
         measure.found.ambiguous.extend(found.ambiguous);
         measure.found.gauge_prose.extend(found.gauge_prose);

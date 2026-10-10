@@ -110,10 +110,15 @@ phrase "deed" when="deed=abandoned heartening=true unnerving=true" {
 phrase "deed" when="deed=rallied" {
     text "{actor}'s words put heart back into {target}."
     text "{target} took heart from what {actor} said."
+    text "{actor} called to {target}, and {target} steadied."
+    text "A word from {actor} was enough to settle {target}."
+    text "{target} steadied at {actor}'s word."
 }
 phrase "deed" when="deed=taunted" {
     text "{actor}'s words shook {target}."
     text "{target} could not let {actor}'s jeers go."
+    text "{actor} jeered at {target}, and the jeer went home."
+    text "{target} heard {actor}'s taunt and lost the thread of the fight."
 }
 phrase "deed" when="deed=switched" {
     text "{actor} struck into the opening the switch had made."
