@@ -690,6 +690,8 @@ impl<'a> Ctx<'a> {
             let Some(target)=next else {break;};
             self.writing.set(Some(target));
             let mut entry=self.entry(target);let key=target.key();
+            // What the page's policy leaves of a sheet is what it is.
+            entry.body=super::cards::apply(&entry.body,&super::cards::Policy {subject:Some(&key),chips:super::cards::ChipReach::Sheet});
             let mut folded=None;
             // A sheet that is only its lede, under a tooltip that would be that same lede, is no sheet: the tooltip
             // says it, and a click on a mention pins the tooltip.
@@ -698,21 +700,18 @@ impl<'a> Ctx<'a> {
                 entry.body=String::new();
                 entry.attrs.push_str(&self.data("only","tip"));
             } else if let Some(parent)=self.fold_parent_of(target) {
-                // The tooltip is the term's opening line; the rest of its sheet goes where the term belongs.
-                // Its opening line is the tooltip, which the sheet it is folded into shows beside the term, so it is not said twice.
-                let said_by_tip=entry.tip.is_empty();
-                // A lede that links is kept in the sheet, for the links.
-                let rest=if said_by_tip {first_lede(&entry.body).map(|lede|{
+                // The tooltip is the term's opening line; the rest of its sheet goes where the term belongs. The sheet it is folded
+                // into shows the opening line beside the term, so it is not said twice, except where it links.
+                let rest=if entry.tip.is_empty() {first_lede(&entry.body).map(|lede|{
                     entry.tip=super::prose::plain(lede).trim().to_owned();
                     if lede.contains(" data-term=")||lede.contains(" data-ref=") {entry.body.clone()} else {entry.body.split_once("</p>").map_or("",|(_,rest)|rest).to_owned()}
                 })} else {None};
-                let body=super::cards::apply(rest.as_deref().unwrap_or(&entry.body),&super::cards::Policy {subject:Some(&key),chips:super::cards::ChipReach::Sheet});
-                folded=Some((parent,super::folds::Fold {key:key.clone(),title:entry.title.clone(),eyebrow:entry.eyebrow.clone(),body}));
+                folded=Some((parent,super::folds::Fold {key:key.clone(),title:entry.title.clone(),eyebrow:entry.eyebrow.clone(),body:rest.unwrap_or_else(||entry.body.clone())}));
                 entry.body=String::new();
                 entry.attrs.push_str(&self.data("parent",parent.key()));
             }
             let head=self.assets.render_inline("entry-head.html",&[("key",&key),("eyebrow",&entry.eyebrow),("title",&entry.title),("kind",entry.kind),("tip",&entry.tip),("attrs",&entry.attrs)]);
-            let body=super::cards::apply(&entry.body,&super::cards::Policy {subject:Some(&key),chips:super::cards::ChipReach::Sheet});
+            let body=entry.body;
             let mut library=self.library.borrow_mut();
             if let Some((parent,fold))=folded {
                 let parent_key=parent.key();

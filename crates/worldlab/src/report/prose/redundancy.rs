@@ -222,6 +222,30 @@ fn links(rendered:&Rendered,report:&mut Report) {
     if !worst_blocks.is_empty() {report.notes.push(format!("repeated links, by surface and block:\n{}",worst_blocks.iter().take(12).map(|((group,tag,class),count)|format!("  {count:6}  {group} · {tag}.{class}")).collect::<Vec<_>>().join("\n")));}
 }
 
+/// Rows of a sheet's grid of facts whose words are the opening line's.
+fn rows(rendered:&Rendered,report:&mut Report) {
+    let (mut held,mut restated)=(0usize,0usize);
+    let mut examples=Vec::<String>::new();
+    for surface in rendered.surfaces.iter().filter(|surface|surface.tab==LIBRARY) {
+        let opening=surface.blocks.iter().find(|block|block.tag=="p"&&block.class=="lede");
+        let lede=opening.map(|block|words(&block.text)).unwrap_or_default();
+        // What the opening line links: a row that links something else adds a way in.
+        let opened:BTreeSet<&str>=opening.map(|block|block.links.iter().map(|link|link.target.as_str()).collect()).unwrap_or_default();
+        // The opening line speaks for the rows before any heading.
+        for block in surface.blocks.iter().take_while(|block|!is_heading(block)).filter(|block|block.tag=="dd") {
+            let said=words(&block.text);
+            if said.len()<8||!said.contains(' ') {continue;}
+            held+=1;
+            if contains_words(&lede,&said)&&!block.links.iter().any(|link|!opened.contains(link.target.as_str())) {
+                restated+=1;
+                if examples.len()<3 {examples.push(format!("  {} · {:?}",surface.name,block.text.chars().take(80).collect::<String>()));}
+            }
+        }
+    }
+    report.rows.push(Row::new("rows-restating-the-lede","rows of facts, before the first heading, whose words are the sheet's opening line's","0").value(LIBRARY,Cell::of(restated,held)).gate(restated==0,"P1"));
+    if !examples.is_empty() {report.notes.push(format!("rows restating the lede, first three:\n{}",examples.join("\n")));}
+}
+
 /// What hovering over a mention of a sheet's entry says: its own tip, or else its opening line.
 fn tooltip_of(surface:&Surface,head:&super::html::EntryHead)->String {
     let tip=head.tip.trim();
@@ -260,7 +284,7 @@ fn tooltips(rendered:&Rendered,report:&mut Report) {
         let body:Vec<&Block>=surface.blocks.iter().filter(|block|!is_heading(block)).collect();
         folded+=usize::from(!head.parent.is_empty());
         only+=usize::from(body.is_empty()&&head.parent.is_empty());
-        let is_own=!tip.is_empty()&&body.len()==1&&body[0].class=="lede";
+        let is_own=!tip.is_empty()&&body.len()==1&&body[0].class=="lede"&&body[0].text.trim()==tip;
         own+=usize::from(is_own);
         if is_own&&examples.len()<6 {examples.push(format!("{} ({}) is only its tooltip {tip:?}",head.key,head.title));}
         let links:Vec<&str>=surface.blocks.iter().flat_map(|block|&block.links).filter(|link|link.effect&&link.target!=head.key).map(|link|link.target.as_str()).collect();
@@ -295,6 +319,7 @@ pub fn measure(saved:&SavedRun,rendered:&Rendered,names:&Names,report:&mut Repor
     repetition(rendered,report);
     chips(rendered,report);
     links(rendered,report);
+    rows(rendered,report);
     tooltips(rendered,report);
     variants(rendered,report);
 }

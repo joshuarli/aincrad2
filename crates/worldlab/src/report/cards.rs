@@ -11,7 +11,8 @@
 //! - a term's tooltip is offered on its first mention in a card only;
 //! - a chip (the small label that opens a fight, an outing or a work) is shown once to a
 //!   section, or once to a whole sheet, and not at all when its label only repeats the words of
-//!   the line it follows or of the heading over it.
+//!   the line it follows or of the heading over it;
+//! - a row of facts is left out when it only says again what the sheet's opening line says or what an earlier row said.
 //!
 //! Drawings are left as they are: a mark in a figure is not a mention.
 use std::collections::HashSet;
@@ -39,7 +40,13 @@ pub(super) struct Policy<'a> {
 /// An open element. `closes_as` is how its closing tag is written where its opening was
 /// rewritten; `wrapper` is where the output stood before a chip wrapper opened and after its opening tag; `chip` is the
 /// output position and target of a chip whose label is still being read.
-struct Open {tag:String,block:bool,closes_as:Option<&'static str>,wrapper:Option<(usize,usize)>,chip:Option<(usize,String)>}
+struct Open {tag:String,block:bool,closes_as:Option<&'static str>,wrapper:Option<(usize,usize)>,chip:Option<(usize,String)>,
+    /// Whether it is a sheet's opening line, a grid of facts, or a row of one, with the output position that row began at.
+    lede:bool,facts:bool,row:Option<usize>}
+
+/// What a row of facts says so far: its words, and what it links.
+#[derive(Default)]
+struct Row {label:String,text:String,keys:Vec<String>}
 
 /// Letters and digits of `text`, lower case, in words one space apart.
 fn normal(text:&str)->String {
@@ -134,6 +141,10 @@ pub(super) fn apply(html:&str,policy:&Policy<'_>)->String {
     let mut heading_links=Vec::<String>::new();
     let (mut in_heading,mut heading_said,mut heading_normal)=(false,String::new(),String::new());
     let mut shown_chips=HashSet::<String>::new();
+    // What the opening line and the rows so far said and linked, which a later row need not say again.
+    let (mut lede_said,mut lede_keys)=(String::new(),HashSet::<String>::new());
+    let (mut earlier_rows,mut earlier_keys)=(HashSet::<(String,String)>::new(),HashSet::<String>::new());
+    let mut row=None::<Row>;
     // The last heading written, where it began and ended, and whether the pass took something out under it.
     let mut heading_at:Option<(usize,usize,bool)>=None;let mut heading_started:Option<usize>=None;
     let mut chip_label=String::new();
@@ -160,6 +171,10 @@ pub(super) fn apply(html:&str,policy:&Policy<'_>)->String {
             if skipping==0&&svg_depth==0 {
                 let words=unescape(run);
                 if stack.iter().any(|open|open.chip.is_some()) {chip_label.push_str(&words);} else {said.push_str(&words);said.push(' ');}
+                if let Some(row)=row.as_mut() {
+                    if stack.iter().any(|open|open.tag=="dd") {row.text.push_str(&words);row.text.push(' ');}
+                    else if stack.iter().any(|open|open.tag=="dt") {row.label.push_str(&words);row.label.push(' ');}
+                }
                 if in_heading {heading_said.push_str(&words);heading_said.push(' ');}
             }
             at=end;continue;
@@ -196,6 +211,15 @@ pub(super) fn apply(html:&str,policy:&Policy<'_>)->String {
                     else {shown_chips.insert(key.clone());seen.insert(key);}
                 }
                 if let Some((start,content))=open.wrapper&&out.len()>=content+closing&&plain_is_empty(&out[content..out.len()-closing]) {out.truncate(start);if let Some(heading)=heading_at.as_mut() {heading.2=true;}}
+                if open.lede&&lede_said.is_empty() {lede_said=normal(&said);lede_keys=seen.clone();}
+                if let Some(start)=open.row&&let Some(state)=row.take() {
+                    let said_here=normal(&state.text);
+                    // A row restates what is said above when its words stand in the opening line or in an earlier row and it links nothing they did not.
+                    let label=normal(&state.label);
+                    let restates=said_here.len()>=8&&said_here.contains(' ')&&(says(&lede_said,&said_here)||earlier_rows.contains(&(label.clone(),said_here.clone())))&&state.keys.iter().all(|key|lede_keys.contains(key)||earlier_keys.contains(key));
+                    if restates {out.truncate(start);if let Some(heading)=heading_at.as_mut() {heading.2=true;}}
+                    else {earlier_rows.insert((label,said_here));earlier_keys.extend(state.keys);}
+                }
                 if open.block {
                     if CARD_TAGS.contains(&open.tag.as_str()) {card_depth=card_depth.saturating_sub(1);if card_depth==0 {new_card!();}}
                     else if card_depth==0 {new_card!();}
@@ -230,7 +254,10 @@ pub(super) fn apply(html:&str,policy:&Policy<'_>)->String {
                 card_depth+=1;
             } else if card_depth==0 {new_card!();}
         }
-        let mut open=Open {tag:name.clone(),block:is_block,closes_as:None,wrapper:None,chip:None};
+        let mut open=Open {tag:name.clone(),block:is_block,closes_as:None,wrapper:None,chip:None,
+            lede:name=="p"&&class.split_whitespace().any(|word|word=="lede"),facts:name=="dl"&&class.split_whitespace().any(|word|word=="facts"),row:None};
+        // A row of a grid of facts: the grid's own children.
+        if name=="div"&&stack.last().is_some_and(|parent|parent.facts) {open.row=Some(out.len());row=Some(Row::default());}
         // A mark that carries words of its own (the figures behind a bout, a reading's note) is no repeated mention.
         let own_words=attrs.iter().any(|attr|matches!(attr.name,"data-reveal"|"data-note"));
         let mention=(svg_depth==0&&name=="a"&&!own_words).then(||attrs.iter().find(|attr|attr.name=="data-ref").map(|attr|(false,attr.value))
@@ -241,6 +268,7 @@ pub(super) fn apply(html:&str,policy:&Policy<'_>)->String {
                 chip_label.clear();
                 open.chip=Some((out.len(),key.to_owned()));
             } else if !classes.contains(&"why") {
+                if let Some(row)=row.as_mut().filter(|_|stack.iter().any(|open|open.tag=="dd")) {row.keys.push(key.to_owned());}
                 if in_heading {heading_links.push(key.to_owned());}
                 if !seen.insert(key.to_owned()) {
                     out.push_str(&inert(rest,&attrs,!is_term));
@@ -376,5 +404,25 @@ mod tests {
         // A heading that still has a line under it stays.
         let html=format!("<h3>Life</h3><p>One.{}</p><h3>Notable events</h3><p>Two.<span class=\"fights\">{}</span></p>",chip("x1","Out to the wolves"),chip("x1","Out to the wolves"));
         assert_eq!(apply(&html,&Policy {subject:None,chips:ChipReach::Sheet}),format!("<h3>Life</h3><p>One.{}</p><h3>Notable events</h3><p>Two.</p>",chip("x1","Out to the wolves")));
+    }
+
+    #[test]
+    fn a_row_that_only_says_the_opening_line_again_or_an_earlier_row_is_left_out() {
+        let row=|label:&str,value:&str|format!("<div><dt>{label}</dt><dd>{value}</dd></div>");
+        let lede="<p class=\"lede\">Argo and Lind hunted at West Field 14 times and won 14 fights.</p>";
+        let html=format!("{lede}<dl class=\"facts wide\">{}{}{}{}</dl>",row("Where","West Field ×14"),row("Level","level 2"),row("Seen","West Field ×14"),row("Won","14 fights"));
+        // The place and the fights won are in the opening line, and the same words under the same label are an earlier row's;
+        // a figure the line does not give stays.
+        assert_eq!(apply(&html,&SHEET),format!("{lede}<dl class=\"facts wide\">{}</dl>",row("Level","level 2")));
+        // The same words under another label are another thing said.
+        let html=format!("<dl class=\"facts\">{}{}</dl>",row("Seen","a long day indoors"),row("Kept","a long day indoors"));
+        assert_eq!(apply(&html,&SHEET),html);
+    }
+
+    #[test]
+    fn a_row_that_links_something_the_opening_line_does_not_stays() {
+        let lede=format!("<p class=\"lede\">Argo hunted at West Field.</p>");
+        let html=format!("{lede}<dl class=\"facts\"><div><dt>Where</dt><dd>{}</dd></div></dl>",link("l7","West Field"));
+        assert_eq!(apply(&html,&SHEET),html);
     }
 }

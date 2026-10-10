@@ -9,6 +9,7 @@ const POLICY:&[(&str,&str)]=&[
     ("links-repeating-in-card","a target is linked once in a card, a heading's links are not repeated under it, and a sheet does not link itself"),
     ("chips-repeated-in-section","a chip is shown once to a section, and once to a sheet"),
     ("chips-restating-their-line","a chip says something its line does not"),
+    ("rows-restating-the-lede","a row of facts says something its sheet's opening line and the rows before it do not"),
     ("tooltips-saying-nothing","no tooltip reads 'Reasons' or is the label it hangs from"),
     ("tooltips-opening-tooltips","a tooltip is one level deep and never leads back to itself"),
     ("sheets-that-are-their-tooltip","a sheet that is only its tooltip is stored as the tooltip"),

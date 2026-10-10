@@ -445,7 +445,10 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     assert_eq!(ctx.work_chips(&[opened,opened,bouts[0]]).matches("class=\"chip work\"").count(),1);
     assert!(ctx.work_chips(&bouts).is_empty());
     let library=ctx.library();let sheet=sheet_in(&library,&format!("w{}",opened.0));
-    for said in ["<dt>Who</dt>","<dt>Where</dt>","<dt>When</dt><dd>Day 2, 20:00</dd>","<dt>How rare</dt><dd>The only one in this world</dd>","<dt>What it held</dt>",&format!("<dd>1 of {} in this world at the end of the run</dd>",saved.content.chests.len())] {
+    // Who and where are in the opening line, which says them with their links: a row would say them again.
+    assert!(!sheet.contains("<dt>Who</dt>")&&!sheet.contains("<dt>Where</dt>"),"{sheet}");
+    assert!(sheet.contains("<p class=\"lede\"><a class=\"ref\" data-ref=\"p2\"")&&sheet.contains("data-ref=\"l4\""),"{sheet}");
+    for said in ["<dt>When</dt><dd>Day 2, 20:00</dd>","<dt>How rare</dt><dd>The only one in this world</dd>","<dt>What it held</dt>",&format!("<dd>1 of {} in this world at the end of the run</dd>",saved.content.chests.len())] {
         assert!(sheet.contains(said),"{said}: {sheet}");
     }
     assert!(sheet.contains("data-kind=\"work\"")&&sheet.contains("data-field=\"finds\""));
@@ -646,8 +649,12 @@ fn repeated_mentions_share_one_link_and_one_sheet_that_reaches_nested_entities()
     saved.world.fights.push(kept_fight(&saved,vec![death]));
     let ctx=context(&saved);
     let link=ctx.mention(Ref::Player(PlayerId(0)));
+    // Written, every mention is a link to the one entry; it is the card that has them linked once.
     assert_eq!(rich(&ctx,"Before \0P0\0 & after \0P0\0"),format!("Before {link} &amp; after {link}"));
     assert!(link.contains("&lt;reader&gt; &amp; friend</a>"));
+    let card=cards::apply(&format!("<p>{}</p><p>{}</p>",rich(&ctx,"Before \0P0\0 & after \0P0\0"),rich(&ctx,"Again \0P0\0")),&cards::Policy {subject:None,chips:cards::ChipReach::Section});
+    let quiet=link.replacen("<a ","<span ",1).replacen("class=\"ref\"","class=\"ref quiet\"",1).replace(" data-ref=\"p0\"","").replacen("</a>","</span>",1);
+    assert_eq!(card,format!("<p>Before {link} &amp; after {quiet}</p><p>Again {link}</p>"),"in one card the second mention opens nothing, and the next card links again");
     let library=ctx.library();
     assert_eq!(library.matches("data-sheet=\"p0\"").count(),1);
     // The life story links the fight, and the fight links its place: both sheets exist.
@@ -698,6 +705,17 @@ fn entities_render_as_links_whose_sheets_and_tooltips_live_once_in_the_library()
     let name=&saved.content.names[saved.world.players[0].name.index()];
     assert!(html.contains(&format!("data-title=\"{}\"",escape(name))),"sheet titles carry the escaped name");
     assert!(!html.contains("class=\"pill"),"hover cards are gone");
+    // A card links each target once: no paragraph, list item, row or definition of the page names the same entry twice as links.
+    let cards=html.replace("<template","\u{1}").replace("<p ","\u{1}").replace("<p>","\u{1}").replace("<li","\u{1}").replace("<tr","\u{1}").replace("<dd","\u{1}");
+    for card in cards.split('\u{1}') {
+        let mut linked=BTreeSet::new();
+        for anchor in card.split("<a ").skip(1) {
+            let tag=anchor.split('>').next().unwrap();
+            if tag.contains("class=\"chip")||tag.contains("class=\"why")||tag.contains("data-reveal")||tag.contains("data-note") {continue;}
+            let Some(key)=tag.split("data-ref=\"").nth(1).or_else(||tag.split("data-term=\"").nth(1)).and_then(|rest|rest.split('"').next()) else {continue;};
+            assert!(linked.insert(key),"{key} is linked twice in one card: {card}");
+        }
+    }
 }
 #[test]
 fn wallet_loss_is_recorded_but_not_repeated_as_a_life_story_beat() {
@@ -1701,7 +1719,9 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     let sheet=sheet_in(&library,"p0");
     let outside=background.first_line.replace("{age}","16");
     let who=sheet.split("<h3>Character</h3>").nth(1).unwrap().split("<h3>").next().unwrap();
-    assert_eq!(unlinked(who),format!("<dl class=\"facts wide\"><div><dt>Outside</dt><dd>{outside}</dd></div><div><dt>Background</dt><dd>{} · age 16 · comfort food: {}</dd></div><div><dt>Temperament</dt><dd>{}</dd></div><div><dt>Gifts</dt><dd>Hardy II</dd></div><div><dt>Fears</dt><dd>Afraid of insects I</dd></div><div><dt>Aptitudes</dt><dd>Sword Aptitude III</dd></div><div><dt>Knacks</dt><dd>Parry I</dd></div></dl>",
+    // The outside story is the sheet's opening line, so it is not a row as well.
+    assert!(unlinked(sheet).contains(&outside),"the sheet tells the outside story once");
+    assert_eq!(unlinked(who),format!("<dl class=\"facts wide\"><div><dt>Background</dt><dd>{} · age 16 · comfort food: {}</dd></div><div><dt>Temperament</dt><dd>{}</dd></div><div><dt>Gifts</dt><dd>Hardy II</dd></div><div><dt>Fears</dt><dd>Afraid of insects I</dd></div><div><dt>Aptitudes</dt><dd>Sword Aptitude III</dd></div><div><dt>Knacks</dt><dd>Parry I</dd></div></dl>",
         background.title,content.comfort_foods[background.comfort_foods[0].index()],bold.low[3]),"an axis in its middle band is not listed");
     let key=|term:Term|Ref::Term(term).key();
     for term in [Term::Background(background.id),Term::Trait(bold.id),Term::Trait(hardy.id),Term::Trait(insects.id),Term::Trait(sword.id),Term::Trait(parry.id)] {assert!(who.contains(&format!("data-term=\"{}\"",key(term))),"{} opens from the sheet",key(term));}
@@ -1742,7 +1762,9 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     // A background and a kind of weapon are entries too.
     let (eyebrow,text)=entry(Term::Background(background.id));
     assert!(eyebrow=="Background"&&text.contains(&background.first_line.replace("{age}",&format!("{}-to-{}",background.age_min,background.age_max))[1..])&&text.contains(&format!("<dt>Players</dt><dd>{} of 6</dd>",saved.world.players.iter().filter(|player|player.sheet.background==background.id).count())),"{text}");
-    assert_eq!((row(&text,"Ages").unwrap(),row(&text,"Points cost").unwrap(),row(&text,"Comes with").unwrap()),(format!("{} to {}",background.age_min,background.age_max),"2 of 20 sheet points".to_owned(),"Sword Aptitude I · Parry I".to_owned()));
+    // The ages are in the opening line ("a 16-to-17-year-old ..."), so no row says them again.
+    assert!(row(&text,"Ages").is_none()&&text.contains(&format!("{}-to-{}",background.age_min,background.age_max)),"{text}");
+    assert_eq!((row(&text,"Points cost").unwrap(),row(&text,"Comes with").unwrap()),("2 of 20 sheet points".to_owned(),"Sword Aptitude I · Parry I".to_owned()));
     assert_eq!(row(&text,"Comfort foods").unwrap(),background.comfort_foods.iter().map(|dish|content.comfort_foods[dish.index()].as_str()).collect::<Vec<_>>().join(" · "));
     let (eyebrow,text)=entry(Term::WeaponType(kind));
     assert!(eyebrow=="Weapon type"&&text.contains(&format!("data-title=\"{blade}\""))&&row(&text,"Aptitude").unwrap()=="Sword Aptitude"&&row(&text,"Weapons").is_some()&&row(&text,"Family in a fight").unwrap().starts_with("sword"),"{text}");

@@ -703,6 +703,8 @@ function openTip(target, pointer, pinned = false) {
         // Nothing to say beyond the name the mention already shows: no tooltip.
         if (texts.length === 0 && effects.length === 0 && !target.dataset.note) return;
     }
+    // A mention with no box on the page (in a tab that is not shown) has nowhere to point from.
+    if (target.getClientRects().length === 0) return;
     tips.append(el);
     target.setAttribute('aria-describedby', el.id);
     shown.push({ el, target, pinned });
