@@ -1671,6 +1671,18 @@ All counts are grep counts on r3's dump (Reader 1's measure), before to after, f
   pass; `battlelab check --only dependencies` ok. Known failing: `morale-cascade` only (balance finding), and the fast-check suite's
   dependency step needs network offline.
 
+### Checkpoint 9: PERF-DEV merged; wave 5 launched (2026-10-10, integrator)
+
+- **PERF-DEV**: `make quick` (check, then the fast crates minus `tools/slow-tests.txt`) about 3 minutes end to end; the sim view test 23 min
+  to 25 to 73 s (it reads the same views live at start, day 1 and day 21, and still asserts the finished world); sim lib suite 26 min to 106 s;
+  full test run 336 s on a warm build; `make refs` / `scripts/refs.sh [N]` builds the program and the three reference runs in about 5 minutes;
+  `make clean-incremental`. No test was removed or weakened. Contract change: the iteration profiles set `debug = 0` (Cargo.toml is an input of
+  the engine identity, which changes once; the release profile is untouched).
+- **Wave 5 (launched from main at this commit)**: NO-DROP (every dropdown out, exposed bloat summarised, test that none is emitted), SIM-D (scored
+  theft target with its terms recorded, amounts that vary, three-seed batch compare), BT3 (battle-log defects from readers 1 and 2), CT (boss
+  'The floor's lord was dead' lines, the death-sections link text, the Kibaou theft line). Reference runs `runs/ref20` generated in parallel.
+  Queued behind them: Reader 3, P1C (after NO-DROP merges, same templates), the fix pass, Docs F, the P7 audit.
+
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before
 and after, the acceptance register with evidence, every unmet gate, and anything the owner must decide.)

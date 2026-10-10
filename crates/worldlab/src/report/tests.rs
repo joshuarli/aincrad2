@@ -100,13 +100,16 @@ fn make_fixture()->SavedRun {
 /// The worlds of the floors a corpus run completed, as a saved run keeps them: each as the run stood when its boss fell.
 fn floors_completed(world:&World,seed:u64)->Vec<crate::storage::FloorSnapshot> {
     static THEN:std::sync::OnceLock<std::sync::Mutex<BTreeMap<(u64,u32,u32),crate::storage::FloorSnapshot>>>=std::sync::OnceLock::new();
-    let mut cache=THEN.get_or_init(Default::default).lock().unwrap();
+    let cache=THEN.get_or_init(Default::default);
     floors::clears(world,world.content.as_ref()).into_iter().map(|clear|{
-        cache.entry((seed,u32::from(clear.floor),clear.time.0)).or_insert_with(|| {
-            let mut then=crate::test_support::told_world(crate::test_support::content(),&battle().0,seed);
-            then.run_until(clear.time);
-            crate::storage::FloorSnapshot {floor:clear.floor,boss:clear.boss,time:clear.time,world:then.into()}
-        }).clone()
+        let key=(seed,u32::from(clear.floor),clear.time.0);
+        // The lock is not held while the world is played to the clear, so tests that need different floors play theirs side by side.
+        // Two that need the same one both play it; the run is the same either way.
+        if let Some(kept)=cache.lock().unwrap().get(&key) {return kept.clone();}
+        let mut then=crate::test_support::told_world(crate::test_support::content(),&battle().0,seed);
+        then.run_until(clear.time);
+        let snapshot=crate::storage::FloorSnapshot {floor:clear.floor,boss:clear.boss,time:clear.time,world:then.into()};
+        cache.lock().unwrap().entry(key).or_insert(snapshot).clone()
     }).collect()
 }
 /// Recorded fights from a fixed eight-day corpus, reused without rerunning decisions.
@@ -930,76 +933,90 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     use a2_battle_text::bounds;
     let content=crate::test_support::content().clone();
     let (pack,text)=battle();
+    // The four worlds are separate runs: each is let run on, read for the floors it completed and its fights narrated on a thread of its own, and the counts are summed after.
+    let content=&content;
+    let totals:Vec<_>=std::thread::scope(|scope| {
+        let running:Vec<_>=[1,2,3,4].map(|seed| scope.spawn(move || {
+            let (mut fights,mut told_deaths)=(0usize,0usize);
+            let (mut recalled,mut recallable,mut lines)=(0u64,0u64,0usize);
+            let (mut ledgered,mut quoted)=(0usize,0usize);
+            let mut kinds=BTreeSet::new();
+            // Few people die in the first eight days now, so each world is let run on for deaths to tell.
+            let mut world=corpus(seed).clone();
+            world.run_until(SimTime(16*1440));
+            let floors=floors_completed(&world,seed);
+            world.validate_invariants().unwrap();
+            assert!(world.fights.len()>=10,"seed {seed} kept only {} fights",world.fights.len());
+            let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+            let (story,story_program,recognised)=story_runtime(&content,&world);
+            let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors};
+            let ctx=context(&saved);
+            // What the tellings recall from before each fight is in the dossier, or this fails naming the sentence.
+            let recollection=a2_analysis::fights::recollection(&saved.world,&saved.content,text).unwrap();
+            recalled+=u64::from(recollection.citing);recallable+=u64::from(recollection.kept);
+            // Shapes promoted into lives are the narrator's finished sentences about people who were there.
+            let promoted=a2_analysis::fights::promoted(&saved.world,&saved.content,text);
+            for line in &promoted {
+                let fight=saved.world.fights.iter().find(|fight|fight.id==line.fight).expect("promoted from a kept fight");
+                assert!(fight.players.contains(&line.player)&&line.time==fight.time&&line.evidence==fight.events&&line.weight>=text.promote_threshold,"seed {seed}: {line:?}");
+                assert!(!line.text.trim().is_empty()&&!line.text.contains('{'),"seed {seed}: {}",line.text);
+            }
+            assert_eq!(promoted,a2_analysis::fights::promoted(&saved.world,&saved.content,text),"promotion reads and changes nothing");
+            lines+=promoted.len();
+            let dossiers=a2_analysis::fights::DossierIndex::new(&saved.world,&saved.content);
+            for fight in &saved.world.fights {
+                let outcome=a2_analysis::fights::replay(pack,fight);
+                assert_eq!(outcome.state_digest,fight.digest,"seed {seed} fight {}: the record resolves to the fight that was fought",fight.id.0);
+                assert_eq!(outcome.log_digest,a2_battle::resolve(pack,&fight.setup,&mut a2_battle::Doctrine::new(pack),Recorder::Log).log_digest,"the trace changes nothing in the log");
+                let dossier=dossiers.dossier(fight);
+                let reading=Reading::new(Source {pack,text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
+                let (headline,full)=(narrate(&reading,Tier::Headline,Viewpoint::Omniscient),narrate(&reading,Tier::Full,Viewpoint::Omniscient));
+                let label=format!("seed {seed} fight {}",fight.id.0);
+                assert!(!headline.sentences.is_empty()&&!full.sentences.is_empty(),"{label}: no telling");
+                for narration in [&headline,&full] {
+                    for sentence in &narration.sentences {assert!(!sentence.text.trim().is_empty()&&!sentence.text.contains('{')&&!sentence.text.contains('}'),"{label}: `{}`",sentence.text);}
+                    if let Some(pair)=narration.sentences.windows(2).find(|pair|pair[0].text==pair[1].text) {panic!("{label}: `{}` is said twice in a row",pair[0].text);}
+                }
+                let distinct:BTreeSet<&str>=full.sentences.iter().map(|sentence|sentence.text.as_str()).collect();
+                let repeats=(full.sentences.len()-distinct.len())*1000/full.sentences.len().max(1);
+                assert!(repeats<bounds::REPEATED_SHARE,"{label}: {repeats}‰ of the full telling repeats itself:\n{}",full.sentences.iter().map(|sentence|sentence.text.as_str()).collect::<Vec<_>>().join("\n"));
+                for event in &outcome.log.events {
+                    if let EventKind::Died {actor,..}=event.kind&&fight.player(actor).is_some() {assert!(full.covers(event.id),"{label}: a death the telling does not tell");told_deaths+=1;}
+                }
+                kinds.extend(reading.beats.iter().map(|beat|beat.key.to_owned()));
+                // The report shows the same fight as one sheet, its blow by blow.
+                let sheet=ctx.fight_sheet(fight).body;
+                assert_eq!(sheet.matches("data-battle-sheet").count(),1,"{label}");
+                assert!(!sheet.contains("<button"),"{label}: the sheet has no tiers");
+                // The blow by blow says what each blow delivered to vitality, and what it says adds up to what the summary table counts.
+                let (told,_)=panels(&sheet);
+                let shown:i64=told.split("data-damage=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<i64>().unwrap()).sum();
+                let counted:i64=super::fight::tally(pack,fight,&outcome).iter().map(|row|row.taken).sum();
+                assert_eq!(shown,counted,"{label}: the blow by blow shows {shown} damage and the summary counts {counted}");
+                // What the blows took is in the ledger beside the sentence that tells them, and the sentence quotes it too.
+                ledgered+=told.matches("<span class=\"gauge-change\"><span class=\"damage-value\" data-damage=").count();
+                // Nothing is hung after a sentence.
+                assert!(!told.contains("class=\"tag")&&!told.contains("class=\"outcome"),"{label}: something trails a sentence");
+                for line in told.split("<span class=\"line\">").skip(1) {
+                    let line=&line[..["</span></summary>","</span></div>"].iter().filter_map(|close|line.find(close)).min().unwrap()];
+                    let said=unlinked(line);
+                    assert!(said.ends_with(['.','!','?','"']),"{label}: `{said}` does not end as a sentence");
+                    let here=line.matches("class=\"damage-value\" data-damage=").count();
+                    if here>0 {assert!(said.contains(" damage"),"{label}: a figure without its damage: {said}");}
+                    quoted+=here;
+                }
+                fights+=1;
+            }
+            (fights,told_deaths,recalled,recallable,lines,ledgered,quoted,kinds)
+        })).into_iter().collect();
+        running.into_iter().map(|run| run.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic))).collect()
+    });
     let (mut fights,mut told_deaths)=(0usize,0usize);
     let (mut recalled,mut recallable,mut lines)=(0u64,0u64,0usize);
     let (mut ledgered,mut quoted)=(0usize,0usize);
     let mut kinds=BTreeSet::new();
-    for seed in [1,2,3,4] {
-        // Few people die in the first eight days now, so each world is let run on for deaths to tell.
-        let mut world=corpus(seed).clone();
-        world.run_until(SimTime(16*1440));
-        world.validate_invariants().unwrap();
-        assert!(world.fights.len()>=10,"seed {seed} kept only {} fights",world.fights.len());
-        let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
-        let (story,story_program,recognised)=story_runtime(&content,&world);
-        let floors=floors_completed(&world,seed);
-        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors};
-        let ctx=context(&saved);
-        // What the tellings recall from before each fight is in the dossier, or this fails naming the sentence.
-        let recollection=a2_analysis::fights::recollection(&saved.world,&saved.content,text).unwrap();
-        recalled+=u64::from(recollection.citing);recallable+=u64::from(recollection.kept);
-        // Shapes promoted into lives are the narrator's finished sentences about people who were there.
-        let promoted=a2_analysis::fights::promoted(&saved.world,&saved.content,text);
-        for line in &promoted {
-            let fight=saved.world.fights.iter().find(|fight|fight.id==line.fight).expect("promoted from a kept fight");
-            assert!(fight.players.contains(&line.player)&&line.time==fight.time&&line.evidence==fight.events&&line.weight>=text.promote_threshold,"seed {seed}: {line:?}");
-            assert!(!line.text.trim().is_empty()&&!line.text.contains('{'),"seed {seed}: {}",line.text);
-        }
-        assert_eq!(promoted,a2_analysis::fights::promoted(&saved.world,&saved.content,text),"promotion reads and changes nothing");
-        lines+=promoted.len();
-        for fight in &saved.world.fights {
-            let outcome=a2_analysis::fights::replay(pack,fight);
-            assert_eq!(outcome.state_digest,fight.digest,"seed {seed} fight {}: the record resolves to the fight that was fought",fight.id.0);
-            assert_eq!(outcome.log_digest,a2_battle::resolve(pack,&fight.setup,&mut a2_battle::Doctrine::new(pack),Recorder::Log).log_digest,"the trace changes nothing in the log");
-            let dossier=a2_analysis::fights::DossierIndex::new(&saved.world,&saved.content).dossier(fight);
-            let reading=Reading::new(Source {pack,text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
-            let (headline,full)=(narrate(&reading,Tier::Headline,Viewpoint::Omniscient),narrate(&reading,Tier::Full,Viewpoint::Omniscient));
-            let label=format!("seed {seed} fight {}",fight.id.0);
-            assert!(!headline.sentences.is_empty()&&!full.sentences.is_empty(),"{label}: no telling");
-            for narration in [&headline,&full] {
-                for sentence in &narration.sentences {assert!(!sentence.text.trim().is_empty()&&!sentence.text.contains('{')&&!sentence.text.contains('}'),"{label}: `{}`",sentence.text);}
-                if let Some(pair)=narration.sentences.windows(2).find(|pair|pair[0].text==pair[1].text) {panic!("{label}: `{}` is said twice in a row",pair[0].text);}
-            }
-            let distinct:BTreeSet<&str>=full.sentences.iter().map(|sentence|sentence.text.as_str()).collect();
-            let repeats=(full.sentences.len()-distinct.len())*1000/full.sentences.len().max(1);
-            assert!(repeats<bounds::REPEATED_SHARE,"{label}: {repeats}‰ of the full telling repeats itself:\n{}",full.sentences.iter().map(|sentence|sentence.text.as_str()).collect::<Vec<_>>().join("\n"));
-            for event in &outcome.log.events {
-                if let EventKind::Died {actor,..}=event.kind&&fight.player(actor).is_some() {assert!(full.covers(event.id),"{label}: a death the telling does not tell");told_deaths+=1;}
-            }
-            kinds.extend(reading.beats.iter().map(|beat|beat.key.to_owned()));
-            // The report shows the same fight as one sheet, its blow by blow.
-            let sheet=ctx.fight_sheet(fight).body;
-            assert_eq!(sheet.matches("data-battle-sheet").count(),1,"{label}");
-            assert!(!sheet.contains("<button"),"{label}: the sheet has no tiers");
-            // The blow by blow says what each blow delivered to vitality, and what it says adds up to what the summary table counts.
-            let (told,_)=panels(&sheet);
-            let shown:i64=told.split("data-damage=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<i64>().unwrap()).sum();
-            let counted:i64=super::fight::tally(pack,fight,&outcome).iter().map(|row|row.taken).sum();
-            assert_eq!(shown,counted,"{label}: the blow by blow shows {shown} damage and the summary counts {counted}");
-            // What the blows took is in the ledger beside the sentence that tells them, and the sentence quotes it too.
-            ledgered+=told.matches("<span class=\"gauge-change\"><span class=\"damage-value\" data-damage=").count();
-            // Nothing is hung after a sentence.
-            assert!(!told.contains("class=\"tag")&&!told.contains("class=\"outcome"),"{label}: something trails a sentence");
-            for line in told.split("<span class=\"line\">").skip(1) {
-                let line=&line[..["</span></summary>","</span></div>"].iter().filter_map(|close|line.find(close)).min().unwrap()];
-                let said=unlinked(line);
-                assert!(said.ends_with(['.','!','?','"']),"{label}: `{said}` does not end as a sentence");
-                let here=line.matches("class=\"damage-value\" data-damage=").count();
-                if here>0 {assert!(said.contains(" damage"),"{label}: a figure without its damage: {said}");}
-                quoted+=here;
-            }
-            fights+=1;
-        }
+    for (seed_fights,seed_deaths,seed_recalled,seed_recallable,seed_lines,seed_ledgered,seed_quoted,seed_kinds) in totals {
+        fights+=seed_fights;told_deaths+=seed_deaths;recalled+=seed_recalled;recallable+=seed_recallable;lines+=seed_lines;ledgered+=seed_ledgered;quoted+=seed_quoted;kinds.extend(seed_kinds);
     }
     // Few people die in eight days now; the four corpora together hold some to tell.
     assert!(told_deaths>=1,"the corpus holds deaths to tell: {told_deaths}");

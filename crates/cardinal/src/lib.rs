@@ -342,8 +342,20 @@ fn name_pool(source:&SourceNode,field_name:&str)->Result<Vec<String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicU32, Ordering};
+    use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
     static NEXT:AtomicU32=AtomicU32::new(0);
+
+    /// Checks every case of a table whose cases each compile a tree of their own, on as many
+    /// threads as the machine has, so the table costs its slowest share and not the sum of its
+    /// cases. A case that fails panics again here with its own message.
+    pub(crate) fn each_in_parallel<T:Sync>(cases:&[T],check:impl Fn(&T)+Sync) {
+        let threads=std::thread::available_parallelism().map_or(1,usize::from).min(cases.len().max(1));
+        let next=AtomicUsize::new(0);
+        std::thread::scope(|scope| {
+            let workers:Vec<_>=(0..threads).map(|_|scope.spawn(|| while let Some(case)=cases.get(next.fetch_add(1,Ordering::Relaxed)) {check(case);})).collect();
+            for worker in workers {if let Err(panic)=worker.join() {std::panic::resume_unwind(panic);}}
+        });
+    }
     pub(crate) struct Fixture { pub(crate) root:PathBuf, pub(crate) dir:PathBuf }
     impl Fixture {
         pub(crate) fn new()->Self {
@@ -1108,7 +1120,8 @@ mod tests {
     #[test]
     fn what_a_sheet_is_dealt_from_is_refused_for_each_rule_it_breaks() {
         let hardy="    weight 2\n    levels \"Hardy\"";
-        for (file,from,to,message) in [
+        // Each case compiles a tree of its own, so the table runs side by side.
+        crate::tests::each_in_parallel(&[
             ("traits.kdl","levels \"Bold\" \"Brave\" \"Daring\" \"Fearless\" \"Audacious\"","levels \"Bold\" \"Brave\"","names five levels toward each end"),
             ("traits.kdl","title \"Courage\"","title \"Courage\"\n    weight 1","a temperament has a zero weight"),
             ("traits.kdl","title \"Courage\"","title \"Courage\"\n    feared \"spiders\"","carries no modifier, opposite or subject"),
@@ -1142,11 +1155,11 @@ mod tests {
             ("items.kdl","        kind \"material\"\n        buy-price 20","        kind \"material\"\n        weapon-type \"sword\"\n        buy-price 20","only a weapon has a weapon-type"),
             ("items.kdl","        weapon-type \"sword\"\n        attack 20","        weapon-type \"sword\"\n        weapon-type \"spear\"\n        attack 20","duplicate field weapon-type"),
             ("items.kdl","        weapon-type \"sword\"\n        attack 20","        attack 20","a weapon needs a weapon-type"),
-        ] {
+        ],|&(file,from,to,message)| {
             let fixture=Fixture::new();fixture.replace(file,from,to);
             let error=compile(&fixture.dir).unwrap_err().to_string();
             assert!(error.contains(&format!("{file}:"))&&error.contains(message),"{message}: {error}");
-        }
+        });
         // A weapon type handed out has to be one somebody can have an aptitude for.
         let fixture=Fixture::new();fixture.declare("weapon-types.kdl","weapon-type \"whip\" {\n    title \"Whip\"\n}");fixture.replace("population.kdl","weapon-type \"halberd\" share=4","weapon-type \"whip\" share=4");
         assert!(compile(&fixture.dir).unwrap_err().to_string().contains("weapon-type whip is handed out and has no aptitude"));
@@ -1178,7 +1191,7 @@ mod tests {
     #[test]
     fn invalid_conditions_habits_and_scales_are_refused_where_they_are_written() {
         let refused=|file:&str,from:&str,to:&str|{let fixture=Fixture::new();fixture.declare(CONDITIONS,TEST_CONDITION);fixture.declare("habits.kdl",TEST_HABIT);fixture.declare("scales.kdl",TEST_SCALE);fixture.replace(file,from,to);let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains(&format!("{file}:")),"{error}");assert!(!fixture.root.join("ids.lock").exists());error};
-        for (from,to,message) in [
+        crate::tests::each_in_parallel(&[
             ("lasts-minutes 90","lasts-minutes 0","lasts-minutes must be within 1..10080"),
             ("lasts-minutes 10080","lasts-minutes 10081","lasts-minutes must be within 1..10080"),
             ("amount=-17 per-level=#true","amount=-1001 per-level=#true","modifier on fatigue-rate: a scale amount stays within -1000..1000"),
@@ -1198,24 +1211,24 @@ mod tests {
             ("amount=-17 per-level=#true","amount=-17 per-grade=1","unknown property per-grade on modifier"),
             ("    title \"Warm\"\n","","missing string title"),
             ("lasts-minutes 90","lasts-minutes 90\n    grades 5","unknown field grades"),
-        ] {let error=refused(CONDITIONS,from,to);assert!(error.contains(message),"{message}: {error}");}
-        for (from,to,message) in [
+        ],|&(from,to,message)|{let error=refused(CONDITIONS,from,to);assert!(error.contains(message),"{message}: {error}");});
+        crate::tests::each_in_parallel(&[
             ("tolerance-at 310","tolerance-at 0","habit thresholds require 0 < tolerance-at < dependence-at <= 1000"),
             ("tolerance-at 310","tolerance-at 610","habit thresholds require"),
             ("dependence-at 610","dependence-at 1001","habit thresholds require"),
             ("dry-days-to-clear 9","dry-days-to-clear 0","dry-days-to-clear must be positive"),
             ("without \"test-cold\"","without \"test-thirst\"","unknown person condition test-thirst"),
             ("    fade-per-day 5\n","","missing integer fade-per-day"),
-        ] {let error=refused("habits.kdl",from,to);assert!(error.contains(message),"{message}: {error}");}
+        ],|&(from,to,message)|{let error=refused("habits.kdl",from,to);assert!(error.contains(message),"{message}: {error}");});
         let nine:String=(0..9).map(|at|format!("    rung {at} \"r{at}\"\n")).collect();
-        for (from,to,message) in [
+        crate::tests::each_in_parallel(&[
             ("rung 10 \"deep\"","rung -5 \"deep\"","scale rungs must be strictly ascending"),
             ("    rung -5 \"damp\"\n    rung 10 \"deep\" rank=\"II\"\n","","a scale has 1..8 rungs"),
             ("    rung -5 \"damp\"\n    rung 10 \"deep\" rank=\"II\"\n",nine.as_str(),"a scale has 1..8 rungs"),
             ("rung 10 \"deep\" rank=\"II\"","rung 10 \"deep\" rank=2","invalid property type rank"),
             ("rung 10 \"deep\" rank=\"II\"","rung 10","rung requires a value and a word"),
             ("quantity \"depth\"","quantity 7","missing string quantity"),
-        ] {let error=refused("scales.kdl",from,to);assert!(error.contains(message),"{message}: {error}");}
+        ],|&(from,to,message)|{let error=refused("scales.kdl",from,to);assert!(error.contains(message),"{message}: {error}");});
         // Every scale the game reads by name has to be there, as for every other named definition.
         let fixture=Fixture::new();fixture.replace("scales.kdl","scale \"stress\"","scale \"strain\"");
         let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("missing runtime scale stress"),"{error}");assert!(!fixture.root.join("ids.lock").exists());

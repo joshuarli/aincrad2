@@ -156,7 +156,8 @@ fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
 
 #[test]
 fn a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong() {
-    for (from,to,message) in [
+    // Each case compiles a tree of its own, so they run side by side; a refusal that fails is raised again with its own message.
+    let cases=[
         // A name that is the name of nothing.
         ("key \"Test Fang\" {","key \"Test Tooth\" {","unknown item Test Tooth"),
         ("id=\"Hill Wolf\"","id=\"Hill Dog\"","unknown monster Hill Dog"),
@@ -256,13 +257,14 @@ fn a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong() {
         ("material \"Test Pelt\" {","material \"Test Pelt\" worth=2 {","material takes one name and no properties"),
         ("vista \"Test Stone\" {","vista \"Test Stone\" {\n    location \"East Hills\"\n    describe \"A stone.\"\n    best-at \"fog\"\n}\nvista \"Test Stone\" {","duplicate entity"),
         ("fish \"Test Perch\" {","fish \"Test Perch\" {\n}\nfish \"Test Perch\" {","duplicate entity"),
-    ] {
+    ];
+    crate::tests::each_in_parallel(&cases,|&(from,to,message)| {
         assert_eq!(LIFE.matches(from).count(),1,"`{from}` is written once");
         let fixture=declared(&LIFE.replacen(from,to,1));
         let error=crate::compile(&fixture.dir).expect_err(message).to_string();
         assert!(error.contains("life.kdl:") && error.contains(message),"{message}: {error}");
         assert!(!fixture.root.join("ids.lock").exists());
-    }
+    });
 }
 
 #[test]
