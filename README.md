@@ -59,7 +59,7 @@ Run output paths must be new directories.
 | [docs/STORY.md](docs/STORY.md), [STORYLETS.md](docs/STORYLETS.md), [STORY-STYLE.md](docs/STORY-STYLE.md) | Story recognition and the telling; offer storylets; house style |
 | [docs/worldlab.md](docs/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation, the report |
 | [docs/content-cardinal.md](docs/content-cardinal.md), [ICONS.md](docs/ICONS.md) | Cardinal: the content tree, KDL, verbs, the compiler; icons |
-| [docs/CONTENT.md](docs/CONTENT.md), [CASTLE.md](docs/CASTLE.md), [docs/floors/](docs/floors/) | The floors as built and how one is made; the castle's rules; a book per floor |
+| [docs/CONTENT.md](docs/CONTENT.md), [CASTLE.md](docs/CASTLE.md), [docs/floors/](docs/floors/) | The floors as built and how one is made; the castle's rules; a book per floor (Floor 1's also holds its rules) |
 | [docs/TUNING.md](docs/TUNING.md), [BALANCE.md](docs/BALANCE.md), [BALANCE-MARKERS.md](docs/BALANCE-MARKERS.md) | How to tune; current settings and why; what a working world looks like as numbers |
 | [docs/PERF.md](docs/PERF.md), [INSTRUMENTATION.md](docs/INSTRUMENTATION.md) | Performance budgets; inspecting a stalled world |
 | [docs/CAMPAIGN-IMPROVE-STORYTELLING.md](docs/CAMPAIGN-IMPROVE-STORYTELLING.md) | The storytelling campaign in flight |

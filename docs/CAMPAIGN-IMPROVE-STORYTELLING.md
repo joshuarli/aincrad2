@@ -1458,6 +1458,22 @@ history, commit on `main` only after the merged tree compiles and its focused te
    the party of one (#14), a field boss versus a floor boss in names and days (#16), the act's object in ties.
    Reader 2 runs after this wave on a fresh run and must compare against reader-1.md's counts.
 
+9. Owner requests of 2026-10-10: (a) docs cleanup, quality/concision/accuracy/dedupe (lanes Docs A to E running: evidence and
+   records; floors and floor1.md; simulation design references; architecture/contracts/indexes; battle docs). Deferred until the
+   code wave lands because code lanes still edit them: docs/worldlab.md (170 KB), STORY.md, STORYLETS.md, STORY-STYLE.md, and this
+   campaign document (condense to a short record with the decisions that still bind once the campaign is stopped by the owner;
+   the work queue and checkpoints can move to docs/story-reading/ or be cut). Docs F does those. (b) A dev-loop lane
+   ('PERF-DEV'): a fast core test subset for lanes (full set only after merge), a one-command regenerate-refs script, split of
+   the slowest worldlab/cardinal/sim tests, shared build cache, shared token and required-template lists that do not conflict
+   (one name per line is done); start when fewer than 6 agents are running.
+
+10. Owner instruction of 2026-10-10: once the current wave is integrated, the integrator itself gets the failing tests passing:
+   `a2-release` `declared_template_alias_records_target_bytes_and_rejects_retargeting` (workspace-prefix error in
+   `tools/engine_identity.rs`), the worldlab bin test `a_floors_fall_is_stored_at_its_exact_minute_and_checked_when_the_run_is_loaded`
+   (error text after the integrity changes), battlelab `every_crate_appears_in_both_layout_blocks` (Docs D fixes the blocks) and the
+   battlelab `morale-cascade` fast-check suite (54.7% rout after the leader is removed: decide whether the check or the world is
+   wrong, and report; do not tune the sim to pass).
+
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
    Cardinal now checks but that still read stiffly ("broke their word to X on a place in a party").
