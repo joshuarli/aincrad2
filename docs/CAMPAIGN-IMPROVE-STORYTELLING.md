@@ -1484,6 +1484,12 @@ history, commit on `main` only after the merged tree compiles and its focused te
    (`<details>` in 13 templates and in `crates/battle-text` step ledgers), restores the compact all-at-once sheet layout the owner
    liked before, and then trims what the exposed content shows by summarising (not by hiding): measure page size and sheet
    length before and after, and add a test that fails if the report emits a `<details>` element.
+12. **Owner instruction of 2026-10-10, supersedes the standing order to keep improving without end (item 1):** when the original
+   plan is done, stop. No further ideas, no own-initiative lanes, no extra reader/fix rounds after it. "Done" is: the phases
+   P0 to P7 of this document, plus the owner's own requests (items 9 to 11: docs cleanup, dev-loop lane, failing tests, inline
+   damage, no dropdowns). The remaining work is therefore: merge the running lanes; P1C, SIM-D and BT3 as the plan's own
+   items; the NO-DROP lane; Reader 3 as the plan's acceptance read; Docs F; the P7 audit. Items from the taste backlog and
+   the integrator's own initiatives that are not in the plan are dropped, not queued.
 
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
