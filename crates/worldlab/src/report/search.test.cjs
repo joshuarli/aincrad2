@@ -103,3 +103,31 @@ test('a term folded into a sheet is found by its own entry and not by the sheet 
     assert.deepEqual(search.search('stamina'), []);
     assert.deepEqual(search.search('share').map(result => result.id), ['family-1']);
 });
+
+const grouped = (title, eyebrow, kind, text) => ({ ...entry(title, eyebrow, text), dataset: { title, eyebrow, kind, tip: '' } });
+
+test('a story and a person rank above the stub of a why that says the same name', async () => {
+    const search = await createReportSearch(new Map([
+        ['w1', grouped('Why Illfang', 'Why', 'why', 'Illfang')],
+        ['b1', grouped('Illfang', 'Boss', 'boss', 'Floor boss')],
+        ['c1', grouped('The fall of the lord Illfang', 'Chapter', 'record', 'Illfang fell')],
+        ['p2', grouped('Illfang Watcher', 'Player', 'player', 'Illfang')],
+    ]));
+    const order = search.search('Illfang').map(result => result.id);
+    assert.ok(order.indexOf('c1') < order.indexOf('w1'), `a chapter above a why: ${order}`);
+    assert.ok(order.indexOf('p2') < order.indexOf('w1'), `a person above a why: ${order}`);
+    assert.equal(order[order.length - 1], 'w1');
+});
+
+test('results can be narrowed to one group, and the counts say what each group holds', async () => {
+    const search = await createReportSearch(new Map([
+        ['w1', grouped('Why Tolbana', 'Why', 'why', 'Tolbana')],
+        ['l1', grouped('Tolbana', 'Place', 'location', 'A town')],
+        ['p1', grouped('Tolbana Smith', 'Player', 'player', 'A smith')],
+        ['p2', grouped('Tolbana Mason', 'Player', 'player', 'A mason')],
+    ]));
+    assert.deepEqual(Array.from(search.counts('Tolbana')).sort(), [['person', 2], ['place', 1], ['reason', 1]]);
+    assert.deepEqual(search.search('Tolbana', 'person').map(result => result.id).sort(), ['p1', 'p2']);
+    assert.deepEqual(search.search('Tolbana', 'reason').map(result => result.id), ['w1']);
+    assert.deepEqual(search.search('Tolbana', 'story'), []);
+});

@@ -243,6 +243,6 @@ fn a_later_tab_says_what_changed_since_the_floor_before_and_folds_what_an_earlie
     let (_,story)=tab_panels(html,"floor-2");let (_,first)=tab_panels(html,"floor-1");
     assert!(!story.contains("class=\"since\"")&&!first.contains("class=\"tl-stretch\""),"no tab shows a since block, and the first tab has nothing before it");
     assert!(!story.contains("already cleared")&&!first.contains("already cleared"),"an earlier floor is not folded away: the floors are one line of the map each");
-    assert_eq!(pager(html).into_iter().map(|(key,_,_,shown)|(key,shown)).collect::<Vec<_>>(),[("world".to_owned(),true),("floor-1".to_owned(),false),("floor-2".to_owned(),false)],"the world and then each floor are a pager whose page in view is the world");
+    assert_eq!(pager(html).into_iter().map(|(key,_,_,shown)|(key,shown)).collect::<Vec<_>>(),[("world".to_owned(),false),("floor-1".to_owned(),false),("floor-2".to_owned(),true)],"the world and then each floor are a pager whose page in view is the floor still being climbed");
     assert!(!html.contains("floor-tabs")&&!html.contains("floor-pick"));
 }

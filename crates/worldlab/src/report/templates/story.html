@@ -5,6 +5,13 @@
 <header class="masthead column">
     <h2>Aincrad</h2>
     <p class="dek">{{ dek }}</p>
+    {# Where to start: the front page's lead and the chapters worth reading first; what the page is made from is said once and small. #}
+    <aside class="start" aria-label="Where to start">
+        {% if start.lead %}<p class="start-lead">{{ start.lead }}</p>{% endif %}
+        {% if start.reads %}<p class="start-read">Read next: {% for read in start.reads %}<a href="#{{ read.anchor }}" data-chapter="{{ read.anchor }}">{{ read.title }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+        <p class="start-note">{{ start.note }}</p>
+        {{ start.key }}
+    </aside>
     {{ header }}
 </header>
 <main class="column">

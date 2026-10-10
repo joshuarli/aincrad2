@@ -1162,8 +1162,15 @@ biography is generated once per tab and stored once. Each tab tells its stretch 
    (`#renown`), what was known (`#knowledge`), notable things (`#things`) and small
    wonders (`#moments`).
 
+A reader lands on the tab of the floor still being climbed, or on the world's tab when every
+floor is cleared; the empty address is that tab, a bare name is the world's. The tab opens on
+a start block: the front page's lead line, the first two or three chapters that tell a story,
+the one small note on what the page is made from, and a key to the marks (the strength dot,
+the medals, the hollow dot and dagger, the `?` and the chip). A sheet that uses those marks
+carries the key at its foot.
+
 The sidebar guide holds three short lists: the run at a glance (timeline, floors,
-economy), its story (the chapters) and its records (the panels after the chapters).
+economy), its story (the chapters) and its ledgers (the panels after the chapters).
 Its shortcut buttons open search (`/`) and the Floor guide (`w`). The Floor guide is
 the page's largest dialog, a four-column directory: Players, Bestiary, Places and
 Floor bosses. Each column scrolls under its own heading while the dialog holds
@@ -1176,12 +1183,28 @@ creatures, places and bosses by reached floor, with what belongs to no floor las
 creatures show their level, bosses say whether they have fallen, and a place's
 sheet names its floor.
 
-A story section is headed by its title alone. The page keeps its desktop layout at
-every width. Wallet-loss events remain in the chronicle and can still affect drift,
+A story section is headed by its title alone. Wallet-loss events remain in the chronicle and can still affect drift,
 but they are omitted from life-story beats and their causal prose. The seed is in
-the page title and nowhere else. A sheet shows only what says something new: a kind
+the page title and the start note, and nowhere else. A sheet shows only what says something new: a kind
 line is not repeated as a fact, a fact the heading or table already gives is left
 out, and what is empty is not mentioned.
+
+Every sheet of a person, item, creature, boss, place or lot has one skeleton
+(`report/skeleton.rs`): a lede that says who or what it is in a sentence, a row of three to
+five figures, then sections each headed by a claim sentence with a count (the first open,
+the rest collapsed). A fight, raid, outing, death or band sheet keeps a headline over its
+data. Records and the Gazette open on a headline; Records has sub-heads, and the Gazette is
+a table of day, town and what was told.
+
+Search is narrowed by kind: results are grouped as stories, people, places, things, fights
+and outings, reasons and the rest, a chip above the results offers each group with its
+count, and stories and people rank above the stub of a reason.
+
+The page lays out in one column at 52 rem and narrower: the guide folds behind a
+"Contents" button, dialogs fill the screen, timelines stack their lanes and a wide table
+scrolls inside its own frame, so the page itself never scrolls sideways. Printing sets out
+the chapters of the tab in view, or the sheet that is open when one is, with every
+disclosure opened; the sidebar, pager, tooltips and search are left out.
 
 ### The Monument
 

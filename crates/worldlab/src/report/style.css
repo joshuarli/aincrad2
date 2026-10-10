@@ -1422,18 +1422,6 @@ details.section > summary .count { flex: none; padding: 0 .6em; border-radius: v
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
 }
-@media print {
-    :root { color-scheme: light; --bg: #fff; --text: #111; }
-    #modals, #tips, .world-sidebar, .floor-pager, .fights { display: none !important; }
-    .timeline { break-inside: avoid; }
-    html[data-modal] { overflow: visible; }
-    body { font-size: 11pt; }
-    .ref, [data-term] { text-decoration: none; color: inherit; }
-    .masthead { padding-block: 0 var(--space-5); }
-    main > section { break-inside: avoid; }
-    #page { display: block; }
-}
-
 .stress-bar { width: 100px; height: 12px; vertical-align: middle; }
 .gauge-chip[data-tone="bad"] { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); color: color-mix(in srgb, var(--bad) 70%, var(--text)); }
 .gauge-chip[data-tone="good"] { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); background: color-mix(in srgb, var(--good) 14%, var(--surface)); color: color-mix(in srgb, var(--good) 70%, var(--text)); }
@@ -1539,3 +1527,77 @@ table.gazette thead th { border-top: 0; color: var(--text-muted); font-weight: 6
 table.gazette tbody th { white-space: nowrap; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
 main > section > .lede { max-width: var(--measure); color: var(--text); }
 main > section > h3 { margin-top: var(--space-5); }
+
+/* ── Where to start, the key, and the kinds a search can be narrowed to ──────── */
+#guide { display: contents; }
+.nav-toggle { display: none; }
+.start { max-width: var(--measure); margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-left: 3px solid var(--accent); background: var(--sunken); border-radius: 0 var(--radius-2) var(--radius-2) 0; }
+.start > * + * { margin-top: var(--space-2); }
+.start-lead { font: var(--text-md) / 1.5 var(--font-serif); }
+.start-read { font: 600 var(--text-sm) / 1.5 var(--font-serif); }
+.start-note { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
+.key { font: var(--text-xs) / 1.5 var(--font-serif); color: var(--text-muted); }
+.key > summary { width: fit-content; cursor: pointer; font-weight: 600; }
+.key ul { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); }
+.key .ref, .key .why, .key .chip { pointer-events: none; }
+.modal-body > .key { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.search-kinds { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.search-kinds:empty { display: none; }
+.search-kind { padding: 0 .7em; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-muted); font: 600 var(--text-xs) / 1.9 var(--font-serif); cursor: pointer; }
+.search-kind[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
+
+/* ── A narrow screen: one column, the guide folded behind a button ───────────── */
+@media (max-width: 52rem) {
+    #page { display: block; }
+    .world-sidebar { position: static; display: block; height: auto; padding: var(--space-3) var(--space-4); border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+    .shortcuts { gap: var(--space-3); }
+    .nav-toggle { display: inline-flex; margin-top: var(--space-2); padding: var(--space-1) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); font: 600 var(--text-sm) / 1.6 var(--font-serif); cursor: pointer; }
+    #page:not([data-nav]) #guide { display: none; }
+    #page[data-nav] #guide { display: block; margin-top: var(--space-3); max-height: 60vh; overflow-y: auto; }
+    .masthead { padding-block: var(--space-5) var(--space-4); }
+    h2, .dek { overflow-wrap: anywhere; }
+    .floor-pager a { min-width: 0; padding-inline: var(--space-3); }
+    main, .reading { min-width: 0; max-width: 100vw; }
+    /* Drawings and tables keep their proportions inside the column or scroll within their own frame. */
+    svg, img { max-width: 100%; height: auto; }
+    .timeline, .tl-lane { max-width: 100%; }
+    /* A lane's name stands over its drawing, so the drawing has the width of the screen. */
+    .tl-lane { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .tl-name { display: flex; gap: var(--space-2); align-items: baseline; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
+    /* A sheet takes the whole screen, and does not step down and right of the one it was opened from. */
+    .modal-layer { padding: 0; }
+    .modal, .modal[data-size] { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; translate: none; }
+    .modal-body { padding: var(--space-4); overflow-wrap: anywhere; }
+    .modal-body :is(li, dd, p, div, span) { min-width: 0; }
+    [data-reward-player], .fighter-earned { flex-wrap: wrap; }
+    .highlights { gap: var(--space-2) var(--space-4); }
+    .section-body { padding-left: 0; }
+    .life p.chapter, .nerve > li { padding-left: 0; }
+    .life .day, .nerve .day { position: static; display: block; width: auto; }
+    table.gazette tbody th { white-space: normal; }
+    .facts.wide > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+}
+
+/* ── Print: the chapters of the tab in view, or the sheet that is open, set out in full ── */
+@media print {
+    :root { color-scheme: light; --bg: #fff; --text: #111; }
+    #tips, .world-sidebar, .floor-pager, .nav-toggle, .modal-close, .search-dialog { display: none !important; }
+    html[data-modal] { overflow: visible; }
+    body { font-size: 11pt; }
+    .ref, [data-term] { text-decoration: none; color: inherit; }
+    .masthead { padding-block: 0 var(--space-5); }
+    #page { display: block; padding-bottom: 0; }
+    /* A sheet that is open is what is printed; the page under it is left out. */
+    html[data-modal] #page { display: none; }
+    .modal-layer { position: static !important; display: block !important; background: none !important; padding: 0 !important; animation: none !important; }
+    .modal { position: static !important; width: auto !important; height: auto !important; max-height: none !important; box-shadow: none !important; border: 0 !important; transform: none !important; animation: none !important; }
+    .modal-body { overflow: visible !important; padding: 0 !important; }
+    .modal-layer:not(:last-of-type) { display: none !important; }
+    /* Chapters flow across pages; a line, a row and a drawing do not split. */
+    main > section { break-inside: auto; }
+    p, li, tr, figure, .timeline, .tl-lane { break-inside: avoid; }
+    h2, h3, summary { break-after: avoid; }
+    .start .key { display: none; }
+    details > summary { list-style: none; }
+}
