@@ -24,7 +24,7 @@ fn reasoned()->&'static (SavedRun,String) {
         let mut saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
         let wants=crate::decisions::wanted(&saved);
         let traced=crate::decisions::trace(crate::test_support::told_world(&saved.content,pack,4),&wants,&[],saved.world.time).unwrap();
-        saved.decisions=crate::decisions::within_budget(&saved,traced);
+        saved.decisions=crate::decisions::within_cap(traced).unwrap();
         let html=render(&saved);
         (saved,html)
     })
@@ -37,7 +37,7 @@ fn the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_
     let (saved,_)=reasoned();
     let wants=crate::decisions::wanted(saved);
     let dead=saved.world.players.iter().filter(|player|!player.is_alive()).count();
-    assert!(dead>0&&wants.len()>dead&&!saved.decisions.is_empty()&&saved.decisions.len()<=crate::decisions::BUDGET,"dead {dead} wants {} decisions {} budget {}",wants.len(),saved.decisions.len(),crate::decisions::BUDGET);
+    assert!(dead>0&&wants.len()>dead&&!saved.decisions.is_empty()&&saved.decisions.len()<=crate::decisions::CAP,"dead {dead} wants {} decisions {} cap {}",wants.len(),saved.decisions.len(),crate::decisions::CAP);
     assert_eq!(&wants[..dead],&why::want_deaths(&saved.world)[..],"what led to each death is wanted first");
     assert!(saved.decisions.iter().all(|decision|wants.iter().any(|want|want.player==decision.player&&decision.time>=want.from&&decision.time<=want.to)),"nothing is kept that nothing links to");
     // Replayed in two runs of days from a stored state, as a saved run is, the same decisions come out.
@@ -46,7 +46,7 @@ fn the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_
     let stored=World::restore(&saved.content,pack,&first.snapshot()).unwrap();
     let mut halves=crate::decisions::trace(crate::test_support::told_world(&saved.content,pack,4),&wants,&[],SimTime(3*1440)).unwrap();
     halves.extend(crate::decisions::trace(stored,&wants,&[],saved.world.time).unwrap());
-    assert_eq!(crate::decisions::within_budget(saved,halves),saved.decisions);
+    assert_eq!(crate::decisions::within_cap(halves).unwrap(),saved.decisions);
 }
 
 #[test]

@@ -3,14 +3,14 @@ pack "telling"
 // The words of a motive digest: two to four sentences that say why an event happened from what the record holds.
 // A sentence is told only where the record has the evidence for it; none of these is a fallback.
 
-// The event that began it, and the events that came of it. The event is told by its own sentence, led by a name, so it
-// follows the comma in lower case when it is not.
-template "motive-trigger" { text "On day {day}, {cause}." }
-template "motive-trigger-next-day" { text "The day before, {cause}." }
-template "motive-trigger-same-day" { text "Earlier that day, {cause}." }
-template "motive-effect" { text "On day {day}, {effect}." }
-template "motive-effect-next-day" { text "The next day, {effect}." }
-template "motive-effect-same-day" { text "Later that day, {effect}." }
+// The event that began it, and the events that came of it, placed in time. The event is told by its own sentence after the
+// comma, or after a colon where it opens on a name that is not a person's.
+template "motive-when-before-day" { text "On day {day}" }
+template "motive-when-before-next-day" { text "The day before" }
+template "motive-when-before-same-day" { text "Earlier that day" }
+template "motive-when-after-day" { text "On day {day}" }
+template "motive-when-after-next-day" { text "The next day" }
+template "motive-when-after-same-day" { text "Later that day" }
 
 // A plan carried out: the goal it served, when it was taken up, what it was chosen for.
 template "motive-goal" { text "{who} had been after {goal} since day {day}." }
@@ -24,8 +24,8 @@ template "motive-acted" { text "{who} {for}." }
 template "motive-acted-though" { text "{who} {for}, though {against}." }
 
 // A reply: the proposal that was answered.
-template "motive-asked" { text "{asker} had put {promise} to {asked} on day {day}." }
-template "motive-promised" { text "{asker} had promised {asked} {promise} on day {day}." }
+template "motive-asked" { text "On day {day}, {asker} had asked {asked} for {promise}." }
+template "motive-promised" { text "On day {day}, {who} had agreed with {other} on {promise}." }
 
 // What a trait of the person says of why. A line for a trait is its own, in the words of its nature; a trait with none says what it is.
 template "want-trait" { text "is {trait}" }
@@ -81,10 +81,10 @@ template "want-appeal" { text "went by how {other} put it" }
 template "want-condition" { text "was {condition}" }
 
 // Why a promise went unmet, as the promise's own record says.
-template "want-broken-no-show" { text "{who} was not there when it fell due" }
-template "want-broken-goods-unavailable" { text "{who} did not have the goods when it fell due" }
-template "want-broken-insufficient-col" { text "{who} could not pay what it called for" }
-template "want-broken-left-early" { text "{who} left before it was done" }
+template "want-broken-no-show" { text "{who} was not there when it fell due." }
+template "want-broken-goods-unavailable" { text "{who} did not have the goods when it fell due." }
+template "want-broken-insufficient-col" { text "{who} could not pay what it called for." }
+template "want-broken-left-early" { text "{who} left before it was done." }
 
 // What the choice was set against: the best other course, how near it ran, what tipped it. {tipped} may be empty.
 template "alt-clear" { text "The next best course, to {method}, was well behind.{tipped}" }
@@ -96,7 +96,10 @@ template "alt-promise-lost" { text "{who} put going to {method} ahead of it: kee
 template "alt-promise-weighed" { text "{who} meant to keep it and weighed it above going to {method}, yet it went unmet." }
 
 // The circumstance an act was done in, from the event's own fields and its ledger.
+template "opportunity-accused-short" { text "{who}'s word counted {weight} of the {needed} it takes to post a name." }
+template "opportunity-accused-enough" { text "{who}'s word counted {weight}, enough to post a name at the Registry." }
 template "opportunity-theft-unseen" { text "Nobody was watching in {place}." }
+template "opportunity-theft-seen-one" { text "One person was watching in {place}." }
 template "opportunity-theft-seen" { text "{count} people were watching in {place}." }
 
 // What a person had been to the one they react to, by the bond that passed between them.

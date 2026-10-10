@@ -47,12 +47,12 @@ fn unlinked_action(ctx:&Ctx,action:&Action)->String {
     if let Action::Travel {to}=action {return format!("travel to {}",escape(&ctx.label(Ref::Location(*to))));}
     action_said(ctx,action)
 }
-/// Whether an event has a why that answers something: someone did it, and either it was their
-/// own decision and the reasons they acted on were recorded, or it records what it followed from.
-/// What is merely copied onto an event that was not a decision says nothing of why it happened.
-pub(super) fn explains(world:&a2_sim::World,event:&ChronicleEvent)->bool {
-    !event.actors.is_empty()&&!event.reasons.is_empty()&&(is_decision(&world.content,event)||event.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))))
-}
+/// Whether a row that tells an event has a why to open: someone did it. What the sheet says depends on what is
+/// recorded, and where nothing is it says so.
+pub(super) fn explains(_world:&a2_sim::World,event:&ChronicleEvent)->bool {!event.actors.is_empty()}
+/// Whether the record holds anything to say why an event happened: reasons the event carries, whether the
+/// evidence of an act or the causes it followed from.
+pub(super) fn has_account(event:&ChronicleEvent)->bool {!event.actors.is_empty()&&!event.reasons.is_empty()}
 /// Whether an event is a decision of someone's, scored among their courses and chosen: only
 /// then do its recorded reasons say why it was done.
 pub(super) fn is_decision(content:&a2_content::Content,event:&ChronicleEvent)->bool {content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some()}
@@ -60,7 +60,7 @@ pub(super) fn is_decision(content:&a2_content::Content,event:&ChronicleEvent)->b
 /// The event a line of a life story opens a why on: the first of its evidence that its
 /// person did and that records reasons.
 pub(super) fn line_event(world:&a2_sim::World,player:PlayerId,line:&BiographyLine)->Option<EventId> {
-    line.evidence.iter().copied().find(|id|world.chronicle.get(id.index()).is_some_and(|event|event.actors.first()==Some(&player)&&explains(world,event)))
+    line.evidence.iter().copied().find(|id|world.chronicle.get(id.index()).is_some_and(|event|event.actors.first()==Some(&player)&&has_account(event)))
 }
 
 impl<'a> Ctx<'a> {
@@ -211,6 +211,35 @@ impl<'a> Ctx<'a> {
         };
         self.assets.render("reasons.html",context! {sentence=>html(sentence),figures})
     }
+    /// The digests of this run's events.
+    pub(super) fn motive(&self)->a2_analysis::motive::Motive<'a,'_> {
+        let saved=self.saved;
+        a2_analysis::motive::Motive::new(&saved.world,&self.decisions,self.ties(),self.notability(),self.cause_index.get_or_init(||a2_analysis::motive::CauseIndex::new(&saved.world)))
+    }
+    /// The sentences of a digest, each with where it came from.
+    fn digest_said(&self,digest:&a2_analysis::motive::Digest)->Vec<Value> {
+        use a2_analysis::motive::Provenance;
+        digest.lines.iter().map(|line|{
+            let (mark,named)=match line.provenance {Provenance::Recorded=>("recorded","The record holds this."),Provenance::WorkedOut=>("worked out again","Read from a replayed decision or from the state the run ended in, not from the event itself.")};
+            context! {told=>html(self.told(&line.told.text,&line.told.mentions)),slot=>format!("{:?}",line.slot).to_lowercase(),mark,named}
+        }).collect()
+    }
+    /// What a digest rests on: the natures, the people, the events and the beliefs it used, each once.
+    fn rests_said(&self,digest:&a2_analysis::motive::Digest)->Vec<Value> {
+        use a2_analysis::motive::Rest;
+        let content=&self.saved.content;
+        digest.rests_on.iter().map(|rest|match rest {
+            Rest::Trait(kind)=>context! {what=>"Trait",said=>html(format!("{}: {}",self.mention(Ref::Term(Term::Trait(*kind))),escape(content.traits[kind.index()].describe.trim_end_matches('.'))))},
+            Rest::Person(person)=>context! {what=>"Person",said=>html(self.mention(Ref::Player(*person)))},
+            Rest::Event(event)=>{let event=self.event(*event);context! {what=>"Event",said=>html(format!("day {}: {}",event.time.day(),escape(&a2_analysis::history::recorded_sentence(&self.saved.world,event,&[]))))}},
+            Rest::Promise(promise)=>context! {what=>"Promise",said=>html(escape(&self.saved.world.promise_words(*promise)))},
+            Rest::Fact(key)=>context! {what=>"Belief",said=>html(self.fact_said(*key))},
+        }).collect()
+    }
+    /// A list of events told, one line each with its day, for what a sheet's event came of and what came of it.
+    fn chain_said(&self,events:&[&ChronicleEvent])->Vec<Value> {
+        events.iter().map(|event|context! {day=>format!("Day {}",event.time.day()),told=>html(self.told_event(event))}).collect()
+    }
     /// What an event that was no decision does record, where nothing records why it was done:
     /// where and when it happened, and each earlier event or promise it followed from.
     fn recorded_said(&self,event:&ChronicleEvent)->String {
@@ -247,24 +276,18 @@ impl<'a> Ctx<'a> {
         // Only what a person decided has a decision behind it; anything else shows what it followed from.
         let decided=is_decision(&saved.content,event);
         let decision=if decided {self.decisions.behind(&saved.content,event)} else {None};
-        // A decision's tooltip says what was chosen; a decided event with no scoring kept says its first reason; the rest have nothing to say that the sheet does not.
-        let tip=match decision {
-            Some(decision)=>match (decision.method,decision.tipped()) {
-                (Some(method),Some((term,_)))=>format!("Chose to {} · decided most by {}",saved.content.methods[method.index()].says,saved.content.considerations[term.index()].says),
-                (Some(method),None)=>format!("Chose to {}",saved.content.methods[method.index()].says),
-                _=>format!("Decided on {}",clock(decision.time)),
-            },
-            None if decided=>event.reasons.first().map_or_else(String::new,|reason|{
-                let clause=self.reason_clause(reason,None,true);
-                self.say_plain(if reason.weight<0 {"reasons-against"} else {"reasons-for"},&[(if reason.weight<0 {"{against}"} else {"{for}"},clause)])
-            }),
-            None=>String::new(),
-        };
+        let motive=self.motive();
+        let digest=motive.digest(event);
+        // The tooltip is the digest's first word on why: what drove them, or else what began it.
+        let tip=digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).or(digest.lines.first()).map_or_else(String::new,|line|line.told.text.clone());
         // A run saved without its decisions' scoring is partial in the sheets of decisions, and says so there.
         let unscored=decided&&saved.decisions.is_empty();
         let body=self.assets.render("why-sheet.html",context! {
-            told=>html(self.told_event(event)),decision=>decision.map(|decision|html(self.decision_said(decision))),
-            reasons=>html(self.reasons_said(event,decision)),recorded=>html(if decided {String::new()} else {self.recorded_said(event)}),
+            told=>html(self.told_event(event)),
+            digest=>self.digest_said(&digest),rests=>self.rests_said(&digest),
+            came=>self.chain_said(&motive.came_about(event)),followed=>self.chain_said(&motive.what_followed(event,a2_analysis::motive::Motive::LISTED)),
+            decision=>decision.map(|decision|html(self.decision_said(decision))),
+            reasons=>html(self.reasons_said(event,decision)),recorded=>html(if digest.is_empty() {self.recorded_said(event)} else {String::new()}),
             unscored=>if unscored {Some(self.say_plain("reasons-unscored",&[]))} else {None},
         });
         Entry {kind:"why",eyebrow:format!("Why · day {}",event.time.day()),title:format!("{who}: {kind}"),tip,body,attrs:String::new()}

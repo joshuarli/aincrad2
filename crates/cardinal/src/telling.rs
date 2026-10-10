@@ -30,6 +30,22 @@ use crate::{Error, Result, source::{self, Facet, SourceNode, check_fields, strin
 /// leisure, lots, making and wounds put to what an event is about.
 use a2_content::telling::EVENT_WORDS;
 
+/// Templates the motive digests ask for by name, so that a pack lacking one is refused when it is compiled and not when a digest is
+/// told. The words a digest uses for one trait, memory, fact or bond (`want-trait-<trait>`, `want-memory-<memory>`,
+/// `want-belief-<fact>`, `motive-tie-<bond>`, `settled-<kind>`) are optional: a digest that lacks them says what it has the words for.
+const MOTIVE_TEMPLATES: &[&str] = &[
+    "motive-when-before-day", "motive-when-before-next-day", "motive-when-before-same-day",
+    "motive-when-after-day", "motive-when-after-next-day", "motive-when-after-same-day",
+    "motive-goal", "motive-chose", "motive-chose-though", "motive-because", "motive-because-though", "motive-acted", "motive-acted-though",
+    "motive-asked", "motive-promised",
+    "want-trait", "want-trait-against", "want-memory-sour", "want-memory-warm", "clause-memory-sour", "clause-memory-warm", "clause-trait", "clause-appeal",
+    "want-belief", "want-appeal", "want-condition",
+    "want-broken-no-show", "want-broken-goods-unavailable", "want-broken-insufficient-col", "want-broken-left-early",
+    "alt-clear", "alt-close", "alt-held", "alt-tipped", "alt-career", "alt-promise-lost", "alt-promise-weighed",
+    "opportunity-theft-unseen", "opportunity-theft-seen", "opportunity-theft-seen-one", "opportunity-accused-short", "opportunity-accused-enough",
+    "befell-doing",
+];
+
 /// Compiles the telling half of a content tree against the world pack compiled from the
 /// same tree. Every kind of chronicle event has exactly one sentence, a sentence names only
 /// what its kind records, and every offer's presentation template exists.
@@ -182,6 +198,7 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
         }
     }
     for required in a2_content::telling::REQUIRED_TEMPLATES { if !templates.iter().any(|template| template.name == *required) { return Err(Error::new(format!("the telling pack has no template {required}, which a teller asks for"))); } }
+    for required in MOTIVE_TEMPLATES { if !templates.iter().any(|template| template.name == *required) { return Err(Error::new(format!("the telling pack has no template {required}, which a motive digest asks for"))); } }
     for storylet in world.storylets.iter().filter(|def| !world.is_retired(def.id)) {
         if !templates.iter().any(|template| template.name == storylet.present) { return Err(Error::new(format!("storylet {} presents itself as {}, which is no template", storylet.name, storylet.present))); }
     }
