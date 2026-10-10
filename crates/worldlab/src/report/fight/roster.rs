@@ -13,8 +13,10 @@ impl Ctx<'_> {
         // Sides in the order their first fighter entered, so the party's column comes first.
         let mut sides:Vec<(a2_battle::SideId,Vec<Value>)>=Vec::new();
         // Monsters enter a fight without a world player; they are listed by their species.
-        // Everyone who was ever in it, the guard the fight called in included.
-        for combatant in a2_analysis::fights::entrants(fight) {
+        // Everyone who was ever in it, the guard the fight called in included. A reserve the script
+        // would only call in on a condition the fight never met is on the record but was never there,
+        // and the outcome carries no one for it, so it has no card.
+        for combatant in a2_analysis::fights::entrants(fight).filter(|combatant|tallies.iter().any(|(actor,_)|*actor==combatant.id)) {
             let player=fight.players.get(usize::from(combatant.id.0)).copied();
             let wounds=combatant.injuries.iter().map(|injury|{
                 let part=self.mention(Rule::Part {body:combatant.body,part:injury.part});
