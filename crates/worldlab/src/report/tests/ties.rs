@@ -44,8 +44,15 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
             let mut said_against_record=false;
             let tales:Vec<_>=ctx_ties.iter().map(|tie|{let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);let tale=teller.tell(tie,standing,!said_against_record);said_against_record|=tale.contradicts_friend;(tie,tale)}).collect();
             let order:Vec<_>=tales.into_iter().filter(|(_,tale)|tale.arc!=a2_analysis::tie_tales::Arc::Brief).take(super::super::ties::TOLD).collect();
-            assert_eq!(listed.len(),order.len(),"the rows are the first few of those with an act to tell");
-            for (row,(tie,tale)) in listed.iter().zip(&order) {
+            // A marriage is a row of its own, first, and its spouse is not told again among the ties.
+            let spouses:Vec<_>=world.marriages.iter().filter_map(|bond|bond.other(player.id)).collect();
+            let order:Vec<_>=order.into_iter().filter(|(tie,_)|!spouses.contains(&tie.other)).collect();
+            assert_eq!(listed.len(),spouses.len()+order.len(),"the rows are each marriage, then the first few of those with an act to tell");
+            for (row,spouse) in listed.iter().zip(&spouses) {
+                assert_eq!(opened(row)[0],Ref::Player(*spouse).key());
+                assert!(row.contains("data-arc=\"married\""),"a marriage is a row of its own: {row}");
+            }
+            for (row,(tie,tale)) in listed[spouses.len()..].iter().zip(&order) {
                 assert_eq!(opened(row)[0],Ref::Player(tie.other).key());
                 let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
                 let told=row.split("<p class=\"tie-told\"").nth(1).unwrap().split("</p>").next().unwrap();

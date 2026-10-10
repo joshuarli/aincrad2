@@ -50,6 +50,12 @@ impl WorkIndex {
 fn day_and_hour(time:SimTime)->String {format!("Day {}, {:02}:{:02}",time.day(),time.minute_of_day()/60,time.minute_of_day()%60)}
 pub(super) fn capital(text:&str)->String {let mut letters=text.chars();letters.next().map_or_else(String::new,|first|first.to_uppercase().chain(letters).collect())}
 pub(super) fn col(amount:impl Into<i64>)->String {format!("{} col",grouped(u64::try_from(amount.into().max(0)).expect("nonnegative")))}
+/// The words a fragment of markup is read as, with its tags taken away.
+fn spoken(markup:&str)->String {
+    let mut out=String::new();let mut in_tag=false;
+    for letter in markup.chars() {match letter {'<'=>in_tag=true,'>'=>in_tag=false,_ if !in_tag=>out.push(letter),_=>{}}}
+    out
+}
 /// A count with its noun, the digits grouped: "1 way", "2 ways", "1,718 ways".
 pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {
     let count=count.into();
@@ -96,6 +102,8 @@ impl<'a> Ctx<'a> {
             out.push_str(&escape(&rest[..open]));
             let Some(close)=rest[open..].find('}') else {return plain();};
             let Some(said)=self.token(event,&rest[open+1..open+close]) else {return plain();};
+            // A sentence cannot know the sound of the noun it is given, whether the noun is linked or not.
+            out=a2_base::prose::agree_trailing(&out,&spoken(&said));
             out.push_str(&said);rest=&rest[open+close+1..];
         }
         out.push_str(&escape(rest));out
