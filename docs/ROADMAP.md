@@ -5,20 +5,20 @@ subsystem docs; why it is shaped as it is is in [DECISIONS.md](DECISIONS.md).
 
 ## In flight
 
-Campaign expansion stopped on 2026-10-09. Three pieces of work are open:
+Campaign expansion stopped on 2026-10-09. What is open:
 
-1. **Cooking overhaul.** The world eats what its cooks make: three tiers of food, the
-   carry rule, kitchens, restaurants, stalls, bars, taverns and breweries, gathering
-   and hunting, apprenticeship. The plan, its acceptance register and its log are
-   [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md).
+1. **Cooking overhaul: acceptance.** The world eats what its cooks make: three tiers of
+   food, the carry rule, kitchens, hosting, counters (houses, stalls, bars), taverns and
+   breweries, hunting, gardening, apprenticeship and the extensions are built and
+   merged. What is not accepted is listed in the final report of
+   [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md): the poorest-tenth guard, marker bands that
+   are proposals until a run reads them, and evidence that agents use each extension.
 2. **Battle audit.** Findings, the acceptance matrix and what is still missing are
    [BATTLE-SYSTEM-AUDIT.md](BATTLE-SYSTEM-AUDIT.md) and
-   [battle/AUDIT-COMPLETION-REVIEW.md](battle/AUDIT-COMPLETION-REVIEW.md).
-3. **Rust simplification before the Goose port.** Simplify the supported numeric
-   domain, KDL integer handling and a few confirmed semantic boundaries, preserving
-   exact supported game behaviour, and leave a tested reference revision with a compact
-   portability document. The port itself is not started. State and constraints are in
-   [PORTABILITY-HANDOFF.md](PORTABILITY-HANDOFF.md).
+   [battle/AUDIT-COMPLETION-REVIEW.md](battle/AUDIT-COMPLETION-REVIEW.md). A battle
+   overhaul is planned and will move every battle-dependent number.
+3. **The Goose port.** The Rust simplification that precedes it is done
+   ([PORTABILITY.md](PORTABILITY.md)); the port itself is not started.
 
 ## Qualify the world
 
