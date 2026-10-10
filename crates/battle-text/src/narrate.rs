@@ -234,6 +234,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
     /// named, and a clause tells exactly what its sentence has left to tell.
     fn fits(&self, key: &str, template: &Template, features: &Features, frame: Frame) -> bool {
         let has = |hole: Hole| template.pieces.contains(&Piece::Hole(hole));
+        // A wording that counts no heads or eyes says only what changed, and fits whatever is known.
+        let counts_none = |template: &Template| ![Hole::LiveHeads, Hole::WorkingHeads, Hole::LiveEyes, Hole::WorkingEyes].into_iter().any(|hole| template.pieces.contains(&Piece::Hole(hole)));
         match key {
             "attack-resolved" => has(Hole::Damage) != features.dealt.is_empty() && has(Hole::Ability) == self.named_technique(features),
             "sweep-struck" => has(Hole::Damage) != features.dealt.is_empty(),
@@ -246,10 +248,17 @@ impl<'r, 'a> Narrator<'r, 'a> {
             "stabilized" => !has(Hole::Count) || features.count > 1,
             // Short count variants are for concealed inventories; omitting a known
             // count could replace the changed eyes with an unchanged head count.
-            "anatomy-observed" if features.sight!=Some(false) => has(Hole::LiveHeads)==features.live_heads.is_some()&&has(Hole::LiveEyes)==features.live_eyes.is_some(),
-            "anatomy-changed" if features.sight!=Some(false) => has(Hole::LiveHeads)==features.live_heads.is_some()&&has(Hole::WorkingHeads)==features.working_heads.is_some()&&has(Hole::LiveEyes)==features.live_eyes.is_some()&&has(Hole::WorkingEyes)==features.working_eyes.is_some(),
+            "anatomy-observed" if features.sight!=Some(false) => counts_none(template)||has(Hole::LiveHeads)==features.live_heads.is_some()&&has(Hole::LiveEyes)==features.live_eyes.is_some(),
+            "anatomy-changed" if features.sight!=Some(false) => counts_none(template)||has(Hole::LiveHeads)==features.live_heads.is_some()&&has(Hole::WorkingHeads)==features.working_heads.is_some()&&has(Hole::LiveEyes)==features.live_eyes.is_some()&&has(Hole::WorkingEyes)==features.working_eyes.is_some(),
             _ => true,
         }
+    }
+
+    /// Whether the size of a blow is itself the news: the blow that ended the leader of a side or a creature that
+    /// commands one.
+    fn figure_is_the_point(&self, features: &Features) -> bool {
+        let source = self.reading.source;
+        features.killed && features.target.is_some_and(|victim| source.setup.combatants.iter().find(|combatant| combatant.id == victim).is_some_and(|combatant| combatant.leader || source.pack.species[combatant.species.index()].commander))
     }
 
     fn term(&self, kind: TermKind, id: u16, fallback: &str) -> String { naming::term(self.reading.source, kind, id, fallback) }
@@ -505,7 +514,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
             }
             Hole::Damage => {
                 if features.dealt.is_empty() { return None; }
-                let dealt = self.clause("dealt", features, frame)?.0;
+                // The ledger beside the sentence holds every blow's figure; the sentence quotes one only where the
+                // figure is the point, and otherwise says what the blow left behind.
+                let dealt = if self.figure_is_the_point(features) { self.clause("dealt", features, frame)?.0 } else { Marked::default() };
                 // What a blow left someone in hardly matters of someone it felled.
                 if features.finisher || (features.wound.is_none() && features.left.is_empty()) { return Some(dealt); }
                 let left = self.clause("left", features, frame)?.0;
@@ -770,6 +781,19 @@ impl<'r, 'a> Narrator<'r, 'a> {
             receipts.insert(*id);
             projected.count=u32::try_from(receipts.len()).expect("distinct stabilization receipts fit the u32 event-identity envelope");
         }
+        if self.reading.source.log.events.get(lead).is_some_and(|event| matches!(event.kind, EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..})) && projected.anatomy_change {
+            // A head or an eye lost says what is left of the one that was lost, and only that: what stayed as it was is not news.
+            let before = projected.anatomy_of.and_then(|subject| self.reading.anatomy_before(self.viewpoint, subject, lead));
+            let fewer = |was: Option<u8>, now: Option<u8>| matches!((was, now), (Some(was), Some(now)) if now < was);
+            let (heads, eyes) = before.map_or((false, false), |(was_heads, was_eyes)| (fewer(was_heads, projected.live_heads), fewer(was_eyes, projected.live_eyes)));
+            if heads || eyes {
+                projected.destroyed = true;
+                if !heads { projected.live_heads = None; }
+                if !eyes { projected.live_eyes = None; }
+                projected.working_heads = None;
+                projected.working_eyes = None;
+            }
+        }
         let features = &projected;
         if self.reading.source.log.events.get(lead).is_some_and(|event| matches!(event.kind, EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..})) {
             if !features.anatomy_change { return None; }
@@ -913,13 +937,14 @@ impl<'r, 'a> Narrator<'r, 'a> {
         }
         out.push(sentence);
         let stated = std::mem::take(&mut self.stated);
-        self.followups(beat, beat.id, &told, &stated, floor, out);
+        let wound_named = out.last().is_some_and(|sentence| sentence.spans.iter().any(|span| matches!(span.mention, Mention::Wound(_))));
+        self.followups(beat, beat.id, &told, &stated, wound_named, floor, out);
     }
 
     /// One sentence for each consequence of a blow or an action that the wording chosen for
     /// it did not already tell. `stated` are the statuses that wording named as what the
     /// blow left its target in.
-    fn followups(&mut self, beat: &Beat, at: u32, told: &[Cond], stated: &[StatusId], floor: i32, out: &mut Vec<Sentence>) {
+    fn followups(&mut self, beat: &Beat, at: u32, told: &[Cond], stated: &[StatusId], wound_named: bool, floor: i32, out: &mut Vec<Sentence>) {
         let source = self.reading.source;
         let told = |test: fn(&Cond) -> bool| told.iter().any(test);
         let mut told_now: Vec<(usize, Features)> = Vec::new();
@@ -936,7 +961,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 // A head or an eye taken in the same moment has been told as the part destroyed or severed; losing sight with it is still news.
                 EventKind::AnatomyChanged { actor, sight: true, .. } => beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|other| matches!(other.kind, EventKind::PartDestroyed { actor: owner, .. } | EventKind::PartSevered { actor: owner, .. } if owner == actor)),
                 // A part that came off has already been said to be past using.
-                EventKind::PartConditionChanged { .. } => told(|cond| matches!(cond, Cond::Condition(Condition::Crippled) | Cond::Severed(true))) || beat.features.severed,
+                // The wound a blow names on the part it struck says the part is spoiled; a part gone is still news.
+                EventKind::PartConditionChanged { actor, part, to, .. } => told(|cond| matches!(cond, Cond::Condition(Condition::Crippled) | Cond::Severed(true))) || beat.features.severed
+                    || (wound_named && to == Condition::Crippled && beat.features.part_of == Some(actor) && beat.features.part == Some(part)),
                 _ => false,
             };
             // What became of a limb or a stance hardly matters of someone the same moment killed.
@@ -1040,7 +1067,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         self.crowd = false;
         let Some((sentence, _)) = sentence else { return; };
         out.push(sentence);
-        for (blow, (conds, stated)) in blows.iter().zip(&told) { self.followups(blow, blow.id, conds, stated, floor, out); }
+        for (blow, (conds, stated)) in blows.iter().zip(&told) { self.followups(blow, blow.id, conds, stated, false, floor, out); }
     }
 
     fn ending(&self) -> Ending {
@@ -1155,6 +1182,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     if sentences.len() > before { last_morale = morale; }
                     // A moment with weight that no wording told (the morale a rally moved, when the rally has its own line) rides with what follows.
                     else if omniscient && beat.sweep.is_none() && beat.significance >= text.line_threshold && run.is_empty() { carry.extend(beat.evidence.iter().copied()); }
+                    // A deed that decided nothing is the news of the blow it came with, so it rides with what is told next.
+                    else if omniscient && beat.key == "deed" && beat.storylet.is_none() && beat.significance < text.line_threshold { carry.extend(beat.evidence.iter().copied()); }
                     // What was folded rides with the first sentence told after it.
                     if sentences.len() > before && !carry.is_empty() { let first = &mut sentences[before]; first.evidence.append(&mut carry); }
                 }
@@ -1417,6 +1446,52 @@ mod source_wording_tests {
             assert!(narrator.holds(&Cond::CountAtLeast(u16::MAX),&features,0));
             assert_eq!(narrator.fill_words(Hole::Count,&features,frame,&mut None).unwrap().as_str(),count.to_string());
         }
+    }
+
+    /// A pack whose anatomy wordings are the real pack's in shape: what was lost is said, and only that.
+    fn anatomy_pack() -> (BattlePack, NarrationPack) {
+        let mut pack = BattlePack::default();
+        pack.tags = vec!["head".into(), "eye".into()];
+        let text = |pieces: Vec<Piece>| Template { pieces };
+        let words = |words: &str| Piece::Text(words.into());
+        let phrases = vec![
+            Phrase { key: KeyId(0), when: vec![Cond::Destroyed(true), Cond::Sight(true)], texts: vec![
+                text(vec![words("had "), Piece::Hole(Hole::LiveEyes), words(" left.")]),
+                text(vec![words("had "), Piece::Hole(Hole::LiveHeads), words(" left.")]),
+            ], claims: Vec::new() },
+            Phrase { key: KeyId(0), when: vec![Cond::Destroyed(false), Cond::Sight(true)], texts: vec![text(vec![words("could see again.")])], claims: Vec::new() },
+            Phrase { key: KeyId(0), when: vec![Cond::Sight(false)], texts: vec![text(vec![words("could not see.")])], claims: vec![MechanicalClaim::Blinded] },
+        ];
+        (pack, NarrationPack { keys: vec!["anatomy-changed".into()], weights: vec![400; a2_battle::record::EVENT_KINDS], line_threshold: 200, phrases, ..NarrationPack::default() })
+    }
+
+    fn anatomy_log(states: &[(u32, u8, u8, bool)]) -> Log {
+        Log { audiences: Vec::new(), events: states.iter().enumerate().map(|(id, &(tick, live_eyes, working_eyes, sight))| Event { id: EventId(id as u32), tick, cause: None, kind: EventKind::AnatomyChanged { actor: ActorId(1), live_heads: 1, working_heads: u8::from(sight), live_eyes, working_eyes, sight } }).collect() }
+    }
+
+    fn anatomy_told(states: &[(u32, u8, u8, bool)]) -> Vec<String> {
+        let (pack, text) = anatomy_pack();
+        let setup = Setup { seed: 1, limits: Limits { max_events: 100, max_ticks: 100 }, arena: Arena::default(), sides: Vec::new(), combatants: Vec::new(), script: Vec::new(), opening: None };
+        let dossier = crate::Dossier::default();
+        let log = anatomy_log(states);
+        let reading = Reading::new(Source { pack: &pack, text: &text, setup: &setup, dossier: &dossier, log: &log, trace: None });
+        narrate(&reading, Tier::Full, Viewpoint::Omniscient).sentences.into_iter().map(|sentence| sentence.text).collect()
+    }
+
+    #[test]
+    fn a_body_is_told_only_for_what_it_lost_or_regained() {
+        // One eye of two lost, sight kept: only the eyes are said, and not the head that stayed as it was.
+        assert_eq!(anatomy_told(&[(0, 2, 2, true), (50, 1, 1, true)]), vec!["Had one eye left."]);
+        // The same body again with nothing lost or regained is not told at all.
+        assert!(anatomy_told(&[(0, 2, 2, true), (50, 2, 2, true)]).is_empty());
+    }
+
+    #[test]
+    fn a_brief_lapse_of_sight_is_not_told_and_a_lasting_one_is() {
+        // Sight lost and found again within moments is the stun that caused it.
+        assert!(anatomy_told(&[(0, 2, 2, true), (100, 2, 0, false), (110, 2, 2, true)]).is_empty());
+        assert_eq!(anatomy_told(&[(0, 2, 2, true), (100, 2, 0, false), (400, 2, 2, true)]), vec!["Could not see.", "Could see again."]);
+        assert_eq!(anatomy_told(&[(0, 2, 2, true), (100, 2, 0, false)]), vec!["Could not see."]);
     }
 
     #[test]

@@ -3,10 +3,39 @@ use minijinja::{context,Value};
 use a2_base::fixed::mul_div;
 use a2_analysis::{fights,told::Rule};
 use a2_battle_text::{sheet,Mention,Reading,Source,Viewpoint};
-use a2_battle::{ActorId,LifeState,Outcome};
+use a2_battle::{ActorId,LifeState,Outcome,PartId,StatusId,WoundId};
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::{doings,tally,Origin,Tally};
 use super::super::{assets::html,escape,kind,proper_name,codex::Term,sheets::{Ctx,Ref}};
+
+/// Names listed as prose lists them: "a", "a and b", "a, b and c".
+fn join_names(mut names:Vec<String>)->String {
+    let Some(last)=names.pop() else {return String::new();};
+    if names.is_empty() {last} else {format!("{} and {last}",names.join(", "))}
+}
+/// Each wound taken from each source as one entry: the parts it was taken in, in the order first taken, and how many times in all.
+fn folded_wounds(wounds:&[(PartId,WoundId,Option<Origin>,u32)])->Vec<(WoundId,Option<Origin>,Vec<PartId>,u32)> {
+    let mut folded:Vec<(WoundId,Option<Origin>,Vec<PartId>,u32)>=Vec::new();
+    for (part,wound,origin,count) in wounds {
+        match folded.iter_mut().find(|(known,by,..)|(*known,*by)==(*wound,*origin)) {
+            Some(entry)=>{if !entry.2.contains(part) {entry.2.push(*part);} entry.3+=count;},
+            None=>folded.push((*wound,*origin,vec![*part],*count)),
+        }
+    }
+    folded
+}
+/// Each status as one entry with its sources, the most frequent first (ties in the order first seen).
+fn folded_statuses(statuses:&[(StatusId,Option<Origin>,u32)])->Vec<(StatusId,Vec<(Option<Origin>,u32)>)> {
+    let mut folded:Vec<(StatusId,Vec<(Option<Origin>,u32)>)>=Vec::new();
+    for (status,origin,count) in statuses {
+        match folded.iter_mut().find(|(known,_)|known==status) {
+            Some((_,sources))=>match sources.iter_mut().find(|(known,_)|known==origin) {Some(entry)=>entry.1+=count,None=>sources.push((*origin,*count))},
+            None=>folded.push((*status,vec![(*origin,*count)])),
+        }
+    }
+    for (_,sources) in &mut folded {sources.sort_by_key(|(_,count)|std::cmp::Reverse(*count));}
+    folded
+}
 
 fn state_name(state:LifeState)->(&'static str,&'static str) {
     match state {LifeState::Active=>("Alive","alive"),LifeState::Downed=>("Down","down"),LifeState::Dead=>("Dead","dead"),LifeState::Fled=>("Fled","fled"),LifeState::Surrendered=>("Yielded","yielded")}
@@ -49,18 +78,20 @@ impl<'a> Ctx<'a> {
     /// Each combatant's tally of the fight, in the order the fight tallies them: how it came
     /// out, the vitality it went in and left with, the nerve it ended on, what it dealt, took
     /// and recovered, and what it struck with, was wounded by and had put on it.
-    pub(super) fn fighter_tallies(&self,fight:&FightRecord,outcome:&Outcome)->Vec<(ActorId,Value)> {
+    pub(super) fn fighter_tallies(&self,fight:&'a FightRecord,outcome:&Outcome)->Vec<(ActorId,Value)> {
         let saved=self.saved;let pack=&saved.battle;let rows=tally(pack,fight,outcome);
         let dossier=self.dossiers.get_or_init(||fights::DossierIndex::new(&saved.world,&saved.content)).dossier(fight);
         let reading=Reading::new(Source {pack,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
+        let links=super::FightLinks {ctx:self,fight};
         let nerve=sheet::nerve_bars(&reading,Viewpoint::Omniscient);
         // A figure stands out by where it falls among the fight's own.
         let mut damage_values:Vec<i64>=rows.iter().flat_map(|row|[row.dealt,row.taken]).filter(|value|*value>0).collect();damage_values.sort_unstable();
         let mut healing_values:Vec<i64>=rows.iter().map(|row|row.healed).filter(|value|*value>0).collect();healing_values.sort_unstable();
         let share=|value:i32,max:i32|mul_div(i64::from(value.max(0)),100,i64::from(max.max(1))).min(100);
         let said=doings(&rows,outcome);
+        // A source of harm is named as the telling names it: a monster by its place among its kind.
         let by=|origin:Option<Origin>|match origin {
-            Some(Origin::Actor(actor))=>format!(" by {}",self.combatant(fight,&rows,&rows[rows.iter().position(|row|row.actor==actor).expect("the log names only combatants")])),
+            Some(Origin::Actor(actor))=>format!(" by {}",a2_battle_text::sheet::combatant_name(&reading,actor,&links)),
             Some(Origin::Wound(wound))=>format!(" from {}",self.mention(Rule::Wound(wound))),
             Some(Origin::Gauge(gauge))=>format!(" as {} ran out",self.mention(Rule::Gauge(gauge))),
             Some(Origin::Status(status))=>format!(" from {}",self.mention(Rule::Status(status))),
@@ -77,8 +108,13 @@ impl<'a> Ctx<'a> {
                 healed=>row.healed,healed_emphasis=>relative_emphasis(&healing_values,row.healed),kills=>row.kills,
                 nerve=>nerve.iter().find(|bar|bar.actor==row.actor).map(|bar|context! {before=>share(bar.start,bar.max),after=>share(bar.end,bar.max),said=>format!("{} of {} nerve",bar.end,bar.max)}),
                 used=>said.used.iter().map(|(ability,count,landed)|html(format!("{} ({landed}/{count})",self.mention(Rule::Ability(*ability))))).collect::<Vec<_>>(),
-                wounds=>said.wounds.iter().map(|(part,wound,origin,count)|html(format!("{} on the {}{}{}",self.mention(Rule::Wound(*wound)),self.mention(Rule::Part {body,part:*part}),by(*origin),times(*count)))).collect::<Vec<_>>(),
-                statuses=>said.statuses.iter().map(|(status,origin,count)|html(format!("{}{}{}",self.mention(Rule::Status(*status)),by(*origin),times(*count)))).collect::<Vec<_>>(),
+                // One line for each wound by each source, naming every part it was taken in; one for each status, with its sources counted.
+                wounds=>folded_wounds(&said.wounds).iter().map(|(wound,origin,parts,count)|html(format!("{} on the {}{}{}",self.mention(Rule::Wound(*wound)),join_names(parts.iter().map(|part|self.mention(Rule::Part {body,part:*part})).collect()),by(*origin),times(*count)))).collect::<Vec<_>>(),
+                statuses=>folded_statuses(&said.statuses).iter().map(|(status,sources)|html(match sources.as_slice() {
+                    [(origin,count)]=>format!("{}{}{}",self.mention(Rule::Status(*status)),by(*origin),times(*count)),
+                    // Several sources: the total once, then who put it on and how often.
+                    _=>format!("{}{} ({})",self.mention(Rule::Status(*status)),times(sources.iter().map(|(_,count)|count).sum()),sources.iter().filter(|(origin,_)|origin.is_some()).map(|(origin,count)|format!("{}{}",by(*origin).trim_start(),times(*count))).collect::<Vec<_>>().join(", ")),
+                })).collect::<Vec<_>>(),
             };
             (row.actor,tally)
         }).collect()

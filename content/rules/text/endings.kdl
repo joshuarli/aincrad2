@@ -69,7 +69,7 @@ phrase "speech-act" {
 phrase "speech-act" when="ability=rally" {
     text "{actor} shouted for the line to hold."
     text "{actor}'s voice carried over the fight: stand, hold, together."
-    text "\"With me!\" {actor} called, and meant it."
+    text "\"With me!\" {actor} called, and meant every word."
 }
 phrase "speech-act" when="ability=taunt" {
     text "{actor} had something to say about {target}, and said it loudly."

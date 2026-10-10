@@ -235,31 +235,48 @@ phrase "weapon-drawn" {
     text "{actor} put a hand to the {item} and brought it out."
 }
 
+// The body is told only when it changes: a head or an eye lost (`destroyed=true`, with the
+// counts of what was lost and nothing else), sight lost, sight come back. The bare wording
+// only lets the pack say any event; the conditioned wordings cover every change, and a body
+// that did not change has nothing to say.
 weight "anatomy-changed" 400
 weight "anatomy-observed" 0
 phrase "anatomy-changed" {
-    text "{actor} was down to {live-heads} and {live-eyes}, with {working-heads} and {working-eyes} in working order."
+    text "{actor}'s body was no longer what it had been."
 }
 phrase "anatomy-observed" {
-    text "{actor}'s condition was apparent."
+    text "{actor}'s body was no longer what it had been."
+}
+phrase "anatomy-changed" when="destroyed=true sight=true" {
+    text "{actor} had {live-eyes} left."
+    text "{actor} had {live-heads} left."
+    text "{actor} was down to {live-heads} and {live-eyes}."
+}
+phrase "anatomy-changed" when="destroyed=false sight=true" {
+    text "{actor} could see again."
+    text "{actor}'s sight cleared."
+    text "The world came back to {actor}."
 }
 phrase "anatomy-changed" when="sight=false" claims="blinded" {
     text "{actor} could not see."
-    text "The room went dark for {actor}."
+    text "Everything went dark for {actor}."
     text "{actor} could see nothing now."
 }
 phrase "anatomy-observed" when="sight=false" claims="blinded" {
     text "{actor} could not see."
 }
+phrase "anatomy-observed" when="anatomy-change=true participant=true destroyed=true" {
+    text "{actor} had {live-eyes} left."
+    text "{actor} had {live-heads} left."
+    text "{actor} was down to {live-heads} and {live-eyes}."
+}
+phrase "anatomy-observed" when="anatomy-change=true participant=true destroyed=false sight=true" {
+    text "{actor} could see again."
+}
 phrase "action-interrupted" when="source-known=true interruption=source-lost" {
     text "{actor}'s {source-part} could not finish {actor.their} {ability}."
 }
 
-phrase "anatomy-observed" when="anatomy-change=true participant=true" {
-    text "{actor} had {live-heads} and {live-eyes} still attached."
-    text "{actor} had {live-heads} still attached."
-    text "{actor} had {live-eyes} still attached."
-}
 weight "action-launched" 100
 weight "defeat-reported" 400
 phrase "defeat-reported" {

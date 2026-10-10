@@ -6,8 +6,8 @@ use a2_sim::bridge::FightRecord;
 use super::super::{assets::html,codex::{Term,Word},sheets::{Ctx,Facts,Ref}};
 use super::summary::reward_loot;
 
-impl Ctx<'_> {
-    pub(super) fn fight_roster(&self,fight:&FightRecord,outcome:&a2_battle::Outcome)->String {
+impl<'a> Ctx<'a> {
+    pub(super) fn fight_roster(&self,fight:&'a FightRecord,outcome:&a2_battle::Outcome)->String {
         let saved=self.saved;let pack=&saved.battle;
         let tallies=self.fighter_tallies(fight,outcome);
         // Sides in the order their first fighter entered, so the party's column comes first.

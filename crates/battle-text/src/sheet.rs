@@ -142,10 +142,11 @@ fn vitality_delivered(source: Source<'_>, opening: &a2_battle::Battle<'_>) -> Ha
     delivered
 }
 
-/// What a telling leaves to be said beside it: the damage that fell after each of its
-/// sentences that no sentence tells, and how the fight's figures are spread.
+/// What a telling leaves to be said beside it: the damage that fell in the moments of each
+/// sentence that no sentence tells, and how the fight's figures are spread.
 struct Accounts {
-    between: Vec<Vec<Between>>,
+    /// For each sentence, the damage that rides in its ledger.
+    unsaid: Vec<Vec<Between>>,
     delivered: HashMap<EventId, i32>,
     damage_values: Vec<i32>,
     healing_values: Vec<i32>,
@@ -153,20 +154,21 @@ struct Accounts {
     gauge_values: Vec<i32>,
 }
 
-/// Damage a telling does not say, to one combatant in one channel.
+/// Damage a telling does not say, to one combatant in one channel, over as many blows as fell in
+/// the sentence's moments.
 #[derive(Clone, Copy)]
 struct Between {
     target: ActorId,
     channel: ChannelId,
     amount: i32,
-    emphasis:DamageEmphasis,
-    first_tick: u32,
-    last_tick: u32,
+    hits: u32,
+    emphasis: DamageEmphasis,
 }
 
-/// A sentence tells the damage it gives a figure for: what its blows took, as they landed,
-/// from whoever the figure is about. Everything else that fell (a venom ticking, a bleed)
-/// is said between the blows it fell among.
+/// A sentence tells the damage it gives a figure for: what its blows took, from whoever the figure
+/// is about. Everything else that fell (every ordinary blow, a venom ticking, a bleed) rides in the
+/// ledger of the sentence whose moments it fell in, one entry for each target and channel with the
+/// number of blows it came to.
 fn accounts(reading: &Reading<'_>, narration: &Narration, opening: &a2_battle::Battle<'_>, viewpoint: Viewpoint) -> Accounts {
     let source = reading.source;
     let delivered = vitality_delivered(source, opening);
@@ -184,7 +186,14 @@ fn accounts(reading: &Reading<'_>, narration: &Narration, opening: &a2_battle::B
             if matches!(event.kind, EventKind::DamageApplied { target, .. } if event.tick == landed && about.contains(&target)) { told.insert(event.id); }
         }
     }
-    let mut between: Vec<Vec<Between>> = (0..narration.sentences.len()).map(|_| Vec::new()).collect();
+    // Where the ledger of a sentence is shown: sentences that only move a gauge are not shown, so their
+    // ledgers ride with the nearest shown sentence before them, or after them when none comes first.
+    let shown: Vec<bool> = narration.sentences.iter().map(|sentence| !only_gauges(source, sentence)).collect();
+    let host = |index: usize| shown[..=index].iter().rposition(|shown| *shown).or_else(|| shown.iter().position(|shown| *shown));
+    let mut tells: HashMap<EventId, usize> = HashMap::new();
+    for (index, sentence) in narration.sentences.iter().enumerate() {
+        for id in &sentence.evidence { tells.entry(*id).or_insert(index); }
+    }
     // Interpretations can appear out of tick order. Prefix maxima retain the last sentence
     // whose beat ended by the damage tick without searching every sentence for every event.
     let mut ended: Vec<(u32, usize)> = narration.sentences.iter().enumerate()
@@ -195,20 +204,30 @@ fn accounts(reading: &Reading<'_>, narration: &Narration, opening: &a2_battle::B
         last_sentence = last_sentence.max(*index);
         *index = last_sentence;
     }
+    let mut unsaid: Vec<Vec<Between>> = (0..narration.sentences.len()).map(|_| Vec::new()).collect();
     for event in &source.log.events {
         let EventKind::DamageApplied { target, channel, .. } = event.kind else { continue; };
         let amount = delivered[&event.id];
-        if amount == 0 || told.contains(&event.id) || between.is_empty() { continue; }
-        let after = ended.partition_point(|(tick, _)| *tick <= event.tick).checked_sub(1)
-            .map_or(0, |index| ended[index].1);
-        match between[after].iter_mut().find(|known| (known.target, known.channel) == (target, channel)) {
-            Some(entry) => { entry.amount += amount; entry.last_tick = event.tick; }
-            None => between[after].push(Between { target, channel, amount, emphasis:DamageEmphasis::Usual, first_tick:event.tick, last_tick:event.tick }),
+        if amount == 0 || told.contains(&event.id) || unsaid.is_empty() { continue; }
+        // The sentence that tells the blow, or the one that tells what caused it (a venom's tick rides with the
+        // sentence that put the venom on); failing both, the last sentence whose moments ended before it fell.
+        let mut cause = Some(event.id);
+        let mut told_by = None;
+        for _ in 0..12 {
+            let Some(id) = cause else { break; };
+            if let Some(index) = tells.get(&id) { told_by = Some(*index); break; }
+            cause = source.log.get(id).and_then(|event| event.cause);
+        }
+        let after = told_by.unwrap_or_else(|| ended.partition_point(|(tick, _)| *tick <= event.tick).checked_sub(1).map_or(0, |index| ended[index].1));
+        let Some(after) = host(after) else { continue; };
+        match unsaid[after].iter_mut().find(|known| (known.target, known.channel) == (target, channel)) {
+            Some(entry) => { entry.amount += amount; entry.hits += 1; }
+            None => unsaid[after].push(Between { target, channel, amount, hits: 1, emphasis: DamageEmphasis::Usual }),
         }
     }
-    amounts.extend(between.iter().flatten().map(|entry| entry.amount));
+    amounts.extend(unsaid.iter().flatten().map(|entry| entry.amount));
     amounts.sort_unstable();
-    for entry in between.iter_mut().flatten() {entry.emphasis=damage_emphasis(&amounts,entry.amount);}
+    for entry in unsaid.iter_mut().flatten() { entry.emphasis = damage_emphasis(&amounts, entry.amount); }
     let mut healing_values: Vec<i32> = source.log.events.iter().filter_map(|event| match event.kind {
         EventKind::GaugeChanged { gauge, from, to, .. } if gauge == source.pack.core.vitality && to > from => Some(to - from),
         _ => None,
@@ -219,19 +238,12 @@ fn accounts(reading: &Reading<'_>, narration: &Narration, opening: &a2_battle::B
         _ => None,
     }).collect();
     gauge_values.sort_unstable();
-    Accounts { between, delivered, damage_values: amounts, healing_values, gauge_values }
+    Accounts { unsaid, delivered, damage_values: amounts, healing_values, gauge_values }
 }
 
-/// What a telling does not say of the damage that fell between its sentences.
-fn between_blows(source: Source<'_>, unsaid: &Between, tick_gap: u32, links: &dyn Links, templates: &dyn Templates) -> String {
-    let Between { target, channel, amount, emphasis, first_tick, last_tick } = *unsaid;
-    let channel = links.link(Mention::Channel(channel), &naming::term(source, TermKind::Channel, u16::from(channel.0), &source.pack.channels[channel.index()].name));
-    templates.render("battle/between.html", context! {
-        pixels => tick_spacing(tick_gap), first_tick, last_tick,
-        actor => html(name_of(source, target, links)), amount,
-        emphasis => emphasis.name(), channel => html(channel),
-    })
-}
+/// A combatant as the narration names them ("Ren", "the second kobold"), as markup, for a page that
+/// speaks of the same combatants beside the telling.
+pub fn combatant_name(reading: &Reading<'_>, actor: ActorId, links: &dyn Links) -> String { name_of(reading.source, actor, links) }
 
 /// A combatant as the narration names them, as markup.
 fn name_of(source: Source<'_>, actor: ActorId, links: &dyn Links) -> String {
@@ -288,11 +300,22 @@ struct GaugeGroup {
     actors: Vec<Value>,
     /// How many more entities moved the same way than are named.
     more: usize,
+    /// Vitality lost in the sentence's moments, a chip for each channel it fell in.
+    damage: Vec<DamageChip>,
     chips: Vec<GaugeChip>,
 }
 
 /// Entities named in a group before the rest are counted.
 const GROUP_NAMES: usize = 3;
+
+#[derive(Serialize)]
+struct DamageChip {
+    channel: Value,
+    amount: i32,
+    /// How many blows the amount came to.
+    hits: u32,
+    emphasis: &'static str,
+}
 
 /// The tide before and after the change, each as the side ahead and how far: "Even", or
 /// "Party pressing" and the like. The label says whether the lead changed hands.
@@ -306,7 +329,7 @@ struct TideChip {
 
 /// A sentence's gauge changes, grouped by entity: one entity's changes to one gauge are
 /// their net change, and entities that moved the same gauges the same amounts share a group.
-fn chips(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, viewpoint: Viewpoint, links: &dyn Links, templates: &dyn Templates) -> String {
+fn chips(reading: &Reading<'_>, sentence: &Sentence, damage: &[Between], accounts: &Accounts, viewpoint: Viewpoint, links: &dyn Links, templates: &dyn Templates) -> String {
     let source = reading.source;
     // Net change per (entity, gauge), in the order the entity first moved; the cause is the first move's.
     let mut nets: Vec<(ActorId, GaugeId, i32, i32, String)> = Vec::new();
@@ -319,28 +342,39 @@ fn chips(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, viewpo
         }
     }
     nets.retain(|net| net.2 != net.3);
-    // The biggest mover first; ties go to the lowest entity, then gauge.
+    // Whoever lost vitality or moved a gauge: the biggest loser first, then the biggest mover; ties go to the lowest entity, then gauge.
+    let lost = |actor: &ActorId| damage.iter().filter(|entry| entry.target == *actor).map(|entry| entry.amount).sum::<i32>();
     let mut actors: Vec<ActorId> = Vec::new();
+    for entry in damage { if !actors.contains(&entry.target) { actors.push(entry.target); } }
     for net in &nets { if !actors.contains(&net.0) { actors.push(net.0); } }
     let biggest = |actor: &ActorId| nets.iter().filter(|net| net.0 == *actor).map(|net| (net.3 - net.2).abs()).max().unwrap_or(0);
-    actors.sort_by_key(|actor| (std::cmp::Reverse(biggest(actor)), *actor));
+    actors.sort_by_key(|actor| (std::cmp::Reverse(lost(actor)), std::cmp::Reverse(biggest(actor)), *actor));
+    type Net = (ActorId, GaugeId, i32, i32, String);
     let moved = |actor: ActorId| {
-        let mut mine: Vec<&(ActorId, GaugeId, i32, i32, String)> = nets.iter().filter(|net| net.0 == actor).collect();
+        let mut mine: Vec<&Net> = nets.iter().filter(|net| net.0 == actor).collect();
         mine.sort_by_key(|net| (std::cmp::Reverse((net.3 - net.2).abs()), net.1));
-        mine
+        let mut hurt: Vec<&Between> = damage.iter().filter(|entry| entry.target == actor).collect();
+        hurt.sort_by_key(|entry| (std::cmp::Reverse(entry.amount), entry.channel));
+        (hurt, mine)
     };
-    let mut groups: Vec<(Vec<ActorId>, Vec<&(ActorId, GaugeId, i32, i32, String)>)> = Vec::new();
+    let mut groups: Vec<(Vec<ActorId>, Vec<&Between>, Vec<&Net>)> = Vec::new();
     for actor in actors {
-        let mine = moved(actor);
-        let same = |other: &Vec<&(ActorId, GaugeId, i32, i32, String)>| other.len() == mine.len() && other.iter().zip(&mine).all(|(a, b)| a.1 == b.1 && a.3 - a.2 == b.3 - b.2);
-        match groups.iter_mut().find(|(_, held)| same(held)) {
-            Some((who, _)) => who.push(actor),
-            None => groups.push((vec![actor], mine)),
+        let (hurt, mine) = moved(actor);
+        let same = |other_hurt: &Vec<&Between>, other: &Vec<&Net>| other.len() == mine.len() && other.iter().zip(&mine).all(|(a, b)| a.1 == b.1 && a.3 - a.2 == b.3 - b.2)
+            // What each lost is their own to show, so no one who lost vitality is grouped with another.
+            && other_hurt.is_empty() && hurt.is_empty();
+        match groups.iter_mut().find(|(_, other_hurt, other)| same(other_hurt, other)) {
+            Some((who, ..)) => who.push(actor),
+            None => groups.push((vec![actor], hurt, mine)),
         }
     }
-    let gauges: Vec<GaugeGroup> = groups.iter().map(|(who, held)| GaugeGroup {
+    let gauges: Vec<GaugeGroup> = groups.iter().map(|(who, hurt, held)| GaugeGroup {
         actors: who.iter().take(GROUP_NAMES).map(|actor| html(name_of(source, *actor, links))).collect(),
         more: who.len().saturating_sub(GROUP_NAMES),
+        damage: hurt.iter().map(|entry| {
+            let channel = naming::term(source, TermKind::Channel, u16::from(entry.channel.0), &source.pack.channels[entry.channel.index()].name);
+            DamageChip { channel: html(links.link(Mention::Channel(entry.channel), &channel)), amount: entry.amount, hits: entry.hits, emphasis: entry.emphasis.name() }
+        }).collect(),
         chips: held.iter().map(|(_, gauge, from, to, cause)| {
             let name = naming::term(source, TermKind::Gauge, u16::from(gauge.0), &source.pack.gauges[gauge.index()].name);
             GaugeChip {
@@ -386,7 +420,7 @@ struct Blow {
 /// has a calculation behind it. A sentence that tells several blows, whether one move
 /// reaching several targets or a series of attacks, opens each calculation under whoever
 /// that blow targeted.
-fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_gap: u32, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links, templates: &dyn Templates) -> String {
+fn step(reading: &Reading<'_>, sentence: &Sentence, index: usize, accounts: &Accounts, tick_gap: u32, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links, templates: &dyn Templates) -> String {
     let source = reading.source;
     let beat = &reading.beats[sentence.beat as usize];
     // An interpretation is a turn in the telling, never a strike with a calculation of its own.
@@ -399,7 +433,7 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_ga
         Some(EventKind::BattleStarted | EventKind::BattleEnded { .. }) => "frame",
         _ => "turn",
     };
-    let beside = chips(reading, sentence, accounts, viewpoint, links, templates);
+    let beside = chips(reading, sentence, &accounts.unsaid[index], accounts, viewpoint, links, templates);
     let sentence_html = sentence.html(&Figures { links, amounts: &accounts.damage_values, counted: true, templates });
     let explained: Vec<(ActorId, Vec<Line>)> = if kind == "strike" && source.trace.is_some() {
         sentence.evidence.iter().filter_map(|id| source.log.get(*id)).filter_map(|event| match event.kind {
@@ -533,13 +567,13 @@ pub fn headline_with_templates(reading: &Reading<'_>, viewpoint: Viewpoint, link
     headline.html(&quoted)
 }
 
-/// How many rows a sheet of this fight shows: sentences of prose, and rows of damage that fell
-/// between them and that no sentence tells.
+/// How much a sheet of this fight shows: sentences of prose, and entries of damage that ride in their
+/// ledgers (one for each target and channel in a sentence's moments).
 pub fn row_counts(reading: &Reading<'_>, viewpoint: Viewpoint) -> (usize, usize) {
     let full = narrate(reading, Tier::Full, viewpoint);
     let accounts = accounts(reading, &full, &reading.source.opening(), viewpoint);
     let prose = full.sentences.iter().filter(|sentence| !only_gauges(reading.source, sentence)).count();
-    (prose, accounts.between.iter().map(Vec::len).sum())
+    (prose, accounts.unsaid.iter().map(Vec::len).sum())
 }
 
 fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links, templates: &dyn Templates) -> String {
@@ -550,17 +584,11 @@ fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, 
     let mut steps = Vec::new();
     let mut last_tick: Option<u32> = None;
     for (index, sentence) in full.sentences.iter().enumerate() {
-        if !only_gauges(reading.source, sentence) {
-            let span = reading.beats[sentence.beat as usize].span;
-            let tick_gap = last_tick.map_or(0, |last| span.0.saturating_sub(last));
-            last_tick = Some(last_tick.map_or(span.1, |last| last.max(span.1)));
-            steps.push(html(step(reading, sentence, &accounts, tick_gap, viewpoint, links, calc_links, templates)));
-        }
-        for unsaid in &accounts.between[index] {
-            let tick_gap = last_tick.map_or(0, |last| unsaid.first_tick.saturating_sub(last));
-            steps.push(html(between_blows(reading.source, unsaid, tick_gap, links, templates)));
-            last_tick = Some(last_tick.map_or(unsaid.last_tick, |last| last.max(unsaid.last_tick)));
-        }
+        if only_gauges(reading.source, sentence) { continue; }
+        let span = reading.beats[sentence.beat as usize].span;
+        let tick_gap = last_tick.map_or(0, |last| span.0.saturating_sub(last));
+        last_tick = Some(last_tick.map_or(span.1, |last| last.max(span.1)));
+        steps.push(html(step(reading, sentence, index, &accounts, tick_gap, viewpoint, links, calc_links, templates)));
     }
     let stress:Vec<Value>=stress_bars(reading,viewpoint).into_iter().map(|bar|context! {actor=>html(name_of(reading.source,bar.actor,links)),start=>bar.start,end=>bar.end}).collect();
     let headline=headline_with_templates(reading,viewpoint,links,templates);

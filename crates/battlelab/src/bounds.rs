@@ -96,7 +96,7 @@ pub const FEINT_CATCHES: u64 = 300;
 
 
 /// The narration-quality corpus: this many seeded fights, from seed 1, of the first cell of each scenario.
-pub const QUALITY_SEEDS: u64 = 50;
+pub const QUALITY_SEEDS: u64 = 70;
 pub const QUALITY_SCENARIOS: [&str; 4] = ["duel-mirror", "party-3v3-wolves", "party-vs-kobolds", "party-leader-death"];
 /// Seeded fights, from seed 1, of each standard scenario the narration lint reads.
 pub const LINT_SEEDS: u64 = 10;
@@ -104,6 +104,9 @@ pub const LINT_SEEDS: u64 = 10;
 /// `SKELETON_SHARE` permille of them.
 pub const SKELETON_MIN_SENTENCES: usize = 16;
 pub const SKELETON_SHARE: usize = 150;
+/// The most of a fight's sentences, permille, that may be about nerve moving: courage taken or lost, a
+/// turn of the tide. Where it decided something, a turn is told; as chatter after blows it is not.
+pub const NERVE_SHARE: usize = 120;
 /// Fights in a thousand allowed to hold a sentence that says nearly what the one before it said.
 pub const RESTATING_FIGHTS: u64 = 50;
 /// Five-word runs of a full-tier narration that an earlier sentence of the same fight already used, permille over the corpus.

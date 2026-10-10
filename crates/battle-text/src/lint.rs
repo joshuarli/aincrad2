@@ -30,12 +30,16 @@ pub struct Findings {
     pub grammar: Vec<String>,
     /// What the headline names that the telling never mentions, or leaves out of the outcome.
     pub headline: Vec<String>,
+    /// A sentence about a body that says it is as it was: counts of heads and eyes with nothing lost or regained.
+    pub unchanged_body: Vec<String>,
+    /// A sentence whose object is "something": a part broken or a harm done that it does not name.
+    pub vague: Vec<String>,
 }
 
 impl Findings {
     pub fn all(&self) -> Vec<(&'static str, &str)> {
         let mut every: Vec<(&'static str, &str)> = Vec::new();
-        for (name, list) in [("unresolved pronoun", &self.unresolved), ("ambiguous pronoun", &self.ambiguous), ("gauge in prose", &self.gauge_prose), ("restated", &self.restated), ("grammar", &self.grammar), ("headline", &self.headline)] {
+        for (name, list) in [("unresolved pronoun", &self.unresolved), ("ambiguous pronoun", &self.ambiguous), ("gauge in prose", &self.gauge_prose), ("restated", &self.restated), ("grammar", &self.grammar), ("headline", &self.headline), ("unchanged body", &self.unchanged_body), ("vague", &self.vague)] {
             every.extend(list.iter().map(|item| (name, item.as_str())));
         }
         every
@@ -242,6 +246,41 @@ fn grammar_findings(sentence: &Sentence, out: &mut Findings) {
     if list.iter().any(|(_, _, word)| word == "themself") { out.grammar.push(format!("`themself` in `{}`", skeleton(sentence)) + &origin(sentence)); }
 }
 
+/// Words that tell the fight's nerve moved: courage taken or lost, a turn of the tide. Told for what they decided
+/// they are the story; told after every blow they are chatter.
+const NERVE_WORDS: [&str; 7] = ["took heart", "faltered", "wavered", "turned the fight", "lost heart", "steadied", "stood straighter"];
+
+/// How many sentences of the telling are about nerve moving, and how many it has.
+pub fn nerve_chatter(narration: &Narration) -> (usize, usize) {
+    (narration.sentences.iter().filter(|sentence| sentence.storylet.is_none() && NERVE_WORDS.iter().any(|words| sentence.text.contains(words))).count(), narration.sentences.len())
+}
+
+/// The most used verb of a telling and how many sentences used it.
+pub fn commonest_verb(narration: &Narration) -> (String, usize) {
+    let mut counts: HashMap<&str, usize> = HashMap::new();
+    for verb in narration.sentences.iter().filter_map(|sentence| sentence.verb.as_deref()) { *counts.entry(verb).or_default() += 1; }
+    counts.into_iter().max_by(|a, b| a.1.cmp(&b.1).then_with(|| b.0.cmp(a.0))).map(|(verb, count)| (verb.to_owned(), count)).unwrap_or_default()
+}
+
+/// A sentence that tells a body to be as it was, or whose object is a bare "something".
+fn body_and_object_findings(source: Source<'_>, sentence: &Sentence, out: &mut Findings) {
+    let anatomy = source.text.keys.get(usize::from(sentence.key.0)).is_some_and(|key| key == "anatomy-changed" || key == "anatomy-observed");
+    if anatomy {
+        let unchanged = sentence.evidence.iter().filter_map(|id| source.log.get(*id)).find_map(|event| {
+            let EventKind::AnatomyChanged { actor, live_heads, live_eyes, sight, .. } = event.kind else { return None; };
+            let before = source.log.events[..source.index_of(event.id)?].iter().rev().find_map(|prior| match prior.kind {
+                EventKind::AnatomyChanged { actor: known, live_heads, live_eyes, sight, .. } if known == actor => Some((live_heads, live_eyes, sight)), _ => None,
+            })?;
+            Some(before == (live_heads, live_eyes, sight))
+        }).unwrap_or(false);
+        if unchanged || sentence.text.contains("in working order") || sentence.text.contains("still attached") { out.unchanged_body.push(format!("`{}`", skeleton(sentence)) + &origin(sentence)); }
+    }
+    let list = words(&sentence.text);
+    for pair in list.windows(2) {
+        if pair[1].2 == "something" && matches!(pair[0].2.as_str(), "broken" | "broke" | "break" | "hurt" | "damaged" | "done" | "did" | "torn") { out.vague.push(format!("`{}`", skeleton(sentence)) + &origin(sentence)); }
+    }
+}
+
 /// Everything a reader would stumble on in a telling and its headline.
 pub fn findings(source: Source<'_>, full: &Narration, headline: &Narration) -> Findings {
     let mut out = Findings::default();
@@ -249,6 +288,7 @@ pub fn findings(source: Source<'_>, full: &Narration, headline: &Narration) -> F
     for sentence in &full.sentences {
         pronoun_findings(source, sentence, &mut out);
         grammar_findings(sentence, &mut out);
+        body_and_object_findings(source, sentence, &mut out);
         let gauge_figures = sentence.spans.iter().any(|span| matches!(span.mention, Mention::Gauge(_))) && sentence.text.chars().any(|c| c.is_ascii_digit());
         if only_gauges(source, sentence) || gauge_figures { out.gauge_prose.push(format!("`{}`", skeleton(sentence)) + &origin(sentence)); }
         let content = stems(sentence);

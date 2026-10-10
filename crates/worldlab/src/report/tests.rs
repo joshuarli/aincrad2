@@ -838,7 +838,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     let (pack,text)=battle();
     let (mut fights,mut told_deaths)=(0usize,0usize);
     let (mut recalled,mut recallable,mut lines)=(0u64,0u64,0usize);
-    let (mut figures,mut between)=(0usize,0usize);
+    let (mut ledgered,mut quoted)=(0usize,0usize);
     let mut kinds=BTreeSet::new();
     for seed in [1,2,3,4] {
         // Few people die in the first eight days now, so each world is let run on for deaths to tell.
@@ -892,7 +892,9 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
             let shown:i64=told.split("data-damage=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<i64>().unwrap()).sum();
             let counted:i64=super::fight::tally(pack,fight,&outcome).iter().map(|row|row.taken).sum();
             assert_eq!(shown,counted,"{label}: the blow by blow shows {shown} damage and the summary counts {counted}");
-            // Nothing is hung after a sentence: a blow's figure stands inside the sentence that tells the blow.
+            // What the blows took is in the ledger beside the sentence that tells them; the prose quotes a figure only where it is the point.
+            ledgered+=told.matches("<span class=\"gauge-change\"><span class=\"damage-value\" data-damage=").count();
+            // Nothing is hung after a sentence.
             assert!(!told.contains("class=\"tag")&&!told.contains("class=\"outcome"),"{label}: something trails a sentence");
             for line in told.split("<span class=\"line\">").skip(1) {
                 let line=&line[..["</span></summary>","</span></div>"].iter().filter_map(|close|line.find(close)).min().unwrap()];
@@ -900,7 +902,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
                 assert!(said.ends_with(['.','!','?','"']),"{label}: `{said}` does not end as a sentence");
                 let here=line.matches("class=\"damage-value\" data-damage=").count();
                 if here>0 {assert!(said.contains(" damage"),"{label}: a figure without its damage: {said}");}
-                if line.contains(" damage between blows.") {between+=here;} else {figures+=here;}
+                quoted+=here;
             }
             fights+=1;
         }
@@ -910,8 +912,8 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     assert!(kinds.len()>=bounds::BEAT_KINDS,"only {} beat kinds across {fights} kept fights",kinds.len());
     assert!(recalled*1000>=recallable*bounds::CALLBACK_SHARE,"only {recalled} of {recallable} tellings recall anything from before the fight");
     assert!(lines>0,"no story shape in {fights} kept fights weighed enough to enter a life");
-    // Minor exchanges are told together as one stretch of fighting, so what they took is said between the blows told by name; those rows may not outnumber the named blows twice over.
-    assert!(figures>50&&between<2*figures,"blows say what they took in their own sentence ({figures}); only what no blow took is said between them ({between})");
+    // Every blow's figure is in the ledger beside its sentence, and the prose quotes one rarely.
+    assert!(ledgered>50&&quoted*10<ledgered,"blows say what they took in their ledgers ({ledgered}); the prose quotes a figure only where it is the point ({quoted})");
 }
 #[test]
 fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() {
@@ -1059,7 +1061,9 @@ fn a_fight_opens_as_a_wide_dialog_headed_by_a_summary_that_agrees_with_the_fight
         assert_eq!(if side>0 {row.dealt*1000/side} else {0},i64::from(share.damage_share),"actor {}",row.actor.0);
         let line=roster.split(&format!("<li class=\"fighter\" data-actor=\"{}\"",row.actor.0)).nth(1).unwrap().split("</li>").next().unwrap();
         assert!(line.contains(&format!("{} of {} vitality left",carry.vitality,carry.vitality_max)),"most vitality and what is left: {line}");
-        assert!(line.contains(&format!("data-damage=\"{}\"",row.dealt))&&line.contains(&format!("data-damage=\"{}\"",row.taken))&&line.contains(&format!("data-healing=\"{}\"",row.healed)),"damage and recovered vitality are reported with their relative emphasis: {line}");
+        // A figure that is nothing is left out of the card.
+        assert!((row.dealt==0||line.contains(&format!("data-damage=\"{}\"",row.dealt)))&&(row.taken==0||line.contains(&format!("data-damage=\"{}\"",row.taken)))&&(row.healed==0||line.contains(&format!("data-healing=\"{}\"",row.healed))),"damage and recovered vitality are reported with their relative emphasis: {line}");
+        assert_eq!(row.dealt==0&&row.taken==0&&row.healed==0&&row.kills==0,!line.contains("fighter-tally"),"a card with nothing to tally has no tally: {line}");
         let state=match carry.status {LifeState::Active=>"alive",LifeState::Downed=>"down",LifeState::Dead=>"dead",LifeState::Fled=>"fled",LifeState::Surrendered=>"yielded"};
         assert!(line.contains(&format!("data-outcome=\"{state}\"")));
         assert!(line.contains("data-ref=\""),"every combatant is a link: {line}");
