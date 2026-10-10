@@ -1156,12 +1156,11 @@ rises in ascending day order. Propagation receipts do not supply fame values, an
 reader never fabricates missing history. A course with nothing to show is not drawn.
 
 **A way of life someone came by** (a name earned by how they spent their leisure,
-what a nerve test left, what a widening journal made of them) is a link, under
-Character, to their own history with it (`person/way.rs`, key `aPxT` for player P
-and trait T): what it is, the grade they hold it at, what each nerve test that left
-it came of and how deep it went, and every chronicle line that gave it, deepened it
-or took it away, in order, each with its why. What they came with from the first
-day opens the codex's account of the trait as before.
+what a nerve test left, what a widening journal made of them) is a line under
+Character: the trait's name, as a link to what the trait is, with its grade and "since
+day N" (`person/way.rs`, from the earliest chronicle line that gave it or the nerve
+test that left it). It has no sheet of its own; the chronicle lines that gave it are
+the person's life story.
 
 **What a person carries** is its own section above Character (`person/kit.rs`,
 `templates/kit.html`): a few short lines, each a label and then the things themselves as
@@ -1365,7 +1364,6 @@ fight 12) opens that sheet directly. The keys (`Ref::key` in `report/sheets.rs`)
 | `d` | a death, by the player |
 | `f{kind}x{a}x{b}` | a fact of note |
 | `q{P}x{S}` | one person's work record in a craft |
-| `a{P}x{T}` | one person's history with a way of life |
 | `t{counted}x{rarity}` | the followed things of one rarity |
 
 Terms of the rules, the glossary and the Floor guide have keys of their own. An address may
@@ -1638,7 +1636,8 @@ a mention opens that tab's entry and no other's.
 A sheet about a thing is stored once under its key, whichever tab opens it, as the last
 tab that has the key wrote it, since that is the fullest account; the as-of rule is that a
 sheet is told to the end of the run so far. Where the tabs would have told a sheet
-differently it ends with "Told so far: day N, at the end of the run", and what a codex entry
+differently it ends with "Told so far: day N, at the end of the run" (`data-tab` names the tab it is told as of; the
+script leaves the note off a sheet opened in that tab, for the tab says it), and what a codex entry
 counts across players it counts at that moment. A sheet serves every tab that opens it and,
 so that no link in it is dead, every entry it opens. Only the Floor guide is a tab's own
 view and is stored once for each tab where it differs (`data-floors` names them). A floor
@@ -1809,7 +1808,17 @@ digest has something to say: a chosen or answered event whose record names no re
 nothing explains, has no link. `worldlab prose` gates that no digest is built from a plan an event only
 inherited and that none is over its budget.
 
-A why sheet is, in order: the event told, naming who, how much and of what; the digest, each sentence with a
+A why is a sheet only where there is something to list: it weighed scored courses or recorded
+reasons, or its causes and effects come to three events or more (`why_has_sheet`). Any other
+why whose digest names what drove them is one quiet line under its statement
+(`<span class="why-line">`), and one that names nothing is not offered at all. A kept entry that
+opens nothing (a term kept as its tooltip, a term folded into another sheet) is not a sheet: it
+is a bare `<s-n data-sheet=...>` element inside `#report-names`, which the script treats as an
+entry with no content. `<template data-sheet>` counts only what has a body.
+
+A death's sheet tells the choice that put them where they died in one sentence (the first time
+another course came close where one did, otherwise the last thing they weighed and chose), linked to
+the why sheet of that decision, which holds the scoring. A why sheet is, in order: the event told, naming who, how much and of what; the digest, each sentence with a
 small mark of where it came from (*recorded* by the event or the chronicle, *worked out again* from a
 replayed decision or the state the run ended in); a line to each kind of what it rests on (the natures, people,
 events, promises and beliefs it used, each linked once); how the event came about and what followed, from the
