@@ -283,4 +283,4 @@ shared fixture pays for it: `report::tests::kept_fights_from_real_runs_are_narra
 (115 s, the `climb()` fixture), `by_default_every_listed_person_has_the_full_sheet_however_large_the_world`
 (88 s, same fixture), `tuning_catalogue::tests::overlay_context_is_preserved_and_masked_points_are_explicit`
 (43 s) and `report::tests::why::the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_replayed`
-(43 s). Those five are about 55% of the serial time.
+(43 s). Those five are about half of the serial time.
