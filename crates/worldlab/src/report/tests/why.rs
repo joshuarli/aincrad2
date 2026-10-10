@@ -57,7 +57,7 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
     let mut opened:Vec<(PlayerId,&a2_sim::state::ChronicleEvent,String,bool)>=Vec::new();
     for player in &world.players {
         let sheet=sheet_in(html,&Ref::Player(player.id).key());
-        let Some(story)=sheet.split("<ol class=\"story\">").nth(1).map(|rest|rest.split("</ol>").next().unwrap()) else {continue;};
+        let Some(story)=section_of(sheet,"story") else {continue;};
         for key in story.split("<a class=\"why\" data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()) {
             // A death's line opens the death; any other the why of an event its person did.
             if key==Ref::Death(player.id).key() {assert!(!player.is_alive());continue;}
@@ -109,7 +109,7 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         let key=Ref::Death(player.id).key();
         let Life::Dead {at,..}=player.life else {unreachable!()};
         // The person's own sheet opens on it, and so does the square of the day on the run's timeline.
-        assert!(entry_in(html,"world",&Ref::Player(player.id).key()).contains(&format!("<p class=\"lede\"><a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\">Died day {}</a>",at.day())));
+        assert!(entry_in(html,"world",&Ref::Player(player.id).key()).contains(&format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\">died on day {}",at.day())));
         assert!(html.contains(&format!("<a class=\"tl-mark\" data-ref=\"{key}\" data-kind=\"death\"><rect class=\"tl-death\"")));
         let sheet=sheet_in(html,&key);
         let story=why::death_story(world,&saved.content,&decisions,player.id).unwrap();

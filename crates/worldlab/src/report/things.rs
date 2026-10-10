@@ -421,7 +421,7 @@ impl<'a> Ctx<'a> {
 
     /// The things of note someone made and the ones they carried, and the followed
     /// counts they made, landed and hold: a block of a person's sheet, heading and all.
-    pub(super) fn things_of(&self,id:PlayerId)->String {
+    pub(super) fn things_section(&self,id:PlayerId)->Option<(usize,String)> {
         let world=&self.saved.world;
         let noted=self.noted();
         let row=|shown:Vec<String>,all:usize|{let mut shown=shown;if all>PER_ROW {shown.push(format!("and {} more",all-PER_ROW));}shown.join(" · ")};
@@ -430,6 +430,7 @@ impl<'a> Ctx<'a> {
         let (batches,catches):(Vec<&LotStory>,Vec<&LotStory>)=noted.lots.iter().filter(|story|story.maker()==id).partition(|story|matches!(story.came,LotCame::Made(_)));
         let holds=&world.players[id.index()].larder.lots;
         let mut facts=Facts::default();let mut rows=0;
+        let total=made.len()+batches.len()+catches.len()+carried.len()+holds.len();
         let things=|stories:&[&ItemStory]|row(stories.iter().take(PER_ROW).map(|story|self.mention(Ref::Gear(story.item))).collect(),stories.len());
         let counts=|stories:&[&LotStory]|row(stories.iter().take(PER_ROW).map(|story|self.mention_as(Ref::Lot(story.lot),&proper_name(&self.saved.content.items[world.lots[story.lot.index()].kind.index()].name))).collect(),stories.len());
         if !made.is_empty() {facts=facts.add("Made",things(&made));rows+=1;}
@@ -437,7 +438,7 @@ impl<'a> Ctx<'a> {
         if !catches.is_empty() {facts=facts.add("Landed",counts(&catches));rows+=1;}
         if !carried.is_empty() {facts=facts.add("Carried",things(&carried));rows+=1;}
         if !holds.is_empty() {facts=facts.add("Holds",row(holds.iter().take(PER_ROW).map(|held|format!("{} ×{}",self.mention(Ref::Lot(held.lot)),held.qty)).collect(),holds.len()));rows+=1;}
-        if rows==0 {String::new()} else {super::sheets::Blocks::default().heading("Things of note").facts(facts,"wide").html(self.assets)}
+        (rows>0).then(||(total,facts.html(self.assets,"wide")))
     }
 }
 

@@ -8,7 +8,8 @@ impl Ctx<'_> {
         // Who they are: the life they had outside, where their temperament leans and what
         // their sheet holds, each in the pack's word for it and each opening what it means.
         let content=&saved.content;let sheet=&player.sheet;
-        let mut who=Facts::default().add("Outside",escape(&character::first_line(content,sheet.background,sheet.age)))
+        // The life they had outside opens the life story, so it is not a row here as well.
+        let mut who=Facts::default()
             .add("Background",format!("{} · age {} · comfort food: {}",self.mention(Term::Background(sheet.background)),sheet.age,escape(&content.comfort_foods[sheet.comfort_food.index()])));
         let leanings:Vec<String>=player.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|self.mention_as(Term::Trait(*axis),word))).collect();
         if !leanings.is_empty() {who=who.add(self.mention_as(Word::Temperament,character::family_words(a2_content::TraitFamily::Temperament).1),leanings.join(" · "));}

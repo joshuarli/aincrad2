@@ -52,9 +52,9 @@ fn thefts_show_the_richest_few_with_how_they_ended_and_count_the_rest() {
     for said in ["<dt>Thefts</dt><dd>8</dd>","<dt>Got away</dt><dd>6</dd>","<dt>Caught</dt><dd>1</dd>","<dt>Worth taken</dt><dd>3,600 col</dd>"] {assert!(strip.contains(said),"{said}: {strip}");}
     // Thief and victim are links; a tone says how it ended.
     let first=thefts.split("<li data-tone=\"").nth(1).unwrap();
-    assert!(first.starts_with("good\"")&&first.split("<p class=\"crime-head\">").nth(1).unwrap().split("</p>").next().unwrap().matches("<a ").count()==3);
-    // Every theft in the ledger opens its why beside the thief and the victim.
-    assert_eq!(thefts.matches("<a class=\"why\" data-ref=\"y").count(),5,"{thefts}");
+    assert!(first.starts_with("good\"")&&first.split("<p class=\"crime-head\">").nth(1).unwrap().split("</p>").next().unwrap().matches("<a ").count()==2);
+    // A theft opens its why only where the why says something beyond where and when: these events record no reasons.
+    assert_eq!(thefts.matches("<a class=\"why\" data-ref=\"y").count(),0,"{thefts}");
 }
 
 #[test]

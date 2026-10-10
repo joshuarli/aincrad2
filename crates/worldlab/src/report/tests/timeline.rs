@@ -19,7 +19,7 @@ fn marked(drawing:&str)->Vec<&str> {
     }).collect()
 }
 /// A person's lifeline on their sheet.
-fn lifeline(sheet:&str)->&str {sheet.split("<h3>Lifeline</h3><div class=\"timeline life\">").nth(1).expect("a sheet has a lifeline").split("<h3>").next().unwrap()}
+fn lifeline(sheet:&str)->&str {super::section_of(sheet,"lifeline").expect("a sheet has a lifeline")}
 
 #[test]
 fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_worlds() {
@@ -190,7 +190,7 @@ fn a_lifeline_shows_what_a_life_held_and_the_courses_of_stress_karma_and_fame_wi
                 let count=drawing.matches("class=\"tl-dot\"").count();
                 assert!(count<=5,"{name}: {count}");dots+=count;
                 // A dot opens the event it marks; stress and karma always know theirs.
-                if name!="Fame" {assert_eq!(drawing.matches("<a class=\"tl-dot\" data-ref=\"y").count(),count,"{name}: every dot opens its event");}
+                if name!="Fame" {assert_eq!(drawing.matches("<a class=\"tl-dot\" data-ref=\"y").count()+drawing.matches("<g class=\"tl-dot\"").count(),count,"{name}: a dot opens its event where the event has a why to give, and says what it was where not");}
             }
         }
         // The life story is one chronology: no marker on the lifeline points at its lines.

@@ -112,12 +112,12 @@ impl<'a> Ctx<'a> {
             match cost.from {Some(from)=>format!("It was {}'s word.",self.mention(Ref::Player(from))),None=>"It was their own reading, or nobody's word the record keeps.".to_owned()})
     }
 
-    /// What one person knew, got wrong and passed on, as a block of their sheet.
-    pub(super) fn knowledge_of(&self,id:PlayerId)->String {
-        let saved=self.saved;let world=&saved.world;
+    /// What one person knew, got wrong and passed on, as a section of their sheet: one sentence that says how much, how much of it
+    /// was reports of kept promises and how much was wrong, and under it a disclosure for each kind of it.
+    pub(super) fn knowledge_section_of(&self,id:PlayerId)->Option<(String,usize,String)> {
+        let saved=self.saved;let world=&saved.world;let content=&saved.content;
         let held=knowledge::held(world,id);
-        let dealings=&self.dealings.get_or_init(||knowledge::dealings_all(world,&saved.content,self.travels()))[id.index()];
-        let mut facts=Facts::default();
+        let dealings=&self.dealings.get_or_init(||knowledge::dealings_all(world,content,self.travels()))[id.index()];
         // The facts of note they hold, in the order they came to them.
         let held_keys:BTreeSet<_>=held.iter().map(|belief|belief.key).collect();
         let mut known:Vec<(&Travel,&Hearing)>=self.hearings(id).iter().filter_map(|&(travel,hearing)|{
@@ -125,26 +125,55 @@ impl<'a> Ctx<'a> {
             held_keys.contains(&travel.key).then_some((travel,&travel.hearings[hearing]))
         }).collect();
         known.sort_by_key(|(travel,hearing)|(hearing.time,travel.key));
-        if !known.is_empty() {
-            let told=known.iter().take(MORE_ROWS).map(|(travel,hearing)|self.meta(self.mention(Ref::Fact(travel.key)),format!("day {}, {}",hearing.time.day(),self.hearing_said(hearing,true)))).collect::<Vec<_>>();
-            facts=facts.add(format!("Notable facts ({})",known.len()),self.more(told,known.len()));
-        }
         // What they hold that is not so at this moment, the surest first.
         let mut wrong:Vec<&knowledge::Held>=held.iter().filter(|belief|belief.wrong()==Some(true)).collect();
         wrong.sort_by_key(|belief|(std::cmp::Reverse(belief.confidence),belief.key));
+        let mut parts=String::new();
+        if !known.is_empty() {
+            let told=known.iter().take(MORE_ROWS).map(|(travel,hearing)|self.meta(self.mention(Ref::Fact(travel.key)),format!("day {}, {}",hearing.time.day(),self.hearing_said(hearing,true)))).collect::<Vec<_>>();
+            parts.push_str(&self.disclosure(plural(i64::try_from(known.len()).expect("facts fit"),"fact of note","facts of note"),told,known.len()));
+        }
         if !wrong.is_empty() {
-            let told=wrong.iter().take(MORE_ROWS).map(|belief|self.meta(format!("{}: holds {}; it is {}",self.fact_said(belief.key),self.fact_value(belief.key,belief.value),self.fact_value(belief.key,belief.truth.expect("a wrong belief has a truth"))),format!("{}, day {}",match (belief.told_by,belief.read) {(Some(by),_)=>format!("{}'s word",self.mention(Ref::Player(by))),(None,true)=>"a book".into(),(None,false)=>"their own eyes".into()},belief.learned.day()))).collect::<Vec<_>>();
-            facts=facts.add(format!("False beliefs {} ({} of {})",self.moment.when(),wrong.len(),held.len()),self.more(told,wrong.len()));
+            let told=wrong.iter().take(MORE_ROWS).map(|belief|{
+                let said=format!("{}: believed {}, though it is {}",self.fact_said(belief.key),self.fact_value(belief.key,belief.value),self.fact_value(belief.key,belief.truth.expect("a wrong belief has a truth")));
+                let from=match (belief.told_by,belief.read) {(Some(by),_)=>format!("{}'s word",self.mention(Ref::Player(by))),(None,true)=>"a book".into(),(None,false)=>"their own eyes".into()};
+                self.meta(said,format!("from {from}, day {}",belief.learned.day()))
+            }).collect::<Vec<_>>();
+            parts.push_str(&self.disclosure(format!("{} {}",plural(i64::try_from(wrong.len()).expect("beliefs fit"),"belief","beliefs"),if wrong.len()==1 {"that was wrong"} else {"that were wrong"}),told,wrong.len()));
         }
         if !dealings.sold.is_empty() {
             let col:u64=dealings.sold.iter().map(|sale|u64::from(sale.3)).sum();
             let told=dealings.sold.iter().take(MORE_ROWS).map(|(event,buyer,key,col)|format!("Day {}: {} to {} for {}",world.chronicle[event.index()].time.day(),match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||"a fact".to_owned(),|key|self.fact_said(key))},self.mention(Ref::Player(*buyer)),col_said(*col))).collect::<Vec<_>>();
-            facts=facts.add(format!("Sold ({} for {} col)",dealings.sold.len(),grouped(col)),self.more(told,dealings.sold.len()));
+            parts.push_str(&self.disclosure(format!("Sold {} for {} col",plural(i64::try_from(dealings.sold.len()).expect("sales fit"),"fact","facts"),grouped(col)),told,dealings.sold.len()));
         }
+        let mut facts=Facts::default();
         if dealings.told>0 {facts=facts.add("Told",format!("{} of facts the world tracks, taken in by {}",plural(i64::from(dealings.told),"telling","tellings"),plural(i64::try_from(dealings.told_to).expect("people fit"),"person","people")));}
-        if !dealings.first.is_empty() {facts=facts.add("Learned first",dealings.first.iter().map(|key|self.mention(Ref::Fact(*key))).collect::<Vec<_>>().join(" · "));}
-        let known=super::sheets::Blocks::default().facts(facts,"wide");
-        if known.is_empty() {String::new()} else {super::sheets::Blocks::default().heading("Knowledge").markup(known.html(self.assets)).html(self.assets)}
+        if !dealings.first.is_empty() {
+            let first=dealings.first.iter().take(MORE_ROWS).map(|key|self.mention(Ref::Fact(*key))).collect::<Vec<_>>();
+            parts.push_str(&self.disclosure(format!("First of anyone to hold {}",plural(i64::try_from(dealings.first.len()).expect("facts fit"),"fact","facts")),first,dealings.first.len()));
+        }
+        let body=parts+&facts.html(self.assets,"wide");
+        if body.trim().is_empty() {return None;}
+        // The claim: how much they knew, how much of it was a promise kept, and how much was wrong.
+        let kept=known.iter().filter(|(travel,_)|{
+            let key=travel.key;
+            content.facts[key.kind.index()].name=="deed"&&content.deeds.get(usize::try_from(key.b).unwrap_or(usize::MAX)).is_some_and(|deed|deed.name=="kept-word")
+        }).count();
+        let mut said=vec![format!("{} of note",plural(i64::try_from(known.len()).expect("facts fit"),"fact","facts"))];
+        if kept>0 {said.push(if kept==known.len() {"all reports of promises kept".to_owned()} else if kept*10>=known.len()*8 {"almost all reports of promises kept".to_owned()} else {format!("{kept} of them reports of promises kept")});}
+        let lead=if known.is_empty() {if wrong.is_empty() {"What they sold and passed on".to_owned()} else {format!("{} wrong",plural(i64::try_from(wrong.len()).expect("beliefs fit"),"belief","beliefs"))}} else {
+            let wrong_said=if wrong.is_empty() {String::new()} else {format!("; {} {} wrong",wrong.len(),if wrong.len()==1 {"belief was"} else {"beliefs were"})};
+            format!("{}{wrong_said}",said.join(", "))
+        };
+        Some((escape(&lead),if known.is_empty() {wrong.len()+dealings.sold.len()} else {known.len()},body))
+    }
+
+    /// A kind of what someone knew, closed behind its summary: a few rows when there are few, and the rest of a long list behind the
+    /// same disclosure.
+    fn disclosure(&self,summary:impl std::fmt::Display,rows:Vec<String>,total:usize)->String {
+        let lines:String=rows.iter().map(|row|format!("<div class=\"row\">{row}</div>")).collect();
+        let rest=if total>rows.len() {format!("<div class=\"row\">and {} more not listed</div>",total-rows.len())} else {String::new()};
+        self.assets.render("inline-more.html",context! {summary=>summary.to_string(),said=>html(lines+&rest)})
     }
 
     /// The world's knowledge as a section of the story: a few cards of what stands out.

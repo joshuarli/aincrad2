@@ -1,39 +1,18 @@
 use a2_analysis::{history,scales,told::Rule};
 use a2_base::{fixed::mul_div,ids::PlayerId};
 use a2_content::runtime::ScaleName;
-use a2_sim::state::Life;
 use super::super::{grouped,codex::{Term,Word},sheets::{Ctx,Facts,Ref},works::plural};
 
 impl Ctx<'_> {
-    /// Who this is in a line, then the few figures a reader looks for first: where they
-    /// stand, what they hold, what the world makes of them and whom they are with.
-    pub(in super::super) fn person_figures(&self,id:PlayerId)->String {
-        let saved=self.saved;let player=&saved.world.players[id.index()];
-        let standing=self.standings.players[id.index()];
-        let col=|amount:u32|format!("{} {}",grouped(u64::from(amount)),self.mention(Word::Col));
-        let mut facts=Facts::default().add(self.mention_as(Word::Rank,"Server rank"),format!("#{}",standing.rank)).add(self.mention_as(Word::Xp,"Total XP"),grouped(standing.xp));
-        facts=match player.life {
-            Life::Alive=>facts.add("Wallet",col(player.wallet)).add("Location",self.mention(Ref::Location(player.body.location))),
-            Life::Dead {..}=>facts.add("Held",col(player.wallet)),
-        };
-        if let Some((fame,karma))=self.renown_figures(id) {facts=facts.add("Fame",fame).add(format!("Hidden {}",self.mention_as(Word::Karma,"karma")),karma);}
-        // The band they are in, and beside it the way into every band they have been of.
-        // A brief sheet names the band and leaves its history to the band's own sheet.
-        let bands=if self.is_brief(id)||self.band_memberships(id).is_empty() {String::new()} else {format!(" ({})",self.mention_as(Ref::Bands(id),"history"))};
-        match player.group {
-            Some(member)=>facts=facts.add("Band",format!("{}{bands}",self.mention(Ref::Group(member.group)))),
-            None if !bands.is_empty()=>facts=facts.add("Band",format!("none now{bands}")),
-            None=>{},
-        }
-        self.assets.render("figures.html",minijinja::context! {lede=>super::super::assets::html(self.prose(&self.life_line(player))),figures=>facts.rows()})
-    }
-
     /// What takes a line to say of how they stand: a row each.
     pub(super) fn person_facts(&self,id:PlayerId)->String {
         let saved=self.saved;let player=&saved.world.players[id.index()];
         let name=history::player_name(&saved.world,&saved.content,id);
         let read=|scale:ScaleName,value:i32,of:&str|self.reading(self.scale(scale).read(value),&format!("{name}{of}"));
-        let mut held_facts=Facts::default();
+        // Where they stand among everyone, then how the body and nerves stand.
+        let standing=self.standings.players[id.index()];
+        let mut held_facts=Facts::default().add(self.mention_as(Word::Rank,"Server rank"),format!("#{}",standing.rank)).add(self.mention_as(Word::Xp,"Total XP"),grouped(standing.xp));
+        if let Some((_,karma))=self.renown_figures(id) {held_facts=held_facts.add(format!("Hidden {}",self.mention_as(Word::Karma,"karma")),karma);}
         // How the body and nerves stand is said of the living only, and in words: the figures are behind them.
         let known=a2_analysis::ties::acquaintances(&saved.world,id);
         if player.is_alive() {

@@ -669,11 +669,11 @@ impl<'a> Ctx<'a> {
     pub(super) fn told(&self,text:&str,mentions:&[Mentioned])->String {
         let mut out=String::new();let mut at=0;
         for mention in mentions {
-            out.push_str(&escape(&text[at..mention.range.start]));
+            out.push_str(&escape(&group_figures(&text[at..mention.range.start])));
             out.push_str(&self.mention_as(Ref::from(mention.entity),&text[mention.range.clone()]));
             at=mention.range.end;
         }
-        out.push_str(&escape(&text[at..]));out
+        out.push_str(&escape(&group_figures(&text[at..])));out
     }
     /// Chips for the recorded fights behind some evidence. `shown` lets a
     /// caller list each fight once across several passages.
@@ -1023,6 +1023,23 @@ impl<'a> Ctx<'a> {
     }
 }
 
+
+/// A figure of four digits or more in the groups of three a reader scans ('11163 conversations' is '11,163'). A run of digits
+/// that is part of a word, a code or a clock reading is left as it is.
+pub(super) fn group_figures(text:&str)->String {
+    let chars:Vec<char>=text.chars().collect();
+    let mut out=String::with_capacity(text.len()+4);let mut at=0;
+    while at<chars.len() {
+        if !chars[at].is_ascii_digit() {out.push(chars[at]);at+=1;continue;}
+        let start=at;
+        while at<chars.len()&&chars[at].is_ascii_digit() {at+=1;}
+        let before=start.checked_sub(1).map(|before|chars[before]);let after=chars.get(at).copied();
+        let part_of_something=before.is_some_and(|letter|letter.is_alphanumeric()||matches!(letter,'#'|'/'|'.'|':'|'-'|'+'|','))||after.is_some_and(|letter|letter.is_alphanumeric()||matches!(letter,':'|'/'|','));
+        let run:String=chars[start..at].iter().collect();
+        if at-start>=4&&!part_of_something {out.push_str(&super::grouped(run.parse().expect("digits parse")));} else {out.push_str(&run);}
+    }
+    out
+}
 
 /// The opening line of a sheet, as markup.
 fn first_lede(body:&str)->Option<&str> {

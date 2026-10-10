@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use a2_base::ids::PlayerId;
 use minijinja::context;
 use super::super::assets::html;
-use super::super::sheets::Ctx;
+use super::super::{escape,sheets::Ctx,works::plural};
 use super::super::Shown;
 
 /// One item of a life story: a line of the biography, or an outing the biography does not tell.
@@ -65,10 +65,12 @@ impl Ctx<'_> {
         out
     }
 
-    pub(super) fn person_story(&self,id:PlayerId)->String {
+    /// The life as a section of the sheet: the sentence that heads it (where the life ends, as the biography closes it), how many
+    /// chapters it has, and the chapters with the nerve lines under them. Nothing for a life with nothing told.
+    pub(super) fn person_story(&self,id:PlayerId)->Option<(String,usize,String)> {
         let chapters=self.story_chapters(id);
         let nerve=self.biographies.nerve(id);
-        if chapters.is_empty()&&nerve.is_empty() {return String::new();}
+        if chapters.is_empty()&&nerve.is_empty() {return None;}
         let opening=self.biographies.opening(id);
         // Through the whole life each fight, work and outing is offered once, and an outing told in its own line is not offered again by a line that rests on it.
         let told=|item:&StoryItem,shown:&mut Shown|match item {
@@ -91,7 +93,9 @@ impl Ctx<'_> {
             told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),
             opens=>html(self.fights(&line.evidence,&mut nerve_fights)),
         }).collect();
-        let closing=self.biographies.closing(id).map(|closing|html(self.told(&closing.text,&closing.mentions)));
-        self.assets.render("life-story.html",context! {opening=>html(self.told(&opening.text,&opening.mentions)),paragraphs,closing,nerve})
+        // The close says where the life stands, which is the claim the section makes; it is not told again below.
+        let lead=self.biographies.closing(id).map_or_else(||escape(&plural(i64::try_from(chapters.len()).expect("chapters fit"),"chapter","chapters")),|closing|escape(&closing.text));
+        let body=self.assets.render("life-story.html",context! {opening=>html(self.told(&opening.text,&opening.mentions)),paragraphs,nerve});
+        Some((lead,chapters.len(),body))
     }
 }

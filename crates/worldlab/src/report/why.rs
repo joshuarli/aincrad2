@@ -217,7 +217,7 @@ impl<'a> Ctx<'a> {
         let join=|parts:&[String]|match parts {[one]=>one.clone(),[first,second]=>format!("{first} and {second}"),_=>format!("{} and {}",parts[..parts.len()-1].join(", "),parts[parts.len()-1])};
         let mut recorded=vec![self.say_html("why-recorded-where",&[("{place}",self.mention(Ref::Location(event.location))),("{when}",clock(event.time))])];
         let causes:Vec<String>=event.reasons.iter().filter_map(|reason|match &reason.reference {
-            ReasonRef::Event(cause)=>Some(format!("{} {}",self.told_event(self.event(*cause)).trim_end_matches('.'),self.mention(Ref::Why(*cause)))),
+            ReasonRef::Event(cause)=>Some(format!("{}{}",self.told_event(self.event(*cause)).trim_end_matches('.'),match self.why_ref(*cause) {Some(why)=>format!(" {}",self.mention(why)),None=>String::new()})),
             _=>None,
         }).collect();
         if !causes.is_empty() {recorded.push(self.say_html("why-recorded-caused",&[("{causes}",join(&causes))]));}
@@ -226,9 +226,18 @@ impl<'a> Ctx<'a> {
         }
         self.say_html("why-unrecorded",&[("{recorded}",join(&recorded))])
     }
+    /// The one place the page decides whether to offer the why of an event: only when its sheet says something beyond where and when
+    /// it happened. Every link to a why, whatever draws it, asks here.
+    pub(super) fn why_ref(&self,event:EventId)->Option<Ref> {
+        explains(&self.saved.world,self.event(event)).then_some(Ref::Why(event))
+    }
+    /// The link to an event's why where it has one, and nothing where it does not.
+    pub(super) fn why_mention(&self,event:EventId)->String {self.why_ref(event).map_or_else(String::new,|why|self.mention(why))}
+    /// The key a drawing's mark opens for an event's why, where it has one.
+    pub(super) fn why_key(&self,event:EventId)->Option<String> {self.why_ref(event).map(|why|self.key(why))}
     /// The why after a line of the chronicle, where someone did what it tells and their reasons were recorded.
     pub(super) fn why_of(&self,event:&ChronicleEvent)->String {
-        if explains(&self.saved.world,event) {format!(" {}",self.mention(Ref::Why(event.id)))} else {String::new()}
+        match self.why_ref(event.id) {Some(why)=>format!(" {}",self.mention(why)),None=>String::new()}
     }
     /// The link a line of a life story ends on: its person's death where the line tells
     /// it, and otherwise the why of the event behind it. Nothing for a line no decision is behind.
@@ -324,7 +333,7 @@ impl<'a> Ctx<'a> {
             (None,Some(from))=>format!("They never reached it: they had set out from {} and died on the way to {place}.",self.mention(Ref::Location(from))),
             (None,None)=>format!("They had not left {place} since the first day."),
         };
-        if let Some((method,taken))=story.pursuing {write!(there," They had set out to {} on {}{}.",self.method(method.0),clock(self.event(taken).time),if self.event(taken).reasons.is_empty() {String::new()} else {format!(" ({})",self.mention(Ref::Why(taken)))}).expect("string write");}
+        if let Some((method,taken))=story.pursuing {write!(there," They had set out to {} on {}{}.",self.method(method.0),clock(self.event(taken).time),match self.why_ref(taken) {Some(why)=>format!(" ({})",self.mention(why)),None=>String::new()}).expect("string write");}
         step("Why there",there);
         // What they believed of the danger.
         step("Danger believed",match (danger.believed,danger.actual) {

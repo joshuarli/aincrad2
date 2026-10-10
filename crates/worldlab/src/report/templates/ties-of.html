@@ -1,14 +1,10 @@
 {% from "ui.html" import facts %}
 {#
-  The people who mattered to someone: the drawing of them, a row for each of the weightiest
-  ties, and the groups they were of.
+  The people who mattered to someone: the drawing of them, a row for each marriage and each of
+  the weightiest ties (the person once, the sort of tie as a badge, its arc in a sentence, and what
+  made it as chips), and the groups they were of.
 #}
-{% if marriage %}
-    <h3>Marriage</h3>
-    {{ facts(marriage, "wide") }}
-{% endif %}
-{% if ties %}
-    <h3>Relationships</h3>
+{% if ego %}
     {# The person in the middle, those who mattered round them, each joined by a line whose weight is the tie's and whose colour is its sort. #}
     <figure class="ego">
         <svg class="tl-plot" viewBox="0 0 {{ ego.width }} {{ ego.height }}" role="img" aria-label="{{ ego.said }}">
@@ -23,10 +19,12 @@
             <p class="note">A line's weight is the tie's and its colour the sort of its weightiest part. A hollow dot has died.</p>
         </figcaption>
     </figure>
+{% endif %}
+{% if ties %}
     <ol class="ties">
         {% for tie in ties %}
             <li>
-                <div class="tie-who">{{ tie.who }}<small>{{ tie.tags|join(" · ") }}</small></div>
+                <div class="tie-who">{{ tie.who }}<span class="badge" data-role="{{ tie.role }}">{{ tie.role }}</span><small>{{ tie.tags|join(" · ") }}</small></div>
                 <p class="tie-told" data-arc="{{ tie.arc }}">{{ tie.told }}</p>
                 {# What made the tie opens where the page has a sheet for it. #}
                 {% if tie.chips %}<span class="fights">{{ tie.chips }}</span>{% endif %}
@@ -36,6 +34,5 @@
     {% if others %}<p class="note">{{ others }}</p>{% endif %}
 {% endif %}
 {% if groups %}
-    {% if not ties %}<h3>Groups</h3>{% endif %}
     {{ facts(groups, "wide") }}
 {% endif %}

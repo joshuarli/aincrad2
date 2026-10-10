@@ -31,6 +31,7 @@ mod economy;
 mod expedition;
 mod fight;
 mod sheets;
+mod skeleton;
 mod livelihood;
 mod works;
 mod things;
