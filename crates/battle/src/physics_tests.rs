@@ -35,6 +35,15 @@ fn context(battle:&Battle<'_>) -> Ctx {
 }
 
 #[test]
+fn equipment_that_cannot_be_worn_is_refused_naming_the_actor_the_piece_and_why() {
+    let pack=pack();
+    let refused=|change:&dyn Fn(&mut Equipped)|{let mut setup=setup();change(&mut setup.combatants[1].equipment[0]);Battle::try_new(&pack,&setup,crate::Recorder::Off).err().expect("refused")};
+    assert_eq!(refused(&|gear|gear.integrity=-3),"invalid equipment: actor 1 () carries armor (equipment 0) in slot 0 that has negative integrity -3");
+    assert_eq!(refused(&|gear|gear.part=Some(PartId(1))),"invalid equipment: actor 1 () carries armor (equipment 0) in slot 0 that names part 1 of a body with 1");
+    assert!(Battle::try_new(&pack,&setup(),crate::Recorder::Off).is_ok());
+}
+
+#[test]
 fn nerve_reprieve_remains_exact_beyond_the_final_native_u32_tick() {
     let pack=pack();let mut setup=setup();setup.limits.max_ticks=u32::MAX;
     setup.combatants[0].nerve=Some(NerveSetup {armed:1,strain_share:1000,reprieve_ticks:10,reprieve_remaining:0,levels:vec![NerveLevel {level:1,threshold:5,rearm_below:0,hold_permille:1000,entries:vec![NerveEntry {entry:0,mark:0,weight:1,held:true,effect:NerveEffect::Hold}]}]});
