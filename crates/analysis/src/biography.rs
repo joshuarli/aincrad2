@@ -175,6 +175,8 @@ fn shape_name(base:&str,key:u32)->String {
     // Two wordings are authored for each template of a life's shape.
     if key%2==0 {base.to_owned()} else {format!("{base}-2")}
 }
+/// What the record says ended a life, as the life tells it: a creature or a boss, or one of the ways to die outside a fight.
+enum Killer {Creature(a2_base::ids::MonsterId),Boss(a2_base::ids::BossId),Trap,Bleeding,Infection}
 /// What a line read out of a kept fight is counted as: it is the narrator's sentence and comes of no template here.
 const KEPT_FIGHT:&str="kept-fight";
 /// What a line the story program recognised is counted as: its words are its storylet's.
@@ -485,6 +487,16 @@ impl Context<'_> {
         named.sort_unstable();named.dedup();
         format!("story|{}|{named:?}",story.pattern)
     }
+    /// What the person's death was of, read as every teller of a death reads it. `None` where the pack names no cause.
+    fn death_of(&self,player:PlayerId,death:&ChronicleEvent)->Option<Killer> {
+        if !matches!(self.world.players[player.index()].life,Life::Dead {event,..} if event==death.id) {return None;}
+        match crate::why::death_cause(self.world,self.content,player)? {
+            crate::why::DeathCause::Monster(monster)=>Some(Killer::Creature(monster)),
+            crate::why::DeathCause::Boss(boss)=>Some(Killer::Boss(boss)),
+            crate::why::DeathCause::Event(cause)=>match self.kind(self.event(cause)?) {"trap-sprung"=>Some(Killer::Trap),"bled-out"=>Some(Killer::Bleeding),"died-of-infection"=>Some(Killer::Infection),_=>None},
+            crate::why::DeathCause::Unnamed=>None,
+        }
+    }
     fn player(&self,player:PlayerId)->Told {Told::naming(history::player_name(self.world,self.content,player),Entity::Player(player))}
     /// Who a person was, in one line: the life they had outside, the two things most marked
     /// in them, and what they fear if they fear anything. Most marked is the highest level
@@ -581,10 +593,26 @@ impl Context<'_> {
             },
             "death"|"near-death" if personal=>{
                 let causes=self.causes(event);let harm=causes.iter().rev().find(|cause|self.kind(cause)=="misinformation-harm"&&cause.actors.contains(&player));
-                // A death no fight ended is told as what it was.
-                let ended=if kind=="death" {causes.iter().rev().find_map(|cause|match self.kind(cause) {"bled-out"=>Some("biography-bled-out"),"died-of-infection"=>Some("biography-died-of-infection"),"trap-sprung"=>Some("biography-killed-by-trap"),_=>None})} else {None};
-                let template=match (kind,harm.is_some()) {("death",_) if ended.is_some()=>ended.expect("checked"),("death",true)=>"biography-death-misinformed",("death",false)=>"biography-death",(_,true)=>"biography-near-death-misinformed",(_,false)=>"biography-near-death"};
-                let mut line=self.point(event,template,&[]);if let Some(harm)=harm {line.evidence.push(harm.id);}
+                // What ended a life is what the death itself records, which is the one reading every teller of a death shares: a trap that
+                // went off earlier on the same outing and hurt no one is not what a fight later killed them.
+                let killed=if kind=="death" {self.death_of(player,event)} else {None};
+                let template=match (kind,harm.is_some(),&killed) {
+                    ("death",_,Some(Killer::Trap))=>"biography-killed-by-trap",
+                    ("death",_,Some(Killer::Bleeding))=>"biography-bled-out",
+                    ("death",_,Some(Killer::Infection))=>"biography-died-of-infection",
+                    ("death",true,_)=>"biography-death-misinformed",
+                    ("death",false,Some(Killer::Creature(_)))=>"biography-death-by-creature",
+                    ("death",false,Some(Killer::Boss(_)))=>"biography-death-by-boss",
+                    ("death",false,_)=>"biography-death",
+                    (_,true,_)=>"biography-near-death-misinformed",
+                    (_,false,_)=>"biography-near-death",
+                };
+                let named=match &killed {
+                    Some(Killer::Creature(monster))=>vec![("{monster}",Told::naming(&self.content.monsters[monster.index()].name,Entity::Monster(*monster)))],
+                    Some(Killer::Boss(boss))=>vec![("{boss}",Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(*boss)))],
+                    _=>Vec::new(),
+                };
+                let mut line=self.point(event,template,&named);if let Some(harm)=harm {line.evidence.push(harm.id);}
                 Some((line,Theme::Survival))
             }
             "death"=>Some((self.point(event,"biography-other-death",&[("{other}",self.player(primary))]),Theme::Relationships)),
@@ -1114,6 +1142,31 @@ mod tests {
         assert!(split.text.starts_with("Besides these, they broke their word 6 times")&&!split.text.contains("most often"),"{}",split.text);
         let one=lives.lines(PlayerId(4)).last().unwrap();
         assert!(one.text.contains("most often to")&&one.text.contains(history::player_name(&world,&content,PlayerId(5))),"{}",one.text);
+    }
+
+    /// A life tells what the death cites as its cause. A trap that went off earlier on the same outing, and hurt no one, sits behind
+    /// the fight in the chain of events but is not what killed them.
+    #[test]
+    fn a_life_names_the_cause_the_death_cites_and_not_a_trap_earlier_in_the_chain() {
+        let (content,mut world)=fixture();
+        let monster=&content.monsters[0];
+        let outside=content.monsters.len()+content.bosses.len();
+        let trap=recorded(&content,0,100,"trap-sprung",&[0],0);
+        let mut fought=recorded(&content,1,110,"fight-fought",&[0,1],0);fought.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:100});
+        let mut killed=recorded(&content,2,120,"death",&[0],0);killed.reasons.push(Reason {reference:ReasonRef::Event(EventId(1)),weight:100});
+        // The second person was sprung on by the trap itself, and the death cites it.
+        let snare=recorded(&content,3,100,"trap-sprung",&[1],0);
+        let mut trapped=recorded(&content,4,120,"death",&[1],i32::try_from(outside).unwrap());trapped.reasons.push(Reason {reference:ReasonRef::Event(EventId(3)),weight:100});
+        world.players[0].life=Life::Dead {at:SimTime(120),event:EventId(2)};
+        world.players[1].life=Life::Dead {at:SimTime(120),event:EventId(4)};
+        world.chronicle=vec![trap,fought,killed,snare,trapped];
+        let lives=index(&world,&content);
+        let death=|player:u32|lives.lines(PlayerId(player)).iter().find(|line|line.evidence.iter().any(|id|matches!(id,EventId(2)|EventId(4)))).map(|line|line.text.clone()).expect("the death is told");
+        let first=death(0);
+        assert!(first.contains(&monster.name)&&!first.contains("trap"),"the life names what the death cites: {first}");
+        assert_eq!(crate::why::death_cause(&world,&content,PlayerId(0)),Some(crate::why::DeathCause::Monster(monster.id)));
+        let second=death(1);
+        assert!(second.contains("trap nobody saw"),"a death that cites the trap is the trap's: {second}");
     }
 
     /// A life leads with its marriage and what became of it, in the order it happened, with the days and the names; how

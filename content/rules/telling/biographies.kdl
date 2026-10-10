@@ -74,6 +74,10 @@ template "biography-death" {
     text "Died in {location}."
 }
 template "biography-death-2" { text "Their life ended in {location}." }
+template "biography-death-by-creature" { text "Fell to a {monster} in {location}." }
+template "biography-death-by-creature-2" { text "A {monster} killed them in {location}." }
+template "biography-death-by-boss" { text "Fell to {boss} in {location}." }
+template "biography-death-by-boss-2" { text "Was killed by {boss} in {location}." }
 template "biography-death-misinformed" {
     text "Died in {location} after acting on misinformation."
 }
