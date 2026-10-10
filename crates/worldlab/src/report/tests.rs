@@ -986,7 +986,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
             let shown:i64=told.split("data-damage=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<i64>().unwrap()).sum();
             let counted:i64=super::fight::tally(pack,fight,&outcome).iter().map(|row|row.taken).sum();
             assert_eq!(shown,counted,"{label}: the blow by blow shows {shown} damage and the summary counts {counted}");
-            // What the blows took is in the ledger beside the sentence that tells them; the prose quotes a figure only where it is the point.
+            // What the blows took is in the ledger beside the sentence that tells them, and the sentence quotes it too.
             ledgered+=told.matches("<span class=\"gauge-change\"><span class=\"damage-value\" data-damage=").count();
             // Nothing is hung after a sentence.
             assert!(!told.contains("class=\"tag")&&!told.contains("class=\"outcome"),"{label}: something trails a sentence");
@@ -1006,8 +1006,8 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     assert!(kinds.len()>=bounds::BEAT_KINDS,"only {} beat kinds across {fights} kept fights",kinds.len());
     assert!(recalled*1000>=recallable*bounds::CALLBACK_SHARE,"only {recalled} of {recallable} tellings recall anything from before the fight");
     assert!(lines>0,"no story shape in {fights} kept fights weighed enough to enter a life");
-    // Every blow's figure is in the ledger beside its sentence, and the prose quotes one rarely.
-    assert!(ledgered>50&&quoted*10<ledgered,"blows say what they took in their ledgers ({ledgered}); the prose quotes a figure only where it is the point ({quoted})");
+    // Every blow's figure is in the ledger beside its sentence, and the prose quotes it for the blows it tells alone.
+    assert!(ledgered>50&&quoted*2>ledgered,"blows say what they took in their ledgers ({ledgered}); the prose quotes it for most ({quoted})");
 }
 #[test]
 fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() {
