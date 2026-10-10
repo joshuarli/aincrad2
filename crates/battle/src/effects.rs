@@ -218,10 +218,12 @@ impl Battle<'_> {
             }
             Effect::Rearm => {
                 let Some((gear, hand)) = self.recoverable(ctx.actor) else { return; };
+                let held = crate::contracts::holding_slot(pack, &pack.bodies[self.st.actors[ctx.actor].body.index()], hand);
                 let fighter = &mut self.st.actors[ctx.actor];
                 fighter.gear[gear].lost = false;
                 fighter.gear[gear].dropped_at=None;
                 fighter.gear[gear].part = Some(PartId(hand as u8));
+                if let Some(slot) = held { fighter.gear[gear].slot = slot; }
                 fighter.mods_dirty = true;
                 let (id, equipment) = (fighter.id, fighter.gear[gear].def);
                 self.emit(EventKind::ItemRecovered { actor: id, equipment, part: PartId(hand as u8) }, Some(ctx.cause));
