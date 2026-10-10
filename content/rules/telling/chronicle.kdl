@@ -39,7 +39,13 @@ sentence "explore" "{explorers} pushed into unmapped ground at {loc} ({reasons})
 sentence "guide-copied" "{copyist} copied a guide by lamplight at {loc} ({reasons})."
 sentence "upgrade" "{smith} risked steel and col on a +{value} upgrade at {loc}."
 sentence "last-attack" "{winner} received the last-attack bonus of the boss kill." family="boss"
-sentence "boss-cleared" "{leader} led the company that brought down the boss at {loc}; {raiders} stood beside them." stakes=1000 family="boss"
+// This is the wording for a reader who knows only the event: the roster names everyone who went in, the dead among them,
+// so it says who went in beside the leader and not who stood. The retellings below are for a reader who has the record.
+sentence "boss-cleared" "{leader} led the company that brought down the boss at {loc}; {raiders} went in beside them." stakes=1000 family="boss"
+template "boss-cleared-with" { text "{leader} led the company that brought down the boss at {loc}; {companions} stood beside them." }
+template "boss-cleared-with-fallen" { text "{leader} led the company that brought down the boss at {loc}; {companions} stood beside them, and {fallen} did not live to see it." }
+template "boss-cleared-last" { text "{leader} brought down the boss at {loc}, the last of the company on their feet; {fallen} had fallen in the room." }
+template "boss-cleared-alone" { text "{leader} brought down the boss at {loc} alone." }
 sentence "intention-change" "{planner}'s plan changed at {loc}: {reasons}."
 sentence "misinformed" "{learner} found that something {teller} had told them, {what}, was wrong ({reasons})."
 sentence "commitment-refused" "{refuser} turned {proposer} away: {reasons}." stakes=400 family="promises"
@@ -85,7 +91,7 @@ sentence "slipped-past" "{who} saw the {monster} first and slipped past at {loc}
 sentence "turned-fight" "{who} turned a losing fight at {loc}."
 sentence "heartened" "{who} put heart back into {companion} at {loc}." family="nerve"
 sentence "lost-heart-first" "{who} lost heart first during the fight at {loc}." family="nerve"
-sentence "fight-comeback" "{who} won from behind at {loc}, and found their nerve again."
+sentence "fight-comeback" "{who} won from behind at {loc}."
 sentence "fight-rout" "{who} left the field in a rout at {loc}."
 sentence "encounter-disagreed" "{member} disagreed with {leader}'s choice about the {monster} at {loc}."
 sentence "level-reached" "{who}'s strain rose to nerve level {value} at {loc}."

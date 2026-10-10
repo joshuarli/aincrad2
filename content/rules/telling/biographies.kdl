@@ -88,8 +88,7 @@ template "biography-count-3" {
 template "biography-death" {
     text "Died in {location}."
 }
-template "biography-death-2" { text "Died in {location}." }
-template "biography-death-3" { text "Their life ended in {location}." }
+template "biography-death-2" { text "Their life ended in {location}." }
 template "biography-death-misinformed" {
     text "Died in {location} after acting on misinformation."
 }
@@ -132,11 +131,13 @@ template "biography-cause-own-broken-promise" {
 template "biography-cause-other-close-call" {
     text "{other} nearly dying in {location}"
 }
+// Everyone who went in is in the clear's roster, those who fell on the way among them, so these say only what is true of
+// all of them: they went in with the company that brought the lord down.
 template "biography-boss-clear" {
-    text "Helped bring down {boss}, the lord of floor {floor}."
+    text "Went in with the company that brought down {boss}, the lord of floor {floor}."
 }
-template "biography-boss-clear-2" { text "Was among those who brought down {boss} on floor {floor}." }
-template "biography-boss-clear-3" { text "Stood in the room on floor {floor} when {boss} fell." }
+template "biography-boss-clear-2" { text "Was among the company that brought down {boss} on floor {floor}." }
+template "biography-boss-clear-3" { text "Went through the door on floor {floor} with the raid that brought {boss} down." }
 template "biography-boss-attempt" {
     text "Joined an attempt on the floor boss."
     many "Joined {count} attempts on the floor boss."

@@ -92,6 +92,14 @@ fn proper_name(text:&str)->String {
         first.to_uppercase().chain(letters).collect::<String>()
     }).collect::<Vec<_>>().join(" ")
 }
+/// How many whole days without a death make the first one a premise ("Nobody died for 26 days. Then Lind did.") and not an opening detail.
+const QUIET_DAYS_A_PREMISE:u32=4;
+/// A telling-pack template with its tokens put in.
+fn told_template(tab:&Tab,name:&str,values:&[(&str,String)])->String {
+    let mut text=tab.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
+    for (token,value) in values {text=text.replace(token,value);}
+    text
+}
 fn names(_saved:&SavedRun,actors:&[PlayerId])->String {
     let pills:Vec<_>=actors.iter().map(|id|ptok(*id)).collect();
     match pills.as_slice() {[]=>"the players".into(),[one]=>one.clone(),[first,second]=>format!("{first} and {second}"),_=>format!("{} and {}",pills[..pills.len()-1].join(", "),pills.last().expect("nonempty cast"))}
@@ -183,10 +191,16 @@ fn recognised(tab:&Tab,scores:&[i64],chapter:a2_story::Chapter,into:&mut Chapter
     let saved=&tab.saved;let teller=Teller {program:&saved.story_program,world:&saved.world,content:&saved.content};
     let weight=|matched:&a2_story::StoryMatch|matched.evidence.iter().take(8).map(|id|scores[id.index()]).sum::<i64>();
     let mut added=0;
+    // The weightiest story leads its chapter, so a page that has room for few tells the ones that rest on the most.
+    let mut best=Vec::new();
     for pattern in 0..saved.story.definition.patterns.len() {
         let pattern=u16::try_from(pattern).expect("a story pack's storylets fit their index");
         let Some(matched)=saved.recognised.matches.iter().filter(|matched|matched.pattern==pattern&&!matched.repeat&&matched.evidence.iter().any(|id|tab.tells(saved.world.chronicle[id.index()].time)))
             .min_by_key(|matched|(std::cmp::Reverse(weight(matched)),matched.completed,matched.cast.clone())) else{continue;};
+        best.push((pattern,matched));
+    }
+    best.sort_by_key(|(pattern,matched)|(std::cmp::Reverse(weight(matched)),*pattern));
+    for (pattern,matched) in best {
         for line in saved.story_program.history(pattern).iter().filter(|line|line.chapter==chapter) {
             into.add(tokens(&teller.say(matched,&line.pieces,&[])),matched.evidence.iter().take(8).copied());added+=1;
         }
@@ -464,10 +478,12 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
         Some(number)=>format!("By the time floor {number} fell, players had visited {} different places, and the highest {level} reached was {}. Their careers then included {}.",visited.len(),highest,roles,level=wtok(Word::Level,"level")),
     });
     if let Some(first)=deaths.first() {
-        beginnings.add(match tab.since {
-            None=>format!("The first recorded death was {} on day {}, in {}, {} the opening days.",names(saved,&first.actors),first.time.day(),ltok(first.location),if first.time.day()<=3 {"within"}else{"after"}),
-            Some(before)=>format!("The first death after floor {} fell was {} on day {}, in {}.",before.floor,names(saved,&first.actors),first.time.day(),ltok(first.location)),
-        },[first.id]);
+        // How long nobody died is the fact that sets the first death apart; it is told as a premise once it is long enough to be one.
+        let since=tab.since.map_or(0,|before|before.time.0);
+        let quiet=first.time.0.saturating_sub(since)/a2_base::time::MINUTES_PER_DAY;
+        let floor=tab.since.map_or(0,|before|before.floor);
+        let name=match (tab.since.is_some(),quiet>=QUIET_DAYS_A_PREMISE) {(false,false)=>"records-first-death",(false,true)=>"records-first-death-after-quiet",(true,false)=>"records-first-death-on-floor",(true,true)=>"records-first-death-on-floor-after-quiet"};
+        beginnings.add(told_template(tab,name,&[("{who}",names(saved,&first.actors)),("{day}",first.time.day().to_string()),("{where}",ltok(first.location)),("{days}",quiet.to_string()),("{floor}",floor.to_string())]),[first.id]);
     }
     records.paragraphs.extend(beginnings.paragraphs);
 

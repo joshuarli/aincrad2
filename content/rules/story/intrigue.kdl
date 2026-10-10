@@ -2,22 +2,25 @@ pack "story"
 
 // Shapes of crime, promise and rumour, written after they were seen in saved runs.
 
+// A theft that was seen is one story, however many saw it: the cast is the thief and the one robbed, and the
+// witnesses after the first fall inside the cooldown as repeats of it.
 storylet "thief-seen" {
     kind "observe"
-    stage "theft" { kind "stole"; bind "thief" "t"; }
-    stage "seen" { kind "caught-stealing"; bind "thief" "t"; bind "witness" "w"; where "ne(t, w)"; within "theft" days=2 }
-    cast "w" "t"
+    stage "theft" { kind "stole"; bind "thief" "t"; bind "victim" "v"; }
+    stage "seen" { kind "caught-stealing"; bind "thief" "t"; bind "witness" "w"; where "ne(t, w)"; directly-because "theft"; }
+    cast "t" "v"
     weight 700
-    told "w" "Saw {t} with another person's goods."
-    told "t" "Was seen by {w} with another person's goods."
-    history "consequences" "{w} saw {t} with another person's goods on day {seen.day}, after a theft on day {theft.day}."
+    cooldown-minutes 1440
+    told "t" "Was seen by {w} with goods taken from {v}." many="Was seen with stolen goods {count} times, the latest on day {last-day}."
+    told "v" "Had goods taken by {t}, and {w} saw the thief with them." many="Had goods taken by {others}, {count} times in all, each time seen."
+    history "consequences" "{w} saw {t} with goods taken from {v} on day {seen.day}, after the theft on day {theft.day}."
 }
 fixture "thief-seen" {
     event "theft" kind="stole" day=1 { thief 1; victim 2; thing 0; thing-kind 0; amount 20 }
-    event "seen" kind="caught-stealing" day=1 { thief 1; witness 3; thing 0; thing-kind 0 }
-    event "late" kind="caught-stealing" day=9 { thief 1; witness 4; thing 0; thing-kind 0 }
-    expect "seen" 3 1
-    miss "late" at="theft"
+    event "seen" kind="caught-stealing" day=1 { thief 1; witness 3; thing 0; thing-kind 0; because "theft" }
+    event "unconnected" kind="caught-stealing" day=1 minute=5 { thief 1; witness 4; thing 0; thing-kind 0 }
+    expect "seen" 1 2
+    miss "unconnected" at="theft"
 }
 
 storylet "thief-posted" {
@@ -27,9 +30,9 @@ storylet "thief-posted" {
     stage "posting" { kind "posted"; bind "accused" "t"; within "accusation" days=3 }
     cast "w" "t"
     weight 800
-    told "w" "Saw {t} with another person's goods, and named them at the Registry."
-    told "t" "Was seen with another person's goods, named at the Registry, and posted."
-    history "consequences" "{w} saw {t} with another person's goods and accused them; the Registry posted {t} on day {posting.day}."
+    told "w" "Saw {t} with stolen goods, and named them at the Registry."
+    told "t" "Was seen with stolen goods, named at the Registry, and posted."
+    history "consequences" "{w} saw {t} with stolen goods and accused them; the Registry posted {t} on day {posting.day}."
 }
 fixture "thief-posted" {
     event "seen" kind="caught-stealing" day=1 { thief 1; witness 2; thing 0; thing-kind 0 }
@@ -57,21 +60,27 @@ fixture "marked-after-posting" {
     miss "other" at="posting"
 }
 
+// The first time a promise to someone made a friend was broken is the story; breaking more of them
+// after that is the same betrayal going on.
 storylet "friend-who-broke-faith" {
     kind "observe"
     stage "friends" { kind "friend-added"; bind "befriender" "a"; bind "friend" "b"; }
     stage "break" { kind "commitment-broken"; bind "breaker" "a"; bind "wronged" "b"; }
+    unless "broken-already" { kind "commitment-broken"; bind "breaker" "a"; bind "wronged" "b"; between "friends" "break"; }
     cast "a" "b"
     weight 800
-    told "a" "Broke faith with {b}, whom they had made a friend."
-    told "b" "Was let down by {a}, whom they had made a friend."
+    cooldown-minutes 20160
+    told "a" "Broke faith with {b}, whom they had made a friend." many="Broke faith with friends they had made, {count} times in all, the latest on day {last-day}."
+    told "b" "Was let down by {a}, whom they had made a friend." many="Was let down by friends they had made, {count} times in all, the latest on day {last-day}."
     history "company" "{a} befriended {b} on day {friends.day} and broke faith with them on day {break.day}."
 }
 fixture "friend-who-broke-faith" {
     event "friends" kind="friend-added" day=1 { befriender 1; friend 2; promise 0 }
     event "break" kind="commitment-broken" day=5 { breaker 1; wronged 2; promise 1 }
-    event "stranger" kind="commitment-broken" day=6 { breaker 3; wronged 2; promise 2 }
+    event "again" kind="commitment-broken" day=6 { breaker 1; wronged 2; promise 3 }
+    event "stranger" kind="commitment-broken" day=6 minute=5 { breaker 3; wronged 2; promise 2 }
     expect "break" 1 2
+    miss "again" at="unless broken-already"
     miss "stranger" at="friends"
 }
 
@@ -97,24 +106,6 @@ fixture "withdrawn-again-and-again" {
     event "w8" kind="commitment-withdrawn" day=4 minute=10 { withdrawer 1; participants 2; promise 8 }
     expect "w8" 1
     miss "w7" at="tally"
-}
-
-storylet "intimacy-then-vow" {
-    kind "observe"
-    stage "intimacy" { kind "intimacy-shared"; bind "lover" "a"; bind "partner" "b"; }
-    stage "vow" { kind "wedding"; bind "first_spouse" "a"; bind "second_spouse" "b"; within "intimacy" days=20 }
-    cast "a" "b"
-    weight 800
-    told "a" "Grew close to {b}, and married them."
-    told "b" "Grew close to {a}, and married them."
-    history "company" "{a} and {b} grew close on day {intimacy.day} and married on day {vow.day}."
-}
-fixture "intimacy-then-vow" {
-    event "close" kind="intimacy-shared" day=1 { lover 1; partner 2; promise 0 }
-    event "wed" kind="wedding" day=6 { first_spouse 1; second_spouse 2; promise 1; bond 0 }
-    event "other" kind="wedding" day=7 { first_spouse 3; second_spouse 4; promise 2; bond 1 }
-    expect "wed" 1 2
-    miss "other" at="intimacy"
 }
 
 storylet "duels-the-rival-kept-winning" {
@@ -160,6 +151,7 @@ storylet "guild-aim-then-pact" {
     stage "pact" { kind "guild-pact-made"; bind "company" "c"; bind "member" "n"; within "aim" days=14 }
     cast "m" "n"
     weight 650
+    cooldown-minutes 10080
     told "m" "Set their guild's aim, and a pact followed."
     told "n" "Made a pact for their guild after its aim was set."
     history "company" "A guild set its aim on day {aim.day} and made a pact on day {pact.day}."
@@ -180,6 +172,7 @@ storylet "guild-office-then-fall" {
     stage "fall" { kind "guild-leader-deposed" "guild-schism-founded" "guild-member-cast-out"; bind "company" "c"; bind "member" "m"; within "office" days=60 }
     cast "m"
     weight 800
+    cooldown-minutes 10080
     told "m" "Was given office in a guild, and was turned out of it, or saw it split, within two months."
     history "consequences" "{m} was given office in a guild on day {office.day}; it came apart on day {fall.day}."
 }
@@ -197,6 +190,7 @@ storylet "guild-hall-went-dark" {
     stage "dark" { kind "guild-work-dark" "guild-red"; bind "company" "c"; within "raised" days=45 }
     cast "m"
     weight 700
+    cooldown-minutes 10080
     told "m" "Raised a guild's hall or its works, and watched them go dark or into the red."
     history "consequences" "{m} had a guild's hall or works raised on day {raised.day}; they went dark or into the red by day {dark.day}."
 }
@@ -214,6 +208,7 @@ storylet "guild-plot-and-betrayal" {
     stage "turn" { kind "guild-betrayed" "guild-merger" "guild-schism-founded"; bind "company" "c"; within "plot" days=30 }
     cast "m"
     weight 800
+    cooldown-minutes 10080
     told "m" "Took a side in a guild's plots and feuds, and the guild was betrayed, merged or split soon after."
     history "consequences" "{m} took part in a guild's plotting on day {plot.day}; it was betrayed, merged or split on day {turn.day}."
 }
@@ -223,38 +218,4 @@ fixture "guild-plot-and-betrayal" {
     event "late" kind="guild-betrayed" day=70 { member 2; company 0; detail 1 }
     expect "turn" 1
     miss "late" at="plot"
-}
-
-storylet "guild-called-to-order" {
-    kind "observe"
-    stage "call" { kind "guild-meeting-called" "guild-vote-cast" "guild-standing-reviewed"; bind "member" "m"; bind "company" "c"; }
-    stage "act" { kind "guild-policy-set" "guild-order-given" "guild-squad-formed" "guild-standard-chosen"; bind "company" "c"; bind "member" "m"; within "call" days=7 }
-    cast "m"
-    weight 650
-    told "m" "Called a guild together, and it set a policy, formed a squad or gave its orders within the week."
-    history "consequences" "{m} brought a guild together on day {call.day}; it acted on day {act.day}."
-}
-fixture "guild-called-to-order" {
-    event "call" kind="guild-meeting-called" day=1 { member 1; company 0; detail 1 }
-    event "act" kind="guild-policy-set" day=3 { member 1; company 0; detail 1 }
-    event "other" kind="guild-policy-set" day=3 { member 2; company 0; detail 1 }
-    expect "act" 1
-    miss "other" at="call"
-}
-
-storylet "guild-founded-and-kept" {
-    kind "observe"
-    stage "founded" { kind "guild-registered" "guild-level-raised" "guild-level-lost"; bind "member" "m"; bind "company" "c"; }
-    stage "kept" { kind "guild-fact-pooled" "guild-pool-consulted" "guild-standard-used" "guild-stance-ended" "guild-sheltered"; bind "company" "c"; bind "member" "m"; within "founded" days=30 }
-    cast "m"
-    weight 600
-    told "m" "Founded a guild or changed its standing, and was soon seen keeping its common stores and ways."
-    history "consequences" "{m} founded or changed the standing of a guild on day {founded.day}, and kept its common ways by day {kept.day}."
-}
-fixture "guild-founded-and-kept" {
-    event "founded" kind="guild-registered" day=1 { member 1; company 0; detail 1 }
-    event "kept" kind="guild-fact-pooled" day=5 { member 1; company 0; detail 1 }
-    event "elsewhere" kind="guild-fact-pooled" day=5 { member 1; company 2; detail 1 }
-    expect "kept" 1
-    miss "elsewhere" at="founded"
 }

@@ -37,6 +37,56 @@ fixture "marriage-declared" {
     miss "not-two" at="vow"
 }
 
+// A marriage and the breach of its vow. The wedding names its two spouses in no meaningful order, so the
+// breach is joined to the marriage by the bond both record, once for each place the unfaithful one may stand.
+storylet "vow-broken-after-the-wedding" {
+    kind "observe"
+    stage "wed" { kind "wedding"; bind "first_spouse" "u"; bind "second_spouse" "s"; bind "bond" "b"; where "ne(u, s)"; }
+    stage "breach" { kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; bind "bond" "b"; where "ne(l, s)"; }
+    unless "breached-already" { kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; bind "bond" "b"; between "wed" "breach"; }
+    cast "u" "s" "l"
+    weight 900
+    cooldown-minutes 20160
+    told "u" "Broke the marriage vow made with {s} on day {wed.day}, with {l}." many="Broke the marriage vow {count} times, the latest on day {last-day}."
+    told "s" "Was married to {u} on day {wed.day}, and the vow was broken with {l}." many="Had the marriage vow broken against them {count} times, the latest on day {last-day}."
+    history "consequences" "{u} married {s} on day {wed.day} and broke the vow with {l} on day {breach.day}."
+}
+fixture "vow-broken-after-the-wedding" {
+    event "wed" kind="wedding" day=1 { first_spouse 1; second_spouse 2; promise 0; bond 0; }
+    event "breach" kind="fidelity-breached" day=5 { unfaithful 1; lover 3; bond 0; }
+    event "again" kind="fidelity-breached" day=6 { unfaithful 1; lover 3; bond 0; }
+    event "other-marriage" kind="fidelity-breached" day=7 { unfaithful 1; lover 4; bond 1; }
+    event "with-the-spouse" kind="fidelity-breached" day=8 { unfaithful 1; lover 2; bond 0; }
+    expect "breach" 1 2 3
+    miss "again" at="unless breached-already"
+    miss "other-marriage" at="wed"
+    miss "with-the-spouse" at="breach"
+}
+
+storylet "vow-broken-after-the-wedding-by-the-second-spouse" {
+    kind "observe"
+    stage "wed" { kind "wedding"; bind "first_spouse" "s"; bind "second_spouse" "u"; bind "bond" "b"; where "ne(u, s)"; }
+    stage "breach" { kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; bind "bond" "b"; where "ne(l, s)"; }
+    unless "breached-already" { kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; bind "bond" "b"; between "wed" "breach"; }
+    cast "u" "s" "l"
+    weight 900
+    cooldown-minutes 20160
+    told "u" "Broke the marriage vow made with {s} on day {wed.day}, with {l}." many="Broke the marriage vow {count} times, the latest on day {last-day}."
+    told "s" "Was married to {u} on day {wed.day}, and the vow was broken with {l}." many="Had the marriage vow broken against them {count} times, the latest on day {last-day}."
+    history "consequences" "{u} married {s} on day {wed.day} and broke the vow with {l} on day {breach.day}."
+}
+fixture "vow-broken-after-the-wedding-by-the-second-spouse" {
+    event "wed" kind="wedding" day=1 { first_spouse 2; second_spouse 1; promise 0; bond 0; }
+    event "breach" kind="fidelity-breached" day=5 { unfaithful 1; lover 3; bond 0; }
+    event "again" kind="fidelity-breached" day=6 { unfaithful 1; lover 3; bond 0; }
+    event "other-marriage" kind="fidelity-breached" day=7 { unfaithful 1; lover 4; bond 1; }
+    event "with-the-spouse" kind="fidelity-breached" day=8 { unfaithful 1; lover 2; bond 0; }
+    expect "breach" 1 2 3
+    miss "again" at="unless breached-already"
+    miss "other-marriage" at="wed"
+    miss "with-the-spouse" at="breach"
+}
+
 storylet "faithful-care" {
     kind "observe"
     stage "first" { kind "spouse-cared"; bind "carer" "p"; bind "spouse" "q"; bind "bond" "b"; }
@@ -58,21 +108,27 @@ fixture "faithful-care" {
     miss "later-care" at="unless breach"
 }
 
+// Whoever hears of an affair first hears of it once: the same ear hearing the same claim again, with no new
+// breach of the vow between, is the same telling. Each breach of the vow can be heard of afresh.
 storylet "affair-learned" {
     kind "observe"
     stage "breach" { kind "fidelity-breached"; bind "unfaithful" "u"; bind "lover" "l"; }
     stage "learned" { kind "affair-discovered"; bind "learner" "p"; bind "accused" "u"; bind "lover" "l"; }
+    unless "heard-before" { kind "affair-discovered"; bind "learner" "p"; bind "accused" "u"; bind "lover" "l"; between "breach" "learned"; }
     cast "p" "u" "l"
     weight 850
-    told "p" "Learned that {u} had broken a marriage vow with {l}."
-    told "u" "The affair with {l} became known to {p}."
+    cooldown-minutes 43200
+    told "p" "Learned that {u} had broken a marriage vow with {l}." many="Learned of {count} broken marriage vows, the latest on day {last-day}."
+    told "u" "The affair with {l} became known to {p}." many="Saw their affairs become known to {count} people, the latest on day {last-day}."
     history "consequences" "{p} learned of {u}'s affair with {l} on day {learned.day}."
 }
 fixture "affair-learned" {
     event "hidden" kind="fidelity-breached" day=1 { unfaithful 1; lover 2; bond 0; }
     event "learned" kind="affair-discovered" day=3 { learner 3; accused 1; lover 2; evidence 0; }
-    event "wrong-lover" kind="affair-discovered" day=4 { learner 3; accused 1; lover 4; evidence 1; }
+    event "heard-again" kind="affair-discovered" day=4 { learner 3; accused 1; lover 2; evidence 1; }
+    event "wrong-lover" kind="affair-discovered" day=4 minute=5 { learner 3; accused 1; lover 4; evidence 1; }
     expect "learned" 3 1 2
+    miss "heard-again" at="unless heard-before"
     miss "wrong-lover" at="breach"
 }
 
@@ -96,21 +152,27 @@ fixture "false-affair-accusation" {
     miss "lied" at="claim"
 }
 
+// The first mending after a confession is the story; a couple reconciling again and again over the same
+// confession is the same mending told again.
 storylet "reconciliation-after-confession" {
     kind "observe"
     stage "confession" { kind "affair-confessed"; bind "confessor" "s"; bind "listener" "f"; }
     stage "repair" { kind "reconciled"; bind "forgiver" "f"; bind "spouse" "s"; }
+    unless "mended-already" { kind "reconciled"; bind "forgiver" "f"; bind "spouse" "s"; between "confession" "repair"; }
     cast "f" "s"
     weight 850
-    told "f" "Chose to reconcile with {s} after hearing their confession."
-    told "s" "Confessed an affair to {f}, and later reconciled."
+    cooldown-minutes 43200
+    told "f" "Chose to reconcile with {s} after hearing their confession." many="Chose to reconcile after a confession, {count} times, the latest on day {last-day}."
+    told "s" "Confessed an affair to {f}, and later reconciled." many="Confessed an affair and was taken back, {count} times, the latest on day {last-day}."
     history "consequences" "After {s} confessed an affair, {f} chose reconciliation on day {repair.day}."
 }
 fixture "reconciliation-after-confession" {
     event "confession" kind="affair-confessed" day=1 { confessor 1; listener 2; lover 3; }
     event "repair" kind="reconciled" day=5 { forgiver 2; spouse 1; promise 0; }
-    event "other" kind="reconciled" day=6 { forgiver 4; spouse 1; promise 1; }
+    event "again" kind="reconciled" day=6 { forgiver 2; spouse 1; promise 2; }
+    event "other" kind="reconciled" day=6 minute=5 { forgiver 4; spouse 1; promise 1; }
     expect "repair" 2 1
+    miss "again" at="unless mended-already"
     miss "other" at="confession"
 }
 

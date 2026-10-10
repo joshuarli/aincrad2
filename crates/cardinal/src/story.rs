@@ -391,7 +391,7 @@ mod nerve_tempo_tests {
     fn shipped_nerve_tempo_story_fixtures_compile_and_use_the_nerve_chapter() {
         let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let world=crate::compile(&root).unwrap();let pack=super::compile(&root,&[],&world).unwrap();
-        for name in ["broke-at-the-door","held-where-the-others-ran","drank-to-sleep","never-went-down-again","the-leader-who-pushed-on","the-one-they-confide-in","the-one-who-turns-fights","never-the-same-after-the-rout","fights-better-beside-her","the-leader-they-stopped-following"] {assert!(pack.definition.patterns.iter().any(|pattern|pattern.name==name),"missing {name}");}
+        for name in ["broke-in-the-boss-room","held-where-the-others-ran","drank-to-sleep","never-went-down-again","pushed-past-then-broke","the-one-they-confide-in","the-one-who-turns-fights","never-the-same-after-the-rout","fights-better-beside-her","the-leader-they-stopped-following"] {assert!(pack.definition.patterns.iter().any(|pattern|pattern.name==name),"missing {name}");}
         assert!(pack.definition.patterns.iter().any(|pattern|pattern.history.iter().any(|line|line.chapter==a2_story::Chapter::Nerve)));
     }
 }

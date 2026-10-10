@@ -37,9 +37,31 @@ pub fn without_reasons(template: &str) -> String { template.replace(" ({reasons}
 /// What happened, as the event's kind tells it, giving `reasons` for it. A reader who may
 /// not know everyone's reasons is told the event with the ones they do know.
 pub fn sentence(world: &World, event: &ChronicleEvent, reasons: &[a2_protocol::Reason]) -> String {
-    let text = world.event_words(event);
+    let text = tidy(&crate::retelling::retold(world, event).unwrap_or_else(|| world.event_words(event)));
     if reasons.is_empty() { return without_reasons(&text); }
     text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", "))
+}
+
+/// A sentence with the stumbles that filling a template with text leaves in it taken out: a signed
+/// number that was already negative ("+-1"), a full stop met by the comma or full stop that follows
+/// it, and a comma met by another. A run of three full stops is an ellipsis and stays.
+pub fn tidy(text: &str) -> String {
+    let text = text.replace("+-", "-").replace(".,", ",").replace(", ,", ",").replace(",,", ",").replace(" ,", ",");
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(letter) = chars.next() {
+        if letter != '.' { out.push(letter); continue; }
+        let mut run = 1;
+        while chars.peek() == Some(&'.') { chars.next(); run += 1; }
+        out.push_str(&".".repeat(if run == 2 { 1 } else { run }));
+    }
+    out
+}
+
+/// A sentence told under a heading that already names `place`, without the place: "met a friend in Tolbana"
+/// is "met a friend", and a place set between commas ("found, in Tolbana, that") goes with its commas.
+pub fn without_place(text: &str, place: &str) -> String {
+    tidy(&text.replace(&format!(", in {place},"), "").replace(&format!(", at {place},"), "").replace(&format!(" in {place}"), "").replace(&format!(" at {place}"), ""))
 }
 
 /// A reason by what it was. How much it weighed is arithmetic, which a decision trace
@@ -342,6 +364,16 @@ mod tests {
         let mut positive=refusal.clone();positive.id=EventId(3);positive.reasons[0].weight=1;
         world.chronicle=vec![small,large,refusal,positive];
         assert_eq!(significance_scores(&world,&content),vec![28,63,44,23]);
+    }
+
+    #[test]
+    fn a_sentence_filled_in_badly_is_tidied_and_a_place_goes_with_its_commas() {
+        assert_eq!(tidy("risked steel and col on a +-1 upgrade at X."), "risked steel and col on a -1 upgrade at X.");
+        assert_eq!(tidy("met a turn of fortune: a gift., with a lean"), "met a turn of fortune: a gift, with a lean");
+        assert_eq!(tidy("stopped and discovered a view.."), "stopped and discovered a view.");
+        assert_eq!(tidy("and then... nothing"), "and then... nothing");
+        assert_eq!(without_place("Griselda found, in \0L3\0, that a day had come.", "\0L3\0"), "Griselda found that a day had come.");
+        assert_eq!(without_place("Ren met a friend in \0L3\0.", "\0L3\0"), "Ren met a friend.");
     }
 
     #[test]

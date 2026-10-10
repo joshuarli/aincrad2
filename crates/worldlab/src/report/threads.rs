@@ -301,7 +301,7 @@ pub(super) fn gazette(tab:&Tab,reckoning:&Reckoning)->Option<Chapter> {
         });
         things.truncate(A_TOWNS_DAY);
         // The paragraph is headed by its town, so no sentence of it says "in" or "at" that town again.
-        let sentences:Vec<String>=things.iter().map(|(_,id)|said(tab,&world.chronicle[id.index()]).replace(&format!(" in {}",ltok(town)),"").replace(&format!(" at {}",ltok(town)),"").replace(",,",",").replace(" ,",",")).collect();
+        let sentences:Vec<String>=things.iter().map(|(_,id)|history::without_place(&said(tab,&world.chronicle[id.index()]),&ltok(town))).collect();
         chapter.add(fill(tab,"gazette-day",&[("{day}",day.to_string()),("{town}",ltok(town)),("{sentences}",sentences.join(" "))]),things.iter().map(|(_,id)|*id));
     }
     (!chapter.paragraphs.is_empty()).then_some(chapter)

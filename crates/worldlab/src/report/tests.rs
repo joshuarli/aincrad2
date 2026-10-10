@@ -1981,7 +1981,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert!(unlinked(then).contains("<dt>Server rank</dt><dd>#3</dd>"));
     // A life story is the life so far: the second floor's fall is in neither tab for one who was not there to see the first.
     let (winner_then,winner_later)=(unlinked(entry_in(&html,"floor-1","p0")),unlinked(entry_in(&html,"floor-2","p0")));
-    let helped=|page:&str|["Helped bring down ","Was among those who brought down ","Stood in the room on floor "].iter().map(|words|page.matches(words).count()).sum::<usize>();
+    let helped=|page:&str|["Went in with the company that brought down ","Was among the company that brought down ","Went through the door on floor "].iter().map(|words|page.matches(words).count()).sum::<usize>();
     assert_eq!((helped(&winner_then),helped(&winner_later)),(1,2));
     assert_eq!((unlinked(then).matches("Survived until").count(),unlinked(later).matches("Survived until").count()),(0,0),"a floor's fall is no line of a life it did not touch");
     // What reads the same in both tabs is stored once and serves both: a rule, a creature, the fight kept before either fall.
@@ -2027,7 +2027,8 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert!(upper.contains("By the time floor 2 fell, players had visited")&&!upper.contains("began in"),"a floor's tab stands where its boss fell");
     // The world tells the whole run, and stands at its ending.
     assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("6 players began in Town of Beginnings.")&&whole.contains("Across the run, players visited"),"{whole}");
-    assert!(whole.contains("The first recorded death was")&&whole.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. No floor of this world was left standing."),"{whole}");
+    assert!(whole.contains("Nobody died for 7 days. Then")&&whole.contains(" did, on day 7, in ")&&!whole.contains("The first recorded death was"),"a first death after a long quiet is told against the quiet: {whole}");
+    assert!(whole.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. No floor of this world was left standing."),"{whole}");
     // A chapter's address is bare in the world's tab and under the tab's name in a floor's, so no two share one.
     assert!(world_story.contains("<section id=\"chapter-0\">")&&world_guide.contains("href=\"#chapter-0\" data-chapter=\"chapter-0\""));
     assert!(upper_story.contains("<section id=\"floor-2/chapter-0\">")&&upper_guide.contains("href=\"#floor-2/chapter-0\" data-chapter=\"floor-2/chapter-0\""));

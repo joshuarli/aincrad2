@@ -1,0 +1,7 @@
+pack "telling"
+
+// How the Records chapter says its first death. Once nobody has died for days, that quiet is what the death is told against.
+template "records-first-death" { text "The first recorded death was {who}'s, on day {day}, in {where}, within the opening days." }
+template "records-first-death-after-quiet" { text "Nobody died for {days} days. Then {who} did, on day {day}, in {where}." }
+template "records-first-death-on-floor" { text "The first death after floor {floor} fell was {who}'s, on day {day}, in {where}." }
+template "records-first-death-on-floor-after-quiet" { text "Nobody died for {days} days after floor {floor} fell. Then {who} did, on day {day}, in {where}." }
