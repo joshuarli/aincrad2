@@ -17,6 +17,7 @@ storylet "turned-the-ambush" kind="observe" {
     anchor on="opening"
     role "survivor" from="member-of-winning-side"
     require "surprised" of="survivor"
+    require "survived" of="survivor"
     weight 700
     present "turned-the-ambush"
 }
@@ -143,6 +144,7 @@ phrase "nerve-went-first" {
 storylet "see-saw" kind="observe" {
     anchor on="battle-ended"
     role "survivor" from="member-of-winning-side"
+    require "survived" of="survivor"
     require "turns-at-least" count=3
     weight 750
     present "see-saw"

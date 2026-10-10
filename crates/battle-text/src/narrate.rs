@@ -66,6 +66,16 @@ const TEXT_STREAM: u64 = 0x7E87_0000;
 /// the moment is told again in used words only if it must be told at all.
 const REPEAT_LIMIT: u8 = 1;
 
+/// How many of the last wordings and sentence shapes a new sentence is chosen against.
+const RECENT_WORDINGS: usize = 6;
+const RECENT_SHAPES: usize = 8;
+
+/// A sentence with its names, figures and verb masked: how it is built.
+fn shape_of(sentence: &Sentence) -> String {
+    let shape = crate::lint::skeleton(sentence);
+    match &sentence.verb { Some(verb) => shape.replace(verb.as_str(), "V"), None => shape }
+}
+
 /// What a sentence is being said for: the beat, the events it accounts for, the storylet
 /// that recognized it (if any), and whether it may be repeated rather than lost.
 pub struct Saying {
@@ -84,6 +94,12 @@ pub struct Narrator<'r, 'a> {
     /// The clause wordings used last, so that a list of clauses does not say each the same way.
     recent_clauses: Vec<(u32, u16)>,
     said: HashMap<String, u8>,
+    /// The same memories, kept for sentences that only some viewpoints tell.
+    said_private: HashMap<String, u8>,
+    recent_private: Vec<(u32, u16)>,
+    /// The shapes of the last sentences told, so that two in a row are not built alike.
+    recent_shapes: Vec<String>,
+    recent_shapes_private: Vec<String>,
     /// The beat being worded and the choices made for it so far.
     beat: u32,
     counter: u32,
@@ -93,6 +109,8 @@ pub struct Narrator<'r, 'a> {
     missed: Option<Marked>,
     /// The statuses the wording just rendered told by name, as what its blow left someone in.
     stated: Vec<StatusId>,
+    /// Whether the last group named was more than one: what follows it agrees in number.
+    plural: std::cell::Cell<bool>,
     /// Calls already told: a call of the same kind, from the same side, to the same one, adds nothing.
     called: Vec<(AbilityId, Option<SideId>, Option<ActorId>)>,
     /// While a move that struck several is worded: no pronoun can stand for one of them.
@@ -198,7 +216,7 @@ const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six",
 
 impl<'r, 'a> Narrator<'r, 'a> {
     pub fn new(reading: &'r Reading<'a>, viewpoint: Viewpoint) -> Narrator<'r, 'a> {
-        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new(), called: Vec::new(), crowd: false }
+        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), said_private: HashMap::new(), recent_private: Vec::new(), recent_shapes: Vec::new(), recent_shapes_private: Vec::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new(), called: Vec::new(), crowd: false, plural: std::cell::Cell::new(false) }
     }
 
     /// Whether a technique has a name a telling owes it: anything that stands above a basic blow.
@@ -256,14 +274,15 @@ impl<'r, 'a> Narrator<'r, 'a> {
     /// Named people one by one; the unnamed counted by kind.
     fn list(&self, actors: &[ActorId]) -> Marked {
         let source = self.reading.source;
+        self.plural.set(actors.len() > 1);
         let mut parts: Vec<Marked> = actors.iter().filter(|actor| self.named(**actor)).map(|actor| naming::combatant(source, *actor)).collect();
-        let mut kinds: Vec<(SpeciesId, usize)> = Vec::new();
+        let mut kinds: Vec<(SpeciesId, usize, ActorId)> = Vec::new();
         for actor in actors.iter().filter(|actor| !self.named(**actor)) {
             let Some(species) = source.species(*actor) else { continue; };
-            match kinds.iter_mut().find(|(known, _)| *known == species) { Some(entry) => entry.1 += 1, None => kinds.push((species, 1)) }
+            match kinds.iter_mut().find(|(known, _, _)| *known == species) { Some(entry) => entry.1 += 1, None => kinds.push((species, 1, *actor)) }
         }
-        for (species, count) in kinds {
-            parts.push(if count == 1 { marked!("the ", Marked::mention(&self.species_term(species, false), Mention::Species(species))) } else {
+        for (species, count, first) in kinds {
+            parts.push(if count == 1 { naming::combatant(source, first) } else {
                 marked!(NUMBERS.get(count).map_or_else(|| count.to_string(), |word| (*word).to_owned()), " ", Marked::mention(&self.species_term(species, true), Mention::Species(species)))
             });
         }
@@ -473,7 +492,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
             }
             Hole::Winners | Hole::Losers => {
                 let winners = hole == Hole::Winners;
-                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).collect();
+                let died = |actor: &ActorId| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Died { actor: dead, .. } if dead == *actor));
+                // The winners are those of the winning side still standing; the losers are all of theirs, fallen or not.
+                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).filter(|actor| !winners || !died(actor)).collect();
                 if members.is_empty() { return None; }
                 self.list(&members)
             }
@@ -640,18 +661,21 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let mut verb = None;
         let verbs_before = self.recent_verbs.len();
         self.stated.clear();
-        let mut after_group = false;
+        // Whether the piece just filled named more than one: what follows it agrees in number.
+        let mut after_plural = false;
         for piece in &template.pieces {
-            let was_group = std::mem::take(&mut after_group);
+            let was_plural = std::mem::take(&mut after_plural);
             match piece {
                 Piece::Text(text) => {
-                    let agreed = if was_group { agree_plural(text) } else { text.clone() };
+                    let mut agreed = if was_plural { agree_plural(text) } else { text.clone() };
+                    // "two great wolves'", not "two great wolves's".
+                    if was_plural && agreed.starts_with("'s") && out.as_str().ends_with('s') { agreed = format!("'{}", &agreed[2..]); }
                     out.push(agreed.as_str());
                     wording.push_str(&agreed);
                 }
-                Piece::Hole(hole) => match self.fill(*hole, features, frame, &mut verb) {
+                Piece::Hole(hole) => match { self.plural.set(false); self.fill(*hole, features, frame, &mut verb) } {
                     Some(filled) => {
-                        after_group = !features.chorus.is_empty() && matches!(hole, Hole::Person(Role::Actor, _));
+                        after_plural = self.plural.get() || (!features.chorus.is_empty() && matches!(hole, Hole::Person(Role::Actor, _)));
                         // What a technique is called depends on who is telling; which sentence it is does not.
                         match (hole, features.ability) { (Hole::Ability, Some(ability)) => wording.push_str(&self.reading.source.pack.abilities[ability.index()].name), _ => wording.push_str(filled.as_str()) }
                         out.push(filled);
@@ -734,17 +758,23 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let text = self.reading.source.text;
         let key_id = text.key(key)?;
         let mut fallback: Option<(Sentence, Vec<Cond>, Vec<StatusId>, String)> = None;
+        // What a viewpoint cannot see must not change how the rest is worded: only sentences every
+        // viewpoint tells feed the memory that wordings are chosen against.
+        let shared = !matches!(key, "gauge-changed" | "fact-learned" | "entered-hurt" | "anatomy-changed" | "anatomy-observed" | "defeat-reported")
+            && !(storylet.is_some() && evidence.iter().filter_map(|id| self.reading.source.log.get(*id)).any(|event| matches!(event.kind, EventKind::ActionIntentObserved { .. } | EventKind::FactLearned { .. })));
         for group in self.pools(key_id, features, lead) {
             let start = self.draw(group.len());
-            // Two passes: fresh templates first, then the recently used ones.
-            for pass in 0..2 {
+            // Three passes: a fresh wording of a shape not just used, a fresh wording, then any.
+            for pass in 0..3 {
                 for step in 0..group.len() {
                     let (phrase, variant) = group[(start + step) % group.len()];
                     if BARE_KEYS.contains(&key) && text.phrases[phrase as usize].when.is_empty() { continue; }
-                    if (pass == 0) == self.recent.contains(&(phrase, variant)) { continue; }
+                    let used = if shared { self.recent.contains(&(phrase, variant)) } else { self.recent.contains(&(phrase, variant)) || self.recent_private.contains(&(phrase, variant)) };
+                    if pass < 2 && used { continue; }
                     let template = &text.phrases[phrase as usize].texts[usize::from(variant)];
                     let frame = Frame::of(template, lead, text.phrases[phrase as usize].when.contains(&Cond::Finisher(true)));
                     if !self.fits(key, template, features, frame) { continue; }
+                    let saved = (self.recent_verbs.clone(), self.recent_clauses.clone(), self.counter, self.stated.clone());
                     let Some(Rendered { mut said, verb, mut wording }) = self.render(template, features, frame) else { continue; };
                     // A graze or a precise blow that took nothing has no damage to be told beside: its
                     // sentence says how it came out before its first pause, unless its own words already do.
@@ -755,22 +785,35 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     // A status told in other words is still told: the words that tell it are its mention.
                     if key == "status-applied" && let (Some(status), Some(bearer)) = (features.status, features.actor) && !spans.iter().any(|span| span.mention == Mention::Status(status)) { tells(&said, &mut spans, bearer, Mention::Status(status)); }
                     let sentence = Sentence { text: said, spans, beat, evidence: evidence.clone(), phrase, variant, key: key_id, storylet, verb, cites: None };
+                    // The shape of a sentence is its skeleton with the verb taken out: a wording is only
+                    // a new way of saying a moment if it is built differently from the last few.
+                    let shape = shape_of(&sentence);
+                    let seen = if shared { self.recent_shapes.contains(&shape) } else { self.recent_shapes.contains(&shape) || self.recent_shapes_private.contains(&shape) };
+                    if pass == 0 && seen {
+                        (self.recent_verbs, self.recent_clauses, self.counter, self.stated) = saved;
+                        continue;
+                    }
                     let conds = text.phrases[phrase as usize].when.clone();
-                    if self.said.get(&wording).copied().unwrap_or(0) >= REPEAT_LIMIT { if fallback.is_none() { fallback = Some((sentence, conds, self.stated.clone(), wording)); } continue; }
-                    return Some(self.accept(sentence, conds, wording));
+                    let told = if shared { self.said.get(&wording) } else { self.said.get(&wording).or_else(|| self.said_private.get(&wording)) };
+                    if told.copied().unwrap_or(0) >= REPEAT_LIMIT { if fallback.is_none() { fallback = Some((sentence, conds, self.stated.clone(), wording)); } continue; }
+                    return Some(self.accept(sentence, conds, wording, shape, shared));
                 }
             }
         }
         // Every fresh wording is used up: what must be told is repeated, the rest goes unsaid.
         let (sentence, conds, stated, wording) = fallback.filter(|_| essential)?;
         self.stated = stated;
-        Some(self.accept(sentence, conds, wording))
+        let shape = shape_of(&sentence);
+        Some(self.accept(sentence, conds, wording, shape, shared))
     }
 
-    fn accept(&mut self, sentence: Sentence, conds: Vec<Cond>, wording: String) -> (Sentence, Vec<Cond>) {
-        *self.said.entry(wording).or_default() += 1;
-        self.recent.push((sentence.phrase, sentence.variant));
-        if self.recent.len() > 6 { self.recent.remove(0); }
+    fn accept(&mut self, sentence: Sentence, conds: Vec<Cond>, wording: String, shape: String, shared: bool) -> (Sentence, Vec<Cond>) {
+        let (said, recent, shapes) = if shared { (&mut self.said, &mut self.recent, &mut self.recent_shapes) } else { (&mut self.said_private, &mut self.recent_private, &mut self.recent_shapes_private) };
+        *said.entry(wording).or_default() += 1;
+        recent.push((sentence.phrase, sentence.variant));
+        if recent.len() > RECENT_WORDINGS { recent.remove(0); }
+        shapes.push(shape);
+        if shapes.len() > RECENT_SHAPES { shapes.remove(0); }
         (sentence, conds)
     }
 
@@ -1111,7 +1154,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
 }
 
 impl<'a> Clone for Narrator<'_, 'a> {
-    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone(), called: self.called.clone(), crowd: self.crowd } }
+    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), said_private: self.said_private.clone(), recent_private: self.recent_private.clone(), recent_shapes: self.recent_shapes.clone(), recent_shapes_private: self.recent_shapes_private.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone(), called: self.called.clone(), crowd: self.crowd, plural: self.plural.clone() } }
 }
 
 /// Narrates a battle at one tier from one viewpoint.

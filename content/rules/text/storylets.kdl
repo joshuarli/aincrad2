@@ -223,6 +223,7 @@ storylet "rout-cascade-after-flight" kind="observe" {
     role "follower" from="event-actor"
     role "first" from="ally-of" of="follower"
     before ticks=120 kind="fled" on="first"
+    supersedes "rout-cascade"
     weight 560
     present "rout-cascade"
 }

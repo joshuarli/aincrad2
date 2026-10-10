@@ -383,7 +383,7 @@ impl NarrationPack {
 /// Event kinds whose bare wording (a phrase with no conditions) exists only so the pack can say any
 /// event at all. The telling leaves such a moment unsaid unless a wording that asks something of
 /// it fits: a status nobody wrote a line for, a deed that moved no one, a gauge that only changed.
-pub const BARE_KEYS: [&str; 6] = ["deed", "status-applied", "status-expired", "gauge-changed", "tide-changed", "speech-act"];
+pub const BARE_KEYS: [&str; 7] = ["deed", "status-applied", "status-expired", "gauge-changed", "tide-changed", "speech-act", "morale-state-changed"];
 
 /// Phrase keys that word a part of a sentence rather than a sentence: what a blow dealt and
 /// left behind it, how a blow that took nothing came out, and a technique that reached
