@@ -8,17 +8,15 @@ subsystem docs; why it is shaped as it is is in [DECISIONS.md](DECISIONS.md).
 Owner sequencing decisions, 2026-10-10:
 
 M1 is approved. Calibration, deterministic sessions, retained live encounters and
-the local durable server milestones M2–M5 are engineering-complete in Aincrad2;
-[the evidence packet](RELEASE-M2-M5-EVIDENCE.md) retains bounded tests and the
-inherited morale failure. Aincrad3 foundation work remains pinned to M1. Re-pin
+the local durable server milestones M2–M5 are engineering-complete in Aincrad2
+([OPERATIONS.md](OPERATIONS.md) for the server); the battle morale-cascade check
+still fails. Aincrad3 foundation work remains pinned to M1. Re-pin
 the live runtime only after committing and reviewing this tested Rust reference.
 World qualification and intentional rebalancing remain deferred.
 
-1. **Finish Rust portability and verification.** The numeric handoff is implemented;
-   [bounded seven-day and snapshot/replay evidence](BOUNDED-PORTABILITY-EVIDENCE.md)
-   is recorded. Two full `make ci` gates ran; the
-   [engineering evidence](RELEASE-M2-M5-EVIDENCE.md) records remaining failures and
-   focused fixes. CI covers
+1. **Finish Rust portability and verification.** The numeric handoff is implemented
+   ([PORTABILITY.md](PORTABILITY.md), [NUMERIC-ENVELOPE.md](NUMERIC-ENVELOPE.md));
+   `make ci` is not yet green. CI covers
    software correctness, reproducibility and battle checks; it does not execute
    the twenty-seed world qualification below or impose its world-clear rates.
 2. **Release-artifact M1 in Aincrad2 is approved.** Freeze the six packs, support
@@ -59,9 +57,8 @@ open, subject to the sequence above:
    [battle/AUDIT-COMPLETION-REVIEW.md](battle/AUDIT-COMPLETION-REVIEW.md). A battle
    rebalancing pass is deferred until after Goose cutover; preserve the current
    mechanics while completing evidence-backed correctness repairs.
-3. **The Goose port in Aincrad3.** Rust preparation and M0 probes have evidence
-   ([PORTABILITY-HANDOFF.md](PORTABILITY-HANDOFF.md),
-   [Aincrad3](../../aincrad3/README.md)); the full reimplementation remains open.
+3. **The Goose port in Aincrad3.** The Rust contracts are in
+   [PORTABILITY.md](PORTABILITY.md) ([Aincrad3](../../aincrad3/README.md)); the full reimplementation remains open.
    Follow the sequence above before balance acceptance work.
 
 ## Qualify the world
