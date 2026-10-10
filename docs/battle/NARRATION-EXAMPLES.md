@@ -436,6 +436,143 @@ Ren was left standing over two kobold troopers.
 
 Thirty-odd small exchanges are told as four stretches with a count and who had the better of each, and the finish is named.
 
+## Second pass on real fights
+
+These are fights kept by exercise-profile worlds, not scenarios: seed 3, 60 days,
+200 players, rendered once by the program before this pass and once after (the narration
+pack is baked into a saved run, so the "after" world was generated again with the same
+seed). Across that world's fight sheets the prose went from 872 lines to 414. Lines
+below are the told prose only; headings and ledger rows are left out. Shortened where
+marked `...`.
+
+### A boss fight the party won without being touched (fight e11009)
+
+Before (41 lines; the headline calls a one-sided win a comeback, "none told" is
+followed by a damage line, five lines of "took heart", the same count of injuries twice):
+
+```
+A comeback: Diavel, Kibaou, Taro Abe and Ren Kato against the Taurus King; ...
+Earlier injuries still affected Kibaou in the left leg, the torso, the right leg, the left arm and the head; there were five of them.
+Taro Abe's blow told, and Kibaou and Ren Kato took heart.
+the Taurus King took 16 slash damage between blows.
+Taro Abe's blow turned the fight, and Diavel took heart.
+Taro Abe's deed turned the fight, and Diavel stood straighter for the sight.
+the Taurus King took 37 slash damage between blows.
+Taro Abe and Ren Kato saw Diavel's blow land and took heart.
+...
+Seven blows came and went between Taro Abe, Diavel, Kibaou and Ren Kato and the Taurus King, and none told.
+the Taurus King took 195 slash damage between blows.
+...
+```
+
+After (20 lines):
+
+```
+A one-sided fight: Diavel, Kibaou, Taro Abe and Ren Kato against the Taurus King; ...
+Kibaou carried five earlier injuries into the fight, among them the left leg, the torso, the right leg and two more.
+Taro Abe's deed turned the fight, and Diavel stood straighter for the sight.
+## Kibaou's Slant came exactly as meant and slashed the Taurus King's right leg, leaving it reeling with pain and off balance.
+## Ren Kato's Slant was faster than the Taurus King could follow, and the blow caught its torso, leaving it on the ground and berserk.
+Diavel, Kibaou, Taro Abe and Ren Kato had not expected this, and their nerve wavered.
+## Taro Abe, Diavel, Kibaou and Ren Kato kept at the Taurus King for 20 blows without being touched, and two of the blows drew blood.
+## Kibaou's Slant finished the Taurus King, a precise 94 slash damage, with nothing left to stop the blow.
+That was the blow that ended the Taurus King, and it was Kibaou's. Everyone in the room knew what the last blow was worth.
+```
+
+The label follows the shape of the fight, the injuries are named or counted once, a
+turning point is told once, the damage between blows moved into the ledger, and the three
+quiet stretches became one count. The praised lines are unchanged.
+
+### A rout with a flight (fight e5532)
+
+Before (73 lines) the Kobold Lord "was down to one head and two eyes, with one head and
+two eyes in working order", "The room went dark" for three different combatants, a damage line after
+nearly every beat, and Shigeru Hayashi, who ran, was listed among those who "held the
+field". After (46 lines; two bosses, a death, a flight and a rescue):
+
+```
+A rout: Asuna, Mito and Shigeru Hayashi against the Kobold Lord and the kobold sentinel; Mito, the Kobold Lord and the kobold sentinel fell, and Asuna held the field.
+The Kobold Lord stopped pressing, backed to the middle of the room, set its guard and waited to be come for.
+## The Kobold Lord's bone axe went through Mito's left leg and did not stop; the limb fell, a dead nerve that left them on the ground, shaken, berserk and off balance.
+Mito was down: the kobold sentinel took heart, and Shigeru Hayashi wavered.
+Shigeru Hayashi was gone from the fight, running.
+Asuna got to Mito and bound what could be bound.
+Asuna had reached Mito in time two times now.
+Three quarters of the Kobold Lord lay on the floor in blood. The quarter still standing was the worst part.
+Asuna had struck last. Whatever the Kobold Lord had kept in that room belonged to the company now, ...
+```
+
+Anatomy is told only where it differs from a normal body, the runner is not a winner,
+and a rescue repeated is told first and last with its count.
+
+### Windwasps and a death by a thousand stings (fight e5579)
+
+Before: 99 lines. A lone hunter against four windwasps got "Another sting from the
+second windwasp, timed like all the others" and "The room went dark for the second
+windwasp" for each of three wasps, "Hina Sato took 12 pierce damage between blows" six
+times, and the flight attempts one line each. After: 27 lines.
+
+```
+Hina Sato had fought this kind before, and said in a few words what to watch for.
+## Hina Sato and three windwasps traded seven blows, two drawing blood, and three windwasps landed the more.
+Hina Sato turned to their kit with the fourth windwasp in reach, and paid for it.
+Hina Sato tried 29 times to get clear and was headed off every time.
+## The fourth windwasp jabbed Hina Sato's torso again.
+Hina Sato went down.
+The second windwasp did not leave Hina Sato alive.
+```
+
+The 29 failed flights are one sentence with the count, and the eyes of an insect that
+has the eyes it should are not recited.
+
+### A lone hunter and a wolf pack (fight e11551)
+
+Before: 58 lines, 23 of them "took N pierce damage between blows" or "the first greyback
+wolf took N blunt damage between blows", and three separate "tried to flee" lines.
+After: 17 lines.
+
+```
+Three greyback wolves and Mei Ikeda traded 24 blows, six drawing blood, and three greyback wolves landed the more.
+## Mei Ikeda's fists drove into the first greyback wolf's right hindleg, a wrenched joint that left it off balance.
+Three times Mei Ikeda tried to break away, and each time was run down.
+## Mei Ikeda dropped the first greyback wolf. The end had been coming for some time.
+Mei Ikeda's legs went, and they did not get up.
+The second greyback wolf made an end of Mei Ikeda.
+```
+
+The damage figures are in the ledger chips beside each line, not in the prose.
+
+### A roster that listed every source (fight e6073)
+
+Before, the player's "Statuses put on them" cell for one hornet fight (the fight sheet's
+roster; the same card also showed 0/0 stress and healing rows for creatures that had none):
+
+```
+wasp venom by Storm Hornet 1 of 4 ×5 wasp venom by Storm Hornet 2 of 4 ×18 wasp venom by Storm Hornet 3 of 4 ×15 wasp venom by Storm Hornet 4 of 4 ×15 downed by Storm Hornet 3 of 4
+Healed
++0
+```
+
+After, the sources fold into one status with its total, the monsters are named the way
+the prose names them, and rows that are zero are not shown:
+
+```
+wasp venom ×53 (by the second storm hornet ×18, by the third storm hornet ×15, by the fourth storm hornet ×15, by the first storm hornet ×5) downed by the third storm hornet
+```
+
+### Counts across the 21 fight sheets of that world
+
+| phrase or label | before | after |
+| --- | --- | --- |
+| "took N <channel> damage between blows" | 232 | 0 |
+| "in working order" (anatomy of a normal body) | 33 | 0 |
+| "Earlier injuries still affected ... there were five of them" | 5 | 0 |
+| headlines "A comeback:" | 5 | 0 |
+| prose lines | 872 | 414 |
+
+The four "A rout:" headlines after (three before) are the fights that were routs.
+Counted with the sheets' prose, headings and ledger rows left out.
+
 ## Reproduce the before and after
 
 ```sh
