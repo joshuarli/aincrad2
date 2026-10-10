@@ -40,19 +40,35 @@ pub fn turns(source: Source<'_>) -> usize {
 pub fn shape(source: Source<'_>) -> Shape {
     let winner = source.log.events.iter().find_map(|event| match event.kind { EventKind::SideResolved { side, result: a2_battle::SideResult::Won } => Some(side), _ => None });
     let mut first = None; let mut last = None; let mut reversals = 0;
+    // What each side has taken so far, and how far the first side trailed or led at the worst and best of it.
+    let mut taken = [0i64; 2];
+    let (mut trailed, mut led) = (0i64, 0i64);
     for event in &source.log.events {
-        if let EventKind::TideChanged { to, .. } = event.kind {
-            let direction = match TideBand::read(to, &source.pack.rules) { TideBand::Pressing | TideBand::Surging => 1, TideBand::BackFoot | TideBand::Routed => -1, TideBand::Even => continue };
-            first.get_or_insert(direction);
-            if last.is_some_and(|last| last != direction) { reversals += 1; }
-            last = Some(direction);
+        match event.kind {
+            EventKind::TideChanged { to, .. } => {
+                let direction = match TideBand::read(to, &source.pack.rules) { TideBand::Pressing | TideBand::Surging => 1, TideBand::BackFoot | TideBand::Routed => -1, TideBand::Even => continue };
+                first.get_or_insert(direction);
+                if last.is_some_and(|last| last != direction) { reversals += 1; }
+                last = Some(direction);
+            }
+            EventKind::DamageApplied { target, vitality, .. } if vitality > 0 => {
+                if let Some(side) = source.side(target) { taken[side.index().min(1)] += i64::from(vitality); }
+                let lead = taken[1] - taken[0];
+                trailed = trailed.min(lead);
+                led = led.max(lead);
+            }
+            _ => {}
         }
     }
     if reversals >= 3 { return Shape::SeeSaw; }
     let winning_direction = winner.map(|side| if side == SideId(0) { 1 } else { -1 });
-    if first == Some(-1) && winner == Some(SideId(0)) { return Shape::Comeback; }
-    if first == Some(1) && winner == Some(SideId(1)) { return Shape::Collapse; }
-    if source.log.events.iter().any(|event| matches!(event.kind, EventKind::Routed { .. })) { return Shape::Rout; }
+    // A comeback was behind by a real share of what the first side finally took; a rout is a flight of the side that lost.
+    // A log with no damage in it has only the tide to go by.
+    let behind = taken == [0, 0] || -trailed * 3 >= taken[1];
+    let ahead = taken == [0, 0] || led * 3 >= taken[0];
+    if first == Some(-1) && winner == Some(SideId(0)) && behind { return Shape::Comeback; }
+    if first == Some(1) && winner == Some(SideId(1)) && ahead { return Shape::Collapse; }
+    if source.log.events.iter().any(|event| matches!(event.kind, EventKind::Routed { actor } if winner.is_none() || source.side(actor) != winner)) { return Shape::Rout; }
     if source.log.events.iter().any(|event| matches!(event.kind, EventKind::Opening { kind: Meeting::Ambush(_), .. })) { return Shape::Ambush; }
     if first.is_some() && first == winning_direction && reversals == 0 { Shape::WireToWire } else { Shape::Grind }
 }

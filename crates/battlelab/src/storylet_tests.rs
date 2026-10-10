@@ -756,6 +756,41 @@ fn tempo_opening(kind: a2_battle::tempo::Meeting) -> EventKind {
 }
 
 #[test]
+fn a_fight_is_named_for_the_course_it_took() {
+    use a2_battle_text::tempo::{Shape, shape};
+    let lab = lab();
+    let setup = setup(&lab, &[(0, 0), (1, 1)]);
+    let dossier = dossier(&setup);
+    let surging = lab.pack.rules.tempo_tide_surging;
+    let shaped = |log: &Log| shape(Source { pack: &lab.pack, text: &lab.text, setup: &setup, dossier: &dossier, log, trace: None });
+    // The party took a beating at the start (the tide ran against it) and then won: a comeback.
+    let mut script = Script::new();
+    script.wound(1, 1, 0, 200);
+    script.at(1, None, EventKind::TideChanged { from: 0, to: -surging, by: Some(ActorId(1)) });
+    script.wound(2, 0, 1, 300);
+    script.wound(3, 0, 1, 300);
+    script.at(3, None, EventKind::TideChanged { from: -surging, to: surging, by: Some(ActorId(0)) });
+    assert_eq!(shaped(&script.end(10, &[0, 1])), Shape::Comeback);
+    // The tide ran against the party for a moment but it never took more than a scratch to the lord's thousand: not a comeback.
+    let mut script = Script::new();
+    script.wound(1, 1, 0, 10);
+    script.at(1, None, EventKind::TideChanged { from: 0, to: -surging, by: Some(ActorId(1)) });
+    script.wound(2, 0, 1, 500);
+    script.wound(3, 0, 1, 500);
+    script.at(3, None, EventKind::TideChanged { from: -surging, to: surging, by: Some(ActorId(0)) });
+    assert_ne!(shaped(&script.end(10, &[0, 1])), Shape::Comeback);
+    // One of the winners losing heart and running does not make the fight a rout; the losers running does.
+    let mut script = Script::new();
+    script.wound(1, 0, 1, 100);
+    script.at(2, None, EventKind::Routed { actor: ActorId(0) });
+    assert_ne!(shaped(&script.end(10, &[0, 1])), Shape::Rout);
+    let mut script = Script::new();
+    script.wound(1, 0, 1, 100);
+    script.at(2, None, EventKind::Routed { actor: ActorId(1) });
+    assert_eq!(shaped(&script.end(10, &[0, 1])), Shape::Rout);
+}
+
+#[test]
 fn tempo_storylets_each_have_a_positive_and_a_near_miss() {
     use a2_battle::tempo::{Deed, Meeting};
     use a2_battle::record::MoraleState;

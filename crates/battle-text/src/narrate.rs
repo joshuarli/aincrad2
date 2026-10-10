@@ -508,7 +508,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let winners = hole == Hole::Winners;
                 let died = |actor: &ActorId| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Died { actor: dead, .. } if dead == *actor));
                 // The winners are those of the winning side still standing; the losers are all of theirs, fallen or not.
-                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).filter(|actor| !winners || !died(actor)).collect();
+                // Someone who ran did not hold the field, even for the side that won it.
+                let ran = |actor: &ActorId| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Fled { actor: gone } | EventKind::Surrendered { actor: gone } | EventKind::Left { actor: gone, how: a2_battle::pack::Leave::Flee } if gone == *actor));
+                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).filter(|actor| !winners || (!died(actor) && !ran(actor))).collect();
                 if members.is_empty() { return None; }
                 self.list(&members)
             }
@@ -591,7 +593,16 @@ impl<'r, 'a> Narrator<'r, 'a> {
                         parts.push((part, marked!("the ", self.part(actor, part, None)?)));
                     }
                 }
-                join(parts.into_iter().map(|(_, part)| part).collect())
+                // A long list of old hurts is counted past the third: the sentence says there are many, not which each is.
+                const LISTED: usize = 3;
+                let rest = parts.len().saturating_sub(LISTED);
+                let listed: Vec<Marked> = parts.into_iter().take(LISTED).map(|(_, part)| part).collect();
+                if rest == 0 { join(listed) } else {
+                    let mut said = Marked::default();
+                    for (index, part) in listed.into_iter().enumerate() { if index > 0 { said.push(", "); } said.push(part); }
+                    said.push(format!(" and {} more", NUMBERS.get(rest).map_or_else(|| rest.to_string(), |word| (*word).to_owned())));
+                    said
+                }
             }
             Hole::Prosthetic => {
                 let prosthetic = features.prosthetic?;
@@ -1157,9 +1168,13 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let mut last_morale: Option<(&[ActorId], &[ActorId])> = None;
                 // What a telling folds away rides in the evidence of what follows only for the one who sees it all; a participant is shown no event they could not have seen.
                 let omniscient = matches!(self.viewpoint, Viewpoint::Omniscient);
+                let mut minor_stories = Vec::new();
                 let (chorus, absorbed) = self.choruses();
                 for beat in reading.order.iter().filter(|id| !absorbed.contains(*id)).map(|id| chorus.get(id).unwrap_or(&reading.beats[*id as usize])) {
                     let before = sentences.len();
+                    // A minor story (a habit read, a blow seen coming) happening again among the same people adds nothing to its first telling.
+                    let cast = beat.storylet.filter(|_| beat.significance < text.promote_threshold).map(|story| (story, beat.features.actor, beat.features.target, beat.features.other, beat.features.fourth));
+                    if cast.is_some_and(|cast| minor_stories.contains(&cast)) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
                     if beat.key == "speech-act" && beat.storylet.is_none() && let (Some(actor), Some(ability)) = (beat.features.actor, beat.features.ability) {
                         let call = (ability, reading.source.side(actor), beat.features.target);
                         if self.called.contains(&call) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
@@ -1180,7 +1195,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                         if beat.key == "battle-ended" { self.recall(beat, false, &mut sentences); }
                         self.beat_sentences(beat, text.line_threshold, &mut sentences);
                     }
-                    if sentences.len() > before { last_morale = morale; }
+                    if sentences.len() > before { last_morale = morale; minor_stories.extend(cast); }
                     // A moment with weight that no wording told (the morale a rally moved, when the rally has its own line) rides with what follows.
                     else if omniscient && beat.sweep.is_none() && beat.significance >= text.line_threshold && run.is_empty() { carry.extend(beat.evidence.iter().copied()); }
                     // A deed that decided nothing is the news of the blow it came with, so it rides with what is told next.
@@ -1243,13 +1258,15 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let Some(entered) = source.setup.combatants.iter().find(|combatant| combatant.id == who) else { return; };
         let about = Features { actor: Some(who), ..Features::default() };
         let beside = |how: Relation| source.dossier.relations.iter().filter(|(from, to, kind)| *from == who && *kind == how && source.dossier.person(*to).is_some_and(|card| !card.name.is_empty())).map(|(_, to, _)| *to).min();
-        let piece = |wanted: fn(&crate::dossier::ItemCard) -> bool| entered.equipment.iter().find(|equipped| weapon_family(source.pack, equipped.equipment).is_some() && source.dossier.item(equipped.provenance).is_some_and(wanted)).map(|equipped| (equipped.equipment, equipped.provenance));
+        let piece = |wanted: &dyn Fn(&crate::dossier::ItemCard) -> bool| entered.equipment.iter().find(|equipped| weapon_family(source.pack, equipped.equipment).is_some() && source.dossier.item(equipped.provenance).is_some_and(|card| wanted(card))).map(|equipped| (equipped.equipment, equipped.provenance));
         let known = |what: History| source.dossier.person(who).is_some_and(|card| card.history.contains(&what));
         let mut tries: Vec<(&str, Features, Citation)> = Vec::new();
         if let Some(other) = beside(Relation::SavedBy) { tries.push(("recall-saved-by", Features { target: Some(other), ..about.clone() }, Citation::Relation(who, other, Relation::SavedBy))); }
         if let Some(other) = beside(Relation::Friend) { tries.push(("recall-friend", Features { target: Some(other), ..about.clone() }, Citation::Relation(who, other, Relation::Friend))); }
-        if let Some((weapon, provenance)) = piece(|card| card.maker.is_some()) { tries.push(("recall-maker", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Maker(provenance))); }
-        if let Some((weapon, provenance)) = piece(|card| !card.repairs.is_empty()) { tries.push(("recall-mender", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Mender(provenance))); }
+        // A piece the wielder made or mended themself is not a thing to recall of someone else's hands.
+        let own = |name: &str| source.dossier.person(who).is_some_and(|card| card.name == name);
+        if let Some((weapon, provenance)) = piece(&|card| card.maker.as_ref().is_some_and(|maker| !own(&maker.name))) { tries.push(("recall-maker", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Maker(provenance))); }
+        if let Some((weapon, provenance)) = piece(&|card| card.repairs.last().is_some_and(|mender| !own(&mender.name))) { tries.push(("recall-mender", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Mender(provenance))); }
         if known(History::Scarred) { tries.push(("recall-scarred", about.clone(), Citation::History(who, History::Scarred))); }
         // The gravest of what was carried in; ties go to the lowest part.
         if wounds && let Some(injury) = entered.injuries.iter().filter(|injury| injury.wound.is_some()).max_by_key(|injury| (injury.severity, std::cmp::Reverse(injury.part))) {

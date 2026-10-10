@@ -18,10 +18,20 @@ impl<'a> Ctx<'a> {
         for carry in &outcome.carryover {
             let combatant=a2_analysis::fights::entrants(fight).find(|combatant|combatant.id==carry.actor).expect("every actual entrant has a setup definition");
             let player=fight.players.get(usize::from(combatant.id.0)).copied();
-            let wounds=combatant.injuries.iter().map(|injury|{
+            // An injury with no wound kind is a part's state, which is not always that it is gone.
+            let mut wounds:Vec<(String,u32)>=Vec::new();
+            for injury in &combatant.injuries {
                 let part=self.mention(Rule::Part {body:combatant.body,part:injury.part});
-                match injury.wound {Some(wound)=>format!("{} on the {part}",self.mention(Rule::Wound(wound))),None=>format!("the {part} gone")}
-            }).collect::<Vec<_>>();
+                let said=match (injury.wound,injury.condition) {
+                    (Some(wound),_)=>format!("{} on the {part}",self.mention(Rule::Wound(wound))),
+                    (None,a2_battle::Condition::Gone)=>format!("the {part} gone"),
+                    (None,a2_battle::Condition::Crippled)=>format!("the {part} crippled"),
+                    (None,a2_battle::Condition::Wounded)=>format!("the {part} hurt"),
+                    (None,a2_battle::Condition::Sound)=>format!("the {part} made good"),
+                };
+                match wounds.iter_mut().find(|(known,_)|*known==said) {Some(entry)=>entry.1+=1,None=>wounds.push((said,1))}
+            }
+            let wounds=wounds.into_iter().map(|(said,count)|if count>1 {format!("{said} ×{count}")} else {said}).collect::<Vec<_>>();
             let draughts=combatant.consumables.iter().map(|(_,count)|u32::from(*count)).sum::<u32>();
             // The way of fighting their own sheet gave them when this fight began.
             let mut facts=Facts::default().add("Fights as",self.mention(Term::Doctrine(combatant.doctrine)));
