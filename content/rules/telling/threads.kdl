@@ -11,25 +11,36 @@ template "thread-stage-timed" { text "Day {day}, {when}: {sentence}" }
 template "thread-stage" { text "Day {day}: {sentence}" }
 template "thread-close" { text "The last of it came on day {day}." }
 
+// A title names the people of the one role of the lead event that it is about, and that role is written in it:
+// `{who}` is the dead of a death, `{survivor}` the one who is left. A kind that has a `-many` title is told in it when
+// the thread holds that kind of event more than once, with all of the people of that role. The telling compiler
+// checks that a title names only a role of its own kind.
 template "thread-title-death" { text "The death of {who}" }
-template "thread-title-bled-out" { text "The death of {who}" }
+template "thread-title-death-many" { text "The deaths of {who}" }
+template "thread-title-bled-out" { text "The death of {deceased}" }
+template "thread-title-bled-out-many" { text "The deaths of {deceased}" }
 template "thread-title-boss-cleared" { text "The fall of the floor's lord" }
 template "thread-title-boss-attempt" { text "The march on the floor's lord" }
 template "thread-title-last-attack" { text "The last blow, and whose it was" }
 template "thread-title-boss-retreat" { text "A march that turned back" }
-template "thread-title-commitment-broken" { text "{who} and a broken promise" }
-template "thread-title-commitment-refused" { text "{who} and a promise remembered" }
-template "thread-title-wedding" { text "The wedding of {who}" }
-template "thread-title-widowed" { text "{who} widowed" }
-template "thread-title-affair-discovered" { text "{who} and an affair found out" }
-template "thread-title-affair-accused" { text "{who} accused" }
-template "thread-title-fidelity-breached" { text "{who} and a broken vow" }
-template "thread-title-near-death" { text "{who} nearly lost" }
-template "thread-title-lasting-injury" { text "What the dark cost {who}" }
+template "thread-title-commitment-broken" { text "{breaker} and a broken promise" }
+template "thread-title-commitment-refused" { text "{refuser} and a promise remembered" }
+template "thread-title-wedding" { text "The wedding of {first_spouse} and {second_spouse}" }
+template "thread-title-widowed" { text "{survivor} widowed" }
+template "thread-title-affair-discovered" { text "{accused} and an affair found out" }
+template "thread-title-affair-accused" { text "{accused} accused" }
+template "thread-title-fidelity-breached" { text "{unfaithful} and a broken vow" }
+template "thread-title-near-death" { text "{survivor} nearly lost" }
+template "thread-title-lasting-injury" { text "What the dark cost {injured}" }
 template "thread-title-guild-leader-deposed" { text "A leader unseated" }
-template "thread-title-nerve-broken" { text "{who} and a nerve that broke" }
-template "thread-title-hidden-water-found" { text "{who} and a hidden water" }
+template "thread-title-nerve-broken" { text "{sufferer} and a nerve that broke" }
+template "thread-title-hidden-water-found" { text "{finder} and a hidden water" }
 template "thread-title-other" { text "The matter of {who}" }
+
+// A list of names in a sentence shows three and then how many others there are.
+template "roster-more" { text "{shown} and {others}" }
+template "roster-one-other" { text "one other" }
+template "roster-others" { text "{count} others" }
 
 template "front-title" { text "The front page" }
 template "front-headlines" { text "The ten things most told of this stretch:" }
