@@ -99,23 +99,40 @@ fn title(tab:&Tab,thread:&threads::Thread)->String {
             }
             if people.len()>1 {name=several.clone();}
         }
-        values.push((format!("{{{role}}}"),if people.is_empty() {"nobody".to_owned()} else {roster(&world.telling,&named(&people))}));
+        values.push((format!("{{{role}}}"),if people.is_empty() {"nobody".to_owned()} else {roster(&world.telling,people.len(),|at|named(&people[at..=at]).remove(0))}));
     }
     let values:Vec<(&str,String)>=values.iter().map(|(token,said)|(token.as_str(),said.clone())).collect();
     fill(tab,&name,&values)
+}
+
+/// Chapters that would be listed under one title are told apart: first by the place their story is set in, then, where that
+/// is the same too, by the day it began. A title that is its chapter's alone is left as it is.
+pub(super) fn tell_apart(tab:&Tab,chapters:&mut [Chapter]) {
+    let content=&tab.saved.content;
+    for (name,suffix) in [("chapter-title-at",true),("chapter-title-from",false)] {
+        let titles:Vec<String>=chapters.iter().map(|chapter|chapter.title.clone()).collect();
+        for chapter in chapters.iter_mut() {
+            let Some((place,day))=chapter.set else {continue};
+            if titles.iter().filter(|title|**title==chapter.title).count()<2 {continue;}
+            let values=if suffix {("{place}",content.locations[place.index()].name.clone())} else {("{day}",day.to_string())};
+            chapter.title=fill(tab,name,&[("{title}",chapter.title.clone()),values]);
+        }
+    }
 }
 
 /// How many names a roster shows before it says how many more there are.
 const ROSTER_SHOWN:usize=3;
 
 /// A list of names in a sentence: all of them up to three, and for more the first three and how many others there are.
-/// Whoever calls it has already taken out a name that appears twice.
-pub(super) fn roster(telling:&a2_content::telling::TellingPack,items:&[String])->String {
-    let said=|items:&[String]|match items {[]=>String::new(),[one]=>one.clone(),_=>format!("{} and {}",items[..items.len()-1].join(", "),items[items.len()-1])};
-    if items.len()<=ROSTER_SHOWN {return said(items);}
-    let more=items.len()-ROSTER_SHOWN;
+/// Whoever calls it has already taken out a name that appears twice. `name` says the one at a place of the roster, and is asked only for those that are shown.
+pub(super) fn roster(telling:&a2_content::telling::TellingPack,count:usize,name:impl Fn(usize)->String)->String {
+    let items:Vec<String>=(0..count.min(ROSTER_SHOWN)).map(name).collect();
+    if count<=ROSTER_SHOWN {
+        return match items.as_slice() {[]=>String::new(),[one]=>one.clone(),_=>format!("{} and {}",items[..items.len()-1].join(", "),items[items.len()-1])};
+    }
+    let more=count-ROSTER_SHOWN;
     let others=if more==1 {say(telling,"roster-one-other",&[])} else {say(telling,"roster-others",&[("{count}",a2_base::prose::number_word(more))])};
-    say(telling,"roster-more",&[("{shown}",items[..ROSTER_SHOWN].join(", ")),("{others}",others)])
+    say(telling,"roster-more",&[("{shown}",items.join(", ")),("{others}",others)])
 }
 
 /// A story of the story program, with the events it rests on.
@@ -170,6 +187,7 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
         let lead=event(thread.lead);
         let mut chapter=Chapter::new(title(tab,thread));
         let (first,last)=(event(thread.events[0]).time.day(),event(*thread.events.last().expect("a thread has events")).time.day());
+        chapter.set=Some((lead.location,first));
         let place=match a2_analysis::floors::of_location(content,lead.location).map(|floor|floor.number) {
             Some(floor)=>fill(tab,"thread-where",&[("{place}",ltok(lead.location)),("{floor}",floor.to_string())]),
             None=>fill(tab,"thread-where-bare",&[("{place}",ltok(lead.location))]),

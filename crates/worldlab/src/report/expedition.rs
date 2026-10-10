@@ -4,6 +4,7 @@
 //! the march, the fights, who got what, and what came after.
 use minijinja::{context,Value};
 use super::assets::html;
+use std::collections::BTreeSet;
 use std::fmt::Write;
 use a2_analysis::expeditions::{self,Line,Note};
 use a2_analysis::scales;
@@ -52,16 +53,17 @@ impl<'a> Ctx<'a> {
     }
     /// Chips for the expeditions behind some evidence that are worth opening from a line of
     /// prose: the ones whose logs were kept, and every raid.
-    pub(super) fn expedition_chips(&self,evidence:&[EventId])->String {
+    /// An outing `shown` holds is not offered again; the ones offered here are held after.
+    pub(super) fn expedition_chips(&self,evidence:&[EventId],shown:&mut BTreeSet<ExpeditionId>)->String {
         let world=&self.saved.world;
-        let mut shown=Vec::new();
+        let mut offered=Vec::new();
         for event in evidence {
             let Some(id)=world.chronicle.get(event.index()).and_then(|event|event.expedition) else {continue;};
             let Some(expedition)=world.expedition(id) else {continue;};
-            if (expedition.detail.is_some()&&!expedition.open()||expedition.raid().is_some())&&!shown.contains(&id) {shown.push(id);}
+            if (expedition.detail.is_some()&&!expedition.open()||expedition.raid().is_some())&&shown.insert(id) {offered.push(id);}
         }
-        if shown.is_empty() {return String::new();}
-        self.fight_chips(shown.into_iter().map(|id|self.mention(Ref::Expedition(id))).collect::<String>())
+        if offered.is_empty() {return String::new();}
+        self.fight_chips(offered.into_iter().map(|id|self.mention(Ref::Expedition(id))).collect::<String>())
     }
     /// The told expeditions someone went on, in the order they set out: the ones whose logs
     /// were kept, and every raid, for a life story to tell among its other lines.

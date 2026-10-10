@@ -4,7 +4,7 @@
 //! came by, and the rest of its story. Which works are notable is `a2_analysis::works`'s
 //! to say; this only words them.
 use super::assets::html;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap,BTreeSet};
 use std::fmt::Write;
 use a2_analysis::scales::{numeral,percent};
 use a2_analysis::works::{self,Field,Work};
@@ -217,11 +217,11 @@ impl<'a> Ctx<'a> {
     }
 
     /// Chips for the notable works among some evidence, after the fights' own.
-    pub(super) fn work_chips(&self,evidence:&[EventId])->String {
-        let mut shown=Vec::new();
-        for event in evidence {if self.works.of(*event).is_some()&&!shown.contains(event) {shown.push(*event);}}
-        if shown.is_empty() {return String::new();}
-        self.fight_chips(shown.into_iter().map(|event|self.mention(Ref::Work(event))).collect::<String>())
+    pub(super) fn work_chips(&self,evidence:&[EventId])->String {self.work_chips_new(evidence,&mut BTreeSet::new())}
+    /// Chips for the notable works among some evidence that `shown` does not hold yet; they are held after.
+    pub(super) fn work_chips_new(&self,evidence:&[EventId],shown:&mut BTreeSet<EventId>)->String {
+        let chips:String=evidence.iter().filter(|event|self.works.of(**event).is_some()&&shown.insert(**event)).map(|event|self.mention(Ref::Work(*event))).collect();
+        if chips.is_empty() {String::new()} else {self.fight_chips(chips)}
     }
     /// Chips for the notable things of a shelf someone is first in, in the order they happened.
     pub(super) fn works_of(&self,player:PlayerId,shelf:Shelf)->String {

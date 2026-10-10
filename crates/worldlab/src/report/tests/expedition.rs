@@ -161,7 +161,7 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
     assert_eq!(lines.iter().map(|(kind,said)|(kind.as_str(),said.as_str())).collect::<Vec<_>>(),
         vec![("came",format!("Day 0 · 21:20{name} reached {}.",proper_name(&saved.content.locations[field.index()].name)).as_str()),("came",format!("Day 1 · 00:40{name} came in to {}.",proper_name(&saved.content.locations[town.index()].name)).as_str())]);
     // An outing the run no longer holds is not linked from anywhere.
-    assert_eq!(ctx.expedition_chips(&[other]),"");
+    assert_eq!(ctx.expedition_chips(&[other],&mut std::collections::BTreeSet::new()),"");
 }
 
 #[test]

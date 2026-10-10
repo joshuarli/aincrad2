@@ -116,3 +116,90 @@ fn a_surprise_by_the_floor_boss_says_its_phase_and_three_phases_are_three_things
     for phase in 1..=3 {assert_eq!(stages.iter().filter(|text|text.contains(&format!("phase {phase},"))).count(),1,"phase {phase} is told once: {stages:?}");}
     assert!(stages.iter().all(|text|!text.contains("It happened")),"three phases are not one thing said again: {stages:?}");
 }
+
+#[test]
+fn a_section_offers_each_chip_once_and_an_outing_it_told_in_its_own_words_is_not_offered_again() {
+    let saved=super::expedition::raided();
+    let ctx=context(&saved);
+    let outing=ExpeditionId(0);
+    let chip=format!("data-ref=\"{}\"",Ref::Expedition(outing).key());
+    let on_it:Vec<EventId>=saved.world.chronicle.iter().filter(|event|event.expedition==Some(outing)).map(|event|event.id).collect();
+    assert!(on_it.len()>=3,"the raid's own events rest on it");
+    let mut shown=Shown::default();
+    let offered:Vec<String>=on_it.iter().map(|event|ctx.chips(&[*event],&mut shown)).collect();
+    assert!(offered[0].contains(&chip),"the first line to rest on the outing offers it");
+    assert_eq!(offered.iter().map(|chips|chips.matches("data-ref=").count()).sum::<usize>(),2,"the outing and its fight are each offered once, however many lines rest on them: {offered:?}");
+    let mut told=Shown::default();
+    told.told_outing(outing);
+    assert!(!ctx.chips(&on_it,&mut told).contains(&chip),"an outing told in the section's own words is not offered beside it");
+}
+
+#[test]
+fn someone_recorded_twice_in_a_list_of_people_is_named_once() {
+    let saved=fixture();
+    let ctx=context(&saved);
+    let said=bare(&ctx.people(&[PlayerId(0),PlayerId(2),PlayerId(3),PlayerId(2)]));
+    assert_eq!(said,format!("{}, {} and {}",name(&saved,0),name(&saved,2),name(&saved,3)));
+}
+
+#[test]
+fn two_chapters_under_one_title_are_told_apart_by_place_and_then_by_the_day_they_began() {
+    // Two stories of the same person's broken promise: on one outing at the start, on another elsewhere on day 9.
+    let mut saved=recorded(&[("commitment-broken",&[1,3],at(5,9,0)),("friend-added",&[3,4],at(5,9,10)),("commitment-broken",&[1,3],at(9,9,0)),("friend-added",&[3,4],at(9,9,10))]);
+    let elsewhere=saved.content.locations.iter().find(|place|place.id!=saved.content.population.start&&!place.safe).unwrap().id;
+    for later in 2..4 {saved.world.chronicle[later].expedition=Some(ExpeditionId(1));saved.world.chronicle[later].location=elsewhere;}
+    let said=name(&saved,1);
+    let titles=|saved:&SavedRun|{
+        let tab=tabs(saved).pop().unwrap();
+        let scores=a2_analysis::notability::scores(&saved.world,&saved.content);
+        chapters(&tab,&scores).into_iter().map(|chapter|chapter.title).filter(|title|title.contains(&said)).collect::<Vec<_>>()
+    };
+    let place=|id:a2_base::ids::LocationId|saved.content.locations[id.index()].name.clone();
+    let told=titles(&saved);
+    assert_eq!(told.len(),2,"{told:?}");
+    assert!(told.contains(&format!("{said} and a broken promise at {}",place(saved.content.population.start)))&&told.contains(&format!("{said} and a broken promise at {}",place(elsewhere))),"{told:?}");
+    // Set in one place, the day is what tells them apart.
+    for later in 2..4 {saved.world.chronicle[later].location=saved.content.population.start;}
+    let told=titles(&saved);
+    let start=place(saved.content.population.start);
+    assert!(told.contains(&format!("{said} and a broken promise at {start}, from day 5"))&&told.contains(&format!("{said} and a broken promise at {start}, from day 9")),"{told:?}");
+}
+
+/// What a fragment says with every tag taken away.
+fn bare(html:&str)->String {
+    let (mut out,mut inside)=(String::new(),false);
+    for letter in html.chars() {match letter {'<'=>inside=true,'>'=>inside=false,_ if !inside=>out.push(letter),_=>{}}}
+    out.replace("&#39;","'").replace("&amp;","&").replace("&quot;","\"")
+}
+
+/// Player 1 dies on day 5, and everyone named in `grief` mourns them, each as often as they are named.
+fn mourned(grief:&[u32])->SavedRun {
+    let mut saved=recorded(&[("death",&[1],at(5,9,0))]);
+    let death=EventId(0);
+    saved.world.players[1].life=a2_sim::state::Life::Dead {at:at(5,9,0),event:death};
+    let kind=saved.content.chronicle_kinds.iter().find(|known|known.name=="grief").unwrap().id;
+    for (count,mourner) in grief.iter().enumerate() {
+        let id=EventId(u32::try_from(saved.world.chronicle.len()).unwrap());
+        saved.world.chronicle.push(ChronicleEvent {id,time:at(5,10,u32::try_from(count).unwrap()),kind,actors:vec![PlayerId(*mourner),PlayerId(1)],location:saved.content.population.start,reasons:vec![],item:None,commitment:None,value:0,expedition:None,fact:None,second:None});
+    }
+    saved
+}
+fn sheet_of(saved:&SavedRun)->String {sheet(&context(saved),Ref::Death(PlayerId(1)))}
+
+#[test]
+fn a_death_names_three_of_its_mourners_once_each_and_counts_the_rest_the_same_on_the_sheet_and_the_monument() {
+    // Five people mourned, some of them in more than one event: the same five however often they are recorded.
+    let saved=mourned(&[0,2,2,3,0,4,5,5,2]);
+    let ctx=context(&saved);
+    let (first,second,third)=(name(&saved,0),name(&saved,2),name(&saved,3));
+    let said=format!("{first}, {second}, {third} and two others mourned them.");
+    let sheet=bare(&sheet(&ctx,Ref::Death(PlayerId(1))));
+    assert!(sheet.contains(&said),"{sheet}");
+    let monument=bare(&ctx.monument_section("monument",crate::report::Scope::WHOLE));
+    assert!(monument.contains(&said),"{monument}");
+    // With four it is three and one other; with three it is all three.
+    let four=mourned(&[0,2,3,4,0]);
+    assert!(bare(&sheet_of(&four)).contains(&format!("{}, {}, {} and one other mourned them.",name(&four,0),name(&four,2),name(&four,3))));
+    let three=mourned(&[0,2,3,2]);
+    assert!(bare(&sheet_of(&three)).contains(&format!("{}, {} and {} mourned them.",name(&three,0),name(&three,2),name(&three,3))));
+}

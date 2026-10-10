@@ -5,7 +5,7 @@ use std::fmt::Write;
 use std::sync::Arc;
 use std::time::{Duration,Instant};
 use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},history,stories::{Recognised,Teller},told::{Entity,Told}};
-use a2_base::{SimTime,ids::{BossId,EventId,LocationId,PlayerId}};
+use a2_base::{SimTime,ids::{BossId,EventId,ExpeditionId,LocationId,PlayerId}};
 use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
@@ -51,9 +51,24 @@ use sheets::{Ctx,Moment,Ref,Template};
 
 /// `counts` says the paragraph is a count over the whole run, which rests on no one event.
 struct ChapterParagraph {text:String,evidence:Vec<EventId>,counts:bool}
-struct Chapter {title:String,paragraphs:Vec<ChapterParagraph>}
+/// `set` is where and when a chapter's story began, for the chapters that are one story among several told alike.
+struct Chapter {title:String,paragraphs:Vec<ChapterParagraph>,set:Option<(LocationId,u32)>}
+/// The chips one section of the page (a chapter, a paragraph of a life) has offered so far, so that each fight, notable
+/// work and outing is offered once there however many of its lines rest on the same events.
+#[derive(Default)]
+pub(in crate::report) struct Shown {fights:BTreeSet<usize>,works:BTreeSet<EventId>,outings:BTreeSet<ExpeditionId>}
+impl Shown {
+    /// An outing the section has told in its own words, which a chip would only say again.
+    pub(in crate::report) fn told_outing(&mut self,outing:ExpeditionId) {self.outings.insert(outing);}
+}
+impl Ctx<'_> {
+    /// Chips for what some evidence rests on that this section has not offered yet: kept fights, notable works, then outings.
+    pub(in crate::report) fn chips(&self,evidence:&[EventId],shown:&mut Shown)->String {
+        self.fights(evidence,&mut shown.fights)+&self.work_chips_new(evidence,&mut shown.works)+&self.expedition_chips(evidence,&mut shown.outings)
+    }
+}
 impl Chapter {
-    fn new(title:impl Into<String>)->Self {Self {title:title.into(),paragraphs:vec![]}}
+    fn new(title:impl Into<String>)->Self {Self {title:title.into(),paragraphs:vec![],set:None}}
     fn add(&mut self,text:String,events:impl IntoIterator<Item=EventId>) {
         self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect(),counts:false});
     }
@@ -554,6 +569,7 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     let reckoning=a2_analysis::notability::Reckoning::new(world,content);
     let told:Vec<threads::Story>=stories.paragraphs.into_iter().map(|paragraph|threads::Story {text:paragraph.text,evidence:paragraph.evidence}).collect();
     chapters.extend(threads::chapters(tab,&reckoning,told));
+    threads::tell_apart(tab,&mut chapters);
     if !records.paragraphs.is_empty() {records.title=threads_title(tab);chapters.push(records);}
     chapters.extend(threads::gazette(tab,&reckoning));
     let mut ending_chapter=Chapter::new("Ending");
@@ -623,9 +639,9 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         _=>format!("A history of {} players, through day {}.",world.players.len(),world.time.day()),
     };
     let told:Vec<_>=chapters.iter().enumerate().map(|(index,chapter)| {
-        // A fight a chapter has already opened is not offered again by a later paragraph of it.
-        let mut shown=BTreeSet::new();
-        let paragraphs:Vec<_>=chapter.paragraphs.iter().map(|paragraph|html(rich(&ctx,&paragraph.text)+&ctx.fights(&paragraph.evidence,&mut shown)+&ctx.work_chips(&paragraph.evidence)+&ctx.expedition_chips(&paragraph.evidence))).collect();
+        // A fight, a work or an outing a chapter has already opened is not offered again by a later paragraph of it.
+        let mut shown=Shown::default();
+        let paragraphs:Vec<_>=chapter.paragraphs.iter().map(|paragraph|html(rich(&ctx,&paragraph.text)+&ctx.chips(&paragraph.evidence,&mut shown))).collect();
         context! {anchor=>tab.anchor(index),title=>chapter.title.clone(),paragraphs}
     }).collect();
     let story=assets.render("story.html",context! {
