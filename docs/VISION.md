@@ -29,22 +29,20 @@ participant, not the center.
 
 ## Why reactive simulations feel flat
 
-A simulation with many systems (combat, guilds, trade,
-crafting, crime, bosses) can still produce lives that read like
-`worked, fought, traded, fought, rested`. Agents making locally sensible
-reactive choices look like Brownian motion at scale: lots of activity,
-little biography.
-
-aincrad2 therefore starts with the **agent model**, not the feature list:
-persistent intentions, a hard split between what is true and what an agent
-believes, explicit commitments, and relationships with memory. Features are
-added only when they create consequences for those.
+Many systems (combat, guilds, trade, crafting, crime, bosses) can still produce
+lives that read like `worked, fought, traded, fought, rested`: locally sensible
+reactive choices look like Brownian motion at scale. aincrad2 therefore starts
+with the **agent model**, not the feature list: persistent intentions, a hard
+split between what is true and what an agent believes, explicit commitments, and
+relationships with memory. Features are added only when they create consequences
+for those.
 
 ## Design principles
 
 1. **Depth over breadth, aggressively.** A tiny world whose systems interact
    beats a big one whose systems coexist. Floor 1 must produce societies worth
-   reading before Floor 2 is built into the world.
+   reading before the floors above it are calibrated; their content may be written
+   ahead (D80).
 2. **Every system earns its place.** One primitive with five downstream
    consequences beats five isolated mechanics. No meter that kills, no bathroom
    schedules, no decorative skills. Food, a home and a craft are in the world
@@ -56,8 +54,7 @@ added only when they create consequences for those.
    cannot see the world; it receives a subjective view.
 4. **The verb is the unit of the world.** Each verb (travel, hunt, upgrade,
    propose, fight the boss…) is defined once and used by simulated
-   agents, the human UI, external AI agents (an MCP server is the intended
-   route and is not built yet), the resolver, and the chronicle. If an LLM can't
+   agents, the human client, external AI agents, the resolver, and the chronicle. If an LLM can't
    live a plausible life through the verb list, the verb list is wrong.
 5. **Determinism is foundational.** `code version + content fingerprint + seed +
    input log` reproduces the run exactly; native runs agree with each other. This makes design
@@ -84,24 +81,23 @@ added only when they create consequences for those.
     model deciding what happened.
 11. **No grind. Every fight is hard-fought and worth it.** Progress comes from a
     small number of dangerous, decisive fights, from discovery, from trade and
-    from knowledge — never from repetition. Weak monsters give nothing; hunting
+    from knowledge, never from repetition. Weak monsters give nothing; hunting
     grounds run dry; every win pays out in something that matters; outcomes are
-    decided by preparation and knowledge more than dice; the laboratory may compress waiting, while a live realm advances shared
-    simulation time independently of any one controller. These rules bind simulated players too, so
-    their lives have the same economy of effort.
+    decided by preparation and knowledge more than dice. The laboratory may
+    compress waiting; a live realm advances shared simulation time independently
+    of any one controller. These rules bind simulated players too.
 12. **Authored content attaches to history as storylets.** Quests, recognizable
     story beats and system events are storylets: authored situations matched
     against what actually happened, casting their roles from the simulation.
     They recognize or offer; only the game system itself may intervene, and only
     through its own actors ([STORYLETS.md](STORYLETS.md)).
-13. **Balance fidelity with scalability.** Grouping and lossy compaction are valid
-    ways to keep long runs affordable. Keep the authoritative state and the detail
-    needed for decisions exact; retain causal anchors for consequential events.
-    Repeated low-value history may become summaries, with the loss of detail made
-    explicit. An aggregate must never be presented as an exact individual event.
+13. **Balance fidelity with scalability.** Keep the authoritative state and the
+    detail needed for decisions exact, and retain causal anchors for consequential
+    events. Repeated low-value history may become summaries with the loss made
+    explicit; an aggregate is never presented as an exact individual event.
     Retention follows deterministic domain rules and simulation time, never the
-    camera, wall clock or machine load. Judge each policy by both its measured cost
-    and the quality of the lives and consequences it preserves.
+    camera, wall clock or machine load. Judge each policy by its measured cost and
+    by the quality of the lives it preserves.
 
 ## Layers
 
@@ -116,7 +112,7 @@ added only when they create consequences for those.
                    traces, tests)          ▼
                                 durable native realm server
                                            │
-                                browser / MCP (future adapters)
+                                browser / MCP (planned clients)
 ```
 
 ## What "working" means
@@ -156,6 +152,6 @@ become part of it.
 The live product executes immutable releases in a persistent realm with one
 authoritative writer. Missing external input uses an authorized standing policy;
 it does not pause unrelated inhabitants. A service outage freezes the realm at
-its last durable horizon. Offline laboratory runs and the legacy lockstep text
-client remain useful diagnostic modes. Browser and MCP clients will submit
+its last durable horizon. Offline laboratory runs and the lockstep text client
+(`worldlab play`) remain diagnostic modes. Browser and MCP clients will submit
 intentions and read subjective projections; they will not own simulation time.
