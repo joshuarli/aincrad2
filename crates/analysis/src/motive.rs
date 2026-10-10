@@ -242,13 +242,14 @@ impl<'a,'b> Motive<'a,'b> {
         self.causes.direct(event).into_iter().filter_map(|id|self.causes.position_of(id)).map(|at|&self.world.chronicle[at])
             .find(|cause|self.content.runtime.chronicle_name(cause.kind)!=Some(ChronicleName::IntentionChange))
     }
-    /// The death a mourner grieves: grief names who died, and that person's death is on the record.
+    /// The death a widowed person lost their spouse to. Widowing names who died but cites no cause, and that person's death is on the
+    /// record, at the minute of it.
     fn mourned_death(&self,event:&ChronicleEvent)->Option<&'a ChronicleEvent> {
-        if !matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::Grief|ChronicleName::Widowed)) {return None;}
+        if self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Widowed) {return None;}
         let dead=*event.actors.get(1)?;
         let a2_sim::state::Life::Dead {event:death,..}=self.world.players[dead.index()].life else {return None;};
         let death=&self.world.chronicle[death.index()];
-        (death.id.0<event.id.0).then_some(death)
+        (death.time<=event.time).then_some(death)
     }
     fn trigger_part(&self,event:&ChronicleEvent,built:&mut Built) {
         let Some(cause)=self.trigger_event(event).or_else(||self.mourned_death(event)) else {return;};
@@ -274,7 +275,10 @@ impl<'a,'b> Motive<'a,'b> {
     }
     /// The events that followed from this one down to a few steps, the most notable first.
     fn followed(&self,event:&ChronicleEvent)->Vec<Part> {
-        self.followed_events(event).into_iter().take(FOLLOWED_TOLD).filter_map(|effect|{
+        // The most notable are chosen and then told in the order they happened.
+        let mut chosen:Vec<&ChronicleEvent>=self.followed_events(event).into_iter().take(FOLLOWED_TOLD).collect();
+        chosen.sort_by_key(|effect|(effect.time,effect.id));
+        chosen.into_iter().filter_map(|effect|{
             let told=self.dated(event,effect,false,self.event_phrase(effect))?;
             Some(Part::recorded(Slot::Consequence,told))
         }).collect()
@@ -350,6 +354,8 @@ impl<'a,'b> Motive<'a,'b> {
     /// What they wanted by it, from the reasons the event records for a decision.
     fn weighed(&self,event:&ChronicleEvent,reasons:&[Reason],actor:Option<PlayerId>,decision:Option<&Decision>,built:&mut Built) {
         let Some(actor)=actor else {return;};
+        // Running from a fight is the plan coming apart, so the reasons the plan was taken up for are not the reasons for it.
+        if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::Flight|ChronicleName::BossRetreat|ChronicleName::Surrender)) {return;}
         let mut clauses:Vec<(i32,Told,Provenance)>=Vec::new();
         for reason in reasons {
             if let Some((told,provenance))=self.reason_clause(actor,event,reason,decision,built) {clauses.push((reason.weight,told,provenance));}
@@ -533,10 +539,10 @@ impl<'a,'b> Motive<'a,'b> {
                     if learned==Some(key) {continue;}
                     built.rest(Rest::Fact(key));
                     let Some(value)=self.believed_value(actor,key,event) else {continue;};
-                    let specific=format!("want-belief-{}",self.content.facts[key.kind.index()].name);
-                    let name=if self.template(&specific).is_some() {specific.as_str()} else {"want-belief"};
+                    // A belief is told only where the pack has words for believing a fact of its kind.
+                    let name=format!("want-belief-{}",self.content.facts[key.kind.index()].name);
                     let (first,second)=self.fact_args(key);
-                    let Some(predicate)=self.say(name,&[("{about}",self.plain(self.world.fact_words(key))),("{value}",self.plain(self.fact_value(key,value).unwrap_or_default())),("{a}",first),("{b}",second)]) else {continue;};
+                    let Some(predicate)=self.say(&name,&[("{about}",self.plain(self.world.fact_words(key))),("{value}",self.plain(self.fact_value(key,value).unwrap_or_default())),("{a}",first),("{b}",second)]) else {continue;};
                     let clause=they(&predicate);
                     (predicate,clause,Provenance::Recorded)
                 },
@@ -617,8 +623,14 @@ impl<'a,'b> Motive<'a,'b> {
         let day=self.day(commitment.created.day());
         let agreed=matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::CommitmentBroken|ChronicleName::CommitmentKept));
         let other=if commitment.created_by==actor {commitment.recipient} else {commitment.created_by};
+        // A refusal names who refused and whose offer it was; the promise's own creator is not always the one who made the offer
+        // (the applicant to a raid owns the request though the call is the organiser's).
+        let (asker,asked)=match (self.content.runtime.chronicle_name(event.kind),event.actors.as_slice()) {
+            (Some(ChronicleName::CommitmentRefused),[refuser,proposer,..])=>(*proposer,*refuser),
+            _=>(commitment.created_by,commitment.recipient),
+        };
         let told=if agreed {self.say("motive-promised",&[("{who}",self.person(actor)),("{other}",self.person(other)),("{promise}",proposal),("{day}",day)])}
-            else {self.say("motive-asked",&[("{asker}",self.person(commitment.created_by)),("{asked}",self.person(commitment.recipient)),("{promise}",proposal),("{day}",day)])};
+            else {self.say("motive-asked",&[("{asker}",self.person(asker)),("{asked}",self.person(asked)),("{promise}",proposal),("{day}",day)])};
         built.push(told.map(|told|Part::recorded(Slot::Trigger,told)));
         true
     }

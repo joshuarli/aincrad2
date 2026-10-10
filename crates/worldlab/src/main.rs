@@ -842,7 +842,7 @@ fn run_world_with_progress(options:&RunOptions,progress:bool)->Result<PathBuf> {
     let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
     let _=run_with_progress(options,progress)?;
     // Recorded causes and reasons are enough to read a history. Replaying the world
-    // for alternative choice scores is expensive and belongs to keep-decisions.
+    // for alternative choice scores is expensive and belongs to `history` and keep-decisions.
     let saved=storage::load(root)?;
     let path=root.join("history.html");write_history(&saved,&path)?;Ok(path)
 }

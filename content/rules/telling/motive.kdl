@@ -73,7 +73,6 @@ template "clause-trait" { text "they were {trait}" }
 template "clause-appeal" { text "{other} had put it to them" }
 
 // A belief the act rested on, by the kind of fact. {about} is the fact in words and {value} what was believed of it.
-template "want-belief" { text "believed {about} to be {value}" }
 template "want-belief-deed" { text "had heard of {a}: {b}" }
 template "want-belief-zone-danger" { text "took the danger of the place for {value}" }
 template "want-appeal" { text "went by how {other} put it" }

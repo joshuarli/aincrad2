@@ -39,7 +39,7 @@ const MOTIVE_TEMPLATES: &[&str] = &[
     "motive-goal", "motive-chose", "motive-chose-though", "motive-plan", "motive-plan-though", "motive-because", "motive-because-though", "motive-acted", "motive-acted-though",
     "motive-asked", "motive-promised",
     "want-trait", "clause-trait-against", "clause-trait-for", "want-memory-sour", "want-memory-warm", "clause-memory-sour", "clause-memory-warm", "clause-trait", "clause-appeal",
-    "want-belief", "want-appeal", "want-condition",
+    "want-appeal", "want-condition",
     "want-broken-no-show", "want-broken-goods-unavailable", "want-broken-insufficient-col", "want-broken-left-early",
     "alt-clear", "alt-close", "alt-held", "alt-tipped", "alt-career", "alt-promise-lost", "alt-promise-weighed",
     "opportunity-theft-unseen", "opportunity-theft-series", "opportunity-theft-seen", "opportunity-theft-seen-one", "opportunity-accused-short", "opportunity-accused-enough",
@@ -338,7 +338,7 @@ mod tests {
             text.push_str(&format!("sentence {:?} {:?} frame=\"befell\"\n", kind.name, said));
         }
         for storylet in &world.storylets { text.push_str(&format!("template {:?} {{ text \"offer\" }}\n", storylet.present)); }
-        for name in a2_content::telling::REQUIRED_TEMPLATES { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
+        for name in a2_content::telling::REQUIRED_TEMPLATES.iter().chain(MOTIVE_TEMPLATES) { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
         for (name, _) in referred_templates(world) { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
         for consideration in &world.considerations { for name in [format!("reason-{}", consideration.name), format!("reason-{}-against", consideration.name)] { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); } }
         text.push_str(extra);
