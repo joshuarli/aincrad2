@@ -67,3 +67,52 @@ fn a_chapter_holding_two_deaths_is_titled_for_both_of_the_dead() {
     assert!(title.contains(&name(&saved,1))&&title.contains(&name(&saved,2)),"{title}");
     assert!(!title.contains(&name(&saved,3)),"the one who survived is not in the title: {title}");
 }
+
+/// Everything the chapters of a run say, one paragraph to a line.
+fn everything_said(saved:&SavedRun)->Vec<String> {
+    let tab=tabs(saved).pop().unwrap();
+    let scores=a2_analysis::notability::scores(&saved.world,&saved.content);
+    chapters(&tab,&scores).into_iter().flat_map(|chapter|chapter.paragraphs.into_iter().map(|paragraph|plainly(saved,&paragraph.text))).collect()
+}
+
+#[test]
+fn the_records_count_deaths_in_the_singular_and_the_plural_and_group_a_purse_in_thousands() {
+    let mut saved=recorded(&[("death",&[1],at(3,9,0)),("buy",&[2],at(3,10,0))]);
+    for player in &mut saved.world.players {player.wallet=100;}
+    saved.world.players[2].wallet=22957;
+    let said=everything_said(&saved);
+    assert!(said.iter().any(|text|text.starts_with("By day 3, the chronicle had recorded 1 death. ")),"{said:?}");
+    assert!(said.iter().any(|text|text.contains("with 22,957 ")),"a purse is grouped like every other sum on the page: {said:?}");
+    let mut saved=recorded(&[("death",&[1],at(3,9,0)),("death",&[2],at(3,10,0))]);
+    for player in &mut saved.world.players {player.wallet=100;}
+    assert!(everything_said(&saved).iter().any(|text|text.starts_with("By day 3, the chronicle had recorded 2 deaths. ")));
+}
+
+fn stages_of(saved:&SavedRun)->Vec<String> {
+    let told=chaptered(saved);
+    let found=thread_chapters(&told);
+    assert_eq!(found.len(),1,"the events of one outing are one story");
+    found[0].paragraphs.iter().map(|paragraph|plainly(saved,&paragraph.text)).filter(|text|text.starts_with("Day ")).collect()
+}
+
+#[test]
+fn how_often_a_thing_happened_counts_every_time_and_not_only_those_that_made_the_cut() {
+    // Eleven events and ten stages: the three that say the same thing are counted whether or not the tenth is among them.
+    let mut events=vec![("death",vec![0],at(5,9,0)),("death",vec![1],at(5,9,5)),("death",vec![2],at(5,9,10)),("death",vec![3],at(5,9,15)),("death",vec![4],at(5,9,20)),("death",vec![5],at(5,9,25)),("saved",vec![0,1],at(5,9,30)),("saved",vec![2,3],at(5,9,35))];
+    for minute in [40,45,50] {events.push(("friend-added",vec![4,5],at(5,9,minute)));}
+    let events:Vec<(&str,&[u32],SimTime)>=events.iter().map(|(kind,who,time)|(*kind,who.as_slice(),*time)).collect();
+    let saved=recorded(&events);
+    let stages=stages_of(&saved);
+    let friendship=stages.iter().find(|text|text.contains("became friends")).expect("the friendship is told");
+    assert!(friendship.contains("It happened three times."),"{friendship}");
+}
+
+#[test]
+fn a_surprise_by_the_floor_boss_says_its_phase_and_three_phases_are_three_things() {
+    let mut saved=recorded(&[("death",&[1],at(5,9,0)),("boss-surprise",&[1,2],at(5,9,10)),("boss-surprise",&[1,2],at(5,9,20)),("boss-surprise",&[1,2],at(5,9,30))]);
+    let surprises:Vec<usize>=saved.world.chronicle.iter().enumerate().filter(|(_,event)|saved.content.chronicle_kinds[event.kind.index()].name=="boss-surprise").map(|(at,_)|at).collect();
+    for (phase,at) in surprises.into_iter().enumerate() {saved.world.chronicle[at].value=i32::try_from(phase+1).unwrap();}
+    let stages=stages_of(&saved);
+    for phase in 1..=3 {assert_eq!(stages.iter().filter(|text|text.contains(&format!("phase {phase},"))).count(),1,"phase {phase} is told once: {stages:?}");}
+    assert!(stages.iter().all(|text|!text.contains("It happened")),"three phases are not one thing said again: {stages:?}");
+}
