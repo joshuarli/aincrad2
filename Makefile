@@ -10,8 +10,8 @@ SEED ?= 1
 DAYS ?= 90
 RELEASE_OUT ?= dist/local.a2
 
-.PHONY: help setup check lint lint-floats lint-banned test \
-        content battle-content battle-check battle-dashboard determinism release run history probe exercise ci clean clean-runs
+.PHONY: help setup check lint lint-floats lint-banned test quick \
+        content battle-content battle-check battle-dashboard determinism release run history probe exercise refs ci clean clean-runs clean-incremental
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -33,6 +33,20 @@ lint-banned: ## No hash-ordered collections, wall clock, unkeyed randomness or f
 
 test: ## Rust unit/property tests
 	cargo test --profile iteration-test --workspace --all-features
+
+# The commonest breakage in about two minutes: every test target compiles, then the compilers,
+# the base crates, the narration and the quicker part of analysis and worldlab run. It is a
+# subset of `make test`, never a replacement: the crates left out (the simulation and its
+# agents are long to build and to run; release and battlelab are covered by `make ci`) are
+# named here, and the tests skipped inside the crates that remain are listed, with the
+# reason, in tools/slow-tests.txt. The exclusions are chosen so cargo resolves the same
+# features as `make test`; a different set would rebuild every dependency in turn.
+QUICK_EXCLUDE := a2-sim a2-agent a2-runtime a2-release a2-battlelab a2-allocation-audit xtask
+
+quick: ## About two minutes: check all tests compile, run the core crates minus tools/slow-tests.txt
+	cargo check --workspace --all-features --tests
+	cargo test --profile iteration-test --workspace --all-features $(addprefix --exclude ,$(QUICK_EXCLUDE)) -- \
+		$$(sed -e 's/[#].*//' -e '/^[[:space:]]*$$/d' tools/slow-tests.txt | awk '{print "--skip " $$1}')
 
 probe: ## Fast three-seed, 60-day campaign smoke
 	cargo build --profile iteration -p a2-worldlab
@@ -57,6 +71,9 @@ exercise: ## Three-seed campaign gate: named counters and the performance budget
 		status=0; "$$exercise_binary" exercise -o "$$exercise_dir" || status=$$?; \
 		if test -d "$$exercise_dir"; then mv "$$exercise_binary" "$$exercise_dir/worldlab"; else rm "$$exercise_binary"; fi; \
 		exit $$status
+
+refs: ## Reference runs for lanes (seeds 1, 3, 5): runs/refN/{r1,r3,r5} and the program that made them (REF=N)
+	scripts/refs.sh $(REF)
 
 # ── builds ────────────────────────────────────────────────────────────────────
 release: ## Freeze all six packs into an immutable artifact (RELEASE_OUT=dir, PLAYERS=n, FLOORS=n)
@@ -122,3 +139,10 @@ clean: clean-runs ## Remove build outputs
 
 clean-runs: ## Remove generated simulation runs and batches
 	rm -rf runs batches
+
+# Incremental caches are rebuilt by the next edit and are a large share of a worktree's target
+# directory. Binaries and the current builds stay, so nothing needs a full rebuild. Builds an
+# edit has made stale are only dropped by `cargo clean --profile iteration-test`.
+clean-incremental: ## Reclaim worktree disk: drop incremental caches and timing reports (keeps builds and binaries)
+	rm -rf target/*/incremental target/*/incremental.kache-auto target/cargo-timings
+	@du -sh target 2>/dev/null || true

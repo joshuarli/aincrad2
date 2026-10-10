@@ -25,9 +25,9 @@ storylet "theft-exposed" {
     why "precedent" from="habit" "It was not the first time: {#habit.count theft|thefts} by {thief} before it, the first on day {habit.first-day}."
     why "motive" from="taking" "{taking.reasons}"
     why-gap "Nothing recorded says what drove the theft."
-    told "t" "Was seen by {w} with goods taken from {v}." many="Was seen with stolen goods {count} times, the latest on day {last-day}."
-    told "v" "Had goods taken by {t}, and {w} saw the thief with them." many="Had goods taken by {others}, {count} times in all, each time seen."
-    history "consequences" "{w} saw {t} with goods taken from {v} on day {seen.day}, the day of the theft."
+    told "t" "Was seen by {w} after taking from {v} on day {taking.day}." many="Was seen with stolen goods {count} times, the latest on day {last-day}."
+    told "v" "Was robbed by {t} on day {taking.day}, and {w} saw the thief with it." many="Had goods taken by {others}, {count} times in all, each time seen."
+    history "consequences" "{t} took from {v} on day {taking.day}, and {w} saw {t} with it on day {seen.day}."
 }
 fixture "theft-exposed" {
     event "elsewhere" kind="stole" day=1 { thief 9; victim 2; amount 20 }

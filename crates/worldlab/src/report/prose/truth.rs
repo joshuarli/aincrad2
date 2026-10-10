@@ -625,7 +625,7 @@ mod tests {
         let mut f=fixture();
         let death=f.push("death",Fixture::at(3,6,54),&[1],0);
         let line=format!("Day 3, at dawn: {}",f.first(death));
-        let (right,wrong)=(format!("The death of {}",f.name(1)),format!("The death of {}",f.name(2)));
+        let (right,wrong)=(format!("The loss of {}",f.name(1)),format!("The loss of {}",f.name(2)));
         let names=f.names;
         let record=Record::new("world",&f.world,&f.content,&names);
         let check=|title:&str|{
@@ -725,7 +725,7 @@ mod tests {
         let a=f.push("death",Fixture::at(3,6,54),&[1],0);
         let b=f.push("death",Fixture::at(4,6,54),&[2],0);
         let (first,second)=(format!("Day 3: {}",f.first(a)),format!("Day 4: {}",f.first(b)));
-        let title=format!("The death of {}",f.name(1));
+        let title=format!("The loss of {}",f.name(1));
         let names=f.names;
         let world=Record::new("world",&f.world,&f.content,&names);
         let floor=Record::new("floor-1",&f.world,&f.content,&names);

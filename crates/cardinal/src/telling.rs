@@ -402,7 +402,7 @@ mod tests {
         let world = crate::compile(&root).unwrap();
         let file = root.join("rules/telling/threads.kdl");
         let text = std::fs::read_to_string(&file).unwrap();
-        std::fs::write(&file, text.replacen("\"The death of {who}\"", "\"The death of {survivor}\"", 1)).unwrap();
+        std::fs::write(&file, text.replacen("\"The loss of {who}\"", "\"The loss of {survivor}\"", 1)).unwrap();
         let refused = compile(&root, &world).unwrap_err().to_string();
         assert!(refused.contains("thread-title-death") && refused.contains("{survivor}"), "{refused}");
         std::fs::remove_dir_all(&root).unwrap();
