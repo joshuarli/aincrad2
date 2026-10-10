@@ -135,11 +135,11 @@ impl<'a> Ctx<'a> {
         let mut wrong:Vec<&knowledge::Held>=held.iter().filter(|belief|belief.wrong()==Some(true)).collect();
         wrong.sort_by_key(|belief|(std::cmp::Reverse(belief.confidence),belief.key));
         let mut parts=String::new();
-        // A report of a promise kept is counted in the claim above and is one more of the same however many there are, so the rows
+        // A report of a promise kept, of a person or of a band, is counted in the claim above and is one more of the same however many there are, so the rows
         // are the facts of note that are something else.
         let kept_word=|travel:&Travel|{
             let key=travel.key;
-            content.facts[key.kind.index()].name=="deed"&&content.deeds.get(usize::try_from(key.b).unwrap_or(usize::MAX)).is_some_and(|deed|deed.name=="kept-word")
+            matches!(content.facts[key.kind.index()].name.as_str(),"deed"|"guild-deed")&&content.deeds.get(usize::try_from(key.b).unwrap_or(usize::MAX)).is_some_and(|deed|deed.name=="kept-word")
         };
         let kept=known.iter().filter(|(travel,_)|kept_word(travel)).count();
         let other:Vec<&(&Travel,&Hearing)>=known.iter().filter(|(travel,_)|!kept_word(travel)).collect();
