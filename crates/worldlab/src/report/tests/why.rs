@@ -66,7 +66,7 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
             opened.push((player.id,event,sheet_in(html,key).to_owned(),true));
         }
     }
-    for event in world.chronicle.iter().filter(|event|decisions.behind(content,event).is_some()).take(60) {
+    for event in world.chronicle.iter().filter(|event|decisions.behind(content,event).is_some()&&ctx.speaks(event.id)).take(60) {
         let who=why::decision_maker(content,event).expect("only a decided event has a decision behind it");
         opened.push((who,event,sheet(&ctx,Ref::Why(event.id)),false));
     }
@@ -75,7 +75,7 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
         whys+=usize::from(*linked);
         // Reasons are told for what the person decided; for anything else the sheet shows what the event followed from.
         if content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some() {assert!(why.contains("<h3>Reasons</h3>"));decided+=1;}
-        else {assert!(!why.contains("<h3>Reasons</h3>")&&why.contains("No reason for this is recorded. What is recorded: it happened in ")&&why.contains("it followed from "),"{why}");}
+        else {assert!(!why.contains("<h3>Reasons</h3>")&&why.contains("<ol class=\"motive\">"),"{why}");}
         let Some(decision)=decisions.behind(content,event) else {assert!(!why.contains("not kept"),"no sheet apologises for a choice it cannot show");continue;};
         assert!(why::decision_maker(content,event)==Some(*player),"only a decision of theirs has a decision behind it");
         scored+=1;
@@ -162,13 +162,16 @@ fn a_run_saved_without_its_decisions_tells_the_reasons_and_says_what_was_not_kep
     // The apology is on the sheets that are partial for it, once each, and nowhere else.
     assert!(death.matches("saved without the scoring").count()==1&&death.contains("<h3>How it came to this</h3>")&&!death.contains("as they were scored"));
     let decided=|event:&&a2_sim::state::ChronicleEvent|saved.content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some()&&!event.reasons.is_empty()&&!event.actors.is_empty();
-    let event=saved.world.chronicle.iter().find(decided).unwrap();
+    let event=saved.world.chronicle.iter().find(|event|decided(event)&&ctx.speaks(event.id)).unwrap();
     let told=sheet(&ctx,Ref::Why(event.id));
     assert!(told.matches("saved without the scoring").count()==1&&told.contains("<h3>Reasons</h3>")&&!told.contains("The choice"));
-    // What nobody decided has no motive to apologise for: what it followed from is told instead.
-    let other=saved.world.chronicle.iter().find(|event|!decided(event)&&!event.actors.is_empty()&&event.reasons.iter().any(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Event(_)))).unwrap();
+    // What nobody decided has no motive to apologise for: its digest and what it followed from are told instead.
+    let other=saved.world.chronicle.iter().find(|event|!decided(event)&&!event.actors.is_empty()&&ctx.speaks(event.id)&&event.reasons.iter().any(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Event(_)))).unwrap();
     let told=sheet(&ctx,Ref::Why(other.id));
-    assert!(!told.contains("saved without the scoring")&&!told.contains("<h3>Reasons</h3>")&&told.contains("No reason for this is recorded.")&&told.contains("it followed from "),"{told}");
+    assert!(!told.contains("saved without the scoring")&&!told.contains("<h3>Reasons</h3>")&&told.contains("<ol class=\"motive\">")&&told.contains("<h3>How it came about</h3>"),"{told}");
+    // An event with nothing to say beyond where and when is offered no why at all.
+    let silent=saved.world.chronicle.iter().find(|event|!event.actors.is_empty()&&!ctx.speaks(event.id)).expect("some event has nothing to say");
+    assert!(ctx.mention(Ref::Why(silent.id)).is_empty(),"a why that says nothing is not linked");
     // No tab's masthead carries the notice, and no why link is worded as "Reasons".
     let page=render(&saved);
     assert!(page.split("<header class=\"masthead column\">").skip(1).all(|header|!header.split("</header>").next().unwrap().contains("saved without the scoring")),"the notice belongs to the sheets that are partial");

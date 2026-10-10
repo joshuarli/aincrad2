@@ -10,7 +10,7 @@ use a2_base::calibration::storytelling as tuning;
 use a2_base::ids::{EventId,LocationId,PlayerId};
 use a2_content::LocationKind;
 use super::told::{roster,said,say};
-use super::{htok,ltok,ptok,Chapter,ChapterParagraph,Tab};
+use super::{htok,ltok,ptok,ytok,Chapter,ChapterParagraph,Tab};
 
 /// How many stories a tab is told through at most.
 pub(super) const THREADS:usize=tuning::STORIES_SHOWN;
@@ -99,7 +99,8 @@ fn days_said(tab:&Tab,events:&[EventId])->String {
 }
 
 /// What a beat says: its lead event in the chronicle's words, with what makes it more than that event said about the rest.
-fn beat_text(tab:&Tab,beat:&Beat,stories:&dyn Fn(usize)->Option<String>)->String {
+fn beat_text(tab:&Tab,beat:&Beat,stories:&dyn Fn(usize)->Option<String>)->String {format!("{}{}",beat_words(tab,beat,stories),ytok(beat.lead))}
+fn beat_words(tab:&Tab,beat:&Beat,stories:&dyn Fn(usize)->Option<String>)->String {
     let saved=&tab.saved;let world=&saved.world;
     let lead=&world.chronicle[beat.lead.index()];
     let sentence=said(saved,lead);

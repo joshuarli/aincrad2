@@ -318,7 +318,7 @@ impl Ctx<'_> {
                 name:"Stress",figure:format!("{} of 100",last.after.min(100)),zero:None,low:0,high:100,
                 said:format!("Stress {} of 100 on day {}; the highest was {} on day {}",last.after.min(100),end.day(),peak.after.min(100),peak.minute/MINUTES_PER_DAY),
                 points:std::iter::once((SimTime(0),0)).chain(changes.iter().map(|(change,_)|(SimTime(change.minute),i64::from(change.after.min(100))))).collect(),
-                dots:largest.into_iter().take(NOTABLE).map(|(change,event)|(SimTime(change.minute),i64::from(change.after.min(100)),format!("Day {} · {} · {:+} · leaving {} of 100",SimTime(change.minute).day(),change.cause.map_or("Relief",|cause|content.stress_causes[cause.index()].title.as_str()),change.change,change.after),Some(self.key(Ref::Why(*event))))).collect(),
+                dots:largest.into_iter().take(NOTABLE).map(|(change,event)|(SimTime(change.minute),i64::from(change.after.min(100)),format!("Day {} · {} · {:+} · leaving {} of 100",SimTime(change.minute).day(),change.cause.map_or("Relief",|cause|content.stress_causes[cause.index()].title.as_str()),change.change,change.after),self.why_key(*event))).collect(),
             }));
         }
         if !content.deeds.is_empty() {
@@ -333,7 +333,7 @@ impl Ctx<'_> {
                     name:"Karma",figure:format!("{:+}",course.last().expect("a start").1),zero:Some(0),low:-limit,high:limit,
                     said:format!("Hidden karma {:+} on day {}; it ranged from {lowest:+} to {highest:+} of ±{limit}",course.last().expect("a start").1,end.day()),
                     points:course.iter().map(|(time,karma)|(*time,i64::from(*karma))).collect(),
-                    dots:largest.into_iter().take(NOTABLE).map(|judged|(judged.time,after(judged.time),format!("Day {} · {} · {:+} · karma {:+} of ±{limit}",judged.time.day(),readable(&content.chronicle_kinds[judged.kind.index()].name),judged.amount,after(judged.time)),Some(self.key(Ref::Why(judged.event))))).collect(),
+                    dots:largest.into_iter().take(NOTABLE).map(|judged|(judged.time,after(judged.time),format!("Day {} · {} · {:+} · karma {:+} of ±{limit}",judged.time.day(),readable(&content.chronicle_kinds[judged.kind.index()].name),judged.amount,after(judged.time)),self.why_key(judged.event))).collect(),
                 }));
             }
             let fame=self.fame_course(id);
@@ -353,7 +353,7 @@ impl Ctx<'_> {
                     points,
                     dots:rises.into_iter().take(NOTABLE).map(|(day,rise,value)| {
                         let heard=self.fame_deed_on_day(id,day).map_or(String::new(),|deed|format!(" · heard: {}",deed_words(&content.deeds[deed.index()])));
-                        (at(day),i64::from(value),format!("Day {day} · {rise:+} since day {} · fame {value}{heard}",day-1),self.fame_deed_event(id,day).map(|event|self.key(Ref::Why(event))))
+                        (at(day),i64::from(value),format!("Day {day} · {rise:+} since day {} · fame {value}{heard}",day-1),self.fame_deed_event(id,day).and_then(|event|self.why_key(event)))
                     }).collect(),
                 }));
             }

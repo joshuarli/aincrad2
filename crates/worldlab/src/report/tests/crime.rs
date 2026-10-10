@@ -21,7 +21,8 @@ fn happening(saved:&mut SavedRun,day:u32)->a2_base::ids::EventId {
     event(saved,&kind,vec![PlayerId(0)],day*1440)
 }
 fn theft(saved:&mut SavedRun,col:u32,witnesses:Vec<PlayerId>,recognised:bool)->CrimeRecord {
-    let event=happening(saved,3);
+    // A theft is an event of the theft's kind, which is what the why of a ledger row reads its circumstance from.
+    let event=event(saved,"stole",vec![PlayerId(0),PlayerId(1)],3*1440);
     let item=a2_base::ids::ItemId(0);
     CrimeRecord {event,thief:PlayerId(0),victim:Some(PlayerId(1)),target:TheftTarget::Person(PlayerId(1)),goods:Bundle {goods:vec![Good::Col {amount:col}]},witnesses,recognised:if recognised {vec![(PlayerId(2),item)]}else{Vec::new()}}
 }

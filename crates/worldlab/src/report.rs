@@ -117,6 +117,8 @@ fn mtok(id:MonsterId,label:&str)->String {format!("\0M{}:{label}\0",id.0)}
 fn gtok(id:ItemId)->String {format!("\0G{}\0",id.0)}
 /// A person's death sheet under the words a sentence uses for it ("49 people").
 fn dtok(id:PlayerId,label:&str)->String {format!("\0D{}:{label}\0",id.0)}
+/// The why of an event, offered after the sentence that tells it where that has anything to say.
+fn ytok(id:a2_base::ids::EventId)->String {format!("\0Y{}\0",id.0)}
 /// A chapter of the same tab, by its place among the tab's chapters, under the words a sentence uses for it.
 fn htok(chapter:usize,label:&str)->String {format!("\0H{chapter}:{label}\0")}
 /// A word of the chapter's own that is a term of the game: `label` is what the sentence
@@ -149,7 +151,10 @@ fn rich_in(ctx:&Ctx,text:&str,chapter_link:&dyn Fn(usize)->Option<String>)->Stri
     let mut out=String::new();let mut token=false;
     for part in text.split('\0') {
         if token {
-            if let Some(rest)=part.strip_prefix('H') {
+            if let Some(event)=part.strip_prefix('Y') {
+                let link=ctx.mention(Ref::Why(a2_base::ids::EventId(event.parse().expect("a why token carries an event ID"))));
+                if !link.is_empty() {out.push(' ');out.push_str(&link);}
+            } else if let Some(rest)=part.strip_prefix('H') {
                 let (chapter,label)=rest.split_once(':').expect("a chapter token carries its words");
                 match chapter.parse().ok().and_then(chapter_link) {
                     Some(anchor)=>out.push_str(&format!("<a class=\"thread-link\" href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a>",escape(label))),

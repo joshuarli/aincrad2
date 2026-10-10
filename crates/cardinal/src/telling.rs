@@ -38,12 +38,12 @@ const MOTIVE_TEMPLATES: &[&str] = &[
     "motive-when-after-day", "motive-when-after-next-day", "motive-when-after-same-day",
     "motive-goal", "motive-chose", "motive-chose-though", "motive-because", "motive-because-though", "motive-acted", "motive-acted-though",
     "motive-asked", "motive-promised",
-    "want-trait", "want-trait-against", "want-memory-sour", "want-memory-warm", "clause-memory-sour", "clause-memory-warm", "clause-trait", "clause-appeal",
+    "want-trait", "clause-trait-against", "clause-trait-for", "want-memory-sour", "want-memory-warm", "clause-memory-sour", "clause-memory-warm", "clause-trait", "clause-appeal",
     "want-belief", "want-appeal", "want-condition",
     "want-broken-no-show", "want-broken-goods-unavailable", "want-broken-insufficient-col", "want-broken-left-early",
     "alt-clear", "alt-close", "alt-held", "alt-tipped", "alt-career", "alt-promise-lost", "alt-promise-weighed",
     "opportunity-theft-unseen", "opportunity-theft-seen", "opportunity-theft-seen-one", "opportunity-accused-short", "opportunity-accused-enough",
-    "befell-doing",
+    "befell-doing", "motive-misjudged", "motive-misjudged-told",
 ];
 
 /// Compiles the telling half of a content tree against the world pack compiled from the

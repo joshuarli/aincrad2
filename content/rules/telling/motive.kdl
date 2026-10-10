@@ -16,8 +16,8 @@ template "motive-when-after-same-day" { text "Later that day" }
 template "motive-goal" { text "{who} had been after {goal} since day {day}." }
 template "motive-chose" { text "{who} chose to {method} because {for}." }
 template "motive-chose-though" { text "{who} chose to {method} because {for}, though {against}." }
-template "motive-because" { text "They had {for}." }
-template "motive-because-though" { text "They had {for}, though {against}." }
+template "motive-because" { text "Because {for}." }
+template "motive-because-though" { text "Because {for}, though {against}." }
 
 // An act driven by what the person is and what they remember: the clauses follow the name.
 template "motive-acted" { text "{who} {for}." }
@@ -29,18 +29,15 @@ template "motive-promised" { text "On day {day}, {who} had agreed with {other} o
 
 // What a trait of the person says of why. A line for a trait is its own, in the words of its nature; a trait with none says what it is.
 template "want-trait" { text "is {trait}" }
-template "want-trait-against" { text "their {trait} weighed against it" }
+template "clause-trait-against" { text "their {trait} weighed against it" }
+template "clause-trait-for" { text "their {trait} spoke for it" }
 template "want-trait-light-fingered" { text "is light-fingered and lifts things when the hand can go unseen, for the having of them" }
 template "want-trait-evil" { text "is evil, and harming others costs them no inward strain" }
 template "want-trait-vain" { text "is vain and wants a name, weighing who will hear what they did" }
 template "want-trait-sociability" { text "likes company" }
-template "want-trait-against-sociability" { text "is not one to seek company" }
 template "want-trait-boldness" { text "is bold" }
-template "want-trait-against-boldness" { text "is not bold" }
 template "want-trait-ambition" { text "is ambitious" }
-template "want-trait-against-ambition" { text "has little ambition" }
 template "want-trait-loyalty" { text "is loyal" }
-template "want-trait-against-loyalty" { text "holds loyalty dear" }
 
 // What a person remembers of another, by the kind of memory; and when the kind is not told, only which side it was on.
 template "want-memory-sour" { text "held a grudge against {other}" }
@@ -90,7 +87,7 @@ template "want-broken-left-early" { text "{who} left before it was done." }
 template "alt-clear" { text "The next best course, to {method}, was well behind.{tipped}" }
 template "alt-close" { text "It was close: to {method} looked almost as good.{tipped}" }
 template "alt-held" { text "To {method} looked a little better, but a course already under way is kept unless another is clearly better.{tipped}" }
-template "alt-tipped" { text " What tipped it was that {term}." }
+template "alt-tipped" { text " What tipped it was {term}." }
 template "alt-career" { text "The best other way of getting by was {career}." }
 template "alt-promise-lost" { text "{who} put going to {method} ahead of it: keeping the promise weighed less." }
 template "alt-promise-weighed" { text "{who} meant to keep it and weighed it above going to {method}, yet it went unmet." }
@@ -132,8 +129,12 @@ template "motive-tie-misled-by" { text "{other} had given {who} word that proved
 template "motive-tie-turned-away" { text "{who} had turned {other} away on day {day}." }
 template "motive-tie-turned-away-by" { text "{other} had turned {who} away on day {day}." }
 
-// What befell someone: the plan they were on, said as the circumstance and never as the reason.
-template "befell-doing" { text "{who} had set out to {method}." }
+// What befell someone: what the outing they were on was for, said as the circumstance and never as the reason.
+template "befell-doing" { text "{who} was out to {method}." }
+
+// What the dead took the place for, against what it was.
+template "motive-misjudged" { text "{who} had taken {place} for {believed}; it was {actual}." }
+template "motive-misjudged-told" { text "{who} had taken {place} for {believed}, on {by}'s word; it was {actual}." }
 
 // The condition a rule counted.
 template "settled-rent-missed" { text "{who} had {amount} col of rent to pay and did not have it." }

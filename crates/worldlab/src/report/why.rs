@@ -211,6 +211,16 @@ impl<'a> Ctx<'a> {
         };
         self.assets.render("reasons.html",context! {sentence=>html(sentence),figures})
     }
+    /// Whether the digest of an event has anything to say, which is what makes a row worth a why link.
+    pub(super) fn speaks(&self,event:EventId)->bool {
+        if let Some(known)=self.speaks.borrow().get(&event) {return *known;}
+        let told=self.event(event);
+        let speaks=!told.actors.is_empty()&&self.motive().digest(told).speaks();
+        self.speaks.borrow_mut().insert(event,speaks);
+        speaks
+    }
+    /// The key of the why sheet of an event, where it has anything to say.
+    pub(super) fn why_key(&self,event:EventId)->Option<String> {self.speaks(event).then(||self.key(Ref::Why(event)))}
     /// The digests of this run's events.
     pub(super) fn motive(&self)->a2_analysis::motive::Motive<'a,'_> {
         let saved=self.saved;
@@ -257,7 +267,9 @@ impl<'a> Ctx<'a> {
     }
     /// The why after a line of the chronicle, where someone did what it tells and their reasons were recorded.
     pub(super) fn why_of(&self,event:&ChronicleEvent)->String {
-        if explains(&self.saved.world,event) {format!(" {}",self.mention(Ref::Why(event.id)))} else {String::new()}
+        if !explains(&self.saved.world,event) {return String::new();}
+        let link=self.mention(Ref::Why(event.id));
+        if link.is_empty() {link} else {format!(" {link}")}
     }
     /// The link a line of a life story ends on: its person's death where the line tells
     /// it, and otherwise the why of the event behind it. Nothing for a line no decision is behind.
@@ -287,7 +299,7 @@ impl<'a> Ctx<'a> {
             digest=>self.digest_said(&digest),rests=>self.rests_said(&digest),
             came=>self.chain_said(&motive.came_about(event)),followed=>self.chain_said(&motive.what_followed(event,a2_analysis::motive::Motive::LISTED)),
             decision=>decision.map(|decision|html(self.decision_said(decision))),
-            reasons=>html(self.reasons_said(event,decision)),recorded=>html(if digest.is_empty() {self.recorded_said(event)} else {String::new()}),
+            reasons=>html(self.reasons_said(event,decision)),recorded=>html(if digest.lines.is_empty() {self.recorded_said(event)} else {String::new()}),
             unscored=>if unscored {Some(self.say_plain("reasons-unscored",&[]))} else {None},
         });
         Entry {kind:"why",eyebrow:format!("Why · day {}",event.time.day()),title:format!("{who}: {kind}"),tip,body,attrs:String::new()}
