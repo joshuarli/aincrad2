@@ -1,6 +1,6 @@
 # Cooking overhaul: the world eats what its cooks make
 
-Status: **In progress. C0 and C1a done; C1b implemented, not accepted (the poorest-tenth guard is unmet at day 7; see the C1b close-out and the Handoff at the end of the Campaign log). C2 (cooking as the default, hosting), C3 (restaurants, stalls, bars, ingredient quests, seasonal menus, charity, critics, signature dishes, regulars, bad meals, rival houses, mixed drinks, rumours, songs, bartenders who hear things), C4 (story patterns, restated markers, money-flow readers), C5.7/C5.8/C5.12/C5.13 (contests, family recipes, comfort meals, food that remembers), C6.1/C6.4–C6.7 (taverns), C6.2/C6.3 (breweries, vintages), C5.1/C5.2 (apprenticeship), C7 (hunting game) and C8 (gardening) implemented on their lanes, awaiting the integrator's checks and measurement. The other phases are in lanes or not started.** This is one monolithic campaign. It is
+Status: **Implemented in every phase; not accepted. See the Final report at the end of the Campaign log.** This is one monolithic campaign. It is
 written to be handed to an agent that works alone, start to finish, with no one to ask.
 Revised after a review of the first draft: the headline metric is now defined exactly (§11.1),
 completion has three outcomes and logged exceptions cannot satisfy a locked requirement
@@ -1489,59 +1489,7 @@ fields are renamed (`doubles_eaten`, `doubles_eaten_unknowing`, `doubles_eaten_k
 `living_people_harmed_any_way`). No protocol, pack-format, save-format, state, `RngTag` or chronicle
 change.
 
-### HANDOFF (updated at the C1b close-out, 2026-10-09) — read this first to resume
-
-**Where the work stands**
-
-| Phase | State |
-|---|---|
-| C0 Measure | **Done.** Baseline, thresholds and perf baseline logged above. |
-| C1a Provisioning path | **Done, one gate miss logged** (poorest tenth, day 7). Commits 4e2b383, b7df727, 638d813. |
-| C1b Close the sources | **Implemented, not accepted:** the poorest-tenth guard is **unmet** at day 7 (and day 14 on the final tree) after the two experiments the owner allowed; every other C1b exit gate holds (see the C1b close-out above). Commits 1d4aa9c, 18fb1774 and the close-out commit. |
-| Test repair (pre-existing failures) | Done by a separate lane and merged (ab51c63f); not re-verified here. |
-| C2 to C9 | **Not started.** |
-
-**Open items carried forward**
-1. The poorest-tenth gate (day 7, and day 14 on the final tree): re-open with E2 after the kept-fight
-   invariant (`validate_fights`, boss fights with more combatants than players plus creatures) is
-   repaired; §0.5 re-opens it in C9 anyway.
-2. `cargo xtask determinism` in full (release build, five default worlds twice) before `make ci`.
-3. A maker trap that predates the campaign: brewers spend their wallets on materials by day 5 and
-   never recover; a plan whose step is an instant act (`tell`/`propose` rounds) keeps a person from
-   bed every night. Both put people in the poorest tenth in both C0 and C1b.
-4. The fresh-meal ramp is judged from C2 on the corrected reader (C1b.6).
-
-**Failing tests that predate this campaign** (all fail on 9f3db14, verified; the test-repair lane has since worked on these): a2-sim about 36
-(seeded boss/combat/expedition/floors/bridge::work tests, e.g.
-`boss::tests::a_prize_the_winner_cannot_carry_is_left_in_the_room`: "some seeded attempt ends as
-asked" at crates/sim/src/boss.rs:272; the searched seeds no longer reach the asked state), a2-cardinal 12, a2-cards 13, a2-worldlab 12 (with all
-features), a2-analysis 2, a2-protocol 1, battle-text 6, and the battlelab checks `boss-clears`,
-`narration-parties` and `dependencies` (the last needs a network). `make ci` cannot pass until these
-are repaired; that is a precondition of the **Complete** outcome (§0.6).
-
-**How to resume**
-
-1. The work is on `main`. Install mold 3.0.0 from the GitHub release if you want the fast linker
-   (`.cargo/config.toml` already asks for `-fuse-ld=mold`).
-2. Build the run tool: `cargo build --profile iteration -p a2-worldlab`; copy `target/iteration/worldlab` to
-   `batches/<name>` before a long run (`batches/` is gitignored; never reuse an output dir).
-   Standard judging run: `worldlab batch --seeds 1..3 --players 200 --profile exercise --overlay
-   experiments/longevity.kdl --day-cap 180 -o batches/<new>`; the same worlds come faster, seeds in
-   parallel, with `--overlay experiments/exercise.kdl --overlay experiments/longevity.kdl --floors 3
-   --day-cap 180 --metrics-only` (no profile). Read gates with `worldlab health <batch> --json`.
-   Never build two worktrees into one `CARGO_TARGET_DIR`: their artifacts share names and a stale
-   one is linked silently.
-3. **Disk**: a 200-player 180-day seed writes about 5.8 GB of daily snapshots. Delete
-   `batches/*/s*/snapshots/d*.bin` except `d000` and every 30th after each run, or the disk fills
-   (it did, twice). A full 1,000-person 180-day run needs about 25 GB; plan for that in C9.
-4. **Order**: finish C1b (items above) → C2 → C3 → C4 → C5 → C6; C7 and C8 can run beside C2 to C4.
-   The poison judgement source table is in `docs/ingredient-judgement.tsv`.
-5. Do not run `pkill -f` with a pattern that appears in your own command line; it kills the shell.
-6. Hardware used here: 4 cores, 15 GB RAM, roughly 6 to 7 minutes per 200-person 180-day seed.
-
-**Process notes:** work was split across subagents (one on the code tree at a time, plus a
-read-only content-judgement agent). The campaign document's "never push" rule was overridden by the
-owner's stop hook; commits on this branch are pushed at checkpoints.
+(The handoff written at the close of C1b is superseded by the Final report at the end of this log.)
 
 ### C7 (implementer): hunting game — 2026-10-09
 
@@ -2364,3 +2312,82 @@ and eggs cost half again for the first 104 days and winter forage thins, which m
 gauges; tune `out-of-season` or the season lines. (5) Critics are the curious at 800 or more; how
 many there are is the temperament spread's. (6) Season lines in hand-maintained larder files were
 not run through `a2-cards check-cards`.
+
+### Final report (integrator) — 2026-10-09
+
+**Outcome (§0.6): Implemented, not accepted.** Every phase C0 to C8 and every extension in the
+acceptance register is built, merged and covered by authored tests (several paired scenarios where
+an earlier experience must change a later choice). C9's full gate has not been run in this
+pass, and the items below are unmet or unmeasured.
+
+**How it was built.** C0 to C1b by one implementer on the tree; then ten feature lanes in parallel
+worktrees (C2 cooking and hosting, C3 counters, C5.1/C5.2 apprenticeship, C6.2/C6.3 breweries,
+C6.1/C6.4 to C6.7 taverns, C7 hunting, C8 gardening, the early extensions C5.7/C5.8/C5.12/C5.13, then
+C5.3/C5.4/C5.5/C5.14, C5.6/C5.9/C5.10/C5.11, C6.8 to C6.10 with mixed drinks, and C4's story patterns
+and marker restatement). On the owner's instruction the lanes ran no tests, batches or measurements;
+the integrator merged them, then repaired about sixty failing tests and several real defects found
+only on merging (listed below), and took the readings below. Per the owner, tuning was not pursued
+beyond finding what is broken: the battle system is about to change and moves every combat number.
+
+**Contract changes (all surfaced where they happen).** `PROTOCOL_VERSION` 38, `PACK_FORMAT` 64,
+`SAVE_FORMAT` 59 (the last two carry other work too). New acts and observation fields for hosting,
+counters (open, post menu, close, order, keep), apprenticeship, stalking, gardening, taverns (keep,
+credit, tab, guild), cook-offs, rumours, songs, reviews, soup kitchens; new chronicle kinds with
+telling sentences and schemas; new skills `stalking` and `gardening`; one season calendar
+(`Content::season`, the garden rules); `RngTag::Stalking` and `RngTag::Garden`; new per-person and world
+state with size notes in `docs/architecture.md` (Player 4,136 B at the last measurement). Cardinal now
+refuses a pack with a cooked dish in any shop, drop, chest or reward (except genuine favourites in
+chests).
+
+**Readings** (200 people, three floors, exercise overlay and longevity, metrics only; 3 seeds to day 30,
+seeds 2 and 3 to day 180 on the tree before the battle overhaul was pulled in):
+- Fresh-meal share (a person's cooked dish eaten at a sitting, of every serving): 67 to 70% at day 7,
+  73 to 75% at day 14, 72 to 74% at day 30 (gates 20, 45, 65: met); across a 180-day run 70, 73, 72, 77,
+  78, 82, 84, 84% at days 7, 14, 30, 60, 90, 120, 150, 180 (seed 3) and 68, 74, 73, 77, 80, 80, 81, 85%
+  (seed 2). The 80% endpoint is reached from about day 120 and is the median of the later windows only
+  from there; the whole-run share is 78%.
+- Fresh meals cooked by someone other than the eater: 44 to 59% (gate 5, 15, 25: met). Hosted meals are
+  the larger part (about 25,000 a run) beside counters (about 26,000 dishes in seed 3).
+- Food time: 2.8 to 3.2% of waking minutes (ceiling 8%). Cooked servings held outside a sitting: 0.
+  Fed share of person-days 91%; hungry at the horizon 16 to 19%.
+- Col food takes out of the world: 5.4 to 12% of sinks (gate 3%: met).
+- **Poorest tenth who slept in a bed and ate that day: unmet** at days 7, 14, 30 (medians 250/150/300 to
+  350/350/400 against 85/90/90%); better than the C0 baseline at day 30 (50 to 105 then). Cause found
+  in C1b and C2: the bed is lost to a failed late act and to plans of instant acts; the C2 change
+  (a bed is withheld only after an insufficient-col or harmful-food refusal) is adopted and helped
+  but did not close it. Not tuned further.
+- Person-days with no meal: 1.4% at day 7 rising to 4.5 to 5.6% at day 30 (band 3%: missed, watch).
+- "No meal from any source" (restated marker): reads 7 days in a town; the row also counts the old
+  potion and plain-weapon shelves and was not investigated further.
+- Usage in a 60-day seed with full trace: counters opened 241, hosted meals 5,244, meals remembered
+  4,739, comfort meals 350, recipes handed down 247, cook-offs won 6, game stalked 805, tavern keepers
+  8, songs made 13 and sung 685, reviews 101, meals given for nothing 81, menus posted 462. Not seen in
+  that run: signature dishes, bad meals, rumours sold, secrets heard at the bar, ingredients brought to
+  an order, vintages laid, graduated apprentices (apprenticed 2). Their bands are guesses and the readers
+  for several need the passive trace the metrics-only mode does not write.
+
+**Defects found only on merging and fixed:** a telling pack missing both-way reasons for five stalking
+considerations; two shared-name file collisions; the kept-fight invariant (a lord's kept guards); a cook-off
+judged at the wrong clock offset; lesson ping-pong livelocks (an apprentice walking the zero-minute
+gate; a teacher re-offering after a refusal; a refused proposal not holding its proposer's slot) that
+stopped runs with "minute does not end"; the guild mess serving food its member knows harms (latent
+panic); a mis-scoped tab rule that let accepted promises be spent twice; song limits measured from minute
+0; and a covering rule the battle overhaul's legality check had dropped (a fighter re-covering a downed
+friend forever).
+
+**Open (the owner's, or the next pass):**
+1. The full gate: `make ci`, `cargo xtask determinism` (the full five-world release run), the
+   1,000-person performance baseline and the 1,000-person longevity read were not run.
+2. After the battle overhaul was pulled into main, three further runs stopped inside the battle code,
+   not the cooking code: `kept fight setup: invalid equipment` (a practice knife mounted on a hand that
+   has no main-hand slot, day 25 seed 3), `injury 39 is held twice` (day 85 seed 1) and
+   `battlelab check` fails `limits`, `wolves`, `morale-cascade` and `boss-clears` on the current tree.
+3. Review notes not acted on: the pantry shows a look-alike double under its own item id (a deliberate
+   choice that leaks which finds are doubles to a controller), a proposal can reveal that its
+   recipient believes an item harmful, a raw poisonous ingredient is not refused when handed over, and
+   a fare rule on a keeping dish could lift it above the ration cap (Cardinal does not forbid it).
+4. Marker bands for the new rows are proposals; the trade-ceiling decision (cooking counts only for
+   others) and the stall and named-dish thresholds are untested.
+5. Card edits: ten dwellings gained a garden feature in the corrected cards, and the importer now leaves
+   files the cooking work took over (marked as maintained by hand).
+
