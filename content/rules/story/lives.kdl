@@ -572,18 +572,17 @@ storylet "the-call-that-held" {
     why-gap "Nothing recorded says why they went in when they did."
 }
 fixture "the-call-that-held" {
-    event "turned-back" kind="boss-retreat" day=2 place="Illfang's Chamber" { raiders 1 2 3; boss 0 }
-    event "other-boss" kind="boss-retreat" day=2 minute=5 place="West Field" { raiders 4 5; boss 1 }
-    event "door" kind="boss-attempt" day=5 place="Illfang's Chamber" { raiders 1 4 6; boss 0 }
-    event "cleared" kind="boss-cleared" day=5 minute=90 place="Illfang's Chamber" { leader 1; raiders 4 6; boss 0; because "door" }
-    event "alone-door" kind="boss-attempt" day=9 place="Illfang's Chamber" { raiders 7; boss 2 }
-    event "alone-cleared" kind="boss-cleared" day=9 minute=90 place="Illfang's Chamber" { leader 7; boss 2; because "alone-door" }
-    event "uncited" kind="boss-cleared" day=12 place="West Field" { leader 8; raiders 9; boss 1 }
-    expect "cleared"
+    event "alone-door" kind="boss-attempt" day=1 place="Illfang's Chamber" { raiders 7; boss 0 }
+    event "alone-cleared" kind="boss-cleared" day=1 minute=90 place="Illfang's Chamber" { leader 7; boss 0; because "alone-door" }
+    event "turned-back" kind="boss-retreat" day=4 place="Illfang's Chamber" { raiders 1 2 3; boss 0 }
+    event "door" kind="boss-attempt" day=10 place="Illfang's Chamber" { raiders 1 4 6; boss 0 }
+    event "cleared" kind="boss-cleared" day=10 minute=90 place="Illfang's Chamber" { leader 1; raiders 4 6; boss 0; because "door" }
+    event "uncited" kind="boss-cleared" day=12 place="West Field" { leader 8; raiders 9; boss 0 }
     expect "alone-cleared"
-    expect-lead "cleared" "p1 brought down Illfang the Kobold Lord at Illfang's Chamber on day 5, with p4 and p6 beside them, after one march had turned back from it."
-    expect-why "cleared" "It was not the first march on Illfang the Kobold Lord: one march had turned back before it, the last on day 2."
-    expect-lead "alone-cleared" "p7 brought down Bullbous Bow at Illfang's Chamber on day 9."
+    expect "cleared"
+    expect-lead "alone-cleared" "p7 brought down Illfang the Kobold Lord at Illfang's Chamber on day 1."
+    expect-lead "cleared" "p1 brought down Illfang the Kobold Lord at Illfang's Chamber on day 10, with p4 and p6 beside them, after one march had turned back from it."
+    expect-why "cleared" "It was not the first march on Illfang the Kobold Lord: one march had turned back before it, the last on day 4."
     miss "uncited" at="cleared"
     miss-why "alone-cleared" from="retreat"
 }

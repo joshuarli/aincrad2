@@ -620,7 +620,7 @@ fn said(teller:&stories::Teller,matched:&a2_story::StoryMatch)->Vec<String> {
 }
 /// A match as a reader of the story log sees it: by its storylet's name.
 fn told_match(story:&a2_story::StoryPack,matched:&a2_story::StoryMatch)->serde_json::Value {
-    serde_json::json!({"storylet":story.definition.patterns[usize::from(matched.pattern)].name,"cast":matched.cast,"completed":matched.completed,"evidence":matched.evidence,"repeat":matched.repeat})
+    serde_json::json!({"storylet":story.definition.patterns[usize::from(matched.pattern)].name,"cast":matched.cast,"completed":matched.completed,"evidence":matched.evidence,"repeat":matched.repeat,"folds":matched.folds.iter().map(|fold|serde_json::json!({"stage":fold.stage,"events":fold.entries.len()})).collect::<Vec<_>>()})
 }
 fn story_bindings(saved:&SavedRun,bindings:&[String])->Result<BTreeMap<String,a2_story::Value>> {
     let person=saved.story_program.domain_id("person").ok_or("story program has no person domain")?;

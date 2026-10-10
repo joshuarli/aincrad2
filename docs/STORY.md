@@ -180,6 +180,11 @@ binds, the values that variable took are the fold's roster (§3.6), and no other
 cite it as a cause or read it. A folded last stage is how an episode grows (§3.6). A fold
 may also be optional.
 
+An optional stage after the core would be a keyed forward read of later events, limited by
+a horizon and made when a card is told, as of the moment told; it would not be a pool of
+half-finished matches, so the costs of forward recognition (§8) would not apply to it. It is
+the next step and is not built.
+
 ### 3.4 A tally counts instances
 
 A pattern may end by counting the instances its stages produce:

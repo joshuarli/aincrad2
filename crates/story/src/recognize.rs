@@ -431,6 +431,15 @@ fn staged(pattern: &Pattern, number: u16, index: &Index<'_>, instance: Instance)
     }
 }
 
+/// A match rests on the events of its stages and on every event its folds took in, in chronicle order, each once.
+fn rest_on_folds(index: &Index<'_>, matched: &mut StoryMatch) {
+    if matched.folds.is_empty() { return; }
+    let mut evidence: Vec<EventId> = matched.stage_events.iter().flatten().copied().chain(matched.folds.iter().flat_map(|fold| fold.entries.iter().map(|(event, _)| *event))).collect();
+    evidence.sort_by_key(|event| index.position(*event));
+    evidence.dedup();
+    matched.evidence = evidence;
+}
+
 /// Folds the instances of an episode into one match each: instances of one identity, each within the gap of the one before it,
 /// are one episode that began at the first, and the last stage's events are folded into it.
 fn episodes(pattern: &Pattern, episode: &Episode, number: u16, index: &Index<'_>, instances: Vec<Instance>) -> Vec<StoryMatch> {
@@ -453,6 +462,7 @@ fn episodes(pattern: &Pattern, episode: &Episode, number: u16, index: &Index<'_>
         open.insert(key, (matches.len(), event.time.0));
         matches.push(found);
     }
+    for matched in &mut matches { rest_on_folds(index, matched); }
     matches
 }
 
@@ -460,7 +470,7 @@ fn matches_of(program: &Program, number: u16, index: &Index<'_>, instances: Vec<
     let pattern = &program.patterns[usize::from(number)];
     if let Some(counted) = &pattern.tally { return tally(pattern, counted, number, index, instances, progress); }
     if let Some(episode) = &pattern.episode { return episodes(pattern, episode, number, index, instances); }
-    instances.into_iter().map(|instance| staged(pattern, number, index, instance)).collect()
+    instances.into_iter().map(|instance| { let mut matched = staged(pattern, number, index, instance); rest_on_folds(index, &mut matched); matched }).collect()
 }
 
 /// Rebuilds every match from a whole chronicle. Events must be in chronicle order, each

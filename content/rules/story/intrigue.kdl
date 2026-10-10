@@ -27,6 +27,7 @@ storylet "theft-exposed" {
     why-gap "Nothing recorded says what drove the theft."
     told "t" "Was seen by {w} with goods taken from {v}." many="Was seen with stolen goods {count} times, the latest on day {last-day}."
     told "v" "Had goods taken by {t}, and {w} saw the thief with them." many="Had goods taken by {others}, {count} times in all, each time seen."
+    history "consequences" "{w} saw {t} with goods taken from {v} on day {seen.day}, the day of the theft."
 }
 fixture "theft-exposed" {
     event "elsewhere" kind="stole" day=1 { thief 9; victim 2; amount 20 }

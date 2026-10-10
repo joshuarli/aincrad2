@@ -259,10 +259,11 @@ fn recognised(tab:&Tab)->Vec<threads::Story> {
     out
 }
 
-/// The cards of the tab's moment that its chapters and lines can tell, from the one ranked list: each as its lead and dek, resting on the
+/// The cards of the tab's moment that its chapters and lines can tell, from the one ranked list of the episodes that completed in its stretch: each as its lead and dek, resting on the
 /// events it rests on, worth its score.
 fn carded(tab:&Tab)->Vec<threads::Story> {
-    let ranked=story_cards::ranked(&tab.saved,&tab.told.reckoning).expect("the cards of a tab are told");
+    let among:Vec<a2_story::StoryMatch>=tab.saved.recognised.matches.iter().filter(|matched|tab.tells(tab.saved.world.chronicle[matched.completed.index()].time)).cloned().collect();
+    let ranked=story_cards::ranked_among(&tab.saved,&tab.told.reckoning,&among).expect("the cards of a tab are told");
     ranked.placed.iter().filter(|placed|matches!(placed.tier,Some(a2_analysis::cards::Tier::A|a2_analysis::cards::Tier::B|a2_analysis::cards::Tier::C)))
         .map(|placed|{let card=&placed.card;let mut text=tokens(&card.lead);if let Some(dek)=&card.dek {text.push(' ');text.push_str(&tokens(dek));}
             // What came before is told as chronology beside the lead; the reasons the record gives for the act itself have sheets of their own.

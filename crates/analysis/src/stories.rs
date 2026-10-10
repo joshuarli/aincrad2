@@ -180,7 +180,12 @@ impl Teller<'_> {
 
     /// The people of a match's cast, in cast order.
     pub fn people(&self, matched: &StoryMatch) -> Vec<PlayerId> {
-        matched.cast.iter().filter_map(|value| match value { Value::Entity(named) if named.domain.0 == ChronicleDomain::Person as u16 => Some(PlayerId(named.id)), _ => None }).collect()
+        let mut people: Vec<PlayerId> = matched.cast.iter().chain(self.program.role_variables(matched.pattern).iter().filter_map(|variable| matched.values[*variable].as_ref()))
+            .filter_map(|value| match value { Value::Entity(named) if named.domain.0 == ChronicleDomain::Person as u16 => Some(PlayerId(named.id)), _ => None }).collect();
+        // The cast comes first, in presentation order; a part named beside it follows once.
+        let mut seen = BTreeSet::new();
+        people.retain(|player| seen.insert(*player));
+        people
     }
 
     /// One authored line of a match. `others` is whoever the line calls the others.
@@ -195,7 +200,7 @@ impl Teller<'_> {
                 Piece::Count => told.push("1"),
                 Piece::FirstDay => told.push(self.day(matched.evidence[0])),
                 Piece::LastDay => told.push(self.day(*matched.evidence.last().expect("a match rests on events"))),
-                Piece::StageDay(stage) => told.push(self.day(matched.evidence[*stage])),
+                Piece::StageDay(stage) => told.push(self.day(matched.stage_events[*stage].expect("a day is told of a stage every match has"))),
             }
         }
         told

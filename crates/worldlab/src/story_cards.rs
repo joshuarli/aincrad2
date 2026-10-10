@@ -29,9 +29,12 @@ impl<'a> Digests<'a> {
 }
 
 /// The ranked cards of a run as it stands in `saved.world`, with the reasons the pages give.
-pub fn ranked(saved: &SavedRun, reckoning: &Reckoning) -> Result<Ranked> {
+pub fn ranked(saved: &SavedRun, reckoning: &Reckoning) -> Result<Ranked> { ranked_among(saved, reckoning, &saved.recognised.matches) }
+
+/// As `ranked`, of some of the run's matches: a tab ranks the ones that completed in the stretch it tells.
+pub fn ranked_among(saved: &SavedRun, reckoning: &Reckoning, matches: &[StoryMatch]) -> Result<Ranked> {
     let digests = Digests::new(saved, reckoning);
-    Ok(cards::rank(&saved.story_program, &saved.world, &saved.content, reckoning, &saved.recognised.matches, &|event| digests.reasons(event))?)
+    Ok(cards::rank(&saved.story_program, &saved.world, &saved.content, reckoning, matches, &|event| digests.reasons(event))?)
 }
 
 fn reason(cut: Cut) -> String {

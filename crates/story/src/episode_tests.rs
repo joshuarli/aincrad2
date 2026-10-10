@@ -135,7 +135,7 @@ fn a_reason_from_a_stage_is_not_told_when_that_stage_was_not_found() {
     let record = Events(&chronicle.events);
     let card = Facts { program: &program, pattern: 0, matched: &matches[0], record: &record, visible: chronicle.events.len() as u32, as_of: SimTime(DAY) }.card();
     assert!(card.whys.is_empty());
-    assert_eq!(say(&card.lead), "P1 took 30 col from P3 at P3, and P4 and P5 saw it.".replace("at P3", "at L0"));
+    assert_eq!(say(&card.lead), "P1 took 30 col from P3 at L0, and P4 and P5 saw it.");
 }
 
 fn refused(words: EpisodeDef, roles: &[RoleDef]) -> String {
@@ -178,6 +178,43 @@ fn a_flat_episode_does_not_build() {
     unexplained.whys.clear();
     unexplained.why_gap = None;
     assert!(refused(unexplained, &[]).contains("why-gap"));
+}
+
+#[test]
+fn a_lead_that_is_only_good_when_its_optional_stages_are_found_does_not_build() {
+    // With the earlier thefts found this lead names a thief, a victim and a place; in a world with none it names the thief alone.
+    let mut only_with_a_habit = words();
+    only_with_a_habit.lead = "{thief}{?habit| took {taking.amount} col from {victim} at {taking.place}} and was seen.".into();
+    let error = refused(only_with_a_habit, &[]);
+    assert!(error.contains("lead names 1"), "{error}");
+}
+
+#[test]
+fn a_fold_counts_in_the_noun_that_agrees_with_it() {
+    let program = Program::build(definition(vec![theft(Some(EpisodeDef { dek: Some("{#seen.count sighting|sightings}.".into()), ..words() }))])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    let taking = stole(&mut chronicle, DAY, 1, 3, 30);
+    saw(&mut chronicle, DAY + 5, 1, 4, taking);
+    let one = recognise(&program, &chronicle.events).unwrap();
+    saw(&mut chronicle, DAY + 6, 1, 5, taking);
+    let two = recognise(&program, &chronicle.events).unwrap();
+    let record = Events(&chronicle.events);
+    let told = |matched: &StoryMatch| say(Facts { program: &program, pattern: 0, matched, record: &record, visible: chronicle.events.len() as u32, as_of: SimTime(DAY) }.card().dek.as_deref().unwrap());
+    assert_eq!(told(&one[0]), "one sighting.");
+    assert_eq!(told(&two[0]), "two sightings.");
+}
+
+#[test]
+fn the_events_an_episode_folds_in_are_part_of_what_it_rests_on_and_a_stage_that_was_absent_leaves_no_gap_in_its_days() {
+    let program = Program::build(definition(vec![theft(None)])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    let taking = stole(&mut chronicle, DAY, 1, 3, 30);
+    let first = saw(&mut chronicle, DAY + 5, 1, 4, taking);
+    let second = saw(&mut chronicle, DAY + 6, 1, 5, taking);
+    let matches = recognise(&program, &chronicle.events).unwrap();
+    assert_eq!(matches[0].evidence, [EventId(taking), EventId(first), EventId(second)]);
+    // The stage before the taking found nothing; the taking is still the second stage of the match.
+    assert_eq!(matches[0].stage_events, [None, Some(EventId(taking)), Some(EventId(first))]);
 }
 
 #[test]

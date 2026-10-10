@@ -112,6 +112,7 @@ storylet "vow-broken-and-found-out" {
     why "precedent" from="habit" "It was not the first: {#habit.count earlier breach|earlier breaches} of that vow, the first on day {habit.first-day}."
     why "motive" from="breach" "{breach.reasons}"
     why-gap "Nothing recorded says what led them to it."
+    history "consequences" "{u} married {s} on day {wed.day} and broke the vow with {l} on day {breach.day}."
 }
 fixture "vow-broken-and-found-out" {
     event "wed" kind="wedding" day=1 { first_spouse 1; second_spouse 2; promise 0; bond 0; }
@@ -161,6 +162,7 @@ storylet "vow-broken-and-found-out-by-the-second-spouse" {
     why "precedent" from="habit" "It was not the first: {#habit.count earlier breach|earlier breaches} of that vow, the first on day {habit.first-day}."
     why "motive" from="breach" "{breach.reasons}"
     why-gap "Nothing recorded says what led them to it."
+    history "consequences" "{u} married {s} on day {wed.day} and broke the vow with {l} on day {breach.day}."
 }
 fixture "vow-broken-and-found-out-by-the-second-spouse" {
     event "wed" kind="wedding" day=1 { first_spouse 2; second_spouse 1; promise 0; bond 0; }

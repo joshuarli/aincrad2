@@ -225,6 +225,8 @@ impl Program {
     pub fn form(&self, pattern: u16) -> Form { self.patterns[usize::from(pattern)].form }
     /// Whether a storylet is told as a card of its own.
     pub fn has_card(&self, pattern: u16) -> bool { self.patterns[usize::from(pattern)].card.is_some() }
+    /// The variables of the parts a storylet names that are one value each: its cast and its other roles, not its rosters.
+    pub fn role_variables(&self, pattern: u16) -> Vec<usize> { self.patterns[usize::from(pattern)].roles.iter().filter(|role| role.many.is_none()).map(|role| role.variable).collect() }
     pub fn stage_names(&self, pattern: u16) -> Vec<&str> { self.definition.patterns[usize::from(pattern)].stages.iter().map(|stage| stage.name.as_str()).collect() }
     pub(crate) fn pattern_plan(&self, pattern: u16) -> &Pattern { &self.patterns[usize::from(pattern)] }
 }
@@ -618,6 +620,7 @@ impl Compiler<'_> {
                 _ => if let Some(stage) = token.strip_suffix(".day") {
                     let index = self.source.stages.iter().position(|candidate| candidate.name == stage).ok_or_else(|| StoryError(format!("line `{text}` reads the day of unknown stage `{stage}`")))?;
                     if tally.is_some() { return fail(format!("line `{text}` reads one stage's day, and a tally has many")); }
+                    if self.source.stages[index].optional || (self.source.stages[index].many && index + 1 != self.source.stages.len()) { return fail(format!("line `{text}` reads the day of stage `{stage}`, which may be absent or has many events")); }
                     Piece::StageDay(index)
                 } else {
                     let variable = self.variables.iter().position(|(known, _)| known == token).filter(|variable| self.binders[*variable].is_some())
