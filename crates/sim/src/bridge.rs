@@ -182,7 +182,10 @@ pub struct Wounding {pub id:a2_battle::InjuryInstanceId,pub origin:Option<WoundO
     /// What fouled it: one more than its place among the pack's fouls, 0 for nothing.
     pub foul:u8,
     /// It has gone bad, and is the wound the person's infection is in.
-    pub infected:bool}
+    pub infected:bool,
+    /// The chronicle event of the fight or trap that dealt it, where one was recorded; what a
+    /// lasting injury, a bleeding that was stopped and a death by bleeding cite as their cause.
+    pub dealt_in:Option<a2_base::ids::EventId>}
 
 impl Wounding {
     /// Worth a line in a life: it never mends, or it takes setting and weeks.
@@ -205,7 +208,7 @@ impl Wounding {
     pub fn open(&self,now:SimTime)->bool {!(self.condition==a2_battle::record::Condition::Gone&&self.wound.is_some())&&self.prosthetic.is_none()&&self.open_until.is_some_and(|until|until>now)}
     /// A wound as a fight leaves it, before anyone has seen to it.
     pub fn fresh(part:u8,wound:Option<u8>,severity:u8,permanent:bool,treated:bool,since:SimTime,mends:Option<SimTime>)->Wounding {
-        Wounding {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,blood_checked:since,condition:if wound.is_none()&&permanent {a2_battle::record::Condition::Gone} else {a2_battle::record::Condition::Sound},damage:0,detached:false,care:0,part,wound,severity,permanent,treated,since,mends,prosthetic:None,dressing:0,open_until:None,tended:since,foul:0,infected:false}
+        Wounding {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,blood_checked:since,condition:if wound.is_none()&&permanent {a2_battle::record::Condition::Gone} else {a2_battle::record::Condition::Sound},damage:0,detached:false,care:0,part,wound,severity,permanent,treated,since,mends,prosthetic:None,dressing:0,open_until:None,tended:since,foul:0,infected:false,dealt_in:None}
     }
 }
 

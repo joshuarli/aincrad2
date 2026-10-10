@@ -313,6 +313,7 @@ chronicle "grief" {
     strain "mourner" "friend-died" amount="value"
     actor "deceased"
     value "stress" type="number"
+    caused
 }
 
 chronicle "vista-found" {

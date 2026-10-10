@@ -40,7 +40,7 @@ pub(super) fn raided()->SavedRun {
     let formed=event(&mut saved,"raid-formed",people.clone(),4380);saved.world.chronicle[formed.index()].commitment=Some(CommitmentId(0));
     // The plan: right about the first phase, wrong about the second.
     let phases:Vec<i32>=saved.content.bosses[0].phases.iter().map(|phase|i32::from(phase.pattern.0)).collect();
-    saved.world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:people.clone(),active:false,loot_cursor:0,boss,prepared:vec![(1,phases[0],Permille::new(900)),(2,phases[0],Permille::new(600))]});
+    saved.world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:people.clone(),active:false,muster:None,loot_cursor:0,boss,prepared:vec![(1,phases[0],Permille::new(900)),(2,phases[0],Permille::new(600))]});
     let arrived=event(&mut saved,"travel-arrived",people.clone(),4500);
     let outcome=won_boss_fight(&mut saved);
     let attempt=saved.world.fights[0].events[0];

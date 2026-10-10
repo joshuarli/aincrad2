@@ -3,12 +3,25 @@
 //! structures it was made of; a gate cannot be met by changing how the page is drawn.
 
 /// A mention or term link in a line: what it opens and the words it shows.
-#[derive(Clone,Debug,PartialEq,Eq)]
-pub struct Link {pub target:String,pub label:String,pub in_chip:bool}
+#[derive(Clone,Debug,Default,PartialEq,Eq)]
+pub struct Link {
+    pub target:String,pub label:String,pub in_chip:bool,
+    /// The card it stands in: the outermost list item, row, paragraph or definition around it, numbered
+    /// in reading order from one; none for a link that stands in no such element.
+    pub card:usize,
+    /// Whether it stands in a list of effects, which a tooltip carries from its sheet.
+    pub effect:bool,
+    /// Whether it carries words of its own (the figures behind a mark), so that standing again is no repeat.
+    pub own_words:bool,
+}
 
 /// A chip: the small label row that follows a line and opens a fight, an outing or a notable work.
 #[derive(Clone,Debug,PartialEq,Eq)]
-pub struct Chip {pub text:String,pub targets:Vec<String>}
+pub struct Chip {
+    pub text:String,pub targets:Vec<String>,
+    /// How much of the line's words (`Block::text`, in bytes) stood before the chip.
+    pub after:usize,
+}
 
 /// One line of a surface: a paragraph, a list item, a table row, a heading or a disclosure's summary.
 #[derive(Clone,Debug,Default,PartialEq,Eq)]
@@ -35,13 +48,18 @@ pub struct Block {
 
 /// What the head of a library entry says about it.
 #[derive(Clone,Debug,Default,PartialEq,Eq)]
-pub struct EntryHead {pub key:String,pub title:String,pub eyebrow:String,pub kind:String,pub tip:String}
+pub struct EntryHead {pub key:String,pub title:String,pub eyebrow:String,pub kind:String,pub tip:String,
+    /// The key of the sheet it is folded into, where its explanation is kept.
+    pub parent:String}
 
 const BLOCK_TAGS:&[&str]=&["p","li","tr","h1","h2","h3","h4","h5","h6","summary","dt","dd","div","section","article","header","main","ul","ol","table","dl","details","figure","figcaption","blockquote","template","aside","caption","thead","tbody","nav","footer"];
 const VOID_TAGS:&[&str]=&["br","hr","img","input","meta","link","wbr","col","source"];
 const SKIPPED_TAGS:&[&str]=&["svg","style","script"];
 
-struct Open {tag:String,block:bool,chip:bool,gutter:bool,link:Option<usize>,section:Option<String>}
+struct Open {tag:String,block:bool,chip:bool,gutter:bool,link:Option<usize>,section:Option<String>,card:usize,effects:bool,row:bool}
+
+/// Elements that are a card of their own when nothing around them is.
+const CARD_TAGS:&[&str]=&["li","tr","p","dd","dt"];
 
 fn section_of(stack:&[Open])->String {stack.iter().rev().find_map(|open|open.section.clone()).unwrap_or_default()}
 
@@ -121,7 +139,7 @@ pub fn blocks(html:&str)->Vec<Block> {
     let mut current=Block::default();let mut chip_loose=String::new();let mut chip_links=Vec::<usize>::new();let mut chip_depth=0usize;
     let mut skipping=0usize;let mut after_inline=false;
     let mut at=0;let bytes=html.as_bytes();
-    let mut heading=String::new();
+    let mut heading=String::new();let mut cards=0usize;
     let flush=|current:&mut Block,out:&mut Vec<Block>,heading:&mut String,section:&str,next_tag:&str,next_class:&str| {
         let text=squeeze(&current.text);current.text=text.trim_end_matches(['|',' ']).to_owned();current.marked=squeeze(&current.marked);current.gutter=squeeze(&current.gutter);
         let keep=!current.text.is_empty()||!current.chips.is_empty()||!current.gutter.is_empty();
@@ -149,11 +167,11 @@ pub fn blocks(html:&str)->Vec<Block> {
                         chip_depth=chip_depth.saturating_sub(1);
                         if chip_depth==0 {
                             for index in chip_links.drain(..) {
-                                if let Some(link)=current.links.get(index) {current.chips.push(Chip {text:squeeze(&link.label),targets:vec![link.target.clone()]});}
+                                if let Some(link)=current.links.get(index) {current.chips.push(Chip {text:squeeze(&link.label),targets:vec![link.target.clone()],after:current.text.len()});}
                             }
                             current.marked.push('\u{1}');
                             let loose=squeeze(&chip_loose);chip_loose.clear();
-                            if !loose.is_empty() {current.chips.push(Chip {text:loose,targets:Vec::new()});}
+                            if !loose.is_empty() {current.chips.push(Chip {text:loose,targets:Vec::new(),after:current.text.len()});}
                         }
                     }
                     if open.block {
@@ -181,7 +199,7 @@ pub fn blocks(html:&str)->Vec<Block> {
             if name=="a" {
                 let target=attribute(&attrs,"data-ref").or_else(||attribute(&attrs,"data-term")).map(str::to_owned);
                 if let Some(target)=target {
-                    current.links.push(Link {target:target.clone(),label:String::new(),in_chip:chip_depth>0||chip});
+                    current.links.push(Link {target:target.clone(),label:String::new(),in_chip:chip_depth>0||chip,card:stack.iter().rev().find(|open|open.row).or_else(||stack.iter().find(|open|open.card>0)).map_or(0,|open|open.card),effect:stack.iter().any(|open|open.effects),own_words:attribute(&attrs,"data-reveal").is_some()||attribute(&attrs,"data-note").is_some()});
                     link=Some(current.links.len()-1);
                     if chip_depth>0||chip {chip_links.push(current.links.len()-1);}
                 }
@@ -192,7 +210,11 @@ pub fn blocks(html:&str)->Vec<Block> {
             if name!="template" {if let Some(tip)=attribute(&attrs,"data-tip").or_else(||attribute(&attrs,"title")) {current.tips.push(tip.to_owned());}}
             if chip {chip_depth+=1;}
             let section=(name=="section").then(||attribute(&attrs,"id").unwrap_or("").to_owned()).filter(|id|!id.is_empty());
-            stack.push(Open {tag:name,block:is_block,chip,gutter,link,section});
+            // A row of a list is a card of its own, inside whatever card holds the list.
+            let row=name=="div"&&class.split_whitespace().any(|word|word=="row");
+            let card=if row||!stack.iter().any(|open|open.card>0)&&CARD_TAGS.contains(&name.as_str()) {cards+=1;cards} else {0};
+            let effects=class.split_whitespace().any(|word|word=="effects");
+            stack.push(Open {tag:name,block:is_block,chip,gutter,link,section,card,effects,row});
         } else {
             let end=html[at..].find('<').map_or(bytes.len(),|end|at+end);
             after_inline=false;
@@ -226,7 +248,7 @@ pub fn entry_head(html:&str)->EntryHead {
     let Some(end)=tag_end(html,start+1) else {return EntryHead::default();};
     let attrs=attributes(&html[start+"<template".len()..end]);
     let get=|name:&str|attribute(&attrs,name).unwrap_or("").to_owned();
-    EntryHead {key:get("data-sheet"),title:get("data-title"),eyebrow:get("data-eyebrow"),kind:get("data-kind"),tip:get("data-tip")}
+    EntryHead {key:get("data-sheet"),title:get("data-title"),eyebrow:get("data-eyebrow"),kind:get("data-kind"),tip:get("data-tip"),parent:get("data-parent")}
 }
 
 /// The told lines of a paragraph, each with whether a chip ended it (an outing opens from the
@@ -263,8 +285,8 @@ mod tests {
         let found=blocks("<section><h2>Titled</h2><p>Day 3: <a class=\"ref\" data-ref=\"p1\">Kibaou</a> won.<span class=\"fights\"><a data-ref=\"e4\">Raid</a></span></p><ul><li>one</li><li>two &amp; three</li></ul></section>");
         assert_eq!(found.iter().map(|block|block.text.as_str()).collect::<Vec<_>>(),["Titled","Day 3: Kibaou won.","one","two & three"]);
         let line=&found[1];
-        assert_eq!(line.links,[Link {target:"p1".into(),label:"Kibaou".into(),in_chip:false},Link {target:"e4".into(),label:"Raid".into(),in_chip:true}]);
-        assert_eq!(line.chips,[Chip {text:"Raid".into(),targets:vec!["e4".into()]}]);
+        assert_eq!(line.links,[Link {target:"p1".into(),label:"Kibaou".into(),in_chip:false,card:1,effect:false,own_words:false},Link {target:"e4".into(),label:"Raid".into(),in_chip:true,card:1,effect:false,own_words:false}]);
+        assert_eq!(line.chips,[Chip {text:"Raid".into(),targets:vec!["e4".into()],after:"Day 3: Kibaou won.".len()}]);
         assert_eq!(found[2].under,"Titled");
     }
 
@@ -291,7 +313,7 @@ mod tests {
     #[test]
     fn a_library_entry_head_is_read_from_its_element() {
         let head=entry_head("<template data-sheet=\"d3\" data-eyebrow=\"Death\" data-title=\"Lind\" data-kind=\"death\" data-tip=\"Reasons\"><p>x</p></template>");
-        assert_eq!(head,EntryHead {key:"d3".into(),title:"Lind".into(),eyebrow:"Death".into(),kind:"death".into(),tip:"Reasons".into()});
+        assert_eq!(head,EntryHead {key:"d3".into(),title:"Lind".into(),eyebrow:"Death".into(),kind:"death".into(),tip:"Reasons".into(),parent:String::new()});
     }
 
     #[test]

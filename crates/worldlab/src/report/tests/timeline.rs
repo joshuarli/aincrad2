@@ -72,7 +72,7 @@ fn a_raid_is_ticks_for_its_calls_a_ring_for_its_muster_and_a_mark_that_opens_the
     let mut saved=fixture();
     for minute in [100,200,300] {event(&mut saved,"raid-announced",vec![PlayerId(0)],minute);}
     event(&mut saved,"raid-formed",vec![PlayerId(0),PlayerId(1)],340);
-    saved.world.raids.push(a2_sim::state::Raid {id:a2_base::ids::RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:false,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+    saved.world.raids.push(a2_sim::state::Raid {id:a2_base::ids::RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:false,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
     let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0),PlayerId(1)],350);
     let fight=boss_fight(&saved,vec![attempt]);saved.world.fights.push(fight);
     let told=timeline::world_timeline(&saved.world,&saved.content);
@@ -120,6 +120,11 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
         assert_eq!(drawn.matches("class=\"tl-death\"").count(),dead,"{tab} counts the dead of its stretch");
         assert_eq!(drawn.matches("class=\"tl-fight\"").count(),world.fights.iter().filter(|fight|within(fight.time)&&fight.boss.is_none()).count().min(crate::report::sheets::FIGHT_SHEETS)+world.fights.iter().filter(|fight|within(fight.time)&&fight.boss.is_some()).count());
         let mut keys=marked(drawn);
+        // A person's sheet is told once, as of the end of the run, so its lifeline is read in the tab that ends there.
+        if tab!="floor-2" {
+            for key in keys {assert!(opens_one_entry(serves(key),key),"{tab}: the mark for {key} opens one entry of this tab");}
+            continue;
+        }
         for player in &world.players {
             let sheet=entry_in(html,tab,&Ref::Player(player.id).key());
             // Only the first few places in the standings have the lifeline: the rest have the brief sheet.
@@ -142,7 +147,7 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
     // Someone who died between the two moments ends in the later tab only.
     let later=&saved.world.players[gone.index()];assert!(matches!(later.life,Life::Dead {at,..} if at>saved.floors[0].time));
     let key=Ref::Player(later.id).key();
-    assert!(!lifeline(entry_in(html,"floor-1",&key)).contains("tl-died")&&lifeline(entry_in(html,"floor-2",&key)).contains("tl-died"));
+    assert!(lifeline(entry_in(html,"floor-2",&key)).contains("tl-died")&&entry_in(html,"floor-1",&key)==entry_in(html,"floor-2",&key),"one sheet serves both tabs, and it tells the death");
     // An entry that reads the same in several tabs is stored once and serves them. (Which fights have a sheet
     // is each tab's own choice, so no particular fight is bound to be shared.)
     // Equality includes the entry heading: an unchanged body can have a changed
