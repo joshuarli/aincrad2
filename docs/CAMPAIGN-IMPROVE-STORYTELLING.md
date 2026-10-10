@@ -1370,6 +1370,16 @@ One entry per decision: date, the question, the choice, why, what it costs. Appe
   accepted (D9), reading packets in the repo (D10). Cost: C5 to C6 and C11 change world hashes and the chronicle
   encoding, so every saved run before them stops loading and the reference runs are regenerated once after each.
 
+- 2026-10-09, owner ("go with your recs on all decisions"): (1) A10 prevails over the two older gates. Every wedding is
+  told in the lives of its people; the gates "commonest life line" and "no storylet in more than a tenth of lives"
+  are measured after masking names and numbers and exempt lines and storylets that tell a mandatory stakes event
+  (a wedding, a death), which every world has some of; the wedding line itself must carry the spouse and the day so
+  that it is a different sentence for each couple (P3 owns the retuned gates). (2) `NARRATION_FORMAT` 16 is accepted;
+  the reference runs are regenerated after the sim lane lands. (3) Lanes stay on Sonnet; difficult phases get a
+  second review pass instead of a bigger model. (4) The `a2-release` engine-identity test failure belongs to the
+  owner's release work and is not chased here. (5) C9 and C10 are decided by what P2 reports (read-side heuristics
+  first; a sim-side record only for an edge the heuristics miss more than 10% of the time).
+
 ## 14. Campaign log
 
 ### Checkpoint 1: P0 lanes merged (2026-10-09, integrator)
