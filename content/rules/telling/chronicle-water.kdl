@@ -5,4 +5,5 @@ sentence "rare-catch" "{angler} landed a {fish} at {loc}, the first of their lif
 sentence "trophy-catch" "{angler} landed a trophy {fish} at {loc}."
 sentence "named-fish-lost" "{angler} hooked {fish} at {loc}, and lost it."
 sentence "named-fish-landed" "{angler} landed {fish} at {loc}."
-sentence "water-secret-sold" "{seller} sold {buyer} the way to a hidden water for {value} col."
+// The sale is the promise the price was agreed under.
+sentence "water-secret-sold" "{seller} sold {buyer} word of {what} for {price} col." unsaid="sale"

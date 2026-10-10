@@ -1,9 +1,13 @@
 pack "telling"
 
-sentence "recipe-first" "{maker} made {recipe} at {loc}: the first of it anyone in this world had made."
-sentence "made-rare" "{maker} made {item} at {loc}, {gear-grade} work of a kind no shop sells."
-sentence "masterwork" "{maker} finished a masterwork at {loc}: {item}."
-sentence "made-to-order" "{maker} made {recipe} to {customer}'s order at {loc}."
+// The first piece of a recipe is the recipe itself, so the piece adds nothing.
+sentence "recipe-first" "{maker} made {recipe} at {loc}: the first of it anyone in this world had made." unsaid="piece,piece-kind"
+// The order is the promise the piece was made under, told when it was struck.
+sentence "made-rare" "{maker} made {item} at {loc}{?customer for {customer}}, {gear-grade} work of a kind no shop sells." unsaid="order"
+// A masterwork is the finest a recipe yields, so the recipe is the piece named.
+sentence "masterwork" "{maker} finished a masterwork at {loc}: {item}." unsaid="recipe"
+// The order is the promise the piece was made under, told when it was struck, and the piece is the recipe's own.
+sentence "made-to-order" "{maker} made {recipe} at {loc} to {?customer {customer}'s}{!customer a customer's} order." unsaid="piece,piece-kind,order"
 sentence "batch-laid" "{maker} laid down a batch of {recipe} at {loc}."
 sentence "batch-opened" "{maker} opened a batch at {loc} and found it {fare-grade}."
 sentence "brewery-opened" "{brewer} set up as a brewer at {loc}, and laid down {recipe} first."
@@ -12,8 +16,9 @@ sentence "batch-spoiled" "{maker} opened the {recipe} standing at {loc} and foun
 sentence "batch-inherited" "{deceased} left {heir} the {recipe} still standing at {loc}."
 sentence "recipe-worked-out" "{maker} worked out how {recipe} is made, at {loc}, with nobody to teach it."
 sentence "finest-yet" "{maker} made {finest} at {loc}: {finest-grade} work, and nothing of its craft in this world had yet been as good."
-sentence "taken-apart" "{maker} took {item} apart at {loc} to learn how it was made."
-sentence "made" "{maker} made {made} at {loc}."
-sentence "lot-passed" "{giver} passed {lot} to {recipient} at {loc}."
+sentence "taken-apart" "{maker} took {item} apart at {loc} to learn how it was made{?learned, and found it out}{!learned, and learned nothing from it}."
+// The order is the promise the piece was made under, and the reach and ingredient grade are one packed figure of how well it was made.
+sentence "made" "{maker} made {made}{?customer for {customer}} at {loc}." unsaid="order,recipe-reach-and-ingredient-grade"
+sentence "lot-passed" "{giver} passed {lot} to {recipient} at {loc}{?transfer, as part of {transfer}}."
 sentence "lot-used" "{user} had {lot} at {loc}."
 sentence "lot-sold" "{seller} sold {lot} to a shop at {loc}."

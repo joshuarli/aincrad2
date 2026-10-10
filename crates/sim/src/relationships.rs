@@ -129,7 +129,7 @@ impl World {
                 for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {
                     self.courtship(who,with).last_intimacy=Some(now);
                     if let Some(bond)=self.players[who.index()].romance.marriage&&self.marriages[bond.index()].exclusive&&self.spouse(who)!=Some(with) {
-                        let breach=self.record(Receipt::FidelityBreached {unfaithful:who,lover:with,bond},location);
+                        let evidence=self.infidelity_evidence(who,with);let breach=self.record_with_evidence(Receipt::FidelityBreached {unfaithful:who,lover:with,bond},location,evidence,None);
                         for knower in pair {self.keep_affair(knower,AffairBelief {incident:None,accused:who,lover:with,claim:true,confidence:Permille::ONE,source:AffairSource::Participant,learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});}
                         self.strain_romantic(who,rules.guilt_strain,"betrayed",breach);
                     }

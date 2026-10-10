@@ -403,12 +403,12 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     // Thirty practice bouts among six people are nobody's news.
     let bouts:Vec<EventId>=(0..30).map(|bout|work_event(&mut saved,"spar",vec![PlayerId(bout%6),PlayerId((bout+1)%6)],3100+bout,1,start)).collect();
     let ctx=context(&saved);
-    let listed=works::section(&ctx,works::Shelf::Events,|_|true,"events");
+    let listed=works::section(&ctx,works::Shelf::Events,|_|true,|_|true,"events");
     let finder=ctx.mention(Ref::Player(PlayerId(2)));
     assert!(listed.contains(&format!("<span class=\"day\">Day 2</span><span class=\"told\">{finder} found {} at {} and opened it.</span>",a2_sim::life::making::chest_words(&saved.content,chest.id),ctx.mention(Ref::Location(chest.location)))),"{listed}");
     assert_eq!(listed.matches("class=\"chip work\"").count(),1,"one work is notable: {listed}");
     assert!(listed.contains(&format!("data-ref=\"w{}\" data-kind=\"work\" data-field=\"finds\"",opened.0))&&!listed.contains("practice bout"));
-    assert!(works::section(&ctx,works::Shelf::Events,|time|time.0<3000,"events").is_empty(),"a stretch with nothing notable has no section");
+    assert!(works::section(&ctx,works::Shelf::Events,|time|time.0<3000,|_|true,"events").is_empty(),"a stretch with nothing notable has no section");
     // The chip follows the evidence it is told in, as a fight's does, and a common event has none.
     assert_eq!(ctx.work_chips(&[opened,opened,bouts[0]]).matches("class=\"chip work\"").count(),1);
     assert!(ctx.work_chips(&bouts).is_empty());
@@ -508,8 +508,8 @@ fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
         assert!(html.contains(&format!("{label} · Retreated</a>")),"the chip says what kind of fight it was");
         let sheet=fight_sheet(&saved);
         assert!(sheet.contains(" vs Illfang the Kobold Lord\"")&&!sheet.contains("Kobold Lord ×"),"a boss is named, not counted: {sheet}");
-        let boss_paragraph=html.split("The floor boss was challenged").nth(1).unwrap().split("</p>").next().unwrap();
-        assert!(boss_paragraph.contains("class=\"chip\""),"chapter text keeps a link to the boss fight");
+        let story=html.split("<template").next().unwrap();
+        assert!(story.contains(&format!("data-ref=\"{}\"",Ref::Fight(FightId(0)).key())),"the chapters keep a link to the boss fight");
         assert!(sheet_in(&html,"p0").contains("class=\"chip\""),"the life story links the same fight");
     }
 }
@@ -585,7 +585,7 @@ fn chapter_fight_chips_deduplicate_across_paragraphs_without_receipt_ids() {
 fn routine_hunts_have_no_battle_details_and_levels_need_no_chronicle_events() {
     let mut saved=fixture();event(&mut saved,"hunt",vec![PlayerId(0)],100);saved.world.players[0].body.level=8;
     let html=render(&saved);
-    assert!(!html.contains("class=\"chip\""));assert!(unlinked(&html).contains("highest level reached was 8"));
+    assert!(!html.contains("class=\"chip\""));
     assert!(!html.contains("first level gain"));assert!(!html.contains("latest on day"));
 }
 #[test]
@@ -1261,7 +1261,7 @@ fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     let story=html.split("<template").next().unwrap();
     let term=|word:Word|{let key=Ref::Term(Term::Word(word)).key();format!("<a data-term=\"{key}\">")};
     let chapters=story.split("<section id=\"chapter-0\">").nth(1).unwrap();
-    assert!(chapters.contains(&format!("{}floor boss</a>",term(Word::FloorBoss)))&&chapters.contains(&format!("{}level</a>",term(Word::Level))),"chapters name their terms");
+    assert!(chapters.contains(&format!("{}floor boss</a>",term(Word::FloorBoss))),"chapters name their terms");
     // A life: what the player is, what they hold and what they carry are all terms or links.
     let life=sheet_in(&html,"p0");
     for named in ["data-term=\"skill-","data-term=\"word-col\"","data-term=\"word-rank\"","data-term=\"word-skill-slot\""] {assert!(life.contains(named),"a life names {named}");}
@@ -1957,14 +1957,16 @@ fn a_floors_tab_lists_only_the_groups_of_its_own_floor_and_stretch() {
 }
 
 #[test]
-fn every_floor_tab_keeps_its_nerve_count_among_its_records_even_when_no_nerve_story_was_recognised() {
+fn every_floor_tab_opens_its_records_with_the_one_fact_of_its_stretch_and_tells_no_statistics() {
     let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
     let html=render(&saved);
-    for (tab,stretch) in [("floor-1","the run"),("floor-2","this stretch"),("world","the run")] {
+    for (tab,premise) in [("floor-1","Nobody died in the whole run."),("floor-2","The first death after floor 1 fell was"),("world","Nobody died for 7 days. Then")] {
         let (guide,story)=tab_panels(&html,tab);let told=unlinked(story);
+        let records=told.split("<h2>Records</h2>").nth(1).unwrap_or_else(||panic!("{tab} has records: {told}")).split("</section>").next().unwrap();
         assert!(story.contains("<h2>Records</h2>")&&!story.contains("<h2>Nerve</h2>"),"{tab} counts what the threads leave out under Records");
         assert!(guide.contains(">Records</a>")&&!guide.contains(">Nerve</a>"),"{tab}'s guide lists it");
-        assert!(told.contains(&format!("No one&#39;s nerve is recorded giving out or holding in {stretch}.")),"{tab}: {told}");
+        assert!(records.trim_start_matches("<p>").starts_with(premise),"{tab}: {records}");
+        assert!(!records.contains("nerve")&&!records.contains("different places")&&!records.contains("purchases"),"a count that tells no story is not told: {records}");
     }
 }
 
@@ -2028,13 +2030,13 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     // Each tab's chapters tell its own floor, between the fall below and its own.
     let (lower,upper)=(unlinked(lower_story),unlinked(upper_story));
     let (world_guide,world_story)=tab_panels(&html,"world");let whole=unlinked(world_story);
-    assert!(lower.contains("6 players began in Town of Beginnings.")&&lower.contains("On day 5, the players defeated Illfang the Kobold Lord and cleared floor 1. 6 of 6 players were alive to go on."),"{lower}");
-    assert!(lower.contains("A history of 6 players as it stood when floor 1 fell, on day 5.")&&lower.contains("By the time floor 1 fell, players had visited")&&!lower.contains("died"),"{}",lower.find("died").map(|at|lower[at.saturating_sub(120)..(at+60).min(lower.len())].to_owned()).unwrap_or_default());
-    assert!(upper.contains("6 of 6 players were alive when floor 1 fell on day 5. The objective that followed was Asterius the Taurus King, the floor boss of floor 2;"),"{upper}");
+    assert!(lower.contains("6 players began in Town of Beginnings,")&&lower.contains("On day 5, the players defeated Illfang the Kobold Lord and cleared floor 1. 6 of 6 players were alive to go on."),"{lower}");
+    assert!(lower.contains("A history of 6 players as it stood when floor 1 fell, on day 5.")&&!lower.contains(" did, on day"),"{}",lower.find("died").map(|at|lower[at.saturating_sub(120)..(at+60).min(lower.len())].to_owned()).unwrap_or_default());
+    assert!(upper.contains("6 of 6 players were alive when floor 1 fell on day 5. The objective that followed was Asterius the Taurus King, the floor boss of floor 2."),"{upper}");
     assert!(upper.contains("The first death after floor 1 fell was")&&upper.contains("on day 7")&&upper.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. 5 of 6 players were alive to go on."),"{upper}");
-    assert!(upper.contains("By the time floor 2 fell, players had visited")&&!upper.contains("began in"),"a floor's tab stands where its boss fell");
+    assert!(!upper.contains("began in"),"a floor's tab stands where its boss fell");
     // The world tells the whole run, and stands at its ending.
-    assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("6 players began in Town of Beginnings.")&&whole.contains("Across the run, players visited"),"{whole}");
+    assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("6 players began in Town of Beginnings"),"{whole}");
     assert!(whole.contains("Nobody died for 7 days. Then")&&whole.contains(" did, on day 7, in ")&&!whole.contains("The first recorded death was"),"a first death after a long quiet is told against the quiet: {whole}");
     assert!(whole.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. No floor of this world was left standing."),"{whole}");
     // A chapter's address is bare in the world's tab and under the tab's name in a floor's, so no two share one.
@@ -2094,7 +2096,6 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     let (_,world)=tab_panels(&html,"world");let whole=unlinked(world);
     assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("The world remained uncleared when this run stopped at its 10-day limit."),"{whole}");
     assert!(told.contains("A history of 6 players through day 9, with floor 2 still standing.")&&told.contains("Floor 2 remained uncleared when this run stopped at its 10-day limit."),"{told}");
-    assert!(told.contains("No attempt on the boss of floor 2 appears in the chronicle."),"{told}");
     let bosses=entry_in(&html,"floor-2","directory-floor");
     assert!(bosses.contains("<small>Floor boss · fell day 5</small>")&&bosses.contains("<h4>Floor 2</h4>")&&bosses.contains("<small>Floor boss · standing</small>"));
     assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1]);
@@ -2445,14 +2446,18 @@ fn the_world_is_told_as_a_front_page_threads_and_records_and_no_longer_by_topic(
     assert_eq!(titles[0],"Overview");assert_eq!(titles[1],"The front page","{titles:?}");
     for gone in ["Parties","Work and trade","Consequences","Nerve","Exploration","Beginnings"] {assert!(!titles.contains(&gone),"{gone} is no longer a chapter: {titles:?}");}
     assert_eq!(*titles.last().unwrap(),"Ending");assert!(titles.contains(&"Records"));
-    let threads:Vec<_>=told.iter().filter(|chapter|chapter.paragraphs.first().is_some_and(|first|first.text.starts_with("It began on day"))).collect();
+    // The cards stand between the front page and what is told in the meantime: each opens with where, when and who.
+    let first=2;let last=titles.iter().position(|title|*title=="Meanwhile"||*title=="Records").expect("the cards are followed by the records");
+    let threads:Vec<&Chapter>=told[first..last].iter().collect();
     assert!(!threads.is_empty()&&threads.len()<=threads::THREADS,"a run of eight days has a story or more: {titles:?}");
+    let mut seen=std::collections::BTreeSet::new();
     for thread in &threads {
-        assert!(thread.paragraphs.last().unwrap().text.starts_with("The last of it came on day"));
-        assert!(thread.paragraphs.iter().filter(|paragraph|paragraph.text.starts_with("Day ")).count()>=1);
-        assert!(thread.paragraphs.iter().all(|paragraph|paragraph.text.matches('"').count()%2==0),"a thread tells each thing whole, so no quotation is left open");
+        assert!(seen.insert(thread.title.clone()),"no two cards share a title: {titles:?}");
+        assert!(thread.paragraphs.len()>=2,"a card is more than its header");
+        assert!(thread.paragraphs.iter().all(|paragraph|paragraph.text.matches('"').count()%2==0),"a card tells each thing whole, so no quotation is left open");
+        assert!(!thread.paragraphs.iter().any(|paragraph|paragraph.text.starts_with("The last of it came on day")),"a card closes on no line that says nothing");
     }
     let front=&told[1];
-    assert!(front.paragraphs.iter().filter(|paragraph|paragraph.text.starts_with("Day ")).count()<=10,"ten headlines at most");
+    assert!(front.paragraphs.len()<=2+10+12,"ten headlines and the people at most");
 }
 

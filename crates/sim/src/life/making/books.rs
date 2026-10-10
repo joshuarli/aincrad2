@@ -61,7 +61,7 @@ impl World {
     pub(crate) fn note_books_sold(&mut self,seller:PlayerId,buyer:PlayerId,give:&Bundle,commitment:CommitmentId,payment:i32) {
         let location=self.players[seller.index()].body.location;
         for good in &give.goods {
-            if let Good::Item {item}=good&&self.content.items[self.items[item.index()].kind.index()].kind==ItemKind::Book {self.record(Receipt::BookSold {seller,buyer,book:*item,sale:commitment,price:payment},location);}
+            if let Good::Item {item}=good&&self.content.items[self.items[item.index()].kind.index()].kind==ItemKind::Book {self.record_with_evidence(Receipt::BookSold {seller,buyer,book:*item,sale:commitment,price:payment},location,vec![crate::receipt::promise_reason(commitment)],None);}
         }
     }
 
@@ -134,7 +134,7 @@ impl World {
             if self.items[item.index()].owner!=ItemOwner::Player(lender)||self.players[borrower.index()].unique_items.len()>=16 {return;}
             self.transfer_item(item,ItemOwner::Player(borrower));
             self.terminal_obligation(id,0,OStatus::Met);
-            self.record(Receipt::BookLent {lender,borrower,book:item,loan:id},location);
+            self.record_with_evidence(Receipt::BookLent {lender,borrower,book:item,loan:id},location,vec![crate::receipt::promise_reason(id)],None);
             return;
         }
         if commitment.obligations[0].status!=OStatus::Met||commitment.obligations[1].status!=OStatus::Pending {return;}
@@ -142,7 +142,7 @@ impl World {
         if !self.loan_read(borrower,item)&&self.time<commitment.window.end {return;}
         self.transfer_item(item,ItemOwner::Player(lender));
         self.terminal_obligation(id,1,OStatus::Met);
-        self.record(Receipt::BookReturned {borrower,lender,book:item,loan:id},location);
+        self.record_with_evidence(Receipt::BookReturned {borrower,lender,book:item,loan:id},location,vec![crate::receipt::promise_reason(id)],None);
     }
 
     // ── Errands ─────────────────────────────────────────────────────────────

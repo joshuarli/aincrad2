@@ -1,17 +1,18 @@
 pack "telling"
 
-sentence "fine-meal" "{diner} sat down in {loc} to a meal they would still be describing a week later."
-sentence "taste-of-home" "{diner} ate something in {loc} that tasted nearly like home."
-sentence "hosted-meal" "{host} sat {guest} down at their table in {loc} to a meal of their own cooking."
+sentence "fine-meal" "{diner} sat down in {loc} to a meal of {dish-kind}, one they would still be describing a week later."
+sentence "taste-of-home" "{diner} ate {dish-kind} in {loc}, and it tasted nearly like home."
+sentence "hosted-meal" "{host} sat {guest} down at their table in {loc} to a meal of {dish-kind} they had cooked themselves."
 sentence "soothed" "{diner} ate {dish-kind} at a table in {loc}, and it eased what the last bad spell had left: {entry}." family="nerve"
 sentence "meal-shared" "{cook} cooked {dish-kind} in {loc} with {loved} at the table, and it became a meal to remember."
 sentence "victory-meal" "{cook} cooked {dish-kind} in {loc}, the first meal after {boss} fell, and it became a meal to remember."
-sentence "meal-recalled" "{eater} sat down in {loc} to {dish-kind} again, for what it remembered."
+sentence "meal-recalled" "{eater} sat down in {loc} to {dish-kind} again{?loved, the dish they had once shared with {loved}}{!loved, for what it remembered}."
 sentence "recipe-handed-down" "{teacher} handed their way with {recipe} down to {pupil} in {loc}, {hands} hands from the first who cooked it so."
 sentence "cook-off-won" "{winner} won the feast-day cook-off in {loc} with {dish-kind}, against {rivals}, {entrants} cooks in all."
 sentence "feast-shared" "The cooks of {loc}'s feast, {cook} and {cooks}, shared {servings} servings out to the town for {feast}."
 sentence "first-drunk" "{drinker} got drunk in {loc}, for the first time since the gates closed."
-sentence "secret-slipped" "{speaker}, drunk at a table in {loc}, said in front of {listeners} what they had meant to keep." stakes=400
+// A secret is named by the catalogue's own name for its kind, which a reader has no use for; what was said stays with the listeners.
+sentence "secret-slipped" "{speaker}, drunk at a table in {loc}, said in front of {listeners} what they had meant to keep." unsaid="secret-kind" stakes=400
 sentence "drunk-promise" "{promiser}, drunk, gave {recipient} their word on {promise}."
-sentence "became-dependent" "{user} found, in {loc}, that a day without it had become a day to be got through."
-sentence "got-out" "{user} had gone without for long enough that it no longer had hold of them."
+sentence "became-dependent" "{user} found, in {loc}, that a day without {habit} had become a day to be got through."
+sentence "got-out" "{user} had gone without {habit} for long enough that it no longer had hold of them."

@@ -236,7 +236,7 @@ impl World {
             let said=match role.value_type {
                 a2_content::ChronicleValueType::Group {..}=>{
                     let names:Vec<&str>=actors.by_ref().collect();
-                    match names.as_slice() {[]=>"nobody".to_owned(),[only]=>(*only).to_owned(),[first,last]=>format!("{first} and {last}"),many=>format!("{}, and {}",many[..many.len()-1].join(", "),many[many.len()-1])}
+                    Self::people_listed(&names)
                 }
                 // An optional role nobody filled is the world's own doing.
                 _=>actors.next().unwrap_or("nobody").to_owned(),
@@ -247,7 +247,7 @@ impl World {
         // is said as what it plainly names, and after every other field is.
         let fields=|text:&mut String,first:bool|for field in kind.schema.fields.iter().filter(|field|first==(field.slot==a2_content::ChronicleFieldSlot::Value)) {
             // A number the pack gives words for, one value at a time (`item-transferred-destination-3`), is told in them.
-            let counted=|raw:i32|self.told_word(&format!("{}-{}-{raw}",kind.name,field.name)).map_or_else(||raw.to_string(),str::to_owned);
+            let counted=|raw:i32|self.number_words(&kind.name,&field.name,raw).unwrap_or_else(||raw.to_string());
             let typed=|raw:i32|if kind.name=="group-loot-changed"&&field.name=="policy" {a2_base::GroupLoot::ALL[usize::try_from(raw).expect("loot code is nonnegative")].name().replace('-'," ")}else if kind.name=="group-left"&&field.name=="reason" {a2_protocol::GroupLeaveReason::ALL[usize::try_from(raw).expect("departure code is nonnegative")].words().to_owned()}else if kind.name=="crop-lost"&&field.name=="cause" {a2_content::CropLoss::ALL[usize::try_from(raw).expect("a loss is nonnegative")].words().to_owned()}else {match field.value_type {
                 // An offer is told in its own sentence, with the people who made it in its places.
                 a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Storylet)=>self.offer_words(raw,&event.actors).or_else(||self.domain_words(a2_content::ChronicleDomain::Storylet,raw)).unwrap_or_else(||panic!("chronicle `{}` field `{}` names an unknown storylet id {raw}",kind.name,field.name)),
@@ -339,7 +339,7 @@ impl World {
     /// Each `{#field one|many}` in `text` said as the number and the noun that agrees with
     /// it: "1 fight", "2 fights". `value` names the event's first number whatever the kind
     /// calls it.
-    fn counted_nouns(kind:&a2_content::ChronicleKindDef,event:&ChronicleEvent,text:String)->String {
+    pub fn counted_nouns(kind:&a2_content::ChronicleKindDef,event:&ChronicleEvent,text:String)->String {
         let mut rest=text.as_str();let mut out=String::with_capacity(rest.len());
         while let Some(open)=rest.find("{#") {
             out.push_str(&rest[..open]);

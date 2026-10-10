@@ -21,7 +21,7 @@ template "biography-left-behind" {
 
 sentence "remedy-saved" "{user} was nearly gone at {loc}, and {thing} was what kept them alive." stakes=1000 family="rescue"
 sentence "medic-saved" "{patient} went down at {loc}, and {medic}, who had made tending people their business, kept them alive." stakes=1000 family="rescue"
-sentence "remedy-ran-out" "{user} reached for {thing} at {loc} and had used the last of it."
+sentence "remedy-ran-out" "{user} used the last of their {thing} at {loc}, and it was not enough."
 sentence "tool-turned-fight" "{user} used {thing} at {loc}, and the fight went the other way."
 sentence "left-behind" "{finder} had no room left in the pack at {loc} and left {thing} where it fell." stakes=700
 sentence "pack-full" "{carrier} came back from {loc} with a pack that would hold nothing more."

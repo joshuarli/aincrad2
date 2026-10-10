@@ -1445,6 +1445,19 @@ history, commit on `main` only after the merged tree compiles and its focused te
    wedding lines ('accepting a shared marriage agreement'); the heir/bunk line ('what was theirs ... first call on
    the bed'); chips with no names ('Raid battle · Victory' x3); the identical Overview paragraph.
 
+8. Reader 1's ranked defects (`docs/story-reading/reader-1.md`, r3; 45 items: 9 keep reading, 23 skim, 13 stop) are the
+   acceptance list of the next wave, by owner: P2B (running): 2, 3 (tautological Why), 4, 5, 7, 14, 17, 22, 23, 24 and
+   the spouse on the death page; BT2 (running): 10, 11, 12; P4 (running): 1, 3, 6 (name the charge), 8 (callbacks).
+   Queued, in this order as slots free: L2C telling sentences: 2 (boss-fall line wording), 6, 9 ('it took them' for a
+   death and a graze), 13 ('worth the walk' finds unnamed; link the Small Wonders text), 15 (HP 'cost' and 'turned
+   back'), 16 (floor-boss naming and day contradictions), 25 (households 'what was theirs', 'moved out while others
+   stayed', gazette 'An evening in.'); P3L2 lives and ties: 8 (lead a life with its marriage, widowhood or death), 18
+   (ties name the deed; 371 'broke faith with' lines), 19 (cut the 'Besides these, they were let down 17 times' tail
+   in every life), 20, 21, 22; P1B sheet skeleton, player sheet, navigation, narrow layout and print, no why link on
+   an empty why, death-sheet junk ('The fight | Kept blow by blow:'); SIM-C sim records the reader found missing:
+   the party of one (#14), a field boss versus a floor boss in names and days (#16), the act's object in ties.
+   Reader 2 runs after this wave on a fresh run and must compare against reader-1.md's counts.
+
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
    Cardinal now checks but that still read stiffly ("broke their word to X on a place in a party").
@@ -1468,6 +1481,34 @@ kobold' is vague, (c) every blow still carries its damage figure in the prose al
 strained causality. Queued as lane BT2: fold morale reactions into one line per change of the fight's course,
 state only turning points, drop per-blow figures from prose (keep the wound class and the fatal blow), target about
 25 lines for a 3v3 and about 35 for a boss fight, rewrite the vague 'broken something' lines.
+
+### Checkpoint 3: P2, P3 (lives), SIM-A, L2B merged (2026-10-10, integrator)
+
+- **P2 episodes** (`analysis::episodes`, `worldlab episodes`, one death teller `report/deaths.rs`/`told.rs`, titles
+  unique in a tab and equal across tabs, budgets in `calibration::storytelling`). `worldlab prose` gates on r1/r3/r5:
+  chapter lines sharing a day 72-86% to 0%; sections telling the same death 3-4 to 2; mourner counts differing across
+  surfaces 1 of 4/14/17 to 0; longest roster before 'mourned' 54/88/37 to 0/3/3. Still failing: chips repeated within a
+  section (P1A), long 'broke under strain' runs fill a 'more lines' disclosure, a thief taken as the first actor when
+  the first actor is the witness. C9/C10 findings (r3, 4.6 M events): death, grief, wake-kept, home-inherited,
+  fidelity-breached, affair-discovered, commitment-broken record no causes; 90% of grief and 100% of home-inherited,
+  wake-kept and fidelity-breached events needed the read-side bridge; about 1000 wake-kept per death. By the owner's
+  10% rule SIM-B records the cause edges and folds the wake volume.
+- **P3 lives** (`analysis::highlights`, `biography` rework, `couple`, `felt`; ties tell at most three acts): life story
+  length ~1400 to 593 chars (r3); quantifier-word life lines 48.7% to 0.6%; commonest life line 32% to 4%; weddings
+  told 33/33, 10/10, 35/35; padded lives 22 to 0; recall of the notable 26.8% to 98.4%; storylets over a tenth of
+  lives 3 to 0 (gates retuned per the owner's decision). Unmet: felt clauses cover ~7% of highlights (watch 40%); tie
+  rows name only the other person (needs the act's object recorded); the closing count has noise ('had word of an
+  affair of theirs go round 230 times'). Packet: `docs/story-reading/p3-lives/` (author's own read).
+- **SIM-A** C6 (acts record resolver evidence; `sim/evidence.rs`), C5 (only decided-by kinds take the plan as their
+  reasons; chronicle -11.1%), C11 (unique band titles via an epithet bank; `Group::title`). Formats SAVE 62, RUN 21,
+  PACK 67. Three-seed batch compares: hashes change on every seed; paired differences for crime, karma, Registry,
+  money and funnel rows are zero.
+- **L2B**: `pending.kdl` burned down from 128 kinds to 0 (every field spoken or `unsaid=` with a reason); report and
+  history share one fact wording (`World::fact_words_by`); accusation, wedding, widowing, reconciliation, grief,
+  affair kinds are worded from the record; small-wonder headings read 'The baker whistles back, found by X'.
+  Remaining id-keyed variants: death, refusal, fortune.
+- Disk: worktrees of merged lanes are removed after merging (each is 4-12 GB).
+- Running: P1A, BT2, SIM-B, P4. Next: regenerate refs (`runs/ref17`), P1B after P1A, reader lane, P5.
 
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before

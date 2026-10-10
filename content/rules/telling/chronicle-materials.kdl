@@ -1,21 +1,26 @@
 pack "telling"
 
-sentence "key-taken" "{finder} came away from {loc} with {thing}."
+// The order is the errand the key was fetched for, told when it was struck.
+sentence "key-taken" "{finder} came away from {loc} with {thing}." unsaid="order"
 sentence "harvest-spoiled" "{harvester} wanted {thing} from the fight at {loc}, and the fight ruined what it is taken from."
 sentence "chest-opened" "{opener} found {chest} at {loc} and opened it{?find, taking a {find}}."
 sentence "chest-empty" "{finder} went looking for {chest} at {loc} and found that someone had been there first."
-sentence "book-read" "{reader} read {held} at {loc} and understood it." family="books"
+sentence "book-read" "{reader} read {held} at {loc} and learned {#lessons-learned recipe|recipes} from it." family="books"
 sentence "book-bought" "{buyer} bought {held} from a shop at {loc}." family="books"
-sentence "book-sold" "{seller} sold {held} to {buyer} at {loc}." family="books"
-sentence "book-lent" "{lender} lent {held} to {borrower} at {loc}." family="books"
-sentence "book-returned" "{borrower} gave {held} back to {lender} at {loc}." family="books"
+// The sale is the promise the price was agreed under; the seller, buyer, book and price are what it comes to.
+sentence "book-sold" "{seller} sold {held} to {buyer} at {loc}{?price for {price} col}." unsaid="sale" family="books"
+// The loan is the promise to give the book back, struck when it was lent; the lender, borrower, book and place are all it adds.
+sentence "book-lent" "{lender} lent {held} to {borrower} at {loc}." unsaid="loan" family="books"
+sentence "book-returned" "{borrower} gave {held} back to {lender} at {loc}." unsaid="loan" family="books"
 sentence "book-copied" "{copyist} copied {held} out by hand at {loc}." family="books"
-sentence "book-found" "{finder} came on a copy of {held} at {loc}." family="books"
+sentence "book-found" "{finder} came on a copy of {held} at {loc}{?recovered, lying where its owner had fallen}." family="books"
 sentence "book-lost" "{held} lay where {owner} fell at {loc}, with nobody to carry it out." family="books"
-sentence "lesson-given" "{teacher} taught {pupil} to make {recipe} at {loc}." stakes=400
+// The lesson is the promise the teaching was paid under; the teacher, pupil, recipe and place are all it adds.
+sentence "lesson-given" "{teacher} taught {pupil} to make {recipe} at {loc}." unsaid="lesson" stakes=400
 sentence "last-reader-died" "With {reader} dead, nobody living has read {thing}." stakes=400 family="death"
-sentence "apprenticed" "{master} took {apprentice} as an apprentice in {skill} at {loc}." stakes=400
-sentence "apprentice-graduated" "{apprentice} finished an apprenticeship in {skill} under {master} at {loc}, after {lessons} lessons." stakes=500
-sentence "apprentice-left" "{apprentice} left an apprenticeship in {skill} under {master} after {lessons} lessons." stakes=300
-sentence "apprentice-released" "The apprenticeship of {apprentice} in {skill} under {master} came to an end after {lessons} lessons." stakes=300
+// The term is the promise the apprenticeship was struck under (its length, its fee a lesson), told when it began.
+sentence "apprenticed" "{master} took {apprentice} on as an apprentice in {skill} at {loc}." unsaid="term" stakes=400
+sentence "apprentice-graduated" "{apprentice} finished an apprenticeship in {skill} under {master} at {loc}{?lessons, after {#lessons lesson|lessons}}." unsaid="term" stakes=500
+sentence "apprentice-left" "{apprentice} walked away from an apprenticeship in {skill} under {master} at {loc}{?lessons, after {#lessons lesson|lessons}}{!lessons, before a single lesson had been given}." unsaid="term" stakes=300
+sentence "apprentice-released" "{master} let {apprentice} go from their apprenticeship in {skill} at {loc}{?lessons, after {#lessons lesson|lessons}}{!lessons, before a single lesson had been given}." unsaid="term" stakes=300
 sentence "master-of-pupils" "{master} was known as a master of {skill}, with {pupils} apprentices graduated." stakes=600

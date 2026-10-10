@@ -9,8 +9,6 @@ use a2_content::runtime::ChronicleName;
 use a2_sim::World;
 use a2_sim::state::Life;
 
-/// How long after a death what follows is counted as having followed it.
-const DAYS_AFTER: u32 = 3;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Aftermath {
@@ -32,7 +30,7 @@ impl Aftermath {
 /// The aftermath of one person's death; nothing for one who lives.
 pub fn of(world: &World, content: &Content, dead: PlayerId) -> Option<Aftermath> {
     let Life::Dead { at, event } = world.players[dead.index()].life else { return None; };
-    let until = SimTime(at.0 + DAYS_AFTER * a2_base::time::MINUTES_PER_DAY);
+    let until = SimTime(at.0 + a2_base::calibration::storytelling::AFTERMATH_DAYS * a2_base::time::MINUTES_PER_DAY);
     let after = world.chronicle.partition_point(|recorded| recorded.time < at);
     let mut out = Aftermath::default();
     for recorded in world.chronicle[after..].iter().take_while(|recorded| recorded.time <= until) {

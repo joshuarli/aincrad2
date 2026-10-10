@@ -834,9 +834,11 @@ A kind's sentence (`content/rules/telling/`) says what its event records. The ru
   kind's first number or item count as naming it. An item's `-kind` companion is named by the item.
   Every wording of a kind (`name-2`, `name-3`) must do so, not only the first.
 - **The pending list.** `rules/telling/pending.kdl` has one `pending "kind"` line for each kind not yet
-  held to the rule. Cardinal refuses a kind with an unspoken field that is not pending, and refuses a
+  held to the rule; it is empty now that every kind is held to it, and stays for the next kind that cannot
+  be finished in one change. Cardinal refuses a kind with an unspoken field that is not pending, and refuses a
   pending kind that has none: fix the sentence, then delete the line. `a2-cardinal telling-gaps DIR` lists
-  the pending kinds with the fields each leaves out, and `a2-cardinal build-telling` is the gate.
+  the pending kinds with the fields each leaves out, and `a2-cardinal build-telling` is the gate. A reason for
+  an `unsaid=` is a comment above the sentence (or at the head of the file, when it covers the file).
 - **Tokens.** `{role}` and `{field}` say who or what (an id is said in its pack's words: a place by its name,
   a goal and a career by `goal-<name>` and `career-<name>`, a method by its `says`, a promise by its terms, a fact
   by what it is of, an offer by its storylet's own sentence). `{+field}` is a number without its sign.
@@ -848,13 +850,25 @@ A kind's sentence (`content/rules/telling/`) says what its event records. The ru
 - **Words for ids, in templates.** `promise-<kind>` for each kind of proposal (the tokens each may name are
   `a2_content::telling::PROMISE_TERMS`; a promise reads after "on": "broke their word on a meeting at
   Tolbana by day 12"), `fact-<kind>` for each kind of fact (`{a}` and `{b}` are its arguments), `goal-<name>`,
-  `career-<name>`, and `<kind>-<field>-<n>` for a number field whose values are codes. A pack without one of
-  the first four is refused. A reader never meets `name(args)`, a slug or a bare id.
+  `career-<name>`, and `<kind>-<field>-<n>` for a number field whose values are codes (`run-ended-outcome-3`;
+  `rules/telling/chronicle-numbers.kdl`). A few codes are read from the pack instead of worded: a made part's
+  body part, and a guild event's work, standard, hall or company by name (`World::number_words`). A stress cause
+  and a habit are said in lower case, a stress cause by `stress-cause-<name>` where the pack words it. A pack
+  without one of the first four is refused. A reader never meets `name(args)`, a slug or a bare id.
+- **Retold events.** Some kinds are worded by what the record knows and the event does not hold
+  (`a2_analysis::retelling`): the template is chosen from the record (a grief by what the mourner was to the dead
+  and where they stood, a wedding by dates kept and a spouse lost, a widowing by the length of the marriage,
+  an accusation by the theft it rests on and whose it was, a reconciliation by the accusation it settled,
+  another visit to a small wonder by who found it first). A retold template is a plain template of the pack
+  that names its own tokens; the kind's sentence stays the wording for every event the record does not tell
+  more of. Variety is chosen by such features, never by the event's number. A company of more than six people
+  is said as four names and a count.
 - **Reasons** are the clauses of `reason-*`; a cause that is an earlier event reads as that event's own
   sentence (`reason-cause`), a belief as what it was a belief of (`reason-belief-told`), a promise as its terms
-  (`reason-promise`). A wound whose cause the record does not hold is told with the nearest earlier duel
-  or fight of the same person within the hour and says it is `inferred-cause`; it is a read-side guess that a recorded
-  cause replaces.
+  (`reason-promise`). A wound whose cause the record does not hold is read against the nearest earlier duel
+  or fight of the same person within the hour. The sentence says only whom the wounded one was set against, when
+  a clash between people tells it (`inferred-cause-clash`); `inferred-cause` is the note a page marks as a reading,
+  not a record (`history::inferred_note`). It is a read-side guess that a recorded cause replaces.
 - Rewording a sentence changes the telling pack's fingerprint and never the world pack's.
 
 ## 8. Overlays (A/B experiments)

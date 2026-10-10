@@ -906,10 +906,16 @@ heading to its boss, the Clear Boss priority.
 A `Reason` is a weight and a reference: a consideration, a belief, a memory of a player (`Memory { about,
 slot }`), a commitment, an event (a shock, a death), a trait, a condition the person carries, or how well
 the proposer put a proposal (`Appeal`). The top three by absolute weight are stored on
-every intention and attached to chronicle entries for career changes, goal adoption, achievement and
-abandonment, and refusals. That is what makes `worldlab why` possible without a replay. The full scoring of a
-decision (every career and method candidate, proposal and obligation) is regenerated from the observation on
-demand and stored nowhere (`worldlab trace`).
+every intention. A chronicle entry carries reasons in two ways only. A kind that declares `decided-by` is a
+scored decision, and its entry takes the deciding person's current intention reasons unless its writer supplies
+others (career changes, goal adoption, achievement and abandonment, refusals, and the like). Any other kind
+records explicit evidence that its resolver names and nothing else: a theft records the light-fingered or evil
+nature behind it, a challenge the vanity and the grudge, an affair the temperament for and against and the
+sourest memory of the spouse, a friendship or confidence the sociability and warmest memory, a lent, returned
+or sold book its agreement, a career change the event that put the person in the career left. An act the plan
+did not choose never inherits the plan, so a kind with no evidence has no reasons. That is what makes
+`worldlab why` possible without a replay. The full scoring of a decision (every career and method candidate,
+proposal and obligation) is regenerated from the observation on demand and stored nowhere (`worldlab trace`).
 
 ## 13. Anti-flatness metrics
 

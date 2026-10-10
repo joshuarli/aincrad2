@@ -10,11 +10,21 @@ sentence "bribe-offered" "{briber} offered {witness} {amount} col for their voic
 sentence "bribe-taken" "{witness} took {amount} col from {briber} at {loc}." stakes=700 family="crime" unsaid="promise"
 sentence "bribe-refused" "{witness} refused {briber}'s offer of {amount} col at {loc}." family="crime" unsaid="promise"
 sentence "silence-broken" "{witness} broke the silence {briber} had bought about {what} at {loc}." stakes=400 family="crime" unsaid="promise"
-sentence "accused" "{accuser} accused {accused} at the Registry in {loc}, saying {what}." stakes=400 family="crime" unsaid="weight"
-sentence "posted" "The Registry posted {accused} at {loc}." family="crime"
+sentence "accused" "{accuser} accused {accused} at the Registry in {loc}, saying {what}." unsaid="weight" stakes=400 family="crime"
+// An accusation's weight is a score, told in the posting's consequence and not as a figure.
+sentence "posted" "The Registry posted {accused} at {loc}." unsaid="weight" family="crime"
 sentence "posting-fell" "{answerer}'s evidence overturned the posting against {accused} at {loc}." family="crime"
-sentence "marked" "{person} was marked at {loc}." family="crime"
+sentence "marked" "{person} was marked at {loc} with {mark}." family="crime"
 sentence "penance-done" "{person} completed their penance at {loc}." family="crime"
 sentence "bounty-posted" "{payer} deposited {amount} col for a bounty on {wanted} at {loc}." stakes=700 family="crime"
 sentence "bounty-paid" "{hunter} collected {amount} col for bringing down {wanted} outside town." family="crime"
 sentence "false-witness" "{liar} gave bought testimony for {briber} at {loc}, swearing {what}." stakes=700 family="crime" unsaid="promise"
+
+// An accusation of theft or robbery is told for the theft the record leads back to, and for whom it was: someone else, the accuser
+// themselves, or nobody the record names. Any other deed is told as the deed the accuser said.
+template "accused-theft" { text "{accuser} named {accused} at the Registry in {loc} as the one who had taken {goods} from {victim}." }
+template "accused-theft-own" { text "{accuser} named {accused} at the Registry in {loc} as the one who had taken {goods} from them." }
+template "accused-theft-unowned" { text "{accuser} named {accused} at the Registry in {loc} as the one who had taken {goods}." }
+template "accused-robbery" { text "{accuser} named {accused} at the Registry in {loc} as the one who had threatened {victim} out of {goods}." }
+template "accused-robbery-own" { text "{accuser} named {accused} at the Registry in {loc} as the one who had threatened them out of {goods}." }
+template "accused-deed" { text "{accuser} accused {accused} at the Registry in {loc}, saying they {deed}." }
