@@ -477,10 +477,13 @@ fn affair_of(content:&a2_content::Content,event:&a2_sim::state::ChronicleEvent)-
     event.actors.get(1).map(|lover|(event.value,*lover))
 }
 
-/// Whether a story is thefts and nothing more: nobody was caught, accused or answered for any of them, so nothing followed.
+/// Whether a story is thefts and nothing more of the matter of theft: nobody was caught, accused, posted or paid a bounty for any of
+/// them. What the thief felt afterwards is no answer.
 fn thefts_nobody_answered(tab:&Tab,thread:&Thread)->bool {
     let content=&tab.saved.content;
-    matches!(thread.shape,Shape::Theft {..})&&thread.beats.iter().all(|beat|matches!(content.runtime.chronicle_name(beat.lead_kind),Some(ChronicleName::Stole|ChronicleName::Robbed)))
+    matches!(thread.shape,Shape::Theft {..})&&thread.beats.iter()
+        .filter(|beat|matches!(tab.told.rules.kinds[beat.lead_kind.index()].role,Role::Theft))
+        .all(|beat|matches!(content.runtime.chronicle_name(beat.lead_kind),Some(ChronicleName::Stole|ChronicleName::Robbed)))
 }
 
 /// The front page: the banner of a floor's fall with its cost, the best of the stories as a line each with a link to its card, and the

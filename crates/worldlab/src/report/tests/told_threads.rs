@@ -458,7 +458,7 @@ fn what_the_death_cites_as_how_it_came_is_not_counted_again_among_the_other_thin
 #[test]
 fn the_front_page_tells_an_affair_once_when_both_spouses_broke_the_vow_and_leaves_out_thefts_nobody_answered() {
     // Persons 1 and 2 are married and each broke the vow with person 3, days apart; person 4 stole twice and was never named for it.
-    let mut saved=recorded(&[("fidelity-breached",&[1,3],at(20,9,0)),("fidelity-breached",&[2,3],at(22,9,0)),("stole",&[4],at(3,9,0)),("stole",&[4],at(4,9,0))]);
+    let mut saved=recorded(&[("fidelity-breached",&[1,3],at(20,9,0)),("fidelity-breached",&[2,3],at(22,9,0)),("stole",&[4],at(3,9,0)),("stole",&[4],at(4,9,0)),("nerve-strained",&[4],at(4,9,5))]);
     saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(1),second_spouse:PlayerId(2),began:at(10,9,0),ended:None});
     let told=chaptered(&saved);
     let front=told.iter().find(|chapter|chapter.title=="The front page").expect("an affair makes a front page");
