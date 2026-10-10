@@ -488,7 +488,7 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
             let career=wealthiest.mind.career.as_ref().map(|c|ctok(*c,&readable(&world.content.careers[c.index()].name))).unwrap_or_else(||"no settled profession".into());
             let partners:BTreeSet<_>=world.standing.commitments.iter().filter(|c|c.created_by==wealthiest.id||c.recipient==wealthiest.id).filter(|c|matches!(c.proposal,a2_protocol::Proposal::Exchange{..})).map(|c|if c.created_by==wealthiest.id {c.recipient}else{c.created_by}).collect();
             let (at,held)=match fell {None=>("at the ending".to_owned(),"final profession was"),Some(number)=>(format!("when floor {number} fell"),"profession then was")};
-            work.add(format!("The largest surviving purse belonged to {}, with {} {col} {at}. This player's {held} {}, and the history includes {}, alongside exchange proposals involving {}.",names(saved,&[wealthiest.id]),wealthiest.wallet,career,works::plural(i64::try_from(trades.len()).expect("trades fit"),"purchase, sale or completed trade","purchases, sales and completed trades"),works::plural(i64::try_from(partners.len()).expect("partners fit"),"other player","other players"),col=wtok(Word::Col,"col")),trades.iter().rev().take(2).map(|e|e.id));
+            work.add(format!("The largest surviving purse belonged to {}, with {} {col} {at}. This player's {held} {}, and the history includes {}, alongside exchange proposals involving {}.",names(saved,&[wealthiest.id]),grouped(u64::try_from(i64::from(wealthiest.wallet).max(0)).expect("a purse is not negative")),career,works::plural(i64::try_from(trades.len()).expect("trades fit"),"purchase, sale or completed trade","purchases, sales and completed trades"),works::plural(i64::try_from(partners.len()).expect("partners fit"),"other player","other players"),col=wtok(Word::Col,"col")),trades.iter().rev().take(2).map(|e|e.id));
         }
     }
     records.paragraphs.extend(work.paragraphs);
@@ -497,7 +497,7 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     recognised(tab,scores,a2_story::Chapter::Consequences,&mut stories);
     if consequences.paragraphs.is_empty()&&let Some(last)=deaths.last() {
         consequences.add(match tab.since {
-            None=>format!("By day {}, the chronicle had recorded {} deaths. Its last recorded loss was {} in {}.",last.time.day(),deaths.len(),names(saved,&last.actors),ltok(last.location)),
+            None=>format!("By day {}, the chronicle had recorded {}. Its last recorded loss was {} in {}.",last.time.day(),works::plural(i64::try_from(deaths.len()).expect("deaths fit"),"death","deaths"),names(saved,&last.actors),ltok(last.location)),
             Some(before)=>format!("Between the fall of floor {} and day {}, the chronicle recorded {} death{}. The last was {} in {}.",before.floor,last.time.day(),deaths.len(),if deaths.len()==1 {""} else {"s"},names(saved,&last.actors),ltok(last.location)),
         },[last.id]);
     }

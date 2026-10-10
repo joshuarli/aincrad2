@@ -182,14 +182,16 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
                 chapter.add(fill(tab,"thread-place",&[("{says}",first_sentence)]),[thread.lead]);
             }
         }
-        // The stages: its most notable events in the order they happened, with the stories of the story program that rest on it.
-        let mut ranked:Vec<EventId>=thread.events.clone();ranked.sort_by_key(|id|(std::cmp::Reverse(score(*id)),*id));ranked.truncate(threads::STAGES);
-        // The same thing said again and again is said once, with how often.
+        // The same thing said again and again is said once, with how often: every event of the thread is counted
+        // before the stages are chosen, so that how often does not depend on how many of them made the cut.
         let mut once:Vec<(String,Vec<EventId>)>=Vec::new();
-        for id in &ranked {
+        for id in &thread.events {
             let sentence=said(tab,event(*id));
             match once.iter_mut().find(|(known,_)|*known==sentence) {Some((_,ids))=>ids.push(*id),None=>once.push((sentence,vec![*id]))}
         }
+        // The stages: its most notable things in the order they happened, with the stories of the story program that rest on it.
+        let best=|ids:&[EventId]|ids.iter().map(|id|score(*id)).max().unwrap_or(0);
+        once.sort_by_key(|(_,ids)|(std::cmp::Reverse(best(ids)),ids[0]));once.truncate(threads::STAGES);
         let mut items:Vec<(a2_base::SimTime,EventId,String,Vec<EventId>)>=once.into_iter().map(|(sentence,mut ids)|{
             ids.sort_unstable();
             let first=event(ids[0]);
