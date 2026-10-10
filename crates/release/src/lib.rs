@@ -1,5 +1,7 @@
 //! Validated immutable release artifacts shared by compilers and consumers.
 mod error;
+mod diff;
+pub use diff::{diff, Change, DefinitionChanges, ReleaseDiff};
 mod json;
 mod links;
 mod loader;

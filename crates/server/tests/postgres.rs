@@ -1,0 +1,309 @@
+//! These drills use the compiled release and real database explicitly supplied by the operator.
+use std::io::{BufRead, BufReader, Write};
+use std::path::PathBuf;
+use std::process::{Command as Process, Stdio};
+use std::sync::atomic::{AtomicU32, Ordering};
+use a2_base::ids::PlayerId;
+use a2_base::SimTime;
+use a2_protocol::{Action, Turn};
+use a2_runtime::{AuthorityGeneration, SimInstant};
+use a2_server::{Command, Intent, PublicationPayload, RealmWriter, ReceiptState, Store};
+static NEXT:AtomicU32=AtomicU32::new(0);
+fn fixture()->(String,String,PathBuf) {
+    let url=std::env::var("A2_SERVER_TEST_DATABASE").expect("set A2_SERVER_TEST_DATABASE to a disposable local PostgreSQL database");
+    let release=PathBuf::from(std::env::var("A2_SERVER_TEST_RELEASE").expect("set A2_SERVER_TEST_RELEASE to a compiled release directory"));
+    let realm=format!("test-{}-{}",std::process::id(),NEXT.fetch_add(1,Ordering::SeqCst));
+    let mut store=Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap();store.migrate().unwrap();store.initialize(&realm,&release,17).unwrap();
+    (url,realm,release)
+}
+fn command(at:u32,generation:AuthorityGeneration,opportunity:u32)->Vec<u8> {
+    a2_release::canonical_json(&Command{actor:PlayerId(0),generation,not_before:SimTime(at).into(),expires:None,intent:Intent::Act{opportunity,turn:Turn{acts:vec![],action:Action::Wait{minutes:2}}}}).unwrap()
+}
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn durable_dedupe_conflicts_receipts_outbox_replay_and_revoke() {
+    let (url,realm,_)=fixture();
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();
+    let generation=writer.control("alice",PlayerId(0),true).unwrap();
+    let mut ingress=Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap();
+    let payload=command(10,generation,u32::MAX);
+    let first=ingress.submit(&realm,"alice","request1",&payload).unwrap();assert_eq!(first.state,ReceiptState::Received);
+    let value:serde_json::Value=serde_json::from_slice(&payload).unwrap();let differently_spaced=serde_json::to_vec_pretty(&value).unwrap();
+    assert_eq!(ingress.submit(&realm,"alice","request1",&differently_spaced).unwrap().state,ReceiptState::Received);
+    assert!(ingress.submit(&realm,"alice","request1",&command(11,generation,u32::MAX)).unwrap_err().contains("conflict"));
+    writer.advance(SimInstant::ZERO).unwrap();
+    assert_eq!(ingress.receipt(&realm,"alice","request1").unwrap().state,ReceiptState::Accepted);
+    writer.control("alice",PlayerId(0),false).unwrap();
+    writer.advance(SimTime(10).into()).unwrap();
+    assert_eq!(ingress.receipt(&realm,"alice","request1").unwrap().state,ReceiptState::Rejected);
+    let digest=writer.digest().unwrap();let position=writer.position();
+    drop(writer);
+    let recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();
+    assert_eq!(recovered.digest().unwrap(),digest);assert_eq!(recovered.position(),position);assert_eq!(recovered.now().unwrap(),SimTime(10).into());
+    assert_eq!(ingress.submit(&realm,"alice","request1",&payload).unwrap().state,ReceiptState::Rejected);
+    assert!(ingress.submit(&realm,"alice","request1",&command(11,generation,u32::MAX)).unwrap_err().contains("conflict"));
+    assert!(ingress.receipt(&realm,"bob","request1").is_err());
+    let events=ingress.events(&realm,"alice",64).unwrap();assert!(!events.is_empty());
+    assert_eq!(events[0].id,ingress.events(&realm,"alice",64).unwrap()[0].id);
+    let fields:Vec<_>=events[0].id.split(':').collect();ingress.acknowledge(&realm,"alice",fields[1].parse().unwrap(),fields[2].parse().unwrap()).unwrap();
+    assert!(ingress.events(&realm,"alice",64).unwrap().iter().all(|event|event.id!=events[0].id));
+    assert!(ingress.events_since(&realm,"alice",0,-1,64).unwrap().iter().any(|event|event.id==events[0].id));
+    assert!(ingress.submit(&realm,"alice","after-revoke",&payload).is_err());
+}
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn old_writer_process_is_fenced_while_it_remains_alive() {
+    let (url,realm,_)=fixture();
+    let mut old=Process::new(env!("CARGO_BIN_EXE_a2-server")).args(["writer",&url,&realm]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut output=BufReader::new(old.stdout.take().unwrap());let mut line=String::new();output.read_line(&mut line).unwrap();assert!(line.contains("ready"));
+    let new=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();assert!(old.try_wait().unwrap().is_none());
+    writeln!(old.stdin.as_mut().unwrap(),"advance 1").unwrap();
+    line.clear();output.read_line(&mut line).unwrap();assert!(line.contains("fenced"),"{line}");
+    assert!(!old.wait().unwrap().success());assert_eq!(new.now().unwrap(),SimInstant::ZERO);
+}
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn terminated_process_restores_committed_head_without_wall_catchup() {
+    let (url,realm,_)=fixture();
+    let mut process=Process::new(env!("CARGO_BIN_EXE_a2-server")).args(["writer",&url,&realm]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let mut output=BufReader::new(process.stdout.take().unwrap());let mut line=String::new();output.read_line(&mut line).unwrap();assert!(line.contains("ready"));
+    writeln!(process.stdin.as_mut().unwrap(),"advance 2").unwrap();line.clear();output.read_line(&mut line).unwrap();assert!(line.contains("ok"),"{line}");
+    let mut store=Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap();let head=store.health(&realm).unwrap();
+    process.kill().unwrap();assert!(!process.wait().unwrap().success());
+    let recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();assert_eq!(recovered.now().unwrap(),head.horizon);assert_eq!(recovered.position().to_string(),head.position);
+}
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn failed_transaction_quarantines_speculative_session_and_replays_original_head() {
+    let (url,realm,_)=fixture();
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();let digest=writer.digest().unwrap();
+    let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    database.batch_execute("CREATE OR REPLACE FUNCTION reject_test_batch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected journal failure'; END $$;").unwrap();
+    let trigger=format!("CREATE TRIGGER reject_batch_{} BEFORE INSERT ON journal_batches FOR EACH ROW WHEN (NEW.realm = '{}') EXECUTE FUNCTION reject_test_batch()",std::process::id(),realm);
+    database.batch_execute(&trigger).unwrap();
+    assert!(writer.advance(SimTime(1).into()).unwrap_err().contains("injected journal failure"));
+    assert!(writer.digest().unwrap_err().contains("recovery"));assert!(writer.resume().is_err());
+    database.batch_execute(&format!("DROP TRIGGER reject_batch_{} ON journal_batches",std::process::id())).unwrap();
+    let recovered=RealmWriter::take_over(Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();assert_eq!(recovered.digest().unwrap(),digest);assert_eq!(recovered.position(),0);
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn lost_database_commit_acknowledgement_reconciles_the_committed_batch_once() {
+    use std::io::{Read, Write};
+    use std::net::{Shutdown,TcpListener,TcpStream};
+    use std::sync::{Arc,atomic::AtomicBool};
+    let (url,realm,_)=fixture();
+    let config:postgres::Config=url.parse().unwrap();
+    let host=match &config.get_hosts()[0] {postgres::config::Host::Tcp(host)=>host.clone(),_=>panic!("network fault drill requires TCP local PostgreSQL")};
+    let port=config.get_ports().first().copied().unwrap_or(5432);
+    let listener=TcpListener::bind("127.0.0.1:0").unwrap();let proxy_port=listener.local_addr().unwrap().port();
+    let drop_ack=Arc::new(AtomicBool::new(false));let control=drop_ack.clone();
+    let proxy=std::thread::spawn(move|| {
+        let (mut caller,_)=listener.accept().unwrap();let mut backend=TcpStream::connect((host.as_str(),port)).unwrap();
+        let mut request=caller.try_clone().unwrap();let mut upstream=backend.try_clone().unwrap();
+        let sender=std::thread::spawn(move|| {let _=std::io::copy(&mut request,&mut upstream);});
+        loop {
+            let mut header=[0u8;5];if backend.read_exact(&mut header).is_err(){break;}
+            let length=u32::from_be_bytes(header[1..].try_into().unwrap());assert!((4..=16*1024*1024).contains(&length));
+            let mut payload=vec![0u8;(length-4) as usize];backend.read_exact(&mut payload).unwrap();
+            if header[0]==b'C' && payload==b"COMMIT\0" && control.load(Ordering::SeqCst) {
+                // PostgreSQL has committed. Drop its actual protocol acknowledgement,
+                // making the synchronous client's COMMIT outcome uncertain.
+                backend.shutdown(Shutdown::Both).unwrap();caller.shutdown(Shutdown::Both).unwrap();break;
+            }
+            if caller.write_all(&header).and_then(|()|caller.write_all(&payload)).is_err(){break;}
+        }
+        let _=backend.shutdown(Shutdown::Both);let _=caller.shutdown(Shutdown::Both);sender.join().unwrap();
+    });
+    let proxy_url=format!("host=127.0.0.1 port={} user={} dbname={}",proxy_port,config.get_user().unwrap(),config.get_dbname().unwrap_or("postgres"));
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&proxy_url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap(),&realm).unwrap();
+    let position=writer.position();drop_ack.store(true,Ordering::SeqCst);
+    assert!(writer.advance(SimTime(1).into()).unwrap_err().contains("uncertain"));assert!(writer.digest().is_err());
+    drop(writer);proxy.join().unwrap();
+    let mut store=Store::connect_nominated_build(&url,std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"))).unwrap();assert_eq!(store.health(&realm).unwrap().position,(position+1).to_string());
+    let mut restored=RealmWriter::take_over(store,&realm).unwrap();assert_eq!(restored.position(),position+1);assert_eq!(restored.now().unwrap(),SimTime(1).into());
+    restored.advance(SimTime(1).into()).unwrap();assert_eq!(restored.position(),position+2);
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn authoritative_transaction_failpoints_leave_receipts_head_and_outbox_atomic() {
+    for (table,operation) in [("journal_batches","INSERT"),("realm_head","UPDATE"),("command_requests","UPDATE"),("outbox","INSERT")] {
+        let (url,realm,_)=fixture();
+        let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+        let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+        let generation=writer.control("alice",PlayerId(0),true).unwrap();let digest=writer.digest().unwrap();let position=writer.position();
+        let mut ingress=Store::connect_nominated_build(&url,binary).unwrap();let existing_events=ingress.events(&realm,"alice",64).unwrap().len();ingress.submit(&realm,"alice","atomic",&command(10,generation,u32::MAX)).unwrap();
+        let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+        database.batch_execute("CREATE OR REPLACE FUNCTION reject_test_batch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected transaction failure'; END $$;").unwrap();
+        let name=format!("fail_{}_{}",std::process::id(),NEXT.fetch_add(1,Ordering::SeqCst));
+        database.batch_execute(&format!("CREATE TRIGGER {name} BEFORE {operation} ON {table} FOR EACH ROW WHEN (NEW.realm = '{realm}') EXECUTE FUNCTION reject_test_batch()")).unwrap();
+        assert!(writer.advance(SimInstant::ZERO).is_err(),"{table}");assert!(writer.digest().is_err(),"{table}");
+        database.batch_execute(&format!("DROP TRIGGER {name} ON {table}")).unwrap();
+        assert_eq!(ingress.health(&realm).unwrap().position,position.to_string(),"{table}");
+        assert_eq!(ingress.receipt(&realm,"alice","atomic").unwrap().state,ReceiptState::Received,"{table}");assert_eq!(ingress.events(&realm,"alice",64).unwrap().len(),existing_events,"{table}");
+        let restored=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();assert_eq!(restored.digest().unwrap(),digest,"{table}");
+    }
+}
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn checkpoint_write_failure_and_missing_journal_fail_closed() {
+    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+    writer.advance(SimTime(1).into()).unwrap();let digest=writer.digest().unwrap();
+    let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    let before:i64=database.query_one("SELECT checkpoint FROM realm_head WHERE realm=$1",&[&realm]).unwrap().get(0);
+    database.batch_execute("CREATE OR REPLACE FUNCTION reject_test_checkpoint() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected checkpoint write failure'; END $$;").unwrap();
+    let name=format!("checkpoint_fail_{}",std::process::id());
+    database.batch_execute(&format!("CREATE TRIGGER {name} BEFORE INSERT ON checkpoints FOR EACH ROW WHEN (NEW.realm = '{realm}') EXECUTE FUNCTION reject_test_checkpoint()")).unwrap();
+    assert!(writer.checkpoint().unwrap_err().contains("checkpoint write failure"));assert_eq!(writer.digest().unwrap(),digest);
+    database.batch_execute(&format!("DROP TRIGGER {name} ON checkpoints")).unwrap();
+    assert_eq!(database.query_one("SELECT checkpoint FROM realm_head WHERE realm=$1",&[&realm]).unwrap().get::<_,i64>(0),before);
+    database.execute("DELETE FROM journal_batches WHERE realm=$1 AND position=1",&[&realm]).unwrap();
+    let error=match RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm) {Ok(_)=>panic!("missing journal unexpectedly recovered"),Err(error)=>error};assert!(error.contains("missing journal"),"{error}");
+    let mut store=Store::connect_nominated_build(&url,binary).unwrap();assert_eq!(store.health(&realm).unwrap().mode,"recovering");
+}
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn corrupt_checkpoint_and_wrong_runtime_build_refuse_readiness() {
+    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    database.execute("UPDATE checkpoints SET snapshot_digest=$2 WHERE realm=$1",&[&realm,&vec![0u8;32]]).unwrap();
+    let error=match RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm) {Ok(_)=>panic!("corrupt checkpoint recovered"),Err(error)=>error};assert!(error.contains("checkpoint byte digest mismatch"),"{error}");
+    let (_,other,_)=fixture();let bogus="0".repeat(64);
+    database.execute("INSERT INTO runtime_builds (build_id,engine_identity,executable_path) VALUES ($1,'test','missing-server') ON CONFLICT DO NOTHING",&[&bogus]).unwrap();
+    database.execute("UPDATE realm_head SET runtime_build_id=$2 WHERE realm=$1",&[&other,&bogus]).unwrap();
+    let error=match RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&other) {Ok(_)=>panic!("different build recovered"),Err(error)=>error};assert!(error.contains("runtime build mismatch"),"{error}");
+    let (_,projection_realm,_)=fixture();
+    database.execute("INSERT INTO control_grants (realm,actor,principal,generation,active) VALUES ($1,4294967295,'alice',1,true)",&[&projection_realm]).unwrap();
+    let error=match RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&projection_realm) {Ok(_)=>panic!("corrupt projection authority unexpectedly ready"),Err(error)=>error};assert!(error.contains("unknown actor"),"{error}");
+    let mut store=Store::connect_nominated_build(&url,binary).unwrap();assert_eq!(store.health(&projection_realm).unwrap().mode,"recovering");
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn queue_backpressure_and_drain_preserve_future_accepted_positions() {
+    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+    let generation=writer.control("alice",PlayerId(0),true).unwrap();
+    let payload=command(1000,generation,u32::MAX);let digest=a2_release::Digest::of(&payload).bytes().to_vec();
+    let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    database.execute("INSERT INTO command_requests (realm,principal,request_id,payload_digest,payload,state) SELECT $1,'alice','load-'||number,$2,$3,'received' FROM generate_series(1::bigint,$4) number",&[&realm,&digest,&payload,&a2_server::MAX_PENDING]).unwrap();
+    let mut ingress=Store::connect_nominated_build(&url,binary).unwrap();
+    assert!(ingress.submit(&realm,"alice","overflow",&payload).unwrap_err().contains("full"));
+    assert_eq!(ingress.submit(&realm,"alice","load-1",&payload).unwrap().state,ReceiptState::Received);
+    writer.drain().unwrap();assert_eq!(ingress.health(&realm).unwrap().mode,"paused");assert_eq!(ingress.health(&realm).unwrap().pending,a2_server::MAX_PENDING);
+    assert_eq!(ingress.receipt(&realm,"alice","load-1").unwrap().state,ReceiptState::Accepted);
+    let digest=writer.digest().unwrap();let restored=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();assert_eq!(restored.digest().unwrap(),digest);assert_eq!(restored.now().unwrap(),SimInstant::ZERO);
+    assert_eq!(ingress.health(&realm).unwrap().mode,"paused");
+}
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn expired_admission_and_superseded_intention_are_terminal_receipts() {
+    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();let generation=writer.control("alice",PlayerId(0),true).unwrap();let mut ingress=Store::connect_nominated_build(&url,binary).unwrap();
+    let mut expired:serde_json::Value=serde_json::from_slice(&command(10,generation,u32::MAX)).unwrap();expired["expires"]=serde_json::to_value(SimInstant::ZERO).unwrap();
+    ingress.submit(&realm,"alice","expired",&serde_json::to_vec(&expired).unwrap()).unwrap();writer.advance(SimInstant::ZERO).unwrap();assert_eq!(ingress.receipt(&realm,"alice","expired").unwrap().state,ReceiptState::Expired);
+    let slot=writer.opportunities("alice",PlayerId(0),generation).unwrap().into_iter().find(|slot|slot.cutoff>SimInstant::ZERO).expect("external fallback schedules a future opportunity");
+    let payload=command(0,generation,slot.id);
+    ingress.submit(&realm,"alice","old-intention",&payload).unwrap();writer.advance(SimInstant::ZERO).unwrap();assert_eq!(ingress.receipt(&realm,"alice","old-intention").unwrap().state,ReceiptState::Accepted);
+    ingress.submit(&realm,"alice","new-intention",&payload).unwrap();writer.advance(SimInstant::ZERO).unwrap();assert_eq!(ingress.receipt(&realm,"alice","old-intention").unwrap().state,ReceiptState::Superseded);
+    writer.advance(slot.cutoff).unwrap();assert_eq!(ingress.receipt(&realm,"alice","new-intention").unwrap().state,ReceiptState::Applied);
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn missing_release_archive_reports_required_identity_and_path() {
+    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    let row=database.query_one("SELECT r.release_id,r.artifact_path FROM realm_head h JOIN releases r USING(release_id) WHERE h.realm=$1",&[&realm]).unwrap();let release_id:String=row.get(0);let original:String=row.get(1);
+    let missing=format!("/tmp/aincrad2-deliberately-missing-{}",realm);
+    database.execute("UPDATE releases SET artifact_path=$2 WHERE release_id=$1",&[&release_id,&missing]).unwrap();
+    let result=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm);
+    database.execute("UPDATE releases SET artifact_path=$2 WHERE release_id=$1",&[&release_id,&original]).unwrap();
+    let error=match result {Ok(_)=>panic!("missing archive unexpectedly recovered"),Err(error)=>error};
+    assert!(error.contains("archived release")&&error.contains(&release_id)&&error.contains(&missing),"{error}");
+    let mut store=Store::connect_nominated_build(&url,binary).unwrap();assert_eq!(store.health(&realm).unwrap().mode,"recovering");
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn durable_ingress_and_transaction_start_connection_failure_reconcile_safely() {
+    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    assert!(url.starts_with("postgres://")||url.starts_with("postgresql://"),"this drill requires a PostgreSQL URL");
+    let tag=format!("a2-drill-{}",realm);let tagged=format!("{}{}application_name={}",url,if url.contains('?'){"&"}else{"?"},tag);
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&tagged,binary).unwrap(),&realm).unwrap();let generation=writer.control("alice",PlayerId(0),true).unwrap();let digest=writer.digest().unwrap();let position=writer.position();
+    let mut ingress=Store::connect_nominated_build(&url,binary).unwrap();let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    database.batch_execute("CREATE OR REPLACE FUNCTION reject_test_ingress() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected ingress write failure'; END $$;").unwrap();
+    let name=format!("ingress_fail_{}",std::process::id());
+    database.batch_execute(&format!("CREATE TRIGGER {name} BEFORE INSERT ON command_requests FOR EACH ROW WHEN (NEW.realm = '{realm}') EXECUTE FUNCTION reject_test_ingress()")).unwrap();
+    let payload=command(10,generation,u32::MAX);assert!(ingress.submit(&realm,"alice","retry",&payload).unwrap_err().contains("ingress write failure"));assert!(ingress.receipt(&realm,"alice","retry").is_err());
+    database.batch_execute(&format!("DROP TRIGGER {name} ON command_requests")).unwrap();assert_eq!(ingress.submit(&realm,"alice","retry",&payload).unwrap().state,ReceiptState::Received);
+    let pid:i32=database.query_one("SELECT pid FROM pg_stat_activity WHERE application_name=$1",&[&tag]).unwrap().get(0);assert!(database.query_one("SELECT pg_terminate_backend($1)",&[&pid]).unwrap().get::<_,bool>(0));
+    assert!(writer.advance(SimInstant::ZERO).is_err());assert!(writer.digest().is_err());
+    let restored=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();assert_eq!(restored.position(),position);assert_eq!(restored.digest().unwrap(),digest);assert_eq!(ingress.receipt(&realm,"alice","retry").unwrap().state,ReceiptState::Received);
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn slow_database_pacing_records_pause_and_stops_instead_of_catching_up() {
+    use std::time::{Duration,Instant};
+    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    database.batch_execute("CREATE OR REPLACE FUNCTION delay_test_journal() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.4); RETURN NEW; END $$;").unwrap();let name=format!("delay_{}",std::process::id());
+    database.batch_execute(&format!("CREATE TRIGGER {name} BEFORE INSERT ON journal_batches FOR EACH ROW WHEN (NEW.realm = '{realm}') EXECUTE FUNCTION delay_test_journal()")).unwrap();
+    let mut process=Process::new(binary).args(["serve",&url,&realm,"250"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut output=BufReader::new(process.stdout.take().unwrap());let mut line=String::new();output.read_line(&mut line).unwrap();assert!(line.contains("ready"),"{line}");
+    let deadline=Instant::now()+Duration::from_secs(10);let mut status=None;
+    while Instant::now()<deadline {status=process.try_wait().unwrap();if status.is_some(){break;}std::thread::sleep(Duration::from_millis(10));}
+    if status.is_none(){process.kill().unwrap();process.wait().unwrap();}
+    database.batch_execute(&format!("DROP TRIGGER {name} ON journal_batches")).unwrap();
+    assert!(status.is_some(),"paced process did not stop under stalled persistence");assert!(!status.unwrap().success());
+    let mut error=String::new();use std::io::Read;process.stderr.take().unwrap().read_to_string(&mut error).unwrap();assert!(error.contains("pacing lag"),"{error}");
+    let mut store=Store::connect_nominated_build(&url,binary).unwrap();let health=store.health(&realm).unwrap();assert_eq!(health.mode,"paused");assert!(health.horizon<SimTime(1).into());
+    let recovered=RealmWriter::take_over(store,&realm).unwrap();assert_eq!(recovered.now().unwrap(),health.horizon);
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn autonomous_progress_publishes_only_authorized_committed_projection_references() {
+    let (url,realm,_)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();let generation=writer.control("alice",PlayerId(0),true).unwrap();
+    for publication in writer.publications().unwrap(){writer.acknowledge_publication(&publication).unwrap();}
+    let before=writer.observe("alice",PlayerId(0),generation).unwrap().clone();
+    writer.advance(SimTime(1).into()).unwrap();assert_ne!(writer.observe("alice",PlayerId(0),generation).unwrap(),&before);
+    let position=writer.position();let digest=writer.digest().unwrap();drop(writer);
+    let mut store=Store::connect_nominated_build(&url,binary).unwrap();
+    let events=store.events(&realm,"alice",64).unwrap();assert_eq!(events.len(),1);
+    match &events[0].payload {PublicationPayload::ProjectionRef{actor,generation:recorded,position:recorded_position,..}=>{assert_eq!(*actor,PlayerId(0));assert_eq!(*recorded,generation);assert_eq!(*recorded_position,position.to_string());},other=>panic!("expected projection reference, got {other:?}")}
+    assert!(store.events_since(&realm,"bob",0,-1,64).unwrap().is_empty());
+    let mut restored=RealmWriter::take_over(store,&realm).unwrap();assert_eq!(restored.digest().unwrap(),digest);
+    assert_eq!(restored.publications().unwrap()[0].event.id,events[0].id);
+    let payload=serde_json::to_value(&events[0].payload).unwrap();let fields=payload["projection-ref"].as_object().unwrap();assert_eq!(fields.len(),4);assert!(fields.contains_key("actor")&&fields.contains_key("generation")&&fields.contains_key("position")&&fields.contains_key("release"));
+}
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and compiled release"]
+fn delayed_received_input_cannot_backdate_a_cutoff_and_recorded_trace_matches_virtual_host() {
+    use a2_runtime::{GameSession,NormalizedInput};
+    #[derive(serde::Deserialize)] struct RecordedBatch {inputs:Vec<NormalizedInput>,through:SimInstant,budget:u32}
+    let (url,realm,release_path)=fixture();let binary=std::path::Path::new(env!("CARGO_BIN_EXE_a2-server"));
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();let generation=writer.control("alice",PlayerId(0),true).unwrap();
+    let opportunity=writer.opportunities("alice",PlayerId(0),generation).unwrap().into_iter().next().expect("external actor has a decision opportunity");
+    let before_cutoff=if opportunity.cutoff.subminute_millis>0 {SimInstant::new(opportunity.cutoff.minute,opportunity.cutoff.subminute_millis-1).unwrap()}else{SimInstant::new(SimTime(opportunity.cutoff.minute.0.checked_sub(1).expect("future cutoff")),59_999).unwrap()};
+    while writer.now().unwrap()<before_cutoff {let next=writer.now().unwrap().checked_add_millis(60_000).unwrap().min(before_cutoff);writer.advance(next).unwrap();}
+    let mut ingress=Store::connect_nominated_build(&url,binary).unwrap();let body=command(0,generation,opportunity.id);assert_eq!(ingress.submit(&realm,"alice","delayed",&body).unwrap().state,ReceiptState::Received);
+    let mut expires:serde_json::Value=serde_json::from_slice(&body).unwrap();expires["expires"]=serde_json::to_value(opportunity.cutoff).unwrap();
+    assert_eq!(ingress.submit(&realm,"alice","expired-delayed",&serde_json::to_vec(&expires).unwrap()).unwrap().state,ReceiptState::Received);
+    let after_cutoff=opportunity.cutoff.checked_add_millis(1).unwrap();writer.advance(after_cutoff).unwrap();assert_eq!(ingress.receipt(&realm,"alice","delayed").unwrap().state,ReceiptState::Rejected);
+    assert_eq!(ingress.receipt(&realm,"alice","expired-delayed").unwrap().state,ReceiptState::Expired);
+    let release=a2_release::load(&release_path,&a2_release::EngineDescriptor::current()).unwrap();let mut virtual_host=GameSession::new(a2_sim::World::new_shared(release.packs().content().clone(),release.packs().battle().clone(),17).told_in(release.packs().telling().clone()));
+    let mut database=postgres::Client::connect(&url,postgres::NoTls).unwrap();
+    let mut assigned=None;
+    for row in database.query("SELECT payload,execution_digest FROM journal_batches WHERE realm=$1 ORDER BY position",&[&realm]).unwrap() {
+        let batch:RecordedBatch=postcard::from_bytes(&row.get::<_,Vec<u8>>(0)).unwrap();assert!(batch.budget>0);
+        for input in batch.inputs {if let a2_runtime::SessionInput::Act{..}=&input.input {assigned=Some(input.at);}virtual_host.submit_normalized(input).unwrap();}
+        loop {let result=virtual_host.advance_through(batch.through,1).unwrap();if !result.more_due{break;}}
+        assert_eq!(virtual_host.digest().as_slice(),row.get::<_,Vec<u8>>(1));
+    }
+    assert_eq!(assigned,Some(after_cutoff));assert_eq!(virtual_host.digest(),writer.digest().unwrap());
+}

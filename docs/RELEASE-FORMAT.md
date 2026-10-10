@@ -96,8 +96,9 @@ Dirty-source artifacts remain laboratory artifacts; this format supplies no
 production qualification or publisher trust.
 
 The recipe digest is BLAKE3 of canonical `BuildInputs` JSON.
-`EffectiveCalibration` contains `format`, `calibration_digest`,
-`calibration_identity_hex`, `calibration_description`, world and battle fingerprints, effective `players`,
+`EffectiveCalibration` format 2 contains `format`, `calibration_digest`,
+`calibration_identity_hex`, `calibration_description`, the required complete typed
+`profile` and its domain-separated `profile_digest`, world and battle fingerprints, effective `players`,
 and ordered effective `floors`. The hexadecimal identity records all bytes
 returned by the selected `Calibration::identity_bytes()`, including every
 selected calibration control. Its digest must match the recipe and its
@@ -155,7 +156,8 @@ still requires recorded parity evidence; source identity is not proof of it.
 Source archives without Git remain describable. Commit and dirty status are
 supplementary build provenance, not the semantics digest.
 
-Engine contract 1 uses `checked-u32-minutes-v1`. Authoritative loading compares
+Engine contract 1 uses `checked-u32-minutes-subminute-millis-v2`: checked minute
+arithmetic and a validated fraction below 60,000 milliseconds. Authoritative loading compares
 the complete descriptor, including causal features and time contract, with
 the host. Matching pack formats alone never establish matching engines.
 The actual runtime executable digest remains a separate run-metadata field.

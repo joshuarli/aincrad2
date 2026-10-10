@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "parent_digest": "7d22df75396ad3ee98a70f5339a30d118fe6141ecd76626352bbe81b00132b4f",
+  "maximum_candidates": 3,
+  "axes": [
+    {
+      "key": "controls.world_physics.treatment_min_time_share",
+      "values": [
+        0,
+        500,
+        1000
+      ]
+    }
+  ]
+}

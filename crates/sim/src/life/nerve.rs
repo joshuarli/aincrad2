@@ -19,6 +19,14 @@ pub struct KeptWake {pub dead:PlayerId,pub night:u32,pub event:EventId}
 pub struct Course {pub support_available:bool,pub losses:Vec<a2_protocol::LossStatus>,pub background_loss_until:u32,pub armed:u8,pub highest:u8,pub breaks:[u16;5],pub holds:[u16;5],pub recent:Vec<LedgerLine>,pub marks:Vec<MarkGrade>,pub reprieve_until:SimTime,pub poor_sleep_until:u32,pub no_rest_until:SimTime,pub unfed_until:u32,pub next_grade_loss:bool,pub drink_return:u16,pub bathed_day:Option<u32>,pub confided_day:Option<u32>,pub light_until:SimTime,pub dungeon_strain_remainder:u16,pub collapse_until:u32,pub wandering_until:u32,pub ignored_by:Option<PlayerId>,pub asked_turnback:bool,pub light_from:SimTime,pub fire_until:SimTime,pub wakes:Vec<KeptWake>}
 impl Default for Course {fn default()->Self {Self {support_available:true,losses:Vec::new(),background_loss_until:0,armed:31,highest:0,breaks:[0;5],holds:[0;5],recent:Vec::new(),marks:Vec::new(),reprieve_until:SimTime(0),poor_sleep_until:0,no_rest_until:SimTime::ZERO,unfed_until:0,next_grade_loss:false,drink_return:0,bathed_day:None,confided_day:None,light_until:SimTime(0),dungeon_strain_remainder:0,collapse_until:0,wandering_until:0,ignored_by:None,asked_turnback:false,light_from:SimTime(0),fire_until:SimTime(0),wakes:Vec::new()}}}
 impl World {
+    /// Bindings remain present during publication, so a cause sent to another fight
+    /// uses the current causal frontier rather than that recipient's earlier engine tick.
+    pub(crate) fn encounter_felt_stress(&mut self,player:PlayerId,delta:i32,cause:Option<StressCauseId>,source:Option<EventId>)->bool {
+        let Some(binding)=self.encounter_owners.get(player.index()).copied().flatten().filter(|binding|!binding.terminal) else {return false;};
+        let at=self.encounter_owners.iter().flatten().map(|owner|owner.instant).max().unwrap_or(binding.instant).max(self.time.into());
+        if delta!=0 {self.encounter_boundaries.push(crate::encounters::PendingBoundary {id:binding.id,at,event:a2_battle::engine::BoundaryEvent::FeltStress {actor:binding.actor,delta},cause,source});}
+        true
+    }
     pub fn nerve_threshold(&self,id:PlayerId,level:usize)->u16 {let base=i32::from(self.content.nerve.levels[level].at);u16::try_from(self.stat(id,Stat::Steadiness,base).clamp(1,100)).expect("threshold fits")}
     // Pack masks omit sources whose steadiness reduction only adds zero.
     // Kept sources retain their order and ordinary checked arithmetic.
@@ -31,7 +39,7 @@ impl World {
     }
     pub fn ease_nerve(&mut self,id:PlayerId,amount:u16) {self.ease_nerve_from(id,amount,None);}
     pub fn ease_nerve_from(&mut self,id:PlayerId,amount:u16,source:Option<StressCauseId>) {self.ease_nerve_caused(id,amount,source,None);}
-    pub(crate) fn ease_nerve_caused(&mut self,id:PlayerId,amount:u16,source:Option<StressCauseId>,event:Option<EventId>) {let before=self.players[id.index()].nerve.stress;self.players[id.index()].nerve.stress=before.saturating_sub(amount);self.nerve_changed_caused(id,before,source,event);if self.content.nerve.levels.len()==5 {self.settle_nerve(id);}}
+    pub(crate) fn ease_nerve_caused(&mut self,id:PlayerId,amount:u16,source:Option<StressCauseId>,event:Option<EventId>) {if self.encounter_felt_stress(id,-i32::from(amount),source,event) {return;}let before=self.players[id.index()].nerve.stress;self.players[id.index()].nerve.stress=before.saturating_sub(amount);self.nerve_changed_caused(id,before,source,event);if self.content.nerve.levels.len()==5 {self.settle_nerve(id);}}
     pub(crate) fn nerve_changed(&mut self,id:PlayerId,before:u16,cause:Option<StressCauseId>) {self.nerve_changed_caused(id,before,cause,None);}
     pub(crate) fn nerve_changed_caused(&mut self,id:PlayerId,before:u16,cause:Option<StressCauseId>,event:Option<EventId>) {
         let after=self.players[id.index()].nerve.stress;

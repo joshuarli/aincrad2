@@ -2,9 +2,9 @@
 
 **Implementation campaign • 9 October 2026**  
 **Suggested repository path:** `docs/RELEASE-RUNTIME-CAMPAIGN.md`  
-**Status:** M1 implementation is in progress; focused checks are recorded in
-[docs/RELEASE-M1-EVIDENCE.md](docs/RELEASE-M1-EVIDENCE.md). Final isolated acceptance
-and the retained CI gate remain pending; no milestone is claimed complete.
+**Status:** M1 approved by the owner on 10 October 2026. M2–M5 engineering work
+is complete; inherited qualification failures and bounded evidence are recorded in
+[aincrad2-release-runtime-campaign-status.md](aincrad2-release-runtime-campaign-status.md).
 **Source baseline inspected:** `joshuarli/aincrad2` at `5a59259bd14e566cab0d23b0555ed4c6edcdf52e`.  
 **First deliverable:** a first-class, immutable aincrad2 release artifact that Worldlab can consume without an authoring tree.
 

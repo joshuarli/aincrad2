@@ -16,10 +16,41 @@ use crate::tuning_trace::{TuningEvent,SkillLearningSource,EpisodeEnd};
 
 // Inventory and beliefs retain the player's sorted unique key order, so frozen
 // lookups use contiguous storage without changing loot or learned-fact ordering.
-struct EpisodeBefore {id:PlayerId,event_start:usize,col:u32,xp:u32,level:u8,inventory:Vec<(ItemKindId,u16)>,beliefs:Vec<(FactKey,i32)>}
+#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
+pub(crate) struct EpisodeBefore {pub id:PlayerId,pub event_start:u32,pub col:u32,pub xp:u32,pub level:u8,pub inventory:Vec<(ItemKindId,u16)>,pub beliefs:Vec<(FactKey,i32)>}
 
 
 impl World {
+    /// Bounds only operations with a quote shared with their resolver; other bounded spending fails explicitly.
+    pub fn external_turn_debit_quote(&self,id:PlayerId,turn:&Turn)->Result<u32,String> {
+        let mut total=0u32;
+        for (index,act) in turn.acts.iter().enumerate() {
+            if matches!(act,Act::Buy {..})&&turn.acts[..index].iter().any(|prior|!matches!(prior,Act::Sell {..}|Act::Buy {..})) {return Err("bounded purchase cannot follow a price-affecting instant act".into());}
+            let debit=match act {
+                Act::Buy {vendor,item,qty}=>{
+                    let definition=self.content.items.get(item.index()).ok_or("unknown item")?;
+                    if self.content.material(*item).is_some()||matches!(definition.kind,ItemKind::Food|ItemKind::Drink|ItemKind::Ingredient)||self.dwellings.iter().any(|dwelling|!dwelling.sale.is_empty()) {return Err("bounded spending does not support bulk, fares, or estate purchases".into());}
+                    let shop=self.content.vendors.get(vendor.index()).ok_or("unknown vendor")?;
+                    let price=shop.stock.iter().find(|stock|stock.item==*item).ok_or("bounded purchase has no shop quote")?.price;
+                    self.vendor_charge(id,u32::from(price)).checked_mul(u32::from(*qty)).ok_or("purchase quote overflow")?
+                }
+                Act::GivePurse {amount}|Act::PostBounty {amount,..}=>*amount,
+                Act::AttackPlayer {..}|Act::Propose {proposal:Proposal::Duel {..},..}=>0,
+                Act::Equip {..}|Act::Use {..}|Act::Consume {..}|Act::Read {..}|Act::SetSkillSlot {..}|Act::Tell {..}|Act::Withdraw {..}|Act::LeaveParty|Act::AskTurnBack|Act::SetSupportAvailability {..}|Act::SetRomanticPreference {..}|Act::Light {..}|Act::ThrowTreat {..}|Act::Sell {..}=>0,
+                _=>return Err("instant act has no bounded spending quote".into()),
+            };
+            total=total.checked_add(debit).ok_or("turn spending quote overflow")?;
+        }
+        let action=match &turn.action {
+            Action::Wait {..}|Action::Hunt {..}|Action::Explore|Action::FightBoss|Action::BattleMove {..}|Action::Forage {..}|Action::Stalk {..}=>0,
+            Action::Rest {..}|Action::RestToHeal {..}=>self.lodging_quote(&self.players[id.index()]).map_or(0,|quote|quote.fee),
+            Action::Travel {to}=>{let edge=self.edge_between(self.players[id.index()].body.location,*to).ok_or("unknown route")?;if edge.minutes==0 {self.content.hub_travel_fee(self.players[id.index()].body.location,*to).unwrap_or(0)}else{0}},
+            _=>return Err("activity has no bounded spending quote".into()),
+        };
+        total.checked_add(action).ok_or_else(||"turn spending quote overflow".into())
+    }
+    /// Standing doctrine uses the same policy resolver as a controller turn.
+    pub fn apply_external_policy(&mut self,id:PlayerId,policy:Policy)->Result<(),Failure> {self.apply_act(id,Act::SetPolicy {policy})}
     pub fn apply(&mut self,id:PlayerId,turn:Turn)->TurnReport {
         // A finished run is immutable; rejected requests after its end are no part of it.
         if self.ended.is_some() {return self.apply_turn(id,turn);}
@@ -31,6 +62,12 @@ impl World {
         self.tallies.note(crate::instrumentation::Stage::ResolverAction,None,result);
         if let Some((stage,boss))=gate {self.tallies.note(stage,boss,result);}
         report
+    }
+    fn start_action_counting_debits(&mut self,id:PlayerId,action:Action)->Result<(),Failure> {
+        let purses:Vec<_>=self.group_members(id).into_iter().map(|member|(member,self.players[member.index()].wallet,self.wallet_debits[member.index()])).collect();
+        let result=self.start_action(id,action);
+        for (member,purse,before) in purses {self.complete_debit_capture(member,purse,before);}
+        result
     }
     fn apply_turn(&mut self,id:PlayerId,turn:Turn)->TurnReport {
         if self.ended.is_some()||!self.players.get(id.index()).is_some_and(Player::is_alive){return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
@@ -44,7 +81,7 @@ impl World {
         if turn.acts.len()<=MAX_ACTS_PER_TURN&&self.players[id.index()].romance.episode.is_some()&&turn.acts.iter().any(|act|matches!(act,Act::Withdraw {..})) {
             let mut report=TurnReport {act_failures:Vec::new(),action_failure:None};
             for (index,act) in turn.acts.into_iter().enumerate() {let result=if matches!(act,Act::Withdraw {..}) {self.apply_act(id,act)}else {Err(Failure::NotAllowedHere)};if let Err(failure)=result {report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}}
-            if self.players[id.index()].activity.is_none() {report.action_failure=self.start_action(id,turn.action).err();}else {report.action_failure=Some(Failure::NotAllowedHere);}
+            if self.players[id.index()].activity.is_none() {report.action_failure=self.start_action_counting_debits(id,turn.action).err();}else {report.action_failure=Some(Failure::NotAllowedHere);}
             return report;
         }
         if turn.acts.len()>MAX_ACTS_PER_TURN||self.players[id.index()].activity.is_some()&&self.group_leader(id).is_none_or(|leader|leader==id){
@@ -56,7 +93,7 @@ impl World {
         let mut report=TurnReport {act_failures:Vec::new(),action_failure:None};
         for (index,act) in turn.acts.into_iter().enumerate() {
             if let Err(failure)=self.apply_act(id,act) {self.players[id.index()].failures.push(failure.clone());report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}
-            if self.violence.pending.is_some()||!self.players[id.index()].is_alive() {return report;}
+            if self.violence.pending.is_some()||self.encounter_for(id).is_some()||!self.players[id.index()].is_alive() {return report;}
         }
         if self.parties.iter().any(|party|party.pending_members.contains(&id))||self.group_leader(id).is_some_and(|leader|leader!=id) {
             let failure=match turn.action {Action::Wait {minutes} if minutes>0=>{
@@ -74,7 +111,7 @@ impl World {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             return report;
         }
-        if let Err(failure)=self.start_action(id,turn.action) {self.players[id.index()].failures.push(failure.clone());report.action_failure=Some(failure);}
+        if let Err(failure)=self.start_action_counting_debits(id,turn.action) {self.players[id.index()].failures.push(failure.clone());report.action_failure=Some(failure);}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         report
     }
@@ -88,7 +125,9 @@ impl World {
     }
     fn apply_act(&mut self,id:PlayerId,act:Act)->Result<(),Failure> {
         let gate=crate::instrumentation::act_gate(&act).map(|(stage,boss)|(stage,boss.filter(|boss|boss.index()<self.bosses.len())));
+        let purse=self.players[id.index()].wallet;let before=self.wallet_debits[id.index()];
         let result=self.resolve_act(id,act);
+        self.complete_debit_capture(id,purse,before);
         let outcome=result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from);
         self.tallies.note(crate::instrumentation::Stage::ResolverAct,None,outcome);
         if let Some((stage,boss))=gate&&stage!=crate::instrumentation::Stage::BossCalled {self.tallies.note(stage,boss,outcome);}
@@ -304,11 +343,19 @@ impl World {
     pub(crate) fn consume(&mut self,id:PlayerId,kind:ItemKindId,qty:u16,loss:Option<crate::ledger::Loss>)->Result<(),Failure>{let p=&mut self.players[id.index()];let count=p.inventory.get_mut(&kind).ok_or(Failure::MissingItems)?;if *count<qty{return Err(Failure::MissingItems);}*count-=qty;if *count==0 {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.players[id.index()].inventory.remove(&kind);}self.tuning_good_removed(id,crate::tuning_trace::TraceGood::Items(kind),qty,loss);if let Some(loss)=loss {self.ledger.item_loss(kind,loss,u64::from(qty));}Ok(())}
-    pub(crate) fn pay_sink(&mut self,id:PlayerId,col:u32,sink:crate::ledger::MoneySink)->Result<(),Failure>{if self.players[id.index()].wallet<col{return Err(Failure::InsufficientCol);}self.players[id.index()].wallet-=col;self.money_sinks+=u64::from(col);self.ledger.money_sink(sink,u64::from(col));Ok(())}
+    fn complete_debit_capture(&mut self,id:PlayerId,purse:u32,before:u64) {
+        let accounted=self.wallet_debits[id.index()].checked_sub(before).expect("resolver debits never decrease");
+        let debit=u64::from(purse.saturating_sub(self.players[id.index()].wallet));
+        self.wallet_debits[id.index()]=self.wallet_debits[id.index()].checked_add(debit.saturating_sub(accounted)).expect("resolver debit counter exhausted");
+    }
+    pub(crate) fn pay_sink(&mut self,id:PlayerId,col:u32,sink:crate::ledger::MoneySink)->Result<(),Failure>{if self.players[id.index()].wallet<col{return Err(Failure::InsufficientCol);}self.players[id.index()].wallet-=col;self.wallet_debits[id.index()]=self.wallet_debits[id.index()].checked_add(u64::from(col)).expect("resolver debit counter exhausted");self.money_sinks+=u64::from(col);self.ledger.money_sink(sink,u64::from(col));Ok(())}
     pub(crate) fn group_leader(&self,id:PlayerId)->Option<PlayerId>{if let Some(raid)=self.players[id.index()].raid && self.raids[raid.index()].active{return Some(self.raids[raid.index()].leader);}self.players[id.index()].party.and_then(|party|(self.parties[party.index()].active&&!self.parties[party.index()].suspended).then_some(self.parties[party.index()].leader))}
     pub(crate) fn group_members(&self,id:PlayerId)->Vec<PlayerId>{if let Some(raid)=self.players[id.index()].raid && self.raids[raid.index()].active{return self.raids[raid.index()].members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();}
         if let Some(party)=self.players[id.index()].party && self.parties[party.index()].active&&!self.parties[party.index()].suspended{return self.parties[party.index()].members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();}vec![id]}
     fn start_action(&mut self,id:PlayerId,action:Action)->Result<(),Failure>{
+        if self.encounter_for(id).is_some() {return Err(Failure::NotAllowedHere);}
+        if !self.group_activity_authorized(id,&action) {return Err(Failure::NotAllowedHere);}
+        if self.live_encounters&&matches!(action,Action::Hunt {..}|Action::Travel {..}|Action::Explore|Action::FightBoss)&&self.group_members(id).iter().any(|member|self.encounter_for(*member).is_some()||self.players[member.index()].activity.is_some()) {return Err(Failure::NotAllowedHere);}
         if let Action::Relationship {commitment}=action {return self.start_romantic(id,commitment);}
         if self.players[id.index()].romance.episode.is_some()&&!matches!(action,Action::Wait {..}) {return Err(Failure::NotAllowedHere);}
         let p=&self.players[id.index()];let location=p.body.location;let safe=self.content.locations[location.index()].safe;
@@ -435,13 +482,13 @@ impl World {
             let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_remedies=0;p.making.taken.clear();p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default(),expedition:p.expedition});}
         for &member in &members {self.begin_shift(member,&action,duration);}
         for &member in &members {self.tuning_episode_started(member);}
+        self.begin_live_episode(id);
         let generation=self.players[id.index()].wake_gen;if let Action::HangOut {slot}=action {let exists=self.queue.iter().any(|(&(time,_),event)|time==ends&&matches!(event,EventKind::TavernSession {location:l,slot:s} if *l==location&&*s==slot));if !exists{self.schedule(ends,EventKind::TavernSession {location,slot});}}else{self.schedule(ends,EventKind::Wake {player:id,generation});}
         Ok(())
     }
     /// Takes one choice in the fight that is waiting: an offered option, aimed only where the
     /// option allows. The episode the fight belongs to ends again from its start with it.
-    pub(crate) fn battle_move(&mut self,option:u32,instance:u32,target:Option<u16>,aim:Option<&str>)->Result<(),Failure> {
-        let waiting=self.pending_battle.as_ref().expect("checked by the caller");
+    pub(crate) fn battle_intent_for(&self,waiting:&PendingBattle,option:u32,instance:u32,target:Option<u16>,aim:Option<&str>)->Result<a2_battle::ActionIntent,Failure> {
         let request=self.battle_request(waiting);
         let offered=request.options.get(usize::try_from(option).map_err(|_|Failure::InvalidParams)?).ok_or(Failure::InvalidParams)?;
         if !offered.sources.iter().any(|source|source.instance==instance)||!request.target_groups[offered.target_group as usize].iter().any(|offered|offered.actor==target) {return Err(Failure::InvalidParams);}
@@ -459,7 +506,12 @@ impl World {
             let part=waiting.view.part_choices(legal.instance,target).iter().copied().find(|part|body.is_some_and(|body|aim==Some(body.parts[part.index()].name_tag)));
             part.map_or_else(||a2_battle::TargetSpec::Actors(vec![target]),|part|a2_battle::TargetSpec::Part {actor:target,part})
         });
-        let input=BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent:a2_battle::ActionIntent {instance:legal.instance,generation:legal.generation,ability:legal.ability,targets,aim,stance:None}};
+        Ok(a2_battle::ActionIntent {instance:legal.instance,generation:legal.generation,ability:legal.ability,targets,aim,stance:None})
+    }
+    pub(crate) fn battle_move(&mut self,option:u32,instance:u32,target:Option<u16>,aim:Option<&str>)->Result<(),Failure> {
+        let waiting=self.pending_battle.as_ref().expect("checked by the caller");
+        let intent=self.battle_intent_for(waiting,option,instance,target,aim)?;
+        let input=BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent};
         self.battle_inputs.push(input);self.pending_battle=None;
         if self.violence.pending.is_some() {self.resume_player_violence();}
         Ok(())
@@ -475,6 +527,7 @@ impl World {
     /// Sleep restores fatigue and vitality according to the time spent and the bed.
     fn rest(&mut self,members:&[PlayerId],minutes:u32) {
         for &member in members {
+            if self.encounter_for(member).is_some() {continue;}
             if !self.players[member.index()].is_alive() {continue;}
             let before=self.players[member.index()].body.hp;
             let minutes=minutes.checked_sub(self.blocked_rest_minutes(member,minutes)).expect("blocked rest is within the episode");
@@ -491,6 +544,21 @@ impl World {
             p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");
             self.awaken_after_vitality_recovery(member,before);
         }
+    }
+    /// Combat interrupts unfinished atomic work. Rest earned before admission is
+    /// applied once; the old completion cannot later heal or produce an output.
+    pub(crate) fn interrupt_activity_for_live_combat(&mut self,id:PlayerId) {
+        let Some(activity)=self.players[id.index()].activity.clone() else {return;};
+        let elapsed=self.time.0.checked_sub(activity.started.0).expect("activity precedes encounter admission");
+        if matches!(activity.action,Action::Rest {..}|Action::RestToHeal {..}) {
+            self.rest(&[id],elapsed);self.slept(&[id],elapsed);
+            if matches!(activity.action,Action::RestToHeal {..}) {self.convalesce(id,elapsed);}
+        }
+        self.tuning_current_episode_ended(id,EpisodeEnd::Interrupted);
+        self.players[id.index()].activity=None;
+        self.players[id.index()].wake_gen=self.players[id.index()].wake_gen.checked_add(1).expect("wake generation fits");
+        self.decision_queue.retain(|player|*player!=id);
+        self.tuning_activity_state(id);
     }
     /// Bed rest: every wound that is mending mends that much sooner, and the nerves settle.
     /// Returns how many wounds it helped.
@@ -532,10 +600,12 @@ impl World {
         if self.tuning_trace.is_some() {self.tuning_event(TuningEvent::SkillGain {time:self.time,player:id,skill,before,after,source,practice_minutes});}
     }
     pub(crate) fn complete_episode(&mut self,id:PlayerId) {
+        if self.defer_live_episode_completion(id) {return;}
         let Some(activity)=self.players[id.index()].activity.clone()else{return;};
+        if let Some(episode)=self.live_episodes.iter().find(|episode|episode.activity.id==activity.id&&episode.finished_work.is_some()).cloned() {return self.finish_episode(id,activity,episode.finished_work.expect("completed work recorded"),episode.wins,episode.before);}
         if let Action::Relationship {commitment}=activity.action {self.complete_romantic(commitment);return;}
-        let members=self.picnic_members(id,&activity.action);let minutes=self.time.0-activity.started.0;
-        let before:Vec<_>=members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:self.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
+        let members=self.picnic_members(id,&activity.action);let minutes=self.live_work_minutes(activity.id).unwrap_or(self.time.0-activity.started.0);
+        let before:Vec<_>=self.live_episodes.iter().find(|episode|episode.activity.id==activity.id).map_or_else(||members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:u32::try_from(self.chronicle.len()).expect("chronicle fits"),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect(),|episode|episode.before.clone());
         let mut wins=0u16;let location=self.players[id.index()].body.location;
         self.nerve_party_choice(id,&activity.action);
         match activity.action.clone(){
@@ -588,7 +658,7 @@ impl World {
                 let result=self.complete_copy_guide(id,item);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}
             },
             Action::HangOut {slot}=>self.gossip(location,slot),
-            Action::FightBoss=>self.attempt_boss(id,activity.id),
+            Action::FightBoss=>if self.live_episode_outcome(activity.id).is_none() {self.attempt_boss(id,activity.id);},
             Action::Wait {..}=>{},
             Action::BattleMove {..}=>unreachable!("a move in a fight is never an episode"),
             Action::Make {recipe,item,patient,commission}=>{let result=self.complete_make(id,recipe,item,patient,commission);if result.is_ok() {self.tuning_recipe_used(id,recipe);}self.tallies.note(crate::instrumentation::Stage::MakingOutput,None,result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
@@ -618,6 +688,13 @@ impl World {
         self.record(receipt,self.players[id.index()].body.location);Ok(())
     }
     fn finish_episode(&mut self,id:PlayerId,activity:Activity,minutes:u32,wins:u16,before:Vec<EpisodeBefore>) {
+        if self.defer_live_episode_completion(id) {
+            let continuation=self.live_episodes.iter_mut().find(|episode|episode.activity.id==activity.id).expect("interrupted activity continuation exists");
+            continuation.finished_work=Some(minutes);return;
+        }
+        let reported_minutes=if self.live_episode_outcome(activity.id).is_some() {self.time.0-activity.started.0} else {minutes};
+        self.live_episodes.retain(|episode|episode.activity.id!=activity.id);
+        self.active_encounters.retain(|encounter|encounter.id.episode!=activity.id);
         let members:Vec<_>=before.iter().map(|p|p.id).collect();
         // Instant fares were charged before the activity began. Include that
         // payment in the outcome even though completion took no elapsed time.
@@ -629,7 +706,7 @@ impl World {
             let p=&mut self.players[member.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);let p=&self.players[member.index()];let total_before=self.content.tuning.total_xp(prior.level,prior.xp);let total_after=self.content.tuning.total_xp(p.body.level,p.body.xp);
             let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.binary_search_by_key(&kind,|(kind,_)|*kind).map_or(0,|index|prior.inventory[index].1));(gain>0).then_some(InventoryEntry {item:None,kind,qty:gain,plus:0,durability:0,grade:0})}).chain(p.making.taken.iter().map(|&(kind,qty)|InventoryEntry {item:None,kind,qty,plus:0,durability:0,grade:0})).collect();
             let learned=p.beliefs.iter().filter(|b|prior.beliefs.binary_search(&(b.key,b.value)).is_err()).map(|b|self.belief_status(b)).collect();
-            let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)-i64::from(fare)).expect("wallet difference fits"),xp:u32::try_from(total_after.checked_sub(total_before).expect("XP cannot decrease")).expect("episode XP fits"),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|self.event_known(event,member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
+            let outcome=ActionOutcome {action:activity.action.clone(),minutes:reported_minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)-i64::from(fare)).expect("wallet difference fits"),xp:u32::try_from(total_after.checked_sub(total_before).expect("XP cannot decrease")).expect("episode XP fits"),loot,learned,events:self.chronicle[usize::try_from(prior.event_start).expect("chronicle fits")..].iter().filter(|event|self.event_known(event,member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.tuning_current_episode_ended(member,EpisodeEnd::Completed);
             self.players[member.index()].activity=None;self.tuning_activity_state(member);self.tuning_nerve_state(member);
@@ -810,7 +887,7 @@ mod tests {
         for world in [&mut plain,&mut traced] {
             assert!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
             let p=&world.players[0];
-            let before=EpisodeBefore {id:PlayerId(0),event_start:world.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
+            let before=EpisodeBefore {id:PlayerId(0),event_start:u32::try_from(world.chronicle.len()).expect("chronicle fits"),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
             world.gain_xp(PlayerId(0),3500);
             world.time=SimTime(60);
             let activity=world.players[0].activity.clone().unwrap();
@@ -831,7 +908,7 @@ mod tests {
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);let player=PlayerId(0);
         world.players[0].inventory=std::collections::BTreeMap::from([(ItemKindId(1),4),(ItemKindId(2),8),(ItemKindId(3),6)]);
         let p=&world.players[0];
-        let before=EpisodeBefore {id:player,event_start:world.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
+        let before=EpisodeBefore {id:player,event_start:u32::try_from(world.chronicle.len()).expect("chronicle fits"),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
         world.players[0].inventory=std::collections::BTreeMap::from([(ItemKindId(1),7),(ItemKindId(3),6),(ItemKindId(4),2)]);
         world.players[0].making.taken=vec![(ItemKindId(2),1)];world.time=SimTime(30);
         let activity=Activity {id:EpisodeId(0),action:Action::Wait {minutes:30},started:SimTime::ZERO,ends:world.time,attribution:Default::default(),expedition:None};
@@ -851,7 +928,7 @@ mod tests {
         let belief=|raw,value,source|Belief {origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(raw),a:0,b:0},value,confidence:Permille::new(600),source,hops:0,learned:SimTime(0),contested:false};
         for (raw,value) in [(0,7),(1,9),(3,11)] {world.learn(player,belief(raw,value,Source::Observed));}
         let p=&world.players[player.index()];
-        let before=EpisodeBefore {id:player,event_start:world.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
+        let before=EpisodeBefore {id:player,event_start:u32::try_from(world.chronicle.len()).expect("chronicle fits"),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
         for (raw,value) in [(4,13),(1,17),(2,19),(0,7)] {world.learn(player,belief(raw,value,Source::Observed));}
         world.time=SimTime(30);
         let activity=Activity {id:EpisodeId(0),action:Action::Wait {minutes:30},started:SimTime(0),ends:world.time,attribution:Default::default(),expedition:None};
