@@ -130,24 +130,15 @@ pub const DEADLIEST_LOST:usize=2;
 pub const FINDS_LEAST:u8=3;
 
 /// The outings of a run worth listing, by why: the raids that brought down their boss,
-/// lost someone or went in force, and under each other heading the `per` that lead it,
-/// the earlier first among equals. The deepest and the richest are records: an outing
-/// is in the running only if it went further down, or took more col, than every outing
-/// held before it, so the list says who first got somewhere rather than who got there
-/// again. Only outings that began in the stretch `tells` covers are listed, and none under
-/// a heading it has nothing of.
+/// lost someone or went in force, and under each other heading the `per` that lead it
+/// among the outings that began in the stretch `tells` covers. The deepest and the richest
+/// are the best of the stretch itself and not records set against every earlier outing: a
+/// record list is filled by the first days of a run, when anything is a first. Equal
+/// measures go to the outing that took more, then to the earlier. None is listed under a
+/// heading it has nothing of.
 pub fn notable(world:&World,content:&Content,tells:impl Fn(SimTime)->bool,per:usize)->Vec<(Note,ExpeditionId)> {
-    // Records are set against everything the history holds, not only this stretch.
-    let record=|measure:&dyn Fn(&Expedition)->u64|->std::collections::BTreeSet<ExpeditionId> {
-        let mut order:Vec<&Expedition>=world.expeditions.iter().collect();
-        order.sort_by_key(|expedition|(expedition.started,expedition.id));
-        let mut best=0;let mut set=std::collections::BTreeSet::new();
-        for expedition in order {let measured=measure(expedition);if measured>best {best=measured;set.insert(expedition.id);}}
-        set
-    };
     let depth=|expedition:&Expedition|->u64 {if expedition.depth==0 {0} else {u64::from(content.runtime.floor_of(expedition.deepest))*1000+u64::from(expedition.depth)}};
     let col=|expedition:&Expedition|u64::from(expedition.tally.col);
-    let (deepest,richest)=(record(&depth),record(&col));
     // An outing still out has no story yet, and nothing is listed twice: it stands under the first heading it earns.
     let told:Vec<&Expedition>=world.expeditions.iter().filter(|expedition|tells(expedition.started)&&!expedition.open()).collect();
     let mut listed=Vec::new();
@@ -161,10 +152,10 @@ pub fn notable(world:&World,content:&Content,tells:impl Fn(SimTime)->bool,per:us
                     let fell=matches!(expedition.ending,Ending::BossFell(_));
                     (fell||!expedition.lost.is_empty()||expedition.members.len()>=RAID_COMPANY).then_some((u64::from(fell)*(1<<32)+expedition.lost.len() as u64,expedition.members.len() as u64,fights))
                 }),
-                // Higher floors over lower, then how far down.
-                Note::Deepest=>deepest.contains(&expedition.id).then(||(depth(expedition),0,0)),
+                // Higher floors over lower, then how far down; of two as deep, the one that took more.
+                Note::Deepest=>(depth(expedition)>0).then(||(depth(expedition),col(expedition)+u64::from(expedition.tally.xp),0)),
                 Note::Deadliest=>(expedition.lost.len()>=DEADLIEST_LOST).then(||(expedition.lost.len() as u64,0,0)),
-                Note::Richest=>richest.contains(&expedition.id).then(||(col(expedition),0,0)),
+                Note::Richest=>(col(expedition)>0).then(||(col(expedition),0,0)),
                 Note::Finds=>(expedition.tally.finds>=FINDS_LEAST).then(||(u64::from(expedition.tally.finds),u64::from(expedition.tally.chests),0)),
             }
         };
@@ -294,7 +285,7 @@ mod tests {
         for dead in [2,3] {world.players[dead].life=Life::Dead {at:SimTime(550),event:EventId(0)};world.players[dead].body.hp=0;}
         let mut raid=outing(&content,7,Band::Raid {raid:RaidId(0),boss},&[0,4],&content.locations[room.index()].name,world.depth_of(room),Tally {won:1,col:4800,..Tally::default()});
         raid.ending=Ending::BossFell(boss);
-        // It took more than the first and less than the raid before it: no record, so not among the richest.
+        // It took less than the raid and more than the deep one: the richest of what is left once each outing stands under one heading.
         let rich=outing(&content,8,Band::Alone,&[4],"West Field",0,Tally {won:3,col:4000,finds:1,..Tally::default()});
         world.expeditions=vec![deep,dead,raid,rich];world.told=vec![ExpeditionId(5)];world.expedition_count=40;world.time=SimTime(2000);
         world.outings=a2_sim::expedition::OutingCounts {ended:40,sizes:[30,6,3,1],depths:[33,2,2,1,1,1,0,0],endings:[35,2,1,1,1],fights:120,lost:1,minutes:12000,col:20000};
@@ -310,7 +301,7 @@ mod tests {
         // The list: the raids that count, then what leads each heading, the earlier first among equals; nothing under a heading it has nothing of.
         let listed=notable(&world,&content,|_|true,2);
         let under=|note:Note|listed.iter().filter(|(of,_)|*of==note).map(|(_,id)|id.0).collect::<Vec<_>>();
-        assert_eq!((under(Note::Raid),under(Note::Deepest),under(Note::Deadliest),under(Note::Richest),under(Note::Finds)),(vec![7],vec![3],vec![5],vec![],vec![]),"an outing stands under the first heading it earns, and is listed once");
+        assert_eq!((under(Note::Raid),under(Note::Deepest),under(Note::Deadliest),under(Note::Richest),under(Note::Finds)),(vec![7],vec![3,5],vec![],vec![8],vec![]),"an outing stands under the first heading it earns, and is listed once");
         assert_eq!(notable(&world,&content,|time|time<SimTime(400),2).iter().map(|(note,id)|(*note,id.0)).collect::<Vec<_>>(),vec![(Note::Deepest,3)],"an outing is listed in the stretch it set out in");
     }
 

@@ -1,12 +1,13 @@
-//! How an outing went, judged against what it cost, what it took and what was ordinary in
-//! this world, in integers. Every verdict names the one beat of the outing that made it
-//! that verdict, so a sentence can lead with the verdict and rest on the beat.
+//! How an outing went, judged against what it cost, what it took and what was ordinary on
+//! the ground it went to, in integers. Every verdict names the one beat of the outing that
+//! made it that verdict, so a sentence can lead with the verdict and rest on the beat.
 //!
-//! Inputs are all recorded: who came back, wounds, hit points lost per head, takings per
-//! head against the world's middle outing, places first stood in, things found, and how it
-//! ended. What the outing was for is read from the leader's last intention before they set out.
+//! Inputs are all recorded: who came back, wounds, hit points lost per head against the
+//! hit points a head has to lose, takings per head against the middle outing of that
+//! ground, things found, and how it ended. What the outing was for is the method the leader
+//! was following when they set out, where the outing records it.
 
-use a2_base::ids::{EventId, GoalKindId, PlayerId};
+use a2_base::ids::{EventId, LocationId, MethodId, MonsterId, PlayerId};
 use a2_content::Content;
 use a2_content::runtime::ChronicleName;
 use a2_sim::World;
@@ -28,6 +29,10 @@ impl Verdict {
     }
 }
 
+/// A kind of creature met, and how many of it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Met { pub monster: MonsterId, pub count: u16 }
+
 /// The one thing that made the verdict what it was.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Beat {
@@ -35,12 +40,16 @@ pub enum Beat {
     BossFell,
     /// Someone did not come back; the event is their death where the outing's record holds it.
     Lost(PlayerId),
-    /// The fight that cost the most.
-    Hardest(a2_base::ids::FightId),
-    /// A fight the party ran from.
-    Ran(a2_base::ids::FightId),
-    /// A chest, a hidden thing or a room found.
-    Found,
+    /// What the outing cost in hit points, and what the fight that cost most was against where the log holds it.
+    Cost { harm: u32, hardest: Option<Met> },
+    /// A fight the party ran from, where the log says which.
+    Ran(Option<Met>),
+    /// A chest, a hidden thing, a room or a key, as the chronicle event that records it.
+    Found(EventId),
+    /// Chests opened and hidden things come upon, counted by the outing's tally where no event of them was kept.
+    FoundCounted { chests: u8, finds: u8 },
+    /// What the outing took, when that is all that made it a good day.
+    Takings { col: u32, xp: u32 },
     /// A trap that turned them.
     Trap,
     /// Why they turned back.
@@ -52,22 +61,65 @@ pub enum Beat {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Judged { pub verdict: Verdict, pub beat: Beat, pub event: Option<EventId> }
 
-/// What is ordinary in a world: the middle outing's takings and cost for each head.
+/// The hit points a head has to lose, divided by this, is the harm per head that is hurt in
+/// itself however little the ground usually costs.
+pub const HURT_SHARE: u32 = 5;
+/// The fewest ended outings that fought on a ground for its own middle to be what is ordinary there.
+const GROUND_SAMPLE: usize = 5;
+
+/// What is ordinary: the middle outing's takings and cost for each head, on each ground that
+/// has been gone to often enough to have its own middle and otherwise anywhere.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Ordinary { everywhere: Middle, grounds: std::collections::BTreeMap<LocationId, Middle> }
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Ordinary { pub col_head: u32, pub harm_head: u32 }
+pub struct Middle { pub col_head: u32, pub harm_head: u32 }
 
 impl Ordinary {
+    /// An ordinary that is the same everywhere.
+    pub fn same_everywhere(col_head: u32, harm_head: u32) -> Self { Self { everywhere: Middle { col_head, harm_head }, grounds: Default::default() } }
+
     /// The middle outing that fought at least once and ended, by col and by hit points lost for each person.
     pub fn of(world: &World) -> Self {
-        let mut col = Vec::new();
-        let mut harm = Vec::new();
+        let mut all: Vec<(LocationId, u32, u32)> = Vec::new();
         for outing in world.expeditions.iter().filter(|outing| !outing.open() && outing.tally.fights() > 0) {
             let heads = u32::try_from(outing.members.len()).expect("members fit").max(1);
-            col.push(outing.tally.col / heads);
-            harm.push(outing.tally.harm / heads);
+            all.push((outing.deepest, outing.tally.col / heads, outing.tally.harm / heads));
         }
-        let middle = |mut values: Vec<u32>| { values.sort_unstable(); values.get(values.len() / 2).copied().unwrap_or(0) };
-        Self { col_head: middle(col), harm_head: middle(harm) }
+        let middle = |of: &mut dyn Iterator<Item = &(LocationId, u32, u32)>| {
+            let (mut col, mut harm): (Vec<u32>, Vec<u32>) = of.map(|(_, col, harm)| (*col, *harm)).unzip();
+            col.sort_unstable();
+            harm.sort_unstable();
+            Middle { col_head: col.get(col.len() / 2).copied().unwrap_or(0), harm_head: harm.get(harm.len() / 2).copied().unwrap_or(0) }
+        };
+        let everywhere = middle(&mut all.iter());
+        let places: std::collections::BTreeSet<LocationId> = all.iter().map(|(place, ..)| *place).collect();
+        let grounds = places.into_iter()
+            .filter(|place| all.iter().filter(|(at, ..)| at == place).count() >= GROUND_SAMPLE)
+            .map(|place| (place, middle(&mut all.iter().filter(|(at, ..)| *at == place))))
+            .collect();
+        Self { everywhere, grounds }
+    }
+
+    /// The middle outing of the ground an outing got furthest to.
+    pub fn at(&self, ground: LocationId) -> Middle { self.grounds.get(&ground).copied().unwrap_or(self.everywhere) }
+}
+
+/// The harm per head above which an outing was hurt: twice what the ground usually costs, or
+/// a share of the hit points a head has to lose, whichever is less. Where the ground costs
+/// nothing it is the share alone, so a day that took a fifth of a person's life is hurt
+/// however free the ground usually is.
+pub fn hurt_over(ordinary: Middle, hit_points_head: u32) -> u32 {
+    let share = (hit_points_head / HURT_SHARE).max(1);
+    if ordinary.harm_head == 0 { share } else { share.min(ordinary.harm_head.saturating_mul(2)) }
+}
+
+/// Whether a logged event is a thing found: a chest, a hidden way, water, view or book, a room, or a key.
+fn is_found(content: &Content, mark: Mark, event: &a2_sim::state::ChronicleEvent) -> bool {
+    match mark {
+        Mark::Chest | Mark::Found | Mark::RoomFound => true,
+        Mark::Loot => content.runtime.chronicle(ChronicleName::KeyTaken) == Some(event.kind),
+        _ => false,
     }
 }
 
@@ -75,9 +127,15 @@ impl Ordinary {
 pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, outing: &Expedition) -> Option<Judged> {
     if outing.open() { return None; }
     let (tally, heads) = (&outing.tally, u32::try_from(outing.members.len()).expect("members fit").max(1));
-    let found = u32::from(tally.finds) + u32::from(tally.chests) + u32::from(tally.reached) > 0;
-    let rich = tally.col / heads > ordinary.col_head && tally.col > 0;
-    let hurt = tally.wounds > 0 || (ordinary.harm_head > 0 && tally.harm / heads > ordinary.harm_head * 2);
+    // The beat is read from the log where one was kept, and from the chronicle events that name the outing otherwise.
+    let log = lines(world, content, outing);
+    let found_event = log.iter().find_map(|line| match line { Line::Event { mark, event, .. } if is_found(content, *mark, event) => Some(event.id), _ => None });
+    let counted_finds = u32::from(tally.chests) + u32::from(tally.finds) > 0;
+    let middle = ordinary.at(outing.deepest);
+    let rich = tally.col / heads > middle.col_head && tally.col > 0;
+    let hit_points_head = outing.members.iter().map(|member| world.players[member.index()].body.hp_max).sum::<u32>() / heads;
+    let hurt = tally.wounds > 0 || tally.harm / heads > hurt_over(middle, hit_points_head);
+    let found = found_event.is_some() || counted_finds;
     let lost = outing.lost.len();
     let verdict = match outing.ending {
         Ending::BossFell(_) => Verdict::Triumph,
@@ -89,29 +147,48 @@ pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, outing: &Exp
         Ending::TurnedBack(_) => if rich || found { Verdict::GoodDay } else { Verdict::Wasted },
         Ending::Home => if rich || found { Verdict::GoodDay } else { Verdict::Uneventful },
     };
-    // The beat is read from the log where one was kept, and from the tally and ending otherwise.
-    let log = lines(world, content, outing);
     let beat_event = |wanted: &[Mark]| log.iter().find_map(|line| match line { Line::Event { mark, event, .. } if wanted.contains(mark) => Some(event.id), _ => None });
+    let fights = || log.iter().filter_map(|line| match line { Line::Fight { monster, count, result, harm, .. } => Some((Met { monster: *monster, count: *count }, *result, *harm)), _ => None });
+    let cost = Beat::Cost { harm: tally.harm, hardest: fights().max_by_key(|(_, _, harm)| *harm).map(|(met, ..)| met) };
+    let takings = Beat::Takings { col: tally.col, xp: tally.xp };
     let (beat, event) = match (verdict, outing.ending) {
         (Verdict::Triumph, _) => (Beat::BossFell, beat_event(&[Mark::BossFell])),
         (Verdict::Disaster | Verdict::PaidFor, _) if lost > 0 => (Beat::Lost(outing.lost[0]), beat_event(&[Mark::Death])),
-        (Verdict::Rout, _) => match log.iter().find_map(|line| match line { Line::Fight { fight, result: FightResult::Fled, .. } => Some(*fight), _ => None }) { Some(fight) => (Beat::Ran(fight), None), None => (Beat::Nothing, None) },
-        (Verdict::Narrow | Verdict::PaidFor | Verdict::Disaster, _) => match log.iter().filter_map(|line| match line { Line::Fight { fight, harm, .. } => Some((*harm, *fight)), _ => None }).max_by_key(|(harm, fight)| (*harm, std::cmp::Reverse(*fight))) { Some((_, fight)) => (Beat::Hardest(fight), None), None => (Beat::Nothing, None) },
-        (Verdict::GoodDay, _) => (Beat::Found, beat_event(&[Mark::Chest, Mark::Found, Mark::RoomFound, Mark::Loot])),
+        (Verdict::Rout, _) => (Beat::Ran(fights().find(|(_, result, _)| *result == FightResult::Fled).map(|(met, ..)| met)), None),
+        (Verdict::Narrow | Verdict::PaidFor | Verdict::Disaster, _) => (cost, None),
+        (Verdict::GoodDay, _) => match found_event {
+            Some(event) => (Beat::Found(event), Some(event)),
+            None if counted_finds => (Beat::FoundCounted { chests: tally.chests, finds: tally.finds }, None),
+            None => (takings, None),
+        },
         (Verdict::Wasted, Ending::TurnedBack(why)) => if tally.sprung > 0 { (Beat::Trap, beat_event(&[Mark::TrapSprung])) } else { (Beat::Turned(why), None) },
+        (Verdict::Uneventful, _) if tally.col > 0 || tally.xp > 0 => (takings, None),
         _ => (Beat::Nothing, None),
     };
     Some(Judged { verdict, beat, event })
 }
 
-/// The goal the leader was after when they set out: the goal of the method of their last
-/// intention before the outing began, if they had one.
-pub fn purpose(world: &World, content: &Content, outing: &Expedition) -> Option<GoalKindId> {
+/// What an outing was for, and how that is known.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Purpose {
+    /// The method the leader was following when the group set out, as the outing recorded it.
+    Recorded(MethodId),
+    /// An outing that recorded no purpose: the method of the leader's last change of plan in the two days before.
+    Inferred(MethodId),
+}
+impl Purpose {
+    pub fn method(self) -> MethodId { match self { Purpose::Recorded(method) | Purpose::Inferred(method) => method } }
+}
+
+/// What the outing was for, if it can be said.
+pub fn purpose(world: &World, content: &Content, outing: &Expedition) -> Option<Purpose> {
+    if let Some(method) = outing.purpose { return Some(Purpose::Recorded(method)); }
     let kind = content.runtime.chronicle(ChronicleName::IntentionChange)?;
     let before = world.chronicle.partition_point(|event| event.time <= outing.started);
     world.chronicle[..before].iter().rev().take_while(|event| outing.started.0 - event.time.0 <= 2 * 1440)
         .find(|event| event.kind == kind && event.actors.first() == Some(&outing.leader))
-        .and_then(|event| event.second).and_then(|method| content.methods.get(usize::try_from(method).ok()?)).map(|method| method.goal)
+        .and_then(|event| event.second).and_then(|method| u16::try_from(method).ok()).map(MethodId)
+        .filter(|method| method.index() < content.methods.len()).map(Purpose::Inferred)
 }
 
 #[cfg(test)]
@@ -121,9 +198,10 @@ mod tests {
     use a2_base::ids::{ExpeditionId, LocationId};
     use a2_sim::expedition::{Band, Tally};
 
+    /// An outing no chronicle event names, so that only its tally speaks for it.
     fn outing(ending: Ending, tally: Tally, members: u32, lost: &[u32]) -> Expedition {
         Expedition {
-            id: ExpeditionId(0), started: SimTime(100), ended: Some(SimTime(400)), origin: LocationId(0), deepest: LocationId(0), depth: 0, leader: PlayerId(0), purpose: None,
+            id: ExpeditionId(u32::MAX), started: SimTime(100), ended: Some(SimTime(400)), origin: LocationId(0), deepest: LocationId(0), depth: 0, leader: PlayerId(0), purpose: None,
             company: Band::Party(a2_base::ids::PartyId(0)), members: (0..members).map(PlayerId).collect(), lost: lost.iter().copied().map(PlayerId).collect(),
             ending, tally, nerve: Vec::new(), significance: 0, detail: None,
         }
@@ -133,7 +211,7 @@ mod tests {
     #[test]
     fn each_verdict_is_reached_by_what_decides_it_and_missed_without_it() {
         let (content, world) = crate::test_run::twelve_days();
-        let ordinary = Ordinary { col_head: 100, harm_head: 50 };
+        let ordinary = Ordinary::same_everywhere(100, 50);
         let rich = Tally { won: 3, col: 900, xp: 100, ..Tally::default() };
         let poor = Tally { won: 1, col: 20, ..Tally::default() };
         let judged = |ending: Ending, tally: Tally, members: u32, lost: &[u32]| judge(world, content, &ordinary, &outing(ending, tally, members, lost)).unwrap().verdict;
@@ -142,8 +220,9 @@ mod tests {
         assert_eq!(judged(Ending::Home, rich, 3, &[]), Verdict::GoodDay);
         assert_eq!(judged(Ending::Home, Tally { finds: 1, ..poor }, 3, &[]), Verdict::GoodDay, "a find is a good day on its own");
         assert_eq!(judged(Ending::Home, poor, 3, &[]), Verdict::Uneventful, "near miss: nothing found, nothing taken above the middle");
-        assert_eq!(judged(Ending::Home, Tally { harm: 900, ..rich }, 3, &[]), Verdict::PaidFor, "hurt, but it paid");
-        assert_eq!(judged(Ending::Home, Tally { harm: 900, ..poor }, 3, &[]), Verdict::Narrow, "hurt and nothing for it");
+        assert_eq!(judged(Ending::Home, Tally { harm: 3000, ..rich }, 3, &[]), Verdict::PaidFor, "hurt, but it paid");
+        assert_eq!(judged(Ending::Home, Tally { harm: 3000, ..poor }, 3, &[]), Verdict::Narrow, "hurt and nothing for it");
+        assert_eq!(judged(Ending::Home, Tally { harm: 6, ..poor }, 3, &[]), Verdict::Uneventful, "near miss: a scratch is not being hurt");
         assert_eq!(judged(Ending::Home, Tally { wounds: 1, ..poor }, 3, &[]), Verdict::Narrow, "a lasting wound is a narrow one");
         assert_eq!(judged(Ending::Fled, rich, 3, &[]), Verdict::Rout);
         assert_eq!(judged(Ending::TurnedBack(Why::Hurt), poor, 3, &[]), Verdict::Wasted);
@@ -157,17 +236,60 @@ mod tests {
         assert!(judge(world, content, &ordinary, &open).is_none(), "an outing still out has no verdict yet");
     }
 
+    /// A ground that usually costs nothing used to switch the verdict off, so a day that cost
+    /// most of a person's life was told as one that left them unbroken.
     #[test]
-    fn a_real_run_judges_every_ended_outing_and_names_a_beat_for_the_ones_that_matter() {
+    fn a_costly_day_is_hurt_even_where_the_ground_usually_costs_nothing() {
+        let (content, world) = crate::test_run::twelve_days();
+        let free = Ordinary::same_everywhere(100, 0);
+        let alone = |harm: u32| judge(world, content, &free, &outing(Ending::Home, Tally { won: 1, col: 20, harm, ..Tally::default() }, 1, &[])).unwrap();
+        let hit_points = world.players[0].body.hp_max;
+        assert_eq!(alone(0).verdict, Verdict::Uneventful);
+        assert_eq!(alone(hit_points / HURT_SHARE).verdict, Verdict::Uneventful, "near miss: exactly the share is not over it");
+        let hurt = alone(hit_points);
+        assert_eq!(hurt.verdict, Verdict::Narrow);
+        assert!(matches!(hurt.beat, Beat::Cost { harm, .. } if harm == hit_points), "{:?}", hurt.beat);
+        // The ground's own middle caps the threshold where it is lower than the share.
+        assert_eq!(hurt_over(Middle { col_head: 0, harm_head: 10 }, 1000), 20);
+        assert_eq!(hurt_over(Middle { col_head: 0, harm_head: 400 }, 1000), 200);
+        assert_eq!(hurt_over(Middle { col_head: 0, harm_head: 0 }, 1000), 200);
+    }
+
+    /// A good day names what made it one: the thing found, or the takings, and never a thing
+    /// that was not recorded.
+    #[test]
+    fn a_good_day_rests_on_what_was_found_or_on_the_takings() {
+        let (content, world) = crate::test_run::twelve_days();
+        let ordinary = Ordinary::same_everywhere(100, 50);
+        let beat = |tally: Tally| judge(world, content, &ordinary, &outing(Ending::Home, tally, 3, &[])).unwrap().beat;
+        assert_eq!(beat(Tally { won: 3, col: 900, xp: 100, ..Tally::default() }), Beat::Takings { col: 900, xp: 100 });
+        assert_eq!(beat(Tally { chests: 2, finds: 1, ..Tally::default() }), Beat::FoundCounted { chests: 2, finds: 1 });
+        // Reaching a place nobody had stood in is not finding anything.
+        assert_eq!(judge(world, content, &ordinary, &outing(Ending::Home, Tally { won: 1, col: 20, reached: 3, ..Tally::default() }, 3, &[])).unwrap().verdict, Verdict::Uneventful);
+    }
+
+    #[test]
+    fn a_real_run_judges_every_ended_outing_and_no_one_verdict_is_most_of_them() {
         let (content, world) = crate::test_run::twelve_days();
         let ordinary = Ordinary::of(world);
-        let mut seen = std::collections::BTreeSet::new();
+        let mut seen = std::collections::BTreeMap::<Verdict, usize>::new();
+        let mut told = 0;
         for outing in world.expeditions.iter().filter(|outing| !outing.open()) {
             let judged = judge(world, content, &ordinary, outing).expect("an ended outing is judged");
-            seen.insert(judged.verdict);
+            *seen.entry(judged.verdict).or_default() += 1;
+            told += 1;
             if judged.verdict == Verdict::Triumph { assert_eq!(judged.beat, Beat::BossFell); }
+            if let Beat::Found(event) = judged.beat {
+                let found = &world.chronicle[event.index()];
+                assert_eq!(found.expedition, Some(outing.id), "a find is an event of this outing");
+                let name = content.runtime.chronicle_name(found.kind);
+                assert!(matches!(name, Some(ChronicleName::ChestOpened | ChronicleName::Discovery | ChronicleName::HiddenWaterFound | ChronicleName::VistaFound | ChronicleName::BookFound | ChronicleName::RoomFound | ChronicleName::KeyTaken)), "{name:?}");
+            }
+            if judged.verdict == Verdict::Rout { assert!(matches!(judged.beat, Beat::Ran(_)), "a rout is told from what ran: {:?}", judged.beat); }
         }
-        assert!(seen.len() >= 2, "a real run's outings are not all alike: {seen:?}");
+        assert!(told >= 100, "the sample is large enough to mean something: {told}");
+        let most = seen.iter().max_by_key(|(_, count)| **count).expect("outings were judged");
+        assert!(*most.1 * 100 <= told * 60, "{:?} is {} of {told} outings: {seen:?}", most.0, most.1);
         assert_eq!(Verdict::ALL.iter().map(|verdict| verdict.goodness()).collect::<std::collections::BTreeSet<_>>().len(), 8);
     }
 }

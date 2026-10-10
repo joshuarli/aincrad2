@@ -90,6 +90,11 @@ impl<'a> Ctx<'a> {
     }
     /// One outing in a sentence, for the page's list, told by its leader's name.
     pub(super) fn expedition_line(&self,expedition:&Expedition)->String {self.outing_said(expedition,None,false)}
+    /// One outing in the page's list: the figure that put it under its heading, then what happened.
+    pub(super) fn expedition_listed(&self,note:Note,expedition:&Expedition)->String {
+        let facet=self.outings.facet(note,expedition);
+        format!("<strong>{}</strong> {}",self.told(&facet.text,&facet.mentions),self.expedition_line(expedition))
+    }
 
     /// The raid around a march: the call, who signed and who came, the plan and whether it held.
     fn raid_part(&self,expedition:&Expedition)->Option<Value> {
@@ -295,11 +300,11 @@ pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String
     for (note,id) in listed {
         if lists.last().is_none_or(|(last,_)|*last!=note) {lists.push((note,Vec::new()));}
         let expedition=ctx.expedition(id);
-        lists.last_mut().expect("a list was begun").1.push(minijinja::context! {kind=>note.name(),when=>format!("Day {}",expedition.started.day()),told=>html(ctx.expedition_line(expedition)),lean=>"",opens=>html(ctx.mention(Ref::Expedition(id)))});
+        lists.last_mut().expect("a list was begun").1.push(minijinja::context! {kind=>note.name(),when=>format!("Day {}",expedition.started.day()),told=>html(ctx.expedition_listed(note,expedition)),lean=>"",opens=>html(ctx.mention(Ref::Expedition(id)))});
     }
     ctx.assets.render("records.html",minijinja::context! {
         anchor,class=>"works expeditions",title=>TITLE,key=>"note",
-        note=>html(format!("Every time a person or a group left a safe place is one expedition, from the gate until the last of them was home or dead. The history keeps {} of them in this stretch. Listed here are only the outings that stand out: raids that brought down their boss, lost someone or went in force, the first to get furthest down or to take most col, those that lost several people, and those that found several hidden things. Each opens what it came to and its log, where every fight the run kept opens that fight.",grouped(u64::try_from(told).expect("a count fits")))),
+        note=>html(format!("Every time a person or a group left a safe place is one expedition, from the gate until the last of them was home or dead. The history keeps {} of them in this stretch. Listed here are only the outings that stand out: raids that brought down their boss, lost someone or went in force, the furthest down and the richest of the stretch, each with its figure, those that lost several people, and those that found several hidden things. Each opens what it came to and its log, where every fight the run kept opens that fight.",grouped(u64::try_from(told).expect("a count fits")))),
         lists=>lists.into_iter().map(|(note,rows)|minijinja::context! {title=>note.title(),rows}).collect::<Vec<_>>(),
     })
 }
