@@ -757,7 +757,7 @@ fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
     }
     let gauge_key = lab.text.key("gauge-changed").unwrap();
     let public = |sentences: &[a2_battle_text::Sentence]| sentences.iter().enumerate().filter_map(|(index, sentence)| {
-        (sentence.storylet.is_none() && sentence.key != gauge_key && Some(sentence.key)!=lab.text.key("reaction")).then_some(index)
+        (sentence.storylet.is_none() && sentence.key != gauge_key).then_some(index)
     }).collect::<Vec<_>>();
     // Private gauge changes and their reactions differ by viewpoint; public blows stay aligned.
     let known_events = public(&knowing.sentences);

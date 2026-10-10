@@ -69,7 +69,7 @@ pub fn run(lab: &Lab, name: &str, seeds: std::ops::RangeInclusive<u64>) -> Resul
 fn mean(values: &[usize]) -> usize { values.iter().sum::<usize>() * 10 / values.len().max(1) }
 
 /// One line per scenario, then with `detail` what the lint found and the commonest skeletons.
-pub fn text(name: &str, measure: &Measure, detail: bool) -> String {
+pub fn text(lab: &Lab, name: &str, measure: &Measure, detail: bool) -> String {
     let found = &measure.found;
     let mut out = format!(
         "{name:<28} fights {:>3}  prose/fight {:>4.1} (max {:>3})  between {:>4.1}  skeleton {:>3.0}‰ mean {:>3}‰ worst  gauge-only {:>4}  gauge-prose {:>3}  unresolved {:>3}  ambiguous {:>3}  restated {:>3}  grammar {:>2}  headline {:>2}\n",
@@ -79,13 +79,25 @@ pub fn text(name: &str, measure: &Measure, detail: bool) -> String {
     );
     if detail {
         for (label, list) in [("unresolved", &found.unresolved), ("ambiguous", &found.ambiguous), ("gauge in prose", &found.gauge_prose), ("restated", &found.restated), ("grammar", &found.grammar), ("headline", &found.headline)] {
-            let mut unique: Vec<&String> = list.iter().collect();
-            unique.sort();
-            unique.dedup();
-            for item in unique.iter().take(12) { out.push_str(&format!("    {label}: {item}\n")); }
-            if unique.len() > 12 { out.push_str(&format!("    {label}: and {} more\n", unique.len() - 12)); }
+            let mut counts: std::collections::BTreeMap<&String, usize> = std::collections::BTreeMap::new();
+            for item in list { *counts.entry(item).or_default() += 1; }
+            let mut ranked: Vec<(&String, usize)> = counts.into_iter().collect();
+            ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(b.0)));
+            for (item, count) in ranked.iter().take(40) { out.push_str(&format!("    {label} x{count}: {}\n", with_wording(lab, item))); }
+            if ranked.len() > 40 { out.push_str(&format!("    {label}: and {} more shapes\n", ranked.len() - 40)); }
         }
         for (skeleton, count) in &measure.commonest { out.push_str(&format!("    skeleton x{count}: {skeleton}\n")); }
     }
     out
+}
+
+/// A finding with the pack's wording behind it spelled out: the phrase's key and conditions, and
+/// the template with its holes in braces.
+fn with_wording(lab: &Lab, note: &str) -> String {
+    let Some((head, tail)) = note.rsplit_once(" [phrase ") else { return note.to_owned(); };
+    let numbers: Vec<usize> = tail.trim_end_matches(']').split(" variant ").filter_map(|part| part.parse().ok()).collect();
+    let [phrase, variant] = numbers[..] else { return note.to_owned(); };
+    let Some(wording) = lab.text.phrases.get(phrase) else { return note.to_owned(); };
+    let template: String = wording.texts[variant].pieces.iter().map(|piece| match piece { a2_battle_text::pack::Piece::Text(text) => text.clone(), a2_battle_text::pack::Piece::Hole(hole) => format!("{{{hole:?}}}") }).collect();
+    format!("{head}\n        = phrase \"{}\" {:?} text {variant}: {template}", lab.text.keys[usize::from(wording.key.0)], wording.when)
 }

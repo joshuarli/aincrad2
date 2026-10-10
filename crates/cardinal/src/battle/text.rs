@@ -18,7 +18,7 @@ mod claims;
 const CATEGORIES: &[&str] = &["verbs", "storylet"];
 const SINGLETONS: &[&str] = &["settings", "weight", "term", "phrase"];
 /// Phrase keys that are not event kinds: moments the composer itself recognizes.
-const COMPOSED_KEYS: &[&str] = &["fight-shape", "reaction", "exchange-run", "toll", "meanwhile", "held", "recall-saved-by", "recall-friend", "recall-maker", "recall-mender", "recall-scarred", "recall-wound", "recall-survivor"];
+const COMPOSED_KEYS: &[&str] = &["fight-shape", "exchange-run", "toll", "meanwhile", "held", "recall-saved-by", "recall-friend", "recall-maker", "recall-mender", "recall-scarred", "recall-wound", "recall-survivor"];
 
 fn truth(at: At<'_>, value: &str) -> Result<bool> {
     match value { "true" | "yes" => Ok(true), "false" | "no" => Ok(false), other => Err(at.error(format!("expected true or false, found {other}"))) }
@@ -43,8 +43,6 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
             "opening" => Cond::Opening(match value {"meeting"=>OpeningKind::Meeting,"drop"=>OpeningKind::Drop,"ambush"=>OpeningKind::Ambush,"blunder"=>OpeningKind::Blunder,other=>return Err(at.error(format!("unknown opening {other}")))}),
             "nerve-held" => Cond::NerveHeld(truth(at,value)?),
             "timely" => Cond::Timely(truth(at,value)?),
-            "lifted" => Cond::Lifted(truth(at,value)?),
-            "reaction" => Cond::TraitReaction(match value { "bold" => Reaction::Bold, "cautious" => Reaction::Cautious, "quiet" => Reaction::Quiet, other => return Err(at.error(format!("unknown reaction {other}"))) }),
             "shape" => Cond::Shape(match value { "wire-to-wire" => a2_battle_text::tempo::Shape::WireToWire, "comeback" => a2_battle_text::tempo::Shape::Comeback, "collapse" => a2_battle_text::tempo::Shape::Collapse, "see-saw" => a2_battle_text::tempo::Shape::SeeSaw, "grind" => a2_battle_text::tempo::Shape::Grind, "rout" => a2_battle_text::tempo::Shape::Rout, "ambush" => a2_battle_text::tempo::Shape::Ambush, other => return Err(at.error(format!("unknown fight shape {other}"))) }),
             "deed" => Cond::Deed(match value {"first-blood"=>a2_battle::tempo::Deed::FirstBlood,"telling-blow"=>a2_battle::tempo::Deed::TellingBlow,"foe-felled"=>a2_battle::tempo::Deed::FoeFelled,"part-broken"=>a2_battle::tempo::Deed::PartBroken,"turned-aside"=>a2_battle::tempo::Deed::TurnedAside,"interrupted"=>a2_battle::tempo::Deed::Interrupted,"rescued"=>a2_battle::tempo::Deed::Rescued,"abandoned"=>a2_battle::tempo::Deed::Abandoned,"expected-phase"=>a2_battle::tempo::Deed::ExpectedPhase,"unknown-phase"=>a2_battle::tempo::Deed::UnknownPhase,"rallied"=>a2_battle::tempo::Deed::Rallied,"taunted"=>a2_battle::tempo::Deed::Taunted,"switched"=>a2_battle::tempo::Deed::Switched,"held"=>a2_battle::tempo::Deed::Held,other=>return Err(at.error(format!("unknown deed {other}")))}),
             "channel" => Cond::Channel(a2_battle::ChannelId(names.pack.channels.iter().position(|channel| channel.name == value).ok_or_else(|| at.error(format!("unknown channel {value}")))? as u8)),
@@ -56,6 +54,14 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
             "severity" => Cond::Severity(match value { "none" => 0, "light" => 1, "serious" | "deep" => 2, "grave" => 3, other => return Err(at.error(format!("unknown severity {other}"))) }),
             "wound" => Cond::Wound(names.wound(at, value)?),
             "status" => Cond::Status(a2_battle::StatusId(names.pack.statuses.iter().position(|status| status.name == value).ok_or_else(|| at.error(format!("unknown status {value}")))? as u16)),
+            "stance" => Cond::Stance(a2_battle::StatusId(names.pack.statuses.iter().position(|status| status.name == value).ok_or_else(|| at.error(format!("unknown status {value}")))? as u16)),
+            "heartening" => Cond::Heartening(truth(at, value)?),
+            "unnerving" => Cond::Unnerving(truth(at, value)?),
+            "mutual" => Cond::Mutual(truth(at, value)?),
+            "bleeding" => Cond::Bleeding(truth(at, value)?),
+            "blow" => Cond::Blow(truth(at, value)?),
+            "casualties" => Cond::Casualties(truth(at, value)?),
+            "ahead" => Cond::Ahead(truth(at, value)?),
             "condition" => Cond::Condition(match value { "wounded" => Condition::Wounded, "crippled" => Condition::Crippled, "gone" => Condition::Gone, other => return Err(at.error(format!("unknown condition {other}"))) }),
             "guard" => Cond::Guard(match value { "block" => GuardKind::Block, "parry" => GuardKind::Parry, other => return Err(at.error(format!("unknown guard {other}"))) }),
             "held" => Cond::Held(truth(at, value)?),
@@ -94,7 +100,7 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
 }
 
 /// Names a template can never use for a person, because they are holes of their own.
-const HOLES: &[&str] = &["source-part", "source-clock", "live-heads", "working-heads", "live-eyes", "working-eyes", "part", "weapon", "item", "consumable", "prosthetic", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact", "maker", "mender", "damage", "amount", "channel", "degree", "ward", "states", "reached", "missed", "hurt-parts", "morale", "from", "to", "shape"];
+const HOLES: &[&str] = &["source-part", "source-clock", "live-heads", "working-heads", "live-eyes", "working-eyes", "part", "weapon", "item", "consumable", "prosthetic", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact", "maker", "mender", "damage", "amount", "channel", "degree", "ward", "states", "reached", "missed", "hurt-parts", "morale", "from", "to", "shape", "took-heart", "lost-heart", "rivals", "wounds", "first-side", "second-side", "the-fallen", "outcome", "leading-side", "other-side"];
 
 /// Compiles one template. `people` are the person holes the key offers: an event kind's
 /// role table, or the roles of the storylets a `present` key realizes.
@@ -120,7 +126,7 @@ fn template(at: At<'_>, key: &str, people: &[(&str, Role)], text: &str) -> Resul
                     "live-eyes" => Hole::LiveEyes, "working-eyes" => Hole::WorkingEyes,
                     "shape" => Hole::Shape, "part" => Hole::Part, "weapon" => Hole::Weapon, "item" => Hole::Item, "consumable" => Hole::Consumable, "prosthetic" => Hole::Prosthetic, "armor" => Hole::Armor, "ability" => Hole::Ability, "status" => Hole::Status, "wound" => Hole::Wound,
                     "verb" => Hole::Verb, "cue" => Hole::Cue, "count" => Hole::Count, "parties" => Hole::Parties, "winners" => Hole::Winners, "losers" => Hole::Losers, "gauge" => Hole::Gauge, "fact" => Hole::Fact, "maker" => Hole::Maker, "mender" => Hole::Mender,
-                    "damage" => Hole::Damage, "amount" => Hole::Amount, "channel" => Hole::Channel, "degree" => Hole::Degree, "ward" => Hole::Ward, "states" => Hole::States, "reached" => Hole::Reached, "missed" => Hole::Missed, "hurt-parts" => Hole::HurtParts, "morale" => Hole::Morale,
+                    "damage" => Hole::Damage, "amount" => Hole::Amount, "channel" => Hole::Channel, "degree" => Hole::Degree, "ward" => Hole::Ward, "states" => Hole::States, "reached" => Hole::Reached, "missed" => Hole::Missed, "hurt-parts" => Hole::HurtParts, "morale" => Hole::Morale, "took-heart" => Hole::Heartened, "lost-heart" => Hole::Unnerved, "rivals" => Hole::Rivals, "wounds" => Hole::Wounds, "first-side" => Hole::FirstSide, "second-side" => Hole::SecondSide, "the-fallen" => Hole::Fallen, "outcome" => Hole::Outcome, "leading-side" => Hole::LeadingSide, "other-side" => Hole::OtherSide,
                     "from" => match key { "gauge-changed" => Hole::GaugeFrom, "moved" => Hole::BandFrom, _ => return Err(at.error(format!("`{{{inner}}}` has no meaning for {key}"))) },
                     "to" => match key { "gauge-changed" => Hole::GaugeTo, "moved" => Hole::BandTo, _ => return Err(at.error(format!("`{{{inner}}}` has no meaning for {key}"))) },
                     other => return Err(at.error(format!("unknown hole {{{other}}} for {key}; roles here: {}", people.iter().map(|(alias, _)| *alias).collect::<Vec<_>>().join(", ")))),

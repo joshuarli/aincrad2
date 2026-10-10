@@ -244,7 +244,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let lab = Lab::load(&cli.sources)?;
             let (from, to) = seeds.map(|seeds| sweep::parse_seeds(&seeds)).transpose().map_err(|error| error.to_string())?.unwrap_or((1, 20));
             let names: Vec<String> = if scenarios.is_empty() { a2_battlelab::measure::STANDARD.iter().map(|name| (*name).to_owned()).collect() } else { scenarios };
-            for name in names { print!("{}", a2_battlelab::measure::text(&name, &a2_battlelab::measure::run(&lab, &name, from..=to)?, detail)); }
+            for name in names { print!("{}", a2_battlelab::measure::text(&lab, &name, &a2_battlelab::measure::run(&lab, &name, from..=to)?, detail)); }
         }
         Cmd::Explain { scenario, seed, event, cell } => {
             let lab = Lab::load(&cli.sources)?;

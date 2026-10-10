@@ -386,15 +386,15 @@ text {
     term "status" "lord-enraged" "past all caution"
 
     phrase "status-applied" when="status=lord-wary" {
-        text "{actor} stopped pressing. It backed to the middle of the room, set its guard, and waited to be come for."
+        text "{actor} stopped pressing, backed to the middle of the room, set its guard and waited to be come for."
         text "{actor} gave ground for the first time, to the middle of the room, and stood there behind its guard."
-        text "Half its strength was gone, and {actor} knew it: it drew back, covered up, and made them come to it."
+        text "Half the strength of {actor} was gone, and {actor} knew it: it drew back, covered up, and made the company come to it."
     }
 
     phrase "status-applied" when="status=lord-enraged" {
         text "{actor} stopped holding back and pressed the attack."
         text "{actor} roared and pressed forward, past all caution."
-        text "{actor} abandoned its caution and came on without hesitation."
+        text "{actor} abandoned all caution and came on without hesitation."
     }
 
     phrase "summoned" when="species=ruin-kobold-sentinel" {
@@ -404,9 +404,9 @@ text {
     }
 
     phrase "part-condition-changed" when="condition=crippled part-tag=tail" {
-        text "{actor}'s tail hung dead behind it."
-        text "Something in {actor}'s tail gave, and it dragged on the stone after that."
-        text "{actor}'s tail would not answer it any more."
+        text "{actor}'s tail hung dead behind the lord."
+        text "Something in {actor}'s tail gave, and the tail dragged on the stone after that."
+        text "{actor}'s tail would not answer any more."
     }
 
     // His two moves that take a whole rank at once, each by how it comes: the tail low and
@@ -414,19 +414,19 @@ text {
     phrase "sweep" when="ability=tail-sweep" {
         text "{attacker}'s {ability} came round at knee height and {reached}."
         text "{attacker} turned, and the {ability} {reached}."
-        text "{attacker}'s {ability} came round at knee height and {reached}. {missed} got over it."
+        text "{attacker}'s {ability} came round at knee height and {reached}. {missed} got over the tail."
         text "{attacker} turned, and the {ability} {reached}. {missed} had seen the tail coil and stepped clear."
-        text "{attacker}'s {ability} came round at knee height and found nobody: {missed} got over it."
+        text "{attacker}'s {ability} came round at knee height and found nobody: {missed} got over the tail."
         text "{attacker} turned, and the {ability} cut only air; {missed} had seen the tail coil and stepped clear."
     }
 
     phrase "sweep" when="ability=tsumujiguruma" {
         text "{attacker} spun with the long blade out, and the {ability} {reached}."
-        text "{attacker}'s {ability} went round the whole room at chest height: it {reached}."
-        text "{attacker} spun with the long blade out, and the {ability} {reached}. {missed} dropped under it."
-        text "{attacker}'s {ability} went round the whole room at chest height: it {reached}. Only {missed} got out of its circle."
-        text "{attacker} spun with the long blade out, and the {ability} found no one: {missed} had dropped under it."
-        text "{attacker}'s {ability} went round the whole room at chest height and met nothing; {missed} had got out of its circle."
+        text "{attacker}'s {ability} went round the whole room at chest height and {reached}."
+        text "{attacker} spun with the long blade out, and the {ability} {reached}. {missed} dropped under the blade."
+        text "{attacker}'s {ability} went round the whole room at chest height and {reached}. Only {missed} got out of the circle."
+        text "{attacker} spun with the long blade out, and the {ability} found no one: {missed} had dropped under the blade."
+        text "{attacker}'s {ability} went round the whole room at chest height and met nothing; {missed} had got out of the circle."
     }
 
     storylet "lord-called-his-guard" kind="observe" {
@@ -439,8 +439,8 @@ text {
     }
 
     phrase "lord-called-his-guard" {
-        text "{lord} had called, and {guard} had come. It was no longer the company against one."
-        text "So {lord} did not mean to finish this alone. {guard} stood between it and the company now."
+        text "{lord} had called, and {guard} had come. The company no longer faced one."
+        text "So {lord} did not mean to finish this alone. {guard} stood between the lord and the company now."
         text "That was what the stories meant by the lord's guard: {guard}, fresh, when everyone else in the room was not."
     }
 
@@ -453,8 +453,8 @@ text {
     }
 
     phrase "lord-tail-broken" {
-        text "Half of what made {lord} dangerous to stand behind had just been taken from it. Nothing more would come from that side."
-        text "The sweeps that had been clearing the floor around {lord} were over. There was a way round it now."
+        text "Half of what made {lord} dangerous to stand behind was gone. Nothing more would come from that side."
+        text "The sweeps that had been clearing the floor around {lord} were over. There was a way round the lord now."
         text "Whoever went home from this would have something of {lord}'s to show for it."
     }
 
@@ -467,8 +467,8 @@ text {
     }
 
     phrase "lord-exposed" {
-        text "For a few breaths {lord} could do nothing but stand there. It was the opening the company had been bleeding for."
-        text "It takes a great deal to make something that size miss a step. They had done it, and for a moment {lord} was only a target."
+        text "For a few breaths {lord} could do nothing but stand there, which was the opening the company had been bleeding for."
+        text "It takes a great deal to make something that size miss a step. The company had done it, and for a moment {lord} was only a target."
         text "{lord} was open, really open, and would not be for long."
     }
 
@@ -481,9 +481,9 @@ text {
     }
 
     phrase "lord-enraged" {
-        text "This was the last quarter of {lord}, and it would be fought on other terms: faster, harder, and with nothing held back for afterwards."
-        text "Whatever anyone had been told about {lord}, this was the part they had been told to fear."
-        text "Three quarters of {lord} lay on the floor in its own blood. The quarter still standing was the worst of it."
+        text "This was the last quarter of {lord}, and the fight would go on other terms: faster, harder, and with nothing held back for afterwards."
+        text "Whatever anyone had been told about {lord}, this was the part to fear."
+        text "Three quarters of {lord} lay on the floor in blood. The quarter still standing was the worst part."
     }
 
     storylet "lord-felled" kind="observe" {
@@ -499,7 +499,7 @@ text {
 
     phrase "lord-felled" {
         text "That was the blow that ended {lord}, and it was {slayer}'s. Everyone in the room knew what the last blow was worth."
-        text "{slayer} had struck last. Whatever {lord} had kept in that room belonged to {slayer.them} now, and nobody there would forget whose hand it had been."
-        text "It was over, and {slayer} was the one standing closest when it ended. The floor's lord was dead and the last blow had a name on it."
+        text "{slayer} had struck last. Whatever {lord} had kept in that room belonged to the company now, and nobody there would forget whose hand had done it."
+        text "The fight was over, and {slayer} was the one standing closest at the end. The floor's lord was dead, and the last blow was {slayer}'s."
     }
 }

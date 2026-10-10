@@ -4,7 +4,7 @@
 
 use a2_battle::ids::*;
 use a2_battle::pack::{BattlePack, EquipKind, GuardKind, Leave};
-use a2_battle::record::{ActionSource, Condition, Degree, Event, EventKind, Log, ObservationAudience, ObservedActionSource, Trace};
+use a2_battle::record::{ActionSource, Condition, Degree, Event, EventKind, Log, MoraleState, ObservationAudience, ObservedActionSource, Trace};
 use a2_battle::setup::{CombatantSetup, ScriptAction, Setup, SideResult, Subject};
 use a2_battle::{Battle, Recorder};
 
@@ -49,8 +49,6 @@ pub struct Features {
     pub deed: Option<a2_battle::tempo::Deed>,
     pub tide: Option<a2_battle::tempo::TideBand>,
     pub turn: bool,
-    pub reaction: Option<crate::pack::Reaction>,
-    pub lifted: Option<bool>,
     pub nerve_held: Option<bool>,
     pub nerve_break: Option<crate::pack::NerveBreak>,
     pub opening: Option<crate::pack::OpeningKind>,
@@ -93,6 +91,12 @@ pub struct Features {
     pub severity: u8,
     pub wound: Option<WoundId>,
     pub status: Option<StatusId>,
+    /// The stance the one struck was holding when a blow came: a dodge, a guard, a parry.
+    pub stance: Option<StatusId>,
+    /// Witnesses of a deed whose nerve rose to heartened or exultant, in the order it happened.
+    pub uplifted: Vec<ActorId>,
+    /// Witnesses of a deed whose nerve fell to shaken or broken, in the order it happened.
+    pub unnerved: Vec<ActorId>,
     pub condition: Option<Condition>,
     pub guard: Option<GuardKind>,
     pub held: Option<bool>,
@@ -113,6 +117,16 @@ pub struct Features {
     pub gauge: Option<GaugeId>,
     pub fact: Option<FactKey>,
     pub count: u16,
+    /// For a run of exchanges: how many of the blows landed.
+    pub landed: u16,
+    /// For a run of exchanges: how many wounds the blows opened.
+    pub wounds: u16,
+    /// For a run of exchanges: blows landed from both sides.
+    pub mutual: bool,
+    /// For a run of exchanges: the first striker's side landed more blows than the other.
+    pub ahead: bool,
+    /// For a run of exchanges: those of the other side who took part, told with `target` as a group.
+    pub rivals: Vec<ActorId>,
     pub desperate: bool,
     pub ending: Option<Ending>,
     pub side: Option<SideId>,
@@ -211,6 +225,10 @@ fn weapon_family(pack: &BattlePack, equipment: EquipmentId) -> Option<FamilyId> 
     match &pack.equipment[equipment.index()].kind { EquipKind::Weapon(weapon) => Some(weapon.family), EquipKind::Armor(_) => None }
 }
 
+/// Ticks after a moment began beyond which what it set going is a moment of its own: a death from
+/// bleeding is told when it happens, not beside the blow that opened the wound.
+const LINGER: u32 = 12;
+
 /// Event kinds that open a beat of their own rather than joining the beat that caused them.
 fn opens(kind: &EventKind) -> bool {
     matches!(kind, EventKind::DefeatReported {..} | EventKind::ActionLaunched {..} | EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..} | EventKind::BossDefeated {..} | EventKind::PhaseEntered {..} | EventKind::PartDestroyed {..} | EventKind::WeaponDrawn {..} | EventKind::NerveTest {..} | EventKind::Switched {..} | EventKind::Covered {..} | EventKind::Opening {..} | EventKind::SecondWind {..} | EventKind::Deed {..} | EventKind::BattleStarted | EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::AttackResolved { .. } | EventKind::ScriptEvent { .. }
@@ -243,6 +261,10 @@ impl<'a> Reading<'a> {
         let mut owner: Vec<Option<u32>> = vec![None; events.len()];
         let mut beats: Vec<Beat<'a>> = Vec::new();
         let mut hits = 0;
+        // Who is holding a stance (a dodge, a guard) as the log is read, for telling what a blow met.
+        let stance_tag = pack.tag("stance");
+        let is_stance = |status: StatusId| stance_tag.is_some_and(|tag| pack.statuses[status.index()].tags.contains(&tag));
+        let mut stances: Vec<(ActorId, StatusId)> = Vec::new();
         // Count catches per runner so later attempts can be worded as repeats.
         let mut failed_flees: Vec<(ActorId, u16)> = Vec::new();
         for (index, event) in events.iter().enumerate() {
@@ -251,7 +273,7 @@ impl<'a> Reading<'a> {
             let carried = match event.kind { EventKind::EnteredHurt { actor, .. } => beats.iter().find(|beat| beat.key == "entered-hurt" && beat.features.actor == Some(actor)).map(|beat| beat.id), _ => None };
             let beat = match (carried, parent) {
                 (Some(beat), _) => beat,
-                (None, Some(beat)) if !opens(&event.kind)&&!matches!(event.kind,EventKind::DamageApplied {target,..} if beats[beat as usize].features.target.is_some_and(|known|known!=target)) => beat,
+                (None, Some(beat)) if !opens(&event.kind) && event.tick.saturating_sub(beats[beat as usize].span.0) <= LINGER &&!matches!(event.kind,EventKind::DamageApplied {target,..} if beats[beat as usize].features.target.is_some_and(|known|known!=target)) => beat,
                 _ => {
                     beats.push(Beat { id: beats.len() as u32, root: index, lead: index, key: event.kind.key(), features: Features::default(), evidence: Vec::new(), span: (event.tick, event.tick), significance: 0, followups: Vec::new(), storylet: None, sweep: None });
                     beats.len() as u32 - 1
@@ -273,6 +295,7 @@ impl<'a> Reading<'a> {
                     features.ability = Some(ability);
                     features.degree = Some(degree);
                     features.part = location;
+                    features.stance = stances.iter().find(|(holder, _)| *holder == target).map(|(_, status)| *status);
                     features.part_of = Some(target);
                     features.part_was = location.map(|part| worn.iter().find(|(owner, known, _)| *owner == target && *known == part).map_or(Condition::Sound, |entry| entry.2));
                     features.source = event.cause.and_then(|cause| source.log.get(cause)).and_then(|parent| match parent.kind { EventKind::ActionResolved { source, .. } | EventKind::ActionLaunched { source, .. } | EventKind::Reacted { source, .. } => Some(SourceDetail::Exact(source)), _ => None });
@@ -361,6 +384,7 @@ impl<'a> Reading<'a> {
                 }
                 EventKind::WeaponWorn { actor, equipment } => { features.item = Some(equipment); if features.actor.is_none() { features.actor = Some(actor); } }
                 EventKind::StatusApplied { actor, status, by, .. } => {
+                    if is_stance(status) && !stances.contains(&(actor, status)) { stances.push((actor, status)); }
                     if features.status.is_none() { features.status = Some(status); }
                     if features.actor.is_none() { features.actor = Some(actor); features.target = by; }
                     // Going down and losing a weapon are told as the fall and the drop they are, not as states a blow left someone in.
@@ -368,7 +392,10 @@ impl<'a> Reading<'a> {
                     let own_telling = [core.downed, core.disarmed, core.stabilized].contains(&Some(status));
                     if features.degree.is_some() && landing && features.target == Some(actor) && !renewed[index] && !own_telling && !features.left.contains(&status) { features.left.push(status); }
                 }
-                EventKind::StatusExpired { actor, status, .. } => { if features.actor.is_none() { features.actor = Some(actor); features.status = Some(status); } }
+                EventKind::StatusExpired { actor, status, .. } => {
+                    stances.retain(|held| *held != (actor, status));
+                    if features.actor.is_none() { features.actor = Some(actor); features.status = Some(status); }
+                }
                 EventKind::GaugeChanged { actor, gauge, to, .. } => {
                     features.gauge = Some(gauge);
                     if gauge == pack.core.vitality && let Some(at) = hold(actor) { holdings[at].vitality = to.max(0); }
@@ -389,7 +416,14 @@ impl<'a> Reading<'a> {
                 EventKind::Fled { actor } | EventKind::Routed { actor } | EventKind::Surrendered { actor } | EventKind::Left { actor, how: Leave::Flee | Leave::Surrender }
                 | EventKind::TriggerCapped { actor } | EventKind::IntentRejected { actor, .. } => { if features.actor.is_none() { features.actor = Some(actor); } }
                 // A witness reacting to a blow is not the fighter who struck it.
-                EventKind::MoraleStateChanged { actor, .. } => { if features.actor.is_none() { features.actor = Some(actor); } }
+                EventKind::MoraleStateChanged { actor, state } => {
+                    match state {
+                        MoraleState::Heartened | MoraleState::Exultant => if !features.uplifted.contains(&actor) { features.uplifted.push(actor); },
+                        MoraleState::Shaken | MoraleState::Broken => if !features.unnerved.contains(&actor) { features.unnerved.push(actor); },
+                        MoraleState::Steady => {}
+                    }
+                    if features.actor.is_none() { features.actor = Some(actor); }
+                }
                 EventKind::Moved { actor, .. } => { features.actor = Some(actor); }
                 EventKind::Stabilized { actor, by } | EventKind::Treated { actor, by, .. } | EventKind::TempoGranted { actor, by } | EventKind::SurrenderRefused { actor, by } => {
                     if features.actor.is_none() || matches!(event.kind, EventKind::SurrenderRefused { .. }) { features.actor = Some(actor); features.target = Some(by); }
@@ -438,11 +472,15 @@ impl<'a> Reading<'a> {
                 EventKind::PhaseEntered {actor,..}=>features.actor=Some(actor),
                 EventKind::PartDestroyed {actor,part,by}=>{features.destroyed=true;features.actor=by;features.target=Some(actor);features.part=Some(part);features.part_of=Some(actor);}
                 EventKind::TideChanged {by,..} => features.actor=by,
-                EventKind::Opening {kind,..} => features.opening=Some(match kind {a2_battle::tempo::Meeting::Meeting=>crate::pack::OpeningKind::Meeting,a2_battle::tempo::Meeting::Drop(_)=>crate::pack::OpeningKind::Drop,a2_battle::tempo::Meeting::Ambush(_)=>crate::pack::OpeningKind::Ambush,a2_battle::tempo::Meeting::Blunder=>crate::pack::OpeningKind::Blunder}),
+                EventKind::Opening {kind,..} => {
+                    // The side that saw the other first, when one did.
+                    features.side = match kind { a2_battle::tempo::Meeting::Drop(side) | a2_battle::tempo::Meeting::Ambush(side) => Some(SideId(side)), _ => None };
+                    features.opening = Some(match kind {a2_battle::tempo::Meeting::Meeting=>crate::pack::OpeningKind::Meeting,a2_battle::tempo::Meeting::Drop(_)=>crate::pack::OpeningKind::Drop,a2_battle::tempo::Meeting::Ambush(_)=>crate::pack::OpeningKind::Ambush,a2_battle::tempo::Meeting::Blunder=>crate::pack::OpeningKind::Blunder});
+                }
                 EventKind::AnatomyChanged { actor, live_heads, working_heads, live_eyes, working_eyes, sight } => {
                     features.anatomy_change = events[..index].iter().rev().find_map(|prior| match prior.kind {
                         EventKind::AnatomyChanged { actor: known, live_heads: heads, working_heads: working, live_eyes: eyes, working_eyes: seeing, sight: sees } if known == actor => Some((heads, working, eyes, seeing, sees)), _ => None,
-                    }).is_some_and(|before| before != (live_heads, working_heads, live_eyes, working_eyes, sight));
+                    }).is_some_and(|before| anatomy_matters(before, (live_heads, working_heads, live_eyes, working_eyes, sight)));
                     features.actor = Some(actor); features.anatomy_of = Some(actor);
                     features.live_heads = Some(live_heads); features.working_heads = Some(working_heads);
                     features.live_eyes = Some(live_eyes); features.working_eyes = Some(working_eyes); features.sight = Some(sight);
@@ -485,6 +523,8 @@ impl<'a> Reading<'a> {
             }
             beat.features.source_part = beat.features.source.and_then(SourceDetail::part);
             beat.features.source_clock = beat.features.source.map(SourceDetail::clock);
+            // Those who watched a deed are not the one who did it.
+            if let Some(doer) = beat.features.actor.filter(|_| beat.features.deed.is_some()) { beat.features.uplifted.retain(|witness| *witness != doer); beat.features.unnerved.retain(|witness| *witness != doer); }
             beat.features.tide = Some(crate::tempo::band(source, beat.features.actor, beat.root));
             beat.features.turn = beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| crate::tempo::turned(source, event));
         }
@@ -595,6 +635,10 @@ impl<'a> Reading<'a> {
         let events = &source.log.events;
         let renewed = renewals(source);
         let anatomy_weight = source.text.weight(a2_battle::record::EVENT_KEYS.iter().position(|key| *key == "anatomy-changed").expect("anatomy event kind"));
+        // Vitality coming back is a recovery; any other gauge moving is for the ledger beside the prose.
+        let recovery_weight = source.text.weight(a2_battle::record::EVENT_KEYS.iter().position(|key| *key == "second-wind").expect("second-wind event kind"));
+        let stance_tag = source.pack.tag("stance");
+        let is_stance = |status: StatusId| stance_tag.is_some_and(|tag| source.pack.statuses[status.index()].tags.contains(&tag));
         for beat in &mut self.beats {
             let positions: Vec<usize> = beat.evidence.iter().filter_map(|id| source.index_of(*id)).collect();
             let weight = |index: usize| -> i32 {
@@ -603,7 +647,9 @@ impl<'a> Reading<'a> {
                 match event.kind {
                     EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..} if !beat.features.anatomy_change => 0,
                     EventKind::AnatomyObserved {..} => anatomy_weight,
-                    EventKind::StatusApplied { .. } if renewed[index] => 0,
+                    // Taking up a stance is not news; what the stance met is told by the blow.
+                    EventKind::StatusApplied { status, .. } if renewed[index] || is_stance(status) => 0,
+                    EventKind::GaugeChanged { gauge, from, to, .. } if gauge == source.pack.core.vitality && to > from => recovery_weight,
                     // A wound weighs by how grave it is; a ladder step by how far down it went.
                     EventKind::WoundCreated { severity, .. } => base * i32::from(severity.clamp(1, 3)) / 2,
                     EventKind::PartConditionChanged { to, .. } => match to { Condition::Wounded => base / 3, Condition::Crippled => base, Condition::Gone => base * 5 / 4, Condition::Sound => 0 },
@@ -611,7 +657,7 @@ impl<'a> Reading<'a> {
                     _ => base,
                 }
             };
-            let lead_is_action = matches!(events[beat.lead].kind, EventKind::ActionResolved { .. } | EventKind::ScriptEvent { .. });
+            let lead_is_action = matches!(events[beat.lead].kind, EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::ScriptEvent { .. });
             // A plain action is named for what it did (fled, recovered a weapon, raised a guard),
             // and so is a turn the fight was scripted to take (who arrived, what came over whom).
             if lead_is_action && let Some(&best) = positions.iter().skip(1).max_by_key(|&&index| (weight(index), std::cmp::Reverse(index))) && weight(best) > weight(beat.lead) {
@@ -630,6 +676,14 @@ impl<'a> Reading<'a> {
             beat.followups = positions.iter().copied().filter(|&index| index != beat.lead && weight(index) >= line && followup(&events[index].kind) && !redundant(&events[index].kind)).collect();
         }
     }
+}
+
+/// Whether a change in a body's heads and eyes (live heads, working heads, live eyes, working eyes,
+/// sight) is news. A head or an eye lost is, and sight lost is; whether the one head or the two eyes
+/// of an ordinary body still work is not, since there is nothing else they could be, and sight
+/// coming back is not told as a loss.
+fn anatomy_matters(before: (u8, u8, u8, u8, bool), now: (u8, u8, u8, u8, bool)) -> bool {
+    before.0 > now.0 || before.2 > now.2 || (before.4 && !now.4) || (now.0 > 1 && before.1 != now.1) || (now.2 > 2 && before.3 != now.3)
 }
 
 /// For each event of the log, whether it lays a status again on someone still under it.

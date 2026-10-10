@@ -1,52 +1,5 @@
 pack "text"
 
-phrase "fight-shape" {
-    text "A {shape}: {parties}."
-}
-phrase "reaction" {
-    text "{actor} watched in silence."
-}
-phrase "reaction" when="lifted=true reaction=bold" {
-    text "{actor} whooped."
-}
-phrase "reaction" when="lifted=false reaction=bold" {
-    text "{actor}'s shout died in {actor.their} throat."
-}
-phrase "reaction" when="lifted=true reaction=cautious" {
-    text "{actor} stopped looking for the way out."
-}
-phrase "reaction" when="lifted=false reaction=cautious" {
-    text "{actor} looked at the way out."
-}
-phrase "reaction" when="lifted=true reaction=quiet" {
-    text "{actor} set {actor.their} feet again."
-}
-phrase "reaction" when="lifted=false reaction=quiet" {
-    text "{actor} said nothing, and gave ground."
-}
-
-phrase "attack-resolved" when="tide=surging" {
-    text "Again. {attacker} {verb} {victim}."
-    text "Again. {attacker} {verb} {victim} for {damage}."
-    text "{ability}. {attacker} {verb} {victim}."
-    text "{ability}. {attacker} {verb} {victim} for {damage}."
-}
-phrase "attack-resolved" when="tide=back-foot" {
-    text "{attacker} fought for the opening and {verb} {victim}."
-    text "{attacker} fought for the opening and {verb} {victim} for {damage}."
-    text "{attacker} found room for {ability} and {verb} {victim}."
-    text "{attacker} found room for {ability} and {verb} {victim} for {damage}."
-}
-phrase "deed" when="turn=true" {
-    text "That changed the fight. {actor} had made them look again."
-}
-phrase "guard-resolved" when="tide=back-foot held=true" {
-    text "{defender} got the guard up somehow. It held."
-}
-phrase "exchange-run" when="tide=even" {
-    text "{actor} and {target} circled through {count} exchanges; neither took the fight away."
-}
-
 weight "nerve-test" 700
 weight "switched" 450
 weight "covered" 650
@@ -57,7 +10,7 @@ phrase "nerve-test" when="nerve-held=true" {
     text "{actor} held, though the strain showed."
 }
 phrase "nerve-test" when="nerve-held=false" {
-    text "It was too much for {actor}. Something gave."
+    text "The strain was too much for {actor}. Something gave."
 }
 phrase "switched" {
     text "{actor} called the switch; {target} stepped in."
@@ -68,20 +21,21 @@ phrase "switched" when="timely=false" {
 phrase "covered" {
     text "{actor} stood over {target}, keeping the blows away."
 }
-phrase "deed" when="deed=switched" {
-    text "{actor} struck into the opening the switch had made."
-}
-phrase "deed" when="deed=held" {
-    text "{actor} held under the strain, and the others saw."
+
+// How a fight began: who saw whom first, and whether either side was ready.
+phrase "opening" {
+    text "{first-side} and {second-side} met across open ground, and the distance was the first question."
 }
 phrase "opening" when="opening=ambush" {
-    text "One side was on them before the other knew there was a fight."
+    text "{leading-side} struck from cover, and {other-side} had no time to ready for a fight."
+    text "{other-side} never saw {leading-side} until the fight was on."
 }
 phrase "opening" when="opening=drop" {
-    text "They had been seen. One side came ready before the other could."
+    text "{leading-side} saw {other-side} first, and came ready."
+    text "{other-side} was seen before seeing anyone, and {leading-side} used the moment."
 }
 phrase "opening" when="opening=blunder" {
-    text "They blundered into each other, neither ready."
+    text "{first-side} and {second-side} blundered into each other, neither ready."
 }
 phrase "nerve-test" when="nerve-break=freeze nerve-held=false" {
     text "{actor} froze, unable to make {actor.themself} move."
@@ -94,22 +48,4 @@ phrase "nerve-test" when="nerve-break=berserk nerve-held=false" {
 }
 phrase "nerve-test" when="nerve-break=drop nerve-held=false" {
     text "{actor}'s hands let go of what {actor.they} held."
-}
-
-// A stopped ordinary blow has its own register; it must still say that it took nothing.
-phrase "attack-resolved" when="tide=surging stopped=true severity=none finisher=false" {
-    text "Again. {attacker} struck at {victim}. Nothing got through."
-    text "{ability}. {attacker} struck at {victim}. Nothing got through."
-}
-phrase "attack-resolved" when="tide=surging stopped=false degree=hit finisher=false" {
-    text "Again. {attacker} {verb} {victim} for {damage}."
-    text "{ability}. {attacker} {verb} {victim} for {damage}."
-}
-phrase "attack-resolved" when="tide=back-foot stopped=true severity=none finisher=false" {
-    text "{attacker} fought for the opening, but nothing got through to {victim}."
-    text "{attacker} found room for {ability}, but nothing got through to {victim}."
-}
-phrase "attack-resolved" when="tide=back-foot stopped=false degree=hit finisher=false" {
-    text "{attacker} fought for the opening and {verb} {victim} for {damage}."
-    text "{attacker} found room for {ability} and {verb} {victim} for {damage}."
 }
