@@ -92,15 +92,19 @@ pub fn nerve_level(content:&Content,stress:i32)->u8 {
     u8::try_from(content.nerve.levels.iter().filter(|level|i32::from(level.at)<=stress).count()).expect("the nerve ladder is short")
 }
 
-/// The feeling of `person` recorded close to `anchor`: an event of their own, in the same place or
-/// outing, from `FELT_BEFORE_MINUTES` before it to `FELT_AFTER_MINUTES` after. `own` is every
+/// Whether an event happened in the place or on the outing that `anchor` did.
+pub fn is_there(event:&ChronicleEvent,anchor:&ChronicleEvent)->bool {event.location==anchor.location||event.expedition.is_some()&&event.expedition==anchor.expedition}
+
+/// The feeling of `person` recorded close to `anchor`: an event of their own, from `FELT_BEFORE_MINUTES`
+/// before it to `FELT_AFTER_MINUTES` after. One in the same place or outing is told first, and is the only kind a
+/// line may say happened "there"; one at another place in that hour is told as around then. `own` is every
 /// event of the person's, in chronicle order. Nothing is read from anywhere else, and a person with
 /// no such event has no felt clause. `sayable` says which feelings the pack has words for.
 pub fn felt_near<'a>(content:&Content,person:PlayerId,own:impl IntoIterator<Item=&'a ChronicleEvent>+Clone,anchor:&ChronicleEvent,sayable:impl Fn(&Felt)->bool)->Option<Felt> {
     let (from,to)=(anchor.time.0.saturating_sub(weigh::FELT_BEFORE_MINUTES),anchor.time.0.saturating_add(weigh::FELT_AFTER_MINUTES));
-    let here=|event:&ChronicleEvent|event.id!=anchor.id&&(from..=to).contains(&event.time.0)&&(event.location==anchor.location||event.expedition.is_some()&&event.expedition==anchor.expedition);
-    let mut found:Vec<(Felt,SimTime)>=Vec::new();
-    for event in own.clone().into_iter().filter(|event|here(event)) {
+    let near=|event:&ChronicleEvent|event.id!=anchor.id&&(from..=to).contains(&event.time.0);
+    let mut found:Vec<(Felt,SimTime,bool)>=Vec::new();
+    for event in own.clone().into_iter().filter(|event|near(event)) {
         let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
         let primary=event.actors.first().copied();
         let cause=event.second.and_then(|id|u16::try_from(id).ok()).map(StressCauseId);
@@ -118,9 +122,9 @@ pub fn felt_near<'a>(content:&Content,person:PlayerId,own:impl IntoIterator<Item
             }
             _=>None,
         };
-        if let Some(felt)=felt.filter(|felt|sayable(felt)) {found.push((felt,event.time));}
+        if let Some(felt)=felt.filter(|felt|sayable(felt)) {found.push((felt,event.time,is_there(event,anchor)));}
     }
-    found.into_iter().min_by_key(|(felt,time)|(felt.rank(),*time,felt.event())).map(|(felt,_)|felt)
+    found.into_iter().min_by_key(|(felt,time,there)|(!*there,felt.rank(),*time,felt.event())).map(|(felt,..)|felt)
 }
 
 #[cfg(test)]

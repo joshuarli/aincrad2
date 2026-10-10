@@ -184,6 +184,8 @@ struct Context<'a> {
 }
 impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
+    /// Whether an event is a vow broken, which the wedding's line tells.
+    fn is_vow_broken(&self,id:EventId)->bool {self.event(id).is_some_and(|event|self.kind(event)=="fidelity-breached")}
     fn is_wedding(&self,id:EventId)->bool {self.world.chronicle.get(id.index()).filter(|event|event.id==id).is_some_and(|event|self.kind(event)=="wedding")}
     /// What the telling pack says an event of this kind puts at risk for those it happens to.
     fn stakes(&self,event:&ChronicleEvent)->u16 {self.world.telling.words.stakes.get(event.kind.index()).copied().unwrap_or(0)}
@@ -645,9 +647,12 @@ impl Context<'_> {
             // The two who married are each told the other, the day, and what the two had done together.
             "wedding" if event.actors.len()>=2&&event.actors.contains(&player)=>{
                 let spouse=event.actors.iter().copied().find(|&id|id!=player)?;
-                let (template,mut values)=self.wedding(event,player,spouse);
+                let (template,mut values,breaches)=self.wedding(event,player,spouse);
                 values.push(("{other}",self.player(spouse)));
-                Some((self.point(event,template,&values),Theme::Relationships))
+                let mut told=self.point(event,template,&values);
+                // The vows broken are told in the wedding's line, so the line rests on them too.
+                told.evidence.extend(breaches);
+                Some((told,Theme::Relationships))
             },
             // The one who broke a vow is recorded before the other; a loss of col and a broken word are the person's own.
             "fidelity-breached" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-fidelity-breached",&[("{other}",self.player(event.actors[1]))]),Theme::Relationships)),
@@ -750,8 +755,8 @@ impl Context<'_> {
     /// The wedding template for what the two had done together before it, and the values it needs: the
     /// day, the dates and hunts they had behind them, the heirs they named and whether they were
     /// still together. Each of those is told only where it is recorded.
-    fn wedding(&self,event:&ChronicleEvent,player:PlayerId,spouse:PlayerId)->(&'static str,Vec<(&'static str,Told)>) {
-        let Some(couple)=self.couples.of(event.id) else {return ("biography-wedding",vec![("{day}",event.time.day().to_string().into()),("{more}",Told::default())]);};
+    fn wedding(&self,event:&ChronicleEvent,player:PlayerId,spouse:PlayerId)->(&'static str,Vec<(&'static str,Told)>,Vec<EventId>) {
+        let Some(couple)=self.couples.of(event.id) else {return ("biography-wedding",vec![("{day}",event.time.day().to_string().into()),("{more}",Told::default())],Vec::new());};
         let mut more=Vec::new();
         match couple.heirs.as_slice() {
             [] =>{},
@@ -772,6 +777,14 @@ impl Context<'_> {
             }
         }).filter(|(_,late,_)|*late!=spouse).last();
         if let Some((template,late,at))=before {more.insert(0,self.template(template,&[("{late}",self.player(late)),("{when}",at.day().to_string().into())]));}
+        // The vow broken, whoever broke it: said once, the first time and how often, and "the same day" where it was the wedding day.
+        if let Some(first)=couple.breaches.first() {
+            let name=match (first.unfaithful==player,couple.breaches.len()>1,first.at.day()==event.time.day()) {
+                (true,false,true)=>"biography-wedding-breach-same-day",(true,false,false)=>"biography-wedding-breach",(true,true,_)=>"biography-wedding-breach-often",
+                (false,false,true)=>"biography-wedding-breached-same-day",(false,false,false)=>"biography-wedding-breached",(false,true,_)=>"biography-wedding-breached-often",
+            };
+            more.push(self.template(name,&[("{unfaithful}",self.player(first.unfaithful)),("{lover}",self.player(first.lover)),("{day}",first.at.day().to_string().into()),("{times}",self.times(couple.breaches.len()))]));
+        }
         if couple.together {more.push(self.template("biography-wedding-together",&[]));}
         let mut rest=Told::default();
         for sentence in more {rest.push(" ");rest.push(sentence);}
@@ -783,7 +796,7 @@ impl Context<'_> {
             (Some(dates),true)=>("biography-wedding-both",vec![("{dates}",self.authored(dates).text.as_str().into())]),
         };
         values.push(("{day}",event.time.day().to_string().into()));values.push(("{more}",rest));
-        (template,values)
+        (template,values,couple.breaches.iter().map(|breach|breach.event).collect())
     }
     /// What an outing's verdict adds to its score: the best days and the worst are the ones a life keeps, and a boss that fell or someone lost most of all.
     fn outing_bonus(&self,event:&ChronicleEvent)->i64 {
@@ -879,7 +892,7 @@ impl Context<'_> {
         }
         // What the story program recognised in a life is told in its storylet's words, weighed as the storylet says. A marriage
         // that rests on nothing but the wedding is told as the wedding, with what the two had done together.
-        for story in self.stories.iter().filter(|story|story.player==player&&!matches!(story.evidence.as_slice(),[only] if self.is_wedding(*only))) {
+        for story in self.stories.iter().filter(|story|story.player==player&&!story.evidence.iter().all(|id|self.is_wedding(*id)||self.is_vow_broken(*id))) {
             candidates.push(Candidate {line:Telling {line:BiographyLine {from:story.from,to:story.to,text:story.told.text.clone(),mentions:story.told.mentions.clone(),evidence:story.evidence.clone(),tally:false,felt:None},kind:RECOGNISED,values:Vec::new(),repeat:self.story_repeat(player,story),count:1},theme:Theme::Recognition,score:i64::from(story.weight),mandatory:false,role:Role::Event});
         }
         // What a kept fight was read as is part of the life of whoever was in it, in the narrator's own words.
@@ -1092,7 +1105,10 @@ mod tests {
         let lives=index(&world,&content);
         let married=lives.lines(PlayerId(0));
         assert!(married.iter().all(|line|!line.text.contains("because of")),"{married:?}");
-        assert!(married.iter().any(|line|line.text.contains("on day 5"))&&married.iter().any(|line|line.text.starts_with("Broke their marriage vow")),"{married:?}");
+        // The vow broken is told in the wedding's own line, once, and is not a second line of its own.
+        assert_eq!(married.len(),1,"{married:?}");
+        assert!(married[0].text.contains("on day 5")&&married[0].text.contains("They broke the vow with")&&married[0].text.contains("that same day"),"{}",married[0].text);
+        assert_eq!(married[0].evidence,[EventId(0),EventId(1)]);
         let fought=lives.lines(PlayerId(3));
         assert_eq!(fought.len(),1,"{fought:?}");
         assert!(fought[0].text.contains("and because of that, lost a fight"),"{}",fought[0].text);
@@ -1601,5 +1617,22 @@ mod tests {
         assert!(line.evidence.contains(&EventId(1))&&line.text.contains("the dark"),"{}",line.text);
         // The other person's break is theirs, and tells nothing of this life.
         assert!(lives.lines(PlayerId(1)).iter().all(|line|line.felt.is_none()||line.felt.map(Felt::who)==Some(PlayerId(1))));
+    }
+
+    /// "There" is said only of a feeling recorded where the line is; the same hour elsewhere is said as around then, and a
+    /// line of low stakes is felt too when the person's own event is by.
+    #[test]
+    fn a_feeling_from_another_place_in_the_same_hour_is_told_as_around_then_and_not_as_there() {
+        let (content,mut world)=fixture();
+        let cause=content.stress_causes.iter().find(|cause|cause.name=="dark").unwrap();
+        let eased=|id:u32,minute:u32,who:u32,location:a2_base::ids::LocationId|{let mut event=recorded(&content,id,minute,"nerve-eased",&[who],5);event.location=location;event.second=Some(i32::from(cause.id.0));event};
+        let (here,elsewhere)=(LocationId(0),LocationId(1));
+        // A clear missed, and a relief felt in the same place at the same time; and another, with the relief felt a street away.
+        world.chronicle=vec![recorded(&content,0,5000,"clear-missed",&[0],0),eased(1,5020,0,here),recorded(&content,2,9000,"clear-missed",&[2],0),eased(3,9020,2,elsewhere)];
+        world.time=SimTime(10000);
+        let lives=BiographyIndex::at_floor(&world,&content,&[1000,1000,1000,1000],i32::MIN);
+        let felt=|player:u32|lives.lines(PlayerId(player)).iter().find(|line|line.felt.is_some()).map(|line|line.text.clone()).unwrap_or_else(||panic!("player {player}: {:?}",lives.lines(PlayerId(player))));
+        assert!(felt(0).ends_with("Their nerve eased there, with the dark."),"{}",felt(0));
+        assert!(felt(2).ends_with("Around then their nerve eased, with the dark."),"{}",felt(2));
     }
 }
