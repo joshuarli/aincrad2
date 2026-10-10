@@ -98,7 +98,7 @@ fn chronicle_defects(world:&a2_sim::World)->BTreeMap<&'static str,(usize,Option<
 
 /// One tab's worth of structure: the world as it ended.
 pub fn measure(saved:&SavedRun,report:&mut Report) {
-    let tab=current_tab(saved);
+    let tab=current_tab(saved,std::sync::Arc::new(super::super::told::Told::new(saved)));
     let (world,content)=(&tab.saved.world,&tab.saved.content);
     let reckoning=a2_analysis::notability::Reckoning::new(world,content);
     let scores=reckoning.scores();

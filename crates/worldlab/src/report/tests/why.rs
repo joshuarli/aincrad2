@@ -115,7 +115,7 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         let story=why::death_story(world,&saved.content,&decisions,player.id).unwrap();
         let place=escape(&proper_name(&saved.content.locations[story.place.index()].name));
         assert!(sheet.contains(&format!("data-eyebrow=\"Death · day {}\"",at.day())));
-        assert!(unlinked(sheet).contains(&format!(" died on day {}, ",at.day()))&&unlinked(sheet).contains(&format!(" in {place}, ")),"{}",unlinked(sheet));
+        assert!(unlinked(sheet).contains(&format!(" on day {}",at.day()))&&unlinked(sheet).contains(&format!(" in {place}")),"{}",unlinked(sheet));
         assert_eq!(sheet.matches("<p class=\"verdict\"").count(),1+story.wrong.iter().filter(|wrong|wrong.key.kind!=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).unwrap()||wrong.key.a!=u32::from(story.place.0)).count(),"what it came of is said plainly, once");
         assert_eq!(sheet.contains("This death followed from a false belief."),story.underrated());
         let chain=sheet.split("<h3>How it came to this</h3>").nth(1).unwrap().split("</ol>").next().unwrap();

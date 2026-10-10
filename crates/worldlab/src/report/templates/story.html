@@ -12,7 +12,7 @@
     {% for chapter in chapters %}
         <section id="{{ chapter.anchor }}">
             <h2>{{ chapter.title }}</h2>
-            {% for paragraph in chapter.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+            {% for paragraph in chapter.paragraphs %}{{ paragraph }}{% endfor %}
         </section>
     {% endfor %}
     {{ after }}

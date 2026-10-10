@@ -1,22 +1,25 @@
-//! The history told as threads: the most notable connected stories of a stretch, each told
-//! through time with its cast; a front page of the ten things most told and the people they
-//! were about; what else was said in the meantime; and a gazette of the last days of the stretch.
+//! The history told as stories. A tab tells the stories of its stretch as cards: a header with the days, the place and the people,
+//! the turn first, then a few dated lines and the rest behind a count; a death is told once, by the same card on every surface. A
+//! front page links to the cards rather than retelling them, "Meanwhile" holds what no card took, and a gazette tells the last days.
+//! A surface that comes later never tells again what an earlier one claimed: it links to it.
+use std::collections::{BTreeMap,BTreeSet};
 use hashbrown::{HashMap,HashSet};
-use a2_analysis::{history,notability::Reckoning,threads};
+use a2_analysis::episodes::{Beat,BeatKind,Role,Shape,Thread};
+use a2_analysis::history;
+use a2_base::calibration::storytelling as tuning;
 use a2_base::ids::{EventId,LocationId,PlayerId};
 use a2_content::LocationKind;
-use a2_sim::state::ChronicleEvent;
-use super::{ltok,names,ptok,Chapter,Tab};
+use super::told::{roster,said,say};
+use super::{htok,ltok,ptok,Chapter,ChapterParagraph,Tab};
 
-/// How many threads a floor is told through, how many headlines the front page has and how many people it names.
-pub(super) const THREADS:usize=8;
+/// How many stories a tab is told through at most.
+pub(super) const THREADS:usize=tuning::STORIES_SHOWN;
 const HEADLINES:usize=10;
 const PEOPLE:usize=12;
-/// How many single events are told beyond the threads, and how many stories of the story program a thread takes in.
+/// How many single events are told beyond the stories.
 const MEANWHILE:usize=12;
-/// How many of the latest falls of a floor's lord lead the front page.
+/// How many of the latest falls of a floor's lord are the banner of the front page.
 const FALLS_ON_THE_FRONT:usize=2;
-const STORIES_A_THREAD:usize=3;
 /// How many days from the end of the stretch the gazette tells, and how many things a town's day is.
 const GAZETTE_DAYS:u32=7;
 const A_TOWNS_DAY:usize=2;
@@ -26,27 +29,10 @@ const TOWNS_A_DAY:usize=3;
 const NOT_NEWS:[&str;2]=["trait-drift","misinformed"];
 /// A kind that has happened more than this many times for every person is everyday, and no news.
 const EVERYDAY_TIMES_A_PERSON:usize=2;
+/// How many events a line asks chips of: the most notable of what it folds.
+const CHIPPED:usize=8;
 
-/// One telling-pack template with its tokens put in.
-fn say(telling:&a2_content::telling::TellingPack,name:&str,values:&[(&str,String)])->String {
-    let mut text=telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
-    for (token,value) in values {text=text.replace(token,value);}
-    text
-}
 fn fill(tab:&Tab,name:&str,values:&[(&str,String)])->String {say(&tab.saved.world.telling,name,values)}
-
-/// An event in the chronicle's words, its people and place put as tokens a page turns into links.
-fn said(tab:&Tab,event:&ChronicleEvent)->String {
-    let saved=&tab.saved;let (world,content)=(&saved.world,&saved.content);
-    // The whole of what the chronicle says: it is never cut at a full stop, since what follows may be what a quoted person
-    // goes on to say, or the point of the thing.
-    let mut text=history::sentence(world,event,&[]);
-    let mut named:Vec<(String,String)>=event.actors.iter().map(|id|(history::player_name(world,content,*id).to_owned(),ptok(*id))).collect();
-    named.push((content.locations[event.location.index()].name.clone(),ltok(event.location)));
-    named.sort_by_key(|(name,_)|std::cmp::Reverse(name.len()));named.dedup_by(|a,b|a.0==b.0);
-    for (name,token) in named {if !name.is_empty() {text=text.replace(&name,&token);}}
-    text
-}
 
 /// The first sentence of some text: up to the first full stop, question mark or exclamation mark that ends a sentence outside
 /// quotation marks, with the closing quotation mark that follows it. Text with no such end is one sentence.
@@ -74,199 +60,400 @@ fn hour_words(time:a2_base::SimTime)->&'static str {
     match time.minute_of_day()/60 {0..=4=>"in the small hours",5..=7=>"at dawn",8..=11=>"in the morning",12..=13=>"at midday",14..=16=>"in the afternoon",17..=19=>"at dusk",_=>"at night"}
 }
 
-fn staged(tab:&Tab,event:&ChronicleEvent)->String {
-    fill(tab,"thread-stage",&[("{day}",event.time.day().to_string()),("{sentence}",said(tab,event))])
+/// Which of a story's events a tab tells: those recorded by the minute the tab stands at, after the stretch began.
+fn told_here(tab:&Tab,id:EventId)->bool {
+    tab.saved.world.chronicle.get(id.index()).is_some_and(|event|event.id==id&&tab.tells(event.time))
 }
 
-/// The people an event is about in one of its roles: the role's own place among the event's actors, and for a group every place from there on.
-fn in_role(content:&a2_content::Content,event:&ChronicleEvent,role:&str)->Vec<PlayerId> {
-    let schema=&content.chronicle_kinds[event.kind.index()].schema;
-    let Some(at)=schema.roles.iter().position(|known|known.name==role) else {return Vec::new();};
-    match schema.roles[at].value_type {
-        a2_content::ChronicleValueType::Group{..}=>event.actors.get(at..).unwrap_or_default().to_vec(),
-        _=>event.actors.get(at).copied().into_iter().collect(),
-    }
-}
-
-/// The roles a title template names, in the order it names them.
-fn title_roles(text:&str)->Vec<&str> {
-    text.split('{').skip(1).filter_map(|rest|rest.split_once('}').map(|(role,_)|role)).collect()
-}
-
-/// A chapter's title. It is about whoever its lead event is about, in the roles the kind's title template names; a
-/// thread that holds several of that kind (two who died on one march) names them all. Which tab a chapter is on
-/// never changes it, since it rests on the lead event alone and not on who is named most.
-fn title(tab:&Tab,thread:&threads::Thread)->String {
-    let saved=&tab.saved;let (world,content)=(&saved.world,&saved.content);
-    let lead=&world.chronicle[thread.lead.index()];
-    let title_name=format!("thread-title-{}",content.chronicle_kinds[lead.kind.index()].name);
-    let named=|ids:&[PlayerId]|ids.iter().map(|id|history::player_name(world,content,*id).to_owned()).collect::<Vec<_>>();
-    // A kind without a title of its own is told of the first person its event names.
-    let Some(own)=world.telling.template(&title_name) else {
-        return fill(tab,"thread-title-other",&[("{who}",named(&[lead.actors.first().copied().unwrap_or(thread.cast[0])]).remove(0))]);
-    };
-    let roles=title_roles(&own.text);
-    let several=format!("{title_name}-many");
-    let mut name=title_name;
-    let mut values:Vec<(String,String)>=Vec::new();
-    for role in &roles {
-        let mut people=in_role(content,lead,role);
-        // Where the title is of one role and the pack has a title for several, every one of that kind's people in the thread is named.
-        if roles.len()==1&&world.telling.template(&several).is_some() {
-            for id in &thread.events {
-                let event=&world.chronicle[id.index()];
-                if event.kind==lead.kind {for who in in_role(content,event,role) {if !people.contains(&who) {people.push(who);}}}
-            }
-            if people.len()>1 {name=several.clone();}
-        }
-        values.push((format!("{{{role}}}"),if people.is_empty() {"nobody".to_owned()} else {roster(&world.telling,people.len(),|at|named(&people[at..=at]).remove(0))}));
-    }
-    let values:Vec<(&str,String)>=values.iter().map(|(token,said)|(token.as_str(),said.clone())).collect();
-    fill(tab,&name,&values)
-}
-
-/// Chapters that would be listed under one title are told apart: first by the place their story is set in, then, where that
-/// is the same too, by the day it began. A title that is its chapter's alone is left as it is.
-pub(super) fn tell_apart(tab:&Tab,chapters:&mut [Chapter]) {
-    let content=&tab.saved.content;
-    for (name,suffix) in [("chapter-title-at",true),("chapter-title-from",false)] {
-        let titles:Vec<String>=chapters.iter().map(|chapter|chapter.title.clone()).collect();
-        for chapter in chapters.iter_mut() {
-            let Some((place,day))=chapter.set else {continue};
-            if titles.iter().filter(|title|**title==chapter.title).count()<2 {continue;}
-            let values=if suffix {("{place}",content.locations[place.index()].name.clone())} else {("{day}",day.to_string())};
-            chapter.title=fill(tab,name,&[("{title}",chapter.title.clone()),values]);
-        }
-    }
-}
-
-/// How many names a roster shows before it says how many more there are.
-const ROSTER_SHOWN:usize=3;
-
-/// A list of names in a sentence: all of them up to three, and for more the first three and how many others there are.
-/// Whoever calls it has already taken out a name that appears twice. `name` says the one at a place of the roster, and is asked only for those that are shown.
-pub(super) fn roster(telling:&a2_content::telling::TellingPack,count:usize,name:impl Fn(usize)->String)->String {
-    let items:Vec<String>=(0..count.min(ROSTER_SHOWN)).map(name).collect();
-    if count<=ROSTER_SHOWN {
-        return match items.as_slice() {[]=>String::new(),[one]=>one.clone(),_=>format!("{} and {}",items[..items.len()-1].join(", "),items[items.len()-1])};
-    }
-    let more=count-ROSTER_SHOWN;
-    let others=if more==1 {say(telling,"roster-one-other",&[])} else {say(telling,"roster-others",&[("{count}",a2_base::prose::number_word(more))])};
-    say(telling,"roster-more",&[("{shown}",items.join(", ")),("{others}",others)])
-}
-
-/// A story of the story program, with the events it rests on.
-pub(super) struct Story {pub(super) text:String,pub(super) evidence:Vec<EventId>}
-
-pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Chapter> {
-    let saved=&tab.saved;let (world,content)=(&saved.world,&saved.content);
-    let found=threads::threads(world,content,reckoning,|time|tab.tells(time),THREADS);
+/// A beat as a tab tells it: only the events of the tab's stretch, counted and spanned as such.
+fn clip(tab:&Tab,beat:&Beat)->Option<Beat> {
+    let world=&tab.saved.world;
+    if beat.events.iter().all(|id|told_here(tab,*id)) {return Some(beat.clone());}
+    let events:Vec<EventId>=beat.events.iter().copied().filter(|id|told_here(tab,*id)).collect();
+    if events.is_empty() {return None;}
     let event=|id:EventId|&world.chronicle[id.index()];
-    let score=|id:EventId|reckoning.parts(id.index()).total();
-    let mut taken=vec![false;stories.len()];
-    let mut out=Vec::new();
-    // The front page: the ten most notable things, then the people they were about.
-    let mut front=Chapter::new(fill(tab,"front-title",&[]));
-    let mut headlines:Vec<EventId>=found.threads.iter().map(|thread|thread.lead).chain(found.loose.iter().copied()).collect();
-    headlines.sort_by_key(|id|(std::cmp::Reverse(score(*id)),*id));
-    // The fall of a floor's lord is the biggest news a world has: the latest of them lead the page.
-    let mut falls:Vec<EventId>=world.chronicle.iter().filter(|recorded|tab.tells(recorded.time)&&content.chronicle_kinds[recorded.kind.index()].name=="boss-cleared").map(|recorded|recorded.id).collect();
-    let pinned=falls.split_off(falls.len().saturating_sub(FALLS_ON_THE_FRONT));
-    headlines.retain(|id|!pinned.contains(id));
-    headlines.splice(0..0,pinned);
-    // No family of event is more than two of the ten (a kind of no family counts as its own): a front page of
-    // ten rescues is not ten stories.
-    let mut seen=HashMap::<String,usize>::new();
-    headlines.retain(|id|{
-        let kind=event(*id).kind;
-        let family=world.telling.family(kind);
-        let count=seen.entry(if family.is_empty() {content.chronicle_kinds[kind.index()].name.clone()} else {family.to_owned()}).or_default();
-        *count+=1;*count<=2
-    });
-    headlines.truncate(HEADLINES);
-    if !headlines.is_empty() {
-        front.add(fill(tab,"front-headlines",&[]),headlines.iter().copied());
-        for id in &headlines {front.add(staged(tab,event(*id)),[*id]);}
-        // The people: whoever appears first in the most notable events, with the deed that sets them apart.
-        let mut weight=HashMap::<PlayerId,(i64,EventId)>::new();
-        for thread in &found.threads {for id in &thread.events {if let Some(who)=event(*id).actors.first() {let held=weight.entry(*who).or_insert((0,*id));if score(*id)>held.0 {*held=(score(*id),*id);}}}}
-        for id in &found.loose {if let Some(who)=event(*id).actors.first() {let held=weight.entry(*who).or_insert((0,*id));if score(*id)>held.0 {*held=(score(*id),*id);}}}
-        let mut people:Vec<(PlayerId,(i64,EventId))>=weight.into_iter().collect();
-        // The living are the cast; the dead are on the Monument. No kind of deed names more than two of them.
-        people.retain(|(who,_)|world.players[who.index()].is_alive());
-        people.sort_by_key(|(who,(total,_))|(std::cmp::Reverse(*total),*who));
-        let mut kinds=HashMap::<a2_base::ids::ChronicleKindId,usize>::new();
-        people.retain(|(_,(_,deed))|{let count=kinds.entry(event(*deed).kind).or_default();*count+=1;*count<=2});
-        people.truncate(PEOPLE);
-        front.add(fill(tab,"front-people",&[]),people.iter().map(|(_,(_,deed))|*deed));
-        for (who,(_,deed)) in people {front.add(fill(tab,"front-person",&[("{who}",ptok(who)),("{sentence}",said(tab,event(deed)))]),[deed]);}
-        out.push(front);
-    }
-    let mut lead_places=HashSet::<LocationId>::new();
-    for thread in &found.threads {
-        let lead=event(thread.lead);
-        let mut chapter=Chapter::new(title(tab,thread));
-        let (first,last)=(event(thread.events[0]).time.day(),event(*thread.events.last().expect("a thread has events")).time.day());
-        chapter.set=Some((lead.location,first));
-        let place=match a2_analysis::floors::of_location(content,lead.location).map(|floor|floor.number) {
-            Some(floor)=>fill(tab,"thread-where",&[("{place}",ltok(lead.location)),("{floor}",floor.to_string())]),
-            None=>fill(tab,"thread-where-bare",&[("{place}",ltok(lead.location))]),
-        };
-        chapter.add(fill(tab,"thread-open",&[("{first}",first.to_string()),("{last}",last.to_string()),("{where}",place),("{cast}",names(saved,&thread.cast))]),thread.events.iter().copied().take(threads::STAGES));
-        // What the place is like, the first time a thread is set in it.
-        if lead_places.insert(lead.location) {
-            if let Some((_,says))=saved.codex.lore.places.iter().find(|(known,_)|*known==lead.location) {
-                chapter.add(fill(tab,"thread-place",&[("{says}",first_sentence(says).to_owned())]),[thread.lead]);
-            }
-        }
-        // The same thing said again and again is said once, with how often: every event of the thread is counted
-        // before the stages are chosen, so that how often does not depend on how many of them made the cut.
-        let mut once:Vec<(String,Vec<EventId>)>=Vec::new();
-        for id in &thread.events {
-            let sentence=said(tab,event(*id));
-            match once.iter_mut().find(|(known,_)|*known==sentence) {Some((_,ids))=>ids.push(*id),None=>once.push((sentence,vec![*id]))}
-        }
-        // The stages: its most notable things in the order they happened, with the stories of the story program that rest on it.
-        let best=|ids:&[EventId]|ids.iter().map(|id|score(*id)).max().unwrap_or(0);
-        once.sort_by_key(|(_,ids)|(std::cmp::Reverse(best(ids)),ids[0]));once.truncate(threads::STAGES);
-        let mut items:Vec<(a2_base::SimTime,EventId,String,Vec<EventId>)>=once.into_iter().map(|(sentence,mut ids)|{
-            ids.sort_unstable();
-            let first=event(ids[0]);
-            // What put something at risk is told at the hour it happened.
-            let timed=world.telling.stakes(first.kind)>0;
-            let mut text=if timed {fill(tab,"thread-stage-timed",&[("{day}",first.time.day().to_string()),("{when}",hour_words(first.time).to_owned()),("{sentence}",sentence)])} else {fill(tab,"thread-stage",&[("{day}",first.time.day().to_string()),("{sentence}",sentence)])};
-            if ids.len()>1 {text=fill(tab,"thread-repeat",&[("{text}",text.clone()),("{times}",history::times_word(world,ids.len()))]);}
-            (first.time,ids[0],text,ids)
-        }).collect();
-        let mut attached=0;
-        for (at,story) in stories.iter().enumerate() {
-            if taken[at]||attached>=STORIES_A_THREAD||!story.evidence.iter().any(|id|thread.events.contains(id)) {continue;}
-            taken[at]=true;attached+=1;
-            let time=story.evidence.iter().map(|id|event(*id).time).min().expect("a story rests on events");
-            items.push((time,story.evidence[0],story.text.clone(),story.evidence.clone()));
-        }
-        items.sort_by_key(|(time,id,_,_)|(*time,*id));
-        for (_,_,text,evidence) in items {chapter.add(text,evidence);}
-        chapter.add(fill(tab,"thread-close",&[("{day}",last.to_string())]),thread.events.last().copied());
-        out.push(chapter);
-    }
-    // Meanwhile: single notable events no thread holds, and stories none of them took in.
-    let mut meanwhile=Chapter::new(fill(tab,"meanwhile-title",&[]));
-    let mut room=MEANWHILE;
-    for (at,story) in stories.iter().enumerate() {if !taken[at]&&room>0 {meanwhile.add(story.text.clone(),story.evidence.clone());room-=1;}}
-    let mut singles:Vec<EventId>=found.loose.iter().copied().filter(|id|!headlines.contains(id)).take(room).collect();
-    singles.sort_unstable();
-    for id in singles {meanwhile.add(staged(tab,event(id)),[id]);}
-    if !meanwhile.paragraphs.is_empty() {out.push(meanwhile);}
-    out
+    let score=|id:EventId|tab.told.reckoning.parts(id.index()).total();
+    let lead=events.iter().copied().max_by_key(|id|(score(*id),std::cmp::Reverse(*id))).expect("some event is left");
+    let mut roster:Vec<PlayerId>=match beat.varies {
+        Some(place)=>events.iter().filter_map(|id|event(*id).actors.get(usize::from(place)).copied()).collect(),
+        None=>events.iter().flat_map(|id|event(*id).actors.iter().copied()).collect(),
+    };
+    roster.sort_unstable();roster.dedup();
+    let kind=if events.len()==1 {BeatKind::Single} else {beat.kind};
+    let span=(events.iter().map(|id|event(*id).time).min().expect("some"),events.iter().map(|id|event(*id).time).max().expect("some"));
+    Some(Beat {kind,lead,lead_kind:event(lead).kind,events,roster,first_actor:event(lead).actors.first().copied(),span,score:score(lead),story:beat.story.filter(|_|false),..beat.clone()})
 }
 
-/// A gazette: for each of the last days of the stretch, what anyone in each town would have been talking about.
-pub(super) fn gazette(tab:&Tab,reckoning:&Reckoning)->Option<Chapter> {
+/// The days of some events as a phrase: "on day 22 and day 26" for a few, "from day 2 to day 18" for many.
+fn days_said(tab:&Tab,events:&[EventId])->String {
+    let world=&tab.saved.world;
+    let days:BTreeSet<u32>=events.iter().map(|id|world.chronicle[id.index()].time.day()).collect();
+    let (first,last)=(*days.iter().next().expect("some day"),*days.iter().next_back().expect("some day"));
+    if first==last {return fill(tab,"beat-day",&[("{day}",first.to_string())]);}
+    if days.len()<=3 {
+        let listed:Vec<String>=days.iter().map(|day|day.to_string()).collect();
+        let (head,tail)=listed.split_at(listed.len()-1);
+        return fill(tab,"beat-days",&[("{days}",if head.is_empty() {tail[0].clone()} else {format!("{} and {}",head.join(", "),tail[0])})]);
+    }
+    fill(tab,"beat-days-span",&[("{first}",first.to_string()),("{last}",last.to_string())])
+}
+
+/// What a beat says: its lead event in the chronicle's words, with what makes it more than that event said about the rest.
+fn beat_text(tab:&Tab,beat:&Beat,stories:&dyn Fn(usize)->Option<String>)->String {
+    let saved=&tab.saved;let world=&saved.world;
+    let lead=&world.chronicle[beat.lead.index()];
+    let sentence=said(saved,lead);
+    match beat.kind {
+        BeatKind::Single|BeatKind::Mirror=>sentence,
+        BeatKind::Repeat=>fill(tab,"thread-repeat",&[("{text}",sentence),("{times}",history::times_word(world,beat.count())),("{when}",days_said(tab,&beat.events))]),
+        BeatKind::Crowd=>{
+            let place=usize::from(beat.varies.expect("a crowd has a place that varies"));
+            let leader=lead.actors[place];
+            let mut people=vec![leader];
+            people.extend(beat.roster.iter().copied().filter(|who|*who!=leader));
+            let all=roster(&world.telling,people.len(),|at|ptok(people[at]));
+            let mine=ptok(leader);
+            if sentence.contains(&mine) {sentence.replacen(&mine,&all,1)} else {fill(tab,"beat-crowd-also",&[("{text}",sentence),("{people}",all)])}
+        },
+        BeatKind::Series=>fill(tab,"beat-series",&[("{text}",sentence),("{times}",a2_base::prose::number_word(beat.count())),("{when}",days_said(tab,&beat.events))]),
+        BeatKind::Story=>beat.story.and_then(stories).unwrap_or(sentence),
+    }
+}
+
+/// A line of a card: the day it stands on is said by the first line that stands on it and not again, since a day is said once in
+/// the gutter however many lines follow it.
+fn dated(tab:&Tab,beat:&Beat,text:String,seen:&mut BTreeSet<u32>)->String {
+    let day=beat.span.0.day();
+    if !seen.insert(day) {return text;}
+    // What put something at risk is told at the hour it happened.
+    let timed=beat.events.len()==1&&tab.saved.world.telling.stakes(beat.lead_kind)>0;
+    if timed {fill(tab,"thread-stage-timed",&[("{day}",day.to_string()),("{when}",hour_words(beat.span.0).to_owned()),("{sentence}",text)])}
+    else {fill(tab,"thread-stage",&[("{day}",day.to_string()),("{sentence}",text)])}
+}
+
+/// A story the tab tells, with its lines as the tab tells them.
+struct Told1 {index:usize,beats:Vec<Beat>}
+
+/// The stories a tab is told through, best first: every death of the stretch's best few, and the best of the rest, no family of
+/// them more than twice. Only what a tab's stretch holds counts toward a story's lines.
+fn choose(tab:&Tab)->Vec<Told1> {
+    let told=&tab.told;
+    let mut deaths:Vec<Told1>=Vec::new();
+    let mut others:Vec<Told1>=Vec::new();
+    for (index,thread) in told.episodes.threads.iter().enumerate() {
+        if told.titles[index].is_empty()||!told_here(tab,thread.turning) {continue;}
+        let beats:Vec<Beat>=thread.beats.iter().filter_map(|beat|clip(tab,beat)).collect();
+        let wanted=matches!(thread.shape,Shape::Death {..})||beats.len()>=2;
+        if !wanted {continue;}
+        let one=Told1 {index,beats};
+        if matches!(thread.shape,Shape::Death {..}) {deaths.push(one);} else {others.push(one);}
+    }
+    let score=|one:&Told1|(std::cmp::Reverse(told.episodes.threads[one.index].score),told.episodes.threads[one.index].turning);
+    deaths.sort_by_key(score);deaths.truncate(tuning::DEATHS_IN_FULL);
+    others.sort_by_key(score);
+    let mut families=HashMap::<u32,usize>::new();
+    let mut chosen=deaths;
+    for one in others {
+        if chosen.len()>=THREADS {break;}
+        let thread=&told.episodes.threads[one.index];
+        let kind=tab.saved.world.chronicle[thread.turning.index()].kind;
+        let family=told.rules.family_of(kind);
+        let count=families.entry(family).or_default();
+        if *count>=tuning::STORIES_A_FAMILY {continue;}
+        *count+=1;
+        chosen.push(one);
+    }
+    chosen.sort_by_key(score);
+    chosen
+}
+
+/// The events the cards of a tab tell, with the card of each (by its place among the cards).
+fn claims(tab:&Tab,cards:&[Told1])->HashMap<EventId,usize> {
+    let mut claimed=HashMap::new();
+    for (at,one) in cards.iter().enumerate() {
+        for beat in &one.beats {for id in &beat.events {claimed.entry(*id).or_insert(at);}}
+        // A death claims everything that followed it, whether or not the tab's stretch holds it.
+        for dead in match &tab.told.episodes.threads[one.index].shape {Shape::Death {dead}=>dead.as_slice(),_=>&[]} {
+            if let Some(card)=tab.told.cards.get(dead) {for id in &card.told {claimed.entry(*id).or_insert(at);}}
+        }
+    }
+    claimed
+}
+
+pub(super) struct Story {pub(super) text:String,pub(super) evidence:Vec<EventId>,pub(super) weight:i64}
+
+/// A recognised story's words, when the beat rests on one.
+fn story_words(tab:&Tab,hit:usize)->Option<String> {tab.told.hits.get(hit).map(|found|found.text.clone()).filter(|text|!text.is_empty())}
+
+/// What a thread's turning point says: the beat that holds it, with a recognised story's words when the beat stands for one.
+fn turning_words(tab:&Tab,thread:&Thread)->String {
+    match thread.beats.iter().find(|beat|beat.events.contains(&thread.turning)).and_then(|beat|clip(tab,beat)) {
+        Some(beat)=>beat_text(tab,&beat,&|hit|story_words(tab,hit)),
+        None=>said(&tab.saved,&tab.saved.world.chronicle[thread.turning.index()]),
+    }
+}
+
+/// Whether a thread's turning point is a piece of a recognised story that no card took in whole. The story is told as itself, in
+/// the meantime; its pieces are not headlines of their own.
+fn left_to_a_story(tab:&Tab,thread:&Thread)->bool {
+    let held=thread.beats.iter().find(|beat|beat.events.contains(&thread.turning));
+    !held.is_some_and(|beat|beat.kind==BeatKind::Story)&&tab.told.hits.iter().any(|hit|hit.evidence.contains(&thread.turning))
+}
+
+/// One card of a tab, as a chapter.
+fn card(tab:&Tab,one:&Told1,absorbed:&mut Vec<Vec<EventId>>)->Chapter {
+    let saved=&tab.saved;let world=&saved.world;
+    let told=&tab.told;
+    let thread=&told.episodes.threads[one.index];
+    let mut chapter=Chapter::new(told.titles[one.index].clone());
+    let story_text=|hit:usize|told.hits.get(hit).map(|found|found.text.clone()).filter(|text|!text.is_empty());
+    let mut note_story=|beat:&Beat| if let Some(hit)=beat.story {if let Some(matched)=told.hits.get(hit) {absorbed.push(matched.evidence.clone());}};
+    if let Shape::Death {dead}=&thread.shape {
+        death_paragraphs(tab,one,dead,&mut chapter,&story_text,&mut note_story);
+        return chapter;
+    }
+    // The header: the place, the days of what is shown and the people. Dates are claimed only for lines the card shows.
+    let rank=|beat:&Beat|(std::cmp::Reverse(beat.events.contains(&thread.turning)),std::cmp::Reverse(beat.score),beat.lead);
+    let mut ranked:Vec<&Beat>=one.beats.iter().collect();
+    ranked.sort_by_key(|beat|rank(beat));
+    let shown_count=(tuning::BEATS_SHOWN+1).min(ranked.len());
+    let (shown,hidden)=ranked.split_at(shown_count);
+    let mut shown:Vec<&Beat>=shown.to_vec();
+    shown.sort_by_key(|beat|(beat.phase,beat.span.0,beat.lead));
+    // The turn leads, whatever phase it stands in.
+    let turn_at=shown.iter().position(|beat|beat.events.contains(&thread.turning)).unwrap_or(0);
+    let turn=shown.remove(turn_at);
+    let first_day=shown.iter().map(|beat|beat.span.0).chain([turn.span.0]).min().expect("the turn is shown").day();
+    let last_day=shown.iter().map(|beat|beat.span.1).chain([turn.span.1]).max().expect("the turn is shown").day();
+    let turning=&world.chronicle[turn.lead.index()];
+    let place=match a2_analysis::floors::of_location(&saved.content,turning.location).map(|floor|floor.number) {
+        Some(floor)=>fill(tab,"thread-where",&[("{place}",ltok(turning.location)),("{floor}",floor.to_string())]),
+        None=>fill(tab,"thread-where-bare",&[("{place}",ltok(turning.location))]),
+    };
+    let when=if first_day==last_day {fill(tab,"thread-days-one",&[("{day}",first_day.to_string())])} else {fill(tab,"thread-days",&[("{first}",first_day.to_string()),("{last}",last_day.to_string())])};
+    let cast:Vec<PlayerId>=thread.cast.clone();
+    chapter.add(fill(tab,"thread-meta",&[("{where}",place),("{when}",when),("{cast}",roster(&world.telling,cast.len(),|at|ptok(cast[at])))]),[thread.turning]);
+    let mut seen=BTreeSet::new();
+    note_story(turn);
+    chapter.add(beat_text(tab,turn,&story_text),turn.events.iter().copied().take(CHIPPED));
+    seen.insert(turn.span.0.day());
+    for beat in &shown {
+        note_story(beat);
+        let text=beat_text(tab,beat,&story_text);
+        chapter.add(dated(tab,beat,text,&mut seen),beat.events.iter().copied().take(CHIPPED));
+    }
+    if !hidden.is_empty() {
+        let mut hidden:Vec<&Beat>=hidden.to_vec();
+        hidden.sort_by_key(|beat|(beat.phase,beat.span.0,beat.lead));
+        let mut more=Vec::new();
+        for beat in hidden {
+            note_story(beat);
+            let text=beat_text(tab,beat,&story_text);
+            more.push(ChapterParagraph {text:dated(tab,beat,text,&mut seen),evidence:beat.events.iter().copied().take(CHIPPED).collect(),counts:false,label:None,more:Vec::new()});
+        }
+        let summary=fill(tab,if more.len()==1 {"thread-more-one"} else {"thread-more"},&[("{count}",a2_base::prose::number_word(more.len()))]);
+        chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),counts:false,label:None,more});
+    }
+    chapter
+}
+
+/// The card of a death: the headline once, why, how, what was left, who grieved and what changed, and everything else of the scene
+/// behind a count.
+fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter,story_text:&dyn Fn(usize)->Option<String>,note_story:&mut dyn FnMut(&Beat)) {
+    let told=&tab.told;
+    let rules=&told.rules;
+    let cards:Vec<&super::deaths::DeathCard>=dead.iter().filter_map(|who|told.cards.get(who)).collect();
+    let line=|text:String,label:Option<&'static str>,evidence:Vec<EventId>|ChapterParagraph {text,evidence,counts:false,label,more:Vec::new()};
+    for card in &cards {
+        chapter.paragraphs.push(line(card.headline.clone(),None,card.headline_events.clone()));
+        if let Some(why)=&card.why {chapter.paragraphs.push(line(why.clone(),Some("Why"),Vec::new()));}
+    }
+    // The fight is one, however many fell in it.
+    if let Some(how)=cards.iter().find_map(|card|card.how.clone()) {chapter.paragraphs.push(line(how,Some("How"),cards.iter().map(|card|card.headline_events[0]).collect()));}
+    for card in &cards {
+        if let Some(cost)=&card.cost {chapter.paragraphs.push(line(cost.clone(),Some("Cost"),card.cost_events.clone()));}
+        if let Some(grief)=&card.grief {chapter.paragraphs.push(line(grief.clone(),Some("Grief"),Vec::new()));}
+        if let Some(change)=&card.change {chapter.paragraphs.push(line(change.clone(),Some("Change"),Vec::new()));}
+    }
+    // What else the scene holds: not what the card has told.
+    let covered:HashSet<EventId>=cards.iter().flat_map(|card|card.told.iter().chain(card.headline_events.iter()).copied()).collect();
+    let place=tab.saved.world.chronicle[tab.told.episodes.threads[one.index].turning.index()].location;
+    let mut rest:Vec<&Beat>=one.beats.iter().filter(|beat|{
+        let rule=&rules.kinds[beat.lead_kind.index()];
+        // What else happened there; the doings of the mourners elsewhere are theirs.
+        (beat.place==place||rule.must_tell)&&!matches!(rule.role,Role::Death|Role::Aftermath {..})&&!beat.events.iter().all(|id|covered.contains(id))&&tab.saved.content.runtime.chronicle_name(beat.lead_kind)!=Some(a2_content::runtime::ChronicleName::BossSurprise)
+    }).collect();
+    if rest.is_empty() {return;}
+    rest.sort_by_key(|beat|(beat.phase,beat.span.0,beat.lead));
+    let mut seen=BTreeSet::new();
+    let mut more=Vec::new();
+    for beat in rest {
+        note_story(beat);
+        let text=beat_text(tab,beat,story_text);
+        more.push(line(dated(tab,beat,text,&mut seen),None,beat.events.iter().copied().take(CHIPPED).collect()));
+    }
+    let summary=say(&tab.saved.world.telling,if more.len()==1 {"death-more-one"} else {"death-more"},&[("{count}",a2_base::prose::number_word(more.len()))]);
+    chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),counts:false,label:None,more});
+}
+
+/// What the cards and the front page of a tab have told, which a later surface links to and does not tell again, and where each card
+/// stands among the tab's chapters.
+pub(super) struct Claimed {pub(super) events:HashSet<EventId>,pub(super) places:Vec<CardPlace>}
+/// A card's thread, its place among the tab's chapters and its title.
+pub(super) struct CardPlace {pub(super) thread:usize,pub(super) chapter:usize,pub(super) title:String}
+
+/// The chapters a tab tells after its overview: the front page, the stories, what else was said in the meantime. The overview
+/// stands first, so the first of them is the second chapter. Says too what they have told, and the recognised stories the cards took in
+/// are not among the `stories` they leave to "Meanwhile".
+pub(super) fn chapters(tab:&Tab,stories:Vec<Story>)->(Vec<Chapter>,Claimed) {
+    let told=&tab.told;
+    let cards=choose(tab);
+    let mut claimed=claims(tab,&cards);
+    let mut absorbed=Vec::new();
+    let made:Vec<Chapter>=cards.iter().map(|one|card(tab,one,&mut absorbed)).collect();
+    let mut out=Vec::new();
+    if let Some(front)=front_page(tab,&cards,&mut claimed,&made) {out.push(front);}
+    let places:Vec<CardPlace>=cards.iter().zip(&made).enumerate().map(|(at,(one,chapter))|CardPlace {thread:one.index,chapter:1+out.len()+at,title:chapter.title.clone()}).collect();
+    out.extend(made);
+    // Meanwhile: the best of what no card or headline took and the recognised stories none of the cards took in, best first. A story
+    // that is told replaces the lines it rests on, and the same thing recorded again and again is one line with how often.
+    let mut meanwhile=Chapter::new(fill(tab,"meanwhile-title",&[]));
+    struct Candidate {worth:i64,text:String,evidence:Vec<EventId>,story:bool,events:Vec<EventId>,beat:Option<Beat>}
+    let mut candidates:Vec<Candidate>=stories.into_iter().filter(|story|!absorbed.contains(&story.evidence)&&story.evidence.iter().all(|id|!claimed.contains_key(id)))
+        .map(|story|Candidate {worth:story.weight,text:story.text,evidence:story.evidence.iter().copied().take(CHIPPED).collect(),story:true,events:story.evidence,beat:None}).collect();
+    for (index,thread) in told.episodes.threads.iter().enumerate() {
+        if cards.iter().any(|one|one.index==index)||!told_here(tab,thread.turning)||matches!(thread.shape,Shape::Death {..}) {continue;}
+        let in_a_story=|beat:&Beat|beat.kind!=BeatKind::Story&&tab.told.hits.iter().any(|hit|beat.events.iter().any(|id|hit.evidence.contains(id)));
+        let untold=thread.beats.iter().filter(|beat|!in_a_story(beat)).filter_map(|beat|clip(tab,beat))
+            .filter(|beat|beat.events.iter().all(|id|!claimed.contains_key(id))&&!matches!(told.rules.kinds[beat.lead_kind.index()].role,Role::Aftermath {..}))
+            .max_by_key(|beat|(beat.score,std::cmp::Reverse(beat.lead)));
+        let Some(beat)=untold else {continue;};
+        candidates.push(Candidate {worth:thread.score,text:beat_text(tab,&beat,&|hit|story_words(tab,hit)),evidence:beat.events.iter().copied().take(CHIPPED).collect(),story:false,events:beat.events.clone(),beat:Some(beat)});
+    }
+    candidates.sort_by_key(|candidate|(std::cmp::Reverse(candidate.worth),candidate.text.clone()));
+    let mut lines:Vec<(String,Vec<EventId>,Option<Beat>,usize)>=Vec::new();
+    for candidate in candidates {
+        if candidate.events.iter().any(|id|claimed.contains_key(id)) {continue;}
+        // The same sentence again is the same line, counted.
+        if let Some(known) = lines.iter_mut().find(|(text,..)|*text==candidate.text) {
+            known.1.extend(candidate.evidence.iter().copied().take(CHIPPED.saturating_sub(known.1.len())));known.3+=1;
+            for id in &candidate.events {claimed.insert(*id,usize::MAX-1);}
+            continue;
+        }
+        if lines.len()>=MEANWHILE {continue;}
+        if candidate.story {for id in &candidate.events {claimed.insert(*id,usize::MAX-1);}}
+        else if let Some(beat)=&candidate.beat {for id in &beat.events {claimed.insert(*id,usize::MAX-1);}}
+        lines.push((candidate.text,candidate.evidence,candidate.beat,1));
+    }
+    for (text,evidence,beat,times) in lines {
+        let text=match &beat {
+            Some(beat)=>{
+                let text=if times>1 {fill(tab,"thread-repeat",&[("{text}",text),("{times}",history::times_word(&tab.saved.world,times)),("{when}",days_said(tab,&evidence))])} else {text};
+                dated(tab,beat,text,&mut BTreeSet::new())
+            },
+            None=>text,
+        };
+        meanwhile.add(text,evidence);
+    }
+    if !meanwhile.paragraphs.is_empty() {out.push(meanwhile);}
+    (out,Claimed {events:claimed.keys().copied().collect(),places})
+}
+
+/// The front page: the banner of a floor's fall with its cost, the best of the stories as a line each with a link to its card, and the
+/// people the day was about by what has not been told yet.
+fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&[Chapter])->Option<Chapter> {
     let saved=&tab.saved;let (world,content)=(&saved.world,&saved.content);
+    let told=&tab.told;
+    let event=|id:EventId|&world.chronicle[id.index()];
+    let mut front=Chapter::new(fill(tab,"front-title",&[]));
+    // Where the first card stands: after the overview and this page.
+    let base=2;
+    let mut lines:Vec<(String,Vec<EventId>)>=Vec::new();
+    let mut taken:HashSet<EventId>=HashSet::new();
+    // The banner: the latest falls of a floor's lord, each with what it cost.
+    let mut falls:Vec<EventId>=world.chronicle.iter().filter(|recorded|tab.tells(recorded.time)&&content.runtime.chronicle_name(recorded.kind)==Some(a2_content::runtime::ChronicleName::BossCleared)).map(|recorded|recorded.id).collect();
+    let pinned=falls.split_off(falls.len().saturating_sub(FALLS_ON_THE_FRONT));
+    for id in pinned.iter().rev() {
+        let fall=event(*id);
+        let lost:Vec<PlayerId>=told.deaths.iter().filter(|death|death.place==fall.location&&death.at.0<=fall.time.0&&fall.time.0-death.at.0<=a2_base::calibration::storytelling::SCENE_MINUTES).map(|death|death.dead).collect();
+        let cost=if lost.is_empty() {fill(tab,"front-banner-free",&[])} else {fill(tab,"front-banner-cost",&[("{count}",a2_base::prose::number_word(lost.len())),("{lives}",if lost.len()==1 {"life".to_owned()} else {"lives".to_owned()}),("{names}",roster(&world.telling,lost.len(),|at|ptok(lost[at])))])};
+        let mut evidence=vec![*id];
+        evidence.extend(lost.iter().filter_map(|who|told.cards.get(who)).map(|card|card.headline_events[0]));
+        lines.push((format!("{} {cost}",super::told::said(saved,fall)),evidence));
+        taken.insert(*id);
+    }
+    // The stories, best first, no family of event more than twice. A story with a card is linked to it.
+    let mut families=HashMap::<String,usize>::new();
+    let mut ranked:Vec<(i64,usize)>=Vec::new();
+    for (index,thread) in told.episodes.threads.iter().enumerate() {
+        if !told_here(tab,thread.turning)||matches!(thread.shape,Shape::Death {..}) {continue;}
+        ranked.push((thread.score,index));
+    }
+    ranked.sort_by_key(|(worth,index)|(std::cmp::Reverse(*worth),*index));
+    for (_,index) in ranked.iter().copied() {
+        if lines.len()>=HEADLINES {break;}
+        let thread=&told.episodes.threads[index];
+        let turning=event(thread.turning);
+        if taken.contains(&thread.turning)||left_to_a_story(tab,thread)||matches!(told.rules.kinds[turning.kind.index()].role,Role::Aftermath {..}) {continue;}
+        // The telling pack's family of the kind, or the kind itself.
+        let family={let known=world.telling.family(turning.kind);if known.is_empty() {content.chronicle_kinds[turning.kind.index()].name.clone()} else {known.to_owned()}};
+        let count=families.entry(family).or_default();
+        if *count>=tuning::STORIES_A_FAMILY {continue;}
+        let card=cards.iter().position(|one|one.index==index);
+        let words=turning_words(tab,thread);
+        if lines.iter().any(|(text,_)|text.starts_with(&words)) {continue;}
+        let text=match card {
+            Some(at)=>fill(tab,"front-linked",&[("{sentence}",words),("{link}",htok(base+at,&made[at].title))]),
+            None=>words,
+        };
+        *count+=1;
+        taken.insert(thread.turning);
+        lines.push((text,vec![thread.turning]));
+    }
+    // The people: the next stories down, one for each person, told by the turn of each; the living are the cast and the dead are on the
+    // Monument. No family of event names more than two of them.
+    let mut people:Vec<(PlayerId,EventId,String)>=Vec::new();
+    let mut kinds=HashMap::<a2_base::ids::ChronicleKindId,usize>::new();
+    for (_,index) in &ranked {
+        if people.len()>=PEOPLE {break;}
+        let thread=&told.episodes.threads[*index];
+        let turning=event(thread.turning);
+        let Some(who)=turning.actors.first().copied() else {continue;};
+        if taken.contains(&thread.turning)||claimed.contains_key(&thread.turning)||left_to_a_story(tab,thread)||!world.players[who.index()].is_alive()||people.iter().any(|(known,..)|*known==who) {continue;}
+        if matches!(told.rules.kinds[turning.kind.index()].role,Role::Aftermath {..}|Role::Death) {continue;}
+        let words=turning_words(tab,thread);
+        if lines.iter().any(|(text,_)|text.starts_with(&words))||people.iter().any(|(_,_,known)|*known==words) {continue;}
+        let count=kinds.entry(turning.kind).or_default();
+        if *count>=tuning::STORIES_A_FAMILY {continue;}
+        *count+=1;
+        people.push((who,thread.turning,words));
+    }
+    if lines.is_empty()&&people.is_empty() {return None;}
+    if !lines.is_empty() {
+        front.add(fill(tab,"front-headlines",&[]),Vec::new());
+        for (text,evidence) in &lines {
+            front.add(text.clone(),evidence.iter().copied().take(CHIPPED));
+            for id in evidence {claimed.entry(*id).or_insert(usize::MAX);}
+        }
+    }
+    if !people.is_empty() {
+        front.add(fill(tab,"front-people",&[]),Vec::new());
+        for (_,deed,words) in people {
+            front.add(words,[deed]);
+            claimed.entry(deed).or_insert(usize::MAX);
+        }
+    }
+    Some(front)
+}
+
+/// A gazette: for each of the last days of the stretch, what anyone in each town would have been talking about, but for what a
+/// card or the front page has told.
+pub(super) fn gazette(tab:&Tab,claimed:&Claimed)->Option<Chapter> {
+    let saved=&tab.saved;let (world,content)=(&saved.world,&saved.content);
+    let reckoning=&tab.told.reckoning;
     let end=world.chronicle.iter().rev().find(|event|tab.tells(event.time)).map(|event|event.time.day())?;
     let from=end.saturating_sub(GAZETTE_DAYS-1);
-    let mut days=std::collections::BTreeMap::<(u32,LocationId),Vec<(i64,EventId)>>::new();
+    let mut days=BTreeMap::<(u32,LocationId),Vec<(i64,EventId)>>::new();
     // Everyday kinds (a turning away, a consultation of a guild's stores) are not news; and the same thing
     // happening again to the same people is told where it first happened, not each day it goes on.
     let mut times=vec![0usize;content.chronicle_kinds.len()];
@@ -280,6 +467,8 @@ pub(super) fn gazette(tab:&Tab,reckoning:&Reckoning)->Option<Chapter> {
     }
     for (at,recorded) in world.chronicle.iter().enumerate().rev().take_while(|(_,recorded)|recorded.time.day()>=from) {
         if !tab.tells(recorded.time)||content.locations[recorded.location.index()].kind!=LocationKind::Town||repeats[at]||everyday(recorded.kind)||NOT_NEWS.contains(&content.chronicle_kinds[recorded.kind.index()].name.as_str()) {continue;}
+        let rule=&tab.told.rules.kinds[recorded.kind.index()];
+        if rule.bookkeeping||matches!(rule.role,Role::Aftermath {..})||claimed.events.contains(&recorded.id) {continue;}
         let worth=reckoning.parts(at).total();
         if worth>0 {days.entry((recorded.time.day(),recorded.location)).or_default().push((worth,recorded.id));}
     }
@@ -288,7 +477,7 @@ pub(super) fn gazette(tab:&Tab,reckoning:&Reckoning)->Option<Chapter> {
     let mut best=HashMap::<u32,Vec<(i64,LocationId)>>::new();
     for ((day,town),things) in &days {best.entry(*day).or_default().push((things.iter().map(|(worth,_)|*worth).max().unwrap_or(0),*town));}
     for towns in best.values_mut() {towns.sort_by_key(|(worth,town)|(std::cmp::Reverse(*worth),*town));towns.truncate(TOWNS_A_DAY);}
-    let days:std::collections::BTreeMap<_,_>=days.into_iter().filter(|((day,town),_)|best[day].iter().any(|(_,kept)|kept==town)).collect();
+    let days:BTreeMap<_,_>=days.into_iter().filter(|((day,town),_)|best[day].iter().any(|(_,kept)|kept==town)).collect();
     for ((day,town),mut things) in days {
         things.sort_by_key(|(worth,id)|(std::cmp::Reverse(*worth),*id));
         // One of each kind of thing in a town's day, so that it is not three of the same.
@@ -301,8 +490,11 @@ pub(super) fn gazette(tab:&Tab,reckoning:&Reckoning)->Option<Chapter> {
         });
         things.truncate(A_TOWNS_DAY);
         // The paragraph is headed by its town, so no sentence of it says "in" or "at" that town again.
-        let sentences:Vec<String>=things.iter().map(|(_,id)|history::without_place(&said(tab,&world.chronicle[id.index()]),&ltok(town))).collect();
+        let sentences:Vec<String>=things.iter().map(|(_,id)|history::without_place(&said(saved,&world.chronicle[id.index()]),&ltok(town))).collect();
         chapter.add(fill(tab,"gazette-day",&[("{day}",day.to_string()),("{town}",ltok(town)),("{sentences}",sentences.join(" "))]),things.iter().map(|(_,id)|*id));
     }
     (!chapter.paragraphs.is_empty()).then_some(chapter)
 }
+
+/// One event in the chronicle's words with its people and place as links.
+pub(super) fn said_event(tab:&Tab,event:&a2_sim::state::ChronicleEvent)->String {said(&tab.saved,event)}
