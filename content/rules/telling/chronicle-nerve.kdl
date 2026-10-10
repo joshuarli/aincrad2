@@ -43,5 +43,5 @@ template "nerve-entry-came-through-it" { text "a sense of having come through it
 
 // A run of one person's breaks or holds, told as one when the same trouble came again and again: how often, when, what tipped them
 // most and what it left them with. Whatever else it left is counted and not listed.
-template "nerve-also-one" { text ", and one other thing" }
-template "nerve-also-many" { text ", and {count} other things" }
+template "nerve-also-one" { text ", and one other trouble" }
+template "nerve-also-many" { text ", and {count} other troubles" }

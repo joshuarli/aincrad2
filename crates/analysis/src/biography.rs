@@ -1610,6 +1610,21 @@ mod tests {
         assert!(earlier.lines(PlayerId(2)).iter().all(|line|!line.text.contains("floor")&&!line.text.contains("not there")));
     }
     #[test]
+    fn the_lord_of_a_floor_a_field_boss_and_a_lone_raider_are_told_apart_in_a_life() {
+        let (content,mut world)=fixture();
+        let lord=content.floors[0].boss.unwrap();
+        let field=content.bosses.iter().find(|boss|boss.field).expect("the pack has a field boss").id;
+        world.chronicle=vec![recorded(&content,0,2*1440,"boss-cleared",&[0,1],i32::from(lord.0)),recorded(&content,1,3*1440,"boss-cleared",&[2],i32::from(field.0)),
+            recorded(&content,2,4*1440,"boss-cleared",&[3,4],i32::from(field.0)),recorded(&content,3,5*1440,"boss-cleared",&[5],i32::from(lord.0))];
+        world.time=SimTime(6*1440);
+        let lives=everything(&world,&content);
+        let told=|player:u32|lives.lines(PlayerId(player)).iter().map(|line|line.text.clone()).find(|text|text.contains("brought down")||text.contains("Brought down")).expect("a clear is told");
+        assert!(told(0).contains("company")&&told(0).contains("the lord of floor"),"{}",told(0));
+        assert!(told(2).contains("a field boss")&&told(2).contains("alone")&&!told(2).contains("lord"),"{}",told(2));
+        assert!(told(3).contains("company")&&told(3).contains("a field boss")&&!told(3).contains("lord"),"{}",told(3));
+        assert!(told(5).contains("the lord of floor")&&told(5).contains("alone")&&!told(5).contains("company"),"{}",told(5));
+    }
+    #[test]
     fn a_maiming_and_an_abandonment_are_told_in_the_lives_of_those_they_happened_to() {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=4;

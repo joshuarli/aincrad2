@@ -103,6 +103,10 @@ template "outing-facet-raid-lost" { text "A raid of {n}, and {lost} did not come
 template "outing-facet-raid-lost-alone" { text "One person went in alone, and did not come back." }
 template "outing-facet-raid" { text "A raid of {n} went in." }
 template "outing-facet-raid-alone" { text "One person went in alone." }
+// A march that came home from the foot of the labyrinth, of a company that then went in and lost someone.
+template "outing-facet-raid-then-lost" { text "A raid of {n} went in; {who} did not come back from the march that followed." }
+template "outing-two-people" { text "{first} and {second}" }
+template "outing-people-and-others" { text "{first} and {others} others" }
 template "outing-facet-deepest" { text "The furthest down: floor {floor}, level {level}." }
 template "outing-facet-deadliest" { text "The deadliest: {lost} of {n} did not come back." }
 template "outing-facet-deadliest-alone" { text "The deadliest: the one who went did not come back." }

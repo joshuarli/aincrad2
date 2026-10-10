@@ -15,7 +15,7 @@ template "records-no-deaths-on-floor" { text "Nobody died in this stretch." }
 // The overview is the run's arc: who set out, which floors fell and to whom, what it cost and what still stood.
 template "overview-world" { text "{players} players began in {start}, with a {floor_boss} on each floor between them and the way up. {fell}; {dead} died on the way, and {alive} were alive at the end.{standing}" }
 template "overview-world-unscathed" { text "{players} players began in {start}, with a {floor_boss} on each floor between them and the way up. {fell}, and nobody died before the end.{standing}" }
-template "overview-fell" { text "{boss} fell on day {day}, and with it {floor}" }
+template "overview-fell" { text "{floor} fell with {boss} on day {day}" }
 template "overview-standing" { text " Floor {floor} still stood, with {boss} behind its door." }
 template "ending-stalled" { text "{floor} remained uncleared when this run stopped at its {days}-day limit." }
 template "ending-stalled-at" { text "Floor {floor} was still to be cleared, with {boss} behind its door, when this run stopped at its {days}-day limit." }

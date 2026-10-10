@@ -171,15 +171,34 @@ impl<'a> Outings<'a> {
         Some((judged.verdict, told))
     }
 
+    /// Who of a raid's company did not come back from a later march of the same raid, when this march lost no one itself: a raid that
+    /// set out to the foot of the labyrinth and came home is not the end of a company that then went in and lost someone.
+    fn lost_on_a_later_march(&self, outing: &Expedition) -> Option<Told> {
+        let (raid, _) = outing.raid()?;
+        let mut later: Vec<PlayerId> = Vec::new();
+        for other in self.world.expeditions_of_raid(raid).filter(|other| other.id != outing.id && other.started >= outing.started) {
+            for lost in &other.lost { if !later.contains(lost) { later.push(*lost); } }
+        }
+        let names: Vec<Told> = later.iter().map(|who| self.player(*who)).collect();
+        match names.as_slice() {
+            [] => None,
+            [only] => Some(only.clone()),
+            [first, second] => Some(fill(self.world, "outing-two-people", &[("{first}", first.clone()), ("{second}", second.clone())])),
+            [first, rest @ ..] => Some(fill(self.world, "outing-people-and-others", &[("{first}", first.clone()), ("{others}", Told::from(rest.len().to_string().as_str()))])),
+        }
+    }
+
     /// What lists an outing under `note`, with its figure: "The richest: 4,808 col."
     pub fn facet(&self, note: Note, outing: &Expedition) -> Told {
         let heads = Told::from(outing.members.len().to_string().as_str());
         let lost = Told::from(outing.lost.len().to_string().as_str());
         let alone = outing.members.len() == 1;
+        let later = if note == Note::Raid && outing.lost.is_empty() && !matches!(outing.ending, a2_sim::expedition::Ending::BossFell(_)) { self.lost_on_a_later_march(outing) } else { None };
         let (name, values): (&str, Vec<(&str, Told)>) = match note {
             // One person is no raid of one.
             Note::Raid if matches!(outing.ending, a2_sim::expedition::Ending::BossFell(_)) => if alone { ("outing-facet-raid-fell-alone", Vec::new()) } else { ("outing-facet-raid-fell", vec![("{n}", heads)]) },
             Note::Raid if !outing.lost.is_empty() => if alone { ("outing-facet-raid-lost-alone", Vec::new()) } else { ("outing-facet-raid-lost", vec![("{lost}", lost), ("{n}", heads)]) },
+            Note::Raid if later.is_some() => ("outing-facet-raid-then-lost", vec![("{n}", heads), ("{who}", later.expect("checked"))]),
             Note::Raid => if alone { ("outing-facet-raid-alone", Vec::new()) } else { ("outing-facet-raid", vec![("{n}", heads)]) },
             Note::Deepest => {
                 let floor = crate::floors::of_location(self.content, outing.deepest).map_or(0, |floor| floor.number);
@@ -233,7 +252,8 @@ mod tests {
         let floor = crate::floors::of_location(content, outing.deepest).expect("a labyrinth is on a floor").number;
         assert_eq!(outings.facet(Note::Deepest, &outing).text, format!("The furthest down: floor {floor}, level {}.", outing.depth));
         outing.lost = outing.members.iter().copied().take(1).collect();
-        assert_eq!(outings.facet(Note::Deadliest, &outing).text, format!("The deadliest: 1 of {} did not come back.", outing.members.len()));
+        let deadliest = if outing.members.len() == 1 { "The deadliest: the one who went did not come back.".to_owned() } else { format!("The deadliest: 1 of {} did not come back.", outing.members.len()) };
+        assert_eq!(outings.facet(Note::Deadliest, &outing).text, deadliest);
         outing.tally.finds = 4;
         assert_eq!(outings.facet(Note::Finds, &outing).text, "The most found: 4 hidden things.");
     }

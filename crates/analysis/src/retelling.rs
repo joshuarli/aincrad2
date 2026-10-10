@@ -417,18 +417,13 @@ fn accused<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>
     Some(Retelling { template: template(world, "accused-deed")?, tokens: tokens(vec![("deed", Named::Words(deed))]) })
 }
 
-/// A theft is told for what the record knows of the thief: a victim they had taken from before, or a first theft.
+/// A theft is told for a victim the thief had taken from before; any other is the kind's own sentence.
 fn stole<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     let [thief, victim] = event.actors.as_slice() else { return None; };
     let before = world.chronicle.partition_point(|known| (known.time, known.id) < (event.time, event.id));
-    let mut stole_before = false;
-    let mut from_victim_before = false;
-    for earlier in world.chronicle[..before].iter().filter(|known| kind_is(world, known, ChronicleName::Stole) && known.actors.first() == Some(thief)) {
-        stole_before = true;
-        from_victim_before |= earlier.actors.get(1) == Some(victim);
-    }
-    let name = if from_victim_before { "stole-again" } else if !stole_before { "stole-first" } else { return None; };
-    Some(Retelling { template: template(world, name)?, tokens: vec![("thief", person(*thief)), ("victim", person(*victim)), ("goods", Named::Words(goods_taken(world, event))), ("loc", Named::Place(event.location))] })
+    let from_victim_before = world.chronicle[..before].iter().any(|known| kind_is(world, known, ChronicleName::Stole) && known.actors.first() == Some(thief) && known.actors.get(1) == Some(victim));
+    if !from_victim_before { return None; }
+    Some(Retelling { template: template(world, "stole-again")?, tokens: vec![("thief", person(*thief)), ("victim", person(*victim)), ("goods", Named::Words(goods_taken(world, event))), ("loc", Named::Place(event.location))] })
 }
 
 /// A thief seen with the goods is told for the theft the record leads back to: what was taken and from whom, and whether the one who
@@ -691,6 +686,52 @@ mod tests {
         accusation.reasons.clear();
         let told = retold(&world, &accusation).unwrap();
         assert!(told.contains("saying they stole from someone"), "{told}");
+    }
+
+    #[test]
+    fn a_thief_seen_with_the_goods_names_what_was_taken_and_from_whom() {
+        let (content, mut world) = fixture();
+        let cause = |id: u32| a2_protocol::Reason { reference: a2_protocol::ReasonRef::Event(EventId(id)), weight: 1000 };
+        let theft = recorded(&content, 0, 100, "stole", &[3, 1], 20, None);
+        let mut seen = recorded(&content, 1, 110, "caught-stealing", &[2, 3], 0, None);
+        seen.reasons = vec![cause(0)];
+        world.chronicle = vec![theft, seen.clone()];
+        let (thief, victim, witness) = (world.player_name(PlayerId(3)).to_owned(), world.player_name(PlayerId(1)).to_owned(), world.player_name(PlayerId(2)).to_owned());
+        let told = retold(&world, &seen).expect("a theft stands behind the sighting");
+        assert!(told.starts_with(&format!("{witness} saw {thief} holding 20 col taken from {victim}")), "{told}");
+        // The one who saw is the one it was taken from.
+        world.chronicle[0].actors = vec![PlayerId(3), PlayerId(2)];
+        assert!(retold(&world, &seen).unwrap().starts_with(&format!("{witness} caught {thief} holding 20 col taken from them")));
+        // Nothing behind it that the record holds: the kind's own sentence.
+        world.chronicle[1].reasons.clear();
+        assert_eq!(retold(&world, &world.chronicle[1].clone()), None);
+    }
+
+    #[test]
+    fn a_theft_is_told_for_a_victim_taken_from_before() {
+        let (content, mut world) = fixture();
+        let first = recorded(&content, 0, 100, "stole", &[3, 1], 20, None);
+        let again = recorded(&content, 1, 200, "stole", &[3, 1], 20, None);
+        let other = recorded(&content, 2, 300, "stole", &[3, 2], 20, None);
+        world.chronicle = vec![first.clone(), again.clone(), other.clone()];
+        let thief = world.player_name(PlayerId(3)).to_owned();
+        assert_eq!(retold(&world, &first), None, "a first theft is the kind's own sentence");
+        let told = retold(&world, &again).unwrap();
+        assert!(told.ends_with("again.") && told.starts_with(&format!("{thief} stole 20 col from")), "{told}");
+        assert_eq!(retold(&world, &other), None, "a theft from someone new is the kind's own sentence");
+    }
+
+    #[test]
+    fn a_private_forgiveness_names_the_accusation_of_an_affair_it_settled() {
+        let (content, mut world) = fixture();
+        let accusation = recorded(&content, 0, 100, "affair-accused", &[2, 3, 4], 0, None);
+        let forgave = recorded(&content, 1, 200, "forgave-incident", &[2, 3], 0, None);
+        world.chronicle = vec![accusation, forgave.clone()];
+        let name = |at: u32| world.player_name(PlayerId(at)).to_owned();
+        assert_eq!(retold(&world, &forgave).unwrap(), format!("{} privately forgave {}, whom they had accused of an affair with {}.", name(2), name(3), name(4)));
+        // The forgiver had accused someone else: nothing the record holds says what was forgiven.
+        world.chronicle[0].actors = vec![PlayerId(2), PlayerId(5), PlayerId(4)];
+        assert_eq!(retold(&world, &forgave), None);
     }
 
     #[test]

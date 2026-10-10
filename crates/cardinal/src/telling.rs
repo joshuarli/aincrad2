@@ -221,6 +221,9 @@ fn referred_templates(world: &Content) -> Vec<(String, &'static [&'static str])>
     for fact in &world.facts { named.push((format!("fact-{}", fact.name), &a2_content::telling::FACT_TERMS[..fact.args.len()])); }
     for goal in &world.goals { named.push((format!("goal-{}", goal.name), &[])); }
     for career in &world.careers { named.push((format!("career-{}", career.name), &[])); }
+    // What a nerve gave way to is a plain thing a person is left with, and what a drunk person let slip is a kind of fact said in words.
+    for entry in &world.nerve_entries { named.push((format!("nerve-entry-{}", entry.name), &[])); }
+    for fact in &world.facts { named.push((format!("secret-{}", fact.name), &[])); }
     named
 }
 

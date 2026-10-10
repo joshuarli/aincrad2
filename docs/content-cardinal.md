@@ -853,8 +853,18 @@ A kind's sentence (`content/rules/telling/`) says what its event records. The ru
   `career-<name>`, and `<kind>-<field>-<n>` for a number field whose values are codes (`run-ended-outcome-3`;
   `rules/telling/chronicle-numbers.kdl`). A few codes are read from the pack instead of worded: a made part's
   body part, and a guild event's work, standard, hall or company by name (`World::number_words`). A stress cause
-  and a habit are said in lower case, a stress cause by `stress-cause-<name>` where the pack words it. A pack
-  without one of the first four is refused. A reader never meets `name(args)`, a slug or a bare id.
+  and a habit are said in lower case, a stress cause by `stress-cause-<name>` where the pack words it (else by the
+  lives' `felt-cause-<name>`, else its lower-case title). A deed is said by `deed-<name>` where the pack gives the plain
+  act (`deed-thief`: "stole from someone"), else by the world's description of it. What a nerve gave way to or held with
+  is `nerve-entry-<name>`, a noun phrase that follows "it left them with" ("a loss of appetite for a day"), and what a
+  drunk person let slip is `secret-<fact kind>` ("where a small wonder may be seen"); Cardinal refuses a pack with
+  neither for every nerve entry and every fact. A pack without one of the first four is refused. A reader never meets
+  `name(args)`, a slug or a bare id.
+- **Variants chosen by what the record shows.** A chapter title may have variants for a boss that only bars its own
+  ground and for one person alone (`thread-title-boss-cleared-field`, `-alone`, `-field-alone`; `-many` for a scene
+  with several people in the role): the most specific one the pack has is used, and the kind's own where it has none.
+  A lord of a floor is never called a field boss, and a field boss is never "the floor's lord". An optional `second`
+  that names something (a home, a cause) is there whenever it was recorded, even as the first of its kind (0).
 - **Retold events.** Some kinds are worded by what the record knows and the event does not hold
   (`a2_analysis::retelling`): the template is chosen from the record (a grief by what the mourner was to the dead
   and where they stood, a wedding by dates kept and a spouse lost, a widowing by the length of the marriage,

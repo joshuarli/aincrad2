@@ -35,7 +35,7 @@ impl Context<'_> {
     /// The line with its felt clause, where it has one; the clause's event is among what the line rests on.
     /// `told` is the events whose feeling the life has told, and `said` the clauses it has said: the same feeling in the same words is not said twice.
     pub(super) fn felt(&self,player:PlayerId,mut line:BiographyLine,told:&mut BTreeSet<EventId>,said:&mut BTreeSet<String>)->BiographyLine {
-        let Some(felt)=self.felt_near(player,&line).filter(|felt|!told.contains(&felt.event())).filter(|felt|!self.eased_over_a_death(player,*felt)) else {return line;};
+        let Some(felt)=self.felt_near(player,&line).filter(|felt|!told.contains(&felt.event())).filter(|felt|!self.eased_over_a_death(player,*felt,&line)) else {return line;};
         // "There" is said only where the line names a place and the feeling was recorded in it; otherwise the feeling is said as around then.
         let named_place=line.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_)));
         let there=named_place&&self.lead(&line).zip(self.event(felt.event())).is_some_and(|(anchor,own)|highlights::is_there(own,anchor));
@@ -52,12 +52,13 @@ impl Context<'_> {
         line.felt=Some(felt);
         line
     }
-    /// Whether a feeling is a nerve easing in the hour of the person's own death: relief said beside the line of a life that ended
-    /// there is a feeling the dead one did not have to live with.
-    fn eased_over_a_death(&self,player:PlayerId,felt:Felt)->bool {
+    /// Whether a feeling is a nerve easing said beside a line of the hour of the person's own death, or of an easing in that hour: relief
+    /// said over the fight a life ended in is a feeling the dead one did not live to have.
+    fn eased_over_a_death(&self,player:PlayerId,felt:Felt,line:&BiographyLine)->bool {
         let Life::Dead {at,..}=self.world.players[player.index()].life else {return false;};
         let Felt::Eased {..}=felt else {return false;};
-        self.event(felt.event()).is_some_and(|eased|eased.time.0.abs_diff(at.0)<=EASED_NEAR_DEATH_MINUTES)
+        let near=|event:&a2_sim::state::ChronicleEvent|event.time.0.abs_diff(at.0)<=EASED_NEAR_DEATH_MINUTES;
+        self.event(felt.event()).is_some_and(near)||self.lead(line).is_some_and(near)
     }
     /// A cause of strain or relief as a noun phrase, in the pack's words.
     pub(super) fn cause_phrase(&self,cause:a2_base::ids::StressCauseId)->Told {

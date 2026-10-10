@@ -22,9 +22,8 @@ sentence "false-witness" "{liar} gave bought testimony for {briber} at {loc}, sw
 
 // An accusation of theft or robbery is told for the theft the record leads back to, and for whom it was: someone else, the accuser
 // themselves, or nobody the record names. Any other deed is told as the deed the accuser said.
-// A theft is told for what the record knows of the thief: a victim taken from before, and a first theft.
+// A theft is told for a victim the thief had taken from before.
 template "stole-again" { text "{thief} stole {goods} from {victim} at {loc} again." }
-template "stole-first" { text "{thief} stole {goods} from {victim} at {loc}, the first theft of theirs on record." }
 
 // A deed told as a report, with no victim or amount to name, is said in the plain act. The world's own description of a deed is a
 // sentence about it ("Took another person's goods."), which names no one.

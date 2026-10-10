@@ -232,14 +232,14 @@ fn the_records_open_with_the_one_fact_that_sets_the_stretch_apart_and_count_the_
     let two=recorded(&[("death",&[1],at(8,9,0)),("death",&[2],at(9,9,0))]);
     let records=said(&two);
     assert!(records.iter().any(|text|text.starts_with("Nobody died for ")),"{records:?}");
-    assert!(records.iter().any(|text|text=="One other died in this stretch; each has a row on the Monument."),"{records:?}");
+    assert!(records.iter().any(|text|text=="One other followed; each has a row on the Monument."),"{records:?}");
     assert!(records.iter().all(|text|!text.contains("different places")&&!text.contains("purchases")),"a statistic that tells no story is not told: {records:?}");
 }
 
 /// A boss that is no floor's, which the pack of one floor has none of.
 fn with_a_field_boss(saved:&mut SavedRun)->a2_base::ids::BossId {
     let id=a2_base::ids::BossId(u16::try_from(saved.content.bosses.len()).unwrap());
-    let mut boss=saved.content.bosses[0].clone();boss.id=id;boss.name="Bullbous Bow".into();saved.content.bosses.push(boss);
+    let mut boss=saved.content.bosses[0].clone();boss.id=id;boss.name="Bullbous Bow".into();boss.field=true;saved.content.bosses.push(boss);
     let kept=saved.world.bosses[0].clone();saved.world.bosses.push(kept);
     let own=saved.content.bosses[id.index()].clone();std::sync::Arc::make_mut(&mut saved.world.content).bosses.push(own);
     id
@@ -259,6 +259,19 @@ fn a_fall_is_told_from_the_fight_and_not_from_the_list_of_those_who_went_in() {
     assert!(fall.starts_with(&format!("{striker} struck the last blow")),"{fall}");
     assert!(fall.contains(&format!("in the company {leader} led"))&&fall.contains(&format!("{leader} fell in the room"))&&fall.contains(&format!("{runner} ran")),"{fall}");
     assert!(!fall.contains("stood beside")&&!fall.contains("Nobody was lost"),"the one who ran did not stand beside anyone, and a life was lost: {fall}");
+}
+
+#[test]
+fn a_field_boss_is_not_the_floors_lord_and_one_person_alone_is_no_company() {
+    let mut saved=recorded(&[("boss-attempt",&[1],at(5,9,0)),("last-attack",&[1],at(5,9,30)),("boss-cleared",&[1],at(5,9,31))]);
+    let field=with_a_field_boss(&mut saved);
+    for event in saved.world.chronicle.iter_mut() {event.value=i32::from(field.0);}
+    let told=chaptered(&saved);
+    let front=told.iter().find(|chapter|chapter.title=="The front page").expect("a fall makes a front page");
+    let said=lines(&saved,front);
+    let fall=said.iter().find(|line|line.contains("alone")).unwrap_or_else(||panic!("the lone fall is told: {said:?}"));
+    assert!(!fall.contains("company")&&!fall.contains("Nobody was lost"),"one person alone is no company, and nobody else was there to lose: {fall}");
+    for chapter in &told {assert!(!chapter.title.contains("floor's lord"),"a field boss is not the lord of the floor: {}",chapter.title);}
 }
 
 #[test]
@@ -286,7 +299,7 @@ fn a_run_of_breaks_is_one_line_with_its_count_and_a_death_names_its_spouse_and_c
     let broke=saved.content.chronicle_kinds.iter().find(|kind|kind.name=="broke").unwrap().id;
     std::sync::Arc::make_mut(&mut saved.world.telling).words.stakes[broke.index()]=350;
     let breaks:Vec<usize>=saved.world.chronicle.iter().enumerate().filter(|(_,event)|saved.content.chronicle_kinds[event.kind.index()].name=="broke").map(|(at,_)|at).collect();
-    for (value,at) in breaks.into_iter().enumerate() {saved.world.chronicle[at].value=i32::try_from(value).unwrap();}
+    for (value,at) in breaks.into_iter().enumerate() {saved.world.chronicle[at].value=i32::try_from(value).unwrap();saved.world.chronicle[at].second=Some(0);}
     let told=chaptered(&saved);
     let said=lines(&saved,card_of(&told,&saved,1));
     let spouse=name(&saved,2);
