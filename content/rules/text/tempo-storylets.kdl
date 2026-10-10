@@ -1,7 +1,8 @@
 pack "text"
 
 storylet "caught-napping" kind="observe" {
-    anchor on="opening"
+    // Told as the fight ends: what the opening came to is the ending's to say.
+    anchor on="battle-ended"
     role "caught" from="member-of-losing-side"
     require "surprised" of="caught"
     require "never-recovered" of="caught"
@@ -14,7 +15,8 @@ phrase "caught-napping" {
     text "{caught} lost without ever finding even ground again."
 }
 storylet "turned-the-ambush" kind="observe" {
-    anchor on="opening"
+    // Told as the fight ends: what the opening came to is the ending's to say.
+    anchor on="battle-ended"
     role "survivor" from="member-of-winning-side"
     require "surprised" of="survivor"
     require "survived" of="survivor"

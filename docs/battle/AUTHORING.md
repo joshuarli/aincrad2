@@ -335,7 +335,21 @@ Each is shown in the creature above; the rules for each:
   `attack-resolved`, ...) and narrowed by `when=`; the most specific phrase whose
   conditions hold is used, and several `text` lines give it variety. Holes are the
   moment's people and things: `{actor}`, `{target}`, `{weapon}`, `{part}`, and the
-  roles a story shape casts.
+  roles a story shape casts. Beyond the event's own fields a phrase may condition on how
+  the moment fits the fight: `tide=`, `turn=`, `stance=<status>` (the status a fighter has
+  taken up), `heartening=` and `unnerving=` (a deed moved someone's heart), `mutual=`
+  and `ahead=` (a stretch of exchanges that went both ways, or one side's), `bleeding=`,
+  `blow=` (a death or fall that a blow caused), `casualties=` and `ending=`
+  (`killed routed yielded spared escaped stalemate`). The holes `{took-heart}`,
+  `{lost-heart}`, `{rivals}`, `{wounds}`, `{first-side}`, `{second-side}`,
+  `{the-fallen}`, `{outcome}`, `{leading-side}` and `{other-side}` are worded by the
+  narrator from the log and agree in number (a template says `{winners} was left
+  standing`; a group makes it `were`). A hole's name must not be the name of a story
+  role. A key with no unconditional wording (the morale-state notes) tells only what a
+  conditioned phrase fits; every other event kind needs an unconditional fallback.
+  Write wording that stands where a gauge's chip stands beside it: prose never gives a
+  gauge's figures. `battlelab measure --detail` names what a telling gets wrong, with the
+  phrase behind it.
 Functional wording requires `claims="severed destroyed blinded disarmed two-handed"`
 with only the assertions the phrase makes. The compiler checks every literal variant,
 including term `known`, `plural` and `note` fields and verb tiers/finishers. A declaration

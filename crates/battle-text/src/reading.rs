@@ -485,7 +485,9 @@ impl<'a> Reading<'a> {
                         EventKind::AnatomyChanged { actor: known, live_heads: heads, working_heads: working, live_eyes: eyes, working_eyes: seeing, sight: sees } if known == actor => Some((heads, working, eyes, seeing, sees)), _ => None,
                     }).is_some_and(|before| anatomy_matters(before, (live_heads, working_heads, live_eyes, working_eyes, sight)))
                         // Sight that comes and goes is lost once, as far as the telling goes.
-                        && !events[..index].iter().any(|prior| matches!(prior.kind, EventKind::AnatomyChanged { actor: known, sight: false, .. } if known == actor));
+                        && !events[..index].iter().any(|prior| matches!(prior.kind, EventKind::AnatomyChanged { actor: known, sight: false, .. } if known == actor))
+                        // Heads that stop working in the first instant of an ambush are the surprise, which the opening tells.
+                        && !(event.tick == 0 && events[..index].iter().any(|prior| matches!(prior.kind, EventKind::Opening { .. })));
                     features.actor = Some(actor); features.anatomy_of = Some(actor);
                     features.live_heads = Some(live_heads); features.working_heads = Some(working_heads);
                     features.live_eyes = Some(live_eyes); features.working_eyes = Some(working_eyes); features.sight = Some(sight);
