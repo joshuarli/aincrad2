@@ -1625,6 +1625,29 @@ All counts are grep counts on r3's dump (Reader 1's measure), before to after, f
   SIM-D (the owner-approved scored theft-target experiment C8 and the constant 20 col take, judged by a three-seed batch compare,
   no rate limit without the owner's word); BT3 (remaining battle defects from reader 2 section 1.6); Reader 3.
 
+### Checkpoint 7: W-RUST, PERF, L2D, P3L3 merged; owner requests handled (2026-10-10, integrator)
+
+- **W-RUST** (TELLING_FORMAT 5): `Words.variants` and `sentence_for` deleted; outing verdicts chosen from what is recorded, never
+  by id; about 1,100 new telling templates; codex.rs 219 frames to 12; Rust sentence frames that read wrongly in the gate 16 of 73 to 2
+  of 4 (seed 1). A run saved under an earlier telling format no longer loads at all.
+- **PERF**: shared copy-on-write worlds, bounded replay, replayed-decisions cache. Peak of a cold history with decisions 12.8 to 7.7 GB,
+  prose measure 13.3 to 7.3 GB, output byte-identical. Wall time did not meet +15 s cold (a cold replay is about 110 s CPU; the next
+  render of the same build replays nothing: 188 to 50 s). `REPLAY_WORKERS` stays 3 (4 peaks at 8.5 GB).
+- **L2D**: field boss and lone raider told as such; 'Cardinal's witness' 2,353 to 0; 'broke under strain' 1,365 to 0; 'another
+  person's goods' 23 to 0; repeat theft says 'again'; wording for SIM-C's fields. Left: 'The floor's lord was dead' (4 fight-log lines)
+  lives in `boss.kdl` and rewording it moves the world fingerprint: not done.
+- **P3L3**: one reading of the cause of a death (`a2_analysis::why::death_cause`) shared by life, Monument, card and sheet (wrong
+  causes 0 of 18 on r3); 'Besides these' 38 to 0; 'Of the promises' 194 to 0; tie badges other than spouse or mourned 487 to 0; small
+  wonders told in lives 0 to 26; wonder sheet. Unmet: counted life lines 48.7% (limit 25%), tie specificity 8.6% (80%), independent
+  retell not yet measured.
+- **Owner requests handled by the integrator**: inline per-blow damage restored in battle prose (`dealt` ' for N slash damage');
+  the tests that asserted the opposite follow. The a2-release template-alias test fails only under a symlinked temp directory
+  (macOS `/var`): fixed in `tools/engine_identity.rs`. The worldlab bin floor-fall test passes again. `morale-cascade` still fails
+  (54.7% of fights see a rout after the leader is removed, bound 60%): a balance finding, reported, not tuned. The battlelab
+  fast-check suite also needs network for a dependency download.
+- **Owner decisions** (queue items 11 to 13): no new lanes until the perf lanes settle; no dropdowns anywhere; stop when the original
+  plan is done; replace the Postgres driver with a synchronous `postgres-protocol` client (drops tokio), delete the schemars schemas.
+
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before
 and after, the acceptance register with evidence, every unmet gate, and anything the owner must decide.)
