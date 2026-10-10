@@ -104,11 +104,16 @@ pub struct Detail {pub nerve:Vec<NerveStage>,pub path:Vec<(SimTime,LocationId)>,
 /// and not the second came back, once `ended` says it is over. `deepest` is the place
 /// furthest in that it reached and `depth` how many labyrinth levels down that is, 0 for
 /// one that never went into a labyrinth.
+///
+/// `purpose` is the method of the leader's intention at the moment the group set out: what
+/// put them on the road, in the leader's own plan. It is none when the leader had no plan
+/// then (an external controller, or a walk nobody planned). Nothing in the world reads it;
+/// it is kept so that an outing can be told for what it was meant to be.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Expedition {
     pub id:ExpeditionId,pub started:SimTime,pub ended:Option<SimTime>,
     pub origin:LocationId,pub deepest:LocationId,pub depth:u8,
-    pub leader:PlayerId,pub company:Band,pub members:Vec<PlayerId>,pub lost:Vec<PlayerId>,
+    pub leader:PlayerId,pub purpose:Option<MethodId>,pub company:Band,pub members:Vec<PlayerId>,pub lost:Vec<PlayerId>,
     pub ending:Ending,pub tally:Tally,pub nerve:Vec<MemberNerve>,
     /// What it weighs against the others for keeping its log, set when it ends.
     pub significance:u32,
@@ -122,7 +127,7 @@ impl Expedition {
     /// The fights in its log, in order.
     pub fn fights(&self)->impl Iterator<Item=FightId>+'_ {self.detail.iter().flat_map(|detail|&detail.log).filter_map(|entry|match entry.what {Logged::Fight {fight,..}=>Some(fight),Logged::Event {..}=>None})}
     pub(crate) fn backing(&self)->u64 {
-        let Expedition {id:_,started:_,ended:_,origin:_,deepest:_,depth:_,leader:_,company:_,members,lost,ending:_,tally:_,nerve,significance:_,detail}=self;
+        let Expedition {id:_,started:_,ended:_,origin:_,deepest:_,depth:_,leader:_,purpose:_,company:_,members,lost,ending:_,tally:_,nerve,significance:_,detail}=self;
         let held=|count:usize,width:usize|u64::try_from(count.checked_mul(width).expect("backing fits")).expect("backing fits");
         held(nerve.capacity(),size_of::<MemberNerve>())+held(members.capacity(),size_of::<PlayerId>())+held(lost.capacity(),size_of::<PlayerId>())
             +detail.as_ref().map_or(0,|detail|{let Detail {nerve,path,log,unlogged:_}=&**detail;held(nerve.capacity(),size_of::<NerveStage>())+held(1,size_of::<Detail>())+held(path.capacity(),size_of::<(SimTime,LocationId)>())+held(log.capacity(),size_of::<LogEntry>())})
@@ -255,10 +260,12 @@ impl World {
         let party=self.players[leader.index()].party.filter(|party|self.parties[party.index()].active&&!self.parties[party.index()].suspended);
         let company=match (raid,party) {(Some(raid),_)=>Band::Raid {raid,boss:self.raids[raid.index()].boss},(None,Some(party)) if members.len()>1=>Band::Party(party),_=>Band::Alone};
         let mut members=members.to_vec();members.sort();members.dedup();
+        // The plan that put the leader on the road, if they had one; it is recorded and never consulted.
+        let purpose=self.players[leader.index()].mind.intention.as_ref().map(|intention|intention.method);
         for member in &members {self.players[member.index()].expedition=Some(id);}
         // The newest id is the greatest: the table stays ascending.
         let nerve=members.iter().map(|&player|MemberNerve {player,entered:self.players[player.index()].nerve.stress,after:self.players[player.index()].nerve.stress,strain:0,eased:0}).collect();
-        self.expeditions.push(Expedition {nerve,id,started:self.time,ended:None,origin,deepest:origin,depth:0,leader,company,members,lost:Vec::new(),ending:Ending::Home,tally:Tally::default(),significance:0,detail:Some(Box::default())});
+        self.expeditions.push(Expedition {nerve,id,started:self.time,ended:None,origin,deepest:origin,depth:0,leader,purpose,company,members,lost:Vec::new(),ending:Ending::Home,tally:Tally::default(),significance:0,detail:Some(Box::default())});
     }
 
     /// The group's living members have come to stand at `location`: each expedition

@@ -1324,7 +1324,7 @@ mod tests {
     fn an_expedition_counts_its_people_and_while_it_is_told_its_path_and_log() {
         use crate::expedition::{Band,Detail,Ending,Expedition,LogEntry,Tally};
         let mut world=world();let before=state_allocation_bound(&world);
-        let outing=|detail|Expedition {nerve:Vec::new(),id:ExpeditionId(0),started:SimTime::ZERO,ended:Some(SimTime(60)),origin:LocationId(0),deepest:LocationId(0),depth:0,leader:PlayerId(0),company:Band::Alone,members:Vec::with_capacity(3),lost:Vec::with_capacity(1),ending:Ending::Home,tally:Tally::default(),significance:0,detail};
+        let outing=|detail|Expedition {nerve:Vec::new(),id:ExpeditionId(0),started:SimTime::ZERO,ended:Some(SimTime(60)),origin:LocationId(0),deepest:LocationId(0),depth:0,leader:PlayerId(0),purpose:None,company:Band::Alone,members:Vec::with_capacity(3),lost:Vec::with_capacity(1),ending:Ending::Home,tally:Tally::default(),significance:0,detail};
         world.expeditions.reserve_exact(2);
         world.expeditions.push(outing(None));
         world.expeditions.push(outing(Some(Box::new(Detail {nerve:Vec::new(),path:Vec::with_capacity(5),log:Vec::with_capacity(7),unlogged:0}))));
@@ -1337,8 +1337,8 @@ mod tests {
         world.traps.reserve_exact(5);world.rooms.reserve_exact(3);
         assert_eq!(state_allocation_bound(&world)-dungeon,u64::try_from(5*size_of::<crate::dungeon::TrapState>()+3*size_of::<crate::dungeon::RoomState>()).unwrap());
         assert_eq!((size_of::<crate::dungeon::TrapState>(),size_of::<crate::dungeon::RoomState>()),(12,16),"a trap is 12 B of state and a hidden room 16 B");
-        assert_eq!((size_of::<Expedition>(),size_of::<Tally>(),size_of::<Detail>(),size_of::<LogEntry>(),size_of::<(SimTime,LocationId)>(),size_of::<ChronicleEvent>(),size_of::<Activity>()),(160,36,80,36,8,112,104),
-            "an expedition that is over, weighed something and is not told is 160 B, 36 B of it its tally, and 4 B for each of its people and again for each it lost; one that is out or told keeps 80 B more, 8 B for each place it came to and 36 B for each line of its log; a chronicle event is 112 B with its typed fact and second-number slots, and an action is 104 B, 8 B of each the expedition it belongs to");
+        assert_eq!((size_of::<Expedition>(),size_of::<Tally>(),size_of::<Detail>(),size_of::<LogEntry>(),size_of::<(SimTime,LocationId)>(),size_of::<ChronicleEvent>(),size_of::<Activity>()),(168,36,80,36,8,112,104),
+            "an expedition that is over, weighed something and is not told is 168 B, 36 B of it its tally, and 4 B for each of its people and again for each it lost; one that is out or told keeps 80 B more, 8 B for each place it came to and 36 B for each line of its log; a chronicle event is 112 B with its typed fact and second-number slots, and an action is 104 B, 8 B of each the expedition it belongs to");
     }
 
     #[test]
