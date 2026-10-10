@@ -10,15 +10,16 @@ use a2_sim::World;
 /// One marriage. `heirs` are (when, owner, heir) among the two, in the order they were named.
 pub(super) struct Couple {pub dates:u32,pub hunts:u32,pub heirs:Vec<(SimTime,PlayerId,PlayerId)>,pub together:bool}
 
-/// Every marriage of a world, by the wedding that made it.
-pub(super) struct Couples(BTreeMap<EventId,Couple>);
+/// Every marriage of a world, by the wedding that made it, and when each pair of people last married.
+pub(super) struct Couples {couples:BTreeMap<EventId,Couple>,weddings:Vec<(SimTime,PlayerId,PlayerId)>}
 impl Couples {
     pub(super) fn new(world:&World,content:&Content)->Self {
         let weddings:Vec<(EventId,SimTime,PlayerId,PlayerId)>=world.chronicle.iter()
             .filter(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Wedding)&&event.actors.len()>=2)
             .map(|event|(event.id,event.time,event.actors[0],event.actors[1])).collect();
         let mut couples:BTreeMap<EventId,Couple>=weddings.iter().map(|(id,_,a,b)|(*id,Couple {dates:0,hunts:0,heirs:Vec::new(),together:world.players[a.index()].is_alive()&&world.players[b.index()].is_alive()})).collect();
-        if weddings.is_empty() {return Self(couples);}
+        let dated:Vec<(SimTime,PlayerId,PlayerId)>=weddings.iter().map(|(_,at,a,b)|(*at,*a,*b)).collect();
+        if weddings.is_empty() {return Self {couples,weddings:dated};}
         for event in &world.chronicle {
             let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
             if !matches!(name,ChronicleName::DateKept|ChronicleName::PartyHunt|ChronicleName::HeirNamed|ChronicleName::Separated|ChronicleName::Widowed) {continue;}
@@ -34,7 +35,11 @@ impl Couples {
                 }
             }
         }
-        Self(couples)
+        Self {couples,weddings:dated}
     }
-    pub(super) fn of(&self,wedding:EventId)->Option<&Couple> {self.0.get(&wedding)}
+    pub(super) fn of(&self,wedding:EventId)->Option<&Couple> {self.couples.get(&wedding)}
+    /// When two people last married each other, no later than `by`.
+    pub(super) fn wedding_before(&self,a:PlayerId,b:PlayerId,by:SimTime)->Option<SimTime> {
+        self.weddings.iter().filter(|(at,first,second)|*at<=by&&(*first==a&&*second==b||*first==b&&*second==a)).map(|(at,_,_)|*at).max()
+    }
 }

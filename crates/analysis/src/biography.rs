@@ -12,11 +12,12 @@ mod felt;
 mod work;
 mod nerve;
 pub mod shape;
+use shape::Placed;
 
 // How many of a row of people, places or things a line names before it says how many more there were.
 const MAX_LISTED:usize=3;
-/// How many kinds of turn the closing count of a life names; the rest are "other".
-const MAX_REST_KINDS:usize=2;
+/// The fewest of one kind of turn that a life's closing count tells: below it the figure is no point of the life.
+const MIN_REST_FIGURE:usize=3;
 
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct BiographyLine {
@@ -142,6 +143,16 @@ impl Repeats {
         self.0.get(&candidate.line.repeat).and_then(|events|events.iter().position(|known|*known==(candidate.line.from,*lead))).unwrap_or(0)
     }
 }
+/// A figure as a reader writes a long one: digits in threes, so that "11163" is "11,163".
+fn grouped(figure:usize)->String {
+    let digits=figure.to_string();
+    let mut out=String::with_capacity(digits.len()+digits.len()/3);
+    for (at,digit) in digits.chars().enumerate() {
+        if at>0&&(digits.len()-at)%3==0 {out.push(',');}
+        out.push(digit);
+    }
+    out
+}
 /// The wording of a template that `key` chooses among its numbered wordings (`-2`, `-3`), the same every time.
 fn shape_name(base:&str,key:u32)->String {
     // Two wordings are authored for each template of a life's shape.
@@ -220,7 +231,7 @@ impl Context<'_> {
     /// quantity word such as "several" or "many" stands in for a figure a line does not tell, and is not used.
     fn count(&self,count:usize)->Told {
         if count<=3 {return self.templates.get(format!("biography-count-{count}").as_str()).map_or_else(||count.to_string().into(),|word|word.text.as_str().into());}
-        count.to_string().into()
+        grouped(count).into()
     }
     /// How often, as the pack says it: in a word of its own where it has one, and by the count otherwise.
     fn times(&self,count:usize)->Told {
@@ -338,7 +349,7 @@ impl Context<'_> {
     /// every event that put something at stake and is not told one by one. A life with nothing
     /// above the floor is told plainly, and nothing is added to fill spare space. The booleans mark
     /// the turns that cut a life into chapters.
-    fn choose(&self,player:PlayerId,candidates:Vec<Candidate>,repeats:&Repeats,used:&mut BTreeMap<String,i64>)->Vec<(BiographyLine,bool)> {
+    fn choose(&self,player:PlayerId,candidates:Vec<Candidate>,repeats:&Repeats,used:&mut BTreeMap<String,i64>)->Vec<shape::Placed> {
         let (mut events,others):(Vec<_>,Vec<_>)=candidates.into_iter().partition(|candidate|candidate.role==Role::Event);
         // A death the story program told with its circumstances is told so, and not twice; a line of a fight that rests on the death is the same fact again.
         if let Life::Dead {event:death,..}=self.world.players[player.index()].life {
@@ -360,47 +371,86 @@ impl Context<'_> {
         }).collect();
         let chosen=highlights::select(&kept.iter().map(|at|entries[*at]).collect::<Vec<_>>(),weigh::MAX_MANDATORY,weigh::MAX_LIFE_HIGHLIGHTS,self.floor);
         let mut events:Vec<Option<Candidate>>=events.into_iter().map(Some).collect();
-        let mut out:Vec<(BiographyLine,bool)>=Vec::new();
-        for at in &chosen.told {let candidate=events[kept[*at]].take().expect("a chosen line is chosen once");out.push((candidate.line.line,matches!(candidate.theme,Theme::Career|Theme::Nerve)));}
-        // Everything that put something at stake and is not told one by one is counted.
+        let mut out:Vec<Placed>=Vec::new();
+        // Two lines are joined by a cause only where each is one event told in one sentence in the pack's own words.
+        let place=|candidate:Candidate|->Placed {
+            let joinable=candidate.role==Role::Event&&!matches!(candidate.line.kind,RECOGNISED|KEPT_FIGHT)&&candidate.line.count==1&&candidate.line.evidence.len()==1&&!candidate.line.tally
+                &&!candidate.line.text.trim_end_matches('.').contains(". ");
+            Placed {turn:matches!(candidate.theme,Theme::Career|Theme::Nerve),joinable,line:candidate.line.line}
+        };
+        let mut stakes_told=0;
+        for at in &chosen.told {
+            let candidate=events[kept[*at]].take().expect("a chosen line is chosen once");
+            if self.owed(&candidate) {stakes_told+=candidate.line.count;}
+            out.push(place(candidate));
+        }
+        // Everything that put something at stake and is not told one by one is counted, where one figure of it is the point.
         let counted:Vec<Candidate>=kept.iter().filter_map(|at|events[*at].take_if(|candidate|self.owed(candidate))).collect();
-        let rest=(!counted.is_empty()).then(||(self.rest(&counted),false));
+        let rest=self.rest(player,&counted,stakes_told);
         // The working life: the most telling frame of how they got by, and where there is none and nothing else is told, the plainest fact about the whole life.
         // A frame already told to earlier lives about the same place counts for a little less, so that a world is told several ways of getting by.
         let worth=|candidate:&&Candidate|(candidate.score-weigh::WORKING_REPEAT*used.get(&candidate.line.repeat).copied().unwrap_or(0).min(weigh::WORKING_REPEAT_CAP),std::cmp::Reverse(candidate.line.kind));
         let working=others.iter().filter(|candidate|candidate.role==Role::Working).max_by_key(worth);
         let working=working.or_else(||if out.is_empty() {others.iter().filter(|candidate|candidate.role==Role::Filler).max_by_key(|candidate|(candidate.score,std::cmp::Reverse(candidate.line.kind)))} else {None});
-        if let Some(working)=working {*used.entry(working.line.repeat.clone()).or_default()+=1;out.push((working.line.line.clone(),false));}
+        if let Some(working)=working {*used.entry(working.line.repeat.clone()).or_default()+=1;}
         // A life with something recorded and nothing above the floor still says its best.
-        if out.is_empty() {
+        if out.is_empty()&&working.is_none() {
             if let Some(at)=(0..events.len()).filter(|at|events[*at].is_some()).max_by_key(|at|(entries[*at].parts.total(),std::cmp::Reverse(entries[*at].order))) {
-                out.extend(events[at].take().map(|candidate|(candidate.line.line,false)));
+                out.extend(events[at].take().map(place));
             }
         }
-        out.sort_by_key(|(line,_)|(line.from,line.evidence.first().copied().unwrap_or(EventId(u32::MAX))));
-        // What could not be told one by one closes the account.
-        out.extend(rest);
+        out.sort_by_key(|placed|(placed.line.from,placed.line.evidence.first().copied().unwrap_or(EventId(u32::MAX))));
+        self.lead_first(&mut out);
+        // How they got by comes after what happened to them, and what could not be told one by one closes the account.
+        out.extend(working.map(|working|Placed {line:working.line.line.clone(),turn:false,joinable:false}));
+        out.extend(rest.map(|rest|Placed {line:rest,turn:false,joinable:false}));
         out
     }
-    /// The turns that put something at stake and were not told one by one, said as a count of each
-    /// kind where the pack has words for it, and resting on all of them.
-    fn rest(&self,counted:&[Candidate])->BiographyLine {
-        let mut evidence=Vec::new();
-        for id in counted.iter().flat_map(|candidate|&candidate.line.evidence) {if !evidence.contains(id) {evidence.push(*id);}}
-        let (from,to)=(counted.iter().map(|candidate|candidate.line.from).min().expect("some turns were counted"),counted.iter().map(|candidate|candidate.line.to).max().expect("some turns were counted"));
-        let mut kinds=BTreeMap::<&'static str,usize>::new();
-        for candidate in counted {*kinds.entry(candidate.line.kind).or_default()+=candidate.line.count;}
-        // The most of a kind first, and no more than a few kinds named: the rest of them are other turns as heavy.
-        let mut ranked:Vec<(&'static str,usize)>=kinds.into_iter().collect();
-        ranked.sort_by_key(|(kind,count)|(std::cmp::Reverse(*count),*kind));
-        let mut parts=Vec::new();let mut other=0;
-        for (kind,count) in ranked {
-            let phrase=format!("{kind}-rest");
-            if parts.len()<MAX_REST_KINDS&&self.has(&phrase) {parts.push(self.template(&phrase,&[("{times}",self.times(count))]));} else {other+=count;}
+    /// Whether an event is a turn of a marriage, and what it put at stake, for the events a life leads with: a wedding, a
+    /// widowing, a parting, a vow broken, and a floor's lord brought down.
+    fn leading(&self,event:&ChronicleEvent)->Option<(bool,u16)> {
+        match self.content.runtime.chronicle_name(event.kind)? {
+            ChronicleName::Wedding|ChronicleName::Widowed|ChronicleName::Separated|ChronicleName::FidelityBreached=>Some((true,self.stakes(event))),
+            ChronicleName::BossCleared=>Some((false,self.stakes(event))),
+            _=>None,
         }
-        if other>0 {parts.push(self.template("biography-rest-other",&[("{times}",self.times(other))]));}
-        let told=self.template(REST,&[("{parts}",self.joined(parts,true))]);
-        BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence,tally:false,felt:None}
+    }
+    /// A life leads with the heaviest turn it has, by what it put at stake and then which came last: all of its marriage, in
+    /// the order it happened, or the lord it helped bring down. The rest follows in the order it happened.
+    fn lead_first(&self,lines:&mut Vec<Placed>) {
+        let leads=|placed:&Placed|placed.line.evidence.iter().filter_map(|id|self.event(*id)).filter_map(|event|self.leading(event)).collect::<Vec<_>>();
+        let Some((best,_))=lines.iter().enumerate().filter_map(|(at,placed)|leads(placed).into_iter().map(|(_,stakes)|stakes).max().map(|stakes|(at,(stakes,placed.line.from)))).max_by_key(|(_,rank)|*rank) else {return;};
+        let of_marriage=|placed:&Placed|leads(placed).iter().any(|(marriage,_)|*marriage);
+        let marriage_leads=of_marriage(&lines[best]);
+        let (front,back):(Vec<_>,Vec<_>)=std::mem::take(lines).into_iter().enumerate().partition(|(at,placed)|*at==best||marriage_leads&&of_marriage(placed));
+        lines.extend(front.into_iter().chain(back).map(|(_,placed)|placed));
+    }
+    /// The turns that put something at stake and were not told one by one, said as a count where one figure of them is the
+    /// point: at least `MIN_REST_FIGURE`, and a quarter of everything in the life that put something at stake. The kind there
+    /// is most of is named, and the one it was most to or from where that is half of it or more.
+    fn rest(&self,player:PlayerId,counted:&[Candidate],stakes_told:usize)->Option<BiographyLine> {
+        let total=stakes_told+counted.iter().map(|candidate|candidate.line.count).sum::<usize>();
+        let mut kinds=BTreeMap::<&'static str,Vec<&Candidate>>::new();
+        for candidate in counted {kinds.entry(candidate.line.kind).or_default().push(candidate);}
+        let figure=|group:&Vec<&Candidate>|group.iter().map(|candidate|candidate.line.count).sum::<usize>();
+        let (kind,group)=kinds.into_iter().max_by_key(|(kind,group)|(figure(group),std::cmp::Reverse(*kind)))?;
+        let count=figure(&group);
+        let phrase=format!("{kind}-rest");
+        if count<MIN_REST_FIGURE||count*4<total||!self.has(&phrase) {return None;}
+        let mut evidence=Vec::new();
+        for id in group.iter().flat_map(|candidate|&candidate.line.evidence) {if !evidence.contains(id) {evidence.push(*id);}}
+        let (from,to)=(group.iter().map(|candidate|candidate.line.from).min()?,group.iter().map(|candidate|candidate.line.to).max()?);
+        let mut people=BTreeMap::<PlayerId,usize>::new();
+        for candidate in &group {
+            for mention in &candidate.line.mentions {if let Entity::Player(who)=mention.entity {if who!=player {*people.entry(who).or_default()+=candidate.line.count;}}}
+        }
+        let most=people.into_iter().max_by_key(|(who,times)|(*times,std::cmp::Reverse(*who))).filter(|(_,times)|*times>=2&&times*2>=count);
+        let said=match most.filter(|_|self.has(&format!("{phrase}-most"))) {
+            Some((who,_))=>self.template(&format!("{phrase}-most"),&[("{times}",self.times(count)),("{other}",self.player(who))]),
+            None=>self.template(&phrase,&[("{times}",self.times(count))]),
+        };
+        let told=self.template(REST,&[("{parts}",said)]);
+        Some(BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence,tally:false,felt:None})
     }
     /// What a recognised story is when lives are compared: the storylet and the people it names beside the person.
     fn story_repeat(&self,player:PlayerId,story:&StoryLine)->String {
@@ -618,7 +668,13 @@ impl Context<'_> {
             // Whoever ended the marriage is recorded before the spouse; the survivor before the one who died.
             "separated" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-separated",&[("{other}",self.player(event.actors[1]))]),Theme::Relationships)),
             "separated" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-separated-by",&[("{other}",self.player(primary))]),Theme::Relationships)),
-            "widowed" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-widowed",&[("{other}",self.player(event.actors[1]))]),Theme::Relationships)),
+            "widowed" if personal&&event.actors.len()>=2=>{
+                let spouse=event.actors[1];
+                // How long the marriage lasted, where the wedding is recorded.
+                let married=self.couples.wedding_before(player,spouse,event.time).map(|wedding|event.time.day().saturating_sub(wedding.day()));
+                let template=match married {None=>"biography-widowed",Some(0)=>"biography-widowed-same-day",Some(1)=>"biography-widowed-next-day",Some(2..=7)=>"biography-widowed-brief",Some(_)=>"biography-widowed-long"};
+                Some((self.point(event,template,&[("{other}",self.player(spouse)),("{day}",event.time.day().to_string().into()),("{days}",married.unwrap_or(0).to_string().into())]),Theme::Relationships))
+            },
             "discovery" if self.content.locations[event.location.index()].hidden=>Some((self.point(event,"biography-discovery",&[]),Theme::Discovery)),
             // A found water is named by the event's value, and a catch names its fish the same way.
             "hidden-water-found" if personal=>Some((self.point(event,"biography-hidden-water",&[("{water}",self.content.waters[usize::try_from(event.value).expect("a water id is nonnegative")].name.as_str().into())]),Theme::Discovery)),
@@ -705,6 +761,17 @@ impl Context<'_> {
                 more.push(self.template(template,&[("{other}",self.player(spouse)),("{when}",at.day().to_string().into())]));
             },
         }
+        // A second marriage is told as one: the loss or parting it came after, with the day, the latest before the wedding.
+        let before=self.events[player.index()].iter().map(|(event,_)|*event).filter(|earlier|earlier.time<event.time&&earlier.actors.first().copied().is_some_and(|first|first==player||earlier.actors.get(1)==Some(&player))).filter_map(|earlier|{
+            let name=self.content.runtime.chronicle_name(earlier.kind)?;
+            let late=earlier.actors.iter().copied().find(|&id|id!=player)?;
+            match name {
+                ChronicleName::Widowed if earlier.actors.first()==Some(&player)=>Some(("biography-wedding-after-widowing",late,earlier.time)),
+                ChronicleName::Separated=>Some(("biography-wedding-after-parting",late,earlier.time)),
+                _=>None,
+            }
+        }).filter(|(_,late,_)|*late!=spouse).last();
+        if let Some((template,late,at))=before {more.insert(0,self.template(template,&[("{late}",self.player(late)),("{when}",at.day().to_string().into())]));}
         if couple.together {more.push(self.template("biography-wedding-together",&[]));}
         let mut rest=Told::default();
         for sentence in more {rest.push(" ");rest.push(sentence);}
@@ -932,10 +999,10 @@ mod tests {
         assert_eq!(skeletons.len(),4,"{skeletons:?}");
     }
 
-    /// What a world puts at stake for a person is always told, up to a few lines, and the rest counted: nothing that
-    /// mattered is lost, and nothing that did not is told to fill the space.
+    /// What a world puts at stake for a person is always told, up to a few lines. What does not fit is counted only where
+    /// one kind of it is a figure worth telling: three or more, and a quarter of everything of the life that put something at stake.
     #[test]
-    fn the_events_that_put_most_at_stake_are_told_up_to_a_few_and_the_rest_are_counted() {
+    fn the_events_that_put_most_at_stake_are_told_up_to_a_few_and_a_figure_of_the_rest_is_counted_once() {
         let (content,mut world)=fixture();
         let mut id=0;
         let mut record=|world:&mut World,day:u32,kind:&str,actors:&[u32]|{world.chronicle.push(recorded(&content,id,day*1440,kind,actors,0));id+=1;EventId(id-1)};
@@ -951,13 +1018,89 @@ mod tests {
         let lives=BiographyIndex::new(&world,&content,&vec![10;world.chronicle.len()]);
         let own=lives.lines(PlayerId(0));
         let told:Vec<EventId>=own.iter().flat_map(|line|line.evidence.iter().copied()).collect();
-        // The most at stake first: the close call, a mourning and a marriage, and the next heaviest; four in all, and the rest are counted in one closing line.
+        // The most at stake first: the close call, a mourning and a marriage, and the next heaviest; four in all.
         for must in [close,marriage,grief] {assert!(told.contains(&must),"{must:?} in {told:?}");}
-        let rest=own.last().unwrap();
-        assert!(rest.text.starts_with("Besides these")&&rest.evidence.contains(&left),"{}",rest.text);
-        assert_eq!(own.len(),5,"four told and the count: {own:?}");
-        // Nothing that was owed is lost: every event of the five is told or counted.
-        for owed in [close,marriage,parted,widowed,grief,left] {assert!(told.contains(&owed),"{owed:?} in {told:?}");}
+        assert_eq!(own.len(),4,"{own:?}");
+        // What is left over is two single turns of different kinds, which is no figure: nothing is added to count them.
+        assert!(own.iter().all(|line|!line.text.starts_with("Besides these")),"{own:?}");
+        let _=(parted,widowed,left);
+        // Three words broken, by three different people, in a life that has put four other things at stake: three is a figure, and a
+        // quarter of seven, so it is told, and named for what it was.
+        let (content,mut world)=fixture();
+        let mut id=0;
+        let mut record=|world:&mut World,day:u32,kind:&str,actors:&[u32]|{world.chronicle.push(recorded(&content,id,day*1440,kind,actors,0));id+=1;EventId(id-1)};
+        for (day,kind,actors) in [(1,"near-death",vec![0]),(2,"wedding",vec![0,1]),(5,"grief",vec![0,3]),(6,"abandoned",vec![0,4])] {record(&mut world,day,kind,&actors);}
+        let broken:Vec<EventId>=(10..13).map(|day|record(&mut world,day,"commitment-broken",&[0,5])).collect();
+        world.time=SimTime(30*1440);
+        let lives=BiographyIndex::new(&world,&content,&vec![10;world.chronicle.len()]);
+        let own=lives.lines(PlayerId(0));
+        let closing=own.last().unwrap();
+        assert!(closing.text.starts_with("Besides these, they broke their word three times")&&broken.iter().all(|event|closing.evidence.contains(event)),"{}",closing.text);
+        // All three were to one person, and the count says so.
+        assert!(closing.text.contains(history::player_name(&world,&content,PlayerId(5))),"{}",closing.text);
+        assert!(own.iter().all(|line|!line.text.contains("other turns as heavy")),"{own:?}");
+    }
+
+    /// A life leads with its marriage and what became of it, in the order it happened, with the days and the names; how
+    /// they got by comes after, and no closing count is added where nothing is a figure.
+    #[test]
+    fn a_life_leads_with_its_marriages_and_widowhood_and_the_working_life_follows() {
+        let (content,mut world)=fixture();
+        let mut id=0;
+        let mut record=|world:&mut World,day:u32,kind:&str,actors:&[u32],value:i32|{world.chronicle.push(recorded(&content,id,day*1440,kind,actors,value));id+=1;EventId(id-1)};
+        for day in 1..=5 {record(&mut world,day,"conversation",&[0,20+day],0);}
+        let first=record(&mut world,12,"wedding",&[0,1],0);
+        let widowed=record(&mut world,18,"widowed",&[0,1],0);
+        let second=record(&mut world,51,"wedding",&[0,2],1);
+        world.time=SimTime(60*1440);
+        let lives=index(&world,&content);
+        let own=lives.lines(PlayerId(0));
+        let name=|player:u32|history::player_name(&world,&content,PlayerId(player)).to_owned();
+        let rest:Vec<&str>=own.iter().map(|line|line.text.as_str()).collect();
+        assert_eq!(own[0].evidence.first(),Some(&first),"the first marriage leads: {rest:?}");
+        assert!(own[0].text.starts_with(&format!("Married {} ",name(1)))&&own[0].text.contains("on day 12"),"{}",own[0].text);
+        // The widowing says who died and when, and how long after the wedding.
+        assert_eq!(own[1].evidence.first(),Some(&widowed));
+        assert_eq!(own[1].text,format!("{} died on day 18, 6 days after the wedding, and they were widowed.",name(1)));
+        // A second marriage is told as one, after the loss that came before it.
+        assert_eq!(own[2].evidence.first(),Some(&second));
+        assert!(own[2].text.starts_with(&format!("Married {} ",name(2)))&&own[2].text.contains(&format!("They had been widowed on day 18, when {} died.",name(1))),"{}",own[2].text);
+        // How they got by is told after, and nothing is said of what was not a figure.
+        let working=own.last().unwrap();
+        assert!(working.evidence.is_empty()&&own.len()==4,"{rest:?}");
+        assert!(rest.iter().all(|text|!text.contains("Besides these")&&!text.contains("because of")),"{rest:?}");
+    }
+
+    /// A cause is named only between two lines that are one event each, in a sentence each, and the earlier is not a day's worth of telling.
+    #[test]
+    fn a_line_is_joined_to_its_cause_only_where_both_are_one_event_in_one_sentence() {
+        let (content,mut world)=fixture();
+        // A wedding with more than a sentence to it, and a vow broken that day because of it.
+        let wedding=EventId(0);
+        world.chronicle.push(recorded(&content,0,5*1440,"wedding",&[0,1],0));
+        world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(0),second_spouse:PlayerId(1),began:SimTime(5*1440),ended:None});
+        let mut breach=recorded(&content,1,5*1440+10,"fidelity-breached",&[0,2],0);
+        breach.reasons.push(Reason {reference:ReasonRef::Event(wedding),weight:100});
+        world.chronicle.push(breach);
+        // A close call, and a lost fight that followed from it.
+        let close=EventId(2);
+        world.chronicle.push(recorded(&content,2,20*1440,"near-death",&[3],0));
+        let mut collapse=recorded(&content,3,20*1440+10,"fight-collapse",&[3],0);
+        collapse.reasons.push(Reason {reference:ReasonRef::Event(close),weight:100});
+        world.chronicle.push(collapse);
+        world.time=SimTime(30*1440);
+        let lives=index(&world,&content);
+        let married=lives.lines(PlayerId(0));
+        assert!(married.iter().all(|line|!line.text.contains("because of")),"{married:?}");
+        assert!(married.iter().any(|line|line.text.contains("on day 5"))&&married.iter().any(|line|line.text.starts_with("Broke their marriage vow")),"{married:?}");
+        let fought=lives.lines(PlayerId(3));
+        assert_eq!(fought.len(),1,"{fought:?}");
+        assert!(fought[0].text.contains("and because of that, lost a fight"),"{}",fought[0].text);
+    }
+
+    #[test]
+    fn a_long_figure_is_written_in_groups_of_three() {
+        assert_eq!([grouped(4),grouped(999),grouped(1000),grouped(11163),grouped(1234567)],["4","999","1,000","11,163","1,234,567"].map(String::from));
     }
 
     /// The story program recognises a marriage in words of its own; the life tells the wedding, with what the two had done, and not a second line of the same one.
@@ -1087,9 +1230,9 @@ mod tests {
         let shape=|lives:&BiographyIndex,player:u32|lives.lines(PlayerId(player)).iter().map(|line|(line.from.day(),line.to.day(),line.evidence.iter().map(|event|event.0).collect::<Vec<_>>())).collect::<Vec<_>>();
         // A life by the line spans the days of the trade, and is told once with the best of what the water gave; the water gets one line of one life as a family of lines.
         let own=lives.lines(PlayerId(0));
-        assert_eq!(own[0].evidence.len(),0,"the trade rests on no event");
-        assert_eq!((own[0].from.day(),own[0].to.day()),(1,8));
-        assert!(own[0].text.contains("40 fish landed"),"{}",own[0].text);
+        let trade=own.iter().find(|line|line.evidence.is_empty()).expect("the trade rests on no event");
+        assert_eq!((trade.from.day(),trade.to.day()),(1,8));
+        assert!(trade.text.contains("40 fish landed"),"{}",trade.text);
         assert!(own.iter().any(|line|line.text.contains(&pool.name)||line.text.contains(&fish)));
         // The buyer's life has the sale from their side.
         assert!(shape(&lives,1).contains(&(6,6,vec![5])));
@@ -1099,7 +1242,7 @@ mod tests {
         // An angler who died is told to their last day.
         world.players[0].life=Life::Dead {at:SimTime(5*1440+1),event:EventId(99)};
         let lives=BiographyIndex::at_floor(&world,&content,&history::significance_scores(&world,&content),i32::MIN);
-        assert_eq!(shape(&lives,0)[0],(1,5,vec![]));
+        assert!(shape(&lives,0).contains(&(1,5,vec![])));
     }
 
     #[test]
@@ -1273,9 +1416,8 @@ mod tests {
         let biography=BiographyIndex::new(&world,&content,&[9999,5]);
         let told=biography.lines(PlayerId(0));
         assert_eq!(told.len(),1);assert!(told[0].text.starts_with("Lost 157 col")&&told[0].evidence==[EventId(0)],"{}",told[0].text);
-        // The same loss in a world where it is nothing to remark is not a line of its own, and is still counted.
-        let counted=biography.lines(PlayerId(1));
-        assert_eq!(counted.len(),1);assert!(counted[0].text.starts_with("Besides these, they lost money")&&counted[0].evidence==[EventId(1)],"{}",counted[0].text);
+        // The same loss in a world where it is nothing to remark is not a line of its own, and one loss is no figure to count.
+        assert!(biography.lines(PlayerId(1)).is_empty(),"{:?}",biography.lines(PlayerId(1)));
     }
     #[test]
     fn broken_obligation_noise_cannot_crowd_out_supported_story_arcs() {
@@ -1364,7 +1506,8 @@ mod tests {
         // A clear is told in whichever wording the pack gives it, with the boss it was; here that is "helped".
         let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.contains("floor")||line.text.contains("clear")).map(|line|(line.from.day(),if line.text.contains("Illfang")||line.text.contains("Asterius") {"helped"} else {line.text.as_str()},line.evidence.clone())).collect::<Vec<_>>();
         let (missed,helped)=("Missed the clear of the floor, though their heart was set on it.","helped");
-        assert_eq!(told(0),[(SimTime(2*1440).day(),missed,vec![EventId(3)]),(SimTime(6*1440).day(),helped,vec![EventId(5)])]);
+        // The lord brought down leads, as the heavier turn, and the floor missed follows.
+        assert_eq!(told(0),[(SimTime(6*1440).day(),helped,vec![EventId(5)]),(SimTime(2*1440).day(),missed,vec![EventId(3)])]);
         assert_eq!(told(1),[(SimTime(2*1440).day(),helped,vec![EventId(2)])]);
         assert!(told(2).is_empty(),"a floor that fell while they lived, without them, is nothing to say of every other life");
         assert!(world.players.iter().all(|player|lives.lines(player.id).iter().all(|line|!line.text.contains("Survived until"))));

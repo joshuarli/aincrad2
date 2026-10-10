@@ -216,4 +216,9 @@ template "biography-stood-up-for" {
 }
 template "biography-separated" { text "Ended their marriage to {other}." }
 template "biography-separated-by" { text "{other} ended their marriage." }
-template "biography-widowed" { text "Lost {other}, their spouse, and was widowed." }
+// A widowing is told for how long the marriage had lasted, where the wedding is recorded, and always with the day.
+template "biography-widowed" { text "{other}, their spouse, died on day {day}, and they were widowed." }
+template "biography-widowed-same-day" { text "{other} died on the day of the wedding, and they were widowed." }
+template "biography-widowed-next-day" { text "{other} died the day after the wedding, and they were widowed." }
+template "biography-widowed-brief" { text "{other} died on day {day}, {days} days after the wedding, and they were widowed." }
+template "biography-widowed-long" { text "{other} died on day {day}, after {days} days of marriage, and they were widowed." }

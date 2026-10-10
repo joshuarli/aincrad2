@@ -27,6 +27,8 @@ template "biography-wedding-heir-got" { text "{other} named them heir on day {wh
 template "biography-wedding-heir-named-before" { text "They had already named {other} their heir, on day {when}." }
 template "biography-wedding-heir-got-before" { text "{other} had already named them heir, on day {when}." }
 template "biography-wedding-together" { text "They were still married at the end." }
+template "biography-wedding-after-widowing" { text "They had been widowed on day {when}, when {late} died." }
+template "biography-wedding-after-parting" { text "Their marriage to {late} had ended on day {when}." }
 template "biography-fidelity-breached" { text "Broke their marriage vow with {other}."; many "Broke their marriage vow {times}: with {other}." }
 template "biography-fidelity-shared" { text "Shared intimacy with {other}, who was bound by a marriage vow."; many "Shared intimacy with {other}, who was bound by a marriage vow, {times} in all." }
 template "biography-affair-heard" {

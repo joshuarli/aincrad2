@@ -81,6 +81,9 @@ impl Context<'_> {
         let mut all=vec![("{count}",self.count(usize::try_from(count).expect("a count fits"))),("{times}",self.times(usize::try_from(count).expect("a count fits")))];all.extend_from_slice(values);
         Some(self.filled(name,if count==1 {&authored.text} else {authored.many.as_deref().unwrap_or_else(||panic!("biography clause {name} has no counted form"))},&all))
     }
+    /// A count of a kind of dealing as the one fact of a frame: said where it is a figure, and not for "one" of anything,
+    /// which a frame that names the place and the partner has already said.
+    fn figure(&self,name:&str,count:u32)->Told {if count>1 {self.fact(self.clause(name,count,&[]))} else {Told::default()}}
     /// The one fact a frame is told with, after a colon, or nothing.
     fn fact(&self,fact:Option<Told>)->Told {fact.map_or_else(Told::default,|fact|self.template("biography-fact-lead",&[("{fact}",fact)]))}
     fn last_day(&self,player:PlayerId)->SimTime {match self.world.players[player.index()].life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at}}
@@ -136,9 +139,9 @@ impl Context<'_> {
         if Some(talks)==self.ledgers.most_conversations {frames.push(("biography-work-talk-most",self.fact(self.clause("biography-work-talks",talks,&[])),6));}
         if with*2>talks&&ledger.talked_with.len()>1 {frames.push(("biography-work-talk-pair",Told::default(),4));}
         if ledger.talks.len()==1 {frames.push(("biography-work-talk-kept",Told::default(),2));}
-        if let Some((partner,_))=partner {values.push(("{partner}",self.player(partner)));frames.push(("biography-work-talk-dealer",self.fact(self.clause("biography-work-deals",ledger.dealt_with.values().sum(),&[])),5));}
-        if let Some((buyer,_))=buyer {values.push(("{buyer}",self.player(buyer)));frames.push(("biography-work-talk-seller",self.fact(self.clause("biography-work-told",ledger.told_to.values().sum(),&[])),5));}
-        if ledger.guides>0 {frames.push(("biography-work-talk-writer",self.fact(self.clause("biography-work-guides",ledger.guides,&[])),5));}
+        if let Some((partner,_))=partner {values.push(("{partner}",self.player(partner)));frames.push(("biography-work-talk-dealer",self.figure("biography-work-deals",ledger.dealt_with.values().sum()),5));}
+        if let Some((buyer,_))=buyer {values.push(("{buyer}",self.player(buyer)));frames.push(("biography-work-talk-seller",self.figure("biography-work-told",ledger.told_to.values().sum()),5));}
+        if ledger.guides>0 {frames.push(("biography-work-talk-writer",self.figure("biography-work-guides",ledger.guides),5));}
         if ledger.fights()==0 {frames.push(("biography-work-talk-only",Told::default(),3));}
         frames.into_iter().map(|(frame,fact,particular)|{
             let mut values=values.clone();
