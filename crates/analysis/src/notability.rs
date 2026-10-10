@@ -153,7 +153,12 @@ mod tests {
         assert!(followed > 0, "a real run has causes with consequences");
         assert_eq!(reckoning.scores(), scores(world, content), "one reckoning, however it is asked");
         let death = world.chronicle.iter().position(|event| content.chronicle_kinds[event.kind.index()].name == "death");
-        if let Some(death) = death { assert!(reckoning.parts(death).stakes >= 1500, "a death puts a life at stake"); }
+        if let Some(death) = death {
+            // A life at stake is worth all of it while deaths are rare and less as they are not.
+            let deaths = world.chronicle.iter().filter(|event| content.chronicle_kinds[event.kind.index()].name == "death").count();
+            let whole = kept(1500, i64::try_from(deaths).unwrap(), rare_limit(world.players.len()));
+            assert!(reckoning.parts(death).stakes >= whole, "a death puts a life at stake as far as deaths are rare");
+        }
     }
 
     #[test]

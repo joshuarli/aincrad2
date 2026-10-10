@@ -28,7 +28,7 @@ use crate::{Error, Result, source::{self, Facet, SourceNode, check_fields, strin
 /// Words a sentence may name that no schema declares, because the world fills them from the
 /// event itself: the place and reasons, a kind's first number, and the names that
 /// leisure, lots, making and wounds put to what an event is about.
-const EVENT_WORDS: &[&str] = &["loc", "reasons", "value", "item", "injury", "fish", "trap", "room", "recipe", "gear-grade", "fare-grade", "trait", "thing", "made", "lot", "held", "finest", "finest-grade", "vintage", "fault"];
+use a2_content::telling::EVENT_WORDS;
 
 /// Compiles the telling half of a content tree against the world pack compiled from the
 /// same tree. Every kind of chronicle event has exactly one sentence, a sentence names only
@@ -223,13 +223,6 @@ fn unspoken(kind: &a2_content::ChronicleKindDef, wordings: &[String], allowed: &
     left
 }
 
-/// The role or field a clause is about: the run of letters, digits and hyphens it begins with,
-/// as the world reads it, so a clause may go straight on in a comma, a semicolon or a space.
-fn clause_name(clause: &str) -> &str {
-    let end = clause.find(|letter: char| !(letter.is_ascii_alphanumeric() || letter == '-' || letter == '_')).unwrap_or(clause.len());
-    &clause[..end]
-}
-
 /// The names a sentence's tokens refer to: plain tokens, and the field a conditional or counted
 /// clause is about.
 fn spoken_names(said: &str) -> BTreeSet<&str> {
@@ -241,7 +234,7 @@ fn spoken_names(said: &str) -> BTreeSet<&str> {
         let token = &after[..end];
         // A clause kept for the want of a field says nothing of it.
         if !token.starts_with('!') {
-            names.insert(match token.strip_prefix(['?', '#', '<', '>', '+']) { Some(clause) => clause_name(clause), None => token });
+            names.insert(match token.strip_prefix(['?', '#', '<', '>', '+']) { Some(clause) => a2_content::telling::clause_name(clause), None => token });
         }
         rest = &after[end..];
     }
@@ -260,7 +253,7 @@ fn check_tokens(source: &SourceNode, name: &str, said: &str, kind: &a2_content::
         let after = &rest[open + 1..];
         let end = after.find(['{', '}']).ok_or_else(|| source.error(format!("sentence {name} has an unclosed brace")))?;
         let token = &after[..end];
-        let token = match token.strip_prefix(['?', '#', '!', '<', '>', '+']) { Some(clause) => clause_name(clause), None => token };
+        let token = match token.strip_prefix(['?', '#', '!', '<', '>', '+']) { Some(clause) => a2_content::telling::clause_name(clause), None => token };
         if !known.contains(token) { return Err(source.error(format!("sentence {name} names {{{token}}}, which kind {name} does not record"))); }
         rest = &after[end..];
     }

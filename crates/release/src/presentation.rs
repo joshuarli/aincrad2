@@ -199,8 +199,7 @@ fn validate_recipe(recipe: &Recipe, icons: &a2_content::codex::Icons) -> Result<
     Ok(())
 }
 
-// These are the event-derived words the sentence interpreter supplies in addition to schema fields.
-const EVENT_WORDS: &[&str] = &["loc", "reasons", "value", "item", "injury", "fish", "trap", "room", "recipe", "gear-grade", "fare-grade", "trait", "thing", "made", "lot", "held", "finest", "finest-grade", "vintage", "fault"];
+use a2_content::telling::EVENT_WORDS;
 fn validate_telling(world: &Content, telling: &TellingPack) -> Result<(), String> {
     let words = &telling.words;
     let count = world.chronicle_kinds.len();
@@ -212,15 +211,8 @@ fn validate_telling(world: &Content, telling: &TellingPack) -> Result<(), String
         let known: BTreeSet<_> = kind.schema.roles.iter().map(|role| role.name.as_str()).chain(kind.schema.fields.iter().map(|field| field.name.as_str())).chain(EVENT_WORDS.iter().copied()).collect();
         for said in std::iter::once(&words.sentences[kind.id.index()]).chain(&words.variants[kind.id.index()]) {
             if said.is_empty() { return Err(format!("telling {} has an empty sentence", kind.name)); }
-            // Keep the interpreter's existing clause token contract; this is not a new grammar.
-            let mut rest = said.as_str();
-            while let Some(open) = rest.find('{') {
-                let after = &rest[open + 1..];
-                let end = after.find(['{','}']).ok_or_else(|| format!("telling {} has an unclosed brace",kind.name))?;
-                let token = &after[..end];
-                let token = match token.strip_prefix(['?','#']) { Some(clause) => clause.split([' ', ',']).next().unwrap_or(clause), None => token };
+            for token in a2_content::telling::token_names(said).map_err(|()| format!("telling {} has an unclosed brace",kind.name))? {
                 if !known.contains(token) { return Err(format!("telling {} names unrecorded token {{{token}}}",kind.name)); }
-                rest = &after[end..];
             }
         }
     }
