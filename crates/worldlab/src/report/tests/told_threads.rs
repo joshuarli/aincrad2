@@ -380,3 +380,35 @@ fn the_front_page_leads_with_a_card_of_the_story_pack_and_links_to_its_chapter()
     assert!(first.starts_with(&format!("{} accused {}",name(&saved,1),name(&saved,2))),"{first}");
     assert!(first.contains("More:"),"{first}");
 }
+
+/// A march on the floor's lord that a leader led and fell in, another struck the last blow of and a third ran from; the clear cites the door.
+fn a_lord_felled_by_another_than_the_one_who_led()->SavedRun {
+    let mut saved=recorded(&[("boss-attempt",&[1,2,3],at(5,9,0)),("death",&[1],at(5,9,20)),("flight",&[3],at(5,9,25)),("last-attack",&[2],at(5,9,30)),("boss-cleared",&[1,2,3],at(5,9,31))]);
+    // The clear stands on the door that was stepped through, which is what makes the march a story of the story pack.
+    saved.world.chronicle[4].reasons=vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(EventId(0)),weight:100}];
+    // The run ends in the minute the floor falls, which is where a run stored at a floor's completion stands.
+    saved.world.time=saved.world.chronicle[4].time;
+    // The last blow takes a piece from the lord.
+    saved.world.chronicle[3].item=saved.world.players[0].weapon;
+    recognise_again(&mut saved);
+    saved
+}
+
+#[test]
+fn a_march_whose_leader_fell_is_told_from_the_one_who_struck_the_last_blow_on_every_surface() {
+    let saved=a_lord_felled_by_another_than_the_one_who_led();
+    let told=chaptered(&saved);
+    let (leader,striker,runner)=(name(&saved,1),name(&saved,2),name(&saved,3));
+    let march=told.iter().find(|chapter|plainly(&saved,&chapter.title)==format!("{leader}'s march on Illfang the Kobold Lord")).unwrap_or_else(||panic!("the march is a chapter: {:?}",told.iter().map(|chapter|&chapter.title).collect::<Vec<_>>()));
+    let front=told.iter().find(|chapter|chapter.title=="The front page").expect("a fall makes a front page");
+    for chapter in [march,front] {
+        let said=lines(&saved,chapter);
+        assert!(said.iter().all(|line|!line.contains(&format!("{leader} brought down"))),"the leader did not bring it down: {said:?}");
+        let credit=said.iter().find(|line|line.contains("brought down")).unwrap_or_else(||panic!("the fall is told: {said:?}"));
+        assert!(credit.starts_with(&format!("{striker} struck the last blow")),"{credit}");
+        assert!(credit.contains(&format!("{leader} fell in the room"))&&credit.contains(&format!("{runner} ran")),"who led, who died and who ran are said apart from who struck: {credit}");
+    }
+    // The kill is told once and first: the spoils and the fall are not lines of their own after it.
+    let said=lines(&saved,march);
+    assert_eq!(said.iter().filter(|line|line.contains("last blow")).count(),1,"{said:?}");
+}
