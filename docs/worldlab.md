@@ -302,7 +302,7 @@ fight is the fight's `Setup`, the choices made in it and the digest of its final
 state: resolving the setup again under the run's battle pack reproduces the log
 and trace, and that is how every reader gets them. What is kept and how many is
 in [BATTLE.md](BATTLE.md#kept-fights); the boss attempt is in
-[floor1.md §11](floor1.md#11-the-boss). Kept fights carry explicit chronicle
+[Floor 1, the boss attempt](floors/01-town-of-beginnings.md#the-boss-attempt). Kept fights carry explicit chronicle
 event IDs (not array offsets), and a boss attempt's chronicle events (the
 attempt, each surprise, the retreat or clear, the last attack) are among them.
 
@@ -322,7 +322,7 @@ an unknown command or option is an error). Commands:
   budgets), `batch` (`--metrics-only` saves the runs and metrics and skips the
   biography review and the evaluation), `play` (the text client, which reads an
   observation out in words or, with `--json`, prints it as the protocol carries it;
-  [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
+  [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)).
 - Read a run: `history` (§9), `keep-decisions` (§9), `verify`, `summary`, `stuck`,
   `weekly` (§10), `guilds`, `bio`, `sample`, `prose`, `motive`, `notable`, `player`, `chronicle`,
   `item`, `fact`, `rel`, `stories`, `why`, `trace`.
@@ -986,7 +986,7 @@ review of biographies. The decision is recorded in [DECISIONS.md](DECISIONS.md).
 | Gate | Passes when | How it is evaluated |
 |---|---|---|
 | `native_determinism` | the same seed gives an identical world hash from two separate native runs | `cargo xtask determinism` runs each determinism seed twice in separate processes; the batch evaluation also simulates every seed again in-process and compares the final hash |
-| `replay` | a run replays from its initial snapshot and input log to its stored hash | the evaluation replays every saved run; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client (`experiments/external_replay.py`, [protocol.md §6](protocol.md#external-replay-check)) and reads `pending-local-scripted-inputs` here |
+| `replay` | a run replays from its initial snapshot and input log to its stored hash | the evaluation replays every saved run; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client (`experiments/external_replay.py`, [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)) and reads `pending-local-scripted-inputs` here |
 | `speed` | every run of the batch under 5,000,000 µs | elapsed simulation time of each run; `pending-release-build` unless worldlab was built in the `release` profile, and `pending-uninstrumented-build` when an audit feature is enabled |
 | `memory` | the sampled peak allocation bound under 393,216 bytes (384 KiB) per player | content and all world state except chronicle backing, sampled at the start, daily and at the end, so it can miss an intra-day peak ([architecture.md](architecture.md#11-memory-budget-per-player)) |
 | `chronicle` | the largest `chronicle_storage_bytes_per_player_day` under 2,048 | the lossless encoded history, including the codec envelope and every dictionary; raw postcard size remains a diagnostic |

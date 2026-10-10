@@ -165,7 +165,7 @@ Proficiency is `Permille`-scaled (0..1000); each gain is scaled by the headroom 
 person's own learning rate, `gain × rate × (1000 − proficiency) / 1,000,000` rounded up. The
 bases are `combat-skill-gain`, `searching-skill-gain` and `smithing-skill-gain` in
 `tuning.kdl`, and each other skill's in its own rules. The floor's skill rules are in
-[floor1.md §6](floor1.md#6-skills).
+[Floor 1, skills](floors/01-town-of-beginnings.md#skills).
 
 ## 4. Careers
 

@@ -2055,6 +2055,6 @@ new observer patterns have executable positive and near-miss fixtures.
 
 The original design above describes the pre-audit model in several places.
 The current executable contracts, carried injury fields, source release policy
-and format versions are documented in [battle/AUTHORING.md](battle/AUTHORING.md#anatomical-and-physical-contracts-battle-format-16).
+and format versions are documented in [battle/AUTHORING.md](battle/AUTHORING.md#anatomical-and-physical-contracts).
 The audit and its qualification record are [BATTLE-SYSTEM-AUDIT.md](BATTLE-SYSTEM-AUDIT.md)
 and [battle/AUDIT-QUALIFICATION.md](battle/AUDIT-QUALIFICATION.md).

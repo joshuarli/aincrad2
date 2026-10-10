@@ -934,7 +934,7 @@ led by the organizer (or, if absent, the present member with the highest summed 
 rest, ties to lowest ID). Members' parties are suspended (not dissolved) while they are in the raid.
 The plan is fixed as it forms: members tell each other their `boss-pattern` beliefs, then for each
 phase the belief held most surely among those present is chosen
-([floor1.md §11](floor1.md#11-the-boss)). The raid then acts as one
+([Floor 1, the boss attempt](floors/01-town-of-beginnings.md#the-boss-attempt)). The raid then acts as one
 group, exactly like a party with up to 48 members: the leader decides travel to
 the boss room and `fight-boss`, members can only leave. Having mustered is an
 obligation: while the leader's next move takes the raid toward its boss room, a
