@@ -6,19 +6,20 @@
 # should is the reminder to update this list.
 #
 # A test is listed when it costs more than about ten seconds of work of its own, or when it
-# is the one reason a large shared fixture would be built at all (a world played for weeks,
-# a rendered report). Measured serially with
+# is one of the users of a large shared fixture (a world played for weeks, a rendered report):
+# the first user builds the fixture for all the others, so a fixture is either left out of the
+# quick run with every one of its users or paid for in full. Measured one test at a time with
 #   cargo test --profile iteration-test -p <crate> -- --test-threads=1 -Zunstable-options --report-time
 
 # a2-cardinal: each compiles many trees of its own, or a whole release
-battle::tests::the_linter_rejects_rules_nobody_could_use_or_stop_with_their_source_line   # 18s
-life::tests::a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong            # 15s, about a hundred compiles
-labyrinth::tests::a_chain_that_could_not_be_climbed_is_refused_where_it_is_written        # 12s
-tests::cast_combat_multipliers_and_affinities_are_validated_without_clamping              # 11s
-release::tests::relocated_sources_produce_identical_complete_releases                     # complete releases
-release::tests::overlay_order_is_preserved_in_effective_values_and_recipe                 # complete releases
-release::tests::complete_profiles_preserve_baseline_bytes_and_freeze_selected_world_and_battle_controls  # complete releases
-release::tests::concurrent_producers_publish_once_and_never_overwrite_a_release           # complete releases
+battle::tests::the_linter_rejects_rules_nobody_could_use_or_stop_with_their_source_line   # 18 s
+life::tests::a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong            # 15 s, about a hundred compiles
+life::tests::relationship_rules_reject_missing_invalid_and_duplicate_declarations         # 17 s of compiles
+life::leisure::tests::the_tables_of_leisure_are_refused_for_each_rule_they_break          # compiles of the whole tree
+fighting::tests::a_style_or_a_fear_that_could_not_work_is_refused_where_it_is_written     # compiles of the whole tree
+labyrinth::tests::a_chain_that_could_not_be_climbed_is_refused_where_it_is_written        # 12 s
+tests::cast_combat_multipliers_and_affinities_are_validated_without_clamping              # 11 s
+release::tests::                                                                          # complete releases, 5 to 20 s each
 
 # a2-analysis: the thirty-day world is the dearest shared fixture; the twelve-day one stays in
 timeline::run_tests::the_worlds_timeline_counts_the_dead_the_world_has_and_holds_nothing_later_than_its_moment   # thirty-day world
@@ -27,11 +28,78 @@ history::tests::every_event_of_a_real_run_is_told_in_full_and_gives_one_chain_ho
 history::tests::no_event_of_a_real_run_is_told_with_an_id_a_name_in_arguments_or_a_stray_stop       # tells every event of a run
 cast::tests::the_authored_are_found_by_name_and_counted_only_where_they_are               # its own four-day world
 
-# a2-worldlab: the rendered eight-day run and the four eight-day corpora
-report::tests::kept_fights_from_real_runs_are_narrated_within_the_quality_bounds          # four worlds of sixteen days
-report::tests::every_kept_fight_of_a_real_run_ends_the_same_under_every_recorder          # two eight-day worlds
-report::tests::a_real_runs_report_says_quantities_in_words_outside_its_calculation_views  # renders an eight-day world
-report::tests::expedition::every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log   # eight-day world
-report::tests::karma_replayed_from_the_chronicle_ends_where_the_world_left_it             # the rendered eight-day run
-report::tests::by_default_every_listed_person_has_the_full_sheet_however_large_the_world  # the rendered eight-day run
+# a2-worldlab, report tests: the rendered eight-day run (climb), the four eight-day corpora and
+# the fame fixture are each 20 to 50 s of play and rendering; these modules and tests are their users
+report::tests::why::
+report::tests::knowledge::
+report::tests::redundancy::
+report::tests::timeline::
+report::tests::ties::
+report::tests::places::
+report::tests::sheet_text::
+report::tests::expedition::
+report::tests::kept_fights_from_real_runs_are_narrated_within_the_quality_bounds
+report::tests::every_kept_fight_of_a_real_run_ends_the_same_under_every_recorder
+report::tests::a_real_runs_report_says_quantities_in_words_outside_its_calculation_views
+report::tests::a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links
+report::tests::karma_replayed_from_the_chronicle_ends_where_the_world_left_it
+report::tests::by_default_every_listed_person_has_the_full_sheet_however_large_the_world
+report::tests::a_boss_sheet_links_every_attempt_on_it_floor_boss_and_field_boss_alike
+report::tests::every_armor_slot_names_its_worn_piece_and_empty_slots_are_clear
+report::tests::the_guide_and_inspectors_distinguish_field_bosses_from_floor_bosses
+report::tests::a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises
+report::tests::recorded_fame_ends_at_the_world_tally_for_every_person
+report::tests::an_outing_a_line_of_the_life_already_tells_is_not_told_again_beside_it
+report::tests::the_world_is_told_as_a_front_page_threads_and_records_and_no_longer_by_topic
+report::tests::the_codex_explains_everything_the_packs_define_and_every_word_of_its_own     # 11 s
+
+# a2-worldlab, other
+tuning_catalogue::tests::overlay_context_is_preserved_and_masked_points_are_explicit      # 15 to 40 s of compiles
+matrix::tests::parallel_matrix_preserves_serial_semantics_and_requested_order             # 20 s of worlds
+experiments::tests::scalar_sweep_changes_saved_birth_money_records_invalid_points_and_preserves_sources   # 20 s of worlds
+tests::benchmark_retains_cap_population_and_complete_metrics                              # 16 s of worlds
 tests::real_pack_multi_seed_checkpoints_preserve_invariants_and_snapshot_continuations    # four worlds of three days
+
+# a2-cardinal, continued: each is 3.5 s or more of compiling copies of the tree, measured one at a time
+battle::tests::unknown_references_fields_and_expressions_name_their_source   # 8 s
+tests::what_a_sheet_is_dealt_from_is_refused_for_each_rule_it_breaks   # 7 s
+tests::the_cast_compiles_as_written_and_is_refused_where_a_sheet_or_a_tie_does_not_hold   # 7 s
+tests::balance_coefficients_are_required_and_divisors_are_positive   # 7 s
+tests::identity_is_authored_and_population_gender_weights_are_validated   # 7 s
+life::dungeon::tests::what_a_floor_writes_of_its_dungeon_is_held_to_the_rules   # 5 s
+battle::text::tests::functional_wording_requires_typed_claims_and_specific_event_evidence   # 5 s
+battle::text::tests::storylets_are_checked_before_any_fight_is_read   # 5 s
+tests::invalid_conditions_habits_and_scales_are_refused_where_they_are_written   # 5 s
+tests::progression_tuning_compiles_and_rejects_invalid_curve_fields   # 5 s
+battle::text::tests::holes_conditions_and_keys_are_checked_against_the_rules_pack   # 5 s
+tests::every_item_rarity_is_authored_and_pack_roundtrips_it   # 4 s
+calibrate::tests::guild_effect_strength_scales_the_bonus_above_the_neutral_rate   # 4 s
+calibrate::tests::normal_boss_force_scales_after_power_clamps_and_can_be_disabled   # 4 s
+tests::chance_and_consequence_misspellings_fail_during_compilation   # 4 s
+battle::tests::company_rules_reject_negative_or_unbounded_support   # 4 s
+tests::generated_name_pools_reject_missing_empty_duplicate_and_small_pools   # 4 s
+calibrate::tests::invalid_scoring_shares_are_rejected_before_baking_either_pack   # 4 s
+tests::methods_and_quest_teachings_are_checked_against_executable_contracts   # 4 s
+battle::tests::the_shipped_battle_pack_compiles_roundtrips_and_matches_its_committed_lock   # 4 s
+battle::lint::semantic_tests::semantic_sustained_duration_interval_and_owned_effects_reject   # 4 s
+
+# a2-cards: every test copies and compiles trees
+import_frontier::tests::
+import_life::tests::
+frontier_check::tests::
+life_check::tests::
+import::tests::
+
+# a2-worldlab binary: each plays or archives a world of its own, 10 to 20 s under load
+tests::release_execution_archives_verified_bytes_and_survives_relocation
+tests::release_presentation_changes_identity_without_changing_causal_records
+tests::allocation_measurement_preserves_hash_and_excludes_persistence
+tests::keep_decisions_adds_choice_scores_and_refreshes_history_without_changing_the_run
+tests::default_world_history_preserves_recorded_reasons_without_replaying_choices
+tests::concurrent_batch_preserves_requested_seed_order_and_serial_world_hashes
+tests::memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence
+tests::replay_is_trusted_only_where_it_arrives_at_the_recorded_state
+tests::moved_release_run_replays_its_actual_external_input
+tests::weekly_checkpoints_share_history_restore_hashes_and_replay_across_missing_days
+session_host::tests::silent_and_delayed_controllers_replay_across_work_budgets_and_relocation
+release_experiments::tests::completed_native_measurements_validate_against_their_restored_archive
