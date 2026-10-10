@@ -1558,6 +1558,33 @@ All counts are grep counts on r3's dump (Reader 1's measure), before to after, f
   as episode templates, steps 1-2). Next: refs `runs/ref19`, Reader 2, P5b, a lane for the id-keyed outing verdict wordings
   and the remaining Rust-built chapter/fact sentences.
 
+### Checkpoint 6: P3L2, SIM-C, P5a merged; Reader 2 read (2026-10-10, integrator)
+
+- **P3L2 lives and ties** (r3 library lines): 'broke faith with' 371 to 17; 'against the record' 193 to 0; 'It happened N times' 338 to 0;
+  'other turns as heavy' 187 to 0; the stray '?' 186 to 0 (it was the why button leaking into text dumps); highlights told with a
+  feeling 6.6% to 55%; lives lead with marriage, widowhood or a boss clear; tie specificity 0 to 8.6% (gate 80% still failed).
+- **SIM-C records** (formats SAVE 67, RUN 26): `party-left` carries `hunts` and `came-apart` (2,261 of 2,984 leavers had never
+  hunted or travelled with the party: the event is true, the telling was wrong); `saved`, `heir-named`, `duel-refused` record what
+  they were about; `bribe-*`, `duel-refused`, `outing-broken` record explicit evidence. Three-seed batches: no gameplay metric
+  moved. New fields are `unsaid` until a telling lane words them (L2D does).
+- **P5a storylets as episode templates** (STORY_FORMAT 7): the episode layer, cards, tiers, `worldlab stories --cards --cut`; four
+  storylets migrated (theft-exposed, vow-broken-and-found-out, the-call-that-held, the-duel-that-kept-being-called); tier A to C
+  cards wired into the Meanwhile page only. Reach of matches to a surface is flat (74 of 432 to 75 of 438 on r1): the page's 12 lines
+  and the life sheet are the bottleneck, which P5b addresses by making cards the chapters.
+- **Reader 2** (`docs/story-reading/reader-2.md`, r3 plus r1/r5 fronts): 45 items: 13 keep reading, 19 skim, 13 stop (reader 1: 9/23/13).
+  Of reader 1's 25 defects: 11 fixed, 13 partly, 1 unchanged, 0 worse; 18 new defects found. Not specific to r3. Worst remaining:
+  field boss called the floor's lord and a solo kill 'the company'; the two solo boss kills told with no why or feeling; every
+  death 'Why' restating the death; one accusation sentence and quote everywhere (58 lines); thefts always 20 col (a sim finding);
+  three epitaph templates; bookkeeping tails; a false cause of death in a life; time running backwards in a date;
+  'Under Cardinal's witness' 2,353 times. Retell test 7 of 10 (target 8).
+- Wave 4 launched from it: P5b (cards as chapters, horizon/lapsed/open, bind-pair; accusations, callbacks, solo-boss why),
+  L2D (sentences: field boss naming, epitaphs, time order, witness, mood labels, vague referents, expeditions headings,
+  wording of SIM-C's new fields), P3L3 (lives, ties, death sheet: false cause of death, bookkeeping tails, the 'Why' row from the
+  digest, score ledger, labels, companies, tie labels, orphaned small wonders). Still running from wave 3: PERF, W-RUST.
+  Queued: P1C (layout: chips that repeat or contradict, outings as ledgers, Overview and Records, small-wonder links);
+  SIM-D (the owner-approved scored theft-target experiment C8 and the constant 20 col take, judged by a three-seed batch compare,
+  no rate limit without the owner's word); BT3 (remaining battle defects from reader 2 section 1.6); Reader 3.
+
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before
 and after, the acceptance register with evidence, every unmet gate, and anything the owner must decide.)
