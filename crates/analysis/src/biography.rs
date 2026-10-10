@@ -22,6 +22,10 @@ const MIN_REST_FIGURE:usize=5;
 const REST_SHARE_OF:usize=2;
 /// How many people mourned make a count with the closest named, and not a roll of names.
 const MIN_COUNTED_MOURNED:usize=3;
+/// The kinds of line that, said of many events in one life, are told by the one that weighed most and not by a list of all their causes and marks.
+const TOLD_BY_THE_HEAVIEST:[&str;2]=["biography-nerve-broke","biography-nerve-held"];
+/// How near, in minutes, a death lies to a lost fight at the same place for the fight to be the one they died in: an hour, the longest a fight runs.
+const DEATH_IN_FIGHT_MINUTES:u32=60;
 /// How many days after an accusation of an affair a death still reads as what followed from it.
 const CALLBACK_DAYS:u32=2;
 /// The fewest times one person must be the other party for a count to say it was most often them.
@@ -318,6 +322,13 @@ impl Context<'_> {
                 let people:Vec<PlayerId>=if of_people {let mut found=Vec::new();for value in &named {for mention in &value.mentions {if let Entity::Player(who)=mention.entity {if !found.contains(&who) {found.push(who);}}}}found} else {Vec::new()};
                 (token,if of_people {self.list(people.into_iter().map(|who|self.player(who)))} else if named.len()<=2 {self.list(named)} else if of_places {self.template("biography-places-several",&[("{count}",self.count(named.len()))])} else {named.truncate(2);self.joined(named,true)})
             }).collect();
+            // Of many breaks of nerve, the one that weighed most is told, with how many there were: its cause, its place and the mark it left.
+            if TOLD_BY_THE_HEAVIEST.contains(&kind) {
+                let heaviest=several.iter().max_by_key(|candidate|(candidate.score,std::cmp::Reverse(candidate.line.from))).expect("several lines");
+                for (token,told) in &mut values {
+                    if let Some((_,own))=heaviest.line.values.iter().find(|(known,_)|known==token) {*told=own.clone();}
+                }
+            }
             values.push(("{count}",self.count(several.len())));values.push(("{times}",self.times(several.len())));
             if kind=="biography-grief" {self.closest_mourned(&several,&mut values);}
             let key=several[0].line.evidence.first().map_or(0,|event|event.0).wrapping_add(u32::try_from(several.len()).unwrap_or(0));
@@ -346,6 +357,12 @@ impl Context<'_> {
             self.template("biography-grief-closest",&[("{count}",count),("{closest}",people[0].clone())])
         } else {self.row(people)};
         match values.iter_mut().find(|(token,_)|*token=="{other}") {Some(slot)=>slot.1=said,None=>values.push(("{other}",said))}
+    }
+    /// Whether the person's death was in the place and within the hour of an event: the fight it records is the one they died in.
+    fn died_in(&self,player:PlayerId,event:&ChronicleEvent)->bool {
+        let Life::Dead {event:death,..}=self.world.players[player.index()].life else {return false;};
+        let death=&self.world.chronicle[death.index()];
+        death.location==event.location&&death.time.0.abs_diff(event.time.0)<=DEATH_IN_FIGHT_MINUTES
     }
     fn event(&self,id:EventId)->Option<&ChronicleEvent> {self.world.chronicle.get(id.index()).filter(|event|event.id==id)}
     /// The event a line is chiefly about: the first it rests on.
@@ -777,6 +794,8 @@ impl Context<'_> {
             // The one who broke their word is recorded before those it was given to.
             "commitment-broken" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-promise-broken-to",&[("{other}",self.player(event.actors[1]))]),Theme::Promises)),
             "commitment-broken" if event.actors[1..].contains(&player)=>Some((self.point(event,"biography-promise-broken-by",&[("{other}",self.player(primary))]),Theme::Promises)),
+            // A fight the person died in is told by their death, which says what it was and where; a line after it that says they lost it adds nothing.
+            "fight-collapse" if self.died_in(player,event)=>None,
             // The leader of a company that lost a fight it was winning is told apart from someone who fought it alone.
             "fight-collapse" if personal&&event.actors.len()>1=>Some((self.point(event,"biography-fight-lost-led",&[("{other}",self.list(event.actors[1..].iter().map(|who|self.player(*who))))]),Theme::Survival)),
             "fight-collapse" if personal=>Some((self.point(event,"biography-fight-lost",&[]),Theme::Survival)),
@@ -1910,6 +1929,35 @@ mod tests {
         assert!(line.evidence.contains(&EventId(1))&&line.text.contains("the dark"),"{}",line.text);
         // The other person's break is theirs, and tells nothing of this life.
         assert!(lives.lines(PlayerId(1)).iter().all(|line|line.felt.is_none()||line.felt.map(Felt::who)==Some(PlayerId(1))));
+    }
+
+    /// Many breaks of nerve are one line: how many, and the one that weighed most, with its own cause and no list of all of them.
+    #[test]
+    fn many_breaks_of_nerve_are_told_by_one_with_its_own_cause() {
+        let (content,mut world)=fixture();
+        let entry=content.nerve_entries.iter().find(|entry|!entry.held).unwrap();
+        let (dark,betrayal)=(content.stress_causes.iter().find(|cause|cause.name=="dark").unwrap(),content.stress_causes.iter().find(|cause|cause.name=="betrayed").unwrap());
+        let broke=|id:u32,minute:u32,cause:&a2_content::StressCauseDef|{let mut event=recorded(&content,id,minute,"broke",&[0],i32::from(entry.id.0));event.second=Some(i32::from(cause.id.0));event};
+        world.chronicle=vec![broke(0,5000,dark),broke(1,6000,betrayal),broke(2,7000,dark)];world.time=SimTime(9000);
+        let lives=BiographyIndex::new(&world,&content,&[1000;3]);
+        let told:Vec<&BiographyLine>=lives.lines(PlayerId(0)).iter().filter(|line|line.evidence.len()==3).collect();
+        assert_eq!(told.len(),1,"{:?}",lives.lines(PlayerId(0)));
+        let (said_dark,said_betrayal)=(told[0].text.contains("the dark"),told[0].text.contains("betrayal"));
+        assert!(said_dark!=said_betrayal,"one cause, the heaviest, not the list of them: {}",told[0].text);
+        assert!(told[0].text.contains("three")||told[0].text.contains('3'),"how many: {}",told[0].text);
+    }
+
+    /// A fight lost is not told after the death of the person who died in it; the death says where and what.
+    #[test]
+    fn a_fight_the_person_died_in_is_not_told_as_a_fight_lost() {
+        let (content,mut world)=fixture();
+        let collapse=recorded(&content,0,5000,"fight-collapse",&[0,1],0);
+        let death=recorded(&content,1,5005,"death",&[0],0);
+        world.chronicle=vec![collapse,death];world.time=SimTime(9000);
+        world.players[0].life=Life::Dead {at:SimTime(5005),event:EventId(1)};
+        let lives=BiographyIndex::new(&world,&content,&[1000;2]);
+        assert!(lives.lines(PlayerId(0)).iter().all(|line|!line.text.contains("upper hand")),"{:?}",lives.lines(PlayerId(0)));
+        assert!(lives.lines(PlayerId(1)).iter().any(|line|line.text.contains("upper hand")),"the one who lived tells the fight: {:?}",lives.lines(PlayerId(1)));
     }
 
     /// "There" is said only where the line names a place and the feeling was recorded in it; the same hour elsewhere, or a line that

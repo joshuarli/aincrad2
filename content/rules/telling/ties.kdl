@@ -22,14 +22,14 @@ template "tie-act-kept-word-to" { text "They kept their word to {other}, day {da
 template "tie-act-word-kept-by" { text "{other} kept their word to them, day {day}." }
 template "tie-act-broke-word-to" { text "They broke faith with {other}, day {day}." }
 template "tie-act-broke-word-to-over" { text "On day {day}, they broke their word to {other} over {deed}." }
-template "tie-act-broke-word-to-often" { text "They broke their word to {other} {broken}; the first, on day {day}, was over {deed}." }
-template "tie-act-broke-word-to-again" { text "On day {day}, they broke their word to {other} over {deed}, and broke it again {again}." }
-template "tie-act-broke-word-to-against-kept" { text "They broke their word to {other} {broken}, against {kept} kept; the first break, on day {day}, was over {deed}." }
+// Faith broken is told by the break about the weightiest thing, and by how often; the faith kept is not counted against it. Where no break was
+// about anything that mattered, only how often and since when.
+template "tie-act-broke-word-to-often" { text "They broke their word to {other} {broken}; one, on day {day}, was over {deed}." }
+template "tie-act-broke-word-to-bare" { text "They broke their word to {other} {broken}, the first on day {day}." }
 template "tie-act-word-broken-by" { text "{other} broke faith with them, day {day}." }
 template "tie-act-broke-word-by-over" { text "On day {day}, {other} broke their word to them over {deed}." }
-template "tie-act-broke-word-by-often" { text "{other} broke their word to them {broken}; the first, on day {day}, was over {deed}." }
-template "tie-act-broke-word-by-again" { text "On day {day}, {other} broke their word to them over {deed}, and broke it again {again}." }
-template "tie-act-broke-word-by-against-kept" { text "{other} broke their word to them {broken}, against {kept} kept; the first break, on day {day}, was over {deed}." }
+template "tie-act-broke-word-by-often" { text "{other} broke their word to them {broken}; one, on day {day}, was over {deed}." }
+template "tie-act-broke-word-by-bare" { text "{other} broke their word to them {broken}, the first on day {day}." }
 template "tie-act-kept-word-to-over" { text "On day {day}, they kept their word to {other} over {deed}." }
 template "tie-act-word-kept-by-over" { text "On day {day}, {other} kept their word to them over {deed}." }
 template "tie-act-saved-from" { text "They saved {other} from a {opponent}, day {day}." }

@@ -6,6 +6,7 @@
 
 use a2_base::ids::{EventId, PlayerId};
 use a2_content::Content;
+use a2_protocol::Proposal;
 use a2_sim::World;
 use crate::ties::{Bond, Company, Ended, Passed, Standing, Tie, Valence, Wrong};
 use crate::told::{Entity, Told};
@@ -77,6 +78,18 @@ fn gravity(bond: Bond) -> u8 {
 }
 
 
+/// How much a promise was about, as the thing a broken word is told by: nothing for what costs the one who breaks it nothing (a lesson given for no
+/// fee, a meal, an outing, a bout, a friendship, a place in a party or a band, a muster), a little for a meeting, a lesson paid for, a date, a
+/// private hour, a loan, a home or a talk to settle a wrong, and the most for what is bargained over, sworn or staked.
+fn stake(proposal: &Proposal) -> u8 {
+    match proposal {
+        Proposal::Meal { .. } | Proposal::Outing { .. } | Proposal::Spar { .. } | Proposal::Friend | Proposal::PartyInvite | Proposal::Membership | Proposal::GuildOrder { .. } => 0,
+        Proposal::Lesson { fee: 0, .. } => 0,
+        Proposal::Meet { .. } | Proposal::Lesson { .. } | Proposal::Date { .. } | Proposal::Intimacy { .. } | Proposal::Loan { .. } | Proposal::Tenancy { .. } | Proposal::Reconcile { .. } => 1,
+        _ => 2,
+    }
+}
+
 impl<'a> TieTeller<'a> {
     pub fn new(world: &'a World, content: &'a Content) -> Self { Self { world, content } }
 
@@ -144,23 +157,48 @@ impl<'a> TieTeller<'a> {
         (Told::join(sentences, " "), acts.iter().map(|passed| passed.first).collect(), format!("marriage:{course}"))
     }
 
+    /// The break of a promise, among those between two people in the direction `bond` says, that was about the weightiest thing, with what it was about.
+    /// A promise about nothing that mattered (a lesson given for nothing, a meal, a place in a party) is not the deed a tie turned on, so where every
+    /// break was of that kind there is none. Equal stakes go to the earliest.
+    fn gravest_break(&self, tie: &Tie, bond: Bond) -> Option<(EventId, Told)> {
+        let stake_of = |event: EventId| self.world.chronicle[event.index()].commitment.and_then(|promise| self.world.standing.commitments.get(promise.index())).map_or(0, |commitment| stake(&commitment.proposal));
+        let (event, weight) = tie.breaks.iter().filter(|(_, known)| *known == bond).map(|(event, _)| (*event, stake_of(*event))).max_by_key(|(event, weight)| (*weight, std::cmp::Reverse(*event)))?;
+        if weight == 0 { return None; }
+        self.deed(event).map(|deed| (event, deed))
+    }
+
+    /// How much a kind of thing that passed counts toward being the one thing told of a tie: its gravity, less one for faith broken over nothing.
+    fn rank(&self, tie: &Tie, bond: Bond) -> u8 {
+        let broken = matches!(bond, Bond::BrokeWordTo | Bond::WordBrokenBy);
+        if broken && self.gravest_break(tie, bond).is_none() { gravity(bond).saturating_sub(1) } else { gravity(bond) }
+    }
+
+    /// Faith broken, told by the break that was about the weightiest thing and by how often it was broken; nothing of the faith kept, which
+    /// is bookkeeping and not what the two were to each other. Where no break was about anything that mattered, the deed is not named.
+    fn faith_broken(&self, tie: &Tie, lead: &Passed, other: &Told) -> Option<(Told, Vec<EventId>, String)> {
+        let side = match lead.bond { Bond::BrokeWordTo => "to", Bond::WordBrokenBy => "by", _ => return None };
+        let (day, broken) = (|event: EventId| self.number(self.day(event)), self.times(lead.count));
+        Some(match (lead.count > 1, self.gravest_break(tie, lead.bond)) {
+            (false, Some((event, deed))) => {
+                let name = format!("tie-act-broke-word-{side}-over");
+                (self.fill(&name, &[("{other}", other.clone()), ("{day}", day(event)), ("{deed}", deed)]), vec![event], name)
+            }
+            (true, Some((event, deed))) => {
+                let name = format!("tie-act-broke-word-{side}-often");
+                (self.fill(&name, &[("{other}", other.clone()), ("{day}", day(event)), ("{deed}", deed), ("{broken}", broken)]), vec![event], name)
+            }
+            (true, None) => {
+                let name = format!("tie-act-broke-word-{side}-bare");
+                (self.fill(&name, &[("{other}", other.clone()), ("{day}", day(lead.first)), ("{broken}", broken)]), vec![lead.first, lead.last], name)
+            }
+            (false, None) => return None,
+        })
+    }
+
     /// The one act a tie that is not a marriage turned on, said once with its day and, where the record names it, its deed.
-    /// Faith broken is told against the faith kept, so that a tie of forty promises kept and ten broken is not told as ten broken.
-    fn act(&self, tie: &Tie, lead: &Passed, other: &Told) -> (Told, String) {
+    fn act(&self, lead: &Passed, other: &Told) -> (Told, String) {
         let day = self.number(self.day(lead.first));
         let values = |extra: Vec<(&'static str, Told)>| { let mut all = vec![("{other}", other.clone()), ("{day}", day.clone())]; all.extend(extra); all };
-        if let (Bond::BrokeWordTo | Bond::WordBrokenBy, Some(deed)) = (lead.bond, self.deed(lead.first)) {
-            let (kept_bond, side) = if lead.bond == Bond::BrokeWordTo { (Bond::KeptWordTo, "to") } else { (Bond::WordKeptBy, "by") };
-            let kept = tie.passed.iter().find(|passed| passed.bond == kept_bond).map_or(0, |passed| passed.count);
-            let name = match (lead.count > 1, kept) {
-                (false, _) => format!("tie-act-broke-word-{side}-over"),
-                (true, 0) => format!("tie-act-broke-word-{side}-often"),
-                // A promise broken now and then among as many kept is the first break, told as the deed it was, and how often after.
-                (true, kept) if kept >= lead.count => format!("tie-act-broke-word-{side}-again"),
-                (true, _) => format!("tie-act-broke-word-{side}-against-kept"),
-            };
-            return (self.fill(&name, &values(vec![("{deed}", deed), ("{broken}", self.times(lead.count)), ("{again}", self.times(lead.count - 1)), ("{kept}", self.times(kept))])), name);
-        }
         // A promise kept names what it was about where the record does.
         if let (Bond::KeptWordTo | Bond::WordKeptBy, Some(deed)) = (lead.bond, self.deed(lead.first)) {
             let name = format!("tie-act-{}-over", lead.bond.name());
@@ -193,13 +231,21 @@ impl<'a> TieTeller<'a> {
     pub fn tell(&self, tie: &Tie, standing: Option<&Standing>, against_record: bool) -> TieTale {
         let other = self.player(tie.other);
         let shape = arc(tie, tie.outlived.is_some() || !self.world.players[tie.other.index()].is_alive());
-        let lead = tie.passed.iter().filter(|passed| gravity(passed.bond) > 0).max_by_key(|passed| (gravity(passed.bond), passed.weight, std::cmp::Reverse(passed.bond)));
+        let lead = tie.passed.iter().filter(|passed| self.rank(tie, passed.bond) > 0).max_by_key(|passed| (self.rank(tie, passed.bond), passed.weight, std::cmp::Reverse(passed.bond)));
+        // Where one of them is mourned, the mourning is what the tie turned on unless something graver than faith broken or a leaving behind passed.
+        let lead = match lead {
+            Some(known) if shape == Arc::Bereaved && gravity(known.bond) < 3 => tie.passed.iter().filter(|passed| matches!(passed.bond, Bond::Mourned | Bond::MournedBy)).max_by_key(|passed| (passed.weight, std::cmp::Reverse(passed.bond))).or(lead),
+            _ => lead,
+        };
         // A tie with no act to tell, however often they met, is a passing one.
         let shape = if lead.is_none() { Arc::Brief } else { shape };
         let marriage = lead.is_some_and(|lead| gravity(lead.bond) == 4);
         let (act, evidence, form) = match lead {
             Some(_) if marriage => self.marriage(tie, &other),
-            Some(lead) => { let (told, form) = self.act(tie, lead, &other); (told, if lead.count > 1 { vec![lead.first, lead.last] } else { vec![lead.first] }, form) }
+            Some(lead) => match self.faith_broken(tie, lead, &other) {
+                Some(broken) => broken,
+                None => { let (told, form) = self.act(lead, &other); (told, if lead.count > 1 { vec![lead.first, lead.last] } else { vec![lead.first] }, form) }
+            },
             None => (Told::default(), Vec::new(), "-".to_owned()),
         };
         // A friend over a record that says otherwise is said to be so: only where the harm is the other's, outweighs the faith kept, and is the act told.
@@ -316,7 +362,7 @@ mod tests {
 
     fn tie(seq: &[Bond], outlived: bool) -> Tie {
         let passed = seq.iter().enumerate().map(|(at, bond)| Passed { bond: *bond, count: 1, first: EventId(u32::try_from(at).unwrap()), last: EventId(u32::try_from(at).unwrap()), weight: 100 }).collect();
-        Tie { other: PlayerId(1), weight: 0, passed, met: Some(EventId(0)), seq: seq.iter().enumerate().filter(|(_, bond)| bond.valence() != Valence::Neutral).map(|(at, bond)| (EventId(u32::try_from(at).unwrap()), *bond)).collect(), talked: 0, fights: Vec::new(), outlived: outlived.then_some(a2_base::SimTime(5)) }
+        Tie { other: PlayerId(1), weight: 0, passed, met: Some(EventId(0)), seq: seq.iter().enumerate().filter(|(_, bond)| bond.valence() != Valence::Neutral).map(|(at, bond)| (EventId(u32::try_from(at).unwrap()), *bond)).collect(), breaks: Vec::new(), talked: 0, fights: Vec::new(), outlived: outlived.then_some(a2_base::SimTime(5)) }
     }
 
     /// Every arc, reached by the order and direction of what passed, with a near miss that lacked it.
@@ -478,15 +524,15 @@ mod tests {
         for day in 9..=10 { record(&content, &mut world, day, "commitment-broken", &[5, 7], 0, Some(1)); }
         let town = &content.locations[content.population.start.index()].name;
         let mixed = told_of(&world, &content, 7, 6, true, true);
-        assert_eq!(mixed.told.text, format!("On day 6, Daichi Ishikawa broke their word to them over a meeting at {town}, and broke it again twice."));
+        assert_eq!(mixed.told.text, format!("Daichi Ishikawa broke their word to them three times; one, on day 6, was over a meeting at {town}."));
         assert!(!mixed.contradicts_friend, "five kept against three broken does not go against a friend");
-        // A break now and then among very many kept is the first break as the deed it was, with no count of what was kept.
+        // The faith kept is not counted against the breaks in the sentence.
         world.standing.commitments.push(meeting(2, 2, 7));
         for day in 11..=22 { record(&content, &mut world, day, "commitment-kept", &[2], 0, Some(2)); }
         for day in 23..=24 { record(&content, &mut world, day, "commitment-broken", &[2, 7], 0, Some(2)); }
-        assert_eq!(told_of(&world, &content, 7, 2, false, true).told.text, format!("On day 23, Yui Shimizu broke their word to them over a meeting at {town}, and broke it again once."));
+        assert_eq!(told_of(&world, &content, 7, 2, false, true).told.text, format!("Yui Shimizu broke their word to them twice; one, on day 23, was over a meeting at {town}."));
         let never_kept = told_of(&world, &content, 7, 5, true, true);
-        assert_eq!(never_kept.told.text, format!("Taro Abe broke their word to them twice; the first, on day 9, was over a meeting at {town}. They still count Taro Abe a friend, against the record."));
+        assert_eq!(never_kept.told.text, format!("Taro Abe broke their word to them twice; one, on day 9, was over a meeting at {town}. They still count Taro Abe a friend, against the record."));
         assert!(never_kept.contradicts_friend);
         assert!(!told_of(&world, &content, 7, 5, true, false).told.text.contains("against the record"), "said once of a person");
         assert!(!told_of(&world, &content, 7, 5, false, true).told.text.contains("against the record"), "only of a friend");
@@ -495,6 +541,48 @@ mod tests {
         world.standing.commitments.push(meeting(0, 5, 7));
         record(&content, &mut world, 4, "commitment-broken", &[5, 7], 0, Some(0));
         assert_eq!(told_of(&world, &content, 7, 5, false, true).told.text, format!("On day 4, Taro Abe broke their word to them over a meeting at {town}."));
+    }
+
+    /// A lesson given for nothing and a meal are not what two people's faith turned on.
+    #[test]
+    fn a_break_over_nothing_is_not_the_deed_and_the_weightiest_break_is() {
+        use a2_protocol::{Proposal, Window};
+        let (content, mut world) = people(8);
+        let window = Window { start: SimTime(0), end: SimTime(1440 * 40) };
+        let at = content.population.start;
+        let promise = |index: u32, proposal: Proposal| a2_sim::state::Commitment { id: CommitmentId(index), created: SimTime(0), created_by: PlayerId(6), recipient: PlayerId(7), proposal, window: window.clone(), location: None, obligations: Vec::new(), phase: a2_sim::state::CPhase::Open, via: None, receipt: None };
+        let free_lesson = Proposal::Lesson { recipe: a2_base::ids::RecipeId(0), fee: 0, at, window: window.clone() };
+        world.standing.commitments.push(promise(0, free_lesson.clone()));
+        world.standing.commitments.push(promise(1, Proposal::Pay { amount: 50, at, window: window.clone() }));
+        world.standing.commitments.push(promise(2, free_lesson));
+        for (day, which) in [(3, 0), (4, 1), (5, 0)] { record(&content, &mut world, day, "commitment-broken", &[6, 7], 0, Some(which)); }
+        let town = &content.locations[at.index()].name;
+        let told = told_of(&world, &content, 7, 6, false, true).told.text;
+        assert_eq!(told, format!("Daichi Ishikawa broke their word to them three times; one, on day 4, was over a payment of 50 col at {town}."), "the payment, not the free lesson that was broken first");
+        // Where every break was over nothing, the deed is not named at all.
+        let (content, mut world) = people(8);
+        world.standing.commitments.push(promise(0, Proposal::Lesson { recipe: a2_base::ids::RecipeId(0), fee: 0, at, window: window.clone() }));
+        for day in [3, 5] { record(&content, &mut world, day, "commitment-broken", &[6, 7], 0, Some(0)); }
+        let told = told_of(&world, &content, 7, 6, false, true).told.text;
+        assert_eq!(told, "Daichi Ishikawa broke their word to them twice, the first on day 3.");
+        assert!(!told.contains("lesson"), "{told}");
+    }
+
+    /// Someone who mourns another is told by the mourning, not by a promise broken over a free lesson.
+    #[test]
+    fn a_mourned_tie_is_told_by_the_mourning_and_not_by_a_trivial_betrayal() {
+        use a2_protocol::{Proposal, Window};
+        let (content, mut world) = people(8);
+        let window = Window { start: SimTime(0), end: SimTime(1440 * 40) };
+        let at = content.population.start;
+        world.standing.commitments.push(a2_sim::state::Commitment { id: CommitmentId(0), created: SimTime(0), created_by: PlayerId(6), recipient: PlayerId(7), proposal: Proposal::Lesson { recipe: a2_base::ids::RecipeId(0), fee: 0, at, window: window.clone() }, window: window.clone(), location: None, obligations: Vec::new(), phase: a2_sim::state::CPhase::Open, via: None, receipt: None });
+        for day in 3..=5 { record(&content, &mut world, day, "commitment-broken", &[6, 7], 0, Some(0)); }
+        let death = record(&content, &mut world, 9, "death", &[6], 0, None);
+        record(&content, &mut world, 9, "grief", &[7, 6], 0, None);
+        world.players[6].life = a2_sim::state::Life::Dead { at: SimTime(9 * 1440), event: death };
+        let tale = told_of(&world, &content, 7, 6, true, true);
+        assert_eq!(tale.arc, Arc::Bereaved);
+        assert_eq!(tale.told.text, "They mourned Daichi Ishikawa, day 9.");
     }
 
     #[test]

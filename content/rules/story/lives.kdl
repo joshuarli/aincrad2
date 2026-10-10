@@ -432,12 +432,12 @@ fixture "friendship-that-became-more" {
 
 storylet "a-fortune-lost-then-the-roof" {
     kind "observe"
-    stage "loss" { kind "wealth-loss"; bind "who" "p"; }
-    stage "out" { kind "evicted"; bind "tenant" "p"; within "loss" days=20 }
+    stage "loss" { kind "wealth-loss"; bind "who" "p"; bind "loss" "lost"; }
+    stage "out" { kind "evicted"; bind "tenant" "p"; bind "dwelling" "home"; within "loss" days=20 }
     cast "p"
     weight 800
-    told "p" "Lost most of what they had, and then their home."
-    history "consequences" "{p} lost most of their wealth on day {loss.day} and their home on day {out.day}."
+    told "p" "Lost {lost} col, most of what they had, and then their home, {home}."
+    history "consequences" "{p} lost {lost} col, most of their wealth, on day {loss.day} and their home, {home}, on day {out.day}."
 }
 fixture "a-fortune-lost-then-the-roof" {
     event "loss" kind="wealth-loss" day=1 { who 1; loss 600 }

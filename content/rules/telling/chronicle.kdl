@@ -86,7 +86,7 @@ sentence "loot-after-death" "{heir} took up {deceased}'s {piece} at {loc}." fram
 sentence "clear-missed" "{absentee} missed the clear of {boss} though their heart was set on it." stakes=700 family="boss" frame="befell"
 // The sale is the promise the price was agreed under, and the guide is the one kind of item that is a guide.
 sentence "guide-sold" "{seller} sold a hand-drawn guide to {buyer} for {value} col." unsaid="guide,guide-kind,sale" frame="acted"
-sentence "boss-surprise" "At {loc} the boss bared a new blade in phase {phase}, and {raiders} had not been ready for it{?plan{?confidence; they had gone in sure of {plan}, and were wrong}{!confidence; nobody among them knew {plan}}}: {reasons}." family="boss" frame="befell"
+sentence "boss-surprise" "At {loc} the boss bared a new blade in phase {phase}, and {raiders} met it{?plan{?confidence; sure of {plan}, and wrong}{!confidence; without knowing {plan}}}: {reasons}." family="boss" frame="befell"
 sentence "retreated" "{retreaters} fell back from the {monster} at {loc} ({reasons})." frame="acted"
 sentence "travel-arrived" "{travelers} reached {loc}." unsaid="minutes" frame="chose"
 sentence "party-hunt" "{members} hunted shoulder-to-shoulder with the party at {loc}{?wins, winning {#wins fight|fights}}." frame="chose"

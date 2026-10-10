@@ -66,7 +66,7 @@ impl World {
             ("guild-work-built", "detail") => self.content.guilds.works.get(index).map(|work| named(&work.name)),
             ("guild-work-dark" | "guild-work-lit", "detail") => self.content.dwellings.get(index).map(|hall| hall.name.clone()),
             ("guild-standard-chosen" | "guild-standard-used", "detail") => self.content.guilds.standards.get(index).map(|standard| named(&standard.name)),
-            ("guild-schism-founded" | "guild-feud-declared" | "guild-stance-ended" | "guild-merger", "detail") => self.groups.get(index).map(|group| self.content.bands.names[group.name.index()].clone()),
+            ("guild-schism-founded" | "guild-feud-declared" | "guild-stance-ended" | "guild-merger" | "guild-pact-made", "detail") => self.groups.get(index).map(|group| self.content.bands.names[group.name.index()].clone()),
             _ => None,
         }
     }
