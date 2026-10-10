@@ -10,7 +10,7 @@ use a2_base::ids::PlayerId;
 use a2_sim::state::FactKey;
 use super::sheets::{Ctx,Entry,Facts,Ref};
 use super::timeline::{axis,Scale,LIFE_WIDTH};
-use super::works::{capital,plural};
+use super::works::{capital,col as col_said,plural};
 use super::{escape,grouped,Scope};
 
 /// How many first hearings a fact's drawing shows, a row each.
@@ -42,7 +42,7 @@ impl<'a> Ctx<'a> {
         let name=|id:PlayerId|if linked {self.mention(Ref::Player(id))} else {escape(&self.label(Ref::Player(id)))};
         if let Some(location)=hearing.registry {return format!("from the Registry in {}",self.mention(Ref::Location(location)));}
         match (hearing.from,hearing.read,hearing.sold) {
-            (Some(from),_,Some((col,_)))=>format!("from {} for {col} col",name(from)),
+            (Some(from),_,Some((col,_)))=>format!("from {} for {}",name(from),col_said(col)),
             (Some(from),_,None)=>format!("from {}",name(from)),
             (None,true,_)=>"from a book".into(),
             (None,false,_)=>"by their own eyes".into(),
@@ -92,7 +92,7 @@ impl<'a> Ctx<'a> {
         let mut facts=Facts::default();
         if travel.tracked {facts=facts.add("Told",format!("{} taken in, first hearings and later ones",plural(i64::from(travel.tellings),"telling","tellings")));}
         if !travel.sales.is_empty() {
-            let sales=travel.sales.iter().take(LISTED).map(|(event,seller,buyer,col)|format!("Day {}: {} to {} for {col} col",world.chronicle[event.index()].time.day(),self.mention(Ref::Player(*seller)),self.mention(Ref::Player(*buyer)))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
+            let sales=travel.sales.iter().take(LISTED).map(|(event,seller,buyer,col)|format!("Day {}: {} to {} for {}",world.chronicle[event.index()].time.day(),self.mention(Ref::Player(*seller)),self.mention(Ref::Player(*buyer)),col_said(*col))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
             facts=facts.add("Sold",self.lines([format!("{} for {} col in all",plural(i64::try_from(travel.sales.len()).expect("sales fit"),"time","times"),grouped(travel.col())),self.more(sales,travel.sales.len(),LISTED)]));
         }
         let who=|id:PlayerId|html(self.mention(Ref::Player(id)));
@@ -137,7 +137,7 @@ impl<'a> Ctx<'a> {
         }
         if !dealings.sold.is_empty() {
             let col:u64=dealings.sold.iter().map(|sale|u64::from(sale.3)).sum();
-            let told=dealings.sold.iter().take(LISTED).map(|(event,buyer,key,col)|format!("Day {}: {} to {} for {col} col",world.chronicle[event.index()].time.day(),match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||"a fact".to_owned(),|key|self.fact_said(key))},self.mention(Ref::Player(*buyer)))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
+            let told=dealings.sold.iter().take(LISTED).map(|(event,buyer,key,col)|format!("Day {}: {} to {} for {}",world.chronicle[event.index()].time.day(),match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||"a fact".to_owned(),|key|self.fact_said(key))},self.mention(Ref::Player(*buyer)),col_said(*col))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
             facts=facts.add(format!("Sold ({} for {} col)",dealings.sold.len(),grouped(col)),self.more(told,dealings.sold.len(),LISTED));
         }
         if dealings.told>0 {facts=facts.add("Told",format!("{} of facts the world tracks, taken in by {}",plural(i64::from(dealings.told),"telling","tellings"),plural(i64::try_from(dealings.told_to).expect("people fit"),"person","people")));}

@@ -15,6 +15,7 @@ mod economy;
 mod livelihood;
 mod knowledge;
 mod places;
+mod sheet_text;
 mod things;
 mod told_threads;
 mod ties;
@@ -1685,8 +1686,8 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     let (eyebrow,text)=entry(Term::WeaponType(kind));
     assert!(eyebrow=="Weapon type"&&text.contains(&format!("data-title=\"{blade}\""))&&row(&text,"Aptitude").unwrap()=="Sword Aptitude"&&row(&text,"Weapons").is_some()&&row(&text,"Family in a fight").unwrap().starts_with("sword"),"{text}");
 }
-/// The sentence an entry says of something no rule reads.
-const UNREAD:&str="No effect yet: nothing reads it.";
+/// What an entry may not say of something no rule reads: a note to its authors, not to a reader.
+const DEVELOPER_NOTE:&str="No effect";
 #[test]
 fn every_person_stat_names_the_rule_that_reads_it_and_those_nothing_reads_are_exactly_these() {
     use a2_content::stats::Stat;
@@ -1700,10 +1701,10 @@ fn every_person_stat_names_the_rule_that_reads_it_and_those_nothing_reads_are_ex
         let key=Ref::Term(Term::PersonStat(*stat)).key();
         let sheet=sheet_in(&library,&key);
         assert!(sheet.contains("data-eyebrow=\"Person stat\""),"{key} is a person's stat: {sheet}");
-        // An entry either names its readers or says there are none, never both and never neither.
-        let (read,said)=(fact_row(sheet,"Used for").is_some(),tooltip(&library,&key).ends_with(UNREAD));
-        assert_ne!(read,said,"{key}: {sheet}");
-        if said {unread.push(*stat);}
+        // An entry names its readers or has no such row; it never tells a reader that nothing reads it.
+        let read=fact_row(sheet,"Used for").is_some();
+        assert!(!sheet.contains(DEVELOPER_NOTE)&&!tooltip(&library,&key).contains(DEVELOPER_NOTE),"{key}: {sheet}");
+        if !read {unread.push(*stat);}
     }
     // What no rule reads today. Whoever gives one of these a reader takes it off this
     // list and says in its entry which rule reads it, with that rule's numbers.
@@ -1786,7 +1787,7 @@ fn a_temperament_axis_says_what_reads_it_from_the_pack_and_the_one_nothing_reads
     let tip=tooltip(&library,&Ref::Term(Term::Trait(bold.id)).key()).replace("&#39;","'");
     assert!(tip.starts_with(&format!("Runs from {} (0%) to {} (100%). Read by a person's own decisions: ",bold.low[4],bold.levels[4]))&&tip.contains("careers")&&!tip.contains(&bold.describe),"{tip}");
     // Every axis has a reader today: the crafts' careers weigh longing. Whoever leaves one unread adds it here.
-    let said:Vec<&str>=content.traits.iter().filter(|def|def.family==a2_content::TraitFamily::Temperament&&tooltip(&library,&Ref::Term(Term::Trait(def.id)).key()).ends_with(UNREAD)).map(|def|def.name.as_str()).collect();
+    let said:Vec<&str>=content.traits.iter().filter(|def|def.family==a2_content::TraitFamily::Temperament&&!tooltip(&library,&Ref::Term(Term::Trait(def.id)).key()).contains("Read by a person")).map(|def|def.name.as_str()).collect();
     assert!(said.is_empty(),"the axes nothing reads today: {said:?}");
     assert!(fact_row(sheet_in(&library,&Ref::Term(Term::Trait(longing.id)).key()),"Careers").is_some());
     let all=sheet_in(&library,&Ref::Term(Term::Word(Word::Temperament)).key());
@@ -1803,9 +1804,11 @@ fn a_family_of_trait_says_its_price_and_what_it_does_and_those_nothing_reads_are
     ctx.mention(Term::Trait(parry.id));ctx.mention(Term::Trait(insects.id));ctx.mention(Term::Trait(named("afraid-of-dark-places").id));
     let library=ctx.library();
     let key=|family:TraitFamily|Ref::Term(Term::Word(Word::of_family(family))).key();
-    // The families that do nothing in play today. Whoever gives one a reader takes it off this list.
-    let inert:Vec<&str>=TraitFamily::ALL.iter().filter(|family|tooltip(&library,&key(**family)).contains("No effect yet")).map(|family|family.name()).collect();
-    assert_eq!(inert,["keeping","lifestyle"]);
+    // A family that does nothing in play says nothing of it, and neither does a trait whose stat nothing reads.
+    for family in TraitFamily::ALL.iter().filter(|family|**family!=TraitFamily::Temperament) {
+        let sheet=sheet_in(&library,&key(*family));
+        assert!(!sheet.contains(DEVELOPER_NOTE)&&!sheet.contains("Nothing yet reads")&&fact_row(sheet,"Unread").is_none(),"{sheet}");
+    }
     let steps=LEVEL_COST.iter().map(i32::to_string).collect::<Vec<_>>().join(", ");
     let budget=content.population.sheet_budget;
     let gift=sheet_in(&library,&key(TraitFamily::Gift));

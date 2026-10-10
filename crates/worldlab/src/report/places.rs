@@ -12,7 +12,7 @@ use super::codex::{place_name,Term,Word};
 use super::sheets::{level_band,Ctx,Entry,Facts,Ref};
 use super::strata::{bead_x,room,Strata,BAND,LEFT,NARROW};
 use super::timeline::ground;
-use super::works::{capital,plural};
+use super::works::{capital,col,plural};
 use super::{escape,grouped,proper_name};
 
 /// A map's width in its own units, how far apart its rows sit, and its margins.
@@ -32,6 +32,12 @@ const FIGHTS_DRAWN:usize=3;
 const TOLD_FROM:u16=500;
 
 /// The largest whole number whose square is no more than `value`.
+/// How often hunting meets something, from the meetings an hour in thousandths: "1 meeting an
+/// hour", "2 meetings an hour", "0.5 meetings an hour".
+pub(super) fn meetings_said(thousandths:i64)->String {
+    let number=if thousandths%1000==0 {(thousandths/1000).to_string()} else {format!("{}.{:03}",thousandths/1000,thousandths%1000).trim_end_matches('0').to_owned()};
+    format!("{number} {} an hour of hunting",if thousandths==1000 {"meeting"} else {"meetings"})
+}
 fn root(value:usize)->i64 {let mut root=0i64;while (root+1)*(root+1)<=i64::try_from(value).expect("a count fits") {root+=1;}root}
 
 impl<'a> Ctx<'a> {
@@ -213,11 +219,10 @@ impl<'a> Ctx<'a> {
             let whole:i64=groups.iter().map(|group|i64::from(group.weight)).sum::<i64>().max(1);
             let met=groups.iter().map(|group|self.meta(format!("{} ×{}",self.mention(Ref::Monster(group.monster)),group.count),format!("level {}, {} of meetings",content.monsters[group.monster.index()].level,a2_analysis::scales::percent(mul_div(i64::from(group.weight),1000,whole))))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
             let frequency=i64::from(place.encounters_per_hour)*i64::from(content.encounter_frequency);
-            let meetings=if frequency%1000==0 {mul_div(frequency,1,1000).to_string()} else {format!("{}.{:03}",mul_div(frequency,1,1000),frequency%1000).trim_end_matches('0').to_owned()};
-            wide=wide.add("What lives here",self.lines([met,self.assets.render_inline("inline-meta-only.html",&[("said",&format!("{meetings} meetings an hour of hunting; {} groups at once, {} more an hour",place.spawn_pool,place.respawn_per_hour))])]));
+            wide=wide.add("What lives here",self.lines([met,self.assets.render_inline("inline-meta-only.html",&[("said",&meetings_said(frequency))])]));
         }
         if !held.hunters.is_empty() {
-            wide=wide.add(format!("Who hunted here most ({} hunts by {})",grouped(u64::from(held.hunts)),plural(i64::try_from(held.hunters.len()).expect("hunters fit"),"person","people")),held.hunters.iter().take(5).map(|(player,hunts,wins)|self.meta(self.mention(Ref::Player(*player)),format!("{hunts} hunts, {wins} fights won"))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets)));
+            wide=wide.add(format!("Who hunted here most ({} hunts by {})",grouped(u64::from(held.hunts)),plural(i64::try_from(held.hunters.len()).expect("hunters fit"),"person","people")),held.hunters.iter().take(5).map(|(player,hunts,wins)|self.meta(self.mention(Ref::Player(*player)),format!("{}, {} won",plural(*hunts,"hunt","hunts"),plural(*wins,"fight","fights")))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets)));
         }
         // The drawing marks every death here that it has room for, each opening its sheet, so the row would only say it again.
         if !held.fell.is_empty()&&!(routes.is_some()&&held.fell.len()<=DEATHS_DRAWN) {
@@ -246,9 +251,9 @@ impl<'a> Ctx<'a> {
         // What is sold and lived in there.
         let mut kept=Vec::new();
         for vendor in content.vendors.iter().filter(|vendor|vendor.location==id) {
-            kept.push(format!("{}{}: {}",escape(&proper_name(&vendor.name)),if vendor.smith {", a smith"} else {""},vendor.stock.iter().take(LISTED).map(|stock|self.meta(self.mention(Ref::Kind(stock.item)),format!("{} col",stock.price))).collect::<Vec<_>>().join(", ")+&if vendor.stock.len()>LISTED {format!(" and {} more",vendor.stock.len()-LISTED)} else {String::new()}));
+            kept.push(format!("{}{}: {}",escape(&proper_name(&vendor.name)),if vendor.smith {", a smith"} else {""},vendor.stock.iter().take(LISTED).map(|stock|self.meta(self.mention(Ref::Kind(stock.item)),col(stock.price))).collect::<Vec<_>>().join(", ")+&if vendor.stock.len()>LISTED {format!(" and {} more",vendor.stock.len()-LISTED)} else {String::new()}));
         }
-        if place.inn_price>0 {kept.push(format!("a bed at the inn for {} col a night",place.inn_price));}
+        if place.inn_price>0 {kept.push(format!("a bed at the inn for {} a night",col(place.inn_price)));}
         if let Some(town)=content.towns.iter().find(|town|town.location==id) {kept.push(format!("a tavern, {}",escape(&proper_name(&town.tavern))));}
         let homes:Vec<_>=content.dwellings.iter().zip(&world.dwellings).filter(|(dwelling,_)|dwelling.location==id).collect();
         if !homes.is_empty() {

@@ -4,4 +4,5 @@
 {% if history %}
     <h3>Their part in them</h3>
     {{ story(history) }}
+    {% if ledger %}<p class="note">{{ ledger }}</p>{% endif %}
 {% endif %}

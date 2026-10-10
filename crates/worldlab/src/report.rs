@@ -332,7 +332,7 @@ pub fn explained(saved:&SavedRun)->Vec<EventId> {
         let told=biographies(&tab.saved,&scores);
         let none=a2_analysis::why::Decisions::new(world.players.len(),&[]);
         let notable=a2_analysis::works::notable(world,content);
-        events.extend(a2_analysis::works::shown(&notable,|work|tab.tells(world.chronicle[work.event.index()].time),works::PER_FIELD,works::PER_KIND).into_iter().map(|work|work.event).filter(|event|why::explains(&world.chronicle[event.index()])));
+        events.extend(a2_analysis::works::shown(&notable,|work|tab.tells(world.chronicle[work.event.index()].time),works::PER_FIELD,works::PER_KIND).into_iter().map(|work|work.event).filter(|event|why::explains(world,&world.chronicle[event.index()])));
         for player in &world.players {
             events.extend(told.lines(player.id).iter().filter_map(|line|why::line_event(world,player.id,line)));
             events.extend(a2_analysis::why::death_story(world,content,&none,player.id).and_then(|story|story.pursuing).map(|(_,taken)|taken));
@@ -661,7 +661,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         context! {anchor=>tab.anchor(index),title=>chapter.title.clone(),paragraphs}
     }).collect();
     let story=assets.render("story.html",context! {
-        dek,unscored=>if saved.decisions.is_empty() {Some(ctx.say_plain("reasons-unscored",&[]))} else {None},
+        dek,
         header=>html(panels::render(&ctx,tab,panels::Place::Header)),before=>html(panels::render(&ctx,tab,panels::Place::BeforeChapters)),
         chapters=>told,after=>html(panels::render(&ctx,tab,panels::Place::AfterChapters)),
     });

@@ -1,0 +1,41 @@
+pack "telling"
+
+// The ledes of sheets whose subject is a name that does not read as a predicate: "oathkeeper", "seasoned cultured", "a wanderer".
+template "way-held" { text "{who} holds the way of life “{way}”." }
+template "way-lapsed" { text "{who} held the way of life “{way}” for a time." }
+
+// A band's name where more than one band holds it: by its founder, else by its place among those of the name.
+template "band-name-founder" { text "{founder}'s {name}" }
+template "band-name-nth" { text "the {ordinal} {name}" }
+
+// A promise sworn to oneself: a band's leader owes their own dues to its purse.
+template "promise-to-self" { text "{who} bound themselves to their word, under Cardinal's witness." }
+
+// What a band's history leaves out of the lines it tells, counted by kind of record.
+template "band-ledger" { text "Not told line by line: {entries}." }
+template "band-ledger-other" { text "{kind} once"; many "{kind} {count} times" }
+template "band-ledger-band-founded" { text "{count} band founded"; many "{count} bands founded" }
+template "band-ledger-group-joined" { text "{count} joined" }
+template "band-ledger-group-left" { text "{count} left" }
+template "band-ledger-group-dues" { text "dues paid once"; many "dues paid {count} times" }
+template "band-ledger-group-dues-broken" { text "dues missed once"; many "dues missed {count} times" }
+template "band-ledger-group-policy-changed" { text "the dues set again once"; many "the dues set again {count} times" }
+template "band-ledger-group-loot-changed" { text "the loot rule changed once"; many "the loot rule changed {count} times" }
+template "band-ledger-purse-given" { text "col put into the purse once"; many "col put into the purse {count} times" }
+template "band-ledger-purse-paid" { text "col paid out of the purse once"; many "col paid out of the purse {count} times" }
+template "band-ledger-group-stored" { text "goods put in the store once"; many "goods put in the store {count} times" }
+template "band-ledger-group-taken" { text "goods taken from the store once"; many "goods taken from the store {count} times" }
+template "band-ledger-group-loot-carried" { text "loot carried home for the store once"; many "loot carried home for the store {count} times" }
+template "band-ledger-guild-fact-pooled" { text "knowledge pooled once"; many "knowledge pooled {count} times" }
+template "band-ledger-guild-pool-consulted" { text "the pool consulted once"; many "the pool consulted {count} times" }
+template "band-ledger-guild-pool-fact-removed" { text "stale facts cleared from the pool once"; many "stale facts cleared from the pool {count} times" }
+template "band-ledger-guild-standard-used" { text "fought under its standard once"; many "fought under its standard {count} times" }
+template "band-ledger-guild-standing-reviewed" { text "standing reviewed once"; many "standing reviewed {count} times" }
+template "band-ledger-guild-order-given" { text "orders given once"; many "orders given {count} times" }
+template "band-ledger-guild-vote-cast" { text "a vote cast"; many "{count} votes cast" }
+template "band-ledger-guild-meeting-called" { text "an assembly called"; many "{count} assemblies called" }
+template "band-ledger-commitment-proposed" { text "a promise sworn"; many "{count} promises sworn" }
+template "band-ledger-commitment-kept" { text "a promise kept"; many "{count} promises kept" }
+template "band-ledger-commitment-broken" { text "a promise broken"; many "{count} promises broken" }
+template "band-ledger-commitment-withdrawn" { text "a promise withdrawn"; many "{count} promises withdrawn" }
+template "band-ledger-commitment-void" { text "a promise lapsed with nothing left to keep"; many "{count} promises lapsed with nothing left to keep" }

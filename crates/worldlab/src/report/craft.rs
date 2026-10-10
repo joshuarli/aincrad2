@@ -44,6 +44,12 @@ impl Ctx<'_> {
     pub(super) fn craft_link(&self,who:PlayerId,skill:Option<SkillId>)->String {
         match skill.filter(|skill|self.is_craft(*skill)) {Some(skill)=>format!(" · {}",self.mention_as(Ref::Craft(who,skill),"what they made")),None=>String::new()}
     }
+    /// What a placing says of the work, told. The best grade made is left out where it is the
+    /// lowest there is: pieces all alike say nothing of skill.
+    pub(super) fn placing_figures(&self,placing:&a2_analysis::fields::Placing)->Vec<String> {
+        let all_lowest=placing.best.is_some_and(|best|best<=LOWEST_GRADE);
+        placing.figures.iter().filter(|figure|!(all_lowest&&figure.text.starts_with("best "))).map(|figure|self.told(&figure.text,&figure.mentions)).collect()
+    }
     pub(super) fn craft_label(&self,who:PlayerId,skill:SkillId)->String {
         format!("{}: {}",self.label(Ref::Player(who)),self.term_label(Term::Skill(skill)).to_lowercase())
     }
@@ -52,7 +58,7 @@ impl Ctx<'_> {
         let placed=field.and_then(|field|field.place(who).map(|(place,placing)|(field,place,placing)));
         let craft=self.mention(Term::Skill(skill));
         let lede=match placed {
-            Some((field,place,placing))=>format!("{} stood {} of {} at {craft}: {}.",self.mention(Ref::Player(who)),super::livelihood::ordinal(place),field.placings.len(),placing.figures.iter().map(|figure|self.told(&figure.text,&figure.mentions)).collect::<Vec<_>>().join(" · ")),
+            Some((field,place,placing))=>format!("{} stood {} of {} at {craft}: {}.",self.mention(Ref::Player(who)),super::livelihood::ordinal(place),field.placings.len(),self.placing_figures(placing).join(" · ")),
             None=>format!("{} has no place at {craft}.",self.mention(Ref::Player(who))),
         };
         let made=self.made_in(who,skill);
@@ -62,7 +68,7 @@ impl Ctx<'_> {
         };
         let (good,poor):(Vec<_>,Vec<_>)=made.iter().partition(|((grade,_),_)|grade.0>LOWEST_GRADE);
         let body=self.assets.render("craft-sheet.html",context! {
-            lede=>html(lede),poor_count=>plural(poor.iter().map(|(_,held)|held.count).sum::<u32>(),"thing","things"),
+            lede=>html(lede),unexplained=>placed.is_some_and(|(_,_,placing)|placing.best.is_none_or(|best|best>LOWEST_GRADE)),poor_count=>plural(poor.iter().map(|(_,held)|held.count).sum::<u32>(),"thing","things"),
             good=>good.into_iter().map(row).collect::<Vec<_>>(),poor=>poor.into_iter().map(row).collect::<Vec<_>>(),
             own=>Facts::default().add("Their own sheet",self.mention(Ref::Player(who))).rows(),
         });

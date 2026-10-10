@@ -101,9 +101,26 @@ pub fn reach(content:&Content)->u32 {u32::from(content.tuning.max_episode_minute
 /// A stretch of one person's decisions a history wants kept.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
 pub struct Want {pub player:PlayerId,pub from:SimTime,pub to:SimTime}
-/// The stretch that holds the decision behind an event of its first actor.
+/// Who made the decision an event records: the one filling the role its kind's schema names
+/// as the decider. Nobody for a kind that is no one's scored decision (a theft, a death, a
+/// conversation), and nobody for a role held by a group unless one person fills it, since
+/// the event does not say which of several made the choice.
+pub fn decision_maker(content:&Content,event:&ChronicleEvent)->Option<PlayerId> {
+    let schema=&content.chronicle_kinds[event.kind.index()].schema;
+    let named=schema.decided_by.as_deref()?;
+    let mut offset=0;
+    for role in &schema.roles {
+        let group=matches!(role.value_type,a2_content::ChronicleValueType::Group {..});
+        if role.name==named {
+            return if group {match event.actors.get(offset..)? {[only]=>Some(*only),_=>None}} else {event.actors.get(offset).copied()};
+        }
+        if group {offset=event.actors.len();} else if offset<event.actors.len() {offset+=1;}
+    }
+    None
+}
+/// The stretch that holds the decision behind an event, where the event records one.
 pub fn want_for(content:&Content,event:&ChronicleEvent)->Option<Want> {
-    Some(Want {player:*event.actors.first()?,from:SimTime(event.time.0.saturating_sub(reach(content))),to:event.time})
+    Some(Want {player:decision_maker(content,event)?,from:SimTime(event.time.0.saturating_sub(reach(content))),to:event.time})
 }
 /// The stretches that hold what led to each death of a world.
 pub fn want_deaths(world:&World)->Vec<Want> {
@@ -122,10 +139,10 @@ impl Decisions {
     pub fn is_empty(&self)->bool {self.by.iter().all(Vec::is_empty)}
     /// Someone's kept decisions between two minutes, in order.
     pub fn between(&self,player:PlayerId,from:SimTime,to:SimTime)->Vec<&Decision> {self.by[player.index()].iter().filter(|decision|decision.time>=from&&decision.time<=to).collect()}
-    /// The decision an event of its first actor came of: their last one made before the
-    /// event was recorded, where that lies within reach of it.
+    /// The decision an event came of, for an event that records one: its decider's last
+    /// one made before the event was recorded, where that lies within reach of it.
     pub fn behind(&self,content:&Content,event:&ChronicleEvent)->Option<&Decision> {
-        let own=&self.by[event.actors.first()?.index()];
+        let own=&self.by[decision_maker(content,event)?.index()];
         let at=own.partition_point(|decision|decision.recorded<=event.id.0);
         own[..at].last().filter(|decision|decision.time<=event.time&&decision.time.0+reach(content)>=event.time.0)
     }

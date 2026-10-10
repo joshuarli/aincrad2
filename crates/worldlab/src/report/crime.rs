@@ -3,7 +3,7 @@
 //! more there were. The sheets of the people in it hold the rest.
 use std::collections::BTreeMap;
 use minijinja::{context,Value};
-use a2_base::ids::PlayerId;
+use a2_base::ids::{EventId,PlayerId};
 use a2_content::runtime::FactName;
 use a2_protocol::{AttackSituation,BribePurpose,DuelTerms,Good,Mark,Proposal,TheftTarget};
 use a2_sim::state::{CPhase,Source};
@@ -25,9 +25,11 @@ impl Tone {
     fn name(self)->&'static str {match self {Self::Answered=>"good",Self::Open=>"warn",Self::Stands=>"bad"}}
 }
 
-/// One act as a line: the day it fell on (none for what has no day), who did what, the
-/// small facts after it, and how it ended.
-fn row(day:Option<u32>,head:String,meta:Vec<String>,tone:Tone,outcome:&str)->Value {
+/// One act as a line: the day it fell on (none for what has no day), who did what with the
+/// way into why it was done, the small facts after it, and how it ended. A name on the
+/// wanted list is no one act and has no event to ask about.
+fn row(ctx:&Ctx,day:Option<u32>,head:String,why:Option<EventId>,meta:Vec<String>,tone:Tone,outcome:&str)->Value {
+    let head=match why {Some(event)=>format!("{head} {}",ctx.mention(Ref::Why(event))),None=>head};
     context! {day,head=>html(head),meta=>meta.into_iter().map(html).collect::<Vec<_>>(),tone=>tone.name(),outcome}
 }
 /// A list's rows, and how many more acts there were than are shown.
@@ -83,7 +85,7 @@ fn thefts(ctx:&Ctx,scope:super::Scope)->Option<Value> {
         if !crime.recognised.is_empty() {meta.push(plural(counted(crime.recognised.len()),"recognition","recognitions"));}
         if told>0 {meta.push(format!("{} later",plural(counted(told),"account","accounts")));}
         let (tone,outcome)=if caught(crime) {(Tone::Answered,"Caught")}else if !crime.witnesses.is_empty() {(Tone::Open,"Seen")}else{(Tone::Stands,"Got away")};
-        row(Some(event.time.day()),format!("{} robbed {from}",ctx.mention(Ref::Player(crime.thief))),meta,tone,outcome)
+        row(ctx,Some(event.time.day()),format!("{} robbed {from}",ctx.mention(Ref::Player(crime.thief))),Some(crime.event),meta,tone,outcome)
     }).collect();
     let unseen=crimes.iter().filter(|crime|crime.witnesses.is_empty()&&!caught(crime)).count();
     let stats=vec![
@@ -105,24 +107,24 @@ fn bribes_and_accusations(ctx:&Ctx,scope:super::Scope)->Option<Value> {
     let world=&ctx.saved.world;
     // Every bribe offered: those taken, with whether the taker then broke the word, and
     // those refused. An offer nobody answered is not a bribe.
-    struct Offer {at:usize,day:u32,briber:PlayerId,taker:PlayerId,purpose:&'static str,amount:u32,tone:Tone,outcome:&'static str}
+    struct Offer {at:usize,day:u32,briber:PlayerId,taker:PlayerId,purpose:&'static str,amount:u32,tone:Tone,outcome:&'static str,event:Option<EventId>}
     let mut offers=Vec::new();
     for bribe in world.crimes.bribes.iter().filter(|bribe|scope.tells(world.chronicle[bribe.taken.index()].time)) {
         let amount=match world.standing.commitments[bribe.commitment.index()].proposal {Proposal::Bribe {amount,..}=>amount,_=>unreachable!("a bribe agreement keeps a bribe")};
         let (tone,outcome)=if bribe.broken.is_some() {(Tone::Open,"Broken")}else{(Tone::Stands,"Taken")};
-        offers.push(Offer {at:offers.len(),day:world.chronicle[bribe.taken.index()].time.day(),briber:bribe.briber,taker:bribe.taker,purpose:purpose_words(&bribe.purpose),amount,tone,outcome});
+        offers.push(Offer {at:offers.len(),day:world.chronicle[bribe.taken.index()].time.day(),briber:bribe.briber,taker:bribe.taker,purpose:purpose_words(&bribe.purpose),amount,tone,outcome,event:Some(bribe.taken)});
     }
     for commitment in world.standing.commitments.iter().filter(|commitment|commitment.phase==CPhase::Refused&&scope.tells(commitment.created)) {
         let Proposal::Bribe {amount,purpose,..}=&commitment.proposal else {continue;};
-        offers.push(Offer {at:offers.len(),day:commitment.created.day(),briber:commitment.created_by,taker:commitment.recipient,purpose:purpose_words(purpose),amount:*amount,tone:Tone::Answered,outcome:"Refused"});
+        offers.push(Offer {at:offers.len(),day:commitment.created.day(),briber:commitment.created_by,taker:commitment.recipient,purpose:purpose_words(purpose),amount:*amount,tone:Tone::Answered,outcome:"Refused",event:commitment.receipt});
     }
     let postings:Vec<&a2_sim::crime::Posting>=world.crimes.postings.iter().filter(|posting|scope.tells(world.chronicle[posting.event.index()].time)).collect();
     if offers.is_empty()&&postings.is_empty() {return None;}
     // The largest sums first, and a bribe that worked before one that did not.
     offers.sort_by_key(|offer|(std::cmp::Reverse(offer.amount),matches!(offer.tone,Tone::Answered),offer.at));
     let bribe_rows:Vec<Value>=offers.iter().take(SHOWN).map(|offer|row(
-        Some(offer.day),format!("{} offered {} {} for {}",ctx.mention(Ref::Player(offer.briber)),ctx.mention(Ref::Player(offer.taker)),super::works::col(offer.amount),offer.purpose),
-        Vec::new(),offer.tone,offer.outcome,
+        ctx,Some(offer.day),format!("{} offered {} {} for {}",ctx.mention(Ref::Player(offer.briber)),ctx.mention(Ref::Player(offer.taker)),super::works::col(offer.amount),offer.purpose),
+        offer.event,Vec::new(),offer.tone,offer.outcome,
     )).collect();
     // The heaviest accusations first; a name still posted before one that came down.
     let mut posted:Vec<usize>=(0..postings.len()).collect();
@@ -130,9 +132,9 @@ fn bribes_and_accusations(ctx:&Ctx,scope:super::Scope)->Option<Value> {
     let posting_rows:Vec<Value>=posted.iter().take(SHOWN).map(|&at| {
         let posting=&postings[at];
         let (tone,outcome)=if posting.penance.is_some() {(Tone::Answered,"Atoned")}else if posting.fell.is_some() {(Tone::Open,"Removed")}else{(Tone::Stands,"Posted")};
-        row(Some(world.chronicle[posting.event.index()].time.day()),
+        row(ctx,Some(world.chronicle[posting.event.index()].time.day()),
             format!("{} posted at {}",ctx.mention(Ref::Player(posting.person)),ctx.mention(Ref::Location(posting.location))),
-            vec![format!("weight {}",posting.weight),format!("accused by {}",named(ctx,&posting.accusers,NAMED_WITNESSES))],tone,outcome)
+            Some(posting.event),vec![format!("weight {}",posting.weight),format!("accused by {}",named(ctx,&posting.accusers,NAMED_WITNESSES))],tone,outcome)
     }).collect();
     let taken=offers.iter().filter(|offer|!matches!(offer.tone,Tone::Answered)).count();
     let stats=vec![
@@ -193,7 +195,7 @@ fn duels_and_killings(ctx:&Ctx,scope:super::Scope)->Option<Value> {
             (2,..)=>(Tone::Stands,"Both fell"),(1..,..)=>(Tone::Stands,"Killed"),
             (_,Some(_),true)=>(Tone::Answered,"Yielded"),(_,_,false)=>(Tone::Open,"Survived"),(_,None,true)=>(Tone::Open,"Drawn"),
         };
-        row(Some(fight.time.day()),head,meta,tone,outcome)
+        row(ctx,Some(fight.time.day()),head,Some(fight.event),meta,tone,outcome)
     }).collect();
     let killed:usize=fights.iter().map(|fight|deaths(fight)).sum();
     let mut by_kind:BTreeMap<String,usize>=BTreeMap::new();
@@ -224,7 +226,7 @@ fn wanted(ctx:&Ctx)->Option<Value> {
         let mut meta=vec![karma];
         if *bounty>0 {meta.insert(0,format!("bounty {}",super::works::col(i64::try_from(*bounty).expect("bounties fit"))));}
         let (tone,outcome)=if matches!(mark,Mark::Red) {(Tone::Stands,"Red")}else{(Tone::Open,"Orange")};
-        row(None,ctx.mention(Ref::Player(*id)),meta,tone,outcome)
+        row(ctx,None,ctx.mention(Ref::Player(*id)),None,meta,tone,outcome)
     }).collect();
     let red=names.iter().filter(|(mark,..)|matches!(mark,Mark::Red)).count();
     let stats=vec![figure("Marked",names.len()),figure("Red",red),figure("Open bounty",format!("{} col",grouped(names.iter().map(|(_,bounty,_)|bounty).sum())))];

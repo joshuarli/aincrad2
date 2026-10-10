@@ -2,7 +2,7 @@ use a2_analysis::{history,scales,told::Rule};
 use a2_base::{fixed::mul_div,ids::PlayerId};
 use a2_content::runtime::ScaleName;
 use a2_sim::state::Life;
-use super::super::{grouped,codex::{Term,Word},sheets::{Ctx,Facts,Ref}};
+use super::super::{grouped,codex::{Term,Word},sheets::{Ctx,Facts,Ref},works::plural};
 
 impl Ctx<'_> {
     /// Who this is in a line, then the few figures a reader looks for first: where they
@@ -47,7 +47,7 @@ impl Ctx<'_> {
                 // Stress is read on the track nerve is read on; the nerve level it has reached is behind the word.
                 .add("Stress",bar("stress",i64::from(player.nerve.stress.min(100)),"Stress",said(ScaleName::Stress,i32::from(player.nerve.stress)),format!("Stress {} of 100 · nerve level {level}",player.nerve.stress)));
         }
-        held_facts=held_facts.add(if player.is_alive() {"Knows"} else {"Knew"},format!("{known} players"));
+        held_facts=held_facts.add(if player.is_alive() {"Knows"} else {"Knew"},plural(i64::try_from(known).expect("acquaintances fit"),"player","players"));
         let skills:Vec<String>=player.slots.iter().flatten().map(|skill|format!("{} {}",self.mention(Term::Skill(*skill)),read(ScaleName::SkillProficiency,player.proficiency.get(skill).map_or(0,|held|i32::from(held.get())),""))).collect();
         if !skills.is_empty() {held_facts=held_facts.add(self.mention_as(Word::SkillSlot,"Skills"),skills.join(" · "));}
         // What is being carried for now, with its grade where it has one and how long it still runs.
@@ -79,7 +79,7 @@ impl Ctx<'_> {
         let places:Vec<String>=player.map.places().map(|place|self.mention(Ref::Location(place))).collect();
         if !places.is_empty() {
             let (ways,barred)=(player.map.ways().count(),player.map.ways().filter(|way|player.map.shut(*way)).count());
-            held_facts=held_facts.add("Map",format!("{} · {ways} way{} known{}",places.join(" · "),if ways==1 {""} else {"s"},if barred>0 {format!(", {barred} barred when last seen")} else {String::new()}));
+            held_facts=held_facts.add("Map",format!("{} · {} known{}",places.join(" · "),plural(i64::try_from(ways).expect("ways fit"),"way","ways"),if barred>0 {format!(", {barred} barred when last seen")} else {String::new()}));
         }
         if let Some(bridge)=&saved.battle.bridge {
             let body=saved.battle.species[bridge.player_species.index()].body;
@@ -95,15 +95,15 @@ impl Ctx<'_> {
             let tally=&player.medicine.tally;
             let mut tended=Vec::new();
             if let Some(at)=player.medicine.practice {tended.push(format!("keeps a {} in {}",self.mention_as(Word::PaidCare,"practice"),self.mention(Ref::Location(at))));}
-            if tally.patients>0 {tended.push(format!("{} patients seen for {} col",tally.patients,tally.fees));}
+            if tally.patients>0 {tended.push(format!("{} seen for {} col",plural(i64::from(tally.patients),"patient","patients"),grouped(u64::from(tally.fees))));}
             let (own,others)=(tally.dressed_own.iter().map(|count|u32::from(*count)).sum::<u32>(),tally.dressed_others.iter().map(|count|u32::from(*count)).sum::<u32>());
-            if own+others>0 {tended.push(format!("{own} wounds of their own dressed and {others} of other people's"));}
-            if tally.staunched>0 {tended.push(format!("{} bleeds stopped",tally.staunched));}
-            if tally.cured>0 {tended.push(format!("{} infections ended",tally.cured));}
-            if tally.limbs_taken>0 {tended.push(format!("{} limbs taken off",tally.limbs_taken));}
-            if tally.infections>0 {tended.push(format!("{} wounds of their own gone bad",tally.infections));}
-            if tally.paid+tally.paid_town>0 {tended.push(format!("{} col paid to be tended",tally.paid+tally.paid_town));}
-            if tally.forage_minutes>0 {tended.push(format!("{} of {}, {} things found{}",scales::duration(tally.forage_minutes),self.mention_as(Word::Foraging,"foraging"),tally.foraged,if tally.forage_finds>0 {format!(" and {} hidden ways",tally.forage_finds)} else {String::new()}));}
+            if own+others>0 {tended.push(format!("{} of their own dressed and {others} of other people's",plural(i64::from(own),"wound","wounds")));}
+            if tally.staunched>0 {tended.push(format!("{} stopped",plural(i64::from(tally.staunched),"bleed","bleeds")));}
+            if tally.cured>0 {tended.push(format!("{} ended",plural(i64::from(tally.cured),"infection","infections")));}
+            if tally.limbs_taken>0 {tended.push(format!("{} taken off",plural(i64::from(tally.limbs_taken),"limb","limbs")));}
+            if tally.infections>0 {tended.push(format!("{} of their own gone bad",plural(i64::from(tally.infections),"wound","wounds")));}
+            if tally.paid+tally.paid_town>0 {tended.push(format!("{} col paid to be tended",grouped(u64::from(tally.paid+tally.paid_town))));}
+            if tally.forage_minutes>0 {tended.push(format!("{} of {}, {} found{}",scales::duration(tally.forage_minutes),self.mention_as(Word::Foraging,"foraging"),plural(i64::from(tally.foraged),"thing","things"),if tally.forage_finds>0 {format!(" and {}",plural(i64::from(tally.forage_finds),"hidden way","hidden ways"))} else {String::new()}));}
             if !tended.is_empty() {held_facts=held_facts.add(self.mention_as(Word::Dressing,"Medicine"),tended.join(" · "));}
         }
         held_facts.html(self.assets,"wide")

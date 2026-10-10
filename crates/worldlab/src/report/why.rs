@@ -47,13 +47,20 @@ fn unlinked_action(ctx:&Ctx,action:&Action)->String {
     if let Action::Travel {to}=action {return format!("travel to {}",escape(&ctx.label(Ref::Location(*to))));}
     action_said(ctx,action)
 }
-/// Whether an event has a why to open: someone did it, and what they were acting on was recorded.
-pub(super) fn explains(event:&ChronicleEvent)->bool {!event.actors.is_empty()&&!event.reasons.is_empty()}
+/// Whether an event has a why that answers something: someone did it, and either it was their
+/// own decision and the reasons they acted on were recorded, or it records what it followed from.
+/// What is merely copied onto an event that was not a decision says nothing of why it happened.
+pub(super) fn explains(world:&a2_sim::World,event:&ChronicleEvent)->bool {
+    !event.actors.is_empty()&&!event.reasons.is_empty()&&(is_decision(&world.content,event)||event.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))))
+}
+/// Whether an event is a decision of someone's, scored among their courses and chosen: only
+/// then do its recorded reasons say why it was done.
+pub(super) fn is_decision(content:&a2_content::Content,event:&ChronicleEvent)->bool {content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some()}
 
 /// The event a line of a life story opens a why on: the first of its evidence that its
 /// person did and that records reasons.
 pub(super) fn line_event(world:&a2_sim::World,player:PlayerId,line:&BiographyLine)->Option<EventId> {
-    line.evidence.iter().copied().find(|id|world.chronicle.get(id.index()).is_some_and(|event|event.actors.first()==Some(&player)&&!event.reasons.is_empty()))
+    line.evidence.iter().copied().find(|id|world.chronicle.get(id.index()).is_some_and(|event|event.actors.first()==Some(&player)&&explains(world,event)))
 }
 
 impl<'a> Ctx<'a> {
@@ -153,27 +160,45 @@ impl<'a> Ctx<'a> {
         if choice.is_none()&&decision.beliefs.is_empty() {return String::new();}
         self.assets.render("decision.html",context! {choice,beliefs=>decision.beliefs.iter().map(|believed|self.believed_said(believed)).collect::<Vec<_>>()})
     }
-    /// The reasons an event records, in one sentence: what counted for it, then what counted against.
-    fn reasons_said(&self,event:&ChronicleEvent)->String {
-        if event.reasons.is_empty() {return String::new();}
+    /// One recorded reason as a clause, as markup or as plain words for a tooltip. A belief is
+    /// told with what was believed where the decision it rested on was kept, and otherwise
+    /// only as something they went by: the event does not hold the value.
+    fn reason_clause(&self,reason:&a2_protocol::Reason,decision:Option<&Decision>,plain:bool)->String {
         let content=&self.saved.content;
+        let say=|name:&str,values:&[(&str,String)]|if plain {self.say_plain(name,values)} else {self.say_html(name,values)};
+        let person=|id:PlayerId|if plain {self.label(Ref::Player(id))} else {self.mention(Ref::Player(id))};
+        match &reason.reference {
+            ReasonRef::Consideration {id,..}=>say(&format!("reason-{}{}",content.considerations[id.index()].name,if reason.weight<0 {"-against"} else {""}),&[]),
+            ReasonRef::Belief(fact)=>{
+                let key=a2_sim::state::FactKey::from(fact);
+                let about=if plain {self.fact_name(key)} else {self.fact_said(key)};
+                match decision.and_then(|decision|decision.beliefs.iter().find(|believed|believed.key==key)) {
+                    Some(believed)=>say("reason-belief",&[("{fact}",about),("{value}",if plain {self.fact_value_name(key,believed.value)} else {self.fact_value(key,believed.value)})]),
+                    None=>say("reason-belief-held",&[("{fact}",about)]),
+                }
+            },
+            ReasonRef::Memory {about,..}=>say("reason-memory",&[("{other}",person(*about))]),
+            ReasonRef::Commitment(promise)=>say("reason-commitment",&[("{day}",self.saved.world.standing.commitments[promise.index()].created.day().to_string())]),
+            ReasonRef::Event(cause)=>{
+                let cause=self.event(*cause);
+                let told=if plain {a2_analysis::history::sentence(&self.saved.world,cause,&[])} else {self.told_event(cause)};
+                say("reason-event",&[("{day}",cause.time.day().to_string()),("{cause}",told.trim_end_matches('.').to_owned())])
+            },
+            ReasonRef::Trait(kind)=>{let held=content.traits[kind.index()].name.to_lowercase();say("reason-trait",&[("{trait}",if plain {held} else {escape(&held)})])},
+            ReasonRef::Appeal(by)=>say("reason-appeal",&[("{other}",person(*by))]),
+            ReasonRef::Condition(kind)=>{let held=content.conditions[kind.index()].title.to_lowercase();say("reason-condition",&[("{condition}",if plain {held} else {escape(&held)})])},
+        }
+    }
+    /// The reasons an event records, in one sentence: what counted for it, then what counted
+    /// against. Only a decision's reasons are told: on any other event they are the reasons
+    /// of whatever its person was doing then, and say nothing of why this happened.
+    fn reasons_said(&self,event:&ChronicleEvent,decision:Option<&Decision>)->String {
+        if event.reasons.is_empty()||!is_decision(&self.saved.content,event) {return String::new();}
         let (mut counted_for,mut counted_against)=(Vec::new(),Vec::new());
         let mut figures=Vec::new();
         for reason in &event.reasons {
-            let said=match &reason.reference {
-                ReasonRef::Consideration {id,..}=>{
-                    let name=format!("reason-{}{}",content.considerations[id.index()].name,if reason.weight<0 {"-against"} else {""});
-                    figures.push(signed(reason.weight));
-                    self.say_html(&name,&[])
-                },
-                ReasonRef::Belief(fact)=>self.say_html("reason-belief",&[("{fact}",self.fact_said(a2_sim::state::FactKey::from(fact)))]),
-                ReasonRef::Memory {about,..}=>self.say_html("reason-memory",&[("{other}",self.mention(Ref::Player(*about)))]),
-                ReasonRef::Commitment(_)=>self.say_html("reason-commitment",&[]),
-                ReasonRef::Event(cause)=>self.say_html("reason-event",&[("{day}",self.event(*cause).time.day().to_string())]),
-                ReasonRef::Trait(kind)=>self.say_html("reason-trait",&[("{trait}",escape(&content.traits[kind.index()].name.to_lowercase()))]),
-                ReasonRef::Appeal(by)=>self.say_html("reason-appeal",&[("{other}",self.mention(Ref::Player(*by)))]),
-                ReasonRef::Condition(kind)=>self.say_html("reason-condition",&[("{condition}",escape(&content.conditions[kind.index()].title.to_lowercase()))]),
-            };
+            if matches!(reason.reference,ReasonRef::Consideration {..}) {figures.push(signed(reason.weight));}
+            let said=self.reason_clause(reason,decision,false);
             if reason.weight<0 {counted_against.push(said);} else {counted_for.push(said);}
         }
         let join=|parts:&[String]|match parts {[]=>String::new(),[one]=>one.clone(),[first,second]=>format!("{first} and {second}"),_=>format!("{} and {}",parts[..parts.len()-1].join(", "),parts[parts.len()-1])};
@@ -184,9 +209,24 @@ impl<'a> Ctx<'a> {
         };
         self.assets.render("reasons.html",context! {sentence=>html(sentence),figures})
     }
+    /// What an event that was no decision does record, where nothing records why it was done:
+    /// where and when it happened, and each earlier event or promise it followed from.
+    fn recorded_said(&self,event:&ChronicleEvent)->String {
+        let join=|parts:&[String]|match parts {[one]=>one.clone(),[first,second]=>format!("{first} and {second}"),_=>format!("{} and {}",parts[..parts.len()-1].join(", "),parts[parts.len()-1])};
+        let mut recorded=vec![self.say_html("why-recorded-where",&[("{place}",self.mention(Ref::Location(event.location))),("{when}",clock(event.time))])];
+        let causes:Vec<String>=event.reasons.iter().filter_map(|reason|match &reason.reference {
+            ReasonRef::Event(cause)=>Some(format!("{} {}",self.told_event(self.event(*cause)).trim_end_matches('.'),self.mention(Ref::Why(*cause)))),
+            _=>None,
+        }).collect();
+        if !causes.is_empty() {recorded.push(self.say_html("why-recorded-caused",&[("{causes}",join(&causes))]));}
+        for reason in &event.reasons {
+            if let ReasonRef::Commitment(promise)=&reason.reference {recorded.push(self.say_html("why-recorded-promise",&[("{day}",self.saved.world.standing.commitments[promise.index()].created.day().to_string())]));}
+        }
+        self.say_html("why-unrecorded",&[("{recorded}",join(&recorded))])
+    }
     /// The why after a line of the chronicle, where someone did what it tells and their reasons were recorded.
     pub(super) fn why_of(&self,event:&ChronicleEvent)->String {
-        if explains(event) {format!(" {}",self.mention(Ref::Why(event.id)))} else {String::new()}
+        if explains(&self.saved.world,event) {format!(" {}",self.mention(Ref::Why(event.id)))} else {String::new()}
     }
     /// The link a line of a life story ends on: its person's death where the line tells
     /// it, and otherwise the why of the event behind it. Nothing for a line no decision is behind.
@@ -194,7 +234,7 @@ impl<'a> Ctx<'a> {
         let Some(event)=line_event(&self.saved.world,player,line) else {return String::new();};
         if self.saved.content.runtime.chronicle_name(self.event(event).kind)==Some(ChronicleName::Death) {
             let key=self.key(Ref::Death(player));
-            return self.assets.render_inline("mention.html",&[("class","why"),("key",&key),("kind","death"),("attrs",""),("label","why")]);
+            return self.assets.render_inline("mention.html",&[("class","why"),("key",&key),("kind","death"),("attrs"," aria-label=\"Why\""),("label","?")]);
         }
         self.mention(Ref::Why(event))
     }
@@ -202,23 +242,28 @@ impl<'a> Ctx<'a> {
         let event=self.event(id);let saved=self.saved;
         let kind=readable(&saved.content.chronicle_kinds[event.kind.index()].name);
         let who=event.actors.first().map_or_else(||"Nobody".to_owned(),|actor|self.label(Ref::Player(*actor)));
-        // A decision is behind only what a person did on purpose; a consequence shows what it came of, and no other choice's reasons.
-        let decision=if explains(event) {self.decisions.behind(&saved.content,event)} else {None};
-        let derived:Vec<String>=event.reasons.iter().filter_map(|reason|match reason.reference {ReasonRef::Event(cause) if !explains(event)=>Some(cause),_=>None}).map(|cause|{
-            let said=self.told_event(self.event(cause));
-            self.say_html("reasons-derived",&[("{cause}",if explains(self.event(cause)) {format!("{said} {}",self.mention(Ref::Why(cause)))} else {said})])
-        }).collect();
+        // Only what a person decided has a decision behind it; anything else shows what it followed from.
+        let decided=is_decision(&saved.content,event);
+        let decision=if decided {self.decisions.behind(&saved.content,event)} else {None};
+        // A decision's tooltip says what was chosen; a decided event with no scoring kept says its first reason; the rest have nothing to say that the sheet does not.
         let tip=match decision {
             Some(decision)=>match (decision.method,decision.tipped()) {
                 (Some(method),Some((term,_)))=>format!("Chose to {} · decided most by {}",saved.content.methods[method.index()].says,saved.content.considerations[term.index()].says),
                 (Some(method),None)=>format!("Chose to {}",saved.content.methods[method.index()].says),
                 _=>format!("Decided on {}",clock(decision.time)),
             },
-            None=>"Reasons".to_owned(),
+            None if decided=>event.reasons.first().map_or_else(String::new,|reason|{
+                let clause=self.reason_clause(reason,None,true);
+                self.say_plain(if reason.weight<0 {"reasons-against"} else {"reasons-for"},&[(if reason.weight<0 {"{against}"} else {"{for}"},clause)])
+            }),
+            None=>String::new(),
         };
+        // A run saved without its decisions' scoring is partial in the sheets of decisions, and says so there.
+        let unscored=decided&&saved.decisions.is_empty();
         let body=self.assets.render("why-sheet.html",context! {
-            told=>html(self.told_event(event)),chosen=>explains(event),decision=>decision.map(|decision|html(self.decision_said(decision))),reasons=>html(self.reasons_said(event)),
-            derived=>derived.into_iter().map(html).collect::<Vec<_>>(),
+            told=>html(self.told_event(event)),decision=>decision.map(|decision|html(self.decision_said(decision))),
+            reasons=>html(self.reasons_said(event,decision)),recorded=>html(if decided {String::new()} else {self.recorded_said(event)}),
+            unscored=>if unscored {Some(self.say_plain("reasons-unscored",&[]))} else {None},
         });
         Entry {kind:"why",eyebrow:format!("Why · day {}",event.time.day()),title:format!("{who}: {kind}"),tip,body,attrs:String::new()}
     }
@@ -306,7 +351,7 @@ impl<'a> Ctx<'a> {
             chain_count=>plural(i64::try_from(story.chain.len()).expect("decisions fit"),"decision","decisions"),
             unchosen=>if saved.decisions.is_empty() {""} else {"No decision of theirs falls in the half day before: they were following another's lead, or had been set on this since before it."},
             last_decision=>html(story.chain.last().map_or(String::new(),|last|self.decision_said(last))),
-            reasons=>html(self.reasons_said(self.event(story.event))),
+            reasons=>html(self.reasons_said(self.event(story.event),None)),unscored=>if saved.decisions.is_empty() {Some(self.say_plain("reasons-unscored",&[]))} else {None},
             own=>Facts::default().add("Their own sheet",self.mention(Ref::Player(id))).rows(),
         });
         let tip=format!("Day {} · {}{}",story.at.day(),match (story.monster,story.boss) {(Some(monster),_)=>format!("killed by a {}",self.label(Ref::Monster(monster))),(None,Some(boss))=>format!("killed by {}",self.label(Ref::Boss(boss))),(None,None)=>"not in a fight".to_owned()},if story.underrated() {" · followed from a false belief"} else {""});
@@ -344,7 +389,7 @@ impl<'a> Ctx<'a> {
     /// What a mention of a why or a death is called where a passage has no words of its own.
     pub(super) fn why_label(&self,target:Ref)->String {
         match target {
-            Ref::Why(_)=>"why".into(),
+            Ref::Why(_)=>"?".into(),
             Ref::Death(id)=>match self.saved.world.players[id.index()].life {Life::Dead {at,..}=>format!("died day {}",at.day()),Life::Alive=>"alive".into()},
             _=>unreachable!("only a why or a death is named here"),
         }

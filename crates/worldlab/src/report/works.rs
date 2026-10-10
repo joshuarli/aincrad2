@@ -51,7 +51,11 @@ impl WorkIndex {
 fn day_and_hour(time:SimTime)->String {format!("Day {}, {:02}:{:02}",time.day(),time.minute_of_day()/60,time.minute_of_day()%60)}
 pub(super) fn capital(text:&str)->String {let mut letters=text.chars();letters.next().map_or_else(String::new,|first|first.to_uppercase().chain(letters).collect())}
 pub(super) fn col(amount:impl Into<i64>)->String {format!("{} col",grouped(u64::try_from(amount.into().max(0)).expect("nonnegative")))}
-pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {let count=count.into();format!("{count} {}",if count==1 {one} else {many})}
+/// A count with its noun, the digits grouped: "1 way", "2 ways", "1,718 ways".
+pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {
+    let count=count.into();
+    format!("{}{} {}",if count<0 {"−"} else {""},grouped(count.unsigned_abs()),if count==1 {one} else {many})
+}
 
 impl<'a> Ctx<'a> {
     pub(super) fn chronicled(&self,id:EventId)->&'a ChronicleEvent {&self.saved.world.chronicle[id.index()]}
@@ -72,6 +76,8 @@ impl<'a> Ctx<'a> {
         if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Death)&&let Some(dead)=event.actors.first() {
             return format!("{} died in {}.",self.mention(Ref::Player(*dead)),self.mention(Ref::Location(event.location)));
         }
+        // A promise sworn to oneself is the leader's own dues, not a promise between people.
+        if self.is_promise_to_self(event) {return self.say_html("promise-to-self",&[("{who}",self.mention(Ref::Player(event.actors[0])))]);}
         // A trade's event does not hold what it came to; the terms it closed do.
         if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::FairTrade)&&let [first,second]=event.actors[..] {
             return format!("{} and {} traded as they had agreed, {} changing hands.",self.mention(Ref::Player(first)),self.mention(Ref::Player(second)),col(works::traded_col(&saved.world,event)));
@@ -108,7 +114,11 @@ impl<'a> Ctx<'a> {
         }
         let held=|item:a2_base::ids::ItemId|self.mention_as(Ref::Gear(item),&content.items[saved.world.items[item.index()].kind.index()].name);
         let typed=|value_type:ChronicleValueType,raw:i32|match value_type {
-            ChronicleValueType::Id(ChronicleDomain::Group)=>self.mention(Ref::Group(a2_base::ids::GroupId(u32::try_from(raw).expect("group id is nonnegative")))),
+            ChronicleValueType::Id(ChronicleDomain::Group)=>{
+                let group=a2_base::ids::GroupId(u32::try_from(raw).expect("group id is nonnegative"));
+                // A founding names its founder already; the band is told by the name it was founded under.
+                if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::BandFounded) {self.mention_as(Ref::Group(group),&content.bands.names[saved.world.groups[group.index()].name.index()])} else {self.mention(Ref::Group(group))}
+            },
             ChronicleValueType::Id(ChronicleDomain::Person)=>person(&PlayerId(u32::try_from(raw).expect("a person's id is nonnegative"))),
             ChronicleValueType::Id(ChronicleDomain::Location)=>self.mention(Ref::Location(a2_base::ids::LocationId(u16::try_from(raw).expect("a place's id fits")))),
             // What the world names by its pack name (a goal, a career) is said in words, without the hyphens.
@@ -125,7 +135,7 @@ impl<'a> Ctx<'a> {
             return Some(match field.slot {
                 ChronicleFieldSlot::Item|ChronicleFieldSlot::ItemKind=>event.item.map_or_else(||"nothing".to_owned(),held),
                 ChronicleFieldSlot::Commitment=>event.commitment.map_or_else(||"nothing".to_owned(),|id|format!("commitment {}",id.0)),
-                ChronicleFieldSlot::Fact=>event.fact.map_or_else(||"nothing".to_owned(),|fact|escape(&saved.world.fact_words(fact))),
+                ChronicleFieldSlot::Fact=>event.fact.map_or_else(||"nothing".to_owned(),|fact|self.fact_said(fact)),
                 _=>event.second.map_or_else(||"nothing".to_owned(),|raw|typed(field.value_type,raw)),
             });
         }
@@ -545,7 +555,8 @@ impl<'a> Ctx<'a> {
     }
 }
 
-fn ordinal(n:u8)->String {match n {1=>"first".into(),2=>"second".into(),3=>"third".into(),4=>"fourth".into(),n=>format!("{n}th")}}
+/// "first" to "fourth" in words, and every later place as a numeral ("21st").
+pub(super) fn ordinal(n:u8)->String {match n {1=>"first".into(),2=>"second".into(),3=>"third".into(),4=>"fourth".into(),n=>super::livelihood::ordinal(usize::from(n))}}
 
 /// The page's list of a shelf's notable things: the best of each field that `tells` admits, each a
 /// dated line of the chronicle with a chip that opens its sheet. Empty when nothing of

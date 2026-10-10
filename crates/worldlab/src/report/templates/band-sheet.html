@@ -7,7 +7,5 @@
 {% endif %}
 <h3>History</h3>
 {{ story(history) }}
-{# The promises its members swore to it, and their keeping, are many and alike. #}
-{% if promises %}
-    <details class="more"><summary>Promises ({{ promises|length }})</summary>{{ story(promises) }}</details>
-{% endif %}
+{# What is left out of the lines above is counted by kind: the dues, the store and the promises are many and alike. #}
+{% if ledger %}<p class="note">{{ ledger }}</p>{% endif %}

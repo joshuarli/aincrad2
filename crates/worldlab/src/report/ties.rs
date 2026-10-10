@@ -221,14 +221,16 @@ impl<'a> Ctx<'a> {
         let lede=self.say_html("household-lede",&[("{place}",self.mention(Ref::Location(def.location))),("{people}",plural(i64::try_from(people).expect("tenants fit"),"person","people")),("{most}",home.most.to_string()),("{now}",now)]);
         let mut facts=Facts::default().add("Beds",def.beds);
         if let Some(rent)=def.rent_weekly {facts=facts.add("Rent",format!("{rent} {} a week",self.mention(super::codex::Word::Col)));}
-        // A dormitory has had more stays than a sheet can tell: the longest are told, in the order they began.
-        let mut told:Vec<&ties::Tenancy>=home.tenancies.iter().collect();
+        // Those who live there now are the row above; the stays told are the ones that ended. A dormitory
+        // has had more of them than a sheet can tell: the longest are told, in the order they began.
+        let ended:Vec<&ties::Tenancy>=home.tenancies.iter().filter(|tenancy|tenancy.to.is_some()).collect();
+        let mut told:Vec<&ties::Tenancy>=ended.clone();
         let length=|tenancy:&ties::Tenancy|tenancy.to.map_or(saved.world.time,|(at,_)|at).0-tenancy.from.0;
         if told.len()>STAYS_TOLD {told.sort_by_key(|tenancy|(std::cmp::Reverse(length(tenancy)),tenancy.from,tenancy.who));told.truncate(STAYS_TOLD);told.sort_by_key(|tenancy|(tenancy.from,tenancy.who));}
-        let stays_title=if told.len()<home.tenancies.len() {format!("The {} longest of {} stays",told.len(),home.tenancies.len())} else {"Everyone who lived here".to_owned()};
+        let stays_title=if told.len()<ended.len() {format!("The {} longest of {} stays that ended",told.len(),ended.len())} else {"Everyone who lived here and left".to_owned()};
         let stays:Vec<_>=told.into_iter().map(|tenancy| {
             let (span,how)=match tenancy.to {
-                None=>(format!("Day {} on",tenancy.from.day()),"lives here".to_owned()),
+                None=>unreachable!("only stays that ended are told"),
                 Some((at,how))=>(capital_days(tenancy.from.day(),at.day()),match how {Leaving::MovedOut=>"moved out while others stayed".to_owned(),Leaving::PutOut=>"was put out with the rent unpaid".to_owned(),Leaving::Died=>"died".to_owned(),Leaving::GoneBy=>format!("gone by day {}: the day they left is not recorded",at.day())}),
             };
             context! {day=>span,told=>html(format!("{} {how}.",self.mention(Ref::Player(tenancy.who))))}

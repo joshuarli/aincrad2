@@ -1,5 +1,6 @@
-{# The why of one thing the chronicle tells: what happened, what it was chosen from, and the reasons recorded. #}
+{# The why of one thing the chronicle tells. A decision shows what it was chosen from and the reasons recorded; anything else shows what is recorded of it and what it followed from. #}
 <p class="lede">{{ told }}</p>
 {% if decision is not none %}{{ decision }}{% endif %}
-{% for line in derived %}<p class="note">{{ line }}</p>{% endfor %}
 {{ reasons }}
+{% if recorded %}<p>{{ recorded }}</p>{% endif %}
+{% if unscored %}<p class="note">{{ unscored }}</p>{% endif %}
