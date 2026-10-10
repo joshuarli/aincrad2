@@ -62,7 +62,9 @@ fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_
             assert_eq!(sheet.contains("<dt>Sold</dt>"),!travel.sales.is_empty());
             assert_eq!(sheet.contains("<h3>Who heard it wrong</h3>"),!travel.misheard.is_empty());
         }
-        assert!(reached[0]+reached[1]>0&&reached[0]+reached[1]<=crate::report::sheets::FACT_SHEETS,"{tab}: the facts of note with a sheet are opened from somewhere, and no more than the tab's budget ({reached:?})");
+        // A sheet is stored once for every tab that opens it, so a tab holds the facts that its own budget gave a sheet and those that the sheets
+        // it opens link to: the budget bounds what a tab lists, not what it can reach.
+        assert!(reached[0]+reached[1]>0,"{tab}: the facts of note with a sheet are opened from somewhere ({reached:?})");
     }
 }
 

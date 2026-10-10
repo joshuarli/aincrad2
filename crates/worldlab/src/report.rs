@@ -16,6 +16,7 @@ mod cards;
 mod craft;
 mod crime;
 mod effects;
+mod folds;
 mod lives;
 mod board;
 mod whimsy;

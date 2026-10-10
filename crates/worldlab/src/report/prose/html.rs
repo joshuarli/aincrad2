@@ -11,6 +11,8 @@ pub struct Link {
     pub card:usize,
     /// Whether it stands in a list of effects, which a tooltip carries from its sheet.
     pub effect:bool,
+    /// Whether it carries words of its own (the figures behind a mark), so that standing again is no repeat.
+    pub own_words:bool,
 }
 
 /// A chip: the small label row that follows a line and opens a fight, an outing or a notable work.
@@ -46,7 +48,9 @@ pub struct Block {
 
 /// What the head of a library entry says about it.
 #[derive(Clone,Debug,Default,PartialEq,Eq)]
-pub struct EntryHead {pub key:String,pub title:String,pub eyebrow:String,pub kind:String,pub tip:String}
+pub struct EntryHead {pub key:String,pub title:String,pub eyebrow:String,pub kind:String,pub tip:String,
+    /// The key of the sheet it is folded into, where its explanation is kept.
+    pub parent:String}
 
 const BLOCK_TAGS:&[&str]=&["p","li","tr","h1","h2","h3","h4","h5","h6","summary","dt","dd","div","section","article","header","main","ul","ol","table","dl","details","figure","figcaption","blockquote","template","aside","caption","thead","tbody","nav","footer"];
 const VOID_TAGS:&[&str]=&["br","hr","img","input","meta","link","wbr","col","source"];
@@ -195,7 +199,7 @@ pub fn blocks(html:&str)->Vec<Block> {
             if name=="a" {
                 let target=attribute(&attrs,"data-ref").or_else(||attribute(&attrs,"data-term")).map(str::to_owned);
                 if let Some(target)=target {
-                    current.links.push(Link {target:target.clone(),label:String::new(),in_chip:chip_depth>0||chip,card:stack.iter().map(|open|open.card).find(|card|*card>0).unwrap_or(0),effect:stack.iter().any(|open|open.effects)});
+                    current.links.push(Link {target:target.clone(),label:String::new(),in_chip:chip_depth>0||chip,card:stack.iter().map(|open|open.card).find(|card|*card>0).unwrap_or(0),effect:stack.iter().any(|open|open.effects),own_words:attribute(&attrs,"data-reveal").is_some()||attribute(&attrs,"data-note").is_some()});
                     link=Some(current.links.len()-1);
                     if chip_depth>0||chip {chip_links.push(current.links.len()-1);}
                 }
@@ -242,7 +246,7 @@ pub fn entry_head(html:&str)->EntryHead {
     let Some(end)=tag_end(html,start+1) else {return EntryHead::default();};
     let attrs=attributes(&html[start+"<template".len()..end]);
     let get=|name:&str|attribute(&attrs,name).unwrap_or("").to_owned();
-    EntryHead {key:get("data-sheet"),title:get("data-title"),eyebrow:get("data-eyebrow"),kind:get("data-kind"),tip:get("data-tip")}
+    EntryHead {key:get("data-sheet"),title:get("data-title"),eyebrow:get("data-eyebrow"),kind:get("data-kind"),tip:get("data-tip"),parent:get("data-parent")}
 }
 
 /// The told lines of a paragraph, each with whether a chip ended it (an outing opens from the
@@ -279,7 +283,7 @@ mod tests {
         let found=blocks("<section><h2>Titled</h2><p>Day 3: <a class=\"ref\" data-ref=\"p1\">Kibaou</a> won.<span class=\"fights\"><a data-ref=\"e4\">Raid</a></span></p><ul><li>one</li><li>two &amp; three</li></ul></section>");
         assert_eq!(found.iter().map(|block|block.text.as_str()).collect::<Vec<_>>(),["Titled","Day 3: Kibaou won.","one","two & three"]);
         let line=&found[1];
-        assert_eq!(line.links,[Link {target:"p1".into(),label:"Kibaou".into(),in_chip:false,card:1,effect:false},Link {target:"e4".into(),label:"Raid".into(),in_chip:true,card:1,effect:false}]);
+        assert_eq!(line.links,[Link {target:"p1".into(),label:"Kibaou".into(),in_chip:false,card:1,effect:false,own_words:false},Link {target:"e4".into(),label:"Raid".into(),in_chip:true,card:1,effect:false,own_words:false}]);
         assert_eq!(line.chips,[Chip {text:"Raid".into(),targets:vec!["e4".into()],after:"Day 3: Kibaou won.".len()}]);
         assert_eq!(found[2].under,"Titled");
     }
@@ -307,7 +311,7 @@ mod tests {
     #[test]
     fn a_library_entry_head_is_read_from_its_element() {
         let head=entry_head("<template data-sheet=\"d3\" data-eyebrow=\"Death\" data-title=\"Lind\" data-kind=\"death\" data-tip=\"Reasons\"><p>x</p></template>");
-        assert_eq!(head,EntryHead {key:"d3".into(),title:"Lind".into(),eyebrow:"Death".into(),kind:"death".into(),tip:"Reasons".into()});
+        assert_eq!(head,EntryHead {key:"d3".into(),title:"Lind".into(),eyebrow:"Death".into(),kind:"death".into(),tip:"Reasons".into(),parent:String::new()});
     }
 
     #[test]

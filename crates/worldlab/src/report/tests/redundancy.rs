@@ -81,3 +81,61 @@ fn a_sheet_the_tabs_would_have_told_differently_is_stored_once_and_says_when_it_
     // A sheet both tabs would have told alike has no note.
     assert!(!entry_in(&html,"floor-2",&Ref::Term(Term::Word(Word::Level)).key()).contains("class=\"asof\""));
 }
+
+#[test]
+fn a_technique_is_folded_into_its_weapon_family_and_a_status_into_the_glossary() {
+    let saved=fixture();let ctx=context(&saved);
+    let pack=&saved.battle;
+    // A technique that a weapon family grants is kept in the family's sheet.
+    let (family,technique)=pack.families.iter().enumerate().find_map(|(at,family)|family.abilities.first().map(|ability|(at,*ability))).expect("a weapon family grants a technique");
+    let (family_key,move_key)=(Ref::Term(Term::Rule(a2_analysis::told::Rule::Family(a2_battle::FamilyId(family as u8)))).key(),Ref::Term(Term::Rule(a2_analysis::told::Rule::Ability(technique))).key());
+    ctx.mention(a2_analysis::told::Rule::Ability(technique));
+    let status=saved.battle.core.staggered.expect("the rules have a staggered status");
+    ctx.mention(a2_analysis::told::Rule::Status(status));
+    let library=ctx.library();
+    let status_key=Ref::Term(Term::Rule(a2_analysis::told::Rule::Status(status))).key();
+    for (key,parent) in [(&move_key,&family_key),(&status_key,&"glossary-conditions".to_owned())] {
+        let head=library.split(&format!("data-sheet=\"{key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
+        assert!(head.contains(&format!(" data-parent=\"{parent}\"")),"{key} says where it is kept: {head}");
+        assert!(head.split_once('>').unwrap().1.is_empty(),"{key} has no body of its own");
+        assert!(!tip_of(&library,key).is_empty(),"{key} keeps its tooltip");
+        let kept=sheet_in(&library,parent);
+        assert!(kept.contains(&format!("<details data-fold=\"{key}\">")),"{parent} holds {key}: {kept}");
+    }
+    // A mention of it is still a term mention, and the key is not stored twice.
+    assert_eq!(library.matches(&format!("data-sheet=\"{move_key}\"")).count(),1);
+    // A weapon family is a sheet of its own.
+    assert!(!sheet_in(&library,&family_key).contains(" data-parent="));
+}
+
+#[test]
+fn a_tell_is_only_its_tooltip_and_a_place_no_one_has_been_to_is_folded_into_the_index_of_such_places() {
+    let saved=fixture();let ctx=context(&saved);
+    let cue=a2_battle::CueId(0);
+    ctx.mention(a2_analysis::told::Rule::Cue(cue));
+    let (visited,unvisited)=(saved.content.population.start,saved.content.locations.iter().map(|place|place.id).find(|place|ctx.unvisited(*place)&&*place!=saved.content.population.start).expect("a place nobody has been to"));
+    assert!(!ctx.unvisited(visited),"the town everyone began in has been visited");
+    ctx.mention(Ref::Location(visited));ctx.mention(Ref::Location(unvisited));
+    let library=ctx.library();
+    let cue_key=Ref::Term(Term::Rule(a2_analysis::told::Rule::Cue(cue))).key();
+    let tell=sheet_in(&library,&cue_key);
+    assert!(tell.contains(" data-only=\"tip\"")&&!tell.contains(" data-parent="),"a tell is its tooltip: {tell}");
+    assert!(tip_of(&library,&cue_key).contains("Shown by"),"and the tooltip says which techniques show it");
+    // The place nobody has stood in is a line of the index; the town is a sheet.
+    let away=sheet_in(&library,&Ref::Location(unvisited).key());
+    assert!(away.contains(" data-parent=\"index-places\""),"{away}");
+    assert!(sheet_in(&library,"index-places").contains(&format!("<details data-fold=\"l{}\">",unvisited.0)));
+    assert!(!sheet_in(&library,&Ref::Location(visited).key()).contains(" data-parent="));
+    assert!(!sheet_in(&library,"index-places").contains("None of the")&&!sheet_in(&library,"index-places").contains("Visited by"),"it does not count visitors that are none");
+}
+
+#[test]
+fn the_page_opens_a_folded_term_at_its_place_in_the_sheet_it_is_kept_in() {
+    let script=include_str!("../app.js");
+    let open=script.split("function openModal(key, from) {").nth(1).unwrap().split("\n}\n").next().unwrap();
+    assert!(open.contains("const parent = library.get(key).dataset.parent;")&&open.contains("openModal(parent, from)")&&open.contains("`[data-fold=\"${CSS.escape(key)}\"]`")&&open.contains("fold.open = true;"));
+    // A term folded in is told beside its name in the words of its tooltip, which are not said twice in the markup.
+    assert!(script.contains("const said = fold.querySelector(':scope > .lede') ? '' : library.get(fold.dataset.fold)?.dataset.tip;"));
+    let search=include_str!("../search.js");
+    assert!(search.contains("node.hasAttribute('data-fold')"),"the sheet is not found by the words of what is folded into it");
+}

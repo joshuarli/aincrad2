@@ -231,7 +231,9 @@ pub(super) fn apply(html:&str,policy:&Policy<'_>)->String {
             } else if card_depth==0 {new_card!();}
         }
         let mut open=Open {tag:name.clone(),block:is_block,closes_as:None,wrapper:None,chip:None};
-        let mention=(svg_depth==0&&name=="a").then(||attrs.iter().find(|attr|attr.name=="data-ref").map(|attr|(false,attr.value))
+        // A mark that carries words of its own (the figures behind a bout, a reading's note) is no repeated mention.
+        let own_words=attrs.iter().any(|attr|matches!(attr.name,"data-reveal"|"data-note"));
+        let mention=(svg_depth==0&&name=="a"&&!own_words).then(||attrs.iter().find(|attr|attr.name=="data-ref").map(|attr|(false,attr.value))
             .or_else(||attrs.iter().find(|attr|attr.name=="data-term").map(|attr|(true,attr.value)))).flatten();
         if let Some((is_term,key))=mention {
             let classes:Vec<&str>=class.split_whitespace().collect();
@@ -322,9 +324,16 @@ mod tests {
 
     #[test]
     fn a_term_keeps_its_tooltip_on_its_first_mention_in_a_card_only() {
-        let term="<a data-term=\"status-3\" data-note=\"x\">staggered</a>";
+        let term="<a data-term=\"status-3\">staggered</a>";
         let html=format!("<p>{term} then {term}.</p><p>{term}.</p>");
         assert_eq!(apply(&html,&SHEET),format!("<p>{term} then <span class=\"quiet\">staggered</span>.</p><p>{term}.</p>"));
+    }
+
+    #[test]
+    fn a_mark_with_words_of_its_own_stays_a_link_however_often_it_stands() {
+        let mark="<a class=\"wb-mark\" data-ref=\"p1\" data-kind=\"player\" data-reveal=\"Day 3 · a dish\">1</a>";
+        let html=format!("<li>{mark}{mark}</li>");
+        assert_eq!(apply(&html,&SHEET),html);
     }
 
     #[test]

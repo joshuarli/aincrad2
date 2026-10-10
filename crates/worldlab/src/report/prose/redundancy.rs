@@ -206,7 +206,7 @@ fn links(rendered:&Rendered,report:&mut Report) {
             // A card is the outermost row, item or paragraph around a link; a link in none is judged with the line it stands in.
             let mut seen=BTreeSet::<(bool,usize,&str)>::new();
             for (at,block) in surface.blocks.iter().enumerate() {
-                for link in &block.links {
+                for link in block.links.iter().filter(|link|!link.own_words) {
                     links+=1;
                     let card=if link.card>0 {(true,link.card,link.target.as_str())} else {(false,at,link.target.as_str())};
                     if !seen.insert(card) {repeated+=1;*offenders.entry((surface.group,block.tag.clone(),block.class.clone())).or_default()+=1;}
@@ -243,7 +243,7 @@ fn loops(at:&str,graph:&BTreeMap<&str,Vec<&str>>,path:&mut Vec<String>,known:&mu
 /// Tooltips that say nothing the reader does not already see, sheets that are only their own tooltip,
 /// and tooltips that open other tooltips.
 fn tooltips(rendered:&Rendered,report:&mut Report) {
-    let (mut entries,mut weak,mut own,mut only,mut silent)=(0usize,0usize,0usize,0usize,0usize);
+    let (mut entries,mut weak,mut own,mut only,mut silent,mut folded)=(0usize,0usize,0usize,0usize,0usize,0usize);
     let mut examples=Vec::<String>::new();
     // The links a tooltip carries from its sheet: its list of effects.
     let mut carried=BTreeMap::<&str,Vec<&str>>::new();
@@ -258,7 +258,8 @@ fn tooltips(rendered:&Rendered,report:&mut Report) {
         weak+=usize::from(weak_tip);
         if weak_tip&&examples.len()<3 {examples.push(format!("{} ({}): tooltip {tip:?}",head.key,head.title));}
         let body:Vec<&Block>=surface.blocks.iter().filter(|block|!is_heading(block)).collect();
-        only+=usize::from(body.is_empty());
+        folded+=usize::from(!head.parent.is_empty());
+        only+=usize::from(body.is_empty()&&head.parent.is_empty());
         let is_own=!tip.is_empty()&&body.len()==1&&body[0].class=="lede";
         own+=usize::from(is_own);
         if is_own&&examples.len()<6 {examples.push(format!("{} ({}) is only its tooltip {tip:?}",head.key,head.title));}
@@ -272,6 +273,8 @@ fn tooltips(rendered:&Rendered,report:&mut Report) {
     report.rows.push(Row::new("mentions-without-a-tooltip","entries with nothing to say on hover, whose mentions show no tooltip","watch").value(LIBRARY,Cell::of(silent,entries)).watch());
     report.rows.push(Row::new("sheets-that-are-their-tooltip","sheets whose whole body is their tooltip (they are stored as the tooltip alone)","0").value(LIBRARY,Cell::of(own,entries)).gate(own==0,"P1"));
     report.rows.push(Row::new("sheets-stored-as-their-tooltip","entries stored as a tooltip alone, which a click on a mention pins","watch").value(LIBRARY,Cell::of(only,entries)).watch());
+    report.rows.push(Row::new("terms-folded-into-a-sheet","entries whose explanation is kept in the sheet they belong under: their tooltip stays, a click opens that sheet at the term","watch").value(LIBRARY,Cell::of(folded,entries)).watch());
+    report.rows.push(Row::new("sheets-with-a-body","entries that are a sheet of their own (neither a tooltip alone nor folded into another)","watch").value(LIBRARY,Cell::of(entries-only-folded,entries)).watch());
     report.rows.push(Row::new("tooltips-opening-tooltips","tooltips with a link in them whose own tooltip has links, and tooltips that lead back to themselves","0").value(LIBRARY,Cell::text(format!("{nested} nested, {cyclic} in a cycle (of {} with links)",carried.len()),i64::try_from(nested+cyclic).expect("a count fits"))).gate(nested+cyclic==0,"P1"));
     if !examples.is_empty() {report.notes.push(format!("tooltips saying nothing, and sheets that are only their tooltip:\n{}",examples.iter().map(|line|format!("  {line}")).collect::<Vec<_>>().join("\n")));}
 }

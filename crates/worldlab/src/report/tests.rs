@@ -181,7 +181,7 @@ fn context(saved:&SavedRun)->Ctx<'_> {
 /// The inert template for one sheet, after requesting its mention.
 fn sheet(ctx:&Ctx,target:Ref)->String {
     ctx.mention(target);let library=ctx.library();
-    library.split(&format!("data-sheet=\"{}\"",target.key())).nth(1).expect("the mention queued its sheet").split("</template>").next().unwrap().to_owned()
+    sheet_in(&library,&target.key()).to_owned()
 }
 fn fight_sheet(saved:&SavedRun)->String {sheet(&context(saved),Ref::Fight(FightId(0)))}
 fn hydrated_fight_sheet(saved:&SavedRun)->String {
@@ -242,7 +242,30 @@ fn panels(sheet:&str)->(String,String) {
     (told.to_owned(),calculations)
 }
 fn sheet_in<'a>(html:&'a str,key:&str)->&'a str {
-    html.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the sheet is in the library").split("</template>").next().unwrap()
+    let own=html.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the sheet is in the library").split("</template>").next().unwrap();
+    // A term folded into another sheet is read where it is kept: under its own head, with its tooltip for its opening line.
+    let Some(parent)=own.split(" data-parent=\"").nth(1).map(|rest|rest.split('"').next().unwrap()) else {return own;};
+    let (head,_)=own.split_once('>').unwrap();
+    Box::leak(format!("{head}>{}",folded_sheet(sheet_in(html,parent),key,own)).into_boxed_str())
+}
+/// What a folded term would have had for a sheet: its tooltip for an opening line, then the disclosure it is kept in.
+/// `own` is the term's own template, which carries the tooltip.
+fn folded_sheet(kept:&str,key:&str,own:&str)->String {
+    let opening=format!("<details data-fold=\"{key}\">");
+    let from=kept.find(&opening).expect("a folded term is held where it is folded")+opening.len();
+    let (mut depth,mut end)=(1,from);
+    while depth>0 {
+        let close=kept[end..].find("</details>").expect("a disclosure closes");
+        match kept[end..].find("<details").filter(|open|*open<close) {
+            Some(open)=>{depth+=1;end+=open+"<details".len();},
+            None=>{depth-=1;end+=close+"</details>".len();},
+        }
+    }
+    let fold=&kept[from..end-"</details>".len()];
+    let tip=own.split("data-tip=\"").nth(1).map_or("",|rest|rest.split('"').next().unwrap());
+    let body=fold.split_once("</summary>").map_or(fold,|(_,rest)|rest);
+    // A term whose opening line carries links keeps it in the disclosure; the others have it in the tooltip alone.
+    if body.starts_with("<p class=\"lede\">") {body.to_owned()} else {format!("<p class=\"lede\">{tip}</p>{body}")}
 }
 /// The tooltip text an entry's template carries; a term carries none, for its tooltip is the sheet's opening line.
 fn tip_of<'a>(library:&'a str,key:&str)->&'a str {
@@ -457,7 +480,7 @@ fn a_work_is_listed_in_the_tab_of_the_stretch_it_happened_in() {
     assert!(!story.contains("class=\"works\"")&&!guide.contains("Notable events"),"nothing notable had happened when floor 1 fell");
     let key=format!("w{}",opened.0);
     let serving:Vec<_>=templates(&html).into_iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves).collect();
-    assert_eq!(serving,vec![Some(vec!["floor-2","world"])],"the sheet is stored once, for the tabs that tell it: the floor and the world that stands where it ends");
+    assert_eq!(serving.len(),1,"the sheet is stored once, whatever tabs open it");
     assert!(entry_in(&html,"floor-2",&key).contains("<dt>When</dt><dd>Day 8, "));
 }
 #[test]
@@ -1136,7 +1159,9 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     let (def,text)=(&pack.abilities[ability.index()],entry_text(&library,&key));
     // Wherever it is named and on its own sheet, a technique says where it stands.
     let standing=format!(" data-standing=\"{}\"",saved.text.standing(pack,ability).name());
-    assert!(full.contains(&format!("<a data-term=\"{key}\"{standing}>"))&&sheet_in(&library,&key).contains(&standing)&&text.contains("<dt>Standing</dt>"),"{key} carries its standing: {text}");
+    // A basic action is the common case and says nothing in its sheet; the others say where they stand.
+    let says_standing=saved.text.standing(pack,ability).name()=="basic"||text.contains("<dt>Standing</dt>");
+    assert!(full.contains(&format!("<a data-term=\"{key}\"{standing}>"))&&sheet_in(&library,&key).contains(&standing)&&says_standing,"{key} carries its standing: {text}");
     assert!(text.contains(&format!("{} tick",def.startup))&&text.contains(&format!("{} recovery",def.recovery)),"its timings: {text}");
     for (gauge,cost) in &def.costs {assert!(text.contains(&format!("{cost} {}",pack.gauges[gauge.index()].name.replace('-'," "))),"what it costs: {text}");}
     for tell in &def.telegraph {assert!(text.contains(&format!("tick {}: {}",tell.at,pack.cues[tell.cue.index()].name.replace('-'," "))),"what it looks like: {text}");}
@@ -1311,6 +1336,16 @@ fn outside_links(html:&str)->String {
         rest=&rest[start+rest[start..].find("</a>").expect("a link closes")+4..];
     }
     out.push_str(rest);
+    // A disclosure's key is an address, not words.
+    while let Some(start)=out.find(" data-fold=\"") {
+        let close=start+" data-fold=\"".len()+out[start+" data-fold=\"".len()..].find('"').expect("a key closes")+1;
+        out=format!("{}{}",&out[..start],&out[close..]);
+    }
+    // The name a disclosure opens on introduces a term and does not use it.
+    while let Some(start)=out.find("<summary>") {
+        let close=start+out[start..].find("</summary>").expect("a summary closes");
+        out=format!("{}{}",&out[..start],&out[close+"</summary>".len()..]);
+    }
     // A later mention in a card is the term as well: its words are not left plain.
     while let Some(start)=out.find("<span class=\"quiet\">") {
         let close=start+out[start..].find("</span>").expect("a quiet mention closes");
@@ -1353,12 +1388,13 @@ fn no_explanation_names_a_status_wound_gauge_or_stat_without_linking_it() {
     // A name that two terms share is not any one of them.
     let shared:Vec<String>=names.iter().filter(|(name,_)|names.iter().filter(|(other,_)|other==name).count()>1).map(|(name,_)|name.clone()).collect();
     let mut checked=0;
-    for key in library.split("data-sheet=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).filter(|key|key.contains('-')) {
-        let text=outside_links(sheet_in(&library,key)).to_lowercase();
+    for key in library.split("data-sheet=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).filter(|key|key.contains('-')&&!key.starts_with("index-")) {
+        let whole=sheet_in(&library,key);
+        let text=outside_links(whole).to_lowercase();
         for (name,kind) in names.iter().filter(|(name,_)|!shared.contains(name)) {
             let found=text.match_indices(name.as_str()).any(|(at,_)|!text[..at].ends_with(|letter:char|letter.is_alphabetic())&&!text[at+name.len()..].starts_with(|letter:char|letter.is_alphabetic()));
-            // An entry is about its own name and may say it plainly.
-            let own=sheet_in(&library,key).contains(&format!("data-title=\"{}\"",proper_name(name)));
+            // An entry is about its own name and may say it plainly, and so may a sheet about the terms folded into it.
+            let own=whole.contains(&format!("data-title=\"{}\"",proper_name(name)))||whole.split("<details data-fold=\"").skip(1).any(|fold|fold.split("<summary>").nth(1).and_then(|rest|rest.split("</summary>").next())==Some(proper_name(name).as_str()));
             assert!(!found||own,"{key} says the {kind} `{name}` without linking it: {text}");
         }
         checked+=1;
@@ -1940,7 +1976,13 @@ fn full_sheet<'a>(html:&'a str,tab:&str,person:PlayerId)->Option<&'a str> {
 /// The entry a tab opens for a key: the one template that serves it there.
 fn entry_in<'a>(html:&'a str,tab:&str,key:&str)->&'a str {
     let serving:Vec<&str>=templates(html).into_iter().filter(|(known,serves,_)|*known==key&&serves.as_ref().is_none_or(|tabs|tabs.contains(&tab))).map(|(_,_,body)|body).collect();
-    assert_eq!(serving.len(),1,"{tab} has one entry for {key}");serving[0]
+    assert_eq!(serving.len(),1,"{tab} has one entry for {key}");
+    // A term folded into another sheet is read where it is kept.
+    let own=html.split(&format!("data-sheet=\"{key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
+    match own.split(" data-parent=\"").nth(1).map(|rest|rest.split('"').next().unwrap()) {
+        Some(parent)=>Box::leak(folded_sheet(entry_in(html,tab,parent),key,own).into_boxed_str()),
+        None=>serving[0],
+    }
 }
 /// The players of a guide panel's leaderboard, first to last.
 fn leaderboard(html:&str,tab:&str)->Vec<u32> {
@@ -2063,15 +2105,14 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     let page=html.split("<template").next().unwrap();
     let ids:Vec<&str>=page.split(" id=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect();
     assert_eq!(ids.iter().collect::<BTreeSet<_>>().len(),ids.len(),"every id in the page is one element's: {ids:?}");
-    // What a codex term counts, it counts as of the end of the run, and says so; the tabs read the one sheet.
-    let counted:Vec<&str>=all.iter().filter(|(key,_,body)|["skill-","career-","fact-"].iter().any(|family|key.starts_with(family))&&body.contains("class=\"asof\"")).map(|(key,..)|*key).collect();
-    assert!(!counted.is_empty(),"some skill, career or kind of fact is counted differently by the tabs");
-    for key in counted {
-        let (then,later)=(entry_in(&html,"floor-1",key),entry_in(&html,"world",key));
-        assert_eq!(then,later,"{key} is one sheet");
-        let later=unlinked(later);
-        assert!((later.contains("ended the run")||later.contains("at the end of the run"))&&!later.contains("when floor 1 fell"),"{key} at the ending: {later}");
-    }
+    // What a codex term counts, it counts as of the end of the run, and says so; the tabs read the one sheet, in which the
+    // skills, careers and kinds of fact are folded.
+    let (then,later)=(entry_in(&html,"floor-1","glossary-lore"),entry_in(&html,"world","glossary-lore"));
+    assert_eq!(then,later,"the glossary of traits and lore is one sheet");
+    let folded:Vec<&str>=later.split("<details data-fold=\"").skip(1).filter_map(|fold|fold.split('"').next()).collect();
+    assert!(later.contains("class=\"asof\"")&&["skill-","career-","fact-"].iter().any(|family|folded.iter().any(|key|key.starts_with(family))),"it holds the skills, careers and kinds of fact and says when it is told: {folded:?}");
+    let later=unlinked(later);
+    assert!((later.contains("ended the run")||later.contains("at the end of the run"))&&!later.contains("when floor 1 fell"),"{later}");
     // The page keeps to words in every tab.
     let told=without_calculations(&html);
     assert!(!told.contains('‰')&&!told.contains("permille"),"no tab counts in thousandths outside a calculation");

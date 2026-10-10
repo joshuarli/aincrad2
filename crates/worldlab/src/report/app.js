@@ -308,6 +308,11 @@ function buildModal(key) {
     if (entry.dataset.only === 'tip') dialog.querySelector('.modal-body').append(tipLine('lede', entry.dataset.tip));
     if (entry.dataset.icon) dialog.querySelector('.modal-head').insertAdjacentHTML('afterbegin', iconHtml(entry.dataset.icon));
     dress(dialog, currentTab);
+    // A term folded into this sheet is told beside its name in the words of its tooltip.
+    for (const fold of dialog.querySelectorAll('[data-fold]')) {
+        const said = fold.querySelector(':scope > .lede') ? '' : library.get(fold.dataset.fold)?.dataset.tip;
+        if (said) fold.querySelector(':scope > summary').append(Object.assign(document.createElement('small'), { className: 'fold-tip', textContent: said }));
+    }
     updatePlayerDirectory(dialog);
     if (dialog.dataset.medal) {
         const disc = document.createElement('span');
@@ -423,6 +428,17 @@ function focusTop() {
 // Opens an entry on top of whatever is open. Returns whether there was one to open.
 function openModal(key, from) {
     if (!library.has(key)) return false;
+    // A term folded into another sheet opens that sheet, at the term.
+    const parent = library.get(key).dataset.parent;
+    if (parent) {
+        if (!openModal(parent, from)) return false;
+        const fold = stack.at(-1).layer.querySelector(`[data-fold="${CSS.escape(key)}"]`);
+        if (fold) {
+            fold.open = true;
+            fold.scrollIntoView({ block: 'nearest' });
+        }
+        return true;
+    }
     closeTip();
     // Something already open is returned to rather than opened twice: what was
     // opened from it closes, and it is as it was left.

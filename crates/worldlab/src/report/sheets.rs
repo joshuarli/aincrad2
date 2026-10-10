@@ -27,9 +27,14 @@ use crate::storage::SavedRun;
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub(super) enum Directory {Floor}
 
+/// A part of the index, where what belongs to no sheet in particular is kept: the terms of the rules in the glossary,
+/// and the places no one has been to.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub(super) enum IndexPart {Conditions,Stats,Words,Lore,Fight,Places}
+
 /// Everything the report can open.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub(super) enum Ref {Directory(Directory),Group(a2_base::ids::GroupId),Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term),
+pub(super) enum Ref {Directory(Directory),Index(IndexPart),Group(a2_base::ids::GroupId),Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term),
     /// A kind of item at one grade, as carried: its figures are reckoned at that grade.
     Graded(ItemKindId,u8),
     /// A notable work, by the chronicle event it is told at.
@@ -77,6 +82,7 @@ impl Ref {
     pub(super) fn key(self)->String {
         match self {
             Self::Directory(Directory::Floor)=>"directory-floor".into(),
+            Self::Index(part)=>part.key().into(),
             Self::Group(id)=>format!("u{}",id.0),
             Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),Self::Monster(id)=>format!("m{}",id.0),
             Self::Kind(id)=>format!("k{}",id.0),Self::Graded(id,grade)=>format!("k{}g{grade}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
@@ -165,7 +171,9 @@ impl<T:Ord+Copy> Budget<T> {
 
 /// Entries by key: those asked for and not yet written, and those written.
 #[derive(Default)]
-struct Library {known:HashSet<String>,queued:VecDeque<Ref>,sheets:BTreeMap<String,Template>}
+struct Library {known:HashSet<String>,queued:VecDeque<Ref>,sheets:BTreeMap<String,Template>,
+    /// The terms folded into each sheet, by the key of the sheet they stand in.
+    folds:BTreeMap<String,(Ref,Vec<super::folds::Fold>)>}
 
 /// A frozen reference keeps its styling metadata across every mention in one history.
 struct LinkMetadata {class:&'static str,kind:&'static str,attrs:String,label:String}
@@ -177,7 +185,7 @@ pub(super) struct Template {head:String,body:String}
 impl Template {
     /// The keys of the entries its body links to or draws a mark for.
     pub(super) fn opens(&self)->Vec<&str> {
-        ["data-ref=\"","data-term=\"","data-deferred-ref=\""].iter().flat_map(|attribute|self.body.split(attribute).skip(1).filter_map(|rest|rest.split('"').next())).collect()
+        ["data-ref=\"","data-term=\"","data-deferred-ref=\"","data-fold=\""].iter().flat_map(|attribute|self.body.split(attribute).skip(1).filter_map(|rest|rest.split('"').next())).collect()
     }
     /// The same entry with the note that it is told as of a moment, after everything it says.
     pub(super) fn told_as_of(&self,note:&str)->Template {Template {head:self.head.clone(),body:format!("{}{note}",self.body)}}
@@ -531,7 +539,7 @@ impl<'a> Ctx<'a> {
             Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>("ref","item",self.data("rarity",rarity_name(self.item_of(target).rarity))),
             Ref::Way(_,kind)=>("ref","record",self.valence_attr(Term::Trait(kind))),
             Ref::Rare(_,rarity)=>("ref","record",self.data("rarity",rarity_name(rarity))),
-            Ref::Directory(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)=>("ref",entity_kind(target),String::new()),
+            Ref::Directory(_)|Ref::Index(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)=>("ref",entity_kind(target),String::new()),
             Ref::Raid(id)=>("ref",entity_kind(target),self.data("result",self.raid_result(id))),
             Ref::Fight(id)=>("chip","battle",self.data("result",super::fight::result_name(self.fight(id).result).1)),
             Ref::Why(_)=>("why","why"," aria-label=\"Why\"".to_owned()),
@@ -586,6 +594,7 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;
         match target {
             Ref::Directory(Directory::Floor)=>"Floor guide".into(),
+            Ref::Index(part)=>part.title().into(),
             Ref::Player(id)=>history::player_name(&saved.world,&saved.content,id).to_owned(),
             Ref::Location(id)=>proper_name(&saved.content.locations[id.index()].name),
             Ref::Boss(id)=>proper_name(&saved.content.bosses[id.index()].name),
@@ -673,25 +682,57 @@ impl<'a> Ctx<'a> {
     }
     /// Every entry reachable from what was mentioned so far, by key. Writing an entry
     /// mentions what its sheet links to, so the queue runs until nothing new is named.
+    /// A term of the rules whose explanation belongs under another sheet is stored as its
+    /// tooltip and the key of that sheet, and its explanation ends the sheet it belongs under.
     pub(super) fn entries(&self)->BTreeMap<String,Template> {
         loop {
             let next=self.library.borrow_mut().queued.pop_front();
             let Some(target)=next else {break;};
             self.writing.set(Some(target));
             let mut entry=self.entry(target);let key=target.key();
+            let mut folded=None;
             // A sheet that is only its lede, under a tooltip that would be that same lede, is no sheet: the tooltip
             // says it, and a click on a mention pins the tooltip.
-            if let Some(lede)=only_a_lede(&entry.body).map(|lede|super::prose::plain(lede).trim().to_owned()).filter(|lede|entry.tip.is_empty()||*lede==entry.tip.trim()) {
+            if let Some(lede)=only_a_lede(&entry.body).filter(|_|!matches!(target,Ref::Index(_))).map(|lede|super::prose::plain(lede).trim().to_owned()).filter(|lede|entry.tip.is_empty()||*lede==entry.tip.trim()) {
                 entry.tip=lede;
                 entry.body=String::new();
                 entry.attrs.push_str(&self.data("only","tip"));
+            } else if let Some(parent)=self.fold_parent_of(target) {
+                // The tooltip is the term's opening line; the rest of its sheet goes where the term belongs.
+                // Its opening line is the tooltip, which the sheet it is folded into shows beside the term, so it is not said twice.
+                let said_by_tip=entry.tip.is_empty();
+                // A lede that links is kept in the sheet, for the links.
+                let rest=if said_by_tip {first_lede(&entry.body).map(|lede|{
+                    entry.tip=super::prose::plain(lede).trim().to_owned();
+                    if lede.contains(" data-term=")||lede.contains(" data-ref=") {entry.body.clone()} else {entry.body.split_once("</p>").map_or("",|(_,rest)|rest).to_owned()}
+                })} else {None};
+                let body=super::cards::apply(rest.as_deref().unwrap_or(&entry.body),&super::cards::Policy {subject:Some(&key),chips:super::cards::ChipReach::Sheet});
+                folded=Some((parent,super::folds::Fold {key:key.clone(),title:entry.title.clone(),eyebrow:entry.eyebrow.clone(),body}));
+                entry.body=String::new();
+                entry.attrs.push_str(&self.data("parent",parent.key()));
             }
             let head=self.assets.render_inline("entry-head.html",&[("key",&key),("eyebrow",&entry.eyebrow),("title",&entry.title),("kind",entry.kind),("tip",&entry.tip),("attrs",&entry.attrs)]);
             let body=super::cards::apply(&entry.body,&super::cards::Policy {subject:Some(&key),chips:super::cards::ChipReach::Sheet});
-            self.library.borrow_mut().sheets.insert(key,Template {head,body});
+            let mut library=self.library.borrow_mut();
+            if let Some((parent,fold))=folded {
+                let parent_key=parent.key();
+                // The sheet it is folded into is written too.
+                if library.known.insert(parent_key.clone()) {library.queued.push_back(parent);}
+                library.folds.entry(parent_key).or_insert_with(||(parent,Vec::new())).1.push(fold);
+            }
+            library.sheets.insert(key,Template {head,body});
         }
         self.writing.set(None);
-        self.library.borrow().sheets.clone()
+        let library=self.library.borrow();
+        let mut sheets=library.sheets.clone();
+        for (parent_key,(parent,folds)) in &library.folds {
+            let section=self.folded_section(*parent,folds.clone());
+            let parent=sheets.get_mut(parent_key).expect("a sheet that terms are folded into is written");
+            parent.body.push_str(&section);
+            // A sheet with terms folded into it is a sheet, whatever else it says.
+            parent.head=parent.head.replace(" data-only=\"tip\"","");
+        }
+        sheets
     }
     /// The entries as the inert templates of a page with this one history in it.
     #[cfg(test)]
@@ -701,6 +742,7 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;
         match target {
             Ref::Directory(directory)=>self.directory_entry(directory),
+            Ref::Index(part)=>self.index_entry(part),
             Ref::Player(id)=>self.player_sheet(id),
             Ref::Location(id)=>self.place_sheet(id),
             Ref::Boss(id)=>self.boss_sheet(id),
@@ -976,6 +1018,12 @@ impl<'a> Ctx<'a> {
 }
 
 
+/// The opening line of a sheet, as markup.
+fn first_lede(body:&str)->Option<&str> {
+    let rest=body.trim_start().strip_prefix("<p class=\"lede\">")?;
+    rest.split_once("</p>").map(|(lede,_)|lede)
+}
+
 /// The words of a sheet whose whole body is its opening line.
 fn only_a_lede(body:&str)->Option<&str> {
     let rest=body.trim().strip_prefix("<p class=\"lede\">")?;
@@ -984,7 +1032,7 @@ fn only_a_lede(body:&str)->Option<&str> {
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Directory(_)=>"directory",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)|Ref::Bands(_)|Ref::Rare(..)=>"record"}
+    match target {Ref::Directory(_)=>"directory",Ref::Index(_)=>"glossary",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)|Ref::Bands(_)|Ref::Rare(..)=>"record"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.
