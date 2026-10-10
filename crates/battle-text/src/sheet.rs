@@ -178,7 +178,9 @@ fn accounts(reading: &Reading<'_>, narration: &Narration, opening: &a2_battle::B
         let beat = &reading.beats[sentence.beat as usize];
         let landed = beat.span.0;
         // Blows folded in from other moments ride in a sentence's evidence, but its figure is only for its own.
-        for event in sentence.evidence.iter().filter(|id| beat.evidence.contains(id)).filter_map(|id| source.log.get(*id)) {
+        // A move that struck several is one sentence over the beats of each blow.
+        let own = |id: &EventId| beat.evidence.contains(id) || (beat.sweep.is_some() && source.index_of(*id).and_then(|index| reading.owner[index]).is_some_and(|owner| reading.beats[owner as usize].sweep == beat.sweep));
+        for event in sentence.evidence.iter().filter(|id| own(id)).filter_map(|id| source.log.get(*id)) {
             if matches!(event.kind, EventKind::DamageApplied { target, .. } if event.tick == landed && about.contains(&target)) { told.insert(event.id); }
         }
     }

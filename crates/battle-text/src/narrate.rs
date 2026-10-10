@@ -760,8 +760,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let mut fallback: Option<(Sentence, Vec<Cond>, Vec<StatusId>, String)> = None;
         // What a viewpoint cannot see must not change how the rest is worded: only sentences every
         // viewpoint tells feed the memory that wordings are chosen against.
-        let shared = !matches!(key, "gauge-changed" | "fact-learned" | "entered-hurt" | "anatomy-changed" | "anatomy-observed" | "defeat-reported")
-            && !(storylet.is_some() && evidence.iter().filter_map(|id| self.reading.source.log.get(*id)).any(|event| matches!(event.kind, EventKind::ActionIntentObserved { .. } | EventKind::FactLearned { .. })));
+        // A storylet is recognized from what a viewpoint was able to see, so whether it is told at all can differ.
+        let shared = !matches!(key, "gauge-changed" | "fact-learned" | "entered-hurt" | "anatomy-changed" | "anatomy-observed" | "defeat-reported") && storylet.is_none();
         for group in self.pools(key_id, features, lead) {
             let start = self.draw(group.len());
             // Three passes: a fresh wording of a shape not just used, a fresh wording, then any.
@@ -796,6 +796,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     let conds = text.phrases[phrase as usize].when.clone();
                     let told = if shared { self.said.get(&wording) } else { self.said.get(&wording).or_else(|| self.said_private.get(&wording)) };
                     if told.copied().unwrap_or(0) >= REPEAT_LIMIT { if fallback.is_none() { fallback = Some((sentence, conds, self.stated.clone(), wording)); } continue; }
+                    // What only some viewpoints tell leaves the verbs and clauses the rest are chosen against as they were.
+                    if !shared { (self.recent_verbs, self.recent_clauses) = (saved.0, saved.1); }
                     return Some(self.accept(sentence, conds, wording, shape, shared));
                 }
             }
@@ -1070,17 +1072,19 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let mut carry: Vec<EventId> = Vec::new();
                 // Who took heart or lost it in the deed told last, when the sentence just before was a deed.
                 let mut last_morale: Option<(&[ActorId], &[ActorId])> = None;
+                // What a telling folds away rides in the evidence of what follows only for the one who sees it all; a participant is shown no event they could not have seen.
+                let omniscient = matches!(self.viewpoint, Viewpoint::Omniscient);
                 let (chorus, absorbed) = self.choruses();
                 for beat in reading.order.iter().filter(|id| !absorbed.contains(*id)).map(|id| chorus.get(id).unwrap_or(&reading.beats[*id as usize])) {
                     let before = sentences.len();
                     if beat.key == "speech-act" && beat.storylet.is_none() && let (Some(actor), Some(ability)) = (beat.features.actor, beat.features.ability) {
                         let call = (ability, reading.source.side(actor), beat.features.target);
-                        if self.called.contains(&call) { carry.extend(beat.evidence.iter().copied()); continue; }
+                        if self.called.contains(&call) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
                         self.called.push(call);
                     }
                     // The same people moved the same way by the next deed is one change of heart, not two.
                     let morale = (beat.key == "deed" && beat.storylet.is_none() && (!beat.features.uplifted.is_empty() || !beat.features.unnerved.is_empty())).then_some((&beat.features.uplifted[..], &beat.features.unnerved[..]));
-                    if morale.is_some() && morale == last_morale { carry.extend(beat.evidence.iter().copied()); continue; }
+                    if morale.is_some() && morale == last_morale { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
                     // A move of several blows is told whole, where its first blow stands.
                     if let Some(first) = beat.sweep {
                         if first == beat.id { self.flush_run(&mut run, &mut carry, &mut sentences); self.sweep_sentences(beat, text.line_threshold, &mut sentences); }
@@ -1095,7 +1099,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     }
                     if sentences.len() > before { last_morale = morale; }
                     // A moment with weight that no wording told (the morale a rally moved, when the rally has its own line) rides with what follows.
-                    else if beat.sweep.is_none() && beat.significance >= text.line_threshold && run.is_empty() { carry.extend(beat.evidence.iter().copied()); }
+                    else if omniscient && beat.sweep.is_none() && beat.significance >= text.line_threshold && run.is_empty() { carry.extend(beat.evidence.iter().copied()); }
                     // What was folded rides with the first sentence told after it.
                     if sentences.len() > before && !carry.is_empty() { let first = &mut sentences[before]; first.evidence.append(&mut carry); }
                 }

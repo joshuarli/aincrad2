@@ -26,6 +26,18 @@ phrase "deed" when="deed=first-blood heartening=true unnerving=true" {
     text "{actor} drew first blood: {took-heart} took heart, and {lost-heart} faltered."
 }
 
+// ── a blow that turned the fight ────────────────────────────────────────────────
+phrase "deed" when="deed=telling-blow heartening=true unnerving=false turn=true" {
+    text "{actor}'s blow turned the fight, and {took-heart} took heart."
+    text "After {actor}'s stroke the fight was another fight: {took-heart} took heart."
+}
+phrase "deed" when="deed=telling-blow heartening=false unnerving=true turn=true" {
+    text "{actor}'s blow turned the fight, and {lost-heart} faltered."
+}
+phrase "deed" when="deed=telling-blow heartening=true unnerving=true turn=true" {
+    text "{actor}'s blow turned the fight: {took-heart} took heart, and {lost-heart} faltered."
+}
+
 // ── a blow that told ─────────────────────────────────────────────────────────────
 phrase "deed" when="deed=telling-blow heartening=true unnerving=false" {
     text "{actor}'s blow told, and {took-heart} took heart."
@@ -137,6 +149,9 @@ phrase "deed" when="deed=unknown-phase" {
 // itself can say of its course; both are sayable even when nothing else is.
 phrase "tide-changed" {
     text "The balance of the fight shifted."
+}
+phrase "tide-changed" when="turn=true" {
+    text "The fight turned on {actor}'s work."
 }
 phrase "second-wind" {
     text "{actor} found a second wind."

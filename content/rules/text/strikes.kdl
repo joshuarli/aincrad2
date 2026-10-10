@@ -387,7 +387,7 @@ phrase "attack-resolved" when="channel=slash severity=grave part-tag=limb" {
 }
 phrase "attack-resolved" when="channel=slash severity=serious part-tag=torso" {
     text "{attacker} opened a long cut across {victim}'s body for {damage}."
-    text "{attacker}'s {weapon} swung wide and found {victim}'s ribs for {damage}."
+    text "{attacker}'s edge swung wide and found {victim}'s ribs for {damage}."
     text "{attacker} {verb} {victim}'s {part} for {damage}; {victim} folded an arm over the place."
     text "{attacker}'s edge crossed {victim}'s ribs and left the ribs showing: {damage}."
 }
