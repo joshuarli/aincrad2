@@ -479,9 +479,8 @@ fn execute(cmd:Cmd)->Result<()> {
             let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             if packet {print!("{}",a2_worldlab::report::prose::packet(&saved));return Ok(());}
             if let Some(dir)=dump {return a2_worldlab::report::prose::dump(&saved,&dir);}
-            let _=json;
             let measured=a2_worldlab::report::prose::measure(&saved,render);
-            print!("{}",measured.render());
+            if json {print_json(&measured.json())?;} else {print!("{}",measured.render());}
             if !measured.passes() {return Err("the prose gate is not met".into());}
         }
         Cmd::Notable { run,top,explain } => {

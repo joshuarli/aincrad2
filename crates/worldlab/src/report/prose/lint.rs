@@ -230,6 +230,7 @@ pub const LINTS:&[Lint]=&[
     Lint {name:"signed number",class:Class::Machine,find:signed_number},
     Lint {name:"'of 100'",class:Class::Machine,find:of_hundred},
     Lint {name:"'per thousand'",class:Class::Machine,find:per_thousand},
+    Lint {name:"'zone danger of' (a belief with no value)",class:Class::Machine,find:|text,_|literal("zone danger of")(text)},
     Lint {name:"'1' with a plural noun",class:Class::Plural,find:one_with_a_plural},
     Lint {name:"a range of one value",class:Class::Plural,find:one_value_range},
     Lint {name:"number of five digits or more without commas",class:Class::Plural,find:ungrouped_number},
@@ -245,10 +246,15 @@ fn around(text:&str,at:&Range<usize>)->String {
     format!("{}{}{}",if start>0 {"…"} else {""},&text[start..end],if end<text.len() {"…"} else {""})
 }
 
-/// Every hit of the lints of these classes in one line.
-pub fn check(text:&str,words:&Words,classes:&[Class])->Vec<Hit> {
+/// The lints that read a figure or a label as something a sentence must not hold. A table of
+/// figures, a stat line and a rule's own text say such things without being sentences.
+const NOT_OF_DATA:&[&str]=&["signed number","'of 100'","'per thousand'","capitalised label after a colon","'(7)' after a noun"];
+
+/// Every hit of the lints of these classes in one line. `data` says the line is a row of figures
+/// or reference text and not a sentence told of this run.
+pub fn check(text:&str,words:&Words,classes:&[Class],data:bool)->Vec<Hit> {
     let mut hits=Vec::new();
-    for lint in LINTS.iter().filter(|lint|classes.contains(&lint.class)) {
+    for lint in LINTS.iter().filter(|lint|classes.contains(&lint.class)&&!(data&&NOT_OF_DATA.contains(&lint.name))) {
         for at in (lint.find)(text,words) {hits.push(Hit {lint:lint.name,class:lint.class,example:around(text,&at)});}
     }
     hits
@@ -260,7 +266,7 @@ mod tests {
 
     const ALL:&[Class]=&[Class::Vague,Class::Machine,Class::Plural,Class::Note];
     fn words() -> Words {Words {ids:["upgrade-weapon","vendor-price","fact-learned"].iter().map(|id|(*id).to_owned()).collect(),names:vec!["Jiro Abe".into(),"Boss Room".into(),"Kibaou".into()]}}
-    fn fires(text:&str)->Vec<&'static str> {let mut found:Vec<_>=check(text,&words(),ALL).into_iter().map(|hit|hit.lint).collect();found.dedup();found}
+    fn fires(text:&str)->Vec<&'static str> {let mut found:Vec<_>=check(text,&words(),ALL,false).into_iter().map(|hit|hit.lint).collect();found.dedup();found}
     fn clean(text:&str) {assert!(fires(text).is_empty(),"{text:?} should read clean but fired {:?}",fires(text));}
 
     #[test]

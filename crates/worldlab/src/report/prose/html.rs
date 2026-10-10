@@ -119,7 +119,7 @@ pub fn blocks(html:&str)->Vec<Block> {
     let mut out=Vec::<Block>::new();
     let mut stack=Vec::<Open>::new();
     let mut current=Block::default();let mut chip_loose=String::new();let mut chip_links=Vec::<usize>::new();let mut chip_depth=0usize;
-    let mut skipping=0usize;
+    let mut skipping=0usize;let mut after_inline=false;
     let mut at=0;let bytes=html.as_bytes();
     let mut heading=String::new();
     let flush=|current:&mut Block,out:&mut Vec<Block>,heading:&mut String,section:&str,next_tag:&str,next_class:&str| {
@@ -141,6 +141,7 @@ pub fn blocks(html:&str)->Vec<Block> {
                 let name=closing.trim().to_ascii_lowercase();
                 if skipping>0 {if SKIPPED_TAGS.contains(&name.as_str()) {skipping-=1;}continue;}
                 let Some(position)=stack.iter().rposition(|open|open.tag==name) else {continue;};
+                after_inline=matches!(name.as_str(),"span"|"small");
                 while stack.len()>position {
                     let section=section_of(&stack);
                     let open=stack.pop().expect("a frame at the position");
@@ -174,7 +175,7 @@ pub fn blocks(html:&str)->Vec<Block> {
             let is_block=BLOCK_TAGS.contains(&name.as_str());
             if is_block {let section=section_of(&stack);flush(&mut current,&mut out,&mut heading,&section,&name,&class);}
             if matches!(name.as_str(),"td"|"th")&&!current.text.is_empty() {current.text.push_str(" | ");current.marked.push_str(" | ");}
-            let chip=name=="span"&&class.split_whitespace().any(|word|word=="fights");
+            let chip=(name=="span"&&class.split_whitespace().any(|word|word=="fights"))||(name=="a"&&class.split_whitespace().any(|word|word=="chip"));
             let gutter=name=="span"&&class.split_whitespace().any(|word|word=="day");
             let mut link=None;
             if name=="a" {
@@ -185,12 +186,16 @@ pub fn blocks(html:&str)->Vec<Block> {
                     if chip_depth>0||chip {chip_links.push(current.links.len()-1);}
                 }
             }
+            // Cells of a row that are spans butted against each other read as separate words.
+            if matches!(name.as_str(),"span"|"small")&&after_inline&&!current.text.is_empty()&&!current.text.ends_with(' ') {current.text.push(' ');current.marked.push(' ');}
+            after_inline=false;
             if name!="template" {if let Some(tip)=attribute(&attrs,"data-tip").or_else(||attribute(&attrs,"title")) {current.tips.push(tip.to_owned());}}
             if chip {chip_depth+=1;}
             let section=(name=="section").then(||attribute(&attrs,"id").unwrap_or("").to_owned()).filter(|id|!id.is_empty());
             stack.push(Open {tag:name,block:is_block,chip,gutter,link,section});
         } else {
             let end=html[at..].find('<').map_or(bytes.len(),|end|at+end);
+            after_inline=false;
             if skipping==0 {
                 let text=decode(&html[at..end]);
                 let in_gutter=stack.iter().any(|open|open.gutter);
