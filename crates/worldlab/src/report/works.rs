@@ -575,8 +575,8 @@ pub(super) fn ordinal(n:u8)->String {match n {1=>"first".into(),2=>"second".into
 /// The page's list of a shelf's notable things: the best of each field that `tells` admits, each a
 /// dated line of the chronicle with a chip that opens its sheet. Empty when nothing of
 /// the stretch is notable.
-pub(super) fn section(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
-    let shown=works::shown(&ctx.works.works,|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time),PER_FIELD,PER_KIND);
+pub(super) fn section(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool,untold:impl Fn(EventId)->bool,anchor:&str)->String {
+    let shown=works::shown(&ctx.works.works,|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time)&&untold(work.event),PER_FIELD,PER_KIND);
     if shown.is_empty() {return String::new();}
     let people=ctx.saved.world.players.len();
     // A heading for each field, in the order the fields come.
@@ -594,4 +594,4 @@ pub(super) fn section(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool,anchor:&
 }
 
 /// Whether a history has anything for a shelf's section to list.
-pub(super) fn any(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool)->bool {ctx.works.works.iter().any(|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time))}
+pub(super) fn any(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool,untold:impl Fn(EventId)->bool)->bool {ctx.works.works.iter().any(|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time)&&untold(work.event))}

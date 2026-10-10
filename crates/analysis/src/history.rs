@@ -37,8 +37,7 @@ pub fn without_reasons(template: &str) -> String { template.replace(" ({reasons}
 /// What happened, as the event's kind tells it, giving `reasons` for it. A reader who may
 /// not know everyone's reasons is told the event with the ones they do know.
 pub fn sentence(world: &World, event: &ChronicleEvent, reasons: &[a2_protocol::Reason]) -> String {
-    let text = words(world, event);
-    let told = if reasons.is_empty() { without_reasons(&text) } else { text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", ")) };
+    let told = recorded_sentence(world, event, reasons);
     match inferred_cause(world, event).zip(world.told_word("inferred-cause")) {
         Some((cause, template)) => {
             let cause = without_reasons(&words(world, cause));
@@ -50,6 +49,13 @@ pub fn sentence(world: &World, event: &ChronicleEvent, reasons: &[a2_protocol::R
     }
 }
 
+/// What the record says of the event and no more: the sentence of its kind with nothing guessed about what led to it, for a
+/// teller that keeps a guess where a reader can weigh it and not inside the sentence.
+pub fn recorded_sentence(world: &World, event: &ChronicleEvent, reasons: &[a2_protocol::Reason]) -> String {
+    let text = words(world, event);
+    if reasons.is_empty() { without_reasons(&text) } else { text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", ")) }
+}
+
 /// An event in its words, retold where the record lets it be and with the stumbles of filling a
 /// template taken out: its reasons are still to be given.
 fn words(world: &World, event: &ChronicleEvent) -> String { tidy(&crate::retelling::retold(world, event).unwrap_or_else(|| world.event_words(event))) }
@@ -58,7 +64,7 @@ fn words(world: &World, event: &ChronicleEvent) -> String { tidy(&crate::retelli
 /// number that was already negative ("+-1"), a full stop met by the comma or full stop that follows
 /// it, and a comma met by another. A run of three full stops is an ellipsis and stays.
 pub fn tidy(text: &str) -> String {
-    let text = text.replace("+-", "-").replace(".,", ",").replace(", ,", ",").replace(",,", ",").replace(" ,", ",");
+    let text = text.replace("+-", "-").replace(".,", ",").replace(", ,", ",").replace(",,", ",").replace(" ,", ",").replace(",.", ".");
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars().peekable();
     while let Some(letter) = chars.next() {

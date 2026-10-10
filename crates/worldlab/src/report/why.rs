@@ -283,7 +283,8 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let world=&saved.world;let player=&world.players[id.index()];
         let story=why::death_story(world,&saved.content,&self.decisions,id).expect("a death sheet is of someone who died");
         let name=self.label(Ref::Player(id));let place=self.mention(Ref::Location(story.place));
-        let lede=format!("{} died on {} in {place}, {}.",self.mention(Ref::Player(id)),clock(story.at),self.killed_by(&story));
+        let _=&place;
+        let lede=super::rich(self,&self.run().cards[&id].headline);
         // Said plainly: whether the death followed from something false, and whose word it was.
         let danger=&story.danger;
         let key=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).map(|kind|a2_sim::state::FactKey {kind,a:u32::from(story.place.0),b:0});
@@ -361,32 +362,29 @@ impl<'a> Ctx<'a> {
     }
     /// Who they were to anyone, in the telling pack's words: what they are remembered for, who was with them, and what they believed that was wrong.
     fn obituary(&self,story:&why::DeathStory)->String {
-        let (saved,id)=(self.saved,story.player);
+        let id=story.player;
         let reckoning=self.notability();
         // What they are remembered for is the most notable thing told of their life apart from its end.
         let known=self.biographies.lines(id).iter().filter(|line|line.evidence.iter().all(|event|*event!=story.event)).max_by_key(|line|line.evidence.iter().map(|event|reckoning.parts(event.index()).total()).max().unwrap_or(0));
-        let mut parts=vec![match known {
+        let parts=vec![match known {
             Some(line)=>self.say_html("obit-known",&[("{line}",self.told(&line.text,&line.mentions))]),
             None=>self.say_html("obit-unknown",&[]),
         }];
-        parts.push(if story.with.is_empty() {self.say_html("obit-alone",&[])} else {
-            let said:Vec<String>=story.with.iter().map(|(other,did)|self.say_html(match did {Did::Fled=>"obit-did-fled",Did::LeftThem=>"obit-did-left-them",Did::Fell=>"obit-did-fell",Did::Stood=>"obit-did-stood"},&[("{who}",self.mention(Ref::Player(*other)))])).collect();
-            self.say_html("obit-with",&[("{people}",said.join("; "))])
-        });
-        if matches!((story.danger.believed,story.danger.actual),(Some(believed),Some(actual)) if believed<actual) {parts.push(self.say_html("obit-false",&[("{place}",self.mention(Ref::Location(story.place)))]));}
+        // Who was with them and what each did is the card's account of the fight, and what they believed of the place is told below.
         parts.join(" ")
     }
-    /// What followed a death, from the record: who mourned, who was left what, who took the room.
+    /// What followed a death, as the card of the death tells it on every surface: what was left, who grieved and what changed, with the
+    /// roster of mourners behind a disclosure.
     fn aftermath_said(&self,dead:PlayerId)->String {
-        let Some(after)=a2_analysis::aftermath::of(&self.saved.world,&self.saved.content,dead) else {return String::new();};
-        let mut parts=Vec::new();
-        if !after.mourners.is_empty() {parts.push(self.say_html("after-mourned",&[("{people}",self.roster(&after.mourners.iter().map(|(who,_)|*who).collect::<Vec<_>>()))]));}
-        for (heir,item,_) in after.heirs.iter().take(3) {parts.push(self.say_html("after-heir",&[("{heir}",self.mention(Ref::Player(*heir))),("{thing}",self.mention(Ref::Gear(*item)))]));}
-        if let Some((heir,_))=after.home_left_to {parts.push(self.say_html("after-home",&[("{heir}",self.mention(Ref::Player(heir)))]));}
-        for (who,_) in after.took_the_room.iter().take(2) {parts.push(self.say_html("after-room",&[("{who}",self.mention(Ref::Player(*who)))]));}
-        for (who,_) in after.changed_course.iter().take(2) {parts.push(self.say_html("after-course",&[("{who}",self.mention(Ref::Player(*who)))]));}
-        if parts.is_empty() {parts.push(self.say_html("after-nothing",&[]));}
-        parts.join(" ")
+        let told=self.run();
+        let Some(card)=told.cards.get(&dead) else {return String::new();};
+        let mut parts:Vec<String>=[&card.cost,&card.grief,&card.change].into_iter().flatten().map(|line|format!("<p>{}</p>",super::rich(self,line))).collect();
+        if let Some(death)=told.deaths.iter().find(|death|death.dead==dead).filter(|death|death.mourners.len()>super::told::ROSTER_SHOWN) {
+            let all:Vec<String>=death.mourners.iter().map(|who|self.mention(Ref::Player(*who))).collect();
+            parts.push(format!("<details class=\"more\"><summary>{}</summary><p>{}</p></details>",escape(&self.say_plain("death-roster",&[("{count}",death.mourners.len().to_string())])),all.join(", ")));
+        }
+        if parts.is_empty() {parts.push(format!("<p>{}</p>",self.say_html("after-nothing",&[])));}
+        parts.join("")
     }
     /// What a mention of a why or a death is called where a passage has no words of its own.
     pub(super) fn why_label(&self,target:Ref)->String {
