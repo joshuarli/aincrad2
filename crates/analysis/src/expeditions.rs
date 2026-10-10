@@ -28,6 +28,18 @@ pub fn events<'a>(world:&'a World,expedition:&Expedition)->Vec<&'a ChronicleEven
     world.chronicle[from..].iter().take_while(|event|event.time<=until).filter(|event|event.expedition==Some(expedition.id)).collect()
 }
 
+/// Who went on an outing: those it was made up of, less those recorded leaving the party or the raid where it began, in the minute it set
+/// out. They were on the call and never went anywhere, so they are neither among those who came back nor among those who did not.
+pub fn went(world:&World,expedition:&Expedition)->Vec<PlayerId> {
+    let leaving:Vec<_>=[ChronicleName::RaidLeft,ChronicleName::PartyLeft].into_iter().filter_map(|name|world.content.runtime.chronicle(name)).collect();
+    let stayed:Vec<PlayerId>=events(world,expedition).into_iter()
+        .filter(|event|leaving.contains(&event.kind)&&event.time==expedition.started&&event.location==expedition.origin)
+        .filter_map(|event|event.actors.first().copied()).collect();
+    let went:Vec<PlayerId>=expedition.members.iter().copied().filter(|member|!stayed.contains(member)).collect();
+    // An outing everyone left was still made by its leader.
+    if went.is_empty() {vec![expedition.leader]} else {went}
+}
+
 /// The lines of an outing in the order they happened. One whose log was kept is told
 /// from it. One whose log was not kept is told from the chronicle events that name it:
 /// its arrivals and whatever else a log would hold. Its fights are not among them,
@@ -134,7 +146,7 @@ pub fn ending_words(world:&World,content:&Content,expedition:&Expedition,verdict
 pub enum Note {Raid,Deepest,Deadliest,Richest,Finds}
 impl Note {
     pub const ALL:[Note;5]=[Note::Raid,Note::Deepest,Note::Deadliest,Note::Richest,Note::Finds];
-    pub fn title(self)->&'static str {match self {Note::Raid=>"Raids on a boss",Note::Deepest=>"The furthest down",Note::Deadliest=>"The deadliest",Note::Richest=>"The richest",Note::Finds=>"What was found"}}
+    pub fn title(self)->&'static str {match self {Note::Raid=>"Fights with a boss",Note::Deepest=>"The furthest down",Note::Deadliest=>"The deadliest",Note::Richest=>"The richest",Note::Finds=>"What was found"}}
     pub fn name(self)->&'static str {match self {Note::Raid=>"raid",Note::Deepest=>"deepest",Note::Deadliest=>"deadliest",Note::Richest=>"richest",Note::Finds=>"finds"}}
 }
 
@@ -168,19 +180,29 @@ pub fn notable(world:&World,content:&Content,tells:impl Fn(SimTime)->bool,per:us
             let fights=u64::from(expedition.tally.fights());
             match note {
                 // A boss brought down first, then the dead, then the size of the company and the fights it fought.
-                Note::Raid=>expedition.raid().and_then(|_|{
+                // Whoever brought a boss down is listed here, a lone fighter too; a raid that did not is listed for its dead or its size.
+                Note::Raid=>{
                     let fell=matches!(expedition.ending,Ending::BossFell(_));
-                    (fell||!expedition.lost.is_empty()||expedition.members.len()>=RAID_COMPANY).then_some((u64::from(fell)*(1<<32)+expedition.lost.len() as u64,expedition.members.len() as u64,fights))
-                }),
+                    let heads=went(world,expedition).len();
+                    let in_force=expedition.raid().is_some()&&(!expedition.lost.is_empty()||heads>=RAID_COMPANY);
+                    (fell||in_force).then_some((u64::from(fell)*(1<<32)+expedition.lost.len() as u64,heads as u64,fights))
+                }
                 // Higher floors over lower, then how far down; of two as deep, the one that took more.
                 Note::Deepest=>(depth(expedition)>0).then(||(depth(expedition),col(expedition)+u64::from(expedition.tally.xp),0)),
                 Note::Deadliest=>(expedition.lost.len()>=DEADLIEST_LOST).then(||(expedition.lost.len() as u64,0,0)),
-                Note::Richest=>(col(expedition)>0).then(||(col(expedition),0,0)),
+                // What a boss paid is told with the boss, not as the richest of the stretch's hunting.
+                Note::Richest=>(col(expedition)>0&&!matches!(expedition.ending,Ending::BossFell(_))).then(||(col(expedition),0,0)),
                 Note::Finds=>(expedition.tally.finds>=FINDS_LEAST).then(||(u64::from(expedition.tally.finds),u64::from(expedition.tally.chests),0)),
             }
         };
         let mut ranked:Vec<_>=told.iter().filter(|expedition|!listed.iter().any(|(_,known)|*known==expedition.id)).filter_map(|expedition|measure(expedition).map(|measured|(measured,expedition.id))).collect();
-        ranked.sort_by_key(|(measured,id)|(std::cmp::Reverse(*measured),*id));ranked.truncate(per);
+        ranked.sort_by_key(|(measured,id)|(std::cmp::Reverse(*measured),*id));
+        // The furthest down is a place and the outing there that took most; three outings to one place are not three furthest.
+        if note==Note::Deepest {
+            let mut places=Vec::new();
+            ranked.retain(|(_,id)|{let place=world.expedition(*id).map(|expedition|expedition.deepest);let new=!places.contains(&place);places.push(place);new});
+        }
+        ranked.truncate(per);
         listed.extend(ranked.into_iter().map(|(_,id)|(note,id)));
     }
     listed
@@ -229,7 +251,9 @@ pub fn raid_story<'a>(world:&'a World,content:&Content,raid:RaidId)->RaidStory<'
 pub fn aftermath<'a>(world:&'a World,content:&Content,expedition:&Expedition,minutes:u32)->Vec<&'a ChronicleEvent> {
     let Some(ended)=expedition.ended else {return Vec::new();};
     let from=world.chronicle.partition_point(|event|event.time<=ended);
+    // What happened on another outing is told on that outing's sheet: a death on the march that followed is not an aftermath of this one.
     world.chronicle[from..].iter().take_while(|event|event.time.0<=ended.0.saturating_add(minutes))
+        .filter(|event|event.expedition.is_none_or(|other|other==expedition.id))
         .filter(|event|matches!(content.runtime.chronicle_name(event.kind),Some(ChronicleName::PartyLeft|ChronicleName::RaidLeft|ChronicleName::Death|ChronicleName::Grief|ChronicleName::NerveBroken|ChronicleName::ClearMissed))
             &&event.actors.first().is_some_and(|who|expedition.members.contains(who))).collect()
 }
@@ -355,5 +379,62 @@ mod tests {
         let raids=|per:usize|notable(&world,&content,|_|true,per).into_iter().filter(|(note,_)|*note==Note::Raid).map(|(_,id)|id.0).collect::<Vec<_>>();
         assert_eq!(raids(9),vec![4,3,2],"a boss's fall first, then a loss, then the company; the lone walk is left out");
         assert_eq!(raids(2),vec![4,3],"a heading is capped");
+    }
+
+    fn recorded(content:&Content,world:&mut World,name:ChronicleName,time:u32,actors:&[u32],on:Option<u32>,place:LocationId)->EventId {
+        let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
+        world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:content.runtime.chronicle(name).unwrap(),actors:actors.iter().copied().map(PlayerId).collect(),location:place,reasons:Vec::new(),item:None,commitment:None,value:0,expedition:on.map(ExpeditionId),fact:None,second:None});
+        id
+    }
+
+    /// Three mustered and two walked away where it began, as it set out: it was a march of one, and what it counts is of those who went.
+    #[test]
+    fn those_who_left_where_an_outing_began_as_it_set_out_never_went_and_are_not_counted_among_those_who_did() {
+        let (content,mut world)=shipped();
+        let boss=content.floors[0].boss.unwrap();
+        let march=outing(&content,1,Band::Raid {raid:RaidId(0),boss},&[0,1,2],"Hornet Cave",3,Tally::default());
+        let origin=march.origin;
+        world.chronicle.clear();
+        recorded(&content,&mut world,ChronicleName::RaidLeft,march.started.0,&[1],Some(1),origin);
+        recorded(&content,&mut world,ChronicleName::RaidLeft,march.started.0,&[2],Some(1),origin);
+        // Someone who left on the way, or left it somewhere else, went.
+        let mut later=march.clone();later.members=vec![PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3)];
+        recorded(&content,&mut world,ChronicleName::RaidLeft,march.started.0+30,&[3],Some(1),origin);
+        assert_eq!(went(&world,&march),[PlayerId(0)]);
+        assert_eq!(went(&world,&later),[PlayerId(0),PlayerId(3)]);
+        world.expeditions=vec![march];
+    }
+
+    /// A death on the next march of the same company is told on that march's sheet, not as the aftermath of this one.
+    #[test]
+    fn what_happened_on_another_outing_is_not_the_aftermath_of_this_one() {
+        let (content,mut world)=shipped();
+        let boss=content.floors[0].boss.unwrap();
+        let first=outing(&content,1,Band::Raid {raid:RaidId(0),boss},&[0,1],"Hornet Cave",3,Tally::default());
+        let (origin,ended)=(first.origin,first.ended.unwrap().0);
+        world.chronicle.clear();
+        let on_the_next=recorded(&content,&mut world,ChronicleName::Death,ended+10,&[0],Some(2),origin);
+        let at_home=recorded(&content,&mut world,ChronicleName::Death,ended+20,&[1],None,origin);
+        let told:Vec<EventId>=aftermath(&world,&content,&first,1440).into_iter().map(|event|event.id).collect();
+        assert_eq!(told,[at_home],"{on_the_next:?} belongs to the outing it was on");
+    }
+
+    /// The furthest down is a place, named once; what a boss paid is not the richest of the hunting.
+    #[test]
+    fn the_furthest_down_names_each_place_once_and_a_boss_falls_under_the_fights_with_a_boss_and_not_the_richest() {
+        let (content,mut world)=shipped();
+        let boss=content.floors[0].boss.unwrap();
+        let levels:Vec<_>=content.floors[0].locations.iter().copied().filter(|place|content.locations[place.index()].kind==a2_content::LocationKind::Labyrinth).collect();
+        let (deep,shallow)=(levels.iter().copied().max_by_key(|place|world.depth_of(*place)).unwrap(),levels.iter().copied().min_by_key(|place|world.depth_of(*place)).unwrap());
+        let at=|id:u32,place:LocationId,col:u32|outing(&content,id,Band::Party(PartyId(0)),&[1,2],&content.locations[place.index()].name,world.depth_of(place),Tally {col,..Tally::default()});
+        // Three outings to the deepest place, and one to a shallower one.
+        let mut felled=outing(&content,4,Band::Alone,&[3],&content.locations[shallow.index()].name,world.depth_of(shallow),Tally {won:1,col:9000,..Tally::default()});
+        felled.ending=Ending::BossFell(boss);
+        world.expeditions=vec![at(1,deep,10),at(2,deep,20),at(3,deep,30),felled];
+        let listed=notable(&world,&content,|_|true,3);
+        let under=|note:Note|listed.iter().filter(|(of,_)|*of==note).map(|(_,id)|id.0).collect::<Vec<_>>();
+        assert_eq!(under(Note::Deepest),[3],"one place, once, by the outing there that took most");
+        assert_eq!(under(Note::Raid),[4],"a lone fighter who brought a boss down is listed with the boss fights");
+        assert!(!under(Note::Richest).contains(&4),"{listed:?}");
     }
 }

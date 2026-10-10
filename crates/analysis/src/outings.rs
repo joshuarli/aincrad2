@@ -42,6 +42,13 @@ pub(crate) fn grouped(value: u64) -> String {
     out
 }
 
+/// The names in a list, each once, in the order they came: two finds of one thing are one name.
+fn distinct(told: Vec<Told>) -> Vec<Told> {
+    let mut out: Vec<Told> = Vec::new();
+    for one in told { if !out.iter().any(|known| known.text == one.text) { out.push(one); } }
+    out
+}
+
 /// An outing as it is told.
 pub struct Outings<'a> { world: &'a World, content: &'a Content, ordinary: Ordinary }
 
@@ -57,7 +64,7 @@ impl<'a> Outings<'a> {
     /// Who went and how: "alone", "leading a party of 3", "with Klein's party of 3", "on the raid against Illfang".
     /// Told from `viewpoint`'s side where there is one, and by the leader's name where there is not.
     fn how(&self, outing: &Expedition, viewpoint: Option<PlayerId>) -> Told {
-        let size = Told::from(outing.members.len().to_string().as_str());
+        let size = Told::from(crate::expeditions::went(self.world, outing).len().to_string().as_str());
         let leader = self.player(outing.leader);
         let (name, values): (&str, Vec<(&str, Told)>) = match (outing.company, viewpoint) {
             (Band::Raid { boss, .. }, Some(_)) => ("outing-how-raid", vec![("{boss}", Told::naming(&self.content.bosses[boss.index()].name, Entity::Boss(boss)))]),
@@ -133,8 +140,8 @@ impl<'a> Outings<'a> {
         for line in crate::expeditions::lines(self.world, self.content, outing) {
             if let crate::expeditions::Line::Event { mark, event, .. } = line && is_found(self.content, mark, event) && !seen.contains(&event.id) { seen.push(event.id); }
         }
-        seen.truncate(NAMED_FINDS);
-        let mut named: Vec<Told> = seen.into_iter().map(|event| self.found_as(event, "find")).collect();
+        let mut named = distinct(seen.into_iter().map(|event| self.found_as(event, "find")).collect());
+        named.truncate(NAMED_FINDS);
         let last = named.pop()?;
         if named.is_empty() { return Some(last); }
         Some(fill(self.world, "outing-list-and", &[("{rest}", Told::join(named, &fill(self.world, "outing-list-separator", &[]).text)), ("{last}", last)]))
@@ -208,9 +215,10 @@ impl<'a> Outings<'a> {
 
     /// What lists an outing under `note`, with its figure: "The richest: 4,808 col."
     pub fn facet(&self, note: Note, outing: &Expedition) -> Told {
-        let heads = Told::from(outing.members.len().to_string().as_str());
+        let went = crate::expeditions::went(self.world, outing).len();
+        let heads = Told::from(went.to_string().as_str());
         let lost = Told::from(outing.lost.len().to_string().as_str());
-        let alone = outing.members.len() == 1;
+        let alone = went == 1;
         let later = if note == Note::Raid && outing.lost.is_empty() && !matches!(outing.ending, a2_sim::expedition::Ending::BossFell(_)) { self.lost_on_a_later_march(outing) } else { None };
         let (name, values): (&str, Vec<(&str, Told)>) = match note {
             // One person is no raid of one.
@@ -304,6 +312,13 @@ mod tests {
         assert_eq!(outings.facet(Note::Deadliest, &outing).text, deadliest);
         outing.tally.finds = 4;
         assert_eq!(outings.facet(Note::Finds, &outing).text, "The most found: 4 hidden things.");
+    }
+
+    #[test]
+    fn two_finds_of_one_name_are_one_name_in_the_list() {
+        let told = |text: &str| Told::from(text);
+        let names: Vec<String> = distinct(vec![told("the Herd Shadow"), told("the Herd Shadow"), told("the Cut Shelf")]).into_iter().map(|one| one.text).collect();
+        assert_eq!(names, ["the Herd Shadow", "the Cut Shelf"]);
     }
 
     /// The list of an outing that found several things names some of them, from its log; the figure alone is told where the log kept none.
