@@ -214,7 +214,7 @@ impl World {
             }
         }
         // Only what was begun before the time ran out is waited for: nobody outlives it by keeping busy.
-        if let Some(ends)=self.players[id.index()].activity.as_ref().filter(|activity|activity.started<self.time&&activity.ends>=self.time).map(|activity|activity.ends) {
+        if self.encounter_for(id).is_none()&&let Some(ends)=self.players[id.index()].activity.as_ref().filter(|activity|activity.started<self.time&&activity.ends>=self.time).map(|activity|activity.ends) {
             self.apply_condition_lasting(id,condition,1,ends.0-self.time.0);
             return true;
         }
@@ -251,6 +251,7 @@ impl World {
     /// nobody dressed). Whatever infection there was went with it. Returns the loss as a
     /// chronicle value.
     fn lose_limb(&mut self,id:PlayerId,part:u8,quality:u8)->i32 {
+        if self.encounter_part_destroyed(id,part) {self.end_infection(id,0);return i32::from(part);}
         self.tallies.note(crate::instrumentation::Stage::TreatmentLost,None,Err(crate::instrumentation::Reason::Late));
         self.end_infection(id,0);
         let mut gone=self.parts_below(part);gone.push(part);
@@ -269,6 +270,7 @@ impl World {
     /// told, then the death, with whoever of their company is by them as its witnesses
     /// and heirs. The company they leave is put in order as an episode's end would.
     fn medical_death(&mut self,id:PlayerId,told:ChronicleName,cause:DeathCause) {
+        self.encounter_medical_death(id);
         self.tallies.note(crate::instrumentation::Stage::TreatmentLost,None,Err(crate::instrumentation::Reason::Late));
         let location=self.players[id.index()].body.location;
         let by:Vec<PlayerId>=self.group_members(id).into_iter().filter(|member|self.players[member.index()].body.location==location).collect();

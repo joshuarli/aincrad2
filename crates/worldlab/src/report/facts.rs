@@ -65,6 +65,18 @@ impl Ctx<'_> {
         let kind=self.mention(Term::Fact(key.kind));
         said(kind,about)
     }
+    /// A chronicle's noun phrase comes from its telling template. Its argument links
+    /// use the world's words so removing markup preserves the plain sentence exactly.
+    pub(super) fn fact_told(&self,key:FactKey)->String {
+        let world=&self.saved.world;let def=&self.saved.content.facts[key.kind.index()];
+        let template=format!("fact-{}",def.name);
+        if world.told_word(&template).is_none() {return escape(&world.fact_words(key));}
+        let about:Vec<String>=def.args.iter().zip([key.a,key.b]).map(|(of,raw)|{
+            let words=of.domain().and_then(|domain|i32::try_from(raw).ok().and_then(|id|world.domain_words(domain,id))).unwrap_or_else(||raw.to_string());
+            match self.fact_part(*of,i64::from(raw)) {Some(Part::Thing(thing))=>self.mention_as(thing,&words),_=>escape(&words)}
+        }).collect();
+        self.say_html(&template,&[("{a}",about.first().cloned().unwrap_or_default()),("{b}",about.get(1).cloned().unwrap_or_default())])
+    }
     /// The same as plain words, for a title or a link's own name.
     pub(super) fn fact_name(&self,key:FactKey)->String {
         let about:Vec<String>=self.fact_about(key).into_iter().map(|part|self.plain(part)).collect();

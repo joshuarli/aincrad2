@@ -217,6 +217,7 @@ fn belief(view: &AgentView<'_>, content: &Content, name: FactName, a: u32, b: u3
 }
 
 
+pub fn safety_step(view:&Observation,content:&Content)->Option<LocationId> {routes::safety_step_view(&AgentView::from_observation(view),content)}
 pub fn travel_minutes(view: &Observation, content: &Content, target: LocationId) -> Option<u32> { travel_minutes_view(&AgentView::from_observation(view),content,target) }
 pub fn career_reasons(view: &Observation, content: &Content, career: CareerId) -> Vec<Reason> { career_reasons_view(&AgentView::from_observation(view),content,career) }
 pub fn goal_reasons(view: &Observation, content: &Content, goal: &GoalStatus) -> Vec<Reason> { goal_reasons_view(&AgentView::from_observation(view),content,goal) }

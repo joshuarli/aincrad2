@@ -1,9 +1,11 @@
-//! Shared global calibration controls. Edit CALIBRATION to tune the whole app.
+//! Shared global calibration controls and the baseline exported to complete profiles.
 //!
 //! Multipliers use thousandths: 500 is half, 1000 preserves authored values,
 //! and 1500 adds half. Exact policy overrides apply after multipliers; None keeps
 //! authored differences. Compilers bake effective values into fingerprinted packs.
 //! Runtime decisions and resolvers read those packs, including archived runs.
+
+pub mod profile;
 
 /// Logical provenance entry identifying the effective calibration and creature classes.
 pub const SOURCE_PATH:&str="@calibration/v1";
@@ -14,7 +16,8 @@ pub const STABILIZATION_TICKS:u32=120;
 
 macro_rules! multipliers {
     ($name:ident { $($field:ident),+ $(,)? }) => {
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+        #[serde(deny_unknown_fields)]
         pub struct $name { $(pub $field: u32,)+ }
         impl $name {
             pub const NEUTRAL: Self = Self { $($field: 1000,)+ };
@@ -48,8 +51,9 @@ macro_rules! tuning_overrides {
         /// Exact world tuning values, in the same units as the authored tuning block.
         /// HP overrides change the world health unit; use combat.player_vitality for
         /// combat survivability. Record caps and presentation weights are excluded.
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-        pub struct TuningOverrides { $(pub $field: Option<$ty>,)+ }
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+        #[serde(deny_unknown_fields)]
+        pub struct TuningOverrides { $(#[serde(deserialize_with = "profile::required_option")] pub $field: Option<$ty>,)+ }
         impl TuningOverrides {
             pub const NONE: Self = Self { $($field: None,)+ };
             fn write_identity(self, bytes: &mut Vec<u8>) {
@@ -132,10 +136,11 @@ tuning_overrides!(
  );
 
 /// Global boss entry asks. None preserves each boss's authored minimum.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct BossAsks {
-    pub floor_min_size: Option<u16>, pub floor_min_level: Option<u16>,
-    pub field_min_size: Option<u16>, pub field_min_level: Option<u16>,
+    #[serde(deserialize_with = "profile::required_option")] pub floor_min_size: Option<u16>, #[serde(deserialize_with = "profile::required_option")] pub floor_min_level: Option<u16>,
+    #[serde(deserialize_with = "profile::required_option")] pub field_min_size: Option<u16>, #[serde(deserialize_with = "profile::required_option")] pub field_min_level: Option<u16>,
 }
 impl BossAsks {
     fn write_identity(self, bytes: &mut Vec<u8>) {
@@ -147,21 +152,22 @@ impl BossAsks {
 
 /// Intrinsic flat accuracy bonuses apply to each creature of the category.
 /// Signed points add to accuracy; they do not multiply existing penalties.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct Accuracy { pub ordinary: i32, pub field_boss: i32, pub floor_boss: i32 }
 
 macro_rules! world_policy {
-    ($name:ident { $($field:ident: $ty:ty),* $(,)? }) => {
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-        pub struct $name { $(pub $field: Option<$ty>,)* }
-        impl $name {
+    ($name:ident $(<$lt:lifetime>)? { $($field:ident: $ty:ty),* $(,)? }) => {
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+        pub struct $name $(<$lt>)? { $(pub $field: Option<$ty>,)* }
+        impl $(<$lt>)? $name $(<$lt>)? {
             pub const NONE: Self = Self { $($field: None,)* };
             pub fn active(&self) -> bool { false $(|| self.$field.is_some())* }
             fn write_identity(&self, bytes: &mut Vec<u8>) {
                 $(match self.$field { None => bytes.push(0), Some(value) => {bytes.push(1);PolicyIdentity::policy_identity(value,bytes);} })*
             }
         }
-        impl Default for $name { fn default() -> Self { Self::NONE } }
+        impl $(<$lt>)? Default for $name $(<$lt>)? { fn default() -> Self { Self::NONE } }
     };
 }
 trait PolicyIdentity { fn policy_identity(self, bytes: &mut Vec<u8>); }
@@ -171,13 +177,13 @@ macro_rules! policy_integer_identity {
     })* };
 }
 policy_integer_identity!(u8, u16, u32, i8, i16);
-impl<T: PolicyIdentity + Copy + 'static, const N: usize> PolicyIdentity for [T; N] {
+impl<T: PolicyIdentity + Copy, const N: usize> PolicyIdentity for [T; N] {
     fn policy_identity(self, bytes: &mut Vec<u8>) {
         bytes.extend_from_slice(&(N as u64).to_le_bytes());
         for value in self { value.policy_identity(bytes); }
     }
 }
-impl<T: PolicyIdentity + Copy + 'static> PolicyIdentity for &'static [T] {
+impl<T: PolicyIdentity + Copy> PolicyIdentity for &[T] {
     fn policy_identity(self, bytes: &mut Vec<u8>) {
         bytes.extend_from_slice(&(self.len() as u64).to_le_bytes());
         for value in self { value.policy_identity(bytes); }
@@ -224,19 +230,19 @@ world_policy!(FarePolicy {
     drink_stress: u16,
 });
 
-world_policy!(HouseholdPolicy {
-    bed_comfort: &'static [u8],
-    bed_price: &'static [u16],
-    bed_rest: &'static [u16],
-    tenure_comfort_cap: &'static [u8],
-    tenure_places: &'static [u16],
+world_policy!(HouseholdPolicy<'a> {
+    bed_comfort: &'a [u8],
+    bed_price: &'a [u16],
+    bed_rest: &'a [u16],
+    tenure_comfort_cap: &'a [u8],
+    tenure_places: &'a [u16],
     places_stack: u16,
     places_stock: u16,
     places_parts: u8,
     places_remedy: u8,
-    storing_places: &'static [u16],
-    storing_per_grade: &'static [u16],
-    keeps_places: &'static [u16],
+    storing_places: &'a [u16],
+    storing_per_grade: &'a [u16],
+    keeps_places: &'a [u16],
     comfort_need: u8,
     badly_short: u8,
     night_minutes: u16,
@@ -251,10 +257,10 @@ world_policy!(HouseholdPolicy {
     heir_affinity: i16,
 });
 
-world_policy!(MaterialsRulesPolicy {
+world_policy!(MaterialsRulesPolicy<'a> {
     stock_spread: u16,
     stock_swing: u16,
-    game_grades: &'static [u16],
+    game_grades: &'a [u16],
     third_slot_level: u8,
     chest_notice: u16,
     lesson_minutes: u16,
@@ -395,19 +401,19 @@ world_policy!(PatronagePolicy {
     critic_curiosity: u16,
 });
 
-world_policy!(MedicinePolicy {
+world_policy!(MedicinePolicy<'a> {
     quality_hand: u8,
     quality_step: u8,
     quality_per_grade: u8,
-    place_points: &'static [i8],
+    place_points: &'a [i8],
     mends: [u16; 6],
     close_days: u8,
     chance: [u16; 6],
     rise: [u16; 6],
     severity: [u16; 3],
-    stage_throws_off: &'static [u16],
-    stage_cures_at: &'static [u8],
-    stage_fee: &'static [u16],
+    stage_throws_off: &'a [u16],
+    stage_cures_at: &'a [u8],
+    stage_fee: &'a [u16],
     poultice_cures: u8,
     rot_limb: u16,
     bleeding_out_minutes: u16,
@@ -468,12 +474,12 @@ world_policy!(ApothecaryPolicy {
     first_aid_devotion: u8,
 });
 
-world_policy!(NervePolicy {
+world_policy!(NervePolicy<'a> {
     support_fatigue:u16,
     gain_share: u16,
     shaken_morale: u16,
-    level_thresholds: &'static [u16],
-    standing_effect_amounts: &'static [i16],
+    level_thresholds: &'a [u16],
+    standing_effect_amounts: &'a [i16],
     hold_odds: u16,
     resolve_step: u16,
     reprieve_minutes: u16,
@@ -520,7 +526,7 @@ world_policy!(RelationshipsPolicy {
     cooldown_days: u8,
 });
 
-world_policy!(GuildsPolicy {
+world_policy!(GuildsPolicy<'a> {
     dismissal_cost:u32,
     registration_members: u8,
     registration_fame: u32,
@@ -536,19 +542,19 @@ world_policy!(GuildsPolicy {
     meeting_minutes: u16,
     backing_threshold: i16,
     prestige_shelter_penalty: u32,
-    level_members: &'static [u8],
-    level_officers: &'static [u8],
-    level_standards: &'static [u8],
-    level_works: &'static [u8],
-    level_prestige: &'static [u32],
-    level_fee: &'static [u32],
-    level_weekly: &'static [u32],
-    work_cost: &'static [u32],
-    work_upkeep: &'static [u32],
-    work_effect: &'static [i16],
-    standard_cost: &'static [u32],
-    standard_cooldown_days: &'static [u16],
-    standard_effect: &'static [i16],
+    level_members: &'a [u8],
+    level_officers: &'a [u8],
+    level_standards: &'a [u8],
+    level_works: &'a [u8],
+    level_prestige: &'a [u32],
+    level_fee: &'a [u32],
+    level_weekly: &'a [u32],
+    work_cost: &'a [u32],
+    work_upkeep: &'a [u32],
+    work_effect: &'a [i16],
+    standard_cost: &'a [u32],
+    standard_cooldown_days: &'a [u16],
+    standard_effect: &'a [i16],
 });
 
 world_policy!(DungeonPolicy {
@@ -560,8 +566,8 @@ world_policy!(DungeonPolicy {
     practice: u16,
 });
 
-world_policy!(LeisurePolicy {
-    strain: &'static [u16],
+world_policy!(LeisurePolicy<'a> {
+    strain: &'a [u16],
     grief_from: i16,
     grief_days: u8,
     grief_warmest: u16,
@@ -609,13 +615,13 @@ world_policy!(FightingPolicy {
     feared_danger_per_level: u16,
 });
 
-world_policy!(PopulationPolicy {
-    gender_weights: &'static [u16],
-    background_weights: &'static [u16],
-    weapon_type_weights: &'static [u16],
-    purchase_weights: &'static [u16],
-    starting_kit_quantities: &'static [u16],
-    temperament_ranges: &'static [[u16;3]],
+world_policy!(PopulationPolicy<'a> {
+    gender_weights: &'a [u16],
+    background_weights: &'a [u16],
+    weapon_type_weights: &'a [u16],
+    purchase_weights: &'a [u16],
+    starting_kit_quantities: &'a [u16],
+    temperament_ranges: &'a [[u16;3]],
 
     wallet: u32,
     friend_count: u16,
@@ -627,11 +633,11 @@ world_policy!(PopulationPolicy {
     flaw_level_two: u16,
 });
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
-pub struct WorldPolicies {
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize)]
+pub struct WorldPolicies<'a> {
     pub fare: FarePolicy,
-    pub household: HouseholdPolicy,
-    pub materials_rules: MaterialsRulesPolicy,
+    pub household: HouseholdPolicy<'a>,
+    pub materials_rules: MaterialsRulesPolicy<'a>,
     pub crime: CrimePolicy,
     pub violence: ViolencePolicy,
     pub renown: RenownPolicy,
@@ -639,19 +645,19 @@ pub struct WorldPolicies {
     pub whimsy: WhimsyPolicy,
     pub crafting: CraftingPolicy,
     pub counter: CounterPolicy,
-    pub medicine: MedicinePolicy,
+    pub medicine: MedicinePolicy<'a>,
     pub angling: AnglingPolicy,
     pub apothecary: ApothecaryPolicy,
-    pub nerve: NervePolicy,
+    pub nerve: NervePolicy<'a>,
     pub relationships: RelationshipsPolicy,
-    pub guilds: GuildsPolicy,
+    pub guilds: GuildsPolicy<'a>,
     pub dungeon: DungeonPolicy,
-    pub leisure: LeisurePolicy,
+    pub leisure: LeisurePolicy<'a>,
     pub fighting: FightingPolicy,
-    pub population: PopulationPolicy,
+    pub population: PopulationPolicy<'a>,
     pub patronage: PatronagePolicy,
 }
-impl WorldPolicies {
+impl<'a> WorldPolicies<'a> {
     pub const NONE: Self = Self {
         fare: FarePolicy::NONE,
         household: HouseholdPolicy::NONE,
@@ -700,8 +706,8 @@ impl WorldPolicies {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Calibration {
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Calibration<'a> {
     pub habits: Habits,
     pub trap_kinds: TrapKinds,
     pub dressings: Dressings,
@@ -711,7 +717,7 @@ pub struct Calibration {
     pub coordination: Coordination,
     pub world_physics: WorldPhysics,
     pub battle_physics: BattlePhysics,
-    pub curves: CurvePolicies,
+    pub curves: CurvePolicies<'a>,
     pub progression_tables: ProgressionTables,
     /// Lowest graded remedy potency, in multiplier thousandths.
     pub remedy_grade_floor: u16,
@@ -731,14 +737,14 @@ pub struct Calibration {
     pub difficulty: Difficulty,
     pub boss_asks: BossAsks,
     pub accuracy: Accuracy,
-    pub world_policy: WorldPolicies,
-    pub battle_policy: BattlePolicies,
+    pub world_policy: WorldPolicies<'a>,
+    pub battle_policy: BattlePolicies<'a>,
     pub tuning: TuningOverrides,
 }
 
 /// Neutral authored quantities and exact overrides. Packed mechanics without an
 /// authored source use the central defaults, so they have no second baseline.
-impl Default for Calibration {
+impl<'a> Default for Calibration<'a> {
     fn default() -> Self {
         Self {
             habits: Habits::NEUTRAL,
@@ -776,10 +782,10 @@ impl Default for Calibration {
     }
 }
 
-/// The single editing surface for global balance. Rates and counts use multiplier
+/// The default producer profile. Rates and counts use multiplier
 /// thousandths; durations use multiplier thousandths of authored minutes or days.
 /// Keep neutral values when comparing authored content with the same executable.
-pub const CALIBRATION: Calibration = Calibration {
+pub const CALIBRATION: Calibration<'static> = Calibration {
     habits: Habits {
         buildup: 1000,
         fade: 1000,
@@ -855,6 +861,7 @@ pub const CALIBRATION: Calibration = Calibration {
         keep_loss_weeks: 2,
         keep_sociability: 650,
         keep_guild_loyalty: 600,
+        battle_tick_millis: 1000,
     },
     battle_physics: BattlePhysics {
         narrow_melee_capacity: 2,
@@ -1124,7 +1131,7 @@ pub const CALIBRATION: Calibration = Calibration {
     },
 };
 
-impl Calibration {
+impl<'a> Calibration<'a> {
     pub fn identity_bytes(&self) -> Vec<u8> {
         let mut bytes = Vec::new();
         bytes.extend_from_slice(b"aincrad2-calibration-v1");
@@ -1166,19 +1173,31 @@ impl Calibration {
 /// Personal attachment to a community uses held leadership and posted prestige.
 /// Weights and the leadership multiplier use thousandths. Normalization scales
 /// give a name half of its asymptotic one-thousand-point influence; final utility is bounded.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct GuildCohesionScoring {
+    #[schemars(range(min = 0))]
     pub loyalty_weight: i32,
+    #[schemars(range(min = 0))]
     pub sociability_weight: i32,
+    #[schemars(range(min = 0))]
     pub pride_weight: i32,
+    #[schemars(range(min = 0))]
     pub leadership_weight: i32,
+    #[schemars(range(min = 0))]
     pub leader_fame_weight: i32,
+    #[schemars(range(min = 0))]
     pub standing_weight: i32,
+    #[schemars(range(min = 1))]
     pub prestige_scale: u32,
+    #[schemars(range(min = 1))]
     pub leader_fame_scale: u32,
+    #[schemars(range(min = 1, max = 32767))]
     pub maximum: i32,
     pub leader_resolve_multiplier: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub contribution_share: u16,
+    #[schemars(range(min = 0))]
     pub prestige_ambition_weight: i32,
 }
 impl GuildCohesionScoring {
@@ -1202,16 +1221,22 @@ impl GuildCohesionScoring {
 /// Materials favor things already in hand and promises already made. Housing
 /// favors obtaining a roof before improvements and storage. Remedy priorities
 /// favor survival before comfort and tidying.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct AgentScoring {
+    #[schemars(range(min = 0, max = 1000))]
     pub broken_weapon_attack_share: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub career_shock_margin_share: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub career_shock_reviews_share: u16,
     pub maker_spare_stock: u16,
     pub home_trade_weight: i32,
     pub home_quiet_weight: i32,
     pub home_company_weight: i32,
+    #[schemars(range(min = 0, max = 1000))]
     pub sleep_purchase_stress_share: u16,
+    #[schemars(range(min = 1))]
     pub guild_offer_days: u16,
     pub fish_sale_lots: u16,
     pub herb_sale_lots: u16,
@@ -1220,6 +1245,7 @@ pub struct AgentScoring {
     pub evening_drink_servings: u16,
     pub medic_herb_stock_multiple: u16,
     pub spare_bandage_minimum: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub herb_refill_share: u16,
     pub read_book_priority: i32,
     pub third_skill_slot_priority: i32,
@@ -1270,9 +1296,12 @@ pub struct AgentScoring {
     pub lesson_surplus_limit: u16,
     pub useful_book_loan_value: i32,
     pub unwanted_book_loan_value: i32,
+    #[schemars(range(min = 0, max = 1000))]
     pub quiet_home_boldness: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub information_reliability_midpoint: u16,
     pub danger_level_weight: i32,
+    #[schemars(range(min = 0, max = 1000))]
     pub sleeping_remedy_stress_share: u16,
     pub vengeance_nerve_level: u8,
     pub guild_attack_without_oath_value: i32,
@@ -1387,7 +1416,8 @@ impl AgentScoring {
 
 
 /// Combat doctrine utility coefficients applied to the subjective combat view.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct DoctrineScoring {
     pub heartened_damage_startup_weight: i32,
     pub tide_damage_startup_weight: i32,
@@ -1406,6 +1436,7 @@ pub struct DoctrineScoring {
     pub active_target_control: i32,
     pub incoming_threat_defense: i32,
     pub unthreatened_defense: i32,
+    #[schemars(range(min = 0, max = 1000))]
     pub defense_injury_share: u16,
     pub healing_injury_weight: i32,
     pub downed_ally_treatment: i32,
@@ -1413,6 +1444,7 @@ pub struct DoctrineScoring {
     pub engaged_mobility: i32,
     pub unengaged_mobility: i32,
     pub broken_morale_escape: i32,
+    #[schemars(range(min = 0, max = 1000))]
     pub escape_injury_share: u16,
     pub ordered_retreat_escape_bonus: i32,
     pub active_ally_support: i32,
@@ -1421,6 +1453,7 @@ pub struct DoctrineScoring {
     pub idle_work: i32,
     pub cautious_defense_baseline: u16,
     pub low_resource_cost_multiple: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub low_resource_utility_share: u16,
 }
 impl Default for DoctrineScoring { fn default() -> Self { CALIBRATION.doctrine_scoring } }
@@ -1467,7 +1500,7 @@ impl DoctrineScoring {
 
 impl PolicyIdentity for i32 {fn policy_identity(self,bytes:&mut Vec<u8>){bytes.extend_from_slice(&self.to_le_bytes());}}
 impl PolicyIdentity for bool {fn policy_identity(self,bytes:&mut Vec<u8>){bytes.push(u8::from(self));}}
-world_policy!(BattleRulesPolicy {
+world_policy!(BattleRulesPolicy<'a> {
     guild_scouts_watch: i32,
     guild_cover_share: i32,
     guild_rescue_upkeeps: u16,
@@ -1576,7 +1609,7 @@ world_policy!(BattleRulesPolicy {
     health_bands: u8,
     poise_reset: i32,
     downed_upkeeps: u16,
-    read_thresholds: &'static [i32],
+    read_thresholds: &'a [i32],
     flee_edge: i32,
     known_confidence: u8,
     opening_ticks: u32,
@@ -1620,12 +1653,12 @@ world_policy!(BridgePolicy {
     loot_claim: i32,
 });
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
-pub struct BattlePolicies {
-    pub rules: BattleRulesPolicy,
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize)]
+pub struct BattlePolicies<'a> {
+    pub rules: BattleRulesPolicy<'a>,
     pub bridge: BridgePolicy,
 }
-impl BattlePolicies {
+impl<'a> BattlePolicies<'a> {
     pub const NONE: Self = Self { rules: BattleRulesPolicy::NONE, bridge: BridgePolicy::NONE };
     fn write_identity(&self, bytes: &mut Vec<u8>) {
         self.rules.write_identity(bytes);
@@ -1637,35 +1670,35 @@ impl BattlePolicies {
 /// Complete point tables for named gameplay policies. Keys and values retain
 /// their authored units. None preserves the authored curve; selected tables
 /// must have strictly ascending input points and pass the same domain checks.
-#[derive(Clone,Copy,Debug,PartialEq,Eq,Default)]
-pub struct CurvePolicies {
-    pub longing_for_outside:Option<&'static [(i32,i32)]>,
-    pub at_home_here:Option<&'static [(i32,i32)]>,
-    pub armor_preparation_value: Option<&'static [(i32,i32)]>,
-    pub dungeon_caution_by_companions: Option<&'static [(i32,i32)]>,
-    pub friendship_eligibility: Option<&'static [(i32,i32)]>,
-    pub gossip_stake_by_relevance: Option<&'static [(i32,i32)]>,
-    pub gossip_worth_by_price: Option<&'static [(i32,i32)]>,
-    pub policy_potion_by_boldness: Option<&'static [(i32,i32)]>,
-    pub policy_retreat_by_boldness: Option<&'static [(i32,i32)]>,
-    pub policy_share_by_greed: Option<&'static [(i32,i32)]>,
-    pub policy_talk_by_sociability: Option<&'static [(i32,i32)]>,
-    pub proposal_commercial_by_greed: Option<&'static [(i32,i32)]>,
-    pub proposal_exchange_surplus: Option<&'static [(i32,i32)]>,
-    pub readiness_met: Option<&'static [(i32,i32)]>,
-    pub readiness_needed: Option<&'static [(i32,i32)]>,
-    pub risk_acceptance: Option<&'static [(i32,i32)]>,
-    pub risk_levels_by_boldness: Option<&'static [(i32,i32)]>,
-    pub slot_cost: Option<&'static [(i32,i32)]>,
-    pub specialist_interest: Option<&'static [(i32,i32)]>,
-    pub trust_factor: Option<&'static [(i32,i32)]>,
-    pub uncertainty_danger_by_travel_minutes: Option<&'static [(i32,i32)]>,
-    pub wallet_need: Option<&'static [(i32,i32)]>,
-    pub craft_practice_by_tier: Option<&'static [(i32,i32)]>,
-    pub craft_training_ceiling_by_tier: Option<&'static [(i32,i32)]>,
-    pub local_attention_strangers: Option<&'static [(i32,i32)]>,
+#[derive(Clone,Copy,Debug,PartialEq,Eq,Default,serde::Serialize)]
+pub struct CurvePolicies<'a> {
+    pub longing_for_outside:Option<&'a [(i32,i32)]>,
+    pub at_home_here:Option<&'a [(i32,i32)]>,
+    pub armor_preparation_value: Option<&'a [(i32,i32)]>,
+    pub dungeon_caution_by_companions: Option<&'a [(i32,i32)]>,
+    pub friendship_eligibility: Option<&'a [(i32,i32)]>,
+    pub gossip_stake_by_relevance: Option<&'a [(i32,i32)]>,
+    pub gossip_worth_by_price: Option<&'a [(i32,i32)]>,
+    pub policy_potion_by_boldness: Option<&'a [(i32,i32)]>,
+    pub policy_retreat_by_boldness: Option<&'a [(i32,i32)]>,
+    pub policy_share_by_greed: Option<&'a [(i32,i32)]>,
+    pub policy_talk_by_sociability: Option<&'a [(i32,i32)]>,
+    pub proposal_commercial_by_greed: Option<&'a [(i32,i32)]>,
+    pub proposal_exchange_surplus: Option<&'a [(i32,i32)]>,
+    pub readiness_met: Option<&'a [(i32,i32)]>,
+    pub readiness_needed: Option<&'a [(i32,i32)]>,
+    pub risk_acceptance: Option<&'a [(i32,i32)]>,
+    pub risk_levels_by_boldness: Option<&'a [(i32,i32)]>,
+    pub slot_cost: Option<&'a [(i32,i32)]>,
+    pub specialist_interest: Option<&'a [(i32,i32)]>,
+    pub trust_factor: Option<&'a [(i32,i32)]>,
+    pub uncertainty_danger_by_travel_minutes: Option<&'a [(i32,i32)]>,
+    pub wallet_need: Option<&'a [(i32,i32)]>,
+    pub craft_practice_by_tier: Option<&'a [(i32,i32)]>,
+    pub craft_training_ceiling_by_tier: Option<&'a [(i32,i32)]>,
+    pub local_attention_strangers: Option<&'a [(i32,i32)]>,
 }
-impl CurvePolicies {
+impl<'a> CurvePolicies<'a> {
     pub const NONE:Self=Self {
         longing_for_outside:None,
         at_home_here:None,
@@ -1725,12 +1758,13 @@ impl PolicyIdentity for (i32,i32) {fn policy_identity(self,bytes:&mut Vec<u8>){s
 
 /// XP shares follow the existing ordered danger and party-size rows. Rank
 /// thresholds follow the existing named rungs, retaining their labels and IDs.
-#[derive(Clone,Copy,Debug,PartialEq,Eq,Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct ProgressionTables {
-    pub danger_xp_shares: Option<[u16;7]>,
-    pub party_xp: Option<[u16;6]>,
-    pub skill_proficiency_ranks: Option<[i32;5]>,
-    pub temperament_levels: Option<[i32;5]>,
+    #[serde(deserialize_with = "profile::required_option")] pub danger_xp_shares: Option<[u16;7]>,
+    #[serde(deserialize_with = "profile::required_option")] pub party_xp: Option<[u16;6]>,
+    #[serde(deserialize_with = "profile::required_option")] pub skill_proficiency_ranks: Option<[i32;5]>,
+    #[serde(deserialize_with = "profile::required_option")] pub temperament_levels: Option<[i32;5]>,
 }
 impl ProgressionTables {
     pub const NONE:Self=Self {danger_xp_shares:None,party_xp:None,skill_proficiency_ranks:None,temperament_levels:None};
@@ -1741,33 +1775,52 @@ impl ProgressionTables {
 }
 
 /// Shared world prices, recovery, social policies, population and combat projections.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct WorldPhysics {
     /// Retail estimate in thousandths of sale value; may exceed 1000.
     pub fallback_retail_share: u16,
+    #[schemars(range(min = 1))]
     pub guild_combat_order_days: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub lifestyle_demotion_share: u16,
+    #[schemars(range(min = 1, max = 1000))]
     pub treatment_min_time_share: u16,
+    #[schemars(range(min = 1))]
     pub forage_grade_skill_divisor: u16,
+    #[schemars(range(min = 1))]
     pub forage_grade_jitter_span: u16,
     pub cultured_domains: u8,
     pub birth_flaw_draws: u8,
+    #[schemars(range(min = 1))]
     pub guild_missed_fee_downgrade: u8,
+    #[schemars(range(min = 0, max = 1000))]
     pub affair_denial_confidence_share: u16,
+    #[schemars(range(min = 1, max = 5))]
     pub rare_fish_success_grade: u8,
     /// Largest signed combat attribute adjustment granted by one world modifier source.
+    #[schemars(range(min = 0, max = 32767))]
     pub fight_attribute_step: u16,
     /// First dry day that withholds stress fade for dependence; at least one.
+    #[schemars(range(min = 1))]
     pub withdrawal_hold_after_days: u32,
+    #[schemars(range(min = 0, max = 4))]
     pub starting_tavern_talk: u8,
     pub gossip_partner_jitter_span: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub prior_friend_familiarity: u16,
+    #[schemars(range(min = -1000, max = 1000))]
     pub prior_friend_trust: i16,
+    #[schemars(range(min = -1000, max = 1000))]
     pub prior_friend_affinity: i16,
+    #[schemars(range(min = 0, max = 1000))]
     pub prior_friend_respect: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub guarded_sharing_secrecy: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub tool_turn_vitality_below: u16,
     pub tool_turn_min_foes: u16,
+    #[schemars(range(min = 1))]
     pub rejected_turn_wait_minutes: u16,
     /// A tavern's weekly rent to its town, in nights of the town's bunk.
     pub tavern_rent_nights: u16,
@@ -1803,6 +1856,9 @@ pub struct WorldPhysics {
     pub keep_sociability: u16,
     /// The loyalty from which a keeper who belongs to a guild gives the house to it.
     pub keep_guild_loyalty: u16,
+    /// Positive simulation milliseconds per battle tick, shared by every live encounter.
+    #[schemars(range(min = 1))]
+    pub battle_tick_millis: u16,
 }
 impl Default for WorldPhysics { fn default() -> Self { CALIBRATION.world_physics } }
 impl WorldPhysics {
@@ -1832,21 +1888,28 @@ impl WorldPhysics {
         bytes.extend_from_slice(&self.rejected_turn_wait_minutes.to_le_bytes());
         for value in [self.tavern_rent_nights, self.tavern_standing_start, self.tavern_standing_patron, self.tavern_standing_keeper, self.tavern_standing_event, self.tavern_standing_weight, self.tavern_walk_per_standing, self.keep_sociability, self.keep_guild_loyalty] { bytes.extend_from_slice(&value.to_le_bytes()); }
         bytes.extend_from_slice(&[self.tavern_regular_evenings, self.tavern_regulars, self.tab_nights, self.tab_days, self.tab_patrons, self.keep_reserve_weeks, self.keep_loss_weeks]);
+        bytes.extend_from_slice(&self.battle_tick_millis.to_le_bytes());
     }
 }
 
 
 
 /// Shared combat protection, escape sensitivity, stress thresholds and subjective injury estimates.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct BattlePhysics {
     /// Maximum admission of new melee targets on narrow ground. Movement
     /// interception keeps each body's authored capacity.
+    #[schemars(range(min = 1))]
     pub narrow_melee_capacity: u8,
+    #[schemars(range(min = 0, max = 1000))]
     pub armor_worn_protection_floor: u16,
     pub flee_fleet_weight: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub pressed_stress_vitality_below: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub wounded_integrity_estimate: u16,
+    #[schemars(range(min = 0, max = 1000))]
     pub crippled_integrity_estimate: u16,
 }
 impl Default for BattlePhysics { fn default() -> Self { CALIBRATION.battle_physics } }

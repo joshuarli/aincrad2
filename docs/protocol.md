@@ -663,3 +663,93 @@ pub struct Policy {
 
 This keeps "no protagonist exceptions" honest: the human has the same
 reflexes as everyone else, and controls them through the same verb set.
+
+## Live deterministic sessions
+
+The transport-free `a2-runtime::GameSession` is the live controller boundary.
+`World::advance_until_external` remains a legacy laboratory mode: it stops the
+whole world for one answer. Live sessions settle each decision immediately from
+the latest admitted intention or standing behavior, so a disconnected controller
+cannot stop other actors. Multiple actors retain independent opportunities.
+
+Hosts call `advance_through(SimInstant, work_budget)` with a permitted simulation
+horizon. One work unit is an input, world event, world decision, encounter
+admission, encounter occurrence, or encounter decision. Yielding never consumes
+simulation time. `SimInstant` encodes `{minute: u32, subminute_millis: u16}`;
+fractions must be below 60,000 and addition rejects overflow. Native input
+admission checks both input instants and nested plan expiries before recording
+the input or consuming its order. World calendars and activity durations remain
+integer minutes. A retained encounter uses the explicit
+world `battle_tick_millis` value, initially 1,000 milliseconds. Hosts own pacing:
+wall-clock changes and process outages supply no permission to advance.
+
+A `NormalizedInput` records `at`, strictly increasing ingress `order`, and
+`after`, the session's cumulative causal work ordinal assigned by authoritative
+ingress. Clients do not assign that ordinal. It retains the relative position of
+an input admitted after earlier events at the same instant. Virtual scenarios
+can assign future inputs with `after: 0`; replaying live input logs preserves
+their recorded ordinals. At an exact opportunity cutoff, an input assigned before
+its settlement can replace the intention. An input admitted after settlement
+cannot reopen it. Client timestamps do not resolve cutoff ties.
+
+`SessionInput` contains game authority, never credentials: take control, revoke
+control, replace a standing plan, submit a `Turn` for an opportunity, or pause the
+realm. Authority generations increase on takeover and revocation. Every queued
+turn is checked again at execution. `InputOutcome.stage` distinguishes scheduled
+intentions, applied inputs, rejected inputs, and superseded intentions. Applied
+turn reports retain ordinary resolver failures. Standing decisions and fallback
+reports are retained in the session's decision log as well.
+`InputOutcome.result` uses the external JSON tags `{"ok": null}` or
+`{"ok": TurnReport}` for success and `{"err": "reason"}` for rejection. Capitalized
+tags are rejected. Its Rust `Result` API and postcard variant indices remain unchanged.
+
+A standing plan has an expiry, activity categories, destination scope, exact
+permitted instant acts, named commitments, cumulative spending and per-item
+resource ceilings, combat policy, mode, and a positive wait/rest fallback.
+The modes are live intervention, authorized native autonomy over the same
+subjective observation, and seek safety using known places. At most five
+activity categories, 64 destinations, 32 instant acts, 32 commitments, and 64
+resource ceilings are permitted. Resource kinds cannot repeat. A plan cannot be
+replaced after its actor enters committed combat; a control revocation never
+cancels a launched attack.
+
+Bounded spending currently supports ordinary shop purchases, personal purse
+contributions and bounties, supported free instant acts, waits, lodging, travel,
+hunting, exploration, foraging, stalking, and boss/battle decisions. The quote
+uses the resolver's prices. Bulk, estate and food purchases, and other operations
+without a precise spending quote are rejected explicitly before mutation.
+Instant resource use and sales consume per-kind ceilings; live battles receive
+only the remaining authorized supplies, and carryover consumption advances the
+same cumulative ceilings. Failed instant acts consume no resource allowance.
+Plans grant no survival guarantee: observations and native autonomy stay
+subjective, while affordability and other world rules are checked on execution.
+
+A group leader needs an external member's current activity authorization before
+starting new travel or combat on that member's behalf. A boss attempt additionally
+requires the member's named raid-signup commitment. World admission reads a
+snapshotted permission projection; session restore checks it against the owning
+plans. Safe baseline behavior continues after authority or plan expiry.
+
+Session checkpoints bind the world and all future causal state: fine instant,
+causal ordinal, controls, authority generations, plans and cumulative ceilings,
+opportunities, future normalized inputs, queued intentions, encounter resource
+watermarks, pause state, and retained input/decision logs. `GameSession::digest`
+hashes this complete root. `World::hash` alone cannot establish session replay
+identity. Diagnostic resident-memory accounting includes collection capacity and
+nested command/plan buffers, with the world and immutable packs counted
+separately.
+
+Session checkpoint format is `2`. Older session checkpoints are rejected before
+world decoding. The format includes the typed owner of each retained encounter:
+a world episode or an agreed duel/assault. Both use the same engine snapshots,
+subjective choices, resource ceilings, and one-time carryover settlement. Player
+fights in live sessions never install the legacy global `Violence.pending` pause.
+An active engine owns its participants' combat stress and crossing tests. World
+events such as witnessing a death enter that engine as recorded, already-scaled
+stress boundaries at the current causal instant. Incremental publication cursors
+prevent terminal settlement from applying those changes twice. Owner bindings,
+pending boundaries, and publication cursors are checkpointed, including callbacks
+while an encounter frame is being published. Post-combat grief uses the ordinary
+world nerve rules after the engine relinquishes ownership.
+Seek-safety behavior uses the native agent's subjective route search, choosing the
+first step toward a known safe place even when recovery requires several hops.

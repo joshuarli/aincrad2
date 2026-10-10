@@ -122,7 +122,7 @@ impl Content {
         }
         if a2_base::fixed::ceil_div(i64::from(cohesion.maximum)*i64::from(cohesion.leader_resolve_multiplier),1000)>i64::from(i16::MAX) {return Err("guild leadership pressure exceeds signed standing".into());}
         if [cohesion.loyalty_weight,cohesion.sociability_weight,cohesion.pride_weight,cohesion.leadership_weight,cohesion.leader_fame_weight,cohesion.standing_weight,cohesion.prestige_ambition_weight].iter().any(|weight|*weight<0) {return Err("guild cohesion weights must be nonnegative".into());}
-        for (name,value) in [("guild combat order days",world.guild_combat_order_days),("forage grade skill divisor",world.forage_grade_skill_divisor),("forage grade jitter span",world.forage_grade_jitter_span),("guild offer days",agent.guild_offer_days),("rejected turn wait",world.rejected_turn_wait_minutes)] {if value==0 {return Err(format!("calibration {name} must be positive"));}}
+        for (name,value) in [("guild combat order days",world.guild_combat_order_days),("forage grade skill divisor",world.forage_grade_skill_divisor),("forage grade jitter span",world.forage_grade_jitter_span),("guild offer days",agent.guild_offer_days),("rejected turn wait",world.rejected_turn_wait_minutes),("battle tick milliseconds",world.battle_tick_millis)] {if value==0 {return Err(format!("calibration {name} must be positive"));}}
         if world.withdrawal_hold_after_days==0||world.guild_missed_fee_downgrade==0||!(1..=1000).contains(&world.treatment_min_time_share)||world.starting_tavern_talk>4||world.fight_attribute_step>i16::MAX as u16 {return Err("world calibration duration, treatment, talk or fight adjustment bounds are invalid".into());}
         grade("rare fish success",world.rare_fish_success_grade)?;
         if [world.prior_friend_trust,world.prior_friend_affinity].iter().any(|value|!(-1000..=1000).contains(value)) {return Err("prior friend standing exceeds -1000..=1000".into());}
@@ -341,6 +341,20 @@ mod tests {
         assert!(content.validate_integrity().unwrap_err().contains("modifier skill"));
         content.traits.clear();content.world_physics.forage_grade_skill_divisor=0;
         assert!(content.validate_integrity().unwrap_err().contains("forage grade skill divisor"));
+        assert!(Content::from_bytes(&content.to_bytes()).is_err());
+    }
+
+    #[test]
+    fn decoded_packs_require_positive_live_tick_policy_and_current_format() {
+        let mut content=Content::empty("tick policy");
+        for ticks in [1,1000,u16::MAX] {
+            content.world_physics.battle_tick_millis=ticks;
+            let decoded=Content::from_bytes(&content.to_bytes()).unwrap();
+            assert_eq!(decoded.world_physics.battle_tick_millis,ticks);
+        }
+        let mut old_format=content.to_bytes();old_format[4..8].copy_from_slice(&65u32.to_le_bytes());
+        assert!(matches!(Content::from_bytes(&old_format),Err(LoadError::Format {found:65,expected:66})));
+        content.world_physics.battle_tick_millis=0;
         assert!(Content::from_bytes(&content.to_bytes()).is_err());
     }
 

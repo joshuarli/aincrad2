@@ -98,7 +98,7 @@ pub(crate) fn quiet_release()->&'static a2_release::LoadedRelease {
     static RELEASE:OnceLock<a2_release::LoadedRelease>=OnceLock::new();
     RELEASE.get_or_init(|| {
         let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        let source=a2_cardinal::release::compile_release(a2_cardinal::release::BuildOptions {world:root.clone(),battle:root.clone(),narration:root,overlays:Vec::new(),players:Some(1),floors:None},&a2_release::EngineDescriptor::current()).unwrap();
+        let source=a2_cardinal::release::compile_release(a2_cardinal::release::BuildOptions {world:root.clone(),battle:root.clone(),narration:root,overlays:Vec::new(),players:Some(1),floors:None,calibration:None},&a2_release::EngineDescriptor::current()).unwrap();
         let pack=source.packs();let mut content=pack.content().as_ref().clone();content.population.count=0;content.population.cast=false;content.resolve_runtime().unwrap();
         let fingerprint=content.fingerprint();let mut story=pack.story().as_ref().clone();story.world_fingerprint=fingerprint;
         let mut codex=pack.codex().as_ref().clone();codex.world_fingerprint=fingerprint;let mut telling=pack.telling().as_ref().clone();telling.world_fingerprint=fingerprint;

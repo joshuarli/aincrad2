@@ -196,3 +196,57 @@ fn a_stress_response_does_not_execute_an_unowned_attack() {
     for player in &mut world.players {player.body.location=town;}
     assert!(!world.nerve_eligible(person,&row));
 }
+
+#[test]
+fn live_player_attack_retains_the_same_engine_across_every_occurrence() {
+    let mut world=world();world.live_encounters=true;world.queue.retain(|_,event|matches!(event,crate::state::EventKind::ConditionEnd {..}));evil(&mut world,PlayerId(0));
+    world.setup_external(PlayerId(0),0).unwrap();world.players[0].policy.fights=a2_protocol::FightMode::ByHand;
+    world.attack_player(PlayerId(0),PlayerId(1),AttackSituation::Evil).unwrap();
+    assert!(world.violence.pending.is_none(),"live violence never installs a global waiting fight");
+    assert!(world.pending_battle.is_none());assert_eq!(world.active_encounters.len(),1);
+    let id=world.active_encounters[0].id;
+    let setup=world.active_encounters[0].owner.setup().clone();
+    let expected=a2_battle::resolve(&world.battle,&setup,&mut a2_battle::Doctrine::new(&world.battle),a2_battle::Recorder::Log);
+    let content=world.content.clone();let battle=world.battle.clone();
+    while world.next_encounter_instant().is_some() {
+        let next=world.next_encounter_instant().unwrap();world.advance_encounters_through(next,1).unwrap();
+        world=World::restore(&content,&battle,&world.snapshot()).unwrap();
+    }
+    assert_eq!(world.violence.fights.len(),1);
+    let record=world.fights.iter().find(|record|record.episode==id.episode).unwrap();
+    assert_eq!(record.digest,expected.state_digest);assert_eq!(record.resolve(&battle,a2_battle::Recorder::Log).state_digest,expected.state_digest);
+    assert_eq!(world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="attacked-player").count(),1);
+    let settled=world.hash();assert_eq!(world.advance_encounters_through(world.time.plus_minutes(5).into(),1000).unwrap(),0);assert_eq!(world.hash(),settled);
+}
+
+#[test]
+fn two_live_duels_own_disjoint_bodies_and_do_not_block_an_unrelated_actor() {
+    let mut world=world_with_population(5);world.live_encounters=true;world.queue.retain(|_,event|matches!(event,crate::state::EventKind::ConditionEnd {..}));
+    for pair in [[PlayerId(0),PlayerId(1)],[PlayerId(2),PlayerId(3)]] {
+        let at=world.players[pair[0].index()].body.location;let window=Window {start:world.time,end:world.time.plus_minutes(60)};
+        world.propose_duel(pair[0],pair[1],DuelTerms::Half,false,at,&window,None).unwrap();
+        let id=CommitmentId(u32::try_from(world.standing.commitments.len()-1).unwrap());world.standing.commitments[id.index()].phase=CPhase::Open;world.settle_duel(id);
+    }
+    assert_eq!(world.active_encounters.len(),2);assert!(world.violence.pending.is_none());
+    let trader=PlayerId(4);let purse=world.players[trader.index()].wallet;
+    let (vendor,stock)=world.content.vendors.iter().find_map(|vendor|vendor.stock.iter().find(|stock|stock.price>0&&u32::from(stock.price)<=purse&&world.content.items[stock.item.index()].kind==a2_content::ItemKind::Consumable).map(|stock|(vendor.clone(),stock.clone()))).expect("an affordable shop remedy");
+    world.players[trader.index()].body.location=vendor.location;
+    let before=world.players[trader.index()].larder.pantry.iter().filter(|held|held.kind==stock.item).map(|held|u32::from(held.qty)).sum::<u32>();
+    let report=world.apply(trader,a2_protocol::Turn {acts:vec![a2_protocol::Act::Buy {vendor:vendor.id,item:stock.item,qty:1}],action:a2_protocol::Action::Wait {minutes:60}});
+    assert!(report.action_failure.is_none());assert!(report.act_failures.is_empty());assert!(world.players[trader.index()].wallet<purse);
+    let after=world.players[trader.index()].larder.pantry.iter().filter(|held|held.kind==stock.item).map(|held|u32::from(held.qty)).sum::<u32>();assert_eq!(after,before+1);
+    assert_eq!(world.active_encounters.iter().filter(|encounter|!encounter.settled).count(),2);
+    let mut unsliced=world.clone();unsliced.advance_encounters_through(world.time.plus_minutes(60).into(),u32::MAX).unwrap();
+    while world.next_encounter_instant().is_some() {let next=world.next_encounter_instant().unwrap();world.advance_encounters_through(next,1).unwrap();}
+    assert_eq!(world.snapshot(),unsliced.snapshot(),"batching preserves the complete PvP root");
+    assert_eq!(world.violence.fights.len(),2);assert!(world.players[4].activity.is_some());world.validate_invariants().unwrap();
+}
+
+#[test]
+fn a_live_attack_restores_bindings_when_the_attacker_has_the_higher_id() {
+    let mut world=world();world.live_encounters=true;evil(&mut world,PlayerId(1));
+    world.attack_player(PlayerId(1),PlayerId(0),AttackSituation::Evil).unwrap();
+    let attacker=world.encounter_owners[1].unwrap();let victim=world.encounter_owners[0].unwrap();assert_eq!(attacker.id,victim.id);assert_ne!(attacker.actor,victim.actor);
+    let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();assert_eq!(restored.snapshot(),world.snapshot());
+    assert_eq!(restored.active_encounters[0].participants[attacker.actor.index()],PlayerId(1));assert_eq!(restored.active_encounters[0].participants[victim.actor.index()],PlayerId(0));
+}
