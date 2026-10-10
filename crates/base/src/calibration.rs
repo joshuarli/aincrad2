@@ -16,7 +16,7 @@ pub const STABILIZATION_TICKS:u32=120;
 
 macro_rules! multipliers {
     ($name:ident { $($field:ident),+ $(,)? }) => {
-        #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
         #[serde(deny_unknown_fields)]
         pub struct $name { $(pub $field: u32,)+ }
         impl $name {
@@ -51,7 +51,7 @@ macro_rules! tuning_overrides {
         /// Exact world tuning values, in the same units as the authored tuning block.
         /// HP overrides change the world health unit; use combat.player_vitality for
         /// combat survivability. Record caps and presentation weights are excluded.
-        #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
         #[serde(deny_unknown_fields)]
         pub struct TuningOverrides { $(#[serde(deserialize_with = "profile::required_option")] pub $field: Option<$ty>,)+ }
         impl TuningOverrides {
@@ -136,7 +136,7 @@ tuning_overrides!(
  );
 
 /// Global boss entry asks. None preserves each boss's authored minimum.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BossAsks {
     #[serde(deserialize_with = "profile::required_option")] pub floor_min_size: Option<u16>, #[serde(deserialize_with = "profile::required_option")] pub floor_min_level: Option<u16>,
@@ -152,7 +152,7 @@ impl BossAsks {
 
 /// Intrinsic flat accuracy bonuses apply to each creature of the category.
 /// Signed points add to accuracy; they do not multiply existing penalties.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Accuracy { pub ordinary: i32, pub field_boss: i32, pub floor_boss: i32 }
 
@@ -1173,31 +1173,20 @@ impl<'a> Calibration<'a> {
 /// Personal attachment to a community uses held leadership and posted prestige.
 /// Weights and the leadership multiplier use thousandths. Normalization scales
 /// give a name half of its asymptotic one-thousand-point influence; final utility is bounded.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GuildCohesionScoring {
-    #[schemars(range(min = 0))]
     pub loyalty_weight: i32,
-    #[schemars(range(min = 0))]
     pub sociability_weight: i32,
-    #[schemars(range(min = 0))]
     pub pride_weight: i32,
-    #[schemars(range(min = 0))]
     pub leadership_weight: i32,
-    #[schemars(range(min = 0))]
     pub leader_fame_weight: i32,
-    #[schemars(range(min = 0))]
     pub standing_weight: i32,
-    #[schemars(range(min = 1))]
     pub prestige_scale: u32,
-    #[schemars(range(min = 1))]
     pub leader_fame_scale: u32,
-    #[schemars(range(min = 1, max = 32767))]
     pub maximum: i32,
     pub leader_resolve_multiplier: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub contribution_share: u16,
-    #[schemars(range(min = 0))]
     pub prestige_ambition_weight: i32,
 }
 impl GuildCohesionScoring {
@@ -1221,22 +1210,17 @@ impl GuildCohesionScoring {
 /// Materials favor things already in hand and promises already made. Housing
 /// favors obtaining a roof before improvements and storage. Remedy priorities
 /// favor survival before comfort and tidying.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AgentScoring {
-    #[schemars(range(min = 0, max = 1000))]
     pub broken_weapon_attack_share: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub career_shock_margin_share: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub career_shock_reviews_share: u16,
     pub maker_spare_stock: u16,
     pub home_trade_weight: i32,
     pub home_quiet_weight: i32,
     pub home_company_weight: i32,
-    #[schemars(range(min = 0, max = 1000))]
     pub sleep_purchase_stress_share: u16,
-    #[schemars(range(min = 1))]
     pub guild_offer_days: u16,
     pub fish_sale_lots: u16,
     pub herb_sale_lots: u16,
@@ -1245,7 +1229,6 @@ pub struct AgentScoring {
     pub evening_drink_servings: u16,
     pub medic_herb_stock_multiple: u16,
     pub spare_bandage_minimum: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub herb_refill_share: u16,
     pub read_book_priority: i32,
     pub third_skill_slot_priority: i32,
@@ -1296,12 +1279,9 @@ pub struct AgentScoring {
     pub lesson_surplus_limit: u16,
     pub useful_book_loan_value: i32,
     pub unwanted_book_loan_value: i32,
-    #[schemars(range(min = 0, max = 1000))]
     pub quiet_home_boldness: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub information_reliability_midpoint: u16,
     pub danger_level_weight: i32,
-    #[schemars(range(min = 0, max = 1000))]
     pub sleeping_remedy_stress_share: u16,
     pub vengeance_nerve_level: u8,
     pub guild_attack_without_oath_value: i32,
@@ -1416,7 +1396,7 @@ impl AgentScoring {
 
 
 /// Combat doctrine utility coefficients applied to the subjective combat view.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DoctrineScoring {
     pub heartened_damage_startup_weight: i32,
@@ -1436,7 +1416,6 @@ pub struct DoctrineScoring {
     pub active_target_control: i32,
     pub incoming_threat_defense: i32,
     pub unthreatened_defense: i32,
-    #[schemars(range(min = 0, max = 1000))]
     pub defense_injury_share: u16,
     pub healing_injury_weight: i32,
     pub downed_ally_treatment: i32,
@@ -1444,7 +1423,6 @@ pub struct DoctrineScoring {
     pub engaged_mobility: i32,
     pub unengaged_mobility: i32,
     pub broken_morale_escape: i32,
-    #[schemars(range(min = 0, max = 1000))]
     pub escape_injury_share: u16,
     pub ordered_retreat_escape_bonus: i32,
     pub active_ally_support: i32,
@@ -1453,7 +1431,6 @@ pub struct DoctrineScoring {
     pub idle_work: i32,
     pub cautious_defense_baseline: u16,
     pub low_resource_cost_multiple: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub low_resource_utility_share: u16,
 }
 impl Default for DoctrineScoring { fn default() -> Self { CALIBRATION.doctrine_scoring } }
@@ -1758,7 +1735,7 @@ impl PolicyIdentity for (i32,i32) {fn policy_identity(self,bytes:&mut Vec<u8>){s
 
 /// XP shares follow the existing ordered danger and party-size rows. Rank
 /// thresholds follow the existing named rungs, retaining their labels and IDs.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProgressionTables {
     #[serde(deserialize_with = "profile::required_option")] pub danger_xp_shares: Option<[u16;7]>,
@@ -1775,52 +1752,34 @@ impl ProgressionTables {
 }
 
 /// Shared world prices, recovery, social policies, population and combat projections.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WorldPhysics {
     /// Retail estimate in thousandths of sale value; may exceed 1000.
     pub fallback_retail_share: u16,
-    #[schemars(range(min = 1))]
     pub guild_combat_order_days: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub lifestyle_demotion_share: u16,
-    #[schemars(range(min = 1, max = 1000))]
     pub treatment_min_time_share: u16,
-    #[schemars(range(min = 1))]
     pub forage_grade_skill_divisor: u16,
-    #[schemars(range(min = 1))]
     pub forage_grade_jitter_span: u16,
     pub cultured_domains: u8,
     pub birth_flaw_draws: u8,
-    #[schemars(range(min = 1))]
     pub guild_missed_fee_downgrade: u8,
-    #[schemars(range(min = 0, max = 1000))]
     pub affair_denial_confidence_share: u16,
-    #[schemars(range(min = 1, max = 5))]
     pub rare_fish_success_grade: u8,
     /// Largest signed combat attribute adjustment granted by one world modifier source.
-    #[schemars(range(min = 0, max = 32767))]
     pub fight_attribute_step: u16,
     /// First dry day that withholds stress fade for dependence; at least one.
-    #[schemars(range(min = 1))]
     pub withdrawal_hold_after_days: u32,
-    #[schemars(range(min = 0, max = 4))]
     pub starting_tavern_talk: u8,
     pub gossip_partner_jitter_span: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub prior_friend_familiarity: u16,
-    #[schemars(range(min = -1000, max = 1000))]
     pub prior_friend_trust: i16,
-    #[schemars(range(min = -1000, max = 1000))]
     pub prior_friend_affinity: i16,
-    #[schemars(range(min = 0, max = 1000))]
     pub prior_friend_respect: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub guarded_sharing_secrecy: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub tool_turn_vitality_below: u16,
     pub tool_turn_min_foes: u16,
-    #[schemars(range(min = 1))]
     pub rejected_turn_wait_minutes: u16,
     /// A tavern's weekly rent to its town, in nights of the town's bunk.
     pub tavern_rent_nights: u16,
@@ -1857,7 +1816,6 @@ pub struct WorldPhysics {
     /// The loyalty from which a keeper who belongs to a guild gives the house to it.
     pub keep_guild_loyalty: u16,
     /// Positive simulation milliseconds per battle tick, shared by every live encounter.
-    #[schemars(range(min = 1))]
     pub battle_tick_millis: u16,
 }
 impl Default for WorldPhysics { fn default() -> Self { CALIBRATION.world_physics } }
@@ -1895,21 +1853,16 @@ impl WorldPhysics {
 
 
 /// Shared combat protection, escape sensitivity, stress thresholds and subjective injury estimates.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BattlePhysics {
     /// Maximum admission of new melee targets on narrow ground. Movement
     /// interception keeps each body's authored capacity.
-    #[schemars(range(min = 1))]
     pub narrow_melee_capacity: u8,
-    #[schemars(range(min = 0, max = 1000))]
     pub armor_worn_protection_floor: u16,
     pub flee_fleet_weight: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub pressed_stress_vitality_below: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub wounded_integrity_estimate: u16,
-    #[schemars(range(min = 0, max = 1000))]
     pub crippled_integrity_estimate: u16,
 }
 impl Default for BattlePhysics { fn default() -> Self { CALIBRATION.battle_physics } }

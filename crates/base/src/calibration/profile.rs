@@ -1,7 +1,6 @@
 //! Complete owned calibration controls; compiler views borrow table storage.
 use super::*;
 use serde::{Deserialize, Serialize};
-use schemars::JsonSchema;
 
 pub(crate) fn required_option<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(d: D) -> Result<Option<T>, D::Error> { Option::deserialize(d) }
 
@@ -19,7 +18,7 @@ macro_rules! own_field {
 }
 macro_rules! owned_section {
     ($owned:ident => $borrowed:ty, $constructor:ident { $( $(#[$attribute:meta])* $field:ident: $ty:ty => $conversion:ident),* $(,)? }) => {
-        #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+        #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
         #[serde(deny_unknown_fields)]
         pub struct $owned { $( $(#[$attribute])* pub $field: $ty,)* }
         impl $owned {
@@ -699,7 +698,7 @@ owned_section!(CalibrationControls => super::Calibration<'_>, Calibration {
     battle_physics: BattlePhysics => copy,
     curves: CurvePoliciesControls => section,
     progression_tables: ProgressionTables => copy,
-    #[schemars(range(min = 0, max = 1000))] remedy_grade_floor: u16 => copy,
+    remedy_grade_floor: u16 => copy,
     agent_scoring: AgentScoring => copy,
     doctrine_scoring: DoctrineScoring => copy,
     pacing: Pacing => copy,
@@ -723,7 +722,7 @@ owned_section!(CalibrationControls => super::Calibration<'_>, Calibration {
 
 /// A profile supplies every control explicitly. A null override preserves the
 /// authored value; it never requests a newer compiler default.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CalibrationProfile {
     pub format: u32,
