@@ -409,7 +409,11 @@ hall.
 
 The report's *Bands and guilds* section lists each band with its founding, roster and
 leader, purse, dues, loot policy, store address, stored goods, end and history.
-`worldlab guilds <RUN>` prints each group's name, size, purse and history. Every
+`worldlab guilds <RUN>` prints each group's name, size, purse and history. A band's
+name is unique in its world: the founding draws a name from the bank (`names`, keyed
+by the band and its founder) and counts the bands that took it before; the first bears
+it alone and each later one adds an epithet from `epithets` in `bands.kdl`, with a
+number once those are used up (`BandRules::title`). Every
 guild event has a typed schema in the common recorder; a departure caused by a nerve
 break carries that break's receipt as its cause.
 

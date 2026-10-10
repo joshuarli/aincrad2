@@ -55,5 +55,5 @@ pub fn page(world:&World,id:GroupId)->GuildPage {
         let event=&world.chronicle[event.index()];let name=&world.content.chronicle_kinds[event.kind.index()].name;
         matches!(name.as_str(),"guild-plot-sounded"|"guild-plot-backed"|"guild-vote-cast"|"guild-leader-deposed"|"guild-schism-founded"|"guild-betrayed").then(||GuildPlotPage {event:event.id,at:event.time,kind:name.clone(),people:event.actors.clone()})
     }).collect();
-    GuildPage {group:id,name:world.content.bands.names[group.name.index()].clone(),level:state.level,prestige:state.prestige,purse:group.purse,leader:group.leader,rule:state.rule,officers:state.officers.clone(),squads:state.squads.clone(),halls:state.halls.clone(),works:state.works.clone(),standards:state.standards.clone(),commands:state.combat_commands.clone(),aim:state.aim.clone(),stances:state.stances.clone(),members,plots,events:history.events,red:state.red}
+    GuildPage {group:id,name:group.title(&world.content.bands),level:state.level,prestige:state.prestige,purse:group.purse,leader:group.leader,rule:state.rule,officers:state.officers.clone(),squads:state.squads.clone(),halls:state.halls.clone(),works:state.works.clone(),standards:state.standards.clone(),commands:state.combat_commands.clone(),aim:state.aim.clone(),stances:state.stances.clone(),members,plots,events:history.events,red:state.red}
 }

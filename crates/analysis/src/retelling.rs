@@ -83,7 +83,7 @@ fn departed_in_death(world: &World, event: &ChronicleEvent) -> Option<String> {
     if event.second != Some(i32::try_from(death).expect("a departure code fits")) { return None; }
     let member = event.actors.first()?;
     let company = world.groups.get(usize::try_from(event.value).ok()?)?;
-    Some(filled(template(world, "group-left-death")?, &[("{member}", world.player_name(*member).to_owned()), ("{company}", world.content.bands.names[company.name.index()].clone())]))
+    Some(filled(template(world, "group-left-death")?, &[("{member}", world.player_name(*member).to_owned()), ("{company}", company.title(&world.content.bands))]))
 }
 
 #[cfg(test)]

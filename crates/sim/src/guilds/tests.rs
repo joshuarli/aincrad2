@@ -1,7 +1,7 @@
 use super::*;
 pub(crate) fn world()->World {
     let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Third".into());
-    content.bands=a2_content::BandRules {loot:GroupLoot::ByTurn,names:vec!["Company".into()],dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
+    content.bands=a2_content::BandRules {loot:GroupLoot::ByTurn,names:vec!["Company".into()],epithets:vec!["of the Mill".into(),"of the Well".into()],dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
     for name in ["band-founded","group-joined","group-left","group-dues","group-dues-broken","group-policy-changed","purse-given","purse-paid","group-stored","group-taken","group-loot-carried","group-loot-changed","group-dissolved"] {
         content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:450,schema:crate::tests::shipped_schema(name),consequences:Vec::new(),magnitude_curve:None});
     }
@@ -145,4 +145,16 @@ fn the_last_departure_returns_the_purse_and_leaves_store_items_at_the_address() 
     assert_eq!(world.players[0].wallet,wallet+20);assert_eq!(world.items[item.index()].owner,ItemOwner::Location(world.groups[0].address));
     assert_eq!(world.groups[0].purse,0);assert!(world.groups[0].store.is_empty()&&world.groups[0].ledger.is_empty());
     assert!(world.groups[0].dissolved.is_some());world.validate_invariants().unwrap();
+}
+#[test]
+fn bands_drawn_to_one_name_are_founded_with_titles_no_other_band_holds() {
+    // The fixture's bank holds a single name, so every band draws the same one.
+    let mut world=world();
+    for _ in 0..4 {
+        accept(&mut world,PlayerId(0),PlayerId(1));
+        world.leave_group(PlayerId(0),GroupLeaveReason::Company).unwrap();world.leave_group(PlayerId(1),GroupLeaveReason::Company).unwrap();
+    }
+    let titles:Vec<String>=world.groups.iter().map(|group|group.title(&world.content.bands)).collect();
+    assert_eq!(titles,["Company","Company of the Mill","Company of the Well","Company of the Mill 2"].map(str::to_owned).to_vec());
+    world.validate_invariants().unwrap();
 }
