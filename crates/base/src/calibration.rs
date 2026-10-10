@@ -1899,3 +1899,38 @@ impl BattlePhysics {
         bytes.extend_from_slice(&self.crippled_integrity_estimate.to_le_bytes());
     }
 }
+
+/// How history is grouped into stories and how much of each is shown. These shape only what a reader is told: the
+/// simulation never reads them and no pack stores them, so retuning one never moves a world's fingerprint.
+pub mod storytelling {
+    /// Two events of one outing at one place, or a cause and its effect at one place, belong to one scene when they
+    /// are no further apart than this many minutes.
+    pub const SCENE_MINUTES: u32 = 120;
+    /// What follows a death (grief, wakes, an inherited home, loot) is told with the death when it comes within this many days.
+    pub const AFTERMATH_DAYS: u32 = 3;
+    /// Events resting on one promise belong to one scene when no further apart than this many days.
+    pub const PROMISE_DAYS: u32 = 1;
+    /// Scenes about the same two people and the same kind of thing are one story when no further apart than this many days.
+    pub const PAIR_DAYS: u32 = 14;
+    /// Scenes about the same person and the same kind of thing are one story when no further apart than this many days.
+    pub const PERSON_DAYS: u32 = 3;
+    /// Scenes at the same place of the same kind of march are one story when no further apart than this many days.
+    pub const PLACE_DAYS: u32 = 21;
+    /// An event with more people than this is joined to others only through its first actors, so a crowd does not tie a town together.
+    pub const SCENE_ACTORS: usize = 6;
+    /// The most events one scene gathers before what would join it is left to stand alone.
+    pub const SCENE_EVENTS: usize = 400;
+    /// The most scenes one story gathers.
+    pub const STORY_SCENES: usize = 40;
+    /// The dated lines a story card shows before the rest wait behind a count.
+    pub const BEATS_SHOWN: usize = 5;
+    /// Stories a tab tells in full, and how many of them may be of one telling family.
+    pub const STORIES_SHOWN: usize = 8;
+    pub const STORIES_A_FAMILY: usize = 2;
+    /// Deaths of a tab told in full; the rest are one row each on the Monument.
+    pub const DEATHS_IN_FULL: usize = 3;
+    /// A roster of more names than this is its first names and "N others".
+    pub const ROSTER_SHOWN: usize = 3;
+    /// A story's worth: its best this many lines in full and the rest by a quarter.
+    pub const SCORED_IN_FULL: usize = 6;
+}

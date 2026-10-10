@@ -31,7 +31,7 @@ pub mod notability;
 pub mod verdicts;
 pub mod outings;
 pub mod aftermath;
-pub mod threads;
+pub mod episodes;
 pub mod things;
 pub mod timeline;
 pub mod ties;
