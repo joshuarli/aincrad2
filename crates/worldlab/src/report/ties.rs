@@ -6,7 +6,8 @@ use minijinja::{context,Value};
 use super::assets::html;
 use a2_analysis::expeditions::{self,Line};
 use a2_analysis::tie_tales::{Arc,TieTale,TieTeller};
-use a2_analysis::ties::{self,Company,Ended,Household,Leaving,RaidCompany,RaidOutcome,Sort,Tie,Ties};
+use a2_analysis::tie_tales::CompanyTeller;
+use a2_analysis::ties::{self,Company,Household,Leaving,RaidCompany,RaidOutcome,Sort,Tie,Ties};
 use a2_base::ids::{DwellingId,EventId,FightId,LocationId,PlayerId,RaidId};
 use a2_base::SimTime;
 use a2_content::runtime::{ChronicleName,ScaleName};
@@ -180,13 +181,14 @@ impl<'a> Ctx<'a> {
         self.assets.render("ties-of.html",context! {marriage=>married,ties=>told,ego=>self.ego(id,&mattered),others=>if by_sight>0 {self.say_plain("tie-others",&[("{count}",by_sight.to_string())])} else {String::new()},groups=>of.rows()})
     }
 
-    fn ended_said(&self,company:&Company)->String {
-        match company.ended {
-            Ended::Together=>self.say_html("company-ended-together",&[("{when}",self.moment.when().to_string())]),
-            Ended::Died {who,at}=>self.say_html("company-ended-died",&[("{who}",self.mention(Ref::Player(who))),("{day}",at.day().to_string())]),
-            Ended::Left {who,at,..}=>self.say_html("company-ended-left",&[("{who}",self.mention(Ref::Player(who))),("{day}",at.day().to_string())]),
-            Ended::Apart=>self.say_html("company-ended-apart",&[("{day}",company.last.day().to_string())]),
-        }
+    /// How their hunting stopped, where a death, a recorded wrong or still being together says so.
+    fn ended_said(&self,company:&Company)->Option<String> {
+        CompanyTeller::new(&self.saved.world,&self.saved.content).ended(company).map(|told|self.told(&told.text,&told.mentions))
+    }
+    /// What the record holds of a company: its hunts, who steadied whom, dates kept, a wedding, heirs named.
+    fn company_record(&self,company:&Company)->String {
+        let told=CompanyTeller::new(&self.saved.world,&self.saved.content).tell(company);
+        self.told(&told.text,&told.mentions)
     }
     /// A company's account in a sentence: when it began hunting together and when it last did.
     fn company_said(&self,company:&Company,people:String)->String {
@@ -197,11 +199,12 @@ impl<'a> Ctx<'a> {
         let company=self.company(first_hunt);let saved=self.saved;
         let span=days(company.first.day(),company.last.day());
         let tip=format!("{} hunts together, {span} · {} fights won",company.hunts.len(),company.wins);
-        let lede=self.company_said(company,self.people(&company.members));
+        let lede=format!("{} {}",self.company_said(company,self.people(&company.members)),self.company_record(company));
         let state=|id:&PlayerId|{let player=&saved.world.players[id.index()];self.meta(self.mention(Ref::Player(*id)),match player.life {Life::Alive=>format!("level {}",player.body.level),Life::Dead {at,..}=>format!("died day {}",at.day())})};
         let mut facts=Facts::default().add("Who",company.members.iter().map(state).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets)))
             .add("Where",company.grounds.iter().map(|(place,count)|format!("{} ×{count}",self.mention(Ref::Location(*place)))).collect::<Vec<_>>().join(" · "))
-            .add("How it ended",self.ended_said(company));
+        ;
+        if let Some(ended)=self.ended_said(company) {facts=facts.add("How it ended",ended);}
         // The same people in other rosters: a company that took one more on, or went on without one.
         let near:Vec<String>=self.groups().companies.iter().filter(|other|other.hunts[0]!=first_hunt&&other.members.iter().filter(|member|company.members.contains(member)).count()>=2).map(|other|self.meta(self.mention(Ref::company(other)),format!("({} hunts, {})",other.hunts.len(),days(other.first.day(),other.last.day())))).collect();
         if !near.is_empty() {facts=facts.add("Rosters that share two of them",near.join(&crate::report::presentation::line_break(self.assets)));}
@@ -352,7 +355,11 @@ impl<'a> Ctx<'a> {
         let row=|when:String,told:String|context! {when,told=>html(told)};
         let mut lists=Vec::new();
         if !groups.companies.is_empty() {
-            let rows:Vec<_>=groups.companies.iter().take(LISTED).map(|company|row(capital_days(company.first.day(),company.last.day()),self.say_html(if company.first.day()==company.last.day() {"company-row-one-day"} else {"company-row"},&[("{roster}",self.mention(Ref::company(company))),("{first}",company.first.day().to_string()),("{last}",company.last.day().to_string())]))).collect();
+            let teller=CompanyTeller::new(&self.saved.world,&self.saved.content);
+            let rows:Vec<_>=groups.companies.iter().take(LISTED).map(|company|{
+                let told=teller.row(company);
+                row(capital_days(company.first.day(),company.last.day()),format!("{} {}",self.told(&told.text,&[]),self.mention_as(Ref::company(company),&self.say_plain("company-open",&[]))))
+            }).collect();
             lists.push(context! {title=>"Hunting parties",rows,more=>groups.companies.len().saturating_sub(LISTED)});
         }
         if !groups.households.is_empty() {

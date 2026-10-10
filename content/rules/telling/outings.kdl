@@ -62,8 +62,8 @@ template "outing-beat-turned-trapped" { text "a trap was sprung on them" }
 template "outing-beat-turned-nerve" { text "nerve gave out" }
 template "outing-beat-nothing" { text "nothing came of it" }
 
-template "outing-triumph" { text "Went out {how}{purpose} and brought down the boss in {where}." }
-template "outing-triumph-2" { text "{where} fell to them: {how}{purpose}, and {beat}." }
+template "outing-triumph" { text "Went out {how}{purpose}, and brought down the boss in {where}." }
+template "outing-triumph-2" { text "In {where}, {beat}: out {how}{purpose}." }
 template "outing-triumph-3" { text "A triumph in {where}, going {how}{purpose}: {beat}." }
 
 template "outing-good-day" { text "A good day {how}{purpose}, as far as {where}: {beat}{cost}." }
@@ -87,7 +87,7 @@ template "outing-disaster-2" { text "{where} took its price, {how}{purpose}: {be
 template "outing-disaster-3" { text "A day to forget {how}{purpose} at {where}; {beat}." }
 
 template "outing-wasted" { text "Turned back at {where}, out {how}{purpose}: {beat}, and nothing gained." }
-template "outing-wasted-2" { text "Got as far as {where} {how}{purpose}, and {beat}; they went home with nothing." }
+template "outing-wasted-2" { text "Out {how}{purpose}, they got as far as {where}, and {beat}; they went home with nothing." }
 template "outing-wasted-3" { text "A wasted walk {how}{purpose}: {beat} at {where}." }
 
 template "outing-uneventful" { text "Out {how}{purpose}, as far as {where}: {beat}." }

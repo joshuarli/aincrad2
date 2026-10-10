@@ -90,7 +90,7 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
             assert!(unlinked(sheet).contains(&if from==to {format!(" hunted in one party on day {from}.")} else {format!(" began hunting in one party on day {from} and last hunted together on day {to}.")}),"{}",unlinked(sheet));
             let who=sheet.split("<dt>Who</dt>").nth(1).unwrap().split("</dd>").next().unwrap();
             assert_eq!(opened(who),company.members.iter().map(|member|Ref::Player(*member).key()).collect::<Vec<_>>());
-            assert!(sheet.contains("<dt>How it ended</dt>"));
+            assert_eq!(sheet.contains("<dt>How it ended</dt>"),company.ended!=ties::Ended::Apart,"a company stopped by nothing recorded has no end to tell");
         }
         for home in &homes {
             if !has_entry(html,tab,&Ref::Household(home.dwelling).key()) {continue;}

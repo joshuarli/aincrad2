@@ -44,7 +44,7 @@ pub fn acquaintances(world:&World,from:PlayerId)->usize {standings(world,from).i
 
 /// One kind of thing that passed between two people, as the one whose tie it is lived it.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
-pub enum Bond {Befriended,HuntedWith,SavedBy,Saved,LeftBehindBy,LeftBehind,Traded,SoldKnowledgeTo,BoughtKnowledgeFrom,KeptWordTo,WordKeptBy,BrokeWordTo,WordBrokenBy,TurnedAway,TurnedAwayBy,MovedInWith,JoinedBy,MovedOutOn,LeftBy,Mourned,MournedBy,Tended,TendedBy,MisledBy,Misled,KeptCompany,Taught,TaughtBy,NamedHeir,NamedHeirBy,InheritedFrom,LeftTo}
+pub enum Bond {Befriended,HuntedWith,SavedBy,Saved,LeftBehindBy,LeftBehind,Traded,SoldKnowledgeTo,BoughtKnowledgeFrom,KeptWordTo,WordKeptBy,BrokeWordTo,WordBrokenBy,TurnedAway,TurnedAwayBy,MovedInWith,JoinedBy,MovedOutOn,LeftBy,Mourned,MournedBy,Tended,TendedBy,MisledBy,Misled,KeptCompany,Taught,TaughtBy,NamedHeir,NamedHeirBy,InheritedFrom,LeftTo,Wed,Intimate,DateKept,Steadied,SteadiedBy}
 /// What sort of tie a bond makes, for a drawing that tells sorts apart.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
 pub enum Sort {Warm,Party,House,Trade,Harm,Loss}
@@ -61,43 +61,45 @@ impl Bond {
             Self::JoinedBy=>"joined-by",Self::MovedOutOn=>"moved-out-on",Self::LeftBy=>"left-by",Self::Mourned=>"mourned",Self::MournedBy=>"mourned-by",Self::Tended=>"tended",Self::TendedBy=>"tended-by",
             Self::MisledBy=>"misled-by",Self::Misled=>"misled",Self::KeptCompany=>"kept-company",Self::Taught=>"taught",Self::TaughtBy=>"taught-by",Self::NamedHeir=>"named-heir",
             Self::NamedHeirBy=>"named-heir-by",Self::InheritedFrom=>"inherited-from",Self::LeftTo=>"left-to",
+            Self::Wed=>"wed",Self::Intimate=>"intimate",Self::DateKept=>"date-kept",Self::Steadied=>"steadied",Self::SteadiedBy=>"steadied-by",
         }
     }
-    /// The same act as the other party lived it: every act is one of sixteen, seen from either side.
+    /// The same act as the other party lived it: every act is seen from either side.
     pub fn mirror(self)->Bond {
         match self {
-            Self::Befriended|Self::HuntedWith|Self::Traded|Self::KeptCompany=>self,
+            Self::Befriended|Self::HuntedWith|Self::Traded|Self::KeptCompany|Self::Wed|Self::Intimate|Self::DateKept=>self,
             Self::SavedBy=>Self::Saved,Self::Saved=>Self::SavedBy,Self::LeftBehindBy=>Self::LeftBehind,Self::LeftBehind=>Self::LeftBehindBy,
             Self::SoldKnowledgeTo=>Self::BoughtKnowledgeFrom,Self::BoughtKnowledgeFrom=>Self::SoldKnowledgeTo,Self::KeptWordTo=>Self::WordKeptBy,Self::WordKeptBy=>Self::KeptWordTo,
             Self::BrokeWordTo=>Self::WordBrokenBy,Self::WordBrokenBy=>Self::BrokeWordTo,Self::TurnedAway=>Self::TurnedAwayBy,Self::TurnedAwayBy=>Self::TurnedAway,
             Self::MovedInWith=>Self::JoinedBy,Self::JoinedBy=>Self::MovedInWith,Self::MovedOutOn=>Self::LeftBy,Self::LeftBy=>Self::MovedOutOn,Self::Mourned=>Self::MournedBy,Self::MournedBy=>Self::Mourned,
             Self::Tended=>Self::TendedBy,Self::TendedBy=>Self::Tended,Self::MisledBy=>Self::Misled,Self::Misled=>Self::MisledBy,Self::Taught=>Self::TaughtBy,Self::TaughtBy=>Self::Taught,
             Self::NamedHeir=>Self::NamedHeirBy,Self::NamedHeirBy=>Self::NamedHeir,Self::InheritedFrom=>Self::LeftTo,Self::LeftTo=>Self::InheritedFrom,
+            Self::Steadied=>Self::SteadiedBy,Self::SteadiedBy=>Self::Steadied,
         }
     }
     /// Whether the other person did this to the one whose tie it is. Acts that are shared are neither.
     pub fn received(self)->Option<bool> {
         match self {
-            Self::SavedBy|Self::LeftBehindBy|Self::WordKeptBy|Self::WordBrokenBy|Self::TurnedAwayBy|Self::JoinedBy|Self::LeftBy|Self::MournedBy|Self::TendedBy|Self::MisledBy|Self::TaughtBy|Self::NamedHeirBy|Self::BoughtKnowledgeFrom|Self::InheritedFrom=>Some(true),
-            Self::Saved|Self::LeftBehind|Self::KeptWordTo|Self::BrokeWordTo|Self::TurnedAway|Self::MovedInWith|Self::MovedOutOn|Self::Mourned|Self::Tended|Self::Misled|Self::Taught|Self::NamedHeir|Self::SoldKnowledgeTo|Self::LeftTo=>Some(false),
-            Self::Befriended|Self::HuntedWith|Self::Traded|Self::KeptCompany=>None,
+            Self::SavedBy|Self::LeftBehindBy|Self::WordKeptBy|Self::WordBrokenBy|Self::TurnedAwayBy|Self::JoinedBy|Self::LeftBy|Self::MournedBy|Self::TendedBy|Self::MisledBy|Self::TaughtBy|Self::NamedHeirBy|Self::BoughtKnowledgeFrom|Self::InheritedFrom|Self::SteadiedBy=>Some(true),
+            Self::Saved|Self::LeftBehind|Self::KeptWordTo|Self::BrokeWordTo|Self::TurnedAway|Self::MovedInWith|Self::MovedOutOn|Self::Mourned|Self::Tended|Self::Misled|Self::Taught|Self::NamedHeir|Self::SoldKnowledgeTo|Self::LeftTo|Self::Steadied=>Some(false),
+            Self::Befriended|Self::HuntedWith|Self::Traded|Self::KeptCompany|Self::Wed|Self::Intimate|Self::DateKept=>None,
         }
     }
     pub fn valence(self)->Valence {
         match self {
-            Self::Befriended|Self::SavedBy|Self::Saved|Self::KeptWordTo|Self::WordKeptBy|Self::Tended|Self::TendedBy|Self::KeptCompany|Self::Taught|Self::TaughtBy|Self::NamedHeir|Self::NamedHeirBy|Self::InheritedFrom|Self::LeftTo=>Valence::Warm,
+            Self::Befriended|Self::SavedBy|Self::Saved|Self::KeptWordTo|Self::WordKeptBy|Self::Tended|Self::TendedBy|Self::KeptCompany|Self::Taught|Self::TaughtBy|Self::NamedHeir|Self::NamedHeirBy|Self::InheritedFrom|Self::LeftTo|Self::Wed|Self::Intimate|Self::DateKept|Self::Steadied|Self::SteadiedBy=>Valence::Warm,
             // A proposal turned down is how a crowded world says no, and is no harm to a tie: faith broken, abandonment and lies are.
-            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy|Self::MisledBy|Self::Misled=>Valence::Harm,
+            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy=>Valence::Harm,
             _=>Valence::Neutral,
         }
     }
     pub fn sort(self)->Sort {
         match self {
-            Self::Befriended|Self::SavedBy|Self::Saved|Self::Tended|Self::TendedBy|Self::KeptCompany|Self::Taught|Self::TaughtBy=>Sort::Warm,
+            Self::Befriended|Self::SavedBy|Self::Saved|Self::Tended|Self::TendedBy|Self::KeptCompany|Self::Taught|Self::TaughtBy|Self::Wed|Self::Intimate|Self::DateKept|Self::Steadied|Self::SteadiedBy=>Sort::Warm,
             Self::HuntedWith=>Sort::Party,
             Self::MovedInWith|Self::JoinedBy|Self::MovedOutOn|Self::LeftBy=>Sort::House,
-            Self::Traded|Self::SoldKnowledgeTo|Self::BoughtKnowledgeFrom|Self::KeptWordTo|Self::WordKeptBy=>Sort::Trade,
-            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy|Self::TurnedAway|Self::TurnedAwayBy|Self::MisledBy|Self::Misled=>Sort::Harm,
+            Self::Traded|Self::SoldKnowledgeTo|Self::BoughtKnowledgeFrom|Self::KeptWordTo|Self::WordKeptBy|Self::MisledBy|Self::Misled=>Sort::Trade,
+            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy|Self::TurnedAway|Self::TurnedAwayBy=>Sort::Harm,
             Self::Mourned|Self::MournedBy|Self::NamedHeir|Self::NamedHeirBy|Self::InheritedFrom|Self::LeftTo=>Sort::Loss,
         }
     }
@@ -142,15 +144,17 @@ pub struct Ties {by:Vec<BTreeMap<PlayerId,Raw>>,
 impl Ties {
     pub fn new(world:&World,content:&Content)->Self {
         let mut by:Vec<BTreeMap<PlayerId,Raw>>=vec![BTreeMap::new();world.players.len()];
+        // Keeping a promise, being turned down, talking and learning a fact happen between strangers and are not how two people met.
+        let not_meeting:Vec<a2_base::ids::ChronicleKindId>=[ChronicleName::CommitmentKept,ChronicleName::CommitmentRefused,ChronicleName::Conversation,ChronicleName::FactLearned].into_iter().filter_map(|name|content.runtime.chronicle(name)).collect();
         let mut note=|from:PlayerId,to:PlayerId,bond:Bond,event:EventId,kind:a2_base::ids::ChronicleKindId|{
             if from==to {return;}
             let raw=by[from.index()].entry(to).or_default();
-            raw.met.get_or_insert(event);
+            if !not_meeting.contains(&kind) {raw.met.get_or_insert(event);}
             // The order things happened in, a run of one kind of act told once.
             if bond.valence()!=Valence::Neutral&&raw.seq.last().is_none_or(|last|last.1!=bond) {raw.seq.push((event,bond));}
             match raw.passed.iter_mut().find(|known|known.0==bond) {Some(known)=>{known.1+=1;known.3=event;},None=>raw.passed.push((bond,1,event,event,kind))}
         };
-        let mut talks:Vec<(PlayerId,PlayerId,EventId)>=Vec::new();
+        let mut talks:Vec<(PlayerId,PlayerId)>=Vec::new();
         let mut times=vec![0u32;content.chronicle_kinds.len()];
         for event in &world.chronicle {
             times[event.kind.index()]+=1;
@@ -161,7 +165,7 @@ impl Ties {
             // What the first actor lived, then what each other one did.
             let mut both=|ours:Bond,theirs:Bond|for other in others {note(first,*other,ours,event.id,significance);note(*other,first,theirs,event.id,significance);};
             match name {
-                ChronicleName::Conversation=>if let Some(&other)=others.first() {talks.push((first,other,event.id));},
+                ChronicleName::Conversation=>if let Some(&other)=others.first() {talks.push((first,other));},
                 ChronicleName::FriendAdded=>both(Bond::Befriended,Bond::Befriended),
                 ChronicleName::Saved=>both(Bond::SavedBy,Bond::Saved),
                 ChronicleName::Abandoned=>both(Bond::LeftBehindBy,Bond::LeftBehind),
@@ -179,6 +183,11 @@ impl Ties {
                 ChronicleName::LessonGiven=>both(Bond::Taught,Bond::TaughtBy),
                 ChronicleName::HeirNamed=>both(Bond::NamedHeir,Bond::NamedHeirBy),
                 ChronicleName::HomeInherited=>both(Bond::InheritedFrom,Bond::LeftTo),
+                ChronicleName::Wedding=>both(Bond::Wed,Bond::Wed),
+                ChronicleName::IntimacyShared=>both(Bond::Intimate,Bond::Intimate),
+                ChronicleName::DateKept=>both(Bond::DateKept,Bond::DateKept),
+                // Whoever put heart back into a companion steadied them; the companion was steadied by them.
+                ChronicleName::Heartened=>both(Bond::Steadied,Bond::SteadiedBy),
                 // A word kept is kept to the other party of the agreement, whoever else the event names.
                 ChronicleName::CommitmentKept=>if let Some(agreement)=event.commitment.and_then(|id|world.standing.commitments.get(id.index())) {
                     let other=if agreement.created_by==first {agreement.recipient} else {agreement.created_by};
@@ -192,8 +201,8 @@ impl Ties {
                 _=>{},
             }
         }
-        for (a,b,event) in talks {
-            for (from,to) in [(a,b),(b,a)] {let raw=by[from.index()].entry(to).or_default();raw.talked+=1;raw.met.get_or_insert(event);}
+        for (a,b) in talks {
+            for (from,to) in [(a,b),(b,a)] {let raw=by[from.index()].entry(to).or_default();raw.talked+=1;}
         }
         let limit=crate::works::rare_limit(world.players.len());
         let once=content.chronicle_kinds.iter().zip(&times).map(|(kind,times)|rarity(kind.significance,*times,limit)).collect();
@@ -218,17 +227,42 @@ impl Ties {
 
 /// How many hunts together make a roster a company worth a sheet: more than a few.
 pub const COMPANY_HUNTS:u32=4;
-/// How a company's hunting together stopped.
+/// How long after their last hunt together a falling-out among a company is what ended it: a
+/// quarrel weeks later explains nothing about a company that had stopped hunting.
+pub const QUARREL_WINDOW:u32=1440;
+/// What one of them did to another in a falling-out.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum Wrong {
+    /// Ran from a fight and left the other on the ground.
+    LeftOnTheGround,
+    /// Did not keep a promise made to the other.
+    BrokenWord,
+}
+/// How a company's hunting together stopped. A party's routine dissolution says nothing of why
+/// it stopped, so only a death, a recorded wrong between two of them or still being together is told.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub enum Ended {
     /// Every one of them is alive and in one party at the world's moment.
     Together,
     /// One of them died, on or after their last hunt together.
     Died {who:PlayerId,at:SimTime},
-    /// One of them walked away from a party after their last hunt together.
-    Left {who:PlayerId,at:SimTime,event:EventId},
-    /// Nobody left and nobody died: they have not hunted together since.
+    /// One of them wronged another within a day of their last hunt together, as the chronicle records it.
+    Quarrel {wrong:Wrong,by:PlayerId,against:PlayerId,at:SimTime,event:EventId},
+    /// Nobody died and no wrong is recorded: they have not hunted together since.
     Apart,
+}
+/// What a company's people did for and with each other besides hunting, from the chronicle
+/// events that name only members of the roster.
+#[derive(Clone,Debug,Default,PartialEq,Eq)]
+pub struct Shared {
+    /// Who put heart back into whom while they were hunting, and how often: (steadier, steadied, times), ascending.
+    pub steadied:Vec<(PlayerId,PlayerId,u32)>,
+    /// Dates kept between two of them.
+    pub dates:u32,
+    /// Marriages between two of them, with the day: (when, first spouse, second spouse).
+    pub weddings:Vec<(SimTime,PlayerId,PlayerId)>,
+    /// Who named whom heir: (when, owner, heir).
+    pub heirs:Vec<(SimTime,PlayerId,PlayerId)>,
 }
 /// The same people hunting in one party, more than a few times: exactly this roster and
 /// nobody else, each hunt one `party-hunt` event.
@@ -244,16 +278,21 @@ pub struct Company {
     pub grounds:Vec<(LocationId,u32)>,
     /// The kept fights exactly these people fought, ascending.
     pub fights:Vec<FightId>,
+    pub shared:Shared,
     pub ended:Ended,
 }
 /// Every company of a world, the most hunts first; equal counts by roster.
 pub fn companies(world:&World,content:&Content)->Vec<Company> {
-    let (Some(hunt),left)=(content.runtime.chronicle(ChronicleName::PartyHunt),content.runtime.chronicle(ChronicleName::PartyLeft)) else {return Vec::new();};
+    let Some(hunt)=content.runtime.chronicle(ChronicleName::PartyHunt) else {return Vec::new();};
     let mut rosters=BTreeMap::<Vec<PlayerId>,Vec<&a2_sim::state::ChronicleEvent>>::new();
     for event in world.chronicle.iter().filter(|event|event.kind==hunt) {
         let mut members=event.actors.clone();members.sort();members.dedup();
         if members.len()>=2 {rosters.entry(members).or_default().push(event);}
     }
+    // The few kinds of event that say what a company's people were to one another, read once.
+    let named=|name:ChronicleName|content.runtime.chronicle(name);
+    let (heartened,dated,wed,heir,abandoned,broke)=(named(ChronicleName::Heartened),named(ChronicleName::DateKept),named(ChronicleName::Wedding),named(ChronicleName::HeirNamed),named(ChronicleName::Abandoned),named(ChronicleName::CommitmentBroken));
+    let between:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle.iter().filter(|event|[heartened,dated,wed,heir,abandoned,broke].contains(&Some(event.kind))).collect();
     let mut found:Vec<Company>=rosters.into_iter().filter(|(_,hunts)|hunts.len()>=COMPANY_HUNTS as usize).map(|(members,hunts)|{
         let (first,last)=(hunts[0].time,hunts[hunts.len()-1].time);
         let mut grounds=BTreeMap::<LocationId,u32>::new();
@@ -262,15 +301,33 @@ pub fn companies(world:&World,content:&Content)->Vec<Company> {
         let party=world.players[members[0].index()].party;
         let together=party.is_some()&&members.iter().all(|member|world.players[member.index()].is_alive()&&world.players[member.index()].party==party);
         let died=members.iter().filter_map(|member|match world.players[member.index()].life {Life::Dead {at,..} if at>=last=>Some((at,*member)),_=>None}).min();
-        let walked=world.chronicle[hunts[hunts.len()-1].id.index()..].iter().find(|event|Some(event.kind)==left&&event.actors.first().is_some_and(|actor|members.contains(actor)));
-        let ended=if together {Ended::Together} else {match (died,walked) {
-            (Some((at,who)),Some(event)) if at<=event.time=>Ended::Died {who,at},
-            (_,Some(event))=>Ended::Left {who:event.actors[0],at:event.time,event:event.id},
+        let only_them=|event:&a2_sim::state::ChronicleEvent|event.actors.len()>=2&&event.actors.iter().all(|actor|members.contains(actor));
+        let mut shared=Shared::default();
+        let mut quarrel=None;
+        for event in between.iter().copied() {
+            let kind=Some(event.kind);
+            if kind==heartened&&only_them(event)&&event.time>=first&&event.time<=last {
+                let pair=(event.actors[0],event.actors[1]);
+                match shared.steadied.iter_mut().find(|(by,who,_)|(*by,*who)==pair) {Some(known)=>known.2+=1,None=>shared.steadied.push((pair.0,pair.1,1))}
+            } else if kind==dated&&only_them(event) {shared.dates+=1;}
+            else if kind==wed&&only_them(event) {shared.weddings.push((event.time,event.actors[0],event.actors[1]));}
+            else if kind==heir&&only_them(event) {shared.heirs.push((event.time,event.actors[0],event.actors[1]));}
+            else if event.time>=last&&event.time.0-last.0<=QUARREL_WINDOW&&quarrel.is_none() {
+                // The one left on the ground is named first and the one who ran second; the one who broke a promise first and those wronged after.
+                let wrong=if kind==abandoned&&only_them(event) {Some((Wrong::LeftOnTheGround,event.actors[1],event.actors[0]))}
+                    else if kind==broke&&members.contains(&event.actors[0]) {event.actors[1..].iter().find(|wronged|members.contains(wronged)).map(|wronged|(Wrong::BrokenWord,event.actors[0],*wronged))} else {None};
+                quarrel=wrong.map(|(wrong,by,against)|Ended::Quarrel {wrong,by,against,at:event.time,event:event.id});
+            }
+        }
+        shared.steadied.sort();
+        let ended=if together {Ended::Together} else {match (died,quarrel) {
+            (Some((at,who)),Some(Ended::Quarrel {at:fell_out,..})) if at<=fell_out=>Ended::Died {who,at},
+            (_,Some(quarrel))=>quarrel,
             (Some((at,who)),None)=>Ended::Died {who,at},
             (None,None)=>Ended::Apart,
         }};
         let fights=world.fights.iter().filter(|fight|{let mut fought=fight.players.clone();fought.sort();fought==members}).map(|fight|fight.id).collect();
-        Company {wins:hunts.iter().map(|hunt|u32::try_from(hunt.value.max(0)).expect("wins fit")).sum(),hunts:hunts.iter().map(|hunt|hunt.id).collect(),members,first,last,grounds,fights,ended}
+        Company {wins:hunts.iter().map(|hunt|u32::try_from(hunt.value.max(0)).expect("wins fit")).sum(),hunts:hunts.iter().map(|hunt|hunt.id).collect(),members,first,last,grounds,fights,shared,ended}
     }).collect();
     found.sort_by_key(|company|(std::cmp::Reverse(company.hunts.len()),company.members.clone()));
     found
@@ -479,7 +536,7 @@ mod tests {
             match company.ended {
                 Ended::Together=>assert!(company.members.iter().all(|member|world.players[member.index()].is_alive()&&world.players[member.index()].party==world.players[company.members[0].index()].party)),
                 Ended::Died {who,at}=>assert!(company.members.contains(&who)&&at>=company.last&&!world.players[who.index()].is_alive()),
-                Ended::Left {who,at,event}=>assert!(company.members.contains(&who)&&at>=company.last&&world.chronicle[event.index()].actors==vec![who]),
+                Ended::Quarrel {by,against,at,event,..}=>assert!(company.members.contains(&by)&&company.members.contains(&against)&&by!=against&&at>=company.last&&at.0-company.last.0<=QUARREL_WINDOW&&world.chronicle[event.index()].time==at),
                 Ended::Apart=>assert!(company.members.iter().all(|member|world.players[member.index()].is_alive())),
             }
         }
@@ -504,5 +561,121 @@ mod tests {
         for (index,_) in world.dwellings.iter().enumerate().filter(|(_,state)|state.tenants.len()>=2) {
             assert!(homes.iter().any(|home|home.dwelling.index()==index),"{} is shared and has a household",content.dwellings[index].name);
         }
+    }
+
+    /// The shipped packs with forty people and an empty chronicle to write a small history in.
+    fn bare()->(Content,World) {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=40;
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
+        (content,world)
+    }
+    fn note(content:&Content,world:&mut World,time:u32,kind:&str,actors:&[u32],value:i32) {
+        let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
+        world.chronicle.push(a2_sim::state::ChronicleEvent {id,time:SimTime(time),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
+            actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None,fact:None,second:None});
+    }
+
+    /// A party that breaks up after every outing says nothing of why. A company's end is told only
+    /// for a death, a wrong recorded between two of them close to the last hunt, or still being together.
+    #[test]
+    fn a_company_ends_in_a_death_or_a_recorded_wrong_and_never_in_a_routine_party_leaving() {
+        let (content,mut world)=bare();
+        for day in 1..=4 {note(&content,&mut world,day*1440,"party-hunt",&[0,1],2);}
+        for time in [1500,2000,3000] {note(&content,&mut world,time,"heartened",&[0,1],0);}
+        note(&content,&mut world,2500,"heartened",&[1,0],0);
+        note(&content,&mut world,3500,"date-kept",&[0,1],0);note(&content,&mut world,3600,"date-kept",&[1,0],0);
+        note(&content,&mut world,4000,"wedding",&[0,1],0);
+        note(&content,&mut world,4100,"heir-named",&[1,0],0);
+        // Someone outside the roster is steadied by one of them, and is no part of the company's record.
+        note(&content,&mut world,2200,"heartened",&[0,2],0);
+        // The routine end of every outing.
+        note(&content,&mut world,4 * 1440 + 30,"party-left",&[1],0);
+        let company=&companies(&world,&content)[0];
+        assert_eq!((company.members.clone(),company.hunts.len(),company.wins),(vec![PlayerId(0),PlayerId(1)],4,8));
+        assert_eq!(company.shared.steadied,vec![(PlayerId(0),PlayerId(1),3),(PlayerId(1),PlayerId(0),1)]);
+        assert_eq!((company.shared.dates,company.shared.weddings.clone(),company.shared.heirs.clone()),(2,vec![(SimTime(4000),PlayerId(0),PlayerId(1))],vec![(SimTime(4100),PlayerId(1),PlayerId(0))]));
+        assert_eq!(company.ended,Ended::Apart,"walking away from a party is how every outing ends");
+        // A promise broken within a day of the last hunt is a recorded wrong.
+        note(&content,&mut world,4 * 1440 + 600,"commitment-broken",&[0,1],0);
+        let broke=EventId(u32::try_from(world.chronicle.len()).unwrap()-1);
+        assert_eq!(companies(&world,&content)[0].ended,Ended::Quarrel {wrong:Wrong::BrokenWord,by:PlayerId(0),against:PlayerId(1),at:SimTime(4 * 1440 + 600),event:broke});
+        // Near misses: one weeks later, and one that wronged someone outside the roster.
+        let (content,mut world)=bare();
+        for day in 1..=4 {note(&content,&mut world,day*1440,"party-hunt",&[0,1],2);}
+        note(&content,&mut world,4 * 1440 + 3000,"commitment-broken",&[0,1],0);
+        note(&content,&mut world,4 * 1440 + 100,"commitment-broken",&[0,2],0);
+        assert_eq!(companies(&world,&content)[0].ended,Ended::Apart);
+        // Ran from a fight and left the other on the ground: the one left is named first.
+        note(&content,&mut world,4 * 1440 + 200,"abandoned",&[1,0],0);
+        assert!(matches!(companies(&world,&content)[0].ended,Ended::Quarrel {wrong:Wrong::LeftOnTheGround,by:PlayerId(0),against:PlayerId(1),..}));
+        // A death closer than the quarrel is the end.
+        world.players[1].life=Life::Dead {at:SimTime(4 * 1440 + 50),event:EventId(0)};
+        assert_eq!(companies(&world,&content)[0].ended,Ended::Died {who:PlayerId(1),at:SimTime(4 * 1440 + 50)});
+    }
+
+    /// How two people met is not a promise kept, a proposal turned down, a word or a fact learned
+    /// between strangers; a wedding, a date, an intimacy and a steadying are ties of their own.
+    #[test]
+    fn a_tie_began_with_the_first_thing_that_bound_them_and_holds_weddings_dates_and_steadying() {
+        let (content,mut world)=bare();
+        note(&content,&mut world,10,"conversation",&[0,1],0);
+        note(&content,&mut world,20,"commitment-refused",&[0,1],0);
+        note(&content,&mut world,30,"fact-learned",&[0,1],0);
+        note(&content,&mut world,40,"date-kept",&[0,1],0);
+        note(&content,&mut world,50,"intimacy-shared",&[0,1],0);
+        note(&content,&mut world,60,"wedding",&[0,1],0);
+        note(&content,&mut world,70,"heartened",&[0,1],0);
+        note(&content,&mut world,80,"misinformed",&[0,1],0);
+        let ties=Ties::new(&world,&content);
+        let mine=ties.of(&world,PlayerId(0));
+        let tie=mine.iter().find(|tie|tie.other==PlayerId(1)).expect("a tie");
+        assert_eq!(tie.met,Some(EventId(3)),"the date, not the talk or the refusal before it");
+        let bonds=|tie:&Tie|{let mut bonds:Vec<Bond>=tie.passed.iter().map(|passed|passed.bond).collect();bonds.sort();bonds};
+        let (mut mine_expected,mut theirs_expected)=(vec![Bond::TurnedAway,Bond::Wed,Bond::Intimate,Bond::DateKept,Bond::Steadied,Bond::MisledBy],vec![Bond::TurnedAwayBy,Bond::Wed,Bond::Intimate,Bond::DateKept,Bond::SteadiedBy,Bond::Misled]);
+        mine_expected.sort();theirs_expected.sort();
+        assert_eq!(bonds(tie),mine_expected);
+        assert_eq!(bonds(ties.of(&world,PlayerId(1)).iter().find(|tie|tie.other==PlayerId(0)).unwrap()),theirs_expected);
+        // Something that turned out wrong is not a wrong done to anyone.
+        assert!(tie.seq.iter().all(|(_,bond)|!matches!(bond,Bond::Misled|Bond::MisledBy)));
+        // A pair who only ever talked or turned each other down has no first meeting to tell.
+        let (content,mut world)=bare();
+        note(&content,&mut world,10,"conversation",&[0,1],0);
+        note(&content,&mut world,20,"commitment-refused",&[0,1],0);
+        let ties=Ties::new(&world,&content);
+        assert_eq!(ties.of(&world,PlayerId(0)).iter().find(|tie|tie.other==PlayerId(1)).map(|tie|tie.met),Some(None));
+    }
+
+    /// A company is told in what the record holds of it, counts and recorded acts only, and its end
+    /// only for a death, a recorded wrong or still being together.
+    #[test]
+    fn a_company_is_told_by_its_hunts_what_its_people_were_to_each_other_and_how_it_ended() {
+        let (content,mut world)=bare();
+        for day in 1..=4 {note(&content,&mut world,day*1440,"party-hunt",&[0,1],3);}
+        for time in [1500,2000,3000] {note(&content,&mut world,time,"heartened",&[0,1],0);}
+        note(&content,&mut world,2500,"heartened",&[1,0],0);
+        note(&content,&mut world,3500,"date-kept",&[0,1],0);note(&content,&mut world,3600,"date-kept",&[1,0],0);
+        note(&content,&mut world,4000,"wedding",&[0,1],0);
+        note(&content,&mut world,4100,"heir-named",&[0,1],0);note(&content,&mut world,4200,"heir-named",&[1,0],0);
+        note(&content,&mut world,4 * 1440 + 30,"party-left",&[1],0);
+        let teller=crate::tie_tales::CompanyTeller::new(&world,&content);
+        let company=&companies(&world,&content)[0];
+        let (n0,n1)=(crate::history::player_name(&world,&content,PlayerId(0)).to_owned(),crate::history::player_name(&world,&content,PlayerId(1)).to_owned());
+        let ground=content.locations[0].name.clone();
+        let said=teller.row(company).text;
+        assert!(said.starts_with(&format!("{} and {} hunted at {ground} 4 times and won 12 fights.",n0,n1)),"{said}");
+        assert!(said.contains(&format!("{} steadied {} 3 times, and {} steadied {} once.",n0,n1,n1,n0)),"{said}");
+        assert!(said.contains("They kept 2 dates.")&&said.contains(&format!("{} and {} married on day {}.",n0,n1,SimTime(4000).day())),"{said}");
+        assert!(said.contains(&format!("Each named the other heir, {} on day {} and {} on day {}.",n0,SimTime(4100).day(),n1,SimTime(4200).day())),"{said}");
+        for routine in ["walked away","fell out","left the party","broke faith"] {assert!(!said.contains(routine),"a routine party leaving is not a quarrel: {said}");}
+        assert_eq!(teller.ended(company),None,"a roster that merely stopped hunting has no end to tell");
+        // A recorded wrong, and a death, are told.
+        note(&content,&mut world,4 * 1440 + 600,"commitment-broken",&[0,1],0);
+        let teller=crate::tie_tales::CompanyTeller::new(&world,&content);
+        let quarrelled=teller.ended(&companies(&world,&content)[0]).expect("a wrong is told").text;
+        assert!(quarrelled.starts_with(&format!("{} broke faith with {} on day",n0,n1)),"{quarrelled}");
+        world.players[1].life=Life::Dead {at:SimTime(4 * 1440 + 50),event:EventId(0)};
+        let teller=crate::tie_tales::CompanyTeller::new(&world,&content);
+        assert!(teller.ended(&companies(&world,&content)[0]).expect("a death is told").text.starts_with(&format!("{} died on day",n1)));
     }
 }
