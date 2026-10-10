@@ -23,8 +23,8 @@
 {% else %}
     <h3>Close calls</h3>
     <p>{{ close_said }}</p>
-    {% if chain %}<details class="more">
-        <summary>The {{ chain_count }} they weighed, as they were scored</summary>
+    {% if chain %}<div class="scores">
+        <h4>The {{ chain_count }} they weighed, as they were scored</h4>
         <div class="tally-scroll">
             <table class="tally-table scored">
                 <thead><tr><th scope="col">When</th><th scope="col">Then</th><th scope="col">Their course</th><th scope="col">Next best</th><th scope="col" class="num">Ahead by</th></tr></thead>
@@ -41,7 +41,7 @@
                 </tbody>
             </table>
         </div>
-    </details>{% endif %}
+    </div>{% endif %}
     {{ last_decision }}
 {% endif %}
 {{ reasons }}

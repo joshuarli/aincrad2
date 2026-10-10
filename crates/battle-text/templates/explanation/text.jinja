@@ -1,3 +1,5 @@
 {% macro part() -%}part {{ id }}{%- endmacro %}
 {% macro event() -%}#{{ id }} tick {{ tick }} {{ description }}{%- endmacro %}
 {% macro line() -%}{% if stage != 'event' %}    {{ padded_stage }} {{ text }}  (#{{ id }}){% elif first %}{{ text }}{% else %}  → {{ text }}{% endif %}{{ '\n' }}{%- endmacro %}
+{% macro gauge_move() -%}{{ gauge }} {{ from }} → {{ to }}{% if count > 1 %} ×{{ count }}{% endif %}{%- endmacro %}
+{% macro gauges_moved() -%}#{{ first }}{% if last != first %}–#{{ last }}{% endif %} ticks {{ begun }}{% if ended != begun %}–{{ ended }}{% endif %} {{ actor }}: {{ gauges }}{%- endmacro %}

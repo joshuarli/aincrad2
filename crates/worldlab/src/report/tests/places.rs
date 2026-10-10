@@ -91,7 +91,7 @@ fn a_place_has_a_sheet_of_what_lives_there_who_hunted_and_died_there_and_how_dan
                 // Who died there, each opening their death: in the row below the drawing of routes through the place, or in the drawing itself when it has room for all of them.
                 let drawn=sheet.contains("class=\"route place-routes\"");
                 match super::section_of(sheet,"died") {
-                    Some(rest)=>{assert_eq!(opened(rest),held.fell.iter().take(8).map(|(player,_,_)|Ref::Death(*player).key()).collect::<Vec<_>>());died+=1;},
+                    Some(rest)=>{assert_eq!(opened(rest),held.fell.iter().take(super::super::presentation::LIST_ROWS).map(|(player,_,_)|Ref::Death(*player).key()).collect::<Vec<_>>());died+=1;},
                     None if drawn&&held.fell.len()<=6=>{
                         let routes=sheet.split("class=\"route place-routes\"").nth(1).unwrap().split("</figure>").next().unwrap();
                         for (player,_,_) in &held.fell {assert!(routes.contains(&format!("data-ref=\"{}\" data-kind=\"death\"",Ref::Death(*player).key())),"{tab}: {} draws the death of {}",def.name,player.0);}

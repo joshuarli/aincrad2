@@ -148,8 +148,8 @@ function dress(root, tab) {
     for (const mention of root.querySelectorAll(MENTION)) dressMention(mention, tab);
 }
 
-function hydrateDeferredReferences(hit) {
-    const markers = hit.querySelectorAll('m[data-deferred-ref]');
+function hydrateDeferredReferences(root) {
+    const markers = root.querySelectorAll('m[data-deferred-ref]');
     if (markers.length === 0) return;
     const holder = document.createElement('template');
     for (const marker of markers) {
@@ -332,13 +332,15 @@ function buildModal(key) {
     if (entry.dataset.only === 'tip') dialog.querySelector('.modal-body').append(tipLine('lede', entry.dataset.tip));
     if (entry.dataset.icon) dialog.querySelector('.modal-head').insertAdjacentHTML('afterbegin', iconHtml(entry.dataset.icon));
     dress(dialog, currentTab);
+    // The calculations of a fight's blows carry their references as markers until the sheet is built.
+    for (const told of dialog.querySelectorAll('[data-battle-sheet]')) hydrateDeferredReferences(told);
     // A sheet that uses the marks of the page carries their key at its foot.
     const legend = document.querySelector('.start .key');
     if (legend && dialog.querySelector('.ref[data-kind="player"], a.why, .chip')) dialog.querySelector('.modal-body').append(legend.cloneNode(true));
     // A term folded into this sheet is told beside its name in the words of its tooltip.
     for (const fold of dialog.querySelectorAll('[data-fold]')) {
         const said = fold.querySelector(':scope > .lede') ? '' : library.get(fold.dataset.fold)?.dataset.tip;
-        if (said) fold.querySelector(':scope > summary').append(Object.assign(document.createElement('small'), { className: 'fold-tip', textContent: said }));
+        if (said) fold.querySelector(':scope > h4').append(Object.assign(document.createElement('small'), { className: 'fold-tip', textContent: said }));
     }
     updatePlayerDirectory(dialog);
     if (dialog.dataset.medal) {
@@ -460,10 +462,7 @@ function openModal(key, from) {
     if (parent) {
         if (!openModal(parent, from)) return false;
         const fold = stack.at(-1).layer.querySelector(`[data-fold="${CSS.escape(key)}"]`);
-        if (fold) {
-            fold.open = true;
-            fold.scrollIntoView({ block: 'nearest' });
-        }
+        if (fold) fold.scrollIntoView({ block: 'nearest' });
         return true;
     }
     closeTip();
@@ -570,13 +569,6 @@ document.addEventListener('click', event => {
     // A pinned tooltip is dismissed by a click anywhere but on the mention that pinned it.
     const pinned = shown.find(tip => tip.pinned);
     if (pinned && !pinned.el.contains(event.target) && !pinned.target.contains(event.target)) closeTip();
-    // A why opens in the line it explains, and a second click closes it.
-    const why = event.target.closest('a.why');
-    if (why && library.has(keyOf(why))) {
-        event.preventDefault();
-        toggleWhy(why);
-        return;
-    }
     const mention = event.target.closest(MENTION);
     if (mention) {
         // An entry that is nothing more than its tooltip is pinned, not opened.
@@ -595,27 +587,6 @@ document.addEventListener('click', event => {
     // The close button, or a click on the dimmed surround outside the dialog.
     if (event.target.closest('.modal-close') || event.target.classList.contains('modal-layer')) closeTop();
 });
-// The reasons behind a line, opened under the glyph that asks for them.
-function toggleWhy(link) {
-    const open = link.nextElementSibling;
-    if (open?.classList.contains('why-open')) {
-        open.remove();
-        link.removeAttribute('aria-expanded');
-        return;
-    }
-    const note = document.createElement('span');
-    note.className = 'why-open';
-    note.append(library.get(keyOf(link)).content.cloneNode(true));
-    // The line it explains stands just above, and the sheet's opening line says it again.
-    note.querySelector(':scope > .lede')?.remove();
-    dress(note, currentTab);
-    link.after(note);
-    link.setAttribute('aria-expanded', 'true');
-}
-document.addEventListener('toggle', event => {
-    const hit = event.target;
-    if (hit instanceof HTMLDetailsElement && hit.open && hit.matches('[data-battle-sheet] details.hit')) hydrateDeferredReferences(hit);
-}, true);
 document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing) return;
     const typing = event.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
@@ -829,19 +800,6 @@ function setGuideOpen(open) {
 navToggle.addEventListener('click', () => setGuideOpen(!('nav' in page.dataset)));
 document.querySelector('.world-sidebar').addEventListener('click', event => {
     if (event.target.closest('.chapter-nav a')) setGuideOpen(false);
-});
-
-// A printed page shows every disclosure open: what is folded away on the screen is part of the chapter or the sheet.
-let openedForPrint = [];
-window.addEventListener('beforeprint', () => {
-    for (const details of document.querySelectorAll('.modal details:not([open]), main details:not([open])')) {
-        details.open = true;
-        openedForPrint.push(details);
-    }
-});
-window.addEventListener('afterprint', () => {
-    for (const details of openedForPrint) details.open = false;
-    openedForPrint = [];
 });
 
 // Every mention in the page opens its entry in the tab it stands in.

@@ -29,20 +29,19 @@ fn a_rendered_run_meets_the_redundancy_policy_on_every_tab_and_sheet() {
 }
 
 #[test]
-fn a_long_list_shows_its_first_rows_and_folds_the_rest_into_a_disclosure() {
+fn a_long_list_shows_its_first_rows_and_says_in_one_sentence_how_many_it_left_out() {
     let saved=fixture();let ctx=context(&saved);
     let rows=|count:usize|(1..=count).map(|row|format!("row {row}")).collect::<Vec<_>>();
-    // Up to six rows are all shown, one to a line, and nothing is folded.
-    let few=ctx.more(rows(6),6);
-    assert!(few.contains("row 6")&&!few.contains("<details")&&!few.contains("more"),"{few}");
-    // Seven are four and a disclosure that says how many it holds and holds them.
-    let many=ctx.more(rows(7),7);
-    let (shown,folded)=many.split_once("<details class=\"more\"><summary>and 3 more</summary>").expect("the rest is behind a disclosure that counts it");
-    assert!(shown.contains("row 4")&&!shown.contains("row 5"),"{shown}");
-    assert!(folded.starts_with("<div class=\"row\">row 5")&&folded.contains("row 7")&&folded.ends_with("</details>"),"{folded}");
-    // A list longer than the rows the sheet wrote says how many it left out, inside the disclosure.
-    let long=ctx.more(rows(10),99);
-    assert!(long.contains("<summary>and 95 more</summary>")&&long.contains("and 89 more not listed</div></details>"),"{long}");
+    // Up to six rows are all shown, one to a line, and nothing is said of the rest.
+    let few=ctx.capped(rows(6),6);
+    assert!(few.contains("row 6")&&!few.contains("more"),"{few}");
+    // Seven are six rows and a sentence that counts the one left out; nothing is hidden behind a control.
+    let many=ctx.capped(rows(7),7);
+    assert!(many.contains("row 6")&&!many.contains("row 7")&&many.ends_with("<div class=\"row\">and 1 more not listed</div>"),"{many}");
+    // A list longer than the rows the sheet wrote counts everything past the rows shown.
+    let long=ctx.capped(rows(10),99);
+    assert!(long.contains("row 6")&&!long.contains("row 7")&&long.ends_with("and 93 more not listed</div>"),"{long}");
+    assert!(!long.contains("<details")&&!long.contains("<summary"),"{long}");
 }
 
 #[test]
@@ -101,7 +100,7 @@ fn a_technique_is_folded_into_its_weapon_family_and_a_status_into_the_glossary()
         assert!(head.split_once('>').unwrap().1.is_empty(),"{key} has no body of its own");
         assert!(!tip_of(&library,key).is_empty(),"{key} keeps its tooltip");
         let kept=sheet_in(&library,parent);
-        assert!(kept.contains(&format!("<details data-fold=\"{key}\">")),"{parent} holds {key}: {kept}");
+        assert!(kept.contains(&format!("<div class=\"fold\" data-fold=\"{key}\">")),"{parent} holds {key}: {kept}");
     }
     // A mention of it is still a term mention, and the key is not stored twice.
     assert_eq!(library.matches(&format!("data-sheet=\"{move_key}\"")).count(),1);
@@ -125,7 +124,7 @@ fn a_tell_is_only_its_tooltip_and_a_place_no_one_has_been_to_is_folded_into_the_
     // The place nobody has stood in is a line of the index; the town is a sheet.
     let away=sheet_in(&library,&Ref::Location(unvisited).key());
     assert!(away.contains(" data-parent=\"index-places\""),"{away}");
-    assert!(sheet_in(&library,"index-places").contains(&format!("<details data-fold=\"l{}\">",unvisited.0)));
+    assert!(sheet_in(&library,"index-places").contains(&format!("<div class=\"fold\" data-fold=\"l{}\">",unvisited.0)));
     assert!(!sheet_in(&library,&Ref::Location(visited).key()).contains(" data-parent="));
     assert!(!sheet_in(&library,"index-places").contains("None of the")&&!sheet_in(&library,"index-places").contains("Visited by"),"it does not count visitors that are none");
 }
@@ -134,7 +133,7 @@ fn a_tell_is_only_its_tooltip_and_a_place_no_one_has_been_to_is_folded_into_the_
 fn the_page_opens_a_folded_term_at_its_place_in_the_sheet_it_is_kept_in() {
     let script=include_str!("../app.js");
     let open=script.split("function openModal(key, from) {").nth(1).unwrap().split("\n}\n").next().unwrap();
-    assert!(open.contains("const parent = library.get(key).dataset.parent;")&&open.contains("openModal(parent, from)")&&open.contains("`[data-fold=\"${CSS.escape(key)}\"]`")&&open.contains("fold.open = true;"));
+    assert!(open.contains("const parent = library.get(key).dataset.parent;")&&open.contains("openModal(parent, from)")&&open.contains("`[data-fold=\"${CSS.escape(key)}\"]`")&&open.contains("fold.scrollIntoView("));
     // A term folded in is told beside its name in the words of its tooltip, which are not said twice in the markup.
     assert!(script.contains("const said = fold.querySelector(':scope > .lede') ? '' : library.get(fold.dataset.fold)?.dataset.tip;"));
     let search=include_str!("../search.js");

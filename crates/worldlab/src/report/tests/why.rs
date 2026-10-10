@@ -6,7 +6,7 @@ use a2_sim::state::Life;
 /// A bounded native sample containing a death on an outing the run still holds, with the
 /// decisions its page links to kept and traced from the first minute. Survival in the
 /// first eight days is valid, and so is a first death at home.
-fn reasoned()->&'static (SavedRun,String) {
+pub(super) fn reasoned()->&'static (SavedRun,String) {
     static RUN:std::sync::OnceLock<(SavedRun,String)>=std::sync::OnceLock::new();
     RUN.get_or_init(||{
         let content=crate::test_support::content();let (pack,text)=battle();
@@ -140,13 +140,13 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         chained+=1;
         // The table keeps the courses that had another to weigh them against, a stretch of one course scored the same as one row.
         let weighed=story.chain.iter().filter(|decision|decision.method.is_some()&&decision.runner_up().is_some()).count();
-        match sheet.split("they weighed, as they were scored</summary>").nth(1) {
+        match sheet.split("they weighed, as they were scored</h4>").nth(1) {
             Some(table)=>{
                 let scored=rows(table);
                 assert!(!scored.is_empty()&&scored.len()<=weighed,"{} rows of {weighed} courses weighed",scored.len());
                 assert_eq!(scored.iter().any(|row|row.contains("data-close")),story.close.is_some_and(|index|story.chain[index].method.is_some()&&story.chain[index].runner_up().is_some()));
             },
-            None=>assert_eq!(weighed,0,"a death whose last decisions weighed something has the table behind its disclosure"),
+            None=>assert_eq!(weighed,0,"a death whose last decisions weighed something has the table"),
         }
         assert!(sheet.contains("<h3>The last 12 hours</h3><div class=\"timeline life last-hours\">")&&sheet.matches("<g class=\"tl-tick\"").count()==story.chain.len(),"the half day before is one strip with a tick for each decision");
         assert_eq!(sheet.contains("The first time another course came close"),story.close.is_some());
