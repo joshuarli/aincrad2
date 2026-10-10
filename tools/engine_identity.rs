@@ -26,7 +26,8 @@ fn presentation_link(root: &Path, path: &Path, files: &mut BTreeMap<String, Vec<
     println!("cargo:rerun-if-changed={}", path.display());
     let link_key = format!("@presentation-link/{logical}");
     assert!(files.insert(link_key, destination.to_str().expect("UTF-8 template link target").replace('\\', "/").into_bytes()).is_none(), "duplicate presentation source link");
-    collect_assets(root, &target, files);
+    // The target is canonical, so logical paths are taken against the canonical root: a workspace reached through a symlinked directory (macOS temporary directories) must name its files the same.
+    collect_assets(&root.canonicalize().expect("workspace root"), &target, files);
 }
 fn collect_assets(root: &Path, directory: &Path, files: &mut BTreeMap<String, Vec<u8>>) {
     println!("cargo:rerun-if-changed={}", directory.display());
