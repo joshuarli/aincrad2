@@ -1180,7 +1180,25 @@ out, and what is empty is not mentioned.
 
 The Monument (`#monument`) is every death of the tab's stretch in order, each a
 sentence that opens the death's sheet, with who mourned them; a place that took
-three or more is said once before its rows (`report/monument.rs`).
+three or more is said once before its rows (`report/monument.rs`). A death names the
+spouse it left widowed (from the wedding and the widowing the chronicle records) and
+counts as mourners only those who did not die within the hour of the death
+themselves; past three mourners the card says how many and names the closest, the
+widow first, and there is no list of every name.
+
+### The stories of a tab
+
+A story is folded before it is told (`analysis::episodes`). One person's nerve
+breaking (or holding) again and again over a story is one line with its count, its
+days, what tipped them and what it left; a lord changing form is one line however
+many phases it showed; people joining one band over a story are one crowd; a thing
+recorded twice in one minute is one thing and a real repeat says it happened again and
+how long after. The days of a story read forward. A fall of a boss is told from the
+fight, never from the list of those who went in: who struck the last blow, who fell in
+the room, who ran, who stood to the end, and the front page tells a floor's first fall
+before any other lord's. A death's why is left out when the only reason on record is the
+errand it restates. A raid list is one line for each boss: how many marches were
+mustered, over which days, how many never set out and which one decided it.
 
 ### Mentions, tooltips and sheets
 

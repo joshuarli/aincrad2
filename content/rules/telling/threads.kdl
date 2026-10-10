@@ -39,6 +39,10 @@ template "surprise-wrong-many" { text "{raiders} had gone in sure of how {boss} 
 template "surprise-bare-one" { text "{boss} changed form in phase {phase}, and {raiders} had not been ready for it." }
 template "surprise-bare-many" { text "{boss} changed form {times}, and {raiders} had not been ready for it." }
 
+// How often, said exactly where the number is the point.
+template "times-once" { text "once" }
+template "times-twice" { text "twice" }
+template "times-many" { text "{n} times" }
 template "beat-day" { text "on day {day}" }
 template "beat-days" { text "on days {days}" }
 template "beat-days-span" { text "from day {first} to day {last}" }
@@ -107,6 +111,7 @@ template "fall-stood" { text "{names} stood to the end" }
 template "fall-fell" { text "{names} fell in the room" }
 template "fall-fell-wed" { text "{names}, married to {spouse} since day {day}, fell in the room" }
 template "fall-ran" { text "{names} ran" }
+template "fall-took" { text "{striker} took {piece}" }
 template "fall-after" { text "{parts}." }
 template "front-people" { text "The people it was about:" }
 

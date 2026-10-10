@@ -9,7 +9,7 @@ use a2_base::ids::PlayerId;
 use a2_sim::state::ChronicleEvent;
 use crate::storage::SavedRun;
 use super::deaths::{self,DeathCard};
-use super::{btok,ltok,ptok};
+use super::{btok,gtok,ltok,ptok};
 
 pub(in crate::report) struct Told {
     pub(in crate::report) reckoning:Reckoning,
@@ -77,7 +77,9 @@ pub(in crate::report) fn said(saved:&SavedRun,event:&ChronicleEvent)->String {
 }
 
 /// How often something happened, said exactly: "once", "twice", "5 times".
-pub(in crate::report) fn exactly(count:usize)->String {match count {1=>"once".to_owned(),2=>"twice".to_owned(),_=>format!("{} times",a2_base::prose::number_word(count))}}
+pub(in crate::report) fn exactly(telling:&a2_content::telling::TellingPack,count:usize)->String {
+    match count {1=>say(telling,"times-once",&[]),2=>say(telling,"times-twice",&[]),_=>say(telling,"times-many",&[("{n}",a2_base::prose::number_word(count))])}
+}
 
 /// A lord changing its fighting form, told once for however many phases it showed: who was caught out and whether they knew. The events
 /// are the surprises of one fight, in order; one lone raider is not "among them".
@@ -96,7 +98,7 @@ pub(in crate::report) fn surprise_said(saved:&SavedRun,events:&[&ChronicleEvent]
         (true,false,true)=>"surprise-bare-one",(false,false,true)=>"surprise-bare-many",
         (true,false,false)=>"surprise-unknown-one",(false,false,false)=>"surprise-unknown-many",
     };
-    say(telling,name,&[("{raiders}",people),("{boss}",boss),("{phase}",events[0].value.to_string()),("{times}",exactly(events.len()))])
+    say(telling,name,&[("{raiders}",people),("{boss}",boss),("{phase}",events[0].value.to_string()),("{times}",exactly(telling,events.len()))])
 }
 
 /// How a boss fell, told from the fight: who struck the last blow, then who fell in the room, who ran and who stood to the end.
@@ -124,6 +126,7 @@ pub(in crate::report) fn fall_said(saved:&SavedRun,fall:&episodes::Fall)->String
         });
     }
     if !fall.ran.is_empty() {after.push(say(telling,"fall-ran",&[("{names}",people(&fall.ran))]));}
+    if let (Some((striker,_)),Some(piece))=(fall.struck,fall.reward) {after.push(say(telling,"fall-took",&[("{striker}",ptok(striker)),("{piece}",gtok(piece))]));}
     let mut text=opening;
     if !after.is_empty() {text.push(' ');text.push_str(&say(telling,"fall-after",&[("{parts}",after.join("; "))]));}
     if fell.is_empty() {text.push(' ');text.push_str(&say(telling,"front-banner-free",&[]));}

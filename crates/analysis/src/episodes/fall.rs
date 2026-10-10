@@ -3,7 +3,7 @@
 //! there when the lord fell.
 use a2_base::SimTime;
 use a2_base::calibration::storytelling as tuning;
-use a2_base::ids::{BossId, EventId, LocationId, PlayerId};
+use a2_base::ids::{BossId, EventId, ItemId, LocationId, PlayerId};
 use a2_content::Content;
 use a2_content::runtime::ChronicleName;
 use a2_sim::World;
@@ -20,6 +20,8 @@ pub struct Fall {
     pub company: Vec<PlayerId>,
     /// The one who struck the last blow, with the event that records it.
     pub struck: Option<(PlayerId, EventId)>,
+    /// What the last blow took from the lord.
+    pub reward: Option<ItemId>,
     /// Who died in the room in the fight, in the order they died, with the event that records each death.
     pub fell: Vec<(PlayerId, EventId)>,
     /// Who broke from the fight or left a companion on the ground, ascending.
@@ -50,7 +52,7 @@ pub fn fall_at(world: &World, content: &Content, at: usize) -> Option<Fall> {
     // What happened in the room in the fight that ended in this clear: at the boss's place, within the window before the clear.
     let since = clear.time.0.saturating_sub(tuning::SCENE_MINUTES);
     let first = world.chronicle[..at].partition_point(|recorded| recorded.time.0 < since);
-    let mut struck = None;
+    let (mut struck, mut reward) = (None, None);
     let (mut fell, mut ran): (Vec<(PlayerId, EventId)>, Vec<PlayerId>) = (Vec::new(), Vec::new());
     for recorded in world.chronicle[first..=at].iter().filter(|recorded| recorded.location == clear.location) {
         match name(recorded) {
@@ -68,7 +70,7 @@ pub fn fall_at(world: &World, content: &Content, at: usize) -> Option<Fall> {
     ran.retain(|who| !fell.iter().any(|(dead, _)| dead == who) && Some(*who) != struck.map(|(striker, _)| striker));
     let dead: Vec<PlayerId> = fell.iter().map(|(who, _)| *who).collect();
     let stood = stood_at_the_end(&company, struck.map(|(striker, _)| striker), &dead, &ran);
-    Some(Fall { event: clear.id, time: clear.time, place: clear.location, boss, leader, company, struck, fell, ran, stood })
+    Some(Fall { event: clear.id, time: clear.time, place: clear.location, boss, leader, company, struck, reward, fell, ran, stood })
 }
 
 /// Every boss that fell, in the order they did.

@@ -140,7 +140,7 @@ fn nerve_run(tab:&Tab,beat:&Beat,held:bool)->String {
     let recorded:Vec<&a2_sim::state::ChronicleEvent>=beat.events.iter().map(|id|&world.chronicle[id.index()]).collect();
     let entries=titles_said(tab,recorded.iter().map(|event|usize::try_from(event.value).ok().and_then(|at|content.nerve_entries.get(at)).map(|entry|entry.title.clone())),NERVE_TITLES_SHOWN);
     let strains=titles_said(tab,recorded.iter().map(|event|event.second.and_then(|at|usize::try_from(at).ok()).and_then(|at|content.stress_causes.get(at)).map(|cause|cause.title.clone())),NERVE_TITLES_SHOWN);
-    let values=[("{who}",ptok(beat.first_actor.expect("a nerve event names who it is of"))),("{times}",exactly(moments(tab,&beat.events))),("{when}",days_said(tab,&beat.events)),("{strains}",strains),("{entries}",entries)];
+    let values=[("{who}",ptok(beat.first_actor.expect("a nerve event names who it is of"))),("{times}",exactly(&tab.saved.world.telling,moments(tab,&beat.events))),("{when}",days_said(tab,&beat.events)),("{strains}",strains),("{entries}",entries)];
     fill(tab,if held {"beat-series-held"} else {"beat-series-broke"},&values)
 }
 
@@ -161,7 +161,7 @@ fn beat_text(tab:&Tab,beat:&Beat,stories:&dyn Fn(usize)->Option<String>)->String
             if let [first,second]=times.iter().copied().collect::<Vec<_>>()[..] {
                 fill(tab,"thread-again",&[("{text}",sentence),("{later}",later_words(tab,second.0-first.0))])
             } else {
-                fill(tab,"thread-repeat",&[("{text}",sentence),("{times}",exactly(times.len())),("{when}",days_said(tab,&beat.events))])
+                fill(tab,"thread-repeat",&[("{text}",sentence),("{times}",exactly(&tab.saved.world.telling,times.len())),("{when}",days_said(tab,&beat.events))])
             }
         },
         BeatKind::Crowd=>{
@@ -284,7 +284,9 @@ fn card(tab:&Tab,one:&Told1,absorbed:&mut Vec<Vec<EventId>>)->Chapter {
         Subject::Place(_)|Subject::Band(_)=>true,
     };
     let rank=|beat:&Beat|(std::cmp::Reverse(beat.events.contains(&thread.turning)),std::cmp::Reverse(about(beat)),std::cmp::Reverse(beat.score),beat.lead);
-    let mut ranked:Vec<&Beat>=one.beats.iter().collect();
+    // The last blow is told with the fall it ended, and is not a line of its own.
+    let told_with_the_fall:HashSet<EventId>=told.falls.iter().filter(|fall|one.beats.iter().any(|beat|beat.events.contains(&fall.event))).filter_map(|fall|fall.struck.map(|(_,id)|id)).collect();
+    let mut ranked:Vec<&Beat>=one.beats.iter().filter(|beat|!beat.events.iter().all(|id|told_with_the_fall.contains(id))).collect();
     ranked.sort_by_key(|beat|rank(beat));
     let shown_count=(tuning::BEATS_SHOWN+1).min(ranked.len());
     let (shown,hidden)=ranked.split_at(shown_count);
@@ -421,7 +423,7 @@ pub(super) fn chapters(tab:&Tab,stories:Vec<Story>)->(Vec<Chapter>,Claimed) {
     for (text,evidence,beat,times) in lines {
         let text=match &beat {
             Some(beat)=>{
-                let text=if times>1 {fill(tab,"thread-repeat",&[("{text}",text),("{times}",exactly(times)),("{when}",days_said(tab,&evidence))])} else {text};
+                let text=if times>1 {fill(tab,"thread-repeat",&[("{text}",text),("{times}",exactly(&tab.saved.world.telling,times)),("{when}",days_said(tab,&evidence))])} else {text};
                 dated(tab,beat,text,&mut BTreeSet::new())
             },
             None=>text,
