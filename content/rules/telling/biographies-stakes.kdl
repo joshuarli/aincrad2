@@ -37,3 +37,21 @@ template "biography-abandoned-rest" { text "were left on the ground {times}" }
 template "biography-abandoner-rest" { text "ran and left someone on the ground {times}" }
 template "biography-near-death-rest" { text "came near to dying {times}" }
 template "biography-lasting-injury-rest" { text "took a lasting injury {times}" }
+template "biography-near-death-misinformed-rest" { text "came near to dying on bad information {times}" }
+template "biography-bleeding-stopped-rest" { text "had a wound that would not stop closed {times}" }
+template "biography-stopped-bleeding-rest" { text "stopped another's bleeding {times}" }
+template "biography-bleeding-stopped-by-rest" { text "had their bleeding stopped by another {times}" }
+template "biography-infection-cured-by-rest" { text "had an infection cured by another {times}" }
+template "biography-cured-infection-rest" { text "cured another's infection {times}" }
+template "biography-rescue-rest" { text "saved someone in a fight {times}" }
+template "biography-rescued-rest" { text "were saved in a fight {times}" }
+template "biography-limb-taken-rest" { text "lost a limb {times}" }
+template "biography-limb-taken-by-rest" { text "lost a limb to another {times}" }
+template "biography-took-limb-rest" { text "took another's limb {times}" }
+template "biography-limb-lost-to-rot-rest" { text "lost a limb to rot {times}" }
+template "biography-part-lost-rest" { text "had a made part knocked away {times}" }
+template "biography-clear-missed-rest" { text "missed a floor's clear {times}" }
+template "biography-boss-clear-rest" { text "went in with a company that brought a lord down {times}" }
+template "biography-widowed-rest" { text "were widowed {times}" }
+template "biography-separated-rest" { text "ended a marriage {times}" }
+template "biography-separated-by-rest" { text "had a marriage ended on them {times}" }

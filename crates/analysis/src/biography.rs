@@ -15,6 +15,8 @@ pub mod shape;
 
 // How many of a row of people, places or things a line names before it says how many more there were.
 const MAX_LISTED:usize=3;
+/// How many kinds of turn the closing count of a life names; the rest are "other".
+const MAX_REST_KINDS:usize=3;
 
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct BiographyLine {
@@ -307,7 +309,8 @@ impl Context<'_> {
         let trivia=if candidate.theme.is_trivia() {weigh::TRIVIA_PENALTY} else {0};
         let parts=highlights::Parts {
             surprise:highlights::Parts::surprise_of(candidate.score),
-            stakes:lead.map_or(0,|event|i32::from(self.stakes(event))),
+            // A story rests on several events and puts at stake the most any of them did; any other line is about the one it leads with.
+            stakes:if matches!(candidate.line.kind,RECOGNISED|KEPT_FIGHT) {line.evidence.iter().filter_map(|id|self.event(*id)).map(|event|i32::from(self.stakes(event))).max().unwrap_or(0)} else {lead.map_or(0,|event|i32::from(self.stakes(event)))},
             specificity:highlights::Parts::specificity_of(self.named(player,line)),
             emotion:if reaction {weigh::EMOTION} else {0},
             discount:highlights::Parts::discount_of(repeats.earlier(candidate))+trivia,
@@ -384,10 +387,13 @@ impl Context<'_> {
         let (from,to)=(counted.iter().map(|candidate|candidate.line.from).min().expect("some turns were counted"),counted.iter().map(|candidate|candidate.line.to).max().expect("some turns were counted"));
         let mut kinds=BTreeMap::<&'static str,usize>::new();
         for candidate in counted {*kinds.entry(candidate.line.kind).or_default()+=candidate.line.count;}
+        // The most of a kind first, and no more than a few kinds named: the rest of them are other turns as heavy.
+        let mut ranked:Vec<(&'static str,usize)>=kinds.into_iter().collect();
+        ranked.sort_by_key(|(kind,count)|(std::cmp::Reverse(*count),*kind));
         let mut parts=Vec::new();let mut other=0;
-        for (kind,count) in kinds {
+        for (kind,count) in ranked {
             let phrase=format!("{kind}-rest");
-            if self.has(&phrase) {parts.push(self.template(&phrase,&[("{times}",self.times(count))]));} else {other+=count;}
+            if parts.len()<MAX_REST_KINDS&&self.has(&phrase) {parts.push(self.template(&phrase,&[("{times}",self.times(count))]));} else {other+=count;}
         }
         if other>0 {parts.push(self.template("biography-rest-other",&[("{times}",self.times(other))]));}
         let told=self.template(REST,&[("{parts}",self.joined(parts,true))]);
@@ -690,7 +696,7 @@ impl Context<'_> {
         let mut more=Vec::new();
         match couple.heirs.as_slice() {
             [] =>{},
-            [(first,a,_),(second,b,_)] if a!=b=>more.push(self.template("biography-wedding-heirs-each",&[("{first}",first.day().to_string().into()),("{second}",second.day().to_string().into())])),
+            [(first,a,_),(second,b,_)] if a!=b=>more.push(self.template(if first.day()==second.day() {"biography-wedding-heirs-each-together"} else {"biography-wedding-heirs-each"},&[("{first}",first.day().to_string().into()),("{second}",second.day().to_string().into())])),
             heirs=>for (at,owner,_) in heirs {
                 let template=match (*owner==player,*at<=event.time) {(true,false)=>"biography-wedding-heir-named",(false,false)=>"biography-wedding-heir-got",(true,true)=>"biography-wedding-heir-named-before",(false,true)=>"biography-wedding-heir-got-before"};
                 more.push(self.template(template,&[("{other}",self.player(spouse)),("{when}",at.day().to_string().into())]));

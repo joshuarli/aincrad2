@@ -1,16 +1,13 @@
-//! A tie told as a sentence about two people with a shape: how they met, the act it turned
-//! on and where it stands, in place of a tally of the heaviest things that passed.
-//!
-//! The shape is an arc, reckoned in integers from the order and direction of what passed.
-//! Where a scale's absolute word fails to tell ties apart (nearly every tie is "wary"), the
-//! standing is said relative to this world instead.
+//! A tie told as the one act it turned on: of everything that passed between two people, the thing
+//! that weighed most, said first and said whole, with the day. The shape of a tie, reckoned in
+//! integers from the order and direction of what passed, decides only which ties are worth a row
+//! and how a sheet draws them; a tie that had nothing but proposals turned down and goods traded
+//! has no act to tell and is told in none.
 
 use a2_base::ids::{EventId, PlayerId};
 use a2_content::Content;
-use a2_content::runtime::ScaleName;
 use a2_sim::World;
-use crate::scales;
-use crate::ties::{standings, Bond, Company, Ended, Standing, Tie, Valence, Wrong};
+use crate::ties::{Bond, Company, Ended, Standing, Tie, Valence, Wrong};
 use crate::told::{Entity, Told};
 
 /// The shape of a tie.
@@ -47,59 +44,15 @@ pub fn arc(tie: &Tie, mourned: bool) -> Arc {
     if warm_acts >= 2 || count >= 4 { Arc::Steadfast } else { Arc::Brief }
 }
 
-/// Where each scale's figures fall across every tie of a world, for saying a standing relative to it.
-pub struct Relative { sorted: [Vec<i32>; 3], crowded: [Option<String>; 3], common: [std::collections::BTreeSet<String>; 3] }
-impl Relative {
-    pub fn new(world: &World, content: &Content) -> Self {
-        let mut sorted = [Vec::new(), Vec::new(), Vec::new()];
-        for player in &world.players {
-            for (_, standing) in standings(world, player.id).into_iter().filter(|(_, standing)| standing.familiarity > 0) {
-                sorted[0].push(standing.affinity); sorted[1].push(standing.trust); sorted[2].push(standing.respect);
-            }
-        }
-        for figures in &mut sorted { figures.sort_unstable(); }
-        // A word that more than a seventh of all ties wear tells one tie from another very little.
-        let mut common: [std::collections::BTreeSet<String>; 3] = Default::default();
-        for (at, name) in [ScaleName::Warmth, ScaleName::Trust, ScaleName::Respect].into_iter().enumerate() {
-            let mut counts = std::collections::BTreeMap::<String, usize>::new();
-            for value in &sorted[at] { *counts.entry(scales::read(content, name, *value).short()).or_default() += 1; }
-            common[at] = counts.into_iter().filter(|(_, count)| count * 7 > sorted[at].len()).map(|(word, _)| word).collect();
-        }
-        let crowded = {
-            let crowding = crate::ties::descriptor_crowding(world, content);
-            let find = |scale: &str| crowding.iter().find(|crowd| crowd.scale == scale).filter(|crowd| u64::from(crowd.held) * 1000 > u64::from(crowd.of) * 600).map(|crowd| crowd.word.clone());
-            [find("warmth"), find("trust"), find("respect")]
-        };
-        Self { sorted, crowded, common }
-    }
-    /// How far up this world's figures a value stands, in thousandths.
-    fn percentile(&self, scale: usize, value: i32) -> i64 {
-        let figures = &self.sorted[scale];
-        if figures.is_empty() { return 500; }
-        let below = figures.partition_point(|figure| *figure < value);
-        let through = figures.partition_point(|figure| *figure <= value);
-        i64::try_from((below + through) * 500 / figures.len()).expect("a percentile fits")
-    }
-}
+/// A tie told, with the parts a gate or a page looks at. `skeleton` is the sentence with its people and days
+/// taken out: the shape of the tie, the act it turned on, and whether that act was repeated. `evidence` is the
+/// events the sentence is read from: the first time the act happened and, where it was repeated, the last.
+pub struct TieTale { pub arc: Arc, pub told: Told, pub contradicts_friend: bool, pub skeleton: String, pub evidence: Vec<EventId> }
 
-/// What a tie says of where it stands now.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Stands {
-    /// A word of the scale that tells this tie from most.
-    Word { scale: &'static str, word: String, warm: bool },
-    /// Higher or lower than most ties of this world on the scale.
-    Than { scale: &'static str, high: bool },
-    Nothing,
-}
-
-/// A tie told, with the parts a gate or a page looks at.
-/// `skeleton` is the sentence with its people and days taken out: how it began, what it turned on and where it stands.
-pub struct TieTale { pub arc: Arc, pub told: Told, pub stands: Stands, pub contradicts_friend: bool, pub skeleton: String }
-
-pub struct TieTeller<'a> { world: &'a World, content: &'a Content, relative: Relative }
+pub struct TieTeller<'a> { world: &'a World, content: &'a Content }
 
 impl<'a> TieTeller<'a> {
-    pub fn new(world: &'a World, content: &'a Content) -> Self { Self { world, content, relative: Relative::new(world, content) } }
+    pub fn new(world: &'a World, content: &'a Content) -> Self { Self { world, content } }
 
     fn day(&self, event: EventId) -> u32 { self.world.chronicle[event.index()].time.day() }
     fn fill(&self, name: &str, values: &[(&str, Told)]) -> Told {
@@ -107,87 +60,43 @@ impl<'a> TieTeller<'a> {
         Told::fill(name, text, values)
     }
     fn number(&self, number: impl ToString) -> Told { Told::from(number.to_string().as_str()) }
-
-    /// The standing most worth saying: a word that tells this tie from most, else how far from most it is.
-    fn stands(&self, standing: &Standing) -> Stands {
-        let content = self.content;
-        let scales = [("warmth", ScaleName::Warmth, standing.affinity), ("trust", ScaleName::Trust, standing.trust), ("respect", ScaleName::Respect, standing.respect)];
-        let mut best: Option<(i64, Stands)> = None;
-        for (index, (scale, name, value)) in scales.into_iter().enumerate() {
-            let word = scales::read(content, name, value).short();
-            let percentile = self.relative.percentile(index, value);
-            let (distance, stands) = if self.relative.common[index].contains(&word) {
-                // The word is the one most ties wear, so it says nothing: say how this tie stands among the rest.
-                (percentile.abs_diff(500) as i64, if percentile >= 800 { Stands::Than { scale, high: true } } else if percentile <= 200 { Stands::Than { scale, high: false } } else { Stands::Nothing })
-            } else {
-                (1000 + (percentile.abs_diff(500) as i64), Stands::Word { scale, word, warm: value > 0 })
-            };
-            if stands != Stands::Nothing && best.as_ref().is_none_or(|(held, _)| distance > *held) { best = Some((distance, stands)); }
-        }
-        best.map_or(Stands::Nothing, |(_, stands)| stands)
+    /// How often, as a figure and never as a word for a quantity: "twice", "three times", "7 times".
+    fn times(&self, count: u32) -> Told {
+        match count { 2 => self.fill("tie-times-twice", &[]), 3 => self.fill("tie-times-thrice", &[]), _ => self.fill("tie-times", &[("{count}", self.number(count))]) }
     }
 
-    /// Whether a tie shows a word that most ties wear, which tells a reader nothing.
-    pub fn shows_crowded(&self, stands: &Stands) -> bool {
-        match stands { Stands::Word { scale, word, .. } => { let at = ["warmth", "trust", "respect"].iter().position(|known| known == scale).expect("a known scale"); self.relative.crowded[at].as_deref() == Some(word.as_str()) } _ => false }
-    }
-
-    /// The tie of `from` with `tie.other`, told. `friend` is whether `from` counts them a friend.
-    pub fn tell(&self, from: PlayerId, tie: &Tie, standing: Option<&Standing>) -> TieTale {
-        let other = Told::naming(crate::history::player_name(self.world, self.content, tie.other), Entity::Player(tie.other));
-        let shape = arc(tie, tie.outlived.is_some() || !self.world.players[tie.other.index()].is_alive());
-        // What the tie turned on: where it went wrong, where it was mended, and otherwise the heaviest thing that passed.
-        let turning = match shape {
+    /// The act a tie turned on: where it went wrong, the first harm of one that was mended or went on being harmed, and
+    /// otherwise the heaviest warm act or loss that passed. A tie that held nothing but acts that are neither has none.
+    fn turning(&self, tie: &Tie, shape: Arc) -> Option<Bond> {
+        match shape {
             Arc::Soured => tie.seq.iter().rev().find(|(_, bond)| bond.valence() == Valence::Harm).map(|(_, bond)| *bond),
             Arc::Mended | Arc::Rivals | Arc::Estranged => tie.seq.iter().find(|(_, bond)| bond.valence() == Valence::Harm).map(|(_, bond)| *bond),
             _ => None,
-        }.or_else(|| tie.passed.iter().find(|passed| passed.bond.valence() != Valence::Neutral || matches!(passed.bond, Bond::Mourned | Bond::MournedBy)).map(|passed| passed.bond));
-        // How they met is told only when nothing recorded between them came earlier, and not again when the act it turned on is that very event.
-        let turning_first = turning.and_then(|bond| tie.passed.iter().find(|passed| passed.bond == bond)).map(|passed| passed.first);
-        let met = tie.met.filter(|met| tie.passed.iter().all(|passed| passed.first >= *met) && turning_first != Some(*met));
-        let mut began_kind = String::new();
-        let began = match met {
-            Some(event) => {
-                let kind = &self.content.chronicle_kinds[self.world.chronicle[event.index()].kind.index()].name;
-                began_kind = kind.clone();
-                let name = format!("tie-began-{kind}");
-                let name = if self.world.telling.template(&name).is_some() { name } else { "tie-began-other".to_owned() };
-                self.fill(&name, &[("{day}", self.number(self.day(event))), ("{other}", other.clone())])
-            }
-            None => Told::default(),
-        };
-        let turn = match turning.and_then(|bond| tie.passed.iter().find(|passed| passed.bond == bond)) {
+        }.or_else(|| tie.passed.iter().find(|passed| passed.bond.valence() != Valence::Neutral || matches!(passed.bond, Bond::Mourned | Bond::MournedBy)).map(|passed| passed.bond))
+    }
+
+    /// The tie with `tie.other`, told. `standing` says whether `from` counts them a friend.
+    pub fn tell(&self, tie: &Tie, standing: Option<&Standing>) -> TieTale {
+        let other = Told::naming(crate::history::player_name(self.world, self.content, tie.other), Entity::Player(tie.other));
+        let shape = arc(tie, tie.outlived.is_some() || !self.world.players[tie.other.index()].is_alive());
+        let turned_on = self.turning(tie, shape).and_then(|bond| tie.passed.iter().find(|passed| passed.bond == bond));
+        // A tie with no act to tell, however often they met, is a passing one.
+        let shape = if turned_on.is_none() { Arc::Brief } else { shape };
+        let act = match turned_on {
             Some(passed) => {
                 let act = self.fill(&format!("tie-act-{}", passed.bond.name()), &[("{other}", other.clone()), ("{day}", self.number(self.day(passed.first)))]);
+                // What happened more than once is said so after the act, with the day of the last.
                 if passed.count > 1 {
-                    let (from_day, to_day) = (self.day(passed.first), self.day(passed.last));
-                    let often = self.fill(if from_day == to_day { "tie-often-one-day" } else { "tie-often" }, &[("{act}", act), ("{times}", Told::from(crate::history::times_word(self.world, usize::try_from(passed.count).expect("a count fits")).as_str())), ("{from}", self.number(self.day(passed.first))), ("{to}", self.number(self.day(passed.last)))]);
-                    often
+                    Told::join([act, self.fill("tie-repeats", &[("{times}", self.times(passed.count)), ("{last}", self.number(self.day(passed.last)))])], "")
                 } else { act }
             }
             None => Told::default(),
         };
-        let stands = standing.map_or(Stands::Nothing, |standing| self.stands(standing));
-        let said = match &stands {
-            // A tie that went wrong and is still warm is said to be so, not left to read as a contradiction.
-            Stands::Word { scale, word, warm } => self.fill(if *warm && shape.went_wrong() { "tie-stands-word-still" } else { "tie-stands-word" }, &[("{scale}", self.fill(&format!("tie-scale-{scale}"), &[])), ("{word}", Told::from(word.as_str())), ("{other}", other.clone())]),
-            Stands::Than { scale, high } => self.fill(match (*high, shape.went_wrong()) { (true, true) => "tie-stands-high-still", (true, false) => "tie-stands-high", (false, _) => "tie-stands-low" }, &[("{scale}", self.fill(&format!("tie-scale-{scale}"), &[])), ("{other}", other.clone())]),
-            Stands::Nothing => Told::default(),
-        };
         // A friend over a record that says otherwise is said to be so.
         let contradicts_friend = standing.is_some_and(|standing| standing.friend) && shape.went_wrong();
-        let friend = if contradicts_friend { self.fill("tie-friend-against-record", &[("{other}", other.clone())]) } else { Told::default() };
-        // The wording is chosen by the pair, so the same tie is always told the same way.
-        let name = from.0 + tie.other.0;
-        let wording = {
-            let base = format!("tie-{}", shape.name());
-            let count = 1 + (2..).take_while(|number| self.world.telling.template(&format!("{base}-{number}")).is_some()).count();
-            let at = usize::try_from(name).expect("a key fits") % count;
-            if at == 0 { base } else { format!("{base}-{}", at + 1) }
-        };
-        let lead = self.fill(&wording, &[("{other}", other)]);
-        let told = Told::join([lead, began, turn, friend, said].into_iter().filter(|part| !part.text.is_empty()), " ");
-        TieTale { arc: shape, told, skeleton: format!("{}|{began_kind}|{}|{stands:?}", shape.name(), turning.map_or("-", |bond| bond.name())), stands, contradicts_friend }
+        let friend = if contradicts_friend { self.fill("tie-friend-against-record", &[("{other}", other)]) } else { Told::default() };
+        let told = Told::join([act, friend].into_iter().filter(|part| !part.text.is_empty()), " ");
+        TieTale { arc: shape, told, skeleton: format!("{}|{}|{}", shape.name(), turned_on.map_or("-", |passed| passed.bond.name()), turned_on.is_some_and(|passed| passed.count > 1)), contradicts_friend, evidence: turned_on.map_or_else(Vec::new, |passed| if passed.count > 1 { vec![passed.first, passed.last] } else { vec![passed.first] }) }
     }
 }
 
@@ -269,7 +178,7 @@ impl<'a> CompanyTeller<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ties::Passed;
+    use crate::ties::{standings, Passed};
 
     fn tie(seq: &[Bond], outlived: bool) -> Tie {
         let passed = seq.iter().enumerate().map(|(at, bond)| Passed { bond: *bond, count: 1, first: EventId(u32::try_from(at).unwrap()), last: EventId(u32::try_from(at).unwrap()), weight: 100 }).collect();
@@ -310,6 +219,29 @@ mod tests {
         }
     }
 
+    /// The one act a tie turned on leads the sentence, with its day, and a repeat is said once and as a sentence about repeating.
+    #[test]
+    fn a_tie_is_told_as_the_act_it_turned_on_and_a_repeat_is_said_once_with_its_last_day() {
+        let (content, world) = crate::test_run::twelve_days();
+        let ties = crate::ties::Ties::new(world, content);
+        let teller = TieTeller::new(world, content);
+        let (mut told, mut repeated) = (0, 0);
+        for player in &world.players {
+            for tie in ties.of(world, player.id) {
+                let tale = teller.tell(&tie, None);
+                if tale.arc == Arc::Brief { continue; }
+                told += 1;
+                let text = &tale.told.text;
+                assert!(text.chars().next().is_some_and(char::is_uppercase) && !text.starts_with("They first"), "the act leads: {text}");
+                for old in ["nothing was ever settled", "again and again", "was a constant", " reads "] { assert!(!text.contains(old), "{old}: {text}"); }
+                assert!(!text.starts_with("With "), "{text}");
+                if text.contains("It happened") { repeated += 1; assert_eq!(text.matches("It happened").count(), 1, "{text}"); assert!(text.contains(", the last on day "), "{text}"); }
+            }
+        }
+        assert!(told > 0, "a real run has ties worth a row");
+        let _ = repeated;
+    }
+
     #[test]
     fn a_real_run_tells_every_tie_with_a_shape_and_a_friend_over_a_soured_tie_is_said_so() {
         let (content, world) = crate::test_run::twelve_days();
@@ -320,7 +252,7 @@ mod tests {
             let standings = standings(world, player.id);
             for tie in ties.of(world, player.id) {
                 let standing = standings.iter().find(|(to, _)| *to == tie.other).map(|(_, standing)| standing);
-                let tale = teller.tell(player.id, &tie, standing);
+                let tale = teller.tell(&tie, standing);
                 assert!(!tale.told.text.contains('{') && !tale.told.text.contains("  "), "{}", tale.told.text);
                 let words: Vec<&str> = tale.told.text.split_whitespace().collect();
                 assert!(!words.windows(3).any(|run| run[0] == "and" && run[1].chars().all(|letter| letter.is_ascii_digit()) && run[2].starts_with("more")), "no tie is cut off with a count: {}", tale.told.text);

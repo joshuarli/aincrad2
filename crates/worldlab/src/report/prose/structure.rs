@@ -145,7 +145,7 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
                     life.push(Sentence {text:line.text.clone(),evidence:line.tally||!line.evidence.is_empty()});
                     // A line that tells a wedding, a death or another event that put something at stake is as alike across lives as the world is.
                     if !tells_stakes(&line.evidence) {mine.insert(text::masked(&line.text));}
-                    shapes.insert(shape(&line.text,&line.mentions));biography_lines+=1;
+                    if !tells_stakes(&line.evidence) {shapes.insert(shape(&line.text,&line.mentions));biography_lines+=1;}
                     chars+=line.text.chars().count();sentences+=1;highlights+=usize::from(!line.tally);
                     if let Some(felt)=line.felt {
                         felt_total+=1;
@@ -184,22 +184,17 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     let counted=life.iter().filter(|sentence|text::has_fog_word(&sentence.text)).count();
     let counting=life.iter().filter(|sentence|carries_count(&sentence.text)||text::has_quantity_word(&sentence.text)).count();
     // The tie rows a sheet tells, each by the arc it has and where it says it stands.
-    let mut crowded_shown=0usize;
     let (mut rows,mut cut,mut triples)=(0usize,0usize,BTreeMap::<String,usize>::new());
     let (mut tie_specific,mut tie_told)=(0usize,0usize);
     for player in &world.players {
         let found=ctx.ties().of(world,player.id);
-        for tie in &found {
-            told_of[player.id.index()].extend(tie.met.iter().copied());
-            told_of[player.id.index()].extend(tie.seq.iter().map(|(event,_)|*event));
-        }
         for (tie,tale) in ctx.told_ties(player.id,&found) {
             rows+=1;
-            told_of[player.id.index()].extend(tie.passed.iter().flat_map(|passed|[passed.first,passed.last]));
+            // Only what a row says is told: the act it turned on, and the last time of it where it was repeated.
+            told_of[player.id.index()].extend(tale.evidence.iter().copied());
             let words:Vec<&str>=tale.told.text.split_whitespace().collect();
             if words.windows(3).any(|run|run[0]=="and"&&run[1].chars().all(|letter|letter.is_ascii_digit())&&run[2].starts_with("more")) {cut+=1;}
             *triples.entry(tale.skeleton.clone()).or_default()+=1;
-            if ctx.tie_teller().shows_crowded(&tale.stands) {crowded_shown+=1;}
             tie_told+=1;tie_specific+=usize::from(names_beyond(&tale.told,&[player.id,tie.other]));
             ties.push(Sentence {text:tale.told.text.clone(),evidence:true});
         }
@@ -208,7 +203,7 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
     // Fame is read on the people rather than on ties.
     let mut fame=BTreeMap::<&'static str,usize>::new();
     for player in &world.players {if let Some((level,_))=ctx.renown_figures(player.id) {*fame.entry(level).or_default()+=1;}}
-    let mut crowded=crowded_shown;
+    let mut crowded=0usize;
     for crowding in a2_analysis::ties::descriptor_crowding(world,content) {
         // An over-full rung stays on the sheet; the gate is whether the page shows it as if it told ties apart.
         let held=share(crowding.held as usize,crowding.of as usize);
@@ -288,10 +283,10 @@ pub fn measure(saved:&SavedRun,report:&mut Report) {
         all(Row::new("outings-told-twice","outings told twice in one life","0"),Cell::count(doubled)).gate(doubled==0,"P0.5"),
         all(Row::new("tie-rows-cut","tie rows cut off with 'and N more'","0"),Cell::share(cut,rows)).gate(cut==0,"P0.6"),
         all(Row::new("tie-skeleton","modal tie sentence skeleton, share of told tie rows",format!("under {}",permille(MAX_MODAL_DESCRIPTORS))),Cell::share(modal,rows)).gate(share(modal,rows)<MAX_MODAL_DESCRIPTORS,"P3"),
-        all(Row::new("crowded-words","crowded words shown as if they told ties apart","0"),Cell::count(crowded)).gate(crowded==0,"P0.6"),
+        all(Row::new("crowded-words","crowded words shown as if they told people apart (fame)","0"),Cell::count(crowded)).gate(crowded==0,"P0.6"),
         all(Row::new("grammar-defects-told","known grammar defects in told sentences","0"),Cell::count(found.values().map(|(hits,_)|hits).sum())).gate(found.is_empty(),"P0.2"),
         all(Row::new("grammar-defects-chronicle","known grammar defects in chronicle sentences","0"),Cell::count(chronicle_found.values().map(|(hits,_)|hits).sum())).gate(chronicle_found.is_empty(),"P0.2"),
-        all(Row::new("sentence-shapes","distinct sentence shapes per 100 life lines",format!("at least {MIN_SHAPES}")),Cell::count(shapes.len()*100/biography_lines.max(1))).gate(shapes.len()*100/biography_lines.max(1)>=MIN_SHAPES,"P3"),
+        all(Row::new("sentence-shapes","distinct sentence shapes per 100 life lines that tell no event with something at stake",format!("at least {MIN_SHAPES}")),Cell::count(shapes.len()*100/biography_lines.max(1))).gate(shapes.len()*100/biography_lines.max(1)>=MIN_SHAPES,"P3"),
         all(Row::new("told-without-evidence","told sentences with no evidence","0"),Cell::count(evidence_missing)).gate(evidence_missing==0,"P0.7"),
         all(Row::new("noisy-storylets","storylets matching in over a tenth of lives","0"),Cell::text(if noisy.is_empty() {"0".to_owned()} else {format!("{}: {}",noisy.len(),noisy.join(", "))},i64::try_from(noisy.len()).expect("a count fits"))).gate(noisy.is_empty(),"P0.12"),
         all(Row::new("kinds-a-storylet-reads","chronicle kinds a storylet reads",format!("at least {MIN_KINDS_READ}")),Cell::of(read.len(),content.chronicle_kinds.len())).gate(read.len()>=MIN_KINDS_READ,"P5"),

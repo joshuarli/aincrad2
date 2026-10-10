@@ -9,7 +9,7 @@ use super::super::Shown;
 pub(in crate::report) enum StoryItem<'l,'e> {Line(&'l a2_analysis::biography::BiographyLine),Outing(&'e a2_sim::expedition::Expedition)}
 
 /// How many outings a life story tells beside its lines. A life tells its highlights, and an outing is one of them
-/// only if its lines chose it; the one outing the lines did not tell that was most worth it is told as well.
+/// only if its lines chose it; the one outing the lines did not tell that the boss fell in or someone was lost in is told as well.
 const OUTINGS_TOLD:usize=1;
 
 impl Ctx<'_> {
@@ -18,6 +18,8 @@ impl Ctx<'_> {
     fn outings_told(&self,id:PlayerId,covered:&BTreeSet<a2_base::ids::ExpeditionId>)->Vec<&a2_sim::expedition::Expedition> {
         let mut outings:Vec<_>=self.expeditions_of(id).into_iter().filter(|expedition|!covered.contains(&expedition.id)).collect();
         let interest=|expedition:&a2_sim::expedition::Expedition|self.outings.judged(expedition).map_or((false,0),|judged|(matches!(judged.beat,a2_analysis::verdicts::Beat::BossFell|a2_analysis::verdicts::Beat::Lost(_)),judged.verdict.goodness().abs_diff(4)));
+        // Only an outing the boss fell in or someone was lost in is a turn of a life that its lines did not choose.
+        outings.retain(|expedition|interest(expedition).0);
         outings.sort_by_key(|expedition|(std::cmp::Reverse(interest(expedition)),expedition.id));
         outings.truncate(OUTINGS_TOLD);
         outings.sort_by_key(|expedition|(expedition.started,expedition.id));
