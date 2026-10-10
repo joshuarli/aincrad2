@@ -6,8 +6,10 @@ use a2_base::ids::PlayerId;
 use a2_protocol::{Observation, Turn, TurnReport};
 use a2_release::{Digest, EngineDescriptor, LoadedRelease};
 use a2_runtime::{AuthorityGeneration, GameSession, NormalizedInput, SessionInput, SimInstant, StandingPlan};
-use postgres::{Client, NoTls, Row, Transaction};
+use pg::{Client, Row, Transaction};
 use serde::{Deserialize, Serialize};
+
+pub mod pg;
 
 pub type Result<T> = std::result::Result<T, String>;
 pub const MAX_COMMAND_BYTES: usize = 64 * 1024;
@@ -16,6 +18,10 @@ pub const MAX_BATCH: i64 = 64;
 pub const MAX_OUTBOX_PENDING: i64 = 4096;
 pub const MAX_WORK: u32 = 4096;
 pub const MAX_DATABASE_WAIT_MILLIS:u64=5000;
+/// A database connection that neither accepts nor sends bytes for this long while a
+/// reply is due is treated as lost. It exceeds the statement and lock timeouts so a slow
+/// statement reports its own SQL error before the connection is given up.
+pub const MAX_DATABASE_SILENCE_MILLIS:u64=15000;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -57,8 +63,9 @@ pub struct Publication {pub principal:String,pub event:Event}
 
 pub struct Store { client: Client, build_id:String, build_path:String }
 impl Store {
-    /// Local development connections use PostgreSQL authentication; transports
-    /// supply an authenticated principal, never one copied from a game payload.
+    /// The connection authenticates by PostgreSQL trust only, so the database must
+    /// accept local connections without a password; transports supply an
+    /// authenticated principal, never one copied from a game payload.
     pub fn connect(url: &str) -> Result<Self> {
         Self::connect_nominated_build(url,&std::env::current_exe().map_err(|error|error.to_string())?)
     }
@@ -70,9 +77,7 @@ impl Store {
         let mut hash=blake3::Hasher::new();use std::io::Read;let mut buffer=[0u8;64*1024];
         loop {let count=file.read(&mut buffer).map_err(|error|error.to_string())?;if count==0{break;}hash.update(&buffer[..count]);}
         let build_id=hash.finalize().to_hex().to_string();
-        let mut config:postgres::Config=url.parse().map_err(db)?;
-        config.connect_timeout(std::time::Duration::from_millis(MAX_DATABASE_WAIT_MILLIS));
-        let mut client=config.connect(NoTls).map_err(db)?;
+        let mut client=Client::connect(url,std::time::Duration::from_millis(MAX_DATABASE_WAIT_MILLIS),std::time::Duration::from_millis(MAX_DATABASE_SILENCE_MILLIS)).map_err(db)?;
         client.batch_execute("SET synchronous_commit=on; SET statement_timeout=5000; SET lock_timeout=5000").map_err(db)?;
         Ok(Self{client,build_id,build_path})
     }
@@ -95,7 +100,7 @@ impl Store {
         // One MVCC statement reads a committed boundary without waiting for
         // a speculative writer's row lock, including during slow persistence.
         let head=self.client.query_one("SELECT epoch,position,horizon,mode,(SELECT count(*) FROM command_requests WHERE realm=$1 AND state IN ('received','accepted')),(SELECT count(*) FROM outbox WHERE realm=$1 AND NOT delivered) FROM realm_head WHERE realm=$1", &[&realm]).map_err(db)?;
-        Ok(Health { realm:realm.into(), epoch:head.get::<_,i64>(0).to_string(), position:head.get::<_,i64>(1).to_string(), horizon:decode(head.get::<_,Vec<u8>>(2).as_slice())?, mode:head.get(3), pending:head.get(4), unpublished:head.get(5) })
+        Ok(Health { realm:realm.into(), epoch:head.get::<i64>(0).to_string(), position:head.get::<i64>(1).to_string(), horizon:decode(head.get::<Vec<u8>>(2).as_slice())?, mode:head.get(3), pending:head.get(4), unpublished:head.get(5) })
     }
     pub fn receipt(&mut self, realm: &str, principal: &str, request_id: &str) -> Result<Receipt> {
         self.client.query_opt("SELECT request_id,state,position,reason,result FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3", &[&realm,&principal,&request_id]).map_err(db)?.as_ref().ok_or_else(||"receipt not found for principal".into()).and_then(receipt)
@@ -111,10 +116,10 @@ impl Store {
         let mut tx = self.client.transaction().map_err(db)?;
         let head = tx.query_one("SELECT mode FROM realm_head WHERE realm=$1 FOR UPDATE", &[&realm]).map_err(db)?;
         if let Some(row) = tx.query_opt("SELECT request_id,state,position,reason,result,payload_digest FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3", &[&realm,&principal,&request_id]).map_err(db)? {
-            if row.get::<_,Vec<u8>>(5)!=digest { return Err("request-id conflict: original payload differs".into()); }
+            if row.get::<Vec<u8>>(5)!=digest { return Err("request-id conflict: original payload differs".into()); }
             return receipt(&row);
         }
-        if head.get::<_,String>(0)!="running" { return Err("realm is paused, recovering, or draining".into()); }
+        if head.get::<String>(0)!="running" { return Err("realm is paused, recovering, or draining".into()); }
         require_grant(&mut tx, realm, principal, command.actor, command.generation)?;
         if count(&mut tx,"SELECT count(*) FROM command_requests WHERE realm=$1 AND state IN ('received','accepted')",realm)? >= MAX_PENDING { return Err("command ingress full; retry with the same request-id".into()); }
         tx.execute("INSERT INTO command_requests (realm,principal,request_id,payload_digest,payload,state) VALUES ($1,$2,$3,$4,$5,'received')", &[&realm,&principal,&request_id,&digest,&canonical]).map_err(db)?;
@@ -125,17 +130,17 @@ impl Store {
     /// repeats the same durable event identity on the next bounded read.
     pub fn events(&mut self, realm: &str, principal: &str, limit: u32) -> Result<Vec<Event>> {
         if limit==0 || limit>64 { return Err("event limit must be 1..=64".into()); }
-        self.client.query("SELECT position,ordinal,payload FROM outbox WHERE realm=$1 AND principal=$2 AND NOT delivered ORDER BY position,ordinal LIMIT $3", &[&realm,&principal,&i64::from(limit)]).map_err(db)?.into_iter().map(|row| Ok(Event{id:format!("{}:{}:{}",realm,row.get::<_,i64>(0),row.get::<_,i32>(1)),payload:decode(&row.get::<_,Vec<u8>>(2))?})).collect()
+        self.client.query("SELECT position,ordinal,payload FROM outbox WHERE realm=$1 AND principal=$2 AND NOT delivered ORDER BY position,ordinal LIMIT $3", &[&realm,&principal,&i64::from(limit)]).map_err(db)?.into_iter().map(|row| Ok(Event{id:format!("{}:{}:{}",realm,row.get::<i64>(0),row.get::<i32>(1)),payload:decode(&row.get::<Vec<u8>>(2))?})).collect()
     }
     /// Clients resume their own cursor independently of the publication gateway.
     /// An offline client therefore cannot hold the gateway's outbox queue open.
     pub fn events_since(&mut self,realm:&str,principal:&str,position:i64,ordinal:i32,limit:u32)->Result<Vec<Event>> {
         if limit==0 || limit>64 {return Err("event limit must be 1..=64".into());}
-        self.client.query("SELECT position,ordinal,payload FROM outbox WHERE realm=$1 AND principal=$2 AND (position,ordinal)>($3,$4) ORDER BY position,ordinal LIMIT $5", &[&realm,&principal,&position,&ordinal,&i64::from(limit)]).map_err(db)?.into_iter().map(|row|Ok(Event{id:format!("{}:{}:{}",realm,row.get::<_,i64>(0),row.get::<_,i32>(1)),payload:decode(&row.get::<_,Vec<u8>>(2))?})).collect()
+        self.client.query("SELECT position,ordinal,payload FROM outbox WHERE realm=$1 AND principal=$2 AND (position,ordinal)>($3,$4) ORDER BY position,ordinal LIMIT $5", &[&realm,&principal,&position,&ordinal,&i64::from(limit)]).map_err(db)?.into_iter().map(|row|Ok(Event{id:format!("{}:{}:{}",realm,row.get::<i64>(0),row.get::<i32>(1)),payload:decode(&row.get::<Vec<u8>>(2))?})).collect()
     }
     pub fn publications(&mut self,realm:&str,limit:u32)->Result<Vec<Publication>> {
         if limit==0 || limit>64 {return Err("publication limit must be 1..=64".into());}
-        self.client.query("SELECT position,ordinal,principal,payload FROM outbox WHERE realm=$1 AND NOT delivered ORDER BY position,ordinal LIMIT $2", &[&realm,&i64::from(limit)]).map_err(db)?.into_iter().map(|row|Ok(Publication{principal:row.get(2),event:Event{id:format!("{}:{}:{}",realm,row.get::<_,i64>(0),row.get::<_,i32>(1)),payload:decode(&row.get::<_,Vec<u8>>(3))?}})).collect()
+        self.client.query("SELECT position,ordinal,principal,payload FROM outbox WHERE realm=$1 AND NOT delivered ORDER BY position,ordinal LIMIT $2", &[&realm,&i64::from(limit)]).map_err(db)?.into_iter().map(|row|Ok(Publication{principal:row.get(2),event:Event{id:format!("{}:{}:{}",realm,row.get::<i64>(0),row.get::<i32>(1)),payload:decode(&row.get::<Vec<u8>>(3))?}})).collect()
     }
     pub fn acknowledge(&mut self, realm: &str, principal: &str, position: i64, ordinal: i32) -> Result<()> {
         let count=self.client.execute("UPDATE outbox SET delivered=true WHERE realm=$1 AND principal=$2 AND position=$3 AND ordinal=$4", &[&realm,&principal,&position,&ordinal]).map_err(db)?;
@@ -256,8 +261,8 @@ impl RealmWriter {
             return Err("realm paused: outbox delivery backlog".into());
         }
         let previous=tx.query_opt("SELECT generation,principal FROM control_grants WHERE realm=$1 AND actor=$2", &[&self.realm,&i64::from(actor.0)]).map_err(db)?;
-        if !active && previous.as_ref().is_none_or(|row|row.get::<_,String>(1)!=principal) {return Err("control grant not owned by principal".into());}
-        let generation=AuthorityGeneration(u32::try_from(previous.as_ref().map_or(1,|row|row.get::<_,i64>(0)+1)).map_err(|_|"authority generation exhausted")?);
+        if !active && previous.as_ref().is_none_or(|row|row.get::<String>(1)!=principal) {return Err("control grant not owned by principal".into());}
+        let generation=AuthorityGeneration(u32::try_from(previous.as_ref().map_or(1,|row|row.get::<i64>(0)+1)).map_err(|_|"authority generation exhausted")?);
         // The realm lock remains held until the causal input and protected grant
         // commit together, so ingress cannot observe half a control change.
         let input=if active {SessionInput::TakeControl{actor,generation}} else {SessionInput::RevokeControl{actor,generation}};
@@ -299,7 +304,7 @@ impl RealmWriter {
         let mut inputs=Vec::new();let mut transitions=Vec::new();let mut next_order=self.next_order;
         for row in rows {
             let principal:String=row.get(0);let request_id:String=row.get(1);
-            let command:Command=a2_release::decode_json(&row.get::<_,Vec<u8>>(2),"durable command").map_err(|error|error.to_string())?;
+            let command:Command=a2_release::decode_json(&row.get::<Vec<u8>>(2),"durable command").map_err(|error|error.to_string())?;
             let denied=if grant_matches(&mut tx,&self.realm,&principal,command.actor,command.generation)?{None}else{Some("control grant revoked or belongs to another principal".into())};
             let at=command.not_before.max(through);
             let expired=command.expires.is_some_and(|expires|expires<=at);
@@ -354,8 +359,8 @@ fn project(tx:&mut Transaction<'_>,realm:&str,session:&GameSession)->Result<BTre
     let rows=tx.query("SELECT actor,principal,generation FROM control_grants WHERE realm=$1 AND active ORDER BY actor",&[&realm]).map_err(db)?;
     let mut projections=BTreeMap::new();
     for row in rows {
-        let actor=PlayerId(u32::try_from(row.get::<_,i64>(0)).map_err(|_|"invalid durable actor")?);
-        let generation=AuthorityGeneration(u32::try_from(row.get::<_,i64>(2)).map_err(|_|"invalid durable control generation")?);
+        let actor=PlayerId(u32::try_from(row.get::<i64>(0)).map_err(|_|"invalid durable actor")?);
+        let generation=AuthorityGeneration(u32::try_from(row.get::<i64>(2)).map_err(|_|"invalid durable control generation")?);
         projections.insert(actor,Projection{principal:row.get(1),generation,observation:session.observe(actor)?});
     }
     Ok(projections)
@@ -412,31 +417,31 @@ fn persist_batch(tx:&mut Transaction<'_>,realm:&str,epoch:i64,position:i64,relea
 fn recover(store:&mut Store,realm:&str)->Result<(LoadedRelease,GameSession,i64,u32)> {
     let mut tx=store.client.transaction().map_err(db)?;
     let head=tx.query_one("SELECT h.position,h.next_order,h.release_id,h.execution_digest,r.artifact_path,r.manifest_digest,r.engine_identity,c.position,c.snapshot,c.snapshot_digest,c.execution_digest,c.release_id,h.runtime_build_id FROM realm_head h JOIN releases r USING(release_id) JOIN checkpoints c ON c.id=h.checkpoint AND c.realm=h.realm WHERE h.realm=$1 FOR SHARE OF h", &[&realm]).map_err(|error|format!("realm checkpoint/release missing: {}",db(error)))?;
-    if head.get::<_,String>(12)!=store.build_id {return Err(format!("runtime build mismatch: realm requires archived server {}; host is {}",head.get::<_,String>(12),store.build_id));}
+    if head.get::<String>(12)!=store.build_id {return Err(format!("runtime build mismatch: realm requires archived server {}; host is {}",head.get::<String>(12),store.build_id));}
     let release_id:String=head.get(2);let path:String=head.get(4);
     let release=a2_release::load(Path::new(&path),&EngineDescriptor::current()).map_err(|error|format!("missing or incompatible archived release {release_id} at {path}: {error}"))?;
-    if release.id().hex()!=release_id || release.manifest_digest().hex()!=head.get::<_,String>(5) || EngineDescriptor::current().semantics_source_id.hex()!=head.get::<_,String>(6) || head.get::<_,String>(11)!=release_id {return Err("archived release identity differs from durable realm".into());}
+    if release.id().hex()!=release_id || release.manifest_digest().hex()!=head.get::<String>(5) || EngineDescriptor::current().semantics_source_id.hex()!=head.get::<String>(6) || head.get::<String>(11)!=release_id {return Err("archived release identity differs from durable realm".into());}
     let snapshot:Vec<u8>=head.get(8);
-    if Digest::of(&snapshot).bytes().as_slice()!=head.get::<_,Vec<u8>>(9) {return Err("checkpoint byte digest mismatch".into());}
+    if Digest::of(&snapshot).bytes().as_slice()!=head.get::<Vec<u8>>(9) {return Err("checkpoint byte digest mismatch".into());}
     let mut session=GameSession::restore(release.packs().content(),release.packs().battle(),&snapshot)?;
     session.world.set_telling(release.packs().telling().clone());
-    if session.digest().as_slice()!=head.get::<_,Vec<u8>>(10) {return Err("checkpoint execution digest mismatch".into());}
+    if session.digest().as_slice()!=head.get::<Vec<u8>>(10) {return Err("checkpoint execution digest mismatch".into());}
     let position:i64=head.get(0);let mut replayed:i64=head.get(7);
     while replayed<position {
     let rows=tx.query("SELECT position,release_id,payload,payload_digest,execution_digest FROM journal_batches WHERE realm=$1 AND position>$2 AND position<=$3 ORDER BY position LIMIT 64", &[&realm,&replayed,&position]).map_err(db)?;
     if rows.is_empty(){return Err(format!("missing journal segment after {replayed}"));}
     for row in rows {
         replayed=replayed.checked_add(1).ok_or("journal position exhausted")?;
-        if row.get::<_,i64>(0)!=replayed || row.get::<_,String>(1)!=release_id {return Err(format!("journal gap or release mismatch at {replayed}"));}
+        if row.get::<i64>(0)!=replayed || row.get::<String>(1)!=release_id {return Err(format!("journal gap or release mismatch at {replayed}"));}
         let bytes:Vec<u8>=row.get(2);
-        if Digest::of(&bytes).bytes().as_slice()!=row.get::<_,Vec<u8>>(3) {return Err(format!("journal payload corruption at {replayed}"));}
+        if Digest::of(&bytes).bytes().as_slice()!=row.get::<Vec<u8>>(3) {return Err(format!("journal payload corruption at {replayed}"));}
         let batch:Batch=decode(&bytes)?;
         apply_batch(&mut session,&batch).map_err(|error|format!("journal replay failed at {replayed}: {error}"))?;
-        if session.digest().as_slice()!=row.get::<_,Vec<u8>>(4) {return Err(format!("replay execution divergence at {replayed}"));}
+        if session.digest().as_slice()!=row.get::<Vec<u8>>(4) {return Err(format!("replay execution divergence at {replayed}"));}
     }
     }
-    if replayed!=position || session.digest().as_slice()!=head.get::<_,Vec<u8>>(3) {return Err("realm head differs from verified replay".into());}
-    let next_order=u32::try_from(head.get::<_,i64>(1)).map_err(|_|"input order exhausted")?;
+    if replayed!=position || session.digest().as_slice()!=head.get::<Vec<u8>>(3) {return Err("realm head differs from verified replay".into());}
+    let next_order=u32::try_from(head.get::<i64>(1)).map_err(|_|"input order exhausted")?;
     tx.commit().map_err(db)?;
     Ok((release,session,position,next_order))
 }
@@ -445,7 +450,7 @@ fn register_release(tx:&mut Transaction<'_>,release:&LoadedRelease,path:&Path)->
     let release_id=release.id().hex();let manifest=release.manifest_digest().hex();let engine=EngineDescriptor::current().semantics_source_id.hex();
     tx.execute("INSERT INTO releases (release_id,manifest_digest,engine_identity,artifact_path) VALUES ($1,$2,$3,$4) ON CONFLICT (release_id) DO NOTHING", &[&release_id,&manifest,&engine,&path]).map_err(db)?;
     let row=tx.query_one("SELECT manifest_digest,engine_identity FROM releases WHERE release_id=$1", &[&release_id]).map_err(db)?;
-    if row.get::<_,String>(0)!=manifest || row.get::<_,String>(1)!=engine {return Err("immutable release registration conflict".into());}
+    if row.get::<String>(0)!=manifest || row.get::<String>(1)!=engine {return Err("immutable release registration conflict".into());}
     Ok(())
 }
 fn write_checkpoint(tx:&mut Transaction<'_>,realm:&str,position:i64,epoch:i64,release_id:&str,session:&GameSession)->Result<i64> {
@@ -454,18 +459,18 @@ fn write_checkpoint(tx:&mut Transaction<'_>,realm:&str,position:i64,epoch:i64,re
 }
 fn fence(tx:&mut Transaction<'_>,realm:&str,epoch:i64,position:i64)->Result<Row> {
     let row=tx.query_one("SELECT mode,epoch,position FROM realm_head WHERE realm=$1 FOR UPDATE", &[&realm]).map_err(db)?;
-    if row.get::<_,i64>(1)!=epoch || row.get::<_,i64>(2)!=position {return Err("writer fenced or committed position changed".into());}
+    if row.get::<i64>(1)!=epoch || row.get::<i64>(2)!=position {return Err("writer fenced or committed position changed".into());}
     Ok(row)
 }
 fn grant_matches(tx:&mut Transaction<'_>,realm:&str,principal:&str,actor:PlayerId,generation:AuthorityGeneration)->Result<bool> {
     let row=tx.query_opt("SELECT principal,generation,active FROM control_grants WHERE realm=$1 AND actor=$2", &[&realm,&i64::from(actor.0)]).map_err(db)?;
-    Ok(row.is_some_and(|row|row.get::<_,String>(0)==principal && row.get::<_,i64>(1)==i64::from(generation.0) && row.get::<_,bool>(2)))
+    Ok(row.is_some_and(|row|row.get::<String>(0)==principal && row.get::<i64>(1)==i64::from(generation.0) && row.get::<bool>(2)))
 }
 fn require_grant(tx:&mut Transaction<'_>,realm:&str,principal:&str,actor:PlayerId,generation:AuthorityGeneration)->Result<()> {
     if !grant_matches(tx,realm,principal,actor,generation)? {return Err("control grant revoked or belongs to another principal".into());}
     Ok(())
 }
-fn receipt(row:&Row)->Result<Receipt> {Ok(Receipt{request_id:row.get(0),state:ReceiptState::parse(&row.get::<_,String>(1))?,position:row.get::<_,Option<i64>>(2).map(|value|value.to_string()),reason:row.get(3),result:row.get::<_,Option<Vec<u8>>>(4).map(|bytes|decode(&bytes)).transpose()?})}
+fn receipt(row:&Row)->Result<Receipt> {Ok(Receipt{request_id:row.get(0),state:ReceiptState::parse(&row.get::<String>(1))?,position:row.get::<Option<i64>>(2).map(|value|value.to_string()),reason:row.get(3),result:row.get::<Option<Vec<u8>>>(4).map(|bytes|decode(&bytes)).transpose()?})}
 fn count(tx:&mut Transaction<'_>,sql:&str,realm:&str)->Result<i64> {Ok(tx.query_one(sql,&[&realm]).map_err(db)?.get(0))}
 fn reject_unknown_fields(source:&serde_json::Value,typed:&serde_json::Value)->Result<()> {
     match (source,typed) {
@@ -476,7 +481,7 @@ fn reject_unknown_fields(source:&serde_json::Value,typed:&serde_json::Value)->Re
     Ok(())
 }
 fn identity(value:&str)->Result<()> { if value.is_empty() || value.len()>128 || !value.bytes().all(|byte|byte.is_ascii_alphanumeric() || matches!(byte,b'-'|b'_'|b'.')) {return Err("identity must be 1..=128 ASCII letters, digits, dot, dash, or underscore".into());} Ok(()) }
-fn db(error:postgres::Error)->String { match error.as_db_error() {Some(db)=>format!("PostgreSQL {}: {}",db.code().code(),db.message()),None=>format!("PostgreSQL connection failure: {error}")} }
+fn db(error:pg::Error)->String { error.to_string() }
 fn encode<T:Serialize>(value:&T)->Result<Vec<u8>> {postcard::to_allocvec(value).map_err(|error|error.to_string())}
 fn decode<T:serde::de::DeserializeOwned>(bytes:&[u8])->Result<T> {let (value,remaining)=postcard::take_from_bytes(bytes).map_err(|error|error.to_string())?;if !remaining.is_empty(){return Err("trailing durable record bytes".into());}Ok(value)}
 

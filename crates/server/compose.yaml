@@ -3,7 +3,8 @@ services:
     image: postgres:18
     environment:
       POSTGRES_USER: aincrad
-      POSTGRES_PASSWORD: local-development-only
+      # The server's client authenticates by trust only; the port stays on loopback.
+      POSTGRES_HOST_AUTH_METHOD: trust
       POSTGRES_DB: aincrad
     ports:
       - "127.0.0.1:55432:5432"
