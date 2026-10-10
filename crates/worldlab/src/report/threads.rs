@@ -4,12 +4,13 @@
 //! A surface that comes later never tells again what an earlier one claimed: it links to it.
 use std::collections::{BTreeMap,BTreeSet};
 use hashbrown::{HashMap,HashSet};
-use a2_analysis::episodes::{Beat,BeatKind,Role,Shape,Subject,Thread};
+use a2_analysis::episodes::{self,told_order,Beat,BeatKind,Role,Shape,Subject,Thread};
 use a2_analysis::history;
 use a2_base::calibration::storytelling as tuning;
 use a2_base::ids::{EventId,LocationId,PlayerId};
 use a2_content::LocationKind;
-use super::told::{roster,said,say};
+use a2_content::runtime::ChronicleName;
+use super::told::{exactly,roster,said,say,surprise_said};
 use super::{htok,ltok,ptok,Chapter,ChapterParagraph,Tab};
 
 /// How many stories a tab is told through at most.
@@ -31,6 +32,8 @@ const NOT_NEWS:[&str;2]=["trait-drift","misinformed"];
 const EVERYDAY_TIMES_A_PERSON:usize=2;
 /// How many events a line asks chips of: the most notable of what it folds.
 const CHIPPED:usize=8;
+/// How many marks a run of breaks names before it says how many other kinds there were.
+const NERVE_TITLES_SHOWN:usize=3;
 
 fn fill(tab:&Tab,name:&str,values:&[(&str,String)])->String {say(&tab.saved.world.telling,name,values)}
 
@@ -98,14 +101,69 @@ fn days_said(tab:&Tab,events:&[EventId])->String {
     fill(tab,"beat-days-span",&[("{first}",first.to_string()),("{last}",last.to_string())])
 }
 
+/// How long after the first something happened again, said as a person would: "an hour later", "three hours later", "the next day".
+fn later_words(tab:&Tab,minutes:u32)->String {
+    let word=|name:&str,n:u32|fill(tab,name,&[("{n}",a2_base::prose::number_word(n as usize))]);
+    match minutes {
+        0..=1=>fill(tab,"later-minute",&[]),
+        2..=59=>word("later-minutes",minutes),
+        60..=119=>fill(tab,"later-hour",&[]),
+        120..=1439=>word("later-hours",minutes/60),
+        1440..=2879=>fill(tab,"later-day",&[]),
+        _=>word("later-days",minutes/1440),
+    }
+}
+
+/// How many distinct moments some events fall on: one thing recorded from each side is one moment.
+fn moments(tab:&Tab,events:&[EventId])->usize {
+    let world=&tab.saved.world;
+    events.iter().map(|id|world.chronicle[id.index()].time).collect::<BTreeSet<_>>().len()
+}
+
+/// The titles of the values some events record in one slot, most often first and the first met first among equals, at most `shown` of them,
+/// lowercased to run on in a sentence; whatever is left over is said as how many other kinds there were.
+fn titles_said(tab:&Tab,values:impl Iterator<Item=Option<String>>,shown:usize)->String {
+    let mut counted:Vec<(String,usize)>=Vec::new();
+    for title in values.flatten().filter(|title|!title.is_empty()) {
+        match counted.iter_mut().find(|(known,_)|*known==title) {Some((_,count))=>*count+=1,None=>counted.push((title,1))}
+    }
+    counted.sort_by_key(|(_,count)|std::cmp::Reverse(*count));
+    let others=counted.len().saturating_sub(shown);
+    let mut said:Vec<String>=counted.into_iter().take(shown).map(|(title,_)|title.to_lowercase()).collect();
+    if others>0 {said.push(fill(tab,if others==1 {"nerve-other-one"} else {"nerve-others"},&[("{count}",a2_base::prose::number_word(others))]));}
+    match said.as_slice() {[]=>String::new(),[one]=>one.clone(),_=>format!("{} and {}",said[..said.len()-1].join(", "),said[said.len()-1])}
+}
+
+/// A run of breaks (or holds) of one person's nerve, told as one: how often, when, what tipped them and what it left.
+fn nerve_run(tab:&Tab,beat:&Beat,held:bool)->String {
+    let (world,content)=(&tab.saved.world,&tab.saved.content);
+    let recorded:Vec<&a2_sim::state::ChronicleEvent>=beat.events.iter().map(|id|&world.chronicle[id.index()]).collect();
+    let entries=titles_said(tab,recorded.iter().map(|event|usize::try_from(event.value).ok().and_then(|at|content.nerve_entries.get(at)).map(|entry|entry.title.clone())),NERVE_TITLES_SHOWN);
+    let strains=titles_said(tab,recorded.iter().map(|event|event.second.and_then(|at|usize::try_from(at).ok()).and_then(|at|content.stress_causes.get(at)).map(|cause|cause.title.clone())),NERVE_TITLES_SHOWN);
+    let values=[("{who}",ptok(beat.first_actor.expect("a nerve event names who it is of"))),("{times}",exactly(moments(tab,&beat.events))),("{when}",days_said(tab,&beat.events)),("{strains}",strains),("{entries}",entries)];
+    fill(tab,if held {"beat-series-held"} else {"beat-series-broke"},&values)
+}
+
 /// What a beat says: its lead event in the chronicle's words, with what makes it more than that event said about the rest.
 fn beat_text(tab:&Tab,beat:&Beat,stories:&dyn Fn(usize)->Option<String>)->String {
     let saved=&tab.saved;let world=&saved.world;
     let lead=&world.chronicle[beat.lead.index()];
     let sentence=said(saved,lead);
+    let named=saved.content.runtime.chronicle_name(lead.kind);
+    if named==Some(ChronicleName::BossSurprise)&&matches!(beat.kind,BeatKind::Single|BeatKind::Series|BeatKind::Repeat) {
+        return surprise_said(saved,&beat.events.iter().map(|id|&world.chronicle[id.index()]).collect::<Vec<_>>());
+    }
     match beat.kind {
         BeatKind::Single|BeatKind::Mirror=>sentence,
-        BeatKind::Repeat=>fill(tab,"thread-repeat",&[("{text}",sentence),("{times}",history::times_word(world,beat.count())),("{when}",days_said(tab,&beat.events))]),
+        BeatKind::Repeat=>{
+            // Once more is said as what it is: the same again, and how long after.
+            let times:std::collections::BTreeSet<a2_base::SimTime>=beat.events.iter().map(|id|world.chronicle[id.index()].time).collect();
+            if let [first,second]=times.iter().copied().collect::<Vec<_>>()[..] {
+                fill(tab,"thread-again",&[("{text}",sentence),("{later}",later_words(tab,second.0-first.0))])
+            } else {
+                fill(tab,"thread-repeat",&[("{text}",sentence),("{times}",exactly(times.len())),("{when}",days_said(tab,&beat.events))])
+            }
+        },
         BeatKind::Crowd=>{
             let place=usize::from(beat.varies.expect("a crowd has a place that varies"));
             let leader=lead.actors[place];
@@ -115,7 +173,13 @@ fn beat_text(tab:&Tab,beat:&Beat,stories:&dyn Fn(usize)->Option<String>)->String
             let mine=ptok(leader);
             if sentence.contains(&mine) {sentence.replacen(&mine,&all,1)} else {fill(tab,"beat-crowd-also",&[("{text}",sentence),("{people}",all)])}
         },
-        BeatKind::Series=>fill(tab,"beat-series",&[("{text}",sentence),("{times}",a2_base::prose::number_word(beat.count())),("{when}",days_said(tab,&beat.events))]),
+        BeatKind::Series=>match named {
+            Some(ChronicleName::Broke) if moments(tab,&beat.events)>1=>nerve_run(tab,beat,false),
+            Some(ChronicleName::Held) if moments(tab,&beat.events)>1=>nerve_run(tab,beat,true),
+            // Several records of one moment are the one thing, not a series.
+            _ if moments(tab,&beat.events)<=1=>sentence,
+            _=>fill(tab,"beat-series",&[("{text}",sentence),("{times}",a2_base::prose::number_word(moments(tab,&beat.events))),("{when}",days_said(tab,&beat.events))]),
+        },
         BeatKind::Story=>beat.story.and_then(stories).unwrap_or(sentence),
     }
 }
@@ -225,7 +289,7 @@ fn card(tab:&Tab,one:&Told1,absorbed:&mut Vec<Vec<EventId>>)->Chapter {
     let shown_count=(tuning::BEATS_SHOWN+1).min(ranked.len());
     let (shown,hidden)=ranked.split_at(shown_count);
     let mut shown:Vec<&Beat>=shown.to_vec();
-    shown.sort_by_key(|beat|(beat.phase,beat.span.0,beat.lead));
+    shown.sort_by_key(|beat|told_order(beat));
     // The turn leads, whatever phase it stands in.
     let turn_at=shown.iter().position(|beat|beat.events.contains(&thread.turning)).unwrap_or(0);
     let turn=shown.remove(turn_at);
@@ -250,7 +314,7 @@ fn card(tab:&Tab,one:&Told1,absorbed:&mut Vec<Vec<EventId>>)->Chapter {
     }
     if !hidden.is_empty() {
         let mut hidden:Vec<&Beat>=hidden.to_vec();
-        hidden.sort_by_key(|beat|(beat.phase,beat.span.0,beat.lead));
+        hidden.sort_by_key(|beat|told_order(beat));
         let mut more=Vec::new();
         for beat in hidden {
             note_story(beat);
@@ -287,10 +351,13 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter,st
     let mut rest:Vec<&Beat>=one.beats.iter().filter(|beat|{
         let rule=&rules.kinds[beat.lead_kind.index()];
         // What else happened there; the doings of the mourners elsewhere are theirs.
-        beat.place==place&&!matches!(rule.role,Role::Death|Role::Aftermath {..})&&!beat.events.iter().all(|id|covered.contains(id))&&tab.saved.content.runtime.chronicle_name(beat.lead_kind)!=Some(a2_content::runtime::ChronicleName::BossSurprise)
+        let name=tab.saved.content.runtime.chronicle_name(beat.lead_kind);
+        // A lost fight of someone who is the only one who died in it is the death told again, and "company" would be false of one person.
+        let the_death_again=name==Some(ChronicleName::FightCollapse)&&beat.roster.iter().all(|who|dead.contains(who));
+        beat.place==place&&!matches!(rule.role,Role::Death|Role::Aftermath {..})&&!beat.events.iter().all(|id|covered.contains(id))&&name!=Some(ChronicleName::BossSurprise)&&!the_death_again
     }).collect();
     if rest.is_empty() {return;}
-    rest.sort_by_key(|beat|(beat.phase,beat.span.0,beat.lead));
+    rest.sort_by_key(|beat|told_order(beat));
     let mut seen=BTreeSet::new();
     let mut more=Vec::new();
     for beat in rest {
@@ -354,7 +421,7 @@ pub(super) fn chapters(tab:&Tab,stories:Vec<Story>)->(Vec<Chapter>,Claimed) {
     for (text,evidence,beat,times) in lines {
         let text=match &beat {
             Some(beat)=>{
-                let text=if times>1 {fill(tab,"thread-repeat",&[("{text}",text),("{times}",history::times_word(&tab.saved.world,times)),("{when}",days_said(tab,&evidence))])} else {text};
+                let text=if times>1 {fill(tab,"thread-repeat",&[("{text}",text),("{times}",exactly(times)),("{when}",days_said(tab,&evidence))])} else {text};
                 dated(tab,beat,text,&mut BTreeSet::new())
             },
             None=>text,
@@ -376,17 +443,25 @@ fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&
     let base=2;
     let mut lines:Vec<(String,Vec<EventId>)>=Vec::new();
     let mut taken:HashSet<EventId>=HashSet::new();
-    // The banner: the latest falls of a floor's lord, each with what it cost.
-    let mut falls:Vec<EventId>=world.chronicle.iter().filter(|recorded|tab.tells(recorded.time)&&content.runtime.chronicle_name(recorded.kind)==Some(a2_content::runtime::ChronicleName::BossCleared)).map(|recorded|recorded.id).collect();
-    let pinned=falls.split_off(falls.len().saturating_sub(FALLS_ON_THE_FRONT));
-    for id in pinned.iter().rev() {
-        let fall=event(*id);
-        let lost:Vec<PlayerId>=told.deaths.iter().filter(|death|death.place==fall.location&&death.at.0<=fall.time.0&&fall.time.0-death.at.0<=a2_base::calibration::storytelling::SCENE_MINUTES).map(|death|death.dead).collect();
-        let cost=if lost.is_empty() {fill(tab,"front-banner-free",&[])} else {fill(tab,"front-banner-cost",&[("{count}",a2_base::prose::number_word(lost.len())),("{lives}",if lost.len()==1 {"life".to_owned()} else {"lives".to_owned()}),("{names}",roster(&world.telling,lost.len(),|at|ptok(lost[at])))])};
-        let mut evidence=vec![*id];
-        evidence.extend(lost.iter().filter_map(|who|told.cards.get(who)).map(|card|card.headline_events[0]));
-        lines.push((format!("{} {cost}",super::told::said(saved,fall)),evidence));
-        taken.insert(*id);
+    // The banner: the falls of the stretch, a floor's first fall before any other lord's, then the latest of the rest. Each is told from the
+    // fight: who struck the last blow, who fell, who ran and who stood to the end.
+    let falls:Vec<&episodes::Fall>=told.falls.iter().filter(|fall|tab.tells(fall.time)).collect();
+    let mut first_of_floor:Vec<&episodes::Fall>=Vec::new();
+    for fall in &falls {
+        if let Some(floor)=a2_analysis::floors::of_boss(content,fall.boss) {
+            if first_of_floor.iter().all(|known|a2_analysis::floors::of_boss(content,known.boss).map(|other|other.number)!=Some(floor.number)) {first_of_floor.push(fall);}
+        }
+    }
+    first_of_floor.sort_by_key(|fall|(fall.time,fall.event));
+    let mut others:Vec<&episodes::Fall>=falls.iter().copied().filter(|fall|first_of_floor.iter().all(|known|known.event!=fall.event)).collect();
+    others.sort_by_key(|fall|std::cmp::Reverse((fall.time,fall.event)));
+    let pinned:Vec<&episodes::Fall>=first_of_floor.into_iter().chain(others).take(FALLS_ON_THE_FRONT).collect();
+    for fall in pinned {
+        let mut evidence=vec![fall.event];
+        evidence.extend(fall.struck.map(|(_,id)|id));
+        evidence.extend(fall.fell.iter().filter_map(|(who,_)|told.cards.get(who)).map(|card|card.headline_events[0]));
+        lines.push((super::told::fall_said(saved,fall),evidence));
+        taken.insert(fall.event);
     }
     // The stories, best first, no family of event more than twice. A story with a card is linked to it.
     let mut families=HashMap::<String,usize>::new();

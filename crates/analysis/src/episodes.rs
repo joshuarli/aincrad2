@@ -27,8 +27,10 @@ use a2_base::calibration::storytelling as tuning;
 use a2_base::ids::{ChronicleKindId, CommitmentId, EventId, ExpeditionId, GroupId, LocationId, PlayerId};
 
 mod death;
+mod fall;
 mod world;
-pub use death::{Death, deaths_of};
+pub use death::{Death, Spouse, deaths_of, widow_of};
+pub use fall::{Fall, fall_at, falls_of};
 pub use world::{events_of, rules_of};
 
 /// One event as episodes see it: what it records and nothing about the world around it.
@@ -95,9 +97,12 @@ pub struct KindRule {
     pub must_tell: bool,
     /// The value of an event tells it from another of its kind among the same people: three phases of a fight are three moments.
     pub by_value: bool,
+    /// Though its value tells one event from another within a scene, the same person doing it again over a whole story is one line: a nerve
+    /// that breaks again leaves a different mark each time, and a lord that changes form shows a different phase each time.
+    pub folds_in_story: bool,
 }
 impl KindRule {
-    pub const PLAIN: Self = Self { role: Role::Plain, phase: Phase::Event, family: 0, bookkeeping: false, mirror: None, must_tell: false, by_value: false };
+    pub const PLAIN: Self = Self { role: Role::Plain, phase: Phase::Event, family: 0, bookkeeping: false, mirror: None, must_tell: false, by_value: false, folds_in_story: false };
 }
 
 /// The rules of a world's kinds, indexed by kind.
@@ -142,9 +147,13 @@ pub struct Beat {
     pub story: Option<usize>,
 }
 impl Beat {
-    /// Whether it records something that must be told wherever its story is.
+    /// How many events it folds.
     pub fn count(&self) -> usize { self.events.len() }
 }
+
+/// The order a story is told in: by the day it began, so that the days of a story read forward, and inside a day by phase, so that a
+/// call that came after the attempt it explains still opens it. One scene lies within a few days, so its phases keep their order.
+pub fn told_order(beat: &Beat) -> (u32, Phase, SimTime, EventId) { (beat.span.0.day(), beat.phase, beat.span.0, beat.lead) }
 
 /// What a story is about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -458,7 +467,10 @@ fn fold(list: &[&Ev], rules: &Rules) -> Vec<Beat> {
         for group in open {
             if group.members.len() == 1 { continue; }
             for at in &group.members { taken[*at] = true; }
-            let kind = if group.varies.is_some() { BeatKind::Crowd } else { BeatKind::Repeat };
+            // The same people doing the same thing in one minute are one thing recorded more than once (a lending told from each
+            // party's record), not a thing that happened again.
+            let one_moment = group.members.iter().all(|at| list[*at].time == list[group.members[0]].time);
+            let kind = if group.varies.is_some() { BeatKind::Crowd } else if one_moment { BeatKind::Mirror } else { BeatKind::Repeat };
             beats.push(beat(list, &group.members, kind, group.varies.map(|place| u8::try_from(place).expect("a role place fits")), rules));
         }
     }
@@ -589,7 +601,7 @@ fn thread(episodes: &[Episode], subjects: &[Subject], scenes: Vec<usize>, rules:
     let lead = &episodes[best];
     let mut beats: Vec<Beat> = scenes.iter().flat_map(|at| episodes[*at].beats.iter().cloned()).collect();
     beats = series(beats, rules);
-    beats.sort_by_key(|beat| (beat.phase, beat.span.0, beat.lead));
+    beats.sort_by_key(told_order);
     let score = worth(scenes.iter().map(|at| episodes[*at].score));
     let mut cast: Vec<PlayerId> = lead.cast.clone();
     for at in &scenes { for who in &episodes[*at].cast { if !cast.contains(who) && cast.len() < 8 { cast.push(*who); } } }
@@ -602,8 +614,9 @@ fn thread(episodes: &[Episode], subjects: &[Subject], scenes: Vec<usize>, rules:
 fn series(beats: Vec<Beat>, rules: &Rules) -> Vec<Beat> {
     let mut at: HashMap<(ChronicleKindId, Vec<PlayerId>), Vec<usize>> = HashMap::new();
     for (index, beat) in beats.iter().enumerate() {
-        // What the value tells apart is never one thing done again.
-        if rules.of(beat.lead_kind).by_value { continue; }
+        // What the value tells apart is never one thing done again, unless the kind says its repeats are one line.
+        let rule = rules.of(beat.lead_kind);
+        if rule.by_value && !rule.folds_in_story { continue; }
         let who: Vec<PlayerId> = match (beat.kind, beat.first_actor) {
             (BeatKind::Single | BeatKind::Repeat, Some(first)) => vec![first],
             (BeatKind::Mirror, _) => beat.roster.clone(),

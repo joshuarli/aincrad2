@@ -78,7 +78,7 @@ pub fn rules_of(world: &World, content: &Content, reckoning: &Reckoning, stories
         };
         let quiet_by_kind = name.is_some_and(is_bookkeeping);
         let bookkeeping = matches!(role, Role::Plain) && (quiet_by_kind || world.telling.stakes(kind.id) == 0 && !followed[kind.id.index()] && !told[kind.id.index()] && !promised[kind.id.index()]);
-        KindRule { role, phase, family, bookkeeping, mirror, must_tell, by_value: matches!(name, Some(N::BossSurprise)) || names_what_happened(kind) }
+        KindRule { role, phase, family, bookkeeping, mirror, must_tell, by_value: matches!(name, Some(N::BossSurprise)) || names_what_happened(kind), folds_in_story: matches!(name, Some(N::BossSurprise | N::Broke | N::Held)) }
     }).collect();
     Rules { kinds }
 }

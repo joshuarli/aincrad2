@@ -116,8 +116,19 @@ template "ordinal-other" { text "{n}th" }
 
 template "raid-name-cleared" { text "The {ordinal} march on {boss}, which took it" }
 template "raid-name-repelled" { text "The {ordinal} march on {boss}, turned back in {place}" }
-template "raid-name-broke-up" { text "The {ordinal} call against {boss}, which never set out" }
+template "raid-name-broke-up" { text "The {ordinal} march on {boss}, which never set out" }
 template "raid-name-mustered" { text "The {ordinal} march on {boss}, still mustered" }
+
+// Several marches mustered on one boss are one line of the list: how many, when, how many never set out and how the deciding one came out.
+template "raid-deciding" { text "The {ordinal} march, {leader}'s," }
+template "raid-boss-count" { text "{count} marches were mustered on {boss}, from day {first} to day {last}" }
+template "raid-boss-count-day" { text "{count} marches were mustered on {boss} on day {day}" }
+template "raid-boss-never" { text "; {never} never set out" }
+template "raid-boss-never-any" { text "; none of them set out" }
+template "raid-boss-took" { text ". {deciding} took it." }
+template "raid-boss-turned" { text ". {deciding} went in and came away with it still standing." }
+template "raid-boss-mustered" { text ". {deciding} is still mustered." }
+template "raid-boss-ended" { text "." }
 
 template "raid-story-call" { text "{leader} called the {ordinal} march on {boss} on day {day}, after {calls} that mustered nobody." }
 template "raid-story-first-call" { text "{leader} called the {ordinal} march on {boss} on day {day}." }
@@ -128,6 +139,10 @@ template "raid-story-repelled" { text "They went in on day {day} and came away w
 template "raid-story-broke-up" { text "It broke up without going in." }
 template "raid-story-mustered" { text "They are still mustered." }
 template "raid-story-march" { text "The march: {outing}" }
+
+// Fights the record keeps that this tab gives no sheet to, after the chips of those it does.
+template "fights-more-one" { text " and one more fight on record" }
+template "fights-more" { text " and {count} more fights on record" }
 
 // Several of the same thing in the same minute are one beat of the outing's log.
 template "outing-log-repeat" { text "{what} ({count} in the same minute)" }

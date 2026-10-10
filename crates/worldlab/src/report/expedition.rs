@@ -29,6 +29,16 @@ pub(super) const TITLE:&str="Notable expeditions";
 fn clock(time:SimTime)->String {format!("Day {} · {:02}:{:02}",time.day(),time.minute_of_day()/60,time.minute_of_day()%60)}
 
 impl<'a> Ctx<'a> {
+    /// What came to an outing's people once it was over. Walking away from a party says nothing of an outing that had no party to walk
+    /// from (one person alone), and for a party it is said once for each who left, however often they did.
+    fn after_the_outing(&self,expedition:&Expedition)->Vec<&'a a2_sim::state::ChronicleEvent> {
+        let (world,content)=(&self.saved.world,&self.saved.content);
+        let mut left=BTreeSet::new();
+        expeditions::aftermath(world,content,expedition,AFTERMATH_MINUTES).into_iter().filter(|event|{
+            if content.runtime.chronicle_name(event.kind)!=Some(a2_content::runtime::ChronicleName::PartyLeft) {return true;}
+            expedition.members.len()>1&&left.insert(event.actors.first().copied())
+        }).collect()
+    }
     pub(super) fn expedition(&self,id:ExpeditionId)->&'a Expedition {self.saved.world.expedition(id).expect("a mentioned expedition is one the run holds")}
     /// The colour a chip or a badge of it takes: a boss brought down as a win, nobody back
     /// as a defeat, driven off or turned back as a retreat, and no colour for coming home.
@@ -273,7 +283,7 @@ impl<'a> Ctx<'a> {
             rewards=>html(rewards),
             nerve=>expedition.nerve.iter().map(|member|context! {name=>html(self.mention(Ref::Player(member.player))),entering=>html(self.nerve_bar(member.entered,"Entering")),course=>course(member.player),after=>html(self.nerve_bar(member.after,"After")),strain=>member.strain,eased=>member.eased}).collect::<Vec<_>>(),
             log=>self.expedition_log(expedition,&lines),
-            after=>expeditions::aftermath(world,content,expedition,AFTERMATH_MINUTES).into_iter().map(|event|context! {when=>clock(event.time),told=>html(self.told_event(event))}).collect::<Vec<_>>(),
+            after=>self.after_the_outing(expedition).into_iter().map(|event|context! {when=>clock(event.time),told=>html(self.told_event(event))}).collect::<Vec<_>>(),
         });
         let eyebrow=format!("{} · day {}",match expedition.company {Band::Raid {..}=>"Raid",Band::Party(_)=>"Party expedition",Band::Alone=>"Solo expedition"},expedition.started.day());
         let title=match expedition.company {

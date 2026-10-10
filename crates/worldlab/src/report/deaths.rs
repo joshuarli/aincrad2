@@ -54,6 +54,7 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     let clock_and_day=[("{clock}",clock(death.at)),("{day}",death.at.day().to_string())];
     let mut headline_events=vec![death.event];
     headline_events.extend(cleared.map(|event|event.id));
+    headline_events.extend(death.spouse.map(|spouse|spouse.wedding));
     let headline=match (story.monster,story.boss,story.of) {
         (Some(monster),_,_)=>{
             let label=content.monsters[monster.index()].name.clone();
@@ -68,6 +69,11 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
         },
         (None,None,None)=>say(telling,"death-headline-unnamed",&[("{who}",who.clone()),("{where}",place.clone()),("{clock}",clock_and_day[0].1.clone()),("{day}",clock_and_day[1].1.clone())]),
     };
+    // Who was left a widow is told with the death, wherever the death is.
+    let headline=match death.spouse {
+        Some(spouse)=>format!("{headline} {}",say(telling,"death-spouse",&[("{spouse}",ptok(spouse.who)),("{day}",spouse.married.day().to_string())])),
+        None=>headline,
+    };
 
     // Why they were there: what they set out to do, and what they took the place for.
     let method=story.pursuing.map(|(method,taken)|{
@@ -79,11 +85,11 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
         (Some(believed),Some(actual)) if believed!=actual=>Some(say(telling,"death-believed-not",&[("{where}",place.clone()),("{believed}",format!("level {believed}")),("{actual}",format!("level {actual}"))])),
         _=>None,
     };
+    // The errand alone is not a why: it says again what the headline and the march already do. The slot stays for a reason that is recorded.
     let why=match (method,believed) {
         (Some(method),Some(believed))=>Some(format!("{method} {believed}")),
-        (Some(method),None)=>Some(method),
+        (Some(_),None)|(None,None)=>None,
         (None,Some(believed))=>Some(capital(&believed)),
-        (None,None)=>None,
     };
 
     // How the fight went: who went in, what the lord did, who stood to the end.
@@ -134,7 +140,14 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     let mut grief=match count {
         0=>None,
         1|2|3=>Some(say(telling,"death-grief-few",&[("{names}",list(&death.mourners.iter().map(|id|ptok(*id)).collect::<Vec<_>>())),("{who}",who.clone()),("{day}",day.clone()),("{wakes}",wakes.clone())])),
-        _=>Some(say(telling,"death-grief",&[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{named}",list(&named[..named.len().min(2)])),("{wakes}",wakes)])),
+        _=>Some(match death.spouse.filter(|spouse|death.mourners.contains(&spouse.who)) {
+            Some(spouse)=>{
+                let others:Vec<String>=death.named.iter().filter(|id|**id!=spouse.who).map(|id|ptok(*id)).collect();
+                let values=[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{spouse}",ptok(spouse.who)),("{married}",spouse.married.day().to_string()),("{others}",list(&others)),("{wakes}",wakes)];
+                say(telling,if others.is_empty() {"death-grief-widow-alone"} else {"death-grief-widow"},&values)
+            },
+            None=>say(telling,"death-grief",&[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{named}",list(&named)),("{wakes}",wakes)]),
+        }),
     };
     // The one who stood over the dead is said to have only when they were there within the hour, in the words of their own grief.
     let mut told:Vec<EventId>=vec![death.event];

@@ -15,9 +15,12 @@ const MUSTER: u16 = 9;
 const ATTEMPT: u16 = 10;
 const NOISE: u16 = 11;
 const HEARTENED: u16 = 12;
+const BROKE: u16 = 13;
+const SURPRISE: u16 = 14;
+const LENT: u16 = 15;
 
 fn rules() -> Rules {
-    let mut kinds = vec![KindRule::PLAIN; 13];
+    let mut kinds = vec![KindRule::PLAIN; 16];
     kinds[usize::from(DEATH)] = KindRule { role: Role::Death, must_tell: true, ..KindRule::PLAIN };
     kinds[usize::from(GRIEF)] = KindRule { role: Role::Aftermath { dead_at: 1 }, phase: Phase::Grief, ..KindRule::PLAIN };
     kinds[usize::from(WAKE)] = KindRule { role: Role::Aftermath { dead_at: 1 }, phase: Phase::Grief, ..KindRule::PLAIN };
@@ -30,6 +33,9 @@ fn rules() -> Rules {
     kinds[usize::from(ATTEMPT)] = KindRule { role: Role::Raid, phase: Phase::How, ..KindRule::PLAIN };
     kinds[usize::from(NOISE)] = KindRule { bookkeeping: true, ..KindRule::PLAIN };
     kinds[usize::from(HEARTENED)] = KindRule { phase: Phase::How, ..KindRule::PLAIN };
+    kinds[usize::from(BROKE)] = KindRule { phase: Phase::Grief, must_tell: true, by_value: true, folds_in_story: true, ..KindRule::PLAIN };
+    kinds[usize::from(SURPRISE)] = KindRule { role: Role::Raid, phase: Phase::How, by_value: true, folds_in_story: true, ..KindRule::PLAIN };
+    kinds[usize::from(LENT)] = KindRule::PLAIN;
     Rules { kinds }
 }
 
@@ -285,4 +291,73 @@ fn the_same_events_always_make_the_same_stories() {
     let mut run = Chronicle::new();
     for day in 0..6 { for who in 0..5 { run.put(PLAIN, at(day + 1, 9, who), 4, &[who, who + 1], 100 + i64::from(who)); } }
     assert_eq!(run.build(), run.build());
+}
+
+#[test]
+fn a_thing_recorded_twice_in_one_minute_is_one_mirrored_beat_and_only_a_real_repeat_is_a_repeat() {
+    let mut run = Chronicle::new();
+    // One lending, told from the record of each party.
+    run.put(LENT, at(44, 10, 0), 4, &[1, 2], 300);
+    run.put(LENT, at(44, 10, 0), 4, &[1, 2], 300);
+    // A date kept again an hour later.
+    run.put(PLAIN, at(44, 12, 0), 4, &[1, 2], 300);
+    run.put(PLAIN, at(44, 13, 0), 4, &[1, 2], 300);
+    for event in &mut run.events { event.outing = Some(ExpeditionId(3)); }
+    let found = run.build();
+    let beats: Vec<&Beat> = found.episodes.iter().flat_map(|scene| scene.beats.iter()).collect();
+    let lending = beats.iter().find(|beat| beat.lead_kind == ChronicleKindId(LENT)).expect("the lending is a beat");
+    assert_eq!((lending.kind, lending.count()), (BeatKind::Mirror, 2), "two records of one minute are one thing, not a repeat");
+    let again = beats.iter().find(|beat| beat.lead_kind == ChronicleKindId(PLAIN)).expect("the date is a beat");
+    assert_eq!((again.kind, again.count()), (BeatKind::Repeat, 2), "an hour apart it did happen again");
+}
+
+#[test]
+fn twenty_two_breaks_of_one_nerve_over_twenty_days_are_one_series_in_time_order() {
+    let mut run = Chronicle::new();
+    // Each break leaves a different mark, which is the event's value, and the days are given out of order.
+    let days = [49u32, 40, 56, 41, 42, 43, 44, 45, 46, 47, 48, 50, 51, 52, 53, 54, 55, 57, 58, 59, 40, 41];
+    for (at_day, day) in days.into_iter().enumerate() {
+        // The accusation that broke them is the same minute and place, which is what puts a break in the story of the accusations.
+        run.put(STOLE, at(day, 9, 0), 4, &[3, 5], 600);
+        run.put(BROKE, at(day, 9, 0), 4, &[3], 350 + at_day as i64);
+        run.last().value = at_day as i32;
+    }
+    let found = run.build();
+    assert_eq!(found.threads.len(), 1, "one person's nerve at one place is one story");
+    let thread = &found.threads[0];
+    let series = thread.beats.iter().find(|beat| beat.lead_kind == ChronicleKindId(BROKE)).expect("the breaks are a beat");
+    assert_eq!((series.kind, series.count()), (BeatKind::Series, 22), "twenty-two lines are one");
+    assert_eq!(series.span, (at(40, 9, 0), at(59, 9, 0)));
+    assert_eq!(series.lead, EventId(43), "the most notable of them leads");
+    let days: Vec<u32> = thread.beats.iter().map(|beat| beat.span.0.day()).collect();
+    assert!(days.windows(2).all(|pair| pair[0] <= pair[1]), "the days of a story read forward: {days:?}");
+}
+
+#[test]
+fn a_lord_that_changes_form_three_times_is_one_beat_of_three() {
+    let mut run = Chronicle::new();
+    let when = at(50, 9, 0);
+    run.put(ATTEMPT, when, 3, &[10, 11], 400);
+    for phase in 1..=3 {
+        run.put(SURPRISE, SimTime(when.0 + 5 * phase), 3, &[10, 11], 700);
+        run.last().value = phase as i32;
+    }
+    for event in &mut run.events { event.outing = Some(ExpeditionId(2)); }
+    let found = run.build();
+    assert_eq!(found.threads.len(), 1);
+    let surprise: Vec<&Beat> = found.threads[0].beats.iter().filter(|beat| beat.lead_kind == ChronicleKindId(SURPRISE)).collect();
+    assert_eq!(surprise.len(), 1, "no line for each phase");
+    assert_eq!((surprise[0].kind, surprise[0].count()), (BeatKind::Series, 3));
+}
+
+#[test]
+fn the_days_of_a_story_read_forward_though_a_later_day_holds_an_earlier_phase() {
+    let mut run = Chronicle::new();
+    run.put(STOLE, at(40, 9, 0), 4, &[3, 5], 600);
+    run.put(STOLE, at(41, 9, 0), 4, &[3, 6], 600);
+    run.put(HEARTENED, at(41, 9, 0), 4, &[3, 4], 200);
+    let found = run.build();
+    assert_eq!(found.threads.len(), 1);
+    let kinds: Vec<(u32, ChronicleKindId)> = found.threads[0].beats.iter().map(|beat| (beat.span.0.day(), beat.lead_kind)).collect();
+    assert_eq!(kinds, [(40, ChronicleKindId(STOLE)), (41, ChronicleKindId(HEARTENED))], "the thefts of day 40 come before the help of day 41, though help is told before theft within a scene");
 }

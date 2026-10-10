@@ -97,14 +97,16 @@ fn how_often_a_thing_happened_counts_every_time_and_says_when() {
 }
 
 #[test]
-fn the_phases_of_a_boss_are_three_moments_not_one_thing_said_again() {
+fn the_phases_of_a_boss_are_one_line_that_says_it_changed_form_three_times() {
     let mut saved=recorded(&[("boss-attempt",&[1,2],at(5,9,0)),("boss-surprise",&[1,2],at(5,9,10)),("boss-surprise",&[1,2],at(5,9,20)),("boss-surprise",&[1,2],at(5,9,30))]);
     let surprises:Vec<usize>=saved.world.chronicle.iter().enumerate().filter(|(_,event)|saved.content.chronicle_kinds[event.kind.index()].name=="boss-surprise").map(|(at,_)|at).collect();
     for (phase,at) in surprises.into_iter().enumerate() {saved.world.chronicle[at].value=i32::try_from(phase+1).unwrap();}
     let told=chaptered(&saved);
     let said:Vec<String>=cards(&told).into_iter().flat_map(|chapter|lines(&saved,chapter)).collect();
-    for phase in 1..=3 {assert_eq!(said.iter().filter(|text|text.contains(&format!("phase {phase},"))).count(),1,"phase {phase} is told once: {said:?}");}
-    assert!(said.iter().all(|text|!text.contains("It happened")),"three phases are not one thing said again: {said:?}");
+    let changed:Vec<&String>=said.iter().filter(|text|text.contains("changed form")).collect();
+    assert_eq!(changed.len(),1,"the three phases are one line: {said:?}");
+    assert!(changed[0].contains("changed form three times")&&!changed[0].contains("among them"),"{changed:?}");
+    assert!(said.iter().all(|text|!text.contains("bared a new blade")&&!text.contains("It happened")),"three phases are not one thing said again: {said:?}");
 }
 
 #[test]
@@ -209,13 +211,13 @@ fn a_death_counts_its_mourners_once_each_the_same_on_the_sheet_the_monument_and_
     let told=chaptered(&saved);
     let card=lines(&saved,card_of(&told,&saved,1));
     assert!(card.iter().any(|line|line.starts_with("Grief five people mourned")),"{card:?}");
-    // The roster is behind one disclosure on the sheet, past three names.
-    assert!(sheet.contains("All 5 who mourned"),"{sheet}");
+    // Past three, a death names the closest few and counts the rest: there is no wall of names.
+    assert!(!sheet.contains("who mourned"),"{sheet}");
     // With three it is their names.
     let three=mourned(&[0,2,3,2]);
     let said=bare(&sheet_of(&three));
     assert!(said.contains(&format!("{}, {} and {} mourned",name(&three,0),name(&three,2),name(&three,3))),"{said}");
-    assert!(!said.contains("All 3 who mourned"),"a roster of three needs no disclosure");
+
 }
 
 #[test]

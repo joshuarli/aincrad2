@@ -373,16 +373,12 @@ impl<'a> Ctx<'a> {
         // Who was with them and what each did is the card's account of the fight, and what they believed of the place is told below.
         parts.join(" ")
     }
-    /// What followed a death, as the card of the death tells it on every surface: what was left, who grieved and what changed, with the
-    /// roster of mourners behind a disclosure.
+    /// What followed a death, as the card of the death tells it on every surface: what was left, who grieved and what changed. The mourners
+    /// are a count and the closest few, never a wall of names.
     fn aftermath_said(&self,dead:PlayerId)->String {
         let told=self.run();
         let Some(card)=told.cards.get(&dead) else {return String::new();};
         let mut parts:Vec<String>=[&card.cost,&card.grief,&card.change].into_iter().flatten().map(|line|format!("<p>{}</p>",super::rich(self,line))).collect();
-        if let Some(death)=told.deaths.iter().find(|death|death.dead==dead).filter(|death|death.mourners.len()>super::told::ROSTER_SHOWN) {
-            let all:Vec<String>=death.mourners.iter().map(|who|self.mention(Ref::Player(*who))).collect();
-            parts.push(format!("<details class=\"more\"><summary>{}</summary><p>{}</p></details>",escape(&self.say_plain("death-roster",&[("{count}",death.mourners.len().to_string())])),all.join(", ")));
-        }
         if parts.is_empty() {parts.push(format!("<p>{}</p>",self.say_html("after-nothing",&[])));}
         parts.join("")
     }

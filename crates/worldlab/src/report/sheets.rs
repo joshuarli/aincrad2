@@ -665,7 +665,7 @@ impl<'a> Ctx<'a> {
         let chips:String=self.battles.fights(evidence).into_iter().filter(|index|shown.insert(*index))
             .filter(|index|{let kept=matches!(self.battles.targets[*index],Ref::Fight(id) if self.fight_budget().granted.contains(&id));left_out+=usize::from(!kept);kept})
             .map(|index|self.mention(self.battles.targets[index])).collect();
-        let more=match left_out {0=>String::new(),count=>escape(&format!(" and {count} more kept fight{} without a sheet in this tab",if count==1 {""} else {"s"}))};
+        let more=match left_out {0=>String::new(),1=>escape(&self.say_plain("fights-more-one",&[])),count=>escape(&self.say_plain("fights-more",&[("{count}",a2_base::prose::number_word(count))]))};
         if chips.is_empty()&&more.is_empty() {String::new()} else {self.fight_chips(chips+&more)}
     }
     /// Every entry reachable from what was mentioned so far, by key. Writing an entry

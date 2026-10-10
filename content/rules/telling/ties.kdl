@@ -72,6 +72,10 @@ template "company-won-many" { text " and won {n} fights" }
 template "company-hunted-at" { text "{roster} hunted at {ground} {times}{won}." }
 template "company-hunted-about" { text "{roster} hunted together {times}, most often at {ground}{won}." }
 template "company-hunted" { text "{roster} hunted together {times}{won}." }
+// What the kept fights of exactly these people were against and what came of them; fights the run did not keep are not guessed at.
+template "company-quarry-one" { text "The one fight kept was against {quarry}{take}." }
+template "company-quarry" { text "Of the {n} fights kept, {most} were against {quarry}{take}." }
+template "company-take" { text ", and {col} col came of them" }
 template "company-steadied-one" { text "{a} steadied {b} {x}." }
 template "company-steadied-both" { text "{a} steadied {b} {x}, and {b} steadied {a} {y}." }
 template "company-steadied-all" { text "They steadied one another {times}." }
@@ -92,4 +96,5 @@ template "household-now-many" { text "{count} live there {when}" }
 template "household-now-none" { text "nobody lives there {when}" }
 template "household-row" { text "{home}, in {place}, has housed {people}, never more than {most} at once." }
 template "raid-row" { text "{raid}: {leader} called it and {count} answered." }
+template "raid-row-alone" { text "{raid}: {leader} went alone." }
 template "company-open" { text "its sheet" }
