@@ -1,0 +1,21 @@
+pack "story"
+
+// The words the cards of an episode are glued with: how the time between two events is said, how a roster of
+// names runs over, and how a day is divided. Rewording any of them changes no code and no recognition.
+words {
+    same-day "the same day"
+    one-day "a day"
+    days "{n} days"
+    day-after "the next day"
+    days-after "{n} days later"
+    more "and {n} more"
+    separator ", "
+    last-separator " and "
+    day-part 0 "in the small hours"
+    day-part 5 "at dawn"
+    day-part 8 "in the morning"
+    day-part 12 "at midday"
+    day-part 14 "in the afternoon"
+    day-part 17 "at dusk"
+    day-part 20 "at night"
+}

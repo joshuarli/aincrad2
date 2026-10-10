@@ -15,6 +15,7 @@ mod apothecary;
 mod medicine;
 pub mod metrics;
 pub mod stories;
+pub mod cards;
 pub mod economy;
 pub mod ledger;
 pub mod fields;

@@ -7,7 +7,7 @@ use a2_base::SimTime;
 use a2_base::ids::{BossId, CareerId, EventId, ItemId, ItemKindId, LocationId, MonsterId, PlayerId, TraitId};
 use a2_content::{ChronicleDomain, ChronicleFieldSlot, ChronicleValueType, Content, FactType};
 use a2_sim::World;
-use a2_sim::state::FactKey;
+use a2_sim::state::{ChronicleEvent, FactKey};
 use a2_story::{DomainId, EntityId, Piece, Program, StoryError, StoryMatch, Value};
 use crate::told::{Entity, Told};
 
@@ -32,19 +32,26 @@ fn fact_value(content: &Content, fact: FactKey) -> Value {
     Value::Fact(parts)
 }
 
-/// The chronicle as typed events, each with its recorded direct causes.
-pub fn typed_events(world: &World, content: &Content, program: &Program) -> Result<Vec<a2_story::Event>, StoryError> {
-    check_domains(program)?;
-    let kinds = content.chronicle_kinds.iter().map(|kind| {
-        let id = program.kind_id(&kind.name).ok_or_else(|| StoryError(format!("the story program has no schema for chronicle kind `{}`", kind.name)))?;
-        let fields = &program.definition.schemas[usize::from(id.0)].fields;
-        if !fields.iter().map(|field| &field.name).eq(kind.schema.roles.iter().map(|role| &role.name).chain(kind.schema.fields.iter().map(|field| &field.name))) {
-            return Err(StoryError(format!("the story program's schema for `{}` is not the world pack's", kind.name)));
-        }
-        Ok(id)
-    }).collect::<Result<Vec<_>, _>>()?;
-    let causes = crate::history::Causes::new(world);
-    world.chronicle.iter().map(|event| {
+/// Reads chronicle events as the story program's typed events, one at a time.
+pub struct Typist<'a> { world: &'a World, content: &'a Content, kinds: Vec<a2_story::KindId> }
+
+impl<'a> Typist<'a> {
+    pub fn new(world: &'a World, content: &'a Content, program: &Program) -> Result<Self, StoryError> {
+        check_domains(program)?;
+        let kinds = content.chronicle_kinds.iter().map(|kind| {
+            let id = program.kind_id(&kind.name).ok_or_else(|| StoryError(format!("the story program has no schema for chronicle kind `{}`", kind.name)))?;
+            let fields = &program.definition.schemas[usize::from(id.0)].fields;
+            if !fields.iter().map(|field| &field.name).eq(kind.schema.roles.iter().map(|role| &role.name).chain(kind.schema.fields.iter().map(|field| &field.name))) {
+                return Err(StoryError(format!("the story program's schema for `{}` is not the world pack's", kind.name)));
+            }
+            Ok(id)
+        }).collect::<Result<Vec<_>, _>>()?;
+        Ok(Self { world, content, kinds })
+    }
+
+    /// One event with the direct causes given.
+    pub fn typed(&self, event: &ChronicleEvent, causes: Vec<EventId>) -> a2_story::Event {
+        let (world, content) = (self.world, self.content);
         let definition = &content.chronicle_kinds[event.kind.index()];
         let mut values = Vec::with_capacity(definition.schema.roles.len() + definition.schema.fields.len());
         let mut actors = event.actors.iter();
@@ -71,12 +78,24 @@ pub fn typed_events(world: &World, content: &Content, program: &Program) -> Resu
                 ChronicleFieldSlot::Second => event.second.map(typed),
             });
         }
-        Ok(a2_story::Event {
-            id: event.id, time: event.time, kind: kinds[event.kind.index()],
+        a2_story::Event {
+            id: event.id, time: event.time, kind: self.kinds[event.kind.index()],
             place: EntityId { domain: DomainId(ChronicleDomain::Location as u16), id: u32::from(event.location.0) },
-            values, causes: if definition.schema.caused { causes.direct(event) } else { Vec::new() },
-        })
-    }).collect()
+            values, causes,
+        }
+    }
+}
+
+/// A card reads the events it rests on without their causes, which only recognition needs.
+impl a2_story::Record for Typist<'_> {
+    fn event(&self, id: EventId) -> a2_story::Event { self.typed(&self.world.chronicle[id.index()], Vec::new()) }
+}
+
+/// The chronicle as typed events, each with its recorded direct causes.
+pub fn typed_events(world: &World, content: &Content, program: &Program) -> Result<Vec<a2_story::Event>, StoryError> {
+    let typist = Typist::new(world, content, program)?;
+    let causes = crate::history::Causes::new(world);
+    Ok(world.chronicle.iter().map(|event| typist.typed(event, if content.chronicle_kinds[event.kind.index()].schema.caused { causes.direct(event) } else { Vec::new() })).collect())
 }
 
 /// Every match of the program in a world's chronicle.
@@ -131,7 +150,7 @@ impl Teller<'_> {
         row
     }
 
-    fn value(&self, value: &Value) -> Told {
+    pub(crate) fn value(&self, value: &Value) -> Told {
         let Value::Entity(named) = value else {
             return match value {
                 Value::Number(number) => number.to_string().into(),
@@ -161,7 +180,12 @@ impl Teller<'_> {
 
     /// The people of a match's cast, in cast order.
     pub fn people(&self, matched: &StoryMatch) -> Vec<PlayerId> {
-        matched.cast.iter().filter_map(|value| match value { Value::Entity(named) if named.domain.0 == ChronicleDomain::Person as u16 => Some(PlayerId(named.id)), _ => None }).collect()
+        let mut people: Vec<PlayerId> = matched.cast.iter().chain(self.program.role_variables(matched.pattern).iter().filter_map(|variable| matched.values[*variable].as_ref()))
+            .filter_map(|value| match value { Value::Entity(named) if named.domain.0 == ChronicleDomain::Person as u16 => Some(PlayerId(named.id)), _ => None }).collect();
+        // The cast comes first, in presentation order; a part named beside it follows once.
+        let mut seen = BTreeSet::new();
+        people.retain(|player| seen.insert(*player));
+        people
     }
 
     /// One authored line of a match. `others` is whoever the line calls the others.
@@ -176,7 +200,7 @@ impl Teller<'_> {
                 Piece::Count => told.push("1"),
                 Piece::FirstDay => told.push(self.day(matched.evidence[0])),
                 Piece::LastDay => told.push(self.day(*matched.evidence.last().expect("a match rests on events"))),
-                Piece::StageDay(stage) => told.push(self.day(matched.evidence[*stage])),
+                Piece::StageDay(stage) => told.push(self.day(matched.stage_events[*stage].expect("a day is told of a stage every match has"))),
             }
         }
         told

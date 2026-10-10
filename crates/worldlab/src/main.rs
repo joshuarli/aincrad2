@@ -189,7 +189,7 @@ enum Cmd {
     Fact { run:PathBuf, kind:String, a:String, b:u32 },
     Rel { run:PathBuf, a:String, b:String },
     /// `story` reads the run again with the story pack of another content tree, and the overlays tried on it.
-    Stories { run:PathBuf, storylet:Option<String>, actor:Option<String>, why_not:Option<String>, bindings:Vec<String>, story:Option<PathBuf>, overlay:Vec<PathBuf> },
+    Stories { run:PathBuf, storylet:Option<String>, actor:Option<String>, why_not:Option<String>, bindings:Vec<String>, story:Option<PathBuf>, overlay:Vec<PathBuf>, cards:bool, cut:bool },
     Why { run:PathBuf, event:u32, deep:bool, retell:Retell },
     Trace { run:PathBuf, player:String, from:String, to:String },
     Batch { seeds:String, options:RunOptions, metrics_only:bool },
@@ -268,7 +268,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut seeds,mut bench_players,mut bench_content)=(None::<String>,None::<String>,None::<PathBuf>);
     let mut bench_day_cap=None;let mut explicit_cap=false;
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
-    let mut bindings=Vec::new();let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
+    let mut bindings=Vec::new();let (mut cards_view,mut cut)=(false,false);let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
     let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
@@ -308,6 +308,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("b") if name=="fact"=>b=Some(numeric(&mut parser,"--b")?),
             Long("storylet") if name=="stories"=>storylet=Some(text(&mut parser)?),
             Long("bind") if name=="stories"=>bindings.push(text(&mut parser)?),
+            Long("cards") if name=="stories"=>cards_view=true,
+            Long("cut") if name=="stories"=>cut=true,
             Long("deep") if name=="why"=>deep=true,
             Long("top") if matches!(name.as_str(),"notable"|"episodes"|"motive")=>top=Some(numeric(&mut parser,"--top")?),
             Long("explain") if name=="notable"=>explain=Some(numeric(&mut parser,"--explain")?),
@@ -377,7 +379,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             if why_not.is_some()&&storylet.is_some(){return Err("use the positional storylet after why-not, not --storylet".into());}
             if why_not.is_none()&&!bindings.is_empty(){return Err("--bind is only valid with stories why-not".into());}
             if story.is_none()&&!options.overlay.is_empty(){return Err("--overlay is tried on the story pack named by --story".into());}
-            Cmd::Stories {run,storylet,actor,why_not,bindings,story,overlay:options.overlay}
+            Cmd::Stories {run,storylet,actor,why_not,bindings,story,overlay:options.overlay,cards:cards_view,cut}
         }
         "why"=>{let [run,event]=positionals(values,["RUN","EVENT"])?;Cmd::Why {run:run.into(),event:number(&event,"<EVENT>")?,deep,retell}}
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
@@ -543,7 +545,7 @@ fn execute(cmd:Cmd)->Result<()> {
             for (from,to) in [(a,b),(b,a)] {println!("{} -> {}",history::player_name(&saved.world,&saved.content,from),history::player_name(&saved.world,&saved.content,to));
                 if let Some(edge)=saved.world.players[from.index()].relations.iter().find(|r|r.to==to) { print_json(edge)?; } }
             for event in &saved.world.chronicle {if event.actors.contains(&a)&&event.actors.contains(&b) {println!("{}",history::render(&saved.world,&saved.content,event));}} }
-        Cmd::Stories { run,storylet,actor,why_not,bindings,story,overlay } => { let mut saved=storage::load(&run)?; let actor=actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?;
+        Cmd::Stories { run,storylet,actor,why_not,bindings,story,overlay,cards,cut } => { let mut saved=storage::load(&run)?; let actor=actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?;
             // Matches are derived, so a pattern is tried on a finished run by reading it again and simulating nothing.
             #[cfg(feature="authoring")]
             if let Some(tree)=story {
@@ -557,6 +559,9 @@ fn execute(cmd:Cmd)->Result<()> {
                 let answers=saved.story_program.why_not(&name,&events,&bindings)?;
                 if answers.is_empty(){print_json(&serde_json::json!({"storylet":name,"status":"no-trigger-events"}))?;}
                 else{for answer in &answers {print_json(answer)?;}}
+            } else if cards||cut {
+                if cards {a2_worldlab::story_cards::print_cards(&saved,storylet.as_deref())?;}
+                if cut {a2_worldlab::story_cards::print_cut(&saved)?;}
             } else {
                 let teller=stories::Teller {program:&saved.story_program,world:&saved.world,content:&saved.content};
                 for matched in &saved.recognised.matches {
@@ -615,7 +620,7 @@ fn said(teller:&stories::Teller,matched:&a2_story::StoryMatch)->Vec<String> {
 }
 /// A match as a reader of the story log sees it: by its storylet's name.
 fn told_match(story:&a2_story::StoryPack,matched:&a2_story::StoryMatch)->serde_json::Value {
-    serde_json::json!({"storylet":story.definition.patterns[usize::from(matched.pattern)].name,"cast":matched.cast,"completed":matched.completed,"evidence":matched.evidence,"repeat":matched.repeat})
+    serde_json::json!({"storylet":story.definition.patterns[usize::from(matched.pattern)].name,"cast":matched.cast,"completed":matched.completed,"evidence":matched.evidence,"repeat":matched.repeat,"folds":matched.folds.iter().map(|fold|serde_json::json!({"stage":fold.stage,"events":fold.entries.len()})).collect::<Vec<_>>()})
 }
 fn story_bindings(saved:&SavedRun,bindings:&[String])->Result<BTreeMap<String,a2_story::Value>> {
     let person=saved.story_program.domain_id("person").ok_or("story program has no person domain")?;

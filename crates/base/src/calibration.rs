@@ -1969,6 +1969,11 @@ pub mod storytelling {
     /// Stories a tab tells in full, and how many of them may be of one telling family.
     pub const STORIES_SHOWN: usize = 8;
     pub const STORIES_A_FAMILY: usize = 2;
+    /// How the ranked cards of a tab are placed: the top few lead the front page and have a chapter each, the next have a chapter, the
+    /// next are a line each in what else was said, and the rest are told only in lives and the people index.
+    pub const CARDS_LEAD: usize = 3;
+    pub const CARDS_CHAPTER: usize = 5;
+    pub const CARDS_ALSO: usize = 12;
     /// Deaths of a tab told in full; the rest are one row each on the Monument.
     pub const DEATHS_IN_FULL: usize = 3;
     /// A roster of more names than this is its first names and "N others".
