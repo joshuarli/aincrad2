@@ -7,8 +7,17 @@ use a2_protocol::ReasonRef;
 use crate::storage::SavedRun;
 use super::table::{Cell,Report,Row};
 
+/// Which events of a frame a packet reads, and how many to a kind.
+#[derive(Clone,Copy,Default)]
+pub struct Reading {
+    /// Every event of the run, not only those the page opens a why on.
+    pub all:bool,
+    /// The most notable of each kind in turn, so that one kind that is often told does not fill the packet.
+    pub per_kind:bool,
+}
+
 /// The digests of the most notable events of one frame that the page opens a why on, as plain text: what was told, then why.
-pub fn packet(saved:&SavedRun,frame:Frame,top:usize)->String {
+pub fn packet(saved:&SavedRun,frame:Frame,top:usize,reading:Reading)->String {
     use std::fmt::Write;
     let (world,content)=(&saved.world,&saved.content);
     let decisions=a2_analysis::why::Decisions::new(world.players.len(),&saved.decisions);
@@ -16,8 +25,15 @@ pub fn packet(saved:&SavedRun,frame:Frame,top:usize)->String {
     let notable=a2_analysis::notability::Reckoning::new(world,content);
     let index=motive::CauseIndex::new(world);
     let reader=Motive::new(world,&decisions,&ties,&notable,&index);
-    let mut shown:Vec<_>=super::super::explained(saved).into_iter().filter(|id|world.telling.frame(world.chronicle[id.index()].kind)==Some(frame)).collect();
+    let candidates:Vec<a2_base::ids::EventId>=if reading.all {world.chronicle.iter().filter(|event|!event.actors.is_empty()).map(|event|event.id).collect()} else {super::super::explained(saved)};
+    let mut shown:Vec<_>=candidates.into_iter().filter(|id|world.telling.frame(world.chronicle[id.index()].kind)==Some(frame)).collect();
     shown.sort_by_key(|id|(std::cmp::Reverse(notable.parts(id.index()).total()),*id));
+    // The most notable event of each kind first, then the rest as they rank.
+    if reading.per_kind {
+        let mut seen=std::collections::BTreeSet::new();
+        let (first,rest):(Vec<_>,Vec<_>)=shown.into_iter().partition(|id|seen.insert(world.chronicle[id.index()].kind));
+        shown=first.into_iter().chain(rest).collect();
+    }
     let mut out=String::new();
     let mut told=0;
     for id in shown {

@@ -42,7 +42,7 @@ const MOTIVE_TEMPLATES: &[&str] = &[
     "want-belief", "want-appeal", "want-condition",
     "want-broken-no-show", "want-broken-goods-unavailable", "want-broken-insufficient-col", "want-broken-left-early",
     "alt-clear", "alt-close", "alt-held", "alt-tipped", "alt-career", "alt-promise-lost", "alt-promise-weighed",
-    "opportunity-theft-unseen", "opportunity-theft-seen", "opportunity-theft-seen-one", "opportunity-accused-short", "opportunity-accused-enough",
+    "opportunity-theft-unseen", "opportunity-theft-series", "opportunity-theft-seen", "opportunity-theft-seen-one", "opportunity-accused-short", "opportunity-accused-enough",
     "befell-doing", "motive-misjudged", "motive-misjudged-told",
 ];
 

@@ -42,37 +42,37 @@ template "want-trait-loyalty" { text "is loyal" }
 // What a person remembers of another, by the kind of memory; and when the kind is not told, only which side it was on.
 template "want-memory-sour" { text "held a grudge against {other}" }
 template "want-memory-warm" { text "thought well of {other}" }
-template "want-memory-saved" { text "remembered {other} saving their life on day {day}" }
-template "want-memory-abandoned" { text "remembered {other} running and leaving them on the ground on day {day}" }
-template "want-memory-spared" { text "remembered {other} sparing them on day {day}" }
-template "want-memory-treated-me" { text "remembered {other} tending their wounds on day {day}" }
-template "want-memory-commitment-broken" { text "remembered {other} breaking faith on day {day}" }
-template "want-memory-commitment-kept" { text "remembered {other} keeping their word on day {day}" }
-template "want-memory-refused-my-proposal" { text "remembered {other} turning them down on day {day}" }
-template "want-memory-misinformed-me" { text "remembered {other} giving them bad word on day {day}" }
-template "want-memory-loot-envy" { text "still resented how {other} had shared out the spoils" }
-template "want-memory-last-attack-envy" { text "still resented {other} taking the last blow" }
-template "want-memory-confided" { text "remembered {other} confiding in them on day {day}" }
-template "want-memory-party-member-died" { text "remembered {other} dying beside them on day {day}" }
-template "want-memory-boss-clear" { text "remembered standing with {other} when the boss fell on day {day}" }
-template "want-memory-killed-friend" { text "remembered {other} killing a friend on day {day}" }
-template "want-memory-hosted-me" { text "remembered {other}'s hospitality on day {day}" }
-template "want-memory-taught-me" { text "remembered {other} teaching them on day {day}" }
-template "want-memory-fed-me" { text "remembered {other} feeding them on day {day}" }
+template "want-memory-saved-warm" { text "remembered {other} saving their life on day {day}" }
+template "want-memory-abandoned-sour" { text "remembered {other} running and leaving them on the ground on day {day}" }
+template "want-memory-spared-warm" { text "remembered {other} sparing them on day {day}" }
+template "want-memory-treated-me-warm" { text "remembered {other} tending their wounds on day {day}" }
+template "want-memory-commitment-broken-sour" { text "remembered {other} breaking faith on day {day}" }
+template "want-memory-commitment-kept-warm" { text "remembered {other} keeping their word on day {day}" }
+template "want-memory-refused-my-proposal-sour" { text "remembered {other} turning them down on day {day}" }
+template "want-memory-misinformed-me-sour" { text "remembered {other} giving them bad word on day {day}" }
+template "want-memory-loot-envy-sour" { text "still resented how {other} had shared out the spoils" }
+template "want-memory-last-attack-envy-sour" { text "still resented {other} taking the last blow" }
+template "want-memory-confided-warm" { text "remembered {other} confiding in them on day {day}" }
+template "want-memory-party-member-died-warm" { text "remembered {other} dying beside them on day {day}" }
+template "want-memory-boss-clear-warm" { text "remembered standing with {other} when the boss fell on day {day}" }
+template "want-memory-killed-friend-sour" { text "remembered {other} killing a friend on day {day}" }
+template "want-memory-hosted-me-warm" { text "remembered {other}'s hospitality on day {day}" }
+template "want-memory-taught-me-warm" { text "remembered {other} teaching them on day {day}" }
+template "want-memory-fed-me-warm" { text "remembered {other} feeding them on day {day}" }
 
 // The same in a list of what counted for a choice ("because ...").
 template "clause-memory-sour" { text "they held a grudge against {other}" }
 template "clause-memory-warm" { text "they thought well of {other}" }
-template "clause-memory-saved" { text "{other} had saved their life on day {day}" }
-template "clause-memory-abandoned" { text "{other} had run and left them on the ground on day {day}" }
-template "clause-memory-commitment-broken" { text "{other} had broken faith with them on day {day}" }
-template "clause-memory-refused-my-proposal" { text "{other} had turned them down on day {day}" }
+template "clause-memory-saved-warm" { text "{other} had saved their life on day {day}" }
+template "clause-memory-abandoned-sour" { text "{other} had run and left them on the ground on day {day}" }
+template "clause-memory-commitment-broken-sour" { text "{other} had broken faith with them on day {day}" }
+template "clause-memory-refused-my-proposal-sour" { text "{other} had turned them down on day {day}" }
 template "clause-trait" { text "they were {trait}" }
 template "clause-appeal" { text "{other} had put it to them" }
 
 // A belief the act rested on, by the kind of fact. {about} is the fact in words and {value} what was believed of it.
 template "want-belief" { text "believed {about} to be {value}" }
-template "want-belief-deed" { text "had learned {about}" }
+template "want-belief-deed" { text "had heard of {a}: {b}" }
 template "want-belief-zone-danger" { text "took the danger of the place for {value}" }
 template "want-appeal" { text "went by how {other} put it" }
 template "want-condition" { text "was {condition}" }
@@ -95,6 +95,7 @@ template "alt-promise-weighed" { text "{who} meant to keep it and weighed it abo
 // The circumstance an act was done in, from the event's own fields and its ledger.
 template "opportunity-accused-short" { text "{who}'s word counted {weight} of the {needed} it takes to post a name." }
 template "opportunity-accused-enough" { text "{who}'s word counted {weight}, enough to post a name at the Registry." }
+template "opportunity-theft-series" { text "That made {count} thefts by {who} since day {day}." }
 template "opportunity-theft-unseen" { text "Nobody was watching in {place}." }
 template "opportunity-theft-seen-one" { text "One person was watching in {place}." }
 template "opportunity-theft-seen" { text "{count} people were watching in {place}." }
@@ -138,4 +139,5 @@ template "motive-misjudged-told" { text "{who} had taken {place} for {believed},
 
 // The condition a rule counted.
 template "settled-rent-missed" { text "{who} had {amount} col of rent to pay and did not have it." }
-template "settled-evicted" { text "{who} had missed {times} rents running." }
+template "settled-evicted" { text "{who} had missed the rent {times} times running." }
+template "settled-evicted-once" { text "{who} had missed the rent and not made it good." }

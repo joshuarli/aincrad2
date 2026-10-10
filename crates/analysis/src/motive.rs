@@ -38,6 +38,8 @@ pub const MAX_NAMED:usize=3;
 /// How far down the cause relation the events that followed are looked for, and how many are told.
 pub const FOLLOWED_DEPTH:usize=3;
 pub const FOLLOWED_TOLD:usize=2;
+/// How far back, in minutes, missed rents are counted to the one that cost a person their home: two weeks.
+const SETTLED_WINDOW:u32=60*24*14;
 
 /// The parts a digest is made of, in the order it tells them.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
@@ -117,6 +119,8 @@ const WEIGHED:[ChronicleName;4]=[ChronicleName::GoalAdopted,ChronicleName::GoalA
 /// The cause relation of a chronicle read both ways, built once for a run.
 pub struct CauseIndex<'a> {
     causes:Causes<'a>,
+    /// For each person, the positions of the events they are the first actor of, ascending.
+    led:Vec<Vec<u32>>,
     /// (cause position, effect position), ascending: the cause relation read forwards.
     effects:Vec<(u32,u32)>,
 }
@@ -124,13 +128,15 @@ impl<'a> CauseIndex<'a> {
     pub fn new(world:&'a World)->Self {
         let causes=Causes::new(world);
         let mut effects=Vec::new();
+        let mut led:Vec<Vec<u32>>=vec![Vec::new();world.players.len()];
         for (position,event) in world.chronicle.iter().enumerate() {
+            if let Some(slot)=event.actors.first().and_then(|first|led.get_mut(first.index())) {slot.push(u32::try_from(position).expect("chronicle fits"));}
             for cause in causes.direct(event) {
                 if let Some(at)=causes.position_of(cause) {effects.push((u32::try_from(at).expect("chronicle fits"),u32::try_from(position).expect("chronicle fits")));}
             }
         }
         effects.sort_unstable();effects.dedup();
-        Self {causes,effects}
+        Self {causes,led,effects}
     }
 }
 
@@ -138,11 +144,12 @@ impl<'a> CauseIndex<'a> {
 pub struct Motive<'a,'b> {
     world:&'a World,content:&'a Content,decisions:&'b Decisions,ties:&'b Ties,notable:&'b Reckoning,
     causes:&'b Causes<'a>,
+    led:&'b [Vec<u32>],
     effects:&'b [(u32,u32)],
 }
 impl<'a,'b> Motive<'a,'b> {
     pub fn new(world:&'a World,decisions:&'b Decisions,ties:&'b Ties,notable:&'b Reckoning,index:&'b CauseIndex<'a>)->Self {
-        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,effects:&index.effects}
+        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,led:&index.led,effects:&index.effects}
     }
 
     /// The digest of one event.
@@ -157,7 +164,7 @@ impl<'a,'b> Motive<'a,'b> {
             Frame::Befell=>self.befell(event,&mut built),
             Frame::Settled=>self.settled(event,&mut built),
         }
-        built.push(self.opportunity(event));
+        built.parts.extend(self.opportunity(event));
         built.parts.extend(self.followed(event));
         let ambient=built.ambient;
         let first=event.actors.first().copied();
@@ -237,7 +244,7 @@ impl<'a,'b> Motive<'a,'b> {
     }
     /// The death a mourner grieves: grief names who died, and that person's death is on the record.
     fn mourned_death(&self,event:&ChronicleEvent)->Option<&'a ChronicleEvent> {
-        if !matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::Grief)) {return None;}
+        if !matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::Grief|ChronicleName::Widowed)) {return None;}
         let dead=*event.actors.get(1)?;
         let a2_sim::state::Life::Dead {event:death,..}=self.world.players[dead.index()].life else {return None;};
         let death=&self.world.chronicle[death.index()];
@@ -297,9 +304,12 @@ impl<'a,'b> Motive<'a,'b> {
         candidates.sort_by_key(|(effect,depth,notability)|(std::cmp::Reverse(*notability),*depth,effect.id));
         candidates.into_iter().map(|(effect,..)|effect).collect()
     }
-    /// Whether an event is the taking up of a plan or a chat, which are not consequences worth telling.
+    /// Whether an event is the taking up of a plan, a chat, an arrival or a rise or fall of the stress meter: bookkeeping that follows from
+    /// nearly everything and that nothing is explained by.
     fn is_plan(&self,event:&ChronicleEvent)->bool {
-        matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::IntentionChange|ChronicleName::Conversation|ChronicleName::TravelArrived))
+        matches!(self.content.runtime.chronicle_name(event.kind),Some(
+            ChronicleName::IntentionChange|ChronicleName::Conversation|ChronicleName::TravelArrived
+            |ChronicleName::NerveStrained|ChronicleName::NerveEased|ChronicleName::NerveRecovered))
     }
 
     // ---- the frames ----
@@ -414,6 +424,19 @@ impl<'a,'b> Motive<'a,'b> {
     fn believed_value(&self,actor:PlayerId,key:FactKey,event:&ChronicleEvent)->Option<i32> {
         self.world.propagation.iter().rev().find(|record|record.learner==actor&&record.key()==key&&record.time<=event.time).map(|record|record.value)
     }
+    /// What a fact is about, its first and second argument: a person linked, anything else in plain words.
+    fn fact_args(&self,key:FactKey)->(Told,Told) {
+        let definition=&self.content.facts[key.kind.index()];
+        let mut told=definition.args.iter().zip([key.a,key.b]).map(|(kind,raw)|{
+            let Some(domain)=kind.domain() else {return Told::from(raw.to_string());};
+            let Ok(id)=i32::try_from(raw) else {return Told::from(raw.to_string());};
+            match (domain,self.world.players.get(id as usize)) {
+                (ChronicleDomain::Person,Some(player))=>self.person(player.id),
+                _=>Told::from(self.world.domain_words(domain,id).unwrap_or_else(||raw.to_string())),
+            }
+        });
+        (told.next().unwrap_or_default(),told.next().unwrap_or_default())
+    }
     /// A value of a fact in words.
     fn fact_value(&self,key:FactKey,value:i32)->Option<String> {
         let definition=&self.content.facts[key.kind.index()];
@@ -439,7 +462,9 @@ impl<'a,'b> Motive<'a,'b> {
         let other=self.person(about);
         if let Some(memory)=held {
             let name=&self.content.memory_kinds[memory.kind.index()].name;
-            let template=if predicate {format!("want-memory-{name}")} else {format!("clause-memory-{name}")};
+            // A kind is told by the side its words are for: a memory of the same kind on the other side is told only as which side it was.
+            let side=if weight<0 {"sour"} else {"warm"};
+            let template=if predicate {format!("want-memory-{name}-{side}")} else {format!("clause-memory-{name}-{side}")};
             if let Some(text)=self.template(&template) {
                 return Some((Told::fill(&template,text,&[("{other}",other),("{day}",self.day(memory.day))]),Provenance::WorkedOut));
             }
@@ -474,12 +499,12 @@ impl<'a,'b> Motive<'a,'b> {
         self.trigger_part(event,built);
         let Some(actor)=event.actors.first().copied() else {return;};
         let evidence=self.evidence_in(event,actor,built);
-        built.push(evidence);
+        built.parts.extend(evidence);
     }
-    /// The recorded evidence of an act as one sentence about whoever did it.
-    fn evidence_in(&self,event:&ChronicleEvent,actor:PlayerId,built:&mut Built)->Option<Part> {
+    /// The recorded evidence of an act as a sentence about whoever did it, and another for whom they remembered.
+    fn evidence_in(&self,event:&ChronicleEvent,actor:PlayerId,built:&mut Built)->Vec<Part> {
         /// One piece of evidence as what follows a name, and as a clause of its own for the "though" of a sentence.
-        struct Piece {weight:i32,predicate:Told,clause:Told,provenance:Provenance}
+        struct Piece {weight:i32,predicate:Told,clause:Told,provenance:Provenance,memory:bool,nature:bool}
         // What the trigger already tells (that they learned of it) is not said again as what they believed.
         let learned=self.trigger_event(event).and_then(|cause|cause.fact);
         let they=|predicate:&Told|{let mut clause=Told::from("they ");clause.push(predicate.clone());clause};
@@ -488,14 +513,12 @@ impl<'a,'b> Motive<'a,'b> {
             let (predicate,clause,provenance)=match &reason.reference {
                 ReasonRef::Trait(kind)=>{
                     built.rest(Rest::Trait(*kind));
-                    let predicate=self.trait_predicate(*kind)?;
-                    let title=self.plain(self.trait_title(*kind));
-                    let clause=self.say(if reason.weight<0 {"clause-trait-against"} else {"clause-trait-for"},&[("{trait}",title)])?;
+                    let (Some(predicate),Some(clause))=(self.trait_predicate(*kind),self.say(if reason.weight<0 {"clause-trait-against"} else {"clause-trait-for"},&[("{trait}",self.plain(self.trait_title(*kind)))])) else {continue;};
                     (predicate,clause,Provenance::Recorded)
                 },
                 ReasonRef::Memory {about,slot}=>{
                     built.rest(Rest::Person(*about));
-                    let (predicate,provenance)=self.memory_clause(actor,*about,usize::from(*slot),reason.weight,event,true)?;
+                    let Some((predicate,provenance))=self.memory_clause(actor,*about,usize::from(*slot),reason.weight,event,true) else {continue;};
                     let clause=they(&predicate);
                     (predicate,clause,provenance)
                 },
@@ -503,40 +526,56 @@ impl<'a,'b> Motive<'a,'b> {
                     let key=FactKey::from(fact);
                     if learned==Some(key) {continue;}
                     built.rest(Rest::Fact(key));
-                    let value=self.believed_value(actor,key,event)?;
+                    let Some(value)=self.believed_value(actor,key,event) else {continue;};
                     let specific=format!("want-belief-{}",self.content.facts[key.kind.index()].name);
                     let name=if self.template(&specific).is_some() {specific.as_str()} else {"want-belief"};
-                    let predicate=self.say(name,&[("{about}",self.plain(self.world.fact_words(key))),("{value}",self.plain(self.fact_value(key,value).unwrap_or_default()))])?;
+                    let (first,second)=self.fact_args(key);
+                    let Some(predicate)=self.say(name,&[("{about}",self.plain(self.world.fact_words(key))),("{value}",self.plain(self.fact_value(key,value).unwrap_or_default())),("{a}",first),("{b}",second)]) else {continue;};
                     let clause=they(&predicate);
                     (predicate,clause,Provenance::Recorded)
                 },
                 ReasonRef::Appeal(by)=>{
                     built.rest(Rest::Person(*by));
-                    let predicate=self.say("want-appeal",&[("{other}",self.person(*by))])?;
+                    let Some(predicate)=self.say("want-appeal",&[("{other}",self.person(*by))]) else {continue;};
                     let clause=they(&predicate);
                     (predicate,clause,Provenance::Recorded)
                 },
                 ReasonRef::Condition(kind)=>{
-                    let predicate=self.say("want-condition",&[("{condition}",self.plain(self.content.conditions[kind.index()].title.to_lowercase()))])?;
+                    let Some(predicate)=self.say("want-condition",&[("{condition}",self.plain(self.content.conditions[kind.index()].title.to_lowercase()))]) else {continue;};
                     let clause=they(&predicate);
                     (predicate,clause,Provenance::Recorded)
                 },
                 ReasonRef::Consideration {..}|ReasonRef::Event(_)|ReasonRef::Commitment(_)=>continue,
             };
             // Two memories of one person that read the same are one reason.
-            if !pieces.iter().any(|known|known.predicate.text==predicate.text) {pieces.push(Piece {weight:reason.weight,predicate,clause,provenance});}
+            if !pieces.iter().any(|known|known.predicate.text==predicate.text) {pieces.push(Piece {weight:reason.weight,predicate,clause,provenance,memory:matches!(reason.reference,ReasonRef::Memory {..}),nature:matches!(reason.reference,ReasonRef::Trait(_))});}
         }
         // The weights are for or against taking the offer up, so a refusal came of what weighed against taking it up.
         let refusal=matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::CommitmentRefused|ChronicleName::BribeRefused|ChronicleName::DuelRefused));
         let (mut main,mut counter):(Vec<Piece>,Vec<Piece>)=pieces.into_iter().partition(|piece|(piece.weight<0)==refusal&&piece.weight!=0||piece.weight==0&&!refusal);
-        if main.is_empty() {return None;}
+        // A trait is told as what the person is, which a weight against says nothing of.
+        main.retain(|piece|!(piece.nature&&piece.weight<0));
+        if main.is_empty() {return Vec::new();}
         main.sort_by_key(|piece|std::cmp::Reverse(piece.weight.abs()));counter.sort_by_key(|piece|std::cmp::Reverse(piece.weight.abs()));
-        main.truncate(2);counter.truncate(1);
-        let provenance=if main.iter().chain(&counter).any(|piece|piece.provenance==Provenance::WorkedOut) {Provenance::WorkedOut} else {Provenance::Recorded};
-        let who=self.person(actor);
-        let for_it=join_told(main.iter().map(|piece|piece.predicate.clone()).collect());
-        let told=if counter.is_empty() {self.say("motive-acted",&[("{who}",who),("{for}",for_it)])} else {self.say("motive-acted-though",&[("{who}",who),("{for}",for_it),("{against}",join_told(counter.iter().map(|piece|piece.clause.clone()).collect()))])}?;
-        Some(Part {slot:Slot::Want,told,provenance})
+        counter.truncate(1);
+        // What they are is one sentence and whom they remembered another, however faintly: the person is what a reader asks after.
+        let (remembered,mut traits):(Vec<Piece>,Vec<Piece>)=main.into_iter().partition(|piece|piece.memory);
+        traits.truncate(2);
+        let mut parts=Vec::new();
+        let sentence=|main:&[&Piece],counter:&[&Piece]|{
+            let provenance=if main.iter().chain(counter).any(|piece|piece.provenance==Provenance::WorkedOut) {Provenance::WorkedOut} else {Provenance::Recorded};
+            let for_it=join_told(main.iter().map(|piece|piece.predicate.clone()).collect());
+            let told=if counter.is_empty() {self.say("motive-acted",&[("{who}",self.person(actor)),("{for}",for_it)])} else {self.say("motive-acted-though",&[("{who}",self.person(actor)),("{for}",for_it),("{against}",join_told(counter.iter().map(|piece|piece.clause.clone()).collect()))])}?;
+            Some(Part {slot:Slot::Want,told,provenance})
+        };
+        let against:Vec<&Piece>=counter.iter().collect();
+        if traits.is_empty() {
+            parts.extend(sentence(&remembered.iter().take(1).collect::<Vec<_>>(),&against));
+        } else {
+            parts.extend(sentence(&traits.iter().collect::<Vec<_>>(),&against));
+            parts.extend(sentence(&remembered.iter().take(1).collect::<Vec<_>>(),&[]).filter(|_|!remembered.is_empty()));
+        }
+        parts
     }
     /// A held trait as what the person does or is: the pack's own line for it where it has one, and otherwise the trait's description.
     fn trait_predicate(&self,kind:TraitId)->Option<Told> {
@@ -552,7 +591,7 @@ impl<'a,'b> Motive<'a,'b> {
         let kind=self.content.runtime.chronicle_name(event.kind);
         if !self.promise_trigger(event,actor,built) {self.trigger_part(event,built);}
         let evidence=self.evidence_in(event,actor,built);
-        built.push(evidence);
+        built.parts.extend(evidence);
         if kind==Some(ChronicleName::CommitmentBroken) {
             if let Some(promise)=event.commitment {
                 built.push(self.why_unmet(actor,promise));
@@ -562,6 +601,9 @@ impl<'a,'b> Motive<'a,'b> {
     }
     /// The promise an event is about, as the thing that began it: the proposal that was answered, or the agreement that was kept or broken.
     fn promise_trigger(&self,event:&ChronicleEvent,actor:PlayerId,built:&mut Built)->bool {
+        if !matches!(self.content.runtime.chronicle_name(event.kind),Some(
+            ChronicleName::CommitmentRefused|ChronicleName::CommitmentBroken|ChronicleName::CommitmentKept|ChronicleName::CommitmentVoid
+            |ChronicleName::CommitmentWithdrawn|ChronicleName::BribeRefused|ChronicleName::BribeTaken|ChronicleName::OutingBroken|ChronicleName::DuelRefused)) {return false;}
         let Some(promise)=event.commitment else {return false;};
         built.rest(Rest::Promise(promise));
         let Some(commitment)=self.world.standing.commitments.get(promise.index()) else {return false;};
@@ -603,7 +645,10 @@ impl<'a,'b> Motive<'a,'b> {
         let tie=self.ties.of(self.world,actor).into_iter().find(|tie|tie.other==subject)?;
         // Mourning is for what the two were to each other, so it is told by the warmest bond; any other reaction by the heaviest.
         let warm=matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::Grief|ChronicleName::Heartened|ChronicleName::Reconciled|ChronicleName::Widowed));
-        let passed=tie.passed.iter().find(|passed|passed.first.0<event.id.0&&if warm {passed.bond.valence()==crate::ties::Valence::Warm} else {passed.bond.valence()!=crate::ties::Valence::Neutral||matches!(passed.bond,Bond::HuntedWith|Bond::Traded)})?;
+        // A marriage's own events say that the two were married.
+        let of_marriage=matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::Separated|ChronicleName::Widowed|ChronicleName::Reconciled
+            |ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed|ChronicleName::AffairDiscovered|ChronicleName::ForgaveIncident));
+        let passed=tie.passed.iter().filter(|passed|!(of_marriage&&passed.bond==Bond::Wed)).find(|passed|passed.first.0<event.id.0&&if warm {passed.bond.valence()==crate::ties::Valence::Warm} else {passed.bond.valence()!=crate::ties::Valence::Neutral||matches!(passed.bond,Bond::HuntedWith|Bond::Traded)})?;
         let bond_event=&self.world.chronicle[passed.first.index()];
         built.rest(Rest::Person(subject));built.rest(Rest::Event(bond_event.id));
         self.say(&format!("motive-tie-{}",passed.bond.name()),&[("{who}",self.person(actor)),("{other}",self.person(subject)),("{day}",self.day(bond_event.time.day()))]).map(|told|Part::recorded(Slot::Want,told))
@@ -618,7 +663,7 @@ impl<'a,'b> Motive<'a,'b> {
             built.push(self.misjudged_place(event));
             return;
         }
-        let Some(outing)=self.world.expedition_of_event(event.id) else {return;};
+        let Some(outing)=self.world.expedition_of_event(event.id).filter(|outing|outing.raid().is_none()) else {return;};
         let Some(method)=outing.purpose.filter(|method|method.index()<self.content.methods.len()) else {return;};
         let says=Told::from(self.content.methods[method.index()].says.clone());
         built.push(self.say("befell-doing",&[("{who}",self.person(actor)),("{method}",says)]).map(|told|Part::recorded(Slot::Opportunity,told)));
@@ -645,14 +690,35 @@ impl<'a,'b> Motive<'a,'b> {
         if !self.promise_trigger(event,actor,built) {self.trigger_part(event,built);}
         let kind=&self.content.chronicle_kinds[event.kind.index()].name;
         let amount=Told::from(event.value.unsigned_abs().to_string());
-        let before=self.world.chronicle[..event.id.index().min(self.world.chronicle.len())].iter().rev().take_while(|earlier|earlier.time.0+60*24*14>=event.time.0)
-            .filter(|earlier|earlier.kind==event.kind&&earlier.actors.first()==Some(&actor)).count();
-        built.push(self.say(&format!("settled-{kind}"),&[("{who}",self.person(actor)),("{amount}",amount),("{times}",Told::from((before+1).to_string()))]).map(|told|Part::recorded(Slot::Trigger,told)));
+        // An eviction is the rent missed so many times running, and a missed rent is the one.
+        let missed=self.content.runtime.chronicle(ChronicleName::RentMissed);
+        let at=self.causes.position_of(event.id).unwrap_or(0);
+        let before=self.led.get(actor.index()).map_or(0,|led|led.iter().take_while(|position|(**position as usize)<at).map(|position|&self.world.chronicle[*position as usize])
+            .filter(|earlier|Some(earlier.kind)==missed&&earlier.time.0+SETTLED_WINDOW>=event.time.0).count());
+        let name=if before==1 {format!("settled-{kind}-once")} else {format!("settled-{kind}")};
+        built.push(self.say(&name,&[("{who}",self.person(actor)),("{amount}",amount),("{times}",Told::from(a2_base::prose::number_word(before)))]).map(|told|Part::recorded(Slot::Trigger,told)));
     }
 
     /// The circumstance of an act, from the event's own fields and the ledger of its kind.
-    fn opportunity(&self,event:&ChronicleEvent)->Option<Part> {
-        match self.content.runtime.chronicle_name(event.kind)? {
+    fn opportunity(&self,event:&ChronicleEvent)->Vec<Part> {
+        let Some(name)=self.content.runtime.chronicle_name(event.kind) else {return Vec::new();};
+        let mut parts:Vec<Part>=Vec::new();
+        if matches!(name,ChronicleName::Stole|ChronicleName::Robbed) {parts.extend(self.theft_series(event));}
+        parts.extend(self.opportunity_of(name,event));
+        parts
+    }
+    /// How many times the thief had taken from anyone, and since when, where it was more than once.
+    fn theft_series(&self,event:&ChronicleEvent)->Option<Part> {
+        let &thief=event.actors.first()?;
+        let at=self.causes.position_of(event.id)?;
+        let thefts:Vec<&ChronicleEvent>=self.led.get(thief.index())?.iter().take_while(|position|(**position as usize)<=at).map(|position|&self.world.chronicle[*position as usize])
+            .filter(|earlier|matches!(self.content.runtime.chronicle_name(earlier.kind),Some(ChronicleName::Stole|ChronicleName::Robbed))).collect();
+        let first=thefts.first()?;
+        if thefts.len()<2 {return None;}
+        self.say("opportunity-theft-series",&[("{who}",self.person(thief)),("{count}",Told::from(a2_base::prose::number_word(thefts.len()))),("{day}",self.day(first.time.day()))]).map(|told|Part::recorded(Slot::Opportunity,told))
+    }
+    fn opportunity_of(&self,name:ChronicleName,event:&ChronicleEvent)->Option<Part> {
+        match name {
             ChronicleName::Stole|ChronicleName::Robbed=>{
                 let crime=self.world.crimes.ledger.iter().find(|crime|crime.event==event.id)?;
                 let watching=crime.witnesses.len()+crime.recognised.len();
@@ -662,7 +728,7 @@ impl<'a,'b> Motive<'a,'b> {
             ChronicleName::Accused=>{
                 let needed=self.content.crime.accusation_threshold;
                 let name=if u32::try_from(event.value).is_ok_and(|weight|weight>=u32::from(needed)) {"opportunity-accused-enough"} else {"opportunity-accused-short"};
-                self.say(name,&[("{who}",self.person(*event.actors.first()?)),("{weight}",Told::from(event.value.to_string())),("{needed}",Told::from(needed.to_string()))]).map(|told|Part::recorded(Slot::Opportunity,told))
+                self.say(name,&[("{who}",self.person(*event.actors.first()?)),("{weight}",Told::from(grouped(i64::from(event.value)))),("{needed}",Told::from(grouped(i64::from(needed))))]).map(|told|Part::recorded(Slot::Opportunity,told))
             },
             _=>None,
         }
@@ -680,6 +746,13 @@ fn lower_lead(mut told:Told)->(Told,bool) {
     let lowered=lower_first(first);
     told.text.replace_range(..first.len(),&lowered);
     (told,true)
+}
+/// A whole number with its thousands set apart: 1,200.
+fn grouped(number:i64)->String {
+    let digits=number.unsigned_abs().to_string();
+    let mut out=String::new();
+    for (at,digit) in digits.chars().enumerate() {if at>0&&(digits.len()-at)%3==0 {out.push(',');}out.push(digit);}
+    if number<0 {format!("-{out}")} else {out}
 }
 /// Phrases in a row: "a", "a and b", "a, b and c".
 fn join_told(mut told:Vec<Told>)->Told {
@@ -714,6 +787,57 @@ fn link_names(text:String,mut names:Vec<(String,Entity)>)->Told {
 mod tests {
     use super::*;
     use crate::test_run::twelve_days;
+
+    fn part(slot:Slot,words:usize)->Part {Part::recorded(slot,Told::from(vec!["word";words].join(" ")+"."))}
+
+    #[test]
+    fn an_over_long_digest_gives_up_alternatives_then_opportunity_then_consequence_then_trigger_then_want() {
+        let (content,world)=twelve_days();
+        let (decisions,ties,notable)=(Decisions::new(world.players.len(),&[]),Ties::new(world,content),Reckoning::new(world,content));
+        let index=CauseIndex::new(world);
+        let motive=Motive::new(world,&decisions,&ties,&notable,&index);
+        let slots=|lines:&[Line]|lines.iter().map(|line|line.slot).collect::<Vec<_>>();
+        // Six sentences of ten words: the two that go first are the alternatives and the opportunity.
+        let six=vec![part(Slot::Want,10),part(Slot::Trigger,10),part(Slot::Consequence,10),part(Slot::Alternatives,10),part(Slot::Opportunity,10),part(Slot::Consequence,10)];
+        assert_eq!(slots(&motive.within_budget(six,None)),[Slot::Trigger,Slot::Want,Slot::Consequence,Slot::Consequence]);
+        // Four sentences of twenty-five words are a hundred words: the consequences go before the trigger, and the want is the last to.
+        let long=vec![part(Slot::Want,25),part(Slot::Trigger,25),part(Slot::Consequence,25),part(Slot::Consequence,25)];
+        assert_eq!(slots(&motive.within_budget(long,None)),[Slot::Trigger,Slot::Want,Slot::Consequence]);
+        let longer=vec![part(Slot::Want,28),part(Slot::Trigger,28),part(Slot::Consequence,28)];
+        assert_eq!(slots(&motive.within_budget(longer,None)),[Slot::Trigger,Slot::Want]);
+        // A sentence over twenty-eight words is left out, not cut short.
+        assert!(motive.within_budget(vec![part(Slot::Want,29)],None).is_empty());
+        // At most three people besides the actor are named: the one that goes is the last told of the earliest slot given up.
+        let named=|id:u32|Told::naming("Somebody",Entity::Player(PlayerId(id)));
+        let crowd=vec![Part::recorded(Slot::Want,named(1)),Part::recorded(Slot::Trigger,named(2)),Part::recorded(Slot::Consequence,named(3)),Part::recorded(Slot::Consequence,named(4))];
+        assert_eq!(slots(&motive.within_budget(crowd,Some(PlayerId(0)))),[Slot::Trigger,Slot::Want,Slot::Consequence]);
+    }
+
+    #[test]
+    fn a_refusal_is_explained_by_what_weighed_against_taking_the_offer_up() {
+        let (content,world)=twelve_days();
+        let (decisions,ties,notable)=(Decisions::new(world.players.len(),&[]),Ties::new(world,content),Reckoning::new(world,content));
+        let index=CauseIndex::new(world);
+        let motive=Motive::new(world,&decisions,&ties,&notable,&index);
+        let refused=content.runtime.chronicle(ChronicleName::CommitmentRefused).unwrap();
+        let mut event=world.chronicle.iter().find(|event|event.kind==refused&&event.actors.len()>=2).expect("someone refused an offer in twelve days").clone();
+        let (hurt,by)=(content.conditions[0].id,event.actors[1]);
+        event.reasons=vec![Reason {reference:ReasonRef::Condition(hurt),weight:-300},Reason {reference:ReasonRef::Appeal(by),weight:120}];
+        let digest=motive.digest(&event);
+        let want=digest.lines.iter().find(|line|line.slot==Slot::Want).expect("the refusal has its reason");
+        let title=content.conditions[0].title.to_lowercase();
+        assert!(want.told.text.contains(&format!("was {title}"))&&want.told.text.contains(", though they went by how "),"what weighed against comes first and what weighed for after the though: {}",want.told.text);
+        assert!(want.told.text.find(&format!("was {title}")).unwrap()<want.told.text.find("though").unwrap());
+    }
+
+    #[test]
+    fn a_sentence_opens_after_a_comma_on_a_name_or_a_common_word_and_otherwise_after_a_colon() {
+        let name=Told::naming("Lind",Entity::Player(PlayerId(0)));
+        assert!(lower_lead(name).1);
+        assert_eq!(lower_lead(Told::from("The boss fell.")),(Told::from("the boss fell."),true));
+        assert_eq!(lower_lead(Told::from("Illfang the Kobold Lord killed Diavel.")),(Told::from("Illfang the Kobold Lord killed Diavel."),false),"a creature's name keeps its capital");
+        assert_eq!(grouped(1200),"1,200");assert_eq!(grouped(999),"999");assert_eq!(grouped(1234567),"1,234,567");
+    }
 
     #[test]
     fn a_theft_is_explained_by_the_nature_its_resolver_recorded_and_by_nothing_else() {

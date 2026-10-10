@@ -77,7 +77,7 @@ Commands:
   history <RUN> [-o, --output <OUTPUT>] [--assets <DIR>] [--telling <DIR>] [--story <DIR>] [--no-decisions]
                                  Render a saved run; --assets reads style, scripts and markup from DIR; the scoring
                                  of the decisions the page links to is replayed for it unless --no-decisions
-  motive <RUN> [--frame NAME] [--top N] [--no-decisions]
+  motive <RUN> [--frame NAME] [--top N] [--all] [--per-kind] [--no-decisions]
                                  The digests of why for the most notable events of one frame the page links
   keep-decisions <RUN>           Replay detailed choice scores and refresh history
   verify <RUN>
@@ -177,7 +177,7 @@ enum Cmd {
     Guilds { run:PathBuf },
     Stuck { run:PathBuf, at:Option<u32> },
     Weekly { run:PathBuf },
-    Motive { run:PathBuf, frame:String, top:usize, retell:Retell, no_decisions:bool },
+    Motive { run:PathBuf, frame:String, top:usize, retell:Retell, no_decisions:bool, reading:a2_worldlab::report::prose::motive::Reading },
     Prose { run:PathBuf, packet:bool, render:bool, json:bool, dump:Option<PathBuf>, retell:Retell, no_decisions:bool },
     Notable { run:PathBuf, top:usize, explain:Option<u32> },
     Episodes { run:PathBuf, top:usize, retell:Retell },
@@ -270,7 +270,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let mut bindings=Vec::new();let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let mut dump=None::<PathBuf>;
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
@@ -315,6 +315,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("no-render") if name=="prose"=>no_render=true,
             Long("no-decisions") if matches!(name.as_str(),"history"|"prose"|"motive")=>no_decisions=true,
             Long("frame") if name=="motive"=>frame=Some(text(&mut parser)?),
+            Long("all") if name=="motive"=>read_all=true,
+            Long("per-kind") if name=="motive"=>per_kind=true,
             Long("dump") if name=="prose"=>dump=Some(path(&mut parser)?),
             Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
             Long("as") if name=="play"=>player=Some(text(&mut parser)?),
@@ -355,7 +357,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
         "notable"=>{let [run]=positionals(values,["RUN"])?;Cmd::Notable {run:run.into(),top:top.unwrap_or(25),explain}}
         "episodes"=>{let [run]=positionals(values,["RUN"])?;Cmd::Episodes {run:run.into(),top:top.unwrap_or(10),retell}}
-        "motive"=>{let [run]=positionals(values,["RUN"])?;Cmd::Motive {run:run.into(),frame:frame.unwrap_or_else(||"acted".to_owned()),top:top.unwrap_or(10),retell,no_decisions}}
+        "motive"=>{let [run]=positionals(values,["RUN"])?;Cmd::Motive {run:run.into(),frame:frame.unwrap_or_else(||"acted".to_owned()),top:top.unwrap_or(10),retell,no_decisions,reading:a2_worldlab::report::prose::motive::Reading {all:read_all,per_kind}}}
         "prose"=>{let [run]=positionals(values,["RUN"])?;Cmd::Prose {run:run.into(),packet,render:!no_render,json,dump,retell,no_decisions}}
         "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why,retell}}
         "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why,retell}}
@@ -491,11 +493,11 @@ fn execute(cmd:Cmd)->Result<()> {
             let saved=storage::load(&run)?;let series=weekly::read(&run,&saved.world)?;
             print_json(&serde_json::json!({"columns":{"money_sources":MoneySource::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"money_sinks":MoneySink::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"services":Service::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"sources":Source::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"losses":Loss::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"stock_prices":a2_base::Stock::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>()},"series":series}))?;
         },
-        Cmd::Motive { run,frame,top,retell,no_decisions } => {
+        Cmd::Motive { run,frame,top,retell,no_decisions,reading } => {
             let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             if !no_decisions&&saved.decisions.is_empty() {saved.decisions=a2_worldlab::decisions::for_page(&saved)?;}
             let frame=a2_content::telling::Frame::parse(&frame).ok_or_else(||format!("a frame is one of {}",a2_content::telling::Frame::ALL.map(a2_content::telling::Frame::name).join(", ")))?;
-            print!("{}",a2_worldlab::report::prose::motive::packet(&saved,frame,top));
+            print!("{}",a2_worldlab::report::prose::motive::packet(&saved,frame,top,reading));
         }
         Cmd::Prose { run,packet,render,json,dump,retell,no_decisions } => {
             let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
