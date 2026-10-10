@@ -296,6 +296,31 @@ fn boss_clear_lines(record:&Record,rendered:&Rendered,beside:&mut Examples,compa
 }
 
 
+/// Every line of a tab that names who brought a boss down, against who struck its last blow. A lord that fell to a company is
+/// credited to the one the fight records as striking last, never to the leader who led it, fell in it or ran from it, wherever the
+/// credit is given: the front page, a chapter, the records or the gazette.
+fn boss_credit(record:&Record,rendered:&Rendered,examples:&mut Examples)->(usize,usize) {
+    let (world,content)=(record.world,record.content);
+    // The wrong credit of each fall in which the leader did not strike the last blow, and the boss it is for.
+    let wrong_credits:Vec<(String,String)>=(0..world.chronicle.len()).filter_map(|at| {
+        let fall=a2_analysis::episodes::fall_at(world,content,at)?;
+        let (striker,_)=fall.struck?;
+        if striker==fall.leader||fall.company.len()<2 {return None;}
+        Some((format!("{} brought down {}",record.names.name_of(fall.leader)?,content.bosses[fall.boss.index()].name),content.bosses[fall.boss.index()].name.clone()))
+    }).collect();
+    let (mut checked,mut wrong)=(0,0);
+    for surface in rendered.surfaces.iter().filter(|surface|surface.tab==record.key&&matches!(surface.group,"masthead"|"front page"|"thread"|"meanwhile"|"records"|"gazette")) {
+        for block in &surface.blocks {
+            for line in std::iter::once(block.text.as_str()).chain(block.marked.split(['\u{1}','\u{2}'])) {
+                if !wrong_credits.iter().any(|(_,boss)|line.contains(&format!("brought down {boss}"))) {continue;}
+                checked+=1;
+                if wrong_credits.iter().any(|(credit,_)|line.contains(credit.as_str())) {wrong+=1;examples.add(||line.to_owned());}
+            }
+        }
+    }
+    (wrong,checked)
+}
+
 /// What the chronicle's own sentences claim, held to the chronicle: the sentence of a boss clear
 /// names who stood beside the leader, the sentence of a grief names who stood over the dead, and
 /// the sentence of a comeback says a nerve was found again. These are true or false whichever
@@ -472,6 +497,7 @@ pub fn measure(tabs:&[Tab],rendered:&Rendered,names:&Names,report:&mut Report) {
         ("level-then-death","a level 'reached' and a death in one line","0","P0.8"),
         ("stood-beside-the-living","'stood beside' a boss-clear leader: only those alive when the boss fell","0 wrong","P0.8"),
         ("company-of-two","'company' only for two or more (never 'nobody stood beside them')","0 wrong","P0.8"),
+        ("boss-credit-is-the-last-blow","'brought down' a boss: credited to the one who struck its last blow, never to a leader who did not","0 wrong","P0.8"),
         ("stood-over-present","'stood over' someone only where and when they died","0 wrong","P0.8"),
         ("comeback-nerve","a comeback that 'found their nerve again' only with nerve mended on record","0 wrong","P0.8"),
         ("titles-unique-in-tab","chapter titles that repeat inside one tab","0","P0.3"),
@@ -511,6 +537,7 @@ pub fn measure(tabs:&[Tab],rendered:&Rendered,names:&Names,report:&mut Report) {
         };
         put("stood-beside-the-living",beside);
         put("company-of-two",company);
+        put("boss-credit-is-the-last-blow",boss_credit(record,rendered,examples.entry("boss-credit-is-the-last-blow").or_default()));
         put("stood-over-present",stood_over(record,rendered,examples.entry("stood-over-present").or_default()));
         put("comeback-nerve",comebacks(record,rendered,examples.entry("comeback-nerve").or_default()));
         mourners(record,rendered,&mut mourner_counts,&mut longest);
@@ -676,6 +703,24 @@ mod tests {
         assert_eq!(check(format!("Day 5: {leader} led the company that brought down the boss at somewhere; {dead} and {alive} stood beside them.")),((1,2),(0,1)),"one of the two was already dead");
         assert_eq!(check(format!("Day 5: {leader} led the company that brought down the boss at somewhere; {alive} stood beside them.")),((0,1),(0,1)));
         assert_eq!(check(format!("Day 5: {leader} led the company that brought down the boss at somewhere; nobody stood beside them.")),((0,0),(1,1)),"one person is not a company");
+    }
+
+    #[test]
+    fn a_boss_is_credited_to_the_one_who_struck_its_last_blow_and_not_to_the_leader() {
+        let mut f=fixture();
+        f.push("boss-attempt",Fixture::at(5,11,0),&[0,1,2],0);
+        f.push("last-attack",Fixture::at(5,11,50),&[1],0);
+        f.push("boss-cleared",Fixture::at(5,11,51),&[0,1,2],0);
+        let (leader,striker,boss)=(f.name(0),f.name(1),f.content.bosses[0].name.clone());
+        let names=f.names;
+        let record=Record::new("world",&f.world,&f.content,&names);
+        let check=|line:String|{
+            let page=rendered(vec![surface("world","front page","The front page",&[line])]);
+            boss_credit(&record,&page,&mut Examples::default())
+        };
+        assert_eq!(check(format!("{leader} brought down {boss} at Illfang's Chamber.")),(1,1),"the leader did not strike last");
+        assert_eq!(check(format!("{striker} struck the last blow and brought down {boss} at Illfang's Chamber, in the company {leader} led.")),(0,1));
+        assert_eq!(check(format!("{leader} fell at Illfang's Chamber.")),(0,0),"a line that credits nobody is not read");
     }
 
     #[test]
