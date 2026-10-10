@@ -168,6 +168,13 @@ pub fn boss_navigation_facts_view(view:&AgentView<'_>,content:&Content)->Option<
     (facts.len()<=16).then_some(facts)
 }
 
+/// The first known step toward the nearest safe place, using perception, map, or belief.
+pub fn safety_step_view(view:&AgentView<'_>,content:&Content)->Option<LocationId> {
+    if content.locations[view.me.location.index()].safe {return None;}
+    let view=&Deliberation::new(view,content);
+    safe_town(view,content,false).and_then(|town|route(view,content,town)).map(|(hop,_)|hop)
+}
+
 pub fn travel_minutes_view(view: &AgentView<'_>, content: &Content, target: LocationId) -> Option<u32> {
     let view = &Deliberation::new(view, content);
     route(view, content, target).map(|(_, minutes)| minutes)

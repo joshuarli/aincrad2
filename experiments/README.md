@@ -1,5 +1,84 @@
 # Experiments
 
+Release experiments freeze their complete request before any seeds run. Build
+baseline and candidate with `a2-cardinal release build --calibration` and keep
+the `release diff --json` output beside the evidence. Population and floor
+choices belong to those releases; the consumer never changes a loaded pack.
+
+An experiment plan uses this strict JSON shape (replace paths and IDs with the
+finished artifacts; paths resolve against the plan's directory):
+
+```json
+{
+  "format": 1,
+  "name": "calibration-pilot",
+  "releases": [
+    {"name": "baseline", "path": "baseline.a2", "release_id": "<64 lowercase hex characters>"},
+    {"name": "candidate", "path": "candidate.a2", "release_id": "<64 lowercase hex characters>"}
+  ],
+  "scenarios": [{"name": "native", "controllers": {"kind": "native", "players": 100}, "day_cap": 60, "timeout_seconds": 1200}],
+  "selection_seeds": ["1", "2", "42"],
+  "confirmation_seeds": ["101", "102", "142"],
+  "gates": [
+    {"name": "candidate-mortality", "dimension": "mortality", "release": "candidate", "scenario": "native", "phase": "confirmation", "criterion": {"kind": "metric-range", "metric": "deaths", "minimum": 0, "maximum": 20}},
+    {"name": "prepared-party-difficulty", "dimension": "prepared-party-combat", "release": "candidate", "scenario": "native", "phase": "confirmation", "criterion": {"kind": "unmeasured", "reason": "Prepared-party battle evidence has not been supplied."}}
+  ],
+  "required_outputs": ["saved-run", "metrics"]
+}
+```
+
+Seeds in experiment and session JSON are canonical unsigned decimal strings,
+including `"0"` and `"18446744073709551615"`. Numeric JSON seeds, signs, leading
+zeroes and overflow are rejected. The native Rust and CLI seed domain remains
+`u64`. Run identities, embedded experiment measurements and gate seed lists use
+the same exact representation.
+
+The sample mortality bound illustrates the schema; it does not adopt a balance
+threshold. Freeze the actual distinct guardrails for the experiment. A metric
+range must hold for every requested run in its selected release/scenario/phase.
+An unavailable metric or declared unmeasured dimension stays incomplete. Native
+organization and prepared-party difficulty have separate dimensions, so a
+missing native clear cannot justify weakening a prepared-party encounter.
+
+```sh
+worldlab experiment freeze plan.json -o frozen-pilot
+frozen-pilot/worldlab experiment run frozen-pilot -o pilot-results
+frozen-pilot/worldlab experiment report frozen-pilot pilot-results
+```
+
+The bundle contains verified release copies, the exact consumer executable and
+`plan.json`. Its digest covers resolved artifact paths and release IDs, runtime
+engine and executable identities, controller populations, horizons, timeouts,
+seed sets, gates and required outputs. Move the whole bundle and rerun it offline
+in a directory without content sources. Each run names its release, runtime
+build, engine, scenario digest, seed and selection/confirmation phase. The first
+release is the paired baseline; subsequent releases are candidates. All declared
+releases must match each declared native population; build separate plans for
+different population families. Only native controller populations are supported
+by this experiment runner.
+
+Execution creates a fresh result directory and records every requested slot
+before starting subprocesses. Each slot retains its stdout/stderr, archived run,
+metrics and result status. Crashes, infrastructure errors, timeouts, invalid
+state and missing outputs remain in `evidence.json` with their original
+denominators. `report` recomputes evidence from the frozen request and saved
+records, including interrupted executions and deleted or corrupted output.
+Completed results verify release/build/scenario bindings and observable metrics
+against saved state, with elapsed time and peak allocation bound checked against
+the archived measurements. Instrumentation and ledger resident capacity bounds
+remain execution metadata: restoring a snapshot rebuilds scratch buffers and
+spare capacities, so it cannot reproduce their original resident sizes.
+No runtime is executed by the report command.
+
+Gate and overall statuses are `passed`, `failed` or `incomplete`. A measured
+guardrail violation or invalid execution fails the experiment even when other
+evidence is missing. Infrastructure errors and timeouts make it incomplete.
+Comparisons use only valid paired outcomes and report both requested and valid
+pair counts. Selection and confirmation sets must be explicit, nonempty, unique
+and disjoint. Candidates freeze before either phase; the runner never adapts
+profiles after seeing confirmation outcomes. Passing these declared pilot gates
+does not supply missing combat, reliability or human biography qualification.
+
 Use content overlays to ask one concrete question about a cause. A header
 comment in each overlay records that question. Compare the same seed sets so
 keyed random streams preserve meaningful paired histories.

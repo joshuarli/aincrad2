@@ -158,7 +158,7 @@ fn kept_fight_of(saved:&SavedRun,events:Vec<EventId>,episode:u32)->FightRecord {
     let players=vec![PlayerId(0),PlayerId(1)];
     let setup=world.encounter_setup(&players,monster,2,EpisodeId(episode),0);
     let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(episode),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,boss:None,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None}
+    FightRecord {boundaries:Vec::new(),id:FightId(0),started:SimTime(100),time:SimTime(100),episode:EpisodeId(episode),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,boss:None,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None}
 }
 /// An attempt on the floor boss the run kept: the first player alone, beaten.
 fn boss_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {boss_attempt(saved,BossId(0),events)}
@@ -168,7 +168,7 @@ fn boss_attempt(saved:&SavedRun,boss:BossId,events:Vec<EventId>)->FightRecord {
     let players=vec![PlayerId(0)];
     let setup=saved.world.boss_setup(&players,boss,EpisodeId(9),0);
     let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(boss),result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None}
+    FightRecord {boundaries:Vec::new(),id:FightId(0),started:SimTime(100),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(boss),result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None}
 }
 /// A context that gives everyone the full sheet, as a world of ordinary size does; a test of the
 /// brief sheet says otherwise.
@@ -304,7 +304,7 @@ fn won_boss_fight(saved:&mut SavedRun)->a2_battle::Outcome {
         let drawn=outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::WeaponDrawn {actor:a2_battle::ActorId(3),equipment,..} if equipment==nodachi));
         (!outcome.carryover[3].alive&&drawn).then_some((setup,outcome))
     }).expect("three of the eleventh level beat him after his last-quarter weapon draw in some attempt");
-    saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None});
+    saved.world.fights.push(FightRecord {boundaries:Vec::new(),id:FightId(0),started:SimTime(100),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None});
     outcome
 }
 
@@ -520,6 +520,35 @@ fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
     // The mending is the same story and is told there, not as a work of its own.
     assert!(read.contains("<h3>The rest of it</h3>")&&read.contains("found their nerve again"));
     assert!(ctx.work_chips(&[mended,kept]).is_empty());
+}
+#[test]
+fn a_fact_in_a_chronicle_keeps_the_telling_words_and_links_each_named_argument() {
+    let mut saved=fixture();
+    let place=saved.content.population.start;
+    let id=event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(1)],0);
+    let recorded=&mut saved.world.chronicle[id.index()];
+    recorded.fact=Some(a2_sim::state::FactKey {kind:saved.content.runtime.fact(a2_content::runtime::FactName::LocationExists).unwrap(),a:u32::from(place.0),b:0});
+    recorded.value=340;
+    let ctx=context(&saved);
+    let recorded=&saved.world.chronicle[id.index()];
+    let linked=ctx.told_event(recorded);
+    assert_eq!(unlinked(&linked),escape(&a2_analysis::history::sentence(&saved.world,recorded,&[])));
+    assert!(linked.contains(&ctx.mention(Ref::Location(place))),"{linked}");
+    for actor in &recorded.actors {assert!(linked.contains(&ctx.mention(Ref::Player(*actor))),"{linked}");}
+}
+#[test]
+fn linked_grief_uses_the_record_to_distinguish_standing_over_the_dead_from_hearing_later() {
+    let mut base=fixture();let place=base.content.population.start;
+    let death=event(&mut base,"death",vec![PlayerId(1)],1000);
+    base.world.players[1].life=a2_sim::state::Life::Dead {at:SimTime(1000),event:death};
+    let elsewhere=base.content.locations.iter().find(|location|location.id!=place).unwrap().id;
+    for (minute,location) in [(1030,place),(1200,place),(1030,elsewhere)] {
+        let mut saved=base.clone();let id=event(&mut saved,"grief",vec![PlayerId(0),PlayerId(1)],minute);
+        saved.world.chronicle[id.index()].location=location;
+        let ctx=context(&saved);let recorded=&saved.world.chronicle[id.index()];let linked=ctx.told_event(recorded);
+        assert_eq!(unlinked(&linked),escape(&a2_analysis::history::sentence(&saved.world,recorded,&[])),"minute {minute} location {}",location.0);
+        for actor in &recorded.actors {assert!(linked.contains(&ctx.mention(Ref::Player(*actor))),"{linked}");}
+    }
 }
 #[test]
 fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {

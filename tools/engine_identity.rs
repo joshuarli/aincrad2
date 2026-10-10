@@ -2,7 +2,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-const CAUSAL_CRATES: &[&str] = &["base", "content", "protocol", "model", "agent", "sim", "battle"];
+const CAUSAL_CRATES: &[&str] = &["base", "content", "protocol", "model", "agent", "sim", "battle", "runtime"];
 const PRODUCER_CRATES: &[&str] = &["cardinal", "battle-text", "story", "release", "worldlab"];
 
 fn collect(root: &Path, directory: &Path, files: &mut BTreeMap<String, Vec<u8>>) {
@@ -115,6 +115,17 @@ pub fn emit(workspace_root: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn runtime_sources_are_part_of_engine_identity() {
+        assert!(CAUSAL_CRATES.contains(&"runtime"));
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).unwrap();
+        let mut sources = BTreeMap::new();
+        collect(root, &root.join("crates/runtime"), &mut sources);
+        assert!(sources.contains_key("crates/runtime/src/lib.rs"));
+        let baseline = digest(&sources, b"test-runtime");
+        sources.get_mut("crates/runtime/src/lib.rs").unwrap().extend_from_slice(b"\n// identity probe\n");
+        assert_ne!(baseline, digest(&sources, b"test-runtime"));
+    }
     #[test]
     fn identity_uses_current_bytes_and_logical_order() {
         let mut sources = BTreeMap::new(); sources.insert("crates/sim/src/lib.rs".into(), b"one".to_vec());

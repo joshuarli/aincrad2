@@ -17,9 +17,9 @@ single palace. Above every floor is the underside of the next, a hundred metres 
 The rim is open to the sky all the way round. One tower, the labyrinth, joins each
 floor to the next.
 
-So a floor is not a level of a dungeon and not a planet. It is closer to an island
-with a roof: small, bounded, lit from the side, with one way in and one way out.
-Every rule below follows from that.
+A floor is not a level of a dungeon and not a planet. It is an island with a roof: small,
+bounded, lit from the side, with one way in and one way out. Every rule below follows
+from that.
 
 ## 2. The six laws
 
@@ -280,7 +280,7 @@ names which branch it holds and what the country did to it.
 | Lineage | Begins | What stays | What the country changes |
 |---|---|---|---|
 | Kobolds | 1 | small, tool-using, in bands | what they mine, steal and keep |
-| Wolves and hounds | 1, 5, 9 | the pack and the flank | pack size, what they run down, who feeds them |
+| Wolves and hounds | 1, 3, 5, 9 | the pack and the flank | pack size, what they run down, who feeds them |
 | Boars | 1, 10 | the charge | hide, tusk, temper |
 | Wasps and hornets | 1, 2 | the sting from above | nest, venom, swarm size |
 | Burrowers and worms | 1, 2 | coming up from under | what ground they can cross |
@@ -315,8 +315,8 @@ They do not understand what they imitate. They have found that it works.
 
 ## 6. What things are made of
 
-A floor's six bulk materials come from its own rock, plants and creatures, and each
-names the body part or the ground it is taken from. Within a stratum the working
+A floor's bulk materials come from its own rock, plants and creatures, and each names
+the body part or the ground it is taken from. Within a stratum the working
 materials share a character, so that gear says where it was made:
 
 | Stratum | Metal and stone | Hide, fibre and wood |
@@ -333,30 +333,13 @@ materials share a character, so that gear says where it was made:
 
 ## 7. The voice
 
-The voice rules of [CONTENT.md §3](CONTENT.md#3-voice) hold
-for every floor: plain fantasy, no magic in people's hands, no machines, concrete
-names, nothing declared. Two are worth repeating because they are what keeps a
-hundred floors from being one floor a hundred times:
-
-- **A description is true of one thing.** If the sentence would still be true with
-  another name in it, it is not a description.
-- **A description says where the thing is from.** An item's words name the part,
-  the plant, the water or the rock it came from, and what someone on that floor
-  does with it.
-
-Strange is allowed above floor 75; unexplained is not. An island floor's oddity is
-a consequence of its size, its isolation or its weather, and the book says which.
-
-A third rule gives the castle its age:
-
-- **A description may remember, and may not foretell.** A thing can carry one small
-  trace of the time behind it: who mended it, what it was for before, how long the
-  tree had stood. It says so flatly and moves on. "The handle is the third; the
-  head is the first." "Pollarded every nine years until nobody came; the last cut
-  is as high as a man can reach." Nothing is said about what will happen to it.
-
-The measure of time here is what grew. Nobody in the world writes "long ago". They
-say the orchard is a wood now.
+The voice rules of [CONTENT.md §3](CONTENT.md#3-voice) hold for every floor. Three keep a
+hundred floors from being one floor a hundred times: a description is true of one thing,
+says where the thing is from, and may remember but not foretell ("The handle is the
+third; the head is the first."). The measure of time is what grew: nobody in the world
+writes "long ago", they say the orchard is a wood now. Strange is allowed above floor 75;
+unexplained is not, so an island floor's oddity is a consequence of its size, isolation
+or weather, and the book says which.
 
 ## 8. The First Company
 
@@ -474,24 +457,14 @@ alone says roughly how high up it is:
 
 ## 10. Borrowed light
 
-Two works stand behind this document, used differently.
-
-**Sword Art Online** is the source. Its castle, its rules and its place names are
-where this starts, under D73 and section 11.
-
-**Frieren: Beyond Journey's End** is a debt of tone. Nothing of it is taken by name:
-no person, place, creature or spell. What is taken is a way of looking:
-
-- The interesting part comes after the adventure. A floor matters most once the
-  front has left it.
-- Time shows in things: what grew, what wore down, who is not there.
-- The small and useless is worth the trouble. A way to take the green off a bronze
-  statue; a flower with no use but that someone liked it.
-- A person is remembered by a kindness and not by a victory.
-- The thing that speaks to you may not mean anything by it.
-
-A writer who needs the feel of this stratum of the voice should read section 8 and
-the third rule of section 7, not go looking for the original.
+**Sword Art Online** is the source (section 11). **Frieren: Beyond Journey's End** is a
+debt of tone, and nothing of it is taken by name. What is taken is a way of looking: the
+interesting part comes after the adventure, so a floor matters most once the front has
+left it; time shows in things (what grew, what wore down, who is not there); the small
+and useless is worth the trouble (a flower with no use but that someone liked it); a
+person is remembered by a kindness and not by a victory; and the thing that speaks to you
+may not mean anything by it. A writer who needs the feel of it should read section 8 and
+the voice rule of section 7, not go looking for the original.
 
 ## 11. The source
 
@@ -512,6 +485,7 @@ have nothing in the source and are ours.
    floor 75 as in the source and a person's level stays within eight bits. No band
    above floor 10 is written.
 2. **"A day of the year"** (section 9). The world keeps one 365-day year with five
-   feast days shared by every floor (`calendar.kdl`) and no seasons. A floor's own day
-   of the year lives in its book and its moments, and nothing in the world marks it.
+   feast days (`calendar.kdl`) and four seasons (`garden.kdl`), shared by every floor. A
+   floor's own day of the year lives in its book and its moments, and nothing in the world
+   marks it.
 3. **Themes marked †** are from memory of the source and unchecked.

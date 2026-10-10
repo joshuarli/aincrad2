@@ -8,8 +8,11 @@ stalled world down to its causes is in [INSTRUMENTATION.md](INSTRUMENTATION.md).
 
 ## 1. Central calibration
 
-Application-wide balance controls live in one place, the `CALIBRATION` constant in
-[`crates/base/src/calibration.rs`](../crates/base/src/calibration.rs). Individual
+Application-wide balance controls have a Rust-owned contract in
+[`crates/base/src/calibration.rs`](../crates/base/src/calibration.rs) and complete
+[`CalibrationProfile`](../crates/base/src/calibration/profile.rs) inputs. The checked-in
+[`calibration/baseline.json`](../calibration/baseline.json) exports `CALIBRATION` without
+changing its values. Individual
 creature, item, location and floor values stay authored in KDL. Cardinal applies the
 calibration after authored overlays and stores the effective values in the packs;
 decisions and resolvers read only the packs.
@@ -37,6 +40,74 @@ fail compilation or bridge validation.
 World and battle pack fingerprints include the calibration identity. A saved pack is
 never recalibrated on load; inspect an older run with its frozen producer.
 
+### Complete profiles and immutable candidates
+
+A complete profile has `format: 1`, an explicit `parent_digest` (null for a root), and
+all `controls`. Every optional override is present, even when null. Missing, duplicate
+and unknown fields, invalid integer widths, unsupported profile versions and malformed
+parent digests fail. No missing field adopts a compiler default. Profiles own curve and
+policy tables; compiler views borrow those tables for the duration of compilation.
+The existing signed offsets, null overrides, zero behavior and rounding remain intact.
+Authored declarations must pass their domain checks before a multiplier or override can
+be applied. Domain checks involving authored tables remain compilation checks.
+
+```sh
+a2-cardinal calibration export-default --out calibration/baseline.json
+a2-cardinal calibration schema --out calibration/profile.schema.json
+a2-cardinal calibration catalogue --out calibration/parameters.json
+a2-cardinal calibration validate calibration/baseline.json
+a2-cardinal release build content --calibration calibration/baseline.json --out dist/baseline.a2
+a2-cardinal release diff dist/baseline.a2 dist/candidate.a2 --json
+```
+
+The generated schema and parameter catalogue come from the Rust profile contract.
+The catalogue gives stable field keys, units, integer representation ranges, scope,
+affected packs and balance, native-policy or structural classification. World storylet weights
+affect native offers and are native policy; this control set has no observer-only
+parameters.
+Representation bounds are accompanied by profile and authored cross-field validation;
+a legal integer width alone does not promise that authored content will compile.
+Structural fields are excluded from candidate generation.
+
+`world_physics.battle_tick_millis` is the explicit live encounter clock policy,
+with a baseline of 1000 simulation milliseconds per battle tick and a legal range
+of 1 through 65535. It is persisted in world pack format 66 and excluded from the
+optimizer grid. Every live encounter uses the selected pack value. The field
+extends the complete calibration identity, so world/battle calibration stamps and
+dependent fingerprints change even when every older control remains unchanged.
+Comparisons with world format 65 must identify this field/format/stamp change and
+compare the original effective fields explicitly; old packs require their archived
+compatible host. The baseline tick duration is an initial live pacing policy, not
+a claim that live encounters preserve the legacy atomic fight schedule.
+
+The release's `effective-calibration.json` format is now 2. It requires the full
+selected profile and its digest (the `a2-calibration-profile-v1` domain, a zero
+separator, a little-endian 64-bit canonical byte length, then canonical JSON), alongside the existing causal control
+identity and world/battle fingerprints. Parent metadata changes the profile digest;
+it does not change the causal stamp when control values remain equal. Packs remain
+authoritative and the report is never reapplied at runtime. Format-1 reports require
+their archived compatible host. A release diff keeps authored input changes, retained
+effective values from all six packs, calibration fields, definition additions/removals,
+formats, engine requirements and producer provenance separate; equal numeric fields
+never establish equivalence between engines.
+
+A deterministic grid names the exact parent profile digest, one to four distinct
+axes and a maximum of 64 candidates. The first axis varies slowest; each axis follows
+its authored value order. The initial scalar surface includes travel pacing, floor-boss
+vitality/damage, rewards, treatment time share and guild contribution share. Each
+proposal becomes a complete profile with its parent digest. Invalid proposals retain
+their original profile bytes, digest, index and error in `candidates.json`.
+
+```sh
+a2-cardinal calibration grid calibration/example-grid.json --parent calibration/baseline.json --out candidates
+```
+
+Candidate generation supplies profiles only. Freeze releases before evaluating them
+with release-based experiment plans, use disjoint selection and confirmation seeds,
+and report every failed or missing execution. Prepared-party difficulty, mortality,
+specialist economics and coherent lives remain separate guardrails. A single aggregate
+score cannot approve a candidate that fails one of them.
+
 ### The current profile
 
 Every multiplier is neutral (1000) except these. The `world_physics`, `battle_physics`,
@@ -56,7 +127,7 @@ values of shared rules and scoring that have no authored source.
 
 | Desired change | Source of truth |
 |---|---|
-| Global rates, durations, rewards, prices, recovery, boss asks, policy thresholds | `CALIBRATION` in [calibration.rs](../crates/base/src/calibration.rs) |
+| Global rates, durations, rewards, prices, recovery, boss asks, policy thresholds | Complete profile controls in [calibration/baseline.json](../calibration/baseline.json); Rust owns the schema |
 | HP, XP, party rewards, fatigue, recovery, episode durations, service fees, skill gains | [tuning.kdl](../content/rules/world/tuning.kdl), scalar fields and the `xp-danger` and `party-xp` tables |
 | Risk tolerance, uncertainty, utility shapes and other nonlinear responses | [tuning.kdl](../content/rules/world/tuning.kdl), named `curve` declarations |
 | Career and plan inertia, review thresholds, confidence, raid notice and grace, what an accepted obligation is worth (`obligation-base`, which also holds a mustered raid together), how long a boss keeps its wounds (`boss-reset-minutes`), stall days, social thresholds, significance bonuses | [tuning.kdl](../content/rules/world/tuning.kdl), scalar fields |

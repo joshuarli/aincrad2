@@ -8,10 +8,11 @@ use hashbrown::HashMap;
 use hashbrown::HashSet;
 use std::path::{Path, PathBuf};
 use a2_content::*;
-use a2_base::calibration;
+use a2_base::calibration as global_calibration;
 
 pub mod battle;
 pub mod release;
+pub mod calibration;
 mod calibrate;
 pub mod story;
 pub mod codex;
@@ -43,11 +44,11 @@ pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
 
 /// Patches are applied in argument order and become part of the fingerprint.
 pub fn compile_with_overlays(dir:&Path, overlays:&[PathBuf])->Result<Content> {
-    compile_with_calibration(dir,overlays,&calibration::CALIBRATION)
+    compile_with_calibration(dir,overlays,&global_calibration::CALIBRATION)
 }
 
 /// Compile authored values and overlays with one explicit global calibration.
-pub fn compile_with_calibration(dir:&Path, overlays:&[PathBuf], calibration:&calibration::Calibration)->Result<Content> {
+pub fn compile_with_calibration(dir:&Path, overlays:&[PathBuf], calibration:&global_calibration::Calibration)->Result<Content> {
     compile_using_ids(dir,overlays,IdPolicy::Dense,calibration)
 }
 
@@ -59,9 +60,9 @@ enum IdPolicy {
 }
 
 #[cfg(test)]
-fn compile_legacy(dir:&Path)->Result<Content> {compile_using_ids(dir,&[],IdPolicy::LegacyAppendOnly,&calibration::CALIBRATION)}
+fn compile_legacy(dir:&Path)->Result<Content> {compile_using_ids(dir,&[],IdPolicy::LegacyAppendOnly,&global_calibration::CALIBRATION)}
 
-fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy,calibration:&calibration::Calibration)->Result<Content> {
+fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy,calibration:&global_calibration::Calibration)->Result<Content> {
     let mut nodes=Vec::new();
     let mut sources=Vec::new();
     // What each floor's own files declare, kept until the declarations have ids.
@@ -100,7 +101,7 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy,calibration:&
     };
     // Calibration cannot turn malformed authored content into an accepted pack.
     // Validate the original resolved declarations before applying nonneutral controls.
-    if *calibration!=calibration::Calibration::default() { compile_tables(dir,&nodes,&placed,&ids,policy)?; }
+    if *calibration!=global_calibration::Calibration::default() { compile_tables(dir,&nodes,&placed,&ids,policy)?; }
     calibrator.world(&mut nodes)?;
     for (_,source) in &mut placed {
         if let Some(effective)=nodes.iter().find(|effective|effective.category()==source.category()&&effective.name().ok()==source.name().ok()) { *source=effective.clone(); }
@@ -718,7 +719,7 @@ mod tests {
     fn legacy_disabled_gossip_does_not_require_active_topic_bonus_curves() {
         let fixture=Fixture::new();fixture.replace("tuning.kdl","gossip-facts 2","gossip-facts 0");
         for name in ["gossip-worth-by-price","gossip-stake-by-relevance"] {fixture.replace("tuning.kdl",&format!("curve {name:?} {{"),&format!("curve {name:?} retired=#true {{"));}
-        let mut disabled=calibration::CALIBRATION;disabled.tuning.gossip_facts=Some(0);
+        let mut disabled=global_calibration::CALIBRATION;disabled.tuning.gossip_facts=Some(0);
         let content=compile_using_ids(&fixture.dir,&[],IdPolicy::LegacyAppendOnly,&disabled).unwrap();assert_eq!(content.tuning.gossip_facts,0);
     }
     #[test]

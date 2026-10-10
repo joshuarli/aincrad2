@@ -56,6 +56,7 @@ const DETERMINISTIC_CRATES: &[&str] = &[
     "crates/model",
     "crates/agent",
     "crates/sim",
+    "crates/runtime",
     "crates/analysis",
     "crates/battle",
     "crates/battle-text",
@@ -77,7 +78,7 @@ fn lint_floats() -> Result<(), String> {
 /// Causal state cannot acquire hash iteration order through a new collection.
 const CAUSAL_CRATES: &[&str] = &[
     "crates/base", "crates/content", "crates/protocol", "crates/model",
-    "crates/agent", "crates/sim", "crates/battle",
+    "crates/agent", "crates/sim", "crates/battle", "crates/runtime",
 ];
 const BANNED_NAMES: &[&str] = &["Instant", "SystemTime", "thread_rng", "SmallRng"];
 const BANNED_PATHS: &[&str] = &["std::time", "thread::spawn"];
@@ -255,7 +256,7 @@ mod tests {
         }
         for code in ["MyHashMap", "HashSetView"] {assert!(!has_hash_collection(code));}
         for code in ["Instant::now()", "std::time::Duration", "thread_rng()"] {assert!(has_banned_name(code));}
-        for krate in ["crates/sim", "crates/model", "crates/agent", "crates/battle"] {assert!(CAUSAL_CRATES.contains(&krate));}
+        for krate in ["crates/sim", "crates/model", "crates/agent", "crates/battle", "crates/runtime"] {assert!(CAUSAL_CRATES.contains(&krate)); assert!(DETERMINISTIC_CRATES.contains(&krate));}
         for krate in ["crates/analysis", "crates/battle-text"] {
             assert!(DETERMINISTIC_CRATES.contains(&krate));
             assert!(!CAUSAL_CRATES.contains(&krate));

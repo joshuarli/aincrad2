@@ -167,14 +167,14 @@ counts decisions since its clock last changed and panics after
 `64 * max(retained_population, 1)` decisions in one minute. This is a shared
 budget: one person may consume it, and the diagnostic ranks the last decision
 makers with their latest turns. A separate per-person ceiling is deliberately
-not added; it would change accepted cooperative wake batches. The counter and
-diagnostic tail are local, unsaved data and restart on every re-entry, including
-an external decision or restore in the same minute. A tripped ceiling is an
+not added; it would change accepted cooperative wake batches. The decision counter and its minute persist with the world so yielding or
+restoring cannot reset the structural guard. The diagnostic tail is transient. A tripped ceiling is an
 integrity failure, not `Wait`, an action refusal, or a recorded run end. The
 general ceiling and the fixed instant-journey/supplier regressions do not
 establish that the final full-year controller comparison completes.
 
-An external controller is not called by the world. `run_until` returns with
+**Legacy laboratory lockstep.** An external controller is not called by the
+world. `run_until` returns with
 `pending` set; the harness reads the observation, calls
 `submit_external(player, turn)`, and runs the world on again. Each submitted turn
 is appended to the input log with `(time, seq, player, attempt)`. A rejected action
@@ -184,11 +184,62 @@ single-threaded and strictly ordered, only one external decision can ever be
 pending, so lockstep needs no synchronization. [protocol.md](protocol.md) specifies
 the exchange.
 
-A player who fights by hand can also be owed a choice inside an episode. The world
+In legacy lockstep, a player who fights by hand can also be owed a choice inside
+an episode. The world
 tries the episode on a copy first; if a fight stops for want of a choice, the
 question is put to the controller and the episode is ended again from its start once
 it is answered, with every earlier choice replayed. How an encounter becomes a fight
 is specified in [BATTLE.md](BATTLE.md) section 9.
+
+### Live sessions and fine time
+
+`a2-runtime::GameSession` is the transport-free execution root. Hosts submit
+ordered normalized inputs and a permitted simulation horizon. Its fine instant
+is `{minute: SimTime, subminute_millis: u16}` with the fraction below 60,000;
+conversion and overflow are checked. JSON fields remain exact integers. Initial
+live pacing is one real minute per world minute and one simulation second per
+battle tick. CPU time and renderer speed never determine those conversions.
+
+Advancement has a work budget and can yield without advancing past due work.
+Inputs already admitted at a cutoff settle before the opportunity at that instant;
+inputs submitted after settlement cannot replace the completed slot. The host
+records authoritative input order, never client timestamps. Missing intentions
+use standing behavior and do not block other characters. Takeover and revocation
+are ordered causal inputs, and commands recheck the active generation when used.
+
+Live encounters retain the battle engine state and explicit episode continuations
+for hunting, travel, exposed gathering, stalking, and dungeon alarms and lairs.
+Duels and assaults use the same retained owner through a typed player-combat
+settlement context. The bridge owns translation and settlement; the engine owns
+mutable combat body and equipment while participants are engaged. Ordinary world
+actions cannot use committed equipment or independently heal a stale body.
+Fine battle work interleaves with world events; legacy whole-episode replay is only
+a laboratory mode. On a hostile interruption, safe rest earns only its elapsed
+recovery before combat; unfinished atomic work is cancelled, its paid costs remain
+spent, and its old wake is invalidated. It earns no full completion output.
+
+Participant ownership remains indexed while an encounter frame is temporarily
+removed for stepping. Native trauma, relief and condition callbacks target that
+owner through typed boundary inputs, including callbacks caused by another fight.
+Their instant cannot precede the latest active owner frontier. Incremental stress
+publication retains source links and separate watermarks; terminal publication
+finishes before native death and aftermath callbacks, so final carryover neither
+erases nor repeats grief received during combat.
+
+Each retained encounter adds an 8 B fine causal frontier, and each nerve source link
+adds an 8 B delivery instant. These distinguish a physical boundary between combat
+ticks from its engine tick label, preserve reprieve reset timing after later work,
+and keep terminal cleanup monotone after owner release. The census includes these
+inline fields through the existing frame and source-vector element sizes.
+Each typed boundary receipt also adds a 4 B processed-occurrence watermark. It is
+derived from the running engine's issued sequence and queue length, so no engine
+state counter or native outcome changes. Receipt-vector capacity uses its updated
+element size in the same census.
+
+Server pacing uses a monotonic clock outside the causal crates. A service outage
+resumes from the durable simulation horizon, with a new wall anchor. It never
+authorizes advancement over the missing real-time interval. Persistence fences
+every authoritative commit by owner epoch and expected committed position.
 
 ### Why event-driven
 
@@ -198,7 +249,9 @@ cognition per decision.
 
 ## 3. State layout
 
-One `World` owns all causal state. No globals, no interior mutability, no caches
+One `World` owns domain state. A live `GameSession` owns that world plus pending
+normalized inputs, control generations, bounded plans and decision opportunities.
+No globals, no interior mutability, no caches
 that affect results unless they are rebuilt deterministically. The fields below are
 abridged; `crates/sim/src/world.rs` and `state.rs` are the definition.
 
@@ -672,6 +725,13 @@ sampling) keep their own streams outside it.
 **World hash**: `blake3` of the snapshot bytes, which are the magic and `SAVE_FORMAT`
 followed by `postcard(World)` with the `serde(skip)` fields excluded.
 
+**Complete session digest.** The session checkpoint has its own magic and format
+and contains the world together with every future-causal session field. Its BLAKE3
+digest differs when two otherwise identical worlds have different future inputs
+or authority. Transport delivery counts, wall timing and diagnostics remain outside
+the causal session. Restoration validates the exact original world/battle pack
+bindings. Equal legacy world hashes alone do not prove live replay equivalence.
+
 **Snapshot validation.** Restoring a snapshot validates every state invariant.
 Full validation walks the chronicle in order: a cause must name a strictly earlier
 (time, ID) pair in the preceding prefix, never a current or later event. Each
@@ -800,6 +860,8 @@ nested owned allocations.
 | Causal references | Per person, an 8 B optional decision receipt owned within the active plan, three optional `(GoalKindId, EventId)` pairs (36 B) in one world-owned vector indexed by `PlayerId`, and an 8 B optional career-change event in a second such vector. Per marriage, a 4 B wedding event in `World.wedding_events`; per raid, an 8 B optional muster event in `Raid.muster`; per wound, an 8 B optional `Wounding.dealt_in`, the fight or trap that dealt it. Vector capacities are counted |
 | Traits and drift | current and base traits, cumulative and pending drift (ordered maps) and per-trait weekly drift buckets; all tree backing counted. Each `DriftWeek` is 16 B (seven `i16` buckets and a flag). Review day 4 B and wealth-loss latch 1 B inline |
 | Skills and inventory | three inline skill slots; proficiency and stack-inventory ordered maps; unique item reference vector |
+| Live session control | On the pinned 64-bit target, `Control` is 224 B per retained player, a current opportunity slot is 56 B, and each queued intention is 80 B plus its turn buffers. The session's observed-debit watermark and the world's gross-debit counter each use 8 B per player. World consent projections retain one optional record per player with activity and commitment vectors; remaining spending is an inline `u32`. Plans are bounded to 5 activity categories, 64 destinations, 32 exact instant acts, 32 commitments and 64 resource ceilings. Resource counters use an ordered map bounded by authored item kinds. `GameSession::resident_state_bytes` counts capacities, nested plans/turns, future inputs, retained decision/input logs and encounter resource watermarks separately from the world's census and packs. A short shipped-content fixture measured 106,384 B of additional session state; this is not a production population capacity claim |
+| Live encounters | Active engine snapshot byte capacity, participant and choice buffers, typed boundaries, admission setup, wound origins and boss preparation are counted by the world census. The per-player owner index and pending boundary inbox have inline rows; nerve publication retains three capacity-counted vectors for event links, stress causes and boundary source links. Activity continuations include the original activity, encounters, member bindings and admission inventory/belief baselines. Finished execution state is released after its completion wake; terminal all-dead activities release it without waiting for a nonexistent wake. Combat held by current activities is separate from retained historical fight records |
 | Mind | Owned `Mind` is 1,176 B inline, including its active intention and receipt; the controller projection `MindStatus` is 1,168 B with its optional 904 B intention. `FixedVec` stores at most 3 goals (176 B), 8 intention steps (648 B), 4 assumptions (104 B) and 3 reasons (128 B) inline, including slot discriminants and length fields, counted within `Player`; the fixed arrays are resident even when empty and must not be counted again. Careers, goals and methods hold IDs; repeat conditions are fixed `a2_base::Condition` values with no string backing. Trait projections, nested action payloads, goal abandonment records (up to 256 authored conditions) and consideration names in reasons retain counted backing. The 24 B training memory handle holds sorted unique `UnproductiveTrainingStatus { location, day }` rows of 8 B each, bounded by the pack's location count and counted at vector capacity; only the person's completed empty training outcomes create rows, and a new public calendar day permits retry |
 | Map | `Map`, 48 B inline: two word lists, two bits to a place (known to be there; stood in) and two to a way (on the map; barred when last seen), so 8 B of backing for every 32 places and every 32 ways of the pack, laid out when the world is made and no larger however far a person walks |
 | Beliefs | Bounded by the shipped `belief-limit` of 480 (structural ceiling `MAX_BELIEFS`, 768) and per-kind caps. Evidence stores original observation time, one known root plus four supporting roots, the latest delivery identity plus four recent receipt keys, a saturating repetition count and personally observed fractional deed units. Auditor-only origin never enters controller projections. Vector spare capacity is counted. Temporary retrieval penalties change accessible confidence while retaining evidence; legitimate insertion and positive-capacity expiry can still compact facts. A native belief is 180 B, including 136 B of subjective evidence and 12 B of auditor origin; 480 slots use 86,400 B before spare capacity |
