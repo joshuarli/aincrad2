@@ -131,11 +131,13 @@ term "cue" "drawing-breath" "a breath drawn to shout"
 term "cue" "jaws-open" "open jaws"
 term "cue" "hauling-up" "someone hauling a companion up"
 // How a blow came out, as the damage it did is qualified ("for a precise 12 slash damage",
-// "a grazing 3"), and the guard it met, as a noun after a possessive ("its guard").
+// "a grazing 3"), and the guard it met, as a noun after a possessive ("its guard"). A degree with
+// several words, separated by a bar, is told in one of them, so that a fight of many precise blows
+// does not say the same word each time. None begins with a vowel: a template puts "a" before it.
 term "degree" "miss" "wasted"
-term "degree" "graze" "grazing"
+term "degree" "graze" "grazing|glancing"
 term "degree" "hit" "clean"
-term "degree" "precise" "precise"
+term "degree" "precise" "precise|clean|telling"
 term "guard" "block" "guard"
 term "guard" "parry" "parry"
 term "fact" "signature" "the look of the technique"

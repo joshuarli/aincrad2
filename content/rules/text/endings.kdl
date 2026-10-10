@@ -259,8 +259,8 @@ phrase "recall-friend" {
 }
 phrase "recall-maker" {
     text "The {weapon} in {actor}'s hand was {maker}'s work."
-    text "{actor} carried a {weapon} that {maker} had made what it was."
-    text "{maker} had worked the {weapon} {actor} took into the fight."
+    text "The {weapon} {actor} carried was one {maker} had made."
+    text "{maker} had made the {weapon} that {actor} took into the fight."
 }
 phrase "recall-mender" {
     text "The {weapon} {actor} carried had been through {mender}'s hands and come back mended."

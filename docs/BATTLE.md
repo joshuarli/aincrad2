@@ -563,18 +563,25 @@ fixtures are in `crates/battlelab/src/storylet_tests.rs`.
   said. A group takes a plural verb and possessive (`{winners} was left standing` reads
   *Ren, Kaito and Mei were left standing*); names, not pronouns, stand for a group of
   creatures.
-- **Figures.** Prose carries no per-blow damage: the ledger beside each sentence on the
-  sheet holds it. A sentence quotes a figure only where it is the point, the blow that
-  killed a side's leader or commander.
+- **Figures.** A blow's damage is quoted in its own sentence ("for 55 slash damage"); the
+  ledger beside each sentence on the sheet may repeat it, and holds the other gauge arithmetic
+  (breath, pain, nerve), which prose never recites.
 
 ### 5.4 Headline and shape
 
-The `headline` tier is one sentence from recorded events only: a shape, who was on each
-side, how it ended and who fell. The shape (`a2_battle_text::tempo::shape`) is one of
-wire-to-wire, comeback, collapse, see-saw (three or more tide reversals), grind, rout,
-ambush. A comeback is a win by a side that had trailed by at least a third of what it
-finally took. The outcome names who fell and who held the field, never someone who ran; a
-side that won by getting away is told as having got away (`ending=escaped`).
+The `headline` tier is one sentence from recorded events only: who was on each side, the
+course the fight took, how it ended and who fell. The shape (`a2_battle_text::tempo::shape`)
+is one of wire-to-wire, comeback, collapse, see-saw (three or more tide reversals), grind,
+rout, ambush. A comeback is a win by a side that had trailed by at least a third of what it
+finally took. The shape is said in a clause after the sides ("..., with the lead changing
+hands;"), never as a label before them: a label such as "a rout" does not say whose, and
+over a victory reads as a defeat. A grind, which is only the fight that had no other shape,
+says nothing of its course. The outcome names who fell and who held the field, never someone
+who ran; of the side that lost, `{losers}` is those of it who lived (they broke and ran, or
+yielded), except where the whole side died. A side that won by getting away is told as
+having got away (`ending=escaped`), and the ones who ran are then its winners. The lint
+refuses a headline that opens with a label, counts a combatant twice in how the fight ended,
+or counts more of a kind than came.
 
 ### 5.5 Composition and compression
 
@@ -627,14 +634,19 @@ declared and provable.
 `battlelab` tooling:
 
 - `narrate <scenario> --seed N [--tier headline|full] [--viewpoint <combatant>] [--explain]`;
-  `--explain` shows the phrase, variant and evidence behind each sentence.
+  `--explain` shows the phrase, variant and evidence behind each sentence. `--seeds A..B`
+  tells every fight of a range, each under its seed and headline, to read many in one go.
 - `measure [scenario...] --seeds A..B [--detail]`: prose rows per fight, damage rows no
-  sentence tells, commonest sentence shape, gauge-only sentences, nerve chatter, verb share
+  sentence tells, commonest sentence shape, distinct sentence skeletons per hundred
+  sentences (variety; higher is better), gauge-only sentences, nerve chatter, verb share
   and the lint's findings (`--detail` names each with its phrase).
 - The lint (`a2_battle_text::lint`) finds a pronoun with no one or two people to stand for,
   a sentence restating the one before, a gauge's figures or a gauge-only sentence, an
-  article or reflexive that reads as an error, a headline naming a party the telling never
-  mentions or omitting the outcome, a body told unchanged, and an object left as "something".
+  article or reflexive that reads as an error, two ordinals for one thing ("the third
+  windwasp's fourth eye"), a headline naming a party the telling never mentions, omitting
+  the outcome, opening with a label or counting someone twice in how it ended, a body told
+  unchanged, an object left as "something", and a part told destroyed after the blow that
+  killed its owner.
 - `coverage <scenario>`: what told each event kind, what stayed silent, which phrases and
   storylets never fired.
 - The narration suites (§10) assert coverage and structure, never exact strings; bounds are

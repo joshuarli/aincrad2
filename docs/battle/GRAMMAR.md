@@ -246,7 +246,8 @@ guard`. A thing without a term is called by its key with hyphens read as spaces.
 `claims=`. `verbs "<name>" family= channel= ability=` holds `tier 0..3` lines (graze, light,
 solid, grave; an empty tier borrows the nearest below) and a `finisher` line. A blow's table
 is the one naming its technique, else its weapon family, else a channel-only table, else the
-table with none of the three.
+table with none of the three. A `degree` term may hold several words separated by `|` ("precise|clean|telling");
+one is drawn for the moment, and none may begin with a vowel, since a template puts "a" before it.
 
 **Phrases.** `phrase "<key>" when="a=b c=d" claims="..." { text "..." ... }`. The key is an
 event kind (`EVENT_KEYS`), a composed key (`fight-shape`, `exchange-run`, `toll`,
@@ -271,6 +272,9 @@ elsewhere, a storylet's own role names) with a form (`{actor.they}`, `.them`, `.
 Some are worded by the narrator from the log and agree in number (`{winners} {losers}
 {first-side} {second-side} {the-fallen} {outcome} {took-heart} {lost-heart} {rivals}
 {wounds} ...`): a template says `{winners} was left standing` and a group makes it *were*.
+`{losers}` is those of the losing side who lived, except where the whole side died, so
+"`{losers}` broke and ran, and `{the-fallen}` fell" never counts anyone twice; `{wounds}`
+reads "all" when every blow of a run drew blood.
 Anatomy holes (`{live-heads} {working-heads} {live-eyes} {working-eyes}`) fill only from
 recorded, known counts.
 

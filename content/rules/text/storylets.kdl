@@ -30,12 +30,12 @@ phrase "first-blood" {
 }
 phrase "first-blood" when="channel=slash" {
     text "First blood went to {striker}: a line opened across {bled}'s {part}."
-    text "That was the first blood of the fight, {bled}'s, off the edge of {striker}'s {weapon}."
+    text "{striker}'s {weapon} drew the first blood of the fight: {bled}'s."
     text "{bled} was the first to bleed, from the {part}, where {striker}'s edge had been."
 }
 phrase "first-blood" when="family=spear" {
     text "First blood went to {striker}, whose point had found {bled}'s {part}."
-    text "That was the first blood of the fight, {bled}'s, on the point of {striker}'s {weapon}."
+    text "The point of {striker}'s {weapon} drew the first blood of the fight: {bled}'s."
     text "{bled} was the first to bleed, from a hole in the {part} that {striker} had put there."
 }
 phrase "first-blood" when="family=bite" {

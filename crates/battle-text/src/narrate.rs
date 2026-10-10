@@ -640,7 +640,11 @@ impl<'r, 'a> Narrator<'r, 'a> {
             Hole::Degree => {
                 let degree = features.degree?;
                 let (word, concept) = match degree { Degree::Miss => ("miss", Concept::Miss), Degree::Graze => ("graze", Concept::Graze), Degree::Hit => ("hit", Concept::Hit), Degree::Precise => ("precise hit", Concept::Precise) };
-                Marked::concept(&self.term(TermKind::Degree, degree as u16, word), concept)
+                // A degree may be worded several ways, separated by `|` in its term; one is drawn for the beat.
+                let words = self.term(TermKind::Degree, degree as u16, word);
+                let options: Vec<&str> = words.split('|').collect();
+                let chosen = options[self.draw(options.len())].to_owned();
+                Marked::concept(&chosen, concept)
             }
             Hole::Ward => {
                 let kind = features.guard?;
