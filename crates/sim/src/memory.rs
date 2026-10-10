@@ -54,6 +54,9 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
+        active_encounters, live_episodes, live_encounters: _, battle_tick_millis: _,
+        scheduler_minute: _, scheduler_decided: _, scheduler_watched, wallet_debits,
+        external_consent, encounter_owners, encounter_boundaries,
         crimes, violence,
         work, seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
         standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, registries, fame_totals, fame_days, goal_events, career_events, wedding_events,
@@ -63,11 +66,18 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         moments, waters, game, chests, batches, apprenticeships, songs, dwellings, garden, taverns, weather: _, weather_history: _, weather_day: _, first_made, lots, cook_offs, traps, rooms, patronage,
     } = world;
     bytes(1, size_of::<World>())
+        + table(active_encounters, encounter_backing)
+        + table(live_episodes, |episode| activity_backing(&episode.activity) + vec_backing(&episode.members) + vec_backing(&episode.encounters)
+            + table(&episode.before, |before| vec_backing(&before.inventory) + vec_backing(&before.beliefs)))
+        + table(scheduler_watched, |(_,turn)| turn.as_ref().map_or(0,turn_backing))
+        + vec_backing(wallet_debits)
+        + vec_backing(encounter_owners) + vec_backing(encounter_boundaries)
+        + table(external_consent, |consent| consent.as_ref().map_or(0, |consent| vec_backing(&consent.activities) + vec_backing(&consent.commitments)))
         + table(&work.records,|record|record.setup.heap_bytes()) + vec_backing(&work.attempted)
         + table(&crimes.ledger,|crime|bundle_backing(&crime.goods)+vec_backing(&crime.witnesses)+vec_backing(&crime.recognised))
         + tree_backing(&crimes.attempted)+vec_backing(&crimes.accusations)+table(&crimes.postings,|posting|vec_backing(&posting.accusers))+vec_backing(&crimes.bribes)+vec_backing(&crimes.bounties)
         + table(&violence.fights,|fight|vec_backing(&fight.witnesses))+vec_backing(&violence.guilt)+vec_backing(&violence.strikes)
-        + violence.pending.as_ref().map_or(0,|pending|pending.battle.setup.heap_bytes()+vec_backing(&pending.witnesses))
+        + violence.pending.as_ref().map_or(0,|pending|pending.battle.backing()+vec_backing(&pending.witnesses))
         + table(registries, |board| vec_backing(&board.names))
         + vec_backing(fame_totals) + table(fame_days, |days|vec_backing(days))
         + table(moments, |state|state.name.as_ref().map_or(0,string_backing))
@@ -119,6 +129,27 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + vec_backing(&links.knacks) + vec_backing(&links.styles) + table(&links.monster_fears, vec_backing) + table(&links.boss_fears, vec_backing)
 }
 
+fn encounter_backing(encounter: &crate::encounters::ActiveEncounter) -> u64 {
+    let owned = match &encounter.owner {
+        crate::encounters::EncounterOwner::World(prepared) => vec_backing(&prepared.members)
+            + vec_backing(&prepared.party) + vec_backing(&prepared.outings)
+            + vec_backing(&prepared.levels) + vec_backing(&prepared.starting_hp)
+            + vec_backing(&prepared.frightened) + vec_backing(&prepared.origins)
+            + prepared.setup.heap_bytes(),
+        crate::encounters::EncounterOwner::Players(pending) => pending.battle.backing() + vec_backing(&pending.witnesses),
+    };
+    vec_backing(&encounter.participants) + vec_backing(&encounter.engine_snapshot)
+        + table(&encounter.choices, |(_,intent)| intent_backing(intent))
+        + table(&encounter.queued, |(_,intent)| intent_backing(intent))
+        + vec_backing(&encounter.boundaries) + owned
+        + vec_backing(&encounter.nerve.last) + vec_backing(&encounter.nerve.causes) + vec_backing(&encounter.nerve.sources)
+        + encounter.boss.as_ref().map_or(0, |boss| vec_backing(&boss.prepared))
+}
+
+fn intent_backing(intent: &a2_battle::ActionIntent) -> u64 {
+    match &intent.targets { a2_battle::TargetSpec::Actors(actors) => vec_backing(actors), _ => 0 }
+}
+
 /// The live passive tuning observer's allocations beyond its wrapper stored inline
 /// in World. Includes the boxed buffer, tree nodes and every nested Vec capacity.
 /// Saved state omits this observer; attribute a saved run's memory before draining
@@ -128,9 +159,9 @@ pub fn observer_allocation_bound(world:&World)->u64 {
 }
 
 fn fight_backing(fight: &crate::bridge::FightRecord) -> u64 {
-    let crate::bridge::FightRecord {id: _, time: _, episode: _, encounter_index: _, location: _, raid: _, expedition: _, monster: _, count: _, boss: _, players, setup, result: _, events, significance: _, digest: _, choices, rewards} = fight;
+    let crate::bridge::FightRecord {id: _, started: _, time: _, episode: _, encounter_index: _, location: _, raid: _, expedition: _, monster: _, count: _, boss: _, players, setup, result: _, events, significance: _, digest: _, choices, boundaries, rewards} = fight;
     vec_backing(players) + setup.heap_bytes() + vec_backing(events) + vec_backing(choices)
-        + vec_backing(rewards) + rewards.iter().map(|reward|vec_backing(&reward.loot)).sum::<u64>()
+        + vec_backing(boundaries) + vec_backing(rewards) + rewards.iter().map(|reward|vec_backing(&reward.loot)).sum::<u64>()
 }
 
 fn misinformation_metrics_backing(metrics: &crate::state::MisinformationMetrics) -> u64 {
@@ -173,7 +204,7 @@ fn table<T>(values: &Vec<T>, child: impl Fn(&T) -> u64) -> u64 {
 // eight maximum alignments cover array, header and trailing padding. This
 // intentionally overcounts empty/unallocated maps and leaf nodes. Revisit
 // these structural constants if the toolchain's B-tree node layout changes.
-pub(crate) fn tree_backing<K, V>(values: &BTreeMap<K, V>) -> u64 {
+pub fn tree_backing<K, V>(values: &BTreeMap<K, V>) -> u64 {
     tree_nodes_backing::<K,V>(values.len())
 }
 
@@ -298,9 +329,9 @@ fn reason_backing(reason: &Reason) -> u64 {
     }
 }
 
-fn turn_backing(turn: &Turn) -> u64 { table(&turn.acts, act_backing) + action_backing(&turn.action) }
+pub fn turn_backing(turn: &Turn) -> u64 { table(&turn.acts, act_backing) + action_backing(&turn.action) }
 
-fn action_backing(action: &Action) -> u64 {
+pub fn action_backing(action: &Action) -> u64 {
     match action {
         Action::WriteGuide {facts} => vec_backing(facts),
         Action::Travel {..} | Action::Rest {..} | Action::Hunt {..} | Action::Explore
@@ -313,7 +344,7 @@ fn action_backing(action: &Action) -> u64 {
     }
 }
 
-fn act_backing(act: &Act) -> u64 {
+pub fn act_backing(act: &Act) -> u64 {
     match act {
         Act::Pool {facts}=>vec_backing(facts),
         Act::FormSquad {members,..}|Act::GuildSchism {members}|Act::TavernCredit {patrons:members}=>vec_backing(members),
@@ -1053,6 +1084,30 @@ mod tests {
 
     fn world() -> World { World::new(&crate::tests::fixture(), &a2_battle::BattlePack::default(), 7) }
 
+    #[test]
+    fn live_continuation_counts_reserved_activity_and_encounter_storage() {
+        let mut world = world();
+        let before = state_allocation_bound(&world);
+        let mut causes = Vec::with_capacity(8);
+        causes.push(EventId(0));
+        world.live_episodes.push(crate::encounters::EpisodeContinuation {
+            activity: Activity {id:EpisodeId(0),action:Action::Hunt {hours:1},started:SimTime::ZERO,ends:SimTime(60),
+                attribution:EpisodeAttribution {wrong_belief_causes:causes,..Default::default()},expedition:None},
+            leader:PlayerId(0),members:Vec::with_capacity(4),origin:LocationId(0),destination:LocationId(0),
+            party:None,raid:None,encounters:Vec::with_capacity(12),next_index:0,wins:0,danger_total:0,
+            retreated:false,consumed_remedies:0,fighting_millis:0,before:Vec::new(),
+            finished_work:None,room_cursor:0,rooms_pending:false,
+            secondary_anchor:a2_base::SimInstant::ZERO,
+            trap_cursor:0,traps_pending:false,
+        });
+        let episode = &world.live_episodes[0];
+        let expected = world.live_episodes.capacity()*size_of::<crate::encounters::EpisodeContinuation>()
+            + episode.members.capacity()*size_of::<PlayerId>()
+            + episode.encounters.capacity()*size_of::<crate::encounters::ScheduledEncounter>()
+            + episode.activity.attribution.wrong_belief_causes.capacity()*size_of::<EventId>();
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
+    }
+
     #[cfg(feature = "memory-audit")]
     #[test]
     fn audit_captures_growth_before_an_episode_replaces_its_old_outcome() {
@@ -1199,9 +1254,9 @@ mod tests {
             equipment:Vec::with_capacity(2),consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,
             doctrine:a2_battle::DoctrineId(0),placement:Placement::default(),leader:false,retreat_below:0,potion_below:0};
         let mut combatants=Vec::with_capacity(4);combatants.push(combatant);
-        world.fights.push(crate::bridge::FightRecord {id:FightId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,expedition:None,boss:None,monster:MonsterId(0),count:1,
+        world.fights.push(crate::bridge::FightRecord {id:FightId(0),started:SimTime::ZERO,time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,expedition:None,boss:None,monster:MonsterId(0),count:1,
             players:Vec::with_capacity(2),setup:Setup { opening: None,seed:0,limits:Limits {max_events:1,max_ticks:1},arena:Arena::default(),sides:Vec::with_capacity(2),combatants,script:Vec::new()},
-            result:crate::bridge::FightResult::Defeated,events:Vec::with_capacity(4),significance:1,digest:[0;32],choices:Vec::new(),rewards:vec![crate::bridge::FightReward {player:PlayerId(0),xp:20,col:15,loot:Vec::with_capacity(3)}]});
+            result:crate::bridge::FightResult::Defeated,events:Vec::with_capacity(4),significance:1,digest:[0;32],choices:Vec::new(),boundaries:Vec::new(),rewards:vec![crate::bridge::FightReward {player:PlayerId(0),xp:20,col:15,loot:Vec::with_capacity(3)}]});
         let fight=&world.fights[0];let entered=&fight.setup.combatants[0];
         let expected=world.fights.capacity()*size_of::<crate::bridge::FightRecord>()+fight.players.capacity()*size_of::<PlayerId>()+fight.events.capacity()*size_of::<EventId>()
             +fight.rewards.capacity()*size_of::<crate::bridge::FightReward>()+fight.rewards.iter().map(|reward|reward.loot.capacity()*size_of::<crate::bridge::FightLoot>()).sum::<usize>()
@@ -1225,7 +1280,7 @@ mod tests {
         world.players[0].conditions.reserve_exact(MAX_CONDITIONS);world.players[0].habits.reserve_exact(MAX_HABITS);
         let expected=world.players[0].conditions.capacity()*size_of::<ActiveCondition>()+world.players[0].habits.capacity()*size_of::<HabitState>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<ActiveCondition>(),size_of::<HabitState>()),(8,8),"at their bounds a person's conditions are 64 B of backing and their habits 32 B");
+        assert_eq!((size_of::<ActiveCondition>(),size_of::<HabitState>()),(8,8),"at their bounds a person's conditions are 80 B of backing and their habits 32 B");
         let before=state_allocation_bound(&world);
         let content=std::sync::Arc::make_mut(&mut world.content);
         content.conditions.push(a2_content::ConditionDef {id:ConditionId(0),name:String::with_capacity(3),title:String::with_capacity(5),slot:None,describe:String::with_capacity(7),lasts_minutes:1,graded:false,modifiers:Vec::with_capacity(4),in_a_fight:Some(String::with_capacity(11)),then:None});

@@ -60,6 +60,14 @@ pub(in crate::report) fn say(telling:&a2_content::telling::TellingPack,name:&str
     text
 }
 
+/// A counting template with its tokens put in: its `many` wording unless the count is one, and `{count}` the figure with its digits grouped.
+pub(in crate::report) fn say_counted(telling:&a2_content::telling::TellingPack,name:&str,count:u64,values:&[(&str,String)])->String {
+    let template=telling.template(name).unwrap_or_else(||panic!("missing template {name}"));
+    let mut text=if count==1 {&template.text} else {template.many.as_ref().unwrap_or(&template.text)}.replace("{count}",&super::grouped(count));
+    for (token,value) in values {text=text.replace(token,value);}
+    text
+}
+
 /// An event in the chronicle's words, its people and place put as tokens a page turns into links. Nothing is guessed in the
 /// sentence: a cause the record does not hold is not put into it.
 pub(in crate::report) fn said(saved:&SavedRun,event:&ChronicleEvent)->String {
@@ -145,7 +153,7 @@ pub(in crate::report) const ROSTER_SHOWN:usize=a2_base::calibration::storytellin
 pub(in crate::report) fn roster(telling:&a2_content::telling::TellingPack,count:usize,name:impl Fn(usize)->String)->String {
     let items:Vec<String>=(0..count.min(ROSTER_SHOWN)).map(name).collect();
     if count<=ROSTER_SHOWN {
-        return match items.as_slice() {[]=>String::new(),[one]=>one.clone(),_=>format!("{} and {}",items[..items.len()-1].join(", "),items[items.len()-1])};
+        return super::list_and(telling,&items);
     }
     let more=count-ROSTER_SHOWN;
     let others=if more==1 {say(telling,"roster-one-other",&[])} else {say(telling,"roster-others",&[("{count}",a2_base::prose::number_word(more))])};
@@ -225,7 +233,7 @@ pub fn diagnose(saved:&SavedRun,top:usize)->String {
     let found=&told.episodes;
     let mut out=String::new();
     let quiet:u32=found.measure.kinds.iter().map(|kind|kind.quiet).sum();
-    writeln!(out,"{} events in the chronicle: {} told, {} bookkeeping, in {} scenes and {} threads ({} deaths); grouped in {} ms",world.chronicle.len(),found.measure.events,quiet,found.episodes.len(),found.threads.len(),told.deaths.len(),started.elapsed().as_millis()).expect("string write");
+    writeln!(out,"chronicle events {}: told {}, bookkeeping {}, scenes {}, threads {}, deaths {}; grouping took {} ms",world.chronicle.len(),found.measure.events,quiet,found.episodes.len(),found.threads.len(),told.deaths.len(),started.elapsed().as_millis()).expect("string write");
     writeln!(out,"\nedges that made a union (the last bridges a gap in the record):").expect("string write");
     for (name,count) in EDGE_NAMES.iter().zip(found.measure.joined) {writeln!(out,"  {count:>8}  {name}").expect("string write");}
     writeln!(out,"  {:>8}  events that were alone until a bridging edge joined them",found.measure.rescued).expect("string write");
@@ -246,7 +254,7 @@ pub fn diagnose(saved:&SavedRun,top:usize)->String {
     for at in biggest.into_iter().take(top) {
         let scene=&found.episodes[at];
         let turning=&world.chronicle[scene.turning.index()];
-        writeln!(out,"  {:>6} events {:>3} beats {:?} day {}-{}: {}",scene.events,scene.beats.len(),scene.shape,scene.span.0.day(),scene.span.1.day(),history::sentence(world,turning,&[])).expect("string write");
+        writeln!(out,"  events {:>6}, beats {:>3}, {:?}, days {}-{}: {}",scene.events,scene.beats.len(),scene.shape,scene.span.0.day(),scene.span.1.day(),history::sentence(world,turning,&[])).expect("string write");
         let mut held=BTreeMap::<&str,usize>::new();
         for beat in &scene.beats {*held.entry(&content.chronicle_kinds[beat.lead_kind.index()].name).or_default()+=beat.events.len();}
         let mut held:Vec<(&str,usize)>=held.into_iter().collect();held.sort_by_key(|(name,count)|(std::cmp::Reverse(*count),*name));
@@ -258,13 +266,13 @@ pub fn diagnose(saved:&SavedRun,top:usize)->String {
     for at in best.into_iter().take(top) {
         let thread=&found.threads[at];
         let turning=&world.chronicle[thread.turning.index()];
-        writeln!(out,"  score {:>6} {} scenes {:>3} beats {:?} {:?} day {}-{}: {}",thread.score,thread.episodes.len(),thread.beats.len(),thread.subject,thread.shape,thread.span.0.day(),thread.span.1.day(),history::sentence(world,turning,&[])).expect("string write");
+        writeln!(out,"  score {:>6}, scenes {}, beats {:>3}, {:?}, {:?}, days {}-{}: {}",thread.score,thread.episodes.len(),thread.beats.len(),thread.subject,thread.shape,thread.span.0.day(),thread.span.1.day(),history::sentence(world,turning,&[])).expect("string write");
         writeln!(out,"         titled: {}",told.titles[at]).expect("string write");
     }
-    writeln!(out,"\ndeaths: {} in the run; {} scenes are shaped as one",told.deaths.len(),found.episodes.iter().filter(|scene|matches!(scene.shape,episodes::Shape::Death {..})).count()).expect("string write");
+    writeln!(out,"\ndeaths in the run {}; scenes shaped as a death {}",told.deaths.len(),found.episodes.iter().filter(|scene|matches!(scene.shape,episodes::Shape::Death {..})).count()).expect("string write");
     for death in &told.deaths {
         let name=history::player_name(world,content,death.dead);
-        writeln!(out,"  {name}: {} mourned, {} kept wakes, by day {}; named witness {:?}; {} boss phases",death.mourners.len(),death.wakes.len(),death.counted_to,death.witness.map(|witness|(history::player_name(world,content,witness.who),witness.stood_over)),death.surprises.len()).expect("string write");
+        writeln!(out,"  {name}: mourners {}, wakes kept {}, counted to day {}; named witness {:?}; boss phases {}",death.mourners.len(),death.wakes.len(),death.counted_to,death.witness.map(|witness|(history::player_name(world,content,witness.who),witness.stood_over)),death.surprises.len()).expect("string write");
     }
     out
 }

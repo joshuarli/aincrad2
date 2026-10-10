@@ -1,5 +1,45 @@
 # worldlab: chronicle, inspection, experiments
 
+`worldlab experiment freeze PLAN.json -o BUNDLE` freezes identified releases,
+the consumer executable and a complete digested experiment request.
+`worldlab experiment run BUNDLE -o OUTPUT` executes that request offline;
+`worldlab experiment report BUNDLE OUTPUT` checks retained outputs and rebuilds
+machine-readable `evidence.json`. These commands also work in the source-free
+consumer build. The [experiment contract and JSON example](../experiments/README.md)
+describe fresh confirmation seeds, explicit gates and complete failure accounting.
+
+`worldlab session run SCENARIO.json --release PATH -o OUTPUT` drives the same
+`GameSession` used by the native service with virtual simulation time. A strict
+scenario contains `format: 1`, a canonical unsigned decimal-string `seed`
+(such as `"42"` or `"18446744073709551615"`), `horizon` (minute and subminute milliseconds),
+positive `work_budget`, and an explicit `inputs` array of normalized authoritative
+inputs with positive increasing orders and a required `after` causal work ordinal.
+Upfront virtual inputs use `after: 0`; admitted live inputs retain the session
+position that preceded admission, including work at the same simulation instant.
+Work budgets change how often the host
+yields; they do not change causal order. Inputs may remain queued beyond the
+requested horizon and remain part of the complete checkpoint digest.
+
+[`session-delay.json`](../experiments/session-delay.json) takes control of two
+actors, leaves one silent and sends the other an invalid opportunity after a
+delay. The rejection is retained in the trace while the world keeps advancing.
+It requires a release with at least two people. Run it with:
+
+```sh
+worldlab session run experiments/session-delay.json --release dist/baseline.a2 -o sessions/delay
+worldlab session verify sessions/delay
+```
+
+Session archives have their own versioned `session.json`, copied release,
+`scenario.json`, `initial.bin`, `final.bin` and `outcomes.json`. The binding names
+the release, engine, recorded executable, scenario digest, committed instant,
+and complete initial/final session digests. `session verify` independently
+recreates the initial state and input trace, restores and continues the initial
+checkpoint, and restores the final checkpoint; all three executions must agree
+on the complete digest and input outcomes. Move the archive without source
+content and verify it with a compatible source-free consumer. A paused scenario
+may commit before its requested horizon; the archive reports the actual instant.
+
 `worldlab` runs simulations, reads their histories, explains outcomes, and
 compares rule sets across many seeds. `cargo run -q -p a2-worldlab -- --help`
 lists every command and flag; this document says what each does.
@@ -262,7 +302,7 @@ fight is the fight's `Setup`, the choices made in it and the digest of its final
 state: resolving the setup again under the run's battle pack reproduces the log
 and trace, and that is how every reader gets them. What is kept and how many is
 in [BATTLE.md](BATTLE.md#kept-fights); the boss attempt is in
-[floor1.md §11](floor1.md#11-the-boss). Kept fights carry explicit chronicle
+[Floor 1, the boss attempt](floors/01-town-of-beginnings.md#the-boss-attempt). Kept fights carry explicit chronicle
 event IDs (not array offsets), and a boss attempt's chronicle events (the
 attempt, each surprise, the retreat or clear, the last attack) are among them.
 
@@ -282,7 +322,7 @@ an unknown command or option is an error). Commands:
   budgets), `batch` (`--metrics-only` saves the runs and metrics and skips the
   biography review and the evaluation), `play` (the text client, which reads an
   observation out in words or, with `--json`, prints it as the protocol carries it;
-  [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
+  [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)).
 - Read a run: `history` (§9), `keep-decisions` (§9), `verify`, `summary`, `stuck`,
   `weekly` (§10), `guilds`, `bio`, `sample`, `prose`, `motive`, `notable`, `player`, `chronicle`,
   `item`, `fact`, `rel`, `stories`, `why`, `trace`.
@@ -358,10 +398,12 @@ run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 whether it is a repeat), `peak-state-bytes.txt` (the sampled peak allocation bound),
 `weekly.bin` (the compact state and ledger series; §10) and `tuning.bin` (the passive
 trace, written by every simulating command but `play`). Readers add `history.html`
-(§9), `economy-days.bin` (§9), `health.json` and `memory-audit.json`.
+(§9), `economy-days.bin` (§9), `decisions-replayed.bin` (§9), `health.json` and `memory-audit.json`.
 `history`, `prose`, `bio` and `sample` take `--telling DIR` and `--story DIR` (`chronicle` takes `--telling DIR`) to tell a
 saved run in the words and patterns a content tree holds now, without simulating
-anything; `stories` takes `--story DIR` with `--overlay`. `make run` caches the exact executable once in
+anything; `stories` takes `--story DIR` with `--overlay`. A run saved before a template the report calls by name was added is
+told again with `--telling content`; a run saved under an earlier `TELLING_FORMAT` (the pack's own format number, 5 since the
+id-keyed sentence variants were deleted) does not load at all and is read with the `worldlab` that wrote it. `make run` caches the exact executable once in
 `runs/programs/<code digest>` and writes `program.txt` in the run directory with
 a relative pointer to it; it keeps no duplicate executable in each run.
 Packs and snapshots use postcard behind a format header; `inputs.log` uses
@@ -546,7 +588,9 @@ of every surface of every tab (each chapter, each panel and each sheet of the li
 read back as lines, the lines are held to lints and counted for what they repeat, and the
 claims they make are checked against the chronicle. What the page is built from (the lines
 of each life, the tie rows, the outings) is measured beside it, and the Rust sentence
-frames of the report are rendered at several counts from its source. A gate cannot be met
+frames of the report are rendered at several counts from its source (the counted sentences of the report are templates of the
+telling pack, with a `many` wording where a count shows, so what is left in Rust is the rules codex's effect and predicate
+grammar). A gate cannot be met
 by changing how the page is drawn. It prints tables by tab and surface, the first three
 examples behind every lint, and at the end a summary of every measure: its value for each
 tab, its target and PASS, FAIL or WATCH. A failing measure names the item of the
@@ -946,7 +990,7 @@ review of biographies. The decision is recorded in [DECISIONS.md](DECISIONS.md).
 | Gate | Passes when | How it is evaluated |
 |---|---|---|
 | `native_determinism` | the same seed gives an identical world hash from two separate native runs | `cargo xtask determinism` runs each determinism seed twice in separate processes; the batch evaluation also simulates every seed again in-process and compares the final hash |
-| `replay` | a run replays from its initial snapshot and input log to its stored hash | the evaluation replays every saved run; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client (`experiments/external_replay.py`, [protocol.md §6](protocol.md#external-replay-check)) and reads `pending-local-scripted-inputs` here |
+| `replay` | a run replays from its initial snapshot and input log to its stored hash | the evaluation replays every saved run; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client (`experiments/external_replay.py`, [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)) and reads `pending-local-scripted-inputs` here |
 | `speed` | every run of the batch under 5,000,000 µs | elapsed simulation time of each run; `pending-release-build` unless worldlab was built in the `release` profile, and `pending-uninstrumented-build` when an audit feature is enabled |
 | `memory` | the sampled peak allocation bound under 393,216 bytes (384 KiB) per player | content and all world state except chronicle backing, sampled at the start, daily and at the end, so it can miss an intra-day peak ([architecture.md](architecture.md#11-memory-budget-per-player)) |
 | `chronicle` | the largest `chronicle_storage_bytes_per_player_day` under 2,048 | the lossless encoded history, including the codec envelope and every dictionary; raw postcard size remains a diagnostic |
@@ -1440,7 +1484,12 @@ nothing that clears its bar is not shown, and a stretch with none has no list. A
 outing is listed in the tab of the stretch it set out in. Each line is the outing's
 verdict sentence (`outing-<verdict>` in the telling pack, with how it went out, what
 for, where it got to and its defining beat; [STORY.md §6.4](STORY.md#64-the-tellers)),
-and ends in a chip that opens its sheet.
+and ends in a chip that opens its sheet. A verdict has a plain wording and others chosen by what is recorded of the outing, in
+this order: someone did not come back (`-lost`), the leader went alone and the sentence stands in a list so it names them
+(`-solo`), the leader went alone (`-alone`), it went down into the labyrinth (`-deep`); the outing's number never chooses. An
+outing that turned back but brought something home (a good day or a paid one) is told and badged as having come home, and
+only a flight or a turn back with nothing to show is a retreat. The row under "What was found" names up to three of the
+things the outing found, from its log, after the figure.
 
 **An expedition's sheet** is built like a fight's: what it came to, then what happened.
 
@@ -1772,10 +1821,13 @@ boundaries the run stored, on the tools' workers; it prints how many and how lon
 run was saved without the scoring, and no other sheet and no masthead does. `worldlab world` writes its
 page that way, so that a run's own history is quick; `worldlab history RUN` writes it again with the scoring. `worldlab keep-decisions RUN` does
 the same replay once and writes `decisions.bin`, which `history`, `prose` and `motive` then read in place of
-replaying. A replay needs the engine that made the run. Measured on seed 3 (200 people, 60 days, the run took
-169 s): replaying 584 decisions took 40 s and the page 83 s against 57 s with `--no-decisions`; peak memory
-12.5 GB against 6.4 GB. On seed 1 (100 people, 30 days, the run took 24 s): 163 decisions in 14 s; 3.3 GB
-against 1.7 GB.
+replaying. A replay needs the engine that made the run. It runs only the days some wanted window touches, three
+stretches of days at a time, and the decisions it made are kept in `decisions-replayed.bin` beside the run, bound to the
+executable, the run's final hash and the wanted windows, so the next `history`, `prose` or `motive` by the same build reads
+them; any other build replays again and replaces the file. It is derived and safe to delete. Measured on seed 3 (200
+people, 60 days; `docs/PERF.md` has the method and the whole table): the first history of a build, with its decisions and
+its economy cache cold, peaked at 7.7 GB resident (12.8 GB before the report shared its worlds); the next, reading the
+kept decisions, at 4.7 GB and about 14 s of CPU more than `--no-decisions`.
 
 A kept decision is cut down to the four best ways of going on that were open,
 the one chosen wherever it ranked, the four heaviest terms of each, how the way

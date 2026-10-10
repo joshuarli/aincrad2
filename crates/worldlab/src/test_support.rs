@@ -67,8 +67,7 @@ pub(crate) fn telling_for(content: &Content) -> std::sync::Arc<a2_content::telli
     let position = |kind: &a2_content::ChronicleKindDef| shipped.chronicle_kinds.iter().position(|known| known.name == kind.name);
     let families = content.chronicle_kinds.iter().map(|kind| position(kind).map_or_else(String::new, |at| words.words.families[at].clone())).collect();
     let frames = content.chronicle_kinds.iter().map(|kind| position(kind).map_or(a2_content::telling::Frame::Befell, |at| words.words.frames[at])).collect();
-    let variants = content.chronicle_kinds.iter().map(|kind| position(kind).map_or_else(Vec::new, |at| words.words.variants[at].clone())).collect();
-    std::sync::Arc::new(a2_content::telling::TellingPack { world_fingerprint: content.fingerprint(), words: a2_content::telling::Words { templates: words.words.templates.clone(), sentences, stakes, families, frames, variants } })
+    std::sync::Arc::new(a2_content::telling::TellingPack { world_fingerprint: content.fingerprint(), words: a2_content::telling::Words { templates: words.words.templates.clone(), sentences, stakes, families, frames } })
 }
 
 /// A world told in the shipped words.
@@ -99,7 +98,7 @@ pub(crate) fn quiet_release()->&'static a2_release::LoadedRelease {
     static RELEASE:OnceLock<a2_release::LoadedRelease>=OnceLock::new();
     RELEASE.get_or_init(|| {
         let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        let source=a2_cardinal::release::compile_release(a2_cardinal::release::BuildOptions {world:root.clone(),battle:root.clone(),narration:root,overlays:Vec::new(),players:Some(1),floors:None},&a2_release::EngineDescriptor::current()).unwrap();
+        let source=a2_cardinal::release::compile_release(a2_cardinal::release::BuildOptions {world:root.clone(),battle:root.clone(),narration:root,overlays:Vec::new(),players:Some(1),floors:None,calibration:None},&a2_release::EngineDescriptor::current()).unwrap();
         let pack=source.packs();let mut content=pack.content().as_ref().clone();content.population.count=0;content.population.cast=false;content.resolve_runtime().unwrap();
         let fingerprint=content.fingerprint();let mut story=pack.story().as_ref().clone();story.world_fingerprint=fingerprint;
         let mut codex=pack.codex().as_ref().clone();codex.world_fingerprint=fingerprint;let mut telling=pack.telling().as_ref().clone();telling.world_fingerprint=fingerprint;

@@ -29,3 +29,10 @@ files outside your brief (report what you needed instead). Do not edit the campa
 
 Final report, at most thirty lines: items delivered; files changed; contract changes; measurements (before and after,
 with the command); what you left unverified; what you need from another lane or from the owner.
+
+Known failing tests (the integrator owns them; do not fix, do not mention them in your report unless your change touches them):
+`a2-release` `declared_template_alias_records_target_bytes_and_rejects_retargeting`; the `a2-worldlab` bin test
+`a_floors_fall_is_stored_at_its_exact_minute_and_checked_when_the_run_is_loaded`; the `a2-battlelab` fast-check suite
+`morale-cascade` (a balance finding); and `a2-battlelab` `every_crate_appears_in_both_layout_blocks` until the docs lane that owns
+the layout blocks of `AGENTS.md` and `docs/STRUCTURE.md` has merged. A test that fails for any other reason after your change is
+yours.

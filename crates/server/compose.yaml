@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: aincrad
+      POSTGRES_PASSWORD: local-development-only
+      POSTGRES_DB: aincrad
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - realm-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aincrad -d aincrad"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+volumes:
+  realm-data:

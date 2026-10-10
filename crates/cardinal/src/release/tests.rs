@@ -1,9 +1,10 @@
 use super::*;
+use a2_base::calibration::CALIBRATION;
 
 fn sources(root: &Path) -> BuildOptions {
     let dir=root.join("content");
     copy_sources(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),&dir,"fixture",&mut Vec::new()).unwrap();
-    BuildOptions {world:dir.clone(),battle:dir.clone(),narration:dir,overlays:Vec::new(),players:Some(6),floors:Some(1)}
+    BuildOptions {world:dir.clone(),battle:dir.clone(),narration:dir,overlays:Vec::new(),players:Some(6),floors:Some(1),calibration:None}
 }
 
 #[test]
@@ -125,7 +126,7 @@ fn publication_lock_is_a_named_immediate_failure() {
     let root=Stage::new(&std::env::temp_dir(),"release-busy").unwrap();
     let destination=root.path.join("artifact");
     let _lock=PublishLock::acquire(&root.path,&destination).unwrap();
-    let options=BuildOptions {world:root.path.join("absent"),battle:root.path.join("absent"),narration:root.path.join("absent"),overlays:Vec::new(),players:None,floors:None};
+    let options=BuildOptions {world:root.path.join("absent"),battle:root.path.join("absent"),narration:root.path.join("absent"),overlays:Vec::new(),players:None,floors:None,calibration:None};
     let error=build_release(options,&EngineDescriptor::current(),&destination).err().expect("expected release rejection");
     assert!(error.to_string().contains("ReleasePublishBusy"));
     assert!(!destination.exists());
@@ -137,7 +138,7 @@ fn existing_dangling_destination_symlink_is_rejected() {
     let root=Stage::new(&std::env::temp_dir(),"release-existing-link").unwrap();
     let destination=root.path.join("artifact");
     std::os::unix::fs::symlink(root.path.join("absent"),&destination).unwrap();
-    let options=BuildOptions {world:root.path.join("absent"),battle:root.path.join("absent"),narration:root.path.join("absent"),overlays:Vec::new(),players:None,floors:None};
+    let options=BuildOptions {world:root.path.join("absent"),battle:root.path.join("absent"),narration:root.path.join("absent"),overlays:Vec::new(),players:None,floors:None,calibration:None};
     let error=build_release(options,&EngineDescriptor::current(),&destination).err().expect("expected release rejection");
     assert!(error.to_string().contains("already exists"));
     assert!(fs::symlink_metadata(&destination).unwrap().file_type().is_symlink());
@@ -165,4 +166,31 @@ fn ordinary_releases_describe_selected_calibration_and_have_no_lab_transform() {
     let described=build_inputs(&options,report).unwrap();
     assert!(described.development_variant.is_none());
     assert_eq!(described,release.build_inputs().clone());
+}
+
+#[test]
+fn complete_profiles_preserve_baseline_bytes_and_freeze_selected_world_and_battle_controls() {
+    let root=Stage::new(&std::env::temp_dir(),"release-profiles").unwrap();
+    let mut options=sources(&root.path); let engine=EngineDescriptor::current();
+    let baseline=compile_release(options.clone(),&engine).unwrap();
+    let encoded=serde_json::to_vec(&a2_base::calibration::profile::CalibrationProfile::baseline()).unwrap();
+    let mut profile=crate::calibration::decode(&encoded).unwrap();
+    options.calibration=Some(profile.clone());
+    let imported=compile_release(options.clone(),&engine).unwrap();
+    for role in a2_release::PayloadRole::ALL { assert_eq!(baseline.payload_bytes(role),imported.payload_bytes(role),"{role:?}"); }
+    profile.controls.world_physics.prior_friend_trust=-123;
+    profile.controls.world_physics.battle_tick_millis=2048;
+    profile.controls.battle_physics.flee_fleet_weight+=1;
+    options.calibration=Some(profile.clone());
+    let selected=compile_release(options,&engine).unwrap();
+    assert_eq!(selected.packs().content().world_physics.prior_friend_trust,-123);
+    assert_eq!(selected.packs().content().world_physics.battle_tick_millis,2048);
+    let decoded=a2_content::Content::from_bytes(selected.payload_bytes(a2_release::PayloadRole::World)).unwrap();
+    assert_eq!(decoded.world_physics.battle_tick_millis,2048);
+    assert_eq!(selected.effective_calibration().profile,profile);
+    assert_ne!(selected.payload_bytes(a2_release::PayloadRole::Battle),baseline.payload_bytes(a2_release::PayloadRole::Battle));
+    let diff=a2_release::diff(&baseline.into_inspected(),&selected.into_inspected()).unwrap();
+    assert!(diff.calibration.iter().any(|change|change.path=="/controls/world_physics/prior_friend_trust"));
+    assert!(diff.effective_values.iter().any(|change|change.path=="world/world_physics/prior_friend_trust"));
+    assert!(diff.engine.is_empty()); assert!(diff.definitions.added.is_empty()); assert!(diff.definitions.removed.is_empty());
 }

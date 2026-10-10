@@ -356,7 +356,7 @@ impl World {
         for (member,(bed,fee)) in members.iter().zip(beds) {
             let fresh=!matches!(bed,Bed::Bunk|Bed::Room)||self.players[member.index()].home.bed!=bed||self.players[member.index()].last_inn.is_none_or(|paid|night_of(paid)!=night_of(self.time));
             let person=&mut self.players[member.index()];
-            person.wallet-=fee;person.home.inn_paid=person.home.inn_paid.saturating_add(fee);person.home.bed=bed;
+            person.wallet-=fee;self.wallet_debits[member.index()]=self.wallet_debits[member.index()].checked_add(u64::from(fee)).expect("resolver debit counter exhausted");person.home.inn_paid=person.home.inn_paid.saturating_add(fee);person.home.bed=bed;
             if matches!(bed,Bed::Bunk|Bed::Room)&&fresh {person.last_inn=Some(self.time);}
             self.ledger.service(crate::ledger::Service::Beds,u64::from(fee));
             // A tavern with rooms is the town's inn: while its keeper is in the town to let

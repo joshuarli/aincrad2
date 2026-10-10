@@ -155,7 +155,14 @@ impl World {
         let engaged=self.engage(&members,location,Met::Boss(boss.id),episode,0,Some(attempt));
         // The fight is waiting on someone's choice: nothing has happened yet, and whoever
         // is trying this episode will throw the attempt away and ask.
-        let Some(outcome)=engaged.outcome else {return;};
+        let mut engaged=engaged;let Some(outcome)=engaged.outcome.take() else {return;};
+        self.settle_boss_attempt(id,boss.id,members,episode,raid,prepared,attempt,fight,engaged,*outcome);
+    }
+
+    pub(crate) fn settle_boss_attempt(&mut self,id:PlayerId,boss_id:BossId,members:Vec<PlayerId>,episode:EpisodeId,raid:Option<RaidId>,prepared:Vec<(u16,i32,Permille)>,attempt:EventId,fight:FightId,engaged:crate::combat::Engaged,outcome:a2_battle::Outcome) {
+        let boss=self.content.bosses[boss_id.index()].clone();
+        let location=boss.location;
+        let fact=self.content.runtime.fact(FactName::BossPattern);
         self.tallies.note(crate::instrumentation::Stage::BossAttempt,Some(boss.id),Ok(()));
         let party=engaged.party;
         let lord=&outcome.carryover[party.len()];
@@ -330,6 +337,18 @@ pub(crate) mod tests {
         (0..200).find_map(|episode|{let mut trial=world.clone();trial.attempt_boss(PlayerId(0),EpisodeId(episode));wanted(&trial).then_some(trial)}).expect("some seeded attempt ends as asked")
     }
     pub(crate) fn cleared(world:&World)->bool {matches!(world.ended,Some(EndReason::FloorCleared {..}))}
+
+    #[test]
+    fn live_boss_settlement_keeps_the_frontier_realm_running() {
+        let mut world=chamber(3);company(&mut world);world.queue.clear();world.live_encounters=true;
+        std::sync::Arc::make_mut(&mut world.content).tuning.max_episode_minutes=60;world.content_fp=world.content.fingerprint();
+        for player in &mut world.players {player.body.level=100;player.policy.retreat_below=Permille::ZERO;player.activity=Some(Activity {id:EpisodeId(0),action:Action::FightBoss,started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});}
+        world.next_episode=1;world.begin_live_episode(PlayerId(0));let content=world.content.clone();let pack=world.battle.clone();
+        while let Some(next)=world.next_encounter_instant() {world.advance_encounters_through(next,1).unwrap();world=World::restore(&content,&pack,&world.snapshot()).unwrap();}
+        assert!(world.bosses[LORD.index()].fallen.is_some());assert_eq!(world.bosses[LORD.index()].hp,0);assert_eq!(world.bosses[LORD.index()].engaged_by,None);
+        assert_eq!(events(&world,"boss-cleared").len(),1);assert_eq!(events(&world,"last-attack").len(),1);assert_eq!(world.ended,None,"securing the live frontier leaves its inhabitants running");
+        let settled=world.hash();assert_eq!(world.advance_encounters_through(SimTime(60).into(),100).unwrap(),0);assert_eq!(world.hash(),settled);
+    }
 
     /// Everyone here hunting as one party under the first of them.
     pub(crate) fn company(world:&mut World) {

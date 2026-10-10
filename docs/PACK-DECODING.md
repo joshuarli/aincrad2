@@ -12,8 +12,7 @@ Type::from_bytes_bounded(bytes: &[u8], budget: &mut a2_base::decode::DecodeBudge
 returns `TrailingBytes { remaining }`. Malformed encoding returns the existing
 `Decode` error, while an exhausted budget returns `Limit(LimitExceeded)`.
 The shared battle `unframe` helper also gives scenario packs strict buffer
-consumption. Valid serialized bytes, fingerprints, and pack format versions are
-unchanged.
+consumption.
 
 Construct a budget with `DecodeBudget::new(DecodeLimits { .. })`. Its limits are:
 
@@ -39,8 +38,7 @@ text and bytes before the owned destination is constructed; their byte charges
 precede that construction. Options, newtypes and all enum variant forms retain
 the same budget. Floating-point pack values are unsupported.
 
-`from_bytes` uses `DecodeLimits::UNLIMITED` for compatibility with ordinary
-codec callers. Release loading supplies finite limits shared across its six
+`from_bytes` uses `DecodeLimits::UNLIMITED`. Release loading supplies finite limits shared across its six
 verified payload buffers. File-size limits and decoded-cardinality limits are
 separate contracts.
 

@@ -5,6 +5,9 @@ mod client;
 mod reader;
 mod stuck;
 mod experiments;
+mod release_experiments;
+mod json_seed;
+mod session_host;
 #[cfg(feature="authoring")]
 mod exercise;
 mod health;
@@ -83,6 +86,11 @@ Commands:
   verify <RUN>
   health <RUN|BATCH> [--json]
   matrix <PLAN.json>
+  experiment freeze <PLAN.json> -o <BUNDLE>
+  experiment run <BUNDLE> -o <OUTPUT>
+  experiment report <BUNDLE> <OUTPUT>
+  session run <SCENARIO.json> --release <PATH> -o <OUTPUT>
+  session verify <ARCHIVE>
   summary <RUN>
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
@@ -138,7 +146,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -174,6 +182,9 @@ enum Cmd {
     Summary { run:PathBuf },
     Health { root:PathBuf, json:bool },
     Matrix { plan:PathBuf },
+    Experiment {action:String,input:PathBuf,output:PathBuf},
+    SessionRun {scenario:PathBuf,release:PathBuf,output:PathBuf},
+    SessionVerify {archive:PathBuf},
     Guilds { run:PathBuf },
     Stuck { run:PathBuf, at:Option<u32> },
     Weekly { run:PathBuf },
@@ -276,7 +287,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         match arg {
             Short('h')|Long("help")=>return Ok(Parsed::Help),
             Value(value)=>values.push(value),
-            Long("release") if runs=>options.release=Some(path(&mut parser)?),
+            Long("release") if runs||name=="session"=>options.release=Some(path(&mut parser)?),
             Long("seed") if runs=>options.seed=numeric(&mut parser,"--seed")?,
             Long("content") if name=="bench"=>bench_content=Some(path(&mut parser)?),
             Long("content") if runs=>{source_flags.push("--content");options.content=path(&mut parser)?;},
@@ -293,7 +304,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("metrics-only") if name=="batch"=>metrics_only=true,
             Long("profile") if runs=>{source_flags.push("--profile");options.profile=Some(text(&mut parser)?);},
             Long("progress") if name=="world"=>progress=true,
-            Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench")=>options.output=Some(path(&mut parser)?),
+            Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session")=>options.output=Some(path(&mut parser)?),
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
             Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep")=>seeds=Some(text(&mut parser)?),
             Long("only") if name=="ablate"=>only=Some(text(&mut parser)?),
@@ -328,7 +339,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     }
     if options.release.is_some() {
         if let Some(flag)=source_flags.first() {return Err(format!("--release conflicts with {flag}").into());}
-        if !matches!(name.as_str(),"run"|"world"|"batch"|"play") {return Err(format!("--release conflicts with the source authoring command {name}").into());}
+        if !matches!(name.as_str(),"run"|"world"|"batch"|"play"|"session") {return Err(format!("--release conflicts with the source authoring command {name}").into());}
     }
     #[cfg(not(feature="authoring"))]
     {
@@ -353,6 +364,22 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "verify"=>{let [run]=positionals(values,["RUN"])?;Cmd::Verify {run:run.into()}}
         "health"=>{let [root]=positionals(values,["RUN|BATCH"])?;Cmd::Health {root:root.into(),json}}
         "matrix"=>{let [plan]=positionals(values,["PLAN.json"])?;Cmd::Matrix {plan:plan.into()}}
+        "experiment"=>{
+            let (action,input,output)=if values.first().is_some_and(|value|value=="report") {
+                if options.output.is_some() {return Err("experiment report takes an output directory as its last argument".into());}
+                let [action,input,output]=positionals(values,["ACTION","BUNDLE","OUTPUT"])?;(action,input,PathBuf::from(output))
+            } else {let [action,input]=positionals(values,["ACTION","PLAN|BUNDLE"])?;(action,input,required(options.output,"--output")?)};
+            if !matches!(action.as_str(),"freeze"|"run"|"report") {return Err("experiment action must be freeze, run or report".into());}
+            Cmd::Experiment {action,input:input.into(),output}
+        }
+        "session"=>{
+            let [action,input]=positionals(values,["ACTION","SCENARIO|ARCHIVE"])?;
+            match action.as_str() {
+                "run"=>Cmd::SessionRun {scenario:input.into(),release:required(options.release,"--release")?,output:required(options.output,"--output")?},
+                "verify"=>{if options.release.is_some()||options.output.is_some() {return Err("session verify reads the archived release and takes no run options".into());}Cmd::SessionVerify {archive:input.into()}},
+                _=>return Err("session action must be run or verify".into()),
+            }
+        }
         "summary"=>{let [run]=positionals(values,["RUN"])?;Cmd::Summary {run:run.into()}}
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
@@ -486,6 +513,9 @@ fn execute(cmd:Cmd)->Result<()> {
             }
         },
         Cmd::Health {root,json}=>health::show(&root,json)?,
+        Cmd::Experiment {action,input,output}=>match action.as_str() {"freeze"=>release_experiments::freeze(&input,&output)?,"run"=>release_experiments::run(&input,&output)?,"report"=>release_experiments::report(&input,&output)?,_=>unreachable!("validated experiment action")},
+        Cmd::SessionRun {scenario,release,output}=>session_host::run(&scenario,&release,&output)?,
+        Cmd::SessionVerify {archive}=>session_host::verify(&archive)?,
         #[cfg(feature="authoring")]
         Cmd::Matrix {plan}=>matrix::run(&plan)?,
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
@@ -530,7 +560,7 @@ fn execute(cmd:Cmd)->Result<()> {
             }
         }
         Cmd::Player { run,player,at } => { let saved=storage::load(&run)?; let id=resolve_player(&saved,&player)?;
-            let world=if let Some(at)=at { let at=parse_time(&at)?;if at>saved.world.time{return Err("requested time follows the end of the recorded run".into());}require_reproduction(&saved,at,at)?;replay(&saved,Some(at),at)? } else {saved.world.clone()};
+            let world=if let Some(at)=at { let at=parse_time(&at)?;if at>saved.world.time{return Err("requested time follows the end of the recorded run".into());}require_reproduction(&saved,at,at)?;replay(&saved,Some(at),at)? } else {(*saved.world).clone()};
             print_json(&world.players[id.index()])?; }
         Cmd::Chronicle { run,kind,actor,from,to,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             let filter=ChronicleFilter {kind:kind.as_deref(),actor:actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?,from:from.as_deref().map(parse_time).transpose()?,to:to.as_deref().map(parse_time).transpose()?};
@@ -704,7 +734,7 @@ fn load_input(options:&RunOptions)->Result<a2_release::LoadedRelease> {
         #[cfg(feature="authoring")]
         ContentInput::Source(options)=>a2_cardinal::release::compile_release(a2_cardinal::release::BuildOptions {
             world:options.content.clone(),battle:options.battle_content.clone(),narration:options.battle_text.clone(),
-            overlays:options.overlay.clone(),players:options.players,floors:options.floors,
+            overlays:options.overlay.clone(),players:options.players,floors:options.floors,calibration:None,
         },&engine)?,
     };
     eprintln!("Release {}",release.id().hex());
@@ -716,7 +746,7 @@ fn release_for_content(options:&RunOptions,content:&Arc<Content>,battle:&BattleR
     let packs=a2_release::LoadedPacks::new(content.as_ref().clone(),battle.pack.as_ref().clone(),battle.text.clone(),story.clone(),compile_codex(options,content)?,compile_telling(options,content)?.as_ref().clone())?;
     let calibration=a2_release::EffectiveCalibration::new(&a2_base::calibration::CALIBRATION,&packs);
     let mut inputs=a2_cardinal::release::build_inputs(&a2_cardinal::release::BuildOptions {
-        world:options.content.clone(),battle:options.battle_content.clone(),narration:options.battle_text.clone(),overlays:options.overlay.clone(),players:options.players,floors:options.floors,
+        world:options.content.clone(),battle:options.battle_content.clone(),narration:options.battle_text.clone(),overlays:options.overlay.clone(),players:options.players,floors:options.floors,calibration:None,
     },&calibration)?;
     inputs.development_variant=options.development_variant.clone();
     Ok(a2_release::LoadedRelease::from_packs(packs,inputs,calibration,a2_release::EngineDescriptor::current())?)
@@ -1575,7 +1605,7 @@ mod tests {
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
         let story=story_pack(&content);let story_program=story.program().unwrap();
-        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone()};
+        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone().into()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);
@@ -1824,7 +1854,9 @@ mod tests {
         assert!(storage::load(&root).is_err(),"the run's first state is not its first floor's fall");
         fs::remove_file(&path).unwrap();assert!(storage::load(&root).is_err());
         fs::write(&path,stored).unwrap();
-        let mut meta=saved.meta.clone();meta.floors.clear();fs::write(root.join("meta.json"),serde_json::to_vec_pretty(&meta).unwrap()).unwrap();
+        let meta_path=root.join("meta.json");
+        let mut meta:serde_json::Value=serde_json::from_slice(&fs::read(&meta_path).unwrap()).unwrap();
+        meta["floors"]=serde_json::json!([]);fs::write(meta_path,serde_json::to_vec_pretty(&meta).unwrap()).unwrap();
         assert!(storage::load(&root).err().expect("a completed floor must be listed").to_string().contains("run lacks the snapshot of floor 1"));
         fs::remove_dir_all(root).unwrap();
     }

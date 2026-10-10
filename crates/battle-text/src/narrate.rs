@@ -261,13 +261,6 @@ impl<'r, 'a> Narrator<'r, 'a> {
         }
     }
 
-    /// Whether the size of a blow is itself the news: the blow that ended the leader of a side or a creature that
-    /// commands one.
-    fn figure_is_the_point(&self, features: &Features) -> bool {
-        let source = self.reading.source;
-        features.killed && features.target.is_some_and(|victim| source.setup.combatants.iter().find(|combatant| combatant.id == victim).is_some_and(|combatant| combatant.leader || source.pack.species[combatant.species.index()].commander))
-    }
-
     fn term(&self, kind: TermKind, id: u16, fallback: &str) -> String { naming::term(self.reading.source, kind, id, fallback) }
 
     /// Names a body part within the entrant's body plan, so lists keep the same anatomy
@@ -523,9 +516,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
             }
             Hole::Damage => {
                 if features.dealt.is_empty() { return None; }
-                // The ledger beside the sentence holds every blow's figure; the sentence quotes one only where the
-                // figure is the point, and otherwise says what the blow left behind.
-                let dealt = if self.figure_is_the_point(features) { self.clause("dealt", features, frame)?.0 } else { Marked::default() };
+                let dealt = self.clause("dealt", features, frame)?.0;
                 // What a blow left someone in hardly matters of someone it felled.
                 if features.finisher || (features.wound.is_none() && features.left.is_empty()) { return Some(dealt); }
                 let left = self.clause("left", features, frame)?.0;

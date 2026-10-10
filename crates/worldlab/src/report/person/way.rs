@@ -41,7 +41,7 @@ impl Ctx<'_> {
         let lede=self.say_html(if grade.is_some() {"way-held"} else {"way-lapsed"},&[("{who}",self.mention(Ref::Player(who))),("{way}",super::super::escape(&word.to_lowercase()))]);
         let tip=format!("{} · {}",grade.map_or_else(||"No longer held".to_owned(),|grade|format!("{word} {}",scales::numeral(grade))),super::super::works::plural(i64::try_from(history.len()).expect("events fit"),"line of its history","lines of its history"));
         let mut facts=Facts::default().add("What it is",self.mention_as(Term::Trait(kind),&content.traits[kind.index()].title))
-            .add("Held",grade.map_or_else(||"no longer".to_owned(),|grade|format!("{} {} {}",super::super::escape(&word),scales::numeral(grade),self.moment.when())));
+            .add("Held",grade.map_or_else(||"no longer".to_owned(),|grade|format!("{} {} {}",super::super::escape(&word),scales::numeral(grade),self.moment.when(&self.saved.world.telling))));
         if !marks.is_empty() {facts=facts.add("Left by",marks.join(&crate::report::presentation::line_break(self.assets)));}
         let body=self.assets.render("way-sheet.html",context! {lede=>html(lede),facts_rows=>facts.rows(),history});
         // The title names whose way it is, so a search for the way does not list one hit per holder.

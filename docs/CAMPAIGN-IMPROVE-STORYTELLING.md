@@ -1458,6 +1458,39 @@ history, commit on `main` only after the merged tree compiles and its focused te
    the party of one (#14), a field boss versus a floor boss in names and days (#16), the act's object in ties.
    Reader 2 runs after this wave on a fresh run and must compare against reader-1.md's counts.
 
+9. Owner requests of 2026-10-10: (a) docs cleanup, quality/concision/accuracy/dedupe (lanes Docs A to E running: evidence and
+   records; floors and floor1.md; simulation design references; architecture/contracts/indexes; battle docs). Deferred until the
+   code wave lands because code lanes still edit them: docs/worldlab.md (170 KB), STORY.md, STORYLETS.md, STORY-STYLE.md, and this
+   campaign document (condense to a short record with the decisions that still bind once the campaign is stopped by the owner;
+   the work queue and checkpoints can move to docs/story-reading/ or be cut). Docs F does those. (b) A dev-loop lane
+   ('PERF-DEV'): a fast core test subset for lanes (full set only after merge), a one-command regenerate-refs script, split of
+   the slowest worldlab/cardinal/sim tests, shared build cache, shared token and required-template lists that do not conflict
+   (one name per line is done); start when fewer than 6 agents are running.
+
+10. Owner instruction of 2026-10-10: once the current wave is integrated, the integrator itself gets the failing tests passing:
+   `a2-release` `declared_template_alias_records_target_bytes_and_rejects_retargeting` (workspace-prefix error in
+   `tools/engine_identity.rs`), the worldlab bin test `a_floors_fall_is_stored_at_its_exact_minute_and_checked_when_the_run_is_loaded`
+   (error text after the integrity changes), battlelab `every_crate_appears_in_both_layout_blocks` (Docs D fixes the blocks) and the
+   battlelab `morale-cascade` fast-check suite (54.7% rout after the leader is removed: decide whether the check or the world is
+   wrong, and report; do not tune the sim to pass).
+11. Owner instructions of 2026-10-10 (standing, they bind every lane):
+   (a) **No new lanes until the perf lanes (PERF, PERF-DEV) have finished and settled.**
+   (b) **Inline per-blow HP damage in battle prose is restored** (done on main: `dealt` phrase " for N slash damage", no gate in
+   `Hole::Damage`); the earlier rule that figures live only in the ledger/pills is withdrawn. Pills may repeat it.
+   (c) **No dropdowns in the report, as a rule.** Not for character sheets, not anywhere: no `<details>`/`<summary>`, no
+   click-to-expand sections. The reason is that a collapsed section looks compact and hides bloat; with everything visible, the
+   places that need better summarising show. A reference page measured 4,900 to 7,900 `<details>` elements (r1 9 MB, r3/r5
+   16 MB). Running lanes are told not to add any. A **NO-DROP lane** (after the perf lanes settle) removes every existing one
+   (`<details>` in 13 templates and in `crates/battle-text` step ledgers), restores the compact all-at-once sheet layout the owner
+   liked before, and then trims what the exposed content shows by summarising (not by hiding): measure page size and sheet
+   length before and after, and add a test that fails if the report emits a `<details>` element.
+12. **Owner instruction of 2026-10-10, supersedes the standing order to keep improving without end (item 1):** when the original
+   plan is done, stop. No further ideas, no own-initiative lanes, no extra reader/fix rounds after it. "Done" is: the phases
+   P0 to P7 of this document, plus the owner's own requests (items 9 to 11: docs cleanup, dev-loop lane, failing tests, inline
+   damage, no dropdowns). The remaining work is therefore: merge the running lanes; P1C, SIM-D and BT3 as the plan's own
+   items; the NO-DROP lane; Reader 3 as the plan's acceptance read; Docs F; the P7 audit. Items from the taste backlog and
+   the integrator's own initiatives that are not in the plan are dropped, not queued.
+
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
    Cardinal now checks but that still read stiffly ("broke their word to X on a place in a party").
@@ -1557,6 +1590,33 @@ All counts are grep counts on r3's dump (Reader 1's measure), before to after, f
 - Running: P3L2 (lives and ties), SIM-C (party-left, act objects, reasons for outing-broken/duel-refused/bribes), P5a (storylets
   as episode templates, steps 1-2). Next: refs `runs/ref19`, Reader 2, P5b, a lane for the id-keyed outing verdict wordings
   and the remaining Rust-built chapter/fact sentences.
+
+### Checkpoint 6: P3L2, SIM-C, P5a merged; Reader 2 read (2026-10-10, integrator)
+
+- **P3L2 lives and ties** (r3 library lines): 'broke faith with' 371 to 17; 'against the record' 193 to 0; 'It happened N times' 338 to 0;
+  'other turns as heavy' 187 to 0; the stray '?' 186 to 0 (it was the why button leaking into text dumps); highlights told with a
+  feeling 6.6% to 55%; lives lead with marriage, widowhood or a boss clear; tie specificity 0 to 8.6% (gate 80% still failed).
+- **SIM-C records** (formats SAVE 67, RUN 26): `party-left` carries `hunts` and `came-apart` (2,261 of 2,984 leavers had never
+  hunted or travelled with the party: the event is true, the telling was wrong); `saved`, `heir-named`, `duel-refused` record what
+  they were about; `bribe-*`, `duel-refused`, `outing-broken` record explicit evidence. Three-seed batches: no gameplay metric
+  moved. New fields are `unsaid` until a telling lane words them (L2D does).
+- **P5a storylets as episode templates** (STORY_FORMAT 7): the episode layer, cards, tiers, `worldlab stories --cards --cut`; four
+  storylets migrated (theft-exposed, vow-broken-and-found-out, the-call-that-held, the-duel-that-kept-being-called); tier A to C
+  cards wired into the Meanwhile page only. Reach of matches to a surface is flat (74 of 432 to 75 of 438 on r1): the page's 12 lines
+  and the life sheet are the bottleneck, which P5b addresses by making cards the chapters.
+- **Reader 2** (`docs/story-reading/reader-2.md`, r3 plus r1/r5 fronts): 45 items: 13 keep reading, 19 skim, 13 stop (reader 1: 9/23/13).
+  Of reader 1's 25 defects: 11 fixed, 13 partly, 1 unchanged, 0 worse; 18 new defects found. Not specific to r3. Worst remaining:
+  field boss called the floor's lord and a solo kill 'the company'; the two solo boss kills told with no why or feeling; every
+  death 'Why' restating the death; one accusation sentence and quote everywhere (58 lines); thefts always 20 col (a sim finding);
+  three epitaph templates; bookkeeping tails; a false cause of death in a life; time running backwards in a date;
+  'Under Cardinal's witness' 2,353 times. Retell test 7 of 10 (target 8).
+- Wave 4 launched from it: P5b (cards as chapters, horizon/lapsed/open, bind-pair; accusations, callbacks, solo-boss why),
+  L2D (sentences: field boss naming, epitaphs, time order, witness, mood labels, vague referents, expeditions headings,
+  wording of SIM-C's new fields), P3L3 (lives, ties, death sheet: false cause of death, bookkeeping tails, the 'Why' row from the
+  digest, score ledger, labels, companies, tie labels, orphaned small wonders). Still running from wave 3: PERF, W-RUST.
+  Queued: P1C (layout: chips that repeat or contradict, outings as ledgers, Overview and Records, small-wonder links);
+  SIM-D (the owner-approved scored theft-target experiment C8 and the constant 20 col take, judged by a three-seed batch compare,
+  no rate limit without the owner's word); BT3 (remaining battle defects from reader 2 section 1.6); Reader 3.
 
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before

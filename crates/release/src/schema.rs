@@ -3,10 +3,10 @@ use crate::ReleaseError;
 
 pub const RELEASE_FORMAT: u32 = 1;
 pub const BUILD_INPUTS_FORMAT: u32 = 1;
-pub const EFFECTIVE_CALIBRATION_FORMAT: u32 = 1;
+pub const EFFECTIVE_CALIBRATION_FORMAT: u32 = 2;
 pub const DEVELOPMENT_VARIANT_FORMAT: u32 = 1;
 pub const ENGINE_CONTRACT_VERSION: u32 = 1;
-pub const TIME_CONTRACT: &str = "checked-u32-minutes-v1";
+pub const TIME_CONTRACT: &str = "checked-u32-minutes-subminute-millis-v2";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Digest([u8; 32]);
@@ -222,6 +222,20 @@ impl BuildInputs {
     }
 }
 
+fn framed_profile_digest(canonical:&[u8]) -> Digest {
+    let mut bytes=b"a2-calibration-profile-v1\0".to_vec();
+    bytes.extend_from_slice(&u64::try_from(canonical.len()).expect("bounded profile length fits").to_le_bytes());
+    bytes.extend_from_slice(canonical);Digest::of(&bytes)
+}
+/// Complete profiles and retained candidate proposals share one profile identity
+/// domain so a valid exported candidate has the same identity when compiled.
+pub fn calibration_profile_digest(profile:&a2_base::calibration::profile::CalibrationProfile) -> Result<Digest,ReleaseError> {
+    Ok(framed_profile_digest(&crate::canonical_json(profile)?))
+}
+pub fn calibration_proposal_digest(profile:&serde_json::Value) -> Result<Digest,ReleaseError> {
+    Ok(framed_profile_digest(&crate::canonical_json(profile)?))
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EffectiveCalibration {
@@ -229,6 +243,8 @@ pub struct EffectiveCalibration {
     pub calibration_digest: Digest,
     pub calibration_identity_hex: String,
     pub calibration_description: String,
+    pub profile: a2_base::calibration::profile::CalibrationProfile,
+    pub profile_digest: Digest,
     pub world_fingerprint: Digest,
     pub battle_fingerprint: Digest,
     pub players: u16,
@@ -237,12 +253,16 @@ pub struct EffectiveCalibration {
 impl EffectiveCalibration {
     pub fn new(calibration: &a2_base::calibration::Calibration, packs: &crate::LoadedPacks) -> Self {
         let bytes = calibration.identity_bytes();
-        Self { format: EFFECTIVE_CALIBRATION_FORMAT, calibration_digest: Digest::of(&bytes), calibration_identity_hex: hex(&bytes), calibration_description: format!("{calibration:#?}"), world_fingerprint: Digest::from(packs.content().fingerprint()), battle_fingerprint: Digest::from(packs.battle().fingerprint()), players: packs.content().population.count, floors: packs.content().floors.iter().map(|floor| floor.number).collect() }
+        let profile=a2_base::calibration::profile::CalibrationProfile {format:a2_base::calibration::profile::CalibrationProfile::FORMAT,parent_digest:None,controls:calibration.into()};
+        let profile_digest=calibration_profile_digest(&profile).expect("complete integer profile is canonical JSON");
+        Self { format: EFFECTIVE_CALIBRATION_FORMAT, profile, profile_digest, calibration_digest: Digest::of(&bytes), calibration_identity_hex: hex(&bytes), calibration_description: format!("{calibration:#?}"), world_fingerprint: Digest::from(packs.content().fingerprint()), battle_fingerprint: Digest::from(packs.battle().fingerprint()), players: packs.content().population.count, floors: packs.content().floors.iter().map(|floor| floor.number).collect() }
     }
     pub(crate) fn validate(&self) -> Result<(), ReleaseError> {
         if self.format != EFFECTIVE_CALIBRATION_FORMAT { return Err(ReleaseError::UnsupportedPackFormat { role: PayloadRole::EffectiveCalibration, expected: EFFECTIVE_CALIBRATION_FORMAT, observed: self.format }); }
         if self.calibration_description.trim().is_empty() { return Err(ReleaseError::InvalidManifest { message: "calibration description is empty".into() }); }
         if self.calibration_description.len() as u64 > crate::MAX_JSON_PAYLOAD_BYTES { return Err(ReleaseError::InputLimitExceeded { role: Some(PayloadRole::EffectiveCalibration), limit: crate::MAX_JSON_PAYLOAD_BYTES }); }
+        if self.profile.format!=a2_base::calibration::profile::CalibrationProfile::FORMAT || self.profile.parent_digest.as_ref().is_some_and(|digest|digest.len()!=64||!digest.bytes().all(|byte|byte.is_ascii_digit()||(b'a'..=b'f').contains(&byte))) { return Err(ReleaseError::InvalidManifest {message:"invalid complete calibration profile envelope".into()}); }
+        if calibration_profile_digest(&self.profile)?!=self.profile_digest || Digest::of(&self.profile.borrowed().identity_bytes())!=self.calibration_digest { return Err(ReleaseError::InvalidManifest {message:"complete calibration profile disagrees with its identities".into()}); }
         let text = self.calibration_identity_hex.as_bytes();
         if text.len()%2 != 0 || text.is_empty() || !text.iter().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(byte)) { return Err(ReleaseError::InvalidManifest { message: "calibration identity is not canonical hex".into() }); }
         let nibble = |byte:u8| if byte <= b'9' { byte-b'0' } else { byte-b'a'+10 };

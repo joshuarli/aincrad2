@@ -88,7 +88,7 @@ impl Ctx<'_> {
         if remedy.kind.sickens() && let Some(sick)=rules.draught_sick {
             let def=&content.conditions[sick.index()];
             lines.push(line(Tone::Loss,Prose::new("+").then(self.the(Term::Condition(sick))).say(format!(" ({} minutes)",def.lasts_minutes))));
-            lines.push(line(Tone::Loss,Prose::new(format!("-{}% from other draughts meanwhile",100-rules.sick_share/10))));
+            lines.push(line(Tone::Loss,Prose::new(self.say_plain("effect-line-from-other-draughts-meanwhile",&[("{sick_share}",(100-rules.sick_share/10).to_string())]))));
         }
         lines
     }
