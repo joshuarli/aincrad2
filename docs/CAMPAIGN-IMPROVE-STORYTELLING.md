@@ -1532,6 +1532,32 @@ state only turning points, drop per-blow figures from prose (keep the wound clas
 - Known failing tests on main: `a2-release` template-alias and the worldlab bin test about a floor's fall are from the
   owner's upstream work; the rest pass (cardinal 235, content 88, analysis 209, worldlab lib 276).
 
+### Checkpoint 5: wave 3 merged: BT2, L2C, P1B, P2B (2026-10-10, integrator)
+
+All counts are grep counts on r3's dump (Reader 1's measure), before to after, from the lane reports.
+- **BT2 (battle, real fights)**: 21 fight sheets of r3: prose lines 872 to 414; 'between blows' 232 to 0; 'in working order'
+  33 to 0; 'A comeback:' headlines 5 to 0; no per-blow figures in prose. `battlelab measure` zero findings; boss 34 lines,
+  3v3 about 22, boar 5.5. Open: one two-boss rout 46 lines, a death can be told twice when winners are named, utility
+  ability names ('pull at a draught').
+- **L2C (sentences)**: 'faced Y with it' 0 (now names the charge); 'it took them' 0 (killed / unhurt / scratch / hurt);
+  'worth the walk' 0 (finds named); 'cost N HP' 0; field bosses no longer 'the lord of the floor'; 'what was theirs' 0, 'moved
+  out while others stayed' 0. Death, refusal, mercy, fortune are worded from recorded features; a Cardinal test now fails if
+  a kind is worded by event number. `Words.variants`/`sentence_for` are dead code (removal needs a TELLING_FORMAT bump).
+- **P1B (skeleton, nav, layout)**: one skeleton (`report/skeleton.rs`) for player, item, creature, boss, place, lot sheets; start
+  block and key per tab; default tab = the unfinished floor; search kind chips; folds at 52 rem; print; 153 sheet sentences
+  moved to the pack (`sheets-skeleton.kdl`, now required templates). Page size +0.3% over P1A. Headless Chrome at 390 px:
+  no horizontal scroll, no JS errors (print and the Playwright test file unverified).
+- **P2B (fold, lead with the turn)**: 'broke under strain' chapter lines 22 to 1; 'bared a new blade' 11 to 0; 'stood beside'
+  false lines 0; raid lists one line per boss; mourner walls exclude the dead within the hour and name the widow; spouse on
+  the death line; joins use SIM-B's recorded edges (bridged share: grief 89% to 0, wake-kept 60% to 0, home-inherited 100%
+  to 0, fidelity-breached 100% to 81%); read-side wound-cause guess removed.
+- Tests on main after the merges: cardinal 222, battle-text 42, analysis 236, worldlab lib 284, content 88 pass. Known failures
+  unchanged: `a2-release` template-alias test, worldlab bin floor-fall storage test (owner's upstream work), battlelab layout
+  and morale-cascade suites.
+- Running: P3L2 (lives and ties), SIM-C (party-left, act objects, reasons for outing-broken/duel-refused/bribes), P5a (storylets
+  as episode templates, steps 1-2). Next: refs `runs/ref19`, Reader 2, P5b, a lane for the id-keyed outing verdict wordings
+  and the remaining Rust-built chapter/fact sentences.
+
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before
 and after, the acceptance register with evidence, every unmet gate, and anything the owner must decide.)
