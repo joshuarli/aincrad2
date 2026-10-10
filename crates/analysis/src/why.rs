@@ -371,7 +371,7 @@ mod tests {
             let Life::Dead {at,event}=player.life else {assert!(story.is_none());continue;};
             let story=story.expect("the dead have a story");
             assert_eq!((story.at,story.event,story.place),(at,event,world.chronicle[event.index()].location));
-            assert_eq!(usize::from(story.monster.is_some())+usize::from(story.boss.is_some())+usize::from(story.of.is_some()),1,"a death is of a creature, of a boss or of what an event tells");
+            assert_eq!(usize::from(story.monster.is_some())+usize::from(story.boss.is_some())+usize::from(story.of.is_some()),1,"a death is of a creature, of a boss or of what an event tells: {} at {:?}",content.chronicle_kinds[world.chronicle[event.index()].kind.index()].name,world.chronicle[event.index()].time);
             if let Some((arrived,arrival))=story.arrived {assert!(arrived<=at&&world.chronicle[arrival.index()].location==story.place);}
             assert!(story.arrived.is_none()||story.on_the_way_from.is_none(),"they had come to the place or were on the way to it");
             if let Some(from)=story.on_the_way_from {assert!(from!=story.place&&player.map.been(from));}

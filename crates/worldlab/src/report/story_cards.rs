@@ -45,9 +45,24 @@ fn shown(card:&Card)->Vec<EventId> {
     events
 }
 
+/// How the lord fell, when the card is the story of a march that took one: the fall the card rests on, as the fight records it.
+fn fall_of<'a>(tab:&'a Tab,card:&Card)->Option<&'a a2_analysis::episodes::Fall> {
+    tab.told.falls.iter().find(|fall|card.events.contains(&fall.event))
+}
+
+/// A card's lead. The card of a march that took a lord is led by how the fight ended, not by the card's own account of the march: the
+/// card knows only who led and who went in, so it would credit the leader with a kill that was another's, or a dead man's. The fight
+/// records who struck the last blow, who fell and who ran, and the lead says it.
+fn lead_of(tab:&Tab,card:&Card)->String {
+    match fall_of(tab,card) {
+        Some(fall)=>super::told::fall_said(&tab.saved,fall),
+        None=>tokens(&card.lead),
+    }
+}
+
 /// A card's lead and dek as one passage.
-fn passage(card:&Card)->String {
-    let mut text=tokens(&card.lead);
+fn passage(tab:&Tab,card:&Card)->String {
+    let mut text=lead_of(tab,card);
     if let Some(dek)=&card.dek {let dek=tokens(dek);if !dek.is_empty() {text.push(' ');text.push_str(&dek);}}
     text
 }
@@ -83,12 +98,19 @@ pub(super) fn chapter(tab:&Tab,card:&Card,title:String,elsewhere:&HashMap<EventI
     let (first,last)=(days.clone().min().unwrap_or(0),days.max().unwrap_or(0));
     let when=if first==last {fill(tab,"thread-days-one",&[("{day}",first.to_string())])} else {fill(tab,"thread-days",&[("{first}",first.to_string()),("{last}",last.to_string())])};
     chapter.add(fill(tab,"thread-meta",&[("{where}",place),("{when}",when),("{cast}",roster(&world.telling,card.principals.len(),|at|ptok(card.principals[at])))]),[card.core]);
-    // The beats another chapter tells are a link to it.
-    let beats:Vec<&a2_analysis::cards::CardBeat>=card.beats.iter().filter(|beat|!elsewhere.contains_key(&beat.event)).collect();
+    // The beats another chapter tells are a link to it. The clear and the last blow are told in the lead, with the spoils, so that the
+    // kill comes first and once.
+    let in_the_lead:Vec<EventId>=fall_of(tab,card).into_iter().flat_map(|fall|std::iter::once(fall.event).chain(fall.struck.map(|(_,id)|id))).collect();
+    // A widowing is the death told again: the lead says whom was lost and the death's own line says how, and the marriage is the card's
+    // reason. A card that holds the death does not hold the widowing as a line of its own.
+    let kind_of=|event:EventId|saved.content.runtime.chronicle_name(world.chronicle[event.index()].kind);
+    let holds_the_death=card.beats.iter().any(|beat|kind_of(beat.event)==Some(a2_content::runtime::ChronicleName::Death));
+    let beats:Vec<&a2_analysis::cards::CardBeat>=card.beats.iter()
+        .filter(|beat|!elsewhere.contains_key(&beat.event)&&!in_the_lead.contains(&beat.event)&&!(holds_the_death&&kind_of(beat.event)==Some(a2_content::runtime::ChronicleName::Widowed))).collect();
     let linked=card.beats.iter().find_map(|beat|elsewhere.get(&beat.event));
     let lead=match linked {
-        Some((at,title))=>fill(tab,"front-linked",&[("{sentence}",tokens(&card.lead)),("{link}",htok(*at,title))]),
-        None=>tokens(&card.lead),
+        Some((at,title))=>fill(tab,"front-linked",&[("{sentence}",lead_of(tab,card)),("{link}",htok(*at,title))]),
+        None=>lead_of(tab,card),
     };
     chapter.add(lead,[card.core]);
     if let Some(dek)=&card.dek {let dek=tokens(dek);if !dek.is_empty() {chapter.add(dek,[card.core]);}}
@@ -127,7 +149,7 @@ pub(super) struct Lead {pub(super) text:String,pub(super) evidence:Vec<EventId>,
 pub(super) fn leads(tab:&Tab,ranked:&Ranked,cards:&[&Card],titles:&[String])->Vec<Lead> {
     let led=ranked.tier(Tier::A).count().min(cards.len());
     cards.iter().zip(titles).enumerate().map(|(at,(card,title))|Lead {
-        text:fill(tab,"front-linked",&[("{sentence}",passage(card)),("{link}",htok(2+at,title))]),
+        text:fill(tab,"front-linked",&[("{sentence}",passage(tab,card)),("{link}",htok(2+at,title))]),
         evidence:shown(card),
         events:card.events.iter().copied().collect(),
         tier_a:at<led,
@@ -136,13 +158,13 @@ pub(super) fn leads(tab:&Tab,ranked:&Ranked,cards:&[&Card],titles:&[String])->Ve
 
 /// The cards of tier C, and those of tiers A and B there was no room to make chapters of, a line each: the lead and the dek, resting on the
 /// events the card rests on, worth its score.
-pub(super) fn lines(ranked:&Ranked,chapters:usize)->Vec<Story> {
+pub(super) fn lines(tab:&Tab,ranked:&Ranked,chapters:usize)->Vec<Story> {
     ranked.tier(Tier::A).chain(ranked.tier(Tier::B)).skip(chapters).chain(ranked.tier(Tier::C)).map(|card|{
         // The events the lines stand on come first, since a line offers chips for the first few of its evidence; the rest are claimed with them.
         let mut evidence=shown(card);
         let seen:HashSet<EventId>=evidence.iter().copied().collect();
         evidence.extend(card.events.iter().copied().filter(|event|!seen.contains(event)));
-        Story {text:passage(card),evidence,weight:card.score.total}
+        Story {text:passage(tab,card),evidence,weight:card.score.total}
     }).collect()
 }
 

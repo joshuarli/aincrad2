@@ -53,6 +53,7 @@ pub fn retelling<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelli
         "fortune" => fortune(world, event),
         "grief" => grief(world, event),
         "group-left" => departed_in_death(world, event),
+        "guild-pact-made" => pact_made(world, event),
         "accused" => accused(world, event),
         "stole" => stole(world, event),
         "caught-stealing" => caught_stealing(world, event),
@@ -350,6 +351,19 @@ fn grief<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> 
         (false, Tie::Other) => return None,
     };
     Some(Retelling { template: template(world, name)?, tokens: vec![("mourner", person(*mourner)), ("deceased", person(*deceased))] })
+}
+
+/// A pact is between two companies. The record holds the one it was made for and, as its detail, the other; the kind's own sentence has
+/// no way to name a company from a number, so a reading with the record says both.
+fn pact_made<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
+    let member = event.actors.first()?;
+    let group = |raw: i32| u32::try_from(raw).ok().filter(|group| (*group as usize) < world.groups.len()).map(GroupId);
+    let (company, other_company) = (group(event.value)?, group(event.second?)?);
+    let mut tokens = vec![("member", person(*member)), ("company", Named::Band(company)), ("detail", Named::Band(other_company))];
+    match event.actors.get(1) {
+        Some(other) => { tokens.push(("other", person(*other))); Some(Retelling { template: template(world, "guild-pact-between")?, tokens }) }
+        None => Some(Retelling { template: template(world, "guild-pact-between-alone")?, tokens }),
+    }
 }
 
 /// A band's member who died is not told as one who left it.
@@ -655,6 +669,18 @@ mod tests {
         assert!(told.contains("died") && !told.contains("left"), "{told}");
         let told = crate::history::sentence(world, &left(0), &[]);
         assert!(told.contains("left"), "{told}");
+    }
+
+    #[test]
+    fn a_pact_is_told_between_the_two_companies_it_joins() {
+        let (content, world) = crate::test_run::twelve_days();
+        assert!(world.groups.len() >= 2, "twelve days of a hundred people found more than one band");
+        let (made_for, other) = (world.groups[0].title(&content.bands), world.groups[1].title(&content.bands));
+        let pact = |actors: &[u32]| recorded(content, 0, 10, "guild-pact-made", actors, 0, Some(1));
+        let told = crate::history::sentence(world, &pact(&[1, 2]), &[]);
+        assert!(told.contains(&format!("made a pact between {made_for} and {other}")), "{told}");
+        let alone = crate::history::sentence(world, &pact(&[1]), &[]);
+        assert!(alone.contains(&format!("made a pact between {made_for} and {other}")), "{alone}");
     }
 
     fn marriage(world: &mut World, first: u32, second: u32, began: u32) {

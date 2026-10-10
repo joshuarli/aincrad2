@@ -388,3 +388,110 @@ fn a_fact_about_the_people_in_a_story_is_background_and_never_offered_as_the_rea
     assert!(said.iter().any(|line|*line==format!("Background {accuser} and {accused} had been married since day 30.")),"{said:?}");
     assert!(!said.iter().any(|line|line.starts_with("Why ")&&line.contains("married since")),"{said:?}");
 }
+/// A march on the floor's lord that a leader led and fell in, another struck the last blow of and a third ran from; the clear cites the door.
+fn a_lord_felled_by_another_than_the_one_who_led()->SavedRun {
+    let mut saved=recorded(&[("boss-attempt",&[1,2,3],at(5,9,0)),("death",&[1],at(5,9,20)),("flight",&[3],at(5,9,25)),("last-attack",&[2],at(5,9,30)),("boss-cleared",&[1,2,3],at(5,9,31))]);
+    // The clear stands on the door that was stepped through, which is what makes the march a story of the story pack.
+    saved.world.chronicle[4].reasons=vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(EventId(0)),weight:100}];
+    // The run ends in the minute the floor falls, which is where a run stored at a floor's completion stands.
+    saved.world.time=saved.world.chronicle[4].time;
+    // The last blow takes a piece from the lord.
+    saved.world.chronicle[3].item=saved.world.players[0].weapon;
+    recognise_again(&mut saved);
+    saved
+}
+
+#[test]
+fn a_march_whose_leader_fell_is_told_from_the_one_who_struck_the_last_blow_on_every_surface() {
+    let saved=a_lord_felled_by_another_than_the_one_who_led();
+    let told=chaptered(&saved);
+    let (leader,striker,runner)=(name(&saved,1),name(&saved,2),name(&saved,3));
+    let march=told.iter().find(|chapter|plainly(&saved,&chapter.title)==format!("{leader}'s march on Illfang the Kobold Lord")).unwrap_or_else(||panic!("the march is a chapter: {:?}",told.iter().map(|chapter|&chapter.title).collect::<Vec<_>>()));
+    let front=told.iter().find(|chapter|chapter.title=="The front page").expect("a fall makes a front page");
+    for chapter in [march,front] {
+        let said=lines(&saved,chapter);
+        assert!(said.iter().all(|line|!line.contains(&format!("{leader} brought down"))),"the leader did not bring it down: {said:?}");
+        let credit=said.iter().find(|line|line.contains("brought down")).unwrap_or_else(||panic!("the fall is told: {said:?}"));
+        assert!(credit.starts_with(&format!("{striker} struck the last blow")),"{credit}");
+        assert!(credit.contains(&format!("{leader} fell in the room"))&&credit.contains(&format!("{runner} ran")),"who led, who died and who ran are said apart from who struck: {credit}");
+    }
+    // The kill is told once and first: the spoils and the fall are not lines of their own after it.
+    let said=lines(&saved,march);
+    assert_eq!(said.iter().filter(|line|line.contains("last blow")).count(),1,"{said:?}");
+}
+
+#[test]
+fn a_death_is_told_once_where_a_story_holds_it_and_its_widowing_is_not_a_second_telling() {
+    let mut saved=recorded(&[("affair-accused",&[1,2,3],at(38,9,0)),("death",&[2],at(39,6,0)),("widowed",&[1,2],at(39,6,1))]);
+    saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(1),second_spouse:PlayerId(2),began:at(30,9,0),ended:None});
+    saved.world.chronicle[2].reasons=vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(EventId(1)),weight:100}];
+    recognise_again(&mut saved);
+    // The story as a run tells it when the accused's death has no chapter of its own (a run tells only its few best deaths in full).
+    let tab=tabs(&saved).pop().unwrap();
+    let ranked=super::super::story_cards::ranked(&tab);
+    let card=ranked.placed.iter().map(|placed|&placed.card).find(|card|card.storylet=="accused-then-lost").expect("the story is recognised");
+    let story=super::super::story_cards::chapter(&tab,card,"The charge".into(),&hashbrown::HashMap::new());
+    let said=lines(&saved,&story);
+    assert!(said.iter().any(|line|line.contains(" killed ")||line.contains(" fell to ")||line.contains(" died ")),"the story holds the death: {said:?}");
+    assert!(said.iter().all(|line|!line.contains("widowed")),"the loss is told by the lead and the death, not a third time: {said:?}");
+}
+
+#[test]
+fn the_gazette_tells_what_befell_the_same_two_on_the_day_after_as_one_item_with_the_first() {
+    // A pair married one day and the next one of them broke the vow with someone else: one item of the town, the second told after the first.
+    let mut saved=recorded(&[("wedding",&[1,2],at(38,9,0)),("fidelity-breached",&[1,3],at(39,9,0)),("fidelity-breached",&[4,5],at(40,10,0))]);
+    saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(1),second_spouse:PlayerId(2),began:at(38,9,0),ended:None});
+    saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(1),first_spouse:PlayerId(4),second_spouse:PlayerId(0),began:at(20,9,0),ended:None});
+    saved.world.chronicle[2].value=1;
+    saved.world.time=at(41,0,0);
+    let tab=tabs(&saved).pop().unwrap();
+    let nothing_told=super::super::threads::Claimed {events:Default::default(),places:Vec::new()};
+    let gazette=super::super::threads::gazette(&tab,&nothing_told).expect("the last days held talk");
+    let said=lines(&saved,&gazette);
+    let (spouse,other)=(name(&saved,2),name(&saved,5));
+    let first=said.iter().find(|line|line.contains(&format!("married"))).unwrap_or_else(||panic!("the wedding is told: {said:?}"));
+    assert!(first.contains(&format!("The next day, {} was unfaithful to {spouse}",name(&saved,1))),"the breach follows the wedding of the same two: {first}");
+    let strangers=said.iter().find(|line|line.contains(&other)).unwrap_or_else(||panic!("the other breach is told: {said:?}"));
+    assert!(!strangers.contains("The next day"),"a breach by people who were not just married is another item: {strangers}");
+}
+
+#[test]
+fn the_gazette_does_not_make_a_pair_of_a_company_and_two_of_its_members() {
+    // Five mustered for a raid on one day, and on the next two of them, who are married, one broke the vow: no pair's item.
+    let mut saved=recorded(&[("raid-formed",&[1,2,3,4,5],at(38,9,0)),("fidelity-breached",&[1,3],at(39,9,0))]);
+    saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(1),second_spouse:PlayerId(2),began:at(30,9,0),ended:None});
+    saved.world.time=at(41,0,0);
+    let tab=tabs(&saved).pop().unwrap();
+    let nothing_told=super::super::threads::Claimed {events:Default::default(),places:Vec::new()};
+    let said=lines(&saved,&super::super::threads::gazette(&tab,&nothing_told).expect("the last days held talk"));
+    assert!(said.iter().all(|line|!line.contains("The next day")),"a muster of five is not one of a pair: {said:?}");
+    assert!(said.iter().any(|line|line.contains("was unfaithful to")),"the breach is told on its own day: {said:?}");
+}
+
+#[test]
+fn what_the_death_cites_as_how_it_came_is_not_counted_again_among_the_other_things_of_the_scene() {
+    // The trap that killed them is the way they died; the death's own line says it.
+    let mut saved=recorded(&[("trap-sprung",&[1],at(5,9,0)),("death",&[1],at(5,9,0)),("near-death",&[1],at(5,9,10))]);
+    saved.world.chronicle[1].reasons=vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(EventId(0)),weight:100}];
+    let told=chaptered(&saved);
+    let grave=told.iter().find(|chapter|plainly(&saved,&chapter.title)==format!("The loss of {}",name(&saved,1))).expect("a death is a chapter");
+    let said=lines(&saved,grave);
+    let trap=said.iter().filter(|line|line.contains("did not see the")).count();
+    assert_eq!(trap,1,"the trap is the death, told once: {said:?}");
+    assert!(said.iter().any(|line|line.starts_with("One other thing")),"the trap is not counted among the other things the scene holds, the near-death is: {said:?}");
+}
+
+#[test]
+fn the_front_page_tells_an_affair_once_when_both_spouses_broke_the_vow_and_leaves_out_thefts_nobody_answered() {
+    // Persons 1 and 2 are married and each broke the vow with person 3, days apart; person 4 stole twice and was never named for it.
+    let mut saved=recorded(&[("fidelity-breached",&[1,3],at(20,9,0)),("fidelity-breached",&[2,3],at(22,9,0)),("stole",&[4],at(3,9,0)),("stole",&[4],at(4,9,0)),("nerve-strained",&[4],at(4,9,5))]);
+    saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(1),second_spouse:PlayerId(2),began:at(10,9,0),ended:None});
+    let told=chaptered(&saved);
+    let front=told.iter().find(|chapter|chapter.title=="The front page").expect("an affair makes a front page");
+    let said=lines(&saved,front);
+    let (first,second,lover)=(name(&saved,1),name(&saved,2),name(&saved,3));
+    let both:Vec<&String>=said.iter().filter(|line|line.contains("each unfaithful to the other")).collect();
+    assert_eq!(both.len(),1,"one affair, one telling: {said:?}");
+    assert!(both[0].contains(&first)&&both[0].contains(&second)&&both[0].contains(&format!("both with {lover}")),"{}",both[0]);
+    assert!(said.iter().all(|line|!line.contains("was unfaithful to")&&!line.contains("stole")),"neither half of the affair nor an unanswered theft is a line of its own: {said:?}");
+}
