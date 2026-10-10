@@ -2138,7 +2138,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert!(unlinked(later).contains("<p class=\"lede\">")&&unlinked(later).contains(", died on day 7")&&unlinked(later).contains(": #4,")&&later.contains("<p class=\"asof\">Told so far: day 9, "),"{later}");
     // A life story is the life so far, to the end of the run.
     let winner=unlinked(entry_in(&html,"floor-2","p0"));
-    let helped=|page:&str|["Went in with the company that brought down ","Was among the company that brought down ","Went through the door on floor "].iter().map(|words|page.matches(words).count()).sum::<usize>();
+    let helped=|page:&str|["Went in with the company that brought down ","Brought down "].iter().map(|words|page.matches(words).count()).sum::<usize>();
     assert_eq!(helped(&winner),2);
     assert_eq!((unlinked(then).matches("Survived until").count(),unlinked(later).matches("Survived until").count()),(0,0),"a floor's fall is no line of a life it did not touch");
     // What reads the same in both tabs is stored once and serves both: a rule, a creature, the fight kept before either fall.
