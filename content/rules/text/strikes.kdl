@@ -713,18 +713,16 @@ phrase "sweep-struck" when="finisher=true killed=false" {
 
 // ── what a blow took, and what it left ───────────────────────────────────────────
 // `{damage}` is what a blow left behind, set straight after the words that tell where it
-// landed: the wound it made and the states it put on whoever it struck (`left`), or nothing
-// at all when it left neither. Every blow's figure is in the ledger beside its sentence, so
-// the sentence quotes one (`dealt`) only for the blow that ended a side's leader; it says
-// how that blow came out (`{degree}`: grazing, precise) and the guard it came through
-// (`{ward}`) unless the strike's own wording already has. A blow that fells someone says
-// nothing of what it left.
+// landed: the figure it took (`dealt`), then the wound it made and the states it put on
+// whoever it struck (`left`). The figure says how the blow came out (`{degree}`: grazing,
+// precise) and the guard it came through (`{ward}`). A blow that fells someone says nothing
+// of what it left.
 
 phrase "dealt" {
-    text ", {amount} {channel} damage"
-    text ", a {degree} {amount} {channel} damage"
-    text ", {amount} {channel} damage through {victim.their} {ward}"
-    text ", a {degree} {amount} {channel} damage through {victim.their} {ward}"
+    text " for {amount} {channel} damage"
+    text " for a {degree} {amount} {channel} damage"
+    text " for {amount} {channel} damage through {victim.their} {ward}"
+    text " for a {degree} {amount} {channel} damage through {victim.their} {ward}"
 }
 
 phrase "left" {

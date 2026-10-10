@@ -1473,6 +1473,17 @@ history, commit on `main` only after the merged tree compiles and its focused te
    (error text after the integrity changes), battlelab `every_crate_appears_in_both_layout_blocks` (Docs D fixes the blocks) and the
    battlelab `morale-cascade` fast-check suite (54.7% rout after the leader is removed: decide whether the check or the world is
    wrong, and report; do not tune the sim to pass).
+11. Owner instructions of 2026-10-10 (standing, they bind every lane):
+   (a) **No new lanes until the perf lanes (PERF, PERF-DEV) have finished and settled.**
+   (b) **Inline per-blow HP damage in battle prose is restored** (done on main: `dealt` phrase " for N slash damage", no gate in
+   `Hole::Damage`); the earlier rule that figures live only in the ledger/pills is withdrawn. Pills may repeat it.
+   (c) **No dropdowns in the report, as a rule.** Not for character sheets, not anywhere: no `<details>`/`<summary>`, no
+   click-to-expand sections. The reason is that a collapsed section looks compact and hides bloat; with everything visible, the
+   places that need better summarising show. A reference page measured 4,900 to 7,900 `<details>` elements (r1 9 MB, r3/r5
+   16 MB). Running lanes are told not to add any. A **NO-DROP lane** (after the perf lanes settle) removes every existing one
+   (`<details>` in 13 templates and in `crates/battle-text` step ledgers), restores the compact all-at-once sheet layout the owner
+   liked before, and then trims what the exposed content shows by summarising (not by hiding): measure page size and sheet
+   length before and after, and add a test that fails if the report emits a `<details>` element.
 
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that

@@ -284,7 +284,7 @@ recorded, known counts.
   vitality, `{ability}` exactly when its technique stands above basic (BATTLE.md §4.13). Each clause
   key (`dealt left spent sweep outcome`) needs an unconditional wording for every
   combination of the holes it owes. Cardinal checks all of it.
-- Prose never gives a gauge's figures; the sheet's ledger does. `battlelab measure
+- A blow's sentence quotes the damage it took (`dealt`); other gauge figures belong to the sheet's ledger. `battlelab measure
   --detail` names what a telling gets wrong, with the phrase behind it.
 
 **Functional wording.** A wording that asserts a loss must declare it and the moment must
