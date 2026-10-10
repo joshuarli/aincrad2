@@ -3,9 +3,9 @@ pack "text"
 // How much each kind of event matters (0..=1000), and where a moment gets its own line.
 // A beat weighs as its heaviest event plus an eighth of the rest.
 
-settings line-threshold=100 promote-threshold=600
+settings line-threshold=330 promote-threshold=600
 
-weight "battle-started" 150
+weight "battle-started" 400
 weight "action-intent-observed" 10
 weight "action-started" 20
 weight "action-interrupted" 450
@@ -22,11 +22,11 @@ weight "part-severed" 900
 weight "item-dropped" 600
 weight "status-applied" 200
 weight "status-expired" 30
-weight "gauge-changed" 150
+weight "gauge-changed" 30
 weight "morale-state-changed" 450
-weight "moved" 120
+weight "moved" 60
 weight "intercepted" 650
-weight "speech-act" 300
+weight "speech-act" 350
 weight "downed" 800
 weight "stabilized" 700
 weight "died" 1000
@@ -61,6 +61,6 @@ weight "entered-hurt" 320
 weight "opening" 600
 weight "first-move" 50
 weight "deed" 400
-weight "tide-changed" 100
+weight "tide-changed" 40
 
-weight "second-wind" 300
+weight "second-wind" 360

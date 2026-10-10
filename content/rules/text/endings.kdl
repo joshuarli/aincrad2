@@ -3,11 +3,14 @@ pack "text"
 // Openings, departures and how it ended.
 
 phrase "battle-started" {
-    text "It was {parties}."
+    text "{first-side} met {second-side}."
+    text "{first-side} came up against {second-side}."
+    text "{second-side} stood in the way of {first-side}."
 }
 phrase "battle-started" when="duel=true" {
     text "{parties} faced each other."
     text "{parties} squared off."
+    text "{first-side} and {second-side} closed to arm's length."
 }
 
 phrase "fled" {
@@ -15,24 +18,24 @@ phrase "fled" {
     text "{actor} turned and ran."
     text "{actor} got clear and did not look back."
     text "{actor} was gone from the fight, running."
-    text "{actor} found a gap and went through it at a run."
+    text "{actor} found a gap and went through at a run."
 }
 phrase "fled" when="species=great-wolf" {
     text "{actor} broke off and loped away, tail low."
     text "{actor} wheeled and was gone into the brush."
-    text "{actor} gave it up and ran for the trees."
+    text "{actor} gave the fight up and ran for the trees."
 }
 phrase "left" {
     text "{actor} was out of the fight."
 }
 phrase "caught" {
     text "{actor} tried to flee, but {by} caught {actor.them}."
-    text "{actor} made a break for it; {by} caught {actor.them}."
+    text "{actor} made a break for it, and {by} caught {actor.them}."
     text "{by} stopped {actor} from getting away."
 }
 phrase "caught" when="count-at-least=2" {
-    text "{actor} tried to flee again, but {by} caught {actor.them} again."
-    text "{actor} made another break for it; {by} caught {actor.them} again."
+    text "{actor} tried to flee again, and {by} caught {actor.them} again."
+    text "{actor} made another break for it, and {by} headed {actor.them} off again."
 }
 phrase "routed" {
     text "{actor}'s nerve broke."
@@ -55,13 +58,16 @@ phrase "mercy-shown" {
 phrase "intercepted" {
     text "{protector} stepped in front of {protected} and took what {attacker} had meant for {protected.them}."
     text "{protector} put {protector.themself} between {attacker} and {protected}."
+    text "{attacker}'s blow was meant for {protected}, and {protector} took it."
 }
+
+// Calls across the fight. A call with no particular words in the pack is left unsaid, since
+// "called out" tells no one anything; the ones with a purpose are told as what they were for.
 phrase "speech-act" {
     text "{actor} called out."
-    text "{actor} shouted to the others."
 }
 phrase "speech-act" when="ability=rally" {
-    text "{actor} shouted for the others to hold."
+    text "{actor} shouted for the line to hold."
     text "{actor}'s voice carried over the fight: stand, hold, together."
     text "\"With me!\" {actor} called, and meant it."
 }
@@ -74,13 +80,13 @@ phrase "speech-act" when="ability=taunt" {
 phrase "speech-act" when="ability=warning" {
     text "{actor} shouted a warning."
     text "\"Now! It's coming now!\" {actor} called."
-    text "{actor} had seen it start, and yelled for the others to look."
+    text "{actor} had seen the wind-up begin, and yelled for everyone to look."
     text "{actor}'s shout cut across the fight: watch that one."
 }
 phrase "speech-act" when="ability=call-out" {
     text "{actor} called out what {actor.they} knew of these."
     text "{actor} had fought this kind before, and said in a few words what to watch for."
-    text "\"I know these,\" {actor} called, and told the others how they came on."
+    text "\"I know these,\" {actor} called, and said what to watch for."
 }
 phrase "speech-act" when="ability=order" {
     text "{actor} pointed out {target}: that one, all of you."
@@ -88,10 +94,89 @@ phrase "speech-act" when="ability=order" {
     text "\"On {target}!\" {actor} called, and expected to be obeyed."
 }
 phrase "objective-met" {
-    text "It was decided."
+    text "The fight was decided."
 }
 phrase "side-resolved" {
     text "The fight was settled."
+}
+
+// ── the headline: what kind of fight, who was in it, how it ended and what it cost ──────────
+// `{outcome}` is worded by the `outcome` phrases below, from how the fight ended and whether
+// anyone died in it.
+
+phrase "fight-shape" {
+    text "{first-side} against {second-side}; {outcome}."
+}
+phrase "fight-shape" when="shape=rout" {
+    text "A rout: {first-side} against {second-side}; {outcome}."
+    text "{first-side} against {second-side}, and a rout before the end; {outcome}."
+}
+phrase "fight-shape" when="shape=ambush" {
+    text "An ambush: {first-side} against {second-side}; {outcome}."
+    text "{first-side} against {second-side}, caught out at the start; {outcome}."
+}
+phrase "fight-shape" when="shape=comeback" {
+    text "A comeback: {first-side} against {second-side}; {outcome}."
+    text "{first-side} against {second-side}, lost before it was won; {outcome}."
+}
+phrase "fight-shape" when="shape=collapse" {
+    text "A collapse: {first-side} against {second-side}; {outcome}."
+    text "{first-side} against {second-side}, well begun and badly ended; {outcome}."
+}
+phrase "fight-shape" when="shape=see-saw" {
+    text "A see-saw: {first-side} against {second-side}; {outcome}."
+    text "{first-side} against {second-side}, with the lead changing hands; {outcome}."
+}
+phrase "fight-shape" when="shape=grind" {
+    text "A grind: {first-side} against {second-side}; {outcome}."
+    text "{first-side} against {second-side}, slow and close; {outcome}."
+}
+phrase "fight-shape" when="shape=wire-to-wire" {
+    text "A one-sided fight: {first-side} against {second-side}; {outcome}."
+    text "{first-side} against {second-side}, led from the first blow; {outcome}."
+}
+
+phrase "outcome" {
+    text "{the-fallen} fell"
+}
+phrase "outcome" {
+    text "nobody fell"
+}
+phrase "outcome" when="ending=killed" {
+    text "{winners} won, and {the-fallen} fell"
+    text "{the-fallen} fell, and {winners} held the field"
+}
+phrase "outcome" when="ending=routed" {
+    text "{losers} broke and ran, and nobody fell"
+    text "{winners} held the field, and nobody fell"
+}
+phrase "outcome" when="ending=routed" {
+    text "{losers} broke and ran, and {the-fallen} fell"
+    text "{winners} held the field, and {the-fallen} fell"
+}
+phrase "outcome" when="ending=yielded" {
+    text "{losers} yielded to {winners}, and nobody fell"
+}
+phrase "outcome" when="ending=yielded" {
+    text "{losers} yielded to {winners}, after {the-fallen} fell"
+}
+phrase "outcome" when="ending=spared" {
+    text "{winners} let {losers} go, and nobody fell"
+}
+phrase "outcome" when="ending=spared" {
+    text "{winners} let {losers} go, though {the-fallen} fell"
+}
+phrase "outcome" when="ending=escaped" {
+    text "{winners} got away from {losers}, and nobody fell"
+}
+phrase "outcome" when="ending=escaped" {
+    text "{winners} got away from {losers}, though {the-fallen} fell"
+}
+phrase "outcome" when="ending=stalemate" {
+    text "nothing was settled, and nobody fell"
+}
+phrase "outcome" when="ending=stalemate" {
+    text "nothing was settled, and {the-fallen} fell"
 }
 
 phrase "battle-ended" {
@@ -100,7 +185,7 @@ phrase "battle-ended" {
 phrase "battle-ended" when="ending=killed" {
     text "{winners} left {losers} dead."
     text "{losers} did not survive {winners}."
-    text "When it was over {winners} still stood, and {losers} lay where they had fallen."
+    text "{winners} was left standing over {losers}."
 }
 phrase "battle-ended" when="ending=killed duel=true" {
     text "{winners} killed {losers}."
@@ -110,17 +195,21 @@ phrase "battle-ended" when="ending=killed duel=true" {
 phrase "battle-ended" when="ending=routed" {
     text "{winners} held the ground; those of {losers} who could, ran."
     text "{winners} broke {losers}."
-    text "It ended with {winners} standing and {losers} scattered."
-    text "The field was left to {winners}; of {losers}, none remained on it who could still fight."
+    text "{winners} was left standing, and the fight went out of {losers}."
+    text "The field was left to {winners}; none of {losers} was left who could still fight."
 }
 phrase "battle-ended" when="ending=yielded" {
     text "{losers} yielded to {winners}."
 }
 phrase "battle-ended" when="ending=spared" {
-    text "{winners} beat {losers} and let it end there."
+    text "{winners} beat {losers} and let the fight end there."
+}
+phrase "battle-ended" when="ending=escaped" {
+    text "{losers} could not follow, and the fight was over."
+    text "{winners} was away, and {losers} did not follow."
 }
 phrase "battle-ended" when="ending=stalemate" {
-    text "Neither side could finish it; {parties} parted with nothing settled."
+    text "Neither side could finish the fight; {parties} parted with nothing settled."
 }
 
 // When too much happened to tell each loss on its own.
@@ -159,28 +248,28 @@ phrase "meanwhile" when="count-at-least=2" {
 
 phrase "recall-saved-by" {
     text "{savior} had pulled {actor} out of a fight once before, and was there for this one too."
-    text "{actor} already owed {savior} a life going into it."
+    text "{actor} already owed {savior} a life going into the fight."
     text "It was not the first time {savior} had stood over {actor} in a bad place."
 }
 phrase "recall-friend" {
-    text "{actor} had gone into it beside {friend}, whom {actor.they} counted a friend."
+    text "{actor} had gone into the fight beside {friend}, whom {actor.they} counted a friend."
     text "{friend} was there, and {actor} had called {friend} a friend before any of this."
     text "{actor} and {friend} had been friends before the fight; that was who was watching."
 }
 phrase "recall-maker" {
     text "The {weapon} in {actor}'s hand was {maker}'s work."
     text "{actor} carried a {weapon} that {maker} had made what it was."
-    text "{maker} had worked the {weapon} {actor} took into it."
+    text "{maker} had worked the {weapon} {actor} took into the fight."
 }
 phrase "recall-mender" {
     text "The {weapon} {actor} carried had been through {mender}'s hands and come back mended."
-    text "{mender} had mended the {weapon} that {actor} took into it."
-    text "{actor}'s {weapon} was a mended one: {mender}'s work, the last time it gave out."
+    text "{mender} had mended the {weapon} that {actor} took into the fight."
+    text "{actor}'s {weapon} was a mended one: {mender}'s work, the last time the {weapon} gave out."
 }
 phrase "recall-scarred" {
-    text "{actor} had not gone into it whole, and had not been whole for a long while."
+    text "{actor} had not gone in whole, and had not been whole for a long while."
     text "An earlier fight had already taken something from {actor} that was never coming back."
-    text "{actor} carried an old loss into it, one that no rest would mend."
+    text "{actor} carried an old loss into the fight, one that no rest would mend."
 }
 phrase "recall-wound" {
     text "The {wound} in {actor}'s {part} had not healed since an earlier fight."
@@ -188,6 +277,6 @@ phrase "recall-wound" {
 }
 phrase "recall-survivor" {
     text "{actor} had come through worse than this once, and been marked by it."
-    text "It was not the first fight of {actor}'s that would be remembered."
+    text "This was not the first fight of {actor}'s that would be remembered."
     text "{actor} had been in a fight like this before and walked out of that one."
 }

@@ -104,5 +104,5 @@ impl Pronouns {
     pub fn them(self) -> &'static str { match self { Pronouns::They => "them", Pronouns::She => "her", Pronouns::He => "him", Pronouns::It => "it" } }
     pub fn their(self) -> &'static str { match self { Pronouns::They => "their", Pronouns::She => "her", Pronouns::He => "his", Pronouns::It => "its" } }
     pub fn theirs(self) -> &'static str { match self { Pronouns::They => "theirs", Pronouns::She => "hers", Pronouns::He => "his", Pronouns::It => "its" } }
-    pub fn themself(self) -> &'static str { match self { Pronouns::They => "themself", Pronouns::She => "herself", Pronouns::He => "himself", Pronouns::It => "itself" } }
+    pub fn themself(self) -> &'static str { match self { Pronouns::They => "themselves", Pronouns::She => "herself", Pronouns::He => "himself", Pronouns::It => "itself" } }
 }

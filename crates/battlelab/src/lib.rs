@@ -11,6 +11,7 @@ pub mod fuzz;
 pub mod invariants;
 pub mod knowing;
 pub mod lab;
+pub mod measure;
 pub mod leak;
 pub mod prose;
 pub mod relations;
