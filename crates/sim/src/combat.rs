@@ -281,8 +281,9 @@ impl World {
                 let counter=if wound.permanent {maimed+=1;&mut counts.permanent}else if wound.severity>=2 {&mut counts.serious}else{&mut counts.light};
                 *counter=counter.checked_add(1).expect("injury count fits");
                 // Removed tissue remains injury history, with its active physiology retired.
+                wound.dealt_in=Some(fought_event);
                 self.players[id.index()].fighting.injuries.push(wound);
-                if wound.lasting(&self.battle) {self.record(Receipt::LastingInjury {injured:id,injury:wound.chronicle_value()},location);}
+                if wound.lasting(&self.battle) {self.record_with_causes(Receipt::LastingInjury {injured:id,injury:wound.chronicle_value()},location,Some(Vec::new()),vec![crate::receipt::event_reason(fought_event)],None);}
             }
             self.after_fight_bleeding(id,&fresh,carry);
             // Active impairment is never discarded to meet a presentation budget.
@@ -321,7 +322,10 @@ impl World {
             let won=carry.alive&&matches!(carry.status,LifeState::Active|LifeState::Downed)&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won);
             self.count_fared(&setup.combatants[slot],fear.is_some(),crate::fighting::Fared {died:!carry.alive,fled,won});
             if carry.alive {continue;}
-            self.die(id,location,members,&held,&zone_reasons,World::battle_death_cause(carry.actor,&outcome,&origins));
+            // The fight is what killed them, and the attempt or hunt it was fought for is what sent them in.
+            let mut reasons=zone_reasons.clone();
+            reasons.extend(std::iter::once(fought_event).chain(decision).map(crate::receipt::event_reason));
+            self.die(id,location,members,&held,&reasons,World::battle_death_cause(carry.actor,&outcome,&origins));
             if let Some(origin)=outcome.deaths.iter().find(|death|death.target==carry.actor).and_then(|death|death.origin).map(|origin|origins[origin.index()]) {
                 let Life::Dead {event,..}=self.players[id.index()].life else {unreachable!("death receipt just recorded");};self.delayed_player_killing(id,origin,event,&party);
             }
@@ -1048,6 +1052,21 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_death_in_a_fight_cites_the_fight_and_the_decision_that_sent_them_in() {
+        let mut world=fixture(1);world.players[0].body.hp=10;
+        let idle=world.battle.doctrines.iter().position(|doctrine|doctrine.name=="idle").unwrap();std::sync::Arc::make_mut(&mut world.battle).bridge.as_mut().unwrap().player_doctrine=a2_battle::DoctrineId(idle as u16);world.players[0].policy.retreat_below=Permille::ZERO;world.players[0].policy.potion_below=Permille::ZERO;
+        let decision=world.record(Receipt::Hunt {hunters:vec![PlayerId(0)].into_iter().collect(),opponent:Combatant::Monster(SENTINEL)},LocationId(0));
+        world.time=world.time.plus_minutes(1);
+        let fought=world.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0,Some(decision));
+        assert!(!fought.won&&!fought.broke_off);
+        let Life::Dead {event,..}=world.players[0].life else {panic!("three sentinels kill a wounded novice");};
+        let causes:Vec<EventId>=world.chronicle[event.index()].reasons.iter().filter_map(|reason|match reason.reference {ReasonRef::Event(cause)=>Some(cause),_=>None}).collect();
+        let fight=*causes.first().expect("the death names its fight");
+        assert_eq!(kind(&world,&world.chronicle[fight.index()]),"fight-fought");assert_eq!(world.chronicle[fight.index()].actors,vec![PlayerId(0)]);
+        assert_eq!(&causes[1..],&[decision],"the decision that sent them in is the only other cause");
+    }
+
+    #[test]
     fn a_raid_fight_is_kept_and_what_it_cost_in_vitality_is_what_it_cost_in_hit_points() {
         let mut world=boss_fixture();
         let members=[PlayerId(0),PlayerId(1)];let before:Vec<u32>=world.players.iter().map(|player|player.body.hp).collect();
@@ -1468,7 +1487,7 @@ pub(crate) mod tests {
         let mut world=fixture(1);
         let wallet_before=world.players[0].wallet;
         std::sync::Arc::make_mut(&mut world.battle).bridge.as_mut().unwrap().retain.raid=1;
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0)],active:true,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0)],active:true,muster:None,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
         world.players[0].raid=Some(RaidId(0));
         let (world,_)=episode_where(&world,&[PlayerId(0)],BOAR,1,|_,fought|fought.won);
         let fight=&world.fights[0];
@@ -1500,7 +1519,7 @@ pub(crate) mod tests {
         std::sync::Arc::make_mut(&mut world.content).bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:0});
         world.bosses.push(BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1,fallen:None});
         world.tallies=crate::instrumentation::Tallies::new(world.bosses.len());
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:vec![(1,0,Permille::ONE),(2,1,Permille::ONE),(3,2,Permille::ONE)],loot_cursor:0});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:None,boss:BossId(0),prepared:vec![(1,0,Permille::ONE),(2,1,Permille::ONE),(3,2,Permille::ONE)],loot_cursor:0});
         for player in &mut world.players {player.raid=Some(RaidId(0));}
         world
     }
@@ -1684,7 +1703,7 @@ pub(crate) mod tests {
     #[test]
     fn wounds_mend_on_their_day_and_stress_eases_while_what_is_permanent_stays() {
         let mut world=fixture(1);let now=world.time;
-        let wound=|mends,permanent|crate::bridge::Wounding {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,blood_checked:now,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:1,wound:Some(0),severity:1,permanent,treated:false,since:now,mends,prosthetic:None,dressing:0,open_until:None,tended:a2_base::SimTime(0),foul:0,infected:false};
+        let wound=|mends,permanent|crate::bridge::Wounding {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,blood_checked:now,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:1,wound:Some(0),severity:1,permanent,treated:false,since:now,mends,prosthetic:None,dressing:0,open_until:None,tended:a2_base::SimTime(0),foul:0,infected:false,dealt_in:None};
         world.players[0].fighting.injuries=vec![wound(Some(SimTime(now.0+1440)),false),wound(Some(SimTime(now.0+3*1440)),false),wound(None,true)];for (index,injury) in world.players[0].fighting.injuries.iter_mut().enumerate() {injury.id=a2_battle::InjuryInstanceId(index as u32);}world.players[0].fighting.next_injury=3;
         world.players[0].nerve.stress=25;let fade=u16::try_from(world.bridge().stress_fade).unwrap();
         world.time=SimTime(now.0+1440);world.mend();

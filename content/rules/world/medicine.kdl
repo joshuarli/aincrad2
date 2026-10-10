@@ -216,6 +216,7 @@ chronicle "bleeding-stopped" {
     significance 500
     actor "patient"
     value "quality" type="number"
+    caused
 }
 
 chronicle "bleeding-stopped-by" {
@@ -223,6 +224,7 @@ chronicle "bleeding-stopped-by" {
     actor "healer"
     actor "patient"
     value "quality" type="number"
+    caused
 }
 
 chronicle "tended-self" {

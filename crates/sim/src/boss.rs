@@ -340,7 +340,7 @@ pub(crate) mod tests {
     /// Everyone here in a raid called on the lord, agreed on `plan` as `(phase, pattern)`.
     pub(crate) fn raid(world:&mut World,plan:&[(u16,i32)]) {
         let members:Vec<PlayerId>=world.players.iter().map(|player|player.id).collect();
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members,active:true,boss:LORD,prepared:plan.iter().map(|&(phase,pattern)|(phase,pattern,Permille::ONE)).collect(),loot_cursor:0});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members,active:true,muster:None,boss:LORD,prepared:plan.iter().map(|&(phase,pattern)|(phase,pattern,Permille::ONE)).collect(),loot_cursor:0});
         for player in &mut world.players {player.raid=Some(RaidId(0));}
     }
     pub(crate) const TRUE_PLAN:[(u16,i32);3]=[(1,0),(2,1),(3,2)];

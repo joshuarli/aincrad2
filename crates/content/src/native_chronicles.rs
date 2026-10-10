@@ -465,7 +465,7 @@ macro_rules! native_chronicles {
                 other: PlayerId => actor("other", Person, false, 0),
                 value: i32 => value("value", Number, false, 0),
             }
-            WakeKept("wake-kept", false, None) {
+            WakeKept("wake-kept", true, None) {
                 who: PlayerId => actor("who", Person, false, 0),
                 other: PlayerId => actor("other", Person, false, 0),
                 value: i32 => value("value", Number, false, 0),
@@ -539,11 +539,11 @@ macro_rules! native_chronicles {
                 deceased: PlayerId => actor("deceased", Person, false, 0),
                 heirs_present: i32 => value("heirs-present", Number, false, 0),
             }
-            BleedingStopped("bleeding-stopped", false, None) {
+            BleedingStopped("bleeding-stopped", true, None) {
                 patient: PlayerId => actor("patient", Person, false, 0),
                 quality: i32 => value("quality", Number, false, 0),
             }
-            BleedingStoppedBy("bleeding-stopped-by", false, None) {
+            BleedingStoppedBy("bleeding-stopped-by", true, None) {
                 healer: PlayerId => actor("healer", Person, false, 0),
                 patient: PlayerId => actor("patient", Person, false, 0),
                 quality: i32 => value("quality", Number, false, 0),
@@ -720,12 +720,12 @@ macro_rules! native_chronicles {
                 absentee: PlayerId => actor("absentee", Person, false, 0),
                 boss: BossId => value("boss", Boss, false, 0),
             }
-            CommitmentBroken("commitment-broken", false, None) {
+            CommitmentBroken("commitment-broken", true, None) {
                 breaker: PlayerId => actor("breaker", Person, false, 0),
                 wronged: Vec<PlayerId> => actors("wronged", Person, false, 65534),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
             }
-            CommitmentKept("commitment-kept", false, None) {
+            CommitmentKept("commitment-kept", true, None) {
                 keeper: PlayerId => actor("keeper", Person, false, 0),
                 beneficiaries: Vec<PlayerId> => actors("beneficiaries", Person, false, 65534),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
@@ -881,7 +881,7 @@ macro_rules! native_chronicles {
                 reader: PlayerId => actor("reader", Person, false, 0),
                 book_kind: ItemKindId => value("book-kind", ItemKind, false, 0),
             }
-            LastingInjury("lasting-injury", false, None) {
+            LastingInjury("lasting-injury", true, None) {
                 injured: PlayerId => actor("injured", Person, false, 0),
                 injury: i32 => value("injury", Number, false, 0),
             }
@@ -984,7 +984,7 @@ macro_rules! native_chronicles {
                 signup: CommitmentId => commitment("signup", Commitment, false, 0),
                 size: i32 => value("size", Number, false, 0),
             }
-            RaidLeft("raid-left", true, Some("leaver")) {
+            RaidLeft("raid-left", true, None) {
                 leaver: PlayerId => actor("leaver", Person, false, 0),
             }
             RareCatch("rare-catch", false, None) {
@@ -1222,11 +1222,11 @@ macro_rules! native_chronicles {
                 furnishing: ItemId => item("furnishing", Item, false, 0),
                 dwelling: DwellingId => value("dwelling", Dwelling, false, 0),
             }
-            HeirNamed("heir-named", false, None) {
+            HeirNamed("heir-named", true, Some("owner")) {
                 owner: PlayerId => actor("owner", Person, false, 0),
                 heir: PlayerId => actor("heir", Person, false, 0),
             }
-            HomeInherited("home-inherited", false, None) {
+            HomeInherited("home-inherited", true, None) {
                 heir: PlayerId => actor("heir", Person, false, 0),
                 deceased: PlayerId => actor("deceased", Person, false, 0),
                 dwelling: DwellingId => value("dwelling", Dwelling, false, 0),
@@ -1315,7 +1315,7 @@ macro_rules! native_chronicles {
                 companion: PlayerId => actor("companion", Person, false, 0),
                 feast: FeastDayId => value("feast", Feast, false, 0),
             }
-            Grief("grief", false, None) {
+            Grief("grief", true, None) {
                 mourner: PlayerId => actor("mourner", Person, false, 0),
                 deceased: PlayerId => actor("deceased", Person, false, 0),
                 stress: i32 => value("stress", Number, false, 0),
@@ -1398,12 +1398,12 @@ macro_rules! native_chronicles {
                 partner: PlayerId => actor("partner", Person, false, 0),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
             }
-            FidelityBreached("fidelity-breached", false, None) {
+            FidelityBreached("fidelity-breached", true, None) {
                 unfaithful: PlayerId => actor("unfaithful", Person, false, 0),
                 lover: PlayerId => actor("lover", Person, false, 0),
                 bond: MarriageId => value("bond", Marriage, false, 0),
             }
-            AffairDiscovered("affair-discovered", false, None) {
+            AffairDiscovered("affair-discovered", true, None) {
                 learner: PlayerId => actor("learner", Person, false, 0),
                 accused: PlayerId => actor("accused", Person, false, 0),
                 lover: PlayerId => actor("lover", Person, false, 0),

@@ -145,7 +145,14 @@ fn deduplicate_causal_reasons(reasons:&mut Vec<Reason>) {
     reasons.truncate(retained);
 }
 
+/// An earlier event named as the cause of the one being recorded.
+pub(crate) fn event_reason(event:EventId)->Reason {Reason {reference:ReasonRef::Event(event),weight:1000}}
+
 impl World {
+    /// The death of `dead` as the cause of what followed it; nothing for someone still alive.
+    pub(crate) fn death_reason(&self,dead:PlayerId)->Option<Reason> {
+        match self.players[dead.index()].life {crate::state::Life::Dead {event,..}=>Some(event_reason(event)),crate::state::Life::Alive=>None}
+    }
     pub(crate) fn record(&mut self,receipt:Receipt,location:LocationId)->EventId {
         self.record_with_causes(receipt,location,None,Vec::new(),None)
     }
@@ -158,9 +165,15 @@ impl World {
     pub(crate) fn record_with_causes(&mut self,receipt:Receipt,location:LocationId,reasons:Option<Vec<Reason>>,causes:Vec<Reason>,decision_actor:Option<PlayerId>)->EventId {
         self.record_with_consequence_context(receipt,location,reasons,causes,decision_actor,None)
     }
+    /// Records how one duty of a promise ended. A kept or broken duty cites the promise's first
+    /// event (its proposal) when it has one; the other endings carry no cause.
     pub(crate) fn record_obligation(&mut self,receipt:Receipt,location:LocationId,status:&OStatus)->EventId {
         let broken_word=match status {OStatus::Broken(reason)=>Some(reason),_=>None};
-        self.record_with_consequence_context(receipt,location,None,Vec::new(),None,broken_word)
+        let causes=match &receipt {
+            Receipt::CommitmentKept {promise,..}|Receipt::CommitmentBroken {promise,..}=>self.standing.commitments[promise.index()].receipt.map(|_|promise_reason(*promise)).into_iter().collect(),
+            _=>Vec::new(),
+        };
+        self.record_with_consequence_context(receipt,location,None,causes,None,broken_word)
     }
     fn record_with_consequence_context(&mut self,receipt:Receipt,location:LocationId,reasons:Option<Vec<Reason>>,causes:Vec<Reason>,decision_actor:Option<PlayerId>,broken_word:Option<&BreakReason>)->EventId {
         let Payload {name,actors,item,commitment,fact,value,second}=receipt.into_payload(&self.content);

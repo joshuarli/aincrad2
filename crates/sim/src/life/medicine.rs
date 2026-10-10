@@ -17,7 +17,7 @@ use a2_battle::{BattlePack, Carryover};
 use a2_content::runtime::{ChronicleName, FactName, RelRuleName, SkillName, VerbName};
 use a2_content::stats::Stat;
 use a2_content::{CarePlace, Content, ItemKind, Origin, RemedyKind};
-use a2_protocol::{Care, CareQuote, Failure, Graded, Hurt, LocalCare, MedicineStatus, PracticeQuote, Reason, ReasonRef};
+use a2_protocol::{Care, CareQuote, Failure, Graded, Hurt, LocalCare, MedicineStatus, PracticeQuote};
 use serde::{Deserialize, Serialize};
 use crate::bridge::Wounding;
 use crate::rng::RngTag;
@@ -163,6 +163,13 @@ impl World {
             _=>0,
         }
     }
+    /// The fight or trap that dealt the wound this person is bleeding from fastest, where it was recorded.
+    fn bleeding_blow(&self,id:PlayerId)->Option<EventId> {
+        self.players[id.index()].fighting.injuries.iter().filter_map(|wound|{
+            let bleed=self.bleeding_rate(wound);
+            (bleed>0).then_some((bleed,std::cmp::Reverse(wound.id),wound.dealt_in?))
+        }).max_by_key(|(bleed,id,_)|(*bleed,*id)).map(|(_,_,blow)|blow)
+    }
     fn needs_bleeding_rescue(&self,wound:&Wounding)->bool {
         let bleed=self.bleeding_rate(wound);bleed>0&&wound.wound.is_none_or(|kind|self.battle.wounds[usize::from(kind)].clots==0&&self.content.medicine.heavy_bleed>0&&bleed>=i32::from(self.content.medicine.heavy_bleed))
     }
@@ -276,6 +283,8 @@ impl World {
         let witnesses=i32::try_from(heirs.len()).expect("a company fits");
         let receipt=match told {ChronicleName::BledOut=>Receipt::BledOut {deceased:id,heirs_present:witnesses},ChronicleName::DiedOfInfection=>Receipt::DiedOfInfection {deceased:id,heirs_present:witnesses},_=>unreachable!("medical deaths are bleeding or infection")};
         let event=self.record(receipt,location);
+        // The blow that is killing them is what put them in danger: the infection's wound, or the one bleeding fastest.
+        let blow=if matches!(cause,DeathCause::Bleeding) {self.bleeding_blow(id)} else {self.players[id.index()].fighting.injuries.iter().find(|wound|wound.infected).and_then(|wound|wound.dealt_in)};
         let (cause,wound_origin)=if matches!(cause,DeathCause::Bleeding) {
             self.players[id.index()].fighting.injuries.iter().filter_map(|wound|{
                 let origin=wound.origin?;let bleed=self.bleeding_rate(wound);
@@ -286,7 +295,7 @@ impl World {
         let led=self.players[id.index()].activity.as_ref().filter(|_|self.group_leader(id)==Some(id)).map(|activity|(activity.id,activity.ends));
         self.players[id.index()].body.hp=0;
         let outing=self.players[id.index()].expedition;
-        self.die(id,location,&by,&heirs,&[Reason {reference:ReasonRef::Event(event),weight:1000}],cause);
+        self.die(id,location,&by,&heirs,&std::iter::once(event).chain(blow).map(crate::receipt::event_reason).collect::<Vec<_>>(),cause);
         if let Some(origin)=wound_origin {let crate::state::Life::Dead {event,..}=self.players[id.index()].life else {unreachable!("death receipt just recorded");};self.delayed_player_killing(id,origin,event,&by);}
         // No fight is waiting to be logged: the outing they were on can be judged over now.
         if let Some(outing)=outing {self.expedition_settle(outing);}
@@ -445,14 +454,16 @@ impl World {
         let mut done=0u16;
         if plan.staunch&&let Some(condition)=rules.bleeding_out&&self.lift_condition(patient,condition) {
             done+=1;
+            // Read before the care dresses the wounds, which changes how fast they bleed.
+            let blow=self.bleeding_blow(patient);
             match helper {
                 Some(hand)=>{
                     let tally=&mut self.players[hand.index()].medicine.tally;tally.staunched=tally.staunched.saturating_add(1);
-                    self.record(Receipt::BleedingStoppedBy {healer:hand,patient,quality:i32::from(plan.quality)},location);
+                    self.record_with_causes(Receipt::BleedingStoppedBy {healer:hand,patient,quality:i32::from(plan.quality)},location,Some(Vec::new()),blow.map(crate::receipt::event_reason).into_iter().collect(),None);
                 }
                 None=>{
                     if plan.hand.is_some() {let tally=&mut self.players[patient.index()].medicine.tally;tally.staunched=tally.staunched.saturating_add(1);}
-                    self.record(Receipt::BleedingStopped {patient,quality:i32::from(plan.quality)},location);
+                    self.record_with_causes(Receipt::BleedingStopped {patient,quality:i32::from(plan.quality)},location,Some(Vec::new()),blow.map(crate::receipt::event_reason).into_iter().collect(),None);
                 }
             }
         }
@@ -799,7 +810,7 @@ pub(crate) mod tests {
         c.apothecary.aid_step=250;c.apothecary.aid_gain=15;c.apothecary.aid_speed=100;c.apothecary.aid_mends=0;c.apothecary.per_grade=150;
         c.angling.grade_step=150;
         for (name,kind,min,max) in [("treat",VerbKind::Action,45,45),("forage",VerbKind::Action,60,360),("practise",VerbKind::Act,0,0),("wait",VerbKind::Action,1,360),("explore",VerbKind::Action,120,120)] {c.verbs.push(VerbDef {id:VerbId(u16::try_from(c.verbs.len()).unwrap()),name:name.into(),kind,resolver:name.into(),describe:String::new(),min_minutes:min,max_minutes:max,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});}
-        for name in ["treated","wound-infected","infection-worsened","infection-cured","infection-cured-by","limb-taken","limb-taken-by","limb-lost-to-rot","died-of-infection","bled-out","bleeding-stopped","bleeding-stopped-by","patient-seen","healer-visited","practice-opened","practice-closed","forage","forage-found","discovery","explore"] {
+        for name in ["treated","wound-infected","infection-worsened","infection-cured","infection-cured-by","limb-taken","limb-taken-by","limb-lost-to-rot","died-of-infection","bled-out","bleeding-stopped","bleeding-stopped-by","patient-seen","healer-visited","practice-opened","practice-closed","forage","forage-found","discovery","explore","fight-fought"] {
             if c.chronicle_kinds.iter().any(|kind|kind.name==name) {continue;}
             c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
         }
@@ -1243,6 +1254,33 @@ pub(crate) mod tests {
         }
     }
 
+    /// The blow that opened the wound is what a bleeding that was stopped, and one that was not, both cite.
+    #[test]
+    fn a_stopped_or_fatal_bleeding_cites_the_fight_that_dealt_the_wound() {
+        let whole=i32::from(battle_pack().gauges[battle_pack().core.blood.unwrap().index()].max_base);
+        let carry=|blood:i32|Carryover {lost_equipment:Vec::new(),stabilized_ticks:0,next_injury:0,equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
+        let causes=|world:&World,name:&str|{
+            let event=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name==name).unwrap();
+            event.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(cause)=>Some(cause),_=>None}).collect::<Vec<_>>()
+        };
+        for stopped in [true,false] {
+            let mut world=clinic(2);
+            let blow=world.record(Receipt::FightFought {members:std::iter::once(ME).collect()},world.players[0].body.location);
+            let stump=hurt(&mut world,ME,"left-arm",None,0);
+            world.players[0].fighting.injuries[stump].dealt_in=Some(blow);
+            let fresh=[world.players[0].fighting.injuries[stump]];
+            world.after_fight_bleeding(ME,&fresh,&carry(whole));
+            if stopped {
+                world.time=SimTime(100);
+                treat(&mut world,FRIEND,ME,Care::Own).unwrap();
+                assert_eq!(causes(&world,"bleeding-stopped-by"),vec![blow]);
+            } else {
+                world.run_until(SimTime(180));
+                let bled_out=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="bled-out").unwrap().id;
+                assert_eq!(causes(&world,"death"),vec![bled_out,blow],"the bleeding and the fight that opened it");
+            }
+        }
+    }
     #[test]
     fn an_unbound_severed_part_kills_in_the_stated_time_and_a_bound_one_does_not() {
         let whole=i32::from(battle_pack().gauges[battle_pack().core.blood.unwrap().index()].max_base);

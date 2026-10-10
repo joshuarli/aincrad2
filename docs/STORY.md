@@ -109,6 +109,17 @@ references are kept apart on an event: a schema marked `decided-by` records its 
 current decision event as a cause, an intention change cites the goal it serves, and a
 goal keeps its origin.
 
+Where the resolver knows what an event follows, it records the edge and nothing reconstructs it. A `death`
+cites the fight (`fight-fought`) it fell in and the decision that sent the fighter in, the trap that sprang,
+or the bleeding or infection that killed them with the fight or trap that dealt the wound. `grief`,
+`wake-kept` and `home-inherited` cite the death they follow. `heir-named` is `decided-by` its owner and cites
+the plan they were acting on. `fidelity-breached` cites the wedding of the marriage it breaks, and a repeat
+cites the wedding, not the earlier breach. `affair-discovered` cites what the teller had the affair from: their
+own breach, or the sighting, telling or rumour they heard it in. `commitment-kept` and `commitment-broken` cite
+their promise, which resolves to its proposal. `raid-left` cites the raid's muster. `goal-adopted` cites the
+career change that put the person in the career that set the goal. `lasting-injury`, `bleeding-stopped` and
+`bleeding-stopped-by` cite the fight or trap that dealt the wound, which each wound remembers (`Wounding.dealt_in`).
+
 - `directly-because "x"`: stage x's event is a direct cause of this one.
 - `because "x"`: there is a chain of direct causes from this event to x's, of at most
   eight links. The limit is part of the meaning and is why the walk is bounded.
