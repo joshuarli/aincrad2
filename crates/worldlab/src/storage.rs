@@ -119,6 +119,20 @@ pub struct FloorMeta {
     pub hash: String,
 }
 
+/// Evaluates jobs that each hold a whole restored world, on at most `workers` workers (and no more
+/// than the tools' own worker budget), with results in input order. A world of a long run carries
+/// its chronicle prefix, a gigabyte or more at 200 people and 60 days, so how many are held at once
+/// is chosen by the caller against its memory. Jobs are dealt out to the workers in turn, so the
+/// split is the same whatever order they finish in.
+pub fn map_worlds<T: Sync, R: Send>(jobs: &[T], workers: usize, operation: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let lanes: Vec<Vec<usize>> = (0..workers).map(|lane| (lane..jobs.len()).step_by(workers).collect()).collect();
+    let mut results: Vec<Option<R>> = jobs.iter().map(|_| None).collect();
+    for lane in a2_base::native_parallel::map(&lanes, |indices| indices.iter().map(|&index| (index, operation(&jobs[index]))).collect::<Vec<_>>()) {
+        for (index, result) in lane { results[index] = Some(result); }
+    }
+    results.into_iter().map(|result| result.expect("every world job completed")).collect()
+}
+
 /// A world that is cloned by reference. A report tab stands at the run's final world or at
 /// a floor's fall, and every tab copy of a world would hold its own copy of the chronicle
 /// prefix, which is most of a long run's memory. Reading goes through to the world;

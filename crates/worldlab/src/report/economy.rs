@@ -36,6 +36,10 @@ pub(super) struct Moment {pub(super) minute:u32,pub(super) economy:Economy}
 
 /// Where a run keeps the reductions of its daily states, beside the states themselves.
 const CACHE:&str="economy-days.bin";
+/// How many days are decoded side by side. Each holds a day's whole world with the chronicle up to
+/// it, and the first render of a build decodes every day, so at four the peak of a 200-person,
+/// 60-day history was several gigabytes higher than at two.
+const DAYS_READ_AT_ONCE:usize=2;
 
 /// Daily states belong to the run, so every tab can reuse their validated economy.
 /// Keep only the reduction, not the decoded world; absent checkpoints have no point.
@@ -89,7 +93,7 @@ impl DailyEconomies {
         let started=super::RenderClock::start();
         if !self.cache_read.replace(true) {self.days.borrow_mut().extend(Self::kept(saved));}
         let missing:Vec<u32>=days.iter().copied().filter(|day|!self.days.borrow().contains_key(day)).collect();
-        let moments=a2_base::native_parallel::map(&missing,|&day|Self::read(saved,day));
+        let moments=crate::storage::map_worlds(&missing,DAYS_READ_AT_ONCE,|&day|Self::read(saved,day));
         let mut decoded=false;
         for (day,moment) in missing.into_iter().zip(moments) {
             let moment=moment.unwrap_or_else(|error|panic!("{error}"));
