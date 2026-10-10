@@ -20,6 +20,8 @@ const DRAWN:usize=36;
 const PITCH:i64=14;
 /// How many of anything a list tells before it says how many more there are.
 const LISTED:usize=6;
+/// How many rows of one kind of what a person knew a disclosure lists before it says how many more there are: nobody reads a hundred.
+const DISCLOSED:usize=8;
 
 impl<'a> Ctx<'a> {
     pub(super) fn travels(&self)->&[Travel] {self.travels.get_or_init(||knowledge::travels(&self.saved.world,&self.saved.content))}
@@ -130,11 +132,11 @@ impl<'a> Ctx<'a> {
         wrong.sort_by_key(|belief|(std::cmp::Reverse(belief.confidence),belief.key));
         let mut parts=String::new();
         if !known.is_empty() {
-            let told=known.iter().take(MORE_ROWS).map(|(travel,hearing)|self.meta(self.mention(Ref::Fact(travel.key)),format!("day {}, {}",hearing.time.day(),self.hearing_said(hearing,true)))).collect::<Vec<_>>();
+            let told=known.iter().take(DISCLOSED).map(|(travel,hearing)|self.meta(self.mention(Ref::Fact(travel.key)),format!("day {}, {}",hearing.time.day(),self.hearing_said(hearing,true)))).collect::<Vec<_>>();
             parts.push_str(&self.disclosure(plural(i64::try_from(known.len()).expect("facts fit"),"fact of note","facts of note"),told,known.len()));
         }
         if !wrong.is_empty() {
-            let told=wrong.iter().take(MORE_ROWS).map(|belief|{
+            let told=wrong.iter().take(DISCLOSED).map(|belief|{
                 let said=format!("{}: believed {}, though it is {}",self.fact_said(belief.key),self.fact_value(belief.key,belief.value),self.fact_value(belief.key,belief.truth.expect("a wrong belief has a truth")));
                 let from=match (belief.told_by,belief.read) {(Some(by),_)=>format!("{}'s word",self.mention(Ref::Player(by))),(None,true)=>"a book".into(),(None,false)=>"their own eyes".into()};
                 self.meta(said,format!("from {from}, day {}",belief.learned.day()))
@@ -143,13 +145,13 @@ impl<'a> Ctx<'a> {
         }
         if !dealings.sold.is_empty() {
             let col:u64=dealings.sold.iter().map(|sale|u64::from(sale.3)).sum();
-            let told=dealings.sold.iter().take(MORE_ROWS).map(|(event,buyer,key,col)|format!("Day {}: {} to {} for {}",world.chronicle[event.index()].time.day(),match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||"a fact".to_owned(),|key|self.fact_said(key))},self.mention(Ref::Player(*buyer)),col_said(*col))).collect::<Vec<_>>();
+            let told=dealings.sold.iter().take(DISCLOSED).map(|(event,buyer,key,col)|format!("Day {}: {} to {} for {}",world.chronicle[event.index()].time.day(),match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||"a fact".to_owned(),|key|self.fact_said(key))},self.mention(Ref::Player(*buyer)),col_said(*col))).collect::<Vec<_>>();
             parts.push_str(&self.disclosure(format!("Sold {} for {} col",plural(i64::try_from(dealings.sold.len()).expect("sales fit"),"fact","facts"),grouped(col)),told,dealings.sold.len()));
         }
         let mut facts=Facts::default();
         if dealings.told>0 {facts=facts.add("Told",format!("{} of facts the world tracks, taken in by {}",plural(i64::from(dealings.told),"telling","tellings"),plural(i64::try_from(dealings.told_to).expect("people fit"),"person","people")));}
         if !dealings.first.is_empty() {
-            let first=dealings.first.iter().take(MORE_ROWS).map(|key|self.mention(Ref::Fact(*key))).collect::<Vec<_>>();
+            let first=dealings.first.iter().take(DISCLOSED/2).map(|key|self.mention(Ref::Fact(*key))).collect::<Vec<_>>();
             parts.push_str(&self.disclosure(format!("First of anyone to hold {}",plural(i64::try_from(dealings.first.len()).expect("facts fit"),"fact","facts")),first,dealings.first.len()));
         }
         let body=parts+&facts.html(self.assets,"wide");

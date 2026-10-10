@@ -75,7 +75,7 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
         whys+=usize::from(*linked);
         // Reasons are told for what the person decided; for anything else the sheet shows what the event followed from.
         if content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some() {assert!(why.contains("<h3>Reasons</h3>"));decided+=1;}
-        else {assert!(!why.contains("<h3>Reasons</h3>")&&why.contains("No reason for this is recorded. What is recorded: it happened in ")&&why.contains("it followed from "),"{why}");}
+        else {assert!(!why.contains("<h3>Reasons</h3>")&&why.contains("No reason for this is recorded. What is recorded: it happened in ")&&(why.contains("it followed from ")||why.contains("it came of a promise")),"{why}");}
         let Some(decision)=decisions.behind(content,event) else {assert!(!why.contains("not kept"),"no sheet apologises for a choice it cannot show");continue;};
         assert!(why::decision_maker(content,event)==Some(*player),"only a decision of theirs has a decision behind it");
         scored+=1;

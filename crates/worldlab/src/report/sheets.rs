@@ -965,12 +965,10 @@ impl<'a> Ctx<'a> {
         let eaters:Vec<String>=saved.codex.eaters(a2_content::codex::Eaten::Creature(id)).map(|eater|self.mention(Ref::Monster(eater))).collect();
         if !eaters.is_empty() {diet=diet.add("Eaten by",eaters.join(" · "));}
         let eaten=lore.is_some_and(|lore|lore.eats_nothing);
-        let diet_lead=if eaten {"It eats nothing".to_owned()} else if eaters.is_empty() {"What it eats and the sign it leaves".to_owned()} else {format!("Eaten by {}",plural(i64::try_from(eaters.len()).expect("eaters fit"),"other creature","other creatures"))};
+        // How the fight rules know it stands with how it lives.
+        if let Some(species)=saved.world.links.monsters.get(id.index()).copied().flatten() {diet=diet.add("In a fight",self.mention(Rule::Species(species)));}
+        let diet_lead=if eaten {"It eats nothing".to_owned()} else if eaters.is_empty() {"How it lives and fights".to_owned()} else {format!("Eaten by {}",plural(i64::try_from(eaters.len()).expect("eaters fit"),"other creature","other creatures"))};
         sheet=sheet.section("diet",escape(&diet_lead),None,diet.html(self.assets,"wide"));
-        // How the fight rules know it.
-        if let Some(species)=saved.world.links.monsters.get(id.index()).copied().flatten() {
-            sheet=sheet.section("rules","In a fight, the rules know it as a species".to_owned(),None,Facts::default().add("In a fight",self.mention(Rule::Species(species))).html(self.assets,"wide"));
-        }
         Entry {kind:"monster",eyebrow:"Creature".into(),title:self.label(Ref::Monster(id)),tip:format!("Level {}",monster.level),body:sheet.html(self.assets),attrs:self.icon_attr(saved.codex.creature_icon(id))}
     }
     pub(super) fn fight(&self,id:FightId)->&'a FightRecord {
