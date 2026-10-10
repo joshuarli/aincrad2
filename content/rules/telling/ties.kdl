@@ -139,3 +139,6 @@ template "household-row" { text "{home}, in {place}, has housed {people}, never 
 template "raid-row" { text "{raid}: {leader} called it and {count} answered." }
 template "raid-row-alone" { text "{raid}: {leader} went alone." }
 template "company-open" { text "its sheet" }
+template "company-hunts-count" { text "({count} hunt)"; many "({count} hunts)" }
+template "household-stays-longest" { text "The longest of {total} stays that ended"; many "The {count} longest of {total} stays that ended" }
+template "household-stays-all" { text "Everyone who lived here and left" }

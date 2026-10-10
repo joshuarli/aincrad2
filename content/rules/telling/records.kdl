@@ -7,13 +7,17 @@ template "records-first-death-on-floor" { text "The first death after floor {flo
 template "records-first-death-on-floor-after-quiet" { text "Nobody died for {days} days after floor {floor} fell. Then {who} did, on day {day}, in {where}." }
 
 // The rest of what the Records say of deaths: how many more there were, and that there were none. A count that tells no story is not told.
-template "records-deaths" { text "{count} {rest} died in this stretch; each has a row on the Monument." }
+template "records-deaths" { text "{count} {rest} followed; each has a row on the Monument." }
 template "records-no-deaths" { text "Nobody died in the whole run." }
 template "records-no-deaths-on-floor" { text "Nobody died in this stretch." }
 
 // How the overview opens: what the stretch was, from this run's record.
-template "overview-world" { text "{players} players began in {start}, and the {floor_boss} stood between them and the floor above. {fell}; {alive} of them were still alive." }
-template "overview-fell" { text "{floor} fell on day {day}" }
+// The overview is the run's arc: who set out, which floors fell and to whom, what it cost and what still stood.
+template "overview-world" { text "{players} players began in {start}, with a {floor_boss} on each floor between them and the way up. {fell}; {dead} died on the way, and {alive} were alive at the end.{standing}" }
+template "overview-world-unscathed" { text "{players} players began in {start}, with a {floor_boss} on each floor between them and the way up. {fell}, and nobody died before the end.{standing}" }
+template "overview-fell" { text "{floor} fell with {boss} on day {day}" }
+template "overview-standing" { text " Floor {floor} still stood, with {boss} behind its door." }
+template "ending-stalled-at" { text "Floor {floor} was still to be cleared, with {boss} behind its door, when this run stopped at its {limit}-day limit." }
 template "overview-none-fell" { text "{floor} still stood" }
 template "overview-floor" { text "{alive} of {players} players were alive when floor {floor} fell on day {day}. {objective}" }
 template "overview-objective" { text "The objective that followed was {boss}, the {floor_boss} of {floor}." }

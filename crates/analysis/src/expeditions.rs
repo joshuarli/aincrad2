@@ -294,14 +294,14 @@ mod tests {
         let told=|outing:&Expedition,who:u32|outings.tell(outing,Some(PlayerId(who))).map(|(verdict,told)|(verdict,told.text));
         let (verdict,leader)=told(&delve,1).unwrap();
         assert_eq!(verdict,crate::verdicts::Verdict::PaidFor,"someone was lost, and a chest and a find came of it");
-        assert!(leader.contains("leading a party of 3")&&leader.contains(&format!("{place}, level {depth} of the labyrinth"))&&leader.contains(&format!("{} did not come back",name(3))),"{leader}");
+        assert!(leader.contains("leading a party of 3")&&leader.contains(&format!("{place}, on level {depth}"))&&leader.contains(&format!("{} did not come back",name(3))),"{leader}");
         let (_,follower)=told(&delve,2).unwrap();
         assert!(follower.contains(&format!("with {}'s party of 3",name(1))),"{follower}");
         let (_,anonymous)=outings.tell(&delve,None).map(|(v,t)|(v,t.text)).unwrap();
         assert!(anonymous.contains(&format!("with {}'s party of 3",name(1))),"{anonymous}");
         let raid=outing(&content,1,Band::Raid {raid:RaidId(0),boss},&[0,1],boss_room,boss_depth,Tally {won:1,..Tally::default()});
         let (_,marched)=told(&raid,0).unwrap();
-        assert!(marched.contains(&format!("on the raid against {}",content.bosses[boss.index()].name))&&marched.contains(&format!("{boss_room}, level {boss_depth} of the labyrinth")),"{marched}");
+        assert!(marched.contains(&format!("on the raid against {}",content.bosses[boss.index()].name))&&marched.contains(&format!("{boss_room}, on level {boss_depth}")),"{marched}");
         let walk=outing(&content,2,Band::Alone,&[4],"West Field",0,Tally::default());
         let (verdict,walked)=told(&walk,4).unwrap();
         assert_eq!(verdict,crate::verdicts::Verdict::Uneventful);

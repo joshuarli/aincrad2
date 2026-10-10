@@ -195,7 +195,6 @@ pub const REQUIRED_TEMPLATES: &[&str] = &[
     "tie-act-date-kept",
     "tie-act-steadied",
     "tie-act-steadied-by",
-    "ordinal-other",
     "raid-name-cleared",
     "raid-name-repelled",
     "raid-name-broke-up",
