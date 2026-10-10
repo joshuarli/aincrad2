@@ -109,7 +109,7 @@ phrase "last-stand" {
     text "{stander} had no one left to fight beside since {lost} was lost, and did not stop for that."
 }
 phrase "last-stand" when="person=false" {
-    text "{stander} was the last of {stander.their} kind still in the fight, with {lost} gone, and did not run yet."
+    text "{stander} was all that was left of that side, with {lost} gone, and did not run yet."
     text "With {lost} gone, {stander} fought on alone, cornered and no less dangerous for that."
     text "Nothing was left of the pack around {stander} now that {lost} was gone. {stander} kept coming all the same."
 }

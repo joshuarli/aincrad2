@@ -2,7 +2,7 @@ pack "text"
 
 weight "nerve-test" 700
 weight "switched" 450
-weight "covered" 650
+weight "covered" 300
 phrase "nerve-test" {
     text "The strain tested {actor}."
 }

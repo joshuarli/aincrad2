@@ -201,7 +201,7 @@ fn tells(text: &str, spans: &mut Vec<Span>, about: ActorId, mention: Mention) {
 /// Ticks between two minor exchanges beyond which they are not one stretch of fighting, and the
 /// most of them one sentence will gather.
 const RUN_GAP: u32 = 40;
-const RUN_LENGTH: usize = 16;
+const RUN_LENGTH: usize = 40;
 /// Fewest exchanges that are told as a stretch of fighting.
 const RUN_WORTH: usize = 5;
 
@@ -1095,16 +1095,17 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let beats: Vec<&Beat> = run.iter().map(|id| &reading.beats[*id as usize]).collect();
         run.clear();
         let landed = |beat: &Beat| beat.features.degree.is_some_and(|degree| degree != Degree::Miss);
-        // A couple of exchanges are not a stretch of fighting worth a sentence: they ride with the next one told.
-        if beats.len() < RUN_WORTH {
-            carry.extend(beats.iter().flat_map(|beat| beat.evidence.iter().copied()));
+        let evidence: Vec<EventId> = beats.iter().flat_map(|beat| beat.evidence.iter().copied()).collect();
+        let wounds = evidence.iter().filter_map(|id| source.log.get(*id)).filter(|event| matches!(event.kind, EventKind::WoundCreated { .. })).count();
+        // A couple of exchanges are not a stretch of fighting worth a sentence, and blows that opened nothing are all the ledger beside the next sentence has to say of them: they ride with it.
+        if beats.len() < RUN_WORTH || wounds == 0 {
+            carry.extend(evidence);
             return;
         }
-        let evidence: Vec<EventId> = beats.iter().flat_map(|beat| beat.evidence.iter().copied()).collect();
         let mut features = beats[0].features.clone();
         features.count = u32::try_from(beats.len()).expect("exchange count fits the u32 event-identity envelope");
         features.landed = beats.iter().filter(|beat| landed(beat)).count() as u16;
-        features.wounds = evidence.iter().filter_map(|id| source.log.get(*id)).filter(|event| matches!(event.kind, EventKind::WoundCreated { .. })).count() as u16;
+        features.wounds = wounds as u16;
         features.degree = Some(if features.landed == 0 { Degree::Miss } else { Degree::Hit });
         // The fight in the run is between two sides: the first striker's, with whoever of it took
         // part, and the other, with whoever of it did.
@@ -1189,6 +1190,17 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 }
                 self.flush_run(&mut run, &mut carry, &mut sentences);
                 if !carry.is_empty() && let Some(last) = sentences.last_mut() { last.evidence.append(&mut carry); }
+                // An interruption that a storylet tells (it was read coming, or recognized) is told once, as that.
+                let interrupted = text.key("action-interrupted");
+                let mut at = 0;
+                while at < sentences.len() {
+                    let lead = sentences[at].evidence.first().copied();
+                    let told_as_story = sentences[at].storylet.is_none() && interrupted == Some(sentences[at].key) && lead.is_some_and(|lead| sentences.iter().any(|other| other.storylet.is_some() && other.evidence.contains(&lead)));
+                    if told_as_story {
+                        let plain = sentences.remove(at);
+                        if let Some(story) = sentences.iter_mut().find(|other| other.storylet.is_some() && plain.evidence.first().is_some_and(|lead| other.evidence.contains(lead))) { story.evidence.extend(plain.evidence); }
+                    } else { at += 1; }
+                }
                 // Two moments that come out as the very same words (a loss of sight seen by several) are told once.
                 // Distinct lasting losses of heads or eyes each keep a sentence of their own, even when only one wording is left.
                 let anatomy = |sentence: &Sentence| matches!(text.keys.get(usize::from(sentence.key.0)).map(String::as_str), Some("anatomy-changed" | "anatomy-observed"));

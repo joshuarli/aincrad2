@@ -157,7 +157,7 @@ phrase "stabilized" when="count-at-least=2" {
 phrase "action-interrupted" {
     text "{actor}'s {ability} never landed."
     text "{actor} lost the {ability} {actor.they} had begun."
-    text "{actor} was knocked out of the {ability} before the {ability} was finished."
+    text "{actor} was knocked out of the {ability} halfway through."
 }
 phrase "action-started" when="ability-tag=potion" {
     text "{actor} got a draught out and the stopper off."
@@ -214,7 +214,8 @@ phrase "part-condition-changed" when="made=true condition=gone" {
     text "{actor}'s made {part} was knocked clean off, and what the old wound had left was all {actor.they} had."
 }
 
-weight "boss-defeated" 1000
+// The fall of a floor's lord is told by the blow that felled it and by its death.
+weight "boss-defeated" 300
 weight "phase-entered" 650
 weight "part-destroyed" 800
 phrase "boss-defeated" {
@@ -278,7 +279,8 @@ phrase "action-interrupted" when="source-known=true interruption=source-lost" {
 }
 
 weight "action-launched" 100
-weight "defeat-reported" 400
+// A fall is told where it happens; the news of it going round is only the ledger's.
+weight "defeat-reported" 300
 phrase "defeat-reported" {
     text "{actor} reported the fall of {victim}."
 }
