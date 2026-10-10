@@ -191,7 +191,7 @@ text {
     term "ability" "stab" "stab"
     term "ability" "knife-placed-stab" "measured stab"
     term "ability" "knife-parting-cut" "parting cut"
-    term "ability" "hamstring" "low cut at the leg"
+    term "ability" "hamstring" "hamstring cut"
     term "ability" "knife-slip" "slip"
     term "ability" "knife-slip-stab" "stab inside the blow"
     term "ability" "knife-quick-stab" "quick stab"

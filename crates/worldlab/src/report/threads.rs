@@ -1,5 +1,5 @@
 //! The history told as stories. A tab tells the stories of its stretch as cards: a header with the days, the place and the people,
-//! the turn first, then a few dated lines and the rest behind a count; a death is told once, by the same card on every surface. A
+//! the turn first, then a few dated lines and the rest as a count; a death is told once, by the same card on every surface. A
 //! front page links to the cards rather than retelling them, "Meanwhile" holds what no card took, and a gazette tells the last days.
 //! A surface that comes later never tells again what an earlier one claimed: it links to it.
 use std::collections::{BTreeMap,BTreeSet};
@@ -282,7 +282,7 @@ fn card(tab:&Tab,one:&Told1,absorbed:&mut Vec<Vec<EventId>>)->Chapter {
     let story_text=|hit:usize|told.hits.get(hit).map(|found|found.text.clone()).filter(|text|!text.is_empty());
     let mut note_story=|beat:&Beat| if let Some(hit)=beat.story {if let Some(matched)=told.hits.get(hit) {absorbed.push(matched.evidence.clone());}};
     if let Shape::Death {dead}=&thread.shape {
-        death_paragraphs(tab,one,dead,&mut chapter,&story_text,&mut note_story);
+        death_paragraphs(tab,one,dead,&mut chapter);
         return chapter;
     }
     // The header: the place, the days of what is shown and the people. Dates are claimed only for lines the card shows.
@@ -323,28 +323,22 @@ fn card(tab:&Tab,one:&Told1,absorbed:&mut Vec<Vec<EventId>>)->Chapter {
         let text=beat_text(tab,beat,&story_text);
         chapter.add(dated(tab,beat,text,&mut seen),beat.events.iter().copied().take(CHIPPED));
     }
+    // The rest of the story is one sentence that counts it: a card that lists every line is a chapter nobody reads, and what it leaves out is
+    // not claimed, so it is told where it belongs.
     if !hidden.is_empty() {
-        let mut hidden:Vec<&Beat>=hidden.to_vec();
-        hidden.sort_by_key(|beat|told_order(beat));
-        let mut more=Vec::new();
-        for beat in hidden {
-            note_story(beat);
-            let text=beat_text(tab,beat,&story_text);
-            more.push(ChapterParagraph {text:dated(tab,beat,text,&mut seen),evidence:beat.events.iter().copied().take(CHIPPED).collect(),counts:false,label:None,more:Vec::new()});
-        }
-        let summary=fill(tab,if more.len()==1 {"thread-more-one"} else {"thread-more"},&[("{count}",a2_base::prose::number_word(more.len()))]);
-        chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),counts:false,label:None,more});
+        let summary=fill(tab,if hidden.len()==1 {"thread-more-one"} else {"thread-more"},&[("{count}",a2_base::prose::number_word(hidden.len()))]);
+        chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),counts:false,label:None});
     }
     chapter
 }
 
 /// The card of a death: the headline once, why, how, what was left, who grieved and what changed, and everything else of the scene
-/// behind a count.
-fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter,story_text:&dyn Fn(usize)->Option<String>,note_story:&mut dyn FnMut(&Beat)) {
+/// as a count.
+fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter) {
     let told=&tab.told;
     let rules=&told.rules;
     let cards:Vec<&super::deaths::DeathCard>=dead.iter().filter_map(|who|told.cards.get(who)).collect();
-    let line=|text:String,label:Option<&'static str>,evidence:Vec<EventId>|ChapterParagraph {text,evidence,counts:false,label,more:Vec::new()};
+    let line=|text:String,label:Option<&'static str>,evidence:Vec<EventId>|ChapterParagraph {text,evidence,counts:false,label};
     for card in &cards {
         chapter.paragraphs.push(line(card.headline.clone(),None,card.headline_events.clone()));
         // The motive of the decision that sent them leads, where its digest speaks; a misjudged place follows as a why of its own. A death with
@@ -367,7 +361,7 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter,st
         a2_sim::state::Life::Dead {event,..}=>tab.saved.world.chronicle.get(event.index()).filter(|recorded|recorded.id==event),
         a2_sim::state::Life::Alive=>None,
     }).flat_map(|death|death.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(cited)=>Some(cited),_=>None})).collect();
-    let mut rest:Vec<&Beat>=one.beats.iter().filter(|beat|{
+    let rest:Vec<&Beat>=one.beats.iter().filter(|beat|{
         let rule=&rules.kinds[beat.lead_kind.index()];
         // What else happened there; the doings of the mourners elsewhere are theirs.
         let name=tab.saved.content.runtime.chronicle_name(beat.lead_kind);
@@ -381,16 +375,8 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter,st
         beat.place==place&&!matches!(rule.role,Role::Death|Role::Aftermath)&&!beat.events.iter().all(|id|covered.contains(id))&&name!=Some(ChronicleName::BossSurprise)&&!the_death_again&&!how_they_died
     }).collect();
     if rest.is_empty() {return;}
-    rest.sort_by_key(|beat|told_order(beat));
-    let mut seen=BTreeSet::new();
-    let mut more=Vec::new();
-    for beat in rest {
-        note_story(beat);
-        let text=beat_text(tab,beat,story_text);
-        more.push(line(dated(tab,beat,text,&mut seen),None,beat.events.iter().copied().take(CHIPPED).collect()));
-    }
-    let summary=say(&tab.saved.world.telling,if more.len()==1 {"death-more-one"} else {"death-more"},&[("{count}",a2_base::prose::number_word(more.len()))]);
-    chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),counts:false,label:None,more});
+    let summary=say(&tab.saved.world.telling,if rest.len()==1 {"death-more-one"} else {"death-more"},&[("{count}",a2_base::prose::number_word(rest.len()))]);
+    chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),counts:false,label:None});
 }
 
 /// What the cards and the front page of a tab have told, which a later surface links to and does not tell again, and where each card

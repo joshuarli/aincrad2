@@ -34,12 +34,14 @@ pub struct Findings {
     pub unchanged_body: Vec<String>,
     /// A sentence whose object is "something": a part broken or a harm done that it does not name.
     pub vague: Vec<String>,
+    /// A sentence that tells again what an earlier sentence of the fight told: a part destroyed in the very blow that killed its owner.
+    pub deed_twice: Vec<String>,
 }
 
 impl Findings {
     pub fn all(&self) -> Vec<(&'static str, &str)> {
         let mut every: Vec<(&'static str, &str)> = Vec::new();
-        for (name, list) in [("unresolved pronoun", &self.unresolved), ("ambiguous pronoun", &self.ambiguous), ("gauge in prose", &self.gauge_prose), ("restated", &self.restated), ("grammar", &self.grammar), ("headline", &self.headline), ("unchanged body", &self.unchanged_body), ("vague", &self.vague)] {
+        for (name, list) in [("unresolved pronoun", &self.unresolved), ("ambiguous pronoun", &self.ambiguous), ("gauge in prose", &self.gauge_prose), ("restated", &self.restated), ("grammar", &self.grammar), ("headline", &self.headline), ("unchanged body", &self.unchanged_body), ("vague", &self.vague), ("deed told twice", &self.deed_twice)] {
             every.extend(list.iter().map(|item| (name, item.as_str())));
         }
         every
@@ -243,6 +245,13 @@ fn grammar_findings(sentence: &Sentence, out: &mut Findings) {
             out.grammar.push(format!("`{article} {next}` in `{}`", skeleton(sentence)) + &origin(sentence));
         }
     }
+    // "the third windwasp's fourth eye" names two places in an order for one thing: only one ordinal of a possessive pair is a reader's to follow.
+    const ORDINALS: [&str; 8] = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
+    for (at, pair) in list.windows(2).enumerate() {
+        if pair[0].2.ends_with("'s") && ORDINALS.contains(&pair[1].2.as_str()) && list[at.saturating_sub(3)..=at].iter().any(|(_, _, word)| ORDINALS.contains(&word.as_str())) {
+            out.grammar.push(format!("two ordinals for one thing in `{}`", skeleton(sentence)) + &origin(sentence));
+        }
+    }
     if list.iter().any(|(_, _, word)| word == "themself") { out.grammar.push(format!("`themself` in `{}`", skeleton(sentence)) + &origin(sentence)); }
 }
 
@@ -281,6 +290,22 @@ fn body_and_object_findings(source: Source<'_>, sentence: &Sentence, out: &mut F
     }
 }
 
+/// A part destroyed in the same instant as its owner's death is the manner of the fall, which the fall's own sentence tells.
+fn part_destroyed_after_kill(source: Source<'_>, sentence: &Sentence, out: &mut Findings) {
+    if source.text.keys.get(usize::from(sentence.key.0)).is_none_or(|key| key != "part-destroyed") { return; }
+    for event in sentence.evidence.iter().filter_map(|id| source.log.get(*id)) {
+        let EventKind::PartDestroyed { actor, .. } = event.kind else { continue; };
+        if source.log.events.iter().any(|other| other.tick == event.tick && matches!(other.kind, EventKind::Died { actor: dead, .. } if dead == actor)) {
+            out.deed_twice.push(format!("`{}`", skeleton(sentence)) + &origin(sentence));
+        }
+    }
+}
+
+/// A number word's value, for the groups a headline counts ("two kobolds").
+fn numeral(word: &str) -> Option<usize> {
+    ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"].iter().position(|known| *known == word)
+}
+
 /// Everything a reader would stumble on in a telling and its headline.
 pub fn findings(source: Source<'_>, full: &Narration, headline: &Narration) -> Findings {
     let mut out = Findings::default();
@@ -289,6 +314,7 @@ pub fn findings(source: Source<'_>, full: &Narration, headline: &Narration) -> F
         pronoun_findings(source, sentence, &mut out);
         grammar_findings(sentence, &mut out);
         body_and_object_findings(source, sentence, &mut out);
+        part_destroyed_after_kill(source, sentence, &mut out);
         let gauge_figures = sentence.spans.iter().any(|span| matches!(span.mention, Mention::Gauge(_))) && sentence.text.chars().any(|c| c.is_ascii_digit());
         if only_gauges(source, sentence) || gauge_figures { out.gauge_prose.push(format!("`{}`", skeleton(sentence)) + &origin(sentence)); }
         let content = stems(sentence);
@@ -329,6 +355,10 @@ fn headline_findings(source: Source<'_>, full: &Narration, headline: &Narration,
         }
     }
     let Some(sentence) = headline.sentences.first() else { return; };
+    // The sides come first: a label before them ("a rout:") does not say whose, and over a victory reads as a defeat.
+    if let Some(first) = sentence.spans.first() && sentence.text[..first.range.start].contains(':') {
+        out.headline.push(format!("`{}` opens with a label before the sides", sentence.text));
+    }
     // How the fight ended and what it cost is the headline's last clause, after its last semicolon.
     let outcome_at = sentence.text.rfind("; ");
     let (mut said_actors, mut said_kinds): (HashSet<ActorId>, HashSet<SpeciesId>) = (HashSet::new(), HashSet::new());
@@ -336,6 +366,28 @@ fn headline_findings(source: Source<'_>, full: &Narration, headline: &Narration,
         match span.mention { Mention::Combatant(actor) => { said_actors.insert(actor); } Mention::Species(species) => { said_kinds.insert(species); } _ => {} }
     }
     if outcome_at.is_none() { out.headline.push(format!("`{}` has no clause for how the fight ended", sentence.text)); }
+    // No one is counted twice in what the ending says: not as having run and having fallen, nor as more of a kind than came.
+    if let Some(at) = outcome_at {
+        let mut named: HashSet<ActorId> = HashSet::new();
+        let mut kinds: HashMap<SpeciesId, usize> = HashMap::new();
+        for span in sentence.spans.iter().filter(|span| span.range.start > at) {
+            match span.mention {
+                Mention::Combatant(actor) => {
+                    if !named.insert(actor) { out.headline.push(format!("`{}` counts {} twice in how it ended", sentence.text, crate::naming::combatant(source, actor).as_str())); }
+                    if let Some(kind) = source.species(actor).filter(|_| !crate::naming::named(source, actor)) { *kinds.entry(kind).or_default() += 1; }
+                }
+                Mention::Species(kind) => {
+                    let before = sentence.text[..span.range.start].trim_end().rsplit(' ').next().unwrap_or("");
+                    *kinds.entry(kind).or_default() += numeral(before).unwrap_or(1);
+                }
+                _ => {}
+            }
+        }
+        for (kind, said) in kinds {
+            let came = source.entrants().filter(|combatant| source.species(combatant.id) == Some(kind) && !crate::naming::named(source, combatant.id)).count();
+            if said > came { out.headline.push(format!("`{}` counts {said} of a kind of which {came} came", sentence.text)); }
+        }
+    }
     for event in &source.log.events {
         let EventKind::Died { actor, .. } = event.kind else { continue; };
         let said = said_actors.contains(&actor) || source.species(actor).is_some_and(|kind| said_kinds.contains(&kind) && !crate::naming::named(source, actor));

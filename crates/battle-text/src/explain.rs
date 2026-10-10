@@ -260,6 +260,49 @@ pub fn explain(source: Source<'_>, event: EventId) -> Vec<Line> {
     lines
 }
 
+/// How many changes to a combatant's gauges a calculation lists line by line before it says them as one line for the combatant.
+pub const GAUGE_MOVES: usize = 2;
+
+/// The lines of a calculation with the changes to one combatant's gauges folded into one line for them: where a blow sets
+/// morale, shock, rage and poise moving, and a bleed moves blood every few ticks to the end of the fight, the combatant's line
+/// says each gauge once, from where it began to where it ended, in place of the first of its changes. The `spared` gauge is never
+/// folded, for its changes are the damage and healing the sheet accounts for.
+pub fn fold_gauge_moves(source: Source<'_>, lines: Vec<Line>, spared: GaugeId) -> Vec<Line> {
+    let change = |line: &Line| match source.log.get(line.event).map(|event| event.kind) {
+        Some(EventKind::GaugeChanged { actor, gauge, from, to }) if line.stage == "event" && gauge != spared => Some((actor, gauge, from, to)),
+        _ => None,
+    };
+    // For each combatant, in the order they first move: where each of their gauges began and ended, how often it moved, and the lines that said so.
+    struct Moves { actor: ActorId, gauges: Vec<(GaugeId, i32, i32, usize)>, at: Vec<usize> }
+    let mut moved: Vec<Moves> = Vec::new();
+    for (index, line) in lines.iter().enumerate() {
+        let Some((actor, gauge, from, to)) = change(line) else { continue; };
+        let moves = match moved.iter().position(|moves| moves.actor == actor) {
+            Some(known) => &mut moved[known],
+            None => { moved.push(Moves { actor, gauges: Vec::new(), at: Vec::new() }); moved.last_mut().expect("just pushed") }
+        };
+        moves.at.push(index);
+        match moves.gauges.iter_mut().find(|(known, ..)| *known == gauge) {
+            Some((_, _, end, count)) => { *end = to; *count += 1; }
+            None => moves.gauges.push((gauge, from, to, 1)),
+        }
+    }
+    let mut lines: Vec<Option<Line>> = lines.into_iter().map(Some).collect();
+    for moves in moved.into_iter().filter(|moves| moves.at.len() >= GAUGE_MOVES) {
+        let (first, last) = (lines[moves.at[0]].as_ref().expect("a combatant's lines are not yet taken").event, lines[moves.at[moves.at.len() - 1]].as_ref().expect("a combatant's lines are not yet taken").event);
+        let (begun, ended) = (source.log.get(first).expect("a combatant's events are in the log").tick, source.log.get(last).expect("a combatant's events are in the log").tick);
+        let mut gauges = Marked::default();
+        for (position, (gauge, from, to, count)) in moves.gauges.iter().enumerate() {
+            if position > 0 { gauges.push(", "); }
+            gauges.push(said!("text", "gauge_move", {from, to, count}, gauge => Marked::mention(&source.pack.gauges[gauge.index()].name, Mention::Gauge(*gauge))));
+        }
+        let said = said!("text", "gauges_moved", {first => first.0, last => last.0, begun, ended}, actor => name(source, moves.actor), gauges => gauges);
+        lines[moves.at[0]] = Some(Line::new(first, "event", said));
+        for index in &moves.at[1..] { lines[*index] = None; }
+    }
+    lines.into_iter().flatten().collect()
+}
+
 pub fn text(lines: &[Line]) -> String {
     lines.iter().enumerate().map(|(index, line)| said!("text", "line", {stage => line.stage, padded_stage => format!("{:<9}", line.stage), id => line.event.0, first => index == 0}, text => line.text.clone()).as_str().to_owned()).collect()
 }

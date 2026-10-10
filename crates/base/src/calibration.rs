@@ -303,6 +303,18 @@ world_policy!(CrimePolicy {
     selfless_chance: u16,
     vain_chance: u16,
     light_fingered_chance: u16,
+    theft_weight_resentment: u16,
+    theft_weight_purse: u16,
+    theft_weight_unnoticed: u16,
+    theft_weight_alone: u16,
+    theft_purse_per_level: u16,
+    theft_purse_kit_share: u16,
+    theft_purse_scale: u16,
+    theft_level_edge: u16,
+    theft_take_share: u16,
+    theft_need_share: u16,
+    theft_need_col: u16,
+    theft_take_cap: u16,
 });
 
 world_policy!(ViolencePolicy {

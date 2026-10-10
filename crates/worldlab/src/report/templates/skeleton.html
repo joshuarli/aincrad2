@@ -1,6 +1,7 @@
 {#
-  The shape of a sheet: the lede, a row of highlights, then sections. A section's summary is a
-  sentence that makes a claim, with the count of what it holds at its right; the first is open.
+  The shape of a sheet: the lede, a row of highlights, then sections. A section's heading is a
+  sentence that makes a claim, with the count of what it holds at its right. Every section is shown.
+  The sections are written with no space between them, so a test can cut one out exactly.
 #}
 <p class="lede">{{ lede }}</p>
 {% if highlights %}
@@ -8,9 +9,4 @@
         {% for highlight in highlights %}<li><span class="hl-label">{{ highlight.label }}</span><b class="hl-value">{{ highlight.value }}</b></li>{% endfor %}
     </ul>
 {% endif %}
-{% for section in sections %}
-    <details class="section" data-section="{{ section.key }}"{% if section.open %} open{% endif %}>
-        <summary><span class="lead">{{ section.lead }}</span>{% if section.count is not none %}<small class="count">{{ section.count }}</small>{% endif %}</summary>
-        <div class="section-body">{{ section.body }}</div>
-    </details>
-{% endfor %}
+{% if sections %}<div class="sections">{% for section in sections %}<div class="section" data-section="{{ section.key }}"><h3 class="section-head"><span class="lead">{{ section.lead }}</span>{% if section.count is not none %}<small class="count">{{ section.count }}</small>{% endif %}</h3><div class="section-body">{{ section.body }}</div></div>{% endfor %}</div>{% endif %}

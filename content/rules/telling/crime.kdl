@@ -1,9 +1,9 @@
 pack "telling"
 
-// Why a field is left unsaid (`unsaid=`) in this file: an accusation's weight is a score, and the promise a bribe, a silence or a false witness rests on
+// Why a field is left unsaid (`unsaid=`) in this file: the grounds of a theft are a code for what weighed with the thief in choosing the person, and stay out of the plain act; an accusation's weight is a score, and the promise a bribe, a silence or a false witness rests on
 // is its amount and what was sworn, which the sentence tells.
 
-sentence "stole" "{thief} stole{?amount {amount} col}{?thing{?amount and} a {thing}}{!amount{!thing goods}}{?victim from {victim}} at {loc}." stakes=150 family="crime" frame="acted"
+sentence "stole" "{thief} stole{?amount {amount} col}{?thing{?amount and} a {thing}}{!amount{!thing goods}}{?victim from {victim}} at {loc}." stakes=150 family="crime" unsaid="grounds" frame="acted"
 sentence "robbed" "{thief} robbed {victim} of{?amount {amount} col}{?thing{?amount and} a {thing}}{!amount{!thing their goods}} at {loc}." stakes=150 family="crime" frame="acted"
 sentence "caught-stealing" "{witness} saw {thief}{?thing with a {thing}}{!thing with goods that were not theirs} at {loc}." stakes=300 family="crime" frame="reacted"
 sentence "bribe-offered" "{briber} offered {witness} {amount} col for their voice at {loc}." family="crime" unsaid="promise" frame="acted"

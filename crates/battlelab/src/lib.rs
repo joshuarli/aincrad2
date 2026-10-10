@@ -39,3 +39,6 @@ pub mod audit;
 
 #[cfg(test)]
 mod presentation_tests;
+
+#[cfg(test)]
+mod reader_tests;

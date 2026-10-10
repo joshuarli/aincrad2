@@ -173,7 +173,7 @@ phrase "action-started" when="ability-tag=potion" {
 phrase "action-interrupted" when="ability-tag=potion" {
     text "The draught went into the dirt, not into {actor}."
     text "{actor} spilled the draught down {actor.their} front."
-    text "{actor} never got to swallow."
+    text "{actor} never got to drink."
     text "The blow took the draught out of {actor}'s hand."
 }
 phrase "action-resolved" when="ability-tag=potion" {

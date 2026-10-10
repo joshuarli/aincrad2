@@ -107,33 +107,34 @@ phrase "side-resolved" {
 phrase "fight-shape" {
     text "{first-side} against {second-side}; {outcome}."
 }
+// A fight is named for the course it took, in a clause after the sides, never as a label before
+// them: a label such as "a rout" does not say whose, and sat over a victory it reads as a defeat.
 phrase "fight-shape" when="shape=rout" {
-    text "A rout: {first-side} against {second-side}; {outcome}."
     text "{first-side} against {second-side}, and a rout before the end; {outcome}."
+    text "{first-side} against {second-side}, with nerve breaking before the end; {outcome}."
 }
 phrase "fight-shape" when="shape=ambush" {
-    text "An ambush: {first-side} against {second-side}; {outcome}."
     text "{first-side} against {second-side}, caught out at the start; {outcome}."
+    text "{first-side} against {second-side}, with one side surprised; {outcome}."
 }
 phrase "fight-shape" when="shape=comeback" {
-    text "A comeback: {first-side} against {second-side}; {outcome}."
     text "{first-side} against {second-side}, lost before it was won; {outcome}."
+    text "{first-side} against {second-side}, with the early blows going the other way; {outcome}."
 }
 phrase "fight-shape" when="shape=collapse" {
-    text "A collapse: {first-side} against {second-side}; {outcome}."
     text "{first-side} against {second-side}, well begun and badly ended; {outcome}."
+    text "{first-side} against {second-side}, ahead until it all went wrong; {outcome}."
 }
 phrase "fight-shape" when="shape=see-saw" {
-    text "A see-saw: {first-side} against {second-side}; {outcome}."
     text "{first-side} against {second-side}, with the lead changing hands; {outcome}."
+    text "{first-side} against {second-side}, and neither held the lead for long; {outcome}."
 }
-phrase "fight-shape" when="shape=grind" {
-    text "A grind: {first-side} against {second-side}; {outcome}."
-    text "{first-side} against {second-side}, slow and close; {outcome}."
-}
+// A fight the winners led throughout, or won by a wide margin, is said to have been one-sided. A fight of no
+// particular course has no clause of its own: the plain wording above is its headline.
 phrase "fight-shape" when="shape=wire-to-wire" {
-    text "A one-sided fight: {first-side} against {second-side}; {outcome}."
-    text "{first-side} against {second-side}, led from the first blow; {outcome}."
+    text "{first-side} against {second-side}, and never close; {outcome}."
+    text "{first-side} against {second-side}, all one way; {outcome}."
+    text "{first-side} against {second-side}, and never in doubt; {outcome}."
 }
 
 phrase "outcome" {
@@ -193,10 +194,10 @@ phrase "battle-ended" when="ending=killed duel=true" {
     text "{winners} walked away; {losers} did not."
 }
 phrase "battle-ended" when="ending=routed" {
-    text "{winners} held the ground; those of {losers} who could, ran."
+    text "{winners} held the ground, and {losers} ran."
     text "{winners} broke {losers}."
     text "{winners} was left standing, and the fight went out of {losers}."
-    text "The field was left to {winners}; none of {losers} was left who could still fight."
+    text "The field was left to {winners}, and {losers} had no fight left."
 }
 phrase "battle-ended" when="ending=yielded" {
     text "{losers} yielded to {winners}."
@@ -226,8 +227,8 @@ phrase "held" {
 phrase "held" when="count-at-least=2" {
     text "{count} times {actor} tried to break away, and each time was run down."
     text "{actor} tried {count} times to get clear and was headed off every time."
-    text "There was no leaving: {actor} tried it {count} times."
-    text "{actor} went for open ground {count} times and never reached it."
+    text "There was no leaving: {actor} tried {count} times."
+    text "{actor} went for open ground {count} times and never got there."
 }
 
 // Blows that told but that a summary had no room to tell one by one.
@@ -258,8 +259,8 @@ phrase "recall-friend" {
 }
 phrase "recall-maker" {
     text "The {weapon} in {actor}'s hand was {maker}'s work."
-    text "{actor} carried a {weapon} that {maker} had made what it was."
-    text "{maker} had worked the {weapon} {actor} took into the fight."
+    text "The {weapon} {actor} carried was one {maker} had made."
+    text "{maker} had made the {weapon} that {actor} took into the fight."
 }
 phrase "recall-mender" {
     text "The {weapon} {actor} carried had been through {mender}'s hands and come back mended."

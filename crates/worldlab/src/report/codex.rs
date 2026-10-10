@@ -269,13 +269,15 @@ impl<'a> Ctx<'a> {
         // fight tells it in, nor the thresholds every part of one body shares.
         let folded=self.fold_parent(term);
         let folded_under=folded.filter(|parent|!matches!(parent,Ref::Index(_)));
-        // What a folded term leaves unsaid is what every other says too: a basic action, a reach that is the weapon's.
+        // What a folded term leaves unsaid is what every other says too: a basic action, a reach that is the weapon's, a stop by a stagger.
         let left_out=|label:&str,value:&Prose|match label {
             "Comes with"|"Told as"|"Wounded at"|"Crippled at"|"In the world"=>folded_under.is_some(),
             // A kind of combatant under its monster's sheet is described there.
             "Described as"=>matches!(folded,Some(Ref::Monster(_)|Ref::Boss(_)))&&matches!(term,Term::Rule(Rule::Species(_))),
             "Standing"=>folded.is_some()&&value.text=="Basic",
-            "Reach"=>folded.is_some()&&value.text=="the weapon's, own target",
+            "Reach"=>folded.is_some()&&matches!(value.text.as_str(),"the weapon's, own target"|"the weapon's, enemy target"),
+            // Any action is stopped by a stagger in its startup unless it says otherwise.
+            "Stopped by"=>folded.is_some()&&value.text=="being staggered during startup",
             _=>false,
         };
         for (label,value) in told.facts.iter().filter(|(label,value)|!left_out(label,value)) {facts=if *label=="Described as" {facts.described_as(self.prose(value))} else {facts.add(label,self.prose(value))};}

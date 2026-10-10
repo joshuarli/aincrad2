@@ -1644,6 +1644,18 @@ world_policy!(CrimePolicy {
     selfless_chance: u16 => policy_child_value("selfless-chance", 0),
     vain_chance: u16 => policy_child_value("vain-chance", 0),
     light_fingered_chance: u16 => policy_child_value("light-fingered-chance", 0),
+    theft_weight_resentment: u16 => policy_child_value("theft-weight-resentment", 0),
+    theft_weight_purse: u16 => policy_child_value("theft-weight-purse", 0),
+    theft_weight_unnoticed: u16 => policy_child_value("theft-weight-unnoticed", 0),
+    theft_weight_alone: u16 => policy_child_value("theft-weight-alone", 0),
+    theft_purse_per_level: u16 => policy_child_value("theft-purse-per-level", 0),
+    theft_purse_kit_share: u16 => policy_child_value("theft-purse-kit-share", 0),
+    theft_purse_scale: u16 => policy_child_value("theft-purse-scale", 0),
+    theft_level_edge: u16 => policy_child_value("theft-level-edge", 0),
+    theft_take_share: u16 => policy_child_value("theft-take-share", 0),
+    theft_need_share: u16 => policy_child_value("theft-need-share", 0),
+    theft_need_col: u16 => policy_child_value("theft-need-col", 0),
+    theft_take_cap: u16 => policy_child_value("theft-take-cap", 0),
 });
 
 world_policy!(ViolencePolicy {

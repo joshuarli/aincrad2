@@ -13,6 +13,7 @@ mod effects;
 mod expedition;
 mod economy;
 mod livelihood;
+mod no_dropdowns;
 mod knowledge;
 mod places;
 mod redundancy;
@@ -186,8 +187,11 @@ fn context(saved:&SavedRun)->Ctx<'_> {
 fn section_of<'a>(sheet:&'a str,key:&str)->Option<&'a str> {
     let rest=sheet.split(&format!("data-section=\"{key}\"")).nth(1)?;
     let (_,body)=rest.split_once("<div class=\"section-body\">")?;
-    let body=body.split("<details class=\"section\"").next().unwrap();
-    Some(body.trim_end().trim_end_matches("</div></details>"))
+    // The section closes its body and itself; the last one closes the run of sections too.
+    Some(match body.split_once("<div class=\"section\" ") {
+        Some((body,_))=>body.strip_suffix("</div></div>").expect("a section closes its body and itself"),
+        None=>body.rsplit_once("</div></div></div>").expect("the last section closes the run of sections").0,
+    })
 }
 /// The sentence a section is headed by.
 fn lead_of<'a>(sheet:&'a str,key:&str)->Option<&'a str> {
@@ -263,23 +267,23 @@ fn sheet_in<'a>(html:&'a str,key:&str)->&'a str {
     let (head,_)=own.split_once('>').unwrap();
     Box::leak(format!("{head}>{}",folded_sheet(sheet_in(html,parent),key,own)).into_boxed_str())
 }
-/// What a folded term would have had for a sheet: its tooltip for an opening line, then the disclosure it is kept in.
+/// What a folded term would have had for a sheet: its tooltip for an opening line, then the block it is kept in.
 /// `own` is the term's own template, which carries the tooltip.
 fn folded_sheet(kept:&str,key:&str,own:&str)->String {
-    let opening=format!("<details data-fold=\"{key}\">");
+    let opening=format!("<div class=\"fold\" data-fold=\"{key}\">");
     let from=kept.find(&opening).expect("a folded term is held where it is folded")+opening.len();
     let (mut depth,mut end)=(1,from);
     while depth>0 {
-        let close=kept[end..].find("</details>").expect("a disclosure closes");
-        match kept[end..].find("<details").filter(|open|*open<close) {
-            Some(open)=>{depth+=1;end+=open+"<details".len();},
-            None=>{depth-=1;end+=close+"</details>".len();},
+        let close=kept[end..].find("</div>").expect("a block closes");
+        match kept[end..].find("<div").filter(|open|*open<close) {
+            Some(open)=>{depth+=1;end+=open+"<div".len();},
+            None=>{depth-=1;end+=close+"</div>".len();},
         }
     }
-    let fold=&kept[from..end-"</details>".len()];
+    let fold=&kept[from..end-"</div>".len()];
     let tip=own.split("data-tip=\"").nth(1).map_or("",|rest|rest.split('"').next().unwrap());
-    let body=fold.split_once("</summary>").map_or(fold,|(_,rest)|rest);
-    // A term whose opening line carries links keeps it in the disclosure; the others have it in the tooltip alone.
+    let body=fold.split_once("</h4>").map_or(fold,|(_,rest)|rest);
+    // A term whose opening line carries links keeps it in the block; the others have it in the tooltip alone.
     if body.starts_with("<p class=\"lede\">") {body.to_owned()} else {format!("<p class=\"lede\">{tip}</p>{body}")}
 }
 /// The tooltip text an entry's template carries; a term carries none, for its tooltip is the sheet's opening line.
@@ -371,8 +375,8 @@ fn a_fight_sheet_switches_tiers_and_keeps_each_calculation_inside_its_blow() {
     assert_eq!(sheet.matches("data-battle-sheet").count(),1);
     assert!(!sheet.contains("<button"),"the sheet has no tiers to switch between");
     let full=sheet.as_str();
-    assert!(full.matches("<details class=\"hit\"").count()>=2,"blows expand in place");
-    assert_eq!(full.matches("<details class=\"hit\"").count(),full.matches("<div class=\"calc\">").count(),"every expandable blow carries its own calculation and nothing else does");
+    assert!(full.matches("<div class=\"hit\"").count()>=2,"blows carry their calculation under them");
+    assert_eq!(full.matches("<div class=\"hit\"").count(),full.matches("<div class=\"calc\">").count(),"every blow carries its own calculation and nothing else does");
     assert!(unlinked(full).contains("<ol class=\"steps\">"));
     assert!(!unlinked(full).contains("<h4>Exchange "),"the tick-spaced log is one continuous timeline");
     assert!(!sheet.contains("recorded event #"));
@@ -998,7 +1002,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
                 // Nothing is hung after a sentence.
                 assert!(!told.contains("class=\"tag")&&!told.contains("class=\"outcome"),"{label}: something trails a sentence");
                 for line in told.split("<span class=\"line\">").skip(1) {
-                    let line=&line[..["</span></summary>","</span></div>"].iter().filter_map(|close|line.find(close)).min().unwrap()];
+                    let line=&line[..line.find("</span></div>").unwrap()];
                     let said=unlinked(line);
                     assert!(said.ends_with(['.','!','?','"']),"{label}: `{said}` does not end as a sentence");
                     let here=line.matches("class=\"damage-value\" data-damage=").count();
@@ -1420,15 +1424,16 @@ fn outside_links(html:&str)->String {
         rest=&rest[start+rest[start..].find("</a>").expect("a link closes")+4..];
     }
     out.push_str(rest);
-    // A disclosure's key is an address, not words.
+    // A folded block's key is an address, not words.
     while let Some(start)=out.find(" data-fold=\"") {
         let close=start+" data-fold=\"".len()+out[start+" data-fold=\"".len()..].find('"').expect("a key closes")+1;
         out=format!("{}{}",&out[..start],&out[close..]);
     }
-    // The name a disclosure opens on introduces a term and does not use it.
-    while let Some(start)=out.find("<summary>") {
-        let close=start+out[start..].find("</summary>").expect("a summary closes");
-        out=format!("{}{}",&out[..start],&out[close+"</summary>".len()..]);
+    // The name a folded block is headed by introduces a term and does not use it.
+    while let Some(start)=out.find("<div class=\"fold\"") {
+        let head=start+out[start..].find("<h4>").expect("a folded block has a head");
+        let close=head+out[head..].find("</h4>").expect("a head closes");
+        out=format!("{}{}",&out[..start],&out[close+"</h4>".len()..]);
     }
     // A later mention in a card is the term as well: its words are not left plain.
     while let Some(start)=out.find("<span class=\"quiet\">") {
@@ -1478,7 +1483,7 @@ fn no_explanation_names_a_status_wound_gauge_or_stat_without_linking_it() {
         for (name,kind) in names.iter().filter(|(name,_)|!shared.contains(name)) {
             let found=text.match_indices(name.as_str()).any(|(at,_)|!text[..at].ends_with(|letter:char|letter.is_alphabetic())&&!text[at+name.len()..].starts_with(|letter:char|letter.is_alphabetic()));
             // An entry is about its own name and may say it plainly, and so may a sheet about the terms folded into it.
-            let own=whole.contains(&format!("data-title=\"{}\"",proper_name(name)))||whole.split("<details data-fold=\"").skip(1).any(|fold|fold.split("<summary>").nth(1).and_then(|rest|rest.split("</summary>").next())==Some(proper_name(name).as_str()));
+            let own=whole.contains(&format!("data-title=\"{}\"",proper_name(name)))||whole.split("<div class=\"fold\" data-fold=\"").skip(1).any(|fold|fold.split("<h4>").nth(1).and_then(|rest|rest.split("</h4>").next())==Some(proper_name(name).as_str()));
             assert!(!found||own,"{key} says the {kind} `{name}` without linking it: {text}");
         }
         checked+=1;
@@ -1642,8 +1647,8 @@ fn tooltips_wait_for_hover_intent_are_one_level_deep_and_say_something() {
     // Nothing to say beyond the name the mention shows: no tooltip. The lede that stands for a tooltip carries no links.
     assert!(script.contains("if (texts.length === 0 && effects.length === 0 && !target.dataset.note) return;"));
     assert!(script.contains("for (const link of text.querySelectorAll(MENTION)) link.replaceWith(link.textContent);"));
-    // An entry that is only its tooltip is pinned by a click, and a why opens in the line it explains.
-    assert!(script.contains("dataset.only === 'tip'")&&script.contains("openTip(mention, null, true);")&&script.contains("function toggleWhy(link) {"));
+    // An entry that is only its tooltip is pinned by a click; a why is a link like any other and opens its sheet.
+    assert!(script.contains("dataset.only === 'tip'")&&script.contains("openTip(mention, null, true);")&&!script.contains("toggleWhy"));
     let style=include_str!("style.css");
     assert!(!style.contains("tip-timer")&&!style.contains("tip-grace"),"immediate exit needs no grace timer");
     assert!(style.contains(".tip[data-side=\"above\"]::before { top: 100%; }")&&style.contains(".tip[data-side=\"below\"]::before { bottom: 100%; }"),"the transparent bridge lets the pointer enter the tooltip with immediate exit");
@@ -2130,7 +2135,7 @@ fn every_tab_says_where_to_start_and_keeps_its_caveat_and_key_once() {
         let start=story.split("<aside class=\"start\"").nth(1).unwrap().split("</aside>").next().unwrap();
         assert!(start.contains("class=\"start-lead\""),"{tab}: the front page's lead: {start}");
         assert_eq!(start.matches("class=\"start-note\"").count(),1,"the caveat is said once");
-        assert!(start.contains("<details class=\"key\">")&&start.contains("A dot")&&start.contains("A hollow dot and a dagger"),"{tab}: the key to dots, medals and daggers");
+        assert!(start.contains("<aside class=\"key\">")&&start.contains("A dot")&&start.contains("A hollow dot and a dagger"),"{tab}: the key to dots, medals and daggers");
         assert!(guide.contains("Ledgers")&&!guide.contains(">Records and"),"{tab}: the ledgers are one group of the guide");
     }
 }
@@ -2214,7 +2219,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     // skills, careers and kinds of fact are folded.
     let (then,later)=(entry_in(&html,"floor-1","glossary-lore"),entry_in(&html,"world","glossary-lore"));
     assert_eq!(then,later,"the glossary of traits and lore is one sheet");
-    let folded:Vec<&str>=later.split("<details data-fold=\"").skip(1).filter_map(|fold|fold.split('"').next()).collect();
+    let folded:Vec<&str>=later.split("<div class=\"fold\" data-fold=\"").skip(1).filter_map(|fold|fold.split('"').next()).collect();
     assert!(later.contains("class=\"asof\"")&&["skill-","career-","fact-"].iter().any(|family|folded.iter().any(|key|key.starts_with(family))),"it holds the skills, careers and kinds of fact and says when it is told: {folded:?}");
     let later=unlinked(later);
     assert!((later.contains("ended the run")||later.contains("at the end of the run"))&&!later.contains("when floor 1 fell"),"{later}");

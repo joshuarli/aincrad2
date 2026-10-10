@@ -174,7 +174,7 @@ pub fn reads_well(lab: &Lab, _: bool) -> SuiteResult {
     for name in crate::measure::STANDARD {
         let measure = crate::measure::run(lab, name, 1..=crate::bounds::LINT_SEEDS)?;
         let found = &measure.found;
-        for (kind, list) in [("unresolved pronoun", &found.unresolved), ("ambiguous pronoun", &found.ambiguous), ("gauge in prose", &found.gauge_prose), ("grammar", &found.grammar), ("headline", &found.headline), ("unchanged body", &found.unchanged_body), ("vague object", &found.vague)] {
+        for (kind, list) in [("unresolved pronoun", &found.unresolved), ("ambiguous pronoun", &found.ambiguous), ("gauge in prose", &found.gauge_prose), ("grammar", &found.grammar), ("headline", &found.headline), ("unchanged body", &found.unchanged_body), ("vague object", &found.vague), ("deed told twice", &found.deed_twice)] {
             if let Some(first) = list.first() { return Err(format!("{name}: {} {kind} finding(s) in seeds 1..={}, for instance {first}", list.len(), crate::bounds::LINT_SEEDS)); }
         }
         if measure.gauge_only > 0 { return Err(format!("{name}: {} sentence(s) tell only that a gauge moved", measure.gauge_only)); }

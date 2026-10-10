@@ -1,0 +1,72 @@
+//! The report has no dropdowns: no sheet, ledger or fight hides content behind a control that opens it.
+//! A page that runs long is summarised, so what needs summarising shows.
+use super::*;
+
+/// What would make a part of a page open and close: the elements, the script hooks and the classes
+/// of the old collapsing widgets.
+const COLLAPSING:&[&str]=&["<details","<summary","data-toggle","data-expand","class=\"more\""];
+
+fn assert_shown_whole(html:&str,what:&str) {
+    for marker in COLLAPSING {
+        assert!(!html.contains(marker),"{what} carries `{marker}`: {}",html.find(marker).map(|at|&html[at.saturating_sub(120)..(at+200).min(html.len())]).unwrap_or_default());
+    }
+}
+
+/// A raid's sheet, and the sheet of the fight it won with its blows and their calculations.
+#[test]
+fn a_fight_and_an_outing_are_shown_whole() {
+    let saved=super::expedition::raided();let ctx=context(&saved);
+    let outing=sheet(&ctx,Ref::Expedition(a2_base::ids::ExpeditionId(0)));
+    let fight=fight_sheet(&saved);
+    assert!(outing.contains("data-kind=\"expedition\"")&&outing.contains("data-expedition-log"),"the fixture holds an outing with its log");
+    assert!(fight.contains("data-battle-sheet")&&fight.contains("class=\"hit\"")&&fight.contains("class=\"calc\""),"the fixture holds a fight with blows and their calculations");
+    assert_shown_whole(&outing,"an outing's sheet");
+    assert_shown_whole(&fight,"a fight's sheet");
+    assert_shown_whole(&hydrated_fight_sheet(&saved),"a fight's sheet with its references resolved");
+    assert_shown_whole(&ctx.legacy_fight_sheet(&saved.world.fights[0]).body,"a fight's sheet with its references written out");
+}
+
+/// The page of a played run: a death with its half day, the decisions it weighed, the choice behind a life-story line, and a craft.
+#[test]
+fn a_death_a_decision_and_a_craft_are_shown_whole() {
+    let (saved,html)=super::why::reasoned();
+    assert!(html.contains("class=\"obituary\"")||html.contains("<h3>The last 12 hours</h3>"),"the run holds a death sheet");
+    assert!(html.contains("class=\"score-plot\"")&&html.contains("<h4>The scores</h4>"),"the run holds a decision ledger");
+    assert_shown_whole(html,"the page of a played run");
+    // A craft record is a sheet of its own, opened from a person's work; every one is shown whole too.
+    let ctx=context(saved);let mut crafts=0;
+    for field in ctx.fields().iter().filter(|field|field.skill.is_some_and(|skill|ctx.is_craft(skill))) {
+        let skill=field.skill.expect("a craft field names its skill");
+        for placing in &field.placings {
+            let entry=ctx.craft_sheet(placing.player,skill);
+            assert_shown_whole(&entry.body,"a craft record");
+            crafts+=1;
+        }
+    }
+    assert!(crafts>0,"the run holds a craft record");
+}
+
+#[test]
+fn a_crime_ledger_is_shown_whole() {
+    let mut saved=fixture();
+    for step in 1..=8 {
+        let crime=super::crime::theft(&mut saved,100*step,Vec::new(),false);
+        saved.world.crimes.ledger.push(crime);
+    }
+    let html=render(&saved);
+    assert!(html.contains("<div class=\"crime-ledger\">")&&html.contains("class=\"crime-part\""),"the fixture holds a ledger with a part");
+    assert_shown_whole(&html,"the crime ledger");
+}
+
+/// The page's script and style serve no collapsing widget: nothing is left to toggle.
+#[test]
+fn the_script_and_style_serve_no_dropdown() {
+    let script=include_str!("../app.js");let style=include_str!("../style.css");
+    for (what,text) in [("the script",script),("the style",style)] {
+        for marker in ["details","HTMLDetailsElement","<summary"] {assert!(!text.contains(marker),"{what} still mentions `{marker}`");}
+    }
+    // Nothing is opened in place by a click: no opened-in-place note, and no control that marks a part of the page as expanded.
+    assert!(!script.contains("why-open")&&!script.contains("toggleWhy"),"the script still opens a why in place");
+    assert!(!script.contains("aria-expanded', 'true'"),"the script still marks something as expanded by a click");
+    assert!(!style.contains("> summary")&&!style.contains("summary::"),"the style still styles a summary");
+}

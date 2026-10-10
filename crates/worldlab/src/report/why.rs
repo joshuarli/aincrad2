@@ -30,6 +30,8 @@ const PLOT_WIDTH:i64=470;
 const LABEL:i64=250;
 /// How long before a death its strip begins: the half day its chain of decisions covers.
 const LAST_MINUTES:u32=720;
+/// How many events a why's sheet lists as what the event came of and as what came of it: the nearest causes and the most notable effects.
+const CAUSES_LISTED:usize=3;
 /// A signed figure of a score: "+420", "−35".
 fn signed(value:i32)->String {if value<0 {format!("−{}",value.unsigned_abs())} else {format!("+{value}")}}
 /// What someone set out to do, in a word or two, from the name of the action.
@@ -135,7 +137,7 @@ impl<'a> Ctx<'a> {
         let mut choice=None;
         if !decision.options.is_empty() {
             let chosen=decision.method.and_then(|method|decision.options.iter().find(|option|option.id==method.0));
-            // In words first: what was chosen over what, how clearly, and what decided it. The figures wait behind the disclosure.
+            // In words first: what was chosen over what, how clearly, and what decided it. The figures follow.
             let who=self.label(Ref::Player(decision.player));
             let mut said=vec![self.say_plain("why-row-had-open-the-first-thing",&[("{time}",(capital(&when_said(decision.time))).to_string()),("{who}",(who).to_string()),("{courses}",(plural(i64::from(decision.open),"course","courses")).to_string()),("{id}",(chosen.map_or(String::new(),|chosen|format!(" and chose to {}",self.bold(self.method(chosen.id))))).to_string()),("{action}",(action_said(self,&decision.action)).to_string())])];
             let mut figures=Vec::new();
@@ -232,17 +234,22 @@ impl<'a> Ctx<'a> {
             context! {told=>html(self.told(&line.told.text,&line.told.mentions)),slot=>format!("{:?}",line.slot).to_lowercase(),mark,named}
         }).collect()
     }
-    /// What a digest rests on: the natures, the people, the events and the beliefs it used, each once.
+    /// What a digest rests on: the natures, the people, the events and the beliefs it used, each once, a line to a kind of thing. A nature is
+    /// named and linked, for its sheet says what it is.
     fn rests_said(&self,digest:&a2_analysis::motive::Digest)->Vec<Value> {
         use a2_analysis::motive::Rest;
-        let content=&self.saved.content;
-        digest.rests_on.iter().map(|rest|match rest {
-            Rest::Trait(kind)=>context! {what=>"Trait",said=>html(format!("{}: {}",self.mention(Ref::Term(Term::Trait(*kind))),escape(content.traits[kind.index()].describe.trim_end_matches('.'))))},
-            Rest::Person(person)=>context! {what=>"Person",said=>html(self.mention(Ref::Player(*person)))},
-            Rest::Event(event)=>{let event=self.event(*event);context! {what=>"Event",said=>html(format!("day {}: {}",event.time.day(),escape(&a2_analysis::history::recorded_sentence(&self.saved.world,event,&[]))))}},
-            Rest::Promise(promise)=>context! {what=>"Promise",said=>html(escape(&self.saved.world.promise_words(*promise)))},
-            Rest::Fact(key)=>context! {what=>"Belief",said=>html(self.fact_said(*key))},
-        }).collect()
+        let mut kinds:Vec<(&str,Vec<String>)>=Vec::new();
+        for rest in &digest.rests_on {
+            let (what,said)=match rest {
+                Rest::Trait(kind)=>("Trait",self.mention(Ref::Term(Term::Trait(*kind)))),
+                Rest::Person(person)=>("Person",self.mention(Ref::Player(*person))),
+                Rest::Event(event)=>{let event=self.event(*event);("Event",format!("day {}: {}",event.time.day(),escape(&a2_analysis::history::recorded_sentence(&self.saved.world,event,&[]))))},
+                Rest::Promise(promise)=>("Promise",escape(&self.saved.world.promise_words(*promise))),
+                Rest::Fact(key)=>("Belief",self.fact_said(*key)),
+            };
+            match kinds.iter_mut().find(|(known,_)|*known==what) {Some((_,held))=>held.push(said),None=>kinds.push((what,vec![said]))}
+        }
+        kinds.into_iter().map(|(what,held)|context! {what,said=>html(held.join(if what=="Event" {"<br>"} else {" · "}))}).collect()
     }
     /// A list of events told, one line each with its day, for what a sheet's event came of and what came of it.
     fn chain_said(&self,events:&[&ChronicleEvent])->Vec<Value> {
@@ -294,6 +301,7 @@ impl<'a> Ctx<'a> {
         let decision=if decided {self.decisions.behind(&saved.content,event)} else {None};
         let motive=self.motive();
         let digest=motive.digest(event);
+        let came=motive.came_about(event);
         // The tooltip is the digest's first word on why: what drove them, or else what began it.
         let tip=digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).or(digest.lines.first()).map_or_else(String::new,|line|line.told.text.clone());
         // A run saved without its decisions' scoring is partial in the sheets of decisions, and says so there.
@@ -301,7 +309,7 @@ impl<'a> Ctx<'a> {
         let body=self.assets.render("why-sheet.html",context! {
             told=>html(self.told_event(event)),
             digest=>self.digest_said(&digest),rests=>self.rests_said(&digest),
-            came=>self.chain_said(&motive.came_about(event)),followed=>self.chain_said(&motive.what_followed(event,a2_analysis::motive::Motive::LISTED)),
+            came=>self.chain_said(&came[..came.len().min(CAUSES_LISTED)]),followed=>self.chain_said(&motive.what_followed(event,CAUSES_LISTED)),
             decision=>decision.map(|decision|html(self.decision_said(decision))),
             reasons=>html(self.reasons_said(event,decision)),recorded=>html(if digest.lines.is_empty() {self.recorded_said(event)} else {String::new()}),
             unscored=>if unscored {Some(self.say_plain("reasons-unscored",&[]))} else {None},
@@ -400,7 +408,7 @@ impl<'a> Ctx<'a> {
             (None,_)=>unreachable!("a belief is held"),
         });}
         // The decisions of the half day before, earliest first, and the first that was close.
-        // In words: whether any of them was a near thing. The table of them waits behind the disclosure.
+        // In words: whether any of them was a near thing. The table of them follows.
         let close_said=match story.close.map(|index|story.chain[index]) {
             Some(decision)=>{
                 let other=decision.runner_up().expect("a close call has a next best");

@@ -14,9 +14,7 @@
         </div>
     {% endif %}
     {% if rest %}
-        <details class="more">
-            <summary>{{ rest|length }} more bands</summary>
-            <p class="band-rest">{% for band in rest %}<span>{{ band.name }} <small>{{ band.note }}</small></span>{% endfor %}</p>
-        </details>
+        <h3>{{ rest|length }} more bands</h3>
+        <p class="band-rest">{% for band in rest %}<span>{{ band.name }} <small>{{ band.note }}</small></span>{% endfor %}</p>
     {% endif %}
 </section>

@@ -41,19 +41,22 @@ phrase "saw-them-first" {
     text "Seeing first gave {watcher}'s side the first blow."
     text "The other side had yet to move when {watcher}'s side struck."
 }
+// A turn is told only of a fight that had a course to turn: one the winners led from the first blow
+// never turned, whatever the tide's first sign said.
 storylet "the-turn" kind="observe" {
     anchor on="tide-turned"
     role "doer" from="event-actor"
     role "lifted" from="ally-of" of="doer"
+    require "shape" is="comeback"
     require "sustained-turn" of="doer"
     require "largest-lift" a="doer" b="lifted"
     weight 800
     present "the-turn"
 }
 phrase "the-turn" {
-    text "{doer}'s deed turned the fight, and {lifted} stood straighter for the sight."
-    text "{doer} had turned the fight, and {lifted} felt the change most."
-    text "After what {doer} did, the fight never went back. {lifted} felt the difference first."
+    text "The fight had been going the other way until {doer}'s blow; {lifted} felt the change first."
+    text "{doer}'s blow changed the course of the fight, and {lifted} was the first to feel it."
+    text "After {doer}'s blow the fight never went back, and {lifted} stood straighter."
 }
 storylet "overreached" kind="observe" {
     anchor on="downed"

@@ -38,15 +38,9 @@ fn plainly(saved:&SavedRun,text:&str)->String {
     }
     plain
 }
-/// Every line of a chapter, the ones behind a count too.
+/// Every line of a chapter.
 fn lines(saved:&SavedRun,chapter:&Chapter)->Vec<String> {
-    fn walk(saved:&SavedRun,paragraph:&ChapterParagraph,into:&mut Vec<String>) {
-        into.push(plainly(saved,&format!("{}{}",paragraph.label.map_or(String::new(),|label|format!("{label} ")),paragraph.text)));
-        for line in &paragraph.more {walk(saved,line,into);}
-    }
-    let mut out=Vec::new();
-    for paragraph in &chapter.paragraphs {walk(saved,paragraph,&mut out);}
-    out
+    chapter.paragraphs.iter().map(|paragraph|plainly(saved,&format!("{}{}",paragraph.label.map_or(String::new(),|label|format!("{label} ")),paragraph.text))).collect()
 }
 /// The chapters of the stories, not the overview, front page, meanwhile or records.
 fn cards(told:&[Chapter])->Vec<&Chapter> {
@@ -290,7 +284,7 @@ fn a_floors_first_fall_leads_the_front_page_over_a_later_one() {
 }
 
 #[test]
-fn a_run_of_breaks_is_one_line_with_its_count_and_a_death_names_its_spouse_and_counts_who_mourned() {
+fn a_run_of_breaks_is_one_thing_in_the_scenes_count_and_a_death_names_its_spouse_and_counts_who_mourned() {
     let mut saved=recorded(&[("wedding",&[1,2],at(3,9,0)),("death",&[1],at(5,9,0)),("death",&[4],at(5,9,0)),("widowed",&[2,1],at(5,9,1)),
         ("grief",&[3,1],at(5,9,2)),("grief",&[4,1],at(5,9,2)),("grief",&[5,1],at(5,9,3)),("grief",&[2,1],at(5,9,4)),("grief",&[0,1],at(5,9,5)),
         ("broke",&[2],at(5,9,10)),("broke",&[2],at(5,9,20)),("broke",&[2],at(5,9,30))]);
@@ -306,9 +300,9 @@ fn a_run_of_breaks_is_one_line_with_its_count_and_a_death_names_its_spouse_and_c
     assert!(said[0].contains(&format!("They had been married to {spouse} since day 3")),"the headline names the spouse: {}",said[0]);
     let grief=said.iter().find(|line|line.starts_with("Grief")).expect("the card tells who grieved");
     assert!(grief.contains("four people mourned")&&grief.contains(&format!("{spouse}, their spouse since day 3")),"the one who died in the same minute did not mourn, and the widow comes first: {grief}");
-    let broke:Vec<&String>=said.iter().filter(|line|line.contains(" broke under ")).collect();
-    assert_eq!(broke.len(),1,"three breaks of one nerve are one line: {said:?}");
-    assert!(broke[0].contains("three times"),"{broke:?}");
+    // The rest of the scene is a count and not a list: three breaks of one nerve are one thing recorded there, and no line of them is told.
+    assert!(said.iter().all(|line|!line.contains(" broke under ")),"the rest of the scene is counted, not listed: {said:?}");
+    assert!(said.iter().any(|line|line=="One other thing recorded in that scene"),"three breaks of one nerve are one thing: {said:?}");
 }
 
 #[test]
@@ -449,7 +443,7 @@ fn the_gazette_tells_what_befell_the_same_two_on_the_day_after_as_one_item_with_
 }
 
 #[test]
-fn what_the_death_cites_as_how_it_came_is_not_told_again_in_the_scene_behind_a_count() {
+fn what_the_death_cites_as_how_it_came_is_not_counted_again_among_the_other_things_of_the_scene() {
     // The trap that killed them is the way they died; the death's own line says it.
     let mut saved=recorded(&[("trap-sprung",&[1],at(5,9,0)),("death",&[1],at(5,9,0)),("near-death",&[1],at(5,9,10))]);
     saved.world.chronicle[1].reasons=vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(EventId(0)),weight:100}];
@@ -457,8 +451,8 @@ fn what_the_death_cites_as_how_it_came_is_not_told_again_in_the_scene_behind_a_c
     let grave=told.iter().find(|chapter|plainly(&saved,&chapter.title)==format!("The loss of {}",name(&saved,1))).expect("a death is a chapter");
     let said=lines(&saved,grave);
     let trap=said.iter().filter(|line|line.contains("did not see the")).count();
-    assert_eq!(trap,1,"the trap is the death, told once, and not a thing recorded beside it: {said:?}");
-    assert!(said.iter().any(|line|line.contains("within a breath")),"what else the scene holds is still counted and told: {said:?}");
+    assert_eq!(trap,1,"the trap is the death, told once: {said:?}");
+    assert!(said.iter().any(|line|line.starts_with("One other thing")),"the trap is not counted among the other things the scene holds, the near-death is: {said:?}");
 }
 
 #[test]

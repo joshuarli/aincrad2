@@ -1,7 +1,7 @@
 //! The shape every sheet shares: a lede (one sentence that says what this is and the one fact
-//! worth keeping), a row of highlights (a few figures or chips), then sections whose summary is a
-//! sentence that makes a claim, each with the count of what it holds. The first section is open
-//! and the rest are closed, so a sheet shows its point and lets the reader ask for the rest.
+//! worth keeping), a row of highlights (a few figures or chips), then sections headed by a
+//! sentence that makes a claim, each with the count of what it holds. Every section is shown: a
+//! sheet that runs long is summarised, never folded away.
 use std::fmt::Display;
 use minijinja::{context,Value};
 use super::assets::html;
@@ -20,12 +20,11 @@ impl Skeleton {
         self.highlights.push(context! {label=>html(label.to_string()),value=>html(value.to_string())});self
     }
     /// A section: `key` names what it is for a script or a test to find it by, `lead` is its claim and `count` how many things it holds, where it holds a number of them. A section with
-    /// nothing in it is left out, and the first one written is open.
+    /// nothing in it is left out.
     pub(super) fn section(mut self,key:&str,lead:impl Display,count:Option<usize>,body:impl Display)->Self {
         let body=body.to_string();
         if body.trim().is_empty() {return self;}
-        let open=self.sections.is_empty();
-        self.sections.push(context! {key,lead=>html(lead.to_string()),count,body=>html(body),open});self
+        self.sections.push(context! {key,lead=>html(lead.to_string()),count,body=>html(body)});self
     }
     pub(super) fn html(self,assets:&super::Assets)->String {
         assert!(self.highlights.len()<=MAX_HIGHLIGHTS,"a sheet's highlights are at most {MAX_HIGHLIGHTS} figures");

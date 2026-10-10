@@ -236,6 +236,42 @@ scenario "floor2-windwasp" {
     metric "death-rate" per="vary"
 }
 
+// Three fighters against a swarm: several of one kind in a fight, each with the same
+// eyes, so the telling must keep them apart and count what each has left.
+scenario "party-vs-windwasps" {
+    seeds 1 40
+    side "party" objective="kill" {
+        combatant "lead" species="human" doctrine="captain" leader=#true level=1 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+        }
+        combatant "second" species="human" doctrine="vanguard" level=1 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+        }
+        combatant "third" species="human" doctrine="support" level=1 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="windwasp" count=3
+    }
+    metric "win-rate"
+}
+
+// One fighter against four of a kind: the dodge and the sting repeat.
+scenario "solo-vs-windwasps" {
+    seeds 1 40
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 level=1 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="windwasp" count=4
+    }
+    metric "win-rate"
+}
+
 scenario "field-floor2" {
     seeds 1 40
     limits events=120000 ticks=12000

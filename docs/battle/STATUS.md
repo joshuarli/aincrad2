@@ -31,7 +31,7 @@ restated sentence over 100 fights.
 
 `battlelab audit --check` passes (2110 production contracts have complete semantic review
 evidence). `battlelab check --docs` passes. `battlelab measure --seeds 1..20` reports zero
-for every lint column on the ten standard scenarios.
+for every lint column on the fifteen standard scenarios.
 
 ## Tournament
 
